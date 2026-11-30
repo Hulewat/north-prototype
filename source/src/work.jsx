@@ -89,7 +89,7 @@ function Row({ f, i, me }) {
 // a piece in progress, live: how far (the look-over-the-shoulder bar, the same 24 ticks) and the step it's on, lit while it
 // works. Work an agent or a teammate is doing opens in place to every step, with a way to tell them what to change; a file
 // still being made (the board deck, a draft) opens itself
-const N_TICK = 24;
+const N_TICK = 24, TOP = 3;
 const Bar = ({ pct }) => <span className="pk-pr" aria-label={`${pct}% done`}><span className="pk-bar">{Array.from({ length: N_TICK }, (_, i) => <i key={i} className={i < Math.max(1, Math.round((pct / 100) * N_TICK)) ? "is-on" : ""} />)}</span><b>{pct}%</b></span>;
 function live(c) {
   if (c.kind === "job") { const A = window.__northAgents, j = (A && A.jobs && A.jobs().find((x) => x.id === c.j.id)) || c.j, d = (A && A.detail && A.detail(c.j.id)) || c.d || {}, plan = d.plan || [];
@@ -103,7 +103,8 @@ function ProgRow({ c, i, me, open, onOpen }) {
   useTick(c.kind !== "file");
   const L = live(c), f = c.f;
   return (
-    <motion.li layout className={`wk-pi${open ? " is-open" : ""}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: Math.min(i, 16) * 0.022 + 0.02 } }} exit={{ opacity: 0, transition: { duration: 0.15 } }}>
+    <motion.li className={`wk-pi${open ? " is-open" : ""}`} style={{ overflow: "hidden" }} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto", transition: { height: { duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: Math.max(0, i - TOP) * 0.03 }, opacity: { duration: 0.3, delay: Math.max(0, i - TOP) * 0.03 + 0.08 } } }}
+      exit={{ opacity: 0, height: 0, transition: { height: { duration: 0.32, ease: [0.4, 0, 0.2, 1] }, opacity: { duration: 0.15 } } }}>
       <div className="wk-r" role="button" tabIndex={0} aria-expanded={c.kind !== "file" ? open : undefined}
         onClick={(e) => (c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-rp")) : onOpen())} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.click()}>
         <span className="wk-rp"><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task"><DotSphere run={L.run} stage={L.k} size={22} /></span>}</span></span>
@@ -153,7 +154,7 @@ export function WorkPage({ M, scrollRef }) {
       const edge = tb.getBoundingClientRect().bottom, r = f.getBoundingClientRect(), q = clamp((edge - r.top) / r.height);
       setInNav((v) => (v ? q > 0.35 : q > 0.55)); };
     on(); sc.addEventListener("scroll", on, { passive: true }); return () => sc.removeEventListener("scroll", on); }, []);
-  const gs = useGoals(), [openP, setOpenP] = useState(null);
+  const gs = useGoals(), [openP, setOpenP] = useState(null), [allP, setAllP] = useState(false);
   useTick(true); // jobs start and finish while you look
   const byK = Object.fromEntries(FILES.map((f) => [f.k, f]));
   const made = (T.files || []).map((f) => ({ ...f, when: f.when || "Today" })).reverse(); // what you made in a chat this session: done, newest first
@@ -162,7 +163,9 @@ export function WorkPage({ M, scrollRef }) {
   // what's moving: work you handed off (from Home's decisions), the files still being made, then the agents' own jobs
   const hands = Object.values(gs.run || {}).filter((r) => r.landed && !runDone(r)).sort((a, b) => b.at - a.at).map((r) => ({ k: r.mv.k, kind: "hand", r, t: r.o.l, face: r.o.to, fk: "Task" }));
   const jobs = agentJobs(5).map(({ j, d }) => ({ k: `job-${j.id}`, kind: "job", j, d, t: j.t, face: j.ag, fk: "Task" }));
-  const nowList = [...hands, ...nowFiles.filter((x) => x.yours), ...nowFiles.filter((x) => !x.yours), ...jobs];
+  // order: what needs you, what you handed off, then whatever is moving (furthest along first), then drafts with no figure yet
+  const moving = [...nowFiles.filter((x) => !x.yours && x.pct != null), ...jobs].sort((a, b) => (b.pct ?? (b.j ? b.j.prog * 100 : 0)) - (a.pct ?? (a.j ? a.j.prog * 100 : 0)));
+  const nowList = [...nowFiles.filter((x) => x.yours), ...hands, ...moving, ...nowFiles.filter((x) => !x.yours && x.pct == null)];
   const tasks = TASKS[me] || [];
   const everything = [...ups, ...made, ...FILES.filter((f) => !f.hidden && !inK.has(f.k) && !made.some((x) => x.k === f.k) && !(f.k === "crescent" && me !== "sam")), ...tasks];
   const kinds = (TABS.find(([n]) => n === tab) || [])[1];
@@ -207,8 +210,10 @@ export function WorkPage({ M, scrollRef }) {
       <Swap k={tab}>
         {!now.length && !done.length && <p className="wk-none">Nothing here matches “{q.trim()}”.</p>}
         {now.length > 0 && <section className="wk-s">
-          <h2 className="dh-sec">In Progress</h2>
-          <ul className="wk-list"><AnimatePresence initial={false} mode="popLayout">{now.map((c, i) => <ProgRow key={c.k} c={c} i={i} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}</AnimatePresence></ul>
+          {/* the top three (what needs you comes first); the rest on ask. A search shows every match */}
+          <div className="wk-sh"><h2 className="dh-sec">In Progress</h2>
+            {!needle && now.length > TOP && <button type="button" className="wk-more" onClick={() => setAllP((v) => !v)}><AnimatePresence mode="wait" initial={false}><motion.span key={allP ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.18 }}>{allP ? "Show fewer" : `Show all ${now.length}`}</motion.span></AnimatePresence></button>}</div>
+          <ul className="wk-list"><AnimatePresence initial={false}>{(needle || allP ? now : now.slice(0, TOP)).map((c, i) => <ProgRow key={c.k} c={c} i={i} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}</AnimatePresence></ul>
         </section>}
         {done.length > 0 && <section className="wk-s">
           <div className="wk-sh"><h2 className="dh-sec">Done</h2>
