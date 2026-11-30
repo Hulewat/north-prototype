@@ -149,8 +149,8 @@ const behindOf = (k) => BEHIND[k] || (BEHIND[k] = Object.fromEntries(TEAM_CUT[k]
 const life = (i, behind) => ({ "--bd": `${3.2 + ((i * 0.37) % 1.4)}s`, "--sd": `${7 + ((i * 1.3) % 4)}s`, "--dl": `${-(i * 0.9)}s`, "--br": behind ? 1.004 : 1.012, "--sw": behind ? "0deg" : `${0.5 + ((i * 0.13) % 0.4)}deg` });
 
 // the team, standing on the page (their backdrop taken out, their shadows kept). Everyone is alive: breathing, shifting their
-// weight. The one under the pointer is the one in colour (the rest wash back) and, if nobody stands in front of them, steps
-// up; a card grows out of the cursor with who they are and what they do. K or a click: K's bubble, addressed to them, and a hop
+// weight. The one under the pointer is the one in colour (the rest wash back), and a glass card grows out of the cursor with
+// who they are and what they do. K or a click: K's bubble, addressed to them, and a hop
 function Stage({ team, D, swap }) {
   const ref = useRef(null), cardRef = useRef(null), cut = TEAM_CUT[team.k];
   const [box, setBox] = useState(null);
@@ -195,7 +195,6 @@ function Stage({ team, D, swap }) {
     addEventListener("keydown", kd, true); return () => removeEventListener("keydown", kd, true); }, [team]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const inT = toMotion(D.cardIn || { type: "spring", visualDuration: 0.22, bounce: 0.12 }), mvT = toMotion(D.cardMove || { type: "spring", visualDuration: 0.3, bounce: 0.08 });
-  const liftT = toMotion(D.lift || { type: "spring", visualDuration: 0.32, bounce: 0.3 }), LIFT = D.liftPx ?? 14;
   const bh = behindOf(team.k), g = box && geo(), order = [...cut.figs].sort((a, b) => (a.k === "lead" ? -1 : b.k === "lead" ? 1 : a.foot - b.foot)) /* the lead stands at the back */, lead = cut.figs.findIndex((f) => f.k === "lead");
   const mid = (cut.figs.length - 1) / 2;
   return (
@@ -208,11 +207,11 @@ function Stage({ team, D, swap }) {
             initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { ...swap, delay: 0 } }} />
           {order.map((f) => { const i = cut.figs.indexOf(f), on = hov && hov.f.k === f.k, dim = hov && !on, hopping = hop && hop.k === f.k;
             // they arrive from the floor, the lead first, then out from the middle
-            const at = (i === lead ? 0 : 0.05 + Math.abs(i - (lead < 0 ? mid : lead)) * 0.04), up = on && !bh[f.k] ? -LIFT : 0;
+            const at = (i === lead ? 0 : 0.05 + Math.abs(i - (lead < 0 ? mid : lead)) * 0.04);
             return (
               <motion.div key={f.k} data-k={f.k} className={`agt-fig${dim ? " is-dim" : ""}`} style={{ left: f.x, top: f.y + ART_H - cut.H, width: f.w, height: f.h, ...life(i, bh[f.k]) }}
                 initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ ...swap, delay: at }}>
-                <motion.div className="agt-up" animate={{ y: hopping ? [up, up - 26, up] : up }} transition={hopping ? { duration: 0.42, ease: [0.3, 0.7, 0.4, 1] } : liftT}
+                <motion.div className="agt-up" animate={{ y: hopping ? [0, -26, 0] : 0 }} transition={hopping ? { duration: 0.42, ease: [0.3, 0.7, 0.4, 1] } : { duration: 0.2 }}
                   onAnimationComplete={() => hopping && setHop(null)}>
                   <div className="agt-sw"><img src={f.src} alt="" draggable="false" /></div></motion.div>
               </motion.div>); })}

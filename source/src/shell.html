@@ -6419,7 +6419,7 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .agt-art { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
 .agt-shadow { position: absolute; left: 0; width: 1400px; user-select: none; -webkit-user-drag: none; }
 .agt-fig { position: absolute; transition: filter .32s cubic-bezier(.22,1,.36,1); will-change: transform; }
-.agt-fig.is-dim { filter: saturate(.4) brightness(1.1) contrast(.88); } /* the one you're on is the one in colour */
+.agt-fig.is-dim { filter: saturate(.35) brightness(1.05); } /* the one you're on is the one in colour */
 .agt-up { width: 100%; height: 100%; transform-origin: 50% 100%; rotate: var(--lean, 0deg); transition: rotate .7s cubic-bezier(.22,1,.36,1); }
 .agt-sw { width: 100%; height: 100%; transform-origin: 50% 100%; animation: agtSway var(--sd) ease-in-out var(--dl) infinite; }
 .agt-sw img { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; user-select: none; -webkit-user-drag: none; animation: agtBreath var(--bd) ease-in-out var(--dl) infinite; }
@@ -6427,9 +6427,12 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 @keyframes agtSway { 0%, 100% { rotate: 0deg; } 30% { rotate: var(--sw); } 70% { rotate: calc(var(--sw) * -0.7); } }
 @media (prefers-reduced-motion: reduce) { .agt-sw, .agt-sw img { animation: none; } }
 /* who you're on: grows out of the cursor, above their head */
-.agt-card { position: absolute; z-index: 3; padding: 8px 11px 9px; border-radius: 6px; background: var(--navy); pointer-events: none; white-space: nowrap; }
+/* glass: navy frosted over the team (they show through, blurred), a hairline of light on its edge; no drop shadow */
+.agt-card { position: absolute; z-index: 3; padding: 8px 11px 9px; border-radius: 8px; pointer-events: none; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), rgba(9,53,85,.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.3), inset 0 1px 0 rgba(255,255,255,.24); }
 .agt-card b { display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--paper); }
-.agt-card span { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: #c4cfd8; }
+.agt-card span { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: rgba(254,251,249,.78); }
 .agt-card .agt-k { display: flex; align-items: center; gap: 6px; }
 .agt-card kbd { display: inline-grid; place-items: center; width: 18px; height: 16px; border-radius: 4px; background: rgba(254,251,249,.16); font: inherit; font-size: 11px; line-height: 16px; font-weight: 500; color: var(--paper); }
 .agt-who { margin-top: 24px; }

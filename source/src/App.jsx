@@ -1445,8 +1445,6 @@ const SPEC = {
     cardMove: ["Hover card moves to the next character", { type: "spring", visualDuration: 0.3, bounce: 0.08 }, ".agt"],
     cardWait: ["Hover card: wait before it leaves (ms)", [90, 0, 400, 10], ".agt"],
     dimOthers: ["Team strip: other teams' opacity", [0.55, 0.2, 1, 0.05], ".agt"],
-    lift: ["Character steps up on hover", { type: "spring", visualDuration: 0.32, bounce: 0.3 }, ".agt"],
-    liftPx: ["Character step-up height (art px)", [14, 0, 40, 1], ".agt"],
     lean: ["Front row leans toward the pointer (deg)", [1.6, 0, 5, 0.1], ".agt"],
   }],
   meetings: ["Meetings calendar", {
