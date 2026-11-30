@@ -773,7 +773,7 @@ function naMatch(q, msgs = [], all = msgs) {
     return { ag: agN, stay: true, text: parts.join(" "), facts, jobs: rows.slice(0, 5) };
   }
   // 4. asking about the agents' work or your own: answered from the jobs
-  const workQ = isAsk(q) && (agN && /(work|doing|on|plate|breakdown|done|busy|up to|status|going)/i.test(q)
+  const workQ = isAsk(q) && (agN && /\b(working on|work|doing|your plate|plate|breakdown|busy|up to|status|got going|have going|done today)\b/i.test(q) /* whole words: "month" isn't "on", "pacing" isn't "going" */
     || /\b(i|me|my)\b/i.test(q) && /(need to do|on me|waiting on me|should i|my plate|to ?do)/i.test(q)
     || PEOPLE.some(([n]) => new RegExp(`\\b${n}\\b`, "i").test(q)) && /(got going|working on|on (his|her|their) plate|up to|doing|done today|numbers|tracking|status|how('?s| is| are))/i.test(q));
   if (workQ) { const b = briefOf(q, jobs, "all"), person = PEOPLE.find(([n]) => new RegExp(`\\b${n}\\b`, "i").test(q));
@@ -863,7 +863,8 @@ if (typeof window !== "undefined") window.__northAgents = {
   start: (t, ags, lane = 2, think) => naAdd(t, ags, lane, think),
   JobModal: (p) => JobModal(p),
   needJob(need) { const j = (NA.raw || FLOOR0).find((x) => x.need === need && !x.arch); return j ? j.id : null; },
-  open(id) { NA.pendingOpen = id; if (NA.open) { NA.open(id); NA.pendingOpen = null; } else window.__northNav?.("agents"); },
+  // the job opens where you are, in its own window (the Agents page is the teams now; it no longer holds a job floor)
+  open(id) { if (NA.open) { NA.open(id); return; } const W = innerWidth, H = innerHeight; dispatchEvent(new CustomEvent("north:open-job", { detail: { id, from: { left: W / 2 - 160, top: H / 2 - 40, width: 320, height: 80 } } })); },
 };
 
 // off the Agents page the floor isn't drawn, but what you set in motion keeps going: your watched jobs move on their own clock

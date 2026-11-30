@@ -23,7 +23,8 @@ import { SamField, NewBusinessSpace } from "./field.jsx";
 import { setOwn, GOAL_TILES, GOAL_IDS, GoalSide, goalOpenH, useGoalStore, goalRw, setGoalRw, RW, NeedsYou, Moving, useIP, setIP } from "./goals.jsx";
 // Messages (talk.jsx) is parked: conversation moves onto the pieces and into North's chat instead of its own page
 import { installHover } from "./hover.js";
-import { AgentsWorkspace } from "./agents-concept.jsx";
+import "./agents-concept.jsx"; // the agents' live work (jobs, steering) that the rest of North reads
+import { AgentsTeams } from "./agents-team.jsx";
 import { Chat, CHAT_TILES, ChatVisual, EdgeFly, CARRY } from "./chat.jsx";
 import { ArrPage } from "./arr.jsx";
 import { ARR, ARR_START, MOVES, MOVE_C, arrData, OCT_TARGET } from "./arr-data.js";
@@ -1438,6 +1439,13 @@ const SPEC = {
     cardGap: ["Department: space between cards (px)", [16, 8, 32, 1], ".dl"],
     pageSwap: ["Page swap fade", { type: "easing", duration: 0.24, ease: [0.22, 1, 0.36, 1] }, ".content"],
   }],
+  agents: ["Agents (teams)", {
+    teamSwap: ["Team photo crossfade", { type: "easing", duration: 0.32, ease: [0.22, 1, 0.36, 1] }, ".agt"],
+    cardIn: ["Hover card grows from the cursor", { type: "spring", visualDuration: 0.22, bounce: 0.12 }, ".agt"],
+    cardMove: ["Hover card moves to the next character", { type: "spring", visualDuration: 0.3, bounce: 0.08 }, ".agt"],
+    cardWait: ["Hover card: wait before it leaves (ms)", [90, 0, 400, 10], ".agt"],
+    dimOthers: ["Team strip: other teams' opacity", [0.55, 0.2, 1, 0.05], ".agt"],
+  }],
   meetings: ["Meetings calendar", {
     evIn: ["Meetings slide in", { type: "easing", duration: 0.25, ease: [0, 1.05, 0.48, 0.95] }, ".mg-cg, .mg-mo"],
     evGap: ["Meetings slide in: gap between (ms)", [27, 0, 80, 1], ".mg-cg, .mg-mo"],
@@ -1846,8 +1854,7 @@ function App() {
         <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} syncN={sync.size} onAsk={talkNorth}
           watchN={watchN} readyN={readyN} needN={who === "sam" ? needN : 0} onWatch={(r) => chatApi.current && chatApi.current.watchFly(r)} />
         <main className={`main seat-${who}`}>
-          {page === "agents" ? <div className="agx"><AgentsWorkspace embedded onAsk={(q) => (q ? chatApi.current?.ask(q) : chatApi.current?.open())} bar={false} /></div> : <>
-          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings"} float={cp === "files"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
+          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings"} float={cp === "files" || cp === "agents"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
             <motion.div className="dock" aria-hidden={!inNav} initial={false}
               animate={inNav ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 3, filter: "blur(2px)" }}
               transition={toMotion(M.composer.navFade)} style={{ pointerEvents: inNav ? "auto" : "none" }}>
@@ -1873,6 +1880,10 @@ function App() {
             ) : page === "meetings" ? (
               <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
                 <Safe k={page}><MeetingsPage M={M} /></Safe>
+              </motion.div>
+            ) : page === "agents" ? (
+              <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
+                <Safe k={page}><AgentsTeams M={M} scrollRef={scrollRef} /></Safe>
               </motion.div>
             ) : page === "files" ? (
               <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
@@ -1953,7 +1964,6 @@ function App() {
             ))}
             </AnimatePresence>
           </motion.div></motion.div>
-          </>}
         </main>
       </div>
       <Chat M={M} api={chatApi} metrics={[...METRICS, ...CH_METRICS]} pageName={page === "files" ? "Work" : page === "arr" ? "ARR movement" : page === "space:nb" ? "New business" : page.startsWith("dept:") ? page.slice(5) : page === "health" ? "Company health" : page === "agents" ? "Agents" : page === "meetings" ? "Meetings" : page.startsWith("metric:") ? "this metric" : "Home"} />

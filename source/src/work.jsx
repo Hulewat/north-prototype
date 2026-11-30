@@ -144,7 +144,7 @@ const MAKE = [["Doc", "Write a doc about "], ["Deck", "Make a deck about "], ["T
 export function WorkPage({ M, scrollRef }) {
   const who = useWho(), me = who === "sam" ? "sam" : "seth";
   const [T, setT] = useState(() => talk.get()); React.useEffect(() => talk.sub(setT), []);
-  const [tab, setTab] = useState("Suggested"), [q, setQ] = useState("");
+  const [tab, setTab] = useState("Suggested"), [q, setQ] = useState(() => { const v = window.__northWorkQ || ""; window.__northWorkQ = null; return v; }); // a lead's work, from Agents
   // files you upload land at the top of Done as yours, the way anything you make does
   const [ups, setUps] = useState([]), pickRef = useRef(null);
   const onPick = (e) => { const fs = [...(e.target.files || [])]; e.target.value = ""; if (!fs.length) return;

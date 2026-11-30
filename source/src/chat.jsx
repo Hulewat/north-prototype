@@ -25,7 +25,7 @@ import { runCommand, voice as voiceBus, VOICE_DEMO, bodyFor, demoFor } from "./v
 import { onIntent } from "./voice-intents.js";
 // arranging your Home is a command like any other: said or typed anywhere, it happens and the bar says what it did
 onIntent((n, raw) => (typeof window !== "undefined" && window.__northHomeCmd ? window.__northHomeCmd(raw) : null));
-import { RoutineCard, proposeDeckReview, proposeMondaySync } from "./routines.jsx";
+import { RoutineCard, proposeDeckReview, proposeMondaySync, proposeAsk } from "./routines.jsx";
 import { AGENTS, AGENT_IDS, CORE_IDS, takesFor, agentsIn, huddleFor, Huddle, AgentMsg, JobPeek, RowHover, AgentSuggest, AgentMark, AgentJoin, OrbStack, OrbDefs, Orb } from "./agents.jsx";
 // what an agent says when it's tagged into a conversation: it took it, and where the answer will land (never a result it hasn't got)
 const AG_ACK = { riley: "On it. I’ll pull it from HubSpot and post it here.", orin: "On it. I’ll look into it and post what I find here.", calvin: "On it. I’ll check the customer side and post it here.",
@@ -2399,6 +2399,16 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
     // tile arrive); in a conversation North says so in one line, with the way back
     const pi = text && pinIntent(text);
     if (pi) { if (pinByName(pi, ask, qt)) { setVal(""); return; } }
+    // "Add a routine" on a team (Agents): what you write to that lead comes back as a routine card to approve, change or say not
+    // this. Only while that ask is open, and only for something to do (a question is still a question)
+    { const ra = window.__northRoutineFor, m = ra && text && Date.now() - ra.at < 15 * 60e3 && text.match(new RegExp(`^@${ra.n}\\b[,:]?\\s*(.+)$`, "i"));
+      if (m && m[1].trim().split(/\s+/).length > 2 && !/\?\s*$/.test(m[1])) { window.__northRoutineFor = null; const rid = proposeAsk(ra.k, ra.n, m[1]);
+        const cid = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId(); postTo(cid, { role: "user", text, topic: `A routine for ${ra.n}` }); setChat(cid); setVal("");
+        later(700, () => postTo(cid, { role: "agent", agent: AGENTS[ra.k] ? ra.k : "north", chit: true, routine: rid, text: AGENTS[ra.k] ? "Here it is as a routine. Only you can see this, and nothing runs until you approve it." : `Here it is as a routine for ${ra.n}. Only you can see this, and nothing runs until you approve it.` })); return; } }
+    // Penny and Dean are on the roster (Agents), but not wired to North's data yet: say so, rather than answer something else
+    { const m = text.match(/^@(penny|dean)\b/i); if (m) { const n = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+        const cid = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId(); postTo(cid, { role: "user", text, topic: `${n}’s team` }); setChat(cid); setVal("");
+        later(650, () => postTo(cid, { role: "agent", agent: "north", chit: true, text: `${n}’s team is on the roster, but it isn’t connected to North’s data in this prototype yet, so ${n} can’t answer. Ask it without @${n} and I’ll answer it myself.` })); return; } }
     // teammates: naming one brings them in; once people are in a conversation, what you say goes to them (naming an agent or
     // North still asks them)
     { const bringP = /\b(bring|loop|pull|add|invite|include|cc)\b/i.test(ask) && !agentsIn(ask).length;

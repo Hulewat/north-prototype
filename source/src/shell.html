@@ -6394,5 +6394,58 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .mg-full .mg-rc { max-width: 880px; }
 .mg-grid.is-cal { grid-template-columns: 244px minmax(0, 1fr); }
 .ch-ppl { display: inline-flex; align-items: center; gap: 8px; min-width: 0; } .ch-ppl b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* a chat with people is titled by them */
+
+/* ---- Agents: the teams (Figma 166:950). Title row, the strip of seven teams, then the team's photo (left, with the lead and
+   the three talk buttons under it) and their routines and live work (right, 32px across) ---- */
+.agt-head { display: flex; align-items: center; justify-content: space-between; }
+.agt-add { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--navy); color: var(--paper); font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; transition: background-color .2s; }
+.agt-add:hover { background: var(--navy-fill); }
+/* the band ends 60px under the title; the strip starts 30px under the band (Figma: title bottom 82, band 142, strip 172) */
+.agt-strip { margin-top: 90px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+.agt-team { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; opacity: var(--dim, .55); transition: opacity .2s; }
+.agt-team.is-on, .agt-team:hover, .agt-team:focus-visible { opacity: 1; }
+.agt-th { display: block; aspect-ratio: 150 / 84; border-radius: 8px; overflow: hidden; }
+.agt-th img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.agt-tt { display: block; min-width: 0; }
+.agt-tt b, .agt-tt span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.agt-tt b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
+.agt-tt span { font-size: 12px; line-height: 16px; color: var(--mute); }
+.agt-grid { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 746fr) minmax(0, 341fr); gap: 32px; align-items: start; }
+.agt-l, .agt-r { min-width: 0; }
+.agt-stage { position: relative; width: 100%; aspect-ratio: 746 / 420; max-height: calc(100vh - 470px); min-height: 280px; border-radius: 10px; overflow: hidden; }
+/* on a short screen the photo gives up height (cropped from the sides, it still covers) so the lead and the buttons stay in view */
+.agt-stage.is-on { cursor: pointer; }
+.agt-stage > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
+/* who you're on: grows out of the cursor, above their head */
+.agt-card { position: absolute; z-index: 3; padding: 8px 11px 9px; border-radius: 6px; background: var(--navy); pointer-events: none; white-space: nowrap; }
+.agt-card b { display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--paper); }
+.agt-card span { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: #c4cfd8; }
+.agt-card .agt-k { display: flex; align-items: center; gap: 6px; }
+.agt-card kbd { display: inline-grid; place-items: center; width: 18px; height: 16px; border-radius: 4px; background: rgba(254,251,249,.16); font: inherit; font-size: 11px; line-height: 16px; font-weight: 500; color: var(--paper); }
+.agt-who { margin-top: 24px; }
+.agt-who h2 { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; color: var(--navy); }
+.agt-who p { margin: 0; font-size: 13px; line-height: 18px; color: var(--mute); }
+.agt-acts { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+.agt-b { height: 31px; padding: 0 13px; border: 0; border-radius: 6px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); color: var(--navy); font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; white-space: nowrap; cursor: pointer; transition: background-color .2s; }
+.agt-b:hover, .agt-b:focus-visible { background: var(--sec); }
+.agt-sec + .agt-sec { margin-top: 22px; }
+.agt-lb { margin: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--mute); }
+.agt-lb span { margin-left: 8px; color: var(--ink); }
+.agt-rt, .agt-job { position: relative; display: block; width: calc(100% + 24px); margin: 0 -12px; padding: 10px 12px; border: 0; border-radius: 6px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.agt-rt::after, .agt-job::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: 0; border-bottom: 1px solid var(--line); pointer-events: none; }
+.agt-rt:last-of-type::after, .agt-job:last-of-type::after { display: none; }
+.agt-rt b, .agt-rt span, .agt-rt em, .agt-job b, .agt-job span { position: relative; display: block; }
+.agt-rt b { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.agt-rt span, .agt-rt em { margin-top: 2px; font-size: 12px; line-height: 16px; font-style: normal; color: var(--mute); }
+.agt-rt em { color: var(--ink); }
+.agt-rt .sep { margin: 0 4px; font-style: normal; }
+.agt-job b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
+.agt-job span { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--mute); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.agt-none { margin: 0; padding: 10px 0; font-size: 12px; line-height: 16px; color: var(--mute); }
+.agt-go { margin-top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); cursor: pointer; }
+.agt-go svg { transition: transform .2s cubic-bezier(.22,1,.36,1); }
+.agt-go:hover svg { transform: translateX(2px); }
+.rx-none { display: block; font-size: 13px; line-height: 18px; color: var(--mute); }
+p.rx-none { margin: 0 0 8px; }
 </style>
 <div id="root"></div>

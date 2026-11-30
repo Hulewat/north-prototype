@@ -15,6 +15,8 @@ const ping = () => R.subs.forEach((f) => f());
 export const routineSet = (id, patch) => { R.list[id] = { ...R.list[id], ...(typeof patch === "function" ? patch(R.list[id]) : patch) }; ping(); };
 export function useRoutine(id) { const [, f] = useState(0); useEffect(() => { const s = () => f((v) => v + 1); R.subs.add(s); return () => R.subs.delete(s); }, []); return R.list[id]; }
 export const ROUTINES = R.list;
+// every routine, live: a page that lists them re-renders when one changes (turned on or off, changed, approved)
+export function useRoutines() { const [, f] = useState(0); useEffect(() => { const s = () => f((v) => v + 1); R.subs.add(s); return () => R.subs.delete(s); }, []); return Object.values(R.list).filter(Boolean); }
 // Sam's routines already running (sample). Each starts from a moment, not a clock, and shows what it last did. Their work is
 // in motion on Home under In progress; Promise keeper is silent because nothing is at risk (that's the point of it)
 const SEED = [
@@ -104,6 +106,51 @@ const MONDAY_SYNC = () => ({
   preview: { k: "syncdoc" },
 });
 export const proposeMondaySync = () => { R.list.mondaysync = MONDAY_SYNC(); ping(); return "mondaysync"; };
+// a routine you ask a lead for in your own words, from their team on the Agents page ("Whenever a deal goes quiet for a week,
+// draft a nudge from me"). North writes it up as a card: Approve, Change it (when it starts, who sees it), or Not this. Approved,
+// it sits under that lead's Routines on Agents, and opens there like any other (change it, turn it off)
+const you = (x) => x.replace(/\bme\b/gi, "you").replace(/\bmy\b/gi, "your").replace(/\bmine\b/gi, "yours").replace(/\bI\b/g, "you");
+const ACT = "draft|send|tell|ping|make|write|flag|book|update|check|pull|post|email|remind|add|let me know|give me|show me|summari[sz]e|list|warn|alert|put";
+export function proposeAsk(lead, name, said) {
+  const s = said.trim().replace(/[.!]+$/, "");
+  const m = s.match(new RegExp(`^((?:whenever|when|every|each|after|before|once|if)\\b[^,]*?)(?:,\\s*|\\s+(?=(?:${ACT})\\b))(.+)$`, "i"));
+  const when = m ? cap(m[1].trim()) : "When you ask", does = (m ? m[2] : s).trim().replace(/^(?:can you|please|then)\s+/i, "");
+  const id = "ask-" + Date.now().toString(36), mark = AGENTS[lead] ? lead : "north";
+  // the title is their own words, cut at a word that ends a phrase (never "Draft a nudge from me to")
+  const w = does.replace(/[,;:]+/g, "").split(/\s+/).slice(0, 8); while (w.length > 2 && /^(to|for|from|the|a|an|of|with|and|on|in|at|by|me|my|our|that|when|if)$/i.test(w[w.length - 1])) w.pop();
+  const t = cap(w.join(" "));
+  R.list[id] = { id, kind: "ask", lead, agent: mark, who: name, crew: [mark], stage: "proposed", ver: 1, t, when, does: you(does), said: s,
+    about: `${cap(you(does))}.`, whens: [...new Set([when, "Every Monday morning", "Every Friday afternoon"])], sees: "A private draft, from you", seeOpts: ["A private draft, from you", "Shared with the team"],
+    checks: [], runs: [], last: "Waiting for your OK" };
+  ping(); return id;
+}
+function AskRoutine({ id, r }) {
+  const [ed, setEd] = useState(null);
+  useEffect(() => { if (!ed) return; const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); setEd(null); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, [ed]);
+  const lc = (x) => x.charAt(0).toLowerCase() + x.slice(1), line = `${r.when}, ${r.who} will ${lc(r.does)}.`;
+  if (r.stage === "no") return <div className="rt is-quiet"><div className="rt-s"><p className="rt-d">Okay. Nothing was set up.</p></div></div>;
+  if (r.stage === "off") return <div className="rt is-quiet"><div className="rt-s"><p className="rt-d">Turned off. {r.who} won’t do this on their own; ask any time.</p></div></div>;
+  if (r.stage === "on") return (
+    <motion.div className="rt" layout transition={{ duration: 0.45, ease: SX }}>
+      <div className="rt-s"><Eye>Routine · on</Eye><h4 className="rt-t">{r.t}</h4><p className="rt-d">On. {line} It’s under {r.who}’s routines on Agents, where you can change it or turn it off.</p></div>
+      <div className="rt-acts"><button type="button" className="rt-b is-q" onClick={() => routineSet(id, { stage: "off" })}>Turn off</button></div>
+    </motion.div>);
+  const seg = (k, v, opts) => <div className="rt-seg" role="radiogroup">{opts.map((w) => <button key={w} type="button" role="radio" aria-checked={v === w} className={v === w ? "is-on" : ""} onClick={() => setEd((d) => ({ ...d, [k]: w }))}>
+    {v === w && <motion.span layoutId={`rt-seg-${id}-${k}`} className="rt-seg-p" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}<span>{w}</span></button>)}</div>;
+  return (
+    <motion.div className="rt" layout transition={{ duration: 0.45, ease: SX }}>
+      <div className="rt-s"><Eye>{ed ? "Editing the routine" : `A routine for you${r.ver > 1 ? " · updated" : ""}`}</Eye><h4 className="rt-t">{r.t}</h4>
+        {ed ? <div className="rt-form"><div className="rt-f"><span className="rt-fl">Starts</span>{seg("when", ed.when, r.whens)}</div><div className="rt-f"><span className="rt-fl">You see</span>{seg("sees", ed.sees, r.seeOpts)}</div></div>
+          : <p className="rt-d">{line} {r.sees}. Nothing runs until you approve it.</p>}</div>
+      <div className="rt-acts">{ed ? <>
+          <button type="button" className="rt-b is-pri" onClick={() => { routineSet(id, (o) => ({ when: ed.when, sees: ed.sees, ver: o.ver + 1 })); setEd(null); }}>Save</button>
+          <button type="button" className="rt-b is-q" onClick={() => setEd(null)}>Cancel</button></> : <>
+          <button type="button" className="rt-b is-pri" onClick={() => routineSet(id, { stage: "on", last: "On, hasn’t run yet" })}>Approve</button>
+          <button type="button" className="rt-b" onClick={() => setEd({ when: r.when, sees: r.sees })}>Change it</button>
+          <button type="button" className="rt-b is-q" onClick={() => routineSet(id, { stage: "no" })}>Not this</button></>}
+      </div>
+    </motion.div>);
+}
 // the card for a routine that makes a document: what it noticed, what it would do and when, who sees it, and this week's
 // draft as the example. Change it is one question (when); Approve turns it on; Turn off is always there
 function DocRoutine({ id, r }) {
@@ -181,6 +228,7 @@ export function RoutineCard({ id, post }) {
   useEffect(() => { if (!editing) return; const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); setEditing(false); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, [editing]);
   if (!r) return null;
   if (r.kind === "doc") return <DocRoutine id={id} r={r} />;
+  if (r.kind === "ask") return <AskRoutine id={id} r={r} />;
   const pv = r.preview, n = pv.items.length;
   const change = (e) => { e.preventDefault(); const t = val.trim(); if (!t) return; post && post({ role: "user", text: t }); routineSet(id, (x) => revise(x, t)); setVal(""); setEditing(false); };
   // one click: Approve turns it on and runs it on the deck in front of you right away. The look-it-over happened on this card
@@ -355,12 +403,13 @@ export function RoutineSet({ id, full, cur, onRun }) {
         <div><dt>Looks at</dt><dd>{ed ? <ul className="rt-notes rx-notes">{ed.checks.map(([c], i) => <li key={c + i}><span>{c}</span><button type="button" className="ibtn fx-i" aria-label={`Remove ${c}`} onClick={() => setEd((d) => ({ ...d, checks: d.checks.filter((_, j) => j !== i) }))}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"><path d="M3 3l6 6M9 3 3 9" /></svg></button></li>)}
             <li className="rt-add"><input value={ed.add} placeholder="Add something to look at" aria-label="Add something to look at" onChange={(e) => setEd((d) => ({ ...d, add: e.target.value }))}
               onKeyDown={(e) => { if (e.key === "Enter" && ed.add.trim()) { e.preventDefault(); setEd((d) => ({ ...d, checks: [...d.checks, [cap(d.add.trim()), r.agent]], add: "" })); } }} /></li></ul>
-          : <ul className="rx-crew">{r.checks.map(([c, a]) => <li key={c}><AgentMark id={a} size={18} /><span>{c}</span></li>)}</ul>}</dd></div>
+          : !r.checks.length ? <span className="rx-none">Nothing yet. Change it to add what it should look at.</span> : <ul className="rx-crew">{r.checks.map(([c, a]) => <li key={c}><AgentMark id={a} size={18} /><span>{c}</span></li>)}</ul>}</dd></div>
       </dl>
       <div className="rt-acts rx-acts">{ed ? <><button type="button" className="rt-b is-pri" onClick={save}>Save</button><button type="button" className="rt-b is-q" onClick={() => setEd(null)}>Cancel</button></>
         : <button type="button" className="fd-act" onClick={() => setEd({ when: r.when, sees: r.sees, checks: [...r.checks], add: "" })}>Change it</button>}</div>
       </div>
       <div className="rx-runs"><h5 className="rx-l">Runs</h5>
+        {!(r.runs || []).length && <p className="rx-none">No runs yet. It starts {r.when.charAt(0).toLowerCase() + r.when.slice(1)}.</p>}
         <ul>{(r.runs || []).map(([t, d, s], i) => { const live = i === 0 && cur && onRun;
           const body = <><b>{t}</b><span>{cur && i === 0 ? (cur.zone === "landed" ? cur.stTxt || "Done" : cur.stTxt || s) : s}</span><small>{d}</small></>;
           return <li key={t + d}>{live ? <button type="button" className="rx-run-b" onClick={onRun}>{body}<em>Open</em></button> : <div className="rx-run-b is-past">{body}</div>}</li>; })}</ul></div>
@@ -371,7 +420,7 @@ export function RoutineSet({ id, full, cur, onRun }) {
 // ---- a routine, opened where it lives: on the Agents page, grown out of its row to fill the page's card (23px in from the
 // frame), and closed back into it. Its run opens in the same place. You never leave Agents
 const SX2 = { type: "tween", duration: 0.55, ease: [0.32, 0.72, 0, 1] }, SXC = { type: "tween", duration: 0.5, ease: [0.45, 0, 0.15, 1] };
-function RoutineSheet({ id, from, onClose }) {
+export function RoutineSheet({ id, from, onClose }) {
   const r = useRoutine(id), [view, setView] = useState("routine"), ref = useRef(null);
   const [to] = useState(() => { const m = document.querySelector(".main"), b = m ? m.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
     return { left: b.left + 23, top: b.top + 23, width: b.width - 46, height: b.height - 46 }; });
