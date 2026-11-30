@@ -634,9 +634,11 @@ function LetterLight({ text }) {
   return <span ref={ref}>{[...text].map((c, i) => <span key={i}>{c}</span>)}</span>;
 }
 
-function Peek({ c: c0, title = true, onPin }) {
+// flat: the row it opens under already shows the step it's on, so the steps are simply open and the now-line isn't repeated.
+// act: a visible way in to change it (K still works), for places you came to look at the work, not glance at it
+function Peek({ c: c0, title = true, onPin, flat = false, act = false }) {
   const gs = useS(), c = c0.kind === "hand" && gs.run && gs.run[c0.r.mv.k] ? { ...c0, r: gs.run[c0.r.mv.k] } : c0; // a hand-off as it is now, not as it was when the panel opened
-  const A = typeof window !== "undefined" && window.__northAgents, [steps, setSteps] = useState(false), [see, setSee] = useState(null), [talk, setTalk] = useState(false), [txt, setTxt] = useState(""), [fresh, setFresh] = useState(null), hvT = useRef(0);
+  const A = typeof window !== "undefined" && window.__northAgents, [steps, setSteps] = useState(flat), [see, setSee] = useState(null), [talk, setTalk] = useState(false), [txt, setTxt] = useState(""), [fresh, setFresh] = useState(null), hvT = useRef(0);
   useTick(c.kind !== "landed");
   const canTalk = (c.kind === "job" && A && A.steer) || c.kind === "hand", who = c.kind === "job" ? c.j.ag : c.kind === "hand" ? c.r.o.to : null;
   useEffect(() => { if (!canTalk) return; const k = (e) => { const t = document.activeElement?.tagName || "";
@@ -661,7 +663,7 @@ function Peek({ c: c0, title = true, onPin }) {
       {/* in the list the row above already says what it is and how far: the open row only adds what it's doing */}
       {title && <div className="pk-top"><p className="pk-h">{h}</p>
         <span className="pk-pr" aria-label={`${pct}% done`}><span className="pk-bar">{Array.from({ length: N }, (_, i) => <i key={i} className={i < Math.max(1, Math.round(prog * N)) ? "is-on" : ""} />)}</span><b>{pct}%</b></span></div>}
-      {now && <button type="button" className={`pk-now${steps ? " is-on" : ""}${done ? " is-done" : ""}`} aria-expanded={steps} onClick={() => setSteps((v) => !v)}>
+      {now && !flat && <button type="button" className={`pk-now${steps ? " is-on" : ""}${done ? " is-done" : ""}`} aria-expanded={steps} onClick={() => setSteps((v) => !v)}>
         <DotSphere run={!done} stage={k} />
         <AnimatePresence mode="popLayout" initial={false}><motion.span key={now} className="pk-think" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>{done ? now : <LetterLight text={now} />}</motion.span></AnimatePresence>
         <span className="pk-cv">{CHEV}</span></button>}
@@ -675,6 +677,8 @@ function Peek({ c: c0, title = true, onPin }) {
               <div className="pk-made">{made}</div></motion.div>}</AnimatePresence>
           </motion.li>; })}
       </motion.ol>}</AnimatePresence>
+      <AnimatePresence initial={false}>{act && canTalk && !talk && !done && <motion.button key="a" type="button" className="pk-ask" onClick={() => { setTalk(true); onPin && onPin(); }}
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.25 }}>Tell {nameOf(who)} what to change<kbd>K</kbd></motion.button>}</AnimatePresence>
       <AnimatePresence initial={false}>{talk && <motion.form key="f" className="pk-cmp" onSubmit={send} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 38 }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
         <input ref={(el) => { if (el && !el.dataset.f) { el.dataset.f = "1"; requestAnimationFrame(() => el.focus()); } }} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={`Tell ${nameOf(who)} what to change…`} aria-label={`Note to ${nameOf(who)}`} />
         <motion.button type="submit" className="voice pk-send" disabled={!txt.trim()} whileTap={{ scale: 0.92 }} aria-label="Send"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4" /></svg></motion.button></motion.form>}</AnimatePresence>
@@ -824,4 +828,4 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
 }
 // what the Meetings page reads: the same decisions, hand-offs and agent jobs as Home, so confirming a step there is confirming it here
 const moveOf = (k) => ALL_MOVES().find((mv) => mv.k === k);
-export { Peek, Av, agentJobs, runDone, choose, unchoose, moveOf, setGone, DotSphere, STEP_MS, nameOf, useTick, useS as useGoals };
+export { Peek, Av, agentJobs, runDone, LetterLight, choose, unchoose, moveOf, setGone, DotSphere, STEP_MS, nameOf, useTick, useS as useGoals };

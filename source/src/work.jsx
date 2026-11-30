@@ -1,6 +1,6 @@
-// ---- Work: the one place finished work lives, wherever it was made (a chat, a meeting, an agent's run). What's still being
-// made comes first, as pictures of where it stands (the deck's slides filling in, the cut waiting at 0:40); then what's done,
-// as a list or as tiles. Tabs narrow it by kind, search narrows it by anything on the row, Create starts something new in a
+// ---- Work: the one place work lives, wherever it was made (a chat, a meeting, an agent's run). What's still being made
+// comes first, live: how far along each piece is and the step it's on; open one to see every step and tell whoever's on it
+// what to change. Then what's done, as a list or as tiles. Tabs narrow it by kind, search narrows it by anything on the row, Create starts something new in a
 // small chat window so the page stays in view. Every item opens where it is (showFile), a task opens on the minute it was asked.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -13,6 +13,7 @@ import { FILES, showFile, Preview } from "./files.jsx";
 import { CoverArt, hasCoverArt } from "./covers.jsx";
 import { Dd } from "./meetings.jsx";
 import { getWho, useWho } from "./seat.js";
+import { Peek, agentJobs, runDone, LetterLight, DotSphere, STEP_MS, useTick, useGoals } from "./goals.jsx";
 
 const nameOf = (k, me) => (k === me ? "You" : PEOPLE[k] ? PEOPLE[k].n : AGENTS[k] ? AGENTS[k].n : k === "sam" ? "Sam" : k);
 const Face = ({ k, size = 22 }) => (AGENTS[k] ? <AgentMark id={k} size={size} />
@@ -21,7 +22,7 @@ const Face = ({ k, size = 22 }) => (AGENTS[k] ? <AgentMark id={k} size={size} />
 // where each piece in progress stands, in the words its maker would use, and whether the next move is yours (navy)
 const NOW = {
   seth: [
-    ["boarddeck", "6 of 9 slides, Paul’s drafting the forecast"],
+    ["boarddeck", "Paul’s drafting slide 7, the forecast", false, 67, "Slide 7 of 9"],
     ["saastr", "Draft, 12 minutes over 4 slides"],
     ["retplan", "Draft, Brightline is the biggest risk"],
     ["brightvid", "Lisa needs your OK on the 0:40 quote", true],
@@ -48,7 +49,7 @@ const TASKS = {
   ],
   sam: [],
 };
-const TABS = [["Suggested", null], ["Docs", ["Doc", "Report"]], ["Decks", ["Deck"]], ["Tasks", ["Task"]]];
+const TABS = [["Suggested", null], ["Shared with you", "shared"], ["Docs", ["Doc", "Report"]], ["Decks", ["Deck"]], ["Tasks", ["Task"]]];
 const EASE = [0.32, 0.72, 0, 1];
 const lower = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
 const SUB = { workshop: "agenda for Nov 24" };
@@ -63,7 +64,8 @@ const Pic = ({ f }) => f.up ? (f.kind === "Image" ? <img className="wk-img" src=
   : f.kind === "Task" ? <span className="wk-task">{CHECK}</span>
   : hasCoverArt(f.k) ? <CoverArt k={f.k} frame className="wk-art" /> : <Preview k={f.k} bare />;
 // an uploaded picture opens over the page (Esc or a click puts it back); other uploads have nothing to show here yet
-const open = (f, el) => f.up ? (f.kind === "Image" && dispatchEvent(new CustomEvent("north:work-view", { detail: f }))) : (f.tx ? showFile(f.tx, el, { min: f.min }) : showFile(f.k, el));
+const open = (f, el) => open_(f, el);
+const open_ = (f, el) => f.up ? (f.kind === "Image" && dispatchEvent(new CustomEvent("north:work-view", { detail: f }))) : (f.tx ? showFile(f.tx, el, { min: f.min }) : showFile(f.k, el));
 
 const IN = { initial: { opacity: 0, scale: 0.98 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 0.98, transition: { duration: 0.15 } }, transition: { duration: 0.35, ease: [0.32, 0.72, 0, 1] } };
 function Tile({ f, line, yours, meta }) {
@@ -82,6 +84,36 @@ function Row({ f, i, me }) {
       <span className="wk-ra">{ABOUT[f.k] || f.dept || ""}</span>
       <span className="wk-rw">{f.when || "Today"}</span>
       <span className="wk-rb"><Face k={f.by} />{nameOf(f.by, me)}</span>
+    </motion.li>);
+}
+// a piece in progress, live: how far (the look-over-the-shoulder bar, the same 24 ticks) and the step it's on, lit while it
+// works. Work an agent or a teammate is doing opens in place to every step, with a way to tell them what to change; a file
+// still being made (the board deck, a draft) opens itself
+const N_TICK = 24;
+const Bar = ({ pct }) => <span className="pk-pr" aria-label={`${pct}% done`}><span className="pk-bar">{Array.from({ length: N_TICK }, (_, i) => <i key={i} className={i < Math.max(1, Math.round((pct / 100) * N_TICK)) ? "is-on" : ""} />)}</span><b>{pct}%</b></span>;
+function live(c) {
+  if (c.kind === "job") { const A = window.__northAgents, j = (A && A.jobs && A.jobs().find((x) => x.id === c.j.id)) || c.j, d = (A && A.detail && A.detail(c.j.id)) || c.d || {}, plan = d.plan || [];
+    const done = d.st === "done", k = done ? plan.length : Math.min(d.k || 0, Math.max(0, plan.length - 1));
+    return { step: done ? "Done" : plan[k], pct: done ? 100 : Math.round((j.prog || 0) * 100), where: done ? "Done" : `Step ${k + 1} of ${plan.length}`, run: !done, k }; }
+  if (c.kind === "hand") { const r = c.r, st = r.o.steps || [], n = st.length || 1, done = runDone(r), k = done ? n : Math.min(n - 1, Math.floor(Math.max(0, Date.now() - r.landedAt - 900) / STEP_MS));
+    return { step: done ? "Done" : (st[k] || [])[1], pct: done ? 100 : Math.round(((k + 0.5) / n) * 100), where: done ? "Done" : `Step ${k + 1} of ${n}`, run: !done, k }; }
+  return { step: c.line, pct: c.pct, where: c.where || c.f.when || "Today", yours: c.yours };
+}
+function ProgRow({ c, i, me, open, onOpen }) {
+  useTick(c.kind !== "file");
+  const L = live(c), f = c.f;
+  return (
+    <motion.li layout className={`wk-pi${open ? " is-open" : ""}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: Math.min(i, 16) * 0.022 + 0.02 } }} exit={{ opacity: 0, transition: { duration: 0.15 } }}>
+      <div className="wk-r" role="button" tabIndex={0} aria-expanded={c.kind !== "file" ? open : undefined}
+        onClick={(e) => (c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-rp")) : onOpen())} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.click()}>
+        <span className="wk-rp"><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task"><DotSphere run={L.run} stage={L.k} size={22} /></span>}</span></span>
+        <span className="wk-rn"><b>{c.t}</b><small className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</small></span>
+        <span className="wk-ra">{L.pct != null && <Bar pct={L.pct} />}</span>
+        <span className="wk-rw">{L.where}</span>
+        <span className="wk-rb"><Face k={c.face} />{nameOf(c.face, me)}</span>
+      </div>
+      <AnimatePresence initial={false}>{open && <motion.div key="x" className="wk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
+        <div className="wk-xi"><Peek c={c} title={false} flat act /></div></motion.div>}</AnimatePresence>
     </motion.li>);
 }
 // a section's body changing (tab, view, search): the old eases out, the new fades in, a list's rows arrive one by one
@@ -121,21 +153,30 @@ export function WorkPage({ M, scrollRef }) {
       const edge = tb.getBoundingClientRect().bottom, r = f.getBoundingClientRect(), q = clamp((edge - r.top) / r.height);
       setInNav((v) => (v ? q > 0.35 : q > 0.55)); };
     on(); sc.addEventListener("scroll", on, { passive: true }); return () => sc.removeEventListener("scroll", on); }, []);
+  const gs = useGoals(), [openP, setOpenP] = useState(null);
+  useTick(true); // jobs start and finish while you look
   const byK = Object.fromEntries(FILES.map((f) => [f.k, f]));
   const made = (T.files || []).map((f) => ({ ...f, when: f.when || "Today" })).reverse(); // what you made in a chat this session: done, newest first
-  const nowList = NOW[me].map(([k, line, yours]) => byK[k] && { f: byK[k], line, yours }).filter(Boolean);
-  const inK = new Set(nowList.map((x) => x.f.k));
+  const nowFiles = NOW[me].map(([k, line, yours, pct, where]) => byK[k] && { k, kind: "file", f: byK[k], t: byK[k].t, face: byK[k].by, line, yours, pct, where, fk: byK[k].kind }).filter(Boolean);
+  const inK = new Set(nowFiles.map((x) => x.k));
+  // what's moving: work you handed off (from Home's decisions), the files still being made, then the agents' own jobs
+  const hands = Object.values(gs.run || {}).filter((r) => r.landed && !runDone(r)).sort((a, b) => b.at - a.at).map((r) => ({ k: r.mv.k, kind: "hand", r, t: r.o.l, face: r.o.to, fk: "Task" }));
+  const jobs = agentJobs(5).map(({ j, d }) => ({ k: `job-${j.id}`, kind: "job", j, d, t: j.t, face: j.ag, fk: "Task" }));
+  const nowList = [...hands, ...nowFiles.filter((x) => x.yours), ...nowFiles.filter((x) => !x.yours), ...jobs];
   const tasks = TASKS[me] || [];
   const everything = [...ups, ...made, ...FILES.filter((f) => !f.hidden && !inK.has(f.k) && !made.some((x) => x.k === f.k) && !(f.k === "crescent" && me !== "sam")), ...tasks];
   const kinds = (TABS.find(([n]) => n === tab) || [])[1];
-  const firstK = FIRST[me], ranked = kinds ? everything.filter((f) => kinds.includes(f.kind))
+  // Shared with you: what a teammate made and handed you, as against what you or your agents made
+  const shared = (k) => !!PEOPLE[k] && k !== me, fits = (kind, by) => !kinds || (kinds === "shared" ? shared(by) : kinds.includes(kind));
+  const firstK = FIRST[me], ranked = kinds ? everything.filter((f) => fits(f.kind, f.by))
     : [...ups, ...made, ...firstK.map((k) => everything.find((f) => f.k === k)).filter((f) => f && !made.includes(f))];
   const needle = q.trim().toLowerCase();
   const hit = (f, extra = "") => !needle || [f.t, ABOUT[f.k], f.kind, f.dept, nameOf(f.by, me), extra].join(" ").toLowerCase().includes(needle);
-  const now = nowList.filter((x) => (!kinds || kinds.includes(x.f.kind)) && hit(x.f, x.line));
+  const now = nowList.filter((x) => fits(x.fk, x.face) && (!needle || [x.t, ABOUT[x.k], nameOf(x.face, me), x.line, x.kind === "job" ? (x.d && (x.d.plan || []).join(" ")) : ""].join(" ").toLowerCase().includes(needle)));
   const done = ranked.filter((f) => hit(f));
   // a tab shows only when it has something in it
-  const tabs = TABS.filter(([n, ks]) => !ks || nowList.some((x) => ks.includes(x.f.kind)) || everything.some((f) => ks.includes(f.kind)));
+  const has = (ks, kind, by) => (ks === "shared" ? shared(by) : ks.includes(kind));
+  const tabs = TABS.filter(([n, ks]) => !ks || nowList.some((x) => has(ks, x.fk, x.face)) || everything.some((f) => has(ks, f.kind, f.by)));
   const metaOf = (f) => `${nameOf(f.by, me)} · ${f.kind} · ${f.when || "Today"}`;
   
 
@@ -167,7 +208,7 @@ export function WorkPage({ M, scrollRef }) {
         {!now.length && !done.length && <p className="wk-none">Nothing here matches “{q.trim()}”.</p>}
         {now.length > 0 && <section className="wk-s">
           <h2 className="dh-sec">In Progress</h2>
-          <div className="wk-grid"><AnimatePresence initial={false} mode="popLayout">{now.map(({ f, line, yours }) => <Tile key={f.k} f={f} line={line} yours={yours} meta={metaOf(f)} />)}</AnimatePresence></div>
+          <ul className="wk-list"><AnimatePresence initial={false} mode="popLayout">{now.map((c, i) => <ProgRow key={c.k} c={c} i={i} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}</AnimatePresence></ul>
         </section>}
         {done.length > 0 && <section className="wk-s">
           <div className="wk-sh"><h2 className="dh-sec">Done</h2>

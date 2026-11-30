@@ -5243,6 +5243,16 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .wk { min-height: calc(100vh + 160px); }
 .wk-dock { position: absolute; left: 0; right: 0; top: -2px; will-change: transform, opacity; }
 .wk-dock .wk-bar { margin: 0; }
+/* In Progress rows: the same columns as Done; the row opens in place to every step and a way to change it */
+.wk-pi { position: relative; list-style: none; }
+.wk-pi::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-bottom: 1px solid var(--line); pointer-events: none; }
+.wk-pi > .wk-r::after { display: none; }
+.wk-pi > .wk-r:focus-visible { outline: 2px solid rgba(9,53,85,.25); outline-offset: -2px; }
+.wk-rn small.is-yours { color: var(--navy); }
+.wk-ra .pk-pr { justify-content: flex-start; }
+.wk-pi .wk-task .ds { color: var(--navy); }
+.wk-x { overflow: hidden; }
+.wk-xi { padding: 2px 0 16px 78px; max-width: 760px; }
 .wk-none { margin: 29px 0 0; font-size: 14px; line-height: 20px; color: var(--mute); }
 @media (max-width: 960px) { .wk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wk-bar { grid-template-columns: 1fr 1fr; } }
 .fl-acts { display: flex; align-items: center; gap: 4px; }
@@ -5951,6 +5961,9 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .pk-cmp { display: flex; align-items: center; gap: 8px; overflow: hidden; padding: 0 4px 0 12px; border-radius: 8px; background: #fff; box-shadow: inset 0 0 0 0.5px rgba(9,53,85,.14); }
 .pk-cmp input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; font: inherit; font-size: 13px; color: var(--navy); }
 .pk-cmp input::placeholder { color: var(--mute); }
+.pk-ask { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 28px; margin: -2px -8px 0; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; color: var(--navy); cursor: pointer; transition: background-color .2s; }
+.pk-ask:hover { background: rgba(9,53,85,.05); }
+.pk-ask kbd { font: inherit; font-size: 11px; line-height: 16px; padding: 0 5px; border-radius: 4px; color: var(--mute); background: rgba(9,53,85,.06); }
 
 .pk-now .pk-cv { flex: none; align-self: center; display: inline-grid; color: var(--mute); transition: transform .25s cubic-bezier(.22,1,.36,1); } .pk-now.is-on .pk-cv { transform: rotate(90deg); color: var(--navy); }
 /* the steps, folded under the toggle: one row each, the way Claude lists what it did */
