@@ -117,6 +117,18 @@ function ProgRow({ c, i, me, open, onOpen }) {
         <div className="wk-xi"><Peek c={c} title={false} flat act /></div></motion.div>}</AnimatePresence>
     </motion.li>);
 }
+// the same piece as a tile, for the gallery: its picture (a file's art, or the agent's work going on), then where it stands
+function ProgTile({ c, me, open, onOpen }) {
+  useTick(c.kind !== "file");
+  const L = live(c), f = c.f;
+  return (
+    <motion.button layout {...IN} type="button" className={`wk-tile${open ? " is-open" : ""}`} aria-label={c.t} aria-expanded={c.kind !== "file" ? open : undefined}
+      onClick={(e) => (c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-thumb")) : onOpen())}>
+      <span className="wk-thumb"><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task wk-job"><DotSphere run={L.run} stage={L.k} size={34} /></span>}</span>{c.kind === "file" && GO}</span>
+      <span className="wk-tt"><b>{c.t}</b><span className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</span>
+        <small className="wk-tm">{L.pct != null && <Bar pct={L.pct} />}<em>{L.where} · {nameOf(c.face, me)}</em></small></span>
+    </motion.button>);
+}
 // a section's body changing (tab, view, search): the old eases out, the new fades in, a list's rows arrive one by one
 function Swap({ k, children }) {
   return <AnimatePresence mode="wait" initial={false}>
@@ -140,10 +152,10 @@ export function WorkPage({ M, scrollRef }) {
     setUps((u) => [...fs.map((file, i) => ({ k: `up-${Date.now()}-${i}`, up: true, url: URL.createObjectURL(file), t: file.name, kind: kindOfFile(file), sub: "uploaded", by: me, when: "Just now" })).reverse(), ...u]); };
   const [view, setView0] = useState(() => { try { return localStorage.getItem("north:work-view") || "list"; } catch { return "list"; } });
   const setView = (v) => { setView0(v); try { localStorage.setItem("north:work-view", v); } catch {} };
-  // the header band ends 60px under the title (the frame's 142px band), so the controls sit just below it
+  // the header holds the title and, under it, the tabs, search and Create; its band ends 24px under them
   const headRef = useRef(null);
   useLayoutEffect(() => { const a = headRef.current, c = a && a.closest(".content"), st = document.documentElement.style; if (!a || !c) return;
-    const set = () => st.setProperty("--band-h", `${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 60)}px`);
+    const set = () => { const b = barRef.current || a; st.setProperty("--band-h", `${Math.round(b.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 24)}px`); };
     const ro = new ResizeObserver(set); ro.observe(a); set(); return () => ro.disconnect(); }, []);
 
   // once the controls slide under the top bar, a copy fades into it (the Home ask bar's way): tabs, search and Create stay in reach
@@ -189,6 +201,10 @@ export function WorkPage({ M, scrollRef }) {
   const [look, setLook] = useState(null);
   useEffect(() => { const v = (e) => setLook(e.detail); addEventListener("north:work-view", v); return () => removeEventListener("north:work-view", v); }, []);
   useEffect(() => { if (!look) return; const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); setLook(null); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, [look]);
+  // tiles or a list, for the whole page: it sits across from the first heading
+  const toggle = <div className="fl-ctl"><div className="fl-views" role="tablist" aria-label="View">{["grid", "list"].map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} aria-label={v === "grid" ? "Tiles" : "List"} className={view === v ? "is-on" : ""} onClick={() => setView(v)}>
+    {view === v && <motion.span layoutId="wk-view-pill" className="seg-pill" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}{VIEW_ICON[v]}</button>)}</div></div>;
+  const top = view === "grid" ? 4 : TOP, shownP = needle || allP ? now : now.slice(0, top), openC = shownP.find((c) => c.k === openP && c.kind !== "file");
   const controls = (dock) => (
     <div className="wk-bar" ref={dock ? undefined : barRef}>
       <div className="fl-ctl"><div className="seg seg-sm" role="tablist">{tabs.map(([n]) => <button key={n} type="button" role="tab" aria-selected={tab === n} className={tab === n ? "on" : ""} onClick={() => { setTab(n); if (dock && scrollRef && scrollRef.current) scrollRef.current.scrollTo({ top: 0, behavior: "smooth" }); }}>
@@ -204,21 +220,23 @@ export function WorkPage({ M, scrollRef }) {
   );
   return (
     <div className="ch dhp fl wk">
-      <header ref={headRef} className="dhp-head"><div className="hello"><h1>Work</h1></div></header>
-      {controls(false)}
+      <header ref={headRef} className="dhp-head wk-head"><div className="hello"><h1>Work</h1></div>{controls(false)}</header>
       <input ref={pickRef} type="file" multiple hidden onChange={onPick} />
       <Swap k={tab}>
         {!now.length && !done.length && <p className="wk-none">Nothing here matches “{q.trim()}”.</p>}
         {now.length > 0 && <section className="wk-s">
-          {/* the top three (what needs you comes first); the rest on ask. A search shows every match */}
-          <div className="wk-sh"><h2 className="dh-sec">In Progress</h2>
-            {!needle && now.length > TOP && <button type="button" className="wk-more" onClick={() => setAllP((v) => !v)}><AnimatePresence mode="wait" initial={false}><motion.span key={allP ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.18 }}>{allP ? "Show fewer" : `Show all ${now.length}`}</motion.span></AnimatePresence></button>}</div>
-          <ul className="wk-list"><AnimatePresence initial={false}>{(needle || allP ? now : now.slice(0, TOP)).map((c, i) => <ProgRow key={c.k} c={c} i={i} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}</AnimatePresence></ul>
+          <div className="wk-sh"><h2 className="dh-sec">In Progress</h2>{toggle}</div>
+          {/* the top three (what needs you comes first); the rest on ask, under the list as everywhere else. A search shows every match */}
+          <Swap k={view}>{view === "list"
+            ? <ul className="wk-list"><AnimatePresence initial={false}>{shownP.map((c, i) => <ProgRow key={c.k} c={c} i={i} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}</AnimatePresence></ul>
+            : <><div className="wk-grid"><AnimatePresence initial={false} mode="popLayout">{shownP.map((c) => <ProgTile key={c.k} c={c} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}</AnimatePresence></div>
+              <AnimatePresence initial={false}>{openC && <motion.div key={openC.k} className="wk-x wk-xg" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
+                <div className="wk-xi"><p className="wk-xh">{openC.t}<span>{nameOf(openC.face, me)}</span></p><Peek c={openC} title={false} flat act /></div></motion.div>}</AnimatePresence></>}</Swap>
+          {!needle && now.length > top && <div className="wk-sub"><button type="button" className="nd-more" onClick={() => setAllP((v) => !v)}>
+            <AnimatePresence mode="wait" initial={false}><motion.span key={allP ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.18 }}>{allP ? "Show fewer" : `${now.length - top} more in progress`}</motion.span></AnimatePresence></button></div>}
         </section>}
         {done.length > 0 && <section className="wk-s">
-          <div className="wk-sh"><h2 className="dh-sec">Done</h2>
-            <div className="fl-ctl"><div className="fl-views" role="tablist" aria-label="View">{["grid", "list"].map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} aria-label={v === "grid" ? "Tiles" : "List"} className={view === v ? "is-on" : ""} onClick={() => setView(v)}>
-              {view === v && <motion.span layoutId="wk-view-pill" className="seg-pill" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}{VIEW_ICON[v]}</button>)}</div></div></div>
+          <div className="wk-sh"><h2 className="dh-sec">All {tab}</h2>{!now.length && toggle}</div>
           <Swap k={view}>{view === "list" ? <ul className="wk-list"><AnimatePresence initial={false} mode="popLayout">{done.map((f, i) => <Row key={f.k} f={f} i={i} me={me} />)}</AnimatePresence></ul>
             : <div className="wk-grid"><AnimatePresence initial={false} mode="popLayout">{done.map((f) => <Tile key={f.k} f={f} line={ABOUT[f.k] || f.dept || subOf(f)} meta={metaOf(f)} />)}</AnimatePresence></div>}</Swap>
         </section>}

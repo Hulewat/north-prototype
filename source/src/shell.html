@@ -5186,7 +5186,8 @@ html:has(.ms-wrap) .demo-land { display: none; }
 
 /* ---- Work (Figma 151:926): the band ends 60px under the title; tabs at the left, search + Create over the last two tile
    columns; In Progress as tiles whose picture is the piece itself; Done as a list (or tiles), with its own view switch */
-.wk-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 16px; align-items: center; height: 32px; margin-top: 90px; }
+.wk-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 16px; align-items: center; height: 32px; margin-top: 0; }
+.wk-head .wk-bar { margin-top: 22px; } /* in the header, under the title; the band ends 24px under it */
 .wk-bar > .fl-ctl { grid-column: 1 / 3; }
 .wk-find { grid-column: 3 / 5; display: flex; align-items: center; gap: 16px; min-width: 0; }
 .wk-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: var(--paper); box-shadow: inset 0 0 0 0.5px var(--edge); color: var(--mute); cursor: text; transition: box-shadow .2s; }
@@ -5201,7 +5202,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
    wraps the button the way the Meetings menus wrap their text links: a filled button sitting inside a paper box reads as a glitch */
 .wk-find .mg-dd-l.is-right .mg-dd-m { top: calc(100% + 6px); right: 0; left: auto; min-width: 168px; padding: 4px; animation-name: wkMenu; }
 @keyframes wkMenu { from { clip-path: inset(0 0 calc(100% - 8px) calc(100% - var(--bw)) round 6px); } to { clip-path: inset(-40px -40px -40px -40px round 8px); } }
-.wk-s { margin-top: 29px; }
+.wk-s { margin-top: 29px; } .wk > div > .wk-s:first-of-type { margin-top: 54px; } /* 30px under the band's edge */
 .wk-s + .wk-s { margin-top: 30px; }
 .wk-s > .dh-sec { margin: 0 0 14px; } /* the canon 15/22 heading, so tiles land 36px under its top as in the frame */
 .wk-sh { display: flex; align-items: center; justify-content: space-between; height: 28px; margin-bottom: 10px; }
@@ -5255,7 +5256,16 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .wk-xi { padding: 2px 0 16px 78px; max-width: 760px; }
 .wk-more { height: 28px; margin-right: -8px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; line-height: 18px; color: var(--ink); cursor: pointer; transition: color .2s, background-color .2s; }
 .wk-more:hover { color: var(--navy); background: rgba(9,53,85,.05); }
-.wk-none { margin: 29px 0 0; font-size: 14px; line-height: 20px; color: var(--mute); }
+.wk-sub { margin-top: 12px; } .wk-sub .nd-more { margin: 0; }
+.wk-tt small.wk-tm { display: flex; align-items: center; gap: 10px; }
+.wk-tm em { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wk-tt span.is-yours { color: var(--navy); }
+.wk-tile.is-open .wk-thumb { background: #d6d3cf; }
+.wk-job .ds { color: var(--navy); }
+.wk-xg .wk-xi { padding: 18px 0 6px; max-width: 760px; }
+.wk-xh { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.wk-xh span { font-size: 13px; font-weight: 400; color: var(--mute); }
+.wk-none { margin: 54px 0 0; font-size: 14px; line-height: 20px; color: var(--mute); }
 @media (max-width: 960px) { .wk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .wk-bar { grid-template-columns: 1fr 1fr; } }
 .fl-acts { display: flex; align-items: center; gap: 4px; }
 .fl-acts .fd-act { height: 28px; }
