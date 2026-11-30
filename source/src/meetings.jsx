@@ -658,7 +658,7 @@ export function MeetingsPage({ M } = {}) {
   const headRef = useRef(null);
   useLayoutEffect(() => { const a = headRef.current, cc = a && a.closest(".content"), st0 = document.documentElement.style; if (!a || !cc) return;
     const go = () => st0.setProperty("--band-h", `${Math.round(a.getBoundingClientRect().bottom - cc.getBoundingClientRect().top + 28)}px`);
-    const ro = new ResizeObserver(go); ro.observe(a); go(); return () => ro.disconnect(); }, []);
+    const ro = new ResizeObserver(go); ro.observe(a); go(); addEventListener("north:chrome", go); return () => { ro.disconnect(); removeEventListener("north:chrome", go); }; }, []);
   return (
     <div className="ch dhp mg">
       <header ref={headRef} className="dhp-head"><div className="hello"><h1>Meetings</h1></div><p className="dhp-lead">What each meeting was about, what’s happened since, and what’s next.</p>

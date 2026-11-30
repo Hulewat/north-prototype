@@ -156,7 +156,7 @@ export function WorkPage({ M, scrollRef }) {
   const headRef = useRef(null);
   useLayoutEffect(() => { const a = headRef.current, c = a && a.closest(".content"), st = document.documentElement.style; if (!a || !c) return;
     const set = () => { const b = barRef.current || a; st.setProperty("--band-h", `${Math.round(b.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 24)}px`); };
-    const ro = new ResizeObserver(set); ro.observe(a); set(); return () => ro.disconnect(); }, []);
+    const ro = new ResizeObserver(set); ro.observe(a); set(); addEventListener("north:chrome", set); return () => { ro.disconnect(); removeEventListener("north:chrome", set); }; }, []);
 
   // once the controls slide under the top bar, a copy fades into it (the Home ask bar's way): tabs, search and Create stay in reach
   const barRef = useRef(null), [inNav, setInNav] = useState(false), [slot, setSlot] = useState(null);

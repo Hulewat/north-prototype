@@ -209,7 +209,7 @@ export function SamField({ M, onAsk, ask, numbers, name = "Sam", seat = "sam", b
   useLayoutEffect(() => {
     const a = band.current, c = a && a.closest(".content"), st = document.documentElement.style; if (!a || !c) return;
     const set = () => st.setProperty("--band-h", a.offsetParent === null ? "0px" : `${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 24)}px`);
-    const ro = new ResizeObserver(set); ro.observe(a); set(); return () => ro.disconnect();
+    const ro = new ResizeObserver(set); ro.observe(a); set(); addEventListener("north:chrome", set); return () => { ro.disconnect(); removeEventListener("north:chrome", set); };
   }, []);
   const V = useDialKit("Sam · board", {
     "Piece move: stiffness": [320, 60, 900, 10], "Piece move: damping": [32, 8, 80, 1],
@@ -1114,7 +1114,7 @@ export function NewBusinessSpace({ M, ask, numbers, onAsk }) {
   useLayoutEffect(() => {
     const a = band.current, c = a && a.closest(".content"), st = document.documentElement.style; if (!a || !c) return;
     const set = () => st.setProperty("--band-h", `${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 24)}px`);
-    const ro = new ResizeObserver(set); ro.observe(a); set(); return () => ro.disconnect();
+    const ro = new ResizeObserver(set); ro.observe(a); set(); addEventListener("north:chrome", set); return () => { ro.disconnect(); removeEventListener("north:chrome", set); };
   }, []);
   const convs = T.threads, waiting = convs.filter((t) => t.ask), working = [...new Set(js.filter((j) => j.st === "run").map((j) => j.ag))];
   const here = [...new Set([...convs.flatMap((t) => t.people || []), ...(convs.flatMap((t) => t.ags || [])), ...working])].filter((k) => k !== "sam").slice(0, 5);

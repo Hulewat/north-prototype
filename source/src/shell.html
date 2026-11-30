@@ -1276,6 +1276,11 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 .composer.is-docked { transition: opacity .2s; }
 .chat-open .composer.is-docked { opacity: 0; pointer-events: none; }
 .content::before { transition: height .45s cubic-bezier(.22,1,.36,1); }
+/* page to page: the band goes with the page. Out with the old page; its new height is set while it can't be seen; in with the
+   new page, over the same .24s as the page's own fade */
+.content::before { opacity: var(--band-o, 1); }
+.content.is-swap::before { transition: height 0s .24s !important; }
+.content.is-settle::before { transition: none !important; }
 .chat-open .content:not(.ch-page)::before { height: 118px; }
 
 /* ticks: thin, fixed-pitch, spread edge to edge (count comes from the width). Hover grows a stretch up from the baseline. */

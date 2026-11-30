@@ -9,7 +9,7 @@ import { CAMPAIGN, useCampaignDash, setCampaign } from "./campaign.jsx";
 import { AGENTS as AG_N, SelIn } from "./agents.jsx";
 import { PEOPLE as TP } from "./team-talk.js";
 import { createRoot } from "react-dom/client";
-import { motion, AnimatePresence, LayoutGroup, animate as mAnimate } from "motion/react";
+import { motion, AnimatePresence, LayoutGroup, animate as mAnimate, useMotionValue } from "motion/react";
 import { DialRoot, DialTimeline, useDialKit, useDialTimeline } from "dialkit";
 import { C, bezier, clamp, lerp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, useGraceHover } from "./lib.js";
 import { MonthlyBars, MonthlyLine, PaceLine, Segments, ByKind, mix, GeoCtx, geo } from "./open-charts.jsx";
@@ -882,10 +882,12 @@ function BandSizer() {
   useLayoutEffect(() => {
     const a = ref.current && ref.current.previousElementSibling, c = a && a.closest(".content"), st = document.documentElement.style; if (!a || !c) return;
     // when the progress strip is there, the band ends exactly on its bottom edge (at every width); otherwise 24 under the header
-    const set = () => { const tk = a.querySelector(".nd-ip .tk"), b = tk ? tk.getBoundingClientRect().bottom : a.getBoundingClientRect().bottom + 24; st.setProperty("--band-h", `${Math.round(b - c.getBoundingClientRect().top)}px`); };
-    const ro = new ResizeObserver(set); ro.observe(a); const tk0 = a.querySelector(".nd-ip .tk"); tk0 && ro.observe(tk0); addEventListener("resize", set); set();
+    // measured from layout, not from where the header is drawn: while Home's header slides in, the band already sits where it lands
+    const below = (el) => { let y = el.offsetHeight, n = el; while (n && n !== c) { y += n.offsetTop; n = n.offsetParent; } return n === c ? y : el.getBoundingClientRect().bottom - c.getBoundingClientRect().top; };
+    const set = () => { const tk = a.querySelector(".nd-ip .tk"), b = tk ? below(tk) : below(a) + 24; st.setProperty("--band-h", `${Math.round(b)}px`); };
+    const ro = new ResizeObserver(set); ro.observe(a); const tk0 = a.querySelector(".nd-ip .tk"); tk0 && ro.observe(tk0); addEventListener("resize", set); addEventListener("north:chrome", set); set();
     const iv = setInterval(set, 400); // the strip can move without anything resizing (a row settling, a font landing): keep the edge on it
-    return () => { ro.disconnect(); removeEventListener("resize", set); clearInterval(iv); };
+    return () => { ro.disconnect(); removeEventListener("resize", set); removeEventListener("north:chrome", set); clearInterval(iv); };
   }, []);
   return <i ref={ref} hidden />;
 }
@@ -1611,6 +1613,20 @@ function App() {
 
   const actions = useRef({});
   const [page, setPage] = useState(() => { try { return pageFromHash(); } catch (e) { return "home"; } });
+  // the page's chrome (the top bar's mode, the header band, the content's page class) follows the page that's showing, not the
+  // one asked for: it changes at the instant the old page has faded out and the new one starts to fade in, so the page, its band
+  // and its bar move as one. The band fades out with the old page (is-swap) and fades back in with the new one, its height set
+  // while it can't be seen (is-settle), so no line arrives late
+  const [cp, setCp] = useState(page), pageNow = useRef(page), [settle, setSettle] = useState(false), settleT = useRef(0);
+  pageNow.current = page;
+  // the band's opacity runs on the same clock as the page's own fade (one motion value, the page swap's dial), so they move as one
+  const bandO = useMotionValue(1), bandA = useRef(null);
+  const fadeBand = (to) => { bandA.current && bandA.current.stop(); bandA.current = mAnimate(bandO, to, toMotion(M.health.pageSwap)); };
+  const showChrome = () => { setCp(pageNow.current); requestAnimationFrame(() => fadeBand(1)); setSettle(true); clearTimeout(settleT.current); settleT.current = setTimeout(() => setSettle(false), 340); };
+  useLayoutEffect(() => { if (page !== cp) requestAnimationFrame(() => fadeBand(0)); }, [page]); // a frame on, where the page's own fade starts
+  useEffect(() => { if (page === cp) return; const t = setTimeout(showChrome, 900); return () => clearTimeout(t); }, [page, cp]); // a swap with no exit
+  // the page's band is measured against its chrome: once the chrome has changed (before it paints), every band re-measures
+  useLayoutEffect(() => { dispatchEvent(new Event("north:chrome")); }, [cp]);
   // the sidebar marks where you went from the sidebar; drilling in from a page keeps it there (the breadcrumb shows the rest)
   const [root, setRoot] = useState(() => (page.startsWith("metric:") ? "health" : page));
   const rootRef = useRef(root); rootRef.current = root;
@@ -1831,14 +1847,14 @@ function App() {
           watchN={watchN} readyN={readyN} needN={who === "sam" ? needN : 0} onWatch={(r) => chatApi.current && chatApi.current.watchFly(r)} />
         <main className={`main seat-${who}`}>
           {page === "agents" ? <div className="agx"><AgentsWorkspace embedded onAsk={(q) => (q ? chatApi.current?.ask(q) : chatApi.current?.open())} bar={false} /></div> : <>
-          <TopBar M={M} intro={chromeIntro} flat={!scrolled || page === "arr"} home={page === "home"} bare={page === "arr" || page === "meetings"} float={page === "files"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
+          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings"} float={cp === "files"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
             <motion.div className="dock" aria-hidden={!inNav} initial={false}
               animate={inNav ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 3, filter: "blur(2px)" }}
               transition={toMotion(M.composer.navFade)} style={{ pointerEvents: inNav ? "auto" : "none" }}>
               <Composer M={M} ask={ask} docked />
             </motion.div>} />
-          <motion.div className="scroll" layoutScroll ref={scrollRef} onScroll={onScroll}><div className={`content${page !== "home" ? " ch-page" : ""}${page === "health" ? " ch-health" : ""}${page === "arr" ? " ch-open" : ""}`}>
-            <AnimatePresence mode="wait" initial={false} onExitComplete={() => { if (scrollRef.current) scrollRef.current.scrollTop = pendingTop.current; }}>
+          <motion.div className="scroll" layoutScroll ref={scrollRef} onScroll={onScroll}><motion.div style={{ "--band-o": bandO }} className={`content${cp !== "home" ? " ch-page" : ""}${cp === "health" ? " ch-health" : ""}${cp === "arr" ? " ch-open" : ""}${page !== cp ? " is-swap" : settle ? " is-settle" : ""}`}>
+            <AnimatePresence mode="wait" initial={false} onExitComplete={() => { if (scrollRef.current) scrollRef.current.scrollTop = pendingTop.current; showChrome(); }}>
             {page === "health" ? (
               <motion.div key="health" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
                 <Safe k={page}><CompanyHealth M={M} scrollRef={scrollRef} replay={replayHealth} Tile={MetricTile} metrics={CH_METRICS} go={go} /></Safe>
@@ -1934,7 +1950,7 @@ function App() {
             </motion.div>
             ))}
             </AnimatePresence>
-          </div></motion.div>
+          </motion.div></motion.div>
           </>}
         </main>
       </div>
