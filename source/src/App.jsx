@@ -1622,11 +1622,11 @@ function App() {
   // the band's opacity runs on the same clock as the page's own fade (one motion value, the page swap's dial), so they move as one
   const bandO = useMotionValue(1), bandA = useRef(null);
   const fadeBand = (to) => { bandA.current && bandA.current.stop(); bandA.current = mAnimate(bandO, to, toMotion(M.health.pageSwap)); };
-  const showChrome = () => { setCp(pageNow.current); requestAnimationFrame(() => fadeBand(1)); setSettle(true); clearTimeout(settleT.current); settleT.current = setTimeout(() => setSettle(false), 340); };
+  const showChrome = () => { setCp(pageNow.current); setSettle(true); clearTimeout(settleT.current); settleT.current = setTimeout(() => setSettle(false), 340); };
   useLayoutEffect(() => { if (page !== cp) requestAnimationFrame(() => fadeBand(0)); }, [page]); // a frame on, where the page's own fade starts
-  useEffect(() => { if (page === cp) return; const t = setTimeout(showChrome, 900); return () => clearTimeout(t); }, [page, cp]); // a swap with no exit
+  useEffect(() => { if (page === cp) return; const t = setTimeout(showChrome, 500); return () => clearTimeout(t); }, [page, cp]); // a swap with nothing to exit
   // the page's band is measured against its chrome: once the chrome has changed (before it paints), every band re-measures
-  useLayoutEffect(() => { dispatchEvent(new Event("north:chrome")); }, [cp]);
+  useLayoutEffect(() => { dispatchEvent(new Event("north:chrome")); requestAnimationFrame(() => fadeBand(1)); }, [cp]); // the new page has just mounted in this same commit: its band comes in with it
   // the sidebar marks where you went from the sidebar; drilling in from a page keeps it there (the breadcrumb shows the rest)
   const [root, setRoot] = useState(() => (page.startsWith("metric:") ? "health" : page));
   const rootRef = useRef(root); rootRef.current = root;
@@ -1855,7 +1855,9 @@ function App() {
             </motion.div>} />
           <motion.div className="scroll" layoutScroll ref={scrollRef} onScroll={onScroll}><motion.div style={{ "--band-o": bandO }} className={`content${cp !== "home" ? " ch-page" : ""}${cp === "health" ? " ch-health" : ""}${cp === "arr" ? " ch-open" : ""}${page !== cp ? " is-swap" : settle ? " is-settle" : ""}`}>
             <AnimatePresence mode="wait" initial={false} onExitComplete={() => { if (scrollRef.current) scrollRef.current.scrollTop = pendingTop.current; showChrome(); }}>
-            {page === "health" ? (
+            {/* the old page leaves first (nothing renders while the chrome is still the old page's); the new one mounts only once its
+                chrome is in place, so nothing on it is ever laid out twice: no tab pill sliding up, no rows jumping into place */}
+            {page !== cp ? null : page === "health" ? (
               <motion.div key="health" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
                 <Safe k={page}><CompanyHealth M={M} scrollRef={scrollRef} replay={replayHealth} Tile={MetricTile} metrics={CH_METRICS} go={go} /></Safe>
               </motion.div>
