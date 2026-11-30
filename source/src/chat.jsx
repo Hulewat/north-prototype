@@ -2369,8 +2369,11 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
       // the full chat's field mounts as it opens: focus it then, the caret after the names
       setTimeout(() => { const el = inputRef.current; if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch {} } }, 420); };
     addEventListener("north:compose", cp); const offCp = () => removeEventListener("north:compose", cp);
+    // a page hands K's bubble something to say (Agents: K on a character starts it addressed to them, at the cursor)
+    const sm = (e) => { const d = e.detail || {}; summonRef.current && summonRef.current({ fresh: true, text: d.text || "" }); setTimeout(() => { const el = inputRef.current; if (el) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch {} } }, 60); };
+    addEventListener("north:summon", sm);
     addEventListener("north:open-thread", o); addEventListener("north:talk-post", p); addEventListener("north:talk-send", s);
-    return () => { offCp(); removeEventListener("north:open-thread", o); removeEventListener("north:talk-post", p); removeEventListener("north:talk-send", s); removeEventListener("north:open-file", fo); removeEventListener("north:voice-say", vs); };
+    return () => { offCp(); removeEventListener("north:summon", sm); removeEventListener("north:open-thread", o); removeEventListener("north:talk-post", p); removeEventListener("north:talk-send", s); removeEventListener("north:open-file", fo); removeEventListener("north:voice-say", vs); };
   });
   const sendRef = useRef(null), composeTopic = useRef(null);
   const send = (q, qt = quote, north = false) => { // north: a chart's action asks North itself, never whichever agent spoke last
@@ -2403,11 +2406,11 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
     // this. Only while that ask is open, and only for something to do (a question is still a question)
     { const ra = window.__northRoutineFor, m = ra && text && Date.now() - ra.at < 15 * 60e3 && text.match(new RegExp(`^@${ra.n}\\b[,:]?\\s*(.+)$`, "i"));
       if (m && m[1].trim().split(/\s+/).length > 2 && !/\?\s*$/.test(m[1])) { window.__northRoutineFor = null; const rid = proposeAsk(ra.k, ra.n, m[1]);
-        const cid = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId(); postTo(cid, { role: "user", text, topic: `A routine for ${ra.n}` }); setChat(cid); setVal("");
+        const cid = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId(); postTo(cid, { role: "user", text, topic: `A routine for ${ra.n}` }); setChat(cid); setVal(""); if (stRef.current === "bar") lift();
         later(700, () => postTo(cid, { role: "agent", agent: AGENTS[ra.k] ? ra.k : "north", chit: true, routine: rid, text: AGENTS[ra.k] ? "Here it is as a routine. Only you can see this, and nothing runs until you approve it." : `Here it is as a routine for ${ra.n}. Only you can see this, and nothing runs until you approve it.` })); return; } }
     // Penny and Dean are on the roster (Agents), but not wired to North's data yet: say so, rather than answer something else
     { const m = text.match(/^@(penny|dean)\b/i); if (m) { const n = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
-        const cid = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId(); postTo(cid, { role: "user", text, topic: `${n}’s team` }); setChat(cid); setVal("");
+        const cid = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId(); postTo(cid, { role: "user", text, topic: `${n}’s team` }); setChat(cid); setVal(""); if (stRef.current === "bar") lift();
         later(650, () => postTo(cid, { role: "agent", agent: "north", chit: true, text: `${n}’s team is on the roster, but it isn’t connected to North’s data in this prototype yet, so ${n} can’t answer. Ask it without @${n} and I’ll answer it myself.` })); return; } }
     // teammates: naming one brings them in; once people are in a conversation, what you say goes to them (naming an agent or
     // North still asks them)
@@ -2992,6 +2995,7 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
   // blurred page and only becomes full screen once you send; mid-conversation it reopens the thread where you left it
   // ⌘K, or just typing: always the floating field first, wherever you are. What you send opens the chat beside the page
   // K: a fresh ask. If the mouse moved in the last few seconds the bubble is born at the cursor, carrying what it's on
+  const summonRef = useRef(null);
   const summon = (opts = {}) => {
     // K is always the same thing: the navy bubble, at the cursor (or, before the mouse has moved at all, over the middle of the
     // page), with an empty field. What was typed before and left behind on another page never comes back with it
@@ -3006,6 +3010,7 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
     bubRef.current = here ? { x: p.x, y: p.y } : null; bubW.current = BUB_MIN; setBub(bubRef.current);
     open({ quote: q, ...opts, mode: "bar" });
   };
+  summonRef.current = summon;
   useEffect(() => { if (state !== "bar" && bubRef.current) { bubRef.current = null; setBub(null); } }, [state]);
   // what the bubble is on: the card or chart under the cursor, as a whole (so it holds steady while you move within it)
   function bubCtxAt(x, y) { const el = document.elementFromPoint(x, y), t = el && !el.closest(".chat-shell, .side, [class*='dialkit']") ? readTarget(el, true) : null;

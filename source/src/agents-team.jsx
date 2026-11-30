@@ -3,68 +3,58 @@
 // K (or a click) starts a conversation with them, addressed. Under the photo, the lead and the three ways you move work
 // forward with someone you manage: ask a question, give a task, add a routine. Beside it, their routines (open one to change it
 // or turn it off) and what they're running right now. Nothing here waits on you; this page is for moving things.
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { toMotion } from "./lib.js";
 import { AGENTS } from "./agents.jsx";
-import { TEAM_ART } from "./team-art.js";
+import { TEAM_ART, TEAM_CUT } from "./team-art.js";
 import { useRoutines, RoutineSheet } from "./routines.jsx";
 import { useWho, seatOf } from "./seat.js";
 
-// where each one stands in their team's photo, in the photo's own pixels (x0, y0, x1, y1; 941 tall). The lead's box runs the
-// height of the photo; anyone in front of them wins (the agents are checked first). Roles are placeholders until Seth names them
-const A = (k, n, d, r) => ({ k, n, d, r });
+// who's in each team, by the name of the character they are in the art (team-art.js has where each one stands). Roles are
+// placeholders until Seth names them
+const A = (k, n, d) => ({ k, n, d });
 export const TEAMS = [
-  { k: "riley", n: "Riley", role: "Head of Sales", W: 1672, head: [560, 0, 820, 900], subs: [
-    A("fox", "Outbound sales agent", "Prospects and books meetings", [20, 250, 400, 900]), A("goose", "Inbound sales agent", "Qualifies inbound leads", [390, 250, 660, 900]),
-    A("owl", "Account research agent", "Signals on target accounts", [730, 420, 1060, 880]), A("llama", "Deal support agent", "Call prep, CRM, quotes, pricing", [1030, 130, 1300, 890]),
-    A("weasel", "Expansion agent", "Upsell and cross-sell", [1310, 330, 1640, 890])] },
-  { k: "calvin", n: "Calvin", role: "Head of Customer Value", W: 1667, head: [330, 0, 620, 900], subs: [
-    A("monkey", "Onboarding agent", "Setup and go-live", [20, 330, 350, 840]), A("raccoon", "Solutions agent", "Guides customers on Fello", [430, 400, 700, 840]),
-    A("squirrel", "Value report agent", "Measures value delivered", [700, 330, 1040, 840]), A("otter", "Customer support agent", "Takes the cases Fia hands over", [980, 330, 1320, 860]),
-    A("goat", "Renewal and health agent", "Health, churn risk, renewals", [1320, 290, 1630, 840])] },
-  { k: "marco", n: "Marco", role: "Head of Marketing", W: 1670, head: [330, 0, 640, 900], subs: [
-    A("bunny", "Ads agent", "Paid campaigns", [50, 160, 370, 890]), A("cat", "Email agent", "Nurture and campaigns", [480, 280, 780, 890]),
-    A("bear", "Website agent", "Site pages and updates", [780, 330, 1060, 890]), A("poodle", "Social agent", "Instagram, YouTube, Facebook, LinkedIn", [1020, 300, 1350, 890]),
-    A("duck", "Events and webinars agent", "Promotes and runs events", [1340, 320, 1620, 890])] },
-  { k: "penny", n: "Penny", role: "Head of Finance", W: 1665, head: [340, 0, 600, 900], subs: [
-    A("alligator", "Close agent", "Month-end close and reconciliations", [10, 420, 420, 900]), A("chameleon", "Reporting agent", "Board, bank and investor reporting", [460, 390, 750, 890]),
-    A("frog", "Planning agent", "Forecast, budget and model", [740, 490, 1060, 890]), A("meerkat", "Billing and collections agent", "Invoices, failed payments, AR", [1000, 290, 1260, 890]),
-    A("lemur", "Comp and spend agent", "Commissions, payouts and vendor spend", [1230, 290, 1630, 890])] },
-  { k: "dean", n: "Dean", role: "Company brain", W: 1672, head: [360, 0, 600, 900], subs: [
-    A("hedgehog", "Product knowledge", "Product facts", [0, 390, 400, 880]), A("skunk", "Messaging", "Messaging rules", [430, 360, 800, 880]),
-    A("bat", "Terry", "Real estate expert", [720, 440, 1100, 880]), A("cockatoo", "MAD", "Mega Agent Database", [1020, 280, 1320, 880]),
-    A("hyena", "Enablement", "Trains the humans", [1300, 350, 1640, 890])] },
-  { k: "orin", n: "Orin", role: "GTM", W: 1672, head: [320, 0, 580, 900], subs: [
-    A("sloth", "Rex", "Research", [40, 340, 340, 900]), A("walrus", "Arthur", "Writing", [420, 340, 770, 900]),
-    A("capybara", "Designer", "Design, with Arthur", [770, 380, 1060, 890]), A("quokka", "Vera", "Compliance and consistency", [1060, 370, 1330, 890]),
-    A("penguin", "Analytics agent", "Numbers behind the GTM work", [1330, 400, 1650, 900])] },
-  { k: "fia", n: "Fia", role: "For customers", W: 1657, head: [330, 0, 560, 900], subs: [
-    A("kangaroo", "RevOps agent", "Systems and process", [0, 150, 380, 890]), A("cow", "Agent ops", "Runs the agents", [440, 300, 840, 880]),
-    A("lamb", "Legal agent", "Contracts and terms", [760, 420, 1070, 880]), A("duck", "Partner agent", "Partnerships and affiliates", [1020, 430, 1300, 880]),
-    A("hippo", "Advocacy agent", "Reviews, references and proof", [1300, 340, 1630, 880])] },
+  { k: "riley", n: "Riley", role: "Head of Sales", subs: [
+    A("fox", "Outbound sales agent", "Prospects and books meetings"), A("goose", "Inbound sales agent", "Qualifies inbound leads"),
+    A("owl", "Account research agent", "Signals on target accounts"), A("llama", "Deal support agent", "Call prep, CRM, quotes, pricing"),
+    A("weasel", "Expansion agent", "Upsell and cross-sell")] },
+  { k: "calvin", n: "Calvin", role: "Head of Customer Value", subs: [
+    A("monkey", "Onboarding agent", "Setup and go-live"), A("raccoon", "Solutions agent", "Guides customers on Fello"),
+    A("squirrel", "Value report agent", "Measures value delivered"), A("otter", "Customer support agent", "Takes the cases Fia hands over"),
+    A("goat", "Renewal and health agent", "Health, churn risk, renewals")] },
+  { k: "marco", n: "Marco", role: "Head of Marketing", subs: [
+    A("bunny", "Ads agent", "Paid campaigns"), A("cat", "Email agent", "Nurture and campaigns"),
+    A("bear", "Website agent", "Site pages and updates"), A("poodle", "Social agent", "Instagram, YouTube, Facebook, LinkedIn"),
+    A("duck", "Events and webinars agent", "Promotes and runs events")] },
+  { k: "penny", n: "Penny", role: "Head of Finance", subs: [
+    A("alligator", "Close agent", "Month-end close and reconciliations"), A("chameleon", "Reporting agent", "Board, bank and investor reporting"),
+    A("frog", "Planning agent", "Forecast, budget and model"), A("meerkat", "Billing and collections agent", "Invoices, failed payments, AR"),
+    A("lemur", "Comp and spend agent", "Commissions, payouts and vendor spend")] },
+  { k: "dean", n: "Dean", role: "Company brain", subs: [
+    A("hedgehog", "Product knowledge", "Product facts"), A("skunk", "Messaging", "Messaging rules"),
+    A("bat", "Terry", "Real estate expert"), A("cockatoo", "MAD", "Mega Agent Database"),
+    A("hyena", "Enablement", "Trains the humans")] },
+  { k: "orin", n: "Orin", role: "GTM", subs: [
+    A("sloth", "Rex", "Research"), A("walrus", "Arthur", "Writing"),
+    A("capybara", "Designer", "Design, with Arthur"), A("quokka", "Vera", "Compliance and consistency"),
+    A("penguin", "Analytics agent", "Numbers behind the GTM work")] },
+  { k: "fia", n: "Fia", role: "For customers", subs: [
+    A("kangaroo", "RevOps agent", "Systems and process"), A("cow", "Agent ops", "Runs the agents"),
+    A("lamb", "Legal agent", "Contracts and terms"), A("duck", "Partner agent", "Partnerships and affiliates"),
+    A("hippo", "Advocacy agent", "Reviews, references and proof")] },
 ];
-const H = 935, OUT = 0.1; // the photos are cut to 935 tall (team-art.js)
+const OUT = 0.1, ART_H = 790; // the art space: 1400 wide; every team stands on the same floor, 790 down
 // the words: out in OUT, then in (AnimatePresence waits for the out, so they start with the photo, which waits OUT itself)
 const fade = (swap) => ({ initial: { opacity: 0 }, animate: { opacity: 1, transition: { ...swap, delay: 0 } }, exit: { opacity: 0, transition: { duration: OUT, ease: "linear" } } });
 const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 
-// the photo's backdrop colour, read from its corners, so a pointer over empty backdrop is over nobody
-function useBackdrop(src) {
-  const [px, setPx] = useState(null);
-  useEffect(() => { let off = false; const im = new Image(); im.onload = () => { if (off) return; try {
-      const c = document.createElement("canvas"); c.width = 280; c.height = Math.round(280 * im.naturalHeight / im.naturalWidth); const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0, c.width, c.height);
-      const d = g.getImageData(0, 0, c.width, c.height).data, at = (x, y) => { const i = (y * c.width + x) * 4; return [d[i], d[i + 1], d[i + 2]]; };
-      const bg = [at(3, 3), at(c.width - 4, 3), at(3, 40), at(c.width - 4, 40)].reduce((a, b) => a.map((v, i) => v + b[i] / 4), [0, 0, 0]);
-      setPx({ w: c.width, h: c.height, at, bg }); } catch (e) { setPx(null); } }; im.src = src; return () => { off = true; }; }, [src]);
-  return px;
-}
-
 // a message to them: the lead by name; one of their agents through the lead ("@Riley Outbound sales agent, …"), so the
 // conversation knows who it's for before you type
 const compose = (text, topic) => dispatchEvent(new CustomEvent("north:compose", { detail: { text, topic, mode: "float" } }));
-const toFig = (team, f) => compose(f.lead ? `@${team.n} ` : `@${team.n} ${f.n}, `, `${team.n}’s team`);
+// K (or a click) on someone: K's bubble, at the cursor, already addressed to them
+const toFig = (team, f) => dispatchEvent(new CustomEvent("north:summon", { detail: { text: f.lead ? `@${team.n} ` : `@${team.n} ${f.n}, ` } }));
 
 function Arrow() { return <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 6h8M7 3l3 3-3 3" /></svg>; }
 
@@ -145,58 +135,96 @@ export function AgentsTeams({ M, scrollRef }) {
   );
 }
 
-// the team photo. Every character in it answers to the pointer: a card grows out of the cursor with who they are and what
-// they do; K or a click talks to them. Over the backdrop, nobody
-function Stage({ team, D, swap }) {
-  const ref = useRef(null), cardRef = useRef(null), bg = useBackdrop(TEAM_ART[team.k]);
-  const [hov, setHov] = useState(null); // { f, x, y } in the stage's pixels
-  const [pos, setPos] = useState(null), leaveT = useRef(0), hovRef = useRef(null); hovRef.current = hov;
-  const figs = useMemo(() => [...team.subs, { k: "lead", lead: true, n: team.n, d: team.role, r: team.head }], [team]);
-  useEffect(() => { setHov(null); setPos(null); }, [team.k]);
 
-  // the photo covers the frame (object-fit: cover, centred): the same scale and offsets map the pointer into the photo
-  const geo = () => { const b = ref.current.getBoundingClientRect(), s = Math.max(b.width / team.W, b.height / H); return { b, s, ox: (b.width - team.W * s) / 2, oy: (b.height - H * s) / 2 }; };
-  const hit = (cx, cy) => { const { b, s, ox, oy } = geo(), px = (cx - b.left - ox) / s, py = (cy - b.top - oy) / s;
-    if (bg) { const x = Math.max(0, Math.min(bg.w - 1, Math.round(px / team.W * bg.w))), y = Math.max(0, Math.min(bg.h - 1, Math.round(py / H * bg.h))), c = bg.at(x, y);
-      if (Math.hypot(c[0] - bg.bg[0], c[1] - bg.bg[1], c[2] - bg.bg[2]) < 14) return null; }
-    const inn = (f) => px >= f.r[0] && px <= f.r[2] && py >= f.r[1] && py <= f.r[3];
-    const subs = team.subs.filter(inn); if (subs.length) return subs.sort((a, c) => Math.abs(px - (a.r[0] + a.r[2]) / 2) - Math.abs(px - (c.r[0] + c.r[2]) / 2))[0];
-    return inn(figs[figs.length - 1]) ? figs[figs.length - 1] : null; };
-  const onMove = (e) => { const f = hit(e.clientX, e.clientY), b = ref.current.getBoundingClientRect();
+// the pointer map for a team, decoded once: which character owns each spot (0 = nobody)
+const HITS = {};
+const hitOf = (k) => { if (HITS[k]) return HITS[k]; const h = TEAM_CUT[k].hit, a = new Uint8Array(h.w * h.h); let o = 0;
+  for (let i = 0; i < h.rle.length; i += 2) { a.fill(h.rle[i], o, o + h.rle[i + 1]); o += h.rle[i + 1]; } return (HITS[k] = { ...h, a }); };
+// each one breathes and shifts their weight on their own clock, so the group is never in step
+// the lead stands at the back; anyone else with someone in front of them (nearer feet, overlapping): they never move out of place, or the gap where
+// they're hidden would show
+const BEHIND = {};
+const behindOf = (k) => BEHIND[k] || (BEHIND[k] = Object.fromEntries(TEAM_CUT[k].figs.map((f) => [f.k, f.k === "lead" || TEAM_CUT[k].figs.some((o) => o !== f && o.foot > f.foot + 12
+  && Math.max(0, Math.min(f.x + f.w, o.x + o.w) - Math.max(f.x, o.x)) * Math.max(0, Math.min(f.y + f.h, o.y + o.h) - Math.max(f.y, o.y)) > 0.06 * f.w * f.h)])));
+const life = (i, behind) => ({ "--bd": `${3.2 + ((i * 0.37) % 1.4)}s`, "--sd": `${7 + ((i * 1.3) % 4)}s`, "--dl": `${-(i * 0.9)}s`, "--br": behind ? 1.004 : 1.012, "--sw": behind ? "0deg" : `${0.5 + ((i * 0.13) % 0.4)}deg` });
+
+// the team, standing on the page (their backdrop taken out, their shadows kept). Everyone is alive: breathing, shifting their
+// weight. The one under the pointer is the one in colour (the rest wash back) and, if nobody stands in front of them, steps
+// up; a card grows out of the cursor with who they are and what they do. K or a click: K's bubble, addressed to them, and a hop
+function Stage({ team, D, swap }) {
+  const ref = useRef(null), cardRef = useRef(null), cut = TEAM_CUT[team.k];
+  const [box, setBox] = useState(null);
+  useLayoutEffect(() => { const el = ref.current; if (!el) return; const set = () => setBox({ w: el.clientWidth, h: el.clientHeight }); const ro = new ResizeObserver(set); ro.observe(el); set(); return () => ro.disconnect(); }, []);
+  const [hov, setHov] = useState(null); // { f, x, y } in the stage's pixels
+  const [pos, setPos] = useState(null), [hop, setHop] = useState(null), leaveT = useRef(0), hovRef = useRef(null); hovRef.current = hov;
+  useEffect(() => { setHov(null); setPos(null); }, [team.k]);
+  const info = (k) => (k === "lead" ? { k, lead: true, n: team.n, d: team.role } : team.subs.find((x) => x.k === k));
+  // the art (1400 × 790) sits in the stage at one scale, centred, feet on the stage's floor
+  const geo = () => { const w = ref.current.clientWidth, h = ref.current.clientHeight, s = Math.min(w / 1400, h / ART_H); return { s, ox: (w - 1400 * s) / 2, oy: h - ART_H * s, dy: ART_H - cut.H }; };
+  const hit = (cx, cy) => { const b = ref.current.getBoundingClientRect(), { s, ox, oy, dy } = geo(), h = hitOf(team.k);
+    const ix = Math.floor((cx - b.left - ox) / s / h.step), iy = Math.floor(((cy - b.top - oy) / s - dy) / h.step);
+    if (ix < 0 || iy < 0 || ix >= h.w || iy >= h.h) return null; const v = h.a[iy * h.w + ix]; return v ? info(h.keys[v - 1]) : null; };
+  // the front row leans a touch toward the pointer, each by where they stand (the ones at the back hold still)
+  const lean = (cx) => { const el = ref.current; if (!el) return; const b = el.getBoundingClientRect(), { s, ox } = geo(), bh = behindOf(team.k);
+    el.querySelectorAll(".agt-fig").forEach((n) => { const f = cut.figs.find((x) => x.k === n.dataset.k); if (!f) return;
+      const d = cx == null || bh[f.k] ? 0 : Math.max(-1, Math.min(1, ((cx - b.left) - (ox + (f.x + f.w / 2) * s)) / (b.width * 0.5)));
+      n.style.setProperty("--lean", `${(d * (D.lean ?? 1.6)).toFixed(2)}deg`); }); };
+  const onMove = (e) => { lean(e.clientX); const f = hit(e.clientX, e.clientY), b = ref.current.getBoundingClientRect();
     if (f) { clearTimeout(leaveT.current); if (!hovRef.current || hovRef.current.f.k !== f.k) setHov({ f, x: e.clientX - b.left, y: e.clientY - b.top }); }
     else if (hovRef.current) { clearTimeout(leaveT.current); leaveT.current = setTimeout(() => setHov(null), D.cardWait ?? 90); } };
-  const onLeave = () => { clearTimeout(leaveT.current); leaveT.current = setTimeout(() => setHov(null), D.cardWait ?? 90); };
+  const onLeave = () => { lean(null); clearTimeout(leaveT.current); leaveT.current = setTimeout(() => setHov(null), D.cardWait ?? 90); };
+  // talking to someone: the bubble takes over from their card (it comes back when you move on to someone else)
+  const [quiet, setQuiet] = useState(null);
+  useEffect(() => { if (quiet && (!hov || hov.f.k !== quiet)) setQuiet(null); }, [hov && hov.f.k]); // eslint-disable-line react-hooks/exhaustive-deps
+  const talkTo = (f) => { setHop({ k: f.k, n: Date.now() }); setQuiet(f.k); toFig(team, f); };
 
-  // where the card sits: above the character's head, from its left edge; a character with no room above (the lead) gets it
-  // beside their head instead. Measured before it paints, so it never lands and then moves
-  useLayoutEffect(() => { if (!hov || !cardRef.current || !ref.current) return; const { b, s, ox, oy } = geo(), c = cardRef.current, cw = c.offsetWidth, ch = c.offsetHeight, f = hov.f;
-    const L = f.r[0] * s + ox, T = f.r[1] * s + oy, R = f.r[2] * s + ox, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  // where the card sits: above the character's head, from their left edge; the lead (no room above) gets it beside their
+  // head. Measured before it paints, so it never lands and then moves
+  useLayoutEffect(() => { if (!hov || !cardRef.current || !ref.current) return; const { s, ox, oy, dy } = geo(), fg = cut.figs.find((x) => x.k === hov.f.k); if (!fg) return;
+    const w = ref.current.clientWidth, h = ref.current.clientHeight, c = cardRef.current, cw = c.offsetWidth, ch = c.offsetHeight, cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const L = ox + fg.x * s, T = oy + (fg.y + dy) * s, R = L + fg.w * s;
     let left, top;
-    if (T - ch - 8 >= 12 && !f.lead) { top = T - ch - 8; left = cl(L + 12, 12, b.width - cw - 12); }
-    else { top = cl(T + (f.lead ? 24 : 12), 12, b.height - ch - 12); left = R + 8 + cw <= b.width - 12 ? R + 8 : cl(L - cw - 8, 12, b.width - cw - 12); }
+    if (T - ch - 8 >= 0 && !hov.f.lead) { top = T - ch - 8; left = cl(L + 12, 0, w - cw); }
+    else { top = cl(T + (hov.f.lead ? 24 : 12), 0, h - ch); left = R + 8 + cw <= w ? R + 8 : cl(L - cw - 8, 0, w - cw); }
     setPos((p) => ({ left, top, ox: hov.x - left, oy: hov.y - top, first: !p })); }, [hov && hov.f.k, team.k]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // K while you're on someone: talk to them (it wins over K for the chat; the chat opens addressed to them)
+  // K while you're on someone: K's bubble, addressed to them (it wins over the plain K)
   useEffect(() => { const kd = (e) => { const h = hovRef.current, t = document.activeElement; if (!h || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || (e.key !== "k" && e.key !== "K")) return;
       if (t && (/^(INPUT|TEXTAREA)$/.test(t.tagName) || t.isContentEditable)) return;
-      e.preventDefault(); e.stopImmediatePropagation(); toFig(team, h.f); };
-    addEventListener("keydown", kd, true); return () => removeEventListener("keydown", kd, true); }, [team]);
+      e.preventDefault(); e.stopImmediatePropagation(); talkTo(h.f); };
+    addEventListener("keydown", kd, true); return () => removeEventListener("keydown", kd, true); }, [team]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const inT = toMotion(D.cardIn || { type: "spring", visualDuration: 0.22, bounce: 0.12 }), mvT = toMotion(D.cardMove || { type: "spring", visualDuration: 0.3, bounce: 0.08 });
+  const liftT = toMotion(D.lift || { type: "spring", visualDuration: 0.32, bounce: 0.3 }), LIFT = D.liftPx ?? 14;
+  const bh = behindOf(team.k), g = box && geo(), order = [...cut.figs].sort((a, b) => (a.k === "lead" ? -1 : b.k === "lead" ? 1 : a.foot - b.foot)) /* the lead stands at the back */, lead = cut.figs.findIndex((f) => f.k === "lead");
+  const mid = (cut.figs.length - 1) / 2;
   return (
-    <div ref={ref} className={`agt-stage${hov ? " is-on" : ""}`} onPointerMove={onMove} onPointerLeave={onLeave} onClick={(e) => { const f = hit(e.clientX, e.clientY); if (f) toFig(team, f); }}>
-      <AnimatePresence initial={false}><motion.img key={team.k} src={TEAM_ART[team.k]} alt={`${team.n} with ${team.subs.map((f) => f.n).join(", ")}`} draggable="false"
-        initial={{ opacity: 0, zIndex: 1 }} animate={{ opacity: 1, zIndex: 1, transition: swap }}
-        exit={{ opacity: 0, zIndex: 0, transition: { zIndex: { duration: 0 }, opacity: { duration: 0, delay: (swap.delay || 0) + (swap.duration || 0.32) } } }} /></AnimatePresence>
-      <AnimatePresence onExitComplete={() => setPos(null)}>{hov && (
+    <div ref={ref} className={`agt-stage${hov ? " is-on" : ""}`} onPointerMove={onMove} onPointerLeave={onLeave} onClick={(e) => { const f = hit(e.clientX, e.clientY); if (f) talkTo(f); }}
+      role="img" aria-label={`${team.n} with ${team.subs.map((f) => f.n).join(", ")}`}>
+      {g && <AnimatePresence mode="wait" initial={false}>
+        <motion.div key={team.k} className="agt-art" style={{ width: 1400, height: ART_H, transform: `translate(${g.ox}px, ${g.oy}px) scale(${g.s})` }}
+          initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: OUT, ease: "linear" } }}>
+          <motion.img className="agt-shadow" src={cut.shadow} alt="" draggable="false" style={{ top: ART_H - cut.H, height: cut.H }}
+            initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { ...swap, delay: 0 } }} />
+          {order.map((f) => { const i = cut.figs.indexOf(f), on = hov && hov.f.k === f.k, dim = hov && !on, hopping = hop && hop.k === f.k;
+            // they arrive from the floor, the lead first, then out from the middle
+            const at = (i === lead ? 0 : 0.05 + Math.abs(i - (lead < 0 ? mid : lead)) * 0.04), up = on && !bh[f.k] ? -LIFT : 0;
+            return (
+              <motion.div key={f.k} data-k={f.k} className={`agt-fig${dim ? " is-dim" : ""}`} style={{ left: f.x, top: f.y + ART_H - cut.H, width: f.w, height: f.h, ...life(i, bh[f.k]) }}
+                initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ ...swap, delay: at }}>
+                <motion.div className="agt-up" animate={{ y: hopping ? [up, up - 26, up] : up }} transition={hopping ? { duration: 0.42, ease: [0.3, 0.7, 0.4, 1] } : liftT}
+                  onAnimationComplete={() => hopping && setHop(null)}>
+                  <div className="agt-sw"><img src={f.src} alt="" draggable="false" /></div></motion.div>
+              </motion.div>); })}
+        </motion.div></AnimatePresence>}
+      <AnimatePresence onExitComplete={() => setPos(null)}>{hov && hov.f.k !== quiet && (
         <motion.div ref={cardRef} key="card" className="agt-card" role="tooltip"
           style={{ visibility: pos ? "visible" : "hidden", transformOrigin: pos ? `${pos.ox}px ${pos.oy}px` : "0 0" }}
           initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: pos ? 1 : 0, scale: pos ? 1 : 0.9, left: pos ? pos.left : 0, top: pos ? pos.top : 0 }}
           exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }}
           transition={{ default: inT, left: pos && !pos.first ? mvT : { duration: 0 }, top: pos && !pos.first ? mvT : { duration: 0 } }}>
           <AnimatePresence mode="popLayout" initial={false}><motion.div key={hov.f.k} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.12 }}>
-            <b>{hov.f.n}</b><span>{hov.f.d}</span>
-            <span className="agt-k"><kbd>K</kbd>{hov.f.lead ? `to talk to ${team.n}` : "to talk to them"}</span></motion.div></AnimatePresence>
+            <b>{hov.f.n}</b><span>{hov.f.d}</span></motion.div></AnimatePresence>
         </motion.div>)}</AnimatePresence>
     </div>
   );
