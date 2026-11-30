@@ -118,8 +118,9 @@ function Hold({ t }) {
 const BY_FILE = { saastr: Dial, boarddeck: Slides, workshop: Morning, brightvid: Track, pipeline: Dials, retplan: Hold };
 export const hasCoverArt = (k) => !!BY_FILE[k];
 // crop: under a title that sits elsewhere, the art without the quiet band its title would have used
-export function CoverArt({ k, className, crop }) { const Art = BY_FILE[k]; if (!Art) return null;
-  return <svg className={className} viewBox={crop ? `0 130 ${W} ${H - 130}` : `0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax meet" aria-hidden="true"><Art t={0} /></svg>; }
+// frame: the art alone, centred in a 16:9 thumbnail with a quiet margin round it (Work's tiles and rows)
+export function CoverArt({ k, className, crop, frame }) { const Art = BY_FILE[k]; if (!Art) return null;
+  return <svg className={className} viewBox={frame ? "-32.6 47 825.1 464.1" : crop ? `0 130 ${W} ${H - 130}` : `0 0 ${W} ${H}`} preserveAspectRatio={frame ? "xMidYMid meet" : "xMidYMax meet"} aria-hidden="true"><Art t={0} /></svg>; }
 const ART = { "d-portal": Pulse, "d-saastr": Dial, "d-workshop": Morning, "d-board": Slides, "d-video": Track, "d-pipeline": Dials, "d-ret": Hold };
 
 export function DocCover({ it }) {

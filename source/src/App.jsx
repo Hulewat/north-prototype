@@ -4,6 +4,7 @@ import { PHOTOS } from "./photos.js";
 import { VoiceLayer, voice, runCommand } from "./voice.jsx";
 import { FileHost, FILE_OF, Preview, SlideThumb, showFile } from "./files.jsx";
 import { DocCover } from "./covers.jsx";
+import { WorkPage } from "./work.jsx";
 import { CAMPAIGN, useCampaignDash, setCampaign } from "./campaign.jsx";
 import { AGENTS as AG_N, SelIn } from "./agents.jsx";
 import { PEOPLE as TP } from "./team-talk.js";
@@ -127,7 +128,7 @@ const Icon = ({ k, size = 16, color = "currentColor", sw = 1 }) => (
 // the Sales home), Meetings and Initiatives (nothing behind them yet; they come back when they do), and "View as…" (the
 // account row at the bottom does it).
 const NAV = [
-  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "⌘K" }, { k: "home", label: "Home", route: "home" }, { k: "book", label: "Files", route: "files" }, { k: "agents", label: "Agents", route: "agents" }, { k: "cal", label: "Meetings", route: "meetings" }, { k: "pulse", label: "Company health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
+  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "⌘K" }, { k: "home", label: "Home", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "agents", label: "Agents", route: "agents" }, { k: "cal", label: "Meetings", route: "meetings" }, { k: "pulse", label: "Company health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
   { title: "Teams", ico: "depts", items: [{ dot: "#744ccb", label: "Sales", score: 75, route: "dept:Sales" }, { dot: "#257985", label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: "#744ccb", label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: "#257985", label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: "#8a8a8a", label: "RevOps", route: "dept:RevOps" }, { dot: "#257985", label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
 ];
 // a rounded pill that opens sideways out of the cursor point; corners stay round the whole way
@@ -284,12 +285,12 @@ function Gauge({ v, p }) {
     </svg>
   );
 }
-function TopBar({ M, intro, dock, barRef, onAttention, chips = true, flat, home, bare }) {
+function TopBar({ M, intro, dock, barRef, onAttention, chips = true, flat, home, bare, float }) {
   const [gaugeKey, setGaugeKey] = useState(0);
   const g = useReplay(gaugeKey, M.chips.gauge, { reduced: REDUCED });
   const gp = Math.min(g, intro.chartDraw.current.p);
   return (
-    <motion.header ref={barRef} className={`topbar${flat ? " is-flat" : ""}${home ? " is-home" : ""}${bare ? " is-bare" : ""}`} style={{ opacity: intro.frame.current.opacity, y: intro.frame.current.y }}>
+    <motion.header ref={barRef} className={`topbar${flat ? " is-flat" : ""}${home ? " is-home" : ""}${bare ? " is-bare" : ""}${float ? " is-float" : ""}`} style={{ opacity: intro.frame.current.opacity, y: intro.frame.current.y }}>
       {dock}
       <div id="topbar-crumbs" className="topbar-crumbs" />
       <div id="topbar-dock" className="topbar-dock" />
@@ -1830,7 +1831,7 @@ function App() {
           watchN={watchN} readyN={readyN} needN={who === "sam" ? needN : 0} onWatch={(r) => chatApi.current && chatApi.current.watchFly(r)} />
         <main className={`main seat-${who}`}>
           {page === "agents" ? <div className="agx"><AgentsWorkspace embedded onAsk={(q) => (q ? chatApi.current?.ask(q) : chatApi.current?.open())} bar={false} /></div> : <>
-          <TopBar M={M} intro={chromeIntro} flat={!scrolled || page === "arr"} home={page === "home"} bare={page === "arr" || page === "meetings"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
+          <TopBar M={M} intro={chromeIntro} flat={!scrolled || page === "arr"} home={page === "home"} bare={page === "arr" || page === "meetings"} float={page === "files"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
             <motion.div className="dock" aria-hidden={!inNav} initial={false}
               animate={inNav ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 3, filter: "blur(2px)" }}
               transition={toMotion(M.composer.navFade)} style={{ pointerEvents: inNav ? "auto" : "none" }}>
@@ -1857,7 +1858,7 @@ function App() {
               </motion.div>
             ) : page === "files" ? (
               <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
-                <Safe k={page}><FilesPage /></Safe>
+                <Safe k={page}><WorkPage M={M} scrollRef={scrollRef} /></Safe>
               </motion.div>
             ) : page === "space:nb" ? (
               <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
@@ -1937,7 +1938,7 @@ function App() {
           </>}
         </main>
       </div>
-      <Chat M={M} api={chatApi} metrics={[...METRICS, ...CH_METRICS]} pageName={page === "files" ? "Files" : page === "arr" ? "ARR movement" : page === "space:nb" ? "New business" : page.startsWith("dept:") ? page.slice(5) : page === "health" ? "Company health" : page === "agents" ? "Agents" : page === "meetings" ? "Meetings" : page.startsWith("metric:") ? "this metric" : "Home"} />
+      <Chat M={M} api={chatApi} metrics={[...METRICS, ...CH_METRICS]} pageName={page === "files" ? "Work" : page === "arr" ? "ARR movement" : page === "space:nb" ? "New business" : page.startsWith("dept:") ? page.slice(5) : page === "health" ? "Company health" : page === "agents" ? "Agents" : page === "meetings" ? "Meetings" : page.startsWith("metric:") ? "this metric" : "Home"} />
       <VoiceLayer onAsk={(t) => talkNorth(t)} />
       {/* closing measures the card again, so the box folds back into where it is now, not where it was */}
       <AnimatePresence custom={arrBack}>{arrOv && <ArrOverlay key="ao" M={M} focus={arrOv.focus} from={arrOv.from} onClose={() => { const el = document.querySelector(".k-hero"), r = el && el.getBoundingClientRect(); setArrBack(r ? { left: r.left, top: r.top, width: r.width, height: r.height } : arrOv.from); setArrOv(null); }} />}</AnimatePresence>

@@ -1,0 +1,187 @@
+// ---- Work: the one place finished work lives, wherever it was made (a chat, a meeting, an agent's run). What's still being
+// made comes first, as pictures of where it stands (the deck's slides filling in, the cut waiting at 0:40); then what's done,
+// as a list or as tiles. Tabs narrow it by kind, search narrows it by anything on the row, Create starts something new in a
+// small chat window so the page stays in view. Every item opens where it is (showFile), a task opens on the minute it was asked.
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { toMotion, clamp } from "./lib.js";
+import { motion, AnimatePresence } from "motion/react";
+import { AGENTS, AgentMark } from "./agents.jsx";
+import { talk, PEOPLE } from "./team-talk.js";
+import { PHOTOS } from "./photos.js";
+import { FILES, showFile, Preview } from "./files.jsx";
+import { CoverArt, hasCoverArt } from "./covers.jsx";
+import { Dd } from "./meetings.jsx";
+import { getWho, useWho } from "./seat.js";
+
+const nameOf = (k, me) => (k === me ? "You" : PEOPLE[k] ? PEOPLE[k].n : AGENTS[k] ? AGENTS[k].n : k === "sam" ? "Sam" : k);
+const Face = ({ k, size = 22 }) => (AGENTS[k] ? <AgentMark id={k} size={size} />
+  : PHOTOS[k] ? <span className="dh-ph" style={{ width: size, height: size, backgroundImage: `url(${PHOTOS[k]})` }} /> : <span className="dh-ph" style={{ width: size, height: size }} />);
+
+// where each piece in progress stands, in the words its maker would use, and whether the next move is yours (navy)
+const NOW = {
+  seth: [
+    ["boarddeck", "6 of 9 slides, Paul’s drafting the forecast"],
+    ["saastr", "Draft, 12 minutes over 4 slides"],
+    ["retplan", "Draft, Brightline is the biggest risk"],
+    ["brightvid", "Lisa needs your OK on the 0:40 quote", true],
+  ],
+  sam: [
+    ["webdeck", "Paul asked you to look over slide 3", true],
+    ["secpack", "Send it to Priya once Dustin signs off", true],
+    ["crescent", "A private draft, only you can see it"],
+    ["coastplan", "Yours to share, once the packet goes"],
+  ],
+};
+// what's done, as each seat would want it first (Suggested). The kind tabs show all of a kind.
+const FIRST = { seth: ["pipeline", "syncdoc", "t-risk", "workshop", "inbound", "ttv"], sam: ["review", "acct-coast", "pipeline", "inbound"] };
+// what each piece is about: the subject you'd look it up by (never its own name again)
+const ABOUT = { pipeline: "Outbound", syncdoc: "$40M plan", workshop: "Portal", inbound: "Marketing", ttv: "Onboarding", retention: "Customer Value",
+  felixhealth: "Product & Eng", hubspot: "HubSpot sync", hireplan: "Hiring", boarddeck: "Board meeting, Dec 3", saastr: "SaaStr, Nov 19", retplan: "Brightline renewal",
+  brightvid: "Portal launch", review: "Lost demos", "acct-coast": "Coastline Brokers", secpack: "Coastline Brokers", coastplan: "Coastline Brokers",
+  webdeck: "Q1 webinar", crescent: "Crescent Realty", "t-risk": "Renewals", "t-qbr": "Renewals" };
+// tasks agents finished, from the meetings that asked for them; each opens its transcript on the minute it was asked
+const TASKS = {
+  seth: [
+    { k: "t-risk", t: "At-risk list for Customer Value", kind: "Task", sub: "pulled for Customer Value", by: "riley", when: "Nov 10", tx: "tx-sync-9", min: 18 },
+    { k: "t-qbr", t: "QBR invites for the four quiet renewals", kind: "Task", sub: "drafted from Jordan", by: "calvin", when: "Nov 5", tx: "tx-renew-4", min: 11 },
+  ],
+  sam: [],
+};
+const TABS = [["Suggested", null], ["Docs", ["Doc", "Report"]], ["Decks", ["Deck"]], ["Tasks", ["Task"]]];
+const EASE = [0.32, 0.72, 0, 1];
+const lower = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
+const SUB = { workshop: "agenda for Nov 24" };
+const subOf = (f) => (SUB[f.k] ? `${f.kind} · ${SUB[f.k]}` : null) || (f.sub ? `${f.kind} · ${f.sub}` : `${f.kind}${f.st && !/^(Done|Sample deal)$/.test(f.st) ? ` · ${lower(f.st)}` : f.slides ? ` · ${f.slides.length} slides` : ""}`);
+
+const CHECK = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.3 6.5 11.2 12.5 4.8" /></svg>;
+const GO = <svg className="fl-go" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 9.5l5-5M5.5 4.5h4v4" /></svg>;
+// the piece itself, not its name again: its cover art where it has one, else its first page or slide without the title
+const KIND_D = { Deck: "M3 3.5h10v7H3zM8 10.5v2M5.5 12.5h5", Report: "M3.5 12.5h9M5 10V7.5M8 10V5M11 10V8", Doc: "M4.5 2.5h5l2 2v9h-7zM6.5 7h3M6.5 9.5h3",
+  Sheet: "M2.5 3.5h11v9h-11zM2.5 6.5h11M2.5 9.5h11M6.5 3.5v9", Video: "M3 4h7v8H3zM10 7l3-2v6l-3-2", File: "M4.5 2.5h5l2 2v9h-7z" };
+const Pic = ({ f }) => f.up ? (f.kind === "Image" ? <img className="wk-img" src={f.url} alt="" /> : <span className="wk-task"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={KIND_D[f.kind] || KIND_D.File} /></svg></span>)
+  : f.kind === "Task" ? <span className="wk-task">{CHECK}</span>
+  : hasCoverArt(f.k) ? <CoverArt k={f.k} frame className="wk-art" /> : <Preview k={f.k} bare />;
+// an uploaded picture opens over the page (Esc or a click puts it back); other uploads have nothing to show here yet
+const open = (f, el) => f.up ? (f.kind === "Image" && dispatchEvent(new CustomEvent("north:work-view", { detail: f }))) : (f.tx ? showFile(f.tx, el, { min: f.min }) : showFile(f.k, el));
+
+const IN = { initial: { opacity: 0, scale: 0.98 }, animate: { opacity: 1, scale: 1 }, exit: { opacity: 0, scale: 0.98, transition: { duration: 0.15 } }, transition: { duration: 0.35, ease: [0.32, 0.72, 0, 1] } };
+function Tile({ f, line, yours, meta }) {
+  return (
+    <motion.button layout {...IN} type="button" className="wk-tile" aria-label={f.t} onClick={(e) => open(f, e.currentTarget.querySelector(".wk-thumb"))}>
+      <span className="wk-thumb"><span className="wk-pic"><Pic f={f} /></span>{GO}</span>
+      <span className="wk-tt"><b>{f.t}</b><span className={yours ? "is-yours" : ""}>{line}</span><small>{meta}</small></span>
+    </motion.button>);
+}
+function Row({ f, i, me }) {
+  return (
+    <motion.li layout data-still={f.up && f.kind !== "Image" ? "" : undefined} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: Math.min(i, 16) * 0.022 + 0.02 } }} exit={{ opacity: 0, transition: { duration: 0.15 } }}
+      className="wk-r" onClick={(e) => open(f, e.currentTarget.querySelector(".wk-rp"))}>
+      <span className="wk-rp"><span className="wk-pic"><Pic f={f} /></span></span>
+      <span className="wk-rn"><b>{f.t}</b><small>{subOf(f)}</small></span>
+      <span className="wk-ra">{ABOUT[f.k] || f.dept || ""}</span>
+      <span className="wk-rw">{f.when || "Today"}</span>
+      <span className="wk-rb"><Face k={f.by} />{nameOf(f.by, me)}</span>
+    </motion.li>);
+}
+// a section's body changing (tab, view, search): the old eases out, the new fades in, a list's rows arrive one by one
+function Swap({ k, children }) {
+  return <AnimatePresence mode="wait" initial={false}>
+    <motion.div key={k} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.3, ease: EASE }}>{children}</motion.div>
+  </AnimatePresence>;
+}
+const VIEW_ICON = { grid: <svg className="fl-vi" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.1"><rect x="2" y="2" width="4" height="4" /><rect x="8" y="2" width="4" height="4" /><rect x="2" y="8" width="4" height="4" /><rect x="8" y="8" width="4" height="4" /></svg>,
+  list: <svg className="fl-vi" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.1"><path d="M2 4h10M2 7h10M2 10h10" /></svg> };
+const kindOfFile = (file) => { const n = file.name.toLowerCase(), t = file.type || "";
+  return t.startsWith("image/") ? "Image" : t.startsWith("video/") ? "Video" : /\.(pptx?|key)$/.test(n) ? "Deck" : /\.(xlsx?|csv|numbers)$/.test(n) ? "Sheet" : /\.(pdf|docx?|pages|txt|md)$/.test(n) ? "Doc" : "File"; };
+const MAKE = [["Doc", "Write a doc about "], ["Deck", "Make a deck about "], ["Task", "Ask an agent to "]];
+
+export function WorkPage({ M, scrollRef }) {
+  const who = useWho(), me = who === "sam" ? "sam" : "seth";
+  const [T, setT] = useState(() => talk.get()); React.useEffect(() => talk.sub(setT), []);
+  const [tab, setTab] = useState("Suggested"), [q, setQ] = useState("");
+  // files you upload land at the top of Done as yours, the way anything you make does
+  const [ups, setUps] = useState([]), pickRef = useRef(null);
+  const onPick = (e) => { const fs = [...(e.target.files || [])]; e.target.value = ""; if (!fs.length) return;
+    setTab("Suggested"); setQ("");
+    setUps((u) => [...fs.map((file, i) => ({ k: `up-${Date.now()}-${i}`, up: true, url: URL.createObjectURL(file), t: file.name, kind: kindOfFile(file), sub: "uploaded", by: me, when: "Just now" })).reverse(), ...u]); };
+  const [view, setView0] = useState(() => { try { return localStorage.getItem("north:work-view") || "list"; } catch { return "list"; } });
+  const setView = (v) => { setView0(v); try { localStorage.setItem("north:work-view", v); } catch {} };
+  // the header band ends 60px under the title (the frame's 142px band), so the controls sit just below it
+  const headRef = useRef(null);
+  useLayoutEffect(() => { const a = headRef.current, c = a && a.closest(".content"), st = document.documentElement.style; if (!a || !c) return;
+    const set = () => st.setProperty("--band-h", `${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 60)}px`);
+    const ro = new ResizeObserver(set); ro.observe(a); set(); return () => ro.disconnect(); }, []);
+
+  // once the controls slide under the top bar, a copy fades into it (the Home ask bar's way): tabs, search and Create stay in reach
+  const barRef = useRef(null), [inNav, setInNav] = useState(false), [slot, setSlot] = useState(null);
+  useEffect(() => { setSlot(document.getElementById("topbar-dock")); }, []);
+  useEffect(() => { const sc = scrollRef && scrollRef.current; if (!sc) return;
+    const on = () => { const f = barRef.current, tb = document.querySelector(".topbar"); if (!f || !tb) return;
+      const edge = tb.getBoundingClientRect().bottom, r = f.getBoundingClientRect(), q = clamp((edge - r.top) / r.height);
+      setInNav((v) => (v ? q > 0.35 : q > 0.55)); };
+    on(); sc.addEventListener("scroll", on, { passive: true }); return () => sc.removeEventListener("scroll", on); }, []);
+  const byK = Object.fromEntries(FILES.map((f) => [f.k, f]));
+  const made = (T.files || []).map((f) => ({ ...f, when: f.when || "Today" })).reverse(); // what you made in a chat this session: done, newest first
+  const nowList = NOW[me].map(([k, line, yours]) => byK[k] && { f: byK[k], line, yours }).filter(Boolean);
+  const inK = new Set(nowList.map((x) => x.f.k));
+  const tasks = TASKS[me] || [];
+  const everything = [...ups, ...made, ...FILES.filter((f) => !f.hidden && !inK.has(f.k) && !made.some((x) => x.k === f.k) && !(f.k === "crescent" && me !== "sam")), ...tasks];
+  const kinds = (TABS.find(([n]) => n === tab) || [])[1];
+  const firstK = FIRST[me], ranked = kinds ? everything.filter((f) => kinds.includes(f.kind))
+    : [...ups, ...made, ...firstK.map((k) => everything.find((f) => f.k === k)).filter((f) => f && !made.includes(f))];
+  const needle = q.trim().toLowerCase();
+  const hit = (f, extra = "") => !needle || [f.t, ABOUT[f.k], f.kind, f.dept, nameOf(f.by, me), extra].join(" ").toLowerCase().includes(needle);
+  const now = nowList.filter((x) => (!kinds || kinds.includes(x.f.kind)) && hit(x.f, x.line));
+  const done = ranked.filter((f) => hit(f));
+  // a tab shows only when it has something in it
+  const tabs = TABS.filter(([n, ks]) => !ks || nowList.some((x) => ks.includes(x.f.kind)) || everything.some((f) => ks.includes(f.kind)));
+  const metaOf = (f) => `${nameOf(f.by, me)} · ${f.kind} · ${f.when || "Today"}`;
+  
+
+  // searching from the bar: the results start just under it, never half-hidden behind it (the bar stays docked)
+  const settle = () => requestAnimationFrame(() => { const sc = scrollRef && scrollRef.current, f = barRef.current, tb = document.querySelector(".topbar"); if (!sc || !f || !tb) return;
+    const d = f.getBoundingClientRect().bottom - tb.getBoundingClientRect().bottom + 8; if (d < 0) sc.scrollTo({ top: sc.scrollTop + d, behavior: "smooth" }); });
+  const [look, setLook] = useState(null);
+  useEffect(() => { const v = (e) => setLook(e.detail); addEventListener("north:work-view", v); return () => removeEventListener("north:work-view", v); }, []);
+  useEffect(() => { if (!look) return; const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); setLook(null); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, [look]);
+  const controls = (dock) => (
+    <div className="wk-bar" ref={dock ? undefined : barRef}>
+      <div className="fl-ctl"><div className="seg seg-sm" role="tablist">{tabs.map(([n]) => <button key={n} type="button" role="tab" aria-selected={tab === n} className={tab === n ? "on" : ""} onClick={() => { setTab(n); if (dock && scrollRef && scrollRef.current) scrollRef.current.scrollTo({ top: 0, behavior: "smooth" }); }}>
+        {tab === n && <motion.span layoutId={dock ? "seg-work-d" : "seg-work"} className="seg-pill" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}<span className="seg-t">{n}</span></button>)}</div></div>
+      <div className="wk-find">
+        <label className="wk-search"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" aria-hidden="true"><circle cx="6" cy="6" r="4.25" /><path d="M9.2 9.2 12 12" /></svg>
+          <input type="search" placeholder="Search work" value={q} onChange={(e) => { setQ(e.target.value); if (dock) settle(); }} onKeyDown={(e) => { if (e.key === "Escape" && q) { e.stopPropagation(); setQ(""); } }} aria-label="Search work" /></label>
+        <Dd label="Create" cls=" wk-create" right menu={(close) => MAKE.map(([n, text]) => <button key={n} type="button" onClick={() => { close();
+          dispatchEvent(new CustomEvent("north:compose", { detail: { text, mode: "float" } })); }}>{n}</button>).concat(
+          <button key="up" type="button" className="wk-up" onClick={() => { close(); pickRef.current && pickRef.current.click(); }}>Upload a file</button>)} />
+      </div>
+    </div>
+  );
+  return (
+    <div className="ch dhp fl wk">
+      <header ref={headRef} className="dhp-head"><div className="hello"><h1>Work</h1></div></header>
+      {controls(false)}
+      <input ref={pickRef} type="file" multiple hidden onChange={onPick} />
+      <Swap k={tab}>
+        {!now.length && !done.length && <p className="wk-none">Nothing here matches “{q.trim()}”.</p>}
+        {now.length > 0 && <section className="wk-s">
+          <h2 className="dh-sec">In Progress</h2>
+          <div className="wk-grid"><AnimatePresence initial={false} mode="popLayout">{now.map(({ f, line, yours }) => <Tile key={f.k} f={f} line={line} yours={yours} meta={metaOf(f)} />)}</AnimatePresence></div>
+        </section>}
+        {done.length > 0 && <section className="wk-s">
+          <div className="wk-sh"><h2 className="dh-sec">Done</h2>
+            <div className="fl-ctl"><div className="fl-views" role="tablist" aria-label="View">{["grid", "list"].map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} aria-label={v === "grid" ? "Tiles" : "List"} className={view === v ? "is-on" : ""} onClick={() => setView(v)}>
+              {view === v && <motion.span layoutId="wk-view-pill" className="seg-pill" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}{VIEW_ICON[v]}</button>)}</div></div></div>
+          <Swap k={view}>{view === "list" ? <ul className="wk-list"><AnimatePresence initial={false} mode="popLayout">{done.map((f, i) => <Row key={f.k} f={f} i={i} me={me} />)}</AnimatePresence></ul>
+            : <div className="wk-grid"><AnimatePresence initial={false} mode="popLayout">{done.map((f) => <Tile key={f.k} f={f} line={ABOUT[f.k] || f.dept || subOf(f)} meta={metaOf(f)} />)}</AnimatePresence></div>}</Swap>
+        </section>}
+      </Swap>
+      {createPortal(<AnimatePresence>{look && <motion.div key="look" className="wk-look" onClick={() => setLook(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
+        <motion.img src={look.url} alt={look.t} initial={{ scale: 0.96 }} animate={{ scale: 1 }} exit={{ scale: 0.98 }} transition={{ duration: 0.35, ease: EASE }} /><span>{look.t}</span></motion.div>}</AnimatePresence>, document.body)}
+      {slot && createPortal(<motion.div className="wk-dock" aria-hidden={!inNav} initial={false}
+        animate={inNav ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 3, filter: "blur(2px)" }}
+        transition={toMotion(M && M.composer && M.composer.navFade)} style={{ pointerEvents: inNav ? "auto" : "none" }}>{controls(true)}</motion.div>, slot)}
+    </div>
+  );
+}

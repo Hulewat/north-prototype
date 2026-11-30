@@ -139,7 +139,7 @@ const MEETINGS = [
 ];
 const GLIDE = { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] };
 const OPEN = { initial: { height: 0, opacity: 0 }, animate: { height: "auto", opacity: 1 }, exit: { height: 0, opacity: 0 }, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } };
-const DOWN = <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>;
+export const DOWN = <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 4.5 3 3 3-3" /></svg>;
 const TICK = (c = "#fff") => <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 5.2 4.1 7.3 8 2.8" /></svg>;
 
 // what's confirmed, dropped and ticked, kept for the page
@@ -240,7 +240,7 @@ function Mention({ onPost }) {
 // who was there and the meetings before this one: menus that grow out of their links, the way the date's menu did.
 // A list that will keep growing (every week of a meeting) scrolls inside the menu instead of pushing the page down.
 // Esc closes the menu only, never the meeting under it.
-function Dd({ label, cls = "", menu, long, right }) {
+export function Dd({ label, cls = "", menu, long, right }) {
   const [o, setO] = useState(false), ref = useRef(null), [bs, setBs] = useState({ w: 200, h: 28 });
   useEffect(() => { if (!o) return; const f = (e) => { if (!ref.current?.contains(e.target)) setO(false); }, k = (e) => { if (e.key === "Escape") { e.stopPropagation(); setO(false); } };
     addEventListener("pointerdown", f); addEventListener("keydown", k, true); return () => { removeEventListener("pointerdown", f); removeEventListener("keydown", k, true); }; }, [o]);
