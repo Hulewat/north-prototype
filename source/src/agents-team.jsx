@@ -197,17 +197,24 @@ function Stage({ team, D, swap }) {
   const inT = toMotion(D.cardIn || { type: "spring", visualDuration: 0.22, bounce: 0.12 }), mvT = toMotion(D.cardMove || { type: "spring", visualDuration: 0.3, bounce: 0.08 });
   const bh = behindOf(team.k), g = box && geo(), order = [...cut.figs].sort((a, b) => (a.k === "lead" ? -1 : b.k === "lead" ? 1 : a.foot - b.foot)) /* the lead stands at the back */, lead = cut.figs.findIndex((f) => f.k === "lead");
   const mid = (cut.figs.length - 1) / 2;
+  // they arrive out from the middle, 40ms apart, and the lead steps in behind them as the last one lands (the lead is partly
+  // behind the others, so they're there first); each one's shadow arrives with them
+  const arrive = (i) => { const am = (cut.figs.length - 2) / 2, far = Math.max(...cut.figs.map((_, j) => (j === lead ? 0 : Math.abs(j - am))));
+    return i === lead ? 0.04 + far * 0.04 : Math.abs(i - am) * 0.04; };
   return (
     <div ref={ref} className={`agt-stage${hov ? " is-on" : ""}`} onPointerMove={onMove} onPointerLeave={onLeave} onClick={(e) => { const f = hit(e.clientX, e.clientY); if (f) talkTo(f); }}
       role="img" aria-label={`${team.n} with ${team.subs.map((f) => f.n).join(", ")}`}>
       {g && <AnimatePresence mode="wait" initial={false}>
         <motion.div key={team.k} className="agt-art" style={{ width: 1400, height: ART_H, transform: `translate(${g.ox}px, ${g.oy}px) scale(${g.s})` }}
           initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: OUT, ease: "linear" } }}>
-          <motion.img className="agt-shadow" src={cut.shadow} alt="" draggable="false" style={{ top: ART_H - cut.H, height: cut.H }}
-            initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { ...swap, delay: 0 } }} />
+          {/* each one's floor shadow arrives with them (and gives a little as they hop) */}
+          {order.map((f) => { const i = cut.figs.indexOf(f), at = arrive(i), hopping = hop && hop.k === f.k;
+            return f.sh && <motion.img key={"sh-" + f.k} className="agt-shadow" src={f.sh.src} alt="" draggable="false" style={{ left: f.sh.x, top: f.sh.y + ART_H - cut.H, width: f.sh.w, height: f.sh.h }}
+              initial={{ opacity: 0 }} animate={{ opacity: hopping ? [1, 0.55, 1] : 1, scaleX: hopping ? [1, 0.86, 1] : 1 }}
+              transition={hopping ? { duration: 0.42, ease: [0.3, 0.7, 0.4, 1] } : { ...swap, delay: at }} />; })}
           {order.map((f) => { const i = cut.figs.indexOf(f), on = hov && hov.f.k === f.k, dim = hov && !on, hopping = hop && hop.k === f.k;
             // they arrive from the floor, the lead first, then out from the middle
-            const at = (i === lead ? 0 : 0.05 + Math.abs(i - (lead < 0 ? mid : lead)) * 0.04);
+            const at = arrive(i);
             return (
               <motion.div key={f.k} data-k={f.k} className={`agt-fig${dim ? " is-dim" : ""}`} style={{ left: f.x, top: f.y + ART_H - cut.H, width: f.w, height: f.h, ...life(i, bh[f.k]) }}
                 initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ ...swap, delay: at }}>
