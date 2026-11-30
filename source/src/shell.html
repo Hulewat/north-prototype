@@ -36,6 +36,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .side { min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; padding: 8px 8px 8px max(12px, env(safe-area-inset-left, 0px)); }
 .side-head { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px 0 10px; }
 .ws { font-size: 18px; font-weight: 600; flex: 1; }
+.side-home { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.side-home .ws { flex: none; }
 .ibtn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 4px; transition: background .2s; }
 .ibtn:hover { background: rgba(9,53,85,.06); }
 .ibtn-lg { width: 36px; height: 36px; }
@@ -5239,7 +5241,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .wk-rn small { font-size: 12px; line-height: 16px; color: var(--mute); }
 .wk-ra { font-size: 13px; line-height: 18px; color: var(--ink); }
 .wk-rw { font-size: 13px; line-height: 18px; color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
-.wk-rb { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; font-size: 13px; line-height: 18px; color: var(--navy); white-space: nowrap; }
+.wk-rb { display: flex; align-items: center; justify-content: flex-start; gap: 8px; min-width: 0; font-size: 13px; line-height: 18px; color: var(--navy); white-space: nowrap; }
 /* the page never gets too short to keep its controls docked, so searching from the bar can't scroll the bar away */
 .wk { min-height: calc(100vh + 160px); }
 .wk-dock { position: absolute; left: 0; right: 0; top: -2px; will-change: transform, opacity; }
@@ -5256,7 +5258,12 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .wk-xi { padding: 2px 0 16px 78px; max-width: 760px; }
 .wk-more { height: 28px; margin-right: -8px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; line-height: 18px; color: var(--ink); cursor: pointer; transition: color .2s, background-color .2s; }
 .wk-more:hover { color: var(--navy); background: rgba(9,53,85,.05); }
-.wk-sub { margin-top: 12px; } .wk-sub .nd-more { margin: 0; }
+.wk-sub { margin-top: 8px; }
+/* "N more": the global hover (grows from the cursor) needs a box to grow in, so the link gets the row's own padding */
+.wk-sub .nd-more { position: relative; display: inline-flex; align-items: center; height: 32px; margin: 0 0 0 -8px; padding: 0 8px; border-radius: 6px; }
+.wk-sub .nd-more:hover { text-decoration: none; }
+/* the last row of a section has no rule under it */
+.wk-list > :last-child::after, .wk-list > .wk-pi:last-child::after { display: none; }
 .wk-tt small.wk-tm { display: flex; align-items: center; gap: 10px; }
 .wk-tm em { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .wk-tt span.is-yours { color: var(--navy); }

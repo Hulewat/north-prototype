@@ -213,8 +213,8 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, watchN: watchN0 = 0,
   return (
     <motion.aside className="side" style={{ opacity: intro.frame.current.opacity, "--nm-sweep": `${M.hover.askShimmer}s`, "--nl-push": `${M.hover.nlPush}px`, "--nl-stag": `${M.hover.nlStagger}ms`, "--nl-dur": `${M.hover.nlDur}ms` }} onPointerLeave={() => setHover(null)}>
       <div className="side-head">
-        <NorthLogo size={22} className="is-brand" />
-        <span className="ws">North</span>
+        {/* the mark and the name take you Home, from anywhere */}
+        <button type="button" className="side-home" aria-label="Home" onClick={() => onNav("home")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
         <button className="ibtn" aria-label="Search"><Icon k="search" size={18} color={C.navy} sw={1.25} /></button>
         <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; r.toggle(r.contains("chat-dock") || r.contains("chat-full") ? "side-open" : "side-rail"); window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
       </div>

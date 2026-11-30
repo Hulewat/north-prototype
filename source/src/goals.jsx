@@ -823,7 +823,7 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
       </motion.div>}
       </AnimatePresence>
       </Swap>
-      {!bare && <div className="fold fold-ip"><div><div className="nd-ip"><Ticker runs={runs} open={pm} onOpen={() => setPm((v) => !v)} /></div></div></div>}
+      {/* In progress lives on Work now (every step, and a way to change it); Home no longer runs the strip */}
     </section>);
 }
 // what the Meetings page reads: the same decisions, hand-offs and agent jobs as Home, so confirming a step there is confirming it here

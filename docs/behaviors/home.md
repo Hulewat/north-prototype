@@ -83,6 +83,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 - In progress, opened, takes over the whole header (greeting, ask bar and her calls), so Home's page reads it too — [L782](../../source/src/goals.jsx#L782) `let IP = false; const ipSubs = new Set();`
 - her calls coming back after In progress arrive the same way, row by row — [L795](../../source/src/goals.jsx#L795) `const back = useRef(false); // her calls coming back after In progress arrive the same way`
 - a hand-off finishing leaves In progress and lands by Agents in the sidebar, the one place finished work comes back to — [L798](../../source/src/goals.jsx#L798) `const told = useRef(null);`
+- In progress lives on Work now (every step, and a way to change it); Home no longer runs the strip — [L827](../../source/src/goals.jsx#L827) `</section>);`
 - what the Meetings page reads: the same decisions, hand-offs and agent jobs as Home, so confirming a step there is confirming it here — [L830](../../source/src/goals.jsx#L830) `const moveOf = (k) => ALL_MOVES().find((mv) => mv.k === k);`
 
 ## home-work.jsx
