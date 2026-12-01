@@ -1445,8 +1445,6 @@ const SPEC = {
     drift: ["Dots: speed offset between them (0 = all together)", [0.25, -1, 1, 0.01]],
     twist: ["Dots: each one's orbit tipped from the next (deg)", [54, -90, 90, 1]],
     turn: ["Ring: one turn over (s, 0 = doesn't turn)", [2.6, 0, 12, 0.1]],
-    tipX: ["Ring: how far it tips over, up-down (rad; 1.05 ≈ 60°, past ~1.2 it can read as a line)", [0.85, 0, 1.4, 0.01]],
-    tipY: ["Ring: how far it tips over, left-right (rad)", [0.75, 0, 1.4, 0.01]],
     axisX: ["Turn axis: X (left-right)", [0.58, -1, 1, 0.01]],
     axisY: ["Turn axis: Y (up-down)", [0.27, -1, 1, 0.01]],
     axisZ: ["Turn axis: Z (toward you)", [0, -1, 1, 0.01]],

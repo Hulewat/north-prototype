@@ -556,7 +556,7 @@ const steerRun = (k, note) => { const r = S.run && S.run[k]; if (!r) return; con
 // the next, each dot's own orbit tilt (fan them out and the ring opens into a sphere), the turn's axis, sizes and opacities
 // near and far. Done, or reduced motion: it settles back to the flat mark.
 const DS_MAX = 16;
-const DS_DEF = { tipX: 0.85, tipY: 0.75, count: 7, march: 1.9, gap: 1, drift: 0.25, twist: 54, turn: 2.6, axisX: 0.58, axisY: 0.27, axisZ: 0, stageSwing: 1, swing: 0.2, radius: 4.8, nearSize: 1, farSize: 0.3, nearOp: 1, farOp: 1, breath: 0 };
+const DS_DEF = { count: 7, march: 1.9, gap: 1, drift: 0.25, twist: 54, turn: 2.6, axisX: 0.58, axisY: 0.27, axisZ: 0, stageSwing: 1, swing: 0.2, radius: 4.8, nearSize: 1, farSize: 0.3, nearOp: 1, farOp: 1, breath: 0 };
 const DS_RING = [[0, -4.8], [4, -4], [4.8, 0], [4, 4], [0, 4.8], [-4, 4], [-4.8, 0], [-4, -4]]; // the ticker mark, in order from the top, clockwise
 // the axis each stage turns about; neighbours are never opposite, so a change of course swings, it never reverses through a stop
 const DS_AXES = [[0, 1, 0], [0.8, 0.6, 0], [1, 0, 0.15], [0.55, -0.8, 0.2], [0.2, 0.95, -0.25], [0.95, 0.2, 0.25]];
@@ -573,7 +573,7 @@ function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = 
     const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const sd = seed == null ? null : dsSeed(seed), pace = sd == null ? 1 : 0.82 + sd * 0.36, c0 = sd == null ? 0 : sd * Math.PI * 2;
     const Q0 = sd == null ? [1, 0, 0, 0, 1, 0, 0, 0, 1] : dsRot(dsNorm([Math.cos(sd * 13), Math.sin(sd * 13), 0.6]), sd * Math.PI * 2);
-    let raf = 0, last = performance.now(), Q = Q0, lift = 0, clock = c0, axis = null, seen = st.current, breath = 0, spin = 0, wob = 0;
+    let raf = 0, last = performance.now(), Q = Q0, lift = 0, clock = c0, axis = null, seen = st.current, breath = 0;
     const axisFor = (P, stg) => { const base = dsNorm([P.axisX, P.axisY, P.axisZ]), sa = dsNorm(DS_AXES[stg % DS_AXES.length]), w = Math.max(0, Math.min(1, P.stageSwing));
       return dsNorm(base.map((c, i) => c + (sa[i] - c) * w)); };
     const paint = (P) => {
@@ -581,9 +581,9 @@ function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = 
       const pts = [];
       for (let i = 0; i < n; i++) {
         const off = n > 1 ? i / (n - 1) - 0.5 : 0; // -0.5 … 0.5 across the dots
-        // round its ring: evenly spaced (gap 1) or bunched (gap < 1). Drift lets each dot run a little ahead or behind, and back:
-        // a bounded sway, never a speed difference, which piled them up into a single arc (a worm) every few laps
-        const a = (i / n) * Math.PI * 2 * P.gap + clock + P.drift * off * 2 * 0.6 * Math.sin(clock * 0.5);
+        // round its ring: evenly spaced (gap 1) or bunched (gap < 1), each dot's speed offset by drift, so they pull ahead and fall
+        // back, gathering and spreading as they go (the in and out; not a uniform wheel)
+        const a = (i / n) * Math.PI * 2 * P.gap + clock * (1 + P.drift * off * 2);
         let bx = Math.sin(a), by = -Math.cos(a), bz = 0;
         // each dot's own orbit, tipped about the vertical by twist: fanned out, the ring opens into a sphere
         const tw = P.twist * off * 2 * D, c = Math.cos(tw), sn = Math.sin(tw); [bx, bz] = [bx * c, -bx * sn];
@@ -605,14 +605,10 @@ function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = 
       if (breath > 0) breath = breath >= 1 ? 0 : Math.min(1, breath + dt / Math.max(0.2, P.swing));
       const goal = axisFor(P, seen); if (!axis) axis = goal;
       const k = Math.min(1, (dt / Math.max(0.05, P.swing)) * 3); axis = dsNorm(axis.map((c, i) => c + (goal[i] - c) * k)); // glides to the new axis; the speed stays the same
-      // the sphere: while its dots go round, the ring tips well over and back on two axes (up to ~60° from facing you), so the dots
-      // swing near (larger) and far (smaller) and together trace a ball. Not the flat spinner it had become (a ±28° rock read as a
-      // circle), and not a full roll either: edge-on, a ring's dots collapse into a line (a worm). ~60° is as far as it can tip and
-      // still read as a ring. A new stage swings the tip to a new phase
-      if (lift > 0.002) { clock += ((Math.PI * 2) / P.march) * dt * lift * pace; spin += (P.turn > 0 ? (Math.PI * 2) / P.turn : 0) * dt * lift * pace; wob += dt * lift * pace; }
-      else { clock = c0; spin = 0; wob = 0; }
-      const ph = seen * 1.7 + (sd || 0) * 6.28;
-      Q = dsMul(dsRot([0, 0, 1], spin * 0.35), dsMul(dsRot([1, 0, 0], P.tipX * Math.sin(wob * 1.1 + ph)), dsRot([0, 1, 0], P.tipY * Math.cos(wob * 0.8 + ph * 0.6))));
+      // the ring turns right over about its stage's axis while its dots go round it, so together they trace a sphere (as it was
+      // before Nov 30; each one still starts somewhere else in its turn and at its own pace, so a column of them isn't in lockstep)
+      if (lift > 0.002) { clock += ((Math.PI * 2) / P.march) * dt * lift * pace; if (P.turn > 0) Q = dsMul(dsRot(axis, ((Math.PI * 2) / P.turn) * dt * lift * pace), Q); }
+      else { clock = c0; Q = Q0; }
       paint(P); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
