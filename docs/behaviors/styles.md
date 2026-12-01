@@ -70,9 +70,9 @@ Each note: what it does, then where. Read the linked line for exact values.
 
 - Company Health (Figma "Company Health · v8", 721:1043). Card y − 65 = scroll y. — [L432](../../source/src/shell.html#L432) `.home-page { display: flex; flex-direction: column; }`
 - docked copy: fills the top bar on Company Health, on the same 32 / 43 content edges as the page — [L450](../../source/src/shell.html#L450) `.safe-note { padding: 24px; font-size: 13px; color: var(--ink); } .safe-note button { marg`
-- the company score in its ring (the heatmap's ring, drawn big): the number centred in the ring's hole, the title under it — [L455](../../source/src/shell.html#L455) `.ch-96r { position: relative; display: grid; place-items: center; width: 156px; height: 15`
-- the ring's outer edge on the title's left edge (h1: 11px) — [L455](../../source/src/shell.html#L455) `.ch-96r { position: relative; display: grid; place-items: center; width: 156px; height: 15`
-- the letter-spacing's trailing gap, given back so the digits sit centred — [L457](../../source/src/shell.html#L457) `.ch-96r b { position: relative; font: inherit; font-weight: 400; margin-right: -0.03em; } `
+- the company score in its ring (the heatmap's ring, drawn big): the number centred in the ring's hole, the title under it — [L455](../../source/src/shell.html#L455) `.ch-96r { width: 176px; height: 176px; margin-left: 11px; line-height: 0; } /* the ring's `
+- the ring's outer edge on the title's left edge (h1: 11px) — [L455](../../source/src/shell.html#L455) `.ch-96r { width: 176px; height: 176px; margin-left: 11px; line-height: 0; } /* the ring's `
+- sized to sit inside the ticks with room, as in Seth's reference — [L457](../../source/src/shell.html#L457) `.ch-sr-n { font-size: 80px; font-weight: 400; letter-spacing: -0.03em; } /* sized to sit i`
 - one weight throughout; the next step is a quiet link with an arrow that steps forward on hover — [L463](../../source/src/shell.html#L463) `.ch-north-go { display: inline-flex; align-items: center; gap: 4px; color: var(--navy); fo`
 - agenda ↔ heatmap: hovering one lights its match in the other — [L467](../../source/src/shell.html#L467) `.hm-cell, .hm-cat { transition: opacity .25s cubic-bezier(.22,1,.36,1), background .45s cu`
 - the heatmap leads the page, in a thin-line container: title + key on top, a rule, then the lanes and their squares — [L472](../../source/src/shell.html#L472) `.ch-co .ch-hm { margin-top: 40px; border: 1px solid var(--line); border-radius: 12px; padd`

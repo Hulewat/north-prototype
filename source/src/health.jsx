@@ -120,6 +120,24 @@ export function Ring({ score, color, p = 1, size = 36, track = "#f3f1ef", stroke
   );
 }
 
+// the company score: a ring of fine radial ticks, lit to the score, with the number inside. One linear gradient runs across the
+// whole box, light at the top left to deep at the bottom right, so the ticks and the number read as one piece. The ticks light
+// in order as the page builds (p); the ones past the score stay as the track
+let scoreId = 0;
+export const SCORE_G = ["#8fb2d1", "#3f6a96"];
+export function ScoreRing({ score, p = 1, size = 176, n = 150, track = "#dfe6ed" }) {
+  const [id] = useState(() => `sg${++scoreId}`);
+  const c = size / 2, ro = c, ri = c * 0.82, lit = Math.round(n * (score / 100) * clamp(p, 0, 1));
+  return (
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`Score ${score}`} className="ch-sr">
+      <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={size} y2={size}><stop offset="0" stopColor={SCORE_G[0]} /><stop offset="1" stopColor={SCORE_G[1]} /></linearGradient></defs>
+      {Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i / n) * 2 * Math.PI, x = Math.cos(a), y = Math.sin(a);
+        return <line key={i} x1={c + ri * x} y1={c + ri * y} x2={c + ro * x} y2={c + ro * y} stroke={i < lit ? `url(#${id})` : track} strokeWidth={1.5} />; })}
+      <text x={c} y={c} textAnchor="middle" dominantBaseline="central" fill={`url(#${id})`} className="ch-sr-n">{score}</text>
+    </svg>
+  );
+}
+
 // scoreboard mini chart — faint until the card is hovered, then it wakes to full colour
 const W0 = 231.6, H = 26, TOP = -14;
 const FAINT = { bar: "#d1d8de", mtd: "#e5e8eb", base: "#f3f0ed", line: "#cdd3d8", grid: "#f8f6f4" };
@@ -856,7 +874,7 @@ export function CompanyHealth({ M, scrollRef, replay, Tile, metrics, go = () => 
     <div className="ch ch-co">
       <motion.header className="ch-head" style={drop(SETTLE(P.head))}>
         <div className="ch-score">
-          <span className="ch-96 ch-96r"><Ring score={96} color={GREEN.deep} p={P.rings} size={156} stroke={6} /><b>96</b></span>{/* the score in its ring, like the departments' */}
+          <span className="ch-96 ch-96r"><ScoreRing score={96} p={P.rings} /></span>{/* the score in its ring, like the departments' */}
           <h1>Company Health</h1>
         </div>
         <NorthLine go={go} />
