@@ -5283,8 +5283,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 /* the tile's grey foot: how far along (or when) on the left, whose it is on the right as a face */
 .wk-tf { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 30px; padding: 0 9px 0 11px; font-size: 12px; line-height: 16px; color: var(--mute); }
 .wk-tf em { font-style: normal; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wk-tf-f, .wk-tf-fs { flex: none; display: inline-flex; align-items: center; }
-.wk-tf-fs > * + * { margin-left: -6px; } .wk-tf-fs > * { box-shadow: 0 0 0 1.5px var(--well); border-radius: 50%; }
+.wk-tf .pk-pr { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; } /* the bar on the left, its percentage in the right corner */
 .wk-thumb .wk-task.wk-job { background: var(--paper); } /* no picture yet: the working mark on paper, in the same frame as a picture */
 .wk-dc .wk-task.wk-job { background: none; }
 .wk-tile { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
