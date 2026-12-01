@@ -331,33 +331,39 @@ function Calls({ onOpen }) {
       {left.length === 0 && <motion.p className="nmc-did is-all" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>That’s all of them. Nothing else needs you today.</motion.p>}
     </div>);
 }
-// one decision opened in the thread: who and which goal, the story, both options (recommended first), then do it or set it aside.
-// Once chosen: who does what next, as desktop shows it.
+// one decision opened in the thread, built like the question sheet (Figma 298:1523): the call, then its two answers as rows.
+// Tapping an answer does it — no radio, no separate button. Each row says what it gets in one line; the story stays a tap away
+// ("Ask about it"). Once chosen: who does what next, with Undo.
+const SHORT = {
+  outbound: { a: "About +$680K by Dec 31. Inbound loses an SDR.", b: "Orin sends the 11 follow-ups. About +$250K." },
+  hire: { a: "Two AEs, the CSM and an engineer now; two more in January.", b: "Full coverage from January; two roles run ahead of demand." },
+  bline: { a: "Locks all 30 seats for a year before Nov 14.", b: "Inside the discount limit; they may stay month to month." },
+  onboard: { a: "From Monday. About 4 days faster to value.", b: "Prove it on 10 first; decide the rest in four weeks." },
+};
 function Decision({ m, onAsk }) {
-  const done = useDone(), [pick, setPick] = useState(m.opts[0].k), o = m.opts.find((x) => x.k === pick);
-  const chosen = done.did[m.k], aside = done.aside[m.k], oc = chosen && m.opts.find((x) => x.done === chosen || chosen === true) || o;
+  const done = useDone(), chosen = done.did[m.k], aside = done.aside[m.k];
+  const oc = chosen && (m.opts.find((x) => x.done === chosen) || m.opts[0]);
+  const pick = (x) => { DONE.did[m.k] = x.done; DONE.on.forEach((f) => f()); };
+  const undo = () => { delete DONE.did[m.k]; delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); };
   return (
     <div className="nmc-dec">
-      <p className="nmc-dec-who"><PFace id={m.who} size={20} /><span>{nameOf(m.who)} · {m.goal}</span></p>
+      <p className="nmc-dec-who"><PFace id={m.who} size={20} /><span>{nameOf(m.who)} wants your call</span></p>
       <h4>{m.t}</h4>
-      <p className="nmc-ans">{m.sit}</p>
       {!chosen && !aside && <>
-        <div className="nmc-opts">{m.opts.map((x) => (
-          <button type="button" key={x.k} className={`nmc-opt${pick === x.k ? " is-on" : ""}`} onClick={() => setPick(x.k)}>
-            <i className="nmc-radio" />
-            <span><b>{x.l}</b>{x.rec && <em>Recommended</em>}<small>{x.d.replace(/ \(sample\)/, "")}</small></span>
-          </button>))}</div>
-        <div className="nmc-dec-go">
-          <motion.button type="button" className="nmc-btn" whileTap={{ scale: 0.97 }} onClick={() => { DONE.did[m.k] = o.done; decided(m.k, "did"); DONE.did[m.k] = o.done; DONE.on.forEach((f) => f()); }}>{o.btn}</motion.button>
-          <button type="button" className="nmc-link" onClick={() => decided(m.k, "aside")}>Not now</button>
-          <button type="button" className="nmc-link" onClick={() => onAsk(`What should I know before deciding on ${m.t.charAt(0).toLowerCase() + m.t.slice(1)}?`)}>Ask about it</button>
-        </div>
+        <div className="nmc-answers">{m.opts.map((x, i) => (
+          <motion.button type="button" key={x.k} className="nmc-answer" whileTap={{ scale: 0.985 }} onClick={() => pick(x)}>
+            <i className="nmc-key">{i + 1}</i>
+            <span><b>{x.btn}</b><small>{(SHORT[m.k] || {})[x.k] || x.d}</small></span>
+            {x.rec && <em>Recommended</em>}
+          </motion.button>))}</div>
+        <p className="nmc-dec-more"><button type="button" className="nmc-link" onClick={() => { DONE.aside[m.k] = true; DONE.on.forEach((f) => f()); }}>Not now</button>
+          <button type="button" className="nmc-link" onClick={() => onAsk(`Tell me more about ${m.t.charAt(0).toLowerCase() + m.t.slice(1)}`)}>Ask about it</button></p>
       </>}
       {chosen && <motion.ul className="nmc-steps" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
-        <li className="is-head"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg>{oc.done}</li>
+        <li className="is-head"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg><span>{oc.done}</span><button type="button" className="nmc-link" onClick={undo}>Undo</button></li>
         {(oc.steps || []).map(([who, t], i) => <motion.li key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + i * 0.1 }}><PFace id={who} size={18} /><span>{t}</span></motion.li>)}
       </motion.ul>}
-      {aside && <p className="nmc-did"><i /><span>Set aside. It stays in your calls for later.</span><button type="button" className="nmc-link" onClick={() => { delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); }}>Undo</button></p>}
+      {aside && <p className="nmc-did"><i /><span>Set aside for later.</span><button type="button" className="nmc-link" onClick={undo}>Undo</button></p>}
     </div>);
 }
 
@@ -497,13 +503,15 @@ export function MChat({ seed, onMenu, framed }) {
   const thread = msgs.length > 0;
   // room under the newest turn, so its question can sit at the top (as in Claude's app) however short the answer is
   const spacer = useRef(null);
-  useLayoutEffect(() => { const el = list.current, sp = spacer.current; if (!el || !sp) return; const fit = () => { const you = el.querySelectorAll(".nmc-you"), b = you[you.length - 1]; if (!b) return;
+  useLayoutEffect(() => { const el = list.current, sp = spacer.current; if (!el || !sp) return; const fit = () => { const you = el.querySelectorAll(".nmc-you, .nmc-dec"), b = you[you.length - 1]; if (!b) return;
       const below = sp.offsetTop - b.offsetTop; sp.style.height = `${Math.max(0, el.clientHeight - 112 - 128 - below)}px`; };
     fit(); const ro = new ResizeObserver(fit); [...el.children].forEach((c) => c !== sp && ro.observe(c)); return () => ro.disconnect(); }, [msgs]);
   const lastMe = msgs.filter((m) => m.me).length;
   useEffect(() => { const el = list.current; if (!el) return; const you = el.querySelectorAll(".nmc-you"), b = you[you.length - 1];
     if (b) el.scrollTo({ top: Math.max(0, b.offsetTop - 112), behavior: "smooth" }); }, [lastMe]);
-  useEffect(() => { const el = list.current; if (!el) return; const last = msgs[msgs.length - 1]; if (last && last.agent) requestAnimationFrame(() => el.scrollTo({ top: el.scrollHeight, behavior: "smooth" })); }, [msgs.length]);
+  useEffect(() => { const el = list.current; if (!el) return; const last = msgs[msgs.length - 1];
+    if (last && last.dec) { requestAnimationFrame(() => { const d = el.querySelectorAll(".nmc-dec"), x = d[d.length - 1]; if (x) el.scrollTo({ top: Math.max(0, x.offsetTop - 112), behavior: "smooth" }); }); return; }
+    if (last && last.agent) requestAnimationFrame(() => el.scrollTo({ top: el.scrollHeight, behavior: "smooth" })); }, [msgs.length]);
   useEffect(() => { if (!msgs.length) return; chat.msgs = msgs; if (!chat.title) chat.title = (msgs.find((m) => m.me) || {}).t; saveChat(chat); }, [msgs]);
   const field = useRef(null);
   useEffect(() => { if (seed && seed.focus) setTimeout(() => { const t = document.querySelector(".nmc-bar textarea"); t && t.focus(); }, 380); }, []);
@@ -528,7 +536,7 @@ export function MChat({ seed, onMenu, framed }) {
   const take = (m, ag) => { const id = ++SEQ;
     setMsgs((M) => [...M.map((x) => (x === m ? { ...x, took: true } : x)), { id, agent: ag, k: m.k, typing: true }]);
     setTimeout(() => setMsgs((M) => M.map((x) => (x.id === id ? { ...x, typing: false } : x))), 1100); };
-  const openDecision = (m) => { const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: m.t }, { id: id + 0.7, dec: m.k }]); };
+  const openDecision = (m) => { const id = ++SEQ; setMsgs((M) => [...M, { id: id + 0.7, dec: m.k }]); }; // no bubble: the title would say it twice
   useEffect(() => { if (seed && seed.text) ask(seed.text); }, []);
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>

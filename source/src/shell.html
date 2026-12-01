@@ -7160,6 +7160,18 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mh-under.is-2 { z-index: 0; left: 16px; right: 16px; top: 18px; height: 48px; border-radius: 7.28px; } /* 321 × 48 at x36 y437 */
 .mh-less { margin-top: 16px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
+/* a decision's two answers, as the question sheet's rows: number key, what you do, what it gets; tap = do it */
+.nmc-answers { display: flex; flex-direction: column; margin: 4px -20px 0; border-top: 1px solid var(--line); }
+.nmc-answer { display: flex; align-items: flex-start; gap: 12px; padding: 14px 20px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
+.nmc-answer:active { background: rgba(9,53,85,.04); }
+.nmc-key { flex: none; width: 20px; height: 20px; margin-top: 1px; display: grid; place-items: center; border-radius: 5px; background: rgba(9,53,85,.06); font-style: normal; font-size: 12px; font-weight: 600; color: var(--navy); }
+.nmc-answer span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nmc-answer b { font-size: 15px; line-height: 21px; font-weight: 500; }
+.nmc-answer small { font-size: 13px; line-height: 19px; color: var(--sub); }
+.nmc-answer em { flex: none; margin-top: 3px; font-style: normal; font-size: 12px; line-height: 16px; font-weight: 600; color: #098486; }
+.nmc-dec-more { margin: 2px 0 0; display: flex; gap: 20px; }
+.nmc-steps li .nmc-link { margin-left: auto; }
+
 /* the home stack: every card in the front card's style (Figma 244:1384) */
 .mh-row .l { font-weight: 500; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .mh-stack.is-open { gap: 8px; }
@@ -7254,7 +7266,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 
 /* the menu (mobile.jsx): Claude's app's order — the places large, then Pinned, then Chats — on North's paper and glow */
 .mm-scrim { position: absolute; inset: 0; z-index: 90; background: rgba(254,251,249,.28); -webkit-backdrop-filter: blur(14px) saturate(1.05); backdrop-filter: blur(14px) saturate(1.05); }
-.mm { position: absolute; z-index: 91; top: 0; bottom: 0; left: 0; width: calc(100% - 52px); overflow: hidden; background: rgba(254,251,249,.78); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); touch-action: pan-y; } /* no edge: it melts into the blurred chat */
+.mm { position: absolute; z-index: 91; margin: 0; top: 0; bottom: 0; left: 0; width: calc(100% - 52px); overflow: hidden; background: rgba(254,251,249,.78); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); touch-action: pan-y; } /* no edge: it melts into the blurred chat */
 .mm-s { position: absolute; inset: 0; overflow-y: auto; padding: 84px 24px 48px; scrollbar-width: none; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 64px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(180deg, transparent 0, #000 64px, #000 calc(100% - 56px), transparent); }
 .mm-s::-webkit-scrollbar { display: none; }
 .is-framed .mm-s { padding-top: 76px; }
@@ -7275,6 +7287,8 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mm-l em { margin-left: auto; font-style: normal; font-size: 14px; color: #8a8a8a; }
 .mm-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin: 0 4px; }
 .mm-l.is-chats button { height: 42px; }
+.mm li, .mm h6 { animation: mmIn .46s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(60ms + var(--i, 0) * 22ms); }
+@keyframes mmIn { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: none; } }
 
 /* what needs you (Figma 310:1550): the calls as stacked offer cards; the front one is the shell + surface + footer build */
 .nmc-calls { display: flex; flex-direction: column; gap: 12px; }

@@ -4,8 +4,8 @@
 // The menu opens the way Claude's app does: the places first, large (Home, Ask, Work, More — More holds the rest of the
 // desktop sidebar: Agents, Meetings, Company Health, ARR movement and the Teams), then what you've pinned, then your chats.
 // On a desktop it shows inside a phone (#phone, a 393 × 852 screen like the Figma frames); on a phone it's full screen.
-import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import React, { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
 import { MChat, CHATS } from "./mchat.jsx";
 import { NorthLogo } from "./marks.jsx";
 
@@ -13,11 +13,25 @@ const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 
 export function MobileApp({ framed }) {
   const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false);
-  const open = (s) => { setSeed(s); setN((v) => v + 1); setMenu(false); };
+  const p = useMotionValue(0), root = useRef(null), g = useRef(null);
+  const SPRING = { type: "spring", visualDuration: 0.38, bounce: 0.04 };
+  const show = () => { setMenu(true); animate(p, 1, SPRING); };
+  const hide = () => animate(p, 0, { ...SPRING, onComplete: () => setMenu(false) });
+  const open = (s) => { setSeed(s); setN((v) => v + 1); hide(); };
+  // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
+  const W = () => (root.current ? root.current.offsetWidth - 52 : 341);
+  const down = (e) => { if (e.target.closest(".nmc-dcard, .mh-front, .nmc-trend, .nmc-ticks, .nmc-ring, .nmc-bar, .nmc-full, .mm-page")) return;
+    g.current = { x: e.clientX, y: e.clientY, p0: p.get(), on: false, id: e.pointerId, t: e.timeStamp, lx: e.clientX }; };
+  const move = (e) => { const G = g.current; if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x, dy = e.clientY - G.y;
+    if (!G.on) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.4) { if (Math.abs(dy) > 12) g.current = null; return; }
+      if ((G.p0 === 0 && dx < 0) || (G.p0 === 1 && dx > 0)) { g.current = null; return; } G.on = true; if (!menu) setMenu(true); }
+    p.set(Math.max(0, Math.min(1, G.p0 + dx / W()))); G.v = (e.clientX - G.lx) / Math.max(1, e.timeStamp - G.t); G.lx = e.clientX; G.t = e.timeStamp; };
+  const up = () => { const G = g.current; g.current = null; if (!G || !G.on) return; const v = G.v || 0;
+    (p.get() > 0.5 || v > 0.4) && v > -0.4 ? show() : hide(); };
   return (
-    <div className={`mx${framed ? " is-framed" : ""}`}>
-      <MChat key={n} seed={seed} framed={framed} onMenu={() => setMenu(true)} />
-      <AnimatePresence>{menu && <Menu key="m" onClose={() => setMenu(false)} open={open} />}</AnimatePresence>
+    <div className={`mx${framed ? " is-framed" : ""}`} ref={root} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <MChat key={n} seed={seed} framed={framed} onMenu={show} />
+      {menu && <Menu p={p} onClose={hide} open={open} />}
       {framed && <i className="mx-home" aria-hidden="true" />}
     </div>
   );
@@ -45,33 +59,33 @@ const PINNED = [["ticks", "Path to $40M", "Can we still get to $40M?"], ["trend"
 const EARLIER = [["Outbound behind pace", "Why is Outbound behind?"], ["Where Sales is behind", "Is the rest of Sales behind too?"], ["Path to $40M", "Can we still get to $40M?"], ["NRR dip in SMB", "Why did NRR dip for small accounts?"], ["Q4 hiring plan", "Do we have the headcount to hit Q4?"]];
 const TickIco = () => <svg width="16" height="16" viewBox="0 0 16 16" fill={NAVY} aria-hidden="true"><rect x="2.5" y="4" width="1.4" height="8" rx=".4" /><rect x="5.2" y="4" width="1.4" height="8" rx=".4" /><rect x="7.9" y="4" width="1.4" height="8" rx=".4" /><rect x="10.6" y="4" width="1.4" height="8" rx=".4" opacity=".35" /></svg>;
 
-function Menu({ onClose, open }) {
+function Menu({ p, onClose, open }) {
   const [more, setMore] = useState(false), [, tick] = useState(0);
   useEffect(() => { const f = () => tick((v) => v + 1); CHATS.on.add(f); const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => { CHATS.on.delete(f); removeEventListener("keydown", k); }; }, []);
   const mine = CHATS.list.filter((c) => c.title);
+  let k = 0; const st = () => ({ "--i": Math.min(14, k++) }); // the rows rise in one after another as it opens
   const ask = (q) => open({ text: q });
   return (<>
-    <motion.div className="mm-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} onClick={onClose} />
-    <motion.nav className="mm" aria-label="Menu" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", visualDuration: 0.4, bounce: 0.04 }}
-      drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={{ left: 0.6, right: 0 }} onDragEnd={(e, i) => { if (i.offset.x < -70 || i.velocity.x < -400) onClose(); }}>
+    <motion.div className="mm-scrim" style={{ opacity: p }} onClick={onClose} />
+    <motion.div className="mm" role="navigation" aria-label="Menu" style={{ x: useTransform(p, (v) => `${(v - 1) * 100}%`) }}>
       <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
       <div className="mm-s">
         <ul className="mm-top">
-          <li><button type="button" onClick={() => open(null)}><Ico k="home" size={20} sw={1.2} /><span>Home</span></button></li>
-          <li><button type="button" onClick={() => open({})}><NorthLogo size={20} /><span>Ask</span></button></li>
-          <li><button type="button" onClick={() => ask("What’s ready in Work?")}><Ico k="work" size={20} sw={1.2} /><span>Work</span></button></li>
-          <li><button type="button" onClick={() => setMore(true)}><Ico k="more" size={20} sw={1.2} /><span>More</span>
+          <li style={st()}><button type="button" onClick={() => open(null)}><Ico k="home" size={20} sw={1.2} /><span>Home</span></button></li>
+          <li style={st()}><button type="button" onClick={() => open({})}><NorthLogo size={20} /><span>Ask</span></button></li>
+          <li style={st()}><button type="button" onClick={() => ask("What’s ready in Work?")}><Ico k="work" size={20} sw={1.2} /><span>Work</span></button></li>
+          <li style={st()}><button type="button" onClick={() => setMore(true)}><Ico k="more" size={20} sw={1.2} /><span>More</span>
             <svg className="mm-chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2 7h10M8 3l4 4-4 4" /></svg></button></li>
         </ul>
-        <h6>Pinned</h6>
-        <ul className="mm-l">{PINNED.map(([k, l, q]) => <li key={l}><button type="button" onClick={() => ask(q)}>{k === "ticks" ? <TickIco /> : <Ico k={k} />}<span>{l}</span></button></li>)}</ul>
-        <h6>Chats</h6>
+        <h6 style={st()}>Pinned</h6>
+        <ul className="mm-l">{PINNED.map(([k, l, q]) => <li style={st()} key={l}><button type="button" onClick={() => ask(q)}>{k === "ticks" ? <TickIco /> : <Ico k={k} />}<span>{l}</span></button></li>)}</ul>
+        <h6 style={st()}>Chats</h6>
         <ul className="mm-l is-chats">
-          {mine.map((c) => <li key={c.id}><button type="button" onClick={() => open({ id: c.id })}><span>{c.title}</span></button></li>)}
-          {EARLIER.map(([l, q]) => <li key={l}><button type="button" onClick={() => ask(q)}><span>{l}</span></button></li>)}
+          {mine.map((c) => <li style={st()} key={c.id}><button type="button" onClick={() => open({ id: c.id })}><span>{c.title}</span></button></li>)}
+          {EARLIER.map(([l, q]) => <li style={st()} key={l}><button type="button" onClick={() => ask(q)}><span>{l}</span></button></li>)}
         </ul>
       </div>
-    </motion.nav>
+    </motion.div>
     <AnimatePresence>{more && (
       <motion.div key="more" className="mm-page" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", visualDuration: 0.38, bounce: 0.04 }}>
         <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
