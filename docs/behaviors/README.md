@@ -5,7 +5,7 @@ Every behaviour the prototype's source describes, by surface. Each note is the c
 | Surface | Notes |
 |---|---|
 | [Shell: layout, sidebar, top bar, page frame](shell.md) | 184 |
-| [Home: Needs you, In progress, goals, tiles](home.md) | 123 |
+| [Home: Needs you, In progress, goals, tiles](home.md) | 124 |
 | [Ask North: chat, Watching, voice, messages](chat.md) | 468 |
 | [Agents](agents.md) | 386 |
 | [Charts](charts.md) | 35 |

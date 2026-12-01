@@ -68,15 +68,17 @@ export const GOAL_TILES = {
     series: { vals: ENDS, lo: 25, hi: 41, ticks: [25, 30, 35, 40], fmt: (v) => `$${v}M`, valFmt: $M, tgt: A.end[11], tLabel: `Plan ${$M(A.end[11])}`, start: A.start, now: A.end[9], plo: 24, phi: 41, pticks: [25, 30, 35, 40], pfmt: $Mf },
     
     moves: [
+      // a brief: the title says what, the facts carry the numbers, and sit says only what the numbers can't: who wants what, and why.
+      // Nothing in sit repeats a fact or the title.
       { k: "outbound", need: "riley-out", ev: "riley", who: "caleb", kind: "decide", t: "Outbound is at 23% of pace since Sam moved to inbound", stake: "About +$680K by Dec 31 if he moves back (sample)",
-        sit: "Outbound has booked $130.2K of its $573.8K October pace. It dropped after Oct 14, when Sam and another SDR moved to inbound coverage; inbound needed them, at 128% of pace since the Portal launch. Demos held fell from 26 to 11, and of the last 20 lost demos, 14 were Outbound’s and 11 got no follow-up within two days (Orin’s review). Moving Sam back costs inbound some coverage, so Caleb wants your call.",
+        sit: "Sam and another SDR moved to inbound on Oct 14, and inbound has run at 128% of pace since the Portal launch. Moving Sam back costs it some coverage, so Caleb wants your call.",
         facts: [["Booked this month", "$130.2K of $573.8K pace"], ["Outbound demos held since Oct 14", "26 down to 11"], ["Sam on Outbound before Oct 14", "$7.5K booked a day"]],
         opts: [{ k: "a", rec: true, l: "Move Sam back to Outbound", d: "For the last two weeks of the month: about +$680K by Dec 31 if Outbound gets back to pace. Inbound loses one SDR; Calvin says watch its demo held rate.", btn: "Move Sam back", to: "caleb", done: "Caleb has it",
             steps: [["caleb", "Caleb tells Sam and moves his inbound demos"], ["sam", "Sam is back on Outbound from Monday"], ["orin", "Orin hands Sam the 14 open prospects on his old demo list"]] },
           { k: "b", l: "Keep Sam on inbound and have Orin follow up his lost demos", d: "Orin sends the 11 drafted follow-ups from Sam today. Recovers about +$250K, and inbound keeps both SDRs (sample).", btn: "Keep Sam on inbound", to: "orin", done: "Orin has it",
             steps: [["orin", "Orin sends the 11 follow-ups from Sam"], ["riley", "Riley books the replies onto Sam’s calendar"], ["caleb", "Caleb reviews Outbound on Friday"]] }] },
       { k: "hire", who: "heather", kind: "decide", t: "Heather’s Q4 hiring plan is waiting on your sign-off", stake: "Paul needs it by Friday for the plan",
-        sit: "Heather asked for six hires: three AEs for New Business, one CSM for SMB and two engineers for the HubSpot sync. Offers made in November start in January, and Paul needs the number by Friday to close the plan. This quarter’s demo volume supports two AEs now; a third only if Outbound recovers (Riley’s read).",
+        sit: "Three AEs for New Business, one CSM for SMB and two engineers for the HubSpot sync. A third AE only makes sense if Outbound recovers (Riley’s read).",
         facts: [["Asked for", "6 hires"], ["If offers go out in November", "They start in January"], ["Demo volume supports", "2 AEs now (sample)"]],
         opts: [{ k: "a", rec: true, l: "Approve 4 hires now, and 2 more in January", d: "Two AEs, the CSM and one engineer now. The last AE and engineer in January, if Outbound is back on pace.", btn: "Approve 4 hires", to: "heather", done: "Approved: four hires",
             note: "Going with four now: two AEs, the CSM and one engineer. The other two in January if Outbound is back on pace.",
@@ -84,8 +86,8 @@ export const GOAL_TILES = {
           { k: "b", l: "Approve all 6 hires now", d: "Full coverage from January, but two of the roles aren’t supported by this quarter’s demo volume yet (sample).", btn: "Approve 6 hires", to: "heather", done: "Approved: six hires",
             note: "Approved all six.", steps: [["heather", "Heather has your sign-off"], ["heather", "Heather opens all six roles"], ["orin", "Orin updates the board pack’s hiring slide"]] }] },
       { k: "bline", who: "jordan", kind: "decide", t: "Brightline cut 12 seats before their Nov 14 renewal", stake: "30 seats left (sample)",
-        sit: "Brightline went from 42 seats to 30 this week. All 30 that are left use Felix every week, so the cut came from seats that were never set up, not from unhappy agents (Jordan’s read). Jordan wants to lock the 30 in with an annual term at 20% off. Anything past 15% needs your OK.",
-        facts: [["Seats", "30, down from 42"], ["Using Felix every week", "All 30"], ["Discount Jordan wants", "20%, past the 15% limit (sample)"]],
+        sit: "The cut came from seats that were never set up, not from unhappy agents (Jordan’s read). Jordan wants to lock the rest in with an annual term.",
+        facts: [["Using Felix every week", "All 30"], ["Discount Jordan wants", "20%, past the 15% limit (sample)"]],
         opts: [{ k: "a", rec: true, l: "Let Jordan offer Brightline 20% off a one-year term", d: "Locks all 30 seats for a year before the Nov 14 renewal. Jordan’s read: they use it every week, so they’ll take it.", btn: "Approve 20% off", to: "jordan", done: "Jordan has it",
             steps: [["jordan", "Jordan sends Brightline the annual offer"], ["jordan", "Brightline answers before Nov 14"], ["riley", "Riley updates the renewal forecast"]] },
           { k: "b", l: "Have Jordan offer 15% off instead", d: "Stays inside the discount limit, but Brightline may stay month to month and could cut seats again.", btn: "Offer 15% instead", to: "jordan", done: "Jordan has it",
@@ -113,7 +115,7 @@ export const GOAL_TILES = {
     
     moves: [
       { k: "onboard", who: "jordan", kind: "decide", t: "Jordan and Caleb disagree on the 5-day onboarding plan", stake: "About 4 days faster to value (sample)",
-        sit: "New accounts take 20.9 days to reach 10 Felix handoffs, against a 15-day ceiling. Coastline tried a 5-day onboarding plan and got there in 11. Jordan wants it for every new account from Monday. Caleb wants it on the next 10 first, because his team already sold 12 accounts on the three-week plan.",
+        sit: "Jordan wants the 5-day plan for every new account from Monday. Caleb wants it on the next 10 first, because his team sold those 12 on the three-week plan.",
         facts: [["Days to 10 handoffs", "20.9, ceiling 15"], ["With the 5-day plan", "11 days at Coastline (sample)"], ["Sold on the three-week plan", "12 accounts (sample)"]],
         opts: [{ k: "a", rec: true, l: "Roll the 5-day plan out to every new account", way: "Jordan’s way", d: "From Monday. About 4 days faster to value (Riley’s read); Caleb’s team re-sets the 12 accounts already sold on three weeks.", btn: "Roll out to all", to: "jordan", done: "Jordan has it",
             steps: [["jordan", "Jordan switches new accounts to the 5-day plan"], ["caleb", "Caleb’s team tells the 12 accounts"], ["calvin", "Calvin tracks days to 10 handoffs"]] },
