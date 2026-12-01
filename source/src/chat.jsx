@@ -1973,6 +1973,8 @@ export function Chat({ M, api, pageName = "Home", metrics = [] }) {
   const [watched, setWatched] = useState(() => new Set(Object.keys(WATCH_SEED)));
   const [watchInfo, setWatchInfo] = useState(WATCH_SEED);
   const [watchOpen, setWatchOpen] = useState(false);
+  // phones: the conversations list is a screen of its own, opened from the header (on desktop it's the column beside the chat)
+  const [mList, setMList] = useState(false); useEffect(() => { setMList(false); }, [chat]);
   // a change counts in the sidebar until you've looked at it (opened Watching once); after that only new changes count
   const [wSeen, setWSeen] = useState(() => new Set()), watchItems = useRef([]);
   const markWatchSeen = () => setWSeen((s0) => { const n = new Set(s0); watchItems.current.forEach((x) => n.add(x.tp + "|" + x.when)); return n.size === s0.size ? s0 : n; });
@@ -3116,6 +3118,10 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     watchFly: (r) => { clearTimeout(flyT.current); if (r) setWatchFly({ top: r.top - 6, left: r.right + 8, h: r.height }); else flyT.current = setTimeout(() => setWatchFly(null), 140); },
     goWatch: (tp, mode) => goWatch(tp, mode), // Home's "what changed": open that topic's catch-up (full screen)
     hide: close, // the sidebar took you somewhere: full screen gets out of the way (docked stays beside the page)
+    // phones: the drawer lists your conversations and opens one (or a new one) full screen
+    recent: () => chatsRef.current.map((c) => ({ id: c.id, t: c.title, ppl: c.ppl, ask: !!c.ask, fresh: !!c.fresh })),
+    openChat: (id) => { pickChat(id); open({ mode: "full", quote: null }); },
+    fresh: () => { newChat(); open({ mode: "full", quote: null }); },
   };
 
   useLayoutEffect(() => { if (state === "dock" || state === "float" || state === "full") { const el = listRef.current; if (el && stick.current) el.scrollTop = el.scrollHeight; } }, [state]);
@@ -3470,6 +3476,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   // the chats: named by their first subject, grouped by the agents in them, most recent first
   // each conversation: who's in it (people and agents), what it's called, whether it's waiting on you, and the last thing said
   const [seenN, setSeenN] = useState({});
+  const chatsRef = useRef([]);
   const chats = useMemo(() => { const out = new Map();
     msgs.forEach((m, i) => { if (!m.chat) return; let c = out.get(m.chat); if (!c) out.set(m.chat, (c = { id: m.chat, title: null, ags: new Set(), ppl: new Set(), at: i, unread: false, topics: [], by: null, ask: null, last: null, n: 0 }));
       if (!c.by && m.role !== "user") c.by = m.role === "agent" ? m.agent : m.role === "agent-join" ? "team" : "north";
@@ -3483,6 +3490,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       if ((m.role === "user" || m.proactive) && m.topic && !c.topics.includes(m.topic)) c.topics.push(m.topic); if (unread.has(m.topic)) c.unread = true; });
     return [...out.values()].filter((c) => c.title).map((c) => ({ ...c, title: c.retitle || c.title, ags: [...c.ags].slice(0, 3), ppl: [...c.ppl],
       fresh: c.last && c.last.role !== "user" && (seenN[c.id] || 0) < c.n })).sort((a, b) => (b.ask ? 1 : 0) - (a.ask ? 1 : 0) || b.at - a.at); }, [msgs, unread, seenN]);
+  chatsRef.current = chats;
   // a conversation you're looking at is read; what's in the ones with people goes to Home (what's waiting on you, the last word)
   useEffect(() => { if (!shown || state === "closed" || state === "hidden") return; const c = chats.find((x) => x.id === shown); if (c && (seenN[c.id] || 0) < c.n) setSeenN((s0) => ({ ...s0, [c.id]: c.n })); }, [shown, state, chats]);
   useEffect(() => { talk.setThreads(chats.filter((c) => c.ppl.length).map((c) => ({ id: c.id, t: c.title, people: c.ppl, ags: c.ags, ask: c.ask, fresh: c.fresh,
@@ -3585,13 +3593,16 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
 
       <AnimatePresence>
         {showing && (
-          <motion.section key="chat" ref={shellRef} data-dochost="" data-dochost-l=".chat-list" className={`chat-shell${full ? " has-ccfull" : ""} is-${state}${isBar && bub ? ` is-bub${bubGeo(bubW.current).flip ? " is-flip" : ""}${bubGeo(bubW.current).r ? " is-r" : ""}` : ""}${state === "full" && chats.length > 0 ? " has-chats" : ""}${isNew && state === "full" ? " is-newchat" : ""}${voice ? " is-voice" : ""}${pick && isBar ? " is-aside" : ""}`} role="dialog" aria-label="Ask North"
+          <motion.section key="chat" ref={shellRef} data-dochost="" data-dochost-l=".chat-list" className={`chat-shell${mList && state === "full" ? " m-list" : ""}${full ? " has-ccfull" : ""} is-${state}${isBar && bub ? ` is-bub${bubGeo(bubW.current).flip ? " is-flip" : ""}${bubGeo(bubW.current).r ? " is-r" : ""}` : ""}${state === "full" && chats.length > 0 ? " has-chats" : ""}${isNew && state === "full" ? " is-newchat" : ""}${voice ? " is-voice" : ""}${pick && isBar ? " is-aside" : ""}`} role="dialog" aria-label="Ask North"
             drag={!isBar && state !== "full"} dragControls={drag} dragListener={false} dragMomentum={false} dragElastic={0} onDragEnd={onDragEnd}
+            onClickCapture={(e) => { if (mList && e.target.closest && e.target.closest(".chs-col .sl-r, .chs-col .sl-t, .chs-col .chs-new")) setTimeout(() => setMList(false), 0); }}
             style={{ x, y, left: L, top: T, width: Wd, height: Hd, opacity: op, scale: sc, filter: blur, transformOrigin: origin, borderRadius: 16, "--glass-a": M.chat.glass, "--glass-blur": `${M.chat.glassBlur}px`, "--col": `${M.chat.fullCol}px`, "--full-a": M.chat.fullGlass, ...(state === "full" && M.chat.fullGlass >= 1 ? { backdropFilter: "none", WebkitBackdropFilter: "none" } : {}), "--tail": `${M.chat.tail}px`, "--bar-b": `${isBar && bub ? bubGeo(bubW.current).bottom : barB()}px`, ...(isBar && bub ? { "--bub-t": `${bubGeo(bubW.current).top}px`, "--tail-x": tailX } : {}) }}
             exit={{ opacity: 0, scale: 0.985, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}>
             {!isBar && (
               <motion.header className="chat-head" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2, delay: 0.04 }}
                 onPointerDown={(e) => state !== "full" && !e.target.closest("button") && drag.start(e)} onDoubleClick={() => (state === "full" ? toDock() : state === "dock" ? toFull() : popOut())}>
+                {state === "full" && chats.length > 0 && <button type="button" className={`ibtn ch-mlist${mList ? " is-on" : ""}`} aria-label="Conversations" aria-expanded={mList} onClick={() => setMList((v) => !v)}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7" /></svg></button>}
                 {jt && chat === jobKey(jt.id) ? <span className="ch-jt">
                   {jt.prev && jt.prev.chat && !["closed", "hidden", "bar"].includes(jt.prev.mode) && <button className="ibtn ch-jt-back" aria-label="Back to the conversation" title="Back to the conversation" onClick={leaveJob}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M7.5 2.5 4 6l3.5 3.5" /></svg></button>}
                   <AgentMark id={jt.ag} size={16} /><b>{AGENTS[jt.ag].n}</b><span>{jt.t}</span></span> : (() => {

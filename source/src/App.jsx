@@ -117,10 +117,53 @@ const I = {
   decide: <><path d="M8 2.5V13.5" /><path d="M5 13.5H11" /><path d="M3 4.5H13" /><path d="M3 4.5L1.5 8.5A1.5 1.5 0 0 0 4.5 8.5Z" /><path d="M13 4.5L11.5 8.5A1.5 1.5 0 0 0 14.5 8.5Z" /></>,
   going: <><circle cx="8" cy="8" r="5.75" /><path d="M10.4 5.6L9 9L5.6 10.4L7 7Z" /></>,
   cal: <><rect x="2.5" y="3.5" width="11" height="10" rx="2" /><path d="M2.5 6.75H13.5" /><path d="M5.5 2.25V4.5" /><path d="M10.5 2.25V4.5" /></>,
+  more: <path d="M3.5 8h0M8 8h0M12.5 8h0" strokeWidth="2" />,
 };
 const Icon = ({ k, size = 16, color = "currentColor", sw = 1 }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[k]}</svg>
 );
+
+// ------------------------------------------------------------------ phones: tab bar + drawer (the way Claude's app does it)
+// Two ways around, as in Claude's phone app. The tab bar, a glass capsule floating at the bottom in thumb reach: North (the app
+// opens on it: the chat, with what needs you underneath), Work, Agents; beside it a round button starts a new chat. And the
+// drawer, from the menu button at the top left: every place (the company pages and the teams too), then your conversations.
+// The tab you're on shows the way the sidebar does: its pill grows from where you tapped. Work carries its "ready" count
+const TABS = [{ k: "orb", label: "North", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "agents", label: "Agents", route: "agents" }];
+const places = () => [{ k: "orb", label: "North", route: "home" }, ...NAV[0].items.filter((it) => it.route && it.route !== "home")]; // NAV is defined below
+function PhoneNav({ page, onNav, chatApi, readyN = 0 }) {
+  const [drawer, setDrawer] = useState(false), [recent, setRecent] = useState([]);
+  useEffect(() => { if (!drawer) return; setRecent((chatApi.current && chatApi.current.recent && chatApi.current.recent()) || []);
+    const f = (e) => { if (e.key === "Escape") { e.stopPropagation(); setDrawer(false); } }; addEventListener("keydown", f, true); return () => removeEventListener("keydown", f, true); }, [drawer]); // capture: the drawer is on top, so Esc is its
+  const go = (r) => { setDrawer(false); onNav(r); };
+  const chat = (id) => { setDrawer(false); const c = chatApi.current; if (!c) return; id ? c.openChat(id) : c.fresh(); };
+  const row = (it) => <li key={it.route}><button type="button" className={`pd-r${it.route === page ? " is-on" : ""}`} onClick={() => go(it.route)}>
+    <span className="pd-i">{it.k === "orb" ? <NorthLogo size={16} /> : it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} size={16} color={it.route === page ? C.coral : "#8a8a8a"} />}</span>
+    <span className="pd-n">{it.label}</span>{it.score != null && <em>{it.score}</em>}</button></li>;
+  return (<>
+    <button type="button" className="pn-menu" aria-label="Menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
+      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke={C.navy} strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M2.5 5h11M2.5 11h7" /></svg></button>
+    <nav className="tabs" aria-label="Pages">
+      <div className="tabs-cap">{TABS.map((t) => { const on = t.route === page;
+        return <button key={t.k} type="button" className={`tab${on ? " is-on" : ""}`} aria-current={on ? "page" : undefined} onClick={() => go(t.route)}>
+          <span className="tab-i">{on && <SelIn key={page} className="tab-sel" />}
+            {t.k === "orb" ? <NorthLogo size={20} /> : <Icon k={t.k} size={20} color={on ? C.coral : "#8a8a8a"} sw={1.1} />}
+            {t.route === "files" && readyN > 0 && <motion.em key={readyN} className="tab-n" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.3 }}>{readyN}</motion.em>}</span>
+          <span className="tab-l">{t.label}</span></button>; })}</div>
+      <button type="button" className="tabs-new" aria-label="New chat" onClick={() => chat(null)}>
+        <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8.5 3H4a1.5 1.5 0 0 0-1.5 1.5V12A1.5 1.5 0 0 0 4 13.5h7.5A1.5 1.5 0 0 0 13 12V7.5" /><path d="M11.6 2.4a1.3 1.3 0 0 1 1.9 1.9L8.6 9.2l-2.5.7.7-2.5Z" /></svg></button>
+    </nav>
+    <AnimatePresence>{drawer && <>
+      <motion.div key="v" className="pd-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} onClick={() => setDrawer(false)} />
+      <motion.aside key="d" className="pd" role="dialog" aria-label="Menu" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", visualDuration: 0.34, bounce: 0.06 }}>
+        <button type="button" className="pd-new" onClick={() => chat(null)}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={C.navy} strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>New chat</button>
+        <ul>{places().map(row)}</ul>
+        <h6>Teams</h6>
+        <ul>{NAV[1].items.filter((it) => it.route).map(row)}</ul>
+        {recent.length > 0 && <><h6>Recents</h6>
+          <ul>{recent.slice(0, 12).map((c) => <li key={c.id}><button type="button" className={`pd-c${c.ask ? " is-ask" : ""}`} onClick={() => chat(c.id)}><span className="pd-n">{c.t}</span>{c.ask && <i aria-label="Waiting on you" />}</button></li>)}</ul></>}
+      </motion.aside></>}</AnimatePresence>
+  </>);
+}
 
 // ------------------------------------------------------------------ sidebar
 // the sidebar, after a pass on what earns a place (Nov 10): where you work (Ask North, Home, your files, your agents), how
@@ -1854,6 +1897,7 @@ function App() {
       <div className="app">
         <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} syncN={sync.size} onAsk={talkNorth}
           watchN={watchN} readyN={readyN} needN={who === "sam" ? needN : 0} onWatch={(r) => chatApi.current && chatApi.current.watchFly(r)} />
+        <PhoneNav page={root} readyN={who === "sam" ? 0 : readyN} chatApi={chatApi} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} />
         <main className={`main seat-${who}`}>
           <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings"} float={cp === "files" || cp === "agents"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
             <motion.div className="dock" aria-hidden={!inNav} initial={false}

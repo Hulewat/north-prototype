@@ -278,6 +278,41 @@ svg text { font-family: var(--font); }
   .detail-inner h4 { font-size: 18px; line-height: 24px; }
   .card-foot { font-size: 12px; }
 }
+/* phones: the tab bar (a glass capsule floating at the bottom, a round new-chat button beside it) and the drawer (from the menu
+   button at the top left), the way Claude's phone app does it. Glass, not white: the page shows through, a hairline edges it */
+.tabs, .pn-menu, .pd, .pd-veil { display: none; }
+@media (max-width: 960px) {
+  .app { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .content { padding-top: calc(64px + env(safe-area-inset-top, 0px)); } /* under the menu button (10 + 40), with the usual 14 of air */
+  .pn-menu { position: fixed; z-index: 59; top: calc(10px + env(safe-area-inset-top, 0px)); left: max(12px, env(safe-area-inset-left, 0px)); display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .pn-menu, .tabs-cap, .tabs-new { background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.12); }
+  .tabs { position: fixed; z-index: 60; left: max(12px, env(safe-area-inset-left, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); bottom: calc(8px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; }
+  .tabs-cap { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: 60px; padding: 0 6px; border-radius: 30px; }
+  .tabs-new { flex: none; display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border: 0; border-radius: 50%; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tab { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; color: var(--mute); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .tab-i { position: relative; display: grid; place-items: center; width: 52px; height: 28px; }
+  .tab-i > svg, .tab-i > .tab-n { position: relative; }
+  .tab-sel { position: absolute; inset: 0; border-radius: 14px; background: rgba(9,53,85,.07); }
+  .tab-l { font-size: 11px; line-height: 14px; font-weight: 500; white-space: nowrap; transition: color .2s; }
+  .tab.is-on .tab-l { color: var(--navy); }
+  .tab-i svg { transition: stroke .2s; }
+  .tab-n { position: absolute; top: 0; left: calc(50% + 6px); min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--coral); font-style: normal; font-size: 10px; line-height: 16px; font-weight: 600; color: #fff; text-align: center; }
+  /* the drawer: every place, the teams, then your conversations */
+  .pd-veil { position: fixed; inset: 0; z-index: 79; display: block; background: rgba(9,22,35,.2); }
+  .pd { position: fixed; z-index: 80; left: 0; top: 0; bottom: 0; display: block; width: min(320px, 86vw); overflow-y: auto; overscroll-behavior: contain;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 10px calc(20px + env(safe-area-inset-bottom, 0px)) max(10px, env(safe-area-inset-left, 0px)); background: var(--paper); }
+  .pd ul { margin: 0; padding: 0; list-style: none; }
+  .pd h6 { margin: 18px 12px 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--mute); }
+  .pd-new { display: flex; align-items: center; gap: 10px; width: 100%; height: 44px; margin-bottom: 6px; padding: 0 12px; border: 0; border-radius: 10px; background: rgba(9,53,85,.06); font: inherit; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); text-align: left; cursor: pointer; }
+  .pd-r, .pd-c { display: flex; align-items: center; gap: 12px; width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: 10px; background: none; font: inherit; font-size: 15px; line-height: 20px; color: var(--navy); text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .pd-r:active, .pd-c:active, .pd-r.is-on { background: rgba(9,53,85,.06); }
+  .pd-i { flex: none; display: grid; place-items: center; width: 18px; }
+  .pd-i .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .pd-n { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pd-r em { font-style: normal; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .pd-c { height: 40px; font-size: 14px; color: var(--ink); }
+  .pd-c i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }
 
 /* DialKit spotlight: hovering a control outlines what it moves */
@@ -6592,5 +6627,61 @@ p.rx-none { margin: 0 0 8px; }
 .sub-dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--mute); animation: subDot 1s ease-in-out infinite; }
 .sub-dots i:nth-child(2) { animation-delay: .15s; } .sub-dots i:nth-child(3) { animation-delay: .3s; }
 @keyframes subDot { 50% { opacity: .3; transform: translateY(-2px); } }
+
+/* ================= Phones. One column, nothing wider than the screen, the tab bar at the bottom (see .tabs). Desktop is untouched:
+   everything here is inside the one query, last in the sheet so it wins without !important */
+@media (max-width: 960px) {
+  /* Agents: the teams scroll sideways under your thumb; the photo, the lead and the cards stack */
+  .agt-strip { display: flex; gap: 12px; margin: 24px calc(-1 * max(16px, env(safe-area-inset-right, 0px))) 0 calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
+    padding: 0 max(16px, env(safe-area-inset-right, 0px)) 4px max(16px, env(safe-area-inset-left, 0px)); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .agt-strip::-webkit-scrollbar { display: none; }
+  .agt-team { flex: none; width: 104px; scroll-snap-align: start; }
+  .agt-grid { grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: 20px; }
+  .agt-stage { min-height: 0; max-height: none; }
+  .agt-who h2 { font-size: 20px; line-height: 26px; }
+  .agt-resp { grid-template-columns: minmax(0, 1fr); }
+  /* Work: the kinds of work scroll sideways on their own line; search and Create share the next. Rows keep what you read at a
+     glance (the piece, what it is, when, whose); the lane and the progress bar step out */
+  .wk-bar { display: flex; flex-wrap: wrap; height: auto; gap: 10px; }
+  .wk-bar > .fl-ctl { flex: 1 1 100%; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .wk-bar > .fl-ctl::-webkit-scrollbar { display: none; }
+  .wk-bar > .fl-ctl .seg { width: max-content; } .wk-bar > .fl-ctl .seg button { white-space: nowrap; }
+  .wk-find { flex: 1 1 100%; min-width: 0; }
+  .wk-r { grid-template-columns: 48px minmax(0, 1fr) auto auto; column-gap: 12px; }
+  .wk-r .wk-ra { display: none; }
+  .wk-rp { width: 48px; height: 32px; } .wk-rp .wk-pic { width: 46px; height: 30px; }
+}
+
+/* phones: the chat, open, is the whole screen (over the tab bar; its × brings the bar back). The conversations column becomes a
+   screen of its own behind the list button in the header; the dock/float switch has no meaning here, so it steps out */
+.ch-mlist { display: none; }
+@media (max-width: 960px) {
+  .chat-shell.is-full, .chat-shell.is-float, .chat-shell.is-dock { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; transform: none !important; border-radius: 0 !important; border: 0 !important; }
+  .chat-shell.is-full .chat-head { padding-top: env(safe-area-inset-top, 0px); }
+  .chat-shell .ch-mlist { display: grid; margin-right: 4px; }
+  .chat-shell .chat-head > button.ibtn:not(.ch-mlist):not(:last-of-type) { display: none; }
+  .chat-shell.has-chats .chat-list, .chat-shell.has-chats .chat-compose { margin-left: 0; }
+  .chat-shell.has-chats .chat-list, .chat-shell.is-full .chat-list { padding-left: 16px !important; padding-right: 16px !important; }
+  .chat-shell.has-chats .chat-compose, .chat-shell.is-full .chat-compose { padding-left: 12px !important; padding-right: 12px !important; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important; }
+  .chat-shell.is-full.has-chats .ch-index { left: 0; }
+  .chat-shell .chs-col { width: 100%; right: 0; background: var(--paper); border-right: 0; opacity: 0; pointer-events: none; transform: translateX(-12px); transition: opacity .22s, transform .3s cubic-bezier(.22,1,.36,1); }
+  .chat-shell.m-list .chs-col { opacity: 1; pointer-events: auto; transform: none; }
+}
+
+/* phones: the company pages, readable. Charts that need their width (the heatmap, the ARR table) scroll sideways inside their
+   own frame; grids drop to two across; the calendar takes the whole width under its key */
+@media (max-width: 960px) {
+  .ch-hm { overflow-x: auto; margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))); padding-inline: max(16px, env(safe-area-inset-left, 0px)); scrollbar-width: none; }
+  .ch-hm::-webkit-scrollbar { display: none; }
+  .ch-hm .ch-sec-h { position: sticky; left: 0; flex-wrap: wrap; height: auto; gap: 10px; width: calc(100vw - 2 * max(16px, env(safe-area-inset-left, 0px))); }
+  .hm.hm-t { min-width: 640px; }
+  .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sgrid-arr .arr-slot { grid-column: 1 / -1; }
+  .kgrid, .kgrid.is-compact { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } /* the compact grid sets four across inline */
+  .mg-grid.is-cal { grid-template-columns: minmax(0, 1fr); }
+  .mg-calc-h { flex-wrap: wrap; row-gap: 8px; }
+  .mo-v { font-size: 30px; } /* two tiles across: the big number fits its tile (44 on desktop) */
+  .topbar-crumbs { left: 64px; right: 16px; width: auto; top: calc(16px + env(safe-area-inset-top, 0px)); } /* beside the menu button (12 + 40 + 12), on its centre line (10 + 20 = 30) */
+}
 </style>
 <div id="root"></div>
