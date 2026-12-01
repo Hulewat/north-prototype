@@ -7054,18 +7054,22 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-barwrap { position: absolute; z-index: 30; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
 .is-framed .nmc-barwrap { bottom: 34px; } /* Figma: Reply bar at y766 of 852 */
 .nmc.is-thread .nmc-barwrap::before { content: ""; position: absolute; z-index: -1; left: -20px; right: -20px; bottom: -40px; height: 128px; pointer-events: none; background: linear-gradient(180deg, rgba(254,251,249,0), var(--paper) 46%); }
-.nmc-bar { margin: 0; height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 2px; padding: 0 8px 0 19px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 .5px #d3d3d3; }
-.nmc-bar input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; padding: 0; font: inherit; font-size: 16px; line-height: 22px; color: var(--navy); }
-.nmc-bar input::placeholder { color: var(--grey); }
+.nmc-bar { margin: 0; min-height: 52px; box-sizing: border-box; display: flex; align-items: flex-end; gap: 6px; padding: 0 8px 0 19px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 .5px #d3d3d3; }
+.nmc-bar textarea { flex: 1; min-width: 0; display: block; box-sizing: content-box; height: 22px; margin: 0; padding: 15px 0; border: 0; outline: 0; background: none; resize: none; overflow: hidden;
+  font: inherit; font-size: 16px; line-height: 22px; color: var(--navy); scrollbar-width: none; }
+.nmc-bar textarea::placeholder { color: var(--grey); }
+.nmc-bar textarea::-webkit-scrollbar { display: none; }
+.nmc-bar-b { flex: none; display: flex; align-items: center; gap: 2px; padding-bottom: 8px; } /* on the bottom line, 8px in, as at one line */
 .nmc-bar button { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
 .nmc-bar .nmc-bar-go { border-radius: 50%; background: var(--navy); overflow: hidden; }
 .nmc-bar .nmc-bar-go span { display: grid; place-items: center; }
 
 /* the thread */
 .nmc-you { display: flex; justify-content: flex-end; }
-.nmc-you p { margin: 0; max-width: 82%; padding: 10px 14px; border-radius: 12px; background: rgba(9,53,85,.05); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.nmc-you { min-width: 0; }
+.nmc-you p { margin: 0; max-width: 82%; min-width: 0; overflow-wrap: anywhere; padding: 10px 14px; border-radius: 12px; background: rgba(9,53,85,.05); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
 .nmc-north { display: flex; flex-direction: column; gap: 24px; }
-.nmc-ans { margin: 0; font-size: 15px; line-height: 24px; color: var(--ink); }
+.nmc-ans { margin: 0; overflow-wrap: anywhere; font-size: 15px; line-height: 24px; color: var(--ink); }
 .nmc-work { display: flex; align-items: center; gap: 10px; height: 24px; font-size: 15px; color: var(--grey); }
 .nmc-take { display: flex; align-items: flex-start; gap: 10px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; }
 .nmc-take span { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--navy); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(9,53,85,.4); }
