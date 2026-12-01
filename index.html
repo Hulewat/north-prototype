@@ -6008,8 +6008,11 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 @media (prefers-reduced-motion: reduce) { .nd-stamp, .nbo-fig { animation: none; } }
 
 /* what an agent can take: a row like the others; its faces overlap */
-.nd-faces { position: relative; display: inline-block; width: 22px; height: 22px; } /* two faces inside the one face column, so the title still starts where every title starts */
-.nd-faces > * { position: absolute; width: 15px !important; height: 15px !important; border-radius: 50%; } .nd-faces > :first-child { left: 0; top: 0; } .nd-faces > * + * { right: 0; bottom: 0; box-shadow: 0 0 0 1.5px #f2f3f5; }
+.nd-faces { position: relative; width: 22px; height: 22px; } /* the faces share the one face column, so the title still starts where every title starts */
+/* overlapped on one line, the last face ending on the face column's edge: the extra faces reach left into the row's padding */
+.nd-faces { display: inline-flex !important; justify-content: flex-end; align-items: center; }
+.nd-faces > * { flex: none; position: relative; width: 22px !important; height: 22px !important; border-radius: 50%; box-shadow: 0 0 0 1.5px #f2f3f5; }
+.nd-faces > * + * { margin-left: -12px; }
 .nd-row.is-takes .nd-w b { font-weight: 500; }
 .nd-sub { padding-left: 54px; } /* lines up with the titles above */
 /* In progress: a ticker strip (label, then label: figure in a well, hairlines between); hover holds it */
