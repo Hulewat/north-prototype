@@ -779,3 +779,4 @@ Each note: what it does, then where. Read the linked line for exact values.
 - the one you're on is the one in colour — [L6425](../../source/src/shell.html#L6425) `.agt-fig.is-dim { filter: saturate(.35) brightness(1.05); } /* the one you're on is the on`
 - who you're on: grows out of the cursor, above their head — [L6433](../../source/src/shell.html#L6433) `/* glass: navy frosted over the team (they show through, blurred), a hairline of light on `
 - glass: navy frosted over the team (they show through, blurred), a hairline of light on its edge; no drop shadow — [L6434](../../source/src/shell.html#L6434) `.agt-card { position: absolute; z-index: 3; padding: 8px 11px 9px; border-radius: 8px; poi`
+- one of a lead's agents in the chat: their animal as the face (the top of their cutout) — [L6468](../../source/src/shell.html#L6468) `.ag-orb.sub-face { width: 18px; height: 18px; border-radius: 50%; background-color: #f3f1e`

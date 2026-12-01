@@ -19,6 +19,7 @@ import { getWho, useWho, seatOf } from "./seat.js";
 import { PEOPLE, peopleIn, titleOf, talk } from "./team-talk.js";
 import { PHOTOS } from "./photos.js";
 import { FileCard, openFile, showFile } from "./files.jsx";
+import { TEAM_CUT } from "./team-art.js";
 import { ROOM_OF_THREAD, ROOMS, dealIn, liveTake, takeOf, nextOf, jobFor } from "./account.jsx";
 import { THREATS as DEAL_THREATS } from "./deals.js";
 import { runCommand, voice as voiceBus, VOICE_DEMO, bodyFor, demoFor } from "./voice.jsx";
@@ -1735,7 +1736,7 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
   const head = (g) => g.k === "north" ? <><NorthLogo size={14} /><b>North</b></> : <><Stack ids={g.who} size={16} face={(w, s) => (PEOPLE[w] ? <PFace id={w} size={s} /> : <Orb id={w} size={s} />)} /><b>{names(g.who)}</b></>;
   const enter = (k) => (e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(k); };
   const leave = (k) => () => setHv((h) => (h === k ? null : h));
-  const nmOf = (m) => (m.role === "user" ? "You" : m.role === "person" ? PEOPLE[m.who].n : m.role === "agent" ? AGENTS[m.agent].n : "North");
+  const nmOf = (m) => (m.role === "user" ? "You" : m.role === "sub" ? m.to.n : m.role === "person" ? PEOPLE[m.who].n : m.role === "agent" ? AGENTS[m.agent].n : "North");
   const lineOf = (c) => c.ask ? `${PEOPLE[c.ask].n} asked you` : c.last ? `${nmOf(c.last)}: ${(c.last.text || (c.last.answer && c.last.answer.text) || "").replace(/\s+/g, " ")}` : "";
   // laid out the way people already know from Slack: direct messages by person, then the conversations with North by topic.
   // A name goes bold with a count only when that person is waiting on you
@@ -1904,6 +1905,21 @@ function pinMatch(what, metrics) {
 // One chat: a conversation is about one subject and anyone can be in it. A teammate's message reads like an agent's (face,
 // name, role, then what they said); people joining is one quiet line; a project's brief is where the conversation landed
 function PFace({ id, size = 18 }) { const p = PEOPLE[id], ph = PHOTOS[id]; return <span className={`tp-face${ph ? " is-ph" : ""}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.5), background: ph ? `center/cover url(${ph})` : p ? p.col : "#1f4b70" }}>{ph ? null : p ? p.n[0] : "S"}</span>; }
+// one of a lead's agents (their animal, from the team art), answering as themselves
+const lcFirst = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+function SubMsg({ m, M }) {
+  const Tm = toMotion(M.chat.swap), f = ((TEAM_CUT[m.to.lk] || {}).figs || []).find((x) => x.k === m.to.k);
+  return (
+    <motion.div className="ch-msg ag-msg tp-msg" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
+      <div className="ag-body">
+        <span className="ag-who"><span className="ag-orb sub-face" style={f ? { backgroundImage: `url(${f.src})` } : null} />
+          <motion.b initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ ...Tm, delay: 0.06 }}>{m.to.n}</motion.b><small>{m.to.lead}’s team</small></span>
+        <AnimatePresence mode="wait" initial={false}>{m.typing
+          ? <motion.span key="t" className="sub-dots" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}><i /><i /><i /></motion.span>
+          : <motion.p key="p" className="ag-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>{m.text}</motion.p>}</AnimatePresence>
+      </div>
+    </motion.div>);
+}
 function PersonMsg({ m, M }) {
   const p = PEOPLE[m.who], Tm = toMotion(M.chat.swap);
   return (
@@ -2370,7 +2386,7 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
       setTimeout(() => { const el = inputRef.current; if (el) { el.focus(); const n = el.value.length; try { el.setSelectionRange(n, n); } catch {} } }, 420); };
     addEventListener("north:compose", cp); const offCp = () => removeEventListener("north:compose", cp);
     // a page hands K's bubble something to say (Agents: K on a character starts it addressed to them, at the cursor)
-    const sm = (e) => { const d = e.detail || {}; summonRef.current && summonRef.current({ fresh: true, text: d.text || "" }); setTimeout(() => { const el = inputRef.current; if (el) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch {} } }, 60); };
+    const sm = (e) => { const d = e.detail || {}; subRef.current = d.to ? { ...d.to, at: Date.now() } : null; summonRef.current && summonRef.current({ fresh: true, text: d.text || "" }); setTimeout(() => { const el = inputRef.current; if (el) { const n = el.value.length; try { el.setSelectionRange(n, n); } catch {} } }, 60); };
     addEventListener("north:summon", sm);
     addEventListener("north:open-thread", o); addEventListener("north:talk-post", p); addEventListener("north:talk-send", s);
     return () => { offCp(); removeEventListener("north:summon", sm); removeEventListener("north:open-thread", o); removeEventListener("north:talk-post", p); removeEventListener("north:talk-send", s); removeEventListener("north:open-file", fo); removeEventListener("north:voice-say", vs); };
@@ -2408,6 +2424,26 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
       if (m && m[1].trim().split(/\s+/).length > 2 && !/\?\s*$/.test(m[1])) { window.__northRoutineFor = null; const rid = proposeAsk(ra.k, ra.n, m[1]);
         const cid = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId(); postTo(cid, { role: "user", text, topic: `A routine for ${ra.n}` }); setChat(cid); setVal(""); if (stRef.current === "bar") lift();
         later(700, () => postTo(cid, { role: "agent", agent: AGENTS[ra.k] ? ra.k : "north", chit: true, routine: rid, text: AGENTS[ra.k] ? "Here it is as a routine. Only you can see this, and nothing runs until you approve it." : `Here it is as a routine for ${ra.n}. Only you can see this, and nothing runs until you approve it.` })); return; } }
+    // one of a lead's agents (K on them on Agents): their own conversation, and they answer, as themselves, not their lead
+    // (and in that conversation, whatever you say next, until you @ someone else)
+    { const cur = chatRef.current && chatRef.current !== "__new" ? chatRef.current : null, back = cur && subChats.current[cur] && !/^\s*@/.test(text) ? subChats.current[cur] : null;
+      const to = back || subRef.current, pre = to && !back && `@${to.lead} ${to.n},`;
+      if (to && (back || (text.toLowerCase().startsWith(pre.toLowerCase()) && Date.now() - to.at < 30 * 60e3))) { if (!back) subRef.current = null;
+        const said = (back ? text : text.slice(pre.length)).trim() || "Hi", cid = back ? cur : newChatId(), topic = `${to.lead}’s ${lcFirst(to.n)}`;
+        subChats.current[cid] = to; postTo(cid, { role: "user", text: said, topic }); setChat(cid); setCont(null); setVal(""); if (stRef.current === "bar") lift();
+        const k = postTo(cid, { role: "sub", to, typing: true, topic });
+        (async () => { const t0 = Date.now(), sm = sampleRef.current; let reply = "";
+          if (sm) { try { const r = await sm(`You are ${to.n}, one of the AI agents on ${to.lead}'s ${to.team} team inside North, Fello's operating dashboard (Fello is a real estate AI platform). Your job: ${to.d}. ${to.lead} leads your team.
+Reply to the person who just wrote to you (a leader at Fello), as ${to.n}, in the first person. 1 to 3 short sentences, under 50 words, plain words, no lists or markdown. If the message is unclear or looks like a typo, say so kindly and ask what they need from you. Never invent numbers, dates, customers or people; if you'd need data, say what you'd pull and offer to do it.
+
+${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === cid && !m.typing && m.text).slice(-6).map((m) => `${m.role === "user" ? "Them" : "You"}: ${m.text}`).join(" | ")}\n` : ""}They wrote: ${said}`, { modelTier: "quick" }); reply = (r && r.text || "").trim(); } catch (e) {} }
+          if (!reply) reply = /^[^aeiou\s]{3,}$|^\W*$/i.test(said.replace(/\s+/g, "")) || said.split(/\s+/).length < 2
+            ? `I didn’t catch that. I’m ${to.lead}’s ${lcFirst(to.n)}: ${lcFirst(to.d)}. What do you need from me?`
+            : back ? `Got it. I’ll fold that in and post it here when it’s ready.`
+            : `I can take that. I handle ${lcFirst(to.d)} for ${to.lead}; I’ll pull what I need and come back here with it.`;
+          await new Promise((rs) => setTimeout(rs, Math.max(0, 900 - (Date.now() - t0))));
+          setMsgs((x) => x.map((m) => (m.id === k ? { ...m, typing: false, text: reply } : m))); })();
+        return; } }
     // Penny and Dean are on the roster (Agents), but not wired to North's data yet: say so, rather than answer something else
     { const m = text.match(/^@(penny|dean)\b/i); if (m) { const n = m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
         const cid = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId(); postTo(cid, { role: "user", text, topic: `${n}’s team` }); setChat(cid); setVal(""); if (stRef.current === "bar") lift();
@@ -2995,7 +3031,7 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
   // blurred page and only becomes full screen once you send; mid-conversation it reopens the thread where you left it
   // ⌘K, or just typing: always the floating field first, wherever you are. What you send opens the chat beside the page
   // K: a fresh ask. If the mouse moved in the last few seconds the bubble is born at the cursor, carrying what it's on
-  const summonRef = useRef(null);
+  const summonRef = useRef(null), subRef = useRef(null), subChats = useRef({}); // subRef: one of a lead's agents you started talking to from Agents
   const summon = (opts = {}) => {
     // K is always the same thing: the navy bubble, at the cursor (or, before the mouse has moved at all, over the middle of the
     // page), with an empty field. What was typed before and left behind on another page never comes back with it
@@ -3030,7 +3066,10 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
     return () => { window.removeEventListener("pointermove", mv); cancelAnimationFrame(raf); };
   }, [bub, state]);
   // as the bubble widens, the field re-measures, so a line that now fits doesn't leave an empty one behind
-  useEffect(() => Wd.on("change", () => { if (!bubRef.current) return; const el = inputRef.current; if (!el || el.tagName !== "TEXTAREA") return; el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, 196)}px`; }), []);
+  useEffect(() => Wd.on("change", () => { if (!bubRef.current || stRef.current !== "bar") return; const el = inputRef.current; if (!el || el.tagName !== "TEXTAREA") return; el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, 196)}px`; }), []);
+  // when the chat changes shape (the bubble lifting into the full chat), the field measures again at its new width, so an
+  // empty field is one line, never the height it had mid-morph
+  useEffect(() => { const ts = [0, 120, 420, 800].map((d) => setTimeout(fitInput, d)); return () => ts.forEach(clearTimeout); }, [state]); // eslint-disable-line react-hooks/exhaustive-deps
   // the bubble widens with what you write (200 → 440), then wraps. It resizes in the same frame as the keystroke, before paint,
   // like a native field: an animated width lags the text, which wraps to a second line and snaps back
   useLayoutEffect(() => {
@@ -3437,7 +3476,7 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
       if (m.retitle) c.retitle = m.retitle;
       if (m.role === "person" && m.asks) c.ask = m.who; if (m.role === "user") c.ask = null;
       // a private offer (a routine only you can see) is never the conversation's last word: Home's preview is for everyone's words
-      if (!m.typing && !m.routine && (m.role === "user" || m.role === "person" || (m.role === "agent" && !m.sug) || (m.role === "north" && m.answer))) c.last = m;
+      if (!m.typing && !m.routine && (m.role === "user" || m.role === "person" || m.role === "sub" || (m.role === "agent" && !m.sug) || (m.role === "north" && m.answer))) c.last = m;
       if ((m.role === "user" || m.proactive) && m.topic && !c.topics.includes(m.topic)) c.topics.push(m.topic); if (unread.has(m.topic)) c.unread = true; });
     return [...out.values()].filter((c) => c.title).map((c) => ({ ...c, title: c.retitle || c.title, ags: [...c.ags].slice(0, 3), ppl: [...c.ppl],
       fresh: c.last && c.last.role !== "user" && (seenN[c.id] || 0) < c.n })).sort((a, b) => (b.ask ? 1 : 0) - (a.ask ? 1 : 0) || b.at - a.at); }, [msgs, unread, seenN]);
@@ -3627,7 +3666,7 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
                     {/* the same tray every answer has: copy, share, take it to Google Chat, watch this work */}
                     <AgentActs m={m} M={M} toast={toast} onContinue={() => startGc(m.id)} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)}
                       watching={(() => { const w = window.__northAgents.watchOf && window.__northAgents.watchOf(m.work); return !!(w && watchInfo[w.t] && watchInfo[w.t].on); })()}
-                      onWatch={() => dispatchEvent(new CustomEvent("north:watch-job", { detail: { id: m.work } }))} /></div> : null) : m.role === "person" ? <PersonMsg m={m} M={M} /> : m.role === "pjoin" ? <PJoin m={m} M={M} /> : m.role === "agent" ? <AgentMsg m={m} M={M} onDecide={(j, yes) => decide(m, j, yes)} onShare={(d, k, l) => shareD(m, d, k, l)}
+                      onWatch={() => dispatchEvent(new CustomEvent("north:watch-job", { detail: { id: m.work } }))} /></div> : null) : m.role === "person" ? <PersonMsg m={m} M={M} /> : m.role === "sub" ? <SubMsg m={m} M={M} /> : m.role === "pjoin" ? <PJoin m={m} M={M} /> : m.role === "agent" ? <AgentMsg m={m} M={M} onDecide={(j, yes) => decide(m, j, yes)} onShare={(d, k, l) => shareD(m, d, k, l)}
                     onNext={(yes) => { setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, nextDone: yes ? "yes" : "no" } : mm))); if (m.sug) teamAccept(m, yes); else if (yes && m.next.q) send(m.next.q, null); }}
                     extra={m.hello ? null : m.routine ? <RoutineCard id={m.routine} /> : m.brief ? <TeamBrief b={m.brief} /> : m.card ? <HudCard m={m} M={M} wide={state === "full"} isFull={!!full && full.id === m.id} onFull={openFull}
                       onAct={(t) => { const done = t.job ? `${t.job.act || "Approved"} · ${AGENTS[m.agent].n} has it` : "On it";
@@ -3707,7 +3746,7 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
                     </motion.div>
                   ) : (
                     // grows with what you write (up to ~8 lines, then scrolls) · Enter sends · Shift+Enter for a new line
-                    <motion.textarea key="t" ref={inputRef} rows={1} value={val} onChange={(e) => setVal(e.target.value)} placeholder={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && vis(x)) ? "Tell North who to tag, where to post, or say send…" : quote ? "Ask about this…"
+                    <motion.textarea key="t" ref={inputRef} rows={1} value={val} onChange={(e) => setVal(e.target.value)} placeholder={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && vis(x)) ? "Tell North who to tag, where to post, or say send…" : chat && subChats.current[chat] ? `Reply to ${lcFirst(subChats.current[chat].n).replace(/^./, (c) => c.toUpperCase())}…` : quote ? "Ask about this…"
                       : jt && chat === jobKey(jt.id) ? `Ask ${AGENTS[jt.ag].n} about this, or @ someone in…`
                       : isBar ? (bub ? "Ask North…" : barPick ? `Try “${barPick}”` : "Ask North anything…")
                       : isNew ? "Ask North anything, or @ a teammate…"

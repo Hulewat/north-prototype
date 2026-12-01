@@ -54,7 +54,8 @@ const lc = (s) => s.charAt(0).toLowerCase() + s.slice(1);
 // conversation knows who it's for before you type
 const compose = (text, topic) => dispatchEvent(new CustomEvent("north:compose", { detail: { text, topic, mode: "float" } }));
 // K (or a click) on someone: K's bubble, at the cursor, already addressed to them
-const toFig = (team, f) => dispatchEvent(new CustomEvent("north:summon", { detail: { text: f.lead ? `@${team.n} ` : `@${team.n} ${f.n}, ` } }));
+const toFig = (team, f) => dispatchEvent(new CustomEvent("north:summon", { detail: f.lead ? { text: `@${team.n} ` }
+  : { text: `@${team.n} ${f.n}, `, to: { lead: team.n, lk: team.k, team: team.role, k: f.k, n: f.n, d: f.d } } }));
 
 function Arrow() { return <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 6h8M7 3l3 3-3 3" /></svg>; }
 
