@@ -600,35 +600,37 @@ export function PushShape({ axis = "x", size, w = 1, X = 0.5, fill = "#fff", fil
 }
 // a flyout that pushes out of the line at the sidebar rail's edge (the page card's, or the chat's when it covers the page), the
 // same recipe as Watching: born the height of what you hovered, spreading along the line, filled with the sidebar's own background
-// a job you set in motion landed: one line out of the sidebar beside Agents. Open grows it right there into what came of it
-// (the same view the chat gives a job), so you never have to leave where you are; Agents is one more step if you want it
+// a job you set in motion landed: one line out of the sidebar beside Work, where the finished work lives. It comes from Work,
+// not the agent that did it. Open grows it right there into what came of it (the same view the chat gives a job), so you never
+// have to leave where you are
 function JobNote({ n, M, onModal, onClose, onHold, onLetGo, onAway }) {
   // one piece of work, once: a hand-off from Home and the agent's own job for it can both report back; keep the one that says what came of it
   const items = n.items.filter((w, i, all) => !all.some((x, j) => j !== i && x.ag === w.ag && x.t === w.t && (x.find && !w.find || (!!x.find === !!w.find && j < i)))), one = items.length === 1, ref = useRef(null);
-  // a click anywhere else, or Esc, puts it away (still there under Agents); a click on Agents itself is Agents' to handle
+  // a click anywhere else, or Esc, puts it away (still there under Work); a click on Work itself is Work's to handle
   useEffect(() => { const d = (e) => { const t = e.target; if (ref.current && ref.current.closest(".efly")?.contains(t)) return; if (rowR.current && rowR.current.contains(t)) return; onAway(); };
     const k = (e) => { if (e.key === "Escape") onAway(); };
     document.addEventListener("pointerdown", d, true); addEventListener("keydown", k);
     return () => { document.removeEventListener("pointerdown", d, true); removeEventListener("keydown", k); }; }, []);
   const rowR = useRef(null);
   // Sam's seat: it arrives at Ask North, the one place things that need you collect
-  const row = (getWho() === "sam" && document.querySelector(".side .nav-row.is-ask")) || [...document.querySelectorAll(".side .nav-row, .side a, .side button")].find((x) => /^\s*Agents\s*$/.test(x.textContent)), r = row && row.getBoundingClientRect(); rowR.current = row;
+  const row = (getWho() === "sam" && document.querySelector(".side .nav-row.is-ask")) || [...document.querySelectorAll(".side .nav-row, .side a, .side button")].find((x) => /^\s*Work\s*$/.test(x.textContent)), r = row && row.getBoundingClientRect(); rowR.current = row;
   const nm = (w) => w.n || (AGENTS[w.ag] ? AGENTS[w.ag].n : w.ag), face = (id, s) => (AGENTS[id] ? <Orb id={id} size={s} /> : <PFace id={id} size={s} />);
   const who = (w) => (w.st === "need" ? `${nm(w)} needs you` : getWho() === "sam" ? `${nm(w)} finished · ready for you` : w.hand ? `${nm(w)} finished · ${w.t}` : w.find ? `${nm(w)} · ${w.t}` : `${nm(w)} finished`);
-  const label = one ? who(items[0]) : n.list ? `Ready for you · ${items.length}` : `${items.length} things came in`;
+  const label = items.some((w) => w.st === "need") && one ? "Needs you · in Work" : one ? "New in Work" : n.list ? `Ready for you in Work · ${items.length}` : `${items.length} new in Work`;
+  const by = (w) => (w.hand ? null : nm(w)); // who made it, said quietly under what it is
   const go = (k) => { const w = items[k];
     if (w && w.hand) { onClose(); setTimeout(() => dispatchEvent(new CustomEvent("north:attach", { detail: w.attach })), 60); return; }
     const jobs = items.filter((x) => !x.hand); onModal(jobs.map((x) => x.id), Math.max(0, jobs.indexOf(w)), ref.current ? ref.current.getBoundingClientRect() : null); };
   return (
     <EdgeFly className="rail-fly job-fly" top={(r ? r.top : 140) - 6} start={r ? r.height + 12 : 36} onPointerEnter={onHold} onPointerLeave={onLetGo}>
       <div className="jf" ref={ref}>
-        <div className="jf-h">{one ? face(items[0].ag, 14) : <span className="jf-orbs">{[...new Set(items.map((w) => w.ag))].map((a) => <React.Fragment key={a}>{face(a, 14)}</React.Fragment>)}</span>}<span className="jf-l">{label}</span>
+        <div className="jf-h"><span className="jf-wk" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round"><path d="M2.5 3.5H6C7.1 3.5 8 4.4 8 5.5V13C8 12.2 7.3 11.5 6.5 11.5H2.5V3.5Z" /><path d="M13.5 3.5H10C8.9 3.5 8 4.4 8 5.5V13C8 12.2 8.7 11.5 9.5 11.5H13.5V3.5Z" /></svg></span><span className="jf-l">{label}</span>
           <button className="jf-x" aria-label="Dismiss" onClick={onClose}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"><path d="M3 3l6 6M9 3 3 9" /></svg></button></div>
         {one ? <>
-          <p className="jf-t">{items[0].find || items[0].t}</p>
+          <p className="jf-t">{items[0].find || items[0].t}</p>{by(items[0]) && <p className="jf-by">From {by(items[0])}</p>}
           <button className="jf-open" onClick={() => go(0)}>Open</button>
         </> : <ul className="jf-list">{items.map((w, k) => (
-          <li key={w.id}><button className="jf-row" onClick={() => go(k)}>{face(w.ag, 12)}<span className="jf-rt">{w.find && w.find !== w.t ? <><b>{w.t}</b><small>{w.find}</small></> : w.t}</span>{w.st === "need" && <em>Needs you</em>}</button></li>))}</ul>}
+          <li key={w.id}><button className="jf-row" onClick={() => go(k)}><span className="jf-rt">{w.find && w.find !== w.t ? <><b>{w.t}</b><small>{w.find}</small></> : w.t}</span>{w.st === "need" && <em>Needs you</em>}</button></li>))}</ul>}
       </div>
     </EdgeFly>
   );
@@ -2857,7 +2859,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     if (dup) { if (dup.find && !w.find) return; delete n[dup.id]; } n[w.id] = w; }); return n; });
   const seen = (ids) => setReady((R) => { const n = { ...R }; ids.forEach((id) => delete n[id]); return n; });
   useEffect(() => { dispatchEvent(new CustomEvent("north:ready", { detail: { n: Object.keys(ready).length } })); }, [ready]);
-  useEffect(() => { if (pageName === "Agents") { seen(Object.keys(readyRef.current)); pend.current = []; } }, [pageName]); // you're looking at the floor
+  useEffect(() => { if (pageName === "Work") { seen(Object.keys(readyRef.current)); pend.current = []; } }, [pageName]); // you're looking at Work
   const endNote = (dismissed) => { clearTimeout(noteT.current); setJobNote((n) => { if (n && dismissed) seen(n.items.map((w) => w.id)); return null; }); coolUntil.current = Date.now() + COOL; };
   useEffect(() => {
     const t = setInterval(() => { const A = window.__northAgents; if (!A?.watchOf) return;
@@ -2869,12 +2871,12 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         if (was && (w.st === "done" || w.st === "need") && !w.approved) landed.push(w); });
       // Watching is for what you chose to follow: a job you asked to watch keeps its row current; nothing joins on its own
       if (Object.keys(ups).length) setWatchInfo((wi) => { let ch = false; const n = { ...wi }; Object.entries(ups).forEach(([k, v]) => { if (!wi[k] || !wi[k].job) return; ch = true; n[k] = { ...wi[k], last: v.last }; }); return ch ? n : wi; });
-      if (landed.length && !(pageRef.current === "Agents" && stRef.current !== "full")) { land(landed); pend.current.push(...landed); }
+      if (landed.length && !(pageRef.current === "Work" && stRef.current !== "full")) { land(landed); pend.current.push(...landed); }
     }, 1500);
     // the delivery: at a pause, within the budget, all together
     // Sam's seat: what lands goes to Home's In progress (and the conversation it came from), never a notice flying over the page
     const d = setInterval(() => { if (getWho() === "sam") { pend.current = []; return; } if (!pend.current.length || flyRef.current || userBusy()) return;
-      if (pageRef.current === "Agents" && stRef.current !== "full") { pend.current = []; return; }
+      if (pageRef.current === "Work" && stRef.current !== "full") { pend.current = []; return; }
       const cool = Date.now() < coolUntil.current, go = pend.current.filter((w) => !cool || w.st === "need" || w.demo);
       if (!go.length) { pend.current = []; return; } // they wait, quietly, in "ready"
       let held = false;

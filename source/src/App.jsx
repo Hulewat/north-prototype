@@ -190,9 +190,9 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, watchN: watchN0 = 0,
   const flyT = useRef(null);
   const row = (it00, key) => { const it0 = it00.samOnly && who !== "sam" ? { ...it00, route: undefined } : it00; const it = { ...it0, active: !!it0.route && it0.route === page, ...(it0.label === "Meetings" && syncN ? { count: syncN } : {}), ...(it0.watch ? { watchN } : {}) }; return (
     <li key={key} className={`nav-row${it.active ? " is-active" : ""}${it.k === "orb" ? " is-ask" : ""}${it.watch ? " is-watch" : ""}`} onClick={() => (it.go ? it.go() : it.route ? onNav(it.route) : it.k === "orb" && onAsk && onAsk(""))}
-      {...(it.watch && onWatch ? { onPointerLeave: () => onWatch(null) } : it.route === "agents" ? { onPointerLeave: () => dispatchEvent(new Event("north:ready-leave")) } : {})}
+      {...(it.watch && onWatch ? { onPointerLeave: () => onWatch(null) } : it.route === "files" ? { onPointerLeave: () => dispatchEvent(new Event("north:ready-leave")) } : {})}
       onPointerEnter={(e) => { if (it.watch && onWatch) onWatch(e.currentTarget.getBoundingClientRect());
-        /* hover Agents: what's done and ready, right there */ if (it.route === "agents" && readyN > 0) dispatchEvent(new CustomEvent("north:ready-open", { detail: { hover: true } })); const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHover(key); }}>
+        /* hover Work: what's done and ready, right there */ if (it.route === "files" && readyN > 0) dispatchEvent(new CustomEvent("north:ready-open", { detail: { hover: true } })); const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHover(key); }}>
       <AnimatePresence>
         {hover === key && !it.active && <NavHover key="h" o={at.current} t={M.hover.glide} />}
       </AnimatePresence>
@@ -203,7 +203,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, watchN: watchN0 = 0,
       <span className="nav-label" {...(it.k === "orb" ? { "data-label": it.label } : {})}>{it.label}</span>{it.watch && it.watchN > 0 && <em className="nav-watch-n" title={`${it.watchN} changed`}>{it.watchN}</em>}
       {it.watch && it.watchN > 0 && <em className="nav-watch-rail" aria-hidden="true">{it.watchN}</em>}
       {/* work that landed for you and you haven't looked at: it waits here, quietly, instead of interrupting */}
-      {it.route === "agents" && readyN > 0 && <motion.button key={readyN} className="nav-ready" title="Ready for you" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.3 }}
+      {it.route === "files" && readyN > 0 && <motion.button key={readyN} className="nav-ready" title="Ready for you" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.3 }}
         onClick={(e) => { e.stopPropagation(); dispatchEvent(new Event("north:ready-open")); }}><i />{readyN}<span> ready</span></motion.button>}
       {one && it.k === "orb" && needN > 0 && <motion.em key={needN} className="nav-need" title={`${needN} waiting on you`} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.3 }}>{needN}</motion.em>}
       {it.kbd && <kbd>{it.kbd}</kbd>}

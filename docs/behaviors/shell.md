@@ -14,8 +14,8 @@ Each note: what it does, then where. Read the linked line for exact values.
 - the menu grows up out of the account row it belongs to — [L165](../../source/src/App.jsx#L165) `<AnimatePresence>{open && (`
 - Sam's seat: one place says something needs you (Ask North, where the conversations are); Watching and Agents stay quiet — [L183](../../source/src/App.jsx#L183) `const one = who === "sam", watchN = one ? 0 : watchN0, readyN = one ? 0 : readyN0;`
 - rail: a section's items fly out beside its icon — [L189](../../source/src/App.jsx#L189) `const [fly, setFly] = useState(null); // rail: a section's items fly out beside its icon`
-- hover Agents: what's done and ready, right there — [L196](../../source/src/App.jsx#L196) `<AnimatePresence>`
-- work that landed for you and you haven't looked at: it waits here, quietly, instead of interrupting — [L206](../../source/src/App.jsx#L206) `{it.route === "agents" && readyN > 0 && <motion.button key={readyN} className="nav-ready" `
+- hover Work: what's done and ready, right there — [L196](../../source/src/App.jsx#L196) `<AnimatePresence>`
+- work that landed for you and you haven't looked at: it waits here, quietly, instead of interrupting — [L206](../../source/src/App.jsx#L206) `{it.route === "files" && readyN > 0 && <motion.button key={readyN} className="nav-ready" t`
 - the mark and the name take you Home, from anywhere — [L218](../../source/src/App.jsx#L218) `<button type="button" className="side-home" aria-label="Home" onClick={() => onNav("home")`
 - top bar which agent owns each lane's work (the Home row deals are Riley's; Outbound and the reviews are Orin's) — [L278](../../source/src/App.jsx#L278) `const LANE_AGENT = { inbound: "marco", outbound: "orin", "new business": "riley", "value d`
 - composer on the Agents page the same field asks about the work, so its examples talk to the agents — [L309](../../source/src/App.jsx#L309) `const AGENT_PROMPTS = ["Ask North anything…", "What’s Caleb doing?", "If Outbound drops be`
