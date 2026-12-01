@@ -548,46 +548,51 @@ const SEND = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke=
 const steerRun = (k, note) => { const r = S.run && S.run[k]; if (!r) return; const st = r.o.steps || [], n = st.length, el = Date.now() - r.landedAt, done = el > 900 + STEP_MS * n;
   const at = done ? n : Math.min(n - 1, Math.floor(Math.max(0, el - 900) / STEP_MS)) + 1, steps = [...st.slice(0, at), [r.o.to, `Working in your note: ${note.length > 60 ? note.slice(0, 60) + "…" : note}`], ...st.slice(at)];
   S.run = { ...S.run, [k]: { ...r, o: { ...r.o, steps }, landedAt: Date.now() - 900 - at * STEP_MS - 60 } }; ping(); };
-// ---------------------------------------------------------------- In progress's dots, working: one wave round a ring
-// One system, nothing else moving it. The ticker's mark is eight dots in a ring, held still and seen a little from above (tilt).
-// Working, a wave runs round that ring: as it reaches each dot, the dot comes out toward you in depth (in perspective it grows,
-// brightens and steps out a touch), then sinks back into the ring, so the ring breathes in and out in 3D one dot after the next,
-// the way Claude's mark pulses round. No spin: the ring itself never turns. A new stage sends one ripple through every dot.
-// Done, or reduced motion: the flat mark. Every number is a dial in the "Loader" panel.
+// ---------------------------------------------------------------- In progress's dots, working: a globe of dots, breathing
+// One system. Working, the dots are points on a ball, spread evenly over it (a golden spiral, so none bunch), and the ball turns
+// about one axis, tipped a little toward you: every dot moves through 3D on its own line of latitude, coming round the front
+// (nearer: bigger, stronger) and going round the back (further: smaller, fainter). Through the ball a wave of breath runs from
+// top to bottom, carrying each dot out from the centre and back in as it passes. Nothing else moves it. A new stage sends one
+// breath through every dot at once. Done, or reduced motion: it settles to the ticker's flat mark (eight dots in a ring).
+// Every number is a dial in the "Loader" panel.
 const DS_MAX = 16;
-const DS_DEF = { count: 8, radius: 4.6, lap: 1.4, width: 1.5, minSize: 0.6, maxSize: 1.3, minOp: 0.35, push: 0.4, depth: 5, tilt: 28, ripple: 0.6 };
+const DS_DEF = { count: 10, radius: 4.6, turn: 3.2, tilt: 22, breath: 0.22, breathLap: 1.6, nearSize: 1.1, farSize: 0.45, nearOp: 1, farOp: 0.3, ripple: 0.25 };
 const DS_RING = [[0, -4.8], [4, -4], [4.8, 0], [4, 4], [0, 4.8], [-4, 4], [-4.8, 0], [-4, -4]]; // the ticker mark, in order from the top, clockwise
 const dsSeed = (k) => { let h = 2166136261; for (const ch of String(k)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
+const GOLD = Math.PI * (3 - Math.sqrt(5));
 function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = null }) {
   const dots = useRef([]), st = useRef(stage);
   useEffect(() => { st.current = stage; }, [stage]);
   useEffect(() => {
     const settings = () => Object.assign({}, DS_DEF, window.__northThink || {});
     const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const c0 = seed == null ? 0 : dsSeed(seed) * Math.PI * 2; // each one's wave starts somewhere else round its ring
-    let raf = 0, last = performance.now(), lift = 0, wave = c0, seen = st.current, rip = 0;
+    const a0 = seed == null ? 0 : dsSeed(seed) * Math.PI * 2; // each one starts at another point in its turn
+    let raf = 0, last = performance.now(), lift = 0, ang = a0, bt = a0, seen = st.current, rip = 0;
     const paint = (P) => {
-      const n = Math.max(3, Math.min(DS_MAX, Math.round(P.count))), sig = Math.max(0.2, P.width) * ((Math.PI * 2) / n);
-      for (let k = 0; k < DS_MAX; k++) { const el = dots.current[k]; if (!el) continue;
-        if (k >= n) { el.setAttribute("opacity", "0"); continue; }
-        const th = (k / n) * Math.PI * 2; // its place round the ring, from the top, clockwise
-        let d = ((th - wave) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI; // how far the wave is from it
-        const w = Math.min(1, Math.exp(-(d * d) / (2 * sig * sig)) + rip * 0.8); // 1 under the wave, 0 away from it
-        // on the ring, tipped back by tilt, then out toward you by the wave (z), seen in perspective
-        const R = P.radius + P.push * w, tl = (P.tilt * Math.PI) / 180;
-        const px = Math.sin(th) * R, py0 = -Math.cos(th) * R, py = py0 * Math.cos(tl), pz = py0 * Math.sin(tl) + P.depth * w;
-        const f = 26, sc = f / Math.max(4, f - pz); // nearer is bigger
-        const flat = n === 8 ? DS_RING[k] : [Math.sin(th) * 4.8, -Math.cos(th) * 4.8];
-        const x = 6 + flat[0] + (px * sc - flat[0]) * lift, y = 6 + flat[1] + (py * sc - flat[1]) * lift;
-        const r = 1.1 + ((P.minSize + (P.maxSize - P.minSize) * w) * sc - 1.1) * lift, o = 1 + ((P.minOp + (1 - P.minOp) * w) - 1) * lift;
-        el.setAttribute("cx", x.toFixed(2)); el.setAttribute("cy", y.toFixed(2)); el.setAttribute("r", Math.max(0, r).toFixed(2)); el.setAttribute("opacity", Math.max(0, Math.min(1, o)).toFixed(2)); } };
+      const n = Math.max(4, Math.min(DS_MAX, Math.round(P.count))), tl = (P.tilt * Math.PI) / 180, ct = Math.cos(tl), stl = Math.sin(tl);
+      const pts = [];
+      for (let k = 0; k < n; k++) {
+        const y0 = 1 - (2 * (k + 0.5)) / n, rr = Math.sqrt(1 - y0 * y0), ph = k * GOLD; // its place on the ball
+        const br = 1 + P.breath * Math.sin(bt - y0 * Math.PI) + rip; // the breath reaches it by its height
+        let x = Math.cos(ph + ang) * rr * br, z = Math.sin(ph + ang) * rr * br, y = y0 * br; // turned about the vertical
+        [y, z] = [y * ct - z * stl, y * stl + z * ct]; // the axis tipped toward you
+        const f = 22, sc = f / Math.max(6, f - z * P.radius), near = (z / Math.max(0.01, br) + 1) / 2;
+        const flat = k < 8 ? DS_RING[k] : [0, 0];
+        const fo = k < 8 ? 1 : 0; // the flat mark is eight dots; any more fade out as it settles
+        pts.push({ k, z, x: 6 + flat[0] + (x * P.radius * sc - flat[0]) * lift, y: 6 + flat[1] + (-y * P.radius * sc - flat[1]) * lift,
+          r: 1.1 + ((P.farSize + (P.nearSize - P.farSize) * near) * sc - 1.1) * lift, o: fo + ((P.farOp + (P.nearOp - P.farOp) * near) - fo) * lift }); }
+      pts.sort((p, q) => p.z - q.z); // nearer dots drawn over further ones
+      for (let k = 0; k < DS_MAX; k++) { const el = dots.current[k]; if (!el) continue; const p = pts[k];
+        if (!p) { el.setAttribute("opacity", "0"); continue; }
+        el.setAttribute("cx", p.x.toFixed(2)); el.setAttribute("cy", p.y.toFixed(2)); el.setAttribute("r", Math.max(0, p.r).toFixed(2)); el.setAttribute("opacity", Math.max(0, Math.min(1, p.o)).toFixed(2)); } };
     if (reduced) { paint(settings()); return; }
     const tick = (now) => {
       const P = settings(), dt = Math.min(0.05, (now - last) / 1000); last = now;
       lift += ((run ? 1 : 0) - lift) * Math.min(1, dt * 4.5); // comes alive when work starts, settles to the mark when done
       if (st.current !== seen) { seen = st.current; rip = P.ripple; }
-      rip = Math.max(0, rip - dt * 1.6);
-      if (lift > 0.002) wave += ((Math.PI * 2) / Math.max(0.2, P.lap)) * dt; else wave = c0;
+      rip = Math.max(0, rip - dt * 0.8);
+      if (lift > 0.002) { ang += (P.turn > 0 ? (Math.PI * 2) / P.turn : 0) * dt; bt += ((Math.PI * 2) / Math.max(0.2, P.breathLap)) * dt; }
+      else { ang = a0; bt = a0; }
       paint(P); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
