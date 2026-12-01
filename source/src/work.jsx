@@ -119,6 +119,19 @@ function ProgRow({ c, i, me, open, onOpen }) {
         <div className="wk-xi"><Peek c={c} title={false} flat act /></div></motion.div>}</AnimatePresence>
     </motion.li>);
 }
+// "See 6 more in progress" as a row: the next three as a little deck of cards in the picture column (the first in front,
+// the others set back and up behind it), then the words. Opened, the deck folds away and it reads "See less"
+function MoreStack({ items, n, open, onClick }) {
+  const sw = (k, t) => <motion.span key={k} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{t}</motion.span>;
+  return (
+    <button type="button" className="wk-r wk-more" aria-expanded={open} onClick={onClick}>
+      <span className="wk-deck" aria-hidden="true">{items.slice().reverse().map((c, j, a) => { const d = a.length - 1 - j; // d: 0 front, 1, 2 behind
+        return <motion.span key={c.k} className={`wk-rp${c.kind === "file" ? "" : " is-job"} wk-dk`} style={{ zIndex: 3 - d }}
+          animate={open ? { y: 0, scale: 0.9, opacity: 0 } : { y: -d * 5, scale: 1 - d * 0.1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }}>
+          <span className="wk-pic">{c.kind === "file" ? <Pic f={c.f} /> : <span className="wk-task"><DotSphere seed={c.k} run={false} stage={live(c).k} size={16} /></span>}</span></motion.span>; })}</span>
+      <span className="wk-rn"><b><AnimatePresence mode="popLayout" initial={false}>{open ? sw("f", "See less") : sw("a", `See ${n} more in progress`)}</AnimatePresence></b></span>
+    </button>);
+}
 // the same piece as a tile, for the gallery: its picture (a file's art, or the agent's work going on), then where it stands
 export function ProgTile({ c, me, open, onOpen, who = true }) {
   useTick(c.kind !== "file");
@@ -245,8 +258,12 @@ export function WorkPage({ M, scrollRef }) {
             : <><div className="wk-grid"><AnimatePresence initial={false} mode="popLayout">{shownP.map((c) => <ProgTile key={c.k} c={c} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}</AnimatePresence></div>
               <AnimatePresence initial={false}>{openC && <motion.div key={openC.k} className="wk-x wk-xg" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
                 <div className="wk-xi"><p className="wk-xh">{openC.t}<span>{nameOf(openC.face, me)}</span></p><Peek c={openC} title={false} flat act /></div></motion.div>}</AnimatePresence></>}</Swap>
-          {!needle && now.length > top && <div className="wk-sub"><button type="button" className="nd-more" onClick={() => setAllP((v) => !v)}>
-            <AnimatePresence mode="popLayout" initial={false}><motion.span key={allP ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{allP ? "See less" : `See ${now.length - top} more in progress`}</motion.span></AnimatePresence></button></div>}
+          {/* what's past the top: a row like the rows above it. Its picture column holds the next few stacked like cards behind each
+              other (in the list); the words sit on the titles' edge */}
+          {!needle && now.length > top && (view === "list"
+            ? <MoreStack items={(() => { const r = now.slice(top); return [...r.filter((c) => c.kind === "file"), ...r.filter((c) => c.kind !== "file")].slice(0, 3); })()} n={now.length - top} open={allP} onClick={() => setAllP((v) => !v)} />
+            : <div className="wk-sub"><button type="button" className="nd-more" onClick={() => setAllP((v) => !v)}>
+            <AnimatePresence mode="popLayout" initial={false}><motion.span key={allP ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{allP ? "See less" : `See ${now.length - top} more in progress`}</motion.span></AnimatePresence></button></div>)}
         </section>}
         {done.length > 0 && <section className="wk-s">
           <div className="wk-sh"><h2 className="dh-sec">All {tab}</h2>{!now.length && toggle}</div>

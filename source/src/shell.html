@@ -5267,7 +5267,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .wk-find .mg-dd-l.is-right .mg-dd-m { top: calc(100% + 6px); right: 0; left: auto; min-width: 168px; padding: 4px; animation-name: wkMenu; }
 @keyframes wkMenu { from { clip-path: inset(0 0 calc(100% - 8px) calc(100% - var(--bw)) round 6px); } to { clip-path: inset(-40px -40px -40px -40px round 8px); } }
 .wk-s { margin-top: 29px; } .wk > div > .wk-s:first-of-type { margin-top: 54px; } /* 30px under the band's edge */
-.wk-s + .wk-s { margin-top: 30px; }
+.wk-s + .wk-s { margin-top: 64px; } /* room between In Progress and the library under it */
 .wk-s > .dh-sec { margin: 0 0 14px; } /* the canon 15/22 heading, so tiles land 36px under its top as in the frame */
 .wk-sh { display: flex; align-items: center; justify-content: space-between; height: 28px; margin-bottom: 10px; }
 .wk-sh .dh-sec { margin: 0; }
@@ -5323,6 +5323,13 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .wk-more { height: 28px; margin-right: -8px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; line-height: 18px; color: var(--ink); cursor: pointer; transition: color .2s, background-color .2s; }
 .wk-more:hover { color: var(--navy); background: rgba(9,53,85,.05); }
 .wk-sub { margin-top: 8px; }
+/* "See 6 more in progress": a row in the list's own grid, a hairline above it like the rows' */
+.wk-r.wk-more { width: calc(100% + 24px); height: 64px; padding: 0 12px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.wk-r.wk-more::after { display: none; }
+.wk-r.wk-more::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--line); pointer-events: none; }
+.wk-deck { position: relative; top: 5px; display: block; width: 64px; height: 40px; } /* down by half the peek, so the whole deck (cards behind included) sits centred in the row */
+.wk-deck .wk-dk { position: absolute; left: 0; top: 0; transform-origin: 50% 0; }
+.wk-deck .wk-rp.is-job.wk-dk { background: var(--well); } .wk-deck .wk-rp.is-job.wk-dk .wk-pic { display: grid; place-items: center; background: var(--paper); }
 /* "N more": the global hover (grows from the cursor) needs a box to grow in, so the link gets the row's own padding */
 .wk-sub .nd-more { position: relative; display: inline-flex; align-items: center; height: 32px; margin: 0 0 0 -8px; padding: 0 8px; border-radius: 6px; }
 .wk-sub .nd-more:hover { text-decoration: none; }
