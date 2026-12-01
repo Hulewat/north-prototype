@@ -294,11 +294,15 @@ function Home({ onAsk }) {
   const rows = open ? HOME_ROWS : HOME_ROWS.slice(0, 1);
   return (
     <div className="mh">
-      <div className="mh-tex" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /><i className="dots" /><i className="fade" /></div>
+      <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
+      <div className="mh-tex" aria-hidden="true"><i className="dots" /></div>
       <div className={`mh-in${open ? " is-open" : ""}`}>
         <h2>What should we work on?</h2>
         <div className={`mh-stack${open ? " is-open" : ""}`}>
-          {rows.map((r, i) => (
+          {!open ? (
+            // closed (Figma 244:1384): one front card, a touch wider than the gutter, with two cards tucked under it
+            <button type="button" className="mh-row mh-front" onClick={() => setOpen(true)}><RowIco k="need" /><span className="l">Waiting on 3 decisions from you</span></button>
+          ) : rows.map((r, i) => (
             <motion.button type="button" key={r.k} className="mh-row" layout="position" initial={i ? { opacity: 0, y: -10 } : false} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.32, ease: EASE, delay: i ? 0.04 * i : 0 }} onClick={() => (!open && i === 0 ? setOpen(true) : onAsk(r.q))}>
               {r.face ? <AgentFace ag={r.face} size={18} /> : <RowIco k={r.ico} />}
@@ -365,6 +369,6 @@ export function MChat({ seed, onMenu, framed }) {
       {thread && <i className="nmc-band" aria-hidden="true" />}
       <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} onAsk={ask} onClose={() => setFull(null)} />}</AnimatePresence>
       <header className="nmc-top"><MenuBtn onClick={onMenu} />{thread && <b>North</b>}<span className="nmc-top-r" /></header>
-      <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "Ask anything in New Business…"} /></div>
+      <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "Feeling lucky…"} /></div>
     </div>);
 }
