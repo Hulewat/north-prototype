@@ -68,10 +68,10 @@ export const GOAL_TILES = {
     series: { vals: ENDS, lo: 25, hi: 41, ticks: [25, 30, 35, 40], fmt: (v) => `$${v}M`, valFmt: $M, tgt: A.end[11], tLabel: `Plan ${$M(A.end[11])}`, start: A.start, now: A.end[9], plo: 24, phi: 41, pticks: [25, 30, 35, 40], pfmt: $Mf },
     
     moves: [
-      // a brief: the title says what, the facts carry the numbers, and sit says only what the numbers can't: who wants what, and why.
-      // Nothing in sit repeats a fact or the title.
+      // a brief: the title says what, the facts carry the numbers, and sit carries everything else the call needs: who wants what,
+      // why, and the evidence. Sit never repeats a fact or the title, and nothing that bears on the decision is cut for length.
       { k: "outbound", need: "riley-out", ev: "riley", who: "caleb", kind: "decide", t: "Outbound is at 23% of pace since Sam moved to inbound", stake: "About +$680K by Dec 31 if he moves back (sample)",
-        sit: "Sam and another SDR moved to inbound on Oct 14, and inbound has run at 128% of pace since the Portal launch. Moving Sam back costs it some coverage, so Caleb wants your call.",
+        sit: "Sam and another SDR moved to inbound on Oct 14, and inbound has run at 128% of pace since the Portal launch. Of the last 20 lost demos, 14 were Outbound’s and 11 got no follow-up within two days (Orin’s review). Moving Sam back costs inbound some coverage, so Caleb wants your call.",
         facts: [["Booked this month", "$130.2K of $573.8K pace"], ["Outbound demos held since Oct 14", "26 down to 11"], ["Sam on Outbound before Oct 14", "$7.5K booked a day"]],
         opts: [{ k: "a", rec: true, l: "Move Sam back to Outbound", d: "For the last two weeks of the month: about +$680K by Dec 31 if Outbound gets back to pace. Inbound loses one SDR; Calvin says watch its demo held rate.", btn: "Move Sam back", to: "caleb", done: "Caleb has it",
             steps: [["caleb", "Caleb tells Sam and moves his inbound demos"], ["sam", "Sam is back on Outbound from Monday"], ["orin", "Orin hands Sam the 14 open prospects on his old demo list"]] },
