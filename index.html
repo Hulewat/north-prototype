@@ -5888,10 +5888,10 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more
 .nd-row.is-on + .nd-row .nd-in::before { display: none; }
 .nbo-head { padding: 32px 30px 26px 22px; cursor: pointer; outline: none; }
 .nbo-goal { display: flex; justify-content: space-between; gap: 16px; margin: 0; font-size: 13px; line-height: 19px; font-weight: 600; color: #737373; }
-.nbo-goal button { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+.nbo-goal button { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: none; cursor: pointer; transition: color .2s; } /* no underline: it lights navy on hover */
 .nbo-goal button:hover { color: var(--navy); }
 .nbo-t { margin: 6px 0 0; font-size: 18px; line-height: 20px; font-weight: 500; color: var(--navy); }
-.nbo-sit { margin: 16px 0 0; padding-right: 8px; font-size: 14px; line-height: 21px; font-weight: 500; color: #545454; }
+.nbo-sit { margin: 8px 0 0; padding-right: 8px; font-size: 14px; line-height: 21px; font-weight: 500; color: #545454; }
 .nbo-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin: 14px 0 0; } /* stacked: each fact its label over its figure */
 .nbo-facts div { min-width: 0; }
 @media (max-width: 699px) { .nbo-facts { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
@@ -5905,6 +5905,10 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more
 /* every action on Home is the same outline button: no filled, no paper, no quiet text variants */
 .nbo-acts .rt-b, .rt-b.nbo-back { height: 30px; padding: 0 12px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; }
 .nbo-acts .rt-b:hover, .rt-b.nbo-back:hover { background: var(--sec); }
+/* the first way on is the main call: filled navy, cream words. The rest stay outlined */
+.nbo-acts .rt-b:first-child { background: var(--navy); color: var(--paper); box-shadow: none; }
+.nbo-acts .rt-b:first-child:hover { background: #0f4a73; }
+.nbo-acts .rt-b:first-child > .hv-fill { background: rgba(255,255,255,.08); }
 /* talking it through, in the card: the thread, then a copy of the main ask bar */
 .nbo-chat { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
 .nbo-msgs { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
