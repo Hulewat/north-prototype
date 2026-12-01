@@ -68,23 +68,23 @@ export const GOAL_TILES = {
     series: { vals: ENDS, lo: 25, hi: 41, ticks: [25, 30, 35, 40], fmt: (v) => `$${v}M`, valFmt: $M, tgt: A.end[11], tLabel: `Plan ${$M(A.end[11])}`, start: A.start, now: A.end[9], plo: 24, phi: 41, pticks: [25, 30, 35, 40], pfmt: $Mf },
     
     moves: [
-      // a brief: the title says what, in one line. Sit is the story, one paragraph with its numbers in it (what happened, why, what
-      // each way gets or costs, who wants what). No call-out grid to piece together; nothing repeats the title; nothing the call needs is cut.
+      // a brief: the title says what, in one line. Sit is the story, one paragraph with its numbers in it, leading with the call (who
+      // wants what, what it gets or costs), then the evidence. Two lines show, See more for the rest. Nothing repeats; nothing is cut.
       { k: "outbound", need: "riley-out", ev: "riley", who: "caleb", kind: "decide", t: "Outbound is at 23% of pace since Sam moved to inbound", stake: "About +$680K by Dec 31 if he moves back (sample)",
-        sit: "Outbound has booked $130.2K of its $573.8K October pace since Sam and another SDR moved to inbound on Oct 14. Demos held fell from 26 to 11, and of the last 20 lost demos, 14 were Outbound’s and 11 got no follow-up within two days (Orin’s review). Moving Sam back adds about $680K by Dec 31 but takes coverage from inbound, which is at 128% of pace, so Caleb wants your call.",
+        sit: "Moving Sam back adds about $680K by Dec 31 but takes coverage from inbound, which is at 128% of pace, so Caleb wants your call. Outbound has booked $130.2K of its $573.8K October pace since Sam and another SDR moved to inbound on Oct 14. Demos held fell from 26 to 11, and of the last 20 lost demos, 14 were Outbound’s and 11 got no follow-up within two days (Orin’s review).",
         opts: [{ k: "a", rec: true, l: "Move Sam back to Outbound", d: "For the last two weeks of the month: about +$680K by Dec 31 if Outbound gets back to pace. Inbound loses one SDR; Calvin says watch its demo held rate.", btn: "Move Sam back", to: "caleb", done: "Caleb has it",
             steps: [["caleb", "Caleb tells Sam and moves his inbound demos"], ["sam", "Sam is back on Outbound from Monday"], ["orin", "Orin hands Sam the 14 open prospects on his old demo list"]] },
           { k: "b", l: "Keep Sam on inbound and have Orin follow up his lost demos", d: "Orin sends the 11 drafted follow-ups from Sam today. Recovers about +$250K, and inbound keeps both SDRs (sample).", btn: "Keep Sam on inbound", to: "orin", done: "Orin has it",
             steps: [["orin", "Orin sends the 11 follow-ups from Sam"], ["riley", "Riley books the replies onto Sam’s calendar"], ["caleb", "Caleb reviews Outbound on Friday"]] }] },
       { k: "hire", who: "heather", kind: "decide", t: "Heather’s Q4 hiring plan is waiting on your sign-off", stake: "Paul needs it by Friday for the plan",
-        sit: "Heather wants six hires: three AEs for New Business, one CSM for SMB and two engineers for the HubSpot sync. This quarter’s demo volume supports two AEs now, and a third only if Outbound recovers (Riley’s read). Offers made in November start in January, and Paul needs the number by Friday to close the plan.",
+        sit: "Heather wants six hires, and Paul needs the number by Friday to close the plan. This quarter’s demo volume supports two AEs now, and a third only if Outbound recovers (Riley’s read). The six are three AEs for New Business, one CSM for SMB and two engineers for the HubSpot sync; offers made in November start in January.",
         opts: [{ k: "a", rec: true, l: "Approve 4 hires now, and 2 more in January", d: "Two AEs, the CSM and one engineer now. The last AE and engineer in January, if Outbound is back on pace.", btn: "Approve 4 hires", to: "heather", done: "Approved: four hires",
             note: "Going with four now: two AEs, the CSM and one engineer. The other two in January if Outbound is back on pace.",
             steps: [["heather", "Heather has your sign-off"], ["heather", "Heather opens the four roles"], ["riley", "Riley checks Outbound on Jan 5 for the other two"]] },
           { k: "b", l: "Approve all 6 hires now", d: "Full coverage from January, but two of the roles aren’t supported by this quarter’s demo volume yet (sample).", btn: "Approve 6 hires", to: "heather", done: "Approved: six hires",
             note: "Approved all six.", steps: [["heather", "Heather has your sign-off"], ["heather", "Heather opens all six roles"], ["orin", "Orin updates the board pack’s hiring slide"]] }] },
       { k: "bline", who: "jordan", kind: "decide", t: "Brightline cut 12 seats before their Nov 14 renewal", stake: "30 seats left (sample)",
-        sit: "Brightline went from 42 seats to 30, but all 30 that are left use Felix every week, so the cut came from seats that were never set up, not from unhappy agents (Jordan’s read). Jordan wants to lock them in with an annual term at 20% off, and anything past 15% needs your OK.",
+        sit: "Jordan wants to lock Brightline’s 30 seats in with an annual term at 20% off, and anything past 15% needs your OK. They went from 42 seats to 30, but all 30 that are left use Felix every week, so the cut came from seats that were never set up, not from unhappy agents (Jordan’s read).",
         opts: [{ k: "a", rec: true, l: "Let Jordan offer Brightline 20% off a one-year term", d: "Locks all 30 seats for a year before the Nov 14 renewal. Jordan’s read: they use it every week, so they’ll take it.", btn: "Approve 20% off", to: "jordan", done: "Jordan has it",
             steps: [["jordan", "Jordan sends Brightline the annual offer"], ["jordan", "Brightline answers before Nov 14"], ["riley", "Riley updates the renewal forecast"]] },
           { k: "b", l: "Have Jordan offer 15% off instead", d: "Stays inside the discount limit, but Brightline may stay month to month and could cut seats again.", btn: "Offer 15% instead", to: "jordan", done: "Jordan has it",
@@ -112,7 +112,7 @@ export const GOAL_TILES = {
     
     moves: [
       { k: "onboard", who: "jordan", kind: "decide", t: "Jordan and Caleb disagree on the 5-day onboarding plan", stake: "About 4 days faster to value (sample)",
-        sit: "New accounts take 20.9 days to reach 10 Felix handoffs, against a 15-day ceiling. Coastline’s 5-day plan got there in 11. Jordan wants it for every new account from Monday; Caleb wants it on the next 10 first, because his team sold 12 accounts on the three-week plan.",
+        sit: "Jordan wants the 5-day plan for every new account from Monday; Caleb wants it on the next 10 first, because his team sold 12 accounts on the three-week plan. New accounts take 20.9 days to reach 10 Felix handoffs, against a 15-day ceiling, and Coastline’s 5-day plan got there in 11.",
         opts: [{ k: "a", rec: true, l: "Roll the 5-day plan out to every new account", way: "Jordan’s way", d: "From Monday. About 4 days faster to value (Riley’s read); Caleb’s team re-sets the 12 accounts already sold on three weeks.", btn: "Roll out to all", to: "jordan", done: "Jordan has it",
             steps: [["jordan", "Jordan switches new accounts to the 5-day plan"], ["caleb", "Caleb’s team tells the 12 accounts"], ["calvin", "Calvin tracks days to 10 handoffs"]] },
           { k: "b", l: "Pilot the 5-day plan on the next 10 accounts", way: "Caleb’s way", d: "Proves it beyond Coastline before everyone switches. You decide the rest in four weeks.", btn: "Pilot on 10", to: "jordan", done: "Piloting on 10",
@@ -312,6 +312,8 @@ export function needsOf(st, keep = new Set()) {
 // the brief, opened, as Seth drew it (Figma 2:21): glass over the band; the head stacked (the goal it serves, the move at 18 with
 // what it's worth, what's happening, the facts); the ways to go on an inset tray, each a card with its button on the right
 function OpenBrief({ it, mv, onGoal, onPick, onClose }) {
+  const [full, setFull] = useState(false), sitR = useRef(null), [long, setLong] = useState(false);
+  useLayoutEffect(() => { const el = sitR.current; if (el && !full) setLong(el.scrollHeight > el.clientHeight + 2); }, [mv.sit, full]);
   const stake = mv.stake ? mv.stake.replace(/ \(sample\)$/, "").replace(/^(About|Worth|Up|Down) /, (w) => w.toLowerCase()) : "";
   const ev = (e) => { e.stopPropagation(); const id = window.__northAgents?.needJob?.(mv.need); if (!id) return; const r = e.currentTarget.getBoundingClientRect();
     dispatchEvent(new CustomEvent("north:open-job", { detail: { id, from: { left: r.left, top: r.top, width: r.width, height: r.height } } })); };
@@ -332,9 +334,12 @@ function OpenBrief({ it, mv, onGoal, onPick, onClose }) {
           {/* no hint on show: K still asks about this, the way it steers work in the progress panel */}</motion.p>
         {/* one line, always: what's happening. The stake is a call-out, not a parenthesis */}
         <motion.h4 className="nbo-t" title={it.t} {...up(1)}>{it.t}</motion.h4>
-        {/* the story in one paragraph, the numbers inside it, so the dots come connected: what happened, why, what each way costs,
-            who wants what. Always shown, whole */}
-        {mv.sit && <motion.p className="nbo-sit" {...up(2)}>{mv.sit}</motion.p>}
+        {/* the story in one paragraph, the numbers inside it, so the dots come connected. It leads with the call (who wants what,
+            what it gets or costs), so the two lines that show are enough to act on; the evidence is under See more */}
+        {mv.sit && <motion.p ref={sitR} className={`nbo-sit${full ? " is-full" : ""}`} {...up(2)}>{mv.sit}</motion.p>}
+        {(long || full) && <motion.button type="button" className="nbo-more" aria-expanded={full} onClick={(e) => { e.stopPropagation(); setFull((v) => !v); }} {...up(3)}>
+          <AnimatePresence mode="popLayout" initial={false}><motion.span key={full ? "l" : "m"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{full ? "See less" : "See more"}</motion.span></AnimatePresence>
+        </motion.button>}
       </div>
       {/* the ways on: each one a button that says exactly what it does (the recommended one filled), what it gets you and costs
           under them for whichever you're on, and a last way to say something else */}
