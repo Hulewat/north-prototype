@@ -26,43 +26,46 @@ const GOAL_Q = { "goal-arr": "Can we still get to $40M?", "goal-felix": "How is 
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 const DEMO_SAY = "Why is Outbound behind?"; // with no microphone (the prototype in a desktop browser) it hears this, word by word
 function NorthAsk({ onAsk }) {
-  const [mode, setMode] = useState("btn"), [txt, setTxt] = useState(""), [heard, setHeard] = useState("");
+  // mode: what the bar is (btn = closed, bar = typing, voice = listening); open: whether it's revealed. The bar never scales:
+  // it sits where the Reply bar sits and is uncovered from the button's own circle outwards (a clip), so nothing stretches.
+  const [mode, setMode] = useState("btn"), [open, setOpen] = useState(false), [txt, setTxt] = useState(""), [heard, setHeard] = useState("");
   const hold = useRef(null), held = useRef(false), rec = useRef(null), demo = useRef(null), field = useRef(null), heardRef = useRef("");
-  const LAYOUT = { type: "spring", visualDuration: 0.42, bounce: 0.12 };
-  useEffect(() => { if (mode === "bar") setTimeout(() => field.current && field.current.focus(), 260); }, [mode]);
-  const listen = () => { held.current = true; setMode("voice"); setHeard(""); heardRef.current = "";
+  const show = (m) => { setMode(m); requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true))); if (m === "bar") setTimeout(() => field.current && field.current.focus(), 60); };
+  const close = () => { setOpen(false); setTimeout(() => { setMode("btn"); setTxt(""); setHeard(""); }, 200); };
+  const listen = () => { held.current = true; show("voice"); setHeard(""); heardRef.current = "";
+    // the demo: what it "hears" when there's no microphone, or the microphone gives nothing back in time
+    const runDemo = () => { if (demo.current || heardRef.current) return; const w = DEMO_SAY.split(" "); let i = 0;
+      demo.current = setInterval(() => { i++; const t = w.slice(0, i).join(" "); heardRef.current = t; setHeard(t); if (i >= w.length) { clearInterval(demo.current); } }, 200); };
     if (SR) try { const r = new SR(); r.interimResults = true; r.continuous = true; r.lang = "en-US";
-      r.onresult = (e) => { const t = [...e.results].map((x) => x[0].transcript).join(" ").trim(); heardRef.current = t; setHeard(t); }; r.start(); rec.current = r; return; } catch (e) {}
-    const w = DEMO_SAY.split(" "); let i = 0; demo.current = setInterval(() => { i++; const t = w.slice(0, i).join(" "); heardRef.current = t; setHeard(t); if (i >= w.length) clearInterval(demo.current); }, 260); };
-  const stop = () => { clearInterval(demo.current); if (rec.current) { try { rec.current.stop(); } catch (e) {} rec.current = null; } };
-  const down = () => { held.current = false; clearTimeout(hold.current); hold.current = setTimeout(listen, 380); };
+      r.onresult = (e) => { clearInterval(demo.current); demo.current = null; const t = [...e.results].map((x) => x[0].transcript).join(" ").trim(); heardRef.current = t; setHeard(t); };
+      r.onerror = runDemo; r.start(); rec.current = r; } catch (e) {}
+    setTimeout(runDemo, SR ? 700 : 0); };
+  const stop = () => { clearInterval(demo.current); demo.current = null; if (rec.current) { try { rec.current.stop(); } catch (e) {} rec.current = null; } };
+  const down = () => { held.current = false; clearTimeout(hold.current); hold.current = setTimeout(listen, 320); };
   const up = () => { clearTimeout(hold.current);
-    if (held.current) { stop(); const t = heardRef.current.trim(); setTimeout(() => { if (t) onAsk(t); else setMode("btn"); }, t ? 280 : 0); }
-    else if (mode === "btn") setMode("bar"); };
+    if (held.current) { held.current = false; stop(); const t = heardRef.current.trim(); if (t) onAsk(t); else close(); }
+    else if (mode === "btn") show("bar"); };
   const send = () => { const t = txt.trim(); if (t) onAsk(t); };
+  const go = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg>;
+  const bars = <svg width="18" height="18" viewBox="0 0 18 18" fill="#fff"><rect x="2" y="7.5" width="1.6" height="3" rx=".8" /><rect x="5.2" y="5" width="1.6" height="8" rx=".8" /><rect x="8.4" y="3" width="1.6" height="12" rx=".8" /><rect x="11.6" y="5" width="1.6" height="8" rx=".8" /><rect x="14.8" y="7.5" width="1.6" height="3" rx=".8" /></svg>;
   return (<>
-    <AnimatePresence>{mode !== "btn" && <motion.i key="veil" className="mhm-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => { if (mode === "bar" && !txt.trim()) setMode("btn"); }} />}</AnimatePresence>
-    {mode === "btn" ? (
-      <motion.button type="button" layoutId="north-ask" className="mhm-north" aria-label="Ask North · hold to talk" style={{ borderRadius: 32 }} transition={LAYOUT}
-        onPointerDown={down} onPointerUp={up} onPointerLeave={() => clearTimeout(hold.current)} onContextMenu={(e) => e.preventDefault()}>
-        <motion.span layout="position"><NorthLogo size={30} /></motion.span></motion.button>
-    ) : mode === "bar" ? (
-      <motion.form layoutId="north-ask" className="mhm-askbar nmc-bar" style={{ borderRadius: 6 }} transition={LAYOUT} onSubmit={(e) => { e.preventDefault(); send(); }}>
-        <motion.textarea ref={field} rows={1} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Ask North anything…" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.16 } }}
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } if (e.key === "Escape") { setTxt(""); setMode("btn"); } }} />
-        <motion.span className="nmc-bar-b" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.16 } }}>
+    {mode !== "btn" && <i className={`mhm-veil${open ? " is-on" : ""}`} onClick={() => { if (mode === "bar" && !txt.trim()) close(); }} />}
+    <button type="button" className={`mhm-north${mode !== "btn" ? " is-away" : ""}`} aria-label="Ask North · hold to talk"
+      onPointerDown={down} onPointerUp={up} onPointerLeave={() => clearTimeout(hold.current)} onContextMenu={(e) => e.preventDefault()}><NorthLogo size={30} /></button>
+    {mode === "bar" && (
+      <form className={`mhm-askbar nmc-bar${open ? " is-open" : ""}`} onSubmit={(e) => { e.preventDefault(); send(); }}>
+        <textarea ref={field} rows={1} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Ask North anything…"
+          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } if (e.key === "Escape") close(); }} />
+        <span className="nmc-bar-b">
           <button type="button" className="nmc-bar-add" aria-label="Add a file"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></button>
-          <button type={txt.trim() ? "submit" : "button"} className="nmc-bar-go" aria-label={txt.trim() ? "Send" : "Talk"} onPointerDown={() => !txt.trim() && down()} onPointerUp={() => !txt.trim() && up()}>
-            {txt.trim() ? <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg>
-              : <svg width="18" height="18" viewBox="0 0 18 18" fill="#fff"><rect x="2" y="7.5" width="1.6" height="3" rx=".8" /><rect x="5.2" y="5" width="1.6" height="8" rx=".8" /><rect x="8.4" y="3" width="1.6" height="12" rx=".8" /><rect x="11.6" y="5" width="1.6" height="8" rx=".8" /><rect x="14.8" y="7.5" width="1.6" height="3" rx=".8" /></svg>}</button>
-        </motion.span>
-      </motion.form>
-    ) : (
-      <motion.div layoutId="north-ask" className="mhm-askbar nmc-bar is-voice" style={{ borderRadius: 6 }} transition={LAYOUT} onPointerUp={up}>
-        <motion.span className="mhm-heard" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.12 } }}>{heard || <em>Listening…</em>}</motion.span>
+          <button type={txt.trim() ? "submit" : "button"} className="nmc-bar-go" aria-label={txt.trim() ? "Send" : "Talk"}>{txt.trim() ? go : bars}</button>
+        </span>
+      </form>)}
+    {mode === "voice" && (
+      <div className={`mhm-askbar nmc-bar is-voice${open ? " is-open" : ""}`} onPointerUp={up}>
+        <span className="mhm-heard">{heard || <em>Listening…</em>}</span>
         <span className="mhm-wave" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ animationDelay: `${i * 0.11}s` }} />)}</span>
-      </motion.div>
-    )}
+      </div>)}
   </>);
 }
 

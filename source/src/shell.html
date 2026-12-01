@@ -7196,7 +7196,13 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-arr .nmc-surf { padding-bottom: 18px; }
 
 /* the North button opening in place: the bar it becomes, and listening */
-.mhm-veil { position: absolute; inset: 0; z-index: 29; background: rgba(254,251,249,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.mhm-veil { position: absolute; inset: 0; z-index: 29; background: rgba(254,251,249,0); transition: background-color .2s; }
+.mhm-veil.is-on { background: rgba(254,251,249,.55); }
+/* the bar is uncovered from the button's circle outwards: same place as the Reply bar, nothing scales (200ms, the app's ease) */
+.mhm-askbar { clip-path: inset(0 calc(50% - 26px) round 26px); transition: clip-path .2s cubic-bezier(.32,.72,0,1); }
+.mhm-askbar.is-open { clip-path: inset(0 0 round 6px); }
+.mhm-askbar > * { opacity: 0; transition: opacity .12s; } .mhm-askbar.is-open > * { opacity: 1; transition: opacity .14s .08s; }
+.mhm-north { transition: opacity .14s, transform .2s cubic-bezier(.32,.72,0,1); } .mhm-north.is-away { opacity: 0; transform: scale(.86); pointer-events: none; }
 .mhm-askbar { position: absolute; z-index: 31; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
 .is-framed .mhm-askbar { bottom: 34px; }
 .mhm-askbar.is-voice { height: 52px; align-items: center; justify-content: space-between; padding: 0 12px 0 19px; }
