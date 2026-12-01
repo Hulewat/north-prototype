@@ -5327,9 +5327,11 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .wk-r.wk-more { width: calc(100% + 24px); height: 64px; padding: 0 12px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .wk-r.wk-more::after { display: none; }
 .wk-r.wk-more::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--line); pointer-events: none; }
-.wk-deck { position: relative; top: -3px; display: block; width: 64px; height: 40px; } /* up by half the peek, so the whole deck (cards behind included) sits centred in the row */
-.wk-deck .wk-dk { position: absolute; left: 0; top: 0; transform-origin: 50% 100%; }
-.wk-deck .wk-rp.is-job.wk-dk { background: var(--well); } .wk-deck .wk-rp.is-job.wk-dk .wk-pic { display: grid; place-items: center; background: var(--paper); }
+.wk-deck { position: relative; top: 3px; display: block; width: 64px; height: 40px; } /* down by half the peek, so the whole deck (cards behind included) sits centred in the row */
+.wk-deck .wk-dk { position: absolute; left: 0; top: 0; transform-origin: 50% 0; padding: 0; box-sizing: border-box; background: var(--paper); border: 0.5px solid #d6d2cd; border-radius: 6px; overflow: hidden; } /* the thumbnail frame (the warm well) at a hairline: a half pixel, a step deeper so it still reads */
+.wk-deck .wk-dk .wk-pic { width: 100%; height: 100%; border-radius: 0; }
+.wk-deck .wk-dk.is-over { box-shadow: 0 -1px 3px rgba(9,53,85,.08); } /* a card resting on another shades it; the back card casts nothing */
+.wk-deck .wk-rp.is-job.wk-dk { background: var(--paper); } .wk-deck .wk-rp.is-job.wk-dk .wk-pic { display: grid; place-items: center; background: none; }
 /* "N more": the global hover (grows from the cursor) needs a box to grow in, so the link gets the row's own padding */
 .wk-sub .nd-more { position: relative; display: inline-flex; align-items: center; height: 32px; margin: 0 0 0 -8px; padding: 0 8px; border-radius: 6px; }
 .wk-sub .nd-more:hover { text-decoration: none; }
