@@ -21,7 +21,7 @@ import { TuneLayer } from "./tune.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { HomeWork } from "./home-work.jsx";
 import { SamField, NewBusinessSpace } from "./field.jsx";
-import { setOwn, GOAL_TILES, GOAL_IDS, GoalSide, goalOpenH, useGoalStore, goalRw, setGoalRw, RW, NeedsYou, Moving, useIP, setIP } from "./goals.jsx";
+import { setOwn, GOAL_TILES, GOAL_IDS, GoalSide, goalOpenH, useGoalStore, goalRw, setGoalRw, RW, NeedsYou, Moving, useIP, setIP, DotSphere } from "./goals.jsx";
 // Messages (talk.jsx) is parked: conversation moves onto the pieces and into North's chat instead of its own page
 import { installHover } from "./hover.js";
 import "./agents-concept.jsx"; // the agents' live work (jobs, steering) that the rest of North reads
@@ -202,6 +202,12 @@ function PhoneGoals() {
         <span className="pg-t" aria-hidden="true" style={{ "--f": Math.max(0, Math.min(1, g.f)), "--c": col }} /></li>; })}</ul>);
 }
 
+function LoaderSpecimen({ on }) {
+  const [open, setOpen] = useState(false), [stage, setStage] = useState(0);
+  useEffect(() => { const f = () => setOpen(!document.documentElement.classList.contains("dials-off")); f(); const mo = new MutationObserver(f); mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] }); return () => mo.disconnect(); }, []);
+  if (!on || !open) return null;
+  return <div className="ld-spec"><DotSphere size={120} seed="specimen" stage={stage} /><button type="button" onClick={() => setStage((s) => s + 1)}>Next stage</button></div>;
+}
 // ------------------------------------------------------------------ sidebar
 // the sidebar, after a pass on what earns a place (Nov 10): where you work (Ask North, Home, your files, your agents), how
 // the company's doing, and the teams. Cut: Watching (Home already shows what's moving and what changed), Library (now
@@ -1438,25 +1444,6 @@ const SPEC = {
     base: ["Text darkness (0 = light grey, 1 = navy)", [0.81, 0, 1, 0.01]],
     reverse: ["Run right to left", false],
   }, ".pk-now"],
-  think: ["In progress dots", {
-    count: ["How many dots", [7, 1, 16, 1]],
-    march: ["Dots: one lap round (s, lower = faster)", [1.9, 0.4, 12, 0.1]],
-    gap: ["Dots: spacing (1 = even round the ring, lower = bunched)", [1, 0, 1, 0.01]],
-    drift: ["Dots: speed offset between them (0 = all together)", [0.25, -1, 1, 0.01]],
-    twist: ["Dots: each one's orbit tipped from the next (deg)", [54, -90, 90, 1]],
-    turn: ["Ring: one turn over (s, 0 = doesn't turn)", [2.6, 0, 12, 0.1]],
-    axisX: ["Turn axis: X (left-right)", [0.58, -1, 1, 0.01]],
-    axisY: ["Turn axis: Y (up-down)", [0.27, -1, 1, 0.01]],
-    axisZ: ["Turn axis: Z (toward you)", [0, -1, 1, 0.01]],
-    stageSwing: ["New stage: how far it swings to that stage's axis (0 = never)", [1, 0, 1, 0.01]],
-    swing: ["New stage: time to swing (s)", [0.2, 0.2, 3, 0.05]],
-    breath: ["New stage: breath size", [0, 0, 0.4, 0.01]],
-    radius: ["Ring size", [4.8, 2.5, 6, 0.05]],
-    nearSize: ["Dot size near", [1, 0.2, 2.5, 0.05]],
-    farSize: ["Dot size far", [0.3, 0, 2.5, 0.05]],
-    nearOp: ["Opacity near", [1, 0, 1, 0.01]],
-    farOp: ["Opacity far", [1, 0, 1, 0.01]],
-  }, ".pk-now"],
   hover: ["Hover", {
     band: ["Chart column highlight slide", { type: "easing", duration: 0.32, ease: [0.22, 1, 0.36, 1] }, ".arr-plot"],
     glide: ["Highlight grows from cursor (sidebar, menus, lists)", { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }, ".side nav, .side-foot, .dd-m, .rl3, .lv2"],
@@ -1614,6 +1601,31 @@ const SPEC = {
   replayDetail: ["▶ Replay board chart", { type: "action" }],
 };
 const isFolder = (v) => v && typeof v === "object" && !Array.isArray(v) && !v.type;
+// the working dots get a panel of their own ("Loader"), so they're one click away, with a big live one to tune against
+const LSPEC = { think: ["Loader (working dots)", {
+    preview: ["Big one to tune", true],
+    sway: ["In & out: amount", [0.45, 0, 1.2, 0.01]],
+    swayRate: ["In & out: speed", [1, 0, 3, 0.05]],
+    tip: ["Tumble: tip (0 = full turn)", [1, 0, 1.4, 0.01]],
+    turn: ["Tumble: one turn (s)", [2.6, 0, 12, 0.1]],
+    count: ["Dots", [7, 1, 16, 1]],
+    march: ["One lap (s)", [1.9, 0.4, 12, 0.1]],
+    gap: ["Spacing (1 = even)", [1, 0, 1, 0.01]],
+    drift: ["Speed difference", [0, -1, 1, 0.01]],
+    twist: ["Orbit fan (deg)", [54, -90, 90, 1]],
+    axisX: ["Full turn axis X", [0.58, -1, 1, 0.01]],
+    axisY: ["Full turn axis Y", [0.27, -1, 1, 0.01]],
+    axisZ: ["Full turn axis Z", [0, -1, 1, 0.01]],
+    stageSwing: ["Stage: swing", [1, 0, 1, 0.01]],
+    swing: ["Stage: swing time (s)", [0.2, 0.2, 3, 0.05]],
+    breath: ["Stage: breath", [0, 0, 0.4, 0.01]],
+    radius: ["Ring size", [4.8, 2.5, 6, 0.05]],
+    nearSize: ["Dot size near", [1, 0.2, 2.5, 0.05]],
+    farSize: ["Dot size far", [0.3, 0, 2.5, 0.05]],
+    nearOp: ["Opacity near", [1, 0, 1, 0.01]],
+    farOp: ["Opacity far", [1, 0, 1, 0.01]],
+  }, "svg.ds"] }; // inspecting: point at any loader on the page and these are its dials
+const LMOTION = { [LSPEC.think[0]]: Object.fromEntries(Object.values(LSPEC.think[1]).map(([l, v]) => [l, v])) };
 const MOTION = (function build(spec) {
   const o = {};
   for (const [, [label, v]] of Object.entries(spec)) o[label] = isFolder(v) ? build(v) : v;
@@ -1635,6 +1647,8 @@ const DIAL_FOLDERS = new Set(); // folder titles: the names shown when you tune 
     if (isFolder(v)) { DIAL_FOLDERS.add(shown); walk(v, tgt); }
   }
 })(SPEC, null);
+for (const [, [label, v, t]] of Object.entries(LSPEC)) { const sh = (x) => x.replace(/([A-Z])/g, " $1").replace(/^./, (c) => c.toUpperCase()).trim();
+  DIAL_TARGETS[sh(label)] = t; DIAL_FOLDERS.add(sh(label)); for (const [, [l]] of Object.entries(v)) DIAL_TARGETS[sh(l)] = t; }
 for (const [, [l, , t]] of Object.entries(INTRO_SPEC)) DIAL_TARGETS[l] = t;
 const ACTION_KEYS = { [SPEC.askOutbound[0]]: "askOutbound", [SPEC.askYear[0]]: "askYear", [SPEC.askLanes[0]]: "askLanes", [SPEC.askNrr[0]]: "askNrr", [SPEC.askScenario[0]]: "askScenario", [SPEC.askArr[0]]: "askArr", [SPEC.askWin[0]]: "askWin", [SPEC.askLogos[0]]: "askLogos", [SPEC.askDemo[0]]: "askDemo", [SPEC.askExp[0]]: "askExp", [SPEC.askTtv[0]]: "askTtv", [SPEC.replayIntro[0]]: "intro", [SPEC.firstRun[0]]: "firstRun", [SPEC.replayDetail[0]]: "detail", [SPEC.replayHealth[0]]: "health", [SPEC.fill12[0]]: "fill12", [SPEC.fill8[0]]: "fill8", [SPEC.clearPins[0]]: "clearPins" };
 let _motionOpts = null;
@@ -1776,7 +1790,8 @@ function App() {
   useEffect(() => { const st = document.documentElement.style, o = M.menu.open; st.setProperty("--menu-d", `${o.type === "easing" ? o.duration : 0.62}s`); st.setProperty("--menu-e", o.type === "easing" && o.ease ? `cubic-bezier(${o.ease.join(",")})` : "cubic-bezier(.16,1,.3,1)"); }, [M.menu.open]);
   useEffect(() => { window.__northGlide = M.hover.glide; installHover(); }, [M.hover.glide]);
   window.__northShimmer = M.shimmer; // the step light reads these every frame
-  window.__northThink = M.think; // the agent-working glyph reads these every frame, so dragging a dial changes it live
+  const LD = fromPanel(LSPEC, useDialKit("Loader", LMOTION, { id: "north-loader" }));
+  window.__northThink = LD.think; // the agent-working glyph reads these every frame, so dragging a dial changes it live
   const agentAsk = useAsk(M, SEAT_PROMPTS[who] ? SEAT_PROMPTS[who].agents : AGENT_PROMPTS); // the Agents page: one North field, same as Home's
   // q: how much of the page ask bar has slid under the top bar (0 = fully visible, 1 = fully covered)
   const [q, setQ] = useState(0);
@@ -2060,6 +2075,8 @@ function App() {
       <AnimatePresence custom={arrBack}>{arrOv && <ArrOverlay key="ao" M={M} focus={arrOv.focus} from={arrOv.from} onClose={() => { const el = document.querySelector(".k-hero"), r = el && el.getBoundingClientRect(); setArrBack(r ? { left: r.left, top: r.top, width: r.width, height: r.height } : arrOv.from); setArrOv(null); }} />}</AnimatePresence>
       <FileHost names={(k) => (AG_N[k] ? AG_N[k].n : TP[k] ? TP[k].n : k === "sam" ? "Sam" : k)} />
       <DialRoot position="bottom-right" theme="dark" productionEnabled defaultOpen={false} />
+      {/* the loader, big, to tune against: only while the dials are open and "Show a big one to tune" is on */}
+      <LoaderSpecimen on={LD.think && LD.think.preview} />
       <DialTimeline theme="dark" productionEnabled defaultOpen={false} />
       <TuneLayer targets={DIAL_TARGETS} folders={DIAL_FOLDERS} introId="north-intro" onReplay={() => actions.current.intro()} />
     </ActionsCtx.Provider></MotionCtx.Provider>

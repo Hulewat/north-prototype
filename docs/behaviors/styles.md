@@ -861,3 +861,4 @@ Each note: what it does, then where. Read the linked line for exact values.
 - what needs you: one card each, the person, the ask, the call — [L6896](../../source/src/shell.html#L6896) `.mx-needs { display: flex; flex-direction: column; gap: 10px; }`
 - the ask bar, pinned: it opens the chat — [L6959](../../source/src/shell.html#L6959) `.mx-askbar { position: absolute; z-index: 30; left: 12px; right: 12px; bottom: calc(14px +`
 - the page fades out under the ask bar, so it never sits on text — [L6963](../../source/src/shell.html#L6963) `.mx-fade { position: absolute; z-index: 29; left: 0; right: 0; bottom: 0; height: 120px; p`
+- the loader, big, beside the dials while you tune it — [L7043](../../source/src/shell.html#L7043) `.ld-spec { position: fixed; z-index: 2147483000; right: 340px; bottom: 104px; display: fle`
