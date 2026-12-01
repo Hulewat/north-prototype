@@ -338,7 +338,7 @@ function Msg({ m, onAsk, onExpand }) {
 
 // what North says when nothing scripted fits: plain, from what the prototype holds
 const plain = (q) => {
-  if (/need|waiting|decision/i.test(q)) return "Three calls are waiting on you. Moving Sam back to Outbound is the one worth making first: Outbound is $443.6K behind pace and that move closes most of it.";
+  if (/need|waiting|decision|calls?\b/i.test(q)) return "Three calls are waiting on you. Moving Sam back to Outbound is the one worth making first: Outbound is $443.6K behind pace and that move closes most of it.";
   if (/orin/i.test(q)) return "Orin has four jobs running: the Monday sync doc, the webinar invite list, Outbound's follow-ups and the October recap. The sync doc lands first.";
   if (/felix/i.test(q)) return "Felix has added $1.44M this month against a $1.46M pace, so it's right on track for the $13.06M target.";
   if (/take/i.test(q)) return "Moving an SDR back costs Inbound coverage for two weeks; demos booked there would slip about 8%. Outbound gains more than that loses.";
