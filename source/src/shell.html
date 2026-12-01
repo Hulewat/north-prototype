@@ -6710,7 +6710,7 @@ p.rx-none { margin: 0 0 8px; }
 .pg-l { display: none; }
 @media (max-width: 960px) {
   /* North */
-  .hello h1, .fold-hello h1 { font-size: 28px; line-height: 34px; }
+  .hello h1, .fold-hello h1 { font-size: 32px; line-height: 38px; letter-spacing: -0.01em; }
   /* the ARR chart stays, drawn at phone size (App.jsx ArrChart: narrow); the pinned tiles, the goal tiles (a list instead) and the
      launch chart step out. The chart's footer goes: the number above it already says where it stands */
   .home-page .top.is-lead:not(.is-goals) .kslot, .home-page .top.is-lead:not(.is-goals) > .mtile, .home-page .top.is-goals, .board .card.detail { display: none; }
@@ -6722,7 +6722,17 @@ p.rx-none { margin: 0 0 8px; }
   .card.arr .arr-plot { margin-top: 16px; }
   .card.arr .card-head h2 { font-size: 17px; line-height: 22px; }
   .arr-big b { font-size: 34px; line-height: 40px; } .arr-big span { font-size: 13px; line-height: 18px; }
-  .nd .nd-w b { font-size: 16px; line-height: 22px; } .nd .nd-w small, .nd .nd-w span { font-size: 14px; line-height: 20px; }
+  /* what needs you: a face you can recognise (32), the ask in one voice (16), the action under it with room to breathe; the grey
+     stake line stays on desktop (it's in the decision when you open it) */
+  .nd-in { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 14px; row-gap: 14px; align-items: start; min-height: 0; padding: 20px 0; }
+  .nd-f { grid-column: 1; grid-row: 1; width: 32px; height: 32px; }
+  .nd-f > *, .nd-f img { width: 32px !important; height: 32px !important; font-size: 13px !important; line-height: 32px !important; }
+  .nd-w { grid-column: 2 / -1; grid-row: 1; align-self: center; }
+  .nd .nd-w b { font-size: 16px; line-height: 22px; } .nd .nd-w > span, .nd .nd-w small { display: none; }
+  .nd .nd-a, .nd-a { grid-column: 2; grid-row: 2; justify-self: start; margin-left: 0; } /* the older narrow rule indented it 34px for the flex layout */
+  .nd-x { grid-column: 3; grid-row: 2; align-self: center; }
+  .nd-a .rt-b { height: 36px; padding: 0 16px; border-radius: 8px; font-size: 14px; }
+  .nd-row + .nd-row .nd-in::before { left: 46px; right: 0; }
   /* sections read the same way down the page: a 20px title, its one line of context under it, then the content in a card */
   .gq-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 48px; } .gq-h { font-size: 20px; line-height: 26px; }
   .gq-head > span { font-size: 13px; line-height: 18px; color: var(--mute); }
@@ -6730,16 +6740,17 @@ p.rx-none { margin: 0 0 8px; }
   .card.arr .card-head .seg { display: none; } /* one view on a phone: the bars */
   .board .list .row.is-sel { background: none; } .board .list .row.is-sel .sel-fill { display: none; }
   .fm { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; transform: none !important; padding-top: env(safe-area-inset-top, 0px); } /* a file opened on a phone is the whole screen */
-  .pg-l { display: flex; flex-direction: column; margin: 14px 0 0; padding: 0 16px; list-style: none; border-radius: 12px; background: var(--paper); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.12); }
-  .pg-r { display: flex; flex-direction: column; gap: 6px; padding: 16px 0; border-top: 1px solid rgba(9,53,85,.07); }
+  .pg-l { display: flex; flex-direction: column; margin: 16px 0 0; padding: 0 18px; list-style: none; border-radius: 14px; background: var(--paper); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.12); }
+  .pg-r { display: flex; flex-direction: column; padding: 20px 0 22px; border-top: 1px solid rgba(9,53,85,.07); }
   .pg-r:first-child { border-top: 0; }
   .pg-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .pg-h b { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
   .pg-h em { flex: none; font-style: normal; font-size: 13px; line-height: 18px; font-weight: 600; }
-  .pg-v { font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -0.02em; color: var(--navy); font-variant-numeric: tabular-nums; }
-  .pg-t { display: flex; justify-content: space-between; height: 14px; }
-  .pg-t i { width: 2px; border-radius: 1px; background: rgba(9,53,85,.14); }
-  .pg-r small { font-size: 13px; line-height: 18px; color: var(--mute); }
+  .pg-v { margin-top: 6px; font-size: 28px; line-height: 34px; font-weight: 400; letter-spacing: -0.02em; color: var(--navy); font-variant-numeric: tabular-nums; }
+  /* the ticks: one even rhythm (2px every 5px) drawn by the background, so every tick sits on a whole pixel; the filled run is the
+     same pattern in the goal's colour laid over it to how far it's got */
+  .pg-t { position: relative; display: block; height: 10px; margin-top: 14px; color: rgba(9,53,85,.13); background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px); }
+  .pg-t::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--f) * 100%); color: var(--c); background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px); }
   .board-head h3, .board-head h2 { font-size: 20px; line-height: 26px; }
   .board .list .row-l b { font-size: 15px; line-height: 20px; } .board .list .row-l small { font-size: 13px; line-height: 18px; }
   .board .list .row-r, .board .list .row-r * { font-size: 13px; }

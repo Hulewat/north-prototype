@@ -191,15 +191,14 @@ function PhoneNav({ page, onNav, chatApi, readyN = 0 }) {
 }
 
 // phones: her Q4 goals as a list, not four squeezed tiles. Each goal reads top to bottom: what it is and where it stands (the
-// status word in its colour), the number, the ticks filled to how far, and the one line that explains it
+// status word in its colour), the number, and the ticks filled to how far. The line explaining it stays on desktop and in the goal
 function PhoneGoals() {
   return (
-    <ul className="pg-l" aria-label="Your Q4 goals">{GOAL_IDS.map((id) => { const g = GOAL_TILES[id], n = 40, on = Math.round(Math.max(0, Math.min(1, g.f)) * n), col = g.pctColor || C.navy; // on pace carries no colour of its own: navy
+    <ul className="pg-l" aria-label="Your Q4 goals">{GOAL_IDS.map((id) => { const g = GOAL_TILES[id], col = g.pctColor || C.navy; // on pace carries no colour of its own: navy
       return <li key={id} className="pg-r">
         <span className="pg-h"><b>{g.label}</b><em style={{ color: col }}>{g.pct}</em></span>
         <span className="pg-v">{g.value}</span>
-        <span className="pg-t" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} style={i < on ? { background: col } : null} />)}</span>
-        <small>{g.foot}</small></li>; })}</ul>);
+        <span className="pg-t" aria-hidden="true" style={{ "--f": Math.max(0, Math.min(1, g.f)), "--c": col }} /></li>; })}</ul>);
 }
 
 // ------------------------------------------------------------------ sidebar
