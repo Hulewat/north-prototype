@@ -502,6 +502,17 @@ function TypeLine({ parts, className = "mb-line" }) {
 // happens. With nothing moving, In progress is one line: how her recent calls landed, which opens
 // what an agent can take: one row in the list, built like the others (their faces, what they'd take, one button), that opens
 // to the two pieces themselves, each with its own button
+// what's past the first three: a row in the list's own rhythm, not a link. The faces of who's waiting sit in the face column
+// (so you see who before you open it), the words sit on the titles' edge
+function MoreRow({ more, n, who, onClick }) {
+  const sw = (k, t) => <motion.span key={k} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{t}</motion.span>;
+  return (
+    // the hover is North's own (hover.js): it grows from the cursor like every row's
+    <button type="button" className="nd-more nd-more-row" aria-expanded={more} onClick={onClick}>
+      <motion.span className="nd-f nd-faces" animate={{ opacity: more ? 0 : 1, scale: more ? 0.8 : 1 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>{who.map((k) => <Av key={k} k={k} size={22} />)}</motion.span>
+      <span className="nd-more-t"><AnimatePresence mode="popLayout" initial={false}>{more ? sw("f", "See less") : sw("a", `See ${n} more`)}</AnimatePresence></span>
+    </button>);
+}
 function TakeRow({ items, open, setOpen, onLet }) {
   const ags = [...new Set(items.map((x) => x.mv.who))], [hv, setHv] = useState(false), at = useRef({ x: 100, w: 600 });
   return (
@@ -511,7 +522,7 @@ function TakeRow({ items, open, setOpen, onLet }) {
         onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(true); }} onPointerLeave={() => setHv(false)}>
         <AnimatePresence>{hv && <RowHover key="h" o={at.current} t={{ type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }} />}</AnimatePresence>
         <span className="nd-f nd-faces">{ags.map((k) => <Av key={k} k={k} size={22} />)}</span>
-        <span className="nd-w"><b>{listOf(ags.map(nameOf))} can take {items.length}</b><span>{items.map((x) => x.mv.short || x.t).join(" · ")}</span></span>
+        <span className="nd-w"><b>{listOf(ags.map(nameOf))} can take {items.length}</b></span>
         <span className="nd-a"><motion.button type="button" className="rt-b" whileTap={{ scale: 0.97 }} onClick={(e) => { e.stopPropagation(); onLet(); }}>Let them</motion.button></span>
         <span className="ibtn nd-x is-sp" aria-hidden="true" />
       </div>
@@ -829,7 +840,7 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
         <AnimatePresence initial={false}>{takeIn && tkOpen && theirs.map(row)}</AnimatePresence>
       </ul>
       {(rest > 0 || more || aside) && <div className="nd-sub">
-        {(rest > 0 || more) && <button type="button" className="nd-more" onClick={() => setMore((v) => !v)}><AnimatePresence mode="popLayout" initial={false}><motion.span key={more ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{more ? "See less" : `See ${rest} more`}</motion.span></AnimatePresence></button>}
+        {(rest > 0 || more) && <MoreRow more={more} n={rest} who={[...new Set([...mine.slice(TOP).map((x) => x.mv.who), ...(openT.length > 0 && mine.length >= TOP ? openT.map((x) => x.mv.who) : [])])].slice(0, 2)} onClick={() => setMore((v) => !v)} />}
         <AnimatePresence>{aside && <motion.span key="as" className="nd-aside" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Set aside.<button type="button" onClick={() => { setGone(aside.id, false); setAside(null); }}>Undo</button></motion.span>}</AnimatePresence>
       </div>}
       </motion.div>}

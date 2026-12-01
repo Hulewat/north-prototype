@@ -5528,9 +5528,9 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .gq-why .bf { padding: 12px 0 4px; }
 .gq-why .bf-facts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 /* In progress under Needs you: Sam's rows, lined up with the lines above (face at 20px, title at 54px) */
-/* links that open more ("See 2 more", "See more", "See less") read as links: underlined, always */
-html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more), html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more):hover, html :is(.nd-more, .agt-more) > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
-@media (min-width: 700px) { .nd-wrap { padding-bottom: 20px; } } /* the header band 20px deeper: the band and the page under it follow the header's bottom */
+/* links that open more ("See 2 more", "See more", "See less") read as links: underlined, always (Home's is a row, below) */
+html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more), html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more):hover, html :is(.agt-more) > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (min-width: 700px) { .nd-wrap { padding-bottom: 14px; } } /* the header band 20px deeper than it was (14 here + the See-more row's 6 extra): the band and the page under it follow the header's bottom */
 .nd-wrap .nd-mv { margin-top: 20px; padding: 0; --face-col: 22px; }
 .nd-wrap .nd-mv .fd-mv-h { margin: 0 0 4px 20px !important; }
 .nd-wrap .nd-mv .fd-mv-r { padding: 6px 20px; min-height: 44px; transition: background-color .8s ease, box-shadow .8s ease; }
@@ -5982,6 +5982,13 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more
 .nd-sub { display: flex; align-items: center; gap: 16px; min-height: 34px; padding: 2px 52px 0 20px; }
 .nd-sub .nd-more { margin: 0 0 0 -8px; } /* its hover pad reaches 8px out; the words stay on the titles */
 .nd-sub-r { margin-left: auto; display: inline-flex; align-items: center; }
+/* Home's "See 2 more": a row like the rows above it. Faces in the face column, words on the titles' edge, lit from the cursor */
+html .nd-sub .nd-more.nd-more-row, html .nd-sub .nd-more.nd-more-row:hover { position: relative; display: flex; align-items: center; gap: 12px; height: auto; min-height: 44px; margin: 0; padding: 8px 20px; border-radius: 8px; text-decoration: none; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--navy); }
+.nd-more-row > .hv-fill { border-radius: 8px; }
+.nd-more-row::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; border-top: 0.5px solid var(--line); }
+.nd .nd-sub:has(.nd-more-row) { padding: 0; }
+html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
+.nd-sub:has(.nd-more-row) .nd-aside { flex: none; margin-right: 52px; }
 .nd-take { display: inline-flex; align-items: center; gap: 12px; font-size: 13px; line-height: 18px; color: var(--ink); }
 .nd .nd-ip-h { display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px; padding-left: 20px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
 .nd-ip-h em { font-style: normal; font-size: 13px; font-weight: 400; color: var(--mute); }
