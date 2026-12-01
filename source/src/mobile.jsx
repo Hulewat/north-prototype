@@ -1,20 +1,84 @@
 // North Mobile: North built for a phone, not the desktop squeezed onto one — and built from Seth's Figma phone frames
 // (pcIzcCZq3M7d94DmGATwaL, Page 2), nothing else. The chat is the app: it opens on the chat home ("What should we work on?",
 // the stack, the Reply bar) and asking turns it into the thread with the phone cards (mchat.jsx).
-// The earlier North Mobile (title picker, places, pill ask bar, drawer, pop-up decision sheets) is gone; it wasn't the design.
-// The menu button has no designed destination yet, so for now it brings you back to the chat home.
+// The menu opens the way Claude's app does: the places first, large (Home, Ask, Work, More — More holds the rest of the
+// desktop sidebar: Agents, Meetings, Company Health, ARR movement and the Teams), then what you've pinned, then your chats.
 // On a desktop it shows inside a phone (#phone, a 393 × 852 screen like the Figma frames); on a phone it's full screen.
-import React, { useState } from "react";
-import { MChat } from "./mchat.jsx";
+import React, { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { MChat, CHATS } from "./mchat.jsx";
+import { NorthLogo } from "./marks.jsx";
+
+const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 
 export function MobileApp({ framed }) {
-  const [n, setN] = useState(0); // a new chat home remounts the chat
+  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false);
+  const open = (s) => { setSeed(s); setN((v) => v + 1); setMenu(false); };
   return (
     <div className={`mx${framed ? " is-framed" : ""}`}>
-      <MChat key={n} framed={framed} onMenu={() => setN((v) => v + 1)} />
+      <MChat key={n} seed={seed} framed={framed} onMenu={() => setMenu(true)} />
+      <AnimatePresence>{menu && <Menu key="m" onClose={() => setMenu(false)} open={open} />}</AnimatePresence>
       {framed && <i className="mx-home" aria-hidden="true" />}
     </div>
   );
+}
+
+// ------------------------------------------------------------------ the menu
+const I = {
+  home: <><path d="M3 7L8 3L13 7V13H3V7Z" /><path d="M6.5 13V9.5H9.5V13" /></>,
+  work: <><path d="M2.5 3.5H6C7.1 3.5 8 4.4 8 5.5V13C8 12.2 7.3 11.5 6.5 11.5H2.5V3.5Z" /><path d="M13.5 3.5H10C8.9 3.5 8 4.4 8 5.5V13C8 12.2 8.7 11.5 9.5 11.5H13.5V3.5Z" /></>,
+  more: <><circle cx="5" cy="5" r="2" /><circle cx="11" cy="5" r="2" /><circle cx="5" cy="11" r="2" /><circle cx="11" cy="11" r="2" /></>,
+  agents: <><circle cx="5" cy="5.5" r="2.1" /><circle cx="11" cy="5.5" r="2.1" /><circle cx="8" cy="11" r="2.1" /></>,
+  cal: <><rect x="2.5" y="3.5" width="11" height="10" rx="2" /><path d="M2.5 6.75H13.5" /><path d="M5.5 2.25V4.5" /><path d="M10.5 2.25V4.5" /></>,
+  pulse: <path d="M2 8H4.5L6 4.5L8.5 11.5L10 8H14" />,
+  bars: <><path d="M2.5 13.5H13.5" /><path d="M4.25 11V8.5" /><path d="M7 11V5.5" /><path d="M9.75 11V7" /><path d="M12.5 11V3.5" /></>,
+  trend: <><path d="M2.5 11.5 6.5 7.5l2.5 2.5 5-5" /><path d="M11 5h3v3" /></>,
+  ring: <><circle cx="8" cy="8" r="5.5" /><path d="M8 2.5V8l4 3.5" /></>,
+};
+const Ico = ({ k, size = 16, sw = 1.2 }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[k]}</svg>;
+// the rest of the desktop sidebar (App.jsx NAV), as it is there
+const MORE = [["agents", "Agents", "What is everyone working on?"], ["cal", "Meetings", "What’s on Monday’s sync?"], ["pulse", "Company Health", "Is the rest of Sales behind too?"], ["bars", "ARR movement", "Where does ARR land this year?"]];
+const TEAMS = [["#744ccb", "Sales", 75], ["#257985", "Marketing", 100], ["#744ccb", "Onboarding", 80], ["#257985", "Customer Value", 91], ["#8a8a8a", "RevOps", null], ["#257985", "Product & Eng", 92]];
+// what's pinned: the chat cards with the pin on (the same three the desktop chat pins to Home)
+const PINNED = [["ticks", "Path to $40M", "Can we still get to $40M?"], ["trend", "Booked ARR · Outbound", "Why is Outbound behind?"], ["ring", "Where Sales’ $864K gap sits", "Is the rest of Sales behind too?"]];
+// earlier chats (desktop's history for this seat), under this session's own
+const EARLIER = [["Outbound behind pace", "Why is Outbound behind?"], ["Where Sales is behind", "Is the rest of Sales behind too?"], ["Path to $40M", "Can we still get to $40M?"], ["NRR dip in SMB", "Why did NRR dip for small accounts?"], ["Q4 hiring plan", "Do we have the headcount to hit Q4?"]];
+const TickIco = () => <svg width="16" height="16" viewBox="0 0 16 16" fill={NAVY} aria-hidden="true"><rect x="2.5" y="4" width="1.4" height="8" rx=".4" /><rect x="5.2" y="4" width="1.4" height="8" rx=".4" /><rect x="7.9" y="4" width="1.4" height="8" rx=".4" /><rect x="10.6" y="4" width="1.4" height="8" rx=".4" opacity=".35" /></svg>;
+
+function Menu({ onClose, open }) {
+  const [more, setMore] = useState(false), [, tick] = useState(0);
+  useEffect(() => { const f = () => tick((v) => v + 1); CHATS.on.add(f); const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => { CHATS.on.delete(f); removeEventListener("keydown", k); }; }, []);
+  const mine = CHATS.list.filter((c) => c.title);
+  const ask = (q) => open({ text: q });
+  return (<>
+    <motion.div className="mm-scrim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }} onClick={onClose} />
+    <motion.nav className="mm" aria-label="Menu" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", visualDuration: 0.4, bounce: 0.04 }}
+      drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={{ left: 0.6, right: 0 }} onDragEnd={(e, i) => { if (i.offset.x < -70 || i.velocity.x < -400) onClose(); }}>
+      <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
+      <div className="mm-s">
+        <ul className="mm-top">
+          <li><button type="button" onClick={() => open(null)}><Ico k="home" size={24} sw={1.1} /><span>Home</span></button></li>
+          <li><button type="button" onClick={() => open({ focus: true })}><NorthLogo size={24} /><span>Ask</span></button></li>
+          <li><button type="button" onClick={() => ask("What’s ready in Work?")}><Ico k="work" size={24} sw={1.1} /><span>Work</span></button></li>
+          <li><button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)}><Ico k="more" size={24} sw={1.1} /><span>More</span>
+            <motion.svg className="mm-chev" animate={{ rotate: more ? 180 : 0 }} transition={{ duration: 0.25, ease: EASE }} width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5" /></motion.svg></button></li>
+        </ul>
+        <AnimatePresence initial={false}>{more && (
+          <motion.div className="mm-more" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.32, ease: EASE }}>
+            <ul className="mm-l">{MORE.map(([k, l, q]) => <li key={l}><button type="button" onClick={() => ask(q)}><Ico k={k} /><span>{l}</span></button></li>)}</ul>
+            <h6>Teams</h6>
+            <ul className="mm-l">{TEAMS.map(([c, l, sc]) => <li key={l}><button type="button" onClick={() => ask(l === "Sales" ? "Is the rest of Sales behind too?" : `How is ${l} doing?`)}><i className="mm-dot" style={{ background: c }} /><span>{l}</span>{sc != null && <em>{sc}</em>}</button></li>)}</ul>
+          </motion.div>)}</AnimatePresence>
+        <h6>Pinned</h6>
+        <ul className="mm-l">{PINNED.map(([k, l, q]) => <li key={l}><button type="button" onClick={() => ask(q)}>{k === "ticks" ? <TickIco /> : <Ico k={k} />}<span>{l}</span></button></li>)}</ul>
+        <h6>Chats</h6>
+        <ul className="mm-l is-chats">
+          {mine.map((c) => <li key={c.id}><button type="button" onClick={() => open({ id: c.id })}><span>{c.title}</span></button></li>)}
+          {EARLIER.map(([l, q]) => <li key={l}><button type="button" onClick={() => ask(q)}><span>{l}</span></button></li>)}
+        </ul>
+      </div>
+    </motion.nav>
+  </>);
 }
 
 export function PhoneStage() {

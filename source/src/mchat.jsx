@@ -300,13 +300,13 @@ function Calls({ onAsk }) {
       </AnimatePresence>
       {left.length > 0 && <div className="nmc-stack" style={{ paddingBottom: Math.min(2, left.length - 1) * 7 }}>
         <AnimatePresence initial={false} mode="popLayout">{left.slice(0, 3).map((c, i) => (
-          <motion.div key={c.k} className={`nmc-call${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, left.length - 1) * 7 - i * 7 : undefined }}
+          <motion.div key={c.k} className={`nmc-dcard${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, left.length - 1) * 7 - i * 7 : undefined }}
             initial={{ opacity: 0, top: 21, left: 24, right: 24 }} animate={{ opacity: 1, top: i * 7, left: i * 8, right: i * 8 }} exit={{ opacity: 0, x: -60, transition: { duration: 0.22 } }}
             transition={{ type: "spring", visualDuration: 0.38, bounce: 0.12 }}
             drag={i === 0 ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.7} onDragEnd={(e, info) => { if (Math.abs(info.offset.x) > 90) take(c, "skip"); }}>
-            <div className="nmc-call-s" onClick={() => i === 0 && onAsk(`Tell me more about: ${c.t}`)}>
+            <div className="nmc-dcard-s" onClick={() => i === 0 && onAsk(`Tell me more about: ${c.t}`)}>
               <AgentFace ag={c.ag} size={22} /><span><b>{c.t}</b><small>{c.sub}</small></span></div>
-            <button type="button" className="nmc-call-f" tabIndex={i ? -1 : 0} onClick={() => i === 0 && take(c, "do")}><span>{c.act}</span><Arrow /></button>
+            <button type="button" className="nmc-dcard-f" tabIndex={i ? -1 : 0} onClick={() => i === 0 && take(c, "do")}><span>{c.act}</span><Arrow /></button>
           </motion.div>))}</AnimatePresence>
       </div>}
       {left.length === 0 && <motion.p className="nmc-did is-all" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>That’s all three. Nothing else needs you today.</motion.p>}
@@ -398,7 +398,16 @@ function Msg({ m, onAsk, onExpand }) {
 }
 
 // what North says when nothing scripted fits: plain, from what the prototype holds
+const TEAM_SCORE = { Marketing: 100, Onboarding: 80, "Customer Value": 91, RevOps: null, "Product & Eng": 92 };
 const plain = (q) => {
+  { const t = Object.keys(TEAM_SCORE).find((x) => new RegExp(`how is ${x.replace("&", "\\&")} doing`, "i").test(q));
+    if (t) return TEAM_SCORE[t] == null ? `${t} doesn’t have a Company Health score yet.` : `${t} scores ${TEAM_SCORE[t]} on Company Health.`; }
+  if (/everyone working|who.?s working|what.?s moving/i.test(q)) { const A = (typeof window !== "undefined" && window.__northAgents) || {}, run = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale);
+    return run.length ? `${run.length} ${run.length === 1 ? "job is" : "jobs are"} moving: ${run.slice(0, 4).map((j) => `${(AGENTS[j.ag] || {}).n || "North"} on “${j.t}”`).join(", ")}.` : "Nothing’s running right now."; }
+  if (/monday.?s? sync/i.test(q)) return "Orin is writing the Monday sync doc: the number, what moved, what’s stuck, and the two calls this week.";
+  if (/\bwork\b|ready for me|what.?s ready/i.test(q)) { const A = (typeof window !== "undefined" && window.__northAgents) || {}, J = A.jobs ? A.jobs().filter((j) => !j.arch && !j.scale) : [];
+    const done = J.filter((j) => j.st === "done"), run = J.filter((j) => j.st === "run");
+    return done.length ? `${done.length} ${done.length === 1 ? "piece is" : "pieces are"} ready for you, newest first: ${done.slice(0, 3).map((j) => `${AGENTS[j.ag] ? AGENTS[j.ag].n + "’s " : ""}“${j.t}”`).join(", ")}. ${run.length} more ${run.length === 1 ? "is" : "are"} moving.` : `Nothing’s waiting in Work yet. ${run.length} ${run.length === 1 ? "job is" : "jobs are"} moving.`; }
   if (/need|waiting|decision|calls?\b/i.test(q)) return "Three calls are waiting on you. Moving Sam back to Outbound is the one worth making first: Outbound is $443.6K behind pace and that move closes most of it.";
   if (/orin/i.test(q)) return "Orin has four jobs running: the Monday sync doc, the webinar invite list, Outbound's follow-ups and the October recap. The sync doc lands first.";
   if (/felix/i.test(q)) return "Felix has added $1.44M this month against a $1.46M pace, so it's right on track for the $13.06M target.";
@@ -406,11 +415,18 @@ const plain = (q) => {
   return null;
 };
 
+// every chat this session, newest first, for the menu's Chats list; a chat is titled by its first question
+export const CHATS = { list: [], on: new Set() };
+const saveChat = (c) => { CHATS.list = [c, ...CHATS.list.filter((x) => x.id !== c.id)]; CHATS.on.forEach((f) => f()); };
 export function MChat({ seed, onMenu, framed }) {
-  const [msgs, setMsgs] = useState([]), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false), [full, setFull] = useState(null);
+  const [chat] = useState(() => (seed && seed.id && CHATS.list.find((c) => c.id === seed.id)) || { id: "c" + Date.now().toString(36), title: null, msgs: [] });
+  const [msgs, setMsgs] = useState(chat.msgs.filter((m) => !m.working)), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false), [full, setFull] = useState(null);
   const list = useRef(null);
   const thread = msgs.length > 0;
   useEffect(() => { const el = list.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }); }, [msgs]);
+  useEffect(() => { if (!msgs.length) return; chat.msgs = msgs; if (!chat.title) chat.title = (msgs.find((m) => m.me) || {}).t; saveChat(chat); }, [msgs]);
+  const field = useRef(null);
+  useEffect(() => { if (seed && seed.focus) setTimeout(() => { const t = document.querySelector(".nmc-bar textarea"); t && t.focus(); }, 380); }, []);
   const ask = (q) => {
     if (busy) return; setTxt(""); setBusy(true);
     if (/need|waiting|decision|calls?\b|what do i (need|have) to do|to do\b/i.test(q) && !/take/i.test(q)) {
