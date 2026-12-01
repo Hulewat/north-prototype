@@ -1,6 +1,6 @@
 // Metric page — what an agenda row opens. One metric, given the whole page:
 // the gap up top on our pace bar, the trend big, then who and what is behind it, then the next agenda item.
-// Built only from parts already in the system (Company health header, page filters, open-card chart, segment bars, agenda row).
+// Built only from parts already in the system (Company Health header, page filters, open-card chart, segment bars, agenda row).
 import React, { useLayoutEffect, useMemo, useRef, useState, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { C, stag, win, toMotion, useReplay, prefersReduced } from "./lib.js";
@@ -46,7 +46,7 @@ export function MetricPage({ M, scrollRef, r, c, go, replay }) {
 
   return (
     <div className="ch dept mp">
-      <TopCrumbs M={M} items={[["Company health", () => go("health")], [m.n]]}
+      <TopCrumbs M={M} items={[["Company Health", () => go("health")], [m.n]]}
         right={ti >= 0 && (<>
           <em>{ti + 1} of {TALK.length} on the agenda</em>
           <button className="ibtn" aria-label="Previous agenda item" onClick={() => { const t = TALK[(ti - 1 + TALK.length) % TALK.length]; go("metric", t.r, t.c); }}><Chev left /></button>

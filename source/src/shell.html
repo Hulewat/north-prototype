@@ -428,7 +428,7 @@ svg text { font-family: var(--font); }
 .mtile .mo-tip { left: 20px; bottom: calc(100% - 14px); width: auto; max-width: 340px; padding: 9px 12px; font-size: 13px; line-height: 18px; }
 .mtile .mo-tip::after { content: ""; position: absolute; left: 22px; top: 100%; width: 8px; height: 8px; background: var(--paper); border-right: 0.5px solid var(--edge); border-bottom: 0.5px solid var(--edge); transform: translateY(-4px) rotate(45deg); }
 .mo-plot { position: relative; }
-/* ================= Company health (Figma "Company Health · v8", 721:1043). Card y − 65 = scroll y. */
+/* ================= Company Health (Figma "Company Health · v8", 721:1043). Card y − 65 = scroll y. */
 .home-page { display: flex; flex-direction: column; }
 .content.ch-page { padding-top: 0; padding-bottom: 136px; }
 .content.ch-page::before { height: 277px; }
@@ -446,11 +446,16 @@ svg text { font-family: var(--font); }
 .ch-st-bar u { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--paper); }
 
 .ch-filters { position: relative; z-index: 2; margin-top: 76px; min-height: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 12px; }
-/* docked copy: fills the top bar on Company health, on the same 32 / 43 content edges as the page */
+/* docked copy: fills the top bar on Company Health, on the same 32 / 43 content edges as the page */
 .safe-note { padding: 24px; font-size: 13px; color: var(--ink); } .safe-note button { margin-left: 8px; color: var(--navy); text-decoration: underline; }
 .content.ch-health::before { display: none; }
 .ch-co .ch-head { height: auto; margin-top: 4px; }
 .ch-co .ch-score h1 { margin-top: -10px; }
+/* the company score in its ring (the heatmap's ring, drawn big): the number centred in the ring's hole, the title under it */
+.ch-96r { position: relative; display: grid; place-items: center; width: 156px; height: 156px; margin-left: 11px; } /* the ring's outer edge on the title's left edge (h1: 11px) */
+.ch-96r .hm-ring { position: absolute; inset: 0; }
+.ch-96r b { position: relative; font: inherit; font-weight: 400; margin-right: -0.03em; } /* the letter-spacing's trailing gap, given back so the digits sit centred */
+.ch-co .ch-96r + h1 { margin-top: 8px; }
 .ch-north { position: relative; display: flex; align-items: flex-start; gap: 10px; margin: 16px 0 0 11px; max-width: 900px; text-wrap: pretty; font-size: 16px; line-height: 22px; color: var(--navy); }
 .ch-north { font-weight: 500; }
 .ch-north-mark { flex: none; margin-top: 2px; }
@@ -1060,7 +1065,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .mp-mv + .mp-mv::before { content: ""; position: absolute; left: 12px; right: 8px; top: 0; border-top: 0.5px solid var(--line); }
 .mp-next { margin-top: 80px; margin-bottom: 24px; }
 @container pg (max-width: 940px) { .mp .ch-head.mp-head { height: auto; } .mp-gap { position: relative; top: auto; width: auto; max-width: none; margin-top: 24px; } .mp .ch-score h1 { max-width: none; } .mp-pair { grid-template-columns: 1fr; } }
-/* ================= department page — same header, filters and parts as Company health */
+/* ================= department page — same header, filters and parts as Company Health */
 .dp-crumb { position: absolute; left: 11px; top: -36px; display: flex; gap: 8px; align-items: center; font-size: 13px; line-height: 16px; color: var(--mute); }
 .dp-crumb button { color: var(--ink); } .dp-crumb button:hover { color: var(--navy); text-decoration: underline; }
 .dp-crumb b { font-weight: 500; color: var(--navy); }
@@ -2867,7 +2872,7 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
    one down the month. Two type sizes per block */
 .card-head-r { display: inline-flex; align-items: center; gap: 8px; }
 .arr-open { color: var(--navy); }
-/* no band: like Company health, the page opens straight onto its own ground, so the empty top bar reads as nothing */
+/* no band: like Company Health, the page opens straight onto its own ground, so the empty top bar reads as nothing */
 .content.ch-open::before { display: none; }
 .am-head { margin-top: 56px; }
 .am { position: relative; }

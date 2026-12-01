@@ -68,7 +68,7 @@ const ANSWERS = {
     topic: "Outbound behind pace",
     steps: ["Reading HubSpot · Outbound lane", "Comparing October to pace", "Finding what moved it"],
     text: "Outbound has booked $130.2K against a $573.8K pace — 23%. Two things did it: demos held dropped after Oct 14, when two SDRs moved to inbound coverage, and the deals that did close came in 40% smaller than September.",
-    card: { beside: ["Company health", "health"], pin: "chat:outbound", kind: "trend", title: "Booked ARR · Outbound", sub: "Down since two SDRs moved to inbound on Oct 14.", big: "$130.2K", chip: ["down", "77% under pace"],
+    card: { beside: ["Company Health", "health"], pin: "chat:outbound", kind: "trend", title: "Booked ARR · Outbound", sub: "Down since two SDRs moved to inbound on Oct 14.", big: "$130.2K", chip: ["down", "77% under pace"],
       more: {
         stats: [["Booked before Oct 14", "$98.1K", "$7.5K a day"], ["Booked since", "$32.1K", "$2.5K a day"], ["Demos held since", "11", "down from 26"], ["Needed per day to hit pace", "$110.9K", "4 days left"]],
         cols: ["Deal", "Closed", "Type", "ARR", "Rep"],
@@ -98,7 +98,7 @@ const ANSWERS = {
     topic: "Where Sales is behind",
     steps: ["Scoring every lane against pace", "Grouping by department", "Ranking the misses"],
     text: "Four of seven lanes are behind and three of them are in Sales. Outbound is the one pulling hardest; New Business is close enough that one good week fixes it.",
-    card: { beside: ["Company health", "health"], pin: "chat:lanes", kind: "radial", title: "Where Sales' $864K gap sits", sub: "79% of the $1.09M we'd miss by year-end. Outbound is half of it.",
+    card: { beside: ["Company Health", "health"], pin: "chat:lanes", kind: "radial", title: "Where Sales' $864K gap sits", sub: "79% of the $1.09M we'd miss by year-end. Outbound is half of it.",
       parts: [["Outbound", 443.6, CORAL, "Caleb"], ["Expansion", 280, PURPLE, "Heather"], ["New Business", 140, TEAL, "Sam"]], whole: 1090, wholeLabel: "the $1.09M year-end miss", rest: ["Other lanes", "Inbound, Value Delivery, Product"],
       more: {
         stats: [["Sales' share of the miss", "79%", "$864K of $1.09M"], ["Lanes behind", "3 of 3", "all of Sales"], ["Closest to pace", "New Business", "one good week away"], ["Days left in October", "4", "pace needs $216K a day"]],
@@ -126,7 +126,7 @@ const ANSWERS = {
     topic: "Total ARR trend",
     steps: ["Reading ending ARR by month", "Projecting Nov and Dec at October's rate", "Measuring against the $40.03M plan"],
     text: "Ending ARR is $35.75M, up $1.60M on September, second only to September's +$2.09M. At October's net new rate, November and December land the year at $38.94M, $1.09M short of plan.",
-    card: { kind: "viz", viz: "arr", beside: ["Company health", "health"], title: "ARR movement", sub: "Ending ARR by month, with Nov and Dec projected at October's rate.",
+    card: { kind: "viz", viz: "arr", beside: ["Company Health", "health"], title: "ARR movement", sub: "Ending ARR by month, with Nov and Dec projected at October's rate.",
       more: { stats: [["Ending ARR · Oct", "$35.75M", "89% of plan"], ["Added · Oct", "$1.60M", "Sep added $2.09M"], ["Projected Dec 31", "$38.94M", "at October's rate"], ["Plan", "$40.03M", "$1.09M short"]],
         cols: ["Month", "Ending ARR", "Change", "vs plan path"], rows: [["Jul", "$31.30M", "+$0.70M", "−$0.6M"], ["Aug", "$32.06M", "+$0.76M", "−$0.7M"], ["Sep", "$34.15M", "+$2.09M", "−$0.4M"], ["Oct", "$35.75M", "+$1.60M", "−$0.5M"]],
         note: "Nov and Dec hold October's net new rate. Plan path is the straight line to $40.03M." },
@@ -177,7 +177,7 @@ const ANSWERS = {
     topic: "New logos",
     steps: ["Counting closed-won new logos", "Projecting the rest of October"],
     text: "55 new logos so far this month. Pace says 73 by now; at this rate October closes at 63 against a target of 85.",
-    card: { kind: "viz", viz: "logos", beside: ["Company health", "health"], title: "New logos", sub: "Closed-won new logos this month, against the pace to 85.",
+    card: { kind: "viz", viz: "logos", beside: ["Company Health", "health"], title: "New logos", sub: "Closed-won new logos this month, against the pace to 85.",
       tray: { title: "Hold demo volume through Oct 31", sub: "Sam's team, 4 days left", button: "Tell Sam", q: "Draft a note to Sam about holding demo volume" } },
     follow: ["Where are they coming from?", "Compare to September"],
   },
@@ -193,7 +193,7 @@ const ANSWERS = {
     topic: "Expansion ARR",
     steps: ["Reading booked expansion ARR", "Comparing to the pace line"],
     text: "Expansion has booked $734.0K this month, $280K behind the pace to the $1.17M October target. It's been flat since the 18th.",
-    card: { kind: "viz", viz: "exp", beside: ["Company health", "health"], title: "Expansion ARR", sub: "Booked against the pace to the October target, since Oct 1.",
+    card: { kind: "viz", viz: "exp", beside: ["Company Health", "health"], title: "Expansion ARR", sub: "Booked against the pace to the October target, since Oct 1.",
       tray: { title: "Run the expansion pipeline review", sub: "With Heather, 30 minutes", button: "Add to sync", q: "Add expansion pipeline review to Monday sync" } },
     follow: ["What's our expansion win rate?", "Which accounts are next?"],
   },
@@ -267,7 +267,7 @@ const SEAT_WATCH = { sam: {
   "Win rate from held demos": { on: true, since: "Tuesday", last: "Tuesday · 3.6 pts under target",
     d: { label: "Win rate from held demo", now: "19.9%", text: "19.9% against the 23.5% target. The drop is in demos booked by outbound since Oct 14." } } } };
 // the shortcuts and hint text a seat sees: about its own numbers, each landing on an answer North has
-const SEAT_SUGS = { sam: { Agents: ["What’s on my plate?", "What is Orin working on?", "How’s New Business doing?"], "Company health": ["Where is Sales behind?", "Why aren’t my held demos closing?", "How many new logos do I need by Oct 31?"],
+const SEAT_SUGS = { sam: { Agents: ["What’s on my plate?", "What is Orin working on?", "How’s New Business doing?"], "Company Health": ["Where is Sales behind?", "Why aren’t my held demos closing?", "How many new logos do I need by Oct 31?"],
   _: ["How many new logos do I need by Oct 31?", "Why aren’t my held demos closing?", "Where is Sales behind?"] } };
 const HISTORY = [
   { id: "h1u", role: "user", text: "Why did NRR dip for small accounts?", topic: "NRR dip in SMB", day: "Last Thursday" },
@@ -300,7 +300,7 @@ SEAT_HISTORY.seth = [...HISTORY,
   { id: "ls2", chat: "t-sync", role: "pjoin", who: ["heather", "jordan", "dustin", "lisa"], topic: "Monday leadership sync", day: "Last Monday" },
   { id: "ls3", chat: "t-sync", role: "person", who: "heather", text: "Thanks. Can we put the Felix line right under the number next time?", topic: "Monday leadership sync", day: "Last Monday" },
 ];
-// a chat card pinned to Home becomes a key-metric tile like any other (same shape as the Company health metrics)
+// a chat card pinned to Home becomes a key-metric tile like any other (same shape as the Company Health metrics)
 const kM = (v) => (v >= 1 ? `$${v.toFixed(2)}M` : `$${Math.round(v * 1000)}K`);
 export const CHAT_TILES = {
   "chat:outbound": { id: "chat:outbound", label: "Booked ARR · Outbound", value: "$130.2K", text: C.navy, fill: C.navyFill, f: 0.23, foot: "pace $573.8K", pct: "23%", pctColor: "#b1042f", hover: "$443.6K behind pace",
@@ -327,7 +327,7 @@ Object.values(CHAT_TILES).forEach((t) => { const S = t.series; t.preview = { kin
 // what North posts into a watched topic when its number moves
 const UPDATES = {
   "Outbound behind pace": { steps: [], update: "Outbound moved", text: "Outbound booked $41.2K today: two of the stalled demos closed after Sam went back to outbound this morning. It's at $171.4K, 30% of pace, up from 23%.",
-    card: { beside: ["Company health", "health"], pin: "chat:outbound", kind: "trend", title: "Booked ARR · Outbound", sub: "Up since Sam went back to outbound this morning.", big: "$171.4K", chip: ["up", "$41.2K today"],
+    card: { beside: ["Company Health", "health"], pin: "chat:outbound", kind: "trend", title: "Booked ARR · Outbound", sub: "Up since Sam went back to outbound this morning.", big: "$171.4K", chip: ["up", "$41.2K today"],
       mark: { at: 26, label: "Today · 2 demos closed" }, series: [22, 25, 21, 28, 24, 27, 30, 26, 29, 31, 28, 33, 30, 27, 14, 11, 12, 9, 13, 10, 8, 11, 9, 12, 10, 14, 31],
       tray: { title: "Tell Caleb it's working", sub: "North drafts a two-line note", button: "Draft the note", q: "Draft a note to Caleb that Outbound is moving" } },
     follow: ["Is this enough to hit pace?", "Who closed them?"] },
@@ -754,11 +754,11 @@ export function explainFor(qt, metrics = []) {
   // pointing at one bar: that reading comes first
   const at = point ? `That point: ${point.replace(/ · /g, ", ")}.` : "";
   const out = (paras) => ({ topic: title, explain: true, steps: [`Reading ${title}`, "Checking it against target", "Finding what moved it"], text: [at, ...paras].filter(Boolean).join("\n\n"), follow: [] });
-  // a key metric tile (Home or Company health)
+  // a key metric tile (Home or Company Health)
   const m = metrics.find((x) => qt.id && x.id === qt.id) || (!qt.lane && metrics.find((x) => x.label === title));
   if (m && LEADS[m.id]) return out(LEADS[m.id]);
   if (LEADS[title]) return out(LEADS[title]);
-  // a square in the Company health heatmap
+  // a square in the Company Health heatmap
   const lane = LANES.find((l) => l[0] === qt.lane) || (!qt.lane && LANES.find((l) => l[3].some((r) => r[0] === title)));
   const row = lane && lane[3].find((r) => r[0] === title);
   if (row) {
@@ -1859,7 +1859,7 @@ const OB_KEY = "north.firstrun.v1";
 const obLoad = () => { try { const o = JSON.parse(localStorage.getItem(OB_KEY) || "{}"); return { learned: o.learned || [], shown: o.shown || {} }; } catch (e) { return { learned: [], shown: {} }; } };
 
 // ---- "add the Outbound demos chart to Home": a pin by name, from the bubble or the chat, without finding the chart first.
-// Everything that can sit on Home: Company health's scoreboard, every lane metric with numbers, and the answers that pin.
+// Everything that can sit on Home: Company Health's scoreboard, every lane metric with numbers, and the answers that pin.
 const PIN_WORDS = /^(?:(?:hey|ok|okay)\s+)?(?:north[,\s]+)?(?:(?:can|could|would|will) you\s+|please\s+|pls\s+|go ahead and\s+|let'?s\s+)?/i;
 const PIN_DEST = "(?:(?:my|the)\\s+)?(?:home(?:\\s?page|\\s+screen)?|dashboard)|(?:up\\s+)?here|(?:on\\s+)?(?:this|my|the)\\s+(?:page|screen|dashboard)|up top";
 const PIN_ADD = "add|pin|put|stick|save|throw|drop|bring|show|get|keep|place|stick";
@@ -2259,7 +2259,7 @@ Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "ch
     if (say && (!hit || (pi.dest === "here" && pageName !== "Home" && pi.add))) return null; // spoken and not clear-cut: North answers it in the thread
     if (hit && pi.dest === "here" && pageName !== "Home" && pi.add) {
       const id = Date.now().toString(36), on0 = acts.onHome(hit.id);
-      const text = on0 ? `${hit.name} is already on your Home. Charts can only be pinned to Home for now.` : `Charts can only be pinned to Home for now, not ${pageName === "Agents" ? "the Agents page" : pageName === "Company health" ? "Company health" : "this page"}. Want ${hit.name} on Home?`;
+      const text = on0 ? `${hit.name} is already on your Home. Charts can only be pinned to Home for now.` : `Charts can only be pinned to Home for now, not ${pageName === "Agents" ? "the Agents page" : pageName === "Company Health" ? "Company Health" : "this page"}. Want ${hit.name} on Home?`;
       setMsgs((ms) => { const prev = [...ms].reverse().find((m) => m.role === "user" || m.catchup), topic = (prev && prev.topic) || "Today";
         return [...ms.map((m) => ({ ...m, last: false })), { id: id + "u", role: "user", text: ask, quote: qt, topic, day: "Today" }, { id, role: "north", answer: { steps: [], text, follow: on0 ? [] : [`Add ${hit.name} to Home`], noSum: true, pinned: true }, topic, fresh: true, last: true }]; });
       asked.current = true; if (stRef.current === "bar") lift(); return true; }
@@ -3550,7 +3550,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     setTimeout(() => (known ? pickTopic(title) : send(q, null)), 160);
   };
   useEffect(() => { const on = (e) => topicRef.current && topicRef.current(e.detail); window.addEventListener("north:topic", on); return () => window.removeEventListener("north:topic", on); }, []);
-  const suggestions = SEAT_SUGS[who] ? SEAT_SUGS[who][pageName] || SEAT_SUGS[who]._ : pageName === "Agents" ? ["What’s Caleb doing?", "If Outbound drops below 30% of pace, have Riley check the pipeline", "What is Orin working on?"] : pageName === "Company health" ? ["Why is Outbound behind?", "Path to $40M", "Which lanes are behind?"] : ["Path to $40M", "Why is Outbound behind?", "What changed this week?"];
+  const suggestions = SEAT_SUGS[who] ? SEAT_SUGS[who][pageName] || SEAT_SUGS[who]._ : pageName === "Agents" ? ["What’s Caleb doing?", "If Outbound drops below 30% of pace, have Riley check the pipeline", "What is Orin working on?"] : pageName === "Company Health" ? ["Why is Outbound behind?", "Path to $40M", "Which lanes are behind?"] : ["Path to $40M", "Why is Outbound behind?", "What changed this week?"];
   const isBar = state === "bar";
   const sv = { h: { opacity: 0, y: 6, filter: "blur(3px)" }, s: { opacity: 1, y: 0, filter: "blur(0px)" } };
   // a new chat opens in the middle of the window, with what's moving right now underneath (not pills: live lines)

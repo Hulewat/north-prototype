@@ -102,7 +102,7 @@ const MONDAY_SYNC = () => ({
   t: "Draft the Monday sync doc", when: "every Monday at 7:00", whens: ["every Monday at 7:00", "every Sunday evening", "every Monday at 8:30"],
   last: "Offered in the Monday leadership sync",
   noticed: "You’ve asked Orin for the sync doc the last three Mondays (two of those are sample history).",
-  does: "drafts the sync doc from Company health and the week’s agent work", sees: "A draft in your work. It reaches the team only when you share it",
+  does: "drafts the sync doc from Company Health and the week’s agent work", sees: "A draft in your work. It reaches the team only when you share it",
   preview: { k: "syncdoc" },
 });
 export const proposeMondaySync = () => { R.list.mondaysync = MONDAY_SYNC(); ping(); return "mondaysync"; };

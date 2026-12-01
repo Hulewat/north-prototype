@@ -1,4 +1,4 @@
-// Company health — built from Figma "Company Health · v8" (721:1043).
+// Company Health — built from Figma "Company Health · v8" (721:1043).
 // Coordinates in comments are the Figma card's; the scroll area starts at card y 65.
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -104,17 +104,18 @@ export const Pick = ({ label, value }) => (
 
 // his score ring: dashed track + dashed arc, 36px
 let ringId = 0;
-export function Ring({ score, color, p = 1, size = 36, track = "#f3f1ef" }) {
+export function Ring({ score, color, p = 1, size = 36, track = "#f3f1ef", stroke = null }) {
   const [id] = useState(() => `rg${++ringId}`);
-  const k = size / 36, r = 14.05 * k, sw = 3.52 * k, c = size / 2, R = size;
+  // a big ring keeps a fine stroke (stroke): it fills the box, and its dashes keep the small rings' proportion to the stroke
+  const k = size / 36, sw = stroke || 3.52 * k, c = size / 2, r = stroke ? c - sw / 2 : 14.05 * k, R = size, q = sw / 3.52, dash = `${1.7 * q} ${q}`;
   const a = -Math.PI / 2 + 2 * Math.PI * Math.min(0.9999, (score / 100) * p);
   const large = (score / 100) * p > 0.5 ? 1 : 0;
   const wedge = `M${c} ${c} L${c} ${c - R} A${R} ${R} 0 ${large} 1 ${c + R * Math.cos(a)} ${c + R * Math.sin(a)} Z`;
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="hm-ring">
       <defs><mask id={id} maskUnits="userSpaceOnUse"><path d={wedge} fill="#fff" /></mask></defs>
-      <circle cx={c} cy={c} r={r} fill="none" stroke={track} strokeWidth={sw} strokeDasharray="1.7 1" />
-      <circle cx={c} cy={c} r={r} fill="none" stroke={color} strokeWidth={sw} strokeDasharray="1.7 1" mask={`url(#${id})`} />
+      <circle cx={c} cy={c} r={r} fill="none" stroke={track} strokeWidth={sw} strokeDasharray={dash} />
+      <circle cx={c} cy={c} r={r} fill="none" stroke={color} strokeWidth={sw} strokeDasharray={dash} mask={`url(#${id})`} />
     </svg>
   );
 }
@@ -365,7 +366,7 @@ export function PinnedRow({ M, metrics, go, style }) {
           <motion.button key="add" layout className="pin-add" onClick={() => go("health")} transition={{ layout: toMotion(M.select.glide) }}>
             <span className="pin-add-i">+</span>
             <b>{items.length ? "Pin another chart" : "Pin a chart"}</b>
-            <small>Open Company health and tap ☆ on any chart</small>
+            <small>Open Company Health and tap ☆ on any chart</small>
           </motion.button>
         </AnimatePresence>
       </div>
@@ -855,8 +856,8 @@ export function CompanyHealth({ M, scrollRef, replay, Tile, metrics, go = () => 
     <div className="ch ch-co">
       <motion.header className="ch-head" style={drop(SETTLE(P.head))}>
         <div className="ch-score">
-          <span className="ch-96">96</span>
-          <h1>Company health</h1>
+          <span className="ch-96 ch-96r"><Ring score={96} color={GREEN.deep} p={P.rings} size={156} stroke={6} /><b>96</b></span>{/* the score in its ring, like the departments' */}
+          <h1>Company Health</h1>
         </div>
         <NorthLine go={go} />
       </motion.header>

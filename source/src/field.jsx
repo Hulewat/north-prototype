@@ -6,7 +6,7 @@
 // how to do it. The one way out is "Continue in North", which says where it goes.
 // The agent on a piece stands at it. Working, its coat glows; waiting on Sam, it fidgets. North only speaks when there's a
 // real move to make. The Table lens is the same pieces as rows, with the same actions.
-// Every figure is the prototype's own: Company health's New Business lane, the lost-demo review, Sam's jobs on the floor.
+// Every figure is the prototype's own: Company Health's New Business lane, the lost-demo review, Sam's jobs on the floor.
 // The late-stage deals are SAMPLE data (deals.js) and say so wherever they show.
 // Colours are the system's: purple for a measured series, the well grey for the rest, coral for the mark to hit (pace,
 // the gap), status colours (teal on, purple behind, red off) only for a number against its pace.
@@ -42,7 +42,7 @@ const nm = (ag) => AGENTS[ag]?.n || PPL[ag] || ag;
 // an agent's reply on a piece is its first line or two, not the whole message
 const short = (t) => { const ss = t.split(/(?<=[.!?])\s+/); let o = ss[0]; if (ss[1] && (o + " " + ss[1]).length <= 90) o += " " + ss[1]; return o; };
 
-// the number Sam owns (its levers are the tiles under it), as Company health and the chat's lane table have it (New Business: $1.52M against a $1.66M pace)
+// the number Sam owns (its levers are the tiles under it), as Company Health and the chat's lane table have it (New Business: $1.52M against a $1.66M pace)
 const SCORE = { v: "$1.52M", pace: "$1.66M", f: 1.52 / 1.66, gap: "$140K", left: 4, month: 31 };
 // where a piece is. Priority is the other thing a piece says; it's said on the piece and orders each column
 // Home is the loop: what needs you, what's being talked through, what's moving in someone's hands, what landed
@@ -466,7 +466,7 @@ export function SamField({ M, onAsk, ask, numbers, name = "Sam", seat = "sam", b
       {typeof document !== "undefined" && createPortal(<AnimatePresence>{pop && <PersonPop key={pop.k + pop.x} pop={pop} items={P} onClose={() => setPop(null)}
         onOpen={(p) => { setPop(null); setFocus(p.k); }} />}</AnimatePresence>, document.body)}
       {typeof document !== "undefined" && createPortal(<AnimatePresence>{game && <RealWorld key="rw" onClose={() => setGame(false)} onAsk={(q) => { setGame(false); setTimeout(() => onAsk(q), 320); }} />}</AnimatePresence>, document.body)}
-      {/* the number under the work: the score and the clock, then his lane's own charts (the same tiles Company health has) */}
+      {/* the number under the work: the score and the clock, then his lane's own charts (the same tiles Company Health has) */}
       {!bare && <section className="fd-nums" aria-label="Your number">
         <Score onAsk={onAsk} />
         {numbers}
@@ -1013,7 +1013,7 @@ function ListStory({ p, d, tight }) {
     </div>
   );
 }
-// new logos by month: Company health's own series, drawn with the opened chart's monthly bars
+// new logos by month: Company Health's own series, drawn with the opened chart's monthly bars
 function LogosStory({ M, tight }) {
   const box = useRef(null), [w, setW] = useState(600);
   useLayoutEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width))); ro.observe(el); setW(el.clientWidth); return () => ro.disconnect(); }, []);
@@ -1030,9 +1030,9 @@ function LogosStory({ M, tight }) {
 }
 
 // the score under the board: New ARR through October as a line by day, in the opened chart's pace grammar. Actual runs in
-// the lane's status colour with stripes (92% of pace is on track by Company health's rule, so teal); pace is the coral
+// the lane's status colour with stripes (92% of pace is on track by Company Health's rule, so teal); pace is the coral
 // line to today's $1.66M, then dotted to the $1.74M target; the gap at today is the $140K; the last four days are shaded.
-// Today's three figures are Company health's. The day-by-day path between Oct 1 and today is drawn, not measured
+// Today's three figures are Company Health's. The day-by-day path between Oct 1 and today is drawn, not measured
 // (the same way the opened chart's pace lens draws it), and the chart says so.
 const P92 = 92;
 function Score({ onAsk }) {
@@ -1098,7 +1098,7 @@ function Score({ onAsk }) {
           style={{ x: "-50%", translate: "0 calc(-100% - 12px)", transformOrigin: "50% 100%" }}>
           <TipBody id={hv} eyebrow={tip.eyebrow} title={tip.title} rows={tip.rows} /></motion.div>}</AnimatePresence>
       </div>
-      <p className="fd-sty-note">Today’s figures are Company health’s. The path between Oct 1 and today is drawn, not daily data.</p>
+      <p className="fd-sty-note">Today’s figures are Company Health’s. The path between Oct 1 and today is drawn, not daily data.</p>
     </div>
   );
 }

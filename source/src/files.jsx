@@ -37,7 +37,7 @@ export const REVIEW = {
   ],
 };
 
-// the rest of the files, one home each (the team they're about). Reports quote Company health's own October figures.
+// the rest of the files, one home each (the team they're about). Reports quote Company Health's own October figures.
 const kv = (rows) => ["kv", rows];
 export const FILES = [
   { k: "review", dept: "Sales", ...REVIEW, st: "Done" },
@@ -71,7 +71,7 @@ export const FILES = [
       { k: "c3", layout: "statement", t: "A team like yours: Brightwater Realty", sub: "41 agents, signed Oct 22, onboarding now with Jordan." },
       { k: "c4", layout: "list", t: "Next steps", items: ["A second call with whoever signs", "A two-week trial on ten listings"] },
     ] },
-  // Beyonce's Monday sync doc: Orin drafts it from Company health and the week's agent work (every figure is the prototype's own)
+  // Beyonce's Monday sync doc: Orin drafts it from Company Health and the week's agent work (every figure is the prototype's own)
   { k: "syncdoc", chat: "t-sync", dept: "RevOps", t: "Monday sync doc", kind: "Report", by: "orin", when: "Today", st: "Every Monday",
     body: [["h", "The number"], kv([["Ending ARR", "$35.75M", "October to date, $250K short of the $36.00M target"], ["Felix ARR", "$12.99M", "36.3% of ARR"], ["Left to build", "$4.28M", "about $2.14M a month to December’s $40.03M plan"]]),
       ["h", "What moved"], ["p", "New ARR +$1.63M and expansion +$530K, against $560K lost to churn and downgrades: +$1.60M net new so far in October."],
@@ -106,7 +106,7 @@ export const FILES = [
     body: [["h", "November 24 · Agenda"], ["sec", [["9:00", "Welcome, and why we built Portal", "Beyonce"], ["9:30", "Brightwater Realty: every listing built on Portal", "Brightwater, with Lisa’s video"], ["10:15", "Working session: your first 30 days on Portal", "Customer Value"], ["11:00", "What’s next for Portal", "Dustin"]]],
       ["h", "Who’s coming"], ["p", "Leaders from 14 brokerages, 9 of them customers. Sample list."]] },
   { k: "pipeline", dept: "Sales", t: "Q4 pipeline", kind: "Report", by: "riley", when: "Today", st: "4 charts",
-    body: [["p", "Where Q4 pipeline stands, from Company health. Four charts: by stage, by source, by close month and what slipped."],
+    body: [["p", "Where Q4 pipeline stands, from Company Health. Four charts: by stage, by source, by close month and what slipped."],
       kv([["Booked ARR – Outbound", "$130.2K", "23% of pace"], ["New logos", "55", "75% of pace"], ["Win rate from held demo", "19.9%", "85% of target"], ["Expansion ARR", "$734.0K", "72% of pace"]]),
       ["h", "What stands out"], ["p", "Outbound is the gap. Everything else is within reach of pace."]] },
   { k: "retplan", dept: "Customer Value", t: "Q4 retention plan", kind: "Doc", by: "jordan", when: "Today", st: "Draft",
@@ -116,15 +116,15 @@ export const FILES = [
     body: [["h", "Rough cut · 2:14"], ["p", "Brightwater’s team lead on going live with Portal: Felix builds every listing page as they ask. It plays at the workshop, then on the launch page. Sample."],
       ["h", "What Lisa needs"], ["li", ["Your OK on the 0:40 quote about pricing", "A yes to show it at the Nov 24 workshop"]]] },
   { k: "inbound", dept: "Marketing", t: "Inbound, October so far", kind: "Report", by: "marco", when: "Today", st: "Done",
-    body: [["p", "Where Inbound stands this month, from Company health."], kv([["Booked ARR – Inbound", "$1.31M", "128% of pace ($1.03M)"], ["Demos booked", "342", "96% of pace (356)"], ["Demo held rate", "50.7%", "target 60%"], ["Pipeline created", "$5.97M", "114% of pace ($5.22M)"]]),
+    body: [["p", "Where Inbound stands this month, from Company Health."], kv([["Booked ARR – Inbound", "$1.31M", "128% of pace ($1.03M)"], ["Demos booked", "342", "96% of pace (356)"], ["Demo held rate", "50.7%", "target 60%"], ["Pipeline created", "$5.97M", "114% of pace ($5.22M)"]]),
       ["h", "What stands out"], ["p", "Booked ARR and pipeline are ahead of pace. Held rate is the one under target: demos get booked, then too many don’t happen."]] },
   { k: "ttv", dept: "Onboarding", t: "Time to value, October so far", kind: "Report", by: "calvin", when: "Today", st: "Done",
-    body: [["p", "Where Value Delivery stands this month, from Company health."], kv([["Felix activations", "82", "102% of pace (80.2)"], ["TTV: 10 handoffs", "20.9d", "5.9d over the 15.0d ceiling"], ["Time post-activation", "179.8d", "target 75.0d"], ["TTV: first contract", "—", "no data connection yet"]]),
+    body: [["p", "Where Value Delivery stands this month, from Company Health."], kv([["Felix activations", "82", "102% of pace (80.2)"], ["TTV: 10 handoffs", "20.9d", "5.9d over the 15.0d ceiling"], ["Time post-activation", "179.8d", "target 75.0d"], ["TTV: first contract", "—", "no data connection yet"]]),
       ["h", "What stands out"], ["p", "Activations are on pace. Getting to ten handoffs takes too long: almost six days over the ceiling."]] },
   { k: "retention", dept: "Customer Value", t: "Retention, October so far", kind: "Report", by: "calvin", when: "Today", st: "Done",
-    body: [["p", "Where Customer Value stands this month, from Company health."], kv([["GRR", "97.7%", "101% of pace (97.07%)"], ["Healthy ARR", "63%", "2.1× the 30% target"], ["At-risk ARR", "$1.98M", "under the $5.50M ceiling"], ["Downgrade + churn", "$773K", "$227K under pace ($1.00M)"]])] },
+    body: [["p", "Where Customer Value stands this month, from Company Health."], kv([["GRR", "97.7%", "101% of pace (97.07%)"], ["Healthy ARR", "63%", "2.1× the 30% target"], ["At-risk ARR", "$1.98M", "under the $5.50M ceiling"], ["Downgrade + churn", "$773K", "$227K under pace ($1.00M)"]])] },
   { k: "felixhealth", dept: "Product & Eng", t: "Felix health, October so far", kind: "Report", by: "dustin", when: "Today", st: "Done",
-    body: [["p", "Where Product & Eng stands this month, from Company health."], kv([["Felix handoffs per 1K", "9.61", "101% of pace (9.55)"], ["Daily active users", "1,577", "target 1,700"], ["Active accounts", "28.5%", "target 30%"], ["Fello health", "68", "target 73"], ["Felix health", "70", "target 78"]])] },
+    body: [["p", "Where Product & Eng stands this month, from Company Health."], kv([["Felix handoffs per 1K", "9.61", "101% of pace (9.55)"], ["Daily active users", "1,577", "target 1,700"], ["Active accounts", "28.5%", "target 30%"], ["Fello health", "68", "target 73"], ["Felix health", "70", "target 78"]])] },
   { k: "hubspot", dept: "RevOps", t: "What’s waiting on the HubSpot sync", kind: "Doc", by: "orin", when: "Today", st: "Open",
     body: [["p", "Work that can’t move until the HubSpot sync lands."], ["li", ["Orin: why new logos are behind pace", "Onboarding plans that need Coastline’s listings connected"]]] },
 ];

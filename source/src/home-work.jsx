@@ -4,7 +4,7 @@
 // sweep of an agent's colour runs along a line and the line becomes what that agent is doing now; nothing jumps.
 // A slow wave of light moves through the pattern so it breathes even when no one's touching it. Click and a ripple runs
 // out through the pattern, reading it as it passes; click a line and it holds, with a way to ask North about it.
-// Every line is the prototype's own work: the Agents page's thoughts and jobs, and Company health's numbers.
+// Every line is the prototype's own work: the Agents page's thoughts and jobs, and Company Health's numbers.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useDialKit } from "dialkit";
@@ -17,7 +17,7 @@ const WORK = {
   orin: ["October bookings are in. Plan is $40.03M", "Outbound back to pace: about $680K by Dec 31", "Leading with the gap, then the three levers", "Rank Sam’s demo list", "Find why held demos aren’t closing", "Re-route the 14 open prospects Sam left", "Write the Monday sync doc"],
   riley: ["Plan is $40.03M for the year", "All three levers land at $40.08M", "Running each lever on its own first", "Expansion and new logos add about $460K", "Outbound: $130.2K against $573.8K pace", "Testing the downside: a tenth of $1.98M", "Brightline renews Nov 14 and just cut seats", "Ranking at-risk accounts by ARR", "Forecast the year with all three levers", "Explain what’s holding GRR"],
   marco: ["Webinar leads no-show twice as often", "Splitting no-shows by lead source", "Find why booked demos don’t happen", "Inbound booked $1.31M against a $1.03M pace", "Make reminder visuals for webinar sign-ups", "Sum up Inbound’s October"],
-  fia: ["Write up how Outbound’s Booked ARR is counted", "Define a held demo for the team", "Collecting the definitions from Company health", "Keep every number’s definition in one place"],
+  fia: ["Write up how Outbound’s Booked ARR is counted", "Define a held demo for the team", "Collecting the definitions from Company Health", "Keep every number’s definition in one place"],
   calvin: ["Approve QBR invites for 4 quiet renewals", "11 of 29 renewals in Jordan’s book touched", "Time to first contract: 30.0 days", "Grouping accounts by onboarding step", "Find what slows the first 10 handoffs", "Find why daily active users are below target", "Checking which screens lost the most", "Drafting QBR invites for the quiet four", "Find where new accounts stall", "Break down Felix handoffs by team"],
 };
 const FIELD = ["HubSpot · Outbound lane", "Booked ARR – Inbound $1.31M · 128%", "Demos booked 342 · 96%", "Pipeline created $5.97M · 114%", "New ARR $1.52M · 92%", "GRR 97.7% · 101%", "At-risk ARR $1.98M", "Expansion ARR $734.0K · 72%", "Felix activations 82 · 102%", "Plan · $40.03M", "Account health", "Product usage", "Felix handoffs per 1K 9.61", "New logos 55 · pace 73", "Demo held rate 41.9% · target 50%", "Healthy ARR 63%", "Downgrade + churn $773K", "Win rate 31.9% · target 60%", "Active accounts 28.5%", "Fello health 68 · target 73", "Pulled October bookings ✓", "Sized the three levers ✓", "Checked against the plan ✓", "Monday sync · due Monday", "Year-end forecast · due Friday"];

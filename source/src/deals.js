@@ -1,5 +1,5 @@
 // SAMPLE late-stage new-logo deals for Sam (approved as sample data for the game-mode exploration; not from HubSpot).
-// They're sized to the real gap: New ARR is $140K behind pace (Company health), and Fello's new-logo average is $25.0K.
+// They're sized to the real gap: New ARR is $140K behind pace (Company Health), and Fello's new-logo average is $25.0K.
 // Six can still land in October and together they're $143K, so every one of them matters. Oakline and Keystone are
 // November deals: Oakline is the biggest on the board and can be pulled in, but only by spending moves the six need.
 export const SAMPLE = true;

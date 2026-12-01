@@ -8,7 +8,7 @@ import { readTarget } from "./chat.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { getWho } from "./seat.js";
 
-// Home's four tiles are on Home for everyone; the same metric on Company health maps to them, so it can't be pinned twice.
+// Home's four tiles are on Home for everyone; the same metric on Company Health maps to them, so it can't be pinned twice.
 export const STAPLES = { "ch-total": "Total ARR", "ch-nrr": "NRR", "ch-felix": "Felix ARR", "ch-net": "Net new ARR", arr: "Total ARR" };
 // the same metric reached from two places (a scoreboard tile and its heatmap square) is one pin
 const ALIAS = { "4-0": "ch-grr" };
@@ -16,7 +16,7 @@ export const canon = (id) => ALIAS[id] || id;
 // a seat's own tiles are its staples (Sam's New Business four); leadership's four are just charts to him, so he can pin them
 const SEAT_STAPLES = { sam: { "2-0": "New ARR", "2-3": "New logos", "2-2": "Win rate from held demo", "2-1": "Demos held" } };
 export const isStaple = (id) => !!(SEAT_STAPLES[getWho()] || STAPLES)[canon(id)];
-// leadership's Home tiles have their own ids; the same metric reached from Company health (or by name) is that tile
+// leadership's Home tiles have their own ids; the same metric reached from Company Health (or by name) is that tile
 const LEAD_TILE = { "ch-total": "total", arr: "total", "ch-nrr": "nrr", "ch-felix": "felix", "ch-net": "netnew" };
 export const tileOf = (id) => { const k = canon(id); return SEAT_STAPLES[getWho()] ? k : LEAD_TILE[k] || k; };
 export const ActionsCtx = createContext({ sync: new Set(), pins: new Set(), toggleSync() {}, syncAll() {}, togglePin() {}, ask() {}, M: null, homeIds: [], onHome: () => false, toggleHome() {}, moveHome() {} });

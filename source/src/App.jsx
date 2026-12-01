@@ -68,7 +68,7 @@ const DOC_ITEMS = [
     parts: [["Your slot", "9:00, 15 minutes"], ["Still open", "Dustin’s Portal roadmap"], ["Lisa needs", "Your opening by Nov 20"]] },
   { id: "d-board", cap: "9 slides · 6 drafted", k: "boarddeck", doc: true, name: "Board deck", lane: "Deck · Paul", right: "Dec 3", title: "Board deck for Dec 3: six of nine slides are drafted", sub: "Paul is on slide 7, the forecast.", foot: "Deck · Paul · Board meeting", end: "Dec 3",
     parts: [["Slides", [6, 1, 2], "dots"], ["Waiting on", "Retention numbers, Dec 2 close"], ["Not started", "Asks of the board"], ["Yours", "Talking points, ready to read", "ok"]] },
-  { id: "d-pipeline", cover: "charts", cap: "Report · 4 charts", k: "pipeline", doc: true, name: "Q4 pipeline", lane: "Report · Riley", right: "4 charts", title: "Q4 pipeline: Outbound is the gap", sub: "Riley’s report, from Company health.", foot: "Report · Riley · Company health", end: "4 charts",
+  { id: "d-pipeline", cover: "charts", cap: "Report · 4 charts", k: "pipeline", doc: true, name: "Q4 pipeline", lane: "Report · Riley", right: "4 charts", title: "Q4 pipeline: Outbound is the gap", sub: "Riley’s report, from Company Health.", foot: "Report · Riley · Company Health", end: "4 charts",
     parts: [["Furthest behind", "Outbound, 23% of pace"], ["Closest", "Held-demo win rate, 85%"], ["Riley’s read", "Move Sam back to Outbound"]] },
 ];
 const DOC_BOARD = [
@@ -125,11 +125,11 @@ const Icon = ({ k, size = 16, color = "currentColor", sw = 1 }) => (
 // ------------------------------------------------------------------ sidebar
 // the sidebar, after a pass on what earns a place (Nov 10): where you work (Ask North, Home, your files, your agents), how
 // the company's doing, and the teams. Cut: Watching (Home already shows what's moving and what changed), Library (now
-// Files), ARR movement (a view inside Company health), the business-lines group (New and Existing business are lanes on
+// Files), ARR movement (a view inside Company Health), the business-lines group (New and Existing business are lanes on
 // the Sales home), Meetings and Initiatives (nothing behind them yet; they come back when they do), and "View as…" (the
 // account row at the bottom does it).
 const NAV = [
-  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "⌘K" }, { k: "home", label: "Home", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "agents", label: "Agents", route: "agents" }, { k: "cal", label: "Meetings", route: "meetings" }, { k: "pulse", label: "Company health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
+  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "⌘K" }, { k: "home", label: "Home", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "agents", label: "Agents", route: "agents" }, { k: "cal", label: "Meetings", route: "meetings" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
   { title: "Teams", ico: "depts", items: [{ dot: "#744ccb", label: "Sales", score: 75, route: "dept:Sales" }, { dot: "#257985", label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: "#744ccb", label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: "#257985", label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: "#8a8a8a", label: "RevOps", route: "dept:RevOps" }, { dot: "#257985", label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
 ];
 // a rounded pill that opens sideways out of the cursor point; corners stay round the whole way
@@ -552,7 +552,7 @@ const METRICS = [
     desc: "New ARR booked this month minus ARR lost to churn and downgrades, across every business line.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"], ["kind", "By kind"]],
     openFoot: "October to date · pace $1.78M of the $1.87M target", openPct: "86%", linked: "None yet", moversTitle: "Biggest movers this month", movers: MOVERS_ARR },
 ];
-// Company health scoreboard — same open pattern as the home key metrics; closed they show the faint preview chart
+// Company Health scoreboard — same open pattern as the home key metrics; closed they show the faint preview chart
 const $K1 = (v) => `$${v.toFixed(1)}K`, NUM = (v) => Math.round(v).toLocaleString("en-US"), PCT = (v) => `${v.toFixed(1)}%`, PCT2 = (v) => `${v.toFixed(2)}%`, XX = (v) => `${v.toFixed(1)}x`;
 const $M = (v) => (v < 10 ? `$${v.toFixed(2)}M` : `$${v.toFixed(1)}M`);
 const $Mf = (v) => (v === 0 ? "$0" : `$${+v.toFixed(2)}M`);
@@ -833,14 +833,14 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
     </motion.div>
   );
 }
-// closed, every Home tile previews the chart it opens into (bars or line), faint until hovered — same as the Company health scoreboard
+// closed, every Home tile previews the chart it opens into (bars or line), faint until hovered — same as the Company Health scoreboard
 const PREVIEW = {
   felix: { kind: "bars", vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], lo: 0, hi: 15, ticks: [5, 10] },
   total: { kind: "bars", vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [30, 35] },
   nrr: { kind: "line", vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.4, hi: 101.4 },
   netnew: { kind: "bars", vals: NET_MAYOCT, lo: 0, hi: 2.3, ticks: [1, 2] },
 };
-// a pin becomes a home key-metric tile: Company health scoreboard metrics as they are, heatmap squares built from their metric
+// a pin becomes a home key-metric tile: Company Health scoreboard metrics as they are, heatmap squares built from their metric
 // a lane metric on Home says which lane it is ("Outbound demos booked"), except a seat's own tiles, which are its lane already
 const SEAT_OWN = (id) => Object.values(SEAT_TILES).some((L) => L.includes(id));
 function pinTile(id) {
@@ -917,7 +917,7 @@ function Changes({ M, items, onOpen, onDismiss, style }) {
     </motion.section>
   );
 }
-// a seat's own tiles: its lane's numbers, exactly as Company health has them (New Business: new ARR, new logos, win rate, demos held)
+// a seat's own tiles: its lane's numbers, exactly as Company Health has them (New Business: new ARR, new logos, win rate, demos held)
 const SEAT_TILES = { sam: ["2-0", "2-3", "2-2", "2-1"], seth: ["felix", "netnew", "nrr", "ch-grr"] };
 const NO_PINS = new Set();
 const NO_LAY = { order: [], hidden: [] };
@@ -1043,7 +1043,7 @@ function Attention({ M, style, flash, who = "seth" }) {
 // same navy unless a goal is in trouble (red) or already hit (teal); the cream cut marks today (day 28 of 92)
 const GOALS = [["Close $40M ending ARR", 0.27, "27%", C.navy], ["Portal live at 25 brokerages", 0.36, "36%", C.navy], ["Book 40 expansion deals", 1, "112%", C.teal], ["Time to value under 15 days", 0.09, "9%", C.alert]];
 // a seat sees its team's goals, its own first; the rest of the team's are quieter. Each is the lane's own number against pace
-// (Company health's figures), so there's no day-of-quarter cut. The last line ties the seat to the team's number.
+// (Company Health's figures), so there's no day-of-quarter cut. The last line ties the seat to the team's number.
 const SEAT_GOALS = {
   sam: { title: "Sales goals", rows: [["New ARR", 0.92, "92%", C.navy, true], ["New logos", 0.75, "75%", C.navy, true], ["Outbound · Caleb", 0.23, "23%", C.alert], ["Expansion · Heather", 0.72, "72%", C.navy]],
     tie: "$140K of Sales’ $864K gap to pace is yours" },
@@ -1407,7 +1407,7 @@ const SPEC = {
     focus: ["Focus glow", { type: "spring", visualDuration: 0.3, bounce: 0 }],
     navFade: ["Fade into / out of the top bar", { type: "easing", duration: 0.42, ease: [0.22, 1, 0.36, 1] }],
   }, ".composer"],
-  health: ["Company health page", {
+  health: ["Company Health page", {
     intro: ["Page build-in length", { type: "easing", duration: 2.4, ease: [0, 0, 1, 1] }],
     cardStagger: ["Scoreboard cards: stagger", [0.35, 0, 0.9, 0.01], ".sgrid"],
     headLag: ["Heatmap categories: lag behind their squares (s)", [0, -0.5, 0.8, 0.01], ".hm-head"],
@@ -1521,7 +1521,7 @@ const SPEC = {
   askTtv: ["▶ Chat: lollipops (Time to value)", { type: "action" }],
   replayIntro: ["▶ Replay page intro", { type: "action" }],
   firstRun: ["▶ Replay first run (onboarding)", { type: "action" }],
-  replayHealth: ["▶ Replay Company health build-in", { type: "action" }],
+  replayHealth: ["▶ Replay Company Health build-in", { type: "action" }],
   compactRow: ["Home: compact tile height past 8 (px)", [136, 110, 189, 1], ".kgrid"],
   fill12: ["▶ Home: fill to 12 tiles (8 pins)", { type: "action" }],
   fill8: ["▶ Home: 8 tiles (4 pins)", { type: "action" }],
@@ -1699,7 +1699,7 @@ function App() {
   const [inNav, setInNav] = useState(false);
   useEffect(() => { setInNav((v) => (v ? q > 0.35 : q > 0.55)); }, [q]);
   const barRef = useRef(null), slotRef = useRef(null), scrollRef = useRef(null);
-  // on Company health the top bar starts as part of the page and takes its own colour once content scrolls under it
+  // on Company Health the top bar starts as part of the page and takes its own colour once content scrolls under it
   const [scrolled, setScrolled] = useState(false);
   const onScroll = () => {
     const st = scrollRef.current ? scrollRef.current.scrollTop : 0;
@@ -1967,7 +1967,7 @@ function App() {
           </motion.div></motion.div>
         </main>
       </div>
-      <Chat M={M} api={chatApi} metrics={[...METRICS, ...CH_METRICS]} pageName={page === "files" ? "Work" : page === "arr" ? "ARR movement" : page === "space:nb" ? "New business" : page.startsWith("dept:") ? page.slice(5) : page === "health" ? "Company health" : page === "agents" ? "Agents" : page === "meetings" ? "Meetings" : page.startsWith("metric:") ? "this metric" : "Home"} />
+      <Chat M={M} api={chatApi} metrics={[...METRICS, ...CH_METRICS]} pageName={page === "files" ? "Work" : page === "arr" ? "ARR movement" : page === "space:nb" ? "New business" : page.startsWith("dept:") ? page.slice(5) : page === "health" ? "Company Health" : page === "agents" ? "Agents" : page === "meetings" ? "Meetings" : page.startsWith("metric:") ? "this metric" : "Home"} />
       <VoiceLayer onAsk={(t) => talkNorth(t)} />
       {/* closing measures the card again, so the box folds back into where it is now, not where it was */}
       <AnimatePresence custom={arrBack}>{arrOv && <ArrOverlay key="ao" M={M} focus={arrOv.focus} from={arrOv.from} onClose={() => { const el = document.querySelector(".k-hero"), r = el && el.getBoundingClientRect(); setArrBack(r ? { left: r.left, top: r.top, width: r.width, height: r.height } : arrOv.from); setArrOv(null); }} />}</AnimatePresence>

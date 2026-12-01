@@ -508,14 +508,14 @@ function Focus({ id, D, ps, setPs, onBack }) {
 }
 
 // ---------------------------------------------------------------- the floor: every job, on the company's own lanes
-// Agents work on the same seven lanes as Company health, so their work sits where the metric it's moving lives.
+// Agents work on the same seven lanes as Company Health, so their work sits where the metric it's moving lives.
 // Each job is one line of type. State is always visible (working, waiting, queued, needs you, done) and the floor moves
 // on its own: lines fill as work happens, finished jobs drop to the bottom and fade, queued ones pick up.
 const inS = (j, scope) => scope === "me" ? !!j.mine : typeof scope === "string" && scope.startsWith("p:") ? (PERSONS().find((p) => p.n === scope.slice(2))?.ls || []).includes(j.lane) : true;
 const LANE_N = ["Inbound", "Outbound", "New Business", "Value Delivery", "Customer Value", "Expansion", "Product & Eng"];
 const J = (lane, ag, t, st, o = {}) => ({ lane, ag, t, st, prog: o.prog ?? (st === "done" ? 1 : st === "run" ? 0.15 + Math.random() * 0.6 : 0), ...o });
 // when two agents share a job they talk it through, and that conversation lives in the job (written for the prototype,
-// from each job's own steps and Company health's numbers). Lines appear as the job moves.
+// from each job's own steps and Company Health's numbers). Lines appear as the job moves.
 const JOB_TALK = {
   "Write the Monday sync doc": [["calvin", "Sending you the $1.98M at risk for the risk line."], ["orin", "Thanks. Riley, can you check the three levers against the $40.03M plan?"], ["riley", "Checked. All three land at $40.08M, $50K over plan. There’s no margin."], ["orin", "Then I’ll lead with the gap and say plainly there’s no margin."]],
   "Forecast the year with all three levers": [["riley", "Running each lever on its own first, so you can see what each is worth."], ["orin", "Start from October’s rate, $38.94M."], ["riley", "Outbound back to pace adds about $680K. Expansion and new logos add about $460K."], ["orin", "That’s the line I’ll use in the sync."]],
@@ -530,10 +530,10 @@ const FLOOR0 = [
   J(0, "marco", "Make reminder visuals for webinar sign-ups", "run", { mine: true, kind: "images", example: true, prog: 0.45, think: ["Webinar leads no-show twice as often, so the reminder has to land.", "Three directions: the time, the seat, a one-tap confirm.", "Making the third one now."] , row: "Demo held rate" }),
   J(0, "marco", "Sum up Inbound’s October", "done", { at: "9:12", mine: true, think: ["Inbound booked $1.31M against a $1.03M pace, 128% of it.", "Pipeline created is $5.97M, ahead of its $5.22M pace.", "The weak spot is demo held rate: 50.7% against a 60% target."] }),
   J(0, "marco", "Check Inbound’s pipeline against pace", "done", { at: "8:40", think: ["Inbound has created $5.97M of pipeline against a $5.22M pace, 114% of it.", "That’s $0.75M ahead, so pipeline isn’t what’s holding Inbound back."] , row: "Pipeline created" }),
-  // Fia keeps the knowledge base: how Fello defines each number (the definitions are Company health's own)
-  J(1, "fia", "Write up how Outbound’s Booked ARR is counted", "done", { at: "9:20", mine: true, think: ["Reading the definitions on Company health.", "Outbound’s Booked ARR is new ARR closed this month from deals that started with outbound prospecting."], row: "Booked ARR – Outbound" }),
-  J(2, "fia", "Define a held demo for the team", "done", { at: "8:50", think: ["Reading the definitions on Company health.", "A demo counts as held when a booked demo actually happens. Demo held rate is the share of booked demos that did."], row: "Demo held rate" }),
-  J(4, "fia", "Keep every number’s definition in one place", "run", { think: ["Collecting the definitions from Company health.", "Linking each number to the page it lives on."] }),
+  // Fia keeps the knowledge base: how Fello defines each number (the definitions are Company Health's own)
+  J(1, "fia", "Write up how Outbound’s Booked ARR is counted", "done", { at: "9:20", mine: true, think: ["Reading the definitions on Company Health.", "Outbound’s Booked ARR is new ARR closed this month from deals that started with outbound prospecting."], row: "Booked ARR – Outbound" }),
+  J(2, "fia", "Define a held demo for the team", "done", { at: "8:50", think: ["Reading the definitions on Company Health.", "A demo counts as held when a booked demo actually happens. Demo held rate is the share of booked demos that did."], row: "Demo held rate" }),
+  J(4, "fia", "Keep every number’s definition in one place", "run", { think: ["Collecting the definitions from Company Health.", "Linking each number to the page it lives on."] }),
   J(1, "riley", "Approve moving Sam back to Outbound", "need", { mine: true, need: "riley-out" }),
   J(1, "orin", "Write the Monday sync doc", "run", { mine: true, deep: "sync" }),
   J(1, "orin", "Start on Sam’s demo list now?", "need", { mine: true, need: "orin-prop", row: "Booked ARR – Outbound" }),
@@ -667,7 +667,7 @@ const naAdd = (t, ags, lane, think) => { const id = "u" + Date.now().toString(36
 const stOf = (j) => (j.st === "need" ? "needs you" : j.st === "run" ? stepTxt(j).toLowerCase() : j.st === "done" ? "done" : j.st === "wait" ? "waiting" : "up next");
 const rowOfJob = (j) => ({ id: j.id, t: j.t, st: j.st, ag: j.ag, act: j.st === "need" ? (NEEDS.find((n) => n.id === j.need)?.act || "Approve") : null, label: j.st === "need" ? "Needs you" : j.st === "run" ? stepTxt(j) : j.st === "done" ? agoT(ageOf(j)) : j.st === "wait" ? (j.theirs ? `${SEATS[j.theirs]?.n || "Their"}’s call` : "Waiting") : "Up next" });
 // a finished job, handed back: what it is, what came out of it (only from what's known: its findings; else the number it was
-// checking on Company health; else what it is), and who it's for, so it can be reviewed, sent on or added somewhere
+// checking on Company Health; else what it is), and who it's for, so it can be reviewed, sent on or added somewhere
 function deliveryOf(j) { const th = (j.think || []).filter((t) => !/^Starting on /.test(t)), owner = OWNERS[LANE_N[j.lane]];
   const finding = th.length ? ([...th].reverse().find((t) => !/^\w+ing\b/.test(t)) || null) : null, hr = rowOf(j).row;
   const result = j.revised || (jobKind(j) === "find" ? (finding || (hr ? `${hr[0]} is at ${hr[1]}, ${hr[3]} of ${hr[4]}.` : null)) : (BRIEF[j.t] || finding));
@@ -721,7 +721,7 @@ function naMatch(q, msgs = [], all = msgs) {
     return { ag: rl.ag, chat: `Standing order · ${L}`, started: rl.fired || undefined, text,
       facts: [`standing order: when ${rl.cond}, ${AG[rl.ag].n} will ${low}`, rl.known && `${L} is at ${rl.now}% of pace now`, rl.met ? "the condition is already true, so the job started now" : "the condition is not met yet, so nothing started"].filter(Boolean), jobs: [] }; }
   // 0b. how Fello defines a number ("how do we count Booked ARR?", "what counts as a held demo?"): Fia, from the definitions
-  //     Company health already carries. Only definition questions: "what's our Booked ARR?" still gets the number.
+  //     Company Health already carries. Only definition questions: "what's our Booked ARR?" still gets the number.
   if (/how (do|does|did) (we|you|fello) (count|define|measure|calculate)|\bdefin(e|ed|ition|itions)\b|what counts as|what does .+ mean|meaning of|how is .+ (counted|calculated|measured|defined)|what('s| is) the definition/i.test(q)) {
     const norm = (t) => t.toLowerCase().replace(/[–-]/g, " ").replace(/\s+/g, " "), qn = norm(q).replace(/\bheld demos?\b/, "demo held").replace(/\bdemos? held\b/, "demo held");
     // the closest name: the whole name in the question wins; otherwise its base ("Booked ARR") plus the most of its qualifier ("Outbound")
@@ -729,7 +729,7 @@ function naMatch(q, msgs = [], all = msgs) {
       return qn.includes(n) ? 100 + n.length : qn.includes(base) ? 10 + q2.filter((w) => qn.includes(w)).length * 5 - q2.filter((w) => !qn.includes(w)).length : /\srate$/.test(base) && qn.includes(base.replace(/\srate$/, "")) ? 8 : 0; };
     const key = Object.keys(DESC).map((k) => [k, score(k)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1])[0]?.[0];
     const d = key && DESC[key], low = d && (/^[A-Z][a-z]/.test(d) ? d[0].toLowerCase() + d.slice(1) : d);
-    if (key) return { ag: "fia", chat: "Definitions", text: `${key}: ${low} That's how Company health counts it.`, facts: [`Company health's definition of ${key}: ${DESC[key]}`], jobs: [] };
+    if (key) return { ag: "fia", chat: "Definitions", text: `${key}: ${low} That's how Company Health counts it.`, facts: [`Company Health's definition of ${key}: ${DESC[key]}`], jobs: [] };
   }
   const lastNa = [...msgs].reverse().find((m) => m.role === "agent" && m.na), lastAny = [...msgs].reverse().find((m) => m.role === "user" || m.role === "north" || m.role === "agent");
   // 1. picking a conversation back up: "that thing with Orin about Sam's list", "what did Orin and I talk about"
@@ -978,7 +978,7 @@ function Sheet({ j, D, ps, setPs, onClose, onOpenNeed }) {
 // Top to bottom, the way work moves: the agents, the live lines of work coming off them, the company's seven lanes.
 // Only live work is drawn. A line appears when an agent starts on a lane and goes when it's done, so every lit line
 // means "this is happening now", in that agent's colour. A new job rides its line down as a small tag. Each lane
-// carries the number its work is moving (from Company health), and that number lights when a job lands.
+// carries the number its work is moving (from Company Health), and that number lights when a job lands.
 const BU = 34, C30 = 0.8660254;
 const ORB_C = { orin: "#8ea2f2", riley: "#7fd0a3", calvin: "#e7949f", marco: "#f2a0cc", fia: "#f0cd7a" }; // each agent's hue, from the glow in its chest
 const ORB_L = { orin: "#6f86e6", riley: "#5fbf8a", calvin: "#d97786", marco: "#ea86bd", fia: "#e2b552" }; // the same hues on a light ground: just deep enough to read, still soft
@@ -988,13 +988,13 @@ const DECK = { t0: -14, t1: 14, s0: -0.75, s1: 0.75, z: 0.16 };
 const S_AG = 0, BLD_W = 1.25, LANE_T = (i) => -12 + i * 4;
 const FH = 0.5;
 const FLOOR_ORDER = { done: 0, need: 1, run: 2, wait: 3, queue: 4 };
-// the number each lane's work moves, straight from the Company health heatmap (row index into LANES[i][3], short name)
+// the number each lane's work moves, straight from the Company Health heatmap (row index into LANES[i][3], short name)
 const LANE_KPI = [[0, "Booked ARR"], [0, "Booked ARR"], [0, "New ARR"], [2, "TTV: 10 handoffs"], [0, "GRR"], [0, "Expansion ARR"], [1, "Daily active users"]];
 // a team's standing in words: "23% of pace", "93% of target", "5.9d over"
 const laneSaid = (li) => { const row = HLANES[li][3][LANE_KPI[li][0]], ref = row[4].split(" ")[0]; return /%$/.test(row[3]) ? `${row[3]} of ${ref}` : row[3]; };
 const kpiOf = (i) => { const [r, n] = LANE_KPI[i], row = HLANES[i][3][r]; return { n, v: row[1], s: row[3], p: row[2] }; };
 // a lane's number as a progress bar, in the same language as Home's goals and the heatmap: value, where it stands, how full,
-// and the pace mark where there is one. All of it from Company health.
+// and the pace mark where there is one. All of it from Company Health.
 const GOAL_C = { dark: { on: "#7cc4c9", behind: "#b4a1ff", off: "#ff8a7a", none: "rgba(233,238,243,.4)" }, light: { on: "#098486", behind: "#744ccb", off: "#b1042f", none: "#8a8a8a" } }; // North's own status colours
 // the ticks from Home's Booked ARR chart, small: filled ticks are what's done, the grey run is the shortfall to pace,
 // the pace tick is marked, the rest of the target is an outline
@@ -1024,7 +1024,7 @@ function AgentTicks({ id, mine }) { // the same 30 ticks as the lanes: share don
   return <TickRow n={NT} h={10} marks={(i) => (i < d ? { kind: "on", fill: ORB_C[id] } : i < d + r ? { kind: "gap", fill: "var(--trk)" } : { kind: "off" })} />;
 }
 const ORDER_T = { done: 0, run: 1, need: 2, wait: 3, queue: 4 };
-// Each lane's number gets the picture that matches what kind of number it is (all values from Company health):
+// Each lane's number gets the picture that matches what kind of number it is (all values from Company Health):
 //  · running total toward a month's target (Booked ARR, New ARR, Expansion ARR): ticks fill up to what's booked,
 //    the grey run is the shortfall to today's pace, the coral tick is pace, the outline is the rest of the target.
 //  · a level against a target (Daily active users, GRR): no "fill up" – the value is a point on the scale with the
@@ -1040,7 +1040,7 @@ function fmtAs(like, x) { const L = String(like).replace(/^(pace|target|ceiling)
 // is lower better for this row? A ceiling always; otherwise when it's under its mark and still scored at or above 100%
 const lowerOf = (row) => { const k = kindOf(row), v = numOf(row[1]), r = numOf(row[4]); return k === "ceil" || (row[2] != null && v !== r && (v < r) === (row[2] >= 100)); };
 function kindOf(row) { const foot = row[4]; return foot.startsWith("ceiling") ? "ceil" : row[5] != null ? "sum" : "level"; }
-// the number a job is about: a Company health row in its lane whose words all appear in the job's title; else the lane's main one
+// the number a job is about: a Company Health row in its lane whose words all appear in the job's title; else the lane's main one
 const toks = (t) => t.toLowerCase().replace(/[–—:+,()%$]/g, " ").replace(/-/g, " ").split(/\s+/).filter(Boolean);
 const ROW_ALIAS = { "Rank at-risk accounts by who to call first": "At-risk ARR", "Approve QBR invites for 4 quiet renewals": "At-risk ARR", "Group new customers by first contract": "TTV: 10 handoffs" };
 function rowOf(j) { const T = new Set(toks(j.t)), rows = HLANES[j.lane][3];
@@ -1079,7 +1079,7 @@ function CeilTicks({ val, ceil, col }) {
 //  · a win rate: two tick rings, what's won against the target, as a share of the whole
 //  · a level against a target (held rate, DAU, health): a ruler, the value and the target on one scale, the gap lit
 //  · a ceiling where lower is better (TTV): two stems on a days axis, and the overrun between them
-// Histories are the board's own (visuals.jsx); everything else is from Company health.
+// Histories are the board's own (visuals.jsx); everything else is from Company Health.
 const SERIES = {
   "New logos": { pts: [[1, 0], [6, 11], [13, 24], [20, 40], [27, 55]], tgt: 85, today: 27, f: (v) => `${Math.round(v)}` },
   "Expansion ARR": { pts: [[1, 0], [6, 95], [13, 260], [20, 480], [27, 734]], tgt: 1174, today: 27, f: (v) => (v >= 1000 ? `$${(v / 1000).toFixed(2)}M` : `$${Math.round(v)}K`) },
@@ -2095,7 +2095,7 @@ const laneSt = (li) => { const row = HLANES[li][3][LANE_KPI[li][0]]; return kind
 const ORDER_L = { need: 0, run: 1, wait: 2, queue: 3, done: 4 };
 
 // a job, opened: the card the preview grew into. What it is and where it stands; the thing itself; the rest folded
-// a job as a receipt: the number it's about, set out as line items (all from Company health; the gap and the month's
+// a job as a receipt: the number it's about, set out as line items (all from Company Health; the gap and the month's
 // target are worked out from the same row), where it stands now, what's been done so far, and the particulars.
 const NUM = /^([^0-9−-]*)([0-9][0-9,]*\.?[0-9]*)(.*)$/;
 function diff(a, b) { const B = String(b).replace(/^(pace|target|ceiling)\s+/, ""), x = numOf(a), y = numOf(B); if (isNaN(x) || isNaN(y)) return null;
@@ -2144,7 +2144,7 @@ function whyOf(j) {
   return `${subj} ${is} ${v} against a ${refV} ${refK}, ${gapAbs} ${under ? "behind" : "ahead"}.`;
 }
 // what each kind of job gives you back. Moving a number: what it's worth. Finding something out: the answer and what to do
-// next. Making something: that it's ready, and for whom. (Written for the prototype from Company health's numbers.)
+// next. Making something: that it's ready, and for whom. (Written for the prototype from Company Health's numbers.)
 const jobKind = (j) => (j.st === "need" && !NEEDS.find((x) => x.id === j.need)?.propose ? "move" : /^(Find|Explain|Check|Review|Break down)\b/.test(j.t) ? "find" : "make");
 const WORTH = { "sam-arr": "$140K of New ARR behind pace, with nothing working on it.", "sam-follow": "11 lost demos with no follow-up within two days, out of the last 20.", "riley-out": "About $680K by Dec 31 if Outbound gets back to pace.", "calvin-smb": "4 of the 29 renewals in Jordan’s book, all due by Dec 31." };
 const NEXT = {
@@ -2157,14 +2157,14 @@ const NEXT = {
 const LEADS = [["Find why held demos aren’t closing", "Review the last 20 lost demos"], ["Explain what’s holding GRR", "Rank at-risk accounts by who to call first"],
   ["Find the deals that close the expansion gap", "Line up exec sponsors for the top 10 deals"], ["Find where Outbound demos drop off", "Approve moving Sam back to Outbound"],
   ["Approve moving Sam back to Outbound", "Rank Sam’s demo list"], ["Find why booked demos don’t happen", "Make reminder visuals for webinar sign-ups"]];
-// where a number comes from: any figure in a finding that matches a Company health row can be tapped to see that row
+// where a number comes from: any figure in a finding that matches a Company Health row can be tapped to see that row
 function srcOf(tok) { for (let li = 0; li < HLANES.length; li++) for (const r of HLANES[li][3]) {
     const fv = r[4].replace(/^\S+\s+/, ""); if (r[1] === tok) return `${LANE_N[li]} · ${r[0]}`; if (fv === tok) return `${LANE_N[li]} · ${r[0]}, ${r[4].split(" ")[0]}`; } return null; }
 function Rich({ t }) {
   const [o, setO] = useState(null), parts = String(t).split(/(\$?[0-9][0-9,]*(?:\.[0-9]+)?[KMB%d]?)/g);
   return <>{parts.map((x, i) => { const sname = i % 2 && srcOf(x); if (!sname) return x;
     return <span key={i} className="src"><button className={`src-b${o === i ? " is-open" : ""}`} onClick={(e) => { e.stopPropagation(); setO(o === i ? null : i); }}>{x}</button>
-      <AnimatePresence>{o === i && <motion.span className="src-p" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 2 }} transition={{ duration: 0.18 }}><b>Company health</b>{sname}<em>As of Oct 27</em></motion.span>}</AnimatePresence></span>; })}</>;
+      <AnimatePresence>{o === i && <motion.span className="src-p" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 2 }} transition={{ duration: 0.18 }}><b>Company Health</b>{sname}<em>As of Oct 27</em></motion.span>}</AnimatePresence></span>; })}</>;
 }
 const MADE_L = { sync: "the Monday sync doc", forecast: "the forecast", stall: "the report" };
 // a job, opened. The same shape for every job: what it is and who it's for, then the work (the thing being made, the steps

@@ -1,4 +1,4 @@
-// ARR movement, its own page, laid out like Company health: an open header, three tiles that open (October to date, left to
+// ARR movement, its own page, laid out like Company Health: an open header, three tiles that open (October to date, left to
 // build, the December plan), the filters, then the ledger. Under the ledger, Home's
 // own ARR chart at full width, then Total ARR and Felix ARR as their own chart. Hover reads one thing at
 // a time: a row name lights its row, any number lights its month. The chart keeps its own hover and never lights the table.

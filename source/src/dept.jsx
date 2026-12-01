@@ -1,5 +1,5 @@
 // Department page — what a lane name, an agenda row or "Open Sales" leads to.
-// Built only from parts already in the system: the Company health header, the page filters,
+// Built only from parts already in the system: the Company Health header, the page filters,
 // scoreboard-style metric cards (faint preview → live), the home open-card chart and our segment bars.
 import { Stack } from "./stack.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -17,7 +17,7 @@ import { getWho } from "./seat.js";
 const andList = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
 const REDUCED = prefersReduced();
-// each department's home: its lanes (from Company health), the people in it, and what else is its own.
+// each department's home: its lanes (from Company Health), the people in it, and what else is its own.
 // Onboarding is the Value Delivery lane (time to value, Felix activations); RevOps has no metrics connected yet, and says so
 export const DEPTS = {
   Marketing: { score: 100, lead: "Lisa owns the numbers · Paul owns PMM", lanes: ["Inbound"], people: ["lisa", "paul"] },
@@ -194,7 +194,7 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers }) {
   const words = counts.filter(([, n]) => n).map(([l, n]) => `${n} ${l.toLowerCase()}`).join(" · ");
   return (
     <div className="ch dept dhp">
-      <TopCrumbs M={M} items={[["Company health", () => go("health")], [dept]]} />
+      <TopCrumbs M={M} items={[["Company Health", () => go("health")], [dept]]} />
       <motion.header ref={headRef} className="dhp-head" style={drop(SETTLE(P.head))}>
         <div className="hello"><h1>{dept}</h1></div>
         <p className="dhp-lead">{D.lead}</p>
