@@ -45,18 +45,33 @@ export function DotTip({ x, y, title, sub, show, align = "end" }) {
     </g>
   );
 }
+// the target's label never sits on a mark. Rule: a chart's call-out text may not overlap a bar, a line or a point. It tries, in order:
+// right end above the line (the default), left end above, right end below, left end below; if every spot is taken it rises clear of
+// the tallest mark under it. `marks` are the chart's obstacles as boxes [x1, x2, top, bottom] in plot units.
+let _cv = null;
+const textW = (t, size = 11, weight = 600) => { try { _cv = _cv || document.createElement("canvas").getContext("2d"); _cv.font = `${weight} ${size}px "Instrument Sans", sans-serif`; return _cv.measureText(t).width; } catch (e) { return t.length * size * 0.58; } };
+export function placeLabel(label, y, marks, { x0, CW, top }, pad = 3) {
+  const w = textW(label), H = 12; // cap height + descender at 11px
+  const hits = (x1, ty) => marks.some(([a, b, t, bt]) => a < x1 + w + pad && b > x1 - pad && t < ty + 3 + pad && bt > ty - H + 3 - pad);
+  const spots = [[CW - w, y - 9, "end"], [x0 + 4, y - 9, "start"], [CW - w, y + 15, "end"], [x0 + 4, y + 15, "start"]];
+  for (const [x1, ty, a] of spots) if (ty - H > 0 && !hits(x1, ty)) return { x: a === "end" ? CW : x0 + 4, y: ty, anchor: a };
+  // every spot is on a mark: lift it clear of the tallest mark under the right end
+  const under = marks.filter(([a, b]) => a < CW && b > CW - w - pad), hi = under.length ? Math.min(...under.map((m) => m[2])) : y;
+  return { x: CW, y: Math.max(H, Math.min(y - 9, hi - 6)), anchor: "end" };
+}
 // dotted target drawn left → right, then its dot lands; hovering the dot says what it is
-function Target({ y, label, p, sub }) {
-  const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
+function Target({ y, label, p, sub, marks = [] }) {
+  const G = useContext(GeoCtx), { CW, x0 } = G;
   const d = win(p, 0.5, 0.85), dot = win(p, 0.8, 1);
   const [h, setH] = useState(false);
+  const L = placeLabel(label, y, [...marks, [CW - 7, CW + 1, y - 4, y + 4]], G); // the target's own dot is a mark too
   return (
     <g>
       <line x1={x0} x2={lerp(x0, CW - 4, d)} y1={y} y2={y} stroke={C.coral} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
       <circle cx={CW - 3} cy={y} r={(h ? 4.5 : 3) * dot} fill={C.coral} style={{ transition: "r .2s" }} />
       <circle cx={CW - 3} cy={y} r="10" fill="transparent" onPointerEnter={() => setH(true)} onPointerLeave={() => setH(false)} style={{ cursor: "default" }} />
       <DotTip x={CW - 3} y={y} title={label} sub={sub || "Where this month needs to land"} show={h} />
-      <text x={CW} y={y - 9} textAnchor="end" fontSize="11" fontWeight="600" fill={C.coral} opacity={dot}>{label}</text>
+      <text x={L.x} y={L.y} textAnchor={L.anchor} fontSize="11" fontWeight="600" fill={C.coral} opacity={dot}>{label}</text>
     </g>
   );
 }
@@ -131,7 +146,7 @@ export function MonthlyBars({ p, vals, lo, hi, ticks, fmt = (v) => String(v), tg
           </g>
         );
       })}
-      <Target y={Y(tgt)} label={tLabel} p={p} />
+      <Target y={Y(tgt)} label={tLabel} p={p} marks={vals.map((v, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(v), base])} />
       <Months p={p} hov={hov} />
     </svg>
     <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(vals[hov]) : 0} tip={hov == null ? {} : {
@@ -164,7 +179,7 @@ export function MonthlyLine({ p, vals, lo, hi, ticks, tgt, tLabel, color, fmt = 
       </g>
       {hov != null && <line x1={MX(hov)} x2={MX(hov)} y1={Y(vals[hov])} y2={base} stroke={color} strokeWidth="0.75" strokeDasharray="2 2" />}
       {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={(hov === i ? 4.5 : i === 5 ? 3.5 : 2.5) * (s >= 1 ? 1 : clamp((sx - x + 2) / 6))} fill={color} style={{ transition: "r .2s" }} />)}
-      <Target y={Y(tgt)} label={tLabel} p={p} />
+      <Target y={Y(tgt)} label={tLabel} p={p} marks={[...pts.map(([x, y]) => [x - 5, x + 5, y - 5, y + 5]), ...pts.slice(1).flatMap(([xb, yb], k) => { const [xa, ya] = pts[k]; return Array.from({ length: 8 }, (_, j) => { const xm = xa + ((xb - xa) * (j + 0.5)) / 8, ym = ya + ((yb - ya) * (j + 0.5)) / 8; return [xm - 3, xm + 3, ym - 2, base]; /* the striped fill under the line is a mark too */ }); })]} />
       <Months p={p} hov={hov} />
     </svg>
     <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(vals[hov]) - 6 : 0} tip={hov == null ? {} : {
