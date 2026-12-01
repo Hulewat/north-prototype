@@ -4,7 +4,7 @@
 import { Stack } from "./stack.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { C, clamp, stag, win, toMotion, useReplay, prefersReduced } from "./lib.js";
+import { C, clamp, stag, win, toMotion, useReplay, prefersReduced, setBand } from "./lib.js";
 import { Segments, GeoCtx, geo } from "./open-charts.jsx";
 import { AskButton, SyncButton } from "./actions.jsx";
 import { SETTLE, LANES, SC, TXT, status, Ring, Mini, OWNERS, metricFor, chartFor, lensesFor, FSegSmall, PageFilters, TopCrumbs, askFor, GREEN } from "./health.jsx";
@@ -13,7 +13,6 @@ import { AGENTS, AgentMark, RowHover } from "./agents.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
 import { PHOTOS } from "./photos.js";
 import { FILES, showFile, Preview, SlideThumb } from "./files.jsx";
-import { Cover } from "./covers.jsx";
 import { getWho } from "./seat.js";
 const andList = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
@@ -188,7 +187,7 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers }) {
   // the header band ends under the header (the lead and who's here included), so nothing below ever sits half in it
   const headRef = useRef(null);
   useLayoutEffect(() => { const a = headRef.current, c = a && a.closest(".content"), st = document.documentElement.style; if (!a || !c) return;
-    const set = () => st.setProperty("--band-h", `${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 28)}px`);
+    const set = () => setBand(`${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 28)}px`);
     const ro = new ResizeObserver(set); ro.observe(a); set(); addEventListener("north:chrome", set); return () => { ro.disconnect(); removeEventListener("north:chrome", set); }; }, [dept]);
   const drop = (t) => ({ opacity: t, y: -12 * (1 - t), filter: t < 1 ? `blur(${8 * (1 - t)}px)` : "none" });
   const ids = rows.flatMap((r) => [0, 1, 2, 3].map((c) => `${r}-${c}`));
@@ -313,7 +312,7 @@ export function FilesPage() {
   // the header band ends under the header, as on a team's page, so no row ever sits half in it
   const headRef = useRef(null);
   useLayoutEffect(() => { const a = headRef.current, c = a && a.closest(".content"), st = document.documentElement.style; if (!a || !c) return;
-    const set = () => st.setProperty("--band-h", `${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 28)}px`);
+    const set = () => setBand(`${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 28)}px`);
     const ro = new ResizeObserver(set); ro.observe(a); set(); addEventListener("north:chrome", set); return () => { ro.disconnect(); removeEventListener("north:chrome", set); }; }, []);
   const ico = (k) => <span className="dh-fi"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={k === "Deck" ? "M3 3.5h10v7H3zM8 10.5v2M5.5 12.5h5" : k === "Account" ? "M3 13V6.5L8 3l5 3.5V13M6.5 13V9.5h3V13" : k === "Report" ? "M3.5 12.5h9M5 10V7.5M8 10V5M11 10V8" : "M4.5 2.5h5l2 2v9h-7zM6.5 7h3M6.5 9.5h3"} /></svg></span>;

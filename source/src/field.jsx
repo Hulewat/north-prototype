@@ -18,7 +18,7 @@ import { Puppet } from "./puppet.jsx";
 import { AGENTS, AGENT_IDS, AgentMark, RowHover } from "./agents.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { status } from "./health.jsx";
-import { toMotion, C, useReplay } from "./lib.js";
+import { toMotion, C, useReplay, setBand } from "./lib.js";
 import { createPortal } from "react-dom";
 import { RealWorld } from "./realworld.jsx";
 import { DEALS, OCT, sumK, STAGES, GOAL, PROSPECTS, THREATS } from "./deals.js";
@@ -208,7 +208,7 @@ export function SamField({ M, onAsk, ask, numbers, name = "Sam", seat = "sam", b
   const band = useRef(null);
   useLayoutEffect(() => {
     const a = band.current, c = a && a.closest(".content"), st = document.documentElement.style; if (!a || !c) return;
-    const set = () => st.setProperty("--band-h", a.offsetParent === null ? "0px" : `${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 24)}px`);
+    const set = () => setBand(a.offsetParent === null ? "0px" : `${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 24)}px`);
     const ro = new ResizeObserver(set); ro.observe(a); set(); addEventListener("north:chrome", set); return () => { ro.disconnect(); removeEventListener("north:chrome", set); };
   }, []);
   const V = useDialKit("Sam · board", {
@@ -1113,7 +1113,7 @@ export function NewBusinessSpace({ M, ask, numbers, onAsk }) {
   const band = useRef(null);
   useLayoutEffect(() => {
     const a = band.current, c = a && a.closest(".content"), st = document.documentElement.style; if (!a || !c) return;
-    const set = () => st.setProperty("--band-h", `${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 24)}px`);
+    const set = () => setBand(`${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 24)}px`);
     const ro = new ResizeObserver(set); ro.observe(a); set(); addEventListener("north:chrome", set); return () => { ro.disconnect(); removeEventListener("north:chrome", set); };
   }, []);
   const convs = T.threads, waiting = convs.filter((t) => t.ask), working = [...new Set(js.filter((j) => j.st === "run").map((j) => j.ag))];

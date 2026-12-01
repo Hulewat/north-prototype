@@ -158,6 +158,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 - Animated 0→1 that (re)starts whenever `key` changes. Starts at 1 on first mount unless fromZero. — [L73](../../source/src/lib.js#L73) `export function useReplay(key, transition, { fromZero = true, delay = 0, reduced = false }`
 - Spring a number toward a target (for morphs/toggles) — [L88](../../source/src/lib.js#L88) `export function useSpringTo(target, transition) {`
 - hover with grace: moving between bars (or briefly off one) doesn't flick the tooltip off and on — it lets go only after a beat, and any new bar picked up in the meantime takes over at once — [L108](../../source/src/lib.js#L108) `export function useGraceHover(ms = 180) {`
+- the page band's height (--band-h): set on .content, the band's own element, and only when it changes. Set on <html> it made the whole document restyle every frame while a list under the header grew (Home's "N more" stalled ~200ms) — [L119](../../source/src/lib.js#L119) `export function setBand(v) { const c = document.querySelector(".content") || document.docu`
 
 ## seat.js
 

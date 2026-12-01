@@ -11,7 +11,7 @@ import { PEOPLE as TP } from "./team-talk.js";
 import { createRoot } from "react-dom/client";
 import { motion, AnimatePresence, LayoutGroup, animate as mAnimate, useMotionValue } from "motion/react";
 import { DialRoot, DialTimeline, useDialKit, useDialTimeline } from "dialkit";
-import { C, bezier, clamp, lerp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, useGraceHover } from "./lib.js";
+import { C, bezier, clamp, lerp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, useGraceHover, setBand } from "./lib.js";
 import { MonthlyBars, MonthlyLine, PaceLine, Segments, ByKind, mix, GeoCtx, geo } from "./open-charts.jsx";
 import { CompanyHealth, LANES, metricFor, SC, TXT, status, Mini, CARDS, GREEN, OFF } from "./health.jsx";
 import { useActions } from "./actions.jsx";
@@ -885,7 +885,7 @@ function BandSizer() {
     // when the progress strip is there, the band ends exactly on its bottom edge (at every width); otherwise 24 under the header
     // measured from layout, not from where the header is drawn: while Home's header slides in, the band already sits where it lands
     const below = (el) => { let y = el.offsetHeight, n = el; while (n && n !== c) { y += n.offsetTop; n = n.offsetParent; } return n === c ? y : el.getBoundingClientRect().bottom - c.getBoundingClientRect().top; };
-    const set = () => { const tk = a.querySelector(".nd-ip .tk"), b = tk ? below(tk) : below(a) + 24; st.setProperty("--band-h", `${Math.round(b)}px`); };
+    const set = () => { const tk = a.querySelector(".nd-ip .tk"), b = tk ? below(tk) : below(a) + 24; setBand(`${Math.round(b)}px`); };
     const ro = new ResizeObserver(set); ro.observe(a); const tk0 = a.querySelector(".nd-ip .tk"); tk0 && ro.observe(tk0); addEventListener("resize", set); addEventListener("north:chrome", set); set();
     const iv = setInterval(set, 400); // the strip can move without anything resizing (a row settling, a font landing): keep the edge on it
     return () => { ro.disconnect(); removeEventListener("resize", set); removeEventListener("north:chrome", set); clearInterval(iv); };

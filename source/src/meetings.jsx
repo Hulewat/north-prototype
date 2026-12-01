@@ -1,3 +1,4 @@
+import { setBand } from "./lib.js";
 // Meetings, read like the "previously on" before an episode: pick a meeting, and its latest one reads top to bottom as a
 // short memo. What it was about, in a few plain sentences; what it decided; what's happened since (people tick their own,
 // agents' work ticks itself, and anything late shows who chased it); and what's next time, with the doc or deck for it.
@@ -657,7 +658,7 @@ export function MeetingsPage({ M } = {}) {
   useEffect(() => { if (c.open) setK(c.open.m.k); }, [c.open]); // what you open in the calendar is what the list shows
   const headRef = useRef(null);
   useLayoutEffect(() => { const a = headRef.current, cc = a && a.closest(".content"), st0 = document.documentElement.style; if (!a || !cc) return;
-    const go = () => st0.setProperty("--band-h", `${Math.round(a.getBoundingClientRect().bottom - cc.getBoundingClientRect().top + 28)}px`);
+    const go = () => setBand(`${Math.round(a.getBoundingClientRect().bottom - cc.getBoundingClientRect().top + 28)}px`);
     const ro = new ResizeObserver(go); ro.observe(a); go(); addEventListener("north:chrome", go); return () => { ro.disconnect(); removeEventListener("north:chrome", go); }; }, []);
   return (
     <div className="ch dhp mg">

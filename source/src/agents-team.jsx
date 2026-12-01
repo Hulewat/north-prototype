@@ -11,6 +11,19 @@ import { AGENTS } from "./agents.jsx";
 import { TEAM_ART, TEAM_CUT } from "./team-art.js";
 import { useRoutines, RoutineSheet } from "./routines.jsx";
 import { useWho, seatOf } from "./seat.js";
+import { ProgTile } from "./work.jsx";
+
+// the cards are Work's: a job here is the same card it is in Work (its working mark beside the title, the step shimmering, its
+// ticks). A routine is the same shape with its mark standing still: it isn't running, it runs when its moment comes
+const JobTile = ({ c, onOpen }) => <ProgTile c={c} onOpen={onOpen} who={false} />;
+const LOOP = <svg width="16" height="16" viewBox="0 0 26 26" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19.5 9.5a7.5 7.5 0 0 0-13.2 1" /><path d="M6.5 16.5a7.5 7.5 0 0 0 13.2-1" /><path d="M19.8 5.8v3.9h-3.9" /><path d="M6.2 20.2v-3.9h3.9" /></svg>;
+function RoutineTile({ r, st, onOpen }) {
+  return (
+    <button type="button" className={`wk-tile wk-jt agt-tile${r.stage === "off" ? " is-off" : ""}`} aria-label={r.t} onClick={onOpen}>
+      <span className="wk-jh"><span className="wk-jm agt-loop">{LOOP}</span><b>{r.t}</b></span>
+      <span className="wk-tt"><span>{r.when}</span><small>{st}{r.last ? ` · ${r.last}` : ""}</small></span>
+    </button>);
+}
 
 // who's in each team, by the name of the character they are in the art (team-art.js has where each one stands). Roles are
 // placeholders until Seth names them
@@ -84,7 +97,7 @@ export function AgentsTeams({ M, scrollRef }) {
   const who = useWho(), seat = seatOf(who), yours = (j) => !seat || j.mine || seat.lanes.includes(j.lane);
   const mine = isAg && NA && NA.jobs ? NA.jobs().filter((j) => j.ag === k && !j.arch && !j.scale && yours(j)) : [];
   const run = mine.filter((j) => j.st === "run").sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || b.prog - a.prog), queued = mine.filter((j) => j.st === "wait").length;
-  const jobs = run.slice(0, 3).map((j) => ({ j, d: NA.detail ? NA.detail(j.id) : null }));
+  const jobs = run.slice(0, 4).map((j) => ({ j, d: NA.detail ? NA.detail(j.id) : null }));
   const count = [run.length ? `${run.length} running` : "", queued ? `${queued} queued` : ""].filter(Boolean).join(", ");
   const openJob = (e, id) => { const r = e.currentTarget.getBoundingClientRect(); NA && NA.seen && NA.seen(id); dispatchEvent(new CustomEvent("north:open-job", { detail: { id, from: { left: r.left, top: r.top, width: r.width, height: r.height } } })); };
   const toWork = () => { window.__northWorkQ = team.n; window.__northNav && window.__northNav("files"); };
@@ -112,12 +125,10 @@ export function AgentsTeams({ M, scrollRef }) {
         </div>
         <AnimatePresence mode="wait" initial={false}><motion.aside key={k} className="agt-r" {...fade(swap)}>
           <section className="agt-sec"><h6 className="agt-lb">Routines</h6>
-            {rts.length ? rts.map((r) => <button key={r.id} type="button" className="agt-rt" onClick={(e) => openRt(e, r)}>
-                <b>{r.t}</b><span>{stOf(r)}<i className="sep">·</i>{r.when}</span>{r.last && <em>{r.last}</em>}</button>)
+            {rts.length ? <div className="agt-tiles">{rts.map((r) => <RoutineTile key={r.id} r={r} st={stOf(r)} onOpen={(e) => openRt(e, r)} />)}</div>
               : <p className="agt-none">None yet. North offers one when you ask {team.n} for the same thing twice, or add one below.</p>}</section>
           <section className="agt-sec"><h6 className="agt-lb">Right now{count && <span>{count}</span>}</h6>
-            {jobs.length ? jobs.map(({ j, d }) => <button key={j.id} type="button" className="agt-job" onClick={(e) => openJob(e, j.id)}>
-                <b>{j.t}</b><span>{(d && (d.now || d.step)) || `${Math.round((j.prog || 0) * 100)}% done`}</span></button>)
+            {jobs.length ? <div className="agt-tiles">{jobs.map(({ j, d }) => <JobTile key={j.id} c={{ kind: "job", j, d, t: j.t }} onOpen={(e) => openJob(e, j.id)} />)}</div>
               : <p className="agt-none">{isAg && seat ? `Nothing of yours running. Give ${team.n} a task to start something.` : isAg ? `Nothing running. Give ${team.n} a task to start something.` : `Nothing running yet. Give ${team.n} a task to start something.`}</p>}</section>
           {isAg && <button type="button" className="agt-go" onClick={toWork}>All of {team.n}’s work, in Work<Arrow /></button>}
         </motion.aside></AnimatePresence>

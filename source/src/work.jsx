@@ -4,7 +4,7 @@
 // small chat window so the page stays in view. Every item opens where it is (showFile), a task opens on the minute it was asked.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { toMotion, clamp } from "./lib.js";
+import { toMotion, clamp, setBand } from "./lib.js";
 import { motion, AnimatePresence } from "motion/react";
 import { AGENTS, AgentMark } from "./agents.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
@@ -90,8 +90,8 @@ function Row({ f, i, me }) {
 // works. Work an agent or a teammate is doing opens in place to every step, with a way to tell them what to change; a file
 // still being made (the board deck, a draft) opens itself
 const N_TICK = 24, TOP = 3;
-const Bar = ({ pct }) => <span className="pk-pr" aria-label={`${pct}% done`}><span className="pk-bar">{Array.from({ length: N_TICK }, (_, i) => <i key={i} className={i < Math.max(1, Math.round((pct / 100) * N_TICK)) ? "is-on" : ""} />)}</span><b>{pct}%</b></span>;
-function live(c) {
+export const Bar = ({ pct }) => <span className="pk-pr" aria-label={`${pct}% done`}><span className="pk-bar">{Array.from({ length: N_TICK }, (_, i) => <i key={i} className={i < Math.max(1, Math.round((pct / 100) * N_TICK)) ? "is-on" : ""} />)}</span><b>{pct}%</b></span>;
+export function live(c) {
   if (c.kind === "job") { const A = window.__northAgents, j = (A && A.jobs && A.jobs().find((x) => x.id === c.j.id)) || c.j, d = (A && A.detail && A.detail(c.j.id)) || c.d || {}, plan = d.plan || [];
     const done = d.st === "done", k = done ? plan.length : Math.min(d.k || 0, Math.max(0, plan.length - 1));
     return { step: done ? "Done" : plan[k], pct: done ? 100 : Math.round((j.prog || 0) * 100), where: done ? "Done" : `Step ${k + 1} of ${plan.length}`, run: !done, k }; }
@@ -103,7 +103,7 @@ function ProgRow({ c, i, me, open, onOpen }) {
   useTick(c.kind !== "file");
   const L = live(c), f = c.f;
   return (
-    <motion.li className={`wk-pi${open ? " is-open" : ""}`} style={{ overflow: "hidden" }} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto", transition: { height: { duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: Math.max(0, i - TOP) * 0.03 }, opacity: { duration: 0.3, delay: Math.max(0, i - TOP) * 0.03 + 0.08 } } }}
+    <motion.li className={`wk-pi${open ? " is-open" : ""}`} style={{ overflow: "hidden" }} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto", transition: { height: { duration: 0.26, ease: [0.22, 1, 0.36, 1], delay: Math.max(0, i - TOP) * 0.012 }, opacity: { duration: 0.2, delay: Math.max(0, i - TOP) * 0.012 + 0.08 } } }}
       exit={{ opacity: 0, height: 0, transition: { height: { duration: 0.32, ease: [0.4, 0, 0.2, 1] }, opacity: { duration: 0.15 } } }}>
       <div className="wk-r" role="button" tabIndex={0} aria-expanded={c.kind !== "file" ? open : undefined}
         onClick={(e) => (c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-rp")) : onOpen())} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.click()}>
@@ -118,9 +118,16 @@ function ProgRow({ c, i, me, open, onOpen }) {
     </motion.li>);
 }
 // the same piece as a tile, for the gallery: its picture (a file's art, or the agent's work going on), then where it stands
-function ProgTile({ c, me, open, onOpen }) {
+export function ProgTile({ c, me, open, onOpen, who = true }) {
   useTick(c.kind !== "file");
   const L = live(c), f = c.f;
+  // work an agent is doing has no picture yet: no well behind it, just its working mark beside the title and the step shimmering
+  if (c.kind !== "file") return (
+    <motion.button layout {...IN} type="button" className={`wk-tile wk-jt${open ? " is-open" : ""}`} aria-label={c.t} aria-expanded={open} onClick={onOpen}>
+      <span className="wk-jh"><span className="wk-jm"><DotSphere run={L.run} stage={L.k} size={18} /></span><b>{c.t}</b></span>
+      <span className="wk-tt"><span className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</span>
+        <small className="wk-tm">{L.pct != null && <Bar pct={L.pct} />}<em>{L.where}{who && c.face ? ` · ${nameOf(c.face, me)}` : ""}</em></small></span>
+    </motion.button>);
   return (
     <motion.button layout {...IN} type="button" className={`wk-tile${open ? " is-open" : ""}`} aria-label={c.t} aria-expanded={c.kind !== "file" ? open : undefined}
       onClick={(e) => (c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-thumb")) : onOpen())}>
@@ -155,7 +162,7 @@ export function WorkPage({ M, scrollRef }) {
   // the header holds the title and, under it, the tabs, search and Create; its band ends 24px under them
   const headRef = useRef(null);
   useLayoutEffect(() => { const a = headRef.current, c = a && a.closest(".content"), st = document.documentElement.style; if (!a || !c) return;
-    const set = () => { const b = barRef.current || a; st.setProperty("--band-h", `${Math.round(b.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 24)}px`); };
+    const set = () => { const b = barRef.current || a; setBand(`${Math.round(b.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 24)}px`); };
     const ro = new ResizeObserver(set); ro.observe(a); set(); addEventListener("north:chrome", set); return () => { ro.disconnect(); removeEventListener("north:chrome", set); }; }, []);
 
   // once the controls slide under the top bar, a copy fades into it (the Home ask bar's way): tabs, search and Create stay in reach
@@ -167,6 +174,10 @@ export function WorkPage({ M, scrollRef }) {
       setInNav((v) => (v ? q > 0.35 : q > 0.55)); };
     on(); sc.addEventListener("scroll", on, { passive: true }); return () => sc.removeEventListener("scroll", on); }, []);
   const gs = useGoals(), [openP, setOpenP] = useState(null), [allP, setAllP] = useState(false);
+  // Esc puts an open piece of work away (unless something on top of it, a menu or the chat, is taking Esc)
+  useEffect(() => { if (!openP) return; const k = (e) => { if (e.key !== "Escape" || e.defaultPrevented) return; const t = document.activeElement;
+      if (document.documentElement.classList.contains("chat-open") || (t && /^(INPUT|TEXTAREA)$/.test(t.tagName))) return; setOpenP(null); };
+    addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [openP]);
   useTick(true); // jobs start and finish while you look
   const byK = Object.fromEntries(FILES.map((f) => [f.k, f]));
   const made = (T.files || []).map((f) => ({ ...f, when: f.when || "Today" })).reverse(); // what you made in a chat this session: done, newest first
@@ -233,7 +244,7 @@ export function WorkPage({ M, scrollRef }) {
               <AnimatePresence initial={false}>{openC && <motion.div key={openC.k} className="wk-x wk-xg" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
                 <div className="wk-xi"><p className="wk-xh">{openC.t}<span>{nameOf(openC.face, me)}</span></p><Peek c={openC} title={false} flat act /></div></motion.div>}</AnimatePresence></>}</Swap>
           {!needle && now.length > top && <div className="wk-sub"><button type="button" className="nd-more" onClick={() => setAllP((v) => !v)}>
-            <AnimatePresence mode="wait" initial={false}><motion.span key={allP ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.18 }}>{allP ? "Show fewer" : `${now.length - top} more in progress`}</motion.span></AnimatePresence></button></div>}
+            <AnimatePresence mode="popLayout" initial={false}><motion.span key={allP ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{allP ? "Show fewer" : `${now.length - top} more in progress`}</motion.span></AnimatePresence></button></div>}
         </section>}
         {done.length > 0 && <section className="wk-s">
           <div className="wk-sh"><h2 className="dh-sec">All {tab}</h2>{!now.length && toggle}</div>

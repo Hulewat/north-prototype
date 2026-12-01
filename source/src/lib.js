@@ -113,3 +113,7 @@ export function useGraceHover(ms = 180) {
   useEffect(() => () => clearTimeout(t.current), []);
   return [h, set];
 }
+
+// the page band's height (--band-h): set on .content, the band's own element, and only when it changes. Set on <html> it made the
+// whole document restyle every frame while a list under the header grew (Home's "N more" stalled ~200ms)
+export function setBand(v) { const c = document.querySelector(".content") || document.documentElement; if (c.__bh === v) return; c.__bh = v; c.style.setProperty("--band-h", v); }
