@@ -3101,6 +3101,12 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 .chat-shell .jw .jv-k.is-up { margin: 0 0 8px; }
 .chat-shell .jw .jv-lg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; font-size: 12px; line-height: 16px; color: var(--ink); }
 .chat-shell .jw .jv-lg span { display: inline-flex; align-items: center; gap: 7px; }
+/* the legend's keys, drawn like the marks they stand for */
+.jv-sw { display: inline-block; flex: none; }
+.jv-sw.is-area { width: 10px; height: 10px; background: repeating-linear-gradient(90deg, currentColor 0 1.5px, transparent 1.5px 3.5px); }
+.jv-sw.is-line { width: 12px; height: 1.25px; background: var(--coral); }
+.jv-sw.is-dash { width: 12px; height: 0; border-top: 1.25px dashed currentColor; }
+.jv-sw.is-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--coral); }
 .chat-shell .jw-r { margin: 0 0 12px; font-size: 14px; line-height: 22px; color: var(--ink, #2b2f34); }
 
 /* the job card's menu is North's menu (same as the chat's): white, hairline edge, soft drop, navy type, left aligned */
@@ -6453,7 +6459,7 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .agt-sec + .agt-sec { margin-top: 28px; }
 /* the section's head: its label, and on the same line the way to add one */
 .agt-sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
-.agt-sh .agt-lb { margin: 0; }
+.agt-sh .agt-lb { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); letter-spacing: 0; text-transform: none; } /* the title reads like its add button */
 .agt-add { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: -5px -8px -5px 0; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); cursor: pointer; }
 .agt-add > * { position: relative; }
 /* the North card: a paper face in the warm well; the well shows below it as the card's footer */
@@ -6474,24 +6480,53 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .agt-card2.is-off .agt-cf { opacity: .6; }
 .agt-cb .pk-pr b { display: none; } /* the ticks say how far; the step says where */
 .agt-chev { flex: none; margin-left: auto; transition: transform .3s cubic-bezier(.22,1,.36,1); } .agt-chev.is-open { transform: rotate(180deg); }
-.agt-ct > .agt-cx { display: block; overflow: hidden; white-space: normal; text-overflow: clip; }
-.agt-card2.is-open .agt-ct > span:nth-child(2) { white-space: normal; } /* open: the step in full */
-.agt-cx-in { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; }
+/* a job card is a column: its head (mark, title, the step it's on), then, open, the job itself across the whole face */
+.agt-card2[aria-expanded] .agt-cf { flex-direction: column; align-items: stretch; gap: 0; }
+.agt-cr { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.agt-ct > .agt-cs { display: block; }
+.agt-cx { display: block; overflow: hidden; cursor: default; }
+.agt-cx-in { display: flex; flex-direction: column; gap: 14px; padding-top: 14px; }
+.agt-cv { display: block; }
+.agt-cv .jw { background: none !important; }
+.agt-cv .jw-viz { margin: 0; } /* inside the card the chart keeps to the face (the card clips) */
+.agt-cv .jw { --trk: #e2e7ec; }
+.agt-cv .jw .jv { width: 100%; margin-top: 4px; } .agt-cv .jw .jv svg { display: block; overflow: visible; }
+.agt-cv .jw .jv svg.tk { width: 100%; height: 22px; }
+.agt-cv .jw .tk-off { stroke: rgba(9,53,85,.28); stroke-width: .6; }
+.agt-cv .jw .jv-k { position: relative; height: 18px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.agt-cv .jw .jv-k span { position: absolute; top: 0; white-space: nowrap; font-weight: 500; }
+.agt-cv .jw .jv-k.is-up { margin: 0 0 8px; }
+.agt-cv .jw .jv-lg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; font-size: 12px; line-height: 16px; color: var(--ink); }
+.agt-cv .jw .jv-lg span { display: inline-flex; align-items: center; gap: 7px; }
+.agt-cv .jw-r { margin: 0 0 12px; font-size: 14px; line-height: 22px; color: var(--ink, #2b2f34); }
+.agt-cv .jw-finds { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+.agt-cv .jw-finds .jw-r { margin: 0; }
+.agt-cv .jw-x { margin: 2px 0 0; padding-left: 18px; font-size: 14px; line-height: 22px; color: var(--ink, #2b2f34); }
+.agt-cv .jw .jv.is-tk { margin-top: 10px; }
+/* the steps: done ones ticked and quiet, the one it's on in navy with what it's doing inside it, the rest waiting */
+.agt-steps { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.agt-steps li { display: flex; gap: 10px; font-size: 12px; line-height: 17px; color: var(--mute); }
+.agt-steps li > i { flex: none; display: grid; place-items: center; width: 12px; height: 17px; }
+.agt-steps li.is-now > i::before, .agt-steps li.is-next > i::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.agt-steps li.is-next > i::before { opacity: .45; }
+.agt-steps li.is-now { color: var(--navy); }
+.agt-steps li > span { display: flex; flex-direction: column; min-width: 0; }
+.agt-steps em { font-style: normal; color: var(--mute); }
 .agt-cw { font-size: 12px; line-height: 17px; color: var(--ink); white-space: normal; }
 /* the talk about the job: who said it, then what they said; your lines and theirs read the same, the name tells them apart */
-.agt-talk { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.agt-talk { display: flex; flex-direction: column; gap: 8px; margin: 0 -14px; padding: 14px 14px 0; border-top: 1px solid rgba(9,53,85,.08); } /* the talk under a full-width stroke */
 .agt-msg { display: flex; flex-direction: column; gap: 1px; white-space: normal; }
 .agt-msg b { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); }
 .agt-msg > span { font-size: 12px; line-height: 17px; color: var(--ink); }
 .agt-msg.is-me > span { color: var(--mute); }
-.agt-say { display: flex; align-items: center; gap: 6px; height: 32px; margin-top: 6px; padding: 0 4px 0 10px; border-radius: 8px; background: var(--sec); cursor: text; }
+.agt-say { display: flex; align-items: center; gap: 6px; height: 32px; margin-top: -4px; padding: 0 4px 0 10px; border-radius: 8px; background: var(--sec); cursor: text; }
 .agt-say input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; line-height: 16px; color: var(--navy); outline: none; }
 .agt-say input::placeholder { color: var(--mute); }
 .agt-send { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: var(--navy); color: var(--paper); cursor: pointer; }
 .agt-more { position: relative; display: inline-flex; align-items: center; height: 32px; margin: 8px 0 0 -8px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); cursor: pointer; }
 .agt-more > * { position: relative; }
 /* the rest of the lead's work, opened in place: grouped, one line each, where it stands on the right */
-.agt-all { overflow: hidden; }
+.agt-all { overflow: hidden; } .agt-all > .agt-tiles { padding-top: 16px; } /* the tiles' own gap, above the first */
 .agt-ag { padding-top: 14px; }
 .agt-ag .agt-lb { margin-bottom: 2px; }
 .agt-ag ul { margin: 0; padding: 0; list-style: none; }

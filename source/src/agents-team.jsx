@@ -24,46 +24,60 @@ function RoutineCard({ r, st, onOpen }) {
       <span className="agt-cb"><em>{st}{r.last ? ` · ${r.last}` : ""}</em><Arrow /></span>
     </button>);
 }
-// a job opens in its own card: what it’s for, then a conversation about it with whoever’s doing it. A note goes to the job
-// (naSteer) and they answer in a line, right here; the talk stays with the job if you close it
+// a job opens in its own card, in the order you'd want it: the chart of what it's working on, its steps (done, the one it's on,
+// what's next), then the conversation about it with whoever's doing it. A question gets an answer; anything else is a note that
+// goes into the job (naSteer) and they say what they'll change. The talk stays with the job if you close it
 const TALK = {};
+const hello = (st) => st === "done" ? "Ask me anything about this, or tell me what to change and I’ll bring back a new version." : st === "run" ? "I’m still on this. Ask how it’s going, or steer it." : "This is next for me. Ask about it, or tell me what to change before I start.";
+const SD = { done: <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 6.2 5 8.5l4.5-5" /></svg> };
 function JobCard({ c, open, onToggle, lead }) {
   useTicker(700);
-  const L = live(c), d = c.d || {}, j = c.j, who = (AGENTS[j.ag] || {}).n || lead;
-  const [msgs, setMsgs] = useState(() => TALK[c.k] || []), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false);
-  const put = (m) => setMsgs((M) => (TALK[c.k] = [...M, m]));
+  const NA = window.__northAgents || {}, L = live(c), j = c.j, who = (AGENTS[j.ag] || {}).n || lead;
+  const [msgs, setMsgs] = useState(() => TALK[j.id] || [{ t: hello(j.st) }]), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false);
+  const put = (m) => setMsgs((M) => (TALK[j.id] = [...M, m]));
   const send = async () => { const t = txt.trim(); if (!t || busy) return; setTxt(""); put({ me: true, t }); setBusy(true);
-    let r = null; try { r = await window.__northAgents?.steer?.(j.id, t); } catch (e) {}
+    const q = NA.isAsk && NA.isAsk(t); let r = null;
+    try { if (q) r = await NA.ask?.(j.id, t);
+      else if (j.st === "done") { NA.rework?.(j.id, t.replace(/[.!]+$/, "")); r = `Got it. I’ll rework it with that and bring v${(j.v || 1) + 1} back here.`; }
+      else r = await NA.steer?.(j.id, t); } catch (e) {}
     put({ t: r || "Got it. I’ll work that in before I go on." }); setBusy(false); };
+  const steps = open && NA.steps ? NA.steps(j.id) : [];
+  // under the title: the step it's on while it works; otherwise where it stands, in words
+  const sub = j.st === "run" ? <LetterLight text={L.step || ""} /> : j.st === "done" ? (/^\d/.test(j.at || "") ? `Ready for you · finished at ${j.at}` : "Ready for you") : j.st === "wait" ? (j.wait || "Up next") : "Up next";
   const stop = (e) => e.stopPropagation();
+  const ease = [0.22, 1, 0.36, 1];
   return (
     <motion.div layout="position" className={`agt-card2${open ? " is-open" : ""}`} role="button" tabIndex={0} aria-expanded={open} aria-label={c.t} onClick={onToggle} onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && onToggle()}>
-      <span className="agt-cf"><span className="agt-cm"><DotSphere seed={c.k} run={L.run} stage={L.k} size={20} /></span>
-        <span className="agt-ct"><b>{c.t}</b><span>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</span>
-          <AnimatePresence initial={false}>{open && <motion.span key="x" className="agt-cx" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-            <span className="agt-cx-in" onClick={stop}>
-              {d.what && <span className="agt-cw">{d.what}</span>}
-              {msgs.length > 0 && <span className="agt-talk">{msgs.map((m, i) => <motion.span key={i} className={`agt-msg${m.me ? " is-me" : ""}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
-                <b>{m.me ? "You" : who}</b><span>{m.t}</span></motion.span>)}
-                {busy && <span className="agt-msg"><b>{who}</b><span className="agt-typing"><LetterLight text="Reading your note" /></span></span>}</span>}
-              <span className="agt-say"><input value={txt} placeholder={`Tell ${who} something about this…`} onChange={(e) => setTxt(e.target.value)}
-                onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") send(); if (e.key === "Escape") { setTxt(""); e.currentTarget.blur(); } }} />
-                <AnimatePresence initial={false}>{txt.trim() && <motion.button key="s" type="button" className="agt-send" aria-label="Send" onClick={send} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.16 }}>
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" /></svg></motion.button>}</AnimatePresence></span></span>
-          </motion.span>}</AnimatePresence></span></span>
+      <span className="agt-cf">
+        <span className="agt-cr"><span className="agt-cm"><DotSphere seed={c.k} run={L.run} stage={L.k} size={20} /></span>
+          <span className="agt-ct"><b>{c.t}</b>
+            {/* closed, the line under the title is the step it's on; open, the steps say it, so the line folds away */}
+            <AnimatePresence initial={false}>{!open && <motion.span key="s" className="agt-cs" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease }}>
+              {sub}</motion.span>}</AnimatePresence></span></span>
+        <AnimatePresence initial={false}>{open && <motion.span key="x" className="agt-cx" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease }}>
+          <span className="agt-cx-in" onClick={stop}>
+            {NA.Viz && <span className="agt-cv"><NA.Viz id={j.id} /></span>}
+            {steps.length > 0 && <ol className="agt-steps">{steps.map((x, i) => <li key={i} className={`is-${x.st}`}><i>{x.st === "done" ? SD.done : null}</i>
+              <span><span>{x.st === "now" ? <LetterLight text={x.l} /> : x.l}</span>{x.sub && <em>{x.sub}</em>}</span></li>)}</ol>}
+            <span className="agt-talk">{msgs.map((m, i) => <motion.span key={i} className={`agt-msg${m.me ? " is-me" : ""}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
+              <b>{m.me ? "You" : who}</b><span>{m.t}</span></motion.span>)}
+              {busy && <span className="agt-msg"><b>{who}</b><span><LetterLight text="Thinking it over" /></span></span>}</span>
+            <span className="agt-say"><input value={txt} placeholder={`Ask ${who}, or tell them what to change…`} onChange={(e) => setTxt(e.target.value)}
+              onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") send(); if (e.key === "Escape") { setTxt(""); e.currentTarget.blur(); } }} />
+              <AnimatePresence initial={false}>{txt.trim() && <motion.button key="s" type="button" className="agt-send" aria-label="Send" onClick={send} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.16 }}>
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" /></svg></motion.button>}</AnimatePresence></span></span>
+        </motion.span>}</AnimatePresence></span>
       <span className="agt-cb">{L.pct != null && <Bar pct={L.pct} />}<Chev open={open} /></span>
     </motion.div>);
 }
 const Chev = ({ open }) => <svg className={`agt-chev${open ? " is-open" : ""}`} width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg>;
-// all of a lead's work, opened right here (the old Agents list): what's ready for you, what's being worked, what's up next
-const GROUPS = [["Ready for you", (j) => j.st === "done"], ["Working", (j) => j.st === "run"], ["Up next", (j) => j.st === "queue" || j.st === "wait"]];
-function AllWork({ jobs, NA, onOpen }) {
+// the rest of a lead's work opens right here as the same cards (working, then ready for you, then up next), each opening in place
+const ORDER = { run: 0, done: 1, queue: 2, wait: 2 };
+function AllWork({ jobs, NA, lead, jobOpen, setJobOpen }) {
+  const js = [...jobs].sort((a, b) => (ORDER[a.st] ?? 3) - (ORDER[b.st] ?? 3));
   return (
     <motion.div className="agt-all" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
-      {GROUPS.map(([g, f]) => { const js = jobs.filter(f); if (!js.length) return null;
-        return <section key={g} className="agt-ag"><h6 className="agt-lb">{g}<span>{js.length}</span></h6><ul>{js.map((j) => { const d = NA.detail ? NA.detail(j.id) : null, plan = (d && d.plan) || [];
-          const right = j.st === "done" ? (j.at || "Today") : j.st === "run" ? `Step ${Math.min((d && d.k || 0) + 1, plan.length || 1)} of ${plan.length || 1}` : ""; // up next: the heading says it
-          return <li key={j.id}><button type="button" className="agt-ar" onClick={(e) => onOpen(e, j.id)}><b>{j.t}</b><span>{right}</span></button></li>; })}</ul></section>; })}
+      <div className="agt-tiles">{js.map((j) => <JobCard key={j.id} c={{ k: `job-${j.id}`, kind: "job", j, d: NA.detail ? NA.detail(j.id) : null, t: j.t }} lead={lead} open={jobOpen === j.id} onToggle={() => setJobOpen((o) => (o === j.id ? null : j.id))} />)}</div>
     </motion.div>);
 }
 
@@ -85,7 +99,7 @@ export const Face = ({ lk, k, size = 28 }) => { const f = ((TEAM_CUT[lk] || {}).
 
 // who's in each team, by the name of the character they are in the art (team-art.js has where each one stands). Roles are
 // placeholders until Seth names them
-const A = (k, n, d) => ({ k, n, d });
+const A = (k, n, d, lk) => ({ k, n, d, lk }); // lk: when their face is in another team's photo
 export const TEAMS = [
   { k: "riley", n: "Riley", role: "Sales", subs: [
     A("fox", "Outbound sales agent", "Prospects and books meetings"), A("goose", "Inbound sales agent", "Qualifies inbound leads"),
@@ -98,21 +112,23 @@ export const TEAMS = [
   { k: "marco", n: "Marco", role: "Marketing", subs: [
     A("bunny", "Ads agent", "Paid campaigns"), A("cat", "Email agent", "Nurture and campaigns"),
     A("bear", "Website agent", "Site pages and updates"), A("poodle", "Social agent", "Instagram, YouTube, Facebook, LinkedIn"),
-    A("duck", "Events and webinars agent", "Promotes and runs events")] },
+    A("duck", "Events and webinars agent", "Promotes and runs events"),
+    A("seo", "SEO and AI search agent", "Rankings in search and AI"), A("duck", "Partner agent", "Partnerships and affiliates", "fia"),
+    A("hippo", "Advocacy agent", "Reviews, references and proof", "fia")] },
   { k: "penny", n: "Penny", role: "Finance", subs: [
     A("alligator", "Close agent", "Month-end close and reconciliations"), A("chameleon", "Reporting agent", "Board, bank and investor reporting"),
     A("frog", "Planning agent", "Forecast, budget and model"), A("meerkat", "Billing and collections agent", "Invoices, failed payments, AR"),
     A("lemur", "Comp and spend agent", "Commissions, payouts and vendor spend")] },
   { k: "dean", n: "Dean", role: "Company brain", subs: [
-    A("hedgehog", "Product knowledge", "Product facts"), A("skunk", "Messaging", "Messaging rules"),
+    A("hedgehog", "Product knowledge agent", "Product facts"), A("skunk", "Messaging agent", "Messaging rules"),
     A("bat", "Terry", "Real estate expert"), A("cockatoo", "MAD", "Mega Agent Database"),
-    A("hyena", "Enablement", "Trains the humans")] },
+    A("hyena", "Enablement agent", "Trains the humans")] },
   { k: "orin", n: "Orin", role: "GTM", subs: [
     A("sloth", "Rex", "Research"), A("walrus", "Arthur", "Writing"),
-    A("capybara", "Designer", "Design, with Arthur"), A("quokka", "Vera", "Compliance and consistency"),
+    A("capybara", "Designer agent", "Design, with Arthur"), A("quokka", "Vera", "Compliance and consistency"),
     A("penguin", "Analytics agent", "Numbers behind the GTM work")] },
   { k: "fia", n: "Fia", role: "For customers", subs: [
-    A("kangaroo", "RevOps agent", "Systems and process"), A("cow", "Agent ops", "Runs the agents"),
+    A("kangaroo", "RevOps agent", "Systems and process"), A("cow", "Agent ops agent", "Runs the agents"),
     A("lamb", "Legal agent", "Contracts and terms"), A("duck", "Partner agent", "Partnerships and affiliates"),
     A("hippo", "Advocacy agent", "Reviews, references and proof")] },
 ];
@@ -158,7 +174,6 @@ export function AgentsTeams({ M, scrollRef }) {
   const run = mine.filter((j) => j.st === "run").sort((a, b) => (b.mine ? 1 : 0) - (a.mine ? 1 : 0) || b.prog - a.prog), queued = mine.filter((j) => j.st === "wait" || j.st === "queue").length;
   const jobs = run.slice(0, 2).map((j) => ({ j, d: NA.detail ? NA.detail(j.id) : null }));
   const count = [run.length ? `${run.length} running` : "", queued ? `${queued} queued` : ""].filter(Boolean).join(", ");
-  const openJob = (e, id) => { const r = e.currentTarget.getBoundingClientRect(); NA && NA.seen && NA.seen(id); dispatchEvent(new CustomEvent("north:open-job", { detail: { id, from: { left: r.left, top: r.top, width: r.width, height: r.height } } })); };
   const [allOn, setAllOn] = useState(false), [jobOpen, setJobOpen] = useState(null); useEffect(() => { setAllOn(false); setJobOpen(null); }, [k]);
   // Esc closes an open job card (not while you're typing in it: there Esc clears and leaves the field first)
   useEffect(() => { if (!jobOpen) return; const f = (e) => { if (e.key !== "Escape" || e.defaultPrevented || (e.target.closest && e.target.closest("input, textarea, [contenteditable]"))) return; setJobOpen(null); };
@@ -182,18 +197,18 @@ export function AgentsTeams({ M, scrollRef }) {
           <AnimatePresence mode="wait" initial={false}><motion.div key={k} className="agt-who" {...fade(swap)}>
             <h2>{team.role}: {team.n} Lead</h2>
             <p className="agt-about">{ABOUT[k]}</p>
-            <ul className="agt-resp">{team.subs.map((f) => <li key={f.k}><button type="button" className="agt-rs" onClick={() => toFig(team, f)}>
-              <Face lk={k} k={f.k} /><span><b>{f.n}</b><span>{f.d}</span></span></button></li>)}</ul>
+            <ul className="agt-resp">{team.subs.map((f) => <li key={f.n}><button type="button" className="agt-rs" onClick={() => toFig(team, f)}>
+              <Face lk={f.lk || k} k={f.k} /><span><b>{f.n}</b><span>{f.d}</span></span></button></li>)}</ul>
           </motion.div></AnimatePresence>
         </div>
         <AnimatePresence mode="wait" initial={false}><motion.aside key={k} className="agt-r" {...fade(swap)}>
           <section className="agt-sec"><div className="agt-sh"><h6 className="agt-lb">Routines</h6><button type="button" className="agt-add" onClick={addRoutine}><Plus />Add a routine</button></div>
             {rts.length ? <div className="agt-tiles">{rts.map((r) => <RoutineCard key={r.id} r={r} st={stOf(r)} onOpen={(e) => openRt(e, r)} />)}</div>
               : <p className="agt-none">None yet. North offers one when you ask {team.n} for the same thing twice.</p>}</section>
-          <section className="agt-sec"><div className="agt-sh"><h6 className="agt-lb">Right now</h6><button type="button" className="agt-add" onClick={addTask}><Plus />Add a task</button></div>
+          <section className="agt-sec"><div className="agt-sh"><h6 className="agt-lb">Tasks</h6><button type="button" className="agt-add" onClick={addTask}><Plus />Add a task</button></div>
             {jobs.length ? <div className="agt-tiles">{jobs.map(({ j, d }) => <JobCard key={j.id} c={{ k: `job-${j.id}`, kind: "job", j, d, t: j.t }} lead={team.n} open={jobOpen === j.id} onToggle={() => setJobOpen((o) => (o === j.id ? null : j.id))} />)}</div>
               : <p className="agt-none">{isAg ? `Nothing running. Add a task to start something.` : `Nothing running yet. Add a task to start something.`}</p>}
-            <AnimatePresence initial={false}>{allOn && <AllWork key="all" jobs={allJobs} NA={NA} onOpen={openJob} />}</AnimatePresence>
+            <AnimatePresence initial={false}>{allOn && <AllWork key="all" jobs={allJobs} NA={NA} lead={team.n} jobOpen={jobOpen} setJobOpen={setJobOpen} />}</AnimatePresence>
             {isAg && rest > 0 && <button type="button" className="agt-more" aria-expanded={allOn} onClick={() => setAllOn((v) => !v)}>{allOn ? "Show less" : `${rest} more`}</button>}</section>
         </motion.aside></AnimatePresence>
       </div>

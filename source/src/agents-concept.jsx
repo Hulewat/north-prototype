@@ -810,6 +810,23 @@ async function naSteer(id, note) {
 if (typeof window !== "undefined") window.__northAgents = {
   Made: (p) => <PeekMade {...p} />, steer: (id, note) => naSteer(id, note),
   JobWork: (p) => <JobWork {...p} />,
+  // a job's chart on its own, for the job card on the Agents page (the card already says the title and where it stands)
+  Viz: ({ id }) => { const j = naJobs().find((x) => x.id === id); if (!j || !rowOf(j).row) return null; const outbound = LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");
+    return <div className="stg2 is-light jw"><div className="jw-viz">{j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light />}</div></div>; },
+  // the job's steps as the card lists them: done, the one it's on (with what it's doing inside it), what's next
+  steps(id) { const j = naJobs().find((x) => x.id === id); if (!j) return [];
+    if (j.deep) { const ps = NA.ps || PROJECTS.map((p) => ({ ...p, prog: { sync: 0.55, forecast: 0.3, stall: 0.7 }[p.id], done: false })), p = ps.find((q) => q.id === j.deep);
+      if (p) return p.steps.map((x, i) => { const st = p.done || i < p.cur ? "done" : i === p.cur ? "now" : "next", acts = x.acts || [];
+        return { l: x.l, st, sub: st === "now" && acts.length ? acts[Math.min(acts.length - 1, Math.floor((p.prog || 0) * acts.length))] : null }; }); }
+    const th = (j.think || []).filter((t) => !/^Starting on /.test(t)), k = j.st === "done" ? th.length : j.st === "run" ? Math.max(1, Math.ceil((j.prog || 0) * th.length)) - 1 : -1;
+    return th.map((t, i) => ({ l: t, st: i < k ? "done" : i === k ? "now" : "next" })); },
+  // a question about a job, answered by whoever's doing it, from what the job holds (never adds facts)
+  async ask(id, q) { const j = naJobs().find((x) => x.id === id); if (!j) return null; const now = thoughtNow(j) || stepTxt(j) || "";
+    const sm = NA.sm || window.__northAgents?.sm;
+    if (sm) try { const r = await sm.json([`You are ${AG[j.ag].n}, an AI teammate at Fello, working on this job: "${j.t}". You're on: "${now}". What you've found so far: ${(j.think || []).join(" ")}`,
+      `Your manager asks: "${q}"`, `Answer in one or two short plain sentences, first person. Use only what's above; never add numbers, names or facts that aren't there.`, `Reply with JSON only: {"text": "<your answer>"}`].join("\n"), { modelTier: "quick", cache: false });
+      if (r && typeof r.text === "string" && r.text.trim()) return r.text.trim(); } catch (e) {}
+    return j.st === "done" ? "It’s done. Tell me what to change and I’ll bring back a new version." : now ? now : "I haven’t started yet. It’s next in line."; },
   // a job as the chat's thread needs it: who owns it, its lane (what questions on it are about), where it is, what came out
   job(id) { const j = naJobs().find((x) => x.id === id) || (NA.raw || []).find((x) => x.id === id); if (!j) return null;
     const nm = rowOf(j).name || "", ln = LANE_N[j.lane] || ""; // viz: the chart the work already shows, by the title a chat card would give it
@@ -1099,7 +1116,7 @@ function JobViz({ j, light }) {
       <circle cx={tx} cy={Y(pace)} r={3} fill="var(--coral)" />
       <circle cx={tx} cy={Y(now)} r={4} fill={col} />
       <circle cx={X(31) - 2} cy={Y(S.tgt)} r={3} fill="var(--coral)" />
-      <VizText x={0} y={H - 4}>Oct 1</VizText><VizText x={tx} y={H - 4} a="middle" c="var(--f2)">Today</VizText><VizText x={W} y={H - 4} a="end">Oct 31</VizText>
+      <VizText x={0} y={H - 4}>Oct 1</VizText>{tx > 40 && tx < W - 64 && <VizText x={tx} y={H - 4} a="middle" c="var(--f2)">Today</VizText>}<VizText x={W} y={H - 4} a="end">Oct 31</VizText>
     </>);
   } else if (/^win rate/i.test(name)) {
     H = 132; const cx = 66, cy = 66, ro = 58, ri = 38, sw = 13, id = `wr-${j.id}`;
@@ -1143,7 +1160,8 @@ function JobViz({ j, light }) {
         <line x1={X(val)} x2={X(val)} y1={top} y2={base} stroke={colV} strokeWidth={1.25} /><circle cx={X(val)} cy={top} r={3.5} fill={colV} />
         <VizText x={X(val) + (under ? -8 : 8)} y={top + 4} a={under ? "end" : "start"} c={colV}>{`${v} now`}</VizText>
       </motion.g>
-      <VizText x={X(ref) + (under ? 8 : -8)} y={top + 4} a={under ? "start" : "end"} c="var(--f1)">{`Ceiling ${refV}`}</VizText>
+      {(() => { const lw = (`Ceiling ${refV}`.length) * 6.4, right = under && X(ref) + 8 + lw <= W; // no room on the right (a narrow card): it sits on the left of its line
+        return <VizText x={X(ref) + (right ? 8 : -8)} y={top + 4} a={right ? "start" : "end"} c="var(--f1)">{`Ceiling ${refV}`}</VizText>; })()}
       {[0, max / 2, max].map((q) => <VizText key={q} x={q === 0 ? 0 : q === max ? W : X(q)} y={H - 2} a={q === 0 ? "start" : q === max ? "end" : "middle"}>{days ? (q === 0 ? "0 days" : `${q} days`) : fmtAs(v, q)}</VizText>)}
     </>);
   }
