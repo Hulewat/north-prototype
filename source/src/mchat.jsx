@@ -278,9 +278,63 @@ function Full({ k, c, onAsk, onClose }) {
     </motion.div>);
 }
 
+// ------------------------------------------------------------------ what needs you (Figma 310:1550)
+// The calls come as a stack of offer cards: the one to make first in front, the next two tucked under it. Its footer does it;
+// swipe it aside for "not now". Either way the next one comes forward. Below: who's working, and the take.
+const CALLS = [
+  { k: "sam", ag: "riley", t: "Approve moving Sam back to Outbound", sub: "Outbound is $443.6K behind pace. Moving Sam back closes most of it.", act: "Approve the move", did: "Approved. Sam moves back to Outbound" },
+  { k: "demo", ag: "orin", t: "Start on Sam’s demo list now?", sub: "Outbound is the biggest gap on the board and has the least work on it. Sam’s demo list is queued next.", act: "Start it", did: "Orin started on Sam’s demo list" },
+  { k: "qbr", ag: "calvin", t: "Approve QBR invites for 4 quiet renewals", sub: "11 of the 29 renewals in Jordan’s book have been touched. Calvin drafted invites for the four quiet ones.", act: "Send the invites", did: "Calvin’s QBR invites are going out" },
+];
+const DECIDE_TEXT = "You’ve got three calls to make. I’d start with “Approve moving Sam back to Outbound”: it’s about $680K by Dec 31 if Outbound gets back to pace. Five of your jobs are moving and nothing’s stuck. Two more start after that.";
+const Arrow = () => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" /></svg>;
+function Calls({ onAsk }) {
+  const [left, setLeft] = useState(CALLS), [done, setDone] = useState([]);
+  const take = (c, how) => { setLeft((L) => L.filter((x) => x.k !== c.k)); setDone((D) => [...D, { ...c, how }]); };
+  return (
+    <div className="nmc-calls">
+      <AnimatePresence initial={false}>{done.map((d) => (
+        <motion.p key={d.k} className="nmc-did" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.3, ease: EASE }}>
+          {d.how === "do" ? <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg> : <i />}
+          <span>{d.how === "do" ? d.did : `Not now: ${d.t.replace(/\?$/, "")}`}</span></motion.p>))}
+      </AnimatePresence>
+      {left.length > 0 && <div className="nmc-stack" style={{ paddingBottom: Math.min(2, left.length - 1) * 7 }}>
+        <AnimatePresence initial={false} mode="popLayout">{left.slice(0, 3).map((c, i) => (
+          <motion.div key={c.k} className={`nmc-call${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, left.length - 1) * 7 - i * 7 : undefined }}
+            initial={{ opacity: 0, top: 21, left: 24, right: 24 }} animate={{ opacity: 1, top: i * 7, left: i * 8, right: i * 8 }} exit={{ opacity: 0, x: -60, transition: { duration: 0.22 } }}
+            transition={{ type: "spring", visualDuration: 0.38, bounce: 0.12 }}
+            drag={i === 0 ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.7} onDragEnd={(e, info) => { if (Math.abs(info.offset.x) > 90) take(c, "skip"); }}>
+            <div className="nmc-call-s" onClick={() => i === 0 && onAsk(`Tell me more about: ${c.t}`)}>
+              <AgentFace ag={c.ag} size={22} /><span><b>{c.t}</b><small>{c.sub}</small></span></div>
+            <button type="button" className="nmc-call-f" tabIndex={i ? -1 : 0} onClick={() => i === 0 && take(c, "do")}><span>{c.act}</span><Arrow /></button>
+          </motion.div>))}</AnimatePresence>
+      </div>}
+      {left.length === 0 && <motion.p className="nmc-did is-all" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>That’s all three. Nothing else needs you today.</motion.p>}
+    </div>);
+}
+// who's working: their faces, one line, and it opens to what each is on (read from the agents' live jobs)
+function Moving() {
+  const [open, setOpen] = useState(false);
+  const A = (typeof window !== "undefined" && window.__northAgents) || {};
+  const jobs = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale && ["orin", "marco", "riley"].includes(j.ag));
+  const by = ["orin", "marco", "riley"].map((ag) => jobs.find((j) => j.ag === ag)).filter(Boolean);
+  if (!by.length) return null;
+  return (
+    <div className="nmc-moving">
+      <button type="button" className="nmc-mov-h" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span className="nmc-faces">{by.map((j) => <AgentFace key={j.ag} ag={j.ag} size={22} />)}</span>
+        <span>{by.map((j) => AGENTS[j.ag].n).join(", ").replace(/, ([^,]*)$/, " and $1")} are on {by.length} jobs</span>
+        <motion.svg animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25, ease: EASE }} width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5" /></motion.svg>
+      </button>
+      <AnimatePresence initial={false}>{open && <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: EASE }}>
+        {by.map((j) => <li key={j.id}><AgentFace ag={j.ag} size={18} /><span><b>{AGENTS[j.ag].n}</b> {j.t}</span></li>)}
+      </motion.ul>}</AnimatePresence>
+    </div>);
+}
+
 // ------------------------------------------------------------------ home: what should we work on
 const HOME_ROWS = [
-  { k: "need", ico: "need", l: "Waiting on you", v: "3 decisions to make", q: "What needs me?" },
+  { k: "need", ico: "need", l: "Waiting on you", v: "3 decisions to make", q: "What do I need to do?" },
   { k: "felix", ico: "up", l: "Felix ARR", v: "$12.99M", spark: "M0 14 L12 12 L24 11 L36 9 L48 6 L60 3", q: "How is Felix ARR doing?" },
   { k: "arr", ico: "up", l: "Total ARR trend", v: "$35.75M", q: "Where does ARR land this year?" },
   { k: "orin", face: "orin", l: "@Orin", v: "4 jobs running", q: "What is Orin working on?" },
@@ -326,6 +380,13 @@ function Working({ steps }) {
 function Msg({ m, onAsk, onExpand }) {
   if (m.me) return <motion.div className="nmc-you" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: EASE }}><p>{m.t}</p></motion.div>;
   if (m.working) return <Working steps={m.working} />;
+  if (m.decide) return (
+    <div className="nmc-north">
+      <motion.p className="nmc-ans" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>{DECIDE_TEXT}</motion.p>
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Calls onAsk={onAsk} /></motion.div>
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}><Moving /></motion.div>
+      <motion.button type="button" className="nmc-take" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }} onClick={() => onAsk("What's Riley's take?")}><AgentFace ag="riley" /><span>Riley has a take on the two they share.</span></motion.button>
+    </div>);
   const ph = m.k && PHONE[m.k];
   return (
     <div className="nmc-north">
@@ -352,6 +413,12 @@ export function MChat({ seed, onMenu, framed }) {
   useEffect(() => { const el = list.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }); }, [msgs]);
   const ask = (q) => {
     if (busy) return; setTxt(""); setBusy(true);
+    if (/need|waiting|decision|calls?\b|what do i (need|have) to do|to do\b/i.test(q) && !/take/i.test(q)) {
+      const id = ++SEQ; setTxt(""); setBusy(true);
+      setMsgs((M) => [...M, { id, me: true, t: q }, { id: id + 0.5, working: ["Reading what’s waiting on you", "Ranking by what it’s worth by Dec 31"] }]);
+      setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, decide: true }]); setBusy(false); }, 1600);
+      return;
+    }
     const a = answerFor(q), k = keyOf(a), fell = k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
     const scripted = !fell && !plain(q) && a && a.card && KINDS.includes(a.card.kind) && PHONE[k];
     const id = ++SEQ;
