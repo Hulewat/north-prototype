@@ -9,6 +9,7 @@ import { CAMPAIGN, useCampaignDash, setCampaign } from "./campaign.jsx";
 import { AGENTS as AG_N, SelIn } from "./agents.jsx";
 import { PEOPLE as TP } from "./team-talk.js";
 import { createRoot } from "react-dom/client";
+import { MobileApp, PhoneStage } from "./mobile.jsx";
 import { motion, AnimatePresence, LayoutGroup, animate as mAnimate, useMotionValue } from "motion/react";
 import { DialRoot, DialTimeline, useDialKit, useDialTimeline } from "dialkit";
 import { C, bezier, clamp, lerp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, useGraceHover, setBand } from "./lib.js";
@@ -2065,4 +2066,12 @@ function App() {
   );
 }
 
-createRoot(document.getElementById("root")).render(<App />);
+// a phone gets North Mobile (its own app, mobile.jsx), not the desktop squeezed; #phone shows it inside a phone on a desktop
+const viewOf = () => { const small = typeof matchMedia !== "undefined" && matchMedia("(max-width: 600px)").matches; return small ? "phone" : location.hash === "#phone" ? "frame" : "desk"; };
+function Root() {
+  const [v, setV] = useState(viewOf);
+  useEffect(() => { const f = () => setV(viewOf()); addEventListener("hashchange", f); addEventListener("resize", f); return () => { removeEventListener("hashchange", f); removeEventListener("resize", f); }; }, []);
+  useEffect(() => { document.documentElement.classList.toggle("is-mobile", v !== "desk"); }, [v]);
+  return v === "phone" ? <MobileApp /> : v === "frame" ? <PhoneStage /> : <App />;
+}
+createRoot(document.getElementById("root")).render(<Root />);
