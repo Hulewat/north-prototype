@@ -79,6 +79,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 - one weight throughout; the next step is a quiet link with an arrow that steps forward on hover — [L503](../../source/src/shell.html#L503) `.ch-north-go { display: inline-flex; align-items: center; gap: 4px; color: var(--navy); fo`
 - agenda ↔ heatmap: hovering one lights its match in the other — [L507](../../source/src/shell.html#L507) `.hm-cell, .hm-cat { transition: opacity .25s cubic-bezier(.22,1,.36,1), background .45s cu`
 - the heatmap leads the page, in a thin-line container: title + key on top, a rule, then the lanes and their squares — [L512](../../source/src/shell.html#L512) `.ch-co .ch-hm { margin-top: 40px; border: 1px solid var(--line); border-radius: 12px; padd`
+- 40 from the title to the band's edge (355), then 32 to the filters: the same as Home's band to its first card — [L516](../../source/src/shell.html#L516) `.ch-co .ch-filters { margin-top: 72px; } /* 40 from the title to the band's edge (355), th`
 - ARR card v2: number on top, chart across the full width, the two stats in a row underneath — [L537](../../source/src/shell.html#L537) `.arrc-s2 { position: relative; flex: 1; border-radius: 8.2px; display: flex; flex-directio`
 
 ### North chat
@@ -101,7 +102,9 @@ Each note: what it does, then where. Read the linked line for exact values.
 - the chat riding the sidebar as it folds or opens: its left edge and width on the sidebar's own transition (.4s, same curve) — [L883](../../source/src/shell.html#L883) `.chat-shell.side-follow { left: var(--fl) !important; width: var(--fw) !important; transit`
 - the crumbs' box spans the bar, over the docked ask field: only what's inside it takes clicks — [L887](../../source/src/shell.html#L887) `.topbar-crumbs { pointer-events: none; } .topbar-crumbs > * { pointer-events: auto; }`
 - the build-in drives colour every frame; a CSS lag on top makes each square ease on its own — [L928](../../source/src/shell.html#L928) `.hm.is-building .hm-cell, .hm.is-building .hm-cat { transition: none; } /* the build-in dr`
-- transposed: lanes across the top, their metrics down each column — [L931](../../source/src/shell.html#L931) `.hm.hm-t { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-`
+- transposed: lanes across the top, their metrics down each column — [L931](../../source/src/shell.html#L931) `.hm.hm-t { --hw: 180px; display: grid; grid-template-columns: var(--hw) repeat(5, minmax(0`
+- a lane per row: its name and score, then its five metrics across (--hw = HW in health.jsx) — [L931](../../source/src/shell.html#L931) `.hm.hm-t { --hw: 180px; display: grid; grid-template-columns: var(--hw) repeat(5, minmax(0`
+- on the values' line in the squares beside it — [L937](../../source/src/shell.html#L937) `.hm-h-bar { position: absolute; left: 0; right: 24px; bottom: 17px; display: flex; align-i`
 - hover a category: an arrow slides in after its name (it opens that lane's outcome metric) — [L944](../../source/src/shell.html#L944) `.hm-h-t { justify-content: flex-start; gap: 4px; align-items: center; }`
 - while a square is still pale, its (possibly cream) type waits — [L964](../../source/src/shell.html#L964) `.hm-cell > * { opacity: var(--txt-o, 1); } /* while a square is still pale, its (possibly `
 - accent heatmap: paper tile, a short status bar on the left edge, % behind in the status ink — [L967](../../source/src/shell.html#L967) `.hm-cell.is-accent::before { content: ""; position: absolute; left: 0; top: 14px; bottom: `
@@ -131,7 +134,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 ### the page beside a docked chat (or any narrow window): sized by the page's own width, not the screen's
 
 - the page beside a docked chat (or any narrow window): sized by the page's own width, not the screen's — [L1152](../../source/src/shell.html#L1152) `@container pg (max-width: 1120px) {`
-- heatmap: 7 lanes at ~120px each — smaller type, the % flag only on hover (the colour already says it) — [L1158](../../source/src/shell.html#L1158) `.hm-t .hm-head { padding: 10px 10px 0; }`
+- heatmap: 7 lanes at ~120px each — smaller type, the % flag only on hover (the colour already says it) — [L1158](../../source/src/shell.html#L1158) `.hm-t .hm-head { padding: 13px 16px 0 0; }`
 - Home: the "you" column keeps a readable width; the key metrics give way — [L1169](../../source/src/shell.html#L1169) `.top { grid-template-columns: minmax(0, 1fr) 248px; }`
 - the sidebar's Ask North row is where chat lives when it's closed — [L1188](../../source/src/shell.html#L1188) `.chat-open .nav-row.is-ask { background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 `
 - North's mark (wordmark + Ask North). Hover on Ask North: the spokes push out one after another and come back; the chevron lifts — [L1191](../../source/src/shell.html#L1191) `.north-logo { display: block; overflow: visible; }`

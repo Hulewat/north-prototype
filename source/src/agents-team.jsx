@@ -202,14 +202,10 @@ export function AgentsTeams({ M, scrollRef }) {
           </motion.div></AnimatePresence>
         </div>
         <AnimatePresence mode="wait" initial={false}><motion.aside key={k} className="agt-r" {...fade(swap)}>
-          <section className="agt-sec"><div className="agt-sh"><h6 className="agt-lb">Routines</h6><button type="button" className="agt-add" onClick={addRoutine}><Plus />Add a routine</button></div>
+          <section className="agt-sec"><div className="agt-sh"><h6 className="agt-lb">Their Routines</h6><button type="button" className="agt-add" onClick={addRoutine}><Plus />Add a routine</button></div>
             {rts.length ? <div className="agt-tiles">{rts.map((r) => <RoutineCard key={r.id} r={r} st={stOf(r)} onOpen={(e) => openRt(e, r)} />)}</div>
               : <p className="agt-none">None yet. North offers one when you ask {team.n} for the same thing twice.</p>}</section>
-          <section className="agt-sec"><div className="agt-sh"><h6 className="agt-lb">Tasks</h6><button type="button" className="agt-add" onClick={addTask}><Plus />Add a task</button></div>
-            {jobs.length ? <div className="agt-tiles">{jobs.map(({ j, d }) => <JobCard key={j.id} c={{ k: `job-${j.id}`, kind: "job", j, d, t: j.t }} lead={team.n} open={jobOpen === j.id} onToggle={() => setJobOpen((o) => (o === j.id ? null : j.id))} />)}</div>
-              : <p className="agt-none">{isAg ? `Nothing running. Add a task to start something.` : `Nothing running yet. Add a task to start something.`}</p>}
-            <AnimatePresence initial={false}>{allOn && <AllWork key="all" jobs={allJobs} NA={NA} lead={team.n} jobOpen={jobOpen} setJobOpen={setJobOpen} />}</AnimatePresence>
-            {isAg && rest > 0 && <button type="button" className="agt-more" aria-expanded={allOn} onClick={() => setAllOn((v) => !v)}><AnimatePresence mode="popLayout" initial={false}><motion.span key={allOn ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{allOn ? "See less" : `See ${rest} more`}</motion.span></AnimatePresence></button>}</section>
+          {/* tasks live on Work now: a lead's page is who they are and what they do on their own (their routines) */}
         </motion.aside></AnimatePresence>
       </div>
       {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <RoutineSheet key={open.id} id={open.id} from={open.from} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}

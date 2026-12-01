@@ -429,8 +429,8 @@ function HeatKey({ strength, pal = "status" }) {
     </div>
   );
 }
-const RH = 88, HH = 58, NCOL = 7, NROW = 5; // lanes across the top, each lane's five metrics down its column
-function Opened({ t, r, ci, M, onLeave, onPick }) { // r = lane (column), ci = metric (row)
+const RH = 88, HW = 180, NLANE = 7, NMET = 5; // a lane per row (its name and score in the first, HW-wide column), its five metrics across. HW matches .hm-t --hw
+function Opened({ t, r, ci, M, onLeave, onPick }) { // r = lane (row), ci = metric (column)
   const [n, v, p, s, foot, mark] = t, st = status(p), h = heat(p, M.health.heat, M.health.heatPalette);
   const T = toMotion(M.health.tileOpen);
   const inT = (d) => ({ ...toMotion(M.health.tileIn), delay: d });
@@ -438,7 +438,7 @@ function Opened({ t, r, ci, M, onLeave, onPick }) { // r = lane (column), ci = m
   const present = useIsPresent();
   return (
     <motion.div className="hm-open" data-name={n} data-lane={LANES[r] && LANES[r][0]} role="button" tabIndex={-1} aria-label={`Open ${n}: ${v}, ${s}`} onPointerLeave={onLeave} onClick={onPick}
-      style={{ left: `calc(${(r * 100) / NCOL}% - 0.5px)`, ...(ci === NROW - 1 ? { bottom: 0 } : { top: HH + ci * RH }), pointerEvents: present ? "auto" : "none", zIndex: present ? 6 : 5, background: h.none ? C.paper : h.bg, "--ink-c": h.ink, "--sub-c": h.sub, "--track": h.track, "--shade": h.shade, "--cut": h.solid || h.bg }}
+      style={{ left: `calc(${HW}px + (100% - ${HW}px) * ${ci / NMET} - 0.5px)`, ...(r === NLANE - 1 ? { bottom: 0 } : { top: r * RH }), pointerEvents: present ? "auto" : "none", zIndex: present ? 6 : 5, background: h.none ? C.paper : h.bg, "--ink-c": h.ink, "--sub-c": h.sub, "--track": h.track, "--shade": h.shade, "--cut": h.solid || h.bg }}
       initial={{ height: RH }} animate={{ height: RH * 2 }} exit={{ height: RH, opacity: 0, transition: { height: T, opacity: { duration: 0.12, delay: 0.06 } } }} transition={T}>
       <span className="hm-lab">{n}</span>
       <span className="hm-v" style={{ color: v === "—" ? C.mute : h.ink }}>{v}</span>
@@ -472,7 +472,7 @@ function Heatmap({ M, P, open, setOpen, go, link, setLink = () => {} }) {
   // are mid-way at once, so it reads as one surface filling with colour, not cards arriving one by one.
   const dist = useMemo(() => {
     const cr = (LANES.length - 1) / 2, cc = (LANES[0][3].length - 1) / 2, m = {}; let mx = 0;
-    LANES.forEach(([, , , tiles], r) => { tiles.forEach((t, c) => { const d = Math.hypot((r - cr) * 1.75, c - cc); m[`${r}-${c}`] = d; mx = Math.max(mx, d); }); m[`h-${r}`] = Math.hypot((r - cr) * 1.75, -1 - cc); });
+    LANES.forEach(([, , , tiles], r) => { tiles.forEach((t, c) => { const d = Math.hypot((c - cc) * 1.75, r - cr); m[`${r}-${c}`] = d; mx = Math.max(mx, d); }); m[`h-${r}`] = Math.hypot((-1 - cc) * 1.75, r - cr); });
     for (const k in m) m[k] = Math.min(1, m[k] / (mx || 1)); return m;
   }, []);
   // P.cells is seconds since the wave started. Each square waits (its distance × the spread), then runs its own fade.
@@ -489,7 +489,7 @@ function Heatmap({ M, P, open, setOpen, go, link, setLink = () => {} }) {
         return (
           <React.Fragment key={lane}>
             {/* lane header: name, department, and its score as a horizontal bar */}
-            <motion.div className={`hm-cat hm-head${lit(r) ? " is-lit" : ""}`} role="link" tabIndex={0} style={{ gridColumn: r + 1, gridRow: 1, opacity: q }}
+            <motion.div className={`hm-cat hm-head${lit(r) ? " is-lit" : ""}`} role="link" tabIndex={0} style={{ gridColumn: 1, gridRow: r + 1, opacity: q }}
               onPointerEnter={() => setLink({ r, from: "hm" })} aria-label={`${lane}, score ${score}. Open its outcome metric`} onClick={() => go(dept, r, 0)} onKeyDown={(e) => e.key === "Enter" && go(dept, r, 0)}>
               <span className="hm-h-t"><b>{lane}</b><svg className="hm-h-go" width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h8M7.8 3.8 11 7l-3.2 3.2" /></svg></span>
               <span className="hm-h-bar"><span className="hm-hbar" aria-hidden="true"><i className="grain" style={{ width: `${Math.min(100, score) * g}%`, background: SC[st] }} />{[25, 50, 75].map((x) => <u key={x} style={{ left: `${x}%` }} />)}</span><em style={{ color: TXT[st] }}>{score}</em></span>
@@ -502,7 +502,7 @@ function Heatmap({ M, P, open, setOpen, go, link, setLink = () => {} }) {
                     // flow in: the front reaches each square by its distance from the centre and its colour rises out of the paper
                     const k = FILL(clamp((P.cells - dist[`${r}-${c}`] * M.health.flowSpread) / Math.max(0.01, fade.duration)));
                     // fades up out of the paper: opacity and colour rise together, the type settles in over the second half
-                    return { gridColumn: r + 1, gridRow: c + 2, background: h.none ? h.bg : mix(h.bg, C.paper, (1 - k) * 0.6), "--ink-c": h.ink, "--sub-c": h.sub, ...(h.accent ? { "--acc": h.accent, "--acc-t": h.txt } : {}),
+                    return { gridColumn: c + 2, gridRow: r + 1, background: h.none ? h.bg : mix(h.bg, C.paper, (1 - k) * 0.6), "--ink-c": h.ink, "--sub-c": h.sub, ...(h.accent ? { "--acc": h.accent, "--acc-t": h.txt } : {}),
                       opacity: k, "--txt-o": win(k, 0.3, 1) };
                   })()}
                   onPointerEnter={() => { enter(r, c); setLink({ r, c, from: "hm" }); }} onFocus={() => setHov({ r, c })} onBlur={() => setHov(null)}
@@ -633,11 +633,12 @@ function HeatOpen({ r, c, W, M, onClose, go }) {
     window.addEventListener("keydown", k); document.addEventListener("pointerdown", d);
     return () => { window.removeEventListener("keydown", k); document.removeEventListener("pointerdown", d); };
   }, []);
-  // 4 squares wide × 4 rows tall, pinned to the clicked square's corner: grows right/down, or left/up when there isn't room
-  const CW = W / NCOL, NW = 5, NH = 4;
-  const col0 = Math.max(0, Math.min(r, NCOL - NW)), row0 = Math.max(0, Math.min(c, NROW - NH)); // always inside the grid; the clicked square stays under the card
-  const cell = { left: r * CW - 0.5, top: HH + (c === NROW - 1 ? c - 1 : c) * RH, width: CW + 1, height: RH * 2 };
-  const full = { left: col0 * CW - 0.5, top: HH + row0 * RH, width: NW * CW + 1, height: NH * RH };
+  // all five metric columns wide × 4 lanes tall, from the clicked square: grows across and down (up when there isn't room). The lane
+  // names stay in view beside it
+  const CW = (W - HW) / NMET, NW = NMET, NH = 4;
+  const row0 = Math.max(0, Math.min(r, NLANE - NH)); // always inside the grid; the clicked square stays under the card
+  const cell = { left: HW + c * CW - 0.5, top: (r === NLANE - 1 ? r - 1 : r) * RH, width: CW + 1, height: RH * 2 };
+  const full = { left: HW - 0.5, top: row0 * RH, width: NW * CW + 1, height: NH * RH };
   const RIGHT = 340, leftW = full.width - 2.18 - RIGHT, G = geo(Math.round(leftW - 28 - 20), 142);
   const Tx = toMotion(M.health.squareOpen), Tc = toMotion(M.health.squareClose);
   const inT = { ...toMotion(M.open.content), delay: M.health.squareDelay };
@@ -877,7 +878,6 @@ export function CompanyHealth({ M, scrollRef, replay, Tile, metrics, go = () => 
           <span className="ch-96 ch-96r"><ScoreRing score={96} p={P.rings} /></span>{/* the score in its ring, like the departments' */}
           <h1>Company Health</h1>
         </div>
-        <NorthLine go={go} />
       </motion.header>
 
       <PageFilters M={M} scrollRef={scrollRef} style={{ opacity: P.filters }} />

@@ -513,7 +513,7 @@ svg text { font-family: var(--font); }
 .ch-co .ch-hm .ch-sec-h { margin: 0 -20px 4px; height: auto; padding: 14px 20px 13px; align-items: center; border-bottom: 1px solid var(--line); }
 .hm-foot { display: flex; justify-content: flex-end; margin-top: 12px; }
 .arrc-go { text-align: left; width: 100%; transition: background .2s; } .arrc-go small { color: var(--navy); }
-.ch-co .ch-filters { margin-top: 64px; }
+.ch-co .ch-filters { margin-top: 72px; } /* 40 from the title to the band's edge (355), then 32 to the filters: the same as Home's band to its first card */
 .sgrid-arr .arr-slot { grid-column: 1 / span 3; grid-row: 1 / span 2; }
 .arrc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
 .arrc-head .arrc-ct { margin-bottom: 0; }
@@ -928,13 +928,13 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .hm.is-building .hm-cell, .hm.is-building .hm-cat { transition: none; } /* the build-in drives colour every frame; a CSS lag on top makes each square ease on its own */
 .hm-col { display: none; }
 /* transposed: lanes across the top, their metrics down each column */
-.hm.hm-t { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: 58px repeat(5, 88px); }
-.hm-t .hm-head { position: relative; display: flex; flex-direction: column; padding: 10px 14px 0; box-shadow: none; background: none; }
+.hm.hm-t { --hw: 180px; display: grid; grid-template-columns: var(--hw) repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(7, 88px); } /* a lane per row: its name and score, then its five metrics across (--hw = HW in health.jsx) */
+.hm-t .hm-head { position: relative; display: flex; flex-direction: column; padding: 13px 24px 0 0; box-shadow: none; background: none; }
 .hm-h-t { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .hm-h-t b { font-size: 13.5px; line-height: 19px; font-weight: 500; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hm-h-t em { font-style: normal; font-size: 13.5px; line-height: 19px; font-weight: 500; }
 .hm-head small { font-size: 12px; line-height: 15px; color: var(--ink); }
-.hm-h-bar { position: absolute; left: 14px; right: 14px; bottom: 10px; display: flex; align-items: center; gap: 8px; }
+.hm-h-bar { position: absolute; left: 0; right: 24px; bottom: 17px; display: flex; align-items: center; gap: 8px; } /* on the values' line in the squares beside it */
 .hm-h-bar em { font-style: normal; font-size: 14px; line-height: 17px; font-weight: 600; min-width: 22px; text-align: right; }
 .hm-hbar { position: relative; flex: 1; height: 5px; border-radius: 1.5px; background: var(--well); overflow: hidden; }
 .hm-hbar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px 0 0 2px; }
@@ -979,7 +979,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .hm-v { position: absolute; left: 14px; top: 52px; font-size: 24px; line-height: 29px; font-weight: 500; letter-spacing: -0.02em; white-space: nowrap; }
 .hm-flag { position: absolute; right: 14px; top: 61px; font-size: 12px; line-height: 15px; font-weight: 600; white-space: nowrap; }
 .hm-flag.is-none { font-weight: 400; }
-.hm-open { position: absolute; width: calc(100% / 7 + 1px); background: var(--paper); color: var(--ink-c, var(--navy)); overflow: hidden; cursor: pointer; box-shadow: 0 10px 28px -8px rgba(9,53,85,.28), 0 2px 6px rgba(9,53,85,.08); }
+.hm-open { position: absolute; width: calc((100% - var(--hw, 180px)) / 5 + 1px); background: var(--paper); color: var(--ink-c, var(--navy)); overflow: hidden; cursor: pointer; box-shadow: 0 10px 28px -8px rgba(9,53,85,.28), 0 2px 6px rgba(9,53,85,.08); }
 .hm-open::after { content: none; }
 .hm-open .hm-lab { color: var(--sub-c, var(--ink)); }
 .ho-pct { position: absolute; left: 14px; top: 90px; font-size: 13.12px; line-height: 16px; font-weight: 600; white-space: nowrap; }
@@ -1155,8 +1155,8 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
   .fseg button { padding: 0 7px; }
   .fpick { padding: 0 6px 0 8px; gap: 5px; }
   /* heatmap: 7 lanes at ~120px each — smaller type, the % flag only on hover (the colour already says it) */
-  .hm-t .hm-head { padding: 10px 10px 0; }
-  .hm-h-bar { left: 10px; right: 10px; }
+  .hm-t .hm-head { padding: 13px 16px 0 0; }
+  .hm-h-bar { left: 0; right: 16px; }
   .hm-h-t b { font-size: 13px; }
   .hm-cell .hm-lab, .hm-cell .hm-v { left: 11px; }
   .hm-lab { right: 10px; font-size: 12px; line-height: 15px; }
