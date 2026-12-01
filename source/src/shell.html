@@ -7160,6 +7160,53 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mh-under.is-2 { z-index: 0; left: 16px; right: 16px; top: 18px; height: 48px; border-radius: 7.28px; } /* 321 × 48 at x36 y437 */
 .mh-less { margin-top: 16px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
+/* Home (mhome.jsx): Figma 258:1218 — header band, sections on a 20px gutter, the North button floating at the bottom */
+.mx-view { position: absolute; inset: 0; }
+.mhm { position: absolute; inset: 0; overflow: hidden; background: var(--paper, #fefbf9); color: var(--navy); }
+.mhm-s { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 112px 20px 128px; display: flex; flex-direction: column; gap: 40px; scrollbar-width: none; }
+.mhm-s::-webkit-scrollbar { display: none; }
+.mhm-s > *, .nmc-list > * { flex: none; } /* a scrolling column never squeezes its cards */
+.mhm-band { position: absolute; z-index: 20; left: 0; right: 0; top: 0; height: 120px; pointer-events: none;
+  background: linear-gradient(180deg, #e9eef2 0, #f3f5f7 52px, rgba(250,250,250,.75) 84px, rgba(254,251,249,0) 120px); }
+.mhm-top { top: 13px; }
+.is-framed .mhm-top { top: 13px; }
+.mhm-sec { display: flex; flex-direction: column; gap: 14px; }
+.mhm-h h3 { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; letter-spacing: -.005em; }
+.mhm-h p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: #8a8a8a; }
+.nmc-subline { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: #8a8a8a; }
+.nmc-arr { position: relative; margin-top: 4px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.nmc-arr svg { display: block; overflow: visible; }
+.nmc-full .nmc-arr { margin-top: 16px; }
+.mhm-arr .nmc-surf { padding-bottom: 12px; }
+.mhm-arr-f { min-height: 0; padding-top: 22px; padding-bottom: 15px; }
+.mhm-arr-f > span { font-size: 12px; line-height: 16px; color: #545454; padding-right: 8px; }
+/* the four key numbers, 2 × 2, each a small card in the same build */
+.mhm-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.mhm-key, .mhm-goal { display: flex; flex-direction: column; padding: 1px; border: 0; border-radius: 8px; background: var(--shell, #ededed); overflow: hidden; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
+.mhm-key-s, .mhm-goal-s { position: relative; z-index: 1; display: flex; flex-direction: column; border-radius: 7px; background: #fefbf9; }
+.mhm-key-s { padding: 14px 14px 16px; gap: 6px; }
+.mhm-key-s > span { font-size: 13px; line-height: 18px; color: #545454; }
+.mhm-key-s b { font-size: 26px; line-height: 30px; font-weight: 400; letter-spacing: -.02em; }
+.mhm-key-f, .mhm-goal-f { margin-top: -7px; padding: 16px 14px 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; color: #545454;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
+.mhm-key-f span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mhm-key-f em, .mhm-goal-f em { flex: none; font-style: normal; font-weight: 600; color: var(--navy); }
+/* a goal (Figma 178:960) */
+.mhm-goals { display: flex; flex-direction: column; gap: 12px; }
+.mhm-goal-s { padding: 17px 17px 16px; }
+.mhm-goal-l { font-size: 14.2px; line-height: 17px; font-weight: 500; color: #545454; text-decoration: underline; text-decoration-color: rgba(84,84,84,.35); text-underline-offset: 3px; }
+.mhm-goal-s b { margin-top: 12px; font-size: 40px; line-height: 44px; font-weight: 400; letter-spacing: -.03em; }
+.mhm-bar { position: relative; margin-top: 18px; height: 15px; border-radius: 2.2px; background: #e6e4e1; }
+.mhm-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2.2px 0 0 2.2px; }
+.mhm-q { position: absolute; top: -5.5px; width: 1px; height: 26px; background: #fefbf9; }
+.mhm-pace { position: absolute; top: 0; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: #ff725c; box-shadow: 0 0 0 2px #fefbf9; }
+.mhm-goal-f { padding: 16px 17px 9px; }
+.mhm-goal-f span { min-width: 0; }
+/* the North button (Figma North button 237:1137) */
+.mhm-north { position: absolute; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); width: 64px; height: 64px; margin-left: -32px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+  border: .5px solid rgba(9,53,85,.1); background: linear-gradient(180deg, #fff, #e5ebf0); box-shadow: 0 1px 2px rgba(9,53,85,.1), 0 10px 24px rgba(9,53,85,.12); }
+.is-framed .mhm-north { bottom: 34px; }
+
 /* a decision's two answers, as the question sheet's rows: number key, what you do, what it gets; tap = do it */
 .nmc-answers { display: flex; flex-direction: column; margin: 4px -20px 0; border-top: 1px solid var(--line); }
 .nmc-answer { display: flex; align-items: flex-start; gap: 12px; padding: 14px 20px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }

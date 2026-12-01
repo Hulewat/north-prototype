@@ -13,6 +13,7 @@ import { AGENTS, Orb } from "./agents.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
 import { PHOTOS } from "./photos.js";
+import { arrData, MONTHS } from "./arr-data.js";
 
 const NAVY = "#093555", CORAL = "#ff725c", EASE = [0.22, 1, 0.36, 1];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -30,6 +31,7 @@ const PHONE = {
   outbound: { act: "Add to Monday’s agenda", take: ["riley", "Riley has a take on what moving an SDR costs."] },
   year: { act: "Run the scenario", take: ["calvin", "Calvin has a take on the churn risk in it."] },
   lanes: { act: "Add to Monday sync", take: ["riley", "Riley has a take on what the gap costs."] },
+  arr: { act: "Run the scenario" },
   nrr: { act: "Draft the invites", take: ["calvin", "Calvin has a take on which one renews first."] },
 };
 const KINDS = ["trend", "ticks", "radial"];
@@ -110,7 +112,7 @@ function Foot({ k, onAct, className = "nmc-foot" }) {
       </div>);
 }
 
-const Plot = ({ c, onAsk, full }) => c.kind === "trend" ? <Trend c={c} onAsk={onAsk} full={full} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} full={full} /> : <Ring c={c} onAsk={onAsk} />;
+const Plot = ({ c, onAsk, full }) => c.kind === "viz" && c.viz === "arr" ? <ArrBars c={c} onAsk={onAsk} full={full} /> : c.kind === "trend" ? <Trend c={c} onAsk={onAsk} full={full} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} full={full} /> : <Ring c={c} onAsk={onAsk} />;
 
 // the number and its callout, unboxed, on the number's baseline (Figma 293:1568)
 const Big = ({ c, full }) => (
@@ -254,6 +256,37 @@ function Ring({ c, onAsk }) {
 // does (16px into the clip), and clipped to the card's rect with its 8px corners
 const box = (r) => r ? { top: r.t, left: r.l, width: r.w, height: r.h, borderRadius: 8 } : { top: 28, left: 0, width: "100%", height: "100%", borderRadius: 0, opacity: 0 };
 const inner = (r) => r ? { top: -58, left: -r.l, opacity: 0 } : { top: 0, left: 0, opacity: 0 }; // the content dissolves into the card underneath as the box lands on it
+// ------------------------------------------------------------------ ARR movement (Figma 258:1218, Home v2: charts re-cut for phone)
+// Ending ARR by month, June to December, from the same numbers as desktop (arr-data.js): closed months navy, October to date
+// lighter, November and December the plan path, dotted. The plan line in coral. Drag across it to read any month.
+export function ArrBars({ c, onAsk, full }) {
+  const A = arrData("all", "2026"), from = 5, idx = [5, 6, 7, 8, 9, 10, 11], NOW = 9;
+  const W = full ? 353 : 317, H = full ? 240 : 218, L = 38, B = 24, T = 22, lo = 20, hi = 41.5, plan = A.end[11];
+  const slot = (W - L) / idx.length, bw = Math.min(24, slot * 0.56), yOf = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const p = usePlay(1000, 200);
+  const s = useScrub(idx.length, (e, r) => clamp(Math.floor((((e.clientX - r.left) / r.width) * W - L) / slot), 0, idx.length - 1));
+  const r = s.reading, xOf = (k) => L + slot * k + slot / 2;
+  const lab = (k) => { const m = idx[k], v = A.end[m]; return m < NOW ? `${MONTHS[m]} · $${v.toFixed(2)}M` : m === NOW ? `Oct so far · $${v.toFixed(2)}M` : `${MONTHS[m]} plan · $${v.toFixed(2)}M`; };
+  return (
+    <div className="nmc-plotwrap">
+      <div className={`nmc-big${full ? " is-full" : ""}`}><b>${A.end[NOW].toFixed(2)}M</b></div>
+      <p className="nmc-subline">October so far</p>
+      <div className="nmc-arr" {...s.bind} style={{ height: H }}>
+        <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-label="Ending ARR by month">
+          {[20, 30].map((v) => <g key={v}><text x="0" y={yOf(v) + 4} fontSize="12" fill="#8a8a8a">${v}M</text><rect x={L} y={yOf(v)} width={W - L} height="1" fill="#efedea" /></g>)}
+          <rect x={L} y={yOf(plan)} width={W - L} height="1" fill="none" stroke="#ff725c" strokeWidth="1" strokeDasharray="2 3" />
+          <text x={L} y={yOf(plan) - 7} fontSize="12" fontWeight="500" fill="#ff725c">Plan ${plan.toFixed(2)}M</text>
+          {idx.map((m, k) => { const g = st(p, k, idx.length, 0.5), h = (yOf(lo) - yOf(A.end[m])) * g, x = xOf(k) - bw / 2, y = yOf(lo) - h, on = r === k, dim = r != null && !on;
+            return m > NOW
+              ? <rect key={m} x={x + 0.5} y={y + 0.5} width={bw - 1} height={Math.max(0, h - 1)} rx="2" fill="none" stroke={on ? NAVY : "#7d9cb3"} strokeDasharray="2 2" opacity={dim ? 0.4 : 1} />
+              : <rect key={m} x={x} y={y} width={bw} height={h} rx="2" fill={on ? NAVY : m === NOW ? "#7d9cb3" : "#1d4b72"} opacity={dim ? 0.4 : 1} style={{ transition: "opacity .15s" }} />; })}
+          {idx.map((m, k) => <text key={"l" + m} x={xOf(k)} y={H - 6} fontSize="13" textAnchor="middle" fontWeight={m === NOW ? 600 : 400} fill={m === NOW ? NAVY : "#8a8a8a"}>{MONTHS[m]}</text>)}
+        </svg>
+        {r != null && <Flag x={xOf(r)} W={W} tone="read" text={lab(r)} ask={s.held != null} onAsk={() => onAsk(`ARR movement · ${lab(r)}`)} />}
+      </div>
+    </div>);
+}
+
 // ------------------------------------------------------------------ full screen (Figma 306:1526)
 // The card opened to the whole screen: × stays put top right over a short paper fade, the chart at full width with its axis,
 // the numbers behind it in a 2 × 2 grid, then the rows they came from; the footer pins to the bottom under a fade.
@@ -263,8 +296,9 @@ const FULL = {
   year: { rowsTitle: "The three levers", val: 2 },
   lanes: { rowsTitle: "Sales lanes", val: 4, detail: (r) => `${r[1]} · ${r[2]} of ${r[3]} pace` },
   nrr: { rowsTitle: "The quiet four", val: 2, detail: (r) => `Renews ${r[1]} · last touch ${r[3]}` },
+  arr: { rowsTitle: "By month", val: 2, detail: (r) => `${r[1]} ending · ${r[3]} against the plan path` },
 };
-function Full({ k, c, onAsk, onClose, rect }) {
+export function Full({ k, c, onAsk, onClose, rect }) {
   const m = c.more || {}, f = FULL[k] || { rowsTitle: "Behind it", val: m.cols ? m.cols.length - 1 : 1 };
   useEffect(() => { const e = (ev) => { if (ev.key === "Escape") onClose(); }; addEventListener("keydown", e); return () => removeEventListener("keydown", e); }, []);
   return (
@@ -306,7 +340,7 @@ const useDone = () => { const [, t] = useState(0); useEffect(() => { const f = (
 const decideText = () => { const D = DECISIONS(), first = D[0], A = (typeof window !== "undefined" && window.__northAgents) || {}, run = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale).length;
   return `${D.length} calls are waiting on you. I’d start with ${nameOf(first.who)}’s: ${first.t.charAt(0).toLowerCase() + first.t.slice(1)}. ${first.stake.replace(/ \(sample\)/, "")}.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`; };
 const Arrow = () => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" /></svg>;
-function Calls({ onOpen }) {
+export function Calls({ onOpen }) {
   const done = useDone();
   const [order, setOrder] = useState(() => DECISIONS().map((m) => m.k));
   const all = DECISIONS(), left = order.map((k) => all.find((m) => m.k === k)).filter((m) => m && !done.did[m.k] && !done.aside[m.k]);
@@ -544,7 +578,7 @@ export function MChat({ seed, onMenu, framed }) {
     setMsgs((M) => [...M.map((x) => (x === m ? { ...x, took: true } : x)), { id, agent: ag, k: m.k, typing: true }]);
     setTimeout(() => setMsgs((M) => M.map((x) => (x.id === id ? { ...x, typing: false } : x))), 1100); };
   const openDecision = (m) => { const id = ++SEQ; setMsgs((M) => [...M, { id: id + 0.7, dec: m.k }]); }; // no bubble: the title would say it twice
-  useEffect(() => { if (seed && seed.text) ask(seed.text); }, []);
+  useEffect(() => { if (seed && seed.text) ask(seed.text); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
       <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>

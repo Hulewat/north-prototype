@@ -7,21 +7,23 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
 import { MChat, CHATS } from "./mchat.jsx";
+import { MHome } from "./mhome.jsx";
 import { NorthLogo } from "./marks.jsx";
 
 const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 
 export function MobileApp({ framed }) {
-  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false);
+  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState("home"); // Home first, as on desktop
   const p = useMotionValue(0), root = useRef(null), g = useRef(null);
   const back = { scale: useTransform(p, [0, 1], [1, 0.94]), x: useTransform(p, [0, 1], [0, 22]), blur: useTransform(p, (v) => `blur(${(v * 3.5).toFixed(2)}px)`), r: useTransform(p, [0, 1], [0, 28]) };
   const SPRING = { type: "spring", visualDuration: 0.38, bounce: 0.04 };
   const show = () => { setMenu(true); animate(p, 1, SPRING); };
   const hide = () => animate(p, 0, { ...SPRING, onComplete: () => setMenu(false) });
-  const open = (s) => { setSeed(s); setN((v) => v + 1); hide(); };
+  const open = (s) => { setSeed(s); setN((v) => v + 1); setView("chat"); hide(); };
+  const home = () => { setView("home"); hide(); };
   // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
   const W = () => (root.current ? root.current.offsetWidth - 52 : 341);
-  const down = (e) => { if (e.target.closest(".nmc-dcard, .mh-front, .nmc-trend, .nmc-ticks, .nmc-ring, .nmc-bar, .nmc-full, .mm-page")) return;
+  const down = (e) => { if (e.target.closest(".nmc-dcard, .mh-front, .nmc-trend, .nmc-ticks, .nmc-ring, .nmc-arr, .nmc-bar, .nmc-full, .mm-page")) return;
     g.current = { x: e.clientX, y: e.clientY, p0: p.get(), on: false, id: e.pointerId, t: e.timeStamp, lx: e.clientX }; };
   const move = (e) => { const G = g.current; if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x, dy = e.clientY - G.y;
     if (!G.on) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.4) { if (Math.abs(dy) > 12) g.current = null; return; }
@@ -33,9 +35,15 @@ export function MobileApp({ framed }) {
     <div className={`mx${framed ? " is-framed" : ""}`} ref={root} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {/* as the menu comes in, the screen behind steps back: a touch smaller, nudged right, softly blurred — all on the same thumb */}
       <motion.div className="mx-back" style={{ scale: back.scale, x: back.x, filter: back.blur, borderRadius: back.r }}>
-        <MChat key={n} seed={seed} framed={framed} onMenu={show} />
+        <AnimatePresence initial={false} mode="popLayout">
+          {view === "home"
+            ? <motion.div key="home" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+                <MHome onMenu={show} onAsk={(q) => open({ text: q })} onDecision={(k) => open({ dec: k })} onNorth={() => open({})} /></motion.div>
+            : <motion.div key={"c" + n} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+                <MChat seed={seed} framed={framed} onMenu={show} /></motion.div>}
+        </AnimatePresence>
       </motion.div>
-      {menu && <Menu p={p} onClose={hide} open={open} />}
+      {menu && <Menu p={p} onClose={hide} open={open} home={home} />}
       {framed && <i className="mx-home" aria-hidden="true" />}
     </div>
   );
@@ -63,7 +71,7 @@ const PINNED = [["ticks", "Path to $40M", "Can we still get to $40M?"], ["trend"
 const EARLIER = [["Outbound behind pace", "Why is Outbound behind?"], ["Where Sales is behind", "Is the rest of Sales behind too?"], ["Path to $40M", "Can we still get to $40M?"], ["NRR dip in SMB", "Why did NRR dip for small accounts?"], ["Q4 hiring plan", "Do we have the headcount to hit Q4?"]];
 const TickIco = () => <svg width="16" height="16" viewBox="0 0 16 16" fill={NAVY} aria-hidden="true"><rect x="2.5" y="4" width="1.4" height="8" rx=".4" /><rect x="5.2" y="4" width="1.4" height="8" rx=".4" /><rect x="7.9" y="4" width="1.4" height="8" rx=".4" /><rect x="10.6" y="4" width="1.4" height="8" rx=".4" opacity=".35" /></svg>;
 
-function Menu({ p, onClose, open }) {
+function Menu({ p, onClose, open, home }) {
   const [more, setMore] = useState(false), [, tick] = useState(0);
   useEffect(() => { const f = () => tick((v) => v + 1); CHATS.on.add(f); const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => { CHATS.on.delete(f); removeEventListener("keydown", k); }; }, []);
   const mine = CHATS.list.filter((c) => c.title);
@@ -75,7 +83,7 @@ function Menu({ p, onClose, open }) {
       <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
       <div className="mm-s">
         <ul className="mm-top">
-          <li style={st()}><button type="button" onClick={() => open(null)}><Ico k="home" size={20} sw={1.2} /><span>Home</span></button></li>
+          <li style={st()}><button type="button" onClick={home}><Ico k="home" size={20} sw={1.2} /><span>Home</span></button></li>
           <li style={st()}><button type="button" onClick={() => open({})}><NorthLogo size={20} /><span>Ask</span></button></li>
           <li style={st()}><button type="button" onClick={() => ask("What’s ready in Work?")}><Ico k="work" size={20} sw={1.2} /><span>Work</span></button></li>
           <li style={st()}><button type="button" onClick={() => setMore(true)}><Ico k="more" size={20} sw={1.2} /><span>More</span>
