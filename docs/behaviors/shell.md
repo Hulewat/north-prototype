@@ -154,6 +154,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 - closing measures the card again, so the box folds back into where it is now, not where it was — [L2068](../../source/src/App.jsx#L2068) `<AnimatePresence custom={arrBack}>{arrOv && <ArrOverlay key="ao" M={M} focus={arrOv.focus}`
 - the loader, big, to tune against: only while the dials are open and "Show a big one to tune" is on — [L2072](../../source/src/App.jsx#L2072) `<LoaderSpecimen on={LD.think && LD.think.preview} />`
 - a phone gets North Mobile (its own app, mobile.jsx), not the desktop squeezed; #phone shows it inside a phone on a desktop — [L2080](../../source/src/App.jsx#L2080) `const viewOf = () => { const small = typeof matchMedia !== "undefined" && matchMedia("(max`
+- North Mobile's Home reads the same key metrics and board as desktop Home (used at render time, after this module has run) — [L2090](../../source/src/App.jsx#L2090) `export { METRICS, DOC_BOARD };`
 
 ## hover.js
 

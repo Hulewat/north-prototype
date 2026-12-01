@@ -256,34 +256,37 @@ function Ring({ c, onAsk }) {
 // does (16px into the clip), and clipped to the card's rect with its 8px corners
 const box = (r) => r ? { top: r.t, left: r.l, width: r.w, height: r.h, borderRadius: 8 } : { top: 28, left: 0, width: "100%", height: "100%", borderRadius: 0, opacity: 0 };
 const inner = (r) => r ? { top: -58, left: -r.l, opacity: 0 } : { top: 0, left: 0, opacity: 0 }; // the content dissolves into the card underneath as the box lands on it
-// ------------------------------------------------------------------ ARR movement (Figma 258:1218, Home v2: charts re-cut for phone)
-// Ending ARR by month, June to December, from the same numbers as desktop (arr-data.js): closed months navy, October to date
-// lighter, November and December the plan path, dotted. The plan line in coral. Drag across it to read any month.
+// ------------------------------------------------------------------ ARR movement (Figma 176:958, Home)
+// Ending ARR by month, the whole year, from desktop's numbers (arr-data.js): closed months navy, October to date lighter,
+// November and December the plan, dotted. The plan line dotted coral with its label; $5M gridlines. Built to the frame's
+// geometry (317 × 200 plot: $20M on y178, 7.6px per $1M, bars 13.7 wide on a 22.9 pitch from x46.6). Drag to read a month.
 export function ArrBars({ c, onAsk, full }) {
-  const A = arrData("all", "2026"), from = 5, idx = [5, 6, 7, 8, 9, 10, 11], NOW = 9;
-  const W = full ? 353 : 317, H = full ? 240 : 218, L = 38, B = 24, T = 22, lo = 20, hi = 41.5, plan = A.end[11];
-  const slot = (W - L) / idx.length, bw = Math.min(24, slot * 0.56), yOf = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+  const A = arrData("all", "2026"), NOW = 9, plan = A.end[11];
+  const k = full ? 353 / 317 : 1, W = 317 * k, H = 200, base = 178, ppm = 7.6, x0 = 46.6 * k, pitch = 22.9 * k, bw = 13.7 * k, L = 40 * k;
+  const yOf = (v) => base - (v - 20) * ppm;
   const p = usePlay(1000, 200);
-  const s = useScrub(idx.length, (e, r) => clamp(Math.floor((((e.clientX - r.left) / r.width) * W - L) / slot), 0, idx.length - 1));
-  const r = s.reading, xOf = (k) => L + slot * k + slot / 2;
-  const lab = (k) => { const m = idx[k], v = A.end[m]; return m < NOW ? `${MONTHS[m]} · $${v.toFixed(2)}M` : m === NOW ? `Oct so far · $${v.toFixed(2)}M` : `${MONTHS[m]} plan · $${v.toFixed(2)}M`; };
+  const s = useScrub(12, (e, r) => clamp(Math.floor((((e.clientX - r.left) / r.width) * W - x0 + (pitch - bw) / 2) / pitch), 0, 11));
+  const r = s.reading, xOf = (i) => x0 + i * pitch + bw / 2;
+  const lab = (i) => { const v = A.end[i]; return i < NOW ? `${MONTHS[i]} · $${v.toFixed(2)}M` : i === NOW ? `Oct so far · $${v.toFixed(2)}M` : `${MONTHS[i]} plan · $${v.toFixed(2)}M`; };
   return (
-    <div className="nmc-plotwrap">
-      <div className={`nmc-big${full ? " is-full" : ""}`}><b>${A.end[NOW].toFixed(2)}M</b></div>
-      <p className="nmc-subline">October so far</p>
+    <div className="nmc-plotwrap is-arr">
+      <div className={`nmc-big is-arr${full ? " is-full" : ""}`}><b>${A.end[NOW].toFixed(2)}M</b></div>
       <div className="nmc-arr" {...s.bind} style={{ height: H }}>
         <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-label="Ending ARR by month">
-          {[20, 30].map((v) => <g key={v}><text x="0" y={yOf(v) + 4} fontSize="12" fill="#8a8a8a">${v}M</text><rect x={L} y={yOf(v)} width={W - L} height="1" fill="#efedea" /></g>)}
-          <rect x={L} y={yOf(plan)} width={W - L} height="1" fill="none" stroke="#ff725c" strokeWidth="1" strokeDasharray="2 3" />
-          <text x={L} y={yOf(plan) - 7} fontSize="12" fontWeight="500" fill="#ff725c">Plan ${plan.toFixed(2)}M</text>
-          {idx.map((m, k) => { const g = st(p, k, idx.length, 0.5), h = (yOf(lo) - yOf(A.end[m])) * g, x = xOf(k) - bw / 2, y = yOf(lo) - h, on = r === k, dim = r != null && !on;
-            return m > NOW
-              ? <rect key={m} x={x + 0.5} y={y + 0.5} width={bw - 1} height={Math.max(0, h - 1)} rx="2" fill="none" stroke={on ? NAVY : "#7d9cb3"} strokeDasharray="2 2" opacity={dim ? 0.4 : 1} />
-              : <rect key={m} x={x} y={y} width={bw} height={h} rx="2" fill={on ? NAVY : m === NOW ? "#7d9cb3" : "#1d4b72"} opacity={dim ? 0.4 : 1} style={{ transition: "opacity .15s" }} />; })}
-          {idx.map((m, k) => <text key={"l" + m} x={xOf(k)} y={H - 6} fontSize="13" textAnchor="middle" fontWeight={m === NOW ? 600 : 400} fill={m === NOW ? NAVY : "#8a8a8a"}>{MONTHS[m]}</text>)}
+          {[25, 30, 35, 40].map((v) => <rect key={v} x={L} y={yOf(v) - 0.25} width={W - L} height="0.5" fill="#e2e2e2" />)}
+          <rect x={L} y={base - 0.25} width={W - L} height="0.5" fill="#d3d3d3" />
+          {[20, 25, 30, 35, 40].map((v) => <text key={v} x={34 * k} y={yOf(v) + 4} fontSize="12" fontWeight="500" textAnchor="end" fill="#8a8a8a">${v}M</text>)}
+          <line x1={L} x2={W} y1={yOf(plan)} y2={yOf(plan)} stroke="#ff725c" strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
+          <text x={45 * k} y={16} fontSize="12" fontWeight="600" fill="#ff725c">Plan ${plan.toFixed(2)}M</text>
+          {A.end.map((v, i) => { const g = st(p, i, 12, 0.5), h = (base - yOf(v)) * g, x = x0 + i * pitch, y = base - h, on = r === i, dim = r != null && !on;
+            return i > NOW
+              ? <rect key={i} x={x + 0.4} y={y + 0.4} width={bw - 0.8} height={Math.max(0, h - 0.8)} fill="#fefbf9" stroke={on ? NAVY : "rgba(9,53,85,.8)"} strokeWidth="0.8" strokeDasharray="0.1 2.05" strokeLinecap="round" opacity={dim ? 0.4 : 1} />
+              : <rect key={i} x={x} y={y} width={bw} height={h} fill={on ? NAVY : i === NOW ? "#7f9bb2" : "#1f4b70"} opacity={dim ? 0.4 : 1} style={{ transition: "opacity .15s" }} />; })}
+          {MONTHS.map((m, i) => <text key={"m" + i} x={xOf(i)} y={195} fontSize="10" textAnchor="middle" fontWeight={i === NOW ? 600 : 400} fill={i === NOW ? NAVY : "#535353"}>{m[0]}</text>)}
         </svg>
         {r != null && <Flag x={xOf(r)} W={W} tone="read" text={lab(r)} ask={s.held != null} onAsk={() => onAsk(`ARR movement · ${lab(r)}`)} />}
       </div>
+      <p className="nmc-legend"><span><i className="is-end" />Ending ARR</span><span><i className="is-mtd" />Month to date</span><span><i className="is-plan" />Plan</span></p>
     </div>);
 }
 

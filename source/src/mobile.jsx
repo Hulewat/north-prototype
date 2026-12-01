@@ -15,7 +15,7 @@ const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 export function MobileApp({ framed }) {
   const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState("home"); // Home first, as on desktop
   const p = useMotionValue(0), root = useRef(null), g = useRef(null);
-  const back = { scale: useTransform(p, [0, 1], [1, 0.94]), x: useTransform(p, [0, 1], [0, 22]), blur: useTransform(p, (v) => `blur(${(v * 3.5).toFixed(2)}px)`), r: useTransform(p, [0, 1], [0, 28]) };
+  const back = { scale: useTransform(p, [0, 1], [1, 0.94]), blur: useTransform(p, (v) => `blur(${(v * 2).toFixed(2)}px)`), r: useTransform(p, [0, 1], [0, 32]) }; // straight back: smaller, a touch soft, corners rounding
   const SPRING = { type: "spring", visualDuration: 0.38, bounce: 0.04 };
   const show = () => { setMenu(true); animate(p, 1, SPRING); };
   const hide = () => animate(p, 0, { ...SPRING, onComplete: () => setMenu(false) });
@@ -33,8 +33,8 @@ export function MobileApp({ framed }) {
     (p.get() > 0.5 || v > 0.4) && v > -0.4 ? show() : hide(); };
   return (
     <div className={`mx${framed ? " is-framed" : ""}`} ref={root} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-      {/* as the menu comes in, the screen behind steps back: a touch smaller, nudged right, softly blurred — all on the same thumb */}
-      <motion.div className="mx-back" style={{ scale: back.scale, x: back.x, filter: back.blur, borderRadius: back.r }}>
+      {/* as the menu comes in, the screen behind steps straight back: a touch smaller, softly blurred — all on the same thumb */}
+      <motion.div className="mx-back" style={{ scale: back.scale, filter: back.blur, borderRadius: back.r }}>
         <AnimatePresence initial={false} mode="popLayout">
           {view === "home"
             ? <motion.div key="home" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>

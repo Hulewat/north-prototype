@@ -7160,6 +7160,53 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mh-under.is-2 { z-index: 0; left: 16px; right: 16px; top: 18px; height: 48px; border-radius: 7.28px; } /* 321 × 48 at x36 y437 */
 .mh-less { margin-top: 16px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 
+/* opened tiles and the board */
+.mhd-big { margin-top: 20px; }
+.mhd-bar { display: block; margin-top: 16px; }
+.mhd-foot { margin: 12px 0 0; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; line-height: 18px; color: #545454; }
+.mhd-foot b { font-weight: 600; color: var(--navy); }
+.mhd-list { margin-top: 32px; }
+.mhd-list h5 { margin-bottom: 4px; }
+.mhd-list button:first-of-type { border-top: 1px solid var(--line); }
+.mhd-list button > span:not(.mhd-face) { flex: 1; }
+.mhd-list small.is-need { color: #b1042f; font-weight: 500; }
+.mhd-face { flex: none; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #6d4fc2; color: #fff; font-size: 12px; font-weight: 600; }
+.mhd-face img { width: 100%; height: 100%; object-fit: cover; } .mhd-face i { font-style: normal; }
+.mhm-board { display: flex; flex-direction: column; margin: 0 -20px; border-top: 1px solid var(--line); }
+.mhm-brow { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
+.mhm-brow:active { background: rgba(9,53,85,.04); }
+.mhm-brow span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mhm-brow span.r { flex: none; align-items: flex-end; }
+.mhm-brow b { font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mhm-brow span.r b { font-weight: 600; }
+.mhm-brow small { font-size: 12px; line-height: 16px; color: #8a8a8a; }
+.mhm-brow small.is-low { color: #b1042f; }
+
+/* ARR movement (Figma 176:958): title 17/22, number 34/40, plot 18 below the number, the legend under it */
+.mhm-arr .nmc-head h4 { font-size: 17px; line-height: 22px; }
+.nmc-plotwrap.is-arr { margin-top: 4px; }
+.nmc-big.is-arr b { font-size: 34px; line-height: 40px; letter-spacing: -.02em; }
+.nmc-big.is-arr.is-full b { font-size: 48px; line-height: 52px; }
+.nmc-plotwrap.is-arr .nmc-arr { margin-top: 29px; } /* Figma 176:958: the plot 18 into its wrap at y97 → 115 */
+.nmc-legend { margin: 16px 0 0; display: flex; justify-content: center; gap: 14px; font-size: 12px; line-height: 16px; font-weight: 500; color: #545454; }
+.nmc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.nmc-legend i { width: 8px; height: 8px; }
+.nmc-legend .is-end { background: #1f4b70; } .nmc-legend .is-mtd { background: #7f9bb2; }
+.nmc-legend .is-plan { box-sizing: border-box; border: 1px dotted rgba(9,53,85,.8); }
+.mhm-arr .nmc-surf { padding-bottom: 18px; }
+
+/* the North button opening in place: the bar it becomes, and listening */
+.mhm-veil { position: absolute; inset: 0; z-index: 29; background: rgba(254,251,249,.5); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.mhm-askbar { position: absolute; z-index: 31; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+.is-framed .mhm-askbar { bottom: 34px; }
+.mhm-askbar.is-voice { height: 52px; align-items: center; justify-content: space-between; padding: 0 12px 0 19px; }
+.mhm-heard { min-width: 0; font-size: 16px; line-height: 22px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mhm-heard em { font-style: normal; color: var(--grey); }
+.mhm-wave { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; gap: 2.4px; border-radius: 50%; background: var(--navy); }
+.mhm-wave i { width: 2px; height: 6px; border-radius: 1px; background: #fff; animation: mhmWave .9s ease-in-out infinite; }
+@keyframes mhmWave { 0%, 100% { height: 5px; } 50% { height: 15px; } }
+.mhm-north { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+
 /* Home (mhome.jsx): Figma 258:1218 — header band, sections on a 20px gutter, the North button floating at the bottom */
 .mx-view { position: absolute; inset: 0; }
 .mhm { position: absolute; inset: 0; overflow: hidden; background: var(--paper, #fefbf9); color: var(--navy); }
@@ -7314,7 +7361,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 
 /* the menu (mobile.jsx): Claude's app's order — the places large, then Pinned, then Chats — on North's paper and glow */
 .mm-scrim { position: absolute; inset: 0; z-index: 90; background: rgba(9,22,35,.04); } /* the screen behind blurs and steps back itself (.mx-back) */
-.mx-back { position: absolute; inset: 0; overflow: hidden; transform-origin: 100% 50%; will-change: transform, filter; }
+.mx-back { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 50%; will-change: transform, filter; }
 .mm { position: absolute; z-index: 91; margin: 0; top: 0; bottom: 0; left: 0; width: calc(100% - 52px); overflow: hidden; background: rgba(254,251,249,.78); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); touch-action: pan-y; } /* no edge: it melts into the blurred chat */
 .mm-s { position: absolute; inset: 0; overflow-y: auto; padding: 84px 24px 48px; scrollbar-width: none; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 64px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(180deg, transparent 0, #000 64px, #000 calc(100% - 56px), transparent); }
 .mm-s::-webkit-scrollbar { display: none; }

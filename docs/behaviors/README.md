@@ -4,11 +4,11 @@ Every behaviour the prototype's source describes, by surface. Each note is the c
 
 | Surface | Notes |
 |---|---|
-| [Shell: layout, sidebar, top bar, page frame](shell.md) | 188 |
+| [Shell: layout, sidebar, top bar, page frame](shell.md) | 189 |
 | [Home: Needs you, In progress, goals, tiles](home.md) | 120 |
 | [Ask North: chat, Watching, voice, messages](chat.md) | 469 |
 | [Agents](agents.md) | 386 |
 | [Charts](charts.md) | 39 |
 | [Company health, ARR, metrics, teams](pages.md) | 97 |
 | [Meetings, Files, Routines, Accounts](meetings-files.md) | 187 |
-| [Styles (shell.html), by section](styles.md) | 748 |
+| [Styles (shell.html), by section](styles.md) | 752 |
