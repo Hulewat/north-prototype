@@ -1604,17 +1604,17 @@ const isFolder = (v) => v && typeof v === "object" && !Array.isArray(v) && !v.ty
 // the working dots get a panel of their own ("Loader"), so they're one click away, with a big live one to tune against
 const LSPEC = { think: ["Loader (working dots)", {
     preview: ["Big one to tune", true],
-    count: ["Dots", [10, 4, 16, 1]],
-    radius: ["Ball size", [4.6, 2.5, 6, 0.05]],
-    turn: ["Ball: one turn (s, 0 = still)", [3.2, 0, 15, 0.1]],
-    tilt: ["Ball: axis tipped toward you (deg)", [22, -60, 60, 1]],
-    breath: ["Breath: how far dots move out and in", [0.22, 0, 0.6, 0.01]],
-    breathLap: ["Breath: one pass top to bottom (s)", [1.6, 0.3, 6, 0.05]],
-    nearSize: ["Dot size near", [1.1, 0.2, 2.5, 0.05]],
+    count: ["Dots", [4, 4, 16, 1]],
+    radius: ["Ball size", [3.15, 2.5, 6, 0.05]],
+    turn: ["Ball: one turn (s, 0 = still)", [1.4, 0, 15, 0.1]],
+    tilt: ["Ball: axis tipped toward you (deg)", [8, -60, 60, 1]],
+    breath: ["Breath: how far dots move out and in", [0.46, 0, 0.6, 0.01]],
+    breathLap: ["Breath: one pass top to bottom (s)", [5.6, 0.3, 6, 0.05]],
+    nearSize: ["Dot size near", [0.9, 0.2, 2.5, 0.05]],
     farSize: ["Dot size far", [0.45, 0, 2.5, 0.05]],
     nearOp: ["Opacity near", [1, 0, 1, 0.01]],
-    farOp: ["Opacity far", [0.3, 0, 1, 0.01]],
-    ripple: ["New stage: one breath through all", [0.25, 0, 0.6, 0.01]],
+    farOp: ["Opacity far", [0, 0, 1, 0.01]],
+    ripple: ["New stage: one breath through all", [0.48, 0, 0.6, 0.01]],
   }, "svg.ds"] }; // inspecting: point at any loader on the page and these are its dials
 const LMOTION = { [LSPEC.think[0]]: Object.fromEntries(Object.values(LSPEC.think[1]).map(([l, v]) => [l, v])) };
 const MOTION = (function build(spec) {

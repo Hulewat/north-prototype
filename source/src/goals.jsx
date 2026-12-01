@@ -556,7 +556,7 @@ const steerRun = (k, note) => { const r = S.run && S.run[k]; if (!r) return; con
 // breath through every dot at once. Done, or reduced motion: it settles to the ticker's flat mark (eight dots in a ring).
 // Every number is a dial in the "Loader" panel.
 const DS_MAX = 16;
-const DS_DEF = { count: 10, radius: 4.6, turn: 3.2, tilt: 22, breath: 0.22, breathLap: 1.6, nearSize: 1.1, farSize: 0.45, nearOp: 1, farOp: 0.3, ripple: 0.25 };
+const DS_DEF = { count: 4, radius: 3.15, turn: 1.4, tilt: 8, breath: 0.46, breathLap: 5.6, nearSize: 0.9, farSize: 0.45, nearOp: 1, farOp: 0, ripple: 0.48 }; // Seth's tuning, Dec 1
 const DS_RING = [[0, -4.8], [4, -4], [4.8, 0], [4, 4], [0, 4.8], [-4, 4], [-4.8, 0], [-4, -4]]; // the ticker mark, in order from the top, clockwise
 const dsSeed = (k) => { let h = 2166136261; for (const ch of String(k)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
 const GOLD = Math.PI * (3 - Math.sqrt(5));
