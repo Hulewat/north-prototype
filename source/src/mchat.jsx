@@ -87,7 +87,7 @@ function Card({ k, c, onAsk, onAct, onExpand }) {
   return (
     <div className="nmc-card">
       <div className="nmc-surf">
-        <div className="nmc-head"><h4>{c.title}</h4><span className="nmc-hi"><button type="button" aria-label="Pin to Home"><Star /></button><button type="button" aria-label="Open full screen" onClick={() => onExpand && onExpand()}><Expand /></button></span></div>
+        <div className="nmc-head"><h4>{c.title}</h4><span className="nmc-hi"><button type="button" aria-label="Pin to Home"><Star /></button><button type="button" aria-label="Open full screen" onClick={(e) => onExpand && onExpand(e.currentTarget.closest(".nmc-card"))}><Expand /></button></span></div>
         <p className="nmc-sub">{c.sub}</p>
         <Plot c={c} onAsk={onAsk} />
       </div>
@@ -250,6 +250,10 @@ function Ring({ c, onAsk }) {
     </div>);
 }
 
+// where the full view starts from and folds back to: the card's own box. The view is moved so its title sits where the card's
+// does (16px into the clip), and clipped to the card's rect with its 8px corners
+const box = (r) => r ? { top: r.t, left: r.l, width: r.w, height: r.h, borderRadius: 8 } : { top: 28, left: 0, width: "100%", height: "100%", borderRadius: 0, opacity: 0 };
+const inner = (r) => r ? { top: -58, left: -r.l, opacity: 0 } : { top: 0, left: 0, opacity: 0 }; // the content dissolves into the card underneath as the box lands on it
 // ------------------------------------------------------------------ full screen (Figma 306:1526)
 // The card opened to the whole screen: × stays put top right over a short paper fade, the chart at full width with its axis,
 // the numbers behind it in a 2 × 2 grid, then the rows they came from; the footer pins to the bottom under a fade.
@@ -260,11 +264,14 @@ const FULL = {
   lanes: { rowsTitle: "Sales lanes", val: 4, detail: (r) => `${r[1]} · ${r[2]} of ${r[3]} pace` },
   nrr: { rowsTitle: "The quiet four", val: 2, detail: (r) => `Renews ${r[1]} · last touch ${r[3]}` },
 };
-function Full({ k, c, onAsk, onClose }) {
+function Full({ k, c, onAsk, onClose, rect }) {
   const m = c.more || {}, f = FULL[k] || { rowsTitle: "Behind it", val: m.cols ? m.cols.length - 1 : 1 };
   useEffect(() => { const e = (ev) => { if (ev.key === "Escape") onClose(); }; addEventListener("keydown", e); return () => removeEventListener("keydown", e); }, []);
   return (
-    <motion.div className="nmc-full" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20, transition: { duration: 0.18 } }} transition={{ duration: 0.36, ease: EASE }}>
+    <motion.div className="nmc-full-box" initial={box(rect)} animate={{ top: 0, left: 0, width: rect ? rect.W : "100%", height: rect ? rect.H : "100%", borderRadius: 0, opacity: 1 }}
+      exit={{ ...box(rect), transition: { type: "spring", visualDuration: 0.42, bounce: 0.02 } }} transition={{ type: "spring", visualDuration: 0.46, bounce: 0.04 }}>
+    <motion.div className="nmc-full" style={{ width: rect ? rect.W : "100%", height: rect ? rect.H : "100%" }} initial={inner(rect)} animate={{ top: 0, left: 0, opacity: 1, transition: { type: "spring", visualDuration: 0.46, bounce: 0.04, opacity: { duration: 0.2 } } }}
+      exit={{ ...inner(rect), transition: { type: "spring", visualDuration: 0.42, bounce: 0.02, opacity: { duration: 0.16 } } }} transition={{ type: "spring", visualDuration: 0.46, bounce: 0.04 }}>
       <div className="nmc-full-s">
         <h3>{c.title}</h3><p className="nmc-full-sub">{c.sub}</p>
         <Plot c={c} onAsk={(q) => { onClose(); onAsk(q); }} full />
@@ -278,7 +285,7 @@ function Full({ k, c, onAsk, onClose }) {
       <i className="nmc-full-top" aria-hidden="true" />
       <button type="button" className="nmc-x" aria-label="Close full screen" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
       <div className="nmc-full-foot"><Foot k={k} className="nmc-pin" /></div>
-    </motion.div>);
+    </motion.div></motion.div>);
 }
 
 // ------------------------------------------------------------------ what needs you (Figma 310:1550, desktop's decisions)
@@ -469,7 +476,7 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake }) {
   return (
     <div className="nmc-north">
       <motion.p className="nmc-ans" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>{m.t}</motion.p>
-      {m.card && <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Card k={m.k} c={m.card} onAsk={onAsk} onExpand={() => onExpand(m)} /></motion.div>}
+      {m.card && <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Card k={m.k} c={m.card} onAsk={onAsk} onExpand={(el) => onExpand(m, el)} /></motion.div>}
       <AnimatePresence initial={false}>{sug && m.card && !m.took && <motion.button key="take" type="button" className="nmc-take" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0, marginTop: -24, transition: { duration: 0.22 } }} transition={{ delay: 0.45 }}
         onClick={() => onTake(m, sug[0])}><AgentFace ag={sug[0]} /><span>{AGENTS[sug[0]].n} has a take on {sug[1]}.</span></motion.button>}</AnimatePresence>
     </div>);
@@ -541,9 +548,9 @@ export function MChat({ seed, onMenu, framed }) {
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
       <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
-      {thread && <div className="nmc-list" ref={list}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={setFull} onOpen={openDecision} onTake={take} />)}<i className="nmc-spacer" ref={spacer} aria-hidden="true" /></div>}
+      {thread && <div className="nmc-list" ref={list}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={(m, el) => { const o = el && el.closest(".mx"), r = el && el.getBoundingClientRect(), b = o && o.getBoundingClientRect(); setFull({ ...m, rect: r && b ? { t: r.top - b.top, l: r.left - b.left, w: r.width, h: r.height, W: b.width, H: b.height } : null }); }} onOpen={openDecision} onTake={take} />)}<i className="nmc-spacer" ref={spacer} aria-hidden="true" /></div>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
-      <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} onAsk={ask} onClose={() => setFull(null)} />}</AnimatePresence>
+      <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} rect={full.rect} onAsk={ask} onClose={() => setFull(null)} />}</AnimatePresence>
       <header className="nmc-top"><MenuBtn onClick={onMenu} />{thread && <b>North</b>}<span className="nmc-top-r" /></header>
       <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "Feeling lucky…"} /></div>
     </div>);
