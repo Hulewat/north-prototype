@@ -123,13 +123,47 @@ const Icon = ({ k, size = 16, color = "currentColor", sw = 1 }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[k]}</svg>
 );
 
-// ------------------------------------------------------------------ phones: tab bar + drawer (the way Claude's app does it)
-// Two ways around, as in Claude's phone app. The tab bar, a glass capsule floating at the bottom in thumb reach: North (the app
-// opens on it: the chat, with what needs you underneath), Work, Agents; beside it a round button starts a new chat. And the
-// drawer, from the menu button at the top left: every place (the company pages and the teams too), then your conversations.
-// The tab you're on shows the way the sidebar does: its pill grows from where you tapped. Work carries its "ready" count
-const TABS = [{ k: "orb", label: "North", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "agents", label: "Agents", route: "agents" }];
+// ------------------------------------------------------------------ phones: the North mark + the drawer
+// On a phone North is for deciding and steering, so there are three places, not a sitemap: North (the brief and what needs you),
+// Work, Agents. One floating North mark gets you around, the way a camera's shutter and its mode dial do: tap it to talk, hold
+// it to talk by voice (let go to send), swipe it sideways to move between the three; the names under it slide with your thumb,
+// the one you're on centred. Everything else (the company pages, the teams, your conversations) is in the drawer, from the
+// menu button at the top left. Work carries its "ready" count, as the sidebar row does
+const PLACES3 = [{ route: "home", label: "North" }, { route: "files", label: "Work" }, { route: "agents", label: "Agents" }];
 const places = () => [{ k: "orb", label: "North", route: "home" }, ...NAV[0].items.filter((it) => it.route && it.route !== "home")]; // NAV is defined below
+function NorthMark({ page, onNav, chatApi, readyN }) {
+  const at = PLACES3.findIndex((p) => p.route === page), i0 = Math.max(0, at);
+  const [dx, setDx] = useState(0), [hold, setHold] = useState(false), [drag, setDrag] = useState(false);
+  const g = useRef(null), labs = useRef([]), [w, setW] = useState([]);
+  useLayoutEffect(() => { const m = () => setW(labs.current.map((el) => (el ? el.offsetWidth : 0))); m(); document.fonts && document.fonts.ready.then(m); addEventListener("resize", m); return () => removeEventListener("resize", m); }, []); // measured again once the font is in
+  const GAP = 18, off = (i) => w.slice(0, i).reduce((a, x) => a + x + GAP, 0) + (w[i] || 0) / 2; // the centre of label i along the row
+  const want = dx < -44 ? Math.min(2, i0 + 1) : dx > 44 ? Math.max(0, i0 - 1) : i0; // where a let-go now would land
+  const down = (e) => { e.currentTarget.setPointerCapture(e.pointerId); g.current = { x: e.clientX, moved: false, held: false, t: setTimeout(() => { if (g.current && !g.current.moved) { g.current.held = true; setHold(true); navigator.vibrate && navigator.vibrate(10); chatApi.current && chatApi.current.voiceStart(); } }, 420) }; setDrag(true); };
+  const move = (e) => { const s = g.current; if (!s || s.held) return; const d = e.clientX - s.x; if (Math.abs(d) > 8) { s.moved = true; clearTimeout(s.t); }
+    if (s.moved) setDx(Math.max(-90, Math.min(90, d))); };
+  const up = () => { const s = g.current; g.current = null; setDrag(false); if (!s) return; clearTimeout(s.t);
+    if (s.held) { setHold(false); chatApi.current && chatApi.current.voiceEnd(); }
+    else if (!s.moved) { chatApi.current && chatApi.current.fresh(); }
+    else if (want !== i0 || at < 0) onNav(PLACES3[want].route);
+    setDx(0); };
+  const rowX = w.length ? -off(i0) - dx * 0.55 : 0;
+  return (
+    <><i className="nm-scrim" aria-hidden="true" />{/* the page fades and blurs out under the mark, so it never sits on text */}
+    <div className="nm" aria-label="Places">
+      <motion.button type="button" className={`nm-mark${hold ? " is-hold" : ""}`} aria-label="Talk to North. Hold to speak, swipe to move between North, Work and Agents"
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}
+        animate={{ x: dx * 0.35, scale: hold ? 1.12 : drag ? 0.96 : 1 }} transition={drag ? { type: "spring", visualDuration: 0.12, bounce: 0 } : { type: "spring", visualDuration: 0.35, bounce: 0.25 }}>
+        <NorthLogo size={30} live={hold} />
+        <AnimatePresence>{hold && <motion.i key="r" className="nm-ring" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: [1, 1.35], opacity: [0.5, 0] }} exit={{ opacity: 0 }} transition={{ duration: 1.1, repeat: Infinity, ease: "easeOut" }} />}</AnimatePresence>
+      </motion.button>
+      <div className="nm-dial">
+        <motion.div className="nm-row" animate={{ x: rowX }} transition={drag ? { duration: 0 } : { type: "spring", visualDuration: 0.4, bounce: 0.15 }}>
+          {PLACES3.map((p, i) => <button key={p.route} ref={(el) => (labs.current[i] = el)} type="button" className={`nm-l${(drag ? want : i0) === i && at >= 0 ? " is-on" : ""}`} onClick={() => onNav(p.route)}>
+            {p.label}{p.route === "files" && readyN > 0 && <em>{readyN}</em>}</button>)}
+        </motion.div>
+      </div>
+    </div></>);
+}
 function PhoneNav({ page, onNav, chatApi, readyN = 0 }) {
   const [drawer, setDrawer] = useState(false), [recent, setRecent] = useState([]);
   useEffect(() => { if (!drawer) return; setRecent((chatApi.current && chatApi.current.recent && chatApi.current.recent()) || []);
@@ -142,16 +176,7 @@ function PhoneNav({ page, onNav, chatApi, readyN = 0 }) {
   return (<>
     <button type="button" className="pn-menu" aria-label="Menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
       <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke={C.navy} strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M2.5 5h11M2.5 11h7" /></svg></button>
-    <nav className="tabs" aria-label="Pages">
-      <div className="tabs-cap">{TABS.map((t) => { const on = t.route === page;
-        return <button key={t.k} type="button" className={`tab${on ? " is-on" : ""}`} aria-current={on ? "page" : undefined} onClick={() => go(t.route)}>
-          <span className="tab-i">{on && <SelIn key={page} className="tab-sel" />}
-            {t.k === "orb" ? <NorthLogo size={20} /> : <Icon k={t.k} size={20} color={on ? C.coral : "#8a8a8a"} sw={1.1} />}
-            {t.route === "files" && readyN > 0 && <motion.em key={readyN} className="tab-n" initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.3 }}>{readyN}</motion.em>}</span>
-          <span className="tab-l">{t.label}</span></button>; })}</div>
-      <button type="button" className="tabs-new" aria-label="New chat" onClick={() => chat(null)}>
-        <svg width="20" height="20" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8.5 3H4a1.5 1.5 0 0 0-1.5 1.5V12A1.5 1.5 0 0 0 4 13.5h7.5A1.5 1.5 0 0 0 13 12V7.5" /><path d="M11.6 2.4a1.3 1.3 0 0 1 1.9 1.9L8.6 9.2l-2.5.7.7-2.5Z" /></svg></button>
-    </nav>
+    <NorthMark page={page} onNav={go} chatApi={chatApi} readyN={readyN} />
     <AnimatePresence>{drawer && <>
       <motion.div key="v" className="pd-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} onClick={() => setDrawer(false)} />
       <motion.aside key="d" className="pd" role="dialog" aria-label="Menu" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", visualDuration: 0.34, bounce: 0.06 }}>

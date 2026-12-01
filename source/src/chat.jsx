@@ -3122,6 +3122,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     recent: () => chatsRef.current.map((c) => ({ id: c.id, t: c.title, ppl: c.ppl, ask: !!c.ask, fresh: !!c.fresh })),
     openChat: (id) => { pickChat(id); open({ mode: "full", quote: null }); },
     fresh: () => { newChat(); open({ mode: "full", quote: null }); },
+    // phones: hold the North mark to talk, let go to send
+    voiceStart: () => { newChat(); open({ mode: "full", quote: null }); setTimeout(() => startVoice(), 220); },
+    voiceEnd: () => endVoice(),
   };
 
   useLayoutEffect(() => { if (state === "dock" || state === "float" || state === "full") { const el = listRef.current; if (el && stick.current) el.scrollTop = el.scrollHeight; } }, [state]);
