@@ -556,7 +556,7 @@ const steerRun = (k, note) => { const r = S.run && S.run[k]; if (!r) return; con
 // the next, each dot's own orbit tilt (fan them out and the ring opens into a sphere), the turn's axis, sizes and opacities
 // near and far. Done, or reduced motion: it settles back to the flat mark.
 const DS_MAX = 16;
-const DS_DEF = { count: 7, march: 1.9, gap: 1, drift: 0.25, twist: 54, turn: 2.6, axisX: 0.58, axisY: 0.27, axisZ: 0, stageSwing: 1, swing: 0.2, radius: 4.8, nearSize: 1, farSize: 0.3, nearOp: 1, farOp: 1, breath: 0 };
+const DS_DEF = { tipX: 0.85, tipY: 0.75, count: 7, march: 1.9, gap: 1, drift: 0.25, twist: 54, turn: 2.6, axisX: 0.58, axisY: 0.27, axisZ: 0, stageSwing: 1, swing: 0.2, radius: 4.8, nearSize: 1, farSize: 0.3, nearOp: 1, farOp: 1, breath: 0 };
 const DS_RING = [[0, -4.8], [4, -4], [4.8, 0], [4, 4], [0, 4.8], [-4, 4], [-4.8, 0], [-4, -4]]; // the ticker mark, in order from the top, clockwise
 // the axis each stage turns about; neighbours are never opposite, so a change of course swings, it never reverses through a stop
 const DS_AXES = [[0, 1, 0], [0.8, 0.6, 0], [1, 0, 0.15], [0.55, -0.8, 0.2], [0.2, 0.95, -0.25], [0.95, 0.2, 0.25]];
@@ -605,12 +605,14 @@ function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = 
       if (breath > 0) breath = breath >= 1 ? 0 : Math.min(1, breath + dt / Math.max(0.2, P.swing));
       const goal = axisFor(P, seen); if (!axis) axis = goal;
       const k = Math.min(1, (dt / Math.max(0.05, P.swing)) * 3); axis = dsNorm(axis.map((c, i) => c + (goal[i] - c) * k)); // glides to the new axis; the speed stays the same
-      // the ring never turns edge-on (seen side-on its dots collapse into a line, a worm): it spins face-on and only rocks, at most
-      // ~28° either way, so it always reads as a ring. A new stage nudges the rock to a new phase instead of a new axis
+      // the sphere: while its dots go round, the ring tips well over and back on two axes (up to ~60° from facing you), so the dots
+      // swing near (larger) and far (smaller) and together trace a ball. Not the flat spinner it had become (a ±28° rock read as a
+      // circle), and not a full roll either: edge-on, a ring's dots collapse into a line (a worm). ~60° is as far as it can tip and
+      // still read as a ring. A new stage swings the tip to a new phase
       if (lift > 0.002) { clock += ((Math.PI * 2) / P.march) * dt * lift * pace; spin += (P.turn > 0 ? (Math.PI * 2) / P.turn : 0) * dt * lift * pace; wob += dt * lift * pace; }
       else { clock = c0; spin = 0; wob = 0; }
       const ph = seen * 1.7 + (sd || 0) * 6.28;
-      Q = dsMul(dsRot([0, 0, 1], spin * 0.35), dsMul(dsRot([1, 0, 0], 0.49 * Math.sin(wob * 1.1 + ph)), dsRot([0, 1, 0], 0.42 * Math.cos(wob * 0.8 + ph * 0.6))));
+      Q = dsMul(dsRot([0, 0, 1], spin * 0.35), dsMul(dsRot([1, 0, 0], P.tipX * Math.sin(wob * 1.1 + ph)), dsRot([0, 1, 0], P.tipY * Math.cos(wob * 0.8 + ph * 0.6))));
       paint(P); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
