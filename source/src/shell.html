@@ -5528,7 +5528,7 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .gq-why .bf-facts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 /* In progress under Needs you: Sam's rows, lined up with the lines above (face at 20px, title at 54px) */
 /* links that open more ("See 2 more", "See more", "See less") read as links: underlined, always (Home's is a row, below) */
-html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more), html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more):hover, html :is(.agt-more) > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more), html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more):hover, html :is(.agt-more) > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 @media (min-width: 700px) { .nd-wrap { padding-bottom: 14px; } } /* the header band 20px deeper than it was (14 here + the See-more row's 6 extra): the band and the page under it follow the header's bottom */
 .nd-wrap .nd-mv { margin-top: 20px; padding: 0; --face-col: 22px; }
 .nd-wrap .nd-mv .fd-mv-h { margin: 0 0 4px 20px !important; }
@@ -5890,11 +5890,11 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more
 .nbo-goal { display: flex; justify-content: space-between; gap: 16px; margin: 0; font-size: 13px; line-height: 19px; font-weight: 600; color: #737373; }
 .nbo-goal button { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-decoration: none; cursor: pointer; transition: color .2s; } /* no underline: it lights navy on hover */
 .nbo-goal button:hover { color: var(--navy); }
-.nbo-t { margin: 6px 0 0; font-size: 18px; line-height: 20px; font-weight: 500; color: var(--navy); }
-.nbo-sit { margin: 8px 0 0; padding-right: 8px; font-size: 14px; line-height: 21px; font-weight: 500; color: #545454; }
-.nbo-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 24px; margin: 14px 0 0; } /* stacked: each fact its label over its figure */
+.nbo-t { margin: 6px 0 0; font-size: 18px; line-height: 22px; font-weight: 500; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* one line, always */
+.nbo-sit { margin: 8px 0 0; padding-right: 8px; text-wrap: pretty; font-size: 14px; line-height: 21px; font-weight: 500; color: #545454; }
+.nbo-facts { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 16px 0 0; } .nbo-facts > div { white-space: nowrap; } /* each call-out as wide as its words, never wrapped inside; a fifth would start a new line */ /* stacked: each fact its label over its figure */
 .nbo-facts div { min-width: 0; }
-@media (max-width: 699px) { .nbo-facts { grid-template-columns: minmax(0, 1fr); gap: 10px; } }
+@media (max-width: 699px) { .nbo-facts { flex-direction: column; gap: 10px; } .nbo-facts > div { white-space: normal; } }
 .nbo-facts dt { margin: 0; font-size: 12px; line-height: 16px; color: var(--mute); } .nbo-facts dd { margin: 3px 0 0; font-size: 14px; line-height: 19px; font-weight: 500; color: var(--navy); }
 /* no close button: anywhere on the card that isn't a control closes it, and the pointer says so */
 .nbo-head, .nbo-tray { cursor: pointer; } .nbo-opt { cursor: default; }
@@ -5968,10 +5968,9 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more
 .nd-row.is-on .nd-sz { border-radius: 12px; }
 .nbo-r { display: inline-flex; align-items: center; gap: 12px; margin: -6px -12px -6px 0; } /* the × sits where every row's set-aside × sits */
 .nbo-x { width: 28px; height: 28px; color: var(--mute); } .nbo-x:hover { color: var(--navy); }
-.nbo-sit { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; } /* the whole brief shows: See more is only for a genuinely long one, never to hide what the call needs */
-.nbo-sit.is-full { display: block; -webkit-line-clamp: unset; }
-.nbo-more { margin: 2px 0 0; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 19px; font-weight: 500; color: var(--navy); cursor: pointer; }
-.nbo-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+.nbo-sit-w { overflow: hidden; } .nbo-sit-w .nbo-sit { margin: 0; padding-top: 10px; } /* opened under See details, whole */
+.nbo-more { display: block; margin: 14px 0 0; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 19px; font-weight: 500; color: var(--navy); cursor: pointer; }
+.nbo-more:hover { text-decoration: none; opacity: .75; }
 .nd .nd-sub, .nd .nd-ip { transition: opacity .35s cubic-bezier(.22,1,.36,1); }
 .nd.has-open .nd-row:not(.is-on) .nd-sz, .nd.has-open .nd-sub, .nd.has-open .nd-ip { opacity: .3; }
 .nd.has-open .nd-ip:hover, .nd.has-open .nd-ip:has(.tp-push) { opacity: 1; } /* reach for the ticker while a call is open and it comes back to full: its panel must never show the rows through it */ /* on the row's inner box: the row itself carries motion's own opacity */
