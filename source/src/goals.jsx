@@ -829,7 +829,7 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
         <AnimatePresence initial={false}>{takeIn && tkOpen && theirs.map(row)}</AnimatePresence>
       </ul>
       {(rest > 0 || more || aside) && <div className="nd-sub">
-        {(rest > 0 || more) && <button type="button" className="nd-more" onClick={() => setMore((v) => !v)}>{more ? "Show fewer" : `${rest} more`}</button>}
+        {(rest > 0 || more) && <button type="button" className="nd-more" onClick={() => setMore((v) => !v)}><AnimatePresence mode="popLayout" initial={false}><motion.span key={more ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{more ? "See less" : `See ${rest} more`}</motion.span></AnimatePresence></button>}
         <AnimatePresence>{aside && <motion.span key="as" className="nd-aside" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Set aside.<button type="button" onClick={() => { setGone(aside.id, false); setAside(null); }}>Undo</button></motion.span>}</AnimatePresence>
       </div>}
       </motion.div>}

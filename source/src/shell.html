@@ -5527,6 +5527,9 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .gq-why .bf { padding: 12px 0 4px; }
 .gq-why .bf-facts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 /* In progress under Needs you: Sam's rows, lined up with the lines above (face at 20px, title at 54px) */
+/* links that open more ("See 2 more", "See more", "See less") read as links: underlined, always */
+html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more), html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more):hover, html :is(.nd-more, .agt-more) > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+@media (min-width: 700px) { .nd-wrap { padding-bottom: 20px; } } /* the header band 20px deeper: the band and the page under it follow the header's bottom */
 .nd-wrap .nd-mv { margin-top: 20px; padding: 0; --face-col: 22px; }
 .nd-wrap .nd-mv .fd-mv-h { margin: 0 0 4px 20px !important; }
 .nd-wrap .nd-mv .fd-mv-r { padding: 6px 20px; min-height: 44px; transition: background-color .8s ease, box-shadow .8s ease; }

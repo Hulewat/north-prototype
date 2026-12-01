@@ -209,7 +209,7 @@ export function AgentsTeams({ M, scrollRef }) {
             {jobs.length ? <div className="agt-tiles">{jobs.map(({ j, d }) => <JobCard key={j.id} c={{ k: `job-${j.id}`, kind: "job", j, d, t: j.t }} lead={team.n} open={jobOpen === j.id} onToggle={() => setJobOpen((o) => (o === j.id ? null : j.id))} />)}</div>
               : <p className="agt-none">{isAg ? `Nothing running. Add a task to start something.` : `Nothing running yet. Add a task to start something.`}</p>}
             <AnimatePresence initial={false}>{allOn && <AllWork key="all" jobs={allJobs} NA={NA} lead={team.n} jobOpen={jobOpen} setJobOpen={setJobOpen} />}</AnimatePresence>
-            {isAg && rest > 0 && <button type="button" className="agt-more" aria-expanded={allOn} onClick={() => setAllOn((v) => !v)}>{allOn ? "Show less" : `${rest} more`}</button>}</section>
+            {isAg && rest > 0 && <button type="button" className="agt-more" aria-expanded={allOn} onClick={() => setAllOn((v) => !v)}><AnimatePresence mode="popLayout" initial={false}><motion.span key={allOn ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{allOn ? "See less" : `See ${rest} more`}</motion.span></AnimatePresence></button>}</section>
         </motion.aside></AnimatePresence>
       </div>
       {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <RoutineSheet key={open.id} id={open.id} from={open.from} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}

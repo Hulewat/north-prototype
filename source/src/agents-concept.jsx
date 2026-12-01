@@ -2083,7 +2083,7 @@ function List({ D, jobs, scope, onOpen, openId }) {
               </li>); };
             return <><ol>{head.map(R)}</ol>
               <AnimatePresence initial={false}>{open && rest.length > 0 && <motion.ol key="rest" className="lv2-rest" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0, transition: { duration: 0.28, ease: [0.4, 0, 0.2, 1] } }} transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}>{rest.map(R)}</motion.ol>}</AnimatePresence></>; })()}
-          {g.js.length > CAP && <button className="lv2-more" onClick={(e) => { const sec = e.currentTarget.closest(".lv2-g"); if (open) setTimeout(() => sec?.scrollIntoView({ block: "start", behavior: "smooth" }), 60); setMore((M) => ({ ...M, [g.k]: !M[g.k] })); }}>{open ? "Show less" : `${g.js.length - CAP} more`}</button>}
+          {g.js.length > CAP && <button className="lv2-more" onClick={(e) => { const sec = e.currentTarget.closest(".lv2-g"); if (open) setTimeout(() => sec?.scrollIntoView({ block: "start", behavior: "smooth" }), 60); setMore((M) => ({ ...M, [g.k]: !M[g.k] })); }}>{open ? "See less" : `See ${g.js.length - CAP} more`}</button>}
         </div></section>); }); })()}
       </motion.div>
       </AnimatePresence>
@@ -2395,7 +2395,7 @@ function AgentCard({ id, D, jobs, scope, thread, send, comms, onOpen, onClose, s
     </div>; };
   const Sec = (k, l, list, sub, n = 4, cls) => list.length > 0 && <section className={`ag-sec${cls ? " " + cls : ""}`}><span className="rc-k">{l}<em>{list.length}</em></span>
     {(more[k] ? list : list.slice(0, n)).map((j) => Row(j, sub(j)))}
-    {list.length > n && <button className="ag-more" onClick={() => setMore((M) => ({ ...M, [k]: !M[k] }))}>{more[k] ? "Show less" : `${list.length - n} more`}</button>}</section>;
+    {list.length > n && <button className="ag-more" onClick={() => setMore((M) => ({ ...M, [k]: !M[k] }))}>{more[k] ? "See less" : `See ${list.length - n} more`}</button>}</section>;
   const nowOf = (j) => { const m = others(j).length && lastTalk(j); if (m) return `${AG[m[0]].n}: ${m[1]}`; const th = thoughtNow(j); return th ? <Typed key={th} text={th} ms={D.typeMs} /> : null; };
   const body = (
     <div className="cd-body ag-body">

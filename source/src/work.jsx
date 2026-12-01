@@ -246,7 +246,7 @@ export function WorkPage({ M, scrollRef }) {
               <AnimatePresence initial={false}>{openC && <motion.div key={openC.k} className="wk-x wk-xg" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
                 <div className="wk-xi"><p className="wk-xh">{openC.t}<span>{nameOf(openC.face, me)}</span></p><Peek c={openC} title={false} flat act /></div></motion.div>}</AnimatePresence></>}</Swap>
           {!needle && now.length > top && <div className="wk-sub"><button type="button" className="nd-more" onClick={() => setAllP((v) => !v)}>
-            <AnimatePresence mode="popLayout" initial={false}><motion.span key={allP ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{allP ? "Show fewer" : `${now.length - top} more in progress`}</motion.span></AnimatePresence></button></div>}
+            <AnimatePresence mode="popLayout" initial={false}><motion.span key={allP ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{allP ? "See less" : `See ${now.length - top} more in progress`}</motion.span></AnimatePresence></button></div>}
         </section>}
         {done.length > 0 && <section className="wk-s">
           <div className="wk-sh"><h2 className="dh-sec">All {tab}</h2>{!now.length && toggle}</div>

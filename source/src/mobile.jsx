@@ -151,7 +151,7 @@ function North({ ctx }) {
             <button type="button" className="mx-btn" onClick={() => ctx.open({ kind: "need", id: m.k, m })}>Options</button></span>
         </motion.li>; })}</AnimatePresence>
     </ul>
-    {left.length > 3 && <button type="button" className="mx-more" onClick={() => setMore((v) => !v)}>{more ? "Show less" : `${left.length - 3} more`}</button>}
+    {left.length > 3 && <button type="button" className="mx-more" onClick={() => setMore((v) => !v)}>{more ? "See less" : `See ${left.length - 3} more`}</button>}
     <Section title="Q4 goals" aside="Day 28 of 92">
       <ul className="mx-card mx-goals">{GOAL_IDS.map((id) => { const g = GOAL_TILES[id], col = g.pctColor || NAVY;
         return <li key={id}><button type="button" onClick={() => ctx.open({ kind: "goal", id, g })}>

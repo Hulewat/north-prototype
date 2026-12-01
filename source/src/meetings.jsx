@@ -559,7 +559,7 @@ function Month({ c }) {
             {all.filter((e) => shown.has(e.key) || c.hidden[e.m.type]).map((e, j) => <button key={e.key} tabIndex={c.hidden[e.m.type] ? -1 : undefined} data-ev={e.key} type="button" style={{ "--c": TYPES[e.m.type], "--i": ri + i + j }}
               className={`mg-chip${e.past ? " is-past" : ""}${c.hidden[e.m.type] ? " is-gone" : ""}`} onClick={(ev) => { ev.stopPropagation(); c.setOpen(e); }}>
               <b>{e.m.t}</b><span>{hm(e.m.at)}</span></button>)}
-            {evs.length > 3 && <button type="button" className="mg-more" onClick={() => c.go(d, "day")}>{evs.length - 3} more</button>}
+            {evs.length > 3 && <button type="button" className="mg-more" onClick={() => c.go(d, "day")}>See {evs.length - 3} more</button>}
           </div>); })}</div>)}
     </div>);
 }
