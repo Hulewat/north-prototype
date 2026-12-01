@@ -20,6 +20,7 @@ import { PEOPLE, peopleIn, titleOf, talk } from "./team-talk.js";
 import { PHOTOS } from "./photos.js";
 import { FileCard, openFile, showFile } from "./files.jsx";
 import { TEAM_CUT } from "./team-art.js";
+import { Face } from "./agents-team.jsx";
 import { ROOM_OF_THREAD, ROOMS, dealIn, liveTake, takeOf, nextOf, jobFor } from "./account.jsx";
 import { THREATS as DEAL_THREATS } from "./deals.js";
 import { runCommand, voice as voiceBus, VOICE_DEMO, bodyFor, demoFor } from "./voice.jsx";
@@ -1914,7 +1915,7 @@ function SubMsg({ m, M }) {
   return (
     <motion.div className="ch-msg ag-msg tp-msg" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
       <div className="ag-body">
-        <span className="ag-who"><span className="ag-orb sub-face" style={f ? { backgroundImage: `url(${f.src})` } : null} />
+        <span className="ag-who"><span className="ag-orb"><Face lk={m.to.lk} k={m.to.k} size={18} /></span>
           <motion.b initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ ...Tm, delay: 0.06 }}>{m.to.n}</motion.b><small>{m.to.lead}’s team</small></span>
         <AnimatePresence mode="wait" initial={false}>{m.typing
           ? <motion.span key="t" className="sub-dots" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}><i /><i /><i /></motion.span>

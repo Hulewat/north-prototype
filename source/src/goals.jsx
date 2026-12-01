@@ -552,13 +552,17 @@ const DS_AXES = [[0, 1, 0], [0.8, 0.6, 0], [1, 0, 0.15], [0.55, -0.8, 0.2], [0.2
 const dsNorm = (v) => { const n = Math.hypot(...v) || 1; return v.map((c) => c / n); };
 const dsRot = (ax, a) => { const [x, y, z] = ax, c = Math.cos(a), s = Math.sin(a), t = 1 - c; return [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c]; };
 const dsMul = (A, B) => [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c]));
-function DotSphere({ run = true, stage = 0, size = 16, className = "ds" }) {
+// seed: each one starts somewhere else in its turn, on its own tilt and at its own pace, so a column of them isn't in lockstep
+const dsSeed = (k) => { let h = 2166136261; for (const ch of String(k)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
+function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = null }) {
   const dots = useRef([]), st = useRef(stage);
   useEffect(() => { st.current = stage; }, [stage]);
   useEffect(() => {
     const settings = () => Object.assign({}, DS_DEF, window.__northThink || {});
     const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let raf = 0, last = performance.now(), Q = [1, 0, 0, 0, 1, 0, 0, 0, 1], lift = 0, clock = 0, axis = null, seen = st.current, breath = 0;
+    const sd = seed == null ? null : dsSeed(seed), pace = sd == null ? 1 : 0.82 + sd * 0.36, c0 = sd == null ? 0 : sd * Math.PI * 2;
+    const Q0 = sd == null ? [1, 0, 0, 0, 1, 0, 0, 0, 1] : dsRot(dsNorm([Math.cos(sd * 13), Math.sin(sd * 13), 0.6]), sd * Math.PI * 2);
+    let raf = 0, last = performance.now(), Q = Q0, lift = 0, clock = c0, axis = null, seen = st.current, breath = 0, spin = 0, wob = 0;
     const axisFor = (P, stg) => { const base = dsNorm([P.axisX, P.axisY, P.axisZ]), sa = dsNorm(DS_AXES[stg % DS_AXES.length]), w = Math.max(0, Math.min(1, P.stageSwing));
       return dsNorm(base.map((c, i) => c + (sa[i] - c) * w)); };
     const paint = (P) => {
@@ -566,8 +570,9 @@ function DotSphere({ run = true, stage = 0, size = 16, className = "ds" }) {
       const pts = [];
       for (let i = 0; i < n; i++) {
         const off = n > 1 ? i / (n - 1) - 0.5 : 0; // -0.5 … 0.5 across the dots
-        // round its ring: evenly spaced (gap 1) or bunched (gap < 1), each dot's speed offset by drift
-        const a = (i / n) * Math.PI * 2 * P.gap + clock * (1 + P.drift * off * 2);
+        // round its ring: evenly spaced (gap 1) or bunched (gap < 1). Drift lets each dot run a little ahead or behind, and back:
+        // a bounded sway, never a speed difference, which piled them up into a single arc (a worm) every few laps
+        const a = (i / n) * Math.PI * 2 * P.gap + clock + P.drift * off * 2 * 0.6 * Math.sin(clock * 0.5);
         let bx = Math.sin(a), by = -Math.cos(a), bz = 0;
         // each dot's own orbit, tipped about the vertical by twist: fanned out, the ring opens into a sphere
         const tw = P.twist * off * 2 * D, c = Math.cos(tw), sn = Math.sin(tw); [bx, bz] = [bx * c, -bx * sn];
@@ -589,8 +594,12 @@ function DotSphere({ run = true, stage = 0, size = 16, className = "ds" }) {
       if (breath > 0) breath = breath >= 1 ? 0 : Math.min(1, breath + dt / Math.max(0.2, P.swing));
       const goal = axisFor(P, seen); if (!axis) axis = goal;
       const k = Math.min(1, (dt / Math.max(0.05, P.swing)) * 3); axis = dsNorm(axis.map((c, i) => c + (goal[i] - c) * k)); // glides to the new axis; the speed stays the same
-      if (lift > 0.002) { clock += ((Math.PI * 2) / P.march) * dt * lift; if (P.turn > 0) Q = dsMul(dsRot(axis, ((Math.PI * 2) / P.turn) * dt * lift), Q); }
-      else { clock = 0; Q = [1, 0, 0, 0, 1, 0, 0, 0, 1]; }
+      // the ring never turns edge-on (seen side-on its dots collapse into a line, a worm): it spins face-on and only rocks, at most
+      // ~28° either way, so it always reads as a ring. A new stage nudges the rock to a new phase instead of a new axis
+      if (lift > 0.002) { clock += ((Math.PI * 2) / P.march) * dt * lift * pace; spin += (P.turn > 0 ? (Math.PI * 2) / P.turn : 0) * dt * lift * pace; wob += dt * lift * pace; }
+      else { clock = c0; spin = 0; wob = 0; }
+      const ph = seen * 1.7 + (sd || 0) * 6.28;
+      Q = dsMul(dsRot([0, 0, 1], spin * 0.35), dsMul(dsRot([1, 0, 0], 0.49 * Math.sin(wob * 1.1 + ph)), dsRot([0, 1, 0], 0.42 * Math.cos(wob * 0.8 + ph * 0.6))));
       paint(P); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

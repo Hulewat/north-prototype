@@ -107,7 +107,7 @@ function ProgRow({ c, i, me, open, onOpen }) {
       exit={{ opacity: 0, height: 0, transition: { height: { duration: 0.32, ease: [0.4, 0, 0.2, 1] }, opacity: { duration: 0.15 } } }}>
       <div className="wk-r" role="button" tabIndex={0} aria-expanded={c.kind !== "file" ? open : undefined}
         onClick={(e) => (c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-rp")) : onOpen())} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.click()}>
-        <span className="wk-rp"><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task"><DotSphere run={L.run} stage={L.k} size={22} /></span>}</span></span>
+        <span className={`wk-rp${c.kind === "file" ? "" : " is-job"}`}><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task"><DotSphere seed={c.k} run={L.run} stage={L.k} size={22} /></span>}</span></span>
         <span className="wk-rn"><b>{c.t}</b><small className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</small></span>
         <span className="wk-ra">{L.pct != null && <Bar pct={L.pct} />}</span>
         <span className="wk-rw">{L.where}</span>
@@ -124,14 +124,14 @@ export function ProgTile({ c, me, open, onOpen, who = true }) {
   // work an agent is doing has no picture yet: no well behind it, just its working mark beside the title and the step shimmering
   if (c.kind !== "file") return (
     <motion.button layout {...IN} type="button" className={`wk-tile wk-jt${open ? " is-open" : ""}`} aria-label={c.t} aria-expanded={open} onClick={onOpen}>
-      <span className="wk-jh"><span className="wk-jm"><DotSphere run={L.run} stage={L.k} size={18} /></span><b>{c.t}</b></span>
+      <span className="wk-jh"><span className="wk-jm"><DotSphere seed={c.k} run={L.run} stage={L.k} size={18} /></span><b>{c.t}</b></span>
       <span className="wk-tt"><span className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</span>
         <small className="wk-tm">{L.pct != null && <Bar pct={L.pct} />}<em>{L.where}{who && c.face ? ` · ${nameOf(c.face, me)}` : ""}</em></small></span>
     </motion.button>);
   return (
     <motion.button layout {...IN} type="button" className={`wk-tile${open ? " is-open" : ""}`} aria-label={c.t} aria-expanded={c.kind !== "file" ? open : undefined}
       onClick={(e) => (c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-thumb")) : onOpen())}>
-      <span className="wk-thumb"><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task wk-job"><DotSphere run={L.run} stage={L.k} size={34} /></span>}</span>{c.kind === "file" && GO}</span>
+      <span className="wk-thumb"><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task wk-job"><DotSphere seed={c.k} run={L.run} stage={L.k} size={34} /></span>}</span>{c.kind === "file" && GO}</span>
       <span className="wk-tt"><b>{c.t}</b><span className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</span>
         <small className="wk-tm">{L.pct != null && <Bar pct={L.pct} />}<em>{L.where} · {nameOf(c.face, me)}</em></small></span>
     </motion.button>);
