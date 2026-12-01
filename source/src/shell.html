@@ -6703,5 +6703,67 @@ p.rx-none { margin: 0 0 8px; }
   .wk-find { flex: none; } .wk-find .wk-search { display: none; }
 }
 @media (max-width: 960px) { .content.ch-page { padding-top: calc(64px + env(safe-area-inset-top, 0px)); } } /* the pages' own 0 (desktop) comes later in the sheet than the phone block, so it's restated here */
+
+/* ================= Phones: the type scale and what each place keeps. One title per screen (28), row titles 16, body 15,
+   what supports them 13, nothing under 12. Charts drawn for a desk (the ARR chart, the pinned tiles, the launch chart, the
+   thumbnails on Work) step out: North brings a chart into the chat, full width, when you ask for one */
+.pg-l { display: none; }
+@media (max-width: 960px) {
+  /* North */
+  .hello h1, .fold-hello h1 { font-size: 28px; line-height: 34px; }
+  /* the ARR chart stays, drawn at phone size (App.jsx ArrChart: narrow); the pinned tiles, the goal tiles (a list instead) and the
+     launch chart step out. The chart's footer goes: the number above it already says where it stands */
+  .home-page .top.is-lead:not(.is-goals) .kslot, .home-page .top.is-lead:not(.is-goals) > .mtile, .home-page .top.is-goals, .board .card.detail { display: none; }
+  .home-page .top.is-lead:not(.is-goals) .kgrid { display: block; height: auto !important; }
+  .home-page .k-hero, .home-page .k-hero .card.arr { height: auto !important; }
+  .card.arr .card-foot { display: none; }
+  .card.arr .legend { justify-content: flex-start; gap: 14px; margin: 12px 0 4px; font-size: 12px; line-height: 16px; }
+  .card.arr .legend .sw { width: 8px; height: 8px; border-radius: 2px; }
+  .card.arr .arr-plot { margin-top: 16px; }
+  .card.arr .card-head h2 { font-size: 17px; line-height: 22px; }
+  .arr-big b { font-size: 34px; line-height: 40px; } .arr-big span { font-size: 13px; line-height: 18px; }
+  .nd .nd-w b { font-size: 16px; line-height: 22px; } .nd .nd-w small, .nd .nd-w span { font-size: 14px; line-height: 20px; }
+  /* sections read the same way down the page: a 20px title, its one line of context under it, then the content in a card */
+  .gq-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 48px; } .gq-h { font-size: 20px; line-height: 26px; }
+  .gq-head > span { font-size: 13px; line-height: 18px; color: var(--mute); }
+  .ask-field .ph { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } /* the rotating examples stop at the buttons */
+  .card.arr .card-head .seg { display: none; } /* one view on a phone: the bars */
+  .board .list .row.is-sel { background: none; } .board .list .row.is-sel .sel-fill { display: none; }
+  .fm { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; transform: none !important; padding-top: env(safe-area-inset-top, 0px); } /* a file opened on a phone is the whole screen */
+  .pg-l { display: flex; flex-direction: column; margin: 14px 0 0; padding: 0 16px; list-style: none; border-radius: 12px; background: var(--paper); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.12); }
+  .pg-r { display: flex; flex-direction: column; gap: 6px; padding: 16px 0; border-top: 1px solid rgba(9,53,85,.07); }
+  .pg-r:first-child { border-top: 0; }
+  .pg-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .pg-h b { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
+  .pg-h em { flex: none; font-style: normal; font-size: 13px; line-height: 18px; font-weight: 600; }
+  .pg-v { font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -0.02em; color: var(--navy); font-variant-numeric: tabular-nums; }
+  .pg-t { display: flex; justify-content: space-between; height: 14px; }
+  .pg-t i { width: 2px; border-radius: 1px; background: rgba(9,53,85,.14); }
+  .pg-r small { font-size: 13px; line-height: 18px; color: var(--mute); }
+  .board-head h3, .board-head h2 { font-size: 20px; line-height: 26px; }
+  .board .list .row-l b { font-size: 15px; line-height: 20px; } .board .list .row-l small { font-size: 13px; line-height: 18px; }
+  .board .list .row-r, .board .list .row-r * { font-size: 13px; }
+  /* Work: no thumbnails (a 48px chart says nothing); each row is what it is, who, and when */
+  .wk-r { grid-template-columns: minmax(0, 1fr) auto auto; height: auto; min-height: 64px; padding-block: 12px; }
+  .wk-r .wk-rp { display: none; }
+  .wk-rn b { font-size: 16px; line-height: 22px; } .wk-rn small { font-size: 13px; line-height: 18px; }
+  .wk-rw { font-size: 13px; }
+  .wk-head .hello h1 { font-size: 28px; line-height: 34px; }
+  /* Agents */
+  .agt-tt b { font-size: 15px; line-height: 20px; } .agt-tt span { font-size: 13px; line-height: 18px; }
+  .agt-ct > b { font-size: 16px; line-height: 22px; } .agt-ct > span, .agt-ct > .agt-cs { font-size: 13px; line-height: 18px; }
+  .agt-sh .agt-lb, .agt-add { font-size: 14px; line-height: 18px; }
+  .agt-who h2 { font-size: 22px; line-height: 28px; } .agt-about { font-size: 15px; line-height: 22px; }
+  .agt-rs b { font-size: 15px; line-height: 20px; } .agt-rs span span { font-size: 13px; line-height: 18px; }
+  .agt-steps li, .agt-msg > span, .agt-cw { font-size: 14px; line-height: 20px; } .agt-msg b { font-size: 13px; }
+  .agt-say { height: 40px; } .agt-say input { font-size: 15px; }
+  /* Company Health: the score, the line, what to pay attention to */
+  .ch-co .ch-score h1 { font-size: 30px; line-height: 36px; }
+  .ch-north { font-size: 16px; line-height: 23px; }
+  .talk .ch-sec-h h3 { font-size: 20px; line-height: 26px; }
+  .talk .ch-sec-h { flex-wrap: wrap; height: auto; gap: 8px; } .talk .ch-sec-h h3 { flex: 1 1 100%; }
+  .talk-row { grid-template-columns: minmax(0, 1fr) auto 16px; gap: 12px; height: auto; min-height: 64px; padding-block: 10px; }
+  .talk-row b { font-size: 15px; line-height: 20px; } .talk-row small { font-size: 13px; line-height: 18px; }
+}
 </style>
 <div id="root"></div>

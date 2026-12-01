@@ -190,6 +190,18 @@ function PhoneNav({ page, onNav, chatApi, readyN = 0 }) {
   </>);
 }
 
+// phones: her Q4 goals as a list, not four squeezed tiles. Each goal reads top to bottom: what it is and where it stands (the
+// status word in its colour), the number, the ticks filled to how far, and the one line that explains it
+function PhoneGoals() {
+  return (
+    <ul className="pg-l" aria-label="Your Q4 goals">{GOAL_IDS.map((id) => { const g = GOAL_TILES[id], n = 40, on = Math.round(Math.max(0, Math.min(1, g.f)) * n), col = g.pctColor || C.navy; // on pace carries no colour of its own: navy
+      return <li key={id} className="pg-r">
+        <span className="pg-h"><b>{g.label}</b><em style={{ color: col }}>{g.pct}</em></span>
+        <span className="pg-v">{g.value}</span>
+        <span className="pg-t" aria-hidden="true">{Array.from({ length: n }, (_, i) => <i key={i} style={i < on ? { background: col } : null} />)}</span>
+        <small>{g.foot}</small></li>; })}</ul>);
+}
+
 // ------------------------------------------------------------------ sidebar
 // the sidebar, after a pass on what earns a place (Nov 10): where you work (Ask North, Home, your files, your agents), how
 // the company's doing, and the teams. Cut: Watching (Home already shows what's moving and what changed), Library (now
@@ -443,9 +455,14 @@ function ArrChart({ M, p, onOpen, big, plotH }) {
   const m = useSpringTo(mode === "line" ? 1 : 0, M.chart.morph);
   const svgRef = useRef(null);
   // full-width card (1119): Figma stretched the 803 plot to 1079 — x axis widens, bars keep their 39.8 width
-  const Wv = 1079, Hv = plotH || 285, base = Hv - 18.3, k = (base - 53) / 20, gx = 52; // plotH: a shorter plot (leadership's hero), same $20M–$40M range
+  // on a phone the plot is drawn at its real width (not the desk's 1079 scaled down): text stays 12px, the bars fill the card
+  const plotRef = useRef(null), [pw, setPw] = useState(0);
+  useLayoutEffect(() => { const el = plotRef.current; if (!el) return; const ro = new ResizeObserver(() => setPw(el.clientWidth)); ro.observe(el); setPw(el.clientWidth); return () => ro.disconnect(); }, []);
+  const narrow = pw > 0 && pw < 600;
+  const Wv = narrow ? pw : 1079, Hv = narrow ? 236 : plotH || 285, base = Hv - (narrow ? 22 : 18.3), k = (base - (narrow ? 30 : 53)) / 20, gx = narrow ? 36 : 52; // plotH: a shorter plot (leadership's hero), same $20M–$40M range
   const Y = (v) => base - (v - 20) * k;
-  const KX = (1079 - 51) / (803 - 51), pitch = 62.55 * KX, bw = 39.8, bx = (i) => 51 + (63.1 + 19.9 + 62.55 * i - 51) * KX - 19.9;
+  const KX = (1079 - 51) / (803 - 51), pitch = narrow ? (Wv - gx - 2) / 12 : 62.55 * KX, bw = narrow ? pitch * 0.6 : 39.8,
+    bx = narrow ? (i) => gx + 2 + pitch * i + (pitch - bw) / 2 : (i) => 51 + (63.1 + 19.9 + 62.55 * i - 51) * KX - 19.9;
   const cx = (i) => bx(i) + bw / 2;
   // grid lays the stage → months rise in order, each landing with a small settle → plan line draws across → projections trace in
   const barsP = win(p, 0.06, 0.72), planP = E(win(p, 0.6, 0.92)), projP = win(p, 0.76, 1);
@@ -493,17 +510,17 @@ function ArrChart({ M, p, onOpen, big, plotH }) {
             {onOpen && <button type="button" className="ibtn arr-open" aria-label="Open ARR movement" title="Open ARR movement" onClick={() => onOpen(null)}><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9" /></svg></button>}</span>
         </div>
         {big && <div className="arr-big"><b>{big[0]}</b><span>{big[1]}</span></div>}
-        <div className="arr-plot">
+        <div className="arr-plot" ref={plotRef}>
           <svg ref={svgRef} viewBox={`0 0 ${Wv} ${Hv}`} onPointerMove={onMove} onPointerLeave={() => setHov(null)} role="img" aria-label="Ending ARR by month against the $40.03M plan">
             <defs><clipPath id="arr-area"><path d={areaD} /></clipPath><clipPath id="arr-sweep"><rect x="0" y="0" width={bx(0) + (cx(9) - bx(0) + 30) * lineDraw} height={Hv} /></clipPath></defs>
             {[20, 25, 30, 35, 40].map((v, i) => (
               <g key={v} opacity={stag(win(p, 0, 0.35), i, 5, 0.6)}>
                 {v !== 40 && <line x1={gx} x2={Wv} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === 20 ? C.edge : C.line} strokeWidth="0.5" />}
-                <text x={40} y={Y(v) + 4} textAnchor="end" fontSize="11.7" fontWeight="500" fill={C.mute}>{`$${v}M`}</text>
+                <text x={gx - 12} y={Y(v) + 4} textAnchor="end" fontSize={narrow ? 12 : 11.7} fontWeight="500" fill={C.mute}>{`$${v}M`}</text>
               </g>
             ))}
             <line x1={gx} x2={lerp(gx, Wv, planP)} y1={Y(40.03)} y2={Y(40.03)} stroke={C.coral} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
-            <text x={57.4} y={Y(40.03) - 7.5} fontSize="11.7" fontWeight="600" fill={C.coral} opacity={planP}>Plan $40.03M</text>
+            <text x={gx + 5.4} y={Y(40.03) - 7.5} fontSize={narrow ? 12 : 11.7} fontWeight="600" fill={C.coral} opacity={planP}>Plan $40.03M</text>
             {/* line: a guide that drops from the point to the baseline */}
             <motion.line x1={0} x2={0} y1={0} stroke={C.navy} strokeWidth="0.75" strokeDasharray="2 2" initial={false}
               animate={{ x: cx(bandI.current), y2: hov != null && m >= 0.5 ? base - Y(ARR[bandI.current]) : 0, opacity: hov != null && m >= 0.5 ? 1 : 0 }}
@@ -564,7 +581,7 @@ function ArrChart({ M, p, onOpen, big, plotH }) {
               return <path key={i} d={barPath(cx(i) - w / 2 + 0.25, lerp(base - h, Y(v) - D / 2, m) + 0.25, w - 0.5, Math.max(0, lerp(h, D, m) - 0.25), lerp(3, D / 2, m), lerp(0, D / 2, m))} fill={C.paper} stroke={C.navy} strokeWidth="0.6" strokeDasharray="0.1 2.05" strokeLinecap="round" opacity={hov != null && hov !== i ? 0.45 : 1} />;
             })}
             {MONTHS.map((mo, i) => (
-              <text key={mo} x={cx(i)} y={base + 13.6} textAnchor="middle" fontSize="10.23" fontWeight={i === 9 ? 600 : 400} fill={hov === i ? C.navy : "#535353"} opacity={win(p, 0, 0.3)}>{mo}</text>
+              <text key={mo} x={cx(i)} y={base + (narrow ? 17 : 13.6)} textAnchor="middle" fontSize={narrow ? 12 : 10.23} fontWeight={i === 9 ? 600 : 400} fill={hov === i ? C.navy : "#535353"} opacity={win(p, 0, 0.3)}>{narrow ? mo[0] : mo}</text>
             ))}
           </svg>
           <AnimatePresence>
@@ -1336,7 +1353,7 @@ function Board({ M, p, replayKey, items: list, title = "Your Saved Charts", add 
                 <motion.button key={b.id} layout="position" role="option" aria-selected={b.id === active.id}
                   ref={(el) => (rowRefs.current[b.id] = el)} tabIndex={b.id === active.id ? 0 : -1}
                   className={`row${b.id === active.id ? " is-sel" : ""}${i > 0 ? " has-rule" : ""}`}
-                  onClick={() => choose(b.id)} onPointerEnter={() => setHov(b.id)}
+                  onClick={(e) => { if (b.k && matchMedia("(max-width: 960px)").matches) { b.site ? window.open(b.site, "_blank", "noopener") : showFile(b.k, e.currentTarget, { full: true }); return; } choose(b.id); }} onPointerEnter={() => setHov(b.id)} /* a phone has no room for the preview beside the list: the file opens full screen */
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                   transition={toMotion(M.select.list)}>
                   {b.id === active.id && <SelIn key={b.id} className="sel-fill" style={{ inset: 0, left: 0, right: 0 }} />}
@@ -2014,6 +2031,7 @@ function App() {
               {/* her Q4 goals: their own shape, not another row of numbers. The goals on the left, what needs her across them on the
                   right (her breakdown: decide, hand off, sign off), and a line that says where the quarter stands */}
               <div className="gq-head"><h2 className="gq-h">Your Q4 goals</h2><span>Day 28 of 92 · 2 of 4 on pace</span></div>
+              <PhoneGoals />
               <motion.div className="top is-lead is-goals" ref={goalRef} initial={false} animate={{ height: goalOpen ? goalOpenH(goalOpen, goalW()) : "auto" }} transition={goalOpen ? toMotion(M.open.expand) : toMotion(M.open.collapse)}>
                 <KeyMetrics M={M} who={who} intro={intro} regionRef={goalRef} tiles={GOAL_IDS} label="Q4 goals" openH={goalOpenH} onGo={(pg) => goto(pg, pg)} openId={goalOpen} onOpen={(id) => setGoalOpen((o) => (o === id ? null : id))} onClose={() => setGoalOpen(null)} />
               </motion.div>
