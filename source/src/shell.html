@@ -86,7 +86,7 @@ kbd { font: 500 11px var(--font); color: #7f7f7f; border: 0.5px solid var(--edge
 .acct small { font-size: 12px; color: #7f7f7f; line-height: 15px; }
 
 /* ---------- glass card */
-.main { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-radius: 16px; border: 1px solid #e8e8e8; overflow: clip;
+.main { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; border-radius: 16px; border: 1px solid #e8e8e8; overflow: clip; transition: background-color .24s cubic-bezier(.22,1,.36,1); /* with the page swap fade */
   /* Figma v7: 59% white glass card; the top band (y −20 → 273) fades #fafafb → #ccdae1 at 50% */
   background: rgba(255,255,255,.59); isolation: isolate; }
 /* the card's 4px frost lives on a layer under its content, not on the card: a backdrop-filter on .main made everything in it
@@ -6400,11 +6400,11 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 
 /* ---- Agents: the teams (Figma 166:950). Title row, the strip of seven teams, then the team's photo (left, with the lead and
    the three talk buttons under it) and their routines and live work (right, 32px across) ---- */
-.agt-head { display: flex; align-items: center; justify-content: space-between; }
-.agt-add { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--navy); color: var(--paper); font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; transition: background-color .2s; }
-.agt-add:hover { background: var(--navy-fill); }
-/* the band ends 60px under the title; the strip starts 30px under the band (Figma: title bottom 82, band 142, strip 172) */
-.agt-strip { margin-top: 90px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+/* the Agents page is the team on white: no header, no band; the strip of teams starts where a title would (46px down) */
+.main:has(.agt) { background-color: #fff; background-image: none; }
+.content.ch-page:has(.agt)::before { display: none; }
+.main:has(.agt) .topbar.is-float:not(.is-flat)::before { background: rgba(255,255,255,.86); }
+.agt-strip { margin-top: 46px; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
 .agt-team { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; opacity: var(--dim, .55); transition: opacity .2s; }
 .agt-team.is-on, .agt-team:hover, .agt-team:focus-visible { opacity: 1; }
 .agt-th { display: block; aspect-ratio: 150 / 84; border-radius: 8px; overflow: hidden; }
@@ -6415,7 +6415,7 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .agt-tt span { font-size: 12px; line-height: 16px; color: var(--mute); }
 .agt-grid { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 746fr) minmax(0, 341fr); gap: 32px; align-items: start; }
 .agt-l, .agt-r { min-width: 0; }
-.agt-stage { position: relative; width: 100%; aspect-ratio: 746 / 420; max-height: calc(100vh - 470px); min-height: 280px; }
+.agt-stage { position: relative; width: 100%; aspect-ratio: 746 / 420; max-height: calc(100vh - 360px); min-height: 280px; }
 /* on a short screen the photo gives up height (cropped from the sides, it still covers) so the lead and the buttons stay in view */
 .agt-stage.is-on { cursor: pointer; }
 /* the team, standing on the page: an art space 1400 × 790, scaled into the stage; each character is its own layer */

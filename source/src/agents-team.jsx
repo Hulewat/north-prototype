@@ -68,12 +68,6 @@ export function AgentsTeams({ M, scrollRef }) {
   const setK = (v) => { setK0(v); try { localStorage.setItem("north:agents-team", v); } catch (e) {} };
   const team = TEAMS.find((t) => t.k === k), isAg = !!AGENTS[k];
 
-  // the header band ends 60px under the title (Figma: band 142, title bottom 82)
-  const headRef = useRef(null);
-  useLayoutEffect(() => { const a = headRef.current, c = a && a.closest(".content"), st = document.documentElement.style; if (!a || !c) return;
-    const set = () => st.setProperty("--band-h", `${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 60)}px`);
-    const ro = new ResizeObserver(set); ro.observe(a); set(); addEventListener("north:chrome", set); return () => { ro.disconnect(); removeEventListener("north:chrome", set); }; }, []);
-
   // routines: this lead's, live
   const all = useRoutines(), rts = all.filter((r) => r.stage !== "no" && (r.lead || r.agent) === k);
   const [open, setOpen] = useState(null);
@@ -98,10 +92,7 @@ export function AgentsTeams({ M, scrollRef }) {
   const addRoutine = () => { window.__northRoutineFor = { k, n: team.n, at: Date.now() }; compose(`@${team.n} Whenever `, `A routine for ${team.n}`); };
 
   return (
-    <div className="ch dhp agt">
-      <header ref={headRef} className="dhp-head agt-head"><div className="hello"><h1>Agents</h1></div>
-        <button type="button" className="agt-add" onClick={() => compose(`Add an agent to ${team.n}’s team that `, `${team.n}’s team`)}>Add an agent</button></header>
-
+    <div className="ch agt">
       <div className="agt-strip" role="tablist" aria-label="Teams">{TEAMS.map((t) => (
         <button key={t.k} type="button" role="tab" aria-selected={t.k === k} className={`agt-team${t.k === k ? " is-on" : ""}`} style={{ "--dim": D.dimOthers ?? 0.55 }} onClick={() => setK(t.k)}>
           <span className="agt-th"><img src={TEAM_ART[t.k]} alt="" draggable="false" /></span>
