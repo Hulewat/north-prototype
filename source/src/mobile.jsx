@@ -72,7 +72,6 @@ export function MobileApp({ framed }) {
   const ctx = { open: setSheet, ask: (o) => setChat(o || {}), say, go };
   return (
     <div className={`mx${framed ? " is-framed" : ""}`}>
-      {framed && <StatusBar />}
       <header className={`mx-top${scrolled ? " is-scrolled" : ""}`}>
         <button type="button" className="mx-me" aria-label="Menu" onClick={() => setDrawer(true)}><PFace id="beyonce" size={30} /></button>
         <button type="button" className={`mx-place${pick ? " is-open" : ""}`} aria-haspopup="menu" aria-expanded={pick} onClick={() => setPick((v) => !v)}>
@@ -112,13 +111,6 @@ export function MobileApp({ framed }) {
     </div>
   );
 }
-const StatusBar = () => (
-  <div className="mx-status" aria-hidden="true"><b>9:41</b><i className="mx-island" />
-    <span><svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1" /><rect x="4.5" y="5" width="3" height="6" rx="1" /><rect x="9" y="2.5" width="3" height="8.5" rx="1" /><rect x="13.5" y="0" width="3" height="11" rx="1" /></svg>
-      <svg width="15" height="11" viewBox="0 0 15 11" fill="currentColor"><path d="M7.5 2.3c2 0 3.9.8 5.3 2.1l1-1A8.9 8.9 0 0 0 7.5.9 8.9 8.9 0 0 0 1.2 3.4l1 1a7.5 7.5 0 0 1 5.3-2.1Zm0 3a4.6 4.6 0 0 1 3.2 1.3l1-1a6 6 0 0 0-8.4 0l1 1a4.6 4.6 0 0 1 3.2-1.3Zm0 3a1.6 1.6 0 0 1 1.1.5L7.5 10 6.4 8.8a1.6 1.6 0 0 1 1.1-.5Z" /></svg>
-      <svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.5" stroke="currentColor" opacity=".4" /><rect x="2" y="2" width="19" height="8" rx="2" fill="currentColor" /><path d="M24 4v4" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" opacity=".5" /></svg></span>
-  </div>
-);
 
 // a sheet from the bottom: grab handle, the scrim behind; drag it down or tap outside to close
 function Sheet({ onClose, children }) {
