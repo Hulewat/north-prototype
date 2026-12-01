@@ -548,22 +548,14 @@ const SEND = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke=
 const steerRun = (k, note) => { const r = S.run && S.run[k]; if (!r) return; const st = r.o.steps || [], n = st.length, el = Date.now() - r.landedAt, done = el > 900 + STEP_MS * n;
   const at = done ? n : Math.min(n - 1, Math.floor(Math.max(0, el - 900) / STEP_MS)) + 1, steps = [...st.slice(0, at), [r.o.to, `Working in your note: ${note.length > 60 ? note.slice(0, 60) + "…" : note}`], ...st.slice(at)];
   S.run = { ...S.run, [k]: { ...r, o: { ...r.o, steps }, landedAt: Date.now() - 900 - at * STEP_MS - 60 } }; ping(); };
-// ---------------------------------------------------------------- In progress's dots, working: a ring turning through a sphere
-// The ticker's In progress mark is eight dots in a ring. Beside the step being worked on, that ring lifts into 3D: its dots
-// go round it while the ring turns over, so together they trace a sphere; nearer dots larger and stronger, further ones
-// smaller and fainter. Each stage of the work can swing the turn to a new axis (it glides there; nothing slows). Every part
-// of it is on a dial under "In progress dots": how many dots, their speed and how far each one's speed or lap is offset from
-// the next, each dot's own orbit tilt (fan them out and the ring opens into a sphere), the turn's axis, sizes and opacities
-// near and far. Done, or reduced motion: it settles back to the flat mark.
+// ---------------------------------------------------------------- In progress's dots, working: one wave round a ring
+// One system, nothing else moving it. The ticker's mark is eight dots in a ring. Working, a wave runs round that ring: as it
+// passes each dot, the dot swells, brightens and steps out from the centre, then settles back, so the ring breathes in and out
+// one dot after the next (the way Claude's mark pulses round). The whole ring turns slowly underneath. A new stage sends one
+// ripple through every dot at once. Done, or reduced motion: the flat mark. Every number is a dial in the "Loader" panel.
 const DS_MAX = 16;
-const DS_DEF = { sway: 0.45, swayRate: 1, tip: 1, count: 7, march: 1.9, gap: 1, drift: 0, twist: 54, turn: 2.6, axisX: 0.58, axisY: 0.27, axisZ: 0, stageSwing: 1, swing: 0.2, radius: 4.8, nearSize: 1, farSize: 0.3, nearOp: 1, farOp: 1, breath: 0 };
+const DS_DEF = { count: 8, radius: 4.6, lap: 1.4, width: 1.5, minSize: 0.55, maxSize: 1.4, minOp: 0.35, push: 0.9, spin: 8, ripple: 0.6 };
 const DS_RING = [[0, -4.8], [4, -4], [4.8, 0], [4, 4], [0, 4.8], [-4, 4], [-4.8, 0], [-4, -4]]; // the ticker mark, in order from the top, clockwise
-// the axis each stage turns about; neighbours are never opposite, so a change of course swings, it never reverses through a stop
-const DS_AXES = [[0, 1, 0], [0.8, 0.6, 0], [1, 0, 0.15], [0.55, -0.8, 0.2], [0.2, 0.95, -0.25], [0.95, 0.2, 0.25]];
-const dsNorm = (v) => { const n = Math.hypot(...v) || 1; return v.map((c) => c / n); };
-const dsRot = (ax, a) => { const [x, y, z] = ax, c = Math.cos(a), s = Math.sin(a), t = 1 - c; return [t * x * x + c, t * x * y - s * z, t * x * z + s * y, t * x * y + s * z, t * y * y + c, t * y * z - s * x, t * x * z - s * y, t * y * z + s * x, t * z * z + c]; };
-const dsMul = (A, B) => [0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => A[r * 3] * B[c] + A[r * 3 + 1] * B[3 + c] + A[r * 3 + 2] * B[6 + c]));
-// seed: each one starts somewhere else in its turn, on its own tilt and at its own pace, so a column of them isn't in lockstep
 const dsSeed = (k) => { let h = 2166136261; for (const ch of String(k)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
 function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = null }) {
   const dots = useRef([]), st = useRef(stage);
@@ -571,48 +563,28 @@ function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = 
   useEffect(() => {
     const settings = () => Object.assign({}, DS_DEF, window.__northThink || {});
     const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const sd = seed == null ? null : dsSeed(seed), pace = sd == null ? 1 : 0.82 + sd * 0.36, c0 = sd == null ? 0 : sd * Math.PI * 2;
-    const Q0 = sd == null ? [1, 0, 0, 0, 1, 0, 0, 0, 1] : dsRot(dsNorm([Math.cos(sd * 13), Math.sin(sd * 13), 0.6]), sd * Math.PI * 2);
-    let raf = 0, last = performance.now(), Q = Q0, lift = 0, clock = c0, axis = null, seen = st.current, breath = 0, spin = 0, wob = 0;
-    const axisFor = (P, stg) => { const base = dsNorm([P.axisX, P.axisY, P.axisZ]), sa = dsNorm(DS_AXES[stg % DS_AXES.length]), w = Math.max(0, Math.min(1, P.stageSwing));
-      return dsNorm(base.map((c, i) => c + (sa[i] - c) * w)); };
+    const c0 = seed == null ? 0 : dsSeed(seed) * Math.PI * 2; // each one's wave starts somewhere else round its ring
+    let raf = 0, last = performance.now(), lift = 0, wave = c0, rot = 0, seen = st.current, rip = 0;
     const paint = (P) => {
-      const n = Math.max(1, Math.min(DS_MAX, Math.round(P.count))), g = P.radius * (1 + P.breath * Math.sin(Math.PI * breath)), D = Math.PI / 180;
-      const pts = [];
-      for (let i = 0; i < n; i++) {
-        const off = n > 1 ? i / (n - 1) - 0.5 : 0; // -0.5 … 0.5 across the dots
-        // round its ring: evenly spaced (gap 1) or bunched (gap < 1), each dot's speed offset by drift, so they pull ahead and fall
-        // back, gathering and spreading as they go (the in and out; not a uniform wheel)
-        // the in and out, as a system: a wave runs round the ring, so the dots gather and spread in turn, always back to even (sway);
-        // drift (a speed difference) is still on its dial, but past 0 they bunch for good, into a line
-        const a = (i / n) * Math.PI * 2 * P.gap + clock * (1 + P.drift * off * 2) + P.sway * Math.sin(clock * P.swayRate - (i / n) * Math.PI * 2);
-        let bx = Math.sin(a), by = -Math.cos(a), bz = 0;
-        // each dot's own orbit, tipped about the vertical by twist: fanned out, the ring opens into a sphere
-        const tw = P.twist * off * 2 * D, c = Math.cos(tw), sn = Math.sin(tw); [bx, bz] = [bx * c, -bx * sn];
-        const wx = Q[0] * bx + Q[1] * by + Q[2] * bz, wy = Q[3] * bx + Q[4] * by + Q[5] * bz, wz = Q[6] * bx + Q[7] * by + Q[8] * bz;
-        const rest = n === 8 ? DS_RING[i] : [Math.sin((i / n) * Math.PI * 2) * 4.8, -Math.cos((i / n) * Math.PI * 2) * 4.8]; // flat: the ticker mark
-        pts.push({ x: 6 + rest[0] + (wx * g - rest[0]) * lift, y: 6 + rest[1] + (wy * g - rest[1]) * lift, z: wz * lift }); }
-      pts.sort((p, q) => p.z - q.z);
-      for (let k = 0; k < DS_MAX; k++) { const el = dots.current[k]; if (!el) continue; const p = pts[k];
-        if (!p) { el.setAttribute("opacity", "0"); continue; }
-        const near = (p.z + 1) / 2, mix = (f, nr) => 1.1 + ((f + (nr - f) * near) * 1.1 - 1.1) * lift; // flat, every dot is the mark's 1.1
-        el.setAttribute("cx", p.x.toFixed(2)); el.setAttribute("cy", p.y.toFixed(2));
-        el.setAttribute("r", Math.max(0, mix(P.farSize, P.nearSize)).toFixed(2));
-        el.setAttribute("opacity", Math.max(0, Math.min(1, 1 + ((P.farOp + (P.nearOp - P.farOp) * near) - 1) * lift)).toFixed(2)); } };
+      const n = Math.max(3, Math.min(DS_MAX, Math.round(P.count))), sig = Math.max(0.2, P.width) * ((Math.PI * 2) / n);
+      for (let k = 0; k < DS_MAX; k++) { const el = dots.current[k]; if (!el) continue;
+        if (k >= n) { el.setAttribute("opacity", "0"); continue; }
+        const th = (k / n) * Math.PI * 2; // its place round the ring, from the top, clockwise
+        let d = ((th - wave) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI; // how far the wave is from it
+        const w = Math.min(1, Math.exp(-(d * d) / (2 * sig * sig)) + rip * 0.8); // 1 under the wave, 0 away from it
+        const R = P.radius + P.push * w, a = th + rot;
+        const flat = n === 8 ? DS_RING[k] : [Math.sin(th) * 4.8, -Math.cos(th) * 4.8];
+        const x = 6 + flat[0] + (Math.sin(a) * R - flat[0]) * lift, y = 6 + flat[1] + (-Math.cos(a) * R - flat[1]) * lift;
+        const r = 1.1 + ((P.minSize + (P.maxSize - P.minSize) * w) - 1.1) * lift, o = 1 + ((P.minOp + (1 - P.minOp) * w) - 1) * lift;
+        el.setAttribute("cx", x.toFixed(2)); el.setAttribute("cy", y.toFixed(2)); el.setAttribute("r", Math.max(0, r).toFixed(2)); el.setAttribute("opacity", Math.max(0, Math.min(1, o)).toFixed(2)); } };
     if (reduced) { paint(settings()); return; }
     const tick = (now) => {
       const P = settings(), dt = Math.min(0.05, (now - last) / 1000); last = now;
-      lift += ((run ? 1 : 0) - lift) * Math.min(1, dt * 4.5); // lifts into 3D when work starts, settles back to the mark when done
-      if (st.current !== seen) { seen = st.current; breath = 1e-6; }
-      if (breath > 0) breath = breath >= 1 ? 0 : Math.min(1, breath + dt / Math.max(0.2, P.swing));
-      const goal = axisFor(P, seen); if (!axis) axis = goal;
-      const k = Math.min(1, (dt / Math.max(0.05, P.swing)) * 3); axis = dsNorm(axis.map((c, i) => c + (goal[i] - c) * k)); // glides to the new axis; the speed stays the same
-      // the tumble: tip > 0, the ring tips over and back by up to that much (rad) on two axes, never edge-on; tip 0, it turns right
-      // over about its stage's axis (a sphere, but edge-on its dots line up). Each one starts somewhere else and keeps its own pace
-      if (lift > 0.002) { clock += ((Math.PI * 2) / P.march) * dt * lift * pace; spin += (P.turn > 0 ? (Math.PI * 2) / P.turn : 0) * dt * lift * pace; wob += dt * lift * pace;
-        if (P.tip <= 0 && P.turn > 0) Q = dsMul(dsRot(axis, ((Math.PI * 2) / P.turn) * dt * lift * pace), Q); }
-      else { clock = c0; Q = Q0; spin = 0; wob = 0; }
-      if (P.tip > 0) { const ph = seen * 1.7 + (sd || 0) * 6.28; Q = dsMul(dsRot([0, 0, 1], spin * 0.35), dsMul(dsRot([1, 0, 0], P.tip * Math.sin(wob * 1.1 + ph)), dsRot([0, 1, 0], P.tip * 0.88 * Math.cos(wob * 0.8 + ph * 0.6)))); }
+      lift += ((run ? 1 : 0) - lift) * Math.min(1, dt * 4.5); // comes alive when work starts, settles to the mark when done
+      if (st.current !== seen) { seen = st.current; rip = P.ripple; }
+      rip = Math.max(0, rip - dt * 1.6);
+      if (lift > 0.002) { wave += ((Math.PI * 2) / Math.max(0.2, P.lap)) * dt; rot += (P.spin > 0 ? (Math.PI * 2) / P.spin : 0) * dt; }
+      else { wave = c0; rot = 0; }
       paint(P); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
