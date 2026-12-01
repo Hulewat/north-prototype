@@ -549,12 +549,13 @@ const steerRun = (k, note) => { const r = S.run && S.run[k]; if (!r) return; con
   const at = done ? n : Math.min(n - 1, Math.floor(Math.max(0, el - 900) / STEP_MS)) + 1, steps = [...st.slice(0, at), [r.o.to, `Working in your note: ${note.length > 60 ? note.slice(0, 60) + "…" : note}`], ...st.slice(at)];
   S.run = { ...S.run, [k]: { ...r, o: { ...r.o, steps }, landedAt: Date.now() - 900 - at * STEP_MS - 60 } }; ping(); };
 // ---------------------------------------------------------------- In progress's dots, working: one wave round a ring
-// One system, nothing else moving it. The ticker's mark is eight dots in a ring. Working, a wave runs round that ring: as it
-// passes each dot, the dot swells, brightens and steps out from the centre, then settles back, so the ring breathes in and out
-// one dot after the next (the way Claude's mark pulses round). The whole ring turns slowly underneath. A new stage sends one
-// ripple through every dot at once. Done, or reduced motion: the flat mark. Every number is a dial in the "Loader" panel.
+// One system, nothing else moving it. The ticker's mark is eight dots in a ring, held still and seen a little from above (tilt).
+// Working, a wave runs round that ring: as it reaches each dot, the dot comes out toward you in depth (in perspective it grows,
+// brightens and steps out a touch), then sinks back into the ring, so the ring breathes in and out in 3D one dot after the next,
+// the way Claude's mark pulses round. No spin: the ring itself never turns. A new stage sends one ripple through every dot.
+// Done, or reduced motion: the flat mark. Every number is a dial in the "Loader" panel.
 const DS_MAX = 16;
-const DS_DEF = { count: 8, radius: 4.6, lap: 1.4, width: 1.5, minSize: 0.55, maxSize: 1.4, minOp: 0.35, push: 0.9, spin: 8, ripple: 0.6 };
+const DS_DEF = { count: 8, radius: 4.6, lap: 1.4, width: 1.5, minSize: 0.6, maxSize: 1.3, minOp: 0.35, push: 0.4, depth: 5, tilt: 28, ripple: 0.6 };
 const DS_RING = [[0, -4.8], [4, -4], [4.8, 0], [4, 4], [0, 4.8], [-4, 4], [-4.8, 0], [-4, -4]]; // the ticker mark, in order from the top, clockwise
 const dsSeed = (k) => { let h = 2166136261; for (const ch of String(k)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 10000) / 10000; };
 function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = null }) {
@@ -564,7 +565,7 @@ function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = 
     const settings = () => Object.assign({}, DS_DEF, window.__northThink || {});
     const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     const c0 = seed == null ? 0 : dsSeed(seed) * Math.PI * 2; // each one's wave starts somewhere else round its ring
-    let raf = 0, last = performance.now(), lift = 0, wave = c0, rot = 0, seen = st.current, rip = 0;
+    let raf = 0, last = performance.now(), lift = 0, wave = c0, seen = st.current, rip = 0;
     const paint = (P) => {
       const n = Math.max(3, Math.min(DS_MAX, Math.round(P.count))), sig = Math.max(0.2, P.width) * ((Math.PI * 2) / n);
       for (let k = 0; k < DS_MAX; k++) { const el = dots.current[k]; if (!el) continue;
@@ -572,10 +573,13 @@ function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = 
         const th = (k / n) * Math.PI * 2; // its place round the ring, from the top, clockwise
         let d = ((th - wave) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI; // how far the wave is from it
         const w = Math.min(1, Math.exp(-(d * d) / (2 * sig * sig)) + rip * 0.8); // 1 under the wave, 0 away from it
-        const R = P.radius + P.push * w, a = th + rot;
+        // on the ring, tipped back by tilt, then out toward you by the wave (z), seen in perspective
+        const R = P.radius + P.push * w, tl = (P.tilt * Math.PI) / 180;
+        const px = Math.sin(th) * R, py0 = -Math.cos(th) * R, py = py0 * Math.cos(tl), pz = py0 * Math.sin(tl) + P.depth * w;
+        const f = 26, sc = f / Math.max(4, f - pz); // nearer is bigger
         const flat = n === 8 ? DS_RING[k] : [Math.sin(th) * 4.8, -Math.cos(th) * 4.8];
-        const x = 6 + flat[0] + (Math.sin(a) * R - flat[0]) * lift, y = 6 + flat[1] + (-Math.cos(a) * R - flat[1]) * lift;
-        const r = 1.1 + ((P.minSize + (P.maxSize - P.minSize) * w) - 1.1) * lift, o = 1 + ((P.minOp + (1 - P.minOp) * w) - 1) * lift;
+        const x = 6 + flat[0] + (px * sc - flat[0]) * lift, y = 6 + flat[1] + (py * sc - flat[1]) * lift;
+        const r = 1.1 + ((P.minSize + (P.maxSize - P.minSize) * w) * sc - 1.1) * lift, o = 1 + ((P.minOp + (1 - P.minOp) * w) - 1) * lift;
         el.setAttribute("cx", x.toFixed(2)); el.setAttribute("cy", y.toFixed(2)); el.setAttribute("r", Math.max(0, r).toFixed(2)); el.setAttribute("opacity", Math.max(0, Math.min(1, o)).toFixed(2)); } };
     if (reduced) { paint(settings()); return; }
     const tick = (now) => {
@@ -583,8 +587,7 @@ function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = 
       lift += ((run ? 1 : 0) - lift) * Math.min(1, dt * 4.5); // comes alive when work starts, settles to the mark when done
       if (st.current !== seen) { seen = st.current; rip = P.ripple; }
       rip = Math.max(0, rip - dt * 1.6);
-      if (lift > 0.002) { wave += ((Math.PI * 2) / Math.max(0.2, P.lap)) * dt; rot += (P.spin > 0 ? (Math.PI * 2) / P.spin : 0) * dt; }
-      else { wave = c0; rot = 0; }
+      if (lift > 0.002) wave += ((Math.PI * 2) / Math.max(0.2, P.lap)) * dt; else wave = c0;
       paint(P); raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);

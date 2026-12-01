@@ -1608,11 +1608,12 @@ const LSPEC = { think: ["Loader (working dots)", {
     radius: ["Ring size", [4.6, 2.5, 6, 0.05]],
     lap: ["Wave: one lap round (s)", [1.4, 0.3, 6, 0.05]],
     width: ["Wave: how many dots it lifts", [1.5, 0.3, 4, 0.05]],
-    push: ["Wave: how far dots step out", [0.9, 0, 2.5, 0.05]],
-    maxSize: ["Dot size under the wave", [1.4, 0.3, 2.5, 0.05]],
-    minSize: ["Dot size at rest", [0.55, 0, 2, 0.05]],
+    depth: ["Wave: how far dots come toward you", [5, 0, 12, 0.1]],
+    push: ["Wave: how far dots step out", [0.4, 0, 2.5, 0.05]],
+    tilt: ["Ring: tipped back (deg, 0 = face on)", [28, 0, 75, 1]],
+    maxSize: ["Dot size under the wave", [1.3, 0.3, 2.5, 0.05]],
+    minSize: ["Dot size at rest", [0.6, 0, 2, 0.05]],
     minOp: ["Opacity at rest", [0.35, 0, 1, 0.01]],
-    spin: ["Ring: one turn (s, 0 = still)", [8, 0, 30, 0.5]],
     ripple: ["New stage: ripple", [0.6, 0, 1, 0.01]],
   }, "svg.ds"] }; // inspecting: point at any loader on the page and these are its dials
 const LMOTION = { [LSPEC.think[0]]: Object.fromEntries(Object.values(LSPEC.think[1]).map(([l, v]) => [l, v])) };
