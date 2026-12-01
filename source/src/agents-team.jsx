@@ -16,19 +16,19 @@ import { useWho, seatOf } from "./seat.js";
 // placeholders until Seth names them
 const A = (k, n, d) => ({ k, n, d });
 export const TEAMS = [
-  { k: "riley", n: "Riley", role: "Head of Sales", subs: [
+  { k: "riley", n: "Riley", role: "Sales", subs: [
     A("fox", "Outbound sales agent", "Prospects and books meetings"), A("goose", "Inbound sales agent", "Qualifies inbound leads"),
     A("owl", "Account research agent", "Signals on target accounts"), A("llama", "Deal support agent", "Call prep, CRM, quotes, pricing"),
     A("weasel", "Expansion agent", "Upsell and cross-sell")] },
-  { k: "calvin", n: "Calvin", role: "Head of Customer Value", subs: [
+  { k: "calvin", n: "Calvin", role: "Customer Value", subs: [
     A("monkey", "Onboarding agent", "Setup and go-live"), A("raccoon", "Solutions agent", "Guides customers on Fello"),
     A("squirrel", "Value report agent", "Measures value delivered"), A("otter", "Customer support agent", "Takes the cases Fia hands over"),
     A("goat", "Renewal and health agent", "Health, churn risk, renewals")] },
-  { k: "marco", n: "Marco", role: "Head of Marketing", subs: [
+  { k: "marco", n: "Marco", role: "Marketing", subs: [
     A("bunny", "Ads agent", "Paid campaigns"), A("cat", "Email agent", "Nurture and campaigns"),
     A("bear", "Website agent", "Site pages and updates"), A("poodle", "Social agent", "Instagram, YouTube, Facebook, LinkedIn"),
     A("duck", "Events and webinars agent", "Promotes and runs events")] },
-  { k: "penny", n: "Penny", role: "Head of Finance", subs: [
+  { k: "penny", n: "Penny", role: "Finance", subs: [
     A("alligator", "Close agent", "Month-end close and reconciliations"), A("chameleon", "Reporting agent", "Board, bank and investor reporting"),
     A("frog", "Planning agent", "Forecast, budget and model"), A("meerkat", "Billing and collections agent", "Invoices, failed payments, AR"),
     A("lemur", "Comp and spend agent", "Commissions, payouts and vendor spend")] },

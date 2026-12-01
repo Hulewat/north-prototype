@@ -505,7 +505,8 @@ function TypeLine({ parts, className = "mb-line" }) {
 function TakeRow({ items, open, setOpen, onLet }) {
   const ags = [...new Set(items.map((x) => x.mv.who))], [hv, setHv] = useState(false), at = useRef({ x: 100, w: 600 });
   return (
-    <li className="nd-row is-takes">
+    <motion.li className="nd-row is-takes" layout="position" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
+      exit={{ opacity: 0, height: 0, transition: { duration: 0.36, ease: [0.4, 0, 0.2, 1] } }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
       <div className="nd-in" role="button" tabIndex={0} aria-expanded={open} onClick={() => setOpen(!open)} onKeyDown={(e) => e.key === "Enter" && setOpen(!open)}
         onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(true); }} onPointerLeave={() => setHv(false)}>
         <AnimatePresence>{hv && <RowHover key="h" o={at.current} t={{ type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }} />}</AnimatePresence>
@@ -514,7 +515,7 @@ function TakeRow({ items, open, setOpen, onLet }) {
         <span className="nd-a"><motion.button type="button" className="rt-b is-let" whileTap={{ scale: 0.97 }} onClick={(e) => { e.stopPropagation(); onLet(); }}>Let them</motion.button></span>
         <span className="ibtn nd-x is-sp" aria-hidden="true" />
       </div>
-    </li>);
+    </motion.li>);
 }
 // a number that rolls to its value, a column of digits per place (the reference's odometer)
 function Roll({ v }) {
@@ -787,9 +788,11 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
   const onAside = (it) => { clearTimeout(asT.current); setAside(it); asT.current = setTimeout(() => setAside(null), 6000); };
   const onAct = (k) => { setKeep((s0) => new Set([...s0, k])); setTimeout(() => setKeep((s0) => { const n = new Set(s0); n.delete(k); return n; }), 1900); };
   const items = needsOf(st, keep).filter((x) => !only || only.includes(x.id)).map((x) => (from[x.id] ? { ...x, from: from[x.id] } : x)), mine = items.filter((x) => !x.take), theirs = items.filter((x) => x.take);
-  const TOP = only ? 99 : 3, shown = more ? mine : mine.slice(0, TOP), rest = mine.length - TOP;
+  // three at a time: hers first, then the row of things the agents can take; anything past three waits under "N more"
+  const TOP = only ? 99 : 3, shown = more ? mine : mine.slice(0, TOP);
   const leadK = (mine.find((x) => !st.own[x.id]) || {}).id;
   const openT = theirs.filter((x) => !st.own[x.id]);
+  const takeIn = openT.length > 0 && (more || mine.length < TOP), rest = Math.max(0, mine.length - TOP) + (openT.length > 0 && mine.length >= TOP ? 1 : 0);
   const runs = Object.values(st.run || {}).filter((r) => r.landed).sort((a, b) => b.at - a.at);
   useTick(runs.some((r) => !runDone(r)) || Object.values(st.run || {}).some((r) => !r.landed));
   const back = useRef(false); // her calls coming back after In progress arrive the same way, row by row
@@ -813,11 +816,11 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
       : <motion.div key="nd" className={`nd-stg${back.current ? " is-in" : ""}`} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
       <ul>
         <AnimatePresence initial={false}>{shown.map(row)}</AnimatePresence>
-        {openT.length > 0 && <TakeRow items={openT} open={tkOpen} setOpen={setTkOpen} onLet={all} />}
-        <AnimatePresence initial={false}>{tkOpen && theirs.map(row)}</AnimatePresence>
+        <AnimatePresence initial={false}>{takeIn && <TakeRow key="takes" items={openT} open={tkOpen} setOpen={setTkOpen} onLet={all} />}</AnimatePresence>
+        <AnimatePresence initial={false}>{takeIn && tkOpen && theirs.map(row)}</AnimatePresence>
       </ul>
-      {(rest > 0 || aside) && <div className="nd-sub">
-        {rest > 0 && <button type="button" className="nd-more" onClick={() => setMore((v) => !v)}>{more ? "Show fewer" : `${rest} more for you`}</button>}
+      {(rest > 0 || more || aside) && <div className="nd-sub">
+        {(rest > 0 || more) && <button type="button" className="nd-more" onClick={() => setMore((v) => !v)}>{more ? "Show fewer" : `${rest} more`}</button>}
         <AnimatePresence>{aside && <motion.span key="as" className="nd-aside" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Set aside.<button type="button" onClick={() => { setGone(aside.id, false); setAside(null); }}>Undo</button></motion.span>}</AnimatePresence>
       </div>}
       </motion.div>}

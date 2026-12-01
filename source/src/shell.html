@@ -5500,6 +5500,9 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .nd-more-in .gq-link { font-size: 13px; }
 .nd-more { margin: 4px 0 0 20px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--navy); cursor: pointer; }
 .nd-more:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* Home's "N more": the same hover as every other row (grows from the cursor), its text on the rows' titles (x319) */
+.nd-sub .nd-more { position: relative; display: inline-flex; align-items: center; height: 32px; padding: 0 8px; border-radius: 6px; }
+.nd-sub .nd-more:hover { text-decoration: none; }
 @media (max-width: 699px) { .nd-in { flex-wrap: wrap; } .nd-a { margin-left: 34px; } }
 /* the board's documents: the page itself (open it full screen from the corner, or by clicking it) beside what's left on it */
 .bd-doc { position: relative; height: 300px; } /* at rest the preview fills the card; on hover it steps aside to 391 (one 16:9 slide at 220) for the breakdown */
@@ -5914,7 +5917,7 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .mb-blk.is-set { background: transparent !important; color: inherit; font-weight: 500; padding: 1px 0; margin: 0; }
 .fd-mv-s .mb-blk { padding: 0 3px; }
 .nd-sub { display: flex; align-items: center; gap: 16px; min-height: 34px; padding: 2px 52px 0 20px; }
-.nd-sub .nd-more { margin: 0; }
+.nd-sub .nd-more { margin: 0 0 0 -8px; } /* its hover pad reaches 8px out; the words stay on the titles */
 .nd-sub-r { margin-left: auto; display: inline-flex; align-items: center; }
 .nd-take { display: inline-flex; align-items: center; gap: 12px; font-size: 13px; line-height: 18px; color: var(--ink); }
 .nd .nd-ip-h { display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px; padding-left: 20px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
