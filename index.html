@@ -4567,7 +4567,6 @@ html:has(.ms-wrap) .demo-land { display: none; }
 /* Sam's seat · Figma 17:217 / 27:2032: the page takes one linear wash (cool at the top left, warm at the bottom right),
    and the ask bar sits in a sunk well that carries the same wash a touch warmer. The field stays white inside it, 6px in. */
 .main.seat-sam { background: linear-gradient(162.2deg, #ebf0f5 5.54%, #f9f1ef 102.51%); }
-.main:not(.seat-sam) .content::before { box-shadow: none; } /* the header band just fades into the page: no shaded edge drawing a line under it */
 .main.seat-sam .content::before { background: none; } /* the wash is the page now; the band keeps only its seat shadow */
 .main.seat-sam .composer:not(.is-docked) { position: relative; border-color: transparent !important; box-shadow: none !important; }
 .main.seat-sam .composer:not(.is-docked)::after { content: ""; position: absolute; inset: -7px -7px -6px -6px; z-index: -1; pointer-events: none; border-radius: 6px;
