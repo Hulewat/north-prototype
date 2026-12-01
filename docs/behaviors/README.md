@@ -11,4 +11,4 @@ Every behaviour the prototype's source describes, by surface. Each note is the c
 | [Charts](charts.md) | 35 |
 | [Company health, ARR, metrics, teams](pages.md) | 97 |
 | [Meetings, Files, Routines, Accounts](meetings-files.md) | 187 |
-| [Styles (shell.html), by section](styles.md) | 702 |
+| [Styles (shell.html), by section](styles.md) | 704 |

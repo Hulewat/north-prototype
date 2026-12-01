@@ -5983,7 +5983,7 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more, .nbo-more
 .nd-sub .nd-more { margin: 0 0 0 -8px; } /* its hover pad reaches 8px out; the words stay on the titles */
 .nd-sub-r { margin-left: auto; display: inline-flex; align-items: center; }
 /* Home's "See 2 more": a row like the rows above it. Faces in the face column, words on the titles' edge, lit from the cursor */
-html .nd-sub .nd-more.nd-more-row, html .nd-sub .nd-more.nd-more-row:hover { position: relative; display: flex; align-items: center; gap: 12px; height: auto; min-height: 44px; margin: 0; padding: 8px 20px; border-radius: 8px; text-decoration: none; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--navy); }
+html .nd-sub .nd-more.nd-more-row, html .nd-sub .nd-more.nd-more-row:hover { position: relative; display: flex; align-items: center; gap: 12px; height: auto; min-height: 44px; margin: 0; padding: 8px 20px; border-radius: 8px; text-decoration: none; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); } /* a link: medium, like the other See-more links */
 .nd-more-row > .hv-fill { border-radius: 8px; }
 .nd-more-row::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; border-top: 0.5px solid var(--line); }
 .nd .nd-sub:has(.nd-more-row) { padding: 0; }
@@ -6012,7 +6012,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 /* overlapped on one line, the last face ending on the face column's edge: the extra faces reach left into the row's padding */
 .nd-faces { display: inline-flex !important; justify-content: flex-end; align-items: center; }
 .nd-faces > * { flex: none; position: relative; width: 22px !important; height: 22px !important; border-radius: 50%; box-shadow: 0 0 0 1.5px #f2f3f5; }
-.nd-faces > * + * { margin-left: -12px; }
+.nd-faces > * + * { margin-left: -14px; } /* eight of each face showing past the next */
 .nd-row.is-takes .nd-w b { font-weight: 500; }
 .nd-sub { padding-left: 54px; } /* lines up with the titles above */
 /* In progress: a ticker strip (label, then label: figure in a well, hairlines between); hover holds it */
