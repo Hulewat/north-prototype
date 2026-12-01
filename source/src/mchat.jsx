@@ -80,30 +80,38 @@ function ReplyBar({ value, setValue, onSend, placeholder }) {
 const AgentFace = ({ ag, size = 20 }) => <span className="nmc-face" style={{ width: size, height: size }}><Orb id={ag} size={size} /></span>;
 
 // ------------------------------------------------------------------ the card: shell, surface, footer
-function Card({ k, c, onAsk, onAct }) {
-  const ph = PHONE[k] || {};
-  const [done, setDone] = useState(false);
+function Card({ k, c, onAsk, onAct, onExpand }) {
   return (
     <div className="nmc-card">
       <div className="nmc-surf">
-        <div className="nmc-head"><h4>{c.title}</h4><span className="nmc-hi"><button type="button" aria-label="Pin to Home"><Star /></button><button type="button" aria-label="Open full screen"><Expand /></button></span></div>
+        <div className="nmc-head"><h4>{c.title}</h4><span className="nmc-hi"><button type="button" aria-label="Pin to Home"><Star /></button><button type="button" aria-label="Open full screen" onClick={() => onExpand && onExpand()}><Expand /></button></span></div>
         <p className="nmc-sub">{c.sub}</p>
-        {c.kind === "trend" ? <Trend c={c} onAsk={onAsk} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} /> : <Ring c={c} onAsk={onAsk} />}
+        <Plot c={c} onAsk={onAsk} />
       </div>
-      <div className="nmc-foot">
+      <Foot k={k} onAct={onAct} />
+    </div>);
+}
+
+// the footer: the one action, then export / share / Google Chat / watch. The same footer pins to the bottom of the full view.
+function Foot({ k, onAct, className = "nmc-foot" }) {
+  const ph = PHONE[k] || {};
+  const [done, setDone] = useState(false);
+  return (
+      <div className={className}>
         <AnimatePresence mode="popLayout" initial={false}>
           {done ? <motion.span key="d" className="nmc-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }}>
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg>{ph.act}</motion.span>
             : <motion.button key="b" type="button" className="nmc-btn" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} onClick={() => { setDone(true); onAct && onAct(ph.act); }}>{ph.act}</motion.button>}
         </AnimatePresence>
         <span className="nmc-acts">{["export", "share", "gchat", "watch"].map((a) => <button key={a} type="button" aria-label={{ export: "Export", share: "Share", gchat: "Google Chat", watch: "Watch" }[a]}><Ico k={a} /></button>)}</span>
-      </div>
-    </div>);
+      </div>);
 }
 
+const Plot = ({ c, onAsk, full }) => c.kind === "trend" ? <Trend c={c} onAsk={onAsk} full={full} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} full={full} /> : <Ring c={c} onAsk={onAsk} />;
+
 // the number and its callout, unboxed, on the number's baseline (Figma 293:1568)
-const Big = ({ c }) => (
-  <div className="nmc-big"><b>{c.big}</b>{c.chip && <span className={`nmc-call is-${c.chip[0]}`}>{c.chip[0] === "up" ? "↗" : "↘"} {c.chip[1]}</span>}</div>);
+const Big = ({ c, full }) => (
+  <div className={`nmc-big${full ? " is-full" : ""}`}><b>{c.big}</b>{c.chip && <span className={`nmc-call is-${c.chip[0]}`}>{c.chip[0] === "up" ? "↗" : "↘"} {c.chip[1]}</span>}</div>);
 
 // a flag that reads what your thumb is on; let go and it offers to ask about it
 function Flag({ x, W, text, ask, tone, onAsk }) {
@@ -133,8 +141,8 @@ function useScrub(count, toIndex) {
 }
 
 // trend · daily booked: 45 bars, 3 wide on a 7 pitch, lavender → purple → ink (Figma 283:1613); the event bar is coral
-function Trend({ c, onAsk }) {
-  const N = 45, W = 317, H = 120, FLAG = 22, bw = 3, pitch = (W - bw) / (N - 1);
+function Trend({ c, onAsk, full }) {
+  const N = 45, W = full ? 353 : 317, H = full ? 132 : 120, FLAG = 22, bw = 3, pitch = (W - bw) / (N - 1);
   const vals = useMemo(() => Array.from({ length: N }, (_, i) => {
     const t = (i / (N - 1)) * (c.series.length - 1), a = Math.floor(t), b = Math.min(c.series.length - 1, a + 1), k = t - a, u = (i / (N - 1)) * 96;
     return c.series[a] + (c.series[b] - c.series[a]) * k + Math.sin(u * 1.7) * 1.2 + Math.sin(u * 0.53) * 1.6;
@@ -148,7 +156,7 @@ function Trend({ c, onAsk }) {
   const hOf = (i) => (vals[i] / max) * (H - FLAG - 8) * st(p, i, N);
   return (
     <div className="nmc-plotwrap">
-      <Big c={c} />
+      <Big c={c} full={full} />
       <div className="nmc-trend" {...s.bind} style={{ height: H }}>
         <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-label={`${c.title}, daily`}>
           <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3b2a86" /><stop offset=".45" stopColor="#7a5cd0" /><stop offset="1" stopColor="#d3c8f3" /></linearGradient></defs>
@@ -163,7 +171,8 @@ function Trend({ c, onAsk }) {
         {p > 0.7 && <Flag x={xOf(at)} W={W} tone={reading ? "read" : "mark"}
           text={reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label} ask={s.held != null} onAsk={() => onAsk(`${c.title} · ${reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label}`)} />}
       </div>
-      {c.rows && <Rows p={p} title={c.rowsTitle} rows={c.rows} colors={(ri, n) => Array.from({ length: 10 }, (_, j) => mixHex("#7a5cd0", "#3b2a86", j / 9))} onAsk={(l, v) => onAsk(`${c.title} · ${l} · ${v}`)} />}
+      {full && <div className="nmc-axis"><span>Oct 1</span><span style={{ left: `${(xOf(markI) / W) * 100}%` }}>Oct 14</span><b>Today</b></div>}
+      {!full && c.rows && <Rows p={p} title={c.rowsTitle} rows={c.rows} colors={(ri, n) => Array.from({ length: 10 }, (_, j) => mixHex("#7a5cd0", "#3b2a86", j / 9))} onAsk={(l, v) => onAsk(`${c.title} · ${l} · ${v}`)} />}
     </div>);
 }
 const mixHex = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; };
@@ -186,7 +195,7 @@ function Rows({ title, rows, colors, active, setActive, onAsk, lead = null, p = 
 }
 
 // ticks · progress: 32 ticks, 6 wide on a 10 pitch, 64 tall (Figma 283:1465), coral → purple → teal; each row owns its stretch
-function Ticks({ c, onAsk }) {
+function Ticks({ c, onAsk, full }) {
   const N = 32, W = 317, tw = 6.03, pitch = (W - tw) / (N - 1), on = Math.round(c.fill * N);
   const tot = c.rows.reduce((a, r) => a + r[1], 0);
   let acc = 0; const span = c.rows.map(([, f]) => { const a = Math.round((acc / tot) * on); acc += f; return [a, Math.round((acc / tot) * on)]; });
@@ -197,7 +206,7 @@ function Ticks({ c, onAsk }) {
   const colors = (ri) => { const [a, b] = span[ri]; return Array.from({ length: 10 }, (_, j) => tickColor((a + ((b - a - 1) * j) / 9) / (N - 1))); };
   return (
     <div className="nmc-plotwrap">
-      <Big c={c} />
+      <Big c={c} full={full} />
       <div className="nmc-ticks" {...s.bind}>
         <svg width="100%" height="64" viewBox={`0 0 ${W} 64`} preserveAspectRatio="none" aria-label={c.title}>
           {Array.from({ length: N }, (_, i) => { const lit = i < on, mine = rowOf(i) === act;
@@ -205,7 +214,7 @@ function Ticks({ c, onAsk }) {
             return <rect key={i} x={i * pitch} y={64 - 64 * g} width={tw} height={64 * g} rx="1" fill={lit ? tickColor(i / (N - 1)) : "#fefbf9"} stroke={lit ? "none" : "#e6e4e1"} opacity={act == null || mine ? 1 : 0.32} style={{ transition: "opacity .2s" }} />; })}
         </svg>
       </div>
-      <Rows rows={c.rows.map(([l, f, v]) => [l, f, v])} colors={colors} p={p} active={act} setActive={setAct} lead={0} onAsk={(l, v) => onAsk(`${c.title} · ${l} · ${v}`)} />
+      {!full && <Rows rows={c.rows.map(([l, f, v]) => [l, f, v])} colors={colors} p={p} active={act} setActive={setAct} lead={0} onAsk={(l, v) => onAsk(`${c.title} · ${l} · ${v}`)} />}
     </div>);
 }
 
@@ -236,6 +245,37 @@ function Ring({ c, onAsk }) {
             <i style={{ background: q.key || q.col }} /><b>{fmt(q.v)}</b><u /><span>{q.l}</span></button></li>))}
       </ul>
     </div>);
+}
+
+// ------------------------------------------------------------------ full screen (Figma 306:1526)
+// The card opened to the whole screen: × stays put top right over a short paper fade, the chart at full width with its axis,
+// the numbers behind it in a 2 × 2 grid, then the rows they came from; the footer pins to the bottom under a fade.
+// Every divider runs edge to edge. It rises from where the card was and goes back the same way.
+const FULL = {
+  outbound: { rowsTitle: "What closed in October", val: 3 },
+  year: { rowsTitle: "The three levers", val: 2 },
+  lanes: { rowsTitle: "Sales lanes", val: 4, detail: (r) => `${r[1]} · ${r[2]} of ${r[3]} pace` },
+  nrr: { rowsTitle: "The quiet four", val: 2, detail: (r) => `Renews ${r[1]} · last touch ${r[3]}` },
+};
+function Full({ k, c, onAsk, onClose }) {
+  const m = c.more || {}, f = FULL[k] || { rowsTitle: "Behind it", val: m.cols ? m.cols.length - 1 : 1 };
+  useEffect(() => { const e = (ev) => { if (ev.key === "Escape") onClose(); }; addEventListener("keydown", e); return () => removeEventListener("keydown", e); }, []);
+  return (
+    <motion.div className="nmc-full" initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 20, transition: { duration: 0.18 } }} transition={{ duration: 0.36, ease: EASE }}>
+      <div className="nmc-full-s">
+        <h3>{c.title}</h3><p className="nmc-full-sub">{c.sub}</p>
+        <Plot c={c} onAsk={(q) => { onClose(); onAsk(q); }} full />
+        {m.stats && <div className="nmc-stats">{m.stats.map(([l, v, n]) => <div key={l}><span>{l}</span><b className={/^[\d$−+.,%KMd ]+$|^\d+ of \d+$/.test(v) ? "" : "is-word"}>{v}</b><small>{n}</small></div>)}</div>}
+        {m.rows && <section className="nmc-tbl"><h5>{f.rowsTitle}</h5>
+          {m.rows.map((r) => <button type="button" key={r[0]} onClick={() => { onClose(); onAsk(`${c.title} · ${r[0]}`); }}>
+            <span><b>{r[0]}</b><small>{f.detail ? f.detail(r) : r.filter((_, i) => i !== 0 && i !== f.val).join(" · ")}</small></span><em>{r[f.val]}</em></button>)}
+        </section>}
+        {m.note && <p className="nmc-src">{m.note}</p>}
+      </div>
+      <i className="nmc-full-top" aria-hidden="true" />
+      <button type="button" className="nmc-x" aria-label="Close full screen" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
+      <div className="nmc-full-foot"><Foot k={k} className="nmc-pin" /></div>
+    </motion.div>);
 }
 
 // ------------------------------------------------------------------ home: what should we work on
@@ -279,14 +319,14 @@ function Working({ steps }) {
   useEffect(() => { const t = setInterval(() => setI((v) => Math.min(steps.length - 1, v + 1)), 700); return () => clearInterval(t); }, [steps]);
   return <div className="nmc-work"><DotSphere run size={16} /><span><LetterLight key={i} text={steps[i]} /></span></div>;
 }
-function Msg({ m, onAsk }) {
+function Msg({ m, onAsk, onExpand }) {
   if (m.me) return <motion.div className="nmc-you" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: EASE }}><p>{m.t}</p></motion.div>;
   if (m.working) return <Working steps={m.working} />;
   const ph = m.k && PHONE[m.k];
   return (
     <div className="nmc-north">
       <motion.p className="nmc-ans" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>{m.t}</motion.p>
-      {m.card && <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Card k={m.k} c={m.card} onAsk={onAsk} /></motion.div>}
+      {m.card && <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Card k={m.k} c={m.card} onAsk={onAsk} onExpand={() => onExpand(m)} /></motion.div>}
       {ph && ph.take && m.card && <motion.button type="button" className="nmc-take" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }}
         onClick={() => onAsk(`What's ${AGENTS[ph.take[0]] ? AGENTS[ph.take[0]].n : "their"} take?`)}><AgentFace ag={ph.take[0]} /><span>{ph.take[1]}</span></motion.button>}
     </div>);
@@ -302,7 +342,7 @@ const plain = (q) => {
 };
 
 export function MChat({ seed, onMenu, framed }) {
-  const [msgs, setMsgs] = useState([]), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false);
+  const [msgs, setMsgs] = useState([]), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false), [full, setFull] = useState(null);
   const list = useRef(null);
   const thread = msgs.length > 0;
   useEffect(() => { const el = list.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }); }, [msgs]);
@@ -321,8 +361,9 @@ export function MChat({ seed, onMenu, framed }) {
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
       <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
-      {thread && <div className="nmc-list" ref={list}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} />)}</div>}
+      {thread && <div className="nmc-list" ref={list}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={setFull} />)}</div>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
+      <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} onAsk={ask} onClose={() => setFull(null)} />}</AnimatePresence>
       <header className="nmc-top"><MenuBtn onClick={onMenu} />{thread && <b>North</b>}<span className="nmc-top-r" /></header>
       <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "Ask anything in New Business…"} /></div>
     </div>);

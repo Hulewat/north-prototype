@@ -7045,7 +7045,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-top > * { pointer-events: auto; }
 .nmc-top b { justify-self: center; font-size: 15px; line-height: 20px; font-weight: 500; }
 .nmc-menu { justify-self: end; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
-  border: .5px solid rgba(9,53,85,.1); background: linear-gradient(180deg, #fff, #e5ebf0); box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 12px 28px rgba(0,0,0,.2); }
+  border: .5px solid rgba(9,53,85,.1); background: linear-gradient(180deg, #fff, #e5ebf0); } /* no drop shadow: it sits in the header, it doesn't float over it */
 .nmc-menu:active { transform: scale(.96); }
 .nmc-band { position: absolute; z-index: 20; left: 0; right: 0; top: 0; height: 128px; pointer-events: none; background: linear-gradient(180deg, #fff 0, #fff 74%, rgba(255,255,255,0) 100%); }
 .nmc-list { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 112px 20px 128px; display: flex; flex-direction: column; gap: 24px; scrollbar-width: none; }
@@ -7152,6 +7152,45 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
   box-shadow: 0 1px 1px rgba(0,0,0,.04), 0 5px 3px rgba(0,0,0,.02); }
 .mh-under.is-2 { z-index: 0; left: 16px; right: 16px; top: 12px; opacity: .7; }
 .mh-less { margin-top: 16px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* full screen card (Figma 306:1526): × fixed top right over a 76px fade, chart full width, 2 × 2 numbers, the rows, footer pinned */
+.nmc-full { position: absolute; inset: 0; z-index: 50; background: var(--paper); }
+.nmc-full-s { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 76px 20px 150px; scrollbar-width: none; }
+.nmc-full-s::-webkit-scrollbar { display: none; }
+.nmc-full h3 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -.01em; }
+.nmc-full-sub { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--sub); }
+.nmc-full .nmc-plotwrap { margin-top: 20px; }
+.nmc-big.is-full b { font-size: 48px; line-height: 52px; }
+.nmc-full .nmc-trend { margin-top: 23px; }
+.nmc-full .nmc-ticks { margin-top: 23px; }
+.nmc-full .nmc-ringwrap { padding: 28px 0 8px; }
+.nmc-axis { position: relative; height: 16px; margin-top: 7px; font-size: 12px; line-height: 16px; color: var(--grey); }
+.nmc-axis span, .nmc-axis b { position: absolute; top: 0; white-space: nowrap; }
+.nmc-axis span:first-child { left: 0; }
+.nmc-axis span + span { transform: translateX(-50%); }
+.nmc-axis b { right: 0; font-weight: 600; color: var(--navy); }
+.nmc-stats { display: grid; grid-template-columns: 1fr 1fr; margin: 28px -20px 0; border-top: 1px solid var(--line); }
+.nmc-stats > div { height: 92px; box-sizing: border-box; padding: 14px 16px 0 20px; display: flex; flex-direction: column; border-bottom: 1px solid var(--line); }
+.nmc-stats > div:nth-child(2n) { padding-left: 16px; border-left: 1px solid var(--line); }
+.nmc-stats span { font-size: 12px; line-height: 16px; color: var(--grey); }
+.nmc-stats b { margin-top: 4px; font-size: 26px; line-height: 30px; font-weight: 400; letter-spacing: -.01em; }
+.nmc-stats b.is-word { font-size: 20px; letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* a name, not a number */
+.nmc-stats small { margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--sub); }
+.nmc-tbl { margin: 37px -20px 0; }
+.nmc-tbl h5 { margin: 0 20px; font-size: 15px; line-height: 20px; font-weight: 600; }
+.nmc-tbl button { width: 100%; height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 20px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
+.nmc-tbl button:first-of-type { margin-top: 0; }
+.nmc-tbl span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nmc-tbl span b { font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nmc-tbl span small { font-size: 13px; line-height: 18px; color: var(--sub); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nmc-tbl em { flex: none; font-style: normal; font-size: 15px; line-height: 20px; font-weight: 600; }
+.nmc-src { margin: 14px 0 0; font-size: 12px; line-height: 18px; color: var(--grey); }
+.nmc-full-top { position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: 76px; pointer-events: none; background: linear-gradient(180deg, var(--paper) 40%, rgba(254,251,249,0)); }
+.nmc-x { position: absolute; z-index: 3; top: 24px; right: 11px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.nmc-full-foot { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; }
+.nmc-full-foot::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 48px; pointer-events: none; background: linear-gradient(180deg, rgba(254,251,249,0), var(--paper)); }
+.nmc-pin { height: 94px; box-sizing: border-box; display: flex; align-items: flex-start; justify-content: space-between; padding: 14px 9px calc(env(safe-area-inset-bottom, 0px)) 20px; background: #f3f1ef; border-top: .5px solid #d9d3cb;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
 /* the loader, big, beside the dials while you tune it */
 .ld-spec { position: fixed; z-index: 2147483000; right: 340px; bottom: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 200px; height: 220px; border-radius: 12px; background: var(--paper); box-shadow: inset 0 0 0 0.5px var(--edge); color: var(--navy); }
 .ld-spec button { height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); font: inherit; font-size: 12px; font-weight: 500; color: var(--navy); cursor: pointer; }
