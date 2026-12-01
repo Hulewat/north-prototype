@@ -119,6 +119,19 @@ function ProgRow({ c, i, me, open, onOpen }) {
         <div className="wk-xi"><Peek c={c} title={false} flat act /></div></motion.div>}</AnimatePresence>
     </motion.li>);
 }
+// an agent's work as a tile: it has no file yet, so its picture is the work itself, its steps (done, the one it's on now, what's
+// next), the way a file's picture is the file. Same frame and size as every tile, so the grid lines up
+const TICK_S = <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m2.5 6.3 2.3 2.3L9.5 3.8" /></svg>;
+function JobThumb({ c, L }) {
+  const A = window.__northAgents, st = (A && A.steps && A.steps(c.j.id)) || [];
+  const i = Math.max(0, st.findIndex((x) => x.st === "now")), from = clamp(i - 1, 0, Math.max(0, st.length - 4)), vis = st.slice(from, from + 4);
+  if (!vis.length) return <span className="wk-pic"><span className="wk-task wk-job"><DotSphere seed={c.k} run={L.run} stage={L.k} size={34} /></span></span>;
+  return (
+    <span className="wk-pic wk-steps">{vis.map((x, k) => <span key={from + k} className={`wk-st is-${x.st}`}>
+      <i>{x.st === "done" ? TICK_S : x.st === "now" ? <DotSphere seed={c.k} run={L.run} stage={L.k} size={11} /> : null}</i>
+      {/* the step it's on is already the tile's line under the title: here it's being written, not said twice */}
+      {x.st === "now" && x.l === L.step ? <span className="wk-st-sk" aria-hidden="true" /> : <span>{x.st === "now" && L.run ? <LetterLight text={x.l} /> : x.l}</span>}</span>)}</span>);
+}
 // "See 6 more in progress" as a row: the next three as a little deck of cards in the picture column (the first in front,
 // the others tucked close behind it, peeking out above; each card that sits on another casts a soft shade on it), then the words. Opened, the deck folds away and it reads "See less"
 function MoreStack({ items, n, open, onClick }) {
@@ -136,17 +149,10 @@ function MoreStack({ items, n, open, onClick }) {
 export function ProgTile({ c, me, open, onOpen, who = true }) {
   useTick(c.kind !== "file");
   const L = live(c), f = c.f;
-  // work an agent is doing has no picture yet: no well behind it, just its working mark beside the title and the step shimmering
-  if (c.kind !== "file") return (
-    <motion.button layout {...IN} type="button" className={`wk-tile wk-jt${open ? " is-open" : ""}`} aria-label={c.t} aria-expanded={open} onClick={onOpen}>
-      <span className="wk-jh"><span className="wk-jm"><DotSphere seed={c.k} run={L.run} stage={L.k} size={18} /></span><b>{c.t}</b></span>
-      <span className="wk-tt"><span className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</span>
-        <small className="wk-tm">{L.pct != null && <Bar pct={L.pct} />}<em>{L.where}{who && c.face ? ` · ${nameOf(c.face, me)}` : ""}</em></small></span>
-    </motion.button>);
   return (
     <motion.button layout {...IN} type="button" className={`wk-tile${open ? " is-open" : ""}`} aria-label={c.t} aria-expanded={c.kind !== "file" ? open : undefined}
       onClick={(e) => (c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-thumb")) : onOpen())}>
-      <span className="wk-thumb"><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task wk-job"><DotSphere seed={c.k} run={L.run} stage={L.k} size={34} /></span>}</span>{c.kind === "file" && GO}</span>
+      <span className="wk-thumb">{c.kind === "file" ? <span className="wk-pic"><Pic f={f} /></span> : <JobThumb c={c} L={L} />}{c.kind === "file" && GO}</span>
       <span className="wk-tt"><b>{c.t}</b><span className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</span>
         <small className="wk-tm">{L.pct != null && <Bar pct={L.pct} />}<em>{L.where} · {nameOf(c.face, me)}</em></small></span>
     </motion.button>);
@@ -259,11 +265,8 @@ export function WorkPage({ M, scrollRef }) {
               <AnimatePresence initial={false}>{openC && <motion.div key={openC.k} className="wk-x wk-xg" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
                 <div className="wk-xi"><p className="wk-xh">{openC.t}<span>{nameOf(openC.face, me)}</span></p><Peek c={openC} title={false} flat act /></div></motion.div>}</AnimatePresence></>}</Swap>
           {/* what's past the top: a row like the rows above it. Its picture column holds the next few stacked like cards behind each
-              other (in the list); the words sit on the titles' edge */}
-          {!needle && now.length > top && (view === "list"
-            ? <MoreStack items={(() => { const r = now.slice(top); return [...r.filter((c) => c.kind === "file"), ...r.filter((c) => c.kind !== "file")].slice(0, 3); })()} n={now.length - top} open={allP} onClick={() => setAllP((v) => !v)} />
-            : <div className="wk-sub"><button type="button" className="nd-more" onClick={() => setAllP((v) => !v)}>
-            <AnimatePresence mode="popLayout" initial={false}><motion.span key={allP ? "f" : "a"} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{allP ? "See less" : `See ${now.length - top} more in progress`}</motion.span></AnimatePresence></button></div>)}
+              other, in the list and under the tiles alike; the words sit on the titles' edge */}
+          {!needle && now.length > top && <MoreStack items={(() => { const r = now.slice(top); return [...r.filter((c) => c.kind === "file"), ...r.filter((c) => c.kind !== "file")].slice(0, 3); })()} n={now.length - top} open={allP} onClick={() => setAllP((v) => !v)} />}
         </section>}
         {done.length > 0 && <section className="wk-s">
           <div className="wk-sh"><h2 className="dh-sec">All {tab}</h2>{!now.length && toggle}</div>
