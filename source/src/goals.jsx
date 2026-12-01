@@ -177,7 +177,7 @@ export function Brief({ mv, onPick }) {
       {mv.opts && <ol className="bf-opts">{mv.opts.map((o) => (
         <li key={o.k} className={o.rec ? "is-rec" : ""}>
           <div className="bf-o"><b>{o.l}</b>{o.rec && <span className="bf-tag">Recommended</span>}<p>{o.d}</p></div>
-          <button type="button" className={`rt-b${o.rec ? " is-pri" : ""}`} onClick={(e) => { e.stopPropagation(); onPick(o); }}>{o.btn}</button>
+          <button type="button" className="rt-b" onClick={(e) => { e.stopPropagation(); onPick(o); }}>{o.btn}</button>
         </li>))}</ol>}
     </div>);
 }
@@ -375,11 +375,11 @@ function OptTray({ mv, onPick, onClose, talk, setTalk }) {
               <input autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setTalk(false); } }} placeholder="Ask about this, or say what should happen instead" aria-label="Talk about this call" />
               <button type="submit" className="voice nbo-send" disabled={!txt.trim() || busy} aria-label="Send">{ARROW}</button>
             </form>
-            <button type="button" className="rt-b is-q nbo-back" onClick={() => setTalk(false)}>Back to the choices</button>
+            <button type="button" className="rt-b nbo-back" onClick={() => setTalk(false)}>Back to the choices</button>
           </motion.div>
         : <motion.div key="b" className="rt-acts nbo-acts" exit={{ opacity: 0, transition: { duration: 0.12 } }}>
-            {opts.map((o, i) => <motion.button key={o.k} type="button" className={`rt-b${o.rec ? " is-pri" : ""}`} title={o.d} onClick={(e) => { e.stopPropagation(); onPick(o); }} whileTap={{ scale: 0.97 }} {...fade(i)}>{o.btn}</motion.button>)}
-            <motion.button type="button" className="rt-b is-q" title="Talk it through here (or press K)" onClick={(e) => { e.stopPropagation(); setTalk(true); }} {...fade(opts.length)}>Something else</motion.button>
+            {opts.map((o, i) => <motion.button key={o.k} type="button" className="rt-b" title={o.d} onClick={(e) => { e.stopPropagation(); onPick(o); }} whileTap={{ scale: 0.97 }} {...fade(i)}>{o.btn}</motion.button>)}
+            <motion.button type="button" className="rt-b" title="Talk it through here (or press K)" onClick={(e) => { e.stopPropagation(); setTalk(true); }} {...fade(opts.length)}>Something else</motion.button>
           </motion.div>}</AnimatePresence>
     </div>);
 }
@@ -412,11 +412,11 @@ function NeedRow({ it, lead, onGoal, onAct, onAside, on = false, setOn = () => {
             onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(true); }} onPointerLeave={() => setHv(false)}>
         <AnimatePresence>{hv && !has && <RowHover key="h" o={at.current} t={{ type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }} />}</AnimatePresence>
         <span className="nd-f"><Av k={going ? st.run[it.id].o.to : mv.who} size={22} /></span>
-        <span className="nd-w"><b>{it.t}</b><span>{it.doc ? it.g : `${it.from ? it.from + " · " : ""}${mv.stake.replace(/ \(sample\)$/, "")}`}</span></span>
+        <span className="nd-w"><b>{it.t}</b></span>
         <span className="nd-a">
           <AnimatePresence mode="popLayout" initial={false}>
             {has ? <motion.em key="has" className="gq-has" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>{TICK}{has}</motion.em>
-              : <motion.button key="b" type="button" className={`rt-b${it.take ? " is-let" : lead ? " is-pri" : ""}`} whileTap={{ scale: 0.97 }} exit={{ opacity: 0, x: 6, transition: { duration: 0.15 } }} onClick={act}>{mv.act}</motion.button>}
+              : <motion.button key="b" type="button" className="rt-b" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, x: 6, transition: { duration: 0.15 } }} onClick={act}>{mv.act}</motion.button>}
           </AnimatePresence>
         </span>
         {!it.doc && !has ? <button type="button" className="ibtn nd-x" aria-label={`Set aside “${it.t}”`} title="Set aside (it stays on its goal)" onClick={(e) => { e.stopPropagation(); setGone(it.id, true); onAside && onAside(it); }}>
@@ -512,7 +512,7 @@ function TakeRow({ items, open, setOpen, onLet }) {
         <AnimatePresence>{hv && <RowHover key="h" o={at.current} t={{ type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }} />}</AnimatePresence>
         <span className="nd-f nd-faces">{ags.map((k) => <Av key={k} k={k} size={22} />)}</span>
         <span className="nd-w"><b>{listOf(ags.map(nameOf))} can take {items.length}</b><span>{items.map((x) => x.mv.short || x.t).join(" · ")}</span></span>
-        <span className="nd-a"><motion.button type="button" className="rt-b is-let" whileTap={{ scale: 0.97 }} onClick={(e) => { e.stopPropagation(); onLet(); }}>Let them</motion.button></span>
+        <span className="nd-a"><motion.button type="button" className="rt-b" whileTap={{ scale: 0.97 }} onClick={(e) => { e.stopPropagation(); onLet(); }}>Let them</motion.button></span>
         <span className="ibtn nd-x is-sp" aria-hidden="true" />
       </div>
     </motion.li>);

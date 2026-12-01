@@ -3173,6 +3173,7 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 /* one window at a time: while a conversation is open, Home's greeting steps back with its field */
 .chat-open:not(.chat-talking) .home-page .hello h1 { opacity: 0; filter: blur(4px); transition: opacity .3s, filter .3s; }
 .home-page .hello h1 { transition: opacity .3s, filter .3s; }
+@media (min-width: 700px) { .home-page .hello h1 { font-size: 36px; } } /* Home's greeting a step under the 40px page titles (phones keep their own sizes) */
 
 .chat-shell .jw-finds { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 .chat-shell .jw-finds .jw-r { margin: 0; }
@@ -5898,6 +5899,9 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 /* the ways on as buttons that say what they do: the recommended one filled, the rest outlined, the last one opens a line */
 /* the call's tray, as a routine card's: the row of buttons on the tray's grey, 16 in like the paper's text */
 .nbo-tray .nbo-acts { margin-top: 0; padding: 0; }
+/* every action on Home is the same outline button: no filled, no paper, no quiet text variants */
+.nbo-acts .rt-b, .rt-b.nbo-back { height: 30px; padding: 0 12px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; }
+.nbo-acts .rt-b:hover, .rt-b.nbo-back:hover { background: var(--sec); }
 /* talking it through, in the card: the thread, then a copy of the main ask bar */
 .nbo-chat { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
 .nbo-msgs { display: flex; flex-direction: column; gap: 8px; max-height: 220px; overflow-y: auto; }
