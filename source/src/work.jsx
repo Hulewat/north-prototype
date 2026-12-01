@@ -120,14 +120,14 @@ function ProgRow({ c, i, me, open, onOpen }) {
     </motion.li>);
 }
 // "See 6 more in progress" as a row: the next three as a little deck of cards in the picture column (the first in front,
-// the others set back and up behind it), then the words. Opened, the deck folds away and it reads "See less"
+// the others tucked close behind it, peeking out below), then the words. Opened, the deck folds away and it reads "See less"
 function MoreStack({ items, n, open, onClick }) {
   const sw = (k, t) => <motion.span key={k} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{t}</motion.span>;
   return (
     <button type="button" className="wk-r wk-more" aria-expanded={open} onClick={onClick}>
       <span className="wk-deck" aria-hidden="true">{items.slice().reverse().map((c, j, a) => { const d = a.length - 1 - j; // d: 0 front, 1, 2 behind
         return <motion.span key={c.k} className={`wk-rp${c.kind === "file" ? "" : " is-job"} wk-dk`} style={{ zIndex: 3 - d }}
-          animate={open ? { y: 0, scale: 0.9, opacity: 0 } : { y: -d * 5, scale: 1 - d * 0.1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }}>
+          animate={open ? { y: 0, scale: 0.92, opacity: 0 } : { y: d * 3, scale: 1 - d * 0.08, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }}>
           <span className="wk-pic">{c.kind === "file" ? <Pic f={c.f} /> : <span className="wk-task"><DotSphere seed={c.k} run={false} stage={live(c).k} size={16} /></span>}</span></motion.span>; })}</span>
       <span className="wk-rn"><b><AnimatePresence mode="popLayout" initial={false}>{open ? sw("f", "See less") : sw("a", `See ${n} more in progress`)}</AnimatePresence></b></span>
     </button>);
