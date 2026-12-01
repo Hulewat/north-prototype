@@ -5272,17 +5272,16 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .wk-sh { display: flex; align-items: center; justify-content: space-between; height: 28px; margin-bottom: 10px; }
 .wk-sh .dh-sec { margin: 0; }
 .wk-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; }
-/* an agent's tile: its steps on the paper, in the same 16:9 frame as a file's picture */
-.wk-pic.wk-steps { display: flex; flex-direction: column; justify-content: center; gap: 7px; padding: 0 16px; background: var(--paper); }
-.wk-st { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--mute); }
-.wk-st > i { flex: none; display: grid; place-items: center; width: 12px; height: 12px; font-style: normal; color: var(--teal, #098486); }
-.wk-st.is-next > i::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--line); }
-.wk-st > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.wk-st.is-done > span { color: var(--ink); }
-.wk-st.is-now > span { color: var(--navy); font-weight: 500; }
-.wk-st-sk { flex: 1; max-width: 62%; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--well) 0%, #f1efec 40%, var(--well) 80%) 0 0 / 200% 100%; animation: wk-sk 1.6s linear infinite; } /* a line being written */
-@keyframes wk-sk { from { background-position: 100% 0; } to { background-position: -100% 0; } }
-.wk-grid + .wk-r.wk-more, .wk-grid ~ .wk-r.wk-more { margin-top: 16px; }
+/* the deck tile: the same frame as every tile; inside, the next pictures stacked like cards, peeking out above */
+.wk-dthumb { background: var(--well); } .wk-tile.wk-dtile:hover .wk-dthumb { background: #dcd9d5; }
+.wk-dd { position: relative; display: block; aspect-ratio: 16 / 9; border-radius: 7.65px; background: var(--paper); overflow: hidden; }
+.wk-dc { position: absolute; left: 14%; right: 14%; top: 26%; bottom: 10%; border-radius: 6px; border: 0.5px solid #d6d2cd; background: var(--paper); overflow: hidden; transform-origin: 50% 0; display: grid; place-items: center; }
+.wk-dc > .wk-art, .wk-dc > img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.wk-dc.is-over { box-shadow: 0 -1px 3px rgba(9,53,85,.08); }
+.wk-dup { position: absolute; inset: 0; display: grid; place-items: center; color: var(--navy); }
+.wk-dtile .wk-tt b, .wk-dtile .wk-tt b span { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.wk-thumb .wk-task.wk-job { background: var(--paper); } /* no picture yet: the working mark on paper, in the same frame as a picture */
+.wk-dc .wk-task.wk-job { background: none; }
 .wk-tile { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .wk-thumb { position: relative; display: block; padding: 1.09px; border-radius: 8.74px; background: var(--well); transition: background-color .25s; }
 .wk-tile:hover .wk-thumb { background: #dcd9d5; }
