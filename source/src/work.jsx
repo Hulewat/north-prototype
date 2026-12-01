@@ -138,14 +138,15 @@ function MoreStack({ items, n, open, onClick }) {
 export function ProgTile({ c, me, open, onOpen, who = true }) {
   useTick(c.kind !== "file");
   const L = live(c), f = c.f, step = stepOn(c, L);
-  // one line each: the picture (or, with no picture yet, the working mark), what it is, the step it's on, and how far along + who.
-  // The step count isn't repeated: the line under the title already says which step
+  // the card holds the picture (or, with no picture yet, the working mark) and, in its grey foot, how far along and whose it is (a
+  // face, not a name). Under it: what it is and the step it's on. The step count isn't repeated: the line already says which step
   return (
     <motion.button layout {...IN} type="button" className={`wk-tile${open ? " is-open" : ""}`} aria-label={c.t} aria-expanded={c.kind !== "file" ? open : undefined}
       onClick={(e) => (c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-thumb")) : onOpen())}>
-      <span className="wk-thumb"><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task wk-job"><DotSphere seed={c.k} run={L.run} stage={L.k} size={34} /></span>}</span>{c.kind === "file" && GO}</span>
-      <span className="wk-tt"><b>{c.t}</b><span className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={step} /> : step}</span>
-        <small className="wk-tm">{L.pct != null && <Bar pct={L.pct} />}<em>{[L.pct == null ? L.where : null, who && c.face ? nameOf(c.face, me) : null].filter(Boolean).join(" · ")}</em></small></span>
+      {/* the card: the picture on paper, and in the grey foot under it how far along it is (or when) and whose it is, as a face */}
+      <span className="wk-thumb"><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task wk-job"><DotSphere seed={c.k} run={L.run} stage={L.k} size={34} /></span>}</span>{c.kind === "file" && GO}
+        <span className="wk-tf">{L.pct != null ? <Bar pct={L.pct} /> : <em>{L.where}</em>}{who && c.face && <span className="wk-tf-f" title={nameOf(c.face, me)}><Face k={c.face} size={18} /></span>}</span></span>
+      <span className="wk-tt"><b>{c.t}</b><span className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={step} /> : step}</span></span>
     </motion.button>);
 }
 // the step a piece of work is on, in a few words: an agent's job names its step ("Write the summary"); a file says where it stands
@@ -153,7 +154,7 @@ const stepOn = (c, L) => { if (c.kind === "job") { const A = window.__northAgent
   return (now && now.l) || L.step || ""; } return L.step || ""; };
 // "See 6 more in progress" in the tiles: a tile itself, its picture the next few stacked like cards behind each other.
 // Opened (the six are out in the grid), the deck goes, an up arrow takes its place and the tile reads "See less"
-function DeckTile({ items, n, open, onClick }) {
+function DeckTile({ items, n, open, onClick, whos = [] }) {
   const sw = (k, t) => <motion.span key={k} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{t}</motion.span>;
   return (
     <motion.button layout {...IN} type="button" className="wk-tile wk-dtile" aria-expanded={open} onClick={onClick}>
@@ -162,7 +163,8 @@ function DeckTile({ items, n, open, onClick }) {
           animate={open ? { y: 10, scale: 0.94, opacity: 0 } : { y: -d * 7, scale: 1 - d * 0.07, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }}>
           {c.kind === "file" ? <Pic f={c.f} /> : <span className="wk-task wk-job"><DotSphere seed={c.k} run={false} stage={live(c).k} size={22} /></span>}</motion.span>; })}
         {/* opened, its cards are out in the grid: the deck goes and an arrow says it folds them back up */}
-        <AnimatePresence>{open && <motion.span key="up" className="wk-dup" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 15V5M5.5 9.5 10 5l4.5 4.5" /></svg></motion.span>}</AnimatePresence></span></span>
+        <AnimatePresence>{open && <motion.span key="up" className="wk-dup" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 15V5M5.5 9.5 10 5l4.5 4.5" /></svg></motion.span>}</AnimatePresence></span>
+        <span className="wk-tf"><em /><span className="wk-tf-fs">{whos.map((k) => <Face key={k} k={k} size={18} />)}</span></span></span>
       <span className="wk-tt"><b><AnimatePresence mode="popLayout" initial={false}>{open ? sw("f", "See less") : sw("a", `See ${n} more in progress`)}</AnimatePresence></b></span>
     </motion.button>);
 }
@@ -271,7 +273,7 @@ export function WorkPage({ M, scrollRef }) {
           <Swap k={view}>{view === "list"
             ? <ul className="wk-list"><AnimatePresence initial={false}>{shownP.map((c, i) => <ProgRow key={c.k} c={c} i={i} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}</AnimatePresence></ul>
             : <><div className="wk-grid"><AnimatePresence initial={false} mode="popLayout">{shownP.map((c) => <ProgTile key={c.k} c={c} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}
-              {!needle && now.length > top && <DeckTile key="deck" items={deckOf(now.slice(top))} n={now.length - top} open={allP} onClick={() => setAllP((v) => !v)} />}</AnimatePresence></div>
+              {!needle && now.length > top && <DeckTile key="deck" items={deckOf(now.slice(top))} whos={[...new Set(now.slice(top).map((c) => c.face).filter(Boolean))].slice(0, 3)} n={now.length - top} open={allP} onClick={() => setAllP((v) => !v)} />}</AnimatePresence></div>
               <AnimatePresence initial={false}>{openC && <motion.div key={openC.k} className="wk-x wk-xg" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
                 <div className="wk-xi"><p className="wk-xh">{openC.t}<span>{nameOf(openC.face, me)}</span></p><Peek c={openC} title={false} flat act /></div></motion.div>}</AnimatePresence></>}</Swap>
           {/* what's past the top: a row like the rows above it. Its picture column holds the next few stacked like cards behind each
