@@ -7,9 +7,12 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { ANSWERS, answerFor, tickColor } from "./chat.jsx";
+import { TAKES } from "./agents.jsx";
 import { DotSphere, LetterLight } from "./goals.jsx";
 import { AGENTS, Orb } from "./agents.jsx";
 import { NorthLogo } from "./marks.jsx";
+import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
+import { PHOTOS } from "./photos.js";
 
 const NAVY = "#093555", CORAL = "#ff725c", EASE = [0.22, 1, 0.36, 1];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -278,40 +281,86 @@ function Full({ k, c, onAsk, onClose }) {
     </motion.div>);
 }
 
-// ------------------------------------------------------------------ what needs you (Figma 310:1550)
-// The calls come as a stack of offer cards: the one to make first in front, the next two tucked under it. Its footer does it;
-// swipe it aside for "not now". Either way the next one comes forward. Below: who's working, and the take.
-const CALLS = [
-  { k: "sam", ag: "riley", t: "Approve moving Sam back to Outbound", sub: "Outbound is $443.6K behind pace. Moving Sam back closes most of it.", act: "Approve the move", did: "Approved. Sam moves back to Outbound" },
-  { k: "demo", ag: "orin", t: "Start on Sam’s demo list now?", sub: "Outbound is the biggest gap on the board and has the least work on it. Sam’s demo list is queued next.", act: "Start it", did: "Orin started on Sam’s demo list" },
-  { k: "qbr", ag: "calvin", t: "Approve QBR invites for 4 quiet renewals", sub: "11 of the 29 renewals in Jordan’s book have been touched. Calvin drafted invites for the four quiet ones.", act: "Send the invites", did: "Calvin’s QBR invites are going out" },
-];
-const DECIDE_TEXT = "You’ve got three calls to make. I’d start with “Approve moving Sam back to Outbound”: it’s about $680K by Dec 31 if Outbound gets back to pace. Five of your jobs are moving and nothing’s stuck. Two more start after that.";
+// ------------------------------------------------------------------ what needs you (Figma 310:1550, desktop's decisions)
+// The decisions are desktop's own (goals.jsx moves of kind "decide"): who wants it, the call, the story, two options with the
+// recommended one first, and who does what once you choose. On the phone they come as a stack of offer cards:
+//  · tap the card: its full story and both options open in the thread, to choose, set aside, or ask about
+//  · its footer: do the recommended option now, or set it aside ("Not now")
+//  · swipe it: the next one comes to the front (this one goes to the back)
+export const DECISIONS = () => GOAL_IDS.flatMap((id) => (GOAL_TILES[id].moves || []).filter((m) => m.kind === "decide" && m.opts).map((m) => ({ ...m, goal: GOAL_TILES[id].label })));
+const PCOL = { caleb: "#6d4fc2", heather: "#098486", jordan: "#9b1b5a", sam: "#093555", lisa: "#ff725c", paul: "#b0742a", dustin: "#7f9bb2" };
+const PNAME = { caleb: "Caleb", heather: "Heather", jordan: "Jordan", sam: "Sam", lisa: "Lisa", paul: "Paul", dustin: "Dustin" };
+const PFace = ({ id, size = 22 }) => PHOTOS[id] ? <img className="nmc-pf" src={PHOTOS[id]} alt="" style={{ width: size, height: size }} />
+  : AGENTS[id] ? <AgentFace ag={id} size={size} /> : <span className="nmc-pf is-i" style={{ width: size, height: size, fontSize: size * 0.48, background: PCOL[id] || NAVY }}>{(PNAME[id] || id)[0]}</span>;
+const nameOf = (id) => PNAME[id] || (AGENTS[id] || {}).n || id;
+const DONE = { did: {}, aside: {}, on: new Set() }; // what you've decided, across the thread
+const decided = (k, how) => { if (!DONE[how][k]) DONE[how][k] = true; DONE.on.forEach((f) => f()); };
+const useDone = () => { const [, t] = useState(0); useEffect(() => { const f = () => t((v) => v + 1); DONE.on.add(f); return () => DONE.on.delete(f); }, []); return DONE; };
+const decideText = () => { const D = DECISIONS(), first = D[0], A = (typeof window !== "undefined" && window.__northAgents) || {}, run = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale).length;
+  return `${D.length} calls are waiting on you. I’d start with ${nameOf(first.who)}’s: ${first.t.charAt(0).toLowerCase() + first.t.slice(1)}. ${first.stake.replace(/ \(sample\)/, "")}.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`; };
 const Arrow = () => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" /></svg>;
-function Calls({ onAsk }) {
-  const [left, setLeft] = useState(CALLS), [done, setDone] = useState([]);
-  const take = (c, how) => { setLeft((L) => L.filter((x) => x.k !== c.k)); setDone((D) => [...D, { ...c, how }]); };
+function Calls({ onOpen }) {
+  const done = useDone();
+  const [order, setOrder] = useState(() => DECISIONS().map((m) => m.k));
+  const all = DECISIONS(), left = order.map((k) => all.find((m) => m.k === k)).filter((m) => m && !done.did[m.k] && !done.aside[m.k]);
+  const next = (m) => setOrder((O) => [...O.filter((k) => k !== m.k), m.k]); // to the back
+  const dragged = useRef(false);
+  const settled = all.filter((m) => done.did[m.k] || done.aside[m.k]);
   return (
     <div className="nmc-calls">
-      <AnimatePresence initial={false}>{done.map((d) => (
-        <motion.p key={d.k} className="nmc-did" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.3, ease: EASE }}>
-          {d.how === "do" ? <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg> : <i />}
-          <span>{d.how === "do" ? d.did : `Not now: ${d.t.replace(/\?$/, "")}`}</span></motion.p>))}
+      <AnimatePresence initial={false}>{settled.map((m) => (
+        <motion.p key={m.k} className="nmc-did" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.3, ease: EASE }}>
+          {done.did[m.k] ? <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg> : <i />}
+          <span>{done.did[m.k] ? done.did[m.k] === true ? m.opts[0].done : done.did[m.k] : `Set aside: ${m.t}`}</span>{!done.did[m.k] && <button type="button" className="nmc-link" onClick={() => { delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); }}>Undo</button>}</motion.p>))}
       </AnimatePresence>
       {left.length > 0 && <div className="nmc-stack" style={{ paddingBottom: Math.min(2, left.length - 1) * 7 }}>
-        <AnimatePresence initial={false} mode="popLayout">{left.slice(0, 3).map((c, i) => (
-          <motion.div key={c.k} className={`nmc-dcard${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, left.length - 1) * 7 - i * 7 : undefined }}
+        <AnimatePresence initial={false} mode="popLayout">{left.slice(0, 3).map((m, i) => (
+          <motion.div key={m.k} className={`nmc-dcard${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, left.length - 1) * 7 - i * 7 : undefined }}
             initial={{ opacity: 0, top: 21, left: 24, right: 24 }} animate={{ opacity: 1, top: i * 7, left: i * 8, right: i * 8 }} exit={{ opacity: 0, x: -60, transition: { duration: 0.22 } }}
             transition={{ type: "spring", visualDuration: 0.38, bounce: 0.12 }}
-            drag={i === 0 ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.7} onDragEnd={(e, info) => { if (Math.abs(info.offset.x) > 90) take(c, "skip"); }}>
-            <div className="nmc-dcard-s" onClick={() => i === 0 && onAsk(`Tell me more about: ${c.t}`)}>
-              <AgentFace ag={c.ag} size={22} /><span><b>{c.t}</b><small>{c.sub}</small></span></div>
-            <button type="button" className="nmc-dcard-f" tabIndex={i ? -1 : 0} onClick={() => i === 0 && take(c, "do")}><span>{c.act}</span><Arrow /></button>
+            drag={i === 0 ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.7} dragSnapToOrigin onDragStart={() => { dragged.current = true; }} onDragEnd={(e, info) => { setTimeout(() => { dragged.current = false; }, 60); if (Math.abs(info.offset.x) > 80 || Math.abs(info.velocity.x) > 500) next(m); }}>
+            <div className="nmc-dcard-s" onClick={() => { if (i === 0 && !dragged.current) onOpen(m); }}>
+              <PFace id={m.who} /><span><b>{m.t}</b><small>{m.stake.replace(/ \(sample\)/, "")}</small></span></div>
+            <div className="nmc-dcard-f">
+              <button type="button" tabIndex={i ? -1 : 0} onClick={() => { if (!i) decided(m.k, "did"); }}>{m.opts[0].btn}</button>
+              <button type="button" className="is-quiet" tabIndex={i ? -1 : 0} onClick={() => { if (!i) decided(m.k, "aside"); }}>Not now</button>
+            </div>
           </motion.div>))}</AnimatePresence>
       </div>}
-      {left.length === 0 && <motion.p className="nmc-did is-all" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>That’s all three. Nothing else needs you today.</motion.p>}
+      {left.length > 1 && <p className="nmc-swipe">{left.length} to go · swipe for the next</p>}
+      {left.length === 0 && <motion.p className="nmc-did is-all" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>That’s all of them. Nothing else needs you today.</motion.p>}
     </div>);
 }
+// one decision opened in the thread: who and which goal, the story, both options (recommended first), then do it or set it aside.
+// Once chosen: who does what next, as desktop shows it.
+function Decision({ m, onAsk }) {
+  const done = useDone(), [pick, setPick] = useState(m.opts[0].k), o = m.opts.find((x) => x.k === pick);
+  const chosen = done.did[m.k], aside = done.aside[m.k], oc = chosen && m.opts.find((x) => x.done === chosen || chosen === true) || o;
+  return (
+    <div className="nmc-dec">
+      <p className="nmc-dec-who"><PFace id={m.who} size={20} /><span>{nameOf(m.who)} · {m.goal}</span></p>
+      <h4>{m.t}</h4>
+      <p className="nmc-ans">{m.sit}</p>
+      {!chosen && !aside && <>
+        <div className="nmc-opts">{m.opts.map((x) => (
+          <button type="button" key={x.k} className={`nmc-opt${pick === x.k ? " is-on" : ""}`} onClick={() => setPick(x.k)}>
+            <i className="nmc-radio" />
+            <span><b>{x.l}</b>{x.rec && <em>Recommended</em>}<small>{x.d.replace(/ \(sample\)/, "")}</small></span>
+          </button>))}</div>
+        <div className="nmc-dec-go">
+          <motion.button type="button" className="nmc-btn" whileTap={{ scale: 0.97 }} onClick={() => { DONE.did[m.k] = o.done; decided(m.k, "did"); DONE.did[m.k] = o.done; DONE.on.forEach((f) => f()); }}>{o.btn}</motion.button>
+          <button type="button" className="nmc-link" onClick={() => decided(m.k, "aside")}>Not now</button>
+          <button type="button" className="nmc-link" onClick={() => onAsk(`What should I know before deciding on ${m.t.charAt(0).toLowerCase() + m.t.slice(1)}?`)}>Ask about it</button>
+        </div>
+      </>}
+      {chosen && <motion.ul className="nmc-steps" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
+        <li className="is-head"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg>{oc.done}</li>
+        {(oc.steps || []).map(([who, t], i) => <motion.li key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12 + i * 0.1 }}><PFace id={who} size={18} /><span>{t}</span></motion.li>)}
+      </motion.ul>}
+      {aside && <p className="nmc-did"><i /><span>Set aside. It stays in your calls for later.</span><button type="button" className="nmc-link" onClick={() => { delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); }}>Undo</button></p>}
+    </div>);
+}
+
 // who's working: their faces, one line, and it opens to what each is on (read from the agents' live jobs)
 function Moving() {
   const [open, setOpen] = useState(false);
@@ -333,19 +382,29 @@ function Moving() {
 }
 
 // ------------------------------------------------------------------ home: what should we work on
-const HOME_ROWS = [
-  { k: "need", ico: "need", l: "Waiting on you", v: "3 decisions to make", q: "What do I need to do?" },
-  { k: "felix", ico: "up", l: "Felix ARR", v: "$12.99M", spark: "M0 14 L12 12 L24 11 L36 9 L48 6 L60 3", q: "How is Felix ARR doing?" },
-  { k: "arr", ico: "up", l: "Total ARR trend", v: "$35.75M", q: "Where does ARR land this year?" },
-  { k: "orin", face: "orin", l: "@Orin", v: "4 jobs running", q: "What is Orin working on?" },
-  { k: "win", ico: "up", l: "Expansion win rate", v: "31.9%", spark: "M0 13 L10 9 L18 11 L28 6 L38 8 L48 4 L60 5", q: "How is the expansion win rate?" },
-];
+// the stack's cards, one style for all of them (the front card's: 16/22 Medium, navy); each is a question you can start a chat with
+const HOME_ROWS = () => {
+  const A = (typeof window !== "undefined" && window.__northAgents) || {}, orin = (A.jobs ? A.jobs() : []).filter((j) => j.ag === "orin" && j.st === "run" && !j.arch && !j.scale).length;
+  return [
+    { k: "need", ico: "need", l: `Waiting on ${DECISIONS().length} decisions from you`, q: "What do I need to do?" },
+    { k: "felix", ico: "up", l: "Felix ARR is at $12.99M", spark: "M0 14 L12 12 L24 11 L36 9 L48 6 L60 3", q: "How is Felix ARR doing?" },
+    { k: "arr", ico: "up", l: "Total ARR is at $35.75M", q: "Where does ARR land this year?" },
+    { k: "orin", face: "orin", l: `Orin has ${orin || 4} jobs running`, q: "What is Orin working on?" },
+    { k: "win", ico: "up", l: "Expansion win rate is 31.9%", spark: "M0 13 L10 9 L18 11 L28 6 L38 8 L48 4 L60 5", q: "How is the expansion win rate?" },
+  ]; };
 const RowIco = ({ k }) => k === "need"
   ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#b1042f" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5h3l1 1.5h2l1-1.5h3M3.5 10.5 5 4.5h6l1.5 6v2.5h-9Z" /></svg>
   : <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 11.5 6.5 7.5l2.5 2.5 5-5M11 5h3v3" /></svg>;
+const RowIn = ({ r }) => <>{r.face ? <AgentFace ag={r.face} size={18} /> : <RowIco k={r.ico} />}<span className="l">{r.l}</span>
+  {r.spark && <svg className="mh-spark" width="64" height="20" viewBox="-1 -3 66 22" fill="none"><path d={r.spark} stroke="rgba(74,74,74,.45)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /><circle cx={60} cy={+r.spark.split(" ").pop()} r="2" fill="rgba(74,74,74,.45)" /></svg>}</>;
+// Figma 244:1384 / 253:1209. Closed: one front card with two tucked under it. Tap the front card: that chat starts.
+// Swipe it: the next card comes to the front. Tap the cards under it: they all open, in front of you (no "see less").
 function Home({ onAsk }) {
-  const [open, setOpen] = useState(false);
-  const rows = open ? HOME_ROWS : HOME_ROWS.slice(0, 1);
+  const rows = HOME_ROWS();
+  const [open, setOpen] = useState(false), [order, setOrder] = useState(() => rows.map((r) => r.k));
+  const R = order.map((k) => rows.find((r) => r.k === k));
+  const next = () => setOrder((O) => [...O.slice(1), O[0]]);
+  const dragged = useRef(false);
   return (
     <div className="mh">
       <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
@@ -353,22 +412,24 @@ function Home({ onAsk }) {
       <div className={`mh-in${open ? " is-open" : ""}`}>
         <h2>What should we work on?</h2>
         <div className={`mh-stack${open ? " is-open" : ""}`}>
-          {!open ? (
-            // closed (Figma 244:1384): one front card, a touch wider than the gutter, with two cards tucked under it
-            <button type="button" className="mh-row mh-front" onClick={() => setOpen(true)}><RowIco k="need" /><span className="l">Waiting on 3 decisions from you</span></button>
-          ) : rows.map((r, i) => (
-            <motion.button type="button" key={r.k} className="mh-row" layout="position" initial={i ? { opacity: 0, y: -10 } : false} animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, ease: EASE, delay: i ? 0.04 * i : 0 }} onClick={() => (!open && i === 0 ? setOpen(true) : onAsk(r.q))}>
-              {r.face ? <AgentFace ag={r.face} size={18} /> : <RowIco k={r.ico} />}
-              <span className="l">{r.l}</span><span className="v">{r.v}</span>
-              {r.spark && <svg className="mh-spark" width="64" height="20" viewBox="-1 -3 66 22" fill="none"><path d={r.spark} stroke="rgba(74,74,74,.45)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /><circle cx={60} cy={+r.spark.split(" ").pop()} r="2" fill="rgba(74,74,74,.45)" /></svg>}
-            </motion.button>))}
-          {!open && <><i className="mh-under is-1" aria-hidden="true" /><i className="mh-under is-2" aria-hidden="true" /></>}
+          {!open ? <>
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.button type="button" key={R[0].k} className="mh-row mh-front" initial={{ opacity: 0, y: 9, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: -80, transition: { duration: 0.2 } }}
+                transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }} drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.7} dragSnapToOrigin
+                onDragStart={() => { dragged.current = true; }} onDragEnd={(e, info) => { setTimeout(() => { dragged.current = false; }, 60); if (Math.abs(info.offset.x) > 70 || Math.abs(info.velocity.x) > 500) next(); }} onClick={() => { if (!dragged.current) onAsk(R[0].q); }}>
+                <RowIn r={R[0]} />
+              </motion.button>
+            </AnimatePresence>
+            <i className="mh-under is-1" aria-hidden="true" /><i className="mh-under is-2" aria-hidden="true" />
+            <button type="button" className="mh-openhit" aria-label="Show all of them" onClick={() => setOpen(true)} />
+          </> : R.map((r, i) => (
+            <motion.button type="button" key={r.k} className="mh-row mh-front" initial={i ? { opacity: 0, y: -16 } : false} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.34, ease: EASE, delay: i * 0.04 }} onClick={() => onAsk(r.q)}><RowIn r={r} /></motion.button>))}
         </div>
-        {open && <motion.button type="button" className="mh-less" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} onClick={() => setOpen(false)}>See less ↑</motion.button>}
       </div>
     </div>);
 }
+
 
 // ------------------------------------------------------------------ the thread
 let SEQ = 0;
@@ -377,23 +438,34 @@ function Working({ steps }) {
   useEffect(() => { const t = setInterval(() => setI((v) => Math.min(steps.length - 1, v + 1)), 700); return () => clearInterval(t); }, [steps]);
   return <div className="nmc-work"><DotSphere run size={16} /><span><LetterLight key={i} text={steps[i]} /></span></div>;
 }
-function Msg({ m, onAsk, onExpand }) {
+// an agent in the thread: their face and name, where it comes from, what they said (desktop's TAKES, word for word)
+function AgentSays({ m }) {
+  const tk = TAKES[m.k] && TAKES[m.k][m.agent];
+  return (
+    <motion.div className="nmc-agent" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+      <AgentFace ag={m.agent} size={28} />
+      <div><p className="nmc-agent-h"><b>{AGENTS[m.agent].n}</b>{tk && tk.src && <span>{tk.src}</span>}</p>
+        {m.typing ? <p className="nmc-agent-t is-typing"><i /><i /><i /></p> : <motion.p className="nmc-agent-t" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{tk ? tk.t : ""}</motion.p>}</div>
+    </motion.div>);
+}
+function Msg({ m, onAsk, onExpand, onOpen, onTake }) {
+  if (m.agent) return <AgentSays m={m} />;
   if (m.me) return <motion.div className="nmc-you" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: EASE }}><p>{m.t}</p></motion.div>;
   if (m.working) return <Working steps={m.working} />;
+  if (m.dec) return <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}><Decision m={DECISIONS().find((x) => x.k === m.dec)} onAsk={onAsk} /></motion.div>;
   if (m.decide) return (
     <div className="nmc-north">
-      <motion.p className="nmc-ans" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>{DECIDE_TEXT}</motion.p>
-      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Calls onAsk={onAsk} /></motion.div>
+      <motion.p className="nmc-ans" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>{m.t}</motion.p>
+      <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Calls onOpen={onOpen} /></motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}><Moving /></motion.div>
-      <motion.button type="button" className="nmc-take" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }} onClick={() => onAsk("What's Riley's take?")}><AgentFace ag="riley" /><span>Riley has a take on the two they share.</span></motion.button>
     </div>);
-  const ph = m.k && PHONE[m.k];
+  const sug = m.k && TAKES[m.k] && TAKES[m.k].suggest;
   return (
     <div className="nmc-north">
       <motion.p className="nmc-ans" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>{m.t}</motion.p>
       {m.card && <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Card k={m.k} c={m.card} onAsk={onAsk} onExpand={() => onExpand(m)} /></motion.div>}
-      {ph && ph.take && m.card && <motion.button type="button" className="nmc-take" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }}
-        onClick={() => onAsk(`What's ${AGENTS[ph.take[0]] ? AGENTS[ph.take[0]].n : "their"} take?`)}><AgentFace ag={ph.take[0]} /><span>{ph.take[1]}</span></motion.button>}
+      <AnimatePresence initial={false}>{sug && m.card && !m.took && <motion.button key="take" type="button" className="nmc-take" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0, marginTop: -24, transition: { duration: 0.22 } }} transition={{ delay: 0.45 }}
+        onClick={() => onTake(m, sug[0])}><AgentFace ag={sug[0]} /><span>{AGENTS[sug[0]].n} has a take on {sug[1]}.</span></motion.button>}</AnimatePresence>
     </div>);
 }
 
@@ -423,7 +495,15 @@ export function MChat({ seed, onMenu, framed }) {
   const [msgs, setMsgs] = useState(chat.msgs.filter((m) => !m.working)), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false), [full, setFull] = useState(null);
   const list = useRef(null);
   const thread = msgs.length > 0;
-  useEffect(() => { const el = list.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }); }, [msgs]);
+  // room under the newest turn, so its question can sit at the top (as in Claude's app) however short the answer is
+  const spacer = useRef(null);
+  useLayoutEffect(() => { const el = list.current, sp = spacer.current; if (!el || !sp) return; const fit = () => { const you = el.querySelectorAll(".nmc-you"), b = you[you.length - 1]; if (!b) return;
+      const below = sp.offsetTop - b.offsetTop; sp.style.height = `${Math.max(0, el.clientHeight - 112 - 128 - below)}px`; };
+    fit(); const ro = new ResizeObserver(fit); [...el.children].forEach((c) => c !== sp && ro.observe(c)); return () => ro.disconnect(); }, [msgs]);
+  const lastMe = msgs.filter((m) => m.me).length;
+  useEffect(() => { const el = list.current; if (!el) return; const you = el.querySelectorAll(".nmc-you"), b = you[you.length - 1];
+    if (b) el.scrollTo({ top: Math.max(0, b.offsetTop - 112), behavior: "smooth" }); }, [lastMe]);
+  useEffect(() => { const el = list.current; if (!el) return; const last = msgs[msgs.length - 1]; if (last && last.agent) requestAnimationFrame(() => el.scrollTo({ top: el.scrollHeight, behavior: "smooth" })); }, [msgs.length]);
   useEffect(() => { if (!msgs.length) return; chat.msgs = msgs; if (!chat.title) chat.title = (msgs.find((m) => m.me) || {}).t; saveChat(chat); }, [msgs]);
   const field = useRef(null);
   useEffect(() => { if (seed && seed.focus) setTimeout(() => { const t = document.querySelector(".nmc-bar textarea"); t && t.focus(); }, 380); }, []);
@@ -432,7 +512,7 @@ export function MChat({ seed, onMenu, framed }) {
     if (/need|waiting|decision|calls?\b|what do i (need|have) to do|to do\b/i.test(q) && !/take/i.test(q)) {
       const id = ++SEQ; setTxt(""); setBusy(true);
       setMsgs((M) => [...M, { id, me: true, t: q }, { id: id + 0.5, working: ["Reading what’s waiting on you", "Ranking by what it’s worth by Dec 31"] }]);
-      setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, decide: true }]); setBusy(false); }, 1600);
+      setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, decide: true, t: decideText() }]); setBusy(false); }, 1600);
       return;
     }
     const a = answerFor(q), k = keyOf(a), fell = k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
@@ -444,11 +524,16 @@ export function MChat({ seed, onMenu, framed }) {
       setBusy(false);
     }, scripted ? 2200 : 1200);
   };
+  // a decision tapped in the stack: it opens in the thread, after a line saying which one you picked
+  const take = (m, ag) => { const id = ++SEQ;
+    setMsgs((M) => [...M.map((x) => (x === m ? { ...x, took: true } : x)), { id, agent: ag, k: m.k, typing: true }]);
+    setTimeout(() => setMsgs((M) => M.map((x) => (x.id === id ? { ...x, typing: false } : x))), 1100); };
+  const openDecision = (m) => { const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: m.t }, { id: id + 0.7, dec: m.k }]); };
   useEffect(() => { if (seed && seed.text) ask(seed.text); }, []);
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
       <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
-      {thread && <div className="nmc-list" ref={list}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={setFull} />)}</div>}
+      {thread && <div className="nmc-list" ref={list}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={setFull} onOpen={openDecision} onTake={take} />)}<i className="nmc-spacer" ref={spacer} aria-hidden="true" /></div>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
       <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} onAsk={ask} onClose={() => setFull(null)} />}</AnimatePresence>
       <header className="nmc-top"><MenuBtn onClick={onMenu} />{thread && <b>North</b>}<span className="nmc-top-r" /></header>

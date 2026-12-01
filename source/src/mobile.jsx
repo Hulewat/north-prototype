@@ -57,18 +57,12 @@ function Menu({ onClose, open }) {
       <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
       <div className="mm-s">
         <ul className="mm-top">
-          <li><button type="button" onClick={() => open(null)}><Ico k="home" size={24} sw={1.1} /><span>Home</span></button></li>
-          <li><button type="button" onClick={() => open({ focus: true })}><NorthLogo size={24} /><span>Ask</span></button></li>
-          <li><button type="button" onClick={() => ask("What’s ready in Work?")}><Ico k="work" size={24} sw={1.1} /><span>Work</span></button></li>
-          <li><button type="button" aria-expanded={more} onClick={() => setMore((v) => !v)}><Ico k="more" size={24} sw={1.1} /><span>More</span>
-            <motion.svg className="mm-chev" animate={{ rotate: more ? 180 : 0 }} transition={{ duration: 0.25, ease: EASE }} width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5" /></motion.svg></button></li>
+          <li><button type="button" onClick={() => open(null)}><Ico k="home" size={20} sw={1.2} /><span>Home</span></button></li>
+          <li><button type="button" onClick={() => open({})}><NorthLogo size={20} /><span>Ask</span></button></li>
+          <li><button type="button" onClick={() => ask("What’s ready in Work?")}><Ico k="work" size={20} sw={1.2} /><span>Work</span></button></li>
+          <li><button type="button" onClick={() => setMore(true)}><Ico k="more" size={20} sw={1.2} /><span>More</span>
+            <svg className="mm-chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2 7h10M8 3l4 4-4 4" /></svg></button></li>
         </ul>
-        <AnimatePresence initial={false}>{more && (
-          <motion.div className="mm-more" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.32, ease: EASE }}>
-            <ul className="mm-l">{MORE.map(([k, l, q]) => <li key={l}><button type="button" onClick={() => ask(q)}><Ico k={k} /><span>{l}</span></button></li>)}</ul>
-            <h6>Teams</h6>
-            <ul className="mm-l">{TEAMS.map(([c, l, sc]) => <li key={l}><button type="button" onClick={() => ask(l === "Sales" ? "Is the rest of Sales behind too?" : `How is ${l} doing?`)}><i className="mm-dot" style={{ background: c }} /><span>{l}</span>{sc != null && <em>{sc}</em>}</button></li>)}</ul>
-          </motion.div>)}</AnimatePresence>
         <h6>Pinned</h6>
         <ul className="mm-l">{PINNED.map(([k, l, q]) => <li key={l}><button type="button" onClick={() => ask(q)}>{k === "ticks" ? <TickIco /> : <Ico k={k} />}<span>{l}</span></button></li>)}</ul>
         <h6>Chats</h6>
@@ -78,6 +72,17 @@ function Menu({ onClose, open }) {
         </ul>
       </div>
     </motion.nav>
+    <AnimatePresence>{more && (
+      <motion.div key="more" className="mm-page" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", visualDuration: 0.38, bounce: 0.04 }}>
+        <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
+        <header className="mm-page-h"><button type="button" className="nmc-menu" aria-label="Back" onClick={() => setMore(false)}>
+          <svg width="18" height="18" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 7H2M6 3 2 7l4 4" /></svg></button><b>More</b><span /></header>
+        <div className="mm-s">
+          <ul className="mm-l">{MORE.map(([k, l, q]) => <li key={l}><button type="button" onClick={() => ask(q)}><Ico k={k} /><span>{l}</span></button></li>)}</ul>
+          <h6>Teams</h6>
+          <ul className="mm-l">{TEAMS.map(([c, l, sc]) => <li key={l}><button type="button" onClick={() => ask(l === "Sales" ? "Is the rest of Sales behind too?" : `How is ${l} doing?`)}><i className="mm-dot" style={{ background: c }} /><span>{l}</span>{sc != null && <em>{sc}</em>}</button></li>)}</ul>
+        </div>
+      </motion.div>)}</AnimatePresence>
   </>);
 }
 
