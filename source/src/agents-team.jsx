@@ -24,15 +24,37 @@ function RoutineCard({ r, st, onOpen }) {
       <span className="agt-cb"><em>{st}{r.last ? ` · ${r.last}` : ""}</em><Arrow /></span>
     </button>);
 }
-function JobCard({ c, onOpen }) {
+// a job opens in its own card: what it’s for, then a conversation about it with whoever’s doing it. A note goes to the job
+// (naSteer) and they answer in a line, right here; the talk stays with the job if you close it
+const TALK = {};
+function JobCard({ c, open, onToggle, lead }) {
   useTicker(700);
-  const L = live(c);
+  const L = live(c), d = c.d || {}, j = c.j, who = (AGENTS[j.ag] || {}).n || lead;
+  const [msgs, setMsgs] = useState(() => TALK[c.k] || []), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false);
+  const put = (m) => setMsgs((M) => (TALK[c.k] = [...M, m]));
+  const send = async () => { const t = txt.trim(); if (!t || busy) return; setTxt(""); put({ me: true, t }); setBusy(true);
+    let r = null; try { r = await window.__northAgents?.steer?.(j.id, t); } catch (e) {}
+    put({ t: r || "Got it. I’ll work that in before I go on." }); setBusy(false); };
+  const stop = (e) => e.stopPropagation();
   return (
-    <button type="button" className="agt-card2" aria-label={c.t} onClick={onOpen}>
-      <span className="agt-cf"><span className="agt-cm"><DotSphere seed={c.k} run={L.run} stage={L.k} size={20} /></span><span className="agt-ct"><b>{c.t}</b><span>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</span></span></span>
-      <span className="agt-cb">{L.pct != null && <Bar pct={L.pct} />}<em>{L.where}</em><Arrow /></span>
-    </button>);
+    <motion.div layout="position" className={`agt-card2${open ? " is-open" : ""}`} role="button" tabIndex={0} aria-expanded={open} aria-label={c.t} onClick={onToggle} onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && onToggle()}>
+      <span className="agt-cf"><span className="agt-cm"><DotSphere seed={c.k} run={L.run} stage={L.k} size={20} /></span>
+        <span className="agt-ct"><b>{c.t}</b><span>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</span>
+          <AnimatePresence initial={false}>{open && <motion.span key="x" className="agt-cx" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+            <span className="agt-cx-in" onClick={stop}>
+              {d.what && <span className="agt-cw">{d.what}</span>}
+              {msgs.length > 0 && <span className="agt-talk">{msgs.map((m, i) => <motion.span key={i} className={`agt-msg${m.me ? " is-me" : ""}`} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22 }}>
+                <b>{m.me ? "You" : who}</b><span>{m.t}</span></motion.span>)}
+                {busy && <span className="agt-msg"><b>{who}</b><span className="agt-typing"><LetterLight text="Reading your note" /></span></span>}</span>}
+              <span className="agt-say"><input value={txt} placeholder={`Tell ${who} something about this…`} onChange={(e) => setTxt(e.target.value)}
+                onKeyDown={(e) => { e.stopPropagation(); if (e.key === "Enter") send(); if (e.key === "Escape") { setTxt(""); e.currentTarget.blur(); } }} />
+                <AnimatePresence initial={false}>{txt.trim() && <motion.button key="s" type="button" className="agt-send" aria-label="Send" onClick={send} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.16 }}>
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 10V2M2.5 5.5 6 2l3.5 3.5" /></svg></motion.button>}</AnimatePresence></span></span>
+          </motion.span>}</AnimatePresence></span></span>
+      <span className="agt-cb">{L.pct != null && <Bar pct={L.pct} />}<Chev open={open} /></span>
+    </motion.div>);
 }
+const Chev = ({ open }) => <svg className={`agt-chev${open ? " is-open" : ""}`} width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" /></svg>;
 // all of a lead's work, opened right here (the old Agents list): what's ready for you, what's being worked, what's up next
 const GROUPS = [["Ready for you", (j) => j.st === "done"], ["Working", (j) => j.st === "run"], ["Up next", (j) => j.st === "queue" || j.st === "wait"]];
 function AllWork({ jobs, NA, onOpen }) {
@@ -137,7 +159,10 @@ export function AgentsTeams({ M, scrollRef }) {
   const jobs = run.slice(0, 2).map((j) => ({ j, d: NA.detail ? NA.detail(j.id) : null }));
   const count = [run.length ? `${run.length} running` : "", queued ? `${queued} queued` : ""].filter(Boolean).join(", ");
   const openJob = (e, id) => { const r = e.currentTarget.getBoundingClientRect(); NA && NA.seen && NA.seen(id); dispatchEvent(new CustomEvent("north:open-job", { detail: { id, from: { left: r.left, top: r.top, width: r.width, height: r.height } } })); };
-  const [allOn, setAllOn] = useState(false); useEffect(() => setAllOn(false), [k]);
+  const [allOn, setAllOn] = useState(false), [jobOpen, setJobOpen] = useState(null); useEffect(() => { setAllOn(false); setJobOpen(null); }, [k]);
+  // Esc closes an open job card (not while you're typing in it: there Esc clears and leaves the field first)
+  useEffect(() => { if (!jobOpen) return; const f = (e) => { if (e.key !== "Escape" || e.defaultPrevented || (e.target.closest && e.target.closest("input, textarea, [contenteditable]"))) return; setJobOpen(null); };
+    addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, [jobOpen]);
   const shownIds = new Set(jobs.map(({ j }) => j.id)), allJobs = mine.filter((j) => j.st !== "need" && !shownIds.has(j.id)), rest = allJobs.length;
   // add one: K's bubble at the button, addressed to the lead (a routine starts "Whenever …" and comes back as a routine card)
   const bub = (text) => dispatchEvent(new CustomEvent("north:summon", { detail: { text } }));
@@ -155,7 +180,7 @@ export function AgentsTeams({ M, scrollRef }) {
         <div className="agt-l">
           <Stage team={team} D={D} swap={swap} />
           <AnimatePresence mode="wait" initial={false}><motion.div key={k} className="agt-who" {...fade(swap)}>
-            <h2>{team.n}</h2><p>{team.role}</p>
+            <h2>{team.role}: {team.n} Lead</h2>
             <p className="agt-about">{ABOUT[k]}</p>
             <ul className="agt-resp">{team.subs.map((f) => <li key={f.k}><button type="button" className="agt-rs" onClick={() => toFig(team, f)}>
               <Face lk={k} k={f.k} /><span><b>{f.n}</b><span>{f.d}</span></span></button></li>)}</ul>
@@ -165,11 +190,11 @@ export function AgentsTeams({ M, scrollRef }) {
           <section className="agt-sec"><div className="agt-sh"><h6 className="agt-lb">Routines</h6><button type="button" className="agt-add" onClick={addRoutine}><Plus />Add a routine</button></div>
             {rts.length ? <div className="agt-tiles">{rts.map((r) => <RoutineCard key={r.id} r={r} st={stOf(r)} onOpen={(e) => openRt(e, r)} />)}</div>
               : <p className="agt-none">None yet. North offers one when you ask {team.n} for the same thing twice.</p>}</section>
-          <section className="agt-sec"><div className="agt-sh"><h6 className="agt-lb">Right now{count && <span>{count}</span>}</h6><button type="button" className="agt-add" onClick={addTask}><Plus />Add a task</button></div>
-            {jobs.length ? <div className="agt-tiles">{jobs.map(({ j, d }) => <JobCard key={j.id} c={{ k: `job-${j.id}`, kind: "job", j, d, t: j.t }} onOpen={(e) => openJob(e, j.id)} />)}</div>
+          <section className="agt-sec"><div className="agt-sh"><h6 className="agt-lb">Right now</h6><button type="button" className="agt-add" onClick={addTask}><Plus />Add a task</button></div>
+            {jobs.length ? <div className="agt-tiles">{jobs.map(({ j, d }) => <JobCard key={j.id} c={{ k: `job-${j.id}`, kind: "job", j, d, t: j.t }} lead={team.n} open={jobOpen === j.id} onToggle={() => setJobOpen((o) => (o === j.id ? null : j.id))} />)}</div>
               : <p className="agt-none">{isAg ? `Nothing running. Add a task to start something.` : `Nothing running yet. Add a task to start something.`}</p>}
             <AnimatePresence initial={false}>{allOn && <AllWork key="all" jobs={allJobs} NA={NA} onOpen={openJob} />}</AnimatePresence>
-            {isAg && rest > 0 && <button type="button" className="agt-more" aria-expanded={allOn} onClick={() => setAllOn((v) => !v)}>{allOn ? "Show less" : `${rest} more of ${team.n}’s work`}</button>}</section>
+            {isAg && rest > 0 && <button type="button" className="agt-more" aria-expanded={allOn} onClick={() => setAllOn((v) => !v)}>{allOn ? "Show less" : `${rest} more`}</button>}</section>
         </motion.aside></AnimatePresence>
       </div>
       {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <RoutineSheet key={open.id} id={open.id} from={open.from} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}

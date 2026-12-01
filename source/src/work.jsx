@@ -94,7 +94,9 @@ export const Bar = ({ pct }) => <span className="pk-pr" aria-label={`${pct}% don
 export function live(c) {
   if (c.kind === "job") { const A = window.__northAgents, j = (A && A.jobs && A.jobs().find((x) => x.id === c.j.id)) || c.j, d = (A && A.detail && A.detail(c.j.id)) || c.d || {}, plan = d.plan || [];
     const done = d.st === "done", k = done ? plan.length : Math.min(d.k || 0, Math.max(0, plan.length - 1));
-    return { step: done ? "Done" : plan[k], pct: done ? 100 : Math.round((j.prog || 0) * 100), where: done ? "Done" : `Step ${k + 1} of ${plan.length}`, run: !done, k }; }
+    // the step count is the job's own (the same one its window shows), not the length of what the agent has said so far
+    const n = j.stepN || plan.length || 1, sk = j.stepK || k + 1;
+    return { step: done ? "Done" : d.now || plan[k], pct: done ? 100 : Math.round((j.prog || 0) * 100), where: done ? "Done" : `Step ${Math.min(sk, n)} of ${n}`, run: !done, k: sk - 1 }; }
   if (c.kind === "hand") { const r = c.r, st = r.o.steps || [], n = st.length || 1, done = runDone(r), k = done ? n : Math.min(n - 1, Math.floor(Math.max(0, Date.now() - r.landedAt - 900) / STEP_MS));
     return { step: done ? "Done" : (st[k] || [])[1], pct: done ? 100 : Math.round(((k + 0.5) / n) * 100), where: done ? "Done" : `Step ${k + 1} of ${n}`, run: !done, k }; }
   return { step: c.line, pct: c.pct, where: c.where || c.f.when || "Today", yours: c.yours };

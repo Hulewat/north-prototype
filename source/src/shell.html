@@ -6466,12 +6466,28 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .agt-ct { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .agt-ct > b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
 .agt-ct > span { font-size: 12px; line-height: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.agt-cb { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 7px 14px 8px 48px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); }
+.agt-cb { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 14px 8px 48px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); }
 .agt-cb em { flex: 1; min-width: 0; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .agt-cb .pk-pr { flex: none; }
 .agt-cb > svg { flex: none; transition: transform .2s cubic-bezier(.22,1,.36,1); }
 .agt-card2:hover .agt-cb > svg { transform: translateX(2px); }
 .agt-card2.is-off .agt-cf { opacity: .6; }
+.agt-cb .pk-pr b { display: none; } /* the ticks say how far; the step says where */
+.agt-chev { flex: none; margin-left: auto; transition: transform .3s cubic-bezier(.22,1,.36,1); } .agt-chev.is-open { transform: rotate(180deg); }
+.agt-ct > .agt-cx { display: block; overflow: hidden; white-space: normal; text-overflow: clip; }
+.agt-card2.is-open .agt-ct > span:nth-child(2) { white-space: normal; } /* open: the step in full */
+.agt-cx-in { display: flex; flex-direction: column; gap: 6px; padding-top: 10px; }
+.agt-cw { font-size: 12px; line-height: 17px; color: var(--ink); white-space: normal; }
+/* the talk about the job: who said it, then what they said; your lines and theirs read the same, the name tells them apart */
+.agt-talk { display: flex; flex-direction: column; gap: 8px; padding-top: 6px; }
+.agt-msg { display: flex; flex-direction: column; gap: 1px; white-space: normal; }
+.agt-msg b { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); }
+.agt-msg > span { font-size: 12px; line-height: 17px; color: var(--ink); }
+.agt-msg.is-me > span { color: var(--mute); }
+.agt-say { display: flex; align-items: center; gap: 6px; height: 32px; margin-top: 6px; padding: 0 4px 0 10px; border-radius: 8px; background: var(--sec); cursor: text; }
+.agt-say input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; font: inherit; font-size: 12px; line-height: 16px; color: var(--navy); outline: none; }
+.agt-say input::placeholder { color: var(--mute); }
+.agt-send { flex: none; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; border-radius: 6px; background: var(--navy); color: var(--paper); cursor: pointer; }
 .agt-more { position: relative; display: inline-flex; align-items: center; height: 32px; margin: 8px 0 0 -8px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); cursor: pointer; }
 .agt-more > * { position: relative; }
 /* the rest of the lead's work, opened in place: grouped, one line each, where it stands on the right */
@@ -6484,7 +6500,7 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .agt-ar b { flex: 1; min-width: 0; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .agt-ar span { flex: none; font-size: 12px; line-height: 16px; color: var(--mute); }
 /* under the lead: what the team is for, and who does what (each one opens K's bubble to them) */
-.agt-about { margin: 10px 0 0; max-width: 560px; font-size: 13px; line-height: 19px; color: var(--ink); }
+.agt-about { margin: 4px 0 0; max-width: 560px; font-size: 13px; line-height: 19px; color: var(--ink); }
 .agt-resp { margin: 14px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 2px 16px; }
 .agt-rs { position: relative; display: flex; align-items: center; gap: 10px; width: calc(100% + 16px); margin: 0 -8px; padding: 6px 8px; border: 0; border-radius: 6px; background: none; font: inherit; text-align: left; cursor: pointer; }
 .agt-rs > * { position: relative; }
