@@ -119,6 +119,7 @@ const I = {
   going: <><circle cx="8" cy="8" r="5.75" /><path d="M10.4 5.6L9 9L5.6 10.4L7 7Z" /></>,
   cal: <><rect x="2.5" y="3.5" width="11" height="10" rx="2" /><path d="M2.5 6.75H13.5" /><path d="M5.5 2.25V4.5" /><path d="M10.5 2.25V4.5" /></>,
   more: <path d="M3.5 8h0M8 8h0M12.5 8h0" strokeWidth="2" />,
+  phone: <><rect x="4.25" y="1.75" width="7.5" height="12.5" rx="2" /><path d="M7 11.75H9" /></>,
 };
 const Icon = ({ k, size = 16, color = "currentColor", sw = 1 }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[k]}</svg>
@@ -351,7 +352,8 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, watchN: watchN0 = 0,
         </AnimatePresence>, document.body)}
       <div className="side-foot">
         <ul className="nav-list">
-          {[{ k: "sliders", label: "Settings" }, { k: "flame", label: "Back to Turbo" }].map((it, i) => row(it, `f-${i}`))}
+          {/* North Mobile, shown inside a phone (#phone); the phone view has "Back to desktop" */}
+          {[{ k: "phone", label: "Mobile view", go: () => { location.hash = "phone"; } }, { k: "sliders", label: "Settings" }, { k: "flame", label: "Back to Turbo" }].map((it, i) => row(it, `f-${i}`))}
         </ul>
         <Account M={M} who={who} setWho={setWho} openRef={acctOpen} />
       </div>
