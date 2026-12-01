@@ -3940,3 +3940,6 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     document.body
   );
 }
+
+// North Mobile's chat (mchat.jsx) answers from the same scripted answers and draws the same data, laid out for a phone
+export { ANSWERS, answerFor, tickColor };

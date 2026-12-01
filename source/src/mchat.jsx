@@ -1,0 +1,311 @@
+// North Mobile · chat — built from the Figma phone frames (pcIzcCZq3M7d94DmGATwaL, Page 2), not the desktop squeezed.
+// Home is the chat: "What should we work on?" over the glow and dot field, the stack of things worth asking about, the Reply bar.
+// Asking turns the screen into the thread: paper ground under a white fade, your bubble, North's answer, then the chart card.
+// The card is the phone's own build of the desktop chart: a grey shell (#ededed, 8px corners) holding the paper surface
+// (7px corners) inset 1px, so the surface's rounded bottom sits over the footer; the footer has the stacked inner shadows.
+// Every chart answers your thumb: press and drag to read any day or tick, let go on it and "Ask ›" hands that reading to North.
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { ANSWERS, answerFor, tickColor } from "./chat.jsx";
+import { DotSphere, LetterLight } from "./goals.jsx";
+import { AGENTS, Orb } from "./agents.jsx";
+import { NorthLogo } from "./marks.jsx";
+
+const NAVY = "#093555", CORAL = "#ff725c", EASE = [0.22, 1, 0.36, 1];
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+
+// ------------------------------------------------------------------ what each scripted answer gets on a phone (Figma frames 5, 6, 7)
+// the footer's one action and who has a take on it; anything without a phone card yet answers in words
+const PHONE = {
+  outbound: { act: "Add to Monday’s agenda", take: ["riley", "Riley has a take on what moving an SDR costs."] },
+  year: { act: "Run the scenario", take: ["calvin", "Calvin has a take on the churn risk in it."] },
+  lanes: { act: "Add to Monday sync", take: ["riley", "Riley has a take on what the gap costs."] },
+  nrr: { act: "Draft the invites", take: ["calvin", "Calvin has a take on which one renews first."] },
+};
+const KINDS = ["trend", "ticks", "radial"];
+const keyOf = (a) => Object.keys(ANSWERS).find((k) => ANSWERS[k] === a);
+
+// ------------------------------------------------------------------ icons (16px on a 32px tap area unless noted)
+const P = {
+  export: "M8 2.5V10M5 7l3 3 3-3M3 11.5v1c0 .6.4 1 1 1h8c.6 0 1-.4 1-1v-1",
+  share: "M10.5 4.5 8 2 5.5 4.5M8 2v8M4.5 7.5H4c-.6 0-1 .4-1 1v4c0 .6.4 1 1 1h8c.6 0 1-.4 1-1v-4c0-.6-.4-1-1-1h-.5",
+  gchat: "M2.5 3.5h7a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H6l-2.2 1.8V9.5H2.5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1ZM10.5 6h3a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-1v1.7L10.4 12H8.5a1 1 0 0 1-1-1v-.5",
+  watch: "M7.2 10.2h1.6M2.1 9.7l1.4-5.1c.16-.6.7-1.05 1.35-1.05h.35c.62 0 1.1.5 1.1 1.1v3.75M13.9 9.7l-1.4-5.1c-.16-.6-.7-1.05-1.35-1.05h-.35c-.62 0-1.1.5-1.1 1.1v3.75",
+};
+const Ico = ({ k, c = "#545454" }) => (
+  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={c} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={P[k]} />{k === "watch" && <><circle cx="4.6" cy="10.6" r="2.6" /><circle cx="11.4" cy="10.6" r="2.6" /></>}
+  </svg>);
+const Star = () => <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true"><path d="M8 1.8 9.9 5.7l4.2.6-3.05 2.95.72 4.2L8 11.45 4.23 13.45l.72-4.2L1.9 6.3l4.2-.6Z" /></svg>;
+const Expand = () => <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" /></svg>;
+const MenuIco = () => <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M4.5 6.5h13M4.5 11h13M4.5 15.5h13" /></svg>;
+const Bars = ({ c = "#fff" }) => <svg width="18" height="18" viewBox="0 0 18 18" fill={c} aria-hidden="true"><rect x="2" y="7.5" width="1.6" height="3" rx=".8" /><rect x="5.2" y="5" width="1.6" height="8" rx=".8" /><rect x="8.4" y="3" width="1.6" height="12" rx=".8" /><rect x="11.6" y="5" width="1.6" height="8" rx=".8" /><rect x="14.8" y="7.5" width="1.6" height="3" rx=".8" /></svg>;
+
+// ------------------------------------------------------------------ shared chrome
+export const MenuBtn = ({ onClick, label = "Menu" }) => <button type="button" className="nmc-menu" aria-label={label} onClick={onClick}><MenuIco /></button>;
+
+// the Reply bar (Figma 38:217): white, 6px corners, a hairline; + on the right, the navy voice button that becomes Send
+function ReplyBar({ value, setValue, onSend, placeholder }) {
+  const has = value.trim().length > 0;
+  return (
+    <form className="nmc-bar" onSubmit={(e) => { e.preventDefault(); if (has) onSend(value.trim()); }}>
+      <input value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} aria-label={placeholder} />
+      <button type="button" className="nmc-bar-add" aria-label="Add a file"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></button>
+      <button type={has ? "submit" : "button"} className="nmc-bar-go" aria-label={has ? "Send" : "Talk"}>
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span key={has ? "s" : "v"} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.16 }}>
+            {has ? <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg> : <Bars />}
+          </motion.span>
+        </AnimatePresence>
+      </button>
+    </form>);
+}
+
+// an agent's face: the same face the desktop chat and the Figma frames use (Face/Riley, Face/Orin)
+const AgentFace = ({ ag, size = 20 }) => <span className="nmc-face" style={{ width: size, height: size }}><Orb id={ag} size={size} /></span>;
+
+// ------------------------------------------------------------------ the card: shell, surface, footer
+function Card({ k, c, onAsk, onAct }) {
+  const ph = PHONE[k] || {};
+  const [done, setDone] = useState(false);
+  return (
+    <div className="nmc-card">
+      <div className="nmc-surf">
+        <div className="nmc-head"><h4>{c.title}</h4><span className="nmc-hi"><button type="button" aria-label="Pin to Home"><Star /></button><button type="button" aria-label="Open full screen"><Expand /></button></span></div>
+        <p className="nmc-sub">{c.sub}</p>
+        {c.kind === "trend" ? <Trend c={c} onAsk={onAsk} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} /> : <Ring c={c} onAsk={onAsk} />}
+      </div>
+      <div className="nmc-foot">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {done ? <motion.span key="d" className="nmc-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }}>
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg>{ph.act}</motion.span>
+            : <motion.button key="b" type="button" className="nmc-btn" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} onClick={() => { setDone(true); onAct && onAct(ph.act); }}>{ph.act}</motion.button>}
+        </AnimatePresence>
+        <span className="nmc-acts">{["export", "share", "gchat", "watch"].map((a) => <button key={a} type="button" aria-label={{ export: "Export", share: "Share", gchat: "Google Chat", watch: "Watch" }[a]}><Ico k={a} /></button>)}</span>
+      </div>
+    </div>);
+}
+
+// the number and its callout, unboxed, on the number's baseline (Figma 293:1568)
+const Big = ({ c }) => (
+  <div className="nmc-big"><b>{c.big}</b>{c.chip && <span className={`nmc-call is-${c.chip[0]}`}>{c.chip[0] === "up" ? "↗" : "↘"} {c.chip[1]}</span>}</div>);
+
+// a flag that reads what your thumb is on; let go and it offers to ask about it
+function Flag({ x, W, text, ask, tone, onAsk }) {
+  const ref = useRef(null), [w, setW] = useState(0);
+  useEffect(() => { if (ref.current) setW(ref.current.offsetWidth); }, [text, ask]);
+  const left = clamp(x - w / 2, 0, Math.max(0, W - w));
+  return (
+    <motion.button type="button" ref={ref} className={`nmc-flag is-${tone}`} initial={false} animate={{ x: left }} transition={{ type: "spring", stiffness: 520, damping: 44 }}
+      onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); if (ask) onAsk(); }} tabIndex={ask ? 0 : -1}>
+      {text}{ask && <em>Ask ›</em>}
+    </motion.button>);
+}
+
+// press, drag, let go: one hook for every chart. i is what's under the thumb while it's down; held is what you let go on.
+function useScrub(count, toIndex) {
+  const [i, setI] = useState(null), [held, setHeld] = useState(null), down = useRef(false);
+  const at = (e) => toIndex(e, e.currentTarget.getBoundingClientRect());
+  return {
+    i, held, reading: i ?? held, clear: () => { setI(null); setHeld(null); },
+    bind: {
+      onPointerDown: (e) => { down.current = true; e.currentTarget.setPointerCapture(e.pointerId); const v = at(e); setI(v); setHeld(null); },
+      onPointerMove: (e) => { if (down.current) setI(at(e)); },
+      onPointerUp: (e) => { if (!down.current) return; down.current = false; const v = at(e); setI(null); setHeld(v); },
+      onPointerCancel: () => { down.current = false; setI(null); },
+    },
+  };
+}
+
+// trend · daily booked: 45 bars, 3 wide on a 7 pitch, lavender → purple → ink (Figma 283:1613); the event bar is coral
+function Trend({ c, onAsk }) {
+  const N = 45, W = 317, H = 120, FLAG = 22, bw = 3, pitch = (W - bw) / (N - 1);
+  const vals = useMemo(() => Array.from({ length: N }, (_, i) => {
+    const t = (i / (N - 1)) * (c.series.length - 1), a = Math.floor(t), b = Math.min(c.series.length - 1, a + 1), k = t - a, u = (i / (N - 1)) * 96;
+    return c.series[a] + (c.series[b] - c.series[a]) * k + Math.sin(u * 1.7) * 1.2 + Math.sin(u * 0.53) * 1.6;
+  }), [c]);
+  const gid = useMemo(() => "nmc-tg-" + Math.random().toString(36).slice(2, 7), []);
+  const max = Math.max(...vals), markI = Math.round((c.mark.at / (c.series.length - 1)) * (N - 1));
+  const dayOf = (i) => `Oct ${1 + Math.floor((i / (N - 1)) * 26)}`, valOf = (i) => `$${(vals[i] * 0.31).toFixed(1)}K`;
+  const s = useScrub(N, (e, r) => clamp(Math.round(((e.clientX - r.left) / r.width) * W / pitch), 0, N - 1));
+  const r = s.reading, reading = r != null && r !== markI, at = r ?? markI, xOf = (i) => i * pitch + bw / 2;
+  const hOf = (i) => (vals[i] / max) * (H - FLAG - 8);
+  return (
+    <div className="nmc-plotwrap">
+      <Big c={c} />
+      <div className="nmc-trend" {...s.bind} style={{ height: H }}>
+        <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-label={`${c.title}, daily`}>
+          <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3b2a86" /><stop offset=".45" stopColor="#7a5cd0" /><stop offset="1" stopColor="#d3c8f3" /></linearGradient></defs>
+          {vals.map((v, i) => { const h = hOf(i), on = i === at, isMark = i === markI;
+            const fill = on && reading ? NAVY : isMark ? CORAL : `url(#${gid})`;
+            return <rect key={i} x={i * pitch} y={H - h} width={bw} height={h} fill={fill} opacity={r != null && !on && !isMark ? 0.42 : 1} style={{ transition: "opacity .15s" }} />; })}
+          {/* the pale stem from the bar up to its flag */}
+          <rect x={xOf(at) - bw / 2} y={FLAG} width={bw} height={Math.max(0, H - FLAG - hOf(at))} fill={reading ? "rgba(9,53,85,.16)" : "#febdb2"} />
+          {reading && <rect x={xOf(markI) - 0.5} y={FLAG} width="1" height={H - FLAG - hOf(markI)} fill={CORAL} opacity=".45" />}
+          <rect x="0" y={H - 0.5} width={W} height="1" fill="#e6e4e1" />
+        </svg>
+        <Flag x={xOf(at)} W={W} tone={reading ? "read" : "mark"}
+          text={reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label} ask={s.held != null} onAsk={() => onAsk(`${c.title} · ${reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label}`)} />
+      </div>
+      {c.rows && <Rows title={c.rowsTitle} rows={c.rows} colors={(ri, n) => Array.from({ length: 10 }, (_, j) => mixHex("#7a5cd0", "#3b2a86", j / 9))} onAsk={(l, v) => onAsk(`${c.title} · ${l} · ${v}`)} />}
+    </div>);
+}
+const mixHex = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; };
+
+// rows under a chart: label · 10 small ticks · value; tap one to light its share, tap again to ask about it
+function Rows({ title, rows, colors, active, setActive, onAsk, lead = null }) {
+  const [own, setOwn] = useState(null); const act = setActive ? active : own, set = setActive || setOwn;
+  const max = Math.max(...rows.map((r) => r[1]));
+  return (
+    <div className="nmc-rows">{title && <h5>{title}</h5>}
+      {rows.map(([l, f, v], ri) => { const n = Math.max(1, Math.round((f / max) * 10)), cols = colors(ri, n);
+        return (
+          <button type="button" key={l} className={`nmc-row${act === ri || (act == null && lead === ri) ? " is-on" : ""}${act != null && act !== ri ? " is-dim" : ""}${act == null && lead != null && lead !== ri ? " is-quiet" : ""}`} onClick={() => (act === ri ? onAsk(l, v) : set(ri))}>
+            <span>{l}</span>
+            <i className="nmc-mini">{Array.from({ length: 10 }, (_, j) => <i key={j} style={j < n ? { background: cols[j], borderColor: "transparent" } : null} />)}</i>
+            <b>{v}</b>
+          </button>);
+      })}
+    </div>);
+}
+
+// ticks · progress: 32 ticks, 6 wide on a 10 pitch, 64 tall (Figma 283:1465), coral → purple → teal; each row owns its stretch
+function Ticks({ c, onAsk }) {
+  const N = 32, W = 317, tw = 6.03, pitch = (W - tw) / (N - 1), on = Math.round(c.fill * N);
+  const tot = c.rows.reduce((a, r) => a + r[1], 0);
+  let acc = 0; const span = c.rows.map(([, f]) => { const a = Math.round((acc / tot) * on); acc += f; return [a, Math.round((acc / tot) * on)]; });
+  const rowOf = (i) => span.findIndex(([a, b]) => i >= a && i < b);
+  const [act, setAct] = useState(null);
+  const s = useScrub(N, (e, r) => clamp(Math.round((((e.clientX - r.left) / r.width) * W - tw / 2) / pitch), 0, N - 1));
+  useEffect(() => { if (s.reading != null) { const k = rowOf(s.reading); if (k >= 0) setAct(k); } }, [s.reading]);
+  const colors = (ri) => { const [a, b] = span[ri]; return Array.from({ length: 10 }, (_, j) => tickColor((a + ((b - a - 1) * j) / 9) / (N - 1))); };
+  return (
+    <div className="nmc-plotwrap">
+      <Big c={c} />
+      <div className="nmc-ticks" {...s.bind}>
+        <svg width="100%" height="64" viewBox={`0 0 ${W} 64`} preserveAspectRatio="none" aria-label={c.title}>
+          {Array.from({ length: N }, (_, i) => { const lit = i < on, mine = rowOf(i) === act;
+            return <rect key={i} x={i * pitch} y="0" width={tw} height="64" rx="1" fill={lit ? tickColor(i / (N - 1)) : "#fefbf9"} stroke={lit ? "none" : "#e6e4e1"} opacity={act == null || mine ? 1 : 0.32} style={{ transition: "opacity .2s" }} />; })}
+        </svg>
+      </div>
+      <Rows rows={c.rows.map(([l, f, v]) => [l, f, v])} colors={colors} active={act} setActive={setAct} lead={0} onAsk={(l, v) => onAsk(`${c.title} · ${l} · ${v}`)} />
+    </div>);
+}
+
+// radial · split: 94 spokes in a 120 donut (Figma 280:1454), each part its run clockwise from twelve; the key beside it
+function Ring({ c, onAsk }) {
+  const N = 94, R = 60, ri = 28, gapA = 0.012;
+  let acc = 0; const parts = c.parts.map(([l, v, col]) => { const a = Math.round((acc / c.whole) * N); acc += v; return { l, v, col, a, b: Math.round((acc / c.whole) * N) }; });
+  const restV = c.whole - parts.reduce((t, q) => t + q.v, 0), restA = parts[parts.length - 1].b;
+  const all = [...parts, { l: c.rest ? c.rest[0] : "The rest", v: restV, col: "#f3f1ef", key: "#dedbd7", a: restA, b: N, rest: true }];
+  const [act, setAct] = useState(null);
+  const fmt = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(2)}M` : `$${Math.round(v)}K`);
+  const step = (Math.PI * 2) / N;
+  const wedge = (i) => { const a0 = i * step + gapA, a1 = (i + 1) * step - gapA, p = (r, a) => `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`;
+    return `M${p(ri, a0)}L${p(R, a0)}A${R} ${R} 0 0 1 ${p(R, a1)}L${p(ri, a1)}A${ri} ${ri} 0 0 0 ${p(ri, a0)}Z`; };
+  const s = useScrub(N, (e, r) => { const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); return Math.floor((((Math.atan2(dx, -dy) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2)) * N) % N; });
+  useEffect(() => { if (s.reading != null) setAct(all.findIndex((q) => s.reading >= q.a && s.reading < q.b)); }, [s.reading]);
+  return (
+    <div className="nmc-ringwrap">
+      <div className="nmc-ring" {...s.bind}>
+        <svg width="120" height="120" viewBox="-60 -60 120 120" aria-label={c.title}>
+          {all.map((q, k) => <g key={q.l} opacity={act == null || act === k ? 1 : 0.3} style={{ transition: "opacity .2s" }}>
+            {Array.from({ length: q.b - q.a }, (_, j) => <path key={j} d={wedge(q.a + j)} fill={q.col} />)}</g>)}
+        </svg>
+      </div>
+      <ul className="nmc-key">{all.map((q, k) => (
+        <li key={q.l} className={`${q.rest ? "is-rest" : ""}${act != null && act !== k ? " is-dim" : ""}`}>
+          <button type="button" onClick={() => (act === k ? onAsk(`${c.title} · ${q.l} · ${fmt(q.v)}`) : setAct(k))}>
+            <i style={{ background: q.key || q.col }} /><b>{fmt(q.v)}</b><u /><span>{q.l}</span></button></li>))}
+      </ul>
+    </div>);
+}
+
+// ------------------------------------------------------------------ home: what should we work on
+const HOME_ROWS = [
+  { k: "need", ico: "need", l: "Waiting on you", v: "3 decisions to make", q: "What needs me?" },
+  { k: "felix", ico: "up", l: "Felix ARR", v: "$12.99M", spark: "M0 14 L12 12 L24 11 L36 9 L48 6 L60 3", q: "How is Felix ARR doing?" },
+  { k: "arr", ico: "up", l: "Total ARR trend", v: "$35.75M", q: "Where does ARR land this year?" },
+  { k: "orin", face: "orin", l: "@Orin", v: "4 jobs running", q: "What is Orin working on?" },
+  { k: "win", ico: "up", l: "Expansion win rate", v: "31.9%", spark: "M0 13 L10 9 L18 11 L28 6 L38 8 L48 4 L60 5", q: "How is the expansion win rate?" },
+];
+const RowIco = ({ k }) => k === "need"
+  ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#b1042f" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5h3l1 1.5h2l1-1.5h3M3.5 10.5 5 4.5h6l1.5 6v2.5h-9Z" /></svg>
+  : <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 11.5 6.5 7.5l2.5 2.5 5-5M11 5h3v3" /></svg>;
+function Home({ onAsk }) {
+  const [open, setOpen] = useState(false);
+  const rows = open ? HOME_ROWS : HOME_ROWS.slice(0, 1);
+  return (
+    <div className="mh">
+      <div className="mh-tex" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /><i className="dots" /><i className="fade" /></div>
+      <div className={`mh-in${open ? " is-open" : ""}`}>
+        <h2>What should we work on?</h2>
+        <div className={`mh-stack${open ? " is-open" : ""}`}>
+          {rows.map((r, i) => (
+            <motion.button type="button" key={r.k} className="mh-row" layout="position" initial={i ? { opacity: 0, y: -10 } : false} animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.32, ease: EASE, delay: i ? 0.04 * i : 0 }} onClick={() => (!open && i === 0 ? setOpen(true) : onAsk(r.q))}>
+              {r.face ? <AgentFace ag={r.face} size={18} /> : <RowIco k={r.ico} />}
+              <span className="l">{r.l}</span><span className="v">{r.v}</span>
+              {r.spark && <svg className="mh-spark" width="64" height="20" viewBox="-1 -3 66 22" fill="none"><path d={r.spark} stroke="rgba(74,74,74,.45)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /><circle cx={60} cy={+r.spark.split(" ").pop()} r="2" fill="rgba(74,74,74,.45)" /></svg>}
+            </motion.button>))}
+          {!open && <><i className="mh-under is-1" aria-hidden="true" /><i className="mh-under is-2" aria-hidden="true" /></>}
+        </div>
+        {open && <motion.button type="button" className="mh-less" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.2 }} onClick={() => setOpen(false)}>See less ↑</motion.button>}
+      </div>
+    </div>);
+}
+
+// ------------------------------------------------------------------ the thread
+let SEQ = 0;
+function Working({ steps }) {
+  const [i, setI] = useState(0);
+  useEffect(() => { const t = setInterval(() => setI((v) => Math.min(steps.length - 1, v + 1)), 700); return () => clearInterval(t); }, [steps]);
+  return <div className="nmc-work"><DotSphere run size={16} /><span><LetterLight key={i} text={steps[i]} /></span></div>;
+}
+function Msg({ m, onAsk }) {
+  if (m.me) return <motion.div className="nmc-you" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: EASE }}><p>{m.t}</p></motion.div>;
+  if (m.working) return <Working steps={m.working} />;
+  const ph = m.k && PHONE[m.k];
+  return (
+    <div className="nmc-north">
+      <motion.p className="nmc-ans" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>{m.t}</motion.p>
+      {m.card && <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Card k={m.k} c={m.card} onAsk={onAsk} /></motion.div>}
+      {ph && ph.take && m.card && <motion.button type="button" className="nmc-take" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.45 }}
+        onClick={() => onAsk(`What's ${AGENTS[ph.take[0]] ? AGENTS[ph.take[0]].n : "their"} take?`)}><AgentFace ag={ph.take[0]} /><span>{ph.take[1]}</span></motion.button>}
+    </div>);
+}
+
+// what North says when nothing scripted fits: plain, from what the prototype holds
+const plain = (q) => {
+  if (/need|waiting|decision/i.test(q)) return "Three calls are waiting on you. Moving Sam back to Outbound is the one worth making first: Outbound is $443.6K behind pace and that move closes most of it.";
+  if (/orin/i.test(q)) return "Orin has four jobs running: the Monday sync doc, the webinar invite list, Outbound's follow-ups and the October recap. The sync doc lands first.";
+  if (/felix/i.test(q)) return "Felix has added $1.44M this month against a $1.46M pace, so it's right on track for the $13.06M target.";
+  if (/take/i.test(q)) return "Moving an SDR back costs Inbound coverage for two weeks; demos booked there would slip about 8%. Outbound gains more than that loses.";
+  return null;
+};
+
+export function MChat({ seed, onMenu, framed }) {
+  const [msgs, setMsgs] = useState([]), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false);
+  const list = useRef(null);
+  const thread = msgs.length > 0;
+  useEffect(() => { const el = list.current; if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }); }, [msgs]);
+  const ask = (q) => {
+    if (busy) return; setTxt(""); setBusy(true);
+    const a = answerFor(q), k = keyOf(a), scripted = !plain(q) && a && a.card && KINDS.includes(a.card.kind) && PHONE[k];
+    const id = ++SEQ;
+    setMsgs((M) => [...M, { id, me: true, t: q }, { id: id + 0.5, working: scripted ? a.steps : ["Reading what’s moving"] }]);
+    setTimeout(() => {
+      setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), scripted ? { id: id + 0.7, t: a.text, k, card: a.card } : { id: id + 0.7, t: plain(q) || (a && a.text) || "Here's where things stand." }]);
+      setBusy(false);
+    }, scripted ? 2200 : 1200);
+  };
+  useEffect(() => { if (seed && seed.text) ask(seed.text); }, []);
+  return (
+    <div className={`nmc${thread ? " is-thread" : ""}`}>
+      <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
+      {thread && <div className="nmc-list" ref={list}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} />)}</div>}
+      {thread && <i className="nmc-band" aria-hidden="true" />}
+      <header className="nmc-top"><MenuBtn onClick={onMenu} />{thread && <b>North</b>}<span className="nmc-top-r" /></header>
+      <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "Ask anything in New Business…"} /></div>
+    </div>);
+}

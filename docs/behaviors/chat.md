@@ -399,6 +399,7 @@ Each note: what it does, then where. Read the linked line for exact values.
 - point at a chart: a ring on the chart, a dot on the point, and what will be added — [L3899](../../source/src/chat.jsx#L3899) `<AnimatePresence>`
 - the chart you picked keeps its glass edge until you take the context off or end the conversation — [L3901](../../source/src/chat.jsx#L3901) `{held && isOpen(state) && state !== "full" && <GlassRing key={'held-${held.id}'} k={held.k`
 - pointing: the chart under the cursor. Moving to another chart fades this one off in place and the next one on — it never slides — [L3904](../../source/src/chat.jsx#L3904) `{nudge && !pick && !(held && held.id === nudge.id) && <GlassRing key={'aim-${nudge.id}'} k`
+- North Mobile's chat (mchat.jsx) answers from the same scripted answers and draws the same data, laid out for a phone — [L3945](../../source/src/chat.jsx#L3945) `export { ANSWERS, answerFor, tickColor };`
 
 ## talk.jsx
 

@@ -6851,8 +6851,8 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mx :where(h1, h2, h3, h4, p) { margin: 0; }
 /* the stage: on a desktop, the app in a phone */
 .mx-stage { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: radial-gradient(120% 90% at 50% 0%, #f4f6f8, #dde3e9); }
-.mx-phone { position: relative; width: 390px; height: 844px; border-radius: 58px; padding: 12px; background: #0e1620; box-shadow: inset 0 0 0 1.5px #3a4552, 0 40px 80px -30px rgba(9,22,35,.45); flex: none; transform-origin: 50% 50%; }
-@media (max-height: 900px) { .mx-phone { transform: scale(calc((100vh - 60px) / 844)); margin: calc((844px - (100vh - 60px)) / -2) 0; } }
+.mx-phone { position: relative; width: 417px; height: 876px; /* the screen inside is 393 × 852, the Figma phone frame */ border-radius: 58px; padding: 12px; background: #0e1620; box-shadow: inset 0 0 0 1.5px #3a4552, 0 40px 80px -30px rgba(9,22,35,.45); flex: none; transform-origin: 50% 50%; }
+@media (max-height: 940px) { .mx-phone { transform: scale(calc((100vh - 60px) / 876)); margin: calc((876px - (100vh - 60px)) / -2) 0; } }
 .mx-phone > .mx { position: absolute; inset: 12px; border-radius: 46px; }
 .mx-stage-note { margin: 0; font-size: 12px; color: #6b7682; } .mx-stage-note a { color: var(--navy); }
 .is-framed .mx-top { margin-top: 20px; } /* no status bar (Figma: the header starts at the top edge, top bar 21px down) */
@@ -7035,6 +7035,119 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mx-drawer h6 { margin: 20px 12px 4px; font-size: 13px; font-weight: 600; color: var(--meta); }
 .mx-toast { position: absolute; z-index: 80; left: 0; right: 0; bottom: 96px; width: fit-content; margin: 0 auto; display: flex; align-items: center; gap: 8px; max-width: calc(100% - 48px); padding: 10px 16px; border-radius: 20px; background: var(--navy); color: #fff; font-size: 14px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .is-framed .mx-toast { bottom: 108px; }
+/* ---- North Mobile · chat (mchat.jsx), to the Figma phone frames (pcIzcCZq3M7d94DmGATwaL Page 2): 393 wide, 20 gutters,
+   top bar 21 down, Reply bar 34 up from the bottom. Paper under the thread, white with the glow on Home. */
+.nmc { --paper: #fefbf9; --line: #e6e4e1; --ink: #3d3d3d; --sub: #545454; --grey: #8a8a8a; --shell: #ededed;
+  position: absolute; inset: 0; overflow: hidden; background: #fff; color: var(--navy); transition: background .35s; }
+.nmc.is-thread { background: var(--paper); }
+.nmc-top { position: absolute; z-index: 30; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 8px); height: 44px; display: grid; grid-template-columns: 62px 1fr 62px; align-items: center; pointer-events: none; }
+.is-framed .nmc-top { top: 21px; }
+.nmc-top > * { pointer-events: auto; }
+.nmc-top b { justify-self: center; font-size: 15px; line-height: 20px; font-weight: 500; }
+.nmc-menu { justify-self: end; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+  border: .5px solid rgba(9,53,85,.1); background: linear-gradient(180deg, #fff, #e5ebf0); box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 12px 28px rgba(0,0,0,.2); }
+.nmc-menu:active { transform: scale(.96); }
+.nmc-band { position: absolute; z-index: 20; left: 0; right: 0; top: 0; height: 128px; pointer-events: none; background: linear-gradient(180deg, #fff 0, #fff 74%, rgba(255,255,255,0) 100%); }
+.nmc-list { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 112px 20px 128px; display: flex; flex-direction: column; gap: 24px; scrollbar-width: none; }
+.nmc-list::-webkit-scrollbar { display: none; }
+.nmc-north + .nmc-you { margin-top: 16px; }
+.nmc-barwrap { position: absolute; z-index: 30; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+.is-framed .nmc-barwrap { bottom: 34px; } /* Figma: Reply bar at y766 of 852 */
+.nmc.is-thread .nmc-barwrap::before { content: ""; position: absolute; z-index: -1; left: -20px; right: -20px; bottom: -40px; height: 128px; pointer-events: none; background: linear-gradient(180deg, rgba(254,251,249,0), var(--paper) 46%); }
+.nmc-bar { margin: 0; height: 52px; box-sizing: border-box; display: flex; align-items: center; gap: 2px; padding: 0 8px 0 19px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 .5px #d3d3d3; }
+.nmc-bar input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; padding: 0; font: inherit; font-size: 16px; line-height: 22px; color: var(--navy); }
+.nmc-bar input::placeholder { color: var(--grey); }
+.nmc-bar button { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.nmc-bar .nmc-bar-go { border-radius: 50%; background: var(--navy); overflow: hidden; }
+.nmc-bar .nmc-bar-go span { display: grid; place-items: center; }
+
+/* the thread */
+.nmc-you { display: flex; justify-content: flex-end; }
+.nmc-you p { margin: 0; max-width: 82%; padding: 10px 14px; border-radius: 12px; background: rgba(9,53,85,.05); font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.nmc-north { display: flex; flex-direction: column; gap: 24px; }
+.nmc-ans { margin: 0; font-size: 15px; line-height: 24px; color: var(--ink); }
+.nmc-work { display: flex; align-items: center; gap: 10px; height: 24px; font-size: 15px; color: var(--grey); }
+.nmc-take { display: flex; align-items: flex-start; gap: 10px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; }
+.nmc-take span { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--navy); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(9,53,85,.4); }
+.nmc-face { flex: none; display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; background: #e9edf1; }
+.nmc-face.is-i { color: #fff; background: var(--navy); font-weight: 600; }
+.nmc-face .agt-face, .nmc-face img, .nmc-face svg { width: 100% !important; height: 100% !important; }
+
+/* the card: grey shell, paper surface inset 1px with 7px corners that round over the footer */
+.nmc-card { border-radius: 8px; padding: 1px; background: var(--shell); overflow: hidden; }
+.nmc-surf { position: relative; z-index: 1; border-radius: 7px; background: var(--paper); padding: 17px 17px 0; }
+.nmc-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.nmc-head h4 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -.005em; }
+.nmc-hi { display: flex; gap: 6px; margin: -4px -8px 0 0; }
+.nmc-hi button { width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.nmc-sub { margin: 4px 0 0; font-size: 13px; line-height: 18px; color: var(--sub); }
+.nmc-plotwrap { margin-top: 18px; }
+.nmc-big { display: flex; align-items: baseline; gap: 10px; }
+.nmc-big b { font-size: 40px; line-height: 44px; font-weight: 400; letter-spacing: -.03em; }
+.nmc-call { font-size: 12px; line-height: 16px; font-weight: 500; }
+.nmc-call.is-down { color: #b1042f; } .nmc-call.is-up { color: #098486; }
+.nmc-trend { position: relative; margin-top: 18px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.nmc-trend svg { display: block; overflow: visible; }
+.nmc-flag { position: absolute; top: 0; left: 0; height: 22px; display: inline-flex; align-items: center; gap: 10px; padding: 0 8px; border: 0; border-radius: 4px; white-space: nowrap;
+  font: inherit; font-size: 12px; line-height: 16px; font-weight: 500; color: #fefbf9; background: var(--coral, #ff725c); transition: background-color .18s; cursor: default; }
+.nmc-flag.is-read { background: var(--navy); }
+.nmc-flag em { font-style: normal; opacity: .62; }
+.nmc-ticks { margin-top: 18px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.nmc-ticks svg { display: block; }
+.nmc-rows { margin: 20px -17px 0; }
+.nmc-rows h5 { margin: 4px 17px 6px; font-size: 13px; line-height: 18px; font-weight: 600; }
+.nmc-row { width: 100%; height: 44px; display: grid; grid-template-columns: 1fr 68px 52px; align-items: center; padding: 0 17px; border: 0; border-top: 1px solid var(--line); background: none; font: inherit; text-align: left; color: var(--navy); cursor: pointer; transition: color .2s; }
+.nmc-row span { font-size: 14px; line-height: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nmc-row.is-on span { font-weight: 500; }
+.nmc-row b { justify-self: end; font-size: 14px; line-height: 20px; font-weight: 600; }
+.nmc-row.is-dim, .nmc-row.is-quiet { color: rgb(127,143,160); }
+.nmc-row.is-dim .nmc-mini, .nmc-row.is-quiet .nmc-mini { opacity: .4; }
+.nmc-mini { display: flex; gap: 2px; transition: opacity .2s; }
+.nmc-mini i { width: 5px; height: 16px; box-sizing: border-box; border-radius: .5px; border: 1px solid var(--line); }
+.nmc-ringwrap { display: flex; align-items: center; gap: 20px; padding: 40px 0 42px; }
+.nmc-ring { flex: none; width: 120px; height: 120px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.nmc-ring svg { display: block; }
+.nmc-key { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.nmc-key button { height: 28px; display: flex; white-space: nowrap; align-items: center; padding: 0; border: 0; background: none; font: inherit; color: var(--navy); cursor: pointer; transition: opacity .2s; }
+.nmc-key i { width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
+.nmc-key b { font-size: 14px; line-height: 20px; font-weight: 600; }
+.nmc-key u { width: 1px; height: 13px; margin: 0 6px; background: #d9d5d0; }
+.nmc-key span { font-size: 14px; line-height: 20px; }
+.nmc-key .is-rest button { color: var(--grey); }
+.nmc-key .is-dim button { opacity: .35; }
+.nmc-foot { position: relative; display: flex; align-items: center; justify-content: space-between; margin-top: -7px; padding: 20px 9px 13px 17px; min-height: 34px;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
+.nmc-btn { height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--navy); color: #fff; font: inherit; font-size: 13px; line-height: 16px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.nmc-done { display: inline-flex; align-items: center; gap: 8px; height: 34px; font-size: 13px; font-weight: 500; color: var(--navy); }
+.nmc-acts { display: flex; gap: 4px; }
+.nmc-acts button { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.nmc-acts button:active { background: rgba(9,53,85,.06); }
+
+/* home: what should we work on */
+.nmc-homewrap { position: absolute; inset: 0; }
+.mh { position: absolute; inset: 0; }
+.mh-tex { position: absolute; left: 0; right: 0; top: 0; height: 360px; overflow: hidden; pointer-events: none; }
+.mh-tex i { position: absolute; border-radius: 50%; }
+.mh-tex .g1 { left: 110px; top: -100px; width: 380px; height: 380px; background: radial-gradient(closest-side, rgba(61,91,217,.13), rgba(61,91,217,0)); }
+.mh-tex .g2 { left: -30px; top: 0; width: 340px; height: 340px; background: radial-gradient(closest-side, rgba(31,158,90,.11), rgba(31,158,90,0)); }
+.mh-tex .g3 { left: 200px; top: 90px; width: 320px; height: 320px; background: radial-gradient(closest-side, rgba(180,35,60,.10), rgba(180,35,60,0)); }
+.mh-tex .dots { inset: 0; border-radius: 0; background: radial-gradient(circle, rgba(9,53,85,.16) .8px, transparent 1.2px) 0 0 / 12px 12px; }
+.mh-tex .fade { inset: 0; border-radius: 0; background: linear-gradient(180deg, rgba(255,255,255,0) 35%, #fff 92%); }
+.mh-in { position: absolute; left: 20px; right: 20px; top: calc(50% - 59px); transition: top .42s cubic-bezier(.22,1,.36,1); }
+.mh-in.is-open { top: min(calc(50% - 59px), calc(100% - 485px)); } /* open, the stack keeps 16px above the Reply bar on a shorter phone */
+.mh-in h2 { margin: 0 0 20px; text-align: center; font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -.01em; }
+.mh-stack { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.mh-row { position: relative; z-index: 2; height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,.9); text-align: left; cursor: pointer;
+  background: rgba(255,255,255,.5); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); font: inherit; color: var(--navy);
+  box-shadow: 0 1px 1px rgba(0,0,0,.04), 0 2px 2px rgba(0,0,0,.03), 0 5px 3px rgba(0,0,0,.02), 0 8px 3px rgba(0,0,0,.01); }
+.mh-row .l { font-size: 16px; line-height: 22px; white-space: nowrap; }
+.mh-row .v { flex: 1; min-width: 0; font-size: 16px; line-height: 22px; color: #545454; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mh-row svg { flex: none; }
+.mh-row:active { transform: scale(.99); }
+.mh-under { position: absolute; z-index: 1; left: 8px; right: 8px; top: 6px; height: 52px; border-radius: 8px; background: rgba(255,255,255,.6); border: 1px solid rgba(255,255,255,.9);
+  box-shadow: 0 1px 1px rgba(0,0,0,.04), 0 5px 3px rgba(0,0,0,.02); }
+.mh-under.is-2 { z-index: 0; left: 16px; right: 16px; top: 12px; opacity: .7; }
+.mh-less { margin-top: 16px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 /* the loader, big, beside the dials while you tune it */
 .ld-spec { position: fixed; z-index: 2147483000; right: 340px; bottom: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 200px; height: 220px; border-radius: 12px; background: var(--paper); box-shadow: inset 0 0 0 0.5px var(--edge); color: var(--navy); }
 .ld-spec button { height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); font: inherit; font-size: 12px; font-weight: 500; color: var(--navy); cursor: pointer; }
