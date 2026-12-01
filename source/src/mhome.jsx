@@ -54,7 +54,7 @@ export function MHome({ onAsk, onDecision, onMenu, onNorth }) {
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 2.5h4v4M6.5 13.5h-4v-4M13.5 2.5 9 7M2.5 13.5 7 9" /></svg></button></span></div>
             <ArrBars c={arr} onAsk={onAsk} />
           </div>
-          <div className="nmc-foot mhm-arr-f"><button type="button" className="nmc-link" onClick={open}>View as table</button><span>+$10.75M since January · $4.28M left to plan</span></div>
+          <div className="nmc-foot mhm-arr-f"><button type="button" className="nmc-link" onClick={open}>View as table</button><span>$4.28M left to plan</span></div>
         </div>
         <section className="mhm-sec">
           <div className="mhm-keys">{KEYS.map((k, i) => (
