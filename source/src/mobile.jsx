@@ -7,7 +7,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
-import { MChat, CHATS } from "./mchat.jsx";
+import { MChat, CHATS, CONV_LIST } from "./mchat.jsx";
+import { PHOTOS } from "./photos.js";
 import { MHome } from "./mhome.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { DialRoot, useDialKit } from "dialkit";
@@ -106,7 +107,7 @@ export function MobileApp({ framed }) {
             ? <motion.div key={"home" + replay} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MHome onMenu={show} onAsk={(q) => open(typeof q === "string" ? { text: q } : q)} onDecision={(k) => open({ dec: k })} onNorth={() => open({})} /></motion.div>
             : <motion.div key={"c" + n} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-                <MChat seed={seed} framed={framed} onMenu={show} onNew={() => open({})} /></motion.div>}
+                <MChat seed={seed} framed={framed} onMenu={show} onNew={() => open({})} onOpenChat={(k) => open({ conv: k })} /></motion.div>}
         </AnimatePresence>
       </motion.div>
       {menu && <Menu p={p} leaving={leaving} onClose={hide} open={open} home={home} />}
@@ -153,7 +154,7 @@ const CASCADE = { in: () => ({ transition: { delayChildren: 0.05, staggerChildre
 function Menu({ p, leaving, onClose, open, home }) {
   const [more, setMore] = useState(false), [, tick] = useState(0);
   useEffect(() => { const f = () => tick((v) => v + 1); CHATS.on.add(f); const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => { CHATS.on.delete(f); removeEventListener("keydown", k); }; }, []);
-  const mine = CHATS.list.filter((c) => c.title);
+  const mine = CHATS.list.filter((c) => c.title && !String(c.id).startsWith("conv-"));
   const ask = (q) => open({ text: q });
   return (<>
     <motion.div className="mm-scrim" style={{ opacity: p }} onClick={onClose} />
@@ -170,8 +171,9 @@ function Menu({ p, leaving, onClose, open, home }) {
         <ul className="mm-l">{PINNED.map(([k, l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}>{k === "ticks" ? <TickIco /> : <Ico k={k} />}<span>{l}</span></button></motion.li>)}</ul>
         <motion.h6 variants={ROW}>Chats</motion.h6>
         <ul className="mm-l is-chats">
-          {mine.map((c) => <motion.li variants={ROW} key={c.id}><button type="button" onClick={() => open({ id: c.id })}><span>{c.title}</span></button></motion.li>)}
-          {EARLIER.map(([l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}><span>{l}</span></button></motion.li>)}
+          {CONV_LIST.map(([k, l, ppl]) => <motion.li variants={ROW} key={k}><button type="button" onClick={() => open({ conv: k })}>{ppl ? <span className="mm-faces">{ppl.map((p) => PHOTOS[p] ? <img key={p} src={PHOTOS[p]} alt="" /> : null)}</span> : <NorthLogo size={16} />}<span>{(CHATS.list.find((c) => c.id === "conv-" + k) || {}).title || l}</span></button></motion.li>)}
+          {mine.map((c) => <motion.li variants={ROW} key={c.id}><button type="button" onClick={() => open({ id: c.id })}><NorthLogo size={16} /><span>{c.title}</span></button></motion.li>)}
+          {EARLIER.map(([l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}><NorthLogo size={16} /><span>{l}</span></button></motion.li>)}
         </ul>
       </motion.div>
     </motion.div>

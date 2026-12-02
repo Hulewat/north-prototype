@@ -7543,6 +7543,119 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-synth { display: flex; align-items: center; gap: 8px; margin-bottom: -16px; font-size: 13px; line-height: 18px; } /* sits 8px over its words, inside the answer's 24px rhythm */
 .nmc-synth b { font-weight: 600; color: var(--navy); }
 /* bars answer the thumb (desktop: grow ×1.16, rippling along the run) */
+/* a watched subject's update (Figma 310:1623): one quiet line over North's words */
+.nmc-upd { margin: 8px 0 -16px; font-size: 13px; line-height: 18px; color: #8a8a8a; }
+.nmc-watching { display: inline-flex; align-items: center; gap: 6px; height: 32px; margin-left: -9px; padding: 0 8px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); cursor: pointer; }
+.nmc-watching svg circle { fill: var(--navy); }
+.nmc-you p { max-width: calc(100% - 16px); } /* the design's bubble: 16 in from the left of the thread, so a line of question fits on one line */
+/* North's own line (Figma 293:1585): the mark and its name, the words under, 40 in */
+.nmc-says { display: flex; flex-direction: column; gap: 2px; }
+.nmc-says-h { display: flex; align-items: center; gap: 16px; padding-left: 4px; height: 20px; font-size: 14px; line-height: 20px; }
+.nmc-says-h b { font-weight: 600; color: var(--navy); }
+.nmc-says p, .nmc-north .nmc-says-h + .nmc-ans { margin: 0; padding-left: 40px; font-size: 15px; line-height: 22px; color: #3d3d3d; }
+.nmc-north .nmc-says-h { margin-bottom: -22px; }
+/* an answer you gave (304:1577) */
+.nmc-answered { position: relative; display: flex; flex-direction: column; gap: 2px; padding: 12px 52px 13px 16px; border-radius: 8px; background: #fefbf9; box-shadow: inset 0 0 0 1px #e6e4e1; }
+.nmc-answered small { font-size: 13px; line-height: 18px; color: #8a8a8a; }
+.nmc-answered b { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.nmc-answered-c { position: absolute; right: 19px; top: 50%; translate: 0 -50%; }
+.nmc-list-in > .nmc-answered + .nmc-answered { margin-top: -12px; } /* 12 apart, as stacked in the design */
+/* the working line and its steps (304:1592, 304:1602) */
+.nmc-build { display: flex; flex-direction: column; }
+.nmc-build-h { display: flex; align-items: center; gap: 10px; height: 24px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nmc-build-i { width: 20px; height: 20px; display: grid; place-items: center; flex: none; }
+.nmc-build-h b { font-size: 15px; line-height: 24px; font-weight: 500; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nmc-build-h em { font-style: normal; font-size: 15px; color: #8a8a8a; font-variant-numeric: tabular-nums; }
+.nmc-build-c { flex: none; }
+.nmc-steps { overflow: hidden; }
+.nmc-steps-in { margin-top: 12px; border-radius: 8px; background: #fefbf9; box-shadow: inset 0 0 0 1px #e6e4e1; overflow: hidden; }
+.nmc-step { position: relative; width: 100%; height: 46px; display: flex; align-items: center; gap: 6px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nmc-step + .nmc-step { box-shadow: inset 0 .5px 0 #e6e4e1; }
+.nmc-step:active { background: rgba(9,53,85,.03); }
+.nmc-step-v { color: #8a8a8a; flex: none; }
+.nmc-step-t { flex: 1; min-width: 0; color: #3d3d3d; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nmc-step-t.is-cur { color: var(--navy); }
+.nmc-step-a { flex: none; margin-left: 6px; }
+.nmc-thumb { flex: none; width: 34px; height: 34px; margin-right: -2px; margin-left: 4px; display: grid; place-items: center; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 1px #e6e4e1; }
+/* the agents talking (306:1672) */
+.nmc-talk-l { display: grid; grid-template-columns: 20px 1fr; column-gap: 10px; row-gap: 2px; padding: 14px 16px 15px; }
+.nmc-talk-l .nmc-face { grid-row: 1 / span 2; }
+.nmc-talk-l b { font-size: 13px; line-height: 18px; font-weight: 600; color: var(--navy); }
+.nmc-talk-l p { grid-column: 2; margin: 0; font-size: 14px; line-height: 20px; color: #3d3d3d; }
+.nmc-talk-now { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 16px; box-shadow: inset 0 .5px 0 #e6e4e1; font-size: 14px; line-height: 20px; color: var(--navy); overflow: hidden; }
+.nmc-talk-now > span:last-child { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* work handed back, its file and action as one card (306:1724, 307:979) */
+.nmc-hand { display: grid; grid-template-columns: 28px 1fr; column-gap: 12px; }
+.nmc-hand > div { min-width: 0; }
+.nmc-hand-h { margin: 0; display: flex; align-items: baseline; gap: 8px; font-size: 14px; line-height: 20px; }
+.nmc-hand-h b { font-weight: 600; color: var(--navy); }
+.nmc-hand-h span { font-size: 13px; color: #8a8a8a; }
+.nmc-hand-t { margin: 2px 0 12px; font-size: 15px; line-height: 22px; color: #3d3d3d; }
+.nmc-file { border-radius: 8px; background: #ededed; overflow: hidden; }
+.nmc-file-s { display: flex; gap: 12px; padding: 16px; margin: 1px 1px 0; border-radius: 7px; background: #fefbf9; }
+.nmc-file:not(.has-act) .nmc-file-s { margin-bottom: 1px; }
+.nmc-file-i { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; background: #f3f1ef; box-shadow: inset 0 1px 1px rgba(0,0,0,.09), inset 0 0 1px rgba(0,0,0,.1); }
+.nmc-file-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nmc-file-t b { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--navy); }
+.nmc-file-t small { font-size: 13px; line-height: 18px; color: #545454; }
+.nmc-file-f { display: flex; align-items: center; min-height: 60px; padding: 0 13px; box-shadow: inset 0 4px 4px -2px rgba(0,0,0,.05); }
+/* conversations with people (278:1379) */
+.nmc-joined { margin: 0; display: flex; align-items: center; gap: 17px; padding-left: 5px; font-size: 13px; line-height: 20px; color: #8a8a8a; }
+.nmc-fchip { width: 100%; display: flex; align-items: center; gap: 12px; margin-top: 2px; padding: 12px 16px 12px 12px; border: 0; border-radius: 8px; background: #ededed; font: inherit; text-align: left; cursor: pointer; }
+.nmc-fchip .nmc-file-t b { font-size: 14px; line-height: 18px; font-weight: 500; }
+.nmc-fchip .nmc-file-t small { color: #8a8a8a; }
+.nmc-file-i.is-paper { border-radius: 6px; background: #fefbf9; }
+.nmc-work-c { border-radius: 8px; background: #ededed; overflow: hidden; }
+.nmc-work-s { display: grid; grid-template-columns: 22px 1fr; column-gap: 12px; margin: 1px 1px 0; padding: 16px 16px 15px; border-radius: 7px; background: #fffdfb; }
+.nmc-work-s > svg, .nmc-work-s > span:first-child { margin-top: 2px; }
+.nmc-work-s span { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.nmc-work-s b { font-size: 15px; line-height: 21px; font-weight: 500; color: var(--navy); }
+.nmc-work-s small { font-size: 13px; line-height: 19px; color: #545454; }
+.nmc-work-f { width: 100%; height: 44px; margin: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border: 0; background: none; box-shadow: inset 0 4px 4px -2px rgba(0,0,0,.05); font: inherit; font-size: 13px; line-height: 20px; font-weight: 600; color: var(--navy); text-align: left; cursor: pointer; }
+.nmc-work-f.is-done { font-weight: 400; color: #545454; cursor: default; }
+.nmc-brief { margin: -12px 0 0 40px; }
+.nmc-brief > div { display: grid; grid-template-columns: 80px 1fr; padding: 12px 0; box-shadow: inset 0 .5px 0 #e6e4e1; }
+.nmc-brief > div:last-child { box-shadow: inset 0 .5px 0 #e6e4e1, inset 0 -.5px 0 #e6e4e1; }
+.nmc-brief dt { font-size: 13px; line-height: 20px; color: #8a8a8a; }
+.nmc-brief dd { margin: 0; font-size: 14px; line-height: 20px; color: var(--navy); }
+.nmc-routine { display: flex; flex-direction: column; gap: 6px; padding: 16px 18px; border-radius: 8px; background: linear-gradient(169deg, #ebf0f5 5.5%, #ffe3de 102.5%); }
+.nmc-routine small { font-size: 13px; line-height: 18px; color: #8a8a8a; }
+.nmc-routine > b { font-size: 17px; line-height: 22px; font-weight: 600; color: var(--navy); }
+.nmc-routine p { margin: 0; font-size: 14px; line-height: 21px; color: #545454; }
+.nmc-routine-a { display: flex; gap: 8px; padding-top: 10px; }
+.nmc-routine-done { padding-top: 10px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.nmc-btn.is-sm { height: 32px; padding: 0 14px; border-radius: 6px; font-size: 13px; }
+.nmc-quiet { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--navy); cursor: pointer; }
+/* two people in a chat: their faces stacked corner to corner inside the same 20px square the marks use, so every name lines up */
+.mm-faces { position: relative; flex: none; width: 20px; height: 20px; }
+.mm-faces img { position: absolute; left: 0; top: 0; width: 14px; height: 14px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--paper, #fefbf9); }
+.mm-faces img + img { left: 6px; top: 6px; }
+/* the questions, in the bar's place (298:1543) */
+.nmc-qs { position: relative; overflow: hidden; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px #e6e4e1; }
+.nmc-qs-p { position: absolute; left: 19px; top: 21px; display: flex; gap: 6px; }
+.nmc-qs-p i { width: 8px; height: 8px; border-radius: 2px; background: #e6e4e1; }
+.nmc-qs-x { position: absolute; right: 11px; top: 9px; z-index: 2; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
+.nmc-qs-b h5 { margin: 0; padding: 38px 19px 19px; font-size: 20px; line-height: 26px; font-weight: 600; color: var(--navy); }
+.nmc-qs-b ul { margin: 0; padding: 0; list-style: none; }
+.nmc-qs-b li { box-shadow: inset 0 .5px 0 #e6e4e1; }
+.nmc-qs-b li > button, .nmc-qs-in { position: relative; width: 100%; min-height: 74px; display: grid; grid-template-columns: 20px 1fr auto; column-gap: 10px; align-content: center; padding: 14px 18px 14px 10px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nmc-qs-b li > button:active { background: rgba(9,53,85,.03); }
+.nmc-qs-b li.is-other > button, .nmc-qs-in { min-height: 54px; }
+.nmc-qs-k { grid-row: 1 / span 2; align-self: center; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 5px; background: rgba(9,53,85,.06); font-size: 13px; font-weight: 500; color: var(--navy); }
+.nmc-qs-b li b { grid-column: 2; font-size: 14px; line-height: 22px; font-weight: 500; color: var(--navy); }
+.nmc-qs-b li b.is-mute { font-weight: 400; color: #8a8a8a; }
+.nmc-qs-b li small { grid-column: 2; font-size: 12px; line-height: 18px; color: #545454; }
+.nmc-qs-pen { grid-column: 3; grid-row: 1; align-self: center; }
+.nmc-qs-in { cursor: text; }
+.nmc-qs-ed { grid-column: 2 / span 2; min-height: 22px; font-size: 14px; line-height: 22px; color: var(--navy); outline: none; }
+.nmc-qs-heard { grid-column: 2 / span 2; font-size: 14px; line-height: 22px; color: var(--navy); }
+.nmc-qs-heard em { font-style: normal; color: #8a8a8a; }
+.nmc-qs-heard .mhm-w { display: inline-block; animation: mhmWord .3s cubic-bezier(.22,1,.36,1) both; }
+.nmc-qs-f { display: flex; align-items: center; justify-content: space-between; padding: 17px 13px 16px; }
+.nmc-qs-v { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 18px; background: #f3f1ef; cursor: pointer; }
+.mhm-wv.is-navy i { background: var(--navy); }
+.nmc-qs-skip, .nmc-qs-next { height: 36px; padding: 0 10px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: #8a8a8a; cursor: pointer; }
+.nmc-qs-next { color: var(--navy); }
 .nmc-grow { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .36s cubic-bezier(.22,1.25,.36,1) calc(var(--d, 0) * 12ms), opacity .2s; }
 .nmc-grow.is-up { transform: scaleY(1.16); }
 .nmc-grow.is-wide { transform: scaleX(1.16); }
@@ -7623,6 +7736,10 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mm-back { left: 22px; }
 .mm-l button { height: 38px; gap: 12px; font-size: 17px; line-height: 22px; }
 .mm-l button span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mm-l button > :first-child:not(:last-child) { flex: none; width: 20px; } /* one icon column for marks, glyphs and faces */
+.mm-l button > svg:first-child:not(:last-child) { padding: 0 2px; box-sizing: content-box; width: 16px; }
+.mm-l button span.mm-faces { overflow: visible; }
+.mm-l button > .north-logo { width: 20px !important; display: inline-grid; place-items: center; overflow: visible !important; }
 .mm-l em { margin-left: auto; font-style: normal; font-size: 14px; color: #8a8a8a; }
 .mm-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin: 0 4px; }
 .mm-l.is-chats button { height: 36px; }
