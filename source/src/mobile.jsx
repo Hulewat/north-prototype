@@ -7,7 +7,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
-import { MChat, CHATS, CONV_LIST } from "./mchat.jsx";
+import { MChat, CHATS, CONV_LIST, ToastHost, ShareSheet } from "./mchat.jsx";
 import { PHOTOS } from "./photos.js";
 import { MHome } from "./mhome.jsx";
 import { MWork } from "./mwork.jsx";
@@ -94,6 +94,7 @@ export function MobileApp({ framed }) {
   const open = (s) => { setSeed(s); setN((v) => v + 1); setView("chat"); hide(); };
   const home = () => { setView("home"); hide(); };
   const page = (v) => { setView(v); hide(); }; // a page of its own (Work, Agents, Company Health)
+  useEffect(() => { const f = (e) => page(e.detail); addEventListener("north-m:page", f); return () => removeEventListener("north-m:page", f); }, []); // a toast's "Open" (a file you added → Work)
   // the page is in the address, so widening the window to desktop lands on the same page (and back)
   useEffect(() => { if (framed) return; const want = view === "work" ? "#work" : ""; if ((location.hash || "") === want) return;
     try { history.replaceState(history.state, "", want || location.pathname + location.search); } catch (e) {} }, [view, framed]);
@@ -124,6 +125,8 @@ export function MobileApp({ framed }) {
                 <MChat seed={seed} framed={framed} onMenu={show} onNew={() => open({})} onOpenChat={(k) => open({ conv: k })} /></motion.div>}
         </AnimatePresence>
       </motion.div>
+      {/* one place for every toast (under the header, out of the thumb's way), and the share sheet any card can open */}
+      <ToastHost /><ShareSheet />
       {menu && <Menu p={p} leaving={leaving} onClose={hide} open={open} home={home} page={page} at={view} />}
       {/* any file opens over whatever you're on, growing out of what you tapped (desktop's own viewer, full screen on a phone) */}
       <FileHost names={(k) => (AGENTS[k] ? AGENTS[k].n : PEOPLE[k] ? PEOPLE[k].n : k === "sam" ? "Sam" : k)} />

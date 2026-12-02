@@ -3,7 +3,7 @@
 // what needs you (the decisions stack), ARR movement, the four key numbers, your Q4 goals. The North button asks.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
-import { Calls, Full, ArrBars, DECISIONS, MenuBtn, AskFoot, ViewActs, usePlay, DecisionPage } from "./mchat.jsx";
+import { Calls, Full, ArrBars, DECISIONS, MenuBtn, AskFoot, ViewActs, usePlay, DecisionPage, pickFiles } from "./mchat.jsx";
 import { DocArt } from "./covers.jsx";
 import { MotionEditable } from "./medit.jsx";
 import { T } from "./mtune.js";
@@ -21,10 +21,10 @@ import { PHOTOS } from "./photos.js";
 const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 // desktop Home's key metrics (App.jsx METRICS), word for word
 const KEYS = [
-  { id: "felix", l: "Felix ARR", v: "$12.99M", foot: "pace $12.99M of $13.06M", pct: "100%", q: "How is Felix ARR doing?" },
+  { id: "felix", l: "Felix ARR", v: "$12.99M", foot: "of $13.06M target", pct: "100%", q: "How is Felix ARR doing?" },
   { id: "total", l: "Total ARR", v: "$35.75M", foot: "of $40.03M plan", pct: "89%", q: "Where does ARR land this year?" },
   { id: "nrr", l: "NRR", v: "99.9%", foot: "target 100.0%", pct: "100%", q: "Why did NRR dip for small accounts?" },
-  { id: "netnew", l: "Net new ARR", v: "$1.60M", foot: "pace $1.78M of $1.87M", pct: "86%", q: "Can we still get to $40M?" },
+  { id: "netnew", l: "Net new ARR", v: "$1.60M", foot: "of $1.87M target", pct: "86%", q: "Can we still get to $40M?" },
 ];
 const GOAL_Q = { "goal-arr": "Can we still get to $40M?", "goal-felix": "How is Portal going?", "goal-exp": "How is the expansion win rate?", "goal-ttv": "Why is time to value over 15 days?" };
 
@@ -99,7 +99,7 @@ export function NorthAsk({ onAsk, target = null, api = null }) {
           <MotionEditable ref={field} className="mhm-orb-ed" value={txt} onChange={setTxt} onEnter={send} placeholder="Ask North anything…" style={{ opacity: inO }}
             onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); close(); } }} />
           {!txt && <motion.span className="mhm-orb-hint" aria-hidden="true" style={{ opacity: inO, x: inX, filter: inB }}><span>{target ? target.hint : HINT}</span></motion.span>}
-          <motion.button type="button" className="mhm-orb-add" aria-label="Add a file" style={{ opacity: addO, x: addX }}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></motion.button>
+          <motion.button type="button" className="mhm-orb-add" aria-label="Add a file" style={{ opacity: addO, x: addX }} onClick={pickFiles}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></motion.button>
         </div>}
         {mode === "voice" && <motion.span className="mhm-orb-heard" style={{ opacity: inO, x: inX, filter: inB }}>{heard ? heard.split(" ").map((w, i) => <span key={i} className="mhm-w">{w}&nbsp;</span>) : <em>Listening…</em>}</motion.span>}
         <motion.span className="mhm-orb-mark" style={{ x: markX, rotate: markR, opacity: markO, scale: markS }}><NorthLogo size={30} /></motion.span>
@@ -191,7 +191,7 @@ function Detail({ d, onClose, onAsk, onDecision }) {
         <motion.div {...chrome}>
           <i className="nmc-full-top" aria-hidden="true" />
           <button type="button" className="nmc-x" aria-label="Close" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
-          <ViewActs />
+          <ViewActs title={kind === "board" ? x.name : title} />
           <AskFoot about={kind === "board" ? x.name : title} 
             onSend={(t) => { onClose(); onAsk({ text: t, about: kind === "board" ? x.name : title, reply: replyFor(t) }); }} />
         </motion.div>

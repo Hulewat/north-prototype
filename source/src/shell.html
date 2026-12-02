@@ -7971,5 +7971,46 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 /* the loader, big, beside the dials while you tune it */
 .ld-spec { position: fixed; z-index: 2147483000; right: 340px; bottom: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 200px; height: 220px; border-radius: 12px; background: var(--paper); box-shadow: inset 0 0 0 0.5px var(--edge); color: var(--navy); }
 .ld-spec button { height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); font: inherit; font-size: 12px; font-weight: 500; color: var(--navy); cursor: pointer; }
+/* ---- demo fixes (Dec 2 audit) ---- */
+.nmc-you { flex-direction: column; align-items: flex-end; }
+.nmc-you .nmc-sent { display: block; margin-top: 6px; text-align: right; font-size: 12px; line-height: 16px; color: #8a8a8a; }
+/* every move is text, in North's own language (the decision card's "Move Sam back"): no filled or outlined buttons */
+.nmc-btn, .nmc-btn.is-sm { height: 44px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--navy); font-size: 13px; line-height: 20px; font-weight: 600; }
+.nmc-btn.is-quiet { background: none; box-shadow: none; color: #8a8a8a; font-weight: 500; }
+.nmc-btn:active { opacity: .6; }
+.ndp-go { justify-content: space-between; align-items: center; gap: 16px; padding: 0 4px; }
+.ndp-b { flex: none; height: 44px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: #8a8a8a; font-size: 14px; font-weight: 500; }
+.ndp-b.is-rec { background: none; color: var(--navy); font-weight: 600; }
+.ndp-b:active { opacity: .6; }
+/* small controls keep their drawing and get a 44pt reach */
+.nmc-hi button, .nmc-acts button, .nmc-vacts button, .nmc-bar-b > button, .nmc-down { position: relative; }
+.nmc-hi button::after, .nmc-acts button::after, .nmc-vacts button::after { content: ""; position: absolute; inset: -8px; }
+.nmc-bar-b > button::after, .nmc-down::after { content: ""; position: absolute; inset: -4px; }
+/* the one toast host: under the header, centred, out of the thumb's way and never on a card's action */
+.nmc-toasts { position: absolute; z-index: 95; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 64px); display: flex; justify-content: center; pointer-events: none; }
+.is-framed .nmc-toasts { top: 64px; }
+.nmc-toasts .nmc-toast { position: relative; left: auto; bottom: auto; translate: none; pointer-events: auto; gap: 12px; }
+.nmc-toast > span { overflow: hidden; text-overflow: ellipsis; }
+.nmc-toast-a { flex: none; height: 32px; margin-right: -4px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--navy); cursor: pointer; }
+/* share: a sheet up from the foot, on Home's decision tray: who, ticked, then Send */
+.nmc-sheet-veil { position: absolute; inset: 0; z-index: 90; background: rgba(9,53,85,.16); }
+.nmc-sheet { position: absolute; z-index: 91; left: 0; right: 0; bottom: 0; border-radius: 16px 16px 0 0; padding: 1px 1px 0; background: #ededed; }
+.nmc-sheet-s { border-radius: 15px 15px 12px 12px; background: #fefbf9; padding: 18px 20px 8px; }
+.nmc-sheet-h { display: flex; flex-direction: column; gap: 2px; padding-bottom: 10px; }
+.nmc-sheet-h b { font-size: 17px; line-height: 22px; font-weight: 600; color: var(--navy); }
+.nmc-sheet-h span { font-size: 13px; line-height: 18px; color: #8a8a8a; }
+.nmc-sheet-l { margin: 0; padding: 0; list-style: none; }
+.nmc-sheet-l li + li { border-top: .5px solid #e6e4e1; }
+.nmc-sheet-l button { width: 100%; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nmc-sheet-l button:active { opacity: .7; }
+.nmc-sheet-n { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.nmc-sheet-n b { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.nmc-sheet-n small { font-size: 13px; line-height: 18px; color: #8a8a8a; }
+.nmc-tick { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #ebe8e4; transition: background-color .2s; }
+.nmc-tick.is-on { background: var(--navy); }
+.nmc-sheet-f { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 4px 20px calc(env(safe-area-inset-bottom, 0px) + 10px); }
+.nmc-sheet-f button { height: 48px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--navy); cursor: pointer; text-align: left; }
+.nmc-sheet-f button:disabled { color: #9aa4ab; cursor: default; }
+.nmc-sheet-f button.is-quiet { font-weight: 500; color: #8a8a8a; }
 </style>
 <div id="root"></div>

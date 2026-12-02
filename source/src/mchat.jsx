@@ -126,7 +126,7 @@ function ReplyBar({ value, setValue, onSend, placeholder, phs, onFocus, onBlur, 
       <span className="nmc-bar-b">
         {/* buttons never take focus from the field, so sending keeps the keyboard up (as in Claude) */}
         <motion.button type="button" className="nmc-bar-add" aria-label={voice ? "Stop listening" : "Add a file"} animate={{ rotate: voice ? 45 : 0 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.1 }}
-          {...keep(() => { if (voice) quiet(false); else toast("Files are coming. Press a chart to ask about it"); })}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></motion.button>
+          {...keep(() => { if (voice) quiet(false); else pickFiles(); })}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></motion.button>
         <motion.button type="button" className="nmc-bar-go" aria-label={busy ? "Stop" : voice ? "Send what you said" : has ? "Send" : "Talk"} whileTap={{ scale: 0.92 }}
           {...keep(() => { if (busy) { onStop && onStop(); return; } if (voice) { quiet(true); return; } if (has) send(); else listen(); })}>
           <AnimatePresence mode="popLayout" initial={false}>
@@ -158,7 +158,7 @@ function Card({ k, c, onAsk, onAct, onExpand, topic }) {
 // the star pins the chart to Home (it fills, and says so)
 function PinBtn({ title }) { const [on, setOn] = useState(false);
   return <motion.button type="button" aria-label={on ? "Unpin from Home" : "Pin to Home"} aria-pressed={on} className={on ? "is-on" : ""} whileTap={{ scale: 0.88 }} onClick={() => { setOn(!on); toast(on ? "Taken off Home" : "Pinned to Home"); }}><Star /></motion.button>; }
-const ACT_SAY = { export: () => "Exported as CSV", share: () => "Shared with Heather and Caleb", gchat: () => "Drafted for Google Chat" };
+// on a phone, a card's footer keeps what works here: Share (you choose who) and Watch. Export and Google Chat come back when they're real
 // the footer: the one action, then export / share / Google Chat / watch. The same footer pins to the bottom of the full view.
 function Foot({ k, c, onAct, onAsk, topic, className = "nmc-foot" }) {
   const WC = React.useContext(WatchCtx);
@@ -175,9 +175,9 @@ function Foot({ k, c, onAct, onAsk, topic, className = "nmc-foot" }) {
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg>{ph.act}</motion.span>
             : <motion.button key="b" type="button" className="nmc-btn" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} onClick={() => { if (ph.open && onAsk) { onAsk({ open: ph.open }); return; } if (ph.q && onAsk) { onAsk(ph.q); return; } setDone(true); onAct && onAct(ph.act); }}>{ph.act}</motion.button>}
         </AnimatePresence>
-        <span className="nmc-acts">{["export", "share", "gchat", ...(!ph.act && watch ? [] : ["watch"])].map((a) => <motion.button key={a} type="button" whileTap={{ scale: 0.88 }} className={a === "watch" && watch ? "is-on" : ""} aria-pressed={a === "watch" ? watch : undefined}
+        <span className="nmc-acts">{["share", ...(!ph.act && watch ? [] : ["watch"])].map((a) => <motion.button key={a} type="button" whileTap={{ scale: 0.88 }} className={a === "watch" && watch ? "is-on" : ""} aria-pressed={a === "watch" ? watch : undefined}
           aria-label={{ export: "Export", share: "Share", gchat: "Google Chat", watch: watch ? "Watching" : "Watch" }[a]}
-          onClick={() => { if (a === "watch") setWatch(!watch); else toast(ACT_SAY[a](c || {})); }}><Ico k={a} /></motion.button>)}</span>
+          onClick={() => { if (a === "watch") setWatch(!watch); else share(c && c.title); }}><Ico k={a} /></motion.button>)}</span>
       </div>);
 }
 
@@ -200,7 +200,9 @@ export function AskFoot({ about, act, onAct, onSend, placeholder, top }) {
     </div>);
 }
 // what you can do with any opened view (export, share, Google Chat, watch): up top beside the close, out of the way of the chat
-export const ViewActs = () => <span className="nmc-vacts">{["export", "share", "gchat", "watch"].map((a) => <button key={a} type="button" aria-label={{ export: "Export", share: "Share", gchat: "Google Chat", watch: "Watch" }[a]}><Ico k={a} /></button>)}</span>;
+export function ViewActs({ title }) { const [w, setW] = useState(false);
+  return <span className="nmc-vacts"><button type="button" aria-label="Share" onClick={() => share(title)}><Ico k="share" /></button>
+    <button type="button" aria-label={w ? "Watching" : "Watch"} aria-pressed={w} className={w ? "is-on" : ""} onClick={() => { setW(!w); toast(w ? "Stopped watching" : "Watching. North posts in your chat when it moves"); }}><Ico k="watch" /></button></span>; }
 
 function DeskViz({ c }) { const p = usePlay(); return <MotionCtx.Provider value={MCTX}><div className="nmc-desk">{c.kind === "table" ? <TableCard c={c} rich /> : <VizPlot c={c} p={p} />}</div></MotionCtx.Provider>; }
 const Plot = ({ c, onAsk, full }) => c.kind === "viz" && c.viz === "arr" ? <ArrBars c={c} onAsk={onAsk} full={full} /> : c.kind === "viz" || c.kind === "table" ? <DeskViz c={c} /> : c.kind === "trend" ? <Trend c={c} onAsk={onAsk} full={full} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} full={full} /> : <Ring c={c} onAsk={onAsk} />;
@@ -440,7 +442,7 @@ export function Full({ k, c, onAsk, onClose, from }) {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
           <i className="nmc-full-top" aria-hidden="true" />
           <button type="button" className="nmc-x" aria-label="Close full screen" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
-          <ViewActs />
+          <ViewActs title={c.title} />
           <AskFoot about={f.short || c.title} onSend={(t) => { onClose(); onAsk({ text: t, about: c.title }); }} />
         </motion.div>
       </div>
@@ -462,8 +464,9 @@ const nameOf = (id) => PNAME[id] || (AGENTS[id] || {}).n || id;
 const DONE = { did: {}, aside: {}, on: new Set() }; // what you've decided, across the thread
 const decided = (k, how) => { if (!DONE[how][k]) DONE[how][k] = true; DONE.on.forEach((f) => f()); };
 const useDone = () => { const [, t] = useState(0); useEffect(() => { const f = () => t((v) => v + 1); DONE.on.add(f); return () => DONE.on.delete(f); }, []); return DONE; };
-const decideText = () => { const D = DECISIONS(), first = D[0], A = (typeof window !== "undefined" && window.__northAgents) || {}, run = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale).length;
-  return `${D.length} calls are waiting on you. I’d start with ${nameOf(first.who)}’s: ${first.t.charAt(0).toLowerCase() + first.t.slice(1)}. ${first.stake.replace(/ \(sample\)/, "")}.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`; };
+const decideText = () => { const D = DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]), first = D[0], A = (typeof window !== "undefined" && window.__northAgents) || {}, run = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale).length;
+  if (!first) return `Nothing’s waiting on you. You’ve made every call today.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`;
+  return `${D.length} call${D.length > 1 ? "s are" : " is"} waiting on you. I’d start with ${nameOf(first.who)}’s: ${first.t.charAt(0).toLowerCase() + first.t.slice(1)}. ${first.stake.replace(/ \(sample\)/, "")}.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`; };
 const Arrow = () => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" /></svg>;
 export function Calls({ onOpen }) {
   const done = useDone();
@@ -612,13 +615,15 @@ function Moving() {
 const HOME_ROWS = () => {
   const A = (typeof window !== "undefined" && window.__northAgents) || {}, orin = (A.jobs ? A.jobs() : []).filter((j) => j.ag === "orin" && j.st === "run" && !j.arch && !j.scale).length;
   return [
-    { k: "need", ico: "need", l: `Waiting on ${DECISIONS().length} decisions from you`, q: "What do I need to do?" },
+    (() => { const n = DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]).length; return { k: "need", ico: n ? "need" : "clear", l: n ? `Waiting on ${n} decision${n > 1 ? "s" : ""} from you` : "Nothing needs you today", q: "What do I need to do?" }; })(),
     { k: "felix", ico: "up", l: "Felix ARR is at $12.99M", spark: "M0 14 L12 12 L24 11 L36 9 L48 6 L60 3", q: "How is Felix ARR doing?" },
     { k: "arr", ico: "up", l: "Total ARR is at $35.75M", q: "Where does ARR land this year?" },
     { k: "orin", face: "orin", l: `Orin has ${orin || 4} jobs running`, q: "What is Orin working on?" },
     { k: "win", ico: "up", l: "Expansion win rate is 31.9%", spark: "M0 13 L10 9 L18 11 L28 6 L38 8 L48 4 L60 5", q: "How is the expansion win rate?" },
   ]; };
-const RowIco = ({ k }) => k === "need"
+const RowIco = ({ k }) => k === "clear"
+  ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5 6.5 12 13 4.5" /></svg>
+  : k === "need"
   ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#b1042f" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5h3l1 1.5h2l1-1.5h3M3.5 10.5 5 4.5h6l1.5 6v2.5h-9Z" /></svg>
   : <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 11.5 6.5 7.5l2.5 2.5 5-5M11 5h3v3" /></svg>;
 const RowIn = ({ r }) => <>{r.face ? <AgentFace ag={r.face} size={18} /> : <RowIco k={r.ico} />}<span className="l">{r.l}</span>
@@ -864,12 +869,51 @@ function Join({ m }) {
 }
 const REDUCED_M = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // every control answers: a tap that does its work out of sight says so, in one line above the bar (desktop's chat toast)
-export const toast = (t) => dispatchEvent(new CustomEvent("north-m:toast", { detail: t }));
-function Toast() {
+export const toast = (t, act) => dispatchEvent(new CustomEvent("north-m:toast", { detail: { t, act } }));
+const Toast = () => null; // the old per-bar hosts: the one host is ToastHost
+export function ToastHost() {
   const [t, setT] = useState(null), tm = useRef(0);
-  useEffect(() => { const f = (e) => { clearTimeout(tm.current); setT({ k: Date.now(), t: e.detail }); tm.current = setTimeout(() => setT(null), 2400); };
+  useEffect(() => { const f = (e) => { const d = typeof e.detail === "string" ? { t: e.detail } : e.detail; clearTimeout(tm.current); setT({ k: Date.now(), ...d }); tm.current = setTimeout(() => setT(null), d.act ? 4200 : 2400); };
     addEventListener("north-m:toast", f); return () => { removeEventListener("north-m:toast", f); clearTimeout(tm.current); }; }, []);
-  return <AnimatePresence>{t && <motion.div key={t.k} className="nmc-toast" role="status" initial={{ opacity: 0, y: 8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>{t.t}</motion.div>}</AnimatePresence>;
+  return <div className="nmc-toasts"><AnimatePresence>{t && <motion.div key={t.k} className="nmc-toast" role="status" initial={{ opacity: 0, y: -8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>
+    <span>{t.t}</span>{t.act && <button type="button" className="nmc-toast-a" onClick={() => { clearTimeout(tm.current); setT(null); t.act.fn(); }}>{t.act.l}</button>}</motion.div>}</AnimatePresence></div>;
+}
+// ---- files you add (the + on any bar, Work's +): they go to Work, where you can see them, and the toast offers to go there
+export const UPS = { list: [], on: new Set() };
+export const addFiles = (files, by) => { const fs = [...(files || [])]; if (!fs.length) return;
+  const kindOf = (f) => /\.(ppt|key)/i.test(f.name) ? "Deck" : /^image\//.test(f.type) ? "Image" : /sheet|csv|xls/i.test(f.type + f.name) ? "Sheet" : "Doc";
+  UPS.list = [...fs.map((file, i) => ({ k: `up-${Date.now()}-${i}`, up: true, url: URL.createObjectURL(file), t: file.name, kind: kindOf(file), sub: "uploaded", by: by || "seth", when: "Just now" })).reverse(), ...UPS.list];
+  UPS.on.forEach((f) => f(UPS.list));
+  toast(fs.length > 1 ? `Added ${fs.length} files to Work` : `Added to Work: ${fs[0].name}`, { l: "Open", fn: () => dispatchEvent(new CustomEvent("north-m:page", { detail: "work" })) }); };
+// a file picker opened inside the tap (iOS only opens it for a tap)
+export const pickFiles = () => { const i = document.createElement("input"); i.type = "file"; i.multiple = true; i.style.display = "none"; document.body.appendChild(i);
+  i.onchange = () => { addFiles(i.files); i.remove(); }; i.click(); };
+// ---- share: you choose who. North ticks its picks (the people on this subject); Send, and the toast carries Undo
+export const share = (title) => dispatchEvent(new CustomEvent("north-m:share", { detail: { title } }));
+const PEOPLE_ROLE = { heather: "VP Sales", caleb: "Sales · Outbound", jordan: "Customer Value", paul: "Product marketing", lisa: "Marketing", dustin: "Product & Eng" };
+const SHARE_TO = ["heather", "caleb", "jordan", "paul", "lisa", "dustin"], SHARE_PICK = ["heather", "caleb"];
+const listOf = (ids) => { const n = ids.map((id) => PNAME[id] || id); return n.length < 3 ? n.join(" and ") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`; };
+export function ShareSheet() {
+  const [s, setS] = useState(null), [on, setOn] = useState(SHARE_PICK);
+  useEffect(() => { const f = (e) => { setOn(SHARE_PICK); setS(e.detail); }; addEventListener("north-m:share", f); return () => removeEventListener("north-m:share", f); }, []);
+  useEffect(() => { if (!s) return; const k = (e) => e.key === "Escape" && setS(null); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [s]);
+  const send = () => { const who = on, title = s.title; setS(null); toast(`Sent to ${listOf(who)}`, { l: "Undo", fn: () => toast(`Took it back from ${listOf(who)}`) }); };
+  return <AnimatePresence>{s && <>
+    <motion.i key="sv" className="nmc-sheet-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} onClick={() => setS(null)} />
+    <motion.div key="ss" className="nmc-sheet" role="dialog" aria-label={`Share ${s.title || ""}`} initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%", transition: { duration: 0.24, ease: [0.32, 0.72, 0, 1] } }} transition={{ duration: 0.38, ease: [0.32, 0.72, 0, 1] }}>
+      <div className="nmc-sheet-s">
+        <div className="nmc-sheet-h"><b>Share</b>{s.title && <span>{s.title}</span>}</div>
+        <ul className="nmc-sheet-l">{SHARE_TO.map((id, i) => { const y = on.includes(id); return <motion.li key={id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.08 + i * 0.03 }}>
+          <button type="button" role="checkbox" aria-checked={y} onClick={() => setOn((o) => (y ? o.filter((x) => x !== id) : [...o, id]))}>
+            <PFace id={id} size={32} /><span className="nmc-sheet-n"><b>{PNAME[id]}</b><small>{(PEOPLE_ROLE[id] || "")}{SHARE_PICK.includes(id) ? " · on this" : ""}</small></span>
+            <span className={`nmc-tick${y ? " is-on" : ""}`} aria-hidden="true"><AnimatePresence initial={false}>{y && <motion.svg key="t" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ duration: 0.16 }}><path d="M2.5 6.5 5 9l4.5-6" /></motion.svg>}</AnimatePresence></span>
+          </button></motion.li>; })}</ul>
+      </div>
+      <div className="nmc-sheet-f">
+        <button type="button" disabled={!on.length} onClick={send}>{on.length ? `Send to ${listOf(on)}` : "Pick who to send it to"}</button>
+        <button type="button" className="is-quiet" onClick={() => setS(null)}>Cancel</button>
+      </div>
+    </motion.div></>}</AnimatePresence>;
 }
 const kbfx = () => typeof document !== "undefined" && document.documentElement.dataset.kbfx === "1";
 // what North is doing while it works, as desktop has it: its name, "Thinking" with the colour sweeping through it, and the
@@ -917,7 +961,7 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine }) 
   if (m.brief) return <Brief m={m} />;
   if (m.routine) return <RoutineCard m={m} onAct={onRoutine} />;
   if (m.handback) return <Handback m={m} />;
-  if (m.me) return <motion.div className="nmc-you" initial={m.seen ? false : { opacity: 0, y: 26, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", visualDuration: 0.42, bounce: 0.12 }} style={{ transformOrigin: "100% 100%" }} onAnimationComplete={() => { m.seen = true; }}>{m.about && <small className="nmc-about">{m.about}</small>}<p>{m.t}</p></motion.div>;
+  if (m.me) return <motion.div className="nmc-you" initial={m.seen ? false : { opacity: 0, y: 26, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", visualDuration: 0.42, bounce: 0.12 }} style={{ transformOrigin: "100% 100%" }} onAnimationComplete={() => { m.seen = true; }}>{m.about && <small className="nmc-about">{m.about}</small>}<p>{m.t}</p>{m.sent && <motion.small className="nmc-sent" initial={m.seen ? false : { opacity: 0, y: -2 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.5 }}>{m.sent}</motion.small>}</motion.div>;
   if (m.working && !m.turn) return <Working steps={m.working} />;
   if (m.dec) return <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}><Decision m={DECISIONS().find((x) => x.k === m.dec)} onAsk={onAsk} /></motion.div>;
   if (m.decide) return (
@@ -1005,7 +1049,7 @@ export function MChat({ seed, onMenu, onNew, framed, onOpenChat }) {
   const glide = () => { const el = list.current; if (!el || glideRaf.current) return;
     const step = () => { const t = bottom(), d = t - el.scrollTop; if (!follow.current) { glideRaf.current = 0; return; } if (Math.abs(d) < 0.8) { el.scrollTop = t; glideRaf.current = 0; return; } el.scrollTop += d * 0.18; glideRaf.current = requestAnimationFrame(step); };
     glideRaf.current = requestAnimationFrame(step); };
-  const check = () => { const el = list.current; if (!el) return; if (cap.current && el.scrollTop > capAt() + 8) cap.current = null; /* you read on past the chart: the bottom is yours again */ const gap = bottom() - el.scrollTop, rest = end() - el.scrollTop; setDown(rest > 72 && (!follow.current || cap.current != null)); /* only once you have scrolled away, never while the thread catches up */ if (!follow.current && gap < 24) follow.current = true; };
+  const check = () => { const el = list.current; if (!el) return; if (cap.current && el.scrollTop > capAt() + 8) cap.current = null; /* you read on past the chart: the bottom is yours again */ const gap = bottom() - el.scrollTop, rest = end() - el.scrollTop; setDown(rest > 72 && !follow.current && cap.current == null); /* only once you have scrolled away yourself: never while the thread catches up, and never while a new chart is held at the top (its foot and its action are right above the bar) */ if (!follow.current && gap < 24) follow.current = true; };
   useLayoutEffect(() => { const el = list.current, box = inner.current; if (!el || !box) return;
     el.scrollTop = bottom(); // a chat opens on its latest
     let h = el.clientHeight, tall = 0;
@@ -1040,7 +1084,7 @@ export function MChat({ seed, onMenu, onNew, framed, onOpenChat }) {
   useEffect(() => { let on = true; try { window.claude && window.claude.use && window.claude.use("sample").then((sm) => { if (on) smRef.current = sm; }).catch(() => {}); } catch (e) {} return () => { on = false; }; }, []);
   const ask = (q0, about, reply) => {
     if (busy) return;
-    if (chat.kind === "people" && !/\bnorth\b|^@/i.test(q0)) { setTxt(""); setMsgs((M) => [...M, { id: ++SEQ, me: true, t: q0 }]); return; }
+    if (chat.kind === "people" && !/\bnorth\b|^@/i.test(q0)) { setTxt(""); setMsgs((M) => [...M, { id: ++SEQ, me: true, t: q0, sent: `Sent to ${chat.people.join(" and ")}` }]); return; }
     setTxt(""); setBusy(true);
     const q = about ? `${about} · ${q0}` : q0; // routes on both; shows only what you typed
     // @ an agent (or "convene the team"): they answer, as on desktop
@@ -1159,7 +1203,9 @@ export function MChat({ seed, onMenu, onNew, framed, onOpenChat }) {
     const rest = q0.replace(/@?\b(orin|riley|calvin|marco|fia)\b/gi, " ").replace(TALKY, " ").replace(GROUP, " ").replace(/\b(can|could|you|please|and|about|it|this|that|over|with|each|other|to|the)\b/gi, " ").replace(/[,?.!]/g, " ").replace(/\s+/g, " ").trim();
     const named = rest.length > 3 ? answerFor(rest) : null, nk = named && keyOf(named);
     const key = nk && nk !== "lanes" ? nk : lastA ? lastA.k : lastAg ? lastAg.k : "year", topic = nk && nk !== "lanes" ? named.topic : lastA ? lastA.topic : (ANSWERS[key] && ANSWERS[key].topic) || "Path to $40M";
-    const lead = ids.includes("riley") ? "riley" : ids[0], H = huddleFor(key, topic, lead, ids, rest.length > 3 ? rest : "");
+    // they quote you in your own words, minus the @names; the stripped "rest" is only for finding the topic
+    const said = q0.replace(/@?\b(orin|riley|calvin|marco|fia)\b,?/gi, " ").replace(/\s+/g, " ").trim().replace(/^(,|and|&)\s*/i, "").trim();
+    const lead = ids.includes("riley") ? "riley" : ids[0], H = huddleFor(key, topic, lead, ids, rest.length > 3 ? said : "");
     const names = ids.map((x) => AGENTS[x].n).join(", ").replace(/, ([^,]*)$/, " and $1"), id = ++SEQ;
     const order = H.transcript.map(([a]) => a), nows = [...order.slice(1).map((a) => `${AGENTS[a].n} is replying`), `${AGENTS[lead].n} is writing up where they landed`];
     setMsgs((M) => [...M, { id, me: true, t: q0, topic }, { id: id + 0.5, huddle: true, t0: Date.now() + 400, talk: H.transcript, nows, lead, key, ids,

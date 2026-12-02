@@ -10,7 +10,7 @@ import { talk } from "./team-talk.js";
 import { useWho } from "./seat.js";
 import { Peek, LetterLight, useTick, useGoals, steerRun } from "./goals.jsx";
 import { workModel, live, Bar, Pic, Face, nameOf, ABOUT, open_, kindOfFile, MAKE } from "./work.jsx";
-import { MenuBtn, keep } from "./mchat.jsx";
+import { MenuBtn, keep, UPS, addFiles, toast } from "./mchat.jsx";
 import { Editable } from "./medit.jsx";
 import { NorthAsk } from "./mhome.jsx";
 
@@ -114,12 +114,13 @@ export function MWork({ onMenu, onAsk, onDraft }) {
   const [T, setT] = useState(() => talk.get()); useEffect(() => talk.sub(setT), []);
   const gs = useGoals();
   useTick(true); // jobs start and finish while you look
-  const [tab, setTab] = useState("Suggested"), [q, setQ] = useState(""), [finding, setFinding] = useState(false), [ups, setUps] = useState([]);
+  const [tab, setTab] = useState("Suggested"), [q, setQ] = useState(""), [finding, setFinding] = useState(false), [ups, setUps] = useState(() => UPS.list);
+  useEffect(() => { UPS.on.add(setUps); return () => UPS.on.delete(setUps); }, []); // files added anywhere on the phone land here
   const [openP, setOpenP] = useState(null), [allP, setAllP] = useState(false), [make, setMake] = useState(false), [look, setLook] = useState(null);
   const [view, setView0] = useState(() => { try { return localStorage.getItem("north:mwork-view") || "list"; } catch { return "list"; } });
   const setView = (v) => { setView0(v); setOpenP(null); try { localStorage.setItem("north:mwork-view", v); } catch {} }; // a new view starts closed (the bar goes back to North)
-  const [noteN, setNoteN] = useState(0), [okd, setOkd] = useState([]), [toast, setToast] = useState(null), toastT = useRef(0), askApi = useRef(null);
-  const say = (t) => { clearTimeout(toastT.current); setToast({ t, k: Date.now() }); toastT.current = setTimeout(() => setToast(null), 2400); };
+  const [noteN, setNoteN] = useState(0), [okd, setOkd] = useState([]), askApi = useRef(null);
+  const say = (t) => toast(t);
   const pick = useRef(null), scroller = useRef(null), headRef = useRef(null), findRef = useRef(null);
   const M = workModel({ me, T, gs, tab, q, ups });
   // what you've given your OK to is done: it leaves In progress and lands at the top of what's done
@@ -137,7 +138,7 @@ export function MWork({ onMenu, onAsk, onDraft }) {
   useEffect(() => { const sc = scroller.current; if (!sc) return; const on = () => { const h = headRef.current; if (!h) return; setSmall(sc.scrollTop > h.offsetTop + h.offsetHeight * 0.5 - 60); };
     on(); sc.addEventListener("scroll", on, { passive: true }); return () => sc.removeEventListener("scroll", on); }, []);
   const onPick = (e) => { const fs = [...(e.target.files || [])]; e.target.value = ""; if (!fs.length) return; setTab("Suggested"); setQ(""); setFinding(false);
-    setUps((u) => [...fs.map((file, i) => ({ k: `up-${Date.now()}-${i}`, up: true, url: URL.createObjectURL(file), t: file.name, kind: kindOfFile(file), sub: "uploaded", by: me, when: "Just now" })).reverse(), ...u]);
+    addFiles(fs, me);
     scroller.current && scroller.current.scrollTo({ top: 0, behavior: "smooth" }); };
   useEffect(() => { const v = (e) => setLook(e.detail); addEventListener("north:work-view", v); return () => removeEventListener("north:work-view", v); }, []);
   // search: the field takes the top bar; Cancel (or emptying it and leaving) gives the bar back
@@ -203,7 +204,6 @@ export function MWork({ onMenu, onAsk, onDraft }) {
           <motion.button type="button" role="menuitem" className="is-up" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: EASE, delay: 0.13 }}
             onClick={() => { setMake(false); pick.current && pick.current.click(); }}>Upload a file</motion.button>
         </motion.div></>}</AnimatePresence>
-      <AnimatePresence>{toast && <motion.div key={toast.k} className="nmc-toast mwk-toast" role="status" initial={{ opacity: 0, y: 8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>{toast.t}</motion.div>}</AnimatePresence>
       <NorthAsk onAsk={onAsk} target={target} api={askApi} />
       <AnimatePresence>{look && <motion.div key="look" className="mwk-look" onClick={() => setLook(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
         <motion.img src={look.url} alt={look.t} initial={{ scale: 0.96 }} animate={{ scale: 1 }} exit={{ scale: 0.98 }} transition={{ duration: 0.35, ease: EASE_M }} /><span>{look.t}</span></motion.div>}</AnimatePresence>
