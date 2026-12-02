@@ -3,7 +3,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useIsPresent } from "motion/react";
-import { C, bezier, clamp, stag, win, toMotion, useReplay, prefersReduced, useGraceHover } from "./lib.js";
+import { C, bezier, clamp, stag, win, toMotion, useReplay, prefersReduced, useGraceHover, setBand } from "./lib.js";
 import { MonthlyBars, MonthlyLine, PaceLine, GeoCtx, geo, mix } from "./open-charts.jsx";
 import { TipBody } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
@@ -861,8 +861,18 @@ function NorthLine({ go }) {
     </p>
   );
 }
+
+// the header's band (as Work's): it runs from the top of the page to 24px under the filters, with the band's own edge as the
+// divider between the header and the page under it. Measured, so it follows the filters wherever they land
+export function useBandUnder(sel) {
+  useLayoutEffect(() => { const el = document.querySelector(sel), c = el && el.closest(".content"); if (!el || !c) return;
+    const set = () => setBand(`${Math.round(el.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 24)}px`);
+    const ro = new ResizeObserver(set); ro.observe(el); ro.observe(c); set(); addEventListener("north:chrome", set); const t = setTimeout(set, 700);
+    return () => { ro.disconnect(); removeEventListener("north:chrome", set); clearTimeout(t); }; }, [sel]);
+}
 // ------------------------------------------------------------------ page
 export function CompanyHealth({ M, scrollRef, replay, Tile, metrics, go = () => {} }) {
+  useBandUnder(".ch-co > .ch-filters, .ch-co .ch-filters");
   const { E } = M.ctx;
   const P0 = useReplay(`ch-${replay}`, M.health.intro, { reduced: REDUCED });
   const flowLen = M.health.flowSpread + Math.max(0, M.health.headLag) + Math.max(M.health.tileFade.duration, M.health.barWait + M.health.headBar.duration);

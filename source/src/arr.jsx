@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { C, toMotion } from "./lib.js";
 import { TipBody } from "./visuals.jsx";
 import { mix } from "./open-charts.jsx";
-import { Pick } from "./health.jsx";
+import { Pick, useBandUnder } from "./health.jsx";
 import { arrData, SEGS, YEARS, MONTHS, MONTHS_L, OCT_TARGET, MOVE_C } from "./arr-data.js";
 
 const fM = (v) => `$${Math.abs(v).toFixed(2)}M`;
@@ -301,6 +301,7 @@ const statusFor = (d) => (d.year === "2025" ? "12 months measured" : d.year === 
 
 export function ArrPage({ M, focus, numbers, onBack }) {
   const [seg, setSeg] = useState("all"), [year, setYear] = useState("2026");
+  useBandUnder(".am-bar");
   const tblRef = useRef(null);
   useEffect(() => { if (!onBack) return; const k = (e) => { if (e.key !== "Escape" || e.defaultPrevented) return; const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; if (document.querySelector('.mtile.is-open, .fm, .am-dd-m')) return; onBack(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onBack]);
   const d = arrData(seg, year);

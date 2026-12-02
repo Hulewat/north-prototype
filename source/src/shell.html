@@ -8150,5 +8150,10 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .hm-h-bar { right: 24px; }
 .hm-h-bar .ch-qbar { flex: 1; }
 .hm-h-t .hm-h-n { font-style: normal; font-weight: inherit; }
+/* Company Health and ARR movement carry the header band (Work's): it ends 24px under their filters, its edge the divider */
+.content.ch-health::before, .content.ch-open:has(.am-head)::before { display: block !important; height: var(--band-h, 260px) !important; }
+/* under the band: what follows starts 32 below its edge, as Work's In Progress does (Work: 174 → 205) */
+.am-bar.am-bar-ch { padding-bottom: 0 !important; margin-bottom: 56px; } /* band = filters + 24; the table 32 under it */
+.ch-co .ch-filters { margin-top: 48px !important; margin-bottom: 16px; } /* 48 from the score bar; the heatmap 32 under the band */
 </style>
 <div id="root"></div>
