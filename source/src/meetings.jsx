@@ -649,7 +649,9 @@ function CalCard({ c }) {
 // what the meetings left on you, at the top the way Home has it: the same rows, only the ones a meeting raised
 const MINE = [...new Set(Object.values(LINK))];
 const FROM = Object.fromEntries(MEETINGS.flatMap((m) => [...(m.weeks[0].confirm || []), ...m.weeks[0].tasks].filter((t) => LINK[t.k]).map((t) => [LINK[t.k], m.t])));
-export function MeetingsPage({ M } = {}) {
+// Your Day (was Meetings): the day's header from Home (greeting, ask, what needs you, what's in progress), then the meetings,
+// calendar first. Without a header passed in it keeps its own title (Your Day) and its own short list of what needs you
+export function MeetingsPage({ M, head = null, ip = false } = {}) {
   const [k, setK] = useState(MEETINGS[0].k), m = MEETINGS.find((x) => x.k === k), [mode, setMode] = useState("cal"); // the page opens on the calendar; List is one click away
   const c = useCal(), cRef = useRef(c); c.M = M; cRef.current = c;
   // say a day or a meeting (hold ⌃) or type it (K) anywhere on this page: the calendar brings it up
@@ -660,10 +662,10 @@ export function MeetingsPage({ M } = {}) {
   useLayoutEffect(() => { const a = headRef.current, cc = a && a.closest(".content"), st0 = document.documentElement.style; if (!a || !cc) return;
     const go = () => setBand(`${Math.round(a.getBoundingClientRect().bottom - cc.getBoundingClientRect().top + 28)}px`);
     const ro = new ResizeObserver(go); ro.observe(a); go(); addEventListener("north:chrome", go); return () => { ro.disconnect(); removeEventListener("north:chrome", go); }; }, []);
-  return (
-    <div className="ch dhp mg">
-      <header ref={headRef} className="dhp-head"><div className="hello"><h1>Meetings</h1></div><p className="dhp-lead">What each meeting was about, what’s happened since, and what’s next.</p>
-        <div className="nd-wrap mg-nd"><NeedsYou bare only={MINE} from={FROM} /></div></header>
+  const body = (
+    <div className={`ch dhp mg${head ? " is-day" : ""}`}>
+      {!head && <header ref={headRef} className="dhp-head"><div className="hello"><h1>Your Day</h1></div><p className="dhp-lead">What each meeting was about, what’s happened since, and what’s next.</p>
+        <div className="nd-wrap mg-nd"><NeedsYou bare only={MINE} from={FROM} /></div></header>}
       <div className={`mg-grid${mode === "cal" ? " is-cal" : ""}`}>
         <div className="mg-left">
           <Seg2 v={mode} set={(v) => { // a meeting open in the calendar: List opens on that same meeting; the calendar leaves whole and comes back closed
@@ -683,4 +685,13 @@ export function MeetingsPage({ M } = {}) {
         </AnimatePresence>
       </div>
     </div>);
+  return head ? <div className={`home-page is-day${ip ? " is-ip" : ""}`}>{head}{body}</div> : body;
 }
+
+// ---- North Mobile's Your Day reads the same calendar: a day's meetings (0 = the prototype's today, 1 = tomorrow), in order,
+// each with its kind's colour, whether it's done, and its agenda
+const clockOf = (m) => { const h = Math.floor(m / 60), mm = m % 60; return `${((h + 11) % 12) + 1}:${String(mm).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+export const dayAgenda = (offset = 0) => { const d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + offset);
+  return { label: `${DAY[d.getDay()]}, ${md(d)}`, items: eventsOn(d).map((e) => ({ k: e.key, t: e.m.t, type: e.m.type, col: TYPES[e.m.type], at: clockOf(e.m.at), start: e.m.at, dur: e.m.dur,
+    past: offset === 0 && e.m.at + e.m.dur <= NOW.getHours() * 60 + NOW.getMinutes(), agenda: e.m.agenda || [] })) }; };
+export const NOW_MIN = NOW.getHours() * 60 + NOW.getMinutes();

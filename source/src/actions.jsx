@@ -74,7 +74,7 @@ export function PinIcon({ id, className = "ibtn" }) {
   );
 }
 
-export function PinButton({ id, className = "btn-sec", label = "Pin to Home", onLabel = "On your Home" }) {
+export function PinButton({ id, className = "btn-sec", label = "Pin to Dashboard", onLabel = "On your Home" }) {
   const { onHome, toggleHome, M } = useActions();
   const on = onHome(id);
   return (

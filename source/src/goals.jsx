@@ -60,7 +60,7 @@ function useS() { const [o, set] = useState({ ...S }); useEffect(() => { S.subs.
 const WHO = { sam: "Sam", jordan: "Jordan", heather: "Heather", caleb: "Caleb", lisa: "Lisa", paul: "Paul", dustin: "Dustin", orin: "Orin", riley: "Riley", calvin: "Calvin", marco: "Marco", fia: "Fia" };
 
 const A = arrData("all", "2026"), ENDS = A.end.slice(4, 10);
-const base = { text: C.navy, fill: C.navyFill, mark: null, owner: "Beyonce", keepLinked: true, secondary: "Pin to Home", movers: [] };
+const base = { text: C.navy, fill: C.navyFill, mark: null, owner: "Beyonce", keepLinked: true, secondary: "Pin to Dashboard", movers: [] };
 export const GOAL_TILES = {
   "goal-arr": { ...base, id: "goal-arr", label: "Close $40M ending ARR", value: "$38.94M", f: A.end[9] / A.end[11], foot: "Where it lands at this rate, $1.09M short", pct: "Behind", keyMonthly: [["Month end", "sw"], ["Month to date", "mtd"], ["Plan", "dot"]], pctColor: "#744ccb",
     desc: "Ending ARR on December 31 against the $40.03M plan. At October’s rate it lands at $38.94M.", lenses: [["monthly", "Monthly"]],

@@ -25,7 +25,7 @@ import { ROOM_OF_THREAD, ROOMS, dealIn, liveTake, takeOf, nextOf, jobFor } from 
 import { THREATS as DEAL_THREATS } from "./deals.js";
 import { runCommand, voice as voiceBus, VOICE_DEMO, bodyFor, demoFor } from "./voice.jsx";
 import { onIntent } from "./voice-intents.js";
-// arranging your Home is a command like any other: said or typed anywhere, it happens and the bar says what it did
+// arranging your Dashboard is a command like any other: said or typed anywhere, it happens and the bar says what it did
 onIntent((n, raw) => (typeof window !== "undefined" && window.__northHomeCmd ? window.__northHomeCmd(raw) : null));
 import { RoutineCard, proposeDeckReview, proposeMondaySync, proposeAsk } from "./routines.jsx";
 import { AGENTS, AGENT_IDS, CORE_IDS, takesFor, agentsIn, huddleFor, Huddle, AgentMsg, JobPeek, RowHover, AgentSuggest, AgentMark, AgentJoin, OrbStack, OrbDefs, Orb } from "./agents.jsx";
@@ -84,7 +84,7 @@ const ANSWERS = {
     topic: "Path to $40M",
     steps: ["Projecting Nov and Dec at October's rate", "Measuring the gap to the $40.03M plan", "Testing which lanes can close it"],
     text: "At October's net new rate we land at $38.94M — 97% of plan, $1.09M short. Getting Outbound back to pace closes most of it; Expansion win rate gets the rest.",
-    card: { beside: ["Home", "home"], pin: "chat:year", kind: "ticks", title: "Path to $40M", sub: "Short of the $40.03M plan at October's rate. Three levers close it.", big: "$1.09M", chip: ["up", "$3.3M closed since May"],
+    card: { beside: ["Dashboard", "home"], pin: "chat:year", kind: "ticks", title: "Path to $40M", sub: "Short of the $40.03M plan at October's rate. Three levers close it.", big: "$1.09M", chip: ["up", "$3.3M closed since May"],
       more: {
         stats: [["Projected Dec 31", "$38.94M", "at October's rate"], ["Plan", "$40.03M", "Dec 31 ending ARR"], ["Gap in May", "$4.39M", "$3.3M closed since"], ["Weeks left", "9", "to Dec 31"]],
         cols: ["Lever", "Owner", "Adds", "Needs", "Confidence"],
@@ -304,19 +304,19 @@ SEAT_HISTORY.seth = [...HISTORY,
 const kM = (v) => (v >= 1 ? `$${v.toFixed(2)}M` : `$${Math.round(v * 1000)}K`);
 export const CHAT_TILES = {
   "chat:outbound": { id: "chat:outbound", label: "Booked ARR · Outbound", value: "$130.2K", text: C.navy, fill: C.navyFill, f: 0.23, foot: "pace $573.8K", pct: "23%", pctColor: "#b1042f", hover: "$443.6K behind pace",
-    desc: "New ARR booked by the Outbound lane this month. Pinned from North.", owner: "Caleb", lenses: [["monthly", "Monthly"]], openFoot: "October to date · $130.2K of the $573.8K pace", openPct: "23%", linked: "From North · Outbound behind pace", secondary: "Pin to Home",
+    desc: "New ARR booked by the Outbound lane this month. Pinned from North.", owner: "Caleb", lenses: [["monthly", "Monthly"]], openFoot: "October to date · $130.2K of the $573.8K pace", openPct: "23%", linked: "From North · Outbound behind pace", secondary: "Pin to Dashboard",
     moversTitle: "What closed", movers: [["New logos", "58% of booked", "$75.5K", C.navy, C.navyFill], ["Reactivated", "27% of booked", "$35.2K", C.navy, C.navyFill], ["Partner intros", "15% of booked", "$19.5K", C.navy, C.navyFill]],
     series: { vals: [0.41, 0.46, 0.52, 0.48, 0.55, 0.13], lo: 0, hi: 0.6, ticks: [0, 0.2, 0.4, 0.6], fmt: kM, valFmt: kM, tgt: 0.574, tLabel: "Pace $573.8K" } },
   "chat:year": { id: "chat:year", label: "Path to $40M", value: "$1.09M", text: C.navy, fill: C.navyFill, f: 0.97, foot: "to close · $38.94M projected", pct: "97%", hover: "Three levers close it",
-    desc: "Where Dec 31 ending ARR lands at October's net new rate. Pinned from North.", owner: "Rick", lenses: [["monthly", "Monthly"]], openFoot: "Projected Dec 31 · $38.94M of the $40.03M plan", openPct: "97%", linked: "From North · Path to $40M", secondary: "Pin to Home",
+    desc: "Where Dec 31 ending ARR lands at October's net new rate. Pinned from North.", owner: "Rick", lenses: [["monthly", "Monthly"]], openFoot: "Projected Dec 31 · $38.94M of the $40.03M plan", openPct: "97%", linked: "From North · Path to $40M", secondary: "Pin to Dashboard",
     moversTitle: "What closes the gap", movers: [["Outbound back to pace", "Caleb", "+$680K", C.navy, C.coral], ["Expansion win rate to 45%", "Heather", "+$300K", C.navy, C.purple], ["New logos on pace", "Sam", "+$160K", C.navy, C.teal]],
     series: { line: true, vals: [37.6, 37.9, 38.2, 38.4, 38.7, 38.94], lo: 37, hi: 40.5, ticks: [38, 39, 40], fmt: (v) => `$${v}M`, valFmt: (v) => `$${v.toFixed(2)}M`, unit: "M", tgt: 40.03, tLabel: "Plan $40.03M" } },
   "chat:lanes": { id: "chat:lanes", label: "Sales gap to pace", value: "$864K", text: C.navy, fill: C.navyFill, f: 0.58, foot: "of the plan gap", pct: "58%", pctColor: "#b1042f", hover: "Outbound is half of it",
-    desc: "How far Sales' lanes are behind October pace. Pinned from North.", owner: "Heather", lenses: [["monthly", "Monthly"]], openFoot: "October to date · $864K behind pace", openPct: "58%", linked: "From North · Where Sales is behind", secondary: "Pin to Home",
+    desc: "How far Sales' lanes are behind October pace. Pinned from North.", owner: "Heather", lenses: [["monthly", "Monthly"]], openFoot: "October to date · $864K behind pace", openPct: "58%", linked: "From North · Where Sales is behind", secondary: "Pin to Dashboard",
     moversTitle: "By lane", movers: [["Outbound", "Caleb", "$444K", C.navy, C.coral], ["Expansion", "Heather", "$280K", C.navy, C.purple], ["New Business", "Sam", "$140K", C.navy, C.teal]],
     series: { vals: [0.22, 0.31, 0.18, 0.4, 0.52, 0.86], lo: 0, hi: 1, ticks: [0, 0.5, 1], fmt: kM, valFmt: kM, tgt: 0.3, tLabel: "Tolerance $300K" } },
   "chat:nrr": { id: "chat:nrr", label: "SMB renewals touched", value: "38%", text: C.navy, fill: C.navyFill, f: 0.38, foot: "11 of 29 due by Dec 31", pct: "38%", pctColor: "#b1042f", hover: "4 quiet for 60 days",
-    desc: "Share of Jordan's SMB renewals due by Dec 31 with contact this month. Pinned from North.", owner: "Jordan", lenses: [["monthly", "Monthly"]], openFoot: "11 of 29 renewals touched this month", openPct: "38%", linked: "From North · NRR dip in SMB", secondary: "Pin to Home",
+    desc: "Share of Jordan's SMB renewals due by Dec 31 with contact this month. Pinned from North.", owner: "Jordan", lenses: [["monthly", "Monthly"]], openFoot: "11 of 29 renewals touched this month", openPct: "38%", linked: "From North · NRR dip in SMB", secondary: "Pin to Dashboard",
     moversTitle: "Quiet for 60 days", movers: [["Brightline", "Renews Nov 14", "$46K", C.navy, C.alert], ["Copperleaf", "Renews Nov 30", "$41K", C.navy, C.alert], ["Hartwell", "Renews Dec 9", "$38K", C.navy, C.alert], ["Ostara", "Renews Dec 22", "$35K", C.navy, C.alert]],
     series: { line: true, vals: [61, 58, 55, 49, 44, 38], lo: 30, hi: 70, ticks: [40, 50, 60], fmt: (v) => `${v}%`, valFmt: (v) => `${v}%`, unit: "pts", tgt: 60, tLabel: "Target 60%" } },
 };
@@ -875,7 +875,7 @@ function Head({ c, onExpand, full }) {
   return (
     <div className="cc-head">
       <div><h4>{c.title}</h4><p>{c.sub}</p></div>
-      {c.pin && <span className="cc-pin" title="Pin to Home"><PinIcon id={c.pin} /></span>}
+      {c.pin && <span className="cc-pin" title="Pin to Dashboard"><PinIcon id={c.pin} /></span>}
       {onExpand && (
         <button className="ibtn cc-x" aria-label={full ? "Close full screen" : "Open full screen"} title={full ? "Close (Esc)" : "Open full screen"} onClick={onExpand}>
           <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1920,7 +1920,7 @@ const liveCard = (ch) => {
 const OB_KEY = "north.firstrun.v1";
 const obLoad = () => { try { const o = JSON.parse(localStorage.getItem(OB_KEY) || "{}"); return { learned: o.learned || [], shown: o.shown || {} }; } catch (e) { return { learned: [], shown: {} }; } };
 
-// ---- "add the Outbound demos chart to Home": a pin by name, from the bubble or the chat, without finding the chart first.
+// ---- "add the Outbound demos chart to the Dashboard": a pin by name, from the bubble or the chat, without finding the chart first.
 // Everything that can sit on Home: Company Health's scoreboard, every lane metric with numbers, and the answers that pin.
 const PIN_WORDS = /^(?:(?:hey|ok|okay)\s+)?(?:north[,\s]+)?(?:(?:can|could|would|will) you\s+|please\s+|pls\s+|go ahead and\s+|let'?s\s+)?/i;
 const PIN_DEST = "(?:(?:my|the)\\s+)?(?:home(?:\\s?page|\\s+screen)?|dashboard)|(?:up\\s+)?here|(?:on\\s+)?(?:this|my|the)\\s+(?:page|screen|dashboard)|up top";
@@ -1937,7 +1937,7 @@ function pinIntent(text) {
   if ((m = T.match(R(`^make\\s+(.+?)\\s+(?:the\\s+)?(first|last)(?:\\s+(?:one|tile|chart))?$`)))) return { move: m[2].toLowerCase(), what: m[1] };
   if ((m = T.match(R(`^(?:${MV})\\s+(.+?)\\s+(before|ahead of|in front of|after|behind|next to|beside)\\s+(.+)$`)))) return { move: /^(after|behind|next to|beside)$/i.test(m[2]) ? "after" : "before", what: m[1], ref: m[3] };
   if ((m = T.match(R(`^(?:swap|switch|trade)\\s+(.+?)\\s+(?:and|with|for)\\s+(.+)$`)))) return { move: "swap", what: m[1], ref: m[2] };
-  // "add NRR to Home", "put NRR on this page", "add NRR here", "pin GRR up top"
+  // "add NRR to the Dashboard", "put NRR on this page", "add NRR here", "pin GRR up top"
   if ((m = t.match(R(`^(?:${PIN_ADD})\\s+(.+?)\\s+(?:(?:to|on|onto|in|into)\\s+)?(${PIN_DEST})$`)))) return { add: true, what: m[1], dest: dest(m[2]) };
   // "I want NRR on my home", "can I get NRR here", "give me NRR on this page"
   if ((m = t.match(R(`^(?:i(?:'d| would)? (?:want|like)|give me|let me (?:see|have)|can i (?:get|have|see)|i need)\\s+(.+?)\\s+(?:(?:on|in|to)\\s+)?(${PIN_DEST})$`)))) return { add: true, what: m[1], dest: dest(m[2]) };
@@ -2007,7 +2007,7 @@ function PJoin({ m, M }) {
 }
 function TeamBrief({ b }) { return <dl className="tp-brief">{b.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>; }
 
-export function Chat({ M, api, pageName = "Home", metrics = [] }) {
+export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   if (typeof window !== "undefined") window.__northExplain = (q) => explainFor(q, metrics); // prototype: lets the review script read every explanation
   const [state, setState] = useState("closed"); // closed | full | dock | float | hidden  (bar: retired, kept for the veil)
   CARD.flag = toMotion(M.chat.flag); CARD.morph = M.chat.morph; CARD.M = M;
@@ -2250,15 +2250,15 @@ export function Chat({ M, api, pageName = "Home", metrics = [] }) {
   // the room follows the chat's size (dock ⇄ full screen, window resize)
   useEffect(() => { if (!reserve) return; const t = setTimeout(makeRoom, 620); return () => clearTimeout(t); }, [state]);
   useEffect(() => { const r = () => reserve && makeRoom(); addEventListener("resize", r); return () => removeEventListener("resize", r); });
-  // "move NRR first", "put Felix ARR after Total ARR", "swap NRR and Felix ARR": only what's on your Home moves; it just happens
+  // "move NRR first", "put Felix ARR after Total ARR", "swap NRR and Felix ARR": only what's on your Dashboard moves; it just happens
   // (the same toast as adding), and anything unclear gets one line back in the thread
   const moveByName = (pi, ask, say) => {
     const find = (what) => { const r = pinMatch(what, metrics), here = r.hits.filter((h) => acts.onHome(h.id)); return here.length === 1 ? here[0] : r.hits.length === 1 ? r.hits[0] : here[0] || null; };
     const it = find(pi.what), ref = pi.ref ? find(pi.ref) : null;
     let text = null;
-    if (!it) text = `I couldn’t find “${pi.what}” on your Home.`;
-    else if (!acts.onHome(it.id)) text = `${it.name} isn’t on your Home. Add it first?`;
-    else if (pi.ref && (!ref || !acts.onHome(ref.id))) text = `I couldn’t find “${pi.ref}” on your Home.`;
+    if (!it) text = `I couldn’t find “${pi.what}” on your Dashboard.`;
+    else if (!acts.onHome(it.id)) text = `${it.name} isn’t on your Dashboard. Add it first?`;
+    else if (pi.ref && (!ref || !acts.onHome(ref.id))) text = `I couldn’t find “${pi.ref}” on your Dashboard.`;
     else if (ref && tileOf(ref.id) === tileOf(it.id)) text = `That’s the same chart.`;
     if (!text) { const where = pi.move === "first" || pi.move === "last" ? pi.move : { [pi.move]: ref.id };
       acts.moveHome(it.id, where);
@@ -2269,7 +2269,7 @@ export function Chat({ M, api, pageName = "Home", metrics = [] }) {
     if (say) return null; // not done: let North take it as a question, where it answers in the thread
     const id = Date.now().toString(36); asked.current = true;
     setMsgs((ms) => { const prev = [...ms].reverse().find((m) => m.role === "user" || m.catchup), topic = (prev && prev.topic) || "Today";
-      return [...ms.map((m) => ({ ...m, last: false })), { id: id + "u", role: "user", text: ask, topic, day: "Today" }, { id, role: "north", answer: { steps: [], text, follow: it && !acts.onHome(it.id) ? [`Add ${it.name} to Home`] : [], noSum: true, pinned: true }, topic, fresh: true, last: true }]; });
+      return [...ms.map((m) => ({ ...m, last: false })), { id: id + "u", role: "user", text: ask, topic, day: "Today" }, { id, role: "north", answer: { steps: [], text, follow: it && !acts.onHome(it.id) ? [`Add ${it.name} to the Dashboard`] : [], noSum: true, pinned: true }, topic, fresh: true, last: true }]; });
     if (stRef.current === "bar") lift();
     return true;
   };
@@ -2286,28 +2286,28 @@ export function Chat({ M, api, pageName = "Home", metrics = [] }) {
     else { const r = pinMatch(pi.what, metrics); hits = r.hits; near = r.near || []; if (hits.length === 1) hit = hits[0]; }
     if (pi.loose && !hit && !hits.length) return false; // "add Lisa", "pin the note": not a chart, so North takes it as a question
     // "here" is the page you're on. Only Home holds pinned charts, so anywhere else North offers Home instead
-    if (say && (!hit || (pi.dest === "here" && pageName !== "Home" && pi.add))) return null; // spoken and not clear-cut: North answers it in the thread
-    if (hit && pi.dest === "here" && pageName !== "Home" && pi.add) {
+    if (say && (!hit || (pi.dest === "here" && pageName !== "Dashboard" && pi.add))) return null; // spoken and not clear-cut: North answers it in the thread
+    if (hit && pi.dest === "here" && pageName !== "Dashboard" && pi.add) {
       const id = Date.now().toString(36), on0 = acts.onHome(hit.id);
-      const text = on0 ? `${hit.name} is already on your Home. Charts can only be pinned to Home for now.` : `Charts can only be pinned to Home for now, not ${pageName === "Agents" ? "the Agents page" : pageName === "Company Health" ? "Company Health" : "this page"}. Want ${hit.name} on Home?`;
+      const text = on0 ? `${hit.name} is already on your Dashboard. Charts can only be pinned to the Dashboard for now.` : `Charts can only be pinned to the Dashboard for now, not ${pageName === "Agents" ? "the Agents page" : pageName === "Company Health" ? "Company Health" : "this page"}. Want ${hit.name} on Home?`;
       setMsgs((ms) => { const prev = [...ms].reverse().find((m) => m.role === "user" || m.catchup), topic = (prev && prev.topic) || "Today";
-        return [...ms.map((m) => ({ ...m, last: false })), { id: id + "u", role: "user", text: ask, quote: qt, topic, day: "Today" }, { id, role: "north", answer: { steps: [], text, follow: on0 ? [] : [`Add ${hit.name} to Home`], noSum: true, pinned: true }, topic, fresh: true, last: true }]; });
+        return [...ms.map((m) => ({ ...m, last: false })), { id: id + "u", role: "user", text: ask, quote: qt, topic, day: "Today" }, { id, role: "north", answer: { steps: [], text, follow: on0 ? [] : [`Add ${hit.name} to the Dashboard`], noSum: true, pinned: true }, topic, fresh: true, last: true }]; });
       asked.current = true; if (stRef.current === "bar") lift(); return true; }
     const on = (id) => acts.onHome(id), bar = stRef.current === "bar";
     let text, follow = [];
     if (hit) {
       // it just happens: no answer in the thread. From the bubble or an empty chat, the chat steps aside so you see Home take it;
-      // mid-conversation the chat stays where it is and says so in a toast. Everything on your Home is yours to take off, its own
+      // mid-conversation the chat stays where it is and says so in a toast. Everything on your Dashboard is yours to take off, its own
       // four included (and to put back by name)
-      if (pi.add && on(hit.id)) text = `${hit.name} is already on your Home`;
-      else if (!pi.add && !on(hit.id)) text = `${hit.name} isn’t on your Home`;
-      else { acts.toggleHome(hit.id); text = pi.add ? `Added ${hit.name} to your Home` : `Took ${hit.name} off your Home`; }
+      if (pi.add && on(hit.id)) text = `${hit.name} is already on your Dashboard`;
+      else if (!pi.add && !on(hit.id)) text = `${hit.name} isn’t on your Dashboard`;
+      else { acts.toggleHome(hit.id); text = pi.add ? `Added ${hit.name} to your Dashboard` : `Took ${hit.name} off your Dashboard`; }
       if (say) return text;
       if (bar || newRef.current || !isOpen(stRef.current)) { if (isOpen(stRef.current)) close(); }
       if (!pron) setQuote(null); // a chart you were pointing at isn't what you asked to add: let it go
       toast(text); return "quiet";
     } else if (hits.length > 1) { text = `There’s more than one: ${hits.slice(0, 4).map((h) => h.name).join(", ")}. Which one?`; follow = hits.slice(0, 3).map((h) => `${pi.add ? "Add" : "Remove"} ${h.name} ${pi.add ? "to" : "from"} Home`); }
-    else if (pron) text = "That chart can’t go on Home yet. Name the metric and I’ll add it.";
+    else if (pron) text = "That chart can’t go on the Dashboard yet. Name the metric and I’ll add it.";
     else { text = near.length ? `I couldn’t find a chart called “${pi.what}”. Did you mean one of these?` : `I couldn’t find a chart called “${pi.what}”.`; follow = near.map((h) => `${pi.add ? "Add" : "Remove"} ${h.name} ${pi.add ? "to" : "from"} Home`); }
     const id = Date.now().toString(36); asked.current = true;
     setMsgs((ms) => { const prev = [...ms].reverse().find((m) => m.role === "user" || m.catchup), topic = (prev && prev.topic) || "Today";
@@ -2400,7 +2400,7 @@ export function Chat({ M, api, pageName = "Home", metrics = [] }) {
       const ppl = Object.keys(PEOPLE).filter((k) => new RegExp(`@${PEOPLE[k].n}\\b`, "i").test(d.text)), ags = agentsIn(d.text);
       teamSend(d.text, ppl, d.id, true);
       ags.forEach((a, i) => later(1300 + i * 900, () => postTo(d.id, { role: "agent", agent: a, chit: true, text: AG_ACK[a] || "On it. I’ll post it here." }))); };
-    const fo = () => { if (isOpen(stRef.current)) close(); if (pageRef.current !== "Home") dispatchEvent(new CustomEvent("north:go", { detail: "home" })); };
+    const fo = () => { if (isOpen(stRef.current)) close(); if (pageRef.current !== "Dashboard") dispatchEvent(new CustomEvent("north:go", { detail: "home" })); };
     addEventListener("north:open-file", fo);
     // said out loud while a conversation is open full screen: it goes into that conversation, never a new one
     const vs = (e) => { if (!document.documentElement.classList.contains("chat-talking")) return; const id = chatRef.current; if (!id || id === "__new") return;
@@ -2447,7 +2447,7 @@ export function Chat({ M, api, pageName = "Home", metrics = [] }) {
       const r = applyCommand(draft.gc, ask);
       if (r) { updGc(draft.id, { ...r.g, flash: r.did.join(" · ") || null, ...(r.send ? { step: "sending", flash: null } : {}) }); setVal(""); return; }
     }
-    // "add Outbound demos booked to Home": done on the spot. From the bubble it just happens (the bubble steps aside so you see the
+    // "add Outbound demos booked to the Dashboard": done on the spot. From the bubble it just happens (the bubble steps aside so you see the
     // tile arrive); in a conversation North says so in one line, with the way back
     const pi = text && pinIntent(text);
     if (pi) { if (pinByName(pi, ask, qt)) { setVal(""); return; } }
@@ -2905,7 +2905,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       if (landed.length && !(pageRef.current === "Work" && stRef.current !== "full")) { land(landed); pend.current.push(...landed); }
     }, 1500);
     // the delivery: at a pause, within the budget, all together
-    // Sam's seat: what lands goes to Home's In progress (and the conversation it came from), never a notice flying over the page
+    // Sam's seat: what lands goes to the Dashboard's In progress (and the conversation it came from), never a notice flying over the page
     const d = setInterval(() => { if (getWho() === "sam") { pend.current = []; return; } if (!pend.current.length || flyRef.current || userBusy()) return;
       if (pageRef.current === "Work" && stRef.current !== "full") { pend.current = []; return; }
       const cool = Date.now() < coolUntil.current, go = pend.current.filter((w) => !cool || w.st === "need" || w.demo);
@@ -3855,10 +3855,10 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       </AnimatePresence>
 
       {/* prototype: see a job land. Starts one of your jobs; it finishes a few seconds later, wherever you are */}
-      {pageName === "Home" && state !== "full" && <button className="demo-land" onClick={() => { window.__northAgents?.demoLand(); toast("Started a job · it lands in a few seconds"); }}>Demo · a job lands</button>}
-      {pageName === "Home" && state !== "full" && <button className="demo-land demo-voice" onClick={() => voiceBus.demo(demoFor())}>Demo · voice</button>}
+      {pageName === "Dashboard" && state !== "full" && <button className="demo-land" onClick={() => { window.__northAgents?.demoLand(); toast("Started a job · it lands in a few seconds"); }}>Demo · a job lands</button>}
+      {pageName === "Dashboard" && state !== "full" && <button className="demo-land demo-voice" onClick={() => voiceBus.demo(demoFor())}>Demo · voice</button>}
       {/* North noticed a pattern (the same notes on three deck reviews) and offers to take the first pass from now on */}
-      {pageName === "Home" && state !== "full" && getWho() === "sam" && <button className="demo-land demo-routine" onClick={() => {
+      {pageName === "Dashboard" && state !== "full" && getWho() === "sam" && <button className="demo-land demo-routine" onClick={() => {
         // the offer comes where the pattern just happened: the webinar conversation, under the note Sam keeps giving. It's
         // only for Sam (like a private note in a shared channel); nothing the card does is posted to the others until he says so
         const id = "t-web"; proposeDeckReview();
@@ -3873,7 +3873,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
           const msg = r.closest(".ch-msg") || r; l.scrollTo({ top: l.scrollTop + msg.getBoundingClientRect().top - l.getBoundingClientRect().top - 24 }); stick.current = false; };
         setTimeout(toTop, 1500); }}>Demo · a routine</button>}
       {/* Beyonce's: the third Monday she's asked Orin for the sync doc, so North offers to make it a routine, in the sync conversation */}
-      {pageName === "Home" && state !== "full" && getWho() === "seth" && <button className="demo-land demo-routine" onClick={() => {
+      {pageName === "Dashboard" && state !== "full" && getWho() === "seth" && <button className="demo-land demo-routine" onClick={() => {
         const id = "t-sync"; proposeMondaySync();
         dispatchEvent(new CustomEvent("north:open-thread", { detail: { id } }));
         if (!msgs.some((x) => x.routine === "mondaysync")) later(650, () => { postTo(id, { role: "agent", agent: "north", chit: true, routine: "mondaysync",

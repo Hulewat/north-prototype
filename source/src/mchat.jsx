@@ -4,6 +4,7 @@
 // The card is the phone's own build of the desktop chart: a grey shell (#ededed, 8px corners) holding the paper surface
 // (7px corners) inset 1px, so the surface's rounded bottom sits over the footer; the footer has the stacked inner shadows.
 // Every chart answers your thumb: press and drag to read any day or tick, let go on it and "Ask ›" hands that reading to North.
+import { dayAgenda } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
@@ -157,7 +158,7 @@ function Card({ k, c, onAsk, onAct, onExpand, topic }) {
 
 // the star pins the chart to Home (it fills, and says so)
 function PinBtn({ title }) { const [on, setOn] = useState(false);
-  return <motion.button type="button" aria-label={on ? "Unpin from Home" : "Pin to Home"} aria-pressed={on} className={on ? "is-on" : ""} whileTap={{ scale: 0.88 }} onClick={() => { setOn(!on); toast(on ? "Taken off Home" : "Pinned to Home"); }}><Star /></motion.button>; }
+  return <motion.button type="button" aria-label={on ? "Unpin from Dashboard" : "Pin to Dashboard"} aria-pressed={on} className={on ? "is-on" : ""} whileTap={{ scale: 0.88 }} onClick={() => { setOn(!on); toast(on ? "Taken off Dashboard" : "Pinned to Dashboard"); }}><Star /></motion.button>; }
 // a card's footer: Export (a real CSV), Share (the phone's own sheet), Google Chat (where to post it), Watch
 // the footer: the one action, then export / share / Google Chat / watch. The same footer pins to the bottom of the full view.
 function Foot({ k, c, onAct, onAsk, topic, className = "nmc-foot" }) {
@@ -469,6 +470,14 @@ const useDone = () => { const [, t] = useState(0); useEffect(() => { const f = (
 const decideText = () => { const D = DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]), first = D[0], A = (typeof window !== "undefined" && window.__northAgents) || {}, run = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale).length;
   if (!first) return `Nothing’s waiting on you. You’ve made every call today.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`;
   return `${D.length} call${D.length > 1 ? "s are" : " is"} waiting on you. I’d start with ${nameOf(first.who)}’s: ${first.t.charAt(0).toLowerCase() + first.t.slice(1)}. ${first.stake.replace(/ \(sample\)/, "")}.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`; };
+// "What do I need to do today?": the day as a list, in the order you'd take it: the calls waiting on you, then the meetings
+// still ahead (the agenda count says what each wants from you). The call cards sit under it to act on
+const todayList = () => {
+  const D = DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]).length, day = dayAgenda(0).items.filter((e) => !e.past);
+  const calls = D ? `${D === 1 ? "One call" : `${["", "", "Two", "Three", "Four", "Five"][D] || D} calls`} to make, the cards below` : "No calls waiting on you";
+  return { t: day.length ? `${calls}, then ${day.length} meeting${day.length > 1 ? "s" : ""}:` : `${calls}. Your meetings are done for today.`,
+    list: day.slice(0, 4).map((e) => [`${e.at} · ${e.t}`, e.agenda.length ? `${e.agenda.length} on the agenda` : e.type]) };
+};
 const Arrow = () => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" /></svg>;
 export function Calls({ onOpen }) {
   const done = useDone();
@@ -616,14 +625,15 @@ function Moving() {
 // the stack's cards, one style for all of them (the front card's: 16/22 Medium, navy); each is a question you can start a chat with
 const HOME_ROWS = () => {
   const A = (typeof window !== "undefined" && window.__northAgents) || {}, orin = (A.jobs ? A.jobs() : []).filter((j) => j.ag === "orin" && j.st === "run" && !j.arch && !j.scale).length;
+  // three things, the first always your day's list (what to do today, not a count of decisions); then the number and the agents
   return [
-    (() => { const n = DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]).length; return { k: "need", ico: n ? "need" : "clear", l: n ? `Waiting on ${n} decision${n > 1 ? "s" : ""} from you` : "Nothing needs you today", q: "What do I need to do?" }; })(),
-    { k: "felix", ico: "up", l: "Felix ARR is at $12.99M", spark: "M0 14 L12 12 L24 11 L36 9 L48 6 L60 3", q: "How is Felix ARR doing?" },
+    { k: "need", ico: "list", l: "What do I need to do today?", q: "What do I need to do today?" },
     { k: "arr", ico: "up", l: "Total ARR is at $35.75M", q: "Where does ARR land this year?" },
     { k: "orin", face: "orin", l: `Orin has ${orin || 4} jobs running`, q: "What is Orin working on?" },
-    { k: "win", ico: "up", l: "Expansion win rate is 31.9%", spark: "M0 13 L10 9 L18 11 L28 6 L38 8 L48 4 L60 5", q: "How is the expansion win rate?" },
   ]; };
-const RowIco = ({ k }) => k === "clear"
+const RowIco = ({ k }) => k === "list"
+  ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#093555" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4.5h7.5M6 8h7.5M6 11.5h7.5" /><path d="m2.5 4.5.7.7 1.3-1.4M2.5 8h1.8M2.5 11.5h1.8" /></svg>
+  : k === "clear"
   ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5 6.5 12 13 4.5" /></svg>
   : k === "need"
   ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#b1042f" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5h3l1 1.5h2l1-1.5h3M3.5 10.5 5 4.5h6l1.5 6v2.5h-9Z" /></svg>
@@ -673,7 +683,7 @@ const MAKE = /\b(make|build|create|draw)\b.{0,24}\bchart\b|\bchart (of|for)\b/i;
 const QS = [
   { q: "What should it show?", say: "Booked ARR against pace", opts: [["Booked ARR against pace", "$130.2K of a $573.8K pace, October so far"], ["Demos held, before and after Oct 14", "26 before the move, 11 since"], ["Deals closed by rep", "Sam, Leo and Ava, October"]] },
   { q: "Over what stretch?", say: "October, day by day", opts: [["October, day by day", "Oct 1 to today"], ["Since the move, day by day", "Oct 14 to today"], ["This quarter, week by week", "Four weeks so far"]] },
-  { q: "Where should it go?", say: "Orin’s Monday sync doc", opts: [["Orin’s Monday sync doc", "Under Outbound, for Monday"], ["Here in this chat", "Just for you"], ["Pinned to Home", "Beside your charts"]] },
+  { q: "Where should it go?", say: "Orin’s Monday sync doc", opts: [["Orin’s Monday sync doc", "Under Outbound, for Monday"], ["Here in this chat", "Just for you"], ["Pinned to Dashboard", "Beside your charts"]] },
 ];
 const BUILD_STEPS = [["Read", "HubSpot · Outbound lane, October so far"], ["Compared", "October to the $573.8K pace"], ["Chose", "day-by-day bars, so the Oct 14 drop shows"], ["Drew", "October, Oct 1 to today", true], ["Marking", "Oct 14, when two SDRs moved to inbound", true, "Marked"]];
 const STEP_EVERY = 900;
@@ -987,6 +997,7 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine }) 
   if (m.decide) return (
     <div className="nmc-north">
       <motion.p className="nmc-ans" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>{m.t}</motion.p>
+      {m.list && m.list.length > 0 && <ol className="nmc-today">{m.list.map(([b, sm], i) => <motion.li key={b} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.34, ease: EASE, delay: 0.08 + i * 0.05 }}><b>{b}</b><small>{sm}</small></motion.li>)}</ol>}
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Calls onOpen={onOpen} /></motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}><Moving /></motion.div>
     </div>);
@@ -1118,8 +1129,9 @@ export function MChat({ seed, onMenu, onNew, framed, onOpenChat }) {
     if (ids.length && !about) { AT.used = true; runAgents(ids, q0, conv); return; }
     if (!about && /need|waiting|decision|calls?\b|what do i (need|have) to do|to do\b/i.test(q) && !/take/i.test(q)) {
       const id = ++SEQ; setTxt(""); setBusy(true);
-      setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: "Calls waiting on you" }, { id: id + 0.5, working: ["Reading what’s waiting on you", "Ranking by what it’s worth by Dec 31"] }]);
-      setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, decide: true, t: decideText() }]); setBusy(false); }, 1600);
+      setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: /today|my list|my day/i.test(q0) ? "Today" : "Calls waiting on you" }, { id: id + 0.5, working: /today|my list|my day/i.test(q0) ? ["Reading your calendar", "Reading what’s waiting on you"] : ["Reading what’s waiting on you", "Ranking by what it’s worth by Dec 31"] }]);
+      const day = /today|my list|my day|what do i (need|have) to do/i.test(q0);
+      setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), day ? { id: id + 0.7, decide: true, ...todayList() } : { id: id + 0.7, decide: true, t: decideText() }]); setBusy(false); }, 1600);
       return;
     }
     // desktop's answering (chat.jsx): the script answers what it knows, with its chart (every kind, not just the phone's

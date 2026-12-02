@@ -312,7 +312,7 @@ export function ArrPage({ M, focus, numbers, onBack }) {
   return (
     <div className="ch dept am">
       {/* opened from Home's chart, it can fold back into it: the same mark as the chart's expand, pointing in (Esc too) */}
-      {onBack && <button type="button" className="ibtn am-back" aria-label="Back to Home" title="Back to Home (Esc)" onClick={onBack}>
+      {onBack && <button type="button" className="ibtn am-back" aria-label="Back to Dashboard" title="Back to Dashboard (Esc)" onClick={onBack}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" /></svg></button>}
       <header className="am-head">
         <h1>ARR movement</h1>

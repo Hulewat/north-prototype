@@ -7971,6 +7971,53 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 /* the loader, big, beside the dials while you tune it */
 .ld-spec { position: fixed; z-index: 2147483000; right: 340px; bottom: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; width: 200px; height: 220px; border-radius: 12px; background: var(--paper); box-shadow: inset 0 0 0 0.5px var(--edge); color: var(--navy); }
 .ld-spec button { height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); font: inherit; font-size: 12px; font-weight: 500; color: var(--navy); cursor: pointer; }
+/* ---- North Mobile · Your Day (mday.jsx) and the Dashboard's title. Work's page: 20 gutters, the big title, hairline rows */
+.mdash-head { padding-top: 12px; }
+.mday-head p { margin: 0; font-size: 14px; line-height: 20px; color: #8a8a8a; }
+.mday .mhm-h { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.mday .mhm-h p { margin: 0; }
+/* what's moving: one line into Work */
+.mday-moving { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 0; border: 0; border-top: .5px solid #e6e4e1; border-bottom: .5px solid #e6e4e1; background: none; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mday-moving:active { opacity: .6; }
+.mday-moving > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mday-moving b { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.mday-moving small { font-size: 13px; line-height: 18px; color: #8a8a8a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mday-faces { display: flex; flex: none; } .mday-faces > * + * { margin-left: -6px; }
+.mday-faces .dh-ph { border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 1.5px #fefbf9; }
+/* a meeting: the time in its own column, then what it is */
+.mday .mday-rr { grid-template-columns: 64px minmax(0, 1fr); min-height: 64px; }
+.mday .mday-r + .mday-r::before { left: 78px; }
+.mday-at { display: flex; flex-direction: column; padding-top: 1px; font-variant-numeric: tabular-nums; }
+.mday-at b { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--navy); }
+.mday-at small { font-size: 12px; line-height: 16px; color: #8a8a8a; }
+.mday-dot { display: inline-block; width: 8px; height: 8px; margin: 0 8px 1px 0; border-radius: 50%; vertical-align: middle; }
+.mday .mwk-t small.is-next { color: var(--navy); }
+.mday-rr.is-past .mday-at b, .mday-rr.is-past .mwk-t b { color: #8a8a8a; font-weight: 400; }
+.mday-rr.is-past .mday-dot { opacity: .45; }
+.mday-ag { margin: 0; padding: 0 0 16px 78px; list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.mday-ag li { display: flex; gap: 10px; align-items: flex-start; }
+.mday-ag li > :first-child { flex: none; margin-top: 1px; }
+.mday-ag li .dh-ph { border-radius: 50%; background-size: cover; background-position: center; }
+.mday-ag span { display: flex; flex-direction: column; min-width: 0; }
+.mday-ag b { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.mday-ag small { font-size: 13px; line-height: 18px; color: #545454; }
+/* the Dashboard is one surface: no header band and no band edge under its title, the page's paper all the way down */
+.content:has(.dash-head)::before { display: none; }
+/* ---- Ask North, the page you land on (desktop): the question, the ask, three rows under it; one surface, centred, nothing else */
+.content:has(.askp)::before { display: none; }
+.askp { min-height: calc(100vh - 120px); max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; justify-content: center; padding-bottom: 8vh; }
+.askp h1 { margin: 0 0 24px; font-size: 36px; line-height: 44px; font-weight: 600; letter-spacing: -0.015em; color: var(--navy); text-align: center; }
+.askp-bar .ask-slot { width: 100%; }
+.askp-l { margin: 20px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.askp-l li + li { border-top: .5px solid rgba(9,53,85,.1); }
+.askp-r { position: relative; width: 100%; display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 14px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; color: var(--navy); cursor: pointer; }
+.askp-r > :not(.nav-hover) { position: relative; }
+.askp-i { flex: none; width: 20px; height: 20px; display: grid; place-items: center; }
+.askp-t { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; }
+.askp-t b { font-size: 15px; line-height: 20px; font-weight: 500; }
+.askp-t small { font-size: 13px; line-height: 18px; color: #8a8a8a; }
+.askp-go { flex: none; color: #8a8a8a; opacity: 0; transform: translateX(-4px); transition: opacity .2s, transform .2s; }
+.askp-r:hover .askp-go { opacity: 1; transform: none; }
 /* ---- demo fixes (Dec 2 audit) ---- */
 .nmc-you { flex-direction: column; align-items: flex-end; }
 .nmc-you .nmc-sent { display: block; margin-top: 6px; text-align: right; font-size: 12px; line-height: 16px; color: #8a8a8a; }
@@ -8013,5 +8060,10 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .nmc-sheet-f button { height: 48px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--navy); cursor: pointer; text-align: left; }
 .nmc-sheet-f button:disabled { color: #9aa4ab; cursor: default; }
 .nmc-sheet-f button.is-quiet { font-weight: 500; color: #8a8a8a; }
+/* "What do I need to do today?" — the day as a numbered list, quiet numerals, one line each */
+.nmc-today{list-style:none;margin:10px 0 14px;padding:0;counter-reset:t;display:grid;gap:12px}
+.nmc-today li{counter-increment:t;display:grid;grid-template-columns:20px 1fr;column-gap:8px;font-size:15px;line-height:1.35;color:#093555}
+.nmc-today li::before{content:counter(t);grid-row:span 2;font-size:13px;color:rgba(9,53,85,.45);font-variant-numeric:tabular-nums;padding-top:1px}
+.nmc-today b{font-weight:500}.nmc-today small{font-size:13px;color:rgba(9,53,85,.6)}
 </style>
 <div id="root"></div>

@@ -889,7 +889,7 @@ export function CompanyHealth({ M, scrollRef, replay, Tile, metrics, go = () => 
         <Heatmap M={M} P={P} open={openSq} setOpen={setOpenSq} go={go} link={link} setLink={setLink} />
       </section>
       <section aria-labelledby="sb-h" className="ch-sb">
-        <div className="ch-sec-h"><h3 id="sb-h">Company scoreboard</h3><span className="ch-pin-hint">☆ pins a chart to Home</span></div>
+        <div className="ch-sec-h"><h3 id="sb-h">Company scoreboard</h3><span className="ch-pin-hint">☆ pins a chart to the Dashboard</span></div>
         <ScoreMetrics Tile={Tile} metrics={metrics} M={M} P={P} E={E} />
       </section>
       <Talk M={M} P={P} go={go} link={link} setLink={setLink} />

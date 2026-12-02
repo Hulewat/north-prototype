@@ -6,7 +6,7 @@ import { FileHost, FILE_OF, Preview, SlideThumb, showFile } from "./files.jsx";
 import { DocCover } from "./covers.jsx";
 import { WorkPage } from "./work.jsx";
 import { CAMPAIGN, useCampaignDash, setCampaign } from "./campaign.jsx";
-import { AGENTS as AG_N, SelIn } from "./agents.jsx";
+import { AGENTS as AG_N, SelIn, AgentMark } from "./agents.jsx";
 import { PEOPLE as TP } from "./team-talk.js";
 import { createRoot } from "react-dom/client";
 import { MobileApp, PhoneStage } from "./mobile.jsx";
@@ -94,6 +94,7 @@ const I = {
   pulse: <path d="M2 8H4.5L6 4.5L8.5 11.5L10 8H14" />,
   trend: <><path d="M2.5 11.5L6 8L8.5 10.5L13.5 5.5" /><path d="M10.5 5.5H13.5V8.5" /></>,
   home: <><path d="M3 7L8 3L13 7V13H3V7Z" /><path d="M6.5 13V9.5H9.5V13" /></>,
+  dash: <><rect x="2.5" y="2.5" width="4.75" height="6" rx="1.2" /><rect x="8.75" y="2.5" width="4.75" height="3.5" rx="1.2" /><rect x="2.5" y="10" width="4.75" height="3.5" rx="1.2" /><rect x="8.75" y="7.5" width="4.75" height="6" rx="1.2" /></>,
   agents: <><circle cx="5" cy="5.5" r="2.1" /><circle cx="11" cy="5.5" r="2.1" /><circle cx="8" cy="11" r="2.1" /></>,
   book: <><path d="M2.5 3.5H6C7.1 3.5 8 4.4 8 5.5V13C8 12.2 7.3 11.5 6.5 11.5H2.5V3.5Z" /><path d="M13.5 3.5H10C8.9 3.5 8 4.4 8 5.5V13C8 12.2 8.7 11.5 9.5 11.5H13.5V3.5Z" /></>,
   plus: <><path d="M8 3V13" /><path d="M3 8H13" /></>,
@@ -216,7 +217,7 @@ function LoaderSpecimen({ on }) {
 // the Sales home), Meetings and Initiatives (nothing behind them yet; they come back when they do), and "View as…" (the
 // account row at the bottom does it).
 const NAV = [
-  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "⌘K" }, { k: "home", label: "Home", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "agents", label: "Agents", route: "agents" }, { k: "cal", label: "Meetings", route: "meetings" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
+  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "⌘K", route: "ask" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "book", label: "Work", route: "files" }, { k: "agents", label: "Agents", route: "agents" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
   { title: "Teams", ico: "depts", collapsed: true, items: [{ dot: "#744ccb", label: "Sales", score: 75, route: "dept:Sales" }, { dot: "#257985", label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: "#744ccb", label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: "#257985", label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: "#8a8a8a", label: "RevOps", route: "dept:RevOps" }, { dot: "#257985", label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
 ];
 // a rounded pill that opens sideways out of the cursor point; corners stay round the whole way
@@ -275,7 +276,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, watchN: watchN0 = 0,
   useEffect(() => { if (page && page.startsWith("dept:")) setOpen((o) => ({ ...o, 1: true })); }, [page]);
   const [fly, setFly] = useState(null); // rail: a section's items fly out beside its icon
   const flyT = useRef(null);
-  const row = (it00, key) => { const it0 = it00.samOnly && who !== "sam" ? { ...it00, route: undefined } : it00; const it = { ...it0, active: !!it0.route && it0.route === page, ...(it0.label === "Meetings" && syncN ? { count: syncN } : {}), ...(it0.watch ? { watchN } : {}) }; return (
+  const row = (it00, key) => { const it0 = it00.samOnly && who !== "sam" ? { ...it00, route: undefined } : it00; const it = { ...it0, active: !!it0.route && it0.route === page, ...(it0.label === "Your Day" && syncN ? { count: syncN } : {}), ...(it0.watch ? { watchN } : {}) }; return (
     <li key={key} className={`nav-row${it.active ? " is-active" : ""}${it.k === "orb" ? " is-ask" : ""}${it.watch ? " is-watch" : ""}`} onClick={() => (it.go ? it.go() : it.route ? onNav(it.route) : it.k === "orb" && onAsk && onAsk(""))}
       {...(it.watch && onWatch ? { onPointerLeave: () => onWatch(null) } : it.route === "files" ? { onPointerLeave: () => dispatchEvent(new Event("north:ready-leave")) } : {})}
       onPointerEnter={(e) => { if (it.watch && onWatch) onWatch(e.currentTarget.getBoundingClientRect());
@@ -302,7 +303,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, watchN: watchN0 = 0,
     <motion.aside className="side" style={{ opacity: intro.frame.current.opacity, "--nm-sweep": `${M.hover.askShimmer}s`, "--nl-push": `${M.hover.nlPush}px`, "--nl-stag": `${M.hover.nlStagger}ms`, "--nl-dur": `${M.hover.nlDur}ms` }} onPointerLeave={() => setHover(null)}>
       <div className="side-head">
         {/* the mark and the name take you Home, from anywhere */}
-        <button type="button" className="side-home" aria-label="Home" onClick={() => onNav("home")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
+        <button type="button" className="side-home" aria-label="Ask North" onClick={() => onNav("ask")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
         <button className="ibtn" aria-label="Search"><Icon k="search" size={18} color={C.navy} sw={1.25} /></button>
         <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; r.toggle(r.contains("chat-dock") || r.contains("chat-full") ? "side-open" : "side-rail"); window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
       </div>
@@ -658,7 +659,7 @@ const ARR_TILES = (() => {
   const ends = A.end.slice(4, 10), left = A.end[11] - A.end[9];
   const mid = arrData("mid", "2026"), small = arrData("small", "2026");
   const pctOf = (a, t) => `${((a / t) * 100).toFixed(1)}%`;
-  const base = { text: C.navy, fill: C.navyFill, mark: null, owner: "Rick", linked: "Close $40M ending ARR", keepLinked: true, secondary: "Pin to Home" };
+  const base = { text: C.navy, fill: C.navyFill, mark: null, owner: "Rick", linked: "Close $40M ending ARR", keepLinked: true, secondary: "Pin to Dashboard" };
   return {
     "arr-oct": { ...base, id: "arr-oct", act: { l: `Close the last ${mo(OCT_TARGET - A.end[9])} with Orin`, q: `@Orin October is at ${$M(A.end[9])}, ${mo(OCT_TARGET - A.end[9])} short of the ${$M(OCT_TARGET)} target. What closes it by Oct 31?` }, label: "October to date", value: $M(A.end[9]), f: A.end[9] / OCT_TARGET, foot: `of the ${$M(OCT_TARGET)} October target`, pct: `${Math.round((A.end[9] / OCT_TARGET) * 100)}%`, hover: `${mo(OCT_TARGET - A.end[9])} to the October target`,
       desc: "Ending ARR so far this month, all accounts. September is the latest close; October moves all day until it closes.",
@@ -697,43 +698,43 @@ ARR_TILES["arr-move"] = { ...ARR_TILES["arr-dec"], id: "arr-move", label: "ARR m
 const CH_METRICS = [
   { id: "ch-total", label: "Total ARR", value: "$35.75M", text: C.navy, fill: C.navyFill, foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
     desc: "The yearly revenue all current customers are paying us right now.", owner: "Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]],
-    openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", moversTitle: "Biggest movers this month", movers: MOVERS_ARR, secondary: "Pin to Home",
+    openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", moversTitle: "Biggest movers this month", movers: MOVERS_ARR, secondary: "Pin to Dashboard",
     series: { vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [25, 30, 35], fmt: (v) => `$${v}M`, valFmt: $M, tgt: 36, tLabel: "Target $36.00M", start: 34.15, now: 35.75, plo: 34, phi: 36.4, pticks: [34, 35, 36], pfmt: $Mf,
       segs: [["Medium+", 31.1, "87.0%"], ["Ind & Small", 4.65, "13.0%"], ["Unknown team size", 0, "0.0%"]], tot: 35.75 } },
   { id: "ch-net", label: "Net new ARR", value: "$1.60M", text: C.navy, fill: C.navyFill, foot: "pace $1.78M of $1.87M", pct: "86%", hover: "$180K behind pace",
     desc: "New ARR booked this month minus ARR lost to churn and downgrades, across every business line.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"], ["kind", "By kind"]],
-    openFoot: "October to date · pace $1.78M of the $1.87M target", openPct: "86%", linked: "None yet", moversTitle: "Biggest movers this month", movers: MOVERS_ARR, secondary: "Pin to Home",
+    openFoot: "October to date · pace $1.78M of the $1.87M target", openPct: "86%", linked: "None yet", moversTitle: "Biggest movers this month", movers: MOVERS_ARR, secondary: "Pin to Dashboard",
     series: { vals: NET_MAYOCT, lo: 0, hi: 2.4, ticks: [0, 1, 2], fmt: (v) => (v === 0 ? "$0" : `$${v}M`), valFmt: $M, tgt: 1.87, tLabel: "Target $1.87M", start: 0, now: 1.6, plo: 0, phi: 2.1, pticks: [0, 1, 2], pfmt: $Mf,
       segs: [["Medium+", 1.39, "86.9%"], ["Ind & Small", 0.21, "13.1%"], ["Unknown team size", 0, "0.0%"]], tot: 1.6,
       kind: NET_KIND } },
   { id: "ch-nrr", label: "NRR", value: "99.9%", text: C.navy, fill: C.navyFill, foot: "target 100.0%", pct: "100%", hover: "0.1 pts to target",
     desc: "Of the revenue we had from existing customers a year ago, how much we have from them now, including growth.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
-    openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", moversTitle: "Moved NRR most this month", secondary: "Pin to Home",
+    openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", moversTitle: "Moved NRR most this month", secondary: "Pin to Dashboard",
     movers: [["Northwind", "Expanded 18%", "+0.4 pts", C.navy, C.navyFill], ["Initech", "Expanded 9%", "+0.2 pts", C.navy, C.navyFill], ["Hooli", "Downgraded 12%", "−0.3 pts", C.alert, C.coral], ["Globex", "Churned", "−0.6 pts", C.alert, C.alert]],
     series: { line: true, vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.5, hi: 101.5, ticks: [99, 100, 101], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 100.0, tLabel: "Target 100.0%" } },
   { id: "ch-grr", label: "GRR", value: "97.7%", text: C.navy, fill: C.navyFill, foot: "pace 97.07% of 96.93%", pct: "101%", hover: "0.77 pts above target",
     desc: "Of the revenue we had from existing customers a year ago, how much we kept, ignoring growth.", owner: "PD / Rick", lenses: [["monthly", "Monthly"]],
-    openFoot: "October to date · target 96.93%", openPct: "101%", linked: "1 linked", moversTitle: "Moved GRR most this month", secondary: "Pin to Home",
+    openFoot: "October to date · target 96.93%", openPct: "101%", linked: "1 linked", moversTitle: "Moved GRR most this month", secondary: "Pin to Dashboard",
     movers: [["Globex", "Churned", "−0.6 pts", C.alert, C.alert], ["Hooli", "Downgraded 12%", "−0.3 pts", C.alert, C.coral], ["Umbrella", "Downgraded 4%", "−0.1 pts", C.alert, C.coral]],
     series: { line: true, vals: [97.2, 97.5, 97.0, 97.4, 97.9, 97.7], lo: 96.5, hi: 98.5, ticks: [97, 98], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 96.93, tLabel: "Target 96.93%" } },
   { id: "ch-felix", label: "Felix ARR", value: "$12.99M", text: C.navy, fill: C.navyFill, foot: "pace $12.99M of $13.06M", pct: "100%", hover: "$70K to the October target",
     desc: "Yearly revenue from customers on Felix.", owner: "Dustin / Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"]],
-    openFoot: "October to date · $12.99M of the $13.06M target", openPct: "99%", linked: "None yet", moversTitle: "Biggest movers this month", secondary: "Pin to Home",
+    openFoot: "October to date · $12.99M of the $13.06M target", openPct: "99%", linked: "None yet", moversTitle: "Biggest movers this month", secondary: "Pin to Dashboard",
     movers: [["Acme Co", "Added Felix", "+$210K", C.navy, C.navyFill], ["Northwind", "Added 3 teams", "+$168K", C.navy, C.navyFill], ["Initech", "Added Felix", "+$94K", C.navy, C.navyFill], ["Umbrella", "Removed 1 team", "−$22K", C.alert, C.alert]],
     series: { vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], lo: 0, hi: 15, ticks: [0, 5, 10, 15], fmt: (v) => (v === 0 ? "$0" : `$${v}M`), valFmt: $M, tgt: 13.06, tLabel: "Target $13.06M", start: 11.55, now: 12.99, plo: 11.5, phi: 13.3, pticks: [12, 13], pfmt: $Mf } },
   { id: "ch-avg", label: "Avg ARR per account", value: "$13.1K", text: C.navy, fill: C.navyFill, foot: "target $12.8K", pct: "102%", hover: "$300 above target",
     desc: "Total ARR divided by paying accounts.", owner: "Rick", lenses: [["monthly", "Monthly"]],
-    openFoot: "October to date · target $12.8K", openPct: "102%", linked: "None yet", moversTitle: "Moved the average most", secondary: "Pin to Home",
+    openFoot: "October to date · target $12.8K", openPct: "102%", linked: "None yet", moversTitle: "Moved the average most", secondary: "Pin to Dashboard",
     movers: [["Northwind", "Expanded", "+$184K", C.navy, C.navyFill], ["Acme Co", "New logo", "+$142K", C.navy, C.navyFill], ["Globex", "Churned", "−$96K", C.alert, C.alert]],
     series: { vals: [12.4, 12.6, 12.7, 12.9, 13.0, 13.1], lo: 11, hi: 13.6, ticks: [11, 12, 13], fmt: (v) => `$${v}K`, valFmt: $K1, tgt: 12.8, tLabel: "Target $12.8K" } },
   { id: "ch-pay", label: "Paying accounts", value: "2,717", text: C.navy, fill: C.navyFill, foot: "target 2,800", pct: "97%", hover: "83 to target",
     desc: "How many customers are paying us today.", owner: "Rick", lenses: [["monthly", "Monthly"]],
-    openFoot: "October to date · target 2,800", openPct: "97%", linked: "None yet", moversTitle: "What moved it this month", secondary: "Pin to Home",
+    openFoot: "October to date · target 2,800", openPct: "97%", linked: "None yet", moversTitle: "What moved it this month", secondary: "Pin to Dashboard",
     movers: [["New logos", "Signed", "+61", C.navy, C.navyFill], ["Reactivated", "Came back", "+3", C.navy, C.navyFill], ["Churned", "Cancelled", "−38", C.alert, C.alert], ["Merged", "Consolidated", "−2", C.alert, C.coral]],
     series: { vals: [2610, 2635, 2660, 2680, 2700, 2717], lo: 2500, hi: 2850, ticks: [2500, 2600, 2700, 2800], fmt: NUM, valFmt: NUM, tgt: 2800, tLabel: "Target 2,800" } },
   { id: "ch-gtm", label: "ARR to GTM comp", value: "31.3x", text: C.navy, fill: C.navyFill, foot: "target 26.0x", pct: "120%", hover: "5.3x above target",
     desc: "ARR booked for every dollar of go-to-market compensation.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
-    openFoot: "October to date · target 26.0x", openPct: "120%", linked: "None yet", moversTitle: "What drives it", secondary: "Pin to Home",
+    openFoot: "October to date · target 26.0x", openPct: "120%", linked: "None yet", moversTitle: "What drives it", secondary: "Pin to Dashboard",
     movers: [["Booked ARR", "October to date", "$1.55M", C.navy, C.navyFill], ["GTM comp", "October", "$49.5K", C.navy, C.purple]],
     series: { line: true, vals: [27.8, 28.9, 29.6, 30.2, 30.8, 31.3], lo: 24, hi: 33, ticks: [25, 28, 31], fmt: (v) => `${v}x`, valFmt: XX, unit: "x", tgt: 26.0, tLabel: "Target 26.0x" } },
 ];
@@ -942,14 +943,14 @@ function pinTile(id) {
   if (GOAL_TILES[id]) return GOAL_TILES[id];
   const k = id === "arr" ? "ch-total" : id;
   const ch = CH_METRICS.find((m) => m.id === k);
-  if (ch) return { ...ch, f: Math.min(1, (parseFloat(ch.pct) || 0) / 100), mark: null, secondary: "Pin to Home", preview: CARDS[CH_METRICS.indexOf(ch)] };
+  if (ch) return { ...ch, f: Math.min(1, (parseFloat(ch.pct) || 0) / 100), mark: null, secondary: "Pin to Dashboard", preview: CARDS[CH_METRICS.indexOf(ch)] };
   const mm = /^(\d+)-(\d+)$/.exec(id); if (!mm) return null;
   const r = +mm[1], c = +mm[2], m = metricFor(r, c), S = m.series;
   if (!S) return null;
   return {
     id, label: m.n.includes(m.lane) || SEAT_OWN(id) ? m.n : `${m.lane} ${/^[A-Z][a-z]/.test(m.n) ? m.n[0].toLowerCase() + m.n.slice(1) : m.n}`, value: m.v, text: C.navy, fill: C.navyFill, f: Math.min(1, (m.p ?? 0) / 100), mark: null,
     foot: m.foot, pct: m.p != null ? m.s : "", pctColor: m.st === "on" ? C.navy : TXT[m.st], hover: m.openFoot,
-    desc: m.desc, owner: m.owner, lenses: [["monthly", "Monthly"]], openFoot: m.openFoot, openPct: m.s, linked: "None yet", secondary: "Pin to Home",
+    desc: m.desc, owner: m.owner, lenses: [["monthly", "Monthly"]], openFoot: m.openFoot, openPct: m.s, linked: "None yet", secondary: "Pin to Dashboard",
     moversTitle: `Rest of the ${m.lane} lane`, movers: m.tiles.filter((_, i) => i !== c).map(([tn, tv, tp]) => [tn, "", tv, C.navy, SC[status(tp)]]),
     preview: { kind: S.line ? "line" : "bars", vals: S.vals, lo: S.lo, hi: S.hi, ticks: S.ticks.filter((t) => t > S.lo) },
     series: { ...S, tgt: m.tgt ?? S.vals[5], tLabel: m.tgt != null ? `${m.kind === "ceiling" ? "Ceiling" : "Target"} ${m.pv.fmt(m.tgt)}` : "" },
@@ -1163,6 +1164,32 @@ function Goals({ M, p, style, who }) {
 const SUGGESTIONS = [["chart", "Build me a custom chart"], ["people", "Convene the AI leadership team"], ["trend", "Simulate a path to $40M"]];
 // a seat's shortcuts are about its own numbers (each one lands on an answer North already has)
 const SEAT_SUGS = { sam: [["trend", "How many new logos do I need by Oct 31?"], ["chart", "Why aren’t my held demos closing?"], ["people", "Where is Sales behind?"]] };
+// ---- Ask North: the page you land on. One question, the ask, and three things under it; the first is always your day's list
+// (what to do today, not a count of decisions). Each row starts that chat. Hover grows out of the cursor, as the sidebar's does
+const AskIco = ({ k }) => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={k === "list" ? C.navy : "#8a8a8a"} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  {k === "list" ? <><path d="M6 4.5h7.5M6 8h7.5M6 11.5h7.5" /><path d="m2.5 4.5.7.7 1.3-1.4M2.5 8h1.8M2.5 11.5h1.8" /></> : <path d="M2.5 11.5 6.5 7.5l2.5 2.5 5-5M11 5h3v3" />}</svg>;
+function AskPage({ M, onAsk, composer }) {
+  const A = (typeof window !== "undefined" && window.__northAgents) || {}, orin = (A.jobs ? A.jobs() : []).filter((j) => j.ag === "orin" && j.st === "run" && !j.arch && !j.scale).length;
+  const rows = [
+    { k: "today", ico: "list", l: "What do I need to do today?", q: "What do I need to do today?" },
+    { k: "arr", ico: "up", l: "Total ARR is at $35.75M", s: "89% of the $40.03M plan", q: "Where does ARR land this year?" },
+    { k: "orin", face: "orin", l: `Orin has ${orin || 4} jobs running`, s: "Nothing stuck", q: "What is Orin working on?" },
+  ];
+  const [hv, setHv] = useState(null), at = useRef({ x: 100, w: 600 });
+  return (
+    <div className="askp">
+      <motion.h1 initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ type: "spring", visualDuration: 0.5, bounce: 0.1 }}>What should we work on?</motion.h1>
+      <motion.div className="askp-bar" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1], delay: 0.08 }}>{composer}</motion.div>
+      <ul className="askp-l">{rows.map((r, i) => <motion.li key={r.k} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.18 + i * 0.05 }}>
+        <button type="button" className={`askp-r${r.k === "today" ? " is-first" : ""}`} onClick={() => onAsk(r.q)}
+          onPointerEnter={(e) => { const b = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - b.left, w: b.width }; setHv(r.k); }} onPointerLeave={() => setHv(null)}>
+          <AnimatePresence>{hv === r.k && <NavHover key="h" o={at.current} t={M.hover.glide} />}</AnimatePresence>
+          <span className="askp-i">{r.face ? <AgentMark id={r.face} size={20} /> : <AskIco k={r.ico} />}</span>
+          <span className="askp-t"><b>{r.l}</b>{r.s && <small>{r.s}</small>}</span>
+          <svg className="askp-go" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 7h9M8 3.5 11.5 7 8 10.5" /></svg>
+        </button></motion.li>)}</ul>
+    </div>);
+}
 function Suggestions({ onPick, onPast, who }) {
   const icon = {
     chart: <path d="M3 2.5v11h12M6 10.5v-3M9 10.5v-6M12 10.5v-4" />,
@@ -1291,7 +1318,7 @@ function ArrOverlay({ M, focus, from, onClose, who, intro, onGo }) {
     <motion.div className="fm-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.36 } }} transition={{ duration: 0.36 }} onClick={onClose} />
     <motion.div className="ao" role="dialog" aria-label="ARR movement" style={to} variants={v} custom={from} initial="shut" animate="open" exit="gone" transition={{ clipPath: { duration: 0.56, ease: [0.32, 0.72, 0, 1] } }}>
       <motion.div className="ao-scroll" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}><ArrPage M={M} focus={focus} onBack={onClose} numbers={numbers} /></motion.div>
-      <button type="button" className="ibtn ao-x" aria-label="Back to Home" title="Back to Home (Esc)" onClick={onClose}>
+      <button type="button" className="ibtn ao-x" aria-label="Back to Dashboard" title="Back to Dashboard (Esc)" onClick={onClose}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" /></svg></button>
     </motion.div>
   </>, document.body);
@@ -1687,18 +1714,19 @@ function useDialSpotlight() {
 
 // routes ↔ hashes (plain ASCII slugs so the artifact link carries them)
 const DEPT_SLUGS = { Marketing: "marketing", Sales: "sales", Onboarding: "onboarding", "Customer Value": "customer-value", RevOps: "revops", "Product & Eng": "product-eng" };
-const hashFor = (pg) => pg === "files" ? "#work" : pg === "health" ? "#company-health" : pg === "arr" ? "#arr-movement" : pg === "agents" ? "#agents" : pg === "meetings" ? "#meetings" :  pg.startsWith("metric:") ? "#metric-" + pg.slice(7) : pg.startsWith("dept:") ? "#dept-" + (DEPT_SLUGS[pg.slice(5)] || "sales") : location.pathname + location.search;
+const hashFor = (pg) => pg === "ask" ? location.pathname + location.search : pg === "home" ? "#dashboard" : pg === "files" ? "#work" : pg === "health" ? "#company-health" : pg === "arr" ? "#arr-movement" : pg === "agents" ? "#agents" : pg === "meetings" ? "#your-day" :  pg.startsWith("metric:") ? "#metric-" + pg.slice(7) : pg.startsWith("dept:") ? "#dept-" + (DEPT_SLUGS[pg.slice(5)] || "sales") : location.pathname + location.search;
 function pageFromHash() {
   const h = decodeURIComponent(location.hash.slice(1));
+  if (h === "dashboard") return "home";
   if (h === "work") return "files"; // the same address North Mobile's Work uses, so a window narrowed or widened stays on Work
   if (h === "company-health") return "health";
   if (h === "agents") return "agents";
-  if (h === "meetings") return "meetings";
+  if (h === "meetings" || h === "your-day") return "meetings"; // Your Day (was Meetings): old links still land
   if (h === "arr-movement") return "arr";
   if (/^metric-\d+-\d+$/.test(h)) { const [r, c] = h.slice(7).split("-").map(Number); if (LANES[r] && LANES[r][3][c]) return `metric:${r}-${c}`; }
   if (h.startsWith("dept-")) return "health";
   if (false) { const sl = h.slice(5).toLowerCase(); const d = Object.keys(DEPT_SLUGS).find((k) => DEPT_SLUGS[k] === sl || k.toLowerCase() === sl); return d ? "dept:" + d : "health"; }
-  return "home";
+  return h ? "home" : "ask"; // nothing in the address: you land on Ask North
 }
 
 // if one part of a page ever fails to draw, show a quiet note in its place instead of blanking the app
@@ -1932,6 +1960,31 @@ function App() {
     };
   };
 
+  // the day's header (the living texture, the greeting, the ask, and what needs you with what's in progress), built once:
+  // Your Day carries it. A goal named in it opens on the Dashboard, where the goals are
+  const dayHead = () => (<>
+            <HeadStay on={false}>
+            <motion.div className="hw-wrap" style={sec(intro.heading)}><HomeWork onAsk={(t) => talkNorth(t)} /></motion.div>
+            <div className="fold fold-hello"><div><motion.div className="hello" style={sec(intro.heading)}>
+              {/* In progress, opened, takes the header: its name where the greeting was, and the way back on the buttons' edge */}
+              <AnimatePresence mode="popLayout" initial={false}>{ipOn && who === "seth"
+                ? <motion.div key="ip" className="hello-ip" initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>
+                    <h1>In Progress</h1>
+                    <motion.button type="button" className="rt-b hello-close" title="Close (Esc)" whileTap={{ scale: 0.97 }} onClick={() => setIP(false)}>Close</motion.button></motion.div>
+                : <motion.h1 key="hi" initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>Good Morning {(PEOPLE.find((p) => p.id === who) || PEOPLE[0]).greet}</motion.h1>}</AnimatePresence>
+            </motion.div></div></div>
+            {/* the same chat as the column: while the chat is open, Home's ask field folds away */}
+            <div className="home-ask"><div>
+            <motion.div ref={slotRef} className="ask-slot" style={sec(intro.composer)}><Composer M={M} ask={ask} /></motion.div>
+            {/* under the ask: just the shortcuts (watched-topic updates live in the sidebar's Watching, not here) */}
+            {/* leadership's header is the ask and what needs her: no shortcut chips */}
+            {who !== "seth" && <motion.div style={sec(intro.composer)}><Suggestions who={who} onPick={(t) => talkNorth(t)} onPast={() => talkNorth("")} /></motion.div>}
+            </div></div>
+            {/* leadership: what needs her sits in the header, under the ask, with its actions, and pushes the page down */}
+            {who === "seth" && <motion.div className="nd-wrap" ref={ndRef} style={sec(intro.composer)}><NeedsYou onGoal={(id) => { goto("home", "home"); setGoalOpen(id); setTimeout(() => goalRef.current && goalRef.current.scrollIntoView({ behavior: "smooth", block: "center" }), 700); }} /><Moving /></motion.div>}
+            </HeadStay>
+            <BandSizer />
+  </>);
   return (
     <MotionCtx.Provider value={ctx}><ActionsCtx.Provider value={actionsValue}>
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
@@ -1961,7 +2014,7 @@ function App() {
               transition={toMotion(M.composer.navFade)} style={{ pointerEvents: inNav ? "auto" : "none" }}>
               <Composer M={M} ask={ask} docked />
             </motion.div>} />
-          <motion.div className="scroll" layoutScroll ref={scrollRef} onScroll={onScroll}><motion.div style={{ "--band-o": bandO }} className={`content${cp !== "home" ? " ch-page" : ""}${cp === "health" ? " ch-health" : ""}${cp === "arr" ? " ch-open" : ""}${page !== cp ? " is-swap" : settle ? " is-settle" : ""}`}>
+          <motion.div className="scroll" layoutScroll ref={scrollRef} onScroll={onScroll}><motion.div style={{ "--band-o": bandO }} className={`content${!(cp === "meetings" || (cp === "home" && who === "sam")) ? " ch-page" : ""}${cp === "health" ? " ch-health" : ""}${cp === "arr" ? " ch-open" : ""}${page !== cp ? " is-swap" : settle ? " is-settle" : ""}`}>
             <AnimatePresence mode="wait" initial={false} onExitComplete={() => { if (scrollRef.current) scrollRef.current.scrollTop = pendingTop.current; showChrome(); }}>
             {/* the old page leaves first (nothing renders while the chrome is still the old page's); the new one mounts only once its
                 chrome is in place, so nothing on it is ever laid out twice: no tab pill sliding up, no rows jumping into place */}
@@ -1978,9 +2031,13 @@ function App() {
                 <Safe k={page}><ArrPage M={M} focus={arrFocus} onBack={arrFrom ? () => { setArrFrom(null); goto("home", "home"); setTimeout(() => { const h = document.querySelector(".k-hero"); h && h.scrollIntoView({ block: "center", behavior: "smooth" }); }, 450); } : undefined}
                   numbers={<motion.div className="top is-sam is-arr" ref={regionRef} initial={false} animate={{ height: openId && openId.startsWith("arr-") ? ARR_OPEN_H : "auto" }} transition={openId && openId.startsWith("arr-") ? toMotion(M.open.expand) : toMotion(M.open.collapse)}><KeyMetrics M={M} who={who} intro={intro} regionRef={regionRef} tiles={["arr-oct", "arr-left", "arr-dec"]} cols={3} openH={ARR_OPEN_H} label="ARR movement" onGo={(pg) => goto(pg, pg)} openId={openId} onOpen={(id) => setOpenId((o) => (o === id ? null : id))} onClose={() => setOpenId(null)} /></motion.div>} /></Safe>
               </motion.div>
+            ) : page === "ask" ? (
+              <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
+                <Safe k={page}><AskPage M={M} onAsk={(q) => talkNorth(q)} composer={<motion.div ref={slotRef} className="ask-slot"><Composer M={M} ask={ask} /></motion.div>} /></Safe>
+              </motion.div>
             ) : page === "meetings" ? (
               <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
-                <Safe k={page}><MeetingsPage M={M} /></Safe>
+                <Safe k={page}><MeetingsPage M={M} head={dayHead()} ip={ipOn && who === "seth"} /></Safe>
               </motion.div>
             ) : page === "agents" ? (
               <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
@@ -2011,26 +2068,8 @@ function App() {
             </motion.div>
             ) : (
             <motion.div key="home" className={`home-page${ipOn && who === "seth" ? " is-ip" : ""}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
-            <HeadStay on={false}>
-            <motion.div className="hw-wrap" style={sec(intro.heading)}><HomeWork onAsk={(t) => talkNorth(t)} /></motion.div>
-            <div className="fold fold-hello"><div><motion.div className="hello" style={sec(intro.heading)}>
-              {/* In progress, opened, takes the header: its name where the greeting was, and the way back on the buttons' edge */}
-              <AnimatePresence mode="popLayout" initial={false}>{ipOn && who === "seth"
-                ? <motion.div key="ip" className="hello-ip" initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>
-                    <h1>In Progress</h1>
-                    <motion.button type="button" className="rt-b hello-close" title="Close (Esc)" whileTap={{ scale: 0.97 }} onClick={() => setIP(false)}>Close</motion.button></motion.div>
-                : <motion.h1 key="hi" initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>Good Morning {(PEOPLE.find((p) => p.id === who) || PEOPLE[0]).greet}</motion.h1>}</AnimatePresence>
-            </motion.div></div></div>
-            {/* the same chat as the column: while the chat is open, Home's ask field folds away */}
-            <div className="home-ask"><div>
-            <motion.div ref={slotRef} className="ask-slot" style={sec(intro.composer)}><Composer M={M} ask={ask} /></motion.div>
-            {/* under the ask: just the shortcuts (watched-topic updates live in the sidebar's Watching, not here) */}
-            {/* leadership's header is the ask and what needs her: no shortcut chips */}
-            {who !== "seth" && <motion.div style={sec(intro.composer)}><Suggestions who={who} onPick={(t) => talkNorth(t)} onPast={() => talkNorth("")} /></motion.div>}
-            </div></div>
-            {/* leadership: what needs her sits in the header, under the ask, with its actions, and pushes the page down */}
-            {who === "seth" && <motion.div className="nd-wrap" ref={ndRef} style={sec(intro.composer)}><NeedsYou onGoal={(id) => { setGoalOpen(id); goalRef.current && goalRef.current.scrollIntoView({ behavior: "smooth", block: "center" }); }} /><Moving /></motion.div>}
-            </HeadStay>
+            {/* Dashboard: the numbers, under their own title. The greeting, the ask and what needs you live on Your Day now */}
+            <header className="dhp-head dash-head"><div className="hello"><h1>Dashboard</h1></div><p className="dhp-lead">Where the numbers are, and the goals they move.</p></header>
             <BandSizer />
             {who === "seth" ? <div className="lead-body is-flat">
               {/* leadership reads top to bottom: where the numbers are (the tiles, then the year), then each goal with the moves
@@ -2068,7 +2107,7 @@ function App() {
           </motion.div></motion.div>
         </main>
       </div>
-      <Chat M={M} api={chatApi} metrics={[...METRICS, ...CH_METRICS]} pageName={page === "files" ? "Work" : page === "arr" ? "ARR movement" : page === "space:nb" ? "New business" : page.startsWith("dept:") ? page.slice(5) : page === "health" ? "Company Health" : page === "agents" ? "Agents" : page === "meetings" ? "Meetings" : page.startsWith("metric:") ? "this metric" : "Home"} />
+      <Chat M={M} api={chatApi} metrics={[...METRICS, ...CH_METRICS]} pageName={page === "files" ? "Work" : page === "arr" ? "ARR movement" : page === "space:nb" ? "New business" : page.startsWith("dept:") ? page.slice(5) : page === "health" ? "Company Health" : page === "agents" ? "Agents" : page === "meetings" ? "Your Day" : page.startsWith("metric:") ? "this metric" : "Dashboard"} />
       <VoiceLayer onAsk={(t) => talkNorth(t)} />
       {/* closing measures the card again, so the box folds back into where it is now, not where it was */}
       <AnimatePresence custom={arrBack}>{arrOv && <ArrOverlay key="ao" M={M} who={who} intro={intro} onGo={(pg) => { setArrOv(null); goto(pg, pg); }} focus={arrOv.focus} from={arrOv.from} onClose={() => { const el = document.querySelector(".k-hero"), r = el && el.getBoundingClientRect(); setArrBack(r ? { left: r.left, top: r.top, width: r.width, height: r.height } : arrOv.from); setArrOv(null); }} />}</AnimatePresence>

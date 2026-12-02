@@ -41,7 +41,7 @@ const SEED = [
   { id: "premortem", t: "Pre-mortem", agent: "riley", crew: ["riley", "calvin", "orin"], stage: "on", when: "When a deal enters its last 5 days", last: "Coastline Brokers, running now", piece: "rt-premortem",
     about: "How the deal could slip, worked out as if it already had, with an owner on each risk.",
     roles: { riley: "Runs it, owns the forecast", calvin: "Past deals like it", orin: "Who's gone quiet" },
-    whens: ["When a deal enters its last 5 days", "Its last 10 days", "Only deals over $20K"], sees: "On the deal, in its forecast", seeOpts: ["On the deal, in its forecast", "On the deal and on Home"],
+    whens: ["When a deal enters its last 5 days", "Its last 10 days", "Only deals over $20K"], sees: "On the deal, in its forecast", seeOpts: ["On the deal, in its forecast", "On the deal and on the Dashboard"],
     checks: [["Past deals like it that slipped", "calvin"], ["The champion going quiet", "orin"], ["Legal and security pace", "riley"]],
     runs: [["Coastline Brokers", "Today", "Running"], ["Harbor Point Realty", "Oct 19", "1 risk, cleared (sample)"]] },
 ];

@@ -244,9 +244,7 @@ export function MHome({ onAsk, onDecision, onMenu, onNorth }) {
   return (
     <div className="mhm">
       <div className="mhm-s">
-        <section className="mhm-sec">
-          <Calls onOpen={(m, el) => setDec({ k: m.k, from: measure(el, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b") })} />
-        </section>
+        <header className="mwk-head mdash-head"><h1>Dashboard</h1></header>
         <div className="nmc-card mhm-arr" ref={cardRef}>
           <div className="nmc-surf">
             <div className="nmc-head"><h4>ARR movement</h4><span className="nmc-hi"><button type="button" aria-label="Open full screen" onClick={open}>
