@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useIsPresent } from "motion/react";
 import { C, bezier, clamp, stag, win, toMotion, useReplay, prefersReduced, useGraceHover, setBand } from "./lib.js";
-import { Drop, ACCOUNTS, WHEN } from "./drop.jsx";
+import { Drop, TEAM_SIZES, FELIX, WHEN } from "./drop.jsx";
 import { MonthlyBars, MonthlyLine, PaceLine, GeoCtx, geo, mix } from "./open-charts.jsx";
 import { TipBody } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
@@ -803,12 +803,12 @@ export function PageFilters({ M, scrollRef, style }) {
   // tell the top bar the filters have moved in, so the breadcrumb steps aside for them
   useEffect(() => { const tb = document.querySelector(".topbar"); if (tb) tb.toggleAttribute("data-docked", inNav); }, [inNav]);
   useEffect(() => () => { const tb = document.querySelector(".topbar"); if (tb) tb.removeAttribute("data-docked"); }, []);
-  // three questions, one filter each, side by side: which accounts (segment and team size), Felix or not, and when (grain and window)
-  const [who, setWho] = useState("all"), [felix, setFelix] = useState("all"), [when, setWhen] = useState("oct");
+  // three questions, one filter each, side by side: team size, Felix or not, and when (the product's buckets; conventional periods)
+  const [team, setTeam] = useState("any"), [felix, setFelix] = useState("all"), [when, setWhen] = useState("month");
   const filters = () => (
     <div className="ch-f-l">
-      <Drop value={who} onPick={setWho} options={ACCOUNTS} pick />
-      <Drop value={felix} onPick={setFelix} options={[["all", "All Felix accounts"], ["on", "On Felix"], ["off", "Not on Felix"]]} pick />
+      <Drop value={team} onPick={setTeam} options={TEAM_SIZES} pick />
+      <Drop value={felix} onPick={setFelix} options={FELIX} pick />
       <Drop value={when} onPick={setWhen} options={WHEN} pick />
     </div>
   );

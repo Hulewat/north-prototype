@@ -6,13 +6,16 @@ import { C } from "./lib.js";
 
 const CHECK = <svg className="dd-ck" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={C.navy} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 6.3 5 8.7l4.5-5.2" /></svg>;
 // team size: the accounts' team size (agents on the brokerage team), the same options on every page that filters by it
-export const TEAM_SIZES = [["any", "Any team size"], ["solo", "Solo agents"], ["small", "2–10 agents"], ["mid", "11–50 agents"], ["large", "50+ agents"]];
-// who: segment and team size are one question (which accounts), so they're one filter. Each segment carries its team sizes
-// under it, indented. ["-"] is a divider. Ind & Small = up to 10 agents, Medium+ = 11 and up (prototype split; confirm with Fello)
-export const ACCOUNTS = [["all", "All accounts"], ["-"], ["mid", "Medium+"], ["mid-large", "50+ agents", null, 1], ["mid-mid", "11–50 agents", null, 1], ["-"], ["small", "Ind & Small"], ["small-small", "2–10 agents", null, 1], ["small-solo", "Solo agents", null, 1]];
+// team size: the product's own buckets (agents on the brokerage team), the same options on every page that filters by it
+export const TEAM_SIZES = [["any", "Any team size"], ["ind", "Individual Agent"], ["small", "Small Team (2–5)"], ["medium", "Medium Team (6–10)"], ["large", "Large Team (11–20)"], ["mega", "Mega Team (21+)"], ["none", "No size recorded"]];
+// Felix: the product's split (paid or not)
+export const FELIX = [["all", "All Felix accounts"], ["paid", "Felix paid"], ["unpaid", "Felix not paid"]];
+// ARR movement's data is by segment, so there the team sizes sit under their segment (Ind & Small = individual and small
+// teams, Medium+ = medium and up; prototype mapping, confirm with Fello). ["-"] is a divider
+export const ACCOUNTS = [["all", "All accounts"], ["-"], ["small", "Ind & Small"], ["small-ind", "Individual Agent", null, 1], ["small-small", "Small Team (2–5)", null, 1], ["-"], ["mid", "Medium+"], ["mid-medium", "Medium Team (6–10)", null, 1], ["mid-large", "Large Team (11–20)", null, 1], ["mid-mega", "Mega Team (21+)", null, 1]];
 export const segOf = (k) => k.split("-")[0]; // a team size reads its segment's data
-// when: the period and the window are one choice, so one filter. Each line is a window at its own grain
-export const WHEN = [["wk", "This week · live"], ["wk1", "Last week"], ["-"], ["oct", "October · live"], ["sep", "September"], ["aug", "August"], ["-"], ["q4", "Q4 · live"], ["q3", "Q3"], ["-"], ["y26", "2026 · live"]];
+// when: conventional periods, newest first
+export const WHEN = [["week", "This week"], ["month", "This month"], ["lmonth", "Last month"], ["quarter", "This quarter"], ["lquarter", "Last quarter"], ["ytd", "Year to date"]];
 
 export function Drop({ value, options, onPick, label, pick }) {
   const [o, setO] = useState(false), ref = useRef(null), [bs, setBs] = useState({ w: 90, h: 28 });
