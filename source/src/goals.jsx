@@ -302,6 +302,9 @@ export const TAKES = [
 TAKES.forEach((mv) => Object.assign(mv, { why: mv.sit, rec: mv.opts[0], act: mv.opts[0].btn }));
 const STAKE_W = { outbound: 680, hire: 420, bline: 300, onboard: 160 }; // $K to the quarter, or what a missed deadline costs (sample)
 const ALL_MOVES = () => [...GOAL_IDS.flatMap((id) => GOAL_TILES[id].moves), ...TAKES];
+// how many things need you right now: your own (not already handed off and running) and the ones an agent is waiting to take
+// counted the way the list shows them: each of yours, and the agents' offers as the one row they sit in
+export const needsCount = (st) => { const it = needsOf(st); return it.filter((x) => !x.take).length + (it.some((x) => x.take && !st.own[x.id]) ? 1 : 0); };
 export function needsOf(st, keep = new Set()) {
   const out = [];
   Object.values(GOAL_TILES).forEach((m) => [...m.moves, ...(st.mine[m.id] || [])].forEach((mv) => { if (mv.kind && !mv.state && !st.gone[mv.k] && (!st.own[mv.k] || keep.has(mv.k) || (st.run && st.run[mv.k] && !st.run[mv.k].landed))) out.push({ id: mv.k, mv, t: mv.t, kind: mv.kind, g: m.short || m.label, goal: m.id, gl: m.label }); }));

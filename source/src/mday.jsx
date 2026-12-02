@@ -5,11 +5,11 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { useWho } from "./seat.js";
-import { Calls, DecisionPage, MenuBtn } from "./mchat.jsx";
+import { Calls, DecisionPage, MenuBtn, useCallsLeft } from "./mchat.jsx";
 import { measure } from "./mmotion.js";
 import { NorthAsk } from "./mhome.jsx";
 import { Face } from "./work.jsx";
-import { dayAgenda, NOW_MIN } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN, dayBrief } from "./meetings.jsx";
 import { useTick } from "./goals.jsx";
 import { AGENTS } from "./agents.jsx";
 
@@ -45,11 +45,12 @@ export function MDay({ onMenu, onAsk, onPage }) {
   const A = (typeof window !== "undefined" && window.__northAgents) || {}, jobs = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale), faces = [...new Set(jobs.map((j) => j.ag))].slice(0, 3);
   const hour = Math.floor(NOW_MIN / 60), part = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
   let n = 0;
+  const line = dayBrief(useCallsLeft()); // desktop's title: what needs you, and when you're free
   return (
     <div className="mhm mwk mday">
       <div className="mhm-s mwk-s" ref={scroller}>
         <header className="mwk-head mdash-head mday-head" ref={headRef}>
-          <h1>Your Day</h1>
+          <AnimatePresence mode="popLayout" initial={false}><motion.h1 key={line} initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>{line}</motion.h1></AnimatePresence>
         </header>
         <section className="mhm-sec">
           <header className="mhm-h"><h3>Needs you</h3></header>

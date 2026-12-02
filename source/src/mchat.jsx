@@ -467,6 +467,8 @@ const PFace = ({ id, size = 22 }) => PHOTOS[id] ? <img className="nmc-pf" src={P
 const nameOf = (id) => PNAME[id] || (AGENTS[id] || {}).n || id;
 const DONE = { did: {}, aside: {}, on: new Set() }; // what you've decided, across the thread
 const decided = (k, how) => { if (!DONE[how][k]) DONE[how][k] = true; DONE.on.forEach((f) => f()); };
+// how many calls are still waiting on you (Your Day's title counts them)
+export const useCallsLeft = () => { useDone(); return DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]).length; };
 const useDone = () => { const [, t] = useState(0); useEffect(() => { const f = () => t((v) => v + 1); DONE.on.add(f); return () => DONE.on.delete(f); }, []); return DONE; };
 const decideText = () => { const D = DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]), first = D[0], A = (typeof window !== "undefined" && window.__northAgents) || {}, run = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale).length;
   if (!first) return `Nothing’s waiting on you. You’ve made every call today.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`;

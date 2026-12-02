@@ -21,7 +21,7 @@ import { TuneLayer } from "./tune.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { HomeWork } from "./home-work.jsx";
 import { SamField, NewBusinessSpace } from "./field.jsx";
-import { setOwn, GOAL_TILES, GOAL_IDS, GoalSide, goalOpenH, useGoalStore, goalRw, setGoalRw, RW, NeedsYou, Moving, useIP, setIP, DotSphere } from "./goals.jsx";
+import { setOwn, GOAL_TILES, GOAL_IDS, GoalSide, goalOpenH, useGoalStore, needsCount, goalRw, setGoalRw, RW, NeedsYou, Moving, useIP, setIP, DotSphere } from "./goals.jsx";
 // Messages (talk.jsx) is parked: conversation moves onto the pieces and into North's chat instead of its own page
 import { installHover } from "./hover.js";
 import "./agents-concept.jsx"; // the agents' live work (jobs, steering) that the rest of North reads
@@ -32,7 +32,7 @@ import { ARR, ARR_START, MOVES, MOVE_C, arrData, OCT_TARGET } from "./arr-data.j
 import { ActionsCtx, PinIcon, AskChartIcon, PinButton, AskButton, canon, isStaple, tileOf } from "./actions.jsx";
 import { MetricPage } from "./metric.jsx";
 import { Department, FilesPage } from "./dept.jsx";
-import { MeetingsPage, dayAgenda } from "./meetings.jsx";
+import { MeetingsPage, dayAgenda, dayBrief } from "./meetings.jsx";
 import { MotionCtx, TipBody, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 
 const REDUCED = prefersReduced();
@@ -1974,6 +1974,10 @@ function App() {
     };
   };
 
+  // the day's title: North's one-line read of it, the way a chief of staff would brief you. What needs you, as a count (it's
+  // already the short list, so it stays small), and your meetings as time, not a count: when you're next free
+  const goalSt = useGoalStore();
+  const dayLine = dayBrief(who === "seth" ? needsCount(goalSt) : null);
   // the day's header (the living texture, the greeting, the ask, and what needs you with what's in progress), built once:
   // Your Day carries it. A goal named in it opens on the Dashboard, where the goals are
   const dayHead = () => (<>
@@ -1985,7 +1989,7 @@ function App() {
                 ? <motion.div key="ip" className="hello-ip" initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>
                     <h1>In Progress</h1>
                     <motion.button type="button" className="rt-b hello-close" title="Close (Esc)" whileTap={{ scale: 0.97 }} onClick={() => setIP(false)}>Close</motion.button></motion.div>
-                : <motion.h1 key="hi" initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>Your Day</motion.h1>}</AnimatePresence>
+                : <motion.h1 key={dayLine} className="day-line" initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>{dayLine}</motion.h1>}</AnimatePresence>
             </motion.div></div></div>
             {/* the same chat as the column: while the chat is open, Home's ask field folds away */}
             <div className="home-ask"><div>
