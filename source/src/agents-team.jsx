@@ -182,18 +182,28 @@ const short = (n) => n.replace(/ agent$/i, "").replace(/ and /g, " & ");
 const V = 900, SIDE = 0.06, Y0 = 160;
 const at = (y, i = 3) => 0.05 + (y + Y0) / V + Math.abs(i - 3) * SIDE;
 const ROW_Y = { lead: 18, name: 138, out: 160, box: 178, cell: 136 };
+// who someone is, for the hover: a title only when their name doesn't already say it (Terry: "Real estate expert"; a lead:
+// "Head of Sales", unless it's just their department again), and what they do, in the roster's first sentence
+const first = (d) => (d || "").split(/(?<=\.)\s/)[0];
+function whoIs(o) {
+  const R = rosterFor(o.lead ? o.t.n : o.f.n);
+  if (o.lead) { const t = R && R.t.replace(/ · .*$/, ""); return { title: t && t !== o.t.role ? t : null, does: R ? first(R.d) : "Research, writing, design, compliance and analytics for every team." }; }
+  const named = !/ agent$/i.test(o.f.n);
+  return { title: named && R ? R.t : null, does: R ? first(R.d) : o.f.d };
+}
 function OrgChart({ onTeam }) {
   const rise = (d, dur = 0.55) => ({ initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: dur, ease: EZ, delay: d } });
   const draw = (d, dur, axis = "Y") => ({ initial: { [`scale${axis}`]: 0 }, animate: { [`scale${axis}`]: 1 }, transition: { duration: dur, ease: [0.3, 0.1, 0.3, 1], delay: d } });
   const ref = useRef(null), [open, setOpen] = useState(null), outT = useRef(0);
-  // hover: the thing's own boundary opens out to the side (right, or left past the middle), the agent staying where they
-  // stand, with what the v5 roster says about them beside them: what they do, their skills, their draft owner, when built
-  const SIDE_W = 248;
+  // hover: the thing's own boundary widens to the side (right, or left past the middle); they stay where they stand and
+  // beside them is who they are, in a line: their title if their name doesn't say it, and what they do. The words are laid out
+  // at their final width from the start and the boundary uncovers them, so nothing reflows as it opens
+  const SIDE_W = 220;
   const grow = (e, o, i) => { clearTimeout(outT.current); const r = e.currentTarget.getBoundingClientRect(), c = ref.current.getBoundingClientRect();
     // a lead's spot is as wide as their team's box (the button itself is only as wide as they are)
-    const cw = o.lead ? Math.min(126, e.currentTarget.closest(".oc-col").offsetWidth) : r.width, cl = r.left - c.left + r.width / 2 - cw / 2;
-    const left = i >= 4, from = { left: cl, top: r.top - c.top, width: cw, height: r.height };
-    setOpen({ ...o, left, cw, ch: r.height, from, to: { ...from, left: left ? from.left - SIDE_W : from.left, width: cw + SIDE_W } }); };
+    const cw = o.lead ? Math.min(126, e.currentTarget.closest(".oc-col").offsetWidth) : r.width + 2, cl = r.left - c.left + r.width / 2 - cw / 2;
+    const left = i >= 4, top = r.top - c.top - (o.lead ? 0 : 1), h = r.height + (o.lead ? 0 : 2);
+    setOpen({ ...o, left, cw, ch: h, top, from: { left: cl, width: cw }, to: { left: left ? cl - SIDE_W : cl, width: cw + SIDE_W } }); };
   const shut = () => { clearTimeout(outT.current); outT.current = setTimeout(() => setOpen(null), 60); };
   const keep = () => clearTimeout(outT.current);
   return (
@@ -218,40 +228,32 @@ function OrgChart({ onTeam }) {
               <b className="oc-ln">{t.n}</b>
             </motion.button>
             <motion.i className="oc-v oc-v-out" {...draw(at(ROW_Y.out, i), 0.2)} />
-            {/* the box opens down at the wave's own speed; each agent stands up as the opening reaches them */}
-            <motion.ul className="oc-box" aria-label={`${t.n}'s agents`} initial={{ clipPath: "inset(0 0 100% 0 round 4px)" }} animate={{ clipPath: "inset(0 0 0% 0 round 4px)" }}
-              transition={{ duration: boxH / V, ease: [0.25, 0.1, 0.45, 1], delay: at(ROW_Y.box, i) }}>
-              {subs.map((f, j) => { const key = t.k + f.n + j, o = { key, f, t, h: AG_H[f.k] || AG_H0 };
+            {/* the box builds cell by cell as the wave comes down it: each cell's outline fades in and its agent stands up */}
+            <ul className="oc-box" aria-label={`${t.n}'s agents`}>
+              {subs.map((f, j) => { const key = t.k + f.n + j, o = { key, f, t, h: AG_H[f.k] || AG_H0 }, d = at(ROW_Y.box + j * ROW_Y.cell, i);
                 return (
-                <li key={key}>
+                <motion.li key={key} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.4, ease: "linear", delay: d }}>
                   <motion.button type="button" className={`oc-ag${open && open.key === key ? " is-on" : ""}`} aria-label={`${f.n}: ${f.d}`} onClick={() => toFig(t, f)}
-                    onPointerEnter={(e) => grow(e, o, i)} onPointerLeave={shut} onFocus={(e) => grow(e, o, i)} onBlur={shut} {...rise(at(ROW_Y.box + j * ROW_Y.cell + 50, i))}>
+                    onPointerEnter={(e) => grow(e, o, i)} onPointerLeave={shut} onFocus={(e) => grow(e, o, i)} onBlur={shut} {...rise(d + 0.06, 0.5)}>
                     <Body lk={f.lk || t.k} k={f.k} h={o.h} /><span className="oc-an">{short(f.n)}</span>
                   </motion.button>
-                </li>); })}
-            </motion.ul>
+                </motion.li>); })}
+            </ul>
           </div>); })}
       </div>
-      <AnimatePresence>{open && (() => { const R = rosterFor(open.lead ? open.t.n : open.f.n);
-        const when = R ? (R.st === "Exists" ? "Live today" : `Proposed, built in ${R.ph}`) : null;
+      <AnimatePresence>{open && (() => { const w = whoIs(open);
         return (
-        <motion.div key={open.key} className={`oc-open${open.lead ? " is-lead" : ""}${open.left ? " is-left" : ""}`} style={{ "--tint": TINT[open.t.k], "--cw": `${open.cw}px`, "--ch": `${open.ch}px` }} role="button" tabIndex={-1}
-          initial={{ ...open.from, opacity: open.lead ? 0 : 1 }} animate={{ left: open.to.left, width: open.to.width, opacity: 1 }} exit={{ left: open.from.left, width: open.from.width, opacity: 0, transition: { duration: 0.16, ease: EZ } }}
-          transition={{ type: "spring", visualDuration: 0.3, bounce: 0.06 }}
+        <motion.div key={open.key} className={`oc-open${open.lead ? " is-lead" : ""}${open.left ? " is-left" : ""}`} style={{ top: open.top, "--oh": `${open.ch}px`, "--tint": TINT[open.t.k] }} role="button" tabIndex={-1}
+          initial={{ ...open.from, opacity: open.lead ? 0 : 1 }} animate={{ ...open.to, opacity: 1 }} exit={{ ...open.from, opacity: 0, transition: { duration: 0.18, ease: EZ } }}
+          transition={{ duration: 0.32, ease: EZ }}
           onPointerEnter={keep} onPointerLeave={shut} onClick={() => (open.lead ? onTeam(open.t.k) : toFig(open.t, open.f))}>
-          {/* where they stand, unchanged */}
-          <span className="oc-open-who">
-            {open.lead ? <><span className="oc-floor"><Body lk={open.t.k} k="lead" h={LEAD_H} lead /></span><b className="oc-ln">{open.t.n}</b></>
-              : <><span className="oc-open-fig"><Body lk={open.f.lk || open.t.k} k={open.f.k} h={open.h} /></span><span className="oc-an">{short(open.f.n)}</span></>}
+          <span className="oc-open-in" style={{ width: open.to.width }}>
+            <span className="oc-open-who" style={{ width: open.from.width }}>
+              {open.lead ? <><span className="oc-floor"><Body lk={open.t.k} k="lead" h={LEAD_H} lead /></span><b className="oc-ln">{open.t.n}</b></>
+                : <><Body lk={open.f.lk || open.t.k} k={open.f.k} h={open.h} /><span className="oc-an">{short(open.f.n)}</span></>}
+            </span>
+            <span className="oc-open-t">{w.title && <b>{w.title}</b>}<span>{w.does}</span></span>
           </span>
-          {/* beside them, what they are */}
-          <motion.span className="oc-open-t" initial={{ opacity: 0, x: open.left ? 6 : -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.28, ease: EZ, delay: 0.1 }}>
-            {open.lead && R && <b>{R.t}</b>}{/* an agent's name is already under them; a lead's title isn't */}
-            {(R || !open.lead) && <span className="oc-open-d">{R ? R.d : open.f.d}</span>}
-            {R && R.sk.length > 0 && <span className="oc-open-sk">{R.sk.join(" · ")}</span>}
-            {R && <span className="oc-open-m">{when} · {R.o} (draft owner)</span>}
-            {open.lead && <em>{open.t.subs.length} agents · Open the team<Arrow /></em>}
-          </motion.span>
         </motion.div>); })()}</AnimatePresence>
     </div>);
 }
