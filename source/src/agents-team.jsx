@@ -150,28 +150,38 @@ function Arrow() { return <svg width="12" height="12" viewBox="0 0 12 12" fill="
 
 function useTicker(ms) { const [, f] = useState(0); useEffect(() => { const t = setInterval(() => f((v) => v + 1), ms); return () => clearInterval(t); }, [ms]); }
 
-// ---- the org chart: North at the top, the seven leads under it, each lead's agents hanging under them. A traditional chart:
-// one line down from North to a bar across the leads, a line down into each lead, and a spine down each team with a tick to
-// every agent. It builds top-down (North, the lines, the leads, then the agents), each level on the one before it.
-// A lead opens their team; an agent opens a conversation already addressed to them (as their face does in the photo)
+// ---- the org chart (Seth's Figma, "Org chart" 972:464): North at the top; a line down to a bar across the seven leads, each
+// department named in a glass holder sitting on the bar; each lead standing on one floor under it; a line down from each lead
+// into their team's box: one cell per agent, all the same size, outlined in the team's colour (a tint of their agents' own).
+// Everyone stands at one height (agents 65, leads 106; a few tall ones as Seth set them) with their floor shadow from the art.
+// It builds top down, each level on the one before it. Hovering an agent opens their card out of the box's stroke.
 const EZ = [0.22, 1, 0.36, 1];
-// a character standing: their cutout from the team photo, at one scale for everyone (so they keep their sizes relative to
-// each other), feet on the line. No cutout (not drawn yet): a quiet mark where they'd stand
-const SC_LEAD = 0.15, SC_AG = 0.12;
-function Body({ lk, k, s }) {
+const TINT = { riley: "#c8e1b7", calvin: "#ecc3b2", marco: "#efbccb", penny: "#b2e0ca", dean: "#d2bde6", orin: "#bac7e6", fia: "#ecd9a8" };
+// the order down each box, where Seth's Figma differs from the team photo's
+const OC_ORDER = { riley: ["fox", "owl", "weasel", "llama", "goose"] };
+const ocSubs = (t) => (OC_ORDER[t.k] ? OC_ORDER[t.k].map((k) => t.subs.find((f) => f.k === k)) : t.subs);
+const AG_H = { goose: 97, llama: 85, chameleon: 71 }, AG_H0 = 65, LEAD_H = 106; // heights as the Figma has them
+// a character standing at height h, feet on the floor, their shadow under them. Agents keep the shadow cut from the team photo;
+// a lead's photo shadow is tangled with the people around them, so a lead gets a clean soft contact shadow instead
+function Body({ lk, k, h, lead }) {
   const f = ((TEAM_CUT[lk] || {}).figs || []).find((x) => x.k === k);
-  if (!f) return <span className="oc-nofig" style={{ height: 52 }} aria-hidden="true"><i /></span>;
-  return <img className="oc-fig" src={f.src} alt="" draggable="false" style={{ width: Math.round(f.w * s), height: Math.round(f.h * s) }} />;
+  if (!f) return <span className="oc-nofig" aria-hidden="true"><i /></span>;
+  const s = h / f.h, w = f.w * s;
+  return (
+    <span className="oc-body" style={{ width: w, height: h }}>
+      {lead ? <i className="oc-contact" style={{ width: w * 1.15 }} />
+        : f.sh && <img className="oc-sh" src={f.sh.src} alt="" draggable="false" style={{ left: (f.sh.x - f.x) * s, top: (f.sh.y - f.y) * s, width: f.sh.w * s, height: f.sh.h * s }} />}
+      <img className="oc-fig" src={f.src} alt="" draggable="false" style={{ width: w, height: h }} />
+    </span>);
 }
 const short = (n) => n.replace(/ agent$/i, "").replace(/ and /g, " & ");
 function OrgChart({ onTeam }) {
-  // it builds top down: North, then the lines draw out of North, then the leads land on them, then each team's line, then the
-  // team, one after another. Nothing is there before the thing it hangs from
   const rise = (d) => ({ initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EZ, delay: d } });
   const draw = (d, axis = "Y", dur = 0.36) => ({ initial: { [`scale${axis}`]: 0 }, animate: { [`scale${axis}`]: 1 }, transition: { duration: dur, ease: EZ, delay: d } });
   const ref = useRef(null), [hov, setHov] = useState(null), outT = useRef(0);
-  const on = (e, t, f) => { clearTimeout(outT.current); const b = e.currentTarget.getBoundingClientRect(), o = ref.current.getBoundingClientRect();
-    setHov({ key: t.k + f.n, f, t, x: b.right - o.left + 8, y: b.top - o.top + b.height * 0.4, flip: b.right + 240 > window.innerWidth, l: b.left - o.left - 8 }); };
+  // the card hangs off the box's outer stroke, level with the cell; past the middle of the chart it opens to the left
+  const on = (e, t, f, i) => { clearTimeout(outT.current); const cell = e.currentTarget.getBoundingClientRect(), box = e.currentTarget.closest(".oc-box").getBoundingClientRect(), o = ref.current.getBoundingClientRect();
+    const left = i >= 4; setHov({ key: t.k + f.n, f, t, left, x: (left ? box.left : box.right) - o.left, y: cell.top - o.top + cell.height / 2 }); };
   const off = () => { clearTimeout(outT.current); outT.current = setTimeout(() => setHov(null), 80); };
   return (
     <div className="oc" ref={ref} aria-label="Org chart">
@@ -184,29 +194,38 @@ function OrgChart({ onTeam }) {
       </div>
       <div className="oc-row">
         <motion.i className="oc-bar" {...draw(0.55, "X", 0.5)} />
-        {TEAMS.map((t, i) => (
-          <div key={t.k} className="oc-col">
+        {TEAMS.map((t, i) => { const d = 1.1 + i * 0.05, mid = Math.abs(i - 3);
+          return (
+          <div key={t.k} className="oc-col" style={{ "--tint": TINT[t.k] }}>
+            {/* the department rides the bar: it arrives as the bar, drawing out from the middle, reaches it */}
+            <motion.span className="oc-dept" initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4, ease: EZ, delay: 0.6 + mid * 0.07 }}>{t.role}</motion.span>
             <motion.i className="oc-v oc-v-in" {...draw(0.95)} />
-            <motion.button type="button" className="oc-lead" onClick={() => onTeam(t.k)} aria-label={`${t.n}, ${t.role}. Open the team`} {...rise(1.1 + i * 0.05)}>
-              <span className="oc-floor"><Body lk={t.k} k="lead" s={SC_LEAD} /></span>
-              <span className="oc-lt"><b>{t.n}</b><span>{t.role}</span></span>
+            <motion.button type="button" className="oc-lead" onClick={() => onTeam(t.k)} aria-label={`${t.n}, ${t.role}. Open the team`} {...rise(d)}>
+              <span className="oc-floor"><Body lk={t.k} k="lead" h={LEAD_H} lead /></span>
+              <b className="oc-ln">{t.n}</b>
             </motion.button>
-            <motion.i className="oc-v oc-v-team" {...draw(1.4 + i * 0.05)} />
-            <motion.i className="oc-tbar" {...draw(1.5 + i * 0.05, "X")} />
-            <ul className="oc-subs" aria-label={`${t.n}'s agents`}>
-              {t.subs.map((f, j) => (
-                <motion.li key={f.n + j} {...rise(1.6 + i * 0.05 + j * 0.05)}>
-                  <button type="button" className={`oc-ag${hov && hov.key === t.k + f.n ? " is-on" : ""}`} aria-label={`${f.n}: ${f.d}`} onClick={() => toFig(t, f)}
-                    onPointerEnter={(e) => on(e, t, f)} onPointerLeave={off} onFocus={(e) => on(e, t, f)} onBlur={off}>
-                    <span className="oc-stand"><Body lk={f.lk || t.k} k={f.k} s={SC_AG} /></span><span className="oc-an">{short(f.n)}</span></button>
-                </motion.li>))}
-            </ul>
-          </div>))}
+            <motion.i className="oc-v oc-v-out" {...draw(d + 0.3)} />
+            {/* the box opens down out of the lead's line, then the agents stand up in it, top to bottom */}
+            <motion.ul className="oc-box" aria-label={`${t.n}'s agents`} initial={{ clipPath: "inset(0 0 100% 0 round 4px)" }} animate={{ clipPath: "inset(0 0 0% 0 round 4px)" }}
+              transition={{ duration: 0.55 + t.subs.length * 0.04, ease: EZ, delay: d + 0.45 }}>
+              {ocSubs(t).map((f, j) => (
+                <li key={f.n + j}>
+                  <motion.button type="button" className={`oc-ag${hov && hov.key === t.k + f.n ? " is-on" : ""}`} aria-label={`${f.n}: ${f.d}`} onClick={() => toFig(t, f)}
+                    onPointerEnter={(e) => on(e, t, f, i)} onPointerLeave={off} onFocus={(e) => on(e, t, f, i)} onBlur={off} {...rise(d + 0.55 + j * 0.06)}>
+                    <Body lk={f.lk || t.k} k={f.k} h={AG_H[f.k] || AG_H0} /><span className="oc-an">{short(f.n)}</span>
+                  </motion.button>
+                </li>))}
+            </motion.ul>
+          </div>); })}
       </div>
       <AnimatePresence>{hov && (
-        <motion.div key="card" className={`oc-card${hov.flip ? " is-flip" : ""}`} style={{ left: hov.flip ? hov.l : hov.x, top: hov.y }}
-          initial={{ opacity: 0, x: hov.flip ? 6 : -6 }} animate={{ opacity: 1, x: 0, left: hov.flip ? hov.l : hov.x, top: hov.y }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.22, ease: EZ }}>
-          <b>{hov.f.n}</b><span>{hov.f.d}</span><em>{hov.t.n}’s team · click to ask</em>
+        <motion.div key={hov.key} className={`oc-pop${hov.left ? " is-left" : ""}`} style={{ left: hov.x, top: hov.y, "--tint": TINT[hov.t.k] }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+          {/* out of the box's stroke: its line draws out first, then the card opens from where the line ends */}
+          <motion.i className="oc-pop-l" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.16, ease: EZ }} />
+          <motion.div className="oc-pop-c agt-card" initial={{ clipPath: hov.left ? "inset(0 0 0 100% round 8px)" : "inset(0 100% 0 0 round 8px)" }} animate={{ clipPath: "inset(0 0% 0 0% round 8px)" }}
+            transition={{ duration: 0.3, ease: EZ, delay: 0.1 }}>
+            <b>{hov.f.n}</b><span>{hov.f.d}</span>
+          </motion.div>
         </motion.div>)}</AnimatePresence>
     </div>);
 }
