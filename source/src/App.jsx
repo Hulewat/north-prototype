@@ -1845,7 +1845,7 @@ function App() {
   const pageRef = useRef(page); pageRef.current = page;
   const show = (pg, top = 0, rt = rootRef.current) => {
     // back to Home from another page: Home builds itself on again (the sidebar and top bar stay put)
-    if (pg === "home" && pageRef.current !== "home") { setHomeBack(true); requestAnimationFrame(() => intro.replay()); }
+    if ((pg === "home" || pg === "meetings") && pageRef.current !== pg) { setHomeBack(true); requestAnimationFrame(() => intro.replay()); } // Your Day carries the day's header (texture, title, ask, what needs you): it builds on again too
     setRoot(rt);
     if (!pg.startsWith("dept:")) setFocus(null);
     setOpenId(null); setQ(0); setInNav(false); setScrolled(top > 8);

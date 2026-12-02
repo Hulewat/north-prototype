@@ -866,7 +866,7 @@ export function CompanyHealth({ M, scrollRef, replay, Tile, metrics, go = () => 
   const PF = useReplay(`chf-${replay}-${M.health.flowSpread}-${M.health.flowDelay}-${M.health.headLag}-${JSON.stringify(M.health.headBar)}-${M.health.barWait}-${JSON.stringify(M.health.tileFade)}`, { type: "easing", duration: flowLen, ease: [0, 0, 1, 1] }, { reduced: REDUCED, delay: M.health.flowDelay }) * flowLen; // the heatmap's own clock: one wave out from the centre
   const P = {
     head: win(P0, 0, 0.32), bars: E(win(P0, 0.12, 0.55)), filters: win(P0, 0.1, 0.4),
-    cards: win(P0, 0.42, 0.86), draw: win(P0, 0.52, 0.98), ye: win(P0, 0.46, 1), rows: win(P0, 0.12, 0.62), rings: win(P0, 0.16, 0.68), cells: PF, talk: win(P0, 0.6, 1), // heatmap first, then the scoreboard
+    cards: win(P0, 0.42, 0.86), draw: win(P0, 0.52, 0.98), ye: win(P0, 0.46, 1), rows: win(P0, 0.12, 0.62), rings: win(P0, 0.16, 0.68), score: E(win(P0, 0.04, 0.36)), /* the score ring fills fast and eases out (~0.8s), not the 1.25s linear sweep */ cells: PF, talk: win(P0, 0.6, 1), // heatmap first, then the scoreboard
   };
   const [openSq, setOpenSq] = useState(null);
   const [link, setLink] = useState(null); // { r, c?, from: "hm" | "talk" }
@@ -875,7 +875,7 @@ export function CompanyHealth({ M, scrollRef, replay, Tile, metrics, go = () => 
     <div className="ch ch-co">
       <motion.header className="ch-head" style={drop(SETTLE(P.head))}>
         <div className="ch-score">
-          <span className="ch-96 ch-96r"><ScoreRing score={96} p={P.rings} /></span>{/* the score in its ring, like the departments' */}
+          <span className="ch-96 ch-96r"><ScoreRing score={96} p={P.score} size={136} /></span>{/* the score in its ring, like the departments' */}
           <h1>Company Health</h1>
         </div>
       </motion.header>
