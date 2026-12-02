@@ -239,7 +239,7 @@ export function MHome({ onAsk, onDecision, onMenu, onNorth }) {
     <div className="mhm">
       <div className="mhm-s">
         <section className="mhm-sec">
-          <Calls onOpen={(m, el) => setDec({ k: m.k, from: measure(el, ".nmc-dcard-s b") })} />
+          <Calls onOpen={(m, el) => setDec({ k: m.k, from: measure(el, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b") })} />
         </section>
         <div className="nmc-card mhm-arr" ref={cardRef}>
           <div className="nmc-surf">

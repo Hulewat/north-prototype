@@ -7254,7 +7254,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-box { background: var(--paper); }
 .mhd-box > .nmc-full { background: transparent; }
 .mhd-ghost { position: absolute; top: 0; left: 0; pointer-events: none; display: flex; flex-direction: column; }
-.mhd-ghost :is(.mhm-key-s > span, .mhm-key-s b, .mhm-goal-l, .mhm-goal-s > b, .nmc-head h4, .nmc-dcard-s b) { visibility: hidden; } /* what carries is drawn once, by the view */
+.mhd-ghost :is(.mhm-key-s > span, .mhm-key-s b, .mhm-goal-l, .mhm-goal-s > b, .nmc-head h4, .nmc-dcard-s .nmc-pf, .nmc-dcard-s b, .nmc-dcard-s small) { visibility: hidden; } /* what carries is drawn once, by the view */
 .mhd-box { z-index: 50; } .mhd-box > .nmc-full { z-index: 1; }
 .nmc-carry { margin: 0; }
 .mhd-head { display: flex; flex-direction: column; color: var(--navy); }
@@ -7273,7 +7273,12 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .ndp-go { display: flex; gap: 8px; margin-bottom: 10px; }
 .ndp-b { flex: 1; min-width: 0; height: 44px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ndp-b.is-rec { background: var(--navy); box-shadow: none; color: #fff; }
-.ndp-who { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; line-height: 18px; color: var(--sub); }
+.ndp-who { margin: 0 0 14px; font-size: 13px; line-height: 18px; color: var(--grey); }
+/* the header is the card's own arrangement, bigger: face, then the call over its stake (they travel as one) */
+.ndp-head { display: flex; align-items: flex-start; gap: 12px; }
+.ndp-head > span { min-width: 0; display: flex; flex-direction: column; gap: 6px; margin-top: -2px; }
+.ndp-head b { font-weight: 500; color: var(--navy); letter-spacing: -.005em; }
+.ndp-head small { font-size: 13px; line-height: 19px; color: var(--sub); }
 .ndp-who .nmc-pf { border-radius: 50%; object-fit: cover; }
 .ndp-t { margin: 0; font-weight: 600; letter-spacing: -.01em; color: var(--navy); }
 .ndp-goal { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--grey); }

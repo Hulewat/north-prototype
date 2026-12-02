@@ -479,7 +479,8 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
   const undo = () => { delete DONE.did[m.k]; delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); };
   const F = from, W = F ? F.W : 393, H = F ? F.H : 852, carry = F && F.lab;
   const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: "inset 0 0 0 1px #ededed" } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
-  const head0 = carry && { marginTop: F.lab.t - 112, marginLeft: F.lab.l - 20, fontSize: F.lab.fs, lineHeight: F.lab.lh };
+  // the card's face, call and stake are one block that travels and grows into the page's header (same arrangement, bigger)
+  const head0 = carry && { marginTop: F.lab.t - 104, marginLeft: F.lab.l - 20 }, t0 = carry && F.val && { fontSize: F.val.fs, lineHeight: F.val.lh };
   const rec = m.opts.find((x) => x.rec);
   return (
     <motion.div className="nmc-full-box mhd-box ndp" initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: "inset 0 0 0 0px #ededed", transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
@@ -487,11 +488,13 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
         initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: 0.15, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6, ease: [0, 0, 0.6, 1] } }} />}
       <div className="nmc-full" style={{ width: W, height: H }}>
         <div className="nmc-full-s ndp-s">
-          <motion.p className="ndp-who" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay } }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
-            <PFace id={m.who} size={22} /><span>{nameOf(m.who)} wants your call</span></motion.p>
-          <motion.h3 className="ndp-t" initial={head0 || { opacity: 0 }} animate={{ marginTop: 0, marginLeft: 0, fontSize: 24, lineHeight: "30px", opacity: 1, transition: tOpen() }} exit={{ ...(head0 || { opacity: 0 }), transition: tClose() }}>{m.t}</motion.h3>
+          <motion.p className="ndp-who" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay } }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>{nameOf(m.who)} wants your call · {m.goal}</motion.p>
+          <motion.div className="ndp-head" initial={head0 || { opacity: 0 }} animate={{ marginTop: 0, marginLeft: 0, opacity: 1, transition: tOpen() }} exit={{ ...(head0 || { opacity: 0 }), transition: tClose() }}>
+            <PFace id={m.who} size={22} />
+            <span><motion.b initial={t0 || false} animate={{ fontSize: 22, lineHeight: "28px", transition: tOpen() }} exit={{ ...(t0 || {}), transition: tClose() }}>{m.t}</motion.b>
+              <small>{m.stake.replace(/ \(sample\)/, "")}</small></span>
+          </motion.div>
           <motion.div variants={LIST()} initial="hidden" animate="show" exit="gone">
-            <motion.p className="ndp-goal" variants={ITEM} transition={tCD}>For {m.goal} · {m.stake.replace(/ \(sample\)/, "")}</motion.p>
             <motion.p className="ndp-sit" variants={ITEM} transition={tCD}>{m.sit}</motion.p>
             {m.facts && <dl className="mhd-parts ndp-facts">{m.facts.map(([l, v]) => <motion.div key={l} variants={ITEM} transition={tCD}><dt>{l}</dt><dd>{v}</dd></motion.div>)}</dl>}
             <AnimatePresence initial={false}>
@@ -704,7 +707,7 @@ export function MChat({ seed, onMenu, framed }) {
     setMsgs((M) => [...M.map((x) => (x === m ? { ...x, took: true } : x)), { id, agent: ag, k: m.k, typing: true }]);
     setTimeout(() => setMsgs((M) => M.map((x) => (x.id === id ? { ...x, typing: false } : x))), 1100); };
   const [decPage, setDecPage] = useState(null); // a decision opens as its own page, out of the card you tapped (as on Home)
-  const openDecision = (m, el) => setDecPage({ k: m.k, from: el ? measure(el, ".nmc-dcard-s b") : null });
+  const openDecision = (m, el) => setDecPage({ k: m.k, from: el ? measure(el, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b") : null });
   useEffect(() => { if (seed && seed.text) ask(seed.text, seed.about, seed.reply); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
