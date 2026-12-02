@@ -596,7 +596,7 @@ let SEQ = 0;
 function Working({ steps }) {
   const [i, setI] = useState(0);
   useEffect(() => { const t = setInterval(() => setI((v) => Math.min(steps.length - 1, v + 1)), 700); return () => clearInterval(t); }, [steps]);
-  return <div className="nmc-work"><DotSphere run size={16} /><span><LetterLight key={i} text={steps[i]} /></span></div>;
+  return <motion.div className="nmc-work" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.18 }}><DotSphere run size={16} /><span><LetterLight key={i} text={steps[i]} /></span></motion.div>;
 }
 // an agent in the thread: their face and name, where it comes from, what they said (desktop's TAKES, word for word)
 // what an agent says writes itself out after their dots, two words at a time, like North's own answers
@@ -613,7 +613,7 @@ function AgentSays({ m }) {
 }
 function Msg({ m, onAsk, onExpand, onOpen, onTake }) {
   if (m.agent) return <AgentSays m={m} />;
-  if (m.me) return <motion.div className="nmc-you" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: EASE }}>{m.about && <small className="nmc-about">{m.about}</small>}<p>{m.t}</p></motion.div>;
+  if (m.me) return <motion.div className="nmc-you" initial={m.seen ? false : { opacity: 0, y: 26, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", visualDuration: 0.42, bounce: 0.12 }} style={{ transformOrigin: "100% 100%" }} onAnimationComplete={() => { m.seen = true; }}>{m.about && <small className="nmc-about">{m.about}</small>}<p>{m.t}</p></motion.div>;
   if (m.working) return <Working steps={m.working} />;
   if (m.dec) return <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}><Decision m={DECISIONS().find((x) => x.k === m.dec)} onAsk={onAsk} /></motion.div>;
   if (m.decide) return (
@@ -623,6 +623,22 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake }) {
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}><Moving /></motion.div>
     </div>);
   return <NorthAns m={m} onAsk={onAsk} onExpand={onExpand} onTake={onTake} onOpen={onOpen} />;
+}
+// under each answer, as in Claude: copy it, and say whether it helped. Quiet grey marks; they come in once the answer is done
+function AnsActs({ m }) {
+  const [copied, setCopied] = useState(false), [vote, setVote] = useState(m.vote || null);
+  const copy = async () => { try { await navigator.clipboard.writeText(m.t); } catch (e) {} setCopied(true); setTimeout(() => setCopied(false), 1400); };
+  const pick = (v) => { const n = vote === v ? null : v; m.vote = n; setVote(n); };
+  const I = { copy: <><rect x="5" y="5" width="8.5" height="8.5" rx="1.6" /><path d="M10.5 5V3.6A1.1 1.1 0 0 0 9.4 2.5H3.6A1.1 1.1 0 0 0 2.5 3.6v5.8a1.1 1.1 0 0 0 1.1 1.1H5" /></>, ok: <path d="m3.5 8.5 3 3 6-7" />,
+    up: <path d="M5.5 7v6.5H3.3a.8.8 0 0 1-.8-.8V7.8a.8.8 0 0 1 .8-.8Zm0 0 2.3-4.4a1.4 1.4 0 0 1 2.6.8V6h2.7a1.3 1.3 0 0 1 1.3 1.6l-1 4.6a1.6 1.6 0 0 1-1.6 1.3H5.5" />,
+    down: <path d="M10.5 9V2.5h2.2a.8.8 0 0 1 .8.8v4.9a.8.8 0 0 1-.8.8Zm0 0-2.3 4.4a1.4 1.4 0 0 1-2.6-.8V10H2.9a1.3 1.3 0 0 1-1.3-1.6l1-4.6A1.6 1.6 0 0 1 4.2 2.5h6.3" /> };
+  const ico = (k) => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">{I[k]}</svg>;
+  return (
+    <motion.div className="nmc-acts2" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, delay: 0.15 }}>
+      <button type="button" aria-label="Copy" onClick={copy}><AnimatePresence mode="popLayout" initial={false}><motion.span key={copied ? "ok" : "c"} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ duration: 0.16 }}>{ico(copied ? "ok" : "copy")}</motion.span></AnimatePresence></button>
+      <button type="button" aria-label="Helpful" className={vote === "up" ? "is-on" : ""} onClick={() => pick("up")}>{ico("up")}</button>
+      <button type="button" aria-label="Not helpful" className={vote === "down" ? "is-on" : ""} onClick={() => pick("down")}>{ico("down")}</button>
+    </motion.div>);
 }
 // North's answer, as desktop writes it (chat.jsx Answer): the words stream in two at a time behind a small orb caret; the
 // chart comes in as the last words land (about 90% through), and only once the thread has settled around it, then draws
@@ -644,6 +660,7 @@ function NorthAns({ m, onAsk, onExpand, onTake, onOpen }) {
       <AnimatePresence initial={false}>{m.openDec && (done || !live) && <motion.button key="od" type="button" className="nmc-chip nmc-opendec" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
         onClick={(e) => { const mm = DECISIONS().find((x) => x.k === m.openDec); if (mm && onOpen) onOpen(mm, null); }}>Open {m.decWho}’s call</motion.button>}</AnimatePresence>
       <AnimatePresence initial={false}>{m.card && cardIn && <motion.div key="card" initial={live ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE }}><Card k={m.k} c={m.card} onAsk={onAsk} onExpand={(el) => onExpand(m, el)} /></motion.div>}</AnimatePresence>
+      <AnimatePresence initial={false}>{(done || !live) && !m.stopped && (!m.card || cardIn) && <AnsActs key="acts" m={m} />}</AnimatePresence>
       <AnimatePresence initial={false}>{sug && m.card && cardIn && !m.took && <motion.button key="take" type="button" className="nmc-take" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0, marginTop: -24, transition: { duration: 0.22 } }} transition={{ delay: live ? 0.6 : 0 }}
         onClick={() => onTake(m, sug[0])}><AgentFace ag={sug[0]} /><span>{AGENTS[sug[0]].n} has a take on {sug[1]}.</span></motion.button>}</AnimatePresence>
     </div>);
@@ -691,7 +708,9 @@ export function MChat({ seed, onMenu, onNew, framed }) {
     // while it's yours to follow, the view goes where the newest content is: your question at the top while the reply is
     // short, then down with the reply as it outgrows the screen (eased, never a jump), so a reply never waits below the fold
     const fit = () => { const b = lastTurn(); if (!b) return; const below = sp.offsetTop - b.offsetTop; sp.style.height = `${Math.max(0, el.clientHeight - 112 - 128 - below)}px`;
-      if (pinned.current) glide(Math.max(b.offsetTop - 112, sp.offsetTop - el.clientHeight + 140)); check(); };
+      // …but never so far that the reply's own first line goes under the header: you read it from its start, the rest below
+      if (pinned.current) { const ans = b.nextElementSibling && b.nextElementSibling !== sp ? b.nextElementSibling : null, cap = ans ? ans.offsetTop - 76 : Infinity;
+        glide(Math.max(b.offsetTop - 112, Math.min(sp.offsetTop - el.clientHeight + 140, cap))); } check(); };
     fit(); const ro = new ResizeObserver(fit); ro.observe(el); [...el.children].forEach((c) => c !== sp && ro.observe(c)); return () => ro.disconnect(); }, [msgs]);
   const lastMe = msgs.filter((m) => m.me).length, opened = useRef(false);
   useLayoutEffect(() => { if (!list.current) return; if (!opened.current) { opened.current = true; pin(false); return; } requestAnimationFrame(() => pin(true)); }, [lastMe, thread]);
@@ -765,6 +784,9 @@ export function MChat({ seed, onMenu, onNew, framed }) {
       <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" animate={txt.trim() || typing ? { opacity: 0, y: -8, filter: "blur(3px)" } : { opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.3, ease: EASE }} style={{ pointerEvents: txt.trim() || typing ? "none" : "auto" }} exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
       {thread && <div className="nmc-list" ref={list} {...listEvents}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={(m, el) => setFull({ ...m, from: measure(el, ".nmc-head h4") })} onOpen={openDecision} onTake={take} />)}<i className="nmc-spacer" ref={spacer} aria-hidden="true" /></div>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
+      <AnimatePresence initial={false}>{!thread && !txt.trim() && !typing && <motion.div key="sug" className="nmc-sugs" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6, transition: { duration: 0.16 } }} transition={{ duration: 0.36, ease: EASE, delay: 0.1 }}>
+        {["Why is Outbound behind?", "Are we on track for $40M?", "How are renewals looking?"].map((q, i) => <motion.button key={q} type="button" className="nmc-sug" initial={{ opacity: 0, x: 10 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.36, ease: EASE, delay: 0.12 + i * 0.05 }} onClick={() => ask(q)}>{q}</motion.button>)}
+      </motion.div>}</AnimatePresence>
       <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); typeof q === "string" ? ask(q) : ask(q.text, q.about, q.reply); }} />}</AnimatePresence>
       <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} from={full.from} onAsk={(q) => (typeof q === "string" ? ask(q) : ask(q.text, q.about))} onClose={() => setFull(null)} />}</AnimatePresence>
       <header className="nmc-top"><MenuBtn onClick={onMenu} /><AnimatePresence mode="wait" initial={false}>{thread && <motion.b key={chat.title || "n"} className="nmc-title" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>{chat.title || "North"}</motion.b>}</AnimatePresence>

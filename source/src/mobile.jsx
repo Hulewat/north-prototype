@@ -41,10 +41,24 @@ export function MobileApp({ framed }) {
       else if (up && !isField(document.activeElement)) lower();
       if (window.scrollY) window.scrollTo(0, 0); };
     const fin = (e) => { if (isField(e.target)) raise(); };
+    // iOS: a field low on the screen makes Safari pan the whole page as the keyboard comes up (the lurch). So a tap on the
+    // field first gives focus to an invisible field at the very top (nothing to pan to), the app rises with the keyboard,
+    // and once the keyboard is up the focus moves into the real field, caret at the end. The keyboard never goes down between
+    const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    let proxy = null, t0 = null;
+    if (iOS) { proxy = document.createElement("div"); proxy.contentEditable = "true"; proxy.setAttribute("aria-hidden", "true"); proxy.setAttribute("data-kb", ""); proxy.tabIndex = -1;
+      proxy.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none;overflow:hidden;caret-color:transparent;"; document.body.appendChild(proxy); }
+    const caretEnd = (f) => { try { const r = document.createRange(); r.selectNodeContents(f); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) {} };
+    const ts = (e) => { const f = isField(e.target); t0 = f && f !== document.activeElement && f !== proxy ? { f, x: e.touches[0].clientX, y: e.touches[0].clientY } : null; };
+    const te = (e) => { if (!t0 || !proxy) return; const t = e.changedTouches[0], f = t0.f; const moved = Math.hypot(t.clientX - t0.x, t.clientY - t0.y) > 10; t0 = null; if (moved) return;
+      e.preventDefault(); proxy.focus({ preventScroll: true }); raise();
+      setTimeout(() => { if (document.activeElement !== proxy) return; f.focus({ preventScroll: true }); caretEnd(f); }, 360); };
+    if (iOS) { addEventListener("touchstart", ts, { capture: true, passive: true }); addEventListener("touchend", te, { capture: true, passive: false }); }
     const fout = () => setTimeout(() => { if (!isField(document.activeElement)) lower(); }, 60);
     vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
     addEventListener("focusin", fin); addEventListener("focusout", fout);
-    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); removeEventListener("focusin", fin); removeEventListener("focusout", fout); }; }, [framed]);
+    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); removeEventListener("focusin", fin); removeEventListener("focusout", fout);
+      if (iOS) { removeEventListener("touchstart", ts, { capture: true }); removeEventListener("touchend", te, { capture: true }); proxy && proxy.remove(); } }; }, [framed]);
   // a ▶ in the panel: go to Home (where every moment lives) and play it there; charts replay by drawing Home again
   useEffect(() => { const f = (e) => { const k = e.detail; if (k === "charts") { setReplay((r) => r + 1); setView("home"); return; }
     const go = () => dispatchEvent(new CustomEvent("north-m:run", { detail: k }));
