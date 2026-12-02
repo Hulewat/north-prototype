@@ -128,9 +128,7 @@ export function ArrBody({ onAsk, head }) {
   const swap = { initial: { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }, transition: { duration: 0.4, ease: EASE } };
   return (<>
     {head || <h3>ARR movement</h3>}
-    <AnimatePresence mode="wait" initial={false}><motion.p key={key} className="nmc-full-sub" {...swap}>{leadFor(d)}</motion.p></AnimatePresence>
     <div className="ma-bar"><Pick value={seg} onPick={setSeg} options={segOpts} /><Pick value={year} onPick={setYear} options={yearOpts} /></div>
-    <AnimatePresence mode="wait" initial={false}><motion.p key={key} className="ma-st" {...swap}>{statusFor(d)} · sample data</motion.p></AnimatePresence>
     <AnimatePresence mode="wait" initial={false}>
       <motion.div key={key} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }}>
         <Ledger d={d} />

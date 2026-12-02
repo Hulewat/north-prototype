@@ -326,7 +326,6 @@ export function ArrPage({ M, focus, numbers, onBack }) {
           <Drop value={year} onPick={setYear} options={yearOpts} pick />
           <Pick value="Any team size" />
         </div>
-        <span className="am-bar-st">{statusFor(d)} · sample data</span>
       </div>
       {/* filtering: the old view eases out, then the new one arrives row by row, top to bottom, as on the Agents list */}
       <AnimatePresence mode="wait" initial={false}>
