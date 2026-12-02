@@ -92,7 +92,8 @@ export function MWork({ onMenu, onAsk, onDraft }) {
     scroller.current && scroller.current.scrollTo({ top: 0, behavior: "smooth" }); };
   useEffect(() => { const v = (e) => setLook(e.detail); addEventListener("north:work-view", v); return () => removeEventListener("north:work-view", v); }, []);
   // search: the field takes the top bar; Cancel (or emptying it and leaving) gives the bar back
-  const find = () => { setFinding(true); setMake(false); requestAnimationFrame(() => findRef.current && findRef.current.focus({ preventScroll: true })); };
+  const find = () => { setFinding(true); setMake(false); findRef.current && findRef.current.focus({ preventScroll: true }); }; // focused in the tap itself
+  // leaving the field with nothing in it gives the bar back (a query stays up, so you can scroll the results)
   const unfind = () => { setQ(""); setFinding(false); findRef.current && findRef.current.blur(); };
   const toTab = (n) => { setTab(n); setOpenP(null); };
   let n = 0; // one count through the page, so rows arrive in reading order
@@ -130,18 +131,18 @@ export function MWork({ onMenu, onAsk, onDraft }) {
       </div>
       <i className="mhm-band" aria-hidden="true" />
       <header className="nmc-top mhm-top mwk-top">
-        <AnimatePresence initial={false} mode="popLayout">{finding
-          ? <motion.div key="find" className="mwk-find" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.14 } }} transition={{ duration: 0.28, ease: EASE }}>
-              <span className="mwk-find-f">{LOOK}<Editable ref={findRef} className="mwk-find-ed" value={q} onChange={setQ} onEnter={() => findRef.current && findRef.current.blur()} placeholder="Search work" /></span>
-              <button type="button" className="mwk-cancel" {...keep(unfind)}>Cancel</button></motion.div>
-          : <motion.div key="bar" className="mwk-bar" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.2 }}>
-              <MenuBtn onClick={onMenu} />
-              <span className="mwk-ttw"><AnimatePresence initial={false}>{small && <motion.b key="t" className="mwk-tt" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.26, ease: EASE }}>Work</motion.b>}</AnimatePresence></span>
-              <span className="mwk-acts">
-                <button type="button" className="mwk-ib" aria-label="Search work" onClick={find}>{LOOK}</button>
-                <button type="button" className={`mwk-ib${make ? " is-on" : ""}`} aria-label="Make something" aria-expanded={make} onClick={() => setMake((v) => !v)}>{PLUS}</button>
-              </span></motion.div>}
-        </AnimatePresence>
+        {/* both layers stay put, one over the other: the search field is always there, so the tap on the glass focuses it at once
+            (iOS only brings the keyboard up for a focus made inside the tap) and the bar hands over to it in one move */}
+        <motion.div className="mwk-bar" initial={false} animate={finding ? { opacity: 0, y: -4 } : { opacity: 1, y: 0 }} transition={{ duration: finding ? 0.14 : 0.26, ease: EASE }} style={{ pointerEvents: finding ? "none" : "auto" }} aria-hidden={finding}>
+          <MenuBtn onClick={onMenu} />
+          <span className="mwk-ttw"><AnimatePresence initial={false}>{small && <motion.b key="t" className="mwk-tt" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.26, ease: EASE }}>Work</motion.b>}</AnimatePresence></span>
+          <span className="mwk-acts">
+            <button type="button" className="mwk-ib" aria-label="Search work" onClick={find}>{LOOK}</button>
+            <button type="button" className={`mwk-ib${make ? " is-on" : ""}`} aria-label="Make something" aria-expanded={make} onClick={() => setMake((v) => !v)}>{PLUS}</button>
+          </span></motion.div>
+        <motion.div className="mwk-find" initial={false} animate={finding ? { opacity: 1, y: 0 } : { opacity: 0, y: 4 }} transition={{ duration: finding ? 0.26 : 0.14, ease: EASE }} style={{ pointerEvents: finding ? "auto" : "none" }} aria-hidden={!finding}>
+          <span className="mwk-find-f">{LOOK}<Editable ref={findRef} className="mwk-find-ed" value={q} onChange={setQ} onEnter={() => findRef.current && findRef.current.blur()} placeholder="Search work" onBlur={() => setTimeout(() => { const e = findRef.current; if (e && document.activeElement !== e && !e.textContent.trim()) setFinding(false); }, 80)} /></span>
+          <button type="button" className="mwk-cancel" tabIndex={finding ? 0 : -1} {...keep(unfind)}>Cancel</button></motion.div>
       </header>
       {/* + opens down out of its button: four ways to start something, the way desktop's Create does */}
       <AnimatePresence>{make && <>
