@@ -2932,6 +2932,7 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 .ao-in { position: relative; height: 100%; }
 .ao-scroll { height: 100%; width: 100%; overflow: auto; overscroll-behavior: contain; box-sizing: border-box; padding: 64px 56px 72px; }
 .ao .am-back { display: none; } /* the frame carries its own, in the corner */
+.ao-scroll > .am { max-width: 1120px; margin-inline: auto; } /* the tab's reading width (1440: x265 → x1384), centred in the frame */
 .ao-x { position: absolute; top: 20px; right: 20px; z-index: 2; width: 32px; height: 32px; color: var(--navy); }
 .am-back { position: absolute; top: 0; right: 0; width: 32px; height: 32px; color: var(--navy); z-index: 3; }
 /* the three numbers: Home's tiles, one row of three. Opened, the row makes room for the open chart (the tile fills the region) */

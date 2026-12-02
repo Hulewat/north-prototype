@@ -1273,7 +1273,12 @@ function CampaignBoard({ M, p, replayKey }) {
 // ARR movement, opened from Home's chart: it grows out of the chart's own card to the full frame (13px in, like a file opened
 // full screen), laid out at full size from the first frame so the box uncovers it; the fold-in mark sits in the top corner
 // where every close sits; closing (the mark, Esc, the veil) shrinks it back into the card
-function ArrOverlay({ M, focus, from, onClose }) {
+function ArrOverlay({ M, focus, from, onClose, who, intro, onGo }) {
+  // the same page the ARR movement tab shows: its three cards under the charts (opening in place, as on the tab), and the page
+  // at the tab's reading width, centred, rather than stretched across the whole frame
+  const [openId, setOpenId] = useState(null), regionRef = useRef(null);
+  const numbers = <motion.div className="top is-sam is-arr" ref={regionRef} initial={false} animate={{ height: openId && openId.startsWith("arr-") ? ARR_OPEN_H : "auto" }} transition={openId && openId.startsWith("arr-") ? toMotion(M.open.expand) : toMotion(M.open.collapse)}>
+    <KeyMetrics M={M} who={who} intro={intro} regionRef={regionRef} tiles={["arr-oct", "arr-left", "arr-dec"]} cols={3} openH={ARR_OPEN_H} label="ARR movement" onGo={onGo} openId={openId} onOpen={(id) => setOpenId((o) => (o === id ? null : id))} onClose={() => setOpenId(null)} /></motion.div>;
   // the box sits on the full frame from the start and its clip opens out of the chart's card (no width/height animating, so
   // nothing reflows mid-move); closing clips it back into wherever the card is now, then it lets go
   const W = innerWidth, H = innerHeight, to = { left: 13, top: 13, width: W - 26, height: H - 26 };
@@ -1285,7 +1290,7 @@ function ArrOverlay({ M, focus, from, onClose }) {
   return createPortal(<>
     <motion.div className="fm-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.36 } }} transition={{ duration: 0.36 }} onClick={onClose} />
     <motion.div className="ao" role="dialog" aria-label="ARR movement" style={to} variants={v} custom={from} initial="shut" animate="open" exit="gone" transition={{ clipPath: { duration: 0.56, ease: [0.32, 0.72, 0, 1] } }}>
-      <motion.div className="ao-scroll" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}><ArrPage M={M} focus={focus} onBack={onClose} /></motion.div>
+      <motion.div className="ao-scroll" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.22, ease: [0.4, 0, 1, 1] } }}><ArrPage M={M} focus={focus} onBack={onClose} numbers={numbers} /></motion.div>
       <button type="button" className="ibtn ao-x" aria-label="Back to Home" title="Back to Home (Esc)" onClick={onClose}>
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" /></svg></button>
     </motion.div>
@@ -2065,7 +2070,7 @@ function App() {
       <Chat M={M} api={chatApi} metrics={[...METRICS, ...CH_METRICS]} pageName={page === "files" ? "Work" : page === "arr" ? "ARR movement" : page === "space:nb" ? "New business" : page.startsWith("dept:") ? page.slice(5) : page === "health" ? "Company Health" : page === "agents" ? "Agents" : page === "meetings" ? "Meetings" : page.startsWith("metric:") ? "this metric" : "Home"} />
       <VoiceLayer onAsk={(t) => talkNorth(t)} />
       {/* closing measures the card again, so the box folds back into where it is now, not where it was */}
-      <AnimatePresence custom={arrBack}>{arrOv && <ArrOverlay key="ao" M={M} focus={arrOv.focus} from={arrOv.from} onClose={() => { const el = document.querySelector(".k-hero"), r = el && el.getBoundingClientRect(); setArrBack(r ? { left: r.left, top: r.top, width: r.width, height: r.height } : arrOv.from); setArrOv(null); }} />}</AnimatePresence>
+      <AnimatePresence custom={arrBack}>{arrOv && <ArrOverlay key="ao" M={M} who={who} intro={intro} onGo={(pg) => { setArrOv(null); goto(pg, pg); }} focus={arrOv.focus} from={arrOv.from} onClose={() => { const el = document.querySelector(".k-hero"), r = el && el.getBoundingClientRect(); setArrBack(r ? { left: r.left, top: r.top, width: r.width, height: r.height } : arrOv.from); setArrOv(null); }} />}</AnimatePresence>
       <FileHost names={(k) => (AG_N[k] ? AG_N[k].n : TP[k] ? TP[k].n : k === "sam" ? "Sam" : k)} />
       <DialRoot position="bottom-right" theme="dark" productionEnabled defaultOpen={false} />
       {/* the loader, big, to tune against: only while the dials are open and "Show a big one to tune" is on */}
