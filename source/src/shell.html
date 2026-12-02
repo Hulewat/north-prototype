@@ -8085,5 +8085,11 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .am-tbl .am-sec th { color: var(--navy) !important; font-weight: 600 !important; }
 /* Ask North's greeting, centred over the field and rows */
 .chat-new-h { text-align: center; }
+/* a bordered pick (Company Health's styling) opens its menu below itself, its own surface: the unborderd text button's menu
+   grew out of the button and wrapped it, which reads as a box inside a box once the button has a border */
+.am-dd-m.is-below { top: calc(100% + 6px); padding: 4px; animation: amBelow .26s cubic-bezier(.22,1,.36,1) both; transform-origin: 0 0; }
+.am-dd:has(.am-dd-m.is-below) .am-dd-b.fpick { background: #fff; }
+@keyframes amBelow { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .am-dd-m.is-below { animation: none; } }
 </style>
 <div id="root"></div>

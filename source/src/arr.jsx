@@ -52,7 +52,7 @@ function Drop({ value, options, onPick, label }) {
         {label ? <><span>{label}</span><b>{cur[1]}</b></> : <span>{cur[1]}</span>}
         <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke={label ? C.navy : "currentColor"} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 3 4 5.5 6.5 3" /></svg>
       </button>
-      <AnimatePresence>{o && <motion.div className="am-dd-m" role="listbox" style={{ "--bw": `${bs.w}px`, "--bh": `${bs.h}px` }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }}>
+      <AnimatePresence>{o && <motion.div className={`am-dd-m${label ? " is-below" : ""}`} role="listbox" style={{ "--bw": `${bs.w}px`, "--bh": `${bs.h}px` }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }}>
         {options.map(([k, l, n]) => <button key={k} type="button" role="option" aria-selected={k === value} className={k === value ? "is-on" : ""} onClick={() => { onPick(k); setO(false); }}><span>{l}</span>{n && <em>{n}</em>}</button>)}
       </motion.div>}</AnimatePresence>
     </div>);
