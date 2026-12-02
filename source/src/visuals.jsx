@@ -67,7 +67,7 @@ export function TipBody({ id, eyebrow, title, rows }) {
             {r.v && <b style={r.vc ? { color: r.vc } : undefined}>{r.v}</b>}
           </motion.div>
         ))}
-        <motion.div className="tip-ask" variants={tipLine} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}><NorthLogo ask size={14} /><span>Click to ask North</span></motion.div>
+        <motion.div className="tip-ask" variants={tipLine} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}><NorthLogo ask size={14} /><span>{typeof document !== "undefined" && document.documentElement.classList.contains("is-mobile") ? "Tap" : "Click"} to ask North</span></motion.div>
       </motion.div>
     </AnimatePresence>
   );

@@ -12,7 +12,7 @@ import { MHome } from "./mhome.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { DialRoot, useDialKit } from "dialkit";
 import { TuneLayer } from "./tune.jsx";
-import { MDIALS, applyDials } from "./mtune.js";
+import { MDIALS, MDIAL_OPTS, applyDials } from "./mtune.js";
 
 const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 
@@ -20,8 +20,13 @@ export function MobileApp({ framed }) {
   const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState("home"); // Home first, as on desktop
   const p = useMotionValue(0), root = useRef(null), g = useRef(null);
   // the motion dials, as on desktop: D shows them (hidden on load and in shared links), and they tune the phone's own moves
-  const V = useDialKit("North Mobile", MDIALS);
+  const V = useDialKit("North Mobile", MDIALS, MDIAL_OPTS), [replay, setReplay] = useState(0);
   useEffect(() => { applyDials(V, root.current); }, [JSON.stringify(V)]);
+  // a ▶ in the panel: go to Home (where every moment lives) and play it there; charts replay by drawing Home again
+  useEffect(() => { const f = (e) => { const k = e.detail; if (k === "charts") { setReplay((r) => r + 1); setView("home"); return; }
+    const go = () => dispatchEvent(new CustomEvent("north-m:run", { detail: k }));
+    if (view !== "home") { setView("home"); setTimeout(go, 400); } else go(); };
+    addEventListener("north-m:play", f); return () => removeEventListener("north-m:play", f); }, [view]);
   const back = { scale: useTransform(p, [0, 1], [1, 0.94]), blur: useTransform(p, (v) => `blur(${(v * 2).toFixed(2)}px)`), r: useTransform(p, [0, 1], [0, 32]) }; // straight back: smaller, a touch soft, corners rounding
   const SPRING = { type: "spring", visualDuration: 0.38, bounce: 0.04 };
   const show = () => { setMenu(true); animate(p, 1, SPRING); };
@@ -30,7 +35,8 @@ export function MobileApp({ framed }) {
   const home = () => { setView("home"); hide(); };
   // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
   const W = () => (root.current ? root.current.offsetWidth - 52 : 341);
-  const down = (e) => { if (e.target.closest(".nmc-dcard, .mh-front, .nmc-trend, .nmc-ticks, .nmc-ring, .nmc-arr, .nmc-bar, .nmc-full, .mm-page")) return;
+  const down = (e) => { if (!root.current || !root.current.contains(e.target) || e.target.closest('[class*="dialkit"], .tune-ui')) return; // the panel isn't the phone
+    if (e.target.closest(".nmc-dcard, .mh-front, .nmc-trend, .nmc-ticks, .nmc-ring, .nmc-arr, .nmc-bar, .nmc-full, .mm-page")) return;
     g.current = { x: e.clientX, y: e.clientY, p0: p.get(), on: false, id: e.pointerId, t: e.timeStamp, lx: e.clientX }; };
   const move = (e) => { const G = g.current; if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x, dy = e.clientY - G.y;
     if (!G.on) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.4) { if (Math.abs(dy) > 12) g.current = null; return; }
@@ -38,13 +44,14 @@ export function MobileApp({ framed }) {
     p.set(Math.max(0, Math.min(1, G.p0 + dx / W()))); G.v = (e.clientX - G.lx) / Math.max(1, e.timeStamp - G.t); G.lx = e.clientX; G.t = e.timeStamp; };
   const up = () => { const G = g.current; g.current = null; if (!G || !G.on) return; const v = G.v || 0;
     (p.get() > 0.5 || v > 0.4) && v > -0.4 ? show() : hide(); };
-  return (
+  return (<>
+    {createPortal(<><DialRoot position="bottom-right" theme="dark" productionEnabled defaultOpen={false} /><TuneLayer targets={{}} introId="north-mobile" onReplay={() => {}} /></>, document.body)}
     <div className={`mx${framed ? " is-framed" : ""}`} ref={root} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {/* as the menu comes in, the screen behind steps straight back: a touch smaller, softly blurred — all on the same thumb */}
       <motion.div className="mx-back" style={{ scale: back.scale, filter: back.blur, borderRadius: back.r }}>
         <AnimatePresence initial={false} mode="popLayout">
           {view === "home"
-            ? <motion.div key="home" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+            ? <motion.div key={"home" + replay} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MHome onMenu={show} onAsk={(q) => open(typeof q === "string" ? { text: q } : q)} onDecision={(k) => open({ dec: k })} onNorth={() => open({})} /></motion.div>
             : <motion.div key={"c" + n} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MChat seed={seed} framed={framed} onMenu={show} /></motion.div>}
@@ -61,9 +68,8 @@ export function MobileApp({ framed }) {
         </filter>
       </svg>
       {framed && <i className="mx-home" aria-hidden="true" />}
-      {createPortal(<><DialRoot position="bottom-right" theme="dark" productionEnabled defaultOpen={false} /><TuneLayer targets={{}} introId="north-mobile" onReplay={() => {}} /></>, document.body)}
     </div>
-  );
+  </>);
 }
 
 // ------------------------------------------------------------------ the menu

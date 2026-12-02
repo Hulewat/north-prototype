@@ -7237,6 +7237,17 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .ma-sec-b { margin-top: 32px; }
 .ma-sec-b h5 { margin: 0 0 4px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--navy); }
 .nmc-legend .is-felix { background: #7a5cd0; }
+/* an opened tile's chart: desktop's own (monthly / pace / by segment / what moved it), with its lens switch */
+.mhd-lens { margin-top: 22px; }
+.mhd-seg { display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 14px; border-radius: 8px; background: rgba(9,53,85,.05); }
+.mhd-seg button { position: relative; height: 28px; padding: 0 11px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--sub); cursor: pointer; }
+.mhd-seg button.is-on { color: var(--navy); }
+.mhd-seg button span { position: relative; z-index: 1; }
+.mhd-seg-on { position: absolute; inset: 0; border-radius: 6px; background: #fff; box-shadow: 0 0 0 .5px rgba(9,53,85,.12); }
+.mhd-chart { position: relative; }
+.mhd-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mhd-chart .mo-key { justify-content: flex-start; flex-wrap: wrap; gap: 8px 16px; padding-left: 0; margin-top: 10px; }
+.mhd-lens + .mhd-foot { margin-top: 16px; }
 /* an opened view's foot is the chat: its next move as a chip, the Reply bar where it always sits */
 .nmc-askfoot { padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 16px); background: var(--paper); }
 .is-framed .nmc-askfoot { padding-bottom: 34px; }

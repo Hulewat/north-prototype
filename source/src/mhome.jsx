@@ -3,14 +3,17 @@
 // what needs you (the decisions stack), ARR movement, the four key numbers, your Q4 goals. The North button asks.
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Calls, Full, ArrBars, DECISIONS, MenuBtn, AskFoot, ViewActs } from "./mchat.jsx";
+import { Calls, Full, ArrBars, DECISIONS, MenuBtn, AskFoot, ViewActs, usePlay } from "./mchat.jsx";
 import { DocArt } from "./covers.jsx";
 import { T } from "./mtune.js";
 import { setOwn, useGoalStore } from "./goals.jsx";
 import { ANSWERS } from "./chat.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
 import { NorthLogo } from "./marks.jsx";
-import { METRICS, DOC_BOARD } from "./App.jsx";
+import { METRICS, DOC_BOARD, LensChart, LensKey } from "./App.jsx";
+import { GeoCtx, geo } from "./open-charts.jsx";
+import { MotionCtx } from "./visuals.jsx";
+import { bezier } from "./lib.js";
 import { PHOTOS } from "./photos.js";
 
 const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
@@ -51,6 +54,10 @@ function NorthAsk({ onAsk }) {
   const up = () => { clearTimeout(hold.current); setPress(false);
     if (held.current) { held.current = false; stop(); const t = heardRef.current.trim(); if (t) onAsk(t); else close(); }
     else if (mode === "btn") show("bar"); };
+  // ▶ from the dials panel: play the tap, or a hold that listens a moment and lets go without sending
+  useEffect(() => { const f = (e) => { if (e.detail === "bar" && mode === "btn") show("bar");
+      if (e.detail === "voice" && mode === "btn") { listen(); held.current = false; setTimeout(() => { stop(); close(); }, 2600); } };
+    addEventListener("north-m:run", f); return () => removeEventListener("north-m:run", f); }, [mode]);
   useEffect(() => { if (!open || mode !== "bar" || txt) return; const id = setInterval(() => setHi((h) => h + 1), 2600); return () => clearInterval(id); }, [open, mode, txt]);
   const send = () => { const t = txt.trim(); if (t) onAsk(t); };
   const go = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg>;
@@ -85,6 +92,23 @@ function NorthAsk({ onAsk }) {
 const gbox = (r) => r ? { top: r.t, left: r.l, width: r.w, height: r.h, borderRadius: 8 } : { top: 28, left: 0, width: "100%", height: "100%", opacity: 0 };
 const ginner = (r) => r ? { top: -40, left: -r.l, opacity: 0 } : { top: 0, left: 0, opacity: 0 };
 const rectOf = (el) => { const o = el && el.closest(".mx"); if (!o) return null; const r = el.getBoundingClientRect(), b = o.getBoundingClientRect(); return { t: r.top - b.top, l: r.left - b.left, w: r.width, h: r.height, W: b.width, H: b.height }; };
+// desktop's own open-tile chart (LensChart: monthly, pace, by segment, what moved it), drawn at the phone's width. Its tooltips
+// and build-in read the same motion settings desktop's do
+const MCTX = { E: bezier([0.16, 1, 0.3, 1]), spread: 0.55, D: { tip: { type: "spring", visualDuration: 0.35, bounce: 0.1 }, tipFollow: { type: "spring", visualDuration: 0.22, bounce: 0 } } };
+function TileChart({ m, lens }) { const p = usePlay(); return <MotionCtx.Provider value={MCTX}><GeoCtx.Provider value={geo(353, 210)}><LensChart m={m} lens={lens} p={p} /></GeoCtx.Provider></MotionCtx.Provider>; }
+function Lenses({ m, onAsk }) {
+  const opts = m.lenses || [["monthly", "Monthly"]], [lens, setLens] = useState(opts[0][0]);
+  return (<div className="mhd-lens">
+    {opts.length > 1 && <div className="mhd-seg" role="tablist">{opts.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={k === lens} className={k === lens ? "is-on" : ""} onClick={() => setLens(k)}>
+      {k === lens && <motion.i layoutId={`seg-${m.id}`} className="mhd-seg-on" transition={{ type: "spring", visualDuration: 0.3, bounce: 0.1 }} />}<span>{l}</span></button>)}</div>}
+    <AnimatePresence mode="popLayout" initial={false}>
+      <motion.div key={lens} className="mhd-chart" onClick={(e) => { const t = e.currentTarget.querySelector(".tip"); if (!t || !onAsk) return;
+          const q = (sel) => [...t.querySelectorAll(sel)].map((x) => x.textContent.trim()), eb = q(".tip-e")[0] || "", ti = q(".tip-t")[0] || "";
+          const rows = [...t.querySelectorAll(".tip-r")].map((r) => { const k = (r.querySelector("span")?.textContent || "").replace(/^To /, "to ").replace(/^Vs /, "vs "), v = r.querySelector("b")?.textContent || ""; return v ? `${v} ${k}` : k; }).filter(Boolean);
+          onAsk({ text: `What’s behind ${eb || "this"}${ti ? `, ${ti}` : ""}?`, about: m.label, reply: `${m.label} in ${eb} was ${ti}${rows.length ? `: ${rows.join(", ")}` : ""}.` }); }} initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
+        <TileChart m={m} lens={lens} /><LensKey m={m} lens={lens} /></motion.div>
+    </AnimatePresence></div>);
+}
 function Detail({ d, onClose, onAsk, onDecision }) {
   const r = d.rect, S = { type: "spring", visualDuration: T.grow, bounce: T.bounce };
   const x = d.x, kind = d.kind;
@@ -109,7 +133,8 @@ function Detail({ d, onClose, onAsk, onDecision }) {
           <h3>{title}</h3>{sub && <p className="nmc-full-sub">{sub}{x.owner ? ` Owner: ${x.owner}.` : ""}</p>}
           {x.doc ? <div className="mhd-art"><DocArt id={x.id} live /></div>
             : value && <div className="nmc-big is-full mhd-big"><b>{value}</b></div>}
-          {bar && <span className="mhm-bar mhd-bar"><i className="mhm-fill" style={{ width: `${Math.min(1, Math.max(0.02, bar.f || 0)) * 100}%`, background: bar.fill || NAVY }} />
+          {(kind === "metric" || (kind === "goal" && x.series)) && <Lenses m={x} onAsk={(o) => { onClose(); onAsk(o); }} />}
+          {bar && kind === "board" && <span className="mhm-bar mhd-bar"><i className="mhm-fill" style={{ width: `${Math.min(1, Math.max(0.02, bar.f || 0)) * 100}%`, background: bar.fill || NAVY }} />
             {[0.25, 0.5, 0.75].map((q) => <i key={q} className="mhm-q" style={{ left: `${q * 100}%` }} />)}{bar.mark != null && <i className="mhm-pace" style={{ left: `${bar.mark * 100}%` }} />}</span>}
           {(foot || end) && <p className="mhd-foot"><span>{foot}</span><b>{end}</b></p>}
           {parts && <dl className="mhd-parts">{parts.map(([l, v, tone]) => <div key={l}><dt>{l}</dt>
@@ -168,6 +193,7 @@ export function MHome({ onAsk, onDecision, onMenu, onNorth }) {
   const openTile = (kind, x, el) => x && setDet({ kind, x, rect: rectOf(el) });
   const arr = ANSWERS.arr.card, onPace = GOAL_IDS.filter((id) => !/Behind|Over/.test(GOAL_TILES[id].pct)).length;
   const open = () => { const el = cardRef.current, o = el && el.closest(".mx"); if (!el || !o) return setFull({}); const r = el.getBoundingClientRect(), b = o.getBoundingClientRect();
+  useEffect(() => { const f = (e) => { if (e.detail === "arr") open(); }; addEventListener("north-m:run", f); return () => removeEventListener("north-m:run", f); }, []);
     setFull({ rect: { t: r.top - b.top, l: r.left - b.left, w: r.width, h: r.height, W: b.width, H: b.height } }); };
   return (
     <div className="mhm">

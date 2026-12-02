@@ -2087,4 +2087,4 @@ function Root() {
 createRoot(document.getElementById("root")).render(<Root />);
 
 // North Mobile's Home reads the same key metrics and board as desktop Home (used at render time, after this module has run)
-export { METRICS, DOC_BOARD };
+export { METRICS, DOC_BOARD, LensChart, LensKey };

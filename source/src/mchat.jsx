@@ -119,7 +119,7 @@ function Foot({ k, onAct, className = "nmc-foot" }) {
 // and the chat knows what it's about). Its one next move sits above the bar as a chip: tap it and it's done, with Undo
 export function AskFoot({ about, act, onAct, onSend }) {
   const [txt, setTxt] = useState(""), [done, setDone] = useState(false);
-  const short = about.length > 22 ? about.slice(0, 21).replace(/[\s·,:–-]+\S*$/, "") + "…" : about;
+  const short = about.length > 18 ? about.slice(0, 17).replace(/[\s·,:–-]+\S*$/, "") + "…" : about;
   return (
     <div className="nmc-full-foot nmc-askfoot">
       {act && <div className="nmc-chiprow">
