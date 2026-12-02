@@ -34,7 +34,7 @@ export function drLabel(v) {
 const Chev = ({ d }) => <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d < 0 ? "M7.5 2.5 4 6l3.5 3.5" : "M4.5 2.5 8 6l-3.5 3.5"} /></svg>;
 
 export function DateRange({ value, onPick }) {
-  const [o, setO] = useState(false), ref = useRef(null);
+  const [o, setO] = useState(false), ref = useRef(null), [bw, setBw] = useState(110);
   const [view, setView] = useState(() => D(value.b.getFullYear(), value.b.getMonth(), 1));
   const [start, setStart] = useState(null), [hov, setHov] = useState(null); // a range in progress: its first day, and the day under the pointer
   useEffect(() => { if (!o) return; setView(D(value.b.getFullYear(), value.b.getMonth(), 1)); setStart(null); setHov(null);
@@ -52,11 +52,11 @@ export function DateRange({ value, onPick }) {
   const canNext = D(view.getFullYear(), view.getMonth() + 1, 1) <= T;
   return (
     <div className="am-dd dr" ref={ref}>
-      <button type="button" className={`am-dd-b fpick${o ? " is-open" : ""}`} aria-haspopup="dialog" aria-expanded={o} onClick={() => setO((v) => !v)}>
+      <button type="button" className={`am-dd-b fpick${o ? " is-open" : ""}`} aria-haspopup="dialog" aria-expanded={o} onClick={(e) => { setBw(e.currentTarget.offsetWidth); setO((v) => !v); }}>
         <b>{drLabel(value)}</b>
         <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke={C.navy} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 3 4 5.5 6.5 3" /></svg>
       </button>
-      <AnimatePresence>{o && <motion.div className="am-dd-m is-below dr-m" role="dialog" aria-label="Date range" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }}>
+      <AnimatePresence>{o && <motion.div className="am-dd-m is-below dr-m" role="dialog" aria-label="Date range" style={{ "--bw": `${bw}px` }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }}>
         <div className="dr-pre">{DR_PRESETS.map(([k, l, a, b]) => <button key={k} type="button" className={value.k === k ? "is-on" : ""} onClick={() => pick({ k, a, b })}>{l}</button>)}</div>
         <div className="dr-cal" onPointerLeave={() => setHov(null)}>
           <div className="dr-head">

@@ -8302,5 +8302,13 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 /* the date filter sits at the right edge, so its menu hangs from the button's right edge */
 .dr .am-dd-m.is-below { left: auto !important; right: 0; transform-origin: 100% 0; }
 .dr-d.is-end:not(:disabled), .dr-d.is-end:hover:not(:disabled) { background: var(--navy); color: #fff; }
+/* the date menu opens like the other picks (Create's growth), but out of the button's right edge since it hangs from there;
+   the presets and the month settle in after, as the other menus' options do */
+.dr .am-dd-m.is-below { animation: drPick var(--menu-d, .62s) var(--menu-e, cubic-bezier(.16,1,.3,1)) both !important; }
+@keyframes drPick { from { clip-path: inset(0 0 calc(100% - 8px) calc(100% - var(--bw)) round 4px); } to { clip-path: inset(-40px -40px -40px -40px round 4px); } }
+.dr-pre, .dr-cal { animation: menuIn .34s .14s cubic-bezier(.22,1,.36,1) both; } .dr-cal { animation-delay: .19s; }
+@media (prefers-reduced-motion: reduce) { .dr .am-dd-m.is-below, .dr-pre, .dr-cal { animation: none !important; } }
+/* the chosen preset stands out by weight (navy, 600); the rest stay grey at 500 */
+.dr-pre button.is-on { color: var(--navy); font-weight: 600; }
 </style>
 <div id="root"></div>
