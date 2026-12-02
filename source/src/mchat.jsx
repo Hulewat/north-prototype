@@ -89,9 +89,18 @@ function ReplyBar({ value, setValue, onSend, placeholder, phs, onFocus, onBlur, 
   useEffect(() => { setPi(0); }, [P[0]]);
   // the hint holds still: one line for where you are, never rolling
   const at = (value.match(/(?:^|\s)@(\w*)$/) || [])[1], atList = at == null ? [] : AGENT_IDS.filter((id) => id.startsWith(at.toLowerCase()));
-  const pickAt = (id) => { setValue(value.replace(/@(\w*)$/, `@${AGENTS[id].n} `)); const e = ref.current; if (e && document.activeElement !== e) e.focus({ preventScroll: true }); };
+  // a name picked after @. In the field, it goes in as an edit (the browser's own insertText), so iOS's keyboard, which keeps
+  // its own copy of the word you're typing, follows along instead of putting "@mar" back. Out of the field, it's written in
+  const pickAt = (id) => { const next = value.replace(/@(\w*)$/, `@${AGENTS[id].n} `), e = ref.current;
+    if (e && document.activeElement === e) { try { const r = document.createRange(); r.selectNodeContents(e); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      if (document.execCommand("insertText", false, next)) { setValue(next); return; } } catch (x) {} }
+    setValue(next); if (e && document.activeElement !== e) e.focus({ preventScroll: true }); };
+  // a row of the picker answers whichever of finger up, pointer up or click arrives first, once
+  const lastPick = useRef(0), picked = (id) => { const t = Date.now(); if (t - lastPick.current < 450) return; lastPick.current = t; pickAt(id); };
+  const pickRow = (id) => ({ onPointerDown: (e) => e.preventDefault(), onMouseDown: (e) => e.preventDefault(),
+    onPointerUp: (e) => { if (e.pointerType !== "mouse") setTimeout(() => picked(id), 0); }, onTouchEnd: (e) => { if (e.cancelable) e.preventDefault(); picked(id); }, onClick: () => picked(id) });
   const [voice, setVoice] = useState(false), [heard, setHeard] = useState(""), v = useRef({});
-  const send = () => { if (atList.length) { pickAt(atList[0]); return; } if (has && !busy) onSend(value.trim()); };
+  const send = () => { if (atList.length) { picked(atList[0]); return; } if (has && !busy) onSend(value.trim()); };
   const listen = () => { const V = v.current; V.h = ""; setHeard(""); setVoice(true);
     const demo = () => { if (V.demo || V.h || !V.on) return; const w = VOICE_DEMO.split(" "); let k = 0;
       V.demo = setInterval(() => { k++; V.h = w.slice(0, k).join(" "); setHeard(V.h); if (k >= w.length) { clearInterval(V.demo); } }, 230); };
@@ -108,7 +117,7 @@ function ReplyBar({ value, setValue, onSend, placeholder, phs, onFocus, onBlur, 
     // for form fields, which a chat box never needs
     <div className={`nmc-bar${voice ? " is-voice" : ""} has-ph`} role="group">
       <AnimatePresence>{atList.length > 0 && !voice && <motion.div key="at" className="nmc-at" role="listbox" aria-label="Bring in an agent" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6, transition: { duration: 0.14 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>
-        {atList.map((id, i) => <motion.button key={id} type="button" role="option" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: i * 0.035 }} {...keep(() => pickAt(id))}>
+        {atList.map((id, i) => <motion.button key={id} type="button" role="option" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: i * 0.035 }} {...pickRow(id)}>
           <Orb id={id} size={22} /><b>{AGENTS[id].n}</b><small>{AGENTS[id].role}</small></motion.button>)}</motion.div>}</AnimatePresence>
       <Editable ref={ref} className="nmc-ed" value={value} onChange={setValue} onEnter={send} placeholder={P[0]} onFocus={(e) => { setInField(true); onFocus && onFocus(e); }} onBlur={(e) => { setInField(false); onBlur && onBlur(e); }} />
       {!value && !voice && <AnimatePresence mode="popLayout" initial={false}><motion.span key={P[pi] + pi} className="nmc-ph" aria-hidden="true" initial={{ y: 12, opacity: 0, filter: "blur(3px)" }} animate={{ y: 0, opacity: 1, filter: "blur(0px)" }} exit={{ y: -12, opacity: 0, filter: "blur(3px)" }} transition={{ type: "spring", visualDuration: 0.45, bounce: 0.05 }}>{P[pi]}</motion.span></AnimatePresence>}

@@ -7520,8 +7520,11 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-bar.has-ph .ed:empty::before { content: none; }
 .nmc-ph { position: absolute; left: 19px; right: 96px; top: 15px; font-size: 16px; line-height: 22px; color: var(--grey, #8a8a8a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 /* @: the agents over the bar, on North's glass */
-.nmc-at { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 6; display: flex; flex-direction: column; padding: 6px; border-radius: 12px;
+.nmc-at { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 6; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; isolation: isolate; }
+/* the glass sits on its own layer under the rows, so the blur never stands between a finger and a row (iOS) */
+.nmc-at::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.14); }
+.nmc-at button { position: relative; touch-action: manipulation; }
 .nmc-at button { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .nmc-at button:active { background: rgba(9,53,85,.05); }
 .nmc-at b { font-size: 15px; font-weight: 500; color: var(--navy); }
