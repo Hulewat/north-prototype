@@ -496,7 +496,7 @@ function Heatmap({ M, P, open, setOpen, go, link, setLink = () => {} }) {
             {/* lane header: name, department, and its score as a horizontal bar */}
             <motion.div className={`hm-cat hm-head${lit(r) ? " is-lit" : ""}`} role="link" tabIndex={0} style={{ gridColumn: 1, gridRow: r + 1, opacity: q }}
               onPointerEnter={() => setLink({ r, from: "hm" })} aria-label={`${lane}, score ${score}. Open its outcome metric`} onClick={() => go(dept, r, 0)} onKeyDown={(e) => e.key === "Enter" && go(dept, r, 0)}>
-              <span className="hm-h-t"><b>{lane}: <em className="hm-h-n" style={{ color: SC[st] }}>{score}</em></b><svg className="hm-h-go" width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h8M7.8 3.8 11 7l-3.2 3.2" /></svg></span>
+              <span className="hm-h-t"><b style={{ color: SC[st] }}>{lane}: <em className="hm-h-n">{score}</em></b><svg className="hm-h-go" width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h8M7.8 3.8 11 7l-3.2 3.2" /></svg></span>
               <span className="hm-h-bar"><QBar v={Math.min(100, score) * g} color={SC[st]} cls=" hm-qbar" /></span>
             </motion.div>
             {tiles.map((t, c) => {

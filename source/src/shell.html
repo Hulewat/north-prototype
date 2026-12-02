@@ -8378,5 +8378,9 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .mc-bar.hm-qbar::before, .mc-bar.hm-qbar .mc-fill { top: 3px; height: 10px; }
 .mc-bar.hm-qbar .mc-fill { border-radius: 2px 0 0 2px; } .mc-bar.hm-qbar::before { border-radius: 2px; }
 .mc-bar.hm-qbar > i { top: 3px; bottom: 3px; }
+/* the lane's bar sits right under its name (8 below it), not down on the squares' values line; the name, colon and score are
+   all one colour, the bar's */
+.hm-t .hm-head .hm-h-bar { position: relative !important; left: auto; right: auto !important; bottom: auto; margin: 6px -12px 0 0; } /* the head pads 24 on the right; -12 brings the bar to 12 short of the squares */
+.hm-h-t .hm-h-n { color: inherit !important; }
 </style>
 <div id="root"></div>
