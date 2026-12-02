@@ -683,7 +683,7 @@ function Peek({ c: c0, title = true, onPin, flat = false, act = false }) {
       <AnimatePresence initial={false}>{act && canTalk && !talk && !done && <motion.button key="a" type="button" className="pk-ask" onClick={() => { setTalk(true); onPin && onPin(); }}
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.25 }}>Tell {nameOf(who)} what to change<kbd>K</kbd></motion.button>}</AnimatePresence>
       <AnimatePresence initial={false}>{talk && <motion.form key="f" className="pk-cmp" onSubmit={send} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 38 }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-        <input ref={(el) => { if (el && !el.dataset.f) { el.dataset.f = "1"; requestAnimationFrame(() => el.focus()); } }} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={`Tell ${nameOf(who)} what to change…`} aria-label={`Note to ${nameOf(who)}`} />
+        <input data-kb="" autoComplete="off" ref={(el) => { if (el && !el.dataset.f) { el.dataset.f = "1"; requestAnimationFrame(() => el.focus()); } }} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={`Tell ${nameOf(who)} what to change…`} aria-label={`Note to ${nameOf(who)}`} />
         <motion.button type="submit" className="voice pk-send" disabled={!txt.trim()} whileTap={{ scale: 0.92 }} aria-label="Send"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4" /></svg></motion.button></motion.form>}</AnimatePresence>
     </div>);
 }

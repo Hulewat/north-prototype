@@ -15,8 +15,8 @@ import { Dd } from "./meetings.jsx";
 import { getWho, useWho } from "./seat.js";
 import { Peek, agentJobs, runDone, LetterLight, DotSphere, STEP_MS, useTick, useGoals } from "./goals.jsx";
 
-const nameOf = (k, me) => (k === me ? "You" : PEOPLE[k] ? PEOPLE[k].n : AGENTS[k] ? AGENTS[k].n : k === "sam" ? "Sam" : k);
-const Face = ({ k, size = 22 }) => (AGENTS[k] ? <AgentMark id={k} size={size} />
+export const nameOf = (k, me) => (k === me ? "You" : PEOPLE[k] ? PEOPLE[k].n : AGENTS[k] ? AGENTS[k].n : k === "sam" ? "Sam" : k);
+export const Face = ({ k, size = 22 }) => (AGENTS[k] ? <AgentMark id={k} size={size} />
   : PHOTOS[k] ? <span className="dh-ph" style={{ width: size, height: size, backgroundImage: `url(${PHOTOS[k]})` }} /> : <span className="dh-ph" style={{ width: size, height: size }} />);
 
 // where each piece in progress stands, in the words its maker would use, and whether the next move is yours (navy)
@@ -37,7 +37,7 @@ const NOW = {
 // what's done, as each seat would want it first (Suggested). The kind tabs show all of a kind.
 const FIRST = { seth: ["pipeline", "syncdoc", "t-risk", "workshop", "inbound", "ttv"], sam: ["review", "acct-coast", "pipeline", "inbound"] };
 // what each piece is about: the subject you'd look it up by (never its own name again)
-const ABOUT = { pipeline: "Outbound", syncdoc: "$40M plan", workshop: "Portal", inbound: "Marketing", ttv: "Onboarding", retention: "Customer Value",
+export const ABOUT = { pipeline: "Outbound", syncdoc: "$40M plan", workshop: "Portal", inbound: "Marketing", ttv: "Onboarding", retention: "Customer Value",
   felixhealth: "Product & Eng", hubspot: "HubSpot sync", hireplan: "Hiring", boarddeck: "Board meeting, Dec 3", saastr: "SaaStr, Nov 19", retplan: "Brightline renewal",
   brightvid: "Portal launch", review: "Lost demos", "acct-coast": "Coastline Brokers", secpack: "Coastline Brokers", coastplan: "Coastline Brokers",
   webdeck: "Q1 webinar", crescent: "Crescent Realty", "t-risk": "Renewals", "t-qbr": "Renewals" };
@@ -49,23 +49,23 @@ const TASKS = {
   ],
   sam: [],
 };
-const TABS = [["Suggested", null], ["Shared with you", "shared"], ["Docs", ["Doc", "Report"]], ["Decks", ["Deck"]], ["Tasks", ["Task"]]];
+export const TABS = [["Suggested", null], ["Shared with you", "shared"], ["Docs", ["Doc", "Report"]], ["Decks", ["Deck"]], ["Tasks", ["Task"]]];
 const EASE = [0.32, 0.72, 0, 1];
 const lower = (s) => (s ? s[0].toLowerCase() + s.slice(1) : s);
 const SUB = { workshop: "agenda for Nov 24" };
-const subOf = (f) => (SUB[f.k] ? `${f.kind} · ${SUB[f.k]}` : null) || (f.sub ? `${f.kind} · ${f.sub}` : `${f.kind}${f.st && !/^(Done|Sample deal)$/.test(f.st) ? ` · ${lower(f.st)}` : f.slides ? ` · ${f.slides.length} slides` : ""}`);
+export const subOf = (f) => (SUB[f.k] ? `${f.kind} · ${SUB[f.k]}` : null) || (f.sub ? `${f.kind} · ${f.sub}` : `${f.kind}${f.st && !/^(Done|Sample deal)$/.test(f.st) ? ` · ${lower(f.st)}` : f.slides ? ` · ${f.slides.length} slides` : ""}`);
 
 const CHECK = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.3 6.5 11.2 12.5 4.8" /></svg>;
 const GO = <svg className="fl-go" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 9.5l5-5M5.5 4.5h4v4" /></svg>;
 // the piece itself, not its name again: its cover art where it has one, else its first page or slide without the title
 const KIND_D = { Deck: "M3 3.5h10v7H3zM8 10.5v2M5.5 12.5h5", Report: "M3.5 12.5h9M5 10V7.5M8 10V5M11 10V8", Doc: "M4.5 2.5h5l2 2v9h-7zM6.5 7h3M6.5 9.5h3",
   Sheet: "M2.5 3.5h11v9h-11zM2.5 6.5h11M2.5 9.5h11M6.5 3.5v9", Video: "M3 4h7v8H3zM10 7l3-2v6l-3-2", File: "M4.5 2.5h5l2 2v9h-7z" };
-const Pic = ({ f }) => f.up ? (f.kind === "Image" ? <img className="wk-img" src={f.url} alt="" /> : <span className="wk-task"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={KIND_D[f.kind] || KIND_D.File} /></svg></span>)
+export const Pic = ({ f }) => f.up ? (f.kind === "Image" ? <img className="wk-img" src={f.url} alt="" /> : <span className="wk-task"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={KIND_D[f.kind] || KIND_D.File} /></svg></span>)
   : f.kind === "Task" ? <span className="wk-task">{CHECK}</span>
   : hasCoverArt(f.k) ? <CoverArt k={f.k} frame className="wk-art" /> : <Preview k={f.k} bare />;
 // an uploaded picture opens over the page (Esc or a click puts it back); other uploads have nothing to show here yet
 const open = (f, el) => open_(f, el);
-const open_ = (f, el) => f.up ? (f.kind === "Image" && dispatchEvent(new CustomEvent("north:work-view", { detail: f }))) : (f.tx ? showFile(f.tx, el, { min: f.min }) : showFile(f.k, el));
+export const open_ = (f, el) => f.up ? (f.kind === "Image" && dispatchEvent(new CustomEvent("north:work-view", { detail: f }))) : (f.tx ? showFile(f.tx, el, { min: f.min }) : showFile(f.k, el));
 
 // every list and grid comes on the same way: each piece rises 6px and fades in, one after another (22ms apart), the way rows arrive
 // everywhere in North. Switching tiles ↔ list runs it again, so the new view builds in instead of popping on
@@ -122,7 +122,7 @@ function ProgRow({ c, i, me, open, onOpen }) {
     </motion.li>);
 }
 // the next few for a deck, pictures first (files have art; agent work shows its working mark)
-const deckOf = (r) => [...r.filter((c) => c.kind === "file"), ...r.filter((c) => c.kind !== "file")].slice(0, 3);
+export const deckOf = (r) => [...r.filter((c) => c.kind === "file"), ...r.filter((c) => c.kind !== "file")].slice(0, 3);
 // "See 6 more in progress" as a row: the next three as a little deck of cards in the picture column (the first in front,
 // the others tucked close behind it, peeking out above; each card that sits on another casts a soft shade on it), then the words. Opened, the deck folds away and it reads "See less"
 function MoreStack({ items, n, open, onClick, i = 0 }) {
@@ -152,7 +152,7 @@ export function ProgTile({ c, me, open, onOpen, who = true, i = 0 }) {
     </motion.button>);
 }
 // the step a piece of work is on, in a few words: an agent's job names its step ("Write the summary"); a file says where it stands
-const stepOn = (c, L) => { if (c.kind === "job") { const A = window.__northAgents, st = (A && A.steps && A.steps(c.j.id)) || [], now = st.find((x) => x.st === "now");
+export const stepOn = (c, L) => { if (c.kind === "job") { const A = window.__northAgents, st = (A && A.steps && A.steps(c.j.id)) || [], now = st.find((x) => x.st === "now");
   return (now && now.l) || L.step || ""; } return L.step || ""; };
 // "See 6 more in progress" in the tiles: a tile itself, its picture the next few stacked like cards behind each other.
 // Opened (the six are out in the grid), the deck goes, an up arrow takes its place and the tile reads "See less"
@@ -178,9 +178,39 @@ function Swap({ k, children }) {
 }
 const VIEW_ICON = { grid: <svg className="fl-vi" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.1"><rect x="2" y="2" width="4" height="4" /><rect x="8" y="2" width="4" height="4" /><rect x="2" y="8" width="4" height="4" /><rect x="8" y="8" width="4" height="4" /></svg>,
   list: <svg className="fl-vi" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.1"><path d="M2 4h10M2 7h10M2 10h10" /></svg> };
-const kindOfFile = (file) => { const n = file.name.toLowerCase(), t = file.type || "";
+export const kindOfFile = (file) => { const n = file.name.toLowerCase(), t = file.type || "";
   return t.startsWith("image/") ? "Image" : t.startsWith("video/") ? "Video" : /\.(pptx?|key)$/.test(n) ? "Deck" : /\.(xlsx?|csv|numbers)$/.test(n) ? "Sheet" : /\.(pdf|docx?|pages|txt|md)$/.test(n) ? "Doc" : "File"; };
-const MAKE = [["Doc", "Write a doc about "], ["Deck", "Make a deck about "], ["Task", "Ask an agent to "]];
+export const MAKE = [["Doc", "Write a doc about "], ["Deck", "Make a deck about "], ["Task", "Ask an agent to "]];
+
+// what Work shows, worked out once for desktop and North Mobile alike: what's moving (what needs you first), what's done, the tabs
+// that have something in them, all narrowed by the tab and the search
+export function workModel({ me, T, gs, tab, q, ups = [] }) {
+  const byK = Object.fromEntries(FILES.map((f) => [f.k, f]));
+  const made = (T.files || []).map((f) => ({ ...f, when: f.when || "Today" })).reverse(); // what you made in a chat this session: done, newest first
+  const nowFiles = NOW[me].map(([k, line, yours, pct, where]) => byK[k] && { k, kind: "file", f: byK[k], t: byK[k].t, face: byK[k].by, line, yours, pct, where, fk: byK[k].kind }).filter(Boolean);
+  const inK = new Set(nowFiles.map((x) => x.k));
+  // what's moving: work you handed off (from Home's decisions), the files still being made, then the agents' own jobs
+  const hands = Object.values(gs.run || {}).filter((r) => r.landed && !runDone(r)).sort((a, b) => b.at - a.at).map((r) => ({ k: r.mv.k, kind: "hand", r, t: r.o.l, face: r.o.to, fk: "Task" }));
+  const jobs = agentJobs(5).map(({ j, d }) => ({ k: `job-${j.id}`, kind: "job", j, d, t: j.t, face: j.ag, fk: "Task" }));
+  // order: what needs you, what you handed off, then whatever is moving (furthest along first), then drafts with no figure yet
+  const moving = [...nowFiles.filter((x) => !x.yours && x.pct != null), ...jobs].sort((a, b) => (b.pct ?? (b.j ? b.j.prog * 100 : 0)) - (a.pct ?? (a.j ? a.j.prog * 100 : 0)));
+  const nowList = [...nowFiles.filter((x) => x.yours), ...hands, ...moving, ...nowFiles.filter((x) => !x.yours && x.pct == null)];
+  const tasks = TASKS[me] || [];
+  const everything = [...ups, ...made, ...FILES.filter((f) => !f.hidden && !inK.has(f.k) && !made.some((x) => x.k === f.k) && !(f.k === "crescent" && me !== "sam")), ...tasks];
+  const kinds = (TABS.find(([n]) => n === tab) || [])[1];
+  // Shared with you: what a teammate made and handed you, as against what you or your agents made
+  const shared = (k) => !!PEOPLE[k] && k !== me, fits = (kind, by) => !kinds || (kinds === "shared" ? shared(by) : kinds.includes(kind));
+  const firstK = FIRST[me], ranked = kinds ? everything.filter((f) => fits(f.kind, f.by))
+    : [...ups, ...made, ...firstK.map((k) => everything.find((f) => f.k === k)).filter((f) => f && !made.includes(f))];
+  const needle = q.trim().toLowerCase();
+  const hit = (f, extra = "") => !needle || [f.t, ABOUT[f.k], f.kind, f.dept, nameOf(f.by, me), extra].join(" ").toLowerCase().includes(needle);
+  const now = nowList.filter((x) => fits(x.fk, x.face) && (!needle || [x.t, ABOUT[x.k], nameOf(x.face, me), x.line, x.kind === "job" ? (x.d && (x.d.plan || []).join(" ")) : ""].join(" ").toLowerCase().includes(needle)));
+  const done = ranked.filter((f) => hit(f));
+  // a tab shows only when it has something in it
+  const has = (ks, kind, by) => (ks === "shared" ? shared(by) : ks.includes(kind));
+  const tabs = TABS.filter(([n, ks]) => !ks || nowList.some((x) => has(ks, x.fk, x.face)) || everything.some((f) => has(ks, f.kind, f.by)));
+  return { now, nowList, done, tabs, needle, everything, shared };
+}
 
 export function WorkPage({ M, scrollRef }) {
   const who = useWho(), me = who === "sam" ? "sam" : "seth";
@@ -213,30 +243,7 @@ export function WorkPage({ M, scrollRef }) {
       if (document.documentElement.classList.contains("chat-open") || (t && /^(INPUT|TEXTAREA)$/.test(t.tagName))) return; setOpenP(null); };
     addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [openP]);
   useTick(true); // jobs start and finish while you look
-  const byK = Object.fromEntries(FILES.map((f) => [f.k, f]));
-  const made = (T.files || []).map((f) => ({ ...f, when: f.when || "Today" })).reverse(); // what you made in a chat this session: done, newest first
-  const nowFiles = NOW[me].map(([k, line, yours, pct, where]) => byK[k] && { k, kind: "file", f: byK[k], t: byK[k].t, face: byK[k].by, line, yours, pct, where, fk: byK[k].kind }).filter(Boolean);
-  const inK = new Set(nowFiles.map((x) => x.k));
-  // what's moving: work you handed off (from Home's decisions), the files still being made, then the agents' own jobs
-  const hands = Object.values(gs.run || {}).filter((r) => r.landed && !runDone(r)).sort((a, b) => b.at - a.at).map((r) => ({ k: r.mv.k, kind: "hand", r, t: r.o.l, face: r.o.to, fk: "Task" }));
-  const jobs = agentJobs(5).map(({ j, d }) => ({ k: `job-${j.id}`, kind: "job", j, d, t: j.t, face: j.ag, fk: "Task" }));
-  // order: what needs you, what you handed off, then whatever is moving (furthest along first), then drafts with no figure yet
-  const moving = [...nowFiles.filter((x) => !x.yours && x.pct != null), ...jobs].sort((a, b) => (b.pct ?? (b.j ? b.j.prog * 100 : 0)) - (a.pct ?? (a.j ? a.j.prog * 100 : 0)));
-  const nowList = [...nowFiles.filter((x) => x.yours), ...hands, ...moving, ...nowFiles.filter((x) => !x.yours && x.pct == null)];
-  const tasks = TASKS[me] || [];
-  const everything = [...ups, ...made, ...FILES.filter((f) => !f.hidden && !inK.has(f.k) && !made.some((x) => x.k === f.k) && !(f.k === "crescent" && me !== "sam")), ...tasks];
-  const kinds = (TABS.find(([n]) => n === tab) || [])[1];
-  // Shared with you: what a teammate made and handed you, as against what you or your agents made
-  const shared = (k) => !!PEOPLE[k] && k !== me, fits = (kind, by) => !kinds || (kinds === "shared" ? shared(by) : kinds.includes(kind));
-  const firstK = FIRST[me], ranked = kinds ? everything.filter((f) => fits(f.kind, f.by))
-    : [...ups, ...made, ...firstK.map((k) => everything.find((f) => f.k === k)).filter((f) => f && !made.includes(f))];
-  const needle = q.trim().toLowerCase();
-  const hit = (f, extra = "") => !needle || [f.t, ABOUT[f.k], f.kind, f.dept, nameOf(f.by, me), extra].join(" ").toLowerCase().includes(needle);
-  const now = nowList.filter((x) => fits(x.fk, x.face) && (!needle || [x.t, ABOUT[x.k], nameOf(x.face, me), x.line, x.kind === "job" ? (x.d && (x.d.plan || []).join(" ")) : ""].join(" ").toLowerCase().includes(needle)));
-  const done = ranked.filter((f) => hit(f));
-  // a tab shows only when it has something in it
-  const has = (ks, kind, by) => (ks === "shared" ? shared(by) : ks.includes(kind));
-  const tabs = TABS.filter(([n, ks]) => !ks || nowList.some((x) => has(ks, x.fk, x.face)) || everything.some((f) => has(ks, f.kind, f.by)));
+  const { now: nowAll, nowList, done, tabs, needle, everything } = workModel({ me, T, gs, tab, q, ups }); const now = nowAll;
   const metaOf = (f) => `${nameOf(f.by, me)} · ${f.kind} · ${f.when || "Today"}`;
   
 

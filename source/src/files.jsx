@@ -548,7 +548,9 @@ export function FileModal({ f, from, onClose, by, startFull, min }) {
   const [, setV] = useState(0); useDocCtl(f, { at, setAt, setFull, setCm, close: onClose, bump: () => setV((v) => v + 1) });
   useDocKeys(full, setFull, onClose, cm, setCm, startFull); // opened full screen from its corner button: Esc closes it
   const W = typeof window !== "undefined" ? window.innerWidth : 1440, H = typeof window !== "undefined" ? window.innerHeight : 900;
-  const w = Math.min(1040, W - 120), h = Math.min(820, H - 80), to = full ? { left: 13, top: 13, width: W - 26, height: H - 26 } : { left: (W - w) / 2, top: (H - h) / 2, width: w, height: h }; // full view keeps the frame's 13px edge
+  // on North Mobile it fills the phone (its frame, when the phone sits on a desktop page): there's no room for a window
+  const phone = typeof document !== "undefined" && document.documentElement.classList.contains("is-mobile") && document.querySelector(".mx"), pr = phone && phone.getBoundingClientRect();
+  const w = Math.min(1040, W - 120), h = Math.min(820, H - 80), to = pr ? { left: pr.left, top: pr.top, width: pr.width, height: pr.height } : full ? { left: 13, top: 13, width: W - 26, height: H - 26 } : { left: (W - w) / 2, top: (H - h) / 2, width: w, height: h }; // full view keeps the frame's 13px edge
   const start = from ? { left: from.left, top: from.top, width: from.width, height: from.height } : { ...to, top: to.top + 20 };
   const doc = FILE_OF(f.k);
   return (

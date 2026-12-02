@@ -35,7 +35,7 @@ const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.
 const DEMO_SAY = "Why is Outbound behind?"; // with no microphone (the prototype in a desktop browser) it hears this, word by word
 // what the empty bar offers, in turn: the open question first, then the things North can do for you right now
 const HINT = "Ask North anything…"; // one hint, held still
-function NorthAsk({ onAsk }) {
+export function NorthAsk({ onAsk }) {
   // One surface: the button IS the bar. t runs 0 (the 64px circle) → 1 (the full Reply bar); everything reads t, so it's one
   // move on one curve, and closing is the same move backwards (it can turn round mid-way, nothing snaps or pops).
   const [mode, setMode] = useState("btn"), [txt, setTxt] = useState(""), [heard, setHeard] = useState(""), [W, setW] = useState(353), [grow, setGrow] = useState(0);

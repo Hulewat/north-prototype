@@ -1193,7 +1193,7 @@ export function MChat({ seed, onMenu, onNew, framed, onOpenChat }) {
   const closeFull = () => { const el = full && full.el; if (el && el.isConnected) { const f = measure(el, ".nmc-head h4"); setFull((x) => x && { ...x, from: f }); requestAnimationFrame(() => setFull(null)); } else setFull(null); };
   const [decPage, setDecPage] = useState(null); // a decision opens as its own page, out of the card you tapped (as on Home)
   const openDecision = (m, el) => setDecPage({ k: m.k, from: el ? measure(el, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b") : null });
-  useEffect(() => { if (seed && seed.quote) setQuote(seed.quote); else if (seed && seed.text) ask(seed.text, seed.about, seed.reply); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
+  useEffect(() => { if (seed && seed.draft) { setTxt(seed.draft); setTimeout(() => { const t = document.querySelector(".nmc-bar .ed"); t && t.focus({ preventScroll: true }); }, 380); } else if (seed && seed.quote) setQuote(seed.quote); else if (seed && seed.text) ask(seed.text, seed.about, seed.reply); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
       <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" animate={txt.trim() || typing ? { opacity: 0, y: -8, filter: "blur(3px)" } : { opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }} style={{ pointerEvents: txt.trim() || typing ? "none" : "auto" }} exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>

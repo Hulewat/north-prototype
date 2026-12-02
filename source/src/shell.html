@@ -7411,6 +7411,89 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
    the North mark travels right and turns into the voice button. One clock (t) drives all of it, on one curve, both ways, so
    closing is the same move in reverse and can turn around mid-way. The shadow follows the clip (drop-shadow on the wrapper). */
 .mhm-veil { position: absolute; inset: 0; z-index: 29; background: var(--paper); }
+/* ---- North Mobile · Work (mwork.jsx). Desktop's Work on one column: Home's frame (20 gutters, the band, the menu at 13,
+   the North circle at the foot), desktop's rows re-cut for a thumb: picture 56x36 in its warm well, title 15, line 13,
+   who has it on the right. Rows sit on the page, a hairline between them (desktop's list), no cards */
+.mwk { --well: #e6e4e1; --mute: #8a8a8a; --line: #e6e4e1; --ink: #3d3d3d; }
+.mwk-s { padding-top: 76px; gap: 32px; }
+.mwk-head { display: flex; flex-direction: column; gap: 14px; }
+.mwk-head h1 { margin: 0; font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -.01em; color: var(--navy); }
+/* the kinds: one row that scrolls sideways past the gutter; the on pill grows in under the one you tap */
+.mwk-tabs { display: flex; gap: 2px; margin: 0 -20px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.mwk-tabs::-webkit-scrollbar { display: none; }
+.mwk-tabs button { position: relative; flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: none; font: inherit; font-size: 13px; line-height: 18px; color: #6b7883; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .2s; }
+.mwk-tabs button.is-on { color: var(--navy); }
+.mwk-tabs button > span { position: relative; }
+.mwk-pill { position: absolute; inset: 0; border-radius: inherit; background: rgba(9,53,85,.07); }
+.mwk-body { display: flex; flex-direction: column; gap: 32px; }
+.mwk-sec { gap: 4px; }
+.mwk-h { display: flex; align-items: baseline; gap: 8px; }
+.mwk-h h3 { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); letter-spacing: .01em; }
+.mwk-h em { font-style: normal; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); font-variant-numeric: tabular-nums; }
+.mwk-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.mwk-r { position: relative; }
+.mwk-r + .mwk-r::before { content: ""; position: absolute; left: 68px; right: 0; top: 0; border-top: .5px solid var(--line); } /* the hairline starts where the words do */
+.mwk-rr { display: grid; grid-template-columns: 56px minmax(0, 1fr) 24px; column-gap: 12px; align-items: center; width: 100%; min-height: 64px; padding: 12px 0; box-sizing: border-box;
+  border: 0; background: none; font: inherit; text-align: left; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .15s; }
+.mwk-rr:active { opacity: .6; }
+.mwk-p .mwk-rr { align-items: start; } .mwk-p .mwk-pic, .mwk-p .mwk-who { margin-top: 2px; }
+.mwk-pic { display: grid; place-items: center; width: 56px; height: 36px; padding: 1px; box-sizing: border-box; border-radius: 6px; background: var(--well); overflow: hidden; }
+.mwk-pic > * { width: 100%; height: 100%; border-radius: 5px; overflow: hidden; }
+.mwk-pic .wk-pic, .mwk-pic .wk-art, .mwk-pic .wk-img { display: block; width: 100%; height: 100%; aspect-ratio: auto; }
+.mwk-pic .fp-page { border-radius: 0; }
+.mwk-pic.is-job { background: none; } .mwk-pic.is-job > .ds { width: auto; height: auto; color: var(--navy); }
+.mwk-pic .wk-task { display: grid; place-items: center; background: var(--well); color: var(--navy); }
+.mwk-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mwk-t b { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.mwk-t small { font-size: 13px; line-height: 18px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mwk-t small.is-yours { color: var(--navy); }
+.mwk-m { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; line-height: 16px; color: var(--mute); white-space: nowrap; }
+.mwk-m .pk-pr { gap: 6px; } .mwk-m .pk-pr b { min-width: 0; font-size: 12px; }
+.mwk-m > i { font-style: normal; }
+.mwk-who { display: grid; place-items: center; width: 24px; height: 24px; }
+.mwk-who .dh-ph { display: block; border-radius: 50%; background-size: cover; background-position: center; }
+/* opened: the job's every step and the line to steer it, under its words */
+.mwk-x { overflow: hidden; }
+.mwk-xi { padding: 0 0 16px 68px; }
+.mwk-xi .pk-ask kbd { display: none; }
+.mwk-xi .pk-cmp input { font-size: 16px; } /* 16 so iOS doesn't zoom into the field */
+.mwk-more { align-items: center; }
+.mwk-more .mwk-t b { font-size: 14px; font-weight: 400; color: var(--ink); }
+.mwk-deck { position: relative; top: 3px; width: 56px; height: 36px; }
+.mwk-dk { position: absolute; left: 0; top: 0; transform-origin: 50% 0; background: var(--paper); border: .5px solid #d6d2cd; }
+.mwk-dk.is-job { display: grid; place-items: center; background: var(--paper); }
+.mwk-none { margin: 8px 0 0; font-size: 15px; line-height: 22px; color: var(--mute); }
+/* the top bar: menu, the title once the big one has gone under, search and + */
+.mwk-top { display: block; }
+.mwk-bar { display: grid; grid-template-columns: 62px 1fr 104px; align-items: center; height: 44px; }
+.mwk-ttw { justify-self: center; display: grid; place-items: center; }
+.mwk-tt { justify-self: center; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.mwk-acts { justify-self: end; display: flex; gap: 6px; margin-right: 22px; } /* mirrors the menu button: 22 in from the edge */
+.mwk-ib { width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform .15s, background-color .2s; }
+.mwk-ib:active { transform: scale(.96); }
+.mwk-ib.is-on { background: #f1efec; }
+.mwk-find { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 16px 0 20px; }
+.mwk-find-f { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.mwk-find-f > svg { flex: none; }
+.mwk-find-ed { flex: 1; min-width: 0; font-size: 16px; line-height: 22px; color: var(--navy); white-space: nowrap; overflow: hidden; }
+.mwk-find-ed:empty::before { content: attr(data-ph); color: #9a9a9a; pointer-events: none; }
+.mwk-cancel { flex: none; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--navy); cursor: pointer; }
+/* + : what you can start, out of the button */
+.mwk-veil { position: absolute; inset: 0; z-index: 32; }
+.mwk-make { position: absolute; z-index: 33; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 66px); transform-origin: 90% 0; min-width: 200px; display: flex; flex-direction: column; padding: 6px; border-radius: 12px;
+  background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.14); }
+.is-framed .mwk-make { top: 62px; }
+.mwk-make button { height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 15px; text-align: left; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mwk-make button:active { background: rgba(9,53,85,.06); }
+.mwk-make button.is-up { margin-top: 4px; position: relative; }
+.mwk-make button.is-up::before { content: ""; position: absolute; left: 12px; right: 12px; top: -2px; border-top: .5px solid rgba(9,53,85,.12); }
+/* a file on the phone is already the whole screen: no full-view toggle; its header clears the status bar */
+html.is-mobile .fm [aria-label="Full view"], html.is-mobile .fm [aria-label="Exit full view"] { display: none; }
+html.is-mobile .fm { border-radius: 0 !important; }
+html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: border-box; }
+.mwk-look { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: rgba(9,53,85,.28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.mwk-look img { max-width: 100%; max-height: calc(100% - 40px); border-radius: 8px; object-fit: contain; }
+.mwk-look span { font-size: 13px; line-height: 18px; color: var(--paper); }
 .mhm-orb { position: absolute; z-index: 31; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); height: 64px; }
 .is-framed .mhm-orb { bottom: 28px; }
 .mhm-orb-s { position: absolute; inset: 0; overflow: hidden; background: #fff; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
@@ -7745,6 +7828,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mm-l button > .north-logo { width: 20px !important; display: inline-grid; place-items: center; overflow: visible !important; }
 .mm-l em { margin-left: auto; font-style: normal; font-size: 14px; color: #8a8a8a; }
 .mm-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin: 0 4px; }
+.mm-l button > .mm-dot:first-child:not(:last-child) { width: 8px; height: 8px; margin: 0 6px; } /* a round dot, centred in the 20px icon column (the column rule stretched it) */
 .mm-l.is-chats button { height: 36px; }
 /* the copy cascades on the panel's own progress (--mp, 0 → 1), so it's the same both ways and follows the thumb: opening, each
    row arrives a beat after the one above it; closing, they leave bottom first. Each row's window is a third of the move */

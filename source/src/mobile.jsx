@@ -10,6 +10,10 @@ import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "
 import { MChat, CHATS, CONV_LIST } from "./mchat.jsx";
 import { PHOTOS } from "./photos.js";
 import { MHome } from "./mhome.jsx";
+import { MWork } from "./mwork.jsx";
+import { FileHost } from "./files.jsx";
+import { AGENTS } from "./agents.jsx";
+import { PEOPLE } from "./team-talk.js";
 import { NorthLogo } from "./marks.jsx";
 import { DialRoot, useDialKit } from "dialkit";
 import { TuneLayer } from "./tune.jsx";
@@ -86,6 +90,7 @@ export function MobileApp({ framed }) {
     leaveT.current = setTimeout(() => animate(p, 0, { duration: T.menuOut, ease: [0.32, 0.72, 0, 1], onComplete: () => { setMenu(false); setLeaving(false); } }), 140); };
   const open = (s) => { setSeed(s); setN((v) => v + 1); setView("chat"); hide(); };
   const home = () => { setView("home"); hide(); };
+  const page = (v) => { setView(v); hide(); }; // a page of its own (Work, Agents, Company Health)
   // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
   const W = () => (root.current ? root.current.offsetWidth - 52 : 341);
   const down = (e) => { if (!root.current || !root.current.contains(e.target) || e.target.closest('[class*="dialkit"], .tune-ui')) return; // the panel isn't the phone
@@ -103,14 +108,19 @@ export function MobileApp({ framed }) {
       {/* as the menu comes in, the screen behind steps straight back: a touch smaller, softly blurred — all on the same thumb */}
       <motion.div className="mx-back" style={{ scale: back.scale, filter: back.blur, borderRadius: back.r }}>
         <AnimatePresence initial={false} mode="popLayout">
-          {view === "home"
+          {view === "work"
+            ? <motion.div key="work" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+                <MWork onMenu={show} onAsk={(q) => open(typeof q === "string" ? { text: q } : q)} onDraft={(t) => open({ draft: t })} /></motion.div>
+            : view === "home"
             ? <motion.div key={"home" + replay} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MHome onMenu={show} onAsk={(q) => open(typeof q === "string" ? { text: q } : q)} onDecision={(k) => open({ dec: k })} onNorth={() => open({})} /></motion.div>
             : <motion.div key={"c" + n} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MChat seed={seed} framed={framed} onMenu={show} onNew={() => open({})} onOpenChat={(k) => open({ conv: k })} /></motion.div>}
         </AnimatePresence>
       </motion.div>
-      {menu && <Menu p={p} leaving={leaving} onClose={hide} open={open} home={home} />}
+      {menu && <Menu p={p} leaving={leaving} onClose={hide} open={open} home={home} page={page} at={view} />}
+      {/* any file opens over whatever you're on, growing out of what you tapped (desktop's own viewer, full screen on a phone) */}
+      <FileHost names={(k) => (AGENTS[k] ? AGENTS[k].n : PEOPLE[k] ? PEOPLE[k].n : k === "sam" ? "Sam" : k)} />
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
         <filter id="grain" x="-25%" y="-25%" width="150%" height="150%" filterUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
           <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="t" />
@@ -151,7 +161,7 @@ const TickIco = () => <svg width="16" height="16" viewBox="0 0 16 16" fill={NAVY
 // (read when the menu renders, so the dials move them)
 const ROW = { out: () => ({ opacity: 0, x: -16, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }), in: () => ({ opacity: 1, x: 0, transition: { duration: T.rowIn, ease: [0.22, 1, 0.36, 1] } }) };
 const CASCADE = { in: () => ({ transition: { delayChildren: 0.05, staggerChildren: T.rowStep } }), out: () => ({ transition: { staggerChildren: T.rowStep * 0.6, staggerDirection: -1 } }) };
-function Menu({ p, leaving, onClose, open, home }) {
+function Menu({ p, leaving, onClose, open, home, page, at }) {
   const [more, setMore] = useState(false), [, tick] = useState(0);
   useEffect(() => { const f = () => tick((v) => v + 1); CHATS.on.add(f); const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => { CHATS.on.delete(f); removeEventListener("keydown", k); }; }, []);
   const mine = CHATS.list.filter((c) => c.title && !String(c.id).startsWith("conv-"));
@@ -164,7 +174,7 @@ function Menu({ p, leaving, onClose, open, home }) {
         <ul className="mm-top">
           <motion.li variants={ROW}><button type="button" onClick={home}><Ico k="home" size={20} sw={1.2} /><span>Home</span></button></motion.li>
           <motion.li variants={ROW}><button type="button" onClick={() => open({})}><NorthLogo size={20} /><span>Ask</span></button></motion.li>
-          <motion.li variants={ROW}><button type="button" onClick={() => ask("What’s ready in Work?")}><Ico k="work" size={20} sw={1.2} /><span>Work</span></button></motion.li>
+          <motion.li variants={ROW}><button type="button" onClick={() => page("work")}><Ico k="work" size={20} sw={1.2} /><span>Work</span></button></motion.li>
           <motion.li variants={ROW}><button type="button" onClick={() => setMore(true)}><Ico k="more" size={20} sw={1.2} /><span>More</span></button></motion.li>
         </ul>
         <motion.h6 variants={ROW}>Pinned</motion.h6>
