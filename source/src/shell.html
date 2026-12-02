@@ -7863,6 +7863,10 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 
 /* the menu (mobile.jsx): Claude's app's order — the places large, then Pinned, then Chats — on North's paper and glow */
 .mm-scrim { position: absolute; inset: 0; z-index: 90; background: rgba(9,22,35,.04); } /* the screen behind blurs and steps back itself (.mx-back) */
+.seg button { white-space: nowrap; } /* a tab name stays on one line when the window narrows */
+/* North Mobile in a window wider than a phone (601–960, a narrowed desktop window or a tablet): the app as a column down the
+   middle, not stretched; the ground either side is the app's own */
+@media (min-width: 601px) { .mx:not(.is-framed) { left: max(0px, calc(50% - 280px)); right: max(0px, calc(50% - 280px)); } html.is-mobile, html.is-mobile body { background: #f2f1ee; } }
 .mx-back { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 50%; will-change: transform, filter; }
 .mm { position: absolute; z-index: 91; margin: 0; top: 0; bottom: 0; left: 0; width: calc(100% - 52px); overflow: hidden; background: rgba(254,251,249,.78); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); touch-action: pan-y; } /* no edge: it melts into the blurred chat */
 /* no hard edge: the panel's right edge melts into the blurred screen behind it */

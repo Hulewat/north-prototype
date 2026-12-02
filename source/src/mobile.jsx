@@ -23,7 +23,7 @@ const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 
 const KB = { h: 0 }; // the keyboard's height, once it has told us
 export function MobileApp({ framed }) {
-  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState("chat"); // chat first: on a phone you come to see what needs you and to ask; Home is first in the menu
+  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState(() => (location.hash === "#work" ? "work" : "chat")); // chat first: on a phone you come to see what needs you and to ask; Home is first in the menu
   const p = useMotionValue(0), root = useRef(null), g = useRef(null);
   // the motion dials, as on desktop: D shows them (hidden on load and in shared links), and they tune the phone's own moves
   const V = useDialKit("North Mobile", MDIALS, MDIAL_OPTS), [replay, setReplay] = useState(0);
@@ -94,6 +94,9 @@ export function MobileApp({ framed }) {
   const open = (s) => { setSeed(s); setN((v) => v + 1); setView("chat"); hide(); };
   const home = () => { setView("home"); hide(); };
   const page = (v) => { setView(v); hide(); }; // a page of its own (Work, Agents, Company Health)
+  // the page is in the address, so widening the window to desktop lands on the same page (and back)
+  useEffect(() => { if (framed) return; const want = view === "work" ? "#work" : ""; if ((location.hash || "") === want) return;
+    try { history.replaceState(history.state, "", want || location.pathname + location.search); } catch (e) {} }, [view, framed]);
   // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
   const W = () => (root.current ? root.current.offsetWidth - 52 : 341);
   const down = (e) => { if (!root.current || !root.current.contains(e.target) || e.target.closest('[class*="dialkit"], .tune-ui')) return; // the panel isn't the phone

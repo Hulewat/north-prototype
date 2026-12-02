@@ -1687,9 +1687,10 @@ function useDialSpotlight() {
 
 // routes ↔ hashes (plain ASCII slugs so the artifact link carries them)
 const DEPT_SLUGS = { Marketing: "marketing", Sales: "sales", Onboarding: "onboarding", "Customer Value": "customer-value", RevOps: "revops", "Product & Eng": "product-eng" };
-const hashFor = (pg) => pg === "health" ? "#company-health" : pg === "arr" ? "#arr-movement" : pg === "agents" ? "#agents" : pg === "meetings" ? "#meetings" :  pg.startsWith("metric:") ? "#metric-" + pg.slice(7) : pg.startsWith("dept:") ? "#dept-" + (DEPT_SLUGS[pg.slice(5)] || "sales") : location.pathname + location.search;
+const hashFor = (pg) => pg === "files" ? "#work" : pg === "health" ? "#company-health" : pg === "arr" ? "#arr-movement" : pg === "agents" ? "#agents" : pg === "meetings" ? "#meetings" :  pg.startsWith("metric:") ? "#metric-" + pg.slice(7) : pg.startsWith("dept:") ? "#dept-" + (DEPT_SLUGS[pg.slice(5)] || "sales") : location.pathname + location.search;
 function pageFromHash() {
   const h = decodeURIComponent(location.hash.slice(1));
+  if (h === "work") return "files"; // the same address North Mobile's Work uses, so a window narrowed or widened stays on Work
   if (h === "company-health") return "health";
   if (h === "agents") return "agents";
   if (h === "meetings") return "meetings";
@@ -2082,8 +2083,10 @@ function App() {
 }
 
 // a phone gets North Mobile (its own app, mobile.jsx), not the desktop squeezed; #phone shows it inside a phone on a desktop
-// a phone gets North Mobile full screen: a narrow window, or a phone-sized touch screen even if the page was laid out wide
-const viewOf = () => { const small = typeof matchMedia !== "undefined" && (matchMedia("(max-width: 600px)").matches || (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 600)); return small ? "phone" : location.hash === "#phone" ? "frame" : "desk"; };
+// a phone gets North Mobile full screen: a narrow window, or a phone-sized touch screen even if the page was laid out wide.
+// One switch, at 960 (where desktop's own layout ends): there's no in-between squeezed desktop, and the page you're on carries
+// across through the address (#work), so narrowing a window shows the same page in its phone form, not a different one
+const viewOf = () => { const small = typeof matchMedia !== "undefined" && (matchMedia("(max-width: 960px)").matches || (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 600)); return small ? "phone" : location.hash === "#phone" ? "frame" : "desk"; };
 function Root() {
   const [v, setV] = useState(viewOf);
   useEffect(() => { const f = () => setV(viewOf()); addEventListener("hashchange", f); addEventListener("resize", f); return () => { removeEventListener("hashchange", f); removeEventListener("resize", f); }; }, []);
