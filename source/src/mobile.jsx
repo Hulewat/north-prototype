@@ -28,12 +28,12 @@ export function MobileApp({ framed }) {
     if (view !== "home") { setView("home"); setTimeout(go, 400); } else go(); };
     addEventListener("north-m:play", f); return () => removeEventListener("north-m:play", f); }, [view]);
   const back = { scale: useTransform(p, [0, 1], [1, 0.94]), blur: useTransform(p, (v) => `blur(${(v * 2).toFixed(2)}px)`), r: useTransform(p, [0, 1], [0, 32]) }; // straight back: smaller, a touch soft, corners rounding
-  // the menu: in 0.36s, out 0.33s (tuned in the dials), on the app's curve
+  // the menu: in 0.37s, out 0.54s (tuned in the dials), on the app's curve
   // the menu: the panel slides in and its rows cascade in behind it; leaving, the rows cascade out first and the panel follows
   const [leaving, setLeaving] = useState(false), leaveT = useRef(null);
   const show = () => { clearTimeout(leaveT.current); setLeaving(false); setMenu(true); animate(p, 1, { duration: T.menuIn, ease: [0.32, 0.72, 0, 1] }); };
   const hide = () => { setLeaving(true); clearTimeout(leaveT.current);
-    leaveT.current = setTimeout(() => animate(p, 0, { duration: T.menuOut, ease: [0.32, 0.72, 0, 1], onComplete: () => { setMenu(false); setLeaving(false); } }), 110); };
+    leaveT.current = setTimeout(() => animate(p, 0, { duration: T.menuOut, ease: [0.32, 0.72, 0, 1], onComplete: () => { setMenu(false); setLeaving(false); } }), 140); };
   const open = (s) => { setSeed(s); setN((v) => v + 1); setView("chat"); hide(); };
   const home = () => { setView("home"); hide(); };
   // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
@@ -98,8 +98,9 @@ const EARLIER = [["Outbound behind pace", "Why is Outbound behind?"], ["Where Sa
 const TickIco = () => <svg width="16" height="16" viewBox="0 0 16 16" fill={NAVY} aria-hidden="true"><rect x="2.5" y="4" width="1.4" height="8" rx=".4" /><rect x="5.2" y="4" width="1.4" height="8" rx=".4" /><rect x="7.9" y="4" width="1.4" height="8" rx=".4" /><rect x="10.6" y="4" width="1.4" height="8" rx=".4" opacity=".35" /></svg>;
 
 // rows: rise in from the left one after another as the menu opens; leave the same way, bottom first, quicker
-const ROW = { out: { opacity: 0, x: -16, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }, in: { opacity: 1, x: 0, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } } };
-const CASCADE = { in: { transition: { delayChildren: 0.08, staggerChildren: 0.035 } }, out: { transition: { staggerChildren: 0.018, staggerDirection: -1 } } };
+// (read when the menu renders, so the dials move them)
+const ROW = { out: () => ({ opacity: 0, x: -16, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }), in: () => ({ opacity: 1, x: 0, transition: { duration: T.rowIn, ease: [0.22, 1, 0.36, 1] } }) };
+const CASCADE = { in: () => ({ transition: { delayChildren: 0.05, staggerChildren: T.rowStep } }), out: () => ({ transition: { staggerChildren: T.rowStep * 0.6, staggerDirection: -1 } }) };
 function Menu({ p, leaving, onClose, open, home }) {
   const [more, setMore] = useState(false), [, tick] = useState(0);
   useEffect(() => { const f = () => tick((v) => v + 1); CHATS.on.add(f); const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => { CHATS.on.delete(f); removeEventListener("keydown", k); }; }, []);
