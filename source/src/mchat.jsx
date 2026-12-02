@@ -1037,7 +1037,9 @@ export function MChat({ seed, onMenu, onNew, framed, onOpenChat }) {
     // @ an agent (or "convene the team"): they answer, as on desktop
     if (!about && MAKE.test(q0)) { startQuestions(q0); return; }
     const named = AGENT_IDS.filter((id) => new RegExp(`(^|[^a-z])@?${id}\\b`, "i").test(q0)), talky = TALKY.test(q0), group = GROUP.test(q0);
-    if (!about && talky && (named.length >= 2 || (group && !named.length))) { huddle(named.length >= 2 ? named : CORE_IDS, q0); return; }
+    // two or more agents tagged (or named, asked to talk) always talk it over with each other, whatever the words
+    const tagged = agentsIn(q0);
+    if (!about && (tagged.length >= 2 || (talky && (named.length >= 2 || (group && !named.length))))) { huddle(tagged.length >= 2 ? tagged : named.length >= 2 ? named : CORE_IDS, q0); return; }
     if (!about && talky && named.length === 1 && !agentsIn(q0).length) { AT.used = true; runAgents(named, q0, false); return; }
     const conv = CONVENE.test(q0), ids = conv ? CORE_IDS : agentsIn(q0);
     if (ids.length && !about) { AT.used = true; runAgents(ids, q0, conv); return; }
