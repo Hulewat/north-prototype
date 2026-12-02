@@ -695,19 +695,10 @@ export const dayAgenda = (offset = 0) => { const d = new Date(TODAY.getFullYear(
   return { label: `${DAY[d.getDay()]}, ${md(d)}`, items: eventsOn(d).map((e) => ({ k: e.key, t: e.m.t, type: e.m.type, col: TYPES[e.m.type], at: clockOf(e.m.at), start: e.m.at, dur: e.m.dur,
     past: offset === 0 && e.m.at + e.m.dur <= NOW.getHours() * 60 + NOW.getMinutes(), agenda: e.m.agenda || [] })) }; };
 export const NOW_MIN = NOW.getHours() * 60 + NOW.getMinutes();
-// Your Day's title: North's one-line read of the day. What needs you as a count (n: it's already the short list, so it stays
-// small; null when the seat has no such list), and your meetings as time, not a count: when you're next free
+// Your Day's title: the day in two counts, what needs you and today's meetings ("Your Day: 5 tasks and 1 meeting"). n is the
+// count of what needs you (null when the seat has no such list)
 export function dayBrief(n) {
-  const hm = (m) => { const h = Math.floor(m / 60) % 12 || 12, mm = m % 60; return mm ? `${h}:${String(mm).padStart(2, "0")}` : `${h}`; };
-  const rem = dayAgenda(0).items.filter((e) => e.start + e.dur > NOW_MIN);
-  let when = "your meetings are done";
-  if (rem.length) {
-    let end = rem[0].start + rem[0].dur, k = 1; while (k < rem.length && rem[k].start - end <= 15) { end = Math.max(end, rem[k].start + rem[k].dur); k++; }
-    if (rem[0].start - NOW_MIN >= 30) when = `you're clear until ${hm(rem[0].start)}`;
-    else if (k > 1) when = `you're back-to-back until ${hm(end)}`;
-    else if (rem[0].start <= NOW_MIN) when = `you're in a meeting until ${hm(end)}`;
-    else when = `your next meeting is at ${hm(rem[0].start)}`;
-  }
-  const need = n == null ? null : n === 0 ? "Nothing needs you" : `${n} ${n === 1 ? "thing" : "things"} to do`;
-  return need ? `${need}, and ${when}` : when.charAt(0).toUpperCase() + when.slice(1);
+  const c = (k, one) => (k === 0 ? `no ${one}s` : `${k} ${one}${k === 1 ? "" : "s"}`);
+  const m = c(dayAgenda(0).items.length, "meeting");
+  return n == null ? `Your Day: ${m}` : `Your Day: ${c(n, "task")} and ${m}`;
 }
