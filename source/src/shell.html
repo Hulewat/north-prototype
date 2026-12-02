@@ -7511,29 +7511,33 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mm-scrim { position: absolute; inset: 0; z-index: 90; background: rgba(9,22,35,.04); } /* the screen behind blurs and steps back itself (.mx-back) */
 .mx-back { position: absolute; inset: 0; overflow: hidden; transform-origin: 50% 50%; will-change: transform, filter; }
 .mm { position: absolute; z-index: 91; margin: 0; top: 0; bottom: 0; left: 0; width: calc(100% - 52px); overflow: hidden; background: rgba(254,251,249,.78); -webkit-backdrop-filter: blur(28px); backdrop-filter: blur(28px); touch-action: pan-y; } /* no edge: it melts into the blurred chat */
+/* no hard edge: the panel's right edge melts into the blurred screen behind it */
+.mm { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 44px), transparent); width: calc(100% - 28px); }
 .mm-s { position: absolute; inset: 0; overflow-y: auto; padding: 84px 24px 48px; scrollbar-width: none; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 64px, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(180deg, transparent 0, #000 64px, #000 calc(100% - 56px), transparent); }
 .mm-s::-webkit-scrollbar { display: none; }
 .is-framed .mm-s { padding-top: 76px; }
 .mm ul, .mm-page ul { list-style: none; margin: 0; padding: 0; }
 .mm button, .mm-page .mm-l button { width: 100%; display: flex; align-items: center; padding: 0; border: 0; background: none; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
 .mm button:active, .mm-page .mm-l button:active { opacity: .6; }
-.mm-top button { height: 48px; gap: 14px; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -.005em; }
+.mm-top button { height: 44px; gap: 14px; font-size: 20px; line-height: 26px; font-weight: 500; letter-spacing: -.005em; }
 .mm-top button > svg:first-child, .mm-top button > span:first-child { flex: none; }
 .mm-chev { margin-left: auto; }
-.mm h6, .mm-page h6 { margin: 32px 0 6px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--navy); }
+.mm h6, .mm-page h6 { margin: 40px 0 4px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--navy); }
 .mm-page { position: absolute; inset: 0; z-index: 95; overflow: hidden; background: var(--paper, #fefbf9); }
 .mm-page-h { position: absolute; z-index: 2; left: 0; right: 0; top: calc(env(safe-area-inset-top, 0px) + 8px); height: 44px; display: grid; grid-template-columns: 62px 1fr 62px; align-items: center; }
 .is-framed .mm-page-h { top: 13px; }
 .mm-page-h b { justify-self: center; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
-.mm-page .mm-s { padding-top: 84px; }
-.mm-l button { height: 44px; gap: 12px; font-size: 17px; line-height: 22px; }
+.mm-page .mm-s { padding-top: 80px; }
+.mm-page .mm-l:first-child { margin-top: 0; }
+.mm-back { left: 22px; }
+.mm-l button { height: 38px; gap: 12px; font-size: 17px; line-height: 22px; }
 .mm-l button span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mm-l em { margin-left: auto; font-style: normal; font-size: 14px; color: #8a8a8a; }
 .mm-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; margin: 0 4px; }
-.mm-l.is-chats button { height: 42px; }
+.mm-l.is-chats button { height: 36px; }
 /* the copy cascades on the panel's own progress (--mp, 0 → 1), so it's the same both ways and follows the thumb: opening, each
    row arrives a beat after the one above it; closing, they leave bottom first. Each row's window is a third of the move */
-.mm li, .mm h6 { --t: clamp(0, calc((var(--mp, 1) - .12 - var(--i, 0) * .04) * 2.5), 1); opacity: var(--t); transform: translateX(calc((1 - var(--t)) * -28px)); }
+
 
 /* what needs you (Figma 310:1550): the calls as stacked offer cards; the front one is the shell + surface + footer build */
 .nmc-calls { display: flex; flex-direction: column; gap: 12px; }

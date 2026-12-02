@@ -29,8 +29,11 @@ export function MobileApp({ framed }) {
     addEventListener("north-m:play", f); return () => removeEventListener("north-m:play", f); }, [view]);
   const back = { scale: useTransform(p, [0, 1], [1, 0.94]), blur: useTransform(p, (v) => `blur(${(v * 2).toFixed(2)}px)`), r: useTransform(p, [0, 1], [0, 32]) }; // straight back: smaller, a touch soft, corners rounding
   // the menu: in 0.36s, out 0.33s (tuned in the dials), on the app's curve
-  const show = () => { setMenu(true); animate(p, 1, { duration: T.menuIn, ease: [0.32, 0.72, 0, 1] }); };
-  const hide = () => animate(p, 0, { duration: T.menuOut, ease: [0.32, 0.72, 0, 1], onComplete: () => setMenu(false) });
+  // the menu: the panel slides in and its rows cascade in behind it; leaving, the rows cascade out first and the panel follows
+  const [leaving, setLeaving] = useState(false), leaveT = useRef(null);
+  const show = () => { clearTimeout(leaveT.current); setLeaving(false); setMenu(true); animate(p, 1, { duration: T.menuIn, ease: [0.32, 0.72, 0, 1] }); };
+  const hide = () => { setLeaving(true); clearTimeout(leaveT.current);
+    leaveT.current = setTimeout(() => animate(p, 0, { duration: T.menuOut, ease: [0.32, 0.72, 0, 1], onComplete: () => { setMenu(false); setLeaving(false); } }), 110); };
   const open = (s) => { setSeed(s); setN((v) => v + 1); setView("chat"); hide(); };
   const home = () => { setView("home"); hide(); };
   // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
@@ -57,7 +60,7 @@ export function MobileApp({ framed }) {
                 <MChat seed={seed} framed={framed} onMenu={show} /></motion.div>}
         </AnimatePresence>
       </motion.div>
-      {menu && <Menu p={p} onClose={hide} open={open} home={home} />}
+      {menu && <Menu p={p} leaving={leaving} onClose={hide} open={open} home={home} />}
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
         <filter id="grain" x="-25%" y="-25%" width="150%" height="150%" filterUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
           <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="t" />
@@ -94,43 +97,43 @@ const PINNED = [["ticks", "Path to $40M", "Can we still get to $40M?"], ["trend"
 const EARLIER = [["Outbound behind pace", "Why is Outbound behind?"], ["Where Sales is behind", "Is the rest of Sales behind too?"], ["Path to $40M", "Can we still get to $40M?"], ["NRR dip in SMB", "Why did NRR dip for small accounts?"], ["Q4 hiring plan", "Do we have the headcount to hit Q4?"]];
 const TickIco = () => <svg width="16" height="16" viewBox="0 0 16 16" fill={NAVY} aria-hidden="true"><rect x="2.5" y="4" width="1.4" height="8" rx=".4" /><rect x="5.2" y="4" width="1.4" height="8" rx=".4" /><rect x="7.9" y="4" width="1.4" height="8" rx=".4" /><rect x="10.6" y="4" width="1.4" height="8" rx=".4" opacity=".35" /></svg>;
 
-function Menu({ p, onClose, open, home }) {
+// rows: rise in from the left one after another as the menu opens; leave the same way, bottom first, quicker
+const ROW = { out: { opacity: 0, x: -16, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }, in: { opacity: 1, x: 0, transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] } } };
+const CASCADE = { in: { transition: { delayChildren: 0.08, staggerChildren: 0.035 } }, out: { transition: { staggerChildren: 0.018, staggerDirection: -1 } } };
+function Menu({ p, leaving, onClose, open, home }) {
   const [more, setMore] = useState(false), [, tick] = useState(0);
   useEffect(() => { const f = () => tick((v) => v + 1); CHATS.on.add(f); const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => { CHATS.on.delete(f); removeEventListener("keydown", k); }; }, []);
   const mine = CHATS.list.filter((c) => c.title);
-  let k = 0; const st = () => ({ "--i": Math.min(14, k++) }); // each row's place in the cascade (they read the panel's own progress, --mp)
   const ask = (q) => open({ text: q });
   return (<>
     <motion.div className="mm-scrim" style={{ opacity: p }} onClick={onClose} />
-    <motion.div className="mm" role="navigation" aria-label="Menu" style={{ x: useTransform(p, (v) => `${(v - 1) * 100}%`), "--mp": p }}>
+    <motion.div className="mm" role="navigation" aria-label="Menu" style={{ x: useTransform(p, (v) => `${(v - 1) * 100}%`) }}>
       <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
-      <div className="mm-s">
+      <motion.div className="mm-s" variants={CASCADE} initial="out" animate={leaving ? "out" : "in"}>
         <ul className="mm-top">
-          <li style={st()}><button type="button" onClick={home}><Ico k="home" size={20} sw={1.2} /><span>Home</span></button></li>
-          <li style={st()}><button type="button" onClick={() => open({})}><NorthLogo size={20} /><span>Ask</span></button></li>
-          <li style={st()}><button type="button" onClick={() => ask("What’s ready in Work?")}><Ico k="work" size={20} sw={1.2} /><span>Work</span></button></li>
-          <li style={st()}><button type="button" onClick={() => setMore(true)}><Ico k="more" size={20} sw={1.2} /><span>More</span>
-            <svg className="mm-chev" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2 7h10M8 3l4 4-4 4" /></svg></button></li>
+          <motion.li variants={ROW}><button type="button" onClick={home}><Ico k="home" size={20} sw={1.2} /><span>Home</span></button></motion.li>
+          <motion.li variants={ROW}><button type="button" onClick={() => open({})}><NorthLogo size={20} /><span>Ask</span></button></motion.li>
+          <motion.li variants={ROW}><button type="button" onClick={() => ask("What’s ready in Work?")}><Ico k="work" size={20} sw={1.2} /><span>Work</span></button></motion.li>
+          <motion.li variants={ROW}><button type="button" onClick={() => setMore(true)}><Ico k="more" size={20} sw={1.2} /><span>More</span></button></motion.li>
         </ul>
-        <h6 style={st()}>Pinned</h6>
-        <ul className="mm-l">{PINNED.map(([k, l, q]) => <li style={st()} key={l}><button type="button" onClick={() => ask(q)}>{k === "ticks" ? <TickIco /> : <Ico k={k} />}<span>{l}</span></button></li>)}</ul>
-        <h6 style={st()}>Chats</h6>
+        <motion.h6 variants={ROW}>Pinned</motion.h6>
+        <ul className="mm-l">{PINNED.map(([k, l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}>{k === "ticks" ? <TickIco /> : <Ico k={k} />}<span>{l}</span></button></motion.li>)}</ul>
+        <motion.h6 variants={ROW}>Chats</motion.h6>
         <ul className="mm-l is-chats">
-          {mine.map((c) => <li style={st()} key={c.id}><button type="button" onClick={() => open({ id: c.id })}><span>{c.title}</span></button></li>)}
-          {EARLIER.map(([l, q]) => <li style={st()} key={l}><button type="button" onClick={() => ask(q)}><span>{l}</span></button></li>)}
+          {mine.map((c) => <motion.li variants={ROW} key={c.id}><button type="button" onClick={() => open({ id: c.id })}><span>{c.title}</span></button></motion.li>)}
+          {EARLIER.map(([l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}><span>{l}</span></button></motion.li>)}
         </ul>
-      </div>
+      </motion.div>
     </motion.div>
     <AnimatePresence>{more && (
-      <motion.div key="more" className="mm-page" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", visualDuration: 0.38, bounce: 0.04 }}>
+      <motion.div key="more" className="mm-page" initial={{ x: "100%" }} animate={{ x: 0, transition: { duration: 0.32, ease: [0.32, 0.72, 0, 1] } }} exit={{ x: "100%", transition: { duration: 0.26, ease: [0.32, 0.72, 0, 1] } }}>
         <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
-        <header className="mm-page-h"><button type="button" className="nmc-menu" aria-label="Back" onClick={() => setMore(false)}>
-          <svg width="18" height="18" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M12 7H2M6 3 2 7l4 4" /></svg></button><b>More</b><span /></header>
-        <div className="mm-s">
-          <ul className="mm-l">{MORE.map(([k, l, q]) => <li key={l}><button type="button" onClick={() => ask(q)}><Ico k={k} /><span>{l}</span></button></li>)}</ul>
-          <h6>Teams</h6>
-          <ul className="mm-l">{TEAMS.map(([c, l, sc]) => <li key={l}><button type="button" onClick={() => ask(l === "Sales" ? "Is the rest of Sales behind too?" : `How is ${l} doing?`)}><i className="mm-dot" style={{ background: c }} /><span>{l}</span>{sc != null && <em>{sc}</em>}</button></li>)}</ul>
-        </div>
+        <button type="button" className="ndp-back mm-back" aria-label="Back" onClick={() => setMore(false)}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3 5 8l5 5" /></svg></button>
+        <motion.div className="mm-s" variants={CASCADE} initial="out" animate="in" exit="out">
+          <ul className="mm-l">{MORE.map(([k, l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}><Ico k={k} /><span>{l}</span></button></motion.li>)}</ul>
+          <motion.h6 variants={ROW}>Teams</motion.h6>
+          <ul className="mm-l">{TEAMS.map(([c, l, sc]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(l === "Sales" ? "Is the rest of Sales behind too?" : `How is ${l} doing?`)}><i className="mm-dot" style={{ background: c }} /><span>{l}</span>{sc != null && <em>{sc}</em>}</button></motion.li>)}</ul>
+        </motion.div>
       </motion.div>)}</AnimatePresence>
   </>);
 }
