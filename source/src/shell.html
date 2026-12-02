@@ -8523,17 +8523,17 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .mg-tc-top em.is-late { color: var(--red, #b1042f); }
 .mg-tc h4 { margin: 12px 0 0; font-size: 17px; line-height: 24px; font-weight: 500; color: var(--navy); text-wrap: pretty; }
 .mg-tc p { margin: 6px 0 0; font-size: 14px; line-height: 21px; color: #3d3d3d; text-wrap: pretty; }
-.mg-tc-f { padding: 10px 20px 11px; }
-.mg-tc-do { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--navy); }
-.mg-tc-do:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mg-tc-f { padding: 10px 20px; align-items: center; } .mg-tc-f .btn-pri, .mg-tc-f .btn-sec { height: 32px; padding: 0 16px; border-radius: 4px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.mg-tc-f .btn-pri { background: var(--navy); color: #fff; border: 0; }
+.mg-tc-f .btn-sec { background: #fff; color: var(--navy); border: 0.5px solid var(--edge); }
+.mg-tc-f .btn-sec:hover { border-color: #aaa49d; } /* the task's moves are buttons on desktop and phone alike (the phone root doesn't carry desktop's button styles) */
 .mg-tc-tx { font-size: 14px; }
 .mg-tc.is-done h4 { color: #8a8a8a; text-decoration: line-through; text-decoration-color: rgba(138,138,138,.6); }
-.mg-tc.is-done .mg-tc-do { font-weight: 500; color: #545454; }
 /* mobile: your task opens first inside the meeting, under its time column's indent */
 .mday-yours { margin: 4px 0 14px; }
 .mday-yours .mg-tc-s { padding: 14px 16px 16px; }
 .mday-yours .mg-tc h4 { font-size: 16px; line-height: 22px; }
-.mday-yours .mg-tc-f { padding: 10px 16px 11px; }
+.mday-yours .mg-tc-f { padding: 10px 16px; }
 /* Your Day's left column, tightened: the toggle's top on the calendar card's top edge (at rest and pinned), one left edge
    (x of the toggle = month name = Hide weekends, 12px in), and the small calendar's rows closer */
 .mg-left > .seg { margin: 0 0 0 12px; }

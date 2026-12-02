@@ -175,7 +175,7 @@ export function TaskCard({ t, w, i }) {
       <div className="surface mg-tc-s">
         <div className="mg-tc-top">
           {from ? <Av k={from} size={22} /> : <Av k="seth" size={22} />}
-          <span>{from ? `${who} asked you` : "You said you would"}{min != null ? ` · ${min} min in` : ""}</span>
+          <span>{from ? `${who} asked you` : "You said you would"}</span>
           <em className={t.late && !done ? "is-late" : ""}>{done ? "Done" : t.late ? "Late" : `Due ${t.due}`}</em>
         </div>
         <h4>{t.t}</h4>
@@ -184,13 +184,10 @@ export function TaskCard({ t, w, i }) {
           <span>Added {got[0]}{got.length > 1 ? ` and ${got.length - 1} more` : ""}</span></motion.div>}</AnimatePresence>
       </div>
       <div className="card-foot mg-tc-f">
-        <motion.button type="button" className="mg-tc-do" whileTap={{ scale: 0.97 }} onClick={toggle}>{done ? "Not done yet" : "Mark it done"}</motion.button>
-        <span className="mg-tc-links">
-          {/* a task about something to hand over (the webinar's visuals) takes it right here */}
-          {t.add && <button type="button" className="link mg-tc-add" onClick={() => fileR.current && fileR.current.click()}>{got.length ? `Add more ${t.add}` : `Add ${t.add}`}</button>}
-          {t.add && <input ref={fileR} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { const f = [...e.target.files].map((x) => x.name); if (f.length) set({ added: { ...(st.added || {}), [t.k]: [...got, ...f] } }); e.target.value = ""; }} />}
-          {min != null && w.tx && <button type="button" className="link mg-tc-tx" onClick={() => (openTx ? openTx(min) : showFile(w.tx, null, { min }))}>Read from {min} min</button>}
-        </span>
+        {/* the task's two moves as buttons: what it takes on the left (the webinar's visuals), done on the right */}
+        {t.add ? <motion.button type="button" className="btn-sec mg-tc-add" whileTap={{ scale: 0.97 }} onClick={() => fileR.current && fileR.current.click()}>{got.length ? `Add more ${t.add}` : `Add ${t.add}`}</motion.button> : <span />}
+        {t.add && <input ref={fileR} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { const f = [...e.target.files].map((x) => x.name); if (f.length) set({ added: { ...(st.added || {}), [t.k]: [...got, ...f] } }); e.target.value = ""; }} />}
+        <motion.button type="button" className={`${done ? "btn-sec" : "btn-pri"} mg-tc-do`} whileTap={{ scale: 0.97 }} onClick={toggle}>{done ? "Not done yet" : "Mark it done"}</motion.button>
       </div>
     </div>);
 }
