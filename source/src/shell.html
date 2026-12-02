@@ -7533,7 +7533,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mm-l.is-chats button { height: 42px; }
 /* the copy cascades on the panel's own progress (--mp, 0 → 1), so it's the same both ways and follows the thumb: opening, each
    row arrives a beat after the one above it; closing, they leave bottom first. Each row's window is a third of the move */
-.mm li, .mm h6 { --t: clamp(0, calc((var(--mp, 1) - .22 - var(--i, 0) * .03) * 3), 1); opacity: var(--t); transform: translateX(calc((1 - var(--t)) * -10px)); }
+.mm li, .mm h6 { --t: clamp(0, calc((var(--mp, 1) - .12 - var(--i, 0) * .04) * 2.5), 1); opacity: var(--t); transform: translateX(calc((1 - var(--t)) * -28px)); }
 
 /* what needs you (Figma 310:1550): the calls as stacked offer cards; the front one is the shell + surface + footer build */
 .nmc-calls { display: flex; flex-direction: column; gap: 12px; }
