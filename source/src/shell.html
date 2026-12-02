@@ -8075,5 +8075,15 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .ask-page .chat-shell.is-full .chat-head .ibtn[aria-label="Exit full screen"], .ask-page .chat-shell.is-full .chat-head .ibtn[aria-label="Pop out"] { display: none; }
 /* the start screen sits a little higher: more of the free space goes under the rows than over the title */
 .chat-shell.is-newchat .chat-newfill { flex-grow: 1.55; }
+/* ARR movement's filters take Company Health's (the segmented control, the label + value picks): no rule under them, the
+   table's own top rule does that; 32 from the title like Company Health's 32 from its band */
+.am-bar.am-bar-ch { gap: 10px 12px; margin-top: 32px; padding-bottom: 16px; border-bottom: 0; }
+.am-bar.am-bar-ch > .ch-f-l { align-items: center; }
+.am-bar.am-bar-ch .am-dd-b.fpick { height: 28px; padding: 0 8px 0 10px; margin: 0; }
+.am-bar.am-bar-ch .am-dd-b.fpick span { color: var(--mute); } .am-bar.am-bar-ch .am-dd-b.fpick b { font-weight: 500; color: var(--navy); }
+/* the second section of the ledger names itself in the page's navy, a step heavier than the rows */
+.am-tbl .am-sec th { color: var(--navy) !important; font-weight: 600 !important; }
+/* Ask North's greeting, centred over the field and rows */
+.chat-new-h { text-align: center; }
 </style>
 <div id="root"></div>

@@ -8,11 +8,13 @@ import { motion, AnimatePresence } from "motion/react";
 import { C, toMotion } from "./lib.js";
 import { TipBody } from "./visuals.jsx";
 import { mix } from "./open-charts.jsx";
+import { FSeg, Pick } from "./health.jsx";
 import { arrData, SEGS, YEARS, MONTHS, MONTHS_L, OCT_TARGET, MOVE_C } from "./arr-data.js";
 
 const fM = (v) => `$${Math.abs(v).toFixed(2)}M`;
 const money = (v) => (Math.abs(v) >= 1 ? `$${Math.abs(v).toFixed(2)}M` : `$${Math.round(Math.abs(v) * 1000)}K`);
 const fmt = (u, v, neg) => { if (v == null) return "—"; const a = Math.abs(v), s = u === "M" ? a.toFixed(2) : u === "K" ? a.toFixed(1) : `${a.toFixed(1)}`; return u === "%" ? s : neg || v < 0 ? `(${s})` : s; };
+const SEG_L = { all: "All", mid: "Medium+", small: "Ind & Small" }; // Company Health's segment names
 const segName = (s) => (s === "all" ? "All accounts" : s === "mid" ? "Medium+" : "Ind & Small");
 const LIVE = "#7f9bb2";
 
@@ -36,7 +38,7 @@ const MORE = [
 
 // ---- the filters: the Agents list's own dropdown (value only, quiet until hovered), opening out of its own button. Each
 // option carries its figure on the right, the way the Agents filters carry their counts
-function Drop({ value, options, onPick }) {
+function Drop({ value, options, onPick, label }) {
   const [o, setO] = useState(false), ref = useRef(null), [bs, setBs] = useState({ w: 90, h: 28 });
   useEffect(() => { if (!o) return;
     const f = (e) => { if (!ref.current?.contains(e.target)) setO(false); };
@@ -46,9 +48,9 @@ function Drop({ value, options, onPick }) {
   const cur = options.find((x) => x[0] === value) || options[0];
   return (
     <div className="am-dd" ref={ref}>
-      <button type="button" className={`am-dd-b${o ? " is-open" : ""}`} aria-haspopup="listbox" aria-expanded={o} onClick={(e) => { setBs({ w: e.currentTarget.offsetWidth, h: e.currentTarget.offsetHeight }); setO((v) => !v); }}>
-        <span>{cur[1]}</span>
-        <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 3 4 5.5 6.5 3" /></svg>
+      <button type="button" className={`am-dd-b${label ? " fpick" : ""}${o ? " is-open" : ""}`} aria-haspopup="listbox" aria-expanded={o} onClick={(e) => { setBs({ w: e.currentTarget.offsetWidth, h: e.currentTarget.offsetHeight }); setO((v) => !v); }}>
+        {label ? <><span>{label}</span><b>{cur[1]}</b></> : <span>{cur[1]}</span>}
+        <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke={label ? C.navy : "currentColor"} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 3 4 5.5 6.5 3" /></svg>
       </button>
       <AnimatePresence>{o && <motion.div className="am-dd-m" role="listbox" style={{ "--bw": `${bs.w}px`, "--bh": `${bs.h}px` }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }}>
         {options.map(([k, l, n]) => <button key={k} type="button" role="option" aria-selected={k === value} className={k === value ? "is-on" : ""} onClick={() => { onPick(k); setO(false); }}><span>{l}</span>{n && <em>{n}</em>}</button>)}
@@ -316,13 +318,14 @@ export function ArrPage({ M, focus, numbers, onBack }) {
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M13.5 2.5 9 7M9 3.5V7h3.5M2.5 13.5 7 9M7 12.5V9H3.5" /></svg></button>}
       <header className="am-head">
         <h1>ARR movement</h1>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.p key={`${seg}-${year}`} className="am-lead" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>{leadFor(d)}</motion.p>
-        </AnimatePresence>
       </header>
-      <div className="am-bar" ref={tblRef}>
-        <Drop value={seg} onPick={setSeg} options={segOpts} />
-        <Drop value={year} onPick={setYear} options={yearOpts} />
+      {/* the filters, as Company Health has them: who (segment, team size) on the left, when (the year) beside them */}
+      <div className="am-bar am-bar-ch" ref={tblRef}>
+        <div className="ch-f-l">
+          <FSeg value={SEG_L[seg]} onChange={(l) => setSeg(Object.keys(SEG_L).find((k) => SEG_L[k] === l))} options={Object.values(SEG_L)} M={M} id="am-seg" />
+          <Pick label="Team size" value="Any" />
+          <Drop value={year} onPick={setYear} options={yearOpts} label="Year" />
+        </div>
         <span className="am-bar-st">{statusFor(d)} · sample data</span>
       </div>
       {/* filtering: the old view eases out, then the new one arrives row by row, top to bottom, as on the Agents list */}

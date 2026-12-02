@@ -1777,6 +1777,9 @@ function TopicsRail({ topics, active, onPick, M, open, setOpen, peek }) {
 }
 
 // the new chat's lines: what kind of thing each one is, in one glyph (an agent gets its orb)
+// Ask North's title: it greets you, by the time of day and your name (the rows under it already say what to ask)
+export const greetFor = (who) => { const h = new Date().getHours(), part = h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
+  return `Good ${part}, ${({ seth: "Beyonce", jordan: "Jordan", sam: "Sam" })[who] || "there"}`; };
 function CmIcon({ k }) {
   const p = { width: 14, height: 14, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round", strokeLinejoin: "round", className: `cm-ic is-${k}`, "aria-hidden": true };
   if (k === "need") return <svg {...p}><path d="M2.5 9.5h3l1 2h3l1-2h3" /><path d="M2.5 9.5 4.2 4h7.6l1.7 5.5v3h-11Z" /></svg>; // your inbox: decisions waiting
@@ -3773,7 +3776,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                   </motion.div>
                 )}
               </AnimatePresence>
-              {isNew && state === "full" && <motion.h3 className="chat-new-h" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>What do you want to work on?</motion.h3>}
+              {isNew && state === "full" && <motion.h3 className="chat-new-h" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>{greetFor(who)}</motion.h3>}
               <form className="chat-input" onSubmit={(e) => { e.preventDefault(); send(); }}>
               {/* @ in the field: bring in an agent */}
               <AnimatePresence>

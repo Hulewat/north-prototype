@@ -11,7 +11,8 @@ import { ArrBody } from "./marr.jsx";
 import { Editable } from "./medit.jsx";
 import { tOpen, tClose, ITEM, LIST, measure, MCTX } from "./mmotion.js";
 import { motion, AnimatePresence } from "motion/react";
-import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, UPDATES } from "./chat.jsx";
+import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, UPDATES, greetFor } from "./chat.jsx";
+import { useWho } from "./seat.js";
 import { MotionCtx } from "./visuals.jsx";
 import { TAKES, Words, AGENT_IDS, CORE_IDS, takesFor, agentsIn, OrbStack, huddleFor } from "./agents.jsx";
 import { DotSphere, LetterLight } from "./goals.jsx";
@@ -643,7 +644,7 @@ const RowIn = ({ r }) => <>{r.face ? <AgentFace ag={r.face} size={18} /> : <RowI
 // Figma 244:1384 / 253:1209. Closed: one front card with two tucked under it. Tap the front card: that chat starts.
 // Swipe it: the next card comes to the front. Tap the cards under it: they all open, in front of you (no "see less").
 function Home({ onAsk }) {
-  const rows = HOME_ROWS();
+  const rows = HOME_ROWS(), who = useWho();
   const [open, setOpen] = useState(false), [order, setOrder] = useState(() => rows.map((r) => r.k));
   const R = order.map((k) => rows.find((r) => r.k === k));
   const next = () => setOrder((O) => [...O.slice(1), O[0]]);
@@ -653,7 +654,7 @@ function Home({ onAsk }) {
       <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
       <div className="mh-tex" aria-hidden="true"><i className="dots" /></div>
       <div className={`mh-in${open ? " is-open" : ""}`}>
-        <h2>What should we work on?</h2>
+        <h2>{greetFor(who)}</h2>
         <div className={`mh-stack${open ? " is-open" : ""}`}>
           {!open ? <>
             <AnimatePresence initial={false} mode="popLayout">
