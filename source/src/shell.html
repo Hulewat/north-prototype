@@ -8437,5 +8437,7 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
    background, so there's no pale box behind the title */
 .mg-grid:not(.is-cal) .mg-rc-h:not(.is-stuck) { background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 .mg-grid:not(.is-cal) .mg-rc-h { transition: padding .35s cubic-bezier(.22,1,.36,1), box-shadow .35s, background-color .25s !important; }
+/* Company Health's filters sit at the right of the bar's line, so their copy in the top bar sits at its right too */
+.ch-dock { justify-content: flex-end !important; }
 </style>
 <div id="root"></div>

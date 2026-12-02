@@ -211,6 +211,13 @@ function OrgChart({ onTeam }) {
     setOpen({ ...o, left, top: top - c.top, h: bottom - top, from, to: { left: L, width: W }, tx }); };
   const shut = () => { clearTimeout(outT.current); outT.current = setTimeout(() => setOpen(null), 60); };
   const keep = () => clearTimeout(outT.current);
+  // K on someone in the chart: the bubble comes up already addressed to them (as the team photo does), and their hover
+  // folds away first so the bubble never sits on top of it. Caught before the chat's own K, which would ask about the page
+  const openRef = useRef(null); openRef.current = open;
+  useEffect(() => { const k = (e) => { const o = openRef.current; if (!o || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || (e.key !== "k" && e.key !== "K")) return;
+      const t = document.activeElement; if (t && (/INPUT|TEXTAREA/.test(t.tagName) || t.isContentEditable)) return;
+      e.preventDefault(); e.stopImmediatePropagation(); clearTimeout(outT.current); setOpen(null); toFig(o.t, o.lead ? { lead: true } : o.f); };
+    addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, []);
   return (
     <div className="oc" ref={ref} aria-label="Org chart">
       <div className="oc-top">

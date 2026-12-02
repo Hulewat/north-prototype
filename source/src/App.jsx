@@ -1864,6 +1864,10 @@ function App() {
 
   useEffect(() => {
     const onPop = (e) => {
+      // Back out of Ask North (or a full chat) to a page's address: the chat steps aside and the page is there
+      if (location.hash && document.documentElement.classList.contains("chat-full")) { document.documentElement.classList.remove("ask-page"); chatApi.current?.hide?.(); }
+      // …and Back (or Forward) onto Ask North's own step (the clean address) opens Ask North again, over the page you were on
+      if (!location.hash) { if (!document.documentElement.classList.contains("chat-full")) { document.documentElement.classList.add("ask-page"); chatApi.current?.talk?.(""); } return; }
       const pg = pageFromHash(); const cur = pageRef.current;
       const rt = (e.state && e.state.root) || (pg.startsWith("metric:") ? "health" : pg);
       if (pg === cur) { setRoot(rt); return; }
@@ -1908,7 +1912,9 @@ function App() {
   // closing it puts the page's own address back
   useEffect(() => { const de = document.documentElement; let was = de.classList.contains("chat-full");
     const mo = new MutationObserver(() => { const now = de.classList.contains("chat-full"); if (now === was) return; was = now;
-      if (!now && location.hash) return; /* a sidebar move already wrote its own */ try { history.replaceState(history.state, "", now ? location.href.split("#")[0] : hashFor(pageRef.current)); } catch (e) {} });
+      if (!now && location.hash) return; /* a sidebar move already wrote its own */
+      // opening over a page adds a step to history (Back returns to the page, not off the site); closing rewrites the step in place
+      try { if (now && location.hash) history.pushState({ ...(history.state || {}), askOver: true }, "", location.href.split("#")[0]); else history.replaceState(history.state, "", now ? location.href.split("#")[0] : hashFor(pageRef.current)); } catch (e) {} });
     mo.observe(de, { attributes: true, attributeFilter: ["class"] }); return () => mo.disconnect(); }, []);
   useEffect(() => { if (location.hash) return; let n = 0; const t = setInterval(() => { const c = chatApi.current; if (c || ++n > 40) { clearInterval(t); if (c) { document.documentElement.classList.add("ask-page"); c.talk(""); } } }, 50); return () => clearInterval(t); }, []);
   // anything on the page can start a conversation (an account's "Ask Riley"): it goes to the chat as if typed there
@@ -2027,7 +2033,7 @@ function App() {
         <PhoneNav page={root} readyN={who === "sam" ? 0 : readyN} chatApi={chatApi} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} />
         {(() => { dockOn = inNav && cp !== "meetings" && !(cp === "home" && who !== "sam"); return null; })()}
         <main className={`main seat-${who}`}>
-          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings" || (cp === "home" && who !== "sam")} float={cp === "files" || cp === "agents" || cp === "health"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
+          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings" || cp === "agents" || (cp === "home" && who !== "sam")} float={cp === "files" || cp === "health"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
             // the ask only docks where the page has nothing pinned of its own: not on Dashboard (no ask there, so no bar), not on
             // Your Day (its calendar pins its own header, and the two collided)
             <motion.div className="dock" aria-hidden={!dockOn} initial={false}

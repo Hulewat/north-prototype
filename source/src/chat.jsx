@@ -5,6 +5,7 @@
 // Answers stream in, then a chart card from the Orin chart set (Figma 733:325166) builds itself, with an action tray
 // and copy / export / share underneath.
 import { Stack } from "./stack.jsx";
+import { NOW_MIN } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useDragControls, useMotionValue, useTransform, animate, useIsPresent, usePresence } from "motion/react";
@@ -1778,7 +1779,7 @@ function TopicsRail({ topics, active, onPick, M, open, setOpen, peek }) {
 
 // the new chat's lines: what kind of thing each one is, in one glyph (an agent gets its orb)
 // Ask North's title: it greets you, by the time of day and your name (the rows under it already say what to ask)
-export const greetFor = (who) => { const h = new Date().getHours(), part = h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
+export const greetFor = (who) => { const h = Math.floor(NOW_MIN / 60), /* the prototype's clock (Tue, Nov 10, 11:30), so the greeting agrees with Your Day */ part = h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
   return `Good ${part}, ${({ seth: "Beyonce", jordan: "Jordan", sam: "Sam" })[who] || "there"}`; };
 function CmIcon({ k }) {
   const p = { width: 14, height: 14, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round", strokeLinejoin: "round", className: `cm-ic is-${k}`, "aria-hidden": true };
@@ -3198,7 +3199,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         if (s) { learn("text"); openCtx({ quote: { k: "text", t: s.slice(0, 220) } }); setSel(null); return; } // highlighted words → docked, so the page stays in view
         // open somewhere but you're not in it: ⌘K takes you to its field. Already in it: ⌘K puts it away
         // closed: a fresh chat, full screen, history beside it. Already talking: the same chat, bigger. Full: put it away
-        if (st === "full") { if (!document.documentElement.classList.contains("ask-page")) close(); } else if (isOpen(st)) shift("full"); else { setChat("__new"); setCont(null); setHeld(null); setVal(""); open({ mode: "full", quote: null }); } // a fresh chat starts empty
+        if (st === "full") { if (!document.documentElement.classList.contains("ask-page")) close(); } else if (isOpen(st)) shift("full"); else { document.documentElement.classList.add("ask-page"); setChat("__new"); setCont(null); setHeld(null); setVal(""); open({ mode: "full", quote: null }); } // a fresh chat starts empty, and it is the Ask North page (the sidebar's ⌘K), sidebar and all
         return;
       }
       if (e.key === "Escape") {

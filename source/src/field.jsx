@@ -11,6 +11,7 @@
 // Colours are the system's: purple for a measured series, the well grey for the rest, coral for the mark to hit (pace,
 // the gap), status colours (teal on, purple behind, red off) only for a number against its pace.
 import { Stack } from "./stack.jsx";
+import { greetFor } from "./chat.jsx";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup, useIsPresent } from "motion/react";
 import { useDialKit } from "dialkit";
@@ -411,7 +412,7 @@ export function SamField({ M, onAsk, ask, numbers, name = "Sam", seat = "sam", b
     <div className={`fd${inT ? " is-peek" : ""}`}>
       {/* the header band: the greeting, the ask, and what happened since you were last here (it never pings). The band grows and shrinks with it */}
       {!bare && <div className="fd-band" ref={band}>
-      <div className="hello"><h1>Good Morning {name}</h1></div>
+      <div className="hello"><h1>{greetFor(seat)}</h1></div>
       {ask}
       </div>}
       <div className="fd-head">
