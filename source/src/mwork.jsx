@@ -65,6 +65,44 @@ function Tile({ f, i, me }) {
     </motion.button>);
 }
 
+// ---- the list (where Work starts on a phone): one piece to a row, the picture at the left on its warm well, what it is and the
+// line under it, who has it on the right. A job opens in place to its steps (and the bar at the foot becomes theirs); what's
+// yours to do carries its move right in the row
+function Row({ c, i, me, open, onOpen, onOk, mv }) {
+  useTick(c.kind !== "file");
+  const L = live(c), f = c.f, job = c.kind !== "file", who = nameOf(c.face, me);
+  return (
+    <motion.li layout="position" className="mwk-r mwk-p" {...RISE(i)}>
+      <div className="mwk-rr" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (job ? onOpen() : open_(f, e.currentTarget.querySelector(".mwk-pic")))}>
+        <span className={`mwk-pic${job ? " is-job" : ""}`}>{job ? <Face k={c.face} size={32} /> : <Pic f={f} />}</span>
+        <span className="mwk-t">
+          <b>{c.t}</b>
+          <small className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</small>
+          <span className="mwk-m">{L.pct != null && <Bar pct={L.pct} />}{L.pct != null && <i aria-hidden="true">·</i>}<span>{L.where}</span>{!job && <><i aria-hidden="true">·</i><span>{who}</span></>}</span>
+          {L.yours && mv && <button type="button" className="mwk-rmove" onClick={(e) => { e.stopPropagation(); onOk(c, mv); }}>{mv.l}</button>}
+        </span>
+      </div>
+      <AnimatePresence initial={false}>{open && <motion.div key="x" className="mwk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: EASE }}>
+        <div className="mwk-xi mwk-xr"><Peek c={c} title={false} flat /></div></motion.div>}</AnimatePresence>
+    </motion.li>);
+}
+function DoneRow({ f, i, me }) {
+  const about = ABOUT[f.k] || f.dept;
+  return (
+    <motion.li layout="position" className="mwk-r" {...RISE(i)}>
+      <button type="button" className="mwk-rr" onClick={(e) => open_(f, e.currentTarget.querySelector(".mwk-pic"))}>
+        <span className="mwk-pic"><Pic f={f} /></span>
+        <span className="mwk-t"><b>{f.t}</b><small>{[f.kind, about, f.when || "Today"].filter(Boolean).join(" · ")}</small></span>
+        <span className="mwk-who" aria-label={nameOf(f.by, me)}><Face k={f.by} size={28} /></span>
+      </button>
+    </motion.li>);
+}
+// list or grid, for the whole page (desktop's toggle, across from the first heading); the pill grows in where you tap
+const VIEW_I = { list: <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"><path d="M2 4h10M2 7h10M2 10h10" /></svg>,
+  grid: <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.1"><rect x="2" y="2" width="4" height="4" rx=".6" /><rect x="8" y="2" width="4" height="4" rx=".6" /><rect x="2" y="8" width="4" height="4" rx=".6" /><rect x="8" y="8" width="4" height="4" rx=".6" /></svg> };
+const Views = ({ view, setView }) => <div className="mwk-views" role="tablist" aria-label="View">{["list", "grid"].map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} aria-label={v === "list" ? "List" : "Grid"} className={view === v ? "is-on" : ""} {...keep(() => setView(v))}>
+  <AnimatePresence initial={false}>{view === v && <motion.i key="on" className="mwk-vpill" initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.14 } }} transition={{ type: "spring", visualDuration: 0.28, bounce: 0.12 }} />}</AnimatePresence>{VIEW_I[v]}</button>)}</div>;
+
 // + : make something. The first three start it in a chat with North, already worded; the last brings in a file of yours
 const PLUS = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round"><path d="M8 2.5v11M2.5 8h11" /></svg>;
 const LOOK = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round"><circle cx="7" cy="7" r="4.6" /><path d="m10.5 10.5 3 3" /></svg>;
@@ -77,6 +115,8 @@ export function MWork({ onMenu, onAsk, onDraft }) {
   useTick(true); // jobs start and finish while you look
   const [tab, setTab] = useState("Suggested"), [q, setQ] = useState(""), [finding, setFinding] = useState(false), [ups, setUps] = useState([]);
   const [openP, setOpenP] = useState(null), [allP, setAllP] = useState(false), [make, setMake] = useState(false), [look, setLook] = useState(null);
+  const [view, setView0] = useState(() => { try { return localStorage.getItem("north:mwork-view") || "list"; } catch { return "list"; } });
+  const setView = (v) => { setView0(v); setOpenP(null); try { localStorage.setItem("north:mwork-view", v); } catch {} }; // a new view starts closed (the bar goes back to North)
   const [noteN, setNoteN] = useState(0), [okd, setOkd] = useState([]), [toast, setToast] = useState(null), toastT = useRef(0), askApi = useRef(null);
   const say = (t) => { clearTimeout(toastT.current); setToast({ t, k: Date.now() }); toastT.current = setTimeout(() => setToast(null), 2400); };
   const pick = useRef(null), scroller = useRef(null), headRef = useRef(null), findRef = useRef(null);
@@ -117,12 +157,13 @@ export function MWork({ onMenu, onAsk, onDraft }) {
             <span>{t}</span></button>)}</div>
         </header>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={tab + (M.needle ? ":q" : "")} className="mwk-body" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}>
+          <motion.div key={tab + view + (M.needle ? ":q" : "")} className="mwk-body" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}>
             {!now.length && !done.length && <motion.p className="mwk-none" {...RISE(0)}>Nothing here matches “{q.trim()}”.</motion.p>}
             {now.length > 0 && <section className="mhm-sec mwk-sec">
-              <header className="mhm-h"><h3>In progress</h3><p>{now.length} moving{yoursN ? ` · ${yoursN} need${yoursN > 1 ? "" : "s"} you` : ""}</p></header>
-              <div className="mwk-cards"><AnimatePresence>
-                {shown.map((c) => <Card key={c.k} c={c} i={n++} me={me} open={openP === c.k} noteN={noteN} onAsk={onAsk} onOk={ok}
+              <header className="mhm-h mwk-hv"><div><h3>In progress</h3><p>{now.length} moving{yoursN ? ` · ${yoursN} need${yoursN > 1 ? "" : "s"} you` : ""}</p></div><Views view={view} setView={setView} /></header>
+              <div className={view === "list" ? "mwk-list" : "mwk-cards"}><AnimatePresence>
+                {view === "list" ? shown.map((c) => <Row key={c.k} c={c} i={n++} me={me} open={openP === c.k} mv={MOVES[c.k]} onOk={ok} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)
+                : shown.map((c) => <Card key={c.k} c={c} i={n++} me={me} open={openP === c.k} noteN={noteN} onAsk={onAsk} onOk={ok}
                   onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onTalk={() => tell(c)} />)}
               </AnimatePresence>
               {!M.needle && now.length > TOP && <motion.button key="more" layout="position" type="button" className="mwk-more" {...RISE(n++)} aria-expanded={allP} onClick={() => setAllP((v) => !v)}>
@@ -130,8 +171,9 @@ export function MWork({ onMenu, onAsk, onDraft }) {
                 <motion.svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: allP ? 180 : 0 }} transition={{ duration: 0.3, ease: EASE }}><path d="m3 4.5 3 3 3-3" /></motion.svg></motion.button>}</div>
             </section>}
             {done.length > 0 && <section className="mhm-sec mwk-sec">
-              <header className="mhm-h"><h3>{tab === "Suggested" ? "Done" : tab}</h3></header>
-              <div className="mwk-tiles"><AnimatePresence>{done.map((f) => <Tile key={f.k} f={f} i={n++} me={me} />)}</AnimatePresence></div>
+              <header className={`mhm-h${now.length ? "" : " mwk-hv"}`}><div><h3>{tab === "Suggested" ? "Done" : tab}</h3></div>{!now.length && <Views view={view} setView={setView} />}</header>
+              {view === "list" ? <ul className="mwk-list"><AnimatePresence>{done.map((f) => <DoneRow key={f.k} f={f} i={n++} me={me} />)}</AnimatePresence></ul>
+                : <div className="mwk-tiles"><AnimatePresence>{done.map((f) => <Tile key={f.k} f={f} i={n++} me={me} />)}</AnimatePresence></div>}
             </section>}
           </motion.div>
         </AnimatePresence>
