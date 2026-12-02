@@ -186,9 +186,10 @@ function Menu({ p, leaving, onClose, open, home, page, at }) {
       <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
       <motion.div className="mm-s" variants={CASCADE} initial="out" animate={leaving ? "out" : "in"}>
         <ul className="mm-top">
-          <motion.li variants={ROW}><button type="button" onClick={home}><Ico k="dash" size={20} sw={1.2} /><span>Dashboard</span></button></motion.li>
-          <motion.li variants={ROW}><button type="button" onClick={() => page("day")}><Ico k="cal" size={20} sw={1.2} /><span>Your Day</span></button></motion.li>
+          {/* the desktop sidebar's order: Ask, then Your Day, then the Dashboard */}
           <motion.li variants={ROW}><button type="button" onClick={() => open({})}><NorthLogo size={20} /><span>Ask</span></button></motion.li>
+          <motion.li variants={ROW}><button type="button" onClick={() => page("day")}><Ico k="cal" size={20} sw={1.2} /><span>Your Day</span></button></motion.li>
+          <motion.li variants={ROW}><button type="button" onClick={home}><Ico k="dash" size={20} sw={1.2} /><span>Dashboard</span></button></motion.li>
           <motion.li variants={ROW}><button type="button" onClick={() => page("work")}><Ico k="work" size={20} sw={1.2} /><span>Work</span></button></motion.li>
           <motion.li variants={ROW}><button type="button" onClick={() => setMore(true)}><Ico k="more" size={20} sw={1.2} /><span>More</span></button></motion.li>
         </ul>
