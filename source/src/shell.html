@@ -8271,5 +8271,36 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 /* a dropdown's groups: a 1px stroke between them; team sizes sit indented under their segment */
 .am-dd-m .dd-sep { display: block; height: 0; margin: 4px 6px; border-top: 1px solid #ebe8e4; flex: none; }
 .am-dd-m > button.is-sub { padding-left: 24px; }
+
+/* Company Health: the score bar and the filters on one line, bar left, filters right (centred on each other) */
+.ch-co .ch-sline { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; margin-top: 12px; }
+.ch-co .ch-sline .ch-sbar { margin-top: 0 !important; flex: 0 1 490px; }
+.ch-co .ch-sline .ch-filters { margin: 0 !important; flex: none; }
+.ch-co .ch-sline .ch-f-l { gap: 8px; }
+/* the date filter: presets left, a month right */
+.dr-m { flex-direction: row !important; min-width: 0 !important; width: max-content; padding: 4px !important; gap: 4px; }
+.dr-pre { display: flex; flex-direction: column; padding-right: 4px; border-right: 1px solid #ebe8e4; }
+.dr-pre button { height: 30px; padding: 0 12px 0 10px; border-radius: 3px; font-size: 12.5px; font-weight: 500; color: #545454; text-align: left; white-space: nowrap; transition: background-color .15s, color .15s; }
+.dr-pre button:hover { background: rgba(9,53,85,.04); }
+.dr-pre button.is-on { color: var(--navy); }
+.dr-cal { padding: 4px 6px 6px; width: 236px; }
+.dr-head { display: flex; align-items: center; justify-content: space-between; height: 30px; margin-bottom: 4px; }
+.dr-mon { height: 26px; padding: 0 8px; border-radius: 3px; font-size: 12.5px; font-weight: 500; color: var(--navy); transition: background-color .15s; }
+.dr-mon:hover, .dr-nav:hover:not(:disabled) { background: rgba(9,53,85,.04); }
+.dr-nav { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 3px; color: var(--navy); transition: background-color .15s; }
+.dr-nav:disabled { color: #c9c6c2; }
+.dr-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
+.dr-w { height: 24px; display: grid; place-items: center; font-size: 11px; font-weight: 500; color: #8a8a8a; }
+.dr-d { height: 30px; font-size: 12.5px; font-weight: 500; color: #545454; font-variant-numeric: tabular-nums; border-radius: 3px; transition: background-color .12s, color .12s; }
+.dr-d:hover:not(:disabled) { background: rgba(9,53,85,.06); }
+.dr-d:disabled { color: #cfccc8; cursor: default; }
+.dr-d.is-today { color: var(--navy); font-weight: 600; }
+.dr-d.is-mid { background: rgba(9,53,85,.06); color: var(--navy); border-radius: 0; }
+.dr-d.is-end { background: var(--navy); color: #fff; }
+.dr-d.is-a { border-radius: 3px 0 0 3px; } .dr-d.is-b { border-radius: 0 3px 3px 0; }
+.ch-co .ch-score { align-self: stretch; width: 100%; } .ch-co .ch-sline { align-self: stretch; }
+/* the date filter sits at the right edge, so its menu hangs from the button's right edge */
+.dr .am-dd-m.is-below { left: auto !important; right: 0; transform-origin: 100% 0; }
+.dr-d.is-end:not(:disabled), .dr-d.is-end:hover:not(:disabled) { background: var(--navy); color: #fff; }
 </style>
 <div id="root"></div>

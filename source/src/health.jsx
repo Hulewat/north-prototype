@@ -4,7 +4,8 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useIsPresent } from "motion/react";
 import { C, bezier, clamp, stag, win, toMotion, useReplay, prefersReduced, useGraceHover, setBand } from "./lib.js";
-import { Drop, TEAM_SIZES, FELIX, WHEN } from "./drop.jsx";
+import { Drop, TEAM_SIZES, FELIX } from "./drop.jsx";
+import { DateRange, drPreset } from "./daterange.jsx";
 import { MonthlyBars, MonthlyLine, PaceLine, GeoCtx, geo, mix } from "./open-charts.jsx";
 import { TipBody } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
@@ -804,12 +805,12 @@ export function PageFilters({ M, scrollRef, style }) {
   useEffect(() => { const tb = document.querySelector(".topbar"); if (tb) tb.toggleAttribute("data-docked", inNav); }, [inNav]);
   useEffect(() => () => { const tb = document.querySelector(".topbar"); if (tb) tb.removeAttribute("data-docked"); }, []);
   // three questions, one filter each, side by side: team size, Felix or not, and when (the product's buckets; conventional periods)
-  const [team, setTeam] = useState("any"), [felix, setFelix] = useState("all"), [when, setWhen] = useState("month");
+  const [team, setTeam] = useState("any"), [felix, setFelix] = useState("all"), [when, setWhen] = useState(() => drPreset("month"));
   const filters = () => (
     <div className="ch-f-l">
       <Drop value={team} onPick={setTeam} options={TEAM_SIZES} pick />
       <Drop value={felix} onPick={setFelix} options={FELIX} pick />
-      <Drop value={when} onPick={setWhen} options={WHEN} pick />
+      <DateRange value={when} onPick={setWhen} />
     </div>
   );
   return (
@@ -885,11 +886,13 @@ export function CompanyHealth({ M, scrollRef, replay, Tile, metrics, go = () => 
         <div className="ch-score">
           <h1>Company Health: 96</h1>
           {/* the score under it as Dashboard's Q4 goal bar: it fills as the page arrives */}
-          <span className="ch-sbar" role="img" aria-label="Company score 96 of 100"><QBar v={96 * P.score} color={SC[status(96)]} /></span>
+          {/* the bar and the filters share a line: the score on the left, what it's filtered by on the right */}
+          <div className="ch-sline">
+            <span className="ch-sbar" role="img" aria-label="Company score 96 of 100"><QBar v={96 * P.score} color={SC[status(96)]} /></span>
+            <PageFilters M={M} scrollRef={scrollRef} style={{ opacity: P.filters }} />
+          </div>
         </div>
       </motion.header>
-
-      <PageFilters M={M} scrollRef={scrollRef} style={{ opacity: P.filters }} />
 
 
       {/* the heatmap leads: the scoreboard's numbers are already on Home */}
