@@ -8416,5 +8416,17 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .oc-open.is-left .oc-open-t { padding: 0 16px 0 18px !important; }
 .oc-open-t b { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); }
 .oc-open-t span { font-size: 12px !important; line-height: 16px !important; color: #545454 !important; text-wrap: pretty; }
+/* org chart hover, round 4: a wash of the department's colour (its tint at a third, on white) with the tint's 1px line, from
+   the cell's lines to the next column's far line. The real cell sits above it, so nobody moves; its name steps aside for the
+   title-and-what-they-do beside the character */
+.oc-open { display: block !important; overflow: hidden; height: var(--oh) !important; min-height: 0 !important; border: 1px solid var(--tint) !important; border-radius: 4px;
+  background: color-mix(in srgb, var(--tint) 32%, #fff) !important; }
+.oc-open-in, .oc-open-who { display: none !important; }
+.oc-open-t { position: absolute !important; top: 0; bottom: 0; display: flex !important; flex-direction: column; justify-content: center; align-items: flex-start !important; gap: 3px !important; padding: 0 !important; text-align: left !important; border: 0 !important; }
+.oc-open-t b { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); }
+.oc-open-t span { font-size: 12px !important; line-height: 16px !important; color: #545454 !important; text-wrap: pretty; }
+.oc-ag.is-on, .oc-lead.is-on { position: relative; z-index: 7; }
+.oc-an, .oc-ln { transition: opacity .2s; }
+.oc-ag.is-on .oc-an, .oc-lead.is-on .oc-ln { opacity: 0; }
 </style>
 <div id="root"></div>

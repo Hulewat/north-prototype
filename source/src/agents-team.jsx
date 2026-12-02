@@ -182,28 +182,33 @@ const short = (n) => n.replace(/ agent$/i, "").replace(/ and /g, " & ");
 const V = 900, SIDE = 0.06, Y0 = 160;
 const at = (y, i = 3) => 0.05 + (y + Y0) / V + Math.abs(i - 3) * SIDE;
 const ROW_Y = { lead: 18, name: 138, out: 160, box: 178, cell: 136 };
-// who someone is, for the hover: a title only when their name doesn't already say it (Terry: "Real estate expert"; a lead:
-// "Head of Sales", unless it's just their department again), and what they do, in the roster's first sentence
+// who someone is, for the hover: their role's title, then what they do (the roster's first sentence). A named agent's title
+// is their role ("Real estate expert"); otherwise the agent's full name is the role ("Deal support agent")
 const first = (d) => (d || "").split(/(?<=\.)\s/)[0];
 function whoIs(o) {
   const R = rosterFor(o.lead ? o.t.n : o.f.n);
-  if (o.lead) { const t = R && R.t.replace(/ · .*$/, ""); return { title: t && t !== o.t.role ? t : null, does: R ? first(R.d) : "Research, writing, design, compliance and analytics for every team." }; }
+  if (o.lead) return { title: R ? R.t.replace(/ · .*$/, "") : `${o.t.role} lead`, does: R ? first(R.d) : "Research, writing, design, compliance and analytics for every team." };
   const named = !/ agent$/i.test(o.f.n);
-  return { title: named && R ? R.t : null, does: R ? first(R.d) : o.f.d };
+  return { title: named && R ? R.t : o.f.n, does: R ? first(R.d) : o.f.d };
 }
 function OrgChart({ onTeam }) {
   const rise = (d, dur = 0.55) => ({ initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: dur, ease: EZ, delay: d } });
   const draw = (d, dur, axis = "Y") => ({ initial: { [`scale${axis}`]: 0 }, animate: { [`scale${axis}`]: 1 }, transition: { duration: dur, ease: [0.3, 0.1, 0.3, 1], delay: d } });
   const ref = useRef(null), [open, setOpen] = useState(null), outT = useRef(0);
-  // hover: the thing's own boundary widens to the side (right, or left past the middle); they stay where they stand and
-  // beside them is who they are, in a line: their title if their name doesn't say it, and what they do. The words are laid out
-  // at their final width from the start and the boundary uncovers them, so nothing reflows as it opens
-  const SIDE_W = 220;
-  const grow = (e, o, i) => { clearTimeout(outT.current); const r = e.currentTarget.getBoundingClientRect(), c = ref.current.getBoundingClientRect();
-    // a lead's spot is as wide as their team's box (the button itself is only as wide as they are)
-    const cw = o.lead ? Math.min(126, e.currentTarget.closest(".oc-col").offsetWidth) : r.width + 2, cl = r.left - c.left + r.width / 2 - cw / 2;
-    const left = i >= 4, top = r.top - c.top - (o.lead ? 0 : 1), h = r.height + (o.lead ? 0 : 2);
-    setOpen({ ...o, left, cw, ch: h, top, from: { left: cl, width: cw }, to: { left: left ? cl - SIDE_W : cl, width: cw + SIDE_W } }); };
+  // hover: a faint wash of their department's colour opens out of their cell, sideways along the grid, to the next column's
+  // far line (into the gap and over the neighbour, never past a line). They don't move: the real cell sits above the wash, its
+  // name steps aside, and their title and what they do sit right beside them
+  const grow = (e, o, i) => { clearTimeout(outT.current);
+    const el = e.currentTarget, c = ref.current.getBoundingClientRect(), boxes = [...ref.current.querySelectorAll(".oc-box")];
+    const left = i >= 4, box = boxes[i].getBoundingClientRect(), nb = boxes[left ? i - 1 : i + 1].getBoundingClientRect();
+    let top, bottom;
+    if (o.lead) { const r = el.getBoundingClientRect(); top = r.top + 2; bottom = r.bottom + 6; }
+    else { const li = el.closest("li"), r = li.getBoundingClientRect(); top = r.top - (li.previousElementSibling ? 1 : 0); bottom = r.bottom; }
+    const body = el.querySelector(".oc-body, .oc-nofig").getBoundingClientRect();
+    const L = (left ? nb.left : box.left) - c.left, W = left ? box.right - nb.left : nb.right - box.left, from = { left: box.left - c.left, width: box.width };
+    // the words: 14 from their side of the character, 16 in from the far line
+    const tx = left ? { right: box.right - body.left + 14, width: body.left - 14 - nb.left - 16 } : { left: body.right + 14 - box.left, width: nb.right - 16 - (body.right + 14) };
+    setOpen({ ...o, left, top: top - c.top, h: bottom - top, from, to: { left: L, width: W }, tx }); };
   const shut = () => { clearTimeout(outT.current); outT.current = setTimeout(() => setOpen(null), 60); };
   const keep = () => clearTimeout(outT.current);
   return (
@@ -222,7 +227,7 @@ function OrgChart({ onTeam }) {
           <div key={t.k} className="oc-col" style={{ "--tint": TINT[t.k] }}>
             <motion.span className="oc-dept" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: EZ, delay: at(0, i) }}>{t.role}</motion.span>
             <motion.i className="oc-v oc-v-in" {...draw(at(0, i), 0.2)} />
-            <motion.button type="button" className="oc-lead" onClick={() => onTeam(t.k)} aria-label={`${t.n}, ${t.role}. Open the team`}
+            <motion.button type="button" className={`oc-lead${open && open.key === t.k ? " is-on" : ""}`} onClick={() => onTeam(t.k)} aria-label={`${t.n}, ${t.role}. Open the team`}
               onPointerEnter={(e) => grow(e, { key: t.k, lead: true, t }, i)} onPointerLeave={shut} onFocus={(e) => grow(e, { key: t.k, lead: true, t }, i)} onBlur={shut} {...rise(at(ROW_Y.lead, i))}>
               <span className="oc-floor"><Body lk={t.k} k="lead" h={LEAD_H} lead /></span>
               <b className="oc-ln">{t.n}</b>
@@ -243,17 +248,13 @@ function OrgChart({ onTeam }) {
       </div>
       <AnimatePresence>{open && (() => { const w = whoIs(open);
         return (
-        <motion.div key={open.key} className={`oc-open${open.lead ? " is-lead" : ""}${open.left ? " is-left" : ""}`} style={{ top: open.top, "--oh": `${open.ch}px`, "--tint": TINT[open.t.k] }} role="button" tabIndex={-1}
-          initial={{ ...open.from, opacity: open.lead ? 0 : 1 }} animate={{ ...open.to, opacity: 1 }} exit={{ ...open.from, opacity: 0, transition: { duration: 0.18, ease: EZ } }}
-          transition={{ duration: 0.32, ease: EZ }}
+        <motion.div key={open.key} className={`oc-open${open.left ? " is-left" : ""}`} style={{ top: open.top, "--oh": `${open.h}px`, "--tint": TINT[open.t.k] }} role="button" tabIndex={-1}
+          initial={{ ...open.from, opacity: 0 }} animate={{ ...open.to, opacity: 1 }} exit={{ ...open.from, opacity: 0, transition: { duration: 0.22, ease: EZ } }}
+          transition={{ duration: 0.5, ease: EZ, opacity: { duration: 0.1, ease: "linear" } }}
           onPointerEnter={keep} onPointerLeave={shut} onClick={() => (open.lead ? onTeam(open.t.k) : toFig(open.t, open.f))}>
-          <span className="oc-open-in" style={{ width: open.to.width }}>
-            <span className="oc-open-who" style={{ width: open.from.width }}>
-              {open.lead ? <><span className="oc-floor"><Body lk={open.t.k} k="lead" h={LEAD_H} lead /></span><b className="oc-ln">{open.t.n}</b></>
-                : <><Body lk={open.f.lk || open.t.k} k={open.f.k} h={open.h} /><span className="oc-an">{short(open.f.n)}</span></>}
-            </span>
-            <span className="oc-open-t">{w.title && <b>{w.title}</b>}<span>{w.does}</span></span>
-          </span>
+          <motion.span className="oc-open-t" style={open.tx} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3, ease: "linear", delay: 0.2 }}>
+            <b>{w.title}</b><span>{w.does}</span>
+          </motion.span>
         </motion.div>); })()}</AnimatePresence>
     </div>);
 }
