@@ -173,7 +173,7 @@ function DeckTile({ items, n, open, onClick, i = 0 }) {
 // a section's body changing (tab, view, search): the old eases out, the new fades in, a list's rows arrive one by one
 function Swap({ k, children }) {
   return <AnimatePresence mode="wait" initial={false}>
-    <motion.div key={k} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}>{children}</motion.div>
+    <motion.div key={k} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>{children}</motion.div>
   </AnimatePresence>;
 }
 const VIEW_ICON = { grid: <svg className="fl-vi" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.1"><rect x="2" y="2" width="4" height="4" /><rect x="8" y="2" width="4" height="4" /><rect x="2" y="8" width="4" height="4" /><rect x="8" y="8" width="4" height="4" /></svg>,

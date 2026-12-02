@@ -159,7 +159,7 @@ export function MWork({ onMenu, onAsk, onDraft }) {
             <span>{t}</span></button>)}</div>
         </header>
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div key={tab + view + (M.needle ? ":q" : "")} className="mwk-body" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}>
+          <motion.div key={tab + view + (M.needle ? ":q" : "")} className="mwk-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
             {!now.length && !done.length && <motion.p className="mwk-none" {...RISE(0)}>Nothing here matches “{q.trim()}”.</motion.p>}
             {now.length > 0 && <section className="mhm-sec mwk-sec">
               <header className="mhm-h mwk-hv"><div><h3>In progress</h3><p>{now.length} moving{yoursN ? ` · ${yoursN} need${yoursN > 1 ? "" : "s"} you` : ""}</p></div><Views view={view} setView={setView} /></header>

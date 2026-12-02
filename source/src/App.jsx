@@ -1759,7 +1759,7 @@ function App() {
   const fadeBand = (to) => { bandA.current && bandA.current.stop(); bandA.current = mAnimate(bandO, to, toMotion(M.health.pageSwap)); };
   const showChrome = () => { setCp(pageNow.current); setSettle(true); clearTimeout(settleT.current); settleT.current = setTimeout(() => setSettle(false), 340); };
   useLayoutEffect(() => { if (page !== cp) requestAnimationFrame(() => fadeBand(0)); }, [page]); // a frame on, where the page's own fade starts
-  useEffect(() => { if (page === cp) return; const t = setTimeout(showChrome, 500); return () => clearTimeout(t); }, [page, cp]); // a swap with nothing to exit
+  useEffect(() => { if (page === cp) return; const t = setTimeout(showChrome, 900); return () => clearTimeout(t); }, [page, cp]); // a swap with nothing to exit (well past the 0.24s fade, so a slow frame never flips the chrome under a page still fading out)
   // the page's band is measured against its chrome: once the chrome has changed (before it paints), every band re-measures
   useLayoutEffect(() => { dispatchEvent(new Event("north:chrome")); requestAnimationFrame(() => fadeBand(1)); }, [cp]); // the new page has just mounted in this same commit: its band comes in with it
   // the sidebar marks where you went from the sidebar; drilling in from a page keeps it there (the breadcrumb shows the rest)
