@@ -1098,7 +1098,10 @@ function KeyMetrics({ M, intro, regionRef, openId, onOpen, onClose, onGo, who, t
     <>
       <div className={`kgrid${compact ? " is-compact" : ""}`} ref={gridRef} style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`, gridAutoRows: compact ? M.compactRow : undefined }}>
         {/* a hero (leadership's ARR movement) runs across the whole row, two tiles tall; the tiles sit in a row of four under it */}
-        {hero && <motion.div className="k-hero" style={{ gridColumn: "1 / -1", gridRow: "span 2" }} initial={false} animate={{ opacity: openId ? 0 : 1 }} transition={{ duration: openId ? 0.2 : 0.25, delay: openId ? 0 : 0.1 }}>{hero}</motion.div>}
+        {hero && <motion.div className="k-hero" style={{ gridColumn: "1 / -1", gridRow: "span 2" }} initial={false} animate={{ opacity: openId ? 0 : 1 }} transition={{ duration: openId ? 0.2 : 0.25, delay: openId ? 0 : 0.1 }}>
+          {/* the card arrives as the tiles do (fades up from a hair larger, settling), its bars growing as it lands: title, number,
+              toggle and key come in with it, never sitting there ahead of the bars */}
+          <motion.div style={(() => { const v = intro.chartIn.current, q = v.opacity ?? 1; return { opacity: q, scale: 1 + (M.arrive.chartScale - 1) * (1 - q), width: "100%", height: "100%", display: "flex", flexDirection: "column" }; })()} className="k-hero-in">{hero}</motion.div></motion.div>}
         {items.map((m) => <div key={m.id} className="kslot" ref={(el) => (slots.current[m.id] = el)} />)}</div>
       <AnimatePresence>
       {rects && items.map((m, i) => {
@@ -1422,8 +1425,8 @@ const INTRO_SPEC = {
   frame: ["Sidebar + card fade in", { at: 0, duration: 0.8, from: { y: -6, opacity: 0 }, to: { y: 0, opacity: 1 }, transition: EASE }, ".side, .main"],
   heading: ["Greeting drops in", drop(0.12, 0.9), ".hello"],
   composer: ["Ask bar + suggestions drop in", drop(0.24, 0.9), ".composer, .sugs"],
-  chartIn: ["Revenue card settles in", settle(0.3, 1.1), ".card.arr"],
-  chartDraw: ["Revenue bars grow", draw(0.42, 1.6), ".card.arr"], // starts as the card arrives, not after it lands
+  chartIn: ["Revenue card settles in", settle(0.18, 1.0), ".card.arr"],
+  chartDraw: ["Revenue bars grow", draw(0.3, 1.6), ".card.arr"], // starts as the card arrives, not after it lands
   railIn: ["Metrics, attention + goals settle in", { at: 0.4, duration: 1.35, from: { p: 0 }, to: { p: 1 }, transition: LIN }, ".top"],
   railDraw: ["Metric + goal bars fill", draw(0.46, 1.7), ".top"],
   boardIn: ["Board settles in", settle(0.85, 1.25), ".board"],
