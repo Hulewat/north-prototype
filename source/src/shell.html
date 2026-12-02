@@ -8355,5 +8355,28 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .oc-pop.is-left .oc-pop-l { transform-origin: 100% 50%; }
 .oc-pop-c.agt-card { position: relative !important; inset: auto !important; }
 @media (prefers-reduced-motion: reduce) { .oc-body .oc-fig { transition: none; } }
+
+/* org chart, round 2: the lead's contact shadow sits behind the feet and falls back-right like the agents' (light front-left);
+   hover opens the thing's own boundary (white, the team's 1px tint, 4px) out of its footprint, with who they are under them */
+.oc-contact { bottom: -3px !important; height: 12px !important; translate: -42% 0 !important; background: radial-gradient(closest-side, rgba(41,51,56,.2), rgba(41,51,56,.08) 55%, rgba(41,51,56,0)) !important; }
+.oc-ag:hover .oc-fig, .oc-ag.is-on .oc-fig, .oc-lead:hover .oc-fig { transform: none !important; }
+.oc-pop { display: none !important; }
+.oc-open { position: absolute; z-index: 6; display: flex; flex-direction: column; align-items: center; overflow: hidden; cursor: pointer;
+  background: #fff; border: 1px solid var(--tint); border-radius: 4px; }
+.oc-open.is-lead { padding-top: 0; gap: 8px; }
+.oc-open.is-lead .oc-floor { flex: none; }
+.oc-open-fig { display: flex; align-items: flex-end; justify-content: center; flex: none; width: 100%; }
+.oc-open-t { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 100%; padding: 6px 12px 0; text-align: center; white-space: normal; }
+.oc-open-t b { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); }
+.oc-open-t span { font-size: 11px; line-height: 14px; color: #545454; text-wrap: balance; }
+.oc-open-t em { display: inline-flex; align-items: center; gap: 4px; margin-top: 2px; font-style: normal; font-size: 12px; line-height: 16px; font-weight: 600; color: var(--navy); }
+.oc-open.is-lead .oc-open-t { padding-top: 0; }
+/* the lanes' score bars: slimmer than the page's (10 tall, not 15.3), reaching to 12 short of the squares; every lane's
+   number in its bar's colour (on-pace lanes included, which had stayed navy) */
+.hm-h-bar { right: 12px !important; }
+.mc-bar.hm-qbar { height: 16px; }
+.mc-bar.hm-qbar::before, .mc-bar.hm-qbar .mc-fill { top: 3px; height: 10px; }
+.mc-bar.hm-qbar .mc-fill { border-radius: 2px 0 0 2px; } .mc-bar.hm-qbar::before { border-radius: 2px; }
+.mc-bar.hm-qbar > i { top: 3px; bottom: 3px; }
 </style>
 <div id="root"></div>
