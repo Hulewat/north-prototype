@@ -7248,6 +7248,18 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .mhd-chart .mo-key { justify-content: flex-start; flex-wrap: wrap; gap: 8px 16px; padding-left: 0; margin-top: 10px; }
 .mhd-lens + .mhd-foot { margin-top: 16px; }
+/* an opened tile (desktop's open): the box is the paper; the tile's own face lets go underneath; the name and number carry */
+.mhd-box { background: var(--paper); }
+.mhd-box > .nmc-full { background: transparent; }
+.mhd-ghost { position: absolute; top: 0; left: 0; pointer-events: none; display: flex; flex-direction: column; }
+.mhd-ghost :is(.mhm-key-s > span, .mhm-key-s b, .mhm-goal-l, .mhm-goal-s > b, .nmc-head h4) { visibility: hidden; }
+.mhd-box { z-index: 50; } .mhd-box > .nmc-full { z-index: 1; }
+.nmc-carry { margin: 0; }
+.mhd-head { display: flex; flex-direction: column; color: var(--navy); }
+.mhd-lab { font-weight: 400; }
+.mhd-val { font-weight: 400; letter-spacing: -.02em; white-space: nowrap; }
+.mhd-rest > .nmc-full-sub:first-child { margin-top: 0; }
+.mhd-head + .mhd-rest .nmc-full-sub { margin-top: 10px; }
 /* an opened view's foot is the chat: its next move as a chip, the Reply bar where it always sits */
 .nmc-askfoot { padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 16px); background: var(--paper); }
 .is-framed .nmc-askfoot { padding-bottom: 34px; }
@@ -7279,50 +7291,6 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-arr .nmc-surf { padding-bottom: 18px; }
 
 /* the North button opening in place: the bar it becomes, and listening */
-.mhm-veil { position: absolute; inset: 0; z-index: 29; background: rgba(254,251,249,0); transition: background-color .3s cubic-bezier(.4,0,.2,1) .06s; }
-.mhm-veil.is-on { background: rgba(254,251,249,var(--nb-veil,.6)); transition: background-color .4s cubic-bezier(.16,1,.3,1); }
-/* The North button opening into the bar, in three beats. 1 · the button hands off: it settles to the bar's height on the bar's
-   centre (scale .81, 6px down) as its mark turns away, so the circle you tapped IS the start of the bar. 2 · the bar opens from
-   that circle outwards to both edges: a clip, so nothing inside it ever stretches; fast off the mark, long soft landing
-   (460ms, expo out), corners easing from round to the Reply bar's 6. 3 · what's in it arrives as the edges pass: the voice
-   button pops in at the right, the + turns in beside it, and the hint slides in from the left out of a blur, then keeps
-   offering things to ask. Closing is the same in reverse and quicker: contents go first (100ms), the bar folds back to the
-   circle (300ms), and the mark turns back in. */
-.mhm-askbar { position: absolute; z-index: 31; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
-  clip-path: inset(0 calc(50% - 26px) round 26px); transition: clip-path var(--nb-close,.3s) cubic-bezier(.4,0,.2,1) .06s; }
-.mhm-askbar.is-open { clip-path: inset(0 0 round 6px); transition: clip-path var(--nb-open,.46s) cubic-bezier(.16,1,.3,1) .05s; }
-.is-framed .mhm-askbar { bottom: 34px; }
-.mhm-askbar textarea { position: relative; z-index: 1; }
-.mhm-askbar textarea::placeholder { color: transparent; }
-/* beat 3 — every piece starts hidden; leaving is quick and together, arriving is staggered */
-.mhm-hint, .mhm-heard { opacity: 0; transform: translateX(calc(var(--nb-slide,12px) * -1)); filter: blur(var(--nb-blur,4px)); transition: opacity .1s, transform .14s, filter .1s; }
-.mhm-askbar .nmc-bar-go, .mhm-wave { opacity: 0; transform: scale(.4); transition: opacity .1s, transform .14s; }
-.mhm-askbar .nmc-bar-add { opacity: 0; transform: rotate(-90deg) scale(.5); transition: opacity .1s, transform .14s; }
-.mhm-askbar.is-open .mhm-hint, .mhm-askbar.is-open .mhm-heard { opacity: 1; transform: none; filter: none;
-  transition: opacity .32s ease var(--nb-in,.2s), transform .52s cubic-bezier(.16,1,.3,1) calc(var(--nb-in,.2s) - .02s), filter .36s ease var(--nb-in,.2s); }
-.mhm-askbar.is-open .nmc-bar-go, .mhm-askbar.is-open .mhm-wave { opacity: 1; transform: none; transition: opacity .16s ease calc(var(--nb-in,.2s) + .02s), transform .42s cubic-bezier(.34,var(--nb-pop,1.42),.64,1) calc(var(--nb-in,.2s) + .02s); }
-.mhm-askbar.is-open .nmc-bar-add { opacity: 1; transform: none; transition: opacity .2s ease calc(var(--nb-in,.2s) + .1s), transform .48s cubic-bezier(.16,1,.3,1) calc(var(--nb-in,.2s) + .08s); }
-/* the hint sits where the placeholder would, and rolls through things to ask while the field is empty */
-.mhm-hint { position: absolute; left: 19px; top: 15px; right: 92px; height: 22px; overflow: hidden; pointer-events: none; font-size: 16px; line-height: 22px; color: var(--grey); white-space: nowrap; }
-.mhm-hint > span { position: absolute; left: 0; top: 0; }
-/* the button: its hand-off (beat 1) and its return */
-.mhm-north { transition: transform .4s cubic-bezier(.16,1,.3,1) .2s, opacity .18s ease .2s, box-shadow .3s ease .2s; }
-.mhm-north svg { transition: transform .46s cubic-bezier(.16,1,.3,1) .24s, opacity .22s ease .24s; }
-.mhm-north.is-press { transform: scale(.93); transition: transform .16s cubic-bezier(.4,0,.2,1); }
-.mhm-north.is-away { transform: translateY(6px) scale(.8125); opacity: 0; pointer-events: none; box-shadow: none;
-  transition: transform .2s cubic-bezier(.4,0,.2,1), opacity .12s ease .12s, box-shadow .14s; }
-.mhm-north.is-away svg { transform: rotate(-75deg) scale(.4); opacity: 0; transition: transform .24s cubic-bezier(.4,0,1,1), opacity .14s; }
-/* listening: the same open; the wave's bars rise one after another, then breathe; each word you say lands on its own */
-.mhm-askbar.is-voice { height: 52px; align-items: center; justify-content: space-between; padding: 0 8px 0 19px; }
-.mhm-heard { min-width: 0; font-size: 16px; line-height: 22px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mhm-heard em { font-style: normal; color: var(--grey); }
-.mhm-heard .mhm-w { display: inline-block; animation: mhmWord .26s cubic-bezier(.16,1,.3,1) both; }
-@keyframes mhmWord { from { opacity: 0; transform: translateY(5px); filter: blur(2px); } }
-.mhm-wave { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; gap: 2.4px; border-radius: 50%; background: var(--navy); }
-.mhm-wave i { width: 2px; height: 5px; border-radius: 1px; background: #fff; transform: scaleY(0); }
-.mhm-askbar.is-open .mhm-wave i { transform: none; transition: transform .3s cubic-bezier(.34,1.42,.64,1) calc(.34s + var(--i) * .045s); animation: mhmWave .9s ease-in-out calc(.6s + var(--i) * .11s) infinite; }
-@keyframes mhmWave { 0%, 100% { height: 5px; } 50% { height: 15px; } }
-.mhm-north { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
 /* Home (mhome.jsx): Figma 258:1218 — header band, sections on a 20px gutter, the North button floating at the bottom */
 .mx-view { position: absolute; inset: 0; }
@@ -7366,11 +7334,35 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-q { position: absolute; top: -5.5px; width: 1px; height: 26px; background: #fefbf9; }
 .mhm-pace { position: absolute; top: 0; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: #ff725c; box-shadow: 0 0 0 2px #fefbf9; }
 .mhm-goal-f { padding: 16px 17px 9px; }
+/* The North button and the chat bar are one surface (mhome.jsx NorthAsk). It's always the bar's full size, clipped: closed,
+   the clip is the 64px circle (the button); opening, the clip widens to both edges and its corners ease from round to 6, while
+   the North mark travels right and turns into the voice button. One clock (t) drives all of it, on one curve, both ways, so
+   closing is the same move in reverse and can turn around mid-way. The shadow follows the clip (drop-shadow on the wrapper). */
+.mhm-veil { position: absolute; inset: 0; z-index: 29; background: var(--paper); }
+.mhm-orb { position: absolute; z-index: 31; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); height: 64px; }
+.is-framed .mhm-orb { bottom: 28px; }
+.mhm-orb-s { position: absolute; inset: 0; overflow: hidden; background: #fff; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.mhm-orb.is-open .mhm-orb-s { cursor: text; touch-action: auto; user-select: text; -webkit-user-select: text; }
+.mhm-orb-g { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #fff, #e5ebf0); }
+.mhm-orb-mark { position: absolute; left: 50%; bottom: 17px; width: 30px; height: 30px; margin-left: -15px; display: grid; place-items: center; pointer-events: none; }
+.mhm-orb-mark svg { display: block; }
+.mhm-orb-go, .mhm-orb-add { position: absolute; bottom: 14px; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; cursor: pointer; }
+.mhm-orb-go { right: 8px; background: var(--navy); }
+.mhm-orb-add { right: 46px; background: none; }
+.mhm-orb-add:active { background: rgba(9,53,85,.06); }
+.mhm-orb textarea { position: absolute; left: 19px; right: 92px; bottom: 21px; height: 22px; margin: 0; padding: 0; border: 0; outline: 0; background: none; resize: none; overflow: hidden;
+  font: inherit; font-size: 16px; line-height: 22px; color: var(--navy); scrollbar-width: none; }
+.mhm-orb textarea::placeholder { color: transparent; }
+.mhm-orb-hint { position: absolute; left: 19px; right: 92px; bottom: 21px; height: 22px; overflow: hidden; pointer-events: none; font-size: 16px; line-height: 22px; color: var(--grey); white-space: nowrap; }
+.mhm-orb-hint > span { position: absolute; left: 0; top: 0; }
+.mhm-orb-heard { position: absolute; left: 19px; right: 56px; bottom: 21px; font-size: 16px; line-height: 22px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.mhm-orb-heard em { font-style: normal; color: var(--grey); }
+.mhm-orb-heard .mhm-w { display: inline-block; animation: mhmWord .3s cubic-bezier(.22,1,.36,1) both; }
+@keyframes mhmWord { from { opacity: 0; transform: translateY(4px); filter: blur(2px); } }
+.mhm-wv { display: flex; align-items: center; gap: 2.4px; height: 18px; }
+.mhm-wv i { width: 1.6px; height: 5px; border-radius: 1px; background: #fff; animation: mhmWave .9s ease-in-out infinite; animation-delay: calc(var(--i) * .11s); }
+@keyframes mhmWave { 0%, 100% { height: 4px; } 50% { height: 14px; } }
 .mhm-goal-f span { min-width: 0; }
-/* the North button (Figma North button 237:1137) */
-.mhm-north { position: absolute; z-index: 30; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); width: 64px; height: 64px; margin-left: -32px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
-  border: .5px solid rgba(9,53,85,.1); background: linear-gradient(180deg, #fff, #e5ebf0); box-shadow: 0 1px 2px rgba(9,53,85,.1), 0 10px 24px rgba(9,53,85,.12); }
-.is-framed .mhm-north { bottom: 34px; }
 
 /* a decision's two answers, as the question sheet's rows: number key, what you do, what it gets; tap = do it */
 .nmc-answers { display: flex; flex-direction: column; margin: 4px -20px 0; border-top: 1px solid var(--line); }

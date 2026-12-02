@@ -120,14 +120,14 @@ function TotalFelix({ d, onAsk }) {
     </div>);
 }
 
-export function ArrBody({ onAsk }) {
+export function ArrBody({ onAsk, head }) {
   const [seg, setSeg] = useState("all"), [year, setYear] = useState("2026");
   const d = arrData(seg, year), key = `${seg}-${year}`;
   const segOpts = SEGS.map(([k, l]) => { const x = arrData(k, year); return [k, l, fM(year === "2026" ? x.end[9] : x.end[11])]; });
   const yearOpts = YEARS.map(([k, l]) => [k, l, `${k === "2027" ? "Plan " : ""}${fM(arrData(seg, k).end[11])}`]);
   const swap = { initial: { opacity: 0, y: 4 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }, transition: { duration: 0.4, ease: EASE } };
   return (<>
-    <h3>ARR movement</h3>
+    {head || <h3>ARR movement</h3>}
     <AnimatePresence mode="wait" initial={false}><motion.p key={key} className="nmc-full-sub" {...swap}>{leadFor(d)}</motion.p></AnimatePresence>
     <div className="ma-bar"><Pick value={seg} onPick={setSeg} options={segOpts} /><Pick value={year} onPick={setYear} options={yearOpts} /></div>
     <AnimatePresence mode="wait" initial={false}><motion.p key={key} className="ma-st" {...swap}>{statusFor(d)} · sample data</motion.p></AnimatePresence>

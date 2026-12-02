@@ -1,11 +1,12 @@
 // North Mobile · Home — from Seth's Home v2 frame (pcIzcCZq3M7d94DmGATwaL 258:1218, "charts re-cut for phone"), rebuilt in the
 // current card build (grey shell, paper surface rounding over the footer). Same content and numbers as desktop Home:
 // what needs you (the decisions stack), ARR movement, the four key numbers, your Q4 goals. The North button asks.
-import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
 import { Calls, Full, ArrBars, DECISIONS, MenuBtn, AskFoot, ViewActs, usePlay } from "./mchat.jsx";
 import { DocArt } from "./covers.jsx";
 import { T } from "./mtune.js";
+import { tOpen, tClose, ITEM, LIST, measure } from "./mmotion.js";
 import { setOwn, useGoalStore } from "./goals.jsx";
 import { ANSWERS } from "./chat.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
@@ -34,54 +35,77 @@ const DEMO_SAY = "Why is Outbound behind?"; // with no microphone (the prototype
 // what the empty bar offers, in turn: the open question first, then the things North can do for you right now
 const HINTS = ["Ask North anything…", "Why is Outbound behind pace?", "What needs me today?", "Simulate a path to $40M"];
 function NorthAsk({ onAsk }) {
-  // mode: what the bar is (btn = closed, bar = typing, voice = listening); open: whether it's revealed. The bar never scales:
-  // it sits where the Reply bar sits and is uncovered from the button's own circle outwards (a clip), so nothing stretches.
-  const [mode, setMode] = useState("btn"), [open, setOpen] = useState(false), [txt, setTxt] = useState(""), [heard, setHeard] = useState("");
-  const hold = useRef(null), held = useRef(false), rec = useRef(null), demo = useRef(null), field = useRef(null), heardRef = useRef("");
-  const show = (m) => { setMode(m); requestAnimationFrame(() => requestAnimationFrame(() => setOpen(true))); if (m === "bar") setTimeout(() => field.current && field.current.focus({ preventScroll: true }), 300); };
-  const close = () => { setOpen(false); setTimeout(() => { setMode("btn"); setTxt(""); setHeard(""); setHi(0); }, 380); };
+  // One surface: the button IS the bar. t runs 0 (the 64px circle) → 1 (the full Reply bar); everything reads t, so it's one
+  // move on one curve, and closing is the same move backwards (it can turn round mid-way, nothing snaps or pops).
+  const [mode, setMode] = useState("btn"), [txt, setTxt] = useState(""), [heard, setHeard] = useState(""), [hi, setHi] = useState(0), [W, setW] = useState(353), [grow, setGrow] = useState(0);
+  const hold = useRef(null), held = useRef(false), rec = useRef(null), demo = useRef(null), field = useRef(null), heardRef = useRef(""), box = useRef(null), run = useRef(null);
+  const t = useMotionValue(0), press = useMotionValue(1);
+  const EASE_M = [0.32, 0.72, 0, 1];
+  useLayoutEffect(() => { if (box.current) setW(box.current.offsetWidth); }, []);
+  const go = (to, ms, done) => { run.current && run.current.stop(); run.current = animate(t, to, { duration: ms / 1000, ease: EASE_M, onComplete: done }); };
+  const show = (m) => { setMode(m); go(1, T.nbOpen); if (m === "bar") setTimeout(() => field.current && field.current.focus({ preventScroll: true }), T.nbOpen * 0.5); };
+  const close = () => { field.current && field.current.blur(); go(0, T.nbClose, () => { setMode("btn"); setTxt(""); setHeard(""); setHi(0); setGrow(0); }); };
+  // what each part does as t runs (smooth windows inside the one clock, so parts overlap rather than queue)
+  const win = (v, a, b) => { const x = Math.min(1, Math.max(0, (v - a) / (b - a))); return x * x * (3 - 2 * x); };
+  const half = W / 2, travel = half - 26; // the mark goes from the centre to where the voice button sits (8px in, 36 wide)
+  const clip = useTransform(t, (v) => `inset(${(6 * v).toFixed(2)}px ${((1 - v) * (half - 32)).toFixed(2)}px round ${(32 - 26 * v).toFixed(2)}px)`);
+  const shadow = useTransform(t, (v) => `drop-shadow(0 0 .5px rgba(9,53,85,${(0.28 + 0.1 * v).toFixed(3)})) drop-shadow(0 1px 2px rgba(9,53,85,${(0.1 * (1 - v)).toFixed(3)})) drop-shadow(0 10px 22px rgba(9,53,85,${(0.12 * (1 - v)).toFixed(3)}))`);
+  const sheen = useTransform(t, (v) => 1 - win(v, 0, 0.7));
+  const markX = useTransform(t, (v) => v * travel), markR = useTransform(t, (v) => v * T.nbSpin), markO = useTransform(t, (v) => 1 - win(v, 0.2, 0.62)), markS = useTransform(t, (v) => 1 - 0.25 * v);
+  const goX = useTransform(t, (v) => -(1 - v) * travel), goO = useTransform(t, (v) => win(v, 0.28, 0.7)), goS = useTransform(t, (v) => 0.55 + 0.45 * win(v, 0.2, 1)), goR = useTransform(t, (v) => (1 - v) * -T.nbSpin);
+  const inO = useTransform(t, (v) => win(v, 0.5, 1)), inX = useTransform(t, (v) => (1 - win(v, 0.4, 1)) * -10), inB = useTransform(t, (v) => `blur(${((1 - win(v, 0.45, 1)) * 3).toFixed(2)}px)`);
+  const addO = useTransform(t, (v) => win(v, 0.6, 1)), addX = useTransform(t, (v) => (1 - win(v, 0.5, 1)) * 12);
+  const veil = useTransform(t, (v) => v * T.nbVeil);
   const listen = () => { held.current = true; show("voice"); setHeard(""); heardRef.current = "";
     // the demo: what it "hears" when there's no microphone, or the microphone gives nothing back in time
     const runDemo = () => { if (demo.current || heardRef.current) return; const w = DEMO_SAY.split(" "); let i = 0;
-      demo.current = setInterval(() => { i++; const t = w.slice(0, i).join(" "); heardRef.current = t; setHeard(t); if (i >= w.length) { clearInterval(demo.current); } }, 200); };
+      demo.current = setInterval(() => { i++; const x = w.slice(0, i).join(" "); heardRef.current = x; setHeard(x); if (i >= w.length) clearInterval(demo.current); }, 200); };
     if (SR) try { const r = new SR(); r.interimResults = true; r.continuous = true; r.lang = "en-US";
-      r.onresult = (e) => { clearInterval(demo.current); demo.current = null; const t = [...e.results].map((x) => x[0].transcript).join(" ").trim(); heardRef.current = t; setHeard(t); };
+      r.onresult = (e) => { clearInterval(demo.current); demo.current = null; const x = [...e.results].map((q) => q[0].transcript).join(" ").trim(); heardRef.current = x; setHeard(x); };
       r.onerror = runDemo; r.start(); rec.current = r; } catch (e) {}
     setTimeout(runDemo, SR ? 700 : 0); };
   const stop = () => { clearInterval(demo.current); demo.current = null; if (rec.current) { try { rec.current.stop(); } catch (e) {} rec.current = null; } };
-  const [press, setPress] = useState(false), [hi, setHi] = useState(0);
-  const down = () => { held.current = false; setPress(true); clearTimeout(hold.current); hold.current = setTimeout(listen, 320); };
-  const up = () => { clearTimeout(hold.current); setPress(false);
-    if (held.current) { held.current = false; stop(); const t = heardRef.current.trim(); if (t) onAsk(t); else close(); }
+  // closed: a press settles the circle in a touch; a hold (320ms) listens, a tap types
+  const down = () => { if (mode !== "btn") return; held.current = false; animate(press, 0.94, { duration: 0.16, ease: EASE_M }); clearTimeout(hold.current); hold.current = setTimeout(() => { animate(press, 1, { duration: 0.3, ease: EASE_M }); listen(); }, 320); };
+  const up = () => { clearTimeout(hold.current); animate(press, 1, { duration: 0.3, ease: EASE_M });
+    if (held.current) { held.current = false; stop(); const x = heardRef.current.trim(); if (x) onAsk(x); else close(); }
     else if (mode === "btn") show("bar"); };
+  const leave = () => { if (mode !== "btn") return; clearTimeout(hold.current); animate(press, 1, { duration: 0.3, ease: EASE_M }); };
   // ▶ from the dials panel: play the tap, or a hold that listens a moment and lets go without sending
   useEffect(() => { const f = (e) => { if (e.detail === "bar" && mode === "btn") show("bar");
       if (e.detail === "voice" && mode === "btn") { listen(); held.current = false; setTimeout(() => { stop(); close(); }, 2600); } };
     addEventListener("north-m:run", f); return () => removeEventListener("north-m:run", f); }, [mode]);
-  useEffect(() => { if (!open || mode !== "bar" || txt) return; const id = setInterval(() => setHi((h) => h + 1), 2600); return () => clearInterval(id); }, [open, mode, txt]);
-  const send = () => { const t = txt.trim(); if (t) onAsk(t); };
-  const go = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg>;
+  useEffect(() => { if (mode !== "bar" || txt) return; const id = setInterval(() => setHi((h) => h + 1), 2600); return () => clearInterval(id); }, [mode, txt]);
+  // the field grows upward line by line, like the Reply bar
+  useLayoutEffect(() => { const el = field.current; if (!el) return; el.style.height = "22px"; const h = Math.min(132, el.scrollHeight); el.style.height = `${h}px`; el.style.overflowY = el.scrollHeight > 132 ? "auto" : "hidden"; setGrow(h - 22); }, [txt, mode]);
+  const send = () => { const x = txt.trim(); if (x) onAsk(x); };
+  const arrow = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg>;
   const bars = <svg width="18" height="18" viewBox="0 0 18 18" fill="#fff"><rect x="2" y="7.5" width="1.6" height="3" rx=".8" /><rect x="5.2" y="5" width="1.6" height="8" rx=".8" /><rect x="8.4" y="3" width="1.6" height="12" rx=".8" /><rect x="11.6" y="5" width="1.6" height="8" rx=".8" /><rect x="14.8" y="7.5" width="1.6" height="3" rx=".8" /></svg>;
+  const has = !!txt.trim();
   return (<>
-    {mode !== "btn" && <i className={`mhm-veil${open ? " is-on" : ""}`} onClick={() => { if (mode === "bar" && !txt.trim()) close(); }} />}
-    <button type="button" className={`mhm-north${mode !== "btn" ? " is-away" : press ? " is-press" : ""}`} aria-label="Ask North · hold to talk"
-      onPointerDown={down} onPointerUp={up} onPointerLeave={() => { clearTimeout(hold.current); setPress(false); }} onContextMenu={(e) => e.preventDefault()}><NorthLogo size={30} /></button>
-    {mode === "bar" && (
-      <form className={`mhm-askbar nmc-bar${open ? " is-open" : ""}`} onSubmit={(e) => { e.preventDefault(); send(); }}>
-        <textarea ref={field} rows={1} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Ask North anything…" aria-label="Ask North anything"
-          onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } if (e.key === "Escape") close(); }} />
-        {!txt && <span className="mhm-hint" aria-hidden="true"><AnimatePresence initial={false}>
-          <motion.span key={hi} initial={{ y: 22, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -22, opacity: 0 }} transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}>{HINTS[hi % HINTS.length]}</motion.span></AnimatePresence></span>}
-        <span className="nmc-bar-b">
-          <button type="button" className="nmc-bar-add" aria-label="Add a file"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></button>
-          <button type={txt.trim() ? "submit" : "button"} className="nmc-bar-go" aria-label={txt.trim() ? "Send" : "Talk"}>{txt.trim() ? go : bars}</button>
-        </span>
-      </form>)}
-    {mode === "voice" && (
-      <div className={`mhm-askbar nmc-bar is-voice${open ? " is-open" : ""}`} onPointerUp={up}>
-        <span className="mhm-heard">{heard ? heard.split(" ").map((w, i) => <span key={i} className="mhm-w">{w}&nbsp;</span>) : <em>Listening…</em>}</span>
-        <span className="mhm-wave" aria-hidden="true">{[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ "--i": i }} />)}</span>
-      </div>)}
+    <motion.i className="mhm-veil" style={{ opacity: veil, pointerEvents: mode === "btn" ? "none" : "auto" }} onClick={() => { if (mode === "bar" && !has) close(); }} />
+    <motion.div ref={box} className={`mhm-orb${mode !== "btn" ? " is-open" : ""}`} style={{ scale: press, filter: shadow, height: 64 + grow }}>
+      <motion.div className="mhm-orb-s" style={{ clipPath: clip }} role={mode === "btn" ? "button" : undefined} aria-label={mode === "btn" ? "Ask North · hold to talk" : undefined} tabIndex={mode === "btn" ? 0 : -1}
+        onPointerDown={down} onPointerUp={up} onPointerLeave={leave} onContextMenu={(e) => e.preventDefault()} onKeyDown={(e) => { if (mode === "btn" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show("bar"); } }}>
+        <motion.i className="mhm-orb-g" style={{ opacity: sheen }} />
+        {mode === "bar" && <form onSubmit={(e) => { e.preventDefault(); send(); }}>
+          <motion.textarea ref={field} rows={1} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Ask North anything…" aria-label="Ask North anything" style={{ opacity: inO }}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } if (e.key === "Escape") close(); }} />
+          {!txt && <motion.span className="mhm-orb-hint" aria-hidden="true" style={{ opacity: inO, x: inX, filter: inB }}><AnimatePresence initial={false}>
+            <motion.span key={hi} initial={{ y: 22, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -22, opacity: 0 }} transition={{ duration: 0.5, ease: EASE_M }}>{HINTS[hi % HINTS.length]}</motion.span></AnimatePresence></motion.span>}
+          <motion.button type="button" className="mhm-orb-add" aria-label="Add a file" style={{ opacity: addO, x: addX }}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></motion.button>
+        </form>}
+        {mode === "voice" && <motion.span className="mhm-orb-heard" style={{ opacity: inO, x: inX, filter: inB }}>{heard ? heard.split(" ").map((w, i) => <span key={i} className="mhm-w">{w}&nbsp;</span>) : <em>Listening…</em>}</motion.span>}
+        <motion.span className="mhm-orb-mark" style={{ x: markX, rotate: markR, opacity: markO, scale: markS }}><NorthLogo size={30} /></motion.span>
+        <motion.button type={has ? "submit" : "button"} className="mhm-orb-go" aria-label={has ? "Send" : "Talk"} tabIndex={mode === "btn" ? -1 : 0} style={{ x: goX, rotate: goR, opacity: goO, scale: goS }}
+          onClick={(e) => { if (mode === "bar" && has) { e.preventDefault(); send(); } }}>
+          <AnimatePresence mode="popLayout" initial={false}>
+            <motion.span key={mode === "voice" ? "w" : has ? "s" : "v"} style={{ display: "grid" }} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ duration: 0.2, ease: EASE_M }}>
+              {mode === "voice" ? <span className="mhm-wv">{[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ "--i": i }} />)}</span> : has ? arrow : bars}</motion.span>
+          </AnimatePresence>
+        </motion.button>
+      </motion.div>
+    </motion.div>
   </>);
 }
 
@@ -89,9 +113,6 @@ function NorthAsk({ onAsk }) {
 // Tapping one grows it out of its own tile to the full screen (the same move as a chart card), × top right, and folds back.
 // What's inside is desktop's open view for it: what it is and who owns it, the number with its bar and pace, then its list
 // (the biggest movers, what's moving the goal, or the file's parts). Rows that are decisions open that decision.
-const gbox = (r) => r ? { top: r.t, left: r.l, width: r.w, height: r.h, borderRadius: 8 } : { top: 28, left: 0, width: "100%", height: "100%", opacity: 0 };
-const ginner = (r) => r ? { top: -40, left: -r.l, opacity: 0 } : { top: 0, left: 0, opacity: 0 };
-const rectOf = (el) => { const o = el && el.closest(".mx"); if (!o) return null; const r = el.getBoundingClientRect(), b = o.getBoundingClientRect(); return { t: r.top - b.top, l: r.left - b.left, w: r.width, h: r.height, W: b.width, H: b.height }; };
 // desktop's own open-tile chart (LensChart: monthly, pace, by segment, what moved it), drawn at the phone's width. Its tooltips
 // and build-in read the same motion settings desktop's do
 const MCTX = { E: bezier([0.16, 1, 0.3, 1]), spread: 0.55, D: { tip: { type: "spring", visualDuration: 0.35, bounce: 0.1 }, tipFollow: { type: "spring", visualDuration: 0.22, bounce: 0 } } };
@@ -109,8 +130,8 @@ function Lenses({ m, onAsk }) {
         <TileChart m={m} lens={lens} /><LensKey m={m} lens={lens} /></motion.div>
     </AnimatePresence></div>);
 }
+const tContentT = { duration: 0.3, ease: [0.22, 1, 0.36, 1] };
 function Detail({ d, onClose, onAsk, onDecision }) {
-  const r = d.rect, S = { type: "spring", visualDuration: T.grow, bounce: T.bounce };
   const x = d.x, kind = d.kind;
   let bar = kind === "goal" ? { f: x.f, mark: x.mark, fill: x.barFill || NAVY } : kind === "metric" ? { f: x.f, mark: x.mark, fill: x.fill } : x.pct != null ? { f: x.pct / 100, mark: null, fill: x.pct < 60 ? "#b1042f" : NAVY } : null;
   const title = kind === "board" ? x.title : x.label, sub = kind === "board" ? x.sub : x.desc, value = kind === "board" ? (x.value || x.right) : x.value;
@@ -126,31 +147,50 @@ function Detail({ d, onClose, onAsk, onDecision }) {
     const use = (hit.length ? hit : rows).slice(0, 2).map(([l, v]) => (parts ? `${l}: ${v}.` : `${l} (${v.charAt(0).toLowerCase() + v.slice(1)}).`)).join(" ");
     const lead = kind === "board" ? `${x.title}. ${x.sub || ""}` : `${title} is at ${value}${end ? `, ${end}` : ""}.`;
     return `${lead.trim()} ${use}`.trim(); };
+  // desktop's open (MetricTile): the box grows from the tile; the tile's name and number are the same words growing into
+  // place; the tile's own face (its foot, its bar) lets go in the first beat; the rest arrives row by row. Closing reverses it
+  const f = d.from, W = f ? f.W : 393, H = f ? f.H : 852, carry = f && f.lab && f.val && kind !== "board";
+  const box0 = f ? { top: f.t, left: f.l, width: f.w, height: f.h, borderRadius: 8, opacity: 1, boxShadow: "inset 0 0 0 1px #ededed" } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
+  const head0 = carry && { marginTop: f.lab.t - 76, marginLeft: f.lab.l - 20 }, lab0 = carry && { fontSize: f.lab.fs, lineHeight: f.lab.lh, color: f.lab.color };
+  const val0 = carry && { fontSize: f.val.fs, lineHeight: f.val.lh, marginTop: f.val.t - f.lab.t - parseFloat(f.lab.lh) };
+  useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
+  const chrome = { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }, exit: { opacity: 0, transition: { duration: 0.1 } } };
   return (
-    <motion.div className="nmc-full-box" initial={gbox(r)} animate={{ top: 0, left: 0, width: r ? r.W : "100%", height: r ? r.H : "100%", borderRadius: 0, opacity: 1 }} exit={{ ...gbox(r), transition: { type: "spring", visualDuration: 0.42, bounce: 0.02 } }} transition={S}>
-      <motion.div className="nmc-full" style={{ width: r ? r.W : "100%", height: r ? r.H : "100%" }} initial={ginner(r)} animate={{ top: 0, left: 0, opacity: 1, transition: { ...S, opacity: { duration: 0.2 } } }} exit={{ ...ginner(r), transition: { ...S, opacity: { duration: 0.16 } } }}>
+    <motion.div className="nmc-full-box mhd-box" initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: "inset 0 0 0 0px #ededed", transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
+      {f && <motion.div className={`mhd-ghost ${f.cls}`} style={{ width: f.w, height: f.h }} dangerouslySetInnerHTML={{ __html: f.html }} aria-hidden="true"
+        initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: T.open * 0.4, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6, ease: [0, 0, 0.6, 1] } }} />}
+      <div className="nmc-full" style={{ width: W, height: H }}>
         <div className="nmc-full-s">
-          <h3>{title}</h3>{sub && <p className="nmc-full-sub">{sub}{x.owner ? ` Owner: ${x.owner}.` : ""}</p>}
-          {x.doc ? <div className="mhd-art"><DocArt id={x.id} live /></div>
-            : value && <div className="nmc-big is-full mhd-big"><b>{value}</b></div>}
-          {(kind === "metric" || (kind === "goal" && x.series)) && <Lenses m={x} onAsk={(o) => { onClose(); onAsk(o); }} />}
-          {bar && kind === "board" && <span className="mhm-bar mhd-bar"><i className="mhm-fill" style={{ width: `${Math.min(1, Math.max(0.02, bar.f || 0)) * 100}%`, background: bar.fill || NAVY }} />
-            {[0.25, 0.5, 0.75].map((q) => <i key={q} className="mhm-q" style={{ left: `${q * 100}%` }} />)}{bar.mark != null && <i className="mhm-pace" style={{ left: `${bar.mark * 100}%` }} />}</span>}
-          {(foot || end) && <p className="mhd-foot"><span>{foot}</span><b>{end}</b></p>}
-          {parts && <dl className="mhd-parts">{parts.map(([l, v, tone]) => <div key={l}><dt>{l}</dt>
-            <dd className={tone ? `is-${tone}` : ""}>{tone === "dots" ? <i className="mhd-dots" aria-label={`${v[0]} of ${v[0] + v[1] + v[2]} drafted`}>{[...Array(v[0]).fill("d"), ...Array(v[1]).fill("n"), ...Array(v[2]).fill("o")].map((q, i) => <b key={i} className={`is-${q}`} />)}</i> : v}</dd></div>)}</dl>}
-          {list[1].length > 0 && <section className="nmc-tbl mhd-list">{list[0] && <h5>{list[0]}</h5>}
-            {list[1].map((it) => <button type="button" key={it.k} onClick={() => { onClose(); it.dec ? onDecision(it.dec) : onAsk(`${title} · ${it.t}`); }}>
-              {it.who && <span className="mhd-face">{PHOTOS[it.who] ? <img src={PHOTOS[it.who]} alt="" /> : <i>{(it.who || "?")[0].toUpperCase()}</i>}</span>}
-              <span><b>{it.t}</b><small className={it.dec ? "is-need" : ""}>{it.s}</small></span>{it.v && <em style={{ color: it.col && it.col !== "#093555" ? it.col : NAVY }}>{it.v}</em>}</button>)}
-          </section>}
+          {carry && <motion.div className="mhd-head" initial={head0} animate={{ marginTop: 0, marginLeft: 0, transition: tOpen() }} exit={{ ...head0, transition: tClose() }}>
+            <motion.div className="mhd-lab" initial={lab0} animate={{ fontSize: 20, lineHeight: "26px", color: NAVY, transition: tOpen() }} exit={{ ...lab0, transition: tClose() }}>{title}</motion.div>
+            <motion.div className="mhd-val" initial={val0} animate={{ fontSize: 52, lineHeight: "56px", marginTop: 8, transition: tOpen() }} exit={{ ...val0, transition: tClose() }}>{value}</motion.div>
+          </motion.div>}
+          <motion.div className="mhd-rest" variants={LIST()} initial="hidden" animate="show" exit="gone">
+            {!carry && <motion.h3 variants={ITEM} transition={tContentT}>{title}</motion.h3>}
+            {sub && <motion.p className="nmc-full-sub" variants={ITEM} transition={tContentT}>{sub}{x.owner ? ` Owner: ${x.owner}.` : ""}</motion.p>}
+            {x.doc ? <motion.div className="mhd-art" variants={ITEM} transition={tContentT}><DocArt id={x.id} live /></motion.div>
+              : !carry && value && <motion.div className="nmc-big is-full mhd-big" variants={ITEM} transition={tContentT}><b>{value}</b></motion.div>}
+            {(kind === "metric" || (kind === "goal" && x.series)) && <motion.div variants={ITEM} transition={tContentT}><Lenses m={x} onAsk={(o) => { onClose(); onAsk(o); }} /></motion.div>}
+            {bar && kind === "board" && <motion.span className="mhm-bar mhd-bar" variants={ITEM} transition={tContentT}><i className="mhm-fill" style={{ width: `${Math.min(1, Math.max(0.02, bar.f || 0)) * 100}%`, background: bar.fill || NAVY }} />
+              {[0.25, 0.5, 0.75].map((q) => <i key={q} className="mhm-q" style={{ left: `${q * 100}%` }} />)}{bar.mark != null && <i className="mhm-pace" style={{ left: `${bar.mark * 100}%` }} />}</motion.span>}
+            {(foot || end) && <motion.p className="mhd-foot" variants={ITEM} transition={tContentT}><span>{foot}</span><b>{end}</b></motion.p>}
+            {parts && <dl className="mhd-parts">{parts.map(([l, v, tone]) => <motion.div key={l} variants={ITEM} transition={tContentT}><dt>{l}</dt>
+              <dd className={tone ? `is-${tone}` : ""}>{tone === "dots" ? <i className="mhd-dots" aria-label={`${v[0]} of ${v[0] + v[1] + v[2]} drafted`}>{[...Array(v[0]).fill("d"), ...Array(v[1]).fill("n"), ...Array(v[2]).fill("o")].map((q, i) => <b key={i} className={`is-${q}`} />)}</i> : v}</dd></motion.div>)}</dl>}
+            {list[1].length > 0 && <section className="nmc-tbl mhd-list">{list[0] && <motion.h5 variants={ITEM} transition={tContentT}>{list[0]}</motion.h5>}
+              {list[1].map((it) => <motion.button type="button" key={it.k} variants={ITEM} transition={tContentT} onClick={() => { onClose(); it.dec ? onDecision(it.dec) : onAsk(`${title} · ${it.t}`); }}>
+                {it.who && <span className="mhd-face">{PHOTOS[it.who] ? <img src={PHOTOS[it.who]} alt="" /> : <i>{(it.who || "?")[0].toUpperCase()}</i>}</span>}
+                <span><b>{it.t}</b><small className={it.dec ? "is-need" : ""}>{it.s}</small></span>{it.v && <em style={{ color: it.col && it.col !== "#093555" ? it.col : NAVY }}>{it.v}</em>}</motion.button>)}
+            </section>}
+          </motion.div>
         </div>
-        <i className="nmc-full-top" aria-hidden="true" />
-        <button type="button" className="nmc-x" aria-label="Close" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
-        <ViewActs />
-        <AskFoot about={kind === "board" ? x.name : title} act={x.act ? { l: x.act[1], done: x.act[2] } : null} onAct={(on) => setOwn(x.act[0], on ? x.act[2] : undefined)}
-          onSend={(t) => { onClose(); onAsk({ text: t, about: kind === "board" ? x.name : title, reply: replyFor(t) }); }} />
-      </motion.div>
+        <motion.div {...chrome}>
+          <i className="nmc-full-top" aria-hidden="true" />
+          <button type="button" className="nmc-x" aria-label="Close" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
+          <ViewActs />
+          <AskFoot about={kind === "board" ? x.name : title} act={x.act ? { l: x.act[1], done: x.act[2] } : null} onAct={(on) => setOwn(x.act[0], on ? x.act[2] : undefined)}
+            onSend={(t) => { onClose(); onAsk({ text: t, about: kind === "board" ? x.name : title, reply: replyFor(t) }); }} />
+        </motion.div>
+      </div>
     </motion.div>);
 }
 
@@ -190,11 +230,11 @@ function Goal({ g, onOpen, i }) {
 
 export function MHome({ onAsk, onDecision, onMenu, onNorth }) {
   const [full, setFull] = useState(null), cardRef = useRef(null), [det, setDet] = useState(null);
-  const openTile = (kind, x, el) => x && setDet({ kind, x, rect: rectOf(el) });
+  // the name and number to carry: a key number's, a goal's (a board tile opens with its own heading instead)
+  const SEL = { metric: [".mhm-key-s > span", ".mhm-key-s b"], goal: [".mhm-goal-l", ".mhm-goal-s > b"], board: [null, null] };
+  const openTile = (kind, x, el) => x && setDet({ kind, x, from: measure(el, ...SEL[kind]) });
   const arr = ANSWERS.arr.card, onPace = GOAL_IDS.filter((id) => !/Behind|Over/.test(GOAL_TILES[id].pct)).length;
-  const open = () => { const el = cardRef.current, o = el && el.closest(".mx"); if (!el || !o) return setFull({}); const r = el.getBoundingClientRect(), b = o.getBoundingClientRect();
-  useEffect(() => { const f = (e) => { if (e.detail === "arr") open(); }; addEventListener("north-m:run", f); return () => removeEventListener("north-m:run", f); }, []);
-    setFull({ rect: { t: r.top - b.top, l: r.left - b.left, w: r.width, h: r.height, W: b.width, H: b.height } }); };
+  const open = () => setFull({ from: measure(cardRef.current, ".nmc-head h4") });
   return (
     <div className="mhm">
       <div className="mhm-s">
@@ -228,6 +268,6 @@ export function MHome({ onAsk, onDecision, onMenu, onNorth }) {
       <header className="nmc-top mhm-top"><MenuBtn onClick={onMenu} /><span /><span /></header>
       <NorthAsk onAsk={onAsk} />
       <AnimatePresence>{det && <Detail key="det" d={det} onClose={() => setDet(null)} onAsk={onAsk} onDecision={onDecision} />}</AnimatePresence>
-      <AnimatePresence>{full && <Full key="full" k="arr" c={arr} rect={full.rect} onAsk={(q) => { setFull(null); onAsk(q); }} onClose={() => setFull(null)} />}</AnimatePresence>
+      <AnimatePresence>{full && <Full key="full" k="arr" c={arr} from={full.from} onAsk={(q) => { setFull(null); onAsk(q); }} onClose={() => setFull(null)} />}</AnimatePresence>
     </div>);
 }
