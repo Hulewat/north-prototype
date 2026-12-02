@@ -13,6 +13,7 @@ import { useRoutines, RoutineSheet, RoutineMark } from "./routines.jsx";
 import { useWho, seatOf } from "./seat.js";
 import { Bar, live } from "./work.jsx";
 import { DotSphere, LetterLight } from "./goals.jsx";
+import { NorthLogo } from "./marks.jsx";
 
 // the cards: the North card (a paper face inside the warm well, the well showing as a footer under it). A routine's mark is the
 // routine glyph, standing still: it isn't running, it runs when its moment comes. A job's mark is its working dots, each job on
@@ -149,6 +150,46 @@ function Arrow() { return <svg width="12" height="12" viewBox="0 0 12 12" fill="
 
 function useTicker(ms) { const [, f] = useState(0); useEffect(() => { const t = setInterval(() => f((v) => v + 1), ms); return () => clearInterval(t); }, [ms]); }
 
+// ---- the org chart: North at the top, the seven leads under it, each lead's agents hanging under them. A traditional chart:
+// one line down from North to a bar across the leads, a line down into each lead, and a spine down each team with a tick to
+// every agent. It builds top-down (North, the lines, the leads, then the agents), each level on the one before it.
+// A lead opens their team; an agent opens a conversation already addressed to them (as their face does in the photo)
+const EZ = [0.22, 1, 0.36, 1];
+function OrgChart({ onTeam }) {
+  const rise = (d) => ({ initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EZ, delay: d } });
+  const draw = (d, axis = "Y") => ({ initial: { [`scale${axis}`]: 0 }, animate: { [`scale${axis}`]: 1 }, transition: { duration: 0.42, ease: EZ, delay: d } });
+  return (
+    <div className="oc" aria-label="Org chart">
+      <div className="oc-top">
+        <motion.div className="oc-north" {...rise(0)}>
+          <span className="oc-nm"><NorthLogo size={22} /></span>
+          <span className="oc-nt"><b>North</b><span>Chief of staff · runs every team</span></span>
+        </motion.div>
+        <motion.i className="oc-v oc-v-top" {...draw(0.16)} />
+      </div>
+      <div className="oc-row">
+        <motion.i className="oc-bar" {...draw(0.28, "X")} />
+        {TEAMS.map((t, i) => (
+          <div key={t.k} className="oc-col">
+            <motion.i className="oc-v oc-v-in" {...draw(0.4)} />
+            <motion.button type="button" className="oc-lead" onClick={() => onTeam(t.k)} aria-label={`${t.n}, ${t.role}. Open the team`} {...rise(0.46 + i * 0.04)}>
+              <Face lk={t.k} k="lead" size={36} />
+              <span className="oc-lt"><b>{t.n}</b><span>{t.role}</span></span>
+            </motion.button>
+            <ul className="oc-subs">
+              {t.subs.map((f, j) => (
+                <motion.li key={f.n + j} {...rise(0.7 + i * 0.04 + j * 0.035)}>
+                  <button type="button" className="oc-ag" onClick={() => toFig(t, f)} title={f.d}>
+                    <Face lk={f.lk || t.k} k={f.k} size={24} />
+                    <span className="oc-at"><b>{f.n}</b></span>
+                  </button>
+                </motion.li>))}
+            </ul>
+          </div>))}
+      </div>
+    </div>);
+}
+
 export function AgentsTeams({ M, scrollRef }) {
   const D = (M && M.agents) || {};
   // a new team: the old words go (0.1s), then the new words and the new photo come in together, on the same clock
@@ -156,6 +197,9 @@ export function AgentsTeams({ M, scrollRef }) {
   const [k, setK0] = useState(() => { try { const v = localStorage.getItem("north:agents-team"); return TEAMS.some((t) => t.k === v) ? v : "riley"; } catch (e) { return "riley"; } });
   const setK = (v) => { setK0(v); try { localStorage.setItem("north:agents-team", v); } catch (e) {} };
   const team = TEAMS.find((t) => t.k === k), isAg = !!AGENTS[k];
+  // the page's two views: the org chart (everyone at once) and the teams (one team in its photo)
+  const [view, setView0] = useState(() => { try { return localStorage.getItem("north:agents-view") || "org"; } catch (e) { return "org"; } });
+  const setView = (v) => { setView0(v); try { localStorage.setItem("north:agents-view", v); } catch (e) {} };
 
   // routines: this lead's, live
   const all = useRoutines(), rts = all.filter((r) => r.stage !== "no" && (r.lead || r.agent) === k);
@@ -185,7 +229,13 @@ export function AgentsTeams({ M, scrollRef }) {
   const addRoutine = () => { window.__northRoutineFor = { k, n: team.n, at: Date.now() }; bub(`@${team.n} Whenever `); };
 
   return (
-    <div className="ch agt">
+    <div className={`ch agt${view === "org" ? " is-org" : ""}`}>
+      <header className="agt-head"><h1>Agents</h1>
+        <div className="seg seg-sm" role="tablist" aria-label="Agents view">{[["org", "Org chart"], ["teams", "Teams"]].map(([v, l]) => (
+          <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? "on" : ""} onClick={() => setView(v)}>
+            {view === v && <motion.span layoutId="seg-agents-view" className="seg-pill" transition={{ type: "spring", visualDuration: 0.38, bounce: 0.16 }} />}<span className="seg-t">{l}</span></button>))}</div>
+      </header>
+      {view === "org" ? <OrgChart onTeam={(t) => { setK(t); setView("teams"); }} /> : <>
       <div className="agt-strip" role="tablist" aria-label="Teams">{TEAMS.map((t) => (
         <button key={t.k} type="button" role="tab" aria-selected={t.k === k} className={`agt-team${t.k === k ? " is-on" : ""}`} style={{ "--dim": D.dimOthers ?? 0.55 }} onClick={() => setK(t.k)}>
           <span className="agt-th"><img src={TEAM_ART[t.k]} alt="" draggable="false" /></span>
@@ -207,7 +257,7 @@ export function AgentsTeams({ M, scrollRef }) {
               : <p className="agt-none">None yet. North offers one when you ask {team.n} for the same thing twice.</p>}</section>
           {/* tasks live on Work now: a lead's page is who they are and what they do on their own (their routines) */}
         </motion.aside></AnimatePresence>
-      </div>
+      </div></>}
       {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <RoutineSheet key={open.id} id={open.id} from={open.from} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}
     </div>
   );

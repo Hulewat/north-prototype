@@ -8170,5 +8170,50 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .am-dd-m > button.is-on { background: transparent !important; font-weight: 500; }
 .am-dd-m .dd-l { display: inline-flex; align-items: center; gap: 8px; }
 .am-dd-m .dd-ck { flex: none; }
+/* Agents: a title like every tab, and its two views (Org chart, Teams) on the same line, right */
+.agt-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 46px; }
+.agt-head h1 { margin: 0; font-size: 30px; line-height: 36px; font-weight: 500; letter-spacing: -0.012em; color: var(--navy); }
+.agt-head + .agt-strip { margin-top: 32px !important; }
+/* the org chart. Lines are the page's hairline (--edge), 1px; North and the leads sit on paper cards (the page's card),
+   the agents are rows under their lead. Columns: the seven leads, 12 apart, as the team strip has them */
+.oc { --ln: #cfd6dc; margin-top: 40px; padding-bottom: 24px; }
+.oc i { display: block; font-style: normal; }
+.oc-top { display: flex; flex-direction: column; align-items: center; }
+.oc-north { display: flex; align-items: center; gap: 12px; padding: 14px 20px 14px 16px; background: var(--paper); border: 0.5px solid var(--edge); border-radius: 8px; }
+.oc-nm { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgba(9,53,85,.06); }
+.oc-nt, .oc-lt, .oc-at { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+.oc-nt b { font-size: 16px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.oc-nt span { font-size: 12px; line-height: 16px; color: var(--mute); }
+.oc-v { width: 1px; background: var(--ln); transform-origin: 50% 0; }
+.oc-v-top { height: 28px; }
+.oc-row { position: relative; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; }
+/* the bar across the leads: from the first column's centre to the last's (each column is (100% - 6 × 12) / 7 wide) */
+.oc-bar { position: absolute; top: 0; height: 1px; left: calc((100% - 72px) / 14); right: calc((100% - 72px) / 14); background: var(--ln); transform-origin: 50% 50%; }
+.oc-col { display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.oc-v-in { height: 20px; align-self: center; }
+.oc-lead { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 8px 12px; background: var(--paper); border: 0.5px solid var(--edge); border-radius: 8px; cursor: pointer; transition: border-color .2s; }
+.oc-lead:hover { border-color: #aaa49d; }
+.oc-lt { align-items: center; text-align: center; }
+.oc-lt b { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--navy); }
+.oc-lt span { font-size: 12px; line-height: 16px; color: var(--mute); }
+/* the team: a spine down from the lead's card, a short tick into each agent */
+.oc-subs { position: relative; list-style: none; margin: 0; padding: 10px 0 0 14px; display: flex; flex-direction: column; gap: 2px; }
+.oc-spine { position: absolute; left: 14px; top: 0; bottom: 22px; width: 1px; background: var(--ln); transform-origin: 50% 0; }
+.oc-subs li { position: relative; }
+.oc-subs li::before { content: ""; position: absolute; left: 0; top: 22px; width: 10px; height: 1px; background: var(--ln); }
+.oc-ag { position: relative; display: flex; align-items: flex-start; gap: 8px; width: calc(100% - 10px); margin-left: 10px; padding: 8px 6px; border-radius: 6px; text-align: left; cursor: pointer; }
+.oc-ag .agt-face { flex: none; margin-top: 1px; }
+.oc-at b { font-size: 12.5px; line-height: 16px; font-weight: 500; color: var(--navy); text-wrap: pretty; }
+.oc-at span { font-size: 11.5px; line-height: 15px; color: var(--mute); text-wrap: pretty; }
+/* the chart's agents: names only (what each does is in its tooltip); the spine is drawn by the rows themselves, so it stops at
+   the last agent's tick, never past it */
+.oc-subs { padding-top: 8px; gap: 0; }
+.oc-subs li::after { content: ""; position: absolute; left: 0; top: -8px; bottom: 0; width: 1px; background: var(--ln); }
+.oc-subs li:first-child::after { top: -8px; }
+.oc-subs li:last-child::after { bottom: auto; height: calc(8px + 18px); }
+.oc-subs li::before { top: 18px; }
+.oc-ag { align-items: center; padding: 6px 6px; }
+.oc-ag .agt-face { margin-top: 0; }
+.oc-at b { font-size: 12.5px; line-height: 16px; }
 </style>
 <div id="root"></div>
