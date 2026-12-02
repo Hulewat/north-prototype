@@ -28,7 +28,7 @@ export function MobileApp({ framed }) {
     if (view !== "home") { setView("home"); setTimeout(go, 400); } else go(); };
     addEventListener("north-m:play", f); return () => removeEventListener("north-m:play", f); }, [view]);
   const back = { scale: useTransform(p, [0, 1], [1, 0.94]), blur: useTransform(p, (v) => `blur(${(v * 2).toFixed(2)}px)`), r: useTransform(p, [0, 1], [0, 32]) }; // straight back: smaller, a touch soft, corners rounding
-  // the menu: in a touch quicker than it was (0.3s), out quicker still (0.24s), on the app's curve
+  // the menu: in 0.36s, out 0.33s (tuned in the dials), on the app's curve
   const show = () => { setMenu(true); animate(p, 1, { duration: T.menuIn, ease: [0.32, 0.72, 0, 1] }); };
   const hide = () => animate(p, 0, { duration: T.menuOut, ease: [0.32, 0.72, 0, 1], onComplete: () => setMenu(false) });
   const open = (s) => { setSeed(s); setN((v) => v + 1); setView("chat"); hide(); };
