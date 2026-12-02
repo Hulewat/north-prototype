@@ -17,7 +17,7 @@ import { MDIALS, MDIAL_OPTS, applyDials, T } from "./mtune.js";
 const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 
 export function MobileApp({ framed }) {
-  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState("home"); // Home first, as on desktop
+  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState("chat"); // chat first: on a phone you come to see what needs you and to ask; Home is first in the menu
   const p = useMotionValue(0), root = useRef(null), g = useRef(null);
   // the motion dials, as on desktop: D shows them (hidden on load and in shared links), and they tune the phone's own moves
   const V = useDialKit("North Mobile", MDIALS, MDIAL_OPTS), [replay, setReplay] = useState(0);
