@@ -343,3 +343,6 @@ export function ArrPage({ M, focus, numbers, onBack }) {
       </AnimatePresence>
     </div>);
 }
+
+// North Mobile builds its ARR page from the same ledger and sentences
+export { leadFor, statusFor, ROWS, MORE, fmt, fM, segName };

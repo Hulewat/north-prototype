@@ -5,6 +5,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { Calls, Full, ArrBars, DECISIONS, MenuBtn, AskFoot, ViewActs } from "./mchat.jsx";
 import { DocArt } from "./covers.jsx";
+import { T } from "./mtune.js";
 import { setOwn, useGoalStore } from "./goals.jsx";
 import { ANSWERS } from "./chat.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
@@ -85,7 +86,7 @@ const gbox = (r) => r ? { top: r.t, left: r.l, width: r.w, height: r.h, borderRa
 const ginner = (r) => r ? { top: -40, left: -r.l, opacity: 0 } : { top: 0, left: 0, opacity: 0 };
 const rectOf = (el) => { const o = el && el.closest(".mx"); if (!o) return null; const r = el.getBoundingClientRect(), b = o.getBoundingClientRect(); return { t: r.top - b.top, l: r.left - b.left, w: r.width, h: r.height, W: b.width, H: b.height }; };
 function Detail({ d, onClose, onAsk, onDecision }) {
-  const r = d.rect, S = { type: "spring", visualDuration: 0.46, bounce: 0.04 };
+  const r = d.rect, S = { type: "spring", visualDuration: T.grow, bounce: T.bounce };
   const x = d.x, kind = d.kind;
   let bar = kind === "goal" ? { f: x.f, mark: x.mark, fill: x.barFill || NAVY } : kind === "metric" ? { f: x.f, mark: x.mark, fill: x.fill } : x.pct != null ? { f: x.pct / 100, mark: null, fill: x.pct < 60 ? "#b1042f" : NAVY } : null;
   const title = kind === "board" ? x.title : x.label, sub = kind === "board" ? x.sub : x.desc, value = kind === "board" ? (x.value || x.right) : x.value;

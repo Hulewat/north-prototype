@@ -5,16 +5,23 @@
 // desktop sidebar: Agents, Meetings, Company Health, ARR movement and the Teams), then what you've pinned, then your chats.
 // On a desktop it shows inside a phone (#phone, a 393 × 852 screen like the Figma frames); on a phone it's full screen.
 import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
 import { MChat, CHATS } from "./mchat.jsx";
 import { MHome } from "./mhome.jsx";
 import { NorthLogo } from "./marks.jsx";
+import { DialRoot, useDialKit } from "dialkit";
+import { TuneLayer } from "./tune.jsx";
+import { MDIALS, applyDials } from "./mtune.js";
 
 const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 
 export function MobileApp({ framed }) {
   const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState("home"); // Home first, as on desktop
   const p = useMotionValue(0), root = useRef(null), g = useRef(null);
+  // the motion dials, as on desktop: D shows them (hidden on load and in shared links), and they tune the phone's own moves
+  const V = useDialKit("North Mobile", MDIALS);
+  useEffect(() => { applyDials(V, root.current); }, [JSON.stringify(V)]);
   const back = { scale: useTransform(p, [0, 1], [1, 0.94]), blur: useTransform(p, (v) => `blur(${(v * 2).toFixed(2)}px)`), r: useTransform(p, [0, 1], [0, 32]) }; // straight back: smaller, a touch soft, corners rounding
   const SPRING = { type: "spring", visualDuration: 0.38, bounce: 0.04 };
   const show = () => { setMenu(true); animate(p, 1, SPRING); };
@@ -54,6 +61,7 @@ export function MobileApp({ framed }) {
         </filter>
       </svg>
       {framed && <i className="mx-home" aria-hidden="true" />}
+      {createPortal(<><DialRoot position="bottom-right" theme="dark" productionEnabled defaultOpen={false} /><TuneLayer targets={{}} introId="north-mobile" onReplay={() => {}} /></>, document.body)}
     </div>
   );
 }

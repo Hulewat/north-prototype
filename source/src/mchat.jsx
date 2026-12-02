@@ -5,6 +5,8 @@
 // (7px corners) inset 1px, so the surface's rounded bottom sits over the footer; the footer has the stacked inner shadows.
 // Every chart answers your thumb: press and drag to read any day or tick, let go on it and "Ask ›" hands that reading to North.
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { T } from "./mtune.js";
+import { ArrBody } from "./marr.jsx";
 import { motion, AnimatePresence } from "motion/react";
 import { ANSWERS, answerFor, tickColor } from "./chat.jsx";
 import { TAKES } from "./agents.jsx";
@@ -18,12 +20,13 @@ import { arrData, MONTHS } from "./arr-data.js";
 const NAVY = "#093555", CORAL = "#ff725c", EASE = [0.22, 1, 0.36, 1];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 // charts build in the way the desktop cards do: one clock per chart, each mark starting a little after the one before it
-function usePlay(ms = 720, delay = 120) {
+export function usePlay(ms0, delay0) {
+  const ms = ms0 ?? T.build, delay = delay0 ?? T.buildDelay;
   const [p, setP] = useState(0);
   useEffect(() => { let raf, t0; const f = (t) => { if (t0 == null) t0 = t; const v = clamp((t - t0 - delay) / ms); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
   return p;
 }
-const st = (p, i, n, spread = 0.6) => { const t = clamp((p - (i / n) * spread) / (1 - spread)); return 1 - Math.pow(1 - t, 3); };
+export const st = (p, i, n, spread = T.spread) => { const t = clamp((p - (i / n) * spread) / (1 - spread)); return 1 - Math.pow(1 - t, 3); };
 
 // ------------------------------------------------------------------ what each scripted answer gets on a phone (Figma frames 5, 6, 7)
 // the footer's one action and who has a take on it; anything without a phone card yet answers in words
@@ -139,7 +142,7 @@ const Big = ({ c, full }) => (
   <div className={`nmc-big${full ? " is-full" : ""}`}><b>{c.big}</b>{c.chip && <span className={`nmc-call is-${c.chip[0]}`}>{c.chip[0] === "up" ? "↗" : "↘"} {c.chip[1]}</span>}</div>);
 
 // a flag that reads what your thumb is on; let go and it offers to ask about it
-function Flag({ x, W, text, ask, tone, onAsk }) {
+export function Flag({ x, W, text, ask, tone, onAsk }) {
   const ref = useRef(null), [w, setW] = useState(0);
   useEffect(() => { if (ref.current) setW(ref.current.offsetWidth); }, [text, ask]);
   const left = clamp(x - w / 2, 0, Math.max(0, W - w));
@@ -151,15 +154,21 @@ function Flag({ x, W, text, ask, tone, onAsk }) {
 }
 
 // press, drag, let go: one hook for every chart. i is what's under the thumb while it's down; held is what you let go on.
-function useScrub(count, toIndex) {
-  const [i, setI] = useState(null), [held, setHeld] = useState(null), down = useRef(false);
+export function useScrub(count, toIndex) {
+  const [i, setI] = useState(null), [held, setHeld] = useState(null), down = useRef(false), el = useRef(null), start = useRef(null), moved = useRef(false);
   const at = (e) => toIndex(e, e.currentTarget.getBoundingClientRect());
+  // a reading you let go on stays until you're done with it: tap the same mark again, tap anywhere off the chart, or scroll
+  useEffect(() => { if (held == null) return;
+    const off = (e) => { if (el.current && !el.current.contains(e.target)) setHeld(null); };
+    const sc = () => setHeld(null);
+    addEventListener("pointerdown", off, true); addEventListener("scroll", sc, true);
+    return () => { removeEventListener("pointerdown", off, true); removeEventListener("scroll", sc, true); }; }, [held]);
   return {
     i, held, reading: i ?? held, clear: () => { setI(null); setHeld(null); },
     bind: {
-      onPointerDown: (e) => { down.current = true; e.currentTarget.setPointerCapture(e.pointerId); const v = at(e); setI(v); setHeld(null); },
-      onPointerMove: (e) => { if (down.current) setI(at(e)); },
-      onPointerUp: (e) => { if (!down.current) return; down.current = false; const v = at(e); setI(null); setHeld(v); },
+      onPointerDown: (e) => { down.current = true; el.current = e.currentTarget; moved.current = false; e.currentTarget.setPointerCapture(e.pointerId); const v = at(e); start.current = held === v ? v : null; setI(v); setHeld(null); },
+      onPointerMove: (e) => { if (down.current) { const v = at(e); if (v !== start.current) moved.current = true; setI(v); } },
+      onPointerUp: (e) => { if (!down.current) return; down.current = false; const v = at(e); setI(null); setHeld(start.current === v && !moved.current ? null : v); },
       onPointerCancel: () => { down.current = false; setI(null); },
     },
   };
@@ -249,7 +258,7 @@ function Ring({ c, onAsk }) {
   let acc = 0; const parts = c.parts.map(([l, v, col]) => { const a = Math.round((acc / c.whole) * N); acc += v; return { l, v, col, a, b: Math.round((acc / c.whole) * N) }; });
   const restV = c.whole - parts.reduce((t, q) => t + q.v, 0), restA = parts[parts.length - 1].b;
   const all = [...parts, { l: c.rest ? c.rest[0] : "The rest", v: restV, col: "#f3f1ef", key: "#dedbd7", a: restA, b: N, rest: true }];
-  const [act, setAct] = useState(null), p = usePlay(760);
+  const [act, setAct] = useState(null), p = usePlay();
   const fmt = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(2)}M` : `$${Math.round(v)}K`);
   const step = (Math.PI * 2) / N;
   const wedge = (i, e = 1) => { const ro = ri + (R - ri) * (0.35 + 0.65 * e), a0 = i * step + gapA, a1 = (i + 1) * step - gapA, P = (r, a) => `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`;
@@ -280,33 +289,39 @@ const inner = (r) => r ? { top: -58, left: -r.l, opacity: 0 } : { top: 0, left: 
 // Ending ARR by month, the whole year, from desktop's numbers (arr-data.js): closed months navy, October to date lighter,
 // November and December the plan, dotted. The plan line dotted coral with its label; $5M gridlines. Built to the frame's
 // geometry (317 × 200 plot: $20M on y178, 7.6px per $1M, bars 13.7 wide on a 22.9 pitch from x46.6). Drag to read a month.
-export function ArrBars({ c, onAsk, full }) {
-  const A = arrData("all", "2026"), NOW = 9, plan = A.end[11];
-  const k = full ? 353 / 317 : 1, W = 317 * k, H = 200, base = 178, ppm = 7.6, x0 = 46.6 * k, pitch = 22.9 * k, bw = 13.7 * k, L = 40 * k;
-  const yOf = (v) => base - (v - 20) * ppm;
-  const p = usePlay(720, 120);
+export function ArrBars({ c, onAsk, full, d, noBig }) {
+  const A = d || arrData("all", "2026"), G = A.cols.map((q) => q.g), NOW = G.indexOf("live"), hasPlan = G.includes("plan"), plan = A.end[11];
+  const k = full ? 353 / 317 : 1, W = 317 * k, H = 200, base = 178, x0 = 46.6 * k, pitch = 22.9 * k, bw = 13.7 * k, L = 40 * k;
+  // the scale: Home's frame is $20M–$40M at 7.6px per $1M; other segments and years find their own steps the same way
+  const mn = Math.min(...A.end), mx = Math.max(...A.end), step = [0.5, 1, 2, 5, 10].find((q) => (mx - mn) / q <= 4) || 10;
+  const lo = Math.floor(mn / step) * step - step, hi0 = Math.round(mx / step) * step, hi = hi0 < mx - step * 0.3 ? Math.ceil(mx / step) * step : hi0;
+  const ppm = 152 / (hi - lo), yOf = (v) => base - (v - lo) * ppm;
+  const grid = []; for (let v = lo; v <= hi + 1e-9; v += step) grid.push(+v.toFixed(2));
+  const fx = (v) => (step < 1 ? `$${v.toFixed(1)}M` : `$${v}M`);
+  const p = usePlay();
   const s = useScrub(12, (e, r) => clamp(Math.floor((((e.clientX - r.left) / r.width) * W - x0 + (pitch - bw) / 2) / pitch), 0, 11));
   const r = s.reading, xOf = (i) => x0 + i * pitch + bw / 2;
-  const lab = (i) => { const v = A.end[i]; return i < NOW ? `${MONTHS[i]} · $${v.toFixed(2)}M` : i === NOW ? `Oct so far · $${v.toFixed(2)}M` : `${MONTHS[i]} plan · $${v.toFixed(2)}M`; };
+  const lab = (i) => { const v = A.end[i]; return G[i] === "act" ? `${MONTHS[i]} · $${v.toFixed(2)}M` : G[i] === "live" ? `${MONTHS[i]} so far · $${v.toFixed(2)}M` : `${MONTHS[i]} plan · $${v.toFixed(2)}M`; };
+  const big = NOW >= 0 ? NOW : G.lastIndexOf("act") >= 0 ? G.lastIndexOf("act") : 11;
   return (
     <div className="nmc-plotwrap is-arr">
-      <div className={`nmc-big is-arr${full ? " is-full" : ""}`}><b>${A.end[NOW].toFixed(2)}M</b></div>
+      {!noBig && <div className={`nmc-big is-arr${full ? " is-full" : ""}`}><b>${A.end[big].toFixed(2)}M</b></div>}
       <div className="nmc-arr" {...s.bind} style={{ height: H }}>
         <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-label="Ending ARR by month">
-          {[25, 30, 35, 40].map((v) => <rect key={v} x={L} y={yOf(v) - 0.25} width={W - L} height="0.5" fill="#e2e2e2" />)}
+          {grid.slice(1).map((v) => <rect key={v} x={L} y={yOf(v) - 0.25} width={W - L} height="0.5" fill="#e2e2e2" />)}
           <rect x={L} y={base - 0.25} width={W - L} height="0.5" fill="#d3d3d3" />
-          {[20, 25, 30, 35, 40].map((v) => <text key={v} x={34 * k} y={yOf(v) + 4} fontSize="12" fontWeight="500" textAnchor="end" fill="#8a8a8a">${v}M</text>)}
-          <line x1={L} x2={W} y1={yOf(plan)} y2={yOf(plan)} stroke="#ff725c" strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
-          <text x={45 * k} y={16} fontSize="12" fontWeight="600" fill="#ff725c">Plan ${plan.toFixed(2)}M</text>
+          {grid.map((v) => <text key={v} x={34 * k} y={yOf(v) + 4} fontSize="12" fontWeight="500" textAnchor="end" fill="#8a8a8a">{fx(v)}</text>)}
+          {hasPlan && <><line x1={L} x2={W} y1={yOf(plan)} y2={yOf(plan)} stroke="#ff725c" strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
+            <text x={45 * k} y={Math.max(12, yOf(plan) - 8)} fontSize="12" fontWeight="600" fill="#ff725c">Plan ${plan.toFixed(2)}M</text></>}
           {A.end.map((v, i) => { const g = st(p, i, 12, 0.5), h = (base - yOf(v)) * g, x = x0 + i * pitch, y = base - h, on = r === i, dim = r != null && !on;
-            return i > NOW
+            return G[i] === "plan"
               ? <rect key={i} x={x + 0.4} y={y + 0.4} width={bw - 0.8} height={Math.max(0, h - 0.8)} fill="#fefbf9" stroke={on ? NAVY : "rgba(9,53,85,.8)"} strokeWidth="0.8" strokeDasharray="0.1 2.05" strokeLinecap="round" opacity={dim ? 0.4 : 1} />
-              : <rect key={i} x={x} y={y} width={bw} height={h} fill={on ? NAVY : i === NOW ? "#7f9bb2" : "#1f4b70"} opacity={dim ? 0.4 : 1} style={{ transition: "opacity .15s" }} />; })}
+              : <rect key={i} x={x} y={y} width={bw} height={h} fill={on ? NAVY : G[i] === "live" ? "#7f9bb2" : "#1f4b70"} opacity={dim ? 0.4 : 1} style={{ transition: "opacity .15s" }} />; })}
           {MONTHS.map((m, i) => <text key={"m" + i} x={xOf(i)} y={195} fontSize="10" textAnchor="middle" fontWeight={i === NOW ? 600 : 400} fill={i === NOW ? NAVY : "#535353"}>{m[0]}</text>)}
         </svg>
         {r != null && <Flag x={xOf(r)} W={W} tone="read" text={lab(r)} ask={s.held != null} onAsk={() => onAsk(`ARR movement · ${lab(r)}`)} />}
       </div>
-      <p className="nmc-legend"><span><i className="is-end" />Ending ARR</span><span><i className="is-mtd" />Month to date</span><span><i className="is-plan" />Plan</span></p>
+      <p className="nmc-legend">{G.includes("act") && <span><i className="is-end" />Ending ARR</span>}{NOW >= 0 && <span><i className="is-mtd" />Month to date</span>}{hasPlan && <span><i className="is-plan" />Plan</span>}</p>
     </div>);
 }
 
@@ -326,10 +341,11 @@ export function Full({ k, c, onAsk, onClose, rect }) {
   useEffect(() => { const e = (ev) => { if (ev.key === "Escape") onClose(); }; addEventListener("keydown", e); return () => removeEventListener("keydown", e); }, []);
   return (
     <motion.div className="nmc-full-box" initial={box(rect)} animate={{ top: 0, left: 0, width: rect ? rect.W : "100%", height: rect ? rect.H : "100%", borderRadius: 0, opacity: 1 }}
-      exit={{ ...box(rect), transition: { type: "spring", visualDuration: 0.42, bounce: 0.02 } }} transition={{ type: "spring", visualDuration: 0.46, bounce: 0.04 }}>
-    <motion.div className="nmc-full" style={{ width: rect ? rect.W : "100%", height: rect ? rect.H : "100%" }} initial={inner(rect)} animate={{ top: 0, left: 0, opacity: 1, transition: { type: "spring", visualDuration: 0.46, bounce: 0.04, opacity: { duration: 0.2 } } }}
+      exit={{ ...box(rect), transition: { type: "spring", visualDuration: 0.42, bounce: 0.02 } }} transition={{ type: "spring", visualDuration: T.grow, bounce: T.bounce }}>
+    <motion.div className="nmc-full" style={{ width: rect ? rect.W : "100%", height: rect ? rect.H : "100%" }} initial={inner(rect)} animate={{ top: 0, left: 0, opacity: 1, transition: { type: "spring", visualDuration: T.grow, bounce: T.bounce, opacity: { duration: 0.2 } } }}
       exit={{ ...inner(rect), transition: { type: "spring", visualDuration: 0.42, bounce: 0.02, opacity: { duration: 0.16 } } }} transition={{ type: "spring", visualDuration: 0.46, bounce: 0.04 }}>
       <div className="nmc-full-s">
+        {k === "arr" ? <ArrBody onAsk={(q) => { onClose(); onAsk(q); }} /> : <>
         <h3>{c.title}</h3><p className="nmc-full-sub">{c.sub}</p>
         <Plot c={c} onAsk={(q) => { onClose(); onAsk(q); }} full />
         {m.stats && <div className="nmc-stats">{m.stats.map(([l, v, n]) => <div key={l}><span>{l}</span><b className={/^[\d$−+.,%KMd ]+$|^\d+ of \d+$/.test(v) ? "" : "is-word"}>{v}</b><small>{n}</small></div>)}</div>}
@@ -337,12 +353,12 @@ export function Full({ k, c, onAsk, onClose, rect }) {
           {m.rows.map((r) => <button type="button" key={r[0]} onClick={() => { onClose(); onAsk(`${c.title} · ${r[0]}`); }}>
             <span><b>{r[0]}</b><small>{f.detail ? f.detail(r) : r.filter((_, i) => i !== 0 && i !== f.val).join(" · ")}</small></span><em>{r[f.val]}</em></button>)}
         </section>}
-        {m.note && <p className="nmc-src">{m.note}</p>}
+        {m.note && <p className="nmc-src">{m.note}</p>}</>}
       </div>
       <i className="nmc-full-top" aria-hidden="true" />
       <button type="button" className="nmc-x" aria-label="Close full screen" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
       <ViewActs />
-      <AskFoot about={f.short || c.title} act={PHONE[k] && PHONE[k].act ? { l: PHONE[k].act, done: PHONE[k].act } : null} onSend={(t) => { onClose(); onAsk({ text: t, about: c.title }); }} />
+      <AskFoot about={f.short || c.title} act={k !== "arr" && PHONE[k] && PHONE[k].act ? { l: PHONE[k].act, done: PHONE[k].act } : null} onSend={(t) => { onClose(); onAsk({ text: t, about: c.title }); }} />
     </motion.div></motion.div>);
 }
 

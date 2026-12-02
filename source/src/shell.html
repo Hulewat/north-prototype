@@ -7202,6 +7202,41 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-parts dd.is-need { color: #b1042f; } .mhd-parts dd.is-ok { color: #1e7a4c; }
 .mhd-dots { display: inline-flex; gap: 4px; } .mhd-dots b { width: 8px; height: 8px; border-radius: 2px; background: #7a5cd0; }
 .mhd-dots b.is-n { background: #c9bdf0; } .mhd-dots b.is-o { background: var(--paper); box-shadow: inset 0 0 0 .5px #cfcac4; }
+/* ARR movement on the phone: desktop's page, in its order (marr.jsx) */
+.ma-bar { display: flex; gap: 8px; margin-top: 18px; }
+.ma-pick { position: relative; }
+.ma-pick-b { height: 32px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px; border: 0; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 .5px #d3d3d3; font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); cursor: pointer; }
+.ma-pick-b.is-open { background: #f6f4f2; }
+.ma-pick-m { position: absolute; z-index: 5; top: 38px; left: 0; min-width: 210px; padding: 4px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 .5px rgba(9,53,85,.12), 0 8px 24px rgba(9,53,85,.12); transform-origin: 20px 0; }
+.ma-pick-m button { width: 100%; height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 10px; border: 0; border-radius: 7px; background: none; font: inherit; font-size: 14px; color: var(--navy); cursor: pointer; }
+.ma-pick-m button.is-on { background: rgba(9,53,85,.05); font-weight: 500; }
+.ma-pick-m em { font-style: normal; font-size: 13px; color: var(--grey); font-variant-numeric: tabular-nums; }
+.ma-st { margin: 10px 0 0; font-size: 12px; line-height: 16px; color: var(--grey); }
+.ma-tbl-wrap { margin: 16px -20px 0; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-left: 164px; overscroll-behavior-x: contain; scrollbar-width: none; touch-action: pan-x pan-y; }
+.ma-tbl-wrap::-webkit-scrollbar { display: none; }
+.ma-tbl { border-collapse: separate; border-spacing: 0; font-size: 13px; line-height: 18px; font-variant-numeric: tabular-nums; }
+.ma-tbl th, .ma-tbl td { padding: 9px 8px; min-width: 41px; text-align: right; white-space: nowrap; border-bottom: .5px solid var(--line); font-weight: 400; color: #1f1f1f; transition: background-color .2s, color .2s; animation: maIn .42s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 28ms + 120ms); }
+@keyframes maIn { from { opacity: 0; transform: translateY(4px); } }
+.ma-tbl tr > :first-child { position: sticky; left: 0; z-index: 1; box-sizing: border-box; min-width: 164px; width: 164px; max-width: 164px; padding-left: 20px; text-align: left; background: var(--paper); color: var(--ink); box-shadow: .5px 0 0 var(--line); cursor: pointer; }
+.ma-tbl th[scope="row"] span { display: inline-block; max-width: 118px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+.ma-tbl th[scope="row"] small { margin-left: 4px; font-size: 10.5px; color: var(--grey); }
+.ma-tbl tr.is-in th[scope="row"] { padding-left: 30px; }
+.ma-tbl tr.is-in th[scope="row"] span { max-width: 108px; }
+.ma-tbl thead th:not(:first-child) { scroll-snap-align: start; }
+.ma-tbl thead th { font-size: 12px; font-weight: 500; color: var(--grey); vertical-align: bottom; cursor: pointer; }
+.ma-tbl thead th small { display: block; font-size: 10px; line-height: 12px; font-weight: 500; }
+.ma-tbl tr.is-total th, .ma-tbl tr.is-total td { font-weight: 600; color: var(--navy); }
+.ma-tbl td.is-live, .ma-tbl thead th.is-live { color: #ff725c; font-weight: 600; }
+.ma-tbl td.is-plan, .ma-tbl thead th.is-plan { color: var(--grey); background: rgba(9,53,85,.035); }
+.ma-tbl :is(td, th).is-hi { background: rgba(9,53,85,.07); color: var(--navy); }
+.ma-tbl tr.is-hr > * { background: rgba(9,53,85,.05); color: var(--navy); }
+.ma-tbl tr.is-hr > th[scope="row"] { background: linear-gradient(rgba(9,53,85,.05), rgba(9,53,85,.05)), var(--paper); }
+.ma-tbl .ma-trend { padding: 9px 20px 9px 14px; text-align: left; }
+.ma-tbl .ma-trend svg { display: block; }
+.ma-tbl tr.ma-sec > * { padding-top: 22px; border-bottom: 0; font-size: 12px; font-weight: 600; color: var(--navy); cursor: default; }
+.ma-sec-b { margin-top: 32px; }
+.ma-sec-b h5 { margin: 0 0 4px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--navy); }
+.nmc-legend .is-felix { background: #7a5cd0; }
 /* an opened view's foot is the chat: its next move as a chip, the Reply bar where it always sits */
 .nmc-askfoot { padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 16px); background: var(--paper); }
 .is-framed .nmc-askfoot { padding-bottom: 34px; }
@@ -7234,7 +7269,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 
 /* the North button opening in place: the bar it becomes, and listening */
 .mhm-veil { position: absolute; inset: 0; z-index: 29; background: rgba(254,251,249,0); transition: background-color .3s cubic-bezier(.4,0,.2,1) .06s; }
-.mhm-veil.is-on { background: rgba(254,251,249,.6); transition: background-color .4s cubic-bezier(.16,1,.3,1); }
+.mhm-veil.is-on { background: rgba(254,251,249,var(--nb-veil,.6)); transition: background-color .4s cubic-bezier(.16,1,.3,1); }
 /* The North button opening into the bar, in three beats. 1 · the button hands off: it settles to the bar's height on the bar's
    centre (scale .81, 6px down) as its mark turns away, so the circle you tapped IS the start of the bar. 2 · the bar opens from
    that circle outwards to both edges: a clip, so nothing inside it ever stretches; fast off the mark, long soft landing
@@ -7243,19 +7278,19 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
    offering things to ask. Closing is the same in reverse and quicker: contents go first (100ms), the bar folds back to the
    circle (300ms), and the mark turns back in. */
 .mhm-askbar { position: absolute; z-index: 31; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
-  clip-path: inset(0 calc(50% - 26px) round 26px); transition: clip-path .3s cubic-bezier(.4,0,.2,1) .06s; }
-.mhm-askbar.is-open { clip-path: inset(0 0 round 6px); transition: clip-path .46s cubic-bezier(.16,1,.3,1) .05s; }
+  clip-path: inset(0 calc(50% - 26px) round 26px); transition: clip-path var(--nb-close,.3s) cubic-bezier(.4,0,.2,1) .06s; }
+.mhm-askbar.is-open { clip-path: inset(0 0 round 6px); transition: clip-path var(--nb-open,.46s) cubic-bezier(.16,1,.3,1) .05s; }
 .is-framed .mhm-askbar { bottom: 34px; }
 .mhm-askbar textarea { position: relative; z-index: 1; }
 .mhm-askbar textarea::placeholder { color: transparent; }
 /* beat 3 — every piece starts hidden; leaving is quick and together, arriving is staggered */
-.mhm-hint, .mhm-heard { opacity: 0; transform: translateX(-12px); filter: blur(4px); transition: opacity .1s, transform .14s, filter .1s; }
+.mhm-hint, .mhm-heard { opacity: 0; transform: translateX(calc(var(--nb-slide,12px) * -1)); filter: blur(var(--nb-blur,4px)); transition: opacity .1s, transform .14s, filter .1s; }
 .mhm-askbar .nmc-bar-go, .mhm-wave { opacity: 0; transform: scale(.4); transition: opacity .1s, transform .14s; }
 .mhm-askbar .nmc-bar-add { opacity: 0; transform: rotate(-90deg) scale(.5); transition: opacity .1s, transform .14s; }
 .mhm-askbar.is-open .mhm-hint, .mhm-askbar.is-open .mhm-heard { opacity: 1; transform: none; filter: none;
-  transition: opacity .32s ease .2s, transform .52s cubic-bezier(.16,1,.3,1) .18s, filter .36s ease .2s; }
-.mhm-askbar.is-open .nmc-bar-go, .mhm-askbar.is-open .mhm-wave { opacity: 1; transform: none; transition: opacity .16s ease .22s, transform .42s cubic-bezier(.34,1.42,.64,1) .22s; }
-.mhm-askbar.is-open .nmc-bar-add { opacity: 1; transform: none; transition: opacity .2s ease .3s, transform .48s cubic-bezier(.16,1,.3,1) .28s; }
+  transition: opacity .32s ease var(--nb-in,.2s), transform .52s cubic-bezier(.16,1,.3,1) calc(var(--nb-in,.2s) - .02s), filter .36s ease var(--nb-in,.2s); }
+.mhm-askbar.is-open .nmc-bar-go, .mhm-askbar.is-open .mhm-wave { opacity: 1; transform: none; transition: opacity .16s ease calc(var(--nb-in,.2s) + .02s), transform .42s cubic-bezier(.34,var(--nb-pop,1.42),.64,1) calc(var(--nb-in,.2s) + .02s); }
+.mhm-askbar.is-open .nmc-bar-add { opacity: 1; transform: none; transition: opacity .2s ease calc(var(--nb-in,.2s) + .1s), transform .48s cubic-bezier(.16,1,.3,1) calc(var(--nb-in,.2s) + .08s); }
 /* the hint sits where the placeholder would, and rolls through things to ask while the field is empty */
 .mhm-hint { position: absolute; left: 19px; top: 15px; right: 92px; height: 22px; overflow: hidden; pointer-events: none; font-size: 16px; line-height: 22px; color: var(--grey); white-space: nowrap; }
 .mhm-hint > span { position: absolute; left: 0; top: 0; }
