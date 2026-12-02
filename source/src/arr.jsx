@@ -9,7 +9,7 @@ import { C, toMotion } from "./lib.js";
 import { TipBody } from "./visuals.jsx";
 import { mix } from "./open-charts.jsx";
 import { useBandUnder } from "./health.jsx";
-import { Drop, TEAM_SIZES } from "./drop.jsx";
+import { Drop, ACCOUNTS, segOf } from "./drop.jsx";
 import { arrData, SEGS, YEARS, MONTHS, MONTHS_L, OCT_TARGET, MOVE_C } from "./arr-data.js";
 
 const fM = (v) => `$${Math.abs(v).toFixed(2)}M`;
@@ -282,9 +282,8 @@ function leadFor(d) {
 const statusFor = (d) => (d.year === "2025" ? "12 months measured" : d.year === "2027" ? "12 plan months" : "9 months measured · October live · 2 plan months");
 
 export function ArrPage({ M, focus, numbers, onBack }) {
-  const [seg, setSeg] = useState("all"), [year, setYear] = useState("2026");
+  const [who, setWho] = useState("all"), [year, setYear] = useState("2026"), seg = segOf(who); // a team size shows its segment's ARR
   useBandUnder(".am-bar");
-  const [team, setTeam] = useState("any");
   const tblRef = useRef(null);
   useEffect(() => { if (!onBack) return; const k = (e) => { if (e.key !== "Escape" || e.defaultPrevented) return; const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; if (document.querySelector('.mtile.is-open, .fm, .am-dd-m')) return; onBack(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onBack]);
   const d = arrData(seg, year);
@@ -293,7 +292,8 @@ export function ArrPage({ M, focus, numbers, onBack }) {
   useEffect(() => { if (focus !== "table" || !tblRef.current) return; const t = setTimeout(() => { const el = tblRef.current, sc = el && el.closest(".ao-scroll");
     if (sc) sc.scrollTo({ top: el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 24, behavior: "smooth" }); else el && el.scrollIntoView({ block: "start", behavior: "smooth" }); }, 450); return () => clearTimeout(t); }, [focus]);
   // each option carries its figure, as the Agents filters carry counts: a segment's ARR in the year shown, a year's December
-  const segOpts = SEGS.map(([k, l]) => { const x = arrData(k, year); return [k, l, fM(year === "2026" ? x.end[9] : x.end[11])]; });
+  // segment and team size are one filter (Company Health's); the segments carry their ARR, team sizes have no figure of their own yet
+  const segOpts = ACCOUNTS.map((o) => { if (!SEGS.some(([k]) => k === o[0])) return o; const x = arrData(o[0], year); return [o[0], o[1], fM(year === "2026" ? x.end[9] : x.end[11])]; });
   const yearOpts = YEARS.map(([k, l]) => [k, l, `${k === "2027" ? "Plan " : ""}${fM(arrData(seg, k).end[11])}`]);
   return (
     <div className="ch dept am">
@@ -303,12 +303,11 @@ export function ArrPage({ M, focus, numbers, onBack }) {
       <header className="am-head">
         <h1>ARR movement</h1>
       </header>
-      {/* the filters, as Company Health has them: who (segment, team size) on the left, when (the year) beside them */}
+      {/* the filters, as Company Health has them: which accounts, then when */}
       <div className="am-bar am-bar-ch" ref={tblRef}>
         <div className="ch-f-l">
-          <Drop value={seg} onPick={setSeg} options={segOpts} pick />
+          <Drop value={who} onPick={setWho} options={segOpts} pick />
           <Drop value={year} onPick={setYear} options={yearOpts} pick />
-          <Drop value={team} onPick={setTeam} options={TEAM_SIZES} pick />
         </div>
       </div>
       {/* filtering: the old view eases out, then the new one arrives row by row, top to bottom, as on the Agents list */}

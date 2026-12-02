@@ -8264,5 +8264,12 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .ag-sug.is-line .ag-sug-t, .chat-shell .ag-sug.is-line .ag-sug-t { font-weight: 600 !important; }
 /* the chat's bar: attach and voice only. Pointing at a chart stays on hold ⌥ (and the page's own ask bars keep the target) */
 .chat-shell .chat-aim { display: none !important; }
+
+/* filters, grouped: one row of three dropdowns (who, Felix, when), together on the left, docked copy too */
+.ch-filters, .ch-dock { justify-content: flex-start !important; }
+.ch-f-l { gap: 10px; }
+/* a dropdown's groups: a 1px stroke between them; team sizes sit indented under their segment */
+.am-dd-m .dd-sep { display: block; height: 0; margin: 4px 6px; border-top: 1px solid #ebe8e4; flex: none; }
+.am-dd-m > button.is-sub { padding-left: 24px; }
 </style>
 <div id="root"></div>

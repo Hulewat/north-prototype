@@ -4,7 +4,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useIsPresent } from "motion/react";
 import { C, bezier, clamp, stag, win, toMotion, useReplay, prefersReduced, useGraceHover, setBand } from "./lib.js";
-import { Drop, TEAM_SIZES } from "./drop.jsx";
+import { Drop, ACCOUNTS, WHEN } from "./drop.jsx";
 import { MonthlyBars, MonthlyLine, PaceLine, GeoCtx, geo, mix } from "./open-charts.jsx";
 import { TipBody } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
@@ -789,8 +789,6 @@ function Talk({ M, P, go, link, setLink = () => {} }) {
 
 // page filters; once they slide under the top bar a copy fades into it (same as the home ask bar)
 export function PageFilters({ M, scrollRef, style }) {
-  const [seg, setSeg] = useState("All");
-  const [period, setPeriod] = useState("Monthly");
   const fRef = useRef(null);
   const [inNav, setInNav] = useState(false);
   const [slot, setSlot] = useState(null);
@@ -805,19 +803,14 @@ export function PageFilters({ M, scrollRef, style }) {
   // tell the top bar the filters have moved in, so the breadcrumb steps aside for them
   useEffect(() => { const tb = document.querySelector(".topbar"); if (tb) tb.toggleAttribute("data-docked", inNav); }, [inNav]);
   useEffect(() => () => { const tb = document.querySelector(".topbar"); if (tb) tb.removeAttribute("data-docked"); }, []);
-  const [team, setTeam] = useState("any"), [felix, setFelix] = useState("all"), [month, setMonth] = useState("oct");
-  const filters = (dock) => (
-    <>
-      <div className="ch-f-l">
-        <FSeg value={seg} onChange={setSeg} options={["All", "Medium+", "Ind & Small"]} M={M} id={`seg${dock ? "-d" : ""}`} />
-        <Drop value={team} onPick={setTeam} options={TEAM_SIZES} pick />
-        <Drop value={felix} onPick={setFelix} options={[["all", "All Felix accounts"], ["on", "On Felix"], ["off", "Not on Felix"]]} pick />
-      </div>
-      <div className="ch-f-r">
-        <Drop value={month} onPick={setMonth} options={[["oct", "October · live"], ["sep", "September"], ["aug", "August"]]} pick />
-        <FSeg value={period} onChange={setPeriod} options={["Weekly", "Monthly", "Quarterly", "Yearly"]} M={M} id={`period${dock ? "-d" : ""}`} />
-      </div>
-    </>
+  // three questions, one filter each, side by side: which accounts (segment and team size), Felix or not, and when (grain and window)
+  const [who, setWho] = useState("all"), [felix, setFelix] = useState("all"), [when, setWhen] = useState("oct");
+  const filters = () => (
+    <div className="ch-f-l">
+      <Drop value={who} onPick={setWho} options={ACCOUNTS} pick />
+      <Drop value={felix} onPick={setFelix} options={[["all", "All Felix accounts"], ["on", "On Felix"], ["off", "Not on Felix"]]} pick />
+      <Drop value={when} onPick={setWhen} options={WHEN} pick />
+    </div>
   );
   return (
     <>
@@ -881,7 +874,7 @@ export function CompanyHealth({ M, scrollRef, replay, Tile, metrics, go = () => 
   const PF = useReplay(`chf-${replay}-${M.health.flowSpread}-${M.health.flowDelay}-${M.health.headLag}-${JSON.stringify(M.health.headBar)}-${M.health.barWait}-${JSON.stringify(M.health.tileFade)}`, { type: "easing", duration: flowLen, ease: [0, 0, 1, 1] }, { reduced: REDUCED, delay: M.health.flowDelay }) * flowLen; // the heatmap's own clock: one wave out from the centre
   const P = {
     head: win(P0, 0, 0.32), bars: E(win(P0, 0.12, 0.55)), filters: win(P0, 0.1, 0.4),
-    cards: win(P0, 0.42, 0.86), draw: win(P0, 0.52, 0.98), ye: win(P0, 0.46, 1), rows: win(P0, 0.12, 0.62), rings: win(P0, 0.16, 0.68), score: E(win(P0, 0.04, 0.36)), /* the score ring fills fast and eases out (~0.8s), not the 1.25s linear sweep */ cells: PF, talk: win(P0, 0.6, 1), // heatmap first, then the scoreboard
+    cards: win(P0, 0.42, 0.86), draw: win(P0, 0.52, 0.98), ye: win(P0, 0.46, 1), rows: win(P0, 0.12, 0.62), rings: win(P0, 0.16, 0.68), score: E(win(P0, 0.2, 0.5)), /* the score bar fills fast and eases out (~0.8s), handing straight on to the lanes' bars as it lands */ cells: PF, talk: win(P0, 0.6, 1), // heatmap first, then the scoreboard
   };
   const [openSq, setOpenSq] = useState(null);
   const [link, setLink] = useState(null); // { r, c?, from: "hm" | "talk" }
