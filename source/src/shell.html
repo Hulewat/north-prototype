@@ -8094,5 +8094,22 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 /* the ledger's second section reads as a heading over its rows: a step over the 13px row names */
 .am-tbl .am-sec th { font-size: 15px !important; line-height: 20px !important; padding-top: 26px !important; padding-bottom: 8px !important; }
 .ma-sec th { color: var(--navy) !important; font-weight: 600 !important; }
+/* ONE page title, every tab: Dashboard's (30/36, 500, -0.012em, navy), on the content's x265 edge. Company Health and the
+   team pages (their title under the score ring), ARR movement, the metric pages and Ask North's greeting all take it */
+.ch-score h1, .ch-co .ch-score h1, .mp .ch-score h1, .am-head h1, .chat-shell .chat-new-h {
+  font-size: 30px !important; line-height: 36px !important; font-weight: 500 !important; letter-spacing: -0.012em !important; color: var(--navy) !important; }
+.ch-score h1, .ch-co .ch-score h1, .mp .ch-score h1 { margin-left: 0 !important; margin-top: 0 !important; }
+.ch-score p { margin-left: 0 !important; }
+/* ARR movement's title lands where Dashboard's does: the frame's top (14) + 46, not under a 64px pad + 56 */
+.content.ch-open:has(.am-head) { padding-top: 0 !important; }
+.am-head { margin-top: 46px !important; }
+/* the score ring sits on the same x265 edge as the title under it */
+.ch-score .ch-96r { margin-left: 0 !important; }
+/* phone: one title, every tab: Work's (30/36, 600) at Work's height; the greeting on Ask North takes the same size */
+.mdash-head { padding-top: 0 !important; }
+.mh-in h2 { font-size: 30px !important; line-height: 36px !important; }
+.mhm-s:has(> .mdash-head) { padding-top: 76px !important; } /* Dashboard's scroller pads 88; its title sits at Work's 76 */
+/* Dashboard's title sits on the ARR card's text line, not its edge: the card's 20px inner padding (title x285 = card x265 + 20) */
+.dash-head { padding-left: 20px; }
 </style>
 <div id="root"></div>

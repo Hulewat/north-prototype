@@ -2082,7 +2082,7 @@ function App() {
             ) : (
             <motion.div key="home" className={`home-page${ipOn && who === "seth" ? " is-ip" : ""}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
             {/* Dashboard: the numbers, under their own title. The greeting, the ask and what needs you live on Your Day now */}
-            <header className="dhp-head dash-head"><div className="hello"><h1>Dashboard</h1></div><p className="dhp-lead">Where the numbers are, and the goals they move.</p></header>
+            <header className="dhp-head dash-head"><div className="hello"><h1>Dashboard</h1></div></header>
             <BandSizer />
             {who === "seth" ? <div className="lead-body is-flat">
               {/* leadership reads top to bottom: where the numbers are (the tiles, then the year), then each goal with the moves
