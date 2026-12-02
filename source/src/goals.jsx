@@ -639,9 +639,9 @@ function LetterLight({ text }) {
 
 // flat: the row it opens under already shows the step it's on, so the steps are simply open and the now-line isn't repeated.
 // act: a visible way in to change it (K still works), for places you came to look at the work, not glance at it
-function Peek({ c: c0, title = true, onPin, flat = false, act = false }) {
+function Peek({ c: c0, title = true, onPin, flat = false, act = false, startTalk = false, onSent }) {
   const gs = useS(), c = c0.kind === "hand" && gs.run && gs.run[c0.r.mv.k] ? { ...c0, r: gs.run[c0.r.mv.k] } : c0; // a hand-off as it is now, not as it was when the panel opened
-  const A = typeof window !== "undefined" && window.__northAgents, [steps, setSteps] = useState(flat), [see, setSee] = useState(null), [talk, setTalk] = useState(false), [txt, setTxt] = useState(""), [fresh, setFresh] = useState(null), hvT = useRef(0);
+  const A = typeof window !== "undefined" && window.__northAgents, [steps, setSteps] = useState(flat), [see, setSee] = useState(null), [talk, setTalk] = useState(startTalk), [txt, setTxt] = useState(""), [fresh, setFresh] = useState(null), hvT = useRef(0);
   useTick(c.kind !== "landed");
   const canTalk = (c.kind === "job" && A && A.steer) || c.kind === "hand", who = c.kind === "job" ? c.j.ag : c.kind === "hand" ? c.r.o.to : null;
   useEffect(() => { if (!canTalk) return; const k = (e) => { const t = document.activeElement?.tagName || "";
@@ -660,7 +660,7 @@ function Peek({ c: c0, title = true, onPin, flat = false, act = false }) {
   if (c.kind === "hand") { const r = c.r, st = r.o.steps || [], n = st.length; done = runDone(r);
     k = done ? n : Math.min(n - 1, Math.floor(Math.max(0, Date.now() - r.landedAt - 900) / STEP_MS)); list = st.map((x) => x[1]); prog = done ? 1 : (k + 0.5) / (n || 1); h = r.o.l; }
   const pct = Math.round(prog * 100), now = done ? "Done" : list[k] || null, N = 24;
-  const send = (e) => { e.preventDefault(); const v = txt.trim(); if (!v) return; if (c.kind === "job") A.steer(c.j.id, v); else steerRun(c.r.mv.k, v); setTxt(""); setTalk(false); setSteps(true); setFresh(v); setTimeout(() => setFresh(null), 2400); };
+  const send = (e) => { e.preventDefault(); const v = txt.trim(); if (!v) return; if (c.kind === "job") A.steer(c.j.id, v); else steerRun(c.r.mv.k, v); setTxt(""); setTalk(false); setSteps(true); setFresh(v); setTimeout(() => setFresh(null), 2400); onSent && onSent(v); };
   return (
     <div className="pk">
       {/* in the list the row above already says what it is and how far: the open row only adds what it's doing */}

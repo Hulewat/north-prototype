@@ -1,16 +1,15 @@
 // ---- North Mobile · Work. Desktop's Work (work.jsx), laid out again for one thumb: the same pieces in the same order from the
 // same model (workModel), so the phone never shows different work from the desk. What changes is the shape:
-//  · what needs you comes first, on its own, so it isn't one row among many
-//  · in progress, each piece is a row: what it is, the step it's on (lit while it works), how far (desktop's 24 ticks) and who
-//    has it. A job opens in place to every step and a line to tell them what to change (desktop's Peek); a file opens itself
-//  · then everything done, one tab at a time. Tabs scroll sideways; search opens in the top bar; + makes something new
+//  · in progress, each piece is a card you can act on: the work big enough to see, the step it's on, how far, who has it, and
+//    its next move in the foot (Home's decision tray). What's yours to do comes first (desktop's order)
+//  · then everything done, as tiles two to a row, one tab at a time. Tabs scroll sideways; search opens in the top bar; + makes something new
 // The large title hands itself to the top bar as it scrolls under it (one move, the title fading up as the heading leaves)
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { talk } from "./team-talk.js";
 import { useWho } from "./seat.js";
 import { Peek, LetterLight, DotSphere, useTick, useGoals } from "./goals.jsx";
-import { workModel, live, Bar, Pic, Face, nameOf, subOf, ABOUT, open_, kindOfFile, deckOf, MAKE } from "./work.jsx";
+import { workModel, live, Bar, Pic, Face, nameOf, ABOUT, open_, kindOfFile, MAKE } from "./work.jsx";
 import { MenuBtn, keep } from "./mchat.jsx";
 import { Editable } from "./medit.jsx";
 import { NorthAsk } from "./mhome.jsx";
@@ -20,51 +19,52 @@ const TOP = 3; // in progress shows three, the rest on ask (desktop's TOP)
 // every row comes on the way rows arrive everywhere in North: up 6px and in, one after another
 const RISE = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE, delay: Math.min(i, 14) * 0.03 + 0.04 } }, exit: { opacity: 0, transition: { duration: 0.14 } } });
 
-// a piece of work that's moving: its picture (a file's art, or the agent's working globe), what it is, the step it's on, and how far
-function ProgRow({ c, i, me, open, onOpen }) {
+// a piece of work that's moving, as a card on Home's decision tray: the work itself big enough to see (a file's own art; an
+// agent's job has no picture yet, so its face and the step it's on lead), how far along, who has it, and in the tray's foot
+// its next move. What's yours to do comes first and its move is the navy one
+const MOVES = { brightvid: { l: "OK the quote", said: "Lisa has your OK on the 0:40 quote" } }; // a yours-to-do with its own move
+function Card({ c, i, me, open, onOpen, onTalk, onSteps, onSent, talkN, talk, onOk, onAsk }) {
   useTick(c.kind !== "file");
-  const L = live(c), f = c.f, job = c.kind !== "file";
+  const L = live(c), f = c.f, job = c.kind !== "file", who = nameOf(c.face, me), mv = MOVES[c.k], talking = open && talk;
+  const openFile = (e) => open_(f, e.currentTarget.closest(".mwk-card").querySelector(".mwk-prev") || e.currentTarget);
   return (
-    <motion.li layout="position" className={`mwk-r mwk-p${open ? " is-open" : ""}`} {...RISE(i)}>
-      <div className="mwk-rr" role="button" tabIndex={0} aria-expanded={job ? open : undefined}
-        onClick={(e) => (job ? onOpen() : open_(f, e.currentTarget.querySelector(".mwk-pic")))}>
-        <span className={`mwk-pic${job ? " is-job" : ""}`}>{job ? <DotSphere seed={c.k} run={L.run} stage={L.k} size={22} /> : <Pic f={f} />}</span>
-        <span className="mwk-t">
-          <b>{c.t}</b>
-          <small className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</small>
-          {(L.pct != null || L.where) && <span className="mwk-m">{L.pct != null && <Bar pct={L.pct} />}{L.pct != null && L.where && <i aria-hidden="true">·</i>}{L.where && <span>{L.where}</span>}</span>}
-        </span>
-        <span className="mwk-who" aria-label={nameOf(c.face, me)}><Face k={c.face} size={24} /></span>
+    <motion.article layout="position" className={`mwk-card${L.yours ? " is-yours" : ""}`} {...RISE(i)}>
+      <div className="mwk-card-s">
+        <div className="mwk-card-h" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (job ? onOpen() : openFile(e))}>
+          {!job && <span className="mwk-prev"><Pic f={f} /></span>}
+          <div className="mwk-card-t">
+            {job && <span className="mwk-card-face"><Face k={c.face} size={28} /></span>}
+            <span className="mwk-card-w">
+              <b>{c.t}</b>
+              <small className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</small>
+              <span className="mwk-m">{L.pct != null && <Bar pct={L.pct} />}{L.pct != null && <i aria-hidden="true">·</i>}<span>{L.where}</span>{!job && <><i aria-hidden="true">·</i><span>{who}</span></>}</span>
+            </span>
+          </div>
+        </div>
+        {/* an agent's job opens in place (desktop's own panel): Steps unrolls every step; telling them what to change shows only the
+            step they're on and the line for your note, so the field is right there and not under six steps */}
+        <AnimatePresence initial={false}>{open && <motion.div key="x" className="mwk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: EASE }}>
+          <div className={`mwk-xi${talking ? " is-talk" : ""}`}><Peek key={`${c.k}:${talkN}`} c={c} title={false} flat={!talking} startTalk={talking} onSent={onSent} /></div></motion.div>}</AnimatePresence>
       </div>
-      <AnimatePresence initial={false}>{open && <motion.div key="x" className="mwk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: EASE }}>
-        <div className="mwk-xi"><Peek c={c} title={false} flat act /></div></motion.div>}</AnimatePresence>
-    </motion.li>);
+      <div className="mwk-card-f">
+        {/* the foot never says what's already open above it: writing the note, it offers the steps or closing instead */}
+        {job ? <AnimatePresence mode="popLayout" initial={false}><motion.span key={talking ? "t" : open ? "o" : "c"} className="mwk-card-fs" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2, ease: EASE }}>
+            {talking ? <><button type="button" onClick={onSteps}>See every step</button><button type="button" className="is-quiet" onClick={onOpen}>Close</button></>
+              : <><button type="button" onClick={onTalk}>Tell {who} what to change</button><button type="button" className="is-quiet" aria-expanded={open} onClick={onOpen}>{open ? "Hide steps" : "Steps"}</button></>}</motion.span></AnimatePresence>
+          : L.yours && mv ? <><button type="button" onClick={() => onOk(c, mv)}>{mv.l}</button><button type="button" className="is-quiet" onClick={openFile}>Open</button></>
+          : <><button type="button" onClick={openFile}>Open</button><button type="button" className="is-quiet" onClick={() => onAsk({ quote: c.t })}>Ask about it</button></>}
+      </div>
+    </motion.article>);
 }
-// "See 6 more in progress": the next three stacked like cards in the picture column (desktop's MoreStack), then the words
-function More({ items, n, open, onClick, i }) {
-  const sw = (k, t) => <motion.span key={k} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{t}</motion.span>;
+// something done, as a tile two to a row: the piece itself, what it is, what kind and what it's about
+function Tile({ f, i, me }) {
+  const about = ABOUT[f.k] || f.dept;
   return (
-    <motion.li layout="position" className="mwk-r" {...RISE(i)}>
-      <button type="button" className="mwk-rr mwk-more" aria-expanded={open} onClick={onClick}>
-        <span className="mwk-deck" aria-hidden="true">{items.slice().reverse().map((c, j, a) => { const d = a.length - 1 - j;
-          return <motion.span key={c.k} className={`mwk-pic${c.kind === "file" ? "" : " is-job"} mwk-dk`} style={{ zIndex: 3 - d }}
-            animate={open ? { y: 0, scale: 0.92, opacity: 0 } : { y: -d * 4, scale: 1 - d * 0.08, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }}>
-            {c.kind === "file" ? <Pic f={c.f} /> : <DotSphere seed={c.k} run={false} stage={live(c).k} size={16} />}</motion.span>; })}</span>
-        <span className="mwk-t"><b><AnimatePresence mode="popLayout" initial={false}>{open ? sw("f", "See less") : sw("a", `See ${n} more in progress`)}</AnimatePresence></b></span>
-      </button>
-    </motion.li>);
-}
-// something done: its picture, what it is, then what it's about and when (the kind is in the picture); who made it on the right
-function DoneRow({ f, i, me }) {
-  const about = ABOUT[f.k] || f.dept, line = [about || subOf(f), f.when || "Today"].filter(Boolean).join(" · ");
-  return (
-    <motion.li layout="position" className="mwk-r" {...RISE(i)}>
-      <button type="button" className="mwk-rr" onClick={(e) => open_(f, e.currentTarget.querySelector(".mwk-pic"))}>
-        <span className={`mwk-pic${f.kind === "Task" ? " is-task" : ""}`}><Pic f={f} /></span>
-        <span className="mwk-t"><b>{f.t}</b><small>{about ? `${f.kind} · ${line}` : line}</small></span>
-        <span className="mwk-who" aria-label={nameOf(f.by, me)}><Face k={f.by} size={24} /></span>
-      </button>
-    </motion.li>);
+    <motion.button layout="position" type="button" className="mwk-tile" {...RISE(i)} onClick={(e) => open_(f, e.currentTarget.querySelector(".mwk-prev"))}>
+      <span className="mwk-prev"><Pic f={f} /></span>
+      <b>{f.t}</b>
+      <small>{[f.kind, about || nameOf(f.by, me)].filter(Boolean).join(" · ")}</small>
+    </motion.button>);
 }
 
 // + : make something. The first three start it in a chat with North, already worded; the last brings in a file of yours
@@ -79,10 +79,17 @@ export function MWork({ onMenu, onAsk, onDraft }) {
   useTick(true); // jobs start and finish while you look
   const [tab, setTab] = useState("Suggested"), [q, setQ] = useState(""), [finding, setFinding] = useState(false), [ups, setUps] = useState([]);
   const [openP, setOpenP] = useState(null), [allP, setAllP] = useState(false), [make, setMake] = useState(false), [look, setLook] = useState(null);
+  const [talkK, setTalkK] = useState(null), [talkN, setTalkN] = useState(0), [okd, setOkd] = useState([]), [toast, setToast] = useState(null), toastT = useRef(0);
+  const say = (t) => { clearTimeout(toastT.current); setToast({ t, k: Date.now() }); toastT.current = setTimeout(() => setToast(null), 2400); };
   const pick = useRef(null), scroller = useRef(null), headRef = useRef(null), findRef = useRef(null);
   const M = workModel({ me, T, gs, tab, q, ups });
-  const needs = M.now.filter((c) => live(c).yours), moving = M.now.filter((c) => !live(c).yours);
-  const shown = M.needle || allP ? moving : moving.slice(0, TOP);
+  // what you've given your OK to is done: it leaves In progress and lands at the top of what's done
+  const now = M.now.filter((c) => !okd.some((x) => x.k === c.k)), done = [...okd.filter(() => tab === "Suggested" && !M.needle).map((c) => ({ ...c.f, when: "Just now" })), ...M.done];
+  const shown = M.needle || allP ? now : now.slice(0, TOP), yoursN = now.filter((c) => live(c).yours).length;
+  const ok = (c, mv) => { setOkd((o) => [c, ...o]); say(mv.said); };
+  // "Tell Orin what to change": the steps open with the note line ready. On iOS the keyboard only comes for a focus made in the
+  // tap, so the tap holds it up (mobile.jsx's stand-in field) until the line is there to take it
+  const tell = (c) => { window.__northHoldKb && window.__northHoldKb(); setOpenP(c.k); setTalkK(c.k); setTalkN((v) => v + 1); };
   // the big title leaves under the top bar and the bar takes it: past its middle, the small one fades up in the bar
   const [small, setSmall] = useState(false);
   useEffect(() => { const sc = scroller.current; if (!sc) return; const on = () => { const h = headRef.current; if (!h) return; setSmall(sc.scrollTop > h.offsetTop + h.offsetHeight * 0.5 - 60); };
@@ -110,21 +117,20 @@ export function MWork({ onMenu, onAsk, onDraft }) {
         </header>
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab + (M.needle ? ":q" : "")} className="mwk-body" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}>
-            {!M.now.length && !M.done.length && <motion.p className="mwk-none" {...RISE(0)}>Nothing here matches “{q.trim()}”.</motion.p>}
-            {needs.length > 0 && <section className="mhm-sec mwk-sec">
-              <header className="mwk-h"><h3>Needs you</h3><em>{needs.length}</em></header>
-              <ul className="mwk-list"><AnimatePresence>{needs.map((c) => <ProgRow key={c.k} c={c} i={n++} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}</AnimatePresence></ul>
+            {!now.length && !done.length && <motion.p className="mwk-none" {...RISE(0)}>Nothing here matches “{q.trim()}”.</motion.p>}
+            {now.length > 0 && <section className="mhm-sec mwk-sec">
+              <header className="mhm-h"><h3>In progress</h3><p>{now.length} moving{yoursN ? ` · ${yoursN} need${yoursN > 1 ? "" : "s"} you` : ""}</p></header>
+              <div className="mwk-cards"><AnimatePresence>
+                {shown.map((c) => <Card key={c.k} c={c} i={n++} me={me} open={openP === c.k} talkN={talkN} talk={talkK === c.k} onAsk={onAsk} onOk={ok}
+                  onOpen={() => { setTalkK(null); setOpenP((o) => (o === c.k ? null : c.k)); }} onTalk={() => tell(c)} onSteps={() => { setTalkK(null); setTalkN((v) => v + 1); setOpenP(c.k); }} onSent={() => setTalkK(null)} />)}
+              </AnimatePresence>
+              {!M.needle && now.length > TOP && <motion.button key="more" layout="position" type="button" className="mwk-more" {...RISE(n++)} aria-expanded={allP} onClick={() => setAllP((v) => !v)}>
+                <AnimatePresence mode="popLayout" initial={false}><motion.span key={allP ? "l" : "m"} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{allP ? "See less" : `See ${now.length - TOP} more in progress`}</motion.span></AnimatePresence>
+                <motion.svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: allP ? 180 : 0 }} transition={{ duration: 0.3, ease: EASE }}><path d="m3 4.5 3 3 3-3" /></motion.svg></motion.button>}</div>
             </section>}
-            {moving.length > 0 && <section className="mhm-sec mwk-sec">
-              <header className="mwk-h"><h3>In progress</h3></header>
-              <ul className="mwk-list"><AnimatePresence>
-                {shown.map((c) => <ProgRow key={c.k} c={c} i={n++} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}
-                {!M.needle && moving.length > TOP && <More key="more" i={n++} items={deckOf(moving.slice(TOP))} n={moving.length - TOP} open={allP} onClick={() => setAllP((v) => !v)} />}
-              </AnimatePresence></ul>
-            </section>}
-            {M.done.length > 0 && <section className="mhm-sec mwk-sec">
-              <header className="mwk-h"><h3>{tab === "Suggested" ? "Suggested" : tab}</h3></header>
-              <ul className="mwk-list"><AnimatePresence>{M.done.map((f) => <DoneRow key={f.k} f={f} i={n++} me={me} />)}</AnimatePresence></ul>
+            {done.length > 0 && <section className="mhm-sec mwk-sec">
+              <header className="mhm-h"><h3>{tab === "Suggested" ? "Done" : tab}</h3></header>
+              <div className="mwk-tiles"><AnimatePresence>{done.map((f) => <Tile key={f.k} f={f} i={n++} me={me} />)}</AnimatePresence></div>
             </section>}
           </motion.div>
         </AnimatePresence>
@@ -153,6 +159,7 @@ export function MWork({ onMenu, onAsk, onDraft }) {
           <motion.button type="button" role="menuitem" className="is-up" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: EASE, delay: 0.13 }}
             onClick={() => { setMake(false); pick.current && pick.current.click(); }}>Upload a file</motion.button>
         </motion.div></>}</AnimatePresence>
+      <AnimatePresence>{toast && <motion.div key={toast.k} className="nmc-toast mwk-toast" role="status" initial={{ opacity: 0, y: 8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>{toast.t}</motion.div>}</AnimatePresence>
       <NorthAsk onAsk={onAsk} />
       <AnimatePresence>{look && <motion.div key="look" className="mwk-look" onClick={() => setLook(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
         <motion.img src={look.url} alt={look.t} initial={{ scale: 0.96 }} animate={{ scale: 1 }} exit={{ scale: 0.98 }} transition={{ duration: 0.35, ease: EASE_M }} /><span>{look.t}</span></motion.div>}</AnimatePresence>

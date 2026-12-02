@@ -68,6 +68,9 @@ export function MobileApp({ framed }) {
       e.preventDefault(); proxy.focus({ preventScroll: true }); raise();
       setTimeout(() => { if (document.activeElement !== proxy) return; f.focus({ preventScroll: true }); caretEnd(f); }, 360); };
     if (iOS) { addEventListener("touchstart", ts, { capture: true, passive: true }); addEventListener("touchend", te, { capture: true, passive: false }); }
+    // a tap that will open a field a moment later (Work's "Tell Orin what to change") holds the keyboard up on the stand-in now,
+    // inside the tap; the field takes it over when it's there
+    window.__northHoldKb = () => { if (!proxy) return; proxy.focus({ preventScroll: true }); raise(); };
     // with the keyboard up, a drag on anything that doesn't scroll (the bar, the header) would pan the page under it: hold still
     const tm = (e) => { if (!up) return; const n = e.target; if (!(n.closest && n.closest(".nmc-list, .mhm-s, .mm, .nmc-full, .ndp, [data-scroll], .ed"))) e.preventDefault(); };
     if (iOS) addEventListener("touchmove", tm, { passive: false });
