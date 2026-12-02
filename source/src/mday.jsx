@@ -9,7 +9,7 @@ import { Calls, DecisionPage, MenuBtn, useCallsLeft } from "./mchat.jsx";
 import { measure } from "./mmotion.js";
 import { NorthAsk } from "./mhome.jsx";
 import { Face } from "./work.jsx";
-import { dayAgenda, NOW_MIN, dayBrief } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN, dayBrief, TaskCard, isDone, useSt } from "./meetings.jsx";
 import { useTick } from "./goals.jsx";
 import { AGENTS } from "./agents.jsx";
 
@@ -20,14 +20,16 @@ const until = (m) => { const d = m - NOW_MIN, h = Math.floor(d / 60), mm = d % 6
 
 // a meeting: when, what, its kind's colour as a dot; done ones go quiet, the next one says how soon. Tap: its agenda, in place
 function Meeting({ e, i, next, open, onOpen }) {
+  useSt(); const left = e.mine.filter((t) => !isDone(t)).length;
   return (
     <motion.li className="mwk-r mday-r" {...RISE(i)}>
       <button type="button" className={`mwk-rr mday-rr${e.past ? " is-past" : ""}`} aria-expanded={open} onClick={onOpen}>
         <span className="mday-at"><b>{e.at.replace(/ (AM|PM)$/, "")}</b><small>{e.at.slice(-2)} · {e.dur}m</small></span>
         <span className="mwk-t"><b><i className="mday-dot" style={{ background: e.col }} aria-hidden="true" />{e.t}</b>
-          <small className={next ? "is-next" : ""}>{e.past ? "Done" : next ? `Next · ${until(e.start)}` : e.type}{e.agenda.length ? ` · ${e.agenda.length} on the agenda` : ""}</small></span>
+          <small className={next ? "is-next" : ""}>{e.past ? "Done" : next ? `Next · ${until(e.start)}` : e.type}{left ? ` · ${left} task${left > 1 ? "s" : ""} for you` : e.agenda.length ? ` · ${e.agenda.length} on the agenda` : ""}</small></span>
       </button>
-      <AnimatePresence initial={false}>{open && e.agenda.length > 0 && <motion.div key="a" className="mwk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.34, ease: EASE }}>
+      <AnimatePresence initial={false}>{open && (e.agenda.length > 0 || e.mine.length > 0) && <motion.div key="a" className="mwk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.34, ease: EASE }}>
+        {e.mine.length > 0 && <div className="mg-yours mday-yours">{e.mine.map((t, j) => <TaskCard key={t.k} t={t} w={e.wk} i={j} />)}</div>}
         <ul className="mday-ag">{e.agenda.map(([t, who, line], j) => <motion.li key={t} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.06 + j * 0.04 }}>
           <Face k={who} size={22} /><span><b>{t}</b><small>{line}</small></span></motion.li>)}</ul></motion.div>}</AnimatePresence>
     </motion.li>);

@@ -8484,7 +8484,7 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .mg-ev-task i { flex: none; width: 12px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1.2px rgba(255,255,255,.9); }
 .mg-ev-task em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-size: 12.5px; line-height: 16px; font-weight: 500; color: #fff; }
 .mg-ev-task small { flex: none; font-size: 12px; line-height: 16px; color: rgba(255,255,255,.74); font-variant-numeric: tabular-nums; }
-.is-week .mg-ev { flex-direction: column !important; gap: 6px; }
+.mg-cg.is-week .mg-ev { flex-direction: column !important; gap: 6px; }
 .is-week .mg-ev-task { max-width: 100%; height: 22px; padding: 0 8px 0 6px; gap: 6px; }
 .is-week .mg-ev-task em, .is-week .mg-ev-task small { font-size: 11.5px; }
 .mg-ev.is-past .mg-ev-task { opacity: .85; }
@@ -8502,8 +8502,37 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .mg-ev-task em { font-size: 13px !important; }
 .mg-ev-task.is-icon { width: auto; }
 /* in the recap: your task first, on a quiet wash, before the story */
-.mg-yours { margin: 20px 0 28px; padding: 14px 16px 6px; border-radius: 8px; background: rgba(9,53,85,.045); }
-.mg-yours h3 { margin: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--navy); }
-.mg-yours .mg-ts { margin: 0; }
+/* round 4: every meeting reads the same way: left-aligned, on the block's middle. Day: name and time on the left, the task on
+   the right, cut off with an ellipsis when long. Week: the name, and under it how many tasks are yours */
+.mg-ev { justify-content: flex-start !important; text-align: left !important; }
+.mg-ev-h { align-items: flex-start !important; text-align: left; }
+.mg-cg.is-day .mg-ev { justify-content: space-between !important; }
+.mg-cg.is-day .mg-ev-h { flex: none; max-width: 45%; }
+.mg-cg.is-day .mg-ev-task { flex: 0 1 auto; min-width: 0; max-width: 55% !important; justify-content: flex-end; }
+.mg-ev-task i { display: none !important; }
+.mg-ev-task em { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-cg.is-week .mg-ev { flex-direction: column !important; align-items: flex-start !important; justify-content: center !important; gap: 2px !important; padding-block: 0 !important; }
+.mg-cg.is-week .mg-ev-h { max-width: 100%; }
+.mg-ev-n { font-size: 12px; line-height: 16px; font-weight: 500; color: #fff !important; white-space: nowrap; }
+/* your task in a meeting's recap: one of our cards (the well, a paper surface, the footer on the well) */
+.mg-yours { margin: 20px 0 28px; display: flex; flex-direction: column; gap: 12px; }
+.mg-tc { animation: lvIn .45s cubic-bezier(.22,1,.36,1) backwards; animation-delay: calc(min(var(--i, 0), 18) * 20ms + 20ms); }
+.mg-tc-s { padding: 18px 20px 20px; }
+.mg-tc-top { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; color: #545454; }
+.mg-tc-top em { margin-left: auto; font-style: normal; font-size: 13px; color: #545454; font-variant-numeric: tabular-nums; }
+.mg-tc-top em.is-late { color: var(--red, #b1042f); }
+.mg-tc h4 { margin: 12px 0 0; font-size: 17px; line-height: 24px; font-weight: 500; color: var(--navy); text-wrap: pretty; }
+.mg-tc p { margin: 6px 0 0; font-size: 14px; line-height: 21px; color: #3d3d3d; text-wrap: pretty; }
+.mg-tc-f { padding: 10px 20px 11px; }
+.mg-tc-do { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--navy); }
+.mg-tc-do:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mg-tc-tx { font-size: 14px; }
+.mg-tc.is-done h4 { color: #8a8a8a; text-decoration: line-through; text-decoration-color: rgba(138,138,138,.6); }
+.mg-tc.is-done .mg-tc-do { font-weight: 500; color: #545454; }
+/* mobile: your task opens first inside the meeting, under its time column's indent */
+.mday-yours { margin: 4px 0 14px; }
+.mday-yours .mg-tc-s { padding: 14px 16px 16px; }
+.mday-yours .mg-tc h4 { font-size: 16px; line-height: 22px; }
+.mday-yours .mg-tc-f { padding: 10px 16px 11px; }
 </style>
 <div id="root"></div>

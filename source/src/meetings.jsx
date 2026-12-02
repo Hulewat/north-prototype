@@ -147,12 +147,12 @@ const TICK = (c = "#fff") => <svg width="10" height="10" viewBox="0 0 10 10" fil
 // what's confirmed, dropped and ticked, kept for the page
 const st = { done: {}, conf: {}, drop: {}, deck: {}, notes: {}, tx: null, subs: new Set() }; // tx: the transcript being read, so the calendar card's bar can be its way back
 const set = (o) => { Object.assign(st, o); st.subs.forEach((f) => f({})); };
-const useSt = () => { const [, f] = useState(0); useEffect(() => { const g = () => f((x) => x + 1); st.subs.add(g); return () => st.subs.delete(g); }, []); return st; };
+export const useSt = () => { const [, f] = useState(0); useEffect(() => { const g = () => f((x) => x + 1); st.subs.add(g); return () => st.subs.delete(g); }, []); return st; };
 // a step that's also on Home is the same record: the decisions on you, and the steps an agent can take once you say so.
 // Deciding it on either page decides it on both
 const LINK = { "s9-sign": "hire", "r4-yes": "bline", "s9-rank": "orin-prop", "s9-qbr": "calvin-smb", "m10-ns": "marco-ns" };
 const G = { own: {}, gone: {} }; // the goal store, as last read
-const isDone = (t) => (LINK[t.k] && t.who === "seth" ? !!G.own[LINK[t.k]] : t.k in st.done ? st.done[t.k] : !!t.done);
+export const isDone = (t) => (LINK[t.k] && t.who === "seth" ? !!G.own[LINK[t.k]] : t.k in st.done ? st.done[t.k] : !!t.done);
 const tasksOf = (w) => [...(w.confirm || []).filter((t) => G.own[LINK[t.k]]), ...w.tasks];
 const lateOf = (m) => m.weeks[0] && tasksOf(m.weeks[0]).filter((t) => t.late && !isDone(t)).length;
 
@@ -163,6 +163,29 @@ function Mark({ t, done }) {
   return <button type="button" className={`mg-cb${done ? " is-on" : ""}`} role="checkbox" aria-checked={done} aria-label={t.t} onClick={tick}>
     <motion.svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <motion.path d="M2 5.2 4.1 7.3 8 2.8" initial={false} animate={{ pathLength: done ? 1 : 0 }} transition={{ duration: done ? 0.28 : 0.12, ease: [0.22, 1, 0.36, 1] }} /></motion.svg></button>;
+}
+// your task, as one of our cards: who asked you and when, the task as its headline, their words, and the footer's two moves
+// (done; hear it where it was said). Ticked, it says so and lets you take it back
+export function TaskCard({ t, w, i }) {
+  useSt(); const done = isDone(t), openTx = useContext(TxCtx), linked = LINK[t.k] && t.who === "seth";
+  const [said, who, min] = t.q || [], from = who && who !== "You" ? (w.who.find((p) => nm(p).split(" ")[0] === who) || null) : null;
+  const toggle = () => { if (linked) { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); };
+  return (
+    <div className={`card mg-tc${done ? " is-done" : ""}`} style={{ "--i": i }}>
+      <div className="surface mg-tc-s">
+        <div className="mg-tc-top">
+          {from ? <Av k={from} size={22} /> : <Av k="seth" size={22} />}
+          <span>{from ? `${who} asked you` : "You said you would"}{min != null ? ` · ${min} min in` : ""}</span>
+          <em className={t.late && !done ? "is-late" : ""}>{done ? "Done" : t.late ? "Late" : `Due ${t.due}`}</em>
+        </div>
+        <h4>{t.t}</h4>
+        {said && <p>“{said}”</p>}
+      </div>
+      <div className="card-foot mg-tc-f">
+        <motion.button type="button" className="mg-tc-do" whileTap={{ scale: 0.97 }} onClick={toggle}>{done ? "Not done yet" : "Mark it done"}</motion.button>
+        {min != null && w.tx && <button type="button" className="link mg-tc-tx" onClick={() => (openTx ? openTx(min) : showFile(w.tx, null, { min }))}>Read from {min} min</button>}
+      </div>
+    </div>);
 }
 // a row that grows its hover from the cursor
 function useHover() { const [hv, setHv] = useState(false), at = useRef({ x: 100, w: 600 });
@@ -313,9 +336,8 @@ function Recap({ m, wk, next, inCard }) {
         {tx && <div key={tx.t} className="mg-txin"><TranscriptView doc={FILE_OF(w.tx)} min={tx.min} wait={0} /></div>}
         <div className="mg-rc-body" hidden={!!tx}>
         {/* what this meeting left on you, first: the thing you came in for, before the story of the meeting */}
-        {mine.length > 0 && <section className="mg-yours" style={{ "--i": n++ }}>
-          <h3>Your task{mine.length > 1 ? "s" : ""}</h3>
-          <ul className="mg-ts">{mine.map((t) => <Task key={t.k} t={t} i={n++} tx={w.tx} />)}</ul>
+        {mine.length > 0 && <section className="mg-yours">
+          {mine.map((t) => <TaskCard key={t.k} t={t} w={w} i={n++} />)}
         </section>}
         <p className="mg-story" style={{ "--i": n++ }}>{w.recap}</p>
         {/* the whole record, right under what it's the record of */}
@@ -524,20 +546,21 @@ function WkSwitch({ c }) {
 
 // what a meeting left on you: your open task from its latest recap, shown on that meeting from the week it was raised until done
 const raisedOn = (w) => { const m = (w.d || "").match(/(\w+) (\d+)$/); return m ? new Date(2026, ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].indexOf(m[1].slice(0, 3)), +m[2]) : null; };
-function yourTask(e) { const w = e.m.weeks[0]; if (!w) return null; const at = raisedOn(w);
-  const t = [...(w.confirm || []), ...(w.tasks || [])].find((x) => x.who === "seth" && !isDone(x)); if (!t || (at && e.d < at)) return null; return t; }
+function yourTasks(e, all) { const w = e.m.weeks[0]; if (!w) return []; const at = raisedOn(w); if (at && e.d < at) return [];
+  return [...(w.confirm || []), ...(w.tasks || [])].filter((x) => x.who === "seth" && (all || !isDone(x))); }
 
 // ---- the card. A meeting is its colour as a soft fill, rounded like everything here; nothing ruled down its side
 function Ev({ e, c, view, i, gone }) {
-  const h = (e.m.dur / 60) * PX - 4, short = h < 40, task = yourTask(e), tight = view !== "day" && h < 62; // a half hour in a week: the task shows as its box beside the name
+  const h = (e.m.dur / 60) * PX - 4, short = h < 40, mine = yourTasks(e), task = mine[0];
   return (
-    <button data-ev={e.key} type="button" className={`mg-ev${e.past ? " is-past" : ""}${short ? " is-short" : ""}${gone ? " is-gone" : ""}${task ? " has-task" : ""}${tight ? " is-tight" : ""}`} tabIndex={gone ? -1 : undefined}
+    <button data-ev={e.key} type="button" className={`mg-ev${e.past ? " is-past" : ""}${short ? " is-short" : ""}${gone ? " is-gone" : ""}${task ? " has-task" : ""}`} tabIndex={gone ? -1 : undefined}
       style={{ top: ((e.m.at - H0 * 60) / 60) * PX + 2, height: Math.max(26, h), "--c": TYPES[e.m.type], "--i": i }}
       onClick={(ev) => { ev.stopPropagation(); c.setOpen(e); }}>
       <span className="mg-ev-h"><b>{e.m.t}</b>{view === "day" && <span>{hm(e.m.at)}–{hm(e.m.at + e.m.dur)}</span>}</span> {/* in a week the hour line says when; only Day spells it out */}
       {/* your task from this meeting, where the faces were: what to take care of before (or because of) it */}
-      {task && (tight ? <span className="mg-ev-task is-icon" title={`Your task: ${task.t}`}><i aria-hidden="true" /></span>
-        : <span className="mg-ev-task"><i aria-hidden="true" /><em>{view === "day" ? task.t : "Your task"}</em></span>)}
+      {/* a day has room for the task itself (cut off if long, whole on hover); a week says how many */}
+      {task && (view === "day" ? <span className="mg-ev-task" title={mine.map((t) => t.t).join(" · ")}><em>{task.t}{mine.length > 1 ? ` +${mine.length - 1}` : ""}</em></span>
+        : <span className="mg-ev-n">{mine.length} task{mine.length > 1 ? "s" : ""}</span>)}
     </button>);
 }
 function Grid({ c, days }) {
@@ -704,7 +727,7 @@ export function MeetingsPage({ M, head = null, ip = false } = {}) {
 const clockOf = (m) => { const h = Math.floor(m / 60), mm = m % 60; return `${((h + 11) % 12) + 1}:${String(mm).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
 export const dayAgenda = (offset = 0) => { const d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + offset);
   return { label: `${DAY[d.getDay()]}, ${md(d)}`, items: eventsOn(d).map((e) => ({ k: e.key, t: e.m.t, type: e.m.type, col: TYPES[e.m.type], at: clockOf(e.m.at), start: e.m.at, dur: e.m.dur,
-    past: offset === 0 && e.m.at + e.m.dur <= NOW.getHours() * 60 + NOW.getMinutes(), agenda: e.m.agenda || [] })) }; };
+    past: offset === 0 && e.m.at + e.m.dur <= NOW.getHours() * 60 + NOW.getMinutes(), agenda: e.m.agenda || [], mine: yourTasks(e, true), wk: e.m.weeks[0] })) }; };
 export const NOW_MIN = NOW.getHours() * 60 + NOW.getMinutes();
 // Your Day's title: the day in two counts, what needs you and today's meetings ("Your Day: 5 tasks and 1 meeting"). n is the
 // count of what needs you (null when the seat has no such list)

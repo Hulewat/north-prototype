@@ -3306,7 +3306,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const off = () => { clearTimeout(t); if (nudgeRef.current) { lastNudge.current = Date.now(); setNudge(null); } };
     const move = (e) => {
       ptr.current = [e.clientX, e.clientY];
-      const c = e.target.closest && !e.target.closest(".chat-shell, .chat-pill, .sel-ask, [class*='dialkit']") ? e.target.closest(PICK) : null;
+      // the "hold ⌥" hint is for charts: never over the calendar, its meetings or the small month
+      const c = e.target.closest && !e.target.closest(".chat-shell, .chat-pill, .sel-ask, [class*='dialkit'], .mg-calc, .mg-mini, .mg-left") ? e.target.closest(PICK) : null;
       if (c !== card) {
         off(); card = c;
         if (c && Date.now() - lastNudge.current > M.chat.obGap * 1000) t = setTimeout(() => {
