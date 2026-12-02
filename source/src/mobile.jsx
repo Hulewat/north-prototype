@@ -30,14 +30,20 @@ export function MobileApp({ framed }) {
     if (framed || !vv || !el || !matchMedia("(pointer: coarse)").matches) return;
     const CURVE = "cubic-bezier(.32,.72,0,1)";
     let kb = KB.h || Math.round(window.innerHeight * 0.41), up = false;
-    const put = (h, top, ms) => { el.style.transition = ms ? `height ${ms}ms ${CURVE}` : "none"; el.style.top = `${top}px`; el.style.height = `${h}px`; el.style.bottom = "auto"; };
-    const raise = () => { if (up) return; up = true; put(window.innerHeight - kb, 0, 320);
+    // the frame always moves from where it is: the first time, it has no height of its own yet (it's pinned to both edges),
+    // and the move used to start from nothing, collapsing the whole app and growing it back up under the keyboard
+    const put = (h, top, ms) => { if (!el.style.height) { el.style.transition = "none"; el.style.height = `${el.offsetHeight}px`; el.style.top = `${el.offsetTop}px`; el.style.bottom = "auto"; void el.offsetHeight; }
+      el.style.transition = ms ? `height ${ms}ms ${CURVE}` : "none"; el.style.top = `${top}px`; el.style.height = `${h}px`; el.style.bottom = "auto"; };
+    // what makes room for the keyboard (the chat home stepping aside) moves on this same beat, from the same moment
+    const say = (v) => dispatchEvent(new CustomEvent("north:kb", { detail: { up: v } }));
+    document.documentElement.dataset.kbfx = "1";
+    const raise = () => { if (up) return; up = true; say(true); put(window.innerHeight - kb, 0, 320);
       // no keyboard came (a hardware keyboard, an iPad): give the room back
-      setTimeout(() => { if (up && window.innerHeight - vv.height < 120) { up = false; put(window.innerHeight, 0, 260); } }, 900); };
-    const lower = () => { if (!up) return; up = false; put(window.innerHeight, 0, 300); };
+      setTimeout(() => { if (up && window.innerHeight - vv.height < 120) { up = false; if (!isField(document.activeElement)) say(false); put(window.innerHeight, 0, 260); } }, 900); };
+    const lower = () => { if (!up) return; up = false; say(false); put(window.innerHeight, 0, 320); };
     const isField = (n) => n && n.closest && n.closest("[data-kb]");
     const fit = () => { const cover = window.innerHeight - vv.height;
-      if (cover > 120) { KB.h = kb = Math.round(cover); up = true; const dh = Math.abs(el.offsetHeight - vv.height); put(vv.height, vv.offsetTop, dh > 2 && dh < 200 && !vv.offsetTop ? 140 : 0); }
+      if (cover > 120) { KB.h = kb = Math.round(cover); if (!up) say(true); up = true; const dh = Math.abs(el.offsetHeight - vv.height); put(vv.height, vv.offsetTop, dh > 2 && dh < 200 && !vv.offsetTop ? 140 : 0); }
       else if (up && !isField(document.activeElement)) lower();
       if (window.scrollY) window.scrollTo(0, 0); };
     const fin = (e) => { if (isField(e.target)) raise(); };

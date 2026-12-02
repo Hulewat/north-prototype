@@ -12,7 +12,7 @@ import { tOpen, tClose, ITEM, LIST, measure, MCTX } from "./mmotion.js";
 import { motion, AnimatePresence } from "motion/react";
 import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer } from "./chat.jsx";
 import { MotionCtx } from "./visuals.jsx";
-import { TAKES } from "./agents.jsx";
+import { TAKES, Words } from "./agents.jsx";
 import { DotSphere, LetterLight } from "./goals.jsx";
 import { AGENTS, Orb } from "./agents.jsx";
 import { NorthLogo } from "./marks.jsx";
@@ -604,22 +604,28 @@ function Home({ onAsk }) {
 
 // ------------------------------------------------------------------ the thread
 let SEQ = 0;
+const kbfx = () => typeof document !== "undefined" && document.documentElement.dataset.kbfx === "1";
 function Working({ steps }) {
   const [i, setI] = useState(0);
   useEffect(() => { const t = setInterval(() => setI((v) => Math.min(steps.length - 1, v + 1)), 700); return () => clearInterval(t); }, [steps]);
   return <motion.div className="nmc-work" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.18 }}><DotSphere run size={16} /><span><LetterLight key={i} text={steps[i]} /></span></motion.div>;
 }
-// an agent in the thread: their face and name, where it comes from, what they said (desktop's TAKES, word for word)
-// what an agent says writes itself out after their dots, two words at a time, like North's own answers
-function AgentText({ text, live }) { const [shown, done] = useStream(text, live, 38, live); return <p className="nmc-agent-t">{live ? shown : text}{live && !done && <i className="ch-caret" />}</p>; }
+// an agent in the thread, as desktop has it (agents.jsx AgentMsg): the orb arrives and swirls while they think, the name
+// slides in, then "Looking at …" shimmers in their colour; it blurs away and the take arrives word by word, each word
+// landing in the agent's colour and settling into ink. An agent's turn from earlier in the chat just shows
 function AgentSays({ m }) {
   const live = useRef(!m.seen).current; useEffect(() => { if (!m.typing) m.seen = true; }, [m.typing]);
-  const tk = TAKES[m.k] && TAKES[m.k][m.agent];
+  const tk = TAKES[m.k] && TAKES[m.k][m.agent], a = AGENTS[m.agent], look = tk && tk.src ? tk.src.split(" · ")[0] : "the numbers";
   return (
-    <motion.div className="nmc-agent" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
-      <AgentFace ag={m.agent} size={28} />
-      <div><p className="nmc-agent-h"><b>{AGENTS[m.agent].n}</b>{tk && tk.src && <span>{tk.src}</span>}</p>
-        {m.typing ? <p className="nmc-agent-t is-typing"><i /><i /><i /></p> : <AgentText text={tk ? tk.t : ""} live={live} />}</div>
+    <motion.div className={`nmc-agent ag-${m.agent}`} initial={live ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+      <motion.span className="nmc-face" style={{ width: 28, height: 28 }} initial={live ? { opacity: 0, scale: 0.8 } : false} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.3 }}><Orb id={m.agent} size={28} live={!!m.typing} /></motion.span>
+      <div><p className="nmc-agent-h"><motion.b initial={live ? { opacity: 0, x: -4 } : false} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.36, ease: EASE, delay: 0.08 }}>{a.n}</motion.b>
+          {tk && tk.src && <motion.span initial={live ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.36, ease: EASE, delay: 0.14 }}>{tk.src}</motion.span>}</p>
+        <AnimatePresence mode="popLayout" initial={false}>
+          {m.typing
+            ? <motion.span key="ty" className="ag-think nmc-think" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, filter: "blur(3px)", transition: { duration: 0.14 } }}>Looking at {look}…</motion.span>
+            : <motion.p key="tx" className="nmc-agent-t">{live ? <Words text={tk ? tk.t : ""} /> : tk ? tk.t : ""}</motion.p>}
+        </AnimatePresence></div>
     </motion.div>);
 }
 function Msg({ m, onAsk, onExpand, onOpen, onTake }) {
@@ -722,6 +728,9 @@ export function MChat({ seed, onMenu, onNew, framed }) {
   useEffect(() => { if (!msgs.length) return; chat.msgs = msgs; if (!chat.title) chat.title = (msgs.find((m) => m.me) || {}).t; saveChat(chat); }, [msgs]);
   const field = useRef(null);
   useEffect(() => { if (seed && seed.focus) setTimeout(() => { const t = document.querySelector(".nmc-bar .ed"); t && t.focus(); }, 380); }, []);
+  // on a phone the keyboard says when it's coming (the moment you tap, before the field has focus), so the home steps aside
+  // on the keyboard's own beat and curve; elsewhere focus says it
+  useEffect(() => { const f = (e) => setTyping(!!e.detail.up); addEventListener("north:kb", f); return () => removeEventListener("north:kb", f); }, []);
   const smRef = useRef(null), pending = useRef(null);
   const stop = () => { const id = pending.current; pending.current = null; setBusy(false); if (id != null) setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, t: "Stopped.", stopped: true }]); };
   useEffect(() => { let on = true; try { window.claude && window.claude.use && window.claude.use("sample").then((sm) => { if (on) smRef.current = sm; }).catch(() => {}); } catch (e) {} return () => { on = false; }; }, []);
@@ -777,7 +786,7 @@ export function MChat({ seed, onMenu, onNew, framed }) {
   useEffect(() => { if (seed && seed.text) ask(seed.text, seed.about, seed.reply); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
-      <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" animate={txt.trim() || typing ? { opacity: 0, y: -8, filter: "blur(3px)" } : { opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.3, ease: EASE }} style={{ pointerEvents: txt.trim() || typing ? "none" : "auto" }} exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
+      <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" animate={txt.trim() || typing ? { opacity: 0, y: -8, filter: "blur(3px)" } : { opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }} style={{ pointerEvents: txt.trim() || typing ? "none" : "auto" }} exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
       {thread && <div className="nmc-list" ref={list} {...listEvents}><div className="nmc-list-in" ref={inner}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={(m, el) => setFull({ ...m, from: measure(el, ".nmc-head h4") })} onOpen={openDecision} onTake={take} />)}</div></div>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
       <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); typeof q === "string" ? ask(q) : ask(q.text, q.about, q.reply); }} />}</AnimatePresence>
@@ -786,6 +795,6 @@ export function MChat({ seed, onMenu, onNew, framed }) {
         <span className="nmc-top-r">{thread && onNew && <button type="button" className="nmc-new" aria-label="New chat" onClick={onNew}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 4.5 15H13a1.5 1.5 0 0 0 1.5-1.5V10" /><path d="M12.6 2.9a1.4 1.4 0 0 1 2 2L9 10.5l-2.6.6.6-2.6Z" /></svg></button>}</span></header>
       <AnimatePresence>{thread && down && <motion.button key="down" type="button" className="nmc-down" aria-label="Jump to the latest" initial={{ opacity: 0, y: 6, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: 0.9 }} transition={{ duration: 0.22, ease: EASE }} {...keep(toLatest)}>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 2.5v9M3 7.5l4 4 4-4" /></svg></motion.button>}</AnimatePresence>
-      <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "What needs me today?"} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} busy={busy} onStop={stop} /></div>
+      <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "What needs me today?"} onFocus={() => { if (!kbfx()) setTyping(true); }} onBlur={() => { if (!kbfx()) setTyping(false); }} busy={busy} onStop={stop} /></div>
     </div>);
 }

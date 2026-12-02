@@ -326,7 +326,7 @@ export const OrbStack = ({ ids = AGENT_IDS, size = 18, stagger = 0.09, M }) => (
 );
 // words arrive one after another, softly (same feel as North's answers)
 // the pace eases out: early words come quickly, the last few settle in more slowly
-const Words = ({ text }) => {
+export const Words = ({ text }) => {
   const parts = text.split(/(\s+)/), n = parts.filter((w) => !/^\s+$/.test(w)).length, total = Math.min(1600, n * 30);
   let j = 0;
   return parts.map((w, i) => {
