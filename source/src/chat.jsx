@@ -1780,6 +1780,7 @@ function TopicsRail({ topics, active, onPick, M, open, setOpen, peek }) {
 function CmIcon({ k }) {
   const p = { width: 14, height: 14, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round", strokeLinejoin: "round", className: `cm-ic is-${k}`, "aria-hidden": true };
   if (k === "need") return <svg {...p}><path d="M2.5 9.5h3l1 2h3l1-2h3" /><path d="M2.5 9.5 4.2 4h7.6l1.7 5.5v3h-11Z" /></svg>; // your inbox: decisions waiting
+  if (k === "list") return <svg {...p}><path d="M6.5 4.5h7M6.5 8h7M6.5 11.5h7" /><path d="m2.5 4.5.7.7 1.3-1.4M2.5 8h1.8M2.5 11.5h1.8" /></svg>; // your day's list
   if (k === "up") return <svg {...p}><path d="M2.5 11.5 6.5 7.5l2.5 2.5 4.5-5" /><path d="M10.5 5h3v3" /></svg>;
   if (k === "down") return <svg {...p}><path d="M2.5 4.5 6.5 8.5 9 6l4.5 5" /><path d="M10.5 11h3V8" /></svg>;
   return <svg {...p}><path d="M2.5 9.5 6 7l3 2 4.5-3.5" /></svg>;
@@ -3603,12 +3604,13 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const out = [];
     // Sam's seat counts what Home counts (people asking you included), so the number here and on Ask North always agree
     const homeN = who === "sam" ? talk.get().need : null, nN = homeN ? homeN.length : need.length;
-    if (nN) out.push({ k: "need", t: "Waiting on you", lines: [`${nN} ${nN === 1 ? "decision" : "decisions"} to make`, homeN ? homeN[0].t : need[0].t], ask: "What do I need to do?", mark: "need" });
-    Object.entries(watchInfo).filter(([, v]) => v.on).slice(0, 3).forEach(([tp, v]) => { const d = watchDetail(tp);
+    // three rows only: the first is always your day's list (not a count of decisions), then the year's number, then the busiest agent
+    out.push({ k: "need", t: "What do I need to do today?", lines: [""], ask: "What do I need to do today?", icon: "list" });
+    Object.entries(watchInfo).filter(([, v]) => v.on).sort(([a], [b]) => (b === "Total ARR trend") - (a === "Total ARR trend")).slice(0, 1).forEach(([tp, v]) => { const d = watchDetail(tp);
       out.push({ k: tp, t: tp, dir: (d.chg || (v.d && v.d.chg) || {}).dir, lines: [d.now ? `${d.now}${d.label && !tp.toLowerCase().includes(d.label.toLowerCase()) ? ` · ${d.label}` : ""}` : v.last || "No change yet", (v.last || "").replace(/^[^·]*·\s*/, "") || d.text].filter(Boolean), vals: d.vals, watch: tp, unread: unread.has(tp) }); });
     const busy = AGENT_IDS.map((id) => [id, js.filter((j) => j.ag === id && j.st === "run").sort((a, b) => b.prog - a.prog)]).sort((a, b) => b[1].length - a[1].length)[0];
     if (busy && busy[1].length) out.push({ k: "busy", t: `@${AGENTS[busy[0]].n}`, lines: [`${busy[1].length} ${busy[1].length === 1 ? "job" : "jobs"} running`, busy[1][0].t], ask: `@${AGENTS[busy[0]].n} what are you working on?`, ag: busy[0] });
-    return out.slice(0, 5); })();
+    return out.slice(0, 3); })();
   // K's bar: no chips, the questions live in the field as hint text; Enter on an empty field asks the one showing
   const barQ = [null, ...suggestions], barPick = barQ[phI % barQ.length];
   const newPh = ["Ask North anything…", "Try “What do I need to do?”", "Try “@Riley check Outbound’s pipeline against pace”", "Try “Why is Outbound behind?”"];
@@ -3827,7 +3829,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                 <motion.div className="chat-moving" initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.05, delayChildren: 0.12 } } }}>
                   {newRows.map((r) => (
                     <motion.button key={r.k} className={`cm-r${r.unread ? " is-new" : ""}`} variants={sv} onClick={() => (r.watch ? goWatch(r.watch) : send(r.ask, null))}>
-                      <span className="cm-t">{r.ag ? <Orb id={r.ag} size={14} /> : <CmIcon k={r.mark ? "need" : r.dir || "flat"} />}<b>{r.t}</b></span>
+                      <span className="cm-t">{r.ag ? <Orb id={r.ag} size={14} /> : <CmIcon k={r.icon || (r.mark ? "need" : r.dir || "flat")} />}<b>{r.t}</b></span>
                       <span className="cm-l"><span>{r.lines[0]}</span></span>
                       {r.vals ? <Spark vals={r.vals} /> : <span className="cm-sp" />}
                     </motion.button>))}

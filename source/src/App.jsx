@@ -217,7 +217,7 @@ function LoaderSpecimen({ on }) {
 // the Sales home), Meetings and Initiatives (nothing behind them yet; they come back when they do), and "View as…" (the
 // account row at the bottom does it).
 const NAV = [
-  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "⌘K", route: "ask" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "book", label: "Work", route: "files" }, { k: "agents", label: "Agents", route: "agents" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
+  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "⌘K" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "book", label: "Work", route: "files" }, { k: "agents", label: "Agents", route: "agents" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
   { title: "Teams", ico: "depts", collapsed: true, items: [{ dot: "#744ccb", label: "Sales", score: 75, route: "dept:Sales" }, { dot: "#257985", label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: "#744ccb", label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: "#257985", label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: "#8a8a8a", label: "RevOps", route: "dept:RevOps" }, { dot: "#257985", label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
 ];
 // a rounded pill that opens sideways out of the cursor point; corners stay round the whole way
@@ -303,7 +303,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, watchN: watchN0 = 0,
     <motion.aside className="side" style={{ opacity: intro.frame.current.opacity, "--nm-sweep": `${M.hover.askShimmer}s`, "--nl-push": `${M.hover.nlPush}px`, "--nl-stag": `${M.hover.nlStagger}ms`, "--nl-dur": `${M.hover.nlDur}ms` }} onPointerLeave={() => setHover(null)}>
       <div className="side-head">
         {/* the mark and the name take you Home, from anywhere */}
-        <button type="button" className="side-home" aria-label="Ask North" onClick={() => onNav("ask")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
+        <button type="button" className="side-home" aria-label="Ask North" onClick={() => onAsk && onAsk("")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
         <button className="ibtn" aria-label="Search"><Icon k="search" size={18} color={C.navy} sw={1.25} /></button>
         <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; r.toggle(r.contains("chat-dock") || r.contains("chat-full") ? "side-open" : "side-rail"); window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
       </div>
@@ -1726,7 +1726,7 @@ function pageFromHash() {
   if (/^metric-\d+-\d+$/.test(h)) { const [r, c] = h.slice(7).split("-").map(Number); if (LANES[r] && LANES[r][3][c]) return `metric:${r}-${c}`; }
   if (h.startsWith("dept-")) return "health";
   if (false) { const sl = h.slice(5).toLowerCase(); const d = Object.keys(DEPT_SLUGS).find((k) => DEPT_SLUGS[k] === sl || k.toLowerCase() === sl); return d ? "dept:" + d : "health"; }
-  return h ? "home" : "ask"; // nothing in the address: you land on Ask North
+  return "home";
 }
 
 // if one part of a page ever fails to draw, show a quiet note in its place instead of blanking the app
@@ -1824,6 +1824,7 @@ function App() {
   const [q, setQ] = useState(0);
   // the top-bar copy fades in once half the page copy is under the top bar (and out when it's half back), on its own easing so a fast flick never pops
   const [inNav, setInNav] = useState(false);
+  let dockOn = false;
   useEffect(() => { setInNav((v) => (v ? q > 0.35 : q > 0.55)); }, [q]);
   const barRef = useRef(null), slotRef = useRef(null), scrollRef = useRef(null);
   // on Company Health the top bar starts as part of the page and takes its own colour once content scrolls under it
@@ -1897,6 +1898,8 @@ function App() {
   }, []);
   const askNorth = (q) => { const c = chatApi.current; if (!c) return; q ? c.ask(q) : c.open(); }; // an Ask North button: about this → docked
   const talkNorth = (q) => { const c = chatApi.current; if (!c) return; c.talk(q); };
+  // nothing in the address: you land on Ask North (its own start screen, opened full over Dashboard)
+  useEffect(() => { if (location.hash) return; let n = 0; const t = setInterval(() => { const c = chatApi.current; if (c || ++n > 40) { clearInterval(t); c && c.talk(""); } }, 50); return () => clearInterval(t); }, []);
   // anything on the page can start a conversation (an account's "Ask Riley"): it goes to the chat as if typed there
   useEffect(() => { const h = (e) => e.detail && e.detail.text && talkNorth(e.detail.text); addEventListener("north:talk", h); return () => removeEventListener("north:talk", h); }, []);
   // the chart you ask about from the bubble lands in the thread as the chart itself: its six months, live (hover, tooltips)
@@ -2007,11 +2010,14 @@ function App() {
         <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} syncN={sync.size} onAsk={talkNorth}
           watchN={watchN} readyN={readyN} needN={who === "sam" ? needN : 0} onWatch={(r) => chatApi.current && chatApi.current.watchFly(r)} />
         <PhoneNav page={root} readyN={who === "sam" ? 0 : readyN} chatApi={chatApi} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} />
+        {(() => { dockOn = inNav && cp !== "meetings" && !(cp === "home" && who !== "sam"); return null; })()}
         <main className={`main seat-${who}`}>
-          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings"} float={cp === "files" || cp === "agents"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
-            <motion.div className="dock" aria-hidden={!inNav} initial={false}
-              animate={inNav ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 3, filter: "blur(2px)" }}
-              transition={toMotion(M.composer.navFade)} style={{ pointerEvents: inNav ? "auto" : "none" }}>
+          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings" || (cp === "home" && who !== "sam")} float={cp === "files" || cp === "agents"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
+            // the ask only docks where the page has nothing pinned of its own: not on Dashboard (no ask there, so no bar), not on
+            // Your Day (its calendar pins its own header, and the two collided)
+            <motion.div className="dock" aria-hidden={!dockOn} initial={false}
+              animate={dockOn ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 0, y: 3, filter: "blur(2px)" }}
+              transition={toMotion(M.composer.navFade)} style={{ pointerEvents: dockOn ? "auto" : "none" }}>
               <Composer M={M} ask={ask} docked />
             </motion.div>} />
           <motion.div className="scroll" layoutScroll ref={scrollRef} onScroll={onScroll}><motion.div style={{ "--band-o": bandO }} className={`content${!(cp === "meetings" || (cp === "home" && who === "sam")) ? " ch-page" : ""}${cp === "health" ? " ch-health" : ""}${cp === "arr" ? " ch-open" : ""}${page !== cp ? " is-swap" : settle ? " is-settle" : ""}`}>
@@ -2030,10 +2036,6 @@ function App() {
               <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
                 <Safe k={page}><ArrPage M={M} focus={arrFocus} onBack={arrFrom ? () => { setArrFrom(null); goto("home", "home"); setTimeout(() => { const h = document.querySelector(".k-hero"); h && h.scrollIntoView({ block: "center", behavior: "smooth" }); }, 450); } : undefined}
                   numbers={<motion.div className="top is-sam is-arr" ref={regionRef} initial={false} animate={{ height: openId && openId.startsWith("arr-") ? ARR_OPEN_H : "auto" }} transition={openId && openId.startsWith("arr-") ? toMotion(M.open.expand) : toMotion(M.open.collapse)}><KeyMetrics M={M} who={who} intro={intro} regionRef={regionRef} tiles={["arr-oct", "arr-left", "arr-dec"]} cols={3} openH={ARR_OPEN_H} label="ARR movement" onGo={(pg) => goto(pg, pg)} openId={openId} onOpen={(id) => setOpenId((o) => (o === id ? null : id))} onClose={() => setOpenId(null)} /></motion.div>} /></Safe>
-              </motion.div>
-            ) : page === "ask" ? (
-              <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
-                <Safe k={page}><AskPage M={M} onAsk={(q) => talkNorth(q)} composer={<motion.div ref={slotRef} className="ask-slot"><Composer M={M} ask={ask} /></motion.div>} /></Safe>
               </motion.div>
             ) : page === "meetings" ? (
               <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
