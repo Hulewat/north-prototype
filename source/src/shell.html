@@ -8127,5 +8127,8 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .am-bar-ch .am-dd-b.fpick, .am-bar-ch .am-dd-b.fpick.is-open, .am-bar-ch .am-dd:has(.am-dd-m) .am-dd-b.fpick { background: #fff !important; color: var(--navy) !important; border-radius: 4px; }
 .am-bar-ch .am-dd-b.fpick.is-open { border-color: #aaa49d; }
 .am-bar-ch .am-dd-b.fpick svg { color: var(--navy); }
+/* a bare top bar's border is off AND clear: "border-bottom: 0" left its colour at navy, so moving to a page whose bar has a
+   border (Work, Agents) faded a navy line across the page from navy to clear */
+.topbar.is-bare { border-bottom-color: transparent !important; }
 </style>
 <div id="root"></div>
