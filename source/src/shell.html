@@ -7059,6 +7059,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-down { position: absolute; z-index: 31; left: 50%; margin-left: -18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
   background: var(--paper); box-shadow: inset 0 0 0 1px var(--line), 0 4px 14px rgba(9,53,85,.08); }
 .is-framed .nmc-down { bottom: 102px; }
+.nmc-opendec { align-self: flex-start; margin-top: 4px; }
 .nmc-stop { display: block; width: 11px; height: 11px; border-radius: 2px; background: #fff; }
 .nmc-menu { justify-self: end; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
   border: .5px solid rgba(9,53,85,.1); background: linear-gradient(180deg, #fff, #e5ebf0); } /* no drop shadow: it sits in the header, it doesn't float over it */
@@ -7073,10 +7074,11 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc.is-thread .nmc-barwrap::before { content: ""; position: absolute; z-index: -1; left: -20px; right: -20px; bottom: -40px; height: 196px; pointer-events: none;
   background: linear-gradient(180deg, rgba(254,251,249,0) 0, rgba(254,251,249,.12) 14%, rgba(254,251,249,.32) 26%, rgba(254,251,249,.56) 37%, rgba(254,251,249,.78) 47%, rgba(254,251,249,.93) 56%, var(--paper) 64%); }
 .nmc-bar { margin: 0; min-height: 52px; box-sizing: border-box; display: flex; align-items: flex-end; gap: 6px; padding: 0 8px 0 19px; border-radius: 6px; background: #fff; box-shadow: inset 0 0 0 .5px #d3d3d3; }
-.nmc-bar textarea { flex: 1; min-width: 0; display: block; box-sizing: content-box; height: 22px; margin: 0; padding: 15px 0; border: 0; outline: 0; background: none; resize: none; overflow: hidden;
-  font: inherit; font-size: 16px; line-height: 22px; color: var(--navy); scrollbar-width: none; }
-.nmc-bar textarea::placeholder { color: var(--grey); }
-.nmc-bar textarea::-webkit-scrollbar { display: none; }
+/* the field: an editable area of text (medit.jsx), not a textarea, so iOS shows no AutoFill strip over the keyboard */
+.ed { outline: none; white-space: pre-wrap; overflow-wrap: anywhere; -webkit-user-select: text; user-select: text; cursor: text; caret-color: var(--navy); }
+.ed:empty::before { content: attr(data-ph); color: var(--grey); pointer-events: none; }
+.nmc-bar .ed { flex: 1; min-width: 0; display: block; min-height: 22px; max-height: 132px; overflow-y: auto; margin: 0; padding: 15px 0; font: inherit; font-size: 16px; line-height: 22px; color: var(--navy); scrollbar-width: none; }
+.nmc-bar .ed::-webkit-scrollbar { display: none; }
 .nmc-bar-b { flex: none; display: flex; align-items: center; gap: 2px; padding-bottom: 8px; } /* on the bottom line, 8px in, as at one line */
 .nmc-bar button { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
 .nmc-bar .nmc-bar-go { border-radius: 50%; background: var(--navy); overflow: hidden; }
@@ -7403,9 +7405,8 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-orb-go { right: 8px; background: var(--navy); }
 .mhm-orb-add { right: 46px; background: none; }
 .mhm-orb-add:active { background: rgba(9,53,85,.06); }
-.mhm-orb textarea { position: absolute; left: 19px; right: 92px; bottom: 21px; height: 22px; margin: 0; padding: 0; border: 0; outline: 0; background: none; resize: none; overflow: hidden;
-  font: inherit; font-size: 16px; line-height: 22px; color: var(--navy); scrollbar-width: none; }
-.mhm-orb textarea::placeholder { color: transparent; }
+.mhm-orb-ed { position: absolute; z-index: 1; left: 19px; right: 92px; bottom: 21px; min-height: 22px; max-height: 132px; overflow-y: auto; margin: 0; padding: 0; font: inherit; font-size: 16px; line-height: 22px; color: var(--navy); scrollbar-width: none; }
+.mhm-orb-ed:empty::before { content: none; } /* the rolling hint stands in for the placeholder here */
 .mhm-orb-hint { position: absolute; left: 19px; right: 92px; bottom: 21px; height: 22px; overflow: hidden; pointer-events: none; font-size: 16px; line-height: 22px; color: var(--grey); white-space: nowrap; }
 .mhm-orb-hint > span { position: absolute; left: 0; top: 0; }
 .mhm-orb-heard { position: absolute; left: 19px; right: 56px; bottom: 21px; font-size: 16px; line-height: 22px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }

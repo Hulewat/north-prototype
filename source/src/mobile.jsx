@@ -16,16 +16,35 @@ import { MDIALS, MDIAL_OPTS, applyDials, T } from "./mtune.js";
 
 const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 
+const KB = { h: 0 }; // the keyboard's height, once it has told us
 export function MobileApp({ framed }) {
   const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState("chat"); // chat first: on a phone you come to see what needs you and to ask; Home is first in the menu
   const p = useMotionValue(0), root = useRef(null), g = useRef(null);
   // the motion dials, as on desktop: D shows them (hidden on load and in shared links), and they tune the phone's own moves
   const V = useDialKit("North Mobile", MDIALS, MDIAL_OPTS), [replay, setReplay] = useState(0);
   useEffect(() => { applyDials(V, root.current); }, [JSON.stringify(V)]);
-  useEffect(() => { const vv = window.visualViewport, el = root.current; if (framed || !vv || !el) return;
-    const fit = () => { el.style.top = `${vv.offsetTop}px`; el.style.height = `${vv.height}px`; el.style.bottom = "auto"; if (window.scrollY) window.scrollTo(0, 0); };
-    fit(); vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
-    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); }; }, [framed]);
+  // the keyboard, as a native app has it: the app rises with the keyboard, on the keyboard's own curve, the moment the field
+  // takes focus (it knows how tall the keyboard is from last time; a fair guess the first time). Not on touch-down: moving the
+  // field under the finger would make the tap miss it. When the keyboard says where it really is, the app settles there
+  useEffect(() => { const vv = window.visualViewport, el = root.current;
+    if (framed || !vv || !el || !matchMedia("(pointer: coarse)").matches) return;
+    const CURVE = "cubic-bezier(.32,.72,0,1)";
+    let kb = KB.h || Math.round(window.innerHeight * 0.41), up = false;
+    const put = (h, top, ms) => { el.style.transition = ms ? `height ${ms}ms ${CURVE}` : "none"; el.style.top = `${top}px`; el.style.height = `${h}px`; el.style.bottom = "auto"; };
+    const raise = () => { if (up) return; up = true; put(window.innerHeight - kb, 0, 320);
+      // no keyboard came (a hardware keyboard, an iPad): give the room back
+      setTimeout(() => { if (up && window.innerHeight - vv.height < 120) { up = false; put(window.innerHeight, 0, 260); } }, 900); };
+    const lower = () => { if (!up) return; up = false; put(window.innerHeight, 0, 300); };
+    const isField = (n) => n && n.closest && n.closest("[data-kb]");
+    const fit = () => { const cover = window.innerHeight - vv.height;
+      if (cover > 120) { KB.h = kb = Math.round(cover); up = true; put(vv.height, vv.offsetTop, Math.abs(el.offsetHeight - vv.height) > 2 ? 160 : 0); }
+      else if (up && !isField(document.activeElement)) lower();
+      if (window.scrollY) window.scrollTo(0, 0); };
+    const fin = (e) => { if (isField(e.target)) raise(); };
+    const fout = () => setTimeout(() => { if (!isField(document.activeElement)) lower(); }, 60);
+    vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
+    addEventListener("focusin", fin); addEventListener("focusout", fout);
+    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); removeEventListener("focusin", fin); removeEventListener("focusout", fout); }; }, [framed]);
   // a ▶ in the panel: go to Home (where every moment lives) and play it there; charts replay by drawing Home again
   useEffect(() => { const f = (e) => { const k = e.detail; if (k === "charts") { setReplay((r) => r + 1); setView("home"); return; }
     const go = () => dispatchEvent(new CustomEvent("north-m:run", { detail: k }));

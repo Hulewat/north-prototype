@@ -423,6 +423,29 @@ function answerFor(q, quote, cont) {
 // the new-chat screen opens on the agents at work: what each one is on this minute, the thought it's having, how far it's got.
 // It's read from the Agents floor, so it moves when they do; click one to ask about their work.
 // the new chat's light: three soft pools in the agents' colours. The one nearest your cursor leans toward it and settles
+// North without Claude (a page served outside claude.ai can't ask it): it still answers from what it knows. Every answer North
+// has, and every line of its facts, is scored against the question's words (with a few plain-English bridges); the best
+// answer comes with its chart, or the best few facts come back in a sentence or two. Never "I don't understand"
+const STOP = new Set("what whats when where which while with would could should about after again also been being both does down from have having here into just more most only other over same some such than that their them then there these they this those through very were what will your you're yours ours ourselves the and for are but not all any can how why who our its it's i'm is it me my we us of to in on at by an a or be do did so if up as".split(" "));
+const BRIDGE = { doing: "pace plan year", going: "pace plan", track: "pace plan", revenue: "arr", money: "arr", sales: "sales lanes", health: "pace plan", behind: "behind pace", winning: "win rate", losing: "churn", customers: "accounts", clients: "accounts", deals: "win rate", hiring: "hire", hires: "hire", team: "owners", owns: "owners", owner: "owners", forecast: "year plan", target: "plan", goal: "plan", goals: "plan", risk: "churn renewal", risks: "churn renewal", renewals: "renewal", growth: "expansion", upsell: "expansion", pipeline: "demos outbound", leads: "outbound", sdr: "outbound", sdrs: "outbound", onboarding: "time to value", felix: "felix", portal: "felix portal" };
+const words = (t) => (t.toLowerCase().match(/[a-z$0-9%.]+/g) || []).map((w) => w.replace(/[.]$/, "")).filter((w) => w.length > 2 && !STOP.has(w)).flatMap((w) => [w, ...(BRIDGE[w] ? BRIDGE[w].split(" ") : [])]);
+const stem = (w) => w.replace(/(ing|ed|es|s)$/, "");
+const OWNS = [["Total ARR", "Rick"], ["NRR", "Dustin Deno"], ["Net new ARR", "Dustin Deno"], ["GRR", "PD and Rick"], ["Felix ARR", "Dustin and Rick"], ["Outbound", "Caleb"], ["Expansion", "Heather, VP Sales"], ["New Business and new logos", "Sam"], ["SMB renewals", "Jordan"], ["product and integrations", "PD"]];
+export function localAnswer(q) {
+  const qs = new Set(words(q).map(stem)); if (!qs.size) return null;
+  const score = (t) => { const ws = new Set(words(t).map(stem)); let n = 0; qs.forEach((w) => { if (ws.has(w)) n++; }); return n; };
+  // "who owns / runs …": the owners line answers it, before any chart
+  if (/^\s*who\b|\bwho (owns|runs|has)\b|\bowner\b/i.test(q)) { const hit = OWNS.filter(([what]) => score(what) > 0);
+    if (hit.length) { const by = {}; hit.forEach(([what, who]) => (by[who] = by[who] || []).push(what)); return { text: Object.entries(by).map(([who, w]) => `${who} owns ${w.join(" and ")}.`).join(" "), card: null, key: null, topic: null }; } }
+  let best = null, bs = 0;
+  Object.entries(ANSWERS).forEach(([k, a]) => { if (!a || !a.text) return; const sc = score(`${a.topic || ""} ${a.topic || ""} ${a.card ? `${a.card.title} ${a.card.sub || ""}` : ""} ${a.text}`); if (sc > bs) { bs = sc; best = { k, a }; } });
+  if (best && bs >= 2) return { text: best.a.text, card: best.a.card || null, key: best.k, topic: best.a.topic };
+  const facts = northKB().split("\n").flatMap((l) => l.split(/(?<=[.;])\s+(?=[A-Z$])/)).map((t) => [score(t), t]).filter(([n]) => n > 0).sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, t]) => t.replace(/^[A-Z][\w ]+: /, ""));
+  if (best && bs === 1 && !facts.length) return { text: best.a.text, card: best.a.card || null, key: best.k, topic: best.a.topic };
+  if (facts.length) return { text: facts.join(" "), card: null, key: null, topic: null };
+  return null;
+}
+
 // North's live answer (Claude, with North's numbers and charts): desktop's chat and North Mobile ask the same way
 export async function liveAnswer(sm, { ask, turns, shown = [], topic = null, qt = null }) {
   const prompt = `You are North, the company-health copilot inside Fello's operating dashboard. Answer the person's question the way North does.
@@ -2555,7 +2578,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const repeat = a.card && msgsRef.current.some((x) => x.fresh && x.answer && x.answer.card === a.card);
     const goLive = !!sampleRef.current && (fallback || repeat || (onChart && qt.used && !namesSomething));
     if (!goLive && repeat) a = { ...a, card: null };
-    if (!goLive && fallback) a = { ...a, topic: null }; // a guess shouldn't drag the question into another topic
+    if (!goLive && fallback) { const la = localAnswer(ask); a = la ? { ...a, text: la.text, card: la.card, topic: la.topic } : { ...a, topic: null }; } // without Claude: the closest thing North knows
     if (goLive) a = { pending: true, steps: ["Reading the question", "Pulling the numbers", "Writing it up"], text: "", topic: null, ask, qt };
     asked.current = true;
     // asking from the bubble about a chart: the chart comes with you into the conversation

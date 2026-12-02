@@ -5,6 +5,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
 import { Calls, Full, ArrBars, DECISIONS, MenuBtn, AskFoot, ViewActs, usePlay, DecisionPage } from "./mchat.jsx";
 import { DocArt } from "./covers.jsx";
+import { MotionEditable } from "./medit.jsx";
 import { T } from "./mtune.js";
 import { tOpen, tClose, ITEM, LIST, measure, MCTX } from "./mmotion.js";
 import { setOwn, useGoalStore } from "./goals.jsx";
@@ -77,7 +78,7 @@ function NorthAsk({ onAsk }) {
     addEventListener("north-m:run", f); return () => removeEventListener("north-m:run", f); }, [mode]);
   useEffect(() => { if (mode !== "bar" || txt) return; const id = setInterval(() => setHi((h) => h + 1), 2600); return () => clearInterval(id); }, [mode, txt]);
   // the field grows upward line by line, like the Reply bar
-  useLayoutEffect(() => { const el = field.current; if (!el) return; el.style.height = "22px"; const h = Math.min(132, el.scrollHeight); el.style.height = `${h}px`; el.style.overflowY = el.scrollHeight > 132 ? "auto" : "hidden"; setGrow(h - 22); }, [txt, mode]);
+  useLayoutEffect(() => { const el = field.current; if (!el) return; setGrow(Math.max(0, Math.min(132, el.offsetHeight) - 22)); }, [txt, mode]);
   const send = () => { const x = txt.trim(); if (x) onAsk(x); };
   const arrow = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg>;
   const bars = <svg width="18" height="18" viewBox="0 0 18 18" fill="#fff"><rect x="2" y="7.5" width="1.6" height="3" rx=".8" /><rect x="5.2" y="5" width="1.6" height="8" rx=".8" /><rect x="8.4" y="3" width="1.6" height="12" rx=".8" /><rect x="11.6" y="5" width="1.6" height="8" rx=".8" /><rect x="14.8" y="7.5" width="1.6" height="3" rx=".8" /></svg>;
@@ -89,8 +90,8 @@ function NorthAsk({ onAsk }) {
         onPointerDown={down} onPointerUp={up} onPointerLeave={leave} onContextMenu={(e) => e.preventDefault()} onKeyDown={(e) => { if (mode === "btn" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show("bar"); } }}>
         <motion.i className="mhm-orb-g" style={{ opacity: sheen }} />
         {mode === "bar" && <div role="group">
-          <motion.textarea ref={field} rows={1} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Ask North anything…" aria-label="Ask North anything" style={{ opacity: inO }} autoComplete="off" autoCorrect="on" autoCapitalize="sentences" spellCheck enterKeyHint="send" name="north-ask" data-form-type="other"
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } if (e.key === "Escape") close(); }} />
+          <MotionEditable ref={field} className="mhm-orb-ed" value={txt} onChange={setTxt} onEnter={send} placeholder="Ask North anything…" style={{ opacity: inO }}
+            onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); close(); } }} />
           {!txt && <motion.span className="mhm-orb-hint" aria-hidden="true" style={{ opacity: inO, x: inX, filter: inB }}><AnimatePresence initial={false}>
             <motion.span key={hi} initial={{ y: 22, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -22, opacity: 0 }} transition={{ duration: 0.5, ease: EASE_M }}>{HINTS[hi % HINTS.length]}</motion.span></AnimatePresence></motion.span>}
           <motion.button type="button" className="mhm-orb-add" aria-label="Add a file" style={{ opacity: addO, x: addX }}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></motion.button>
@@ -186,7 +187,7 @@ function Detail({ d, onClose, onAsk, onDecision }) {
           <i className="nmc-full-top" aria-hidden="true" />
           <button type="button" className="nmc-x" aria-label="Close" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
           <ViewActs />
-          <AskFoot about={kind === "board" ? x.name : title} act={x.act ? { l: x.act[1], done: x.act[2] } : null} onAct={(on) => setOwn(x.act[0], on ? x.act[2] : undefined)}
+          <AskFoot about={kind === "board" ? x.name : title} 
             onSend={(t) => { onClose(); onAsk({ text: t, about: kind === "board" ? x.name : title, reply: replyFor(t) }); }} />
         </motion.div>
       </div>

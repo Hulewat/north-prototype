@@ -7,9 +7,10 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
+import { Editable } from "./medit.jsx";
 import { tOpen, tClose, ITEM, LIST, measure, MCTX } from "./mmotion.js";
 import { motion, AnimatePresence } from "motion/react";
-import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream } from "./chat.jsx";
+import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer } from "./chat.jsx";
 import { MotionCtx } from "./visuals.jsx";
 import { TAKES } from "./agents.jsx";
 import { DotSphere, LetterLight } from "./goals.jsx";
@@ -67,15 +68,12 @@ export const MenuBtn = ({ onClick, label = "Menu" }) => <button type="button" cl
 const BAR_MAX = 132; // six lines of text; the bar tops out at 162
 function ReplyBar({ value, setValue, onSend, placeholder, onFocus, onBlur, busy, onStop }) {
   const has = value.trim().length > 0, ref = useRef(null);
-  useLayoutEffect(() => { const el = ref.current; if (!el) return; el.style.height = "22px"; const h = el.scrollHeight - 30; /* scrollHeight counts the 15px padding top and bottom */ el.style.height = `${Math.min(h, BAR_MAX)}px`; el.style.overflowY = h > BAR_MAX ? "auto" : "hidden"; }, [value]);
   const send = () => { if (has && !busy) onSend(value.trim()); };
   return (
     // not a <form>, and the field opts out of AutoFill: iOS Safari puts its passwords / cards / address strip over the keyboard
     // for form fields, which a chat box never needs
     <div className="nmc-bar" role="group">
-      <textarea ref={ref} rows={1} value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} aria-label={placeholder} onFocus={onFocus} onBlur={onBlur}
-        autoComplete="off" autoCorrect="on" autoCapitalize="sentences" spellCheck enterKeyHint="send" name="north-ask" data-form-type="other" data-lpignore="true"
-        onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} />
+      <Editable ref={ref} className="nmc-ed" value={value} onChange={setValue} onEnter={send} placeholder={placeholder} onFocus={onFocus} onBlur={onBlur} />
       <span className="nmc-bar-b">
         {/* buttons never take focus from the field, so sending keeps the keyboard up (as in Claude) */}
         <button type="button" className="nmc-bar-add" aria-label="Add a file" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></button>
@@ -377,7 +375,7 @@ export function Full({ k, c, onAsk, onClose, from }) {
           <i className="nmc-full-top" aria-hidden="true" />
           <button type="button" className="nmc-x" aria-label="Close full screen" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
           <ViewActs />
-          <AskFoot about={f.short || c.title} act={k === "arr" ? null : PHONE[k] && PHONE[k].act ? { l: PHONE[k].act, done: PHONE[k].act } : c.tray ? { l: c.tray.button, done: c.tray.button } : null} onAct={(on) => { if (on && !PHONE[k] && c.tray && c.tray.q) { onClose(); onAsk(c.tray.q); } }} onSend={(t) => { onClose(); onAsk({ text: t, about: c.title }); }} />
+          <AskFoot about={f.short || c.title} onSend={(t) => { onClose(); onAsk({ text: t, about: c.title }); }} />
         </motion.div>
       </div>
     </motion.div>);
@@ -601,13 +599,16 @@ function Working({ steps }) {
   return <div className="nmc-work"><DotSphere run size={16} /><span><LetterLight key={i} text={steps[i]} /></span></div>;
 }
 // an agent in the thread: their face and name, where it comes from, what they said (desktop's TAKES, word for word)
+// what an agent says writes itself out after their dots, two words at a time, like North's own answers
+function AgentText({ text, live }) { const [shown, done] = useStream(text, live, 38, live); return <p className="nmc-agent-t">{live ? shown : text}{live && !done && <i className="ch-caret" />}</p>; }
 function AgentSays({ m }) {
+  const live = useRef(!m.seen).current; useEffect(() => { if (!m.typing) m.seen = true; }, [m.typing]);
   const tk = TAKES[m.k] && TAKES[m.k][m.agent];
   return (
     <motion.div className="nmc-agent" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}>
       <AgentFace ag={m.agent} size={28} />
       <div><p className="nmc-agent-h"><b>{AGENTS[m.agent].n}</b>{tk && tk.src && <span>{tk.src}</span>}</p>
-        {m.typing ? <p className="nmc-agent-t is-typing"><i /><i /><i /></p> : <motion.p className="nmc-agent-t" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>{tk ? tk.t : ""}</motion.p>}</div>
+        {m.typing ? <p className="nmc-agent-t is-typing"><i /><i /><i /></p> : <AgentText text={tk ? tk.t : ""} live={live} />}</div>
     </motion.div>);
 }
 function Msg({ m, onAsk, onExpand, onOpen, onTake }) {
@@ -621,12 +622,12 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake }) {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Calls onOpen={onOpen} /></motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}><Moving /></motion.div>
     </div>);
-  return <NorthAns m={m} onAsk={onAsk} onExpand={onExpand} onTake={onTake} />;
+  return <NorthAns m={m} onAsk={onAsk} onExpand={onExpand} onTake={onTake} onOpen={onOpen} />;
 }
 // North's answer, as desktop writes it (chat.jsx Answer): the words stream in two at a time behind a small orb caret; the
 // chart comes in as the last words land (about 90% through), and only once the thread has settled around it, then draws
 // itself on; the agent's take is offered after that. An answer from earlier in the chat just shows
-function NorthAns({ m, onAsk, onExpand, onTake }) {
+function NorthAns({ m, onAsk, onExpand, onTake, onOpen }) {
   const live = useRef(!!m.fresh && !m.seen).current;
   useEffect(() => { m.seen = true; }, []);
   const [shown, done, prog] = useStream(m.t || "", live, 38, live);
@@ -640,6 +641,8 @@ function NorthAns({ m, onAsk, onExpand, onTake }) {
   return (
     <div className="nmc-north" ref={ref}>
       <p className="nmc-ans">{live ? shown : m.t}{live && !done && <i className="ch-caret" />}</p>
+      <AnimatePresence initial={false}>{m.openDec && (done || !live) && <motion.button key="od" type="button" className="nmc-chip nmc-opendec" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
+        onClick={(e) => { const mm = DECISIONS().find((x) => x.k === m.openDec); if (mm && onOpen) onOpen(mm, null); }}>Open {m.decWho}’s call</motion.button>}</AnimatePresence>
       <AnimatePresence initial={false}>{m.card && cardIn && <motion.div key="card" initial={live ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE }}><Card k={m.k} c={m.card} onAsk={onAsk} onExpand={(el) => onExpand(m, el)} /></motion.div>}</AnimatePresence>
       <AnimatePresence initial={false}>{sug && m.card && cardIn && !m.took && <motion.button key="take" type="button" className="nmc-take" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0, marginTop: -24, transition: { duration: 0.22 } }} transition={{ delay: live ? 0.6 : 0 }}
         onClick={() => onTake(m, sug[0])}><AgentFace ag={sug[0]} /><span>{AGENTS[sug[0]].n} has a take on {sug[1]}.</span></motion.button>}</AnimatePresence>
@@ -678,11 +681,17 @@ export function MChat({ seed, onMenu, onNew, framed }) {
   // the keyboard away. A chat you reopen opens on its latest turn
   const spacer = useRef(null), pinned = useRef(true), [down, setDown] = useState(false);
   const lastTurn = () => { const el = list.current; if (!el) return null; const you = el.querySelectorAll(".nmc-you, .nmc-dec"); return you[you.length - 1] || null; };
-  const pin = (smooth) => { const el = list.current, b = lastTurn(); if (!el || !b) return; pinned.current = true; el.scrollTo({ top: Math.max(0, b.offsetTop - 112), behavior: smooth ? "smooth" : "auto" }); };
+  const glideTo = useRef(null), glideRaf = useRef(0);
+  const glide = (to) => { const el = list.current; if (!el) return; glideTo.current = Math.max(0, to); if (glideRaf.current) return;
+    const step = () => { const t = glideTo.current, d = t - el.scrollTop; if (Math.abs(d) < 0.8) { el.scrollTop = t; glideRaf.current = 0; return; } el.scrollTop += d * 0.2; glideRaf.current = requestAnimationFrame(step); };
+    glideRaf.current = requestAnimationFrame(step); };
+  const pin = (smooth) => { const el = list.current, b = lastTurn(); if (!el || !b) return; pinned.current = true; const to = Math.max(0, b.offsetTop - 112); if (smooth) glide(to); else el.scrollTop = to; };
   const check = () => { const el = list.current, sp = spacer.current; if (!el || !sp) return; setDown(sp.offsetTop - (el.scrollTop + el.clientHeight) > 72); };
   useLayoutEffect(() => { const el = list.current, sp = spacer.current; if (!el || !sp) return;
+    // while it's yours to follow, the view goes where the newest content is: your question at the top while the reply is
+    // short, then down with the reply as it outgrows the screen (eased, never a jump), so a reply never waits below the fold
     const fit = () => { const b = lastTurn(); if (!b) return; const below = sp.offsetTop - b.offsetTop; sp.style.height = `${Math.max(0, el.clientHeight - 112 - 128 - below)}px`;
-      if (pinned.current) el.scrollTop = Math.max(0, b.offsetTop - 112); check(); };
+      if (pinned.current) glide(Math.max(b.offsetTop - 112, sp.offsetTop - el.clientHeight + 140)); check(); };
     fit(); const ro = new ResizeObserver(fit); ro.observe(el); [...el.children].forEach((c) => c !== sp && ro.observe(c)); return () => ro.disconnect(); }, [msgs]);
   const lastMe = msgs.filter((m) => m.me).length, opened = useRef(false);
   useLayoutEffect(() => { if (!list.current) return; if (!opened.current) { opened.current = true; pin(false); return; } requestAnimationFrame(() => pin(true)); }, [lastMe, thread]);
@@ -691,13 +700,13 @@ export function MChat({ seed, onMenu, onNew, framed }) {
   const listEvents = {
     onScroll: check,
     onTouchStart: (e) => { drag.current = e.touches[0].clientY; },
-    onTouchMove: (e) => { if (drag.current == null) return; if (Math.abs(e.touches[0].clientY - drag.current) > 8) { pinned.current = false; drag.current = null; const a = document.activeElement; if (a && a.tagName === "TEXTAREA") a.blur(); } },
-    onWheel: () => { pinned.current = false; },
+    onTouchMove: (e) => { if (drag.current == null) return; if (Math.abs(e.touches[0].clientY - drag.current) > 8) { pinned.current = false; cancelAnimationFrame(glideRaf.current); glideRaf.current = 0; drag.current = null; const a = document.activeElement; if (a && (a.isContentEditable || a.tagName === "TEXTAREA")) a.blur(); } },
+    onWheel: () => { pinned.current = false; cancelAnimationFrame(glideRaf.current); glideRaf.current = 0; },
   };
   const toLatest = () => { const el = list.current, sp = spacer.current; if (!el || !sp) return; el.scrollTo({ top: Math.max(0, sp.offsetTop - el.clientHeight + 140), behavior: "smooth" }); };
   useEffect(() => { if (!msgs.length) return; chat.msgs = msgs; if (!chat.title) chat.title = (msgs.find((m) => m.me) || {}).t; saveChat(chat); }, [msgs]);
   const field = useRef(null);
-  useEffect(() => { if (seed && seed.focus) setTimeout(() => { const t = document.querySelector(".nmc-bar textarea"); t && t.focus(); }, 380); }, []);
+  useEffect(() => { if (seed && seed.focus) setTimeout(() => { const t = document.querySelector(".nmc-bar .ed"); t && t.focus(); }, 380); }, []);
   const smRef = useRef(null), pending = useRef(null);
   const stop = () => { const id = pending.current; pending.current = null; setBusy(false); if (id != null) setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, t: "Stopped.", stopped: true }]); };
   useEffect(() => { let on = true; try { window.claude && window.claude.use && window.claude.use("sample").then((sm) => { if (on) smRef.current = sm; }).catch(() => {}); } catch (e) {} return () => { on = false; }; }, []);
@@ -713,7 +722,7 @@ export function MChat({ seed, onMenu, onNew, framed }) {
     // desktop's answering (chat.jsx): the script answers what it knows, with its chart (every kind, not just the phone's
     // three). What it doesn't know, a chart already on screen, or a question about something you were looking at goes to
     // Claude with North's own numbers (liveAnswer: the same prompt and charts desktop uses). Without Claude, the script's best
-    const p0 = plain(q0), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
+    const p0 = plain(q0) || (/^\s*who\b/i.test(q0) && !about ? (localAnswer(q0) || {}).text : null), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
     const repeat = !!(a && a.card && msgs.some((m) => m.card === a.card)), sm = smRef.current;
     const goLive = !!sm && !p0 && (fell || repeat || !!about);
     const id = ++SEQ, t0 = Date.now(); pending.current = id;
@@ -731,7 +740,18 @@ export function MChat({ seed, onMenu, onNew, framed }) {
       land({ t: reply || p0 || (a && a.text) || "Here's where it stands." }, 1200); return; }
     const scripted = !p0 && !fell && a && a.card && !repeat;
     setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, working: scripted ? a.steps || ["Pulling the numbers"] : ["Reading what’s moving"] }]);
-    land(scripted ? { t: a.text, k, card: a.card } : { t: p0 || (fell ? "I didn’t follow that one. I can show you why Outbound is behind, the path to $40M, or where Sales’ gap sits." : (a && a.text) || "Here's where things stand.") }, scripted ? 2200 : 1200);
+    // not a question the script knows, and no Claude to ask: the closest thing North does know, with its chart when there is one
+    // a call waiting on you, named by its person or by two of its own words (stems of 4+ letters, common words left out)
+    const decHit = !scripted && !p0 && (fell || repeat) ? (() => { const COMMON = /^(what|when|where|which|with|would|could|should|about|have|this|that|there|their|they|doing|going|does|been|make|need|want|tell|show|know|think|good|well|much|many|more|most|some|thing|things|today|right|really)$/;
+      const ws = (q0.toLowerCase().match(/[a-z]{4,}/g) || []).filter((w) => !COMMON.test(w)).map((w) => w.replace(/(ing|ed|es|s)$/, "")).filter((w) => w.length >= 3); if (!ws.length) return null;
+      const sc = (m) => { const title = m.t.toLowerCase(), t = `${m.sit || ""} ${m.opts.map((o) => o.l).join(" ")}`.toLowerCase(), who = nameOf(m.who).toLowerCase();
+        return ws.filter((w) => title.includes(w)).length * 2 + ws.filter((w) => t.includes(w)).length + (ws.some((w) => who.startsWith(w)) ? 2 : 0); };
+      const best = DECISIONS().map((m) => [sc(m), m]).sort((x, y) => y[0] - x[0])[0]; return best && best[0] >= 2 ? best[1] : null; })() : null;
+    if (decHit) { setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, working: ["Reading what’s waiting on you"] }]);
+      const rec = decHit.opts.find((o) => o.rec) || decHit.opts[0];
+      land({ t: `${decHit.t}. ${(decHit.sit || "").split(/(?<=\.)\s/)[0]} ${nameOf(decHit.who)} recommends: ${rec.l.charAt(0).toLowerCase() + rec.l.slice(1)}. It’s waiting on your call.`, openDec: decHit.k, decWho: nameOf(decHit.who) }, 1400); return; }
+    const la = !scripted && !p0 && (fell || repeat) ? localAnswer(q0) : null, lk = la && la.key && la.card && !msgs.some((m) => m.card === la.card) ? la.key : null;
+    land(scripted ? { t: a.text, k, card: a.card } : la ? { t: la.text, k: lk, card: lk ? la.card : null } : { t: p0 || (fell ? "That one isn’t in what I can see yet. Try me on revenue, the plan, Sales, renewals, hiring or a customer, and I’ll pull the numbers." : (a && a.text) || "Here's where things stand.") }, scripted || lk ? 2200 : 1200);
   };
   // a decision tapped in the stack: it opens in the thread, after a line saying which one you picked
   const take = (m, ag) => { const id = ++SEQ;
