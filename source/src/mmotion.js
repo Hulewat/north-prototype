@@ -9,7 +9,7 @@ export const EASE_OPEN = [0.32, 0.72, 0, 1];
 export const tOpen = () => ({ duration: T.open, ease: EASE_OPEN });
 export const tClose = () => ({ duration: T.close, ease: EASE_OPEN });
 export const tContent = () => ({ duration: 0.3, ease: [0.22, 1, 0.36, 1] });
-export const ITEM = { hidden: { opacity: 0, y: 6, filter: "blur(3px)" }, show: { opacity: 1, y: 0, filter: "blur(0px)" } };
+export const ITEM = { hidden: { opacity: 0, y: 10, filter: "blur(3px)" }, show: { opacity: 1, y: 0, filter: "blur(0px)" } };
 export const LIST = () => ({ hidden: {}, show: { transition: { delayChildren: T.contentDelay, staggerChildren: T.stagger } }, gone: { opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } } }); // leaving: together, quick but seen (0.1 read as a pop on a page of text)
 // where a tile or card sits, and where its name and number sit inside it, in the phone's own coordinates
 const typeOf = (el, box) => { if (!el) return null; const r = el.getBoundingClientRect(), cs = getComputedStyle(el);

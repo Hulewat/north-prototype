@@ -129,7 +129,7 @@ function Lenses({ m, onAsk }) {
         <TileChart m={m} lens={lens} /><LensKey m={m} lens={lens} /></motion.div>
     </AnimatePresence></div>);
 }
-const tContentT = { duration: 0.3, ease: [0.22, 1, 0.36, 1] };
+const tContentT = { duration: 0.42, ease: [0.22, 1, 0.36, 1] };
 function Detail({ d, onClose, onAsk, onDecision }) {
   const x = d.x, kind = d.kind;
   let bar = kind === "goal" ? { f: x.f, mark: x.mark, fill: x.barFill || NAVY } : kind === "metric" ? { f: x.f, mark: x.mark, fill: x.fill } : x.pct != null ? { f: x.pct / 100, mark: null, fill: x.pct < 60 ? "#b1042f" : NAVY } : null;
@@ -148,7 +148,7 @@ function Detail({ d, onClose, onAsk, onDecision }) {
     return `${lead.trim()} ${use}`.trim(); };
   // desktop's open (MetricTile): the box grows from the tile; the tile's name and number are the same words growing into
   // place; the tile's own face (its foot, its bar) lets go in the first beat; the rest arrives row by row. Closing reverses it
-  const f = d.from, W = f ? f.W : 393, H = f ? f.H : 852, carry = f && f.lab && f.val && kind !== "board";
+  const f = d.from, W = f ? f.W : 393, H = f ? f.H : 852, carry = false; // one language: the page cascades in, name and number first
   const box0 = f ? { top: f.t, left: f.l, width: f.w, height: f.h, borderRadius: 8, opacity: 1, boxShadow: "inset 0 0 0 1px #ededed" } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
   const head0 = carry && { marginTop: f.lab.t - 76, marginLeft: f.lab.l - 20 }, lab0 = carry && { fontSize: f.lab.fs, lineHeight: f.lab.lh, color: f.lab.color };
   const val0 = carry && { fontSize: f.val.fs, lineHeight: f.val.lh, marginTop: f.val.t - f.lab.t - parseFloat(f.lab.lh) };

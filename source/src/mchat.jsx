@@ -338,11 +338,11 @@ const FULL = {
 };
 // a chart card opening full screen, on desktop's open: the box grows from the card, the card's title is the same words growing
 // into the page title, the card's face lets go in the first beat, and the page's rows arrive one after another
-const tC = { duration: 0.3, ease: [0.22, 1, 0.36, 1] };
+const tC = { duration: 0.42, ease: [0.22, 1, 0.36, 1] };
 export function Full({ k, c, onAsk, onClose, from }) {
   const m = c.more || {}, f = FULL[k] || { rowsTitle: "Behind it", val: m.cols ? m.cols.length - 1 : 1 };
   useEffect(() => { const e = (ev) => { if (ev.key === "Escape") onClose(); }; addEventListener("keydown", e); return () => removeEventListener("keydown", e); }, []);
-  const F = from, W = F ? F.W : 393, H = F ? F.H : 852, carry = F && F.lab;
+  const F = from, W = F ? F.W : 393, H = F ? F.H : 852, carry = false; // one language: nothing travels on its own; the page cascades in, headline first
   const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: "inset 0 0 0 1px #ededed" } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
   const head0 = carry && { marginTop: F.lab.t - 76, marginLeft: F.lab.l - 20, fontSize: F.lab.fs, lineHeight: F.lab.lh };
   const title = (
@@ -355,7 +355,7 @@ export function Full({ k, c, onAsk, onClose, from }) {
         initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: T.open * 0.4, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6, ease: [0, 0, 0.6, 1] } }} />}
       <div className="nmc-full" style={{ width: W, height: H }}>
         <div className="nmc-full-s">
-          {k === "arr" ? <>{title}<motion.div variants={LIST()} initial="hidden" animate="show" exit="gone"><motion.div variants={ITEM} transition={tC}><ArrBody head={<></>} onAsk={ask} /></motion.div></motion.div></> : <>
+          {k === "arr" ? <motion.div variants={LIST()} initial="hidden" animate="show" exit="gone">{title}<motion.div variants={ITEM} transition={tC}><ArrBody head={<></>} onAsk={ask} /></motion.div></motion.div> : <>
             {carry && title}
             <motion.div variants={LIST()} initial="hidden" animate="show" exit="gone">
               {!carry && title}
@@ -469,7 +469,7 @@ function Decision({ m, onAsk }) {
 // and what it costs, each with its own button (the recommended one is marked, with whose read it is). Choose and it says
 // who does what next, with Undo. Not now sits above the chat bar, which is about this call. It opens out of the card it was
 // (desktop's open: the box grows, the call's own words carry into the title, the rest rises in)
-const tCD = { duration: 0.3, ease: [0.22, 1, 0.36, 1] };
+const tCD = { duration: 0.42, ease: [0.22, 1, 0.36, 1] };
 export function DecisionPage({ k, from, onClose, onAsk }) {
   const m = DECISIONS().find((x) => x.k === k), done = useDone();
   useEffect(() => { const e = (ev) => ev.key === "Escape" && onClose(); addEventListener("keydown", e); return () => removeEventListener("keydown", e); }, []);
@@ -477,7 +477,7 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
   const chosen = done.did[m.k], aside = done.aside[m.k], oc = chosen && (m.opts.find((x) => x.done === chosen) || m.opts.find((x) => x.rec) || m.opts[0]);
   const pick = (x) => { DONE.did[m.k] = x.done || `${nameOf(x.to)} has it`; DONE.on.forEach((f) => f()); };
   const undo = () => { delete DONE.did[m.k]; delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); };
-  const F = from, W = F ? F.W : 393, H = F ? F.H : 852, carry = F && F.lab;
+  const F = from, W = F ? F.W : 393, H = F ? F.H : 852, carry = false; // one language: nothing travels on its own; the page cascades in, headline first
   const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: "inset 0 0 0 1px #ededed" } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
   // the card's face, call and stake are one block that travels and grows into the page's header (same arrangement, bigger)
   const head0 = carry && { marginTop: F.lab.t - 104, marginLeft: F.lab.l - 20 }, t0 = carry && F.val && { fontSize: F.val.fs, lineHeight: F.val.lh };
@@ -488,13 +488,12 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
         initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: 0.15, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6, ease: [0, 0, 0.6, 1] } }} />}
       <div className="nmc-full" style={{ width: W, height: H }}>
         <div className="nmc-full-s ndp-s">
-          <motion.p className="ndp-who" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay } }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>{nameOf(m.who)} wants your call · {m.goal}</motion.p>
-          <motion.div className="ndp-head" initial={head0 || { opacity: 0 }} animate={{ marginTop: 0, marginLeft: 0, opacity: 1, transition: tOpen() }} exit={{ ...(head0 || { opacity: 0 }), transition: tClose() }}>
-            <PFace id={m.who} size={22} />
-            <span><motion.b initial={t0 || false} animate={{ fontSize: 22, lineHeight: "28px", transition: tOpen() }} exit={{ ...(t0 || {}), transition: tClose() }}>{m.t}</motion.b>
-              <small>{m.stake.replace(/ \(sample\)/, "")}</small></span>
-          </motion.div>
           <motion.div variants={LIST()} initial="hidden" animate="show" exit="gone">
+            <motion.p className="ndp-who" variants={ITEM} transition={tCD}>{nameOf(m.who)} wants your call · {m.goal}</motion.p>
+            <motion.div className="ndp-head" variants={ITEM} transition={tCD}>
+              <PFace id={m.who} size={22} />
+              <span><b>{m.t}</b><small>{m.stake.replace(/ \(sample\)/, "")}</small></span>
+            </motion.div>
             <motion.p className="ndp-sit" variants={ITEM} transition={tCD}>{m.sit}</motion.p>
             {m.facts && <dl className="mhd-parts ndp-facts">{m.facts.map(([l, v]) => <motion.div key={l} variants={ITEM} transition={tCD}><dt>{l}</dt><dd>{v}</dd></motion.div>)}</dl>}
             <AnimatePresence initial={false}>
