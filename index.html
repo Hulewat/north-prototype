@@ -8428,6 +8428,11 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .oc-ag.is-on, .oc-lead.is-on { position: relative; z-index: 7; }
 .oc-an, .oc-ln { transition: opacity .2s; }
 .oc-ag.is-on .oc-an, .oc-lead.is-on .oc-ln { opacity: 0; }
+/* org chart hover, round 5: glass. Mostly clear white over a faint hint of the department (12%), blurring what's under it,
+   a white sheen at the top and a hairline highlight, as the department holders have it */
+.oc-open { background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,0) 60%), color-mix(in srgb, color-mix(in srgb, var(--tint) 12%, #fff) 72%, transparent) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(1.3); backdrop-filter: blur(10px) saturate(1.3);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.8); }
 
 /* Agents, inside North */
 @keyframes ty-b { to { visibility: hidden; } }
