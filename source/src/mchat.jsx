@@ -87,7 +87,7 @@ function ReplyBar({ value, setValue, onSend, placeholder, phs, onFocus, onBlur, 
   const [inField, setInField] = useState(false), [pi, setPi] = useState(0);
   const P = phs && phs.length ? phs : [placeholder];
   useEffect(() => { setPi(0); }, [P[0]]);
-  useEffect(() => { if (inField || value || P.length < 2 || REDUCED_M) return; const t = setInterval(() => setPi((i) => (i + 1) % P.length), ROLL_MS); return () => clearInterval(t); }, [inField, value, P.length]);
+  // the hint holds still: one line for where you are, never rolling
   const at = (value.match(/(?:^|\s)@(\w*)$/) || [])[1], atList = at == null ? [] : AGENT_IDS.filter((id) => id.startsWith(at.toLowerCase()));
   const pickAt = (id) => { setValue(value.replace(/@(\w*)$/, `@${AGENTS[id].n} `)); const e = ref.current; if (e && document.activeElement !== e) e.focus({ preventScroll: true }); };
   const [voice, setVoice] = useState(false), [heard, setHeard] = useState(""), v = useRef({});

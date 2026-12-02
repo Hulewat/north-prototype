@@ -34,18 +34,19 @@ const GOAL_Q = { "goal-arr": "Can we still get to $40M?", "goal-felix": "How is 
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 const DEMO_SAY = "Why is Outbound behind?"; // with no microphone (the prototype in a desktop browser) it hears this, word by word
 // what the empty bar offers, in turn: the open question first, then the things North can do for you right now
-const HINTS = ["Ask North anything…", "Why is Outbound behind pace?", "What needs me today?", "Simulate a path to $40M"];
+const HINT = "Ask North anything…"; // one hint, held still
 function NorthAsk({ onAsk }) {
   // One surface: the button IS the bar. t runs 0 (the 64px circle) → 1 (the full Reply bar); everything reads t, so it's one
   // move on one curve, and closing is the same move backwards (it can turn round mid-way, nothing snaps or pops).
-  const [mode, setMode] = useState("btn"), [txt, setTxt] = useState(""), [heard, setHeard] = useState(""), [hi, setHi] = useState(0), [W, setW] = useState(353), [grow, setGrow] = useState(0);
+  const [mode, setMode] = useState("btn"), [txt, setTxt] = useState(""), [heard, setHeard] = useState(""), [W, setW] = useState(353), [grow, setGrow] = useState(0);
   const hold = useRef(null), held = useRef(false), rec = useRef(null), demo = useRef(null), field = useRef(null), heardRef = useRef(""), box = useRef(null), run = useRef(null);
   const t = useMotionValue(0), press = useMotionValue(1);
   const EASE_M = [0.32, 0.72, 0, 1];
   useLayoutEffect(() => { if (box.current) setW(box.current.offsetWidth); }, []);
   const go = (to, ms, done) => { run.current && run.current.stop(); run.current = animate(t, to, { duration: ms / 1000, ease: EASE_M, onComplete: done }); };
-  const show = (m) => { setMode(m); go(1, T.nbOpen); if (m === "bar") setTimeout(() => field.current && field.current.focus({ preventScroll: true }), T.nbOpen * 0.5); };
-  const close = () => { field.current && field.current.blur(); go(0, T.nbClose, () => { setMode("btn"); setTxt(""); setHeard(""); setHi(0); setGrow(0); }); };
+  // the field is already there (invisible, inside the circle), so the tap itself focuses it and iOS raises the keyboard with the open
+  const show = (m) => { setMode(m); go(1, T.nbOpen); if (m === "bar" && field.current) field.current.focus({ preventScroll: true }); };
+  const close = () => { field.current && field.current.blur(); go(0, T.nbClose, () => { setMode("btn"); setTxt(""); setHeard(""); setGrow(0); }); };
   // what each part does as t runs (smooth windows inside the one clock, so parts overlap rather than queue)
   const win = (v, a, b) => { const x = Math.min(1, Math.max(0, (v - a) / (b - a))); return x * x * (3 - 2 * x); };
   const half = W / 2, travel = half - 26; // the mark goes from the centre to where the voice button sits (8px in, 36 wide)
@@ -76,7 +77,6 @@ function NorthAsk({ onAsk }) {
   useEffect(() => { const f = (e) => { if (e.detail === "bar" && mode === "btn") show("bar");
       if (e.detail === "voice" && mode === "btn") { listen(); held.current = false; setTimeout(() => { stop(); close(); }, 2600); } };
     addEventListener("north-m:run", f); return () => removeEventListener("north-m:run", f); }, [mode]);
-  useEffect(() => { if (mode !== "bar" || txt) return; const id = setInterval(() => setHi((h) => h + 1), 2600); return () => clearInterval(id); }, [mode, txt]);
   // the field grows upward line by line, like the Reply bar
   useLayoutEffect(() => { const el = field.current; if (!el) return; setGrow(Math.max(0, Math.min(132, el.offsetHeight) - 22)); }, [txt, mode]);
   const send = () => { const x = txt.trim(); if (x) onAsk(x); };
@@ -87,13 +87,12 @@ function NorthAsk({ onAsk }) {
     <motion.i className="mhm-veil" style={{ opacity: veil, pointerEvents: mode === "btn" ? "none" : "auto" }} onClick={() => { if (mode === "bar" && !has) close(); }} />
     <motion.div ref={box} className={`mhm-orb${mode !== "btn" ? " is-open" : ""}`} style={{ scale: press, filter: shadow, height: 64 + grow }}>
       <motion.div className="mhm-orb-s" style={{ clipPath: clip }} role={mode === "btn" ? "button" : undefined} aria-label={mode === "btn" ? "Ask North · hold to talk" : undefined} tabIndex={mode === "btn" ? 0 : -1}
-        onPointerDown={down} onPointerUp={up} onPointerLeave={leave} onContextMenu={(e) => e.preventDefault()} onKeyDown={(e) => { if (mode === "btn" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show("bar"); } }}>
+        onPointerDown={down} onPointerUp={up} onPointerLeave={leave} onTouchEnd={() => { const f = field.current; if (f && !held.current && document.activeElement !== f && t.get() < 0.5) f.focus({ preventScroll: true }); }} onContextMenu={(e) => e.preventDefault()} onKeyDown={(e) => { if (mode === "btn" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show("bar"); } }}>
         <motion.i className="mhm-orb-g" style={{ opacity: sheen }} />
-        {mode === "bar" && <div role="group">
+        {mode !== "voice" && <div role="group" style={{ pointerEvents: mode === "bar" ? "auto" : "none" }}>
           <MotionEditable ref={field} className="mhm-orb-ed" value={txt} onChange={setTxt} onEnter={send} placeholder="Ask North anything…" style={{ opacity: inO }}
             onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); close(); } }} />
-          {!txt && <motion.span className="mhm-orb-hint" aria-hidden="true" style={{ opacity: inO, x: inX, filter: inB }}><AnimatePresence initial={false}>
-            <motion.span key={hi} initial={{ y: 22, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -22, opacity: 0 }} transition={{ duration: 0.5, ease: EASE_M }}>{HINTS[hi % HINTS.length]}</motion.span></AnimatePresence></motion.span>}
+          {!txt && <motion.span className="mhm-orb-hint" aria-hidden="true" style={{ opacity: inO, x: inX, filter: inB }}><span>{HINT}</span></motion.span>}
           <motion.button type="button" className="mhm-orb-add" aria-label="Add a file" style={{ opacity: addO, x: addX }}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></motion.button>
         </div>}
         {mode === "voice" && <motion.span className="mhm-orb-heard" style={{ opacity: inO, x: inX, filter: inB }}>{heard ? heard.split(" ").map((w, i) => <span key={i} className="mhm-w">{w}&nbsp;</span>) : <em>Listening…</em>}</motion.span>}
