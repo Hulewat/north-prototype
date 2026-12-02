@@ -653,6 +653,9 @@ const FROM = Object.fromEntries(MEETINGS.flatMap((m) => [...(m.weeks[0].confirm 
 // calendar first. Without a header passed in it keeps its own title (Your Day) and its own short list of what needs you
 export function MeetingsPage({ M, head = null, ip = false } = {}) {
   const [k, setK] = useState(MEETINGS[0].k), m = MEETINGS.find((x) => x.k === k), [mode, setMode] = useState("cal"); // the page opens on the calendar; List is one click away
+  // the view the page is laid out for: it changes with the new view's arrival, not the click, so the old one never fades out
+  // wearing the new one's layout (that was the stutter)
+  const [shown, setShown] = useState(mode);
   const c = useCal(), cRef = useRef(c); c.M = M; cRef.current = c;
   // say a day or a meeting (hold ⌃) or type it (K) anywhere on this page: the calendar brings it up
   useEffect(() => { const f = (raw) => { const r = findInCalendar(raw); if (!r) return null; setMode("cal"); applyFind(cRef.current, r); return r.line; };
@@ -666,21 +669,22 @@ export function MeetingsPage({ M, head = null, ip = false } = {}) {
     <div className={`ch dhp mg${head ? " is-day" : ""}`}>
       {!head && <header ref={headRef} className="dhp-head"><div className="hello"><h1>Your Day</h1></div><p className="dhp-lead">What each meeting was about, what’s happened since, and what’s next.</p>
         <div className="nd-wrap mg-nd"><NeedsYou bare only={MINE} from={FROM} /></div></header>}
-      <div className={`mg-grid${mode === "cal" ? " is-cal" : ""}`}>
+      <div className={`mg-grid${shown === "cal" ? " is-cal" : ""}`}>
         <div className="mg-left">
           <Seg2 v={mode} set={(v) => { // a meeting open in the calendar: List opens on that same meeting; the calendar leaves whole and comes back closed
             if (v === "list" && c.open) setK(c.open.m.k); if (v === "cal") c.setOpen(null); setMode(v); }} opts={[["list", "List"], ["cal", "Calendar"]]} label="Meetings view" />
+          {/* the left column and the main swap on one clock: both fade out together (0.12s), both fade in together, in place */}
           <AnimatePresence mode="wait" initial={false}>
-            <motion.div key={mode} className="mg-left-b" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+            <motion.div key={mode} className="mg-left-b" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12, ease: "linear" } }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}>
               {mode === "list" ? <List k={k} setK={setK} /> : <Kinds c={c} />}
             </motion.div>
           </AnimatePresence>
         </div>
-        <AnimatePresence mode="wait" initial={false}>
+        <AnimatePresence mode="wait" initial={false} onExitComplete={() => setShown(mode)}>
           {mode === "list"
-            ? <motion.div key={"l" + k} className="mg-main" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.2 }}>
+            ? <motion.div key={"l" + k} className="mg-main" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12, ease: "linear" } }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}>
                 <Recap m={m} /></motion.div>
-            : <motion.div key="cal" className="mg-main" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.16 } }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
+            : <motion.div key="cal" className="mg-main" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12, ease: "linear" } }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}>
                 <CalCard c={c} /></motion.div>}
         </AnimatePresence>
       </div>

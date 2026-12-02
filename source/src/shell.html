@@ -8439,5 +8439,9 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .mg-grid:not(.is-cal) .mg-rc-h { transition: padding .35s cubic-bezier(.22,1,.36,1), box-shadow .35s, background-color .25s !important; }
 /* Company Health's filters sit at the right of the bar's line, so their copy in the top bar sits at its right too */
 .ch-dock { justify-content: flex-end !important; }
+/* switching pages: the item you left lets go at once (its colour and its highlight), only the one you picked eases in, so two
+   are never lit together */
+.nav-row .nav-label, .nav-row .nav-ico svg { transition: opacity .2s !important; }
+.nav-row:not(.is-active) .nav-active { transition: none !important; }
 </style>
 <div id="root"></div>
