@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { C, toMotion } from "./lib.js";
 import { TipBody } from "./visuals.jsx";
 import { mix } from "./open-charts.jsx";
-import { FSeg, Pick } from "./health.jsx";
+import { Pick } from "./health.jsx";
 import { arrData, SEGS, YEARS, MONTHS, MONTHS_L, OCT_TARGET, MOVE_C } from "./arr-data.js";
 
 const fM = (v) => `$${Math.abs(v).toFixed(2)}M`;
@@ -322,9 +322,9 @@ export function ArrPage({ M, focus, numbers, onBack }) {
       {/* the filters, as Company Health has them: who (segment, team size) on the left, when (the year) beside them */}
       <div className="am-bar am-bar-ch" ref={tblRef}>
         <div className="ch-f-l">
-          <FSeg value={SEG_L[seg]} onChange={(l) => setSeg(Object.keys(SEG_L).find((k) => SEG_L[k] === l))} options={Object.values(SEG_L)} M={M} id="am-seg" />
-          <Pick label="Team size" value="Any" />
+          <Drop value={seg} onPick={setSeg} options={segOpts} label="Segment" />
           <Drop value={year} onPick={setYear} options={yearOpts} label="Year" />
+          <Pick label="Team size" value="Any" />
         </div>
         <span className="am-bar-st">{statusFor(d)} · sample data</span>
       </div>
