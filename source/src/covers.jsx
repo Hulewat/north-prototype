@@ -123,6 +123,9 @@ export function CoverArt({ k, className, crop, frame }) { const Art = BY_FILE[k]
   return <svg className={className} viewBox={frame ? "-32.6 47 825.1 464.1" : crop ? `0 130 ${W} ${H - 130}` : `0 0 ${W} ${H}`} preserveAspectRatio={frame ? "xMidYMid meet" : "xMidYMax meet"} aria-hidden="true"><Art t={0} /></svg>; }
 const ART = { "d-portal": Pulse, "d-saastr": Dial, "d-workshop": Morning, "d-board": Slides, "d-video": Track, "d-pipeline": Dials, "d-ret": Hold };
 
+// the cover art alone (no title, no breakdown): still at rest, playing when live. The phone's board tiles and opened view use it
+export function DocArt({ id, live, className }) { const t = useClock(!!live), Art = ART[id] || Pulse;
+  return <svg className={className} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax meet" aria-hidden="true"><Art t={t} /></svg>; }
 export function DocCover({ it }) {
   const [hv, setHv] = useState(false), t = useClock(hv), Art = ART[it.id] || Pulse;
   const open = (e) => (it.site ? window.open(it.site, "_blank", "noopener") : showFile(it.k, e.currentTarget, { full: true }));

@@ -7172,15 +7172,52 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-list small.is-need { color: #b1042f; font-weight: 500; }
 .mhd-face { flex: none; width: 24px; height: 24px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #6d4fc2; color: #fff; font-size: 12px; font-weight: 600; }
 .mhd-face img { width: 100%; height: 100%; object-fit: cover; } .mhd-face i { font-style: normal; }
-.mhm-board { display: flex; flex-direction: column; margin: 0 -20px; border-top: 1px solid var(--line); }
-.mhm-brow { min-height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 20px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
-.mhm-brow:active { background: rgba(9,53,85,.04); }
-.mhm-brow span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.mhm-brow span.r { flex: none; align-items: flex-end; }
-.mhm-brow b { font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mhm-brow span.r b { font-weight: 600; }
-.mhm-brow small { font-size: 12px; line-height: 16px; color: #8a8a8a; }
-.mhm-brow small.is-low { color: #b1042f; }
+/* the board: each thing as itself, side by side, swipe along (the next one peeks so it reads as a row) */
+.mhm-board { display: flex; gap: 10px; margin: 0 -20px; padding: 2px 20px 4px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.mhm-board::-webkit-scrollbar { display: none; }
+.mhm-btile { flex: none; width: 272px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; padding: 0; border: 0; background: none; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
+.mhm-bsurf { display: block; padding: 1px; border-radius: 8px; background: var(--shell); }
+.mhm-bart { display: block; height: 157px; border-radius: 7px; overflow: hidden; background: var(--paper); }
+.mhm-bart svg { display: block; width: 100%; height: 100%; }
+.mhm-btile:active .mhm-bart { opacity: .9; }
+.mhm-bchart { height: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 16px; }
+.mhm-bchart > b { font-size: 40px; line-height: 44px; font-weight: 400; letter-spacing: -.03em; color: var(--navy); }
+.mhm-bchart > b.is-low { color: #b1042f; }
+.mhm-bticks { position: relative; display: flex; gap: 3px; height: 28px; }
+.mhm-bticks i { flex: 1; border-radius: 1px; background: var(--paper); box-shadow: inset 0 0 0 .5px var(--line); }
+.mhm-bticks i.is-on { box-shadow: none; }
+.mhm-bticks em { position: absolute; right: -4px; top: -4px; bottom: -4px; width: 1.5px; border-radius: 1px; background: var(--coral, #ff725c); }
+.mhm-bchart small { font-size: 12px; line-height: 16px; color: var(--grey); }
+.mhm-bmeta { display: flex; flex-direction: column; gap: 2px; padding: 0 2px; min-width: 0; }
+.mhm-bmeta b { font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mhm-bmeta small { font-size: 13px; line-height: 18px; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mhm-bmeta em { font-style: normal; color: #b1042f; font-weight: 500; } .mhm-bmeta em.is-ok { color: #1e7a4c; }
+/* an opened document: the thing itself, playing, then what's left on it */
+.mhd-art { margin: 20px 0 0; padding: 1px; border-radius: 8px; background: var(--shell); }
+.mhd-art svg { display: block; width: 100%; aspect-ratio: 760 / 440; height: auto; border-radius: 7px; background: var(--paper); }
+.mhd-parts { margin: 24px -20px 0; border-top: 1px solid var(--line); }
+.mhd-parts > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 13px 20px; border-bottom: 1px solid var(--line); }
+.mhd-parts dt { flex: none; font-size: 13px; line-height: 18px; color: var(--grey); }
+.mhd-parts dd { margin: 0; min-width: 0; text-align: right; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.mhd-parts dd.is-need { color: #b1042f; } .mhd-parts dd.is-ok { color: #1e7a4c; }
+.mhd-dots { display: inline-flex; gap: 4px; } .mhd-dots b { width: 8px; height: 8px; border-radius: 2px; background: #7a5cd0; }
+.mhd-dots b.is-n { background: #c9bdf0; } .mhd-dots b.is-o { background: var(--paper); box-shadow: inset 0 0 0 .5px #cfcac4; }
+/* an opened view's foot is the chat: its next move as a chip, the Reply bar where it always sits */
+.nmc-askfoot { padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 16px); background: var(--paper); }
+.is-framed .nmc-askfoot { padding-bottom: 34px; }
+.nmc-chiprow { display: flex; height: 34px; margin-bottom: 10px; }
+.nmc-chip { height: 34px; box-sizing: border-box; display: inline-flex; align-items: center; gap: 7px; padding: 0 14px; border: 0; border-radius: 17px; background: #fff; box-shadow: inset 0 0 0 .5px #d3d3d3; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); cursor: pointer; white-space: nowrap; }
+.nmc-chip:active { background: #f6f4f2; }
+.nmc-chip.is-done { padding: 0 2px; background: none; box-shadow: none; cursor: default; }
+.nmc-chip.is-done .nmc-link { margin-left: 6px; }
+/* what you can do with the view sits up top, beside the close */
+.nmc-vacts { position: absolute; z-index: 3; top: 24px; right: 47px; display: flex; gap: 2px; }
+.nmc-vacts button { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.nmc-vacts button:active { background: rgba(9,53,85,.06); }
+/* what a question from an opened view was about, over the question */
+.nmc-you { flex-direction: column; align-items: flex-end; gap: 4px; }
+.nmc-about { max-width: 82%; font-size: 12px; line-height: 16px; color: var(--grey); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nmc-about::before { content: "↳ "; }
 
 /* ARR movement (Figma 176:958): title 17/22, number 34/40, plot 18 below the number, the legend under it */
 .mhm-arr .nmc-head h4 { font-size: 17px; line-height: 22px; }
@@ -7196,20 +7233,48 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-arr .nmc-surf { padding-bottom: 18px; }
 
 /* the North button opening in place: the bar it becomes, and listening */
-.mhm-veil { position: absolute; inset: 0; z-index: 29; background: rgba(254,251,249,0); transition: background-color .2s; }
-.mhm-veil.is-on { background: rgba(254,251,249,.55); }
-/* the bar is uncovered from the button's circle outwards: same place as the Reply bar, nothing scales (200ms, the app's ease) */
-.mhm-askbar { clip-path: inset(0 calc(50% - 26px) round 26px); transition: clip-path .2s cubic-bezier(.32,.72,0,1); }
-.mhm-askbar.is-open { clip-path: inset(0 0 round 6px); }
-.mhm-askbar > * { opacity: 0; transition: opacity .12s; } .mhm-askbar.is-open > * { opacity: 1; transition: opacity .14s .08s; }
-.mhm-north { transition: opacity .14s, transform .2s cubic-bezier(.32,.72,0,1); } .mhm-north.is-away { opacity: 0; transform: scale(.86); pointer-events: none; }
-.mhm-askbar { position: absolute; z-index: 31; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+.mhm-veil { position: absolute; inset: 0; z-index: 29; background: rgba(254,251,249,0); transition: background-color .3s cubic-bezier(.4,0,.2,1) .06s; }
+.mhm-veil.is-on { background: rgba(254,251,249,.6); transition: background-color .4s cubic-bezier(.16,1,.3,1); }
+/* The North button opening into the bar, in three beats. 1 · the button hands off: it settles to the bar's height on the bar's
+   centre (scale .81, 6px down) as its mark turns away, so the circle you tapped IS the start of the bar. 2 · the bar opens from
+   that circle outwards to both edges: a clip, so nothing inside it ever stretches; fast off the mark, long soft landing
+   (460ms, expo out), corners easing from round to the Reply bar's 6. 3 · what's in it arrives as the edges pass: the voice
+   button pops in at the right, the + turns in beside it, and the hint slides in from the left out of a blur, then keeps
+   offering things to ask. Closing is the same in reverse and quicker: contents go first (100ms), the bar folds back to the
+   circle (300ms), and the mark turns back in. */
+.mhm-askbar { position: absolute; z-index: 31; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  clip-path: inset(0 calc(50% - 26px) round 26px); transition: clip-path .3s cubic-bezier(.4,0,.2,1) .06s; }
+.mhm-askbar.is-open { clip-path: inset(0 0 round 6px); transition: clip-path .46s cubic-bezier(.16,1,.3,1) .05s; }
 .is-framed .mhm-askbar { bottom: 34px; }
-.mhm-askbar.is-voice { height: 52px; align-items: center; justify-content: space-between; padding: 0 12px 0 19px; }
+.mhm-askbar textarea { position: relative; z-index: 1; }
+.mhm-askbar textarea::placeholder { color: transparent; }
+/* beat 3 — every piece starts hidden; leaving is quick and together, arriving is staggered */
+.mhm-hint, .mhm-heard { opacity: 0; transform: translateX(-12px); filter: blur(4px); transition: opacity .1s, transform .14s, filter .1s; }
+.mhm-askbar .nmc-bar-go, .mhm-wave { opacity: 0; transform: scale(.4); transition: opacity .1s, transform .14s; }
+.mhm-askbar .nmc-bar-add { opacity: 0; transform: rotate(-90deg) scale(.5); transition: opacity .1s, transform .14s; }
+.mhm-askbar.is-open .mhm-hint, .mhm-askbar.is-open .mhm-heard { opacity: 1; transform: none; filter: none;
+  transition: opacity .32s ease .2s, transform .52s cubic-bezier(.16,1,.3,1) .18s, filter .36s ease .2s; }
+.mhm-askbar.is-open .nmc-bar-go, .mhm-askbar.is-open .mhm-wave { opacity: 1; transform: none; transition: opacity .16s ease .22s, transform .42s cubic-bezier(.34,1.42,.64,1) .22s; }
+.mhm-askbar.is-open .nmc-bar-add { opacity: 1; transform: none; transition: opacity .2s ease .3s, transform .48s cubic-bezier(.16,1,.3,1) .28s; }
+/* the hint sits where the placeholder would, and rolls through things to ask while the field is empty */
+.mhm-hint { position: absolute; left: 19px; top: 15px; right: 92px; height: 22px; overflow: hidden; pointer-events: none; font-size: 16px; line-height: 22px; color: var(--grey); white-space: nowrap; }
+.mhm-hint > span { position: absolute; left: 0; top: 0; }
+/* the button: its hand-off (beat 1) and its return */
+.mhm-north { transition: transform .4s cubic-bezier(.16,1,.3,1) .2s, opacity .18s ease .2s, box-shadow .3s ease .2s; }
+.mhm-north svg { transition: transform .46s cubic-bezier(.16,1,.3,1) .24s, opacity .22s ease .24s; }
+.mhm-north.is-press { transform: scale(.93); transition: transform .16s cubic-bezier(.4,0,.2,1); }
+.mhm-north.is-away { transform: translateY(6px) scale(.8125); opacity: 0; pointer-events: none; box-shadow: none;
+  transition: transform .2s cubic-bezier(.4,0,.2,1), opacity .12s ease .12s, box-shadow .14s; }
+.mhm-north.is-away svg { transform: rotate(-75deg) scale(.4); opacity: 0; transition: transform .24s cubic-bezier(.4,0,1,1), opacity .14s; }
+/* listening: the same open; the wave's bars rise one after another, then breathe; each word you say lands on its own */
+.mhm-askbar.is-voice { height: 52px; align-items: center; justify-content: space-between; padding: 0 8px 0 19px; }
 .mhm-heard { min-width: 0; font-size: 16px; line-height: 22px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mhm-heard em { font-style: normal; color: var(--grey); }
+.mhm-heard .mhm-w { display: inline-block; animation: mhmWord .26s cubic-bezier(.16,1,.3,1) both; }
+@keyframes mhmWord { from { opacity: 0; transform: translateY(5px); filter: blur(2px); } }
 .mhm-wave { flex: none; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; gap: 2.4px; border-radius: 50%; background: var(--navy); }
-.mhm-wave i { width: 2px; height: 6px; border-radius: 1px; background: #fff; animation: mhmWave .9s ease-in-out infinite; }
+.mhm-wave i { width: 2px; height: 5px; border-radius: 1px; background: #fff; transform: scaleY(0); }
+.mhm-askbar.is-open .mhm-wave i { transform: none; transition: transform .3s cubic-bezier(.34,1.42,.64,1) calc(.34s + var(--i) * .045s); animation: mhmWave .9s ease-in-out calc(.6s + var(--i) * .11s) infinite; }
 @keyframes mhmWave { 0%, 100% { height: 5px; } 50% { height: 15px; } }
 .mhm-north { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 
@@ -7265,7 +7330,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-answers { display: flex; flex-direction: column; margin: 4px -20px 0; border-top: 1px solid var(--line); }
 .nmc-answer { display: flex; align-items: flex-start; gap: 12px; padding: 14px 20px; border: 0; border-bottom: 1px solid var(--line); background: none; font: inherit; color: var(--navy); text-align: left; cursor: pointer; }
 .nmc-answer:active { background: rgba(9,53,85,.04); }
-.nmc-key { flex: none; width: 20px; height: 20px; margin-top: 1px; display: grid; place-items: center; border-radius: 5px; background: rgba(9,53,85,.06); font-style: normal; font-size: 12px; font-weight: 600; color: var(--navy); }
+.nmc-num { flex: none; width: 20px; height: 20px; margin-top: 1px; display: grid; place-items: center; border-radius: 5px; background: rgba(9,53,85,.06); font-style: normal; font-size: 12px; font-weight: 600; color: var(--navy); }
 .nmc-answer span { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .nmc-answer b { font-size: 15px; line-height: 21px; font-weight: 500; }
 .nmc-answer small { font-size: 13px; line-height: 19px; color: var(--sub); }
@@ -7421,7 +7486,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 /* full screen card (Figma 306:1526): × fixed top right over a 76px fade, chart full width, 2 × 2 numbers, the rows, footer pinned */
 .nmc-full-box { position: absolute; z-index: 50; overflow: hidden; } /* grows out of the card's box and folds back into it */
 .nmc-full { position: absolute; top: 0; left: 0; background: var(--paper); }
-.nmc-full-s { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 76px 20px 150px; scrollbar-width: none; }
+.nmc-full-s { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 76px 20px 170px; scrollbar-width: none; }
 .nmc-full-s::-webkit-scrollbar { display: none; }
 .nmc-full h3 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -.01em; }
 .nmc-full-sub { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--sub); }

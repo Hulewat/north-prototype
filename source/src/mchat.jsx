@@ -18,7 +18,7 @@ import { arrData, MONTHS } from "./arr-data.js";
 const NAVY = "#093555", CORAL = "#ff725c", EASE = [0.22, 1, 0.36, 1];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 // charts build in the way the desktop cards do: one clock per chart, each mark starting a little after the one before it
-function usePlay(ms = 1100, delay = 260) {
+function usePlay(ms = 720, delay = 120) {
   const [p, setP] = useState(0);
   useEffect(() => { let raf, t0; const f = (t) => { if (t0 == null) t0 = t; const v = clamp((t - t0 - delay) / ms); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
   return p;
@@ -111,6 +111,26 @@ function Foot({ k, onAct, className = "nmc-foot" }) {
         <span className="nmc-acts">{["export", "share", "gchat", "watch"].map((a) => <button key={a} type="button" aria-label={{ export: "Export", share: "Share", gchat: "Google Chat", watch: "Watch" }[a]}><Ico k={a} /></button>)}</span>
       </div>);
 }
+
+// an opened view's foot is the chat itself: the Reply bar, already about this thing (what you type opens the chat with it,
+// and the chat knows what it's about). Its one next move sits above the bar as a chip: tap it and it's done, with Undo
+export function AskFoot({ about, act, onAct, onSend }) {
+  const [txt, setTxt] = useState(""), [done, setDone] = useState(false);
+  const short = about.length > 22 ? about.slice(0, 21).replace(/[\s·,:–-]+\S*$/, "") + "…" : about;
+  return (
+    <div className="nmc-full-foot nmc-askfoot">
+      {act && <div className="nmc-chiprow">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {done ? <motion.span key="d" className="nmc-chip is-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE }}>
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg>{act.done || act.l}
+              <button type="button" className="nmc-link" onClick={() => { setDone(false); onAct && onAct(false); }}>Undo</button></motion.span>
+            : <motion.button key="b" type="button" className="nmc-chip" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} onClick={() => { setDone(true); onAct && onAct(true); }}>{act.l}</motion.button>}
+        </AnimatePresence></div>}
+      <ReplyBar value={txt} setValue={setTxt} onSend={(t) => onSend(t)} placeholder={`Ask about ${short}`} />
+    </div>);
+}
+// what you can do with any opened view (export, share, Google Chat, watch): up top beside the close, out of the way of the chat
+export const ViewActs = () => <span className="nmc-vacts">{["export", "share", "gchat", "watch"].map((a) => <button key={a} type="button" aria-label={{ export: "Export", share: "Share", gchat: "Google Chat", watch: "Watch" }[a]}><Ico k={a} /></button>)}</span>;
 
 const Plot = ({ c, onAsk, full }) => c.kind === "viz" && c.viz === "arr" ? <ArrBars c={c} onAsk={onAsk} full={full} /> : c.kind === "trend" ? <Trend c={c} onAsk={onAsk} full={full} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} full={full} /> : <Ring c={c} onAsk={onAsk} />;
 
@@ -229,7 +249,7 @@ function Ring({ c, onAsk }) {
   let acc = 0; const parts = c.parts.map(([l, v, col]) => { const a = Math.round((acc / c.whole) * N); acc += v; return { l, v, col, a, b: Math.round((acc / c.whole) * N) }; });
   const restV = c.whole - parts.reduce((t, q) => t + q.v, 0), restA = parts[parts.length - 1].b;
   const all = [...parts, { l: c.rest ? c.rest[0] : "The rest", v: restV, col: "#f3f1ef", key: "#dedbd7", a: restA, b: N, rest: true }];
-  const [act, setAct] = useState(null), p = usePlay(1200);
+  const [act, setAct] = useState(null), p = usePlay(760);
   const fmt = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(2)}M` : `$${Math.round(v)}K`);
   const step = (Math.PI * 2) / N;
   const wedge = (i, e = 1) => { const ro = ri + (R - ri) * (0.35 + 0.65 * e), a0 = i * step + gapA, a1 = (i + 1) * step - gapA, P = (r, a) => `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`;
@@ -264,7 +284,7 @@ export function ArrBars({ c, onAsk, full }) {
   const A = arrData("all", "2026"), NOW = 9, plan = A.end[11];
   const k = full ? 353 / 317 : 1, W = 317 * k, H = 200, base = 178, ppm = 7.6, x0 = 46.6 * k, pitch = 22.9 * k, bw = 13.7 * k, L = 40 * k;
   const yOf = (v) => base - (v - 20) * ppm;
-  const p = usePlay(1000, 200);
+  const p = usePlay(720, 120);
   const s = useScrub(12, (e, r) => clamp(Math.floor((((e.clientX - r.left) / r.width) * W - x0 + (pitch - bw) / 2) / pitch), 0, 11));
   const r = s.reading, xOf = (i) => x0 + i * pitch + bw / 2;
   const lab = (i) => { const v = A.end[i]; return i < NOW ? `${MONTHS[i]} · $${v.toFixed(2)}M` : i === NOW ? `Oct so far · $${v.toFixed(2)}M` : `${MONTHS[i]} plan · $${v.toFixed(2)}M`; };
@@ -295,11 +315,11 @@ export function ArrBars({ c, onAsk, full }) {
 // the numbers behind it in a 2 × 2 grid, then the rows they came from; the footer pins to the bottom under a fade.
 // Every divider runs edge to edge. It rises from where the card was and goes back the same way.
 const FULL = {
-  outbound: { rowsTitle: "What closed in October", val: 3 },
-  year: { rowsTitle: "The three levers", val: 2 },
-  lanes: { rowsTitle: "Sales lanes", val: 4, detail: (r) => `${r[1]} · ${r[2]} of ${r[3]} pace` },
-  nrr: { rowsTitle: "The quiet four", val: 2, detail: (r) => `Renews ${r[1]} · last touch ${r[3]}` },
-  arr: { rowsTitle: "By month", val: 2, detail: (r) => `${r[1]} ending · ${r[3]} against the plan path` },
+  outbound: { short: "Outbound", rowsTitle: "What closed in October", val: 3 },
+  year: { short: "the path to $40M", rowsTitle: "The three levers", val: 2 },
+  lanes: { short: "Sales’ gap", rowsTitle: "Sales lanes", val: 4, detail: (r) => `${r[1]} · ${r[2]} of ${r[3]} pace` },
+  nrr: { short: "the quiet four", rowsTitle: "The quiet four", val: 2, detail: (r) => `Renews ${r[1]} · last touch ${r[3]}` },
+  arr: { short: "ARR movement", rowsTitle: "By month", val: 2, detail: (r) => `${r[1]} ending · ${r[3]} against the plan path` },
 };
 export function Full({ k, c, onAsk, onClose, rect }) {
   const m = c.more || {}, f = FULL[k] || { rowsTitle: "Behind it", val: m.cols ? m.cols.length - 1 : 1 };
@@ -321,7 +341,8 @@ export function Full({ k, c, onAsk, onClose, rect }) {
       </div>
       <i className="nmc-full-top" aria-hidden="true" />
       <button type="button" className="nmc-x" aria-label="Close full screen" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
-      <div className="nmc-full-foot"><Foot k={k} className="nmc-pin" /></div>
+      <ViewActs />
+      <AskFoot about={f.short || c.title} act={PHONE[k] && PHONE[k].act ? { l: PHONE[k].act, done: PHONE[k].act } : null} onSend={(t) => { onClose(); onAsk({ text: t, about: c.title }); }} />
     </motion.div></motion.div>);
 }
 
@@ -396,7 +417,7 @@ function Decision({ m, onAsk }) {
       {!chosen && !aside && <>
         <div className="nmc-answers">{m.opts.map((x, i) => (
           <motion.button type="button" key={x.k} className="nmc-answer" whileTap={{ scale: 0.985 }} onClick={() => pick(x)}>
-            <i className="nmc-key">{i + 1}</i>
+            <i className="nmc-num">{i + 1}</i>
             <span><b>{x.btn}</b><small>{(SHORT[m.k] || {})[x.k] || x.d}</small></span>
             {x.rec && <em>Recommended</em>}
           </motion.button>))}</div>
@@ -500,7 +521,7 @@ function AgentSays({ m }) {
 }
 function Msg({ m, onAsk, onExpand, onOpen, onTake }) {
   if (m.agent) return <AgentSays m={m} />;
-  if (m.me) return <motion.div className="nmc-you" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: EASE }}><p>{m.t}</p></motion.div>;
+  if (m.me) return <motion.div className="nmc-you" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: EASE }}>{m.about && <small className="nmc-about">{m.about}</small>}<p>{m.t}</p></motion.div>;
   if (m.working) return <Working steps={m.working} />;
   if (m.dec) return <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}><Decision m={DECISIONS().find((x) => x.k === m.dec)} onAsk={onAsk} /></motion.div>;
   if (m.decide) return (
@@ -559,18 +580,24 @@ export function MChat({ seed, onMenu, framed }) {
   useEffect(() => { if (!msgs.length) return; chat.msgs = msgs; if (!chat.title) chat.title = (msgs.find((m) => m.me) || {}).t; saveChat(chat); }, [msgs]);
   const field = useRef(null);
   useEffect(() => { if (seed && seed.focus) setTimeout(() => { const t = document.querySelector(".nmc-bar textarea"); t && t.focus(); }, 380); }, []);
-  const ask = (q) => {
+  const ask = (q0, about, reply) => {
     if (busy) return; setTxt(""); setBusy(true);
-    if (/need|waiting|decision|calls?\b|what do i (need|have) to do|to do\b/i.test(q) && !/take/i.test(q)) {
+    const q = about ? `${about} · ${q0}` : q0; // routes on both; shows only what you typed
+    if (!about && /need|waiting|decision|calls?\b|what do i (need|have) to do|to do\b/i.test(q) && !/take/i.test(q)) {
       const id = ++SEQ; setTxt(""); setBusy(true);
-      setMsgs((M) => [...M, { id, me: true, t: q }, { id: id + 0.5, working: ["Reading what’s waiting on you", "Ranking by what it’s worth by Dec 31"] }]);
+      setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, working: ["Reading what’s waiting on you", "Ranking by what it’s worth by Dec 31"] }]);
       setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, decide: true, t: decideText() }]); setBusy(false); }, 1600);
       return;
     }
     const a = answerFor(q), k = keyOf(a), fell = k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
-    const scripted = !fell && !plain(q) && a && a.card && KINDS.includes(a.card.kind) && PHONE[k];
+    // asked from an opened view: you've just seen its chart, so the answer is words about it, not the same card again
+    const scripted = !about && !fell && !plain(q) && a && a.card && KINDS.includes(a.card.kind) && PHONE[k];
+    if (about) { const id = ++SEQ;
+      setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, working: [`Reading ${about}`] }]);
+      setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, t: reply || plain(q0) || (a && a.text) || "Here's where it stands." }]); setBusy(false); }, 1200);
+      return; }
     const id = ++SEQ;
-    setMsgs((M) => [...M, { id, me: true, t: q }, { id: id + 0.5, working: scripted ? a.steps : ["Reading what’s moving"] }]);
+    setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, working: scripted ? a.steps : ["Reading what’s moving"] }]);
     setTimeout(() => {
       setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), scripted ? { id: id + 0.7, t: a.text, k, card: a.card } : { id: id + 0.7, t: plain(q) || (fell ? "I didn’t follow that one. I can show you why Outbound is behind, the path to $40M, or where Sales’ gap sits." : (a && a.text) || "Here's where things stand.") }]);
       setBusy(false);
@@ -581,13 +608,13 @@ export function MChat({ seed, onMenu, framed }) {
     setMsgs((M) => [...M.map((x) => (x === m ? { ...x, took: true } : x)), { id, agent: ag, k: m.k, typing: true }]);
     setTimeout(() => setMsgs((M) => M.map((x) => (x.id === id ? { ...x, typing: false } : x))), 1100); };
   const openDecision = (m) => { const id = ++SEQ; setMsgs((M) => [...M, { id: id + 0.7, dec: m.k }]); }; // no bubble: the title would say it twice
-  useEffect(() => { if (seed && seed.text) ask(seed.text); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
+  useEffect(() => { if (seed && seed.text) ask(seed.text, seed.about, seed.reply); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
       <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
       {thread && <div className="nmc-list" ref={list}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={(m, el) => { const o = el && el.closest(".mx"), r = el && el.getBoundingClientRect(), b = o && o.getBoundingClientRect(); setFull({ ...m, rect: r && b ? { t: r.top - b.top, l: r.left - b.left, w: r.width, h: r.height, W: b.width, H: b.height } : null }); }} onOpen={openDecision} onTake={take} />)}<i className="nmc-spacer" ref={spacer} aria-hidden="true" /></div>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
-      <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} rect={full.rect} onAsk={ask} onClose={() => setFull(null)} />}</AnimatePresence>
+      <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} rect={full.rect} onAsk={(q) => (typeof q === "string" ? ask(q) : ask(q.text, q.about))} onClose={() => setFull(null)} />}</AnimatePresence>
       <header className="nmc-top"><MenuBtn onClick={onMenu} />{thread && <b>North</b>}<span className="nmc-top-r" /></header>
       <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "Feeling lucky…"} /></div>
     </div>);
