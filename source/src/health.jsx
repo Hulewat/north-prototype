@@ -125,6 +125,9 @@ export function Ring({ score, color, p = 1, size = 36, track = "#f3f1ef", stroke
 // in order as the page builds (p); the ones past the score stay as the track
 let scoreId = 0;
 export const SCORE_G = ["#8fb2d1", "#3f6a96"];
+// the score bar: Dashboard's Q4 goal bar (15.3 tall, near-square 2.2 corners, ticks at the quarters), filled in the score's colour
+export const QBar = ({ v, color, cls = "" }) => (
+  <span className={`mc-bar ch-qbar${cls}`} aria-hidden="true"><span className="mc-fill grain" style={{ width: `${Math.max(0, Math.min(100, v))}%`, background: color }} />{[25, 50, 75].map((x) => <i key={x} style={{ left: `${x}%` }} />)}</span>);
 export function ScoreRing({ score, p = 1, size = 176, n = 150, track = "#dfe6ed" }) {
   const [id] = useState(() => `sg${++scoreId}`);
   const c = size / 2, ro = c, ri = c * 0.82, lit = Math.round(n * (score / 100) * clamp(p, 0, 1));
@@ -491,8 +494,8 @@ function Heatmap({ M, P, open, setOpen, go, link, setLink = () => {} }) {
             {/* lane header: name, department, and its score as a horizontal bar */}
             <motion.div className={`hm-cat hm-head${lit(r) ? " is-lit" : ""}`} role="link" tabIndex={0} style={{ gridColumn: 1, gridRow: r + 1, opacity: q }}
               onPointerEnter={() => setLink({ r, from: "hm" })} aria-label={`${lane}, score ${score}. Open its outcome metric`} onClick={() => go(dept, r, 0)} onKeyDown={(e) => e.key === "Enter" && go(dept, r, 0)}>
-              <span className="hm-h-t"><b>{lane}</b><svg className="hm-h-go" width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h8M7.8 3.8 11 7l-3.2 3.2" /></svg></span>
-              <span className="hm-h-bar"><span className="hm-hbar" aria-hidden="true"><i className="grain" style={{ width: `${Math.min(100, score) * g}%`, background: SC[st] }} />{[25, 50, 75].map((x) => <u key={x} style={{ left: `${x}%` }} />)}</span><em style={{ color: TXT[st] }}>{score}</em></span>
+              <span className="hm-h-t"><b>{lane}: <em className="hm-h-n" style={{ color: TXT[st] }}>{score}</em></b><svg className="hm-h-go" width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h8M7.8 3.8 11 7l-3.2 3.2" /></svg></span>
+              <span className="hm-h-bar"><QBar v={Math.min(100, score) * g} color={SC[st]} /></span>
             </motion.div>
             {tiles.map((t, c) => {
               const [n, v, p, s] = t, st2 = status(p), h = heat(p, M.health.heat, M.health.heatPalette);
@@ -875,9 +878,9 @@ export function CompanyHealth({ M, scrollRef, replay, Tile, metrics, go = () => 
     <div className="ch ch-co">
       <motion.header className="ch-head" style={drop(SETTLE(P.head))}>
         <div className="ch-score">
-          <h1>Company Health</h1>
-          {/* the company's score as the lanes carry theirs (the heatmap's bar, at the header's scale): it fills as the page arrives */}
-          <span className="ch-sbar" role="img" aria-label="Company score 96 of 100"><span className="hm-hbar"><i className="grain" style={{ width: `${96 * P.score}%`, background: SC[status(96)] }} />{[25, 50, 75].map((x) => <u key={x} style={{ left: `${x}%` }} />)}</span><em style={{ color: TXT[status(96)] }}>{Math.round(96 * P.score)}</em></span>
+          <h1>Company Health: 96</h1>
+          {/* the score under it as Dashboard's Q4 goal bar: it fills as the page arrives */}
+          <span className="ch-sbar" role="img" aria-label="Company score 96 of 100"><QBar v={96 * P.score} color={SC[status(96)]} /></span>
         </div>
       </motion.header>
 

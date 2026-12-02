@@ -8138,10 +8138,17 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 /* Company Health's header: the title where every page has it, the score under it as a lane bar at header scale (360 wide,
    8 tall, the number in the title's navy at 20/500) */
 .ch-co .ch-score { display: flex !important; flex-direction: column; align-items: flex-start !important; }
-.ch-co .ch-head { margin-top: calc(46px - 64px) !important; } /* its page sits under the 64px top bar (its filters dock there); every title is the frame + 46 */
+.ch-co .ch-head { margin-top: 46px !important; } /* its top bar floats (clear until you scroll, the filters dock into it), so the page starts at the frame: title at the frame + 46, as every page */
 .ch-co .ch-score h1 { margin-top: 0 !important; }
 .ch-sbar { display: flex; align-items: center; gap: 12px; width: 400px; max-width: 100%; margin-top: 14px; }
 .ch-sbar .hm-hbar { height: 8px; border-radius: 2px; }
 .ch-sbar em { font-style: normal; font-size: 20px; line-height: 24px; font-weight: 500; font-variant-numeric: tabular-nums; min-width: 28px; }
+/* score bars: Dashboard's Q4 goal bar everywhere a score shows as a bar (Company Health's header, the heatmap's lanes); the
+   number lives in the title ("Company Health: 96", "Inbound: 98"), in the score's colour on the lanes */
+.ch-qbar { display: block; width: 100%; }
+.ch-sbar { display: block !important; width: 490px; max-width: 100%; margin-top: 12px; }
+.hm-h-bar { right: 24px; }
+.hm-h-bar .ch-qbar { flex: 1; }
+.hm-h-t .hm-h-n { font-style: normal; font-weight: inherit; }
 </style>
 <div id="root"></div>

@@ -2023,7 +2023,7 @@ function App() {
         <PhoneNav page={root} readyN={who === "sam" ? 0 : readyN} chatApi={chatApi} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} />
         {(() => { dockOn = inNav && cp !== "meetings" && !(cp === "home" && who !== "sam"); return null; })()}
         <main className={`main seat-${who}`}>
-          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings" || (cp === "home" && who !== "sam")} float={cp === "files" || cp === "agents"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
+          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings" || (cp === "home" && who !== "sam")} float={cp === "files" || cp === "agents" || cp === "health"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
             // the ask only docks where the page has nothing pinned of its own: not on Dashboard (no ask there, so no bar), not on
             // Your Day (its calendar pins its own header, and the two collided)
             <motion.div className="dock" aria-hidden={!dockOn} initial={false}
