@@ -4,6 +4,7 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useIsPresent } from "motion/react";
 import { C, bezier, clamp, stag, win, toMotion, useReplay, prefersReduced, useGraceHover, setBand } from "./lib.js";
+import { Drop, TEAM_SIZES } from "./drop.jsx";
 import { MonthlyBars, MonthlyLine, PaceLine, GeoCtx, geo, mix } from "./open-charts.jsx";
 import { TipBody } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
@@ -804,15 +805,16 @@ export function PageFilters({ M, scrollRef, style }) {
   // tell the top bar the filters have moved in, so the breadcrumb steps aside for them
   useEffect(() => { const tb = document.querySelector(".topbar"); if (tb) tb.toggleAttribute("data-docked", inNav); }, [inNav]);
   useEffect(() => () => { const tb = document.querySelector(".topbar"); if (tb) tb.removeAttribute("data-docked"); }, []);
+  const [team, setTeam] = useState("any"), [felix, setFelix] = useState("all"), [month, setMonth] = useState("oct");
   const filters = (dock) => (
     <>
       <div className="ch-f-l">
         <FSeg value={seg} onChange={setSeg} options={["All", "Medium+", "Ind & Small"]} M={M} id={`seg${dock ? "-d" : ""}`} />
-        <Pick value="Any team size" />
-        <Pick value="All Felix accounts" />
+        <Drop value={team} onPick={setTeam} options={TEAM_SIZES} pick />
+        <Drop value={felix} onPick={setFelix} options={[["all", "All Felix accounts"], ["on", "On Felix"], ["off", "Not on Felix"]]} pick />
       </div>
       <div className="ch-f-r">
-        <Pick value="October · live" />
+        <Drop value={month} onPick={setMonth} options={[["oct", "October · live"], ["sep", "September"], ["aug", "August"]]} pick />
         <FSeg value={period} onChange={setPeriod} options={["Weekly", "Monthly", "Quarterly", "Yearly"]} M={M} id={`period${dock ? "-d" : ""}`} />
       </div>
     </>

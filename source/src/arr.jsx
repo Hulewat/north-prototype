@@ -8,7 +8,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { C, toMotion } from "./lib.js";
 import { TipBody } from "./visuals.jsx";
 import { mix } from "./open-charts.jsx";
-import { Pick, useBandUnder } from "./health.jsx";
+import { useBandUnder } from "./health.jsx";
+import { Drop, TEAM_SIZES } from "./drop.jsx";
 import { arrData, SEGS, YEARS, MONTHS, MONTHS_L, OCT_TARGET, MOVE_C } from "./arr-data.js";
 
 const fM = (v) => `$${Math.abs(v).toFixed(2)}M`;
@@ -38,25 +39,6 @@ const MORE = [
 
 // ---- the filters: the Agents list's own dropdown (value only, quiet until hovered), opening out of its own button. Each
 // option carries its figure on the right, the way the Agents filters carry their counts
-function Drop({ value, options, onPick, label, pick }) {
-  const [o, setO] = useState(false), ref = useRef(null), [bs, setBs] = useState({ w: 90, h: 28 });
-  useEffect(() => { if (!o) return;
-    const f = (e) => { if (!ref.current?.contains(e.target)) setO(false); };
-    const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); setO(false); } };
-    window.addEventListener("pointerdown", f); window.addEventListener("keydown", k, true);
-    return () => { window.removeEventListener("pointerdown", f); window.removeEventListener("keydown", k, true); }; }, [o]);
-  const cur = options.find((x) => x[0] === value) || options[0];
-  return (
-    <div className="am-dd" ref={ref}>
-      <button type="button" className={`am-dd-b${label || pick ? " fpick" : ""}${o ? " is-open" : ""}`} aria-haspopup="listbox" aria-expanded={o} onClick={(e) => { setBs({ w: e.currentTarget.offsetWidth, h: e.currentTarget.offsetHeight }); setO((v) => !v); }}>
-        {label ? <><span>{label}</span><b>{cur[1]}</b></> : pick ? <b>{cur[1]}</b> : <span>{cur[1]}</span>}
-        <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke={label || pick ? C.navy : "currentColor"} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 3 4 5.5 6.5 3" /></svg>
-      </button>
-      <AnimatePresence>{o && <motion.div className={`am-dd-m${label || pick ? " is-below" : ""}`} role="listbox" style={{ "--bw": `${bs.w}px`, "--bh": `${bs.h}px` }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }}>
-        {options.map(([k, l, n]) => <button key={k} type="button" role="option" aria-selected={k === value} className={k === value ? "is-on" : ""} onClick={() => { onPick(k); setO(false); }}><span>{l}</span>{n && <em>{n}</em>}</button>)}
-      </motion.div>}</AnimatePresence>
-    </div>);
-}
 
 // ---- the sidebar's hover: a soft pill that opens sideways out of the cursor point. One at a time: the row when you're on its
 // name, the month when you're on a number
@@ -302,6 +284,7 @@ const statusFor = (d) => (d.year === "2025" ? "12 months measured" : d.year === 
 export function ArrPage({ M, focus, numbers, onBack }) {
   const [seg, setSeg] = useState("all"), [year, setYear] = useState("2026");
   useBandUnder(".am-bar");
+  const [team, setTeam] = useState("any");
   const tblRef = useRef(null);
   useEffect(() => { if (!onBack) return; const k = (e) => { if (e.key !== "Escape" || e.defaultPrevented) return; const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; if (document.querySelector('.mtile.is-open, .fm, .am-dd-m')) return; onBack(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onBack]);
   const d = arrData(seg, year);
@@ -325,7 +308,7 @@ export function ArrPage({ M, focus, numbers, onBack }) {
         <div className="ch-f-l">
           <Drop value={seg} onPick={setSeg} options={segOpts} pick />
           <Drop value={year} onPick={setYear} options={yearOpts} pick />
-          <Pick value="Any team size" />
+          <Drop value={team} onPick={setTeam} options={TEAM_SIZES} pick />
         </div>
       </div>
       {/* filtering: the old view eases out, then the new one arrives row by row, top to bottom, as on the Agents list */}

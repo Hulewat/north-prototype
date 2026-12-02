@@ -8155,5 +8155,20 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 /* under the band: what follows starts 32 below its edge, as Work's In Progress does (Work: 174 → 205) */
 .am-bar.am-bar-ch { padding-bottom: 0 !important; margin-bottom: 56px; } /* band = filters + 24; the table 32 under it */
 .ch-co .ch-filters { margin-top: 48px !important; margin-bottom: 16px; } /* 48 from the score bar; the heatmap 32 under the band */
+/* ONE segmented control, everywhere: Work's tabs. No border; a soft navy well (--sec); the chosen option a paper tab with navy
+   text (not a navy pill with white). Covers Company Health's filters (fseg), Your Day's views, Dashboard's Bars/Line, the
+   team pages and the agents' toggles */
+.seg, .fseg { border: 0 !important; background: var(--sec) !important; }
+.seg-pill, .fseg-pill, .seg .seg-on { background: var(--paper) !important; }
+.seg button.on, .fseg button.on, .seg button.is-on, .seg .seg-b.is-on { color: var(--navy) !important; }
+.seg button:not(.on):not(.is-on), .fseg button:not(.on) { color: var(--ink); }
+/* filter dropdowns, every page: the picks' face anywhere (not only ARR's bar); the chosen option is marked by a navy check
+   after its name, never a fill (grey is hover's alone) */
+.am-dd-b.fpick, .am-dd-b.fpick.is-open, .am-dd:has(.am-dd-m) .am-dd-b.fpick { background: #fff !important; color: var(--navy) !important; border-radius: 4px; }
+.am-dd-b.fpick.is-open { border-color: #aaa49d; }
+.am-dd-b.fpick svg { color: var(--navy); }
+.am-dd-m > button.is-on { background: transparent !important; font-weight: 500; }
+.am-dd-m .dd-l { display: inline-flex; align-items: center; gap: 8px; }
+.am-dd-m .dd-ck { flex: none; }
 </style>
 <div id="root"></div>
