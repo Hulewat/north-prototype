@@ -65,17 +65,20 @@ export const MenuBtn = ({ onClick, label = "Menu" }) => <button type="button" cl
 // Like desktop, the field grows as you write: line by line, upward (the bar is pinned to the bottom), to six lines, then it scrolls.
 // The + and the voice/Send button stay on the bottom line, next to where you're typing.
 const BAR_MAX = 132; // six lines of text; the bar tops out at 162
-function ReplyBar({ value, setValue, onSend, placeholder }) {
+function ReplyBar({ value, setValue, onSend, placeholder, onFocus, onBlur }) {
   const has = value.trim().length > 0, ref = useRef(null);
   useLayoutEffect(() => { const el = ref.current; if (!el) return; el.style.height = "22px"; const h = el.scrollHeight - 30; /* scrollHeight counts the 15px padding top and bottom */ el.style.height = `${Math.min(h, BAR_MAX)}px`; el.style.overflowY = h > BAR_MAX ? "auto" : "hidden"; }, [value]);
   const send = () => { if (has) onSend(value.trim()); };
   return (
-    <form className="nmc-bar" onSubmit={(e) => { e.preventDefault(); send(); }}>
-      <textarea ref={ref} rows={1} value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} aria-label={placeholder}
+    // not a <form>, and the field opts out of AutoFill: iOS Safari puts its passwords / cards / address strip over the keyboard
+    // for form fields, which a chat box never needs
+    <div className="nmc-bar" role="group">
+      <textarea ref={ref} rows={1} value={value} onChange={(e) => setValue(e.target.value)} placeholder={placeholder} aria-label={placeholder} onFocus={onFocus} onBlur={onBlur}
+        autoComplete="off" autoCorrect="on" autoCapitalize="sentences" spellCheck enterKeyHint="send" name="north-ask" data-form-type="other" data-lpignore="true"
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} />
       <span className="nmc-bar-b">
         <button type="button" className="nmc-bar-add" aria-label="Add a file"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></button>
-        <button type={has ? "submit" : "button"} className="nmc-bar-go" aria-label={has ? "Send" : "Talk"}>
+        <button type="button" className="nmc-bar-go" aria-label={has ? "Send" : "Talk"} onClick={() => { if (has) send(); }}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={has ? "s" : "v"} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.16 }}>
               {has ? <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg> : <Bars />}
@@ -83,7 +86,7 @@ function ReplyBar({ value, setValue, onSend, placeholder }) {
           </AnimatePresence>
         </button>
       </span>
-    </form>);
+    </div>);
 }
 
 // an agent's face: the same face the desktop chat and the Figma frames use (Face/Riley, Face/Orin)
@@ -667,7 +670,7 @@ export function MChat({ seed, onMenu, framed }) {
   const [chat] = useState(() => (seed && seed.id && CHATS.list.find((c) => c.id === seed.id)) || { id: "c" + Date.now().toString(36), title: null, msgs: [] });
   const [msgs, setMsgs] = useState(chat.msgs.filter((m) => !m.working)), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false), [full, setFull] = useState(null);
   const list = useRef(null);
-  const thread = msgs.length > 0;
+  const thread = msgs.length > 0, [typing, setTyping] = useState(false); // in the field: the chat home steps aside for what you write
   // room under the newest turn, so its question can sit at the top (as in Claude's app) however short the answer is
   const spacer = useRef(null);
   useLayoutEffect(() => { const el = list.current, sp = spacer.current; if (!el || !sp) return; const fit = () => { const you = el.querySelectorAll(".nmc-you, .nmc-dec"), b = you[you.length - 1]; if (!b) return;
@@ -725,12 +728,12 @@ export function MChat({ seed, onMenu, framed }) {
   useEffect(() => { if (seed && seed.text) ask(seed.text, seed.about, seed.reply); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
-      <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" animate={txt.trim() ? { opacity: 0, y: -8, filter: "blur(3px)" } : { opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.3, ease: EASE }} style={{ pointerEvents: txt.trim() ? "none" : "auto" }} exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
+      <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" animate={txt.trim() || typing ? { opacity: 0, y: -8, filter: "blur(3px)" } : { opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.3, ease: EASE }} style={{ pointerEvents: txt.trim() || typing ? "none" : "auto" }} exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
       {thread && <div className="nmc-list" ref={list}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={(m, el) => setFull({ ...m, from: measure(el, ".nmc-head h4") })} onOpen={openDecision} onTake={take} />)}<i className="nmc-spacer" ref={spacer} aria-hidden="true" /></div>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
       <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); typeof q === "string" ? ask(q) : ask(q.text, q.about, q.reply); }} />}</AnimatePresence>
       <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} from={full.from} onAsk={(q) => (typeof q === "string" ? ask(q) : ask(q.text, q.about))} onClose={() => setFull(null)} />}</AnimatePresence>
       <header className="nmc-top"><MenuBtn onClick={onMenu} />{thread && <b>North</b>}<span className="nmc-top-r" /></header>
-      <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "What needs me today?"} /></div>
+      <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "What needs me today?"} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} /></div>
     </div>);
 }

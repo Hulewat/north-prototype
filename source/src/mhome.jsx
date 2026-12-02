@@ -88,16 +88,16 @@ function NorthAsk({ onAsk }) {
       <motion.div className="mhm-orb-s" style={{ clipPath: clip }} role={mode === "btn" ? "button" : undefined} aria-label={mode === "btn" ? "Ask North · hold to talk" : undefined} tabIndex={mode === "btn" ? 0 : -1}
         onPointerDown={down} onPointerUp={up} onPointerLeave={leave} onContextMenu={(e) => e.preventDefault()} onKeyDown={(e) => { if (mode === "btn" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show("bar"); } }}>
         <motion.i className="mhm-orb-g" style={{ opacity: sheen }} />
-        {mode === "bar" && <form onSubmit={(e) => { e.preventDefault(); send(); }}>
-          <motion.textarea ref={field} rows={1} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Ask North anything…" aria-label="Ask North anything" style={{ opacity: inO }}
+        {mode === "bar" && <div role="group">
+          <motion.textarea ref={field} rows={1} value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="Ask North anything…" aria-label="Ask North anything" style={{ opacity: inO }} autoComplete="off" autoCorrect="on" autoCapitalize="sentences" spellCheck enterKeyHint="send" name="north-ask" data-form-type="other"
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } if (e.key === "Escape") close(); }} />
           {!txt && <motion.span className="mhm-orb-hint" aria-hidden="true" style={{ opacity: inO, x: inX, filter: inB }}><AnimatePresence initial={false}>
             <motion.span key={hi} initial={{ y: 22, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -22, opacity: 0 }} transition={{ duration: 0.5, ease: EASE_M }}>{HINTS[hi % HINTS.length]}</motion.span></AnimatePresence></motion.span>}
           <motion.button type="button" className="mhm-orb-add" aria-label="Add a file" style={{ opacity: addO, x: addX }}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></motion.button>
-        </form>}
+        </div>}
         {mode === "voice" && <motion.span className="mhm-orb-heard" style={{ opacity: inO, x: inX, filter: inB }}>{heard ? heard.split(" ").map((w, i) => <span key={i} className="mhm-w">{w}&nbsp;</span>) : <em>Listening…</em>}</motion.span>}
         <motion.span className="mhm-orb-mark" style={{ x: markX, rotate: markR, opacity: markO, scale: markS }}><NorthLogo size={30} /></motion.span>
-        <motion.button type={has ? "submit" : "button"} className="mhm-orb-go" aria-label={has ? "Send" : "Talk"} tabIndex={mode === "btn" ? -1 : 0} style={{ x: goX, rotate: goR, opacity: goO, scale: goS }}
+        <motion.button type="button" className="mhm-orb-go" aria-label={has ? "Send" : "Talk"} tabIndex={mode === "btn" ? -1 : 0} style={{ x: goX, rotate: goR, opacity: goO, scale: goS }}
           onClick={(e) => { if (mode === "bar" && has) { e.preventDefault(); send(); } }}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={mode === "voice" ? "w" : has ? "s" : "v"} style={{ display: "grid" }} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ duration: 0.2, ease: EASE_M }}>
