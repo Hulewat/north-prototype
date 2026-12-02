@@ -875,8 +875,9 @@ export function CompanyHealth({ M, scrollRef, replay, Tile, metrics, go = () => 
     <div className="ch ch-co">
       <motion.header className="ch-head" style={drop(SETTLE(P.head))}>
         <div className="ch-score">
-          <span className="ch-96 ch-96r"><ScoreRing score={96} p={P.score} size={136} /></span>{/* the score in its ring, like the departments' */}
           <h1>Company Health</h1>
+          {/* the company's score as the lanes carry theirs (the heatmap's bar, at the header's scale): it fills as the page arrives */}
+          <span className="ch-sbar" role="img" aria-label="Company score 96 of 100"><span className="hm-hbar"><i className="grain" style={{ width: `${96 * P.score}%`, background: SC[status(96)] }} />{[25, 50, 75].map((x) => <u key={x} style={{ left: `${x}%` }} />)}</span><em style={{ color: TXT[status(96)] }}>{Math.round(96 * P.score)}</em></span>
         </div>
       </motion.header>
 

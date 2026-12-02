@@ -8135,5 +8135,13 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .ch-co .ch-score .ch-96r { width: 136px !important; height: 136px !important; margin: 0 !important; }
 .ch-co .ch-score .ch-96r + h1 { margin-top: 20px !important; }
 .ch-co .ch-sr-n { font-size: 62px; }
+/* Company Health's header: the title where every page has it, the score under it as a lane bar at header scale (360 wide,
+   8 tall, the number in the title's navy at 20/500) */
+.ch-co .ch-score { display: flex !important; flex-direction: column; align-items: flex-start !important; }
+.ch-co .ch-head { margin-top: calc(46px - 64px) !important; } /* its page sits under the 64px top bar (its filters dock there); every title is the frame + 46 */
+.ch-co .ch-score h1 { margin-top: 0 !important; }
+.ch-sbar { display: flex; align-items: center; gap: 12px; width: 400px; max-width: 100%; margin-top: 14px; }
+.ch-sbar .hm-hbar { height: 8px; border-radius: 2px; }
+.ch-sbar em { font-style: normal; font-size: 20px; line-height: 24px; font-weight: 500; font-variant-numeric: tabular-nums; min-width: 28px; }
 </style>
 <div id="root"></div>
