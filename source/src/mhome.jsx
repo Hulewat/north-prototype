@@ -115,7 +115,7 @@ function NorthAsk({ onAsk }) {
 // (the biggest movers, what's moving the goal, or the file's parts). Rows that are decisions open that decision.
 // desktop's own open-tile chart (LensChart: monthly, pace, by segment, what moved it), drawn at the phone's width. Its tooltips
 // and build-in read the same motion settings desktop's do
-function TileChart({ m, lens }) { const p = usePlay(); return <MotionCtx.Provider value={MCTX}><GeoCtx.Provider value={geo(353, 210)}><LensChart m={m} lens={lens} p={p} /></GeoCtx.Provider></MotionCtx.Provider>; }
+function TileChart({ m, lens }) { const p = usePlay(T.build * 1.45, T.buildDelay + 120); return <MotionCtx.Provider value={MCTX}><GeoCtx.Provider value={geo(353, 210)}><LensChart m={m} lens={lens} p={p} /></GeoCtx.Provider></MotionCtx.Provider>; }
 function Lenses({ m, onAsk }) {
   const opts = m.lenses || [["monthly", "Monthly"]], [lens, setLens] = useState(opts[0][0]);
   return (<div className="mhd-lens">
@@ -125,7 +125,7 @@ function Lenses({ m, onAsk }) {
       <motion.div key={lens} className="mhd-chart" onClick={(e) => { const t = e.currentTarget.querySelector(".tip"); if (!t || !onAsk) return;
           const q = (sel) => [...t.querySelectorAll(sel)].map((x) => x.textContent.trim()), eb = q(".tip-e")[0] || "", ti = q(".tip-t")[0] || "";
           const rows = [...t.querySelectorAll(".tip-r")].map((r) => { const k = (r.querySelector("span")?.textContent || "").replace(/^To /, "to ").replace(/^Vs /, "vs "), v = r.querySelector("b")?.textContent || ""; return v ? `${v} ${k}` : k; }).filter(Boolean);
-          onAsk({ text: `What’s behind ${eb || "this"}${ti ? `, ${ti}` : ""}?`, about: m.label, reply: `${m.label} in ${eb} was ${ti}${rows.length ? `: ${rows.join(", ")}` : ""}.` }); }} initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
+          onAsk({ text: `What’s behind ${eb || "this"}${ti ? `, ${ti}` : ""}?`, about: m.label, reply: `${m.label} in ${eb} was ${ti}${rows.length ? `: ${rows.join(", ")}` : ""}.` }); }} initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(3px)", transition: { duration: 0.18 } }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
         <TileChart m={m} lens={lens} /><LensKey m={m} lens={lens} /></motion.div>
     </AnimatePresence></div>);
 }

@@ -7239,12 +7239,13 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-legend .is-felix { background: #7a5cd0; }
 /* an opened tile's chart: desktop's own (monthly / pace / by segment / what moved it), with its lens switch */
 .mhd-lens { margin-top: 22px; }
-.mhd-seg { display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 14px; border-radius: 8px; background: rgba(9,53,85,.05); }
+.mhd-seg { position: relative; z-index: 1; display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 14px; border-radius: 8px; background: rgba(9,53,85,.05); }
 .mhd-seg button { position: relative; height: 28px; padding: 0 11px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--sub); cursor: pointer; }
 .mhd-seg button.is-on { color: var(--navy); }
 .mhd-seg button span { position: relative; z-index: 1; }
 .mhd-seg-on { position: absolute; inset: 0; border-radius: 6px; background: #fff; box-shadow: 0 0 0 .5px rgba(9,53,85,.12); }
-.mhd-chart { position: relative; }
+.mhd-chart { position: relative; z-index: 2; } /* its tooltip sits over the lens switch, never under it */
+.mhd-chart .tip { z-index: 5; }
 .mhd-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .mhd-chart .mo-key { justify-content: flex-start; flex-wrap: wrap; gap: 8px 16px; padding-left: 0; margin-top: 10px; }
 .mhd-lens + .mhd-foot { margin-top: 16px; }
@@ -7548,9 +7549,9 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-moving li b { font-weight: 600; color: var(--navy); }
 
 /* full screen card (Figma 306:1526): × fixed top right over a 76px fade, chart full width, 2 × 2 numbers, the rows, footer pinned */
-.nmc-full-box { position: absolute; z-index: 50; overflow: hidden; } /* grows out of the card's box and folds back into it */
+.nmc-full-box { position: absolute; z-index: 50; overflow: clip; } /* grows out of the card's box and folds back into it */
 .nmc-full { position: absolute; top: 0; left: 0; background: var(--paper); }
-.nmc-full-s { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding: 76px 20px 170px; scrollbar-width: none; }
+.nmc-full-s { position: absolute; inset: 0; overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; padding: 76px 20px 170px; scrollbar-width: none; }
 .nmc-full-s::-webkit-scrollbar { display: none; }
 .nmc-full h3 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -.01em; }
 .nmc-full-sub { margin: 4px 0 0; font-size: 14px; line-height: 20px; color: var(--sub); }
