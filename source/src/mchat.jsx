@@ -12,7 +12,7 @@ import { tOpen, tClose, ITEM, LIST, measure, MCTX } from "./mmotion.js";
 import { motion, AnimatePresence } from "motion/react";
 import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, UPDATES } from "./chat.jsx";
 import { MotionCtx } from "./visuals.jsx";
-import { TAKES, Words, AGENT_IDS, CORE_IDS, takesFor, agentsIn, OrbStack } from "./agents.jsx";
+import { TAKES, Words, AGENT_IDS, CORE_IDS, takesFor, agentsIn, OrbStack, huddleFor } from "./agents.jsx";
 import { DotSphere, LetterLight } from "./goals.jsx";
 import { AGENTS, Orb } from "./agents.jsx";
 import { NorthLogo } from "./marks.jsx";
@@ -711,21 +711,22 @@ function Huddle({ m }) {
   const live = useRef(!m.seen).current; useEffect(() => { m.seen = true; }, []);
   const [now, setNow] = useState(Date.now()), [open, setOpen] = useState(!m.done);
   useEffect(() => { if (m.done) { setOpen(false); return; } const t = setInterval(() => setNow(Date.now()), 250); return () => clearInterval(t); }, [m.done]);
-  const n = m.done ? SYNC_TALK.length : Math.min(SYNC_TALK.length, Math.floor((now - m.t0) / TALK_EVERY) + 1), step = Math.min(SYNC_NOW.length, n + 1);
+  const TALK = m.talk || SYNC_TALK, NOW = m.nows || SYNC_NOW;
+  const n = m.done ? TALK.length : Math.min(TALK.length, Math.floor((now - m.t0) / TALK_EVERY) + 1), step = Math.min(NOW.length, n + 1);
   return (
     <motion.div className="nmc-build" initial={live ? { opacity: 0, y: 6 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>
       <button type="button" className="nmc-build-h" aria-expanded={open} onClick={() => setOpen(!open)}>
         <AnimatePresence mode="popLayout" initial={false}>{m.done
           ? <motion.span key="ok" className="nmc-build-i" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.3 }}><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2 6.4 4.8 9 10 3" /></svg></motion.span>
           : <motion.span key="run" className="nmc-build-i" exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.14 } }}><DotSphere run size={18} /></motion.span>}</AnimatePresence>
-        <b>{m.done ? "Orin, Riley and Calvin worked on it" : "Orin, Riley and Calvin on the sync doc"}</b>
+        <b>{m.done ? m.doneTitle || "Orin, Riley and Calvin worked on it" : m.title || "Orin, Riley and Calvin on the sync doc"}</b>
         <motion.svg className="nmc-build-c" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: open ? 180 : 0 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0 }}><path d="M3 4.5 6 7.5 9 4.5" /></motion.svg>
       </button>
       <AnimatePresence initial={false}>{open && <motion.div key="talk" className="nmc-steps" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ height: { duration: 0.42, ease: [0.32, 0.72, 0, 1] }, opacity: { duration: 0.2 } }}>
         <div className="nmc-steps-in nmc-talk">
-          {SYNC_TALK.slice(0, n).map(([a, t], i) => <motion.div key={i} className="nmc-talk-l" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.36, ease: EASE }}>
+          {TALK.slice(0, n).map(([a, t], i) => <motion.div key={i} className="nmc-talk-l" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.36, ease: EASE }}>
             <AgentFace ag={a} size={20} /><b>{AGENTS[a].n}</b><p>{t}</p></motion.div>)}
-          {!m.done && <div className="nmc-talk-now"><DotSphere run size={18} /><AnimatePresence mode="popLayout" initial={false}><motion.span key={step} initial={{ opacity: 0, y: 6, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>{SYNC_NOW[step - 1]} · step {step} of {SYNC_NOW.length}</motion.span></AnimatePresence></div>}
+          {!m.done && <div className="nmc-talk-now"><DotSphere run size={18} /><AnimatePresence mode="popLayout" initial={false}><motion.span key={m.talk ? n : step} initial={{ opacity: 0, y: 6, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>{m.talk ? NOW[Math.max(0, Math.min(n, NOW.length) - 1)] : `${NOW[step - 1]} · step ${step} of ${NOW.length}`}</motion.span></AnimatePresence></div>}
         </div></motion.div>}</AnimatePresence>
     </motion.div>);
 }
@@ -835,6 +836,8 @@ const CONVS = {
   sync: () => CHATS.list.find((c) => c.id === "conv-sync") || { id: "conv-sync", title: "Monday sync doc", kind: "sync", msgs: [{ id: ++SEQ, huddle: true, t0: Date.now() }] },
 };
 const TOPIC_KEY = { "Outbound behind pace": "outbound", "Path to $40M": "year", "NRR dip in SMB": "nrr", "Where Sales is behind": "lanes", "Total ARR trend": "arr" };
+const TALKY = /\b(chat|talk|discuss|huddle|debate|hash|figure|work (it|this|that) out|weigh in|go over|think (it|this) through|together|each other)\w*/i;
+const GROUP = /\b(you two|both of you|you both|you all|y'?all|everyone|the agents|the team|you guys)\b/i;
 const CONVENE = /convene( the)?( ai)?( leadership)? team( on)?/i, AT = { used: false }, WATCH_MS = 9000;
 const WatchCtx = React.createContext(null);
 // a quiet rule where the subject changes (desktop's ch-topic): its name and day, "Watching" on the right; an update North
@@ -1033,6 +1036,9 @@ export function MChat({ seed, onMenu, onNew, framed, onOpenChat }) {
     const q = about ? `${about} · ${q0}` : q0; // routes on both; shows only what you typed
     // @ an agent (or "convene the team"): they answer, as on desktop
     if (!about && MAKE.test(q0)) { startQuestions(q0); return; }
+    const named = AGENT_IDS.filter((id) => new RegExp(`(^|[^a-z])@?${id}\\b`, "i").test(q0)), talky = TALKY.test(q0), group = GROUP.test(q0);
+    if (!about && talky && (named.length >= 2 || (group && !named.length))) { huddle(named.length >= 2 ? named : CORE_IDS, q0); return; }
+    if (!about && talky && named.length === 1 && !agentsIn(q0).length) { AT.used = true; runAgents(named, q0, false); return; }
     const conv = CONVENE.test(q0), ids = conv ? CORE_IDS : agentsIn(q0);
     if (ids.length && !about) { AT.used = true; runAgents(ids, q0, conv); return; }
     if (!about && /need|waiting|decision|calls?\b|what do i (need|have) to do|to do\b/i.test(q) && !/take/i.test(q)) {
@@ -1103,7 +1109,11 @@ export function MChat({ seed, onMenu, onNew, framed, onOpenChat }) {
     else setTimeout(() => setBusy(false), after - 1100);
   };
   // making something: North asks first (in a sheet over the bar), then builds, then puts it where you said
-  useEffect(() => { const h = msgs.find((m) => m.huddle && !m.done); if (!h) return; const left = Math.max(0, h.t0 + SYNC_TALK.length * TALK_EVERY + 1600 - Date.now());
+  useEffect(() => { const h = msgs.find((m) => m.huddle && !m.done); if (!h) return; const left = Math.max(0, h.t0 + (h.talk || SYNC_TALK).length * TALK_EVERY + 1600 - Date.now());
+    if (h.talk) { const t = setTimeout(() => { const id = ++SEQ;
+        setMsgs((M) => [...M.map((x) => (x === h ? { ...x, done: true } : x)), { id, agent: h.lead, k: h.key, take: h.report, typing: true }]);
+        setTimeout(() => { setMsgs((M) => M.map((x) => (x.id === id ? { ...x, typing: false } : x))); setBusy(false); }, 750); }, left);
+      return () => clearTimeout(t); }
     const t = setTimeout(() => setMsgs((M) => [...M.map((x) => (x === h ? { ...x, done: true } : x)), { id: ++SEQ, handback: true, by: "orin", t: "The Monday sync doc is ready. I led with the gap and said plainly there’s no margin.",
       file: { t: "Monday sync doc", d: "The number, what moved, what’s stuck, and the two calls this week" }, act: { l: "Share in the sync", done: "Shared in #monday-sync", say: "Shared in #monday-sync" } }]), left);
     return () => clearTimeout(t); }, [msgs.some((m) => m.huddle && !m.done)]);
@@ -1131,6 +1141,18 @@ export function MChat({ seed, onMenu, onNew, framed, onOpenChat }) {
       const say = /sync/i.test(where) ? "It’s in Orin’s Monday sync doc, under Outbound." : /home/i.test(where) ? "It’s pinned to your Home, beside your charts." : "Here it is.";
       const card = { ...ANSWERS.outbound.card, tray: /sync/i.test(where) ? { button: "Open the sync doc", open: "sync" } : null };
       setMsgs((M) => [...M.map((x) => (x.id === id ? { ...x, done: true, t1: Date.now() } : x)), { id: id + 0.5, turn: true, fresh: true, head: true, t: say, card, k: "made", topic: "Booked ARR · Outbound" }]); setBusy(false); }, dur); };
+  // a huddle you asked for (desktop's huddleFor): they talk it over where you can watch, line by line, then the lead comes back
+  // with where they landed. "Riley and Calvin, can you chat about it" / "@Orin @Riley talk it through" / "can you two discuss this"
+  const huddle = (ids, q0) => { AT.used = true; setBusy(true);
+    const lastA = [...msgs].reverse().find((m) => m.turn && !m.working && m.k && m.topic), lastAg = [...msgs].reverse().find((m) => m.agent && m.k);
+    const rest = q0.replace(/@?\b(orin|riley|calvin|marco|fia)\b/gi, " ").replace(TALKY, " ").replace(GROUP, " ").replace(/\b(can|could|you|please|and|about|it|this|that|over|with|each|other|to|the)\b/gi, " ").replace(/[,?.!]/g, " ").replace(/\s+/g, " ").trim();
+    const named = rest.length > 3 ? answerFor(rest) : null, nk = named && keyOf(named);
+    const key = nk && nk !== "lanes" ? nk : lastA ? lastA.k : lastAg ? lastAg.k : "year", topic = nk && nk !== "lanes" ? named.topic : lastA ? lastA.topic : (ANSWERS[key] && ANSWERS[key].topic) || "Path to $40M";
+    const lead = ids.includes("riley") ? "riley" : ids[0], H = huddleFor(key, topic, lead, ids, rest.length > 3 ? rest : "");
+    const names = ids.map((x) => AGENTS[x].n).join(", ").replace(/, ([^,]*)$/, " and $1"), id = ++SEQ;
+    const order = H.transcript.map(([a]) => a), nows = [...order.slice(1).map((a) => `${AGENTS[a].n} is replying`), `${AGENTS[lead].n} is writing up where they landed`];
+    setMsgs((M) => [...M, { id, me: true, t: q0, topic }, { id: id + 0.5, huddle: true, t0: Date.now() + 400, talk: H.transcript, nows, lead, key, ids,
+      title: `${names} on ${topic.charAt(0).toLowerCase() + topic.slice(1)}`, doneTitle: `${names} talked it through`, report: { t: `${H.asked}\n\n${H.text}`, src: H.src } }]); };
   // watching a subject: North posts into this chat when its number moves (desktop: once, after a few seconds)
   const [watched, setWatched] = useState(() => new Set(chat.watched || [])), watchT = useRef({});
   useEffect(() => () => Object.values(watchT.current).forEach((t) => typeof t === "number" && clearTimeout(t)), []);
