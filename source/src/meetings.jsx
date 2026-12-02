@@ -94,7 +94,7 @@ const MEETINGS = [
         decided: ["Reminder visuals go out before Thursday’s webinar"],
         confirm: [{ k: "m10-ns", t: "Pull last month’s webinar no-show list", who: "marco", due: "Thu", q: ["Can we see who signed up and didn’t show last month?", "Lisa", 12] }],
         tasks: [
-          { k: "m10-ok", t: "OK the reminder visuals for Thursday’s webinar", who: "seth", due: "Wed", q: ["Can you OK the visuals by Wednesday so they go out in time?", "Lisa", 22] },
+          { k: "m10-ok", t: "OK the reminder visuals for Thursday’s webinar", who: "seth", due: "Wed", add: "visuals", q: ["Can you OK the visuals by Wednesday so they go out in time?", "Lisa", 22] },
           { k: "m10-copy", t: "Draft the webinar invite copy", who: "lisa", due: "Wed", q: ["I’ll redo the invite copy tomorrow.", "Lisa", 18] }] },
       { id: "mkt-3", d: "Tuesday, Nov 3", mins: 25, who: ["lisa", "caleb"],
         recap: "The Portal launch went live on Monday. Early inbound looks strong, so paid spend stays flat for two weeks to see what Portal does on its own.",
@@ -167,7 +167,7 @@ function Mark({ t, done }) {
 // your task, as one of our cards: who asked you and when, the task as its headline, their words, and the footer's two moves
 // (done; hear it where it was said). Ticked, it says so and lets you take it back
 export function TaskCard({ t, w, i }) {
-  useSt(); const done = isDone(t), openTx = useContext(TxCtx), linked = LINK[t.k] && t.who === "seth";
+  useSt(); const done = isDone(t), openTx = useContext(TxCtx), linked = LINK[t.k] && t.who === "seth", fileR = useRef(null), got = (st.added && st.added[t.k]) || [];
   const [said, who, min] = t.q || [], from = who && who !== "You" ? (w.who.find((p) => nm(p).split(" ")[0] === who) || null) : null;
   const toggle = () => { if (linked) { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); };
   return (
@@ -180,10 +180,17 @@ export function TaskCard({ t, w, i }) {
         </div>
         <h4>{t.t}</h4>
         {said && <p>“{said}”</p>}
+        <AnimatePresence initial={false}>{got.length > 0 && <motion.div key="got" className="mg-tc-got" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+          <span>Added {got[0]}{got.length > 1 ? ` and ${got.length - 1} more` : ""}</span></motion.div>}</AnimatePresence>
       </div>
       <div className="card-foot mg-tc-f">
         <motion.button type="button" className="mg-tc-do" whileTap={{ scale: 0.97 }} onClick={toggle}>{done ? "Not done yet" : "Mark it done"}</motion.button>
-        {min != null && w.tx && <button type="button" className="link mg-tc-tx" onClick={() => (openTx ? openTx(min) : showFile(w.tx, null, { min }))}>Read from {min} min</button>}
+        <span className="mg-tc-links">
+          {/* a task about something to hand over (the webinar's visuals) takes it right here */}
+          {t.add && <button type="button" className="link mg-tc-add" onClick={() => fileR.current && fileR.current.click()}>{got.length ? `Add more ${t.add}` : `Add ${t.add}`}</button>}
+          {t.add && <input ref={fileR} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { const f = [...e.target.files].map((x) => x.name); if (f.length) set({ added: { ...(st.added || {}), [t.k]: [...got, ...f] } }); e.target.value = ""; }} />}
+          {min != null && w.tx && <button type="button" className="link mg-tc-tx" onClick={() => (openTx ? openTx(min) : showFile(w.tx, null, { min }))}>Read from {min} min</button>}
+        </span>
       </div>
     </div>);
 }
@@ -335,13 +342,13 @@ function Recap({ m, wk, next, inCard }) {
         </header>
         {tx && <div key={tx.t} className="mg-txin"><TranscriptView doc={FILE_OF(w.tx)} min={tx.min} wait={0} /></div>}
         <div className="mg-rc-body" hidden={!!tx}>
-        {/* what this meeting left on you, first: the thing you came in for, before the story of the meeting */}
-        {mine.length > 0 && <section className="mg-yours">
-          {mine.map((t) => <TaskCard key={t.k} t={t} w={w} i={n++} />)}
-        </section>}
         <p className="mg-story" style={{ "--i": n++ }}>{w.recap}</p>
         {/* the whole record, right under what it's the record of */}
         {w.tx && <button type="button" className="mg-mo-go mg-rc-tx" style={{ "--i": n++ }} onClick={() => openTx(null)}>Read the transcript{ARROW_R}</button>}
+        {/* then what this meeting left on you, as a card, before the rest of the record */}
+        {mine.length > 0 && <section className="mg-yours">
+          {mine.map((t) => <TaskCard key={t.k} t={t} w={w} i={n++} />)}
+        </section>}
         <LayoutGroup id={w.id}>
           <section className="mg-sec">
             <h3 style={{ "--i": n++ }}>Decided</h3>
