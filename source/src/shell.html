@@ -8471,6 +8471,7 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .mg-dp-b.is-static { cursor: default; } .mg-dp-b.is-static .mg-dp-c { display: none; }
 /* the switch on the calendar's head, before Day / Week / Month */
 .mg-calc-h .card-head-r { display: flex; align-items: center; gap: 16px; }
+.mg-left-b > .mg-kinds { margin-top: 16px; } .mg-left-b > .mg-kinds .mg-wkend { margin-top: 0; }
 .mg-wksw { display: inline-flex; align-items: center; gap: 8px; height: 28px; font-size: 12.5px; font-weight: 500; color: #545454; white-space: nowrap; }
 .mg-wksw .mg-sw { margin-left: 0; }
 /* a meeting: its name and time on the left; the task it left on you on the right, on a quiet inset of the block's own colour */
@@ -8490,5 +8491,19 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .is-week .mg-ev.is-tight { flex-direction: row !important; }
 .mg-ev-task.is-icon { flex: none; width: 22px; height: 22px; padding: 0; justify-content: center; }
 .k-hero-in { flex: 1; min-width: 0; transform-origin: 50% 40%; } /* the arrival wrapper: the hero's own flex child, so the card keeps its full width */
+/* round 3: today a navy square (our corners, not a circle), the month centred in its column; a meeting's name and its task
+   centred on the block's middle; the task as plain words with its box, no inset, no day */
+.mg-mini { padding: 0 8px !important; }
+.mg-mini-d::before { width: 30px !important; height: 30px !important; border-radius: 4px !important; }
+.mg-mini-d.is-sel { background: transparent !important; }
+.mg-mini-d.is-sel::before { background: rgba(9,53,85,.07); }
+.mg-ev:not(.is-tight) { align-items: center !important; }
+.mg-ev-task { background: none !important; box-shadow: none !important; padding: 0 !important; height: auto !important; gap: 8px; }
+.mg-ev-task em { font-size: 13px !important; }
+.mg-ev-task.is-icon { width: auto; }
+/* in the recap: your task first, on a quiet wash, before the story */
+.mg-yours { margin: 20px 0 28px; padding: 14px 16px 6px; border-radius: 8px; background: rgba(9,53,85,.045); }
+.mg-yours h3 { margin: 0 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--navy); }
+.mg-yours .mg-ts { margin: 0; }
 </style>
 <div id="root"></div>

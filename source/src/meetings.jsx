@@ -89,11 +89,12 @@ const MEETINGS = [
   { k: "mkt", t: "Marketing weekly", type: "Revenue", dow: 2, at: 600, dur: 30, days: "Tuesdays", next: "Tue, Nov 17", maker: "marco",
     agenda: [["Portal launch", "lisa", "Inbound at 128% of pace"], ["Webinar no-shows", "marco", "A third of sign-ups don’t show"]],
     weeks: [
-      { id: "mkt-10", d: "Tuesday, Nov 10", mins: 30, who: ["lisa", "caleb"], latest: true,
+      { id: "mkt-10", d: "Tuesday, Nov 10", mins: 30, who: ["seth", "lisa", "caleb"], latest: true,
         recap: "The Portal launch has inbound at 128% of pace. Webinar sign-ups are strong, but a third don’t show. Lisa wants the reminder visuals out before Thursday’s webinar.",
         decided: ["Reminder visuals go out before Thursday’s webinar"],
         confirm: [{ k: "m10-ns", t: "Pull last month’s webinar no-show list", who: "marco", due: "Thu", q: ["Can we see who signed up and didn’t show last month?", "Lisa", 12] }],
         tasks: [
+          { k: "m10-ok", t: "OK the reminder visuals for Thursday’s webinar", who: "seth", due: "Wed", q: ["Can you OK the visuals by Wednesday so they go out in time?", "Lisa", 22] },
           { k: "m10-copy", t: "Draft the webinar invite copy", who: "lisa", due: "Wed", q: ["I’ll redo the invite copy tomorrow.", "Lisa", 18] }] },
       { id: "mkt-3", d: "Tuesday, Nov 3", mins: 25, who: ["lisa", "caleb"],
         recap: "The Portal launch went live on Monday. Early inbound looks strong, so paid spend stays flat for two weeks to see what Portal does on its own.",
@@ -311,6 +312,11 @@ function Recap({ m, wk, next, inCard }) {
         </header>
         {tx && <div key={tx.t} className="mg-txin"><TranscriptView doc={FILE_OF(w.tx)} min={tx.min} wait={0} /></div>}
         <div className="mg-rc-body" hidden={!!tx}>
+        {/* what this meeting left on you, first: the thing you came in for, before the story of the meeting */}
+        {mine.length > 0 && <section className="mg-yours" style={{ "--i": n++ }}>
+          <h3>Your task{mine.length > 1 ? "s" : ""}</h3>
+          <ul className="mg-ts">{mine.map((t) => <Task key={t.k} t={t} i={n++} tx={w.tx} />)}</ul>
+        </section>}
         <p className="mg-story" style={{ "--i": n++ }}>{w.recap}</p>
         {/* the whole record, right under what it's the record of */}
         {w.tx && <button type="button" className="mg-mo-go mg-rc-tx" style={{ "--i": n++ }} onClick={() => openTx(null)}>Read the transcript{ARROW_R}</button>}
@@ -319,14 +325,11 @@ function Recap({ m, wk, next, inCard }) {
             <h3 style={{ "--i": n++ }}>Decided</h3>
             <ul className={`mg-dec${w.src ? " has-src" : ""}`}>{w.decided.map((d, j) => <Decision key={d} d={d} i={n++} tx={w.tx} min={w.src && w.src[j]} />)}</ul>
           </section>
-          <section className="mg-sec">
-            {/* yours first, under their own label, so what this meeting left on you is the first thing you read */}
-            <h3 style={{ "--i": n++ }}>Tasks{mine.length > 0 && <em>{mine.length} yours</em>}</h3>
-            {mine.length > 0 && rest.length > 0 && <div className="mg-ts-l" style={{ "--i": n++ }}>Yours</div>}
-            <ul className="mg-ts">{mine.map((t) => <Task key={t.k} t={t} i={n++} tx={w.tx} />)}</ul>
-            {mine.length > 0 && rest.length > 0 && <div className="mg-ts-l" style={{ "--i": n++ }}>Everyone else</div>}
+          {rest.length > 0 && <section className="mg-sec">
+            {/* yours sit at the top of the recap; here, everyone else's */}
+            <h3 style={{ "--i": n++ }}>{mine.length ? "Everyone else’s tasks" : "Tasks"}</h3>
             <ul className="mg-ts">{rest.map((t) => <Task key={t.k} t={t} i={n++} tx={w.tx} />)}</ul>
-          </section>
+          </section>}
         </LayoutGroup>
         {w.latest && <section className="mg-sec">
           <h3 style={{ "--i": n++ }}>Agenda<em>{m.next}</em></h3>
@@ -513,10 +516,10 @@ function MiniCal({ c }) {
       </div>
     </div>);
 }
-// the big calendar's own switch: weekends shown or hidden, beside its Day / Week / Month
+// under the small calendar, set apart by a rule (where it always was): weekends on the big calendar, hidden by default
 function WkSwitch({ c }) {
-  return <button type="button" role="switch" aria-checked={!c.weekends} className="mg-wksw" onClick={() => c.setWeekends(!c.weekends)}>
-    Hide weekends<span className={`mg-sw${c.weekends ? "" : " is-on"}`}><motion.i layout transition={{ type: "spring", visualDuration: 0.3, bounce: 0.2 }} /></span></button>;
+  return <ul className="mg-kinds"><li className="mg-wkend"><button type="button" role="switch" aria-checked={!c.weekends} onClick={() => c.setWeekends(!c.weekends)}>
+    Hide weekends<span className={`mg-sw${c.weekends ? "" : " is-on"}`}><motion.i layout transition={{ type: "spring", visualDuration: 0.3, bounce: 0.2 }} /></span></button></li></ul>;
 }
 
 // what a meeting left on you: your open task from its latest recap, shown on that meeting from the week it was raised until done
@@ -533,8 +536,8 @@ function Ev({ e, c, view, i, gone }) {
       onClick={(ev) => { ev.stopPropagation(); c.setOpen(e); }}>
       <span className="mg-ev-h"><b>{e.m.t}</b>{view === "day" && <span>{hm(e.m.at)}–{hm(e.m.at + e.m.dur)}</span>}</span> {/* in a week the hour line says when; only Day spells it out */}
       {/* your task from this meeting, where the faces were: what to take care of before (or because of) it */}
-      {task && (tight ? <span className="mg-ev-task is-icon" title={`Your task: ${task.t} · ${task.due}`}><i aria-hidden="true" /></span>
-        : <span className="mg-ev-task"><i aria-hidden="true" /><em>{view === "day" ? task.t : "Your task"}</em><small>{task.late ? "Late" : task.due}</small></span>)}
+      {task && (tight ? <span className="mg-ev-task is-icon" title={`Your task: ${task.t}`}><i aria-hidden="true" /></span>
+        : <span className="mg-ev-task"><i aria-hidden="true" /><em>{view === "day" ? task.t : "Your task"}</em></span>)}
     </button>);
 }
 function Grid({ c, days }) {
@@ -633,7 +636,7 @@ function CalCard({ c }) {
               <button type="button" className="ibtn" aria-label="Back" disabled={step(c, -1) < addD(MIN_D, -6)} onClick={() => c.go(step(c, -1))}><Chev /></button>
               <button type="button" className="ibtn" aria-label="Forward" disabled={step(c, 1) > MAX_D} onClick={() => c.go(step(c, 1))}><Chev d="r" /></button>
               <AnimatePresence initial={false}>{!holdsToday(c) && <motion.button key="t" type="button" className="rt-b mg-today" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -6 }} transition={{ duration: 0.22 }} onClick={() => c.go(TODAY)}>Today</motion.button>}</AnimatePresence></span>
-            <span className="card-head-r"><WkSwitch c={c} /><Seg2 v={c.view} set={c.setView} opts={[["day", "Day"], ["week", "Week"], ["month", "Month"]]} label="Calendar view" /></span></>}
+            <span className="card-head-r"><Seg2 v={c.view} set={c.setView} opts={[["day", "Day"], ["week", "Week"], ["month", "Month"]]} label="Calendar view" /></span></>}
       </header>
       <div className={`mg-frame${c.open ? " has-open" : ""}`} ref={frameR} style={c.open && fullH ? { minHeight: fullH } : undefined}>
         <LayoutGroup id="mg-cal">
@@ -680,7 +683,7 @@ export function MeetingsPage({ M, head = null, ip = false } = {}) {
           {/* the left column and the main swap on one clock: both fade out together (0.12s), both fade in together, in place */}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={mode} className="mg-left-b" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12, ease: "linear" } }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}>
-              {mode === "list" ? <List k={k} setK={setK} /> : <MiniCal c={c} />}
+              {mode === "list" ? <List k={k} setK={setK} /> : <><MiniCal c={c} /><WkSwitch c={c} /></>}
             </motion.div>
           </AnimatePresence>
         </div>
