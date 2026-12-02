@@ -565,7 +565,7 @@ function Ev({ e, c, view, i, gone }) {
 }
 function Grid({ c, days }) {
   return (
-    <div className={`mg-cg is-${c.view}`} style={{ "--n": days.length }}>
+    <div className={`mg-cg is-${c.view}`} style={{ "--n": days.length, "--px": `${PX}px` }}>
       {c.view !== "day" && <div className="mg-cg-h"><span className="mg-cg-gut" />
         {days.map((d) => <div key={dk(d)} className={`mg-cg-dh${same(d, TODAY) ? " is-today" : ""}`}><span>{DAY[d.getDay()].slice(0, 3)}</span><b>{d.getDate()}</b></div>)}
       </div>}

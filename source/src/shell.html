@@ -6449,7 +6449,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .mg-cg-dh.is-today, .mg-cg-c.is-today { background-color: rgba(74,134,178,.06); } /* today: a cool wash down its column, the hour lines still showing */
 .mg-cg-t { position: relative; border-right: 0.5px solid var(--line); }
 .mg-cg-t span { position: absolute; right: 12px; translate: 0 -50%; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--mute); white-space: nowrap; }
-.mg-cg-c { position: relative; min-width: 0; border-right: 0.5px solid var(--line); background-image: repeating-linear-gradient(to bottom, transparent 0 59.5px, var(--line) 59.5px 60px), repeating-linear-gradient(to bottom, transparent 0 29.5px, rgba(9,53,85,.035) 29.5px 30px); } /* the hour, and fainter, the half */
+.mg-cg-c { position: relative; min-width: 0; border-right: 0.5px solid var(--line); background-image: repeating-linear-gradient(to bottom, transparent 0 calc(var(--px, 96px) - .5px), var(--line) calc(var(--px, 96px) - .5px) var(--px, 96px)), repeating-linear-gradient(to bottom, transparent 0 calc(var(--px, 96px) / 2 - .5px), rgba(9,53,85,.035) calc(var(--px, 96px) / 2 - .5px) calc(var(--px, 96px) / 2)); } /* the hour, and fainter, the half: both from the hour height the events are placed by (--px, set from PX) */
 .mg-ev { position: absolute; left: 4px; right: 4px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 7px 10px; border: 0; text-align: left; overflow: hidden; cursor: pointer; font: inherit;
   background: var(--c); }
 .mg-ev b, .mg-chip b { color: #fff !important; }
