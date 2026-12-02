@@ -61,7 +61,7 @@ export function MobileApp({ framed }) {
             ? <motion.div key={"home" + replay} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MHome onMenu={show} onAsk={(q) => open(typeof q === "string" ? { text: q } : q)} onDecision={(k) => open({ dec: k })} onNorth={() => open({})} /></motion.div>
             : <motion.div key={"c" + n} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-                <MChat seed={seed} framed={framed} onMenu={show} /></motion.div>}
+                <MChat seed={seed} framed={framed} onMenu={show} onNew={() => open({})} /></motion.div>}
         </AnimatePresence>
       </motion.div>
       {menu && <Menu p={p} leaving={leaving} onClose={hide} open={open} home={home} />}

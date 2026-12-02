@@ -65,10 +65,10 @@ export const MenuBtn = ({ onClick, label = "Menu" }) => <button type="button" cl
 // Like desktop, the field grows as you write: line by line, upward (the bar is pinned to the bottom), to six lines, then it scrolls.
 // The + and the voice/Send button stay on the bottom line, next to where you're typing.
 const BAR_MAX = 132; // six lines of text; the bar tops out at 162
-function ReplyBar({ value, setValue, onSend, placeholder, onFocus, onBlur }) {
+function ReplyBar({ value, setValue, onSend, placeholder, onFocus, onBlur, busy, onStop }) {
   const has = value.trim().length > 0, ref = useRef(null);
   useLayoutEffect(() => { const el = ref.current; if (!el) return; el.style.height = "22px"; const h = el.scrollHeight - 30; /* scrollHeight counts the 15px padding top and bottom */ el.style.height = `${Math.min(h, BAR_MAX)}px`; el.style.overflowY = h > BAR_MAX ? "auto" : "hidden"; }, [value]);
-  const send = () => { if (has) onSend(value.trim()); };
+  const send = () => { if (has && !busy) onSend(value.trim()); };
   return (
     // not a <form>, and the field opts out of AutoFill: iOS Safari puts its passwords / cards / address strip over the keyboard
     // for form fields, which a chat box never needs
@@ -77,11 +77,12 @@ function ReplyBar({ value, setValue, onSend, placeholder, onFocus, onBlur }) {
         autoComplete="off" autoCorrect="on" autoCapitalize="sentences" spellCheck enterKeyHint="send" name="north-ask" data-form-type="other" data-lpignore="true"
         onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} />
       <span className="nmc-bar-b">
-        <button type="button" className="nmc-bar-add" aria-label="Add a file"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></button>
-        <button type="button" className="nmc-bar-go" aria-label={has ? "Send" : "Talk"} onClick={() => { if (has) send(); }}>
+        {/* buttons never take focus from the field, so sending keeps the keyboard up (as in Claude) */}
+        <button type="button" className="nmc-bar-add" aria-label="Add a file" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></button>
+        <button type="button" className="nmc-bar-go" aria-label={busy ? "Stop" : has ? "Send" : "Talk"} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => { if (busy) { onStop && onStop(); return; } if (has) send(); }}>
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={has ? "s" : "v"} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.16 }}>
-              {has ? <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg> : <Bars />}
+            <motion.span key={busy ? "x" : has ? "s" : "v"} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.16 }}>
+              {busy ? <i className="nmc-stop" /> : has ? <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg> : <Bars />}
             </motion.span>
           </AnimatePresence>
         </button>
@@ -666,26 +667,39 @@ const plain = (q) => {
 // every chat this session, newest first, for the menu's Chats list; a chat is titled by its first question
 export const CHATS = { list: [], on: new Set() };
 const saveChat = (c) => { CHATS.list = [c, ...CHATS.list.filter((x) => x.id !== c.id)]; CHATS.on.forEach((f) => f()); };
-export function MChat({ seed, onMenu, framed }) {
+export function MChat({ seed, onMenu, onNew, framed }) {
   const [chat] = useState(() => (seed && seed.id && CHATS.list.find((c) => c.id === seed.id)) || { id: "c" + Date.now().toString(36), title: null, msgs: [] });
   const [msgs, setMsgs] = useState(chat.msgs.filter((m) => !m.working)), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false), [full, setFull] = useState(null);
   const list = useRef(null);
   const thread = msgs.length > 0, [typing, setTyping] = useState(false); // in the field: the chat home steps aside for what you write
-  // room under the newest turn, so its question can sit at the top (as in Claude's app) however short the answer is
-  const spacer = useRef(null);
-  useLayoutEffect(() => { const el = list.current, sp = spacer.current; if (!el || !sp) return; const fit = () => { const you = el.querySelectorAll(".nmc-you, .nmc-dec"), b = you[you.length - 1]; if (!b) return;
-      const below = sp.offsetTop - b.offsetTop; sp.style.height = `${Math.max(0, el.clientHeight - 112 - 128 - below)}px`; };
-    fit(); const ro = new ResizeObserver(fit); [...el.children].forEach((c) => c !== sp && ro.observe(c)); return () => ro.disconnect(); }, [msgs]);
-  const lastMe = msgs.filter((m) => m.me).length;
-  useEffect(() => { const el = list.current; if (!el) return; const you = el.querySelectorAll(".nmc-you"), b = you[you.length - 1];
-    if (b) el.scrollTo({ top: Math.max(0, b.offsetTop - 112), behavior: "smooth" }); }, [lastMe]);
-  useEffect(() => { const el = list.current; if (!el) return; const last = msgs[msgs.length - 1];
-    if (last && last.dec) { requestAnimationFrame(() => { const d = el.querySelectorAll(".nmc-dec"), x = d[d.length - 1]; if (x) el.scrollTo({ top: Math.max(0, x.offsetTop - 112), behavior: "smooth" }); }); return; }
-    if (last && last.agent) requestAnimationFrame(() => el.scrollTo({ top: el.scrollHeight, behavior: "smooth" })); }, [msgs.length]);
+  // Scrolling, as in Claude's app. Your new question settles 112px from the top and the answer writes in under it; there's
+  // always room under the newest turn for that (the spacer). Until you scroll yourself, the view stays pinned to it, also
+  // when the keyboard opens or closes. Scroll away and an arrow offers the way back to the latest. Dragging the thread puts
+  // the keyboard away. A chat you reopen opens on its latest turn
+  const spacer = useRef(null), pinned = useRef(true), [down, setDown] = useState(false);
+  const lastTurn = () => { const el = list.current; if (!el) return null; const you = el.querySelectorAll(".nmc-you, .nmc-dec"); return you[you.length - 1] || null; };
+  const pin = (smooth) => { const el = list.current, b = lastTurn(); if (!el || !b) return; pinned.current = true; el.scrollTo({ top: Math.max(0, b.offsetTop - 112), behavior: smooth ? "smooth" : "auto" }); };
+  const check = () => { const el = list.current, sp = spacer.current; if (!el || !sp) return; setDown(sp.offsetTop - (el.scrollTop + el.clientHeight) > 72); };
+  useLayoutEffect(() => { const el = list.current, sp = spacer.current; if (!el || !sp) return;
+    const fit = () => { const b = lastTurn(); if (!b) return; const below = sp.offsetTop - b.offsetTop; sp.style.height = `${Math.max(0, el.clientHeight - 112 - 128 - below)}px`;
+      if (pinned.current) el.scrollTop = Math.max(0, b.offsetTop - 112); check(); };
+    fit(); const ro = new ResizeObserver(fit); ro.observe(el); [...el.children].forEach((c) => c !== sp && ro.observe(c)); return () => ro.disconnect(); }, [msgs]);
+  const lastMe = msgs.filter((m) => m.me).length, opened = useRef(false);
+  useLayoutEffect(() => { if (!list.current) return; if (!opened.current) { opened.current = true; pin(false); return; } requestAnimationFrame(() => pin(true)); }, [lastMe, thread]);
+  useEffect(() => { const last = msgs[msgs.length - 1]; if (last && (last.dec || last.agent)) requestAnimationFrame(() => pin(true)); }, [msgs.length]);
+  const drag = useRef(null);
+  const listEvents = {
+    onScroll: check,
+    onTouchStart: (e) => { drag.current = e.touches[0].clientY; },
+    onTouchMove: (e) => { if (drag.current == null) return; if (Math.abs(e.touches[0].clientY - drag.current) > 8) { pinned.current = false; drag.current = null; const a = document.activeElement; if (a && a.tagName === "TEXTAREA") a.blur(); } },
+    onWheel: () => { pinned.current = false; },
+  };
+  const toLatest = () => { const el = list.current, sp = spacer.current; if (!el || !sp) return; el.scrollTo({ top: Math.max(0, sp.offsetTop - el.clientHeight + 140), behavior: "smooth" }); };
   useEffect(() => { if (!msgs.length) return; chat.msgs = msgs; if (!chat.title) chat.title = (msgs.find((m) => m.me) || {}).t; saveChat(chat); }, [msgs]);
   const field = useRef(null);
   useEffect(() => { if (seed && seed.focus) setTimeout(() => { const t = document.querySelector(".nmc-bar textarea"); t && t.focus(); }, 380); }, []);
-  const smRef = useRef(null);
+  const smRef = useRef(null), pending = useRef(null);
+  const stop = () => { const id = pending.current; pending.current = null; setBusy(false); if (id != null) setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, t: "Stopped.", stopped: true }]); };
   useEffect(() => { let on = true; try { window.claude && window.claude.use && window.claude.use("sample").then((sm) => { if (on) smRef.current = sm; }).catch(() => {}); } catch (e) {} return () => { on = false; }; }, []);
   const ask = (q0, about, reply) => {
     if (busy) return; setTxt(""); setBusy(true);
@@ -702,8 +716,8 @@ export function MChat({ seed, onMenu, framed }) {
     const p0 = plain(q0), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
     const repeat = !!(a && a.card && msgs.some((m) => m.card === a.card)), sm = smRef.current;
     const goLive = !!sm && !p0 && (fell || repeat || !!about);
-    const id = ++SEQ, t0 = Date.now();
-    const land = (msg, min) => setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, fresh: true, ...msg }]); setBusy(false); }, Math.max(0, min - (Date.now() - t0)));
+    const id = ++SEQ, t0 = Date.now(); pending.current = id;
+    const land = (msg, min) => setTimeout(() => { if (pending.current !== id) return; pending.current = null; setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, fresh: true, ...msg }]); setBusy(false); }, Math.max(0, min - (Date.now() - t0)));
     if (goLive) {
       const turns = msgs.filter((m) => (m.me && m.t) || (!m.me && m.t && !m.working && !m.agent)).slice(-8).map((m) => (m.me ? `Person: ${m.t}` : `North: ${String(m.t).replace(/\n+/g, " ")}`)).join("\n");
       const shown = [...new Set(msgs.filter((m) => m.card && m.k).map((m) => m.k))];
@@ -729,11 +743,14 @@ export function MChat({ seed, onMenu, framed }) {
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
       <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" animate={txt.trim() || typing ? { opacity: 0, y: -8, filter: "blur(3px)" } : { opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.3, ease: EASE }} style={{ pointerEvents: txt.trim() || typing ? "none" : "auto" }} exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
-      {thread && <div className="nmc-list" ref={list}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={(m, el) => setFull({ ...m, from: measure(el, ".nmc-head h4") })} onOpen={openDecision} onTake={take} />)}<i className="nmc-spacer" ref={spacer} aria-hidden="true" /></div>}
+      {thread && <div className="nmc-list" ref={list} {...listEvents}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={(m, el) => setFull({ ...m, from: measure(el, ".nmc-head h4") })} onOpen={openDecision} onTake={take} />)}<i className="nmc-spacer" ref={spacer} aria-hidden="true" /></div>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
       <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); typeof q === "string" ? ask(q) : ask(q.text, q.about, q.reply); }} />}</AnimatePresence>
       <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} from={full.from} onAsk={(q) => (typeof q === "string" ? ask(q) : ask(q.text, q.about))} onClose={() => setFull(null)} />}</AnimatePresence>
-      <header className="nmc-top"><MenuBtn onClick={onMenu} />{thread && <b>North</b>}<span className="nmc-top-r" /></header>
-      <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "What needs me today?"} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} /></div>
+      <header className="nmc-top"><MenuBtn onClick={onMenu} /><AnimatePresence mode="wait" initial={false}>{thread && <motion.b key={chat.title || "n"} className="nmc-title" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>{chat.title || "North"}</motion.b>}</AnimatePresence>
+        <span className="nmc-top-r">{thread && onNew && <button type="button" className="nmc-new" aria-label="New chat" onClick={onNew}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 4.5 15H13a1.5 1.5 0 0 0 1.5-1.5V10" /><path d="M12.6 2.9a1.4 1.4 0 0 1 2 2L9 10.5l-2.6.6.6-2.6Z" /></svg></button>}</span></header>
+      <AnimatePresence>{thread && down && <motion.button key="down" type="button" className="nmc-down" aria-label="Jump to the latest" initial={{ opacity: 0, y: 6, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: 0.9 }} transition={{ duration: 0.22, ease: EASE }} onPointerDown={(e) => e.preventDefault()} onClick={toLatest}>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 2.5v9M3 7.5l4 4 4-4" /></svg></motion.button>}</AnimatePresence>
+      <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "What needs me today?"} onFocus={() => setTyping(true)} onBlur={() => setTyping(false)} busy={busy} onStop={stop} /></div>
     </div>);
 }
