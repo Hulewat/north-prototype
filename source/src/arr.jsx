@@ -38,7 +38,7 @@ const MORE = [
 
 // ---- the filters: the Agents list's own dropdown (value only, quiet until hovered), opening out of its own button. Each
 // option carries its figure on the right, the way the Agents filters carry their counts
-function Drop({ value, options, onPick, label }) {
+function Drop({ value, options, onPick, label, pick }) {
   const [o, setO] = useState(false), ref = useRef(null), [bs, setBs] = useState({ w: 90, h: 28 });
   useEffect(() => { if (!o) return;
     const f = (e) => { if (!ref.current?.contains(e.target)) setO(false); };
@@ -48,11 +48,11 @@ function Drop({ value, options, onPick, label }) {
   const cur = options.find((x) => x[0] === value) || options[0];
   return (
     <div className="am-dd" ref={ref}>
-      <button type="button" className={`am-dd-b${label ? " fpick" : ""}${o ? " is-open" : ""}`} aria-haspopup="listbox" aria-expanded={o} onClick={(e) => { setBs({ w: e.currentTarget.offsetWidth, h: e.currentTarget.offsetHeight }); setO((v) => !v); }}>
-        {label ? <><span>{label}</span><b>{cur[1]}</b></> : <span>{cur[1]}</span>}
-        <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke={label ? C.navy : "currentColor"} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 3 4 5.5 6.5 3" /></svg>
+      <button type="button" className={`am-dd-b${label || pick ? " fpick" : ""}${o ? " is-open" : ""}`} aria-haspopup="listbox" aria-expanded={o} onClick={(e) => { setBs({ w: e.currentTarget.offsetWidth, h: e.currentTarget.offsetHeight }); setO((v) => !v); }}>
+        {label ? <><span>{label}</span><b>{cur[1]}</b></> : pick ? <b>{cur[1]}</b> : <span>{cur[1]}</span>}
+        <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke={label || pick ? C.navy : "currentColor"} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 3 4 5.5 6.5 3" /></svg>
       </button>
-      <AnimatePresence>{o && <motion.div className={`am-dd-m${label ? " is-below" : ""}`} role="listbox" style={{ "--bw": `${bs.w}px`, "--bh": `${bs.h}px` }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }}>
+      <AnimatePresence>{o && <motion.div className={`am-dd-m${label || pick ? " is-below" : ""}`} role="listbox" style={{ "--bw": `${bs.w}px`, "--bh": `${bs.h}px` }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }}>
         {options.map(([k, l, n]) => <button key={k} type="button" role="option" aria-selected={k === value} className={k === value ? "is-on" : ""} onClick={() => { onPick(k); setO(false); }}><span>{l}</span>{n && <em>{n}</em>}</button>)}
       </motion.div>}</AnimatePresence>
     </div>);
@@ -322,9 +322,9 @@ export function ArrPage({ M, focus, numbers, onBack }) {
       {/* the filters, as Company Health has them: who (segment, team size) on the left, when (the year) beside them */}
       <div className="am-bar am-bar-ch" ref={tblRef}>
         <div className="ch-f-l">
-          <Drop value={seg} onPick={setSeg} options={segOpts} label="Segment" />
-          <Drop value={year} onPick={setYear} options={yearOpts} label="Year" />
-          <Pick label="Team size" value="Any" />
+          <Drop value={seg} onPick={setSeg} options={segOpts} pick />
+          <Drop value={year} onPick={setYear} options={yearOpts} pick />
+          <Pick value="Any team size" />
         </div>
         <span className="am-bar-st">{statusFor(d)} · sample data</span>
       </div>

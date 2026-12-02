@@ -98,7 +98,7 @@ export function FSeg({ value, onChange, options, M, id }) {
   );
 }
 export const Pick = ({ label, value }) => (
-  <button className="fpick"><span>{label}</span><b>{value}</b>
+  <button className="fpick">{label && <span>{label}</span>}<b>{value}</b>
     <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true"><path d="M1.5 3 4 5.5 6.5 3" fill="none" stroke={C.navy} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /></svg></button>
 );
 
@@ -805,11 +805,11 @@ export function PageFilters({ M, scrollRef, style }) {
     <>
       <div className="ch-f-l">
         <FSeg value={seg} onChange={setSeg} options={["All", "Medium+", "Ind & Small"]} M={M} id={`seg${dock ? "-d" : ""}`} />
-        <Pick label="Team size" value="Any" />
-        <Pick label="Felix" value="All accounts" />
+        <Pick value="Any team size" />
+        <Pick value="All Felix accounts" />
       </div>
       <div className="ch-f-r">
-        <Pick label="Month" value="October · live" />
+        <Pick value="October · live" />
         <FSeg value={period} onChange={setPeriod} options={["Weekly", "Monthly", "Quarterly", "Yearly"]} M={M} id={`period${dock ? "-d" : ""}`} />
       </div>
     </>
