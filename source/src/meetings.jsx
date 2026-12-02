@@ -656,7 +656,7 @@ export function MeetingsPage({ M, head = null, ip = false } = {}) {
   const c = useCal(), cRef = useRef(c); c.M = M; cRef.current = c;
   // say a day or a meeting (hold ⌃) or type it (K) anywhere on this page: the calendar brings it up
   useEffect(() => { const f = (raw) => { const r = findInCalendar(raw); if (!r) return null; setMode("cal"); applyFind(cRef.current, r); return r.line; };
-    window.__northPageFind = f; const off = onIntent((n, raw) => f(raw)); return () => { off(); if (window.__northPageFind === f) delete window.__northPageFind; }; }, []);
+    window.__northPageFind = f; const off = onIntent((n, raw) => (document.documentElement.classList.contains("ask-page") ? null : f(raw))); /* the Ask North tab is its own page: the calendar doesn't take its questions */ return () => { off(); if (window.__northPageFind === f) delete window.__northPageFind; }; }, []);
   useEffect(() => { if (c.open) setK(c.open.m.k); }, [c.open]); // what you open in the calendar is what the list shows
   const headRef = useRef(null);
   useLayoutEffect(() => { const a = headRef.current, cc = a && a.closest(".content"), st0 = document.documentElement.style; if (!a || !cc) return;

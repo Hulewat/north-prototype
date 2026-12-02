@@ -1519,7 +1519,7 @@ const sideW = () => { const r = document.documentElement.classList; return r.con
 // while the chat or sidebar is moving, the page underneath holds its simulation still (see agents-concept holdStill)
 export function moving(ms = 650) { const r = document.documentElement.classList; r.add("is-moving"); clearTimeout(moving.t); moving.t = setTimeout(() => r.remove("is-moving"), ms); }
 export function syncRail() {
-  const r = document.documentElement.classList, dock = r.contains("chat-dock") || r.contains("chat-full"); // docked or full screen: the sidebar folds to its rail
+  const r = document.documentElement.classList, dock = r.contains("chat-dock") || (r.contains("chat-full") && !r.contains("ask-page")); // docked or full screen: the sidebar folds to its rail (not on the Ask North tab: that's a page, the sidebar stays as it is)
   const want = dock ? !r.contains("side-open") : r.contains("side-rail");
   if (r.contains("is-rail") !== want) { moving(); r.add("side-anim"); clearTimeout(syncRail.t); syncRail.t = setTimeout(() => r.remove("side-anim"), 640); } // folding transitions run only while it folds
   r.toggle("is-rail", want);
@@ -2149,7 +2149,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     // docked: beside the sidebar as it will be (open if you opened it, else its rail), not as the classes say before the dock lands
     if (mode === "dock") { const sw = document.documentElement.classList.contains("side-open") ? SIDE : RAIL, w = Math.min(dockWRef.current, W - sw - 24); return { l: sw, t: 13, w, h: H - 13 - gapB() }; }
     // full: exactly the page card's frame (what .main fills when the chat isn't docked)
-    if (mode === "full") { const sw = document.documentElement.classList.contains("side-open") ? SIDE : RAIL; return { l: sw, t: 13, w: W - sw - 12, h: H - 13 - gapB() }; }
+    if (mode === "full") { const r0 = document.documentElement.classList, sw = r0.contains("side-open") || (r0.contains("ask-page") && !r0.contains("side-rail")) ? SIDE : RAIL; /* the Ask North tab sits beside the sidebar as you have it */ return { l: sw, t: 13, w: W - sw - 12, h: H - 13 - gapB() }; }
     // the bar and the answer panel it grows into sit on the same bottom edge, centred over the page (not the sidebar)
     const af = document.querySelector(".agx .ask-dock.is-north")?.getBoundingClientRect(), own = af && af.width > 0;
     const mr = document.querySelector(".main")?.getBoundingClientRect(), sw = mr ? mr.left : sideW(), cx = own ? af.left + af.width / 2 : mr ? mr.left + mr.width / 2 : sw + (W - sw) / 2, bot = own ? Math.round(H - af.bottom) : gapB() + 7;
@@ -2431,7 +2431,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     // says so here. Arranging Home ("add NRR to my Home", "move NRR first") is handled below, as a toast, not a message
     const cq = String(q ?? val ?? "").trim(); // typed in the field (no q) or handed in, the same
     // a page that answers for itself (Meetings: "Thursday", "the pipeline review"): the page brings it up and the bar steps away
-    if (!north && cq && window.__northPageFind && !peopleIn(cq).length) { const r = window.__northPageFind(cq); if (r) { setVal && setVal(""); close(); return; } }
+    if (!north && cq && window.__northPageFind && !peopleIn(cq).length && !document.documentElement.classList.contains("ask-page")) { const r = window.__northPageFind(cq); if (r) { setVal && setVal(""); close(); return; } }
     if (!north && cq && !qt && !pinIntent(cq) && !peopleIn(cq).length) { window.__northFromChat = true; /* a message to people is a message, never a page command ("…with Paul" isn't "show me 1:1 with Paul") */ let r; try { r = runCommand(cq); } finally { window.__northFromChat = false; } if (r) { const id = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId();
       postTo(id, { role: "user", text: cq, topic: titleOf(cq) }); setChat(id); setVal && setVal("");
       later(600, () => postTo(id, { role: "agent", agent: "north", chit: true, text: getWho() === "sam" ? `${r}. It’ll be in your work when it’s ready.` : `${r}.` })); return; } }
@@ -3195,7 +3195,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         if (s) { learn("text"); openCtx({ quote: { k: "text", t: s.slice(0, 220) } }); setSel(null); return; } // highlighted words → docked, so the page stays in view
         // open somewhere but you're not in it: ⌘K takes you to its field. Already in it: ⌘K puts it away
         // closed: a fresh chat, full screen, history beside it. Already talking: the same chat, bigger. Full: put it away
-        if (st === "full") close(); else if (isOpen(st)) shift("full"); else { setChat("__new"); setCont(null); setHeld(null); setVal(""); open({ mode: "full", quote: null }); } // a fresh chat starts empty
+        if (st === "full") { if (!document.documentElement.classList.contains("ask-page")) close(); } else if (isOpen(st)) shift("full"); else { setChat("__new"); setCont(null); setHeld(null); setVal(""); open({ mode: "full", quote: null }); } // a fresh chat starts empty
         return;
       }
       if (e.key === "Escape") {
@@ -3206,6 +3206,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         // Esc never loses a conversation: the bare field closes, full screen steps down to the pop-out, otherwise it just lets go of the field
         if (st === "bar") { e.preventDefault(); close(); return; }
         // …unless there's no conversation yet (a fresh one, still showing what you could ask): then there's nothing to keep, so it closes
+        // the Ask North tab is a page: Esc lets go of the field, it never closes the page out from under you
+        if (st === "full" && !jobModalRef.current && document.documentElement.classList.contains("ask-page")) { e.preventDefault(); document.activeElement && document.activeElement.blur && document.activeElement.blur(); return; }
         if (st === "full" && !jobModalRef.current) { e.preventDefault(); if (document.querySelector(".chat-shell .chat-moving")) close(); else shift("float"); return; }
         if (isOpen(st)) { e.preventDefault(); document.activeElement && document.activeElement.blur && document.activeElement.blur(); return; }
       }
@@ -3394,6 +3396,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const root = document.documentElement;
     root.classList.toggle("chat-dock", state === "dock");
     root.classList.toggle("chat-full", state === "full");
+    // the Ask North tab is a page only while it fills the window: any other state is the chat over your work again
+    if (state !== "full") root.classList.remove("ask-page");
     // a conversation is in front of you (full, docked or popped out, not the bare ⌘K field): voice talks into it
     root.classList.toggle("chat-talking", state === "full" || state === "dock" || state === "float");
     // the sidebar goes back to how you had it: open before the chat took the screen, it opens again as the chat leaves (at the

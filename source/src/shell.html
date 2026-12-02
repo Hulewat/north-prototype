@@ -8070,5 +8070,10 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 /* Your Day starts where Dashboard does: no Home top padding (that was room for a docked bar it no longer has), so the
    title lands on Dashboard's y60 (14 frame + 46 title margin) */
 .content:has(> * > .home-page.is-day), .content:has(.home-page.is-day) { padding-top: 0 !important; }
+/* the Ask North tab is a page: no close, no dock or pop-out (you leave it by picking another tab) */
+.ask-page .chat-shell.is-full .chat-head .ibtn[aria-label="Hide chat"], .ask-page .chat-shell.is-full .chat-head .ibtn[aria-label="Dock beside the page"],
+.ask-page .chat-shell.is-full .chat-head .ibtn[aria-label="Exit full screen"], .ask-page .chat-shell.is-full .chat-head .ibtn[aria-label="Pop out"] { display: none; }
+/* the start screen sits a little higher: more of the free space goes under the rows than over the title */
+.chat-shell.is-newchat .chat-newfill { flex-grow: 1.55; }
 </style>
 <div id="root"></div>

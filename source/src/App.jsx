@@ -266,7 +266,7 @@ function Account({ M, who, setWho, openRef }) {
     </div>
   );
 }
-function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, watchN: watchN0 = 0, onWatch, who = "seth", setWho = () => {}, readyN: readyN0 = 0, needN = 0 }) {
+function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watchN: watchN0 = 0, onWatch, who = "seth", setWho = () => {}, readyN: readyN0 = 0, needN = 0 }) {
   // Sam's seat: one place says something needs you (Ask North, where the conversations are); Watching and Agents stay quiet
   const one = who === "sam", watchN = one ? 0 : watchN0, readyN = one ? 0 : readyN0;
   const acctOpen = useRef(null);
@@ -276,7 +276,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, watchN: watchN0 = 0,
   useEffect(() => { if (page && page.startsWith("dept:")) setOpen((o) => ({ ...o, 1: true })); }, [page]);
   const [fly, setFly] = useState(null); // rail: a section's items fly out beside its icon
   const flyT = useRef(null);
-  const row = (it00, key) => { const it0 = it00.samOnly && who !== "sam" ? { ...it00, route: undefined } : it00; const it = { ...it0, active: !!it0.route && it0.route === page, ...(it0.label === "Your Day" && syncN ? { count: syncN } : {}), ...(it0.watch ? { watchN } : {}) }; return (
+  const row = (it00, key) => { const it0 = it00.samOnly && who !== "sam" ? { ...it00, route: undefined } : it00; const it = { ...it0, active: it0.k === "orb" ? askOn : !askOn && !!it0.route && it0.route === page, ...(it0.label === "Your Day" && syncN ? { count: syncN } : {}), ...(it0.watch ? { watchN } : {}) }; return (
     <li key={key} className={`nav-row${it.active ? " is-active" : ""}${it.k === "orb" ? " is-ask" : ""}${it.watch ? " is-watch" : ""}`} onClick={() => (it.go ? it.go() : it.route ? onNav(it.route) : it.k === "orb" && onAsk && onAsk(""))}
       {...(it.watch && onWatch ? { onPointerLeave: () => onWatch(null) } : it.route === "files" ? { onPointerLeave: () => dispatchEvent(new Event("north:ready-leave")) } : {})}
       onPointerEnter={(e) => { if (it.watch && onWatch) onWatch(e.currentTarget.getBoundingClientRect());
@@ -305,7 +305,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, watchN: watchN0 = 0,
         {/* the mark and the name take you Home, from anywhere */}
         <button type="button" className="side-home" aria-label="Ask North" onClick={() => onAsk && onAsk("")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
         <button className="ibtn" aria-label="Search"><Icon k="search" size={18} color={C.navy} sw={1.25} /></button>
-        <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; r.toggle(r.contains("chat-dock") || r.contains("chat-full") ? "side-open" : "side-rail"); window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
+        <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; r.toggle(r.contains("chat-dock") || (r.contains("chat-full") && !r.contains("ask-page")) ? "side-open" : "side-rail"); window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
       </div>
       <nav>
         {NAV.map((s, si) => (
@@ -1898,6 +1898,11 @@ function App() {
   }, []);
   const askNorth = (q) => { const c = chatApi.current; if (!c) return; q ? c.ask(q) : c.open(); }; // an Ask North button: about this → docked
   const talkNorth = (q) => { const c = chatApi.current; if (!c) return; c.talk(q); };
+  // the Ask North tab: North's start screen as a page (beside the sidebar, which stays open; no close or dock: you leave it by
+  // picking another tab). Opened from inside a page, the chat is a window over your work again, with both
+  const openAskPage = () => { document.documentElement.classList.add("ask-page"); talkNorth(""); };
+  const [askOn, setAskOn] = useState(false);
+  useEffect(() => { const de = document.documentElement, f = () => setAskOn(de.classList.contains("ask-page")); const mo = new MutationObserver(f); mo.observe(de, { attributes: true, attributeFilter: ["class"] }); return () => mo.disconnect(); }, []);
   // nothing in the address: you land on Ask North (its own start screen, opened full over Dashboard)
   // while Ask North fills the window the address is clean (so a refresh comes back to Ask North, not the page under it);
   // closing it puts the page's own address back
@@ -1905,7 +1910,7 @@ function App() {
     const mo = new MutationObserver(() => { const now = de.classList.contains("chat-full"); if (now === was) return; was = now;
       if (!now && location.hash) return; /* a sidebar move already wrote its own */ try { history.replaceState(history.state, "", now ? location.href.split("#")[0] : hashFor(pageRef.current)); } catch (e) {} });
     mo.observe(de, { attributes: true, attributeFilter: ["class"] }); return () => mo.disconnect(); }, []);
-  useEffect(() => { if (location.hash) return; let n = 0; const t = setInterval(() => { const c = chatApi.current; if (c || ++n > 40) { clearInterval(t); c && c.talk(""); } }, 50); return () => clearInterval(t); }, []);
+  useEffect(() => { if (location.hash) return; let n = 0; const t = setInterval(() => { const c = chatApi.current; if (c || ++n > 40) { clearInterval(t); if (c) { document.documentElement.classList.add("ask-page"); c.talk(""); } } }, 50); return () => clearInterval(t); }, []);
   // anything on the page can start a conversation (an account's "Ask Riley"): it goes to the chat as if typed there
   useEffect(() => { const h = (e) => e.detail && e.detail.text && talkNorth(e.detail.text); addEventListener("north:talk", h); return () => removeEventListener("north:talk", h); }, []);
   // the chart you ask about from the bubble lands in the thread as the chart itself: its six months, live (hover, tooltips)
@@ -2013,7 +2018,7 @@ function App() {
         </filter>
       </svg>
       <div className="app">
-        <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} syncN={sync.size} onAsk={talkNorth}
+        <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} syncN={sync.size} askOn={askOn} onAsk={(q) => (q ? talkNorth(q) : openAskPage())}
           watchN={watchN} readyN={readyN} needN={who === "sam" ? needN : 0} onWatch={(r) => chatApi.current && chatApi.current.watchFly(r)} />
         <PhoneNav page={root} readyN={who === "sam" ? 0 : readyN} chatApi={chatApi} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} />
         {(() => { dockOn = inNav && cp !== "meetings" && !(cp === "home" && who !== "sam"); return null; })()}
