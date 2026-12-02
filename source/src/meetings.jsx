@@ -351,7 +351,7 @@ function List({ k, setK }) {
   const types = [...new Set(MEETINGS.map((m) => m.type))];
   return (
     <nav className="mg-nav" aria-label="Meetings">{types.map((ty) => <section key={ty}>
-      <h4>{ty}</h4>
+      <h4>{ty === "Customers" ? "Customer" : ty} meetings</h4>{/* "Leadership meetings": says what the list is */}
       <ul>{MEETINGS.filter((m) => m.type === ty).map((m) => <Item key={m.k} m={m} on={m.k === k} onPick={() => setK(m.k)} />)}</ul>
     </section>)}</nav>);
 }
