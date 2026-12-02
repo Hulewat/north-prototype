@@ -119,17 +119,18 @@ function Foot({ k, c, onAct, onAsk, className = "nmc-foot" }) {
 
 // an opened view's foot is the chat itself: the Reply bar, already about this thing (what you type opens the chat with it,
 // and the chat knows what it's about). Its one next move sits above the bar as a chip: tap it and it's done, with Undo
-export function AskFoot({ about, act, onAct, onSend, placeholder }) {
+export function AskFoot({ about, act, onAct, onSend, placeholder, top }) {
   const [txt, setTxt] = useState(""), [done, setDone] = useState(false);
   const short = about.length > 18 ? about.slice(0, 17).replace(/[\s·,:–-]+\S*$/, "") + "…" : about;
   return (
     <div className="nmc-full-foot nmc-askfoot">
+      {top}
       {act && <div className="nmc-chiprow">
         <AnimatePresence mode="popLayout" initial={false}>
           {done ? <motion.span key="d" className="nmc-chip is-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE }}>
               <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg>{act.done || act.l}
               <button type="button" className="nmc-link" onClick={() => { setDone(false); onAct && onAct(false); }}>Undo</button></motion.span>
-            : <motion.button key="b" type="button" className="nmc-chip" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} onClick={() => { setDone(true); onAct && onAct(true); }}>{act.l}</motion.button>}
+            : <motion.button key="b" type="button" className="nmc-chip" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }} onClick={() => { setDone(true); onAct && onAct(true); }}>{act.l}</motion.button>}
         </AnimatePresence></div>}
       <ReplyBar value={txt} setValue={setTxt} onSend={(t) => onSend(t)} placeholder={placeholder || `Ask about ${short}`} />
     </div>);
@@ -368,7 +369,7 @@ export function Full({ k, c, onAsk, onClose, from }) {
               {m.note && <motion.p className="nmc-src" variants={ITEM} transition={tC}>{m.note}</motion.p>}
             </motion.div></>}
         </div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
           <i className="nmc-full-top" aria-hidden="true" />
           <button type="button" className="nmc-x" aria-label="Close full screen" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
           <ViewActs />
@@ -483,29 +484,18 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
   return (
     <motion.div className="nmc-full-box mhd-box ndp" initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: "inset 0 0 0 0px #ededed", transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
       {F && <motion.div className={`mhd-ghost ${F.cls}`} style={{ width: F.w, height: F.h }} dangerouslySetInnerHTML={{ __html: F.html }} aria-hidden="true"
-        initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: T.open * 0.4, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6, ease: [0, 0, 0.6, 1] } }} />}
+        initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: 0.15, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6, ease: [0, 0, 0.6, 1] } }} />}
       <div className="nmc-full" style={{ width: W, height: H }}>
         <div className="nmc-full-s ndp-s">
-          <motion.p className="ndp-who" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+          <motion.p className="ndp-who" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay } }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
             <PFace id={m.who} size={22} /><span>{nameOf(m.who)} wants your call</span></motion.p>
           <motion.h3 className="ndp-t" initial={head0 || { opacity: 0 }} animate={{ marginTop: 0, marginLeft: 0, fontSize: 24, lineHeight: "30px", opacity: 1, transition: tOpen() }} exit={{ ...(head0 || { opacity: 0 }), transition: tClose() }}>{m.t}</motion.h3>
           <motion.div variants={LIST()} initial="hidden" animate="show" exit="gone">
             <motion.p className="ndp-goal" variants={ITEM} transition={tCD}>For {m.goal} · {m.stake.replace(/ \(sample\)/, "")}</motion.p>
             <motion.p className="ndp-sit" variants={ITEM} transition={tCD}>{m.sit}</motion.p>
             {m.facts && <dl className="mhd-parts ndp-facts">{m.facts.map(([l, v]) => <motion.div key={l} variants={ITEM} transition={tCD}><dt>{l}</dt><dd>{v}</dd></motion.div>)}</dl>}
-            <AnimatePresence mode="wait" initial={false}>
-              {!chosen && !aside ? <motion.section key="opts" className="ndp-opts" exit={{ opacity: 0, transition: { duration: 0.15 } }}>
-                <motion.h5 variants={ITEM} transition={tCD}>Two ways to go</motion.h5>
-                {m.opts.map((x) => (
-                  <motion.div key={x.k} className={`nmc-card ndp-o${x.rec ? " is-rec" : ""}`} variants={ITEM} transition={tCD}>
-                    <div className="nmc-surf">
-                      {x.rec && <span className="ndp-tag">Recommended · {nameOf(m.who)}’s read</span>}
-                      <b>{x.l}</b><p>{x.d}</p>
-                    </div>
-                    <div className="nmc-foot"><motion.button type="button" className={x.rec ? "nmc-btn" : "nmc-btn is-quiet"} whileTap={{ scale: 0.97 }} onClick={() => pick(x)}>{x.btn}</motion.button></div>
-                  </motion.div>))}
-              </motion.section>
-              : <motion.section key="done" className="ndp-done" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={tCD}>
+            <AnimatePresence initial={false}>
+              {(chosen || aside) && <motion.section key="done" className="ndp-done" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={tCD}>
                 <p className="ndp-done-h">{chosen ? <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg> : <i />}
                   <span>{chosen ? `${oc.btn}. ${chosen === true ? `${nameOf(oc.to)} has it` : chosen}.` : "Set aside for later. It’ll come back tomorrow."}</span><button type="button" className="nmc-link" onClick={undo}>Undo</button></p>
                 {chosen && <><h5>What happens next</h5><ul className="ndp-steps">{(oc.steps || []).map(([who, t], i) => <motion.li key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ ...tCD, delay: 0.1 + i * 0.08 }}><PFace id={who} size={22} /><span>{t}</span></motion.li>)}</ul></>}
@@ -513,10 +503,14 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
             </AnimatePresence>
           </motion.div>
         </div>
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
           <i className="nmc-full-top" aria-hidden="true" />
           <button type="button" className="ndp-back" aria-label="Back" onClick={onClose}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3 5 8l5 5" /></svg></button>
-          <AskFoot about={m.t} placeholder={`Ask ${nameOf(m.who)} or North about this`} act={!chosen && !aside ? { l: "Not now", done: "Set aside for later" } : null} onAct={(on) => { if (on) { DONE.aside[m.k] = true; DONE.on.forEach((f) => f()); } else undo(); }}
+          <AnimatePresence>{!chosen && !aside && <motion.button key="later" type="button" className="ndp-later" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} onClick={() => { DONE.aside[m.k] = true; DONE.on.forEach((f) => f()); }}>Not now</motion.button>}</AnimatePresence>
+          <AskFoot about={m.t} placeholder={`Ask ${nameOf(m.who)} or North about this`}
+            top={<AnimatePresence initial={false}>{!chosen && !aside && <motion.div key="go" className="ndp-go" exit={{ opacity: 0, height: 0, marginBottom: 0, transition: { duration: 0.2, ease: EASE } }}>
+              {[...m.opts].sort((a, b) => (b.rec ? 1 : 0) - (a.rec ? 1 : 0)).map((x) => <motion.button key={x.k} type="button" className={`ndp-b${x.rec ? " is-rec" : ""}`} whileTap={{ scale: 0.98 }} onClick={() => pick(x)}>{x.btn}</motion.button>)}
+            </motion.div>}</AnimatePresence>}
             onSend={(t) => { onClose(); onAsk({ text: t, about: m.t, reply: `${m.sit} ${rec ? `${nameOf(m.who)} recommends: ${rec.l.charAt(0).toLowerCase() + rec.l.slice(1)}. ${rec.d}` : ""}` }); }} />
         </motion.div>
       </div>

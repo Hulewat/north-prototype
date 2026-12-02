@@ -2077,7 +2077,8 @@ function App() {
 }
 
 // a phone gets North Mobile (its own app, mobile.jsx), not the desktop squeezed; #phone shows it inside a phone on a desktop
-const viewOf = () => { const small = typeof matchMedia !== "undefined" && matchMedia("(max-width: 600px)").matches; return small ? "phone" : location.hash === "#phone" ? "frame" : "desk"; };
+// a phone gets North Mobile full screen: a narrow window, or a phone-sized touch screen even if the page was laid out wide
+const viewOf = () => { const small = typeof matchMedia !== "undefined" && (matchMedia("(max-width: 600px)").matches || (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 600)); return small ? "phone" : location.hash === "#phone" ? "frame" : "desk"; };
 function Root() {
   const [v, setV] = useState(viewOf);
   useEffect(() => { const f = () => setV(viewOf()); addEventListener("hashchange", f); addEventListener("resize", f); return () => { removeEventListener("hashchange", f); removeEventListener("resize", f); }; }, []);

@@ -1,4 +1,5 @@
 <title>North Home</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7253,7 +7254,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-box { background: var(--paper); }
 .mhd-box > .nmc-full { background: transparent; }
 .mhd-ghost { position: absolute; top: 0; left: 0; pointer-events: none; display: flex; flex-direction: column; }
-.mhd-ghost :is(.mhm-key-s > span, .mhm-key-s b, .mhm-goal-l, .mhm-goal-s > b, .nmc-head h4) { visibility: hidden; }
+.mhd-ghost :is(.mhm-key-s > span, .mhm-key-s b, .mhm-goal-l, .mhm-goal-s > b, .nmc-head h4, .nmc-dcard-s b) { visibility: hidden; } /* what carries is drawn once, by the view */
 .mhd-box { z-index: 50; } .mhd-box > .nmc-full { z-index: 1; }
 .nmc-carry { margin: 0; }
 .mhd-head { display: flex; flex-direction: column; color: var(--navy); }
@@ -7263,9 +7264,15 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-head + .mhd-rest .nmc-full-sub { margin-top: 10px; }
 /* a decision, opened (mchat.jsx DecisionPage): desktop's brief on its own page */
 .ndp-s { padding-top: 72px !important; }
-.ndp-back { position: absolute; z-index: 3; top: 15px; left: 22px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
-  border: .5px solid rgba(9,53,85,.1); background: linear-gradient(180deg, #fff, #e5ebf0); box-shadow: 0 1px 2px rgba(9,53,85,.08); }
-.ndp-back:active { transform: scale(.96); }
+/* back and Not now: the same quiet outline on the paper, in the two top corners */
+.ndp-back, .ndp-later { position: absolute; z-index: 3; top: 15px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 20px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; color: var(--navy); }
+.ndp-back { left: 20px; width: 40px; }
+.ndp-later { right: 20px; padding: 0 16px; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; }
+.ndp-back:active, .ndp-later:active { background: #f6f3f0; }
+/* the two ways to go: two plain buttons side by side over the chat; the recommended one is the filled one */
+.ndp-go { display: flex; gap: 8px; margin-bottom: 10px; }
+.ndp-b { flex: 1; min-width: 0; height: 44px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ndp-b.is-rec { background: var(--navy); box-shadow: none; color: #fff; }
 .ndp-who { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; line-height: 18px; color: var(--sub); }
 .ndp-who .nmc-pf { border-radius: 50%; object-fit: cover; }
 .ndp-t { margin: 0; font-weight: 600; letter-spacing: -.01em; color: var(--navy); }
