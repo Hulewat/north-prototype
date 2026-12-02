@@ -114,7 +114,7 @@ function TotalFelix({ d, onAsk }) {
             {hasF && d.felix[hi] != null && <circle cx={X(hi)} cy={Y(d.felix[hi])} r="3.5" fill="#fefbf9" stroke={FELIX} strokeWidth="1.5" />}</g>}
           {MONTHS.map((m, i) => <text key={m} x={X(i)} y={H - 8} textAnchor="middle" fontSize="10" fontWeight={i === liveI || hi === i ? 600 : 400} fill={i === liveI || hi === i ? NAVY : "#535353"}>{m[0]}</text>)}
         </svg>
-        {hi != null && <Flag x={X(hi)} W={W} tone="read" text={lab(hi)} ask={s.held != null} onAsk={() => onAsk(`Total and Felix ARR · ${lab(hi)}`)} />}
+        {hi != null && <Flag x={X(hi)} W={W} tone="read" text={lab(hi)} ask={s.held != null} onAsk={() => onAsk({ quote: `Total and Felix ARR · ${lab(hi)}` })} />}
       </div>
       <p className="nmc-legend"><span><i className="is-end" />Total ARR</span>{hasF && <span><i className="is-felix" />Felix ARR</span>}{d.cols.some((c) => c.g === "plan") && <span><i className="is-plan" />Plan</span>}</p>
     </div>);

@@ -10,7 +10,9 @@ export const Editable = forwardRef(function Editable({ value, onChange, onEnter,
   useImperativeHandle(ref, () => el.current);
   const read = (e) => { const t = e.innerText.replace(/\n$/, ""); return t.trim() === "" && !t.includes(" ") ? "" : t; };
   // what's on the page follows the value when it changes from outside (cleared after sending, a hint written in)
-  useLayoutEffect(() => { const e = el.current; if (!e) return; if (read(e) !== value) { e.textContent = value; if (!value) e.innerHTML = ""; } }, [value]);
+  useLayoutEffect(() => { const e = el.current; if (!e) return; if (read(e) !== value) { e.textContent = value; if (!value) e.innerHTML = "";
+    // written in while you're in the field (a name picked after @): the caret goes to the end, where you'd carry on typing
+    if (value && document.activeElement === e) { try { const r = document.createRange(); r.selectNodeContents(e); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (x) {} } } }, [value]);
   return (
     <div ref={el} className={`ed ${className}`} style={style} contentEditable="plaintext-only" suppressContentEditableWarning role="textbox" aria-multiline="true" aria-label={placeholder} data-ph={placeholder} data-kb=""
       enterKeyHint="send" autoCorrect="on" autoCapitalize="sentences" spellCheck inputMode="text" tabIndex={0}

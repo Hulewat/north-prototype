@@ -469,9 +469,9 @@ export function AgentJoin({ ids, topic, M, joined = false, again = false }) {
 export function AgentSuggest({ id, why, onBring, M }) {
   const a = AGENTS[id];
   return (
-    <motion.div className="ag-sug" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} transition={toMotion(M.chat.swap)}>
-      <AgentMark id={id} size={18} /><span className="ag-sug-t">{a.n} has a take on {why}.</span>
-      <button onClick={onBring}>Bring in {a.n}</button>
+    // one line, underlined: the whole of it brings them in (as on the phone)
+    <motion.div className="ag-sug is-line" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0 }} transition={toMotion(M.chat.swap)}>
+      <button type="button" onClick={onBring} aria-label={`Bring in ${a.n}`}><AgentMark id={id} size={18} /><span className="ag-sug-t">{a.n} has a take on {why}.</span></button>
     </motion.div>
   );
 }

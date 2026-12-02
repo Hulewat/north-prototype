@@ -325,7 +325,7 @@ CHAT_TILES["chat:outbound"].chat = ANSWERS.outbound.card; CHAT_TILES["chat:outbo
 Object.values(CHAT_TILES).forEach((t) => { const S = t.series; t.preview = { kind: S.line ? "line" : "bars", vals: S.vals, lo: S.lo, hi: S.hi, ticks: S.ticks.filter((x) => x > S.lo) }; });
 
 // what North posts into a watched topic when its number moves
-const UPDATES = {
+export const UPDATES = {
   "Outbound behind pace": { steps: [], update: "Outbound moved", text: "Outbound booked $41.2K today: two of the stalled demos closed after Sam went back to outbound this morning. It's at $171.4K, 30% of pace, up from 23%.",
     card: { beside: ["Company Health", "health"], pin: "chat:outbound", kind: "trend", title: "Booked ARR · Outbound", sub: "Up since Sam went back to outbound this morning.", big: "$171.4K", chip: ["up", "$41.2K today"],
       mark: { at: 26, label: "Today · 2 demos closed" }, series: [22, 25, 21, 28, 24, 27, 30, 26, 29, 31, 28, 33, 30, 27, 14, 11, 12, 9, 13, 10, 8, 11, 9, 12, 10, 14, 31],

@@ -2644,6 +2644,11 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 .chat-shell .ch-user, .chat-shell .ch-user * { font-size: 15px !important; }
 .chat-shell .ag-sug-t { font-size: 13px !important; font-weight: 400 !important; color: #8a8a8a !important; }
 .chat-shell .ag-sug button, .chat-shell .ag-sug b { font-size: 13px !important; font-weight: 500 !important; }
+/* the suggestion as one underlined line: the row is the button, no separate "Bring in" */
+.ag-sug.is-line button { display: inline-flex; align-items: center; gap: 8px; height: auto; margin: 0; padding: 0; border-radius: 0; background: none !important; text-align: left; cursor: pointer; }
+.ag-sug.is-line .ag-sug-t { flex: none; color: var(--navy); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(9,53,85,.35); transition: text-decoration-color .2s; }
+.ag-sug.is-line button:hover .ag-sug-t { text-decoration-color: var(--navy); }
+.chat-shell .ag-sug.is-line .ag-sug-t, .ag-sug.is-line .ag-sug-t { color: var(--navy) !important; }
 .chat-shell .ag-job > span:not(.ag-dec) { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 18px; }
 .chat-shell .ag-dec button { padding-left: 10px !important; padding-right: 10px !important; }
 .chat-shell .ag-job { height: auto !important; min-height: 40px; padding-top: 6px !important; padding-bottom: 6px !important; align-items: center; }
@@ -7491,11 +7496,10 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-enter :is(.nmc-arr, .nmc-ticks, .nmc-trend, .nmc-ringwrap, .cc-graph, .nmc-tbl) { animation: ccRise .6s cubic-bezier(.22,1,.36,1) both; animation-delay: .18s; }
 .nmc-enter :is(.nmc-legend, .nmc-rows, .cc-legend, .cc-rows, .cc-break) { animation: ccRise .5s cubic-bezier(.22,1,.36,1) both; animation-delay: .28s; }
 .nmc-enter .nmc-foot { animation: ccRise .5s cubic-bezier(.22,1,.36,1) both; animation-delay: .32s; }
-/* an agent North suggests: one quiet line, one tap (desktop's ag-sug) */
-.nmc-sug { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; color: #6b6b6b; overflow: hidden; }
-.nmc-sug-t { flex: 1; min-width: 0; text-wrap: pretty; }
-.nmc-sug button { flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: none; box-shadow: inset 0 0 0 1px rgba(9,53,85,.18); font: inherit; font-size: 14px; font-weight: 500; color: var(--navy); white-space: nowrap; cursor: pointer; }
-.nmc-sug button:active { background: rgba(9,53,85,.05); }
+/* an agent North suggests: one line, underlined, the whole of it the tap */
+.nmc-sug { overflow: hidden; }
+.nmc-sug button { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; text-align: left; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nmc-sug-t { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--navy); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(9,53,85,.4); }
 /* filled when on: the pinned star, the watch glasses */
 .nmc-hi button svg path, .nmc-acts button svg circle { transition: fill .2s ease; }
 .nmc-hi button.is-on svg path { fill: var(--navy); }
@@ -7511,6 +7515,36 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-heard em { font-style: normal; color: var(--grey, #8a8a8a); }
 .nmc-heard .mhm-w { display: inline-block; animation: mhmWord .3s cubic-bezier(.22,1,.36,1) both; }
 .nmc-bar { position: relative; }
+/* the field's rolling hint (desktop's Ask bar): sits where the placeholder would, rolls up through a blur */
+.nmc-bar.has-ph .ed:empty::before { content: none; }
+.nmc-ph { position: absolute; left: 19px; right: 96px; top: 15px; font-size: 16px; line-height: 22px; color: var(--grey, #8a8a8a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+/* @: the agents over the bar, on North's glass */
+.nmc-at { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 6; display: flex; flex-direction: column; padding: 6px; border-radius: 12px;
+  background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.14); }
+.nmc-at button { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 10px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nmc-at button:active { background: rgba(9,53,85,.05); }
+.nmc-at b { font-size: 15px; font-weight: 500; color: var(--navy); }
+.nmc-at small { font-size: 13px; color: var(--grey, #8a8a8a); white-space: nowrap; }
+.nmc-at b { white-space: nowrap; }
+/* what a question is about (a chart reading), riding over the bar */
+.nmc-ctx { display: flex; align-items: center; gap: 8px; width: max-content; max-width: 100%; box-sizing: border-box; padding: 0 6px 0 12px; overflow: hidden; border-radius: 18px;
+  background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.14); }
+.nmc-ctx span { min-width: 0; font-size: 13.5px; line-height: 18px; font-weight: 500; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nmc-ctx button { flex: none; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+/* where the subject changes (desktop's ch-topic) */
+.nmc-topic { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; padding-top: 16px; border-top: .5px solid rgba(9,53,85,.12); }
+.nmc-topic b { font-size: 13px; font-weight: 600; color: var(--navy); }
+.nmc-topic span { font-size: 12.5px; color: var(--grey, #8a8a8a); }
+.nmc-topic em { margin-left: auto; font-style: normal; font-size: 12.5px; color: var(--navy); }
+.nmc-topic.is-update b { color: #e2553f; }
+/* a convened round: their orbs, then who's weighing in */
+.nmc-join { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; color: #6b6b6b; }
+.nmc-synth { display: flex; align-items: center; gap: 8px; margin-bottom: -16px; font-size: 13px; line-height: 18px; } /* sits 8px over its words, inside the answer's 24px rhythm */
+.nmc-synth b { font-weight: 600; color: var(--navy); }
+/* bars answer the thumb (desktop: grow ×1.16, rippling along the run) */
+.nmc-grow { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .36s cubic-bezier(.22,1.25,.36,1) calc(var(--d, 0) * 12ms), opacity .2s; }
+.nmc-grow.is-up { transform: scaleY(1.16); }
+.nmc-grow.is-wide { transform: scaleX(1.16); }
 .nmc-think { margin-top: 1px; font-size: 15px; line-height: 24px; }
 .nmc-agent-t.is-typing { display: flex; gap: 4px; height: 24px; align-items: center; }
 .nmc-agent-t.is-typing i { width: 5px; height: 5px; border-radius: 50%; background: #b9c2cb; animation: nmcDot 1s infinite ease-in-out; }

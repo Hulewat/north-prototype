@@ -10,9 +10,9 @@ import { ArrBody } from "./marr.jsx";
 import { Editable } from "./medit.jsx";
 import { tOpen, tClose, ITEM, LIST, measure, MCTX } from "./mmotion.js";
 import { motion, AnimatePresence } from "motion/react";
-import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer } from "./chat.jsx";
+import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, UPDATES } from "./chat.jsx";
 import { MotionCtx } from "./visuals.jsx";
-import { TAKES, Words } from "./agents.jsx";
+import { TAKES, Words, AGENT_IDS, CORE_IDS, takesFor, agentsIn, OrbStack } from "./agents.jsx";
 import { DotSphere, LetterLight } from "./goals.jsx";
 import { AGENTS, Orb } from "./agents.jsx";
 import { NorthLogo } from "./marks.jsx";
@@ -79,10 +79,19 @@ const BAR_MAX = 132; // six lines of text; the bar tops out at 162
 // With no microphone (or no answer from it) it hears a demo question, word by word
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 const VOICE_DEMO = "Why is Outbound behind?";
-function ReplyBar({ value, setValue, onSend, placeholder, onFocus, onBlur, busy, onStop }) {
-  const has = value.trim().length > 0, ref = useRef(null);
+// the field's hint rolls through things to ask (desktop's Ask bar: one every 3.4s, each rolling up through a soft blur), and
+// holds still while you're in the field. Type @ and the agents come up over the bar; pick one and their name is written in
+const ROLL_MS = 3400;
+function ReplyBar({ value, setValue, onSend, placeholder, phs, onFocus, onBlur, busy, onStop, quote }) {
+  const has = value.trim().length > 0 || !!quote, ref = useRef(null);
+  const [inField, setInField] = useState(false), [pi, setPi] = useState(0);
+  const P = phs && phs.length ? phs : [placeholder];
+  useEffect(() => { setPi(0); }, [P[0]]);
+  useEffect(() => { if (inField || value || P.length < 2 || REDUCED_M) return; const t = setInterval(() => setPi((i) => (i + 1) % P.length), ROLL_MS); return () => clearInterval(t); }, [inField, value, P.length]);
+  const at = (value.match(/(?:^|\s)@(\w*)$/) || [])[1], atList = at == null ? [] : AGENT_IDS.filter((id) => id.startsWith(at.toLowerCase()));
+  const pickAt = (id) => { setValue(value.replace(/@(\w*)$/, `@${AGENTS[id].n} `)); const e = ref.current; if (e && document.activeElement !== e) e.focus({ preventScroll: true }); };
   const [voice, setVoice] = useState(false), [heard, setHeard] = useState(""), v = useRef({});
-  const send = () => { if (has && !busy) onSend(value.trim()); };
+  const send = () => { if (atList.length) { pickAt(atList[0]); return; } if (has && !busy) onSend(value.trim()); };
   const listen = () => { const V = v.current; V.h = ""; setHeard(""); setVoice(true);
     const demo = () => { if (V.demo || V.h || !V.on) return; const w = VOICE_DEMO.split(" "); let k = 0;
       V.demo = setInterval(() => { k++; V.h = w.slice(0, k).join(" "); setHeard(V.h); if (k >= w.length) { clearInterval(V.demo); } }, 230); };
@@ -97,8 +106,12 @@ function ReplyBar({ value, setValue, onSend, placeholder, onFocus, onBlur, busy,
   return (
     // not a <form>, and the field opts out of AutoFill: iOS Safari puts its passwords / cards / address strip over the keyboard
     // for form fields, which a chat box never needs
-    <div className={`nmc-bar${voice ? " is-voice" : ""}`} role="group">
-      <Editable ref={ref} className="nmc-ed" value={value} onChange={setValue} onEnter={send} placeholder={voice ? "" : placeholder} onFocus={onFocus} onBlur={onBlur} />
+    <div className={`nmc-bar${voice ? " is-voice" : ""} has-ph`} role="group">
+      <AnimatePresence>{atList.length > 0 && !voice && <motion.div key="at" className="nmc-at" role="listbox" aria-label="Bring in an agent" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6, transition: { duration: 0.14 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>
+        {atList.map((id, i) => <motion.button key={id} type="button" role="option" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: i * 0.035 }} {...keep(() => pickAt(id))}>
+          <Orb id={id} size={22} /><b>{AGENTS[id].n}</b><small>{AGENTS[id].role}</small></motion.button>)}</motion.div>}</AnimatePresence>
+      <Editable ref={ref} className="nmc-ed" value={value} onChange={setValue} onEnter={send} placeholder={P[0]} onFocus={(e) => { setInField(true); onFocus && onFocus(e); }} onBlur={(e) => { setInField(false); onBlur && onBlur(e); }} />
+      {!value && !voice && <AnimatePresence mode="popLayout" initial={false}><motion.span key={P[pi] + pi} className="nmc-ph" aria-hidden="true" initial={{ y: 12, opacity: 0, filter: "blur(3px)" }} animate={{ y: 0, opacity: 1, filter: "blur(0px)" }} exit={{ y: -12, opacity: 0, filter: "blur(3px)" }} transition={{ type: "spring", visualDuration: 0.45, bounce: 0.05 }}>{P[pi]}</motion.span></AnimatePresence>}
       <AnimatePresence>{voice && <motion.span key="heard" className="nmc-heard" aria-live="polite" initial={{ opacity: 0, x: -8, filter: "blur(3px)" }} animate={{ opacity: 1, x: 0, filter: "blur(0px)" }} exit={{ opacity: 0, filter: "blur(3px)", transition: { duration: 0.16 } }} transition={{ duration: 0.32, ease: EASE }}>
         {heard ? heard.split(" ").map((w, i) => <span key={i} className="mhm-w">{w}&nbsp;</span>) : <em>Listening…</em>}</motion.span>}</AnimatePresence>
       <span className="nmc-bar-b">
@@ -121,7 +134,7 @@ function ReplyBar({ value, setValue, onSend, placeholder, onFocus, onBlur, busy,
 const AgentFace = ({ ag, size = 20 }) => <span className="nmc-face" style={{ width: size, height: size }}><Orb id={ag} size={size} /></span>;
 
 // ------------------------------------------------------------------ the card: shell, surface, footer
-function Card({ k, c, onAsk, onAct, onExpand }) {
+function Card({ k, c, onAsk, onAct, onExpand, topic }) {
   return (
     <div className="nmc-card">
       <div className="nmc-surf">
@@ -129,7 +142,7 @@ function Card({ k, c, onAsk, onAct, onExpand }) {
         <p className="nmc-sub">{c.sub}</p>
         <Plot c={c} onAsk={onAsk} />
       </div>
-      <Foot k={k} c={c} onAct={onAct} onAsk={onAsk} />
+      <Foot k={k} c={c} onAct={onAct} onAsk={onAsk} topic={topic} />
     </div>);
 }
 
@@ -138,9 +151,13 @@ function PinBtn({ title }) { const [on, setOn] = useState(false);
   return <motion.button type="button" aria-label={on ? "Unpin from Home" : "Pin to Home"} aria-pressed={on} className={on ? "is-on" : ""} whileTap={{ scale: 0.88 }} onClick={() => { setOn(!on); toast(on ? "Taken off Home" : "Pinned to Home"); }}><Star /></motion.button>; }
 const ACT_SAY = { export: () => "Exported as CSV", share: () => "Shared with Heather and Caleb", gchat: () => "Drafted for Google Chat" };
 // the footer: the one action, then export / share / Google Chat / watch. The same footer pins to the bottom of the full view.
-function Foot({ k, c, onAct, onAsk, className = "nmc-foot" }) {
+function Foot({ k, c, onAct, onAsk, topic, className = "nmc-foot" }) {
+  const WC = React.useContext(WatchCtx);
   const tray = c && c.tray, ph = PHONE[k] ? PHONE[k] : tray ? { act: tray.button, q: tray.q } : {};
-  const [done, setDone] = useState(false), [watch, setWatch] = useState(false);
+  const [done, setDone] = useState(false), [own, setOwn] = useState(false);
+  // watching is the chat's (a subject you watch gets updates posted into the thread); a card with no subject keeps its own
+  const watch = WC && topic ? WC.watched.has(topic) : own;
+  const setWatch = (v) => { if (WC && topic) WC.toggle(topic); else { setOwn(v); toast(v ? "Watching. North posts here when it moves" : "Stopped watching"); } };
   return (
       <div className={className}>
         <AnimatePresence mode="popLayout" initial={false}>
@@ -150,7 +167,7 @@ function Foot({ k, c, onAct, onAsk, className = "nmc-foot" }) {
         </AnimatePresence>
         <span className="nmc-acts">{["export", "share", "gchat", "watch"].map((a) => <motion.button key={a} type="button" whileTap={{ scale: 0.88 }} className={a === "watch" && watch ? "is-on" : ""} aria-pressed={a === "watch" ? watch : undefined}
           aria-label={{ export: "Export", share: "Share", gchat: "Google Chat", watch: watch ? "Watching" : "Watch" }[a]}
-          onClick={() => { if (a === "watch") { setWatch(!watch); toast(watch ? "Stopped watching" : "Watching. Changes land here"); } else toast(ACT_SAY[a](c || {})); }}><Ico k={a} /></motion.button>)}</span>
+          onClick={() => { if (a === "watch") setWatch(!watch); else toast(ACT_SAY[a](c || {})); }}><Ico k={a} /></motion.button>)}</span>
       </div>);
 }
 
@@ -244,10 +261,10 @@ function Trend({ c, onAsk, full }) {
           <rect x="0" y={H - 0.5} width={W} height="1" fill="#e6e4e1" />
         </svg>
         {p > 0.7 && <Flag x={xOf(at)} W={W} tone={reading ? "read" : "mark"}
-          text={reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label} ask={s.held != null} onAsk={() => onAsk(`${c.title} · ${reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label}`)} />}
+          text={reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label} ask={s.held != null} onAsk={() => onAsk({ quote: `${c.title} · ${reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label}` })} />}
       </div>
       {full && <div className="nmc-axis"><span>Oct 1</span><span style={{ left: `${(xOf(markI) / W) * 100}%` }}>Oct 14</span><b>Today</b></div>}
-      {!full && c.rows && <Rows p={p} title={c.rowsTitle} rows={c.rows} colors={(ri, n) => Array.from({ length: 10 }, (_, j) => mixHex("#7a5cd0", "#3b2a86", j / 9))} onAsk={(l, v) => onAsk(`${c.title} · ${l} · ${v}`)} />}
+      {!full && c.rows && <Rows p={p} title={c.rowsTitle} rows={c.rows} colors={(ri, n) => Array.from({ length: 10 }, (_, j) => mixHex("#7a5cd0", "#3b2a86", j / 9))} onAsk={(l, v) => onAsk({ quote: `${c.title} · ${l} · ${v}` })} />}
     </div>);
 }
 const mixHex = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; };
@@ -283,13 +300,14 @@ function Ticks({ c, onAsk, full }) {
     <div className="nmc-plotwrap">
       <Big c={c} full={full} />
       <div className="nmc-ticks" {...s.bind}>
-        <svg width="100%" height="64" viewBox={`0 0 ${W} 64`} preserveAspectRatio="none" aria-label={c.title}>
+        <svg width="100%" height="64" viewBox={`0 0 ${W} 64`} preserveAspectRatio="none" aria-label={c.title} style={{ overflow: "visible" }}>
           {Array.from({ length: N }, (_, i) => { const lit = i < on, mine = rowOf(i) === act;
             const g = lit ? st(p, i, N, 0.7) : 1;
-            return <rect key={i} x={i * pitch} y={64 - 64 * g} width={tw} height={64 * g} rx="1" fill={lit ? tickColor(i / (N - 1)) : "#fefbf9"} stroke={lit ? "none" : "#e6e4e1"} opacity={act == null || mine ? 1 : 0.32} style={{ transition: "opacity .2s" }} />; })}
+            return <rect key={i} x={i * pitch} y={64 - 64 * g} width={tw} height={64 * g} rx="1" fill={lit ? tickColor(i / (N - 1)) : "#fefbf9"} stroke={lit ? "none" : "#e6e4e1"} opacity={act == null || mine ? 1 : 0.32}
+              className={`nmc-grow${lit && mine && s.reading != null ? " is-up" : ""}`} style={{ "--d": s.reading != null ? Math.abs(i - s.reading) : 0 }} />; })}
         </svg>
       </div>
-      {!full && <Rows rows={c.rows.map(([l, f, v]) => [l, f, v])} colors={colors} p={p} active={act} setActive={setAct} lead={0} onAsk={(l, v) => onAsk(`${c.title} · ${l} · ${v}`)} />}
+      {!full && <Rows rows={c.rows.map(([l, f, v]) => [l, f, v])} colors={colors} p={p} active={act} setActive={setAct} lead={0} onAsk={(l, v) => onAsk({ quote: `${c.title} · ${l} · ${v}` })} />}
     </div>);
 }
 
@@ -316,7 +334,7 @@ function Ring({ c, onAsk }) {
       </div>
       <ul className="nmc-key">{all.map((q, k) => (
         <li key={q.l} className={`${q.rest ? "is-rest" : ""}${act != null && act !== k ? " is-dim" : ""}`} style={{ opacity: clamp((p - 0.45 - k * 0.08) / 0.3), transition: "none" }}>
-          <button type="button" onClick={() => (act === k ? onAsk(`${c.title} · ${q.l} · ${fmt(q.v)}`) : setAct(k))}>
+          <button type="button" onClick={() => (act === k ? onAsk({ quote: `${c.title} · ${q.l} · ${fmt(q.v)}` }) : setAct(k))}>
             <i style={{ background: q.key || q.col }} /><b>{fmt(q.v)}</b><u /><span>{q.l}</span></button></li>))}
       </ul>
     </div>);
@@ -353,10 +371,10 @@ export function ArrBars({ c, onAsk, full, d, noBig }) {
           {A.end.map((v, i) => { const g = st(p, i, 12, 0.5), h = (base - yOf(v)) * g, x = x0 + i * pitch, y = base - h, on = r === i, dim = r != null && !on;
             return G[i] === "plan"
               ? <rect key={i} x={x + 0.4} y={y + 0.4} width={bw - 0.8} height={Math.max(0, h - 0.8)} fill="#fefbf9" stroke={on ? NAVY : "rgba(9,53,85,.8)"} strokeWidth="0.8" strokeDasharray="0.1 2.05" strokeLinecap="round" opacity={dim ? 0.4 : 1} />
-              : <rect key={i} x={x} y={y} width={bw} height={h} fill={on ? NAVY : G[i] === "live" ? "#7f9bb2" : "#1f4b70"} opacity={dim ? 0.4 : 1} style={{ transition: "opacity .15s" }} />; })}
+              : <rect key={i} x={x} y={y} width={bw} height={h} fill={on ? NAVY : G[i] === "live" ? "#7f9bb2" : "#1f4b70"} opacity={dim ? 0.4 : 1} className={`nmc-grow${on ? " is-wide" : ""}`} />; })}
           {MONTHS.map((m, i) => <text key={"m" + i} x={xOf(i)} y={195} fontSize="10" textAnchor="middle" fontWeight={i === NOW ? 600 : 400} fill={i === NOW ? NAVY : "#535353"}>{m[0]}</text>)}
         </svg>
-        {r != null && <Flag x={xOf(r)} W={W} tone="read" text={lab(r)} ask={s.held != null} onAsk={() => onAsk(`ARR movement · ${lab(r)}`)} />}
+        {r != null && <Flag x={xOf(r)} W={W} tone="read" text={lab(r)} ask={s.held != null} onAsk={() => onAsk({ quote: `ARR movement · ${lab(r)}` })} />}
       </div>
       <p className="nmc-legend">{G.includes("act") && <span><i className="is-end" />Ending ARR</span>}{NOW >= 0 && <span><i className="is-mtd" />Month to date</span>}{hasPlan && <span><i className="is-plan" />Plan</span>}</p>
     </div>);
@@ -631,6 +649,22 @@ function Home({ onAsk }) {
 
 // ------------------------------------------------------------------ the thread
 let SEQ = 0;
+const CONVENE = /convene( the)?( ai)?( leadership)? team( on)?/i, AT = { used: false }, WATCH_MS = 9000;
+const WatchCtx = React.createContext(null);
+// a quiet rule where the subject changes (desktop's ch-topic): its name and day, "Watching" on the right; an update North
+// posts into a watched subject is marked in coral
+function TopicRule({ topic, update, m, watching }) {
+  return <motion.div className={`nmc-topic${update ? " is-update" : ""}`} initial={m.seen ? false : { opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.36, ease: EASE }}>
+    <b>{topic}</b><span>{update ? `Watching · ${update.toLowerCase()}` : "Today"}</span>{watching && !update && <em>Watching</em>}</motion.div>;
+}
+// a convened round opens with them joining, together: their orbs land one after another, then the line
+function Join({ m }) {
+  const live = useRef(!m.seen).current; useEffect(() => { m.seen = true; }, []);
+  return <motion.div className="nmc-join" initial={live ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+    <OrbStack ids={m.join} size={22} /><motion.span initial={live ? { opacity: 0, y: 4 } : false} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1, delay: 0.25 }}>
+      {m.join.map((x) => AGENTS[x].n).join(", ").replace(/, ([^,]*)$/, " and $1")} are weighing in{m.topic ? ` on ${m.topic}` : ""}</motion.span></motion.div>;
+}
+const REDUCED_M = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 // every control answers: a tap that does its work out of sight says so, in one line above the bar (desktop's chat toast)
 export const toast = (t) => dispatchEvent(new CustomEvent("north-m:toast", { detail: t }));
 function Toast() {
@@ -659,7 +693,7 @@ const Working = ({ steps }) => <div className="nmc-north"><AnimatePresence><Stat
 // landing in the agent's colour and settling into ink. An agent's turn from earlier in the chat just shows
 function AgentSays({ m }) {
   const live = useRef(!m.seen).current; useEffect(() => { if (!m.typing) m.seen = true; }, [m.typing]);
-  const tk = TAKES[m.k] && TAKES[m.k][m.agent], a = AGENTS[m.agent], look = tk && tk.src ? tk.src.split(" · ")[0] : "the numbers";
+  const tk = m.take || (TAKES[m.k] && TAKES[m.k][m.agent]), a = AGENTS[m.agent], look = tk && tk.src ? tk.src.split(" · ")[0] : "the numbers";
   return (
     <motion.div className={`nmc-agent ag-${m.agent}`} initial={live ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
       <motion.span className="nmc-face" style={{ width: 28, height: 28 }} initial={live ? { opacity: 0, scale: 0.8 } : false} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.3 }}><Orb id={m.agent} size={28} live={!!m.typing} /></motion.span>
@@ -674,6 +708,7 @@ function AgentSays({ m }) {
 }
 function Msg({ m, onAsk, onExpand, onOpen, onTake }) {
   if (m.agent) return <AgentSays m={m} />;
+  if (m.join) return <Join m={m} />;
   if (m.me) return <motion.div className="nmc-you" initial={m.seen ? false : { opacity: 0, y: 26, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", visualDuration: 0.42, bounce: 0.12 }} style={{ transformOrigin: "100% 100%" }} onAnimationComplete={() => { m.seen = true; }}>{m.about && <small className="nmc-about">{m.about}</small>}<p>{m.t}</p></motion.div>;
   if (m.working && !m.turn) return <Working steps={m.working} />;
   if (m.dec) return <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}><Decision m={DECISIONS().find((x) => x.k === m.dec)} onAsk={onAsk} /></motion.div>;
@@ -698,18 +733,18 @@ function NorthAns({ m, onAsk, onExpand, onTake, onOpen }) {
     const tick = () => { const l = ref.current && ref.current.closest(".nmc-list"); const gap = l ? l.scrollHeight - l.scrollTop - l.clientHeight : 0; calm = Math.abs(gap - (tick.g ?? gap)) < 1 ? calm + 1 : 0; tick.g = gap;
       if (calm >= 3 || performance.now() - t0 > 320) setCardIn(true); else raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf); }, [prog >= 0.9]);
-  const sug = m.k && TAKES[m.k] && TAKES[m.k].suggest;
+  const sug = !m.update && !m.synth && m.k && TAKES[m.k] && TAKES[m.k].suggest;
   return (
     <div className="nmc-north" ref={ref}>
       <AnimatePresence initial={false} mode="popLayout">{thinking && <Status key="st" steps={m.working} />}</AnimatePresence>
+      {!thinking && m.synth && <motion.span className="nr-synth nmc-synth" initial={live ? { opacity: 0, y: 4 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}><OrbStack ids={CORE_IDS} size={14} /><b>Where they land</b></motion.span>}
       {!thinking && <motion.p className="nmc-ans" initial={live ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.25, ease: EASE }}>{live ? shown : m.t}{live && !done && <i className="ch-caret" />}</motion.p>}
       <AnimatePresence initial={false}>{m.openDec && (done || !live) && <motion.button key="od" type="button" className="nmc-chip nmc-opendec" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
         onClick={(e) => { const mm = DECISIONS().find((x) => x.k === m.openDec); if (mm && onOpen) onOpen(mm, null); }}>Open {m.decWho}’s call</motion.button>}</AnimatePresence>
-      {m.card && cardIn && <CardIn live={live}><Card k={m.k} c={m.card} onAsk={onAsk} onExpand={(el) => onExpand(m, el)} /></CardIn>}
+      {m.card && cardIn && <CardIn live={live}><Card k={m.k} c={m.card} topic={m.topic} onAsk={onAsk} onExpand={(el) => onExpand(m, el)} /></CardIn>}
       <AnimatePresence initial={false}>{sug && m.card && cardIn && !m.took && <motion.div key="take" className="nmc-sug" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, height: 0, marginTop: -24, transition: { duration: 0.26, ease: [0.32, 0.72, 0, 1] } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1, delay: live ? 0.7 : 0 }}>
-        <AgentFace ag={sug[0]} size={18} /><span className="nmc-sug-t">{AGENTS[sug[0]].n} has a take on {sug[1]}.</span>
-        <motion.button type="button" whileTap={{ scale: 0.96 }} onClick={() => onTake(m, sug[0])}>Bring in {AGENTS[sug[0]].n}</motion.button></motion.div>}</AnimatePresence>
+        <motion.button type="button" whileTap={{ scale: 0.98 }} onClick={() => onTake(m, sug[0])}><AgentFace ag={sug[0]} size={18} /><span className="nmc-sug-t">{AGENTS[sug[0]].n} has a take on {sug[1]}.</span></motion.button></motion.div>}</AnimatePresence>
     </div>);
 }
 // a chart arriving, as on desktop (chat.jsx CardIn): it opens its room from nothing on the open curve, so the thread eases
@@ -792,9 +827,12 @@ export function MChat({ seed, onMenu, onNew, framed }) {
   const ask = (q0, about, reply) => {
     if (busy) return; setTxt(""); setBusy(true);
     const q = about ? `${about} · ${q0}` : q0; // routes on both; shows only what you typed
+    // @ an agent (or "convene the team"): they answer, as on desktop
+    const conv = CONVENE.test(q0), ids = conv ? CORE_IDS : agentsIn(q0);
+    if (ids.length && !about) { AT.used = true; runAgents(ids, q0, conv); return; }
     if (!about && /need|waiting|decision|calls?\b|what do i (need|have) to do|to do\b/i.test(q) && !/take/i.test(q)) {
       const id = ++SEQ; setTxt(""); setBusy(true);
-      setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, working: ["Reading what’s waiting on you", "Ranking by what it’s worth by Dec 31"] }]);
+      setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: "Calls waiting on you" }, { id: id + 0.5, working: ["Reading what’s waiting on you", "Ranking by what it’s worth by Dec 31"] }]);
       setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, decide: true, t: decideText() }]); setBusy(false); }, 1600);
       return;
     }
@@ -805,20 +843,23 @@ export function MChat({ seed, onMenu, onNew, framed }) {
     const repeat = !!(a && a.card && msgs.some((m) => m.card === a.card)), sm = smRef.current;
     const goLive = !!sm && !p0 && (fell || repeat || !!about);
     const id = ++SEQ, t0 = Date.now(); pending.current = id;
-    const land = (msg, min) => setTimeout(() => { if (pending.current !== id) return; pending.current = null; setMsgs((M) => M.map((m) => (m.id === id + 0.5 ? { id: id + 0.5, turn: true, fresh: true, ...msg } : m))); setBusy(false); }, Math.max(0, min - (Date.now() - t0)));
+    const lastTopic = () => { const x = [...msgs].reverse().find((m) => m.me && m.topic); return x ? x.topic : null; };
+    let tp = null; // what this turn is about: a quiet rule marks the thread when the subject changes
+    const land = (msg, min) => setTimeout(() => { if (pending.current !== id) return; pending.current = null; setMsgs((M) => M.map((m) => (m.id === id + 0.5 ? { id: id + 0.5, turn: true, fresh: true, topic: tp, ...msg } : m))); setBusy(false); }, Math.max(0, min - (Date.now() - t0)));
     if (goLive) {
       const turns = msgs.filter((m) => (m.me && m.t) || (!m.me && m.t && !m.working && !m.agent)).slice(-8).map((m) => (m.me ? `Person: ${m.t}` : `North: ${String(m.t).replace(/\n+/g, " ")}`)).join("\n");
       const shown = [...new Set(msgs.filter((m) => m.card && m.k).map((m) => m.k))];
-      setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, turn: true, fresh: true, working: ["Reading the question", "Pulling the numbers", "Writing it up"] }]);
+      tp = about ? lastTopic() || about.split(" · ")[0] : a && !fell ? a.topic : null;
+      setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: tp }, { id: id + 0.5, turn: true, fresh: true, working: ["Reading the question", "Pulling the numbers", "Writing it up"] }]);
       liveAnswer(sm, { ask: q0, turns, shown, topic: about || null, qt: about ? { t: reply ? `${about}. ${reply}` : about } : null })
         .then((r) => land({ t: r.text, k: r.key && r.key !== "live" ? r.key : null, card: r.card || null }, 900))
         .catch(() => land(about ? { t: reply || (a && a.text) || "Here's where it stands." } : repeat ? { t: a.text } : { t: p0 || (a && a.text) }, 900));
       return; }
     if (about) {
-      setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, turn: true, fresh: true, working: [`Reading ${about}`] }]);
+      tp = lastTopic() || about.split(" · ")[0];
+      setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: tp }, { id: id + 0.5, turn: true, fresh: true, working: [`Reading ${about}`] }]);
       land({ t: reply || p0 || (a && a.text) || "Here's where it stands." }, 1200); return; }
     const scripted = !p0 && !fell && a && a.card && !repeat;
-    setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, turn: true, fresh: true, working: scripted ? a.steps || ["Pulling the numbers"] : ["Reading what’s moving"] }]);
     // not a question the script knows, and no Claude to ask: the closest thing North does know, with its chart when there is one
     // a call waiting on you, named by its person or by two of its own words (stems of 4+ letters, common words left out)
     const decHit = !scripted && !p0 && (fell || repeat) ? (() => { const COMMON = /^(what|when|where|which|with|would|could|should|about|have|this|that|there|their|they|doing|going|does|been|make|need|want|tell|show|know|think|good|well|much|many|more|most|some|thing|things|today|right|really)$/;
@@ -826,10 +867,12 @@ export function MChat({ seed, onMenu, onNew, framed }) {
       const sc = (m) => { const title = m.t.toLowerCase(), t = `${m.sit || ""} ${m.opts.map((o) => o.l).join(" ")}`.toLowerCase(), who = nameOf(m.who).toLowerCase();
         return ws.filter((w) => title.includes(w)).length * 2 + ws.filter((w) => t.includes(w)).length + (ws.some((w) => who.startsWith(w)) ? 2 : 0); };
       const best = DECISIONS().map((m) => [sc(m), m]).sort((x, y) => y[0] - x[0])[0]; return best && best[0] >= 2 ? best[1] : null; })() : null;
-    if (decHit) { setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, turn: true, fresh: true, working: ["Reading what’s waiting on you"] }]);
+    const la = !scripted && !p0 && !decHit && (fell || repeat) ? localAnswer(q0) : null, lk = la && la.key && la.card && !msgs.some((m) => m.card === la.card) ? la.key : null;
+    tp = scripted ? a.topic : decHit ? "Calls waiting on you" : la ? la.topic || null : !p0 && a && !fell ? a.topic : null;
+    setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: tp }, { id: id + 0.5, turn: true, fresh: true, working: decHit ? ["Reading what’s waiting on you"] : scripted ? a.steps || ["Pulling the numbers"] : ["Reading what’s moving"] }]);
+    if (decHit) {
       const rec = decHit.opts.find((o) => o.rec) || decHit.opts[0];
       land({ t: `${decHit.t}. ${(decHit.sit || "").split(/(?<=\.)\s/)[0]} ${nameOf(decHit.who)} recommends: ${rec.l.charAt(0).toLowerCase() + rec.l.slice(1)}. It’s waiting on your call.`, openDec: decHit.k, decWho: nameOf(decHit.who) }, 1400); return; }
-    const la = !scripted && !p0 && (fell || repeat) ? localAnswer(q0) : null, lk = la && la.key && la.card && !msgs.some((m) => m.card === la.card) ? la.key : null;
     land(scripted ? { t: a.text, k, card: a.card } : la ? { t: la.text, k: lk, card: lk ? la.card : null } : { t: p0 || (fell ? "That one isn’t in what I can see yet. Try me on revenue, the plan, Sales, renewals, hiring or a customer, and I’ll pull the numbers." : (a && a.text) || "Here's where things stand.") }, scripted || lk ? 2200 : 1200);
   };
   // a decision tapped in the stack: it opens in the thread, after a line saying which one you picked
@@ -837,20 +880,64 @@ export function MChat({ seed, onMenu, onNew, framed }) {
     setMsgs((M) => M.map((x) => (x.id === m.id ? { ...x, took: true } : x)));
     setTimeout(() => { setMsgs((M) => [...M, { id, agent: ag, k: m.k, typing: true }]);
       setTimeout(() => setMsgs((M) => M.map((x) => (x.id === id ? { ...x, typing: false } : x))), 750); }, 250); };
+  // @ an agent, or convene the team (desktop's runAgents): they weigh in on what you named, else on what you were just
+  // looking at. A convened round opens with them joining together, each speaks 1.3s apart, then North says where they land
+  const runAgents = (ids, q0, conv) => {
+    const rest = q0.replace(/@\w+/g, "").replace(CONVENE, "").trim();
+    const named = rest.length > 3 && !/^(what|thoughts|any)\b/i.test(rest) ? answerFor(rest) : null, nk = named && keyOf(named);
+    const lastA = [...msgs].reverse().find((m) => m.turn && !m.working && m.k && m.topic);
+    const key = nk && nk !== "lanes" ? nk : lastA ? lastA.k : "year", topic = nk && nk !== "lanes" ? named.topic : lastA ? lastA.topic : "Path to $40M";
+    const tk = takesFor(key, topic), id = ++SEQ, GAP = 1300, TYPE = 750, lead = conv ? 700 : 250;
+    setMsgs((M) => [...M, { id, me: true, t: q0, topic }, ...(conv ? [{ id: id + 0.1, join: ids, topic }] : [])]);
+    ids.forEach((aid, i) => { const mid = id + 0.2 + i * 0.01, take = tk[aid] || { t: `I'll look at ${topic} from my side and come back here.`, src: AGENTS[aid].role };
+      setTimeout(() => setMsgs((M) => [...M, { id: mid, agent: aid, k: key, take, typing: true }]), lead + i * GAP);
+      setTimeout(() => setMsgs((M) => M.map((x) => (x.id === mid ? { ...x, typing: false } : x))), lead + i * GAP + TYPE); });
+    const after = lead + (ids.length - 1) * GAP + TYPE + 1100;
+    if (conv && tk.synth) { setTimeout(() => setMsgs((M) => [...M, { id: id + 0.5, turn: true, fresh: true, synth: true, topic, working: [`Reading ${ids.map((x) => AGENTS[x].n).join(", ").replace(/, ([^,]*)$/, " and $1")}`, "Finding where they differ"] }]), after);
+      setTimeout(() => { setMsgs((M) => M.map((x) => (x.id === id + 0.5 ? { id: id + 0.5, turn: true, fresh: true, synth: true, topic, t: tk.synth } : x))); setBusy(false); }, after + 1500); }
+    else setTimeout(() => setBusy(false), after - 1100);
+  };
+  // watching a subject: North posts into this chat when its number moves (desktop: once, after a few seconds)
+  const [watched, setWatched] = useState(() => new Set(chat.watched || [])), watchT = useRef({});
+  useEffect(() => () => Object.values(watchT.current).forEach((t) => typeof t === "number" && clearTimeout(t)), []);
+  const toggleWatch = (topic) => { const on = !watched.has(topic);
+    setWatched((w) => { const n = new Set(w); on ? n.add(topic) : n.delete(topic); chat.watched = [...n]; return n; });
+    if (!on) { clearTimeout(watchT.current[topic]); toast("Stopped watching"); return; }
+    toast("Watching. North posts here when it moves");
+    const u = UPDATES[topic]; if (!u || watchT.current[topic + ":done"]) return;
+    watchT.current[topic] = setTimeout(() => { watchT.current[topic + ":done"] = true; const id = ++SEQ;
+      setMsgs((M) => [...M, { id, turn: true, fresh: true, update: u.update || "Update", topic, t: u.text, card: u.card || null, k: null }]); }, WATCH_MS); };
+  const W = useMemo(() => ({ watched, toggle: toggleWatch }), [watched, msgs]);
+  // a reading on a chart (Ask ›) rides along over the bar: you write the question about it, or just send
+  const [quote, setQuote] = useState(null);
+  const onAskAny = (q) => { if (q && typeof q === "object" && q.quote) { setQuote(q.quote); if (!matchMedia("(pointer: coarse)").matches) setTimeout(() => { const e = document.querySelector(".nmc-bar .ed"); e && e.focus(); }, 60); return; }
+    typeof q === "string" ? ask(q) : ask(q.text, q.about, q.reply); };
+  const send = (t) => { if (quote) { const qq = quote; setQuote(null); ask(t || "What’s behind this?", qq); } else ask(t); };
+  const firstDone = msgs.some((m) => m.turn && !m.working);
+  const phs = quote ? ["Ask about this…"] : !thread ? ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]
+    : firstDone && !AT.used ? ["Type @ to bring in an agent…", "Ask North anything…", "@Riley what should we plan for?", "Convene the team on the plan"]
+    : ["Ask North anything…", "Why is Outbound behind?", "@Calvin which accounts are at risk?", "Convene the team on the plan"];
   const [decPage, setDecPage] = useState(null); // a decision opens as its own page, out of the card you tapped (as on Home)
   const openDecision = (m, el) => setDecPage({ k: m.k, from: el ? measure(el, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b") : null });
-  useEffect(() => { if (seed && seed.text) ask(seed.text, seed.about, seed.reply); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
+  useEffect(() => { if (seed && seed.quote) setQuote(seed.quote); else if (seed && seed.text) ask(seed.text, seed.about, seed.reply); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
       <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" animate={txt.trim() || typing ? { opacity: 0, y: -8, filter: "blur(3px)" } : { opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }} style={{ pointerEvents: txt.trim() || typing ? "none" : "auto" }} exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
-      {thread && <div className="nmc-list" ref={list} {...listEvents}><div className="nmc-list-in" ref={inner}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={(m, el) => setFull({ ...m, from: measure(el, ".nmc-head h4") })} onOpen={openDecision} onTake={take} />)}</div></div>}
+      {thread && <WatchCtx.Provider value={W}><div className="nmc-list" ref={list} {...listEvents}><div className="nmc-list-in" ref={inner}>{(() => { let cur = null;
+        return msgs.map((m) => { const rule = m.update ? <TopicRule key={m.id + "r"} topic={m.topic} update={m.update} m={m} watching /> : m.me && m.topic && cur && m.topic !== cur ? <TopicRule key={m.id + "r"} topic={m.topic} m={m} watching={watched.has(m.topic)} /> : null;
+          if (m.me && m.topic) cur = m.topic;
+          return <React.Fragment key={m.id}>{rule}<Msg m={m} onAsk={onAskAny} onExpand={(m, el) => setFull({ ...m, from: measure(el, ".nmc-head h4") })} onOpen={openDecision} onTake={take} /></React.Fragment>; }); })()}</div></div></WatchCtx.Provider>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
-      <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); typeof q === "string" ? ask(q) : ask(q.text, q.about, q.reply); }} />}</AnimatePresence>
-      <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} from={full.from} onAsk={(q) => (typeof q === "string" ? ask(q) : ask(q.text, q.about))} onClose={() => setFull(null)} />}</AnimatePresence>
+      <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); onAskAny(q); }} />}</AnimatePresence>
+      <AnimatePresence>{full && <WatchCtx.Provider value={W}><Full key="full" k={full.k} c={full.card} topic={full.topic} from={full.from} onAsk={onAskAny} onClose={() => setFull(null)} /></WatchCtx.Provider>}</AnimatePresence>
       <header className="nmc-top"><MenuBtn onClick={onMenu} /><AnimatePresence mode="wait" initial={false}>{thread && <motion.b key={chat.title || "n"} className="nmc-title" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>{chat.title || "North"}</motion.b>}</AnimatePresence>
         <span className="nmc-top-r">{thread && onNew && <button type="button" className="nmc-new" aria-label="New chat" onClick={onNew}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 4.5 15H13a1.5 1.5 0 0 0 1.5-1.5V10" /><path d="M12.6 2.9a1.4 1.4 0 0 1 2 2L9 10.5l-2.6.6.6-2.6Z" /></svg></button>}</span></header>
       <AnimatePresence>{thread && down && <motion.button key="down" type="button" className="nmc-down" aria-label="Jump to the latest" initial={{ opacity: 0, y: 6, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: 0.9 }} transition={{ duration: 0.22, ease: EASE }} {...keep(toLatest)}>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 2.5v9M3 7.5l4 4 4-4" /></svg></motion.button>}</AnimatePresence>
-      <div className="nmc-barwrap"><Toast /><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "What needs me today?"} onFocus={() => { if (!kbfx()) setTyping(true); }} onBlur={() => { if (!kbfx()) setTyping(false); }} busy={busy} onStop={stop} /></div>
+      <div className="nmc-barwrap"><Toast />
+        <AnimatePresence initial={false}>{quote && <motion.div key={quote} className="nmc-ctx" initial={{ opacity: 0, height: 0, marginBottom: 0 }} animate={{ opacity: 1, height: 36, marginBottom: 8 }} exit={{ opacity: 0, height: 0, marginBottom: 0 }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>
+          <svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.2" strokeLinecap="round" aria-hidden="true"><path d="M2 10V6.5M4.7 10V3.5M7.3 10V5.5M10 10V2" /></svg><span>{quote}</span>
+          <button type="button" aria-label="Remove what this is about" {...keep(() => setQuote(null))}><svg width="10" height="10" viewBox="0 0 10 10" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M2 2l6 6M8 2 2 8" /></svg></button></motion.div>}</AnimatePresence>
+        <ReplyBar value={txt} setValue={setTxt} onSend={send} quote={quote} phs={phs} placeholder={thread ? "Ask North anything…" : "What needs me today?"} onFocus={() => { if (!kbfx()) setTyping(true); }} onBlur={() => { if (!kbfx()) setTyping(false); }} busy={busy} onStop={stop} /></div>
     </div>);
 }
