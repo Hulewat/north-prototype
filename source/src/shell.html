@@ -8232,5 +8232,33 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .oc-card span { font-size: 12px; line-height: 16px; color: var(--ink); text-wrap: pretty; }
 .oc-card em { margin-top: 4px; font-style: normal; font-size: 11px; line-height: 14px; color: var(--mute); }
 .oc-card.is-flip { translate: -100% -50%; } /* near the right edge it sits to the left of the face */
+/* the org chart with the characters standing: no bubbles, no cards on anyone but North. Leads stand on their line with their
+   name under them; each team stands two to a row under its lead, a short name under each (the full one is in the card) */
+.oc-lead { background: none !important; border: 0 !important; padding: 0 !important; gap: 8px !important; cursor: pointer; }
+.oc-lead .oc-fig { transition: transform .3s cubic-bezier(.22,1,.36,1); transform-origin: 50% 100%; }
+.oc-lead:hover .oc-fig { transform: translateY(-3px); }
+.oc-v-in { height: 18px; }
+.oc-v-team { height: 18px; margin-top: 10px; }
+.oc-subs { display: grid !important; grid-template-columns: 1fr 1fr; gap: 14px 4px !important; align-items: end; padding-top: 10px !important; border-top: 1px solid var(--ln); }
+.oc-subs::before { display: none !important; }
+.oc-ag { display: flex !important; flex-direction: column; align-items: center; gap: 6px; width: 100% !important; height: auto !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; transform: none !important; }
+.oc-stand { display: flex; align-items: flex-end; justify-content: center; min-height: 78px; }
+.oc-fig { display: block; pointer-events: none; transition: transform .3s cubic-bezier(.22,1,.36,1), filter .3s; transform-origin: 50% 100%; }
+.oc-ag:hover .oc-fig, .oc-ag.is-on .oc-fig { transform: translateY(-4px) scale(1.04); }
+.oc-an { max-width: 100%; font-size: 11.5px; line-height: 14px; font-weight: 500; color: var(--navy); text-align: center; text-wrap: balance; }
+.oc-nofig { display: flex; align-items: flex-end; } .oc-nofig i { display: block; width: 26px; height: 26px; border-radius: 50%; border: 1px dashed var(--edge); }
+/* everyone on a floor: the leads on one line (the tallest lead's height, 736 × .15), each row of agents on its own; names
+   take two lines' room so a long one never lifts a neighbour */
+.oc-floor { display: flex; align-items: flex-end; justify-content: center; height: 112px; }
+.oc-subs { align-items: start !important; }
+.oc-an { min-height: 28px; }
+/* the team's line is drawn (out from its middle, after the lead's line reaches it), not printed with the page */
+.oc-subs { border-top: 0 !important; }
+.oc-tbar { height: 1px; background: var(--ln); transform-origin: 50% 50%; }
+/* filter menus: the chosen option is all navy (its name and its figure); the others dark grey, the same weight throughout */
+.am-dd-m > button, .am-dd-m > button.is-on { font-weight: 500 !important; }
+.am-dd-m > button:not(.is-on), .am-dd-m > button:not(.is-on) em { color: #545454 !important; }
+.am-dd-m > button.is-on, .am-dd-m > button.is-on em { color: var(--navy) !important; }
+.am-dd-m > button em { font-weight: 500; }
 </style>
 <div id="root"></div>

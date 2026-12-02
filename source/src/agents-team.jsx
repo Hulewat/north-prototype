@@ -155,13 +155,23 @@ function useTicker(ms) { const [, f] = useState(0); useEffect(() => { const t = 
 // every agent. It builds top-down (North, the lines, the leads, then the agents), each level on the one before it.
 // A lead opens their team; an agent opens a conversation already addressed to them (as their face does in the photo)
 const EZ = [0.22, 1, 0.36, 1];
+// a character standing: their cutout from the team photo, at one scale for everyone (so they keep their sizes relative to
+// each other), feet on the line. No cutout (not drawn yet): a quiet mark where they'd stand
+const SC_LEAD = 0.15, SC_AG = 0.12;
+function Body({ lk, k, s }) {
+  const f = ((TEAM_CUT[lk] || {}).figs || []).find((x) => x.k === k);
+  if (!f) return <span className="oc-nofig" style={{ height: 52 }} aria-hidden="true"><i /></span>;
+  return <img className="oc-fig" src={f.src} alt="" draggable="false" style={{ width: Math.round(f.w * s), height: Math.round(f.h * s) }} />;
+}
+const short = (n) => n.replace(/ agent$/i, "").replace(/ and /g, " & ");
 function OrgChart({ onTeam }) {
-  const rise = (d) => ({ initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EZ, delay: d } });
-  const draw = (d, axis = "Y") => ({ initial: { [`scale${axis}`]: 0 }, animate: { [`scale${axis}`]: 1 }, transition: { duration: 0.42, ease: EZ, delay: d } });
-  // the agent under the pointer: their name and what they do, in a card beside their face (the chart itself stays quiet)
+  // it builds top down: North, then the lines draw out of North, then the leads land on them, then each team's line, then the
+  // team, one after another. Nothing is there before the thing it hangs from
+  const rise = (d) => ({ initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EZ, delay: d } });
+  const draw = (d, axis = "Y", dur = 0.36) => ({ initial: { [`scale${axis}`]: 0 }, animate: { [`scale${axis}`]: 1 }, transition: { duration: dur, ease: EZ, delay: d } });
   const ref = useRef(null), [hov, setHov] = useState(null), outT = useRef(0);
   const on = (e, t, f) => { clearTimeout(outT.current); const b = e.currentTarget.getBoundingClientRect(), o = ref.current.getBoundingClientRect();
-    setHov({ key: t.k + f.n, f, t, x: b.right - o.left + 10, y: b.top - o.top + b.height / 2, flip: b.right + 230 > window.innerWidth, l: b.left - o.left - 10 }); };
+    setHov({ key: t.k + f.n, f, t, x: b.right - o.left + 8, y: b.top - o.top + b.height * 0.4, flip: b.right + 240 > window.innerWidth, l: b.left - o.left - 8 }); };
   const off = () => { clearTimeout(outT.current); outT.current = setTimeout(() => setHov(null), 80); };
   return (
     <div className="oc" ref={ref} aria-label="Org chart">
@@ -170,24 +180,25 @@ function OrgChart({ onTeam }) {
           <span className="oc-nm"><NorthLogo size={22} /></span>
           <span className="oc-nt"><b>North</b><span>Chief of staff</span></span>
         </motion.div>
-        <motion.i className="oc-v oc-v-top" {...draw(0.16)} />
+        <motion.i className="oc-v oc-v-top" {...draw(0.3)} />
       </div>
       <div className="oc-row">
-        <motion.i className="oc-bar" {...draw(0.28, "X")} />
+        <motion.i className="oc-bar" {...draw(0.55, "X", 0.5)} />
         {TEAMS.map((t, i) => (
           <div key={t.k} className="oc-col">
-            <motion.i className="oc-v oc-v-in" {...draw(0.4)} />
-            <motion.button type="button" className="oc-lead" onClick={() => onTeam(t.k)} aria-label={`${t.n}, ${t.role}. Open the team`} {...rise(0.46 + i * 0.04)}>
-              <Face lk={t.k} k="lead" size={44} />
+            <motion.i className="oc-v oc-v-in" {...draw(0.95)} />
+            <motion.button type="button" className="oc-lead" onClick={() => onTeam(t.k)} aria-label={`${t.n}, ${t.role}. Open the team`} {...rise(1.1 + i * 0.05)}>
+              <span className="oc-floor"><Body lk={t.k} k="lead" s={SC_LEAD} /></span>
               <span className="oc-lt"><b>{t.n}</b><span>{t.role}</span></span>
             </motion.button>
-            <motion.i className="oc-v oc-v-team" {...draw(0.6 + i * 0.04)} />
+            <motion.i className="oc-v oc-v-team" {...draw(1.4 + i * 0.05)} />
+            <motion.i className="oc-tbar" {...draw(1.5 + i * 0.05, "X")} />
             <ul className="oc-subs" aria-label={`${t.n}'s agents`}>
               {t.subs.map((f, j) => (
-                <motion.li key={f.n + j} {...rise(0.66 + i * 0.04 + j * 0.04)}>
+                <motion.li key={f.n + j} {...rise(1.6 + i * 0.05 + j * 0.05)}>
                   <button type="button" className={`oc-ag${hov && hov.key === t.k + f.n ? " is-on" : ""}`} aria-label={`${f.n}: ${f.d}`} onClick={() => toFig(t, f)}
                     onPointerEnter={(e) => on(e, t, f)} onPointerLeave={off} onFocus={(e) => on(e, t, f)} onBlur={off}>
-                    <Face lk={f.lk || t.k} k={f.k} size={30} /></button>
+                    <span className="oc-stand"><Body lk={f.lk || t.k} k={f.k} s={SC_AG} /></span><span className="oc-an">{short(f.n)}</span></button>
                 </motion.li>))}
             </ul>
           </div>))}
@@ -208,8 +219,8 @@ export function AgentsTeams({ M, scrollRef }) {
   const setK = (v) => { setK0(v); try { localStorage.setItem("north:agents-team", v); } catch (e) {} };
   const team = TEAMS.find((t) => t.k === k), isAg = !!AGENTS[k];
   // the page's two views: the org chart (everyone at once) and the teams (one team in its photo)
-  const [view, setView0] = useState(() => { try { return localStorage.getItem("north:agents-view") || "org"; } catch (e) { return "org"; } });
-  const setView = (v) => { setView0(v); try { localStorage.setItem("north:agents-view", v); } catch (e) {} };
+  const [view, setView0] = useState(() => { try { return localStorage.getItem("north:agents-view2") || "teams"; } catch (e) { return "teams"; } });
+  const setView = (v) => { setView0(v); try { localStorage.setItem("north:agents-view2", v); } catch (e) {} };
 
   // routines: this lead's, live
   const all = useRoutines(), rts = all.filter((r) => r.stage !== "no" && (r.lead || r.agent) === k);
@@ -241,11 +252,12 @@ export function AgentsTeams({ M, scrollRef }) {
   return (
     <div className={`ch agt${view === "org" ? " is-org" : ""}`}>
       <header className="agt-head"><h1>Agents</h1>
-        <div className="seg seg-sm" role="tablist" aria-label="Agents view">{[["org", "Org chart"], ["teams", "Teams"]].map(([v, l]) => (
+        <div className="seg seg-sm" role="tablist" aria-label="Agents view">{[["teams", "Teams"], ["org", "Org chart"]].map(([v, l]) => (
           <button key={v} type="button" role="tab" aria-selected={view === v} className={view === v ? "on" : ""} onClick={() => setView(v)}>
             {view === v && <motion.span layoutId="seg-agents-view" className="seg-pill" transition={{ type: "spring", visualDuration: 0.38, bounce: 0.16 }} />}<span className="seg-t">{l}</span></button>))}</div>
       </header>
-      {view === "org" ? <OrgChart onTeam={(t) => { setK(t); setView("teams"); }} /> : <>
+      {/* its own presence scope: the page's wrapper mounts with initial={false}, which would skip the chart's build-in */}
+      <AnimatePresence mode="wait">{view === "org" ? <motion.div key="org" exit={{ opacity: 0, transition: { duration: 0.15 } }}><OrgChart onTeam={(t) => { setK(t); setView("teams"); }} /></motion.div> : <motion.div key="teams" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ duration: 0.3 }}>
       <div className="agt-strip" role="tablist" aria-label="Teams">{TEAMS.map((t) => (
         <button key={t.k} type="button" role="tab" aria-selected={t.k === k} className={`agt-team${t.k === k ? " is-on" : ""}`} style={{ "--dim": D.dimOthers ?? 0.55 }} onClick={() => setK(t.k)}>
           <span className="agt-th"><img src={TEAM_ART[t.k]} alt="" draggable="false" /></span>
@@ -267,7 +279,7 @@ export function AgentsTeams({ M, scrollRef }) {
               : <p className="agt-none">None yet. North offers one when you ask {team.n} for the same thing twice.</p>}</section>
           {/* tasks live on Work now: a lead's page is who they are and what they do on their own (their routines) */}
         </motion.aside></AnimatePresence>
-      </div></>}
+      </div></motion.div>}</AnimatePresence>
       {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <RoutineSheet key={open.id} id={open.id} from={open.from} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}
     </div>
   );

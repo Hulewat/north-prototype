@@ -1,5 +1,5 @@
 // A filter's dropdown (ARR movement, Company Health): the button shows the value; the menu drops from under it and grows out
-// of its footprint the way Work's Create does. The chosen option carries a navy check (never a fill: grey is hover's)
+// of its footprint the way Work's Create does. The chosen option is all navy (name and figure); the rest are dark grey, at one weight. Never a fill: grey fill is hover's
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { C } from "./lib.js";
@@ -23,7 +23,7 @@ export function Drop({ value, options, onPick, label, pick }) {
         <svg width="8" height="8" viewBox="0 0 8 8" fill="none" stroke={label || pick ? C.navy : "currentColor"} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M1.5 3 4 5.5 6.5 3" /></svg>
       </button>
       <AnimatePresence>{o && <motion.div className={`am-dd-m${label || pick ? " is-below" : ""}`} role="listbox" style={{ "--bw": `${bs.w}px`, "--bh": `${bs.h}px` }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }}>
-        {options.map(([k, l, n]) => <button key={k} type="button" role="option" aria-selected={k === value} className={k === value ? "is-on" : ""} onClick={() => { onPick(k); setO(false); }}><span className="dd-l">{l}{k === value && CHECK}</span>{n && <em>{n}</em>}</button>)}
+        {options.map(([k, l, n]) => <button key={k} type="button" role="option" aria-selected={k === value} className={k === value ? "is-on" : ""} onClick={() => { onPick(k); setO(false); }}><span className="dd-l">{l}</span>{n && <em>{n}</em>}</button>)}
       </motion.div>}</AnimatePresence>
     </div>);
 }
