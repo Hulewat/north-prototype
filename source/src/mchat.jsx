@@ -158,7 +158,7 @@ function Card({ k, c, onAsk, onAct, onExpand, topic }) {
 // the star pins the chart to Home (it fills, and says so)
 function PinBtn({ title }) { const [on, setOn] = useState(false);
   return <motion.button type="button" aria-label={on ? "Unpin from Home" : "Pin to Home"} aria-pressed={on} className={on ? "is-on" : ""} whileTap={{ scale: 0.88 }} onClick={() => { setOn(!on); toast(on ? "Taken off Home" : "Pinned to Home"); }}><Star /></motion.button>; }
-// on a phone, a card's footer keeps what works here: Share (you choose who) and Watch. Export and Google Chat come back when they're real
+// a card's footer: Export (a real CSV), Share (the phone's own sheet), Google Chat (where to post it), Watch
 // the footer: the one action, then export / share / Google Chat / watch. The same footer pins to the bottom of the full view.
 function Foot({ k, c, onAct, onAsk, topic, className = "nmc-foot" }) {
   const WC = React.useContext(WatchCtx);
@@ -175,9 +175,9 @@ function Foot({ k, c, onAct, onAsk, topic, className = "nmc-foot" }) {
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg>{ph.act}</motion.span>
             : <motion.button key="b" type="button" className="nmc-btn" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} onClick={() => { if (ph.open && onAsk) { onAsk({ open: ph.open }); return; } if (ph.q && onAsk) { onAsk(ph.q); return; } setDone(true); onAct && onAct(ph.act); }}>{ph.act}</motion.button>}
         </AnimatePresence>
-        <span className="nmc-acts">{["share", ...(!ph.act && watch ? [] : ["watch"])].map((a) => <motion.button key={a} type="button" whileTap={{ scale: 0.88 }} className={a === "watch" && watch ? "is-on" : ""} aria-pressed={a === "watch" ? watch : undefined}
+        <span className="nmc-acts">{["export", "share", "gchat", ...(!ph.act && watch ? [] : ["watch"])].map((a) => <motion.button key={a} type="button" whileTap={{ scale: 0.88 }} className={a === "watch" && watch ? "is-on" : ""} aria-pressed={a === "watch" ? watch : undefined}
           aria-label={{ export: "Export", share: "Share", gchat: "Google Chat", watch: watch ? "Watching" : "Watch" }[a]}
-          onClick={() => { if (a === "watch") setWatch(!watch); else share(c && c.title); }}><Ico k={a} /></motion.button>)}</span>
+          onClick={() => { if (a === "watch") setWatch(!watch); else if (a === "export") exportCsv(c); else if (a === "gchat") gchat(c); else share(c); }}><Ico k={a} /></motion.button>)}</span>
       </div>);
 }
 
@@ -200,8 +200,10 @@ export function AskFoot({ about, act, onAct, onSend, placeholder, top }) {
     </div>);
 }
 // what you can do with any opened view (export, share, Google Chat, watch): up top beside the close, out of the way of the chat
-export function ViewActs({ title }) { const [w, setW] = useState(false);
-  return <span className="nmc-vacts"><button type="button" aria-label="Share" onClick={() => share(title)}><Ico k="share" /></button>
+export function ViewActs({ title, c }) { const [w, setW] = useState(false), card = c || { title };
+  return <span className="nmc-vacts"><button type="button" aria-label="Export" onClick={() => exportCsv(card)}><Ico k="export" /></button>
+    <button type="button" aria-label="Share" onClick={() => share(card)}><Ico k="share" /></button>
+    <button type="button" aria-label="Google Chat" onClick={() => gchat(card)}><Ico k="gchat" /></button>
     <button type="button" aria-label={w ? "Watching" : "Watch"} aria-pressed={w} className={w ? "is-on" : ""} onClick={() => { setW(!w); toast(w ? "Stopped watching" : "Watching. North posts in your chat when it moves"); }}><Ico k="watch" /></button></span>; }
 
 function DeskViz({ c }) { const p = usePlay(); return <MotionCtx.Provider value={MCTX}><div className="nmc-desk">{c.kind === "table" ? <TableCard c={c} rich /> : <VizPlot c={c} p={p} />}</div></MotionCtx.Provider>; }
@@ -442,7 +444,7 @@ export function Full({ k, c, onAsk, onClose, from }) {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
           <i className="nmc-full-top" aria-hidden="true" />
           <button type="button" className="nmc-x" aria-label="Close full screen" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
-          <ViewActs title={c.title} />
+          <ViewActs title={c.title} c={c} />
           <AskFoot about={f.short || c.title} onSend={(t) => { onClose(); onAsk({ text: t, about: c.title }); }} />
         </motion.div>
       </div>
@@ -888,29 +890,47 @@ export const addFiles = (files, by) => { const fs = [...(files || [])]; if (!fs.
 // a file picker opened inside the tap (iOS only opens it for a tap)
 export const pickFiles = () => { const i = document.createElement("input"); i.type = "file"; i.multiple = true; i.style.display = "none"; document.body.appendChild(i);
   i.onchange = () => { addFiles(i.files); i.remove(); }; i.click(); };
-// ---- share: you choose who. North ticks its picks (the people on this subject); Send, and the toast carries Undo
-export const share = (title) => dispatchEvent(new CustomEvent("north-m:share", { detail: { title } }));
+// ---- Share is the phone's own share sheet (Messages, Mail, Slack, AirDrop, Save to Files): the chart's name, its finding and
+// the link. Export makes a real CSV of what the card holds and hands it to the same sheet ("Save to Files"), or downloads it.
+// Google Chat opens North's sheet: the spaces and people to post to, North's pick ticked, Post, and Undo
+const csvCell = (v) => { const t = String(v == null ? "" : v); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+const csvOf = (c = {}) => { const L = [["Chart", c.title], ["Finding", c.sub], c.big && ["Figure", c.big], c.chip && ["Change", c.chip[1]]].filter(Boolean);
+  // a breakdown (the ring) reads as the card does: lane, its share of the gap in $K, owner; every other table as written. Colours are drawing, not data
+  if (c.kind === "radial" && c.parts) { L.push([], ["Lane", "Gap", "Owner"]); c.parts.forEach(([n, v, , o]) => L.push([n, `$${Math.round(v)}K`, o || ""])); }
+  else Object.keys(c).forEach((k) => { const v = c[k]; if (Array.isArray(v) && v.length && v.every((r) => Array.isArray(r) && r.every((x) => typeof x !== "object"))) { L.push([]); v.forEach((r) => L.push(r.filter((x) => !/^#[0-9a-f]{3,8}$/i.test(String(x))))); } });
+  return L.map((r) => r.map(csvCell).join(",")).join("\n"); };
+const fileName = (t) => (t || "north").replace(/[’']/g, "").replace(/[^a-z0-9$]+/gi, "-").replace(/^-|-$/g, "").toLowerCase();
+export const share = async (c) => { const t = (c && c.title) || "North", text = c && c.sub ? `${t}: ${c.sub}` : t, url = location.href.split("#")[0];
+  try { if (navigator.share) { await navigator.share({ title: t, text, url }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { await navigator.clipboard.writeText(`${text} ${url}`); toast("Link copied"); } catch (e) { toast("Sharing opens on your phone"); } };
+export const exportCsv = async (c) => { const name = `${fileName(c && c.title)}.csv`, blob = new Blob([csvOf(c)], { type: "text/csv" });
+  try { const f = new File([blob], name, { type: "text/csv" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: c.title }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast(`Downloaded ${name}`); } catch (e) { toast("Export opens on your phone"); } };
+export const gchat = (c) => dispatchEvent(new CustomEvent("north-m:share", { detail: { title: c && c.title } }));
 const PEOPLE_ROLE = { heather: "VP Sales", caleb: "Sales · Outbound", jordan: "Customer Value", paul: "Product marketing", lisa: "Marketing", dustin: "Product & Eng" };
-const SHARE_TO = ["heather", "caleb", "jordan", "paul", "lisa", "dustin"], SHARE_PICK = ["heather", "caleb"];
-const listOf = (ids) => { const n = ids.map((id) => PNAME[id] || id); return n.length < 3 ? n.join(" and ") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`; };
+const SPACES = { "sales-lead": { n: "Sales leadership", role: "Space · Heather, Caleb and 4 more" }, "rev-weekly": { n: "Revenue weekly", role: "Space · 11 people" } };
+const SHARE_TO = ["sales-lead", "rev-weekly", "heather", "caleb", "jordan", "paul"], SHARE_PICK = ["sales-lead"];
+const nmOf = (id) => (SPACES[id] ? SPACES[id].n : PNAME[id] || id);
+const listOf = (ids) => { const n = ids.map(nmOf); return n.length < 3 ? n.join(" and ") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`; };
+const SpaceIco = () => <span className="nmc-space" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#093555" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4.5h10v6H8.5L5.5 13v-2.5H3Z" /></svg></span>;
 export function ShareSheet() {
   const [s, setS] = useState(null), [on, setOn] = useState(SHARE_PICK);
   useEffect(() => { const f = (e) => { setOn(SHARE_PICK); setS(e.detail); }; addEventListener("north-m:share", f); return () => removeEventListener("north-m:share", f); }, []);
   useEffect(() => { if (!s) return; const k = (e) => e.key === "Escape" && setS(null); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [s]);
-  const send = () => { const who = on, title = s.title; setS(null); toast(`Sent to ${listOf(who)}`, { l: "Undo", fn: () => toast(`Took it back from ${listOf(who)}`) }); };
+  const send = () => { const who = on; setS(null); toast(`Posted to ${listOf(who)}`, { l: "Undo", fn: () => toast(`Took it back from ${listOf(who)}`) }); };
   return <AnimatePresence>{s && <>
     <motion.i key="sv" className="nmc-sheet-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} onClick={() => setS(null)} />
-    <motion.div key="ss" className="nmc-sheet" role="dialog" aria-label={`Share ${s.title || ""}`} initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%", transition: { duration: 0.24, ease: [0.32, 0.72, 0, 1] } }} transition={{ duration: 0.38, ease: [0.32, 0.72, 0, 1] }}>
+    <motion.div key="ss" className="nmc-sheet" role="dialog" aria-label={`Post ${s.title || ""} to Google Chat`} initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%", transition: { duration: 0.24, ease: [0.32, 0.72, 0, 1] } }} transition={{ duration: 0.38, ease: [0.32, 0.72, 0, 1] }}>
       <div className="nmc-sheet-s">
-        <div className="nmc-sheet-h"><b>Share</b>{s.title && <span>{s.title}</span>}</div>
+        <div className="nmc-sheet-h"><b>Post to Google Chat</b>{s.title && <span>{s.title}</span>}</div>
         <ul className="nmc-sheet-l">{SHARE_TO.map((id, i) => { const y = on.includes(id); return <motion.li key={id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.08 + i * 0.03 }}>
           <button type="button" role="checkbox" aria-checked={y} onClick={() => setOn((o) => (y ? o.filter((x) => x !== id) : [...o, id]))}>
-            <PFace id={id} size={32} /><span className="nmc-sheet-n"><b>{PNAME[id]}</b><small>{(PEOPLE_ROLE[id] || "")}{SHARE_PICK.includes(id) ? " · on this" : ""}</small></span>
+            {SPACES[id] ? <SpaceIco /> : <PFace id={id} size={32} />}<span className="nmc-sheet-n"><b>{nmOf(id)}</b><small>{SPACES[id] ? SPACES[id].role : PEOPLE_ROLE[id] || ""}</small></span>
             <span className={`nmc-tick${y ? " is-on" : ""}`} aria-hidden="true"><AnimatePresence initial={false}>{y && <motion.svg key="t" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" initial={{ scale: 0.5, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.5, opacity: 0 }} transition={{ duration: 0.16 }}><path d="M2.5 6.5 5 9l4.5-6" /></motion.svg>}</AnimatePresence></span>
           </button></motion.li>; })}</ul>
       </div>
       <div className="nmc-sheet-f">
-        <button type="button" disabled={!on.length} onClick={send}>{on.length ? `Send to ${listOf(on)}` : "Pick who to send it to"}</button>
+        <button type="button" disabled={!on.length} onClick={send}>{on.length ? `Post to ${listOf(on)}` : "Pick where to post it"}</button>
         <button type="button" className="is-quiet" onClick={() => setS(null)}>Cancel</button>
       </div>
     </motion.div></>}</AnimatePresence>;
