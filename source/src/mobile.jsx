@@ -37,7 +37,7 @@ export function MobileApp({ framed }) {
     const lower = () => { if (!up) return; up = false; put(window.innerHeight, 0, 300); };
     const isField = (n) => n && n.closest && n.closest("[data-kb]");
     const fit = () => { const cover = window.innerHeight - vv.height;
-      if (cover > 120) { KB.h = kb = Math.round(cover); up = true; put(vv.height, vv.offsetTop, Math.abs(el.offsetHeight - vv.height) > 2 ? 160 : 0); }
+      if (cover > 120) { KB.h = kb = Math.round(cover); up = true; const dh = Math.abs(el.offsetHeight - vv.height); put(vv.height, vv.offsetTop, dh > 2 && dh < 200 && !vv.offsetTop ? 140 : 0); }
       else if (up && !isField(document.activeElement)) lower();
       if (window.scrollY) window.scrollTo(0, 0); };
     const fin = (e) => { if (isField(e.target)) raise(); };
@@ -46,7 +46,10 @@ export function MobileApp({ framed }) {
     // and once the keyboard is up the focus moves into the real field, caret at the end. The keyboard never goes down between
     const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     let proxy = null, t0 = null;
-    if (iOS) { proxy = document.createElement("div"); proxy.contentEditable = "true"; proxy.setAttribute("aria-hidden", "true"); proxy.setAttribute("data-kb", ""); proxy.tabIndex = -1;
+    if (iOS) { proxy = document.createElement("div"); proxy.setAttribute("contenteditable", "plaintext-only"); proxy.setAttribute("aria-hidden", "true"); proxy.setAttribute("data-kb", ""); proxy.tabIndex = -1;
+      // the same keyboard the real field asks for (return says Send, suggestions on), so the hand-off doesn't change the
+      // keyboard's height halfway up (the suggestion strip appearing was a second, smaller lurch)
+      proxy.setAttribute("enterkeyhint", "send"); proxy.setAttribute("autocorrect", "on"); proxy.setAttribute("autocapitalize", "sentences"); proxy.spellcheck = true;
       proxy.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none;overflow:hidden;caret-color:transparent;"; document.body.appendChild(proxy); }
     const caretEnd = (f) => { try { const r = document.createRange(); r.selectNodeContents(f); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) {} };
     const ts = (e) => { const f = isField(e.target); t0 = f && f !== document.activeElement && f !== proxy ? { f, x: e.touches[0].clientX, y: e.touches[0].clientY } : null; };
@@ -54,11 +57,14 @@ export function MobileApp({ framed }) {
       e.preventDefault(); proxy.focus({ preventScroll: true }); raise();
       setTimeout(() => { if (document.activeElement !== proxy) return; f.focus({ preventScroll: true }); caretEnd(f); }, 360); };
     if (iOS) { addEventListener("touchstart", ts, { capture: true, passive: true }); addEventListener("touchend", te, { capture: true, passive: false }); }
+    // with the keyboard up, a drag on anything that doesn't scroll (the bar, the header) would pan the page under it: hold still
+    const tm = (e) => { if (!up) return; const n = e.target; if (!(n.closest && n.closest(".nmc-list, .mhm-s, .mm, .nmc-full, .ndp, [data-scroll], .ed"))) e.preventDefault(); };
+    if (iOS) addEventListener("touchmove", tm, { passive: false });
     const fout = () => setTimeout(() => { if (!isField(document.activeElement)) lower(); }, 60);
     vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
     addEventListener("focusin", fin); addEventListener("focusout", fout);
     return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); removeEventListener("focusin", fin); removeEventListener("focusout", fout);
-      if (iOS) { removeEventListener("touchstart", ts, { capture: true }); removeEventListener("touchend", te, { capture: true }); proxy && proxy.remove(); } }; }, [framed]);
+      if (iOS) { removeEventListener("touchstart", ts, { capture: true }); removeEventListener("touchend", te, { capture: true }); removeEventListener("touchmove", tm); proxy && proxy.remove(); } }; }, [framed]);
   // a ▶ in the panel: go to Home (where every moment lives) and play it there; charts replay by drawing Home again
   useEffect(() => { const f = (e) => { const k = e.detail; if (k === "charts") { setReplay((r) => r + 1); setView("home"); return; }
     const go = () => dispatchEvent(new CustomEvent("north-m:run", { detail: k }));
