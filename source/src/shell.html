@@ -8382,5 +8382,21 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
    all one colour, the bar's */
 .hm-t .hm-head .hm-h-bar { position: relative !important; left: auto; right: auto !important; bottom: auto; margin: 6px -12px 0 0; } /* the head pads 24 on the right; -12 brings the bar to 12 short of the squares */
 .hm-h-t .hm-h-n { color: inherit !important; }
+/* org chart hover, opening to the side: the cell (or the lead's spot) keeps its place, the boundary widens by 248 and the
+   roster's words sit beside them, divided by the team's tint. Height grows with the words if they need more than the cell */
+.oc-open { flex-direction: row !important; align-items: stretch !important; height: auto !important; min-height: var(--ch); }
+.oc-open.is-left { flex-direction: row-reverse !important; }
+.oc-open-who { flex: none; width: var(--cw); min-height: var(--ch); display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding-bottom: 10px; }
+.oc-open.is-lead .oc-open-who { justify-content: flex-start; gap: 8px; padding-bottom: 0; }
+.oc-open-fig { height: auto !important; width: auto !important; }
+.oc-open-t { flex: 1; min-width: 0; display: flex !important; flex-direction: column; align-items: flex-start !important; justify-content: center; gap: 6px !important; padding: 14px 16px !important; text-align: left !important;
+  border-left: 1px solid var(--tint); }
+.oc-open.is-left .oc-open-t { border-left: 0; border-right: 1px solid var(--tint); }
+.oc-open-t b { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); }
+.oc-open-t .oc-open-d { font-size: 11.5px; line-height: 15px; color: #545454; text-wrap: pretty; }
+.oc-open-t .oc-open-sk { font-size: 11.5px; line-height: 15px; color: var(--navy); text-wrap: pretty; }
+.oc-open-t .oc-open-m { font-size: 11.5px; line-height: 15px; color: #8a8a8a; text-wrap: pretty; }
+.oc-open-t em { margin-top: 2px; font-size: 11.5px !important; line-height: 15px !important; }
+.oc-open-who { align-self: flex-start; height: var(--ch); } /* they stay exactly where they stood; only the words side grows */
 </style>
 <div id="root"></div>

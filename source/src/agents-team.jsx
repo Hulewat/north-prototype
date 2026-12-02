@@ -14,6 +14,7 @@ import { useWho, seatOf } from "./seat.js";
 import { Bar, live } from "./work.jsx";
 import { DotSphere, LetterLight } from "./goals.jsx";
 import { NorthLogo } from "./marks.jsx";
+import { rosterFor } from "./roster.js";
 
 // the cards: the North card (a paper face inside the warm well, the well showing as a footer under it). A routine's mark is the
 // routine glyph, standing still: it isn't running, it runs when its moment comes. A job's mark is its working dots, each job on
@@ -185,11 +186,14 @@ function OrgChart({ onTeam }) {
   const rise = (d, dur = 0.55) => ({ initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: dur, ease: EZ, delay: d } });
   const draw = (d, dur, axis = "Y") => ({ initial: { [`scale${axis}`]: 0 }, animate: { [`scale${axis}`]: 1 }, transition: { duration: dur, ease: [0.3, 0.1, 0.3, 1], delay: d } });
   const ref = useRef(null), [open, setOpen] = useState(null), outT = useRef(0);
-  // hover: the thing's own boundary opens up, out of its footprint, wide enough to say who they are (as the heatmap's tiles
-  // open). An agent's cell grows from its stroke; a lead gains one, out of the space they stand in
-  const grow = (e, o) => { clearTimeout(outT.current); const r = e.currentTarget.getBoundingClientRect(), c = ref.current.getBoundingClientRect();
-    const W = o.lead ? 184 : 196, x = Math.max(0, Math.min(c.width - W, r.left - c.left + r.width / 2 - W / 2));
-    setOpen({ ...o, from: { left: r.left - c.left, top: r.top - c.top, width: r.width, height: r.height }, to: { left: x, top: r.top - c.top, width: W, height: r.height + (o.lead ? 54 : 30) } }); };
+  // hover: the thing's own boundary opens out to the side (right, or left past the middle), the agent staying where they
+  // stand, with what the v5 roster says about them beside them: what they do, their skills, their draft owner, when built
+  const SIDE_W = 248;
+  const grow = (e, o, i) => { clearTimeout(outT.current); const r = e.currentTarget.getBoundingClientRect(), c = ref.current.getBoundingClientRect();
+    // a lead's spot is as wide as their team's box (the button itself is only as wide as they are)
+    const cw = o.lead ? Math.min(126, e.currentTarget.closest(".oc-col").offsetWidth) : r.width, cl = r.left - c.left + r.width / 2 - cw / 2;
+    const left = i >= 4, from = { left: cl, top: r.top - c.top, width: cw, height: r.height };
+    setOpen({ ...o, left, cw, ch: r.height, from, to: { ...from, left: left ? from.left - SIDE_W : from.left, width: cw + SIDE_W } }); };
   const shut = () => { clearTimeout(outT.current); outT.current = setTimeout(() => setOpen(null), 60); };
   const keep = () => clearTimeout(outT.current);
   return (
@@ -209,7 +213,7 @@ function OrgChart({ onTeam }) {
             <motion.span className="oc-dept" initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.45, ease: EZ, delay: at(0, i) }}>{t.role}</motion.span>
             <motion.i className="oc-v oc-v-in" {...draw(at(0, i), 0.2)} />
             <motion.button type="button" className="oc-lead" onClick={() => onTeam(t.k)} aria-label={`${t.n}, ${t.role}. Open the team`}
-              onPointerEnter={(e) => grow(e, { key: t.k, lead: true, t })} onPointerLeave={shut} onFocus={(e) => grow(e, { key: t.k, lead: true, t })} onBlur={shut} {...rise(at(ROW_Y.lead, i))}>
+              onPointerEnter={(e) => grow(e, { key: t.k, lead: true, t }, i)} onPointerLeave={shut} onFocus={(e) => grow(e, { key: t.k, lead: true, t }, i)} onBlur={shut} {...rise(at(ROW_Y.lead, i))}>
               <span className="oc-floor"><Body lk={t.k} k="lead" h={LEAD_H} lead /></span>
               <b className="oc-ln">{t.n}</b>
             </motion.button>
@@ -221,28 +225,34 @@ function OrgChart({ onTeam }) {
                 return (
                 <li key={key}>
                   <motion.button type="button" className={`oc-ag${open && open.key === key ? " is-on" : ""}`} aria-label={`${f.n}: ${f.d}`} onClick={() => toFig(t, f)}
-                    onPointerEnter={(e) => grow(e, o)} onPointerLeave={shut} onFocus={(e) => grow(e, o)} onBlur={shut} {...rise(at(ROW_Y.box + j * ROW_Y.cell + 50, i))}>
+                    onPointerEnter={(e) => grow(e, o, i)} onPointerLeave={shut} onFocus={(e) => grow(e, o, i)} onBlur={shut} {...rise(at(ROW_Y.box + j * ROW_Y.cell + 50, i))}>
                     <Body lk={f.lk || t.k} k={f.k} h={o.h} /><span className="oc-an">{short(f.n)}</span>
                   </motion.button>
                 </li>); })}
             </motion.ul>
           </div>); })}
       </div>
-      <AnimatePresence>{open && (
-        <motion.div key={open.key} className={`oc-open${open.lead ? " is-lead" : ""}`} style={{ "--tint": TINT[open.t.k] }} role="button" tabIndex={-1}
-          initial={{ ...open.from, opacity: open.lead ? 0 : 1 }} animate={{ ...open.to, opacity: 1 }} exit={{ ...open.from, opacity: 0, transition: { duration: 0.16, ease: EZ } }}
+      <AnimatePresence>{open && (() => { const R = rosterFor(open.lead ? open.t.n : open.f.n);
+        const when = R ? (R.st === "Exists" ? "Live today" : `Proposed, built in ${R.ph}`) : null;
+        return (
+        <motion.div key={open.key} className={`oc-open${open.lead ? " is-lead" : ""}${open.left ? " is-left" : ""}`} style={{ "--tint": TINT[open.t.k], "--cw": `${open.cw}px`, "--ch": `${open.ch}px` }} role="button" tabIndex={-1}
+          initial={{ ...open.from, opacity: open.lead ? 0 : 1 }} animate={{ left: open.to.left, width: open.to.width, opacity: 1 }} exit={{ left: open.from.left, width: open.from.width, opacity: 0, transition: { duration: 0.16, ease: EZ } }}
           transition={{ type: "spring", visualDuration: 0.3, bounce: 0.06 }}
           onPointerEnter={keep} onPointerLeave={shut} onClick={() => (open.lead ? onTeam(open.t.k) : toFig(open.t, open.f))}>
-          {open.lead ? <>
-            <span className="oc-floor"><Body lk={open.t.k} k="lead" h={LEAD_H} lead /></span>
-            <b className="oc-ln">{open.t.n}</b>
-            <motion.span className="oc-open-t" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EZ, delay: 0.1 }}>
-              <span>{open.t.subs.length} agents</span><em>Open the team<Arrow /></em></motion.span></>
-          : <>
-            <span className="oc-open-fig" style={{ height: 104 }}><Body lk={open.f.lk || open.t.k} k={open.f.k} h={open.h} /></span>
-            <motion.span className="oc-open-t" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EZ, delay: 0.08 }}>
-              <b>{open.f.n}</b><span>{open.f.d}</span></motion.span></>}
-        </motion.div>)}</AnimatePresence>
+          {/* where they stand, unchanged */}
+          <span className="oc-open-who">
+            {open.lead ? <><span className="oc-floor"><Body lk={open.t.k} k="lead" h={LEAD_H} lead /></span><b className="oc-ln">{open.t.n}</b></>
+              : <><span className="oc-open-fig"><Body lk={open.f.lk || open.t.k} k={open.f.k} h={open.h} /></span><span className="oc-an">{short(open.f.n)}</span></>}
+          </span>
+          {/* beside them, what they are */}
+          <motion.span className="oc-open-t" initial={{ opacity: 0, x: open.left ? 6 : -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.28, ease: EZ, delay: 0.1 }}>
+            {open.lead && R && <b>{R.t}</b>}{/* an agent's name is already under them; a lead's title isn't */}
+            {(R || !open.lead) && <span className="oc-open-d">{R ? R.d : open.f.d}</span>}
+            {R && R.sk.length > 0 && <span className="oc-open-sk">{R.sk.join(" · ")}</span>}
+            {R && <span className="oc-open-m">{when} · {R.o} (draft owner)</span>}
+            {open.lead && <em>{open.t.subs.length} agents · Open the team<Arrow /></em>}
+          </motion.span>
+        </motion.div>); })()}</AnimatePresence>
     </div>);
 }
 
