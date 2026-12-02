@@ -1422,8 +1422,8 @@ const INTRO_SPEC = {
   frame: ["Sidebar + card fade in", { at: 0, duration: 0.8, from: { y: -6, opacity: 0 }, to: { y: 0, opacity: 1 }, transition: EASE }, ".side, .main"],
   heading: ["Greeting drops in", drop(0.12, 0.9), ".hello"],
   composer: ["Ask bar + suggestions drop in", drop(0.24, 0.9), ".composer, .sugs"],
-  chartIn: ["Revenue card settles in", settle(0.7, 1.2), ".card.arr"],
-  chartDraw: ["Revenue bars grow", draw(1.0, 1.9), ".card.arr"],
+  chartIn: ["Revenue card settles in", settle(0.3, 1.1), ".card.arr"],
+  chartDraw: ["Revenue bars grow", draw(0.42, 1.6), ".card.arr"], // starts as the card arrives, not after it lands
   railIn: ["Metrics, attention + goals settle in", { at: 0.4, duration: 1.35, from: { p: 0 }, to: { p: 1 }, transition: LIN }, ".top"],
   railDraw: ["Metric + goal bars fill", draw(0.46, 1.7), ".top"],
   boardIn: ["Board settles in", settle(0.85, 1.25), ".board"],

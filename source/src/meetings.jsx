@@ -380,7 +380,7 @@ const TYPES = { Leadership: "#2563a8", Revenue: "#6d4fc2", Customers: "#098486",
 const NOW = new Date(2026, 10, 10, 11, 30), TODAY = new Date(2026, 10, 10); // the prototype's today: Tue, Nov 10, late morning
 const MIN_D = new Date(2026, 9, 1), MAX_D = new Date(2026, 11, 31);
 const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const H0 = 8, H1 = 18, PX = 60; // 8 AM to 6 PM, an hour a row
+const H0 = 8, H1 = 18, PX = 96; // 8 AM to 6 PM, an hour a row: tall enough that a half hour holds its name and your task
 const LAY = { duration: 0.55, ease: [0.32, 0.72, 0, 1] }; // the metric card's open: things travel, they don't jump
 const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const md = (d) => `${d.toLocaleString("en-US", { month: "short" })} ${d.getDate()}`;
@@ -445,7 +445,9 @@ function useCal() {
   const [view, setView] = useState("day"), [weekends, setWeekends] = useState(false), [cur, setCur] = useState(TODAY), [open, setOpen] = useState(null), [hidden, setHidden] = useState({}), [dir, setDir] = useState(0);
   const go = (d, v) => { const nd = clampD(weekends ? d : wkday(d)); setDir(v && v !== view ? 0 : nd > cur ? 1 : nd < cur ? -1 : 0); setCur(nd); if (v) setView(v); };
   const pick = (v) => { setDir(0); setView(v); }; // a new view isn't a step in time: it fades through, it doesn't slide
-  return { view, setView: pick, weekends, setWeekends: (v) => { setDir(0); setWeekends(v); if (!v) setCur((d) => wkday(d)); }, cur, setCur, go, open, setOpen, hidden, setHidden, dir };
+  // the small calendar shows every day: a weekend you pick there is shown, even with weekends hidden on the big one
+  const goAny = (d, v) => { const nd = clampD(d); setDir(v && v !== view ? 0 : nd > cur ? 1 : nd < cur ? -1 : 0); setCur(nd); if (v) setView(v); };
+  return { view, setView: pick, goAny, weekends, setWeekends: (v) => { setDir(0); setWeekends(v); if (!v) setCur((d) => wkday(d)); }, cur, setCur, go, open, setOpen, hidden, setHidden, dir };
 }
 // Week is all seven days; 5 Day is the working week
 // weekends hidden (the default): a week is Mon–Fri and a month has five columns; shown, both run all seven days
@@ -481,56 +483,58 @@ function applyFind(c, r) {
   c.setOpen(null);
   if (r.ev) setTimeout(() => c.setOpen(r.ev), 620); // after the view has arrived, so the meeting grows out of its own block
 }
-// the date in the card's head is the way to any day: it opens a month that grows out of it, the way every dropdown here does
-function DatePick({ c, label }) {
-  const [o, setO] = useState(false), ref = useRef(null), [bs, setBs] = useState({ w: 200, h: 40 });
-  const [m0, setM0] = useState(new Date(c.cur.getFullYear(), c.cur.getMonth(), 1));
-  useEffect(() => { if (!o) return; setM0(new Date(c.cur.getFullYear(), c.cur.getMonth(), 1));
-    const f = (e) => { if (!ref.current?.contains(e.target)) setO(false); }, k = (e) => e.key === "Escape" && (e.stopPropagation(), setO(false));
-    addEventListener("pointerdown", f); addEventListener("keydown", k, true); return () => { removeEventListener("pointerdown", f); removeEventListener("keydown", k, true); }; }, [o]); // eslint-disable-line react-hooks/exhaustive-deps
-  const rows = []; for (let w = monOf(m0); w <= new Date(m0.getFullYear(), m0.getMonth() + 1, 0); w = addD(w, 7)) rows.push(w);
+// the small calendar: every day of the month (weekends too, whatever the big one hides), today in navy, what the big one shows
+// washed behind it. A day opens it (a week stays a week, a month opens that day); the arrows step months
+const WK1 = ["S", "M", "T", "W", "T", "F", "S"];
+function MiniCal({ c }) {
+  const [m0, setM0] = useState(() => new Date(c.cur.getFullYear(), c.cur.getMonth(), 1)), [dir, setDir] = useState(0);
+  useEffect(() => { const n = new Date(c.cur.getFullYear(), c.cur.getMonth(), 1); if (n.getTime() !== m0.getTime()) { setDir(n > m0 ? 1 : -1); setM0(n); } }, [c.cur]); // eslint-disable-line react-hooks/exhaustive-deps
+  const first = addD(m0, -m0.getDay()), days = Array.from({ length: 42 }, (_, i) => addD(first, i));
   const wk = monOf(c.cur), canB = m0 > MIN_D, canF = new Date(m0.getFullYear(), m0.getMonth() + 1, 1) <= MAX_D;
-  const isSel = (d) => (c.view === "day" ? same(d, c.cur) : c.view === "week" ? same(monOf(d), wk) && (c.weekends || d.getDay() % 6 !== 0) : d.getMonth() === c.cur.getMonth() && d.getMonth() === m0.getMonth());
+  const inView = (d) => (c.view === "day" ? same(d, c.cur) : c.view === "week" ? same(monOf(d), wk) && (c.weekends || d.getDay() % 6 !== 0) : d.getMonth() === c.cur.getMonth() && d.getMonth() === m0.getMonth());
+  const stepM = (n) => { setDir(n); setM0(new Date(m0.getFullYear(), m0.getMonth() + n, 1)); };
   return (
-    <div className={`mg-dp${o ? " is-open" : ""}`} ref={ref}>
-      <button type="button" className="mg-dp-b" aria-expanded={o} onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setBs({ w: r.width, h: r.height }); setO((v) => !v); }}>
-        <AnimatePresence mode="popLayout" initial={false}><motion.h2 key={label} initial={{ opacity: 0, y: 6 * (c.dir || 1) }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 * (c.dir || 1) }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>{label}</motion.h2></AnimatePresence>
-        <svg className="mg-dp-c" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 5.5 7 9l3.5-3.5" /></svg>
-      </button>
-      {o && (
-        <div className="mg-dp-m" role="dialog" aria-label="Pick a date" style={{ "--bw": `${bs.w}px`, "--bh": `${bs.h}px` }}>
-          <div className="mg-dp-h"><b>{m0.toLocaleString("en-US", { month: "long", year: "numeric" })}</b>
-            <span><button type="button" className="ibtn" aria-label="Previous month" disabled={!canB} onClick={() => setM0(new Date(m0.getFullYear(), m0.getMonth() - 1, 1))}><Chev /></button>
-              <button type="button" className="ibtn" aria-label="Next month" disabled={!canF} onClick={() => setM0(new Date(m0.getFullYear(), m0.getMonth() + 1, 1))}><Chev d="r" /></button></span></div>
-          <div className="mg-dp-g">
-            {WK.map((x) => <span key={x} className="mg-dp-dw">{x}</span>)}
-            {rows.map((w) => [0, 1, 2, 3, 4, 5, 6].map((i) => { const d = addD(w, i);
-              return <button key={dk(d)} type="button" disabled={d < MIN_D || d > MAX_D}
-                className={`mg-dp-d${d.getMonth() !== m0.getMonth() ? " is-out" : ""}${same(d, TODAY) ? " is-today" : ""}${isSel(d) ? " is-sel" : ""}`}
-                onClick={() => { setO(false); c.setOpen(null); c.go(d, c.view === "month" ? "day" : null); }}>{d.getDate()}</button>; }))}
-          </div>
-        </div>)}
+    <div className="mg-mini">
+      <div className="mg-mini-h">
+        <AnimatePresence mode="popLayout" initial={false}><motion.b key={m0.getMonth()} initial={{ opacity: 0, y: 6 * (dir || 1) }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 * (dir || 1) }} transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}>{m0.toLocaleString("en-US", { month: "long", year: "numeric" })}</motion.b></AnimatePresence>
+        <span><button type="button" className="ibtn" aria-label="Previous month" disabled={!canB} onClick={() => stepM(-1)}><Chev /></button>
+          <button type="button" className="ibtn" aria-label="Next month" disabled={!canF} onClick={() => stepM(1)}><Chev d="r" /></button></span>
+      </div>
+      <div className="mg-mini-g">
+        {WK1.map((x, i) => <span key={i} className="mg-mini-dw">{x}</span>)}
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div key={dk(m0)} className="mg-mini-days" initial={{ opacity: 0, x: 14 * dir }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -14 * dir, transition: { duration: 0.14 } }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+            {days.map((d) => { const sel = inView(d), off = d < MIN_D || d > MAX_D;
+              return <button key={dk(d)} type="button" disabled={off} aria-current={same(d, TODAY) ? "date" : undefined}
+                className={`mg-mini-d${d.getMonth() !== m0.getMonth() ? " is-out" : ""}${same(d, TODAY) ? " is-today" : ""}${sel ? " is-sel" : ""}`}
+                onClick={() => { c.setOpen(null); c.goAny(d, c.view === "month" ? "day" : null); }}>{d.getDate()}</button>; })}
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </div>);
 }
-function Kinds({ c }) {
-  return (
-    <ul className="mg-kinds">{Object.entries(TYPES).map(([ty, col]) => { const off = !!c.hidden[ty], n = MEETINGS.filter((m) => m.type === ty).length;
-      return <li key={ty}><button type="button" className={off ? "is-off" : ""} style={{ "--c": col }} aria-pressed={!off} onClick={() => c.setHidden({ ...c.hidden, [ty]: !off })}>
-        <i />{ty}<em>{n}</em></button></li>; })}
-      {/* below the kinds, set apart: weekends, hidden by default, a switch on the same right edge as the counts */}
-      <li className="mg-wkend"><button type="button" role="switch" aria-checked={!c.weekends} onClick={() => c.setWeekends(!c.weekends)}>
-        Hide weekends<span className={`mg-sw${c.weekends ? "" : " is-on"}`}><motion.i layout transition={{ type: "spring", visualDuration: 0.3, bounce: 0.2 }} /></span></button></li></ul>);
+// the big calendar's own switch: weekends shown or hidden, beside its Day / Week / Month
+function WkSwitch({ c }) {
+  return <button type="button" role="switch" aria-checked={!c.weekends} className="mg-wksw" onClick={() => c.setWeekends(!c.weekends)}>
+    Hide weekends<span className={`mg-sw${c.weekends ? "" : " is-on"}`}><motion.i layout transition={{ type: "spring", visualDuration: 0.3, bounce: 0.2 }} /></span></button>;
 }
+
+// what a meeting left on you: your open task from its latest recap, shown on that meeting from the week it was raised until done
+const raisedOn = (w) => { const m = (w.d || "").match(/(\w+) (\d+)$/); return m ? new Date(2026, ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].indexOf(m[1].slice(0, 3)), +m[2]) : null; };
+function yourTask(e) { const w = e.m.weeks[0]; if (!w) return null; const at = raisedOn(w);
+  const t = [...(w.confirm || []), ...(w.tasks || [])].find((x) => x.who === "seth" && !isDone(x)); if (!t || (at && e.d < at)) return null; return t; }
 
 // ---- the card. A meeting is its colour as a soft fill, rounded like everything here; nothing ruled down its side
 function Ev({ e, c, view, i, gone }) {
-  const h = (e.m.dur / 60) * PX - 4, short = h < 40;
+  const h = (e.m.dur / 60) * PX - 4, short = h < 40, task = yourTask(e), tight = view !== "day" && h < 62; // a half hour in a week: the task shows as its box beside the name
   return (
-    <button data-ev={e.key} type="button" className={`mg-ev${e.past ? " is-past" : ""}${short ? " is-short" : ""}${gone ? " is-gone" : ""}`} tabIndex={gone ? -1 : undefined}
+    <button data-ev={e.key} type="button" className={`mg-ev${e.past ? " is-past" : ""}${short ? " is-short" : ""}${gone ? " is-gone" : ""}${task ? " has-task" : ""}${tight ? " is-tight" : ""}`} tabIndex={gone ? -1 : undefined}
       style={{ top: ((e.m.at - H0 * 60) / 60) * PX + 2, height: Math.max(26, h), "--c": TYPES[e.m.type], "--i": i }}
       onClick={(ev) => { ev.stopPropagation(); c.setOpen(e); }}>
-      <b>{e.m.t}</b>{view === "day" && <span>{hm(e.m.at)}–{hm(e.m.at + e.m.dur)}</span>} {/* in a week the hour line says when; only Day, where every block has room, spells it out */}
-      {view === "day" && e.m.weeks[0] && <span className="mg-ev-who">{e.m.weeks[0].who.slice(0, 5).map((p) => <Av key={p} k={p} size={18} />)}</span>}
+      <span className="mg-ev-h"><b>{e.m.t}</b>{view === "day" && <span>{hm(e.m.at)}–{hm(e.m.at + e.m.dur)}</span>}</span> {/* in a week the hour line says when; only Day spells it out */}
+      {/* your task from this meeting, where the faces were: what to take care of before (or because of) it */}
+      {task && (tight ? <span className="mg-ev-task is-icon" title={`Your task: ${task.t} · ${task.due}`}><i aria-hidden="true" /></span>
+        : <span className="mg-ev-task"><i aria-hidden="true" /><em>{view === "day" ? task.t : "Your task"}</em><small>{task.late ? "Late" : task.due}</small></span>)}
     </button>);
 }
 function Grid({ c, days }) {
@@ -624,12 +628,12 @@ function CalCard({ c }) {
         {c.open
           ? <button type="button" className="mg-crumb" onClick={() => (st.tx ? set({ tx: null }) : c.setOpen(null))}>
               <span key={st.tx ? "tx" : "cal"} className={`mg-crumb-in${swapped.current ? " mg-swap" : ""}`}>{ARROW_L}{st.tx ? "Back to recap" : titleOf(c)}</span></button>
-          : <><DatePick c={c} label={titleOf(c)} />
+          : <><div className="mg-dp"><div className="mg-dp-b is-static"><AnimatePresence mode="popLayout" initial={false}><motion.h2 key={titleOf(c)} initial={{ opacity: 0, y: 6 * (c.dir || 1) }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 * (c.dir || 1) }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>{titleOf(c)}</motion.h2></AnimatePresence></div></div>
             <span className="mg-calc-nav">
               <button type="button" className="ibtn" aria-label="Back" disabled={step(c, -1) < addD(MIN_D, -6)} onClick={() => c.go(step(c, -1))}><Chev /></button>
               <button type="button" className="ibtn" aria-label="Forward" disabled={step(c, 1) > MAX_D} onClick={() => c.go(step(c, 1))}><Chev d="r" /></button>
               <AnimatePresence initial={false}>{!holdsToday(c) && <motion.button key="t" type="button" className="rt-b mg-today" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -6 }} transition={{ duration: 0.22 }} onClick={() => c.go(TODAY)}>Today</motion.button>}</AnimatePresence></span>
-            <span className="card-head-r"><Seg2 v={c.view} set={c.setView} opts={[["day", "Day"], ["week", "Week"], ["month", "Month"]]} label="Calendar view" /></span></>}
+            <span className="card-head-r"><WkSwitch c={c} /><Seg2 v={c.view} set={c.setView} opts={[["day", "Day"], ["week", "Week"], ["month", "Month"]]} label="Calendar view" /></span></>}
       </header>
       <div className={`mg-frame${c.open ? " has-open" : ""}`} ref={frameR} style={c.open && fullH ? { minHeight: fullH } : undefined}>
         <LayoutGroup id="mg-cal">
@@ -676,7 +680,7 @@ export function MeetingsPage({ M, head = null, ip = false } = {}) {
           {/* the left column and the main swap on one clock: both fade out together (0.12s), both fade in together, in place */}
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={mode} className="mg-left-b" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12, ease: "linear" } }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}>
-              {mode === "list" ? <List k={k} setK={setK} /> : <Kinds c={c} />}
+              {mode === "list" ? <List k={k} setK={setK} /> : <MiniCal c={c} />}
             </motion.div>
           </AnimatePresence>
         </div>

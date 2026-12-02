@@ -8443,5 +8443,51 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
    are never lit together */
 .nav-row .nav-label, .nav-row .nav-ico svg { transition: opacity .2s !important; }
 .nav-row:not(.is-active) .nav-active { transition: none !important; }
+
+/* ---- Your Day's calendar, round 2: a small month on the left (every day), Hide weekends on the big calendar, taller meetings
+   that carry the task they left on you where the faces were */
+.mg-mini { padding: 0 4px 0 12px; }
+.mg-mini-h { display: flex; align-items: center; justify-content: space-between; height: 32px; margin-bottom: 8px; }
+.mg-mini-h b { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.mg-mini-h > span { display: flex; gap: 2px; }
+.mg-mini-h .ibtn { width: 28px; height: 28px; color: var(--navy); }
+.mg-mini-h .ibtn:disabled { color: #c9c6c2; }
+.mg-mini-g { display: grid; grid-template-columns: repeat(7, 1fr); }
+.mg-mini-dw { height: 28px; display: grid; place-items: center; font-size: 11.5px; font-weight: 500; color: #8a8a8a; }
+.mg-mini-days { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
+.mg-mini-d { position: relative; height: 32px; display: grid; place-items: center; font-size: 13px; font-weight: 500; color: #3d3d3d; font-variant-numeric: tabular-nums; border-radius: 4px; transition: background-color .15s, color .15s; }
+.mg-mini-d::before { content: ""; position: absolute; width: 30px; height: 30px; border-radius: 50%; z-index: -1; transition: background-color .2s; }
+.mg-mini-d { isolation: isolate; }
+.mg-mini-d:hover:not(:disabled)::before { background: rgba(9,53,85,.06); }
+.mg-mini-d.is-out { color: #a6a6a6; }
+.mg-mini-d:disabled { color: #d6d3cf; cursor: default; }
+.mg-mini-d.is-sel { background: rgba(9,53,85,.06); color: var(--navy); border-radius: 0; }
+.mg-mini-d.is-sel:not(.is-sel + .is-sel) { border-radius: 4px 0 0 4px; }
+.mg-mini-d.is-sel:has(+ .mg-mini-d:not(.is-sel)), .mg-mini-d.is-sel:last-child { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+.mg-mini-d.is-sel:nth-child(7n + 1) { border-top-left-radius: 4px; border-bottom-left-radius: 4px; }
+.mg-mini-d.is-sel:nth-child(7n) { border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
+.mg-mini-d.is-today { color: #fff; font-weight: 600; }
+.mg-mini-d.is-today::before { background: var(--navy) !important; }
+.mg-dp-b.is-static { cursor: default; } .mg-dp-b.is-static .mg-dp-c { display: none; }
+/* the switch on the calendar's head, before Day / Week / Month */
+.mg-calc-h .card-head-r { display: flex; align-items: center; gap: 16px; }
+.mg-wksw { display: inline-flex; align-items: center; gap: 8px; height: 28px; font-size: 12.5px; font-weight: 500; color: #545454; white-space: nowrap; }
+.mg-wksw .mg-sw { margin-left: 0; }
+/* a meeting: its name and time on the left; the task it left on you on the right, on a quiet inset of the block's own colour */
+.mg-ev { flex-direction: row !important; align-items: flex-start !important; justify-content: space-between; gap: 12px; padding: 9px 10px !important; }
+.mg-ev-h { display: flex; flex-direction: column; min-width: 0; flex: 0 1 auto; }
+.mg-ev-h b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mg-ev.is-short { align-items: center !important; padding-block: 0 !important; }
+.mg-ev.is-short .mg-ev-h { flex-direction: row; align-items: center; gap: 8px; }
+.mg-ev-task { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 0 1 auto; max-width: 60%; height: 26px; padding: 0 10px 0 8px; border-radius: 4px; background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.22); }
+.mg-ev-task i { flex: none; width: 12px; height: 12px; border-radius: 3px; box-shadow: inset 0 0 0 1.2px rgba(255,255,255,.9); }
+.mg-ev-task em { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-size: 12.5px; line-height: 16px; font-weight: 500; color: #fff; }
+.mg-ev-task small { flex: none; font-size: 12px; line-height: 16px; color: rgba(255,255,255,.74); font-variant-numeric: tabular-nums; }
+.is-week .mg-ev { flex-direction: column !important; gap: 6px; }
+.is-week .mg-ev-task { max-width: 100%; height: 22px; padding: 0 8px 0 6px; gap: 6px; }
+.is-week .mg-ev-task em, .is-week .mg-ev-task small { font-size: 11.5px; }
+.mg-ev.is-past .mg-ev-task { opacity: .85; }
+.is-week .mg-ev.is-tight { flex-direction: row !important; }
+.mg-ev-task.is-icon { flex: none; width: 22px; height: 22px; padding: 0; justify-content: center; }
 </style>
 <div id="root"></div>
