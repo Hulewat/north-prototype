@@ -751,8 +751,9 @@ function NorthAns({ m, onAsk, onExpand, onTake, onOpen }) {
 // up around it instead of jumping, and its parts rise in one after another: title, the line under it, the number, the
 // chart drawing as it comes, then its rows and its footer
 function CardIn({ live, children }) {
-  const [done, setDone] = useState(!live);
-  return <motion.div className={live && !done ? "nmc-enter" : undefined} initial={live ? { opacity: 0, height: 0 } : false} animate={{ opacity: 1, height: "auto" }} style={{ overflow: done ? "visible" : "hidden" }}
+  const [done, setDone] = useState(!live), ref = useRef(null);
+  useLayoutEffect(() => { if (live && ref.current) dispatchEvent(new CustomEvent("north-m:cap", { detail: ref.current })); }, []);
+  return <motion.div ref={ref} className={live && !done ? "nmc-enter" : undefined} initial={live ? { opacity: 0, height: 0 } : false} animate={{ opacity: 1, height: "auto" }} style={{ overflow: done ? "visible" : "hidden" }}
     transition={{ height: { duration: 0.55, ease: [0.32, 0.72, 0, 1] }, opacity: { duration: 0.25, ease: EASE } }} onAnimationComplete={() => setDone(true)}>{children}</motion.div>;
 }
 
@@ -787,12 +788,15 @@ export function MChat({ seed, onMenu, onNew, framed }) {
   // be scrolled away from). When the keyboard rises or the bar grows, the bottom stays exactly where it was. Scroll up
   // yourself and it stops following; come back near the bottom, tap the arrow or send, and it follows again
   const inner = useRef(null), follow = useRef(true), [down, setDown] = useState(false), glideTo = useRef(null), glideRaf = useRef(0);
-  const bottom = () => { const el = list.current; return el ? Math.max(0, el.scrollHeight - el.clientHeight) : 0; };
+  const cap = useRef(null), CAP_TOP = 92; // a chart's title lands 92px from the top: just under the header
+  const end = () => { const el = list.current; return el ? Math.max(0, el.scrollHeight - el.clientHeight) : 0; };
+  const capAt = () => { const el = list.current, c = cap.current; if (!el || !c || !c.isConnected) return Infinity; return el.scrollTop + c.getBoundingClientRect().top - el.getBoundingClientRect().top - CAP_TOP; };
+  const bottom = () => Math.min(end(), Math.max(0, capAt()));
   const stopGlide = () => { cancelAnimationFrame(glideRaf.current); glideRaf.current = 0; };
   const glide = () => { const el = list.current; if (!el || glideRaf.current) return;
     const step = () => { const t = bottom(), d = t - el.scrollTop; if (!follow.current) { glideRaf.current = 0; return; } if (Math.abs(d) < 0.8) { el.scrollTop = t; glideRaf.current = 0; return; } el.scrollTop += d * 0.18; glideRaf.current = requestAnimationFrame(step); };
     glideRaf.current = requestAnimationFrame(step); };
-  const check = () => { const el = list.current; if (!el) return; const gap = bottom() - el.scrollTop; setDown(gap > 72 && !follow.current); /* only once you have scrolled away, never while the thread catches up */ if (!follow.current && gap < 24) follow.current = true; };
+  const check = () => { const el = list.current; if (!el) return; if (cap.current && el.scrollTop > capAt() + 8) cap.current = null; /* you read on past the chart: the bottom is yours again */ const gap = bottom() - el.scrollTop, rest = end() - el.scrollTop; setDown(rest > 72 && (!follow.current || cap.current != null)); /* only once you have scrolled away, never while the thread catches up */ if (!follow.current && gap < 24) follow.current = true; };
   useLayoutEffect(() => { const el = list.current, box = inner.current; if (!el || !box) return;
     el.scrollTop = bottom(); // a chat opens on its latest
     let h = el.clientHeight, tall = 0;
@@ -804,7 +808,8 @@ export function MChat({ seed, onMenu, onNew, framed }) {
       check(); });
     ro.observe(el); ro.observe(box); return () => { ro.disconnect(); stopGlide(); }; }, [thread]);
   const lastMe = msgs.filter((m) => m.me).length;
-  useLayoutEffect(() => { follow.current = true; glide(); }, [lastMe]);
+  useLayoutEffect(() => { cap.current = null; follow.current = true; glide(); }, [lastMe]);
+  useEffect(() => { const f = (e) => { cap.current = e.detail; glide(); }; addEventListener("north-m:cap", f); return () => removeEventListener("north-m:cap", f); }, []);
   const drag = useRef(null);
   const listEvents = {
     onScroll: check,
@@ -814,7 +819,7 @@ export function MChat({ seed, onMenu, onNew, framed }) {
       const a = document.activeElement; if (a && (a.isContentEditable || a.tagName === "TEXTAREA")) a.blur(); },
     onWheel: (e) => { if (e.deltaY < 0) { follow.current = false; stopGlide(); } },
   };
-  const toLatest = () => { follow.current = true; glide(); };
+  const toLatest = () => { cap.current = null; follow.current = true; glide(); };
   useEffect(() => { if (!msgs.length) return; chat.msgs = msgs; if (!chat.title) chat.title = (msgs.find((m) => m.me) || {}).t; saveChat(chat); }, [msgs]);
   const field = useRef(null);
   useEffect(() => { if (seed && seed.focus) setTimeout(() => { const t = document.querySelector(".nmc-bar .ed"); t && t.focus(); }, 380); }, []);
@@ -917,6 +922,8 @@ export function MChat({ seed, onMenu, onNew, framed }) {
   const phs = quote ? ["Ask about this…"] : !thread ? ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]
     : firstDone && !AT.used ? ["Type @ to bring in an agent…", "Ask North anything…", "@Riley what should we plan for?", "Convene the team on the plan"]
     : ["Ask North anything…", "Why is Outbound behind?", "@Calvin which accounts are at risk?", "Convene the team on the plan"];
+  // closing a chart: measure the card where it sits now and fold into that, so the box lands exactly on it (no hop at the end)
+  const closeFull = () => { const el = full && full.el; if (el && el.isConnected) { const f = measure(el, ".nmc-head h4"); setFull((x) => x && { ...x, from: f }); requestAnimationFrame(() => setFull(null)); } else setFull(null); };
   const [decPage, setDecPage] = useState(null); // a decision opens as its own page, out of the card you tapped (as on Home)
   const openDecision = (m, el) => setDecPage({ k: m.k, from: el ? measure(el, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b") : null });
   useEffect(() => { if (seed && seed.quote) setQuote(seed.quote); else if (seed && seed.text) ask(seed.text, seed.about, seed.reply); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
@@ -926,10 +933,10 @@ export function MChat({ seed, onMenu, onNew, framed }) {
       {thread && <WatchCtx.Provider value={W}><div className="nmc-list" ref={list} {...listEvents}><div className="nmc-list-in" ref={inner}>{(() => { let cur = null;
         return msgs.map((m) => { const rule = m.update ? <TopicRule key={m.id + "r"} topic={m.topic} update={m.update} m={m} watching /> : m.me && m.topic && cur && m.topic !== cur ? <TopicRule key={m.id + "r"} topic={m.topic} m={m} watching={watched.has(m.topic)} /> : null;
           if (m.me && m.topic) cur = m.topic;
-          return <React.Fragment key={m.id}>{rule}<Msg m={m} onAsk={onAskAny} onExpand={(m, el) => setFull({ ...m, from: measure(el, ".nmc-head h4") })} onOpen={openDecision} onTake={take} /></React.Fragment>; }); })()}</div></div></WatchCtx.Provider>}
+          return <React.Fragment key={m.id}>{rule}<Msg m={m} onAsk={onAskAny} onExpand={(m, el) => { follow.current = false; stopGlide(); setFull({ ...m, el, from: measure(el, ".nmc-head h4") }); }} onOpen={openDecision} onTake={take} /></React.Fragment>; }); })()}</div></div></WatchCtx.Provider>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
       <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); onAskAny(q); }} />}</AnimatePresence>
-      <AnimatePresence>{full && <WatchCtx.Provider value={W}><Full key="full" k={full.k} c={full.card} topic={full.topic} from={full.from} onAsk={onAskAny} onClose={() => setFull(null)} /></WatchCtx.Provider>}</AnimatePresence>
+      <WatchCtx.Provider value={W}><AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} topic={full.topic} from={full.from} onAsk={onAskAny} onClose={closeFull} />}</AnimatePresence></WatchCtx.Provider>
       <header className="nmc-top"><MenuBtn onClick={onMenu} /><AnimatePresence mode="wait" initial={false}>{thread && <motion.b key={chat.title || "n"} className="nmc-title" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>{chat.title || "North"}</motion.b>}</AnimatePresence>
         <span className="nmc-top-r">{thread && onNew && <button type="button" className="nmc-new" aria-label="New chat" onClick={onNew}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 4.5 15H13a1.5 1.5 0 0 0 1.5-1.5V10" /><path d="M12.6 2.9a1.4 1.4 0 0 1 2 2L9 10.5l-2.6.6.6-2.6Z" /></svg></button>}</span></header>
       <AnimatePresence>{thread && down && <motion.button key="down" type="button" className="nmc-down" aria-label="Jump to the latest" initial={{ opacity: 0, y: 6, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: 0.9 }} transition={{ duration: 0.22, ease: EASE }} {...keep(toLatest)}>
