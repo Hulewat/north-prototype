@@ -48,9 +48,8 @@ export function MDay({ onMenu, onAsk, onPage }) {
   return (
     <div className="mhm mwk mday">
       <div className="mhm-s mwk-s" ref={scroller}>
-        <header className="mwk-head mday-head" ref={headRef}>
-          <h1>Good {part}, {name}</h1>
-          <p>{today.label}{today.items.length ? ` · ${today.items.length} meeting${today.items.length > 1 ? "s" : ""}` : ""}</p>
+        <header className="mwk-head mdash-head mday-head" ref={headRef}>
+          <h1>Your Day</h1>
         </header>
         <section className="mhm-sec">
           <header className="mhm-h"><h3>Needs you</h3></header>

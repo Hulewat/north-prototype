@@ -8065,5 +8065,10 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .nmc-today li{counter-increment:t;display:grid;grid-template-columns:20px 1fr;column-gap:8px;font-size:15px;line-height:1.35;color:#093555}
 .nmc-today li::before{content:counter(t);grid-row:span 2;font-size:13px;color:rgba(9,53,85,.45);font-variant-numeric:tabular-nums;padding-top:1px}
 .nmc-today b{font-weight:500}.nmc-today small{font-size:13px;color:rgba(9,53,85,.6)}
+/* Your Day's title takes Dashboard's (30/500 and its lead), on the greeting's x265 edge; the lead sits flush under it */
+.day-head .dhp-lead { margin: 8px 0 0 !important; padding: 0 !important; font-size: 14px !important; line-height: 20px !important; color: var(--mute) !important; }
+/* Your Day starts where Dashboard does: no Home top padding (that was room for a docked bar it no longer has), so the
+   title lands on Dashboard's y60 (14 frame + 46 title margin) */
+.content:has(> * > .home-page.is-day), .content:has(.home-page.is-day) { padding-top: 0 !important; }
 </style>
 <div id="root"></div>

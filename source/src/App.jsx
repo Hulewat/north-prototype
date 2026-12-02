@@ -32,7 +32,7 @@ import { ARR, ARR_START, MOVES, MOVE_C, arrData, OCT_TARGET } from "./arr-data.j
 import { ActionsCtx, PinIcon, AskChartIcon, PinButton, AskButton, canon, isStaple, tileOf } from "./actions.jsx";
 import { MetricPage } from "./metric.jsx";
 import { Department, FilesPage } from "./dept.jsx";
-import { MeetingsPage } from "./meetings.jsx";
+import { MeetingsPage, dayAgenda } from "./meetings.jsx";
 import { MotionCtx, TipBody, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 
 const REDUCED = prefersReduced();
@@ -217,7 +217,7 @@ function LoaderSpecimen({ on }) {
 // the Sales home), Meetings and Initiatives (nothing behind them yet; they come back when they do), and "View as…" (the
 // account row at the bottom does it).
 const NAV = [
-  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "⌘K" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "book", label: "Work", route: "files" }, { k: "agents", label: "Agents", route: "agents" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
+  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "⌘K" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }, { k: "agents", label: "Agents", route: "agents" }] },
   { title: "Teams", ico: "depts", collapsed: true, items: [{ dot: "#744ccb", label: "Sales", score: 75, route: "dept:Sales" }, { dot: "#257985", label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: "#744ccb", label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: "#257985", label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: "#8a8a8a", label: "RevOps", route: "dept:RevOps" }, { dot: "#257985", label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
 ];
 // a rounded pill that opens sideways out of the cursor point; corners stay round the whole way
@@ -1899,6 +1899,12 @@ function App() {
   const askNorth = (q) => { const c = chatApi.current; if (!c) return; q ? c.ask(q) : c.open(); }; // an Ask North button: about this → docked
   const talkNorth = (q) => { const c = chatApi.current; if (!c) return; c.talk(q); };
   // nothing in the address: you land on Ask North (its own start screen, opened full over Dashboard)
+  // while Ask North fills the window the address is clean (so a refresh comes back to Ask North, not the page under it);
+  // closing it puts the page's own address back
+  useEffect(() => { const de = document.documentElement; let was = de.classList.contains("chat-full");
+    const mo = new MutationObserver(() => { const now = de.classList.contains("chat-full"); if (now === was) return; was = now;
+      if (!now && location.hash) return; /* a sidebar move already wrote its own */ try { history.replaceState(history.state, "", now ? location.href.split("#")[0] : hashFor(pageRef.current)); } catch (e) {} });
+    mo.observe(de, { attributes: true, attributeFilter: ["class"] }); return () => mo.disconnect(); }, []);
   useEffect(() => { if (location.hash) return; let n = 0; const t = setInterval(() => { const c = chatApi.current; if (c || ++n > 40) { clearInterval(t); c && c.talk(""); } }, 50); return () => clearInterval(t); }, []);
   // anything on the page can start a conversation (an account's "Ask Riley"): it goes to the chat as if typed there
   useEffect(() => { const h = (e) => e.detail && e.detail.text && talkNorth(e.detail.text); addEventListener("north:talk", h); return () => removeEventListener("north:talk", h); }, []);
@@ -1968,13 +1974,13 @@ function App() {
   const dayHead = () => (<>
             <HeadStay on={false}>
             <motion.div className="hw-wrap" style={sec(intro.heading)}><HomeWork onAsk={(t) => talkNorth(t)} /></motion.div>
-            <div className="fold fold-hello"><div><motion.div className="hello" style={sec(intro.heading)}>
+            <div className="fold fold-hello dhp-head day-head"><div><motion.div className="hello" style={sec(intro.heading)}>
               {/* In progress, opened, takes the header: its name where the greeting was, and the way back on the buttons' edge */}
               <AnimatePresence mode="popLayout" initial={false}>{ipOn && who === "seth"
                 ? <motion.div key="ip" className="hello-ip" initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>
                     <h1>In Progress</h1>
                     <motion.button type="button" className="rt-b hello-close" title="Close (Esc)" whileTap={{ scale: 0.97 }} onClick={() => setIP(false)}>Close</motion.button></motion.div>
-                : <motion.h1 key="hi" initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>Good Morning {(PEOPLE.find((p) => p.id === who) || PEOPLE[0]).greet}</motion.h1>}</AnimatePresence>
+                : <motion.h1 key="hi" initial={{ opacity: 0, y: 10, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>Your Day</motion.h1>}</AnimatePresence>
             </motion.div></div></div>
             {/* the same chat as the column: while the chat is open, Home's ask field folds away */}
             <div className="home-ask"><div>
