@@ -7067,11 +7067,6 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-acts2 button.is-on { color: var(--navy); }
 .nmc-acts2 button > span { display: grid; place-items: center; }
 /* the empty chat's suggestions: one row over the bar that scrolls sideways */
-.nmc-sugs { position: absolute; z-index: 30; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 80px); display: flex; gap: 8px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
-.is-framed .nmc-sugs { bottom: 98px; }
-.nmc-sugs::-webkit-scrollbar { display: none; }
-.nmc-sug { flex: none; height: 36px; padding: 0 14px; border-radius: 18px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); font-size: 14px; line-height: 20px; color: var(--navy); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
-.nmc-sug:active { background: #f6f3f0; }
 .nmc-stop { display: block; width: 11px; height: 11px; border-radius: 2px; background: #fff; }
 .nmc-menu { justify-self: end; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
   border: 0; background: var(--paper, #fefbf9); box-shadow: inset 0 0 0 1px var(--line, #e6e4e1); } /* the quiet outline, as back and Not now */ /* no drop shadow: it sits in the header, it doesn't float over it */
@@ -7098,6 +7093,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-bar button { flex: none; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; background: none; cursor: pointer; }
 .nmc-bar .nmc-bar-go { border-radius: 50%; background: var(--navy); overflow: hidden; }
 .nmc-bar .nmc-bar-go span { display: grid; place-items: center; }
+.nmc-bar .nmc-bar-go span.mhm-wv { display: flex; }
 
 /* the thread */
 .nmc-you { display: flex; justify-content: flex-end; }
@@ -7349,11 +7345,11 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 
 /* ARR movement (Figma 176:958): title 17/22, number 34/40, plot 18 below the number, the legend under it */
 .mhm-arr .nmc-head h4 { font-size: 17px; line-height: 22px; }
-.nmc-plotwrap.is-arr { margin-top: 4px; }
+.nmc-plotwrap.is-arr { margin-top: 4px; padding-bottom: 22px; } /* the key gets the same air below it as above, before the footer */
 .nmc-big.is-arr b { font-size: 34px; line-height: 40px; letter-spacing: -.02em; }
 .nmc-big.is-arr.is-full b { font-size: 48px; line-height: 52px; }
 .nmc-plotwrap.is-arr .nmc-arr { margin-top: 29px; } /* Figma 176:958: the plot 18 into its wrap at y97 → 115 */
-.nmc-legend { margin: 16px 0 0; display: flex; justify-content: center; gap: 14px; font-size: 12px; line-height: 16px; font-weight: 500; color: #545454; }
+.nmc-legend { margin: 20px 0 0; display: flex; justify-content: center; gap: 18px; font-size: 12px; line-height: 16px; font-weight: 500; color: #545454; }
 .nmc-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .nmc-legend i { width: 8px; height: 8px; }
 .nmc-legend .is-end { background: #1f4b70; } .nmc-legend .is-mtd { background: #7f9bb2; }
@@ -7484,6 +7480,37 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-agent-h b { font-weight: 500; color: var(--navy); }
 .nmc-agent-h span { font-size: 12px; color: #8a8a8a; }
 .nmc-agent-t { margin: 0; font-size: 15px; line-height: 24px; color: var(--ink); }
+/* North's thinking line (desktop's nr-status, at phone size) */
+.nmc-status { font-size: 14px; line-height: 24px; height: 24px; }
+.nmc-status b { font-weight: 600; }
+.nmc-status em { color: var(--grey, #8a8a8a); }
+/* a chart arriving: its parts rise in one after another as its room opens (desktop's cc-enter) */
+.nmc-enter .nmc-head { animation: ccRise .5s cubic-bezier(.22,1,.36,1) both; animation-delay: .04s; }
+.nmc-enter .nmc-sub { animation: ccRise .5s cubic-bezier(.22,1,.36,1) both; animation-delay: .08s; }
+.nmc-enter :is(.nmc-big, .cc-big, .cc-lines-head) { animation: ccRise .5s cubic-bezier(.22,1,.36,1) both; animation-delay: .12s; }
+.nmc-enter :is(.nmc-arr, .nmc-ticks, .nmc-trend, .nmc-ringwrap, .cc-graph, .nmc-tbl) { animation: ccRise .6s cubic-bezier(.22,1,.36,1) both; animation-delay: .18s; }
+.nmc-enter :is(.nmc-legend, .nmc-rows, .cc-legend, .cc-rows, .cc-break) { animation: ccRise .5s cubic-bezier(.22,1,.36,1) both; animation-delay: .28s; }
+.nmc-enter .nmc-foot { animation: ccRise .5s cubic-bezier(.22,1,.36,1) both; animation-delay: .32s; }
+/* an agent North suggests: one quiet line, one tap (desktop's ag-sug) */
+.nmc-sug { display: flex; align-items: center; gap: 10px; font-size: 14px; line-height: 20px; color: #6b6b6b; overflow: hidden; }
+.nmc-sug-t { flex: 1; min-width: 0; text-wrap: pretty; }
+.nmc-sug button { flex: none; height: 32px; padding: 0 12px; border: 0; border-radius: 16px; background: none; box-shadow: inset 0 0 0 1px rgba(9,53,85,.18); font: inherit; font-size: 14px; font-weight: 500; color: var(--navy); white-space: nowrap; cursor: pointer; }
+.nmc-sug button:active { background: rgba(9,53,85,.05); }
+/* filled when on: the pinned star, the watch glasses */
+.nmc-hi button svg path, .nmc-acts button svg circle { transition: fill .2s ease; }
+.nmc-hi button.is-on svg path { fill: var(--navy); }
+.nmc-acts button.is-on svg circle { fill: #545454; }
+/* every control answers: one line above the bar */
+.nmc-toast { position: absolute; left: 50%; bottom: calc(100% + 10px); translate: -50% 0; z-index: 5; width: max-content; max-width: calc(100vw - 40px); height: 32px; display: flex; align-items: center; padding: 0 14px; border-radius: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  /* North's glass (the same as the menu): the thread shows through, softened */
+  background: rgba(255,255,255,.62); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.14);
+  font-size: 13px; line-height: 32px; font-weight: 500; color: var(--navy); pointer-events: none; }
+/* the chat bar listening */
+.nmc-bar.is-voice .nmc-ed { opacity: 0; }
+.nmc-heard { position: absolute; left: 18px; right: 100px; top: 50%; translate: 0 -50%; font-size: 16px; line-height: 22px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.nmc-heard em { font-style: normal; color: var(--grey, #8a8a8a); }
+.nmc-heard .mhm-w { display: inline-block; animation: mhmWord .3s cubic-bezier(.22,1,.36,1) both; }
+.nmc-bar { position: relative; }
 .nmc-think { margin-top: 1px; font-size: 15px; line-height: 24px; }
 .nmc-agent-t.is-typing { display: flex; gap: 4px; height: 24px; align-items: center; }
 .nmc-agent-t.is-typing i { width: 5px; height: 5px; border-radius: 50%; background: #b9c2cb; animation: nmcDot 1s infinite ease-in-out; }
