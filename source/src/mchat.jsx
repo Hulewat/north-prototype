@@ -9,7 +9,7 @@ import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
 import { tOpen, tClose, ITEM, LIST, measure, MCTX } from "./mmotion.js";
 import { motion, AnimatePresence } from "motion/react";
-import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer } from "./chat.jsx";
+import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream } from "./chat.jsx";
 import { MotionCtx } from "./visuals.jsx";
 import { TAKES } from "./agents.jsx";
 import { DotSphere, LetterLight } from "./goals.jsx";
@@ -617,12 +617,27 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake }) {
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Calls onOpen={onOpen} /></motion.div>
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}><Moving /></motion.div>
     </div>);
+  return <NorthAns m={m} onAsk={onAsk} onExpand={onExpand} onTake={onTake} />;
+}
+// North's answer, as desktop writes it (chat.jsx Answer): the words stream in two at a time behind a small orb caret; the
+// chart comes in as the last words land (about 90% through), and only once the thread has settled around it, then draws
+// itself on; the agent's take is offered after that. An answer from earlier in the chat just shows
+function NorthAns({ m, onAsk, onExpand, onTake }) {
+  const live = useRef(!!m.fresh && !m.seen).current;
+  useEffect(() => { m.seen = true; }, []);
+  const [shown, done, prog] = useStream(m.t || "", live, 38, live);
+  const [cardIn, setCardIn] = useState(!live), ref = useRef(null);
+  useEffect(() => { if (cardIn || !m.card || prog < 0.9) return;
+    let raf = 0; const t0 = performance.now(); let calm = 0;
+    const tick = () => { const l = ref.current && ref.current.closest(".nmc-list"); const gap = l ? l.scrollHeight - l.scrollTop - l.clientHeight : 0; calm = Math.abs(gap - (tick.g ?? gap)) < 1 ? calm + 1 : 0; tick.g = gap;
+      if (calm >= 3 || performance.now() - t0 > 320) setCardIn(true); else raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf); }, [prog >= 0.9]);
   const sug = m.k && TAKES[m.k] && TAKES[m.k].suggest;
   return (
-    <div className="nmc-north">
-      <motion.p className="nmc-ans" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>{m.t}</motion.p>
-      {m.card && <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE, delay: 0.15 }}><Card k={m.k} c={m.card} onAsk={onAsk} onExpand={(el) => onExpand(m, el)} /></motion.div>}
-      <AnimatePresence initial={false}>{sug && m.card && !m.took && <motion.button key="take" type="button" className="nmc-take" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0, marginTop: -24, transition: { duration: 0.22 } }} transition={{ delay: 0.45 }}
+    <div className="nmc-north" ref={ref}>
+      <p className="nmc-ans">{live ? shown : m.t}{live && !done && <i className="ch-caret" />}</p>
+      <AnimatePresence initial={false}>{m.card && cardIn && <motion.div key="card" initial={live ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE }}><Card k={m.k} c={m.card} onAsk={onAsk} onExpand={(el) => onExpand(m, el)} /></motion.div>}</AnimatePresence>
+      <AnimatePresence initial={false}>{sug && m.card && cardIn && !m.took && <motion.button key="take" type="button" className="nmc-take" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, height: 0, marginTop: -24, transition: { duration: 0.22 } }} transition={{ delay: live ? 0.6 : 0 }}
         onClick={() => onTake(m, sug[0])}><AgentFace ag={sug[0]} /><span>{AGENTS[sug[0]].n} has a take on {sug[1]}.</span></motion.button>}</AnimatePresence>
     </div>);
 }
@@ -685,7 +700,7 @@ export function MChat({ seed, onMenu, framed }) {
     const repeat = !!(a && a.card && msgs.some((m) => m.card === a.card)), sm = smRef.current;
     const goLive = !!sm && !p0 && (fell || repeat || !!about);
     const id = ++SEQ, t0 = Date.now();
-    const land = (msg, min) => setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, ...msg }]); setBusy(false); }, Math.max(0, min - (Date.now() - t0)));
+    const land = (msg, min) => setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, fresh: true, ...msg }]); setBusy(false); }, Math.max(0, min - (Date.now() - t0)));
     if (goLive) {
       const turns = msgs.filter((m) => (m.me && m.t) || (!m.me && m.t && !m.working && !m.agent)).slice(-8).map((m) => (m.me ? `Person: ${m.t}` : `North: ${String(m.t).replace(/\n+/g, " ")}`)).join("\n");
       const shown = [...new Set(msgs.filter((m) => m.card && m.k).map((m) => m.k))];
@@ -710,12 +725,12 @@ export function MChat({ seed, onMenu, framed }) {
   useEffect(() => { if (seed && seed.text) ask(seed.text, seed.about, seed.reply); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
-      <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
+      <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" animate={txt.trim() ? { opacity: 0, y: -8, filter: "blur(3px)" } : { opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.3, ease: EASE }} style={{ pointerEvents: txt.trim() ? "none" : "auto" }} exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
       {thread && <div className="nmc-list" ref={list}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={(m, el) => setFull({ ...m, from: measure(el, ".nmc-head h4") })} onOpen={openDecision} onTake={take} />)}<i className="nmc-spacer" ref={spacer} aria-hidden="true" /></div>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
       <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); typeof q === "string" ? ask(q) : ask(q.text, q.about, q.reply); }} />}</AnimatePresence>
       <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} from={full.from} onAsk={(q) => (typeof q === "string" ? ask(q) : ask(q.text, q.about))} onClose={() => setFull(null)} />}</AnimatePresence>
       <header className="nmc-top"><MenuBtn onClick={onMenu} />{thread && <b>North</b>}<span className="nmc-top-r" /></header>
-      <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "Feeling lucky…"} /></div>
+      <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "What needs me today?"} /></div>
     </div>);
 }

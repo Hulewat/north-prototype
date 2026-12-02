@@ -22,6 +22,10 @@ export function MobileApp({ framed }) {
   // the motion dials, as on desktop: D shows them (hidden on load and in shared links), and they tune the phone's own moves
   const V = useDialKit("North Mobile", MDIALS, MDIAL_OPTS), [replay, setReplay] = useState(0);
   useEffect(() => { applyDials(V, root.current); }, [JSON.stringify(V)]);
+  useEffect(() => { const vv = window.visualViewport, el = root.current; if (framed || !vv || !el) return;
+    const fit = () => { el.style.top = `${vv.offsetTop}px`; el.style.height = `${vv.height}px`; el.style.bottom = "auto"; if (window.scrollY) window.scrollTo(0, 0); };
+    fit(); vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit);
+    return () => { vv.removeEventListener("resize", fit); vv.removeEventListener("scroll", fit); }; }, [framed]);
   // a ▶ in the panel: go to Home (where every moment lives) and play it there; charts replay by drawing Home again
   useEffect(() => { const f = (e) => { const k = e.detail; if (k === "charts") { setReplay((r) => r + 1); setView("home"); return; }
     const go = () => dispatchEvent(new CustomEvent("north-m:run", { detail: k }));
