@@ -8215,5 +8215,22 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .oc-ag { align-items: center; padding: 6px 6px; }
 .oc-ag .agt-face { margin-top: 0; }
 .oc-at b { font-size: 12.5px; line-height: 16px; }
+/* the org chart, quiet: leads are faces with a name, agents are faces on their team's line; a card beside a face says who
+   they are and what they do */
+.oc { position: relative; margin-top: 48px; }
+.oc-lead { gap: 10px; padding: 16px 8px 14px; }
+.oc-v-team { height: 16px; align-self: center; }
+.oc-subs { padding: 0 !important; display: flex; flex-direction: column; align-items: center; gap: 10px !important; }
+.oc-subs::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 15px; width: 1px; background: var(--ln); }
+.oc-subs li::before, .oc-subs li::after { display: none !important; }
+.oc-subs li { position: relative; z-index: 1; }
+.oc-ag { display: grid !important; place-items: center; width: 38px !important; height: 38px; margin: 0 !important; padding: 0 !important; border-radius: 50% !important; background: var(--paper); box-shadow: 0 0 0 0.5px var(--edge); transition: box-shadow .2s, transform .25s cubic-bezier(.22,1,.36,1); }
+.oc-ag:hover, .oc-ag.is-on, .oc-ag:focus-visible { box-shadow: 0 0 0 1px #aaa49d; transform: scale(1.06); }
+.oc-ag .hv-fill { display: none; }
+.oc-card { position: absolute; z-index: 5; translate: 0 -50%; display: flex; flex-direction: column; gap: 2px; width: max-content; max-width: 220px; padding: 10px 12px; background: var(--paper); border: 0.5px solid var(--edge); border-radius: 6px; box-shadow: 0 10px 22px -16px rgba(9,53,85,.35); pointer-events: none; }
+.oc-card b { font-size: 13px; line-height: 17px; font-weight: 500; color: var(--navy); }
+.oc-card span { font-size: 12px; line-height: 16px; color: var(--ink); text-wrap: pretty; }
+.oc-card em { margin-top: 4px; font-style: normal; font-size: 11px; line-height: 14px; color: var(--mute); }
+.oc-card.is-flip { translate: -100% -50%; } /* near the right edge it sits to the left of the face */
 </style>
 <div id="root"></div>

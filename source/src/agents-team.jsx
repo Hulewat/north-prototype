@@ -158,12 +158,17 @@ const EZ = [0.22, 1, 0.36, 1];
 function OrgChart({ onTeam }) {
   const rise = (d) => ({ initial: { opacity: 0, y: 8 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EZ, delay: d } });
   const draw = (d, axis = "Y") => ({ initial: { [`scale${axis}`]: 0 }, animate: { [`scale${axis}`]: 1 }, transition: { duration: 0.42, ease: EZ, delay: d } });
+  // the agent under the pointer: their name and what they do, in a card beside their face (the chart itself stays quiet)
+  const ref = useRef(null), [hov, setHov] = useState(null), outT = useRef(0);
+  const on = (e, t, f) => { clearTimeout(outT.current); const b = e.currentTarget.getBoundingClientRect(), o = ref.current.getBoundingClientRect();
+    setHov({ key: t.k + f.n, f, t, x: b.right - o.left + 10, y: b.top - o.top + b.height / 2, flip: b.right + 230 > window.innerWidth, l: b.left - o.left - 10 }); };
+  const off = () => { clearTimeout(outT.current); outT.current = setTimeout(() => setHov(null), 80); };
   return (
-    <div className="oc" aria-label="Org chart">
+    <div className="oc" ref={ref} aria-label="Org chart">
       <div className="oc-top">
         <motion.div className="oc-north" {...rise(0)}>
           <span className="oc-nm"><NorthLogo size={22} /></span>
-          <span className="oc-nt"><b>North</b><span>Chief of staff · runs every team</span></span>
+          <span className="oc-nt"><b>North</b><span>Chief of staff</span></span>
         </motion.div>
         <motion.i className="oc-v oc-v-top" {...draw(0.16)} />
       </div>
@@ -173,20 +178,25 @@ function OrgChart({ onTeam }) {
           <div key={t.k} className="oc-col">
             <motion.i className="oc-v oc-v-in" {...draw(0.4)} />
             <motion.button type="button" className="oc-lead" onClick={() => onTeam(t.k)} aria-label={`${t.n}, ${t.role}. Open the team`} {...rise(0.46 + i * 0.04)}>
-              <Face lk={t.k} k="lead" size={36} />
+              <Face lk={t.k} k="lead" size={44} />
               <span className="oc-lt"><b>{t.n}</b><span>{t.role}</span></span>
             </motion.button>
-            <ul className="oc-subs">
+            <motion.i className="oc-v oc-v-team" {...draw(0.6 + i * 0.04)} />
+            <ul className="oc-subs" aria-label={`${t.n}'s agents`}>
               {t.subs.map((f, j) => (
-                <motion.li key={f.n + j} {...rise(0.7 + i * 0.04 + j * 0.035)}>
-                  <button type="button" className="oc-ag" onClick={() => toFig(t, f)} title={f.d}>
-                    <Face lk={f.lk || t.k} k={f.k} size={24} />
-                    <span className="oc-at"><b>{f.n}</b></span>
-                  </button>
+                <motion.li key={f.n + j} {...rise(0.66 + i * 0.04 + j * 0.04)}>
+                  <button type="button" className={`oc-ag${hov && hov.key === t.k + f.n ? " is-on" : ""}`} aria-label={`${f.n}: ${f.d}`} onClick={() => toFig(t, f)}
+                    onPointerEnter={(e) => on(e, t, f)} onPointerLeave={off} onFocus={(e) => on(e, t, f)} onBlur={off}>
+                    <Face lk={f.lk || t.k} k={f.k} size={30} /></button>
                 </motion.li>))}
             </ul>
           </div>))}
       </div>
+      <AnimatePresence>{hov && (
+        <motion.div key="card" className={`oc-card${hov.flip ? " is-flip" : ""}`} style={{ left: hov.flip ? hov.l : hov.x, top: hov.y }}
+          initial={{ opacity: 0, x: hov.flip ? 6 : -6 }} animate={{ opacity: 1, x: 0, left: hov.flip ? hov.l : hov.x, top: hov.y }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.22, ease: EZ }}>
+          <b>{hov.f.n}</b><span>{hov.f.d}</span><em>{hov.t.n}’s team · click to ask</em>
+        </motion.div>)}</AnimatePresence>
     </div>);
 }
 
