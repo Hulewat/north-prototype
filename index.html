@@ -8111,6 +8111,12 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .mhm-s:has(> .mdash-head) { padding-top: 76px !important; } /* Dashboard's scroller pads 88; its title sits at Work's 76 */
 /* Dashboard's title sits on the ARR card's text line, not its edge: the card's 20px inner padding (title x285 = card x265 + 20) */
 .dash-head { padding-left: 20px; }
+/* desktop: 64 on both sides of every page (was 32 left, 43 right: lopsided and tight to the sidebar). The cap grows by the
+   same 53 so a wide window keeps the same content width */
+@media (min-width: 961px) { .content { padding-left: 64px; padding-right: 64px; max-width: 1247px; } }
+/* with 64 a side, a 1280 window leaves the ledger ~905 wide: it fits there (tighter cells) instead of scrolling its Trend away */
+@media (min-width: 961px) { .am-tbl { min-width: 0; } }
+@media (min-width: 961px) and (max-width: 1360px) { .am-tbl th, .am-tbl td { padding-left: 5px; padding-right: 5px; } .am-tbl td.am-trend svg { max-width: 52px; } .am-tbl .am-trend { padding-left: 8px !important; } .am-tbl :is(th, td).is-live { padding-left: 8px !important; } }
 
 /* Agents, inside North */
 @keyframes ty-b { to { visibility: hidden; } }
