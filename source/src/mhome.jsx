@@ -35,7 +35,9 @@ const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.
 const DEMO_SAY = "Why is Outbound behind?"; // with no microphone (the prototype in a desktop browser) it hears this, word by word
 // what the empty bar offers, in turn: the open question first, then the things North can do for you right now
 const HINT = "Ask North anything…"; // one hint, held still
-export function NorthAsk({ onAsk }) {
+// target: the bar speaks to one piece of work instead of North (Work's open job): it opens as a bar on its own, says who it's
+// for, and what you write goes to them (target.onSend). api.current.focus() opens and focuses it inside a tap (iOS keyboard)
+export function NorthAsk({ onAsk, target = null, api = null }) {
   // One surface: the button IS the bar. t runs 0 (the 64px circle) → 1 (the full Reply bar); everything reads t, so it's one
   // move on one curve, and closing is the same move backwards (it can turn round mid-way, nothing snaps or pops).
   const [mode, setMode] = useState("btn"), [txt, setTxt] = useState(""), [heard, setHeard] = useState(""), [W, setW] = useState(353), [grow, setGrow] = useState(0);
@@ -45,7 +47,11 @@ export function NorthAsk({ onAsk }) {
   useLayoutEffect(() => { if (box.current) setW(box.current.offsetWidth); }, []);
   const go = (to, ms, done) => { run.current && run.current.stop(); run.current = animate(t, to, { duration: ms / 1000, ease: EASE_M, onComplete: done }); };
   // the field is already there (invisible, inside the circle), so the tap itself focuses it and iOS raises the keyboard with the open
-  const show = (m) => { setMode(m); go(1, T.nbOpen); if (m === "bar" && field.current) field.current.focus({ preventScroll: true }); };
+  const show = (m, focus = true) => { setMode(m); go(1, T.nbOpen); if (m === "bar" && focus && field.current) field.current.focus({ preventScroll: true }); };
+  // a piece of work opened: the circle becomes the bar for it (unfocused: the keyboard comes when you tap in); closed, it goes back
+  const tid = target && target.id;
+  useEffect(() => { if (tid) { if (mode === "btn") show("bar", false); } else if (mode === "bar" && !txt.trim()) close(); }, [tid]);
+  if (api) api.current = { focus: () => { if (mode === "btn") show("bar"); else if (field.current) field.current.focus({ preventScroll: true }); } };
   const close = () => { field.current && field.current.blur(); go(0, T.nbClose, () => { setMode("btn"); setTxt(""); setHeard(""); setGrow(0); }); };
   // what each part does as t runs (smooth windows inside the one clock, so parts overlap rather than queue)
   const win = (v, a, b) => { const x = Math.min(1, Math.max(0, (v - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -79,12 +85,12 @@ export function NorthAsk({ onAsk }) {
     addEventListener("north-m:run", f); return () => removeEventListener("north-m:run", f); }, [mode]);
   // the field grows upward line by line, like the Reply bar
   useLayoutEffect(() => { const el = field.current; if (!el) return; setGrow(Math.max(0, Math.min(132, el.offsetHeight) - 22)); }, [txt, mode]);
-  const send = () => { const x = txt.trim(); if (x) onAsk(x); };
+  const send = () => { const x = txt.trim(); if (!x) return; if (target) { target.onSend(x); setTxt(""); return; } onAsk(x); };
   const arrow = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg>;
   const bars = <svg width="18" height="18" viewBox="0 0 18 18" fill="#fff"><rect x="2" y="7.5" width="1.6" height="3" rx=".8" /><rect x="5.2" y="5" width="1.6" height="8" rx=".8" /><rect x="8.4" y="3" width="1.6" height="12" rx=".8" /><rect x="11.6" y="5" width="1.6" height="8" rx=".8" /><rect x="14.8" y="7.5" width="1.6" height="3" rx=".8" /></svg>;
   const has = !!txt.trim();
   return (<>
-    <motion.i className="mhm-veil" style={{ opacity: veil, pointerEvents: mode === "btn" ? "none" : "auto" }} onClick={() => { if (mode === "bar" && !has) close(); }} />
+    <motion.i className="mhm-veil" style={{ opacity: target ? 0 : veil, pointerEvents: mode === "btn" || target ? "none" : "auto" }} onClick={() => { if (mode === "bar" && !has) close(); }} />
     <motion.div ref={box} className={`mhm-orb${mode !== "btn" ? " is-open" : ""}`} style={{ scale: press, filter: shadow, height: 64 + grow }}>
       <motion.div className="mhm-orb-s" style={{ clipPath: clip }} role={mode === "btn" ? "button" : undefined} aria-label={mode === "btn" ? "Ask North · hold to talk" : undefined} tabIndex={mode === "btn" ? 0 : -1}
         onPointerDown={down} onPointerUp={up} onPointerLeave={leave} onTouchEnd={() => { const f = field.current; if (f && !held.current && document.activeElement !== f && t.get() < 0.5) f.focus({ preventScroll: true }); }} onContextMenu={(e) => e.preventDefault()} onKeyDown={(e) => { if (mode === "btn" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); show("bar"); } }}>
@@ -92,7 +98,7 @@ export function NorthAsk({ onAsk }) {
         {mode !== "voice" && <div role="group" style={{ pointerEvents: mode === "bar" ? "auto" : "none" }}>
           <MotionEditable ref={field} className="mhm-orb-ed" value={txt} onChange={setTxt} onEnter={send} placeholder="Ask North anything…" style={{ opacity: inO }}
             onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); close(); } }} />
-          {!txt && <motion.span className="mhm-orb-hint" aria-hidden="true" style={{ opacity: inO, x: inX, filter: inB }}><span>{HINT}</span></motion.span>}
+          {!txt && <motion.span className="mhm-orb-hint" aria-hidden="true" style={{ opacity: inO, x: inX, filter: inB }}><span>{target ? target.hint : HINT}</span></motion.span>}
           <motion.button type="button" className="mhm-orb-add" aria-label="Add a file" style={{ opacity: addO, x: addX }}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></motion.button>
         </div>}
         {mode === "voice" && <motion.span className="mhm-orb-heard" style={{ opacity: inO, x: inX, filter: inB }}>{heard ? heard.split(" ").map((w, i) => <span key={i} className="mhm-w">{w}&nbsp;</span>) : <em>Listening…</em>}</motion.span>}

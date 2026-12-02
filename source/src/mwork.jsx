@@ -8,7 +8,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { talk } from "./team-talk.js";
 import { useWho } from "./seat.js";
-import { Peek, LetterLight, DotSphere, useTick, useGoals } from "./goals.jsx";
+import { Peek, LetterLight, useTick, useGoals, steerRun } from "./goals.jsx";
 import { workModel, live, Bar, Pic, Face, nameOf, ABOUT, open_, kindOfFile, MAKE } from "./work.jsx";
 import { MenuBtn, keep } from "./mchat.jsx";
 import { Editable } from "./medit.jsx";
@@ -23,9 +23,9 @@ const RISE = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1,
 // agent's job has no picture yet, so its face and the step it's on lead), how far along, who has it, and in the tray's foot
 // its next move. What's yours to do comes first and its move is the navy one
 const MOVES = { brightvid: { l: "OK the quote", said: "Lisa has your OK on the 0:40 quote" } }; // a yours-to-do with its own move
-function Card({ c, i, me, open, onOpen, onTalk, onSteps, onSent, talkN, talk, onOk, onAsk }) {
+function Card({ c, i, me, open, onOpen, onTalk, noteN, onOk, onAsk }) {
   useTick(c.kind !== "file");
-  const L = live(c), f = c.f, job = c.kind !== "file", who = nameOf(c.face, me), mv = MOVES[c.k], talking = open && talk;
+  const L = live(c), f = c.f, job = c.kind !== "file", who = nameOf(c.face, me), mv = MOVES[c.k];
   const openFile = (e) => open_(f, e.currentTarget.closest(".mwk-card").querySelector(".mwk-prev") || e.currentTarget);
   return (
     <motion.article layout="position" className={`mwk-card${L.yours ? " is-yours" : ""}`} {...RISE(i)}>
@@ -41,16 +41,14 @@ function Card({ c, i, me, open, onOpen, onTalk, onSteps, onSent, talkN, talk, on
             </span>
           </div>
         </div>
-        {/* an agent's job opens in place (desktop's own panel): Steps unrolls every step; telling them what to change shows only the
-            step they're on and the line for your note, so the field is right there and not under six steps */}
+        {/* an agent's job opens in place to every step (desktop's own panel); what you'd tell them goes in the bar at the foot of the
+            screen, which is theirs while this is open */}
         <AnimatePresence initial={false}>{open && <motion.div key="x" className="mwk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: EASE }}>
-          <div className={`mwk-xi${talking ? " is-talk" : ""}`}><Peek key={`${c.k}:${talkN}`} c={c} title={false} flat={!talking} startTalk={talking} onSent={onSent} /></div></motion.div>}</AnimatePresence>
+          <div className="mwk-xi"><Peek key={noteN} c={c} title={false} flat /></div></motion.div>}</AnimatePresence>
       </div>
       <div className="mwk-card-f">
-        {/* the foot never says what's already open above it: writing the note, it offers the steps or closing instead */}
-        {job ? <AnimatePresence mode="popLayout" initial={false}><motion.span key={talking ? "t" : open ? "o" : "c"} className="mwk-card-fs" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2, ease: EASE }}>
-            {talking ? <><button type="button" onClick={onSteps}>See every step</button><button type="button" className="is-quiet" onClick={onOpen}>Close</button></>
-              : <><button type="button" onClick={onTalk}>Tell {who} what to change</button><button type="button" className="is-quiet" aria-expanded={open} onClick={onOpen}>{open ? "Hide steps" : "Steps"}</button></>}</motion.span></AnimatePresence>
+        {job ? <><button type="button" onClick={onTalk}>Tell {who} what to change</button>
+            <button type="button" className="is-quiet" aria-expanded={open} onClick={onOpen}>{open ? "Hide steps" : "Steps"}</button></>
           : L.yours && mv ? <><button type="button" onClick={() => onOk(c, mv)}>{mv.l}</button><button type="button" className="is-quiet" onClick={openFile}>Open</button></>
           : <><button type="button" onClick={openFile}>Open</button><button type="button" className="is-quiet" onClick={() => onAsk({ quote: c.t })}>Ask about it</button></>}
       </div>
@@ -79,7 +77,7 @@ export function MWork({ onMenu, onAsk, onDraft }) {
   useTick(true); // jobs start and finish while you look
   const [tab, setTab] = useState("Suggested"), [q, setQ] = useState(""), [finding, setFinding] = useState(false), [ups, setUps] = useState([]);
   const [openP, setOpenP] = useState(null), [allP, setAllP] = useState(false), [make, setMake] = useState(false), [look, setLook] = useState(null);
-  const [talkK, setTalkK] = useState(null), [talkN, setTalkN] = useState(0), [okd, setOkd] = useState([]), [toast, setToast] = useState(null), toastT = useRef(0);
+  const [noteN, setNoteN] = useState(0), [okd, setOkd] = useState([]), [toast, setToast] = useState(null), toastT = useRef(0), askApi = useRef(null);
   const say = (t) => { clearTimeout(toastT.current); setToast({ t, k: Date.now() }); toastT.current = setTimeout(() => setToast(null), 2400); };
   const pick = useRef(null), scroller = useRef(null), headRef = useRef(null), findRef = useRef(null);
   const M = workModel({ me, T, gs, tab, q, ups });
@@ -87,9 +85,12 @@ export function MWork({ onMenu, onAsk, onDraft }) {
   const now = M.now.filter((c) => !okd.some((x) => x.k === c.k)), done = [...okd.filter(() => tab === "Suggested" && !M.needle).map((c) => ({ ...c.f, when: "Just now" })), ...M.done];
   const shown = M.needle || allP ? now : now.slice(0, TOP), yoursN = now.filter((c) => live(c).yours).length;
   const ok = (c, mv) => { setOkd((o) => [c, ...o]); say(mv.said); };
-  // "Tell Orin what to change": the steps open with the note line ready. On iOS the keyboard only comes for a focus made in the
-  // tap, so the tap holds it up (mobile.jsx's stand-in field) until the line is there to take it
-  const tell = (c) => { window.__northHoldKb && window.__northHoldKb(); setOpenP(c.k); setTalkK(c.k); setTalkN((v) => v + 1); };
+  // an open job makes the bar at the foot of the screen theirs: what you write goes to them as a note, and lands in their steps
+  const openC = now.find((c) => c.k === openP && c.kind !== "file"), target = openC ? { id: openC.k, hint: `Tell ${nameOf(openC.face, me)} what to change…`,
+    onSend: (x) => { if (openC.kind === "job") { const A = window.__northAgents; A && A.steer && A.steer(openC.j.id, x); } else steerRun(openC.r.mv.k, x);
+      setNoteN((v) => v + 1); say(`${nameOf(openC.face, me)} has your note`); } } : null;
+  // "Tell Orin what to change": opens their steps and the bar, focused inside the tap so the keyboard comes with it
+  const tell = (c) => { setOpenP(c.k); askApi.current && askApi.current.focus(); };
   // the big title leaves under the top bar and the bar takes it: past its middle, the small one fades up in the bar
   const [small, setSmall] = useState(false);
   useEffect(() => { const sc = scroller.current; if (!sc) return; const on = () => { const h = headRef.current; if (!h) return; setSmall(sc.scrollTop > h.offsetTop + h.offsetHeight * 0.5 - 60); };
@@ -121,8 +122,8 @@ export function MWork({ onMenu, onAsk, onDraft }) {
             {now.length > 0 && <section className="mhm-sec mwk-sec">
               <header className="mhm-h"><h3>In progress</h3><p>{now.length} moving{yoursN ? ` · ${yoursN} need${yoursN > 1 ? "" : "s"} you` : ""}</p></header>
               <div className="mwk-cards"><AnimatePresence>
-                {shown.map((c) => <Card key={c.k} c={c} i={n++} me={me} open={openP === c.k} talkN={talkN} talk={talkK === c.k} onAsk={onAsk} onOk={ok}
-                  onOpen={() => { setTalkK(null); setOpenP((o) => (o === c.k ? null : c.k)); }} onTalk={() => tell(c)} onSteps={() => { setTalkK(null); setTalkN((v) => v + 1); setOpenP(c.k); }} onSent={() => setTalkK(null)} />)}
+                {shown.map((c) => <Card key={c.k} c={c} i={n++} me={me} open={openP === c.k} noteN={noteN} onAsk={onAsk} onOk={ok}
+                  onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onTalk={() => tell(c)} />)}
               </AnimatePresence>
               {!M.needle && now.length > TOP && <motion.button key="more" layout="position" type="button" className="mwk-more" {...RISE(n++)} aria-expanded={allP} onClick={() => setAllP((v) => !v)}>
                 <AnimatePresence mode="popLayout" initial={false}><motion.span key={allP ? "l" : "m"} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{allP ? "See less" : `See ${now.length - TOP} more in progress`}</motion.span></AnimatePresence>
@@ -160,7 +161,7 @@ export function MWork({ onMenu, onAsk, onDraft }) {
             onClick={() => { setMake(false); pick.current && pick.current.click(); }}>Upload a file</motion.button>
         </motion.div></>}</AnimatePresence>
       <AnimatePresence>{toast && <motion.div key={toast.k} className="nmc-toast mwk-toast" role="status" initial={{ opacity: 0, y: 8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>{toast.t}</motion.div>}</AnimatePresence>
-      <NorthAsk onAsk={onAsk} />
+      <NorthAsk onAsk={onAsk} target={target} api={askApi} />
       <AnimatePresence>{look && <motion.div key="look" className="mwk-look" onClick={() => setLook(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
         <motion.img src={look.url} alt={look.t} initial={{ scale: 0.96 }} animate={{ scale: 1 }} exit={{ scale: 0.98 }} transition={{ duration: 0.35, ease: EASE_M }} /><span>{look.t}</span></motion.div>}</AnimatePresence>
     </div>);

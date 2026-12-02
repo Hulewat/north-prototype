@@ -833,4 +833,4 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
 }
 // what the Meetings page reads: the same decisions, hand-offs and agent jobs as Home, so confirming a step there is confirming it here
 const moveOf = (k) => ALL_MOVES().find((mv) => mv.k === k);
-export { DS_DEF, Peek, Av, agentJobs, runDone, LetterLight, choose, unchoose, moveOf, setGone, DotSphere, STEP_MS, nameOf, useTick, useS as useGoals };
+export { DS_DEF, Peek, Av, agentJobs, runDone, steerRun, LetterLight, choose, unchoose, moveOf, setGone, DotSphere, STEP_MS, nameOf, useTick, useS as useGoals };
