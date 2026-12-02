@@ -114,7 +114,7 @@ function Table({ d, M, n0 }) {
           <tr className="am-in" style={{ "--i": n++ }}><th scope="col"><span className="sr-only">{d.year}</span></th>{cols.map((c, i) => <th key={c.k} data-c={i} scope="col" className={cellCls(i)}>{c.l}</th>)}<th scope="col" className="am-trend">Trend</th></tr>
         </thead>
         <tbody>{ROWS.map(row)}</tbody>
-        {more.length > 0 && <tbody className="am-more"><tr className="am-sec am-in" style={{ "--i": n++ }}><th colSpan={cols.length + 2}>{more.some((r) => r.k === "felix") ? "Felix and retention" : "Retention"}</th></tr>{more.map(row)}</tbody>}
+        {more.length > 0 && <tbody className="am-more"><tr className="am-sec am-in" style={{ "--i": n++ }}><th colSpan={cols.length + 2}>{more.some((r) => r.k === "felix") ? "Felix and Retention" : "Retention"}</th></tr>{more.map(row)}</tbody>}
       </table>
     </div>);
 }

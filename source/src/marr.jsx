@@ -58,7 +58,7 @@ function Ledger({ d }) {
         <thead><tr style={{ "--i": n++ }}><th scope="col"><span className="sr-only">{d.year}</span></th>
           {cols.map((c, i) => <th key={c.k} data-c={i} scope="col" className={cls(i)} onClick={() => tapCol(i)}>{MONTHS[i]}{c.g !== "act" && <small>{c.g === "live" ? "to date" : "plan"}</small>}</th>)}<th scope="col" className="ma-trend">Trend</th></tr></thead>
         <tbody>{ROWS.map(row)}</tbody>
-        {more.length > 0 && <tbody><tr className="ma-sec" style={{ "--i": n++ }}><th scope="row">{more.some((r) => r.k === "felix") ? "Felix and retention" : "Retention"}</th><td colSpan={cols.length + 1} /></tr>{more.map(row)}</tbody>}
+        {more.length > 0 && <tbody><tr className="ma-sec" style={{ "--i": n++ }}><th scope="row">{more.some((r) => r.k === "felix") ? "Felix and Retention" : "Retention"}</th><td colSpan={cols.length + 1} /></tr>{more.map(row)}</tbody>}
       </table>
     </div>);
 }
