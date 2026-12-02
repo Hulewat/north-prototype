@@ -408,7 +408,6 @@ export function Calls({ onOpen }) {
             </div>
           </motion.div>))}</AnimatePresence>
       </div>}
-      {left.length > 1 && <p className="nmc-swipe">{left.length} to go · swipe for the next</p>}
       {left.length === 0 && <motion.p className="nmc-did is-all" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>That’s all of them. Nothing else needs you today.</motion.p>}
     </div>);
 }

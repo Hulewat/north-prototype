@@ -169,12 +169,10 @@ export function MHome({ onAsk, onDecision, onMenu, onNorth }) {
   const arr = ANSWERS.arr.card, onPace = GOAL_IDS.filter((id) => !/Behind|Over/.test(GOAL_TILES[id].pct)).length;
   const open = () => { const el = cardRef.current, o = el && el.closest(".mx"); if (!el || !o) return setFull({}); const r = el.getBoundingClientRect(), b = o.getBoundingClientRect();
     setFull({ rect: { t: r.top - b.top, l: r.left - b.left, w: r.width, h: r.height, W: b.width, H: b.height } }); };
-  const n = DECISIONS().length;
   return (
     <div className="mhm">
       <div className="mhm-s">
         <section className="mhm-sec">
-          <header className="mhm-h"><h3>{n} things need you</h3></header>
           <Calls onOpen={(m) => onDecision(m.k)} />
         </section>
         <div className="nmc-card mhm-arr" ref={cardRef}>
