@@ -12,7 +12,7 @@ import { MHome } from "./mhome.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { DialRoot, useDialKit } from "dialkit";
 import { TuneLayer } from "./tune.jsx";
-import { MDIALS, MDIAL_OPTS, applyDials } from "./mtune.js";
+import { MDIALS, MDIAL_OPTS, applyDials, T } from "./mtune.js";
 
 const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 
@@ -28,9 +28,9 @@ export function MobileApp({ framed }) {
     if (view !== "home") { setView("home"); setTimeout(go, 400); } else go(); };
     addEventListener("north-m:play", f); return () => removeEventListener("north-m:play", f); }, [view]);
   const back = { scale: useTransform(p, [0, 1], [1, 0.94]), blur: useTransform(p, (v) => `blur(${(v * 2).toFixed(2)}px)`), r: useTransform(p, [0, 1], [0, 32]) }; // straight back: smaller, a touch soft, corners rounding
-  const SPRING = { type: "spring", visualDuration: 0.38, bounce: 0.04 };
-  const show = () => { setMenu(true); animate(p, 1, SPRING); };
-  const hide = () => animate(p, 0, { ...SPRING, onComplete: () => setMenu(false) });
+  // the menu: in a touch quicker than it was (0.3s), out quicker still (0.24s), on the app's curve
+  const show = () => { setMenu(true); animate(p, 1, { duration: T.menuIn, ease: [0.32, 0.72, 0, 1] }); };
+  const hide = () => animate(p, 0, { duration: T.menuOut, ease: [0.32, 0.72, 0, 1], onComplete: () => setMenu(false) });
   const open = (s) => { setSeed(s); setN((v) => v + 1); setView("chat"); hide(); };
   const home = () => { setView("home"); hide(); };
   // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
@@ -98,11 +98,11 @@ function Menu({ p, onClose, open, home }) {
   const [more, setMore] = useState(false), [, tick] = useState(0);
   useEffect(() => { const f = () => tick((v) => v + 1); CHATS.on.add(f); const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => { CHATS.on.delete(f); removeEventListener("keydown", k); }; }, []);
   const mine = CHATS.list.filter((c) => c.title);
-  let k = 0; const st = () => ({ "--i": Math.min(14, k++) }); // the rows rise in one after another as it opens
+  let k = 0; const st = () => ({ "--i": Math.min(14, k++) }); // each row's place in the cascade (they read the panel's own progress, --mp)
   const ask = (q) => open({ text: q });
   return (<>
     <motion.div className="mm-scrim" style={{ opacity: p }} onClick={onClose} />
-    <motion.div className="mm" role="navigation" aria-label="Menu" style={{ x: useTransform(p, (v) => `${(v - 1) * 100}%`) }}>
+    <motion.div className="mm" role="navigation" aria-label="Menu" style={{ x: useTransform(p, (v) => `${(v - 1) * 100}%`), "--mp": p }}>
       <div className="mh-glow" aria-hidden="true"><i className="g1" /><i className="g2" /><i className="g3" /></div>
       <div className="mm-s">
         <ul className="mm-top">
