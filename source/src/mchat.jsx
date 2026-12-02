@@ -7,9 +7,10 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
-import { tOpen, tClose, ITEM, LIST, measure } from "./mmotion.js";
+import { tOpen, tClose, ITEM, LIST, measure, MCTX } from "./mmotion.js";
 import { motion, AnimatePresence } from "motion/react";
-import { ANSWERS, answerFor, tickColor } from "./chat.jsx";
+import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer } from "./chat.jsx";
+import { MotionCtx } from "./visuals.jsx";
 import { TAKES } from "./agents.jsx";
 import { DotSphere, LetterLight } from "./goals.jsx";
 import { AGENTS, Orb } from "./agents.jsx";
@@ -97,20 +98,20 @@ function Card({ k, c, onAsk, onAct, onExpand }) {
         <p className="nmc-sub">{c.sub}</p>
         <Plot c={c} onAsk={onAsk} />
       </div>
-      <Foot k={k} onAct={onAct} />
+      <Foot k={k} c={c} onAct={onAct} onAsk={onAsk} />
     </div>);
 }
 
 // the footer: the one action, then export / share / Google Chat / watch. The same footer pins to the bottom of the full view.
-function Foot({ k, onAct, className = "nmc-foot" }) {
-  const ph = PHONE[k] || {};
+function Foot({ k, c, onAct, onAsk, className = "nmc-foot" }) {
+  const tray = c && c.tray, ph = PHONE[k] ? PHONE[k] : tray ? { act: tray.button, q: tray.q } : {};
   const [done, setDone] = useState(false);
   return (
       <div className={className}>
         <AnimatePresence mode="popLayout" initial={false}>
-          {done ? <motion.span key="d" className="nmc-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }}>
+          {!ph.act ? <span key="n" /> : done ? <motion.span key="d" className="nmc-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }}>
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg>{ph.act}</motion.span>
-            : <motion.button key="b" type="button" className="nmc-btn" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} onClick={() => { setDone(true); onAct && onAct(ph.act); }}>{ph.act}</motion.button>}
+            : <motion.button key="b" type="button" className="nmc-btn" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} onClick={() => { if (ph.q && onAsk) { onAsk(ph.q); return; } setDone(true); onAct && onAct(ph.act); }}>{ph.act}</motion.button>}
         </AnimatePresence>
         <span className="nmc-acts">{["export", "share", "gchat", "watch"].map((a) => <button key={a} type="button" aria-label={{ export: "Export", share: "Share", gchat: "Google Chat", watch: "Watch" }[a]}><Ico k={a} /></button>)}</span>
       </div>);
@@ -118,7 +119,7 @@ function Foot({ k, onAct, className = "nmc-foot" }) {
 
 // an opened view's foot is the chat itself: the Reply bar, already about this thing (what you type opens the chat with it,
 // and the chat knows what it's about). Its one next move sits above the bar as a chip: tap it and it's done, with Undo
-export function AskFoot({ about, act, onAct, onSend }) {
+export function AskFoot({ about, act, onAct, onSend, placeholder }) {
   const [txt, setTxt] = useState(""), [done, setDone] = useState(false);
   const short = about.length > 18 ? about.slice(0, 17).replace(/[\s·,:–-]+\S*$/, "") + "…" : about;
   return (
@@ -130,13 +131,14 @@ export function AskFoot({ about, act, onAct, onSend }) {
               <button type="button" className="nmc-link" onClick={() => { setDone(false); onAct && onAct(false); }}>Undo</button></motion.span>
             : <motion.button key="b" type="button" className="nmc-chip" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} onClick={() => { setDone(true); onAct && onAct(true); }}>{act.l}</motion.button>}
         </AnimatePresence></div>}
-      <ReplyBar value={txt} setValue={setTxt} onSend={(t) => onSend(t)} placeholder={`Ask about ${short}`} />
+      <ReplyBar value={txt} setValue={setTxt} onSend={(t) => onSend(t)} placeholder={placeholder || `Ask about ${short}`} />
     </div>);
 }
 // what you can do with any opened view (export, share, Google Chat, watch): up top beside the close, out of the way of the chat
 export const ViewActs = () => <span className="nmc-vacts">{["export", "share", "gchat", "watch"].map((a) => <button key={a} type="button" aria-label={{ export: "Export", share: "Share", gchat: "Google Chat", watch: "Watch" }[a]}><Ico k={a} /></button>)}</span>;
 
-const Plot = ({ c, onAsk, full }) => c.kind === "viz" && c.viz === "arr" ? <ArrBars c={c} onAsk={onAsk} full={full} /> : c.kind === "trend" ? <Trend c={c} onAsk={onAsk} full={full} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} full={full} /> : <Ring c={c} onAsk={onAsk} />;
+function DeskViz({ c }) { const p = usePlay(); return <MotionCtx.Provider value={MCTX}><div className="nmc-desk">{c.kind === "table" ? <TableCard c={c} rich /> : <VizPlot c={c} p={p} />}</div></MotionCtx.Provider>; }
+const Plot = ({ c, onAsk, full }) => c.kind === "viz" && c.viz === "arr" ? <ArrBars c={c} onAsk={onAsk} full={full} /> : c.kind === "viz" || c.kind === "table" ? <DeskViz c={c} /> : c.kind === "trend" ? <Trend c={c} onAsk={onAsk} full={full} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} full={full} /> : <Ring c={c} onAsk={onAsk} />;
 
 // the number and its callout, unboxed, on the number's baseline (Figma 293:1568)
 const Big = ({ c, full }) => (
@@ -370,7 +372,7 @@ export function Full({ k, c, onAsk, onClose, from }) {
           <i className="nmc-full-top" aria-hidden="true" />
           <button type="button" className="nmc-x" aria-label="Close full screen" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
           <ViewActs />
-          <AskFoot about={f.short || c.title} act={k !== "arr" && PHONE[k] && PHONE[k].act ? { l: PHONE[k].act, done: PHONE[k].act } : null} onSend={(t) => { onClose(); onAsk({ text: t, about: c.title }); }} />
+          <AskFoot about={f.short || c.title} act={k === "arr" ? null : PHONE[k] && PHONE[k].act ? { l: PHONE[k].act, done: PHONE[k].act } : c.tray ? { l: c.tray.button, done: c.tray.button } : null} onAct={(on) => { if (on && !PHONE[k] && c.tray && c.tray.q) { onClose(); onAsk(c.tray.q); } }} onSend={(t) => { onClose(); onAsk({ text: t, about: c.title }); }} />
         </motion.div>
       </div>
     </motion.div>);
@@ -414,7 +416,7 @@ export function Calls({ onOpen }) {
             initial={{ opacity: 0, top: 21, left: 24, right: 24 }} animate={{ opacity: 1, top: i * 7, left: i * 8, right: i * 8 }} exit={{ opacity: 0, x: -60, transition: { duration: 0.22 } }}
             transition={{ type: "spring", visualDuration: 0.38, bounce: 0.12 }}
             drag={i === 0 ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.7} dragSnapToOrigin onDragStart={() => { dragged.current = true; }} onDragEnd={(e, info) => { setTimeout(() => { dragged.current = false; }, 60); if (Math.abs(info.offset.x) > 80 || Math.abs(info.velocity.x) > 500) next(m); }}>
-            <div className="nmc-dcard-s" onClick={() => { if (i === 0 && !dragged.current) onOpen(m); }}>
+            <div className="nmc-dcard-s" onClick={(e) => { if (i === 0 && !dragged.current) onOpen(m, e.currentTarget.closest(".nmc-dcard")); }}>
               <PFace id={m.who} /><span><b>{m.t}</b><small>{m.stake.replace(/ \(sample\)/, "")}</small></span></div>
             <div className="nmc-dcard-f">
               <button type="button" tabIndex={i ? -1 : 0} onClick={() => { if (!i) decided(m.k, "did"); }}>{m.opts[0].btn}</button>
@@ -459,6 +461,66 @@ function Decision({ m, onAsk }) {
       </motion.ul>}
       {aside && <p className="nmc-did"><i /><span>Set aside for later.</span><button type="button" className="nmc-link" onClick={undo}>Undo</button></p>}
     </div>);
+}
+
+// a decision, opened: desktop's brief (goals.jsx Brief) as its own page. Back top left, no title bar. Who's asking and for what,
+// the situation in their words, the facts that matter, then the two ways to go as two option cards, each saying what it gets
+// and what it costs, each with its own button (the recommended one is marked, with whose read it is). Choose and it says
+// who does what next, with Undo. Not now sits above the chat bar, which is about this call. It opens out of the card it was
+// (desktop's open: the box grows, the call's own words carry into the title, the rest rises in)
+const tCD = { duration: 0.3, ease: [0.22, 1, 0.36, 1] };
+export function DecisionPage({ k, from, onClose, onAsk }) {
+  const m = DECISIONS().find((x) => x.k === k), done = useDone();
+  useEffect(() => { const e = (ev) => ev.key === "Escape" && onClose(); addEventListener("keydown", e); return () => removeEventListener("keydown", e); }, []);
+  if (!m) return null;
+  const chosen = done.did[m.k], aside = done.aside[m.k], oc = chosen && (m.opts.find((x) => x.done === chosen) || m.opts.find((x) => x.rec) || m.opts[0]);
+  const pick = (x) => { DONE.did[m.k] = x.done || `${nameOf(x.to)} has it`; DONE.on.forEach((f) => f()); };
+  const undo = () => { delete DONE.did[m.k]; delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); };
+  const F = from, W = F ? F.W : 393, H = F ? F.H : 852, carry = F && F.lab;
+  const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: "inset 0 0 0 1px #ededed" } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
+  const head0 = carry && { marginTop: F.lab.t - 112, marginLeft: F.lab.l - 20, fontSize: F.lab.fs, lineHeight: F.lab.lh };
+  const rec = m.opts.find((x) => x.rec);
+  return (
+    <motion.div className="nmc-full-box mhd-box ndp" initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: "inset 0 0 0 0px #ededed", transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
+      {F && <motion.div className={`mhd-ghost ${F.cls}`} style={{ width: F.w, height: F.h }} dangerouslySetInnerHTML={{ __html: F.html }} aria-hidden="true"
+        initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: T.open * 0.4, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6, ease: [0, 0, 0.6, 1] } }} />}
+      <div className="nmc-full" style={{ width: W, height: H }}>
+        <div className="nmc-full-s ndp-s">
+          <motion.p className="ndp-who" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+            <PFace id={m.who} size={22} /><span>{nameOf(m.who)} wants your call</span></motion.p>
+          <motion.h3 className="ndp-t" initial={head0 || { opacity: 0 }} animate={{ marginTop: 0, marginLeft: 0, fontSize: 24, lineHeight: "30px", opacity: 1, transition: tOpen() }} exit={{ ...(head0 || { opacity: 0 }), transition: tClose() }}>{m.t}</motion.h3>
+          <motion.div variants={LIST()} initial="hidden" animate="show" exit="gone">
+            <motion.p className="ndp-goal" variants={ITEM} transition={tCD}>For {m.goal} · {m.stake.replace(/ \(sample\)/, "")}</motion.p>
+            <motion.p className="ndp-sit" variants={ITEM} transition={tCD}>{m.sit}</motion.p>
+            {m.facts && <dl className="mhd-parts ndp-facts">{m.facts.map(([l, v]) => <motion.div key={l} variants={ITEM} transition={tCD}><dt>{l}</dt><dd>{v}</dd></motion.div>)}</dl>}
+            <AnimatePresence mode="wait" initial={false}>
+              {!chosen && !aside ? <motion.section key="opts" className="ndp-opts" exit={{ opacity: 0, transition: { duration: 0.15 } }}>
+                <motion.h5 variants={ITEM} transition={tCD}>Two ways to go</motion.h5>
+                {m.opts.map((x) => (
+                  <motion.div key={x.k} className={`nmc-card ndp-o${x.rec ? " is-rec" : ""}`} variants={ITEM} transition={tCD}>
+                    <div className="nmc-surf">
+                      {x.rec && <span className="ndp-tag">Recommended · {nameOf(m.who)}’s read</span>}
+                      <b>{x.l}</b><p>{x.d}</p>
+                    </div>
+                    <div className="nmc-foot"><motion.button type="button" className={x.rec ? "nmc-btn" : "nmc-btn is-quiet"} whileTap={{ scale: 0.97 }} onClick={() => pick(x)}>{x.btn}</motion.button></div>
+                  </motion.div>))}
+              </motion.section>
+              : <motion.section key="done" className="ndp-done" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={tCD}>
+                <p className="ndp-done-h">{chosen ? <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg> : <i />}
+                  <span>{chosen ? `${oc.btn}. ${chosen === true ? `${nameOf(oc.to)} has it` : chosen}.` : "Set aside for later. It’ll come back tomorrow."}</span><button type="button" className="nmc-link" onClick={undo}>Undo</button></p>
+                {chosen && <><h5>What happens next</h5><ul className="ndp-steps">{(oc.steps || []).map(([who, t], i) => <motion.li key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ ...tCD, delay: 0.1 + i * 0.08 }}><PFace id={who} size={22} /><span>{t}</span></motion.li>)}</ul></>}
+              </motion.section>}
+            </AnimatePresence>
+          </motion.div>
+        </div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>
+          <i className="nmc-full-top" aria-hidden="true" />
+          <button type="button" className="ndp-back" aria-label="Back" onClick={onClose}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3 5 8l5 5" /></svg></button>
+          <AskFoot about={m.t} placeholder={`Ask ${nameOf(m.who)} or North about this`} act={!chosen && !aside ? { l: "Not now", done: "Set aside for later" } : null} onAct={(on) => { if (on) { DONE.aside[m.k] = true; DONE.on.forEach((f) => f()); } else undo(); }}
+            onSend={(t) => { onClose(); onAsk({ text: t, about: m.t, reply: `${m.sit} ${rec ? `${nameOf(m.who)} recommends: ${rec.l.charAt(0).toLowerCase() + rec.l.slice(1)}. ${rec.d}` : ""}` }); }} />
+        </motion.div>
+      </div>
+    </motion.div>);
 }
 
 // who's working: their faces, one line, and it opens to what each is on (read from the agents' live jobs)
@@ -609,6 +671,8 @@ export function MChat({ seed, onMenu, framed }) {
   useEffect(() => { if (!msgs.length) return; chat.msgs = msgs; if (!chat.title) chat.title = (msgs.find((m) => m.me) || {}).t; saveChat(chat); }, [msgs]);
   const field = useRef(null);
   useEffect(() => { if (seed && seed.focus) setTimeout(() => { const t = document.querySelector(".nmc-bar textarea"); t && t.focus(); }, 380); }, []);
+  const smRef = useRef(null);
+  useEffect(() => { let on = true; try { window.claude && window.claude.use && window.claude.use("sample").then((sm) => { if (on) smRef.current = sm; }).catch(() => {}); } catch (e) {} return () => { on = false; }; }, []);
   const ask = (q0, about, reply) => {
     if (busy) return; setTxt(""); setBusy(true);
     const q = about ? `${about} · ${q0}` : q0; // routes on both; shows only what you typed
@@ -618,31 +682,42 @@ export function MChat({ seed, onMenu, framed }) {
       setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, decide: true, t: decideText() }]); setBusy(false); }, 1600);
       return;
     }
-    const a = answerFor(q), k = keyOf(a), fell = k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
-    // asked from an opened view: you've just seen its chart, so the answer is words about it, not the same card again
-    const scripted = !about && !fell && !plain(q) && a && a.card && KINDS.includes(a.card.kind) && PHONE[k];
-    if (about) { const id = ++SEQ;
-      setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, working: [`Reading ${about}`] }]);
-      setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, t: reply || plain(q0) || (a && a.text) || "Here's where it stands." }]); setBusy(false); }, 1200);
+    // desktop's answering (chat.jsx): the script answers what it knows, with its chart (every kind, not just the phone's
+    // three). What it doesn't know, a chart already on screen, or a question about something you were looking at goes to
+    // Claude with North's own numbers (liveAnswer: the same prompt and charts desktop uses). Without Claude, the script's best
+    const p0 = plain(q0), a = answerFor(q), k = keyOf(a), fell = !p0 && k === "lanes" && !/lane|sales|behind|gap|team/i.test(q);
+    const repeat = !!(a && a.card && msgs.some((m) => m.card === a.card)), sm = smRef.current;
+    const goLive = !!sm && !p0 && (fell || repeat || !!about);
+    const id = ++SEQ, t0 = Date.now();
+    const land = (msg, min) => setTimeout(() => { setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), { id: id + 0.7, ...msg }]); setBusy(false); }, Math.max(0, min - (Date.now() - t0)));
+    if (goLive) {
+      const turns = msgs.filter((m) => (m.me && m.t) || (!m.me && m.t && !m.working && !m.agent)).slice(-8).map((m) => (m.me ? `Person: ${m.t}` : `North: ${String(m.t).replace(/\n+/g, " ")}`)).join("\n");
+      const shown = [...new Set(msgs.filter((m) => m.card && m.k).map((m) => m.k))];
+      setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, working: ["Reading the question", "Pulling the numbers", "Writing it up"] }]);
+      liveAnswer(sm, { ask: q0, turns, shown, topic: about || null, qt: about ? { t: reply ? `${about}. ${reply}` : about } : null })
+        .then((r) => land({ t: r.text, k: r.key && r.key !== "live" ? r.key : null, card: r.card || null }, 900))
+        .catch(() => land(about ? { t: reply || (a && a.text) || "Here's where it stands." } : repeat ? { t: a.text } : { t: p0 || (a && a.text) }, 900));
       return; }
-    const id = ++SEQ;
-    setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, working: scripted ? a.steps : ["Reading what’s moving"] }]);
-    setTimeout(() => {
-      setMsgs((M) => [...M.filter((m) => m.id !== id + 0.5), scripted ? { id: id + 0.7, t: a.text, k, card: a.card } : { id: id + 0.7, t: plain(q) || (fell ? "I didn’t follow that one. I can show you why Outbound is behind, the path to $40M, or where Sales’ gap sits." : (a && a.text) || "Here's where things stand.") }]);
-      setBusy(false);
-    }, scripted ? 2200 : 1200);
+    if (about) {
+      setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, working: [`Reading ${about}`] }]);
+      land({ t: reply || p0 || (a && a.text) || "Here's where it stands." }, 1200); return; }
+    const scripted = !p0 && !fell && a && a.card && !repeat;
+    setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, working: scripted ? a.steps || ["Pulling the numbers"] : ["Reading what’s moving"] }]);
+    land(scripted ? { t: a.text, k, card: a.card } : { t: p0 || (fell ? "I didn’t follow that one. I can show you why Outbound is behind, the path to $40M, or where Sales’ gap sits." : (a && a.text) || "Here's where things stand.") }, scripted ? 2200 : 1200);
   };
   // a decision tapped in the stack: it opens in the thread, after a line saying which one you picked
   const take = (m, ag) => { const id = ++SEQ;
     setMsgs((M) => [...M.map((x) => (x === m ? { ...x, took: true } : x)), { id, agent: ag, k: m.k, typing: true }]);
     setTimeout(() => setMsgs((M) => M.map((x) => (x.id === id ? { ...x, typing: false } : x))), 1100); };
-  const openDecision = (m) => { const id = ++SEQ; setMsgs((M) => [...M, { id: id + 0.7, dec: m.k }]); }; // no bubble: the title would say it twice
+  const [decPage, setDecPage] = useState(null); // a decision opens as its own page, out of the card you tapped (as on Home)
+  const openDecision = (m, el) => setDecPage({ k: m.k, from: el ? measure(el, ".nmc-dcard-s b") : null });
   useEffect(() => { if (seed && seed.text) ask(seed.text, seed.about, seed.reply); else if (seed && seed.dec) { const m = DECISIONS().find((x) => x.k === seed.dec); if (m) openDecision(m); } }, []);
   return (
     <div className={`nmc${thread ? " is-thread" : ""}`}>
       <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
       {thread && <div className="nmc-list" ref={list}>{msgs.map((m) => <Msg key={m.id} m={m} onAsk={ask} onExpand={(m, el) => setFull({ ...m, from: measure(el, ".nmc-head h4") })} onOpen={openDecision} onTake={take} />)}<i className="nmc-spacer" ref={spacer} aria-hidden="true" /></div>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
+      <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); typeof q === "string" ? ask(q) : ask(q.text, q.about, q.reply); }} />}</AnimatePresence>
       <AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} from={full.from} onAsk={(q) => (typeof q === "string" ? ask(q) : ask(q.text, q.about))} onClose={() => setFull(null)} />}</AnimatePresence>
       <header className="nmc-top"><MenuBtn onClick={onMenu} />{thread && <b>North</b>}<span className="nmc-top-r" /></header>
       <div className="nmc-barwrap"><ReplyBar value={txt} setValue={setTxt} onSend={ask} placeholder={thread ? "Ask North anything…" : "Feeling lucky…"} /></div>

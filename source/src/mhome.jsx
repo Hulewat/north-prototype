@@ -3,10 +3,10 @@
 // what needs you (the decisions stack), ARR movement, the four key numbers, your Q4 goals. The North button asks.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
-import { Calls, Full, ArrBars, DECISIONS, MenuBtn, AskFoot, ViewActs, usePlay } from "./mchat.jsx";
+import { Calls, Full, ArrBars, DECISIONS, MenuBtn, AskFoot, ViewActs, usePlay, DecisionPage } from "./mchat.jsx";
 import { DocArt } from "./covers.jsx";
 import { T } from "./mtune.js";
-import { tOpen, tClose, ITEM, LIST, measure } from "./mmotion.js";
+import { tOpen, tClose, ITEM, LIST, measure, MCTX } from "./mmotion.js";
 import { setOwn, useGoalStore } from "./goals.jsx";
 import { ANSWERS } from "./chat.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
@@ -115,7 +115,6 @@ function NorthAsk({ onAsk }) {
 // (the biggest movers, what's moving the goal, or the file's parts). Rows that are decisions open that decision.
 // desktop's own open-tile chart (LensChart: monthly, pace, by segment, what moved it), drawn at the phone's width. Its tooltips
 // and build-in read the same motion settings desktop's do
-const MCTX = { E: bezier([0.16, 1, 0.3, 1]), spread: 0.55, D: { tip: { type: "spring", visualDuration: 0.35, bounce: 0.1 }, tipFollow: { type: "spring", visualDuration: 0.22, bounce: 0 } } };
 function TileChart({ m, lens }) { const p = usePlay(); return <MotionCtx.Provider value={MCTX}><GeoCtx.Provider value={geo(353, 210)}><LensChart m={m} lens={lens} p={p} /></GeoCtx.Provider></MotionCtx.Provider>; }
 function Lenses({ m, onAsk }) {
   const opts = m.lenses || [["monthly", "Monthly"]], [lens, setLens] = useState(opts[0][0]);
@@ -229,6 +228,7 @@ function Goal({ g, onOpen, i }) {
 }
 
 export function MHome({ onAsk, onDecision, onMenu, onNorth }) {
+  const [dec, setDec] = useState(null); // a decision opened out of its card
   const [full, setFull] = useState(null), cardRef = useRef(null), [det, setDet] = useState(null);
   // the name and number to carry: a key number's, a goal's (a board tile opens with its own heading instead)
   const SEL = { metric: [".mhm-key-s > span", ".mhm-key-s b"], goal: [".mhm-goal-l", ".mhm-goal-s > b"], board: [null, null] };
@@ -239,7 +239,7 @@ export function MHome({ onAsk, onDecision, onMenu, onNorth }) {
     <div className="mhm">
       <div className="mhm-s">
         <section className="mhm-sec">
-          <Calls onOpen={(m) => onDecision(m.k)} />
+          <Calls onOpen={(m, el) => setDec({ k: m.k, from: measure(el, ".nmc-dcard-s b") })} />
         </section>
         <div className="nmc-card mhm-arr" ref={cardRef}>
           <div className="nmc-surf">
@@ -267,7 +267,8 @@ export function MHome({ onAsk, onDecision, onMenu, onNorth }) {
       <i className="mhm-band" aria-hidden="true" />
       <header className="nmc-top mhm-top"><MenuBtn onClick={onMenu} /><span /><span /></header>
       <NorthAsk onAsk={onAsk} />
-      <AnimatePresence>{det && <Detail key="det" d={det} onClose={() => setDet(null)} onAsk={onAsk} onDecision={onDecision} />}</AnimatePresence>
+      <AnimatePresence>{det && <Detail key="det" d={det} onClose={() => setDet(null)} onAsk={onAsk} onDecision={(k) => setDec({ k, from: null })} />}</AnimatePresence>
+      <AnimatePresence>{dec && <DecisionPage key="dec" k={dec.k} from={dec.from} onClose={() => setDec(null)} onAsk={(q) => { setDec(null); onAsk(q); }} />}</AnimatePresence>
       <AnimatePresence>{full && <Full key="full" k="arr" c={arr} from={full.from} onAsk={(q) => { setFull(null); onAsk(q); }} onClose={() => setFull(null)} />}</AnimatePresence>
     </div>);
 }

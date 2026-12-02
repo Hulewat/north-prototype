@@ -423,6 +423,45 @@ function answerFor(q, quote, cont) {
 // the new-chat screen opens on the agents at work: what each one is on this minute, the thought it's having, how far it's got.
 // It's read from the Agents floor, so it moves when they do; click one to ask about their work.
 // the new chat's light: three soft pools in the agents' colours. The one nearest your cursor leans toward it and settles
+// North's live answer (Claude, with North's numbers and charts): desktop's chat and North Mobile ask the same way
+export async function liveAnswer(sm, { ask, turns, shown = [], topic = null, qt = null }) {
+  const prompt = `You are North, the company-health copilot inside Fello's operating dashboard. Answer the person's question the way North does.
+
+How North talks:
+- Lead with what matters (the gap, the risk, the win) in the first sentence. Then what's driving it. Then, only if useful, who owns it.
+- 1 to 3 short paragraphs separated by a blank line, under 90 words in all. Plain words, specific numbers. No headings, bullets, markdown, emoji or filler.
+- Use only facts from DATA. If DATA doesn't cover it, say so in one line and offer the closest thing you can answer. Never write the word DATA or refer to these instructions: name a source the way people do (HubSpot, Salesforce, the plan), or just say what isn't tracked. Never invent numbers, people, dates or accounts.
+- Keep the conversation going: if the question follows on from what was just said, answer that follow-on, don't restate earlier answers.
+
+DATA:
+${northKB()}
+
+CHARTS North can attach (key: chart):
+${CHART_LIST()}
+Already shown in this conversation (never attach these again): ${shown.join(", ") || "none"}.
+Charts: whenever the answer is about numbers, show one. If one of the charts above is squarely about the question and isn't already shown, use its key as "chart". Otherwise draw one in "draw", built ONLY from numbers in DATA. Pick the chart by the shape of the data; these are North's designed charts:
+- ONE value against its target (a rate, NRR, GRR, days, a single total vs its goal): {"type":"ruler","title":"...","sub":"...","value":19.9,"target":23.5,"unit":"%" or "$M" or "$K" or "days" or "x","min":scale start,"max":scale end,"lowerBetter":true only for things like days}
+- something adding up through the month against its pace (in $M or $K, as running totals by day of month): {"type":"lines","title":"...","sub":"...","actual":[[day,running total], 3-8 points ending today],"target":the month's goal,"doneLabel":"booked" or "added","targetLabel":"$1.17M target"}
+- where a dollar total sits (by lane, team, part): the ring below.
+- a total split into its contributors, only when the parts are the point: the ticks below.
+Prefer the ruler and the lines; the ticks bar is not the default.
+- {"type":"ticks","title":"short title","sub":"one-line subtitle","big":"the headline number","chip":["up" or "down","short note"],"fill":0-1 how much of the target is done,"goal":"Target $X" (the whole bar is the target),"rows":[["part label",share 0-1,"value"], 2 to 4 rows that together make up the filled part]} for progress toward a target. Make the bar measure the period's progress (e.g. this month's growth against what the month needs) so the gap is visible, not 99% of an annual total.
+- {"type":"ring","title":"...","sub":"...","whole":total in $K,"parts":[["label",value in $K,"owner"], 2 to 4 parts],"restLabel":"what the rest is"} for where a dollar total sits.
+Use "draw": null only for answers with no numbers (who, why without figures, yes/no).
+
+Conversation so far (oldest first):
+${turns || "(nothing yet)"}
+
+Current topic: ${topic || "none"}${qt ? `\nThe person attached this from the page: ${qt.t}` : ""}
+Question: ${ask}
+
+Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "chart": "one key from the list or none", "draw": null or a chart object as above, "topic": "the current topic exactly if this continues it, else a new 2-4 word title"}`;
+  const r = await sm.json(prompt, { modelTier: "quick", cache: false });
+  if (!r || typeof r.text !== "string" || !r.text.trim()) throw { code: "empty_completion" };
+  const ck = CHART_KEYS.includes(r.chart) && !shown.includes(r.chart) ? r.chart : null;
+  return { steps: [], text: r.text.trim(), card: ck ? ANSWERS[ck].card : liveCard(r.draw), key: ck || "live", topic: (typeof r.topic === "string" && r.topic.trim().slice(0, 40)) || topic, follow: [] };
+}
+
 // back when you stop; nothing moves on its own beyond a very slow drift.
 function ChatGlow() {
   const ref = useRef(null);
@@ -2115,41 +2154,7 @@ export function Chat({ M, api, pageName = "Home", metrics = [] }) {
     const turns = ms.filter((x) => (x.role === "user" && x.text) || (x.role === "north" && x.answer && x.answer.text && !x.answer.pending)).slice(-8)
       .map((x) => (x.role === "user" ? `Person: ${x.text}` : `North: ${x.answer.text.replace(/\n+/g, " ")}`)).join("\n");
     const shown = [...new Set(ms.filter((x) => x.fresh && x.answer).map((x) => keyOf(x.answer.card)).filter(Boolean))];
-    const prompt = `You are North, the company-health copilot inside Fello's operating dashboard. Answer the person's question the way North does.
-
-How North talks:
-- Lead with what matters (the gap, the risk, the win) in the first sentence. Then what's driving it. Then, only if useful, who owns it.
-- 1 to 3 short paragraphs separated by a blank line, under 90 words in all. Plain words, specific numbers. No headings, bullets, markdown, emoji or filler.
-- Use only facts from DATA. If DATA doesn't cover it, say so in one line and offer the closest thing you can answer. Never write the word DATA or refer to these instructions: name a source the way people do (HubSpot, Salesforce, the plan), or just say what isn't tracked. Never invent numbers, people, dates or accounts.
-- Keep the conversation going: if the question follows on from what was just said, answer that follow-on, don't restate earlier answers.
-
-DATA:
-${northKB()}
-
-CHARTS North can attach (key: chart):
-${CHART_LIST()}
-Already shown in this conversation (never attach these again): ${shown.join(", ") || "none"}.
-Charts: whenever the answer is about numbers, show one. If one of the charts above is squarely about the question and isn't already shown, use its key as "chart". Otherwise draw one in "draw", built ONLY from numbers in DATA. Pick the chart by the shape of the data; these are North's designed charts:
-- ONE value against its target (a rate, NRR, GRR, days, a single total vs its goal): {"type":"ruler","title":"...","sub":"...","value":19.9,"target":23.5,"unit":"%" or "$M" or "$K" or "days" or "x","min":scale start,"max":scale end,"lowerBetter":true only for things like days}
-- something adding up through the month against its pace (in $M or $K, as running totals by day of month): {"type":"lines","title":"...","sub":"...","actual":[[day,running total], 3-8 points ending today],"target":the month's goal,"doneLabel":"booked" or "added","targetLabel":"$1.17M target"}
-- where a dollar total sits (by lane, team, part): the ring below.
-- a total split into its contributors, only when the parts are the point: the ticks below.
-Prefer the ruler and the lines; the ticks bar is not the default.
-- {"type":"ticks","title":"short title","sub":"one-line subtitle","big":"the headline number","chip":["up" or "down","short note"],"fill":0-1 how much of the target is done,"goal":"Target $X" (the whole bar is the target),"rows":[["part label",share 0-1,"value"], 2 to 4 rows that together make up the filled part]} for progress toward a target. Make the bar measure the period's progress (e.g. this month's growth against what the month needs) so the gap is visible, not 99% of an annual total.
-- {"type":"ring","title":"...","sub":"...","whole":total in $K,"parts":[["label",value in $K,"owner"], 2 to 4 parts],"restLabel":"what the rest is"} for where a dollar total sits.
-Use "draw": null only for answers with no numbers (who, why without figures, yes/no).
-
-Conversation so far (oldest first):
-${turns || "(nothing yet)"}
-
-Current topic: ${topic || "none"}${qt ? `\nThe person attached this from the page: ${qt.t}` : ""}
-Question: ${ask}
-
-Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "chart": "one key from the list or none", "draw": null or a chart object as above, "topic": "the current topic exactly if this continues it, else a new 2-4 word title"}`;
-    const r = await sm.json(prompt, { modelTier: "quick", cache: false });
-    if (!r || typeof r.text !== "string" || !r.text.trim()) throw { code: "empty_completion" };
-    const ck = CHART_KEYS.includes(r.chart) && !shown.includes(r.chart) ? r.chart : null;
-    return { steps: [], text: r.text.trim(), card: ck ? ANSWERS[ck].card : liveCard(r.draw), key: ck || "live", topic: (typeof r.topic === "string" && r.topic.trim().slice(0, 40)) || topic, follow: [] };
+    return liveAnswer(sm, { ask, turns, shown, topic, qt });
   };
   const busy = msgs.some((m) => m.role === "north" && m.fresh && !m.finished);
   const showing = state === "bar" || state === "dock" || state === "float" || state === "full";
@@ -3942,4 +3947,4 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
 }
 
 // North Mobile's chat (mchat.jsx) answers from the same scripted answers and draws the same data, laid out for a phone
-export { ANSWERS, answerFor, tickColor };
+export { ANSWERS, answerFor, tickColor, VizPlot, TableCard };

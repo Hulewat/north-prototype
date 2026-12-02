@@ -20,3 +20,6 @@ export function measure(el, labSel, valSel) {
   return { t: r.top - b.top, l: r.left - b.left, w: r.width, h: r.height, W: b.width, H: b.height,
     lab: typeOf(labSel && el.querySelector(labSel), r), val: typeOf(valSel && el.querySelector(valSel), r), html: el.innerHTML, cls: el.className };
 }
+// what desktop's charts read from their motion context (tooltips, piano-key ticks), so they can be drawn on the phone
+import { bezier } from "./lib.js";
+export const MCTX = { E: bezier([0.16, 1, 0.3, 1]), spread: 0.55, D: { tip: { type: "spring", visualDuration: 0.35, bounce: 0.1 }, tipFollow: { type: "spring", visualDuration: 0.22, bounce: 0 }, keys: { lift: 23, spread: 7, stiffness: 450, damping: 22 } } };

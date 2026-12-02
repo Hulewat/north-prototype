@@ -7260,6 +7260,32 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-val { font-weight: 400; letter-spacing: -.02em; white-space: nowrap; }
 .mhd-rest > .nmc-full-sub:first-child { margin-top: 0; }
 .mhd-head + .mhd-rest .nmc-full-sub { margin-top: 10px; }
+/* a decision, opened (mchat.jsx DecisionPage): desktop's brief on its own page */
+.ndp-s { padding-top: 72px !important; }
+.ndp-back { position: absolute; z-index: 3; top: 15px; left: 22px; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+  border: .5px solid rgba(9,53,85,.1); background: linear-gradient(180deg, #fff, #e5ebf0); box-shadow: 0 1px 2px rgba(9,53,85,.08); }
+.ndp-back:active { transform: scale(.96); }
+.ndp-who { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13px; line-height: 18px; color: var(--sub); }
+.ndp-who .nmc-pf { border-radius: 50%; object-fit: cover; }
+.ndp-t { margin: 0; font-weight: 600; letter-spacing: -.01em; color: var(--navy); }
+.ndp-goal { margin: 8px 0 0; font-size: 13px; line-height: 18px; color: var(--grey); }
+.ndp-sit { margin: 18px 0 0; font-size: 15px; line-height: 23px; color: #3d3d3d; }
+.ndp-facts { margin-top: 20px; }
+.ndp-opts, .ndp-done { margin-top: 30px; display: flex; flex-direction: column; gap: 12px; }
+.ndp-opts h5, .ndp-done h5 { margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--navy); }
+.ndp-done h5 { margin-top: 10px; }
+.ndp-o .nmc-surf { display: flex; flex-direction: column; gap: 6px; padding: 16px 17px 18px; }
+.ndp-o b { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--navy); }
+.ndp-o p { margin: 0; font-size: 14px; line-height: 20px; color: var(--sub); }
+.ndp-tag { font-size: 12px; line-height: 16px; font-weight: 600; color: #1e7a6c; }
+.ndp-o .nmc-foot { padding: 18px 9px 10px 17px; }
+.nmc-btn.is-quiet { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 .5px #cfcac4; }
+.ndp-done-h { margin: 0; display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 22px; color: var(--navy); }
+.ndp-done-h svg { flex: none; margin-top: 4px; } .ndp-done-h i { flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: #c9c4bf; }
+.ndp-done-h span { flex: 1; min-width: 0; } .ndp-done-h .nmc-link { flex: none; }
+.ndp-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; border-top: 1px solid var(--line); margin-inline: -20px; }
+.ndp-steps li { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--line); font-size: 14px; line-height: 20px; color: var(--navy); }
+.ndp-steps .nmc-pf { flex: none; border-radius: 50%; object-fit: cover; }
 /* an opened view's foot is the chat: its next move as a chip, the Reply bar where it always sits */
 .nmc-askfoot { padding: 8px 20px calc(env(safe-area-inset-bottom, 0px) + 16px); background: var(--paper); }
 .is-framed .nmc-askfoot { padding-bottom: 34px; }
