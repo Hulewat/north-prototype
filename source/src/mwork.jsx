@@ -78,8 +78,9 @@ function Row({ c, i, me, open, onOpen, onOk, mv }) {
         <span className="mwk-t">
           <b>{c.t}</b>
           <small className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</small>
-          <span className="mwk-m">{L.pct != null && <Bar pct={L.pct} />}{L.pct != null && <i aria-hidden="true">·</i>}<span>{L.where}</span>{!job && <><i aria-hidden="true">·</i><span>{who}</span></>}</span>
-          {L.yours && mv && <button type="button" className="mwk-rmove" onClick={(e) => { e.stopPropagation(); onOk(c, mv); }}>{mv.l}</button>}
+          {/* what's yours to do carries its move at the line's end, as text (the decision card's move), on the rows' right edge */}
+          <span className="mwk-m">{L.pct != null && <Bar pct={L.pct} />}{L.pct != null && <i aria-hidden="true">·</i>}<span>{L.where}</span>{!job && <><i aria-hidden="true">·</i><span>{who}</span></>}
+            {L.yours && mv && <button type="button" className="mwk-rmove" onClick={(e) => { e.stopPropagation(); onOk(c, mv); }}>{mv.l}</button>}</span>
         </span>
       </div>
       <AnimatePresence initial={false}>{open && <motion.div key="x" className="mwk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: EASE }}>
