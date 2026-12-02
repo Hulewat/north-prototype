@@ -405,7 +405,9 @@ const TYPES = { Leadership: "#2563a8", Revenue: "#6d4fc2", Customers: "#098486",
 const NOW = new Date(2026, 10, 10, 11, 30), TODAY = new Date(2026, 10, 10); // the prototype's today: Tue, Nov 10, late morning
 const MIN_D = new Date(2026, 9, 1), MAX_D = new Date(2026, 11, 31);
 const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const H0 = 8, H1 = 18, PX = 96; // 8 AM to 6 PM, an hour a row: tall enough that a half hour holds its name and your task
+const H0 = 8, H1 = 18, PX = 96;
+// the hour lines and, fainter, the half hours, in the same px the labels and meetings are placed by, so they can't drift apart
+const GRID = `repeating-linear-gradient(to bottom, transparent 0 ${PX - 0.5}px, var(--line) ${PX - 0.5}px ${PX}px), repeating-linear-gradient(to bottom, transparent 0 ${PX / 2 - 0.5}px, rgba(9,53,85,.035) ${PX / 2 - 0.5}px ${PX / 2}px)`; // 8 AM to 6 PM, an hour a row: tall enough that a half hour holds its name and your task
 const LAY = { duration: 0.55, ease: [0.32, 0.72, 0, 1] }; // the metric card's open: things travel, they don't jump
 const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const md = (d) => `${d.toLocaleString("en-US", { month: "short" })} ${d.getDate()}`;
@@ -493,7 +495,13 @@ const Chev = ({ d = "l" }) => <svg width="14" height="14" viewBox="0 0 14 14" fi
 // a toggle with the charts' sliding pill
 function Seg2({ v, set, opts, label }) {
   const ref = useRef(null), [at, setAt] = useState(null);
-  useLayoutEffect(() => { const el = ref.current && ref.current.querySelector('[aria-selected="true"]'); if (el) setAt({ left: el.offsetLeft, width: el.offsetWidth }); }, [v]);
+  useLayoutEffect(() => { const box = ref.current; if (!box) return;
+    // the pill sits exactly on the chosen tab: unrounded, undone of any scale the page enters with, and measured again when
+    // the tab's width changes (the web font arriving after first paint used to leave it a pixel wider than its tab)
+    const fit = () => { const el = box.querySelector('[aria-selected="true"]'); if (!el) return; const cs = getComputedStyle(box), p = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const w = parseFloat(cs.width) + (cs.boxSizing === "border-box" ? 0 : parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth)), k = p.width ? w / p.width : 1;
+      setAt({ left: (r.left - p.left) * k - parseFloat(cs.borderLeftWidth), width: r.width * k }); };
+    fit(); const ro = new ResizeObserver(fit); [...box.querySelectorAll('[role="tab"]')].forEach((t) => ro.observe(t)); document.fonts?.ready.then(fit); return () => ro.disconnect(); }, [v]);
   return (
     <div ref={ref} className="seg seg-sm" role="tablist" aria-label={label}>
       {at && <motion.span className="seg-pill is-free" initial={false} animate={at} transition={{ type: "spring", visualDuration: 0.38, bounce: 0.16 }} />}
@@ -565,13 +573,13 @@ function Ev({ e, c, view, i, gone }) {
 }
 function Grid({ c, days }) {
   return (
-    <div className={`mg-cg is-${c.view}`} style={{ "--n": days.length, "--px": `${PX}px` }}>
+    <div className={`mg-cg is-${c.view}`} style={{ "--n": days.length }}>
       {c.view !== "day" && <div className="mg-cg-h"><span className="mg-cg-gut" />
         {days.map((d) => <div key={dk(d)} className={`mg-cg-dh${same(d, TODAY) ? " is-today" : ""}`}><span>{DAY[d.getDay()].slice(0, 3)}</span><b>{d.getDate()}</b></div>)}
       </div>}
       <div className="mg-cg-b">
         <div className="mg-cg-t">{Array.from({ length: H1 - H0 }, (_, i) => <span key={i} style={{ top: i * PX }}>{i ? ampm(H0 + i) : ""}</span>)}</div>
-        {days.map((d, di) => <div key={dk(d)} className={`mg-cg-c${same(d, TODAY) && c.view !== "day" ? " is-today" : ""}`} style={{ height: (H1 - H0) * PX }}>
+        {days.map((d, di) => <div key={dk(d)} className={`mg-cg-c${same(d, TODAY) && c.view !== "day" ? " is-today" : ""}`} style={{ height: (H1 - H0) * PX, backgroundImage: GRID }}>
           {eventsOn(d).map((e, j) => <Ev key={e.key} e={e} c={c} view={c.view} i={di * 2 + j} gone={!!c.hidden[e.m.type]} />)}</div>)}
       </div>
     </div>);

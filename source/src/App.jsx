@@ -1214,7 +1214,13 @@ function Suggestions({ onPick, onPast, who }) {
 // whole control (a goal's divider) carries the pill with it instead of leaving it to catch up
 function Seg({ value, onChange, options, M, id, small }) {
   const ref = useRef(null), [at, setAt] = useState(null);
-  useLayoutEffect(() => { const el = ref.current && ref.current.querySelector('[aria-selected="true"]'); if (el) setAt({ left: el.offsetLeft, width: el.offsetWidth }); }, [value, options.length, small]);
+  useLayoutEffect(() => { const box = ref.current; if (!box) return;
+    // the pill sits exactly on the chosen tab: unrounded, undone of any scale the page enters with, and measured again when
+    // the tab's width changes (the web font arriving after first paint used to leave it a pixel wider than its tab)
+    const fit = () => { const el = box.querySelector('[aria-selected="true"]'); if (!el) return; const cs = getComputedStyle(box), p = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+      const w = parseFloat(cs.width) + (cs.boxSizing === "border-box" ? 0 : parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth)), k = p.width ? w / p.width : 1;
+      setAt({ left: (r.left - p.left) * k - parseFloat(cs.borderLeftWidth), width: r.width * k }); };
+    fit(); const ro = new ResizeObserver(fit); [...box.querySelectorAll('[role="tab"]')].forEach((t) => ro.observe(t)); document.fonts?.ready.then(fit); return () => ro.disconnect(); }, [value, options.length, small]);
   return (
     <div ref={ref} className={`seg${small ? " seg-sm" : ""}`} role="tablist">
       {at && <motion.span className="seg-pill is-free" initial={false} animate={at} transition={toMotion(M.select.pill)} />}
