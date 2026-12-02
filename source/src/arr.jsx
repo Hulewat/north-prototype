@@ -9,7 +9,7 @@ import { C, toMotion } from "./lib.js";
 import { TipBody } from "./visuals.jsx";
 import { mix } from "./open-charts.jsx";
 import { useBandUnder } from "./health.jsx";
-import { Drop, ACCOUNTS, segOf } from "./drop.jsx";
+import { Drop, ACCOUNTS, CONTACTS, segOf } from "./drop.jsx";
 import { arrData, SEGS, YEARS, MONTHS, MONTHS_L, OCT_TARGET, MOVE_C } from "./arr-data.js";
 
 const fM = (v) => `$${Math.abs(v).toFixed(2)}M`;
@@ -283,6 +283,7 @@ const statusFor = (d) => (d.year === "2025" ? "12 months measured" : d.year === 
 
 export function ArrPage({ M, focus, numbers, onBack }) {
   const [who, setWho] = useState("all"), [year, setYear] = useState("2026"), seg = segOf(who); // a team size shows its segment's ARR
+  const [contacts, setContacts] = useState("any"); // no ARR by contacts in the prototype's data yet: the pick is kept, the numbers don't change
   useBandUnder(".am-bar");
   const tblRef = useRef(null);
   useEffect(() => { if (!onBack) return; const k = (e) => { if (e.key !== "Escape" || e.defaultPrevented) return; const a = document.activeElement; if (a && /INPUT|TEXTAREA/.test(a.tagName)) return; if (document.querySelector('.mtile.is-open, .fm, .am-dd-m')) return; onBack(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [onBack]);
@@ -303,10 +304,11 @@ export function ArrPage({ M, focus, numbers, onBack }) {
       <header className="am-head">
         <h1>ARR movement</h1>
       </header>
-      {/* the filters, as Company Health has them: which accounts, then when */}
+      {/* the product's three filters: which accounts, how many contacts, which year */}
       <div className="am-bar am-bar-ch" ref={tblRef}>
         <div className="ch-f-l">
           <Drop value={who} onPick={setWho} options={segOpts} pick />
+          <Drop value={contacts} onPick={setContacts} options={CONTACTS} pick />
           <Drop value={year} onPick={setYear} options={yearOpts} pick />
         </div>
       </div>

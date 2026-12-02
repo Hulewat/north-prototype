@@ -10,9 +10,11 @@ const CHECK = <svg className="dd-ck" width="12" height="12" viewBox="0 0 12 12" 
 export const TEAM_SIZES = [["any", "Any team size"], ["ind", "Individual Agent"], ["small", "Small Team (2–5)"], ["medium", "Medium Team (6–10)"], ["large", "Large Team (11–20)"], ["mega", "Mega Team (21+)"], ["none", "No size recorded"]];
 // Felix: the product's split (paid or not)
 export const FELIX = [["all", "All Felix accounts"], ["paid", "Felix paid"], ["unpaid", "Felix not paid"]];
-// ARR movement's data is by segment, so there the team sizes sit under their segment (Ind & Small = individual and small
-// teams, Medium+ = medium and up; prototype mapping, confirm with Fello). ["-"] is a divider
-export const ACCOUNTS = [["all", "All accounts"], ["-"], ["small", "Ind & Small"], ["small-ind", "Individual Agent", null, 1], ["small-small", "Small Team (2–5)", null, 1], ["-"], ["mid", "Medium+"], ["mid-medium", "Medium Team (6–10)", null, 1], ["mid-large", "Large Team (11–20)", null, 1], ["mid-mega", "Mega Team (21+)", null, 1]];
+// ARR movement's accounts, as the product lists them: the segments, then the team sizes, one flat list. Its data is by segment,
+// so a team size reads its segment's (Ind & Small = individual and small teams, Medium+ = medium and up; confirm with Fello)
+export const ACCOUNTS = [["all", "All accounts"], ["mid", "Medium+"], ["small", "Ind & Small"], ["small-ind", "Individual Agent"], ["small-small", "Small Team (2–5)"], ["mid-medium", "Medium Team (6–10)"], ["mid-large", "Large Team (11–20)"], ["mid-mega", "Mega Team (21+)"]];
+// contacts: the product's buckets for how many contacts an account has
+export const CONTACTS = [["any", "Any contacts"], ["u500", "Under 500 contacts"], ["500", "500–2K contacts"], ["2k", "2K–5K contacts"], ["5k", "5K–10K contacts"], ["10k", "10K–20K contacts"], ["20k", "20K–50K contacts"], ["50k", "50K+ contacts"]];
 export const segOf = (k) => k.split("-")[0]; // a team size reads its segment's data
 // when: conventional periods, newest first
 export const WHEN = [["week", "This week"], ["month", "This month"], ["lmonth", "Last month"], ["quarter", "This quarter"], ["lquarter", "Last quarter"], ["ytd", "Year to date"]];
