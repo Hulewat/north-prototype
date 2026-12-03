@@ -8553,9 +8553,9 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .mg-tc-got span { display: block; padding-top: 10px; font-size: 13px; line-height: 18px; color: #545454; }
 .mg-yours { margin: 24px 0 8px; }
 /* your tasks: each card in a wrapper that folds away when it's done (the gap folds with it); then a quiet one-line undo */
-.mg-yours { display: block; margin: 24px 0 0; }
+.mg-yours { display: block; margin: 0; } /* its 24px of room is the stack's own padding-top, so it folds away with the last card (YourTasks gap) */
 .mday-yours { margin: 4px 0 2px; }
-.mg-tc-w { overflow: hidden; padding-bottom: 12px; }
+.mg-tc-w { overflow: hidden; } /* its room above (gap) and below (12px, for the stack's shadow) are .mg-tc-room blocks inside, so the fold reaches 0 */
 .mg-tc-undo { overflow: hidden; }
 .mg-tc-undo > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 0 14px; }
 .mg-tc-undo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: #545454; }

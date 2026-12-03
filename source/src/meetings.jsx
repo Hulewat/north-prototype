@@ -171,11 +171,13 @@ function Mark({ t, done }) {
 // (done; hear it where it was said). Ticked, it says so and lets you take it back
 // tick a task, or take the tick back (a task tied to a goal's move makes that move, or undoes it)
 function toggleTask(t) { const done = isDone(t); if (LINK[t.k] && t.who === "seth" && ME() === "seth") { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); }
-const TC_EASE = [0.22, 1, 0.36, 1];
+const TC_EASE = [0.22, 1, 0.36, 1], FOLD = { duration: 0.42, delay: 0.22, ease: TC_EASE };
 // your open tasks from a meeting as cards. Marking one done lifts the card away. In the recap it lands, ticked, in the meeting's
 // Tasks list (the record, and the way to take it back); where there's no list (the phone's meeting row) a quiet line takes its
 // place for a few seconds ("Done: … Undo"). Desktop recap and the phone's meeting row share this
-export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true }) {
+// gap: the room above the stack. It lives inside the part that folds (not as the section's margin), so when the last card goes the
+// space goes with it instead of collapsing in one snap; taken back, the stack grows in with it
+export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true, gap = 0 }) {
   useSt(); const [gone, setGone] = useState([]), [top, setTop] = useState(null);
   useEffect(() => { if (!gone.length) return; const id = setTimeout(() => setGone([]), 6000); return () => clearTimeout(id); }, [gone]);
   const open = tasks.filter((t) => !isDone(t)), undo = tasks.filter((t) => gone.includes(t.k) && isDone(t));
@@ -186,7 +188,11 @@ export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true }
     <section className={className}>
       <AnimatePresence initial={false}>
         {front && (
-          <motion.div key="stack" className="mg-tc-w" exit={{ opacity: 0, height: 0, transition: { opacity: { duration: 0.24, delay: 0.16 }, height: { duration: 0.42, delay: 0.22, ease: TC_EASE } } }}>
+          <motion.div key="stack" className="mg-tc-w" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
+            transition={{ duration: 0.42, ease: TC_EASE }}
+            exit={{ opacity: 0, height: 0, transition: { opacity: { duration: 0.24, delay: 0.16 }, height: FOLD } }}>
+            {/* the room above and below the stack is content of the part that folds (padding on it would fold to the padding, not 0) */}
+            <div className="mg-tc-room" style={{ height: gap }} />
             <div className="mg-tc-stack" style={{ "--n": edges.length }}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div key={front.k} className="mg-tc-front" initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -200,6 +206,7 @@ export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true }
                     initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: TC_EASE }} onClick={() => setTop(rest[0].k)} />))}
               </AnimatePresence>
             </div>
+            <div className="mg-tc-room" style={{ height: 12 }} />
           </motion.div>)}
         {undo.map((t) => (
           <motion.div key={`u${t.k}`} className="mg-tc-undo" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.42, delay: 0.22, ease: TC_EASE }}>
@@ -391,7 +398,7 @@ function Recap({ m, wk, next, inCard }) {
         {/* the whole record, right under what it's the record of */}
         {w.tx && <button type="button" className="mg-mo-go mg-rc-tx" style={{ "--i": n++ }} onClick={() => openTx(null)}>Read the transcript{ARROW_R}</button>}
         {/* then what this meeting left on you, as a card, before the rest of the record */}
-        {mine.length > 0 && <YourTasks tasks={mine} w={w} i0={(n += mine.length) - mine.length} className="mg-yours" undo={false} />}
+        {mine.length > 0 && <YourTasks tasks={mine} w={w} i0={(n += mine.length) - mine.length} className="mg-yours" undo={false} gap={24} />}
         <LayoutGroup id={w.id}>
           <section className="mg-sec">
             <h3 style={{ "--i": n++ }}>Decided</h3>
