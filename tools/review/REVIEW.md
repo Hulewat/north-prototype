@@ -40,6 +40,7 @@ These come from Seth's own corrections. Each was a real miss that he had to find
 **Is it said once?**
 7. Is any name, count, status, date or step said twice in the same area? (A name beside a face. "Today · Lisa" under "Lisa needs
    your OK". "Step 5 of 6" under the step. "4 moving" above a list of four. "Needs you" under every row.)
+7b. Is there a heading over something that already says what it is ("Meetings · Today" over a calendar strip showing the month and today)? Cut it.
 8. Is there smaller secondary text that could be folded into the line above, or cut? Secondary text has to tell me something
    nothing else on the screen does. Details are added with intention, never to fill. If it's there to fill, it's a finding.
 

@@ -144,7 +144,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
         {/* no "jobs moving" here: Work shows what's in progress and you can ask; Your Day is your day (calls, meetings, tasks) */}
         {/* the day as a calendar: the week across the top (any day, any week), then that day's hours */}
         <section className="mhm-sec mwk-sec mday-calsec">
-          <header className="mhm-h"><h3>Meetings</h3><p>{day === 0 ? "Today" : day === 1 ? "Tomorrow" : day === -1 ? "Yesterday" : shown.label.split(",")[0]}</p></header>
+          {/* no "Meetings · Today" heading: the week strip under it already says the month and which day */}
           <WeekStrip sel={day} setSel={setDay} />
           <AnimatePresence mode="wait" initial={false}><motion.div key={day} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: EASE }}>
             <MCal d={shown} onOpen={(e) => setMeet(e)} /></motion.div></AnimatePresence>
