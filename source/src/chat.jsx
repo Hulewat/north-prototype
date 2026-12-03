@@ -2142,6 +2142,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   const [full, setFull] = useState(null); // { id, from } — the answer whose card is open full screen
   const back = useRef(null);
   const wasFloat = useRef(null); // the pop-out stepped into the dock for a full view; it goes back when that view closes
+  const fullFrom = useRef(null); // the docked chat grew into full screen to show a piece of work: stepping down goes back to the dock
   const backToFloat = (k) => { if (wasFloat.current === k) { wasFloat.current = null; if (stRef.current === "dock") open({ mode: "float" }); } };
   const openFull = (id, from) => { if (stRef.current === "float") { wasFloat.current = "full"; open({ mode: "dock" }); } setFull({ id, from, flat: stRef.current === "full" }); };
   const closeFull = () => { setFull(null); backToFloat("full"); const f = document.activeElement; if (f && f.closest && f.closest(".cc-x")) f.blur(); }; // called once the card has landed
@@ -2863,7 +2864,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     requestAnimationFrame(() => requestAnimationFrame(() => { const el = listRef.current; if (el) el.scrollTop = 0; }));
     return true;
   };
-  const toggleFull = () => (stRef.current === "full" ? open({ mode: "float" }) : shift("full"));
+  const toggleFull = () => { if (stRef.current !== "full") return shift("full"); const back = fullFrom.current; fullFrom.current = null; back === "dock" ? shift("dock") : open({ mode: "float" }); };
   // back to the conversation you came from (shown in the thread's header when there is one)
   const leaveJob = () => { const cur = jtRef.current; if (!cur) return; setJt(null); jtRef.current = null; const p = cur.prev;
     setChat(p.chat); setCont(p.cont); floatBox.current = null;
@@ -2874,8 +2875,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   // full screen from a job card: that job's window, full screen (the card becomes it)
   useEffect(() => { const f = (e) => { if (enterJobRef.current(e.detail.id)) setTimeout(() => shift("full"), 60); }; addEventListener("north:job-full", f); return () => removeEventListener("north:job-full", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const f = (e) => { const st = stRef.current, inChat = st === "float" || st === "full";
-      // opened from the docked chat: the work opens beside it, on the page, like an artifact; the conversation stays where it is
-      if (st === "dock") { setJobModal({ ids: [e.detail.id], i: 0, from: e.detail.from, beside: true, k: Date.now() }); return; }
+      // opened from the docked chat: the chat itself grows into full screen with the work at the top of its thread, the way a
+      // chart's ⤢ grows in the full chat. One window getting bigger, never a second window beside it or a pop-out
+      if (st === "dock") { if (enterJobRef.current(e.detail.id, { mode: "dock" })) { fullFrom.current = "dock"; setTimeout(() => shift("full"), 60); } return; }
       if (inChat && enterJobRef.current(e.detail.id)) return;
       setJobModal({ ids: [e.detail.id], i: 0, from: e.detail.from, beside: false, k: Date.now() }); };
     addEventListener("north:open-job", f); return () => removeEventListener("north:open-job", f); }, []);
@@ -3214,7 +3216,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         // …unless there's no conversation yet (a fresh one, still showing what you could ask): then there's nothing to keep, so it closes
         // the Ask North tab is a page: Esc lets go of the field, it never closes the page out from under you
         if (st === "full" && !jobModalRef.current && document.documentElement.classList.contains("ask-page")) { e.preventDefault(); document.activeElement && document.activeElement.blur && document.activeElement.blur(); return; }
-        if (st === "full" && !jobModalRef.current) { e.preventDefault(); if (document.querySelector(".chat-shell .chat-moving")) close(); else shift("float"); return; }
+        if (st === "full" && !jobModalRef.current) { e.preventDefault(); const back = fullFrom.current; fullFrom.current = null; if (document.querySelector(".chat-shell .chat-moving")) close(); else shift(back === "dock" ? "dock" : "float"); return; }
         if (isOpen(st)) { e.preventDefault(); document.activeElement && document.activeElement.blur && document.activeElement.blur(); return; }
       }
       // hold ⌥ to point — only while the page is in view (not over the centred field or full screen)
@@ -3903,7 +3905,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         onAsk={(q, d, at, jid) => { const id = jid || jobModal.ids[jobModal.i || 0];
           const r = document.querySelector(".jm-card")?.getBoundingClientRect(); // the card becomes the window, where it is
           enterJob(id, { rect: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null }); setTimeout(() => send(q, null), 240); }} />}</AnimatePresence>
-      <AnimatePresence>{jobNote && <JobNote key={jobNote.k} n={jobNote} M={M} onModal={(ids, i, from) => { seen(ids); endNote(true); setJobModal({ ids, i, from, beside: stRef.current === "dock", k: Date.now() }); }} onClose={() => endNote(true)} onAway={() => endNote(false)}
+      <AnimatePresence>{jobNote && <JobNote key={jobNote.k} n={jobNote} M={M} onModal={(ids, i, from) => { seen(ids); endNote(true);
+        if (stRef.current === "dock" && ids.length === 1) { if (enterJob(ids[0], { mode: "dock" })) { fullFrom.current = "dock"; setTimeout(() => shift("full"), 60); } return; } // same as above: the docked chat grows
+        setJobModal({ ids, i, from, k: Date.now() }); }} onClose={() => endNote(true)} onAway={() => endNote(false)}
         onHold={() => { clearTimeout(noteT.current); setJobNote((n) => (n && !n.opened ? { ...n, opened: true } : n)); }} onLetGo={() => { noteT.current = setTimeout(() => endNote(false), jobNote && jobNote.hover ? 500 : 2500); }} />}</AnimatePresence>
       {/* a confirmation for something done from the bubble after it stepped aside (a pin by name) */}
       <AnimatePresence>{toastMsg && !showing && <motion.div key={"p" + toastMsg} className="chat-toast is-page" initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={toMotion(M.chat.swap)}>✓ {toastMsg}</motion.div>}</AnimatePresence>
