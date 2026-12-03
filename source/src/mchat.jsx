@@ -62,7 +62,11 @@ const MenuIco = () => <svg width="22" height="22" viewBox="0 0 22 22" fill="none
 const Bars = ({ c = "#fff" }) => <svg width="18" height="18" viewBox="0 0 18 18" fill={c} aria-hidden="true"><rect x="2" y="7.5" width="1.6" height="3" rx=".8" /><rect x="5.2" y="5" width="1.6" height="8" rx=".8" /><rect x="8.4" y="3" width="1.6" height="12" rx=".8" /><rect x="11.6" y="5" width="1.6" height="8" rx=".8" /><rect x="14.8" y="7.5" width="1.6" height="3" rx=".8" /></svg>;
 
 // ------------------------------------------------------------------ shared chrome
-export const MenuBtn = ({ onClick, label = "Menu" }) => <button type="button" className="nmc-menu" aria-label={label} onClick={onClick}><MenuIco /></button>;
+// the header's corner: the menu, or, when you came here from another page (a question asked on the Dashboard, Your Day's
+// "jobs moving"), the way back to it, in the same quiet circle. The menu is still a swipe away
+const BackIco = () => <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>;
+export const BackBtn = ({ onClick, className = "nmc-menu", label = "Back" }) => <button type="button" className={className} aria-label={label} onClick={onClick}><BackIco /></button>;
+export const MenuBtn = ({ onClick, onBack, label = "Menu" }) => onBack ? <BackBtn onClick={onBack} /> : <button type="button" className="nmc-menu" aria-label={label} onClick={onClick}><MenuIco /></button>;
 
 // the Reply bar (Figma 38:217): white, 6px corners, a hairline; + on the right, the navy voice button that becomes Send.
 // Like desktop, the field grows as you write: line by line, upward (the bar is pinned to the bottom), to six lines, then it scrolls.
@@ -445,7 +449,7 @@ export function Full({ k, c, onAsk, onClose, from }) {
         </div>
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
           <i className="nmc-full-top" aria-hidden="true" />
-          <button type="button" className="nmc-x" aria-label="Close full screen" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
+          <BackBtn className="ndp-back" label="Back" onClick={onClose} />
           <ViewActs title={c.title} c={c} />
           <AskFoot about={f.short || c.title} onSend={(t) => { onClose(); onAsk({ text: t, about: c.title }); }} />
         </motion.div>
@@ -1065,8 +1069,9 @@ const plain = (q) => {
 // every chat this session, newest first, for the menu's Chats list; a chat is titled by its first question
 export const CHATS = { list: [], on: new Set() };
 const saveChat = (c) => { CHATS.list = [c, ...CHATS.list.filter((x) => x.id !== c.id)]; CHATS.on.forEach((f) => f()); };
-export function MChat({ seed, onMenu, onNew, framed, onOpenChat }) {
+export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   const [chat] = useState(() => (seed && seed.id && CHATS.list.find((c) => c.id === seed.id)) || (seed && seed.conv && CONVS[seed.conv] ? CONVS[seed.conv]() : null) || { id: "c" + Date.now().toString(36), title: null, msgs: [] });
+  CHATS.cur = chat.id; // the conversation on screen: a page you open from here can bring you back to it
   const [msgs, setMsgs] = useState(chat.msgs.filter((m) => !m.working)), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false), [full, setFull] = useState(null);
   const list = useRef(null);
   const thread = msgs.length > 0, [typing, setTyping] = useState(false); // in the field: the chat home steps aside for what you write
@@ -1285,7 +1290,7 @@ export function MChat({ seed, onMenu, onNew, framed, onOpenChat }) {
       {thread && <i className="nmc-band" aria-hidden="true" />}
       <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); onAskAny(q); }} />}</AnimatePresence>
       <WatchCtx.Provider value={W}><AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} topic={full.topic} from={full.from} onAsk={onAskAny} onClose={closeFull} />}</AnimatePresence></WatchCtx.Provider>
-      <header className="nmc-top"><MenuBtn onClick={onMenu} /><AnimatePresence mode="wait" initial={false}>{thread && <motion.b key={title || chat.title || "n"} className="nmc-title" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>{title || chat.title || "North"}</motion.b>}</AnimatePresence>
+      <header className="nmc-top"><MenuBtn onClick={onMenu} onBack={onBack} /><AnimatePresence mode="wait" initial={false}>{thread && <motion.b key={title || chat.title || "n"} className="nmc-title" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>{title || chat.title || "North"}</motion.b>}</AnimatePresence>
         <span className="nmc-top-r">{thread && onNew && <button type="button" className="nmc-new" aria-label="New chat" onClick={onNew}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 4.5 15H13a1.5 1.5 0 0 0 1.5-1.5V10" /><path d="M12.6 2.9a1.4 1.4 0 0 1 2 2L9 10.5l-2.6.6.6-2.6Z" /></svg></button>}</span></header>
       <AnimatePresence>{thread && down && <motion.button key="down" type="button" className="nmc-down" aria-label="Jump to the latest" initial={{ opacity: 0, y: 6, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: 0.9 }} transition={{ duration: 0.22, ease: EASE }} {...keep(toLatest)}>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 2.5v9M3 7.5l4 4 4-4" /></svg></motion.button>}</AnimatePresence>

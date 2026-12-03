@@ -109,7 +109,7 @@ const PLUS = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke=
 const LOOK = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round"><circle cx="7" cy="7" r="4.6" /><path d="m10.5 10.5 3 3" /></svg>;
 const MAKE_L = { Doc: "Write a doc", Deck: "Make a deck", Task: "Ask an agent" };
 
-export function MWork({ onMenu, onAsk, onDraft }) {
+export function MWork({ onMenu, onBack, onAsk, onDraft }) {
   const who = useWho(), me = who === "sam" ? "sam" : "seth";
   const [T, setT] = useState(() => talk.get()); useEffect(() => talk.sub(setT), []);
   const gs = useGoals();
@@ -185,7 +185,7 @@ export function MWork({ onMenu, onAsk, onDraft }) {
         {/* both layers stay put, one over the other: the search field is always there, so the tap on the glass focuses it at once
             (iOS only brings the keyboard up for a focus made inside the tap) and the bar hands over to it in one move */}
         <motion.div className="mwk-bar" initial={false} animate={finding ? { opacity: 0, y: -4 } : { opacity: 1, y: 0 }} transition={{ duration: finding ? 0.14 : 0.26, ease: EASE }} style={{ pointerEvents: finding ? "none" : "auto" }} aria-hidden={finding}>
-          <MenuBtn onClick={onMenu} />
+          <MenuBtn onClick={onMenu} onBack={onBack} />
           <span className="mwk-ttw"><AnimatePresence initial={false}>{small && <motion.b key="t" className="mwk-tt" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.26, ease: EASE }}>Work</motion.b>}</AnimatePresence></span>
           <span className="mwk-acts">
             <button type="button" className="mwk-ib" aria-label="Search work" onClick={find}>{LOOK}</button>

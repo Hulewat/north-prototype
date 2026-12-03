@@ -366,8 +366,11 @@ const EXPAND = "M8.5 2.5h3v3M5.5 11.5h-3v-3M11.5 2.5 8 6M2.5 11.5 6 8", SHRINK =
 // the top of an open file: who made it and what it is, then full view and close
 function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, onBack }) {
   const bf = back && FILE_OF(back);
+  // on the phone a file is a page you went into: the way out is Back, top left, where every phone page keeps it (the × goes)
+  const phone = typeof document !== "undefined" && document.documentElement.classList.contains("is-mobile") && !side;
   return (
-    <header className="fm-h">
+    <header className={`fm-h${phone ? " is-phone" : ""}`}>
+      {phone && <button type="button" className="fm-mback" aria-label={bf ? `Back to ${bf.t}` : "Back"} onClick={bf ? onBack : onClose}><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--navy)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>}
       {/* an account needs no "who · kind · status" line over its name; the panel under it says what it is. Opened from
           inside another file, the eyebrow starts with the way back to it */}
       <div><p className="fm-eye">{bf && <><button type="button" className="fm-back" onClick={onBack}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg>{bf.t}</button><i className="fm-sep" aria-hidden="true" /></>}{f.kind === "Account" ? "Account" : <>{by}{f.kind ? ` · ${f.kind}` : ""}{f.n ? ` · ${f.n} slides` : ""}{f.st ? ` · ${f.st}` : ""}</>}</p><h2>{f.t}</h2>
@@ -377,7 +380,7 @@ function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, 
         {onComment && <button type="button" className="ibtn fx-i" aria-label="Comment" title="Comment (C)" onClick={onComment}>{I("M2.5 3.5h9v6h-5l-2.5 2v-2h-1.5z")}</button>}
         <button type="button" className="ibtn fx-i" aria-label={full ? "Exit full view" : "Full view"} title={full ? "Exit full view (F)" : "Full view (F)"} onClick={() => setFull(!full)}>{I(full ? SHRINK : EXPAND)}</button>
         {side ? <button type="button" className="ibtn fx-i" aria-label="Collapse panel" title="Collapse (Esc)" onClick={onClose}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--navy)" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1.75" y="2.25" width="10.5" height="9.5" rx="2" /><path d="M6.5 2.5v9M8.75 5.5 10.25 7l-1.5 1.5" /></svg></button>
-          : <button type="button" className="ibtn fx-i" aria-label="Close" title="Close (Esc)" onClick={onClose}>{I(CLOSE)}</button>}
+          : !phone && <button type="button" className="ibtn fx-i" aria-label="Close" title="Close (Esc)" onClick={onClose}>{I(CLOSE)}</button>}
         {extra && <><i className="fm-sep" aria-hidden="true" />{extra}</>}
       </div>
     </header>
@@ -394,6 +397,7 @@ function useDocKeys(full, setFull, onClose, cm, setCm, escClose) {
 }
 // K on an open file: comment on the spot you click. The note pins there (your face, your words) and goes to the people
 // working on it, in the conversation the file came from, or a new one with whoever made it. A deck's notes stay on their slide.
+const onPhone = () => typeof document !== "undefined" && document.documentElement.classList.contains("is-mobile");
 const PINS = {}; // file key → [{ x, y, slide, t, by }]; lives for the session
 // a comment pinned from outside the file (a routine's first pass): it shows the next time the file is open
 export const addPin = (k, slide, t, by = "sam") => { const n = (PINS[k] || []).filter((p) => p.slide === slide).length; PINS[k] = [...(PINS[k] || []), { x: 0.6, y: 110 + n * 56, slide, t, by }]; };
@@ -402,7 +406,7 @@ export function SlideThumb({ k, i }) { const d = FILE_OF(k), s = d && d.slides &
 function Comments({ f, at, cm, setCm, by, children }) {
   const wrap = useRef(null), [, setPins] = useState(0), pins = PINS[f.k] || [], [draft, setDraft] = useState(""), inp = useRef(null);
   const here = pins.filter((p) => p.slide === (f.slides ? at : null));
-  const place = (e) => { if (!cm || !cm.pick) return; const r = wrap.current.getBoundingClientRect(); e.preventDefault(); e.stopPropagation();
+  const place = (e) => { if (!cm || !cm.pick || e.target.closest(".cm-hint")) return; /* the hint's Cancel isn't a spot to comment on */ const r = wrap.current.getBoundingClientRect(); e.preventDefault(); e.stopPropagation();
     setCm({ x: (e.clientX - r.left) / r.width, y: e.clientY - r.top }); setDraft(""); setTimeout(() => inp.current && inp.current.focus(), 30); };
   const send = (e) => { e.preventDefault(); const t = draft.trim(); if (!t || !cm || cm.pick) return;
     const p = { x: cm.x, y: cm.y, slide: f.slides ? at : null, t }; PINS[f.k] = [...(PINS[f.k] || []), p]; setPins((v) => v + 1); setCm(null);
@@ -416,7 +420,10 @@ function Comments({ f, at, cm, setCm, by, children }) {
         <motion.form key="d" className="cm-draft" style={{ left: `${cm.x * 100}%`, top: cm.y }} onSubmit={send} initial={{ opacity: 0, scale: 0.96, y: 4 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ type: "spring", visualDuration: 0.25, bounce: 0.15 }}>
           <Face k="sam" size={24} /><input ref={inp} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={f.chat ? "Comment for everyone on this…" : `Comment for ${by}…`} aria-label="Comment" />
         </motion.form>)}</AnimatePresence>
-      <AnimatePresence>{cm && cm.pick && <motion.p key="h" className="cm-hint" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>Click where you want to comment · Esc to cancel</motion.p>}</AnimatePresence>
+      {/* a phone has no Esc and no click: it says Tap, and Cancel is a tap too */}
+      <AnimatePresence>{cm && cm.pick && <motion.p key="h" className="cm-hint" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{onPhone()
+        ? <>Tap where you want to comment · <button type="button" className="cm-hint-x" onClick={(e) => { e.stopPropagation(); setCm(null); }}>Cancel</button></>
+        : "Click where you want to comment · Esc to cancel"}</motion.p>}</AnimatePresence>
     </div>
   );
 }

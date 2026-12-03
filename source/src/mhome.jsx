@@ -3,7 +3,7 @@
 // what needs you (the decisions stack), ARR movement, the four key numbers, your Q4 goals. The North button asks.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
-import { Calls, Full, ArrBars, DECISIONS, MenuBtn, AskFoot, ViewActs, usePlay, DecisionPage, pickFiles } from "./mchat.jsx";
+import { Calls, Full, ArrBars, DECISIONS, MenuBtn, BackBtn, AskFoot, ViewActs, usePlay, DecisionPage, pickFiles } from "./mchat.jsx";
 import { DocArt } from "./covers.jsx";
 import { MotionEditable } from "./medit.jsx";
 import { T } from "./mtune.js";
@@ -190,7 +190,7 @@ function Detail({ d, onClose, onAsk, onDecision }) {
         </div>
         <motion.div {...chrome}>
           <i className="nmc-full-top" aria-hidden="true" />
-          <button type="button" className="nmc-x" aria-label="Close" onClick={onClose}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
+          <BackBtn className="ndp-back" label="Back" onClick={onClose} />
           <ViewActs title={kind === "board" ? x.name : title} />
           <AskFoot about={kind === "board" ? x.name : title} 
             onSend={(t) => { onClose(); onAsk({ text: t, about: kind === "board" ? x.name : title, reply: replyFor(t) }); }} />
@@ -233,7 +233,7 @@ function Goal({ g, onOpen, i }) {
     </motion.button>);
 }
 
-export function MHome({ onAsk, onDecision, onMenu, onNorth }) {
+export function MHome({ onAsk, onDecision, onMenu, onBack, onNorth }) {
   const [dec, setDec] = useState(null); // a decision opened out of its card
   const [full, setFull] = useState(null), cardRef = useRef(null), [det, setDet] = useState(null);
   // the name and number to carry: a key number's, a goal's (a board tile opens with its own heading instead)
@@ -269,7 +269,7 @@ export function MHome({ onAsk, onDecision, onMenu, onNorth }) {
         </section>
       </div>
       <i className="mhm-band" aria-hidden="true" />
-      <header className="nmc-top mhm-top"><MenuBtn onClick={onMenu} /><span /><span /></header>
+      <header className="nmc-top mhm-top"><MenuBtn onClick={onMenu} onBack={onBack} /><span /><span /></header>
       <NorthAsk onAsk={onAsk} />
       <AnimatePresence>{det && <Detail key="det" d={det} onClose={() => setDet(null)} onAsk={onAsk} onDecision={(k) => setDec({ k, from: null })} />}</AnimatePresence>
       <AnimatePresence>{dec && <DecisionPage key="dec" k={dec.k} from={dec.from} onClose={() => setDec(null)} onAsk={(q) => { setDec(null); onAsk(q); }} />}</AnimatePresence>

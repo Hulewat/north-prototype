@@ -92,10 +92,24 @@ export function MobileApp({ framed }) {
   const show = () => { clearTimeout(leaveT.current); setLeaving(false); setMenu(true); animate(p, 1, { duration: T.menuIn, ease: [0.32, 0.72, 0, 1] }); };
   const hide = () => { setLeaving(true); clearTimeout(leaveT.current);
     leaveT.current = setTimeout(() => animate(p, 0, { duration: T.menuOut, ease: [0.32, 0.72, 0, 1], onComplete: () => { setMenu(false); setLeaving(false); } }), 140); };
-  const open = (s) => { setSeed(s); setN((v) => v + 1); setView("chat"); hide(); };
-  const home = () => { setView("home"); hide(); };
-  const page = (v) => { setView(v); hide(); }; // a page of its own (Work, Agents, Company Health)
-  useEffect(() => { const f = (e) => page(e.detail); addEventListener("north-m:page", f); return () => removeEventListener("north-m:page", f); }, []); // a toast's "Open" (a file you added → Work)
+  // where you've been: going deeper from a page (asking from the Dashboard, Your Day's "jobs moving", a toast's Open) remembers
+  // the page you left, and that view's header shows Back in place of the menu. The phone's own back (the gesture, Android's
+  // button) does the same. The menu is the top level: going somewhere from it starts fresh
+  const [hist, setHist] = useState([]), histR = useRef([]), viewR = useRef(view); viewR.current = view;
+  const setH = (h) => { histR.current = h; setHist(h); };
+  const deeper = () => { const here = { view: viewR.current, chat: viewR.current === "chat" ? CHATS.cur : null };
+    setH([...histR.current, here].slice(-8)); if (!framed) try { history.pushState({ northM: histR.current.length }, ""); } catch (e) {} };
+  const pop = () => { const h = histR.current; if (!h.length) return; const t = h[h.length - 1]; setH(h.slice(0, -1));
+    if (t.view === "chat") { setSeed(t.chat && CHATS.list.some((c) => c.id === t.chat) ? { id: t.chat } : {}); setN((v) => v + 1); } setView(t.view); };
+  const goBack = () => { if (!framed && history.state && history.state.northM) history.back(); else pop(); };
+  useEffect(() => { if (framed) return; const f = () => pop(); addEventListener("popstate", f); return () => removeEventListener("popstate", f); }, [framed]);
+  const open = (s) => { setH([]); setSeed(s); setN((v) => v + 1); setView("chat"); hide(); }; // from the menu
+  const home = () => { setH([]); setView("home"); hide(); };
+  const page = (v) => { setH([]); setView(v); hide(); }; // a page of its own (Work, Agents, Company Health)
+  const openIn = (s) => { deeper(); setSeed(s); setN((v) => v + 1); setView("chat"); }; // asked from a page: the chat can take you back
+  const pageIn = (v) => { if (v === viewR.current) return; deeper(); setView(v); };
+  const onBack = hist.length ? goBack : null;
+  useEffect(() => { const f = (e) => pageIn(e.detail); addEventListener("north-m:page", f); return () => removeEventListener("north-m:page", f); }, []); // a toast's "Open" (a file you added → Work)
   // the page is in the address, so widening the window to desktop lands on the same page (and back)
   useEffect(() => { if (framed) return; const want = view === "work" ? "#work" : view === "day" ? "#your-day" : view === "home" ? "#dashboard" : ""; if ((location.hash || "") === want) return;
     try { history.replaceState(history.state, "", want || location.pathname + location.search); } catch (e) {} }, [view, framed]);
@@ -118,15 +132,15 @@ export function MobileApp({ framed }) {
         <AnimatePresence initial={false} mode="popLayout">
           {view === "day"
             ? <motion.div key="day" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-                <MDay onMenu={show} onAsk={(q) => open(typeof q === "string" ? { text: q } : q)} onPage={page} /></motion.div>
+                <MDay onMenu={show} onBack={onBack} onAsk={(q) => openIn(typeof q === "string" ? { text: q } : q)} onPage={pageIn} /></motion.div>
             : view === "work"
             ? <motion.div key="work" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-                <MWork onMenu={show} onAsk={(q) => open(typeof q === "string" ? { text: q } : q)} onDraft={(t) => open({ draft: t })} /></motion.div>
+                <MWork onMenu={show} onBack={onBack} onAsk={(q) => openIn(typeof q === "string" ? { text: q } : q)} onDraft={(t) => openIn({ draft: t })} /></motion.div>
             : view === "home"
             ? <motion.div key={"home" + replay} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-                <MHome onMenu={show} onAsk={(q) => open(typeof q === "string" ? { text: q } : q)} onDecision={(k) => open({ dec: k })} onNorth={() => open({})} /></motion.div>
+                <MHome onMenu={show} onBack={onBack} onAsk={(q) => openIn(typeof q === "string" ? { text: q } : q)} onDecision={(k) => openIn({ dec: k })} onNorth={() => openIn({})} /></motion.div>
             : <motion.div key={"c" + n} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-                <MChat seed={seed} framed={framed} onMenu={show} onNew={() => open({})} onOpenChat={(k) => open({ conv: k })} /></motion.div>}
+                <MChat seed={seed} framed={framed} onMenu={show} onBack={onBack} onNew={() => { setSeed({}); setN((v) => v + 1); }} onOpenChat={(k) => openIn({ conv: k })} /></motion.div>}
         </AnimatePresence>
       </motion.div>
       {/* one place for every toast (under the header, out of the thumb's way), and the share sheet any card can open */}

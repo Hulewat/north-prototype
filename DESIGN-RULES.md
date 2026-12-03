@@ -6,7 +6,7 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 
 ## Check as
 - **Who:** Beyonce only. Sam's seat is out of scope.
-- **Viewports:** 1440×900 and 1280×800. Phone is parked; don't check or change it unless asked.
+- **Viewports:** 1440×900 and 1280×800 on desktop; an iPhone 15 (393 wide) for the phone. Check the phone whenever a change touches it.
 
 ## Build and verify
 - **Build:** `cd source && node build.mjs && cp dist/north-home.html ../index.html`
@@ -36,6 +36,11 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - Text actions in navy (like "Move Sam back") are often preferred to buttons. Buttons are fine where they fit.
 - The tuning panel is hidden on load and in shared links. It opens with **D**.
 - Check motion frames at 0, 100 and 300ms, and when settled.
+
+## Phone
+- **Back.** Anything you go into from a page (a question asked from the Dashboard, "jobs moving", a toast's Open) shows Back in the top-left circle, where the menu sits (x22, y15). It returns to the page you came from, and so does the phone's own back gesture. Top-level places reached from the menu show the menu.
+- **One way out.** Every full-screen view (a tile's detail, a full chart, a decision, a file) closes with Back, top left. Its tools sit top right, centred on the same line.
+- **Phone words.** Say Tap, not Click. Never tell a phone user to press Esc; give a Cancel they can tap.
 
 ## Overrides
 None.

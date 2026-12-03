@@ -35,7 +35,7 @@ function Meeting({ e, i, next, open, onOpen }) {
     </motion.li>);
 }
 
-export function MDay({ onMenu, onAsk, onPage }) {
+export function MDay({ onMenu, onBack, onAsk, onPage }) {
   const who = useWho(), name = NAME[who] || "there";
   useTick(true);
   const [dec, setDec] = useState(null), [openM, setOpenM] = useState(null);
@@ -70,7 +70,7 @@ export function MDay({ onMenu, onAsk, onPage }) {
         </section>)}
       </div>
       <i className="mhm-band" aria-hidden="true" />
-      <header className="nmc-top mhm-top mwk-top"><div className="mwk-bar"><MenuBtn onClick={onMenu} />
+      <header className="nmc-top mhm-top mwk-top"><div className="mwk-bar"><MenuBtn onClick={onMenu} onBack={onBack} />
         <span className="mwk-ttw"><AnimatePresence initial={false}>{small && <motion.b key="t" className="mwk-tt" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.26, ease: EASE }}>Your Day</motion.b>}</AnimatePresence></span><span /></div></header>
       <NorthAsk onAsk={onAsk} />
       <AnimatePresence>{dec && <DecisionPage key="dec" k={dec.k} from={dec.from} onClose={() => setDec(null)} onAsk={(q) => { setDec(null); onAsk(q); }} />}</AnimatePresence>
