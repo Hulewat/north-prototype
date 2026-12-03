@@ -116,7 +116,10 @@ export function MobileApp({ framed }) {
   // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
   const W = () => (root.current ? root.current.offsetWidth - 52 : 341);
   const down = (e) => { if (!root.current || !root.current.contains(e.target) || e.target.closest('[class*="dialkit"], .tune-ui')) return; // the panel isn't the phone
-    if (e.target.closest(".nmc-dcard, .mh-front, .nmc-trend, .nmc-ticks, .nmc-ring, .nmc-arr, .nmc-bar, .nmc-full, .mm-page")) return;
+    if (e.target.closest(".nmc-dcard, .mh-front, .nmc-trend, .nmc-ticks, .nmc-ring, .nmc-arr, .nmc-bar, .nmc-full, .mm-page, .mday-wk, .mmt, .msheet, .mg-tc")) return;
+    // anything that scrolls sideways (Work's tabs, the board, a wide table) keeps the swipe: scrolling it back to the start
+    // must never pull the menu in
+    for (let a = e.target; a && a !== root.current; a = a.parentElement) { const ox = getComputedStyle(a).overflowX; if ((ox === "auto" || ox === "scroll") && a.scrollWidth > a.clientWidth + 1) return; }
     g.current = { x: e.clientX, y: e.clientY, p0: p.get(), on: false, id: e.pointerId, t: e.timeStamp, lx: e.clientX }; };
   const move = (e) => { const G = g.current; if (!G || e.pointerId !== G.id) return; const dx = e.clientX - G.x, dy = e.clientY - G.y;
     if (!G.on) { if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.4) { if (Math.abs(dy) > 12) g.current = null; return; }

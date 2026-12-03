@@ -55,6 +55,7 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - **Cards are overviews.** A card says enough to act; tapping it opens the whole thing (what was said, the work being done on it, what's been added, the moves).
 - **Built for the phone, never squeezed.** A phone screen is designed for the phone (big page title, plain lists on hairlines, 16px body, full-width lines), not a desktop component shrunk to fit. If a desktop part needs side columns, chips or hover, the phone gets its own version.
 - **Sheets are a phone's sheets.** The page behind steps back the way it does for the menu (smaller, softly blurred, corners rounding) under the menu's light glass scrim. The sheet: grabber, × in the top-left circle, a centred title, items as tiles, swipe down to close.
+- **Sideways scrolling wins.** The swipe that brings in the menu never starts on something that scrolls or swipes sideways (tabs, the board, wide tables, the week strip, meeting and task cards), or on a page you went into (it has Back).
 - **Menus open from their trigger.** On the phone a menu never opens toward an edge that cuts it off.
 - **Phone words.** Say Tap, not Click. Never tell a phone user to press Esc; give a Cancel they can tap.
 
