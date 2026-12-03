@@ -181,10 +181,10 @@ function Detail({ d, onClose, onAsk, onDecision }) {
             {(foot || end) && <motion.p className="mhd-foot" variants={ITEM} transition={tContentT}><span>{foot}</span><b>{end}</b></motion.p>}
             {parts && <dl className="mhd-parts">{parts.map(([l, v, tone]) => <motion.div key={l} variants={ITEM} transition={tContentT}><dt>{l}</dt>
               <dd className={tone ? `is-${tone}` : ""}>{tone === "dots" ? <i className="mhd-dots" aria-label={`${v[0]} of ${v[0] + v[1] + v[2]} drafted`}>{[...Array(v[0]).fill("d"), ...Array(v[1]).fill("n"), ...Array(v[2]).fill("o")].map((q, i) => <b key={i} className={`is-${q}`} />)}</i> : v}</dd></motion.div>)}</dl>}
-            {list[1].length > 0 && <section className="nmc-tbl mhd-list">{list[0] && <motion.h5 variants={ITEM} transition={tContentT}>{list[0]}</motion.h5>}
+            {list[1].length > 0 && <section className="nmc-tbl mhd-list">{list[0] && <motion.h5 variants={ITEM} transition={tContentT}>{list[0]}{(() => { const n = list[1].filter((it) => it.dec).length; return n ? ` · ${n} need${n === 1 ? "s" : ""} you` : ""; })()}</motion.h5>}
               {list[1].map((it) => <motion.button type="button" key={it.k} variants={ITEM} transition={tContentT} onClick={() => { onClose(); it.dec ? onDecision(it.dec) : onAsk(`${title} · ${it.t}`); }}>
                 {it.who && <span className="mhd-face">{PHOTOS[it.who] ? <img src={PHOTOS[it.who]} alt="" /> : <i>{(it.who || "?")[0].toUpperCase()}</i>}</span>}
-                <span><b>{it.t}</b><small className={it.dec ? "is-need" : ""}>{it.s}</small></span>{it.v && <em style={{ color: it.col && it.col !== "#093555" ? it.col : NAVY }}>{it.v}</em>}</motion.button>)}
+                <span><b>{it.t}</b>{/* "Needs you" is said once, in the heading: not under every row */}{!(it.dec && /^needs you$/i.test(it.s || "")) && it.s && <small className={it.dec ? "is-need" : ""}>{it.s}</small>}</span>{it.v && <em style={{ color: it.col && it.col !== "#093555" ? it.col : NAVY }}>{it.v}</em>}</motion.button>)}
             </section>}
           </motion.div>
         </div>

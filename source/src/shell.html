@@ -7831,6 +7831,19 @@ button.mmt-row:active { opacity: .6; }
 .mx .pk-pr b { color: var(--teal) !important; font-variant-numeric: normal !important; }
 /* every phone card has the grain North's cards have on desktop: the tray is a surface, not a flat grey */
 .msheet-top { padding-top: 10px; }
+/* ---- round 9 (Dec 3): a call is two buttons, the one action or Not now (a snooze that says when it comes back and what
+   brings it back sooner). On the page they sit above the ask bar, the action navy, Not now on the tray */
+.ndp-go { display: flex !important; gap: 10px !important; padding: 0 !important; justify-content: stretch !important; }
+.ndp-b, .ndp-b.is-rec, .ndp-b.is-snooze { flex: 1 1 0 !important; height: 44px !important; padding: 0 14px !important; border-radius: 6px !important; font-size: 15px !important; font-weight: 500 !important; box-shadow: none !important; }
+.ndp-b.is-rec { background: var(--navy) !important; color: #fff !important; }
+.ndp-b.is-snooze { flex: 0 0 auto !important; background: var(--noise) 0 0 / 160px 160px repeat, var(--well) !important; background-blend-mode: soft-light, normal !important; color: var(--navy) !important; padding: 0 22px !important; }
+.ndp-later { display: none !important; }
+/* the call card's move is the navy button, Not now beside it at the far end */
+.nmc-dcard-f button.is-go { height: 32px; padding: 0 14px; border-radius: 4px; background: var(--navy); color: #fff; font-size: 13px; line-height: 16px; font-weight: 500; }
+/* room to scroll: the last thing on a page clears the floating North button with space to spare */
+.mx .mhm-s { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px) !important; }
+.mx .nmc-did > i { display: none; } /* a snoozed call: the line itself, from the page edge, Undo at the end; no hanging dash */
+.mx .nmc-did { align-items: flex-start; } .mx .nmc-did > span { flex: 1; min-width: 0; } .mx .nmc-did .nmc-link { flex: none; }
 /* Seth: dividers run the full width of the screen, edge to edge, never stopping at the words */
 .mx .mwk-r + .mwk-r::before { left: -20px !important; right: -20px !important; }
 html.is-mobile .doc-kv { width: calc(100% + 40px) !important; max-width: none !important; margin-left: -20px !important; margin-right: -20px !important; }
@@ -7844,7 +7857,7 @@ html.is-mobile .doc-kv tr { padding: 10px 20px !important; }
 /* a phone has no hover: a goal's name isn't underlined like a link to hover */
 .mhm-goal-l { text-decoration: none !important; }
 /* a full view's Back and tools sit on a paper band: what scrolls never shows through under them */
-.nmc-full-top { height: 92px !important; background: linear-gradient(180deg, var(--paper) 72px, rgba(254,251,249,0)) !important; }
+.nmc-full-top { height: 74px !important; background: linear-gradient(180deg, var(--paper) 62px, rgba(254,251,249,0)) !important; } /* solid to just under Back (it ends at 59), clear of the first line (76) */
 /* a detail's list says the whole thing: two lines, never cut off */
 .mhd-list button { height: auto !important; min-height: 58px; padding-top: 12px !important; padding-bottom: 12px !important; }
 .mhd-list button b { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden !important; }

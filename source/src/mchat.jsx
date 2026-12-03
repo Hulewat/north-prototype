@@ -4,7 +4,7 @@
 // The card is the phone's own build of the desktop chart: a grey shell (#ededed, 8px corners) holding the paper surface
 // (7px corners) inset 1px, so the surface's rounded bottom sits over the footer; the footer has the stacked inner shadows.
 // Every chart answers your thumb: press and drag to read any day or tick, let go on it and "Ask ›" hands that reading to North.
-import { dayAgenda } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
@@ -470,6 +470,11 @@ const PFace = ({ id, size = 22 }) => PHOTOS[id] ? <img className="nmc-pf" src={P
   : AGENTS[id] ? <AgentFace ag={id} size={size} /> : <span className="nmc-pf is-i" style={{ width: size, height: size, fontSize: size * 0.48, background: PCOL[id] || NAVY }}>{(PNAME[id] || id)[0]}</span>;
 const nameOf = (id) => PNAME[id] || (AGENTS[id] || {}).n || id;
 const DONE = { did: {}, aside: {}, on: new Set() }; // what you've decided, across the thread
+// Not now is a snooze, never a dismissal: the call goes away for two hours and comes back then, or sooner if what it's about moves
+const SNOOZE_MIN = 120, BACK_IF = { outbound: "Outbound drops under 20% of pace", hire: "Paul asks for the plan", bline: "Brightline cuts more seats", onboard: "Jordan or Caleb adds to it" };
+const clock = (min) => { const h = Math.floor(min / 60) % 24, mm = min % 60; return `${h % 12 || 12}:${String(mm).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
+export const snoozeLine = (k) => `Back at ${clock(NOW_MIN + SNOOZE_MIN)}${BACK_IF[k] ? `, or sooner if ${BACK_IF[k]}` : ""}`;
+const snooze = (k) => { DONE.aside[k] = true; DONE.on.forEach((f) => f()); };
 const decided = (k, how) => { if (!DONE[how][k]) DONE[how][k] = true; DONE.on.forEach((f) => f()); };
 // how many calls are still waiting on you (Your Day's title counts them)
 export const useCallsLeft = () => { useDone(); return DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]).length; };
@@ -498,7 +503,7 @@ export function Calls({ onOpen }) {
       <AnimatePresence initial={false}>{settled.map((m) => (
         <motion.p key={m.k} className="nmc-did" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.3, ease: EASE }}>
           {done.did[m.k] ? <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg> : <i />}
-          <span>{done.did[m.k] ? done.did[m.k] === true ? m.opts[0].done : done.did[m.k] : `Set aside: ${m.t}`}</span>{!done.did[m.k] && <button type="button" className="nmc-link" onClick={() => { delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); }}>Undo</button>}</motion.p>))}
+          <span>{done.did[m.k] ? done.did[m.k] === true ? m.opts[0].done : done.did[m.k] : `Snoozed: ${m.t}. ${snoozeLine(m.k)}.`}</span>{!done.did[m.k] && <button type="button" className="nmc-link" onClick={() => { delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); }}>Undo</button>}</motion.p>))}
       </AnimatePresence>
       {left.length > 0 && <div className="nmc-stack" style={{ paddingBottom: Math.min(2, left.length - 1) * 7 }}>
         <AnimatePresence initial={false} mode="popLayout">{left.slice(0, 3).map((m, i) => (
@@ -509,7 +514,7 @@ export function Calls({ onOpen }) {
             <div className="nmc-dcard-s" onClick={(e) => { if (i === 0 && !dragged.current) onOpen(m, e.currentTarget.closest(".nmc-dcard")); }}>
               <PFace id={m.who} /><span><b>{m.t}</b><small>{m.stake.replace(/ \(sample\)/, "")}</small></span></div>
             <div className="nmc-dcard-f">
-              <button type="button" tabIndex={i ? -1 : 0} onClick={() => { if (!i) decided(m.k, "did"); }}>{m.opts[0].btn}</button>
+              <button type="button" className="is-go" tabIndex={i ? -1 : 0} onClick={() => { if (!i) decided(m.k, "did"); }}>{m.opts[0].btn}</button>
               <button type="button" className="is-quiet" tabIndex={i ? -1 : 0} onClick={() => { if (!i) decided(m.k, "aside"); }}>Not now</button>
             </div>
           </motion.div>))}</AnimatePresence>
@@ -588,7 +593,7 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
             <AnimatePresence initial={false}>
               {(chosen || aside) && <motion.section key="done" className="ndp-done" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={tCD}>
                 <p className="ndp-done-h">{chosen ? <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg> : <i />}
-                  <span>{chosen ? `${oc.btn}. ${chosen === true ? `${nameOf(oc.to)} has it` : chosen}.` : "Set aside for later. It’ll come back tomorrow."}</span><button type="button" className="nmc-link" onClick={undo}>Undo</button></p>
+                  <span>{chosen ? `${oc.btn}. ${chosen === true ? `${nameOf(oc.to)} has it` : chosen}.` : `Snoozed. ${snoozeLine(m.k)}.`}</span><button type="button" className="nmc-link" onClick={undo}>Undo</button></p>
                 {chosen && <><h5>What happens next</h5><ul className="ndp-steps">{(oc.steps || []).map(([who, t], i) => <motion.li key={i} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ ...tCD, delay: 0.1 + i * 0.08 }}><PFace id={who} size={22} /><span>{t}</span></motion.li>)}</ul></>}
               </motion.section>}
             </AnimatePresence>
@@ -597,10 +602,11 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
           <i className="nmc-full-top" aria-hidden="true" />
           <button type="button" className="ndp-back" aria-label="Back" onClick={onClose}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M10 3 5 8l5 5" /></svg></button>
-          <AnimatePresence>{!chosen && !aside && <motion.button key="later" type="button" className="ndp-later" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} onClick={() => { DONE.aside[m.k] = true; DONE.on.forEach((f) => f()); }}>Not now</motion.button>}</AnimatePresence>
           <AskFoot about={m.t} placeholder={`Ask ${nameOf(m.who)} or North about this`}
             top={<AnimatePresence initial={false}>{!chosen && !aside && <motion.div key="go" className="ndp-go" exit={{ opacity: 0, height: 0, marginBottom: 0, transition: { duration: 0.2, ease: EASE } }}>
-              {[...m.opts].sort((a, b) => (b.rec ? 1 : 0) - (a.rec ? 1 : 0)).map((x) => <motion.button key={x.k} type="button" className={`ndp-b${x.rec ? " is-rec" : ""}`} whileTap={{ scale: 0.98 }} onClick={() => pick(x)}>{x.btn}</motion.button>)}
+              {/* the one action, or Not now (a snooze with a rule to come back): two buttons, nothing else */}
+              <motion.button type="button" className="ndp-b is-rec" whileTap={{ scale: 0.98 }} onClick={() => pick(rec || m.opts[0])}>{(rec || m.opts[0]).btn}</motion.button>
+              <motion.button type="button" className="ndp-b is-snooze" whileTap={{ scale: 0.98 }} onClick={() => snooze(m.k)}>Not now</motion.button>
             </motion.div>}</AnimatePresence>}
             onSend={(t) => { onClose(); onAsk({ text: t, about: m.t, reply: `${m.sit} ${rec ? `${nameOf(m.who)} recommends: ${rec.l.charAt(0).toLowerCase() + rec.l.slice(1)}. ${rec.d}` : ""}` }); }} />
         </motion.div>
