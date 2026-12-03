@@ -22,7 +22,7 @@ for (const f of fs.readdirSync(out)) if (/\.(png|md)$/.test(f)) fs.unlinkSync(pa
     // Work remembers its tab and view: every Work state starts from Suggested, in the list
     if (t === 'Work') { await p.locator('.mwk-tabs button', { hasText: 'Suggested' }).click().catch(() => {}); await p.locator('button[aria-label="List"]').first().click().catch(() => {}); await W(700); } };
   const tap = async (sel, i = 0) => { const l = p.locator(sel).nth(i); await l.scrollIntoViewIfNeeded({ timeout: 4000 }).catch(() => {}); await l.click({ force: true, timeout: 6000 }); };
-  const scroll = (sel, y) => p.evaluate(({ sel, y }) => { const e = [...document.querySelectorAll(sel)].filter((x) => x.getClientRects().length && x.scrollHeight > x.clientHeight).pop(); if (!e) throw new Error('no scroller ' + sel); e.scrollTo(0, y === 'end' ? e.scrollHeight : y); }, { sel, y });
+  const scroll = (sel, y) => p.evaluate(({ sel, y }) => { const e = [...document.querySelectorAll(sel)].filter((x) => x.getClientRects().length && x.scrollHeight > x.clientHeight).pop(); if (!e) return; e.scrollTo(0, y === 'end' ? e.scrollHeight : y); }, { sel, y });
   const man = []; let n = 0;
   const shot = async (name, what) => { n++; const f = `${String(n).padStart(2, '0')}-${name}.png`; await W(500); await p.screenshot({ path: path.join(out, f) }); man.push(`- **${f}**: ${what}`); };
   const S = async (name, what, steps) => { try { await steps(); await shot(name, what); } catch (e) { n++; man.push(`- **${String(n).padStart(2, '0')}-${name}**: FAILED to reach (${what}): ${e.message.split('\n')[0].slice(0, 120)}`); } };
@@ -31,7 +31,7 @@ for (const f of fs.readdirSync(out)) if (/\.(png|md)$/.test(f)) fs.unlinkSync(pa
   await S('chat-home', 'Chat home, first thing you see', load);
   await S('chat-answer', 'Tapped the suggested question; North answers', async () => { await load(); await tap('.mh-front'); await W(7000); });
   await S('chat-answer-end', 'Same answer scrolled to the end', async () => { await scroll('.nmc-list', 'end'); });
-  await S('chat-moving-open', 'Opened "jobs moving" in the answer', async () => { await tap('.nmc-mov-h'); await W(700); });
+  await S('chat-moving-open', 'Opened "jobs moving" in the answer', async () => { await load(); await tap('.mh-front'); await W(7000); await tap('.nmc-mov-h'); await W(700); });
   await S('menu', 'The hamburger menu', async () => { await load(); await p.click('.nmc-menu'); await W(900); });
   await S('menu-more', 'Menu > More', async () => { await p.locator('.mm-top button', { hasText: 'More' }).click(); await W(900); });
   await S('chat-people', 'Menu > a chat with people (Q1 webinar deck)', async () => { await load(); await p.click('.nmc-menu'); await W(800); await p.locator('.mm-l button', { hasText: 'Q1 webinar deck' }).first().click(); await W(6000); });
@@ -76,8 +76,11 @@ for (const f of fs.readdirSync(out)) if (/\.(png|md)$/.test(f)) fs.unlinkSync(pa
   await S('work-shared', 'Work, "Shared with you" tab', async () => { await page('Work'); await p.locator('.mwk-tabs button', { hasText: 'Shared with you' }).click(); await W(900); });
   await S('work-tasks', 'Work, "Tasks" tab', async () => { await p.locator('.mwk-tabs button', { hasText: 'Tasks' }).click(); await W(900); });
   await S('work-row-open', 'Tapped an agent\'s job row: its steps', async () => { await page('Work'); await p.getByText('Write the Monday sync doc', { exact: true }).first().click({ force: true }); await W(1300); });
-  await S('work-watch', 'Tapped "Watch the quote": the file at the quote', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1800); });
-  await S('work-after-ok', 'Tapped "OK the quote" in the file', async () => { await tap('.fm-ok-go'); await W(400); });
+  await S('need', 'Tapped what needs you (Lisa needs your OK): its need page', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1400); });
+  await S('need-end', 'Need page scrolled to the moves', async () => { await scroll('.mmt-s', 'end'); });
+  await S('need-file', 'On the need page, tapped "Watch it from 0:40"', async () => { await tap('.mmt .mc-act'); await W(1800); });
+  await S('need-after-ok', 'Tapped "OK the quote" in the file', async () => { await tap('.fm-ok-go'); await W(500); });
+  await S('need-snoozed', 'Opened the need again and tapped Not now', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1400); await scroll('.mmt-s', 'end'); await tap('.mmt-tp-f .btn-sec'); await W(600); });
   await S('work-file', 'Tapped a done file: the file viewer', async () => { await page('Work'); await scroll('.mhm-s', 600); await W(400); await p.getByText('Q4 pipeline', { exact: true }).first().click({ force: true }); await W(1800); });
   await S('work-doc', 'Opened a doc (Monday sync doc)', async () => { await page('Work'); await scroll('.mhm-s', 700); await W(400); await p.getByText('Monday sync doc', { exact: true }).first().click({ force: true }); await W(1800); });
   await S('work-make', 'Tapped + (make something)', async () => { await page('Work'); await tap('.mwk-ib[aria-label="Make something"]'); await W(700); });

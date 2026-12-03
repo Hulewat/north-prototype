@@ -27,10 +27,10 @@ const RISE = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1,
 // its next move. What's yours to do comes first and its move is the navy one
 // what needs you in Work, as one record each: the need page is built from it. You can't OK what you haven't seen, so the
 // card's move opens the page, and the page shows the thing in full at the spot before the OK. The quote is the sample's own
-const MOVES = { brightvid: { see: "See the quote", l: "OK the quote", said: "Lisa has your OK on the 0:40 quote",
-  who: "lisa", title: "OK the 0:40 quote", due: "today", head: "The quote, at 0:40", open: "Watch it from 0:40",
+const MOVES = { brightvid: { see: "See the quote", l: "OK the quote", said: "Lisa has your OK",
+  who: "lisa", title: "OK the 0:40 quote", ask: "Lisa needs your OK on the 0:40 quote", due: "Due today", open: "Open the video at 0:40",
   quote: "“Every listing page used to wait on a developer. Now we ask Felix, and it’s live before the open house.”",
-  why: "Brightwater’s team lead says it on camera about pricing, so it needs your OK before it’s shown. The video plays at the Nov 24 workshop, then on the Portal launch page." } };
+  why: "It plays at the Nov 24 workshop, then on the Portal launch page." } };
 // the small line under a piece of work says only what the lines above don't: how far along (the bar; no step count, the line
 // already says the step), and whose or when only if the line hasn't named them. What's yours to do carries just its move
 function Meta({ L, job, who, mv, row, children }) {
@@ -183,7 +183,7 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
             {now.length > 0 && <section className="mhm-sec mwk-sec">
               <header className="mhm-h mwk-hv"><div><h3>In progress</h3></div><Views view={view} setView={setView} /></header>{/* no count line: the list is the count, and what needs you says so in its own row */}
               <div className={view === "list" ? "mwk-list" : "mwk-cards"}><AnimatePresence>
-                {view === "list" ? shown.map((c) => <Row key={c.k} c={c} i={n++} me={me} open={openP === c.k} mv={snz.includes(c.k) ? null : MOVES[c.k]} snoozed={snz.includes(c.k) ? `Snoozed. ${snoozeLine(c.k)}` : null} onSee={see} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)
+                {view === "list" ? shown.map((c) => <Row key={c.k} c={c} i={n++} me={me} open={openP === c.k} mv={snz.includes(c.k) ? null : MOVES[c.k]} snoozed={snz.includes(c.k) ? "Snoozed till 1:30 PM" : null} onSee={see} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)
                 : shown.map((c) => <Card key={c.k} c={c} i={n++} me={me} open={openP === c.k} noteN={noteN} onAsk={onAsk} onSee={see}
                   onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onTalk={() => tell(c)} />)}
               </AnimatePresence>
@@ -224,8 +224,8 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
             onClick={() => { setMake(false); pick.current && pick.current.click(); }}>Upload a file</motion.button>
         </motion.div></>}</AnimatePresence>
       <NorthAsk onAsk={onAsk} target={target} api={askApi} />
-      <AnimatePresence>{need && MOVES[need.k] && <NeedPage key="need" c={need} need={{ ...MOVES[need.k], pic: <span className="mwk-prev"><Pic f={need.f} /></span> }} onBack={() => setNeed(null)}
-        onDone={() => { ok(need, MOVES[need.k]); setNeed(null); }} onSnooze={() => { setSnz((z) => [...z, need.k]); say(`Snoozed. ${snoozeLine(need.k)}.`); setNeed(null); }}
+      <AnimatePresence>{need && MOVES[need.k] && <NeedPage key="need" c={need} need={{ ...MOVES[need.k], pic: <Pic f={need.f} /> }} onBack={() => setNeed(null)}
+        onDone={() => { ok(need, MOVES[need.k]); setNeed(null); }} onSnooze={() => { setSnz((z) => [...z, need.k]); say("Snoozed till 1:30 PM"); setNeed(null); }}
         onOpenFile={() => showFile(need.f.k, null, { ask: { l: MOVES[need.k].l, head: MOVES[need.k].head, quote: MOVES[need.k].quote } })}
         onAsk={(q) => { setNeed(null); onAsk(q); }} />}</AnimatePresence>
       <AnimatePresence>{look && <motion.div key="look" className="mwk-look" onClick={() => setLook(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>

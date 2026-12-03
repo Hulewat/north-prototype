@@ -96,23 +96,18 @@ function TaskPage({ t, w, m, onBack, onRead, onAsk }) {
 // sign-off). What you have to do is the title. Then the thing itself, in full, at the spot (never "open the file and find
 // it"), why it matters, and the move with Not now beside it (a snooze that says when it comes back). The bar asks whoever's asking
 export function NeedPage({ c, need, onBack, onDone, onSnooze, onAsk, onOpenFile }) {
+  // the call page's build (Ramp's approval): who's asking and what, the thing itself, the one fact that matters, and the two
+  // moves held at the foot over the bar to the person. No section labels, no card inside a card, nothing mid-page to hunt for
   useEsc(onBack); const who = nameOf(need.who, getWho());
   return (
-    <Page label={need.title} onBack={onBack} foot={onAsk && <AskFoot about={need.title} placeholder={`Ask ${who} or North about this`} onSend={(x) => onAsk({ text: x, about: need.title })} />}>
-      <header className="mmt-h mmt-tp-h">
-        <p className="mmt-eye">{who} needs you · {c.t}</p>
-        <h1>{need.title}</h1>
-        <p className="mmt-due">Due {need.due}</p>
-      </header>
-      <section className="mmt-sec"><h3>{need.head}</h3>
-        <Card className="mc-pad mneed-thing" foot={<button type="button" className="mc-act" onClick={onOpenFile}>{need.open}{ARR(1)}</button>}>
-          {need.pic && <div className="mneed-pic">{need.pic}</div>}
-          <blockquote className="mneed-q">{need.quote}</blockquote>
-        </Card></section>
-      <section className="mmt-sec"><h3>Why it matters</h3><p className="mneed-why">{need.why}</p></section>
-      <div className="mmt-tp-f">
-        <motion.button type="button" className="btn-pri mmt-btn" whileTap={{ scale: 0.97 }} onClick={onDone}>{need.l}</motion.button>
-        <motion.button type="button" className="btn-sec mmt-btn" whileTap={{ scale: 0.97 }} onClick={onSnooze}>Not now</motion.button>
+    <Page label={need.title} onBack={onBack} foot={<AskFoot about={need.title} placeholder={`Ask ${who} or North about this`} onSend={(x) => onAsk && onAsk({ text: x, about: need.title })}
+      top={<div className="ndp-go mneed-go"><motion.button type="button" className="ndp-b is-rec" whileTap={{ scale: 0.98 }} onClick={onDone}>{need.l}</motion.button>
+        <motion.button type="button" className="ndp-b is-snooze" whileTap={{ scale: 0.98 }} onClick={onSnooze}>Not now</motion.button></div>} />}>
+      <div className="mneed">
+        <div className="ndp-head"><Face k={need.who} size={28} /><span><b>{need.ask}</b><small>{need.due}</small></span></div>
+        <button type="button" className="mneed-media" aria-label={need.open} onClick={onOpenFile}>{need.pic}</button>
+        <blockquote className="mneed-q">{need.quote}</blockquote>
+        <p className="mneed-why">{need.why}</p>
       </div>
     </Page>);
 }
