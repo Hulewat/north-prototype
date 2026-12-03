@@ -619,11 +619,11 @@ function Moving() {
     <div className="nmc-moving">
       <button type="button" className="nmc-mov-h" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="nmc-faces">{by.map((j) => <AgentFace key={j.ag} ag={j.ag} size={22} />)}</span>
-        <span>{by.map((j) => AGENTS[j.ag].n).join(", ").replace(/, ([^,]*)$/, " and $1")} are on {by.length} jobs</span>
+        <span>{by.length} jobs moving</span>
         <motion.svg animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25, ease: EASE }} width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#8a8a8a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5" /></motion.svg>
       </button>
       <AnimatePresence initial={false}>{open && <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: EASE }}>
-        {by.map((j) => <li key={j.id}><AgentFace ag={j.ag} size={18} /><span><b>{AGENTS[j.ag].n}</b> {j.t}</span></li>)}
+        {by.map((j) => <li key={j.id}><AgentFace ag={j.ag} size={18} /><span>{j.t}</span></li>)}
       </motion.ul>}</AnimatePresence>
     </div>);
 }

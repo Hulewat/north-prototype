@@ -7820,12 +7820,50 @@ button.mmt-row:active { opacity: .6; }
 .mjob-f { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
 .mjob-p { display: flex; align-items: center; width: 100%; height: 40px; padding: 0 20px; border: 0; background: none; font: inherit; -webkit-tap-highlight-color: transparent; }
 .mjob-p .pk-pr { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 18px; }
-.mjob-p .pk-bar { width: auto; height: 12px; gap: 2px; justify-content: flex-start; }
-.mjob-p .pk-bar i { width: 2px; border-radius: 0; }
 .mjob-p .pk-pr b { min-width: 0; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--teal); }
 .mjob-a { overflow: hidden; }
 .mjob-ai { padding: 0 20px 14px; }
 .mjob-ai .mmt-add { margin: 0; height: 40px; background: var(--paper); }
+/* ---- round 8 (Dec 3): the sweep of every phone screen. The tick bar is desktop's own (72 by 10, 1.5px ticks), drawn so it
+   renders even; its percentage in North's teal and Instrument Sans's own figures (tabular figures swap in odd-looking glyphs) */
+.pk-svg { display: block; flex: none; overflow: visible; }
+.pk-svg rect { fill: rgba(9,53,85,.14); transition: fill .6s; } .pk-svg rect.is-on { fill: #098486; }
+.mx .pk-pr b { color: var(--teal) !important; font-variant-numeric: normal !important; }
+/* every phone card has the grain North's cards have on desktop: the tray is a surface, not a flat grey */
+.msheet-top { padding-top: 10px; }
+/* Seth: dividers run the full width of the screen, edge to edge, never stopping at the words */
+.mx .mwk-r + .mwk-r::before { left: -20px !important; right: -20px !important; }
+html.is-mobile .doc-kv { width: calc(100% + 40px) !important; max-width: none !important; margin-left: -20px !important; margin-right: -20px !important; }
+html.is-mobile .doc-kv tr { padding: 10px 20px !important; }
+.mx .card.mc, .mx .mjob, .mx .mwk-card, .mx .mhm-key, .mx .mhm-goal { background: var(--noise) 0 0 / 160px 160px repeat, var(--well) !important; background-blend-mode: soft-light, normal !important; }
+/* Work's grid card: what it is from the card's edge, whose it is on the right; the card's one move is the navy button */
+.mwk-card-t > .mwk-card-w { flex: 1; min-width: 0; }
+.mwk-card-face { order: 2; }
+.mwk-card-f { height: 52px; margin-top: -7px; padding: 7px 16px 0; }
+.mwk-card-f button.is-go { height: 32px; padding: 0 14px; border-radius: 4px; background: var(--navy); color: #fff; font-size: 13px; line-height: 16px; font-weight: 500; }
+/* a phone has no hover: a goal's name isn't underlined like a link to hover */
+.mhm-goal-l { text-decoration: none !important; }
+/* a full view's Back and tools sit on a paper band: what scrolls never shows through under them */
+.nmc-full-top { height: 92px !important; background: linear-gradient(180deg, var(--paper) 72px, rgba(254,251,249,0)) !important; }
+/* a detail's list says the whole thing: two lines, never cut off */
+.mhd-list button { height: auto !important; min-height: 58px; padding-top: 12px !important; padding-bottom: 12px !important; }
+.mhd-list button b { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden !important; }
+/* the make menu is a solid sheet of glass: the page behind never reads through it */
+.mwk-make { background: rgba(254,251,249,.94) !important; }
+/* a file on the phone is the whole screen: no frame edge left from growing out of its thumbnail */
+html.is-mobile .fm { box-shadow: none !important; }
+/* a file's facts on the phone: what it is and the number on one line, where it stands under them across the row (not three
+   squeezed columns) */
+html.is-mobile .doc-kv tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; padding: 10px 0; border-bottom: .5px solid var(--line); }
+html.is-mobile .doc-kv td { padding: 0 !important; border: 0 !important; }
+html.is-mobile .doc-kv td:nth-child(2) { text-align: right; }
+html.is-mobile .doc-kv td:nth-child(3) { grid-column: 1 / -1; margin-top: 2px; font-size: 13px; line-height: 18px; text-align: left; }
+html.is-mobile .doc-kv td:nth-child(3):empty { display: none; }
+/* a file's body starts where its title does (the phone's 20px), not desktop's 32 */
+html.is-mobile .fm-b { padding-left: 20px !important; padding-right: 20px !important; }
+html.is-mobile .fm-b .ar :is(.ar-nx, .ar-step, .ar-fold) { margin-left: -20px; margin-right: -20px; padding-left: 20px; padding-right: 20px; }
+html.is-mobile .fm-b .ar .ar-all { width: calc(100% + 40px); margin: 0 -20px; padding: 0 20px; }
+html.is-mobile .fm-b .ar-strip { margin-left: -20px; margin-right: -20px; }
 .mmt-task-r { align-items: flex-start !important; }
 .mmt-task-r .mmt-cb { margin-top: 20px; }
 /* the transcript's top: search, then the parts as text tabs whose highlight starts on the search box's left edge; a soft fade
@@ -7846,7 +7884,7 @@ button.mmt-row:active { opacity: .6; }
 .msheet { position: absolute; z-index: 96; left: 0; right: 0; bottom: 0; max-height: calc(100% - 56px); display: flex; flex-direction: column; border-radius: 14px 14px 0 0; background: var(--paper); }
 .mx.is-framed .msheet { border-radius: 14px 14px 34px 34px; }
 .msheet-top { flex: none; touch-action: none; }
-.msheet-grab { display: block; width: 36px; height: 5px; margin: 6px auto 0; border-radius: 3px; background: #d6d2cd; }
+.msheet-grab { display: none !important; } /* Seth: no grabber; the x closes, and a swipe down on the header still does */
 .msheet-h { display: grid; grid-template-columns: 64px 1fr 64px; align-items: center; height: 48px; padding: 0 12px; box-shadow: 0 .5px 0 var(--line); }
 .msheet-h b { text-align: center; font-size: 17px; line-height: 22px; font-weight: 600; color: var(--navy); }
 .msheet-h { grid-template-columns: 52px 1fr 52px !important; padding: 0 10px !important; height: 56px !important; }

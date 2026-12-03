@@ -92,7 +92,12 @@ function Row({ f, i, me }) {
 // works. Work an agent or a teammate is doing opens in place to every step, with a way to tell them what to change; a file
 // still being made (the board deck, a draft) opens itself
 const N_TICK = 24, TOP = 3;
-export const Bar = ({ pct }) => <span className="pk-pr" aria-label={`${pct}% done`}><span className="pk-bar">{Array.from({ length: N_TICK }, (_, i) => <i key={i} className={i < Math.max(1, Math.round((pct / 100) * N_TICK)) ? "is-on" : ""} />)}</span><b>{pct}%</b></span>;
+// North's tick bar, drawn rather than laid out: 24 ticks at exact, fractional positions, so none snaps a pixel wider than the next
+// at any screen density or zoom (laid-out 1.5px boxes round to 1 or 2 device pixels, and the bar reads uneven)
+const TW = 72, TH = 10, TK = 1.5, TSTEP = (TW - TK) / (N_TICK - 1);
+export const Bar = ({ pct }) => { const on = Math.max(1, Math.round((pct / 100) * N_TICK));
+  return <span className="pk-pr" aria-label={`${pct}% done`}><svg className="pk-bar pk-svg" width={TW} height={TH} viewBox={`0 0 ${TW} ${TH}`} aria-hidden="true">
+    {Array.from({ length: N_TICK }, (_, i) => <rect key={i} x={+(i * TSTEP).toFixed(3)} y="0" width={TK} height={TH} rx=".5" className={i < on ? "is-on" : ""} />)}</svg><b>{pct}%</b></span>; };
 export function live(c) {
   if (c.kind === "job") { const A = window.__northAgents, j = (A && A.jobs && A.jobs().find((x) => x.id === c.j.id)) || c.j, d = (A && A.detail && A.detail(c.j.id)) || c.d || {}, plan = d.plan || [];
     const done = d.st === "done", k = done ? plan.length : Math.min(d.k || 0, Math.max(0, plan.length - 1));

@@ -33,12 +33,12 @@ function Card({ c, i, me, open, onOpen, onTalk, noteN, onOk, onAsk }) {
         <div className="mwk-card-h" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (job ? onOpen() : openFile(e))}>
           {!job && <span className="mwk-prev"><Pic f={f} /></span>}
           <div className="mwk-card-t">
-            {job && <span className="mwk-card-face"><Face k={c.face} size={28} /></span>}
             <span className="mwk-card-w">
               <b>{c.t}</b>
               <small className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</small>
               <span className="mwk-m">{L.pct != null && <Bar pct={L.pct} />}{L.pct != null && <i aria-hidden="true">·</i>}<span>{L.where}</span>{!job && <><i aria-hidden="true">·</i><span>{who}</span></>}</span>
             </span>
+            {job && <span className="mwk-card-face"><Face k={c.face} size={28} /></span>}
           </div>
         </div>
         {/* an agent's job opens in place to every step (desktop's own panel); what you'd tell them goes in the bar at the foot of the
@@ -47,10 +47,10 @@ function Card({ c, i, me, open, onOpen, onTalk, noteN, onOk, onAsk }) {
           <div className="mwk-xi"><Peek key={noteN} c={c} title={false} flat /></div></motion.div>}</AnimatePresence>
       </div>
       <div className="mwk-card-f">
-        {job ? <><button type="button" onClick={onTalk}>Tell {who} what to change</button>
+        {job ? <><button type="button" className="is-go" onClick={onTalk}>Tell {who} what to change</button>
             <button type="button" className="is-quiet" aria-expanded={open} onClick={onOpen}>{open ? "Hide steps" : "Steps"}</button></>
-          : L.yours && mv ? <><button type="button" onClick={() => onOk(c, mv)}>{mv.l}</button><button type="button" className="is-quiet" onClick={openFile}>Open</button></>
-          : <><button type="button" onClick={openFile}>Open</button><button type="button" className="is-quiet" onClick={() => onAsk({ quote: c.t })}>Ask about it</button></>}
+          : L.yours && mv ? <><button type="button" className="is-go" onClick={() => onOk(c, mv)}>{mv.l}</button><button type="button" className="is-quiet" onClick={openFile}>Open</button></>
+          : <><button type="button" className="is-go" onClick={openFile}>Open</button><button type="button" className="is-quiet" onClick={() => onAsk({ quote: c.t })}>Ask about it</button></>}
       </div>
     </motion.article>);
 }

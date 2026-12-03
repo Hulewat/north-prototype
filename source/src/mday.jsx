@@ -49,7 +49,7 @@ function MCal({ d, onOpen }) {
 // what "13 jobs moving" means: the jobs themselves, in a sheet over the day. Each one opens where it sits to its steps and a way
 // to tell its agent what to change (Work's own row, the same Peek). Close with the × top left, a swipe down, or a tap above it
 const JOB_LIMIT = 40;
-const X = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" /></svg>;
+const X = <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke={NAVY} strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg>; // the close: a full-size x in the circle
 // a job, as the phone shows it: one of our cards. On the paper: their face, what, and North's own tick bar with the %; open, what
 // it's for and what it's doing now. Its move ("Tell Marco what to change") sits in the card's foot, as the task card's do
 export function JobTile({ j, d, open, onOpen }) {
