@@ -12,8 +12,7 @@ import { Face } from "./work.jsx";
 import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY } from "./meetings.jsx";
 import { MeetingPhone } from "./mmeet.jsx";
 import { createPortal } from "react-dom";
-import { Bar } from "./work.jsx";
-import { LetterLight, Peek, agentJobs } from "./goals.jsx";
+import { agentJobs } from "./goals.jsx";
 import { useTick } from "./goals.jsx";
 import { AGENTS } from "./agents.jsx";
 
@@ -50,6 +49,28 @@ function MCal({ d, onOpen }) {
 // to tell its agent what to change (Work's own row, the same Peek). Close with the × top left, a swipe down, or a tap above it
 const JOB_LIMIT = 40;
 const X = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" /></svg>;
+// a job, as the phone shows it: who (their face), what, and how far, on one quiet line. Open: what it's for, what it's doing
+// now, and a way to tell them what to change. The step history stays on desktop's panel
+export function JobTile({ j, d, open, onOpen }) {
+  const pct = Math.round((j.prog || 0) * 100), A = typeof window !== "undefined" && window.__northAgents, who = AGENTS[j.ag] ? AGENTS[j.ag].n : j.ag;
+  const [tell, setTell] = useState(false), [txt, setTxt] = useState(""), [sent, setSent] = useState(false);
+  const send = (e) => { e.preventDefault(); const v = txt.trim(); if (!v || !A || !A.steer) return; A.steer(j.id, v); setTxt(""); setTell(false); setSent(true); };
+  return (
+    <div className={`mjob${open ? " is-open" : ""}`}>
+      <button type="button" className="mjob-r" aria-expanded={open} onClick={onOpen}>
+        <Face k={j.ag} size={36} />
+        <span className="mjob-t"><b>{j.t}</b><span className="mjob-p"><i className="mprog"><i style={{ width: `${pct}%` }} /></i><em>{pct}%</em></span></span>
+      </button>
+      <AnimatePresence initial={false}>{open && <motion.div key="x" className="mjob-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.34, ease: EASE }}>
+        <div className="mjob-xi">
+          {d && d.what && <p className="mjob-what">{d.what}</p>}
+          {d && d.now && <p className="mjob-now"><small>Now</small>{d.now}</p>}
+          {sent ? <p className="mjob-sent">{who} has your note</p>
+            : tell ? <form className="mmt-add" onSubmit={send}><input autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={`Tell ${who} what to change…`} aria-label={`Tell ${who} what to change`} data-kb enterKeyHint="send" />{txt.trim() && <button type="submit">Send</button>}</form>
+            : <button type="button" className="mmt-link" onClick={() => setTell(true)}>Tell {who} what to change</button>}
+        </div></motion.div>}</AnimatePresence>
+    </div>);
+}
 function JobsSheet({ onClose, onWork }) {
   useTick(true); const dc = useDragControls(), [open, setOpen] = useState(null); // swipe it down by its handle or title; the list scrolls
   useEffect(() => { const k = (ev) => ev.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
@@ -60,18 +81,10 @@ function JobsSheet({ onClose, onWork }) {
       drag="y" dragControls={dc} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => { if (i.offset.y > 90 || i.velocity.y > 500) onClose(); }}>
       <div className="msheet-top" onPointerDown={(e) => { if (!e.target.closest("button")) dc.start(e); }}><i className="msheet-grab" aria-hidden="true" />
         <div className="msheet-h"><button type="button" className="msheet-x" aria-label="Close" onClick={onClose}>{X}</button><b>{jobs.length} jobs moving</b><span /></div></div>
-      <ul className="msheet-l mday-jl" data-scroll>{jobs.map(({ j, d }) => { const now = (j.think || [])[(j.think || []).length - 1] || "", pct = Math.round((j.prog || 0) * 100), on = open === j.id;
-        return <motion.li key={j.id} layout="position" className={on ? "is-open" : ""}>
-          <button type="button" className="mday-jl-r" aria-expanded={on} onClick={() => setOpen(on ? null : j.id)}>
-            <Face k={j.ag} size={32} />
-            <span className="mday-jl-t"><b>{j.t}</b>{now && !on && <small><LetterLight text={now} /></small>}
-              <span className="mday-jl-m"><Bar pct={pct} /><i aria-hidden="true">·</i><span>{AGENTS[j.ag] ? AGENTS[j.ag].n : j.ag}</span></span></span>
-            <svg className="mday-jl-c" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#b5b1ac" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 5 4 4 4-4" /></svg>
-          </button>
-          <AnimatePresence initial={false}>{on && <motion.div key="x" className="mday-jl-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: EASE }}>
-            <div className="mwk-xi mwk-xr"><Peek c={{ k: `job-${j.id}`, kind: "job", j, d, t: j.t, face: j.ag }} title={false} flat act /></div></motion.div>}</AnimatePresence>
-        </motion.li>; })}
-        <li className="msheet-more"><button type="button" onClick={onWork}><span>See them in Work</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#b5b1ac" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" /></svg></button></li></ul>
+      <div className="msheet-l mjobs" data-scroll>
+        {jobs.map(({ j, d }) => <motion.div key={j.id} layout="position" transition={{ duration: 0.3, ease: EASE }}><JobTile j={j} d={d} open={open === j.id} onOpen={() => setOpen(open === j.id ? null : j.id)} /></motion.div>)}
+        <button type="button" className="mmt-link mjobs-more" onClick={onWork}>See them in Work<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" /></svg></button>
+      </div>
     </motion.div></>);
   return host ? createPortal(sheet, host) : sheet;
 }

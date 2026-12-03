@@ -15,7 +15,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { createPortal } from "react-dom";
 import { BackBtn } from "./mchat.jsx";
 import { nameOf } from "./work.jsx";
-import { Av, Peek } from "./goals.jsx"; // the people's own faces, you included (the same as desktop's recap)
+import { Av } from "./goals.jsx";
+import { JobTile } from "./mday.jsx"; // the people's own faces, you included (the same as desktop's recap)
 import { YourTasks, tasksOf, toggleTask, isDone, useSt, addNote, askDeck, addFiles } from "./meetings.jsx";
 import { FILE_OF, momentOf } from "./files.jsx";
 import { getWho } from "./seat.js";
@@ -69,7 +70,7 @@ const workFor = (t) => { const A = typeof window !== "undefined" && window.__nor
 // a task, opened from its card: who asked and when, the task, the moment it was asked (the lines around it), the work being
 // done on it (the agent's steps, and what it's made so far), what you've added; the card's two moves at the foot
 function TaskPage({ t, w, m, onBack, onRead }) {
-  useEsc(onBack); const st = useSt(), me = getWho(), done = isDone(t), [said, who, min] = t.q || [], got = (st.added && st.added[t.k]) || [], work = workFor(t), fileR = useRef(null);
+  useEsc(onBack); const [workOpen, setWorkOpen] = useState(true), st = useSt(), me = getWho(), done = isDone(t), [said, who, min] = t.q || [], got = (st.added && st.added[t.k]) || [], work = workFor(t), fileR = useRef(null);
   return (
     <Page label={t.t} onBack={onBack}>
       <header className="mmt-h mmt-tp-h">
@@ -78,9 +79,7 @@ function TaskPage({ t, w, m, onBack, onRead }) {
         <p className={`mmt-due${t.late && !done ? " is-late" : ""}`}>{done ? "Done" : t.late ? "Late" : `Due ${t.due}`}</p>
       </header>
       {said && <section className="mmt-sec"><h3>What was said</h3><div className="mmt-tile">{w.tx ? <Moment tx={w.tx} min={min} text={said} onRead={onRead} /> : <p className="mmt-q">“{said}”<small>{who}</small></p>}</div></section>}
-      {work && <section className="mmt-sec"><h3>The work on it</h3><div className="mmt-tile mmt-work">
-        <div className="mmt-work-h"><Face k={work.j.ag} size={28} /><span><b>{work.j.t}</b><small>{nameOf(work.j.ag, me)} · {Math.round((work.j.prog || 0) * 100)}%</small></span></div>
-        <div className="mwk-xi mwk-xr"><Peek c={{ k: `job-${work.j.id}`, kind: "job", j: work.j, d: work.d, t: work.j.t, face: work.j.ag }} title={false} flat act /></div></div></section>}
+      {work && <section className="mmt-sec"><h3>The work on it</h3><JobTile j={work.j} d={work.d} open={workOpen} onOpen={() => setWorkOpen(!workOpen)} /></section>}
       {t.add && <section className="mmt-sec"><h3>Your {t.add}</h3><div className="mmt-tile">
         {got.length ? <ul className="mmt-files">{got.map((f) => <li key={f}>{f}</li>)}</ul> : <p className="mmt-none">Nothing added yet.</p>}</div></section>}
       <div className="mmt-tp-f">
@@ -101,7 +100,7 @@ function Moment({ tx, min, text, onRead }) {
 // a task in the record: the box (desktop's square), the task, who and when. Tap the words: who asked and what they said, the
 // notes on it, and a note of your own
 function TaskRow({ t, tx, open, onOpen, onRead }) {
-  const st = useSt(), done = isDone(t), [note, setNote] = useState(""), notes = (st.notes && st.notes[t.k]) || [];
+  const st = useSt(), done = isDone(t), notes = (st.notes && st.notes[t.k]) || [];
   const [said, who, min] = t.q || [];
   return (
     <li className={`mmt-task${done ? " is-done" : ""}${open ? " is-open" : ""}`}>
@@ -114,9 +113,6 @@ function TaskRow({ t, tx, open, onOpen, onRead }) {
       <AnimatePresence initial={false}>{open && <motion.div key="x" className="mmt-x" {...fold}><div className="mmt-x-in">
         {said && (tx ? <Moment tx={tx} min={min} text={said} onRead={onRead} /> : <p className="mmt-q">“{said}”<small>{who}{min != null ? `, ${min} min in` : ""}</small></p>)}
         {notes.map((n, j) => <p key={j} className="mmt-note">{n}</p>)}
-        <form className="mmt-add" onSubmit={(e) => { e.preventDefault(); const v = note.trim(); if (!v) return; addNote(t.k, v); setNote(""); }}>
-          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Add a note, @ to tag someone" aria-label={`A note on ${t.t}`} data-kb enterKeyHint="send" />
-          {note.trim() && <button type="submit">Add</button>}</form>
       </div></motion.div>}</AnimatePresence>
     </li>);
 }
