@@ -193,7 +193,7 @@ export function MeetingPhone({ m, onBack, onDraft, onAsk }) {
         {w.decided.length > 0 && <section className="mmt-sec"><h3>Decided</h3>
           <Card><ul className="mmt-list">{w.decided.map((d, j) => { const min = w.src && w.src[j], k = "d" + j, on = open === k, can = doc && min != null;
             return <li key={d} className={on ? "is-open" : ""}>
-              {can ? <button type="button" className="mmt-row" aria-expanded={on} onClick={() => setOpen(on ? null : k)}><span>{d}</span><em>{min} min</em><i className="mmt-c">{DOWN}</i></button>
+              {can ? <button type="button" className="mmt-row" aria-expanded={on} onClick={() => setOpen(on ? null : k)}><span>{d}</span><i className="mmt-c">{DOWN}</i></button>
                 : <div className="mmt-row"><span>{d}</span></div>}
               <AnimatePresence initial={false}>{on && <motion.div key="m" className="mmt-x" {...fold}><div className="mmt-x-in"><Moment tx={w.tx} min={min} onRead={read} /></div></motion.div>}</AnimatePresence>
             </li>; })}</ul></Card></section>}

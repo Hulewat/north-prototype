@@ -7596,7 +7596,7 @@ html.is-mobile .fm-h.is-phone { padding: 15px 20px 16px; row-gap: 0; }
 .mmt-faces { display: flex; flex: none; } .mmt-faces > span { display: block; border-radius: 50%; box-shadow: 0 0 0 2px var(--paper); } .mmt-faces > span + span { margin-left: -6px; }
 .mmt-story { margin: 24px 0 0; font-size: 17px; line-height: 26px; color: var(--ink); }
 .mmt-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--navy); }
-.mmt-readtx { margin-top: 6px; }
+.mmt-readtx { margin-top: -6px; } /* right under the story it reads from: the 44px tap target keeps 12px above the words, so the gap reads as 6 */
 .mmt-yours { margin: 20px 0 0 !important; }
 .mmt-sec { margin-top: 44px; }
 .mmt-sec h3 { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; font-size: 22px; line-height: 28px; font-weight: 600; color: var(--navy); }
