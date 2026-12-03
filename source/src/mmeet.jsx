@@ -13,7 +13,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { createPortal } from "react-dom";
-import { BackBtn, AskFoot } from "./mchat.jsx";
+import { BackBtn, AskFoot, GrowPage } from "./mchat.jsx";
 import { nameOf } from "./work.jsx";
 import { Av } from "./goals.jsx";
 import { JobTile } from "./mday.jsx"; // the people's own faces, you included (the same as desktop's recap)
@@ -117,20 +117,15 @@ function Clip({ need }) {
     <blockquote className="mneed-q">{words.map((w, i) => <span key={i} className={i < lit ? "" : "is-dim"}>{w}{i < words.length - 1 ? " " : ""}</span>)}</blockquote>
   </>;
 }
-export function NeedPage({ c, need, onBack, onDone, onSnooze, onAsk, onOpenFile }) {
-  // the call page's build (Ramp's approval): who's asking and what, the thing itself, the one fact that matters, and the two
-  // moves held at the foot over the bar to the person. No section labels, no card inside a card, nothing mid-page to hunt for
-  useEsc(onBack); const who = nameOf(need.who, getWho());
-  return (
-    <Page label={need.title} onBack={onBack} foot={<AskFoot about={need.title} placeholder={`Ask ${who} or North about this`} onSend={(x) => onAsk && onAsk({ text: x, about: need.title })}
+export function NeedPage({ c, from, need, onBack, onDone, onSnooze, onAsk }) {
+  // the call page's build and North's open (it grows out of the row or card you tapped): what to do, the thing itself to play
+  // right here, one line of why, and the two moves held at the foot over the bar to the person
+  const who = nameOf(need.who, getWho());
+  return <GrowPage from={from} label={need.title} onBack={onBack}
+    foot={<AskFoot about={need.title} placeholder={`Ask ${who} or North about this`} onSend={(x) => onAsk && onAsk({ text: x, about: need.title })}
       top={<div className="ndp-go mneed-go"><motion.button type="button" className="ndp-b is-rec" whileTap={{ scale: 0.98 }} onClick={onDone}>{need.l}</motion.button>
-        <motion.button type="button" className="ndp-b is-snooze" whileTap={{ scale: 0.98 }} onClick={onSnooze}>Not now</motion.button></div>} />}>
-      <div className="mneed">
-        <div className="ndp-head"><Face k={need.who} size={28} /><span><b>{need.ask}</b><small>{need.due}</small></span></div>
-        <Clip need={need} />
-        <p className="mneed-why">{need.why}</p>
-      </div>
-    </Page>);
+        <motion.button type="button" className="ndp-b is-snooze" whileTap={{ scale: 0.98 }} onClick={onSnooze}>Not now</motion.button></div>} />}
+    blocks={[<div className="ndp-head"><Face k={need.who} size={28} /><span><b>{need.ask}</b><small>{need.due}</small></span></div>, <Clip need={need} />, <p className="mneed-why">{need.why}</p>]} />;
 }
 // the moment something was said: the lines around it, the line itself in navy, and the way into the transcript from there
 function Moment({ tx, min, text, onRead }) {

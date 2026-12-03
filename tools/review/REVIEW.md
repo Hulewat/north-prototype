@@ -67,7 +67,7 @@ These come from Seth's own corrections. Each was a real miss that he had to find
 **Does it move right?** (for the before/after pairs in the manifest)
 20. After an action, did the screen say what happened, and does the list reflect it (an item gone, a row saying "Snoozed till…")?
 21. Does every page you went into have Back, top left? Every sheet a full-size × in the top-left circle, no grabber, over light glass?
-21b. Do things of the same kind open the same way? Every page you go into slides in from the right with Back top left; anything that expands in place, grows from a thumbnail, or opens differently from its neighbour in the same list is a finding.
+21b. Do things of the same kind open the same way? Every page you go into grows out of the row or card you tapped and its content cascades in (North's open; a plain slide is lazy); anything that expands in place, grows from a thumbnail, or opens differently from its neighbour in the same list is a finding.
 22. Is there a ‹ › stepper anywhere? (Not allowed: swipe, plus a date menu to jump.)
 
 ## The whole-screen questions

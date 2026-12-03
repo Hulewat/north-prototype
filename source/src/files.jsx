@@ -564,16 +564,16 @@ export function FileModal({ f, from, onClose, by, startFull, min, ask }) {
   // on North Mobile it fills the phone (its frame, when the phone sits on a desktop page): there's no room for a window
   const phone = typeof document !== "undefined" && document.documentElement.classList.contains("is-mobile") && document.querySelector(".mx"), pr = phone && phone.getBoundingClientRect();
   const w = Math.min(1040, W - 120), h = Math.min(820, H - 80), to = pr ? { left: pr.left, top: pr.top, width: pr.width, height: pr.height } : full ? { left: 13, top: 13, width: W - 26, height: H - 26 } : { left: (W - w) / 2, top: (H - h) / 2, width: w, height: h }; // full view keeps the frame's 13px edge
-  // on the phone a file is a page you go into like any other: it slides in from the right (and back out), never grows from its tile
-  const start = pr ? { ...to } : from ? { left: from.left, top: from.top, width: from.width, height: from.height } : { ...to, top: to.top + 20 };
+  // on the phone too a file grows out of what you tapped (its picture) into the whole screen, and folds back into it: North's open
+  const start = from ? { left: from.left, top: from.top, width: from.width, height: from.height } : { ...to, top: to.top + 20 };
   const doc = FILE_OF(f.k);
   return (
     <>
       <motion.div className="fm-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onClick={onClose} />
-      <motion.div className="fm" role="dialog" aria-label={f.t} initial={{ ...start, borderRadius: 14 }} animate={{ ...to, borderRadius: 16 }} exit={pr ? { ...start, opacity: 1, transition: { duration: 0.3 } } : { ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }}
-        transition={{ duration: pr ? 0.34 : 0.5, ease: [0.32, 0.72, 0, 1] }}>
+      <motion.div className="fm" role="dialog" aria-label={f.t} initial={{ ...start, borderRadius: 14 }} animate={{ ...to, borderRadius: 16 }} exit={{ ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }}
+        transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}>
         {/* laid out at its full size from the first frame, so the box uncovers it as it grows (no empty card, no reflow) */}
-        <motion.div className="fm-in" style={{ width: to.width, height: to.height }} {...(pr ? { initial: { x: "100%" }, animate: { x: 0, transition: { duration: 0.34, ease: [0.32, 0.72, 0, 1] } }, exit: { x: "100%", transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } } } : { initial: { opacity: 1 }, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0.08, delay: 0.28 } } })}>
+        <motion.div className="fm-in" style={{ width: to.width, height: to.height }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08, delay: 0.28 } }}>
           <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} />
           {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
           {ask && <AskOk ask={ask} k={f.k} onClose={onClose} />}

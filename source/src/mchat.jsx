@@ -614,6 +614,32 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
     </motion.div>);
 }
 
+// ---- North's open, for any page you go into from a row or a card (a need, an agent's job): the call page's move. The page's box
+// grows out of exactly what you tapped while that card's own face lets go, then what's new cascades in row by row (rising out of a
+// blur); Back and the foot fade up last. Closing is the same backwards, folding into the card it came from
+export function GrowPage({ from, label, onBack, foot, blocks }) {
+  const F = from, W = F ? F.W : 393, H = F ? F.H : 852;
+  const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: "inset 0 0 0 1px #ededed" } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); onBack(); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, []);
+  return (
+    <motion.div className={`nmc-full-box mhd-box ndp mgrow${mid(F, W)}`} role="dialog" aria-label={label} initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: "inset 0 0 0 0px #ededed", transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
+      {F && <motion.div className={`mhd-ghost ${F.cls}`} style={{ width: F.w, height: F.h }} dangerouslySetInnerHTML={{ __html: F.html }} aria-hidden="true"
+        initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: 0.15, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6, ease: [0, 0, 0.6, 1] } }} />}
+      <div className="nmc-full" style={{ width: W, height: H }}>
+        <div className="nmc-full-s ndp-s mgrow-s">
+          <motion.div className="mgrow-in" variants={LIST()} initial="hidden" animate="show" exit="gone">
+            {blocks.filter(Boolean).map((b, i) => <motion.div key={i} variants={ITEM} transition={tCD}>{b}</motion.div>)}
+          </motion.div>
+        </div>
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
+          <i className="nmc-full-top" aria-hidden="true" />
+          <BackBtn className="ndp-back" onClick={onBack} />
+          {foot}
+        </motion.div>
+      </div>
+    </motion.div>);
+}
+
 // who's working: their faces, one line, and it opens to what each is on (read from the agents' live jobs)
 function Moving() {
   const [open, setOpen] = useState(false);

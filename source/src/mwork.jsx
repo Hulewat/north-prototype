@@ -10,9 +10,10 @@ import { talk } from "./team-talk.js";
 import { useWho } from "./seat.js";
 import { Peek, LetterLight, DotSphere, useTick, useGoals, steerRun } from "./goals.jsx";
 import { workModel, live, Bar, Pic, Face, nameOf, ABOUT, open_, kindOfFile, MAKE } from "./work.jsx";
-import { MenuBtn, keep, UPS, addFiles, toast, AskFoot } from "./mchat.jsx";
+import { MenuBtn, keep, UPS, addFiles, toast, AskFoot, GrowPage } from "./mchat.jsx";
+import { measure } from "./mmotion.js";
 import { showFile } from "./files.jsx";
-import { NeedPage, Page } from "./mmeet.jsx";
+import { NeedPage } from "./mmeet.jsx";
 import { snoozeLine } from "./mchat.jsx";
 import { Editable } from "./medit.jsx";
 import { NorthAsk } from "./mhome.jsx";
@@ -44,17 +45,11 @@ const Working = ({ c, L, size }) => <span className="wk-task wk-job"><DotSphere 
 const PASS = 4.2; // a title's shimmer: one sweep in about four seconds (a short line at the long-step pace looked stalled)
 // ---- an agent's job, opened: a page like every other you go into (slides in from the right, Back top left). What it's doing,
 // its working mark, every step so far, and the bar at the foot is the agent's: what you write goes to them as a note
-function JobPage({ c, me, noteN, onBack, onSend }) {
+function JobPage({ c, from, me, noteN, onBack, onSend }) {
   useTick(true); const L = live(c), who = nameOf(c.face, me);
-  useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); onBack(); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, []);
-  return (
-    <Page label={c.t} onBack={onBack} foot={<AskFoot about={c.t} placeholder={`Tell ${who} what to change…`} onSend={onSend} />}>
-      <div className="mjobp">
-        <h1 className="mjobp-t"><LetterLight text={doing(c)} pass={PASS} /></h1>
-        <span className="mneed-media mjobp-mark"><Working c={c} L={L} size={88} /></span>
-        <div className="mjobp-steps"><Peek key={noteN} c={c} title={false} flat /></div>
-      </div>
-    </Page>);
+  return <GrowPage from={from} label={c.t} onBack={onBack} foot={<AskFoot about={c.t} placeholder={`Tell ${who} what to change…`} onSend={onSend} />}
+    blocks={[<h1 className="mjobp-t"><LetterLight text={doing(c)} pass={PASS} /></h1>, <span className="mneed-media mjobp-mark"><Working c={c} L={L} size={88} /></span>,
+      <div className="mjobp-steps"><Peek key={noteN} c={c} title={false} flat /></div>]} />;
 }
 function Meta({ L, job, who, mv, row, children }) {
   const line = String(L.step || ""), named = who && line.includes(who);
@@ -69,11 +64,11 @@ const GO = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="c
 function Card({ c, i, me, open, onOpen, onTalk, noteN, onSee, onAsk }) {
   useTick(c.kind !== "file");
   const L = live(c), f = c.f, job = c.kind !== "file", who = nameOf(c.face, me), mv = MOVES[c.k];
-  const openFile = (e) => open_(f, e.currentTarget.closest(".mwk-card").querySelector(".mwk-prev") || e.currentTarget);
+  const openFile = (e) => open_(f, e.currentTarget.closest(".mwk-card") || e.currentTarget); // it grows out of the whole card, like everything else
   return (
     <motion.article layout="position" className={`mwk-card${L.yours ? " is-yours" : ""}`} {...RISE(i)}>
       <div className="mwk-card-s">
-        <div className="mwk-card-h" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (L.yours && mv ? onSee(c, mv, e) : job ? onOpen() : openFile(e))}>
+        <div className="mwk-card-h" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (L.yours && mv ? onSee(c, mv, e) : job ? onOpen(e) : openFile(e))}>
           <span className="mwk-prev">{job ? <Working c={c} L={L} size={64} /> : <Pic f={f} />}</span>
           <div className="mwk-card-t">
             <span className="mwk-card-w">
@@ -88,7 +83,7 @@ function Card({ c, i, me, open, onOpen, onTalk, noteN, onSee, onAsk }) {
         <AnimatePresence initial={false}>{open && <motion.div key="x" className="mwk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: EASE }}>
           <div className="mwk-xi"><Peek key={noteN} c={c} title={false} flat /></div></motion.div>}</AnimatePresence>
       </div>
-      {(job || (L.yours && mv)) && <button type="button" className="mwk-card-f mwk-go" onClick={(e) => (job ? onTalk() : onSee(c, mv, e))}>
+      {(job || (L.yours && mv)) && <button type="button" className="mwk-card-f mwk-go" onClick={(e) => (job ? onTalk(e) : onSee(c, mv, e))}>
         <span>{job ? `Tell ${who} what to change` : mv.see}</span>{GO}</button>}
     </motion.article>);
 }
@@ -96,7 +91,7 @@ function Card({ c, i, me, open, onOpen, onTalk, noteN, onSee, onAsk }) {
 function Tile({ f, i, me }) {
   const about = ABOUT[f.k] || f.dept;
   return (
-    <motion.button layout="position" type="button" className="mwk-tile" {...RISE(i)} onClick={(e) => open_(f, e.currentTarget.querySelector(".mwk-prev"))}>
+    <motion.button layout="position" type="button" className="mwk-tile" {...RISE(i)} onClick={(e) => open_(f, e.currentTarget)}>
       <span className="mwk-prev"><Pic f={f} /></span>
       <b>{f.t}</b>
       <small>{[f.kind, about || nameOf(f.by, me)].filter(Boolean).join(" · ")}</small>
@@ -111,7 +106,7 @@ function Row({ c, i, me, open, onOpen, onSee, mv, snoozed }) {
   const L = live(c), f = c.f, job = c.kind !== "file", who = nameOf(c.face, me);
   return (
     <motion.li layout="position" className="mwk-r mwk-p" {...RISE(i)}>
-      <div className="mwk-rr" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (L.yours && mv ? onSee(c, mv, e) : job ? onOpen() : open_(f, e.currentTarget.querySelector(".mwk-pic")))}>
+      <div className="mwk-rr" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (L.yours && mv ? onSee(c, mv, e) : job ? onOpen(e) : open_(f, e.currentTarget.closest(".mwk-r") || e.currentTarget))}>
         <span className="mwk-pic">{job ? <Working c={c} L={L} size={32} /> : <Pic f={f} />}</span>
         <span className="mwk-t">
           <b><LetterLight text={doing(c)} pass={PASS} /></b>
@@ -129,7 +124,7 @@ function DoneRow({ f, i, me }) {
   const about = ABOUT[f.k] || f.dept;
   return (
     <motion.li layout="position" className="mwk-r" {...RISE(i)}>
-      <button type="button" className="mwk-rr" onClick={(e) => open_(f, e.currentTarget.querySelector(".mwk-pic"))}>
+      <button type="button" className="mwk-rr" onClick={(e) => open_(f, e.currentTarget.closest(".mwk-r") || e.currentTarget)}>
         <span className="mwk-pic"><Pic f={f} /></span>
         <span className="mwk-t"><b>{f.t}</b><small>{[f.kind, about, f.when || "Today"].filter(Boolean).join(" · ")}</small></span>
         <span className="mwk-who" aria-label={nameOf(f.by, me)}><Face k={f.by} size={28} /></span>
@@ -158,7 +153,7 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
   const [view, setView0] = useState(() => { try { return localStorage.getItem("north:mwork-view") || "list"; } catch { return "list"; } });
   const setView = (v) => { setView0(v); setOpenP(null); try { localStorage.setItem("north:mwork-view", v); } catch {} }; // a new view starts closed (the bar goes back to North)
   const [noteN, setNoteN] = useState(0), [okd, setOkd] = useState([]), askApi = useRef(null);
-  const [need, setNeed] = useState(null), [snz, setSnz] = useState([]); // the need page open, and what you've snoozed
+  const [need, setNeed] = useState(null), [snz, setSnz] = useState([]), [from, setFrom] = useState(null); // what's open, and the card it grew from // the need page open, and what you've snoozed
   const say = (t) => toast(t);
   const pick = useRef(null), scroller = useRef(null), headRef = useRef(null), findRef = useRef(null);
   const M = workModel({ me, T, gs, tab, q, ups });
@@ -167,7 +162,7 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
   const shown = M.needle || allP ? now : now.slice(0, TOP), yoursN = now.filter((c) => live(c).yours).length;
   const ok = (c, mv) => { setOkd((o) => [c, ...o]); say(mv.said); };
   // the move opens the thing at the spot you're asked about; the OK comes back from there
-  const see = (c, mv, e) => { e && e.stopPropagation(); setNeed(c); };
+  const see = (c, mv, e) => { e && e.stopPropagation(); const el = e && e.currentTarget.closest(".mwk-card, .mwk-r"); setNeed(c); setFrom(el ? measure(el) : null); };
   useEffect(() => { const h = (ev) => { const c = M.now.find((x) => x.k === ev.detail.k), mv = MOVES[ev.detail.k]; if (c && mv) { ok(c, mv); setNeed(null); } }; addEventListener("north:file-ok", h); return () => removeEventListener("north:file-ok", h); });
   // an open job makes the bar at the foot of the screen theirs: what you write goes to them as a note, and lands in their steps
   const openC = now.find((c) => c.k === openP && c.kind !== "file"), target = openC ? { id: openC.k, hint: `Tell ${nameOf(openC.face, me)} what to change…`,
@@ -175,6 +170,7 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
       setNoteN((v) => v + 1); say(`${nameOf(openC.face, me)} has your note`); } } : null;
   // "Tell Orin what to change": opens their steps and the bar, focused inside the tap so the keyboard comes with it
   const tell = (c) => { setOpenP(c.k); };
+  const openJob = (c, e) => { const el = e && e.currentTarget && e.currentTarget.closest(".mwk-card, .mwk-r"); setFrom(el ? measure(el) : null); setOpenP(c.k); };
   // the big title leaves under the top bar and the bar takes it: past its middle, the small one fades up in the bar
   const [small, setSmall] = useState(false);
   useEffect(() => { const sc = scroller.current; if (!sc) return; const on = () => { const h = headRef.current; if (!h) return; setSmall(sc.scrollTop > h.offsetTop + h.offsetHeight * 0.5 - 60); };
@@ -206,9 +202,9 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
             {now.length > 0 && <section className="mhm-sec mwk-sec">
               <header className="mhm-h mwk-hv"><div><h3>In progress</h3></div><Views view={view} setView={setView} /></header>{/* no count line: the list is the count, and what needs you says so in its own row */}
               <div className={view === "list" ? "mwk-list" : "mwk-cards"}><AnimatePresence>
-                {view === "list" ? shown.map((c) => <Row key={c.k} c={c} i={n++} me={me} open={false} mv={snz.includes(c.k) ? null : MOVES[c.k]} snoozed={snz.includes(c.k) ? "Snoozed till 1:30 PM" : null} onSee={see} onOpen={() => setOpenP(c.k)} />)
+                {view === "list" ? shown.map((c) => <Row key={c.k} c={c} i={n++} me={me} open={false} mv={snz.includes(c.k) ? null : MOVES[c.k]} snoozed={snz.includes(c.k) ? "Snoozed till 1:30 PM" : null} onSee={see} onOpen={(e) => openJob(c, e)} />)
                 : shown.map((c) => <Card key={c.k} c={c} i={n++} me={me} open={false} noteN={noteN} onAsk={onAsk} onSee={see}
-                  onOpen={() => setOpenP(c.k)} onTalk={() => tell(c)} />)}
+                  onOpen={(e) => openJob(c, e)} onTalk={(e) => openJob(c, e)} />)}
               </AnimatePresence>
               {!M.needle && now.length > TOP && <motion.button key="more" layout="position" type="button" className="mwk-more" {...RISE(n++)} aria-expanded={allP} onClick={() => setAllP((v) => !v)}>
                 <AnimatePresence mode="popLayout" initial={false}><motion.span key={allP ? "l" : "m"} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{allP ? "See less" : `See ${now.length - TOP} more in progress`}</motion.span></AnimatePresence>
@@ -247,8 +243,8 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
             onClick={() => { setMake(false); pick.current && pick.current.click(); }}>Upload a file</motion.button>
         </motion.div></>}</AnimatePresence>
       <NorthAsk onAsk={onAsk} target={null} api={askApi} />
-      <AnimatePresence>{openC && <JobPage key="job" c={openC} me={me} noteN={noteN} onBack={() => setOpenP(null)} onSend={target.onSend} />}</AnimatePresence>
-      <AnimatePresence>{need && MOVES[need.k] && <NeedPage key="need" c={need} need={{ ...MOVES[need.k], pic: <Pic f={need.f} /> }} onBack={() => setNeed(null)}
+      <AnimatePresence>{openC && <JobPage key="job" c={openC} from={from} me={me} noteN={noteN} onBack={() => setOpenP(null)} onSend={target.onSend} />}</AnimatePresence>
+      <AnimatePresence>{need && MOVES[need.k] && <NeedPage key="need" c={need} from={from} need={{ ...MOVES[need.k], pic: <Pic f={need.f} /> }} onBack={() => setNeed(null)}
         onDone={() => { ok(need, MOVES[need.k]); setNeed(null); }} onSnooze={() => { setSnz((z) => [...z, need.k]); setNeed(null); }}
         onOpenFile={() => showFile(need.f.k, null, { ask: { l: MOVES[need.k].l, head: MOVES[need.k].head, quote: MOVES[need.k].quote } })}
         onAsk={(q) => { setNeed(null); onAsk(q); }} />}</AnimatePresence>
