@@ -9,7 +9,7 @@ import { Calls, DecisionPage, MenuBtn, useCallsLeft } from "./mchat.jsx";
 import { measure } from "./mmotion.js";
 import { NorthAsk } from "./mhome.jsx";
 import { Face } from "./work.jsx";
-import { dayAgenda, NOW_MIN, dayBrief, TaskCard, isDone, useSt } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN, dayBrief, YourTasks, isDone, useSt } from "./meetings.jsx";
 import { useTick } from "./goals.jsx";
 import { AGENTS } from "./agents.jsx";
 
@@ -29,7 +29,7 @@ function Meeting({ e, i, next, open, onOpen }) {
           <small className={next ? "is-next" : ""}>{e.past ? "Done" : next ? `Next · ${until(e.start)}` : e.type}{left ? ` · ${left} task${left > 1 ? "s" : ""} for you` : e.agenda.length ? ` · ${e.agenda.length} on the agenda` : ""}</small></span>
       </button>
       <AnimatePresence initial={false}>{open && (e.agenda.length > 0 || e.mine.length > 0) && <motion.div key="a" className="mwk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.34, ease: EASE }}>
-        {e.mine.length > 0 && <div className="mg-yours mday-yours">{e.mine.map((t, j) => <TaskCard key={t.k} t={t} w={e.wk} i={j} />)}</div>}
+        {e.mine.length > 0 && <YourTasks tasks={e.mine} w={e.wk} className="mg-yours mday-yours" />}
         <ul className="mday-ag">{e.agenda.map(([t, who, line], j) => <motion.li key={t} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.06 + j * 0.04 }}>
           <Face k={who} size={22} /><span><b>{t}</b><small>{line}</small></span></motion.li>)}</ul></motion.div>}</AnimatePresence>
     </motion.li>);

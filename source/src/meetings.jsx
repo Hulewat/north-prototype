@@ -166,10 +166,33 @@ function Mark({ t, done }) {
 }
 // your task, as one of our cards: who asked you and when, the task as its headline, their words, and the footer's two moves
 // (done; hear it where it was said). Ticked, it says so and lets you take it back
-export function TaskCard({ t, w, i }) {
-  useSt(); const done = isDone(t), openTx = useContext(TxCtx), linked = LINK[t.k] && t.who === "seth", fileR = useRef(null), got = (st.added && st.added[t.k]) || [];
+// tick a task, or take the tick back (a task tied to a goal's move makes that move, or undoes it)
+function toggleTask(t) { const done = isDone(t); if (LINK[t.k] && t.who === "seth") { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); }
+const TC_EASE = [0.22, 1, 0.36, 1];
+// your open tasks from a meeting as cards. Marking one done strikes it, then the card folds away and a quiet line takes its
+// place for a few seconds ("Done: … Undo"); after that it's simply done. Desktop recap and the phone's meeting row share this
+export function YourTasks({ tasks, w, i0 = 0, className }) {
+  useSt(); const [gone, setGone] = useState([]);
+  useEffect(() => { if (!gone.length) return; const id = setTimeout(() => setGone([]), 6000); return () => clearTimeout(id); }, [gone]);
+  const open = tasks.filter((t) => !isDone(t)), undo = tasks.filter((t) => gone.includes(t.k) && isDone(t));
+  return (
+    <section className={className}>
+      <AnimatePresence initial={false}>
+        {open.map((t, j) => (
+          <motion.div key={t.k} className="mg-tc-w" exit={{ opacity: 0, height: 0, transition: { opacity: { duration: 0.24, delay: 0.16 }, height: { duration: 0.42, delay: 0.22, ease: TC_EASE } } }}>
+            <TaskCard t={t} w={w} i={i0 + j} onDone={() => setGone((g) => [...g, t.k])} />
+          </motion.div>))}
+        {undo.map((t) => (
+          <motion.div key={`u${t.k}`} className="mg-tc-undo" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.42, delay: 0.22, ease: TC_EASE }}>
+            <div><span>Done: {t.t}</span><button type="button" className="link" onClick={() => { toggleTask(t); setGone((g) => g.filter((k) => k !== t.k)); }}>Undo</button></div>
+          </motion.div>))}
+      </AnimatePresence>
+    </section>);
+}
+export function TaskCard({ t, w, i, onDone }) {
+  useSt(); const done = isDone(t), openTx = useContext(TxCtx), fileR = useRef(null), got = (st.added && st.added[t.k]) || [];
   const [said, who, min] = t.q || [], from = who && who !== "You" ? (w.who.find((p) => nm(p).split(" ")[0] === who) || null) : null;
-  const toggle = () => { if (linked) { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); };
+  const toggle = () => { if (!done && onDone) onDone(); toggleTask(t); };
   return (
     <div className={`card mg-tc${done ? " is-done" : ""}`} style={{ "--i": i }}>
       <div className="surface mg-tc-s">
@@ -184,10 +207,10 @@ export function TaskCard({ t, w, i }) {
           <span>Added {got[0]}{got.length > 1 ? ` and ${got.length - 1} more` : ""}</span></motion.div>}</AnimatePresence>
       </div>
       <div className="card-foot mg-tc-f">
-        {/* the task's two moves as buttons: what it takes on the left (the webinar's visuals), done on the right */}
-        {t.add ? <motion.button type="button" className="btn-sec mg-tc-add" whileTap={{ scale: 0.97 }} onClick={() => fileR.current && fileR.current.click()}>{got.length ? `Add more ${t.add}` : `Add ${t.add}`}</motion.button> : <span />}
-        {t.add && <input ref={fileR} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { const f = [...e.target.files].map((x) => x.name); if (f.length) set({ added: { ...(st.added || {}), [t.k]: [...got, ...f] } }); e.target.value = ""; }} />}
+        {/* the task's two moves as buttons: done, the main call, on the left; what it takes (the webinar's visuals) on the right */}
         <motion.button type="button" className={`${done ? "btn-sec" : "btn-pri"} mg-tc-do`} whileTap={{ scale: 0.97 }} onClick={toggle}>{done ? "Not done yet" : "Mark it done"}</motion.button>
+        {t.add && <motion.button type="button" className="btn-sec mg-tc-add" whileTap={{ scale: 0.97 }} onClick={() => fileR.current && fileR.current.click()}>{got.length ? `Add more ${t.add}` : `Add ${t.add}`}</motion.button> }
+        {t.add && <input ref={fileR} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { const f = [...e.target.files].map((x) => x.name); if (f.length) set({ added: { ...(st.added || {}), [t.k]: [...got, ...f] } }); e.target.value = ""; }} />}
       </div>
     </div>);
 }
@@ -343,9 +366,7 @@ function Recap({ m, wk, next, inCard }) {
         {/* the whole record, right under what it's the record of */}
         {w.tx && <button type="button" className="mg-mo-go mg-rc-tx" style={{ "--i": n++ }} onClick={() => openTx(null)}>Read the transcript{ARROW_R}</button>}
         {/* then what this meeting left on you, as a card, before the rest of the record */}
-        {mine.length > 0 && <section className="mg-yours">
-          {mine.map((t) => <TaskCard key={t.k} t={t} w={w} i={n++} />)}
-        </section>}
+        {mine.length > 0 && <YourTasks tasks={mine} w={w} i0={(n += mine.length) - mine.length} className="mg-yours" />}
         <LayoutGroup id={w.id}>
           <section className="mg-sec">
             <h3 style={{ "--i": n++ }}>Decided</h3>

@@ -6163,7 +6163,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .mg-rc-h { display: flex; flex-direction: column; gap: 2px; }
 .mg-name { margin: 0; font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; color: var(--navy); transition: font-size .35s cubic-bezier(.22,1,.36,1), line-height .35s cubic-bezier(.22,1,.36,1); }
 .mg-rc-sent { height: 1px; margin-bottom: -1px; }
-.mg-grid:not(.is-cal) .mg-rc-h { position: sticky; top: 0; z-index: 5; margin: -16px -12px 0; padding: 36px 12px 12px; /* title row centred on the toggle (y 381), the line the calendar header sits on */ background: color-mix(in srgb, var(--paper) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0.5px 0 transparent; transition: padding .35s cubic-bezier(.22,1,.36,1), box-shadow .35s; } /* the way back to other weeks stays in reach as you read */
+.mg-grid:not(.is-cal) .mg-rc-h { position: sticky; top: 0; z-index: 5; margin: -16px 0 0; padding: 36px 0 12px; /* the pinned glass is exactly the reading column's width, so its edges never stick out past the cards under it */ /* title row centred on the toggle (y 381), the line the calendar header sits on */ background: color-mix(in srgb, var(--paper) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0.5px 0 transparent; transition: padding .35s cubic-bezier(.22,1,.36,1), box-shadow .35s; } /* the way back to other weeks stays in reach as you read */
 .mg-grid:not(.is-cal) .mg-rc-h.is-stuck { padding-block: 12px 10px; box-shadow: 0 0.5px 0 var(--line); }
 .mg-grid:not(.is-cal) .mg-rc-h.is-stuck .mg-name { font-size: 17px; line-height: 24px; }
 .mg-rc-sub { display: flex; align-items: center; gap: 16px; }
@@ -8552,5 +8552,13 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .mg-tc-got { overflow: hidden; }
 .mg-tc-got span { display: block; padding-top: 10px; font-size: 13px; line-height: 18px; color: #545454; }
 .mg-yours { margin: 24px 0 8px; }
+/* your tasks: each card in a wrapper that folds away when it's done (the gap folds with it); then a quiet one-line undo */
+.mg-yours { display: block; margin: 24px 0 0; }
+.mday-yours { margin: 4px 0 2px; }
+.mg-tc-w { overflow: hidden; padding-bottom: 12px; }
+.mg-tc-undo { overflow: hidden; }
+.mg-tc-undo > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 0 14px; }
+.mg-tc-undo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: #545454; }
+.mg-tc-undo .link { flex: none; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
 </style>
 <div id="root"></div>
