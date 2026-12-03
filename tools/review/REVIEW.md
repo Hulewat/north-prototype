@@ -8,12 +8,12 @@ You did not build this. You have not seen the code. You only have the screenshot
 who built it sees what they meant to build. You see what's on the screen.
 
 ## What you get
-- A folder of screenshots, one per state, and `manifest.md` saying what each one is and how it was reached.
+- A folder of screenshots, one per state, packed six to a contact sheet (`sheet-1.png`…, each shot labelled with its file name), and `manifest.md` saying what each one is and how it was reached. Read the sheets; open a single shot only to look closer at something.
 - `DESIGN-RULES.md` (the project's rules; every one is binding).
 - This brief.
 
 ## How to review
-Look at every screenshot, one at a time, at full size. For each screen, go element by element and ask the questions below. Then
+Look at every contact sheet, and every phone on it. For each screen, go element by element and ask the questions below. Then
 step back and ask the whole-screen questions. A finding needs: the screenshot, the element, what's wrong, the rule or question
 it breaks, and what it should be instead (concrete: the change, not "improve it").
 

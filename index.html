@@ -7923,7 +7923,7 @@ button.mmt-row:active { opacity: .6; }
    An opened job's steps: their hairlines run edge to edge (the step words stay where the row's words are) */
 .mx .mwk-xr .pk-s { position: relative; border-top-color: transparent !important; }
 .mx .mwk-xr .pk-s:not(:first-child)::before { content: ""; position: absolute; left: -98px; right: -20px; top: -.5px; border-top: .5px solid var(--line); pointer-events: none; }
-.mx .mwk-r .mwk-x { overflow: visible !important; clip-path: inset(0 -100vw); } /* the fold clips top and bottom only, so the hairlines can reach the edges */
+.mx .mwk-r .mwk-x, .mx .mwk-xr .pk-st { overflow: visible !important; clip-path: inset(0 -100vw); } /* the fold clips top and bottom only, so the hairlines can reach the edges */
 /* + menu and search: nothing you tap or type is thin; the menu's divider runs its full width */
 .mx .mwk-make button { font-weight: 500 !important; }
 .mx .mwk-make button.is-up::before { left: -6px !important; right: -6px !important; }
