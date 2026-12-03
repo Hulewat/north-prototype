@@ -7919,6 +7919,21 @@ button.mmt-row:active { opacity: .6; }
 /* the working mark sits centred in its well, the same frame a picture has */
 .mwk-prev .wk-task.wk-job, .mwk-pic .wk-task.wk-job { display: grid !important; place-items: center; width: 100%; height: 100%; background: none !important; box-shadow: none !important; }
 .mwk-pic:has(.wk-job) { background: var(--well); }
+/* ---- the reviewer's first pass on Work (Dec 3): its valid findings.
+   An opened job's steps: their hairlines run edge to edge (the step words stay where the row's words are) */
+.mx .mwk-xr .pk-s { position: relative; border-top-color: transparent !important; }
+.mx .mwk-xr .pk-s:not(:first-child)::before { content: ""; position: absolute; left: -98px; right: -20px; top: -.5px; border-top: .5px solid var(--line); pointer-events: none; }
+.mx .mwk-r .mwk-x { overflow: visible !important; clip-path: inset(0 -100vw); } /* the fold clips top and bottom only, so the hairlines can reach the edges */
+/* + menu and search: nothing you tap or type is thin; the menu's divider runs its full width */
+.mx .mwk-make button { font-weight: 500 !important; }
+.mx .mwk-make button.is-up::before { left: -6px !important; right: -6px !important; }
+.mx .mwk-find-ed, .mx .mwk-find-ed:empty::before { font-weight: 500 !important; }
+.mx .mwk-find-ed:empty::before { color: #8a8f94 !important; }
+/* the list's move reads like the grid's: the words, then an arrow */
+.mwk-rmove { display: inline-flex !important; align-items: center; gap: 6px; }
+/* the need page fits a small phone: a shorter frame, so the quote and its reason sit above the moves without scrolling */
+.mneed-media { aspect-ratio: 2.1 / 1 !important; }
+.mneed { gap: 20px !important; }
 .mmt-s.has-foot:has(.mneed) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 190px) !important; } /* the moves and the bar together: the last line scrolls clear of both */
 /* the need's moves are the call's: the move navy and wide, Not now on the tray (no white button with an outline) */
 .mx .mmt-tp-f { display: flex !important; gap: 10px !important; }
