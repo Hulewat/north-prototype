@@ -42,6 +42,8 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - **One way out.** Every full-screen view (a tile's detail, a full chart, a decision, a file) closes with Back, top left. Its tools sit top right, centred on the same line.
 - **A card's one move is a button.** Navy, 32px, bottom left of the card's footer, like the task card's "Mark it done". The decision card's two moves ("Move Sam back" / "Not now") stay text.
 - **Your Day is a calendar.** Meetings show as desktop's Day view (blocks as long as they run, your task inside), Today or Tomorrow. A meeting opens its full recap on a page of its own. "Jobs moving" opens the jobs in a sheet; Work is one tap on from there.
+- **Built for the phone, never squeezed.** A phone screen is designed for the phone (big page title, plain lists on hairlines, 16px body, full-width lines), not a desktop component shrunk to fit. If a desktop part needs side columns, chips or hover, the phone gets its own version.
+- **Sheets are a phone's sheets.** The page behind steps back (a touch smaller, corners rounding) under a plain dark dim (black, 32%): no tint, no blur, no rim. The sheet: grabber, a centred title with Done, rows on hairlines, swipe down to close.
 - **Menus open from their trigger.** On the phone a menu never opens toward an edge that cuts it off.
 - **Phone words.** Say Tap, not Click. Never tell a phone user to press Esc; give a Cancel they can tap.
 

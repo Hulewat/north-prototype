@@ -9,7 +9,9 @@ import { Calls, DecisionPage, MenuBtn, BackBtn, useCallsLeft } from "./mchat.jsx
 import { measure } from "./mmotion.js";
 import { NorthAsk } from "./mhome.jsx";
 import { Face } from "./work.jsx";
-import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, Seg2, MeetingRecap } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, Seg2 } from "./meetings.jsx";
+import { MeetingPhone } from "./mmeet.jsx";
+import { createPortal } from "react-dom";
 import { Bar } from "./work.jsx";
 import { LetterLight } from "./goals.jsx";
 import { useTick } from "./goals.jsx";
@@ -44,37 +46,27 @@ function MCal({ d, onOpen }) {
       </div>
     </div>);
 }
-// a meeting, opened: its own page, coming in from the right like any page you go into, Back where the menu sits
-function MeetingPage({ e, onClose }) {
-  useEffect(() => { const k = (ev) => ev.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
-  return (
-    <motion.div className="mday-mt" role="dialog" aria-label={e.t} initial={{ x: "100%" }} animate={{ x: 0, transition: { duration: 0.34, ease: [0.32, 0.72, 0, 1] } }} exit={{ x: "100%", transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } }}>
-      <i className="nmc-full-top" aria-hidden="true" />
-      <BackBtn className="ndp-back" onClick={onClose} />
-      <div className="mday-mt-s scroll" data-scroll><MeetingRecap m={e.m} /></div>
-    </motion.div>);
-}
 // what "13 jobs moving" means: the jobs themselves, in a sheet over the day (who, what, where it's at). Work is one tap on
 const JOB_LIMIT = 40;
 function JobsSheet({ jobs, onClose, onWork }) {
   useTick(true); const dc = useDragControls(); // swipe it down by its handle or heading; the list itself scrolls
   useEffect(() => { const k = (ev) => ev.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
-  return (<>
-    <motion.i className="nmc-sheet-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} onClick={onClose} />
-    <motion.div className="nmc-sheet mday-js" role="dialog" aria-label={`${jobs.length} jobs moving`} initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%", transition: { duration: 0.24, ease: [0.32, 0.72, 0, 1] } }} transition={{ duration: 0.38, ease: [0.32, 0.72, 0, 1] }}
+  const host = typeof document !== "undefined" && document.querySelector(".mx");
+  const sheet = (<>
+    <motion.i className="msheet-dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }} onClick={onClose} />
+    <motion.div className="msheet" role="dialog" aria-label={`${jobs.length} jobs moving`} initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%", transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } }} transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}
       drag="y" dragControls={dc} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => { if (i.offset.y > 90 || i.velocity.y > 500) onClose(); }}>
-      <div className="nmc-sheet-s mday-js-s">
-      <div className="mday-js-top" onPointerDown={(e) => dc.start(e)}><i className="mday-js-grab" aria-hidden="true" />
-      <div className="nmc-sheet-h mday-js-h"><b>{jobs.length} jobs moving</b><button type="button" className="nmc-quiet mday-js-x" onClick={onClose}>Done</button></div></div>
-      <ul className="mday-js-l" data-scroll>{jobs.slice(0, JOB_LIMIT).map((j, i) => { const now = (j.think || [])[(j.think || []).length - 1] || "", pct = Math.round((j.prog || 0) * 100);
-        return <motion.li key={j.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.08 + Math.min(i, 10) * 0.03 }}>
+      <div className="msheet-top" onPointerDown={(e) => dc.start(e)}><i className="msheet-grab" aria-hidden="true" />
+        <div className="msheet-h"><span /><b>{jobs.length} jobs moving</b><button type="button" onClick={onClose}>Done</button></div></div>
+      <ul className="msheet-l mday-jl" data-scroll>{jobs.slice(0, JOB_LIMIT).map((j) => { const now = (j.think || [])[(j.think || []).length - 1] || "", pct = Math.round((j.prog || 0) * 100);
+        return <li key={j.id}>
           <Face k={j.ag} size={32} />
-          <span className="mday-js-t"><b>{j.t}</b>{now && <small><LetterLight text={now} /></small>}
-            <span className="mday-js-m"><Bar pct={pct} /><i aria-hidden="true">·</i><span>{AGENTS[j.ag] ? AGENTS[j.ag].n : j.ag}</span></span></span>
-        </motion.li>; })}</ul>
-      </div>
-      <div className="nmc-sheet-f mday-js-f"><button type="button" className="nmc-quiet" onClick={onWork}>See them in Work</button></div>
+          <span className="mday-jl-t"><b>{j.t}</b>{now && <small><LetterLight text={now} /></small>}
+            <span className="mday-jl-m"><Bar pct={pct} /><i aria-hidden="true">·</i><span>{AGENTS[j.ag] ? AGENTS[j.ag].n : j.ag}</span></span></span>
+        </li>; })}
+        <li className="msheet-more"><button type="button" onClick={onWork}><span>See them in Work</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#b5b1ac" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" /></svg></button></li></ul>
     </motion.div></>);
+  return host ? createPortal(sheet, host) : sheet;
 }
 
 export function MDay({ onMenu, onBack, onAsk, onPage }) {
@@ -91,7 +83,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage }) {
   let n = 0;
   const line = dayBrief(useCallsLeft()); // desktop's title: what needs you, and when you're free
   return (
-    <div className="mhm mwk mday">
+    <div className={`mhm mwk mday${jobsOn ? " is-under" : ""}`}>
       <div className="mhm-s mwk-s" ref={scroller}>
         <header className="mwk-head mdash-head mday-head" ref={headRef}>
           <AnimatePresence mode="popLayout" initial={false}><motion.h1 key={line} initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>{line}</motion.h1></AnimatePresence>
@@ -116,7 +108,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage }) {
       <header className="nmc-top mhm-top mwk-top"><div className="mwk-bar"><MenuBtn onClick={onMenu} onBack={onBack} />
         <span className="mwk-ttw"><AnimatePresence initial={false}>{small && <motion.b key="t" className="mwk-tt" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.26, ease: EASE }}>Your Day</motion.b>}</AnimatePresence></span><span /></div></header>
       <NorthAsk onAsk={onAsk} />
-      <AnimatePresence>{meet && <MeetingPage key="mt" e={meet} onClose={() => setMeet(null)} />}</AnimatePresence>
+      <AnimatePresence>{meet && <MeetingPhone key="mt" m={meet.m} onBack={() => setMeet(null)} />}</AnimatePresence>
       <AnimatePresence>{jobsOn && <JobsSheet key="js" jobs={jobs} onClose={() => setJobsOn(false)} onWork={() => { setJobsOn(false); onPage("work"); }} />}</AnimatePresence>
       <AnimatePresence>{dec && <DecisionPage key="dec" k={dec.k} from={dec.from} onClose={() => setDec(null)} onAsk={(q) => { setDec(null); onAsk(q); }} />}</AnimatePresence>
     </div>);

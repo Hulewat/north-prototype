@@ -156,7 +156,7 @@ export const useSt = () => { const [, f] = useState(0); useEffect(() => { const 
 const LINK = { "s9-sign": "hire", "r4-yes": "bline", "s9-rank": "orin-prop", "s9-qbr": "calvin-smb", "m10-ns": "marco-ns" };
 const G = { own: {}, gone: {} }; // the goal store, as last read
 export const isDone = (t) => (LINK[t.k] && t.who === "seth" && ME() === "seth" ? !!G.own[LINK[t.k]] : t.k in st.done ? st.done[t.k] : !!t.done);
-const tasksOf = (w) => [...(w.confirm || []).filter((t) => G.own[LINK[t.k]]), ...w.tasks];
+export const tasksOf = (w) => [...(w.confirm || []).filter((t) => G.own[LINK[t.k]]), ...w.tasks];
 const lateOf = (m) => m.weeks[0] && tasksOf(m.weeks[0]).filter((t) => t.late && !isDone(t)).length;
 
 // every task is a box: tick it when it's done (an agent's ticks itself when the agent finishes)
@@ -170,7 +170,7 @@ function Mark({ t, done }) {
 // your task, as one of our cards: who asked you and when, the task as its headline, their words, and the footer's two moves
 // (done; hear it where it was said). Ticked, it says so and lets you take it back
 // tick a task, or take the tick back (a task tied to a goal's move makes that move, or undoes it)
-function toggleTask(t) { const done = isDone(t); if (LINK[t.k] && t.who === "seth" && ME() === "seth") { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); }
+export function toggleTask(t) { const done = isDone(t); if (LINK[t.k] && t.who === "seth" && ME() === "seth") { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); }
 const TC_EASE = [0.22, 1, 0.36, 1], FOLD = { duration: 0.42, delay: 0.22, ease: TC_EASE };
 // your open tasks from a meeting as cards. Marking one done lifts the card away. In the recap it lands, ticked, in the meeting's
 // Tasks list (the record, and the way to take it back); where there's no list (the phone's meeting row) a quiet line takes its
