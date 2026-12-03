@@ -7772,6 +7772,38 @@ button.mmt-row:active { opacity: .6; }
 .mjobs { display: flex; flex-direction: column; gap: 12px; padding: 16px 20px calc(env(safe-area-inset-bottom, 0px) + 20px) !important; }
 .mjobs-more { align-self: flex-start; margin-top: 4px; }
 .msheet-dim { background: rgba(9,22,35,.03) !important; }
+/* ---- round 5 (Dec 3): our cards, not invented tiles. The tray (--well) with the paper on it and a foot band for the move:
+   the task card's own build. One heading style for every section (17/24, the date in the same size). The ask bar at the foot */
+.mmt-list > li, .mmt-list > div > li, .mmt-tile { background: none !important; box-shadow: none !important; border-radius: 0 !important; }
+.mjob { background-color: var(--well) !important; background-image: none !important; box-shadow: none !important; border-radius: 8px !important; } /* the job is one of our cards: the tray shows round the paper and as the foot band */
+.mc { border-radius: 8px; }
+.mc-s { padding: 4px 0; }
+.mc.mc-pad .mc-s { padding: 18px 20px; }
+.mc .mmt-list { gap: 0 !important; }
+.mc .mmt-list > li, .mc .mmt-list > div > li { padding: 0 20px !important; }
+.mc .mmt-list > li + li, .mc .mmt-list > div + div > li { box-shadow: inset 0 .5px 0 var(--line) !important; }
+.mc .mmt-ag > li { padding: 14px 20px !important; }
+.mc-f { padding: 0; overflow: hidden; }
+.mc-f-in { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 10px 20px; }
+.mc-act { height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--navy); }
+.mc-btn { height: 32px; padding: 0 16px; border-radius: 4px; border: 0; background: #fff; box-shadow: inset 0 0 0 .5px var(--edge, #d3d3d3); font: inherit; font-size: 13px; font-weight: 500; color: var(--navy); }
+.mc-f .mmt-by { font-size: 14px; }
+.mc-f .mmt-add { flex: 1; margin: 0; height: 40px; background: var(--paper); }
+.mjob-sent { font-size: 14px; font-weight: 500; color: var(--navy); }
+.mmt-sec h3 { font-size: 17px !important; line-height: 24px !important; font-weight: 600 !important; margin-bottom: 10px !important; }
+.mmt-sec { margin-top: 36px !important; }
+/* a job card: face, what, and North's tick bar (ticks and % on one centre line) */
+.mjob-r { padding: 16px 20px !important; gap: 12px !important; align-items: flex-start !important; }
+.mjob-r > :first-child { margin-top: 2px; }
+.mjob-t { gap: 8px !important; }
+.mjob-t b { font-size: 16px !important; line-height: 22px !important; }
+.mjob-t .pk-pr { display: flex; align-items: center; gap: 8px; height: 18px; }
+.mjob-t .pk-pr b { line-height: 18px; } /* the tick bar keeps its own teal %, as everywhere */
+.mjob-xi { padding: 0 20px 16px 64px !important; }
+.mday-moving { background: var(--paper) !important; background-image: none !important; box-shadow: inset 0 0 0 1px var(--well) !important; border-radius: 8px !important; }
+/* the ask bar at the foot of a meeting or a task, as on every phone page */
+.mmt > .nmc-askfoot { z-index: 3; }
+.mmt-s.has-foot { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 120px) !important; }
 /* a sheet over the phone (Your Day's jobs): the page behind steps back and darkens, as a phone's own sheets do; a plain dark
    dim, no tint, no blur; the sheet is the paper, its grabber, a centred title with Done, and rows on hairlines */
 .mday { transition: transform .42s cubic-bezier(.32,.72,0,1), filter .42s cubic-bezier(.32,.72,0,1), border-radius .42s cubic-bezier(.32,.72,0,1); transform-origin: 50% 50%; }

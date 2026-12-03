@@ -13,6 +13,7 @@ import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY } from "./meetings.j
 import { MeetingPhone } from "./mmeet.jsx";
 import { createPortal } from "react-dom";
 import { agentJobs } from "./goals.jsx";
+import { Bar } from "./work.jsx";
 import { useTick } from "./goals.jsx";
 import { AGENTS } from "./agents.jsx";
 
@@ -49,26 +50,29 @@ function MCal({ d, onOpen }) {
 // to tell its agent what to change (Work's own row, the same Peek). Close with the × top left, a swipe down, or a tap above it
 const JOB_LIMIT = 40;
 const X = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" /></svg>;
-// a job, as the phone shows it: who (their face), what, and how far, on one quiet line. Open: what it's for, what it's doing
-// now, and a way to tell them what to change. The step history stays on desktop's panel
+// a job, as the phone shows it: one of our cards. On the paper: their face, what, and North's own tick bar with the %; open, what
+// it's for and what it's doing now. Its move ("Tell Marco what to change") sits in the card's foot, as the task card's do
 export function JobTile({ j, d, open, onOpen }) {
   const pct = Math.round((j.prog || 0) * 100), A = typeof window !== "undefined" && window.__northAgents, who = AGENTS[j.ag] ? AGENTS[j.ag].n : j.ag;
   const [tell, setTell] = useState(false), [txt, setTxt] = useState(""), [sent, setSent] = useState(false);
   const send = (e) => { e.preventDefault(); const v = txt.trim(); if (!v || !A || !A.steer) return; A.steer(j.id, v); setTxt(""); setTell(false); setSent(true); };
   return (
-    <div className={`mjob${open ? " is-open" : ""}`}>
-      <button type="button" className="mjob-r" aria-expanded={open} onClick={onOpen}>
-        <Face k={j.ag} size={36} />
-        <span className="mjob-t"><b>{j.t}</b><span className="mjob-p"><i className="mprog"><i style={{ width: `${pct}%` }} /></i><em>{pct}%</em></span></span>
-      </button>
-      <AnimatePresence initial={false}>{open && <motion.div key="x" className="mjob-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.34, ease: EASE }}>
-        <div className="mjob-xi">
-          {d && d.what && <p className="mjob-what">{d.what}</p>}
-          {d && d.now && <p className="mjob-now"><small>Now</small>{d.now}</p>}
-          {sent ? <p className="mjob-sent">{who} has your note</p>
-            : tell ? <form className="mmt-add" onSubmit={send}><input autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={`Tell ${who} what to change…`} aria-label={`Tell ${who} what to change`} data-kb enterKeyHint="send" />{txt.trim() && <button type="submit">Send</button>}</form>
-            : <button type="button" className="mmt-link" onClick={() => setTell(true)}>Tell {who} what to change</button>}
-        </div></motion.div>}</AnimatePresence>
+    <div className={`card mc mjob${open ? " is-open" : ""}`}>
+      <div className="surface mc-s">
+        <button type="button" className="mjob-r" aria-expanded={open} onClick={onOpen}>
+          <Face k={j.ag} size={32} />
+          <span className="mjob-t"><b>{j.t}</b><Bar pct={pct} /></span>
+        </button>
+        <AnimatePresence initial={false}>{open && <motion.div key="x" className="mjob-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.34, ease: EASE }}>
+          <div className="mjob-xi">
+            {d && d.what && <p className="mjob-what">{d.what}</p>}
+            {d && d.now && <p className="mjob-now"><small>Now</small>{d.now}</p>}
+          </div></motion.div>}</AnimatePresence>
+      </div>
+      <AnimatePresence initial={false}>{open && <motion.div key="f" className="card-foot mc-f" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.34, ease: EASE }}>
+        <div className="mc-f-in">{sent ? <span className="mjob-sent">{who} has your note</span>
+          : tell ? <form className="mmt-add" onSubmit={send}><input autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={`Tell ${who} what to change…`} aria-label={`Tell ${who} what to change`} data-kb enterKeyHint="send" />{txt.trim() && <button type="submit">Send</button>}</form>
+          : <button type="button" className="mc-act" onClick={() => setTell(true)}>Tell {who} what to change</button>}</div></motion.div>}</AnimatePresence>
     </div>);
 }
 function JobsSheet({ onClose, onWork }) {
@@ -150,7 +154,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
       <header className="nmc-top mhm-top mwk-top"><div className="mwk-bar"><MenuBtn onClick={onMenu} onBack={onBack} />
         <span className="mwk-ttw"><AnimatePresence initial={false}>{small && <motion.b key="t" className="mwk-tt" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.26, ease: EASE }}>Your Day</motion.b>}</AnimatePresence></span><span /></div></header>
       <NorthAsk onAsk={onAsk} />
-      <AnimatePresence>{meet && <MeetingPhone key="mt" m={meet.m} onBack={() => setMeet(null)} onDraft={onDraft} />}</AnimatePresence>
+      <AnimatePresence>{meet && <MeetingPhone key="mt" m={meet.m} onBack={() => setMeet(null)} onDraft={onDraft} onAsk={(q) => { setMeet(null); onAsk(q); }} />}</AnimatePresence>
       <AnimatePresence>{jobsOn && <JobsSheet key="js" onClose={() => setJobsOn(false)} onWork={() => { setJobsOn(false); onPage("work"); }} />}</AnimatePresence>
       <AnimatePresence>{dec && <DecisionPage key="dec" k={dec.k} from={dec.from} onClose={() => setDec(null)} onAsk={(q) => { setDec(null); onAsk(q); }} />}</AnimatePresence>
     </div>);

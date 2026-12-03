@@ -13,7 +13,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { createPortal } from "react-dom";
-import { BackBtn } from "./mchat.jsx";
+import { BackBtn, AskFoot } from "./mchat.jsx";
 import { nameOf } from "./work.jsx";
 import { Av } from "./goals.jsx";
 import { JobTile } from "./mday.jsx"; // the people's own faces, you included (the same as desktop's recap)
@@ -33,16 +33,19 @@ const useEsc = (f) => useEffect(() => { const k = (e) => { if (e.key === "Escape
 const fold = { initial: { height: 0, opacity: 0 }, animate: { height: "auto", opacity: 1 }, exit: { height: 0, opacity: 0 }, transition: { duration: 0.34, ease: EASE } };
 
 // a page you go into: it comes in from the right over what you were on, Back where the menu sits, and leaves the same way
-function Page({ label, onBack, children, scrollRef }) {
+function Page({ label, onBack, children, scrollRef, foot }) {
   const own = useRef(null), sc = scrollRef || own, [under, setUnder] = useState(false); // scrolled: a bar comes in behind Back
   useEffect(() => { const el = sc.current; if (!el) return; const f = () => setUnder(el.scrollTop > 8); el.addEventListener("scroll", f, { passive: true }); return () => el.removeEventListener("scroll", f); }, []);
   return (
     <motion.div className="mmt" role="dialog" aria-label={label} initial={{ x: "100%" }} animate={{ x: 0, transition: { duration: 0.34, ease: PUSH } }} exit={{ x: "100%", transition: { duration: 0.28, ease: PUSH } }}>
       <motion.i className="mmt-band" aria-hidden="true" initial={false} animate={{ opacity: under ? 1 : 0 }} transition={{ duration: 0.2 }} />
       <BackBtn className="ndp-back mmt-back" onClick={onBack} />
-      <div className="mmt-s" ref={sc} data-scroll>{children}</div>
+      <div className={`mmt-s${foot ? " has-foot" : ""}`} ref={sc} data-scroll>{children}</div>
+      {foot}
     </motion.div>);
 }
+// one of our cards (the task card's): the tray, the paper on it, and a foot band for its move when it has one
+const Card = ({ children, foot, className = "" }) => <div className={`card mc ${className}`}><div className="surface mc-s">{children}</div>{foot && <div className="card-foot mc-f"><div className="mc-f-in">{foot}</div></div>}</div>;
 // the date is the way to the series: tap it and a glass menu drops from it with every meeting (a phone's title menu, as in
 // Photos and Files); the one you're on is ticked
 function DateMenu({ weeks, wi, set, label }) {
@@ -69,19 +72,19 @@ const workFor = (t) => { const A = typeof window !== "undefined" && window.__nor
   return j ? { j: j.j, d: A.detail ? A.detail(j.j.id) : null } : null; };
 // a task, opened from its card: who asked and when, the task, the moment it was asked (the lines around it), the work being
 // done on it (the agent's steps, and what it's made so far), what you've added; the card's two moves at the foot
-function TaskPage({ t, w, m, onBack, onRead }) {
+function TaskPage({ t, w, m, onBack, onRead, onAsk }) {
   useEsc(onBack); const [workOpen, setWorkOpen] = useState(true), st = useSt(), me = getWho(), done = isDone(t), [said, who, min] = t.q || [], got = (st.added && st.added[t.k]) || [], work = workFor(t), fileR = useRef(null);
   return (
-    <Page label={t.t} onBack={onBack}>
+    <Page label={t.t} onBack={onBack} foot={onAsk && <AskFoot about={t.t} onSend={(x) => onAsk({ text: x, about: t.t })} />}>
       <header className="mmt-h mmt-tp-h">
         <p className="mmt-eye">{who && who !== "You" ? `${who} asked you` : "You said you would"} · {m.t}, {shortDay(w.d).split(", ").pop()}</p>
         <h1 className={done ? "is-done" : ""}>{t.t}</h1>
         <p className={`mmt-due${t.late && !done ? " is-late" : ""}`}>{done ? "Done" : t.late ? "Late" : `Due ${t.due}`}</p>
       </header>
-      {said && <section className="mmt-sec"><h3>What was said</h3><div className="mmt-tile">{w.tx ? <Moment tx={w.tx} min={min} text={said} onRead={onRead} /> : <p className="mmt-q">“{said}”<small>{who}</small></p>}</div></section>}
+      {said && <section className="mmt-sec"><h3>What was said</h3><Card className="mc-pad">{w.tx ? <Moment tx={w.tx} min={min} text={said} onRead={onRead} /> : <p className="mmt-q">“{said}”<small>{who}</small></p>}</Card></section>}
       {work && <section className="mmt-sec"><h3>The work on it</h3><JobTile j={work.j} d={work.d} open={workOpen} onOpen={() => setWorkOpen(!workOpen)} /></section>}
-      {t.add && <section className="mmt-sec"><h3>Your {t.add}</h3><div className="mmt-tile">
-        {got.length ? <ul className="mmt-files">{got.map((f) => <li key={f}>{f}</li>)}</ul> : <p className="mmt-none">Nothing added yet.</p>}</div></section>}
+      {t.add && <section className="mmt-sec"><h3>Your {t.add}</h3><Card className="mc-pad">
+        {got.length ? <ul className="mmt-files">{got.map((f) => <li key={f}>{f}</li>)}</ul> : <p className="mmt-none">Nothing added yet.</p>}</Card></section>}
       <div className="mmt-tp-f">
         <motion.button type="button" className={done ? "btn-sec mmt-btn" : "btn-pri mmt-btn"} whileTap={{ scale: 0.97 }} onClick={() => toggleTask(t)}>{done ? "Not done yet" : "Mark it done"}</motion.button>
         {t.add && <><motion.button type="button" className="btn-sec mmt-btn" whileTap={{ scale: 0.97 }} onClick={() => fileR.current && fileR.current.click()}>{got.length ? `Add more ${t.add}` : `Add ${t.add}`}</motion.button>
@@ -132,7 +135,7 @@ function WhoSheet({ m, w, onClose, onDraft }) {
   return host ? createPortal(sheet, host) : sheet;
 }
 
-export function MeetingPhone({ m, onBack, onDraft }) {
+export function MeetingPhone({ m, onBack, onDraft, onAsk }) {
   useSt(); useEsc(onBack);
   const [wi, setWi0] = useState(0), w = m.weeks[wi], me = getWho(), all = tasksOf(w), mine = all.filter((t) => t.who === me), rest = all.filter((t) => t.who !== me);
   const sc = useRef(null), setWi = (j) => { setWi0(j); setOpen(null); sc.current && sc.current.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -141,7 +144,7 @@ export function MeetingPhone({ m, onBack, onDraft }) {
   const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] || "");
   const listed = [...mine.filter(isDone), ...rest], read = (min) => setTx({ min });
   return (<>
-    <Page label={`${m.t}, ${w.d}`} onBack={onBack} scrollRef={sc}>
+    <Page label={`${m.t}, ${w.d}`} onBack={onBack} scrollRef={sc} foot={onAsk && <AskFoot about={m.t} onSend={(t) => onAsk({ text: t, about: m.t })} />}>
       <header className="mmt-h">
         <h1>{m.t}</h1>
         {/* when and who, on one line: the date opens every meeting in the series; the faces open who was there */}
@@ -153,24 +156,23 @@ export function MeetingPhone({ m, onBack, onDraft }) {
         {doc && <button type="button" className="mmt-link mmt-readtx" onClick={() => read(null)}>Read the transcript{ARR(1)}</button>}
         {mine.length > 0 && <YourTasks tasks={mine} w={w} className="mg-yours mmt-yours" undo={false} gap={4} swipe onOpen={(t) => setTaskOpen(t)} />}
         {w.decided.length > 0 && <section className="mmt-sec"><h3>Decided</h3>
-          <ul className="mmt-list">{w.decided.map((d, j) => { const min = w.src && w.src[j], k = "d" + j, on = open === k, can = doc && min != null;
+          <Card><ul className="mmt-list">{w.decided.map((d, j) => { const min = w.src && w.src[j], k = "d" + j, on = open === k, can = doc && min != null;
             return <li key={d} className={on ? "is-open" : ""}>
               {can ? <button type="button" className="mmt-row" aria-expanded={on} onClick={() => setOpen(on ? null : k)}><span>{d}</span><em>{min} min</em><i className="mmt-c">{DOWN}</i></button>
                 : <div className="mmt-row"><span>{d}</span></div>}
               <AnimatePresence initial={false}>{on && <motion.div key="m" className="mmt-x" {...fold}><div className="mmt-x-in"><Moment tx={w.tx} min={min} onRead={read} /></div></motion.div>}</AnimatePresence>
-            </li>; })}</ul></section>}
+            </li>; })}</ul></Card></section>}
         {listed.length > 0 && <section className="mmt-sec"><h3>{mine.some(isDone) || !mine.length ? "Tasks" : "Everyone else’s tasks"}</h3>
-          <ul className="mmt-list"><AnimatePresence initial={false}>{listed.map((t) => <motion.div key={t.k} layout="position" {...fold}>
-            <TaskRow t={t} tx={w.tx} open={open === t.k} onOpen={() => setOpen(open === t.k ? null : t.k)} onRead={read} /></motion.div>)}</AnimatePresence></ul></section>}
-        {w.latest && m.agenda && m.agenda.length > 0 && <section className="mmt-sec"><h3>Next time<em>{m.next}</em></h3>
-          <ol className="mmt-list mmt-ag">{m.agenda.map(([t, who, s], i) => <li key={t}><span className="mmt-n">{i + 1}</span><span className="mmt-ag-t"><b>{t}</b><small>{s}</small></span><Face k={who} size={24} /></li>)}</ol>
-          {m.maker && <div className="mmt-make">{st.deck && st.deck[m.k]
-            ? <span className="mmt-by"><Face k={m.maker} size={22} />{nameOf(m.maker, me)} is making the deck</span>
-            : <button type="button" className="btn-sec mmt-btn" onClick={() => askDeck(m.k)}>Make the deck</button>}</div>}</section>}
+          <Card><ul className="mmt-list"><AnimatePresence initial={false}>{listed.map((t) => <motion.div key={t.k} layout="position" {...fold}>
+            <TaskRow t={t} tx={w.tx} open={open === t.k} onOpen={() => setOpen(open === t.k ? null : t.k)} onRead={read} /></motion.div>)}</AnimatePresence></ul></Card></section>}
+        {w.latest && m.agenda && m.agenda.length > 0 && <section className="mmt-sec"><h3>Next time · {m.next}</h3>
+          <Card foot={m.maker && (st.deck && st.deck[m.k] ? <span className="mmt-by"><Face k={m.maker} size={22} />{nameOf(m.maker, me)} is making the deck</span>
+              : <button type="button" className="btn-sec mc-btn" onClick={() => askDeck(m.k)}>Make the deck</button>)}>
+            <ol className="mmt-list mmt-ag">{m.agenda.map(([t, who, s], i) => <li key={t}><span className="mmt-n">{i + 1}</span><span className="mmt-ag-t"><b>{t}</b><small>{s}</small></span><Face k={who} size={24} /></li>)}</ol></Card></section>}
 
       </motion.div></AnimatePresence></Swipe>
     </Page>
-    <AnimatePresence>{taskOpen && <TaskPage key="tp" t={taskOpen} w={w} m={m} onBack={() => setTaskOpen(null)} onRead={read} />}</AnimatePresence>
+    <AnimatePresence>{taskOpen && <TaskPage key="tp" t={taskOpen} w={w} m={m} onBack={() => setTaskOpen(null)} onRead={read} onAsk={onAsk} />}</AnimatePresence>
     <AnimatePresence>{tx && doc && <TranscriptPhone key="tx" m={m} wi={wi} setWi={setWi0} min={tx.min} onBack={() => setTx(null)} />}</AnimatePresence>
     <AnimatePresence>{who && <WhoSheet key="who" m={m} w={w} onClose={() => setWho(false)} onDraft={onDraft} />}</AnimatePresence>
   </>);
