@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 // shoot.js: screenshots every phone screen and state of North, as Beyonce, on an iPhone 15, for the independent review.
-// Usage: node tools/review/shoot.js <out-dir>   (run from anywhere; Playwright must resolve)
+// Usage: node tools/review/shoot.js <out-dir> [area,area]   (areas: chat, day, dash, work; omit for every screen)
+// Scoped by default in practice: shoot only the areas a change touched, and review only those. The full set is for milestones.
 // Writes <out-dir>/NN-name.png for each state plus <out-dir>/manifest.md (what each shot is and how it was reached).
 // Every state starts from a fresh load, so one broken step never hides the rest. A state that fails is listed as FAILED
 // in the manifest: a screen the review can't reach is itself a finding.
 const path = require('path'), fs = require('fs');
 const { chromium, devices } = require('playwright');
-const out = path.resolve(process.argv[2] || 'review-shots');
+const out = path.resolve(process.argv[2] || 'review-shots'), AREAS = process.argv[3] ? process.argv[3].split(',') : null; let area = 'chat';
 const URL = 'file://' + path.resolve(__dirname, '../../index.html');
 fs.mkdirSync(out, { recursive: true });
 for (const f of fs.readdirSync(out)) if (/\.(png|md)$/.test(f)) fs.unlinkSync(path.join(out, f));
@@ -25,9 +26,10 @@ for (const f of fs.readdirSync(out)) if (/\.(png|md)$/.test(f)) fs.unlinkSync(pa
   const scroll = (sel, y) => p.evaluate(({ sel, y }) => { const e = [...document.querySelectorAll(sel)].filter((x) => x.getClientRects().length && x.scrollHeight > x.clientHeight).pop(); if (!e) return; e.scrollTo(0, y === 'end' ? e.scrollHeight : y); }, { sel, y });
   const man = []; let n = 0;
   const shot = async (name, what) => { n++; const f = `${String(n).padStart(2, '0')}-${name}.png`; await W(500); await p.screenshot({ path: path.join(out, f) }); man.push(`- **${f}**: ${what}`); };
-  const S = async (name, what, steps) => { try { await steps(); await shot(name, what); } catch (e) { n++; man.push(`- **${String(n).padStart(2, '0')}-${name}**: FAILED to reach (${what}): ${e.message.split('\n')[0].slice(0, 120)}`); } };
+  const S = async (name, what, steps) => { if (AREAS && !AREAS.includes(area)) return; try { await steps(); await shot(name, what); } catch (e) { n++; man.push(`- **${String(n).padStart(2, '0')}-${name}**: FAILED to reach (${what}): ${e.message.split('\n')[0].slice(0, 120)}`); } };
 
   // ---- the chat
+  area = 'chat';
   await S('chat-home', 'Chat home, first thing you see', load);
   await S('chat-answer', 'Tapped the suggested question; North answers', async () => { await load(); await tap('.mh-front'); await W(7000); });
   await S('chat-answer-end', 'Same answer scrolled to the end', async () => { await scroll('.nmc-list', 'end'); });
@@ -39,6 +41,7 @@ for (const f of fs.readdirSync(out)) if (/\.(png|md)$/.test(f)) fs.unlinkSync(pa
   await S('chat-card-end', 'Same chat scrolled to the end', async () => { await scroll('.nmc-list', 'end'); });
 
   // ---- Your Day
+  area = 'day';
   await S('day', 'Your Day, top', () => page('Your Day'));
   await S('day-scrolled', 'Your Day scrolled to the calendar', async () => { await scroll('.mhm-s', 500); });
   await S('day-end', 'Your Day scrolled to the end', async () => { await scroll('.mhm-s', 'end'); });
@@ -59,6 +62,7 @@ for (const f of fs.readdirSync(out)) if (/\.(png|md)$/.test(f)) fs.unlinkSync(pa
   await S('transcript-scrolled', 'Transcript scrolled', async () => { await scroll('.mmt-s', 900); });
 
   // ---- Dashboard
+  area = 'dash';
   await S('dash', 'Dashboard, top', () => page('Dashboard'));
   for (const [y, k] of [[700, 2], [1400, 3], ['end', 'end']]) await S(`dash-${k}`, `Dashboard scrolled (${y})`, async () => { await scroll('.mhm-s', y); });
   await S('tile-detail', 'Tapped a number tile: its detail', async () => { await page('Dashboard'); await tap('.mhm-key'); await W(1400); });
@@ -69,6 +73,7 @@ for (const f of fs.readdirSync(out)) if (/\.(png|md)$/.test(f)) fs.unlinkSync(pa
   await S('full-chart', 'Tapped a chart\'s full-screen button', async () => { await page('Dashboard'); await tap('button[aria-label="Open full screen"]'); await W(1400); });
 
   // ---- Work
+  area = 'work';
   await S('work', 'Work, list view', () => page('Work'));
   await S('work-end', 'Work list scrolled to the end', async () => { await scroll('.mhm-s', 'end'); });
   await S('work-grid', 'Work, grid view', async () => { await page('Work'); await tap('button[aria-label="Grid"]'); await W(900); });
