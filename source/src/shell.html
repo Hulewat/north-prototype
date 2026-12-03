@@ -7808,6 +7808,24 @@ button.mmt-row:active { opacity: .6; }
 /* ---- round 6 (Dec 3): a task row is the task and whose it is under it; the transcript says each thing once */
 .mmt-task-t { flex-direction: column; align-items: flex-start !important; gap: 2px; }
 .mmt-task-t small { font-size: 14px; line-height: 20px; color: var(--grey); }
+/* ---- round 7 (Dec 3): the job card is desktop's Work tile. Paper: what it is from the card's own edge (no face column pushing
+   it in), whose it is as a face on the right, two lines' room on every card so they're all one height. Grey foot: the tick bar,
+   its teal percentage in the far corner. The ticks sit on whole pixels (2px tick, 2px gap) so none renders thicker than the next */
+.mjob .mc-s { padding: 0; }
+.mjob-r { display: flex !important; align-items: center !important; gap: 16px !important; min-height: 76px; padding: 16px 20px !important; }
+.mjob-r > .mjob-t { flex: 1 1 auto !important; margin-top: 0 !important; }
+.mjob-t { flex: 1; min-width: 0; display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 16px; line-height: 22px; font-weight: 500; color: var(--navy); }
+.mjob-r > .agm, .mjob-r > :last-child { flex: none; }
+.mjob-xi { padding: 0 20px 16px !important; }
+.mjob-f { flex-direction: column; align-items: stretch; gap: 0; padding: 0; }
+.mjob-p { display: flex; align-items: center; width: 100%; height: 40px; padding: 0 20px; border: 0; background: none; font: inherit; -webkit-tap-highlight-color: transparent; }
+.mjob-p .pk-pr { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 18px; }
+.mjob-p .pk-bar { width: auto; height: 12px; gap: 2px; justify-content: flex-start; }
+.mjob-p .pk-bar i { width: 2px; border-radius: 0; }
+.mjob-p .pk-pr b { min-width: 0; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--teal); }
+.mjob-a { overflow: hidden; }
+.mjob-ai { padding: 0 20px 14px; }
+.mjob-ai .mmt-add { margin: 0; height: 40px; background: var(--paper); }
 .mmt-task-r { align-items: flex-start !important; }
 .mmt-task-r .mmt-cb { margin-top: 20px; }
 /* the transcript's top: search, then the parts as text tabs whose highlight starts on the search box's left edge; a soft fade

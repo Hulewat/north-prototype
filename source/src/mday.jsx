@@ -56,12 +56,13 @@ export function JobTile({ j, d, open, onOpen }) {
   const pct = Math.round((j.prog || 0) * 100), A = typeof window !== "undefined" && window.__northAgents, who = AGENTS[j.ag] ? AGENTS[j.ag].n : j.ag;
   const [tell, setTell] = useState(false), [txt, setTxt] = useState(""), [sent, setSent] = useState(false);
   const send = (e) => { e.preventDefault(); const v = txt.trim(); if (!v || !A || !A.steer) return; A.steer(j.id, v); setTxt(""); setTell(false); setSent(true); };
+  // our card, as desktop's Work tile: what it is on the paper (from the card's edge, whose it is as a face on the right, every
+  // paper the same height), and in the grey foot how far along: the tick bar, its percentage in the far corner
   return (
     <div className={`card mc mjob${open ? " is-open" : ""}`}>
       <div className="surface mc-s">
         <button type="button" className="mjob-r" aria-expanded={open} onClick={onOpen}>
-          <Face k={j.ag} size={32} />
-          <span className="mjob-t"><b>{j.t}</b><Bar pct={pct} /></span>
+          <b className="mjob-t">{j.t}</b><Face k={j.ag} size={28} />
         </button>
         <AnimatePresence initial={false}>{open && <motion.div key="x" className="mjob-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.34, ease: EASE }}>
           <div className="mjob-xi">
@@ -69,10 +70,13 @@ export function JobTile({ j, d, open, onOpen }) {
             {d && d.now && <p className="mjob-now"><small>Now</small>{d.now}</p>}
           </div></motion.div>}</AnimatePresence>
       </div>
-      <AnimatePresence initial={false}>{open && <motion.div key="f" className="card-foot mc-f" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.34, ease: EASE }}>
-        <div className="mc-f-in">{sent ? <span className="mjob-sent">{who} has your note</span>
-          : tell ? <form className="mmt-add" onSubmit={send}><input autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={`Tell ${who} what to change…`} aria-label={`Tell ${who} what to change`} data-kb enterKeyHint="send" />{txt.trim() && <button type="submit">Send</button>}</form>
-          : <button type="button" className="mc-act" onClick={() => setTell(true)}>Tell {who} what to change</button>}</div></motion.div>}</AnimatePresence>
+      <div className="card-foot mc-f mjob-f">
+        <button type="button" className="mjob-p" tabIndex={-1} aria-hidden="true" onClick={onOpen}><Bar pct={pct} /></button>
+        <AnimatePresence initial={false}>{open && <motion.div key="f" className="mjob-a" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.34, ease: EASE }}>
+          <div className="mjob-ai">{sent ? <span className="mjob-sent">{who} has your note</span>
+            : tell ? <form className="mmt-add" onSubmit={send}><input autoFocus value={txt} onChange={(e) => setTxt(e.target.value)} placeholder={`Tell ${who} what to change…`} aria-label={`Tell ${who} what to change`} data-kb enterKeyHint="send" />{txt.trim() && <button type="submit">Send</button>}</form>
+            : <button type="button" className="nmc-btn mjob-tell" onClick={() => setTell(true)}>Tell {who} what to change</button>}</div></motion.div>}</AnimatePresence>
+      </div>
     </div>);
 }
 function JobsSheet({ onClose, onWork }) {
