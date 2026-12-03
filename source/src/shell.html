@@ -7805,6 +7805,21 @@ button.mmt-row:active { opacity: .6; }
 /* the ask bar at the foot of a meeting or a task, as on every phone page */
 .mmt > .nmc-askfoot { z-index: 3; }
 .mmt-s.has-foot { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 120px) !important; }
+/* ---- round 6 (Dec 3): a task row is the task and whose it is under it; the transcript says each thing once */
+.mmt-task-t { flex-direction: column; align-items: flex-start !important; gap: 2px; }
+.mmt-task-t small { font-size: 14px; line-height: 20px; color: var(--grey); }
+.mmt-task-r { align-items: flex-start !important; }
+.mmt-task-r .mmt-cb { margin-top: 20px; }
+/* the transcript's top: search, then the parts as text tabs whose highlight starts on the search box's left edge; a soft fade
+   under it as the lines scroll beneath (no rule) */
+.mmt-find { box-shadow: none !important; padding-bottom: 6px !important; }
+.mmt-find::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 20px; pointer-events: none; background: linear-gradient(180deg, var(--paper), rgba(254,251,249,0)); }
+.mmt-parts { gap: 6px !important; margin: 12px 0 0 !important; padding: 0 !important; }
+.mmt-parts button { height: 34px !important; padding: 0 12px !important; font-size: 15px !important; }
+.mmt-parts button:first-child { margin-left: 0 !important; }
+.mmt-part h4 { margin: 32px 0 4px !important; font-size: 17px !important; }
+.mmt-said { justify-content: space-between; }
+.mmt-line { padding: 12px 20px !important; }
 /* a sheet over the phone (Your Day's jobs): the page behind steps back and darkens, as a phone's own sheets do; a plain dark
    dim, no tint, no blur; the sheet is the paper, its grabber, a centred title with Done, and rows on hairlines */
 .mday { transition: transform .42s cubic-bezier(.32,.72,0,1), filter .42s cubic-bezier(.32,.72,0,1), border-radius .42s cubic-bezier(.32,.72,0,1); transform-origin: 50% 50%; }

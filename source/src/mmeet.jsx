@@ -110,8 +110,8 @@ function TaskRow({ t, tx, open, onOpen, onRead }) {
       <div className="mmt-task-r">
         <button type="button" className={`mmt-cb${done ? " is-on" : ""}`} role="checkbox" aria-checked={done} aria-label={t.t} onClick={() => toggleTask(t)}>
           <motion.span initial={false} animate={{ scale: done ? 1 : 0.4, opacity: done ? 1 : 0 }} transition={{ duration: 0.22, ease: EASE }}>{TICK}</motion.span></button>
-        <button type="button" className="mmt-task-t" aria-expanded={open} onClick={onOpen}><span>{t.t}</span></button>
-        <Face k={t.who} size={24} /><em>{t.due}</em>
+        {/* the task, and under it whose it is: nothing else on the row */}
+        <button type="button" className="mmt-task-t" aria-expanded={open} onClick={onOpen}><span>{t.t}</span><small>{t.who === getWho() ? "You" : nameOf(t.who, getWho())}</small></button>
       </div>
       <AnimatePresence initial={false}>{open && <motion.div key="x" className="mmt-x" {...fold}><div className="mmt-x-in">
         {said && (tx ? <Moment tx={tx} min={min} text={said} onRead={onRead} /> : <p className="mmt-q">“{said}”<small>{who}{min != null ? `, ${min} min in` : ""}</small></p>)}
@@ -207,12 +207,12 @@ function TranscriptPhone({ m, wi, setWi, min, onBack }) {
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search the transcript" data-kb enterKeyHint="search" />
           {q && <button type="button" aria-label="Clear" onClick={() => setQ("")}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#b5b1ac" /><path d="m5.6 5.6 4.8 4.8M10.4 5.6l-4.8 4.8" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" /></svg></button>}</label>
         {hits != null ? <p className="mmt-hits">{hits ? `${hits} ${hits === 1 ? "line" : "lines"}` : "Nothing matches"}</p>
-          : groups.length > 1 && <div className="mmt-parts" role="tablist" aria-label="Parts of the meeting">{groups.map((g, j) => <button key={g.t} type="button" role="tab" aria-selected={j === part} className={j === part ? "is-on" : ""} onClick={() => jump(j)}>{g.t}<em>{g.at} min</em></button>)}</div>}
+          : groups.length > 1 && <div className="mmt-parts" role="tablist" aria-label="Parts of the meeting">{groups.map((g, j) => <button key={g.t} type="button" role="tab" aria-selected={j === part} className={j === part ? "is-on" : ""} onClick={() => jump(j)}>{g.t}</button>)}</div>}
       </div>
       <Swipe wi={pos} n={withTx.length} set={(k) => { setQ(""); setWi(withTx[k]); }}><AnimatePresence mode="wait" initial={false}><motion.div key={w.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
         {groups.map((g) => { const ls = hits != null ? g.lines.filter(hit) : g.lines; if (!ls.length) return null;
           return <section key={g.t || "all"} className="mmt-part">
-            {g.t && <h4>{g.t}<em>{g.at} min</em></h4>}
+            {g.t && <h4>{g.t}</h4>}
             {ls.map(([at, who, t], j) => <div key={j} data-min={at} className={`mmt-line${at === flashAt ? " is-flash" : ""}`}>
               <p className="mmt-said"><b>{mark(who)}</b><em>{at} min</em></p><p>{mark(t)}</p></div>)}
           </section>; })}
