@@ -7844,6 +7844,12 @@ button.mmt-row:active { opacity: .6; }
 .mx .mhm-s { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 150px) !important; }
 .mx .nmc-did > i { display: none; } /* a snoozed call: the line itself, from the page edge, Undo at the end; no hanging dash */
 .mx .nmc-did { align-items: flex-start; } .mx .nmc-did > span { flex: 1; min-width: 0; } .mx .nmc-did .nmc-link { flex: none; }
+/* ---- round 10 (Dec 3): nothing you tap or type in is thinner than medium. Tabs, the ask bar (what you type and its
+   placeholder), menu rows, Cancel, the date menu, tile names, "See more", "3 jobs moving" */
+.mx .mwk-tabs button, .mx .mwk-tabs button > span,
+.mx .nmc-bar, .mx .nmc-bar .ed, .mx .nmc-bar .ed:empty::before, .mx .nmc-bar [class*="ph"],
+.mx .mm-l button, .mx .mm-l button span, .mm-page .mm-l button span,
+.mx .mwk-cancel, .mx .mmt-dm-b, .mx .mhm-key-s > span, .mx .mwk-more, .mx .mwk-more span, .mx .nmc-mov-h, .mx .nmc-mov-h span { font-weight: 500 !important; }
 /* Seth: dividers run the full width of the screen, edge to edge, never stopping at the words */
 .mx .mwk-r + .mwk-r::before { left: -20px !important; right: -20px !important; }
 html.is-mobile .doc-kv { width: calc(100% + 40px) !important; max-width: none !important; margin-left: -20px !important; margin-right: -20px !important; }

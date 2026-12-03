@@ -57,6 +57,7 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - **Sheets are a phone's sheets.** The page behind steps back the way it does for the menu (smaller, softly blurred, corners rounding) under the menu's light glass scrim. The sheet: grabber, × in the top-left circle, a centred title, items as tiles, swipe down to close.
 - **Sideways scrolling wins.** The swipe that brings in the menu never starts on something that scrolls or swipes sideways (tabs, the board, wide tables, the week strip, meeting and task cards), or on a page you went into (it has Back).
 - **Menus open from their trigger.** On the phone a menu never opens toward an edge that cuts it off.
+- **Nothing you tap or type is thin.** On the phone every control (tabs, menu rows, links like Cancel and See more, the date menu) and the ask bar (what you type and its placeholder) is at least medium (500). Checked with a script that lists any control under 500.
 - **Phone words.** Say Tap, not Click. Never tell a phone user to press Esc; give a Cancel they can tap.
 
 ## Overrides
