@@ -336,6 +336,9 @@ export function Dd({ label, cls = "", menu, long, right }) {
     </div>);
 }
 
+// a meeting on its own, for the phone: the same recap the desktop opens (story, your task cards, decided, everyone's tasks, the
+// agenda, the transcript), on a page of its own
+export function MeetingRecap({ m }) { return <Recap m={m} />; }
 function Recap({ m, wk, next, inCard }) {
   useSt(); Object.assign(G, useGoals());
   const [wid, setW] = useState(wk || m.weeks[0].id), w = m.weeks.find((x) => x.id === wid) || m.weeks[0];
@@ -552,7 +555,7 @@ const holdsToday = (c) => c.view === "day" ? same(c.cur, TODAY) : c.view === "we
 const Chev = ({ d = "l" }) => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d={d === "l" ? "M8.5 3.5 5 7l3.5 3.5" : "M5.5 3.5 9 7l-3.5 3.5"} /></svg>;
 
 // a toggle with the charts' sliding pill
-function Seg2({ v, set, opts, label }) {
+export function Seg2({ v, set, opts, label }) {
   const ref = useRef(null), [at, setAt] = useState(null);
   useLayoutEffect(() => { const box = ref.current; if (!box) return;
     // the pill sits exactly on the chosen tab: unrounded, undone of any scale the page enters with, and measured again when
@@ -794,7 +797,7 @@ export function MeetingsPage({ M, head = null, ip = false } = {}) {
 const clockOf = (m) => { const h = Math.floor(m / 60), mm = m % 60; return `${((h + 11) % 12) + 1}:${String(mm).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
 export const dayAgenda = (offset = 0) => { const d = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + offset);
   return { label: `${DAY[d.getDay()]}, ${md(d)}`, items: eventsOn(d).map((e) => ({ k: e.key, t: e.m.t, type: e.m.type, col: TYPES[e.m.type], at: clockOf(e.m.at), start: e.m.at, dur: e.m.dur,
-    past: offset === 0 && e.m.at + e.m.dur <= NOW.getHours() * 60 + NOW.getMinutes(), agenda: e.m.agenda || [], mine: yourTasks(e, true), wk: e.m.weeks[0] })) }; };
+    past: offset === 0 && e.m.at + e.m.dur <= NOW.getHours() * 60 + NOW.getMinutes(), agenda: e.m.agenda || [], mine: yourTasks(e, true), wk: e.m.weeks[0], m: e.m })) }; };
 export const NOW_MIN = NOW.getHours() * 60 + NOW.getMinutes();
 // Your Day's title: the day in two counts, what needs you and today's meetings ("Your Day: 5 tasks and 1 meeting"). n is the
 // count of what needs you (null when the seat has no such list)

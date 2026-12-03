@@ -7560,6 +7560,52 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 html.is-mobile .fm-h.is-phone { padding: 15px 20px 16px; row-gap: 0; }
 .fm-mback { grid-column: 1; grid-row: 1; justify-self: start; margin-left: 2px; /* x22, the menu circle's spot */ width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; }
 .fm-mback:active { transform: scale(.96); }
+/* ---- Your Day on the phone, round 2 (Dec 3) ---------------------------------------------------------------------------
+   the meetings as desktop's Day calendar: hours down a 52px gutter, a hairline per hour (a fainter one per half), each meeting
+   a block of its kind's colour as long as it runs (mday.jsx HPX 88), your task inside it. Today / Tomorrow on the heading's right */
+.mday-calh { align-items: center !important; }
+.mday-calh .seg { flex: none; }
+.mday-cal { position: relative; display: grid; grid-template-columns: 52px minmax(0, 1fr); margin-top: 14px; }
+.mday-cal-t { position: relative; }
+.mday-cal-t span { position: absolute; right: 10px; translate: 0 -50%; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mday-cal-c { position: relative; min-width: 0; border-left: .5px solid var(--line); border-top: .5px solid var(--line); }
+.mday-ev { border-radius: 6px; background: var(--c) !important; } /* the phone's button reset clears fills: the meeting keeps its kind's colour */
+.mday-ev.is-past { opacity: .55; } /* over: still there, quieter */
+.mday-ev .mg-ev-task { max-width: 52%; }
+/* a meeting, opened: its own page over the day, Back where the menu sits; the desktop recap at the phone's margins */
+.mday-mt { position: absolute; inset: 0; z-index: 40; background: var(--paper); }
+.mday-mt-s { position: absolute; inset: 0; z-index: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 64px 20px 48px; }
+.mday-mt > .nmc-full-top { z-index: 2; } .mday-mt > .ndp-back { z-index: 3; } /* Back and its fade stay over the page as it scrolls */
+/* the recap's top on a phone: the name and date take the full width (22px, the phone's page titles), who was there and the
+   earlier meetings drop to a line of their own under it, starting at the left edge */
+.mday-mt .mg-rc-row { flex-direction: column; align-items: flex-start; gap: 10px; }
+.mday-mt .mg-rc-row .mg-rc-top { width: 100%; }
+.mday-mt .mg-name, .mday-mt .mg-d { font-size: 22px; line-height: 28px; }
+.mday-mt .mg-rc-acts { gap: 20px; margin-left: 8px; } /* the faces menu has 8px of tap room before the faces: they start on the 20px margin */
+.mday-mt .mg-rc-h { padding-top: 0; }
+/* its two menus open down and to the right from where their triggers now sit (the left edge), not leftward off the screen */
+.mday-mt .mg-dd-l.is-right .mg-dd-m, .mday-mt .mg-rc-acts .mg-dd-l .mg-dd-m { left: -8px; right: auto; animation-name: mgUnit; max-width: calc(100vw - 32px); }
+/* the transcript in one column: search, then its parts as a row you can scroll sideways, then the lines */
+.mday-mt .tx { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.mday-mt .tx-rail { position: static; }
+.mday-mt .tx-rail ol { display: flex; gap: 4px; overflow-x: auto; margin: 0 -20px; padding: 0 20px; scrollbar-width: none; }
+.mday-mt .tx-rail ol li { flex: none; }
+.mday-mt .tx-rail ol button { width: auto; gap: 8px; }
+/* "13 jobs moving", opened: a sheet over the day with its grab handle, Done top right, the jobs as rows, Work at its foot */
+.mday-js { max-height: 82%; display: flex; flex-direction: column; }
+.mday-js-top { display: flex; flex-direction: column; touch-action: none; cursor: grab; }
+.mday-js-s { display: flex; flex-direction: column; min-height: 0; padding-top: 8px; }
+.mday-js-grab { align-self: center; width: 36px; height: 5px; margin-bottom: 10px; border-radius: 3px; background: #d9d6d2; }
+.mday-js-h { flex-direction: row !important; align-items: center; justify-content: space-between; }
+.mday-js-x { height: 32px; padding: 0; color: var(--navy); }
+.mday-js-l { min-height: 0; overflow-y: auto; margin: 0 -20px; padding: 0 20px 8px; list-style: none; touch-action: pan-y; }
+.mday-js-l li { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; }
+.mday-js-l li + li { border-top: .5px solid #e6e4e1; }
+.mday-js-l li > :first-child { flex: none; }
+.mday-js-t { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.mday-js-t b { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.mday-js-t small { font-size: 13px; line-height: 18px; color: #6b6b6b; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mday-js-m { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; line-height: 16px; color: #8a8a8a; font-variant-numeric: tabular-nums; }
 .cm-hint-x { border: 0; padding: 0; background: none; font: inherit; color: var(--navy); font-weight: 500; cursor: pointer; }
 html.is-mobile .fm-h.is-phone .fm-act { margin-right: -6px; }
 html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
@@ -8029,8 +8075,13 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 /* ---- demo fixes (Dec 2 audit) ---- */
 .nmc-you { flex-direction: column; align-items: flex-end; }
 .nmc-you .nmc-sent { display: block; margin-top: 6px; text-align: right; font-size: 12px; line-height: 16px; color: #8a8a8a; }
-/* every move is text, in North's own language (the decision card's "Move Sam back"): no filled or outlined buttons */
-.nmc-btn, .nmc-btn.is-sm { height: 44px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--navy); font-size: 13px; line-height: 20px; font-weight: 600; }
+/* a card's one move is a button (Seth, Dec 3: in navy text beside the card's icons it read as a label): navy, on the footer's
+   left, the task card's "Mark it done" (32px, 4px corners, 13/500). The decision card's two moves stay text */
+.nmc-btn, .nmc-btn.is-sm { height: 32px; padding: 0 14px; border-radius: 4px; background: var(--navy); box-shadow: none; color: #fff; font-size: 13px; line-height: 16px; font-weight: 500; }
+/* the routine's two moves read like the decision card's: the move on the left in navy, Not now quiet on the right edge, both
+   44px text buttons on one centre line (Not now was 32px and top-aligned, so its word sat higher than Approve's) */
+.nmc-routine-a { align-items: center; justify-content: space-between; padding-top: 4px; margin-bottom: -10px; }
+.nmc-routine-a .nmc-quiet { height: 44px; padding: 0; font-size: 13px; line-height: 20px; font-weight: 500; color: #8a8a8a; }
 .nmc-btn.is-quiet { background: none; box-shadow: none; color: #8a8a8a; font-weight: 500; }
 .nmc-btn:active { opacity: .6; }
 .ndp-go { justify-content: space-between; align-items: center; gap: 16px; padding: 0 4px; }

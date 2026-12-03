@@ -40,6 +40,9 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 ## Phone
 - **Back.** Anything you go into from a page (a question asked from the Dashboard, "jobs moving", a toast's Open) shows Back in the top-left circle, where the menu sits (x22, y15). It returns to the page you came from, and so does the phone's own back gesture. Top-level places reached from the menu show the menu.
 - **One way out.** Every full-screen view (a tile's detail, a full chart, a decision, a file) closes with Back, top left. Its tools sit top right, centred on the same line.
+- **A card's one move is a button.** Navy, 32px, bottom left of the card's footer, like the task card's "Mark it done". The decision card's two moves ("Move Sam back" / "Not now") stay text.
+- **Your Day is a calendar.** Meetings show as desktop's Day view (blocks as long as they run, your task inside), Today or Tomorrow. A meeting opens its full recap on a page of its own. "Jobs moving" opens the jobs in a sheet; Work is one tap on from there.
+- **Menus open from their trigger.** On the phone a menu never opens toward an edge that cuts it off.
 - **Phone words.** Say Tap, not Click. Never tell a phone user to press Esc; give a Cancel they can tap.
 
 ## Overrides

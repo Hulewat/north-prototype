@@ -865,7 +865,7 @@ const CONVS = {
     { person: "jordan", when: "Yesterday", t: "Customer Value can bring two customers to speak. Brightwater could be one now that they’re onboarding." },
     { person: "paul", when: "Yesterday", t: "First draft is up. I need two customer stories for slides 4 and 5.", file: { t: "Q1 webinar for brokerages", d: "Deck · 6 slides" } },
     { says: true, t: "You’ve given the same notes on your last three deck reviews. Want me to take the first pass from now on?" },
-    { routine: { t: "Review decks before they reach you", d: "North checks each deck shared with you against the notes you keep giving (lead with who it’s for, source every number and name the customer), leaves comments for the author, and brings it to you once it’s fixed." } }]) },
+    { routine: { t: "Review decks before they reach you", d: "North checks each deck against your usual notes and gets it fixed before it reaches you." } }]) },
   sync: () => CHATS.list.find((c) => c.id === "conv-sync") || { id: "conv-sync", title: "Monday sync doc", kind: "sync", msgs: [{ id: ++SEQ, huddle: true, t0: Date.now() }] },
 };
 const TOPIC_KEY = { "Outbound behind pace": "outbound", "Path to $40M": "year", "NRR dip in SMB": "nrr", "Where Sales is behind": "lanes", "Total ARR trend": "arr" };
