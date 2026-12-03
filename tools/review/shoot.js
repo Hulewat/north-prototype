@@ -80,7 +80,7 @@ for (const f of fs.readdirSync(out)) if (/\.(png|md)$/.test(f)) fs.unlinkSync(pa
   await S('work-grid-scrolled', 'Work grid scrolled', async () => { await scroll('.mhm-s', 700); });
   await S('work-shared', 'Work, "Shared with you" tab', async () => { await page('Work'); await p.locator('.mwk-tabs button', { hasText: 'Shared with you' }).click(); await W(900); });
   await S('work-tasks', 'Work, "Tasks" tab', async () => { await p.locator('.mwk-tabs button', { hasText: 'Tasks' }).click(); await W(900); });
-  await S('work-row-open', 'Tapped an agent\'s job row: its steps', async () => { await page('Work'); await p.getByText('Write the Monday sync doc', { exact: true }).first().click({ force: true }); await W(1300); });
+  await S('work-row-open', 'Tapped an agent\'s job row: its steps', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 1); await W(1300); });
   await S('need', 'Tapped what needs you (Lisa needs your OK): its need page', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1400); });
   await S('need-end', 'Need page scrolled to the moves', async () => { await scroll('.mmt-s', 'end'); });
   await S('need-playing', 'On the need page, tapped the frame: the quote plays in place (4s in)', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1400); await tap('.mneed-media'); await W(4000); });
