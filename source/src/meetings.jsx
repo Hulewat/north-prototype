@@ -150,6 +150,9 @@ const TICK = (c = "#fff") => <svg width="10" height="10" viewBox="0 0 10 10" fil
 // what's confirmed, dropped and ticked, kept for the page
 const st = { done: {}, conf: {}, drop: {}, deck: {}, notes: {}, tx: null, subs: new Set() }; // tx: the transcript being read, so the calendar card's bar can be its way back
 const set = (o) => { Object.assign(st, o); st.subs.forEach((f) => f({})); };
+// the phone's meeting page writes to the same record: a note on a task, the deck asked for
+export const addNote = (k, text) => set({ notes: { ...st.notes, [k]: [...(st.notes[k] || []), text] } });
+export const askDeck = (mk) => set({ deck: { ...st.deck, [mk]: true } });
 export const useSt = () => { const [, f] = useState(0); useEffect(() => { const g = () => f((x) => x + 1); st.subs.add(g); return () => st.subs.delete(g); }, []); return st; };
 // a step that's also on Home is the same record: the decisions on you, and the steps an agent can take once you say so.
 // Deciding it on either page decides it on both
@@ -177,13 +180,14 @@ const TC_EASE = [0.22, 1, 0.36, 1], FOLD = { duration: 0.42, delay: 0.22, ease: 
 // place for a few seconds ("Done: … Undo"). Desktop recap and the phone's meeting row share this
 // gap: the room above the stack. It lives inside the part that folds (not as the section's margin), so when the last card goes the
 // space goes with it instead of collapsing in one snap; taken back, the stack grows in with it
-export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true, gap = 0 }) {
+export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true, gap = 0, swipe = false }) {
   useSt(); const [gone, setGone] = useState([]), [top, setTop] = useState(null);
   useEffect(() => { if (!gone.length) return; const id = setTimeout(() => setGone([]), 6000); return () => clearTimeout(id); }, [gone]);
   const open = tasks.filter((t) => !isDone(t)), undo = tasks.filter((t) => gone.includes(t.k) && isDone(t));
   // more than one: a stack. The front card is whole; the rest peek out under it as edges (tap one to bring it forward).
   // Done on the front card lifts it away and the next comes forward; done on the last folds the stack away
   const front = open.find((t) => t.k === top) || open[0], rest = open.filter((t) => t !== front), edges = rest.slice(0, 2);
+  const next = open[(open.indexOf(front) + 1) % open.length]; // round the stack, in order (with three, the first comes back last)
   return (
     <section className={className}>
       <AnimatePresence initial={false}>
@@ -196,6 +200,8 @@ export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true, 
             <div className="mg-tc-stack" style={{ "--n": edges.length }}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div key={front.k} className="mg-tc-front" initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+                  {...(swipe && rest.length ? { drag: "x", dragSnapToOrigin: true, dragElastic: 0.5, dragConstraints: { left: 0, right: 0 }, style: { touchAction: "pan-y" },
+                    onDragEnd: (_, i) => { if (Math.abs(i.offset.x) > 70 || Math.abs(i.velocity.x) > 400) setTop(next.k); } } : {})}
                   exit={{ opacity: 0, y: -10, scale: 0.98, transition: { duration: 0.18, delay: 0.12 } }} transition={{ duration: 0.42, delay: 0.3, ease: TC_EASE }}>
                   <TaskCard t={front} w={w} i={i0} onDone={() => withUndo && setGone((g) => [...g, front.k])} />
                 </motion.div>
@@ -203,7 +209,7 @@ export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true, 
               <AnimatePresence initial={false}>
                 {edges.map((t, d) => (
                   <motion.button type="button" key={`e${d}`} className="mg-tc-edge" style={{ "--d": d + 1 }} aria-label={`Show the next task: ${t.t}`} title={t.t}
-                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: TC_EASE }} onClick={() => setTop(rest[0].k)} />))}
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: TC_EASE }} onClick={() => setTop(next.k)} />))}
               </AnimatePresence>
             </div>
             <div className="mg-tc-room" style={{ height: 12 }} />
@@ -464,7 +470,7 @@ MEETINGS.forEach((m) => m.weeks.forEach((w) => { if (TX_SRC[w.id]) { w.tx = "tx-
 // meetings travelling to where they sit in the next one. Ask by typing or voice ("Thursday", "the pipeline review",
 // "next week", "Nov 17") and it brings that day or meeting up.
 const TYPES = { Leadership: "#2563a8", Revenue: "#6d4fc2", Customers: "#098486", People: "#ff725c" }; // navy is the text's colour, so leadership takes a true blue; ochre stays clear of coral (target) and red (behind)
-const NOW = new Date(2026, 10, 10, 11, 30), TODAY = new Date(2026, 10, 10); // the prototype's today: Tue, Nov 10, late morning
+export const NOW = new Date(2026, 10, 10, 11, 30), TODAY = new Date(2026, 10, 10); // the prototype's today: Tue, Nov 10, late morning
 const MIN_D = new Date(2026, 9, 1), MAX_D = new Date(2026, 11, 31);
 const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const H0 = 8, H1 = 18, PX = 96;

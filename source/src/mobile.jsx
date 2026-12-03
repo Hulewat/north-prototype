@@ -132,7 +132,7 @@ export function MobileApp({ framed }) {
         <AnimatePresence initial={false} mode="popLayout">
           {view === "day"
             ? <motion.div key="day" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-                <MDay onMenu={show} onBack={onBack} onAsk={(q) => openIn(typeof q === "string" ? { text: q } : q)} onPage={pageIn} /></motion.div>
+                <MDay onMenu={show} onBack={onBack} onAsk={(q) => openIn(typeof q === "string" ? { text: q } : q)} onPage={pageIn} onDraft={(t) => openIn({ draft: t })} /></motion.div>
             : view === "work"
             ? <motion.div key="work" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MWork onMenu={show} onBack={onBack} onAsk={(q) => openIn(typeof q === "string" ? { text: q } : q)} onDraft={(t) => openIn({ draft: t })} /></motion.div>
