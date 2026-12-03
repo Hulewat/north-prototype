@@ -23,6 +23,15 @@ const RISE = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1,
 // agent's job has no picture yet, so its face and the step it's on lead), how far along, who has it, and in the tray's foot
 // its next move. What's yours to do comes first and its move is the navy one
 const MOVES = { brightvid: { l: "OK the quote", said: "Lisa has your OK on the 0:40 quote" } }; // a yours-to-do with its own move
+// the small line under a piece of work says only what the lines above don't: how far along (the bar; no step count, the line
+// already says the step), and whose or when only if the line hasn't named them. What's yours to do carries just its move
+function Meta({ L, job, who, mv, row, children }) {
+  const line = String(L.step || ""), named = who && line.includes(who);
+  const where = L.pct == null && !L.yours ? L.where : null, whose = !job && who && !named && !L.yours ? who : null;
+  const bits = [where, whose].filter(Boolean);
+  if (L.pct == null && !bits.length && !(row && children)) return null;
+  return <span className="mwk-m">{L.pct != null && <Bar pct={L.pct} />}{bits.map((b, i) => <React.Fragment key={i}>{(i > 0 || L.pct != null) && <i aria-hidden="true">·</i>}<span>{b}</span></React.Fragment>)}{children}</span>;
+}
 function Card({ c, i, me, open, onOpen, onTalk, noteN, onOk, onAsk }) {
   useTick(c.kind !== "file");
   const L = live(c), f = c.f, job = c.kind !== "file", who = nameOf(c.face, me), mv = MOVES[c.k];
@@ -36,7 +45,7 @@ function Card({ c, i, me, open, onOpen, onTalk, noteN, onOk, onAsk }) {
             <span className="mwk-card-w">
               <b>{c.t}</b>
               <small className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</small>
-              <span className="mwk-m">{L.pct != null && <Bar pct={L.pct} />}{L.pct != null && <i aria-hidden="true">·</i>}<span>{L.where}</span>{!job && <><i aria-hidden="true">·</i><span>{who}</span></>}</span>
+              <Meta L={L} job={job} who={who} mv={mv} />
             </span>
             {job && <span className="mwk-card-face"><Face k={c.face} size={28} /></span>}
           </div>
@@ -49,7 +58,7 @@ function Card({ c, i, me, open, onOpen, onTalk, noteN, onOk, onAsk }) {
       <div className="mwk-card-f">
         {job ? <><button type="button" className="is-go" onClick={onTalk}>Tell {who} what to change</button>
             <button type="button" className="is-quiet" aria-expanded={open} onClick={onOpen}>{open ? "Hide steps" : "Steps"}</button></>
-          : L.yours && mv ? <><button type="button" className="is-go" onClick={() => onOk(c, mv)}>{mv.l}</button><button type="button" className="is-quiet" onClick={openFile}>Open</button></>
+          : L.yours && mv ? <button type="button" className="is-go" onClick={() => onOk(c, mv)}>{mv.l}</button>
           : <><button type="button" className="is-go" onClick={openFile}>Open</button><button type="button" className="is-quiet" onClick={() => onAsk({ quote: c.t })}>Ask about it</button></>}
       </div>
     </motion.article>);
@@ -79,8 +88,8 @@ function Row({ c, i, me, open, onOpen, onOk, mv }) {
           <b>{c.t}</b>
           <small className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</small>
           {/* what's yours to do carries its move at the line's end, as text (the decision card's move), on the rows' right edge */}
-          <span className="mwk-m">{L.pct != null && <Bar pct={L.pct} />}{L.pct != null && <i aria-hidden="true">·</i>}<span>{L.where}</span>{!job && <><i aria-hidden="true">·</i><span>{who}</span></>}
-            {L.yours && mv && <button type="button" className="mwk-rmove" onClick={(e) => { e.stopPropagation(); onOk(c, mv); }}>{mv.l}</button>}</span>
+          <Meta L={L} job={job} who={who} mv={mv} row>
+            {L.yours && mv && <button type="button" className="mwk-rmove" onClick={(e) => { e.stopPropagation(); onOk(c, mv); }}>{mv.l}</button>}</Meta>
         </span>
       </div>
       <AnimatePresence initial={false}>{open && <motion.div key="x" className="mwk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: EASE }}>
@@ -162,7 +171,7 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
           <motion.div key={tab + view + (M.needle ? ":q" : "")} className="mwk-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
             {!now.length && !done.length && <motion.p className="mwk-none" {...RISE(0)}>Nothing here matches “{q.trim()}”.</motion.p>}
             {now.length > 0 && <section className="mhm-sec mwk-sec">
-              <header className="mhm-h mwk-hv"><div><h3>In progress</h3><p>{now.length} moving{yoursN ? ` · ${yoursN} need${yoursN > 1 ? "" : "s"} you` : ""}</p></div><Views view={view} setView={setView} /></header>
+              <header className="mhm-h mwk-hv"><div><h3>In progress</h3></div><Views view={view} setView={setView} /></header>{/* no count line: the list is the count, and what needs you says so in its own row */}
               <div className={view === "list" ? "mwk-list" : "mwk-cards"}><AnimatePresence>
                 {view === "list" ? shown.map((c) => <Row key={c.k} c={c} i={n++} me={me} open={openP === c.k} mv={MOVES[c.k]} onOk={ok} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)
                 : shown.map((c) => <Card key={c.k} c={c} i={n++} me={me} open={openP === c.k} noteN={noteN} onAsk={onAsk} onOk={ok}

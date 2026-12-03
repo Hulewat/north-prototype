@@ -7850,6 +7850,23 @@ button.mmt-row:active { opacity: .6; }
 .mx .nmc-bar, .mx .nmc-bar .ed, .mx .nmc-bar .ed:empty::before, .mx .nmc-bar [class*="ph"],
 .mx .mm-l button, .mx .mm-l button span, .mm-page .mm-l button span,
 .mx .mwk-cancel, .mx .mmt-dm-b, .mx .mhm-key-s > span, .mx .mwk-more, .mx .mwk-more span, .mx .nmc-mov-h, .mx .nmc-mov-h span { font-weight: 500 !important; }
+/* ---- round 11 (Dec 3): no small line that says again what the lines above it say. A call's page has the face beside the call:
+   no "Caleb wants your call" eyebrow over it */
+.mx .ndp-who { display: none !important; }
+.mx .ndp-s { padding-top: 84px !important; }
+.mx .mwk-m > .mwk-rmove:first-child { margin-left: 0 !important; } /* alone on its line, the move starts where the words do */
+/* ---- round 12 (Dec 3), Seth's test of Work. One inset inside a card: the picture and the words both 16px from the paper's edge */
+.mx .mwk-card .mwk-prev { margin: 16px 16px 0 !important; }
+.mx .mwk-card-t { padding-left: 16px !important; padding-right: 16px !important; }
+/* a preview is a picture: desktop's small labels (4.5px on a phone) are cut, the big numbers stay */
+.mx :is(.mwk-prev, .mwk-pic, .mhm-btile) svg text[font-size="11"] { display: none; }
+/* the line under a title is the secondary colour, even when it's yours (the move says it's yours) */
+.mx .mwk-card-w small.is-yours, .mx .mwk-t small.is-yours { color: var(--sub) !important; }
+/* the tabs start where the page does (the first word at 20, its highlight bleeding left) and all five fit */
+.mx .mwk-tabs { margin: 0 -20px !important; padding: 0 10px 0 9px !important; gap: 0 !important; }
+.mx .mwk-tabs button { padding: 0 11px !important; }
+/* the list/grid toggle sits on the heading's line */
+.mx .mwk-hv { align-items: center !important; }
 /* Seth: dividers run the full width of the screen, edge to edge, never stopping at the words */
 .mx .mwk-r + .mwk-r::before { left: -20px !important; right: -20px !important; }
 html.is-mobile .doc-kv { width: calc(100% + 40px) !important; max-width: none !important; margin-left: -20px !important; margin-right: -20px !important; }

@@ -143,7 +143,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
         </section>
         {jobs.length > 0 && <motion.button type="button" className="mday-moving" {...RISE(n++)} aria-haspopup="dialog" onClick={() => setJobsOn(true)}>
           <span className="mday-faces">{faces.map((k) => <Face key={k} k={k} size={24} />)}</span>
-          <span><b>{jobs.length} job{jobs.length > 1 ? "s" : ""} moving</b><small>{faces.map((k) => (AGENTS[k] ? AGENTS[k].n : k)).join(", ")} and the team · nothing stuck</small></span>
+          <span><b>{jobs.length} job{jobs.length > 1 ? "s" : ""} moving</b></span>
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" /></svg>
         </motion.button>}
         {/* the day as a calendar: the week across the top (any day, any week), then that day's hours */}
