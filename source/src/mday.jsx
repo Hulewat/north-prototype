@@ -141,11 +141,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
           
           <Calls onOpen={(m, el) => setDec({ k: m.k, from: measure(el, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b") })} />
         </section>
-        {jobs.length > 0 && <motion.button type="button" className="mday-moving" {...RISE(n++)} aria-haspopup="dialog" onClick={() => setJobsOn(true)}>
-          <span className="mday-faces">{faces.map((k) => <Face key={k} k={k} size={24} />)}</span>
-          <span><b>{jobs.length} job{jobs.length > 1 ? "s" : ""} moving</b></span>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" /></svg>
-        </motion.button>}
+        {/* no "jobs moving" here: Work shows what's in progress and you can ask; Your Day is your day (calls, meetings, tasks) */}
         {/* the day as a calendar: the week across the top (any day, any week), then that day's hours */}
         <section className="mhm-sec mwk-sec mday-calsec">
           <header className="mhm-h"><h3>Meetings</h3><p>{day === 0 ? "Today" : day === 1 ? "Tomorrow" : day === -1 ? "Yesterday" : shown.label.split(",")[0]}</p></header>

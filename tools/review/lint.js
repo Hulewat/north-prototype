@@ -1,0 +1,90 @@
+#!/usr/bin/env node
+// lint.js: North's taste checks, read straight from the page (no screenshots, no model). About 30 seconds an area.
+// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work; omit for all)
+// Each check is one of Seth's corrections turned into a rule a script can test. A finding prints the screen, the element and
+// what's wrong. Exit 1 when anything is found. Add a check here whenever Seth corrects something a script could catch.
+const path = require('path');
+const { chromium, devices } = require('playwright');
+const URL = 'file://' + path.resolve(__dirname, '../../index.html');
+const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work'];
+
+// the checks, run inside the page on whatever is on screen
+const CHECKS = () => {
+  const out = [], vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && c.visibility !== 'hidden' && +c.opacity > 0.05; };
+  const name = (e) => `${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 2).join('.')} "${(e.innerText || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
+  const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+  const grey = (s) => { const [r, g, b, a = 1] = rgb(s); if (a < 0.5) return false; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx - mn < 28 && mx > 100 && mx < 200; };
+  const ctl = [...document.querySelectorAll('button, [role=tab], [role=button], a, input, [contenteditable=true]')].filter(vis);
+  for (const e of ctl) {
+    const c = getComputedStyle(e), txt = (e.innerText || '').trim();
+    if (!txt || e.closest('.mm-top, [aria-hidden=true], .fm-b, .dv-main') || txt.length > 40 || txt.includes('\n') || e.querySelector('b, h1, h2, h3, h4, svg text, img')) continue; // labels, not rows or cards
+    // 1. nothing you tap is thinner than medium
+    const tw = [...e.querySelectorAll('*')].concat(e).filter((x) => [...x.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((x) => +getComputedStyle(x).fontWeight);
+    if (tw.length && Math.min(...tw) < 500) out.push(`thin control (weight ${Math.min(...tw)}): ${name(e)}`);
+    // 2. a move in grey reads as disabled
+    if (grey(c.color) && rgb(c.backgroundColor)[3] !== 1 && !e.matches('[role=tab], .mwk-tabs button, .mwk-views button')) out.push(`grey move (looks disabled): ${name(e)}`);
+  }
+  // 3. no pills: anything capsule-shaped with a fill or an edge
+  for (const e of [...document.querySelectorAll('body *')].filter(vis)) {
+    const c = getComputedStyle(e), r = e.getBoundingClientRect(), rad = parseFloat(c.borderTopLeftRadius) || 0;
+    const filled = (rgb(c.backgroundColor)[3] ?? 1) > 0.05 && c.backgroundColor !== 'rgba(0, 0, 0, 0)', edged = c.boxShadow !== 'none' || parseFloat(c.borderTopWidth) > 0;
+    if (r.height >= 18 && r.height <= 52 && r.width > r.height * 1.6 && rad >= r.height / 2 - 1 && (filled || edged) && (e.innerText || '').trim()) out.push(`pill: ${name(e)}`);
+    // 4. no white surface with an outline (North's craft: the tray and the paper, never a white box with an edge)
+    const [wr, wg, wb, wa = 1] = rgb(c.backgroundColor);
+    if (wa > 0.9 && wr > 251 && wg > 251 && wb > 251 && edged && r.width > 60 && r.height > 30 && !e.closest('.nmc-bar, .nmc-askfoot')) out.push(`white surface with an edge: ${name(e)}`);
+  }
+  // 5. nothing under 11px you're meant to read
+  const tiny = new Set();
+  for (const t of document.querySelectorAll('body *')) { if (!vis(t) || t.closest('svg, [aria-hidden=true]')) continue; if (![...t.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const fs = parseFloat(getComputedStyle(t).fontSize); if (fs < 11) tiny.add(`tiny text (${fs}px): ${name(t)}`); }
+  for (const s of document.querySelectorAll('svg text')) { if (!vis(s) || getComputedStyle(s).display === 'none' || s.closest('.fm-b, .mwk-prev, .mwk-pic, .mhm-btile')) continue; // thumbnails are pictures; a file's own art is its author's const sv = s.ownerSVGElement, vb = sv.viewBox && sv.viewBox.baseVal, k = vb && vb.width ? sv.getBoundingClientRect().width / vb.width : 1;
+    const px = parseFloat(getComputedStyle(s).fontSize) * k; if (px < 9) tiny.add(`tiny chart label (${px.toFixed(1)}px): "${s.textContent.slice(0, 24)}"`); }
+  out.push(...[...tiny].slice(0, 6));
+  // 6. one move per card: a card's foot holds one button
+  for (const f of document.querySelectorAll('.card-foot, .mwk-card-f, .mc-f, .nmc-dcard-f')) { if (!vis(f) || f.closest('.mneed, .ndp')) continue; const b = [...f.querySelectorAll('button')].filter(vis);
+    if (b.length > 1 && !f.closest('.nmc-dcard')) out.push(`card with ${b.length} moves: ${b.map((x) => x.innerText.trim()).join(' / ')}`); }
+  // 7. said twice: a row's small line that names someone its line above already named
+  for (const row of document.querySelectorAll('.mwk-r, .mwk-card, .mmt-task, .nmc-tbl button, li')) { if (!vis(row)) continue;
+    const big = row.querySelector('b, h4, strong'), smalls = [...row.querySelectorAll('small, .mwk-m span')].filter(vis); if (!big) continue;
+    const head = (row.innerText || '').split('\n').slice(0, 2).join(' ');
+    for (const s of smalls) { const names = (s.innerText.match(/\b[A-Z][a-z]{2,}\b/g) || []).filter((w) => !/^(Today|Yesterday|Now|Done|Due|Draft|Report|Deck|Doc|Video|Step|Snoozed|Back)$/.test(w));
+      const rest = head.replace(s.innerText, ''); for (const n of names) if (rest.includes(n)) { out.push(`said twice ("${n}"): ${name(s)}`); break; } } }
+  // 8. dividers run full width: a hairline under a list row that stops short of the screen's edges
+  for (const e of [...document.querySelectorAll('.mwk-r, .mwk-list > *, .mhd-list button, .nmc-tbl button, .pk-s')].filter(vis)) {
+    const c = getComputedStyle(e), r = e.getBoundingClientRect(), b = getComputedStyle(e, '::before');
+    const line = (parseFloat(c.borderTopWidth) > 0 && rgb(c.borderTopColor)[3] !== 0) ? [r.left, r.right] : b.content !== 'none' && b.borderTopWidth !== '0px' ? [r.left + (parseFloat(b.left) || 0), r.right - (parseFloat(b.right) || 0)] : null;
+    if (line && (line[0] > 1 || line[1] < innerWidth - 1)) { out.push(`divider not full width (${Math.round(line[0])} to ${Math.round(line[1])}): ${name(e)}`); break; } }
+  return [...new Set(out)];
+};
+
+(async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone 15'], deviceScaleFactor: 1 }); const p = await ctx.newPage();
+  const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  const W = (ms) => p.waitForTimeout(ms), tap = async (sel, i = 0) => { const l = p.locator(sel).nth(i); await l.click({ force: true, timeout: 5000 }); };
+  const load = async () => { await p.goto(URL); await W(2400); };
+  const page = async (t) => { await load(); await p.click('.nmc-menu'); await W(700); await p.locator('.mm-top button', { hasText: t }).click(); await W(1400);
+    if (t === 'Work') { await p.locator('.mwk-tabs button', { hasText: 'Suggested' }).click().catch(() => {}); await p.locator('button[aria-label="List"]').first().click().catch(() => {}); await W(500); } };
+  const scrollAll = () => p.evaluate(() => { for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = 0; });
+  // the screens to check, by area: each a name and how to get there from the last
+  const STATES = {
+    chat: [['chat home', load], ['chat answer', async () => { await tap('.mh-front'); await W(6500); }], ['menu', async () => { await load(); await p.click('.nmc-menu'); await W(800); }]],
+    day: [['your day', () => page('Your Day')], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { const l = p.locator('.mg-tc-s.is-tap').first(); await l.scrollIntoViewIfNeeded().catch(() => {}); await l.click({ force: true, timeout: 5000 }); await W(1300); }]],
+    dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['goal detail', async () => { await page('Dashboard'); await tap('.mhm-goal'); await W(1500); }]],
+    work: [['work list', () => page('Work')], ['work grid', async () => { await tap('button[aria-label="Grid"]'); await W(900); }], ['need page', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1300); }],
+      ['job page', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 1); await W(1300); }], ['file', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 2); await W(1500); }],
+      ['+ menu', async () => { await page('Work'); await tap('.mwk-ib[aria-label="Make something"]'); await W(600); }]],
+  };
+  let n = 0; const t0 = Date.now();
+  for (const a of AREAS) for (const [label, go] of STATES[a] || []) {
+    try { await go(); } catch (e) { console.log(`(skipped ${a} / ${label}: not reachable from here on this build)`); continue; }
+    // check the screen at the top, then scrolled through, so what's below the fold is checked too
+    const found = new Set(await p.evaluate(CHECKS));
+    for (let k = 0; k < 3; k++) { const moved = await p.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.getClientRects().length) { const y = e.scrollTop; e.scrollTop += innerHeight * 0.8; if (e.scrollTop !== y) m = true; } return m; });
+      if (!moved) break; await W(250); (await p.evaluate(CHECKS)).forEach((x) => found.add(x)); }
+    await scrollAll();
+    if (found.size) { console.log(`\n${a} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += found.size; }
+  }
+  errs.forEach((m) => { console.log(`page error: ${m}`); n++; });
+  console.log(`\n${n ? `${n} finding(s)` : 'Clean'} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);
+  await b.close(); process.exit(n ? 1 : 0);
+})();
