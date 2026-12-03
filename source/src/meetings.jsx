@@ -172,9 +172,10 @@ function Mark({ t, done }) {
 // tick a task, or take the tick back (a task tied to a goal's move makes that move, or undoes it)
 function toggleTask(t) { const done = isDone(t); if (LINK[t.k] && t.who === "seth" && ME() === "seth") { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); }
 const TC_EASE = [0.22, 1, 0.36, 1];
-// your open tasks from a meeting as cards. Marking one done strikes it, then the card folds away and a quiet line takes its
-// place for a few seconds ("Done: … Undo"); after that it's simply done. Desktop recap and the phone's meeting row share this
-export function YourTasks({ tasks, w, i0 = 0, className }) {
+// your open tasks from a meeting as cards. Marking one done lifts the card away. In the recap it lands, ticked, in the meeting's
+// Tasks list (the record, and the way to take it back); where there's no list (the phone's meeting row) a quiet line takes its
+// place for a few seconds ("Done: … Undo"). Desktop recap and the phone's meeting row share this
+export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true }) {
   useSt(); const [gone, setGone] = useState([]), [top, setTop] = useState(null);
   useEffect(() => { if (!gone.length) return; const id = setTimeout(() => setGone([]), 6000); return () => clearTimeout(id); }, [gone]);
   const open = tasks.filter((t) => !isDone(t)), undo = tasks.filter((t) => gone.includes(t.k) && isDone(t));
@@ -190,7 +191,7 @@ export function YourTasks({ tasks, w, i0 = 0, className }) {
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div key={front.k} className="mg-tc-front" initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -10, scale: 0.98, transition: { duration: 0.18, delay: 0.12 } }} transition={{ duration: 0.42, delay: 0.3, ease: TC_EASE }}>
-                  <TaskCard t={front} w={w} i={i0} onDone={() => setGone((g) => [...g, front.k])} />
+                  <TaskCard t={front} w={w} i={i0} onDone={() => withUndo && setGone((g) => [...g, front.k])} />
                 </motion.div>
               </AnimatePresence>
               <AnimatePresence initial={false}>
@@ -251,10 +252,15 @@ function Moment({ tx, min, text }) {
       <button type="button" className="mg-mo-go" onClick={(e) => { e.stopPropagation(); openTx ? openTx(min) : showFile(tx, e.currentTarget, { min }); }}>Read from {min} min{ARROW_R}</button>
     </div>);
 }
+// a row that joins the list after the page has arrived (your task, ticked on its card) grows in, in the same beat the card lifts
+// away; taken back, it folds out as the card returns
+const ROW_IN = { initial: { height: 0, opacity: 0, overflow: "hidden" }, animate: { height: "auto", opacity: 1, transitionEnd: { overflow: "visible" } },
+  exit: { height: 0, opacity: 0, overflow: "hidden", transition: { duration: 0.3, ease: TC_EASE } } };
 function Task({ t, i, tx }) {
   const [src, setSrc] = useState(false), [hv, at, hov] = useHover(), done = isDone(t);
   return (
-    <motion.li layout="position" layoutId={`mg-${t.k}`} className={`mg-t${done ? " is-done" : ""}`} style={{ "--i": i }} transition={GLIDE}>
+    <motion.li layout="position" layoutId={`mg-${t.k}`} className={`mg-t${done ? " is-done" : ""}`} style={{ "--i": i }} {...ROW_IN}
+      transition={{ layout: GLIDE, default: { duration: 0.42, delay: 0.12, ease: TC_EASE } }}>
       <div className="mg-t-in" onClick={() => setSrc((v) => !v)} {...hov}>
         <AnimatePresence>{hv && <RowHover key="h" o={at.current} t={GLIDE} />}</AnimatePresence>
         <span className="mg-t-c"><Mark t={t} done={done} /></span>
@@ -327,6 +333,7 @@ function Recap({ m, wk, next, inCard }) {
   useSt(); Object.assign(G, useGoals());
   const [wid, setW] = useState(wk || m.weeks[0].id), w = m.weeks.find((x) => x.id === wid) || m.weeks[0];
   const tasks = tasksOf(w), mine = tasks.filter((t) => t.who === ME()), rest = tasks.filter((t) => t.who !== ME());
+  const doneMine = mine.filter(isDone), listed = [...doneMine, ...rest], heading = doneMine.length || !mine.length ? "Tasks" : "Everyone else’s tasks";
   // one of three things opens under the title at a time; Esc or a click anywhere else closes it
   const tx = st.tx && st.tx.w === w.id ? st.tx : null, setTx = (x) => set({ tx: x && { ...x, w: w.id } });
   const keep = useRef(0), artR = useRef(null), seenTx = useRef(false);
@@ -384,17 +391,19 @@ function Recap({ m, wk, next, inCard }) {
         {/* the whole record, right under what it's the record of */}
         {w.tx && <button type="button" className="mg-mo-go mg-rc-tx" style={{ "--i": n++ }} onClick={() => openTx(null)}>Read the transcript{ARROW_R}</button>}
         {/* then what this meeting left on you, as a card, before the rest of the record */}
-        {mine.length > 0 && <YourTasks tasks={mine} w={w} i0={(n += mine.length) - mine.length} className="mg-yours" />}
+        {mine.length > 0 && <YourTasks tasks={mine} w={w} i0={(n += mine.length) - mine.length} className="mg-yours" undo={false} />}
         <LayoutGroup id={w.id}>
           <section className="mg-sec">
             <h3 style={{ "--i": n++ }}>Decided</h3>
             <ul className={`mg-dec${w.src ? " has-src" : ""}`}>{w.decided.map((d, j) => <Decision key={d} d={d} i={n++} tx={w.tx} min={w.src && w.src[j]} />)}</ul>
           </section>
-          {rest.length > 0 && <section className="mg-sec">
-            {/* yours sit at the top of the recap; here, everyone else's */}
-            <h3 style={{ "--i": n++ }}>{mine.length ? "Everyone else’s tasks" : "Tasks"}</h3>
-            <ul className="mg-ts">{rest.map((t) => <Task key={t.k} t={t} i={n++} tx={w.tx} />)}</ul>
-          </section>}
+          {/* your open tasks are the cards above; here, everyone else's, and yours once they're done (ticked, first, so taking one
+              back is the same tick). The heading says whose they are, and turns to just "Tasks" the moment one of yours lands */}
+          <AnimatePresence initial={false}>{listed.length > 0 && <motion.section key="ts" className="mg-sec" {...OPEN}>
+            <h3 style={{ "--i": n++ }}><AnimatePresence mode="wait" initial={false}><motion.span key={heading} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.2, ease: TC_EASE }}>{heading}</motion.span></AnimatePresence></h3>
+            <ul className="mg-ts"><AnimatePresence initial={false}>{listed.map((t) => <Task key={t.k} t={t} i={n++} tx={w.tx} />)}</AnimatePresence></ul>
+          </motion.section>}</AnimatePresence>
         </LayoutGroup>
         {w.latest && <section className="mg-sec">
           <h3 style={{ "--i": n++ }}>Agenda<em>{m.next}</em></h3>
