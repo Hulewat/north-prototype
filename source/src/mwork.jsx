@@ -10,9 +10,9 @@ import { talk } from "./team-talk.js";
 import { useWho } from "./seat.js";
 import { Peek, LetterLight, DotSphere, useTick, useGoals, steerRun } from "./goals.jsx";
 import { workModel, live, Bar, Pic, Face, nameOf, ABOUT, open_, kindOfFile, MAKE } from "./work.jsx";
-import { MenuBtn, keep, UPS, addFiles, toast } from "./mchat.jsx";
+import { MenuBtn, keep, UPS, addFiles, toast, AskFoot } from "./mchat.jsx";
 import { showFile } from "./files.jsx";
-import { NeedPage } from "./mmeet.jsx";
+import { NeedPage, Page } from "./mmeet.jsx";
 import { snoozeLine } from "./mchat.jsx";
 import { Editable } from "./medit.jsx";
 import { NorthAsk } from "./mhome.jsx";
@@ -42,6 +42,20 @@ const doing = (c) => { if (ING[c.k]) return ING[c.k]; if (c.kind === "file") ret
 // an agent's job shows North's working mark (the sphere, on the same warm well as a picture), not the agent's face
 const Working = ({ c, L, size }) => <span className="wk-task wk-job"><DotSphere seed={c.k} run={L.run !== false} stage={L.k || 0} size={size} /></span>;
 const PASS = 4.2; // a title's shimmer: one sweep in about four seconds (a short line at the long-step pace looked stalled)
+// ---- an agent's job, opened: a page like every other you go into (slides in from the right, Back top left). What it's doing,
+// its working mark, every step so far, and the bar at the foot is the agent's: what you write goes to them as a note
+function JobPage({ c, me, noteN, onBack, onSend }) {
+  useTick(true); const L = live(c), who = nameOf(c.face, me);
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); onBack(); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, []);
+  return (
+    <Page label={c.t} onBack={onBack} foot={<AskFoot about={c.t} placeholder={`Tell ${who} what to change…`} onSend={onSend} />}>
+      <div className="mjobp">
+        <h1 className="mjobp-t"><LetterLight text={doing(c)} pass={PASS} /></h1>
+        <span className="mneed-media mjobp-mark"><Working c={c} L={L} size={88} /></span>
+        <div className="mjobp-steps"><Peek key={noteN} c={c} title={false} flat /></div>
+      </div>
+    </Page>);
+}
 function Meta({ L, job, who, mv, row, children }) {
   const line = String(L.step || ""), named = who && line.includes(who);
   const where = L.pct == null && !L.yours ? L.where : null, whose = !job && who && !named && !L.yours ? who : null;
@@ -160,7 +174,7 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
     onSend: (x) => { if (openC.kind === "job") { const A = window.__northAgents; A && A.steer && A.steer(openC.j.id, x); } else steerRun(openC.r.mv.k, x);
       setNoteN((v) => v + 1); say(`${nameOf(openC.face, me)} has your note`); } } : null;
   // "Tell Orin what to change": opens their steps and the bar, focused inside the tap so the keyboard comes with it
-  const tell = (c) => { setOpenP(c.k); askApi.current && askApi.current.focus(); };
+  const tell = (c) => { setOpenP(c.k); };
   // the big title leaves under the top bar and the bar takes it: past its middle, the small one fades up in the bar
   const [small, setSmall] = useState(false);
   useEffect(() => { const sc = scroller.current; if (!sc) return; const on = () => { const h = headRef.current; if (!h) return; setSmall(sc.scrollTop > h.offsetTop + h.offsetHeight * 0.5 - 60); };
@@ -192,9 +206,9 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
             {now.length > 0 && <section className="mhm-sec mwk-sec">
               <header className="mhm-h mwk-hv"><div><h3>In progress</h3></div><Views view={view} setView={setView} /></header>{/* no count line: the list is the count, and what needs you says so in its own row */}
               <div className={view === "list" ? "mwk-list" : "mwk-cards"}><AnimatePresence>
-                {view === "list" ? shown.map((c) => <Row key={c.k} c={c} i={n++} me={me} open={openP === c.k} mv={snz.includes(c.k) ? null : MOVES[c.k]} snoozed={snz.includes(c.k) ? "Snoozed till 1:30 PM" : null} onSee={see} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)
-                : shown.map((c) => <Card key={c.k} c={c} i={n++} me={me} open={openP === c.k} noteN={noteN} onAsk={onAsk} onSee={see}
-                  onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onTalk={() => tell(c)} />)}
+                {view === "list" ? shown.map((c) => <Row key={c.k} c={c} i={n++} me={me} open={false} mv={snz.includes(c.k) ? null : MOVES[c.k]} snoozed={snz.includes(c.k) ? "Snoozed till 1:30 PM" : null} onSee={see} onOpen={() => setOpenP(c.k)} />)
+                : shown.map((c) => <Card key={c.k} c={c} i={n++} me={me} open={false} noteN={noteN} onAsk={onAsk} onSee={see}
+                  onOpen={() => setOpenP(c.k)} onTalk={() => tell(c)} />)}
               </AnimatePresence>
               {!M.needle && now.length > TOP && <motion.button key="more" layout="position" type="button" className="mwk-more" {...RISE(n++)} aria-expanded={allP} onClick={() => setAllP((v) => !v)}>
                 <AnimatePresence mode="popLayout" initial={false}><motion.span key={allP ? "l" : "m"} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{allP ? "See less" : `See ${now.length - TOP} more in progress`}</motion.span></AnimatePresence>
@@ -232,7 +246,8 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
           <motion.button type="button" role="menuitem" className="is-up" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.26, ease: EASE, delay: 0.13 }}
             onClick={() => { setMake(false); pick.current && pick.current.click(); }}>Upload a file</motion.button>
         </motion.div></>}</AnimatePresence>
-      <NorthAsk onAsk={onAsk} target={target} api={askApi} />
+      <NorthAsk onAsk={onAsk} target={null} api={askApi} />
+      <AnimatePresence>{openC && <JobPage key="job" c={openC} me={me} noteN={noteN} onBack={() => setOpenP(null)} onSend={target.onSend} />}</AnimatePresence>
       <AnimatePresence>{need && MOVES[need.k] && <NeedPage key="need" c={need} need={{ ...MOVES[need.k], pic: <Pic f={need.f} /> }} onBack={() => setNeed(null)}
         onDone={() => { ok(need, MOVES[need.k]); setNeed(null); }} onSnooze={() => { setSnz((z) => [...z, need.k]); setNeed(null); }}
         onOpenFile={() => showFile(need.f.k, null, { ask: { l: MOVES[need.k].l, head: MOVES[need.k].head, quote: MOVES[need.k].quote } })}

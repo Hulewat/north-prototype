@@ -33,7 +33,7 @@ const useEsc = (f) => useEffect(() => { const k = (e) => { if (e.key === "Escape
 const fold = { initial: { height: 0, opacity: 0 }, animate: { height: "auto", opacity: 1 }, exit: { height: 0, opacity: 0 }, transition: { duration: 0.34, ease: EASE } };
 
 // a page you go into: it comes in from the right over what you were on, Back where the menu sits, and leaves the same way
-function Page({ label, onBack, children, scrollRef, foot }) {
+export function Page({ label, onBack, children, scrollRef, foot }) {
   const own = useRef(null), sc = scrollRef || own, [under, setUnder] = useState(false); // scrolled: a bar comes in behind Back
   useEffect(() => { const el = sc.current; if (!el) return; const f = () => setUnder(el.scrollTop > 8); el.addEventListener("scroll", f, { passive: true }); return () => el.removeEventListener("scroll", f); }, []);
   return (

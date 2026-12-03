@@ -7934,6 +7934,16 @@ button.mmt-row:active { opacity: .6; }
 /* the need page fits a small phone: a shorter frame, so the quote and its reason sit above the moves without scrolling */
 .mneed-media { aspect-ratio: 2.1 / 1 !important; }
 .mneed { gap: 20px !important; }
+/* an agent's job, opened as a page: what it's doing (shimmering), its working mark in a frame like a need's, then its steps */
+.mjobp { display: flex; flex-direction: column; gap: 20px; padding-top: 4px; }
+.mjobp-t { margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; color: var(--navy); letter-spacing: -.01em; }
+.mjobp-mark { cursor: default; display: grid !important; }
+.mjobp-mark > .wk-task { display: grid !important; place-items: center; width: 100%; height: 100%; }
+.mjobp-steps .pk-s { position: relative; border-top-color: transparent !important; }
+.mjobp-steps .pk-s:not(:first-child)::before { content: ""; position: absolute; left: -20px; right: -20px; top: -.5px; border-top: .5px solid var(--line); pointer-events: none; }
+.mjobp-steps .pk-st { overflow: visible !important; clip-path: inset(0 -100vw); }
+html.is-mobile .fm-veil { background: none !important; }
+html.is-mobile .fm { background: transparent !important; } html.is-mobile .fm-in { background: var(--paper); } /* the page itself slides; its frame is just the screen */ /* a file slides over the page like any other page: no dim behind it */
 .mmt-s.has-foot:has(.mneed) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 190px) !important; } /* the moves and the bar together: the last line scrolls clear of both */
 /* the need's moves are the call's: the move navy and wide, Not now on the tray (no white button with an outline) */
 .mx .mmt-tp-f { display: flex !important; gap: 10px !important; }
