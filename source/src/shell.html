@@ -7914,6 +7914,11 @@ button.mmt-row:active { opacity: .6; }
 .mwk-go svg { transition: transform .25s cubic-bezier(.22,1,.36,1); } .mwk-go:active svg { transform: translateX(3px); }
 .mx .mwk-card-w b, .mx .mwk-t b { display: block; }
 .mx .mwk-r .mwk-rr { padding-top: 18px !important; padding-bottom: 18px !important; }
+/* a card with no move still closes on its tray: the 1px edge all the way round, the paper's corners round at the bottom too */
+.mwk-card:not(:has(.mwk-go)) { padding-bottom: 1px !important; }
+/* the working mark sits centred in its well, the same frame a picture has */
+.mwk-prev .wk-task.wk-job, .mwk-pic .wk-task.wk-job { display: grid !important; place-items: center; width: 100%; height: 100%; background: none !important; box-shadow: none !important; }
+.mwk-pic:has(.wk-job) { background: var(--well); }
 .mmt-s.has-foot:has(.mneed) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 190px) !important; } /* the moves and the bar together: the last line scrolls clear of both */
 /* the need's moves are the call's: the move navy and wide, Not now on the tray (no white button with an outline) */
 .mx .mmt-tp-f { display: flex !important; gap: 10px !important; }

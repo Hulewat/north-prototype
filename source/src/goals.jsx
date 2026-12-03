@@ -614,7 +614,7 @@ const shMix = (a, b, t) => a.map((c, i) => Math.round(c + (b[i] - c) * t));
 const shEase = { glide: [0.32, 0.72, 0, 1], smooth: [0.45, 0, 0.55, 1] };
 const shBez = ([x1, y1, x2, y2], x) => { const bx = (t) => 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3, by = (t) => 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
   let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (bx(m) < x) lo = m; else hi = m; } return by((lo + hi) / 2); };
-function LetterLight({ text }) {
+function LetterLight({ text, pass: passAt }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current; if (!el) return;
@@ -622,7 +622,7 @@ function LetterLight({ text }) {
     const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0; const t0 = performance.now(), last = [];
     const tick = (now) => {
-      const P = Object.assign({}, SH_DEF, window.__northShimmer || {}), ls = el.children, n = ls.length;
+      const P = Object.assign({}, SH_DEF, window.__northShimmer || {}, passAt ? { pass: passAt } : {}), ls = el.children, n = ls.length;
       const base = shMix([160, 170, 178], [30, 48, 64], P.base);
       // "light" stops at a blue-grey that still reads on the panel, so a lit letter never disappears
       const peak = P.tone < 0 ? shMix(base, [9, 53, 85], -P.tone * P.strength) : shMix(base, [168, 183, 196], P.tone * P.strength);

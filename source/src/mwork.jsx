@@ -8,7 +8,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { talk } from "./team-talk.js";
 import { useWho } from "./seat.js";
-import { Peek, LetterLight, useTick, useGoals, steerRun } from "./goals.jsx";
+import { Peek, LetterLight, DotSphere, useTick, useGoals, steerRun } from "./goals.jsx";
 import { workModel, live, Bar, Pic, Face, nameOf, ABOUT, open_, kindOfFile, MAKE } from "./work.jsx";
 import { MenuBtn, keep, UPS, addFiles, toast } from "./mchat.jsx";
 import { showFile } from "./files.jsx";
@@ -33,6 +33,15 @@ const MOVES = { brightvid: { see: "See the quote", l: "OK the quote", said: "Lis
   why: "It plays at the Nov 24 workshop, then on the Portal launch page." } };
 // the small line under a piece of work says only what the lines above don't: how far along (the bar; no step count, the line
 // already says the step), and whose or when only if the line hasn't named them. What's yours to do carries just its move
+// what's in progress is named as it's happening: an agent's "Write the Monday sync doc" is "Writing the Monday sync doc"; a file
+// being made says what's being done to it. Done work keeps its name
+const ING = { brightvid: "Finishing Brightwater’s customer story", boarddeck: "Drafting the board deck", saastr: "Drafting your SaaStr talk", retplan: "Drafting the Q4 retention plan" };
+const ing = (w) => { const l = w.toLowerCase(), irr = { run: "Running", get: "Getting", set: "Setting", plan: "Planning", map: "Mapping", ship: "Shipping", see: "Seeing", be: "Being" };
+  if (irr[l]) return irr[l]; if (/ing$/.test(l)) return w; if (/[^aeiou]e$/.test(l)) return w.slice(0, -1) + "ing"; return w + "ing"; };
+const doing = (c) => { if (ING[c.k]) return ING[c.k]; if (c.kind === "file") return c.t; const [w, ...rest] = String(c.t).split(" "); return [ing(w), ...rest].join(" "); };
+// an agent's job shows North's working mark (the sphere, on the same warm well as a picture), not the agent's face
+const Working = ({ c, L, size }) => <span className="wk-task wk-job"><DotSphere seed={c.k} run={L.run !== false} stage={L.k || 0} size={size} /></span>;
+const PASS = 4.2; // a title's shimmer: one sweep in about four seconds (a short line at the long-step pace looked stalled)
 function Meta({ L, job, who, mv, row, children }) {
   const line = String(L.step || ""), named = who && line.includes(who);
   const where = L.pct == null && !L.yours ? L.where : null, whose = !job && who && !named && !L.yours ? who : null;
@@ -51,14 +60,13 @@ function Card({ c, i, me, open, onOpen, onTalk, noteN, onSee, onAsk }) {
     <motion.article layout="position" className={`mwk-card${L.yours ? " is-yours" : ""}`} {...RISE(i)}>
       <div className="mwk-card-s">
         <div className="mwk-card-h" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (L.yours && mv ? onSee(c, mv, e) : job ? onOpen() : openFile(e))}>
-          {!job && <span className="mwk-prev"><Pic f={f} /></span>}
+          <span className="mwk-prev">{job ? <Working c={c} L={L} size={64} /> : <Pic f={f} />}</span>
           <div className="mwk-card-t">
             <span className="mwk-card-w">
-              <b><LetterLight text={c.t} /></b>
+              <b><LetterLight text={doing(c)} pass={PASS} /></b>
               <small className={L.yours ? "is-yours" : ""}>{L.step}</small>
               <Meta L={L} job={job} who={who} mv={mv} />
             </span>
-            {job && <span className="mwk-card-face"><Face k={c.face} size={28} /></span>}
           </div>
         </div>
         {/* an agent's job opens in place to every step (desktop's own panel); what you'd tell them goes in the bar at the foot of the
@@ -90,9 +98,9 @@ function Row({ c, i, me, open, onOpen, onSee, mv, snoozed }) {
   return (
     <motion.li layout="position" className="mwk-r mwk-p" {...RISE(i)}>
       <div className="mwk-rr" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (L.yours && mv ? onSee(c, mv, e) : job ? onOpen() : open_(f, e.currentTarget.querySelector(".mwk-pic")))}>
-        <span className={`mwk-pic${job ? " is-job" : ""}`}>{job ? <Face k={c.face} size={32} /> : <Pic f={f} />}</span>
+        <span className="mwk-pic">{job ? <Working c={c} L={L} size={32} /> : <Pic f={f} />}</span>
         <span className="mwk-t">
-          <b><LetterLight text={c.t} /></b>
+          <b><LetterLight text={doing(c)} pass={PASS} /></b>
           <small className={L.yours ? "is-yours" : ""}>{snoozed || L.step}</small>
           {/* what's yours to do carries its move at the line's end, as text (the decision card's move), on the rows' right edge */}
           <Meta L={L} job={job} who={who} mv={mv} row>

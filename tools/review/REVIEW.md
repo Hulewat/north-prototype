@@ -45,6 +45,7 @@ These come from Seth's own corrections. Each was a real miss that he had to find
 
 **Is it North's, and built for the phone?**
 9a. Does a card's move look like the rest of the app's (the whole grey foot as the button, navy words left, arrow right)? Is it consistent across cards: some with progress bars and some without is a finding; in-progress titles shimmer.
+9b. Are in-progress titles actions as they happen ("Writing…", "Drafting…"), not nouns? Do agents' jobs show North's working mark rather than a face? Does a card without a move still close on its tray all the way round (nothing cut off at the bottom)?
 9. Is it one of North's own parts (the tray card with the paper on it and the grey foot band; the tick progress bar; the ask bar
    at the foot)? Or a generic thing (an invented tile, a plain progress track, a chip)?
 10. Is anything a pill? Any capsule-shaped label, button, tab, filter or toast is a finding. North doesn't use pills.

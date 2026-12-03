@@ -49,7 +49,9 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - **What needs you comes first** in a list, above everything else in it.
 - **The thing plays where you are.** On a need page the thing itself is there to use: a clip plays in place from the spot (playhead, the quote lighting word by word), never "open the file to see it". One tap in, nothing more to find.
 - **A Work card's move is its foot.** The whole grey foot band is the button: what it does on the left in navy, an arrow on the right ("See the quote →", "Tell Orin what to change →"). Cards sit 24px apart.
-- **In progress shimmers.** Every title in progress has North's shimmer (LetterLight); no progress bars on some cards and not others in Work. (The jobs sheet keeps its tick bars: there the % is the point.)
+- **In progress is said as it's happening.** "Writing the Monday sync doc", "Drafting the board deck", "Finishing Brightwater's customer story": an action, in -ing. Done work keeps its name.
+- **Agents' work shows the working mark, not a face.** A job's picture is North's sphere of dots on the same warm well a file's picture sits in.
+- **In progress shimmers.** Every title in progress has North's shimmer (LetterLight), one sweep in about four seconds; no progress bars on some cards and not others in Work. (The jobs sheet keeps its tick bars: there the % is the point.)
 - **One move per card.** If tapping the card opens it, there's no "Open" beside its move.
 - **One inset per card.** The picture and the words sit the same distance from the paper's edge.
 - **Previews are pictures.** Desktop art shrunk into a phone preview drops its small labels; nothing renders under 9px.
