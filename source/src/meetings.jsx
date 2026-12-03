@@ -152,6 +152,7 @@ const st = { done: {}, conf: {}, drop: {}, deck: {}, notes: {}, tx: null, subs: 
 const set = (o) => { Object.assign(st, o); st.subs.forEach((f) => f({})); };
 // the phone's meeting page writes to the same record: a note on a task, the deck asked for
 export const addNote = (k, text) => set({ notes: { ...st.notes, [k]: [...(st.notes[k] || []), text] } });
+export const addFiles = (k, names) => set({ added: { ...(st.added || {}), [k]: [...((st.added && st.added[k]) || []), ...names] } });
 export const askDeck = (mk) => set({ deck: { ...st.deck, [mk]: true } });
 export const useSt = () => { const [, f] = useState(0); useEffect(() => { const g = () => f((x) => x + 1); st.subs.add(g); return () => st.subs.delete(g); }, []); return st; };
 // a step that's also on Home is the same record: the decisions on you, and the steps an agent can take once you say so.
@@ -180,7 +181,7 @@ const TC_EASE = [0.22, 1, 0.36, 1], FOLD = { duration: 0.42, delay: 0.22, ease: 
 // place for a few seconds ("Done: … Undo"). Desktop recap and the phone's meeting row share this
 // gap: the room above the stack. It lives inside the part that folds (not as the section's margin), so when the last card goes the
 // space goes with it instead of collapsing in one snap; taken back, the stack grows in with it
-export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true, gap = 0, swipe = false }) {
+export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true, gap = 0, swipe = false, onOpen }) {
   useSt(); const [gone, setGone] = useState([]), [top, setTop] = useState(null);
   useEffect(() => { if (!gone.length) return; const id = setTimeout(() => setGone([]), 6000); return () => clearTimeout(id); }, [gone]);
   const open = tasks.filter((t) => !isDone(t)), undo = tasks.filter((t) => gone.includes(t.k) && isDone(t));
@@ -203,7 +204,7 @@ export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true, 
                   {...(swipe && rest.length ? { drag: "x", dragSnapToOrigin: true, dragElastic: 0.5, dragConstraints: { left: 0, right: 0 }, style: { touchAction: "pan-y" },
                     onDragEnd: (_, i) => { if (Math.abs(i.offset.x) > 70 || Math.abs(i.velocity.x) > 400) setTop(next.k); } } : {})}
                   exit={{ opacity: 0, y: -10, scale: 0.98, transition: { duration: 0.18, delay: 0.12 } }} transition={{ duration: 0.42, delay: 0.3, ease: TC_EASE }}>
-                  <TaskCard t={front} w={w} i={i0} onDone={() => withUndo && setGone((g) => [...g, front.k])} />
+                  <TaskCard t={front} w={w} i={i0} onOpen={onOpen} onDone={() => withUndo && setGone((g) => [...g, front.k])} />
                 </motion.div>
               </AnimatePresence>
               <AnimatePresence initial={false}>
@@ -221,13 +222,14 @@ export function YourTasks({ tasks, w, i0 = 0, className, undo: withUndo = true, 
       </AnimatePresence>
     </section>);
 }
-export function TaskCard({ t, w, i, onDone }) {
+export function TaskCard({ t, w, i, onDone, onOpen }) {
   useSt(); const done = isDone(t), openTx = useContext(TxCtx), fileR = useRef(null), got = (st.added && st.added[t.k]) || [];
   const [said, who, min] = t.q || [], from = who && who !== "You" ? (w.who.find((p) => nm(p).split(" ")[0] === who) || null) : null;
   const toggle = () => { if (!done && onDone) onDone(); toggleTask(t); };
   return (
     <div className={`card mg-tc${done ? " is-done" : ""}`} style={{ "--i": i }}>
-      <div className="surface mg-tc-s">
+      {/* on the phone the card is the overview: tap it for the whole task (what's needed, the moment it was asked, the work on it) */}
+      <div className={`surface mg-tc-s${onOpen ? " is-tap" : ""}`} {...(onOpen ? { role: "button", tabIndex: 0, "aria-label": `Open: ${t.t}`, onClick: () => onOpen(t) } : {})}>
         <div className="mg-tc-top">
           {from ? <Av k={from} size={22} /> : <Av k={ME()} size={22} />}
           <span>{from ? `${who} asked you` : "You said you would"}</span>

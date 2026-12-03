@@ -15,8 +15,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { createPortal } from "react-dom";
 import { BackBtn } from "./mchat.jsx";
 import { nameOf } from "./work.jsx";
-import { Av } from "./goals.jsx"; // the people's own faces, you included (the same as desktop's recap)
-import { YourTasks, tasksOf, toggleTask, isDone, useSt, addNote, askDeck } from "./meetings.jsx";
+import { Av, Peek } from "./goals.jsx"; // the people's own faces, you included (the same as desktop's recap)
+import { YourTasks, tasksOf, toggleTask, isDone, useSt, addNote, askDeck, addFiles } from "./meetings.jsx";
 import { FILE_OF, momentOf } from "./files.jsx";
 import { getWho } from "./seat.js";
 
@@ -42,11 +42,53 @@ function Page({ label, onBack, children, scrollRef }) {
       <div className="mmt-s" ref={sc} data-scroll>{children}</div>
     </motion.div>);
 }
-// the meeting before or after, by the date: ‹ older, › newer (the weeks run newest first)
-function Step({ wi, n, set, label }) {
-  return <span className="mmt-step" aria-label={label}>
-    <button type="button" aria-label="The meeting before" disabled={wi >= n - 1} onClick={() => set(wi + 1)}>{ARR(-1)}</button>
-    <button type="button" aria-label="The meeting after" disabled={wi <= 0} onClick={() => set(wi - 1)}>{ARR(1)}</button></span>;
+// the date is the way to the series: tap it and a glass menu drops from it with every meeting (a phone's title menu, as in
+// Photos and Files); the one you're on is ticked
+function DateMenu({ weeks, wi, set, label }) {
+  const [on, setOn] = useState(false), ref = useRef(null);
+  useEffect(() => { if (!on) return; const f = (e) => { if (ref.current && !ref.current.contains(e.target)) setOn(false); }; addEventListener("pointerdown", f, true); return () => removeEventListener("pointerdown", f, true); }, [on]);
+  const w = weeks[wi];
+  return <span className="mmt-dm" ref={ref}>
+    <button type="button" className="mmt-dm-b" aria-haspopup="menu" aria-expanded={on} onClick={() => weeks.length > 1 && setOn(!on)}>{label(w)}{weeks.length > 1 && <i className={on ? "is-up" : ""}>{DOWN}</i>}</button>
+    <AnimatePresence>{on && <motion.div className="mmt-dm-m glass" role="menu" initial={{ opacity: 0, scale: 0.92, y: -6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.18 }}>
+      {weeks.map((x, j) => <button key={x.id} type="button" role="menuitemradio" aria-checked={j === wi} onClick={() => { setOn(false); j !== wi && set(j); }}>
+        <span className="mmt-dm-tk">{j === wi && <svg width="12" height="12" viewBox="0 0 10 10" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M2 5.2 4.1 7.3 8 2.8" /></svg>}</span>
+        <span>{shortDay(x.d)}</span><em>{x.mins} min</em></button>)}
+    </motion.div>}</AnimatePresence></span>;
+}
+// swipe the page sideways for the meeting before (right) or after (left); it follows the finger a little, then lets go
+function Swipe({ wi, n, set, children }) {
+  return <motion.div drag="x" dragDirectionLock dragSnapToOrigin dragElastic={0.18} dragConstraints={{ left: 0, right: 0 }} style={{ touchAction: "pan-y" }}
+    onDragEnd={(_, i) => { const d = i.offset.x, v = i.velocity.x; if ((d > 80 || v > 500) && wi < n - 1) set(wi + 1); else if ((d < -80 || v < -500) && wi > 0) set(wi - 1); }}>{children}</motion.div>;
+}
+// the work on a task: an agent's job whose name shares the task's words (the reminder visuals Marco is making for the OK)
+const words = (t) => new Set(String(t).toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter((x) => x.length > 4));
+const workFor = (t) => { const A = typeof window !== "undefined" && window.__northAgents; if (!A || !A.jobs) return null; const tw = words(t.t);
+  const j = A.jobs().filter((j) => !j.arch).map((j) => ({ j, n: [...words(j.t)].filter((x) => tw.has(x)).length })).filter((x) => x.n >= 2).sort((a, b) => b.n - a.n)[0];
+  return j ? { j: j.j, d: A.detail ? A.detail(j.j.id) : null } : null; };
+// a task, opened from its card: who asked and when, the task, the moment it was asked (the lines around it), the work being
+// done on it (the agent's steps, and what it's made so far), what you've added; the card's two moves at the foot
+function TaskPage({ t, w, m, onBack, onRead }) {
+  useEsc(onBack); const st = useSt(), me = getWho(), done = isDone(t), [said, who, min] = t.q || [], got = (st.added && st.added[t.k]) || [], work = workFor(t), fileR = useRef(null);
+  return (
+    <Page label={t.t} onBack={onBack}>
+      <header className="mmt-h mmt-tp-h">
+        <p className="mmt-eye">{who && who !== "You" ? `${who} asked you` : "You said you would"} · {m.t}, {shortDay(w.d).split(", ").pop()}</p>
+        <h1 className={done ? "is-done" : ""}>{t.t}</h1>
+        <p className={`mmt-due${t.late && !done ? " is-late" : ""}`}>{done ? "Done" : t.late ? "Late" : `Due ${t.due}`}</p>
+      </header>
+      {said && <section className="mmt-sec"><h3>What was said</h3><div className="mmt-tile">{w.tx ? <Moment tx={w.tx} min={min} text={said} onRead={onRead} /> : <p className="mmt-q">“{said}”<small>{who}</small></p>}</div></section>}
+      {work && <section className="mmt-sec"><h3>The work on it</h3><div className="mmt-tile mmt-work">
+        <div className="mmt-work-h"><Face k={work.j.ag} size={28} /><span><b>{work.j.t}</b><small>{nameOf(work.j.ag, me)} · {Math.round((work.j.prog || 0) * 100)}%</small></span></div>
+        <div className="mwk-xi mwk-xr"><Peek c={{ k: `job-${work.j.id}`, kind: "job", j: work.j, d: work.d, t: work.j.t, face: work.j.ag }} title={false} flat act /></div></div></section>}
+      {t.add && <section className="mmt-sec"><h3>Your {t.add}</h3><div className="mmt-tile">
+        {got.length ? <ul className="mmt-files">{got.map((f) => <li key={f}>{f}</li>)}</ul> : <p className="mmt-none">Nothing added yet.</p>}</div></section>}
+      <div className="mmt-tp-f">
+        <motion.button type="button" className={done ? "btn-sec mmt-btn" : "btn-pri mmt-btn"} whileTap={{ scale: 0.97 }} onClick={() => toggleTask(t)}>{done ? "Not done yet" : "Mark it done"}</motion.button>
+        {t.add && <><motion.button type="button" className="btn-sec mmt-btn" whileTap={{ scale: 0.97 }} onClick={() => fileR.current && fileR.current.click()}>{got.length ? `Add more ${t.add}` : `Add ${t.add}`}</motion.button>
+          <input ref={fileR} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { const f = [...e.target.files].map((x) => x.name); if (f.length) addFiles(t.k, f); e.target.value = ""; }} /></>}
+      </div>
+    </Page>);
 }
 // the moment something was said: the lines around it, the line itself in navy, and the way into the transcript from there
 function Moment({ tx, min, text, onRead }) {
@@ -87,7 +129,7 @@ function WhoSheet({ m, w, onClose, onDraft }) {
     <motion.div className="msheet mmt-who-s" role="dialog" aria-label="Who was there" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%", transition: { duration: 0.26, ease: PUSH } }} transition={{ duration: 0.4, ease: PUSH }}>
       <div className="msheet-top"><i className="msheet-grab" aria-hidden="true" /><div className="msheet-h"><button type="button" className="msheet-x" aria-label="Close" onClick={onClose}>{XI}</button><b>Who was there</b><span /></div></div>
       <ul className="msheet-l">
-        {w.who.map((k) => <li key={k}><div className="mmt-person"><Face k={k} size={32} /><span>{k === me ? "You" : nameOf(k, me)}</span>
+        {w.who.map((k) => <li key={k}><div className="mmt-person"><Face k={k} size={32} /><span className="mmt-pn">{k === me ? "You" : nameOf(k, me)}</span>
           {k !== me && <button type="button" className="mmt-link" onClick={() => msg([k])}>Message</button>}</div></li>)}
         {others.length > 1 && <li className="msheet-more"><button type="button" onClick={() => msg(others)}><span>Message everyone</span>{CHEV}</button></li>}
       </ul></motion.div></>;
@@ -98,7 +140,7 @@ export function MeetingPhone({ m, onBack, onDraft }) {
   useSt(); useEsc(onBack);
   const [wi, setWi0] = useState(0), w = m.weeks[wi], me = getWho(), all = tasksOf(w), mine = all.filter((t) => t.who === me), rest = all.filter((t) => t.who !== me);
   const sc = useRef(null), setWi = (j) => { setWi0(j); setOpen(null); sc.current && sc.current.scrollTo({ top: 0, behavior: "smooth" }); };
-  const doc = w.tx && FILE_OF(w.tx), [tx, setTx] = useState(null), [who, setWho] = useState(false), [open, setOpen] = useState(null), st = useSt();
+  const doc = w.tx && FILE_OF(w.tx), [tx, setTx] = useState(null), [who, setWho] = useState(false), [open, setOpen] = useState(null), [taskOpen, setTaskOpen] = useState(null), st = useSt();
   const others = w.who.filter((k) => k !== me), names = [...others.map((k) => nameOf(k, me)), w.who.includes(me) ? "you" : null].filter(Boolean);
   const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] || "");
   const listed = [...mine.filter(isDone), ...rest], read = (min) => setTx({ min });
@@ -106,14 +148,14 @@ export function MeetingPhone({ m, onBack, onDraft }) {
     <Page label={`${m.t}, ${w.d}`} onBack={onBack} scrollRef={sc}>
       <header className="mmt-h">
         <h1>{m.t}</h1>
-        <div className="mmt-when"><AnimatePresence mode="wait" initial={false}><motion.p key={w.id} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.18 }}>{shortDay(w.d)} · {w.mins} min · {m.type}</motion.p></AnimatePresence>
-          {m.weeks.length > 1 && <Step wi={wi} n={m.weeks.length} set={setWi} label="Other meetings" />}</div>
-        <button type="button" className="mmt-who" aria-haspopup="dialog" onClick={() => setWho(true)}><span className="mmt-faces">{w.who.map((k, i) => <span key={k} style={{ zIndex: 10 - i }}><Face k={k} size={24} /></span>)}</span><span>{list(names)}</span>{CHEV}</button>
+        {/* when and who, on one line: the date opens every meeting in the series; the faces open who was there */}
+        <div className="mmt-when"><DateMenu weeks={m.weeks} wi={wi} set={setWi} label={(x) => `${shortDay(x.d)} · ${x.mins} min`} />
+          <button type="button" className="mmt-who" aria-haspopup="dialog" aria-label={`Who was there: ${list(names)}`} onClick={() => setWho(true)}><span className="mmt-faces">{w.who.map((k, i) => <span key={k} style={{ zIndex: 10 - i }}><Face k={k} size={26} /></span>)}</span></button></div>
       </header>
-      <AnimatePresence mode="wait" initial={false}><motion.div key={w.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+      <Swipe wi={wi} n={m.weeks.length} set={setWi}><AnimatePresence mode="wait" initial={false}><motion.div key={w.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
         <p className="mmt-story">{w.recap}</p>
         {doc && <button type="button" className="mmt-link mmt-readtx" onClick={() => read(null)}>Read the transcript{ARR(1)}</button>}
-        {mine.length > 0 && <YourTasks tasks={mine} w={w} className="mg-yours mmt-yours" undo={false} gap={4} swipe />}
+        {mine.length > 0 && <YourTasks tasks={mine} w={w} className="mg-yours mmt-yours" undo={false} gap={4} swipe onOpen={(t) => setTaskOpen(t)} />}
         {w.decided.length > 0 && <section className="mmt-sec"><h3>Decided</h3>
           <ul className="mmt-list">{w.decided.map((d, j) => { const min = w.src && w.src[j], k = "d" + j, on = open === k, can = doc && min != null;
             return <li key={d} className={on ? "is-open" : ""}>
@@ -129,11 +171,10 @@ export function MeetingPhone({ m, onBack, onDraft }) {
           {m.maker && <div className="mmt-make">{st.deck && st.deck[m.k]
             ? <span className="mmt-by"><Face k={m.maker} size={22} />{nameOf(m.maker, me)} is making the deck</span>
             : <button type="button" className="btn-sec mmt-btn" onClick={() => askDeck(m.k)}>Make the deck</button>}</div>}</section>}
-        {m.weeks.length > 1 && <section className="mmt-sec"><h3>Previous meetings</h3>
-          <ul className="mmt-list">{m.weeks.map((x, j) => <li key={x.id}><button type="button" className={`mmt-row is-go${j === wi ? " is-here" : ""}`} aria-current={j === wi ? "page" : undefined} onClick={() => j !== wi && setWi(j)}>
-            <span>{shortDay(x.d)}</span><em>{j === wi ? "Showing" : `${x.mins} min`}</em>{j === wi ? <i className="mmt-c" /> : CHEV}</button></li>)}</ul></section>}
-      </motion.div></AnimatePresence>
+
+      </motion.div></AnimatePresence></Swipe>
     </Page>
+    <AnimatePresence>{taskOpen && <TaskPage key="tp" t={taskOpen} w={w} m={m} onBack={() => setTaskOpen(null)} onRead={read} />}</AnimatePresence>
     <AnimatePresence>{tx && doc && <TranscriptPhone key="tx" m={m} wi={wi} setWi={setWi0} min={tx.min} onBack={() => setTx(null)} />}</AnimatePresence>
     <AnimatePresence>{who && <WhoSheet key="who" m={m} w={w} onClose={() => setWho(false)} onDraft={onDraft} />}</AnimatePresence>
   </>);
@@ -162,9 +203,7 @@ function TranscriptPhone({ m, wi, setWi, min, onBack }) {
   return (
     <Page label="Transcript" onBack={onBack} scrollRef={sc}>
       <header className="mmt-h is-tx"><h1>Transcript</h1>
-        <div className="mmt-when"><p>{m.t} · {shortDay(w.d)}</p>{withTx.length > 1 && <span className="mmt-step">
-          <button type="button" aria-label="The meeting before" disabled={pos >= withTx.length - 1} onClick={() => go(1)}>{ARR(-1)}</button>
-          <button type="button" aria-label="The meeting after" disabled={pos <= 0} onClick={() => go(-1)}>{ARR(1)}</button></span>}</div></header>
+        <div className="mmt-when"><DateMenu weeks={withTx.map((j) => m.weeks[j])} wi={pos} set={(k) => { setQ(""); setWi(withTx[k]); }} label={(x) => `${m.t} · ${shortDay(x.d)}`} /></div></header>
       <div className="mmt-find">
         <label className="mmt-search"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#8a8a8a" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8" /><path d="m10.6 10.6 3 3" /></svg>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search the transcript" data-kb enterKeyHint="search" />
@@ -172,13 +211,13 @@ function TranscriptPhone({ m, wi, setWi, min, onBack }) {
         {hits != null ? <p className="mmt-hits">{hits ? `${hits} ${hits === 1 ? "line" : "lines"}` : "Nothing matches"}</p>
           : groups.length > 1 && <div className="mmt-parts" role="tablist" aria-label="Parts of the meeting">{groups.map((g, j) => <button key={g.t} type="button" role="tab" aria-selected={j === part} className={j === part ? "is-on" : ""} onClick={() => jump(j)}>{g.t}<em>{g.at} min</em></button>)}</div>}
       </div>
-      <AnimatePresence mode="wait" initial={false}><motion.div key={w.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+      <Swipe wi={pos} n={withTx.length} set={(k) => { setQ(""); setWi(withTx[k]); }}><AnimatePresence mode="wait" initial={false}><motion.div key={w.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
         {groups.map((g) => { const ls = hits != null ? g.lines.filter(hit) : g.lines; if (!ls.length) return null;
           return <section key={g.t || "all"} className="mmt-part">
             {g.t && <h4>{g.t}<em>{g.at} min</em></h4>}
             {ls.map(([at, who, t], j) => <div key={j} data-min={at} className={`mmt-line${at === flashAt ? " is-flash" : ""}`}>
               <p className="mmt-said"><b>{mark(who)}</b><em>{at} min</em></p><p>{mark(t)}</p></div>)}
           </section>; })}
-      </motion.div></AnimatePresence>
+      </motion.div></AnimatePresence></Swipe>
     </Page>);
 }

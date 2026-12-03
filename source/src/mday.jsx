@@ -80,16 +80,19 @@ function JobsSheet({ onClose, onWork }) {
 const WD = ["S", "M", "T", "W", "T", "F", "S"], MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const atOff = (o) => new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + o);
 function WeekStrip({ sel, setSel }) {
-  const d0 = atOff(sel), start = sel - d0.getDay(), days = Array.from({ length: 7 }, (_, i) => start + i), mid = atOff(start + 3);
+  // swipe the week sideways for the next or the last; Today brings you back when you've gone
+  const d0 = atOff(sel), start = sel - d0.getDay(), days = Array.from({ length: 7 }, (_, i) => start + i), mid = atOff(start + 3), away = start !== -TODAY.getDay();
   return (
     <div className="mday-wk">
       <div className="mday-wk-h"><span>{MON[mid.getMonth()]}{mid.getFullYear() !== TODAY.getFullYear() ? ` ${mid.getFullYear()}` : ""}</span>
-        <span className="mday-wk-nav"><button type="button" aria-label="Previous week" onClick={() => setSel(sel - 7)}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 2.5 4.5 7 9 11.5" /></svg></button>
-          <button type="button" aria-label="Next week" onClick={() => setSel(sel + 7)}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 2.5 9.5 7 5 11.5" /></svg></button></span></div>
-      <AnimatePresence mode="popLayout" initial={false}><motion.div key={start} className="mday-wk-r" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-        {days.map((o, i) => { const d = atOff(o);
-          return <button key={o} type="button" aria-pressed={o === sel} aria-label={`${MON[d.getMonth()]} ${d.getDate()}`} className={`${o === 0 ? "is-today" : ""}${o === sel ? " is-sel" : ""}`} onClick={() => setSel(o)}>
-            <small>{WD[i]}</small><b>{d.getDate()}</b></button>; })}</motion.div></AnimatePresence>
+        <AnimatePresence initial={false}>{(away || sel !== 0) && <motion.button key="t" type="button" className="mday-wk-today" initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setSel(0)}>Today</motion.button>}</AnimatePresence></div>
+      <motion.div className="mday-wk-sw" drag="x" dragDirectionLock dragSnapToOrigin dragElastic={0.25} dragConstraints={{ left: 0, right: 0 }} style={{ touchAction: "pan-y" }}
+        onDragEnd={(_, i) => { if (i.offset.x < -50 || i.velocity.x < -400) setSel(sel + 7); else if (i.offset.x > 50 || i.velocity.x > 400) setSel(sel - 7); }}>
+        <AnimatePresence mode="popLayout" initial={false}><motion.div key={start} className="mday-wk-r" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+          {days.map((o, i) => { const d = atOff(o);
+            return <button key={o} type="button" aria-pressed={o === sel} aria-label={`${MON[d.getMonth()]} ${d.getDate()}`} className={`${o === 0 ? "is-today" : ""}${o === sel ? " is-sel" : ""}`} onClick={() => setSel(o)}>
+              <small>{WD[i]}</small><b>{d.getDate()}</b></button>; })}</motion.div></AnimatePresence>
+      </motion.div>
     </div>);
 }
 
