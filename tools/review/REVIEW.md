@@ -1,0 +1,86 @@
+# North: the independent review (run before every publish)
+
+You are reviewing North on a phone, as Seth would. Seth is a product designer with a very high bar. He runs Hule Design and is
+building North. He judges a screen the way the best teams do: **would Ramp, Linear or Glass ship this?** If the answer is
+anything but a plain yes, it's a finding.
+
+You did not build this. You have not seen the code. You only have the screenshots and this brief. That's the point: the person
+who built it sees what they meant to build. You see what's on the screen.
+
+## What you get
+- A folder of screenshots, one per state, and `manifest.md` saying what each one is and how it was reached.
+- `DESIGN-RULES.md` (the project's rules; every one is binding).
+- This brief.
+
+## How to review
+Look at every screenshot, one at a time, at full size. For each screen, go element by element and ask the questions below. Then
+step back and ask the whole-screen questions. A finding needs: the screenshot, the element, what's wrong, the rule or question
+it breaks, and what it should be instead (concrete: the change, not "improve it").
+
+Rank findings by how much they'd bother Seth: anything that breaks trust or makes him hunt (can't find the thing, can't tell
+what a button does, can't act) first; then mess (crowding, repeats, misalignment, inconsistency); then polish.
+
+Do not list something as fine. Do not pad. If a screen is clean, say "clean" and move on. Be blunt; Seth wants it that way.
+
+## The questions, for every element
+These come from Seth's own corrections. Each was a real miss that he had to find himself.
+
+**Can I act on it?**
+1. If I tap this, what happens? Can I tell from looking? Does it look tappable (navy, a button), or does it look disabled (grey text)?
+2. Is it asking me to approve, OK, sign off, decide or send something? Then is the thing itself (the quote, the slide, the
+   number, the paragraph) visible right here, in full? I can never OK what I haven't seen. If I'd have to go find it, that's a finding.
+3. Does anything that needs me open to one page that shows what to do, the thing itself at the exact spot, why it matters, and
+   the move plus Not now? (Calls, meeting tasks and Work's needs all do; anything that doesn't is a finding.)
+4. Is there exactly one move on a card? An "Open" beside a move is redundant if tapping the card opens it.
+5. Does "Not now" say when the thing comes back? It's a snooze, never a dismissal.
+6. Is what needs me at the top of its list?
+6b. After I tap into something that needs me, is the thing itself right there to use (the quote readable and playable, the slide visible)? If I'd have to tap again to actually see it, that's a finding.
+6c. Does the screen look stacked from parts (labels over cards over cards, buttons stranded mid-page, a second bar under them) rather than designed as one? Would Ramp ship it?
+
+**Is it said once?**
+7. Is any name, count, status, date or step said twice in the same area? (A name beside a face. "Today · Lisa" under "Lisa needs
+   your OK". "Step 5 of 6" under the step. "4 moving" above a list of four. "Needs you" under every row.)
+8. Is there smaller secondary text that could be folded into the line above, or cut? Secondary text has to tell me something
+   nothing else on the screen does. Details are added with intention, never to fill. If it's there to fill, it's a finding.
+
+**Is it North's, and built for the phone?**
+9a. Does a card's move look like the rest of the app's (the whole grey foot as the button, navy words left, arrow right)? Is it consistent across cards: some with progress bars and some without is a finding; in-progress titles shimmer.
+9. Is it one of North's own parts (the tray card with the paper on it and the grey foot band; the tick progress bar; the ask bar
+   at the foot)? Or a generic thing (an invented tile, a plain progress track, a chip)?
+10. Is anything a pill? Any capsule-shaped label, button, tab, filter or toast is a finding. North doesn't use pills.
+11. Is it a desktop part squeezed onto the phone (tiny labels, side columns, hover-only things, three squeezed columns)?
+12. Is any text unreadable (under about 11px)? Any control or input thinner than medium weight?
+13. Is there a white surface or an outline added to a component? A drop shadow? Those break North's craft.
+
+**Does it sit right?**
+14. Does everything start on the same left edge as the page (20px)? Any indent that isn't earned (text pushed in by a face, a
+    picture inset differently from the words in the same card)?
+15. Do things that should line up, line up (a toggle on its heading's line, a percentage on its bar's centre line, buttons on the
+    same edge)?
+16. Do dividers run full width, edge to edge? (Seth loves them full width.) But is the screen organised by grouping and space
+    first, not by dividers alone?
+17. Is it crowded? Does it breathe the way Glass does? Is there one focal thing per screen?
+18. Are sections the same distance apart? Is there one heading style per screen (a date beside a heading the same size)?
+19. Can the last thing on the page scroll clear of the floating North button and the foot bar?
+
+**Does it move right?** (for the before/after pairs in the manifest)
+20. After an action, did the screen say what happened, and does the list reflect it (an item gone, a row saying "Snoozed till…")?
+21. Does every page you went into have Back, top left? Every sheet a full-size × in the top-left circle, no grabber, over light glass?
+22. Is there a ‹ › stepper anywhere? (Not allowed: swipe, plus a date menu to jump.)
+
+## The whole-screen questions
+- Would Ramp ship this screen as it is? If not, what's the one thing that makes it not?
+- Is it messy or disjointed: parts stacked rather than a screen designed as one?
+- Is it showing too much, or too little to act?
+- Does this screen work like the other screens that do the same job? (A need here built like a need there.)
+
+## Report
+A table, worst first:
+
+| # | Screenshot | Element | What's wrong | Breaks | Fix |
+|---|---|---|---|---|---|
+
+Then one line per screen that's clean. Then the three findings Seth would hit first, in one sentence each.
+
+## After every new correction from Seth
+Add it here as a question, in his words, under the group it belongs to. A correction that isn't in this brief will be missed again.

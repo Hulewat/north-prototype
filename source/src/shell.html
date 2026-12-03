@@ -7894,12 +7894,26 @@ button.mmt-row:active { opacity: .6; }
 .mneed { display: flex; flex-direction: column; gap: 24px; padding-top: 4px; }
 .mneed .ndp-head small { font-size: 15px; line-height: 22px; color: var(--sub); }
 .mneed-media { display: block; width: 100%; aspect-ratio: 16 / 9; padding: 1px; border: 0; border-radius: 8px; background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mneed-media > * { display: block; width: 100%; height: 100%; border-radius: 7px; overflow: hidden; }
+.mneed-media > :first-child { display: block; width: 100%; height: 100%; border-radius: 7px; overflow: hidden; }
 .mneed-media:active { opacity: .85; }
 .mx .mneed-media svg text[font-size="11"] { display: none; }
 .mneed-q { margin: 0; font-size: 20px; line-height: 28px; font-weight: 500; color: var(--navy); text-wrap: pretty; }
 .mneed-why { margin: 0; font-size: 16px; line-height: 24px; color: var(--sub); }
 .mneed-go { margin-bottom: 10px; }
+.mneed-media { position: relative; }
+.mneed-play { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; display: grid; place-items: center; border-radius: 50%;
+  background: rgba(255,255,255,.7); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+.mneed-head { position: absolute; top: 14%; bottom: 14%; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--navy); transition: left .1s linear; }
+.mneed-t { position: absolute; left: 12px; bottom: 10px; font-style: normal; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); font-variant-numeric: tabular-nums; }
+.mneed-q span { transition: color .25s; } .mneed-q span.is-dim { color: #b7c0c8; }
+/* ---- Work's cards (Seth, Dec 3): room between them, every title in progress shimmering (no bars on some and not others), and
+   the move as the whole grey foot: what it does on the left in navy, an arrow on the right */
+.mx .mwk-cards { gap: 24px !important; }
+.mwk-go { width: 100%; height: 48px !important; margin-top: -7px !important; padding: 7px 16px 0 !important; display: flex !important; align-items: center; justify-content: space-between; border: 0; background: none; font: inherit; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mwk-go span { font-size: 15px; line-height: 20px; font-weight: 500; }
+.mwk-go svg { transition: transform .25s cubic-bezier(.22,1,.36,1); } .mwk-go:active svg { transform: translateX(3px); }
+.mx .mwk-card-w b, .mx .mwk-t b { display: block; }
+.mx .mwk-r .mwk-rr { padding-top: 18px !important; padding-bottom: 18px !important; }
 .mmt-s.has-foot:has(.mneed) { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 190px) !important; } /* the moves and the bar together: the last line scrolls clear of both */
 /* the need's moves are the call's: the move navy and wide, Not now on the tray (no white button with an outline) */
 .mx .mmt-tp-f { display: flex !important; gap: 10px !important; }

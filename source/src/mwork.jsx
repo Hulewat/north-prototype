@@ -37,9 +37,12 @@ function Meta({ L, job, who, mv, row, children }) {
   const line = String(L.step || ""), named = who && line.includes(who);
   const where = L.pct == null && !L.yours ? L.where : null, whose = !job && who && !named && !L.yours ? who : null;
   const bits = [where, whose].filter(Boolean);
-  if (L.pct == null && !bits.length && !(row && children)) return null;
-  return <span className="mwk-m">{L.pct != null && <Bar pct={L.pct} />}{bits.map((b, i) => <React.Fragment key={i}>{(i > 0 || L.pct != null) && <i aria-hidden="true">·</i>}<span>{b}</span></React.Fragment>)}{children}</span>;
+  if (!bits.length && !(row && children)) return null;
+  return <span className="mwk-m">{bits.map((b, i) => <React.Fragment key={i}>{i > 0 && <i aria-hidden="true">·</i>}<span>{b}</span></React.Fragment>)}{children}</span>;
 }
+// the card's move as the chat's cards have it: the whole grey foot is the button, what it does on the left in navy, an arrow
+// on the right
+const GO = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>;
 function Card({ c, i, me, open, onOpen, onTalk, noteN, onSee, onAsk }) {
   useTick(c.kind !== "file");
   const L = live(c), f = c.f, job = c.kind !== "file", who = nameOf(c.face, me), mv = MOVES[c.k];
@@ -51,8 +54,8 @@ function Card({ c, i, me, open, onOpen, onTalk, noteN, onSee, onAsk }) {
           {!job && <span className="mwk-prev"><Pic f={f} /></span>}
           <div className="mwk-card-t">
             <span className="mwk-card-w">
-              <b>{c.t}</b>
-              <small className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</small>
+              <b><LetterLight text={c.t} /></b>
+              <small className={L.yours ? "is-yours" : ""}>{L.step}</small>
               <Meta L={L} job={job} who={who} mv={mv} />
             </span>
             {job && <span className="mwk-card-face"><Face k={c.face} size={28} /></span>}
@@ -63,10 +66,8 @@ function Card({ c, i, me, open, onOpen, onTalk, noteN, onSee, onAsk }) {
         <AnimatePresence initial={false}>{open && <motion.div key="x" className="mwk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: EASE }}>
           <div className="mwk-xi"><Peek key={noteN} c={c} title={false} flat /></div></motion.div>}</AnimatePresence>
       </div>
-      {(job || (L.yours && mv)) && <div className="mwk-card-f">
-        {job ? <button type="button" className="is-go" onClick={onTalk}>Tell {who} what to change</button>
-          : <button type="button" className="is-go" onClick={(e) => onSee(c, mv, e)}>{mv.see}</button>}
-      </div>}
+      {(job || (L.yours && mv)) && <button type="button" className="mwk-card-f mwk-go" onClick={(e) => (job ? onTalk() : onSee(c, mv, e))}>
+        <span>{job ? `Tell ${who} what to change` : mv.see}</span>{GO}</button>}
     </motion.article>);
 }
 // something done, as a tile two to a row: the piece itself, what it is, what kind and what it's about
@@ -91,8 +92,8 @@ function Row({ c, i, me, open, onOpen, onSee, mv, snoozed }) {
       <div className="mwk-rr" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (L.yours && mv ? onSee(c, mv, e) : job ? onOpen() : open_(f, e.currentTarget.querySelector(".mwk-pic")))}>
         <span className={`mwk-pic${job ? " is-job" : ""}`}>{job ? <Face k={c.face} size={32} /> : <Pic f={f} />}</span>
         <span className="mwk-t">
-          <b>{c.t}</b>
-          <small className={L.yours ? "is-yours" : ""}>{snoozed || (L.run ? <LetterLight text={L.step || ""} /> : L.step)}</small>
+          <b><LetterLight text={c.t} /></b>
+          <small className={L.yours ? "is-yours" : ""}>{snoozed || L.step}</small>
           {/* what's yours to do carries its move at the line's end, as text (the decision card's move), on the rows' right edge */}
           <Meta L={L} job={job} who={who} mv={mv} row>
             {L.yours && mv && <button type="button" className="mwk-rmove" onClick={(e) => { e.stopPropagation(); onSee(c, mv, e); }}>{mv.see}</button>}</Meta>

@@ -95,6 +95,28 @@ function TaskPage({ t, w, m, onBack, onRead, onAsk }) {
 // ---- something that needs you, opened: one page, the same build for every kind (a quote to OK, a slide to look over, a
 // sign-off). What you have to do is the title. Then the thing itself, in full, at the spot (never "open the file and find
 // it"), why it matters, and the move with Not now beside it (a snooze that says when it comes back). The bar asks whoever's asking
+// the thing itself, played where you are: tap the frame and the clip runs from the spot (0:40), a playhead crossing the sound
+// and the quote lighting word by word as it's said. No second page, no file to open to find it
+const CLIP_S = 8;
+function Clip({ need }) {
+  const [t, setT] = useState(null), box = useRef(null), [mk, setMk] = useState(null), words = need.quote.split(" ");
+  useLayoutEffect(() => { const b = box.current; if (!b) return; const r = b.getBoundingClientRect();
+    const ln = [...b.querySelectorAll("line")].map((l) => l.getBoundingClientRect()).find((q) => q.height > r.height * 0.3 && q.width < 3);
+    setMk(ln ? { x: (ln.left - r.left) / r.width, step: (CLIP_S / (need.len || 134)) * 0.86 } : { x: 0.3, step: 0.05 }); }, []);
+  useEffect(() => { if (t == null) return; if (t >= CLIP_S) { const id = setTimeout(() => setT(null), 600); return () => clearTimeout(id); }
+    const id = setTimeout(() => setT((v) => +(v + 0.1).toFixed(1)), 100); return () => clearTimeout(id); }, [t]);
+  const lit = t == null ? words.length : Math.floor((t / CLIP_S) * (words.length + 1)), at = 40 + Math.floor(t || 0);
+  return <>
+    <button type="button" ref={box} className={`mneed-media${t != null ? " is-on" : ""}`} aria-label={t == null ? `Play the quote from 0:${String(40).padStart(2, "0")}` : "Playing"} onClick={() => setT(0)}>
+      {need.pic}
+      {mk && t != null && <i className="mneed-head" style={{ left: `${(mk.x + (t / CLIP_S) * mk.step) * 100}%` }} />}
+      <AnimatePresence>{t == null && <motion.span key="p" className="mneed-play" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.2 }}>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 4.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L6.9 3.7a.6.6 0 0 0-.9.5Z" fill="#093555" /></svg></motion.span>}</AnimatePresence>
+      <em className="mneed-t">0:{String(at).padStart(2, "0")}</em>
+    </button>
+    <blockquote className="mneed-q">{words.map((w, i) => <span key={i} className={i < lit ? "" : "is-dim"}>{w}{i < words.length - 1 ? " " : ""}</span>)}</blockquote>
+  </>;
+}
 export function NeedPage({ c, need, onBack, onDone, onSnooze, onAsk, onOpenFile }) {
   // the call page's build (Ramp's approval): who's asking and what, the thing itself, the one fact that matters, and the two
   // moves held at the foot over the bar to the person. No section labels, no card inside a card, nothing mid-page to hunt for
@@ -105,8 +127,7 @@ export function NeedPage({ c, need, onBack, onDone, onSnooze, onAsk, onOpenFile 
         <motion.button type="button" className="ndp-b is-snooze" whileTap={{ scale: 0.98 }} onClick={onSnooze}>Not now</motion.button></div>} />}>
       <div className="mneed">
         <div className="ndp-head"><Face k={need.who} size={28} /><span><b>{need.ask}</b><small>{need.due}</small></span></div>
-        <button type="button" className="mneed-media" aria-label={need.open} onClick={onOpenFile}>{need.pic}</button>
-        <blockquote className="mneed-q">{need.quote}</blockquote>
+        <Clip need={need} />
         <p className="mneed-why">{need.why}</p>
       </div>
     </Page>);

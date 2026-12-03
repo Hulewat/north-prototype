@@ -78,9 +78,9 @@ for (const f of fs.readdirSync(out)) if (/\.(png|md)$/.test(f)) fs.unlinkSync(pa
   await S('work-row-open', 'Tapped an agent\'s job row: its steps', async () => { await page('Work'); await p.getByText('Write the Monday sync doc', { exact: true }).first().click({ force: true }); await W(1300); });
   await S('need', 'Tapped what needs you (Lisa needs your OK): its need page', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1400); });
   await S('need-end', 'Need page scrolled to the moves', async () => { await scroll('.mmt-s', 'end'); });
-  await S('need-file', 'On the need page, tapped "Watch it from 0:40"', async () => { await tap('.mmt .mc-act'); await W(1800); });
+  await S('need-file', 'On the need page, tapped "Watch it from 0:40"', async () => { await tap('.mneed-media'); await W(1800); });
   await S('need-after-ok', 'Tapped "OK the quote" in the file', async () => { await tap('.fm-ok-go'); await W(500); });
-  await S('need-snoozed', 'Opened the need again and tapped Not now', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1400); await scroll('.mmt-s', 'end'); await tap('.mmt-tp-f .btn-sec'); await W(600); });
+  await S('need-snoozed', 'Opened the need again and tapped Not now', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1400); await scroll('.mmt-s', 'end'); await tap('.mneed-go .is-snooze'); await W(600); });
   await S('work-file', 'Tapped a done file: the file viewer', async () => { await page('Work'); await scroll('.mhm-s', 600); await W(400); await p.getByText('Q4 pipeline', { exact: true }).first().click({ force: true }); await W(1800); });
   await S('work-doc', 'Opened a doc (Monday sync doc)', async () => { await page('Work'); await scroll('.mhm-s', 700); await W(400); await p.getByText('Monday sync doc', { exact: true }).first().click({ force: true }); await W(1800); });
   await S('work-make', 'Tapped + (make something)', async () => { await page('Work'); await tap('.mwk-ib[aria-label="Make something"]'); await W(700); });
