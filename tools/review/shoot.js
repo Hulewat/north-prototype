@@ -76,15 +76,15 @@ for (const f of fs.readdirSync(out)) if (/\.(png|md)$/.test(f)) fs.unlinkSync(pa
   area = 'work';
   await S('work', 'Work, list view', () => page('Work'));
   await S('work-end', 'Work list scrolled to the end', async () => { await scroll('.mhm-s', 'end'); });
-  await S('work-grid', 'Work, grid view', async () => { await page('Work'); await tap('button[aria-label="Grid"]'); await W(900); });
+  await S('work-grid', 'Work, grid view (each card\'s move is its foot)', async () => { await page('Work'); await tap('button[aria-label="Grid"]'); await W(900); });
   await S('work-grid-scrolled', 'Work grid scrolled', async () => { await scroll('.mhm-s', 700); });
   await S('work-shared', 'Work, "Shared with you" tab', async () => { await page('Work'); await p.locator('.mwk-tabs button', { hasText: 'Shared with you' }).click(); await W(900); });
   await S('work-tasks', 'Work, "Tasks" tab', async () => { await p.locator('.mwk-tabs button', { hasText: 'Tasks' }).click(); await W(900); });
   await S('work-row-open', 'Tapped an agent\'s job row: its steps', async () => { await page('Work'); await p.getByText('Write the Monday sync doc', { exact: true }).first().click({ force: true }); await W(1300); });
   await S('need', 'Tapped what needs you (Lisa needs your OK): its need page', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1400); });
   await S('need-end', 'Need page scrolled to the moves', async () => { await scroll('.mmt-s', 'end'); });
-  await S('need-file', 'On the need page, tapped "Watch it from 0:40"', async () => { await tap('.mneed-media'); await W(1800); });
-  await S('need-after-ok', 'Tapped "OK the quote" in the file', async () => { await tap('.fm-ok-go'); await W(500); });
+  await S('need-playing', 'On the need page, tapped the frame: the quote plays in place (4s in)', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1400); await tap('.mneed-media'); await W(4000); });
+  await S('need-after-ok', 'Tapped "OK the quote": back on Work', async () => { await tap('.mneed-go .is-rec'); await W(500); });
   await S('need-snoozed', 'Opened the need again and tapped Not now', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1400); await scroll('.mmt-s', 'end'); await tap('.mneed-go .is-snooze'); await W(600); });
   await S('work-file', 'Tapped a done file: the file viewer', async () => { await page('Work'); await scroll('.mhm-s', 600); await W(400); await p.getByText('Q4 pipeline', { exact: true }).first().click({ force: true }); await W(1800); });
   await S('work-doc', 'Opened a doc (Monday sync doc)', async () => { await page('Work'); await scroll('.mhm-s', 700); await W(400); await p.getByText('Monday sync doc', { exact: true }).first().click({ force: true }); await W(1800); });
