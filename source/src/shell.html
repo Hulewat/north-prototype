@@ -7574,7 +7574,8 @@ html.is-mobile .fm-h.is-phone { padding: 15px 20px 16px; row-gap: 0; }
 .mday-cal-t { position: relative; }
 .mday-cal-t span { position: absolute; right: 10px; translate: 0 -50%; font-size: 11px; line-height: 14px; font-weight: 500; color: var(--mute); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .mday-cal-c { position: relative; min-width: 0; border-left: .5px solid var(--line); border-top: .5px solid var(--line); }
-.mday-ev { border-radius: 6px; background: var(--c) !important; } /* the phone's button reset clears fills: the meeting keeps its kind's colour */
+.mday-ev { border-radius: 6px; background: var(--c) !important; justify-content: space-between !important; } /* name and time on the left, your task on the right edge */
+.mday-ev .mg-ev-task { margin-left: auto; justify-content: flex-end; text-align: right; } /* the phone's button reset clears fills: the meeting keeps its kind's colour */
 .mday-ev.is-past { opacity: .55; } /* over: still there, quieter */
 .mday-ev .mg-ev-task { max-width: 52%; }
 /* ---- a meeting, opened, on the phone (mmeet.jsx): desktop's recap, every feature, laid out for a thumb. Room first: 44px
@@ -8286,7 +8287,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .mday-moving > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .mday-moving b { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
 .mday-moving small { font-size: 13px; line-height: 18px; color: #8a8a8a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mday-faces { display: flex; flex: none; } .mday-faces > * + * { margin-left: -6px; }
+.mday-faces { display: flex; flex: none; } .mday-faces > * + * { margin-left: -12px; } /* stacked: each face half under the next */
 .mday-faces .dh-ph { border-radius: 50%; background-size: cover; background-position: center; box-shadow: 0 0 0 1.5px #fefbf9; }
 /* a meeting: the time in its own column, then what it is */
 .mday .mday-rr { grid-template-columns: 64px minmax(0, 1fr); min-height: 64px; }
