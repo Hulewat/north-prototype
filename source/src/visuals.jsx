@@ -63,7 +63,7 @@ export function TipBody({ id, eyebrow, title, rows }) {
         {rows && rows.map((r, i) => (
           <motion.div className={`tip-r${r.sep ? " is-sep" : ""}${r.why ? " is-why" : ""}`} key={i} variants={tipLine} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
             {r.c && <i style={{ background: r.c, border: r.dash ? `0.75px dashed ${C.navy}` : 0 }} />}
-            <span>{r.k}</span>
+            <span style={r.kc ? { color: r.kc } : undefined}>{r.k}</span>
             {r.v && <b style={r.vc ? { color: r.vc } : undefined}>{r.v}</b>}
           </motion.div>
         ))}

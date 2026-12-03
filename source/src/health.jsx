@@ -269,7 +269,7 @@ export function ArrChart({ M, p, Wv = 800, Hv = 320, foot = 20 }) {
   const tip = hov == null ? null : (() => {
     const v = YE.vals[hov], proj = hov >= YE.nAct, mtd = hov === YE.nAct - 1, last = hov === n - 1, mo = YE.months[hov];
     const eyebrow = last ? "Dec 31 · projected" : proj ? `${mo} · projected` : mtd ? `${mo} · to date` : `${mo} · month end`;
-    const rows = last ? [{ k: "Plan", v: fmt(YE.plan) }, { k: <b style={{ color: OFF }}>Short of plan</b>, v: <span style={{ color: OFF }}>{`−${fmt(YE.plan - v)}`}</span> }]
+    const rows = last ? [{ k: "Plan", v: fmt(YE.plan) }, { k: "Short of plan", kc: OFF, v: `−${fmt(YE.plan - v)}`, vc: OFF } /* colour as data: markup inside a row picked up the row's own label/value styles and knocked the value off the right edge */]
       : proj ? [{ k: "At October’s net new rate" }]
       : hov > 0 ? [{ k: `vs ${YE.months[hov - 1]}`, v: `${v >= YE.vals[hov - 1] ? "+" : "−"}${fmt(Math.abs(v - YE.vals[hov - 1]))}`, vc: v >= YE.vals[hov - 1] ? GREEN.deep : OFF }] : [];
     return { x: hov === 0 ? cx(hov) - bw / 2 : last ? cx(hov) + bw / 2 : cx(hov), edge: hov === 0 ? "l" : last ? "r" : "c", y: Y(v), title: fmt(v), eyebrow, rows };
