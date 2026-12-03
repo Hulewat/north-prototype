@@ -2858,7 +2858,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     if (mode && st !== mode) open({ mode, quote: null, reform: true }); // asked for a place (a job continued in North from Home docks beside the page)
     else if (mode) {}
     else if (st === "closed" || st === "hidden" || st === "bar") open({ mode: "float", quote: null, reform: true });
-    else if (st === "dock") open({ mode: "float", quote: null });
+    else if (st === "dock") {} // docked stays docked: the job's thread takes the dock where you put it, nothing pops out
     else if (rect) open({ mode: "float", quote: null, reform: true });
     requestAnimationFrame(() => requestAnimationFrame(() => { const el = listRef.current; if (el) el.scrollTop = 0; }));
     return true;
@@ -2873,7 +2873,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   const enterJobRef = useRef(null); enterJobRef.current = enterJob; sendRef.current = send;
   // full screen from a job card: that job's window, full screen (the card becomes it)
   useEffect(() => { const f = (e) => { if (enterJobRef.current(e.detail.id)) setTimeout(() => shift("full"), 60); }; addEventListener("north:job-full", f); return () => removeEventListener("north:job-full", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const f = (e) => { const st = stRef.current, inChat = st === "float" || st === "dock" || st === "full";
+  useEffect(() => { const f = (e) => { const st = stRef.current, inChat = st === "float" || st === "full";
+      // opened from the docked chat: the work opens beside it, on the page, like an artifact; the conversation stays where it is
+      if (st === "dock") { setJobModal({ ids: [e.detail.id], i: 0, from: e.detail.from, beside: true, k: Date.now() }); return; }
       if (inChat && enterJobRef.current(e.detail.id)) return;
       setJobModal({ ids: [e.detail.id], i: 0, from: e.detail.from, beside: false, k: Date.now() }); };
     addEventListener("north:open-job", f); return () => removeEventListener("north:open-job", f); }, []);
@@ -3901,7 +3903,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         onAsk={(q, d, at, jid) => { const id = jid || jobModal.ids[jobModal.i || 0];
           const r = document.querySelector(".jm-card")?.getBoundingClientRect(); // the card becomes the window, where it is
           enterJob(id, { rect: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null }); setTimeout(() => send(q, null), 240); }} />}</AnimatePresence>
-      <AnimatePresence>{jobNote && <JobNote key={jobNote.k} n={jobNote} M={M} onModal={(ids, i, from) => { seen(ids); endNote(true); setJobModal({ ids, i, from, k: Date.now() }); }} onClose={() => endNote(true)} onAway={() => endNote(false)}
+      <AnimatePresence>{jobNote && <JobNote key={jobNote.k} n={jobNote} M={M} onModal={(ids, i, from) => { seen(ids); endNote(true); setJobModal({ ids, i, from, beside: stRef.current === "dock", k: Date.now() }); }} onClose={() => endNote(true)} onAway={() => endNote(false)}
         onHold={() => { clearTimeout(noteT.current); setJobNote((n) => (n && !n.opened ? { ...n, opened: true } : n)); }} onLetGo={() => { noteT.current = setTimeout(() => endNote(false), jobNote && jobNote.hover ? 500 : 2500); }} />}</AnimatePresence>
       {/* a confirmation for something done from the bubble after it stepped aside (a pin by name) */}
       <AnimatePresence>{toastMsg && !showing && <motion.div key={"p" + toastMsg} className="chat-toast is-page" initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={toMotion(M.chat.swap)}>✓ {toastMsg}</motion.div>}</AnimatePresence>
