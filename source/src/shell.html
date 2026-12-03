@@ -7882,6 +7882,21 @@ button.mmt-row:active { opacity: .6; }
 .mx .nmc-dcard-f button.is-quiet { color: var(--navy) !important; font-weight: 500 !important; }
 .mx .mwk-m > .mwk-rmove:first-child { padding-left: 0 !important; } /* the move starts where the words do */
 .nmc-toast, .mx-toast { border-radius: 8px !important; } /* no pills: a toast is a small card, not a capsule */
+/* ---- round 14 (Dec 3): something that needs you opens one page, the same build every time (the task page's): what you have
+   to do, the thing itself in full at the spot, why it matters, the move and Not now, the bar to the person asking */
+.mneed-pic .mwk-prev { display: block; height: 176px; margin: 0 0 18px; border-radius: 4px; background: var(--well); padding: 1px; box-sizing: border-box; overflow: hidden; }
+.mneed-pic .mwk-prev > * { display: block; width: 100%; height: 100%; border-radius: 3px; overflow: hidden; }
+.mx .mneed-pic svg text[font-size="11"] { display: none; }
+.mneed-q { margin: 0; font-size: 19px; line-height: 27px; font-weight: 500; color: var(--navy); text-wrap: pretty; }
+.mneed-why { margin: 0; font-size: 16px; line-height: 24px; color: var(--sub); }
+/* the need's moves are the call's: the move navy and wide, Not now on the tray (no white button with an outline) */
+.mx .mmt-tp-f { display: flex !important; gap: 10px !important; }
+.mx .mmt-tp-f .mmt-btn { height: 44px !important; border-radius: 6px !important; font-size: 15px !important; font-weight: 500 !important; box-shadow: none !important; border: 0 !important; }
+.mx .mmt-tp-f .btn-pri { flex: 1 1 0; }
+.mx .mmt-tp-f .btn-sec { flex: none; padding: 0 22px !important; background: var(--noise) 0 0 / 160px 160px repeat, var(--well) !important; background-blend-mode: soft-light, normal !important; color: var(--navy) !important; }
+/* a toast says the whole thing: it wraps rather than cutting off */
+.nmc-toast { height: auto !important; min-height: 32px; padding: 7px 14px !important; white-space: normal !important; line-height: 18px; text-align: center; }
+.nmc-toast > span { line-height: 18px !important; white-space: normal !important; }
 /* Seth: dividers run the full width of the screen, edge to edge, never stopping at the words */
 .mx .mwk-r + .mwk-r::before { left: -20px !important; right: -20px !important; }
 html.is-mobile .doc-kv { width: calc(100% + 40px) !important; max-width: none !important; margin-left: -20px !important; margin-right: -20px !important; }

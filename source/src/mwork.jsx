@@ -12,6 +12,8 @@ import { Peek, LetterLight, useTick, useGoals, steerRun } from "./goals.jsx";
 import { workModel, live, Bar, Pic, Face, nameOf, ABOUT, open_, kindOfFile, MAKE } from "./work.jsx";
 import { MenuBtn, keep, UPS, addFiles, toast } from "./mchat.jsx";
 import { showFile } from "./files.jsx";
+import { NeedPage } from "./mmeet.jsx";
+import { snoozeLine } from "./mchat.jsx";
 import { Editable } from "./medit.jsx";
 import { NorthAsk } from "./mhome.jsx";
 
@@ -23,10 +25,12 @@ const RISE = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1,
 // a piece of work that's moving, as a card on Home's decision tray: the work itself big enough to see (a file's own art; an
 // agent's job has no picture yet, so its face and the step it's on lead), how far along, who has it, and in the tray's foot
 // its next move. What's yours to do comes first and its move is the navy one
-// a yours-to-do: you can't OK what you haven't seen. The card's move opens the thing at the exact spot (see), and the OK (l)
-// sits there with it. The quote is the sample's own words
-const MOVES = { brightvid: { see: "Watch the quote", l: "OK the quote", said: "Lisa has your OK on the 0:40 quote",
-  head: "The quote at 0:40", quote: "“Every listing page used to wait on a developer. Now we ask Felix, and it’s live before the open house.”" } };
+// what needs you in Work, as one record each: the need page is built from it. You can't OK what you haven't seen, so the
+// card's move opens the page, and the page shows the thing in full at the spot before the OK. The quote is the sample's own
+const MOVES = { brightvid: { see: "See the quote", l: "OK the quote", said: "Lisa has your OK on the 0:40 quote",
+  who: "lisa", title: "OK the 0:40 quote", due: "today", head: "The quote, at 0:40", open: "Watch it from 0:40",
+  quote: "“Every listing page used to wait on a developer. Now we ask Felix, and it’s live before the open house.”",
+  why: "Brightwater’s team lead says it on camera about pricing, so it needs your OK before it’s shown. The video plays at the Nov 24 workshop, then on the Portal launch page." } };
 // the small line under a piece of work says only what the lines above don't: how far along (the bar; no step count, the line
 // already says the step), and whose or when only if the line hasn't named them. What's yours to do carries just its move
 function Meta({ L, job, who, mv, row, children }) {
@@ -43,7 +47,7 @@ function Card({ c, i, me, open, onOpen, onTalk, noteN, onSee, onAsk }) {
   return (
     <motion.article layout="position" className={`mwk-card${L.yours ? " is-yours" : ""}`} {...RISE(i)}>
       <div className="mwk-card-s">
-        <div className="mwk-card-h" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (job ? onOpen() : openFile(e))}>
+        <div className="mwk-card-h" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (L.yours && mv ? onSee(c, mv, e) : job ? onOpen() : openFile(e))}>
           {!job && <span className="mwk-prev"><Pic f={f} /></span>}
           <div className="mwk-card-t">
             <span className="mwk-card-w">
@@ -79,16 +83,16 @@ function Tile({ f, i, me }) {
 // ---- the list (where Work starts on a phone): one piece to a row, the picture at the left on its warm well, what it is and the
 // line under it, who has it on the right. A job opens in place to its steps (and the bar at the foot becomes theirs); what's
 // yours to do carries its move right in the row
-function Row({ c, i, me, open, onOpen, onSee, mv }) {
+function Row({ c, i, me, open, onOpen, onSee, mv, snoozed }) {
   useTick(c.kind !== "file");
   const L = live(c), f = c.f, job = c.kind !== "file", who = nameOf(c.face, me);
   return (
     <motion.li layout="position" className="mwk-r mwk-p" {...RISE(i)}>
-      <div className="mwk-rr" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (job ? onOpen() : open_(f, e.currentTarget.querySelector(".mwk-pic")))}>
+      <div className="mwk-rr" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (L.yours && mv ? onSee(c, mv, e) : job ? onOpen() : open_(f, e.currentTarget.querySelector(".mwk-pic")))}>
         <span className={`mwk-pic${job ? " is-job" : ""}`}>{job ? <Face k={c.face} size={32} /> : <Pic f={f} />}</span>
         <span className="mwk-t">
           <b>{c.t}</b>
-          <small className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</small>
+          <small className={L.yours ? "is-yours" : ""}>{snoozed || (L.run ? <LetterLight text={L.step || ""} /> : L.step)}</small>
           {/* what's yours to do carries its move at the line's end, as text (the decision card's move), on the rows' right edge */}
           <Meta L={L} job={job} who={who} mv={mv} row>
             {L.yours && mv && <button type="button" className="mwk-rmove" onClick={(e) => { e.stopPropagation(); onSee(c, mv, e); }}>{mv.see}</button>}</Meta>
@@ -131,16 +135,17 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
   const [view, setView0] = useState(() => { try { return localStorage.getItem("north:mwork-view") || "list"; } catch { return "list"; } });
   const setView = (v) => { setView0(v); setOpenP(null); try { localStorage.setItem("north:mwork-view", v); } catch {} }; // a new view starts closed (the bar goes back to North)
   const [noteN, setNoteN] = useState(0), [okd, setOkd] = useState([]), askApi = useRef(null);
+  const [need, setNeed] = useState(null), [snz, setSnz] = useState([]); // the need page open, and what you've snoozed
   const say = (t) => toast(t);
   const pick = useRef(null), scroller = useRef(null), headRef = useRef(null), findRef = useRef(null);
   const M = workModel({ me, T, gs, tab, q, ups });
   // what you've given your OK to is done: it leaves In progress and lands at the top of what's done
-  const now = M.now.filter((c) => !okd.some((x) => x.k === c.k)).sort((a, b) => (live(b).yours ? 1 : 0) - (live(a).yours ? 1 : 0)), done = [...okd.filter(() => tab === "Suggested" && !M.needle).map((c) => ({ ...c.f, when: "Just now" })), ...M.done];
+  const now = M.now.filter((c) => !okd.some((x) => x.k === c.k)).sort((a, b) => (live(b).yours && !snz.includes(b.k) ? 1 : 0) - (live(a).yours && !snz.includes(a.k) ? 1 : 0)), done = [...okd.filter(() => tab === "Suggested" && !M.needle).map((c) => ({ ...c.f, when: "Just now" })), ...M.done];
   const shown = M.needle || allP ? now : now.slice(0, TOP), yoursN = now.filter((c) => live(c).yours).length;
   const ok = (c, mv) => { setOkd((o) => [c, ...o]); say(mv.said); };
   // the move opens the thing at the spot you're asked about; the OK comes back from there
-  const see = (c, mv, e) => { e && e.stopPropagation(); const el = e && e.currentTarget.closest(".mwk-card, .mwk-r"); showFile(c.f.k, el && (el.querySelector(".mwk-prev, .mwk-pic") || el), { ask: { l: mv.l, head: mv.head, quote: mv.quote } }); };
-  useEffect(() => { const h = (ev) => { const c = M.now.find((x) => x.k === ev.detail.k), mv = MOVES[ev.detail.k]; if (c && mv) ok(c, mv); }; addEventListener("north:file-ok", h); return () => removeEventListener("north:file-ok", h); });
+  const see = (c, mv, e) => { e && e.stopPropagation(); setNeed(c); };
+  useEffect(() => { const h = (ev) => { const c = M.now.find((x) => x.k === ev.detail.k), mv = MOVES[ev.detail.k]; if (c && mv) { ok(c, mv); setNeed(null); } }; addEventListener("north:file-ok", h); return () => removeEventListener("north:file-ok", h); });
   // an open job makes the bar at the foot of the screen theirs: what you write goes to them as a note, and lands in their steps
   const openC = now.find((c) => c.k === openP && c.kind !== "file"), target = openC ? { id: openC.k, hint: `Tell ${nameOf(openC.face, me)} what to change…`,
     onSend: (x) => { if (openC.kind === "job") { const A = window.__northAgents; A && A.steer && A.steer(openC.j.id, x); } else steerRun(openC.r.mv.k, x);
@@ -178,7 +183,7 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
             {now.length > 0 && <section className="mhm-sec mwk-sec">
               <header className="mhm-h mwk-hv"><div><h3>In progress</h3></div><Views view={view} setView={setView} /></header>{/* no count line: the list is the count, and what needs you says so in its own row */}
               <div className={view === "list" ? "mwk-list" : "mwk-cards"}><AnimatePresence>
-                {view === "list" ? shown.map((c) => <Row key={c.k} c={c} i={n++} me={me} open={openP === c.k} mv={MOVES[c.k]} onSee={see} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)
+                {view === "list" ? shown.map((c) => <Row key={c.k} c={c} i={n++} me={me} open={openP === c.k} mv={snz.includes(c.k) ? null : MOVES[c.k]} snoozed={snz.includes(c.k) ? `Snoozed. ${snoozeLine(c.k)}` : null} onSee={see} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)
                 : shown.map((c) => <Card key={c.k} c={c} i={n++} me={me} open={openP === c.k} noteN={noteN} onAsk={onAsk} onSee={see}
                   onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onTalk={() => tell(c)} />)}
               </AnimatePresence>
@@ -219,6 +224,10 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
             onClick={() => { setMake(false); pick.current && pick.current.click(); }}>Upload a file</motion.button>
         </motion.div></>}</AnimatePresence>
       <NorthAsk onAsk={onAsk} target={target} api={askApi} />
+      <AnimatePresence>{need && MOVES[need.k] && <NeedPage key="need" c={need} need={{ ...MOVES[need.k], pic: <span className="mwk-prev"><Pic f={need.f} /></span> }} onBack={() => setNeed(null)}
+        onDone={() => { ok(need, MOVES[need.k]); setNeed(null); }} onSnooze={() => { setSnz((z) => [...z, need.k]); say(`Snoozed. ${snoozeLine(need.k)}.`); setNeed(null); }}
+        onOpenFile={() => showFile(need.f.k, null, { ask: { l: MOVES[need.k].l, head: MOVES[need.k].head, quote: MOVES[need.k].quote } })}
+        onAsk={(q) => { setNeed(null); onAsk(q); }} />}</AnimatePresence>
       <AnimatePresence>{look && <motion.div key="look" className="mwk-look" onClick={() => setLook(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
         <motion.img src={look.url} alt={look.t} initial={{ scale: 0.96 }} animate={{ scale: 1 }} exit={{ scale: 0.98 }} transition={{ duration: 0.35, ease: EASE_M }} /><span>{look.t}</span></motion.div>}</AnimatePresence>
     </div>);

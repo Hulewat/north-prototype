@@ -471,7 +471,7 @@ const PFace = ({ id, size = 22 }) => PHOTOS[id] ? <img className="nmc-pf" src={P
 const nameOf = (id) => PNAME[id] || (AGENTS[id] || {}).n || id;
 const DONE = { did: {}, aside: {}, on: new Set() }; // what you've decided, across the thread
 // Not now is a snooze, never a dismissal: the call goes away for two hours and comes back then, or sooner if what it's about moves
-const SNOOZE_MIN = 120, BACK_IF = { outbound: "Outbound drops under 20% of pace", hire: "Paul asks for the plan", bline: "Brightline cuts more seats", onboard: "Jordan or Caleb adds to it" };
+const SNOOZE_MIN = 120, BACK_IF = { brightvid: "Lisa sends a new cut", outbound: "Outbound drops under 20% of pace", hire: "Paul asks for the plan", bline: "Brightline cuts more seats", onboard: "Jordan or Caleb adds to it" };
 const clock = (min) => { const h = Math.floor(min / 60) % 24, mm = min % 60; return `${h % 12 || 12}:${String(mm).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
 export const snoozeLine = (k) => `Back at ${clock(NOW_MIN + SNOOZE_MIN)}${BACK_IF[k] ? `, or sooner if ${BACK_IF[k]}` : ""}`;
 const snooze = (k) => { DONE.aside[k] = true; DONE.on.forEach((f) => f()); };

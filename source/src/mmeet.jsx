@@ -92,6 +92,30 @@ function TaskPage({ t, w, m, onBack, onRead, onAsk }) {
       </div>
     </Page>);
 }
+// ---- something that needs you, opened: one page, the same build for every kind (a quote to OK, a slide to look over, a
+// sign-off). What you have to do is the title. Then the thing itself, in full, at the spot (never "open the file and find
+// it"), why it matters, and the move with Not now beside it (a snooze that says when it comes back). The bar asks whoever's asking
+export function NeedPage({ c, need, onBack, onDone, onSnooze, onAsk, onOpenFile }) {
+  useEsc(onBack); const who = nameOf(need.who, getWho());
+  return (
+    <Page label={need.title} onBack={onBack} foot={onAsk && <AskFoot about={need.title} placeholder={`Ask ${who} or North about this`} onSend={(x) => onAsk({ text: x, about: need.title })} />}>
+      <header className="mmt-h mmt-tp-h">
+        <p className="mmt-eye">{who} needs you · {c.t}</p>
+        <h1>{need.title}</h1>
+        <p className="mmt-due">Due {need.due}</p>
+      </header>
+      <section className="mmt-sec"><h3>{need.head}</h3>
+        <Card className="mc-pad mneed-thing" foot={<button type="button" className="mc-act" onClick={onOpenFile}>{need.open}{ARR(1)}</button>}>
+          {need.pic && <div className="mneed-pic">{need.pic}</div>}
+          <blockquote className="mneed-q">{need.quote}</blockquote>
+        </Card></section>
+      <section className="mmt-sec"><h3>Why it matters</h3><p className="mneed-why">{need.why}</p></section>
+      <div className="mmt-tp-f">
+        <motion.button type="button" className="btn-pri mmt-btn" whileTap={{ scale: 0.97 }} onClick={onDone}>{need.l}</motion.button>
+        <motion.button type="button" className="btn-sec mmt-btn" whileTap={{ scale: 0.97 }} onClick={onSnooze}>Not now</motion.button>
+      </div>
+    </Page>);
+}
 // the moment something was said: the lines around it, the line itself in navy, and the way into the transcript from there
 function Moment({ tx, min, text, onRead }) {
   const mo = momentOf(tx, min, text);
