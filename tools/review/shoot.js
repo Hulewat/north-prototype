@@ -14,7 +14,7 @@ for (const f of fs.readdirSync(out)) if (/\.(png|md)$/.test(f)) fs.unlinkSync(pa
 
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ ...devices['iPhone 15'] });
+  const ctx = await b.newContext({ ...devices['iPhone 15'], deviceScaleFactor: 1 }); // 1x: about 450 image tokens a shot for the reviewer, not 1.5k
   const p = await ctx.newPage(); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const cdp = await ctx.newCDPSession(p);
   const W = (ms) => p.waitForTimeout(ms);
