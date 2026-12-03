@@ -95,6 +95,7 @@ const MEETINGS = [
         confirm: [{ k: "m10-ns", t: "Pull last month’s webinar no-show list", who: "marco", due: "Thu", q: ["Can we see who signed up and didn’t show last month?", "Lisa", 12] }],
         tasks: [
           { k: "m10-ok", t: "OK the reminder visuals for Thursday’s webinar", who: "seth", due: "Wed", add: "visuals", q: ["Can you OK the visuals by Wednesday so they go out in time?", "Lisa", 22] },
+          { k: "m10-close", t: "Pick the webinar’s closing slide", who: "seth", due: "Thu", q: ["Can you pick which closing slide we end on? I’ve got two options.", "Lisa", 31] },
           { k: "m10-copy", t: "Draft the webinar invite copy", who: "lisa", due: "Wed", q: ["I’ll redo the invite copy tomorrow.", "Lisa", 18] }] },
       { id: "mkt-3", d: "Tuesday, Nov 3", mins: 25, who: ["lisa", "caleb"],
         recap: "The Portal launch went live on Monday. Early inbound looks strong, so paid spend stays flat for two weeks to see what Portal does on its own.",
@@ -172,16 +173,31 @@ const TC_EASE = [0.22, 1, 0.36, 1];
 // your open tasks from a meeting as cards. Marking one done strikes it, then the card folds away and a quiet line takes its
 // place for a few seconds ("Done: … Undo"); after that it's simply done. Desktop recap and the phone's meeting row share this
 export function YourTasks({ tasks, w, i0 = 0, className }) {
-  useSt(); const [gone, setGone] = useState([]);
+  useSt(); const [gone, setGone] = useState([]), [top, setTop] = useState(null);
   useEffect(() => { if (!gone.length) return; const id = setTimeout(() => setGone([]), 6000); return () => clearTimeout(id); }, [gone]);
   const open = tasks.filter((t) => !isDone(t)), undo = tasks.filter((t) => gone.includes(t.k) && isDone(t));
+  // more than one: a stack. The front card is whole; the rest peek out under it as edges (tap one to bring it forward).
+  // Done on the front card lifts it away and the next comes forward; done on the last folds the stack away
+  const front = open.find((t) => t.k === top) || open[0], rest = open.filter((t) => t !== front), edges = rest.slice(0, 2);
   return (
     <section className={className}>
       <AnimatePresence initial={false}>
-        {open.map((t, j) => (
-          <motion.div key={t.k} className="mg-tc-w" exit={{ opacity: 0, height: 0, transition: { opacity: { duration: 0.24, delay: 0.16 }, height: { duration: 0.42, delay: 0.22, ease: TC_EASE } } }}>
-            <TaskCard t={t} w={w} i={i0 + j} onDone={() => setGone((g) => [...g, t.k])} />
-          </motion.div>))}
+        {front && (
+          <motion.div key="stack" className="mg-tc-w" exit={{ opacity: 0, height: 0, transition: { opacity: { duration: 0.24, delay: 0.16 }, height: { duration: 0.42, delay: 0.22, ease: TC_EASE } } }}>
+            <div className="mg-tc-stack" style={{ "--n": edges.length }}>
+              <AnimatePresence mode="popLayout" initial={false}>
+                <motion.div key={front.k} className="mg-tc-front" initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -10, scale: 0.98, transition: { duration: 0.26, delay: 0.14 } }} transition={{ duration: 0.42, delay: 0.1, ease: TC_EASE }}>
+                  <TaskCard t={front} w={w} i={i0} onDone={() => setGone((g) => [...g, front.k])} />
+                </motion.div>
+              </AnimatePresence>
+              <AnimatePresence initial={false}>
+                {edges.map((t, d) => (
+                  <motion.button type="button" key={`e${d}`} className="mg-tc-edge" style={{ "--d": d + 1 }} aria-label={`Show the next task: ${t.t}`} title={t.t}
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: TC_EASE }} onClick={() => setTop(rest[0].k)} />))}
+              </AnimatePresence>
+            </div>
+          </motion.div>)}
         {undo.map((t) => (
           <motion.div key={`u${t.k}`} className="mg-tc-undo" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.42, delay: 0.22, ease: TC_EASE }}>
             <div><span>Done: {t.t}</span><button type="button" className="link" onClick={() => { toggleTask(t); setGone((g) => g.filter((k) => k !== t.k)); }}>Undo</button></div>
@@ -592,8 +608,8 @@ function Ev({ e, c, view, i, gone }) {
       <span className="mg-ev-h"><b>{e.m.t}</b>{view === "day" && <span>{hm(e.m.at)}–{hm(e.m.at + e.m.dur)}</span>}</span> {/* in a week the hour line says when; only Day spells it out */}
       {/* your task from this meeting, where the faces were: what to take care of before (or because of) it */}
       {/* a day has room for the task itself (cut off if long, whole on hover); a week says how many */}
-      {task && (view === "day" ? <span className="mg-ev-task" title={mine.map((t) => t.t).join(" · ")}><em>{task.t}{mine.length > 1 ? ` +${mine.length - 1}` : ""}</em></span>
-        : <span className="mg-ev-n">{mine.length} task{mine.length > 1 ? "s" : ""}</span>)}
+      {task && (view === "day" ? <span className="mg-ev-task" title={mine.map((t) => t.t).join(" · ")}><em>{mine.length > 1 ? `${mine.length} tasks needed` : task.t}</em></span>
+        : <span className="mg-ev-n">{mine.length > 1 ? `${mine.length} tasks needed` : "1 task"}</span>)}
     </button>);
 }
 function Grid({ c, days }) {

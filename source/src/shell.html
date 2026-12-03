@@ -8560,5 +8560,10 @@ html.is-mobile .fm-in { padding-top: env(safe-area-inset-top, 0px); box-sizing: 
 .mg-tc-undo > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 0 14px; }
 .mg-tc-undo span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; line-height: 20px; color: #545454; }
 .mg-tc-undo .link { flex: none; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
+/* more than one task: a stack. The edges of the cards behind peek out 10px each under the front card, narrower each time */
+.mg-tc-stack { position: relative; padding-bottom: calc(var(--n, 0) * 10px); transition: padding-bottom .42s cubic-bezier(.22,1,.36,1); }
+.mg-tc-front { position: relative; z-index: 3; }
+.mg-tc-edge { position: absolute; left: calc(var(--d) * 14px); right: calc(var(--d) * 14px); bottom: calc((var(--n) - var(--d)) * 10px); height: 26px; z-index: calc(3 - var(--d)); border: 0; padding: 0; border-radius: 0 0 8px 8px; background: color-mix(in srgb, #d9d6d2 calc(100% - (var(--d) - 1) * 45%), var(--paper)); box-shadow: inset 0 -0.5px 0 rgba(9,53,85,.06); cursor: pointer; transition: background-color .2s; }
+.mg-tc-edge:hover { background: #cfcbc6; }
 </style>
 <div id="root"></div>
