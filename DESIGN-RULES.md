@@ -44,6 +44,9 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - **A call is one action or Not now.** Opened, a call shows two buttons above the ask bar: the one action (navy) and Not now. Nothing else (no second option, no Not now up top). Not now is a snooze, never a dismissal: it says when the call comes back (two hours) and what brings it back sooner ("or sooner if Outbound drops under 20% of pace"), with Undo.
 - **Room to scroll.** The last thing on a page scrolls well clear of the floating North button.
 - **Secondary text earns its place.** Before adding a smaller line under or beside something, combine it into the line above or cut it. A small line that repeats a name, a count or a status already on screen ("Today · Lisa" under "Lisa needs your OK", "Step 5 of 6" under the step itself, "4 moving" over the list of four) makes the screen crowded and disjointed. Details are added with intention, never to fill.
+- **See it before you OK it.** A card never offers to approve something you haven't seen. Its move opens the thing at the exact spot you're asked about ("Watch the quote" opens the video with the quote first), and the OK sits there, at the foot of the file, with Not now beside it.
+- **No grey text moves.** Grey reads as disabled. A move is a navy button or navy text; if it isn't worth navy, cut it (Open, Steps, Ask about it go: tapping the card already opens it, and the ask bar is always there).
+- **What needs you comes first** in a list, above everything else in it.
 - **One move per card.** If tapping the card opens it, there's no "Open" beside its move.
 - **One inset per card.** The picture and the words sit the same distance from the paper's edge.
 - **Previews are pictures.** Desktop art shrunk into a phone preview drops its small labels; nothing renders under 9px.

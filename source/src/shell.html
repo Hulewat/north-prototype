@@ -7867,6 +7867,21 @@ button.mmt-row:active { opacity: .6; }
 .mx .mwk-tabs button { padding: 0 11px !important; }
 /* the list/grid toggle sits on the heading's line */
 .mx .mwk-hv { align-items: center !important; }
+/* ---- round 13 (Dec 3): you can't OK what you haven't seen. The card's move opens the file at the thing you're asked about
+   (the quote, in its words, first), and the OK sits at the foot of the file with Not now beside it. No grey text moves:
+   grey reads as disabled */
+.fm-ask { margin: 4px 0 28px; }
+.fm-ask h4 { margin: 0 0 6px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--grey); }
+.fm-ask blockquote { margin: 0; font-size: 19px; line-height: 27px; font-weight: 500; color: var(--navy); text-wrap: pretty; }
+.fm-b.has-ok { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 110px) !important; }
+.fm-ok { position: absolute; z-index: 6; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 20px); display: flex; gap: 10px; }
+.fm-ok::before { content: ""; position: absolute; z-index: -1; left: -20px; right: -20px; top: -24px; bottom: -40px; background: linear-gradient(180deg, rgba(254,251,249,0), var(--paper) 24px); pointer-events: none; }
+.fm-ok button { height: 44px; border: 0; border-radius: 6px; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.fm-ok-go { flex: 1; background: var(--navy); color: #fff; }
+.fm-ok-later { flex: none; padding: 0 22px; background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; color: var(--navy); }
+.mx .nmc-dcard-f button.is-quiet { color: var(--navy) !important; font-weight: 500 !important; }
+.mx .mwk-m > .mwk-rmove:first-child { padding-left: 0 !important; } /* the move starts where the words do */
+.nmc-toast, .mx-toast { border-radius: 8px !important; } /* no pills: a toast is a small card, not a capsule */
 /* Seth: dividers run the full width of the screen, edge to edge, never stopping at the words */
 .mx .mwk-r + .mwk-r::before { left: -20px !important; right: -20px !important; }
 html.is-mobile .doc-kv { width: calc(100% + 40px) !important; max-width: none !important; margin-left: -20px !important; margin-right: -20px !important; }

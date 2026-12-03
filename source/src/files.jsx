@@ -345,7 +345,7 @@ const ICON = { Deck: "M3 3.5h10v7H3zM8 10.5v2M5.5 12.5h5", Report: "M4.5 2.5h5l2
 export const openFile = (k) => { window.__northOpenFile = k; dispatchEvent(new CustomEvent("north:open-file", { detail: { k } })); };
 // a file opens where you are: inside a conversation it slides in beside it and pushes the talk to the left (the host is the
 // nearest [data-dochost]); anywhere else it grows from its card into the middle of the screen. Either one can go full view.
-export const showFile = (k, el, opt = {}) => { const r = el && el.getBoundingClientRect(); dispatchEvent(new CustomEvent("north:file", { detail: { k, min: opt.min, full: !!opt.full, host: opt.host || (el && el.closest("[data-dochost]")), from: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null } })); };
+export const showFile = (k, el, opt = {}) => { const r = el && el.getBoundingClientRect(); dispatchEvent(new CustomEvent("north:file", { detail: { k, min: opt.min, ask: opt.ask || null, full: !!opt.full, host: opt.host || (el && el.closest("[data-dochost]")), from: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null } })); };
 // a paper surface sitting in a tray (the Practice card): what it is on the paper, where it stands on the tray below
 export function FileCard({ f, onOpen }) {
   const src = FILE_OF(f.k) || {}, st = src.st && src.st !== "Sample deal" ? src.st : src.when ? `Updated ${src.when.toLowerCase() === "today" ? "today" : src.when}` : null;
@@ -549,7 +549,13 @@ function SideDoc({ f, from, host, by, onClose, full0, back, onBack, min }) {
       {!full && <div className="sdoc-grip" role="separator" aria-orientation="vertical" aria-label="Drag to change the file’s width" aria-valuenow={Math.round(frac * 100)} tabIndex={0} onPointerDown={grab} onKeyDown={nudge} onDoubleClick={() => { setFrac(0.58); try { localStorage.removeItem("north:doc-frac"); } catch {} }}><i /></div>}
     </motion.div>, host);
 }
-export function FileModal({ f, from, onClose, by, startFull, min }) {
+// the OK, where the thing being OK'd is: two buttons at the foot of the file, the OK (navy) or Not now (it stays yours to do)
+function AskOk({ ask, k, onClose }) {
+  const ok = () => { dispatchEvent(new CustomEvent("north:file-ok", { detail: { k } })); onClose(); };
+  return <motion.div className="fm-ok" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.45, duration: 0.3, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+    <button type="button" className="fm-ok-go" onClick={ok}>{ask.l}</button><button type="button" className="fm-ok-later" onClick={onClose}>Not now</button></motion.div>;
+}
+export function FileModal({ f, from, onClose, by, startFull, min, ask }) {
   const [at, setAt] = useState(0), [full, setFull] = useState(!!startFull), // the expand button opens it full screen straight away
     [cm, setCm] = useState(null);
   const [, setV] = useState(0); useDocCtl(f, { at, setAt, setFull, setCm, close: onClose, bump: () => setV((v) => v + 1) });
@@ -568,7 +574,9 @@ export function FileModal({ f, from, onClose, by, startFull, min }) {
         {/* laid out at its full size from the first frame, so the box uncovers it as it grows (no empty card, no reflow) */}
         <motion.div className="fm-in" style={{ width: to.width, height: to.height }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08, delay: 0.28 } }}>
           <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} />
-          <div className={`fm-b${doc && doc.slides ? " is-deck" : ""}`}><Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? <DeckView deck={doc} at={at} setAt={setAt} /> : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>
+          {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
+          {ask && <AskOk ask={ask} k={f.k} onClose={onClose} />}
+          <div className={`fm-b${doc && doc.slides ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <section className="fm-ask"><h4>{ask.head}</h4><blockquote>{ask.quote}</blockquote></section>}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? <DeckView deck={doc} at={at} setAt={setAt} /> : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>
         </motion.div>
       </motion.div>
     </>
@@ -584,7 +592,7 @@ export function FileHost({ names }) {
   const back = () => setO((c) => { if (!c || !c.back) return c; const f = FILE_OF(c.back); return { ...c, f: { ...f, n: f.slides ? f.slides.length : null }, back: null }; });
   useEffect(() => { const h = (e) => { const f = FILE_OF(e.detail.k); if (!f) return; const host = e.detail.host || null;
       setO((c) => { const same = c && host && c.host === host;
-        return { f: { ...f, n: f.slides ? f.slides.length : null }, min: e.detail.min, from: e.detail.from, host, full: same ? c.full : !!e.detail.full, t: same ? c.t : Date.now(), back: same && c.f.k !== f.k ? c.f.k : null }; }); };
+        return { f: { ...f, n: f.slides ? f.slides.length : null }, min: e.detail.min, ask: e.detail.ask || null, from: e.detail.from, host, full: same ? c.full : !!e.detail.full, t: same ? c.t : Date.now(), back: same && c.f.k !== f.k ? c.f.k : null }; }); };
     addEventListener("north:file", h); return () => removeEventListener("north:file", h); }, []);
   // a conversation moving on (another thread, no account) folds its account away; a file someone opened stays
   useEffect(() => { const h = (e) => setO((c) => (c && c.host === e.detail.host && (!e.detail.onlyRoom || c.f.room) ? null : c)); addEventListener("north:file-close", h); return () => removeEventListener("north:file-close", h); }, []);
@@ -593,6 +601,6 @@ export function FileHost({ names }) {
   if (typeof document === "undefined") return null;
   return <>
     <AnimatePresence>{o && o.host && <SideDoc key={o.t} f={o.f} from={o.from} host={o.host} full0={o.full} min={o.min} by={names(o.f.by)} onClose={close} back={o.back} onBack={back} />}</AnimatePresence>
-    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} from={o.from} min={o.min} startFull={o.full} by={names(o.f.by)} onClose={() => setO(null)} />}</AnimatePresence>, document.body)}
+    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} from={o.from} min={o.min} ask={o.ask} startFull={o.full} by={names(o.f.by)} onClose={() => setO(null)} />}</AnimatePresence>, document.body)}
   </>;
 }
