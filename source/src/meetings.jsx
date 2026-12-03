@@ -10,6 +10,8 @@ import { Av, agentJobs, choose, unchoose, moveOf, useGoals, NeedsYou } from "./g
 import { AGENTS, RowHover, SelIn } from "./agents.jsx";
 import { showFile, momentOf, TranscriptView, FILE_OF } from "./files.jsx";
 import { onIntent } from "./voice-intents.js";
+import { getWho } from "./seat.js";
+const ME = () => getWho(); // "you" in a meeting is whoever's seat North is viewed from (Beyonce is "seth")
 
 const WHO_N = { seth: "You", paul: "Paul", heather: "Heather", jordan: "Jordan", caleb: "Caleb", sam: "Sam", lisa: "Lisa" };
 const nm = (k) => (AGENTS[k] ? AGENTS[k].n : WHO_N[k] || k);
@@ -153,13 +155,13 @@ export const useSt = () => { const [, f] = useState(0); useEffect(() => { const 
 // Deciding it on either page decides it on both
 const LINK = { "s9-sign": "hire", "r4-yes": "bline", "s9-rank": "orin-prop", "s9-qbr": "calvin-smb", "m10-ns": "marco-ns" };
 const G = { own: {}, gone: {} }; // the goal store, as last read
-export const isDone = (t) => (LINK[t.k] && t.who === "seth" ? !!G.own[LINK[t.k]] : t.k in st.done ? st.done[t.k] : !!t.done);
+export const isDone = (t) => (LINK[t.k] && t.who === "seth" && ME() === "seth" ? !!G.own[LINK[t.k]] : t.k in st.done ? st.done[t.k] : !!t.done);
 const tasksOf = (w) => [...(w.confirm || []).filter((t) => G.own[LINK[t.k]]), ...w.tasks];
 const lateOf = (m) => m.weeks[0] && tasksOf(m.weeks[0]).filter((t) => t.late && !isDone(t)).length;
 
 // every task is a box: tick it when it's done (an agent's ticks itself when the agent finishes)
 function Mark({ t, done }) {
-  const linked = LINK[t.k] && t.who === "seth";
+  const linked = LINK[t.k] && t.who === "seth" && ME() === "seth";
   const tick = (e) => { e.stopPropagation(); if (linked) { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); };
   return <button type="button" className={`mg-cb${done ? " is-on" : ""}`} role="checkbox" aria-checked={done} aria-label={t.t} onClick={tick}>
     <motion.svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -168,7 +170,7 @@ function Mark({ t, done }) {
 // your task, as one of our cards: who asked you and when, the task as its headline, their words, and the footer's two moves
 // (done; hear it where it was said). Ticked, it says so and lets you take it back
 // tick a task, or take the tick back (a task tied to a goal's move makes that move, or undoes it)
-function toggleTask(t) { const done = isDone(t); if (LINK[t.k] && t.who === "seth") { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); }
+function toggleTask(t) { const done = isDone(t); if (LINK[t.k] && t.who === "seth" && ME() === "seth") { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); }
 const TC_EASE = [0.22, 1, 0.36, 1];
 // your open tasks from a meeting as cards. Marking one done strikes it, then the card folds away and a quiet line takes its
 // place for a few seconds ("Done: … Undo"); after that it's simply done. Desktop recap and the phone's meeting row share this
@@ -187,7 +189,7 @@ export function YourTasks({ tasks, w, i0 = 0, className }) {
             <div className="mg-tc-stack" style={{ "--n": edges.length }}>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.div key={front.k} className="mg-tc-front" initial={{ opacity: 0, y: 10, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -10, scale: 0.98, transition: { duration: 0.26, delay: 0.14 } }} transition={{ duration: 0.42, delay: 0.1, ease: TC_EASE }}>
+                  exit={{ opacity: 0, y: -10, scale: 0.98, transition: { duration: 0.18, delay: 0.12 } }} transition={{ duration: 0.42, delay: 0.3, ease: TC_EASE }}>
                   <TaskCard t={front} w={w} i={i0} onDone={() => setGone((g) => [...g, front.k])} />
                 </motion.div>
               </AnimatePresence>
@@ -213,7 +215,7 @@ export function TaskCard({ t, w, i, onDone }) {
     <div className={`card mg-tc${done ? " is-done" : ""}`} style={{ "--i": i }}>
       <div className="surface mg-tc-s">
         <div className="mg-tc-top">
-          {from ? <Av k={from} size={22} /> : <Av k="seth" size={22} />}
+          {from ? <Av k={from} size={22} /> : <Av k={ME()} size={22} />}
           <span>{from ? `${who} asked you` : "You said you would"}</span>
           <em className={t.late && !done ? "is-late" : ""}>{done ? "Done" : t.late ? "Late" : `Due ${t.due}`}</em>
         </div>
@@ -324,7 +326,7 @@ export function Dd({ label, cls = "", menu, long, right }) {
 function Recap({ m, wk, next, inCard }) {
   useSt(); Object.assign(G, useGoals());
   const [wid, setW] = useState(wk || m.weeks[0].id), w = m.weeks.find((x) => x.id === wid) || m.weeks[0];
-  const tasks = tasksOf(w), mine = tasks.filter((t) => t.who === "seth"), rest = tasks.filter((t) => t.who !== "seth");
+  const tasks = tasksOf(w), mine = tasks.filter((t) => t.who === ME()), rest = tasks.filter((t) => t.who !== ME());
   // one of three things opens under the title at a time; Esc or a click anywhere else closes it
   const tx = st.tx && st.tx.w === w.id ? st.tx : null, setTx = (x) => set({ tx: x && { ...x, w: w.id } });
   const keep = useRef(0), artR = useRef(null), seenTx = useRef(false);
@@ -596,7 +598,7 @@ function WkSwitch({ c }) {
 // what a meeting left on you: your open task from its latest recap, shown on that meeting from the week it was raised until done
 const raisedOn = (w) => { const m = (w.d || "").match(/(\w+) (\d+)$/); return m ? new Date(2026, ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].indexOf(m[1].slice(0, 3)), +m[2]) : null; };
 function yourTasks(e, all) { const w = e.m.weeks[0]; if (!w) return []; const at = raisedOn(w); if (at && e.d < at) return [];
-  return [...(w.confirm || []), ...(w.tasks || [])].filter((x) => x.who === "seth" && (all || !isDone(x))); }
+  return [...(w.confirm || []), ...(w.tasks || [])].filter((x) => x.who === ME() && (all || !isDone(x))); }
 
 // ---- the card. A meeting is its colour as a soft fill, rounded like everything here; nothing ruled down its side
 function Ev({ e, c, view, i, gone }) {
@@ -780,8 +782,9 @@ export const dayAgenda = (offset = 0) => { const d = new Date(TODAY.getFullYear(
 export const NOW_MIN = NOW.getHours() * 60 + NOW.getMinutes();
 // Your Day's title: the day in two counts, what needs you and today's meetings ("Your Day: 5 tasks and 1 meeting"). n is the
 // count of what needs you (null when the seat has no such list)
-export function dayBrief(n) {
-  const c = (k, one) => (k === 0 ? `no ${one}s` : `${k} ${one}${k === 1 ? "" : "s"}`);
-  const m = c(dayAgenda(0).items.length, "meeting");
-  return n == null ? `Your Day: ${m}` : `Your Day: ${c(n, "task")} and ${m}`;
-}
+// your open tasks from meetings that aren't already one of the calls in "waiting on you" (those count there)
+// only today's meetings: the title counts what this page shows, so a task from another day never leaves a number with nothing under it
+const meetingTasksLeft = () => dayAgenda(0).items.reduce((a, e) => a + e.mine.filter((t) => !LINK[t.k] && !isDone(t)).length, 0);
+export function dayBrief(n) { const c = (k, one) => (k === 0 ? `no ${one}s` : `${k} ${one}${k === 1 ? "" : "s"}`);
+  const m = c(dayAgenda(0).items.length, "meeting"), extra = meetingTasksLeft();
+  return n == null && !extra ? `Your Day: ${m}` : `Your Day: ${c((n || 0) + extra, "task")} and ${m}`; }

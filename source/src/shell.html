@@ -2822,7 +2822,7 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 
 /* the K bubble opening into the dock (or full screen): its navy gives way to the surface in the first beat of the morph, not over
    a third of a second, which left a blue-grey slab over the page while it travelled */
-.chat-shell.is-full { transition: background-color .12s ease-out, border-color .12s ease-out, box-shadow .35s; }
+.chat-shell.is-full { transition: border-color .12s ease-out, box-shadow .35s; } /* its paper is there the moment it starts growing: the page never shows through mid-grow (the dock's blur drops at the same instant) */
 /* full screen arriving: the sheet is solid at once; its header, your chats and the middle lift in just after it, in that order */
 @keyframes chSheetIn { from { opacity: 0; transform: translateY(6px); } }
 .chat-shell.is-forming :is(.chat-head, .chs-col, .chat-list, .chat-compose) { animation: chSheetIn .4s cubic-bezier(.22,1,.36,1) backwards; }

@@ -32,7 +32,7 @@ import { ARR, ARR_START, MOVES, MOVE_C, arrData, OCT_TARGET } from "./arr-data.j
 import { ActionsCtx, PinIcon, AskChartIcon, PinButton, AskButton, canon, isStaple, tileOf } from "./actions.jsx";
 import { MetricPage } from "./metric.jsx";
 import { Department, FilesPage } from "./dept.jsx";
-import { MeetingsPage, dayAgenda, dayBrief } from "./meetings.jsx";
+import { MeetingsPage, dayAgenda, dayBrief, useSt as useMeetingSt } from "./meetings.jsx";
 import { MotionCtx, TipBody, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 
 const REDUCED = prefersReduced();
@@ -1992,6 +1992,7 @@ function App() {
   // the day's title: North's one-line read of it, the way a chief of staff would brief you. What needs you, as a count (it's
   // already the short list, so it stays small), and your meetings as time, not a count: when you're next free
   const goalSt = useGoalStore();
+  useMeetingSt(); // a task marked done in a meeting drops the title count in the same beat
   const dayLine = dayBrief(who === "seth" ? needsCount(goalSt) : null);
   // the day's header (the living texture, the greeting, the ask, and what needs you with what's in progress), built once:
   // Your Day carries it. A goal named in it opens on the Dashboard, where the goals are
