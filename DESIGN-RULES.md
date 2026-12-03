@@ -66,6 +66,7 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - **Dividers run full width.** On the phone a hairline between rows goes edge to edge of the screen (or of the card it's in), never stopping where the words start.
 - **Texture.** Every card's tray has North's grain (`--noise` soft-light over `--well`), as desktop's cards do.
 - **Sheets** have no grabber: a full-size × in the top-left circle closes them (a swipe down on the header still works).
+- **A deck on the phone is a stream of slides.** As Google Slides, PowerPoint and Pitch show one: every slide full width on North's tray, numbered under its corner, scrolled top to bottom; slides not drafted yet sit back. Never desktop's presenter (one small slide in a grey stage with a strip of unreadable thumbnails).
 - **Cards are overviews.** A card says enough to act; tapping it opens the whole thing (what was said, the work being done on it, what's been added, the moves).
 - **Built for the phone, never squeezed.** A phone screen is designed for the phone (big page title, plain lists on hairlines, 16px body, full-width lines), not a desktop component shrunk to fit. If a desktop part needs side columns, chips or hover, the phone gets its own version.
 - **Sheets are a phone's sheets.** The page behind steps back the way it does for the menu (smaller, softly blurred, corners rounding) under the menu's light glass scrim. The sheet: grabber, × in the top-left circle, a centred title, items as tiles, swipe down to close.

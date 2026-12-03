@@ -7939,6 +7939,14 @@ button.mmt-row:active { opacity: .6; }
 .mjobp { display: flex; flex-direction: column; gap: 20px; padding-top: 4px; }
 .mjobp-t { margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; color: var(--navy); letter-spacing: -.01em; }
 .mgrow-in { display: flex; flex-direction: column; gap: 20px; }
+/* a deck on the phone: one stream of slides, each on North's tray (no white box with an edge), its number under the corner,
+   24px between slides; what isn't drafted yet sits back */
+.mdv { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 24px; }
+.mdv-s { display: flex; flex-direction: column; gap: 8px; }
+.mdv-f { padding: 1px; border-radius: 9px; background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; }
+.mdv-f .sd-fit { border: 0 !important; border-radius: 8px; }
+.mdv-n { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--grey); font-variant-numeric: tabular-nums; }
+.mdv-s.is-pending .mdv-f { opacity: .55; }
 .mgrow .mneed-go { margin-bottom: 10px; }
 .mjobp-mark { cursor: default; display: grid !important; }
 .mjobp-mark > .wk-task { display: grid !important; place-items: center; width: 100%; height: 100%; }

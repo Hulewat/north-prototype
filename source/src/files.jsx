@@ -326,6 +326,14 @@ export function DeckView({ deck, at, setAt, rev = {} }) {
     </div>
   );
 }
+// ---- a deck on the phone: the slides as one stream you scroll (Google Slides' and PowerPoint's phone view), each full width on
+// North's tray, numbered under its corner. What isn't drafted yet sits back (the slide says why), so the stream reads like the deck
+// it will be. No presenter stage and no strip of thumbnails too small to read
+const UNDRAFTED = /not drafted|drafting this|waiting on/i;
+export function DeckStream({ deck }) {
+  return <ol className="mdv">{deck.slides.map((x, i) => <li key={x.k} className={`mdv-s${UNDRAFTED.test(x.sub || "") ? " is-pending" : ""}`}>
+    <div className="mdv-f"><Fit><Slide s={x} fk={deck.k} /></Fit></div><span className="mdv-n">{i + 1}</span></li>)}</ol>;
+}
 export function DocView({ doc }) {
   const room = doc.deal && ROOMS[doc.deal];
   // the file leads with what's in it. Who's done what and what's next sits at the end, as "Before it goes": the steps
@@ -373,7 +381,7 @@ function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, 
       {phone && <button type="button" className="fm-mback" aria-label={bf ? `Back to ${bf.t}` : "Back"} onClick={bf ? onBack : onClose}><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--navy)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>}
       {/* an account needs no "who · kind · status" line over its name; the panel under it says what it is. Opened from
           inside another file, the eyebrow starts with the way back to it */}
-      <div><p className="fm-eye">{bf && <><button type="button" className="fm-back" onClick={onBack}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg>{bf.t}</button><i className="fm-sep" aria-hidden="true" /></>}{f.kind === "Account" ? "Account" : <>{by}{f.kind ? ` · ${f.kind}` : ""}{f.n ? ` · ${f.n} slides` : ""}{f.st ? ` · ${f.st}` : ""}</>}</p><h2>{f.t}</h2>
+      <div><p className="fm-eye">{bf && <><button type="button" className="fm-back" onClick={onBack}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg>{bf.t}</button><i className="fm-sep" aria-hidden="true" /></>}{f.kind === "Account" ? "Account" : <>{by}{f.kind ? ` · ${f.kind}` : ""}{f.n && !(f.st && /slides/.test(f.st)) ? ` · ${f.n} slides` : ""}{f.st ? ` · ${f.st}` : ""}</>}</p><h2>{f.t}</h2>
         {/* an account says who they are in one line under its name */}
         {f.room && ROOMS[f.room] && (() => { const d = ROOMS[f.room].deal; return <p className="fm-sub">${d.arr}K · {d.agents} agents in {d.city} · {d.champ[0]}, {d.champ[1]}</p>; })()}</div>
       <div className="fm-act">
@@ -577,7 +585,7 @@ export function FileModal({ f, from, onClose, by, startFull, min, ask }) {
           <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} />
           {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
           {ask && <AskOk ask={ask} k={f.k} onClose={onClose} />}
-          <div className={`fm-b${doc && doc.slides ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <section className="fm-ask"><h4>{ask.head}</h4><blockquote>{ask.quote}</blockquote></section>}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? <DeckView deck={doc} at={at} setAt={setAt} /> : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>
+          <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <section className="fm-ask"><h4>{ask.head}</h4><blockquote>{ask.quote}</blockquote></section>}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>
         </motion.div>
       </motion.div>
     </>
