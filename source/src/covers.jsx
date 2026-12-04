@@ -1,4 +1,6 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { TipBody } from "./visuals.jsx";
 import { motion, AnimatePresence } from "motion/react";
 import { C, lerp } from "./lib.js";
 import { showFile } from "./files.jsx";
@@ -27,7 +29,7 @@ function Flag({ x, top, base, lab, ask = "K to ask", dot }) { const fw = Math.ce
     <motion.g initial={false} animate={{ x: side }} transition={FT}><rect y={top} width={fw} height="22" fill={NV} />
       <text x="7.5" y={top + 15} fontSize="12" fontWeight="500" fill={PP}>{lab}{ask && <tspan dx="10" fillOpacity=".62">{ask}</tspan>}</text></motion.g></motion.g>; }
 // what isn't hovered steps back while something is
-const Dim = ({ on, children }) => <g style={{ opacity: on ? 0.32 : 1, transition: "opacity .18s" }}>{children}</g>;
+const Dim = ({ on, children }) => <g style={{ opacity: on ? 0.45 : 1, transition: "opacity .25s" }}>{children}</g>; // Company Health's step back
 
 function useClock(live) {
   const [t, setT] = useState(0), base = useRef(0);
@@ -60,7 +62,7 @@ function Dial({ t, h, slides }) {
   for (let k = 0; k < N; k++) { const f = k / N, a = -Math.PI / 2 + f * Math.PI * 2, s = segs.findIndex(([a0, a1]) => f >= a0 && f < a1);
     const on = s >= 0 && f <= sweep, len = 30, grow = h != null && s === h ? 8 : 0, x1 = cx + Math.cos(a) * (R + grow), y1 = cy + Math.sin(a) * (R + grow), x2 = cx + Math.cos(a) * (R - len), y2 = cy + Math.sin(a) * (R - len);
     out.push(<line key={`w${k}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={LN} strokeWidth="5" strokeLinecap="round" />);
-    if (on) out.push(<line key={`f${k}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={h != null && s === h ? NV : s % 2 ? mix(PU, "#ffffff", 0.35) : PU} strokeWidth="4" strokeLinecap="round" style={{ opacity: h != null && s !== h ? 0.3 : 1, transition: "opacity .18s" }} />); }
+    if (on) out.push(<line key={`f${k}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={s % 2 ? mix(PU, "#ffffff", 0.35) : PU} strokeWidth="4" strokeLinecap="round" style={{ opacity: h != null && s !== h ? 0.3 : 1, transition: "opacity .18s" }} />); }
   for (let k = 0; k < 60; k++) { const a = (k / 60) * Math.PI * 2, r = R + 12; out.push(<line key={`m${k}`} x1={cx + Math.cos(a) * r} y1={cy + Math.sin(a) * r} x2={cx + Math.cos(a) * (r + (k % 5 ? 4 : 9))} y2={cy + Math.sin(a) * (r + (k % 5 ? 4 : 9))} stroke={AX} strokeWidth="1" />); }
   // hovered: the centre says which slide that run is and how long you're on it; click goes to it
   if (h != null) { const [a0, a1] = segs[h], m = Math.max(1, Math.round((a1 - a0) * 12)), sl = slides && slides[h];
@@ -79,11 +81,10 @@ function Morning({ t, h }) {
   const S = MORN.S, hh = ay - top - 8, parts = [];
   S.forEach(([a, b, l, you], i) => { const out = []; parts.push(<Dim key={`d${i}`} on={h != null && h !== i}>{out}</Dim>); const xa = X(a) + 6, xb = X(b) - 6, n = Math.max(2, Math.round((xb - xa) / 8)), live = t ? 0.7 + 0.3 * Math.sin(t * 3 - i) : 1;
     for (let k = 0; k < n; k++) { const x = xa + k * ((xb - xa - 5) / (n - 1)), fh = you ? hh : hh * (t ? 0.8 + 0.2 * live : 1);
-      out.push(<g key={`s${i}-${k}`}><Well x={x} y={top} w={5} h={hh} /><Fill x={x} y={top + hh - fh} w={5} h={fh} c={h === i ? NV : you ? PU : "#cfc6ee"} /></g>); }
+      out.push(<g key={`s${i}-${k}`}><Well x={x} y={top} w={5} h={hh} /><Fill x={x} y={top + hh - fh} w={5} h={fh} c={you ? PU : "#cfc6ee"} /></g>); }
     out.push(<Sm key={`t${i}`} x={xa} y={top - 10} fill={you ? PU : NV} w={you ? 600 : 500}>{l}</Sm>); });
   out.push(...parts);
   // hovered: that session's ticks go navy (the chat's hovered bar), the rest step back, and the flag stands on its first tick
-  if (h != null) { const [a, b, , , what] = S[h]; out.push(<Flag key="hv" x={X(a) + 6 + 2.5} top={top - 62} base={ay} lab={`${hm(a)}–${hm(b)} · ${what}`} />); }
   return <g>{out}</g>;
 }
 // a deck: nine slides as nine runs of ticks; six drafted (purple running to salmon), slide 7 filling now, two empty
@@ -93,11 +94,8 @@ function Slides({ t, n = 9, done = 6, h, slides }) {
   for (let s = 0; s < n; s++) { const bx = x0 + s * sp, hh = base - top, out = []; all.push(<Dim key={`d${s}`} on={h != null && h !== s}>{out}</Dim>);
     for (let k = 0; k < per; k++) { const x = bx + k * (tw + gap);
       const f = s < done ? 1 : s === done ? (t ? Math.min(1, (t * 0.45 + (per - k) * 0.08) % 1.3) : Math.max(0, 0.62 - k * 0.09)) : 0;
-      out.push(<g key={`${s}-${k}`}><Well x={x} y={top} w={tw} h={hh} />{f > 0 && <Fill x={x} y={base - hh * f} w={tw} h={hh * f} c={h === s ? NV : s === done ? "#9a86d8" : mix(PU, CO, ((s * per + k) / (done * per)) * 0.45)} />}</g>); }
+      out.push(<g key={`${s}-${k}`}><Well x={x} y={top} w={tw} h={hh} />{f > 0 && <Fill x={x} y={base - hh * f} w={tw} h={hh * f} c={s === done ? "#9a86d8" : mix(PU, CO, ((s * per + k) / (done * per)) * 0.45)} />}</g>); }
     out.push(<Sm key={`l${s}`} x={bx} y={base + 20} fill={s === done ? PU : AX} w={s === done ? 600 : 500}>{s === done ? "7 · Paul’s on it" : String(s + 1)}</Sm>); }
-  // hovered: which slide that run is, and where it stands; click goes to it
-  if (h != null) { const sl = slides && slides[h], tt = sl ? (sl.t.length > 24 ? sl.t.slice(0, 23) + "…" : sl.t) : `Slide ${h + 1}`;
-    all.push(<Flag key="hv" x={x0 + h * sp + tw / 2} top={top - 40} base={base} lab={`${h + 1} · ${tt}`} ask={h < done ? "Go ›" : h === done ? "Paul’s on it" : "Not drafted"} />); }
   return <g>{all}</g>;
 }
 // a video: its soundtrack as ticks, played in purple; a navy stem marks the 0:40 quote that needs your OK
@@ -139,8 +137,8 @@ function Hold({ t, h }) {
   out.push(<circle key="e" cx={x1} cy={Y(97.7)} r={5} fill={PP} stroke={NV} strokeWidth="1.6" />, <Big key="v" x={x1 + 18} y={Y(97.7) + 14} fill={PU} size={44}>97.7%</Big>, <Sm key="vl" x={x1 + 20} y={Y(97.7) + 34}>GRR in October</Sm>);
   ["May", "Jun", "Jul", "Aug", "Sep", "Oct"].forEach((m, i) => out.push(<Sm key={m} x={x0 + (i / 5) * (x1 - x0)} y={base + 20} anchor={i === 0 ? "start" : "middle"}>{m}</Sm>));
   out.push(<line key="ax" x1={x0} x2={x1} y1={base} y2={base} stroke={AX} strokeWidth="1" />);
-  // hovered: the month on North's chart flag, its point on the line marked; click asks North about it
-  if (h != null) out.push(<Flag key="hv" x={x0 + (h / 5) * (x1 - x0)} top={150} base={base} dot={Y(GRR[h])} lab={`${MON[h]} · ${GRR[h].toFixed(1)}% GRR`} />);
+  // hovered: its point on the line marked (the tip rises from it); click asks North about it
+  if (h != null) out.push(<circle key="hv" cx={x0 + (h / 5) * (x1 - x0)} cy={Y(GRR[h])} r={4.5} fill={PP} stroke={NV} strokeWidth="1.6" />);
   return <g>{out}</g>;
 }
 // the same art is the file's own front page: a deck's cover slide, the top of a doc or report, wherever it opens or is listed
@@ -153,24 +151,37 @@ export const hasCoverArt = (k) => !!BY_FILE[k];
 // there (a deck's runs go to that slide, when onGo is given) or asks North about it in a window over the page
 const ang = (x, y, cx, cy) => ((Math.atan2(x - cx, -(y - cy)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
 const LIVE = {
-  retplan: { hit: (x) => { const f = (x - HOLD_X0) / (HOLD_X1 - HOLD_X0); return f < -0.06 || f > 1.06 ? null : Math.max(0, Math.min(5, Math.round(f * 5))); },
+  retplan: { tip: (h) => ({ x: HOLD_X0 + (h / 5) * (HOLD_X1 - HOLD_X0), y: 190 + (1 - (GRR[h] - 96.6) / (98.2 - 96.6)) * (392 - 190) - 8, eyebrow: MON[h], title: `${GRR[h].toFixed(1)}% GRR` }), hit: (x) => { const f = (x - HOLD_X0) / (HOLD_X1 - HOLD_X0); return f < -0.06 || f > 1.06 ? null : Math.max(0, Math.min(5, Math.round(f * 5))); },
     ask: (h) => `About the Q4 retention plan, GRR in ${MON[h]} (${GRR[h].toFixed(1)}%): ` },
-  workshop: { hit: (x, y) => { if (y < 160 || y > 400) return null; const X = (v) => MORN.x0 + ((v - 9) / 3) * (MORN.x1 - MORN.x0), i = MORN.S.findIndex(([a, b]) => x >= X(a) && x <= X(b)); return i < 0 ? null : i; },
+  workshop: { tip: (h) => { const X = (v) => MORN.x0 + ((v - 9) / 3) * (MORN.x1 - MORN.x0), [a, b, , , what] = MORN.S[h]; return { x: (X(a) + X(b)) / 2, y: 200, eyebrow: `${hm(a)}–${hm(b)}`, title: what }; }, hit: (x, y) => { if (y < 160 || y > 400) return null; const X = (v) => MORN.x0 + ((v - 9) / 3) * (MORN.x1 - MORN.x0), i = MORN.S.findIndex(([a, b]) => x >= X(a) && x <= X(b)); return i < 0 ? null : i; },
     ask: (h) => `About the brokerage leaders workshop, the ${hm(MORN.S[h][0])} session (${MORN.S[h][4]}): ` },
-  boarddeck: { hit: (x, y) => { if (y < 140 || y > 420) return null; const s = Math.round((x - SLD.x0 - SLD.blk / 2) / SLD.sp); return s < 0 || s >= SLD.n || Math.abs(x - (SLD.x0 + s * SLD.sp + SLD.blk / 2)) > SLD.sp / 2 ? null : s; },
+  boarddeck: { tip: (h, slides) => ({ x: SLD.x0 + h * SLD.sp + SLD.blk / 2, y: 164, eyebrow: `Slide ${h + 1}`, title: (slides && slides[h] && slides[h].t) || `Slide ${h + 1}`, act: h < 6 ? "Click to go to it" : h === 6 ? "Paul’s drafting it" : "Not drafted yet" }), hit: (x, y) => { if (y < 140 || y > 420) return null; const s = Math.round((x - SLD.x0 - SLD.blk / 2) / SLD.sp); return s < 0 || s >= SLD.n || Math.abs(x - (SLD.x0 + s * SLD.sp + SLD.blk / 2)) > SLD.sp / 2 ? null : s; },
     go: true, ask: (h) => `About slide ${h + 1} of the board deck: ` },
   saastr: { hit: (x, y) => { const d = Math.hypot(x - DIAL.cx, y - DIAL.cy); if (d < DIAL.R - 40 || d > DIAL.R + 26) return null; const f = ang(x, y, DIAL.cx, DIAL.cy), i = DIAL.segs.findIndex(([a, b]) => f >= a && f < b + 0.01); return i < 0 ? null : i; },
     go: true, ask: (h) => `About slide ${h + 1} of your SaaStr talk: ` },
 };
 export const isLive = (k) => !!LIVE[k];
-export function CoverArt({ k, className, crop, frame, live, onGo, slides }) { const Art = BY_FILE[k], [h, setH] = useState(null); if (!Art) return null;
+export function CoverArt({ k, className, crop, frame, live, onGo, slides }) { const Art = BY_FILE[k], [h, setH] = useState(null), svgR = useRef(null); if (!Art) return null;
   const L = live && LIVE[k], vb = frame ? "-32.6 47 825.1 464.1" : crop ? `0 130 ${W} ${H - 130}` : `0 0 ${W} ${H}`, par = frame ? "xMidYMid meet" : "xMidYMax meet";
   if (!L) return <svg className={className} viewBox={vb} preserveAspectRatio={par} aria-hidden="true"><Art t={0} /></svg>;
   const move = (e) => { const sv = e.currentTarget, m = sv.getScreenCTM(); if (!m) return; const pt = sv.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
     const q = pt.matrixTransform(m.inverse()), i = L.hit(q.x, q.y); setH((o) => (o === i ? o : i)); };
   const click = (e) => { if (h == null) return; e.stopPropagation(); if (L.go && onGo) onGo(h); else dispatchEvent(new CustomEvent("north:compose", { detail: { text: L.ask(h), mode: "float" } })); };
-  return <svg className={`${className || ""} is-live`} viewBox={vb} preserveAspectRatio={par} role="img" onPointerMove={move} onPointerLeave={() => setH(null)} onClick={click}
-    style={{ cursor: h != null ? "pointer" : "default", pointerEvents: "auto" }}><rect x="-40" y="0" width={W + 80} height={H} fill="transparent" /><Art t={0} h={h} slides={slides} /></svg>; }
+  return <><svg ref={svgR} className={`${className || ""} is-live`} viewBox={vb} preserveAspectRatio={par} role="img" onPointerMove={move} onPointerLeave={() => setH(null)} onClick={click}
+    style={{ cursor: h != null ? "pointer" : "default", pointerEvents: "auto" }}><rect x="-40" y="0" width={W + 80} height={H} fill="transparent" /><Art t={0} h={h} slides={slides} /></svg>
+    <CoverTip svg={svgR} tip={h != null && L.tip ? L.tip(h, slides) : null} act={L.go && onGo ? null : "Click to ask North"} k={h} /></>; }
+// Company Health's tip over a cover: the same white card, rising from the part you're on (the art's own units turned into the
+// page's), following it on the same spring; it lives on the page so the cover's scale never changes its type
+function CoverTip({ svg, tip, act, k }) {
+  const [at, setAt] = useState(null);
+  useLayoutEffect(() => { const sv = svg.current; if (!tip || !sv) { setAt(null); return; } const m = sv.getScreenCTM(); if (!m) return;
+    const pt = sv.createSVGPoint(); pt.x = tip.x; pt.y = tip.y; const q = pt.matrixTransform(m); setAt({ x: q.x, y: q.y }); }, [tip && tip.x, tip && tip.y, k]);
+  return createPortal(<AnimatePresence>{tip && at && <motion.div key="ctip" className="tip tip-level cv-tip" initial={{ opacity: 0, scale: 0.94, y: 4, left: at.x, top: at.y }}
+    animate={{ opacity: 1, scale: 1, y: 0, left: at.x, top: at.y }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.12 } }}
+    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1], left: { type: "spring", stiffness: 520, damping: 44 }, top: { type: "spring", stiffness: 520, damping: 44 } }}
+    style={{ position: "fixed", x: "-50%", translate: "0 calc(-100% - 8px)", transformOrigin: "50% 100%" }}>
+    <TipBody id={k} eyebrow={tip.eyebrow} title={tip.title} rows={[]} act={tip.act || act || undefined} /></motion.div>}</AnimatePresence>, document.body);
+}
 const ART = { "d-portal": Pulse, "d-saastr": Dial, "d-workshop": Morning, "d-board": Slides, "d-video": Track, "d-pipeline": Dials, "d-ret": Hold };
 
 // the cover art alone (no title, no breakdown): still at rest, playing when live. The phone's board tiles and opened view use it

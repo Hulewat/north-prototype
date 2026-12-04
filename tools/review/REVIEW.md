@@ -98,12 +98,12 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **Work in progress opens like a file.** Clicking a job is a page you go into (steps left, the work right), never a panel that opens below the tiles.
 - **A deck's slide is as wide as its strip.** On a page the slide and the thumbnails share one column edge.
 - **A page always lets you talk.** A comment goes to the maker; "Ask North about this" opens North in a small window over the page. The sidebar stays folded while it's open.
-- **Chart hover is North's flag.** Every chart hovers the way chat charts do: a navy line through the point, a navy flag on top with "label · value  Ask ›", moving on a spring; click asks North. No floating numbers or extra coloured captions.
+- **Chart hover is Company Health's.** (Seth, Dec 4, replacing the navy flag on page and file charts.) The hovered part keeps its own colour, everything else steps back to 45%, and Company Health's white tip rises from the part on a spring, its last line saying what a click does. No navy recolour, no navy flag with a stem. (The chat's own in-thread charts keep their flag.)
 - **Switching views cascades.** List ↔ tiles: everything in the section (the more row included) comes in with the cascade; nothing outside the swap gets pushed down.
 - **Static charts are a miss.** Hover every chart on a page or a main slide: if nothing answers, it isn't done. Deck charts of the deck's own slides click through to that slide.
 - **Team pages aren't generic.** Each team's middle section is the thing that team lives by (Sales: the shared deck and practice). If a team page could be any team's with the name swapped, it isn't done.
 - **The toast takes a string.** `north:toast` detail is the line itself; an object crashes the app.
-- **Charts are drawn in the chat's chart system, not near it.** A calendar is the trend plot (day spikes, lavender → ink, grained, flag as cursor resting coral on what's next). Rows of counts are the chat's tick rows. A hovered part of any chart goes navy (the chat's hovered bar) and the flag stands on it, never in a gap.
+- **Charts are drawn in the chat's chart system, not near it.** A calendar is the trend plot (day spikes, lavender → ink, grained, flag as cursor resting coral on what's next). Rows of counts are the chat's tick rows. A hovered part keeps its colour while the rest steps back, with Company Health's tip rising from it.
 - **One row hover per page.** Every list row on a page uses Home's row hover (tint grown from the pointer). No underlines, no outline changes.
 - **No breadcrumbs or chat bar on pages you reach from the sidebar.** K brings North up anywhere, a file page included; no "Ask North about this" links.
 - **Think at the customer's scale.** Two hand-picked accounts is a demo, not a view. A team section shows the whole of what that team runs (every customer onboarding, by step), not a few rows.
