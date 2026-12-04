@@ -195,13 +195,10 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers, ask
   const words = counts.filter(([, n]) => n).map(([l, n]) => `${n} ${l.toLowerCase()}`).join(" · ");
   return (
     <div className="ch dept dhp">
-      <TopCrumbs M={M} items={[["Company Health", () => go("health")], [dept]]} />
       <motion.header ref={headRef} className="dhp-head" style={drop(SETTLE(P.head))}>
         <div className="hello"><h1>{dept}</h1></div>
         <p className="dhp-lead">{D.lead}</p>
         <div className="dhp-meta"><DeptHere D={D} rows={rows} />{rows.length ? <span className="dhp-st">{words}{words ? " · " : ""}{measured} of {all.length} metrics measured</span> : null}</div>
-        {/* an ask scoped to this team: what you ask here is about Sales, and @ reaches anyone on it */}
-        {ask && <div className="dhp-ask">{ask(dept)}</div>}
       </motion.header>
       {rows.length && numbers ? numbers(ids) : <p className="dh-empty dhp-nonum">No metrics connected yet.</p>}
       {/* the one thing this team lives by: the same place on every team page, different on each */}

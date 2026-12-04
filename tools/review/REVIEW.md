@@ -103,3 +103,7 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **Static charts are a miss.** Hover every chart on a page or a main slide: if nothing answers, it isn't done. Deck charts of the deck's own slides click through to that slide.
 - **Team pages aren't generic.** Each team's middle section is the thing that team lives by (Sales: the shared deck and practice). If a team page could be any team's with the name swapped, it isn't done.
 - **The toast takes a string.** `north:toast` detail is the line itself; an object crashes the app.
+- **Charts are drawn in the chat's chart system, not near it.** A calendar is the trend plot (day spikes, lavender → ink, grained, flag as cursor resting coral on what's next). Rows of counts are the chat's tick rows. A hovered part of any chart goes navy (the chat's hovered bar) and the flag stands on it, never in a gap.
+- **One row hover per page.** Every list row on a page uses Home's row hover (tint grown from the pointer). No underlines, no outline changes.
+- **No breadcrumbs or chat bar on pages you reach from the sidebar.** K brings North up anywhere, a file page included; no "Ask North about this" links.
+- **Think at the customer's scale.** Two hand-picked accounts is a demo, not a view. A team section shows the whole of what that team runs (every customer onboarding, by step), not a few rows.

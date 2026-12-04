@@ -1050,7 +1050,11 @@ function KeyMetrics({ M, intro, regionRef, openId, onOpen, onClose, onGo, who, t
   }, [openId]);
   const own = tiles || SEAT_TILES[who] || [];
   const tileFor = (id) => { const L = METRICS.find((m) => m.id === id); if (L) return L; const t = pinTile(id); return t && own.includes(id) && !t.keepLinked ? { ...t, linked: label || "Sales goals" } : t; };
-  const items = shown.map(tileFor).filter(Boolean);
+  // a team page with one lane already says whose numbers these are: the lane's name isn't repeated on every tile
+  const lanesHere = tiles ? [...new Set(tiles.map((id) => (/^(\d+)-/.exec(id) || [])[1]).filter(Boolean))] : [];
+  const oneLane = lanesHere.length === 1 ? LANES[+lanesHere[0]][0] : null;
+  const unLane = (t) => { if (!t || !oneLane || !t.label || !t.label.startsWith(oneLane + " ")) return t; const r = t.label.slice(oneLane.length + 1); return { ...t, label: r[0].toUpperCase() + r.slice(1) }; };
+  const items = shown.map(tileFor).map(unLane).filter(Boolean);
   // up to 8: two rows, columns narrow as tiles are added. Past 8: rows of 4, and every tile goes compact — smaller number, the chart stays, the target footer goes (its % moves up beside the label)
   const compact = items.length > 8;
   const cols = colsWant ? (window.innerWidth < 700 ? 1 : colsWant) : (compact ? 4 : Math.max(2, Math.ceil(items.length / 2))); // a fixed row stacks on a phone
@@ -2042,7 +2046,7 @@ function App() {
         <PhoneNav page={root} readyN={who === "sam" ? 0 : readyN} chatApi={chatApi} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} />
         {(() => { dockOn = inNav && cp !== "meetings" && !(cp === "home" && who !== "sam"); return null; })()}
         <main className={`main seat-${who}`}>
-          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings" || cp === "agents" || (cp === "home" && who !== "sam")} float={cp === "files" || cp === "health"} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
+          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings" || cp === "agents" || (cp === "home" && who !== "sam")} float={cp === "files" || cp === "health" || String(cp).startsWith("dept:")} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
             // the ask only docks where the page has nothing pinned of its own: not on Dashboard (no ask there, so no bar), not on
             // Your Day (its calendar pins its own header, and the two collided)
             <motion.div className="dock" aria-hidden={!dockOn} initial={false}
@@ -2086,7 +2090,7 @@ function App() {
               </motion.div>
             ) : page.startsWith("dept:") ? (
               <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
-                <Safe k={page}><Department M={M} scrollRef={scrollRef} dept={page.slice(5)} focus={focus} go={go} replay={replayHealth} ask={(d) => <Composer M={M} ask={{ ...ask, P: [`Ask anything about ${d}, or @ someone on it…`], pi: 0 }} />}
+                <Safe k={page}><Department M={M} scrollRef={scrollRef} dept={page.slice(5)} focus={focus} go={go} replay={replayHealth}
                   numbers={(ids) => <div className="top is-sam is-dept" ref={regionRef}><KeyMetrics M={M} who={who} intro={intro} regionRef={regionRef} tiles={ids} label={`${page.slice(5)} goals`} onGo={(pg) => goto(pg, pg)} openId={openId} onOpen={(id) => setOpenId((o) => (o === id ? null : id))} onClose={() => setOpenId(null)} /></div>} /></Safe>
               </motion.div>
             ) : (

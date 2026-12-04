@@ -667,9 +667,6 @@ function FilePage({ f, doc, at, setAt, by }) {
     <AnimatePresence initial={false} mode="popLayout">{pins.map((p, i) => <motion.div key={`${at}-${i}-${p.t}`} className="fp-c" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
       <Av k={p.by || me} size={24} /><span><b>{PN_F[p.by || me] || p.by}</b>{p.t}</span></motion.div>)}</AnimatePresence>
     <form className="fp-in" onSubmit={send}><Av k={me} size={24} /><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={deck ? `Comment on slide ${at + 1}…` : `Comment for ${by}…`} aria-label="Comment" /></form>
-    {/* a comment goes to its maker (it lands in your chat with them too); to work it through with North instead, North opens in
-        a small window over the page, so the file stays in view while you talk */}
-    <button type="button" className="fp-ask" onClick={() => dispatchEvent(new CustomEvent("north:compose", { detail: { text: deck ? `About slide ${at + 1} of ${f.t}: ` : `About ${f.t}: `, mode: "float" } }))}>Ask North about this</button>
   </section>;
   return (
     <div className={`fp${deck ? " is-deck" : art ? " is-art" : " is-paper"}`}>

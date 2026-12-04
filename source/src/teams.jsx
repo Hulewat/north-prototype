@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { C } from "./lib.js";
 import { showFile, Preview, SlideThumb, FILE_OF } from "./files.jsx";
 import { DEALS, STAGES } from "./deals.js";
-import { AgentMark, AGENTS } from "./agents.jsx";
+import { AgentMark, AGENTS, RowHover } from "./agents.jsx";
 import { PHOTOS } from "./photos.js";
 import { PEOPLE } from "./team-talk.js";
 import { DotSphere, LetterLight, useTick } from "./goals.jsx";
@@ -21,6 +21,13 @@ const toast = (msg) => dispatchEvent(new CustomEvent("north:toast", { detail: ms
 const ask = (text) => dispatchEvent(new CustomEvent("north:compose", { detail: { text, mode: "float" } }));
 // a buyer's initials, for people North only knows from the CRM (no photo)
 const Ini = ({ n, size = 40 }) => <span className="tm-ini" style={{ width: size, height: size, fontSize: size * 0.36 }}>{n.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>;
+// every row on a team page hovers the same way: the page's row hover (Home's), a tint growing out from where the pointer came in
+const GROW = { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] };
+function HRow({ children, onClick, className = "", as = "button" }) {
+  const [hv, setHv] = useState(false), at = useRef({ x: 100, w: 600 }), T = as;
+  return <T type={as === "button" ? "button" : undefined} className={`tm-hr ${className}`} onClick={onClick} onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(true); }} onPointerLeave={() => setHv(false)}>
+    <AnimatePresence>{hv && <RowHover key="h" o={at.current} t={GROW} />}</AnimatePresence>{children}</T>;
+}
 
 // ================================================================== Sales: the deck everyone sells from
 // v14 changed two slides on Tuesday. North knows who's seen it, what the change means for each seller's own deals, and which
@@ -49,15 +56,15 @@ function SalesDeck() {
         <div className="tm-deck-r">
           <motion.div className="tm-blk" {...IN(1)}>
             <h3>What changed</h3>
-            <ul className="tm-chg">{CHANGES.map((c) => <li key={c.i}><button type="button" onClick={(e) => open(e, c.i)}>
+            <ul className="tm-chg">{CHANGES.map((c) => <li key={c.i}><HRow onClick={(e) => open(e, c.i)}>
               <span className="tm-chg-th"><SlideThumb k="salesdeck" i={c.i} /></span>
-              <span className="tm-chg-w"><b>Slide {c.i + 1} · {c.t}</b><span>{c.what}</span></span></button></li>)}</ul>
+              <span className="tm-chg-w"><b>Slide {c.i + 1} · {c.t}</b><span>{c.what}</span></span></HRow></li>)}</ul>
           </motion.div>
           <motion.div className="tm-blk" {...IN(2)}>
             <h3>Who’s on v14</h3>
-            <ul className="tm-who">{SELLERS.map((s) => <li key={s.k}><Face k={s.k} size={28} />
+            <ul className="tm-who">{SELLERS.map((s) => <li key={s.k}><HRow onClick={() => ask(`About ${nm(s.k)} and v14 of the deck: `)}><Face k={s.k} size={28} />
               <span className="tm-who-w"><b>{nm(s.k)}</b><span>{s.run ? <LetterLight text={s.means} /> : s.means}</span></span>
-              <em className={!s.seen && !told ? "is-not" : ""}>{s.seen || (told ? "Told just now" : "Not seen yet")}</em></li>)}</ul>
+              <em className={!s.seen && !told ? "is-not" : ""}>{s.seen || (told ? "Told just now" : "Not seen yet")}</em></HRow></li>)}</ul>
           </motion.div>
           {/* the one move: tell the team. What goes out is shown before it goes */}
           <AnimatePresence initial={false} mode="wait">{draft != null ? <motion.div key="d" className="tm-send" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4, transition: { duration: 0.15 } }} transition={{ duration: 0.35, ease: EASE }}>
@@ -148,56 +155,74 @@ export function PlayPage({ p }) {
 }
 
 // ================================================================== Marketing: what's going out
-// the next stretch as a ruler of days (North's tick language); each launch a navy stem on its day. Hover one for what it is and
-// whose; click opens it. What's ready but not dated waits at the end of the ruler for its go
+// the chat's trend plot, as a calendar: one spike a day from mid-November (lavender, low: nothing goes out), a launch day at full
+// height running lavender → purple → ink, grained. The flag is the cursor, as in chat: at rest it sits coral on what's next; it
+// follows the pointer navy to read any day, snapping to a launch near it, and leaves a coral stub where it rested. Click a launch
+// to open it
 const LAUNCH = [
   { d: 4, k: "saastr", t: "SaaStr talk", who: "Lisa" },
   { d: 9, k: "workshop", t: "Brokerage leaders workshop", who: "Lisa" },
   { d: 60, k: "webdeck", t: "Q1 webinar", who: "Paul", sample: true },
 ];
 const DAY0 = new Date(2026, 10, 15), dlab = (d) => { const x = new Date(DAY0); x.setDate(x.getDate() + d); return x.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+const TODAY = 18; // Dec 3, where the prototype's week sits
+const FT = { type: "spring", stiffness: 520, damping: 44 }, NAVY = "#093555", CORAL = "#ff725c";
+let _cv; const textW = (t) => { _cv = _cv || document.createElement("canvas").getContext("2d"); _cv.font = `500 12px ${getComputedStyle(document.body).fontFamily}`; return _cv.measureText(t).width; };
+function useW(ref) { const [w, setW] = useState(900); useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.getBoundingClientRect().width))); ro.observe(el); setW(Math.round(el.getBoundingClientRect().width)); return () => ro.disconnect(); }, []); return w; }
 function Launches() {
-  const [h, setH] = useState(null), N = 70, W = 1000, H = 150, x0 = 8, x1 = W - 8, X = (d) => x0 + (d / (N - 1)) * (x1 - x0), base = 110;
-  const go = (l, e) => showFile(l.k, e.currentTarget, { page: true });
+  const box = useRef(null), W = useW(box), n = 92, H = 140, FLAG = 22, pitch = W / n, bw = Math.max(1.2, Math.min(3.4, pitch * 0.36)), top = H - FLAG - 6;
+  const [hov, setHov] = useState(null), xOf = (i) => i * pitch + pitch / 2;
+  const next = LAUNCH.findIndex((l) => l.d >= TODAY), markI = LAUNCH[next].d, at = hov ?? markI, reading = hov != null && hov !== markI;
+  const ln = LAUNCH.find((l) => l.d === at), lab = ln ? `${dlab(at)} · ${ln.t}${ln.sample ? " (sample)" : ""} · ${ln.who}` : dlab(at), act = ln ? "Open ›" : "";
+  const fw = Math.ceil(textW(lab) + (act ? textW(act) + 10 : 0) + 15), ax = xOf(at), side = ax + fw > W ? -fw : 0, col = reading ? NAVY : CORAL;
+  const move = (e) => { const r = box.current.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / pitch))), near = LAUNCH.find((l) => Math.abs(l.d - i) <= 2); setHov(near ? near.d : i); };
+  const click = (e) => { const l = LAUNCH.find((x) => x.d === hov); if (l) showFile(l.k, e.currentTarget, { page: true }); };
   return (
     <section className="dh-s tm-out">
       <h2 className="dh-sec">Going out<em>{LAUNCH.length}</em></h2>
-      <div className="tm-ruler" onPointerLeave={() => setH(null)}>
-        <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-label="Launches by date" role="img">
-          {Array.from({ length: N }, (_, d) => { const x = X(d), big = new Date(DAY0.getTime() + d * 864e5).getDate() === 1; return <rect key={d} x={x - 1.5} y={base - (big ? 30 : 18)} width="3" height={big ? 30 : 18} rx="1" fill={big ? C.navy : "#e4e1dd"} />; })}
-          {LAUNCH.map((l, i) => <g key={l.k} style={{ opacity: h != null && h !== i ? 0.3 : 1, transition: "opacity .18s" }}>
-            <rect x={X(l.d) - 0.75} y={34} width="1.5" height={base - 34} fill={C.navy} /><circle cx={X(l.d)} cy={34} r="5" fill="#fefbf9" stroke={C.navy} strokeWidth="1.6" /></g>)}
-          {[0, 16, 47].map((d) => <text key={d} x={X(d)} y={base + 24} fontSize="12" fontWeight="500" fill={C.mute || "#6b6b6b"}>{dlab(d).split(" ")[0]}</text>)}
+      <div className="tm-plot" ref={box} style={{ height: H, cursor: ln && hov != null ? "pointer" : "default" }} onPointerMove={move} onPointerLeave={() => setHov(null)} onClick={click}>
+        <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="What goes out, by day">
+          <defs><linearGradient id="tm-spk" gradientUnits="userSpaceOnUse" x1="0" y1={H} x2="0" y2={H - top}><stop offset="0" stopColor="#d3c8f3" /><stop offset=".55" stopColor="#7a5cd0" /><stop offset="1" stopColor="#3b2a86" /></linearGradient></defs>
+          <g filter="url(#grain)">{Array.from({ length: n }, (_, i) => { const on = LAUNCH.some((l) => l.d === i), h = on ? top : top * 0.16;
+            return <rect key={i} x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} fill={hov === i ? NAVY : "url(#tm-spk)"} opacity={hov == null || hov === i ? 1 : 0.4} style={{ transition: "opacity .15s" }} />; })}</g>
+          <rect x="0" y={H - 0.5} width={W} height="0.5" fill="#e2e2e2" />
+          <motion.g initial={false} animate={{ opacity: reading ? 1 : 0 }} transition={{ duration: 0.16 }}><rect x={xOf(markI) - 0.5} y="0" width="1" height={H} fill={CORAL} opacity=".45" /><rect x={xOf(markI) - 3} y="0" width="6" height="6" fill={CORAL} /></motion.g>
+          <motion.g initial={false} animate={{ x: ax }} transition={FT} style={{ pointerEvents: "none" }}>
+            <rect x="-0.5" y="0" width="1" height={H} fill={col} style={{ transition: "fill .18s" }} />
+            <motion.g initial={false} animate={{ x: side }} transition={FT}>
+              <motion.rect y="0" height={FLAG} initial={false} animate={{ width: fw }} transition={FT} fill={col} style={{ transition: "fill .18s" }} />
+              <text x="7.5" y="15" fontSize="12" fontWeight="500" fill="#fefbf9">{lab}{act && <tspan dx="10" fillOpacity=".62">{act}</tspan>}</text></motion.g></motion.g>
         </svg>
-        {/* each launch is named on its stem; hover it and its date and whose it is come up on North's flag in its place */}
-        {LAUNCH.map((l, i) => <button key={l.k} type="button" className={`tm-pin${h === i ? " is-on" : ""}${(X(l.d) / W) > 0.8 || (LAUNCH[i + 1] && LAUNCH[i + 1].d - l.d < 12 && i === 0) ? " is-end" : ""}`} style={{ left: `${(X(l.d) / W) * 100}%`, opacity: h != null && h !== i ? 0.35 : 1 }} onPointerEnter={() => setH(i)} onFocus={() => setH(i)} onClick={(e) => go(l, e)} aria-label={`${dlab(l.d)}: ${l.t}`}>
-          <AnimatePresence initial={false} mode="wait">{h === i ? <motion.span key="f" className="tm-flag" initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} transition={{ duration: 0.18, ease: EASE }}>
-            {l.t} · {dlab(l.d)}{l.sample ? " (sample)" : ""} · {l.who}<i>Open ›</i></motion.span>
-            : <motion.span key="l" className="tm-lab" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }}>{l.t}</motion.span>}</AnimatePresence></button>)}
+        <div className="tm-axis">{[0, 16, 47, 78].map((d) => <span key={d} style={{ left: xOf(d) }}>{dlab(d).split(" ")[0]}</span>)}</div>
       </div>
     </section>
   );
 }
 
-// ================================================================== Onboarding: each customer's first week
-// one row per brokerage: its five days as five wells, filled to where it stands. Hover a day for that day's step
-const WEEK = [["Day 1", "Kickoff with their COO and team leads"], ["Day 2", "Connect HubSpot so Felix sees their listings"], ["Day 3", "Felix setup call"], ["Day 4", "First listings built on Portal"], ["Day 5", "First check-in"]];
-const ONB = [
-  { n: "Brightwater Realty", who: "jordan", at: 2, line: "Signed Oct 22 · 41 agents", k: null },
-  { n: "Coastline Brokers", who: "jordan", at: -1, line: "Starts when they sign · plan ready", k: "coastplan" },
+// ================================================================== Onboarding: where every new customer is
+// the chat's tick rows: each step of onboarding a row, its customers as lit ticks (purple, deepening toward the slow end), the
+// count at the right. Hover a step and the rest step back and the line under names who's in it and how long they've sat there;
+// click asks North about that step. Getting from Felix set up to ten handoffs is where they pile up: that's the 20.9-day number
+const STEPS = [
+  { l: "Kicked off", n: 6, who: ["Harbor & Pine Realty", "Redwood Collective"], days: 2 },
+  { l: "HubSpot connected", n: 5, who: ["Lakeshore Home Partners", "Pinecrest Brokers"], days: 3 },
+  { l: "Felix set up", n: 9, who: ["Brightwater Realty", "Northshore Living"], days: 4 },
+  { l: "First listings on Portal", n: 7, who: ["Summit Ridge Group", "Copperline Realty"], days: 5 },
+  { l: "Getting to 10 handoffs", n: 14, who: ["Bayview Partners", "Meridian Home Team"], days: 12 },
 ];
+const tickCols = (r) => Array.from({ length: 14 }, (_, i) => { const t = 0.35 + 0.65 * (r / (STEPS.length - 1)) * 0.7 + (i / 13) * 0.2, a = [211, 200, 243], b = [109, 79, 194]; return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * Math.min(1, t))).join(",")})`; });
 function FirstWeeks() {
-  const [h, setH] = useState(null);
+  const [hov, setHov] = useState(null), max = Math.max(...STEPS.map((s) => s.n)), total = STEPS.reduce((a, s) => a + s.n, 0), h = hov != null ? STEPS[hov] : null;
   return (
     <section className="dh-s tm-onb">
-      <h2 className="dh-sec">First weeks<em>{ONB.length}</em></h2>
-      <ul className="tm-wk">{ONB.map((o, r) => <li key={o.n}>
-        <span className="tm-wk-n"><b>{o.n}</b><span>{o.line}</span></span>
-        <span className="tm-wk-d" onPointerLeave={() => setH(null)}>{WEEK.map(([d, s], i) => <button key={d} type="button" className={`${i <= o.at ? "is-done" : ""}${i === o.at + 1 && o.at >= 0 ? " is-now" : ""}${h && h[0] === r && h[1] === i ? " is-on" : ""}`}
-          onPointerEnter={() => setH([r, i])} onClick={(e) => (o.k ? showFile(o.k, e.currentTarget, { page: true }) : ask(`About ${o.n}’s ${d.toLowerCase()}: `))} aria-label={`${d}: ${s}`}><i /></button>)}</span>
-        <span className="tm-wk-s">{h && h[0] === r ? <motion.span key={h[1]} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }}><b>{WEEK[h[1]][0]}</b> · {WEEK[h[1]][1]}</motion.span>
-          : o.at >= 0 ? <span><b>{WEEK[o.at + 1][0]}</b> · {WEEK[o.at + 1][1]}</span> : <span>Not started</span>}</span>
-      </li>)}</ul>
+      <h2 className="dh-sec">Onboarding now<em>{total}</em></h2>
+      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{STEPS.map((s, r) => { const k = Math.max(1, Math.round((s.n / max) * 14)), cols = tickCols(r);
+        return <div key={s.l} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={() => ask(`Who’s at “${s.l}” in onboarding, and what’s holding them? `)}>
+          <span>{s.l}</span>
+          <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: cols[i], borderColor: "transparent" } : null} />)}</span>
+          <b>{s.n}</b></div>; })}</div>
+      <p className="tm-under">{h ? <motion.span key={hov} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE }}><b>{h.who.join(", ")}</b> and {h.n - h.who.length} more · about {h.days} days here</motion.span>
+        : <span>Sample counts. Most of the 20.9 days to ten handoffs is the last step.</span>}</p>
     </section>
   );
 }
@@ -208,8 +233,8 @@ function Rows({ title, rows }) {
   return (
     <section className="dh-s">
       <h2 className="dh-sec">{title}<em>{rows.length}</em></h2>
-      <ul className="tm-rows">{rows.map((r, i) => <motion.li key={r.t} {...IN(i)}><button type="button" onClick={(e) => (r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask))}>
-        <Face k={r.who} size={28} /><span className="tm-rw"><b>{r.t}</b><span>{r.line}</span></span>{r.st && <em className={r.hot ? "is-hot" : ""}>{r.st}</em>}</button></motion.li>)}</ul>
+      <ul className="tm-rows">{rows.map((r, i) => <motion.li key={r.t} {...IN(i)}><HRow onClick={(e) => (r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask))}>
+        <Face k={r.who} size={28} /><span className="tm-rw"><b>{r.t}</b><span>{r.line}</span></span>{r.st && <em className={r.hot ? "is-hot" : ""}>{r.st}</em>}</HRow></motion.li>)}</ul>
     </section>
   );
 }
