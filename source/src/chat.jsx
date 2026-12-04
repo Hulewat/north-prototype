@@ -1483,13 +1483,17 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
 // an answer action: just the icon; hovering (or focus, or while it's open) pushes the label out to the right of the icon,
 // and everything after it slides over. Width animates to the label's real size, so the push is visible, not a pop.
 // an agent's answer gets the same row as North's: copy, share, take it to Google Chat
-function AgentActs({ m, M, toast, onContinue, gcOn, watching, onWatch, bring, onTray }) {
+function AgentActs({ m, M, toast, onContinue, gcOn, watching, onWatch, bring, onTray, onNext }) {
   const copy = () => { try { navigator.clipboard.writeText(m.text || "").catch(() => {}); } catch (e) {} toast("Copied"); };
   return (
     <motion.div className="ch-acts ag-acts2" initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.04, delayChildren: 0.1 } } }}>
       {/* the card's move leads the row (its tray folds away), the same as North's answers */}
       {m.card && m.card.tray && m.card.tray.button && onTray && (m.card.tray.done ? <motion.em className="ch-move-done" variants={{ h: { opacity: 0 }, s: { opacity: 1 } }}>{m.card.tray.done}</motion.em>
         : <motion.button type="button" className="cc-btn ch-move" variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onTray(m.card.tray)}>{m.card.tray.button}</motion.button>)}
+      {/* a huddle's next step: its yes leads the row; Not now is a sub action, on the right with the icons */}
+      {!(m.card && m.card.tray) && m.next && onNext && (m.nextDone ? <motion.em className="ch-move-done" variants={{ h: { opacity: 0 }, s: { opacity: 1 } }}>{m.nextDone === "yes" ? m.next.ok || "On it" : m.next.nok || "Held"}</motion.em>
+        : <motion.button type="button" className="cc-btn ch-move" title={m.next.title} variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onNext(true)}>{m.next.button}</motion.button>)}
+      {!(m.card && m.card.tray) && m.next && onNext && !m.nextDone && <motion.button type="button" className="ch-later" variants={{ h: { opacity: 0 }, s: { opacity: 1 } }} onClick={() => onNext(false)}>Not now</motion.button>}
       {bring && <ActBtn M={M} label={`Bring in ${AGENTS[bring.id].n}`} title={`${AGENTS[bring.id].n} has a take on ${bring.why}`} icon={<AgentMark id={bring.id} size={18} />} className="ch-bring" onClick={bring.onBring} />}
       <ActBtn M={M} label="Copy" icon={<ActIcon k="Copy" />} onClick={copy} />
       <ActBtn M={M} label="Share" icon={<ActIcon k="Share" />} onClick={() => toast("Shared with Heather and Caleb")} />
@@ -2655,6 +2659,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   };
   // an answer's move, taken: North writes it in the thread (you read it before it goes anywhere; Share sends it on)
   // an agent's card move, taken (from the answer's row): marks it done in place, then does it
+  const nextAct = (m, yes) => { setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, nextDone: yes ? "yes" : "no" } : mm))); if (m.sug) teamAccept(m, yes); else if (yes && m.next.q) send(m.next.q, null); };
   const agentAct = (m, t) => { const done = t.job ? `${t.job.act || "Approved"} · ${AGENTS[m.agent].n} has it` : "On it";
     setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, card: { ...mm.card, tray: { ...mm.card.tray, done } }, answer: mm.answer && { ...mm.answer, card: { ...mm.card, tray: { ...mm.card.tray, done } } } } : mm)));
     if (t.job) decide(m, t.job, true); else if (t.share) toast("Shared with Heather and Caleb"); else if (t.q) send(t.q, null, true); };
@@ -3796,14 +3801,14 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                     <AgentActs m={m} M={M} toast={toast} onContinue={() => startGc(m.id)} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)}
                       watching={(() => { const w = window.__northAgents.watchOf && window.__northAgents.watchOf(m.work); return !!(w && watchInfo[w.t] && watchInfo[w.t].on); })()}
                       onWatch={() => dispatchEvent(new CustomEvent("north:watch-job", { detail: { id: m.work } }))} /></div> : null) : m.role === "person" ? <PersonMsg m={m} M={M} /> : m.role === "sub" ? <SubMsg m={m} M={M} /> : m.role === "pjoin" ? <PJoin m={m} M={M} /> : m.role === "agent" ? <AgentMsg m={m} M={M} onDecide={(j, yes) => decide(m, j, yes)} onShare={(d, k, l) => shareD(m, d, k, l)}
-                    onNext={(yes) => { setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, nextDone: yes ? "yes" : "no" } : mm))); if (m.sug) teamAccept(m, yes); else if (yes && m.next.q) send(m.next.q, null); }}
+                    onNext={(yes) => nextAct(m, yes)}
                     extra={m.hello ? null : m.meet && m.meet.kind ? <SendCard init={m.meet} sent={m.sent || null}
                       onSent={(r) => { let nid = null; if (m.meet.kind === "msg") { nid = newChatId(); dispatchEvent(new CustomEvent("north:talk-send", { detail: { people: m.meet.to, text: m.meet.text, topic: m.meet.conv ? m.meet.conv.t : null, newId: nid } })); }
                         setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, sent: r, sentTo: nid } : mm))); }}
                       onSee={() => { if (m.meet.kind === "msg") dispatchEvent(new CustomEvent("north:open-thread", { detail: { id: m.sentTo } })); else { window.__northCalGo = { off: m.meet.due.off, k: null }; dispatchEvent(new CustomEvent("north:cal-go", { detail: { off: m.meet.due.off } })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); } }} />
                     : m.meet ? <MeetCard init={m.meet} booked={m.booked || null} onBooked={(r) => setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, booked: r } : mm)))} onSee={(r) => { window.__northCalGo = r; dispatchEvent(new CustomEvent("north:cal-go", { detail: r })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); }} /> : m.routine ? <RoutineCard id={m.routine} /> : m.brief ? <TeamBrief b={m.brief} /> : m.card ? <HudCard m={m} M={M} wide={state === "full"} isFull={!!full && full.id === m.id} onFull={openFull}
                       onAct={(t) => agentAct(m, t)} /> : null}
-                    acts={m.update || m.deliv || m.chit ? null : <AgentActs m={m} M={M} toast={toast} onTray={(t) => agentAct(m, t)} watching={!!agWatch[m.id]} onWatch={m.na && !m.update && (m.jobs || []).some((j) => j.st !== "done") ? () => toggleAgWatch(m) : null} onContinue={() => startGc(m.id)} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)}
+                    acts={m.update || m.deliv || m.chit ? null : <AgentActs m={m} M={M} toast={toast} onTray={(t) => agentAct(m, t)} onNext={m.next ? (yes) => nextAct(m, yes) : null} watching={!!agWatch[m.id]} onWatch={m.na && !m.update && (m.jobs || []).some((j) => j.st !== "done") ? () => toggleAgWatch(m) : null} onContinue={() => startGc(m.id)} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)}
                       bring={m.na && !m.update && i === lastVis && !m.brought && !(jt && chat === jobKey(jt.id)) ? (() => { const nx = nextLane(m); return nx && !(m.hud && m.hud.includes(nx[0])) ? { id: nx[0], why: nx[1], onBring: () => bringNa(m, nx[0]) } : null; })() : null} />} /> : m.role === "agent-join" ? <AgentJoin ids={m.ids} topic={m.topic} M={M} joined={!!m.joined} again={!!m.again} /> : m.role === "huddle" ? <Huddle m={m} M={M} /> : m.kind === "gchat" ? (
                     <GcHandoff m={m} M={M} update={updGc} toast={toast} onPreview={() => setGcPrev(m.id)} />
                   ) : (

@@ -409,7 +409,7 @@ export function AgentMsg({ m, M, acts, after, extra, onDecide, onShare, onNext }
                 <p className="ag-text"><Words text={scrub(m.text)} /></p>
                 {extra && <div className="ag-card">{extra}</div>}
                 {/* a huddle's next step, as a decision: say yes and it starts (the draft, the list, the invites) */}
-                {m.next && <span className="ag-jobs" style={{ animationDelay: `${Math.min(1600, words * 30) + 350}ms` }}>
+                {m.next && !(acts && onNext) && <span className="ag-jobs" style={{ animationDelay: `${Math.min(1600, words * 30) + 350}ms` }}>
                   <div className={`ag-job is-need${m.nextDone ? " is-decided" : ""}`}>
                     {!m.nextDone ? <i className="ag-job-n" /> : <Orb id={m.agent} size={12} />}<span>{m.next.title}</span>
                     {!m.nextDone && onNext ? <span className="ag-dec"><button className="ag-dec-y" onClick={() => onNext(true)}>{m.next.button}</button><button className="ag-dec-n" onClick={() => onNext(false)}>Not now</button></span>

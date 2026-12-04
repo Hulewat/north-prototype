@@ -158,8 +158,9 @@ Add it here as a question, in his words, under the group it belongs to. A correc
   it's worth to do it), the move as the button, the numbers (worth, likely, weighted, signs by, days in stage), where it is in the
   pipeline, its odds by day, what North sees, the steps, their side, ours, what's happened. Never the chat (that's K), never a
   folded file view from five years ago.
-- **One action row under an answer**: its one button on the left (the card's own move folds into it), the agent's face and the
-  icons on the right, all on one centre line. No tray text repeating the button.
+- **THE RULE for actions: the CTA is on the left; every sub action (Not now, Share, an agent to bring in) and the icons are on
+  the right, all on one centre line.** Everywhere: North's answers, agents' answers, a card's tray (it folds into the row), a
+  huddle's next step, a delivery (Open left, Share right). No tray text repeating the button. Check every surface, not one.
 - **The answer's button is the chart's button** (.cc-btn, 38px, short words: "Draft the note"); the longer ask shows in the thread.
 - **A thing's page says whose it is and who's on it**: the eyebrow names the owner ("Sales · Sam's deal"), the header carries the
   team page's faces dropdown. North's read sits right under the name (18px, as on a team page). Buttons name who it's for, still

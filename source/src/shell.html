@@ -2500,6 +2500,12 @@ button.gc-go:disabled { opacity: .35; }
 @media (hover: none) { .ag-msg .ag-actsrow { opacity: 1; } }
 /* a row with the card's move in it is always there: the move is the point of the answer */
 .ag-actsrow:has(.ch-move, .ch-move-done) { opacity: 1; transition: none; }
+.ch-later { all: unset; cursor: pointer; height: 32px; padding: 0 10px; border-radius: 6px; font-size: 14px; color: var(--mute); } .ch-later:hover { background: rgba(9,53,85,.06); color: var(--navy); }
+/* a delivery: Open leads, on the left; Share sits on the right, the note between */
+.ag-dl-f .ag-dl-b { display: contents; }
+.ag-dl-f .ag-dl-b > button:first-child { order: -1; margin-left: -9px; }
+.ag-dl-f .ag-dl-n { text-align: right; }
+.ag-dl-f .ag-dl-s { margin-right: -9px; }
 /* the page card sits evenly in the window: the bottom gap only opens for the dials' timeline. The ask fields keep their
    height on screen (they ride up by the space the card gained), so nothing ends up hugging the bottom edge */
 :root { --app-b: 72px; --lift: 0px; }
