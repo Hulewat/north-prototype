@@ -4366,6 +4366,10 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .sd-gap { margin-top: auto; margin-bottom: 40px; display: flex; flex-direction: column; gap: 22px; }
 .sd-big { display: flex; align-items: baseline; gap: 16px; } .sd-big b { font-size: 120px; line-height: 1; font-weight: 600; letter-spacing: -0.03em; } .sd-big span { font-size: 26px; color: var(--ink); }
 .sd-bar { display: flex; gap: 6px; height: 28px; } .sd-bar i { border-radius: 4px; background: var(--purple, #6d4fc2); }
+/* on the slide you're on, the deals answer the pointer: the one under it stays, the rest step back; the line under says which */
+.sd-bar i { transition: opacity .18s, transform .25s cubic-bezier(.22,1,.36,1); transform-origin: 50% 100%; }
+.sd-bar.is-hv i { opacity: .32; cursor: pointer; } .sd-bar.is-hv i.is-on { opacity: 1; transform: scaleY(1.25); }
+.sd-t tr.is-live { cursor: pointer; } .sd-t tr.is-live td { transition: background-color .15s; } .sd-t tr.is-live:hover td { background: #f3f1ef; }
 .sd-legend { margin: 0; font-size: 22px; line-height: 28px; color: var(--ink); } .sd-legend b { color: var(--navy); }
 .sd-t { width: 100%; margin-top: 30px; border-collapse: collapse; font-size: 22px; line-height: 28px; }
 .sd-t th { padding: 0 0 10px; text-align: left; font-size: 18px; font-weight: 500; color: var(--mute); border-bottom: 1px solid var(--line); }

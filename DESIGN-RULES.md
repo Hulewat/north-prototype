@@ -114,3 +114,6 @@ None.
 
 ## Compare against
 Linear's inbox, Superhuman, Slack's sidebar, Glass, Ramp, Notion AI.
+
+## Every chart is live, decks included
+A chart North makes is never a picture. Wherever it's the thing you're looking at (a page, the slide you're on, a doc opened full) it answers the pointer with North's chart flag (navy line, navy flag: "label · value  Ask ›"), and what isn't hovered steps back. Clicking asks North about that point in a window over the page, or, when the chart is of the deck's own slides (a talk's dial, a board deck's runs), goes to that slide. Thumbnails and tiles stay still: they're for picking, not reading. A new chart adds its own hit-test to `LIVE` in covers.jsx, or its own hover if it's HTML (a slide's deal bar, a table's rows).

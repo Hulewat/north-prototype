@@ -250,12 +250,12 @@ export function TranscriptView({ doc, min, wait = 520 }) {
 
 const usd = (k) => `$${k}K`;
 // any other deck's slide: a cover, a statement or a short list, in the same 960 × 540 frame and the same two type sizes
-function GenSlide({ s, fk }) {
+function GenSlide({ s, fk, live, onGo, slides }) {
   // a cover slide is the file's front page: the same art its board cover shows, under the title
   const art = s.layout === "cover" && hasCoverArt(fk);
   return (
     <div className={`sd sd-g is-${s.layout}${art ? " has-art" : ""}`}>
-      {art && <CoverArt k={fk} className="sd-art" />}
+      {art && <CoverArt k={fk} className="sd-art" live={live} onGo={onGo} slides={slides} />}
       {s.layout === "cover" ? <div className={`sd-cover${art ? " is-art" : ""}`}><small>{s.over}</small><h3>{s.t}</h3><p>{s.sub}</p></div>
         : <><header><h3>{s.t}</h3></header>
           {s.layout === "statement" && <p className="sd-st">{s.sub}</p>}
@@ -265,8 +265,10 @@ function GenSlide({ s, fk }) {
     </div>
   );
 }
-function Slide({ s, rev, fk }) {
-  if (s.layout) return <GenSlide s={s} fk={fk} />;
+// live: the slide you're on (not a thumbnail): its charts answer the pointer, and a chart of the deck's own slides goes to them
+function Slide({ s, rev, fk, live, onGo, slides }) {
+  const [hd, setHd] = useState(null);
+  if (s.layout) return <GenSlide s={s} fk={fk} live={live} onGo={onGo} slides={slides} />;
   const deals = s.k === "deals" ? OCT.slice().sort((a, b) => (a.close < b.close ? -1 : 1)) : null;
   return (
     <div className={`sd sd-${s.k}`}>
@@ -274,10 +276,12 @@ function Slide({ s, rev, fk }) {
         <header><h3>{s.t}</h3>{s.sub && !(rev && rev.noSub) && <p>{s.sub}</p>}</header>
         {s.k === "gap" && <div className="sd-gap">
           <div className="sd-big"><b>{usd(GOAL)}</b><span>behind pace</span></div>
-          <div className="sd-bar">{OCT.map((d) => <i key={d.id} style={{ flex: d.arr }} title={`${d.n} · ${usd(d.arr)}`} />)}</div>
-          <p className="sd-legend"><b>{usd(OCT_K)}</b> across {OCT.length} October deals</p></div>}
+          {/* each deal is its share of the bar; hover one and the line under it says which, what it's worth and when it closes */}
+          <div className={`sd-bar${live && hd != null ? " is-hv" : ""}`} onPointerLeave={() => setHd(null)}>{OCT.map((d, i) => <i key={d.id} style={{ flex: d.arr }} className={hd === i ? "is-on" : ""}
+            onPointerEnter={live ? () => setHd(i) : undefined} onClick={live ? (e) => { e.stopPropagation(); dispatchEvent(new CustomEvent("north:compose", { detail: { text: `About ${d.n} (${usd(d.arr)}, closes ${d.close}): `, mode: "float" } })); } : undefined} />)}</div>
+          <p className="sd-legend">{live && hd != null ? <><b>{OCT[hd].n}</b> · {usd(OCT[hd].arr)} · closes {OCT[hd].close} · {STAGES[OCT[hd].stage]}</> : <><b>{usd(OCT_K)}</b> across {OCT.length} October deals</>}</p></div>}
         {deals && <table className="sd-t"><thead><tr><th>Deal</th><th>Stage</th><th>Close</th><th>ARR</th></tr></thead>
-          <tbody>{deals.map((d) => <tr key={d.id}><td>{d.n}</td><td>{STAGES[d.stage]}</td><td>{d.close}</td><td>{usd(d.arr)}</td></tr>)}</tbody></table>}
+          <tbody>{deals.map((d) => <tr key={d.id} className={live ? "is-live" : ""} onClick={live ? (e) => { e.stopPropagation(); dispatchEvent(new CustomEvent("north:compose", { detail: { text: `About ${d.n} (${usd(d.arr)}, ${STAGES[d.stage]}, closes ${d.close}): `, mode: "float" } })); } : undefined}><td>{d.n}</td><td>{STAGES[d.stage]}</td><td>{d.close}</td><td>{usd(d.arr)}</td></tr>)}</tbody></table>}
         {s.k === "risk" && <ul className="sd-risk">{OCT.filter((d) => d.threats.length).map((d) => { const th = THREATS[d.threats[0].k];
           return <li key={d.id}><b>{d.n}</b><span>{th.t}</span><em>{th.say}</em></li>; })}</ul>}
       </>}
@@ -318,7 +322,7 @@ export function DeckView({ deck, at, setAt, rev = {} }) {
     <div className="dv">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div key={at + (rev[s.k] ? "r" : "")} className="dv-stage" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08 } }} transition={{ duration: 0.2 }}>
-          <Fit className="dv-main"><Slide s={s} rev={rev[s.k]} fk={deck.k} /></Fit>
+          <Fit className="dv-main"><Slide s={s} rev={rev[s.k]} fk={deck.k} live onGo={setAt} slides={deck.slides} /></Fit>
         </motion.div>
       </AnimatePresence>
       <div className="dv-strip" role="tablist" aria-label="Slides">
@@ -398,7 +402,7 @@ export function DocView({ doc, noArt = false }) {
   // themselves (the prose that used to say the same thing goes), so the next move is where you finish reading
   const bi = doc.body.findIndex(([k, v]) => k === "h" && /^before it goes$/i.test(v)), body = doc.flow && bi >= 0 ? doc.body.slice(0, bi) : doc.body;
   const flow = doc.flow ? [["h", "Before it goes"], ["flow", doc.flow]] : [];
-  return <article className="doc">{!noArt && hasCoverArt(doc.k) && <div className="doc-art"><CoverArt k={doc.k} crop /></div>}{room && <DealStrip room={room} />}{[...body, ...flow].map(([k, v], i) => k === "h" ? <h4 key={i}>{v}</h4>
+  return <article className="doc">{!noArt && hasCoverArt(doc.k) && <div className="doc-art"><CoverArt k={doc.k} crop live /></div>}{room && <DealStrip room={room} />}{[...body, ...flow].map(([k, v], i) => k === "h" ? <h4 key={i}>{v}</h4>
     : k === "flow" ? <ol key={i} className="ar-flow">{v.map(([w, t, st], j) => <li key={j} className={`is-${st}`}><Face k={w} size={24} /><span>{t}</span><em>{{ done: "Done", now: "Now", next: "Next" }[st]}</em></li>)}</ol>
     : k === "sec" ? <ol key={i} className="doc-sec">{v.map(([a, b, c]) => <li key={a}><b>{a}</b><span>{b}</span><em className={/needs/i.test(c) ? "is-open" : ""}>{c}</em></li>)}</ol>
     : k === "li" ? <ul key={i}>{v.map((x, j) => <li key={j}>{x}</li>)}</ul>

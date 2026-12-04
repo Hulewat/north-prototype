@@ -17,6 +17,17 @@ const Sm = ({ x, y, fill = AX, size = 11, w = 500, anchor = "start", children })
 // a well tick (the empty track) and a filled tick on top of it
 const Well = ({ x, y, w, h }) => <rect x={x + 0.25} y={y + 0.25} width={w - 0.5} height={h - 0.5} rx={1} fill={PP} stroke={LN} strokeWidth={0.5} />;
 const Fill = ({ x, y, w, h, c }) => <rect x={x} y={y} width={w} height={Math.max(0, h)} rx={1} fill={c} filter="url(#grain)" />;
+// North's chart flag, the same as a chart in chat: a navy line through what you're on, its label on a navy flag at the top
+// ("Aug · 97.4% GRR  Ask ›"), following the pointer on a spring; flips to the left near the right edge. dot: the point on a line
+const FT = { type: "spring", stiffness: 520, damping: 44 };
+function Flag({ x, top, base, lab, ask = "Ask ›", dot }) { const fw = Math.ceil((lab.length + (ask ? ask.length + 2 : 0)) * 6.3 + 16), side = x + fw > W - 16 ? -fw : 0;
+  return <motion.g className="cv-hv" initial={false} animate={{ x }} transition={FT}>
+    <rect x="-0.5" y={top} width="1" height={base - top} fill={NV} />
+    {dot != null && <motion.circle cx="0" initial={false} animate={{ cy: dot }} transition={FT} r={4.5} fill={PP} stroke={NV} strokeWidth="1.6" />}
+    <motion.g initial={false} animate={{ x: side }} transition={FT}><rect y={top} width={fw} height="22" fill={NV} />
+      <text x="7.5" y={top + 15} fontSize="12" fontWeight="500" fill={PP}>{lab}{ask && <tspan dx="10" fillOpacity=".62">{ask}</tspan>}</text></motion.g></motion.g>; }
+// what isn't hovered steps back while something is
+const Dim = ({ on, children }) => <g style={{ opacity: on ? 0.32 : 1, transition: "opacity .18s" }}>{children}</g>;
 
 function useClock(live) {
   const [t, setT] = useState(0), base = useRef(0);
@@ -43,37 +54,50 @@ function Pulse({ t }) {
   return <g>{out}</g>;
 }
 // a talk: a twelve-minute dial of ticks, the four slides as four purple runs
-function Dial({ t }) {
-  const cx = 540, cy = 296, N = 96, R = 130, segs = [[0, 0.3], [0.31, 0.55], [0.56, 0.8], [0.81, 1]], sweep = t ? (t * 0.35) % 1.25 : 1, out = [];
+const DIAL = { cx: 540, cy: 296, R: 130, segs: [[0, 0.3], [0.31, 0.55], [0.56, 0.8], [0.81, 1]] };
+function Dial({ t, h, slides }) {
+  const { cx, cy, R, segs } = DIAL, N = 96, sweep = t ? (t * 0.35) % 1.25 : 1, out = [];
   for (let k = 0; k < N; k++) { const f = k / N, a = -Math.PI / 2 + f * Math.PI * 2, s = segs.findIndex(([a0, a1]) => f >= a0 && f < a1);
-    const on = s >= 0 && f <= sweep, len = 30, x1 = cx + Math.cos(a) * R, y1 = cy + Math.sin(a) * R, x2 = cx + Math.cos(a) * (R - len), y2 = cy + Math.sin(a) * (R - len);
+    const on = s >= 0 && f <= sweep, len = 30, grow = h != null && s === h ? 8 : 0, x1 = cx + Math.cos(a) * (R + grow), y1 = cy + Math.sin(a) * (R + grow), x2 = cx + Math.cos(a) * (R - len), y2 = cy + Math.sin(a) * (R - len);
     out.push(<line key={`w${k}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={LN} strokeWidth="5" strokeLinecap="round" />);
-    if (on) out.push(<line key={`f${k}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={s % 2 ? mix(PU, "#ffffff", 0.35) : PU} strokeWidth="4" strokeLinecap="round" />); }
+    if (on) out.push(<line key={`f${k}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={s % 2 ? mix(PU, "#ffffff", 0.35) : PU} strokeWidth="4" strokeLinecap="round" style={{ opacity: h != null && s !== h ? 0.3 : 1, transition: "opacity .18s" }} />); }
   for (let k = 0; k < 60; k++) { const a = (k / 60) * Math.PI * 2, r = R + 12; out.push(<line key={`m${k}`} x1={cx + Math.cos(a) * r} y1={cy + Math.sin(a) * r} x2={cx + Math.cos(a) * (r + (k % 5 ? 4 : 9))} y2={cy + Math.sin(a) * (r + (k % 5 ? 4 : 9))} stroke={AX} strokeWidth="1" />); }
-  out.push(<Big key="n" x={cx} y={cy + 12} fill={PU} size={52} anchor="middle">12</Big>, <Sm key="u" x={cx} y={cy + 34} anchor="middle">minutes · 4 slides</Sm>);
+  // hovered: the centre says which slide that run is and how long you're on it; click goes to it
+  if (h != null) { const [a0, a1] = segs[h], m = Math.max(1, Math.round((a1 - a0) * 12)), sl = slides && slides[h];
+    out.push(<Big key="n" x={cx} y={cy + 12} fill={PU} size={52} anchor="middle">{`${m}`}</Big>, <Sm key="u" x={cx} y={cy + 34} anchor="middle" fill={NV}>{`min on slide ${h + 1}`}</Sm>,
+      sl && <Sm key="tt" x={cx} y={cy + 52} anchor="middle">{sl.t.length > 26 ? sl.t.slice(0, 25) + "…" : sl.t}</Sm>); }
+  else out.push(<Big key="n" x={cx} y={cy + 12} fill={PU} size={52} anchor="middle">12</Big>, <Sm key="u" x={cx} y={cy + 34} anchor="middle">minutes · 4 slides</Sm>);
   return <g>{out}</g>;
 }
 // a workshop: the morning as a ruler, the sessions as runs of ticks on it (yours in purple); who's coming is in the title
-function Morning({ t }) {
+const MORN = { x0: 40, x1: 720, S: [[9, 9.25, "You open", 1, "Welcome, and why we built Portal"], [9.5, 10.25, "Brightwater", 0, "Brightwater, with Lisa’s video"], [10.25, 11, "Working session", 0, "Your first 30 days on Portal"], [11, 11.75, "Roadmap", 0, "What’s next on Portal"]] };
+const hm = (v) => `${Math.floor(v)}:${String(Math.round((v % 1) * 60)).padStart(2, "0")}`;
+function Morning({ t, h }) {
   const x0 = 40, x1 = 720, X = (h) => x0 + ((h - 9) / 3) * (x1 - x0), ay = 392, top = 210, out = [];
   for (let m = 0; m <= 180; m += 5) { const x = X(9 + m / 60), big = m % 60 === 0; out.push(<line key={`a${m}`} x1={x} x2={x} y1={ay} y2={ay + (big ? 9 : 5)} stroke={AX} strokeWidth="1" />); if (big) out.push(<Sm key={`l${m}`} x={x} y={ay + 24} anchor={m === 180 ? "end" : m ? "middle" : "start"}>{`${9 + m / 60}:00`}</Sm>); }
   out.push(<line key="ax" x1={x0} x2={x1} y1={ay} y2={ay} stroke={AX} strokeWidth="1" />);
-  const S = [[9, 9.25, "You open", 1], [9.5, 10.25, "Brightwater"], [10.25, 11, "Working session"], [11, 11.75, "Roadmap"]], hh = ay - top - 8;
-  S.forEach(([a, b, l, you], i) => { const xa = X(a) + 6, xb = X(b) - 6, n = Math.max(2, Math.round((xb - xa) / 8)), live = t ? 0.7 + 0.3 * Math.sin(t * 3 - i) : 1;
+  const S = MORN.S, hh = ay - top - 8, parts = [];
+  S.forEach(([a, b, l, you], i) => { const out = []; parts.push(<Dim key={`d${i}`} on={h != null && h !== i}>{out}</Dim>); const xa = X(a) + 6, xb = X(b) - 6, n = Math.max(2, Math.round((xb - xa) / 8)), live = t ? 0.7 + 0.3 * Math.sin(t * 3 - i) : 1;
     for (let k = 0; k < n; k++) { const x = xa + k * ((xb - xa - 5) / (n - 1)), fh = you ? hh : hh * (t ? 0.8 + 0.2 * live : 1);
       out.push(<g key={`s${i}-${k}`}><Well x={x} y={top} w={5} h={hh} /><Fill x={x} y={top + hh - fh} w={5} h={fh} c={you ? PU : "#cfc6ee"} /></g>); }
     out.push(<Sm key={`t${i}`} x={xa} y={top - 10} fill={you ? PU : NV} w={you ? 600 : 500}>{l}</Sm>); });
+  out.push(...parts);
+  if (h != null) { const [a, b, , , what] = S[h]; out.push(<Flag key="hv" x={(X(a) + X(b)) / 2} top={top - 62} base={ay} lab={`${hm(a)}–${hm(b)} · ${what}`} />); }
   return <g>{out}</g>;
 }
 // a deck: nine slides as nine runs of ticks; six drafted (purple running to salmon), slide 7 filling now, two empty
-function Slides({ t, n = 9, done = 6 }) {
-  const x0 = 28, base = 392, top = 172, per = 6, tw = 6, gap = 3, blk = per * tw + (per - 1) * gap, sp = (W - 56 - blk) / (n - 1), out = [];
-  for (let s = 0; s < n; s++) { const bx = x0 + s * sp, hh = base - top;
+const SLD = { x0: 28, n: 9, blk: 6 * 6 + 5 * 3 }; SLD.sp = (W - 56 - SLD.blk) / (SLD.n - 1);
+function Slides({ t, n = 9, done = 6, h, slides }) {
+  const x0 = 28, base = 392, top = 172, per = 6, tw = 6, gap = 3, blk = per * tw + (per - 1) * gap, sp = (W - 56 - blk) / (n - 1), all = [];
+  for (let s = 0; s < n; s++) { const bx = x0 + s * sp, hh = base - top, out = []; all.push(<Dim key={`d${s}`} on={h != null && h !== s}>{out}</Dim>);
     for (let k = 0; k < per; k++) { const x = bx + k * (tw + gap);
       const f = s < done ? 1 : s === done ? (t ? Math.min(1, (t * 0.45 + (per - k) * 0.08) % 1.3) : Math.max(0, 0.62 - k * 0.09)) : 0;
       out.push(<g key={`${s}-${k}`}><Well x={x} y={top} w={tw} h={hh} />{f > 0 && <Fill x={x} y={base - hh * f} w={tw} h={hh * f} c={s === done ? "#9a86d8" : mix(PU, CO, ((s * per + k) / (done * per)) * 0.45)} />}</g>); }
     out.push(<Sm key={`l${s}`} x={bx} y={base + 20} fill={s === done ? PU : AX} w={s === done ? 600 : 500}>{s === done ? "7 · Paul’s on it" : String(s + 1)}</Sm>); }
-  return <g>{out}</g>;
+  // hovered: which slide that run is, and where it stands; click goes to it
+  if (h != null) { const sl = slides && slides[h], tt = sl ? (sl.t.length > 24 ? sl.t.slice(0, 23) + "…" : sl.t) : `Slide ${h + 1}`;
+    all.push(<Flag key="hv" x={x0 + h * sp + blk / 2} top={top - 40} base={base} lab={`${h + 1} · ${tt}`} ask={h < done ? "Go ›" : h === done ? "Paul’s on it" : "Not drafted"} />); }
+  return <g>{all}</g>;
 }
 // a video: its soundtrack as ticks, played in purple; a navy stem marks the 0:40 quote that needs your OK
 function Track({ t, len = 134, mark = 40 }) {
@@ -113,15 +137,8 @@ function Hold({ t, h }) {
   out.push(<circle key="e" cx={x1} cy={Y(97.7)} r={5} fill={PP} stroke={NV} strokeWidth="1.6" />, <Big key="v" x={x1 + 18} y={Y(97.7) + 14} fill={PU} size={44}>97.7%</Big>, <Sm key="vl" x={x1 + 20} y={Y(97.7) + 34}>GRR in October</Sm>);
   ["May", "Jun", "Jul", "Aug", "Sep", "Oct"].forEach((m, i) => out.push(<Sm key={m} x={x0 + (i / 5) * (x1 - x0)} y={base + 20} anchor={i === 0 ? "start" : "middle"}>{m}</Sm>));
   out.push(<line key="ax" x1={x0} x2={x1} y1={base} y2={base} stroke={AX} strokeWidth="1" />);
-  // hovered: North's chart flag (the same as a chart in chat): a navy line through the month, the month and its figure on a navy
-  // flag at the top, moving with the pointer on a spring; the point on the line marked. Click to ask North about that month
-  if (h != null) { const x = x0 + (h / 5) * (x1 - x0), v = GRR[h], lab = `${MON[h]} · ${v.toFixed(1)}% GRR`, ask = "Ask ›", fw = Math.ceil((lab.length + ask.length) * 6.4 + 25), side = x + fw > W - 20 ? -fw : 0, top = 150, T = { type: "spring", stiffness: 520, damping: 44 };
-    out.push(<motion.g key="hv" className="cv-hv" initial={false} animate={{ x }} transition={T}>
-      <rect x="-0.5" y={top} width="1" height={base - top} fill={NV} />
-      <motion.circle cx="0" initial={false} animate={{ cy: Y(v) }} transition={T} r={4.5} fill={PP} stroke={NV} strokeWidth="1.6" />
-      <motion.g initial={false} animate={{ x: side }} transition={T}><rect y={top} width={fw} height="22" fill={NV} />
-        <text x="7.5" y={top + 15} fontSize="12" fontWeight="500" fill={PP}>{lab}<tspan dx="10" fillOpacity=".62">{ask}</tspan></text></motion.g>
-    </motion.g>); }
+  // hovered: the month on North's chart flag, its point on the line marked; click asks North about it
+  if (h != null) out.push(<Flag key="hv" x={x0 + (h / 5) * (x1 - x0)} top={150} base={base} dot={Y(GRR[h])} lab={`${MON[h]} · ${GRR[h].toFixed(1)}% GRR`} />);
   return <g>{out}</g>;
 }
 // the same art is the file's own front page: a deck's cover slide, the top of a doc or report, wherever it opens or is listed
@@ -129,15 +146,29 @@ const BY_FILE = { saastr: Dial, boarddeck: Slides, workshop: Morning, brightvid:
 export const hasCoverArt = (k) => !!BY_FILE[k];
 // crop: under a title that sits elsewhere, the art without the quiet band its title would have used
 // frame: the art alone, centred in a 16:9 thumbnail with a quiet margin round it (Work's tiles and rows)
-// live: on a page you went into, a chart answers the pointer (a month's own figure as you move along it)
-const LIVE = { retplan: { x0: HOLD_X0, x1: HOLD_X1, n: 6, ask: (h) => `About the Q4 retention plan, GRR in ${MON[h]} (${GRR[h].toFixed(1)}%): ` } };
-export function CoverArt({ k, className, crop, frame, live }) { const Art = BY_FILE[k], [h, setH] = useState(null); if (!Art) return null;
-  const L = live && LIVE[k];
-  const move = L ? (e) => { const sv = e.currentTarget, pt = sv.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = sv.getScreenCTM(); if (!m) return;
-    const x = pt.matrixTransform(m.inverse()).x, f = (x - L.x0) / (L.x1 - L.x0); setH(f < -0.06 || f > 1.06 ? null : Math.max(0, Math.min(L.n - 1, Math.round(f * (L.n - 1))))); } : undefined;
-  if (L) return <svg className={`${className || ""} is-live`} viewBox={crop ? `0 130 ${W} ${H - 130}` : `0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax meet" role="img" aria-label="GRR by month"
-    onPointerMove={move} onPointerLeave={() => setH(null)} onClick={() => h != null && L.ask && dispatchEvent(new CustomEvent("north:compose", { detail: { text: L.ask(h), mode: "float" } }))} style={{ cursor: h != null ? "pointer" : "default" }}><rect x="0" y="0" width={W} height={H} fill="transparent" /><Art t={0} h={h} /></svg>;
-  return <svg className={className} viewBox={frame ? "-32.6 47 825.1 464.1" : crop ? `0 130 ${W} ${H - 130}` : `0 0 ${W} ${H}`} preserveAspectRatio={frame ? "xMidYMid meet" : "xMidYMax meet"} aria-hidden="true"><Art t={0} /></svg>; }
+// live: wherever the art is the thing you're looking at (a page, a deck's main slide, a doc opened full), it answers the pointer:
+// each chart says what's under it (hit: a point in the art's own units -> which part, or null), and clicking it either goes
+// there (a deck's runs go to that slide, when onGo is given) or asks North about it in a window over the page
+const ang = (x, y, cx, cy) => ((Math.atan2(x - cx, -(y - cy)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
+const LIVE = {
+  retplan: { hit: (x) => { const f = (x - HOLD_X0) / (HOLD_X1 - HOLD_X0); return f < -0.06 || f > 1.06 ? null : Math.max(0, Math.min(5, Math.round(f * 5))); },
+    ask: (h) => `About the Q4 retention plan, GRR in ${MON[h]} (${GRR[h].toFixed(1)}%): ` },
+  workshop: { hit: (x, y) => { if (y < 160 || y > 400) return null; const X = (v) => MORN.x0 + ((v - 9) / 3) * (MORN.x1 - MORN.x0), i = MORN.S.findIndex(([a, b]) => x >= X(a) && x <= X(b)); return i < 0 ? null : i; },
+    ask: (h) => `About the brokerage leaders workshop, the ${hm(MORN.S[h][0])} session (${MORN.S[h][4]}): ` },
+  boarddeck: { hit: (x, y) => { if (y < 140 || y > 420) return null; const s = Math.round((x - SLD.x0 - SLD.blk / 2) / SLD.sp); return s < 0 || s >= SLD.n || Math.abs(x - (SLD.x0 + s * SLD.sp + SLD.blk / 2)) > SLD.sp / 2 ? null : s; },
+    go: true, ask: (h) => `About slide ${h + 1} of the board deck: ` },
+  saastr: { hit: (x, y) => { const d = Math.hypot(x - DIAL.cx, y - DIAL.cy); if (d < DIAL.R - 40 || d > DIAL.R + 26) return null; const f = ang(x, y, DIAL.cx, DIAL.cy), i = DIAL.segs.findIndex(([a, b]) => f >= a && f < b + 0.01); return i < 0 ? null : i; },
+    go: true, ask: (h) => `About slide ${h + 1} of your SaaStr talk: ` },
+};
+export const isLive = (k) => !!LIVE[k];
+export function CoverArt({ k, className, crop, frame, live, onGo, slides }) { const Art = BY_FILE[k], [h, setH] = useState(null); if (!Art) return null;
+  const L = live && LIVE[k], vb = frame ? "-32.6 47 825.1 464.1" : crop ? `0 130 ${W} ${H - 130}` : `0 0 ${W} ${H}`, par = frame ? "xMidYMid meet" : "xMidYMax meet";
+  if (!L) return <svg className={className} viewBox={vb} preserveAspectRatio={par} aria-hidden="true"><Art t={0} /></svg>;
+  const move = (e) => { const sv = e.currentTarget, m = sv.getScreenCTM(); if (!m) return; const pt = sv.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const q = pt.matrixTransform(m.inverse()), i = L.hit(q.x, q.y); setH((o) => (o === i ? o : i)); };
+  const click = (e) => { if (h == null) return; e.stopPropagation(); if (L.go && onGo) onGo(h); else dispatchEvent(new CustomEvent("north:compose", { detail: { text: L.ask(h), mode: "float" } })); };
+  return <svg className={`${className || ""} is-live`} viewBox={vb} preserveAspectRatio={par} role="img" onPointerMove={move} onPointerLeave={() => setH(null)} onClick={click}
+    style={{ cursor: h != null ? "pointer" : "default", pointerEvents: "auto" }}><rect x="-40" y="0" width={W + 80} height={H} fill="transparent" /><Art t={0} h={h} slides={slides} /></svg>; }
 const ART = { "d-portal": Pulse, "d-saastr": Dial, "d-workshop": Morning, "d-board": Slides, "d-video": Track, "d-pipeline": Dials, "d-ret": Hold };
 
 // the cover art alone (no title, no breakdown): still at rest, playing when live. The phone's board tiles and opened view use it

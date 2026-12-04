@@ -100,3 +100,4 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **A page always lets you talk.** A comment goes to the maker; "Ask North about this" opens North in a small window over the page. The sidebar stays folded while it's open.
 - **Chart hover is North's flag.** Every chart hovers the way chat charts do: a navy line through the point, a navy flag on top with "label · value  Ask ›", moving on a spring; click asks North. No floating numbers or extra coloured captions.
 - **Switching views cascades.** List ↔ tiles: everything in the section (the more row included) comes in with the cascade; nothing outside the swap gets pushed down.
+- **Static charts are a miss.** Hover every chart on a page or a main slide: if nothing answers, it isn't done. Deck charts of the deck's own slides click through to that slide.
