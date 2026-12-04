@@ -2498,6 +2498,8 @@ button.gc-go:disabled { opacity: .35; }
 .ag-msg .ag-actsrow::after { content: ""; position: absolute; left: -12px; right: -12px; top: 100%; height: 14px; }
 .ag-msg:hover .ag-actsrow, .ag-msg:focus-within .ag-actsrow, .ag-actsrow:hover, .ag-actsrow:has(.is-on), .ag-actsrow:has(.is-watching) { opacity: 1; transition: opacity .15s ease 0s; }
 @media (hover: none) { .ag-msg .ag-actsrow { opacity: 1; } }
+/* a row with the card's move in it is always there: the move is the point of the answer */
+.ag-actsrow:has(.ch-move, .ch-move-done) { opacity: 1; transition: none; }
 /* the page card sits evenly in the window: the bottom gap only opens for the dials' timeline. The ask fields keep their
    height on screen (they ride up by the space the card gained), so nothing ends up hugging the bottom edge */
 :root { --app-b: 72px; --lift: 0px; }
@@ -9651,7 +9653,8 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .vp-room .ar-rows.is-team li > span:not(.ar-f) { white-space: normal; }
 .vp-room .ar-rows.is-team em { text-align: right; white-space: nowrap; }
 /* in an answer, a card's tray (its title, its button on the right) folds into the answer's row: the button leads it */
-.ch-north-msg [data-cc] .cc-tray { display: none; }
+.ch-north-msg [data-cc] .cc-tray, .ag-msg:has(.ag-acts2 .ch-move, .ag-acts2 .ch-move-done) [data-cc] .cc-tray { display: none; }
+.ch-move-done { margin-right: auto; font-style: normal; font-size: 14px; font-weight: 500; color: var(--navy); }
 /* the deal page: team page grammar. The move sits under North's read as the chart answers' button, with who drafts it beside it */
 .dp-move { display: flex; align-items: center; gap: 14px; margin: 0; }
 .dp-why { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mute); }
