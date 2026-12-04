@@ -672,6 +672,28 @@ const MK_TILES = (() => {
     "mk-rev": mk("mk-rev", "Marketing revenue", "Closed revenue from inbound-sourced deals in the month, Medium+ teams.", [612, 655, 640, 598, 560, 1165], 777, $K, (v) => (v === 0 ? "$0" : v >= 1000 ? `$${v / 1000}M` : `$${v}K`), 1300, [0, 400, 800, 1200], [["Events & Conferences", "$659K"], ["Paid Search (Branded)", "$285K"], ["Organic Search", "$87K"], ["Paid Social", "$78K"]], plan),
   };
 })();
+// every team's Q4 goals, as the Dashboard's own goal tiles (its bar, the pace mark for day 28 of 92, the call in the foot). Marketing's
+// four are its dashboard's Q4 goals with October against them; Sales, Onboarding and Product & Eng own the company goals they drive;
+// Customer Value's is NRR (GRR is already its first tile). RevOps has none set yet
+const TEAM_GOAL_TILES = (() => {
+  const PACE = 28 / 92, ST = { Behind: C.alert, Over: C.alert, Ahead: C.teal };
+  const tg = (id, label, owner, value, f, foot, pct, desc, series, keyMonthly, ok) => ({ text: C.navy, fill: C.navyFill, owner, keepLinked: true, secondary: "Pin to Dashboard", movers: [],
+    id, label, value, f, foot, pct, desc, lenses: [["monthly", "Monthly"]], openFoot: foot, openPct: `${Math.round(f * 100)}%`, series, keyMonthly, moves: [], ok,
+    mark: PACE, markFill: C.coral, markTitle: "Pace by today · 30%", markSub: `${Math.round(Math.min(1, f) * 100)}% of the way there`, preview: null, barFill: ST[pct], pctColor: ST[pct], short: label });
+  const KM = [["Month end", "sw"], ["Month to date", "mtd"], ["Monthly goal", "dot"]], src = " From the marketing dashboard (Inbound, Medium+ teams).";
+  return {
+    "mkq-ds": tg("mkq-ds", "Schedule 446 demos", "Lisa", "151", 151 / 446, "295 to go", "On pace", "Demos scheduled in Q4 against the 446 goal." + src, MK_TILES["mk-ds"].series, KM, "On pace: 151 of 446 by Oct 28, past the 30% the quarter needs by today."),
+    "mkq-dh": tg("mkq-dh", "Hold 267 demos", "Lisa", "97", 97 / 267, "170 to go", "On pace", "Demos held in Q4 against the 267 goal." + src, MK_TILES["mk-dh"].series, KM, "On pace: 97 of 267 held by Oct 28."),
+    "mkq-pipe": tg("mkq-pipe", "Build $8.61M of pipeline", "Lisa", "$2.69M", 2.685287 / 8.61, "$5.92M to go", "On pace", "Pipeline created in Q4 against the $8.61M goal." + src, MK_TILES["mk-pipe"].series, KM, "On pace, just: $2.69M of $8.61M by Oct 28."),
+    "mkq-rev": tg("mkq-rev", "Bring in $2.47M of revenue", "Lisa", "$1.17M", 1.165324 / 2.47, "$1.30M to go", "Ahead", "Marketing-sourced revenue in Q4 against the $2.47M goal." + src, MK_TILES["mk-rev"].series, KM, "Ahead: $1.17M of $2.47M in October alone, most of it from events."),
+    "cvq-grr": tg("cvq-grr", "Keep GRR above 96.9%", "Rick", "97.7%", 1, "0.8 pts above", "Ahead", "Gross revenue retention against the 96.93% floor, from Company Health.",
+      { line: true, vals: [97.2, 97.5, 97.0, 97.4, 97.9, 97.7], lo: 96.3, hi: 98.4, ticks: [96.5, 97, 97.5, 98], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 96.93, tLabel: "Floor 96.93%", unit: "pts" }, [["GRR", "line"], ["Floor", "dot"]], "Doing its job: 97.7% against a 96.93% floor. Nothing here needs you."),
+    "cvq-nrr": tg("cvq-nrr", "Hold NRR at 100%", "Rick", "99.9%", 0.999, "0.1 pts under", "On pace", "Net revenue retention against 100%, from Company Health.",
+      { line: true, vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.4, hi: 101.4, ticks: [99, 100, 101], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 100, tLabel: "Target 100%", unit: "pts" }, [["NRR", "line"], ["Target", "dot"]], "0.1 points under 100%. Brightline’s Nov 14 renewal is the one that moves it."),
+  };
+})();
+// which Q4 goals each team carries
+const TEAM_GOALS = { Marketing: ["mkq-ds", "mkq-dh", "mkq-pipe", "mkq-rev"], Sales: ["goal-arr", "goal-exp"], Onboarding: ["goal-ttv"], "Customer Value": ["cvq-nrr"], "Product & Eng": ["goal-felix"], RevOps: [] };
 const ARR_TILES = (() => {
   const A = _A26, sum = (k) => A[k][10] + A[k][11], mo = (v) => money(v);
   const $M = (v) => `$${v.toFixed(2)}M`; // two decimals throughout, as the ledger reads
@@ -960,6 +982,7 @@ function pinTile(id) {
   if (CHAT_TILES[id]) return CHAT_TILES[id];
   if (ARR_TILES[id]) return ARR_TILES[id];
   if (MK_TILES[id]) return MK_TILES[id];
+  if (TEAM_GOAL_TILES[id]) return TEAM_GOAL_TILES[id];
   if (GOAL_TILES[id]) return GOAL_TILES[id];
   const k = id === "arr" ? "ch-total" : id;
   const ch = CH_METRICS.find((m) => m.id === k);
@@ -2111,7 +2134,12 @@ function App() {
             ) : page.startsWith("dept:") ? (
               <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
                 <Safe k={page}><Department M={M} scrollRef={scrollRef} dept={page.slice(5)} focus={focus} go={go} replay={replayHealth}
-                  numbers={(ids) => <div className="top is-sam is-dept" ref={regionRef}><KeyMetrics M={M} who={who} intro={intro} regionRef={regionRef} tiles={ids} label={`${page.slice(5)} goals`} onGo={(pg) => goto(pg, pg)} openId={openId} onOpen={(id) => setOpenId((o) => (o === id ? null : id))} onClose={() => setOpenId(null)} /></div>} /></Safe>
+                  numbers={(ids) => <div className="top is-sam is-dept" ref={regionRef}><KeyMetrics M={M} who={who} intro={intro} regionRef={regionRef} tiles={ids} label={`${page.slice(5)} goals`} onGo={(pg) => goto(pg, pg)} openId={openId} onOpen={(id) => setOpenId((o) => (o === id ? null : id))} onClose={() => setOpenId(null)} /></div>}
+                  goals={(() => { const ids = TEAM_GOALS[page.slice(5)] || []; const on = ids.filter((id) => /On pace|Ahead/.test(pinTile(id).pct)).length;
+                    return <>
+                      <div className="gq-head tm-gq"><h2 className="gq-h">Q4 goals</h2><span>{ids.length ? `Day 28 of 92 · ${on} of ${ids.length} on pace` : "None set yet"}</span></div>
+                      {ids.length > 0 && <motion.div className="top is-lead is-goals" ref={goalRef} initial={false} animate={{ height: goalOpen ? goalOpenH(goalOpen, goalW()) : "auto" }} transition={goalOpen ? toMotion(M.open.expand) : toMotion(M.open.collapse)}>
+                        <KeyMetrics M={M} who={who} intro={intro} regionRef={goalRef} tiles={ids} label="Q4 goals" openH={goalOpenH} onGo={(pg) => goto(pg, pg)} openId={goalOpen} onOpen={(id) => setGoalOpen((o) => (o === id ? null : id))} onClose={() => setGoalOpen(null)} /></motion.div>}</>; })()} /></Safe>
               </motion.div>
             ) : (
             who === "sam" ? (

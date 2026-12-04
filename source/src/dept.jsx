@@ -151,7 +151,7 @@ function LaneSection({ r, M, P, open, sel, onPick, i, E }) {
   );
 }
 
-export function Department({ M, scrollRef, dept, focus, go, replay, numbers, ask }) {
+export function Department({ M, scrollRef, dept, focus, go, replay, numbers, goals, ask }) {
   const { E } = M.ctx;
   const D = DEPTS[dept] || { score: 0, lead: "", lanes: [], people: [] };
   const rows = LANES.map((l, r) => [l, r]).filter(([l]) => (D.lanes ? D.lanes.includes(l[0]) : l[1] === dept)).map(([, r]) => r);
@@ -201,10 +201,13 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers, ask
         <div className="hello dhp-top"><h1>{dept}</h1><TeamFaces D={D} rows={rows} dept={dept} /></div>
         <div className="tm-lead"><TeamRead dept={dept} /></div>
       </motion.header>
-      {/* the seven parts (DESIGN-RULES "Team pages"): North's read first, then the scorecard, the quarter's goals, and the team's
+      {/* the seven parts (DESIGN-RULES "Team pages"): North's read first, then the scorecard, the quarter's goals (the Dashboard's goal tiles), and the team's
           breakdown, trends and its own section. Marketing's scorecard is their own (four measures against goal); the rest are their lanes */}
-      {dept === "Marketing" && numbers ? numbers(["mk-ds", "mk-dh", "mk-pipe", "mk-rev"]) : rows.length && numbers ? numbers(ids) : <p className="dh-empty dhp-nonum">No metrics connected yet.</p>}
-      <div className="dh tm-own"><TeamGoals dept={dept} /><TeamOwn dept={dept} /></div>
+      {/* Marketing's measures are its Q4 goals (October is all of Q4 so far, so a separate October row would say the same numbers twice);
+          each goal tile opens the month-by-month chart against the monthly goal */}
+      {dept === "Marketing" ? null : rows.length && numbers ? numbers(ids) : <p className="dh-empty dhp-nonum">No metrics connected yet.</p>}
+      {goals}
+      <div className="dh tm-own"><TeamOwn dept={dept} /></div>
     </div>
   );
 }

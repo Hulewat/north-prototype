@@ -122,7 +122,9 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **Team page head.** The team's name, with its people on the same line at the right (hover a face for who and what they own, click to
   message). No lead line, no names written out, no status line. North's read comes first, above the scorecard.
 - **Team pages are for everyone.** No "Needs a decision" there: a decision belongs on the person who makes it (their Your Day).
-  North's read sits in the header under the name. Goals are the Dashboard's own goal rows (Q4, today's cut).
+  North's read sits in the header under the name. Every team's Q4 goals are the Dashboard's own goal tiles (KeyMetrics with goal
+  tiles: bar, coral pace dot, call in the foot, "Q4 goals · Day 28 of 92 · N of M on pace"). Never a new goal UI. A goal that
+  repeats a scorecard tile isn't shown twice (Marketing's goals are its scorecard; Customer Value's GRR tile isn't also a goal).
 - **Teams at real size.** Fello is ~130 people. A team's header is its leads' faces opening North's dropdown (Work's: drops under
   its trigger at its own size, names only, roomy rows; pick anyone to message). Never a "N people" button, never a menu that grows
   around its trigger, never role and avatar crammed into each row.
