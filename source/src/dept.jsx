@@ -236,7 +236,8 @@ function DeptHere({ D, rows }) {
 // trigger stays put). Inside, the agents on it now and everyone on the team, face and name (a team of 35 scrolls). Picking anyone starts a
 // conversation with them (the chat's float, @ them)
 const ini = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
-const Av20 = ({ k, n }) => (AGENTS[k] ? <AgentMark id={k} size={20} /> : PHOTOS[k] ? <span className="dh-ph" style={{ width: 20, height: 20, backgroundImage: `url(${PHOTOS[k]})` }} /> : <span className="tf-ini">{ini(n)}</span>);
+// one mark for anyone on a team, always in the same round box: a photo, an agent's face, or initials. Same size on every team page
+const Av20 = ({ k, n, size = 20 }) => <span className="tf-av" style={{ width: size, height: size, fontSize: Math.round(size * 0.32) }}>{AGENTS[k] ? <AgentMark id={k} size={size} /> : PHOTOS[k] ? <span className="dh-ph" style={{ width: size, height: size, backgroundImage: `url(${PHOTOS[k]})` }} /> : ini(n)}</span>;
 function TeamFaces({ D, rows, dept }) {
   useTick(1500);
   const R = ROSTER[dept] || { leads: (D.people || []).map((k) => [k, ""]), rest: [] };
@@ -244,10 +245,12 @@ function TeamFaces({ D, rows, dept }) {
   const faces = R.leads.map(([k]) => k).filter((k) => PHOTOS[k]);
   const everyone = [...agents.map((k) => ({ k, n: nmOf(k), role: `${AGENTS[k].role} · working on it now` })), ...R.leads.map(([k, role]) => ({ k, n: nmOf(k), role })), ...R.rest.map((p, i) => ({ k: `r${i}`, n: p.n, role: p.role }))];
   if (!everyone.length) return null;
+  // the trigger always shows three, the same way on every team: people with photos first, then agents on it, then whoever's next
+  const rank = (p) => (PHOTOS[p.k] ? 0 : AGENTS[p.k] ? 1 : 2), front = [...everyone].sort((a, b) => rank(a) - rank(b)).slice(0, 3);
   const chat = (close, name) => { close(); dispatchEvent(new CustomEvent("north:compose", { detail: { text: `@${name.split(" ")[0]} `, topic: dept, mode: "float" } })); };
   return (
     <div className="mg-rc-acts tf-dd">
-      <Dd cls=" is-who" right long={everyone.length > 8} label={<span className="mg-faces" aria-label={`${everyone.length} on ${dept}`}>{(faces.length ? faces : everyone.slice(0, 3).map((p) => p.k)).map((k, i) => <span key={k} style={{ zIndex: 10 - i }}><Av20 k={k} n={nmOf(k)} /></span>)}</span>}
+      <Dd cls=" is-who" right long={everyone.length > 8} label={<span className="mg-faces tf-faces" aria-label={`${everyone.length} on ${dept}`}>{front.map((p, i) => <span key={p.k} style={{ zIndex: 10 - i }}><Av20 k={p.k} n={p.n} size={28} /></span>)}</span>}
         menu={(close) => everyone.map((p) => <button key={p.k} type="button" onClick={() => chat(close, p.n)} title={`Chat with ${p.n}, ${p.role}`}><Av20 k={p.k} n={p.n} />{p.n}</button>)} />
     </div>
   );
