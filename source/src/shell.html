@@ -9262,5 +9262,28 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .mg-due-ds { flex: none; display: grid; color: var(--navy); }
 .mg-due .gq-av { flex: none; }
 .mg-cg .mg-due { margin: 0 0 8px; padding: 0 12px; }
+
+/* ---- desktop Work: what needs you (the phone's rules) — the move at the row's end, and the panel it opens */
+.wk-rmv { grid-column: 3 / -1; justify-self: end; display: flex; align-items: center; }
+.wk-move { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 2px; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; font-style: normal; color: var(--navy); cursor: pointer; }
+.wk-move .fl-go { opacity: 1; transform: none; }
+.wk-tf.is-move { justify-content: space-between; }
+.wk-tf.is-move .wk-move { flex: 1; justify-content: space-between; padding: 0; } /* the foot is the move: words left, arrow right */
+.wk-need-glass { position: fixed; inset: 0; z-index: 900; background: rgba(250,248,246,.55); -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); }
+.wk-need { position: fixed; z-index: 901; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: 20px 22px 22px; border-radius: 12px; background: #fffdfb; box-shadow: 0 0 0 .5px rgba(9,53,85,.12), 0 24px 60px -24px rgba(9,53,85,.28); }
+.wk-need-h { display: flex; align-items: center; gap: 12px; }
+.wk-need-hn { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.wk-need-h > :first-child { flex: none; }
+.wk-need-h b { font-size: 17px; line-height: 24px; font-weight: 600; color: var(--navy); }
+.wk-need-h small { font-size: 13px; line-height: 18px; font-weight: 500; color: #8a8a8a; }
+.wk-need-x { flex: none; }
+.wk-need-clip { display: flex; flex-direction: column; gap: 14px; }
+.wk-need-clip .mneed-q { font-size: 18px; line-height: 27px; }
+.wk-need-why { margin: 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #545454; }
+.wk-need-go { display: flex; gap: 10px; }
+.wk-need-b { height: 42px; padding: 0 18px; border: 0; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
+.wk-need-b.is-rec { flex: 1; background: var(--navy); color: #fff; }
+.wk-need-b.is-snooze { background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; color: var(--navy); }
+.wk-need-b:active { transform: scale(.985); }
 </style>
 <div id="root"></div>

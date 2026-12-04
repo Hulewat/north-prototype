@@ -107,7 +107,7 @@ function TaskPage({ t, w, m, from, onBack, onRead, onAsk }) {
 // the thing itself, played where you are: tap the frame and the clip runs from the spot (0:40), a playhead crossing the sound
 // and the quote lighting word by word as it's said. No second page, no file to open to find it
 const CLIP_S = 8;
-function Clip({ need }) {
+export function Clip({ need }) {
   const [t, setT] = useState(null), box = useRef(null), [mk, setMk] = useState(null), words = need.quote.split(" ");
   useLayoutEffect(() => { const b = box.current; if (!b) return; const r = b.getBoundingClientRect();
     const ln = [...b.querySelectorAll("line")].map((l) => l.getBoundingClientRect()).find((q) => q.height > r.height * 0.3 && q.width < 3);

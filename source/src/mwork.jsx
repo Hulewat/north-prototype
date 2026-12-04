@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { talk } from "./team-talk.js";
 import { useWho } from "./seat.js";
 import { Peek, LetterLight, DotSphere, useTick, useGoals, steerRun } from "./goals.jsx";
-import { workModel, live, Bar, Pic, Face, nameOf, ABOUT, open_, kindOfFile, MAKE } from "./work.jsx";
+import { workModel, live, Bar, Pic, Face, nameOf, ABOUT, open_, kindOfFile, MAKE, MOVES, doing, rankNow } from "./work.jsx";
 import { MenuBtn, keep, UPS, addFiles, toast, AskFoot, GrowPage } from "./mchat.jsx";
 import { measure } from "./mmotion.js";
 import { showFile } from "./files.jsx";
@@ -28,18 +28,6 @@ const RISE = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1,
 // its next move. What's yours to do comes first and its move is the navy one
 // what needs you in Work, as one record each: the need page is built from it. You can't OK what you haven't seen, so the
 // card's move opens the page, and the page shows the thing in full at the spot before the OK. The quote is the sample's own
-const MOVES = { brightvid: { see: "See the quote", l: "OK the quote", said: "Lisa has your OK",
-  who: "lisa", title: "OK the 0:40 quote", ask: "OK the 0:40 quote", due: "Due today", open: "Open the video at 0:40",
-  quote: "“Every listing page used to wait on a developer. Now we ask Felix, and it’s live before the open house.”",
-  why: "It plays at the Nov 24 workshop, then on the Portal launch page." } };
-// the small line under a piece of work says only what the lines above don't: how far along (the bar; no step count, the line
-// already says the step), and whose or when only if the line hasn't named them. What's yours to do carries just its move
-// what's in progress is named as it's happening: an agent's "Write the Monday sync doc" is "Writing the Monday sync doc"; a file
-// being made says what's being done to it. Done work keeps its name
-const ING = { brightvid: "Finishing Brightwater’s customer story", boarddeck: "Drafting the board deck", saastr: "Drafting your SaaStr talk", retplan: "Drafting the Q4 retention plan" };
-const ing = (w) => { const l = w.toLowerCase(), irr = { run: "Running", get: "Getting", set: "Setting", plan: "Planning", map: "Mapping", ship: "Shipping", see: "Seeing", be: "Being" };
-  if (irr[l]) return irr[l]; if (/ing$/.test(l)) return w; if (/[^aeiou]e$/.test(l)) return w.slice(0, -1) + "ing"; return w + "ing"; };
-const doing = (c) => { if (ING[c.k]) return ING[c.k]; if (c.kind === "file") return c.t; const [w, ...rest] = String(c.t).split(" "); return [ing(w), ...rest].join(" "); };
 // an agent's job shows North's working mark (the sphere, on the same warm well as a picture), not the agent's face
 const Working = ({ c, L, size }) => <span className="wk-task wk-job"><DotSphere seed={c.k} run={L.run !== false} stage={L.k || 0} size={size} /></span>;
 const PASS = 4.2; // a title's shimmer: one sweep in about four seconds (a short line at the long-step pace looked stalled)
@@ -158,7 +146,7 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
   const pick = useRef(null), scroller = useRef(null), headRef = useRef(null), findRef = useRef(null);
   const M = workModel({ me, T, gs, tab, q, ups });
   // what you've given your OK to is done: it leaves In progress and lands at the top of what's done
-  const now = M.now.filter((c) => !okd.some((x) => x.k === c.k)).sort((a, b) => (live(b).yours && !snz.includes(b.k) ? 1 : 0) - (live(a).yours && !snz.includes(a.k) ? 1 : 0)), done = [...okd.filter(() => tab === "Suggested" && !M.needle).map((c) => ({ ...c.f, when: "Just now" })), ...M.done];
+  const now = M.now.filter((c) => !okd.some((x) => x.k === c.k)).sort((a, b) => rankNow(b, snz) - rankNow(a, snz)), done = [...okd.filter(() => tab === "Suggested" && !M.needle).map((c) => ({ ...c.f, when: "Just now" })), ...M.done];
   const shown = M.needle || allP ? now : now.slice(0, TOP), yoursN = now.filter((c) => live(c).yours).length;
   const ok = (c, mv) => { setOkd((o) => [c, ...o]); say(mv.said); };
   // the move opens the thing at the spot you're asked about; the OK comes back from there

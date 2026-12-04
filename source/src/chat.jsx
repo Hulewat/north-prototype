@@ -2192,6 +2192,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   const ctxMode = () => (stRef.current === "float" ? "float" : "dock"); // asking about something: keep it in view
 
   const toast = (t) => { setToast(t); clearTimeout(toast.t); toast.t = setTimeout(() => setToast(null), 2200); };
+  useEffect(() => { const f = (e) => e.detail && toast(e.detail); addEventListener("north:toast", f); return () => removeEventListener("north:toast", f); }, []); // any page can say what just happened
   // the field grows to fit what's written, like Claude's
   const fitInput = () => { const el = inputRef.current; if (!el || el.tagName !== "TEXTAREA") return; el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, 196)}px`; el.style.overflowY = el.scrollHeight > 196 ? "auto" : "hidden"; };
   useLayoutEffect(fitInput, [val, state, voice]);

@@ -14,6 +14,8 @@ import { CoverArt, hasCoverArt } from "./covers.jsx";
 import { Dd } from "./meetings.jsx";
 import { getWho, useWho } from "./seat.js";
 import { Peek, agentJobs, runDone, LetterLight, DotSphere, STEP_MS, useTick, useGoals } from "./goals.jsx";
+import { Clip } from "./mmeet.jsx";
+import { snoozeLine } from "./mchat.jsx";
 
 export const nameOf = (k, me) => (k === me ? "You" : PEOPLE[k] ? PEOPLE[k].n : AGENTS[k] ? AGENTS[k].n : k === "sam" ? "Sam" : k);
 export const Face = ({ k, size = 22 }) => (AGENTS[k] ? <AgentMark id={k} size={size} />
@@ -98,6 +100,19 @@ const TW = 72, TH = 10, TK = 1.5, TSTEP = (TW - TK) / (N_TICK - 1);
 export const Bar = ({ pct }) => { const on = Math.max(1, Math.round((pct / 100) * N_TICK));
   return <span className="pk-pr" aria-label={`${pct}% done`}><svg className="pk-bar pk-svg" width={TW} height={TH} viewBox={`0 0 ${TW} ${TH}`} aria-hidden="true">
     {Array.from({ length: N_TICK }, (_, i) => <rect key={i} x={+(i * TSTEP).toFixed(3)} y="0" width={TK} height={TH} rx=".5" className={i < on ? "is-on" : ""} />)}</svg><b>{pct}%</b></span>; };
+// ---- shared with the phone (mwork.jsx): what needs you, as one record each, and in-progress work named as it happens
+export const MOVES = { brightvid: { see: "See the quote", l: "OK the quote", said: "Lisa has your OK",
+  who: "lisa", title: "OK the 0:40 quote", ask: "OK the 0:40 quote", due: "Due today", open: "Open the video at 0:40",
+  quote: "“Every listing page used to wait on a developer. Now we ask Felix, and it’s live before the open house.”",
+  why: "It plays at the Nov 24 workshop, then on the Portal launch page." } };
+// the small line under a piece of work says only what the lines above don't: how far along (the bar; no step count, the line
+// already says the step), and whose or when only if the line hasn't named them. What's yours to do carries just its move
+// what's in progress is named as it's happening: an agent's "Write the Monday sync doc" is "Writing the Monday sync doc"; a file
+// being made says what's being done to it. Done work keeps its name
+const ING = { brightvid: "Finishing Brightwater’s customer story", boarddeck: "Drafting the board deck", saastr: "Drafting your SaaStr talk", retplan: "Drafting the Q4 retention plan" };
+const ing = (w) => { const l = w.toLowerCase(), irr = { run: "Running", get: "Getting", set: "Setting", plan: "Planning", map: "Mapping", ship: "Shipping", see: "Seeing", be: "Being" };
+  if (irr[l]) return irr[l]; if (/ing$/.test(l)) return w; if (/[^aeiou]e$/.test(l)) return w.slice(0, -1) + "ing"; return w + "ing"; };
+export const doing = (c) => { if (ING[c.k]) return ING[c.k]; if (c.kind === "file") return c.t; const [w, ...rest] = String(c.t).split(" "); return [ing(w), ...rest].join(" "); };
 export function live(c) {
   if (c.kind === "job") { const A = window.__northAgents, j = (A && A.jobs && A.jobs().find((x) => x.id === c.j.id)) || c.j, d = (A && A.detail && A.detail(c.j.id)) || c.d || {}, plan = d.plan || [];
     const done = d.st === "done", k = done ? plan.length : Math.min(d.k || 0, Math.max(0, plan.length - 1));
@@ -108,19 +123,28 @@ export function live(c) {
     return { step: done ? "Done" : (st[k] || [])[1], pct: done ? 100 : Math.round(((k + 0.5) / n) * 100), where: done ? "Done" : `Step ${k + 1} of ${n}`, run: !done, k }; }
   return { step: c.line, pct: c.pct, where: c.where || c.f.when || "Today", yours: c.yours };
 }
-function ProgRow({ c, i, me, open, onOpen }) {
+// a row says each thing once (the phone's rule): the title is what's happening, lit while it works; the line under it is the step;
+// the bar says how far (no step count beside it); whose it is only when the line hasn't named them and it isn't a job (its
+// working mark is the agent's). What's yours to do carries its move at the row's end, in navy, and opens it to do
+const PASS = 4.2, ARROW = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>;
+// what needs you first, then everything moving, then what you've put off (it says when it's back)
+export const rankNow = (c, snz) => { const y = live(c).yours; return y && snz.includes(c.k) ? 0 : y ? 2 : 1; };
+const rowBits = (c, L, me) => { const who = nameOf(c.face, me), named = who && String(L.step || "").includes(who);
+  return { where: L.pct == null && !L.yours ? L.where : null, who: c.kind === "file" && !named && !L.yours ? c.face : null }; };
+function ProgRow({ c, i, me, open, onOpen, onSee, snoozed }) {
   useTick(c.kind !== "file");
-  const L = live(c), f = c.f;
+  const L = live(c), f = c.f, mv = L.yours ? MOVES[c.k] : null, B = rowBits(c, L, me);
   return (
     <motion.li className={`wk-pi${open ? " is-open" : ""}`} style={{ overflow: "hidden" }} {...(i < TOP ? { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: i * 0.022 + 0.02 } } } : { initial: { opacity: 0, height: 0 }, animate: { opacity: 1, height: "auto", transition: { height: { duration: 0.26, ease: [0.22, 1, 0.36, 1], delay: (i - TOP) * 0.012 }, opacity: { duration: 0.2, delay: (i - TOP) * 0.012 + 0.08 } } } })}
       exit={{ opacity: 0, height: 0, transition: { height: { duration: 0.32, ease: [0.4, 0, 0.2, 1] }, opacity: { duration: 0.15 } } }}>
       <div className="wk-r" role="button" tabIndex={0} aria-expanded={c.kind !== "file" ? open : undefined}
-        onClick={(e) => (c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-rp")) : onOpen())} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.click()}>
+        onClick={(e) => (mv ? onSee(c, e.currentTarget) : c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-rp")) : onOpen())} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.click()}>
         <span className={`wk-rp${c.kind === "file" ? "" : " is-job"}`}><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task"><DotSphere seed={c.k} run={L.run} stage={L.k} size={22} /></span>}</span></span>
-        <span className="wk-rn"><b>{c.t}</b><small className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={L.step || ""} /> : L.step}</small></span>
-        <span className="wk-ra">{L.pct != null && <Bar pct={L.pct} />}</span>
-        <span className="wk-rw">{L.where}</span>
-        <span className="wk-rb"><Face k={c.face} />{nameOf(c.face, me)}</span>
+        <span className="wk-rn"><b><LetterLight text={doing(c)} pass={PASS} /></b><small className={L.yours && !snoozed ? "is-yours" : ""}>{snoozed || L.step}</small></span>
+        {mv && !snoozed ? <span className="wk-rmv"><button type="button" className="wk-move" onClick={(e) => { e.stopPropagation(); onSee(c, e.currentTarget.closest(".wk-r")); }}>{mv.see}{ARROW}</button></span> : <>
+          <span className="wk-ra">{L.pct != null && <Bar pct={L.pct} />}</span>
+          <span className="wk-rw">{B.where}</span>
+          <span className="wk-rb">{B.who && <><Face k={B.who} />{nameOf(B.who, me)}</>}</span></>}
       </div>
       <AnimatePresence initial={false}>{open && <motion.div key="x" className="wk-x" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
         <div className="wk-xi"><Peek c={c} title={false} flat act /></div></motion.div>}</AnimatePresence>
@@ -142,18 +166,18 @@ function MoreStack({ items, n, open, onClick, i = 0 }) {
     </motion.button>);
 }
 // the same piece as a tile, for the gallery: its picture (a file's art, or the agent's work going on), then where it stands
-export function ProgTile({ c, me, open, onOpen, who = true, i = 0 }) {
+export function ProgTile({ c, me, open, onOpen, onSee, snoozed, who = true, i = 0 }) {
   useTick(c.kind !== "file");
-  const L = live(c), f = c.f, step = stepOn(c, L);
+  const L = live(c), f = c.f, step = snoozed || stepOn(c, L), mv = L.yours && !snoozed ? MOVES[c.k] : null;
   // the card holds the picture (or, with no picture yet, the working mark) and, in its grey foot, how far along (the bar, the
   // percentage in the right corner). Under it: what it is and the step it's on. No step count: the line already says which step
   return (
     <motion.button layout {...IN(i)} type="button" className={`wk-tile${open ? " is-open" : ""}`} aria-label={c.t} aria-expanded={c.kind !== "file" ? open : undefined}
-      onClick={(e) => (c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-thumb")) : onOpen())}>
+      onClick={(e) => (mv && onSee ? onSee(c, e.currentTarget) : c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-thumb")) : onOpen())}>
       {/* the card: the picture on paper, and in the grey foot under it how far along it is: the bar, its percentage in the right corner (or, with no percentage, when) */}
       <span className="wk-thumb"><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task wk-job"><DotSphere seed={c.k} run={L.run} stage={L.k} size={34} /></span>}</span>{c.kind === "file" && GO}
-        <span className="wk-tf">{L.pct != null ? <Bar pct={L.pct} /> : <em>{L.where}</em>}</span></span>
-      <span className="wk-tt"><b>{c.t}</b><span className={L.yours ? "is-yours" : ""}>{L.run ? <LetterLight text={step} /> : step}</span></span>
+        <span className={`wk-tf${mv ? " is-move" : ""}`}>{mv ? <em className="wk-move">{mv.see}{ARROW}</em> : L.pct != null ? <Bar pct={L.pct} /> : <em>{L.where}</em>}</span></span>
+      <span className="wk-tt"><b><LetterLight text={doing(c)} pass={PASS} /></b><span className={L.yours && !snoozed ? "is-yours" : ""}>{step}</span></span>
     </motion.button>);
 }
 // the step a piece of work is on, in a few words: an agent's job names its step ("Write the summary"); a file says where it stands
@@ -217,6 +241,26 @@ export function workModel({ me, T, gs, tab, q, ups = [] }) {
   return { now, nowList, done, tabs, needle, everything, shared };
 }
 
+// ---- what needs you, opened (desktop's take on the phone's need page): a panel that grows out of the row you clicked to the
+// middle of the page over light glass, and its parts cascade in. Who's asking and when it's due; the thing itself to play right
+// here (you never OK what you haven't seen); one line of why; the move and Not now (a snooze that says when it's back). Esc,
+// the ×, or a click on the glass puts it back into its row
+function NeedPanel({ c, from, me, onClose, onOk, onSnooze }) {
+  const mv = MOVES[c.k], W0 = 560, T0 = Math.max(72, Math.round(innerHeight / 2 - 290)), L0 = Math.round(innerWidth / 2 - W0 / 2);
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, []);
+  const box = from ? { top: from.t, left: from.l, width: from.w, height: from.h } : { top: T0 + 20, left: L0, width: W0, height: 200 };
+  const item = (i) => ({ initial: { opacity: 0, y: 8, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1], delay: 0.16 + i * 0.05 } }, exit: { opacity: 0, transition: { duration: 0.12 } } });
+  return (<>
+    <motion.i className="wk-need-glass" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onClick={onClose} />
+    <motion.div className="wk-need" role="dialog" aria-label={mv.title} initial={{ ...box, opacity: 0.6 }} animate={{ top: T0, left: L0, width: W0, height: "auto", opacity: 1 }} exit={{ ...box, opacity: 0, transition: { duration: 0.28, ease: [0.4, 0, 0.2, 1] } }}
+      transition={{ type: "spring", visualDuration: 0.46, bounce: 0.1 }}>
+      <motion.div className="wk-need-h" {...item(0)}><Face k={mv.who} size={28} /><span className="wk-need-hn"><b>{mv.ask}</b><small>{mv.due}</small></span>
+        <button type="button" className="ibtn wk-need-x" aria-label="Close" title="Close (Esc)" onClick={onClose}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" /></svg></button></motion.div>
+      <motion.div className="wk-need-clip" {...item(1)}><Clip need={{ ...mv, pic: <Pic f={c.f} /> }} /></motion.div>
+      <motion.p className="wk-need-why" {...item(2)}>{mv.why}</motion.p>
+      <motion.div className="wk-need-go" {...item(3)}><button type="button" className="wk-need-b is-rec" onClick={onOk}>{mv.l}</button><button type="button" className="wk-need-b is-snooze" onClick={onSnooze}>Not now</button></motion.div>
+    </motion.div></>);
+}
 export function WorkPage({ M, scrollRef }) {
   const who = useWho(), me = who === "sam" ? "sam" : "seth";
   const [T, setT] = useState(() => talk.get()); React.useEffect(() => talk.sub(setT), []);
@@ -248,7 +292,15 @@ export function WorkPage({ M, scrollRef }) {
       if (document.documentElement.classList.contains("chat-open") || (t && /^(INPUT|TEXTAREA)$/.test(t.tagName))) return; setOpenP(null); };
     addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [openP]);
   useTick(true); // jobs start and finish while you look
-  const { now: nowAll, nowList, done, tabs, needle, everything } = workModel({ me, T, gs, tab, q, ups }); const now = nowAll;
+  const { now: nowAll0, nowList, done: done0, tabs, needle, everything } = workModel({ me, T, gs, tab, q, ups });
+  // what needs you opens to one panel (the thing itself, why, OK or Not now); OK'd, it leaves In Progress and lands at the top of
+  // what's done; snoozed, it moves down and says when it's back
+  const [need, setNeed] = useState(null), [okd, setOkd] = useState([]), [snz, setSnz] = useState([]);
+  const nowAll = nowAll0.filter((c) => !okd.some((x) => x.k === c.k)).sort((a, b) => rankNow(b, snz) - rankNow(a, snz)), now = nowAll;
+  const done = [...okd.filter(() => tab === "Suggested" && !needle).map((c) => ({ ...c.f, when: "Just now" })), ...done0];
+  const see = (c, el) => { const r = el && el.getBoundingClientRect(); setNeed({ c, from: r ? { t: r.top, l: r.left, w: r.width, h: r.height } : null }); };
+  const okIt = (c) => { const mv = MOVES[c.k]; setOkd((o) => [c, ...o]); setNeed(null); dispatchEvent(new CustomEvent("north:toast", { detail: mv.said })); };
+  useEffect(() => { const h = (ev) => { const c = nowAll0.find((x) => x.k === ev.detail.k); if (c && MOVES[c.k]) okIt(c); }; addEventListener("north:file-ok", h); return () => removeEventListener("north:file-ok", h); });
   const metaOf = (f) => `${nameOf(f.by, me)} · ${f.kind} · ${f.when || "Today"}`;
   
 
@@ -286,8 +338,8 @@ export function WorkPage({ M, scrollRef }) {
           <div className="wk-sh"><h2 className="dh-sec">In Progress</h2>{toggle}</div>
           {/* the top three (what needs you comes first); the rest on ask, under the list as everywhere else. A search shows every match */}
           <Swap k={view}>{view === "list"
-            ? <ul className="wk-list"><AnimatePresence>{shownP.map((c, i) => <ProgRow key={c.k} c={c} i={i} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}</AnimatePresence></ul>
-            : <><div className="wk-grid"><AnimatePresence mode="popLayout">{shownP.map((c, i) => <ProgTile key={c.k} i={i} c={c} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} />)}
+            ? <ul className="wk-list"><AnimatePresence>{shownP.map((c, i) => <ProgRow key={c.k} c={c} i={i} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onSee={see} snoozed={snz.includes(c.k) ? snoozeLine(c.k) : null} />)}</AnimatePresence></ul>
+            : <><div className="wk-grid"><AnimatePresence mode="popLayout">{shownP.map((c, i) => <ProgTile key={c.k} i={i} c={c} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onSee={see} snoozed={snz.includes(c.k) ? snoozeLine(c.k) : null} />)}
               {!needle && now.length > top && <DeckTile key="deck" i={shownP.length} items={deckOf(now.slice(top))} n={now.length - top} open={allP} onClick={() => setAllP((v) => !v)} />}</AnimatePresence></div>
               <AnimatePresence initial={false}>{openC && <motion.div key={openC.k} className="wk-x wk-xg" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
                 <div className="wk-xi"><p className="wk-xh">{openC.t}<span>{nameOf(openC.face, me)}</span></p><Peek c={openC} title={false} flat act /></div></motion.div>}</AnimatePresence></>}</Swap>
@@ -301,6 +353,8 @@ export function WorkPage({ M, scrollRef }) {
             : <div className="wk-grid"><AnimatePresence mode="popLayout">{done.map((f, i) => <Tile key={f.k} i={i + base} f={f} line={ABOUT[f.k] || f.dept || subOf(f)} meta={metaOf(f)} />)}</AnimatePresence></div>}</Swap>
         </section>}
       </Swap>
+      {createPortal(<AnimatePresence>{need && <NeedPanel key="need" c={need.c} from={need.from} me={me} onClose={() => setNeed(null)} onOk={() => okIt(need.c)}
+        onSnooze={() => { setSnz((z) => [...z, need.c.k]); setNeed(null); dispatchEvent(new CustomEvent("north:toast", { detail: snoozeLine(need.c.k) })); }} />}</AnimatePresence>, document.body)}
       {createPortal(<AnimatePresence>{look && <motion.div key="look" className="wk-look" onClick={() => setLook(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
         <motion.img src={look.url} alt={look.t} initial={{ scale: 0.96 }} animate={{ scale: 1 }} exit={{ scale: 0.98 }} transition={{ duration: 0.35, ease: EASE }} /><span>{look.t}</span></motion.div>}</AnimatePresence>, document.body)}
       {slot && createPortal(<motion.div className="wk-dock" aria-hidden={!inNav} initial={false}
