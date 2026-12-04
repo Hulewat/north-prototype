@@ -631,7 +631,7 @@ function AskQuote({ ask, video }) {
 // ---- a clip's waveform, drawn for the page that asks you about it: over glass (soft colour moving under frosted paper), the bars
 // grained like paper, the part already heard in North's violet-to-navy, the rest frosted white. Your mark (the place you're
 // asked about) and the playhead are salmon; the mark carries its label on a glass chip
-const WV_N = 112, WV_LEN = 134, WV_AT = 40;
+const WV_N = 84, WV_LEN = 134, WV_AT = 40;
 const WV_H = Array.from({ length: WV_N }, (_, i) => { const a = Math.sin(i * 0.37) * 0.5 + Math.sin(i * 0.11 + 1.3) * 0.35 + Math.sin(i * 1.7) * 0.25, env = 0.55 + 0.45 * Math.abs(Math.sin(i * 0.09 + 0.6));
   return Math.max(0.12, Math.min(1, (0.55 + a * 0.45) * env)); });
 function Wave({ t }) {
@@ -642,15 +642,16 @@ function Wave({ t }) {
       <svg className="wv-svg" viewBox="0 0 1000 420" preserveAspectRatio="none">
         <defs>
           <linearGradient id="wv-heard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7a5cd0" /><stop offset=".55" stopColor="#4b3a9e" /><stop offset="1" stopColor="#093555" /></linearGradient>
-          <filter id="wv-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n" /><feColorMatrix in="n" type="saturate" values="0" result="g" />
-            <feComponentTransfer in="g" result="g2"><feFuncA type="linear" slope=".35" /></feComponentTransfer><feComposite in="g2" in2="SourceGraphic" operator="in" result="gi" /><feBlend in="SourceGraphic" in2="gi" mode="multiply" /></filter>
+          <filter id="wv-grain" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.6 0.9" numOctaves="3" seed="7" result="n" /><feColorMatrix in="n" type="saturate" values="0" result="g" />
+            <feComponentTransfer in="g" result="g2"><feFuncR type="linear" slope="1.8" intercept="-.4" /><feFuncG type="linear" slope="1.8" intercept="-.4" /><feFuncB type="linear" slope="1.8" intercept="-.4" /><feFuncA type="linear" slope="0" intercept=".8" /></feComponentTransfer>
+            <feComposite in="g2" in2="SourceGraphic" operator="in" result="gi" /><feBlend in="gi" in2="SourceGraphic" mode="overlay" /></filter>
         </defs>
         <g filter="url(#wv-grain)">{WV_H.map((h, i) => { const bx = X0 + (X1 - X0) * (i / (WV_N - 1)), hh = h * 300, on = bx <= heard, near = t != null && Math.abs(bx - play) < 26;
-          return <rect key={i} x={bx - 2.6} y={210 - hh / 2 - (near ? 6 : 0)} width="5.2" height={hh + (near ? 12 : 0)} rx="2.6" fill={on ? "url(#wv-heard)" : "rgba(9,53,85,.16)"} style={{ transition: "y .25s, height .25s, fill .3s" }} />; })}</g>
+          return <rect key={i} x={bx - 3.6} y={210 - hh / 2 - (near ? 6 : 0)} width="7.2" height={hh + (near ? 12 : 0)} rx="3.6" fill={on ? "#5a43b5" : "#c9c6d6"} style={{ transition: "y .25s, height .25s, fill .3s" }} />; })}</g>
         <line x1={mark} x2={mark} y1="64" y2="370" stroke="#ff725c" strokeWidth="2" />
         {t != null && <line x1={play} x2={play} y1="44" y2="380" stroke="#ff725c" strokeWidth="2.5" strokeLinecap="round" />}
       </svg>
-      <i className="wv-dot" style={{ left: `${(mark / 1000) * 100}%` }} /><em className="wv-mark" style={{ left: `${(mark / 1000) * 100}%` }}>0:40 · your OK</em>
+      <em className="wv-mark" style={{ left: `${(mark / 1000) * 100}%` }}>0:40 · your OK</em>
     </span>);
 }
 // ---- desktop: something that needs you, as the page it is. The thing itself big on the left (a video plays where it is: click
