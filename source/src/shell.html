@@ -9707,9 +9707,7 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .dp-ct-b { overflow: hidden; }
 .dp-ct-b .ar-draft-in { padding: 4px 0 16px 42px; }
 .dp-ct-b .ar-draft-a { display: flex; gap: 8px; }
-.dp-tick { flex: none; display: grid; place-items: center; width: 18px; height: 18px; margin-right: -4px; padding: 0; border: 1.25px solid rgba(9,53,85,.35); border-radius: 50%; background: none; color: #fff; cursor: pointer; transition: background .2s, border-color .2s; }
-.dp-tick:hover { border-color: var(--navy); }
-.dp-tick.is-on { background: var(--navy); border-color: var(--navy); cursor: default; }
+.dp-tick { flex: none; margin: 0 -4px 0 0; } /* the routines' checkbox (.rx-chk): ticks and unticks */
 .dp-steps li.is-done .tm-rw b { color: var(--mute); font-weight: 400; }
 </style>
 <div id="root"></div>

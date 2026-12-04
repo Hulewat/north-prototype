@@ -171,5 +171,6 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **A page you went into has Back where the eye goes: an arrow before its eyebrow, top left** (breakdowns, deals, tasks), with × still top right.
 - **A page about people lets you reach them from their row**: "Draft email" (the agent drafts it, you read it, it goes from the owner;
   never a blank email) and "Call" (one button; hovering shows the number in a tip with Copy; nothing in the row moves). Both log
-  to What's happened. Steps tick done from a circle; anything bigger (re-plan, hand over) is K.
+  to What's happened. Steps tick done with the product's checkbox (the routines' .rx-chk, never a made-up circle) and untick back; anything bigger (re-plan, hand over) is K.
 - **A page opened from a page swaps in place and Back goes to the page you came from**, not out to the team page.
+- **No "Ask North about this · K" tip on hover.** It was retired: annoying. K is taught elsewhere; nothing pops up while you read.

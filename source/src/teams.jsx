@@ -602,10 +602,12 @@ function DealPage({ room }) {
   const me = getWho() === "sam", owner = me ? "You" : "Sam";
   const [did, setDid] = useState(null), [txt, setTxt] = useState(room.note || ""), [pick, setPick] = useState(null);
   // the steps are yours to move: tick one done and the next comes up; anything bigger (re-plan it, hand it over) is K
-  const [path, setPath] = useState(room.path), [logged, setLogged] = useState([]);
-  const log = (t, who = "sam") => setLogged((l) => [...l, ["Today", t, who]]);
-  const tick = (i) => setPath((ps) => { const n = ps.map((p, j) => (j === i ? { ...p, st: "done" } : p)); const nx = n.findIndex((p) => p.st !== "done"); if (nx >= 0 && n[nx].st !== "now") n[nx] = { ...n[nx], st: "now" };
-    const n2 = n.findIndex((p, j) => j > nx && p.st !== "done"); if (n2 >= 0 && n[n2].st === "later") n[n2] = { ...n[n2], st: "next" }; log(`Step done: ${ps[i].t}`, ps[i].who); return n; });
+  // done is a set you can take back (the routines' checkbox): the rest stay in order, the first open one is Now, then Next
+  const [doneSet, setDoneSet] = useState(() => new Set()), [logged, setLogged] = useState([]);
+  const log = (t, who = "sam", key) => setLogged((l) => [...l, ["Today", t, who, key]]);
+  let open_ = 0; const path = room.path.map((p, i) => doneSet.has(i) ? { ...p, st: "done" } : { ...p, st: open_++ === 0 ? "now" : open_ === 2 ? "next" : "later" });
+  const tick = (i) => { const on = !doneSet.has(i); setDoneSet((ds) => { const n = new Set(ds); on ? n.add(i) : n.delete(i); return n; });
+    if (on) log(`Step done: ${room.path[i].t}`, room.path[i].who, `step-${i}`); else setLogged((l) => l.filter((x) => x[3] !== `step-${i}`)); };
   const live = path.filter((p) => p.st === "now" || p.st === "next"), mine = live.find((p) => p.who === "sam"), before = mine && path[path.indexOf(mine) - 1], waits = mine && mine.st === "next" && before && before.st === "now";
   const by = (p) => (p.who === "sam" ? owner : p.who ? roomName(p.who) : d.n.split(" ")[0]);
   const up = sc.ahead.find((f) => f.k === "up"), upTo = up ? up.v[up.v.length - 1] : null;
@@ -640,7 +642,7 @@ function DealPage({ room }) {
       <div className="dp-2">
         {room.ins && <Sec title="What North sees" i={4} k="ins"><ul className="dp-ins">{room.ins.map(([k, t]) => <li key={t} {...ask(t, `${d.n}: ${t}.`)}><i className={`grain is-${k}`} /><span>{t}</span></li>)}</ul></Sec>}
         <Sec title={`Next steps · ${path.filter((p) => p.st !== "done").length}`} i={5} k="steps"><ul className="tm-rows dp-steps">{path.map((p, i) => <li key={i} className={p.st === "done" ? "is-done" : ""} {...dAsk(p.t, `${p.t}: ${by(p)}, ${p.st}${p.note ? `. ${p.note}` : ""}.`)}><div className="tm-hr is-static">
-          <button type="button" className={`dp-tick${p.st === "done" ? " is-on" : ""}`} aria-label={p.st === "done" ? `${p.t}: done` : `Mark done: ${p.t}`} disabled={p.st === "done"} onClick={() => tick(i)}>{p.st === "done" && <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 6.2 5 8.5l4.5-5" /></svg>}</button>
+          <button type="button" className="rx-chk dp-tick" aria-pressed={p.st === "done"} aria-label={`Done: ${p.t}`} onClick={() => tick(i)}>{p.st === "done" && <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 6.2 5 8.5l4.5-5" /></svg>}</button>
           {p.who ? <Face k={p.who} size={28} /> : ini(d.n)}<span className="tm-rw"><b>{p === mine && me ? `You: ${(p.t.charAt(0).toLowerCase() + p.t.slice(1)).replace(/^(send|find|get)s\b/, "$1")}` : p.t}</b><span>{by(p)}{p.note ? ` · ${p.note}` : ""}</span></span>
           <em className={p.st === "now" ? "is-now" : ""}>{p.st === "done" ? "Done" : p.st === "now" ? "Now" : p.st === "next" ? "Next" : "Then"}</em></div></li>)}</ul></Sec>
       </div>

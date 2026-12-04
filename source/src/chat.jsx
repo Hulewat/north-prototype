@@ -3373,7 +3373,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
 
   // first run, the lead move: rest on a chart and it glows faintly, with "hold ⌥" at the cursor. Hold it and the same glass lights up.
   const rests = useRef(0);
-  const nudgeOk = M.chat.obOn && !ob.learned.includes("alt") && !ob.learned.includes("btn") && !pick && state !== "full" && state !== "bar" && !full;
+  // retired: the "Ask North about this · K" tip that came up as you rested on things (Seth: annoying). K itself is unchanged
+  const nudgeOk = false && M.chat.obOn && !ob.learned.includes("alt") && !ob.learned.includes("btn") && !pick && state !== "full" && state !== "bar" && !full;
   useEffect(() => {
     if (!nudgeOk) { if (nudgeRef.current) lastNudge.current = Date.now(); setNudge(null); return; }
     let card = null, t = 0;
