@@ -111,3 +111,7 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **No gradients in charts.** Solid colours by kind (purple, teal, coral, navy), grained. Different kinds are different colours, never one colour running lighter to darker.
 - **Real volume.** A quarter at a company this size is hundreds of things (≈200 marketing pieces, ≈340 renewals, ≈90 customers onboarding), not three. Show the volume as a chart, then the few that need you. Counts that aren't real data say "Sample".
 - **Tick rows are tall wells, close together.** The board's pace chart: one tall well per unit, a bar two thirds of its pitch, filled from the bottom in solid colour; days to come in paler wells; today marked like pace (coral label and dot over its tick). Never thin bars far apart, never short stacked dashes.
+- **A heading's number is styled as the heading.** "Q4 renewals · 373 customers": same size, weight, colour, and the unit is said. A bare grey count next to a title is a miss.
+- **Keys are squares.** Never circles.
+- **No teal/green in a set of kinds.** Purple, lavender, navy, coral.
+- **Start from what the team already reviews.** Marketing reviews demos scheduled → held → pipeline → revenue by channel against goal; their section is that, ranked, with North's read on it, plus milestones said exactly. Never a count of generic things ("99 emails") that doesn't say what they are.

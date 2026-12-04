@@ -196,42 +196,56 @@ function Stacks({ cols, kinds, today, flagOf, onPick, axis, H = 150, todayLab = 
   </>);
 }
 
-// ================================================================== Marketing: what's going out this quarter
-// Q4 by day: emails, content, events and webinars, product launches. Sample volume for a marketing team at this size (the
-// Tuesday and Thursday sends plus nurture tracks, content every weekday, a webinar or event most weeks; quiet over Thanksgiving
-// and the last weeks of December). The named ones
-// are the real files and open; any other day asks North what went out
-const Q0 = new Date(2026, 9, 1), QDAYS = 92, Q_TODAY = 27, qd = (i) => { const x = new Date(Q0); x.setDate(x.getDate() + i); return x; };
-const qlab = (i) => qd(i).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-const KINDS_OUT = [{ k: "mail", l: "Campaign emails", col: C.purple }, { k: "content", l: "Content", col: C.teal }, { k: "event", l: "Events and webinars", col: CORAL }, { k: "launch", l: "Product launches", col: NAVY }];
-const NAMED = { 49: { k: "saastr", t: "SaaStr talk", kind: "event" }, 54: { k: "workshop", t: "Brokerage leaders workshop", kind: "event" }, 69: { t: "Portal 2.0", kind: "launch" }, 42: { k: "brightvid", t: "Brightwater customer story", kind: "content" } };
-const OUT = Array.from({ length: QDAYS }, (_, i) => { const d = qd(i), w = d.getDay(), m = d.getMonth(), day = d.getDate(), parts = {};
-  const quiet = (m === 10 && day >= 26 && day <= 27) || (m === 11 && day >= 22);
-  if (w !== 0 && w !== 6 && !quiet) {
-    parts.mail = (w === 2 || w === 4 ? 2 : 0) + Math.round(rnd(i) * 2); // the Tuesday and Thursday sends, plus the nurture tracks
-    parts.content = 1 + Math.round(rnd(i + 3) * 1.6); // posts, guides, case studies most weekdays
-    if (w === 4 || (w === 2 && rnd(i + 7) > 0.6)) parts.event = 1; // a webinar or event most weeks, sometimes two
-    if (rnd(i + 21) > 0.94) parts.launch = 1; }
-  const nm = NAMED[i]; if (nm) parts[nm.kind] = (parts[nm.kind] || 0) + 1;
-  return { i, parts, named: nm || null }; });
-function Launches() {
-  const total = OUT.reduce((a, c) => a + Object.values(c.parts).reduce((x, y) => x + y, 0), 0);
-  const flagOf = (c, i) => { const k = Object.values(c.parts).reduce((x, y) => x + y, 0), when = i === Q_TODAY ? "Today" : qlab(i);
-    return [c.named ? `${when} · ${c.named.t}${k > 1 ? ` and ${k - 1} more` : ""}` : `${when} · ${k ? `${k} ${i < Q_TODAY ? "went" : "going"} out` : "Nothing out"}`, c.named && c.named.k ? "Open ›" : k ? "Ask ›" : ""]; };
-  const pick = (c, i, e) => (c.named && c.named.k ? showFile(c.named.k, e.currentTarget, { page: true }) : ask(`What ${i < Q_TODAY ? "went" : "goes"} out on ${qlab(i)}? `));
+// ================================================================== Marketing: where this quarter's demos came from
+// What Marketing reviews every week (their scorecard, By Channel, Spend), said once and ranked: each inbound channel a tick row,
+// its demos scheduled as lit ticks, its pipeline at the right. Hover a channel for the whole line (scheduled, held, pipeline,
+// revenue) and North's read on it; click asks North. Figures are the marketing dashboard's own: Medium+ teams, Q4 to Dec 4,
+// inbound channels (Outbound is Sales')
+const CH = [
+  ["Events & Conferences", 54, 45, 1214863, 747741, "52 of the 54 came in October, around SaaStr"],
+  ["Paid Social", 54, 25, 688763, 136008, "Fewest held: 25 of 54"],
+  ["Paid Search (Branded)", 41, 27, 789676, 418241, "Steadiest: every month of the quarter"],
+  ["Organic Search", 17, 12, 288177, 92001, "12 of the 17 came in October"],
+  ["Direct", 14, 8, 207037, 57279, null],
+  ["Misc.", 14, 9, 274417, 73424, null],
+  ["Paid Partner / Ambassador", 11, 4, 128188, 23992, null],
+  ["Webinars", 8, 6, 144664, 36941, "Held at 75%, the best rate after events"],
+  ["Email", 2, 2, 40712, 6712, null],
+  ["Organic Social", 1, 0, 4000, 0, null],
+].map(([l, sch, held, pipe, rev, say]) => ({ l, sch, held, pipe, rev, say }));
+const money = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}K` : `$${v}`);
+const chCols = (r) => Array.from({ length: 14 }, (_, i) => r === 0 ? C.purple : r < 3 ? "#8a73d6" : "#b9abeb");
+function Channels() {
+  const [hov, setHov] = useState(null), max = Math.max(...CH.map((c) => c.sch)), sched = CH.reduce((a, c) => a + c.sch, 0), h = hov != null ? CH[hov] : null;
   return (
-    <section className="dh-s tm-out">
-      <h2 className="dh-sec">Going out this quarter<em>{total}</em></h2>
-      <Stacks cols={OUT} kinds={KINDS_OUT} today={Q_TODAY} flagOf={flagOf} onPick={pick} axis={[[0, "Oct"], [31, "Nov"], [61, "Dec"]]} />
-      <p className="tm-under">Sample volume. Named launches open the file.</p>
+    <section className="dh-s tm-onb">
+      <h2 className="dh-sec">Q4 demos by channel · {sched} scheduled</h2>
+      <p className="tm-lead">Events made a quarter of the demos and almost half the revenue, nearly all in October. Inbound fell from 154 demos in October to 56 in November without them.</p>
+      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{CH.map((c, r) => { const k = Math.max(1, Math.round((c.sch / max) * 14)), cols = chCols(r);
+        return <div key={c.l} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={() => ask(`About ${c.l} this quarter: `)}>
+          <span>{c.l}</span>
+          <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: cols[i], borderColor: "transparent" } : null} />)}</span>
+          <b>{money(c.pipe)}</b></div>; })}</div>
+      <p className="tm-under">{h ? <motion.span key={hov} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE }}><b>{h.l}</b> · {h.sch} scheduled, {h.held} held · {money(h.pipe)} pipeline · {money(h.rev)} revenue{h.say ? ` · ${h.say}` : ""}</motion.span>
+        : <span>Ticks are demos scheduled; the figure is pipeline. From the marketing dashboard, Medium+ teams.</span>}</p>
     </section>
   );
 }
+// the quarter's big moments, each said exactly: what, when, whose, where it stands. They open
+const MILES = [
+  { t: "SaaStr talk", who: "lisa", line: "Agents that do the work, not the dashboard. Lisa’s deck, 12 minutes", st: "Nov 19", k: "saastr" },
+  { t: "Brokerage leaders workshop", who: "lisa", line: "Leaders from 14 brokerages, 9 of them customers", st: "Nov 24", k: "workshop" },
+  { t: "Brightwater customer story", who: "lisa", line: "Ready to go out once you OK the quote at 0:40", st: "Needs you", hot: true, k: "brightvid" },
+  { t: "Q1 webinar for brokerages", who: "paul", line: "How brokerages use Felix on their listings. Deck in draft", st: "January", k: "webdeck" },
+];
 
+// the quarter (Q4), day by day; the prototype's today is Oct 28
+const Q0 = new Date(2026, 9, 1), QDAYS = 92, Q_TODAY = 27, qd = (i) => { const x = new Date(Q0); x.setDate(x.getDate() + i); return x; };
+const qlab = (i) => qd(i).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 // ================================================================== Customer Value: renewals this quarter, by week
 // Q4's renewals by working day, filled by health (healthy teal, watch purple, at risk coral). About 1,400 customers on annual
 // terms is five or six renewals a working day; sample spread. Brightline's 30 seats renew Nov 14, at risk
-const KINDS_REN = [{ k: "ok", l: "Healthy", col: C.teal }, { k: "watch", l: "Watch", col: C.purple }, { k: "risk", l: "At risk", col: CORAL }];
+const KINDS_REN = [{ k: "ok", l: "Healthy", col: C.purple }, { k: "watch", l: "Watch", col: "#c3b5ee" }, { k: "risk", l: "At risk", col: CORAL }];
 const RDAYS = Array.from({ length: QDAYS }, (_, i) => { const w = qd(i).getDay(), parts = {}; if (w === 0 || w === 6) return { i, parts, named: null };
   const n = 3 + Math.round(rnd(i + 40) * 5), risk = rnd(i + 50) > 0.72 ? 1 : 0, watch = rnd(i + 60) > 0.5 ? 1 + Math.round(rnd(i + 61)) : 0;
   const named = i === 44 ? { k: "retplan", t: "Brightline, 30 seats" } : null; // Nov 14
@@ -242,9 +256,9 @@ function Renewals() {
   const pick = (c, i, e) => (c.named ? showFile(c.named.k, e.currentTarget, { page: true }) : ask(`Which renewals on ${qlab(i)} are at risk, and who has them? `));
   return (
     <section className="dh-s tm-out">
-      <h2 className="dh-sec">Renewals this quarter<em>{total}</em></h2>
+      <h2 className="dh-sec">Q4 renewals · {total} customers</h2>
       <Stacks cols={RDAYS} kinds={KINDS_REN} today={Q_TODAY} flagOf={flagOf} onPick={pick} axis={[[0, "Oct"], [31, "Nov"], [61, "Dec"]]} />
-      <p className="tm-under">Sample spread. At-risk ARR is the tile above.</p>
+      <p className="tm-under">Each day’s renewals, by how healthy the account is. Sample spread; at-risk ARR is the tile above.</p>
     </section>
   );
 }
@@ -265,7 +279,7 @@ function FirstWeeks() {
   const [hov, setHov] = useState(null), max = Math.max(...STEPS.map((s) => s.n)), total = STEPS.reduce((a, s) => a + s.n, 0), h = hov != null ? STEPS[hov] : null;
   return (
     <section className="dh-s tm-onb">
-      <h2 className="dh-sec">Onboarding now<em>{total}</em></h2>
+      <h2 className="dh-sec">Onboarding now · {total} customers</h2>
       <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{STEPS.map((s, r) => { const k = Math.max(1, Math.round((s.n / max) * 14)), cols = tickCols(r);
         return <div key={s.l} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={() => ask(`Who’s at “${s.l}” in onboarding, and what’s holding them? `)}>
           <span>{s.l}</span>
@@ -282,7 +296,7 @@ function FirstWeeks() {
 function Rows({ title, rows }) {
   return (
     <section className="dh-s">
-      <h2 className="dh-sec">{title}<em>{rows.length}</em></h2>
+      <h2 className="dh-sec">{title}</h2>
       <ul className="tm-rows">{rows.map((r, i) => <motion.li key={r.t} {...IN(i)}><HRow onClick={(e) => (r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask))}>
         <Face k={r.who} size={28} /><span className="tm-rw"><b>{r.t}</b><span>{r.line}</span></span>{r.st && <em className={r.hot ? "is-hot" : ""}>{r.st}</em>}</HRow></motion.li>)}</ul>
     </section>
@@ -304,7 +318,7 @@ const SHIP = [
 
 export function TeamOwn({ dept }) {
   if (dept === "Sales") return <><SalesDeck /><Practice /></>;
-  if (dept === "Marketing") return <Launches />;
+  if (dept === "Marketing") return <><Channels /><Rows title="Milestones" rows={MILES} /></>;
   if (dept === "Onboarding") return <FirstWeeks />;
   if (dept === "Customer Value") return <><Renewals /><Rows title="Needs you" rows={RENEW} /></>;
   if (dept === "RevOps") return <Rows title="What North runs on" rows={SOURCES} />;
