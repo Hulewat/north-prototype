@@ -7953,6 +7953,17 @@ button.mmt-row:active { opacity: .6; }
 /* a meeting card's move (Make the deck) is the same foot band as every card's: the words left in navy, an arrow right */
 .mx .mc-f .mc-btn { width: 100%; height: 48px; padding: 0 36px 0 0 !important; border-radius: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23093555' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") no-repeat right center !important; box-shadow: none !important; text-align: left; font-size: 15px !important; font-weight: 500; color: var(--navy); }
 .mx .mc-f:has(.mc-btn) .mc-f-in { padding-top: 0; padding-bottom: 0; }
+/* ---- consistency pass (Dec 3), measured against the Dashboard: a card's one move is its foot band everywhere: navy words
+   left, a glyph right (an arrow goes somewhere, a tick does it now). A call has two answers, so its band opens the call */
+.nmc-dcard-f.nmc-cardgo { height: 52px !important; padding: 7px 16px 0 !important; color: var(--navy); }
+.nmc-dcard-f.nmc-cardgo span, .mx .mg-tc-see span, .mjob-band span { font-size: 15px !important; line-height: 20px; font-weight: 500 !important; color: var(--navy); }
+.mx .mg-tc-f { padding: 0 !important; }
+.mjob-band { width: calc(100% + 40px); height: 48px; margin: -2px -20px -14px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border: 0; border-top: .5px solid rgba(9,53,85,.06); background: none; font: inherit; color: var(--navy); cursor: pointer; }
+.mmt.is-grow { z-index: 41; }
+/* one Not now: wherever it sits beside its move, it's the tray button (the call's, the need's, the task's), never grey text */
+.mx .nmc-routine-a { display: flex !important; gap: 10px; align-items: center; justify-content: flex-start !important; }
+.mx .nmc-routine-a .nmc-btn { flex: 1 1 0; height: 40px !important; padding: 0 18px !important; border-radius: 6px !important; font-size: 15px !important; }
+.mx .nmc-routine-a .nmc-quiet { height: 40px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; font: inherit; font-size: 15px; font-weight: 500; color: var(--navy); margin-left: 0 !important; }
 /* a deck on the phone: one stream of slides, each on North's tray (no white box with an edge), its number under the corner,
    24px between slides; what isn't drafted yet sits back */
 .mdv { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 24px; }

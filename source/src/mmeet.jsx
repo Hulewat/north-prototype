@@ -15,7 +15,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { createPortal } from "react-dom";
 import { BackBtn, AskFoot, GrowPage } from "./mchat.jsx";
 import { ImageSet } from "./agents-concept.jsx";
-import { measure } from "./mmotion.js";
+import { measure, tOpen, tClose } from "./mmotion.js";
+import { T } from "./mtune.js";
 import { nameOf } from "./work.jsx";
 import { Av } from "./goals.jsx";
 import { JobTile } from "./mday.jsx"; // the people's own faces, you included (the same as desktop's recap)
@@ -34,16 +35,25 @@ const shortDay = (d) => d.replace(/^(\w{3})\w*day/, "$1"); // "Tuesday, Nov 10" 
 const useEsc = (f) => useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); f(); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, []);
 const fold = { initial: { height: 0, opacity: 0 }, animate: { height: "auto", opacity: 1 }, exit: { height: 0, opacity: 0 }, transition: { duration: 0.34, ease: EASE } };
 
-// a page you go into: it comes in from the right over what you were on, Back where the menu sits, and leaves the same way
-export function Page({ label, onBack, children, scrollRef, foot }) {
+// a page you go into. With where it came from (the calendar block, the link) it opens the Dashboard's way: the page grows out of
+// exactly what you tapped while that lets go, then the content rises in after a beat, Back and the foot last; Back folds it home.
+// Without one it comes in from the right
+export function Page({ label, onBack, children, scrollRef, foot, from }) {
   const own = useRef(null), sc = scrollRef || own, [under, setUnder] = useState(false); // scrolled: a bar comes in behind Back
   useEffect(() => { const el = sc.current; if (!el) return; const f = () => setUnder(el.scrollTop > 8); el.addEventListener("scroll", f, { passive: true }); return () => el.removeEventListener("scroll", f); }, []);
+  const F = from, W = F ? F.W : 393, H = F ? F.H : 852, box0 = F && { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8 };
+  const shell = F ? { initial: box0, animate: { top: 0, left: 0, width: W, height: H, borderRadius: 0, transition: tOpen() }, exit: { ...box0, transition: tClose() } }
+    : { initial: { x: "100%" }, animate: { x: 0, transition: { duration: 0.34, ease: PUSH } }, exit: { x: "100%", transition: { duration: 0.28, ease: PUSH } } };
+  const rise = F ? { initial: { opacity: 0, y: 10, filter: "blur(3px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1], delay: T.contentDelay } }, exit: { opacity: 0, transition: { duration: 0.16 } } } : {};
+  const chrome = F ? { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }, exit: { opacity: 0, transition: { duration: 0.12 } } } : {};
   return (
-    <motion.div className="mmt" role="dialog" aria-label={label} initial={{ x: "100%" }} animate={{ x: 0, transition: { duration: 0.34, ease: PUSH } }} exit={{ x: "100%", transition: { duration: 0.28, ease: PUSH } }}>
+    <motion.div className={`mmt${F ? " is-grow" : ""}`} role="dialog" aria-label={label} {...shell} style={F ? { right: "auto", bottom: "auto", overflow: "hidden" } : undefined}>
+      {F && <motion.div className={`mhd-ghost ${F.cls}`} style={{ width: F.w, height: F.h }} dangerouslySetInnerHTML={{ __html: F.html }} aria-hidden="true"
+        initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: 0.15, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6 } }} />}
       <motion.i className="mmt-band" aria-hidden="true" initial={false} animate={{ opacity: under ? 1 : 0 }} transition={{ duration: 0.2 }} />
-      <BackBtn className="ndp-back mmt-back" onClick={onBack} />
-      <div className={`mmt-s${foot ? " has-foot" : ""}`} ref={sc} data-scroll>{children}</div>
-      {foot}
+      <motion.div {...chrome}><BackBtn className="ndp-back mmt-back" onClick={onBack} /></motion.div>
+      <motion.div className={`mmt-s${foot ? " has-foot" : ""}`} ref={sc} data-scroll style={F ? { width: W, height: H } : undefined} {...rise}>{children}</motion.div>
+      {F ? <motion.div {...chrome}>{foot}</motion.div> : foot}      {foot}
     </motion.div>);
 }
 // one of our cards (the task card's): the tray, the paper on it, and a foot band for its move when it has one
@@ -169,16 +179,16 @@ function WhoSheet({ m, w, onClose, onDraft }) {
   return host ? createPortal(sheet, host) : sheet;
 }
 
-export function MeetingPhone({ m, onBack, onDraft, onAsk }) {
+export function MeetingPhone({ m, from, onBack, onDraft, onAsk }) {
   useSt(); useEsc(onBack);
   const [wi, setWi0] = useState(0), w = m.weeks[wi], me = getWho(), all = tasksOf(w), mine = all.filter((t) => t.who === me), rest = all.filter((t) => t.who !== me);
   const sc = useRef(null), setWi = (j) => { setWi0(j); setOpen(null); sc.current && sc.current.scrollTo({ top: 0, behavior: "smooth" }); };
   const doc = w.tx && FILE_OF(w.tx), [tx, setTx] = useState(null), [who, setWho] = useState(false), [open, setOpen] = useState(null), [taskOpen, setTaskOpen] = useState(null), [taskFrom, setTaskFrom] = useState(null), st = useSt();
   const others = w.who.filter((k) => k !== me), names = [...others.map((k) => nameOf(k, me)), w.who.includes(me) ? "you" : null].filter(Boolean);
   const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] || "");
-  const listed = [...mine.filter(isDone), ...rest], read = (min) => setTx({ min });
+  const listed = [...mine.filter(isDone), ...rest], read = (min) => { const a = document.activeElement, el = a && a.closest && a.closest("button"); setTx({ min, from: el ? measure(el) : null }); };
   return (<>
-    <Page label={`${m.t}, ${w.d}`} onBack={onBack} scrollRef={sc} foot={onAsk && <AskFoot about={m.t} onSend={(t) => onAsk({ text: t, about: m.t })} />}>
+    <Page label={`${m.t}, ${w.d}`} from={from} onBack={onBack} scrollRef={sc} foot={onAsk && <AskFoot about={m.t} onSend={(t) => onAsk({ text: t, about: m.t })} />}>
       <header className="mmt-h">
         <h1>{m.t}</h1>
         {/* when and who, on one line: the date opens every meeting in the series; the faces open who was there */}
@@ -207,14 +217,14 @@ export function MeetingPhone({ m, onBack, onDraft, onAsk }) {
       </motion.div></AnimatePresence></Swipe>
     </Page>
     <AnimatePresence>{taskOpen && <TaskPage key="tp" t={taskOpen} w={w} m={m} from={taskFrom} onBack={() => setTaskOpen(null)} onRead={read} onAsk={onAsk} />}</AnimatePresence>
-    <AnimatePresence>{tx && doc && <TranscriptPhone key="tx" m={m} wi={wi} setWi={setWi0} min={tx.min} onBack={() => setTx(null)} />}</AnimatePresence>
+    <AnimatePresence>{tx && doc && <TranscriptPhone key="tx" m={m} wi={wi} setWi={setWi0} min={tx.min} from={tx.from} onBack={() => setTx(null)} />}</AnimatePresence>
     <AnimatePresence>{who && <WhoSheet key="who" m={m} w={w} onClose={() => setWho(false)} onDraft={onDraft} />}</AnimatePresence>
   </>);
 }
 
 // the transcript, for a thumb: search and the meeting's parts across the top (tap a part to jump to it; the one you're reading
 // is marked as you scroll), every line full width; ‹ › by the date for the transcript of the meeting before or after
-function TranscriptPhone({ m, wi, setWi, min, onBack }) {
+function TranscriptPhone({ m, wi, setWi, min, onBack, from }) {
   useEsc(onBack);
   const w = m.weeks[wi], doc = FILE_OF(w.tx), withTx = m.weeks.map((x, j) => (x.tx ? j : null)).filter((j) => j != null);
   const [q, setQ] = useState(""), sc = useRef(null), ql = q.trim().toLowerCase(), [part, setPart] = useState(0);
@@ -233,7 +243,7 @@ function TranscriptPhone({ m, wi, setWi, min, onBack }) {
   const mark = (s) => { if (!ql || ql.length < 2) return s; const i = s.toLowerCase().indexOf(ql); return i < 0 ? s : <>{s.slice(0, i)}<mark>{s.slice(i, i + ql.length)}</mark>{s.slice(i + ql.length)}</>; };
   const pos = withTx.indexOf(wi), go = (d) => { const j = withTx[pos + d]; if (j != null) { setQ(""); setWi(j); } };
   return (
-    <Page label="Transcript" onBack={onBack} scrollRef={sc}>
+    <Page label="Transcript" from={from} onBack={onBack} scrollRef={sc}>
       <header className="mmt-h is-tx"><h1>Transcript</h1>
         <div className="mmt-when"><DateMenu weeks={withTx.map((j) => m.weeks[j])} wi={pos} set={(k) => { setQ(""); setWi(withTx[k]); }} label={(x) => `${m.t} · ${shortDay(x.d)}`} /></div></header>
       <div className="mmt-find">

@@ -43,6 +43,11 @@ const CHECKS = () => {
   // 6. one move per card: a card's foot holds one button
   for (const f of document.querySelectorAll('.card-foot, .mwk-card-f, .mc-f, .nmc-dcard-f')) { if (!vis(f) || f.closest('.mneed, .ndp')) continue; const b = [...f.querySelectorAll('button')].filter(vis);
     if (b.length > 1 && !f.closest('.nmc-dcard')) out.push(`card with ${b.length} moves: ${b.map((x) => x.innerText.trim()).join(' / ')}`); }
+  // 6b. a card's move is its foot band (navy words, a glyph), never a filled button sitting in the foot
+  for (const f of document.querySelectorAll('.card-foot, .mwk-card-f, .mc-f, .nmc-dcard-f, .mg-tc-f, .mjob-f')) { if (!vis(f)) continue;
+    for (const b of f.querySelectorAll('button')) { if (!vis(b)) continue; const bg = rgb(getComputedStyle(b).backgroundColor); if (bg[3] !== 0 && bg[0] < 40 && bg[1] < 80 && bg[2] < 110) out.push(`filled button in a card foot (make it the foot band): ${name(b)}`); } }
+  // 6c. pages you go into open the Dashboard's way (grow from what you tapped), never a plain slide
+  for (const m of document.querySelectorAll('.mmt')) if (vis(m) && !m.classList.contains('is-grow')) out.push(`page slid in instead of growing from what was tapped: ${name(m)}`);
   // 7. said twice: a row's small line that names someone its line above already named
   for (const row of document.querySelectorAll('.mwk-r, .mwk-card, .mmt-task, .nmc-tbl button, li')) { if (!vis(row)) continue;
     const big = row.querySelector('b, h4, strong'), smalls = [...row.querySelectorAll('small, .mwk-m span')].filter(vis); if (!big) continue;

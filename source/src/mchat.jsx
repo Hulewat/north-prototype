@@ -490,6 +490,8 @@ const todayList = () => {
   return { t: day.length ? `${calls}, then ${day.length} meeting${day.length > 1 ? "s" : ""}:` : `${calls}. Your meetings are done for today.`,
     list: day.slice(0, 4).map((e) => [`${e.at} · ${e.t}`, e.agenda.length ? `${e.agenda.length} on the agenda` : e.type]) };
 };
+export const BAND_GO = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>;
+export const BAND_DONE = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>;
 const Arrow = () => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" /></svg>;
 export function Calls({ onOpen }) {
   const done = useDone();
@@ -513,10 +515,9 @@ export function Calls({ onOpen }) {
             drag={i === 0 ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.7} dragSnapToOrigin onDragStart={() => { dragged.current = true; }} onDragEnd={(e, info) => { setTimeout(() => { dragged.current = false; }, 60); if (Math.abs(info.offset.x) > 80 || Math.abs(info.velocity.x) > 500) next(m); }}>
             <div className="nmc-dcard-s" onClick={(e) => { if (i === 0 && !dragged.current) onOpen(m, e.currentTarget.closest(".nmc-dcard")); }}>
               <PFace id={m.who} /><span><b>{m.t}</b><small>{m.stake.replace(/ \(sample\)/, "")}</small></span></div>
-            <div className="nmc-dcard-f">
-              <button type="button" className="is-go" tabIndex={i ? -1 : 0} onClick={() => { if (!i) decided(m.k, "did"); }}>{m.opts[0].btn}</button>
-              <button type="button" className="is-quiet" tabIndex={i ? -1 : 0} onClick={() => { if (!i) decided(m.k, "aside"); }}>Not now</button>
-            </div>
+            {/* the card's one move is its foot: a call has two answers (do it, or Not now), so the foot opens the call, where both sit */}
+            <button type="button" className="nmc-dcard-f nmc-cardgo" tabIndex={i ? -1 : 0} onClick={(e) => { if (!i && !dragged.current) onOpen(m, e.currentTarget.closest(".nmc-dcard")); }}>
+              <span>Make the call</span>{BAND_GO}</button>
           </motion.div>))}</AnimatePresence>
       </div>}
       {left.length === 0 && <motion.p className="nmc-did is-all" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>That’s all of them. Nothing else needs you today.</motion.p>}
