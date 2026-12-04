@@ -167,3 +167,4 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **No made-up components.** A progress or stage bar we don't have elsewhere is out; say the stage as a number ("Proposal · 1 of 4").
 - **Tips point at what they're about.** When a control moves, its tip moves with it (the Google Chat tip hangs from the right,
   its point over the icon). The K hint never comes on the first thing you rest on (the third), and never from what's under an open page.
+- **A page you went into has Back where the eye goes: an arrow before its eyebrow, top left** (breakdowns, deals, tasks), with × still top right.
