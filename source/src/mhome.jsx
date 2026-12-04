@@ -37,7 +37,7 @@ const DEMO_SAY = "Why is Outbound behind?"; // with no microphone (the prototype
 const HINT = "Ask North anything…"; // one hint, held still
 // target: the bar speaks to one piece of work instead of North (Work's open job): it opens as a bar on its own, says who it's
 // for, and what you write goes to them (target.onSend). api.current.focus() opens and focuses it inside a tap (iOS keyboard)
-export function NorthAsk({ onAsk, target = null, api = null }) {
+export function NorthAsk({ onAsk, target = null, api = null, say = null }) {
   // One surface: the button IS the bar. t runs 0 (the 64px circle) → 1 (the full Reply bar); everything reads t, so it's one
   // move on one curve, and closing is the same move backwards (it can turn round mid-way, nothing snaps or pops).
   const [mode, setMode] = useState("btn"), [txt, setTxt] = useState(""), [heard, setHeard] = useState(""), [W, setW] = useState(353), [grow, setGrow] = useState(0);
@@ -51,7 +51,7 @@ export function NorthAsk({ onAsk, target = null, api = null }) {
   // a piece of work opened: the circle becomes the bar for it (unfocused: the keyboard comes when you tap in); closed, it goes back
   const tid = target && target.id;
   useEffect(() => { if (tid) { if (mode === "btn") show("bar", false); } else if (mode === "bar" && !txt.trim()) close(); }, [tid]);
-  if (api) api.current = { focus: () => { if (mode === "btn") show("bar"); else if (field.current) field.current.focus({ preventScroll: true }); } };
+  if (api) api.current = { close: () => close(), focus: () => { if (mode === "btn") show("bar"); else if (field.current) field.current.focus({ preventScroll: true }); } };
   const close = () => { field.current && field.current.blur(); go(0, T.nbClose, () => { setMode("btn"); setTxt(""); setHeard(""); setGrow(0); }); };
   // what each part does as t runs (smooth windows inside the one clock, so parts overlap rather than queue)
   const win = (v, a, b) => { const x = Math.min(1, Math.max(0, (v - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -66,7 +66,7 @@ export function NorthAsk({ onAsk, target = null, api = null }) {
   const veil = useTransform(t, (v) => v * T.nbVeil);
   const listen = () => { held.current = true; show("voice"); setHeard(""); heardRef.current = "";
     // the demo: what it "hears" when there's no microphone, or the microphone gives nothing back in time
-    const runDemo = () => { if (demo.current || heardRef.current) return; const w = DEMO_SAY.split(" "); let i = 0;
+    const runDemo = () => { if (demo.current || heardRef.current) return; const w = (say || DEMO_SAY).split(" "); let i = 0;
       demo.current = setInterval(() => { i++; const x = w.slice(0, i).join(" "); heardRef.current = x; setHeard(x); if (i >= w.length) clearInterval(demo.current); }, 200); };
     if (SR) try { const r = new SR(); r.interimResults = true; r.continuous = true; r.lang = "en-US";
       r.onresult = (e) => { clearInterval(demo.current); demo.current = null; const x = [...e.results].map((q) => q[0].transcript).join(" ").trim(); heardRef.current = x; setHeard(x); };

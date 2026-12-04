@@ -6453,7 +6453,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .mg-ev { position: absolute; left: 4px; right: 4px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 7px 10px; border: 0; text-align: left; overflow: hidden; cursor: pointer; font: inherit;
   background: var(--c); }
 .mg-ev b, .mg-chip b { color: #fff !important; }
-.mg-ev span, .mg-chip span { color: rgba(255,255,255,.74) !important; }
+.mg-ev span:not(.mday-ev-w):not(.mday-ev-w span):not(.mday-ev-ds), .mg-chip span { color: rgba(255,255,255,.74) !important; } /* a meeting North is still setting up lights its own letters */
 .mg-ev > .hv-fill, .mg-chip > .hv-fill { background: rgba(255,255,255,.14); }
 .mg-ev > * { position: relative; flex: none; }
 .mg-ev::after, .mg-chip::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--noise) 0 0 / 160px 160px; mix-blend-mode: soft-light; opacity: .9; pointer-events: none; } /* the bars' grain: a surface, not a flat swatch */
@@ -9181,5 +9181,14 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .mnew-f { flex: none; padding: 12px 20px calc(env(safe-area-inset-bottom, 0px) + 16px); box-shadow: 0 -.5px 0 var(--line); background: var(--paper); }
 .mnew-f .ndp-b { width: 100%; }
 .mnew-f .ndp-b:disabled { opacity: .4; }
+
+/* a meeting North is still setting up: pencilled in on the tray's grey, navy words, what it's doing lit up, the working mark at
+   its right edge; it fills with its colour when the invites are out */
+.mday-ev, .mday-wkv-e { transition: background-color .7s cubic-bezier(.22,1,.36,1); }
+.mday-ev.is-working, .mday-wkv-e.is-working { background: var(--well) !important; }
+.mday-ev.is-working b, .mday-wkv-e.is-working b { color: var(--navy) !important; }
+.mday-ev.is-working { align-items: center !important; }
+.mday-ev-w { font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mday-ev-ds { flex: none; margin-left: auto; display: grid; place-items: center; color: var(--navy); }
 </style>
 <div id="root"></div>
