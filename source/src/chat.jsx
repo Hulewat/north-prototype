@@ -1426,7 +1426,7 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
           {phase === "done" && (cardIn || !a.card) && !a.pinned && (
             <motion.div ref={actsRef} className="ch-acts" initial="h" animate={cardShow || !a.card ? "s" : "h"} variants={{ s: { transition: { staggerChildren: 0.04, delayChildren: 0.15 } } }}>
               {/* the move, when there is one, is the row's one button, on the left; everything else sits on the right */}
-              {a.move && !m.moved && onMove && <motion.button key="mv" type="button" className="tm-btn ch-move" variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onMove(a.move, m.id)}>{a.move.l}</motion.button>}
+              {a.move && !m.moved && onMove && <motion.button key="mv" type="button" className="cc-btn ch-move" variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onMove(a.move, m.id)}>{a.move.l}</motion.button>}
               {bring && <ActBtn key="bring" M={M} label={`Bring in ${AGENTS[bring.id].n}`} title={`${AGENTS[bring.id].n} has a take on ${bring.why}`} icon={<AgentMark id={bring.id} size={18} />} className="ch-bring" onClick={bring.onBring} />}
               {/* icons on one line; hovering one opens it up to say what it does */}
               {[["Copy", copy], ["Export", (e) => { setMenuX(e.currentTarget.offsetLeft); setMenu(menu === "x" ? null : "x"); }], ["Share", (e) => { setMenuX(e.currentTarget.offsetLeft); setMenu(menu === "s" ? null : "s"); }]].map(([l, fn]) => {
@@ -1714,7 +1714,7 @@ const tidy = (t) => (t || "").replace(/\s+/g, " ").trim();
 export function readTarget(el, whole = false) {
   // anything that says what it is (a table's row, month or number: data-ask, with its value in data-ask-v) is read as itself
   const ak = el && el.closest && el.closest("[data-ask]");
-  if (ak) return { card: ak, title: ak.dataset.ask, big: ak.dataset.askV || "", point: ak.dataset.askP || null, id: null, lane: null, facts: ak.dataset.askF || null, move: ak.dataset.askM ? { l: ak.dataset.askM, d: ak.dataset.askD || "", ag: ak.dataset.askA || null, why: ak.dataset.askW || "" } : null };
+  if (ak) return { card: ak, title: ak.dataset.ask, big: ak.dataset.askV || "", point: ak.dataset.askP || null, id: null, lane: null, facts: ak.dataset.askF || null, move: ak.dataset.askM ? { l: ak.dataset.askM, d: ak.dataset.askD || "", ag: ak.dataset.askA || null, why: ak.dataset.askW || "", q: ak.dataset.askQ || null } : null };
   const card = el && el.closest(PICK); if (!card) return null;
   const titleEl = card.querySelector("h1, h2, h3, .mo-lab, [class*='-lab'], [class*='title']");
   let title = tidy(card.classList.contains("mtile") ? card.getAttribute("aria-label") : (titleEl && titleEl.textContent) || card.getAttribute("aria-label")).replace(/^Open /, "");
@@ -2619,7 +2619,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const repeat = a.card && msgsRef.current.some((x) => x.fresh && x.answer && x.answer.card === a.card);
     const goLive = !!sampleRef.current && (fallback || repeat || (onChart && qt.used && !namesSomething) || (onChart && !!qt.facts && !!text.trim()));
     if (!goLive && repeat) a = { ...a, card: null };
-    if (!goLive && fallback) { const la = localAnswer(ask); a = la ? { ...a, text: la.text, card: la.card, topic: la.topic } : { ...a, topic: null }; } // without Claude: the closest thing North knows
+    // just saying hi ("sup", "hey") is a hello back, in words: never the lanes chart, which is only the answer to "what's behind"
+    if (!goLive && fallback && /^\s*(hi|hey|hello|yo|sup|wassup|what'?s up|howdy|morning|good (morning|afternoon|evening))\b[\s!.?]*$/i.test(ask)) a = { steps: [], text: "Hey. What do you want to look at? Point at anything on the page and press K, or just ask.", card: null, topic: null, follow: [], noSum: true };
+    else if (!goLive && fallback) { const la = localAnswer(ask); a = la ? { ...a, text: la.text, card: la.card, topic: la.topic } : { ...a, topic: null }; } // without Claude: the closest thing North knows
     if (goLive) a = { pending: true, steps: ["Reading the question", "Pulling the numbers", "Writing it up"], text: "", topic: null, ask, qt };
     const mv = onChart && qt.move && !qt.used ? qt.move : null; if (mv) a = { ...a, move: mv };
     asked.current = true;
@@ -3796,7 +3798,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                     <GcHandoff m={m} M={M} update={updGc} toast={toast} onPreview={() => setGcPrev(m.id)} />
                   ) : (
                   <Answer m={m} M={M} toast={toast} onContinue={m.answer && !m.answer.pinned ? () => startGc(m.id) : null}
-                    onSummarize={m.topic && msgs.filter((x) => x.role === "north" && x.answer && !x.answer.noSum && x.topic === m.topic).length > 1 ? () => startGcSection(m.topic) : null} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)} typing={!!val.trim()} onFollow={(f) => send(f, null)} onMove={(mv, from) => runMove(mv, mv.l, null, from)} isFull={!!full && full.id === m.id} onFull={openFull}
+                    onSummarize={m.topic && msgs.filter((x) => x.role === "north" && x.answer && !x.answer.noSum && x.topic === m.topic).length > 1 ? () => startGcSection(m.topic) : null} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)} typing={!!val.trim()} onFollow={(f) => send(f, null)} onMove={(mv, from) => runMove(mv, mv.q || mv.l, null, from)} isFull={!!full && full.id === m.id} onFull={openFull}
                     wide={state === "full"} reserve={m.last && state !== "float" ? reserve : 0} onBeside={(pg) => { shift("dock"); window.dispatchEvent(new CustomEvent("north:go", { detail: pg })); }}
                     onDone={() => { setMsgs((ms) => ms.map((x2) => (x2.id === m.id ? { ...x2, finished: true } : x2)));
                       // one note at a time: Watch first; once that's learned, the Google Chat handoff on an answer that names who owns it
