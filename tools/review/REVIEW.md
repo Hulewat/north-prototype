@@ -107,3 +107,4 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **One row hover per page.** Every list row on a page uses Home's row hover (tint grown from the pointer). No underlines, no outline changes.
 - **No breadcrumbs or chat bar on pages you reach from the sidebar.** K brings North up anywhere, a file page included; no "Ask North about this" links.
 - **Think at the customer's scale.** Two hand-picked accounts is a demo, not a view. A team section shows the whole of what that team runs (every customer onboarding, by step), not a few rows.
+- **Asking from a page keeps the page in view.** K's answer docks beside a file page and the page makes room (it starts where the dock ends); it never opens full screen over the file or docks on top of it.

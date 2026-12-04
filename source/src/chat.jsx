@@ -3378,7 +3378,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   const popOut = () => { floatX.current = null; open({ mode: state === "dock" ? "float" : "dock" }); };
   const toFull = () => shift("full");
   // where a first answer opens: full screen, except on the Agents page, where the chat docks beside the board so you stay on it
-  function answerMode() { return "full"; }
+  // asked from inside a file page, the answer docks beside it (the page makes room) so the file stays in view; elsewhere, full
+  function answerMode() { return document.documentElement.classList.contains("fm-paged") ? "dock" : "full"; }
   // the bubble lifting into the answer: full screen forms in place (the same open as the sidebar's Ask North), the dock reshapes
   function lift() { const md = answerMode(); if (md === "full") open({ mode: "full", reform: true, soft: true }); else shift(md); } // a question from the bubble opens full screen (a chart you asked about comes with it); the dock stays one click away on its icon
   const toDock = () => (state === "float" ? open({ mode: "dock" }) : shift("dock"));
