@@ -145,3 +145,5 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **Lists on team pages show five, then "See all N".** (Seth, Dec 4.) Any list or tick-row list longer than five shows its first five
   and a navy "See all N" under it, opening the whole list as a page (tick lists bring their chart, so any one opens from there).
 - **Sidebar sections keep one heading height open or closed.** Only the chevron turns and the list folds; nothing above or below moves.
+- **K opens the caption, not the side panel.** K over anything (a chart, a table's row, month or number) opens North's navy bubble at
+  the cursor with that thing attached, as a new question. It never opens the docked panel with an old conversation in it.

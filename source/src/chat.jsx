@@ -3254,8 +3254,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         // K over a chart asks about that chart (or the point under the cursor): it comes with the question, the way holding ⌥ and
         // clicking does, so K is the one key for North everywhere
         const tk = under && !under.closest(".chat-shell, .side") ? readTarget(under) : null;
-        if (tk) { learn("alt"); setHeld({ id: aimId(tk.card), el: tk.card, k: tk.point ? "point" : "chart" });
-          openCtx({ quote: { k: tk.point ? "point" : "chart", t: tk.point ? `${tk.title} · ${tk.point}` : `${tk.title}${tk.big ? ` · ${tk.big}` : ""}`, title: tk.title, big: tk.big, point: tk.point, id: tk.id, lane: tk.lane } }); return; }
+        // it opens as the bubble at the cursor (the caption), never the side panel with an old conversation in it
+        if (tk) { learn("alt"); summon({ fresh: true, quote: { k: tk.point ? "point" : "chart", t: tk.point ? `${tk.title} · ${tk.point}` : `${tk.title}${tk.big ? ` · ${tk.big}` : ""}`, title: tk.title, big: tk.big, point: tk.point, id: tk.id, lane: tk.lane } });
+          setHeld({ id: aimId(tk.card), el: tk.card, k: tk.point ? "point" : "chart" }); return; }
         if (!isOpen(st) || onPage) summon({ fresh: true }); else focusInput(); return; }
       if (inDial || typing || e.metaKey || e.ctrlKey || e.altKey) return;
       // the field is open but the cursor isn't in it yet (it's still arriving, or you clicked the page): keys, spaces too, go in
