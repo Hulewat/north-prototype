@@ -566,7 +566,7 @@ function healthView(r) {
   return { id: `health-${r}`, t: x.l, kind: "RevOps · data health",
     ctx: { title: `Data to fix · ${ISSUES.reduce((a, i) => a + i.n, 0)} records`, cols: ISSUES.map((i) => ({ parts: [[i.n, C.purple]], lab: i.s, tip: { eyebrow: i.l, title: `${i.n} to fix`, rows: [{ k: i.why, v: "" }] } })), keys: [["Records to fix", C.purple]], sel: r, go: healthView },
     read: `${x.n} ${x.l.toLowerCase()}. ${x.why}.`,
-    stats: [["To fix", String(x.n)], ["Who fixes them", x.kind === "channel" ? "Lisa" : x.kind === "contact" ? "SDRs" : "Account executives"], ["Why it matters", x.why]],
+    stats: [["To fix", String(x.n)], ["Who fixes them", x.kind === "channel" ? "Lisa" : x.kind === "contact" ? "SDRs" : "Account executives"]],
     list: { title: `Every one · ${x.n}`, cols, rows }, note };
 }
 function DataHealth() {
