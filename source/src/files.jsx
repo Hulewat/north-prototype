@@ -642,7 +642,13 @@ export function FileModal({ f, from, onClose, by, startFull, min, ask, page }) {
   const W = typeof window !== "undefined" ? window.innerWidth : 1440, H = typeof window !== "undefined" ? window.innerHeight : 900;
   // on North Mobile it fills the phone (its frame, when the phone sits on a desktop page): there's no room for a window
   const phone = typeof document !== "undefined" && document.documentElement.classList.contains("is-mobile") && document.querySelector(".mx"), pr = phone && phone.getBoundingClientRect();
-  const mn = page && !pr && typeof document !== "undefined" && document.querySelector(".main"), mr = mn && mn.getBoundingClientRect();
+  // a page you go into opens the way the chat does: the sidebar folds to its rail at the same moment, and the file takes the whole
+  // main panel beside it (as wide as the panel will be once the rail has folded). Closing gives the sidebar back
+  const mn = page && !pr && typeof document !== "undefined" && document.querySelector(".main"), mr0 = mn && mn.getBoundingClientRect(), RAIL_W = 64;
+  const mr = mr0 && { left: RAIL_W, top: mr0.top, width: mr0.right - RAIL_W, height: mr0.height };
+  useEffect(() => { if (!mr) return; const r = document.documentElement.classList, had = r.contains("is-rail"); if (had) return;
+    r.add("side-anim"); r.add("is-rail"); const t = setTimeout(() => r.remove("side-anim"), 640);
+    return () => { clearTimeout(t); r.add("side-anim"); r.remove("is-rail"); setTimeout(() => r.remove("side-anim"), 640); }; }, []);
   const w = Math.min(1040, W - 120), h = Math.min(820, H - 80), to = pr ? { left: pr.left, top: pr.top, width: pr.width, height: pr.height } : mr && !full ? { left: mr.left, top: mr.top, width: mr.width, height: mr.height } : full ? { left: 13, top: 13, width: W - 26, height: H - 26 } : { left: (W - w) / 2, top: (H - h) / 2, width: w, height: h }; // full view keeps the frame's 13px edge
   // on the phone too a file grows out of what you tapped (its picture) into the whole screen, and folds back into it: North's open
   const start = from ? { left: from.left, top: from.top, width: from.width, height: from.height } : { ...to, top: to.top + 20 };
