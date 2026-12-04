@@ -3123,7 +3123,10 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       const g = bubGeo(bubW.current), sh = shellRef.current; L.set(g.l); sh.style.left = `${g.l}px`;
       sh.style.setProperty("--bar-b", `${g.bottom}px`); sh.style.setProperty("--bub-t", `${g.top}px`); sh.classList.toggle("is-flip", g.flip); sh.classList.toggle("is-r", g.r);
       const q = bubCtxAt(x, y), el = q ? q.el : null;
-      if (el !== card) { card = el; if (q) { delete q.el; setQuote(q); setHeld({ id: aimId(el), el, k: "chart" }); } else { setQuote(null); setHeld(null); } }
+      // moving from one thing to the next swaps what it's about in place: the chip's words change, the bubble never changes
+      // size. The gap between two things keeps the last one (clearing it there made the bubble shrink and grow back), and a
+      // bubble opened over nothing stays a plain question
+      if (q && el !== card && card) { card = el; delete q.el; setQuote(q); setHeld({ id: aimId(el), el, k: "chart" }); }
     }); };
     window.addEventListener("pointermove", mv, { passive: true });
     return () => { window.removeEventListener("pointermove", mv); cancelAnimationFrame(raf); };
@@ -3809,8 +3812,10 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
               <AnimatePresence initial={false}>
                 {/* in full screen, once you've asked about it the chart is in the conversation: no banner repeating it (follow-ups still stay on it) */}
                 {quote && !(state === "full" && quote.used) && (
-                  <motion.div key={quote.t} className={`chat-ctx is-${quote.k}`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={toMotion(M.chat.swap)}>
-                    <CtxIcon k={quote.k} /><span>{ctxText(quote)}</span><button className="ibtn" aria-label="Remove context" onClick={() => { setQuote(null); setHeld(null); }}>×</button>
+                  // one chip that stays: when what you're on changes, only its words cross-fade in place (keyed by the words, the
+                  // old chip folded out while the new one unfolded, and the field grew by a row for a moment)
+                  <motion.div key="q" className={`chat-ctx is-${quote.k}`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={toMotion(M.chat.swap)}>
+                    <CtxIcon k={quote.k} /><AnimatePresence mode="popLayout" initial={false}><motion.span key={quote.t} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.16 }}>{ctxText(quote)}</motion.span></AnimatePresence><button className="ibtn" aria-label="Remove context" onClick={() => { setQuote(null); setHeld(null); }}>×</button>
                   </motion.div>
                 )}
               </AnimatePresence>
