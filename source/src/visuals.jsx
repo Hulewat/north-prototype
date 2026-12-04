@@ -53,7 +53,8 @@ export function useKeyField(n, pitch, centerPx) {
 
 // ---------- tooltip body: lines arrive one after another; when the target changes, the old lines lift away and the new ones rise in
 const tipLine = { hide: { opacity: 0, y: 5, filter: "blur(2px)" }, show: { opacity: 1, y: 0, filter: "blur(0px)" } };
-export function TipBody({ id, eyebrow, title, rows }) {
+// act: what clicking does, when it isn't asking North (a team chart's column opens its breakdown)
+export function TipBody({ id, eyebrow, title, rows, act }) {
   return (
     <AnimatePresence mode="popLayout" initial={false}>
       <motion.div key={id} className="tip-in" initial="hide" animate="show" exit={{ opacity: 0, y: -4, filter: "blur(2px)", transition: { duration: 0.12 } }}
@@ -67,7 +68,7 @@ export function TipBody({ id, eyebrow, title, rows }) {
             {r.v && <b style={r.vc ? { color: r.vc } : undefined}>{r.v}</b>}
           </motion.div>
         ))}
-        <motion.div className="tip-ask" variants={tipLine} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}><NorthLogo ask size={14} /><span>{typeof document !== "undefined" && document.documentElement.classList.contains("is-mobile") ? "Tap" : "Click"} to ask North</span></motion.div>
+        {act ? <motion.div className="tip-ask is-act" variants={tipLine} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}><span>{act}</span></motion.div> : <motion.div className="tip-ask" variants={tipLine} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}><NorthLogo ask size={14} /><span>{typeof document !== "undefined" && document.documentElement.classList.contains("is-mobile") ? "Tap" : "Click"} to ask North</span></motion.div>}
       </motion.div>
     </AnimatePresence>
   );

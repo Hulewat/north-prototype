@@ -112,7 +112,7 @@ function ColumnTip({ i, y, tip, hold }) {
           style={{ x: ax, translate: "0 calc(-100% - 8px)", transformOrigin: `${ox} 100%` }}>
           {compact
             ? <span className="tip-c"><em>{tip.eyebrow}</em><b>{tip.title}</b>{tip.rows && tip.rows.length > 0 && <span>{tip.rows[tip.rows.length - 1].k} {tip.rows[tip.rows.length - 1].v}</span>}</span>
-            : <TipBody id={i} eyebrow={tip.eyebrow} title={tip.title} rows={tip.rows} />}
+            : <TipBody id={i} eyebrow={tip.eyebrow} title={tip.title} rows={tip.rows} act={tip.act} />}
         </motion.div>
       )}
     </AnimatePresence>
@@ -161,7 +161,7 @@ export function MonthlyBars({ p, vals, lo, hi, ticks, fmt = (v) => String(v), tg
 // ---------- Company Health's bars at any count (a team page's weeks): the same grain, paper grid through the bars, hovered column
 // stays and the rest dim, the same tip rising from the bar. A column can stack parts (each its own colour, bottom up); a soft column is
 // the period still running (lighter, like October's month to date). Labels can be blank where the axis shouldn't repeat itself
-export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, tLabel, now, onPick }) {
+export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, tLabel, now, sel, onPick }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const { E, spread } = useContext(MotionCtx);
   const sum = (c) => c.parts.reduce((a, [v]) => a + v, 0);
@@ -174,8 +174,8 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
     <svg viewBox={`0 0 ${CW} ${CH}`} className="mo-svg">
       <Axis ticks={ticks} Y={Y} fmt={fmt} b0={lo} p={p} />
       <g filter="url(#grain)">
-        {cols.map((c, i) => { let y0 = base; const k = g(i), segs = c.parts.filter(([v]) => v > 0);
-          return <g key={i} opacity={hov != null && hov !== i ? 0.45 : 1} style={{ transition: "opacity .25s" }}>{segs.map(([v, col], j) => {
+        {cols.map((c, i) => { let y0 = base; const k = g(i), segs = c.parts.filter(([v]) => v > 0), on = hov != null ? hov : sel;
+          return <g key={i} opacity={on != null && on !== i ? 0.45 : 1} style={{ transition: "opacity .25s" }}>{segs.map(([v, col], j) => {
             const h = (base - Y(lo + v)) * k, y = y0 - h; y0 = y;
             const fill = c.soft ? mix(col, "#ffffff", 0.45) : col;
             return j === segs.length - 1 ? <path key={j} d={topBar(MX(i) - bw / 2, y, bw, h)} fill={fill} /> : <rect key={j} x={MX(i) - bw / 2} y={y} width={bw} height={Math.max(0, h - 0.75)} fill={fill} />; })}</g>; })}
@@ -185,7 +185,7 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
       {tgt != null && <Target y={Y(tgt)} label={tLabel} p={p} marks={cols.map((c, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(sum(c)), base])} />}
       {cols.map((c, i) => c.lab ? <text key={i} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === now || hov === i ? 600 : 400} fill={i === now || hov === i ? C.navy : "#535353"} opacity={win(p, 0, 0.3)} style={{ transition: "fill .2s" }}>{c.lab}</text> : null)}
     </svg>
-    <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(sum(cols[hov])) : 0} tip={hov == null ? {} : cols[hov].tip} />
+    <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(sum(cols[hov])) : 0} tip={hov == null ? {} : { ...cols[hov].tip, act: onPick ? (hov === sel ? "Showing below" : sel != null ? "Click to show this one" : "Click for the breakdown") : cols[hov].tip.act }} />
     </div>
   );
 }

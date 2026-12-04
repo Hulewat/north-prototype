@@ -228,8 +228,7 @@ function Channels() {
           <span>{c.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: cols[i], borderColor: "transparent" } : null} />)}</span>
           <b>{money(c.pipe)}</b></div>; })}</div>
-      <p className="tm-under">{h ? <motion.span key={hov} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE }}><b>{h.l}</b> · {h.sch} scheduled, {h.held} held · {money(h.pipe)} pipeline · {money(h.rev)} revenue{h.say ? ` · ${h.say}` : ""}</motion.span>
-        : <span>Ticks are demos scheduled; the figure is pipeline. No channel has a goal or its spend entered yet, so cost per demo can’t be worked out. From the marketing dashboard, Medium+ teams.</span>}</p>
+      <p className="tm-under">Ticks are demos scheduled; the figure is pipeline. No channel has a goal or its spend entered yet, so cost per demo can’t be worked out. From the marketing dashboard, Medium+ teams.</p>
     </section>
   );
 }
@@ -256,13 +255,14 @@ const RDAYS = Array.from({ length: QDAYS }, (_, i) => { const w = qd(i).getDay()
 const RWEEKS = Array.from({ length: 13 }, (_, w) => { const days = RDAYS.slice(w * 7, w === 12 ? QDAYS : w * 7 + 7), tot = (k) => days.reduce((a, c) => a + (c.parts[k] || 0), 0);
   const from = days[0].i, to = days[days.length - 1].i, br = 44 >= from && 44 <= to; // Brightline renews Nov 14 (a Saturday, so it's counted in its week)
   return { from, to, ok: tot("ok"), watch: tot("watch"), risk: tot("risk") + (br && !tot("risk") ? 1 : 0), named: br ? { k: "retplan", t: "Brightline, 30 seats" } : null }; });
+const renCols = () => { const NOW = RWEEKS.findIndex((w) => Q_TODAY >= w.from && Q_TODAY <= w.to);
+  return RWEEKS.map((w, i) => ({ parts: [[w.ok, KINDS_REN[0].col], [w.watch, KINDS_REN[1].col], [w.risk, KINDS_REN[2].col]], lab: qlab(w.from), tip: {
+    eyebrow: `${qlab(w.from)}–${qlab(w.to)}${i === NOW ? " · this week" : ""}`, title: `${w.ok + w.watch + w.risk} renewals`,
+    rows: [{ c: KINDS_REN[0].col, k: "Healthy", v: String(w.ok) }, { c: KINDS_REN[1].col, k: "Watch", v: String(w.watch) }, { c: KINDS_REN[2].col, k: "At risk", v: String(w.risk), vc: w.risk ? CORAL : undefined }] } })); };
 function Renewals() {
   const total = RWEEKS.reduce((a, w) => a + w.ok + w.watch + w.risk, 0), NOW = RWEEKS.findIndex((w) => Q_TODAY >= w.from && Q_TODAY <= w.to);
   const top = Math.ceil(Math.max(...RWEEKS.map((w) => w.ok + w.watch + w.risk)) / 10) * 10;
-  const cols = RWEEKS.map((w, i) => ({ parts: [[w.ok, KINDS_REN[0].col], [w.watch, KINDS_REN[1].col], [w.risk, KINDS_REN[2].col]], lab: qlab(w.from), tip: {
-    eyebrow: `${qlab(w.from)}–${qlab(w.to)}${i === NOW ? " · this week" : ""}`, title: `${w.ok + w.watch + w.risk} renewals`,
-    rows: [{ c: KINDS_REN[0].col, k: "Healthy", v: String(w.ok) }, { c: KINDS_REN[1].col, k: "Watch", v: String(w.watch) }, { c: KINDS_REN[2].col, k: "At risk", v: String(w.risk), vc: w.risk ? CORAL : undefined },
-      ...(w.named ? [{ sep: true, k: w.named.t, v: "Open ›" }] : [])] } }));
+  const cols = renCols();
   const pick = (i, e) => showView(renewalView(i), e.currentTarget);
   return (
     <section className="dh-s tm-out">
@@ -295,8 +295,7 @@ function FirstWeeks() {
           <span>{s.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: cols[i], borderColor: "transparent" } : null} />)}</span>
           <b>{s.n}</b></div>; })}</div>
-      <p className="tm-under">{h ? <motion.span key={hov} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE }}><b>{h.who.join(", ")}</b> and {h.n - h.who.length} more · about {h.days} days here</motion.span>
-        : <span>Sample counts. Most of the 20.9 days to ten handoffs is the last step.</span>}</p>
+      <p className="tm-under">Sample counts. Most of the 20.9 days to ten handoffs is the last step.</p>
     </section>
   );
 }
@@ -427,23 +426,30 @@ const WK = [["Aug 17", 31], ["Aug 24", 24], ["Aug 31", 23], ["Sep 7", 24], ["Sep
 
 // Company Health's bar chart, drawn at this section's own width (one viewBox unit a pixel, so its type matches the Dashboard's), with
 // the Dashboard's key under it. It builds in once, as the page opens
-function TeamBars({ cols, hi, ticks, fmt, now, onPick, keys, H = 230 }) {
+function TeamBars({ cols, hi, ticks, fmt, now, sel, onPick, keys, H = 230 }) {
   const ref = useRef(null), [w, setW] = useState(0), [p, setP] = useState(0);
   useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth))); ro.observe(el); setW(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);
   useEffect(() => { let raf, t0; const f = (t) => { t0 ??= t; const v = Math.min(1, Math.max(0, (t - t0 - 250) / 1100)); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
-  return <div ref={ref} className="tm-bars">{w > 0 && <GeoCtx.Provider value={geo(w, H, cols.length)}><Bars p={p} cols={cols} hi={hi} ticks={ticks} fmt={fmt} now={now} onPick={onPick} /></GeoCtx.Provider>}
+  return <div ref={ref} className="tm-bars">{w > 0 && <GeoCtx.Provider value={geo(w, H, cols.length)}><Bars p={p} cols={cols} hi={hi} ticks={ticks} fmt={fmt} now={now} sel={sel} onPick={onPick} /></GeoCtx.Provider>}
     <div className="mo-key">{keys.map(([l, col]) => <span key={l}><i className="grain" style={{ background: col }} />{l}</span>)}</div></div>;
 }
+// each week split by channel: the four biggest, the rest together. The weekly totals are the marketing dashboard's; the split is
+// sample (events heavy the two SaaStr weeks, October's mix otherwise) until engineering connects demos to their source
+const WCH = [["Events & Conferences", C.purple], ["Paid Social", C.navyFill], ["Paid Search (Branded)", "#8fa3b8"], ["Organic Search", "#c3b5ee"], ["Everything else", "#d9d4ce"]];
+const WSPLIT = WK.map(([, n], i) => { const ev = i === 7 ? 0.45 : i === 8 ? 0.6 : 0.1 + 0.06 * rnd(i + 3), sh = [ev, 0.24 + 0.05 * rnd(i + 5), 0.18 + 0.05 * rnd(i + 7), 0.09 + 0.03 * rnd(i + 9)];
+  sh.push(0.12 + 0.05 * rnd(i + 11)); const t = sh.reduce((a, b) => a + b, 0);
+  const parts = sh.slice(0, 4).map((x) => Math.round((x / t) * n)); parts.push(n - parts.reduce((a, b) => a + b, 0)); return parts; });
+const weekCols = () => WK.map(([w, n], i) => ({ parts: WSPLIT[i].map((v, j) => [v, WCH[j][1]]), soft: i === WK.length - 1, lab: w, tip: {
+  eyebrow: i === WK.length - 1 ? `Week of ${w} · to date` : `Week of ${w}`, title: `${n} demos scheduled`,
+  rows: WCH.map(([l, c], j) => ({ c, k: l, v: String(WSPLIT[i][j]) })) } }));
 function MkTrend() {
   const NOW = WK.length - 1, soft = mix(C.navyFill, "#ffffff", 0.45);
-  const cols = WK.map(([w, n], i) => ({ parts: [[n, C.navyFill]], soft: i === NOW, lab: w, tip: {
-    eyebrow: i === NOW ? <><i className="tip-sw" style={{ background: soft }} />Week of {w} · to date</> : `Week of ${w}`, title: `${n} demos scheduled`,
-    rows: i ? [{ k: `vs week of ${WK[i - 1][0]}`, v: `${n >= WK[i - 1][1] ? "+" : "−"}${Math.abs(n - WK[i - 1][1])}`, vc: n >= WK[i - 1][1] ? "#257985" : "#9b1b5a" }] : [] } }));
+  const cols = weekCols();
   return (
     <section className="dh-s tm-out">
       <h2 className="dh-sec">Demos scheduled by week · last 11 weeks</h2>
-      <TeamBars cols={cols} hi={60} ticks={[0, 20, 40, 60]} now={NOW} onPick={(i, e) => showView(demoWeekView(i), e.currentTarget)} keys={[["Demos scheduled", C.navyFill], ["This week to date", soft]]} />
-      <p className="tm-under">From the marketing dashboard’s weekly trends, Medium+ teams.</p>
+      <TeamBars cols={cols} hi={60} ticks={[0, 20, 40, 60]} now={NOW} onPick={(i, e) => showView(demoWeekView(i), e.currentTarget)} keys={WCH} />
+      <p className="tm-under">Weekly totals from the marketing dashboard, Medium+ teams; the split by channel is sample until demos are tied to their source. This week is to date.</p>
     </section>
   );
 }
@@ -471,6 +477,7 @@ function onboardingView(r) {
   const med = [...rows].sort((a, b) => a.d - b.d)[Math.floor(rows.length / 2)].d, arr = rows.reduce((a, x) => a + x.arr, 0);
   const B = [["1–2 days", 1, 2], ["3–5", 3, 5], ["6–9", 6, 9], ["10–14", 10, 14], ["15+", 15, 999]];
   return { id: `onb-${r}`, t: s.l, kind: "Onboarding step",
+    ctx: { title: `Onboarding now · ${STEPS.reduce((a, x) => a + x.n, 0)} customers`, cols: STEPS.map((x) => ({ parts: [[x.n, C.purple]], lab: x.l, tip: { eyebrow: x.l, title: `${x.n} customers`, rows: [{ k: "Usually takes", v: `${x.days} days` }] } })), keys: [["Customers", C.purple]], sel: r, go: onboardingView },
     read: `${s.n} customers are at “${s.l}”, ${rows.filter((x) => x.d > s.days * 1.5).length} of them well past the usual ${s.days} days. The longest has sat here ${rows[0].d} days.`,
     stats: [["Customers here", String(s.n)], ["Usually takes", `${s.days} days`], ["Median so far", `${med} days`], ["ARR waiting on it", k$(arr)]],
     chart: { title: `How long they’ve been here · ${s.n} customers`, cols: B.map(([l, a, b]) => { const n = rows.filter((x) => x.d >= a && x.d <= b).length; return { parts: [[n, C.purple]], lab: l, tip: { eyebrow: `${l === "1–2 days" ? l : `${l} days`} here`, title: `${n} customers`, rows: [] } }; }), key: [["Customers", C.purple]] },
@@ -483,6 +490,7 @@ function channelView(i) {
   const pipes = splitTo(c.pipe, Math.max(1, c.held), i * 31);
   const rows = Array.from({ length: n }, (_, j) => ({ t: broker(i * 60 + j + 7), owner: pickOf(aes, i * 7 + j), st: j < c.held ? "Held" : "Not held", p: j < c.held ? pipes[j] : 0 })).sort((a, b) => b.p - a.p);
   return { id: `ch-${i}`, t: c.l, kind: "Channel · October",
+    ctx: { title: `By channel · ${CH.reduce((a, x) => a + x.sch, 0)} demos in October`, cols: CH.map((x) => ({ parts: [[x.sch, C.purple]], lab: x.l.split(/[ /(]/)[0].replace(/\.$/, ""), tip: { eyebrow: x.l, title: `${x.sch} demos scheduled`, rows: [{ k: "Held", v: String(x.held) }, { k: "Pipeline", v: k$(x.pipe || 0) }] } })), keys: [["Demos scheduled", C.purple]], sel: i, go: channelView },
     read: `${c.l} booked ${c.sch} demos in October and ${c.held} were held${c.sch ? ` (${Math.round((c.held / c.sch) * 100)}%)` : ""}, for ${k$(c.pipe)} of pipeline and ${c.rev ? k$(c.rev) : "no"} revenue. ${c.say ? `${c.say}. ` : ""}It has no goal and no spend entered, so nobody can say yet whether it paid for itself.`,
     stats: [["Demos scheduled", String(c.sch)], ["Held", `${c.held}`], ["Pipeline", k$(c.pipe)], ["Revenue", c.rev ? k$(c.rev) : "$0"], ["Cost per demo", "No spend entered"]],
     list: c.sch ? { title: `October’s demos from ${c.l} · ${c.sch}`, cols: ["Company", "", "Account executive", "Demo", "Pipeline"], rows: rows.map((x) => [x.t, "", x.owner, x.st, x.p ? k$(x.p) : "—", x.st !== "Held"]) } : null,
@@ -494,31 +502,38 @@ function renewalView(w) {
   const rows = kinds.map((h, j) => { const d = W.from + Math.floor(rnd(w * 40 + j) * (W.to - W.from + 1)); return { ...(W.named && j === 0 ? { t: "Brightline Realty", owner: "Jordan", d: 44, arr: 54000, k: W.named.k, sub: "30 seats · retention plan" } : { t: broker(w * 30 + j + 300), owner: pickOf(csm, w * 3 + j), d, arr: 9000 + Math.round(rnd(w * 50 + j) * 70) * 1000 }), h }; });
   const arr = rows.reduce((a, x) => a + x.arr, 0), risk = rows.filter((x) => x.h === "At risk").reduce((a, x) => a + x.arr, 0);
   return { id: `ren-${w}`, t: `Renewals ${qlab(W.from)}–${qlab(W.to)}`, kind: "Customer Value · Q4",
+    ctx: { title: `Q4 renewals · ${RWEEKS.reduce((a, x) => a + x.ok + x.watch + x.risk, 0)} customers`, cols: renCols(), keys: KINDS_REN.map((k) => [k.l, k.col]), sel: w, go: renewalView },
     read: `${n} customers renew between ${qlab(W.from)} and ${qlab(W.to)}, worth ${k$(arr)}. ${W.risk ? `${W.risk} ${W.risk === 1 ? "is" : "are"} at risk, ${k$(risk)} of it.` : "None is at risk."}`,
     stats: [["Renewing", String(n)], ["ARR renewing", k$(arr)], ["At risk", String(W.risk)], ["ARR at risk", k$(risk)]],
     list: { title: `Everyone renewing that week · ${n}`, cols: ["Customer", "", "Customer success", "Health", "ARR · renews"], rows: rows.map((x) => [x.t, x.sub || "", x.owner, x.h, `${k$(x.arr)} · ${qlab(x.d)}`, x.h === "At risk", x.k]) },
     note: "Sample accounts and dates. Engineering connects these from the renewal records." };
 }
 function demoWeekView(i) {
-  const [wk, n] = WK[i], aes = staff("Sales", "Account executive · New Business"), chs = CH.filter((c) => c.sch > 0);
-  const tot = chs.reduce((a, c) => a + c.sch, 0);
-  const rows = Array.from({ length: n }, (_, j) => { let x = rnd(i * 90 + j) * tot, ch = chs[0]; for (const c of chs) { if (x < c.sch) { ch = c; break; } x -= c.sch; } return { t: broker(i * 50 + j + 500), owner: pickOf(aes, i * 5 + j), ch: ch.l }; });
-  const by = chs.map((c) => [c.l, rows.filter((r) => r.ch === c.l).length]).filter(([, k]) => k).sort((a, b) => b[1] - a[1]);
+  const [wk, n] = WK[i], aes = staff("Sales", "Account executive · New Business");
+  const rows = WSPLIT[i].flatMap((k, j) => Array.from({ length: k }, (_, q) => ({ t: broker(i * 50 + j * 13 + q + 500), owner: pickOf(aes, i * 5 + j * 3 + q), ch: WCH[j][0] })));
+  const top = WCH.map(([l], j) => [l, WSPLIT[i][j]]).slice(0, 4).sort((a, b) => b[1] - a[1])[0];
   return { id: `wk-${i}`, t: `Demos scheduled, week of ${wk}`, kind: "Marketing · weekly",
-    read: `${n} demos were scheduled the week of ${wk}${i ? `, ${n >= WK[i - 1][1] ? "up" : "down"} ${Math.abs(n - WK[i - 1][1])} on the week before` : ""}. ${by[0][0]} brought the most.`,
-    stats: [["Demos scheduled", String(n)], ["Week before", i ? String(WK[i - 1][1]) : "—"], ["Top channel", by[0][0]]],
-    chart: { title: `By channel · ${n} demos`, cols: by.map(([l, k]) => ({ parts: [[k, C.navyFill]], lab: l.split(" ")[0], tip: { eyebrow: l, title: `${k} demos`, rows: [] } })), key: [["Demos scheduled", C.navyFill]] },
-    list: { title: `Every demo scheduled that week · ${n}`, cols: ["Company", "", "Account executive", "Channel", ""], rows: rows.map((x) => [x.t, "", x.owner, x.ch, "", false]) },
+    ctx: { title: "Demos scheduled by week · last 11 weeks", cols: weekCols(), keys: WCH, sel: i, go: demoWeekView },
+    read: `${n} demos were scheduled the week of ${wk}${i ? `, ${n >= WK[i - 1][1] ? "up" : "down"} ${Math.abs(n - WK[i - 1][1])} on the week before` : ""}. ${top[0]} brought the most, ${top[1]}.`,
+    stats: [["Demos scheduled", String(n)], ["Week before", i ? String(WK[i - 1][1]) : "—"], ["Top channel", top[0]]],
+    list: { title: `Every demo scheduled that week · ${n}`, cols: [], rows: rows.map((x) => [x.t, "", x.owner, x.ch, "", false]) },
     note: "The weekly total is the marketing dashboard’s. The demos and their channel split are sample until the CRM is connected." };
 }
 const iniOf = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("");
-export function ViewPage({ v }) {
+// a page's pieces come in with opacity and a short rise only: no blur, which repainted the whole page every frame of the open
+const IN2 = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE, delay: 0.12 + i * 0.04 } } });
+const hiOf = (cols) => { const m = Math.max(...cols.map((c) => c.parts.reduce((a, [x]) => a + x, 0))); const st = m > 40 ? 20 : m > 16 ? 10 : 4; return Math.max(st, Math.ceil(m / st) * st); };
+export function ViewPage({ v: v0 }) {
+  // the chart you clicked comes with you, the one you opened lit; pick another column and the page below follows it
+  const [v, setV] = useState(v0), hi = v.ctx ? hiOf(v.ctx.cols) : 0, chi = v.chart ? hiOf(v.chart.cols) : 0;
   return (
     <div className="vp">
-      <motion.p className="tm-read vp-read" {...IN(0)}><NorthLogo size={16} /><span>{v.read}</span></motion.p>
-      <motion.dl className="vp-stats" {...IN(1)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : ""}>{x}</dd></div>)}</motion.dl>
-      {v.chart && <motion.section className="dh-s vp-sec" {...IN(2)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={Math.max(4, Math.ceil(Math.max(...v.chart.cols.map((c) => c.parts[0][0])) / 4) * 4)} ticks={(() => { const h = Math.max(4, Math.ceil(Math.max(...v.chart.cols.map((c) => c.parts[0][0])) / 4) * 4); return [0, h / 2, h]; })()} keys={v.chart.key} H={200} /></motion.section>}
-      {v.list && <motion.section className="dh-s vp-sec" {...IN(3)}><h2 className="dh-sec">{v.list.title}</h2>
+      <motion.p key={`r-${v.id}`} className="tm-read vp-read" {...IN2(0)}><NorthLogo size={16} /><span>{v.read}</span></motion.p>
+      {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(1)}><h2 className="dh-sec">{v.ctx.title}</h2>
+        <TeamBars cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
+      <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(2)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : ""}>{x}</dd></div>)}</motion.dl>
+      {v.chart && <motion.section key={`c-${v.id}`} className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={chi} ticks={[0, chi / 2, chi]} keys={v.chart.key} H={200} /></motion.section>}
+      {v.list && <motion.section key={`l-${v.id}`} className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec">{v.list.title}</h2>
         <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk], j) => <HRow key={j} as={fk ? "button" : "div"} className={`vp-row${fk ? " is-open" : ""}`} onClick={fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
           <span className="vp-t"><b>{t}</b>{sub && <span>{sub}</span>}</span>
           <span className="vp-o"><Ini n={owner} size={24} />{owner}</span>
@@ -527,7 +542,6 @@ export function ViewPage({ v }) {
     </div>
   );
 }
-
 export function TeamOwn({ dept }) {
   if (dept === "Sales") return <><Deals /><SalesDeck /><Practice /></>;
   if (dept === "Marketing") return <><Channels /><MkTrend /><Rows title="Milestones" rows={MILES} /></>;

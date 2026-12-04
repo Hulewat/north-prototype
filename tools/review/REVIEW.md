@@ -129,3 +129,8 @@ Add it here as a question, in his words, under the group it belongs to. A correc
   its trigger at its own size, names only, roomy rows; pick anyone to message). Never a "N people" button, never a menu that grows
   around its trigger, never role and avatar crammed into each row.
 - **Use the dropdown that exists.** Any menu is `Dd` dropped below its trigger, as Work's Create. Don't invent a new menu.
+- **Pages respect the sidebar.** A page you go into (file, job, breakdown) takes the main panel beside the sidebar as it is; it never
+  folds or covers the sidebar (folding it re-laid out the app every frame: the jank). No blur on page entrances.
+- **A breakdown carries the chart you clicked.** The chart sits at the top of the page with the opened column lit; picking another
+  column switches the page in place (title included). Tooltips say what a click does there, not "ask North".
+- **No hover-swapped captions.** A note under a chart stays still; detail lives in the tooltip or the breakdown.
