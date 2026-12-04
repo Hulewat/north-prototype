@@ -635,7 +635,7 @@ const WV_N = 84, WV_LEN = 134, WV_AT = 40;
 const WV_H = Array.from({ length: WV_N }, (_, i) => { const a = Math.sin(i * 0.37) * 0.5 + Math.sin(i * 0.11 + 1.3) * 0.35 + Math.sin(i * 1.7) * 0.25, env = 0.55 + 0.45 * Math.abs(Math.sin(i * 0.09 + 0.6));
   return Math.max(0.12, Math.min(1, (0.55 + a * 0.45) * env)); });
 function Wave({ t }) {
-  // a clip's waveform is its shape, it doesn't wipe on: the part you're asked about (the quote, 0:40 to 0:48) is salmon, its label
+  // a clip's waveform is its shape, it doesn't wipe on: all of it North's violet, the part you're asked about (the quote, 0:40 to 0:48) salmon, its label
   // over it; no lines. Playing, only the bars being heard move, in order, as the quote is said
   const X0 = 40, X1 = 960, x = (sec) => X0 + (X1 - X0) * (sec / WV_LEN), mark = x(WV_AT), end = x(WV_AT + 8), play = x(WV_AT + (t || 0)), on = t != null;
   const [ph, setPh] = useState(0);
@@ -652,7 +652,7 @@ function Wave({ t }) {
             <feComposite in="g2" in2="SourceGraphic" operator="in" result="gi" /><feBlend in="gi" in2="SourceGraphic" mode="overlay" /></filter>
         </defs>
         <g filter="url(#wv-grain)">{WV_H.map((h, i) => { const bx = X0 + (X1 - X0) * (i / (WV_N - 1)), q = bx >= mark - 1 && bx <= end + 1, hh = Math.min(380, h * 300 * amp(i, bx));
-          return <rect key={i} x={bx - 3.6} y={210 - hh / 2} width="7.2" height={hh} rx="3.6" fill={q ? "#ff725c" : "#c9c6d6"} />; })}</g>
+          return <rect key={i} x={bx - 3.6} y={210 - hh / 2} width="7.2" height={hh} rx="3.6" fill={q ? "#ff725c" : "#5a43b5"} />; })}</g>
       </svg>
       <em className="wv-mark" style={{ left: `${(mark / 1000) * 100}%` }}>0:40 · your OK</em>
     </span>);
