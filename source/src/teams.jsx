@@ -254,7 +254,8 @@ const RDAYS = Array.from({ length: QDAYS }, (_, i) => { const w = qd(i).getDay()
   return { i, parts: { ok: n - risk - watch, watch, risk: risk + (named ? 1 : 0) }, named }; });
 // the quarter in weeks (Oct 1–7 …, Dec 31 folded into the last), each one's renewals stacked by health
 const RWEEKS = Array.from({ length: 13 }, (_, w) => { const days = RDAYS.slice(w * 7, w === 12 ? QDAYS : w * 7 + 7), tot = (k) => days.reduce((a, c) => a + (c.parts[k] || 0), 0);
-  return { from: days[0].i, to: days[days.length - 1].i, ok: tot("ok"), watch: tot("watch"), risk: tot("risk"), named: days.find((c) => c.named)?.named || null }; });
+  const from = days[0].i, to = days[days.length - 1].i, br = 44 >= from && 44 <= to; // Brightline renews Nov 14 (a Saturday, so it's counted in its week)
+  return { from, to, ok: tot("ok"), watch: tot("watch"), risk: tot("risk") + (br && !tot("risk") ? 1 : 0), named: br ? { k: "retplan", t: "Brightline, 30 seats" } : null }; });
 function Renewals() {
   const total = RWEEKS.reduce((a, w) => a + w.ok + w.watch + w.risk, 0), NOW = RWEEKS.findIndex((w) => Q_TODAY >= w.from && Q_TODAY <= w.to);
   const top = Math.ceil(Math.max(...RWEEKS.map((w) => w.ok + w.watch + w.risk)) / 10) * 10;
@@ -490,12 +491,12 @@ function channelView(i) {
 function renewalView(w) {
   const W = RWEEKS[w], csm = staff("Customer Value", "Customer success manager"), n = W.ok + W.watch + W.risk;
   const kinds = [...Array(W.risk).fill("At risk"), ...Array(W.watch).fill("Watch"), ...Array(W.ok).fill("Healthy")];
-  const rows = kinds.map((h, j) => { const d = W.from + Math.floor(rnd(w * 40 + j) * (W.to - W.from + 1)); return { t: W.named && j === 0 && h === "At risk" ? W.named.t.split(",")[0] : broker(w * 30 + j + 300), owner: pickOf(csm, w * 3 + j), h, d, arr: 9000 + Math.round(rnd(w * 50 + j) * 70) * 1000 }; });
+  const rows = kinds.map((h, j) => { const d = W.from + Math.floor(rnd(w * 40 + j) * (W.to - W.from + 1)); return { ...(W.named && j === 0 ? { t: "Brightline Realty", owner: "Jordan", d: 44, arr: 54000, k: W.named.k, sub: "30 seats · retention plan" } : { t: broker(w * 30 + j + 300), owner: pickOf(csm, w * 3 + j), d, arr: 9000 + Math.round(rnd(w * 50 + j) * 70) * 1000 }), h }; });
   const arr = rows.reduce((a, x) => a + x.arr, 0), risk = rows.filter((x) => x.h === "At risk").reduce((a, x) => a + x.arr, 0);
   return { id: `ren-${w}`, t: `Renewals ${qlab(W.from)}–${qlab(W.to)}`, kind: "Customer Value · Q4",
     read: `${n} customers renew between ${qlab(W.from)} and ${qlab(W.to)}, worth ${k$(arr)}. ${W.risk ? `${W.risk} ${W.risk === 1 ? "is" : "are"} at risk, ${k$(risk)} of it.` : "None is at risk."}`,
     stats: [["Renewing", String(n)], ["ARR renewing", k$(arr)], ["At risk", String(W.risk)], ["ARR at risk", k$(risk)]],
-    list: { title: `Everyone renewing that week · ${n}`, cols: ["Customer", "", "Customer success", "Health", "ARR · renews"], rows: rows.map((x) => [x.t, "", x.owner, x.h, `${k$(x.arr)} · ${qlab(x.d)}`, x.h === "At risk"]) },
+    list: { title: `Everyone renewing that week · ${n}`, cols: ["Customer", "", "Customer success", "Health", "ARR · renews"], rows: rows.map((x) => [x.t, x.sub || "", x.owner, x.h, `${k$(x.arr)} · ${qlab(x.d)}`, x.h === "At risk", x.k]) },
     note: "Sample accounts and dates. Engineering connects these from the renewal records." };
 }
 function demoWeekView(i) {
@@ -518,7 +519,7 @@ export function ViewPage({ v }) {
       <motion.dl className="vp-stats" {...IN(1)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : ""}>{x}</dd></div>)}</motion.dl>
       {v.chart && <motion.section className="dh-s vp-sec" {...IN(2)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={Math.max(4, Math.ceil(Math.max(...v.chart.cols.map((c) => c.parts[0][0])) / 4) * 4)} ticks={(() => { const h = Math.max(4, Math.ceil(Math.max(...v.chart.cols.map((c) => c.parts[0][0])) / 4) * 4); return [0, h / 2, h]; })()} keys={v.chart.key} H={200} /></motion.section>}
       {v.list && <motion.section className="dh-s vp-sec" {...IN(3)}><h2 className="dh-sec">{v.list.title}</h2>
-        <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot], j) => <HRow key={j} as="div" className="vp-row">
+        <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk], j) => <HRow key={j} as={fk ? "button" : "div"} className={`vp-row${fk ? " is-open" : ""}`} onClick={fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
           <span className="vp-t"><b>{t}</b>{sub && <span>{sub}</span>}</span>
           <span className="vp-o"><Ini n={owner} size={24} />{owner}</span>
           <span className={`vp-m${hot ? " is-hot" : ""}`}>{mid}</span><span className="vp-r">{right}</span></HRow>)}</div></motion.section>}
