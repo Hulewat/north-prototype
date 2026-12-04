@@ -155,10 +155,10 @@ function ProgRow({ c, i, me, open, onOpen, onSee, snoozed }) {
 export const deckOf = (r) => [...r.filter((c) => c.kind === "file"), ...r.filter((c) => c.kind !== "file")].slice(0, 3);
 // "See 6 more in progress" as a row: the next three as a little deck of cards in the picture column (the first in front,
 // the others tucked close behind it, peeking out above; each card that sits on another casts a soft shade on it), then the words. Opened, the deck folds away and it reads "See less"
-function MoreStack({ items, n, open, onClick, i = 0 }) {
+function MoreStack({ items, n, open, onClick, i = 0, grid = false }) {
   const sw = (k, t) => <motion.span key={k} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{t}</motion.span>;
   return (
-    <motion.button {...IN(i)} type="button" className="wk-r wk-more" aria-expanded={open} onClick={onClick}>
+    <motion.button {...IN(i)} type="button" className={`wk-r wk-more${grid ? " is-grid" : ""}`} aria-expanded={open} onClick={onClick}>
       <span className="wk-deck" aria-hidden="true">{items.slice().reverse().map((c, j, a) => { const d = a.length - 1 - j; // d: 0 front, 1, 2 behind
         return <motion.span key={c.k} className={`wk-rp${c.kind === "file" ? "" : " is-job"} wk-dk${d < a.length - 1 ? " is-over" : ""}`} style={{ zIndex: 3 - d }}
           animate={open ? { y: 0, scale: 0.92, opacity: 0 } : { y: -d * 3, scale: 1 - d * 0.08, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }}>
@@ -184,22 +184,6 @@ export function ProgTile({ c, me, open, onOpen, onSee, snoozed, who = true, i = 
 // the step a piece of work is on, in a few words: an agent's job names its step ("Write the summary"); a file says where it stands
 export const stepOn = (c, L) => { if (c.kind === "job") { const A = window.__northAgents, st = (A && A.steps && A.steps(c.j.id)) || [], now = st.find((x) => x.st === "now");
   return (now && now.l) || L.step || ""; } return L.step || ""; };
-// "See 6 more in progress" in the tiles: a tile itself, its picture the next few stacked like cards behind each other.
-// Opened (the six are out in the grid), the deck goes, an up arrow takes its place and the tile reads "See less"
-function DeckTile({ items, n, open, onClick, i = 0 }) {
-  const sw = (k, t) => <motion.span key={k} style={{ display: "inline-block" }} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.14 }}>{t}</motion.span>;
-  return (
-    <motion.button layout {...IN(i)} type="button" className="wk-tile wk-dtile" aria-expanded={open} onClick={onClick}>
-      <span className="wk-thumb wk-dthumb"><span className="wk-dd">{items.slice().reverse().map((c, j, a) => { const d = a.length - 1 - j;
-        return <motion.span key={c.k} className={`wk-dc${d < a.length - 1 ? " is-over" : ""}`} style={{ zIndex: 3 - d }}
-          animate={open ? { y: 10, scale: 0.94, opacity: 0 } : { y: -d * 7, scale: 1 - d * 0.07, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }}>
-          {c.kind === "file" ? <Pic f={c.f} /> : <span className="wk-task wk-job"><DotSphere seed={c.k} run={false} stage={live(c).k} size={22} /></span>}</motion.span>; })}
-        {/* opened, its cards are out in the grid: the deck goes and an arrow says it folds them back up */}
-        <AnimatePresence>{open && <motion.span key="up" className="wk-dup" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 15V5M5.5 9.5 10 5l4.5 4.5" /></svg></motion.span>}</AnimatePresence></span>
-        <span className="wk-tf" /></span>
-      <span className="wk-tt"><b><AnimatePresence mode="popLayout" initial={false}>{open ? sw("f", "See less") : sw("a", `See ${n} more in progress`)}</AnimatePresence></b></span>
-    </motion.button>);
-}
 // a section's body changing (tab, view, search): the old eases out, the new fades in, a list's rows arrive one by one
 function Swap({ k, children }) {
   return <AnimatePresence mode="wait" initial={false}>
@@ -299,7 +283,8 @@ export function WorkPage({ M, scrollRef }) {
   const toggle = <div className="fl-ctl"><div className="fl-views" role="tablist" aria-label="View">{["grid", "list"].map((v) => <button key={v} type="button" role="tab" aria-selected={view === v} aria-label={v === "grid" ? "Tiles" : "List"} className={view === v ? "is-on" : ""} onClick={() => setView(v)}>
     {view === v && <motion.span layoutId="wk-view-pill" className="seg-pill" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}{VIEW_ICON[v]}</button>)}</div></div>;
   const base = now.length ? Math.min(now.length, view === "grid" ? 4 : TOP + 1) : 0; // the library's pieces carry on the count after In Progress's
-  const top = view === "grid" ? (now.length > 4 ? 3 : 4) : TOP, shownP = needle || allP ? now : now.slice(0, top), openC = shownP.find((c) => c.k === openP && c.kind !== "file");
+  // the grid always shows four real pieces; what's past them is a stack at the end, under the grid, never a tile of its own
+  const top = view === "grid" ? 4 : TOP, shownP = needle || allP ? now : now.slice(0, top), openC = shownP.find((c) => c.k === openP && c.kind !== "file");
   const controls = (dock) => (
     <div className="wk-bar" ref={dock ? undefined : barRef}>
       <div className="fl-ctl"><div className="seg seg-sm" role="tablist">{tabs.map(([n]) => <button key={n} type="button" role="tab" aria-selected={tab === n} className={tab === n ? "on" : ""} onClick={() => { setTab(n); if (dock && scrollRef && scrollRef.current) scrollRef.current.scrollTo({ top: 0, behavior: "smooth" }); }}>
@@ -324,13 +309,12 @@ export function WorkPage({ M, scrollRef }) {
           {/* the top three (what needs you comes first); the rest on ask, under the list as everywhere else. A search shows every match */}
           <Swap k={view}>{view === "list"
             ? <ul className="wk-list"><AnimatePresence>{shownP.map((c, i) => <ProgRow key={c.k} c={c} i={i} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onSee={see} snoozed={snz.includes(c.k) ? snoozeLine(c.k) : null} />)}</AnimatePresence></ul>
-            : <><div className="wk-grid"><AnimatePresence mode="popLayout">{shownP.map((c, i) => <ProgTile key={c.k} i={i} c={c} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onSee={see} snoozed={snz.includes(c.k) ? snoozeLine(c.k) : null} />)}
-              {!needle && now.length > top && <DeckTile key="deck" i={shownP.length} items={deckOf(now.slice(top))} n={now.length - top} open={allP} onClick={() => setAllP((v) => !v)} />}</AnimatePresence></div>
+            : <><div className="wk-grid"><AnimatePresence mode="popLayout">{shownP.map((c, i) => <ProgTile key={c.k} i={i} c={c} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onSee={see} snoozed={snz.includes(c.k) ? snoozeLine(c.k) : null} />)}</AnimatePresence></div>
               <AnimatePresence initial={false}>{openC && <motion.div key={openC.k} className="wk-x wk-xg" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
                 <div className="wk-xi"><p className="wk-xh">{openC.t}<span>{nameOf(openC.face, me)}</span></p><Peek c={openC} title={false} flat act /></div></motion.div>}</AnimatePresence></>}</Swap>
-          {/* what's past the top: a row like the rows above it. Its picture column holds the next few stacked like cards behind each
-              other (in the tiles it's a tile of its own, the last in the grid); the words sit on the titles' edge */}
-          {!needle && view === "list" && now.length > top && <MoreStack key={view} i={shownP.length} items={deckOf(now.slice(top))} n={now.length - top} open={allP} onClick={() => setAllP((v) => !v)} />}
+          {/* what's past the top, in both views: a row under the pieces. Its picture column holds the next few stacked like cards
+              behind each other; the words sit on the titles' edge. It never takes a tile's place: a slot in the grid is a piece of work */}
+          {!needle && now.length > top && <MoreStack key={view} grid={view === "grid"} i={shownP.length} items={deckOf(now.slice(top))} n={now.length - top} open={allP} onClick={() => setAllP((v) => !v)} />}
         </section>}
         {done.length > 0 && <section className="wk-s">
           <div className="wk-sh"><h2 className="dh-sec">All {tab}</h2>{!now.length && toggle}</div>

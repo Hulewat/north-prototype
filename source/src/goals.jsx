@@ -590,6 +590,7 @@ function DotSphere({ run = true, stage = 0, size = 16, className = "ds", seed = 
         el.setAttribute("cx", p.x.toFixed(2)); el.setAttribute("cy", p.y.toFixed(2)); el.setAttribute("r", Math.max(0, p.r).toFixed(2)); el.setAttribute("opacity", Math.max(0, Math.min(1, p.o)).toFixed(2)); } };
     if (reduced) { paint(settings()); return; }
     const tick = (now) => {
+      if (document.documentElement.classList.contains("fm-paged")) { last = now; raf = requestAnimationFrame(tick); return; } // under an open page: rest
       const P = settings(), dt = Math.min(0.05, (now - last) / 1000); last = now;
       lift += ((run ? 1 : 0) - lift) * Math.min(1, dt * 4.5); // comes alive when work starts, settles to the mark when done
       if (st.current !== seen) { seen = st.current; rip = P.ripple; }
@@ -622,6 +623,7 @@ function LetterLight({ text, pass: passAt }) {
     const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0; const t0 = performance.now(), last = [];
     const tick = (now) => {
+      if (document.documentElement.classList.contains("fm-paged") && !el.closest(".fm")) { raf = requestAnimationFrame(tick); return; } // hidden under an open page: rest
       const P = Object.assign({}, SH_DEF, window.__northShimmer || {}, passAt ? { pass: passAt } : {}), ls = el.children, n = ls.length;
       const base = shMix([160, 170, 178], [30, 48, 64], P.base);
       // "light" stops at a blue-grey that still reads on the panel, so a lit letter never disappears

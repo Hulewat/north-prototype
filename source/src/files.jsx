@@ -4,6 +4,7 @@
 // lost-demo review); the deals are sample data and the slides say so.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CoverArt, hasCoverArt } from "./covers.jsx";
+import { GaugeGrid, gaugesIn, gaugeOf } from "./gauge.jsx";
 import { motion, AnimatePresence, useIsPresent } from "motion/react";
 import { createPortal } from "react-dom";
 import { DEALS, OCT, sumK, GOAL, THREATS, STAGES } from "./deals.js";
@@ -108,7 +109,7 @@ export const FILES = [
     body: [["h", "November 24 · Agenda"], ["sec", [["9:00", "Welcome, and why we built Portal", "Beyonce"], ["9:30", "Brightwater Realty: every listing built on Portal", "Brightwater, with Lisa’s video"], ["10:15", "Working session: your first 30 days on Portal", "Customer Value"], ["11:00", "What’s next for Portal", "Dustin"]]],
       ["h", "Who’s coming"], ["p", "Leaders from 14 brokerages, 9 of them customers. Sample list."]] },
   { k: "pipeline", dept: "Sales", t: "Q4 pipeline", kind: "Report", by: "riley", when: "Today", st: "4 charts",
-    body: [["p", "Where Q4 pipeline stands, from Company Health. Four charts: by stage, by source, by close month and what slipped."],
+    body: [["p", "Where Q4 pipeline stands against pace, from Company Health."],
       kv([["Booked ARR – Outbound", "$130.2K", "23% of pace"], ["New logos", "55", "75% of pace"], ["Win rate from held demo", "19.9%", "85% of target"], ["Expansion ARR", "$734.0K", "72% of pace"]]),
       ["h", "What stands out"], ["p", "Outbound is the gap. Everything else is within reach of pace."]] },
   { k: "retplan", dept: "Customer Value", t: "Q4 retention plan", kind: "Doc", by: "jordan", when: "Today", st: "Draft",
@@ -628,6 +629,39 @@ function AskQuote({ ask, video }) {
       : <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /><rect x="7" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /></svg>}
       <span>{t == null ? "Play from 0:40" : `0:${String(40 + Math.floor(t)).padStart(2, "0")}`}</span></button>}</section>;
 }
+// ---- desktop: a file opened as the page it is (the need page's system, for everything already made). The words on the left,
+// stacked: what it says (a report's numbers, a doc's agenda) and the conversation on it, comments with the composer at the foot.
+// The thing itself big on the right: a deck's slide with its strip (comments are on the slide you're on, and move with you), a
+// report's charts, a doc's picture. A doc that's only words is the paper on the right, the comments beside it
+const PN_F = { seth: "Beyonce", sam: "Sam", paul: "Paul", heather: "Heather", jordan: "Jordan", lisa: "Lisa", caleb: "Caleb", dustin: "Dustin" };
+const canPage = (doc) => !!doc && !doc.room && !doc.lines;
+function FilePage({ f, doc, at, setAt, by }) {
+  // a report whose numbers are "how far along" reads as the chat's rings on the right; those rows leave the words on the left
+  const gauges = !doc.slides ? gaugesIn(doc) : [], ring = gauges.length >= 2;
+  const words = ring ? { ...doc, body: doc.body.map(([k, v]) => k === "kv" ? [k, v.filter((r) => !gaugeOf(r))] : [k, v]).filter(([k, v]) => k !== "kv" || v.length) } : doc;
+  const deck = !!doc.slides, art = !deck && (ring || hasCoverArt(doc.k)), [, bump] = useState(0), [draft, setDraft] = useState(""), me = getWho();
+  const pins = (PINS[f.k] || []).filter((p) => (deck ? p.slide === at : p.slide == null));
+  const send = (e) => { e.preventDefault(); const t = draft.trim(); if (!t) return; addPin(f.k, deck ? at : null, t, me); setDraft(""); bump((v) => v + 1);
+    const on = deck ? `On slide ${at + 1} of ${f.t}` : `On ${f.t}`;
+    dispatchEvent(new CustomEvent("north:talk-send", { detail: f.chat ? { id: f.chat, text: `${on}: ${t}` } : { people: [f.by], text: `${on}: ${t}` } })); };
+  const item = (i) => ({ initial: { opacity: 0, y: 8, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.2 + i * 0.05 } } });
+  const comments = <section className="fp-cm">
+    <h4>{deck ? `Slide ${at + 1}` : "Comments"}</h4>
+    <AnimatePresence initial={false} mode="popLayout">{pins.map((p, i) => <motion.div key={`${at}-${i}-${p.t}`} className="fp-c" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+      <Av k={p.by || me} size={24} /><span><b>{PN_F[p.by || me] || p.by}</b>{p.t}</span></motion.div>)}</AnimatePresence>
+    <form className="fp-in" onSubmit={send}><Av k={me} size={24} /><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={deck ? `Comment on slide ${at + 1}…` : `Comment for ${by}…`} aria-label="Comment" /></form>
+  </section>;
+  return (
+    <div className={`fp${deck ? " is-deck" : art ? " is-art" : " is-paper"}`}>
+      <motion.aside className="fp-l" {...item(0)}>
+        {!deck && art && <DocView doc={words} noArt />}
+        {comments}
+      </motion.aside>
+      <motion.div className="fp-r" {...item(1)}>
+        {deck ? <DeckView deck={doc} at={at} setAt={setAt} /> : ring ? <GaugeGrid gauges={gauges} /> : art ? <div className="fp-art"><CoverArt k={doc.k} crop /></div> : <article className="fp-paper"><DocView doc={doc} noArt /></article>}
+      </motion.div>
+    </div>);
+}
 // ---- a clip's waveform, drawn for the page that asks you about it: over glass (soft colour moving under frosted paper), the bars
 // grained like paper, the part already heard in North's violet-to-navy, the rest frosted white. Your mark (the place you're
 // asked about) and the playhead are salmon; the mark carries its label on a glass chip
@@ -693,7 +727,7 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
   // closing a page that took over: the sidebar unfolds at the very moment the page folds back into its row (one move, not a
   // close, then a slide, then the sidebar)
   const railed = useRef(false), unrail = () => { if (!railed.current) return; railed.current = false; const r = document.documentElement.classList; r.add("side-anim"); r.remove("is-rail"); setTimeout(() => r.remove("side-anim"), 640); };
-  const onClose = () => { unrail(); onClose0(); };
+  const onClose = () => { document.documentElement.classList.remove("fm-paged"); unrail(); onClose0(); };
   const [at, setAt] = useState(0), [full, setFull] = useState(!!startFull), // the expand button opens it full screen straight away
     [cm, setCm] = useState(null);
   const [, setV] = useState(0); useDocCtl(f, { at, setAt, setFull, setCm, close: onClose, bump: () => setV((v) => v + 1) });
@@ -707,22 +741,28 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
   const mr = mr0 && { left: RAIL_W, top: mr0.top, width: mr0.right - RAIL_W, height: mr0.height };
   useEffect(() => { if (!mr) return; const r = document.documentElement.classList, had = r.contains("is-rail"); if (had) return;
     railed.current = true; r.add("side-anim"); r.add("is-rail"); const t = setTimeout(() => r.remove("side-anim"), 640);
-    return () => { clearTimeout(t); unrail(); }; }, []);
+    return () => { clearTimeout(t); document.documentElement.classList.remove("fm-paged"); unrail(); }; }, []);
   const w = Math.min(1040, W - 120), h = Math.min(820, H - 80), to = pr ? { left: pr.left, top: pr.top, width: pr.width, height: pr.height } : mr && !full ? { left: mr.left, top: mr.top, width: mr.width, height: mr.height } : full ? { left: 13, top: 13, width: W - 26, height: H - 26 } : { left: (W - w) / 2, top: (H - h) / 2, width: w, height: h }; // full view keeps the frame's 13px edge
   // on the phone too a file grows out of what you tapped (its picture) into the whole screen, and folds back into it: North's open
   const start = from ? { left: from.left, top: from.top, width: from.width, height: from.height } : { ...to, top: to.top + 20 };
+  // a page grows by uncovering, not by resizing: the box sits at its final place and a clip opens from the row you clicked to the
+  // whole panel (and closes back to it). Nothing is laid out again on any frame, so it doesn't stutter. While it's open, the page
+  // under it stops painting
+  const ins = (r) => `inset(${Math.max(0, r.top - to.top)}px ${Math.max(0, to.left + to.width - r.left - r.width)}px ${Math.max(0, to.top + to.height - r.top - r.height)}px ${Math.max(0, r.left - to.left)}px round ${r === to ? 16 : 10}px)`;
+  const pageMotion = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16 }, initial: { clipPath: ins(start) }, animate: { clipPath: ins(to) },
+    exit: { clipPath: ins(start), opacity: 0, transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.34, duration: 0.06 } } }, transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1] },
+    onAnimationComplete: () => document.documentElement.classList.add("fm-paged") };
   const doc = FILE_OF(f.k);
   return (
     <>
       {!(mr && !full) && <motion.div className="fm-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onClick={onClose} />}
-      <motion.div className={`fm${mr && !full ? " is-page" : ""}`} role="dialog" aria-label={f.t} initial={{ ...start, borderRadius: 14 }} animate={{ ...to, borderRadius: 16 }} exit={{ ...start, opacity: 0, transition: { duration: mr ? 0.4 : 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: mr ? 0.32 : 0.28, duration: 0.08 } } }}
-        transition={{ duration: mr ? 0.4 : 0.5, ease: [0.32, 0.72, 0, 1] }}> {/* a page moves with the sidebar: the same .4s on the same curve */}
+      <motion.div className={`fm${mr && !full ? " is-page" : ""}`} role="dialog" aria-label={f.t} {...(mr && !full ? pageMotion : { initial: { ...start, borderRadius: 14 }, animate: { ...to, borderRadius: 16 } })} {...(mr && !full ? {} : { exit: { ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } })}> {/* a page moves with the sidebar: the same .4s on the same curve */}
         {/* laid out at its full size from the first frame, so the box uncovers it as it grows (no empty card, no reflow) */}
         <motion.div className="fm-in" style={{ width: to.width, height: to.height }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08, delay: 0.28 } }}>
           <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} />
           {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
           {ask && !(mr && !full) && <AskOk ask={ask} k={f.k} onClose={onClose} />}
-          {ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
+          {ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
         </motion.div>
       </motion.div>
     </>

@@ -5353,6 +5353,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .wk-r.wk-more { width: calc(100% + 24px); height: 64px; padding: 0 12px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .wk-r.wk-more::after { display: none; }
 .wk-r.wk-more::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--line); pointer-events: none; }
+.wk-r.wk-more.is-grid { margin-top: 20px; } /* under the tiles: the same gap the rows keep, so the line never sits on a title */
 .wk-deck { position: relative; top: 3px; display: block; width: 64px; height: 40px; } /* down by half the peek, so the whole deck (cards behind included) sits centred in the row */
 .wk-deck .wk-dk { position: absolute; left: 0; top: 0; transform-origin: 50% 0; padding: 0; box-sizing: border-box; background: var(--paper); border: 0.5px solid #d6d2cd; border-radius: 6px; overflow: hidden; } /* the thumbnail frame (the warm well) at a hairline: a half pixel, a step deeper so it still reads */
 .wk-deck .wk-dk .wk-pic { width: 100%; height: 100%; border-radius: 0; }
@@ -9361,5 +9362,48 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .fm.is-page .fm-b:not(.fm-b-need) .doc { max-width: 1120px; }
 .fm.is-page .fm-b:not(.fm-b-need) .doc > :not(.doc-art) { max-width: 68ch; }
 .fm.is-page .fm-b:not(.fm-b-need) .doc-art { margin-bottom: 32px; }
+
+/* ---- desktop: a file as the page it is. Words and comments on the left, the thing big on the right */
+.fp { display: grid; grid-template-columns: minmax(300px, 400px) minmax(0, 1fr); gap: 56px; align-items: start; }
+.fp-l { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
+.fp-l .doc { max-width: none !important; }
+.fp-l .doc > * { max-width: none !important; }
+.fp-r { position: sticky; top: 8px; min-width: 0; }
+.fp-art { border-radius: 10px; overflow: hidden; background: var(--paper); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.12); }
+.fp-art svg { display: block; width: 100%; height: auto; }
+.fp.is-paper .fp-r { position: static; }
+.fp-paper { padding: 36px 44px 44px; border-radius: 10px; background: #fffdfb; box-shadow: inset 0 0 0 .5px rgba(9,53,85,.12); }
+.fp-paper .doc { max-width: 68ch; }
+.fp.is-deck .fp-r .dv { height: calc(100vh - 210px); } /* the slide fits what's left under the title, its strip under it */
+/* a report's numbers as the chat's rings, two up on the right of a page; hover grows one and swaps its value for where it stands */
+.grg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 48px; padding: 8px 8px 24px; }
+.grg.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 36px; }
+.gr { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; outline: none; transition: opacity .2s; cursor: default; }
+.gr svg { display: block; width: 100%; max-width: 280px; height: auto; overflow: visible; }
+.gr.is-dim { opacity: .35; }
+.gr-n { font-size: 44px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.gr figcaption { display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; }
+.gr figcaption b { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--navy); }
+.gr figcaption span { display: grid; }
+.gr figcaption em { grid-area: 1 / 1; font-style: normal; font-size: 14px; line-height: 20px; font-weight: 500; color: #6b6b6b; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .25s cubic-bezier(.22,1,.36,1); }
+.gr figcaption em.is-show { opacity: 1; transform: none; }
+.gr.is-on figcaption em.is-show { color: var(--navy); }
+.fp-cm { display: flex; flex-direction: column; gap: 14px; padding-top: 22px; box-shadow: inset 0 .5px 0 var(--line, #e6e4e1); }
+.fp.is-deck .fp-cm, .fp.is-paper .fp-cm { padding-top: 0; box-shadow: none; }
+.fp-cm h4 { margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: #8a8a8a; }
+.fp-c { display: flex; gap: 10px; align-items: flex-start; }
+.fp-c > span { display: flex; flex-direction: column; gap: 2px; font-size: 14px; line-height: 20px; color: var(--navy); }
+.fp-c b { font-size: 13px; line-height: 18px; font-weight: 600; }
+.fp-in { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(9,53,85,.16); }
+.fp-in input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--navy); outline: none; }
+.fp-in:focus-within { box-shadow: inset 0 0 0 1px rgba(9,53,85,.4); }
+
+/* the clip's glass runs to the edge: no 1px paper gap, no rim */
+.fm-need-media > .wv { inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: 10px; }
+.fm-need-media { box-shadow: none !important; }
+.wv-glass { box-shadow: none !important; }
+
+/* a page is open over the main panel: what's under it stops painting (its live titles and working marks keep their place) */
+html.fm-paged .main > :not(.fm) { visibility: hidden; }
 </style>
 <div id="root"></div>

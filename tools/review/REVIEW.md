@@ -92,3 +92,5 @@ Then one line per screen that's clean. Then the three findings Seth would hit fi
 
 ## After every new correction from Seth
 Add it here as a question, in his words, under the group it belongs to. A correction that isn't in this brief will be missed again.
+- **A control never takes a content slot.** In a grid of pieces, every slot is a piece with its picture, title and status. "See 6 more" is a row under the grid (the small stacked deck and the words), never a tile that hides a real piece and shows a blank card with no title. Opened, the rest join the grid and the same row reads "See less".
+- **Report numbers read as North's charts.** A report whose rows are "how far along" (% of pace, against a target) opens with the chat's ring (94 grained wedges, warm-grey rest), hover grows it and swaps the value for where it stands. Never a one-off gauge style, and the rows aren't repeated as a table beside it.
