@@ -200,19 +200,19 @@ function Stacks({ cols, kinds, today, flagOf, onPick, axis, H = 150, todayLab = 
 // ================================================================== Marketing: where this quarter's demos came from
 // What Marketing reviews every week (their scorecard, By Channel, Spend), said once and ranked: each inbound channel a tick row,
 // its demos scheduled as lit ticks, its pipeline at the right. Hover a channel for the whole line (scheduled, held, pipeline,
-// revenue) and North's read on it; click asks North. Figures are the marketing dashboard's own: Medium+ teams, Q4 to Dec 4,
+// revenue) and North's read on it; click asks North. Figures are the marketing dashboard's own: Medium+ teams, October,
 // inbound channels (Outbound is Sales')
 const CH = [
-  ["Events & Conferences", 54, 45, 1214863, 747741, "52 of the 54 came in October, around SaaStr"],
-  ["Paid Social", 54, 25, 688763, 136008, "Fewest held: 25 of 54"],
-  ["Paid Search (Branded)", 41, 27, 789676, 418241, "Steadiest: every month of the quarter"],
-  ["Organic Search", 17, 12, 288177, 92001, "12 of the 17 came in October"],
-  ["Direct", 14, 8, 207037, 57279, null],
-  ["Misc.", 14, 9, 274417, 73424, null],
-  ["Paid Partner / Ambassador", 11, 4, 128188, 23992, null],
-  ["Webinars", 8, 6, 144664, 36941, "Held at 75%, the best rate after events"],
+  ["Events & Conferences", 52, 43, 1204863, 659068, "A third of October’s demos and more than half its revenue, around SaaStr"],
+  ["Paid Social", 35, 15, 409567, 77988, "Fewest held: 15 of 35"],
+  ["Paid Search (Branded)", 26, 17, 496705, 284742, "Second in revenue"],
+  ["Organic Search", 12, 9, 246399, 87211, null],
+  ["Paid Partner / Ambassador", 9, 3, 87388, 23992, null],
+  ["Direct", 7, 2, 87929, 0, null],
+  ["Webinars", 6, 5, 107723, 0, null],
+  ["Misc.", 5, 3, 36588, 25612, null],
   ["Email", 2, 2, 40712, 6712, null],
-  ["Organic Social", 1, 0, 4000, 0, null],
+  ["Organic Social", 0, 0, 4000, 0, null],
 ].map(([l, sch, held, pipe, rev, say]) => ({ l, sch, held, pipe, rev, say }));
 const money = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}K` : `$${v}`);
 const chCols = (r) => Array.from({ length: 14 }, (_, i) => r === 0 ? C.purple : r < 3 ? "#8a73d6" : "#b9abeb");
@@ -220,7 +220,7 @@ function Channels() {
   const [hov, setHov] = useState(null), max = Math.max(...CH.map((c) => c.sch)), sched = CH.reduce((a, c) => a + c.sch, 0), h = hov != null ? CH[hov] : null;
   return (
     <section className="dh-s tm-onb">
-      <h2 className="dh-sec">By channel · {sched} demos this quarter</h2>
+      <h2 className="dh-sec">By channel · {sched} demos in October</h2>
       <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{CH.map((c, r) => { const k = Math.max(1, Math.round((c.sch / max) * 14)), cols = chCols(r);
         return <div key={c.l} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={() => ask(`About ${c.l} this quarter: `)}>
           <span>{c.l}</span>
@@ -345,7 +345,7 @@ export function MarketingScore() {
 
 // ---- North's read: what changed and why, in a sentence or two, in the team's own numbers
 const READ = {
-  Marketing: "Events made a quarter of Q4’s demos and almost half its revenue, nearly all in October. Inbound fell from 154 demos in October to 56 in November without them.",
+  Marketing: "October beat goal on demos and revenue, and events carried it: 52 of 154 demos and $659K of the revenue, around SaaStr. Nothing like it is booked until Nov 19, so November’s 149-demo goal needs something else. Pipeline closed $14K short.",
   Sales: `New ARR is $${GOAL}K behind pace, and six October deals worth $143K can still close. Outbound is the gap: 23% of pace.`,
   Onboarding: "Activations are on pace. Getting a new customer to ten Felix handoffs takes 20.9 days, 5.9 over the 15-day ceiling, and most of it is the last step.",
   "Customer Value": "Customers are staying: GRR is 97.7% and at-risk ARR is $1.98M, well under its $5.50M ceiling. Brightline’s 30 seats are the biggest single risk.",
@@ -364,7 +364,7 @@ const DECIDE = {
   ],
   Marketing: [
     { t: "OK the quote in the Brightwater story", who: "lisa", line: "The customer story goes out once the 0:40 quote is approved", st: "Your OK", k: "brightvid" },
-    { t: "Set Q4 goals by channel", who: "lisa", line: "The $2.47M revenue goal has no split by channel, so no channel can be on or off plan. North has a draft from Q4’s mix", st: "Lisa’s call", ask: "Draft Q4 goals by channel from this quarter’s mix: " },
+    { t: "Set November goals by channel", who: "lisa", line: "November’s $823K revenue goal has no split by channel, so no channel can be on or off plan. North has a draft from October’s mix", st: "Lisa’s call", ask: "Draft November goals by channel from October’s mix: " },
     { t: "Enter spend by channel", who: "lisa", line: "Every channel shows $0 spend, so cost per demo and return on spend can’t be worked out", st: "Missing", ask: "What would it take to get channel spend into North? " },
   ],
   Onboarding: [
@@ -391,14 +391,14 @@ function Deals() {
 }
 
 // ---- Marketing's trend: demos scheduled by week, 16 weeks, from their Weekly Trends (Medium+)
-const WK = [["Aug 17", 31], ["Aug 24", 24], ["Aug 31", 23], ["Sep 7", 24], ["Sep 14", 32], ["Sep 21", 23], ["Sep 28", 20], ["Oct 5", 40], ["Oct 12", 52], ["Oct 19", 26], ["Oct 26", 24], ["Nov 2", 14], ["Nov 9", 16], ["Nov 16", 9], ["Nov 23", 8], ["Nov 30", 8]];
+const WK = [["Aug 17", 31], ["Aug 24", 24], ["Aug 31", 23], ["Sep 7", 24], ["Sep 14", 32], ["Sep 21", 23], ["Sep 28", 20], ["Oct 5", 40], ["Oct 12", 52], ["Oct 19", 26], ["Oct 26", 24]];
 function MkTrend() {
   const cols = WK.map(([w, n], i) => ({ i, parts: { d: n }, named: null }));
   const flagOf = (c, i) => [`Week of ${WK[i][0]} · ${WK[i][1]} demos scheduled`, "K to ask"];
   return (
     <section className="dh-s tm-out">
-      <h2 className="dh-sec">Demos scheduled by week · last 16 weeks</h2>
-      <Stacks cols={cols} kinds={[{ k: "d", l: "Demos scheduled", col: C.purple }]} today={15} todayLab="This week" flagOf={flagOf} onPick={(c, i) => ask(`Why were demos ${WK[i][1]} in the week of ${WK[i][0]}? `)} axis={[[0, "Aug"], [3, "Sep"], [7, "Oct"], [11, "Nov"]]} />
+      <h2 className="dh-sec">Demos scheduled by week · last 11 weeks</h2>
+      <Stacks cols={cols} kinds={[{ k: "d", l: "Demos scheduled", col: C.purple }]} today={10} todayLab="This week" flagOf={flagOf} onPick={(c, i) => ask(`Why were demos ${WK[i][1]} in the week of ${WK[i][0]}? `)} axis={[[0, "Aug"], [3, "Sep"], [7, "Oct"]]} />
       <p className="tm-under">From the marketing dashboard’s weekly trends, Medium+ teams.</p>
     </section>
   );

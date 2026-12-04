@@ -653,6 +653,25 @@ const $Mf = (v) => (v === 0 ? "$0" : `$${+v.toFixed(2)}M`);
 // ARR movement's own three numbers: where October is, what's left to build, and the plan. They open like any Home tile, and
 // what they open into is drawn from arr-data.js, the same numbers as the ledger under them (sample data)
 const ARR_OPEN_H = 500, LEAD_OPEN_H = 520; // the open chart's height on ARR movement, and on leadership's row of four // the open chart's height on ARR movement
+// Marketing's scorecard on its team page: their dashboard's four measures, October against goal (Inbound, Medium+), as the
+// same key-metric tiles the Dashboard uses. October is the dashboard's real month; May to September are sample until
+// Marketing's history is connected. The channel split in each tile's breakdown is October's, from their Spend & ROI table
+const MK_TILES = (() => {
+  const base = { text: C.navy, fill: C.navyFill, mark: null, owner: "Lisa", linked: "None yet", keepLinked: true, secondary: "Pin to Dashboard", lenses: [["monthly", "Monthly"]], moversTitle: "By channel, October" };
+  const note = " October is from the marketing dashboard (Inbound, Medium+ teams); May to September are sample until Marketing’s history is connected.";
+  const $M = (v) => `$${v.toFixed(2)}M`, $K = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(2)}M` : `$${Math.round(v)}K`);
+  const mk = (id, label, desc, vals, goal, fmtV, ax, hi, ticks, movers, act) => { const v = vals[5], pct = Math.round((v / goal) * 100);
+    return { ...base, id, label, value: fmtV(v), f: Math.min(1, v / goal), foot: `goal ${fmtV(goal)}`, pct: `${pct}%`, pctColor: pct >= 100 ? C.navy : C.alert, desc: desc + note,
+      openFoot: `October · ${fmtV(v)} of the ${fmtV(goal)} goal`, openPct: `${pct}%`, act, movers: movers.map(([n, val]) => [n, "", val, C.navy, C.navyFill]),
+      series: { vals, lo: 0, hi, ticks, fmt: ax, valFmt: fmtV, tgt: goal, tLabel: `Goal ${fmtV(goal)}` }, preview: { kind: "bars", vals, lo: 0, hi, ticks: ticks.slice(1) } }; };
+  const n = (v) => String(Math.round(v)), plan = { l: "Plan November with Marco", q: "@Marco October beat goal, mostly on events. Nothing like SaaStr is booked until Nov 19. How do we hold November’s goal of 149 demos?" };
+  return {
+    "mk-ds": mk("mk-ds", "Demos scheduled", "Inbound demos booked in the month, Medium+ teams.", [118, 126, 121, 110, 99, 151], 140, n, n, 175, [0, 50, 100, 150], [["Events & Conferences", "52"], ["Paid Social", "35"], ["Paid Search (Branded)", "26"], ["Organic Search", "12"]], plan),
+    "mk-dh": mk("mk-dh", "Demos held", "Inbound demos that happened in the month, Medium+ teams.", [70, 76, 72, 66, 60, 97], 84, n, n, 125, [0, 50, 100], [["Events & Conferences", "43"], ["Paid Search (Branded)", "17"], ["Paid Social", "15"], ["Organic Search", "9"]], plan),
+    "mk-pipe": mk("mk-pipe", "Pipeline", "Pipeline created from inbound demos in the month, Medium+ teams.", [2.21, 2.34, 2.28, 2.05, 1.92, 2.685287], 2.699587, $M, (v) => (v === 0 ? "$0" : `$${v}M`), 3.2, [0, 1, 2, 3], [["Events & Conferences", "$1.20M"], ["Paid Search (Branded)", "$497K"], ["Paid Social", "$410K"], ["Organic Search", "$246K"]], plan),
+    "mk-rev": mk("mk-rev", "Marketing revenue", "Closed revenue from inbound-sourced deals in the month, Medium+ teams.", [612, 655, 640, 598, 560, 1165], 777, $K, (v) => (v === 0 ? "$0" : v >= 1000 ? `$${v / 1000}M` : `$${v}K`), 1300, [0, 400, 800, 1200], [["Events & Conferences", "$659K"], ["Paid Search (Branded)", "$285K"], ["Organic Search", "$87K"], ["Paid Social", "$78K"]], plan),
+  };
+})();
 const ARR_TILES = (() => {
   const A = _A26, sum = (k) => A[k][10] + A[k][11], mo = (v) => money(v);
   const $M = (v) => `$${v.toFixed(2)}M`; // two decimals throughout, as the ledger reads
@@ -940,6 +959,7 @@ const SEAT_OWN = (id) => Object.values(SEAT_TILES).some((L) => L.includes(id));
 function pinTile(id) {
   if (CHAT_TILES[id]) return CHAT_TILES[id];
   if (ARR_TILES[id]) return ARR_TILES[id];
+  if (MK_TILES[id]) return MK_TILES[id];
   if (GOAL_TILES[id]) return GOAL_TILES[id];
   const k = id === "arr" ? "ch-total" : id;
   const ch = CH_METRICS.find((m) => m.id === k);

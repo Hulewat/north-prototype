@@ -198,11 +198,11 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers, ask
       <motion.header ref={headRef} className="dhp-head" style={drop(SETTLE(P.head))}>
         <div className="hello"><h1>{dept}</h1></div>
         <p className="dhp-lead">{D.lead}</p>
-        <div className="dhp-meta"><DeptHere D={D} rows={rows} />{dept === "Marketing" ? <span className="dhp-st">All four measures behind pace this quarter</span> : rows.length ? <span className="dhp-st">{words}{words ? " · " : ""}{measured} of {all.length} metrics measured</span> : null}</div>
+        <div className="dhp-meta"><DeptHere D={D} rows={rows} />{dept === "Marketing" ? <span className="dhp-st">Three of four past goal in October</span> : rows.length ? <span className="dhp-st">{words}{words ? " · " : ""}{measured} of {all.length} metrics measured</span> : null}</div>
       </motion.header>
       {/* the seven parts (DESIGN-RULES "Team pages"): scorecard, North's read, what needs a decision, then the team's breakdown,
           trends and its own section. Marketing's scorecard is their own (four measures against goal); the rest are their lanes */}
-      {dept === "Marketing" ? <MarketingScore /> : rows.length && numbers ? numbers(ids) : <p className="dh-empty dhp-nonum">No metrics connected yet.</p>}
+      {dept === "Marketing" && numbers ? numbers(["mk-ds", "mk-dh", "mk-pipe", "mk-rev"]) : rows.length && numbers ? numbers(ids) : <p className="dh-empty dhp-nonum">No metrics connected yet.</p>}
       <div className="dh tm-own"><TeamRead dept={dept} /><Decide dept={dept} /><TeamOwn dept={dept} /></div>
     </div>
   );
