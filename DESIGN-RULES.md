@@ -94,6 +94,11 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
   calendar), using the room. Never a phone page shrunk into a small modal over a blurred desktop ("it seems like you just made
   mobile on desktop"). What needs you on desktop opens the thing itself, full size, with the ask over it at the spot.
 
+## Buttons
+- A move is navy (filled) or outlined (navy text, a thin navy edge). No tan or grey filled buttons: Not now is outlined.
+- Something you play (a video, a clip) plays by clicking the thing itself; its play control sits on it, in a corner, never
+  as a separate button above or below it.
+
 ## Overrides
 None.
 

@@ -279,7 +279,7 @@ export function WorkPage({ M, scrollRef }) {
   const done = [...okd.filter(() => tab === "Suggested" && !needle).map((c) => ({ ...c.f, when: "Just now" })), ...done0];
   // desktop opens the thing itself: the file in its own viewer (full size, comments, full screen), the ask over it at the spot,
   // OK and Not now at its foot. The phone, with no room, has its need page instead
-  const see = (c, el) => { const mv = MOVES[c.k]; showFile(c.f.k, el && (el.querySelector(".wk-rp, .wk-thumb") || el), { page: true, ask: { l: mv.l, head: c.line || mv.ask, quote: mv.quote } }); }; // it takes over the page, not a pop-up
+  const see = (c, el) => { const mv = MOVES[c.k]; showFile(c.f.k, el && (el.querySelector(".wk-rp, .wk-thumb") || el), { page: true, ask: { l: mv.l, head: c.line || mv.ask, quote: mv.quote, why: mv.why } }); }; // it takes over the page, not a pop-up
   const okIt = (c) => { const mv = MOVES[c.k]; setOkd((o) => [c, ...o]); dispatchEvent(new CustomEvent("north:toast", { detail: mv.said })); };
   useEffect(() => { const h = (ev) => { const c = nowAll0.find((x) => x.k === ev.detail.k); if (c && MOVES[c.k]) okIt(c); };
     const l = (ev) => { const k = ev.detail.k; if (!MOVES[k] || snz.includes(k)) return; setSnz((z) => [...z, k]); dispatchEvent(new CustomEvent("north:toast", { detail: snoozeLine(k) })); };

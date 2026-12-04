@@ -391,13 +391,13 @@ function Present({ deck, at, setAt, onClose }) {
       </motion.div>
     </motion.div>);
 }
-export function DocView({ doc }) {
+export function DocView({ doc, noArt = false }) {
   const room = doc.deal && ROOMS[doc.deal];
   // the file leads with what's in it. Who's done what and what's next sits at the end, as "Before it goes": the steps
   // themselves (the prose that used to say the same thing goes), so the next move is where you finish reading
   const bi = doc.body.findIndex(([k, v]) => k === "h" && /^before it goes$/i.test(v)), body = doc.flow && bi >= 0 ? doc.body.slice(0, bi) : doc.body;
   const flow = doc.flow ? [["h", "Before it goes"], ["flow", doc.flow]] : [];
-  return <article className="doc">{hasCoverArt(doc.k) && <div className="doc-art"><CoverArt k={doc.k} crop /></div>}{room && <DealStrip room={room} />}{[...body, ...flow].map(([k, v], i) => k === "h" ? <h4 key={i}>{v}</h4>
+  return <article className="doc">{!noArt && hasCoverArt(doc.k) && <div className="doc-art"><CoverArt k={doc.k} crop /></div>}{room && <DealStrip room={room} />}{[...body, ...flow].map(([k, v], i) => k === "h" ? <h4 key={i}>{v}</h4>
     : k === "flow" ? <ol key={i} className="ar-flow">{v.map(([w, t, st], j) => <li key={j} className={`is-${st}`}><Face k={w} size={24} /><span>{t}</span><em>{{ done: "Done", now: "Now", next: "Next" }[st]}</em></li>)}</ol>
     : k === "sec" ? <ol key={i} className="doc-sec">{v.map(([a, b, c]) => <li key={a}><b>{a}</b><span>{b}</span><em className={/needs/i.test(c) ? "is-open" : ""}>{c}</em></li>)}</ol>
     : k === "li" ? <ul key={i}>{v.map((x, j) => <li key={j}>{x}</li>)}</ul>
@@ -628,6 +628,39 @@ function AskQuote({ ask, video }) {
       : <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /><rect x="7" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /></svg>}
       <span>{t == null ? "Play from 0:40" : `0:${String(40 + Math.floor(t)).padStart(2, "0")}`}</span></button>}</section>;
 }
+// ---- desktop: something that needs you, as the page it is. The thing itself big on the left (a video plays where it is: click
+// it, the playhead runs from the mark, the quote lights as it's said); on the right, what's asked, the words, why, and the move
+// with Not now. The doc's own "what they need" isn't said again: the column on the right says it
+function NeedDoc({ f, doc, ask, onClose }) {
+  const [t, setT] = useState(null), box = useRef(null), [mk, setMk] = useState(null), DUR = 8, words = String(ask.quote || "").split(" ");
+  useLayoutEffect(() => { const b = box.current; if (!b) return; const r = b.getBoundingClientRect();
+    const ln = [...b.querySelectorAll("line")].map((l) => l.getBoundingClientRect()).find((q) => q.height > r.height * 0.3 && q.width < 3);
+    setMk(ln ? { x: (ln.left - r.left) / r.width } : { x: 0.3 }); }, []);
+  useEffect(() => { if (t == null) return; if (t >= DUR) { const id = setTimeout(() => setT(null), 700); return () => clearTimeout(id); } const id = setTimeout(() => setT((v) => +(v + 0.1).toFixed(1)), 100); return () => clearTimeout(id); }, [t]);
+  const lit = t == null ? words.length : Math.floor((t / DUR) * (words.length + 1)), now = `0:${String(40 + Math.floor(t || 0)).padStart(2, "0")}`, video = f.kind === "Video";
+  const body = doc ? doc.body.slice(0, Math.max(0, doc.body.findIndex(([k, v]) => k === "h" && /needs$/i.test(v))) || doc.body.length) : [];
+  const ok = () => { dispatchEvent(new CustomEvent("north:file-ok", { detail: { k: f.k } })); onClose(); }, later = () => { dispatchEvent(new CustomEvent("north:file-later", { detail: { k: f.k } })); onClose(); };
+  const item = (i) => ({ initial: { opacity: 0, y: 8, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.22 + i * 0.05 } } });
+  return (
+    <div className="fm-need">
+      <div className="fm-need-m">
+        <motion.button type="button" ref={box} className={`fm-need-media${t != null ? " is-on" : ""}`} aria-label={t == null ? "Play from 0:40" : "Pause"} onClick={() => video && setT(t == null ? 0 : null)} {...item(0)}>
+          {hasCoverArt(f.k) ? <CoverArt k={f.k} crop /> : null}
+          {mk && t != null && <i className="fm-need-head" style={{ left: `${(mk.x + (t / 134) * 0.86) * 100}%` }} />}
+          {video && <span className="fm-need-play">{t == null ? <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.4v7.2a.5.5 0 0 0 .76.43l5.9-3.6a.5.5 0 0 0 0-.86l-5.9-3.6a.5.5 0 0 0-.76.43Z" fill="currentColor" /></svg>
+            : <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /><rect x="7" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /></svg>}
+            <em>{t == null ? "0:40" : now}</em></span>}
+        </motion.button>
+        {doc && <motion.div {...item(2)}><DocView doc={{ ...doc, body }} noArt /></motion.div>}
+      </div>
+      <aside className="fm-need-s">
+        <motion.p className="fm-need-k" {...item(1)}>{ask.head}</motion.p>
+        <motion.blockquote {...item(2)}>{words.map((w, i) => <span key={i} className={i < lit ? "" : "is-dim"}>{w}{i < words.length - 1 ? " " : ""}</span>)}</motion.blockquote>
+        {ask.why && <motion.p className="fm-need-why" {...item(3)}>{ask.why}</motion.p>}
+        <motion.div className="fm-need-go" {...item(4)}><button type="button" className="fm-need-ok" onClick={ok}>{ask.l}</button><button type="button" className="fm-need-later" onClick={later}>Not now</button></motion.div>
+      </aside>
+    </div>);
+}
 function AskOk({ ask, k, onClose }) {
   const ok = () => { dispatchEvent(new CustomEvent("north:file-ok", { detail: { k } })); onClose(); };
   return <motion.div className="fm-ok" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.45, duration: 0.3, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
@@ -662,8 +695,8 @@ export function FileModal({ f, from, onClose, by, startFull, min, ask, page }) {
         <motion.div className="fm-in" style={{ width: to.width, height: to.height }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08, delay: 0.28 } }}>
           <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} />
           {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
-          {ask && <AskOk ask={ask} k={f.k} onClose={onClose} />}
-          <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>
+          {ask && !(mr && !full) && <AskOk ask={ask} k={f.k} onClose={onClose} />}
+          {ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
         </motion.div>
       </motion.div>
     </>
