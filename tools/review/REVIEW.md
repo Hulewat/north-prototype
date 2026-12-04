@@ -138,3 +138,5 @@ Add it here as a question, in his words, under the group it belongs to. A correc
   each opening its page), Files (what the team made that the company uses), Tools (the team's know-how anyone can run, with its agent).
 - **Sample lists agree with each other.** A named deal, account or renewal shown in one place shows the same name, amount and date in
   every breakdown it appears in; past dates aren't listed as risks; a read's claim ("the biggest") matches the list under it.
+- **Pinned headers take the page's colour.** A header that sticks while you scroll is frosted glass over the page's own colour, never a
+  cream or white band of its own; anything pinned beside it (a toggle) sits ~20px off the panel's top edge, centred on its row.

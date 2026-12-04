@@ -6180,7 +6180,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .mg-name { margin: 0; font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; color: var(--navy); transition: font-size .35s cubic-bezier(.22,1,.36,1), line-height .35s cubic-bezier(.22,1,.36,1); }
 .mg-rc-sent { height: 1px; margin-bottom: -1px; }
 .mg-grid:not(.is-cal) .mg-rc-h { position: sticky; top: 0; z-index: 5; margin: -16px 0 0; padding: 36px 0 12px; /* the pinned glass is exactly the reading column's width, so its edges never stick out past the cards under it */ /* title row centred on the toggle (y 381), the line the calendar header sits on */ background: color-mix(in srgb, var(--paper) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0.5px 0 transparent; transition: padding .35s cubic-bezier(.22,1,.36,1), box-shadow .35s; } /* the way back to other weeks stays in reach as you read */
-.mg-grid:not(.is-cal) .mg-rc-h.is-stuck { padding-block: 12px 10px; box-shadow: 0 0.5px 0 var(--line); }
+.mg-grid:not(.is-cal) .mg-rc-h.is-stuck { padding-block: 20px 14px; box-shadow: 0 0.5px 0 var(--line); background: rgb(247 249 251 / .88) !important; } /* the page's own colour under frosted glass (sampled from the panel beside it), never a band of its own */
 .mg-grid:not(.is-cal) .mg-rc-h.is-stuck .mg-name { font-size: 17px; line-height: 24px; }
 .mg-rc-sub { display: flex; align-items: center; gap: 16px; }
 .mg-rc-row { display: flex; align-items: center; gap: 24px; } .mg-rc-row .mg-rc-top { flex: 1; min-width: 0; }
@@ -9110,7 +9110,8 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 /* Your Day's left column, tightened: the toggle's top on the calendar card's top edge (at rest and pinned), one left edge
    (x of the toggle = month name = Hide weekends, 12px in), and the small calendar's rows closer */
 .mg-left > .seg { margin: 0 0 0 12px; }
-.mg-grid:not(.is-cal) .mg-left, .mg-grid.is-cal .mg-left { top: 0; }
+.mg-grid:not(.is-cal) .mg-left { top: 20px; } /* pinned: toggle centred on the stuck title row (20 + 24/2 = 32; 32 − 28/2 = 18), never against the panel's top edge */
+.mg-grid.is-cal .mg-left { top: 23px; } /* pinned: toggle centred on the calendar's pinned header row */
 .mg-grid.is-cal .mg-left { gap: 20px; }
 .mg-left-b { gap: 12px; }
 .mg-left-b > .mg-kinds { margin-top: 0; }
