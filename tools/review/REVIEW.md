@@ -94,3 +94,9 @@ Then one line per screen that's clean. Then the three findings Seth would hit fi
 Add it here as a question, in his words, under the group it belongs to. A correction that isn't in this brief will be missed again.
 - **A control never takes a content slot.** In a grid of pieces, every slot is a piece with its picture, title and status. "See 6 more" is a row under the grid (the small stacked deck and the words), never a tile that hides a real piece and shows a blank card with no title. Opened, the rest join the grid and the same row reads "See less".
 - **Report numbers read as North's charts.** A report whose rows are "how far along" (% of pace, against a target) opens with the chat's ring (94 grained wedges, warm-grey rest), hover grows it and swaps the value for where it stands. Never a one-off gauge style, and the rows aren't repeated as a table beside it.
+- **More is a stack, not a card of cards.** Past four in progress, the fourth tile is the top card of a stack: the others show their edges behind it. The tile stays its own piece; the edges open the rest into the grid after it, and it doesn't move.
+- **Work in progress opens like a file.** Clicking a job is a page you go into (steps left, the work right), never a panel that opens below the tiles.
+- **A deck's slide is as wide as its strip.** On a page the slide and the thumbnails share one column edge.
+- **A page always lets you talk.** A comment goes to the maker; "Ask North about this" opens North in a small window over the page. The sidebar stays folded while it's open.
+- **Chart hover is North's flag.** Every chart hovers the way chat charts do: a navy line through the point, a navy flag on top with "label · value  Ask ›", moving on a spring; click asks North. No floating numbers or extra coloured captions.
+- **Switching views cascades.** List ↔ tiles: everything in the section (the more row included) comes in with the cascade; nothing outside the swap gets pushed down.

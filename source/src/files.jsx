@@ -11,7 +11,7 @@ import { DEALS, OCT, sumK, GOAL, THREATS, STAGES } from "./deals.js";
 import { ROOMS, AccountView, DealStrip, Face } from "./account.jsx";
 import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
-import { Av } from "./goals.jsx"; // a person's own face, you included (Beyonce has no photo: her initial on navy)
+import { Av, Peek, DotSphere, LetterLight, useTick } from "./goals.jsx"; // a person's own face, you included (Beyonce has no photo: her initial on navy)
 
 const OCT_K = sumK(OCT);
 const NOTE = "Sample deals, not from HubSpot.";
@@ -411,6 +411,8 @@ const ICON = { Deck: "M3 3.5h10v7H3zM8 10.5v2M5.5 12.5h5", Report: "M4.5 2.5h5l2
 export const openFile = (k) => { window.__northOpenFile = k; dispatchEvent(new CustomEvent("north:open-file", { detail: { k } })); };
 // a file opens where you are: inside a conversation it slides in beside it and pushes the talk to the left (the host is the
 // nearest [data-dochost]); anywhere else it grows from its card into the middle of the screen. Either one can go full view.
+// a piece of work still being made opens the same way a file does: a page you go into, its steps on the left, the work on the right
+export const showJob = (c, el) => { const r = el && el.getBoundingClientRect(); dispatchEvent(new CustomEvent("north:file", { detail: { job: c, page: true, from: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null } })); };
 export const showFile = (k, el, opt = {}) => { const r = el && el.getBoundingClientRect(); dispatchEvent(new CustomEvent("north:file", { detail: { k, min: opt.min, ask: opt.ask || null, full: !!opt.full, page: !!opt.page, host: opt.host || (el && el.closest("[data-dochost]")), from: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null } })); };
 // a paper surface sitting in a tray (the Practice card): what it is on the paper, where it stands on the tray below
 export function FileCard({ f, onOpen }) {
@@ -430,7 +432,7 @@ export function FileCard({ f, onOpen }) {
 const I = (d) => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--navy)" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 const EXPAND = "M8.5 2.5h3v3M5.5 11.5h-3v-3M11.5 2.5 8 6M2.5 11.5 6 8", SHRINK = "M11.5 5.5h-3v-3M2.5 8.5h3v3M8.5 5.5 12 2M5.5 8.5 2 12", CLOSE = "M3 3l8 8M11 3 3 11";
 // the top of an open file: who made it and what it is, then full view and close
-function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, onBack }) {
+function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, onBack, noFull }) {
   const bf = back && FILE_OF(back);
   // on the phone a file is a page you went into: the way out is Back, top left, where every phone page keeps it (the × goes)
   const phone = typeof document !== "undefined" && document.documentElement.classList.contains("is-mobile") && !side;
@@ -445,7 +447,7 @@ function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, 
       <div className="fm-act">
         {phone && f.n > 0 && <button type="button" className="ibtn fx-i fm-play" aria-label="Present" onClick={() => dispatchEvent(new CustomEvent("north:present", { detail: { k: f.k, at: 0 } }))}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 3.4v9.2a.6.6 0 0 0 .9.5l7.3-4.6a.6.6 0 0 0 0-1L6.1 2.9a.6.6 0 0 0-.9.5Z" fill="var(--navy)" /></svg></button>}
         {onComment && <button type="button" className="ibtn fx-i" aria-label="Comment" title="Comment (C)" onClick={onComment}>{I("M2.5 3.5h9v6h-5l-2.5 2v-2h-1.5z")}</button>}
-        <button type="button" className="ibtn fx-i" aria-label={full ? "Exit full view" : "Full view"} title={full ? "Exit full view (F)" : "Full view (F)"} onClick={() => setFull(!full)}>{I(full ? SHRINK : EXPAND)}</button>
+        {!noFull && <button type="button" className="ibtn fx-i" aria-label={full ? "Exit full view" : "Full view"} title={full ? "Exit full view (F)" : "Full view (F)"} onClick={() => setFull(!full)}>{I(full ? SHRINK : EXPAND)}</button>}
         {side ? <button type="button" className="ibtn fx-i" aria-label="Collapse panel" title="Collapse (Esc)" onClick={onClose}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--navy)" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1.75" y="2.25" width="10.5" height="9.5" rx="2" /><path d="M6.5 2.5v9M8.75 5.5 10.25 7l-1.5 1.5" /></svg></button>
           : !phone && <button type="button" className="ibtn fx-i" aria-label="Close" title="Close (Esc)" onClick={onClose}>{I(CLOSE)}</button>}
         {extra && <><i className="fm-sep" aria-hidden="true" />{extra}</>}
@@ -650,6 +652,9 @@ function FilePage({ f, doc, at, setAt, by }) {
     <AnimatePresence initial={false} mode="popLayout">{pins.map((p, i) => <motion.div key={`${at}-${i}-${p.t}`} className="fp-c" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
       <Av k={p.by || me} size={24} /><span><b>{PN_F[p.by || me] || p.by}</b>{p.t}</span></motion.div>)}</AnimatePresence>
     <form className="fp-in" onSubmit={send}><Av k={me} size={24} /><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={deck ? `Comment on slide ${at + 1}…` : `Comment for ${by}…`} aria-label="Comment" /></form>
+    {/* a comment goes to its maker (it lands in your chat with them too); to work it through with North instead, North opens in
+        a small window over the page, so the file stays in view while you talk */}
+    <button type="button" className="fp-ask" onClick={() => dispatchEvent(new CustomEvent("north:compose", { detail: { text: deck ? `About slide ${at + 1} of ${f.t}: ` : `About ${f.t}: `, mode: "float" } }))}>Ask North about this</button>
   </section>;
   return (
     <div className={`fp${deck ? " is-deck" : art ? " is-art" : " is-paper"}`}>
@@ -658,8 +663,21 @@ function FilePage({ f, doc, at, setAt, by }) {
         {comments}
       </motion.aside>
       <motion.div className="fp-r" {...item(1)}>
-        {deck ? <DeckView deck={doc} at={at} setAt={setAt} /> : ring ? <GaugeGrid gauges={gauges} /> : art ? <div className="fp-art"><CoverArt k={doc.k} crop /></div> : <article className="fp-paper"><DocView doc={doc} noArt /></article>}
+        {deck ? <DeckView deck={doc} at={at} setAt={setAt} /> : ring ? <GaugeGrid gauges={gauges} /> : art ? <div className="fp-art"><CoverArt k={doc.k} crop live /></div> : <article className="fp-paper"><DocView doc={doc} noArt /></article>}
       </motion.div>
+    </div>);
+}
+// ---- a piece of work still being made, as a page: the steps on the left (done, now, next; hover the one it's on to see that part
+// of the work; tell its maker what to change), and the work itself big on the right as it comes together. A hand-off (work a person
+// is doing for you) has no picture yet: its working mark, and the step it's on lit as it happens
+function JobPage({ c }) {
+  useTick(true);
+  const A = typeof window !== "undefined" && window.__northAgents, made = c.kind === "job" && A && A.Made ? A.Made({ id: c.j.id }) : null;
+  const item = (i) => ({ initial: { opacity: 0, y: 8, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.2 + i * 0.05 } } });
+  return (
+    <div className="fp is-job">
+      <motion.aside className="fp-l" {...item(0)}><Peek c={c} title={false} flat act /></motion.aside>
+      <motion.div className="fp-r" {...item(1)}>{made ? <div className="fp-made">{made}</div> : <div className="fp-mark"><DotSphere seed={c.k} run stage={0} size={64} /></div>}</motion.div>
     </div>);
 }
 // ---- a clip's waveform, drawn for the page that asks you about it: over glass (soft colour moving under frosted paper), the bars
@@ -723,7 +741,7 @@ function AskOk({ ask, k, onClose }) {
     <button type="button" className="fm-ok-go" onClick={ok}>{ask.l}</button><button type="button" className="fm-ok-later" onClick={() => { dispatchEvent(new CustomEvent("north:file-later", { detail: { k } })); onClose(); }}>Not now</button></motion.div>;
 }
 // page: it takes over the page itself (the main panel, beside the sidebar), as a page you went into, not a window over everything
-export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask, page }) {
+export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask, page, job }) {
   // closing a page that took over: the sidebar unfolds at the very moment the page folds back into its row (one move, not a
   // close, then a slide, then the sidebar)
   const railed = useRef(false), unrail = () => { if (!railed.current) return; railed.current = false; const r = document.documentElement.classList; r.add("side-anim"); r.remove("is-rail"); setTimeout(() => r.remove("side-anim"), 640); };
@@ -759,10 +777,10 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
       <motion.div className={`fm${mr && !full ? " is-page" : ""}`} role="dialog" aria-label={f.t} {...(mr && !full ? pageMotion : { initial: { ...start, borderRadius: 14 }, animate: { ...to, borderRadius: 16 } })} {...(mr && !full ? {} : { exit: { ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } })}> {/* a page moves with the sidebar: the same .4s on the same curve */}
         {/* laid out at its full size from the first frame, so the box uncovers it as it grows (no empty card, no reflow) */}
         <motion.div className="fm-in" style={{ width: to.width, height: to.height }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08, delay: 0.28 } }}>
-          <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} />
+          <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} noFull={!!job} onComment={job ? null : () => setCm(cm ? null : { pick: true })} />
           {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
           {ask && !(mr && !full) && <AskOk ask={ask} k={f.k} onClose={onClose} />}
-          {ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
+          {job ? <div className="fm-b fm-b-need"><JobPage c={job} /></div> : ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
         </motion.div>
       </motion.div>
     </>
@@ -776,7 +794,9 @@ export function FileHost({ names }) {
   // swaps in place in the same panel (no shut and reopen) and keeps a way back, the "← Coastline Brokers" in its header
   const close = () => setO(null);
   const back = () => setO((c) => { if (!c || !c.back) return c; const f = FILE_OF(c.back); return { ...c, f: { ...f, n: f.slides ? f.slides.length : null }, back: null }; });
-  useEffect(() => { const h = (e) => { const f = FILE_OF(e.detail.k); if (!f) return; const host = e.detail.host || null;
+  useEffect(() => { const h = (e) => { const c = e.detail.job;
+      if (c) { setO({ f: { k: c.k, t: c.t, by: c.face, kind: "Task" }, job: c, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
+      const f = FILE_OF(e.detail.k); if (!f) return; const host = e.detail.host || null;
       setO((c) => { const same = c && host && c.host === host;
         return { f: { ...f, n: f.slides ? f.slides.length : null }, min: e.detail.min, ask: e.detail.ask || null, page: !!e.detail.page, from: e.detail.from, host, full: same ? c.full : !!e.detail.full, t: same ? c.t : Date.now(), back: same && c.f.k !== f.k ? c.f.k : null }; }); };
     addEventListener("north:file", h); return () => removeEventListener("north:file", h); }, []);
@@ -787,6 +807,6 @@ export function FileHost({ names }) {
   if (typeof document === "undefined") return null;
   return <>
     <AnimatePresence>{o && o.host && <SideDoc key={o.t} f={o.f} from={o.from} host={o.host} full0={o.full} min={o.min} by={names(o.f.by)} onClose={close} back={o.back} onBack={back} />}</AnimatePresence>
-    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => setO(null)} />}</AnimatePresence>, document.body)}
+    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} job={o.job} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => setO(null)} />}</AnimatePresence>, document.body)}
   </>;
 }

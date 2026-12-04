@@ -1522,7 +1522,8 @@ const sideW = () => { const r = document.documentElement.classList; return r.con
 export function moving(ms = 650) { const r = document.documentElement.classList; r.add("is-moving"); clearTimeout(moving.t); moving.t = setTimeout(() => r.remove("is-moving"), ms); }
 export function syncRail() {
   const r = document.documentElement.classList, dock = r.contains("chat-dock") || (r.contains("chat-full") && !r.contains("ask-page")); // docked or full screen: the sidebar folds to its rail (not on the Ask North tab: that's a page, the sidebar stays as it is)
-  const want = dock ? !r.contains("side-open") : r.contains("side-rail");
+  // a file page open over the main panel holds the rail: a chat floating over it doesn't unfold the sidebar under the page
+  const want = r.contains("fm-paged") || (dock ? !r.contains("side-open") : r.contains("side-rail"));
   if (r.contains("is-rail") !== want) { moving(); r.add("side-anim"); clearTimeout(syncRail.t); syncRail.t = setTimeout(() => r.remove("side-anim"), 640); } // folding transitions run only while it folds
   r.toggle("is-rail", want);
 }

@@ -102,7 +102,8 @@ function Dials({ t }) {
 // a plan to hold retention: six months of GRR as a hatched field under a navy line, the 97% floor in salmon (the target),
 // and where it stands now
 const GRR = [97.2, 97.5, 97.0, 97.4, 97.9, 97.7]; // the GRR tile's own May–October series
-function Hold({ t }) {
+const HOLD_X0 = 28, HOLD_X1 = 560, MON = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
+function Hold({ t, h }) {
   const lo = 96.6, hi = 98.2, x0 = 28, x1 = 560, base = 392, Y = (v) => 190 + (1 - (v - lo) / (hi - lo)) * (base - 190), n = 110, pts = [], out = [];
   const at = (f) => { const u = f * 5, k = Math.min(4, Math.floor(u)), e = u - k, s = e * e * (3 - 2 * e); return GRR[k] + (GRR[k + 1] - GRR[k]) * s; };
   for (let i = 0; i < n; i++) { const f = i / (n - 1), x = x0 + f * (x1 - x0), y = Y(at(f)), w = t ? 0.5 + 0.5 * Math.cos(f * 12 - t * 3) : 0.6;
@@ -112,6 +113,15 @@ function Hold({ t }) {
   out.push(<circle key="e" cx={x1} cy={Y(97.7)} r={5} fill={PP} stroke={NV} strokeWidth="1.6" />, <Big key="v" x={x1 + 18} y={Y(97.7) + 14} fill={PU} size={44}>97.7%</Big>, <Sm key="vl" x={x1 + 20} y={Y(97.7) + 34}>GRR in October</Sm>);
   ["May", "Jun", "Jul", "Aug", "Sep", "Oct"].forEach((m, i) => out.push(<Sm key={m} x={x0 + (i / 5) * (x1 - x0)} y={base + 20} anchor={i === 0 ? "start" : "middle"}>{m}</Sm>));
   out.push(<line key="ax" x1={x0} x2={x1} y1={base} y2={base} stroke={AX} strokeWidth="1" />);
+  // hovered: North's chart flag (the same as a chart in chat): a navy line through the month, the month and its figure on a navy
+  // flag at the top, moving with the pointer on a spring; the point on the line marked. Click to ask North about that month
+  if (h != null) { const x = x0 + (h / 5) * (x1 - x0), v = GRR[h], lab = `${MON[h]} · ${v.toFixed(1)}% GRR`, ask = "Ask ›", fw = Math.ceil((lab.length + ask.length) * 6.4 + 25), side = x + fw > W - 20 ? -fw : 0, top = 150, T = { type: "spring", stiffness: 520, damping: 44 };
+    out.push(<motion.g key="hv" className="cv-hv" initial={false} animate={{ x }} transition={T}>
+      <rect x="-0.5" y={top} width="1" height={base - top} fill={NV} />
+      <motion.circle cx="0" initial={false} animate={{ cy: Y(v) }} transition={T} r={4.5} fill={PP} stroke={NV} strokeWidth="1.6" />
+      <motion.g initial={false} animate={{ x: side }} transition={T}><rect y={top} width={fw} height="22" fill={NV} />
+        <text x="7.5" y={top + 15} fontSize="12" fontWeight="500" fill={PP}>{lab}<tspan dx="10" fillOpacity=".62">{ask}</tspan></text></motion.g>
+    </motion.g>); }
   return <g>{out}</g>;
 }
 // the same art is the file's own front page: a deck's cover slide, the top of a doc or report, wherever it opens or is listed
@@ -119,7 +129,14 @@ const BY_FILE = { saastr: Dial, boarddeck: Slides, workshop: Morning, brightvid:
 export const hasCoverArt = (k) => !!BY_FILE[k];
 // crop: under a title that sits elsewhere, the art without the quiet band its title would have used
 // frame: the art alone, centred in a 16:9 thumbnail with a quiet margin round it (Work's tiles and rows)
-export function CoverArt({ k, className, crop, frame }) { const Art = BY_FILE[k]; if (!Art) return null;
+// live: on a page you went into, a chart answers the pointer (a month's own figure as you move along it)
+const LIVE = { retplan: { x0: HOLD_X0, x1: HOLD_X1, n: 6, ask: (h) => `About the Q4 retention plan, GRR in ${MON[h]} (${GRR[h].toFixed(1)}%): ` } };
+export function CoverArt({ k, className, crop, frame, live }) { const Art = BY_FILE[k], [h, setH] = useState(null); if (!Art) return null;
+  const L = live && LIVE[k];
+  const move = L ? (e) => { const sv = e.currentTarget, pt = sv.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const m = sv.getScreenCTM(); if (!m) return;
+    const x = pt.matrixTransform(m.inverse()).x, f = (x - L.x0) / (L.x1 - L.x0); setH(f < -0.06 || f > 1.06 ? null : Math.max(0, Math.min(L.n - 1, Math.round(f * (L.n - 1))))); } : undefined;
+  if (L) return <svg className={`${className || ""} is-live`} viewBox={crop ? `0 130 ${W} ${H - 130}` : `0 0 ${W} ${H}`} preserveAspectRatio="xMidYMax meet" role="img" aria-label="GRR by month"
+    onPointerMove={move} onPointerLeave={() => setH(null)} onClick={() => h != null && L.ask && dispatchEvent(new CustomEvent("north:compose", { detail: { text: L.ask(h), mode: "float" } }))} style={{ cursor: h != null ? "pointer" : "default" }}><rect x="0" y="0" width={W} height={H} fill="transparent" /><Art t={0} h={h} /></svg>;
   return <svg className={className} viewBox={frame ? "-32.6 47 825.1 464.1" : crop ? `0 130 ${W} ${H - 130}` : `0 0 ${W} ${H}`} preserveAspectRatio={frame ? "xMidYMid meet" : "xMidYMax meet"} aria-hidden="true"><Art t={0} /></svg>; }
 const ART = { "d-portal": Pulse, "d-saastr": Dial, "d-workshop": Morning, "d-board": Slides, "d-video": Track, "d-pipeline": Dials, "d-ret": Hold };
 

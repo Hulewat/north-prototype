@@ -41,7 +41,7 @@ function Ring({ g, i, p, on, dim, setOn }) {
         <circle r={ri + SW / 2 + 0.5} fill="#fefbf9" />
         <g className={`cc-ring-part${on ? " is-on" : ""}`} filter="url(#grain)">{wedges(0, lit, col, true)}</g>
         <g className="cc-ring-part" filter="url(#grain)">{wedges(lit, N, "#f3f1ef", false)}</g>
-        <text className="gr-n" y="14" textAnchor="middle" fill={g.f < 0.5 ? C.alert : C.navy}>{pct}</text>
+        <text className="gr-n" y="14" textAnchor="middle" fill={col}>{pct}</text>
       </svg>
       <figcaption><b>{g.l}</b><span><em className={on ? "" : "is-show"}>{g.v}</em><em className={on ? "is-show" : ""}>{g.note}</em></span></figcaption>
     </figure>);

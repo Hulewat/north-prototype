@@ -5353,6 +5353,16 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .wk-r.wk-more { width: calc(100% + 24px); height: 64px; padding: 0 12px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
 .wk-r.wk-more::after { display: none; }
 .wk-r.wk-more::before { content: ""; position: absolute; left: 12px; right: 12px; top: 0; border-top: 1px solid var(--line); pointer-events: none; }
+/* the fourth tile is the top card of a stack: two cards behind it show their top edges over it. Hover the stack and they fan up a
+   little; click the edges and the rest open into the grid after it. Opened, they tuck away behind the card */
+.wk-stk { position: relative; display: flex; flex-direction: column; min-width: 0; }
+.wk-stk > .wk-tile { position: relative; z-index: 1; }
+.wk-stk-b { position: absolute; left: 0; right: 0; top: -16px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 0; }
+.wk-stk-b i { position: absolute; top: 9px; left: 9px; right: 9px; height: 26px; border-radius: 8.74px 8.74px 0 0; background: #e6e3df; transition: translate .3s cubic-bezier(.22,1,.36,1), background-color .25s; }
+.wk-stk-b i:first-child { top: 2px; left: 18px; right: 18px; background: #eeebe8; }
+.wk-stk:not(.is-open):hover .wk-stk-b i { translate: 0 -3px; } .wk-stk:not(.is-open):hover .wk-stk-b i:first-child { translate: 0 -6px; }
+.wk-stk-b:hover i { background: #dcd9d5; } .wk-stk-b:hover i:first-child { background: #e6e3df; }
+.wk-stk.is-open .wk-stk-b { pointer-events: none; }
 .wk-r.wk-more.is-grid { margin-top: 20px; } /* under the tiles: the same gap the rows keep, so the line never sits on a title */
 .wk-deck { position: relative; top: 3px; display: block; width: 64px; height: 40px; } /* down by half the peek, so the whole deck (cards behind included) sits centred in the row */
 .wk-deck .wk-dk { position: absolute; left: 0; top: 0; transform-origin: 50% 0; padding: 0; box-sizing: border-box; background: var(--paper); border: 0.5px solid #d6d2cd; border-radius: 6px; overflow: hidden; } /* the thumbnail frame (the warm well) at a hairline: a half pixel, a step deeper so it still reads */
@@ -9374,7 +9384,10 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .fp.is-paper .fp-r { position: static; }
 .fp-paper { padding: 36px 44px 44px; border-radius: 10px; background: #fffdfb; box-shadow: inset 0 0 0 .5px rgba(9,53,85,.12); }
 .fp-paper .doc { max-width: 68ch; }
-.fp.is-deck .fp-r .dv { height: calc(100vh - 210px); } /* the slide fits what's left under the title, its strip under it */
+/* the slide runs the full width of its strip, the strip right under it: one column edge for both */
+.fp.is-deck .fp-r .dv { height: auto; gap: 14px; }
+.fp.is-deck .dv-stage { flex: none; container-type: normal; display: block; }
+.fp.is-deck .dv-stage .dv-main { width: 100%; }
 /* a report's numbers as the chat's rings, two up on the right of a page; hover grows one and swaps its value for where it stands */
 .grg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 48px; padding: 8px 8px 24px; }
 .grg.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 36px; }
@@ -9388,6 +9401,14 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .gr figcaption em { grid-area: 1 / 1; font-style: normal; font-size: 14px; line-height: 20px; font-weight: 500; color: #6b6b6b; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .25s cubic-bezier(.22,1,.36,1); }
 .gr figcaption em.is-show { opacity: 1; transform: none; }
 .gr.is-on figcaption em.is-show { color: var(--navy); }
+/* a piece of work in progress as a page: its steps on the left, the work coming together big on the right */
+.fp.is-job .fp-l .pk { padding: 0; }
+.fp-made { border-radius: 10px; overflow: hidden; background: var(--paper); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.12); }
+.fp-made .pk-agx, .fp-made .pk-pg { width: 100%; max-height: none; }
+.fp-mark { display: grid; place-items: center; height: calc(100vh - 220px); border-radius: 10px; background: var(--paper); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.12); }
+.fp-ask { align-self: flex-start; margin: -4px 0 0; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); cursor: pointer; }
+.fp-ask:hover { text-decoration: underline; text-underline-offset: 3px; }
+.cv-hv { pointer-events: none; }
 .fp-cm { display: flex; flex-direction: column; gap: 14px; padding-top: 22px; box-shadow: inset 0 .5px 0 var(--line, #e6e4e1); }
 .fp.is-deck .fp-cm, .fp.is-paper .fp-cm { padding-top: 0; box-shadow: none; }
 .fp-cm h4 { margin: 0; font-size: 13px; line-height: 18px; font-weight: 600; color: #8a8a8a; }
