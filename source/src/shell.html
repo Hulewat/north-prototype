@@ -7969,6 +7969,17 @@ button.mmt-row:active { opacity: .6; }
 .mpres-s .sd-fit { border: 0 !important; border-radius: 6px; }
 @media (orientation: landscape) { .mpres-stage { padding: 0; } .mpres-s { width: min(100vw, calc(100vh * 16 / 9)); border-radius: 0; } .mpres-n { display: none; } }
 .mpres-ui { position: absolute; inset: 0; pointer-events: none; }
+.mpres-s { overflow: hidden; } .mpres-z { transform-origin: 50% 50%; } /* no will-change: the slide re-draws sharp at every zoom */
+/* comments on a slide: tap the spot; your face pins there; the comment opens under the slide. While picking, the slides say so */
+.mdv-w { position: relative; }
+.mdv.is-pick .mdv-f { cursor: crosshair; box-shadow: 0 0 0 2px rgba(9,53,85,.0); }
+.mdv-pin { position: absolute; z-index: 2; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 0; border-radius: 50% 50% 50% 4px; background: var(--paper); box-shadow: 0 1px 4px rgba(9,22,35,.22); display: grid; place-items: center; cursor: pointer; }
+.mdv-pin.is-new { background: var(--navy); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; box-shadow: 0 0 0 4px rgba(9,53,85,.18); }
+.mdv-pin.is-on { box-shadow: 0 0 0 2px var(--navy); }
+.mdv-c { margin: 0; overflow: hidden; font-size: 15px; line-height: 22px; color: var(--ink); }
+.mdv-draft { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+.mdv-draft input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; font: inherit; font-size: 16px; font-weight: 500; color: var(--navy); outline: none; }
+.mdv-draft button { flex: none; height: 40px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--navy); }
 .mpres-x { pointer-events: auto; position: absolute; left: 22px; top: calc(env(safe-area-inset-top, 0px) + 15px); width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%;
   background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); cursor: pointer; }
 .mpres-n { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); text-align: center; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.72); font-variant-numeric: tabular-nums; }

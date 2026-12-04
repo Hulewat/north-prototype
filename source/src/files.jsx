@@ -9,6 +9,8 @@ import { createPortal } from "react-dom";
 import { DEALS, OCT, sumK, GOAL, THREATS, STAGES } from "./deals.js";
 import { ROOMS, AccountView, DealStrip, Face } from "./account.jsx";
 import { onIntent } from "./voice-intents.js";
+import { getWho } from "./seat.js";
+import { Av } from "./goals.jsx"; // a person's own face, you included (Beyonce has no photo: her initial on navy)
 
 const OCT_K = sumK(OCT);
 const NOTE = "Sample deals, not from HubSpot.";
@@ -330,35 +332,62 @@ export function DeckView({ deck, at, setAt, rev = {} }) {
 // North's tray, numbered under its corner. What isn't drafted yet sits back (the slide says why), so the stream reads like the deck
 // it will be. No presenter stage and no strip of thumbnails too small to read
 const UNDRAFTED = /not drafted|drafting this|waiting on/i;
-export function DeckStream({ deck }) {
-  const [pres, setPres] = useState(null); // the slide being presented, or null
+export function DeckStream({ deck, cm, setCm, by }) {
+  const [pres, setPres] = useState(null), [, bump] = useState(0), [openPin, setOpenPin] = useState(null), [draft, setDraft] = useState(""), inp = useRef(null);
   useEffect(() => { const h = (e) => { if (e.detail.k === deck.k) setPres(e.detail.at || 0); }; addEventListener("north:present", h); return () => removeEventListener("north:present", h); }, [deck.k]);
+  const pins = (PINS[deck.k] || []).filter((p) => p.fy != null), picking = cm && cm.pick, here = cm && !cm.pick && cm.slide != null ? cm : null;
+  // commenting: tap the spot on the slide; what you write lands there as a pin and goes to whoever made the deck
+  const tapSlide = (i, e) => { if (!picking) { setPres(i); return; } const r = e.currentTarget.getBoundingClientRect();
+    setCm({ slide: i, fx: (e.clientX - r.left) / r.width, fy: (e.clientY - r.top) / r.height }); setDraft(""); setTimeout(() => inp.current && inp.current.focus(), 40); };
+  const send = (e) => { e.preventDefault(); const t = draft.trim(); if (!t || !here) return;
+    PINS[deck.k] = [...(PINS[deck.k] || []), { slide: here.slide, x: here.fx, fy: here.fy, t, by: getWho() }]; bump((v) => v + 1); setCm(null);
+    dispatchEvent(new CustomEvent("north:talk-send", { detail: { people: [deck.by], text: `On slide ${here.slide + 1} of ${deck.t}: ${t}` } })); };
   return <>
-    <ol className="mdv">{deck.slides.map((x, i) => <li key={x.k} className={`mdv-s${UNDRAFTED.test(x.sub || "") ? " is-pending" : ""}`}>
-      <motion.button type="button" layoutId={`pres-${deck.k}-${x.k}`} className="mdv-f" aria-label={`Present from slide ${i + 1}`} onClick={() => setPres(i)}
-        style={{ visibility: pres === i ? "hidden" : "visible" }} transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}><Fit><Slide s={x} fk={deck.k} /></Fit></motion.button>
-      <span className="mdv-n">{i + 1}</span></li>)}</ol>
+    <ol className={`mdv${picking ? " is-pick" : ""}`}>{deck.slides.map((x, i) => { const mine = pins.filter((p) => p.slide === i);
+      return <li key={x.k} className={`mdv-s${UNDRAFTED.test(x.sub || "") ? " is-pending" : ""}`}>
+        <div className="mdv-w">
+          <motion.button type="button" layoutId={`pres-${deck.k}-${x.k}`} className="mdv-f" aria-label={picking ? `Comment on slide ${i + 1}` : `Present from slide ${i + 1}`} onClick={(e) => tapSlide(i, e)}
+            style={{ visibility: pres === i ? "hidden" : "visible" }} transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}><Fit><Slide s={x} fk={deck.k} /></Fit></motion.button>
+          {mine.map((p, j) => <button key={j} type="button" className={`mdv-pin${openPin === `${i}-${j}` ? " is-on" : ""}`} style={{ left: `${p.x * 100}%`, top: `${p.fy * 100}%` }} aria-label="Comment" onClick={() => setOpenPin(openPin === `${i}-${j}` ? null : `${i}-${j}`)}><Av k={p.by} size={22} /></button>)}
+          {here && here.slide === i && <i className="mdv-pin is-new" style={{ left: `${here.fx * 100}%`, top: `${here.fy * 100}%` }} />}
+        </div>
+        <span className="mdv-n">{i + 1}{mine.length ? ` · ${mine.length} comment${mine.length > 1 ? "s" : ""}` : ""}</span>
+        <AnimatePresence initial={false}>{mine.map((p, j) => openPin === `${i}-${j}` && <motion.p key={j} className="mdv-c" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>{p.t}</motion.p>)}
+          {here && here.slide === i && <motion.form key="d" className="mdv-draft" onSubmit={send} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}>
+            <Av k={getWho()} size={24} /><input ref={inp} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Comment for ${by}…`} aria-label="Comment" data-kb enterKeyHint="send" />
+            {draft.trim() ? <button type="submit">Send</button> : <button type="button" className="is-quiet" onClick={() => setCm(null)}>Cancel</button>}</motion.form>}</AnimatePresence>
+      </li>; })}</ol>
     {createPortal(<AnimatePresence>{pres != null && <Present key="pres" deck={deck} at={pres} setAt={setPres} onClose={() => setPres(null)} />}</AnimatePresence>, document.body)}
   </>;
 }
 // presenting, on the phone: the slide grows out of the one you tapped onto a dark stage, as large as the screen allows (turn the
 // phone and it fills it). Swipe for the next or the last; the count sits under it; × folds it back into its place in the stream
 function Present({ deck, at, setAt, onClose }) {
-  const n = deck.slides.length, x = deck.slides[at], [dir, setDir] = useState(0);
-  const go = (d) => { const i = at + d; if (i < 0 || i >= n) return; setDir(d); setAt(i); };
+  const n = deck.slides.length, x = deck.slides[at], [dir, setDir] = useState(0), [z, setZ] = useState({ s: 1, x: 0, y: 0 }), pts = useRef(new Map()), g = useRef(null), lastTap = useRef(0);
+  const go = (d) => { const i = at + d; if (i < 0 || i >= n) return; setDir(d); setZ({ s: 1, x: 0, y: 0 }); setAt(i); };
   useEffect(() => { const k = (e) => { if (e.key === "Escape") onClose(); if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
-  // the stream follows along under it, so closing folds into the slide you were on
   useEffect(() => { const el = document.querySelectorAll(".mdv-s")[at]; el && el.scrollIntoView({ block: "center" }); }, [at]);
+  const clampZ = (q) => { const s1 = Math.max(1, Math.min(4, q.s)), lim = (s1 - 1) * 180; return { s: s1, x: s1 === 1 ? 0 : Math.max(-lim, Math.min(lim, q.x)), y: s1 === 1 ? 0 : Math.max(-lim * 0.6, Math.min(lim * 0.6, q.y)) }; };
+  const down = (e) => { pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); const P = [...pts.current.values()];
+    if (P.length === 2) g.current = { d: Math.hypot(P[0].x - P[1].x, P[0].y - P[1].y), z0: z, m: { x: (P[0].x + P[1].x) / 2, y: (P[0].y + P[1].y) / 2 } };
+    else if (P.length === 1) { const now = e.timeStamp; if (now - lastTap.current < 280) { setZ(z.s > 1 ? { s: 1, x: 0, y: 0 } : { s: 2.5, x: 0, y: 0 }); lastTap.current = 0; } else lastTap.current = now; g.current = z.s > 1 ? { pan: { x: e.clientX, y: e.clientY }, z0: z } : null; } };
+  const move = (e) => { if (!pts.current.has(e.pointerId)) return; pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY }); const P = [...pts.current.values()], G = g.current; if (!G) return;
+    if (P.length === 2 && G.d) { const d = Math.hypot(P[0].x - P[1].x, P[0].y - P[1].y), m = { x: (P[0].x + P[1].x) / 2, y: (P[0].y + P[1].y) / 2 };
+      setZ(clampZ({ s: G.z0.s * (d / G.d), x: G.z0.x + (m.x - G.m.x), y: G.z0.y + (m.y - G.m.y) })); }
+    else if (P.length === 1 && G.pan) setZ(clampZ({ s: G.z0.s, x: G.z0.x + (e.clientX - G.pan.x), y: G.z0.y + (e.clientY - G.pan.y) })); };
+  const up = (e) => { pts.current.delete(e.pointerId); if (pts.current.size < 2 && g.current && g.current.d) g.current = null; if (!pts.current.size) setZ((q) => (q.s < 1.08 ? { s: 1, x: 0, y: 0 } : q)); };
+  const zoomed = z.s > 1.02;
   return (
     <motion.div className="mpres" role="dialog" aria-label={`${deck.t}, presenting`} initial={{ backgroundColor: "rgba(9,18,28,0)" }} animate={{ backgroundColor: "rgba(9,18,28,1)" }} exit={{ backgroundColor: "rgba(9,18,28,0)", transition: { duration: 0.3, delay: 0.1 } }} transition={{ duration: 0.3 }}>
-      <motion.div className="mpres-stage" drag="x" dragDirectionLock dragSnapToOrigin dragElastic={0.2} dragConstraints={{ left: 0, right: 0 }} style={{ touchAction: "pan-y" }}
-        onDragEnd={(_, i) => { if (i.offset.x < -60 || i.velocity.x < -400) go(1); else if (i.offset.x > 60 || i.velocity.x > 400) go(-1); }}>
+      <motion.div className="mpres-stage" drag={zoomed ? false : "x"} dragDirectionLock dragSnapToOrigin dragElastic={0.2} dragConstraints={{ left: 0, right: 0 }} style={{ touchAction: "none" }}
+        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+        onDragEnd={(_, i) => { if (zoomed || pts.current.size) return; if (i.offset.x < -60 || i.velocity.x < -400) go(1); else if (i.offset.x > 60 || i.velocity.x > 400) go(-1); }}>
         <motion.div key={x.k} layoutId={`pres-${deck.k}-${x.k}`} className="mpres-s" initial={dir ? { opacity: 0, x: dir * 40 } : false} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}>
-          <Fit><Slide s={x} fk={deck.k} /></Fit></motion.div>
+          <motion.div className="mpres-z" animate={{ scale: z.s, x: z.x, y: z.y }} transition={pts.current.size ? { duration: 0 } : { type: "spring", visualDuration: 0.3, bounce: 0.1 }}><Fit><Slide s={x} fk={deck.k} /></Fit></motion.div></motion.div>
       </motion.div>
       <motion.div className="mpres-ui" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.3, duration: 0.25 } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
         <button type="button" className="mpres-x" aria-label="Stop presenting" onClick={onClose}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg></button>
-        <span className="mpres-n">{at + 1} of {n}</span>
+        <span className="mpres-n">{zoomed ? `${Math.round(z.s * 100)}%` : `${at + 1} of ${n}`}</span>
       </motion.div>
     </motion.div>);
 }
@@ -442,20 +471,20 @@ export const addPin = (k, slide, t, by = "sam") => { const n = (PINS[k] || []).f
 export function SlideThumb({ k, i }) { const d = FILE_OF(k), s = d && d.slides && d.slides[i]; return s ? <Fit className="rt-fit"><Slide s={s} fk={k} /></Fit> : null; }
 function Comments({ f, at, cm, setCm, by, children }) {
   const wrap = useRef(null), [, setPins] = useState(0), pins = PINS[f.k] || [], [draft, setDraft] = useState(""), inp = useRef(null);
-  const here = pins.filter((p) => p.slide === (f.slides ? at : null));
-  const place = (e) => { if (!cm || !cm.pick || e.target.closest(".cm-hint")) return; /* the hint's Cancel isn't a spot to comment on */ const r = wrap.current.getBoundingClientRect(); e.preventDefault(); e.stopPropagation();
+  const here = pins.filter((p) => p.slide === (f.slides ? at : null) && p.fy == null); // a slide's own pins (fy) sit on that slide
+  const place = (e) => { if (!cm || !cm.pick || e.target.closest(".cm-hint, .mdv")) return; /* the phone's slides take their own comments */ /* the hint's Cancel isn't a spot to comment on */ const r = wrap.current.getBoundingClientRect(); e.preventDefault(); e.stopPropagation();
     setCm({ x: (e.clientX - r.left) / r.width, y: e.clientY - r.top }); setDraft(""); setTimeout(() => inp.current && inp.current.focus(), 30); };
   const send = (e) => { e.preventDefault(); const t = draft.trim(); if (!t || !cm || cm.pick) return;
-    const p = { x: cm.x, y: cm.y, slide: f.slides ? at : null, t }; PINS[f.k] = [...(PINS[f.k] || []), p]; setPins((v) => v + 1); setCm(null);
+    const p = { x: cm.x, y: cm.y, slide: f.slides ? at : null, t, by: getWho() }; PINS[f.k] = [...(PINS[f.k] || []), p]; setPins((v) => v + 1); setCm(null);
     const on = f.slides ? `On slide ${at + 1} of ${f.t}` : `On ${f.t}`;
     dispatchEvent(new CustomEvent("north:talk-send", { detail: f.chat ? { id: f.chat, text: `${on}: ${t}` } : { people: [f.by], text: `${on}: ${t}` } })); };
   return (
     <div ref={wrap} className={`cm-wrap${cm && cm.pick ? " is-pick" : ""}`} onClickCapture={place}>
       {children}
-      {here.map((p, i) => <div key={i} className="cm-pin" style={{ left: `${p.x * 100}%`, top: p.y }}><Face k={p.by || "sam"} size={24} /><p>{p.t}</p></div>)}
+      {here.map((p, i) => <div key={i} className="cm-pin" style={{ left: `${p.x * 100}%`, top: p.y }}><Av k={p.by || getWho()} size={24} /><p>{p.t}</p></div>)}
       <AnimatePresence>{cm && !cm.pick && (
         <motion.form key="d" className="cm-draft" style={{ left: `${cm.x * 100}%`, top: cm.y }} onSubmit={send} initial={{ opacity: 0, scale: 0.96, y: 4 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ type: "spring", visualDuration: 0.25, bounce: 0.15 }}>
-          <Face k="sam" size={24} /><input ref={inp} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={f.chat ? "Comment for everyone on this…" : `Comment for ${by}…`} aria-label="Comment" />
+          <Av k={getWho()} size={24} /><input ref={inp} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={f.chat ? "Comment for everyone on this…" : `Comment for ${by}…`} aria-label="Comment" />
         </motion.form>)}</AnimatePresence>
       {/* a phone has no Esc and no click: it says Tap, and Cancel is a tap too */}
       <AnimatePresence>{cm && cm.pick && <motion.p key="h" className="cm-hint" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{onPhone()
@@ -614,7 +643,7 @@ export function FileModal({ f, from, onClose, by, startFull, min, ask }) {
           <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} />
           {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
           {ask && <AskOk ask={ask} k={f.k} onClose={onClose} />}
-          <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <section className="fm-ask"><h4>{ask.head}</h4><blockquote>{ask.quote}</blockquote></section>}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>
+          <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <section className="fm-ask"><h4>{ask.head}</h4><blockquote>{ask.quote}</blockquote></section>}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>
         </motion.div>
       </motion.div>
     </>
