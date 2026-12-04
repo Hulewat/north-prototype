@@ -12,7 +12,8 @@ import { createPortal } from "react-dom";
 import { AGENTS, AgentMark, RowHover } from "./agents.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
 import { PHOTOS } from "./photos.js";
-import { FILES, showFile, Preview, SlideThumb } from "./files.jsx";
+import { FILES, showFile, showJob, Preview, SlideThumb } from "./files.jsx";
+import { TeamOwn } from "./teams.jsx";
 import { getWho } from "./seat.js";
 const andList = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
@@ -148,7 +149,7 @@ function LaneSection({ r, M, P, open, sel, onPick, i, E }) {
   );
 }
 
-export function Department({ M, scrollRef, dept, focus, go, replay, numbers }) {
+export function Department({ M, scrollRef, dept, focus, go, replay, numbers, ask }) {
   const { E } = M.ctx;
   const D = DEPTS[dept] || { score: 0, lead: "", lanes: [], people: [] };
   const rows = LANES.map((l, r) => [l, r]).filter(([l]) => (D.lanes ? D.lanes.includes(l[0]) : l[1] === dept)).map(([, r]) => r);
@@ -199,8 +200,12 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers }) {
         <div className="hello"><h1>{dept}</h1></div>
         <p className="dhp-lead">{D.lead}</p>
         <div className="dhp-meta"><DeptHere D={D} rows={rows} />{rows.length ? <span className="dhp-st">{words}{words ? " · " : ""}{measured} of {all.length} metrics measured</span> : null}</div>
+        {/* an ask scoped to this team: what you ask here is about Sales, and @ reaches anyone on it */}
+        {ask && <div className="dhp-ask">{ask(dept)}</div>}
       </motion.header>
       {rows.length && numbers ? numbers(ids) : <p className="dh-empty dhp-nonum">No metrics connected yet.</p>}
+      {/* the one thing this team lives by: the same place on every team page, different on each */}
+      <div className="dh tm-own"><TeamOwn dept={dept} /></div>
       <DeptHome dept={dept} D={D} rows={rows} M={M} E={E} P={P} onLane={() => {}} />
     </div>
   );
@@ -210,6 +215,8 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers }) {
 // What this team is pushing toward, what's moving in it, what it's made, and who's talking: everything that's the team's lives
 // here (your own Home stays about you). Work and files open where they sit, growing out of their tile.
 const NA = () => (typeof window !== "undefined" ? window.__northAgents : null);
+// files a team's own section already shows (Sales' deck sits in "The deck"), so they aren't said twice in Files
+const OWN_FILES = { salesdeck: 1 };
 const ST_ORDER = { need: 0, run: 1, wait: 2, queue: 3, done: 4 };
 const ST_TXT = { need: "Needs a decision", run: "Working", wait: "Waiting", queue: "Up next", done: "Done" };
 function useTick(ms) { const [, s] = useState(0); useEffect(() => { const t = setInterval(() => s((x) => x + 1), ms); return () => clearInterval(t); }, [ms]); }
@@ -244,10 +251,12 @@ function DeptHome({ dept, D, rows, M, E, P, onLane }) {
   const js = jobsOf(D, rows);
   const work = [...js].sort((a, b) => (ST_ORDER[a.st] ?? 5) - (ST_ORDER[b.st] ?? 5)).slice(0, 6);
   // the team's files: everything filed here (one home per file), plus what's being made for it right now
-  const files = [...(T.files || []), ...FILES.filter((f) => !f.hidden && !(T.files || []).some((x) => x.k === f.k)).map((f) => ({ ...f, n: f.slides ? f.slides.length : null }))].filter((f) => f.dept === dept);
+  const files = [...(T.files || []), ...FILES.filter((f) => !f.hidden && !(T.files || []).some((x) => x.k === f.k)).map((f) => ({ ...f, n: f.slides ? f.slides.length : null }))].filter((f) => f.dept === dept && !OWN_FILES[f.k]);
   const convs = (T.threads || []).filter((t) => (t.people || []).some((p) => D.people.includes(p)));
   const rectOf = (e) => { const el = e.currentTarget, r = el.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
-  const openJob = (e, j) => dispatchEvent(new CustomEvent("north:open-job", { detail: { id: j.id, from: rectOf(e) } }));
+  // a job opens as a page you go into (its steps, the work coming together), the way Work opens it; a decision opens in place
+  const openJob = (e, j) => (j.st === "need" ? dispatchEvent(new CustomEvent("north:open-job", { detail: { id: j.id, from: rectOf(e) } }))
+    : showJob({ k: `job-${j.id}`, kind: "job", j, d: NA()?.detail?.(j.id), t: j.t, face: j.ag }, e.currentTarget.querySelector(".fd-row-f")));
   const who = getWho();
   const owner = (j) => { const o = (OWNERS[(LANES[j.lane] || [])[0]] || "").split(" ")[0]; return o && o.toLowerCase() === "sam" && who === "sam" ? "you" : o; };
   const line = (j) => (j.st === "need" ? (!j.for ? (who === "seth" ? "Waiting on your call." : "Waiting on Beyonce’s call.") : owner(j) ? `Waiting on ${owner(j)} to decide.` : "Waiting on a decision.") : j.st === "run" ? NA()?.detail(j.id)?.now : j.st === "wait" ? j.wait : j.st === "done" ? NA()?.watchOf?.(j.id)?.find : null) || "";
@@ -263,9 +272,8 @@ function DeptHome({ dept, D, rows, M, E, P, onLane }) {
       </section>
       <section className="dh-s">
         <h2 className="dh-sec">Files{files.length ? <em>{files.length}</em> : null}</h2>
-        {files.length ? <div className="fd-rows">{files.map((f) => (
-          <DRow key={f.k} k={f.k} face={ico(f.kind)} who={f.t} what="" st={f.kind} line={`${f.n ? `${f.n} slides · ` : ""}${AGENTS[f.by]?.n || nmOf(f.by)}${f.st ? ` · ${f.st}` : ""}`}
-            onOpen={(e) => showFile(f.k, e.currentTarget)} />))}</div>
+        {/* the files themselves, as Work shows them: each one's own picture, opening as a page */}
+        {files.length ? <div className="fl-grid dh-files">{files.map((f) => <FileTile key={f.k} f={f} page who={`${AGENTS[f.by]?.n || nmOf(f.by)}${f.when ? ` · ${f.when}` : ""}`} />)}</div>
           : <p className="dh-empty">No files yet. Decks and reports made for {dept} land here.</p>}
       </section>
       {convs.length > 0 && <section className="dh-s">
@@ -367,9 +375,9 @@ function FileRow({ f, i, ico, mid, who }) {
 // one file, built like the chart tiles on Home: the file itself is the paper (it carries its own name), sitting in the tray,
 // and one line on the tray under it: what it is (or, waiting on you, what's asked), with who and when at the right. Every tile is the same size.
 // Hover is the chart tile's: the tray deepens, the line turns navy, an arrow comes in at the top right. No underline.
-function FileTile({ f, ask, who }) {
+function FileTile({ f, ask, who, page }) {
   return (
-    <button type="button" className="fl-tile" aria-label={f.t} onClick={(e) => showFile(f.k, e.currentTarget.querySelector(".fl-thumb"))}>
+    <button type="button" className="fl-tile" aria-label={f.t} onClick={(e) => showFile(f.k, e.currentTarget.querySelector(".fl-thumb"), { page })}>
       <span className="fl-thumb"><Preview k={f.k} />
         <svg className="fl-go" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4.5 9.5l5-5M5.5 4.5h4v4" /></svg></span>
       <span className="fl-f"><span title={ask || undefined}>{ask || `${f.kind}${f.n ? ` · ${f.n} slides` : ""}`}</span>{who && <small>{who}</small>}</span>

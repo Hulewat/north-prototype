@@ -1733,8 +1733,7 @@ function pageFromHash() {
   if (h === "meetings" || h === "your-day") return "meetings"; // Your Day (was Meetings): old links still land
   if (h === "arr-movement") return "arr";
   if (/^metric-\d+-\d+$/.test(h)) { const [r, c] = h.slice(7).split("-").map(Number); if (LANES[r] && LANES[r][3][c]) return `metric:${r}-${c}`; }
-  if (h.startsWith("dept-")) return "health";
-  if (false) { const sl = h.slice(5).toLowerCase(); const d = Object.keys(DEPT_SLUGS).find((k) => DEPT_SLUGS[k] === sl || k.toLowerCase() === sl); return d ? "dept:" + d : "health"; }
+  if (h.startsWith("dept-")) { const sl = h.slice(5).toLowerCase(); const d = Object.keys(DEPT_SLUGS).find((k) => DEPT_SLUGS[k] === sl || k.toLowerCase() === sl); return d ? "dept:" + d : "health"; }
   return "home";
 }
 
@@ -2087,7 +2086,7 @@ function App() {
               </motion.div>
             ) : page.startsWith("dept:") ? (
               <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
-                <Safe k={page}><Department M={M} scrollRef={scrollRef} dept={page.slice(5)} focus={focus} go={go} replay={replayHealth}
+                <Safe k={page}><Department M={M} scrollRef={scrollRef} dept={page.slice(5)} focus={focus} go={go} replay={replayHealth} ask={(d) => <Composer M={M} ask={{ ...ask, P: [`Ask anything about ${d}, or @ someone on it…`], pi: 0 }} />}
                   numbers={(ids) => <div className="top is-sam is-dept" ref={regionRef}><KeyMetrics M={M} who={who} intro={intro} regionRef={regionRef} tiles={ids} label={`${page.slice(5)} goals`} onGo={(pg) => goto(pg, pg)} openId={openId} onOpen={(id) => setOpenId((o) => (o === id ? null : id))} onClose={() => setOpenId(null)} /></div>} /></Safe>
               </motion.div>
             ) : (

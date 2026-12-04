@@ -117,3 +117,9 @@ Linear's inbox, Superhuman, Slack's sidebar, Glass, Ramp, Notion AI.
 
 ## Every chart is live, decks included
 A chart North makes is never a picture. Wherever it's the thing you're looking at (a page, the slide you're on, a doc opened full) it answers the pointer with North's chart flag (navy line, navy flag: "label · value  Ask ›"), and what isn't hovered steps back. Clicking asks North about that point in a window over the page, or, when the chart is of the deck's own slides (a talk's dial, a board deck's runs), goes to that slide. Thumbnails and tiles stay still: they're for picking, not reading. A new chart adds its own hit-test to `LIVE` in covers.jsx, or its own hover if it's HTML (a slide's deal bar, a table's rows).
+
+## Team pages: same bones, each team's own heart
+Every team page has the same structure: the team (people, score), an ask scoped to it ("Ask anything about Sales, or @ someone on it…"), its numbers, then **the one thing that team lives by**, then Going on (jobs open as pages), Files (their real pictures, opening as pages), Conversations. Only the middle section changes per team (teams.jsx `TeamOwn`):
+- **Sales:** the deck everyone sells from (version, what changed with the slide, who's on it and what the change means for each seller's own deals, copies still on an older version) with one move, "Tell the team what changed", previewed before it goes. Then **Practice**: North plays a real buyer from the pipeline, pushing on what's actually in the way of their deal, and scores the run against three things with what to say instead.
+- **Marketing:** what's going out, on a ruler of days. **Onboarding:** each new customer's first week, day by day. **Customer Value:** renewals. **RevOps:** the data North runs on. **Product & Eng:** what other teams are waiting on.
+A file shown in the team's own section isn't repeated in Files.

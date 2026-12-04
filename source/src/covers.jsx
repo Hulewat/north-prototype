@@ -114,13 +114,14 @@ function Track({ t, len = 134, mark = 40 }) {
 // a report of four charts: four dials of ticks, each filled to its share of pace (purple into salmon), the salmon tick at the
 // top is pace; the furthest behind reads in dark red
 function Dials({ t }) {
-  const M = [["Outbound", 0.23], ["New logos", 0.75], ["Held-demo win rate", 0.85], ["Expansion ARR", 0.72]], N = 56, R = 64, out = [], prog = t ? Math.min(1, (t % 5) / 1.6) : 1;
-  M.forEach(([l, f], g) => { const cx = 102 + g * 185, cy = 268, lit = Math.round(N * f * (1 - Math.pow(1 - prog, 3)));
-    for (let k = 0; k < N; k++) { const a = -Math.PI / 2 + (k / N) * Math.PI * 2, x1 = cx + Math.cos(a) * R, y1 = cy + Math.sin(a) * R, x2 = cx + Math.cos(a) * (R - 18), y2 = cy + Math.sin(a) * (R - 18);
-      out.push(<line key={`${g}w${k}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={LN} strokeWidth="3.5" strokeLinecap="round" />);
-      if (k === 0) out.push(<line key={`${g}p`} x1={cx} y1={cy - R - 8} x2={cx} y2={cy - R + 18} stroke={CO} strokeWidth="3.5" strokeLinecap="round" />);
-      else if (k < lit) out.push(<line key={`${g}f${k}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={mix(PU, CO, k / N)} strokeWidth="3" strokeLinecap="round" />); }
-    out.push(<Big key={`${g}n`} x={cx} y={cy + 11} size={30} fill={g === 0 ? C.alert : PU} anchor="middle">{`${Math.round(f * 100)}%`}</Big>, <Sm key={`${g}l`} x={cx} y={cy + R + 30} anchor="middle" fill={NV}>{l}</Sm>); });
+  // the chat's ring (the same 94 grained wedges and warm-grey rest as GaugeRing), four up: each metric against its pace, its
+  // number in the middle in its ring's colour (coral when it's under half of pace)
+  const M = [["Outbound", 0.23], ["New logos", 0.75], ["Held-demo win rate", 0.85], ["Expansion ARR", 0.72]], N = 94, R = 52, SW = 34.7, ri = R - SW / 2, ro = R + SW / 2, step = (Math.PI * 2) / N, gap = 1.28 / 100, out = [], prog = t ? Math.min(1, (t % 5) / 1.6) : 1;
+  const h = (step - gap) / 2, P = (r, a) => `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`, WG = `M${P(ri, -h)}L${P(ro, -h)}A${ro} ${ro} 0 0 1 ${P(ro, h)}L${P(ri, h)}A${ri} ${ri} 0 0 0 ${P(ri, -h)}Z`;
+  M.forEach(([l, f], g) => { const cx = 102 + g * 185, cy = 262, lit = Math.round(N * f * (1 - Math.pow(1 - prog, 3))), col = f < 0.5 ? CO : PU, on = [], off = [];
+    for (let k = 0; k < N; k++) (k < lit ? on : off).push(<path key={k} d={WG} transform={`translate(${cx} ${cy}) rotate(${((k + 0.5) * 360) / N})`} fill={k < lit ? col : "#f3f1ef"} />);
+    out.push(<g key={`${g}a`} filter="url(#grain)">{on}</g>, <g key={`${g}b`} filter="url(#grain)">{off}</g>,
+      <Big key={`${g}n`} x={cx} y={cy + 9} size={24} fill={col} anchor="middle">{`${Math.round(f * 100)}%`}</Big>, <Sm key={`${g}l`} x={cx} y={cy + ro + 26} anchor="middle" fill={NV}>{l}</Sm>); });
   return <g>{out}</g>;
 }
 // a plan to hold retention: six months of GRR as a hatched field under a navy line, the 97% floor in salmon (the target),
