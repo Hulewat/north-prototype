@@ -9,7 +9,7 @@ import { Calls, DecisionPage, MenuBtn, BackBtn, useCallsLeft } from "./mchat.jsx
 import { measure } from "./mmotion.js";
 import { NorthAsk } from "./mhome.jsx";
 import { Face } from "./work.jsx";
-import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY, Seg2 } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY, Seg2, DueStrip } from "./meetings.jsx";
 import { Av, nameOf, DotSphere, LetterLight } from "./goals.jsx";
 import { toast } from "./mchat.jsx";
 import { BOOKED, onBooked, bookedChanged, workOf, book } from "./booked.js";
@@ -263,7 +263,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
           <AnimatePresence mode="wait" initial={false}><motion.div key={view} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: EASE }}>
             {view === "day" ? <><WeekStrip sel={day} setSel={setDay} bare />
               <AnimatePresence mode="wait" initial={false}><motion.div key={day} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: EASE }}>
-                <MCal d={shown} onOpen={openEv} /></motion.div></AnimatePresence></>
+                <DueStrip off={day} /><MCal d={shown} onOpen={openEv} /></motion.div></AnimatePresence></>
               : view === "week" ? <WeekCols sel={day} setSel={setDay} onDay={openDay} onOpen={openEv} />
               : <MonthGrid sel={day} setSel={setDay} onDay={openDay} />}
           </motion.div></AnimatePresence>

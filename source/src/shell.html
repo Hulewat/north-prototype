@@ -9240,5 +9240,27 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .mg-ev-w { font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .mg-ev-ds { flex: none; margin-left: auto; display: grid; place-items: center; color: var(--navy); }
 .mg-ev span.mg-ev-w, .mg-ev span.mg-ev-ds { color: inherit; }
+
+/* the card for something that goes to someone (a task on their list, a message) */
+.mtc-to { display: flex; align-items: center; gap: 0; margin: 0 0 8px; padding-right: 36px; }
+.mtc-to .gq-av + .gq-av { margin-left: -6px; box-shadow: 0 0 0 2px var(--mt-paper); }
+.mtc-to b { margin-left: 10px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy, #093555); }
+.mtc-what { width: 100%; }
+.mtc-body { margin: 0 0 10px; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--navy, #093555); white-space: pre-wrap; }
+.mtc-ed { width: 100%; box-sizing: border-box; resize: none; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--navy, #093555); outline: none; }
+.mtc-where { margin: 0 -16px; padding: 10px 16px 2px; box-shadow: inset 0 .5px 0 var(--mt-line); font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mt-sub); }
+.mtc .mtc-what + .mtc-when { box-shadow: inset 0 .5px 0 var(--mt-line), 0 .5px 0 var(--mt-line); }
+/* what's due on a day, over its hours */
+.mg-due { list-style: none; margin: 12px 0 4px; padding: 0; display: flex; flex-direction: column; }
+.mg-due li { display: flex; align-items: center; gap: 10px; min-height: 44px; box-shadow: 0 .5px 0 var(--line, #e6e4e1); }
+.mg-due li > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mg-due b { font-size: 14px; line-height: 19px; font-weight: 500; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
+.mg-due em { font-style: normal; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--grey, #8a8a8a); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mg-due li.is-done b { color: var(--grey, #8a8a8a); text-decoration: line-through; text-decoration-thickness: 1px; }
+.mg-due-ck { flex: none; width: 22px; height: 22px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 5px; background: none; box-shadow: inset 0 0 0 1.2px #c9c6c2; cursor: pointer; transition: background-color .15s, box-shadow .15s; }
+.mg-due-ck.is-on { background: var(--navy); box-shadow: none; }
+.mg-due-ds { flex: none; display: grid; color: var(--navy); }
+.mg-due .gq-av { flex: none; }
+.mg-cg .mg-due { margin: 0 0 8px; padding: 0 12px; }
 </style>
 <div id="root"></div>

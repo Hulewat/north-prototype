@@ -47,7 +47,14 @@ export function parseMeeting(n) {
   return { who, when, len, about: about ? about.charAt(0).toUpperCase() + about.slice(1) : null, at: d };
 }
 export const MEETINGS = [];
+// a meeting reaches other people, so nothing is booked straight from what was said: it goes to North as a question, which answers
+// with the meeting as a card to check and book (asks.jsx). From the chat itself it's already been read there, so it passes
+onIntent((n, raw) => {
+  if (parseMeeting(n) && !window.__northFromChat) { dispatchEvent(new CustomEvent("north:talk", { detail: { text: raw || n } })); return "Here's the meeting to check"; }
+  return null;
+});
 onIntent((n) => {
+  return null; // the old straight-to-booked path, kept for reference: the card above replaced it
   const m = parseMeeting(n); if (!m) return null; if (m.err) return m.err;
   MEETINGS.push(m); const names = m.who.map((k) => PEOPLE_N[k]), nm = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : names[0];
   // the invite goes to them in North (no calendar is connected to the prototype; with Google Calendar it would land there too)

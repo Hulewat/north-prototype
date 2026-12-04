@@ -7,7 +7,7 @@ import { setBand } from "./lib.js";
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup, usePresence } from "motion/react";
 import { Av, agentJobs, choose, unchoose, moveOf, useGoals, NeedsYou, DotSphere, LetterLight } from "./goals.jsx";
-import { BOOKED, onBooked, workOf, busy as bookedBusy } from "./booked.js";
+import { BOOKED, onBooked, workOf, busy as bookedBusy, TASKS, stepOf, dropTask, bookedChanged } from "./booked.js";
 import { AGENTS, RowHover, SelIn } from "./agents.jsx";
 import { showFile, momentOf, TranscriptView, FILE_OF } from "./files.jsx";
 import { onIntent } from "./voice-intents.js";
@@ -657,6 +657,23 @@ function Ev({ e, c, view, i, gone }) {
         : <span className="mg-ev-n">{mine.length > 1 ? `${mine.length} tasks needed` : "1 task"}</span>)}
     </button>);
 }
+// ---- what's due on a day, over its hours (a calendar's all-day row): your tasks to tick, and what you've handed someone, with
+// whose it is. A task that belongs before a meeting says which. Tick yours and it's done
+const TICK_S = <svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 6.2 5 8.6 9.5 3.6" /></svg>;
+const PN = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };
+export function DueStrip({ off }) {
+  const [, f] = useState(0); useEffect(() => onBooked(() => f((v) => v + 1)), []);
+  const due = TASKS.filter((x) => !x.msg && x.due && x.due.off === off); if (!due.length) return null;
+  const tick = (x) => { x.done = !x.done; bookedChanged(); };
+  return (
+    <ul className="mg-due" aria-label="Due">
+      <AnimatePresence initial={false}>{due.map((x) => { const st = stepOf(x), bf = x.due.before && !(x.who !== "me" && x.due.before.includes(PN[x.who])) ? `before ${x.due.before}` : x.due.before ? "before your 1:1" : null;
+        return <motion.li key={x.k} layout="position" className={x.done ? "is-done" : ""} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+          {x.who === "me" ? <button type="button" className={`mg-due-ck${x.done ? " is-on" : ""}`} aria-label={x.done ? "Not done" : "Done"} aria-pressed={!!x.done} onClick={() => tick(x)}>{x.done && TICK_S}</button> : <Av k={x.who} size={22} />}
+          <span><b>{x.what}</b>{st ? <em className="mg-due-w"><LetterLight text={st} pass={1.9} /></em> : (x.who !== "me" || bf) && <em>{[x.who !== "me" ? PN[x.who] : null, bf].filter(Boolean).join(" · ")}</em>}</span>
+          {st && <i className="mg-due-ds"><DotSphere run seed={x.k} size={16} /></i>}</motion.li>; })}</AnimatePresence>
+    </ul>);
+}
 function Grid({ c, days }) {
   useBooked();
   return (
@@ -664,6 +681,7 @@ function Grid({ c, days }) {
       {c.view !== "day" && <div className="mg-cg-h"><span className="mg-cg-gut" />
         {days.map((d) => <div key={dk(d)} className={`mg-cg-dh${same(d, TODAY) ? " is-today" : ""}`}><span>{DAY[d.getDay()].slice(0, 3)}</span><b>{d.getDate()}</b></div>)}
       </div>}
+      {c.view === "day" && <DueStrip off={Math.round((days[0] - TODAY) / 864e5)} />}
       <div className="mg-cg-b">
         <div className="mg-cg-t">{Array.from({ length: H1 - H0 }, (_, i) => <span key={i} style={{ top: i * PX }}>{i ? ampm(H0 + i) : ""}</span>)}</div>
         {days.map((d, di) => <div key={dk(d)} className={`mg-cg-c${same(d, TODAY) && c.view !== "day" ? " is-today" : ""}`} style={{ height: (H1 - H0) * PX, backgroundImage: GRID }}>

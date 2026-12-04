@@ -90,7 +90,7 @@ export const GOAL_TILES = {
           { k: "b", l: "Have Jordan offer 15% off instead", d: "Stays inside the discount limit, but Brightline may stay month to month and could cut seats again.", btn: "Offer 15% instead", to: "jordan", done: "Jordan is offering Brightline 15%",
             steps: [["jordan", "Jordan offers the annual term at 15%"], ["jordan", "Brightline answers before Nov 14"], ["riley", "Riley watches their seat count every week"]] }] },
       { k: "anchors", who: "jordan", t: "Jordan’s team took the 4 big accounts nobody owned", stake: "About $1.2M ARR back in the forecast (sample)",
-        sit: "Their CSM left in September and the forecast had been counting all four as flat. Jordan’s team picked them up on Monday; Riley forecasts them until the new CSM starts.", state: "Jordan’s team has them" },
+        sit: "Their CSM left in September and the forecast had been counting all four as flat. Jordan’s team picked them up on Monday; Riley forecasts them until the new CSM starts.", state: "Covered" },
     ] },
   "goal-felix": { ...base, id: "goal-felix", label: "Portal live at 25 brokerages", value: "9 of 25", f: 9 / 25, foot: "16 to go", pct: "On pace", keyMonthly: [["Live", "sw"], ["This month", "mtd"], ["Goal", "dot"]],
     desc: "Brokerages with Portal live on their site, against 25 by Dec 31. Sample figures.", lenses: [["monthly", "Monthly"]], openFoot: "9 of 25 brokerages live (sample)", openPct: "36%",

@@ -8,7 +8,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { dayAgenda, NOW_MIN, TODAY, Seg2 } from "./meetings.jsx";
 import { Av, DotSphere, LetterLight } from "./goals.jsx";
-import { BOOKED, book, workOf } from "./booked.js";
+import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked.js";
 import { getWho } from "./seat.js";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -22,6 +22,7 @@ const OWNS = [
   [/\b(inbound|marketing|webinar|leads?|campaigns?|mqls?)\b/i, [["lisa", "Owns Inbound"]]],
   [/\b(pipeline|new business|deals?|win rate|bookings|quota|forecast|arr|revenue)\b/i, [["heather", "Owns New Business"]]],
   [/\b(product|felix|onboarding|activation|eng\w*)\b/i, [["dustin", "Runs Product & Eng"]]],
+  [/\b(deck|slides|launch|positioning|messaging)\b/i, [["paul", "Runs Product marketing"]]],
 ];
 
 // ---- what "this" is: the screen you're on sets it (a chart, a goal, a meeting, a conversation); a question about a chart carries it
@@ -151,6 +152,101 @@ export function MeetRise({ d, onClose, onBooked }) {
     <motion.div className="mtc-rise" initial={{ opacity: 0, y: 40, scale: 0.96, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
       exit={{ opacity: 0, y: 24, scale: 0.98, filter: "blur(4px)", transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }} transition={{ type: "spring", visualDuration: 0.45, bounce: 0.12 }}
       drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.5 }} dragSnapToOrigin onDragEnd={(_, i) => { if (i.offset.y > 80 || i.velocity.y > 500) onClose(); }}>
-      <MeetCard init={d} onClose={onClose} onBooked={onBooked} />
+      {d.kind === "task" || d.kind === "msg" ? <SendCard init={d} onClose={onClose} onSent={onBooked} /> : <MeetCard init={d} onClose={onClose} onBooked={onBooked} />}
     </motion.div></>);
 }
+
+// ---- tasks: "remind Paul to send the deck", "ask Jordan to update the forecast by Friday", "remind me to sign off the plan".
+// When it's due: what you said, else before your next meeting with them (that's when you'd ask anyway), else tomorrow
+const ME_N = () => (getWho() === "sam" ? "Sam" : "Beyonce");
+const cap = (x) => (x ? x[0].toUpperCase() + x.slice(1) : x);
+const DOWS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+const WHEN_RE = /\s*\b(by |before |on |due )?(today|tonight|tomorrow|eod|end of (the )?day|this week|next week|(next )?(monday|tuesday|wednesday|thursday|friday))\b/gi;
+function dueFrom(raw) {
+  const t = raw.toLowerCase();
+  if (/\b(today|tonight|eod|end of (the )?day)\b/.test(t)) return { off: 0, why: null };
+  if (/\btomorrow\b/.test(t)) return { off: 1, why: null };
+  if (/\bnext week\b/.test(t)) return { off: 7 - ((atOff(0).getDay() + 6) % 7), why: null };
+  if (/\bthis week\b/.test(t)) return { off: Math.max(0, 5 - atOff(0).getDay()), why: null };
+  const w = DOWS.findIndex((d) => new RegExp(`\\b${d}\\b`).test(t)); if (w >= 0) { let a = (w - atOff(0).getDay() + 7) % 7; if (/\bnext\b/.test(t)) a += 7; return { off: a, why: null }; }
+  return null; }
+// your next meeting they're in (the smallest one: a 1:1 beats the all-hands), in the next ten days
+function nextWith(k) { let best = null;
+  for (let o = 0; o <= 10; o++) for (const e of dayAgenda(o).items) { const who = (e.wk && e.wk.who) || [];
+    if (!who.includes(k) || (o === 0 && e.start <= NOW_MIN)) continue; if (!best || o < best.off || (o === best.off && who.length < best.n)) best = { off: o, start: e.start, t: e.t, n: who.length }; if (best && best.off === o) break; }
+  return best; }
+// "tomorrow, before your 1:1": the day, and the meeting it belongs before (a 1:1 with the person it's for is just "your 1:1")
+const dueLabel = (d, who = null) => { const day = dayName(d.off), b = d.before && who && NAMES[who] && d.before.includes(NAMES[who]) && /1:1/.test(d.before) ? "your 1:1" : d.before;
+  return `${/^(Today|Tomorrow)$/.test(day) ? day.toLowerCase() : day}${b ? `, before ${b}` : ""}`; };
+export function readTask(q, ctx = THIS) {
+  const raw = String((q && q.text) || q || "").trim().replace(/[.!]+$/, ""); if (!raw || /\?$/.test(raw)) return null;
+  const me = getWho(); let who = null, what = null, m;
+  if ((m = raw.match(/\b(?:remind|ask|tell|have|get)\s+(\w+)\s+to\s+(.+)$/i))) { const k = m[1].toLowerCase(); if (k === "me" || k === "myself") who = "me"; else if (NAMES[k] && k !== me) who = k; else return null; what = m[2]; }
+  else if ((m = raw.match(/^(?:please\s+)?(?:remind me|add (?:a )?task|make (?:a )?task|add (?:a )?to-?do|to-?do|task|i need to|i have to)\b(?:\s*(?:to|for me to|:|-))?\s+(.+)$/i))) { who = "me"; what = m[1]; }
+  else return null;
+  const due0 = dueFrom(what) || dueFrom(raw); what = what.replace(WHEN_RE, "").replace(/\s+/g, " ").trim();
+  if (who !== "me") what = what.replace(/\bme\b/gi, ME_N()).replace(/\bmy\b/gi, `${ME_N()}’s`);
+  what = cap(what.replace(/\b(this|that|it)\b(?! is)/i, (x) => (ctx && ctx.t ? ctx.t : x)));
+  let due = due0 ? { ...due0 } : null;
+  if (!due && who !== "me") { const n = nextWith(who); if (n) due = { off: n.off, start: n.start, before: n.t, why: null }; } // "before your 1:1" says why
+  if (!due) due = { off: 1, why: "You didn't say when: tomorrow" };
+  return { kind: "task", who, what, due, ctx: ctx && ctx.full ? ctx : null }; }
+
+// ---- messages: "tell Lisa it's approved", "let Heather know the plan's signed". North writes it out in full from what you
+// said and what's in front of you, and sends it where you already talk with them (else a new conversation)
+export const PEOPLE_CONVS = [["q1", "Q1 webinar for brokerages", ["heather", "jordan"]], ["deck", "Q1 webinar deck", ["paul", "jordan"]]];
+export function readMessage(q, ctx = THIS) {
+  const raw = String((q && q.text) || q || "").trim(); if (!raw || /\?$/.test(raw)) return null; const me = getWho();
+  const m = raw.match(/^(?:please\s+)?(?:tell|message|ping|text|let|write to|update)\s+((?:\w+)(?:(?:,\s*|\s+and\s+)\w+)*)\s+(?:know\s+)?(?:that\s+)?(.+)$/i); if (!m) return null;
+  const to = m[1].toLowerCase().split(/,\s*|\s+and\s+/).filter((k) => NAMES[k] && k !== me); if (!to.length || /^to\s/i.test(m[2])) return null;
+  let text = m[2].trim().replace(/[.!]*$/, "");
+  // "it's approved" about the thing in front of you says what it is; "I" stays you, it goes out as you
+  if (ctx && ctx.t) text = text.replace(/^(it's|it is|this is|that's|that is)\b/i, `${cap(ctx.t)} is`);
+  text = `${cap(text)}.`;
+  const conv = PEOPLE_CONVS.find(([, , ppl]) => ppl.length === to.length && to.every((k) => ppl.includes(k)));
+  return { kind: "msg", to, text, conv: conv ? { key: conv[0], t: conv[1] } : null, ctx: ctx && ctx.full ? ctx : null }; }
+
+// everything North can be asked to do, read in one place: the first that fits wins (a task's "to" beats a message)
+export function readAct(q, ctx = THIS) { return readTask(q, ctx) || readMessage(q, ctx) || readMeeting(q, ctx); }
+export const actLine = (d) => {
+  if (d.kind === "task") return d.who === "me" ? null : d.due.before ? "Here it is, due before you next see them. Change anything, then send it." : "Here it is. Change anything, then send it.";
+  if (d.kind === "msg") return d.conv ? `Here it is, going to your conversation with ${list(d.to.map((k) => NAMES[k]))}. Change anything, then send it.` : "Here it is. Change anything, then send it.";
+  return lineFor(d); };
+// a task only you will see just happens (it's yours to undo); one for someone else is checked first, like a message
+export const keepTask = (d) => addTask({ who: "me", what: d.what, due: d.due });
+
+// ---- the card for something that goes to someone: a task on their list or a message. Same tray card as the meeting: on the
+// paper who it's for, what (type to change), when or where; the foot sends it, then shows it going, then that it's there
+const DUE_OPTS = (d) => { const out = [{ off: 0 }, { off: 1 }]; const fri = Math.max(2, 5 - atOff(0).getDay()); out.push({ off: fri }); if (d.who !== "me") { const n = nextWith(d.who); if (n) out.push({ off: n.off, start: n.start, before: n.t }); }
+  return out.filter((x, i, a) => a.findIndex((y) => y.off === x.off && y.before === x.before) === i); };
+export function SendCard({ init, sent: s0 = null, onSent, onSee, onClose }) {
+  const [d, setD] = useState(init), [pick, setPick] = useState(false), [sent, setSent] = useState(s0), [, tick] = useState(0);
+  const step = sent ? stepOf(TASKS.find((x) => x.k === sent.k) || sent) : null, task = d.kind === "task";
+  useEffect(() => { if (!step) return; const t = setInterval(() => tick((v) => v + 1), 250); return () => clearInterval(t); }, [!!step]);
+  const to = task ? [d.who] : d.to, names = list(to.map((k) => NAMES[k]));
+  const go = () => { if (sent) return; const r = addTask(task ? { who: d.who, what: d.what, due: d.due, steps: [`Sending it to ${names}`, `Adding it to ${names}’s list`] }
+      : { who: null, msg: true, to: d.to, what: d.text, steps: [`Sending to ${names}`] }); setSent(r); setPick(false); onSent && onSent(r, d); };
+  useEffect(() => { if (!onClose) return; const k = (e) => { if (e.key === "Escape") onClose(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
+  const lock = !!sent;
+  return (
+    <div className={`mtc${lock ? " is-booked" : ""}`}>
+      <div className="mtc-p">
+        {onClose && !lock && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}
+        <div className="mtc-to">{to.map((k) => <Av key={k} k={k} size={28} />)}<b>{task ? `For ${names}` : `To ${names}`}</b></div>
+        {lock ? <p className="mtc-body">{task ? d.what : d.text}</p>
+          : task ? <input className="mtc-t mtc-what" value={d.what} aria-label="The task" onChange={(e) => setD({ ...d, what: e.target.value })} />
+          : <textarea className="mtc-body mtc-ed" value={d.text} rows={3} aria-label="The message" onChange={(e) => setD({ ...d, text: e.target.value })} />}
+        {task ? <>
+          <button type="button" className="mtc-when" aria-expanded={pick} disabled={lock} onClick={() => setPick(!pick)}><b>Due {dueLabel(d.due, d.who)}</b>{d.due.why && !lock && <span>{d.due.why}</span>}</button>
+          <AnimatePresence initial={false}>{pick && !lock && <motion.div key="pk" className="mtc-pick" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+            <div className="mtc-slots">{DUE_OPTS(d).map((o) => <button key={`${o.off}-${o.before || ""}`} type="button" aria-pressed={o.off === d.due.off && o.before === d.due.before} onClick={() => { setD({ ...d, due: { ...o, why: null } }); setPick(false); }}>{(() => { const x = dueLabel(o, d.who); return x[0].toUpperCase() + x.slice(1); })()}</button>)}</div>
+          </motion.div>}</AnimatePresence></>
+          : <p className="mtc-where">{d.conv ? `In ${d.conv.t}` : "A new conversation"}</p>}
+        {d.ctx && <p className="mtc-att">{CHART}<span>{d.ctx.full}</span></p>}
+      </div>
+      {!sent ? <button type="button" className="mtc-go" disabled={task ? !d.what.trim() : !d.text.trim()} onClick={go}><span>Send to {names}</span>{GO}</button>
+        : step ? <div className="mtc-go is-work" role="status"><span><LetterLight text={step} pass={1.9} /></span><i className="mtc-ds"><DotSphere run seed={sent.k} size={18} /></i></div>
+        : <button type="button" className="mtc-go is-done" onClick={() => onSee && onSee(sent, d)}><span>{task ? `${names} has it` : "Sent"}{onSee ? (task ? ": see it on your day" : ": open the conversation") : ""}</span>{onSee ? GO : DONE}</button>}
+    </div>);
+}
+export { dueLabel };

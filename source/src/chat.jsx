@@ -28,7 +28,7 @@ import { runCommand, voice as voiceBus, VOICE_DEMO, bodyFor, demoFor } from "./v
 import { onIntent } from "./voice-intents.js";
 // arranging your Dashboard is a command like any other: said or typed anywhere, it happens and the bar says what it did
 onIntent((n, raw) => (typeof window !== "undefined" && window.__northHomeCmd ? window.__northHomeCmd(raw) : null));
-import { readMeeting, MeetCard, getThis, lineFor } from "./asks.jsx";
+import { readMeeting, readTask, readAct, MeetCard, SendCard, getThis, actLine, keepTask, dueLabel } from "./asks.jsx";
 import { RoutineCard, proposeDeckReview, proposeMondaySync, proposeAsk } from "./routines.jsx";
 import { AGENTS, AGENT_IDS, CORE_IDS, takesFor, agentsIn, huddleFor, Huddle, AgentMsg, JobPeek, RowHover, AgentSuggest, AgentMark, AgentJoin, OrbStack, OrbDefs, Orb } from "./agents.jsx";
 // what an agent says when it's tagged into a conversation: it took it, and where the answer will land (never a result it hasn't got)
@@ -2370,8 +2370,8 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     }
   };
   // what you say in a conversation with people in it. North reads it for where it belongs and what it settles
-  const teamSend = (ask, named, here, quiet = false, title = null) => {
-    const id = here || newChatId(), had = here ? pplOf(here) : [], fresh = named.filter((n) => !had.includes(n));
+  const teamSend = (ask, named, here, quiet = false, title = null, newId = null) => {
+    const id = here || newId || newChatId(), had = here ? pplOf(here) : [], fresh = named.filter((n) => !had.includes(n));
     const text = ask.replace(/@[a-z]+[,:]?/gi, "").replace(/\s+/g, " ").trim().replace(/^[,.\s-]+/, ""), body = text ? text[0].toUpperCase() + text.slice(1) : ask;
     const web = !here && /webinar/i.test(text) && named.includes("heather") && named.includes("jordan");
     const topic = (here && nameOfChat(here)) || title || (web ? "Q1 webinar for brokerages" : titleOf(text));
@@ -2403,7 +2403,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     // a reply sent from where the conversation is open on the page: it goes in, the chat stays where it is
     // @ someone in it: a teammate joins; an agent picks it up in the conversation and says so (what it finds comes later, here)
     const s = (e) => { const d = e.detail || {}; if (!d.text) return;
-      if (!d.id) { if (d.people && d.people.length) teamSend(d.text, d.people.filter((k) => PEOPLE[k]), null, true, d.topic || null); return; } // a new conversation (a comment on a file nobody's talking about yet)
+      if (!d.id) { if (d.people && d.people.length) teamSend(d.text, d.people.filter((k) => PEOPLE[k]), null, true, d.topic || null, d.newId || null); return; } // a new conversation (a comment on a file nobody's talking about yet)
       const ppl = Object.keys(PEOPLE).filter((k) => new RegExp(`@${PEOPLE[k].n}\\b`, "i").test(d.text)), ags = agentsIn(d.text);
       teamSend(d.text, ppl, d.id, true);
       ags.forEach((a, i) => later(1300 + i * 900, () => postTo(d.id, { role: "agent", agent: a, chit: true, text: AG_ACK[a] || "On it. I’ll post it here." }))); };
@@ -2442,10 +2442,12 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     if (!north && cq) { const cur = chatRef.current && chatRef.current !== "__new" ? chatRef.current : null, here = cur ? msgsRef.current.filter((x) => x.chat === cur) : [];
       const tp = here.find((x) => x.topic), ctx = qt && (qt.k === "chart" || qt.k === "point" || qt.k === "text") ? { k: `q:${qt.t}`, t: qt.k === "text" ? qt.t.slice(0, 48) : String(qt.t).split(" · ")[0], full: qt.k === "text" ? null : String(qt.t), kind: qt.k }
         : tp ? { k: `chat:${cur}`, t: tp.topic, kind: "chat", people: [...new Set(here.filter((x) => x.role === "person").map((x) => x.who))] } : getThis();
-      const md = readMeeting(cq, ctx);
+      const md = ctx && ctx.kind === "chat" && ctx.people && ctx.people.length ? readTask(cq, ctx) || readMeeting(cq, ctx) : readAct(cq, ctx); // with people, "tell Lisa…" is a message to them
+      // a task only you will see just happens; North says where it went
+      if (md && md.kind === "task" && md.who === "me") { const id = cur || newChatId(); keepTask(md); postTo(id, { role: "user", text: cq, topic: titleOf(cq) }); setChat(id); setVal && setVal(""); if (stRef.current === "bar") lift();
+        later(450, () => postTo(id, { role: "agent", agent: "north", chit: true, text: `Added to your tasks: ${md.what}, due ${dueLabel(md.due)}. It's on your day.` })); return; }
       if (md) { const id = cur || newChatId(); postTo(id, { role: "user", text: cq, topic: titleOf(cq) }); setChat(id); setVal && setVal(""); if (qt) setQuote && setQuote(null); if (stRef.current === "bar") lift();
-        const guessed = md.who.filter((w) => w.why).map((w) => w.k);
-        later(550, () => postTo(id, { role: "agent", agent: "north", chit: true, meet: md, text: lineFor(md) })); return; } }
+        later(550, () => postTo(id, { role: "agent", agent: "north", chit: true, meet: md, text: actLine(md) })); return; } }
     // a page that answers for itself (Meetings: "Thursday", "the pipeline review"): the page brings it up and the bar steps away
     if (!north && cq && window.__northPageFind && !peopleIn(cq).length && !document.documentElement.classList.contains("ask-page")) { const r = window.__northPageFind(cq); if (r) { setVal && setVal(""); close(); return; } }
     if (!north && cq && !qt && !pinIntent(cq) && !peopleIn(cq).length) { window.__northFromChat = true; /* a message to people is a message, never a page command ("…with Paul" isn't "show me 1:1 with Paul") */ let r; try { r = runCommand(cq); } finally { window.__northFromChat = false; } if (r) { const id = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId();
@@ -3739,7 +3741,11 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                       watching={(() => { const w = window.__northAgents.watchOf && window.__northAgents.watchOf(m.work); return !!(w && watchInfo[w.t] && watchInfo[w.t].on); })()}
                       onWatch={() => dispatchEvent(new CustomEvent("north:watch-job", { detail: { id: m.work } }))} /></div> : null) : m.role === "person" ? <PersonMsg m={m} M={M} /> : m.role === "sub" ? <SubMsg m={m} M={M} /> : m.role === "pjoin" ? <PJoin m={m} M={M} /> : m.role === "agent" ? <AgentMsg m={m} M={M} onDecide={(j, yes) => decide(m, j, yes)} onShare={(d, k, l) => shareD(m, d, k, l)}
                     onNext={(yes) => { setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, nextDone: yes ? "yes" : "no" } : mm))); if (m.sug) teamAccept(m, yes); else if (yes && m.next.q) send(m.next.q, null); }}
-                    extra={m.hello ? null : m.meet ? <MeetCard init={m.meet} booked={m.booked || null} onBooked={(r) => setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, booked: r } : mm)))} onSee={(r) => { window.__northCalGo = r; dispatchEvent(new CustomEvent("north:cal-go", { detail: r })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); }} /> : m.routine ? <RoutineCard id={m.routine} /> : m.brief ? <TeamBrief b={m.brief} /> : m.card ? <HudCard m={m} M={M} wide={state === "full"} isFull={!!full && full.id === m.id} onFull={openFull}
+                    extra={m.hello ? null : m.meet && m.meet.kind ? <SendCard init={m.meet} sent={m.sent || null}
+                      onSent={(r) => { let nid = null; if (m.meet.kind === "msg") { nid = newChatId(); dispatchEvent(new CustomEvent("north:talk-send", { detail: { people: m.meet.to, text: m.meet.text, topic: m.meet.conv ? m.meet.conv.t : null, newId: nid } })); }
+                        setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, sent: r, sentTo: nid } : mm))); }}
+                      onSee={() => { if (m.meet.kind === "msg") dispatchEvent(new CustomEvent("north:open-thread", { detail: { id: m.sentTo } })); else { window.__northCalGo = { off: m.meet.due.off, k: null }; dispatchEvent(new CustomEvent("north:cal-go", { detail: { off: m.meet.due.off } })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); } }} />
+                    : m.meet ? <MeetCard init={m.meet} booked={m.booked || null} onBooked={(r) => setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, booked: r } : mm)))} onSee={(r) => { window.__northCalGo = r; dispatchEvent(new CustomEvent("north:cal-go", { detail: r })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); }} /> : m.routine ? <RoutineCard id={m.routine} /> : m.brief ? <TeamBrief b={m.brief} /> : m.card ? <HudCard m={m} M={M} wide={state === "full"} isFull={!!full && full.id === m.id} onFull={openFull}
                       onAct={(t) => { const done = t.job ? `${t.job.act || "Approved"} · ${AGENTS[m.agent].n} has it` : "On it";
                         setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, card: { ...mm.card, tray: { ...mm.card.tray, done } }, answer: mm.answer && { ...mm.answer, card: { ...mm.card, tray: { ...mm.card.tray, done } } } } : mm)));
                         if (t.job) decide(m, t.job, true); else if (t.share) toast("Shared with Heather and Caleb"); else if (t.q) send(t.q, null, true); }} /> : null}

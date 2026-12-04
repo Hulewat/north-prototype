@@ -4,11 +4,12 @@
 // The menu opens the way Claude's app does: the places first, large (Home, Ask, Work, More — More holds the rest of the
 // desktop sidebar: Agents, Meetings, Company Health, ARR movement and the Teams), then what you've pinned, then your chats.
 // On a desktop it shows inside a phone (#phone, a 393 × 852 screen like the Figma frames); on a phone it's full screen.
-import { readMeeting, MeetRise, getThis } from "./asks.jsx";
+import { readAct, MeetRise, getThis, keepTask, dueLabel } from "./asks.jsx";
+import { dropTask } from "./booked.js";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
-import { MChat, CHATS, CONV_LIST, ToastHost, ShareSheet } from "./mchat.jsx";
+import { MChat, CHATS, CONV_LIST, ToastHost, ShareSheet, sendToPeople, toast } from "./mchat.jsx";
 import { PHOTOS } from "./photos.js";
 import { MHome } from "./mhome.jsx";
 import { MWork } from "./mwork.jsx";
@@ -112,8 +113,15 @@ export function MobileApp({ framed }) {
   // say the verb, North brings the rest: a meeting asked for on any page rises as its card over the ask bar (true tells the bar
   // it was handled); anything else goes to the chat
   const [mt, setMt] = useState(null);
-  const ask = (q) => { const d = readMeeting(q, getThis()); if (d) { setMt({ d, k: Date.now() }); return true; } openIn(typeof q === "string" ? { text: q } : q); };
-  const booked = (r) => { setMt(null); pageIn("day"); setTimeout(() => dispatchEvent(new CustomEvent("north-m:see-meeting", { detail: r })), 380); };
+  // a task only you will see just happens (Undo in the toast); anything that reaches someone rises as its card first
+  const ask = (q) => { const d = readAct(q, getThis()); if (!d) { openIn(typeof q === "string" ? { text: q } : q); return; }
+    if (d.kind === "task" && d.who === "me") { const r = keepTask(d); toast(`Added to ${dueLabel(d.due).split(",")[0]}: ${d.what}`, { l: "Undo", fn: () => dropTask(r.k) }); return true; }
+    setMt({ d, k: Date.now() }); return true; };
+  // sent: a meeting or a task lands on Your Day (working where it lands); a message lands in the conversation with them
+  const booked = (r, d) => { setMt(null);
+    if (d && d.kind === "msg") { const id = sendToPeople(d.to, d.text, d.conv && d.conv.key); openIn({ id }); return; }
+    pageIn("day"); if (!d) setTimeout(() => dispatchEvent(new CustomEvent("north-m:see-meeting", { detail: r })), 380); };
+  useEffect(() => { const f = (e) => e.detail && openIn({ id: e.detail }); addEventListener("north-m:open-chat", f); return () => removeEventListener("north-m:open-chat", f); }, []);
   const onBack = hist.length ? goBack : null;
   useEffect(() => { const f = (e) => pageIn(e.detail); addEventListener("north-m:page", f); return () => removeEventListener("north-m:page", f); }, []); // a toast's "Open" (a file you added → Work)
   // the page is in the address, so widening the window to desktop lands on the same page (and back)

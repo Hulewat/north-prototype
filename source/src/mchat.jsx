@@ -4,7 +4,8 @@
 // The card is the phone's own build of the desktop chart: a grey shell (#ededed, 8px corners) holding the paper surface
 // (7px corners) inset 1px, so the surface's rounded bottom sits over the footer; the footer has the stacked inner shadows.
 // Every chart answers your thumb: press and drag to read any day or tick, let go on it and "Ask ›" hands that reading to North.
-import { readMeeting, MeetCard, getThis, titleOf, lineFor } from "./asks.jsx";
+import { readMeeting, readTask, readAct, MeetCard, SendCard, getThis, titleOf, actLine, keepTask, dueLabel } from "./asks.jsx";
+import { dropTask } from "./booked.js";
 import { dayAgenda, NOW_MIN } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { T } from "./mtune.js";
@@ -1024,7 +1025,8 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine }) 
   if (m.join) return <Join m={m} />;
   if (m.answered) return <Answered m={m} />;
   if (m.meet) return <motion.div className="nmc-north" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>
-    <p className="nmc-ans">{m.t}</p><MeetCard init={m.meet} onBooked={(r) => { m.booked = r; }} booked={m.booked || null} onSee={(r) => { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:see-meeting", { detail: r })), 380); }} /></motion.div>;
+    <p className="nmc-ans">{m.t}</p>{m.meet.kind ? <SendCard init={m.meet} sent={m.sent || null} onSent={(r) => { m.sent = r; if (m.meet.kind === "msg") m.conv = sendToPeople(m.meet.to, m.meet.text, m.meet.conv && m.meet.conv.key); }}
+      onSee={() => { if (m.meet.kind === "msg") dispatchEvent(new CustomEvent("north-m:open-chat", { detail: m.conv })); else dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); }} /> : <MeetCard init={m.meet} onBooked={(r) => { m.booked = r; }} booked={m.booked || null} onSee={(r) => { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:see-meeting", { detail: r })), 380); }} />}</motion.div>;
   if (m.build) return <BuildLine m={m} onStep={onStep} />;
   if (m.says) return <NorthSays m={m} />;
   if (m.huddle) return <Huddle m={m} />;
@@ -1105,6 +1107,11 @@ const plain = (q) => {
 // every chat this session, newest first, for the menu's Chats list; a chat is titled by its first question
 export const CHATS = { list: [], on: new Set() };
 const saveChat = (c) => { CHATS.list = [c, ...CHATS.list.filter((x) => x.id !== c.id)]; CHATS.on.forEach((f) => f()); };
+// a message North sends for you: into the conversation you already have with them, or a new one; returns its id to open
+const PN_ = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };
+export function sendToPeople(to, text, key) { const c = key && CONVS[key] ? CONVS[key]() : CHATS.list.find((x) => x.kind === "people" && x.people && x.people.length === to.length && to.every((k) => x.people.includes(PN_[k])))
+    || { id: "c" + Date.now().toString(36), title: to.map((k) => PN_[k]).join(", "), kind: "people", people: to.map((k) => PN_[k]), msgs: [] };
+  c.msgs = [...(c.msgs || []), { id: ++SEQ, me: true, t: text, seen: true }]; saveChat(c); return c.id; }
 export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   const [chat] = useState(() => (seed && seed.id && CHATS.list.find((c) => c.id === seed.id)) || (seed && seed.conv && CONVS[seed.conv] ? CONVS[seed.conv]() : null) || { id: "c" + Date.now().toString(36), title: null, msgs: [] });
   CHATS.cur = chat.id; // the conversation on screen: a page you open from here can bring you back to it
@@ -1163,8 +1170,10 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     // or this conversation; "them" is who's in it
     { const P = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };
       const ctx = about ? { k: `q:${about}`, t: about.split(" · ")[0], full: about, kind: "chart" } : chat.kind === "people" ? { k: `chat:${chat.id}`, t: chat.title, kind: "chat", people: Object.keys(P).filter((k) => (chat.people || []).includes(P[k])) } : getThis();
-      const md = readMeeting(q0, ctx);
-      if (md) { setTxt(""); const id = ++SEQ, g = md.who.some((w) => w.why); setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: titleOf(md) }, { id: id + 0.5, meet: md, t: lineFor(md) }]); return; } }
+      const md = chat.kind === "people" ? readTask(q0, ctx) || readMeeting(q0, ctx) : readAct(q0, ctx); // with people, "tell Lisa…" is a message to them
+      if (md && md.kind === "task" && md.who === "me") { setTxt(""); const r = keepTask(md), id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, says: true, t: `Added to your tasks: ${md.what}, due ${dueLabel(md.due)}.` }]);
+        toast(`Added: ${md.what}`, { l: "Undo", fn: () => dropTask(r.k) }); return; }
+      if (md) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: md.kind ? md.what || md.text : titleOf(md) }, { id: id + 0.5, meet: md, t: actLine(md) }]); return; } }
     if (chat.kind === "people" && !/\bnorth\b|^@/i.test(q0)) { setTxt(""); setMsgs((M) => [...M, { id: ++SEQ, me: true, t: q0, sent: `Sent to ${chat.people.join(" and ")}` }]); return; }
     setTxt(""); setBusy(true);
     const q = about ? `${about} · ${q0}` : q0; // routes on both; shows only what you typed
