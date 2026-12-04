@@ -1619,7 +1619,7 @@ function FullCard({ m, M, from, onClose, onAct, flat }) {
     </motion.div>
   );
 }
-export const PICK = ".hm-open, .hm-cell, .mtile, .card";
+export const PICK = ".hm-open, .hm-cell, .mtile, .card, [data-ask]";
 const AIM_IDS = new WeakMap(); let aimSeq = 0; // each chart gets its own ring
 // the chart a question was about, if it's on the page right now
 const findChart = (q) => {
@@ -1701,6 +1701,9 @@ function GlassRing({ k, r: r0, el, ang, M, onGone }) {
 const tidy = (t) => (t || "").replace(/\s+/g, " ").trim();
 // what a chart is called, its headline number, and (if the cursor is on a mark) the point under it
 export function readTarget(el, whole = false) {
+  // anything that says what it is (a table's row, month or number: data-ask, with its value in data-ask-v) is read as itself
+  const ak = el && el.closest && el.closest("[data-ask]");
+  if (ak) return { card: ak, title: ak.dataset.ask, big: ak.dataset.askV || "", point: null, id: null, lane: null };
   const card = el && el.closest(PICK); if (!card) return null;
   const titleEl = card.querySelector("h1, h2, h3, .mo-lab, [class*='-lab'], [class*='title']");
   let title = tidy(card.classList.contains("mtile") ? card.getAttribute("aria-label") : (titleEl && titleEl.textContent) || card.getAttribute("aria-label")).replace(/^Open /, "");

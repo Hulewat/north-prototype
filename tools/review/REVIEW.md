@@ -140,3 +140,5 @@ Add it here as a question, in his words, under the group it belongs to. A correc
   every breakdown it appears in; past dates aren't listed as risks; a read's claim ("the biggest") matches the list under it.
 - **Pinned headers take the page's colour.** A header that sticks while you scroll is frosted glass over the page's own colour, never a
   cream or white band of its own; anything pinned beside it (a toggle) sits ~20px off the panel's top edge, centred on its row.
+- **Tables are askable.** Every row, month and number in a table carries what it is (`data-ask`, value in `data-ask-v`): hover it
+  and it lights, K asks about exactly that. Fixing one thing never moves the layout around it (keep "In Progress" where it was).

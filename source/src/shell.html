@@ -5361,12 +5361,12 @@ html:has(.ms-wrap) .demo-land { display: none; }
 /* the fourth tile is the top card of a stack: two cards behind it show their top edges over it. Hover the stack and they fan up a
    little; click the edges and the rest open into the grid after it. Opened, they tuck away behind the card */
 .wk-stk { position: relative; display: flex; flex-direction: column; min-width: 0; }
-.wk-grid:has(> .wk-stk) { padding-top: 20px; } /* room for the stack's edges (16px, 6 more on hover) under the heading row, so they never reach the view toggle */
+
 .wk-stk > .wk-tile { position: relative; z-index: 1; }
 .wk-stk-b { position: absolute; left: 0; right: 0; top: -16px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 0; }
-.wk-stk-b i { position: absolute; top: 9px; left: 9px; right: 9px; height: 26px; border-radius: 8.74px 8.74px 0 0; background: #e6e3df; transition: translate .3s cubic-bezier(.22,1,.36,1), background-color .25s; }
-.wk-stk-b i:first-child { top: 2px; left: 18px; right: 18px; background: #eeebe8; }
-.wk-stk:not(.is-open):hover .wk-stk-b i { translate: 0 -3px; } .wk-stk:not(.is-open):hover .wk-stk-b i:first-child { translate: 0 -6px; }
+.wk-stk-b i { position: absolute; top: 12px; left: 9px; right: 9px; height: 26px; border-radius: 8.74px 8.74px 0 0; background: #e6e3df; transition: translate .3s cubic-bezier(.22,1,.36,1), background-color .25s; }
+.wk-stk-b i:first-child { top: 8px; left: 18px; right: 18px; background: #eeebe8; } /* peeks 8px and 4px: the grid stays where it was and the edges stop short of the view toggle (10px above the tiles) */
+.wk-stk:not(.is-open):hover .wk-stk-b i { translate: 0 -2px; } .wk-stk:not(.is-open):hover .wk-stk-b i:first-child { translate: 0 0; }
 .wk-stk-b:hover i { background: #dcd9d5; } .wk-stk-b:hover i:first-child { background: #e6e3df; }
 .wk-stk.is-open .wk-stk-b { pointer-events: none; }
 .wk-r.wk-more.is-grid { margin-top: 20px; } /* under the tiles: the same gap the rows keep, so the line never sits on a title */

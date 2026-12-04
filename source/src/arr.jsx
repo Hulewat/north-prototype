@@ -61,8 +61,8 @@ function Table({ d, M, n0 }) {
     const cell = e.target.closest("td, th"); if (!cell || !tbl.current.contains(cell)) return;
     const W = wrap.current.getBoundingClientRect(); px.current = e.clientX - W.left + wrap.current.scrollLeft;
     const rk = cell.closest("tr")?.dataset.k, c = cell.dataset.c;
-    const next = cell.matches('th[scope="row"]') && rk ? { kind: "row", k: rk } : c != null ? { kind: "col", c: +c } : null;
-    setOn((p) => (p && next && p.kind === next.kind && p.k === next.k && p.c === next.c ? p : next));
+    const next = cell.matches('th[scope="row"]') && rk ? { kind: "row", k: rk } : c != null ? { kind: "col", c: +c, rk: cell.tagName === "TD" ? rk : null } : null;
+    setOn((p) => (p && next && p.kind === next.kind && p.k === next.k && p.c === next.c && p.rk === next.rk ? p : next));
   };
   // where the pill goes, in the scroll box's own coordinates (so it scrolls with the table)
   useLayoutEffect(() => {
@@ -83,9 +83,15 @@ function Table({ d, M, n0 }) {
       {plan.length > 1 && <path d={dd(plan)} fill="none" stroke={C.navy} strokeOpacity=".4" strokeWidth="1" strokeDasharray="1 2.5" strokeLinecap="round" />}
       {hc != null && d[r.k][hc] != null && <circle cx={Xs(hc)} cy={Ys(r.neg ? -Math.abs(d[r.k][hc]) : d[r.k][hc])} r="2" fill={C.navy} />}</svg>; };
   let n = n0;
-  const row = (r) => <tr key={r.k} data-k={r.k} style={{ "--i": n++ }} className={`am-in${r.in ? " is-in" : ""}${r.total ? " is-total" : ""}${r.neg ? " is-neg" : ""}${hr === r.k ? " is-hr" : ""}`}>
-    <th scope="row"><span>{r.l}</span><small>{r.u === "%" ? "%" : r.u === "K" ? "$K" : "$M"}</small></th>
-    {d[r.k].map((v, c) => <td key={c} data-c={c} className={cellCls(c)}>{fmt(r.u, v, r.neg)}</td>)}<td className="am-trend">{spark(r)}</td></tr>;
+  // what K asks about is what's lit: a row (its name), a month (its heading), or one number (that line in that month). Each carries
+  // its own words for North's context chip, so the question starts already knowing what you were looking at
+  const unit = (r) => (r.u === "%" ? "%" : r.u === "K" ? "$K" : "$M");
+  const live = cols.findIndex((c) => c.g === "live"), at = live >= 0 ? live : cols.length - 1;
+  const row = (r) => <tr key={r.k} data-k={r.k} style={{ "--i": n++ }} className={`am-in${r.in ? " is-in" : ""}${r.total ? " is-total" : ""}${r.neg ? " is-neg" : ""}${hr === r.k ? " is-hr" : ""}`}
+      data-ask={`${r.l}, ${d.year}`} data-ask-v={`${cols[at].l} ${fmt(r.u, d[r.k][at], r.neg)} ${unit(r)}`}>
+    <th scope="row"><span>{r.l}</span><small>{unit(r)}</small></th>
+    {d[r.k].map((v, c) => <td key={c} data-c={c} className={cellCls(c)} data-ask={`${r.l}, ${cols[c].l} ${d.year}`} data-ask-v={`${fmt(r.u, v, r.neg)} ${unit(r)}`}>{fmt(r.u, v, r.neg)}</td>)}<td className="am-trend">{spark(r)}</td></tr>;
+  const colAsk = (i) => { const e = d.end?.[i], nn = d.net?.[i]; return [`${cols[i].l} ${d.year}`, [e != null && `Ending ARR ${fmt("M", e)}`, nn != null && `net new ${fmt("M", nn)}`].filter(Boolean).join(" · ")]; };
   return (
     <div className="am-tbl-wrap" ref={wrap} onPointerOver={over} onPointerLeave={() => setOn(null)}>
       <div className="am-bands" aria-hidden="true">
@@ -93,7 +99,7 @@ function Table({ d, M, n0 }) {
       </div>
       <table className="am-tbl" ref={tbl}>
         <thead>
-          <tr className="am-in" style={{ "--i": n++ }}><th scope="col"><span className="sr-only">{d.year}</span></th>{cols.map((c, i) => <th key={c.k} data-c={i} scope="col" className={cellCls(i)}>{c.l}</th>)}<th scope="col" className="am-trend">Trend</th></tr>
+          <tr className="am-in" style={{ "--i": n++ }}><th scope="col"><span className="sr-only">{d.year}</span></th>{cols.map((c, i) => { const [a, v] = colAsk(i); return <th key={c.k} data-c={i} scope="col" className={cellCls(i)} data-ask={a} data-ask-v={v}>{c.l}</th>; })}<th scope="col" className="am-trend">Trend</th></tr>
         </thead>
         <tbody>{ROWS.map(row)}</tbody>
         {more.length > 0 && <tbody className="am-more"><tr className="am-sec am-in" style={{ "--i": n++ }}><th colSpan={cols.length + 2}>{more.some((r) => r.k === "felix") ? "Felix and Retention" : "Retention"}</th></tr>{more.map(row)}</tbody>}
