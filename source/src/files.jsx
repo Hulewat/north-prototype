@@ -782,7 +782,8 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
   const ins = (r) => `inset(${Math.max(0, r.top - to.top)}px ${Math.max(0, to.left + to.width - r.left - r.width)}px ${Math.max(0, to.top + to.height - r.top - r.height)}px ${Math.max(0, r.left - to.left)}px round ${r === to ? 16 : 10}px)`;
   const pageMotion = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16, "--fm-rgap": `${Math.max(0, W - (to.left + to.width))}px` }, initial: { clipPath: ins(start) }, animate: { clipPath: ins(to) },
     exit: { clipPath: ins(start), opacity: 0, transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.34, duration: 0.06 } } }, transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1] },
-    onAnimationComplete: () => document.documentElement.classList.add("fm-paged") };
+    // only once it has finished opening: the close animation completes too, and hiding the page under it then flashed it out for a frame
+    onAnimationComplete: (d) => { if (d && d.clipPath === ins(to)) document.documentElement.classList.add("fm-paged"); } };
   const doc = FILE_OF(f.k);
   return (
     <>
