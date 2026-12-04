@@ -7961,6 +7961,17 @@ button.mmt-row:active { opacity: .6; }
 .mdv-f .sd-fit { border: 0 !important; border-radius: 8px; }
 .mdv-n { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--grey); font-variant-numeric: tabular-nums; }
 .mdv-s.is-pending .mdv-f { opacity: .55; }
+.mdv-f { display: block; width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* presenting: a dark stage, the slide as large as the screen allows, × top left, the count under it */
+.mpres { position: fixed; inset: 0; z-index: 4000; display: grid; place-items: center; }
+.mpres-stage { width: 100%; height: 100%; display: grid; place-items: center; padding: 0 16px; box-sizing: border-box; }
+.mpres-s { width: min(100%, calc((100vh - 140px) * 16 / 9)); border-radius: 6px; overflow: hidden; }
+.mpres-s .sd-fit { border: 0 !important; border-radius: 6px; }
+@media (orientation: landscape) { .mpres-stage { padding: 0; } .mpres-s { width: min(100vw, calc(100vh * 16 / 9)); border-radius: 0; } .mpres-n { display: none; } }
+.mpres-ui { position: absolute; inset: 0; pointer-events: none; }
+.mpres-x { pointer-events: auto; position: absolute; left: 22px; top: calc(env(safe-area-inset-top, 0px) + 15px); width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%;
+  background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); cursor: pointer; }
+.mpres-n { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); text-align: center; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.72); font-variant-numeric: tabular-nums; }
 .mgrow .mneed-go { margin-bottom: 10px; }
 .mjobp-mark { cursor: default; display: grid !important; }
 .mjobp-mark > .wk-task { display: grid !important; place-items: center; width: 100%; height: 100%; }

@@ -331,8 +331,36 @@ export function DeckView({ deck, at, setAt, rev = {} }) {
 // it will be. No presenter stage and no strip of thumbnails too small to read
 const UNDRAFTED = /not drafted|drafting this|waiting on/i;
 export function DeckStream({ deck }) {
-  return <ol className="mdv">{deck.slides.map((x, i) => <li key={x.k} className={`mdv-s${UNDRAFTED.test(x.sub || "") ? " is-pending" : ""}`}>
-    <div className="mdv-f"><Fit><Slide s={x} fk={deck.k} /></Fit></div><span className="mdv-n">{i + 1}</span></li>)}</ol>;
+  const [pres, setPres] = useState(null); // the slide being presented, or null
+  useEffect(() => { const h = (e) => { if (e.detail.k === deck.k) setPres(e.detail.at || 0); }; addEventListener("north:present", h); return () => removeEventListener("north:present", h); }, [deck.k]);
+  return <>
+    <ol className="mdv">{deck.slides.map((x, i) => <li key={x.k} className={`mdv-s${UNDRAFTED.test(x.sub || "") ? " is-pending" : ""}`}>
+      <motion.button type="button" layoutId={`pres-${deck.k}-${x.k}`} className="mdv-f" aria-label={`Present from slide ${i + 1}`} onClick={() => setPres(i)}
+        style={{ visibility: pres === i ? "hidden" : "visible" }} transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}><Fit><Slide s={x} fk={deck.k} /></Fit></motion.button>
+      <span className="mdv-n">{i + 1}</span></li>)}</ol>
+    {createPortal(<AnimatePresence>{pres != null && <Present key="pres" deck={deck} at={pres} setAt={setPres} onClose={() => setPres(null)} />}</AnimatePresence>, document.body)}
+  </>;
+}
+// presenting, on the phone: the slide grows out of the one you tapped onto a dark stage, as large as the screen allows (turn the
+// phone and it fills it). Swipe for the next or the last; the count sits under it; × folds it back into its place in the stream
+function Present({ deck, at, setAt, onClose }) {
+  const n = deck.slides.length, x = deck.slides[at], [dir, setDir] = useState(0);
+  const go = (d) => { const i = at + d; if (i < 0 || i >= n) return; setDir(d); setAt(i); };
+  useEffect(() => { const k = (e) => { if (e.key === "Escape") onClose(); if (e.key === "ArrowRight") go(1); if (e.key === "ArrowLeft") go(-1); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
+  // the stream follows along under it, so closing folds into the slide you were on
+  useEffect(() => { const el = document.querySelectorAll(".mdv-s")[at]; el && el.scrollIntoView({ block: "center" }); }, [at]);
+  return (
+    <motion.div className="mpres" role="dialog" aria-label={`${deck.t}, presenting`} initial={{ backgroundColor: "rgba(9,18,28,0)" }} animate={{ backgroundColor: "rgba(9,18,28,1)" }} exit={{ backgroundColor: "rgba(9,18,28,0)", transition: { duration: 0.3, delay: 0.1 } }} transition={{ duration: 0.3 }}>
+      <motion.div className="mpres-stage" drag="x" dragDirectionLock dragSnapToOrigin dragElastic={0.2} dragConstraints={{ left: 0, right: 0 }} style={{ touchAction: "pan-y" }}
+        onDragEnd={(_, i) => { if (i.offset.x < -60 || i.velocity.x < -400) go(1); else if (i.offset.x > 60 || i.velocity.x > 400) go(-1); }}>
+        <motion.div key={x.k} layoutId={`pres-${deck.k}-${x.k}`} className="mpres-s" initial={dir ? { opacity: 0, x: dir * 40 } : false} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}>
+          <Fit><Slide s={x} fk={deck.k} /></Fit></motion.div>
+      </motion.div>
+      <motion.div className="mpres-ui" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.3, duration: 0.25 } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+        <button type="button" className="mpres-x" aria-label="Stop presenting" onClick={onClose}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg></button>
+        <span className="mpres-n">{at + 1} of {n}</span>
+      </motion.div>
+    </motion.div>);
 }
 export function DocView({ doc }) {
   const room = doc.deal && ROOMS[doc.deal];
@@ -385,6 +413,7 @@ function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, 
         {/* an account says who they are in one line under its name */}
         {f.room && ROOMS[f.room] && (() => { const d = ROOMS[f.room].deal; return <p className="fm-sub">${d.arr}K · {d.agents} agents in {d.city} · {d.champ[0]}, {d.champ[1]}</p>; })()}</div>
       <div className="fm-act">
+        {phone && f.n > 0 && <button type="button" className="ibtn fx-i fm-play" aria-label="Present" onClick={() => dispatchEvent(new CustomEvent("north:present", { detail: { k: f.k, at: 0 } }))}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 3.4v9.2a.6.6 0 0 0 .9.5l7.3-4.6a.6.6 0 0 0 0-1L6.1 2.9a.6.6 0 0 0-.9.5Z" fill="var(--navy)" /></svg></button>}
         {onComment && <button type="button" className="ibtn fx-i" aria-label="Comment" title="Comment (C)" onClick={onComment}>{I("M2.5 3.5h9v6h-5l-2.5 2v-2h-1.5z")}</button>}
         <button type="button" className="ibtn fx-i" aria-label={full ? "Exit full view" : "Full view"} title={full ? "Exit full view (F)" : "Full view (F)"} onClick={() => setFull(!full)}>{I(full ? SHRINK : EXPAND)}</button>
         {side ? <button type="button" className="ibtn fx-i" aria-label="Collapse panel" title="Collapse (Esc)" onClick={onClose}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--navy)" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1.75" y="2.25" width="10.5" height="9.5" rx="2" /><path d="M6.5 2.5v9M8.75 5.5 10.25 7l-1.5 1.5" /></svg></button>
