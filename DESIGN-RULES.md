@@ -79,6 +79,16 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - **Nothing you tap or type is thin.** On the phone every control (tabs, menu rows, links like Cancel and See more, the date menu) and the ask bar (what you type and its placeholder) is at least medium (500). Checked with a script that lists any control under 500.
 - **Phone words.** Say Tap, not Click. Never tell a phone user to press Esc; give a Cancel they can tap.
 
+## Say the verb, North brings the rest (every action, every screen, every conversation)
+- Anything you ask North to do (a meeting, a task, a message, a share, a reminder) fills its own gaps from context: what's on
+  screen or what the conversation is about ("this"), who's in the thread or owns the thing, deadlines tied to it, your calendar.
+- It asks only what it truly can't guess: one question, inline, with suggestions to tap. Never a form.
+- Anything that reaches other people (invites, messages, shares) shows a preview first: one card, the same everywhere, each
+  guess tappable to change, each person with why they're there. Enter / "Book it" / "Send it" does it.
+- Anything that only touches you (a task for yourself, a reminder) just happens, with Undo in the toast.
+- Then the work is visible where it lands: pencilled in on the tray's grey, the agent's working mark, the step lit up in action
+  tense, filling in when done. No toast-and-vanish for work that takes time.
+
 ## Overrides
 None.
 
