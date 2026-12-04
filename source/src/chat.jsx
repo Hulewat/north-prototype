@@ -2192,6 +2192,9 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   const ctxMode = () => (stRef.current === "float" ? "float" : "dock"); // asking about something: keep it in view
 
   const toast = (t) => { setToast(t); clearTimeout(toast.t); toast.t = setTimeout(() => setToast(null), 2200); };
+  // it goes by itself; a hover holds it while you read, the × (or Esc) puts it away now
+  const toastOff = () => { clearTimeout(toast.t); setToast(null); }, toastHold = () => clearTimeout(toast.t), toastGo = () => { clearTimeout(toast.t); toast.t = setTimeout(() => setToast(null), 1400); };
+  useEffect(() => { if (!toastMsg) return; const k = (e) => { if (e.key === "Escape" && !document.querySelector(".wk-need, .mtc")) toastOff(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [toastMsg]);
   useEffect(() => { const f = (e) => e.detail && toast(e.detail); addEventListener("north:toast", f); return () => removeEventListener("north:toast", f); }, []); // any page can say what just happened
   // the field grows to fit what's written, like Claude's
   const fitInput = () => { const el = inputRef.current; if (!el || el.tagName !== "TEXTAREA") return; el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, 196)}px`; el.style.overflowY = el.scrollHeight > 196 ? "auto" : "hidden"; };
@@ -3882,7 +3885,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
             <AnimatePresence>{isNew && state === "full" && texOn && <motion.div key="tex" className="nw-tex" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}><HomeWork scope=".chat-shell" keep={[".chat-new-h", ".chat-input", ".cm-r", ".cm-k"]} dials="Chat · new chat texture" calm pools={false} onAsk={(q) => send(q, null)} /></motion.div>}</AnimatePresence>
             {state === "float" && ["n", "e", "s", "w", "ne", "nw", "se", "sw"].map((ed) => <div key={ed} className={`chat-fr is-${ed}`} onPointerDown={startFloatResize(ed)} onDoubleClick={() => { floatBox.current = null; place("float", false); }} title="Drag to resize · double-click to reset" />)}
             {state === "dock" && <div className="chat-resize" onPointerDown={startResize} onDoubleClick={() => { setDockW(M.chat.dockW); animate(Wd, M.chat.dockW, toMotion(M.chat.open)); }} title="Drag to resize · double-click to reset" />}
-            <AnimatePresence>{toastMsg && <motion.div key={toastMsg} className="chat-toast" initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={toMotion(M.chat.swap)}>✓ {toastMsg}</motion.div>}</AnimatePresence>
+            <AnimatePresence>{toastMsg && <motion.div key={toastMsg} className="chat-toast" onMouseEnter={toastHold} onMouseLeave={toastGo} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={toMotion(M.chat.swap)}><span>✓ {toastMsg}</span><button type="button" className="chat-toast-x" aria-label="Dismiss" title="Dismiss (Esc)" onClick={toastOff}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button></motion.div>}</AnimatePresence>
           </motion.section>
         )}
       </AnimatePresence>
@@ -3928,7 +3931,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         setJobModal({ ids, i, from, k: Date.now() }); }} onClose={() => endNote(true)} onAway={() => endNote(false)}
         onHold={() => { clearTimeout(noteT.current); setJobNote((n) => (n && !n.opened ? { ...n, opened: true } : n)); }} onLetGo={() => { noteT.current = setTimeout(() => endNote(false), jobNote && jobNote.hover ? 500 : 2500); }} />}</AnimatePresence>
       {/* a confirmation for something done from the bubble after it stepped aside (a pin by name) */}
-      <AnimatePresence>{toastMsg && !showing && <motion.div key={"p" + toastMsg} className="chat-toast is-page" initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={toMotion(M.chat.swap)}>✓ {toastMsg}</motion.div>}</AnimatePresence>
+      <AnimatePresence>{toastMsg && !showing && <motion.div key={"p" + toastMsg} className="chat-toast is-page" onMouseEnter={toastHold} onMouseLeave={toastGo} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={toMotion(M.chat.swap)}><span>✓ {toastMsg}</span><button type="button" className="chat-toast-x" aria-label="Dismiss" title="Dismiss (Esc)" onClick={toastOff}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button></motion.div>}</AnimatePresence>
       {/* Watching, from the sidebar: same list, beside the row, on any page */}
       <AnimatePresence>
         {watchFly && <WatchList key="wlf" fly={watchFly} info={watchInfo} M={M} unread={unread} detail={watchDetail} onToggle={toggleWatch} onClose={() => setWatchFly(null)}
