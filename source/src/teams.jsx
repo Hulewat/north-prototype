@@ -585,7 +585,7 @@ function Contact({ n, role, last, note, champ, me, onLog, ag, d }) {
     <div className="tm-hr is-static"><span className="tm-ini" style={{ width: 28, height: 28 }}>{n.replace(/^Their /, "")[0].toUpperCase()}</span>
       <span className="tm-rw"><b>{n}</b><span>{role} · <i className={/^No /.test(last) && !done ? "is-hot" : ""}>{done || last}</i></span></span>
       {c && <span className="dp-ct-a">
-        <button type="button" className={open ? "is-on" : ""} onClick={draft}><AgentMark id={ag} size={16} />Draft email</button>
+        <button type="button" className={open ? "is-on" : ""} onClick={draft}>Draft email</button>
         <a className="dp-call" href={`tel:${c[1].replace(/\D/g, "")}`} onClick={() => { setDone("Called today"); onLog(`Call with ${first}`); }}>Call<span className="dp-num">{c[1]}<button type="button" className="dp-cp" aria-label="Copy number" onClick={copy}>{cp ? "Copied" : "Copy"}</button></span></a>
       </span>}</div>
     <AnimatePresence initial={false}>{open && <motion.div key="e" className="dp-ct-b ar-draft" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: EASE }}>
