@@ -5,7 +5,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { CoverArt, hasCoverArt } from "./covers.jsx";
 import { GaugeGrid, gaugesIn, gaugeOf } from "./gauge.jsx";
-import { PlayPage } from "./teams.jsx";
+import { PlayPage, ViewPage } from "./teams.jsx";
 import { motion, AnimatePresence, useIsPresent } from "motion/react";
 import { createPortal } from "react-dom";
 import { DEALS, OCT, sumK, GOAL, THREATS, STAGES } from "./deals.js";
@@ -427,6 +427,8 @@ export const openFile = (k) => { window.__northOpenFile = k; dispatchEvent(new C
 // a file opens where you are: inside a conversation it slides in beside it and pushes the talk to the left (the host is the
 // nearest [data-dochost]); anywhere else it grows from its card into the middle of the screen. Either one can go full view.
 // a piece of work still being made opens the same way a file does: a page you go into, its steps on the left, the work on the right
+// a breakdown you go into from a team page (an onboarding step, a channel, a week): the same page, its rows and numbers
+export const showView = (v, el) => { const r = el && el.getBoundingClientRect(); dispatchEvent(new CustomEvent("north:file", { detail: { view: v, page: true, from: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null } })); };
 export const showJob = (c, el) => { const r = el && el.getBoundingClientRect(); dispatchEvent(new CustomEvent("north:file", { detail: { job: c, page: true, from: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null } })); };
 export const showFile = (k, el, opt = {}) => { const r = el && el.getBoundingClientRect(); dispatchEvent(new CustomEvent("north:file", { detail: { k, min: opt.min, ask: opt.ask || null, full: !!opt.full, page: !!opt.page, at: opt.at || 0, host: opt.host || (el && el.closest("[data-dochost]")), from: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null } })); };
 // a paper surface sitting in a tray (the Practice card): what it is on the paper, where it stands on the tray below
@@ -753,7 +755,7 @@ function AskOk({ ask, k, onClose }) {
     <button type="button" className="fm-ok-go" onClick={ok}>{ask.l}</button><button type="button" className="fm-ok-later" onClick={() => { dispatchEvent(new CustomEvent("north:file-later", { detail: { k } })); onClose(); }}>Not now</button></motion.div>;
 }
 // page: it takes over the page itself (the main panel, beside the sidebar), as a page you went into, not a window over everything
-export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask, page, job, play, at0 = 0 }) {
+export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask, page, job, play, view, at0 = 0 }) {
   // closing a page that took over: the sidebar unfolds at the very moment the page folds back into its row (one move, not a
   // close, then a slide, then the sidebar)
   const railed = useRef(false), unrail = () => { if (!railed.current) return; railed.current = false; const r = document.documentElement.classList; r.add("side-anim"); r.remove("is-rail"); setTimeout(() => r.remove("side-anim"), 640); };
@@ -789,10 +791,10 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
       <motion.div className={`fm${mr && !full ? " is-page" : ""}`} role="dialog" aria-label={f.t} {...(mr && !full ? pageMotion : { initial: { ...start, borderRadius: 14 }, animate: { ...to, borderRadius: 16 } })} {...(mr && !full ? {} : { exit: { ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } })}> {/* a page moves with the sidebar: the same .4s on the same curve */}
         {/* laid out at its full size from the first frame, so the box uncovers it as it grows (no empty card, no reflow) */}
         <motion.div className="fm-in" style={{ width: to.width, height: to.height }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08, delay: 0.28 } }}>
-          <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} noFull={!!(job || play)} onComment={job || play ? null : () => setCm(cm ? null : { pick: true })} />
+          <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} noFull={!!(job || play || view)} onComment={job || play || view ? null : () => setCm(cm ? null : { pick: true })} />
           {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
           {ask && !(mr && !full) && <AskOk ask={ask} k={f.k} onClose={onClose} />}
-          {play ? <div className="fm-b fm-b-need"><PlayPage p={play} /></div> : job ? <div className="fm-b fm-b-need"><JobPage c={job} /></div> : ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
+          {view ? <div className="fm-b fm-b-need"><ViewPage v={view} /></div> : play ? <div className="fm-b fm-b-need"><PlayPage p={play} /></div> : job ? <div className="fm-b fm-b-need"><JobPage c={job} /></div> : ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
         </motion.div>
       </motion.div>
     </>
@@ -808,6 +810,7 @@ export function FileHost({ names }) {
   const back = () => setO((c) => { if (!c || !c.back) return c; const f = FILE_OF(c.back); return { ...c, f: { ...f, n: f.slides ? f.slides.length : null }, back: null }; });
   useEffect(() => { const h = (e) => { const c = e.detail.job;
       if (c) { setO({ f: { k: c.k, t: c.t, by: c.face, kind: "Task" }, job: c, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
+      const vw = e.detail.view; if (vw) { setO({ f: { k: `view-${vw.id}`, t: vw.t, by: "north", kind: vw.kind || "Breakdown" }, view: vw, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
       const pl = e.detail.play; if (pl) { setO({ f: { k: `play-${pl.id}`, t: `Practice with ${pl.champ[0]}`, by: "north", kind: "Role-play" }, play: pl, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
       const f = FILE_OF(e.detail.k); if (!f) return; const host = e.detail.host || null;
       setO((c) => { const same = c && host && c.host === host;
@@ -820,6 +823,6 @@ export function FileHost({ names }) {
   if (typeof document === "undefined") return null;
   return <>
     <AnimatePresence>{o && o.host && <SideDoc key={o.t} f={o.f} from={o.from} host={o.host} full0={o.full} min={o.min} by={names(o.f.by)} onClose={close} back={o.back} onBack={back} />}</AnimatePresence>
-    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} job={o.job} play={o.play} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => setO(null)} />}</AnimatePresence>, document.body)}
+    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} job={o.job} play={o.play} view={o.view} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => setO(null)} />}</AnimatePresence>, document.body)}
   </>;
 }

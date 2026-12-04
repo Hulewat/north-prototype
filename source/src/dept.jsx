@@ -16,6 +16,7 @@ import { FILES, showFile, showJob, Preview, SlideThumb } from "./files.jsx";
 import { TeamOwn, TeamRead, TeamGoals, MarketingScore } from "./teams.jsx";
 import { getWho } from "./seat.js";
 import { ROSTER } from "./team-roster.js";
+import { Dd } from "./meetings.jsx";
 const andList = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
 const REDUCED = prefersReduced();
@@ -228,51 +229,22 @@ function DeptHere({ D, rows }) {
   if (!here.length) return null;
   return <div className="dh-here"><Stack ids={here} size={26} face={(k, s) => <Face k={k} size={s} />} /><span>{here.map(nmOf).join(", ")}</span></div>;
 }
-// the team, on the title's line: its leads' faces and the agents working its numbers, then everyone else as a count. Hover a face
-// for who it is; click it to message them. The count opens the whole team as a menu (a team of 34 can't be a row of faces): search,
-// the agents on it now, then every person with their role. Picking anyone starts a conversation with them (the chat's float, @ them)
+// the team, on the title's line: Meetings' "who was there" menu. Its leads' faces open it; inside, the agents on it now and every
+// person on the team with their role (a team of 35 scrolls). Picking anyone starts a conversation with them (the chat's float, @ them)
 const ini = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+const Av20 = ({ k, n }) => (AGENTS[k] ? <AgentMark id={k} size={20} /> : PHOTOS[k] ? <span className="dh-ph" style={{ width: 20, height: 20, backgroundImage: `url(${PHOTOS[k]})` }} /> : <span className="tf-ini">{ini(n)}</span>);
 function TeamFaces({ D, rows, dept }) {
   useTick(1500);
-  const [hv, setHv] = useState(null), [open, setOpen] = useState(false), [q, setQ] = useState(""), [mh, setMh] = useState(null), at = useRef({ x: 0, w: 280 }), box = useRef(null);
   const R = ROSTER[dept] || { leads: (D.people || []).map((k) => [k, ""]), rest: [] };
   const agents = [...new Set(jobsOf(D, rows).filter((j) => j.st === "run").map((j) => j.ag))].filter((k) => AGENTS[k]);
-  const faces = [...R.leads.map(([k]) => k).filter((k) => PHOTOS[k]), ...agents];
-  const everyone = [...R.leads.map(([k, role]) => ({ k, n: nmOf(k), role })), ...R.rest.map((p, i) => ({ k: `r${i}`, n: p.n, role: p.role }))];
-  useEffect(() => { if (!open) return; const off = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); }, esc = (e) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("pointerdown", off); document.addEventListener("keydown", esc); return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", esc); }; }, [open]);
-  const chat = (name) => { setHv(null); setOpen(false); dispatchEvent(new CustomEvent("north:compose", { detail: { text: `@${name.split(" ")[0]} `, topic: dept, mode: "float" } })); };
-  const roleOf = (k) => (R.leads.find(([x]) => x === k) || [])[1] || (AGENTS[k] && AGENTS[k].role) || "";
-  const s = q.trim().toLowerCase(), shown = s ? everyone.filter((p) => `${p.n} ${p.role}`.toLowerCase().includes(s)) : everyone;
-  const opt = (key, face, name, role) => (
-    <button key={key} type="button" className="acct-o tf-o" onClick={() => chat(name)}
-      onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setMh(key); }} onPointerLeave={() => setMh((h) => (h === key ? null : h))}>
-      <AnimatePresence>{mh === key && <RowHover key="h" o={at.current} t={{ type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }} />}</AnimatePresence>
-      <span className="tf-av">{face}</span><span className="tf-who"><b>{name}</b><small>{role}</small></span><em className="tf-msg">Message</em>
-    </button>);
+  const faces = R.leads.map(([k]) => k).filter((k) => PHOTOS[k]);
+  const everyone = [...agents.map((k) => ({ k, n: nmOf(k), role: `${AGENTS[k].role} · working on it now` })), ...R.leads.map(([k, role]) => ({ k, n: nmOf(k), role })), ...R.rest.map((p, i) => ({ k: `r${i}`, n: p.n, role: p.role }))];
+  if (!everyone.length) return null;
+  const chat = (close, name) => { close(); dispatchEvent(new CustomEvent("north:compose", { detail: { text: `@${name.split(" ")[0]} `, topic: dept, mode: "float" } })); };
   return (
-    <div className="tf-wrap" ref={box}>
-      <div className={`tf${hv ? " is-open" : ""}`} onPointerLeave={() => setHv(null)}>
-        {faces.map((k, i) => (
-          <button key={k} type="button" className={`tf-f${hv === k ? " is-on" : ""}`} style={{ zIndex: hv === k ? 9 : faces.length - i }} aria-label={`Message ${nmOf(k)}, ${roleOf(k)}`}
-            onPointerEnter={() => setHv(k)} onFocus={() => setHv(k)} onBlur={() => setHv(null)} onClick={() => chat(nmOf(k))}>
-            <Face k={k} size={32} />
-            <AnimatePresence>{hv === k && <motion.span key="f" className="tf-flag" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
-              transition={{ type: "spring", stiffness: 520, damping: 44 }}><b>{nmOf(k)}</b>{roleOf(k) ? ` · ${roleOf(k)}` : ""}<em>Message</em></motion.span>}</AnimatePresence>
-          </button>
-        ))}
-        {everyone.length > 0 && <button type="button" className={`tf-n${open ? " is-on" : ""}`} onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}>{everyone.length} people</button>}
-      </div>
-      <AnimatePresence>{open && (
-        <motion.div className="acct-m tf-menu" role="menu" initial={{ opacity: 0, scaleY: 0.94, y: -6 }} animate={{ opacity: 1, scaleY: 1, y: 0 }} exit={{ opacity: 0, scaleY: 0.97, y: -4, transition: { duration: 0.14 } }} transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}>
-          {everyone.length > 8 && <input className="tf-q" autoFocus placeholder={`Find someone on ${dept}`} value={q} onChange={(e) => setQ(e.target.value)} />}
-          <div className="tf-list">
-            {!s && agents.length > 0 && <><small className="acct-m-h">Agents on it now</small>{agents.map((k) => opt(k, <Face k={k} size={28} />, nmOf(k), roleOf(k)))}</>}
-            {!s && agents.length > 0 && <small className="acct-m-h">People · {everyone.length}</small>}
-            {shown.map((p) => opt(p.k, PHOTOS[p.k] ? <span className="avatar" style={{ background: `center/cover url(${PHOTOS[p.k]})` }} /> : <span className="avatar">{ini(p.n)}</span>, p.n, p.role))}
-            {s && !shown.length && <p className="tf-none">No one on {dept} matches “{q}”</p>}
-          </div>
-        </motion.div>)}</AnimatePresence>
+    <div className="mg-rc-acts tf-dd">
+      <Dd cls=" is-who" right long={everyone.length > 8} label={<span className="mg-faces" aria-label={`${everyone.length} on ${dept}`}>{(faces.length ? faces : everyone.slice(0, 3).map((p) => p.k)).map((k, i) => <span key={k} style={{ zIndex: 10 - i }}><Av20 k={k} n={nmOf(k)} /></span>)}</span>}
+        menu={(close) => everyone.map((p) => <button key={p.k} type="button" className="mg-dd-r" onClick={() => chat(close, p.n)} title={`Chat with ${p.n}`}><Av20 k={p.k} n={p.n} /><span>{p.n}</span><em>{p.role}</em></button>)} />
     </div>
   );
 }
