@@ -7,7 +7,8 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { C } from "./lib.js";
 import { showFile, Preview, SlideThumb, FILE_OF } from "./files.jsx";
-import { DEALS, STAGES } from "./deals.js";
+import { DEALS, STAGES, THREATS, OCT, GOAL } from "./deals.js";
+import { NorthLogo } from "./marks.jsx";
 import { AgentMark, AGENTS, RowHover } from "./agents.jsx";
 import { PHOTOS } from "./photos.js";
 import { PEOPLE } from "./team-talk.js";
@@ -192,7 +193,7 @@ function Stacks({ cols, kinds, today, flagOf, onPick, axis, H = 150, todayLab = 
       </svg>
       <div className="tm-axis">{axis.map(([i, t]) => <span key={i} style={{ left: xOf(i) }}>{t}</span>)}</div>
     </div>
-    <ul className="cc-legend tm-legend" onPointerLeave={() => setKh(null)}>{kinds.map((k, i) => <li key={k.k} className={kh && kh !== k.k ? "is-dim" : ""} onPointerEnter={() => setKh(k.k)}><i className="grain" style={{ background: k.col }} /><b>{totals[i]}</b><u /><span>{k.l}</span></li>)}</ul>
+    {kinds.length > 1 && <ul className="cc-legend tm-legend" onPointerLeave={() => setKh(null)}>{kinds.map((k, i) => <li key={k.k} className={kh && kh !== k.k ? "is-dim" : ""} onPointerEnter={() => setKh(k.k)}><i className="grain" style={{ background: k.col }} /><b>{totals[i]}</b><u /><span>{k.l}</span></li>)}</ul>}
   </>);
 }
 
@@ -219,8 +220,7 @@ function Channels() {
   const [hov, setHov] = useState(null), max = Math.max(...CH.map((c) => c.sch)), sched = CH.reduce((a, c) => a + c.sch, 0), h = hov != null ? CH[hov] : null;
   return (
     <section className="dh-s tm-onb">
-      <h2 className="dh-sec">Q4 demos by channel · {sched} scheduled</h2>
-      <p className="tm-lead">Events made a quarter of the demos and almost half the revenue, nearly all in October. Inbound fell from 154 demos in October to 56 in November without them.</p>
+      <h2 className="dh-sec">By channel · {sched} demos this quarter</h2>
       <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{CH.map((c, r) => { const k = Math.max(1, Math.round((c.sch / max) * 14)), cols = chCols(r);
         return <div key={c.l} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={() => ask(`About ${c.l} this quarter: `)}>
           <span>{c.l}</span>
@@ -252,7 +252,7 @@ const RDAYS = Array.from({ length: QDAYS }, (_, i) => { const w = qd(i).getDay()
   return { i, parts: { ok: n - risk - watch, watch, risk: risk + (named ? 1 : 0) }, named }; });
 function Renewals() {
   const total = RDAYS.reduce((a, c) => a + (c.parts.ok || 0) + (c.parts.watch || 0) + (c.parts.risk || 0), 0);
-  const flagOf = (c, i) => { const k = (c.parts.ok || 0) + (c.parts.watch || 0) + (c.parts.risk || 0); return [k ? `${qlab(i)} · ${k} renewals${c.parts.risk ? ` · ${c.parts.risk} at risk` : ""}${c.named ? ` · ${c.named.t}` : ""}` : `${qlab(i)} · none`, c.named ? "Open ›" : k ? "Ask ›" : ""]; };
+  const flagOf = (c, i) => { const k = (c.parts.ok || 0) + (c.parts.watch || 0) + (c.parts.risk || 0); return [k ? `${qlab(i)} · ${k} renewals${c.parts.risk ? ` · ${c.parts.risk} at risk` : ""}${c.named ? ` · ${c.named.t}` : ""}` : `${qlab(i)} · none`, c.named ? "Open ›" : k ? "K to ask" : ""]; };
   const pick = (c, i, e) => (c.named ? showFile(c.named.k, e.currentTarget, { page: true }) : ask(`Which renewals on ${qlab(i)} are at risk, and who has them? `));
   return (
     <section className="dh-s tm-out">
@@ -316,12 +316,100 @@ const SHIP = [
   { t: "Two engineers", who: "heather", line: "In the Q4 hiring plan, for the sync", st: "Hiring", k: "hireplan" },
 ];
 
+// ================================================================== the parts every team page has, top to bottom
+// (DESIGN-RULES "Team pages"): the scorecard, North's read, what needs a decision, then the breakdown, trends and the team's
+// own section. Every figure below is the team's own: Marketing's from their dashboard (Inbound, Medium+, to Dec 4); the rest
+// from Company Health and the prototype's deals, marked sample where they are
+
+// ---- Marketing's scorecard: their four measures against goal, for the month or the quarter (their Scorecard and Goals tabs)
+const MK_SCORE = {
+  month: { lab: "December", pace: 4 / 31, rows: [["Demos scheduled", 6, 157, (v) => String(v)], ["Demos held", 4, 94, (v) => String(v)], ["Pipeline", 149358, 3032512, (v) => money(v)], ["Marketing revenue", 89061, 872871, (v) => money(v)]] },
+  quarter: { lab: "Q4", pace: 65 / 92, rows: [["Demos scheduled", 208, 446, (v) => String(v)], ["Demos held", 133, 267, (v) => String(v)], ["Pipeline", 3604569, 8605387, (v) => money(v)], ["Marketing revenue", 1544526, 2473189, (v) => money(v)]] },
+};
+export function MarketingScore() {
+  const [per, setPer] = useState("quarter"), S = MK_SCORE[per], N = 40, pi = Math.round(S.pace * N);
+  return (
+    <section className="tm-score">
+      <div className="tm-score-h"><h2 className="dh-sec">{S.lab} against goal</h2>
+        <div className="seg seg-sm" role="tablist" aria-label="Period">{[["month", "This month"], ["quarter", "This quarter"]].map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={per === k} className={per === k ? "on" : ""} onClick={() => setPer(k)}>
+          {per === k && <motion.span layoutId="tm-per" className="seg-pill" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}<span className="seg-t">{l}</span></button>)}</div></div>
+      <div className="tm-tiles">{S.rows.map(([l, v, g, f], i) => { const pct = v / g, on = Math.round(pct * N), ahead = pct >= S.pace;
+        return <motion.button key={l + per} type="button" className="tm-tile" onClick={() => ask(`About ${l.toLowerCase()} for ${S.lab}: `)} {...IN(i)}>
+          <span className="tm-tile-in"><span className="tm-tile-l">{l}</span><b className="tm-tile-v">{f(v)}</b>
+            <span className="tm-ticks" aria-hidden="true">{Array.from({ length: N }, (_, k) => <i key={k} className={k === pi ? "is-pace" : k < on ? "is-on grain" : k > pi ? "is-later" : ""} />)}</span></span>
+          <span className="tm-tile-f"><span>goal {f(g)}</span><b className={ahead ? "" : "is-behind"}>{Math.round(pct * 100)}%</b></span></motion.button>; })}</div>
+      <p className="tm-under">Inbound, Medium+ teams, from the marketing dashboard. The coral tick is where pace is today.</p>
+    </section>
+  );
+}
+
+// ---- North's read: what changed and why, in a sentence or two, in the team's own numbers
+const READ = {
+  Marketing: "Events made a quarter of Q4’s demos and almost half its revenue, nearly all in October. Inbound fell from 154 demos in October to 56 in November without them.",
+  Sales: `New ARR is $${GOAL}K behind pace, and six October deals worth $143K can still close. Outbound is the gap: 23% of pace.`,
+  Onboarding: "Activations are on pace. Getting a new customer to ten Felix handoffs takes 20.9 days, 5.9 over the 15-day ceiling, and most of it is the last step.",
+  "Customer Value": "Customers are staying: GRR is 97.7% and at-risk ARR is $1.98M, well under its $5.50M ceiling. Brightline’s 30 seats are the biggest single risk.",
+  RevOps: "13 of 15 numbers are measured. New-logo numbers wait on the HubSpot sync Dustin’s building.",
+  "Product & Eng": "Felix handoffs are on pace at 9.61 per 1,000. Usage is behind: 1,577 daily active users against 1,700.",
+};
+export function TeamRead({ dept }) { const t = READ[dept]; if (!t) return null;
+  return <motion.p className="tm-read" {...IN(0)}><NorthLogo size={16} /><span>{t}</span></motion.p>; }
+
+// ---- Needs a decision: everything waiting on a call for this team, the biggest dollars first
+const DECIDE = {
+  Sales: [
+    { t: "Move Sam back to Outbound", who: "riley", line: "Outbound is 23% of pace and the biggest part of the gap. Riley’s proposal", st: "Your call", ask: "Should Sam move back to Outbound? " },
+    { t: "Sign off the Q4 hiring plan", who: "heather", line: "Three AEs to hold demo volume once Sam moves. Finance wants it before the board pack", st: "By Friday", k: "hireplan" },
+    { t: "Send Coastline’s security packet to Priya", who: "dustin", line: "$24K, closes Oct 30. Their legal team won’t sign without it", st: "Dustin reviewing", k: "secpack" },
+  ],
+  Marketing: [
+    { t: "OK the quote in the Brightwater story", who: "lisa", line: "The customer story goes out once the 0:40 quote is approved", st: "Your OK", k: "brightvid" },
+    { t: "Set Q4 goals by channel", who: "lisa", line: "The $2.47M revenue goal has no split by channel, so no channel can be on or off plan. North has a draft from Q4’s mix", st: "Lisa’s call", ask: "Draft Q4 goals by channel from this quarter’s mix: " },
+    { t: "Enter spend by channel", who: "lisa", line: "Every channel shows $0 spend, so cost per demo and return on spend can’t be worked out", st: "Missing", ask: "What would it take to get channel spend into North? " },
+  ],
+  Onboarding: [
+    { t: "Share Coastline’s first-week plan with Priya", who: "jordan", line: "Ready now; it goes with the security packet so she sees week one before she signs", st: "Sam’s move", k: "coastplan" },
+  ],
+  "Customer Value": [
+    { t: "Brightline’s 30 seats: an annual term at 20% off", who: "jordan", line: "Before the Nov 14 renewal. The biggest single risk in the book", st: "Your OK", k: "retplan" },
+    { t: "Send QBR invites to 4 quiet renewals", who: "calvin", line: "Calvin drafted them; they go out once you approve", st: "Your call", ask: "About the QBR invites for the 4 quiet renewals: " },
+  ],
+  RevOps: [
+    { t: "The forecast slide in the board deck", who: "paul", line: "6 of 9 slides drafted. Paul needs the forecast call before Dec 3", st: "Dec 3", k: "boarddeck" },
+  ],
+  "Product & Eng": [
+    { t: "Two engineers for the HubSpot sync", who: "heather", line: "In the Q4 hiring plan. Sales’ new-logo work waits on the sync", st: "By Friday", k: "hireplan" },
+  ],
+};
+export function Decide({ dept }) { const rows = DECIDE[dept]; if (!rows || !rows.length) return null; return <Rows title={`Needs a decision · ${rows.length}`} rows={rows} />; }
+
+// ---- Sales' breakdown: the late-stage deals, biggest first, each with what's in its way (prototype sample deals)
+function Deals() {
+  const ds = [...DEALS].sort((a, b) => b.arr - a.arr), total = OCT.reduce((a, d) => a + d.arr, 0);
+  const rows = ds.map((d) => ({ t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam", line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0], ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): ` }));
+  return <Rows title={`Late-stage deals · $${ds.reduce((a, d) => a + d.arr, 0)}K, $${total}K of it closing in October`} rows={rows} />;
+}
+
+// ---- Marketing's trend: demos scheduled by week, 16 weeks, from their Weekly Trends (Medium+)
+const WK = [["Aug 17", 31], ["Aug 24", 24], ["Aug 31", 23], ["Sep 7", 24], ["Sep 14", 32], ["Sep 21", 23], ["Sep 28", 20], ["Oct 5", 40], ["Oct 12", 52], ["Oct 19", 26], ["Oct 26", 24], ["Nov 2", 14], ["Nov 9", 16], ["Nov 16", 9], ["Nov 23", 8], ["Nov 30", 8]];
+function MkTrend() {
+  const cols = WK.map(([w, n], i) => ({ i, parts: { d: n }, named: null }));
+  const flagOf = (c, i) => [`Week of ${WK[i][0]} · ${WK[i][1]} demos scheduled`, "K to ask"];
+  return (
+    <section className="dh-s tm-out">
+      <h2 className="dh-sec">Demos scheduled by week · last 16 weeks</h2>
+      <Stacks cols={cols} kinds={[{ k: "d", l: "Demos scheduled", col: C.purple }]} today={15} todayLab="This week" flagOf={flagOf} onPick={(c, i) => ask(`Why were demos ${WK[i][1]} in the week of ${WK[i][0]}? `)} axis={[[0, "Aug"], [3, "Sep"], [7, "Oct"], [11, "Nov"]]} />
+      <p className="tm-under">From the marketing dashboard’s weekly trends, Medium+ teams.</p>
+    </section>
+  );
+}
+
 export function TeamOwn({ dept }) {
-  if (dept === "Sales") return <><SalesDeck /><Practice /></>;
-  if (dept === "Marketing") return <><Channels /><Rows title="Milestones" rows={MILES} /></>;
+  if (dept === "Sales") return <><Deals /><SalesDeck /><Practice /></>;
+  if (dept === "Marketing") return <><Channels /><MkTrend /><Rows title="Milestones" rows={MILES} /></>;
   if (dept === "Onboarding") return <FirstWeeks />;
-  if (dept === "Customer Value") return <><Renewals /><Rows title="Needs you" rows={RENEW} /></>;
+  if (dept === "Customer Value") return <Renewals />;
   if (dept === "RevOps") return <Rows title="What North runs on" rows={SOURCES} />;
-  if (dept === "Product & Eng") return <Rows title="Other teams are waiting on" rows={SHIP} />;
+  if (dept === "Product & Eng") return <Rows title="Other teams are waiting on" rows={SHIP.filter((r) => r.t !== "Two engineers")} />;
   return null;
 }

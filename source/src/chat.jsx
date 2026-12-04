@@ -950,7 +950,7 @@ export function TrendPlot({ c, p, H = 102, mini = false, ghost = false }) {
   };
   const ff = useMemo(() => getComputedStyle(document.body).fontFamily, []);
   const at = hov ?? markI, reading = hov != null && hov !== markI;
-  const lab = at == null ? "" : reading ? `${dayOf(hov)} · ${valOf(hov)}` : c.mark.label, ask = hov != null ? "Ask ›" : "";
+  const lab = at == null ? "" : reading ? `${dayOf(hov)} · ${valOf(hov)}` : c.mark.label, ask = hov != null ? "K to ask" : "";
   const fw = at == null ? 0 : Math.ceil(textW(lab, `500 12px ${ff}`) + (ask ? textW(ask, `500 12px ${ff}`) + 10 : 0) + 15);
   const xOf = (i) => i * pitch + pitch / 2, ax = at == null ? 0 : xOf(at), side = ax - fw >= 0 ? -fw : 0;
   const col = reading ? NAVY : CORAL, T = CARD.flag, show = win(p, 0.55, 0.8);
@@ -3248,6 +3248,11 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       const onPage = (st === "float" || st === "dock") && under && !under.closest(".chat-shell, .side, [class*='dialkit']") && !!under.closest(".main, .content");
       if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") {
         e.preventDefault(); setPick(false); setAim(null);
+        // K over a chart asks about that chart (or the point under the cursor): it comes with the question, the way holding ⌥ and
+        // clicking does, so K is the one key for North everywhere
+        const tk = under && !under.closest(".chat-shell, .side") ? readTarget(under) : null;
+        if (tk) { learn("alt"); setHeld({ id: aimId(tk.card), el: tk.card, k: tk.point ? "point" : "chart" });
+          openCtx({ quote: { k: tk.point ? "point" : "chart", t: tk.point ? `${tk.title} · ${tk.point}` : `${tk.title}${tk.big ? ` · ${tk.big}` : ""}`, title: tk.title, big: tk.big, point: tk.point, id: tk.id, lane: tk.lane } }); return; }
         if (!isOpen(st) || onPage) summon({ fresh: true }); else focusInput(); return; }
       if (inDial || typing || e.metaKey || e.ctrlKey || e.altKey) return;
       // the field is open but the cursor isn't in it yet (it's still arriving, or you clicked the page): keys, spaces too, go in
@@ -3977,7 +3982,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         {nudge && !pick && (
           <motion.div key={`nudge-${nudge.id}`} ref={nudgeLbl} className="chat-aim-label is-nudge" style={{ left: nudge.x, top: nudge.y }}
             initial={{ opacity: 0, y: 4, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }} transition={{ duration: M.chat.aimIn + 0.08, ease: [0.16, 1, 0.3, 1] }}>
-            <kbd className="ob-key">⌥</kbd>Hold to ask North about this<em>{nudge.title}</em>
+            <kbd className="ob-key">K</kbd>Ask North about this<em>{nudge.title}</em>
           </motion.div>
         )}
       </AnimatePresence>

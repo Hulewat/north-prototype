@@ -217,7 +217,7 @@ function LoaderSpecimen({ on }) {
 // the Sales home), Meetings and Initiatives (nothing behind them yet; they come back when they do), and "View as…" (the
 // account row at the bottom does it).
 const NAV = [
-  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "⌘K" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }, { k: "agents", label: "Agents", route: "agents" }] },
+  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "K" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }, { k: "agents", label: "Agents", route: "agents" }] },
   { title: "Teams", ico: "depts", collapsed: true, items: [{ dot: "#744ccb", label: "Sales", score: 75, route: "dept:Sales" }, { dot: "#257985", label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: "#744ccb", label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: "#257985", label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: "#8a8a8a", label: "RevOps", route: "dept:RevOps" }, { dot: "#257985", label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
 ];
 // a rounded pill that opens sideways out of the cursor point; corners stay round the whole way

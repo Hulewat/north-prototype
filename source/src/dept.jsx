@@ -13,7 +13,7 @@ import { AGENTS, AgentMark, RowHover } from "./agents.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
 import { PHOTOS } from "./photos.js";
 import { FILES, showFile, showJob, Preview, SlideThumb } from "./files.jsx";
-import { TeamOwn } from "./teams.jsx";
+import { TeamOwn, TeamRead, Decide, MarketingScore } from "./teams.jsx";
 import { getWho } from "./seat.js";
 const andList = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
@@ -198,12 +198,12 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers, ask
       <motion.header ref={headRef} className="dhp-head" style={drop(SETTLE(P.head))}>
         <div className="hello"><h1>{dept}</h1></div>
         <p className="dhp-lead">{D.lead}</p>
-        <div className="dhp-meta"><DeptHere D={D} rows={rows} />{rows.length ? <span className="dhp-st">{words}{words ? " · " : ""}{measured} of {all.length} metrics measured</span> : null}</div>
+        <div className="dhp-meta"><DeptHere D={D} rows={rows} />{dept === "Marketing" ? <span className="dhp-st">All four measures behind pace this quarter</span> : rows.length ? <span className="dhp-st">{words}{words ? " · " : ""}{measured} of {all.length} metrics measured</span> : null}</div>
       </motion.header>
-      {rows.length && numbers ? numbers(ids) : <p className="dh-empty dhp-nonum">No metrics connected yet.</p>}
-      {/* the one thing this team lives by: the same place on every team page, different on each */}
-      <div className="dh tm-own"><TeamOwn dept={dept} /></div>
-      <DeptHome dept={dept} D={D} rows={rows} M={M} E={E} P={P} onLane={() => {}} />
+      {/* the seven parts (DESIGN-RULES "Team pages"): scorecard, North's read, what needs a decision, then the team's breakdown,
+          trends and its own section. Marketing's scorecard is their own (four measures against goal); the rest are their lanes */}
+      {dept === "Marketing" ? <MarketingScore /> : rows.length && numbers ? numbers(ids) : <p className="dh-empty dhp-nonum">No metrics connected yet.</p>}
+      <div className="dh tm-own"><TeamRead dept={dept} /><Decide dept={dept} /><TeamOwn dept={dept} /></div>
     </div>
   );
 }

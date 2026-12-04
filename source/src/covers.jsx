@@ -20,7 +20,7 @@ const Fill = ({ x, y, w, h, c }) => <rect x={x} y={y} width={w} height={Math.max
 // North's chart flag, the same as a chart in chat: a navy line through what you're on, its label on a navy flag at the top
 // ("Aug · 97.4% GRR  Ask ›"), following the pointer on a spring; flips to the left near the right edge. dot: the point on a line
 const FT = { type: "spring", stiffness: 520, damping: 44 };
-function Flag({ x, top, base, lab, ask = "Ask ›", dot }) { const fw = Math.ceil((lab.length + (ask ? ask.length + 2 : 0)) * 6.3 + 16), side = x + fw > W - 16 ? -fw : 0;
+function Flag({ x, top, base, lab, ask = "K to ask", dot }) { const fw = Math.ceil((lab.length + (ask ? ask.length + 2 : 0)) * 6.3 + 16), side = x + fw > W - 16 ? -fw : 0;
   return <motion.g className="cv-hv" initial={false} animate={{ x }} transition={FT}>
     <rect x="-0.5" y={top} width="1" height={base - top} fill={NV} />
     {dot != null && <motion.circle cx="0" initial={false} animate={{ cy: dot }} transition={FT} r={4.5} fill={PP} stroke={NV} strokeWidth="1.6" />}
