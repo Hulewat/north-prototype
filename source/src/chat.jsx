@@ -1314,7 +1314,7 @@ function HudCard({ m, M, wide, isFull, onFull, onAct }) {
     </CardIn>
   );
 }
-function Answer({ m, M, onAct, onFollow, onMove, toast, onDone, typing, isFull, onFull, watching, onWatch, wide, onBeside, reserve, onContinue, onSummarize, gcOn, hintWatch, hintGc, onHintOff, after, inWork = false }) {
+function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, isFull, onFull, watching, onWatch, wide, onBeside, reserve, onContinue, onSummarize, gcOn, hintWatch, hintGc, onHintOff, after, inWork = false }) {
   const actsRef = useRef(null); const [gcX, setGcX] = useState(null);
   useLayoutEffect(() => { if (!hintGc) return; const b = actsRef.current && actsRef.current.querySelector(".ch-gc"); if (b) setGcX(b.offsetLeft + b.offsetWidth / 2); }, [hintGc]);
   const cardRef = useRef(null);
@@ -1405,9 +1405,7 @@ function Answer({ m, M, onAct, onFollow, onMove, toast, onDone, typing, isFull, 
             <p className="ch-text">{shown}{!textDone && <i className="ch-caret" />}</p>
           </motion.div>
         )}
-        <AnimatePresence>{phase === "done" && a.move && !m.moved && onMove && (
-          <motion.button key="mv" type="button" className="ch-move" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.35, delay: 0.1, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.15 } }} onClick={() => onMove(a.move, m.id)}>{a.move.l}</motion.button>
-        )}</AnimatePresence>
+
         {m.toJob && inWork && phase === "done" && <JobRef r={m.toJob} />}
         <AnimatePresence>
           {near && a.card && cardIn && !inWork && (
@@ -1427,6 +1425,9 @@ function Answer({ m, M, onAct, onFollow, onMove, toast, onDone, typing, isFull, 
           )}
           {phase === "done" && (cardIn || !a.card) && !a.pinned && (
             <motion.div ref={actsRef} className="ch-acts" initial="h" animate={cardShow || !a.card ? "s" : "h"} variants={{ s: { transition: { staggerChildren: 0.04, delayChildren: 0.15 } } }}>
+              {/* the move, when there is one, is the row's one button, on the left; everything else sits on the right */}
+              {a.move && !m.moved && onMove && <motion.button key="mv" type="button" className="tm-btn ch-move" variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onMove(a.move, m.id)}>{a.move.l}</motion.button>}
+              {bring && <ActBtn key="bring" M={M} label={`Bring in ${AGENTS[bring.id].n}`} title={`${AGENTS[bring.id].n} has a take on ${bring.why}`} icon={<AgentMark id={bring.id} size={18} />} className="ch-bring" onClick={bring.onBring} />}
               {/* icons on one line; hovering one opens it up to say what it does */}
               {[["Copy", copy], ["Export", (e) => { setMenuX(e.currentTarget.offsetLeft); setMenu(menu === "x" ? null : "x"); }], ["Share", (e) => { setMenuX(e.currentTarget.offsetLeft); setMenu(menu === "s" ? null : "s"); }]].map(([l, fn]) => {
                 const on = (l === "Export" && menu === "x") || (l === "Share" && menu === "s");
@@ -1481,10 +1482,11 @@ function Answer({ m, M, onAct, onFollow, onMove, toast, onDone, typing, isFull, 
 // an answer action: just the icon; hovering (or focus, or while it's open) pushes the label out to the right of the icon,
 // and everything after it slides over. Width animates to the label's real size, so the push is visible, not a pop.
 // an agent's answer gets the same row as North's: copy, share, take it to Google Chat
-function AgentActs({ m, M, toast, onContinue, gcOn, watching, onWatch }) {
+function AgentActs({ m, M, toast, onContinue, gcOn, watching, onWatch, bring }) {
   const copy = () => { try { navigator.clipboard.writeText(m.text || "").catch(() => {}); } catch (e) {} toast("Copied"); };
   return (
     <motion.div className="ch-acts ag-acts2" initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.04, delayChildren: 0.1 } } }}>
+      {bring && <ActBtn M={M} label={`Bring in ${AGENTS[bring.id].n}`} title={`${AGENTS[bring.id].n} has a take on ${bring.why}`} icon={<AgentMark id={bring.id} size={18} />} className="ch-bring" onClick={bring.onBring} />}
       <ActBtn M={M} label="Copy" icon={<ActIcon k="Copy" />} onClick={copy} />
       <ActBtn M={M} label="Share" icon={<ActIcon k="Share" />} onClick={() => toast("Shared with Heather and Caleb")} />
       {onContinue && <ActBtn M={M} label={m.agent === "north" ? "Google Chat" : `Take ${AGENTS[m.agent].n} to Google Chat`} icon={<GcIcon />} open={!!gcOn} className={`ch-gc${gcOn ? " is-on" : ""}`} aria-pressed={!!gcOn} onClick={onContinue} />}
@@ -1671,8 +1673,12 @@ function flyCarry(cv, sel0) { const sel = cv.live ? `${sel0} .ch-carry-plot` : s
   requestAnimationFrame(step);
 }
 // the ring never draws over the top bar or outside the page: it's clipped to the page's scrolling area
-const ringRect = (el) => { const r = el.getBoundingClientRect(), sc = el.closest(".scroll"), v = sc ? sc.getBoundingClientRect() : { top: 0, left: 0, right: innerWidth, bottom: innerHeight };
-  return { l: r.left, t: r.top, w: r.width, h: r.height, rad: parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8, vt: v.top, vl: v.left, vr: v.right, vb: v.bottom }; };
+// a row sits its edge on its hover, never on its words: a row with a hover surface (.tm-hr) takes that surface's box and corner;
+// a row without one (tick rows, table rows) takes the same 8px of room either side a hover surface would have
+const ringRect = (el) => { const sc = el.closest(".scroll"), v = sc ? sc.getBoundingClientRect() : { top: 0, left: 0, right: innerWidth, bottom: innerHeight };
+  const hr = el.matches(".tm-hr") ? el : el.querySelector(":scope > .tm-hr"), row = !hr && el.matches(".cc-trow, tr");
+  const r0 = (hr || el).getBoundingClientRect(), r = row ? { left: r0.left - 8, top: r0.top, width: r0.width + 16, height: r0.height } : r0;
+  return { l: r.left, t: r.top, w: r.width, h: r.height, rad: hr || row ? 6 : parseFloat(getComputedStyle(el).borderTopLeftRadius) || 8, vt: v.top, vl: v.left, vr: v.right, vb: v.bottom }; };
 // the glass edge on a chart. Hovering while pointing: sits on that chart, glint toward the cursor.
 // Held (the chart you picked): follows the chart as the page scrolls, glint follows the pointer anywhere on screen.
 function GlassRing({ k, r: r0, el, ang, M, onGone }) {
@@ -1708,7 +1714,7 @@ const tidy = (t) => (t || "").replace(/\s+/g, " ").trim();
 export function readTarget(el, whole = false) {
   // anything that says what it is (a table's row, month or number: data-ask, with its value in data-ask-v) is read as itself
   const ak = el && el.closest && el.closest("[data-ask]");
-  if (ak) return { card: ak, title: ak.dataset.ask, big: ak.dataset.askV || "", point: ak.dataset.askP || null, id: null, lane: null, facts: ak.dataset.askF || null, move: ak.dataset.askM ? { l: ak.dataset.askM, d: ak.dataset.askD || "" } : null };
+  if (ak) return { card: ak, title: ak.dataset.ask, big: ak.dataset.askV || "", point: ak.dataset.askP || null, id: null, lane: null, facts: ak.dataset.askF || null, move: ak.dataset.askM ? { l: ak.dataset.askM, d: ak.dataset.askD || "", ag: ak.dataset.askA || null, why: ak.dataset.askW || "" } : null };
   const card = el && el.closest(PICK); if (!card) return null;
   const titleEl = card.querySelector("h1, h2, h3, .mo-lab, [class*='-lab'], [class*='title']");
   let title = tidy(card.classList.contains("mtile") ? card.getAttribute("aria-label") : (titleEl && titleEl.textContent) || card.getAttribute("aria-label")).replace(/^Open /, "");
@@ -3785,8 +3791,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                       onAct={(t) => { const done = t.job ? `${t.job.act || "Approved"} · ${AGENTS[m.agent].n} has it` : "On it";
                         setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, card: { ...mm.card, tray: { ...mm.card.tray, done } }, answer: mm.answer && { ...mm.answer, card: { ...mm.card, tray: { ...mm.card.tray, done } } } } : mm)));
                         if (t.job) decide(m, t.job, true); else if (t.share) toast("Shared with Heather and Caleb"); else if (t.q) send(t.q, null, true); }} /> : null}
-                    acts={m.update || m.deliv || m.chit ? null : <AgentActs m={m} M={M} toast={toast} watching={!!agWatch[m.id]} onWatch={m.na && !m.update && (m.jobs || []).some((j) => j.st !== "done") ? () => toggleAgWatch(m) : null} onContinue={() => startGc(m.id)} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)} />}
-                    after={m.na && !m.update && i === lastVis && !m.brought && !(jt && chat === jobKey(jt.id)) ? (() => { const nx = nextLane(m); return nx && !(m.hud && m.hud.includes(nx[0])) ? <AgentSuggest key="sug" id={nx[0]} why={nx[1]} M={M} onBring={() => bringNa(m, nx[0])} /> : null; })() : null} /> : m.role === "agent-join" ? <AgentJoin ids={m.ids} topic={m.topic} M={M} joined={!!m.joined} again={!!m.again} /> : m.role === "huddle" ? <Huddle m={m} M={M} /> : m.kind === "gchat" ? (
+                    acts={m.update || m.deliv || m.chit ? null : <AgentActs m={m} M={M} toast={toast} watching={!!agWatch[m.id]} onWatch={m.na && !m.update && (m.jobs || []).some((j) => j.st !== "done") ? () => toggleAgWatch(m) : null} onContinue={() => startGc(m.id)} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)}
+                      bring={m.na && !m.update && i === lastVis && !m.brought && !(jt && chat === jobKey(jt.id)) ? (() => { const nx = nextLane(m); return nx && !(m.hud && m.hud.includes(nx[0])) ? { id: nx[0], why: nx[1], onBring: () => bringNa(m, nx[0]) } : null; })() : null} />} /> : m.role === "agent-join" ? <AgentJoin ids={m.ids} topic={m.topic} M={M} joined={!!m.joined} again={!!m.again} /> : m.role === "huddle" ? <Huddle m={m} M={M} /> : m.kind === "gchat" ? (
                     <GcHandoff m={m} M={M} update={updGc} toast={toast} onPreview={() => setGcPrev(m.id)} />
                   ) : (
                   <Answer m={m} M={M} toast={toast} onContinue={m.answer && !m.answer.pinned ? () => startGc(m.id) : null}
@@ -3807,8 +3813,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                     onAct={(t) => (t.share ? toast("Shared with Heather and Caleb") : t.q && send(t.q, null))}
                     watching={watched.has(m.topic)} onWatch={m.topic && !msgs.slice(i + 1).some((x) => x.role === "north" && x.kind !== "gchat" && x.topic === m.topic) ? () => toggleWatch(m.topic) : null}
                     // the answer crosses into someone else's lane: North offers that agent, once
-                    after={m.role === "north" && m.answer && !m.answer.synth && !m.answer.pinned && !m.answer.move && !m.answer.drafted && m.finished && !m.brought && i === lastVis && takesFor(m.answer.key, m.topic).suggest ? (() => { const [aid, why] = takesFor(m.answer.key, m.topic).suggest;
-                      return <AgentSuggest key="sug" id={aid} why={why} M={M} onBring={() => bringAgent(m.id, aid)} />; })() : null} />
+                    bring={m.role === "north" && m.answer && !m.answer.synth && !m.answer.pinned && !m.answer.drafted && m.finished && !m.brought && i === lastVis ? (() => {
+                      const sg = m.answer.move && m.answer.move.ag ? [m.answer.move.ag, m.answer.move.why] : takesFor(m.answer.key, m.topic).suggest; if (!sg || !AGENTS[sg[0]]) return null;
+                      return { id: sg[0], why: sg[1], onBring: () => bringAgent(m.id, sg[0]) }; })() : null} />
                   )}
                   </React.Fragment>
                 ))}

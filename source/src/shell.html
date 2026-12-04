@@ -9560,9 +9560,6 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .dhp-head + .gq-head.tm-gq { margin-top: 44px; }
 .tm-more { margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--navy); cursor: pointer; }
 .tm-more:hover { text-decoration: underline; text-underline-offset: 3px; }
-/* an answer's one move: navy words under it, like Show all; only where something real is waiting to be done */
-.ch-move { display: block; margin-top: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); text-align: left; cursor: pointer; }
-.ch-move:hover { text-decoration: underline; text-underline-offset: 3px; }
 .tm-go { font-style: normal; font-size: 14px; font-weight: 500; color: var(--navy); white-space: nowrap; }
 .tf-dd { flex: none; }
 .tf-dd .mg-dd-l.is-right .mg-dd-m { top: calc(100% + 6px); right: 0; left: auto; min-width: 220px; padding: 4px; animation-name: wkMenu; }
@@ -9638,5 +9635,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 
 /* a page is open over the main panel: what's under it stops painting (its live titles and working marks keep their place) */
 html.fm-paged .main > :not(.fm) { visibility: hidden; }
+/* an answer's row: its one move (only where something real is waiting) is the button on the left; the agent with a take and
+   the icons sit together on the right, so the words above end clean */
+.ch-acts { justify-content: flex-end; align-items: center; margin-left: 0 !important; margin-right: -8px; }
+.ch-act.ch-watch { margin-left: 0; }
+.ch-acts .ch-move { margin-right: auto; height: 32px; padding: 0 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 60%; }
+.ch-act.ch-bring > :first-child { flex: none; }
 </style>
 <div id="root"></div>

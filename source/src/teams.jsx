@@ -310,7 +310,8 @@ function FirstWeeks() {
 // The one move an answer can end with, only where something real is waiting to be done (a deal going cold, a renewal at
 // risk, records someone has to fix). A number to read, a trend or a month already gone gets none: the answer is the point.
 // [what it says, what North writes when you take it]
-const mvp = (m) => (m ? { "data-ask-m": m[0], "data-ask-d": m[1] } : {});
+// [2], [3]: the agent who'd have a take on it, and on what (their face sits in the answer's row)
+const mvp = (m) => (m ? { "data-ask-m": m[0], "data-ask-d": m[1], ...(m[2] ? { "data-ask-a": m[2], "data-ask-w": m[3] } : {}) } : {});
 const DEAL_MOVE = {
   quiet: (d) => [`Draft the follow-up to ${d.champ[0]}`, `Here’s a follow-up for Sam to send ${d.champ[0].split(" ")[0]}:\n\n“${d.champ[0].split(" ")[0]}, picking this back up before month end. Pricing for your ${d.agents} agents is set and the contract can go out the day you say yes, so your team would be live before November’s listings. Is 15 minutes Thursday or Friday the right next step?”`],
   signoff: (d) => [`Draft the brief ${d.champ[0].split(" ")[0]} takes to his CEO`, `Here’s a short brief for ${d.champ[0].split(" ")[0]} to forward:\n\n“Fello for ${d.n}: ${d.agents} agents, $${d.arr}K a year. It keeps every agent’s past clients and leads warm on its own and tells them who’s getting ready to sell. To start in November it needs your sign-off by ${d.close}. ${d.champ[0]} has the contract.”`],
@@ -325,7 +326,7 @@ const RENEW_MOVE = (t, sub, owner, why) => { const when = (sub.match(/Renews ([A
     "Champion left": `Now that your Fello lead has moved on, who should I work with ahead of your renewal on ${when}? I’d like to make sure they have everything they need before then.`,
     "Price pushback": `Thanks for being straight about price. Ahead of ${when}, I’d like to look at seats together: we can renew for the agents actually using it, so you’re only paying for what your team uses. Do you have 20 minutes this week?`,
   }[why];
-  return body ? [`Draft ${f}’s note to ${t}`, `Here’s a note for ${f} to send ${t}:\n\n“${body}”`] : null; };
+  return body ? [`Draft ${f}’s note to ${t}`, `Here’s a note for ${f} to send ${t}:\n\n“${body}”`, "calvin", `saving ${t.split(" ")[0]}’s renewal`] : null; };
 function rowsView(title, rows) {
   return { id: `all-${title}`, t: title, kind: `All ${rows.length}`,
     list: { title: `All ${rows.length}`, cols: [], rows: rows.map((r) => [r.t, r.line, whoName(r.who), r.st || "", "", !!r.hot, r.k, r.who]) } };
@@ -447,7 +448,7 @@ export function Decide({ dept }) { const rows = DECIDE[dept]; if (!rows || !rows
 function Deals() {
   const ds = [...DEALS].sort((a, b) => b.arr - a.arr), total = OCT.reduce((a, d) => a + d.arr, 0);
   const rows = ds.map((d) => ({ t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam", line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0], ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): ` ,
-    f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.`, m: d.threats[0] ? DEAL_MOVE[d.threats[0].k](d) : null }));
+    f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.`, m: d.threats[0] ? [...DEAL_MOVE[d.threats[0].k](d), THREATS[d.threats[0].k].by[0], `getting ${d.n.split(" ")[0]} unstuck`] : null }));
   return <Rows title={`Late-stage deals · $${ds.reduce((a, d) => a + d.arr, 0)}K, $${total}K of it closing in October`} rows={rows} />;
 }
 
@@ -579,12 +580,12 @@ export function ViewPage({ v: v0 }) {
 // (empty in Marketing's own tool); the deal and contact counts are sample until engineering connects HubSpot
 const ISSUES = [
   { l: "Open deals past their close date", s: "Past close date", n: 47, kind: "deal", why: "They still count in the forecast",
-    m: ["Draft the note to each AE with their late deals", "Here’s the note for each account executive, with only their own deals listed under it:\n\n“These open deals of yours are past their close date, so they’re still counting in the forecast. Can you move each one to a real date, or close it out, by Friday?”"] },
+    m: ["Draft the note to each AE with their late deals", "Here’s the note for each account executive, with only their own deals listed under it:\n\n“These open deals of yours are past their close date, so they’re still counting in the forecast. Can you move each one to a real date, or close it out, by Friday?”", "orin", "cleaning up the forecast"] },
   { l: "Deals with no next step", s: "No next step", n: 63, kind: "deal", why: "Nobody’s booked what happens next",
-    m: ["Draft the note to each AE with their deals missing a next step", "Here’s the note for each account executive, with only their own deals listed under it:\n\n“These deals have nothing booked for what happens next. Can you add the next step and its date to each one by Friday, so the forecast knows which ones are moving?”"] },
+    m: ["Draft the note to each AE with their deals missing a next step", "Here’s the note for each account executive, with only their own deals listed under it:\n\n“These deals have nothing booked for what happens next. Can you add the next step and its date to each one by Friday, so the forecast knows which ones are moving?”", "orin", "cleaning up the forecast"] },
   { l: "Contacts with no source", s: "No source", n: 312, kind: "contact", why: "Marketing can’t credit the channel that brought them" },
   { l: "Channels with no spend entered", s: "No spend", n: 10, kind: "channel", why: "Cost per demo and return on spend can’t be worked out",
-    m: ["Draft the ask to Lisa for October’s spend", "Here’s a note for Lisa:\n\n“Could you add October’s spend for the 10 channels in the marketing dashboard? Demos, pipeline and revenue are all in already. With spend, we can see cost per demo and return on spend for each channel before November’s plan.”"] },
+    m: ["Draft the ask to Lisa for October’s spend", "Here’s a note for Lisa:\n\n“Could you add October’s spend for the 10 channels in the marketing dashboard? Demos, pipeline and revenue are all in already. With spend, we can see cost per demo and return on spend for each channel before November’s plan.”", "marco", "what each channel costs"] },
 ];
 function healthView(r) {
   const x = ISSUES[r], aes = staff("Sales", "Account executive · New Business"), sdrs = staff("Sales", "SDR · Outbound");
