@@ -2646,7 +2646,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const id = Date.now().toString(36); asked.current = true; stick.current = true; setReserve(0);
     setMsgs((ms) => { const prev = [...ms].reverse().find((m) => m.role === "user" || m.catchup), topic = (prev && prev.topic) || "Today";
       return [...ms.map((m) => (m.id === from ? { ...m, moved: true, last: false } : { ...m, last: false })), { id: id + "u", role: "user", text: ask, quote: qt, topic, day: "Today" },
-        { id, role: "north", answer: { steps: ["Writing it"], text: mv.d, topic, follow: [], noSum: true }, topic, fresh: true, last: true }]; });
+        { id, role: "north", answer: { steps: ["Writing it"], text: mv.d, topic, follow: [], noSum: true, drafted: true }, topic, fresh: true, last: true }]; });
     requestAnimationFrame(() => requestAnimationFrame(makeRoom));
     if (stRef.current === "bar") lift();
   };
@@ -3807,7 +3807,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                     onAct={(t) => (t.share ? toast("Shared with Heather and Caleb") : t.q && send(t.q, null))}
                     watching={watched.has(m.topic)} onWatch={m.topic && !msgs.slice(i + 1).some((x) => x.role === "north" && x.kind !== "gchat" && x.topic === m.topic) ? () => toggleWatch(m.topic) : null}
                     // the answer crosses into someone else's lane: North offers that agent, once
-                    after={m.role === "north" && m.answer && !m.answer.synth && !m.answer.pinned && m.finished && !m.brought && i === lastVis && takesFor(m.answer.key, m.topic).suggest ? (() => { const [aid, why] = takesFor(m.answer.key, m.topic).suggest;
+                    after={m.role === "north" && m.answer && !m.answer.synth && !m.answer.pinned && !m.answer.move && !m.answer.drafted && m.finished && !m.brought && i === lastVis && takesFor(m.answer.key, m.topic).suggest ? (() => { const [aid, why] = takesFor(m.answer.key, m.topic).suggest;
                       return <AgentSuggest key="sug" id={aid} why={why} M={M} onBring={() => bringAgent(m.id, aid)} />; })() : null} />
                   )}
                   </React.Fragment>
