@@ -649,7 +649,7 @@ function Wave({ t }) {
         <g filter="url(#wv-grain)">{WV_H.map((h, i) => { const bx = X0 + (X1 - X0) * (i / (WV_N - 1)), hh = h * 300, on = bx <= heard, near = t != null && Math.abs(bx - play) < 26;
           return <rect key={i} x={bx - 3.6} y={210 - hh / 2 - (near ? 6 : 0)} width="7.2" height={hh + (near ? 12 : 0)} rx="3.6" fill={on ? "#5a43b5" : "#c9c6d6"} style={{ transition: "y .25s, height .25s, fill .3s" }} />; })}</g>
         <line x1={mark} x2={mark} y1="64" y2="370" stroke="#ff725c" strokeWidth="2" />
-        {t != null && <line x1={play} x2={play} y1="44" y2="380" stroke="#ff725c" strokeWidth="2.5" strokeLinecap="round" />}
+        {/* no moving playhead: the bars filling in say where it is */}
       </svg>
       <em className="wv-mark" style={{ left: `${(mark / 1000) * 100}%` }}>0:40 · your OK</em>
     </span>);
