@@ -87,10 +87,22 @@ function Table({ d, M, n0 }) {
   // its own words for North's context chip, so the question starts already knowing what you were looking at
   const unit = (r) => (r.u === "%" ? "%" : r.u === "K" ? "$K" : "$M");
   const live = cols.findIndex((c) => c.g === "live"), at = live >= 0 ? live : cols.length - 1;
+  // what North answers with, worked out from the table itself: the number, the month before, the year's range, the plan
+  const mon = (c) => cols[c].l.replace(" · to date", " to date"), m$ = (r, v) => (v == null ? "no figure" : r.u === "%" ? `${v.toFixed(1)}%` : r.u === "K" ? `$${Math.round(Math.abs(v))}K` : `$${Math.abs(v).toFixed(2)}M`);
+  const measured = (r) => cols.map((c, i) => [i, d[r.k][i]]).filter(([i, v]) => v != null && cols[i].g !== "plan");
+  const yearLine = (r) => { const ms = measured(r); if (ms.length < 2) return ""; const lo = ms.reduce((a, b) => (Math.abs(b[1]) < Math.abs(a[1]) ? b : a)), hi = ms.reduce((a, b) => (Math.abs(b[1]) > Math.abs(a[1]) ? b : a)), av = ms.reduce((a, [, v]) => a + Math.abs(v), 0) / ms.length;
+    return `Across ${d.year} so far it has run from ${m$(r, lo[1])} (${mon(lo[0])}) to ${m$(r, hi[1])} (${mon(hi[0])}), averaging ${m$(r, av)} a month.`; };
+  const planLine = (r) => { const pl = cols.map((c, i) => [i, d[r.k][i]]).filter(([i, v]) => v != null && cols[i].g === "plan"); return pl.length ? `The plan has ${pl.map(([i, v]) => `${m$(r, v)} for ${mon(i)}`).join(" and ")}.` : ""; };
+  const cellFacts = (r, c) => { const v = d[r.k][c], pv = c > 0 ? d[r.k][c - 1] : null; if (v == null) return `${r.l} has no figure for ${mon(c)} ${d.year}.`;
+    const vs = pv != null ? (Math.abs(v) === Math.abs(pv) ? `, the same as ${mon(c - 1)}` : `, ${Math.abs(v) > Math.abs(pv) ? "up" : "down"} from ${m$(r, pv)} in ${mon(c - 1)}`) : "";
+    return [`${r.l} for ${mon(c)} ${d.year} is ${m$(r, v)}${vs}.${cols[c].g === "plan" ? " That month is plan, not measured yet." : cols[c].g === "live" ? " The month isn't over yet." : ""}`, yearLine(r), cols[c].g === "plan" ? "" : planLine(r)].filter(Boolean).join(" "); };
+  const rowFacts = (r) => [`${r.l}, ${d.year}: ${measured(r).map(([i, v]) => `${mon(i)} ${m$(r, v)}`).join(", ")}.`, yearLine(r), planLine(r)].filter(Boolean).join(" ");
+  const colFacts = (c) => { const g = (k) => d[k] && d[k][c]; const M = (v) => (v == null ? "—" : `$${Math.abs(v).toFixed(2)}M`), K = (v) => (v == null ? "—" : `$${Math.round(Math.abs(v))}K`);
+    return `${mon(c)} ${d.year}${cols[c].g === "plan" ? " (plan)" : ""}: began at ${M(g("beg"))}, added ${M(g("new"))} new and ${M(g("exp"))} expansion, lost ${K(g("churn"))} to churn and ${K(g("down"))} to downgrades, so net new was ${M(g("net"))} and it ended at ${M(g("end"))}.`; };
   const row = (r) => <tr key={r.k} data-k={r.k} style={{ "--i": n++ }} className={`am-in${r.in ? " is-in" : ""}${r.total ? " is-total" : ""}${r.neg ? " is-neg" : ""}${hr === r.k ? " is-hr" : ""}`}
-      data-ask={`${r.l}, ${d.year}`} data-ask-v={`${cols[at].l} ${fmt(r.u, d[r.k][at], r.neg)} ${unit(r)}`}>
+      data-ask={`${r.l}, ${d.year}`} data-ask-v={`${cols[at].l} ${fmt(r.u, d[r.k][at], r.neg)} ${unit(r)}`} data-ask-f={rowFacts(r)}>
     <th scope="row"><span>{r.l}</span><small>{unit(r)}</small></th>
-    {d[r.k].map((v, c) => <td key={c} data-c={c} className={cellCls(c)} data-ask={`${r.l}, ${cols[c].l} ${d.year}`} data-ask-v={`${fmt(r.u, v, r.neg)} ${unit(r)}`}>{fmt(r.u, v, r.neg)}</td>)}<td className="am-trend">{spark(r)}</td></tr>;
+    {d[r.k].map((v, c) => <td key={c} data-c={c} className={cellCls(c)} data-ask={`${r.l}, ${cols[c].l} ${d.year}`} data-ask-v={`${fmt(r.u, v, r.neg)} ${unit(r)}`} data-ask-f={cellFacts(r, c)}>{fmt(r.u, v, r.neg)}</td>)}<td className="am-trend">{spark(r)}</td></tr>;
   const colAsk = (i) => { const e = d.end?.[i], nn = d.net?.[i]; return [`${cols[i].l} ${d.year}`, [e != null && `Ending ARR ${fmt("M", e)}`, nn != null && `net new ${fmt("M", nn)}`].filter(Boolean).join(" · ")]; };
   return (
     <div className="am-tbl-wrap" ref={wrap} onPointerOver={over} onPointerLeave={() => setOn(null)}>
@@ -99,7 +111,7 @@ function Table({ d, M, n0 }) {
       </div>
       <table className="am-tbl" ref={tbl}>
         <thead>
-          <tr className="am-in" style={{ "--i": n++ }}><th scope="col"><span className="sr-only">{d.year}</span></th>{cols.map((c, i) => { const [a, v] = colAsk(i); return <th key={c.k} data-c={i} scope="col" className={cellCls(i)} data-ask={a} data-ask-v={v}>{c.l}</th>; })}<th scope="col" className="am-trend">Trend</th></tr>
+          <tr className="am-in" style={{ "--i": n++ }}><th scope="col"><span className="sr-only">{d.year}</span></th>{cols.map((c, i) => { const [a, v] = colAsk(i); return <th key={c.k} data-c={i} scope="col" className={cellCls(i)} data-ask={a} data-ask-v={v} data-ask-f={colFacts(i)}>{c.l}</th>; })}<th scope="col" className="am-trend">Trend</th></tr>
         </thead>
         <tbody>{ROWS.map(row)}</tbody>
         {more.length > 0 && <tbody className="am-more"><tr className="am-sec am-in" style={{ "--i": n++ }}><th colSpan={cols.length + 2}>{more.some((r) => r.k === "felix") ? "Felix and Retention" : "Retention"}</th></tr>{more.map(row)}</tbody>}

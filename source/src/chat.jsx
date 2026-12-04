@@ -477,7 +477,7 @@ Use "draw": null only for answers with no numbers (who, why without figures, yes
 Conversation so far (oldest first):
 ${turns || "(nothing yet)"}
 
-Current topic: ${topic || "none"}${qt ? `\nThe person attached this from the page: ${qt.t}` : ""}
+Current topic: ${topic || "none"}${qt ? `\nThe person attached this from the page: ${qt.t}` : ""}${qt && qt.facts ? `\nIts numbers, straight from the page (answer about THIS first, from these numbers; DATA is background): ${qt.facts}` : ""}
 Question: ${ask}
 
 Reply with only JSON: {"text": "the answer, paragraphs separated by \\n\\n", "chart": "one key from the list or none", "draw": null or a chart object as above, "topic": "the current topic exactly if this continues it, else a new 2-4 word title"}`;
@@ -818,6 +818,8 @@ export function explainFor(qt, metrics = []) {
   // pointing at one bar: that reading comes first
   const at = point ? `That point: ${point.replace(/ · /g, ", ")}.` : "";
   const out = (paras) => ({ topic: title, explain: true, steps: [`Reading ${title}`, "Checking it against target", "Finding what moved it"], text: [at, ...paras].filter(Boolean).join("\n\n"), follow: [] });
+  // something that says what it is (a table's number, a team page's row) brings its own numbers: North answers from those
+  if (qt.facts) return { topic: title, explain: true, steps: [`Reading ${title}`, "Pulling its numbers", "Writing it up"], text: qt.facts.split(/\n\n+/).join("\n\n"), follow: [] };
   // a key metric tile (Home or Company Health)
   const m = metrics.find((x) => qt.id && x.id === qt.id) || (!qt.lane && metrics.find((x) => x.label === title));
   if (m && LEADS[m.id]) return out(LEADS[m.id]);
@@ -1703,7 +1705,7 @@ const tidy = (t) => (t || "").replace(/\s+/g, " ").trim();
 export function readTarget(el, whole = false) {
   // anything that says what it is (a table's row, month or number: data-ask, with its value in data-ask-v) is read as itself
   const ak = el && el.closest && el.closest("[data-ask]");
-  if (ak) return { card: ak, title: ak.dataset.ask, big: ak.dataset.askV || "", point: null, id: null, lane: null };
+  if (ak) return { card: ak, title: ak.dataset.ask, big: ak.dataset.askV || "", point: ak.dataset.askP || null, id: null, lane: null, facts: ak.dataset.askF || null };
   const card = el && el.closest(PICK); if (!card) return null;
   const titleEl = card.querySelector("h1, h2, h3, .mo-lab, [class*='-lab'], [class*='title']");
   let title = tidy(card.classList.contains("mtile") ? card.getAttribute("aria-label") : (titleEl && titleEl.textContent) || card.getAttribute("aria-label")).replace(/^Open /, "");
@@ -2599,11 +2601,13 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const onChart = qt && (qt.k === "chart" || qt.k === "point") && !/draft|note/i.test(text);
     const named = text ? answerFor(text, null, cont) : null, namesSomething = named && !(named === ANSWERS.lanes && !/lane|sales/i.test(text));
     let a = onChart ? (qt.used ? (namesSomething ? named : followOn(explainFor(qt, metrics), text)) : explainFor(qt, metrics)) : answerFor(ask, qt, cont);
+    // asked why about something whose cause North can't see yet: say so plainly, then what the page does show
+    if (onChart && qt.facts && !qt.used && /\bwhy\b|cause|driv|reason|what happened/i.test(text)) a = { ...a, text: `North can’t see what caused it yet: that needs the account records behind the number, which come with the HubSpot connection. Here’s what it can see.\n\n${a.text}` };
     // the script only knows so much: a question it doesn't recognise, one it would answer with a chart already on screen,
     // or a follow-on about an attached chart goes to Claude (with North's numbers); without Claude, at least don't repeat the chart
     const fallback = !onChart && a === ANSWERS.lanes && !/lane|sales|behind|gap/i.test(ask);
     const repeat = a.card && msgsRef.current.some((x) => x.fresh && x.answer && x.answer.card === a.card);
-    const goLive = !!sampleRef.current && (fallback || repeat || (onChart && qt.used && !namesSomething));
+    const goLive = !!sampleRef.current && (fallback || repeat || (onChart && qt.used && !namesSomething) || (onChart && !!qt.facts && !!text.trim()));
     if (!goLive && repeat) a = { ...a, card: null };
     if (!goLive && fallback) { const la = localAnswer(ask); a = la ? { ...a, text: la.text, card: la.card, topic: la.topic } : { ...a, topic: null }; } // without Claude: the closest thing North knows
     if (goLive) a = { pending: true, steps: ["Reading the question", "Pulling the numbers", "Writing it up"], text: "", topic: null, ask, qt };
@@ -3113,7 +3117,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   useEffect(() => { if (state !== "bar" && bubRef.current) { bubRef.current = null; setBub(null); } }, [state]);
   // what the bubble is on: the card or chart under the cursor, as a whole (so it holds steady while you move within it)
   function bubCtxAt(x, y) { const el = document.elementFromPoint(x, y), t = el && !el.closest(".chat-shell, .side, [class*='dialkit']") ? readTarget(el, true) : null;
-    return t ? { k: "chart", t: `${t.title}${t.big ? ` · ${t.big}` : ""}`, title: t.title, id: t.id, lane: t.lane, el: t.card } : null; }
+    return t ? { k: t.point ? "point" : "chart", t: t.point ? `${t.title} · ${t.point}` : `${t.title}${t.big ? ` · ${t.big}` : ""}`, title: t.title, point: t.point, id: t.id, lane: t.lane, facts: t.facts, el: t.card } : null; }
   // the bubble stays stuck to the cursor until you send or press Esc; crossing into another card swaps what it's about
   useEffect(() => {
     if (!bub || state !== "bar") return;
@@ -3258,7 +3262,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         // clicking does, so K is the one key for North everywhere
         const tk = under && !under.closest(".chat-shell, .side") ? readTarget(under) : null;
         // it opens as the bubble at the cursor (the caption), never the side panel with an old conversation in it
-        if (tk) { learn("alt"); summon({ fresh: true, quote: { k: tk.point ? "point" : "chart", t: tk.point ? `${tk.title} · ${tk.point}` : `${tk.title}${tk.big ? ` · ${tk.big}` : ""}`, title: tk.title, big: tk.big, point: tk.point, id: tk.id, lane: tk.lane } });
+        if (tk) { learn("alt"); summon({ fresh: true, quote: { k: tk.point ? "point" : "chart", t: tk.point ? `${tk.title} · ${tk.point}` : `${tk.title}${tk.big ? ` · ${tk.big}` : ""}`, title: tk.title, big: tk.big, point: tk.point, id: tk.id, lane: tk.lane, facts: tk.facts } });
           setHeld({ id: aimId(tk.card), el: tk.card, k: tk.point ? "point" : "chart" }); return; }
         if (!isOpen(st) || onPage) summon({ fresh: true }); else focusInput(); return; }
       if (inDial || typing || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -3321,7 +3325,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       const t = readTarget(e.target);
       e.preventDefault(); e.stopPropagation();
       if (!t) return;
-      const c = { k: t.point ? "point" : "chart", t: t.point ? `${t.title} · ${t.point}` : `${t.title}${t.big ? ` · ${t.big}` : ""}`, title: t.title, big: t.big, point: t.point, id: t.id, lane: t.lane };
+      const c = { k: t.point ? "point" : "chart", t: t.point ? `${t.title} · ${t.point}` : `${t.title}${t.big ? ` · ${t.big}` : ""}`, title: t.title, big: t.big, point: t.point, id: t.id, lane: t.lane, facts: t.facts };
       learn(pick === "alt" ? "alt" : "btn");
       setPick(false); setAim(null);
       setHeld({ id: aimId(t.card), el: t.card, k: c.k });

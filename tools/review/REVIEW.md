@@ -147,3 +147,7 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **Sidebar sections keep one heading height open or closed.** Only the chevron turns and the list folds; nothing above or below moves.
 - **K opens the caption, not the side panel.** K over anything (a chart, a table's row, month or number) opens North's navy bubble at
   the cursor with that thing attached, as a new question. It never opens the docked panel with an old conversation in it.
+- **What you point at answers for itself.** Anything askable carries `data-ask-f`: the answer North gives, worked out from the page's
+  own numbers (a table cell: its value, the month before, the year's range, the plan; a row: its line). K + a question answers from
+  those first (Claude gets them as the facts to use; without Claude they are the answer). Asked "why" when the cause isn't connected,
+  North says so plainly, then what it can see. Never a canned reply about something else.

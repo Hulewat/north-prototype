@@ -30,9 +30,9 @@ const ask = (text) => dispatchEvent(new CustomEvent("north:compose", { detail: {
 const Ini = ({ n, size = 40 }) => <span className="tm-ini" style={{ width: size, height: size, fontSize: size * 0.36 }}>{n.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>;
 // every row on a team page hovers the same way: the page's row hover (Home's), a tint growing out from where the pointer came in
 const GROW = { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] };
-function HRow({ children, onClick, className = "", as = "button" }) {
+function HRow({ children, onClick, className = "", as = "button", ...rest }) {
   const [hv, setHv] = useState(false), at = useRef({ x: 100, w: 600 }), T = as;
-  return <T type={as === "button" ? "button" : undefined} className={`tm-hr ${className}`} onClick={onClick} onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(true); }} onPointerLeave={() => setHv(false)}>
+  return <T {...rest} type={as === "button" ? "button" : undefined} className={`tm-hr ${className}`} onClick={onClick} onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(true); }} onPointerLeave={() => setHv(false)}>
     <AnimatePresence>{hv && <RowHover key="h" o={at.current} t={GROW} />}</AnimatePresence>{children}</T>;
 }
 
@@ -228,7 +228,7 @@ function Channels() {
     <section className="dh-s tm-onb">
       <h2 className="dh-sec">By channel · {sched} demos in October</h2>
       <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{CH.slice(0, SHOW).map((c, r) => { const k = Math.max(1, Math.round((c.sch / max) * 14)), cols = chCols(r);
-        return <div key={c.l} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(channelView(r), e.currentTarget)}>
+        return <div key={c.l} data-ask={`${c.l}, October`} data-ask-v={`${c.sch} demos · ${money(c.pipe)} pipeline`} data-ask-f={`${c.l} booked ${c.sch} demos in October and ${c.held} were held, for ${money(c.pipe)} of pipeline and ${c.rev ? money(c.rev) : "no"} revenue.${c.say ? ` ${c.say}.` : ""} It has no spend or goal entered, so its cost per demo can’t be worked out yet.`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(channelView(r), e.currentTarget)}>
           <span>{c.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: cols[i], borderColor: "transparent" } : null} />)}</span>
           <b>{money(c.pipe)}</b></div>; })}</div>
@@ -272,7 +272,7 @@ function Renewals() {
   return (
     <section className="dh-s tm-out">
       <h2 className="dh-sec">Q4 renewals · {total} customers</h2>
-      <TeamBars cols={cols} hi={top} ticks={[0, top / 2, top]} now={NOW} onPick={pick} keys={KINDS_REN.map((k) => [k.l, k.col])} />
+      <TeamBars ask="Q4 renewals" cols={cols} hi={top} ticks={[0, top / 2, top]} now={NOW} onPick={pick} keys={KINDS_REN.map((k) => [k.l, k.col])} />
       <p className="tm-under">Each week’s renewals, by how healthy the account is. Sample spread; at-risk ARR is the tile above.</p>
     </section>
   );
@@ -296,7 +296,7 @@ function FirstWeeks() {
     <section className="dh-s tm-onb">
       <h2 className="dh-sec">Onboarding now · {total} customers</h2>
       <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{STEPS.map((s, r) => { const k = Math.max(1, Math.round((s.n / max) * 14)), cols = tickCols(r);
-        return <div key={s.l} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(onboardingView(r), e.currentTarget)}>
+        return <div key={s.l} data-ask={`Onboarding: ${s.l}`} data-ask-v={`${s.n} customers`} data-ask-f={`${s.n} customers are at “${s.l}” in onboarding. That step usually takes ${s.days} days.${s.l === "Getting to 10 handoffs" ? " It’s most of the 20.9 days to ten handoffs, against a 15-day ceiling." : ""}`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(onboardingView(r), e.currentTarget)}>
           <span>{s.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: cols[i], borderColor: "transparent" } : null} />)}</span>
           <b>{s.n}</b></div>; })}</div>
@@ -315,7 +315,7 @@ function Rows({ title, rows }) {
   return (
     <section className="dh-s">
       <h2 className="dh-sec">{title}</h2>
-      <ul className="tm-rows">{rows.slice(0, SHOW).map((r, i) => <motion.li key={r.t} {...IN(i)}><HRow onClick={(e) => (r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask))}>
+      <ul className="tm-rows">{rows.slice(0, SHOW).map((r, i) => <motion.li key={r.t} {...IN(i)} data-ask={r.t} data-ask-v={r.st || ""} data-ask-f={r.f || `${r.t}: ${r.line}${r.st ? ` (${r.st})` : ""}.`}><HRow onClick={(e) => (r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask))}>
         <Face k={r.who} size={28} /><span className="tm-rw"><b>{r.t}</b><span>{r.line}</span></span>{r.st && <em className={r.hot ? "is-hot" : ""}>{r.st}</em>}</HRow></motion.li>)}</ul>
       {rows.length > SHOW && <SeeAll n={rows.length} onClick={(e) => showView(rowsView(title.split(" · ")[0], rows), e.currentTarget)} />}
     </section>
@@ -427,7 +427,8 @@ export function Decide({ dept }) { const rows = DECIDE[dept]; if (!rows || !rows
 // ---- Sales' breakdown: the late-stage deals, biggest first, each with what's in its way (prototype sample deals)
 function Deals() {
   const ds = [...DEALS].sort((a, b) => b.arr - a.arr), total = OCT.reduce((a, d) => a + d.arr, 0);
-  const rows = ds.map((d) => ({ t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam", line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0], ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): ` }));
+  const rows = ds.map((d) => ({ t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam", line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0], ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): ` ,
+    f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.` }));
   return <Rows title={`Late-stage deals · $${ds.reduce((a, d) => a + d.arr, 0)}K, $${total}K of it closing in October`} rows={rows} />;
 }
 
@@ -436,11 +437,11 @@ const WK = [["Aug 17", 31], ["Aug 24", 24], ["Aug 31", 23], ["Sep 7", 24], ["Sep
 
 // Company Health's bar chart, drawn at this section's own width (one viewBox unit a pixel, so its type matches the Dashboard's), with
 // the Dashboard's key under it. It builds in once, as the page opens
-function TeamBars({ cols, hi, ticks, fmt, now, sel, onPick, keys, H = 230 }) {
+function TeamBars({ cols, hi, ticks, fmt, now, sel, onPick, keys, ask, H = 230 }) {
   const ref = useRef(null), [w, setW] = useState(0), [p, setP] = useState(0);
   useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth))); ro.observe(el); setW(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);
   useEffect(() => { let raf, t0; const f = (t) => { t0 ??= t; const v = Math.min(1, Math.max(0, (t - t0 - 250) / 1100)); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
-  return <div ref={ref} className="tm-bars">{w > 0 && <GeoCtx.Provider value={geo(w, H, cols.length)}><Bars p={p} cols={cols} hi={hi} ticks={ticks} fmt={fmt} now={now} sel={sel} onPick={onPick} /></GeoCtx.Provider>}
+  return <div ref={ref} className="tm-bars">{w > 0 && <GeoCtx.Provider value={geo(w, H, cols.length)}><Bars p={p} cols={cols} hi={hi} ticks={ticks} fmt={fmt} now={now} sel={sel} onPick={onPick} ask={ask} /></GeoCtx.Provider>}
     <div className="mo-key">{keys.map(([l, col]) => <span key={l}><i className="grain" style={{ background: col }} />{l}</span>)}</div></div>;
 }
 // each week split by channel: the four biggest, the rest together. The weekly totals are the marketing dashboard's; the split is
@@ -458,7 +459,7 @@ function MkTrend() {
   return (
     <section className="dh-s tm-out">
       <h2 className="dh-sec">Demos scheduled by week · last 11 weeks</h2>
-      <TeamBars cols={cols} hi={60} ticks={[0, 20, 40, 60]} now={NOW} onPick={(i, e) => showView(demoWeekView(i), e.currentTarget)} keys={WCH} />
+      <TeamBars ask="Demos scheduled by week" cols={cols} hi={60} ticks={[0, 20, 40, 60]} now={NOW} onPick={(i, e) => showView(demoWeekView(i), e.currentTarget)} keys={WCH} />
       <p className="tm-under">Weekly totals from the marketing dashboard, Medium+ teams; the split by channel is sample until demos are tied to their source. This week is to date.</p>
     </section>
   );
@@ -540,11 +541,11 @@ export function ViewPage({ v: v0 }) {
     <div className="vp">
       {v.read && <motion.p key={`r-${v.id}`} className="tm-read vp-read" {...IN2(0)}><NorthLogo size={16} /><span>{v.read}</span></motion.p>}
       {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(1)}><h2 className="dh-sec">{v.ctx.title}</h2>
-        <TeamBars cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
+        <TeamBars ask={v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
       {v.stats && v.stats.length > 0 && <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(2)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{x}</dd></div>)}</motion.dl>}
       {v.chart && <motion.section key={`c-${v.id}`} className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={chi} ticks={[0, chi / 2, chi]} keys={v.chart.key} H={200} /></motion.section>}
       {v.list && <motion.section key={`l-${v.id}`} className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec">{v.list.title}</h2>
-        <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk, wk], j) => <HRow key={j} as={fk ? "button" : "div"} className={`vp-row${fk ? " is-open" : ""}`} onClick={fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
+        <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk, wk], j) => <HRow key={j} as={fk ? "button" : "div"} data-ask={t} data-ask-v={right || mid} data-ask-f={`${t}${sub ? `, ${sub}` : ""}${owner ? `. ${owner} has it` : ""}${mid ? `. ${mid}` : ""}${right ? `, ${right}` : ""}. (${v.t})`} className={`vp-row${fk ? " is-open" : ""}`} onClick={fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
           <span className="vp-t"><b>{t}</b>{sub && <span>{sub}</span>}</span>
           <span className="vp-o">{owner ? <>{wk ? <Face k={wk} size={24} /> : <Ini n={owner} size={24} />}{owner}</> : null}</span>
           <span className={`vp-m${hot ? " is-hot" : ""}`}>{mid}</span><span className="vp-r">{right}</span></HRow>)}</div></motion.section>}
@@ -585,7 +586,7 @@ function DataHealth() {
     <section className="dh-s tm-onb">
       <h2 className="dh-sec">Data to fix · {total} records</h2>
       <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{ISSUES.map((x, r) => { const k = Math.max(1, Math.round(Math.sqrt(x.n / max) * 14));
-        return <div key={x.l} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(healthView(r), e.currentTarget)}>
+        return <div key={x.l} data-ask={x.l} data-ask-v={`${x.n} to fix`} data-ask-f={`${x.n} ${x.l.toLowerCase()}. ${x.why}.${x.kind === "channel" ? " That’s every channel in the marketing dashboard." : " Sample count until HubSpot is connected."}`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(healthView(r), e.currentTarget)}>
           <span>{x.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: x.kind === "channel" ? CORAL : C.purple, borderColor: "transparent" } : null} />)}</span>
           <b>{x.n}</b></div>; })}</div>
@@ -644,7 +645,7 @@ function TickList({ title, rows: all, note, viewOf, col = C.purple }) {
     <section className="dh-s tm-onb">
       <h2 className="dh-sec">{title}</h2>
       <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{rows.map((x, r) => { const k = Math.max(1, Math.round((x.n / max) * 14));
-        return <div key={x.l} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => onPick(r, e)}>
+        return <div key={x.l} data-ask={x.l} data-ask-v={String(x.fig ?? x.n)} data-ask-f={x.f || `${x.l}: ${x.fig ?? x.n}.`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => onPick(r, e)}>
           <span>{x.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: x.col || col, borderColor: "transparent" } : null} />)}</span>
           <b>{x.fig ?? x.n}</b></div>; })}</div>
@@ -657,6 +658,7 @@ function TickList({ title, rows: all, note, viewOf, col = C.purple }) {
 // ---- Sales: the whole pipeline by stage (573 open deals, the count RevOps checks for past close dates), and each account executive
 // against October's quota. Sample until engineering connects HubSpot; New ARR's $1.52M is Company Health's
 const PSTAGES = [["Discovery", 212], ["Demo held", 168], ["Proposal", 104], ["Pricing", 52], ["Contract out", 37]].map(([l, n], i) => ({ l, n, v: Math.round(n * (21 + i * 2.2)) * 1000 }));
+PSTAGES.forEach((x) => (x.f = `${x.n} open deals are at ${x.l}, worth $${(x.v / 1e6).toFixed(2)}M, about $${Math.round(x.v / x.n / 1000)}K each. Sample until HubSpot is connected.`));
 function stageView(r) {
   // the named late-stage deals (the list above on the page) sit in their own stage here, then the rest of the stage's count
   const named = r >= 2 ? DEALS.filter((d) => d.stage === r - 2) : [];
@@ -669,6 +671,7 @@ function stageView(r) {
     list: { title: `Every deal at ${S.l} · ${S.n}`, cols: [], rows }, note: "Sample deals until engineering connects HubSpot." };
 }
 const REPS = staff("Sales", "Account executive · New Business").map((n, i) => { const q = 120, got = Math.round(q * (0.35 + 0.95 * rnd(i + 11))); return { l: n, n: got, q, fig: `$${got}K of $${q}K` }; }).sort((a, b) => b.n - a.n);
+REPS.forEach((x, i) => (x.f = `${x.l} has closed $${x.n}K of a $${x.q}K October quota, ${Math.round((x.n / x.q) * 100)}%, ${i === 0 ? "the most on the team" : `number ${i + 1} of ${REPS.length} account executives`}. Sample until HubSpot and the comp plan are connected.`));
 function repView(r) {
   const R = REPS[r], deals = Array.from({ length: 4 + Math.round(rnd(r + 5) * 6) }, (_, i) => [broker(i * 11 + r * 31 + 800), `Closed ${qlab(Math.round(rnd(i + r) * 27))}`, R.l, "Closed won", k$(8000 + Math.round(rnd(i + r * 3) * 30) * 1000), false]);
   return { id: `rep-${r}`, t: R.l, kind: "Sales · October quota",
@@ -680,7 +683,8 @@ function repView(r) {
 
 // ---- Onboarding: who has whom. Every specialist's customers in onboarding, so a pile-up on one person shows before a customer waits
 const SPECS = (() => { const who = staff("Onboarding", "Onboarding specialist"), w = who.map((_, i) => 0.6 + rnd(i + 21)), t = w.reduce((a, b) => a + b, 0), total = STEPS.reduce((a, x) => a + x.n, 0);
-  const n = w.map((x) => Math.round((x / t) * total)); n[0] += total - n.reduce((a, b) => a + b, 0); return who.map((l, i) => ({ l, n: n[i] })).sort((a, b) => b.n - a.n); })();
+  const n = w.map((x) => Math.round((x / t) * total)); n[0] += total - n.reduce((a, b) => a + b, 0); const avg = Math.round(total / who.length);
+  return who.map((l, i) => ({ l, n: n[i], f: `${l} has ${n[i]} customers in onboarding; the team averages ${avg}. Sample until onboarding’s records are connected.` })).sort((a, b) => b.n - a.n); })();
 function specView(r) {
   const S = SPECS[r], rows = Array.from({ length: S.n }, (_, i) => { const st = STEPS[Math.floor(rnd(i + r * 13) * STEPS.length)], d = Math.max(1, Math.round(st.days * (0.3 + 1.6 * rnd(i * 3 + r)))); return [broker(i * 13 + r * 50 + 900), `${6 + Math.round(rnd(i + r) * 60)} agents`, S.l, st.l, `${d} day${d === 1 ? "" : "s"} here`, d > st.days * 1.5]; });
   return { id: `spec-${r}`, t: S.l, kind: "Onboarding · who has whom",
@@ -708,7 +712,7 @@ function AtRisk() {
   return (
     <section className="dh-s">
       <h2 className="dh-sec">Renewals at risk · {v.list.rows.length}</h2>
-      <ul className="tm-rows">{top.map(([t, sub, owner, why, arr, , fk], i) => <motion.li key={t + i} {...IN(i)}><HRow onClick={(e) => (fk ? showFile(fk, e.currentTarget, { page: true }) : showView(v, e.currentTarget))}>
+      <ul className="tm-rows">{top.map(([t, sub, owner, why, arr, , fk], i) => <motion.li key={t + i} {...IN(i)} data-ask={t} data-ask-v={arr} data-ask-f={`${t}, ${arr}, is at risk: ${why.toLowerCase()}. ${sub}. ${owner} has it.`}><HRow onClick={(e) => (fk ? showFile(fk, e.currentTarget, { page: true }) : showView(v, e.currentTarget))}>
         <Ini n={owner} size={28} /><span className="tm-rw"><b>{t} · {arr}</b><span>{why} · {sub} · {owner}</span></span><em className="is-hot">At risk</em></HRow></motion.li>)}</ul>
       <SeeAll n={v.list.rows.length} onClick={(e) => showView(v, e.currentTarget)} />
     </section>

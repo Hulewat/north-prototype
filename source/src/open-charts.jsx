@@ -161,7 +161,7 @@ export function MonthlyBars({ p, vals, lo, hi, ticks, fmt = (v) => String(v), tg
 // ---------- Company Health's bars at any count (a team page's weeks): the same grain, paper grid through the bars, hovered column
 // stays and the rest dim, the same tip rising from the bar. A column can stack parts (each its own colour, bottom up); a soft column is
 // the period still running (lighter, like October's month to date). Labels can be blank where the axis shouldn't repeat itself
-export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, tLabel, now, sel, onPick }) {
+export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, tLabel, now, sel, onPick, ask }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const { E, spread } = useContext(MotionCtx);
   const sum = (c) => c.parts.reduce((a, [v]) => a + v, 0);
@@ -170,7 +170,10 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
   const grid = ticks.filter((t) => t !== lo), N = cols.length;
   const g = (i) => E(stag(win(p, 0.05, 0.7), i, N, spread));
   return (
-    <div className={`mo-plot${onPick ? " is-pick" : ""}`} onPointerMove={onMove} onPointerLeave={onLeave} onClick={(e) => hov != null && onPick && onPick(hov, e)}>
+    // K over a column asks about that column: the chart's name, the column's tip, and every figure in it for North to answer from
+    <div className={`mo-plot${onPick ? " is-pick" : ""}`} onPointerMove={onMove} onPointerLeave={onLeave} onClick={(e) => hov != null && onPick && onPick(hov, e)}
+      data-ask={ask || undefined} data-ask-p={ask && hov != null ? `${cols[hov].tip.eyebrow} · ${cols[hov].tip.title}` : undefined}
+      data-ask-f={ask && hov != null ? `${ask}, ${cols[hov].tip.eyebrow}: ${cols[hov].tip.title}.${(cols[hov].tip.rows || []).filter((r) => r.k && r.v).map((r) => ` ${r.k}: ${r.v}.`).join("")}` : undefined}>
     <svg viewBox={`0 0 ${CW} ${CH}`} className="mo-svg">
       <Axis ticks={ticks} Y={Y} fmt={fmt} b0={lo} p={p} />
       <g filter="url(#grain)">
