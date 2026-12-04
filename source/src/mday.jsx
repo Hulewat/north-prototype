@@ -9,7 +9,9 @@ import { Calls, DecisionPage, MenuBtn, BackBtn, useCallsLeft } from "./mchat.jsx
 import { measure } from "./mmotion.js";
 import { NorthAsk } from "./mhome.jsx";
 import { Face } from "./work.jsx";
-import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY, Seg2 } from "./meetings.jsx";
+import { Av, nameOf } from "./goals.jsx";
+import { toast } from "./mchat.jsx";
 import { MeetingPhone } from "./mmeet.jsx";
 import { createPortal } from "react-dom";
 import { agentJobs } from "./goals.jsx";
@@ -21,6 +23,20 @@ const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 const RISE = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE, delay: Math.min(i, 14) * 0.03 + 0.04 } } });
 const NAME = { seth: "Beyonce", jordan: "Jordan", sam: "Sam" };
 const until = (m) => { const d = m - NOW_MIN, h = Math.floor(d / 60), mm = d % 60; return d <= 0 ? "now" : h ? `in ${h}h${mm ? ` ${mm}m` : ""}` : `in ${mm}m`; };
+
+// ---- meetings you add from the phone (the + in the top bar): kept for the session, on the calendar with the rest
+const ADDED = []; let addedSubs = [];
+const useAdded = () => { const [, f] = useState(0); useEffect(() => { const h = () => f((v) => v + 1); addedSubs.push(h); return () => { addedSubs = addedSubs.filter((x) => x !== h); }; }, []); };
+const addedChanged = () => addedSubs.forEach((h) => h());
+const KIND_C = "#5b6f86"; // a meeting you made: North's slate until it has a kind
+const dayOf = (o) => { const a = dayAgenda(o), mine = ADDED.filter((x) => x.off === o).map((x) => ({ k: x.k, t: x.t, col: KIND_C, start: x.start, dur: x.dur, past: o < 0 || (o === 0 && x.start + x.dur <= NOW_MIN), mine: [], added: x }));
+  return { ...a, items: [...a.items, ...mine].sort((p, q) => p.start - q.start || q.dur - p.dur) }; };
+// meetings that overlap sit side by side, each in its own lane, never drawn over each other (a double-booked hour reads as two)
+const lanes = (items) => { const out = items.map((e) => ({ e, lane: 0, of: 1 })); let group = [], end = -1;
+  const close = () => { const n = Math.max(1, ...group.map((g) => g.lane + 1)); group.forEach((g) => { g.of = n; }); group = []; };
+  for (const g of out) { if (g.e.start >= end) { close(); end = -1; } const used = group.filter((x) => x.e.start + x.e.dur > g.e.start).map((x) => x.lane); let l = 0; while (used.includes(l)) l++; g.lane = l; group.push(g); end = Math.max(end, g.e.start + g.e.dur); }
+  close(); return out; };
+
 
 // ---- the day as a calendar (desktop's Day view, on a thumb): the hours down the side, each meeting a block as long as it runs,
 // in its kind's colour, with your task in it. Only the hours with meetings in them (and one either side), so a light day is
@@ -37,8 +53,8 @@ function MCal({ d, onOpen }) {
     <div className="mday-cal" style={{ height: (h1 - h0) * HPX }}>
       <div className="mday-cal-t" aria-hidden="true">{Array.from({ length: h1 - h0 }, (_, i) => i ? <span key={i} style={{ top: i * HPX }}>{hourL(h0 + i)}</span> : null)}</div>
       <div className="mday-cal-c" style={{ backgroundImage: grid, backgroundPositionY: "-0.5px" }}>
-        {d.items.map((e, i) => { const open = e.mine.filter((t) => !isDone(t)), h = (e.dur / 60) * HPX - 4;
-          return <motion.button key={e.k} type="button" className={`mg-ev mday-ev${e.past ? " is-past" : ""}${open.length ? " has-task" : ""}`} style={{ top: ((e.start - h0 * 60) / 60) * HPX + 2, height: h, "--c": e.col }}
+        {lanes(d.items).map(({ e, lane, of }, i) => { const open = e.mine.filter((t) => !isDone(t)), h = (e.dur / 60) * HPX - 4;
+          return <motion.button key={e.k} type="button" className={`mg-ev mday-ev${e.past ? " is-past" : ""}${open.length ? " has-task" : ""}${of > 1 ? " is-lane" : ""}`} style={{ top: ((e.start - h0 * 60) / 60) * HPX + 2, height: h, "--c": e.col, ...(of > 1 ? { left: `calc(4px + (100% - 8px) * ${lane / of})`, width: `calc((100% - 8px) / ${of} - 2px)`, right: "auto" } : {}) }}
             initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: EASE, delay: 0.06 + i * 0.04 }} onClick={(ev) => onOpen(e, ev.currentTarget)}>
             <span className="mg-ev-h"><b>{e.t}</b><span>{clock(e.start)}–{clock(e.start + e.dur)}</span></span>
             {open.length > 0 && <span className="mg-ev-task"><em>{open.length > 1 ? `${open.length} tasks needed` : open[0].t}</em></span>}
@@ -49,6 +65,7 @@ function MCal({ d, onOpen }) {
 // what "13 jobs moving" means: the jobs themselves, in a sheet over the day. Each one opens where it sits to its steps and a way
 // to tell its agent what to change (Work's own row, the same Peek). Close with the × top left, a swipe down, or a tap above it
 const JOB_LIMIT = 40;
+const PLUS = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M8 2.5v11M2.5 8h11" /></svg>;
 const X = <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke={NAVY} strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg>; // the close: a full-size x in the circle
 // a job, as the phone shows it: one of our cards. On the paper: their face, what, and North's own tick bar with the %; open, what
 // it's for and what it's doing now. Its move ("Tell Marco what to change") sits in the card's foot, as the task card's do
@@ -100,13 +117,13 @@ function JobsSheet({ onClose, onWork }) {
 // you're looking at a soft one; the arrows move a week. Any day, not just today and tomorrow
 const WD = ["S", "M", "T", "W", "T", "F", "S"], MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const atOff = (o) => new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + o);
-function WeekStrip({ sel, setSel }) {
+function WeekStrip({ sel, setSel, bare }) {
   // swipe the week sideways for the next or the last; Today brings you back when you've gone
   const d0 = atOff(sel), start = sel - d0.getDay(), days = Array.from({ length: 7 }, (_, i) => start + i), mid = atOff(start + 3), away = start !== -TODAY.getDay();
   return (
     <div className="mday-wk">
-      <div className="mday-wk-h"><span>{MON[mid.getMonth()]}{mid.getFullYear() !== TODAY.getFullYear() ? ` ${mid.getFullYear()}` : ""}</span>
-        <AnimatePresence initial={false}>{(away || sel !== 0) && <motion.button key="t" type="button" className="mday-wk-today" initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setSel(0)}>Today</motion.button>}</AnimatePresence></div>
+      {!bare && <div className="mday-wk-h"><span>{MON[mid.getMonth()]}{mid.getFullYear() !== TODAY.getFullYear() ? ` ${mid.getFullYear()}` : ""}</span>
+        <AnimatePresence initial={false}>{(away || sel !== 0) && <motion.button key="t" type="button" className="mday-wk-today" initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setSel(0)}>Today</motion.button>}</AnimatePresence></div>}
       <motion.div className="mday-wk-sw" drag="x" dragDirectionLock dragSnapToOrigin dragElastic={0.25} dragConstraints={{ left: 0, right: 0 }} style={{ touchAction: "pan-y" }}
         onDragEnd={(_, i) => { if (i.offset.x < -50 || i.velocity.x < -400) setSel(sel + 7); else if (i.offset.x > 50 || i.velocity.x > 400) setSel(sel - 7); }}>
         <AnimatePresence mode="popLayout" initial={false}><motion.div key={start} className="mday-wk-r" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
@@ -117,11 +134,99 @@ function WeekStrip({ sel, setSel }) {
     </div>);
 }
 
+// ---- the calendar's head, as a phone calendar has it: the month on the left, Today when you've left it, Day / Week / Month
+const wkOf = (o) => { const d = atOff(o); return o - ((d.getDay() + 6) % 7); }; // the Monday of the week holding day o
+function CalHead({ view, setView, sel, setSel }) {
+  const d = atOff(sel), away = view === "day" ? sel !== 0 : view === "week" ? wkOf(sel) !== wkOf(0) : d.getMonth() !== TODAY.getMonth() || d.getFullYear() !== TODAY.getFullYear();
+  return <div className="mday-ch"><b>{MON[d.getMonth()]}{d.getFullYear() !== TODAY.getFullYear() ? ` ${d.getFullYear()}` : ""}</b>
+    <AnimatePresence initial={false}>{away && <motion.button key="t" type="button" className="mday-wk-today" initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} onClick={() => setSel(0)}>Today</motion.button>}</AnimatePresence>
+    <Seg2 v={view} set={setView} opts={[["day", "Day"], ["week", "Week"], ["month", "Month"]]} label="Calendar view" /></div>;
+}
+const swipe = (set) => ({ drag: "x", dragDirectionLock: true, dragSnapToOrigin: true, dragElastic: 0.25, dragConstraints: { left: 0, right: 0 }, style: { touchAction: "pan-y" },
+  onDragEnd: (_, i) => { if (i.offset.x < -50 || i.velocity.x < -400) set(1); else if (i.offset.x > 50 || i.velocity.x > 400) set(-1); } });
+// the week: Monday to Friday as columns (weekends hidden, as on desktop), each meeting a block as long as it runs with its name in
+// it; meetings at the same time share their column side by side. Tap a day's head for that day; swipe for the next week
+const WPX = 56;
+function WeekCols({ sel, setSel, onDay, onOpen }) {
+  const mon = wkOf(sel), cols = Array.from({ length: 5 }, (_, i) => mon + i).map((o) => ({ o, d: atOff(o), L: lanes(dayOf(o).items) }));
+  const all = cols.flatMap((c) => c.L.map((g) => g.e)), h0 = all.length ? Math.max(0, Math.floor(Math.min(...all.map((e) => e.start)) / 60) - 1) : 8, h1 = all.length ? Math.min(24, Math.ceil(Math.max(...all.map((e) => e.start + e.dur)) / 60) + 1) : 17;
+  return (
+    <motion.div className="mday-wkv" {...swipe((n) => setSel(sel + 7 * n))}>
+      <div className="mday-wkv-h"><span />{cols.map(({ o, d }) => <button key={o} type="button" className={o === 0 ? "is-today" : ""} aria-label={`${MON[d.getMonth()]} ${d.getDate()}`} onClick={() => onDay(o)}><small>{"SMTWTFS"[d.getDay()]}</small><b>{d.getDate()}</b></button>)}</div>
+      <div className="mday-wkv-g" style={{ height: (h1 - h0) * WPX }}>
+        <div className="mday-cal-t" aria-hidden="true">{Array.from({ length: h1 - h0 }, (_, i) => i ? <span key={i} style={{ top: i * WPX }}>{hourL(h0 + i).replace(" ", "")}</span> : null)}</div>
+        {cols.map(({ o, L }) => <div key={o} className={`mday-wkv-c${o === 0 ? " is-today" : ""}`}>
+          {L.map(({ e, lane, of }, i) => <motion.button key={e.k} type="button" className={`mday-wkv-e${e.past ? " is-past" : ""}${e.dur <= 30 ? " is-short" : ""}`} aria-label={`${e.t}, ${clock(e.start)}`}
+            style={{ top: ((e.start - h0 * 60) / 60) * WPX + 1, height: Math.max(22, (e.dur / 60) * WPX - 2), left: `calc(${(lane / of) * 100}% + 1px)`, width: `calc(${100 / of}% - 2px)`, "--c": e.col }}
+            initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35, ease: EASE, delay: 0.02 * i }} onClick={(ev) => onOpen(e, ev.currentTarget, o)}><b>{e.t}</b></motion.button>)}
+        </div>)}
+      </div>
+    </motion.div>);
+}
+// the month: the weeks as a grid, each day its number and a dot for each meeting in its colour (three at most, then a count);
+// tap a day to open it. Swipe for the next month
+function MonthGrid({ sel, setSel, onDay }) {
+  const d0 = atOff(sel), first = new Date(d0.getFullYear(), d0.getMonth(), 1), offOf = (d) => Math.round((d - atOff(0)) / 864e5), o1 = offOf(first), start = o1 - first.getDay();
+  const last = new Date(d0.getFullYear(), d0.getMonth() + 1, 0).getDate(), rows = Math.ceil((first.getDay() + last) / 7), cells = Array.from({ length: rows * 7 }, (_, i) => start + i);
+  const stepM = (n) => setSel(offOf(new Date(d0.getFullYear(), d0.getMonth() + n, 1)));
+  return (
+    <motion.div className="mday-mo" {...swipe(stepM)}>
+      <div className="mday-mo-dw">{WD.map((x, i) => <span key={i}>{x}</span>)}</div>
+      <AnimatePresence mode="popLayout" initial={false}><motion.div key={first.getMonth()} className="mday-mo-g" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
+        {cells.map((o) => { const d = atOff(o), out = d.getMonth() !== first.getMonth(), it = out ? [] : dayOf(o).items;
+          return <button key={o} type="button" disabled={out} className={`${o === 0 ? "is-today" : ""}${o === sel ? " is-sel" : ""}${out ? " is-out" : ""}`}
+            aria-label={`${MON[d.getMonth()]} ${d.getDate()}${it.length ? `, ${it.length} meeting${it.length > 1 ? "s" : ""}` : ""}`} onClick={() => onDay(o)}>
+            <b>{d.getDate()}</b><span className="mday-mo-dots">{it.slice(0, it.length > 3 ? 2 : 3).map((e) => <i key={e.k} style={{ background: e.col }} />)}{it.length > 3 && <em>+{it.length - 2}</em>}</span></button>; })}
+      </motion.div></AnimatePresence>
+    </motion.div>);
+}
+// ---- a new meeting (or one you made, opened again): the phone's sheet (light glass, × top left, centred title). Its name, the
+// day and the time on the phone's own pickers, how long, who's in it; the move at the foot adds it to the calendar
+const LENS = [["30", "30 min"], ["45", "45 min"], ["60", "1 hr"], ["90", "1.5 hr"]], WHO_IN = ["paul", "caleb", "heather", "jordan", "lisa", "sam"];
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const hhmm = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+function NewMeeting({ init, onClose }) {
+  const ed = init.edit, [t, setT] = useState(ed ? ed.t : ""), [date, setDate] = useState(ymd(atOff(ed ? ed.off : init.off))), [at, setAt] = useState(ed ? hhmm(ed.start) : "14:00");
+  const [len, setLen] = useState(ed ? String(ed.dur) : "30"), [who, setWho] = useState(ed ? ed.who : []), dc = useDragControls(), host = typeof document !== "undefined" && document.querySelector(".mx");
+  useEffect(() => { const k = (ev) => ev.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
+  const save = (e) => { e.preventDefault(); if (!t.trim()) return; const [y, m, dd] = date.split("-").map(Number), off = Math.round((new Date(y, m - 1, dd) - atOff(0)) / 864e5), [hh, mm] = at.split(":").map(Number);
+    const rec = { k: ed ? ed.k : `new-${Date.now()}`, t: t.trim(), off, start: hh * 60 + mm, dur: +len, who };
+    if (ed) Object.assign(ed, rec); else ADDED.push(rec); addedChanged(); onClose(rec);
+    const d = atOff(off); toast(`${ed ? "Saved" : "Added"}: ${rec.t}, ${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()]} ${MON[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${clock(rec.start)} ${rec.start < 720 ? "AM" : "PM"}`); };
+  const del = () => { const i = ADDED.indexOf(ed); if (i > -1) ADDED.splice(i, 1); addedChanged(); onClose(null); toast(`Removed: ${ed.t}`); };
+  const sheet = (<>
+    <motion.i className="msheet-dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.36, ease: [0.32, 0.72, 0, 1] }} onClick={() => onClose()} />
+    <motion.form className="msheet mnew" role="dialog" aria-label={ed ? "Your meeting" : "New meeting"} onSubmit={save} initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%", transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } }} transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}
+      drag="y" dragControls={dc} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => { if (i.offset.y > 90 || i.velocity.y > 500) onClose(); }}>
+      <div className="msheet-top" onPointerDown={(e) => { if (!e.target.closest("button, input")) dc.start(e); }}>
+        <div className="msheet-h"><button type="button" className="msheet-x" aria-label="Close" onClick={() => onClose()}>{X}</button><b>{ed ? "Your meeting" : "New meeting"}</b><span /></div></div>
+      <div className="msheet-l mnew-l" data-scroll>
+        <input className="mnew-t" value={t} onChange={(e) => setT(e.target.value)} placeholder="What's it called?" aria-label="Meeting name" data-kb enterKeyHint="done" />
+        <div className="mnew-rows">
+          <label className="mnew-r"><span>Day</span><input type="date" value={date} onChange={(e) => setDate(e.target.value)} /></label>
+          <label className="mnew-r"><span>Starts</span><input type="time" value={at} step="900" onChange={(e) => setAt(e.target.value)} /></label>
+          <div className="mnew-r"><span>Length</span><Seg2 v={len} set={setLen} opts={LENS} label="How long" /></div>
+        </div>
+        <h3 className="mnew-sh">Who's in it</h3>
+        <ul className="mnew-who">{WHO_IN.map((k) => { const on = who.includes(k);
+          return <li key={k}><button type="button" aria-pressed={on} onClick={() => setWho(on ? who.filter((x) => x !== k) : [...who, k])}><Av k={k} size={28} /><b>{nameOf(k)}</b>
+            <i className={`mnew-ck${on ? " is-on" : ""}`} aria-hidden="true">{on && <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.2 5 8.6 9.5 3.6" /></svg>}</i></button></li>; })}</ul>
+        {ed && <button type="button" className="mnew-del" onClick={del}>Remove this meeting</button>}
+      </div>
+      <div className="mnew-f"><button type="submit" className="ndp-b is-rec" disabled={!t.trim()}>{ed ? "Save" : "Add to calendar"}</button></div>
+    </motion.form></>);
+  return host ? createPortal(sheet, host) : sheet;
+}
+
+
 export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
   const who = useWho(), name = NAME[who] || "there";
   useTick(true);
-  const [dec, setDec] = useState(null), [meet, setMeet] = useState(null), [jobsOn, setJobsOn] = useState(false), [day, setDay] = useState(0);
-  const shown = dayAgenda(day), dl = atOff(day);
+  const [dec, setDec] = useState(null), [meet, setMeet] = useState(null), [jobsOn, setJobsOn] = useState(false), [day, setDay] = useState(0), [view, setView] = useState("day"), [nm, setNm] = useState(null);
+  useAdded();
+  const shown = dayOf(day), dl = atOff(day);
+  // a meeting from the calendar opens on its own page (grown from its block); one you made opens its sheet to change it
+  const openEv = (e, el) => e.added ? setNm({ edit: e.added }) : setMeet({ ...e, from: el ? measure(el) : null }), openDay = (o) => { setDay(o); setView("day"); };
   const scroller = useRef(null), headRef = useRef(null), [small, setSmall] = useState(false);
   useEffect(() => { const sc = scroller.current; if (!sc) return; const on = () => { const h = headRef.current; if (h) setSmall(sc.scrollTop > h.offsetTop + h.offsetHeight * 0.5 - 60); };
     on(); sc.addEventListener("scroll", on, { passive: true }); return () => sc.removeEventListener("scroll", on); }, []);
@@ -132,7 +237,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
   let n = 0;
   const line = dayBrief(useCallsLeft()); // desktop's title: what needs you, and when you're free
   return (
-    <div className={`mhm mwk mday${jobsOn ? " is-under" : ""}`}>
+    <div className={`mhm mwk mday${jobsOn || nm ? " is-under" : ""}`}>
       <div className="mhm-s mwk-s" ref={scroller}>
         <header className="mwk-head mdash-head mday-head" ref={headRef}>
           <AnimatePresence mode="popLayout" initial={false}><motion.h1 key={line} initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>{/* "Your Day:" on its own line, the counts under it */}{line.includes(": ") ? <><span className="mday-t1">{line.split(": ")[0]}:</span><span className="mday-t2">{line.split(": ").slice(1).join(": ")}</span></> : line}</motion.h1></AnimatePresence>
@@ -145,16 +250,23 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
         {/* the day as a calendar: the week across the top (any day, any week), then that day's hours */}
         <section className="mhm-sec mwk-sec mday-calsec">
           {/* no "Meetings · Today" heading: the week strip under it already says the month and which day */}
-          <WeekStrip sel={day} setSel={setDay} />
-          <AnimatePresence mode="wait" initial={false}><motion.div key={day} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: EASE }}>
-            <MCal d={shown} onOpen={(e, el) => setMeet({ ...e, from: el ? measure(el) : null })} /></motion.div></AnimatePresence>
+          <CalHead view={view} setView={setView} sel={day} setSel={setDay} />
+          <AnimatePresence mode="wait" initial={false}><motion.div key={view} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: EASE }}>
+            {view === "day" ? <><WeekStrip sel={day} setSel={setDay} bare />
+              <AnimatePresence mode="wait" initial={false}><motion.div key={day} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2, ease: EASE }}>
+                <MCal d={shown} onOpen={openEv} /></motion.div></AnimatePresence></>
+              : view === "week" ? <WeekCols sel={day} setSel={setDay} onDay={openDay} onOpen={openEv} />
+              : <MonthGrid sel={day} setSel={setDay} onDay={openDay} />}
+          </motion.div></AnimatePresence>
         </section>
       </div>
       <i className="mhm-band" aria-hidden="true" />
       <header className="nmc-top mhm-top mwk-top"><div className="mwk-bar"><MenuBtn onClick={onMenu} onBack={onBack} />
-        <span className="mwk-ttw"><AnimatePresence initial={false}>{small && <motion.b key="t" className="mwk-tt" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.26, ease: EASE }}>Your Day</motion.b>}</AnimatePresence></span><span /></div></header>
+        <span className="mwk-ttw"><AnimatePresence initial={false}>{small && <motion.b key="t" className="mwk-tt" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.26, ease: EASE }}>Your Day</motion.b>}</AnimatePresence></span>
+          <span className="mwk-acts"><button type="button" className={`mwk-ib${nm ? " is-on" : ""}`} aria-label="New meeting" onClick={() => setNm({ off: Math.max(0, day) })}>{PLUS}</button></span></div></header>
       <NorthAsk onAsk={onAsk} />
       <AnimatePresence>{meet && <MeetingPhone key="mt" m={meet.m} from={meet.from} onBack={() => setMeet(null)} onDraft={onDraft} onAsk={(q) => { setMeet(null); onAsk(q); }} />}</AnimatePresence>
+      <AnimatePresence>{nm && <NewMeeting key="nm" init={nm} onClose={(rec) => { setNm(null); if (rec) { setDay(rec.off); } }} />}</AnimatePresence>
       <AnimatePresence>{jobsOn && <JobsSheet key="js" onClose={() => setJobsOn(false)} onWork={() => { setJobsOn(false); onPage("work"); }} />}</AnimatePresence>
       <AnimatePresence>{dec && <DecisionPage key="dec" k={dec.k} from={dec.from} onClose={() => setDec(null)} onAsk={(q) => { setDec(null); onAsk(q); }} />}</AnimatePresence>
     </div>);
