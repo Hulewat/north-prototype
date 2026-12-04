@@ -57,7 +57,7 @@ nav { margin-top: 10px; }
 .sec-head { width: 100%; height: 28px; display: flex; align-items: flex-start; justify-content: space-between; padding: 12px 10px 0; font-size: 10px; line-height: 16px; font-weight: 500; color: #717171; }
 .sec-head > span:last-child { margin-top: -1px; }
 .sec-head:hover { color: var(--navy); }
-.sec-head[aria-expanded="false"] { height: 32px; padding-top: 8px; margin-bottom: 2px; }
+/* open or closed, a section's heading keeps one height and one line: only the chevron turns and the list folds (a closed heading used to grow 6px, so the list jumped as it went) */
 .nav-list { list-style: none; margin: 0; padding: 0 0 3px; overflow: hidden; }
 .nav-sec:first-child .nav-list { padding-bottom: 0; }
 .side-foot .nav-list { padding-bottom: 2px; }

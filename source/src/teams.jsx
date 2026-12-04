@@ -20,6 +20,10 @@ const EASE = [0.22, 1, 0.36, 1];
 const IN = (i = 0) => ({ initial: { opacity: 0, y: 8, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease: EASE, delay: 0.05 + i * 0.04 } } });
 const nm = (k) => (PEOPLE[k] ? PEOPLE[k].n : AGENTS[k] ? AGENTS[k].n : k === "sam" ? "Sam" : k);
 const Face = ({ k, size = 28 }) => (AGENTS[k] ? <AgentMark id={k} size={size} /> : PHOTOS[k] ? <span className="tm-ph" style={{ width: size, height: size, backgroundImage: `url(${PHOTOS[k]})` }} /> : <span className="tm-ini" style={{ width: size, height: size }}>{(nm(k) || "?")[0]}</span>);
+// every list on a team page shows its first five, then "See all N" under it, opening the whole list as a page (Seth, Dec 4)
+const SHOW = 5;
+const whoName = (k) => (AGENTS[k] ? AGENTS[k].n : k ? k[0].toUpperCase() + k.slice(1) : "");
+const SeeAll = ({ n, onClick }) => <button type="button" className="tm-more" onClick={onClick}>See all {n}</button>;
 const toast = (msg) => dispatchEvent(new CustomEvent("north:toast", { detail: msg }));
 const ask = (text) => dispatchEvent(new CustomEvent("north:compose", { detail: { text, mode: "float" } }));
 // a buyer's initials, for people North only knows from the CRM (no photo)
@@ -223,11 +227,12 @@ function Channels() {
   return (
     <section className="dh-s tm-onb">
       <h2 className="dh-sec">By channel · {sched} demos in October</h2>
-      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{CH.map((c, r) => { const k = Math.max(1, Math.round((c.sch / max) * 14)), cols = chCols(r);
+      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{CH.slice(0, SHOW).map((c, r) => { const k = Math.max(1, Math.round((c.sch / max) * 14)), cols = chCols(r);
         return <div key={c.l} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(channelView(r), e.currentTarget)}>
           <span>{c.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: cols[i], borderColor: "transparent" } : null} />)}</span>
           <b>{money(c.pipe)}</b></div>; })}</div>
+      <SeeAll n={CH.length} onClick={(e) => showView(tickAllView(`By channel · ${sched} demos in October`, CH.map((c) => ({ l: c.l, n: c.sch, fig: money(c.pipe) })), channelView, C.purple), e.currentTarget)} />
       <p className="tm-under">Ticks are demos scheduled; the figure is pipeline. No channel has a goal or its spend entered yet, so cost per demo can’t be worked out. From the marketing dashboard, Medium+ teams.</p>
     </section>
   );
@@ -302,12 +307,17 @@ function FirstWeeks() {
 
 // ================================================================== rows: Customer Value, RevOps, Product & Eng
 // the same row as the rest of the page: face, what it is, where it stands; it opens what it's about
+function rowsView(title, rows) {
+  return { id: `all-${title}`, t: title, kind: `All ${rows.length}`,
+    list: { title: `All ${rows.length}`, cols: [], rows: rows.map((r) => [r.t, r.line, whoName(r.who), r.st || "", "", !!r.hot, r.k, r.who]) } };
+}
 function Rows({ title, rows }) {
   return (
     <section className="dh-s">
       <h2 className="dh-sec">{title}</h2>
-      <ul className="tm-rows">{rows.map((r, i) => <motion.li key={r.t} {...IN(i)}><HRow onClick={(e) => (r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask))}>
+      <ul className="tm-rows">{rows.slice(0, SHOW).map((r, i) => <motion.li key={r.t} {...IN(i)}><HRow onClick={(e) => (r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask))}>
         <Face k={r.who} size={28} /><span className="tm-rw"><b>{r.t}</b><span>{r.line}</span></span>{r.st && <em className={r.hot ? "is-hot" : ""}>{r.st}</em>}</HRow></motion.li>)}</ul>
+      {rows.length > SHOW && <SeeAll n={rows.length} onClick={(e) => showView(rowsView(title.split(" · ")[0], rows), e.currentTarget)} />}
     </section>
   );
 }
@@ -528,15 +538,15 @@ export function ViewPage({ v: v0 }) {
   const [v, setV] = useState(v0), hi = v.ctx ? hiOf(v.ctx.cols) : 0, chi = v.chart ? hiOf(v.chart.cols) : 0;
   return (
     <div className="vp">
-      <motion.p key={`r-${v.id}`} className="tm-read vp-read" {...IN2(0)}><NorthLogo size={16} /><span>{v.read}</span></motion.p>
+      {v.read && <motion.p key={`r-${v.id}`} className="tm-read vp-read" {...IN2(0)}><NorthLogo size={16} /><span>{v.read}</span></motion.p>}
       {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(1)}><h2 className="dh-sec">{v.ctx.title}</h2>
         <TeamBars cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
-      <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(2)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{x}</dd></div>)}</motion.dl>
+      {v.stats && v.stats.length > 0 && <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(2)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{x}</dd></div>)}</motion.dl>}
       {v.chart && <motion.section key={`c-${v.id}`} className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={chi} ticks={[0, chi / 2, chi]} keys={v.chart.key} H={200} /></motion.section>}
       {v.list && <motion.section key={`l-${v.id}`} className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec">{v.list.title}</h2>
-        <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk], j) => <HRow key={j} as={fk ? "button" : "div"} className={`vp-row${fk ? " is-open" : ""}`} onClick={fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
+        <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk, wk], j) => <HRow key={j} as={fk ? "button" : "div"} className={`vp-row${fk ? " is-open" : ""}`} onClick={fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
           <span className="vp-t"><b>{t}</b>{sub && <span>{sub}</span>}</span>
-          <span className="vp-o"><Ini n={owner} size={24} />{owner}</span>
+          <span className="vp-o">{owner ? <>{wk ? <Face k={wk} size={24} /> : <Ini n={owner} size={24} />}{owner}</> : null}</span>
           <span className={`vp-m${hot ? " is-hot" : ""}`}>{mid}</span><span className="vp-r">{right}</span></HRow>)}</div></motion.section>}
       {v.note && <p className="tm-under vp-note">{v.note}</p>}
     </div>
@@ -623,8 +633,13 @@ export function TeamTools({ dept }) {
 
 // ================================================================== the chat's tick rows, for any list of counts (a row each, its ticks,
 // its figure at the right); a row opens its breakdown
-function TickList({ title, rows, note, onPick, col = C.purple }) {
-  const [hov, setHov] = useState(null), max = Math.max(...rows.map((r) => r.n));
+function tickAllView(title, rows, viewOf, col) {
+  return { id: `all-${title}`, t: title.split(" · ")[0], kind: `All ${rows.length}`,
+    ctx: { title, cols: rows.map((x) => ({ parts: [[x.n, x.col || col]], lab: x.l.split(" ")[0], tip: { eyebrow: x.l, title: String(x.fig ?? x.n), rows: [] } })), keys: [], sel: null, go: viewOf },
+    list: { title: `All ${rows.length}`, cols: [], rows: rows.map((x) => [x.l, "", "", "", String(x.fig ?? x.n), false]) } };
+}
+function TickList({ title, rows: all, note, viewOf, col = C.purple }) {
+  const [hov, setHov] = useState(null), rows = all.slice(0, SHOW), max = Math.max(...all.map((r) => r.n)), onPick = (r, e) => showView(viewOf(r), e.currentTarget);
   return (
     <section className="dh-s tm-onb">
       <h2 className="dh-sec">{title}</h2>
@@ -633,6 +648,7 @@ function TickList({ title, rows, note, onPick, col = C.purple }) {
           <span>{x.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: x.col || col, borderColor: "transparent" } : null} />)}</span>
           <b>{x.fig ?? x.n}</b></div>; })}</div>
+      {all.length > SHOW && <SeeAll n={all.length} onClick={(e) => showView(tickAllView(title, all, viewOf, col), e.currentTarget)} />}
       {note && <p className="tm-under">{note}</p>}
     </section>
   );
@@ -694,16 +710,16 @@ function AtRisk() {
       <h2 className="dh-sec">Renewals at risk · {v.list.rows.length}</h2>
       <ul className="tm-rows">{top.map(([t, sub, owner, why, arr, , fk], i) => <motion.li key={t + i} {...IN(i)}><HRow onClick={(e) => (fk ? showFile(fk, e.currentTarget, { page: true }) : showView(v, e.currentTarget))}>
         <Ini n={owner} size={28} /><span className="tm-rw"><b>{t} · {arr}</b><span>{why} · {sub} · {owner}</span></span><em className="is-hot">At risk</em></HRow></motion.li>)}</ul>
-      <button type="button" className="tm-more" onClick={(e) => showView(v, e.currentTarget)}>See all {v.list.rows.length}</button>
+      <SeeAll n={v.list.rows.length} onClick={(e) => showView(v, e.currentTarget)} />
     </section>
   );
 }
 
 export function TeamOwn({ dept }) {
-  if (dept === "Sales") return <><TickList title={`Pipeline by stage · ${PSTAGES.reduce((a, x) => a + x.n, 0)} open deals`} rows={PSTAGES.map((x) => ({ ...x, fig: k$(x.v) }))} col={C.navyFill} onPick={(r, e) => showView(stageView(r), e.currentTarget)} note="Ticks are deals; the figure is what they’re worth. Sample until HubSpot is connected." />
-    <Deals /><TickList title={`Account executives · October against quota`} rows={REPS} onPick={(r, e) => showView(repView(r), e.currentTarget)} note="Closed won against a $120K October quota each. Sample until HubSpot and the comp plan are connected." /><SalesDeck /><Practice /></>;
+  if (dept === "Sales") return <><TickList title={`Pipeline by stage · ${PSTAGES.reduce((a, x) => a + x.n, 0)} open deals`} rows={PSTAGES.map((x) => ({ ...x, fig: k$(x.v) }))} col={C.navyFill} viewOf={stageView} note="Ticks are deals; the figure is what they’re worth. Sample until HubSpot is connected." />
+    <Deals /><TickList title={`Account executives · October against quota`} rows={REPS} viewOf={repView} note="Closed won against a $120K October quota each. Sample until HubSpot and the comp plan are connected." /><SalesDeck /><Practice /></>;
   if (dept === "Marketing") return <><Channels /><MkTrend /><Rows title="Milestones" rows={MILES} /></>;
-  if (dept === "Onboarding") return <><FirstWeeks /><TickList title={`Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`} rows={SPECS} onPick={(r, e) => showView(specView(r), e.currentTarget)} note="Sample counts until onboarding’s records are connected." /></>;
+  if (dept === "Onboarding") return <><FirstWeeks /><TickList title={`Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`} rows={SPECS} viewOf={specView} note="Sample counts until onboarding’s records are connected." /></>;
   if (dept === "Customer Value") return <><AtRisk /><Renewals /></>;
   if (dept === "RevOps") return <RevOps />;
   if (dept === "Product & Eng") return <Rows title="Other teams are waiting on" rows={SHIP.filter((r) => r.t !== "Two engineers")} />;
