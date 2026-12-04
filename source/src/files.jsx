@@ -635,21 +635,24 @@ const WV_N = 84, WV_LEN = 134, WV_AT = 40;
 const WV_H = Array.from({ length: WV_N }, (_, i) => { const a = Math.sin(i * 0.37) * 0.5 + Math.sin(i * 0.11 + 1.3) * 0.35 + Math.sin(i * 1.7) * 0.25, env = 0.55 + 0.45 * Math.abs(Math.sin(i * 0.09 + 0.6));
   return Math.max(0.12, Math.min(1, (0.55 + a * 0.45) * env)); });
 function Wave({ t }) {
-  const X0 = 40, X1 = 960, x = (sec) => X0 + (X1 - X0) * (sec / WV_LEN), mark = x(WV_AT), play = x(WV_AT + (t || 0)), heard = t == null ? mark : play;
+  // a clip's waveform is its shape, it doesn't wipe on: the part you're asked about (the quote, 0:40 to 0:48) is salmon, its label
+  // over it; no lines. Playing, only the bars being heard move, in order, as the quote is said
+  const X0 = 40, X1 = 960, x = (sec) => X0 + (X1 - X0) * (sec / WV_LEN), mark = x(WV_AT), end = x(WV_AT + 8), play = x(WV_AT + (t || 0)), on = t != null;
+  const [ph, setPh] = useState(0);
+  useEffect(() => { if (!on) { setPh(0); return; } let raf = 0, t0 = performance.now(); const f = (n) => { setPh((n - t0) / 1000); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, [on]);
+  const amp = (i, bx) => { if (!on) return 1; const d = (bx - play) / 12, voice = Math.exp(-d * d), r = (k) => Math.sin(ph * k + i * 2.17) * 0.5 + Math.sin(ph * k * 1.73 + i * 0.91) * 0.5;
+    return 1 + voice * (0.18 + 0.4 * r(13)); }; // only what's being heard now moves: the bars at the voice, nothing ahead of it
   return (
-    <span className={`wv${t != null ? " is-on" : ""}`} aria-hidden="true">
+    <span className={`wv${on ? " is-on" : ""}`} aria-hidden="true">
       <i className="wv-blob wv-b1" /><i className="wv-blob wv-b2" /><i className="wv-blob wv-b3" /><i className="wv-glass" /><i className="wv-grain" />
       <svg className="wv-svg" viewBox="0 0 1000 420" preserveAspectRatio="none">
         <defs>
-          <linearGradient id="wv-heard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7a5cd0" /><stop offset=".55" stopColor="#4b3a9e" /><stop offset="1" stopColor="#093555" /></linearGradient>
           <filter id="wv-grain" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="1.6 0.9" numOctaves="3" seed="7" result="n" /><feColorMatrix in="n" type="saturate" values="0" result="g" />
             <feComponentTransfer in="g" result="g2"><feFuncR type="linear" slope="1.8" intercept="-.4" /><feFuncG type="linear" slope="1.8" intercept="-.4" /><feFuncB type="linear" slope="1.8" intercept="-.4" /><feFuncA type="linear" slope="0" intercept=".8" /></feComponentTransfer>
             <feComposite in="g2" in2="SourceGraphic" operator="in" result="gi" /><feBlend in="gi" in2="SourceGraphic" mode="overlay" /></filter>
         </defs>
-        <g filter="url(#wv-grain)">{WV_H.map((h, i) => { const bx = X0 + (X1 - X0) * (i / (WV_N - 1)), hh = h * 300, on = bx <= heard, near = t != null && Math.abs(bx - play) < 26;
-          return <rect key={i} x={bx - 3.6} y={210 - hh / 2 - (near ? 6 : 0)} width="7.2" height={hh + (near ? 12 : 0)} rx="3.6" fill={on ? "#5a43b5" : "#c9c6d6"} style={{ transition: "y .25s, height .25s, fill .3s" }} />; })}</g>
-        <line x1={mark} x2={mark} y1="64" y2="370" stroke="#ff725c" strokeWidth="2" />
-        {/* no moving playhead: the bars filling in say where it is */}
+        <g filter="url(#wv-grain)">{WV_H.map((h, i) => { const bx = X0 + (X1 - X0) * (i / (WV_N - 1)), q = bx >= mark - 1 && bx <= end + 1, hh = Math.min(380, h * 300 * amp(i, bx));
+          return <rect key={i} x={bx - 3.6} y={210 - hh / 2} width="7.2" height={hh} rx="3.6" fill={q ? "#ff725c" : "#c9c6d6"} />; })}</g>
       </svg>
       <em className="wv-mark" style={{ left: `${(mark / 1000) * 100}%` }}>0:40 · your OK</em>
     </span>);
@@ -690,7 +693,11 @@ function AskOk({ ask, k, onClose }) {
     <button type="button" className="fm-ok-go" onClick={ok}>{ask.l}</button><button type="button" className="fm-ok-later" onClick={() => { dispatchEvent(new CustomEvent("north:file-later", { detail: { k } })); onClose(); }}>Not now</button></motion.div>;
 }
 // page: it takes over the page itself (the main panel, beside the sidebar), as a page you went into, not a window over everything
-export function FileModal({ f, from, onClose, by, startFull, min, ask, page }) {
+export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask, page }) {
+  // closing a page that took over: the sidebar unfolds at the very moment the page folds back into its row (one move, not a
+  // close, then a slide, then the sidebar)
+  const railed = useRef(false), unrail = () => { if (!railed.current) return; railed.current = false; const r = document.documentElement.classList; r.add("side-anim"); r.remove("is-rail"); setTimeout(() => r.remove("side-anim"), 640); };
+  const onClose = () => { unrail(); onClose0(); };
   const [at, setAt] = useState(0), [full, setFull] = useState(!!startFull), // the expand button opens it full screen straight away
     [cm, setCm] = useState(null);
   const [, setV] = useState(0); useDocCtl(f, { at, setAt, setFull, setCm, close: onClose, bump: () => setV((v) => v + 1) });
@@ -703,8 +710,8 @@ export function FileModal({ f, from, onClose, by, startFull, min, ask, page }) {
   const mn = page && !pr && typeof document !== "undefined" && document.querySelector(".main"), mr0 = mn && mn.getBoundingClientRect(), RAIL_W = 64;
   const mr = mr0 && { left: RAIL_W, top: mr0.top, width: mr0.right - RAIL_W, height: mr0.height };
   useEffect(() => { if (!mr) return; const r = document.documentElement.classList, had = r.contains("is-rail"); if (had) return;
-    r.add("side-anim"); r.add("is-rail"); const t = setTimeout(() => r.remove("side-anim"), 640);
-    return () => { clearTimeout(t); r.add("side-anim"); r.remove("is-rail"); setTimeout(() => r.remove("side-anim"), 640); }; }, []);
+    railed.current = true; r.add("side-anim"); r.add("is-rail"); const t = setTimeout(() => r.remove("side-anim"), 640);
+    return () => { clearTimeout(t); unrail(); }; }, []);
   const w = Math.min(1040, W - 120), h = Math.min(820, H - 80), to = pr ? { left: pr.left, top: pr.top, width: pr.width, height: pr.height } : mr && !full ? { left: mr.left, top: mr.top, width: mr.width, height: mr.height } : full ? { left: 13, top: 13, width: W - 26, height: H - 26 } : { left: (W - w) / 2, top: (H - h) / 2, width: w, height: h }; // full view keeps the frame's 13px edge
   // on the phone too a file grows out of what you tapped (its picture) into the whole screen, and folds back into it: North's open
   const start = from ? { left: from.left, top: from.top, width: from.width, height: from.height } : { ...to, top: to.top + 20 };
@@ -712,8 +719,8 @@ export function FileModal({ f, from, onClose, by, startFull, min, ask, page }) {
   return (
     <>
       {!(mr && !full) && <motion.div className="fm-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onClick={onClose} />}
-      <motion.div className={`fm${mr && !full ? " is-page" : ""}`} role="dialog" aria-label={f.t} initial={{ ...start, borderRadius: 14 }} animate={{ ...to, borderRadius: 16 }} exit={{ ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }}
-        transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}>
+      <motion.div className={`fm${mr && !full ? " is-page" : ""}`} role="dialog" aria-label={f.t} initial={{ ...start, borderRadius: 14 }} animate={{ ...to, borderRadius: 16 }} exit={{ ...start, opacity: 0, transition: { duration: mr ? 0.4 : 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: mr ? 0.32 : 0.28, duration: 0.08 } } }}
+        transition={{ duration: mr ? 0.4 : 0.5, ease: [0.32, 0.72, 0, 1] }}> {/* a page moves with the sidebar: the same .4s on the same curve */}
         {/* laid out at its full size from the first frame, so the box uncovers it as it grows (no empty card, no reflow) */}
         <motion.div className="fm-in" style={{ width: to.width, height: to.height }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08, delay: 0.28 } }}>
           <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} />
