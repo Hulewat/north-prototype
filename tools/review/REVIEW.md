@@ -52,6 +52,7 @@ These come from Seth's own corrections. Each was a real miss that he had to find
 10. Is anything a pill? Any capsule-shaped label, button, tab, filter or toast is a finding. North doesn't use pills.
 11. Is it a desktop part squeezed onto the phone (tiny labels, side columns, hover-only things, three squeezed columns)?
 12. Is any text unreadable (under about 11px)? Any control or input thinner than medium weight?
+12b. Is every face (avatar, photo) round and square? A face stretched into an oval or a banner is a finding ("ahahaha that aint right").
 13. Is there a white surface or an outline added to a component? A drop shadow? Those break North's craft.
 
 **Does it sit right?**
@@ -66,6 +67,7 @@ These come from Seth's own corrections. Each was a real miss that he had to find
 19. Can the last thing on the page scroll clear of the floating North button and the foot bar?
 
 **Does it move right?** (for the before/after pairs in the manifest)
+19b. Anything North does for you that reaches other people (a meeting, a message): is there one card to check first, with every guess visible and changeable (who and why, when and why), and does the work then show where it lands (pencilled in, working, filled in)?
 20. After an action, did the screen say what happened, and does the list reflect it (an item gone, a row saying "Snoozed till…")?
 21. Does every page you went into have Back, top left? Every sheet a full-size × in the top-left circle, no grabber, over light glass?
 21b. Do things of the same kind open the same way? Every page you go into grows out of the row or card you tapped and its content cascades in (North's open; a plain slide is lazy); anything that expands in place, grows from a thumbnail, or opens differently from its neighbour in the same list is a finding.

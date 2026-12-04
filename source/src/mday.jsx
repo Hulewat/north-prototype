@@ -12,6 +12,7 @@ import { Face } from "./work.jsx";
 import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY, Seg2 } from "./meetings.jsx";
 import { Av, nameOf, DotSphere, LetterLight } from "./goals.jsx";
 import { toast } from "./mchat.jsx";
+import { BOOKED, onBooked, bookedChanged, workOf, book } from "./booked.js";
 import { MeetingPhone } from "./mmeet.jsx";
 import { createPortal } from "react-dom";
 import { agentJobs } from "./goals.jsx";
@@ -24,38 +25,14 @@ const RISE = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1,
 const NAME = { seth: "Beyonce", jordan: "Jordan", sam: "Sam" };
 const until = (m) => { const d = m - NOW_MIN, h = Math.floor(d / 60), mm = d % 60; return d <= 0 ? "now" : h ? `in ${h}h${mm ? ` ${mm}m` : ""}` : `in ${mm}m`; };
 
-// ---- meetings you add from the phone (the + in the top bar): kept for the session, on the calendar with the rest
-const ADDED = []; let addedSubs = [];
-const useAdded = () => { const [, f] = useState(0); useEffect(() => { const h = () => f((v) => v + 1); addedSubs.push(h); return () => { addedSubs = addedSubs.filter((x) => x !== h); }; }, []); };
-const addedChanged = () => addedSubs.forEach((h) => h());
-const KIND_C = "#5b6f86"; // a meeting you made: North's slate until it has a kind
-// North does the legwork the moment you add it: checks everyone's calendars, sends the invites, writes the agenda. Until it's
-// done the meeting is pencilled in (the tray's grey, what North is doing lit up in it, the working mark at its edge); when the
-// invites are out it fills with its colour. Each step is real time on the meeting, so it carries on whichever view you're in
-const STEP_MS = 2600;
-const workOf = (x) => { if (!x.t0) return null; const ppl = x.who.map((k) => nameOf(k)), n = Math.max(0, Math.floor((Date.now() - x.t0) / STEP_MS));
-  const steps = [ppl.length === 0 ? "Checking your calendar" : ppl.length === 1 ? `Checking ${ppl[0]}'s calendar` : ppl.length === 2 ? `Checking ${ppl[0]} and ${ppl[1]}'s calendars` : `Checking ${ppl.length} calendars`,
-    ppl.length ? "Sending the invites" : "Holding the time", "Writing the agenda"];
-  return n < steps.length ? steps[n] : null; };
+// ---- meetings North books (asked for anywhere, or made with +): one store with desktop (booked.js), on the calendar with the rest.
+// Until North has set one up it's pencilled in (the tray's grey, what North is doing lit up in it, the working mark at its
+// edge); when the invites are out it fills with its colour
+const ADDED = BOOKED, addedChanged = bookedChanged;
+const useAdded = () => { const [, f] = useState(0); useEffect(() => onBooked(() => f((v) => v + 1)), []); };
+const KIND_C = "#5b6f86"; // a meeting North booked: its slate until it has a kind
 const dayOf = (o) => { const a = dayAgenda(o), mine = ADDED.filter((x) => x.off === o).map((x) => ({ k: x.k, t: x.t, col: KIND_C, start: x.start, dur: x.dur, past: o < 0 || (o === 0 && x.start + x.dur <= NOW_MIN), mine: [], added: x, work: workOf(x) }));
   return { ...a, items: [...a.items, ...mine].sort((p, q) => p.start - q.start || q.dur - p.dur) }; };
-// ---- "add a meeting with Paul and Jordan, first time we're all free": typed or said into the ask bar on Your Day. North finds the
-// first half hour you're all free (weekdays, 9 to 5, from now), pencils it in there and does the rest as for one you add. Anything
-// else you ask goes to the chat as always
-const PEOPLE = ["paul", "caleb", "heather", "jordan", "lisa", "sam", "dustin"];
-const busyAt = (k, o, m) => { let h = 7; for (const c of `${k}:${o}:${Math.floor(m / 30)}`) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 4 === 0; }; // their calendars (sample)
-const firstFree = (who, dur) => { for (let o = 0; o < 21; o++) { const d = atOff(o); if (d.getDay() === 0 || d.getDay() === 6) continue; const mine = dayOf(o).items;
-  for (let m = Math.max(9 * 60, o === 0 ? Math.ceil((NOW_MIN + 15) / 30) * 30 : 0); m + dur <= 17 * 60; m += 30) {
-    if (mine.some((e) => e.start < m + dur && e.start + e.dur > m)) continue;
-    let ok = true; for (let x = m; x < m + dur; x += 30) if (who.some((k) => busyAt(k, o, x))) ok = false;
-    if (ok) return { off: o, start: m }; } } return null; };
-const MEET_ASK = /\b(add|book|set ?up|schedule|put|find|get|grab)\b.*\b(meeting|call|sync|time|1:1|catch ?up)\b|\bmeet(ing)? with\b/i;
-const meetAsk = (q) => { const s = typeof q === "string" ? q : q && q.text; if (!s || !MEET_ASK.test(s)) return null; const lo = s.toLowerCase();
-  const who = PEOPLE.filter((k) => new RegExp(`\\b${nameOf(k).toLowerCase()}\\b`).test(lo)); if (!who.length) return null;
-  const dur = /\b(hour and a half|90)\b/i.test(s) ? 90 : /\b(an?|one|1) ?(hour|hr)\b/i.test(s) ? 60 : /\b45\b/.test(s) ? 45 : 30, at = firstFree(who, dur); if (!at) return null;
-  const ab = s.match(/\b(?:about|re|to (?:discuss|go over|talk about))\s+(?:the\s+)?([^,.?!]+?)(?=[,.?!]|\s+(?:with|first|asap|next|this|tomorrow)\b|$)/i), ppl = who.map(nameOf);
-  const rec = { k: `new-${Date.now()}`, t: ab ? ab[1][0].toUpperCase() + ab[1].slice(1) : `With ${ppl.length > 1 ? `${ppl.slice(0, -1).join(", ")} and ${ppl[ppl.length - 1]}` : ppl[0]}`, ...at, dur, who, t0: Date.now() + 700 };
-  ADDED.push(rec); addedChanged(); return rec; };
 // meetings that overlap sit side by side, each in its own lane, never drawn over each other (a double-booked hour reads as two)
 const lanes = (items) => { const out = items.map((e) => ({ e, lane: 0, of: 1 })); let group = [], end = -1;
   const close = () => { const n = Math.max(1, ...group.map((g) => g.lane + 1)); group.forEach((g) => { g.of = n; }); group = []; };
@@ -217,7 +194,7 @@ function NewMeeting({ init, onClose }) {
   useEffect(() => { const k = (ev) => ev.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
   const save = (e) => { e.preventDefault(); if (!t.trim()) return; const [y, m, dd] = date.split("-").map(Number), off = Math.round((new Date(y, m - 1, dd) - atOff(0)) / 864e5), [hh, mm] = at.split(":").map(Number);
     const rec = { k: ed ? ed.k : `new-${Date.now()}`, t: t.trim(), off, start: hh * 60 + mm, dur: +len, who };
-    if (ed) Object.assign(ed, rec); else ADDED.push({ ...rec, t0: Date.now() + 500 }); addedChanged(); onClose(rec);
+    if (ed) { Object.assign(ed, rec, { names: who.map(nameOf) }); addedChanged(); } else book({ ...rec, names: who.map(nameOf) }); onClose(rec);
     const d = atOff(off); if (ed) toast(`${ed ? "Saved" : "Added"}: ${rec.t}, ${["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()]} ${MON[d.getMonth()].slice(0, 3)} ${d.getDate()}, ${clock(rec.start)} ${rec.start < 720 ? "AM" : "PM"}`); };
   const del = () => { const i = ADDED.indexOf(ed); if (i > -1) ADDED.splice(i, 1); addedChanged(); onClose(null); toast(`Removed: ${ed.t}`); };
   const sheet = (<>
@@ -254,11 +231,10 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
   useEffect(() => { if (!busy) return; const t = setInterval(() => bump((v) => v + 1), 250); return () => clearInterval(t); }, [busy]);
   const shown = dayOf(day), dl = atOff(day);
   // a meeting from the calendar opens on its own page (grown from its block); one you made opens its sheet to change it
-  // asked for a meeting: it lands on the calendar where it's going, North working on it; the toast says why that time
-  const askApi = useRef(null), ask = (q) => { const r = meetAsk(q); if (!r) return onAsk(q); askApi.current && askApi.current.close(); setDay(r.off); setView("day");
-    const d = atOff(r.off), when = `${r.off === 0 ? "today" : r.off === 1 ? "tomorrow" : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][d.getDay()]} ${clock(r.start).replace(":00", "")} ${r.start < 720 ? "AM" : "PM"}`;
-    toast(`First time you're all free: ${when}`, { l: "Change", fn: () => setNm({ edit: ADDED.find((x) => x.k === r.k) }) });
+  // a meeting booked from anywhere (the card over the ask bar, or desktop): Your Day opens on its day and brings it into view
+  useEffect(() => { const f = (e) => { const r = e.detail; setDay(r.off); setView("day");
     setTimeout(() => { const el = document.querySelector(`.mday-ev[data-k="${r.k}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 500); };
+    addEventListener("north-m:see-meeting", f); return () => removeEventListener("north-m:see-meeting", f); }, []);
   const openEv = (e, el) => e.added ? setNm({ edit: e.added }) : setMeet({ ...e, from: el ? measure(el) : null }), openDay = (o) => { setDay(o); setView("day"); };
   const scroller = useRef(null), headRef = useRef(null), [small, setSmall] = useState(false);
   useEffect(() => { const sc = scroller.current; if (!sc) return; const on = () => { const h = headRef.current; if (h) setSmall(sc.scrollTop > h.offsetTop + h.offsetHeight * 0.5 - 60); };
@@ -297,7 +273,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
       <header className="nmc-top mhm-top mwk-top"><div className="mwk-bar"><MenuBtn onClick={onMenu} onBack={onBack} />
         <span className="mwk-ttw"><AnimatePresence initial={false}>{small && <motion.b key="t" className="mwk-tt" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.26, ease: EASE }}>Your Day</motion.b>}</AnimatePresence></span>
           <span className="mwk-acts"><button type="button" className={`mwk-ib${nm ? " is-on" : ""}`} aria-label="New meeting" onClick={() => setNm({ off: Math.max(0, day) })}>{PLUS}</button></span></div></header>
-      <NorthAsk onAsk={ask} api={askApi} say="Add a meeting with Paul and Jordan, first time we're all free" />
+      <NorthAsk onAsk={onAsk} say="Add a meeting with Paul and Jordan, first time we're all free" />
       <AnimatePresence>{meet && <MeetingPhone key="mt" m={meet.m} from={meet.from} onBack={() => setMeet(null)} onDraft={onDraft} onAsk={(q) => { setMeet(null); onAsk(q); }} />}</AnimatePresence>
       <AnimatePresence>{nm && <NewMeeting key="nm" init={nm} onClose={(rec) => { setNm(null); if (rec) { setDay(rec.off); setView("day"); } }} />}</AnimatePresence>
       <AnimatePresence>{jobsOn && <JobsSheet key="js" onClose={() => setJobsOn(false)} onWork={() => { setJobsOn(false); onPage("work"); }} />}</AnimatePresence>

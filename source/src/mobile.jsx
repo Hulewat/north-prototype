@@ -4,6 +4,7 @@
 // The menu opens the way Claude's app does: the places first, large (Home, Ask, Work, More — More holds the rest of the
 // desktop sidebar: Agents, Meetings, Company Health, ARR movement and the Teams), then what you've pinned, then your chats.
 // On a desktop it shows inside a phone (#phone, a 393 × 852 screen like the Figma frames); on a phone it's full screen.
+import { readMeeting, MeetRise, getThis } from "./asks.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
@@ -108,6 +109,11 @@ export function MobileApp({ framed }) {
   const page = (v) => { setH([]); setView(v); hide(); }; // a page of its own (Work, Agents, Company Health)
   const openIn = (s) => { deeper(); setSeed(s); setN((v) => v + 1); setView("chat"); }; // asked from a page: the chat can take you back
   const pageIn = (v) => { if (v === viewR.current) return; deeper(); setView(v); };
+  // say the verb, North brings the rest: a meeting asked for on any page rises as its card over the ask bar (true tells the bar
+  // it was handled); anything else goes to the chat
+  const [mt, setMt] = useState(null);
+  const ask = (q) => { const d = readMeeting(q, getThis()); if (d) { setMt({ d, k: Date.now() }); return true; } openIn(typeof q === "string" ? { text: q } : q); };
+  const booked = (r) => { setMt(null); pageIn("day"); setTimeout(() => dispatchEvent(new CustomEvent("north-m:see-meeting", { detail: r })), 380); };
   const onBack = hist.length ? goBack : null;
   useEffect(() => { const f = (e) => pageIn(e.detail); addEventListener("north-m:page", f); return () => removeEventListener("north-m:page", f); }, []); // a toast's "Open" (a file you added → Work)
   // the page is in the address, so widening the window to desktop lands on the same page (and back)
@@ -135,19 +141,20 @@ export function MobileApp({ framed }) {
         <AnimatePresence initial={false} mode="popLayout">
           {view === "day"
             ? <motion.div key="day" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-                <MDay onMenu={show} onBack={onBack} onAsk={(q) => openIn(typeof q === "string" ? { text: q } : q)} onPage={pageIn} onDraft={(t) => openIn({ draft: t })} /></motion.div>
+                <MDay onMenu={show} onBack={onBack} onAsk={ask} onPage={pageIn} onDraft={(t) => openIn({ draft: t })} /></motion.div>
             : view === "work"
             ? <motion.div key="work" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-                <MWork onMenu={show} onBack={onBack} onAsk={(q) => openIn(typeof q === "string" ? { text: q } : q)} onDraft={(t) => openIn({ draft: t })} /></motion.div>
+                <MWork onMenu={show} onBack={onBack} onAsk={ask} onDraft={(t) => openIn({ draft: t })} /></motion.div>
             : view === "home"
             ? <motion.div key={"home" + replay} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-                <MHome onMenu={show} onBack={onBack} onAsk={(q) => openIn(typeof q === "string" ? { text: q } : q)} onDecision={(k) => openIn({ dec: k })} onNorth={() => openIn({})} /></motion.div>
+                <MHome onMenu={show} onBack={onBack} onAsk={ask} onDecision={(k) => openIn({ dec: k })} onNorth={() => openIn({})} /></motion.div>
             : <motion.div key={"c" + n} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MChat seed={seed} framed={framed} onMenu={show} onBack={onBack} onNew={() => { setSeed({}); setN((v) => v + 1); }} onOpenChat={(k) => openIn({ conv: k })} /></motion.div>}
         </AnimatePresence>
       </motion.div>
       {/* one place for every toast (under the header, out of the thumb's way), and the share sheet any card can open */}
       <ToastHost /><ShareSheet />
+      <AnimatePresence>{mt && <MeetRise key={mt.k} d={mt.d} onClose={() => setMt(null)} onBooked={booked} />}</AnimatePresence>
       {menu && <Menu p={p} leaving={leaving} onClose={hide} open={open} home={home} page={page} at={view} />}
       {/* any file opens over whatever you're on, growing out of what you tapped (desktop's own viewer, full screen on a phone) */}
       <FileHost names={(k) => (AGENTS[k] ? AGENTS[k].n : PEOPLE[k] ? PEOPLE[k].n : k === "sam" ? "Sam" : k)} />

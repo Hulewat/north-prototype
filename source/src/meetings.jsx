@@ -6,7 +6,8 @@ import { setBand } from "./lib.js";
 // Sample data throughout, drawn from the prototype's own people, figures and agent jobs.
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, LayoutGroup, usePresence } from "motion/react";
-import { Av, agentJobs, choose, unchoose, moveOf, useGoals, NeedsYou } from "./goals.jsx";
+import { Av, agentJobs, choose, unchoose, moveOf, useGoals, NeedsYou, DotSphere, LetterLight } from "./goals.jsx";
+import { BOOKED, onBooked, workOf, busy as bookedBusy } from "./booked.js";
 import { AGENTS, RowHover, SelIn } from "./agents.jsx";
 import { showFile, momentOf, TranscriptView, FILE_OF } from "./files.jsx";
 import { onIntent } from "./voice-intents.js";
@@ -499,7 +500,14 @@ function occurs(m, d) {
   if (m.nth && Math.ceil(d.getDate() / 7) !== m.nth) return false;
   return true;
 }
-function eventsOn(d, hidden = {}) {
+// what North booked (asked for anywhere): on the big calendar with the rest, pencilled in until it's set up
+TYPES.booked = "#5b6f86";
+const bookedOn = (d) => { const o = Math.round((d - TODAY) / 864e5); return BOOKED.filter((x) => x.off === o).map((x) => ({ key: x.k, booked: x, d, past: d < TODAY || (o === 0 && x.start + x.dur <= NOW.getHours() * 60 + NOW.getMinutes()), wk: null,
+  m: { k: x.k, t: x.t, type: "booked", at: x.start, dur: x.dur, weeks: [] } })); };
+const useBooked = () => { const [, f] = useState(0), b = bookedBusy(); useEffect(() => onBooked(() => f((v) => v + 1)), []);
+  useEffect(() => { if (!b) return; const t = setInterval(() => f((v) => v + 1), 250); return () => clearInterval(t); }, [b]); };
+function eventsOn(d, hidden = {}, withBooked = false) {
+  if (withBooked) return [...eventsOn(d, hidden), ...bookedOn(d)].sort((a, b) => a.m.at - b.m.at);
   return MEETINGS.filter((m) => !hidden[m.type] && occurs(m, d)).map((m) => {
     const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), Math.floor(m.at / 60), m.at % 60), past = at < NOW;
     const rec = m.weeks.find((w) => w.d === `${DAY[d.getDay()]}, ${md(d)}`) || (past ? m.weeks.find((w) => recDate(w) <= d) : null);
@@ -547,6 +555,10 @@ function useCal() {
   const pick = (v) => { setDir(0); setView(v); }; // a new view isn't a step in time: it fades through, it doesn't slide
   // the small calendar shows every day: a weekend you pick there is shown, even with weekends hidden on the big one
   const goAny = (d, v) => { const nd = clampD(d); setDir(v && v !== view ? 0 : nd > cur ? 1 : nd < cur ? -1 : 0); setCur(nd); if (v) setView(v); };
+  // a meeting North just booked ("see it on your calendar"): the calendar opens on its day
+  useEffect(() => { const g = (r) => { setDir(0); setCur(clampD(addD(TODAY, r.off))); setView("day");
+      setTimeout(() => { const el = document.querySelector(`[data-ev="${r.k}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 700); }; if (window.__northCalGo != null) { g(window.__northCalGo); window.__northCalGo = null; }
+    const f = (e) => g(e.detail); addEventListener("north:cal-go", f); return () => removeEventListener("north:cal-go", f); }, []);
   return { view, setView: pick, goAny, weekends, setWeekends: (v) => { setDir(0); setWeekends(v); if (!v) setCur((d) => wkday(d)); }, cur, setCur, go, open, setOpen, hidden, setHidden, dir };
 }
 // Week is all seven days; 5 Day is the working week
@@ -632,12 +644,13 @@ function yourTasks(e, all) { const w = e.m.weeks[0]; if (!w) return []; const at
 
 // ---- the card. A meeting is its colour as a soft fill, rounded like everything here; nothing ruled down its side
 function Ev({ e, c, view, i, gone }) {
-  const h = (e.m.dur / 60) * PX - 4, short = h < 40, mine = yourTasks(e), task = mine[0];
+  const h = (e.m.dur / 60) * PX - 4, short = h < 40, mine = yourTasks(e), task = mine[0], work = e.booked ? workOf(e.booked) : null;
   return (
-    <button data-ev={e.key} type="button" className={`mg-ev${e.past ? " is-past" : ""}${short ? " is-short" : ""}${gone ? " is-gone" : ""}${task ? " has-task" : ""}`} tabIndex={gone ? -1 : undefined}
+    <button data-ev={e.key} type="button" className={`mg-ev${e.past ? " is-past" : ""}${short ? " is-short" : ""}${gone ? " is-gone" : ""}${task ? " has-task" : ""}${work ? " is-working" : ""}`} tabIndex={gone ? -1 : undefined}
       style={{ top: ((e.m.at - H0 * 60) / 60) * PX + 2, height: Math.max(26, h), "--c": TYPES[e.m.type], "--i": i }}
-      onClick={(ev) => { ev.stopPropagation(); c.setOpen(e); }}>
-      <span className="mg-ev-h"><b>{e.m.t}</b>{view === "day" && <span>{hm(e.m.at)}–{hm(e.m.at + e.m.dur)}</span>}</span> {/* in a week the hour line says when; only Day spells it out */}
+      onClick={(ev) => { ev.stopPropagation(); if (!e.booked) c.setOpen(e); }}>
+      <span className="mg-ev-h"><b>{e.m.t}</b>{work ? <span className="mg-ev-w"><LetterLight text={work} pass={1.9} /></span> : view === "day" && <span>{hm(e.m.at)}–{hm(e.m.at + e.m.dur)}</span>}</span>
+      {work && <span className="mg-ev-ds"><DotSphere run seed={e.key} size={18} /></span>} {/* in a week the hour line says when; only Day spells it out */}
       {/* your task from this meeting, where the faces were: what to take care of before (or because of) it */}
       {/* a day has room for the task itself (cut off if long, whole on hover); a week says how many */}
       {task && (view === "day" ? <span className="mg-ev-task" title={mine.map((t) => t.t).join(" · ")}><em>{mine.length > 1 ? `${mine.length} tasks needed` : task.t}</em></span>
@@ -645,6 +658,7 @@ function Ev({ e, c, view, i, gone }) {
     </button>);
 }
 function Grid({ c, days }) {
+  useBooked();
   return (
     <div className={`mg-cg is-${c.view}`} style={{ "--n": days.length }}>
       {c.view !== "day" && <div className="mg-cg-h"><span className="mg-cg-gut" />
@@ -653,22 +667,23 @@ function Grid({ c, days }) {
       <div className="mg-cg-b">
         <div className="mg-cg-t">{Array.from({ length: H1 - H0 }, (_, i) => <span key={i} style={{ top: i * PX }}>{i ? ampm(H0 + i) : ""}</span>)}</div>
         {days.map((d, di) => <div key={dk(d)} className={`mg-cg-c${same(d, TODAY) && c.view !== "day" ? " is-today" : ""}`} style={{ height: (H1 - H0) * PX, backgroundImage: GRID }}>
-          {eventsOn(d).map((e, j) => <Ev key={e.key} e={e} c={c} view={c.view} i={di * 2 + j} gone={!!c.hidden[e.m.type]} />)}</div>)}
+          {eventsOn(d, {}, true).map((e, j) => <Ev key={e.key} e={e} c={c} view={c.view} i={di * 2 + j} gone={!!c.hidden[e.m.type]} />)}</div>)}
       </div>
     </div>);
 }
 function Month({ c }) {
+  useBooked();
   const m0 = new Date(c.cur.getFullYear(), c.cur.getMonth(), 1), last = new Date(m0.getFullYear(), m0.getMonth() + 1, 0), rows = [];
   for (let w = monOf(m0); w <= last; w = addD(w, 7)) rows.push(w);
   return (
     <div className="mg-mo" style={{ "--cols": cols(c) }}>
       <div className="mg-mo-h">{WK.slice(0, cols(c)).map((x) => <span key={x}>{x}</span>)}</div>
-      {rows.map((w, ri) => <div key={dk(w)} className="mg-mo-r">{Array.from({ length: cols(c) }, (_, i) => i).map((i) => { const d = addD(w, i), all = eventsOn(d), evs = all.filter((e) => !c.hidden[e.m.type]), shown = new Set(evs.slice(0, 3).map((e) => e.key)), out = d.getMonth() !== m0.getMonth();
+      {rows.map((w, ri) => <div key={dk(w)} className="mg-mo-r">{Array.from({ length: cols(c) }, (_, i) => i).map((i) => { const d = addD(w, i), all = eventsOn(d, {}, true), evs = all.filter((e) => !c.hidden[e.m.type]), shown = new Set(evs.slice(0, 3).map((e) => e.key)), out = d.getMonth() !== m0.getMonth();
         return (
           <div key={i} className={`mg-mo-c${out ? " is-out" : ""}${same(d, TODAY) ? " is-today" : ""}`}>
             <button type="button" className="mg-mo-d" onClick={() => c.go(d, "day")}>{d.getDate()}</button>
             {all.filter((e) => shown.has(e.key) || c.hidden[e.m.type]).map((e, j) => <button key={e.key} tabIndex={c.hidden[e.m.type] ? -1 : undefined} data-ev={e.key} type="button" style={{ "--c": TYPES[e.m.type], "--i": ri + i + j }}
-              className={`mg-chip${e.past ? " is-past" : ""}${c.hidden[e.m.type] ? " is-gone" : ""}`} onClick={(ev) => { ev.stopPropagation(); c.setOpen(e); }}>
+              className={`mg-chip${e.past ? " is-past" : ""}${c.hidden[e.m.type] ? " is-gone" : ""}${e.booked && workOf(e.booked) ? " is-working" : ""}`} onClick={(ev) => { ev.stopPropagation(); if (!e.booked) c.setOpen(e); }}>
               <b>{e.m.t}</b><span>{hm(e.m.at)}</span></button>)}
             {evs.length > 3 && <button type="button" className="mg-more" onClick={() => c.go(d, "day")}>See {evs.length - 3} more</button>}
           </div>); })}</div>)}

@@ -6453,7 +6453,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .mg-ev { position: absolute; left: 4px; right: 4px; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; padding: 7px 10px; border: 0; text-align: left; overflow: hidden; cursor: pointer; font: inherit;
   background: var(--c); }
 .mg-ev b, .mg-chip b { color: #fff !important; }
-.mg-ev span:not(.mday-ev-w):not(.mday-ev-w span):not(.mday-ev-ds), .mg-chip span { color: rgba(255,255,255,.74) !important; } /* a meeting North is still setting up lights its own letters */
+.mg-ev span:not(.mday-ev-w):not(.mday-ev-w span):not(.mday-ev-ds):not(.mg-ev-w):not(.mg-ev-w span):not(.mg-ev-ds), .mg-chip span { color: rgba(255,255,255,.74) !important; } /* a meeting North is still setting up lights its own letters */
 .mg-ev > .hv-fill, .mg-chip > .hv-fill { background: rgba(255,255,255,.14); }
 .mg-ev > * { position: relative; flex: none; }
 .mg-ev::after, .mg-chip::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--noise) 0 0 / 160px 160px; mix-blend-mode: soft-light; opacity: .9; pointer-events: none; } /* the bars' grain: a surface, not a flat swatch */
@@ -9190,5 +9190,55 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .mday-ev.is-working { align-items: center !important; }
 .mday-ev-w { font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .mday-ev-ds { flex: none; margin-left: auto; display: grid; place-items: center; color: var(--navy); }
+
+/* ---- a meeting before it's booked (asks.jsx): North's tray card. The paper holds its name, when, who and why, what it's about;
+   the foot is its one move. The same card on the phone (rising over the ask bar) and on desktop (in the conversation) */
+.mtc { --mt-paper: #fffdfb; --mt-shell: #ededed; --mt-line: #e6e4e1; --mt-grey: #8a8a8a; --mt-sub: #545454; position: relative; border-radius: 10px; padding: 1px 1px 0; background: var(--mt-shell); text-align: left; color: var(--navy, #093555); }
+.mtc-p { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 14px 16px 12px; border-radius: 9px; background: var(--mt-paper); }
+.mtc-x { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy, #093555); cursor: pointer; }
+.mtc-x:hover { background: rgba(9,53,85,.06); }
+.mtc-t { width: calc(100% - 36px); height: 28px; margin: 0 0 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 17px; line-height: 24px; font-weight: 600; color: var(--navy, #093555); outline: none; text-overflow: ellipsis; }
+b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
+.mtc-when { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 0 -16px; padding: 8px 16px 12px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 .5px 0 var(--mt-line); }
+.mtc-when:disabled { cursor: default; }
+.mtc-when b { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy, #093555); }
+.mtc-when span { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--mt-grey); }
+.mtc-when:not(:disabled):hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.mtc-pick { overflow: hidden; margin: 0 -16px; box-shadow: 0 .5px 0 var(--mt-line); }
+.mtc-len { padding: 12px 16px 4px; }
+.mtc-slots { display: flex; flex-direction: column; padding: 4px 0 8px; }
+.mtc-slots button { height: 36px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; text-align: left; color: var(--navy, #093555); cursor: pointer; }
+.mtc-slots button:hover, .mtc-slots button[aria-pressed="true"] { background: rgba(9,53,85,.05); }
+.mtc-q { margin: 14px 0 2px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--navy, #093555); }
+.mtc-who, .mtc-add { list-style: none; margin: 0 -16px; padding: 0; }
+.mtc-who li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 8px 0 16px; box-shadow: 0 .5px 0 var(--mt-line); }
+.mtc-who .mtc-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mtc .gq-av { flex: none; }
+.mtc-who b, .mtc-add b { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--navy, #093555); }
+.mtc-who em { font-style: normal; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--mt-grey); }
+.mtc-rm { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--mt-grey); cursor: pointer; }
+.mtc-rm:hover { color: var(--navy, #093555); background: rgba(9,53,85,.06); }
+.mtc-add button { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 16px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 .5px 0 var(--mt-line); }
+.mtc-add button b { flex: 1; } .mtc-add i { display: grid; color: var(--navy, #093555); }
+.mtc-add button:hover { background: rgba(9,53,85,.04); }
+.mtc-more { align-self: flex-start; display: flex; align-items: center; gap: 8px; height: 40px; margin-top: 2px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--navy, #093555); cursor: pointer; }
+.mtc-att { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mt-sub); }
+.mtc-att svg { flex: none; color: var(--navy, #093555); }
+.mtc-go { width: 100%; height: 51px; margin-top: -7px; padding: 7px 16px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: none; font: inherit; color: var(--navy, #093555); cursor: pointer;
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
+.mtc-go span { min-width: 0; font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mtc-go:disabled { cursor: default; } .mtc-go:disabled span, .mtc-go:disabled svg { opacity: .35; }
+.mtc-go.is-work { cursor: default; } .mtc-ds { display: grid; color: var(--navy, #093555); }
+.mtc-go.is-done span { color: var(--navy, #093555); }
+/* on the phone: over light glass, just above the ask bar */
+.mtc-rise { position: absolute; z-index: 97; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); max-height: calc(100% - 160px); overflow-y: auto; border-radius: 10px; touch-action: none; }
+.mtc-rise .mtc-x { width: 36px; height: 36px; }
+/* on desktop's calendar: a meeting North is still setting up, pencilled in */
+.mg-ev, .mg-chip { transition: background-color .7s cubic-bezier(.22,1,.36,1); }
+.mg-ev.is-working, .mg-chip.is-working { background: var(--well, #e6e4e1) !important; }
+.mg-ev.is-working b, .mg-chip.is-working b { color: var(--navy) !important; }
+.mg-ev-w { font-size: 12px; line-height: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.mg-ev-ds { flex: none; margin-left: auto; display: grid; place-items: center; color: var(--navy); }
+.mg-ev span.mg-ev-w, .mg-ev span.mg-ev-ds { color: inherit; }
 </style>
 <div id="root"></div>

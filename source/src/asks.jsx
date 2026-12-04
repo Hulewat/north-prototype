@@ -1,0 +1,156 @@
+// ---- say the verb, North brings the rest (DESIGN-RULES: every action, every screen, every conversation). Meetings first.
+// "set up a meeting about this chart", "add a meeting with Paul and Jordan, first time we're all free", "grab 15 with Lisa
+// tomorrow": North reads what it can from the words, fills every gap from context (what's on screen or what the conversation is
+// about, who owns that, everyone's calendars), and asks only what it can't guess, inline. A meeting reaches other people, so it
+// shows as one card first (each guess tappable, each person with why they're there); Book it does it, and the work shows where it
+// lands: pencilled in, the working mark, the step lit up, filled in when the invites are out.
+import React, { useEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { dayAgenda, NOW_MIN, TODAY, Seg2 } from "./meetings.jsx";
+import { Av, DotSphere, LetterLight } from "./goals.jsx";
+import { BOOKED, book, workOf } from "./booked.js";
+import { getWho } from "./seat.js";
+
+const EASE = [0.22, 1, 0.36, 1];
+const NAMES = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };
+const KEYS = Object.keys(NAMES);
+const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0] || "");
+// who owns what (the sample company): when you don't say who, the people tied to the thing are who North asks
+const OWNS = [
+  [/\b(outbound|sdrs?|prospect\w*|cold)\b/i, [["caleb", "Owns Outbound"]]],
+  [/\b(renewals?|nrr|retention|churn|smb|expansion)\b/i, [["jordan", "Owns SMB renewals"]]],
+  [/\b(inbound|marketing|webinar|leads?|campaigns?|mqls?)\b/i, [["lisa", "Owns Inbound"]]],
+  [/\b(pipeline|new business|deals?|win rate|bookings|quota|forecast|arr|revenue)\b/i, [["heather", "Owns New Business"]]],
+  [/\b(product|felix|onboarding|activation|eng\w*)\b/i, [["dustin", "Runs Product & Eng"]]],
+];
+
+// ---- what "this" is: the screen you're on sets it (a chart, a goal, a meeting, a conversation); a question about a chart carries it
+let THIS = null;
+export const setThis = (c) => { THIS = c; };
+export const clearThis = (k) => { if (THIS && (!k || THIS.k === k)) THIS = null; };
+export const getThis = () => THIS;
+
+// ---- the calendars. Yours is the real one in the prototype (its meetings, plus what North has booked); theirs are sample
+const offOf = (d) => Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - TODAY) / 864e5);
+const atOff = (o) => new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + o);
+const theirs = (k, o, m) => { let h = 7; for (const c of `${k}:${o}:${Math.floor(m / 30)}`) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 4 === 0; };
+const mine = (o) => [...dayAgenda(o).items.map((e) => [e.start, e.dur]), ...BOOKED.filter((x) => x.off === o).map((x) => [x.start, x.dur])];
+export function freeSlots(who, dur, from = 0, to = 21, n = 1, after = null) {
+  const out = [];
+  for (let o = from; o <= to && out.length < n; o++) { const wd = atOff(o).getDay(); if (wd === 0 || wd === 6) continue; const busy = mine(o);
+    for (let m = Math.max(9 * 60, o === 0 ? Math.ceil((NOW_MIN + 15) / 30) * 30 : 0); m + dur <= 17 * 60 && out.length < n; m += 30) {
+      if (after && (o < after.off || (o === after.off && m <= after.start))) continue;
+      if (busy.some(([s, d]) => s < m + dur && s + d > m)) continue;
+      let ok = true; for (let x = m; x < m + dur; x += 30) if (who.some((k) => theirs(k, o, x))) ok = false;
+      if (ok) out.push({ off: o, start: m }); } }
+  return out; }
+const clock = (m) => `${((Math.floor(m / 60) + 11) % 12) + 1}${m % 60 ? `:${String(m % 60).padStart(2, "0")}` : ""}`;
+const ap = (m) => (m < 720 ? "AM" : "PM");
+export const dayName = (o) => { const d = atOff(o); return o === 0 ? "Today" : o === 1 ? "Tomorrow" : d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); };
+export const whenOf = (s, dur) => `${dayName(s.off)} · ${clock(s.start)}${ap(s.start) === ap(s.start + dur) ? "" : ` ${ap(s.start)}`}–${clock(s.start + dur)} ${ap(s.start + dur)}`;
+
+// ---- reading the ask
+const VERB = /\b(book|schedule|set ?up|setup|put|grab|find|get|add|make|arrange|organi[sz]e)\b.*\b(meeting|time|call|sync|chat|catch ?up|1:1|one on one|review|huddle|\d+\s*(?:min|minutes|mins))\b|\b(meet|meeting|call|sync) (?:with|about)\b/i;
+const QUESTION = /^(what|when|why|how|who|which|where|is|are|did|do|does|was|were|should)\b/i;
+export function readMeeting(q, ctx = THIS) {
+  const raw = String((q && q.text) || q || "").trim(); if (!raw || !VERB.test(raw) || (QUESTION.test(raw) && !/\b(book|schedule|set ?up|add)\b/i.test(raw))) return null;
+  const me = getWho(), lo = raw.toLowerCase(), about0 = q && q.about;
+  const c = about0 ? { k: `ask:${about0}`, t: about0, kind: "chart" } : ctx;
+  // who: the names you said; "them / these people / everyone here" is who's in the conversation; otherwise whoever owns the thing
+  let who = KEYS.filter((k) => k !== me && new RegExp(`\\b${k}\\b`).test(lo)).map((k) => ({ k, why: null }));
+  if (!who.length && (/\b(them|these people|those people|everyone|everybody|the group|the team|all of us)\b/i.test(raw) || (c && c.kind === "chat")) && c && c.people && c.people.length) who = c.people.filter((k) => k !== me).map((k) => ({ k, why: "In this conversation" }));
+  if (!who.length) { const src = `${raw} ${c ? c.t : ""}`, seen = new Set();
+    for (const [re, ps] of OWNS) if (re.test(src)) for (const [k, why] of ps) if (k !== me && !seen.has(k) && seen.size < 3) { seen.add(k); who.push({ k, why }); } }
+  // how long: what you said, else half an hour
+  const mm = raw.match(/\b(\d+)\s*(?:min|minutes|mins)\b/i), hr = raw.match(/\b(an?|one|1|2|two)\s*(?:hour|hr)s?\b/i);
+  const dur = /\b(hour and a half|90 ?min)/i.test(raw) ? 90 : mm ? +mm[1] : hr ? 60 * (/2|two/.test(hr[1]) ? 2 : 1) : /\bgrab (\d+)\b/i.test(raw) ? +raw.match(/\bgrab (\d+)\b/i)[1] : 30;
+  // which days: today, tomorrow, a weekday, this or next week; else from now on
+  let from = 0, to = 21; const DOW = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+  if (/\btoday\b/i.test(raw)) to = 0; else if (/\btomorrow\b/i.test(raw)) from = to = 1;
+  else if (/\bnext week\b/i.test(raw)) { from = 7 - ((atOff(0).getDay() + 6) % 7); to = from + 4; }
+  else if (/\bthis week\b/i.test(raw)) to = 5 - atOff(0).getDay();
+  else { const w = DOW.findIndex((d) => new RegExp(`\\b${d}\\b`, "i").test(raw)); if (w >= 0) { let add = (w - atOff(0).getDay() + 7) % 7; if (/\bnext\b/i.test(raw)) add += 7; from = to = add; } }
+  // a time you named ("at 2", "at 10:30am"): that one, on the first day it fits
+  const tm = raw.match(/\bat (\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i); let fixed = null;
+  if (tm) { let h = +tm[1]; const mi = +(tm[2] || 0); if ((tm[3] || "").toLowerCase() === "pm" && h < 12) h += 12; if (!tm[3] && h < 8) h += 12; fixed = h * 60 + mi; }
+  // what it's called: what you said it's about, else the thing in front of you, else who's in it
+  const ab = raw.match(/\b(?:about|re|regarding|to (?:discuss|go over|talk about|review))\s+(?:the\s+)?(.+?)(?=[,.!?]|\s+(?:with|first|asap|next|this|tomorrow|today|at \d|for \d)\b|$)/i);
+  // "the deck", "this chart", "it": the thing in front of you, by its own name
+  const abT = ab && !(c && /^(the |this |that |our |my )?(it|this|that|one|deck|chart|doc|document|plan|number|numbers|goal|draft|file|slides)$/i.test(ab[1].trim())) ? ab[1].trim() : null;
+  const about = abT || (c && (/\b(this|that|it)\b/i.test(raw) || ab) ? c.t : null) || (c && !who.some((w) => !w.why) ? c.t : null);
+  return draftFrom({ raw, who, dur, from, to, fixed, about, ctx: about && c && about === c.t ? c : null }); }
+function draftFrom({ who, dur, from, to, fixed, about, ctx }) {
+  const ks = who.map((w) => w.k), slot = fixed != null ? { off: from || (fixed <= NOW_MIN ? 1 : 0), start: fixed } : freeSlots(ks, dur, from, to)[0] || freeSlots(ks, dur, 0, 30)[0];
+  // a meeting about a chart is its review ("NRR review"), and the chart (with its number) goes with it
+  const chart = ctx && (ctx.kind === "chart" || ctx.kind === "point") && about === ctx.t, cap = (x) => x[0].toUpperCase() + x.slice(1);
+  return { about, ctx, t: about ? (chart ? `${cap(about)} review` : cap(about)) : null, who, dur, slot, slotWhy: fixed != null ? "asked" : "first", from, to, ask: !who.length }; }
+// North's one line above the card: what it filled in, so the guesses are never silent
+export const lineFor = (d) => { const g = d.who.filter((w) => w.why);
+  if (d.ask) return "I couldn't tell who should be there.";
+  if (g.length && g.every((w) => w.why === "In this conversation")) return "Here it is, with everyone in this conversation. Change anything, then book it.";
+  if (g.length) return `Here it is. I added who owns ${d.ctx ? d.ctx.t : "this"}; change anything, then book it.`;
+  return "Here it is. Change anything, then book it."; };
+export const titleOf = (d) => d.t || (d.who.length ? `With ${list(d.who.map((w) => NAMES[w.k]))}` : "New meeting");
+
+// ---- the card: the meeting before it's booked, the same on the phone and desktop. On the paper: its name (type to change),
+// when (tap for other times and how long), who and why each is there (tap to take someone off, or add someone), what it's
+// about (the chart goes with it). The foot is its one move, Book it. Booked, the foot shows North at work, then says it's done
+const X = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" /></svg>;
+const PLUS = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" /></svg>;
+const GO = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>;
+const DONE = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>;
+const CHART = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 11.5h10M3.5 9l2.5-3 2 2 3-4" /></svg>;
+const LENS = [["15", "15 min"], ["30", "30 min"], ["45", "45 min"], ["60", "1 hr"]];
+export function MeetCard({ init, booked: bk0 = null, onBooked, onSee, onClose }) {
+  const [d, setD] = useState(init), [pick, setPick] = useState(false), [adding, setAdding] = useState(init.ask), [bk, setBk] = useState(bk0), [, tick] = useState(0);
+  const me = getWho(), ks = d.who.map((w) => w.k), work = bk ? workOf(BOOKED.find((x) => x.k === bk.k) || bk) : null;
+  useEffect(() => { if (!work) return; const t = setInterval(() => tick((v) => v + 1), 250); return () => clearInterval(t); }, [!!work]);
+  // who changes or how long: the first time you're all free moves with it (a time you named stays put)
+  const re = (n) => { const x = { ...d, ...n }; if (x.slotWhy === "first") { const s = freeSlots(x.who.map((w) => w.k), x.dur, x.from, x.to)[0] || freeSlots(x.who.map((w) => w.k), x.dur, 0, 30)[0]; if (s) x.slot = s; } x.ask = !x.who.length; setD(x); };
+  const others = KEYS.filter((k) => k !== me && !ks.includes(k)), rel = (k) => (OWNS.some(([r, ps]) => r.test(d.about || "") && ps.some(([pk]) => pk === k)) ? 0 : 1), sugg = [...others].sort((a, b) => rel(a) - rel(b));
+  const more = pick ? freeSlots(ks, d.dur, d.from, d.to, 4).concat(freeSlots(ks, d.dur, 0, 30, 4)).filter((s, i, a) => a.findIndex((y) => y.off === s.off && y.start === s.start) === i).slice(0, 4) : [];
+  const go = () => { if (bk || !d.who.length || !d.slot) return; const r = book({ t: titleOf(d), off: d.slot.off, start: d.slot.start, dur: d.dur, who: ks, names: ks.map((k) => NAMES[k]), about: d.ctx && (d.ctx.kind === "chart" || d.ctx.kind === "point") ? `the ${d.ctx.t} chart` : d.about || null });
+    setBk(r); setPick(false); setAdding(false); onBooked && onBooked(r); };
+  const why = d.slotWhy === "asked" ? null : d.who.length === 1 ? "First time you're both free" : d.who.length ? "First time you're all free" : null;
+  const lock = !!bk, sameWhy = d.who.length > 1 && d.who.every((w) => w.why === d.who[0].why); // one reason for everyone is said once, above the card
+  useEffect(() => { if (!onClose) return; const k = (e) => { if (e.key === "Escape") onClose(); else if (e.key === "Enter" && !e.shiftKey && !lock && document.activeElement && document.activeElement.closest(".mtc") && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); go(); } };
+    addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
+  return (
+    <div className={`mtc${lock ? " is-booked" : ""}`}>
+      <div className="mtc-p">
+        {onClose && !lock && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}
+        {lock ? <b className="mtc-t">{titleOf(d)}</b> : <input className="mtc-t" value={titleOf(d)} aria-label="Meeting name" onChange={(e) => setD({ ...d, t: e.target.value })} />}
+        <button type="button" className="mtc-when" aria-expanded={pick} disabled={lock || !d.slot} onClick={() => setPick(!pick)}>
+          <b>{d.slot ? whenOf(d.slot, d.dur) : "No time free in the next month"}</b>{why && !lock && <span>{why}</span>}</button>
+        <AnimatePresence initial={false}>{pick && !lock && <motion.div key="pk" className="mtc-pick" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+          <div className="mtc-len"><Seg2 v={String(d.dur)} set={(v) => re({ dur: +v })} opts={LENS} label="How long" /></div>
+          <div className="mtc-slots">{more.map((s) => <button key={`${s.off}-${s.start}`} type="button" aria-pressed={d.slot && s.off === d.slot.off && s.start === d.slot.start} onClick={() => { setD({ ...d, slot: s, slotWhy: "picked" }); setPick(false); }}>{whenOf(s, d.dur)}</button>)}</div>
+        </motion.div>}</AnimatePresence>
+        {d.ask && !lock && <p className="mtc-q">Who should be there?</p>}
+        <ul className="mtc-who">
+          <AnimatePresence initial={false}>{d.who.map((w) => <motion.li key={w.k} layout="position" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ duration: 0.3, ease: EASE }}>
+            <Av k={w.k} size={28} /><span className="mtc-nm"><b>{NAMES[w.k]}</b>{w.why && !sameWhy && <em>{w.why}</em>}</span>
+            {!lock && <button type="button" className="mtc-rm" aria-label={`Take ${NAMES[w.k]} off`} onClick={() => re({ who: d.who.filter((x) => x.k !== w.k) })}>{X}</button>}</motion.li>)}</AnimatePresence>
+        </ul>
+        {!lock && (adding ? <ul className="mtc-add">{sugg.map((k) => <li key={k}><button type="button" onClick={() => re({ who: [...d.who, { k, why: null }] })}><Av k={k} size={28} /><b>{NAMES[k]}</b><i>{PLUS}</i></button></li>)}</ul>
+          : others.length > 0 && <button type="button" className="mtc-more" onClick={() => setAdding(true)}>{PLUS}<span>Add someone</span></button>)}
+        {d.ctx && d.ctx.full && <p className="mtc-att">{CHART}<span>{d.ctx.full}</span></p>} {/* a chart goes with it, with its number; a conversation is already the title */}
+      </div>
+      {!bk ? <button type="button" className="mtc-go" disabled={!d.who.length || !d.slot} onClick={go}><span>Book it</span>{GO}</button>
+        : work ? <div className="mtc-go is-work" role="status"><span><LetterLight text={work} pass={1.9} /></span><i className="mtc-ds"><DotSphere run seed={bk.k} size={18} /></i></div>
+        : <button type="button" className="mtc-go is-done" onClick={() => onSee && onSee(bk)}><span>Booked{onSee ? ": see it on your calendar" : ""}</span>{onSee ? GO : DONE}</button>}
+    </div>);
+}
+export { offOf, atOff };
+
+// ---- on the phone: the card rises out of the ask bar, over light glass; Book it, and you're taken to the day it's on, where
+// North is already working on it. × top left, a tap on the glass or a swipe down puts it away
+export function MeetRise({ d, onClose, onBooked }) {
+  return (<>
+    <motion.i className="msheet-dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }} onClick={onClose} />
+    <motion.div className="mtc-rise" initial={{ opacity: 0, y: 40, scale: 0.96, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+      exit={{ opacity: 0, y: 24, scale: 0.98, filter: "blur(4px)", transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }} transition={{ type: "spring", visualDuration: 0.45, bounce: 0.12 }}
+      drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.5 }} dragSnapToOrigin onDragEnd={(_, i) => { if (i.offset.y > 80 || i.velocity.y > 500) onClose(); }}>
+      <MeetCard init={d} onClose={onClose} onBooked={onBooked} />
+    </motion.div></>);
+}

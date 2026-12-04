@@ -4,6 +4,7 @@
 // The card is the phone's own build of the desktop chart: a grey shell (#ededed, 8px corners) holding the paper surface
 // (7px corners) inset 1px, so the surface's rounded bottom sits over the footer; the footer has the stacked inner shadows.
 // Every chart answers your thumb: press and drag to read any day or tick, let go on it and "Ask ›" hands that reading to North.
+import { readMeeting, MeetCard, getThis, titleOf, lineFor } from "./asks.jsx";
 import { dayAgenda, NOW_MIN } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { T } from "./mtune.js";
@@ -1022,6 +1023,8 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine }) 
   if (m.agent) return <AgentSays m={m} />;
   if (m.join) return <Join m={m} />;
   if (m.answered) return <Answered m={m} />;
+  if (m.meet) return <motion.div className="nmc-north" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>
+    <p className="nmc-ans">{m.t}</p><MeetCard init={m.meet} onBooked={(r) => { m.booked = r; }} booked={m.booked || null} onSee={(r) => { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:see-meeting", { detail: r })), 380); }} /></motion.div>;
   if (m.build) return <BuildLine m={m} onStep={onStep} />;
   if (m.says) return <NorthSays m={m} />;
   if (m.huddle) return <Huddle m={m} />;
@@ -1156,6 +1159,12 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   useEffect(() => { let on = true; try { window.claude && window.claude.use && window.claude.use("sample").then((sm) => { if (on) smRef.current = sm; }).catch(() => {}); } catch (e) {} return () => { on = false; }; }, []);
   const ask = (q0, about, reply) => {
     if (busy) return;
+    // say the verb, North brings the rest: a meeting asked for here comes back as its card. "This" is what you're asking about,
+    // or this conversation; "them" is who's in it
+    { const P = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };
+      const ctx = about ? { k: `q:${about}`, t: about.split(" · ")[0], full: about, kind: "chart" } : chat.kind === "people" ? { k: `chat:${chat.id}`, t: chat.title, kind: "chat", people: Object.keys(P).filter((k) => (chat.people || []).includes(P[k])) } : getThis();
+      const md = readMeeting(q0, ctx);
+      if (md) { setTxt(""); const id = ++SEQ, g = md.who.some((w) => w.why); setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: titleOf(md) }, { id: id + 0.5, meet: md, t: lineFor(md) }]); return; } }
     if (chat.kind === "people" && !/\bnorth\b|^@/i.test(q0)) { setTxt(""); setMsgs((M) => [...M, { id: ++SEQ, me: true, t: q0, sent: `Sent to ${chat.people.join(" and ")}` }]); return; }
     setTxt(""); setBusy(true);
     const q = about ? `${about} · ${q0}` : q0; // routes on both; shows only what you typed

@@ -47,6 +47,9 @@ const CHECKS = () => {
   for (const f of document.querySelectorAll('.card-foot, .mwk-card-f, .mc-f, .nmc-dcard-f, .mg-tc-f, .mjob-f')) { if (!vis(f)) continue;
     for (const b of f.querySelectorAll('button')) { if (!vis(b)) continue; const bg = rgb(getComputedStyle(b).backgroundColor); if (bg[3] !== 0 && bg[0] < 40 && bg[1] < 80 && bg[2] < 110) out.push(`filled button in a card foot (make it the foot band): ${name(b)}`); } }
   // 6c. pages you go into open the Dashboard's way (grow from what you tapped), never a plain slide
+  // faces are round: an avatar or photo stretched out of square (a flex rule meant for the name beside it) is a finding
+  for (const f of document.querySelectorAll('.gq-av, .mh-av, [class*="-av"], [class*="face"]')) { if (!vis(f)) continue; const r = f.getBoundingClientRect(), c = getComputedStyle(f);
+    if ((c.backgroundImage !== 'none' || parseFloat(c.borderTopLeftRadius) >= r.height / 2 - 1) && r.height > 12 && Math.abs(r.width - r.height) > 2) { out.push(`face stretched out of square (${Math.round(r.width)}x${Math.round(r.height)}): ${name(f)}`); break; } }
   for (const m of document.querySelectorAll('.mmt')) if (vis(m) && !m.classList.contains('is-grow')) out.push(`page slid in instead of growing from what was tapped: ${name(m)}`);
   // 7. said twice: a row's small line that names someone its line above already named
   for (const row of document.querySelectorAll('.mwk-r, .mwk-card, .mmt-task, .nmc-tbl button, li')) { if (!vis(row)) continue;

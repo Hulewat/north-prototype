@@ -28,6 +28,7 @@ import { runCommand, voice as voiceBus, VOICE_DEMO, bodyFor, demoFor } from "./v
 import { onIntent } from "./voice-intents.js";
 // arranging your Dashboard is a command like any other: said or typed anywhere, it happens and the bar says what it did
 onIntent((n, raw) => (typeof window !== "undefined" && window.__northHomeCmd ? window.__northHomeCmd(raw) : null));
+import { readMeeting, MeetCard, getThis, lineFor } from "./asks.jsx";
 import { RoutineCard, proposeDeckReview, proposeMondaySync, proposeAsk } from "./routines.jsx";
 import { AGENTS, AGENT_IDS, CORE_IDS, takesFor, agentsIn, huddleFor, Huddle, AgentMsg, JobPeek, RowHover, AgentSuggest, AgentMark, AgentJoin, OrbStack, OrbDefs, Orb } from "./agents.jsx";
 // what an agent says when it's tagged into a conversation: it took it, and where the answer will land (never a result it hasn't got)
@@ -2435,6 +2436,16 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     // any seat: a command ("make a deck…", "bring up the webinar deck", "book 30 minutes with Heather…") does the thing, and North
     // says so here. Arranging Home ("add NRR to my Home", "move NRR first") is handled below, as a toast, not a message
     const cq = String(q ?? val ?? "").trim(); // typed in the field (no q) or handed in, the same
+    // say the verb, North brings the rest: "set up a meeting about this chart", "add a meeting with Paul and Jordan". "This" is the
+    // chart you pointed at (or highlighted), else what this conversation is about; "them" is who's in it. North answers with the
+    // meeting as a card to check and book (it reaches other people, so nothing goes out until you say)
+    if (!north && cq) { const cur = chatRef.current && chatRef.current !== "__new" ? chatRef.current : null, here = cur ? msgsRef.current.filter((x) => x.chat === cur) : [];
+      const tp = here.find((x) => x.topic), ctx = qt && (qt.k === "chart" || qt.k === "point" || qt.k === "text") ? { k: `q:${qt.t}`, t: qt.k === "text" ? qt.t.slice(0, 48) : String(qt.t).split(" · ")[0], full: qt.k === "text" ? null : String(qt.t), kind: qt.k }
+        : tp ? { k: `chat:${cur}`, t: tp.topic, kind: "chat", people: [...new Set(here.filter((x) => x.role === "person").map((x) => x.who))] } : getThis();
+      const md = readMeeting(cq, ctx);
+      if (md) { const id = cur || newChatId(); postTo(id, { role: "user", text: cq, topic: titleOf(cq) }); setChat(id); setVal && setVal(""); if (qt) setQuote && setQuote(null); if (stRef.current === "bar") lift();
+        const guessed = md.who.filter((w) => w.why).map((w) => w.k);
+        later(550, () => postTo(id, { role: "agent", agent: "north", chit: true, meet: md, text: lineFor(md) })); return; } }
     // a page that answers for itself (Meetings: "Thursday", "the pipeline review"): the page brings it up and the bar steps away
     if (!north && cq && window.__northPageFind && !peopleIn(cq).length && !document.documentElement.classList.contains("ask-page")) { const r = window.__northPageFind(cq); if (r) { setVal && setVal(""); close(); return; } }
     if (!north && cq && !qt && !pinIntent(cq) && !peopleIn(cq).length) { window.__northFromChat = true; /* a message to people is a message, never a page command ("…with Paul" isn't "show me 1:1 with Paul") */ let r; try { r = runCommand(cq); } finally { window.__northFromChat = false; } if (r) { const id = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId();
@@ -3728,7 +3739,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                       watching={(() => { const w = window.__northAgents.watchOf && window.__northAgents.watchOf(m.work); return !!(w && watchInfo[w.t] && watchInfo[w.t].on); })()}
                       onWatch={() => dispatchEvent(new CustomEvent("north:watch-job", { detail: { id: m.work } }))} /></div> : null) : m.role === "person" ? <PersonMsg m={m} M={M} /> : m.role === "sub" ? <SubMsg m={m} M={M} /> : m.role === "pjoin" ? <PJoin m={m} M={M} /> : m.role === "agent" ? <AgentMsg m={m} M={M} onDecide={(j, yes) => decide(m, j, yes)} onShare={(d, k, l) => shareD(m, d, k, l)}
                     onNext={(yes) => { setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, nextDone: yes ? "yes" : "no" } : mm))); if (m.sug) teamAccept(m, yes); else if (yes && m.next.q) send(m.next.q, null); }}
-                    extra={m.hello ? null : m.routine ? <RoutineCard id={m.routine} /> : m.brief ? <TeamBrief b={m.brief} /> : m.card ? <HudCard m={m} M={M} wide={state === "full"} isFull={!!full && full.id === m.id} onFull={openFull}
+                    extra={m.hello ? null : m.meet ? <MeetCard init={m.meet} booked={m.booked || null} onBooked={(r) => setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, booked: r } : mm)))} onSee={(r) => { window.__northCalGo = r; dispatchEvent(new CustomEvent("north:cal-go", { detail: r })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); }} /> : m.routine ? <RoutineCard id={m.routine} /> : m.brief ? <TeamBrief b={m.brief} /> : m.card ? <HudCard m={m} M={M} wide={state === "full"} isFull={!!full && full.id === m.id} onFull={openFull}
                       onAct={(t) => { const done = t.job ? `${t.job.act || "Approved"} · ${AGENTS[m.agent].n} has it` : "On it";
                         setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, card: { ...mm.card, tray: { ...mm.card.tray, done } }, answer: mm.answer && { ...mm.answer, card: { ...mm.card, tray: { ...mm.card.tray, done } } } } : mm)));
                         if (t.job) decide(m, t.job, true); else if (t.share) toast("Shared with Heather and Caleb"); else if (t.q) send(t.q, null, true); }} /> : null}

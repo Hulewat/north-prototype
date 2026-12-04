@@ -76,7 +76,7 @@ export function NorthAsk({ onAsk, target = null, api = null, say = null }) {
   // closed: a press settles the circle in a touch; a hold (320ms) listens, a tap types
   const down = () => { if (mode !== "btn") return; held.current = false; animate(press, 0.94, { duration: 0.16, ease: EASE_M }); clearTimeout(hold.current); hold.current = setTimeout(() => { animate(press, 1, { duration: 0.3, ease: EASE_M }); listen(); }, 320); };
   const up = () => { clearTimeout(hold.current); animate(press, 1, { duration: 0.3, ease: EASE_M });
-    if (held.current) { held.current = false; stop(); const x = heardRef.current.trim(); if (x) onAsk(x); else close(); }
+    if (held.current) { held.current = false; stop(); const x = heardRef.current.trim(); if (x) { if (onAsk(x) === true) close(); } else close(); }
     else if (mode === "btn") show("bar"); };
   const leave = () => { if (mode !== "btn") return; clearTimeout(hold.current); animate(press, 1, { duration: 0.3, ease: EASE_M }); };
   // ▶ from the dials panel: play the tap, or a hold that listens a moment and lets go without sending
@@ -85,7 +85,7 @@ export function NorthAsk({ onAsk, target = null, api = null, say = null }) {
     addEventListener("north-m:run", f); return () => removeEventListener("north-m:run", f); }, [mode]);
   // the field grows upward line by line, like the Reply bar
   useLayoutEffect(() => { const el = field.current; if (!el) return; setGrow(Math.max(0, Math.min(132, el.offsetHeight) - 22)); }, [txt, mode]);
-  const send = () => { const x = txt.trim(); if (!x) return; if (target) { target.onSend(x); setTxt(""); return; } onAsk(x); };
+  const send = () => { const x = txt.trim(); if (!x) return; if (target) { target.onSend(x); setTxt(""); return; } if (onAsk(x) === true) close(); }; // true: handled here (a meeting card rose), so the bar steps back
   const arrow = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg>;
   const bars = <svg width="18" height="18" viewBox="0 0 18 18" fill="#fff"><rect x="2" y="7.5" width="1.6" height="3" rx=".8" /><rect x="5.2" y="5" width="1.6" height="8" rx=".8" /><rect x="8.4" y="3" width="1.6" height="12" rx=".8" /><rect x="11.6" y="5" width="1.6" height="8" rx=".8" /><rect x="14.8" y="7.5" width="1.6" height="3" rx=".8" /></svg>;
   const has = !!txt.trim();
