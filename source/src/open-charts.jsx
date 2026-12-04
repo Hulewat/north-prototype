@@ -9,7 +9,7 @@ import { C, clamp, lerp, stag, win, bezier, useGraceHover } from "./lib.js";
 
 export const CW = 641, CH = 190;
 // geometry travels by context so the same charts can draw at another size (e.g. inside an opened heatmap square)
-export const geo = (cw = 641, ch = 190) => { const x0 = 44, pitch = (cw - x0) / 6; return { CW: cw, CH: ch, x0, top: 20, base: ch - 22, pitch, MX: (i) => x0 + pitch * i + pitch / 2, bw: Math.min(44, pitch * 0.62) }; };
+export const geo = (cw = 641, ch = 190, n = 6) => { const x0 = 44, pitch = (cw - x0) / n; return { n, CW: cw, CH: ch, x0, top: 20, base: ch - 22, pitch, MX: (i) => x0 + pitch * i + pitch / 2, bw: Math.min(44, pitch * 0.62) }; };
 export const GeoCtx = createContext(geo());
 const x0 = 44, top = 20, base = 168;
 const SWEEP = bezier([0.5, 0, 0.2, 1]);
@@ -83,13 +83,13 @@ const topBar = (x, y, w, h, r = 3) => { r = Math.min(r, h, w / 2); return `M${x}
 // ---------- hover for bar charts — same as ARR movement: hovered month stays, the rest dim, a tooltip rises from the bar
 // only on the mark itself: a bar (a little slack around it), or a line point and the striped fill under it — never the empty space above
 function useColumnHover(topOf, line = false) {
-  const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
+  const { CW, CH, x0, top, base, pitch, MX, bw, n = 6 } = useContext(GeoCtx);
   const [hov, setHov] = useGraceHover(180);
   const onMove = (e) => {
     const r = (e.currentTarget.querySelector("svg") || e.currentTarget).getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * CW, y = ((e.clientY - r.top) / r.height) * CH;
     const i = Math.floor((x - x0) / pitch);
-    if (!(i >= 0 && i < 6)) { setHov(null); return; }
+    if (!(i >= 0 && i < n)) { setHov(null); return; }
     const t = topOf ? topOf(i) : top, onX = true; // whole column across, so moving bar to bar never drops out in the gap
     setHov(onX && y >= t - (line ? 16 : 10) && y <= base + 2 ? i : null);
   };
@@ -97,9 +97,9 @@ function useColumnHover(topOf, line = false) {
 }
 // tooltips sit just above the hovered bar and glide between months (no jump), so they always read as attached to their bar. The first and last columns align to their outer edge so nothing spills out.
 function ColumnTip({ i, y, tip, hold }) {
-  const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
+  const { CW, CH, x0, top, base, pitch, MX, bw, n = 6 } = useContext(GeoCtx);
   const { D } = useContext(MotionCtx);
-  const first = i === 0, last = i === 5, compact = CH < 200; // small charts (an opened heatmap square) get a one-line tip that fits the headroom
+  const first = i === 0, last = i === n - 1, compact = CH < 200; // small charts (an opened heatmap square) get a one-line tip that fits the headroom
   const left = i == null ? 0 : first ? MX(i) - bw / 2 : last ? MX(i) + bw / 2 : MX(i);
   const ax = first ? "0%" : last ? "-100%" : "-50%", ox = first ? "0%" : last ? "100%" : "50%";
   return (
@@ -154,6 +154,38 @@ export function MonthlyBars({ p, vals, lo, hi, ticks, fmt = (v) => String(v), tg
       title: valFmt(vals[hov]),
       rows: [...(hov > 0 ? [{ k: `vs ${MONTHS[hov - 1]}`, v: `${vals[hov] >= vals[hov - 1] ? "+" : "−"}${valFmt(Math.abs(vals[hov] - vals[hov - 1]))}`, vc: moveColor(vals[hov] - vals[hov - 1], better) }] : []), { k: vals[hov] >= tgt ? "Over target" : "To target", v: valFmt(Math.abs(tgt - vals[hov])) }],
     }} />
+    </div>
+  );
+}
+
+// ---------- Company Health's bars at any count (a team page's weeks): the same grain, paper grid through the bars, hovered column
+// stays and the rest dim, the same tip rising from the bar. A column can stack parts (each its own colour, bottom up); a soft column is
+// the period still running (lighter, like October's month to date). Labels can be blank where the axis shouldn't repeat itself
+export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, tLabel, now, onPick }) {
+  const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
+  const { E, spread } = useContext(MotionCtx);
+  const sum = (c) => c.parts.reduce((a, [v]) => a + v, 0);
+  const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
+  const [hov, onMove, onLeave, holdHov] = useColumnHover((i) => Y(sum(cols[i])));
+  const grid = ticks.filter((t) => t !== lo), N = cols.length;
+  const g = (i) => E(stag(win(p, 0.05, 0.7), i, N, spread));
+  return (
+    <div className={`mo-plot${onPick ? " is-pick" : ""}`} onPointerMove={onMove} onPointerLeave={onLeave} onClick={(e) => hov != null && onPick && onPick(hov, e)}>
+    <svg viewBox={`0 0 ${CW} ${CH}`} className="mo-svg">
+      <Axis ticks={ticks} Y={Y} fmt={fmt} b0={lo} p={p} />
+      <g filter="url(#grain)">
+        {cols.map((c, i) => { let y0 = base; const k = g(i), segs = c.parts.filter(([v]) => v > 0);
+          return <g key={i} opacity={hov != null && hov !== i ? 0.45 : 1} style={{ transition: "opacity .25s" }}>{segs.map(([v, col], j) => {
+            const h = (base - Y(lo + v)) * k, y = y0 - h; y0 = y;
+            const fill = c.soft ? mix(col, "#ffffff", 0.45) : col;
+            return j === segs.length - 1 ? <path key={j} d={topBar(MX(i) - bw / 2, y, bw, h)} fill={fill} /> : <rect key={j} x={MX(i) - bw / 2} y={y} width={bw} height={Math.max(0, h - 0.75)} fill={fill} />; })}</g>; })}
+      </g>
+      {cols.map((c, i) => { const topY = base - (base - Y(sum(c))) * g(i);
+        return <g key={i} pointerEvents="none" opacity={hov != null && hov !== i ? 0.45 : 1}>{grid.filter((t) => Y(t) > topY + 1).map((t) => <rect key={t} x={MX(i) - bw / 2} y={Y(t) - 0.375} width={bw} height="0.75" fill={C.paper} />)}</g>; })}
+      {tgt != null && <Target y={Y(tgt)} label={tLabel} p={p} marks={cols.map((c, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(sum(c)), base])} />}
+      {cols.map((c, i) => c.lab ? <text key={i} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === now || hov === i ? 600 : 400} fill={i === now || hov === i ? C.navy : "#535353"} opacity={win(p, 0, 0.3)} style={{ transition: "fill .2s" }}>{c.lab}</text> : null)}
+    </svg>
+    <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(sum(cols[hov])) : 0} tip={hov == null ? {} : cols[hov].tip} />
     </div>
   );
 }

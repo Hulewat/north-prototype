@@ -21,12 +21,12 @@ const REDUCED = prefersReduced();
 // each department's home: its lanes (from Company Health), the people in it, and what else is its own.
 // Onboarding is the Value Delivery lane (time to value, Felix activations); RevOps has no metrics connected yet, and says so
 export const DEPTS = {
-  Marketing: { score: 100, lead: "Lisa owns the numbers · Paul owns PMM", lanes: ["Inbound"], people: ["lisa", "paul"] },
-  Sales: { score: 75, lead: "Heather (VP Sales) · Caleb (SDR Mgr)", lanes: ["Outbound", "New Business", "Expansion"], people: ["heather", "sam"] },
+  Marketing: { score: 100, lead: "Lisa owns the numbers · Paul owns PMM", lanes: ["Inbound"], people: ["lisa", "paul"], roles: { lisa: "Owns the numbers", paul: "Owns PMM" } },
+  Sales: { score: 75, lead: "Heather (VP Sales) · Caleb (SDR Mgr)", lanes: ["Outbound", "New Business", "Expansion"], people: ["heather", "sam"], roles: { heather: "VP Sales", sam: "New Business" } },
   Onboarding: { score: 80, lead: "PD owns the numbers", lanes: ["Value Delivery"], people: ["jordan"] },
   "Customer Value": { score: 91, lead: "PD owns the numbers · Rick on renewals", lanes: ["Customer Value"], people: ["jordan"] },
   RevOps: { score: null, lead: "Owns HubSpot and the data every number here comes from", lanes: [], people: [], match: /hubspot/i },
-  "Product & Eng": { score: 92, lead: "Dustin owns the numbers", lanes: ["Product & Eng"], people: ["dustin"] },
+  "Product & Eng": { score: 92, lead: "Dustin owns the numbers", lanes: ["Product & Eng"], people: ["dustin"], roles: { dustin: "Owns the numbers" } },
 };
 const scoreColor = (v) => (v >= 85 ? GREEN.deep : v >= 70 ? "#744ccb" : C.alert);
 const verdict = (v) => (v >= 85 ? "On pace" : v >= 70 ? "Behind" : "Off plan");
@@ -196,14 +196,13 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers, ask
   return (
     <div className="ch dept dhp">
       <motion.header ref={headRef} className="dhp-head" style={drop(SETTLE(P.head))}>
-        <div className="hello"><h1>{dept}</h1></div>
-        <p className="dhp-lead">{D.lead}</p>
-        <div className="dhp-meta"><DeptHere D={D} rows={rows} />{dept === "Marketing" ? <span className="dhp-st">Three of four past goal in October</span> : rows.length ? <span className="dhp-st">{words}{words ? " · " : ""}{measured} of {all.length} metrics measured</span> : null}</div>
+        <div className="hello dhp-top"><h1>{dept}</h1><TeamFaces D={D} rows={rows} dept={dept} /></div>
       </motion.header>
-      {/* the seven parts (DESIGN-RULES "Team pages"): scorecard, North's read, what needs a decision, then the team's breakdown,
-          trends and its own section. Marketing's scorecard is their own (four measures against goal); the rest are their lanes */}
+      {/* the seven parts (DESIGN-RULES "Team pages"): North's read first, then the scorecard, what needs a decision, and the team's
+          breakdown, trends and its own section. Marketing's scorecard is their own (four measures against goal); the rest are their lanes */}
+      <div className="dh tm-lead"><TeamRead dept={dept} /></div>
       {dept === "Marketing" && numbers ? numbers(["mk-ds", "mk-dh", "mk-pipe", "mk-rev"]) : rows.length && numbers ? numbers(ids) : <p className="dh-empty dhp-nonum">No metrics connected yet.</p>}
-      <div className="dh tm-own"><TeamRead dept={dept} /><Decide dept={dept} /><TeamOwn dept={dept} /></div>
+      <div className="dh tm-own"><Decide dept={dept} /><TeamOwn dept={dept} /></div>
     </div>
   );
 }
@@ -227,6 +226,28 @@ function DeptHere({ D, rows }) {
   const here = [...new Set([...(D.people || []), ...jobsOf(D, rows).filter((j) => j.st === "run").map((j) => j.ag)])].filter((k) => PHOTOS[k] || AGENTS[k]);
   if (!here.length) return null;
   return <div className="dh-here"><Stack ids={here} size={26} face={(k, s) => <Face k={k} size={s} />} /><span>{here.map(nmOf).join(", ")}</span></div>;
+}
+// the team, on the title's line: its people and the agents working its numbers. Hover a face and the stack opens so each one stands
+// clear, with a flag saying who it is and what they own; click starts a conversation with them (the chat's own float, @ them)
+function TeamFaces({ D, rows, dept }) {
+  useTick(1500);
+  const [hv, setHv] = useState(null);
+  const here = [...new Set([...(D.people || []), ...jobsOf(D, rows).filter((j) => j.st === "run").map((j) => j.ag)])].filter((k) => PHOTOS[k] || AGENTS[k]);
+  if (!here.length) return null;
+  const roleOf = (k) => (D.roles && D.roles[k]) || (PEOPLE[k] && PEOPLE[k].role) || (AGENTS[k] && AGENTS[k].role) || "";
+  const chat = (k) => { setHv(null); dispatchEvent(new CustomEvent("north:compose", { detail: { text: `@${nmOf(k)} `, topic: dept, mode: "float" } })); };
+  return (
+    <div className={`tf${hv ? " is-open" : ""}`} onPointerLeave={() => setHv(null)}>
+      {here.map((k, i) => (
+        <button key={k} type="button" className={`tf-f${hv === k ? " is-on" : ""}`} style={{ zIndex: hv === k ? 9 : here.length - i }} aria-label={`Message ${nmOf(k)}, ${roleOf(k)}`}
+          onPointerEnter={() => setHv(k)} onFocus={() => setHv(k)} onBlur={() => setHv(null)} onClick={() => chat(k)}>
+          <Face k={k} size={32} />
+          <AnimatePresence>{hv === k && <motion.span key="f" className="tf-flag" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
+            transition={{ type: "spring", stiffness: 520, damping: 44 }}><b>{nmOf(k)}</b>{roleOf(k) ? ` · ${roleOf(k)}` : ""}<em>Message</em></motion.span>}</AnimatePresence>
+        </button>
+      ))}
+    </div>
+  );
 }
 // one line of the team's work, a file, or a conversation: Home's row (face · who and what · where it stands), its hover grown
 // from the cursor; it opens where it is

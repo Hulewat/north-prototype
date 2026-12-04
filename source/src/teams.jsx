@@ -13,6 +13,7 @@ import { AgentMark, AGENTS, RowHover } from "./agents.jsx";
 import { PHOTOS } from "./photos.js";
 import { PEOPLE } from "./team-talk.js";
 import { DotSphere, LetterLight, useTick } from "./goals.jsx";
+import { Bars, GeoCtx, geo, mix } from "./open-charts.jsx";
 
 const EASE = [0.22, 1, 0.36, 1];
 const IN = (i = 0) => ({ initial: { opacity: 0, y: 8, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease: EASE, delay: 0.05 + i * 0.04 } } });
@@ -250,15 +251,22 @@ const RDAYS = Array.from({ length: QDAYS }, (_, i) => { const w = qd(i).getDay()
   const n = 3 + Math.round(rnd(i + 40) * 5), risk = rnd(i + 50) > 0.72 ? 1 : 0, watch = rnd(i + 60) > 0.5 ? 1 + Math.round(rnd(i + 61)) : 0;
   const named = i === 44 ? { k: "retplan", t: "Brightline, 30 seats" } : null; // Nov 14
   return { i, parts: { ok: n - risk - watch, watch, risk: risk + (named ? 1 : 0) }, named }; });
+// the quarter in weeks (Oct 1–7 …, Dec 31 folded into the last), each one's renewals stacked by health
+const RWEEKS = Array.from({ length: 13 }, (_, w) => { const days = RDAYS.slice(w * 7, w === 12 ? QDAYS : w * 7 + 7), tot = (k) => days.reduce((a, c) => a + (c.parts[k] || 0), 0);
+  return { from: days[0].i, to: days[days.length - 1].i, ok: tot("ok"), watch: tot("watch"), risk: tot("risk"), named: days.find((c) => c.named)?.named || null }; });
 function Renewals() {
-  const total = RDAYS.reduce((a, c) => a + (c.parts.ok || 0) + (c.parts.watch || 0) + (c.parts.risk || 0), 0);
-  const flagOf = (c, i) => { const k = (c.parts.ok || 0) + (c.parts.watch || 0) + (c.parts.risk || 0); return [k ? `${qlab(i)} · ${k} renewals${c.parts.risk ? ` · ${c.parts.risk} at risk` : ""}${c.named ? ` · ${c.named.t}` : ""}` : `${qlab(i)} · none`, c.named ? "Open ›" : k ? "K to ask" : ""]; };
-  const pick = (c, i, e) => (c.named ? showFile(c.named.k, e.currentTarget, { page: true }) : ask(`Which renewals on ${qlab(i)} are at risk, and who has them? `));
+  const total = RWEEKS.reduce((a, w) => a + w.ok + w.watch + w.risk, 0), NOW = RWEEKS.findIndex((w) => Q_TODAY >= w.from && Q_TODAY <= w.to);
+  const top = Math.ceil(Math.max(...RWEEKS.map((w) => w.ok + w.watch + w.risk)) / 10) * 10;
+  const cols = RWEEKS.map((w, i) => ({ parts: [[w.ok, KINDS_REN[0].col], [w.watch, KINDS_REN[1].col], [w.risk, KINDS_REN[2].col]], lab: qlab(w.from), tip: {
+    eyebrow: `${qlab(w.from)}–${qlab(w.to)}${i === NOW ? " · this week" : ""}`, title: `${w.ok + w.watch + w.risk} renewals`,
+    rows: [{ c: KINDS_REN[0].col, k: "Healthy", v: String(w.ok) }, { c: KINDS_REN[1].col, k: "Watch", v: String(w.watch) }, { c: KINDS_REN[2].col, k: "At risk", v: String(w.risk), vc: w.risk ? CORAL : undefined },
+      ...(w.named ? [{ sep: true, k: w.named.t, v: "Open ›" }] : [])] } }));
+  const pick = (i, e) => (RWEEKS[i].named ? showFile(RWEEKS[i].named.k, e.currentTarget, { page: true }) : ask(`Which renewals in ${qlab(RWEEKS[i].from)}–${qlab(RWEEKS[i].to)} are at risk, and who has them? `));
   return (
     <section className="dh-s tm-out">
       <h2 className="dh-sec">Q4 renewals · {total} customers</h2>
-      <Stacks cols={RDAYS} kinds={KINDS_REN} today={Q_TODAY} flagOf={flagOf} onPick={pick} axis={[[0, "Oct"], [31, "Nov"], [61, "Dec"]]} />
-      <p className="tm-under">Each day’s renewals, by how healthy the account is. Sample spread; at-risk ARR is the tile above.</p>
+      <TeamBars cols={cols} hi={top} ticks={[0, top / 2, top]} now={NOW} onPick={pick} keys={KINDS_REN.map((k) => [k.l, k.col])} />
+      <p className="tm-under">Each week’s renewals, by how healthy the account is. Sample spread; at-risk ARR is the tile above.</p>
     </section>
   );
 }
@@ -392,13 +400,25 @@ function Deals() {
 
 // ---- Marketing's trend: demos scheduled by week, 16 weeks, from their Weekly Trends (Medium+)
 const WK = [["Aug 17", 31], ["Aug 24", 24], ["Aug 31", 23], ["Sep 7", 24], ["Sep 14", 32], ["Sep 21", 23], ["Sep 28", 20], ["Oct 5", 40], ["Oct 12", 52], ["Oct 19", 26], ["Oct 26", 24]];
+
+// Company Health's bar chart, drawn at this section's own width (one viewBox unit a pixel, so its type matches the Dashboard's), with
+// the Dashboard's key under it. It builds in once, as the page opens
+function TeamBars({ cols, hi, ticks, fmt, now, onPick, keys, H = 230 }) {
+  const ref = useRef(null), [w, setW] = useState(0), [p, setP] = useState(0);
+  useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth))); ro.observe(el); setW(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);
+  useEffect(() => { let raf, t0; const f = (t) => { t0 ??= t; const v = Math.min(1, Math.max(0, (t - t0 - 250) / 1100)); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
+  return <div ref={ref} className="tm-bars">{w > 0 && <GeoCtx.Provider value={geo(w, H, cols.length)}><Bars p={p} cols={cols} hi={hi} ticks={ticks} fmt={fmt} now={now} onPick={onPick} /></GeoCtx.Provider>}
+    <div className="mo-key">{keys.map(([l, col]) => <span key={l}><i className="grain" style={{ background: col }} />{l}</span>)}</div></div>;
+}
 function MkTrend() {
-  const cols = WK.map(([w, n], i) => ({ i, parts: { d: n }, named: null }));
-  const flagOf = (c, i) => [`Week of ${WK[i][0]} · ${WK[i][1]} demos scheduled`, "K to ask"];
+  const NOW = WK.length - 1, soft = mix(C.navyFill, "#ffffff", 0.45);
+  const cols = WK.map(([w, n], i) => ({ parts: [[n, C.navyFill]], soft: i === NOW, lab: w, tip: {
+    eyebrow: i === NOW ? <><i className="tip-sw" style={{ background: soft }} />Week of {w} · to date</> : `Week of ${w}`, title: `${n} demos scheduled`,
+    rows: i ? [{ k: `vs week of ${WK[i - 1][0]}`, v: `${n >= WK[i - 1][1] ? "+" : "−"}${Math.abs(n - WK[i - 1][1])}`, vc: n >= WK[i - 1][1] ? "#257985" : "#9b1b5a" }] : [] } }));
   return (
     <section className="dh-s tm-out">
       <h2 className="dh-sec">Demos scheduled by week · last 11 weeks</h2>
-      <Stacks cols={cols} kinds={[{ k: "d", l: "Demos scheduled", col: C.purple }]} today={10} todayLab="This week" flagOf={flagOf} onPick={(c, i) => ask(`Why were demos ${WK[i][1]} in the week of ${WK[i][0]}? `)} axis={[[0, "Aug"], [3, "Sep"], [7, "Oct"]]} />
+      <TeamBars cols={cols} hi={60} ticks={[0, 20, 40, 60]} now={NOW} onPick={(i) => ask(`Why were demos ${WK[i][1]} in the week of ${WK[i][0]}? `)} keys={[["Demos scheduled", C.navyFill], ["This week to date", soft]]} />
       <p className="tm-under">From the marketing dashboard’s weekly trends, Medium+ teams.</p>
     </section>
   );

@@ -115,3 +115,9 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **Keys are squares.** Never circles.
 - **No teal/green in a set of kinds.** Purple, lavender, navy, coral.
 - **Start from what the team already reviews.** Marketing reviews demos scheduled → held → pipeline → revenue by channel against goal; their section is that, ranked, with North's read on it, plus milestones said exactly. Never a count of generic things ("99 emails") that doesn't say what they are.
+
+- **One chart grammar.** A bar chart anywhere (team pages included) is Company Health's: `Bars` / `MonthlyBars` from open-charts.jsx, at
+  any column count, with its axis, paper grid, dimming hover and tip. No bespoke wells or floating flags for a bar chart. (Seth, Dec 4:
+  "this is not our design system".)
+- **Team page head.** The team's name, with its people on the same line at the right (hover a face for who and what they own, click to
+  message). No lead line, no names written out, no status line. North's read comes first, above the scorecard.
