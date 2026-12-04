@@ -228,7 +228,7 @@ function Channels() {
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: cols[i], borderColor: "transparent" } : null} />)}</span>
           <b>{money(c.pipe)}</b></div>; })}</div>
       <p className="tm-under">{h ? <motion.span key={hov} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2, ease: EASE }}><b>{h.l}</b> · {h.sch} scheduled, {h.held} held · {money(h.pipe)} pipeline · {money(h.rev)} revenue{h.say ? ` · ${h.say}` : ""}</motion.span>
-        : <span>Ticks are demos scheduled; the figure is pipeline. From the marketing dashboard, Medium+ teams.</span>}</p>
+        : <span>Ticks are demos scheduled; the figure is pipeline. No channel has a goal or its spend entered yet, so cost per demo can’t be worked out. From the marketing dashboard, Medium+ teams.</span>}</p>
     </section>
   );
 }
@@ -389,6 +389,28 @@ const DECIDE = {
     { t: "Two engineers for the HubSpot sync", who: "heather", line: "In the Q4 hiring plan. Sales’ new-logo work waits on the sync", st: "By Friday", k: "hireplan" },
   ],
 };
+// ---- the team's quarter goals, in the Dashboard's own goal rows: the goal, how far along it is, and a cream cut where today is (day 28
+// of 92), so ahead or behind reads at a glance. Navy unless it's in trouble (red) or hit (teal). A goal opens a question to North
+const QCUT = 28 / 92;
+const GOALS_Q = {
+  // Q4 goals from the marketing dashboard (446 / 267 / $8.61M / $2.47M); October's actuals against them
+  Marketing: [["Schedule 446 demos", 151 / 446], ["Hold 267 demos", 97 / 267], ["Build $8.61M of pipeline", 2.685287 / 8.61], ["Bring in $2.47M of revenue", 1.165324 / 2.47]],
+};
+export function TeamGoals({ dept }) {
+  const rows = GOALS_Q[dept]; if (!rows) return null;
+  const [g, setG] = useState(0);
+  useEffect(() => { let raf, t0; const f = (t) => { t0 ??= t; const v = Math.min(1, Math.max(0, (t - t0 - 200) / 900)); setG(1 - Math.pow(1 - v, 3)); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
+  return (
+    <section className="dh-s tm-goals">
+      <h2 className="dh-sec">Q4 goals</h2>
+      <div className="you-list">{rows.map(([n, f]) => { const c = f >= 1 ? C.teal : f < QCUT * 0.6 ? C.alert : C.navy;
+        return <button key={n} type="button" className="goal" onClick={() => ask(`About our Q4 goal to ${n[0].toLowerCase()}${n.slice(1)}: `)}>
+          <span className="goal-l"><b>{n}</b><em style={{ color: c }}>{Math.round(f * 100)}%</em></span>
+          <span className="goal-bar"><i className="grain" style={{ width: `${Math.min(1, f) * 100 * g}%`, background: c }} /><u style={{ left: `${QCUT * 100}%` }} /></span>
+        </button>; })}</div>
+    </section>
+  );
+}
 export function Decide({ dept }) { const rows = DECIDE[dept]; if (!rows || !rows.length) return null; return <Rows title={`Needs a decision · ${rows.length}`} rows={rows} />; }
 
 // ---- Sales' breakdown: the late-stage deals, biggest first, each with what's in its way (prototype sample deals)

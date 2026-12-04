@@ -121,3 +121,7 @@ Add it here as a question, in his words, under the group it belongs to. A correc
   "this is not our design system".)
 - **Team page head.** The team's name, with its people on the same line at the right (hover a face for who and what they own, click to
   message). No lead line, no names written out, no status line. North's read comes first, above the scorecard.
+- **Team pages are for everyone.** No "Needs a decision" there: a decision belongs on the person who makes it (their Your Day).
+  North's read sits in the header under the name. Goals are the Dashboard's own goal rows (Q4, today's cut).
+- **Teams at real size.** Fello is ~130 people. A team's header shows its leads' faces and the agents on it, then "N people", which
+  opens the whole team as a menu (search, agents, people with roles; pick anyone to message). Never a team drawn as three faces.

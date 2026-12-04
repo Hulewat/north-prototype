@@ -13,8 +13,9 @@ import { AGENTS, AgentMark, RowHover } from "./agents.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
 import { PHOTOS } from "./photos.js";
 import { FILES, showFile, showJob, Preview, SlideThumb } from "./files.jsx";
-import { TeamOwn, TeamRead, Decide, MarketingScore } from "./teams.jsx";
+import { TeamOwn, TeamRead, TeamGoals, MarketingScore } from "./teams.jsx";
 import { getWho } from "./seat.js";
+import { ROSTER } from "./team-roster.js";
 const andList = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
 const REDUCED = prefersReduced();
@@ -197,12 +198,12 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers, ask
     <div className="ch dept dhp">
       <motion.header ref={headRef} className="dhp-head" style={drop(SETTLE(P.head))}>
         <div className="hello dhp-top"><h1>{dept}</h1><TeamFaces D={D} rows={rows} dept={dept} /></div>
+        <div className="tm-lead"><TeamRead dept={dept} /></div>
       </motion.header>
-      {/* the seven parts (DESIGN-RULES "Team pages"): North's read first, then the scorecard, what needs a decision, and the team's
+      {/* the seven parts (DESIGN-RULES "Team pages"): North's read first, then the scorecard, the quarter's goals, and the team's
           breakdown, trends and its own section. Marketing's scorecard is their own (four measures against goal); the rest are their lanes */}
-      <div className="dh tm-lead"><TeamRead dept={dept} /></div>
       {dept === "Marketing" && numbers ? numbers(["mk-ds", "mk-dh", "mk-pipe", "mk-rev"]) : rows.length && numbers ? numbers(ids) : <p className="dh-empty dhp-nonum">No metrics connected yet.</p>}
-      <div className="dh tm-own"><Decide dept={dept} /><TeamOwn dept={dept} /></div>
+      <div className="dh tm-own"><TeamGoals dept={dept} /><TeamOwn dept={dept} /></div>
     </div>
   );
 }
@@ -227,25 +228,51 @@ function DeptHere({ D, rows }) {
   if (!here.length) return null;
   return <div className="dh-here"><Stack ids={here} size={26} face={(k, s) => <Face k={k} size={s} />} /><span>{here.map(nmOf).join(", ")}</span></div>;
 }
-// the team, on the title's line: its people and the agents working its numbers. Hover a face and the stack opens so each one stands
-// clear, with a flag saying who it is and what they own; click starts a conversation with them (the chat's own float, @ them)
+// the team, on the title's line: its leads' faces and the agents working its numbers, then everyone else as a count. Hover a face
+// for who it is; click it to message them. The count opens the whole team as a menu (a team of 34 can't be a row of faces): search,
+// the agents on it now, then every person with their role. Picking anyone starts a conversation with them (the chat's float, @ them)
+const ini = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 function TeamFaces({ D, rows, dept }) {
   useTick(1500);
-  const [hv, setHv] = useState(null);
-  const here = [...new Set([...(D.people || []), ...jobsOf(D, rows).filter((j) => j.st === "run").map((j) => j.ag)])].filter((k) => PHOTOS[k] || AGENTS[k]);
-  if (!here.length) return null;
-  const roleOf = (k) => (D.roles && D.roles[k]) || (PEOPLE[k] && PEOPLE[k].role) || (AGENTS[k] && AGENTS[k].role) || "";
-  const chat = (k) => { setHv(null); dispatchEvent(new CustomEvent("north:compose", { detail: { text: `@${nmOf(k)} `, topic: dept, mode: "float" } })); };
+  const [hv, setHv] = useState(null), [open, setOpen] = useState(false), [q, setQ] = useState(""), [mh, setMh] = useState(null), at = useRef({ x: 0, w: 280 }), box = useRef(null);
+  const R = ROSTER[dept] || { leads: (D.people || []).map((k) => [k, ""]), rest: [] };
+  const agents = [...new Set(jobsOf(D, rows).filter((j) => j.st === "run").map((j) => j.ag))].filter((k) => AGENTS[k]);
+  const faces = [...R.leads.map(([k]) => k).filter((k) => PHOTOS[k]), ...agents];
+  const everyone = [...R.leads.map(([k, role]) => ({ k, n: nmOf(k), role })), ...R.rest.map((p, i) => ({ k: `r${i}`, n: p.n, role: p.role }))];
+  useEffect(() => { if (!open) return; const off = (e) => { if (box.current && !box.current.contains(e.target)) setOpen(false); }, esc = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", off); document.addEventListener("keydown", esc); return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", esc); }; }, [open]);
+  const chat = (name) => { setHv(null); setOpen(false); dispatchEvent(new CustomEvent("north:compose", { detail: { text: `@${name.split(" ")[0]} `, topic: dept, mode: "float" } })); };
+  const roleOf = (k) => (R.leads.find(([x]) => x === k) || [])[1] || (AGENTS[k] && AGENTS[k].role) || "";
+  const s = q.trim().toLowerCase(), shown = s ? everyone.filter((p) => `${p.n} ${p.role}`.toLowerCase().includes(s)) : everyone;
+  const opt = (key, face, name, role) => (
+    <button key={key} type="button" className="acct-o tf-o" onClick={() => chat(name)}
+      onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setMh(key); }} onPointerLeave={() => setMh((h) => (h === key ? null : h))}>
+      <AnimatePresence>{mh === key && <RowHover key="h" o={at.current} t={{ type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }} />}</AnimatePresence>
+      <span className="tf-av">{face}</span><span className="tf-who"><b>{name}</b><small>{role}</small></span><em className="tf-msg">Message</em>
+    </button>);
   return (
-    <div className={`tf${hv ? " is-open" : ""}`} onPointerLeave={() => setHv(null)}>
-      {here.map((k, i) => (
-        <button key={k} type="button" className={`tf-f${hv === k ? " is-on" : ""}`} style={{ zIndex: hv === k ? 9 : here.length - i }} aria-label={`Message ${nmOf(k)}, ${roleOf(k)}`}
-          onPointerEnter={() => setHv(k)} onFocus={() => setHv(k)} onBlur={() => setHv(null)} onClick={() => chat(k)}>
-          <Face k={k} size={32} />
-          <AnimatePresence>{hv === k && <motion.span key="f" className="tf-flag" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
-            transition={{ type: "spring", stiffness: 520, damping: 44 }}><b>{nmOf(k)}</b>{roleOf(k) ? ` · ${roleOf(k)}` : ""}<em>Message</em></motion.span>}</AnimatePresence>
-        </button>
-      ))}
+    <div className="tf-wrap" ref={box}>
+      <div className={`tf${hv ? " is-open" : ""}`} onPointerLeave={() => setHv(null)}>
+        {faces.map((k, i) => (
+          <button key={k} type="button" className={`tf-f${hv === k ? " is-on" : ""}`} style={{ zIndex: hv === k ? 9 : faces.length - i }} aria-label={`Message ${nmOf(k)}, ${roleOf(k)}`}
+            onPointerEnter={() => setHv(k)} onFocus={() => setHv(k)} onBlur={() => setHv(null)} onClick={() => chat(nmOf(k))}>
+            <Face k={k} size={32} />
+            <AnimatePresence>{hv === k && <motion.span key="f" className="tf-flag" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
+              transition={{ type: "spring", stiffness: 520, damping: 44 }}><b>{nmOf(k)}</b>{roleOf(k) ? ` · ${roleOf(k)}` : ""}<em>Message</em></motion.span>}</AnimatePresence>
+          </button>
+        ))}
+        {everyone.length > 0 && <button type="button" className={`tf-n${open ? " is-on" : ""}`} onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}>{everyone.length} people</button>}
+      </div>
+      <AnimatePresence>{open && (
+        <motion.div className="acct-m tf-menu" role="menu" initial={{ opacity: 0, scaleY: 0.94, y: -6 }} animate={{ opacity: 1, scaleY: 1, y: 0 }} exit={{ opacity: 0, scaleY: 0.97, y: -4, transition: { duration: 0.14 } }} transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}>
+          {everyone.length > 8 && <input className="tf-q" autoFocus placeholder={`Find someone on ${dept}`} value={q} onChange={(e) => setQ(e.target.value)} />}
+          <div className="tf-list">
+            {!s && agents.length > 0 && <><small className="acct-m-h">Agents on it now</small>{agents.map((k) => opt(k, <Face k={k} size={28} />, nmOf(k), roleOf(k)))}</>}
+            {!s && agents.length > 0 && <small className="acct-m-h">People · {everyone.length}</small>}
+            {shown.map((p) => opt(p.k, PHOTOS[p.k] ? <span className="avatar" style={{ background: `center/cover url(${PHOTOS[p.k]})` }} /> : <span className="avatar">{ini(p.n)}</span>, p.n, p.role))}
+            {s && !shown.length && <p className="tf-none">No one on {dept} matches “{q}”</p>}
+          </div>
+        </motion.div>)}</AnimatePresence>
     </div>
   );
 }
