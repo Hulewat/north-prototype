@@ -13,7 +13,7 @@ import { AGENTS, AgentMark, RowHover } from "./agents.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
 import { PHOTOS } from "./photos.js";
 import { FILES, showFile, showJob, Preview, SlideThumb } from "./files.jsx";
-import { TeamOwn, TeamRead, TeamGoals, MarketingScore } from "./teams.jsx";
+import { TeamOwn, TeamRead, TeamGoals, TeamTools, MarketingScore } from "./teams.jsx";
 import { getWho } from "./seat.js";
 import { ROSTER } from "./team-roster.js";
 import { Dd } from "./meetings.jsx";
@@ -205,9 +205,9 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers, goa
           breakdown, trends and its own section. Marketing's scorecard is their own (four measures against goal); the rest are their lanes */}
       {/* Marketing's measures are its Q4 goals (October is all of Q4 so far, so a separate October row would say the same numbers twice);
           each goal tile opens the month-by-month chart against the monthly goal */}
-      {dept === "Marketing" ? null : rows.length && numbers ? numbers(ids) : <p className="dh-empty dhp-nonum">No metrics connected yet.</p>}
+      {dept === "Marketing" ? null : rows.length && numbers ? numbers(ids) : null}
       {goals}
-      <div className="dh tm-own"><TeamOwn dept={dept} /></div>
+      <div className="dh tm-own"><TeamOwn dept={dept} /><TeamFiles dept={dept} /><TeamTools dept={dept} /></div>
     </div>
   );
 }
@@ -399,6 +399,19 @@ function FileRow({ f, i, ico, mid, who }) {
 // one file, built like the chart tiles on Home: the file itself is the paper (it carries its own name), sitting in the tray,
 // and one line on the tray under it: what it is (or, waiting on you, what's asked), with who and when at the right. Every tile is the same size.
 // Hover is the chart tile's: the tray deepens, the line turns navy, an arrow comes in at the top right. No underline.
+// what the team has made that the rest of the company uses: its decks, docs and reports, one home each, opening as pages. Drafts
+// someone hasn't shared, deal rooms and meeting transcripts live elsewhere
+const SHARED = /Deck|Doc|Report|Video/;
+function TeamFiles({ dept }) {
+  const files = FILES.filter((f) => f.dept === dept && !f.hidden && SHARED.test(f.kind) && !/private/i.test(f.st || "") && !OWN_FILES[f.k]).map((f) => ({ ...f, n: f.slides ? f.slides.length : null }));
+  if (!files.length) return null;
+  return (
+    <section className="dh-s">
+      <h2 className="dh-sec">Files · {files.length}</h2>
+      <div className="fl-grid dh-files">{files.map((f) => <FileTile key={f.k} f={f} page who={`${AGENTS[f.by]?.n || nmOf(f.by)}${f.when ? ` · ${f.when}` : ""}`} />)}</div>
+    </section>
+  );
+}
 function FileTile({ f, ask, who, page }) {
   return (
     <button type="button" className="fl-tile" aria-label={f.t} onClick={(e) => showFile(f.k, e.currentTarget.querySelector(".fl-thumb"), { page })}>

@@ -134,3 +134,7 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **A breakdown carries the chart you clicked.** The chart sits at the top of the page with the opened column lit; picking another
   column switches the page in place (title included). Tooltips say what a click does there, not "ask North".
 - **No hover-swapped captions.** A note under a chart stays still; detail lives in the tooltip or the breakdown.
+- **Every team page has the same bones:** read, Q4 goals (Dashboard tiles), the team's own breakdowns (tick rows or Company Health bars,
+  each opening its page), Files (what the team made that the company uses), Tools (the team's know-how anyone can run, with its agent).
+- **Sample lists agree with each other.** A named deal, account or renewal shown in one place shows the same name, amount and date in
+  every breakdown it appears in; past dates aren't listed as risks; a read's claim ("the biggest") matches the list under it.

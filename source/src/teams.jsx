@@ -358,7 +358,7 @@ const READ = {
   Sales: `New ARR is $${GOAL}K behind pace, and six October deals worth $143K can still close. Outbound is the gap: 23% of pace.`,
   Onboarding: "Activations are on pace. Getting a new customer to ten Felix handoffs takes 20.9 days, 5.9 over the 15-day ceiling, and most of it is the last step.",
   "Customer Value": "Customers are staying: GRR is 97.7% and at-risk ARR is $1.98M, well under its $5.50M ceiling. Brightline’s 30 seats are the biggest single risk.",
-  RevOps: "13 of 15 numbers are measured. New-logo numbers wait on the HubSpot sync Dustin’s building.",
+  RevOps: "Marketing can’t see what its money buys: none of its 10 channels has spend or a goal entered. New-logo numbers wait on the HubSpot sync Dustin’s building, and 47 open deals are past their close date, which inflates the forecast.",
   "Product & Eng": "Felix handoffs are on pace at 9.61 per 1,000. Usage is behind: 1,577 daily active users against 1,700.",
 };
 export function TeamRead({ dept }) { const t = READ[dept]; if (!t) return null;
@@ -499,7 +499,7 @@ function channelView(i) {
 function renewalView(w) {
   const W = RWEEKS[w], csm = staff("Customer Value", "Customer success manager"), n = W.ok + W.watch + W.risk;
   const kinds = [...Array(W.risk).fill("At risk"), ...Array(W.watch).fill("Watch"), ...Array(W.ok).fill("Healthy")];
-  const rows = kinds.map((h, j) => { const d = W.from + Math.floor(rnd(w * 40 + j) * (W.to - W.from + 1)); return { ...(W.named && j === 0 ? { t: "Brightline Realty", owner: "Jordan", d: 44, arr: 54000, k: W.named.k, sub: "30 seats · retention plan" } : { t: broker(w * 30 + j + 300), owner: pickOf(csm, w * 3 + j), d, arr: 9000 + Math.round(rnd(w * 50 + j) * 70) * 1000 }), h }; });
+  const rows = kinds.map((h, j) => { const d = W.from + Math.floor(rnd(w * 40 + j) * (W.to - W.from + 1)); return { ...(W.named && j === 0 ? { t: "Brightline Realty", owner: "Jordan", d: 44, arr: 54000, k: W.named.k, sub: "30 seats · retention plan" } : { t: broker(w * 30 + j + 300), owner: pickOf(csm, w * 3 + j), d, arr: 9000 + Math.round(rnd(w * 50 + j) * 44) * 1000 }), h }; });
   const arr = rows.reduce((a, x) => a + x.arr, 0), risk = rows.filter((x) => x.h === "At risk").reduce((a, x) => a + x.arr, 0);
   return { id: `ren-${w}`, t: `Renewals ${qlab(W.from)}–${qlab(W.to)}`, kind: "Customer Value · Q4",
     ctx: { title: `Q4 renewals · ${RWEEKS.reduce((a, x) => a + x.ok + x.watch + x.risk, 0)} customers`, cols: renCols(), keys: KINDS_REN.map((k) => [k.l, k.col]), sel: w, go: renewalView },
@@ -531,7 +531,7 @@ export function ViewPage({ v: v0 }) {
       <motion.p key={`r-${v.id}`} className="tm-read vp-read" {...IN2(0)}><NorthLogo size={16} /><span>{v.read}</span></motion.p>
       {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(1)}><h2 className="dh-sec">{v.ctx.title}</h2>
         <TeamBars cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
-      <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(2)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : ""}>{x}</dd></div>)}</motion.dl>
+      <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(2)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{x}</dd></div>)}</motion.dl>
       {v.chart && <motion.section key={`c-${v.id}`} className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={chi} ticks={[0, chi / 2, chi]} keys={v.chart.key} H={200} /></motion.section>}
       {v.list && <motion.section key={`l-${v.id}`} className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec">{v.list.title}</h2>
         <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk], j) => <HRow key={j} as={fk ? "button" : "div"} className={`vp-row${fk ? " is-open" : ""}`} onClick={fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
@@ -542,12 +542,170 @@ export function ViewPage({ v: v0 }) {
     </div>
   );
 }
+
+// ================================================================== RevOps: the team that makes everyone else's numbers true
+// What it reviews each week: the data that's wrong or missing (each issue a row of the chat's ticks, its count at the right, opening
+// every record to fix), the systems the numbers come from, and what other teams have asked it for. Channel spend and goals are real
+// (empty in Marketing's own tool); the deal and contact counts are sample until engineering connects HubSpot
+const ISSUES = [
+  { l: "Open deals past their close date", s: "Past close date", n: 47, kind: "deal", why: "They still count in the forecast" },
+  { l: "Deals with no next step", s: "No next step", n: 63, kind: "deal", why: "Nobody’s booked what happens next" },
+  { l: "Contacts with no source", s: "No source", n: 312, kind: "contact", why: "Marketing can’t credit the channel that brought them" },
+  { l: "Channels with no spend entered", s: "No spend", n: 10, kind: "channel", why: "Cost per demo and return on spend can’t be worked out" },
+];
+function healthView(r) {
+  const x = ISSUES[r], aes = staff("Sales", "Account executive · New Business"), sdrs = staff("Sales", "SDR · Outbound");
+  let rows, cols, note;
+  if (x.kind === "channel") { rows = CH.map((c) => [c.l, `${c.sch} demos, ${k$(c.pipe || 0)} pipeline in October`, "Lisa", "No spend", "—", true]); cols = ["Channel", "Owner", "Spend", ""];
+    note = "Real: every channel shows $0 spend in the marketing dashboard."; }
+  else if (x.kind === "deal") { rows = Array.from({ length: x.n }, (_, i) => { const d = r === 0 ? 2 + Math.round(rnd(i + 70) * 24) : 0, a = 8000 + Math.round(rnd(i + 90) * 60) * 1000;
+      return [broker(i * 3 + r * 100 + 20), r === 0 ? `Was due ${qlab(Math.max(0, Q_TODAY - d))}` : `Last touched ${2 + Math.round(rnd(i + 30) * 20)} days ago`, pickOf(aes, i + r), r === 0 ? `${d} days late` : "No next step", k$(a), r === 0 && d > 21]; })
+      .sort((a, b) => parseInt(b[3]) - parseInt(a[3]) || 0); cols = []; note = "Sample deals until engineering connects HubSpot."; }
+  else { const F = ["Ava", "Ben", "Cole", "Dana", "Eli", "Faye", "Gus", "Hana", "Ivy", "Joel", "Kira", "Liam", "Mara", "Nate", "Opal", "Pete", "Rae", "Seth", "Tara", "Uma", "Vic", "Wren"];
+    rows = Array.from({ length: x.n }, (_, i) => [`${F[(i * 7) % F.length]} ${["Hall", "Ruiz", "Moss", "Cho", "Nash", "Bell", "Diaz", "Frye"][(i * 5) % 8]}`, broker(i * 7 + 400), pickOf(sdrs, i), "No source", `Added ${qlab(Math.max(0, Q_TODAY - Math.round(rnd(i + 5) * 27)))}`, false]); cols = []; note = "Sample contacts until engineering connects HubSpot."; }
+  return { id: `health-${r}`, t: x.l, kind: "RevOps · data health",
+    ctx: { title: `Data to fix · ${ISSUES.reduce((a, i) => a + i.n, 0)} records`, cols: ISSUES.map((i) => ({ parts: [[i.n, C.purple]], lab: i.s, tip: { eyebrow: i.l, title: `${i.n} to fix`, rows: [{ k: i.why, v: "" }] } })), keys: [["Records to fix", C.purple]], sel: r, go: healthView },
+    read: `${x.n} ${x.l.toLowerCase()}. ${x.why}.`,
+    stats: [["To fix", String(x.n)], ["Who fixes them", x.kind === "channel" ? "Lisa" : x.kind === "contact" ? "SDRs" : "Account executives"], ["Why it matters", x.why]],
+    list: { title: `Every one · ${x.n}`, cols, rows }, note };
+}
+function DataHealth() {
+  const [hov, setHov] = useState(null), max = Math.max(...ISSUES.map((i) => i.n)), total = ISSUES.reduce((a, i) => a + i.n, 0);
+  return (
+    <section className="dh-s tm-onb">
+      <h2 className="dh-sec">Data to fix · {total} records</h2>
+      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{ISSUES.map((x, r) => { const k = Math.max(1, Math.round(Math.sqrt(x.n / max) * 14));
+        return <div key={x.l} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(healthView(r), e.currentTarget)}>
+          <span>{x.l}</span>
+          <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: x.kind === "channel" ? CORAL : C.purple, borderColor: "transparent" } : null} />)}</span>
+          <b>{x.n}</b></div>; })}</div>
+      <p className="tm-under">Channel spend is real (empty in the marketing dashboard). Deal and contact counts are sample until HubSpot is connected.</p>
+    </section>
+  );
+}
+const SYSTEMS = [
+  { t: "HubSpot", who: "orin", line: "Deals, contacts and companies. Every pipeline number starts here", st: "Synced 12 min ago" },
+  { t: "HubSpot sync into North", who: "dustin", line: "New-logo numbers can’t move until it lands", st: "Waiting on Dustin", hot: true, k: "hubspot" },
+  { t: "Marketing dashboard", who: "lisa", line: "Scorecard and channels come in; spend is empty on every channel", st: "No spend", hot: true },
+  { t: "Billing", who: "riley", line: "Seats and invoices, for ARR and renewals", st: "Synced 1 hr ago" },
+  { t: "Call recordings", who: "fia", line: "Demos and QBRs, for deal notes and Practice", st: "Synced 2 hr ago" },
+];
+const REQUESTS = [
+  { t: "Pipeline by segment for the board deck", who: "paul", line: "For Dec 3. Riley has a draft from Company Health", st: "2 days", ask: "@Paul about the pipeline by segment for the board deck: " },
+  { t: "October commissions", who: "heather", line: "Needs closed-won by rep with the discount each one used", st: "1 day", ask: "@Heather about October commissions: " },
+  { t: "December renewals list", who: "jordan", line: "Every account renewing in December with its health", st: "Today", ask: "@Jordan about the December renewals list: " },
+  { t: "Cost per demo by channel", who: "lisa", line: "Can’t be done until spend is entered", st: "Blocked", hot: true, ask: "@Lisa about cost per demo by channel: " },
+];
+function RevOps() { return <><DataHealth /><Rows title="Where the numbers come from" rows={SYSTEMS} /><Rows title={`Asked of RevOps · ${REQUESTS.length}`} rows={REQUESTS} /></>; }
+
+// ================================================================== Tools: a team's know-how anyone can run
+// Each one starts the team's own agent on the team's own template, in the chat's float, so the person asking never waits in the
+// team's queue. Engineering counts runs per tool: the requests that didn't have to be asked
+const TOOLS = {
+  Marketing: [["Make an ad", "Copy and sizes for any channel, in Fello’s voice", "marco", "@Marco make an ad for "], ["Write an event brief", "Who’s going, the goal, and the follow-up plan", "marco", "@Marco write an event brief for "], ["Draft a customer story", "From a customer’s numbers and one quote", "marco", "@Marco draft a customer story about "]],
+  Sales: [["Build a deck for a deal", "The team’s deck, v14, tailored to one account", "orin", "@Orin build a deck for "], ["Practice a call", "A buyer to role-play, scored on what wins", "orin", "@Orin let me practice a call with "], ["Draft a quote", "Seats and term, inside the discount rules", "riley", "@Riley draft a quote for "]],
+  Onboarding: [["Write a kickoff email", "Owner, goals and the first week, from the playbook", "calvin", "@Calvin write a kickoff email for "], ["Make a setup checklist", "The playbook’s five steps for one customer", "calvin", "@Calvin make a setup checklist for "]],
+  "Customer Value": [["Prep a QBR", "The QBR template, filled with one account’s quarter", "calvin", "@Calvin prep a QBR for "], ["Check an account’s health", "Usage, seats and renewal risk in one read", "calvin", "@Calvin how healthy is "]],
+  RevOps: [["Pull a report", "Any number North has, cut the way you need it", "riley", "@Riley pull a report on "], ["Fix a record", "A deal, contact or company that’s wrong in HubSpot", "orin", "@Orin fix the record for "], ["Run a forecast scenario", "Where the quarter lands if something changes", "riley", "@Riley what does Q4 land at if "]],
+  "Product & Eng": [["Request a feature", "Goes on the roadmap with who asked and why", "fia", "@Fia request a feature: "], ["Report a bug", "With the account, the steps and a screenshot", "fia", "@Fia report a bug: "]],
+};
+export function TeamTools({ dept }) {
+  const T = TOOLS[dept]; if (!T) return null;
+  return (
+    <section className="dh-s">
+      <h2 className="dh-sec">Tools · {T.length}</h2>
+      <ul className="tm-rows">{T.map(([t, line, ag, text], i) => <motion.li key={t} {...IN(i)}><HRow onClick={() => dispatchEvent(new CustomEvent("north:compose", { detail: { text, topic: dept, mode: "float" } }))}>
+        <AgentMark id={ag} size={28} /><span className="tm-rw"><b>{t}</b><span>{line}</span></span><em className="tm-go">With {AGENTS[ag].n}</em></HRow></motion.li>)}</ul>
+    </section>
+  );
+}
+
+
+// ================================================================== the chat's tick rows, for any list of counts (a row each, its ticks,
+// its figure at the right); a row opens its breakdown
+function TickList({ title, rows, note, onPick, col = C.purple }) {
+  const [hov, setHov] = useState(null), max = Math.max(...rows.map((r) => r.n));
+  return (
+    <section className="dh-s tm-onb">
+      <h2 className="dh-sec">{title}</h2>
+      <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{rows.map((x, r) => { const k = Math.max(1, Math.round((x.n / max) * 14));
+        return <div key={x.l} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => onPick(r, e)}>
+          <span>{x.l}</span>
+          <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: x.col || col, borderColor: "transparent" } : null} />)}</span>
+          <b>{x.fig ?? x.n}</b></div>; })}</div>
+      {note && <p className="tm-under">{note}</p>}
+    </section>
+  );
+}
+
+// ---- Sales: the whole pipeline by stage (573 open deals, the count RevOps checks for past close dates), and each account executive
+// against October's quota. Sample until engineering connects HubSpot; New ARR's $1.52M is Company Health's
+const PSTAGES = [["Discovery", 212], ["Demo held", 168], ["Proposal", 104], ["Pricing", 52], ["Contract out", 37]].map(([l, n], i) => ({ l, n, v: Math.round(n * (21 + i * 2.2)) * 1000 }));
+function stageView(r) {
+  // the named late-stage deals (the list above on the page) sit in their own stage here, then the rest of the stage's count
+  const named = r >= 2 ? DEALS.filter((d) => d.stage === r - 2) : [];
+  const S = PSTAGES[r], aes = staff("Sales", "Account executive · New Business"), amts = splitTo(S.v - named.reduce((a, d) => a + d.arr * 1000, 0), S.n - named.length, r * 19);
+  const rows = [...named.map((d) => [d.n, `${d.agents} agents · last touch ${d.touch.toLowerCase()}`, "Sam", `Closes ${d.close}`, `$${d.arr}K`, !!d.threats[0]]), ...amts.map((a, i) => [broker(i * 9 + r * 70 + 600), `${8 + Math.round(rnd(i + r * 7) * 60)} agents · last touch ${1 + Math.round(rnd(i + 3 + r) * 20)} days ago`, pickOf(aes, i + r * 3), `Closes ${r >= 3 ? "Nov" : "Dec"} ${1 + Math.round(rnd(i + r * 5) * 27)}`, k$(a), false])].sort((a, b) => parseInt(b[4].replace(/\D/g, "")) * (b[4].includes("M") ? 1000 : 1) - parseInt(a[4].replace(/\D/g, "")) * (a[4].includes("M") ? 1000 : 1));
+  return { id: `stage-${r}`, t: `Pipeline · ${S.l}`, kind: "Sales · pipeline",
+    ctx: { title: `Pipeline by stage · ${PSTAGES.reduce((a, x) => a + x.n, 0)} open deals`, cols: PSTAGES.map((x) => ({ parts: [[x.n, C.navyFill]], lab: x.l, tip: { eyebrow: x.l, title: `${x.n} deals`, rows: [{ k: "Worth", v: k$(x.v) }] } })), keys: [["Open deals", C.navyFill]], sel: r, go: stageView },
+    read: `${S.n} deals worth ${k$(S.v)} are at ${S.l}.${r === 4 ? " These are the closest to signing." : ""}`,
+    stats: [["Deals", String(S.n)], ["Worth", k$(S.v)], ["Average", k$(S.v / S.n)]],
+    list: { title: `Every deal at ${S.l} · ${S.n}`, cols: [], rows }, note: "Sample deals until engineering connects HubSpot." };
+}
+const REPS = staff("Sales", "Account executive · New Business").map((n, i) => { const q = 120, got = Math.round(q * (0.35 + 0.95 * rnd(i + 11))); return { l: n, n: got, q, fig: `$${got}K of $${q}K` }; }).sort((a, b) => b.n - a.n);
+function repView(r) {
+  const R = REPS[r], deals = Array.from({ length: 4 + Math.round(rnd(r + 5) * 6) }, (_, i) => [broker(i * 11 + r * 31 + 800), `Closed ${qlab(Math.round(rnd(i + r) * 27))}`, R.l, "Closed won", k$(8000 + Math.round(rnd(i + r * 3) * 30) * 1000), false]);
+  return { id: `rep-${r}`, t: R.l, kind: "Sales · October quota",
+    ctx: { title: `Account executives · October against $120K quota`, cols: REPS.map((x) => ({ parts: [[x.n, x.n >= x.q ? C.teal : C.navyFill]], lab: x.l.split(" ")[0], tip: { eyebrow: x.l, title: `$${x.n}K closed`, rows: [{ k: "Quota", v: `$${x.q}K` }, { k: "Attainment", v: `${Math.round((x.n / x.q) * 100)}%` }] } })), keys: [["Closed in October", C.navyFill], ["At or over quota", C.teal]], sel: r, go: repView },
+    read: `${R.l} has closed $${R.n}K of a $${R.q}K October quota, ${Math.round((R.n / R.q) * 100)}%.`,
+    stats: [["Closed", `$${R.n}K`], ["Quota", `$${R.q}K`], ["Attainment", `${Math.round((R.n / R.q) * 100)}%`]],
+    list: { title: `Closed in October · ${deals.length}`, cols: [], rows: deals }, note: "Sample reps, quotas and deals until engineering connects HubSpot and the comp plan." };
+}
+
+// ---- Onboarding: who has whom. Every specialist's customers in onboarding, so a pile-up on one person shows before a customer waits
+const SPECS = (() => { const who = staff("Onboarding", "Onboarding specialist"), w = who.map((_, i) => 0.6 + rnd(i + 21)), t = w.reduce((a, b) => a + b, 0), total = STEPS.reduce((a, x) => a + x.n, 0);
+  const n = w.map((x) => Math.round((x / t) * total)); n[0] += total - n.reduce((a, b) => a + b, 0); return who.map((l, i) => ({ l, n: n[i] })).sort((a, b) => b.n - a.n); })();
+function specView(r) {
+  const S = SPECS[r], rows = Array.from({ length: S.n }, (_, i) => { const st = STEPS[Math.floor(rnd(i + r * 13) * STEPS.length)], d = Math.max(1, Math.round(st.days * (0.3 + 1.6 * rnd(i * 3 + r)))); return [broker(i * 13 + r * 50 + 900), `${6 + Math.round(rnd(i + r) * 60)} agents`, S.l, st.l, `${d} day${d === 1 ? "" : "s"} here`, d > st.days * 1.5]; });
+  return { id: `spec-${r}`, t: S.l, kind: "Onboarding · who has whom",
+    ctx: { title: `Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`, cols: SPECS.map((x) => ({ parts: [[x.n, C.purple]], lab: x.l.split(" ")[0], tip: { eyebrow: x.l, title: `${x.n} customers`, rows: [] } })), keys: [["Customers onboarding", C.purple]], sel: r, go: specView },
+    read: `${S.l} has ${S.n} customers in onboarding, ${rows.filter((x) => x[5]).length} of them stuck past the usual time for their step.`,
+    stats: [["Customers", String(S.n)], ["Stuck", String(rows.filter((x) => x[5]).length)], ["Team average", String(Math.round(SPECS.reduce((a, x) => a + x.n, 0) / SPECS.length))]],
+    list: { title: `${S.l.split(" ")[0]}’s customers · ${S.n}`, cols: [], rows }, note: "Sample customers until engineering connects onboarding’s records." };
+}
+
+// ---- Customer Value: the renewals at risk this quarter, biggest first, and who has each
+function riskView() {
+  const csm = staff("Customer Value", "Customer success manager"), rows = [];
+  // only renewals still to come: one that's already renewed (or lapsed) isn't a risk any more
+  RWEEKS.forEach((W, w) => { for (let j = 0; j < W.risk; j++) { const d = W.named && j === 0 ? 44 : W.from + Math.floor(rnd(w * 40 + j) * (W.to - W.from + 1)); if (d < Q_TODAY) continue;
+    rows.push(W.named && j === 0 ? ["Brightline Realty", "Renews Nov 14 · 30 seats, retention plan", "Jordan", "Seats dropping", "$54K", true, "retplan"]
+    : [broker(w * 30 + j + 300), `Renews ${qlab(d)}`, pickOf(csm, w * 3 + j), ["Seats dropping", "Usage down", "Champion left", "Price pushback"][(w + j) % 4], k$(9000 + Math.round(rnd(w * 50 + j) * 44) * 1000), true]); } });
+  rows.sort((a, b) => parseInt(b[4].replace(/\D/g, "")) - parseInt(a[4].replace(/\D/g, "")));
+  return { id: "risk", t: "Renewals at risk", kind: "Customer Value · Q4", ctx: { title: `Q4 renewals · ${RWEEKS.reduce((a, x) => a + x.ok + x.watch + x.risk, 0)} customers`, cols: renCols(), keys: KINDS_REN.map((k) => [k.l, k.col]), sel: null, go: renewalView },
+    read: `${rows.length} renewals still to come this quarter are at risk. Brightline is the biggest; the rest are below, with why and who has each.`,
+    stats: [["At risk", String(rows.length)], ["ARR at risk", k$(rows.reduce((a, r) => a + parseInt(r[4].replace(/\D/g, "")) * 1000, 0))], ["Renewing in Q4", String(RWEEKS.reduce((a, x) => a + x.ok + x.watch + x.risk, 0))]],
+    list: { title: `At risk · ${rows.length}`, cols: [], rows }, note: "Sample accounts until engineering connects the renewal records; Brightline is real to the prototype." };
+}
+function AtRisk() {
+  const v = riskView(), top = v.list.rows.slice(0, 5);
+  return (
+    <section className="dh-s">
+      <h2 className="dh-sec">Renewals at risk · {v.list.rows.length}</h2>
+      <ul className="tm-rows">{top.map(([t, sub, owner, why, arr, , fk], i) => <motion.li key={t + i} {...IN(i)}><HRow onClick={(e) => (fk ? showFile(fk, e.currentTarget, { page: true }) : showView(v, e.currentTarget))}>
+        <Ini n={owner} size={28} /><span className="tm-rw"><b>{t} · {arr}</b><span>{why} · {sub} · {owner}</span></span><em className="is-hot">At risk</em></HRow></motion.li>)}</ul>
+      <button type="button" className="tm-more" onClick={(e) => showView(v, e.currentTarget)}>See all {v.list.rows.length}</button>
+    </section>
+  );
+}
+
 export function TeamOwn({ dept }) {
-  if (dept === "Sales") return <><Deals /><SalesDeck /><Practice /></>;
+  if (dept === "Sales") return <><TickList title={`Pipeline by stage · ${PSTAGES.reduce((a, x) => a + x.n, 0)} open deals`} rows={PSTAGES.map((x) => ({ ...x, fig: k$(x.v) }))} col={C.navyFill} onPick={(r, e) => showView(stageView(r), e.currentTarget)} note="Ticks are deals; the figure is what they’re worth. Sample until HubSpot is connected." />
+    <Deals /><TickList title={`Account executives · October against quota`} rows={REPS} onPick={(r, e) => showView(repView(r), e.currentTarget)} note="Closed won against a $120K October quota each. Sample until HubSpot and the comp plan are connected." /><SalesDeck /><Practice /></>;
   if (dept === "Marketing") return <><Channels /><MkTrend /><Rows title="Milestones" rows={MILES} /></>;
-  if (dept === "Onboarding") return <FirstWeeks />;
-  if (dept === "Customer Value") return <Renewals />;
-  if (dept === "RevOps") return <Rows title="What North runs on" rows={SOURCES} />;
+  if (dept === "Onboarding") return <><FirstWeeks /><TickList title={`Customers per specialist · ${SPECS.reduce((a, x) => a + x.n, 0)}`} rows={SPECS} onPick={(r, e) => showView(specView(r), e.currentTarget)} note="Sample counts until onboarding’s records are connected." /></>;
+  if (dept === "Customer Value") return <><AtRisk /><Renewals /></>;
+  if (dept === "RevOps") return <RevOps />;
   if (dept === "Product & Eng") return <Rows title="Other teams are waiting on" rows={SHIP.filter((r) => r.t !== "Two engineers")} />;
   return null;
 }
