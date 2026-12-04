@@ -465,7 +465,7 @@ export function FileCard({ f, onOpen }) {
 const I = (d) => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--navy)" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 const EXPAND = "M8.5 2.5h3v3M5.5 11.5h-3v-3M11.5 2.5 8 6M2.5 11.5 6 8", SHRINK = "M11.5 5.5h-3v-3M2.5 8.5h3v3M8.5 5.5 12 2M5.5 8.5 2 12", CLOSE = "M3 3l8 8M11 3 3 11";
 // the top of an open file: who made it and what it is, then full view and close
-function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, onBack, noFull, lead, pageBack }) {
+function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, onBack, noFull, lead, pageBack, onPrev }) {
   const bf = back && FILE_OF(back);
   // on the phone a file is a page you went into: the way out is Back, top left, where every phone page keeps it (the × goes)
   const phone = typeof document !== "undefined" && document.documentElement.classList.contains("is-mobile") && !side;
@@ -474,7 +474,7 @@ function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, 
       {phone && <button type="button" className="fm-mback" aria-label={bf ? `Back to ${bf.t}` : "Back"} onClick={bf ? onBack : onClose}><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--navy)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>}
       {/* an account needs no "who · kind · status" line over its name; the panel under it says what it is. Opened from
           inside another file, the eyebrow starts with the way back to it */}
-      <div><p className="fm-eye">{pageBack && !phone && !bf && <button type="button" className="fm-back fm-pback" aria-label="Back" title="Back (Esc)" onClick={onClose}><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg></button>}{bf && <><button type="button" className="fm-back" onClick={onBack}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg>{bf.t}</button><i className="fm-sep" aria-hidden="true" /></>}{f.kind === "Account" ? "Account" : f.eye ? f.eye : <>{by}{f.kind ? ` · ${f.kind}` : ""}{f.n && !(f.st && /slides/.test(f.st)) ? ` · ${f.n} slides` : ""}{f.st ? ` · ${f.st}` : ""}</>}</p><h2>{f.t}</h2>
+      <div><p className="fm-eye">{pageBack && !phone && !bf && <button type="button" className="fm-back fm-pback" aria-label="Back" title="Back" onClick={onPrev || onClose}><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg></button>}{bf && <><button type="button" className="fm-back" onClick={onBack}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg>{bf.t}</button><i className="fm-sep" aria-hidden="true" /></>}{f.kind === "Account" ? "Account" : f.eye ? f.eye : <>{by}{f.kind ? ` · ${f.kind}` : ""}{f.n && !(f.st && /slides/.test(f.st)) ? ` · ${f.n} slides` : ""}{f.st ? ` · ${f.st}` : ""}</>}</p><h2>{f.t}</h2>
         {/* an account says who they are in one line under its name */}
         {f.room && ROOMS[f.room] && (() => { const d = ROOMS[f.room].deal; return <p className="fm-sub">${d.arr}K · {d.agents} agents in {d.city} · {d.champ[0]}, {d.champ[1]}</p>; })()}</div>
       <div className="fm-act">
@@ -772,7 +772,7 @@ function AskOk({ ask, k, onClose }) {
     <button type="button" className="fm-ok-go" onClick={ok}>{ask.l}</button><button type="button" className="fm-ok-later" onClick={() => { dispatchEvent(new CustomEvent("north:file-later", { detail: { k } })); onClose(); }}>Not now</button></motion.div>;
 }
 // page: it takes over the page itself (the main panel, beside the sidebar), as a page you went into, not a window over everything
-export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask, page, job, play, view, at0 = 0 }) {
+export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask, page, job, play, view, at0 = 0, onPrev }) {
   // closing a page that took over: the sidebar unfolds at the very moment the page folds back into its row (one move, not a
   // close, then a slide, then the sidebar)
   const railed = useRef(false), unrail = () => { if (!railed.current) return; railed.current = false; const r = document.documentElement.classList; r.add("side-anim"); r.remove("is-rail"); setTimeout(() => r.remove("side-anim"), 640); };
@@ -808,10 +808,10 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
       <motion.div className={`fm${mr && !full ? " is-page" : ""}`} role="dialog" aria-label={f.t} {...(mr && !full ? pageMotion : { initial: { ...start, borderRadius: 14 }, animate: { ...to, borderRadius: 16 } })} {...(mr && !full ? {} : { exit: { ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } })}> {/* a page moves with the sidebar: the same .4s on the same curve */}
         {/* laid out at its full size from the first frame, so the box uncovers it as it grows (no empty card, no reflow) */}
         <motion.div className="fm-in" style={{ width: to.width, height: to.height }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08, delay: 0.28 } }}>
-          <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} noFull={!!(job || play || view)} pageBack={!!(job || play || view)} lead={view && view.head ? view.head : null} onComment={job || play || view ? null : () => setCm(cm ? null : { pick: true })} />
+          <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} noFull={!!(job || play || view)} pageBack={!!(job || play || view)} onPrev={onPrev} lead={view && view.head ? view.head : null} onComment={job || play || view ? null : () => setCm(cm ? null : { pick: true })} />
           {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
           {ask && !(mr && !full) && <AskOk ask={ask} k={f.k} onClose={onClose} />}
-          {view ? <div className="fm-b fm-b-need"><ViewPage v={view} /></div> : play ? <div className="fm-b fm-b-need"><PlayPage p={play} /></div> : job ? <div className="fm-b fm-b-need"><JobPage c={job} /></div> : ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
+          {view ? <div className="fm-b fm-b-need" key={view.id}><ViewPage v={view} /></div> : play ? <div className="fm-b fm-b-need"><PlayPage p={play} /></div> : job ? <div className="fm-b fm-b-need"><JobPage c={job} /></div> : ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
         </motion.div>
       </motion.div>
     </>
@@ -827,7 +827,8 @@ export function FileHost({ names }) {
   const back = () => setO((c) => { if (!c || !c.back) return c; const f = FILE_OF(c.back); return { ...c, f: { ...f, n: f.slides ? f.slides.length : null }, back: null }; });
   useEffect(() => { const h = (e) => { const c = e.detail.job;
       if (c) { setO({ f: { k: c.k, t: c.t, by: c.face, kind: "Task" }, job: c, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
-      const vw = e.detail.view; if (vw) { setO({ f: { k: `view-${vw.id}`, t: vw.t, by: "north", kind: vw.kind || "Breakdown", eye: vw.eye || null }, view: vw, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
+      // a page opened from inside a page (a deal from its stage's list) swaps in place and keeps the way back to it
+      const vw = e.detail.view; if (vw) { setO((c) => { const inV = c && c.view && !c.host; return { f: { k: `view-${vw.id}`, t: vw.t, by: "north", kind: vw.kind || "Breakdown", eye: vw.eye || null }, view: vw, page: true, from: inV ? c.from : e.detail.from, host: null, full: false, t: inV ? c.t : Date.now(), back: null, prev: inV ? c : null }; }); return; }
       const pl = e.detail.play; if (pl) { setO({ f: { k: `play-${pl.id}`, t: `Practice with ${pl.champ[0]}`, by: "north", kind: "Role-play" }, play: pl, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
       const f = FILE_OF(e.detail.k); if (!f) return; const host = e.detail.host || null;
       setO((c) => { const same = c && host && c.host === host;
@@ -842,6 +843,6 @@ export function FileHost({ names }) {
   if (typeof document === "undefined") return null;
   return <>
     <AnimatePresence>{o && o.host && <SideDoc key={o.t} f={o.f} from={o.from} host={o.host} full0={o.full} min={o.min} by={names(o.f.by)} onClose={close} back={o.back} onBack={back} />}</AnimatePresence>
-    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} job={o.job} play={o.play} view={o.view} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => setO(null)} />}</AnimatePresence>, document.body)}
+    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} job={o.job} play={o.play} view={o.view} onPrev={o.prev ? () => setO(o.prev) : null} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => setO(null)} />}</AnimatePresence>, document.body)}
   </>;
 }

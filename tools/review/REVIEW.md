@@ -169,3 +169,7 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **Tips point at what they're about.** When a control moves, its tip moves with it (the Google Chat tip hangs from the right,
   its point over the icon). The K hint never comes on the first thing you rest on (the third), and never from what's under an open page.
 - **A page you went into has Back where the eye goes: an arrow before its eyebrow, top left** (breakdowns, deals, tasks), with × still top right.
+- **A page about people lets you reach them from their row**: "Draft email" (the agent drafts it, you read it, it goes from the owner;
+  never a blank email) and "Call" (one button; hovering shows the number in a tip with Copy; nothing in the row moves). Both log
+  to What's happened. Steps tick done from a circle; anything bigger (re-plan, hand over) is K.
+- **A page opened from a page swaps in place and Back goes to the page you came from**, not out to the team page.

@@ -333,9 +333,11 @@ const RENEW_MOVE = (t, sub, owner, why) => { const when = (sub.match(/Renews ([A
     "Price pushback": `Thanks for being straight about price. Ahead of ${when}, I’d like to look at seats together: we can renew for the agents actually using it, so you’re only paying for what your team uses. Do you have 20 minutes this week?`,
   }[why];
   return body ? [`Draft email to ${t.split(" ")[0]}`, `Here’s a note for ${f} to send ${t}:\n\n“${body}”`, "calvin", `saving ${t.split(" ")[0]}’s renewal`, `Draft ${f}’s note to ${t}`] : null; };
+// a deal's own page, wherever its row is (the late-stage list, its stage's breakdown, See all)
+const dealView = (d) => ({ id: `deal-${d.id}`, t: d.n, eye: `Sales · ${getWho() === "sam" ? "Your" : "Sam’s"} deal`, room: d.id, head: <PeopleFaces topic={d.n} people={ROOMS[d.id].team.map((m) => ({ k: m.k, role: m.role }))} /> });
 function rowsView(title, rows) {
   return { id: `all-${title}`, t: title, kind: `All ${rows.length}`,
-    list: { title: `All ${rows.length}`, cols: [], rows: rows.map((r) => [r.t, r.line, whoName(r.who), r.st || "", "", !!r.hot, r.k, r.who]) } };
+    list: { title: `All ${rows.length}`, cols: [], rows: rows.map((r) => [r.t, r.line, whoName(r.who), r.st || "", "", !!r.hot, r.k, r.who, r.view || null]) } };
 }
 function Rows({ title, rows }) {
   return (
@@ -453,7 +455,7 @@ export function Decide({ dept }) { const rows = DECIDE[dept]; if (!rows || !rows
 // ---- Sales' breakdown: the late-stage deals, biggest first, each with what's in its way (prototype sample deals)
 function Deals() {
   const ds = [...DEALS].sort((a, b) => b.arr - a.arr), total = OCT.reduce((a, d) => a + d.arr, 0);
-  const rows = ds.map((d) => ({ view: { id: `deal-${d.id}`, t: d.n, eye: `Sales · ${getWho() === "sam" ? "Your" : "Sam’s"} deal`, room: d.id, head: <PeopleFaces topic={d.n} people={ROOMS[d.id].team.map((m) => ({ k: m.k, role: m.role }))} /> }, t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam", line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0], ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): ` ,
+  const rows = ds.map((d) => ({ view: dealView(d), t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam", line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0], ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): ` ,
     f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.`, m: d.threats[0] ? (([q, dr]) => [dealBtn(d), dr, THREATS[d.threats[0].k].by[0], `getting ${d.n.split(" ")[0]} unstuck`, q])(DEAL_MOVE[d.threats[0].k](d)) : null }));
   return <Rows title={`Late-stage deals · $${ds.reduce((a, d) => a + d.arr, 0)}K, $${total}K of it closing in October`} rows={rows} />;
 }
@@ -567,11 +569,44 @@ const dDay = (t) => { const n = +String(t).replace(/\D+/g, ""); return /Nov/.tes
 const dAsk = (t, f) => ({ "data-ask": t, "data-ask-f": f });
 function Sec({ title, i, children }) { return <motion.section className="dh-s dp-sec" {...IN2(i)}><h2 className="dh-sec">{title}</h2>{children}</motion.section>; }
 function Row({ face, t, sub, right, hot, f }) { return <li {...(f ? dAsk(t, f) : {})}><div className="tm-hr is-static">{face}<span className="tm-rw"><b>{t}</b>{sub && <span>{sub}</span>}</span>{right && <em className={hot ? "is-hot" : ""}>{right}</em>}</div></li>; }
+const CONTACT = { "Dana Ruiz": ["dana@harborpine.com", "(619) 555-0142"], "Luis Ortega": ["luis@harborpine.com", "(619) 555-0108"], "Marcus Lee": ["marcus@summitridge.com", "(303) 555-0177"],
+  "Ann Choi": ["ann@summitridge.com", "(303) 555-0121"], "Tom Okafor": ["tom@bayviewpartners.com", "(206) 555-0164"], "Jess Park": ["jess@redwoodcollective.com", "(503) 555-0139"],
+  "Ray Molina": ["ray@oaklineproperties.com", "(602) 555-0186"], "Alicia Grant": ["alicia@keystoneliving.com", "(704) 555-0153"], "Priya Shah": ["priya@coastlinebrokers.com", "(813) 555-0119"],
+  "Broker-owner": ["hello@meridianhometeam.com", "(512) 555-0100"] };
+// someone on their side, reached from their row. Draft email: the deal's agent writes it (the deal's note when it's to the
+// person the move is for), you read it, it goes from the owner. Call: one button; hovering shows the number, which you can copy
+function Contact({ n, role, last, note, champ, me, onLog, ag, d }) {
+  const c = CONTACT[n], [open, setOpen] = useState(false), [writing, setWriting] = useState(false), [txt, setTxt] = useState(""), [done, setDone] = useState(null), [cp, setCp] = useState(false), first = n.split(" ")[0];
+  const draft = () => { if (open) { setOpen(false); return; } setOpen(true); setWriting(true);
+    setTxt(note && champ ? note : `Hi ${n === "Broker-owner" ? "there" : first}, ${n === "Broker-owner" ? `we were getting Fello ready for your ${d.agents} agents with your team lead before they left. Who’s the right person to pick it up? Everything is set, and we can walk them through it in 20 minutes.` : `a quick one on ${d.n}: we’re aiming to have your ${d.agents} agents live soon after ${d.close}. Is there anything you need from us to keep it moving this week?`}`);
+    setTimeout(() => setWriting(false), 1100); };
+  const copy = (e) => { e.preventDefault(); e.stopPropagation(); try { navigator.clipboard.writeText(c[1]).catch(() => {}); } catch (x) {} setCp(true); setTimeout(() => setCp(false), 1400); };
+  return <li {...dAsk(n, `${n}, ${role}. ${last}.`)} className="dp-ct">
+    <div className="tm-hr is-static"><span className="tm-ini" style={{ width: 28, height: 28 }}>{n.replace(/^Their /, "")[0].toUpperCase()}</span>
+      <span className="tm-rw"><b>{n}</b><span>{role} · <i className={/^No /.test(last) && !done ? "is-hot" : ""}>{done || last}</i></span></span>
+      {c && <span className="dp-ct-a">
+        <button type="button" className={open ? "is-on" : ""} onClick={draft}><AgentMark id={ag} size={16} />Draft email</button>
+        <a className="dp-call" href={`tel:${c[1].replace(/\D/g, "")}`} onClick={() => { setDone("Called today"); onLog(`Call with ${first}`); }}>Call<span className="dp-num">{c[1]}<button type="button" className="dp-cp" aria-label="Copy number" onClick={copy}>{cp ? "Copied" : "Copy"}</button></span></a>
+      </span>}</div>
+    <AnimatePresence initial={false}>{open && <motion.div key="e" className="dp-ct-b ar-draft" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: EASE }}>
+      <div className="ar-draft-in">
+        <p className="ar-draft-h"><span>{writing ? <LetterLight text={`${AGENTS[ag] ? AGENTS[ag].n : "North"} is drafting it`} /> : <>{AGENTS[ag] ? AGENTS[ag].n : "North"} drafted it · to {c[0]}</>}</span><em>{me ? "Only you see this draft" : "Sam sees it before it goes"}</em></p>
+        {!writing && <><textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Email to ${n}`} />
+          <div className="ar-draft-a"><button type="button" className="cc-btn" onClick={() => { setOpen(false); setDone("Emailed today"); onLog(`Email to ${first}`); }}>Send</button><button type="button" className="tm-btn is-out" onClick={() => setOpen(false)}>Discard</button></div></>}
+      </div>
+    </motion.div>}</AnimatePresence>
+  </li>;
+}
 function DealPage({ room }) {
   const d = room.deal, sc = room.score, left = dDay(d.close) - TODAY, inStage = room.at && room.at[d.stage] ? TODAY - dDay(room.at[d.stage]) : null;
   const me = getWho() === "sam", owner = me ? "You" : "Sam";
   const [did, setDid] = useState(null), [txt, setTxt] = useState(room.note || ""), [pick, setPick] = useState(null);
-  const live = room.path.filter((p) => p.st === "now" || p.st === "next"), mine = live.find((p) => p.who === "sam"), before = mine && room.path[room.path.indexOf(mine) - 1], waits = mine && mine.st === "next" && before && before.st === "now";
+  // the steps are yours to move: tick one done and the next comes up; anything bigger (re-plan it, hand it over) is K
+  const [path, setPath] = useState(room.path), [logged, setLogged] = useState([]);
+  const log = (t, who = "sam") => setLogged((l) => [...l, ["Today", t, who]]);
+  const tick = (i) => setPath((ps) => { const n = ps.map((p, j) => (j === i ? { ...p, st: "done" } : p)); const nx = n.findIndex((p) => p.st !== "done"); if (nx >= 0 && n[nx].st !== "now") n[nx] = { ...n[nx], st: "now" };
+    const n2 = n.findIndex((p, j) => j > nx && p.st !== "done"); if (n2 >= 0 && n[n2].st === "later") n[n2] = { ...n[n2], st: "next" }; log(`Step done: ${ps[i].t}`, ps[i].who); return n; });
+  const live = path.filter((p) => p.st === "now" || p.st === "next"), mine = live.find((p) => p.who === "sam"), before = mine && path[path.indexOf(mine) - 1], waits = mine && mine.st === "next" && before && before.st === "now";
   const by = (p) => (p.who === "sam" ? owner : p.who ? roomName(p.who) : d.n.split(" ")[0]);
   const up = sc.ahead.find((f) => f.k === "up"), upTo = up ? up.v[up.v.length - 1] : null;
   const when = left <= 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`;
@@ -589,7 +624,7 @@ function DealPage({ room }) {
           : did === "draft" ? <div className="ar-draft dp-draft"><div className="ar-draft-in">
               <p className="ar-draft-h"><span>To {to} · from {me ? "you" : "Sam"}</span><em>{me ? "Only you see this draft" : "Sam sees it before it goes"}</em></p>
               <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Email to ${to}`} />
-              <div className="ar-draft-a"><button type="button" className="cc-btn" onClick={() => setDid(waits ? "queued" : "sent")}>{waits ? `Send ${after}` : "Send"}</button>
+              <div className="ar-draft-a"><button type="button" className="cc-btn" onClick={() => { setDid(waits ? "queued" : "sent"); if (!waits) log(`Email to ${to.split(" ")[0]}`); }}>{waits ? `Send ${after}` : "Send"}</button>
                 <button type="button" className="tm-btn is-out" onClick={() => { setDid(null); setTxt(room.note); }}>Discard</button></div></div></div>
           : <><button type="button" className="cc-btn" onClick={() => setDid("draft")}>{dealBtn(d) || `Draft email to ${to.split(" ")[0]}`}</button></>}
         </motion.div>}
@@ -604,15 +639,16 @@ function DealPage({ room }) {
       {/* what North sees beside what happens next; their side beside ours; then the history */}
       <div className="dp-2">
         {room.ins && <Sec title="What North sees" i={4} k="ins"><ul className="dp-ins">{room.ins.map(([k, t]) => <li key={t} {...ask(t, `${d.n}: ${t}.`)}><i className={`grain is-${k}`} /><span>{t}</span></li>)}</ul></Sec>}
-        <Sec title={`Next steps · ${room.path.length}`} i={5} k="steps"><ul className="tm-rows">{room.path.map((p, i) => <Row key={i} face={p.who ? <Face k={p.who} size={28} /> : ini(d.n)}
-          t={p === mine && me ? `You: ${(p.t.charAt(0).toLowerCase() + p.t.slice(1)).replace(/^(send|find|get)s\b/, "$1")}` : p.t} sub={`${by(p)}${p.note ? ` · ${p.note}` : ""}`} right={p.st === "now" ? "Now" : p.st === "next" ? "Next" : "Then"}
-          f={`${p.t}: ${by(p)}, ${p.st === "now" ? "now" : p.st === "next" ? "next" : "later"}${p.note ? `. ${p.note}` : ""}.`} />)}</ul></Sec>
+        <Sec title={`Next steps · ${path.filter((p) => p.st !== "done").length}`} i={5} k="steps"><ul className="tm-rows dp-steps">{path.map((p, i) => <li key={i} className={p.st === "done" ? "is-done" : ""} {...dAsk(p.t, `${p.t}: ${by(p)}, ${p.st}${p.note ? `. ${p.note}` : ""}.`)}><div className="tm-hr is-static">
+          <button type="button" className={`dp-tick${p.st === "done" ? " is-on" : ""}`} aria-label={p.st === "done" ? `${p.t}: done` : `Mark done: ${p.t}`} disabled={p.st === "done"} onClick={() => tick(i)}>{p.st === "done" && <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 6.2 5 8.5l4.5-5" /></svg>}</button>
+          {p.who ? <Face k={p.who} size={28} /> : ini(d.n)}<span className="tm-rw"><b>{p === mine && me ? `You: ${(p.t.charAt(0).toLowerCase() + p.t.slice(1)).replace(/^(send|find|get)s\b/, "$1")}` : p.t}</b><span>{by(p)}{p.note ? ` · ${p.note}` : ""}</span></span>
+          <em className={p.st === "now" ? "is-now" : ""}>{p.st === "done" ? "Done" : p.st === "now" ? "Now" : p.st === "next" ? "Next" : "Then"}</em></div></li>)}</ul></Sec>
       </div>
       <div className="dp-2">
-        {room.buyers && <Sec title={`Their side · ${room.buyers.length}`} i={6} k="them"><ul className="tm-rows">{room.buyers.map(([n, role, last]) => <Row key={n} face={ini(n)} t={n} sub={role} right={last} hot={/^No /.test(last)} f={`${n}, ${role}. ${last}.`} />)}</ul></Sec>}
+        {room.buyers && <Sec title={`Their side · ${room.buyers.length}`} i={6} k="them"><ul className="tm-rows">{room.buyers.map(([n, role, last], j) => <Contact key={n} n={n} role={role} last={last} note={room.note} champ={j === 0} me={me} onLog={log} ag={room.by || "riley"} d={d} />)}</ul></Sec>}
         <Sec title={`Our side · ${room.team.length}`} i={7} k="us"><ul className="tm-rows">{room.team.map((m) => <Row key={m.k} face={<Face k={m.k} size={28} />} t={m.k === "sam" && me ? "You" : roomName(m.k)} sub={m.role} right={m.did} />)}</ul></Sec>
       </div>
-      {room.done.length > 0 && <Sec title={`What’s happened · ${room.done.length}`} i={8} k="log"><ul className="tm-rows dp-log">{[...room.done].reverse().map(([at, t, who], i) => <li key={i}><div className="tm-hr is-static"><span className="dp-at">{at}</span><span className="tm-rw"><b>{t}</b></span>{who && !/^[A-Z]/.test(who) ? <Face k={who} size={24} /> : <em>{who || ""}</em>}</div></li>)}</ul></Sec>}
+      {room.done.length > 0 && <Sec title={`What’s happened · ${room.done.length + logged.length}`} i={8} k="log"><ul className="tm-rows dp-log">{[...room.done, ...logged].reverse().map(([at, t, who], i) => <li key={i}><div className="tm-hr is-static"><span className="dp-at">{at}</span><span className="tm-rw"><b>{t}</b></span>{who && !/^[A-Z]/.test(who) ? <Face k={who} size={24} /> : <em>{who || ""}</em>}</div></li>)}</ul></Sec>}
       <p className="tm-under vp-note">Sample deal. The odds, dates and history are sample detail written to match it, until HubSpot is connected.</p>
     </div>
   );
@@ -629,7 +665,7 @@ export function ViewPage({ v: v0 }) {
       {v.stats && v.stats.length > 0 && <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(2)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{x}</dd></div>)}</motion.dl>}
       {v.chart && <motion.section key={`c-${v.id}`} className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={chi} ticks={[0, chi / 2, chi]} keys={v.chart.key} H={200} /></motion.section>}
       {v.list && <motion.section key={`l-${v.id}`} className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec">{v.list.title}</h2>
-        <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk, wk], j) => <HRow key={j} as={fk ? "button" : "div"} {...mvp(v.id === "risk" ? RENEW_MOVE(t, sub, owner, mid) : null)} data-ask={t} data-ask-v={right || mid} data-ask-f={`${t}${sub ? `, ${sub}` : ""}${owner ? `. ${owner} has it` : ""}${mid ? `. ${mid}` : ""}${right ? `, ${right}` : ""}. (${v.t})`} className={`vp-row${fk ? " is-open" : ""}`} onClick={fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
+        <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk, wk, vw], j) => <HRow key={j} as={fk || vw ? "button" : "div"} {...mvp(v.id === "risk" ? RENEW_MOVE(t, sub, owner, mid) : null)} data-ask={t} data-ask-v={right || mid} data-ask-f={`${t}${sub ? `, ${sub}` : ""}${owner ? `. ${owner} has it` : ""}${mid ? `. ${mid}` : ""}${right ? `, ${right}` : ""}. (${v.t})`} className={`vp-row${fk || vw ? " is-open" : ""}`} onClick={vw ? (e) => showView(vw, e.currentTarget) : fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
           <span className="vp-t"><b>{t}</b>{sub && <span>{sub}</span>}</span>
           <span className="vp-o">{owner ? <>{wk ? <Face k={wk} size={24} /> : <Ini n={owner} size={24} />}{owner}</> : null}</span>
           <span className={`vp-m${hot ? " is-hot" : ""}`}>{mid}</span><span className="vp-r">{right}</span></HRow>)}</div></motion.section>}
@@ -750,7 +786,7 @@ function stageView(r) {
   // the named late-stage deals (the list above on the page) sit in their own stage here, then the rest of the stage's count
   const named = r >= 2 ? DEALS.filter((d) => d.stage === r - 2) : [];
   const S = PSTAGES[r], aes = staff("Sales", "Account executive · New Business"), amts = splitTo(S.v - named.reduce((a, d) => a + d.arr * 1000, 0), S.n - named.length, r * 19);
-  const rows = [...named.map((d) => [d.n, `${d.agents} agents · last touch ${d.touch.toLowerCase()}`, "Sam", `Closes ${d.close}`, `$${d.arr}K`, !!d.threats[0]]), ...amts.map((a, i) => [broker(i * 9 + r * 70 + 600), `${8 + Math.round(rnd(i + r * 7) * 60)} agents · last touch ${1 + Math.round(rnd(i + 3 + r) * 20)} days ago`, pickOf(aes, i + r * 3), `Closes ${r >= 3 ? "Nov" : "Dec"} ${1 + Math.round(rnd(i + r * 5) * 27)}`, k$(a), false])].sort((a, b) => parseInt(b[4].replace(/\D/g, "")) * (b[4].includes("M") ? 1000 : 1) - parseInt(a[4].replace(/\D/g, "")) * (a[4].includes("M") ? 1000 : 1));
+  const rows = [...named.map((d) => [d.n, `${d.agents} agents · last touch ${d.touch.toLowerCase()}`, "Sam", `Closes ${d.close}`, `$${d.arr}K`, !!d.threats[0], null, null, dealView(d)]), ...amts.map((a, i) => [broker(i * 9 + r * 70 + 600), `${8 + Math.round(rnd(i + r * 7) * 60)} agents · last touch ${1 + Math.round(rnd(i + 3 + r) * 20)} days ago`, pickOf(aes, i + r * 3), `Closes ${r >= 3 ? "Nov" : "Dec"} ${1 + Math.round(rnd(i + r * 5) * 27)}`, k$(a), false])].sort((a, b) => parseInt(b[4].replace(/\D/g, "")) * (b[4].includes("M") ? 1000 : 1) - parseInt(a[4].replace(/\D/g, "")) * (a[4].includes("M") ? 1000 : 1));
   return { id: `stage-${r}`, t: `Pipeline · ${S.l}`, kind: "Sales · pipeline",
     ctx: { title: `Pipeline by stage · ${PSTAGES.reduce((a, x) => a + x.n, 0)} open deals`, cols: PSTAGES.map((x) => ({ parts: [[x.n, C.navyFill]], lab: x.l, tip: { eyebrow: x.l, title: `${x.n} deals`, rows: [{ k: "Worth", v: k$(x.v) }] } })), keys: [["Open deals", C.navyFill]], sel: r, go: stageView },
     read: `${S.n} deals worth ${k$(S.v)} are at ${S.l}.${r === 4 ? " These are the closest to signing." : ""}`,
