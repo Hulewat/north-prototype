@@ -242,8 +242,10 @@ export function TaskCard({ t, w, i, onDone, onOpen }) {
       </div>
       <div className="card-foot mg-tc-f">
         {/* the task's two moves as buttons: done, the main call, on the left; what it takes (the webinar's visuals) on the right */}
-        <motion.button type="button" className={`${done ? "btn-sec" : "btn-pri"} mg-tc-do`} whileTap={{ scale: 0.97 }} onClick={toggle}>{done ? "Not done yet" : "Mark it done"}</motion.button>
-        {t.add && <motion.button type="button" className="btn-sec mg-tc-add" whileTap={{ scale: 0.97 }} onClick={() => fileR.current && fileR.current.click()}>{got.length ? `Add more ${t.add}` : `Add ${t.add}`}</motion.button> }
+        {onOpen && t.add && !done ? <button type="button" className="mg-tc-see" onClick={(e) => { e.stopPropagation(); onOpen(t); }}><span>See the {t.add}</span>
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg></button>
+          : <motion.button type="button" className={`${done ? "btn-sec" : "btn-pri"} mg-tc-do`} whileTap={{ scale: 0.97 }} onClick={toggle}>{done ? "Not done yet" : "Mark it done"}</motion.button>}
+        {t.add && !onOpen && <motion.button type="button" className="btn-sec mg-tc-add" whileTap={{ scale: 0.97 }} onClick={() => fileR.current && fileR.current.click()}>{got.length ? `Add more ${t.add}` : `Add ${t.add}`}</motion.button> }
         {t.add && <input ref={fileR} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { const f = [...e.target.files].map((x) => x.name); if (f.length) set({ added: { ...(st.added || {}), [t.k]: [...got, ...f] } }); e.target.value = ""; }} />}
       </div>
     </div>);

@@ -14,6 +14,8 @@ import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "re
 import { motion, AnimatePresence } from "motion/react";
 import { createPortal } from "react-dom";
 import { BackBtn, AskFoot, GrowPage } from "./mchat.jsx";
+import { ImageSet } from "./agents-concept.jsx";
+import { measure } from "./mmotion.js";
 import { nameOf } from "./work.jsx";
 import { Av } from "./goals.jsx";
 import { JobTile } from "./mday.jsx"; // the people's own faces, you included (the same as desktop's recap)
@@ -72,25 +74,22 @@ const workFor = (t) => { const A = typeof window !== "undefined" && window.__nor
   return j ? { j: j.j, d: A.detail ? A.detail(j.j.id) : null } : null; };
 // a task, opened from its card: who asked and when, the task, the moment it was asked (the lines around it), the work being
 // done on it (the agent's steps, and what it's made so far), what you've added; the card's two moves at the foot
-function TaskPage({ t, w, m, onBack, onRead, onAsk }) {
-  useEsc(onBack); const [workOpen, setWorkOpen] = useState(true), st = useSt(), me = getWho(), done = isDone(t), [said, who, min] = t.q || [], got = (st.added && st.added[t.k]) || [], work = workFor(t), fileR = useRef(null);
-  return (
-    <Page label={t.t} onBack={onBack} foot={onAsk && <AskFoot about={t.t} onSend={(x) => onAsk({ text: x, about: t.t })} />}>
-      <header className="mmt-h mmt-tp-h">
-        <p className="mmt-eye">{who && who !== "You" ? `${who} asked you` : "You said you would"} · {m.t}, {shortDay(w.d).split(", ").pop()}</p>
-        <h1 className={done ? "is-done" : ""}>{t.t}</h1>
-        <p className={`mmt-due${t.late && !done ? " is-late" : ""}`}>{done ? "Done" : t.late ? "Late" : `Due ${t.due}`}</p>
-      </header>
-      {said && <section className="mmt-sec"><h3>What was said</h3><Card className="mc-pad">{w.tx ? <Moment tx={w.tx} min={min} text={said} onRead={onRead} /> : <p className="mmt-q">“{said}”<small>{who}</small></p>}</Card></section>}
-      {work && <section className="mmt-sec"><h3>The work on it</h3><JobTile j={work.j} d={work.d} open={workOpen} onOpen={() => setWorkOpen(!workOpen)} /></section>}
-      {t.add && <section className="mmt-sec"><h3>Your {t.add}</h3><Card className="mc-pad">
-        {got.length ? <ul className="mmt-files">{got.map((f) => <li key={f}>{f}</li>)}</ul> : <p className="mmt-none">Nothing added yet.</p>}</Card></section>}
-      <div className="mmt-tp-f">
-        <motion.button type="button" className={done ? "btn-sec mmt-btn" : "btn-pri mmt-btn"} whileTap={{ scale: 0.97 }} onClick={() => toggleTask(t)}>{done ? "Not done yet" : "Mark it done"}</motion.button>
-        {t.add && <><motion.button type="button" className="btn-sec mmt-btn" whileTap={{ scale: 0.97 }} onClick={() => fileR.current && fileR.current.click()}>{got.length ? `Add more ${t.add}` : `Add ${t.add}`}</motion.button>
-          <input ref={fileR} type="file" accept="image/*,application/pdf" multiple hidden onChange={(e) => { const f = [...e.target.files].map((x) => x.name); if (f.length) addFiles(t.k, f); e.target.value = ""; }} /></>}
-      </div>
-    </Page>);
+function TaskPage({ t, w, m, from, onBack, onRead, onAsk }) {
+  // a task, opened North's way (it grows out of its card): what it is and when, then the thing itself when there's something to
+  // look at (Marco's visuals, drawn as he makes them), the moment it was asked, and the move held at the foot: OK it once you've
+  // seen it, or Not now
+  const st = useSt(), done = isDone(t), [said, who, min] = t.q || [], got = (st.added && st.added[t.k]) || [], work = workFor(t);
+  const look = work && work.j.kind === "images", ok = look ? `OK the ${t.add || "work"}` : "Mark it done";
+  return <GrowPage from={from} label={t.t} onBack={onBack}
+    foot={<AskFoot about={t.t} placeholder={who && who !== "You" ? `Ask ${who} or North about this` : undefined} onSend={(x) => onAsk && onAsk({ text: x, about: t.t })}
+      top={<div className="ndp-go mneed-go"><motion.button type="button" className="ndp-b is-rec" whileTap={{ scale: 0.98 }} onClick={() => { toggleTask(t); onBack(); }}>{done ? "Not done yet" : ok}</motion.button>
+        <motion.button type="button" className="ndp-b is-snooze" whileTap={{ scale: 0.98 }} onClick={onBack}>Not now</motion.button></div>} />}
+    blocks={[
+      <header className="mtp-h"><h1 className={done ? "is-done" : ""}>{t.t}</h1><p className={`mmt-due${t.late && !done ? " is-late" : ""}`}>{done ? "Done" : t.late ? "Late" : `Due ${t.due}`}</p></header>,
+      look ? <div className="mtp-vis"><ImageSet j={work.j} /></div> : work ? <JobTile j={work.j} d={work.d} open onOpen={() => {}} /> : null,
+      said ? <Card className="mc-pad">{w.tx ? <Moment tx={w.tx} min={min} text={said} onRead={onRead} /> : <p className="mmt-q">“{said}”<small>{who}</small></p>}</Card> : null,
+      got.length ? <Card className="mc-pad"><ul className="mmt-files">{got.map((f) => <li key={f}>{f}</li>)}</ul></Card> : null,
+    ]} />;
 }
 // ---- something that needs you, opened: one page, the same build for every kind (a quote to OK, a slide to look over, a
 // sign-off). What you have to do is the title. Then the thing itself, in full, at the spot (never "open the file and find
@@ -174,7 +173,7 @@ export function MeetingPhone({ m, onBack, onDraft, onAsk }) {
   useSt(); useEsc(onBack);
   const [wi, setWi0] = useState(0), w = m.weeks[wi], me = getWho(), all = tasksOf(w), mine = all.filter((t) => t.who === me), rest = all.filter((t) => t.who !== me);
   const sc = useRef(null), setWi = (j) => { setWi0(j); setOpen(null); sc.current && sc.current.scrollTo({ top: 0, behavior: "smooth" }); };
-  const doc = w.tx && FILE_OF(w.tx), [tx, setTx] = useState(null), [who, setWho] = useState(false), [open, setOpen] = useState(null), [taskOpen, setTaskOpen] = useState(null), st = useSt();
+  const doc = w.tx && FILE_OF(w.tx), [tx, setTx] = useState(null), [who, setWho] = useState(false), [open, setOpen] = useState(null), [taskOpen, setTaskOpen] = useState(null), [taskFrom, setTaskFrom] = useState(null), st = useSt();
   const others = w.who.filter((k) => k !== me), names = [...others.map((k) => nameOf(k, me)), w.who.includes(me) ? "you" : null].filter(Boolean);
   const list = (xs) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}` : xs[0] || "");
   const listed = [...mine.filter(isDone), ...rest], read = (min) => setTx({ min });
@@ -189,7 +188,7 @@ export function MeetingPhone({ m, onBack, onDraft, onAsk }) {
       <Swipe wi={wi} n={m.weeks.length} set={setWi}><AnimatePresence mode="wait" initial={false}><motion.div key={w.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
         <p className="mmt-story">{w.recap}</p>
         {doc && <button type="button" className="mmt-link mmt-readtx" onClick={() => read(null)}>Read the transcript{ARR(1)}</button>}
-        {mine.length > 0 && <YourTasks tasks={mine} w={w} className="mg-yours mmt-yours" undo={false} gap={4} swipe onOpen={(t) => setTaskOpen(t)} />}
+        {mine.length > 0 && <YourTasks tasks={mine} w={w} className="mg-yours mmt-yours" undo={false} gap={4} swipe onOpen={(t) => { const el = document.querySelector(".mmt-yours .mg-tc"); setTaskFrom(el ? measure(el) : null); setTaskOpen(t); }} />}
         {w.decided.length > 0 && <section className="mmt-sec"><h3>Decided</h3>
           <Card><ul className="mmt-list">{w.decided.map((d, j) => { const min = w.src && w.src[j], k = "d" + j, on = open === k, can = doc && min != null;
             return <li key={d} className={on ? "is-open" : ""}>
@@ -207,7 +206,7 @@ export function MeetingPhone({ m, onBack, onDraft, onAsk }) {
 
       </motion.div></AnimatePresence></Swipe>
     </Page>
-    <AnimatePresence>{taskOpen && <TaskPage key="tp" t={taskOpen} w={w} m={m} onBack={() => setTaskOpen(null)} onRead={read} onAsk={onAsk} />}</AnimatePresence>
+    <AnimatePresence>{taskOpen && <TaskPage key="tp" t={taskOpen} w={w} m={m} from={taskFrom} onBack={() => setTaskOpen(null)} onRead={read} onAsk={onAsk} />}</AnimatePresence>
     <AnimatePresence>{tx && doc && <TranscriptPhone key="tx" m={m} wi={wi} setWi={setWi0} min={tx.min} onBack={() => setTx(null)} />}</AnimatePresence>
     <AnimatePresence>{who && <WhoSheet key="who" m={m} w={w} onClose={() => setWho(false)} onDraft={onDraft} />}</AnimatePresence>
   </>);

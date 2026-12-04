@@ -7939,6 +7939,20 @@ button.mmt-row:active { opacity: .6; }
 .mjobp { display: flex; flex-direction: column; gap: 20px; padding-top: 4px; }
 .mjobp-t { margin: 0; font-size: 26px; line-height: 32px; font-weight: 600; color: var(--navy); letter-spacing: -.01em; }
 .mgrow-in { display: flex; flex-direction: column; gap: 20px; }
+/* a task, opened: its title, then the thing itself (the three visuals side by side, as Marco draws them), the moment it was asked */
+.mtp-h h1 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; color: var(--navy); letter-spacing: -.01em; text-wrap: balance; }
+.mtp-h .mmt-due { margin: 6px 0 0; }
+.mtp-vis { --trk: #e9e6e2; } /* a visual not drawn yet is the warm well, not black */
+.mtp-vis .im { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.mtp-vis .im-c { padding: 0; border: 0; background: none; border-radius: 8px; overflow: hidden; aspect-ratio: 4 / 5; position: relative; }
+.mtp-vis .im-c svg { display: block; width: 100%; height: 100%; }
+.mtp-vis .im-c em { position: absolute; left: 8px; bottom: 6px; font-style: normal; font-size: 12px; font-weight: 500; color: var(--navy); }
+/* the task card's one move when there's something to look at: the whole foot, the words left, an arrow right */
+.mg-tc-see { width: 100%; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 500; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mx .mg-tc-f:has(.mg-tc-see) { padding: 0 !important; }
+/* a meeting card's move (Make the deck) is the same foot band as every card's: the words left in navy, an arrow right */
+.mx .mc-f .mc-btn { width: 100%; height: 48px; padding: 0 36px 0 0 !important; border-radius: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%23093555' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8h10M9 4l4 4-4 4'/%3E%3C/svg%3E") no-repeat right center !important; box-shadow: none !important; text-align: left; font-size: 15px !important; font-weight: 500; color: var(--navy); }
+.mx .mc-f:has(.mc-btn) .mc-f-in { padding-top: 0; padding-bottom: 0; }
 /* a deck on the phone: one stream of slides, each on North's tray (no white box with an edge), its number under the corner,
    24px between slides; what isn't drafted yet sits back */
 .mdv { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 24px; }

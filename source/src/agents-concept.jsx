@@ -1269,7 +1269,7 @@ function ImgTile({ t, p = 1, big }) {
     </svg>
   );
 }
-function ImageSet({ j, big, sel, onSel }) {
+export function ImageSet({ j, big, sel, onSel }) {
   const done = j.st === "done" ? 3 : j.prog * 3;
   return (
     <div className={`im${big ? " is-big" : ""}`}>

@@ -37,7 +37,7 @@ const CHECKS = () => {
   const tiny = new Set();
   for (const t of document.querySelectorAll('body *')) { if (!vis(t) || t.closest('svg, [aria-hidden=true]')) continue; if (![...t.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
     const fs = parseFloat(getComputedStyle(t).fontSize); if (fs < 11) tiny.add(`tiny text (${fs}px): ${name(t)}`); }
-  for (const s of document.querySelectorAll('svg text')) { if (!vis(s) || getComputedStyle(s).display === 'none' || s.closest('.fm-b, .mwk-prev, .mwk-pic, .mhm-btile')) continue; // thumbnails are pictures; a file's own art is its author's const sv = s.ownerSVGElement, vb = sv.viewBox && sv.viewBox.baseVal, k = vb && vb.width ? sv.getBoundingClientRect().width / vb.width : 1;
+  for (const s of document.querySelectorAll('svg text')) { if (!vis(s) || getComputedStyle(s).display === 'none' || s.closest('.fm-b, .mwk-prev, .mwk-pic, .mhm-btile, .mtp-vis, .im')) continue; /* thumbnails are pictures; a file's own art is its author's */ const sv = s.ownerSVGElement, vb = sv.viewBox && sv.viewBox.baseVal, k = vb && vb.width ? sv.getBoundingClientRect().width / vb.width : 1;
     const px = parseFloat(getComputedStyle(s).fontSize) * k; if (px < 9) tiny.add(`tiny chart label (${px.toFixed(1)}px): "${s.textContent.slice(0, 24)}"`); }
   out.push(...[...tiny].slice(0, 6));
   // 6. one move per card: a card's foot holds one button
@@ -68,7 +68,7 @@ const CHECKS = () => {
   // the screens to check, by area: each a name and how to get there from the last
   const STATES = {
     chat: [['chat home', load], ['chat answer', async () => { await tap('.mh-front'); await W(6500); }], ['menu', async () => { await load(); await p.click('.nmc-menu'); await W(800); }]],
-    day: [['your day', () => page('Your Day')], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { const l = p.locator('.mg-tc-s.is-tap').first(); await l.scrollIntoViewIfNeeded().catch(() => {}); await l.click({ force: true, timeout: 5000 }); await W(1300); }]],
+    day: [['your day', () => page('Your Day')], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
     dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['goal detail', async () => { await page('Dashboard'); await tap('.mhm-goal'); await W(1500); }]],
     work: [['work list', () => page('Work')], ['work grid', async () => { await tap('button[aria-label="Grid"]'); await W(900); }], ['need page', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1300); }],
       ['job page', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 1); await W(1300); }], ['file', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 2); await W(1500); }],
