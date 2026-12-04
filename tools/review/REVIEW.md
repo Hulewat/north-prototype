@@ -154,6 +154,10 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **An answer ends with a move only when something real is waiting.** A deal going cold, a renewal at risk, records someone has to fix:
   the move names the thing North writes ("Draft the vendor packet note to Ray Molina"), and taking it shows the draft in the thread.
   A number to read, a trend, a month already gone gets no move: never "Do it"/"Act on this" filler. Set with `data-ask-m` + `data-ask-d`.
-- **A row that is a thing opens that thing.** A deal row opens the deal (its room: will it sign by its date, the step that's yours,
-  their side and ours, what's happened), never the chat. The chat is K.
+- **A row that is a thing opens that thing**, built like every team page: North's call first (what it is, what moves it, what
+  it's worth to do it), the move as the button, the numbers (worth, likely, weighted, signs by, days in stage), where it is in the
+  pipeline, its odds by day, what North sees, the steps, their side, ours, what's happened. Never the chat (that's K), never a
+  folded file view from five years ago.
+- **One action row under an answer**: its one button on the left (the card's own move folds into it), the agent's face and the
+  icons on the right, all on one centre line. No tray text repeating the button.
 - **The answer's button is the chart's button** (.cc-btn, 38px, short words: "Draft the note"); the longer ask shows in the thread.

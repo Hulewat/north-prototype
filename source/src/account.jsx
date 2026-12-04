@@ -60,6 +60,10 @@ export const ROOMS = {
       ["Today", "Packet drafted, in review; onboarding plan shared", "fia"],
     ],
     files: ["secpack", "coastplan"],
+    by: "fia",
+    note: `Hi ${D.champ[0].split(" ")[0]}, here’s our security packet for your legal team, reviewed by Dustin, our head of Product & Eng. It answers the questionnaire they sent. Jordan’s week-one plan is attached too, so you can see what happens the day you sign.`,
+    read: "Coastline is $24K at Contract out, and only the security review stands between it and a signature by Oct 30. When Dustin signs off on the packet, send it to Priya the same day: that puts it at 90. If it waits, legal restarts the contract and it drops to 52.",
+    ins: [["up", "Terms are approved and the contract has been out a week"], ["up", "Priya has replied within two days every time"], ["down", "Their legal team asked for our security docs on Oct 26; the packet is with Dustin"]],
     buyers: [[D.champ[0], `${D.champ[1]} · champion and signer`, `Replied ${D.touch}`], ["Their legal team", "Reviewing our security answers", "Asked Oct 26"]],
   },
 };
@@ -115,9 +119,10 @@ export const DEAL_NOTE = {
   sponsor: (d) => `Hi, we were getting Fello ready for your ${d.agents} agents with your team lead before they left on Oct 21. Who’s the right person to pick it up? Everything is set, and we can walk them through it in 20 minutes.`,
   procure: (d) => `${d.champ[0].split(" ")[0]}, to get ${d.n} through procurement before ${d.close}, here’s our vendor packet: W-9, certificate of insurance, security answers and the order form for ${d.agents} agents. If your team uses its own forms, send them over and we’ll fill them in.`,
 };
+const READS = {"harbor": {"read": "Harbor & Pine is $32K and on track: the contract is out with terms agreed, and Dana says Luis signs this week. Nothing is needed from you. If it isn’t signed by Thursday, a note from Heather to Luis is the move.", "ins": [["up", "Dana replied yesterday, and Luis was on the pricing call"], ["up", "Kickoff is pencilled for Nov 3 with Jordan"]]}, "summit": {"read": "Summit Ridge has gone quiet: no reply from Marcus in 6 days, the price still open and 4 days to Oct 31. A short follow-up today is the move. Ann opened the pricing email twice, so the interest is still there.", "ins": [["down", "No reply from Marcus since Oct 21"], ["up", "Ann, their ops manager, opened pricing twice this week"], ["down", "Pricing and the contract both still to go, in 4 days"]]}, "meridian": {"read": "Meridian lost its champion on Oct 21 and nobody there owns it now, so it can’t move. Find the new owner this week; if there isn’t one by Friday, move it to November so it stops counting in October.", "ins": [["down", "The team lead who brought it in left on Oct 21"], ["down", "Sam’s last email bounced"], ["up", "They came from the webinar, and 18 agents is a fit"]]}, "bayview": {"read": "Bayview has everything but their CEO’s sign-off, and the CEO hasn’t seen it. Send Tom a one-page brief he can forward today. Without it, it slips to November.", "ins": [["up", "Contract out, terms agreed with Tom"], ["down", "Tom: “our CEO wants to see the numbers first”"], ["down", "3 days left to Oct 30"]]}, "redwood": {"read": "Redwood signs tomorrow morning: Jess said so today. Nothing to do but countersign when it lands.", "ins": [["up", "Jess is the champion and the signer"], ["up", "Kickoff is set for Nov 3"]]}, "oakline": {"read": "Oakline is the biggest deal on the board at $41K, and it’s stuck in Proposal until procurement has our vendor packet. Fia is filling it in. Send it to Ray the day it’s done and it’s likely to land by Nov 14 (82); leave it and it slips to 35.", "ins": [["down", "Procurement needs the vendor packet before pricing can go"], ["up", "Ray, the president, is the champion and signs it himself"], ["down", "Three stages left in 18 days"]]}, "keystone": {"read": "Keystone is with Alicia, who said she’d review the proposal this week. It’s been 5 days and nothing is in its way. If there’s no reply by Thursday, follow up.", "ins": [["up", "Their CEO was on the demo"], ["down", "5 days since Alicia’s last reply"]]}};
 Object.entries(FULL).forEach(([id, f]) => { const d = dl(id), th = d.threats[0];
   ROOMS[id] = { deal: d, at: f.at, score: { now: f.score[f.score.length - 1][1], path: f.score, ahead: fan(f.score[f.score.length - 1][1], f.ends, Math.max(1, dayOf(d.close) - TODAY)) },
-    path: f.path, team: f.team, buyers: f.buyers, done: f.done, files: [], note: th && th.k !== "security" ? DEAL_NOTE[th.k](d) : null, by: th ? THREATS[th.k].by[0] : null }; });
+    path: f.path, team: f.team, buyers: f.buyers, done: f.done, files: [], read: READS[id].read, ins: READS[id].ins, note: th && th.k !== "security" ? DEAL_NOTE[th.k](d) : null, by: th ? THREATS[th.k].by[0] : null }; });
 DEALS.forEach((d) => { if (ROOMS[d.id]) return; const th = d.threats.map((x) => ({ ...THREATS[x.k], k: x.k }));
   ROOMS[d.id] = { deal: d, at: null, score: null, team: [{ k: "sam", role: "Owns the deal", did: `Last touch ${d.touch}` }], done: [], files: [],
     // what's left, from the deal's own stage and what's in its way; whoever can clear a blocker has it, Sam has the rest
@@ -202,7 +207,7 @@ export function leverOf(room, k) {
   const t = lower1(st.t.split(" with ")[0]).replace(/^sends/, "send").replace(/^signs/, "sign");
   return st.who === "sam" ? `If you ${t} today` : `If ${st.who ? nameOf(st.who) : room.deal.n.split(" ")[0]} ${lower1(st.t.split(" with ")[0])} today`;
 }
-function DealChart({ room, pick, setPick, lock }) {
+export function DealChart({ room, pick, setPick, lock }) {
   const box = useRef(null), [w, setW] = useState(560);
   React.useLayoutEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth))); ro.observe(el); setW(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);
   const s = room.score, ahead = s.ahead || [], LO = Math.min(40, Math.floor(Math.min(...s.path.map(([, v]) => v), ...ahead.flatMap((f) => f.v)) / 20) * 20), d0 = dayOf(room.at[0]), dT = dayOf(s.path[s.path.length - 1][0]), dE = ahead.length ? dayOf(room.deal.close) : dT;
@@ -284,7 +289,7 @@ function DealChart({ room, pick, setPick, lock }) {
 // where the deal is, as one track: four equal segments, one per stage. Reached stages are solid navy, the stage it's in now
 // carries the fine stripes Home's charts use under a line (in progress), the ones ahead are the well. Under each, its name
 // and its date: when it was reached, "Now", or the date it has to be signed by.
-function Track({ room, when }) {
+export function Track({ room, when }) {
   const d = room.deal, cur = d.stage, last = STAGES.length - 1;
   return (
     <ol className="ar-track" style={{ "--n": STAGES.length }} aria-label={`Stage ${cur + 1} of ${STAGES.length}: ${STAGES[cur]}`}>

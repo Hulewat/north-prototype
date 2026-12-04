@@ -1426,6 +1426,7 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
           {phase === "done" && (cardIn || !a.card) && !a.pinned && (
             <motion.div ref={actsRef} className="ch-acts" initial="h" animate={cardShow || !a.card ? "s" : "h"} variants={{ s: { transition: { staggerChildren: 0.04, delayChildren: 0.15 } } }}>
               {/* the move, when there is one, is the row's one button, on the left; everything else sits on the right */}
+              {!a.move && a.card && a.card.tray && a.card.tray.button && !a.card.tray.done && <motion.button key="tray" type="button" className="cc-btn ch-move" variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onAct(a.card.tray)}>{a.card.tray.button}</motion.button>}
               {a.move && !m.moved && onMove && <motion.button key="mv" type="button" className="cc-btn ch-move" variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onMove(a.move, m.id)}>{a.move.l}</motion.button>}
               {bring && <ActBtn key="bring" M={M} label={`Bring in ${AGENTS[bring.id].n}`} title={`${AGENTS[bring.id].n} has a take on ${bring.why}`} icon={<AgentMark id={bring.id} size={18} />} className="ch-bring" onClick={bring.onBring} />}
               {/* icons on one line; hovering one opens it up to say what it does */}
@@ -2621,7 +2622,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     if (!goLive && repeat) a = { ...a, card: null };
     // just saying hi ("sup", "hey") is a hello back, in words: never the lanes chart, which is only the answer to "what's behind"
     if (!goLive && fallback && /^\s*(hi|hey|hello|yo|sup|wassup|what'?s up|howdy|morning|good (morning|afternoon|evening))\b[\s!.?]*$/i.test(ask)) a = { steps: [], text: "Hey. What do you want to look at? Point at anything on the page and press K, or just ask.", card: null, topic: null, follow: [], noSum: true };
-    else if (!goLive && fallback) { const la = localAnswer(ask); a = la ? { ...a, text: la.text, card: la.card, topic: la.topic } : { ...a, topic: null }; } // without Claude: the closest thing North knows
+    else if (!goLive && fallback) { const la = localAnswer(ask); a = la ? { ...a, text: la.text, card: la.card, topic: la.topic } : { steps: [], text: "I don’t have that one. Ask about a number, a team or a deal, or point at something on the page and press K.", card: null, topic: null, follow: [], noSum: true }; } // without Claude: the closest thing North knows
     if (goLive) a = { pending: true, steps: ["Reading the question", "Pulling the numbers", "Writing it up"], text: "", topic: null, ask, qt };
     const mv = onChart && qt.move && !qt.used ? qt.move : null; if (mv) a = { ...a, move: mv };
     asked.current = true;

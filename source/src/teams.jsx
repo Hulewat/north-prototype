@@ -7,7 +7,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { C } from "./lib.js";
 import { showFile, showView, Preview, SlideThumb, FILE_OF, FileCard } from "./files.jsx";
-import { ROOMS, AccountView } from "./account.jsx";
+import { ROOMS, DealChart, Track, nameOf as roomName, TODAY } from "./account.jsx";
 import { ROSTER } from "./team-roster.js";
 import { DEALS, STAGES, THREATS, OCT, GOAL } from "./deals.js";
 import { NorthLogo } from "./marks.jsx";
@@ -557,12 +557,61 @@ const iniOf = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("");
 // a page's pieces come in with opacity and a short rise only: no blur, which repainted the whole page every frame of the open
 const IN2 = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE, delay: 0.12 + i * 0.04 } } });
 const hiOf = (cols) => { const m = Math.max(...cols.map((c) => c.parts.reduce((a, [x]) => a + x, 0))); const st = m > 40 ? 20 : m > 16 ? 10 : 4; return Math.max(st, Math.ceil(m / st) * st); };
+// ---- a deal, opened from Sales: built like every team page. North's call first (what it is, what moves it, what it's worth to
+// do it), the one move as the button, the numbers, where it is in the pipeline, its odds by day, what North sees, the steps to
+// signed, their side, ours, and what's happened. SAMPLE deals (deals.js), detail written to match each one's fields
+const dDay = (t) => { const n = +String(t).replace(/\D+/g, ""); return /Nov/.test(t) ? 31 + n : n; };
+function DealPage({ room }) {
+  const d = room.deal, sc = room.score, left = dDay(d.close) - TODAY, inStage = room.at && room.at[d.stage] ? TODAY - dDay(room.at[d.stage]) : null;
+  const [did, setDid] = useState(null), [txt, setTxt] = useState(room.note || ""), [pick, setPick] = useState(null);
+  const live = room.path.filter((p) => p.st === "now" || p.st === "next"), mine = live.find((p) => p.who === "sam"), before = mine && room.path[room.path.indexOf(mine) - 1], waits = mine && mine.st === "next" && before && before.st === "now";
+  const by = (p) => (p.who ? roomName(p.who) : d.n.split(" ")[0]);
+  const up = sc.ahead.find((f) => f.k === "up"), upTo = up ? up.v[up.v.length - 1] : null;
+  const when = left <= 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`;
+  const ask = (t, f) => ({ "data-ask": t, "data-ask-f": f });
+  return (
+    <div className="vp vp-deal">
+      <motion.p className="tm-read vp-read" {...IN2(0)} {...ask(`${d.n}, North’s read`, room.read)}><NorthLogo size={16} /><span>{room.read}</span></motion.p>
+      {/* the move that's yours, when there is one: drafted by the agent who'd write it, edited here, sent as you */}
+      {mine && room.note && <motion.div className="dp-move" {...IN2(1)}>
+        {did === "sent" || did === "queued" ? <p className="dp-done">{did === "sent" ? `Sent to ${d.champ[0].split(" ")[0]} from you` : `Goes to ${d.champ[0].split(" ")[0]} from you once ${by(before)} ${before.done || "signs off"}`}{upTo ? ` · heading for ${upTo} by ${d.close}` : ""}</p>
+        : did === "draft" ? <div className="ar-draft dp-draft"><div className="ar-draft-in">
+            <p className="ar-draft-h"><span>To {d.champ[0].startsWith("(") ? `${d.n}’s office` : d.champ[0]} · from you</span><em>Only you see this draft</em></p>
+            <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label="The note" />
+            <div className="ar-draft-a"><button type="button" className="cc-btn" onClick={() => setDid(waits ? "queued" : "sent")}>{waits ? `Send once ${by(before)} ${before.done || "signs off"}` : "Send"}</button>
+              <button type="button" className="tm-btn is-out" onClick={() => { setDid(null); setTxt(room.note); }}>Discard</button></div></div></div>
+        : <><button type="button" className="cc-btn" onClick={() => setDid("draft")}>{{ quiet: "Draft the follow-up", signoff: "Draft the CEO brief" }[d.threats[0] && d.threats[0].k] || "Draft the note"}</button>
+            <span className="dp-why">{room.by && <AgentMark id={room.by} size={18} />}{room.by ? (waits && before.who === room.by ? `${roomName(room.by)} drafts it and ${before.done || "finishes"}; you send it` : `${roomName(room.by)} drafts it, you send it${waits ? ` once ${by(before)} ${before.done || "signs off"}` : ""}`) : `You send it${waits ? ` once ${by(before)} ${before.done || "signs off"}` : ""}`}</span></>}
+      </motion.div>}
+      <motion.dl className="vp-stats" {...IN2(2)}>
+        {[["Worth", `$${d.arr}K a year`, `${d.agents} agents`], ["Likely to close", `${sc.now} of 100`, null], ["Weighted", `$${Math.round((d.arr * sc.now) / 100)}K`, "Worth × likely"], ["Signs by", d.close, when], ...(inStage != null ? [[`In ${STAGES[d.stage]}`, `${inStage} days`, null]] : [])]
+          .map(([l, x, u]) => <div key={l} {...ask(`${d.n}: ${l}`, `${d.n}, ${l.toLowerCase()}: ${x}${u ? ` (${u})` : ""}.`)}><dt>{l}</dt><dd className={x.length > 12 ? "is-text" : ""}>{x}</dd>{u && <small className="dp-u">{u}</small>}</div>)}
+      </motion.dl>
+      <motion.section className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">Pipeline · {STAGES[d.stage]}</h2><Track room={room} when={when} /></motion.section>
+      <motion.section className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec">Likely to close, by day · {sc.now} today</h2><DealChart room={room} pick={pick} setPick={setPick} lock={did === "queued" || did === "sent" ? "up" : null} /></motion.section>
+      {room.ins && <motion.section className="dh-s vp-sec" {...IN2(5)}><h2 className="dh-sec">What North sees</h2>
+        <ul className="dp-ins">{room.ins.map(([k, t]) => <li key={t} {...ask(t, `${d.n}: ${t}.`)}><i className={`grain is-${k}`} /><span>{t}</span></li>)}</ul></motion.section>}
+      <motion.section className="dh-s vp-sec" {...IN2(6)}><h2 className="dh-sec">Steps to signed · {room.path.length}</h2>
+        <ul className="tm-rows">{room.path.map((p, i) => <li key={i} {...ask(p.t, `${p.t}: ${by(p)}, ${p.st === "now" ? "now" : p.st === "next" ? "next" : "later"}${p.note ? `. ${p.note}` : ""}.`)}><div className="tm-hr is-static">
+          {p.who ? <Face k={p.who} size={28} /> : <span className="tm-ini" style={{ width: 28, height: 28 }}>{d.n[0]}</span>}<span className="tm-rw"><b>{p === mine ? `You: ${(p.t.charAt(0).toLowerCase() + p.t.slice(1)).replace(/^(send|find|get)s\b/, "$1")}` : p.t}</b><span>{by(p)}{p.note ? ` · ${p.note}` : ""}</span></span>
+          <em className={p.st === "now" ? "is-now" : ""}>{p.st === "now" ? "Now" : p.st === "next" ? "Next" : "Then"}</em></div></li>)}</ul></motion.section>
+      {room.buyers && <motion.section className="dh-s vp-sec" {...IN2(7)}><h2 className="dh-sec">Their side · {room.buyers.length}</h2>
+        <ul className="tm-rows">{room.buyers.map(([n, role, last]) => <li key={n} {...ask(n, `${n}, ${role}. ${last}.`)}><div className="tm-hr is-static"><span className="tm-ini" style={{ width: 28, height: 28 }}>{n.replace(/^Their /, "")[0].toUpperCase()}</span>
+          <span className="tm-rw"><b>{n}</b><span>{role}</span></span><em className={/^No /.test(last) ? "is-hot" : ""}>{last}</em></div></li>)}</ul></motion.section>}
+      <motion.section className="dh-s vp-sec" {...IN2(8)}><h2 className="dh-sec">Our side · {room.team.length}</h2>
+        <ul className="tm-rows">{room.team.map((m) => <li key={m.k}><div className="tm-hr is-static"><Face k={m.k} size={28} /><span className="tm-rw"><b>{roomName(m.k)}</b><span>{m.role}</span></span><em>{m.did}</em></div></li>)}</ul></motion.section>
+      {room.done.length > 0 && <motion.section className="dh-s vp-sec" {...IN2(9)}><h2 className="dh-sec">What’s happened · {room.done.length}</h2>
+        <ul className="tm-rows dp-log">{[...room.done].reverse().map(([at, t, who], i) => <li key={i}><div className="tm-hr is-static"><span className="dp-at">{at}</span><span className="tm-rw"><b>{t}</b></span>{who && !/^[A-Z]/.test(who) ? <Face k={who} size={24} /> : <em>{who || ""}</em>}</div></li>)}</ul></motion.section>}
+      <p className="tm-under vp-note">Sample deal. The odds, dates and history are sample detail written to match it, until HubSpot is connected.</p>
+    </div>
+  );
+}
 export function ViewPage({ v: v0 }) {
   // the chart you clicked comes with you, the one you opened lit; pick another column and the page below follows it
   const [v, setV] = useState(v0), hi = v.ctx ? hiOf(v.ctx.cols) : 0, chi = v.chart ? hiOf(v.chart.cols) : 0;
   return (
     <div className="vp">
-      {v.room && ROOMS[v.room] && <motion.div className="vp-room" {...IN2(0)}><AccountView room={ROOMS[v.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /></motion.div>}
+      {v.room && ROOMS[v.room] && <DealPage room={ROOMS[v.room]} />}
       {v.read && <motion.p key={`r-${v.id}`} className="tm-read vp-read" {...IN2(0)}><NorthLogo size={16} /><span>{v.read}</span></motion.p>}
       {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(1)}><h2 className="dh-sec">{v.ctx.title}</h2>
         <TeamBars ask={v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}

@@ -9647,5 +9647,24 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .vp-room .ar-rows.is-team li { grid-template-columns: 24px 168px minmax(0, 1fr) auto; }
 .vp-room .ar-rows.is-team li > span:not(.ar-f) { white-space: normal; }
 .vp-room .ar-rows.is-team em { text-align: right; white-space: nowrap; }
+/* in an answer, a card's tray (its title, its button on the right) folds into the answer's row: the button leads it */
+.ch-north-msg [data-cc] .cc-tray { display: none; }
+/* the deal page: team page grammar. The move sits under North's read as the chart answers' button, with who drafts it beside it */
+.dp-move { display: flex; align-items: center; gap: 14px; margin: -8px 0 4px; }
+.dp-why { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mute); }
+.dp-done { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.dp-draft { width: 100%; } .dp-draft .ar-draft-in { padding: 0; max-width: 720px; }
+.vp-deal .vp-stats > div { display: flex; flex-direction: column; }
+.dp-u { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--mute); }
+.dp-ins { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.dp-ins li { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 15px; line-height: 20px; color: var(--ink); border-top: 0.5px solid var(--line); }
+.dp-ins li:first-child { border-top: 0; }
+.dp-ins i { flex: none; width: 8px; height: 8px; border-radius: 2px; }
+.dp-ins i.is-up { background: #098486; } .dp-ins i.is-down { background: #e8664a; }
+.tm-hr.is-static { cursor: default; }
+.vp-deal { margin-top: 10px; }
+.dp-log .tm-rw b { font-weight: 400; color: var(--ink); }
+.dp-at { flex: none; width: 64px; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
+.vp-deal .tm-rows em.is-now { color: var(--navy); font-weight: 500; }
 </style>
 <div id="root"></div>
