@@ -151,3 +151,6 @@ Add it here as a question, in his words, under the group it belongs to. A correc
   own numbers (a table cell: its value, the month before, the year's range, the plan; a row: its line). K + a question answers from
   those first (Claude gets them as the facts to use; without Claude they are the answer). Asked "why" when the cause isn't connected,
   North says so plainly, then what it can see. Never a canned reply about something else.
+- **An answer ends with a move only when something real is waiting.** A deal going cold, a renewal at risk, records someone has to fix:
+  the move names the thing North writes ("Draft the vendor packet note to Ray Molina"), and taking it shows the draft in the thread.
+  A number to read, a trend, a month already gone gets no move: never "Do it"/"Act on this" filler. Set with `data-ask-m` + `data-ask-d`.

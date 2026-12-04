@@ -1314,7 +1314,7 @@ function HudCard({ m, M, wide, isFull, onFull, onAct }) {
     </CardIn>
   );
 }
-function Answer({ m, M, onAct, onFollow, toast, onDone, typing, isFull, onFull, watching, onWatch, wide, onBeside, reserve, onContinue, onSummarize, gcOn, hintWatch, hintGc, onHintOff, after, inWork = false }) {
+function Answer({ m, M, onAct, onFollow, onMove, toast, onDone, typing, isFull, onFull, watching, onWatch, wide, onBeside, reserve, onContinue, onSummarize, gcOn, hintWatch, hintGc, onHintOff, after, inWork = false }) {
   const actsRef = useRef(null); const [gcX, setGcX] = useState(null);
   useLayoutEffect(() => { if (!hintGc) return; const b = actsRef.current && actsRef.current.querySelector(".ch-gc"); if (b) setGcX(b.offsetLeft + b.offsetWidth / 2); }, [hintGc]);
   const cardRef = useRef(null);
@@ -1405,6 +1405,9 @@ function Answer({ m, M, onAct, onFollow, toast, onDone, typing, isFull, onFull, 
             <p className="ch-text">{shown}{!textDone && <i className="ch-caret" />}</p>
           </motion.div>
         )}
+        <AnimatePresence>{phase === "done" && a.move && !m.moved && onMove && (
+          <motion.button key="mv" type="button" className="ch-move" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0, transition: { duration: 0.35, delay: 0.1, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.15 } }} onClick={() => onMove(a.move, m.id)}>{a.move.l}</motion.button>
+        )}</AnimatePresence>
         {m.toJob && inWork && phase === "done" && <JobRef r={m.toJob} />}
         <AnimatePresence>
           {near && a.card && cardIn && !inWork && (
@@ -1705,7 +1708,7 @@ const tidy = (t) => (t || "").replace(/\s+/g, " ").trim();
 export function readTarget(el, whole = false) {
   // anything that says what it is (a table's row, month or number: data-ask, with its value in data-ask-v) is read as itself
   const ak = el && el.closest && el.closest("[data-ask]");
-  if (ak) return { card: ak, title: ak.dataset.ask, big: ak.dataset.askV || "", point: ak.dataset.askP || null, id: null, lane: null, facts: ak.dataset.askF || null };
+  if (ak) return { card: ak, title: ak.dataset.ask, big: ak.dataset.askV || "", point: ak.dataset.askP || null, id: null, lane: null, facts: ak.dataset.askF || null, move: ak.dataset.askM ? { l: ak.dataset.askM, d: ak.dataset.askD || "" } : null };
   const card = el && el.closest(PICK); if (!card) return null;
   const titleEl = card.querySelector("h1, h2, h3, .mo-lab, [class*='-lab'], [class*='title']");
   let title = tidy(card.classList.contains("mtile") ? card.getAttribute("aria-label") : (titleEl && titleEl.textContent) || card.getAttribute("aria-label")).replace(/^Open /, "");
@@ -2598,6 +2601,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     // pointing at a chart gets an explanation of that chart, never another chart (drafting stays an action)
     // the context stays on until you take it off: the first question about a chart gets its explanation; a follow-up
     // that names something else goes where it names, anything else stays on the chart
+    if (qt && qt.move && /\b(draft|write|send|nudge|email|note|do it|reach out|follow up)\b/i.test(text)) { runMove(qt.move, ask, qt); setVal(""); setQuote((q0) => (q0 ? { ...q0, used: true } : q0)); return; }
     const onChart = qt && (qt.k === "chart" || qt.k === "point") && !/draft|note/i.test(text);
     const named = text ? answerFor(text, null, cont) : null, namesSomething = named && !(named === ANSWERS.lanes && !/lane|sales/i.test(text));
     let a = onChart ? (qt.used ? (namesSomething ? named : followOn(explainFor(qt, metrics), text)) : explainFor(qt, metrics)) : answerFor(ask, qt, cont);
@@ -2611,6 +2615,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     if (!goLive && repeat) a = { ...a, card: null };
     if (!goLive && fallback) { const la = localAnswer(ask); a = la ? { ...a, text: la.text, card: la.card, topic: la.topic } : { ...a, topic: null }; } // without Claude: the closest thing North knows
     if (goLive) a = { pending: true, steps: ["Reading the question", "Pulling the numbers", "Writing it up"], text: "", topic: null, ask, qt };
+    const mv = onChart && qt.move && !qt.used ? qt.move : null; if (mv) a = { ...a, move: mv };
     asked.current = true;
     // asking from the bubble about a chart: the chart comes with you into the conversation
     const carryEl = stRef.current === "bar" && onChart && !qt.used ? findChart(qt) || (qt.card && qt.card.isConnected ? qt.card : null) : null;
@@ -2624,7 +2629,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     // no flight: the chat forms and the chart draws in where it belongs (a tile turning into a chart mid-air read as a mistake)
     if (goLive) {
       const pt = cont || [...msgsRef.current].reverse().find((m) => (m.role === "user" && m.id !== id + "u") || m.catchup)?.topic || null;
-      const land = (ans) => setMsgs((ms) => ms.map((m) => (m.id === id ? { ...m, answer: carried && !ans.card ? { ...ans, card: carried } : ans, topic: ans.topic || m.topic } : m.id === id + "u" ? { ...m, topic: ans.topic || m.topic } : m)));
+      const land = (ans0) => { const ans = mv ? { ...ans0, move: mv } : ans0; setMsgs((ms) => ms.map((m) => (m.id === id ? { ...m, answer: carried && !ans.card ? { ...ans, card: carried } : ans, topic: ans.topic || m.topic } : m.id === id + "u" ? { ...m, topic: ans.topic || m.topic } : m))); };
       askLive(ask, qt, pt).then(land).catch(() => {
         const s0 = onChart ? followOn(explainFor(qt, metrics), text) : answerFor(ask, qt, cont);
         land({ ...s0, steps: [], card: msgsRef.current.some((x) => x.fresh && x.answer && x.answer.card === s0.card) ? null : s0.card });
@@ -2635,6 +2640,15 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     // the first question lifts the bar into the conversation, wherever it last lived
     // sending from the centred field: the field grows into the full-screen conversation (one shape, one curve)
     const st = stRef.current; if (st === "bar") lift();
+  };
+  // an answer's move, taken: North writes it in the thread (you read it before it goes anywhere; Share sends it on)
+  const runMove = (mv, ask = mv.l, qt = null, from = null) => {
+    const id = Date.now().toString(36); asked.current = true; stick.current = true; setReserve(0);
+    setMsgs((ms) => { const prev = [...ms].reverse().find((m) => m.role === "user" || m.catchup), topic = (prev && prev.topic) || "Today";
+      return [...ms.map((m) => (m.id === from ? { ...m, moved: true, last: false } : { ...m, last: false })), { id: id + "u", role: "user", text: ask, quote: qt, topic, day: "Today" },
+        { id, role: "north", answer: { steps: ["Writing it"], text: mv.d, topic, follow: [], noSum: true }, topic, fresh: true, last: true }]; });
+    requestAnimationFrame(() => requestAnimationFrame(makeRoom));
+    if (stRef.current === "bar") lift();
   };
   const runNa = (na, ask, qt = null, more = false) => { // more: another named agent answering the same question (no second copy of it)
     const base = Date.now().toString(36) + (more ? na.ag : ""), mid = base + "a", hist = msgsRef.current;
@@ -3117,7 +3131,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   useEffect(() => { if (state !== "bar" && bubRef.current) { bubRef.current = null; setBub(null); } }, [state]);
   // what the bubble is on: the card or chart under the cursor, as a whole (so it holds steady while you move within it)
   function bubCtxAt(x, y) { const el = document.elementFromPoint(x, y), t = el && !el.closest(".chat-shell, .side, [class*='dialkit']") ? readTarget(el, true) : null;
-    return t ? { k: t.point ? "point" : "chart", t: t.point ? `${t.title} · ${t.point}` : `${t.title}${t.big ? ` · ${t.big}` : ""}`, title: t.title, point: t.point, id: t.id, lane: t.lane, facts: t.facts, el: t.card } : null; }
+    return t ? { k: t.point ? "point" : "chart", t: t.point ? `${t.title} · ${t.point}` : `${t.title}${t.big ? ` · ${t.big}` : ""}`, title: t.title, point: t.point, id: t.id, lane: t.lane, facts: t.facts, move: t.move || null, el: t.card } : null; }
   // the bubble stays stuck to the cursor until you send or press Esc; crossing into another card swaps what it's about
   useEffect(() => {
     if (!bub || state !== "bar") return;
@@ -3262,7 +3276,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         // clicking does, so K is the one key for North everywhere
         const tk = under && !under.closest(".chat-shell, .side") ? readTarget(under) : null;
         // it opens as the bubble at the cursor (the caption), never the side panel with an old conversation in it
-        if (tk) { learn("alt"); summon({ fresh: true, quote: { k: tk.point ? "point" : "chart", t: tk.point ? `${tk.title} · ${tk.point}` : `${tk.title}${tk.big ? ` · ${tk.big}` : ""}`, title: tk.title, big: tk.big, point: tk.point, id: tk.id, lane: tk.lane, facts: tk.facts } });
+        if (tk) { learn("alt"); summon({ fresh: true, quote: { k: tk.point ? "point" : "chart", t: tk.point ? `${tk.title} · ${tk.point}` : `${tk.title}${tk.big ? ` · ${tk.big}` : ""}`, title: tk.title, big: tk.big, point: tk.point, id: tk.id, lane: tk.lane, facts: tk.facts, move: tk.move || null } });
           setHeld({ id: aimId(tk.card), el: tk.card, k: tk.point ? "point" : "chart" }); return; }
         if (!isOpen(st) || onPage) summon({ fresh: true }); else focusInput(); return; }
       if (inDial || typing || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -3325,7 +3339,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       const t = readTarget(e.target);
       e.preventDefault(); e.stopPropagation();
       if (!t) return;
-      const c = { k: t.point ? "point" : "chart", t: t.point ? `${t.title} · ${t.point}` : `${t.title}${t.big ? ` · ${t.big}` : ""}`, title: t.title, big: t.big, point: t.point, id: t.id, lane: t.lane, facts: t.facts };
+      const c = { k: t.point ? "point" : "chart", t: t.point ? `${t.title} · ${t.point}` : `${t.title}${t.big ? ` · ${t.big}` : ""}`, title: t.title, big: t.big, point: t.point, id: t.id, lane: t.lane, facts: t.facts, move: t.move || null };
       learn(pick === "alt" ? "alt" : "btn");
       setPick(false); setAim(null);
       setHeld({ id: aimId(t.card), el: t.card, k: c.k });
@@ -3776,7 +3790,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                     <GcHandoff m={m} M={M} update={updGc} toast={toast} onPreview={() => setGcPrev(m.id)} />
                   ) : (
                   <Answer m={m} M={M} toast={toast} onContinue={m.answer && !m.answer.pinned ? () => startGc(m.id) : null}
-                    onSummarize={m.topic && msgs.filter((x) => x.role === "north" && x.answer && !x.answer.noSum && x.topic === m.topic).length > 1 ? () => startGcSection(m.topic) : null} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)} typing={!!val.trim()} onFollow={(f) => send(f, null)} isFull={!!full && full.id === m.id} onFull={openFull}
+                    onSummarize={m.topic && msgs.filter((x) => x.role === "north" && x.answer && !x.answer.noSum && x.topic === m.topic).length > 1 ? () => startGcSection(m.topic) : null} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)} typing={!!val.trim()} onFollow={(f) => send(f, null)} onMove={(mv, from) => runMove(mv, mv.l, null, from)} isFull={!!full && full.id === m.id} onFull={openFull}
                     wide={state === "full"} reserve={m.last && state !== "float" ? reserve : 0} onBeside={(pg) => { shift("dock"); window.dispatchEvent(new CustomEvent("north:go", { detail: pg })); }}
                     onDone={() => { setMsgs((ms) => ms.map((x2) => (x2.id === m.id ? { ...x2, finished: true } : x2)));
                       // one note at a time: Watch first; once that's learned, the Google Chat handoff on an answer that names who owns it

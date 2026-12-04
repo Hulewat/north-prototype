@@ -307,6 +307,25 @@ function FirstWeeks() {
 
 // ================================================================== rows: Customer Value, RevOps, Product & Eng
 // the same row as the rest of the page: face, what it is, where it stands; it opens what it's about
+// The one move an answer can end with, only where something real is waiting to be done (a deal going cold, a renewal at
+// risk, records someone has to fix). A number to read, a trend or a month already gone gets none: the answer is the point.
+// [what it says, what North writes when you take it]
+const mvp = (m) => (m ? { "data-ask-m": m[0], "data-ask-d": m[1] } : {});
+const DEAL_MOVE = {
+  quiet: (d) => [`Draft the follow-up to ${d.champ[0]}`, `Here’s a follow-up for Sam to send ${d.champ[0].split(" ")[0]}:\n\n“${d.champ[0].split(" ")[0]}, picking this back up before month end. Pricing for your ${d.agents} agents is set and the contract can go out the day you say yes, so your team would be live before November’s listings. Is 15 minutes Thursday or Friday the right next step?”`],
+  signoff: (d) => [`Draft the brief ${d.champ[0].split(" ")[0]} takes to his CEO`, `Here’s a short brief for ${d.champ[0].split(" ")[0]} to forward:\n\n“Fello for ${d.n}: ${d.agents} agents, $${d.arr}K a year. It keeps every agent’s past clients and leads warm on its own and tells them who’s getting ready to sell. To start in November it needs your sign-off by ${d.close}. ${d.champ[0]} has the contract.”`],
+  security: (d) => [`Draft the note to ${d.champ[0]} with our security answers`, `Here’s a note for Sam to send ${d.champ[0].split(" ")[0]}:\n\n“${d.champ[0].split(" ")[0]}, here are our security answers for your legal team: the completed questionnaire and how we handle your agents’ and clients’ data. If they’d rather talk it through, Dustin can join a call this week, so the contract doesn’t have to start over.”`],
+  sponsor: (d) => [`Draft the note asking ${d.n.split(" ")[0]} who owns it now`, `Here’s a note for Sam to send ${d.n}’s office:\n\n“Hi, we were getting Fello ready for your ${d.agents} agents with your team lead before they left on Oct 21. Who’s the right person to pick it up? Everything is set, and we can walk them through it in 20 minutes.”`],
+  procure: (d) => [`Draft the vendor packet note to ${d.champ[0]}`, `Here’s a note for Sam to send ${d.champ[0].split(" ")[0]}:\n\n“${d.champ[0].split(" ")[0]}, to get ${d.n} through procurement before ${d.close}, here’s our vendor packet: W-9, certificate of insurance, security answers and the order form for ${d.agents} agents. If your team uses its own forms, send them over and we’ll fill them in.”`],
+};
+const RENEW_MOVE = (t, sub, owner, why) => { const when = (sub.match(/Renews ([A-Z][a-z]{2} \d+)/) || [])[1] || "your renewal", f = owner.split(" ")[0];
+  const body = {
+    "Seats dropping": `Ahead of your renewal on ${when}, I noticed fewer of your agents are signing in than over the summer. Could we take 20 minutes to see who’s stopped and why, before you decide on seats?`,
+    "Usage down": `Your team’s use of Fello has dropped over the last month. Before your renewal on ${when}, can I show your agents the two things your busiest people lean on? Twenty minutes, any day next week.`,
+    "Champion left": `Now that your Fello lead has moved on, who should I work with ahead of your renewal on ${when}? I’d like to make sure they have everything they need before then.`,
+    "Price pushback": `Thanks for being straight about price. Ahead of ${when}, I’d like to look at seats together: we can renew for the agents actually using it, so you’re only paying for what your team uses. Do you have 20 minutes this week?`,
+  }[why];
+  return body ? [`Draft ${f}’s note to ${t}`, `Here’s a note for ${f} to send ${t}:\n\n“${body}”`] : null; };
 function rowsView(title, rows) {
   return { id: `all-${title}`, t: title, kind: `All ${rows.length}`,
     list: { title: `All ${rows.length}`, cols: [], rows: rows.map((r) => [r.t, r.line, whoName(r.who), r.st || "", "", !!r.hot, r.k, r.who]) } };
@@ -315,7 +334,7 @@ function Rows({ title, rows }) {
   return (
     <section className="dh-s">
       <h2 className="dh-sec">{title}</h2>
-      <ul className="tm-rows">{rows.slice(0, SHOW).map((r, i) => <motion.li key={r.t} {...IN(i)} data-ask={r.t} data-ask-v={r.st || ""} data-ask-f={r.f || `${r.t}: ${r.line}${r.st ? ` (${r.st})` : ""}.`}><HRow onClick={(e) => (r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask))}>
+      <ul className="tm-rows">{rows.slice(0, SHOW).map((r, i) => <motion.li key={r.t} {...IN(i)} data-ask={r.t} data-ask-v={r.st || ""} data-ask-f={r.f || `${r.t}: ${r.line}${r.st ? ` (${r.st})` : ""}.`} {...mvp(r.m)}><HRow onClick={(e) => (r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask))}>
         <Face k={r.who} size={28} /><span className="tm-rw"><b>{r.t}</b><span>{r.line}</span></span>{r.st && <em className={r.hot ? "is-hot" : ""}>{r.st}</em>}</HRow></motion.li>)}</ul>
       {rows.length > SHOW && <SeeAll n={rows.length} onClick={(e) => showView(rowsView(title.split(" · ")[0], rows), e.currentTarget)} />}
     </section>
@@ -428,7 +447,7 @@ export function Decide({ dept }) { const rows = DECIDE[dept]; if (!rows || !rows
 function Deals() {
   const ds = [...DEALS].sort((a, b) => b.arr - a.arr), total = OCT.reduce((a, d) => a + d.arr, 0);
   const rows = ds.map((d) => ({ t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam", line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0], ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): ` ,
-    f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.` }));
+    f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.`, m: d.threats[0] ? DEAL_MOVE[d.threats[0].k](d) : null }));
   return <Rows title={`Late-stage deals · $${ds.reduce((a, d) => a + d.arr, 0)}K, $${total}K of it closing in October`} rows={rows} />;
 }
 
@@ -545,7 +564,7 @@ export function ViewPage({ v: v0 }) {
       {v.stats && v.stats.length > 0 && <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(2)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{x}</dd></div>)}</motion.dl>}
       {v.chart && <motion.section key={`c-${v.id}`} className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={chi} ticks={[0, chi / 2, chi]} keys={v.chart.key} H={200} /></motion.section>}
       {v.list && <motion.section key={`l-${v.id}`} className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec">{v.list.title}</h2>
-        <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk, wk], j) => <HRow key={j} as={fk ? "button" : "div"} data-ask={t} data-ask-v={right || mid} data-ask-f={`${t}${sub ? `, ${sub}` : ""}${owner ? `. ${owner} has it` : ""}${mid ? `. ${mid}` : ""}${right ? `, ${right}` : ""}. (${v.t})`} className={`vp-row${fk ? " is-open" : ""}`} onClick={fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
+        <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk, wk], j) => <HRow key={j} as={fk ? "button" : "div"} {...mvp(v.id === "risk" ? RENEW_MOVE(t, sub, owner, mid) : null)} data-ask={t} data-ask-v={right || mid} data-ask-f={`${t}${sub ? `, ${sub}` : ""}${owner ? `. ${owner} has it` : ""}${mid ? `. ${mid}` : ""}${right ? `, ${right}` : ""}. (${v.t})`} className={`vp-row${fk ? " is-open" : ""}`} onClick={fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
           <span className="vp-t"><b>{t}</b>{sub && <span>{sub}</span>}</span>
           <span className="vp-o">{owner ? <>{wk ? <Face k={wk} size={24} /> : <Ini n={owner} size={24} />}{owner}</> : null}</span>
           <span className={`vp-m${hot ? " is-hot" : ""}`}>{mid}</span><span className="vp-r">{right}</span></HRow>)}</div></motion.section>}
@@ -559,10 +578,13 @@ export function ViewPage({ v: v0 }) {
 // every record to fix), the systems the numbers come from, and what other teams have asked it for. Channel spend and goals are real
 // (empty in Marketing's own tool); the deal and contact counts are sample until engineering connects HubSpot
 const ISSUES = [
-  { l: "Open deals past their close date", s: "Past close date", n: 47, kind: "deal", why: "They still count in the forecast" },
-  { l: "Deals with no next step", s: "No next step", n: 63, kind: "deal", why: "Nobody’s booked what happens next" },
+  { l: "Open deals past their close date", s: "Past close date", n: 47, kind: "deal", why: "They still count in the forecast",
+    m: ["Draft the note to each AE with their late deals", "Here’s the note for each account executive, with only their own deals listed under it:\n\n“These open deals of yours are past their close date, so they’re still counting in the forecast. Can you move each one to a real date, or close it out, by Friday?”"] },
+  { l: "Deals with no next step", s: "No next step", n: 63, kind: "deal", why: "Nobody’s booked what happens next",
+    m: ["Draft the note to each AE with their deals missing a next step", "Here’s the note for each account executive, with only their own deals listed under it:\n\n“These deals have nothing booked for what happens next. Can you add the next step and its date to each one by Friday, so the forecast knows which ones are moving?”"] },
   { l: "Contacts with no source", s: "No source", n: 312, kind: "contact", why: "Marketing can’t credit the channel that brought them" },
-  { l: "Channels with no spend entered", s: "No spend", n: 10, kind: "channel", why: "Cost per demo and return on spend can’t be worked out" },
+  { l: "Channels with no spend entered", s: "No spend", n: 10, kind: "channel", why: "Cost per demo and return on spend can’t be worked out",
+    m: ["Draft the ask to Lisa for October’s spend", "Here’s a note for Lisa:\n\n“Could you add October’s spend for the 10 channels in the marketing dashboard? Demos, pipeline and revenue are all in already. With spend, we can see cost per demo and return on spend for each channel before November’s plan.”"] },
 ];
 function healthView(r) {
   const x = ISSUES[r], aes = staff("Sales", "Account executive · New Business"), sdrs = staff("Sales", "SDR · Outbound");
@@ -586,7 +608,7 @@ function DataHealth() {
     <section className="dh-s tm-onb">
       <h2 className="dh-sec">Data to fix · {total} records</h2>
       <div className="cc-trows tm-trows" onPointerLeave={() => setHov(null)}>{ISSUES.map((x, r) => { const k = Math.max(1, Math.round(Math.sqrt(x.n / max) * 14));
-        return <div key={x.l} data-ask={x.l} data-ask-v={`${x.n} to fix`} data-ask-f={`${x.n} ${x.l.toLowerCase()}. ${x.why}.${x.kind === "channel" ? " That’s every channel in the marketing dashboard." : " Sample count until HubSpot is connected."}`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(healthView(r), e.currentTarget)}>
+        return <div key={x.l} {...mvp(x.m)} data-ask={x.l} data-ask-v={`${x.n} to fix`} data-ask-f={`${x.n} ${x.l.toLowerCase()}. ${x.why}.${x.kind === "channel" ? " That’s every channel in the marketing dashboard." : " Sample count until HubSpot is connected."}`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(healthView(r), e.currentTarget)}>
           <span>{x.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: x.kind === "channel" ? CORAL : C.purple, borderColor: "transparent" } : null} />)}</span>
           <b>{x.n}</b></div>; })}</div>
@@ -712,7 +734,7 @@ function AtRisk() {
   return (
     <section className="dh-s">
       <h2 className="dh-sec">Renewals at risk · {v.list.rows.length}</h2>
-      <ul className="tm-rows">{top.map(([t, sub, owner, why, arr, , fk], i) => <motion.li key={t + i} {...IN(i)} data-ask={t} data-ask-v={arr} data-ask-f={`${t}, ${arr}, is at risk: ${why.toLowerCase()}. ${sub}. ${owner} has it.`}><HRow onClick={(e) => (fk ? showFile(fk, e.currentTarget, { page: true }) : showView(v, e.currentTarget))}>
+      <ul className="tm-rows">{top.map(([t, sub, owner, why, arr, , fk], i) => <motion.li key={t + i} {...IN(i)} data-ask={t} data-ask-v={arr} data-ask-f={`${t}, ${arr}, is at risk: ${why.toLowerCase()}. ${sub}. ${owner} has it.`} {...mvp(RENEW_MOVE(t, sub, owner, why))}><HRow onClick={(e) => (fk ? showFile(fk, e.currentTarget, { page: true }) : showView(v, e.currentTarget))}>
         <Ini n={owner} size={28} /><span className="tm-rw"><b>{t} · {arr}</b><span>{why} · {sub} · {owner}</span></span><em className="is-hot">At risk</em></HRow></motion.li>)}</ul>
       <SeeAll n={v.list.rows.length} onClick={(e) => showView(v, e.currentTarget)} />
     </section>
