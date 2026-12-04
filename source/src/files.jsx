@@ -635,15 +635,11 @@ const WV_N = 84, WV_LEN = 134, WV_AT = 40;
 const WV_H = Array.from({ length: WV_N }, (_, i) => { const a = Math.sin(i * 0.37) * 0.5 + Math.sin(i * 0.11 + 1.3) * 0.35 + Math.sin(i * 1.7) * 0.25, env = 0.55 + 0.45 * Math.abs(Math.sin(i * 0.09 + 0.6));
   return Math.max(0.12, Math.min(1, (0.55 + a * 0.45) * env)); });
 function Wave({ t }) {
-  // a clip's waveform is its shape, it doesn't wipe on: all of it North's violet, the part you're asked about (the quote, 0:40 to 0:48) salmon, its label
-  // over it; no lines. Playing, only the bars being heard move, in order, as the quote is said
-  const X0 = 40, X1 = 960, x = (sec) => X0 + (X1 - X0) * (sec / WV_LEN), mark = x(WV_AT), end = x(WV_AT + 8), play = x(WV_AT + (t || 0)), on = t != null;
-  const [ph, setPh] = useState(0);
-  useEffect(() => { if (!on) { setPh(0); return; } let raf = 0, t0 = performance.now(); const f = (n) => { setPh((n - t0) / 1000); raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, [on]);
-  const amp = (i, bx) => { if (!on) return 1; const d = (bx - play) / 12, voice = Math.exp(-d * d), r = (k) => Math.sin(ph * k + i * 2.17) * 0.5 + Math.sin(ph * k * 1.73 + i * 0.91) * 0.5;
-    return 1 + voice * (0.18 + 0.4 * r(13)); }; // only what's being heard now moves: the bars at the voice, nothing ahead of it
+  // the clip as it plays: what's been heard is violet, what hasn't is frosted; the part you're asked about (0:40 to the end of the
+  // quote) is salmon, pale until it's heard and full as it comes on. No lines, no label: the colour says where it is
+  const X0 = 40, X1 = 960, x = (sec) => X0 + (X1 - X0) * (sec / WV_LEN), mark = x(WV_AT), end = x(WV_AT + 8), play = x(WV_AT + (t || 0)), heard = t == null ? mark : play;
   return (
-    <span className={`wv${on ? " is-on" : ""}`} aria-hidden="true">
+    <span className={`wv${t != null ? " is-on" : ""}`} aria-hidden="true">
       <i className="wv-blob wv-b1" /><i className="wv-blob wv-b2" /><i className="wv-blob wv-b3" /><i className="wv-glass" /><i className="wv-grain" />
       <svg className="wv-svg" viewBox="0 0 1000 420" preserveAspectRatio="none">
         <defs>
@@ -651,10 +647,9 @@ function Wave({ t }) {
             <feComponentTransfer in="g" result="g2"><feFuncR type="linear" slope="1.8" intercept="-.4" /><feFuncG type="linear" slope="1.8" intercept="-.4" /><feFuncB type="linear" slope="1.8" intercept="-.4" /><feFuncA type="linear" slope="0" intercept=".8" /></feComponentTransfer>
             <feComposite in="g2" in2="SourceGraphic" operator="in" result="gi" /><feBlend in="gi" in2="SourceGraphic" mode="overlay" /></filter>
         </defs>
-        <g filter="url(#wv-grain)">{WV_H.map((h, i) => { const bx = X0 + (X1 - X0) * (i / (WV_N - 1)), q = bx >= mark - 1 && bx <= end + 1, hh = Math.min(380, h * 300 * amp(i, bx));
-          return <rect key={i} x={bx - 3.6} y={210 - hh / 2} width="7.2" height={hh} rx="3.6" fill={q ? "#ff725c" : "#5a43b5"} />; })}</g>
+        <g filter="url(#wv-grain)">{WV_H.map((h, i) => { const bx = X0 + (X1 - X0) * (i / (WV_N - 1)), hh = h * 300, q = bx >= mark - 1 && bx <= end + 1, on = bx <= heard + 1, near = t != null && Math.abs(bx - play) < 14;
+          return <rect key={i} x={bx - 3.6} y={210 - hh / 2 - (near ? 6 : 0)} width="7.2" height={hh + (near ? 12 : 0)} rx="0" fill={q ? (on && t != null ? "#ff725c" : "#ffc2b6") : on ? "#5a43b5" : "#c9c6d6"} style={{ transition: "y .25s, height .25s, fill .3s" }} />; })}</g>
       </svg>
-      <em className="wv-mark" style={{ left: `${(mark / 1000) * 100}%` }}>0:40 · your OK</em>
     </span>);
 }
 // ---- desktop: something that needs you, as the page it is. The thing itself big on the left (a video plays where it is: click
