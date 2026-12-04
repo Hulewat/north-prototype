@@ -628,6 +628,31 @@ function AskQuote({ ask, video }) {
       : <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /><rect x="7" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /></svg>}
       <span>{t == null ? "Play from 0:40" : `0:${String(40 + Math.floor(t)).padStart(2, "0")}`}</span></button>}</section>;
 }
+// ---- a clip's waveform, drawn for the page that asks you about it: over glass (soft colour moving under frosted paper), the bars
+// grained like paper, the part already heard in North's violet-to-navy, the rest frosted white. Your mark (the place you're
+// asked about) and the playhead are salmon; the mark carries its label on a glass chip
+const WV_N = 112, WV_LEN = 134, WV_AT = 40;
+const WV_H = Array.from({ length: WV_N }, (_, i) => { const a = Math.sin(i * 0.37) * 0.5 + Math.sin(i * 0.11 + 1.3) * 0.35 + Math.sin(i * 1.7) * 0.25, env = 0.55 + 0.45 * Math.abs(Math.sin(i * 0.09 + 0.6));
+  return Math.max(0.12, Math.min(1, (0.55 + a * 0.45) * env)); });
+function Wave({ t }) {
+  const X0 = 40, X1 = 960, x = (sec) => X0 + (X1 - X0) * (sec / WV_LEN), mark = x(WV_AT), play = x(WV_AT + (t || 0)), heard = t == null ? mark : play;
+  return (
+    <span className={`wv${t != null ? " is-on" : ""}`} aria-hidden="true">
+      <i className="wv-blob wv-b1" /><i className="wv-blob wv-b2" /><i className="wv-blob wv-b3" /><i className="wv-glass" /><i className="wv-grain" />
+      <svg className="wv-svg" viewBox="0 0 1000 420" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="wv-heard" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7a5cd0" /><stop offset=".55" stopColor="#4b3a9e" /><stop offset="1" stopColor="#093555" /></linearGradient>
+          <filter id="wv-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7" result="n" /><feColorMatrix in="n" type="saturate" values="0" result="g" />
+            <feComponentTransfer in="g" result="g2"><feFuncA type="linear" slope=".35" /></feComponentTransfer><feComposite in="g2" in2="SourceGraphic" operator="in" result="gi" /><feBlend in="SourceGraphic" in2="gi" mode="multiply" /></filter>
+        </defs>
+        <g filter="url(#wv-grain)">{WV_H.map((h, i) => { const bx = X0 + (X1 - X0) * (i / (WV_N - 1)), hh = h * 300, on = bx <= heard, near = t != null && Math.abs(bx - play) < 26;
+          return <rect key={i} x={bx - 2.6} y={210 - hh / 2 - (near ? 6 : 0)} width="5.2" height={hh + (near ? 12 : 0)} rx="2.6" fill={on ? "url(#wv-heard)" : "rgba(9,53,85,.16)"} style={{ transition: "y .25s, height .25s, fill .3s" }} />; })}</g>
+        <line x1={mark} x2={mark} y1="64" y2="370" stroke="#ff725c" strokeWidth="2" />
+        {t != null && <line x1={play} x2={play} y1="44" y2="380" stroke="#ff725c" strokeWidth="2.5" strokeLinecap="round" />}
+      </svg>
+      <i className="wv-dot" style={{ left: `${(mark / 1000) * 100}%` }} /><em className="wv-mark" style={{ left: `${(mark / 1000) * 100}%` }}>0:40 · your OK</em>
+    </span>);
+}
 // ---- desktop: something that needs you, as the page it is. The thing itself big on the left (a video plays where it is: click
 // it, the playhead runs from the mark, the quote lights as it's said); on the right, what's asked, the words, why, and the move
 // with Not now. The doc's own "what they need" isn't said again: the column on the right says it
@@ -643,22 +668,19 @@ function NeedDoc({ f, doc, ask, onClose }) {
   const item = (i) => ({ initial: { opacity: 0, y: 8, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.22 + i * 0.05 } } });
   return (
     <div className="fm-need">
-      <div className="fm-need-m">
-        <motion.button type="button" ref={box} className={`fm-need-media${t != null ? " is-on" : ""}`} aria-label={t == null ? "Play from 0:40" : "Pause"} onClick={() => video && setT(t == null ? 0 : null)} {...item(0)}>
-          {hasCoverArt(f.k) ? <CoverArt k={f.k} crop /> : null}
-          {mk && t != null && <i className="fm-need-head" style={{ left: `${(mk.x + (t / 134) * 0.86) * 100}%` }} />}
-          {video && <span className="fm-need-play">{t == null ? <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.4v7.2a.5.5 0 0 0 .76.43l5.9-3.6a.5.5 0 0 0 0-.86l-5.9-3.6a.5.5 0 0 0-.76.43Z" fill="currentColor" /></svg>
-            : <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /><rect x="7" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /></svg>}
-            <em>{t == null ? "0:40" : now}</em></span>}
-        </motion.button>
-        {doc && <motion.div {...item(2)}><DocView doc={{ ...doc, body }} noArt /></motion.div>}
+      <div className="fm-need-s">
+        <motion.p className="fm-need-k" {...item(0)}>{ask.head}</motion.p>
+        <motion.blockquote {...item(1)}>{words.map((w, i) => <span key={i} className={i < lit ? "" : "is-dim"}>{w}{i < words.length - 1 ? " " : ""}</span>)}</motion.blockquote>
+        {ask.why && <motion.p className="fm-need-why" {...item(2)}>{ask.why}</motion.p>}
+        <motion.div className="fm-need-go" {...item(3)}><button type="button" className="fm-need-ok" onClick={ok}>{ask.l}</button><button type="button" className="fm-need-later" onClick={later}>Not now</button></motion.div>
+        {doc && <motion.div className="fm-need-doc" {...item(4)}><DocView doc={{ ...doc, body }} noArt /></motion.div>}
       </div>
-      <aside className="fm-need-s">
-        <motion.p className="fm-need-k" {...item(1)}>{ask.head}</motion.p>
-        <motion.blockquote {...item(2)}>{words.map((w, i) => <span key={i} className={i < lit ? "" : "is-dim"}>{w}{i < words.length - 1 ? " " : ""}</span>)}</motion.blockquote>
-        {ask.why && <motion.p className="fm-need-why" {...item(3)}>{ask.why}</motion.p>}
-        <motion.div className="fm-need-go" {...item(4)}><button type="button" className="fm-need-ok" onClick={ok}>{ask.l}</button><button type="button" className="fm-need-later" onClick={later}>Not now</button></motion.div>
-      </aside>
+      <motion.button type="button" ref={box} className={`fm-need-media${t != null ? " is-on" : ""}`} aria-label={t == null ? "Play from 0:40" : "Pause"} onClick={() => video && setT(t == null ? 0 : null)} {...item(1)}>
+        {video ? <Wave t={t} /> : hasCoverArt(f.k) ? <CoverArt k={f.k} crop /> : null}
+        {video && <span className="fm-need-play">{t == null ? <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.4v7.2a.5.5 0 0 0 .76.43l5.9-3.6a.5.5 0 0 0 0-.86l-5.9-3.6a.5.5 0 0 0-.76.43Z" fill="currentColor" /></svg>
+          : <svg width="14" height="14" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /><rect x="7" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /></svg>}
+          <em>{t == null ? "0:40" : now}</em></span>}
+      </motion.button>
     </div>);
 }
 function AskOk({ ask, k, onClose }) {

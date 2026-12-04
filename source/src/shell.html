@@ -9314,5 +9314,40 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 
 /* Not now on the phone too: an outlined button, not a tan one (Seth: "blue or outline") */
 .ndp-b.is-snooze, .mx .ndp-b.is-snooze { background: none !important; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22) !important; color: var(--navy) !important; }
+
+/* the clip over glass: colour drifting under frosted paper, grained bars, salmon for your mark and the playhead */
+.fm-need-media { background: #efe8e2; }
+.wv { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; isolation: isolate; }
+.wv-blob { position: absolute; border-radius: 50%; filter: blur(56px); opacity: .7; animation: wv-drift 14s ease-in-out infinite alternate; }
+.wv-b1 { width: 46%; height: 70%; left: 6%; top: 8%; background: #ff9a86; }
+.wv-b2 { width: 52%; height: 80%; right: 2%; bottom: -14%; background: #9d86e6; animation-duration: 18s; animation-direction: alternate-reverse; }
+.wv-b3 { width: 38%; height: 60%; left: 40%; top: -18%; background: #8fb3d1; animation-duration: 22s; opacity: .55; }
+.wv.is-on .wv-blob { animation-duration: 5s; }
+@keyframes wv-drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(6%, 8%) scale(1.12); } }
+.wv-glass { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(255,255,255,.42), rgba(255,255,255,.18) 45%, rgba(255,255,255,.3)), var(--noise) 0 0 / 160px 160px repeat;
+  background-blend-mode: normal, soft-light; -webkit-backdrop-filter: blur(24px) saturate(1.4); backdrop-filter: blur(24px) saturate(1.4); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.7), inset 0 1px 0 rgba(255,255,255,.8); }
+.wv-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.wv-mark { position: absolute; top: calc(64 / 420 * 100% - 15px); margin-left: 12px; padding: 5px 9px 6px; border-radius: 7px; font-style: normal; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); white-space: nowrap;
+  background: rgba(255,253,251,.6); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 0 0 .5px rgba(255,255,255,.8); }
+.fm-need-play { z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .wv-blob { animation: none; } }
+
+/* copy on the left, stacked; the clip on the right, big */
+.fm-need { grid-template-columns: minmax(320px, 420px) minmax(0, 1fr) !important; gap: 56px !important; }
+.fm-need-s { position: static !important; }
+.fm-need-doc { margin-top: 20px; padding-top: 24px; box-shadow: inset 0 .5px 0 var(--line, #e6e4e1); }
+.fm-need-doc .doc { max-width: none; }
+.fm-need-media { aspect-ratio: 16 / 11 !important; }
+.wv-glass { background: linear-gradient(180deg, rgba(255,255,255,.4), rgba(255,255,255,.14) 50%, rgba(255,255,255,.26)) !important; }
+.wv-grain { position: absolute; inset: 0; background: var(--noise) 0 0 / 160px 160px repeat; opacity: .45; mix-blend-mode: soft-light; pointer-events: none; }
+
+/* North's light glass (the menu's): paper frosted over the faintest colour, not a dark tint */
+.fm-need-media { background: #fbf8f5 !important; box-shadow: inset 0 0 0 .5px rgba(9,53,85,.1); }
+.wv-blob { opacity: .32 !important; filter: blur(70px) !important; }
+.wv-b1 { background: #ffb3a3 !important; } .wv-b2 { background: #c4b4f2 !important; } .wv-b3 { background: #b9d0e4 !important; opacity: .28 !important; }
+.wv-glass { background: rgba(254,251,249,.55) !important; -webkit-backdrop-filter: blur(28px) saturate(1.3) !important; backdrop-filter: blur(28px) saturate(1.3) !important; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.8), inset 0 1px 0 rgba(255,255,255,.9) !important; }
+.wv-grain { opacity: .22 !important; }
+
+.wv-dot { position: absolute; top: calc(64 / 420 * 100%); width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fffdfb; box-shadow: inset 0 0 0 2px #ff725c; } /* round at any width (the svg stretches) */
 </style>
 <div id="root"></div>
