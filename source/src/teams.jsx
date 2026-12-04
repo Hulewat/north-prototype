@@ -165,29 +165,32 @@ const FT = { type: "spring", stiffness: 520, damping: 44 }, NAVY = "#093555", CO
 let _cv; const textW = (t) => { _cv = _cv || document.createElement("canvas").getContext("2d"); _cv.font = `500 12px ${getComputedStyle(document.body).fontFamily}`; return _cv.measureText(t).width; };
 function useW(ref) { const [w, setW] = useState(900); useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.getBoundingClientRect().width))); ro.observe(el); setW(Math.round(el.getBoundingClientRect().width)); return () => ro.disconnect(); }, []); return w; }
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-function Stacks({ cols, kinds, today, flagOf, onPick, axis, H = 170 }) {
-  const box = useRef(null), W = useW(box), n = cols.length, pitch = W / n, bw = Math.max(3, Math.min(18, pitch * 0.62)), FLAG = 22;
-  const most = Math.max(...cols.map((c) => Object.values(c.parts).reduce((x, y) => x + y, 0))), tick = Math.min(14, (H - FLAG - 12) / Math.max(1, most));
-  const [hov, setHov] = useState(null), [kh, setKh] = useState(null), at = hov ?? today, reading = hov != null && hov !== today, xOf = (i) => i * pitch + pitch / 2;
-  const [lab, act] = flagOf(cols[at], at), fw = Math.ceil(textW(lab) + (act ? textW(act) + 10 : 0) + 15), ax = xOf(at), side = ax + fw > W ? -fw : 0, col = reading ? NAVY : CORAL;
+function Stacks({ cols, kinds, today, flagOf, onPick, axis, H = 150, todayLab = "Today" }) {
+  // the board's tick row (the pace chart's): one tall well per day, close together (a bar is two thirds of its pitch); what that
+  // day holds fills it from the bottom, stacked by kind in solid colour, grained, to its share of the busiest day. Days to come
+  // sit in paler wells. Today is marked the way pace is: a coral label and dot over its tick. Hover reads a day on North's flag
+  const box = useRef(null), W = useW(box), n = cols.length, pitch = W / n, bw = Math.max(3, pitch * 0.68), LAB = 30, top = LAB, hh = H - LAB;
+  const most = Math.max(...cols.map((c) => Object.values(c.parts).reduce((x, y) => x + y, 0)));
+  const [hov, setHov] = useState(null), [kh, setKh] = useState(null), xOf = (i) => i * pitch + (pitch - bw) / 2;
   const totals = kinds.map((k) => cols.reduce((a, c) => a + (c.parts[k.k] || 0), 0));
   const move = (e) => { const r = box.current.getBoundingClientRect(); setHov(Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / pitch)))); };
+  const [lab, act] = hov != null ? flagOf(cols[hov], hov) : ["", ""], fw = hov != null ? Math.ceil(textW(lab) + (act ? textW(act) + 10 : 0) + 15) : 0;
+  const fx = hov != null ? xOf(hov) : 0, side = fx + fw > W ? bw - fw : 0, tx = xOf(today) + bw;
   return (<>
     <div className="tm-plot" ref={box} style={{ cursor: hov != null ? "pointer" : "default" }} onPointerMove={move} onPointerLeave={() => setHov(null)} onClick={(e) => hov != null && onPick(cols[hov], hov, e)}>
       <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="By day">
-        <g filter="url(#grain)">{cols.map((c, i) => { let y = H; const out = [];
-          kinds.forEach((k) => { for (let j = 0; j < (c.parts[k.k] || 0); j++) { y -= tick; out.push(<rect key={`${k.k}${j}`} x={xOf(i) - bw / 2} y={y + 1} width={bw} height={tick - 1.5} rx="1" fill={k.col} opacity={(kh && kh !== k.k ? 0.18 : 1) * (hov == null || hov === i ? 1 : 0.4) * (i > today ? 0.7 : 1)} />); } });
-          if (!out.length) out.push(<rect key="z" x={xOf(i) - bw / 2} y={H - 2} width={bw} height="2" rx="1" fill="#e2e2e2" />);
-          // a column's ticks, bottom up in the legend's order
-          return <g key={i} style={{ transition: "opacity .15s" }}>{out}</g>; })}</g>
-        <motion.g initial={false} animate={{ opacity: reading ? 1 : 0 }} transition={{ duration: 0.16 }}><rect x={xOf(today) - 0.5} y="0" width="1" height={H} fill={CORAL} opacity=".45" /><rect x={xOf(today) - 3} y="0" width="6" height="6" fill={CORAL} /></motion.g>
-        <motion.g initial={false} animate={{ x: ax }} transition={FT} style={{ pointerEvents: "none" }}>
-          <rect x="-0.5" y={FLAG} width="1" height={H - FLAG} fill={col} opacity=".5" style={{ transition: "fill .18s" }} />
-          <motion.g initial={false} animate={{ x: side }} transition={FT}>
-            <motion.rect y="0" height={FLAG} initial={false} animate={{ width: fw }} transition={FT} fill={col} style={{ transition: "fill .18s" }} />
-            <text x="7.5" y="15" fontSize="12" fontWeight="500" fill="#fefbf9">{lab}{act && <tspan dx="10" fillOpacity=".62">{act}</tspan>}</text></motion.g></motion.g>
+        {cols.map((c, i) => { let y = H; const segs = [], dim = (hov != null && hov !== i) ? 0.4 : 1;
+          kinds.forEach((k) => { const v = c.parts[k.k] || 0; if (!v) return; const h = (v / most) * hh; y -= h; segs.push(<rect key={k.k} x={xOf(i)} y={y} width={bw} height={h} fill={k.col} opacity={kh && kh !== k.k ? 0.15 : 1} />); });
+          return <g key={i} opacity={dim} style={{ transition: "opacity .15s" }}>
+            <rect x={xOf(i) + 0.25} y={top + 0.25} width={bw - 0.5} height={hh - 0.5} rx="2" fill={i > today ? "#f6f4f2" : "#ececec"} stroke={i > today ? "#efede9" : "#e2e2e2"} strokeWidth="0.5" />
+            <g filter="url(#grain)" clipPath={`inset(0 round 2px)`}>{segs}</g></g>; })}
+        {/* today, marked the way pace is */}
+        <g style={{ opacity: hov != null ? 0 : 1, transition: "opacity .15s" }}><text x={tx - 14} y={top - 11} textAnchor="end" fontSize="15" fontWeight="600" fill={CORAL}>{todayLab}</text><circle cx={tx - 5} cy={top - 16} r="5" fill={CORAL} /></g>
+        {hov != null && <motion.g initial={false} animate={{ x: fx }} transition={FT} style={{ pointerEvents: "none" }}>
+          <motion.g initial={false} animate={{ x: side }} transition={FT}><rect y="0" height="22" width={fw} fill={NAVY} />
+            <text x="7.5" y="15" fontSize="12" fontWeight="500" fill="#fefbf9">{lab}{act && <tspan dx="10" fillOpacity=".62">{act}</tspan>}</text></motion.g></motion.g>}
       </svg>
-      <div className="tm-axis">{axis.map(([i, t]) => <span key={i} style={{ left: xOf(i) - bw / 2 }}>{t}</span>)}</div>
+      <div className="tm-axis">{axis.map(([i, t]) => <span key={i} style={{ left: xOf(i) }}>{t}</span>)}</div>
     </div>
     <ul className="cc-legend tm-legend" onPointerLeave={() => setKh(null)}>{kinds.map((k, i) => <li key={k.k} className={kh && kh !== k.k ? "is-dim" : ""} onPointerEnter={() => setKh(k.k)}><i className="grain" style={{ background: k.col }} /><b>{totals[i]}</b><u /><span>{k.l}</span></li>)}</ul>
   </>);
@@ -226,20 +229,21 @@ function Launches() {
 }
 
 // ================================================================== Customer Value: renewals this quarter, by week
-// Q4's renewals by week, each one a tick in its health's colour (healthy teal, watch purple, at risk coral). About 1,400 customers
-// on annual terms is about 27 renewals a week; sample spread. Brightline's 30 seats sit in the week of Nov 10, at risk
+// Q4's renewals by working day, filled by health (healthy teal, watch purple, at risk coral). About 1,400 customers on annual
+// terms is five or six renewals a working day; sample spread. Brightline's 30 seats renew Nov 14, at risk
 const KINDS_REN = [{ k: "ok", l: "Healthy", col: C.teal }, { k: "watch", l: "Watch", col: C.purple }, { k: "risk", l: "At risk", col: CORAL }];
-const WEEKS = Array.from({ length: 13 }, (_, w) => { const n = 22 + Math.round(rnd(w + 40) * 10), risk = 1 + Math.round(rnd(w + 50) * 3) + (w === 6 ? 2 : 0), watch = 3 + Math.round(rnd(w + 60) * 4);
-  return { i: w, parts: { ok: n - risk - watch, watch, risk }, named: w === 6 ? { k: "retplan", t: "Brightline, 30 seats" } : null }; });
-const wlab = (w) => qd(w * 7).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const RDAYS = Array.from({ length: QDAYS }, (_, i) => { const w = qd(i).getDay(), parts = {}; if (w === 0 || w === 6) return { i, parts, named: null };
+  const n = 3 + Math.round(rnd(i + 40) * 5), risk = rnd(i + 50) > 0.72 ? 1 : 0, watch = rnd(i + 60) > 0.5 ? 1 + Math.round(rnd(i + 61)) : 0;
+  const named = i === 44 ? { k: "retplan", t: "Brightline, 30 seats" } : null; // Nov 14
+  return { i, parts: { ok: n - risk - watch, watch, risk: risk + (named ? 1 : 0) }, named }; });
 function Renewals() {
-  const total = WEEKS.reduce((a, c) => a + c.parts.ok + c.parts.watch + c.parts.risk, 0);
-  const flagOf = (c, w) => { const k = c.parts.ok + c.parts.watch + c.parts.risk; return [`Week of ${wlab(w)} · ${k} renewals · ${c.parts.risk} at risk${c.named ? ` · ${c.named.t}` : ""}`, c.named ? "Open ›" : "Ask ›"]; };
-  const pick = (c, w, e) => (c.named ? showFile(c.named.k, e.currentTarget, { page: true }) : ask(`Which renewals in the week of ${wlab(w)} are at risk, and who has them? `));
+  const total = RDAYS.reduce((a, c) => a + (c.parts.ok || 0) + (c.parts.watch || 0) + (c.parts.risk || 0), 0);
+  const flagOf = (c, i) => { const k = (c.parts.ok || 0) + (c.parts.watch || 0) + (c.parts.risk || 0); return [k ? `${qlab(i)} · ${k} renewals${c.parts.risk ? ` · ${c.parts.risk} at risk` : ""}${c.named ? ` · ${c.named.t}` : ""}` : `${qlab(i)} · none`, c.named ? "Open ›" : k ? "Ask ›" : ""]; };
+  const pick = (c, i, e) => (c.named ? showFile(c.named.k, e.currentTarget, { page: true }) : ask(`Which renewals on ${qlab(i)} are at risk, and who has them? `));
   return (
     <section className="dh-s tm-out">
       <h2 className="dh-sec">Renewals this quarter<em>{total}</em></h2>
-      <Stacks cols={WEEKS} kinds={KINDS_REN} today={3} flagOf={flagOf} onPick={pick} axis={[[0, "Oct"], [4, "Nov"], [9, "Dec"]]} H={200} />
+      <Stacks cols={RDAYS} kinds={KINDS_REN} today={Q_TODAY} flagOf={flagOf} onPick={pick} axis={[[0, "Oct"], [31, "Nov"], [61, "Dec"]]} />
       <p className="tm-under">Sample spread. At-risk ARR is the tile above.</p>
     </section>
   );
