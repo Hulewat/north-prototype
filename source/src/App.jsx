@@ -304,7 +304,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
       <div className="side-head">
         {/* the mark and the name take you Home, from anywhere */}
         <button type="button" className="side-home" aria-label="Ask North" onClick={() => onAsk && onAsk("")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
-        <button className="ibtn" aria-label="Search"><Icon k="search" size={18} color={C.navy} sw={1.25} /></button>
+        {/* no search icon: Ask North (K) is the way in from anywhere; Work narrows its own list */}
         <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; r.toggle(r.contains("chat-dock") || (r.contains("chat-full") && !r.contains("ask-page")) ? "side-open" : "side-rail"); window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
       </div>
       <nav>
