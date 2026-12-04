@@ -9641,5 +9641,11 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .ch-act.ch-watch { margin-left: 0; }
 .ch-acts .ch-move { margin-right: auto; margin-left: 0; white-space: nowrap; } /* the chart answers' button (.cc-btn): 38 tall, 15px */
 .ch-act.ch-bring > :first-child { flex: none; }
+/* a deal opened from a team page: its room at page width. The facts line shows (a file's header carries it elsewhere), and
+   people rows get room: name, role, then when they last spoke, on the right */
+.vp-room .ar-sub { display: block; margin: -4px 0 18px; }
+.vp-room .ar-rows.is-team li { grid-template-columns: 24px 168px minmax(0, 1fr) auto; }
+.vp-room .ar-rows.is-team li > span:not(.ar-f) { white-space: normal; }
+.vp-room .ar-rows.is-team em { text-align: right; white-space: nowrap; }
 </style>
 <div id="root"></div>

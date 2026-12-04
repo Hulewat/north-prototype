@@ -6,7 +6,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { C } from "./lib.js";
-import { showFile, showView, Preview, SlideThumb, FILE_OF } from "./files.jsx";
+import { showFile, showView, Preview, SlideThumb, FILE_OF, FileCard } from "./files.jsx";
+import { ROOMS, AccountView } from "./account.jsx";
 import { ROSTER } from "./team-roster.js";
 import { DEALS, STAGES, THREATS, OCT, GOAL } from "./deals.js";
 import { NorthLogo } from "./marks.jsx";
@@ -337,7 +338,7 @@ function Rows({ title, rows }) {
   return (
     <section className="dh-s">
       <h2 className="dh-sec">{title}</h2>
-      <ul className="tm-rows">{rows.slice(0, SHOW).map((r, i) => <motion.li key={r.t} {...IN(i)} data-ask={r.t} data-ask-v={r.st || ""} data-ask-f={r.f || `${r.t}: ${r.line}${r.st ? ` (${r.st})` : ""}.`} {...mvp(r.m)}><HRow onClick={(e) => (r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask))}>
+      <ul className="tm-rows">{rows.slice(0, SHOW).map((r, i) => <motion.li key={r.t} {...IN(i)} data-ask={r.t} data-ask-v={r.st || ""} data-ask-f={r.f || `${r.t}: ${r.line}${r.st ? ` (${r.st})` : ""}.`} {...mvp(r.m)}><HRow onClick={(e) => (r.view ? showView(r.view, e.currentTarget) : r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask))}>
         <Face k={r.who} size={28} /><span className="tm-rw"><b>{r.t}</b><span>{r.line}</span></span>{r.st && <em className={r.hot ? "is-hot" : ""}>{r.st}</em>}</HRow></motion.li>)}</ul>
       {rows.length > SHOW && <SeeAll n={rows.length} onClick={(e) => showView(rowsView(title.split(" · ")[0], rows), e.currentTarget)} />}
     </section>
@@ -449,7 +450,7 @@ export function Decide({ dept }) { const rows = DECIDE[dept]; if (!rows || !rows
 // ---- Sales' breakdown: the late-stage deals, biggest first, each with what's in its way (prototype sample deals)
 function Deals() {
   const ds = [...DEALS].sort((a, b) => b.arr - a.arr), total = OCT.reduce((a, d) => a + d.arr, 0);
-  const rows = ds.map((d) => ({ t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam", line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0], ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): ` ,
+  const rows = ds.map((d) => ({ view: { id: `deal-${d.id}`, t: d.n, kind: `Deal · ${STAGES[d.stage]}`, room: d.id }, t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam", line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0], ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): ` ,
     f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.`, m: d.threats[0] ? (([q, dr]) => [DEAL_SHORT[d.threats[0].k], dr, THREATS[d.threats[0].k].by[0], `getting ${d.n.split(" ")[0]} unstuck`, q])(DEAL_MOVE[d.threats[0].k](d)) : null }));
   return <Rows title={`Late-stage deals · $${ds.reduce((a, d) => a + d.arr, 0)}K, $${total}K of it closing in October`} rows={rows} />;
 }
@@ -561,6 +562,7 @@ export function ViewPage({ v: v0 }) {
   const [v, setV] = useState(v0), hi = v.ctx ? hiOf(v.ctx.cols) : 0, chi = v.chart ? hiOf(v.chart.cols) : 0;
   return (
     <div className="vp">
+      {v.room && ROOMS[v.room] && <motion.div className="vp-room" {...IN2(0)}><AccountView room={ROOMS[v.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /></motion.div>}
       {v.read && <motion.p key={`r-${v.id}`} className="tm-read vp-read" {...IN2(0)}><NorthLogo size={16} /><span>{v.read}</span></motion.p>}
       {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(1)}><h2 className="dh-sec">{v.ctx.title}</h2>
         <TeamBars ask={v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}

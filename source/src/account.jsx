@@ -9,7 +9,8 @@ import { motion } from "motion/react";
 import { DEALS, STAGES, THREATS } from "./deals.js";
 // today, the same day Home's New ARR chart calls Today (Oct 27)
 export const TODAY = 27;
-const dayOf = (t) => +String(t).replace(/\D+/g, "");
+const dayOf = (t) => { const n = +String(t).replace(/\D+/g, ""); return /Nov/.test(t) ? 31 + n : n; };
+const labOf = (d) => (d > 31 ? `Nov ${d - 31}` : `Oct ${d}`);
 import { PHOTOS } from "./photos.js";
 import { AGENTS, AgentMark, RowHover } from "./agents.jsx";
 import { Stack } from "./stack.jsx";
@@ -59,8 +60,64 @@ export const ROOMS = {
       ["Today", "Packet drafted, in review; onboarding plan shared", "fia"],
     ],
     files: ["secpack", "coastplan"],
+    buyers: [[D.champ[0], `${D.champ[1]} · champion and signer`, `Replied ${D.touch}`], ["Their legal team", "Reviewing our security answers", "Asked Oct 26"]],
   },
 };
+// three ways ahead, from today's read to the sign-by date: each day eases toward where it ends
+const fan = (now, ends, n) => ["up", "mid", "down"].map((k, j) => ({ k, v: Array.from({ length: n }, (_, i) => Math.round(now + (ends[j] - now) * (1 - Math.pow(1 - (i + 1) / n, 1.6)))) }));
+const dl = (id) => DEALS.find((d) => d.id === id);
+// SAMPLE detail for the other seven, written to match each deal's own fields in deals.js (stage, close, champion, last touch,
+// what's in its way). buyers: their side, who signs and who's gone quiet; note: the one note the step that's yours needs
+const FULL = {
+  harbor: { at: ["Oct 6", "Oct 13", "Oct 22", "Oct 30"], score: [["Oct 6", 52], ["Oct 13", 66], ["Oct 22", 80], ["Oct 26", 84], ["Oct 27", 85]], ends: [94, 88, 74],
+    why: [["up", "Contract out, terms agreed"], ["up", "Dana Ruiz replied yesterday"]],
+    path: [{ who: null, t: "Their broker-owner signs", st: "now", note: "Dana says this week" }, { who: "heather", t: "Countersigns", st: "next", note: "By Oct 30" }],
+    team: [{ k: "sam", role: "Owns the deal", did: "Ran the demo, sent the contract" }, { k: "heather", role: "Exec sponsor", did: "Approved the terms" }, { k: "jordan", role: "Onboarding", did: "Kickoff pencilled for Nov 3" }],
+    buyers: [["Dana Ruiz", "Director of Operations · champion", "Replied yesterday"], ["Luis Ortega", "Broker-owner · signs", "On the pricing call Oct 13"]],
+    done: [["Sep 29", "Dana booked a demo", "Inbound"], ["Oct 6", "Demo with Dana and three team leads", "sam"], ["Oct 13", "Pricing: $32K a year for 38 agents", "sam"], ["Oct 22", "Contract out, terms agreed", "heather"], ["Yesterday", "Dana: with Luis to sign this week", null]] },
+  summit: { at: ["Oct 8", "Oct 15", null, "Oct 31"], score: [["Oct 8", 58], ["Oct 15", 64], ["Oct 21", 55], ["Oct 26", 44], ["Oct 27", 41]], ends: [70, 38, 15],
+    path: [{ who: "sam", t: "Sends Marcus a follow-up", st: "now" }, { who: null, t: "Summit Ridge agrees the price", st: "next" }, { who: "sam", t: "Gets the contract out", st: "later" }, { who: "heather", t: "Countersigns", st: "later", note: "By Oct 31" }],
+    team: [{ k: "sam", role: "Owns the deal", did: "Booked it from the outbound list" }, { k: "orin", role: "Agent", did: "Watching for a reply" }],
+    buyers: [["Marcus Lee", "Managing broker · champion and signer", "No reply in 6 days"], ["Ann Choi", "Operations manager", "Opened the pricing email twice"]],
+    done: [["Oct 2", "Booked from the outbound list", "Outbound"], ["Oct 8", "Demo with Marcus", "sam"], ["Oct 15", "Pricing: $28K a year for 52 agents", "sam"], ["Oct 21", "Marcus: reviewing it with the team", null], ["Oct 24", "Follow-up sent, no reply", "sam"]] },
+  meridian: { at: ["Oct 9", "Oct 16", null, "Oct 31"], score: [["Oct 9", 55], ["Oct 16", 62], ["Oct 21", 40], ["Oct 26", 30], ["Oct 27", 28]], ends: [52, 25, 8],
+    path: [{ who: "sam", t: "Finds who owns it now", st: "now" }, { who: null, t: "Their new owner sees the pricing", st: "next" }, { who: "sam", t: "Gets the contract out", st: "later" }, { who: "heather", t: "Countersigns", st: "later", note: "By Oct 31" }],
+    team: [{ k: "sam", role: "Owns the deal", did: "Ran the demo after the webinar" }, { k: "calvin", role: "Agent", did: "Looking for who took over" }],
+    buyers: [["Their team lead", "Was the champion · left Oct 21", "Last reply Oct 20"], ["Broker-owner", "Signs · not met yet", "No contact"]],
+    done: [["Oct 1", "Signed up from the webinar", "Webinar"], ["Oct 9", "Demo with their team lead", "sam"], ["Oct 16", "Pricing: $18K a year for 18 agents", "sam"], ["Oct 21", "The team lead left Meridian", null], ["Oct 23", "Sam’s email to them bounced", null]] },
+  bayview: { at: ["Oct 5", "Oct 12", "Oct 20", "Oct 30"], score: [["Oct 5", 50], ["Oct 12", 61], ["Oct 20", 74], ["Oct 26", 62], ["Oct 27", 58]], ends: [80, 57, 30],
+    path: [{ who: "sam", t: "Sends Tom the brief for his CEO", st: "now" }, { who: null, t: "Their CEO signs off", st: "next" }, { who: "heather", t: "Countersigns", st: "later", note: "By Oct 30" }],
+    team: [{ k: "sam", role: "Owns the deal", did: "Sent the contract" }, { k: "heather", role: "Exec sponsor", did: "Approved the terms" }, { k: "riley", role: "Agent", did: "Wrote the brief" }],
+    buyers: [["Tom Okafor", "VP Sales · champion", "Replied yesterday"], ["Their CEO", "Signs · hasn’t seen it yet", "No contact"]],
+    done: [["Sep 30", "Booked from the outbound list", "Outbound"], ["Oct 5", "Demo with Tom", "sam"], ["Oct 12", "Pricing: $22K a year for 24 agents", "sam"], ["Oct 20", "Contract out", "heather"], ["Yesterday", "Tom: our CEO wants to see the numbers first", null]] },
+  redwood: { at: ["Oct 3", "Oct 10", "Oct 20", "Oct 28"], score: [["Oct 3", 60], ["Oct 10", 74], ["Oct 20", 86], ["Oct 26", 90], ["Oct 27", 92]], ends: [97, 94, 85],
+    path: [{ who: null, t: "Jess signs", st: "now", note: "She said tomorrow morning" }, { who: "heather", t: "Countersigns", st: "next", note: "By Oct 28" }],
+    team: [{ k: "sam", role: "Owns the deal", did: "Sent the contract" }, { k: "heather", role: "Exec sponsor", did: "Approved the terms" }, { k: "jordan", role: "Onboarding", did: "Kickoff set for Nov 3" }],
+    buyers: [["Jess Park", "Broker-owner · champion and signer", "Replied today"]],
+    done: [["Sep 26", "Referred by a customer", "Referral"], ["Oct 3", "Demo with Jess", "sam"], ["Oct 10", "Pricing: $19K a year for 15 agents", "sam"], ["Oct 20", "Contract out", "heather"], ["Today", "Jess: signing in the morning", null]] },
+  oakline: { at: ["Oct 16", null, null, "Nov 14"], score: [["Oct 16", 60], ["Oct 21", 62], ["Oct 24", 56], ["Oct 26", 55], ["Oct 27", 55]], ends: [82, 60, 35],
+    path: [{ who: "fia", t: "Fills in the vendor packet", st: "now", done: "finishes the packet" }, { who: "sam", t: "Sends it to Ray with a note", st: "next" }, { who: null, t: "Their procurement approves", st: "later" },
+      { who: "sam", t: "Sends pricing and the contract", st: "later" }, { who: "heather", t: "Countersigns", st: "later", note: "By Nov 14" }],
+    team: [{ k: "sam", role: "Owns the deal", did: "Ran the demo, sent the proposal" }, { k: "heather", role: "Exec sponsor", did: "Biggest deal on the board" }, { k: "fia", role: "Agent", did: "Filling in the packet" }],
+    buyers: [["Ray Molina", "President · champion and signer", "Last reply 3 days ago"], ["Their procurement team", "Needs the vendor packet", "Asked Oct 24"]],
+    done: [["Oct 9", "Ray filled in the demo form", "Inbound"], ["Oct 16", "Demo with Ray and his ops lead", "sam"], ["Oct 20", "Proposal sent: 64 agents", "sam"], ["Oct 24", "Ray: procurement needs your vendor packet first", null]] },
+  keystone: { at: ["Oct 20", null, null, "Nov 7"], score: [["Oct 20", 58], ["Oct 24", 62], ["Oct 26", 62], ["Oct 27", 62]], ends: [78, 64, 45],
+    path: [{ who: null, t: "Alicia reviews the proposal", st: "now", note: "Said she’d reply this week" }, { who: "sam", t: "Sends pricing", st: "next" }, { who: "heather", t: "Countersigns", st: "later", note: "By Nov 7" }],
+    team: [{ k: "sam", role: "Owns the deal", did: "Booked it from the outbound list" }],
+    buyers: [["Alicia Grant", "Director of Growth · champion", "Last reply 5 days ago"], ["Their CEO", "Signs", "On the demo Oct 20"]],
+    done: [["Oct 13", "Booked from the outbound list", "Outbound"], ["Oct 20", "Demo with Alicia and their CEO", "sam"], ["Oct 22", "Proposal sent: 27 agents", "sam"], ["Oct 22", "Alicia: we’ll review it this week", null]] },
+};
+// the note the step that's yours needs, written the way Sam would send it (the same note North drafts from the team page)
+export const DEAL_NOTE = {
+  quiet: (d) => `${d.champ[0].split(" ")[0]}, picking this back up before month end. Pricing for your ${d.agents} agents is set and the contract can go out the day you say yes, so your team would be live before November’s listings. Is 15 minutes Thursday or Friday the right next step?`,
+  signoff: (d) => `Fello for ${d.n}: ${d.agents} agents, $${d.arr}K a year. It keeps every agent’s past clients and leads warm on its own and tells them who’s getting ready to sell. To start in November it needs your sign-off by ${d.close}. ${d.champ[0]} has the contract.`,
+  security: (d) => `${d.champ[0].split(" ")[0]}, here are our security answers for your legal team: the completed questionnaire and how we handle your agents’ and clients’ data. If they’d rather talk it through, Dustin can join a call this week, so the contract doesn’t have to start over.`,
+  sponsor: (d) => `Hi, we were getting Fello ready for your ${d.agents} agents with your team lead before they left on Oct 21. Who’s the right person to pick it up? Everything is set, and we can walk them through it in 20 minutes.`,
+  procure: (d) => `${d.champ[0].split(" ")[0]}, to get ${d.n} through procurement before ${d.close}, here’s our vendor packet: W-9, certificate of insurance, security answers and the order form for ${d.agents} agents. If your team uses its own forms, send them over and we’ll fill them in.`,
+};
+Object.entries(FULL).forEach(([id, f]) => { const d = dl(id), th = d.threats[0];
+  ROOMS[id] = { deal: d, at: f.at, score: { now: f.score[f.score.length - 1][1], path: f.score, ahead: fan(f.score[f.score.length - 1][1], f.ends, Math.max(1, dayOf(d.close) - TODAY)) },
+    path: f.path, team: f.team, buyers: f.buyers, done: f.done, files: [], note: th && th.k !== "security" ? DEAL_NOTE[th.k](d) : null, by: th ? THREATS[th.k].by[0] : null }; });
 DEALS.forEach((d) => { if (ROOMS[d.id]) return; const th = d.threats.map((x) => ({ ...THREATS[x.k], k: x.k }));
   ROOMS[d.id] = { deal: d, at: null, score: null, team: [{ k: "sam", role: "Owns the deal", did: `Last touch ${d.touch}` }], done: [], files: [],
     // what's left, from the deal's own stage and what's in its way; whoever can clear a blocker has it, Sam has the rest
@@ -148,9 +205,9 @@ export function leverOf(room, k) {
 function DealChart({ room, pick, setPick, lock }) {
   const box = useRef(null), [w, setW] = useState(560);
   React.useLayoutEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth))); ro.observe(el); setW(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);
-  const s = room.score, ahead = s.ahead || [], d0 = dayOf(room.at[0]), dT = dayOf(s.path[s.path.length - 1][0]), dE = ahead.length ? dayOf(room.deal.close) : dT;
+  const s = room.score, ahead = s.ahead || [], LO = Math.min(40, Math.floor(Math.min(...s.path.map(([, v]) => v), ...ahead.flatMap((f) => f.v)) / 20) * 20), d0 = dayOf(room.at[0]), dT = dayOf(s.path[s.path.length - 1][0]), dE = ahead.length ? dayOf(room.deal.close) : dT;
   const H = 150, top = 14, base = 112, x0 = 30, xE = w - (ahead.length ? 30 : 6), xT = ahead.length ? x0 + (xE - x0) * 0.7 : xE; // 30: room for each line's end number
-  const X = (d) => (d <= dT ? x0 + ((d - d0) / (dT - d0)) * (xT - x0) : xT + ((d - dT) / (dE - dT)) * (xE - xT)), Y = (v) => base - ((v - 40) / 60) * (base - top);
+  const X = (d) => (d <= dT ? x0 + ((d - d0) / (dT - d0)) * (xT - x0) : xT + ((d - dT) / (dE - dT)) * (xE - xT)), Y = (v) => base - ((v - LO) / (100 - LO)) * (base - top);
   const pts = s.path.map(([t, v]) => [X(dayOf(t)), Y(v)]), lastP = pts[pts.length - 1];
   const at = (x) => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; return ay + ((x - ax) / (bx - ax || 1)) * (by - ay); } return lastP[1]; };
   const stripes = []; for (let x = pts[0][0] + 2; x <= lastP[0]; x += 4) stripes.push(x);
@@ -163,13 +220,13 @@ function DealChart({ room, pick, setPick, lock }) {
   const band = up && down ? [...fpts(up), ...fpts(down).reverse()].map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("") + "Z" : "";
   // hover: the guide snaps to a scored day behind today, or a day ahead (where the tip lists all three ways)
   const marks = [...s.path.map(([t, v], i) => ({ t, x: X(dayOf(t)), y: Y(v), v, prev: i ? s.path[i - 1][1] : null })),
-    ...days.map((d, i) => ({ t: `Oct ${d}`, x: X(d), ahead: i }))];
+    ...days.map((d, i) => ({ t: labOf(d), x: X(d), ahead: i }))];
   const [hv, setHv] = useState(null);
   const move = (e) => { const r = e.currentTarget.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (x < x0 - 10) { setPick(null); return setHv(null); }
     let k = 0; marks.forEach((m, i) => { if (Math.abs(m.x - x) < Math.abs(marks[k].x - x)) k = i; }); setHv(k);
     // in the days ahead, the line nearest the pointer is the one you mean
     const mk = marks[k]; if (mk.ahead != null) { let f = ahead[0]; ahead.forEach((g) => { if (Math.abs(Y(g.v[mk.ahead]) - y) < Math.abs(Y(f.v[mk.ahead]) - y)) f = g; }); setPick(f.k); } else setPick(null); };
-  const stageOn = (t) => { let i = 0; room.at.slice(0, -1).forEach((a, j) => { if (dayOf(a) <= dayOf(t)) i = j; }); return STAGES[i]; };
+  const stageOn = (t) => { let i = 0; room.at.slice(0, -1).forEach((a, j) => { if (a && dayOf(a) <= dayOf(t)) i = j; }); return STAGES[i]; };
   const fOn = ahead.find((g) => g.k === pick) || up;
   const hvAt = hv;
   const m = hvAt == null ? null : marks[hvAt], isToday = m && m.ahead == null && dayOf(m.t) === TODAY, isEnd = m && m.ahead === days.length - 1;
@@ -183,8 +240,8 @@ function DealChart({ room, pick, setPick, lock }) {
   return (
     <div ref={box} className="ar-chart" role="img" aria-label={`Likely to close ${s.now} of 100 today; by ${room.deal.close}: ${ahead.map((f) => `${leverOf(room, f.k).toLowerCase()}, ${f.v[f.v.length - 1]}`).join("; ")}`} onPointerMove={move} onPointerLeave={() => { setHv(null); setPick(null); }} onClick={askDay}>
       <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`}>
-        {[60, 80, 100].map((v) => <g key={v}><line x1={x0} x2={xE} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke="var(--line)" strokeWidth="0.5" /><T x={x0 - 8} y={Y(v) + 4} textAnchor="end">{v}</T></g>)}
-        <T x={x0 - 8} y={base + 4} textAnchor="end">40</T>
+        {[LO + 20, LO + 40, LO + 60, LO + 80].filter((v) => v <= 100 && (LO < 40 ? (v - LO) % 40 === 0 || v === 100 : true)).map((v) => <g key={v}><line x1={x0} x2={xE} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke="var(--line)" strokeWidth="0.5" /><T x={x0 - 8} y={Y(v) + 4} textAnchor="end">{v}</T></g>)}
+        <T x={x0 - 8} y={base + 4} textAnchor="end">{LO}</T>
         <line x1={x0} x2={xE} y1={base + 0.5} y2={base + 0.5} stroke="#c9c4bf" strokeWidth="1" />
         <motion.g initial={{ clipPath: `inset(0 ${w}px 0 0)` }} animate={{ clipPath: "inset(0 0px 0 0)" }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}>
           {stripes.map((x) => <line key={x} x1={x} x2={x} y1={at(x)} y2={base} stroke={C.line} strokeOpacity="0.4" strokeWidth="0.5" />)}
@@ -202,7 +259,7 @@ function DealChart({ room, pick, setPick, lock }) {
         </motion.g>}
         <circle cx={lastP[0]} cy={lastP[1]} r="4.5" fill={C.line} />
         {/* the stages, each where it began, and the axis dates */}
-        {room.at.slice(0, -1).map((t, i) => <g key={t}><line x1={X(dayOf(t))} x2={X(dayOf(t))} y1={base} y2={base + 5} stroke="#c9c4bf" />
+        {room.at.slice(0, -1).map((t, i) => t && i <= room.deal.stage && <g key={t}><line x1={X(dayOf(t))} x2={X(dayOf(t))} y1={base} y2={base + 5} stroke="#c9c4bf" />
           <T x={X(dayOf(t))} y={base + 20} textAnchor={i === 0 ? "start" : "middle"} fill={i === room.deal.stage ? C.navy : "var(--mute)"} fontWeight={i === room.deal.stage ? 600 : 500}>{STAGES[i]}</T>
           <T x={X(dayOf(t))} y={base + 35} textAnchor={i === 0 ? "start" : "middle"}>{t}</T></g>)}
         <line x1={lastP[0]} x2={lastP[0]} y1={base} y2={base + 5} stroke="#c9c4bf" />
@@ -254,13 +311,14 @@ export function AccountView({ room, renderFile }) {
   const yours = step && step.who === "sam";
   const upTo = s && s.ahead ? (s.ahead.find((f) => f.k === "up") || {}).v?.slice(-1)[0] : null; // what doing your step today is worth by the sign-by date
   // an agent's draft is yours: it opens here, only you see it, and it goes out from you (nobody sees that Fia wrote it)
-  const NOTE = `Hi ${d.champ[0].split(" ")[0]}, here’s our security packet for your legal team, reviewed by Dustin, our head of Product & Eng. It answers the questionnaire they sent. Jordan’s week-one plan is attached too, so you can see what happens the day you sign.`;
+  const NOTE = room.note || `Hi ${d.champ[0].split(" ")[0]}, here’s our security packet for your legal team, reviewed by Dustin, our head of Product & Eng. It answers the questionnaire they sent. Jordan’s week-one plan is attached too, so you can see what happens the day you sign.`;
   const [did, setDid] = useState(null), [txt, setTxt] = useState(NOTE), [allSteps, setAllSteps] = useState(false), [pick, setPick] = useState(null);
-  const go = () => { if (d.id === "coast") setDid("draft"); else { ask(); setDid("asked"); } };
+  const canDraft = d.id === "coast" || !!room.note, drafter = d.id === "coast" ? "fia" : room.by || "riley";
+  const go = () => setDid("draft");
   return (
     <article className="ar">
       {/* the top: who they are, then the one number (how likely it closes) big, with how it got there under it */}
-      <p className="ar-sub">${d.arr}K · {d.agents} agents in {d.city} · {d.champ[0]}, {d.champ[1]}</p>
+      <p className="ar-sub">${d.arr}K a year · {d.agents} agents in {d.city} · {STAGES[d.stage]}{room.at && room.at[d.stage] ? ` for ${TODAY - dayOf(room.at[d.stage])} days` : ""}</p>
       <section className="ar-hero">
         {full ? <><div className="ar-odds"><span className="ar-odds-l">Likely to close, out of 100</span><span className="ar-odds-n"><b>{s.now}</b>
           <AnimatePresence>{(did === "queued" || did === "sent") && upTo && <motion.em key="to" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1], delay: 0.2 }}>Heading for {upTo} by {d.close}</motion.em>}</AnimatePresence></span></div><DealChart room={room} pick={pick} setPick={setPick} lock={did === "queued" || did === "sent" ? "up" : null} /></>
@@ -274,11 +332,11 @@ export function AccountView({ room, renderFile }) {
         <div className={`ar-nx${yours ? " is-mine" : ""}`}>
           <span className="ar-f">{step.who ? <Face k={step.who} size={28} /> : <span className="ar-ext">{d.n[0]}</span>}</span>
           <div className="ar-nx-t"><b>{yours ? `You: ${lower1(step.t.replace(/^Sends/, "Send"))}` : step.t}</b>
-            <small>{yours ? (waits ? `Once ${nameOf(before.who)} ${lower1(before.t.replace(/^Signs off/, "signs off"))}${upTo ? ` · sent today, it’s ${upTo}` : ""}` : `Signs by ${d.close}`) : `${step.who ? nameOf(step.who) : d.n.split(" ")[0]} · ${step.st === "now" ? "now" : step.note || "next"}`}</small></div>
+            <small>{yours ? (waits ? `Once ${before.who ? nameOf(before.who) : d.n.split(" ")[0]} ${before.done || lower1(before.t.replace(/^Signs off/, "signs off"))}${upTo ? ` · sent today, it’s ${upTo}` : ""}` : `Signs by ${d.close}`) : `${step.who ? nameOf(step.who) : d.n.split(" ")[0]} · ${step.st === "now" ? "now" : step.note || "next"}`}</small></div>
           {yours && (did === "asked" ? <span className="ar-did"><AgentMark id="riley" size={16} />Riley has it, in your chat with North</span>
-            : did === "queued" ? <span className="ar-did">Goes to {d.champ[0].split(" ")[0]} from you once {nameOf(before.who)} signs off</span>
+            : did === "queued" ? <span className="ar-did">Goes to {d.champ[0].split(" ")[0]} from you once {before.who ? nameOf(before.who) : d.n.split(" ")[0]} {before.done || "signs off"}</span>
             : did === "sent" ? <span className="ar-did">Sent from you</span>
-            : did ? null : <motion.button className="ar-go is-agent" whileTap={{ scale: 0.97 }} onClick={go} onPointerEnter={() => upTo && setPick("up")} onPointerLeave={() => setPick(null)} onFocus={() => upTo && setPick("up")} onBlur={() => setPick(null)}><AgentMark id={d.id === "coast" ? "fia" : "riley"} size={18} />{d.id === "coast" ? "Have Fia draft it" : "Plan it with Riley"}</motion.button>)}
+            : did || !canDraft ? null : <motion.button className="ar-go is-agent" whileTap={{ scale: 0.97 }} onClick={go} onPointerEnter={() => upTo && setPick("up")} onPointerLeave={() => setPick(null)} onFocus={() => upTo && setPick("up")} onBlur={() => setPick(null)}><AgentMark id={drafter} size={18} />{`Have ${nameOf(drafter)} draft it`}</motion.button>)}
         </div>
         {/* the draft, private to you: edit it, then it goes as you. Undo while it's waiting */}
         <AnimatePresence initial={false}>{did === "draft" && <motion.div key="dr" className="ar-draft" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }}>
@@ -286,7 +344,7 @@ export function AccountView({ room, renderFile }) {
             <p className="ar-draft-h"><span>To {d.champ[0]} · from you</span><em>Only you see this draft</em></p>
             <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Note to ${d.champ[0]}`} />
             <div className="ar-draft-a">
-              <motion.button className="ar-go" whileTap={{ scale: 0.97 }} onClick={() => setDid(waits ? "queued" : "sent")}>{waits ? `Send once ${nameOf(before.who)} signs off` : "Send"}</motion.button>
+              <motion.button className="ar-go" whileTap={{ scale: 0.97 }} onClick={() => setDid(waits ? "queued" : "sent")}>{waits ? `Send once ${before.who ? nameOf(before.who) : d.n.split(" ")[0]} ${before.done || "signs off"}` : "Send"}</motion.button>
               <button type="button" className="ar-q" onClick={() => { setDid(null); setTxt(NOTE); }}>Discard</button>
             </div>
           </div>
@@ -302,7 +360,11 @@ export function AccountView({ room, renderFile }) {
       </section>}
       {/* the rest opens on ask */}
       <div className="ar-folds">
-        {people.length > 0 && <Fold title="People" sum={<span>{people.map((m) => nameOf(m.k)).join(", ")}</span>}>
+        {/* their side first: who signs, and when each last spoke to us (the thing a deal review asks) */}
+        {room.buyers && room.buyers.length > 0 && <Fold title="Their side" sum={<span>{room.buyers[0][0]} · {lower1(room.buyers[0][2])}</span>}>
+          <ol className="ar-rows is-team">{room.buyers.map(([n, role, last]) => <li key={n}><span className="ar-f"><span className="ar-ext">{n.replace(/^Their /, "")[0].toUpperCase()}</span></span><b>{n}</b><span>{role}</span><em>{last}</em></li>)}</ol>
+        </Fold>}
+        {people.length > 0 && <Fold title="Our side" sum={<span>{people.map((m) => nameOf(m.k)).join(", ")}</span>}>
           <ol className="ar-rows is-team">{people.map((m) => <li key={m.k}><span className="ar-f"><Face k={m.k} size={24} /></span><b>{nameOf(m.k)}</b><span>{m.role || ""}</span><em>{m.did}</em></li>)}</ol>
         </Fold>}
         {room.files.length > 0 && <Fold title="Files" sum={<span>{room.files.length}</span>}>
@@ -312,7 +374,7 @@ export function AccountView({ room, renderFile }) {
           <ol className="ar-rows is-log">{room.done.map(([at, t, who], i) => <li key={i}><time>{at}</time><b>{t}</b>{who && (AGENTS[who] || PEOPLE_N[who]) ? <span className="ar-f"><Face k={who} size={20} /></span> : <span />}</li>)}</ol>
         </Fold>}
       </div>
-      <p className="ar-note">{full ? "Sample deal. The odds, stage dates and history are sample detail written to match it." : "Sample deal, shown from its own fields. No score or history is tracked for it."}</p>
+      <p className="ar-note">{full ? "Sample deal. The odds, stage dates and history are sample detail written to match it." : "Sample deal, shown from its own fields."}</p>
     </article>
   );
 }

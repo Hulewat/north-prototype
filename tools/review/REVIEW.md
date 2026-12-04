@@ -154,3 +154,6 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **An answer ends with a move only when something real is waiting.** A deal going cold, a renewal at risk, records someone has to fix:
   the move names the thing North writes ("Draft the vendor packet note to Ray Molina"), and taking it shows the draft in the thread.
   A number to read, a trend, a month already gone gets no move: never "Do it"/"Act on this" filler. Set with `data-ask-m` + `data-ask-d`.
+- **A row that is a thing opens that thing.** A deal row opens the deal (its room: will it sign by its date, the step that's yours,
+  their side and ours, what's happened), never the chat. The chat is K.
+- **The answer's button is the chart's button** (.cc-btn, 38px, short words: "Draft the note"); the longer ask shows in the thread.
