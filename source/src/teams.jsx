@@ -591,8 +591,7 @@ function DealPage({ room }) {
               <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Email to ${to}`} />
               <div className="ar-draft-a"><button type="button" className="cc-btn" onClick={() => setDid(waits ? "queued" : "sent")}>{waits ? `Send ${after}` : "Send"}</button>
                 <button type="button" className="tm-btn is-out" onClick={() => { setDid(null); setTxt(room.note); }}>Discard</button></div></div></div>
-          : <><button type="button" className="cc-btn" onClick={() => setDid("draft")}>{dealBtn(d) || `Draft email to ${to.split(" ")[0]}`}</button>
-              <span className="dp-why">{room.by && <AgentMark id={room.by} size={18} />}{room.by ? `${roomName(room.by)} drafts it, ` : ""}{me ? "you send it" : "Sam sends it"}{after ? ` ${after}` : ""}</span></>}
+          : <><button type="button" className="cc-btn" onClick={() => setDid("draft")}>{dealBtn(d) || `Draft email to ${to.split(" ")[0]}`}</button></>}
         </motion.div>}
       </div>
       {/* the numbers a deal review asks for */}
