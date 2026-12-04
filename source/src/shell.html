@@ -9282,5 +9282,10 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 
 .fm-ask blockquote span { transition: color .2s; } .fm-ask blockquote span.is-dim { color: rgba(9,53,85,.32); }
 .fm-ask-play { display: inline-flex; align-items: center; gap: 8px; height: 32px; margin-top: 10px; padding: 0 12px 0 10px; border: 0; border-radius: 6px; background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; font: inherit; font-size: 14px; font-weight: 500; color: var(--navy); cursor: pointer; font-variant-numeric: tabular-nums; }
+
+/* a file that takes over the page: it sits exactly on the main panel (the sidebar stays), as a page you went into */
+.fm.is-page { box-shadow: none; z-index: 40; }
+.fm.is-page .fm-ok { left: 32px; right: 32px; bottom: 28px; } /* on the content's own left edge (the panel's 32px) */
+.fm.is-page .fm-ok-go { flex: 0 1 360px; }
 </style>
 <div id="root"></div>
