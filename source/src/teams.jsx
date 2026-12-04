@@ -61,7 +61,9 @@ function SalesDeck() {
               <span className="tm-chg-w"><b>Slide {c.i + 1} · {c.t}</b><span>{c.what}</span></span></HRow></li>)}</ul>
           </motion.div>
           <motion.div className="tm-blk" {...IN(2)}>
+            {/* at a team this size it's a count first (sample: 26 sellers), then the few where it matters this week */}
             <h3>Who’s on v14</h3>
+            <p className="tm-adopt"><b>{told ? 26 : 19} of 26 sellers</b><span>{told ? "Everyone’s been told. North will say who opens it" : "7 haven’t opened it. These three matter this week"}</span></p>
             <ul className="tm-who">{SELLERS.map((s) => <li key={s.k}><HRow onClick={() => ask(`About ${nm(s.k)} and v14 of the deck: `)}><Face k={s.k} size={28} />
               <span className="tm-who-w"><b>{nm(s.k)}</b><span>{s.run ? <LetterLight text={s.means} /> : s.means}</span></span>
               <em className={!s.seen && !told ? "is-not" : ""}>{s.seen || (told ? "Told just now" : "Not seen yet")}</em></HRow></li>)}</ul>
@@ -154,47 +156,91 @@ export function PlayPage({ p }) {
   );
 }
 
-// ================================================================== Marketing: what's going out
-// the chat's trend plot, as a calendar: one spike a day from mid-November (lavender, low: nothing goes out), a launch day at full
-// height running lavender → purple → ink, grained. The flag is the cursor, as in chat: at rest it sits coral on what's next; it
-// follows the pointer navy to read any day, snapping to a launch near it, and leaves a coral stub where it rested. Click a launch
-// to open it
-const LAUNCH = [
-  { d: 4, k: "saastr", t: "SaaStr talk", who: "Lisa" },
-  { d: 9, k: "workshop", t: "Brokerage leaders workshop", who: "Lisa" },
-  { d: 60, k: "webdeck", t: "Q1 webinar", who: "Paul", sample: true },
-];
-const DAY0 = new Date(2026, 10, 15), dlab = (d) => { const x = new Date(DAY0); x.setDate(x.getDate() + d); return x.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
-const TODAY = 18; // Dec 3, where the prototype's week sits
+// ================================================================== a quarter, stacked (Going out, Renewals)
+// the chat's chart material at a company's real volume: one column per day (or week) of the quarter, each thing in it a tick
+// stacked on the last, solid in its kind's colour, grained. A legend under it in the ring card's form (dot, count, kind); hover a
+// kind and the others step back. The flag is the cursor, as in chat: at rest it sits coral on today; it follows the pointer navy to
+// read any column and clicks through. Everything before today is what happened; after it, what's planned
 const FT = { type: "spring", stiffness: 520, damping: 44 }, NAVY = "#093555", CORAL = "#ff725c";
 let _cv; const textW = (t) => { _cv = _cv || document.createElement("canvas").getContext("2d"); _cv.font = `500 12px ${getComputedStyle(document.body).fontFamily}`; return _cv.measureText(t).width; };
 function useW(ref) { const [w, setW] = useState(900); useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.getBoundingClientRect().width))); ro.observe(el); setW(Math.round(el.getBoundingClientRect().width)); return () => ro.disconnect(); }, []); return w; }
+const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+function Stacks({ cols, kinds, today, flagOf, onPick, axis, H = 170 }) {
+  const box = useRef(null), W = useW(box), n = cols.length, pitch = W / n, bw = Math.max(3, Math.min(18, pitch * 0.62)), FLAG = 22;
+  const most = Math.max(...cols.map((c) => Object.values(c.parts).reduce((x, y) => x + y, 0))), tick = Math.min(14, (H - FLAG - 12) / Math.max(1, most));
+  const [hov, setHov] = useState(null), [kh, setKh] = useState(null), at = hov ?? today, reading = hov != null && hov !== today, xOf = (i) => i * pitch + pitch / 2;
+  const [lab, act] = flagOf(cols[at], at), fw = Math.ceil(textW(lab) + (act ? textW(act) + 10 : 0) + 15), ax = xOf(at), side = ax + fw > W ? -fw : 0, col = reading ? NAVY : CORAL;
+  const totals = kinds.map((k) => cols.reduce((a, c) => a + (c.parts[k.k] || 0), 0));
+  const move = (e) => { const r = box.current.getBoundingClientRect(); setHov(Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / pitch)))); };
+  return (<>
+    <div className="tm-plot" ref={box} style={{ cursor: hov != null ? "pointer" : "default" }} onPointerMove={move} onPointerLeave={() => setHov(null)} onClick={(e) => hov != null && onPick(cols[hov], hov, e)}>
+      <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="By day">
+        <g filter="url(#grain)">{cols.map((c, i) => { let y = H; const out = [];
+          kinds.forEach((k) => { for (let j = 0; j < (c.parts[k.k] || 0); j++) { y -= tick; out.push(<rect key={`${k.k}${j}`} x={xOf(i) - bw / 2} y={y + 1} width={bw} height={tick - 1.5} rx="1" fill={k.col} opacity={(kh && kh !== k.k ? 0.18 : 1) * (hov == null || hov === i ? 1 : 0.4) * (i > today ? 0.7 : 1)} />); } });
+          if (!out.length) out.push(<rect key="z" x={xOf(i) - bw / 2} y={H - 2} width={bw} height="2" rx="1" fill="#e2e2e2" />);
+          // a column's ticks, bottom up in the legend's order
+          return <g key={i} style={{ transition: "opacity .15s" }}>{out}</g>; })}</g>
+        <motion.g initial={false} animate={{ opacity: reading ? 1 : 0 }} transition={{ duration: 0.16 }}><rect x={xOf(today) - 0.5} y="0" width="1" height={H} fill={CORAL} opacity=".45" /><rect x={xOf(today) - 3} y="0" width="6" height="6" fill={CORAL} /></motion.g>
+        <motion.g initial={false} animate={{ x: ax }} transition={FT} style={{ pointerEvents: "none" }}>
+          <rect x="-0.5" y={FLAG} width="1" height={H - FLAG} fill={col} opacity=".5" style={{ transition: "fill .18s" }} />
+          <motion.g initial={false} animate={{ x: side }} transition={FT}>
+            <motion.rect y="0" height={FLAG} initial={false} animate={{ width: fw }} transition={FT} fill={col} style={{ transition: "fill .18s" }} />
+            <text x="7.5" y="15" fontSize="12" fontWeight="500" fill="#fefbf9">{lab}{act && <tspan dx="10" fillOpacity=".62">{act}</tspan>}</text></motion.g></motion.g>
+      </svg>
+      <div className="tm-axis">{axis.map(([i, t]) => <span key={i} style={{ left: xOf(i) - bw / 2 }}>{t}</span>)}</div>
+    </div>
+    <ul className="cc-legend tm-legend" onPointerLeave={() => setKh(null)}>{kinds.map((k, i) => <li key={k.k} className={kh && kh !== k.k ? "is-dim" : ""} onPointerEnter={() => setKh(k.k)}><i className="grain" style={{ background: k.col }} /><b>{totals[i]}</b><u /><span>{k.l}</span></li>)}</ul>
+  </>);
+}
+
+// ================================================================== Marketing: what's going out this quarter
+// Q4 by day: emails, content, events and webinars, product launches. Sample volume for a marketing team at this size (the
+// Tuesday and Thursday sends plus nurture tracks, content every weekday, a webinar or event most weeks; quiet over Thanksgiving
+// and the last weeks of December). The named ones
+// are the real files and open; any other day asks North what went out
+const Q0 = new Date(2026, 9, 1), QDAYS = 92, Q_TODAY = 27, qd = (i) => { const x = new Date(Q0); x.setDate(x.getDate() + i); return x; };
+const qlab = (i) => qd(i).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const KINDS_OUT = [{ k: "mail", l: "Campaign emails", col: C.purple }, { k: "content", l: "Content", col: C.teal }, { k: "event", l: "Events and webinars", col: CORAL }, { k: "launch", l: "Product launches", col: NAVY }];
+const NAMED = { 49: { k: "saastr", t: "SaaStr talk", kind: "event" }, 54: { k: "workshop", t: "Brokerage leaders workshop", kind: "event" }, 69: { t: "Portal 2.0", kind: "launch" }, 42: { k: "brightvid", t: "Brightwater customer story", kind: "content" } };
+const OUT = Array.from({ length: QDAYS }, (_, i) => { const d = qd(i), w = d.getDay(), m = d.getMonth(), day = d.getDate(), parts = {};
+  const quiet = (m === 10 && day >= 26 && day <= 27) || (m === 11 && day >= 22);
+  if (w !== 0 && w !== 6 && !quiet) {
+    parts.mail = (w === 2 || w === 4 ? 2 : 0) + Math.round(rnd(i) * 2); // the Tuesday and Thursday sends, plus the nurture tracks
+    parts.content = 1 + Math.round(rnd(i + 3) * 1.6); // posts, guides, case studies most weekdays
+    if (w === 4 || (w === 2 && rnd(i + 7) > 0.6)) parts.event = 1; // a webinar or event most weeks, sometimes two
+    if (rnd(i + 21) > 0.94) parts.launch = 1; }
+  const nm = NAMED[i]; if (nm) parts[nm.kind] = (parts[nm.kind] || 0) + 1;
+  return { i, parts, named: nm || null }; });
 function Launches() {
-  const box = useRef(null), W = useW(box), n = 92, H = 140, FLAG = 22, pitch = W / n, bw = Math.max(1.2, Math.min(3.4, pitch * 0.36)), top = H - FLAG - 6;
-  const [hov, setHov] = useState(null), xOf = (i) => i * pitch + pitch / 2;
-  const next = LAUNCH.findIndex((l) => l.d >= TODAY), markI = LAUNCH[next].d, at = hov ?? markI, reading = hov != null && hov !== markI;
-  const ln = LAUNCH.find((l) => l.d === at), lab = ln ? `${dlab(at)} · ${ln.t}${ln.sample ? " (sample)" : ""} · ${ln.who}` : dlab(at), act = ln ? "Open ›" : "";
-  const fw = Math.ceil(textW(lab) + (act ? textW(act) + 10 : 0) + 15), ax = xOf(at), side = ax + fw > W ? -fw : 0, col = reading ? NAVY : CORAL;
-  const move = (e) => { const r = box.current.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.floor((e.clientX - r.left) / pitch))), near = LAUNCH.find((l) => Math.abs(l.d - i) <= 2); setHov(near ? near.d : i); };
-  const click = (e) => { const l = LAUNCH.find((x) => x.d === hov); if (l) showFile(l.k, e.currentTarget, { page: true }); };
+  const total = OUT.reduce((a, c) => a + Object.values(c.parts).reduce((x, y) => x + y, 0), 0);
+  const flagOf = (c, i) => { const k = Object.values(c.parts).reduce((x, y) => x + y, 0), when = i === Q_TODAY ? "Today" : qlab(i);
+    return [c.named ? `${when} · ${c.named.t}${k > 1 ? ` and ${k - 1} more` : ""}` : `${when} · ${k ? `${k} ${i < Q_TODAY ? "went" : "going"} out` : "Nothing out"}`, c.named && c.named.k ? "Open ›" : k ? "Ask ›" : ""]; };
+  const pick = (c, i, e) => (c.named && c.named.k ? showFile(c.named.k, e.currentTarget, { page: true }) : ask(`What ${i < Q_TODAY ? "went" : "goes"} out on ${qlab(i)}? `));
   return (
     <section className="dh-s tm-out">
-      <h2 className="dh-sec">Going out<em>{LAUNCH.length}</em></h2>
-      <div className="tm-plot" ref={box} style={{ height: H, cursor: ln && hov != null ? "pointer" : "default" }} onPointerMove={move} onPointerLeave={() => setHov(null)} onClick={click}>
-        <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label="What goes out, by day">
-          <defs><linearGradient id="tm-spk" gradientUnits="userSpaceOnUse" x1="0" y1={H} x2="0" y2={H - top}><stop offset="0" stopColor="#d3c8f3" /><stop offset=".55" stopColor="#7a5cd0" /><stop offset="1" stopColor="#3b2a86" /></linearGradient></defs>
-          <g filter="url(#grain)">{Array.from({ length: n }, (_, i) => { const on = LAUNCH.some((l) => l.d === i), h = on ? top : top * 0.16;
-            return <rect key={i} x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} fill={hov === i ? NAVY : "url(#tm-spk)"} opacity={hov == null || hov === i ? 1 : 0.4} style={{ transition: "opacity .15s" }} />; })}</g>
-          <rect x="0" y={H - 0.5} width={W} height="0.5" fill="#e2e2e2" />
-          <motion.g initial={false} animate={{ opacity: reading ? 1 : 0 }} transition={{ duration: 0.16 }}><rect x={xOf(markI) - 0.5} y="0" width="1" height={H} fill={CORAL} opacity=".45" /><rect x={xOf(markI) - 3} y="0" width="6" height="6" fill={CORAL} /></motion.g>
-          <motion.g initial={false} animate={{ x: ax }} transition={FT} style={{ pointerEvents: "none" }}>
-            <rect x="-0.5" y="0" width="1" height={H} fill={col} style={{ transition: "fill .18s" }} />
-            <motion.g initial={false} animate={{ x: side }} transition={FT}>
-              <motion.rect y="0" height={FLAG} initial={false} animate={{ width: fw }} transition={FT} fill={col} style={{ transition: "fill .18s" }} />
-              <text x="7.5" y="15" fontSize="12" fontWeight="500" fill="#fefbf9">{lab}{act && <tspan dx="10" fillOpacity=".62">{act}</tspan>}</text></motion.g></motion.g>
-        </svg>
-        <div className="tm-axis">{[0, 16, 47, 78].map((d) => <span key={d} style={{ left: xOf(d) }}>{dlab(d).split(" ")[0]}</span>)}</div>
-      </div>
+      <h2 className="dh-sec">Going out this quarter<em>{total}</em></h2>
+      <Stacks cols={OUT} kinds={KINDS_OUT} today={Q_TODAY} flagOf={flagOf} onPick={pick} axis={[[0, "Oct"], [31, "Nov"], [61, "Dec"]]} />
+      <p className="tm-under">Sample volume. Named launches open the file.</p>
+    </section>
+  );
+}
+
+// ================================================================== Customer Value: renewals this quarter, by week
+// Q4's renewals by week, each one a tick in its health's colour (healthy teal, watch purple, at risk coral). About 1,400 customers
+// on annual terms is about 27 renewals a week; sample spread. Brightline's 30 seats sit in the week of Nov 10, at risk
+const KINDS_REN = [{ k: "ok", l: "Healthy", col: C.teal }, { k: "watch", l: "Watch", col: C.purple }, { k: "risk", l: "At risk", col: CORAL }];
+const WEEKS = Array.from({ length: 13 }, (_, w) => { const n = 22 + Math.round(rnd(w + 40) * 10), risk = 1 + Math.round(rnd(w + 50) * 3) + (w === 6 ? 2 : 0), watch = 3 + Math.round(rnd(w + 60) * 4);
+  return { i: w, parts: { ok: n - risk - watch, watch, risk }, named: w === 6 ? { k: "retplan", t: "Brightline, 30 seats" } : null }; });
+const wlab = (w) => qd(w * 7).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+function Renewals() {
+  const total = WEEKS.reduce((a, c) => a + c.parts.ok + c.parts.watch + c.parts.risk, 0);
+  const flagOf = (c, w) => { const k = c.parts.ok + c.parts.watch + c.parts.risk; return [`Week of ${wlab(w)} · ${k} renewals · ${c.parts.risk} at risk${c.named ? ` · ${c.named.t}` : ""}`, c.named ? "Open ›" : "Ask ›"]; };
+  const pick = (c, w, e) => (c.named ? showFile(c.named.k, e.currentTarget, { page: true }) : ask(`Which renewals in the week of ${wlab(w)} are at risk, and who has them? `));
+  return (
+    <section className="dh-s tm-out">
+      <h2 className="dh-sec">Renewals this quarter<em>{total}</em></h2>
+      <Stacks cols={WEEKS} kinds={KINDS_REN} today={3} flagOf={flagOf} onPick={pick} axis={[[0, "Oct"], [4, "Nov"], [9, "Dec"]]} H={200} />
+      <p className="tm-under">Sample spread. At-risk ARR is the tile above.</p>
     </section>
   );
 }
@@ -204,11 +250,11 @@ function Launches() {
 // count at the right. Hover a step and the rest step back and the line under names who's in it and how long they've sat there;
 // click asks North about that step. Getting from Felix set up to ten handoffs is where they pile up: that's the 20.9-day number
 const STEPS = [
-  { l: "Kicked off", n: 6, who: ["Harbor & Pine Realty", "Redwood Collective"], days: 2 },
-  { l: "HubSpot connected", n: 5, who: ["Lakeshore Home Partners", "Pinecrest Brokers"], days: 3 },
-  { l: "Felix set up", n: 9, who: ["Brightwater Realty", "Northshore Living"], days: 4 },
-  { l: "First listings on Portal", n: 7, who: ["Summit Ridge Group", "Copperline Realty"], days: 5 },
-  { l: "Getting to 10 handoffs", n: 14, who: ["Bayview Partners", "Meridian Home Team"], days: 12 },
+  { l: "Kicked off", n: 14, who: ["Harbor & Pine Realty", "Redwood Collective"], days: 2 },
+  { l: "HubSpot connected", n: 12, who: ["Lakeshore Home Partners", "Pinecrest Brokers"], days: 3 },
+  { l: "Felix set up", n: 19, who: ["Brightwater Realty", "Northshore Living"], days: 4 },
+  { l: "First listings on Portal", n: 16, who: ["Summit Ridge Group", "Copperline Realty"], days: 5 },
+  { l: "Getting to 10 handoffs", n: 31, who: ["Bayview Partners", "Meridian Home Team"], days: 12 },
 ];
 const tickCols = (r) => Array.from({ length: 14 }, (_, i) => { const t = 0.35 + 0.65 * (r / (STEPS.length - 1)) * 0.7 + (i / 13) * 0.2, a = [211, 200, 243], b = [109, 79, 194]; return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * Math.min(1, t))).join(",")})`; });
 function FirstWeeks() {
@@ -240,8 +286,6 @@ function Rows({ title, rows }) {
 }
 const RENEW = [
   { t: "Brightline · 30 seats", who: "jordan", line: "An annual term before the Nov 14 renewal. 20% off needs your OK", st: "Nov 14", hot: true, k: "retplan" },
-  { t: "The 4 accounts nobody owned", who: "jordan", line: "Jordan’s team has them now", st: "Owned", ask: "About the 4 accounts nobody owned: " },
-  { t: "Every renewal call starts with Felix usage", who: "jordan", line: "The play for the rest of Q4, from the retention plan", st: "Q4", k: "retplan" },
 ];
 const SOURCES = [
   { t: "HubSpot", who: "dustin", line: "New-logo work is waiting on the sync Dustin’s building", st: "Waiting", hot: true, ask: "Where is the HubSpot sync? " },
@@ -258,7 +302,7 @@ export function TeamOwn({ dept }) {
   if (dept === "Sales") return <><SalesDeck /><Practice /></>;
   if (dept === "Marketing") return <Launches />;
   if (dept === "Onboarding") return <FirstWeeks />;
-  if (dept === "Customer Value") return <Rows title="Renewals" rows={RENEW} />;
+  if (dept === "Customer Value") return <><Renewals /><Rows title="Needs you" rows={RENEW} /></>;
   if (dept === "RevOps") return <Rows title="What North runs on" rows={SOURCES} />;
   if (dept === "Product & Eng") return <Rows title="Other teams are waiting on" rows={SHIP} />;
   return null;

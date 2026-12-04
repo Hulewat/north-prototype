@@ -108,3 +108,5 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **No breadcrumbs or chat bar on pages you reach from the sidebar.** K brings North up anywhere, a file page included; no "Ask North about this" links.
 - **Think at the customer's scale.** Two hand-picked accounts is a demo, not a view. A team section shows the whole of what that team runs (every customer onboarding, by step), not a few rows.
 - **Asking from a page keeps the page in view.** K's answer docks beside a file page and the page makes room (it starts where the dock ends); it never opens full screen over the file or docks on top of it.
+- **No gradients in charts.** Solid colours by kind (purple, teal, coral, navy), grained. Different kinds are different colours, never one colour running lighter to darker.
+- **Real volume.** A quarter at a company this size is hundreds of things (≈200 marketing pieces, ≈340 renewals, ≈90 customers onboarding), not three. Show the volume as a chart, then the few that need you. Counts that aren't real data say "Sample".
