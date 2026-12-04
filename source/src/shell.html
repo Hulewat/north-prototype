@@ -2193,6 +2193,9 @@ button.gc-go:disabled { opacity: .35; }
 /* the note can sit over any action: anchored by its left edge, caret under the icon it's about */
 .ob-tip.is-left { right: auto; transform-origin: var(--cx, 20px) 100%; }
 .ob-tip.is-left::after { right: auto; left: calc(var(--cx, 20px) - 5px); }
+/* an action's tip, the icons being on the right: it hangs from the right edge, its point over the icon */
+.ob-tip.is-at { transform-origin: calc(100% - var(--rx, 20px)) 100%; }
+.ob-tip.is-at::after { right: calc(var(--rx, 20px) - 5px); }
 
 /* ---- Watching: the bell in the chat's header, with what's on; the list opens under it */
 .wl-wrap { position: relative; display: flex; }

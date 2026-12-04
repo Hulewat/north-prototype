@@ -1316,7 +1316,7 @@ function HudCard({ m, M, wide, isFull, onFull, onAct }) {
 }
 function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, isFull, onFull, watching, onWatch, wide, onBeside, reserve, onContinue, onSummarize, gcOn, hintWatch, hintGc, onHintOff, after, inWork = false }) {
   const actsRef = useRef(null); const [gcX, setGcX] = useState(null);
-  useLayoutEffect(() => { if (!hintGc) return; const b = actsRef.current && actsRef.current.querySelector(".ch-gc"); if (b) setGcX(b.offsetLeft + b.offsetWidth / 2); }, [hintGc]);
+  useLayoutEffect(() => { if (!hintGc) return; const b = actsRef.current && actsRef.current.querySelector(".ch-gc"); if (b) setGcX(actsRef.current.clientWidth - (b.offsetLeft + b.offsetWidth / 2)); }, [hintGc]); // from the right: the icons sit on the right
   const cardRef = useRef(null);
   const live = useRef(m.fresh && !m.finished).current; // fixed at mount: an answer already read doesn't replay when the chat comes back, a new one always draws
   const [phase, setPhase] = useState(live ? "think" : "done");
@@ -1446,7 +1446,7 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
               )}
               <AnimatePresence>
                 {hintGc && onContinue && !gcOn && gcX != null && (
-                  <motion.div key="gtip" className="ob-tip is-left" role="note" style={{ left: 0, maxWidth: "calc(100% + 4px)", "--cx": `${gcX}px` }}
+                  <motion.div key="gtip" className="ob-tip is-at" role="note" style={{ "--rx": `${gcX + 4}px` }}
                     initial={{ opacity: 0, y: 6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, scale: 0.98, transition: { duration: 0.14 } }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
                     <span><b>Share in Google Chat</b>Send one answer, a chart or a whole topic to a channel or a DM. North drafts the message.</span>
                     <button className="ob-tip-x" aria-label="Dismiss" onClick={onHintOff}><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
@@ -3360,6 +3360,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   }, [pick]);
 
   // first run, the lead move: rest on a chart and it glows faintly, with "hold ⌥" at the cursor. Hold it and the same glass lights up.
+  const rests = useRef(0);
   const nudgeOk = M.chat.obOn && !ob.learned.includes("alt") && !ob.learned.includes("btn") && !pick && state !== "full" && state !== "bar" && !full;
   useEffect(() => {
     if (!nudgeOk) { if (nudgeRef.current) lastNudge.current = Date.now(); setNudge(null); return; }
@@ -3368,11 +3369,14 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const move = (e) => {
       ptr.current = [e.clientX, e.clientY];
       // the "hold ⌥" hint is for charts: never over the calendar, its meetings or the small month
-      const c = e.target.closest && !e.target.closest(".chat-shell, .chat-pill, .sel-ask, [class*='dialkit'], .mg-calc, .mg-mini, .mg-left") ? e.target.closest(PICK) : null;
+      // nothing under an open page counts (while a page opens, the pointer can still reach the row under it)
+      const pg = document.querySelector(".fm"), under = pg && !(e.target.closest && e.target.closest(".fm"));
+      const c = !under && e.target.closest && !e.target.closest(".chat-shell, .chat-pill, .sel-ask, [class*='dialkit'], .mg-calc, .mg-mini, .mg-left") ? e.target.closest(PICK) : null;
       if (c !== card) {
         off(); card = c;
         if (c && Date.now() - lastNudge.current > M.chat.obGap * 1000) t = setTimeout(() => {
           if (card !== c || !mayHint("alt")) return;
+          if (++rests.current < 3) return; // the first two things you stop on are yours; the hint waits for the third
           const tg = readTarget(c, true); shownHint("alt");
           setNudge({ id: aimId(c), el: c, x: ptr.current[0], y: ptr.current[1], title: tg ? `${tg.title}${tg.big ? ` · ${tg.big}` : ""}` : "" });
         }, M.chat.obDwell);

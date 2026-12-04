@@ -165,3 +165,5 @@ Add it here as a question, in his words, under the group it belongs to. A correc
   team page's faces dropdown. North's read sits right under the name (18px, as on a team page). Buttons name who it's for, still
   short ("Draft email to Ray"). Group with space and pairs (what North sees | next steps; their side | ours), not one long column.
 - **No made-up components.** A progress or stage bar we don't have elsewhere is out; say the stage as a number ("Proposal · 1 of 4").
+- **Tips point at what they're about.** When a control moves, its tip moves with it (the Google Chat tip hangs from the right,
+  its point over the icon). The K hint never comes on the first thing you rest on (the third), and never from what's under an open page.
