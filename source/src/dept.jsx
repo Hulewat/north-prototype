@@ -238,6 +238,18 @@ function DeptHere({ D, rows }) {
 const ini = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 // one mark for anyone on a team, always in the same round box: a photo, an agent's face, or initials. Same size on every team page
 const Av20 = ({ k, n, size = 20 }) => <span className="tf-av" style={{ width: size, height: size, fontSize: Math.round(size * 0.32) }}>{AGENTS[k] ? <AgentMark id={k} size={size} /> : PHOTOS[k] ? <span className="dh-ph" style={{ width: size, height: size, backgroundImage: `url(${PHOTOS[k]})` }} /> : ini(n)}</span>;
+export function PeopleFaces({ people, topic }) {
+  if (!people || !people.length) return null;
+  const everyone = people.map((p) => ({ ...p, n: p.n || nmOf(p.k) }));
+  const rank = (p) => (PHOTOS[p.k] ? 0 : AGENTS[p.k] ? 1 : 2), front = [...everyone].sort((a, b) => rank(a) - rank(b)).slice(0, 3);
+  const chat = (close, name) => { close(); dispatchEvent(new CustomEvent("north:compose", { detail: { text: `@${name.split(" ")[0]} `, topic, mode: "float" } })); };
+  return (
+    <div className="mg-rc-acts tf-dd">
+      <Dd cls=" is-who" right label={<span className="mg-faces tf-faces" aria-label={`${everyone.length} on ${topic}`}>{front.map((p, i) => <span key={p.k} style={{ zIndex: 10 - i }}><Av20 k={p.k} n={p.n} size={28} /></span>)}</span>}
+        menu={(close) => everyone.map((p) => <button key={p.k} type="button" onClick={() => chat(close, p.n)} title={`Chat with ${p.n}, ${p.role}`}><Av20 k={p.k} n={p.n} />{p.n}<small className="tf-role">{p.role}</small></button>)} />
+    </div>
+  );
+}
 function TeamFaces({ D, rows, dept }) {
   useTick(1500);
   const R = ROSTER[dept] || { leads: (D.people || []).map((k) => [k, ""]), rest: [] };

@@ -161,3 +161,7 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **One action row under an answer**: its one button on the left (the card's own move folds into it), the agent's face and the
   icons on the right, all on one centre line. No tray text repeating the button.
 - **The answer's button is the chart's button** (.cc-btn, 38px, short words: "Draft the note"); the longer ask shows in the thread.
+- **A thing's page says whose it is and who's on it**: the eyebrow names the owner ("Sales · Sam's deal"), the header carries the
+  team page's faces dropdown. North's read sits right under the name (18px, as on a team page). Buttons name who it's for, still
+  short ("Draft email to Ray"). Group with space and pairs (what North sees | next steps; their side | ours), not one long column.
+- **No made-up components.** A progress or stage bar we don't have elsewhere is out; say the stage as a number ("Proposal · 1 of 4").

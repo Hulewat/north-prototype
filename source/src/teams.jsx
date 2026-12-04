@@ -9,6 +9,8 @@ import { C } from "./lib.js";
 import { showFile, showView, Preview, SlideThumb, FILE_OF, FileCard } from "./files.jsx";
 import { ROOMS, DealChart, Track, nameOf as roomName, TODAY } from "./account.jsx";
 import { ROSTER } from "./team-roster.js";
+import { getWho } from "./seat.js";
+import { PeopleFaces } from "./dept.jsx";
 import { DEALS, STAGES, THREATS, OCT, GOAL } from "./deals.js";
 import { NorthLogo } from "./marks.jsx";
 import { AgentMark, AGENTS, RowHover } from "./agents.jsx";
@@ -321,7 +323,8 @@ const DEAL_MOVE = {
   sponsor: (d) => [`Draft the note asking ${d.n.split(" ")[0]} who owns it now`, `Here’s a note for Sam to send ${d.n}’s office:\n\n“Hi, we were getting Fello ready for your ${d.agents} agents with your team lead before they left on Oct 21. Who’s the right person to pick it up? Everything is set, and we can walk them through it in 20 minutes.”`],
   procure: (d) => [`Draft the vendor packet note to ${d.champ[0]}`, `Here’s a note for Sam to send ${d.champ[0].split(" ")[0]}:\n\n“${d.champ[0].split(" ")[0]}, to get ${d.n} through procurement before ${d.close}, here’s our vendor packet: W-9, certificate of insurance, security answers and the order form for ${d.agents} agents. If your team uses its own forms, send them over and we’ll fill them in.”`],
 };
-const DEAL_SHORT = { quiet: "Draft the follow-up", signoff: "Draft the CEO brief", security: "Draft the note", sponsor: "Draft the note", procure: "Draft the note" };
+const DEAL_SHORT = { quiet: "Draft follow-up to {c}", signoff: "Draft brief for {c}", security: "Draft email to {c}", sponsor: "Draft email to {co}", procure: "Draft email to {c}" };
+export const dealBtn = (d) => d.threats[0] ? DEAL_SHORT[d.threats[0].k].replace("{c}", d.champ[0].split(" ")[0]).replace("{co}", d.n.split(" ")[0]) : null;
 const RENEW_MOVE = (t, sub, owner, why) => { const when = (sub.match(/Renews ([A-Z][a-z]{2} \d+)/) || [])[1] || "your renewal", f = owner.split(" ")[0];
   const body = {
     "Seats dropping": `Ahead of your renewal on ${when}, I noticed fewer of your agents are signing in than over the summer. Could we take 20 minutes to see who’s stopped and why, before you decide on seats?`,
@@ -329,7 +332,7 @@ const RENEW_MOVE = (t, sub, owner, why) => { const when = (sub.match(/Renews ([A
     "Champion left": `Now that your Fello lead has moved on, who should I work with ahead of your renewal on ${when}? I’d like to make sure they have everything they need before then.`,
     "Price pushback": `Thanks for being straight about price. Ahead of ${when}, I’d like to look at seats together: we can renew for the agents actually using it, so you’re only paying for what your team uses. Do you have 20 minutes this week?`,
   }[why];
-  return body ? ["Draft the note", `Here’s a note for ${f} to send ${t}:\n\n“${body}”`, "calvin", `saving ${t.split(" ")[0]}’s renewal`, `Draft ${f}’s note to ${t}`] : null; };
+  return body ? [`Draft email to ${t.split(" ")[0]}`, `Here’s a note for ${f} to send ${t}:\n\n“${body}”`, "calvin", `saving ${t.split(" ")[0]}’s renewal`, `Draft ${f}’s note to ${t}`] : null; };
 function rowsView(title, rows) {
   return { id: `all-${title}`, t: title, kind: `All ${rows.length}`,
     list: { title: `All ${rows.length}`, cols: [], rows: rows.map((r) => [r.t, r.line, whoName(r.who), r.st || "", "", !!r.hot, r.k, r.who]) } };
@@ -450,8 +453,8 @@ export function Decide({ dept }) { const rows = DECIDE[dept]; if (!rows || !rows
 // ---- Sales' breakdown: the late-stage deals, biggest first, each with what's in its way (prototype sample deals)
 function Deals() {
   const ds = [...DEALS].sort((a, b) => b.arr - a.arr), total = OCT.reduce((a, d) => a + d.arr, 0);
-  const rows = ds.map((d) => ({ view: { id: `deal-${d.id}`, t: d.n, kind: `Deal · ${STAGES[d.stage]}`, room: d.id }, t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam", line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0], ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): ` ,
-    f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.`, m: d.threats[0] ? (([q, dr]) => [DEAL_SHORT[d.threats[0].k], dr, THREATS[d.threats[0].k].by[0], `getting ${d.n.split(" ")[0]} unstuck`, q])(DEAL_MOVE[d.threats[0].k](d)) : null }));
+  const rows = ds.map((d) => ({ view: { id: `deal-${d.id}`, t: d.n, eye: `Sales · ${getWho() === "sam" ? "Your" : "Sam’s"} deal`, room: d.id, head: <PeopleFaces topic={d.n} people={ROOMS[d.id].team.map((m) => ({ k: m.k, role: m.role }))} /> }, t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam", line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0], ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): ` ,
+    f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.`, m: d.threats[0] ? (([q, dr]) => [dealBtn(d), dr, THREATS[d.threats[0].k].by[0], `getting ${d.n.split(" ")[0]} unstuck`, q])(DEAL_MOVE[d.threats[0].k](d)) : null }));
   return <Rows title={`Late-stage deals · $${ds.reduce((a, d) => a + d.arr, 0)}K, $${total}K of it closing in October`} rows={rows} />;
 }
 
@@ -561,47 +564,56 @@ const hiOf = (cols) => { const m = Math.max(...cols.map((c) => c.parts.reduce((a
 // do it), the one move as the button, the numbers, where it is in the pipeline, its odds by day, what North sees, the steps to
 // signed, their side, ours, and what's happened. SAMPLE deals (deals.js), detail written to match each one's fields
 const dDay = (t) => { const n = +String(t).replace(/\D+/g, ""); return /Nov/.test(t) ? 31 + n : n; };
+const dAsk = (t, f) => ({ "data-ask": t, "data-ask-f": f });
+function Sec({ title, i, children }) { return <motion.section className="dh-s dp-sec" {...IN2(i)}><h2 className="dh-sec">{title}</h2>{children}</motion.section>; }
+function Row({ face, t, sub, right, hot, f }) { return <li {...(f ? dAsk(t, f) : {})}><div className="tm-hr is-static">{face}<span className="tm-rw"><b>{t}</b>{sub && <span>{sub}</span>}</span>{right && <em className={hot ? "is-hot" : ""}>{right}</em>}</div></li>; }
 function DealPage({ room }) {
   const d = room.deal, sc = room.score, left = dDay(d.close) - TODAY, inStage = room.at && room.at[d.stage] ? TODAY - dDay(room.at[d.stage]) : null;
+  const me = getWho() === "sam", owner = me ? "You" : "Sam";
   const [did, setDid] = useState(null), [txt, setTxt] = useState(room.note || ""), [pick, setPick] = useState(null);
   const live = room.path.filter((p) => p.st === "now" || p.st === "next"), mine = live.find((p) => p.who === "sam"), before = mine && room.path[room.path.indexOf(mine) - 1], waits = mine && mine.st === "next" && before && before.st === "now";
-  const by = (p) => (p.who ? roomName(p.who) : d.n.split(" ")[0]);
+  const by = (p) => (p.who === "sam" ? owner : p.who ? roomName(p.who) : d.n.split(" ")[0]);
   const up = sc.ahead.find((f) => f.k === "up"), upTo = up ? up.v[up.v.length - 1] : null;
   const when = left <= 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`;
-  const ask = (t, f) => ({ "data-ask": t, "data-ask-f": f });
+  const after = waits ? before.after || `once ${by(before)} ${before.done || "signs off"}` : "";
+  const to = d.champ[0].startsWith("(") ? `${d.n}’s office` : d.champ[0];
+  const ask = dAsk;
+  const ini = (n) => <span className="tm-ini" style={{ width: 28, height: 28 }}>{n.replace(/^Their /, "")[0].toUpperCase()}</span>;
   return (
     <div className="vp vp-deal">
-      <motion.p className="tm-read vp-read" {...IN2(0)} {...ask(`${d.n}, North’s read`, room.read)}><NorthLogo size={16} /><span>{room.read}</span></motion.p>
-      {/* the move that's yours, when there is one: drafted by the agent who'd write it, edited here, sent as you */}
-      {mine && room.note && <motion.div className="dp-move" {...IN2(1)}>
-        {did === "sent" || did === "queued" ? <p className="dp-done">{did === "sent" ? `Sent to ${d.champ[0].split(" ")[0]} from you` : `Goes to ${d.champ[0].split(" ")[0]} from you once ${by(before)} ${before.done || "signs off"}`}{upTo ? ` · heading for ${upTo} by ${d.close}` : ""}</p>
-        : did === "draft" ? <div className="ar-draft dp-draft"><div className="ar-draft-in">
-            <p className="ar-draft-h"><span>To {d.champ[0].startsWith("(") ? `${d.n}’s office` : d.champ[0]} · from you</span><em>Only you see this draft</em></p>
-            <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label="The note" />
-            <div className="ar-draft-a"><button type="button" className="cc-btn" onClick={() => setDid(waits ? "queued" : "sent")}>{waits ? `Send once ${by(before)} ${before.done || "signs off"}` : "Send"}</button>
-              <button type="button" className="tm-btn is-out" onClick={() => { setDid(null); setTxt(room.note); }}>Discard</button></div></div></div>
-        : <><button type="button" className="cc-btn" onClick={() => setDid("draft")}>{{ quiet: "Draft the follow-up", signoff: "Draft the CEO brief" }[d.threats[0] && d.threats[0].k] || "Draft the note"}</button>
-            <span className="dp-why">{room.by && <AgentMark id={room.by} size={18} />}{room.by ? (waits && before.who === room.by ? `${roomName(room.by)} drafts it and ${before.done || "finishes"}; you send it` : `${roomName(room.by)} drafts it, you send it${waits ? ` once ${by(before)} ${before.done || "signs off"}` : ""}`) : `You send it${waits ? ` once ${by(before)} ${before.done || "signs off"}` : ""}`}</span></>}
-      </motion.div>}
-      <motion.dl className="vp-stats" {...IN2(2)}>
-        {[["Worth", `$${d.arr}K a year`, `${d.agents} agents`], ["Likely to close", `${sc.now} of 100`, null], ["Weighted", `$${Math.round((d.arr * sc.now) / 100)}K`, "Worth × likely"], ["Signs by", d.close, when], ...(inStage != null ? [[`In ${STAGES[d.stage]}`, `${inStage} days`, null]] : [])]
-          .map(([l, x, u]) => <div key={l} {...ask(`${d.n}: ${l}`, `${d.n}, ${l.toLowerCase()}: ${x}${u ? ` (${u})` : ""}.`)}><dt>{l}</dt><dd className={x.length > 12 ? "is-text" : ""}>{x}</dd>{u && <small className="dp-u">{u}</small>}</div>)}
+      {/* North's call, right under the name (as on a team page), and the one move under it */}
+      <div className="dp-top">
+        <motion.p className="tm-read vp-read" {...IN2(0)} {...ask(`${d.n}, North’s read`, room.read)}><NorthLogo size={16} /><span>{room.read}</span></motion.p>
+        {mine && room.note && <motion.div className="dp-move" {...IN2(1)}>
+          {did === "sent" || did === "queued" ? <p className="dp-done">{did === "sent" ? `Sent to ${to.split(" ")[0]} from ${me ? "you" : "Sam"}` : `Goes to ${to.split(" ")[0]} from ${me ? "you" : "Sam"} ${after}`}{upTo ? ` · heading for ${upTo} by ${d.close}` : ""}</p>
+          : did === "draft" ? <div className="ar-draft dp-draft"><div className="ar-draft-in">
+              <p className="ar-draft-h"><span>To {to} · from {me ? "you" : "Sam"}</span><em>{me ? "Only you see this draft" : "Sam sees it before it goes"}</em></p>
+              <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Email to ${to}`} />
+              <div className="ar-draft-a"><button type="button" className="cc-btn" onClick={() => setDid(waits ? "queued" : "sent")}>{waits ? `Send ${after}` : "Send"}</button>
+                <button type="button" className="tm-btn is-out" onClick={() => { setDid(null); setTxt(room.note); }}>Discard</button></div></div></div>
+          : <><button type="button" className="cc-btn" onClick={() => setDid("draft")}>{dealBtn(d) || `Draft email to ${to.split(" ")[0]}`}</button>
+              <span className="dp-why">{room.by && <AgentMark id={room.by} size={18} />}{room.by ? `${roomName(room.by)} drafts it, ` : ""}{me ? "you send it" : "Sam sends it"}{after ? ` ${after}` : ""}</span></>}
+        </motion.div>}
+      </div>
+      {/* the numbers a deal review asks for */}
+      <motion.dl className="vp-stats dp-stats" {...IN2(2)}>
+        {[["Worth", `$${d.arr}K a year`, `${d.agents} agents`], ["Likely to close", `${sc.now} of 100`, sc.path.length > 1 ? (() => { const [t0, v0] = sc.path[sc.path.length - 2], dv = sc.now - v0; return dv === 0 ? `Same as ${t0}` : `${dv > 0 ? "Up" : "Down"} ${Math.abs(dv)} since ${t0}`; })() : null],
+          ["Weighted", `$${Math.round((d.arr * sc.now) / 100)}K`, "Worth × likely"], ["Stage", STAGES[d.stage], `${d.stage + 1} of ${STAGES.length}${inStage != null ? ` · ${inStage} days in it` : ""}`], ["Signs by", d.close, when]]
+          .map(([l, x, u]) => <div key={l} {...ask(`${d.n}: ${l}`, `${d.n}, ${l.toLowerCase()}: ${x}${u ? ` (${u})` : ""}.`)}><dt>{l}</dt><dd>{x}</dd>{u && <small className="dp-u">{u}</small>}</div>)}
       </motion.dl>
-      <motion.section className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">Pipeline · {STAGES[d.stage]}</h2><Track room={room} when={when} /></motion.section>
-      <motion.section className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec">Likely to close, by day · {sc.now} today</h2><DealChart room={room} pick={pick} setPick={setPick} lock={did === "queued" || did === "sent" ? "up" : null} /></motion.section>
-      {room.ins && <motion.section className="dh-s vp-sec" {...IN2(5)}><h2 className="dh-sec">What North sees</h2>
-        <ul className="dp-ins">{room.ins.map(([k, t]) => <li key={t} {...ask(t, `${d.n}: ${t}.`)}><i className={`grain is-${k}`} /><span>{t}</span></li>)}</ul></motion.section>}
-      <motion.section className="dh-s vp-sec" {...IN2(6)}><h2 className="dh-sec">Steps to signed · {room.path.length}</h2>
-        <ul className="tm-rows">{room.path.map((p, i) => <li key={i} {...ask(p.t, `${p.t}: ${by(p)}, ${p.st === "now" ? "now" : p.st === "next" ? "next" : "later"}${p.note ? `. ${p.note}` : ""}.`)}><div className="tm-hr is-static">
-          {p.who ? <Face k={p.who} size={28} /> : <span className="tm-ini" style={{ width: 28, height: 28 }}>{d.n[0]}</span>}<span className="tm-rw"><b>{p === mine ? `You: ${(p.t.charAt(0).toLowerCase() + p.t.slice(1)).replace(/^(send|find|get)s\b/, "$1")}` : p.t}</b><span>{by(p)}{p.note ? ` · ${p.note}` : ""}</span></span>
-          <em className={p.st === "now" ? "is-now" : ""}>{p.st === "now" ? "Now" : p.st === "next" ? "Next" : "Then"}</em></div></li>)}</ul></motion.section>
-      {room.buyers && <motion.section className="dh-s vp-sec" {...IN2(7)}><h2 className="dh-sec">Their side · {room.buyers.length}</h2>
-        <ul className="tm-rows">{room.buyers.map(([n, role, last]) => <li key={n} {...ask(n, `${n}, ${role}. ${last}.`)}><div className="tm-hr is-static"><span className="tm-ini" style={{ width: 28, height: 28 }}>{n.replace(/^Their /, "")[0].toUpperCase()}</span>
-          <span className="tm-rw"><b>{n}</b><span>{role}</span></span><em className={/^No /.test(last) ? "is-hot" : ""}>{last}</em></div></li>)}</ul></motion.section>}
-      <motion.section className="dh-s vp-sec" {...IN2(8)}><h2 className="dh-sec">Our side · {room.team.length}</h2>
-        <ul className="tm-rows">{room.team.map((m) => <li key={m.k}><div className="tm-hr is-static"><Face k={m.k} size={28} /><span className="tm-rw"><b>{roomName(m.k)}</b><span>{m.role}</span></span><em>{m.did}</em></div></li>)}</ul></motion.section>
-      {room.done.length > 0 && <motion.section className="dh-s vp-sec" {...IN2(9)}><h2 className="dh-sec">What’s happened · {room.done.length}</h2>
-        <ul className="tm-rows dp-log">{[...room.done].reverse().map(([at, t, who], i) => <li key={i}><div className="tm-hr is-static"><span className="dp-at">{at}</span><span className="tm-rw"><b>{t}</b></span>{who && !/^[A-Z]/.test(who) ? <Face k={who} size={24} /> : <em>{who || ""}</em>}</div></li>)}</ul></motion.section>}
+      <Sec title={`Likely to close, by day · ${sc.now} today`} i={3} k="odds"><DealChart room={room} pick={pick} setPick={setPick} lock={did === "queued" || did === "sent" ? "up" : null} /></Sec>
+      {/* what North sees beside what happens next; their side beside ours; then the history */}
+      <div className="dp-2">
+        {room.ins && <Sec title="What North sees" i={4} k="ins"><ul className="dp-ins">{room.ins.map(([k, t]) => <li key={t} {...ask(t, `${d.n}: ${t}.`)}><i className={`grain is-${k}`} /><span>{t}</span></li>)}</ul></Sec>}
+        <Sec title={`Next steps · ${room.path.length}`} i={5} k="steps"><ul className="tm-rows">{room.path.map((p, i) => <Row key={i} face={p.who ? <Face k={p.who} size={28} /> : ini(d.n)}
+          t={p === mine && me ? `You: ${(p.t.charAt(0).toLowerCase() + p.t.slice(1)).replace(/^(send|find|get)s\b/, "$1")}` : p.t} sub={`${by(p)}${p.note ? ` · ${p.note}` : ""}`} right={p.st === "now" ? "Now" : p.st === "next" ? "Next" : "Then"}
+          f={`${p.t}: ${by(p)}, ${p.st === "now" ? "now" : p.st === "next" ? "next" : "later"}${p.note ? `. ${p.note}` : ""}.`} />)}</ul></Sec>
+      </div>
+      <div className="dp-2">
+        {room.buyers && <Sec title={`Their side · ${room.buyers.length}`} i={6} k="them"><ul className="tm-rows">{room.buyers.map(([n, role, last]) => <Row key={n} face={ini(n)} t={n} sub={role} right={last} hot={/^No /.test(last)} f={`${n}, ${role}. ${last}.`} />)}</ul></Sec>}
+        <Sec title={`Our side · ${room.team.length}`} i={7} k="us"><ul className="tm-rows">{room.team.map((m) => <Row key={m.k} face={<Face k={m.k} size={28} />} t={m.k === "sam" && me ? "You" : roomName(m.k)} sub={m.role} right={m.did} />)}</ul></Sec>
+      </div>
+      {room.done.length > 0 && <Sec title={`What’s happened · ${room.done.length}`} i={8} k="log"><ul className="tm-rows dp-log">{[...room.done].reverse().map(([at, t, who], i) => <li key={i}><div className="tm-hr is-static"><span className="dp-at">{at}</span><span className="tm-rw"><b>{t}</b></span>{who && !/^[A-Z]/.test(who) ? <Face k={who} size={24} /> : <em>{who || ""}</em>}</div></li>)}</ul></Sec>}
       <p className="tm-under vp-note">Sample deal. The odds, dates and history are sample detail written to match it, until HubSpot is connected.</p>
     </div>
   );
@@ -638,7 +650,7 @@ const ISSUES = [
     m: ["Draft the AE notes", "Here’s the note for each account executive, with only their own deals listed under it:\n\n“These deals have nothing booked for what happens next. Can you add the next step and its date to each one by Friday, so the forecast knows which ones are moving?”", "orin", "cleaning up the forecast", "Draft the note to each AE with their deals missing a next step"] },
   { l: "Contacts with no source", s: "No source", n: 312, kind: "contact", why: "Marketing can’t credit the channel that brought them" },
   { l: "Channels with no spend entered", s: "No spend", n: 10, kind: "channel", why: "Cost per demo and return on spend can’t be worked out",
-    m: ["Draft the ask", "Here’s a note for Lisa:\n\n“Could you add October’s spend for the 10 channels in the marketing dashboard? Demos, pipeline and revenue are all in already. With spend, we can see cost per demo and return on spend for each channel before November’s plan.”", "marco", "what each channel costs", "Draft the ask to Lisa for October’s spend"] },
+    m: ["Draft ask to Lisa", "Here’s a note for Lisa:\n\n“Could you add October’s spend for the 10 channels in the marketing dashboard? Demos, pipeline and revenue are all in already. With spend, we can see cost per demo and return on spend for each channel before November’s plan.”", "marco", "what each channel costs", "Draft the ask to Lisa for October’s spend"] },
 ];
 function healthView(r) {
   const x = ISSUES[r], aes = staff("Sales", "Account executive · New Business"), sdrs = staff("Sales", "SDR · Outbound");

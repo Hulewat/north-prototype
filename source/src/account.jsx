@@ -100,7 +100,7 @@ const FULL = {
     buyers: [["Jess Park", "Broker-owner · champion and signer", "Replied today"]],
     done: [["Sep 26", "Referred by a customer", "Referral"], ["Oct 3", "Demo with Jess", "sam"], ["Oct 10", "Pricing: $19K a year for 15 agents", "sam"], ["Oct 20", "Contract out", "heather"], ["Today", "Jess: signing in the morning", null]] },
   oakline: { at: ["Oct 16", null, null, "Nov 14"], score: [["Oct 16", 60], ["Oct 21", 62], ["Oct 24", 56], ["Oct 26", 55], ["Oct 27", 55]], ends: [82, 60, 35],
-    path: [{ who: "fia", t: "Fills in the vendor packet", st: "now", done: "finishes the packet" }, { who: "sam", t: "Sends it to Ray with a note", st: "next" }, { who: null, t: "Their procurement approves", st: "later" },
+    path: [{ who: "fia", t: "Fills in the vendor packet", st: "now", done: "finishes the packet", after: "when the packet’s ready" }, { who: "sam", t: "Sends it to Ray with a note", st: "next" }, { who: null, t: "Their procurement approves", st: "later" },
       { who: "sam", t: "Sends pricing and the contract", st: "later" }, { who: "heather", t: "Countersigns", st: "later", note: "By Nov 14" }],
     team: [{ k: "sam", role: "Owns the deal", did: "Ran the demo, sent the proposal" }, { k: "heather", role: "Exec sponsor", did: "Biggest deal on the board" }, { k: "fia", role: "Agent", did: "Filling in the packet" }],
     buyers: [["Ray Molina", "President · champion and signer", "Last reply 3 days ago"], ["Their procurement team", "Needs the vendor packet", "Asked Oct 24"]],

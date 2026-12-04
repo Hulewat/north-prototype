@@ -9650,7 +9650,7 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 /* in an answer, a card's tray (its title, its button on the right) folds into the answer's row: the button leads it */
 .ch-north-msg [data-cc] .cc-tray { display: none; }
 /* the deal page: team page grammar. The move sits under North's read as the chart answers' button, with who drafts it beside it */
-.dp-move { display: flex; align-items: center; gap: 14px; margin: -8px 0 4px; }
+.dp-move { display: flex; align-items: center; gap: 14px; margin: 0; }
 .dp-why { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mute); }
 .dp-done { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
 .dp-draft { width: 100%; } .dp-draft .ar-draft-in { padding: 0; max-width: 720px; }
@@ -9662,7 +9662,17 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .dp-ins i { flex: none; width: 8px; height: 8px; border-radius: 2px; }
 .dp-ins i.is-up { background: #098486; } .dp-ins i.is-down { background: #e8664a; }
 .tm-hr.is-static { cursor: default; }
-.vp-deal { margin-top: 10px; }
+.vp-deal { margin-top: 12px; display: flex; flex-direction: column; gap: 44px; }
+.fm:has(.vp-deal) .fm-h { padding-bottom: 6px; }
+.vp-deal > * { margin: 0 !important; }
+.dp-top { display: flex; flex-direction: column; gap: 20px; }
+.dp-top .vp-read { margin: 0; }
+.dp-stats { gap: 20px 64px; }
+.dp-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px 56px; align-items: start; }
+@media (max-width: 1000px) { .dp-2 { grid-template-columns: minmax(0, 1fr); } }
+.dp-sec { margin: 0; }
+.dp-sec .tm-rows { margin-top: 6px; }
+.tf-role { margin-left: auto; padding-left: 16px; font-size: 13px; font-weight: 400; color: var(--mute); }
 .dp-log .tm-rw b { font-weight: 400; color: var(--ink); }
 .dp-at { flex: none; width: 64px; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
 .vp-deal .tm-rows em.is-now { color: var(--navy); font-weight: 500; }
