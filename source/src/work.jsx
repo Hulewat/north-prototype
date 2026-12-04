@@ -66,7 +66,9 @@ export const Pic = ({ f }) => f.up ? (f.kind === "Image" ? <img className="wk-im
   : hasCoverArt(f.k) ? <CoverArt k={f.k} frame className="wk-art" /> : <Preview k={f.k} bare />;
 // an uploaded picture opens over the page (Esc or a click puts it back); other uploads have nothing to show here yet
 const open = (f, el) => open_(f, el);
-export const open_ = (f, el) => f.up ? (f.kind === "Image" && dispatchEvent(new CustomEvent("north:work-view", { detail: f }))) : (f.tx ? showFile(f.tx, el, { min: f.min }) : showFile(f.k, el));
+// anything already made opens as the page it is: it takes over the main panel the way the chat does (the sidebar folds to its rail),
+// grown out of the row or tile you clicked. (On the phone the same call fills the phone.)
+export const open_ = (f, el) => f.up ? (f.kind === "Image" && dispatchEvent(new CustomEvent("north:work-view", { detail: f }))) : (f.tx ? showFile(f.tx, el, { min: f.min, page: true }) : showFile(f.k, el, { page: true }));
 
 // every list and grid comes on the same way: each piece rises 6px and fades in, one after another (22ms apart), the way rows arrive
 // everywhere in North. Switching tiles ↔ list runs it again, so the new view builds in instead of popping on

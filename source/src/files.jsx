@@ -635,9 +635,10 @@ const WV_N = 84, WV_LEN = 134, WV_AT = 40;
 const WV_H = Array.from({ length: WV_N }, (_, i) => { const a = Math.sin(i * 0.37) * 0.5 + Math.sin(i * 0.11 + 1.3) * 0.35 + Math.sin(i * 1.7) * 0.25, env = 0.55 + 0.45 * Math.abs(Math.sin(i * 0.09 + 0.6));
   return Math.max(0.12, Math.min(1, (0.55 + a * 0.45) * env)); });
 function Wave({ t }) {
+  // it shows the 32 seconds around your part, so the quote spans a quarter of it and you see it come on
   // the clip as it plays: what's been heard is violet, what hasn't is frosted; the part you're asked about (0:40 to the end of the
   // quote) is salmon, pale until it's heard and full as it comes on. No lines, no label: the colour says where it is
-  const X0 = 40, X1 = 960, x = (sec) => X0 + (X1 - X0) * (sec / WV_LEN), mark = x(WV_AT), end = x(WV_AT + 8), play = x(WV_AT + (t || 0)), heard = t == null ? mark : play;
+  const X0 = 40, X1 = 960, S = 28, E = 60, x = (sec) => X0 + (X1 - X0) * ((sec - S) / (E - S)), mark = x(WV_AT), end = x(WV_AT + 8), play = x(WV_AT + (t || 0)), heard = t == null ? mark : play;
   return (
     <span className={`wv${t != null ? " is-on" : ""}`} aria-hidden="true">
       <i className="wv-blob wv-b1" /><i className="wv-blob wv-b2" /><i className="wv-blob wv-b3" /><i className="wv-glass" /><i className="wv-grain" />

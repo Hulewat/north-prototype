@@ -93,6 +93,8 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - Porting a phone idea to desktop means the same capability in desktop's own surfaces (its file viewer, its panels, its
   calendar), using the room. Never a phone page shrunk into a small modal over a blurred desktop ("it seems like you just made
   mobile on desktop"). What needs you on desktop opens the thing itself, full size, with the ask over it at the spot.
+- Anything already made (decks, reports, docs, charts) opens as a page that takes over the main panel the way the chat does:
+  the sidebar folds to its rail as it grows out of what you clicked, and unfolds as it folds back, in one move.
 
 ## Buttons
 - A move is navy (filled) or outlined (navy text, a thin navy edge). No tan or grey filled buttons: Not now is outlined.

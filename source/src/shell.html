@@ -9355,5 +9355,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .wv-mark { background: #ff725c !important; color: #fffdfb !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.28) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; margin-left: 10px !important; top: calc(64 / 420 * 100% - 12px) !important; }
 
 .wv-mark { margin-left: -4px !important; top: calc(64 / 420 * 100% + 8px) !important; } /* the label sits over its salmon bars, no line down to them */
+
+/* a file that took over the page uses the room: its picture (the charts, the agenda) runs the panel's width, the words stay a
+   readable column under it */
+.fm.is-page .fm-b:not(.fm-b-need) .doc { max-width: 1120px; }
+.fm.is-page .fm-b:not(.fm-b-need) .doc > :not(.doc-art) { max-width: 68ch; }
+.fm.is-page .fm-b:not(.fm-b-need) .doc-art { margin-bottom: 32px; }
 </style>
 <div id="root"></div>
