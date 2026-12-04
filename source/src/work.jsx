@@ -14,7 +14,6 @@ import { CoverArt, hasCoverArt } from "./covers.jsx";
 import { Dd } from "./meetings.jsx";
 import { getWho, useWho } from "./seat.js";
 import { Peek, agentJobs, runDone, LetterLight, DotSphere, STEP_MS, useTick, useGoals } from "./goals.jsx";
-import { Clip } from "./mmeet.jsx";
 import { snoozeLine } from "./mchat.jsx";
 
 export const nameOf = (k, me) => (k === me ? "You" : PEOPLE[k] ? PEOPLE[k].n : AGENTS[k] ? AGENTS[k].n : k === "sam" ? "Sam" : k);
@@ -241,26 +240,6 @@ export function workModel({ me, T, gs, tab, q, ups = [] }) {
   return { now, nowList, done, tabs, needle, everything, shared };
 }
 
-// ---- what needs you, opened (desktop's take on the phone's need page): a panel that grows out of the row you clicked to the
-// middle of the page over light glass, and its parts cascade in. Who's asking and when it's due; the thing itself to play right
-// here (you never OK what you haven't seen); one line of why; the move and Not now (a snooze that says when it's back). Esc,
-// the ×, or a click on the glass puts it back into its row
-function NeedPanel({ c, from, me, onClose, onOk, onSnooze }) {
-  const mv = MOVES[c.k], W0 = 560, T0 = Math.max(72, Math.round(innerHeight / 2 - 290)), L0 = Math.round(innerWidth / 2 - W0 / 2);
-  useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); onClose(); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, []);
-  const box = from ? { top: from.t, left: from.l, width: from.w, height: from.h } : { top: T0 + 20, left: L0, width: W0, height: 200 };
-  const item = (i) => ({ initial: { opacity: 0, y: 8, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1], delay: 0.16 + i * 0.05 } }, exit: { opacity: 0, transition: { duration: 0.12 } } });
-  return (<>
-    <motion.i className="wk-need-glass" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onClick={onClose} />
-    <motion.div className="wk-need" role="dialog" aria-label={mv.title} initial={{ ...box, opacity: 0.6 }} animate={{ top: T0, left: L0, width: W0, height: "auto", opacity: 1 }} exit={{ ...box, opacity: 0, transition: { duration: 0.28, ease: [0.4, 0, 0.2, 1] } }}
-      transition={{ type: "spring", visualDuration: 0.46, bounce: 0.1 }}>
-      <motion.div className="wk-need-h" {...item(0)}><Face k={mv.who} size={28} /><span className="wk-need-hn"><b>{mv.ask}</b><small>{mv.due}</small></span>
-        <button type="button" className="ibtn wk-need-x" aria-label="Close" title="Close (Esc)" onClick={onClose}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" /></svg></button></motion.div>
-      <motion.div className="wk-need-clip" {...item(1)}><Clip need={{ ...mv, pic: <Pic f={c.f} /> }} /></motion.div>
-      <motion.p className="wk-need-why" {...item(2)}>{mv.why}</motion.p>
-      <motion.div className="wk-need-go" {...item(3)}><button type="button" className="wk-need-b is-rec" onClick={onOk}>{mv.l}</button><button type="button" className="wk-need-b is-snooze" onClick={onSnooze}>Not now</button></motion.div>
-    </motion.div></>);
-}
 export function WorkPage({ M, scrollRef }) {
   const who = useWho(), me = who === "sam" ? "sam" : "seth";
   const [T, setT] = useState(() => talk.get()); React.useEffect(() => talk.sub(setT), []);
@@ -295,12 +274,16 @@ export function WorkPage({ M, scrollRef }) {
   const { now: nowAll0, nowList, done: done0, tabs, needle, everything } = workModel({ me, T, gs, tab, q, ups });
   // what needs you opens to one panel (the thing itself, why, OK or Not now); OK'd, it leaves In Progress and lands at the top of
   // what's done; snoozed, it moves down and says when it's back
-  const [need, setNeed] = useState(null), [okd, setOkd] = useState([]), [snz, setSnz] = useState([]);
+  const [okd, setOkd] = useState([]), [snz, setSnz] = useState([]);
   const nowAll = nowAll0.filter((c) => !okd.some((x) => x.k === c.k)).sort((a, b) => rankNow(b, snz) - rankNow(a, snz)), now = nowAll;
   const done = [...okd.filter(() => tab === "Suggested" && !needle).map((c) => ({ ...c.f, when: "Just now" })), ...done0];
-  const see = (c, el) => { const r = el && el.getBoundingClientRect(); setNeed({ c, from: r ? { t: r.top, l: r.left, w: r.width, h: r.height } : null }); };
-  const okIt = (c) => { const mv = MOVES[c.k]; setOkd((o) => [c, ...o]); setNeed(null); dispatchEvent(new CustomEvent("north:toast", { detail: mv.said })); };
-  useEffect(() => { const h = (ev) => { const c = nowAll0.find((x) => x.k === ev.detail.k); if (c && MOVES[c.k]) okIt(c); }; addEventListener("north:file-ok", h); return () => removeEventListener("north:file-ok", h); });
+  // desktop opens the thing itself: the file in its own viewer (full size, comments, full screen), the ask over it at the spot,
+  // OK and Not now at its foot. The phone, with no room, has its need page instead
+  const see = (c, el) => { const mv = MOVES[c.k]; showFile(c.f.k, el && (el.querySelector(".wk-rp, .wk-thumb") || el), { ask: { l: mv.l, head: c.line || mv.ask, quote: mv.quote } }); };
+  const okIt = (c) => { const mv = MOVES[c.k]; setOkd((o) => [c, ...o]); dispatchEvent(new CustomEvent("north:toast", { detail: mv.said })); };
+  useEffect(() => { const h = (ev) => { const c = nowAll0.find((x) => x.k === ev.detail.k); if (c && MOVES[c.k]) okIt(c); };
+    const l = (ev) => { const k = ev.detail.k; if (!MOVES[k] || snz.includes(k)) return; setSnz((z) => [...z, k]); dispatchEvent(new CustomEvent("north:toast", { detail: snoozeLine(k) })); };
+    addEventListener("north:file-ok", h); addEventListener("north:file-later", l); return () => { removeEventListener("north:file-ok", h); removeEventListener("north:file-later", l); }; });
   const metaOf = (f) => `${nameOf(f.by, me)} · ${f.kind} · ${f.when || "Today"}`;
   
 
@@ -353,8 +336,6 @@ export function WorkPage({ M, scrollRef }) {
             : <div className="wk-grid"><AnimatePresence mode="popLayout">{done.map((f, i) => <Tile key={f.k} i={i + base} f={f} line={ABOUT[f.k] || f.dept || subOf(f)} meta={metaOf(f)} />)}</AnimatePresence></div>}</Swap>
         </section>}
       </Swap>
-      {createPortal(<AnimatePresence>{need && <NeedPanel key="need" c={need.c} from={need.from} me={me} onClose={() => setNeed(null)} onOk={() => okIt(need.c)}
-        onSnooze={() => { setSnz((z) => [...z, need.c.k]); setNeed(null); dispatchEvent(new CustomEvent("north:toast", { detail: snoozeLine(need.c.k) })); }} />}</AnimatePresence>, document.body)}
       {createPortal(<AnimatePresence>{look && <motion.div key="look" className="wk-look" onClick={() => setLook(null)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.25 }}>
         <motion.img src={look.url} alt={look.t} initial={{ scale: 0.96 }} animate={{ scale: 1 }} exit={{ scale: 0.98 }} transition={{ duration: 0.35, ease: EASE }} /><span>{look.t}</span></motion.div>}</AnimatePresence>, document.body)}
       {slot && createPortal(<motion.div className="wk-dock" aria-hidden={!inNav} initial={false}

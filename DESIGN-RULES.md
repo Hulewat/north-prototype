@@ -89,6 +89,11 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - Then the work is visible where it lands: pencilled in on the tray's grey, the agent's working mark, the step lit up in action
   tense, filling in when done. No toast-and-vanish for work that takes time.
 
+## Desktop is not the phone, the other way round too
+- Porting a phone idea to desktop means the same capability in desktop's own surfaces (its file viewer, its panels, its
+  calendar), using the room. Never a phone page shrunk into a small modal over a blurred desktop ("it seems like you just made
+  mobile on desktop"). What needs you on desktop opens the thing itself, full size, with the ask over it at the spot.
+
 ## Overrides
 None.
 

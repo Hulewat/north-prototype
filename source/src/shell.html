@@ -9269,22 +9269,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .wk-move .fl-go { opacity: 1; transform: none; }
 .wk-tf.is-move { justify-content: space-between; }
 .wk-tf.is-move .wk-move { flex: 1; justify-content: space-between; padding: 0; } /* the foot is the move: words left, arrow right */
-.wk-need-glass { position: fixed; inset: 0; z-index: 900; background: rgba(250,248,246,.55); -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); }
-.wk-need { position: fixed; z-index: 901; box-sizing: border-box; overflow: hidden; display: flex; flex-direction: column; gap: 18px; padding: 20px 22px 22px; border-radius: 12px; background: #fffdfb; box-shadow: 0 0 0 .5px rgba(9,53,85,.12), 0 24px 60px -24px rgba(9,53,85,.28); }
-.wk-need-h { display: flex; align-items: center; gap: 12px; }
-.wk-need-hn { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.wk-need-h > :first-child { flex: none; }
-.wk-need-h b { font-size: 17px; line-height: 24px; font-weight: 600; color: var(--navy); }
-.wk-need-h small { font-size: 13px; line-height: 18px; font-weight: 500; color: #8a8a8a; }
-.wk-need-x { flex: none; }
-.wk-need-clip { display: flex; flex-direction: column; gap: 14px; }
-.wk-need-clip .mneed-q { font-size: 18px; line-height: 27px; }
-.wk-need-why { margin: 0; font-size: 14px; line-height: 21px; font-weight: 500; color: #545454; }
-.wk-need-go { display: flex; gap: 10px; }
-.wk-need-b { height: 42px; padding: 0 18px; border: 0; border-radius: 6px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; }
-.wk-need-b.is-rec { flex: 1; background: var(--navy); color: #fff; }
-.wk-need-b.is-snooze { background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; color: var(--navy); }
-.wk-need-b:active { transform: scale(.985); }
+
 
 /* desktop's toast, as the Agents hover card: navy glass (a soft top sheen, the page blurred through it), square-cornered, no pill */
 .chat-toast { padding: 8px 12px 9px !important; border-radius: 8px !important; font-size: 13px !important; line-height: 18px; font-weight: 500; color: var(--paper, #fefbf9) !important;
@@ -9294,5 +9279,8 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .chat-toast { display: flex; align-items: center; gap: 12px; padding: 8px 10px 9px 18px !important; pointer-events: auto; }
 .chat-toast-x { flex: none; width: 20px; height: 20px; display: grid; place-items: center; margin-right: -2px; padding: 0; border: 0; border-radius: 5px; background: none; color: rgba(254,251,249,.72); cursor: pointer; transition: background-color .15s, color .15s; }
 .chat-toast-x:hover { background: rgba(254,251,249,.16); color: var(--paper, #fefbf9); }
+
+.fm-ask blockquote span { transition: color .2s; } .fm-ask blockquote span.is-dim { color: rgba(9,53,85,.32); }
+.fm-ask-play { display: inline-flex; align-items: center; gap: 8px; height: 32px; margin-top: 10px; padding: 0 12px 0 10px; border: 0; border-radius: 6px; background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; font: inherit; font-size: 14px; font-weight: 500; color: var(--navy); cursor: pointer; font-variant-numeric: tabular-nums; }
 </style>
 <div id="root"></div>

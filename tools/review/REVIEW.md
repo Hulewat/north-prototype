@@ -50,6 +50,7 @@ These come from Seth's own corrections. Each was a real miss that he had to find
 9. Is it one of North's own parts (the tray card with the paper on it and the grey foot band; the tick progress bar; the ask bar
    at the foot)? Or a generic thing (an invented tile, a plain progress track, a chip)?
 10. Is anything a pill? Any capsule-shaped label, button, tab, filter or toast is a finding. North doesn't use pills.
+11b. On desktop: is anything a phone page shrunk into a small modal over blurred desktop? Desktop uses its own surfaces and the room it has.
 11. Is it a desktop part squeezed onto the phone (tiny labels, side columns, hover-only things, three squeezed columns)?
 12. Is any text unreadable (under about 11px)? Any control or input thinner than medium weight?
 12b. Is every face (avatar, photo) round and square? A face stretched into an oval or a banner is a finding ("ahahaha that aint right").

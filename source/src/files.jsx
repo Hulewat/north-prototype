@@ -616,10 +616,22 @@ function SideDoc({ f, from, host, by, onClose, full0, back, onBack, min }) {
     </motion.div>, host);
 }
 // the OK, where the thing being OK'd is: two buttons at the foot of the file, the OK (navy) or Not now (it stays yours to do)
+// what you're asked to OK, over the file at the spot: who's asking and the words themselves. A video's quote plays from its mark
+// (the words light as they're said, the time runs), so you hear it before you OK it
+function AskQuote({ ask, video }) {
+  const [t, setT] = useState(null), words = String(ask.quote || "").split(" "), DUR = 8;
+  useEffect(() => { if (t == null) return; if (t >= DUR) { const id = setTimeout(() => setT(null), 700); return () => clearTimeout(id); } const id = setTimeout(() => setT((v) => +(v + 0.1).toFixed(1)), 100); return () => clearTimeout(id); }, [t]);
+  const lit = t == null ? words.length : Math.floor((t / DUR) * (words.length + 1));
+  return <section className="fm-ask"><h4>{ask.head}</h4>
+    <blockquote>{words.map((w, i) => <span key={i} className={i < lit ? "" : "is-dim"}>{w}{i < words.length - 1 ? " " : ""}</span>)}</blockquote>
+    {video && <button type="button" className="fm-ask-play" onClick={() => setT(t == null ? 0 : null)}>{t == null ? <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2.4v7.2a.5.5 0 0 0 .76.43l5.9-3.6a.5.5 0 0 0 0-.86l-5.9-3.6a.5.5 0 0 0-.76.43Z" fill="currentColor" /></svg>
+      : <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /><rect x="7" y="2.5" width="2" height="7" rx=".5" fill="currentColor" /></svg>}
+      <span>{t == null ? "Play from 0:40" : `0:${String(40 + Math.floor(t)).padStart(2, "0")}`}</span></button>}</section>;
+}
 function AskOk({ ask, k, onClose }) {
   const ok = () => { dispatchEvent(new CustomEvent("north:file-ok", { detail: { k } })); onClose(); };
   return <motion.div className="fm-ok" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.45, duration: 0.3, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
-    <button type="button" className="fm-ok-go" onClick={ok}>{ask.l}</button><button type="button" className="fm-ok-later" onClick={onClose}>Not now</button></motion.div>;
+    <button type="button" className="fm-ok-go" onClick={ok}>{ask.l}</button><button type="button" className="fm-ok-later" onClick={() => { dispatchEvent(new CustomEvent("north:file-later", { detail: { k } })); onClose(); }}>Not now</button></motion.div>;
 }
 export function FileModal({ f, from, onClose, by, startFull, min, ask }) {
   const [at, setAt] = useState(0), [full, setFull] = useState(!!startFull), // the expand button opens it full screen straight away
@@ -643,7 +655,7 @@ export function FileModal({ f, from, onClose, by, startFull, min, ask }) {
           <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} />
           {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
           {ask && <AskOk ask={ask} k={f.k} onClose={onClose} />}
-          <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <section className="fm-ask"><h4>{ask.head}</h4><blockquote>{ask.quote}</blockquote></section>}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>
+          <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>
         </motion.div>
       </motion.div>
     </>
