@@ -5289,6 +5289,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .wk-s > .dh-sec { margin: 0 0 14px; } /* the canon 15/22 heading, so tiles land 36px under its top as in the frame */
 .wk-sh { display: flex; align-items: center; justify-content: space-between; height: 28px; margin-bottom: 10px; }
 .wk-sh .dh-sec { margin: 0; }
+.wk-sh > :last-child:not(.dh-sec) { position: relative; top: -14px; } /* the view toggle sits a little above the heading's line, so the stack's edges (up to 22px over the tiles) clear it; In Progress and the tiles stay put */
 .wk-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 16px; }
 /* the deck tile: the same frame as every tile; inside, the next pictures stacked like cards, peeking out above */
 .wk-dthumb { background: var(--well); } .wk-tile.wk-dtile:hover .wk-dthumb { background: #dcd9d5; }
@@ -5365,9 +5366,9 @@ html:has(.ms-wrap) .demo-land { display: none; }
 
 .wk-stk > .wk-tile { position: relative; z-index: 1; }
 .wk-stk-b { position: absolute; left: 0; right: 0; top: -16px; height: 34px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 0; }
-.wk-stk-b i { position: absolute; top: 12px; left: 9px; right: 9px; height: 26px; border-radius: 8.74px 8.74px 0 0; background: #e6e3df; transition: translate .3s cubic-bezier(.22,1,.36,1), background-color .25s; }
-.wk-stk-b i:first-child { top: 8px; left: 18px; right: 18px; background: #eeebe8; } /* peeks 8px and 4px: the grid stays where it was and the edges stop short of the view toggle (10px above the tiles) */
-.wk-stk:not(.is-open):hover .wk-stk-b i { translate: 0 -2px; } .wk-stk:not(.is-open):hover .wk-stk-b i:first-child { translate: 0 0; }
+.wk-stk-b i { position: absolute; top: 9px; left: 9px; right: 9px; height: 26px; border-radius: 8.74px 8.74px 0 0; background: #e6e3df; transition: translate .3s cubic-bezier(.22,1,.36,1), background-color .25s; }
+.wk-stk-b i:first-child { top: 2px; left: 18px; right: 18px; background: #eeebe8; }
+.wk-stk:not(.is-open):hover .wk-stk-b i { translate: 0 -3px; } .wk-stk:not(.is-open):hover .wk-stk-b i:first-child { translate: 0 -6px; }
 .wk-stk-b:hover i { background: #dcd9d5; } .wk-stk-b:hover i:first-child { background: #e6e3df; }
 .wk-stk.is-open .wk-stk-b { pointer-events: none; }
 .wk-r.wk-more.is-grid { margin-top: 20px; } /* under the tiles: the same gap the rows keep, so the line never sits on a title */
