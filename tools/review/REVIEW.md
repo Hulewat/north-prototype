@@ -123,5 +123,7 @@ Add it here as a question, in his words, under the group it belongs to. A correc
   message). No lead line, no names written out, no status line. North's read comes first, above the scorecard.
 - **Team pages are for everyone.** No "Needs a decision" there: a decision belongs on the person who makes it (their Your Day).
   North's read sits in the header under the name. Goals are the Dashboard's own goal rows (Q4, today's cut).
-- **Teams at real size.** Fello is ~130 people. A team's header shows its leads' faces and the agents on it, then "N people", which
-  opens the whole team as a menu (search, agents, people with roles; pick anyone to message). Never a team drawn as three faces.
+- **Teams at real size.** Fello is ~130 people. A team's header is its leads' faces opening North's dropdown (Work's: drops under
+  its trigger at its own size, names only, roomy rows; pick anyone to message). Never a "N people" button, never a menu that grows
+  around its trigger, never role and avatar crammed into each row.
+- **Use the dropdown that exists.** Any menu is `Dd` dropped below its trigger, as Work's Create. Don't invent a new menu.

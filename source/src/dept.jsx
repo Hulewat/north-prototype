@@ -229,8 +229,9 @@ function DeptHere({ D, rows }) {
   if (!here.length) return null;
   return <div className="dh-here"><Stack ids={here} size={26} face={(k, s) => <Face k={k} size={s} />} /><span>{here.map(nmOf).join(", ")}</span></div>;
 }
-// the team, on the title's line: Meetings' "who was there" menu. Its leads' faces open it; inside, the agents on it now and every
-// person on the team with their role (a team of 35 scrolls). Picking anyone starts a conversation with them (the chat's float, @ them)
+// the team, on the title's line: its leads' faces open North's dropdown (Work's: it drops under its trigger at its own size, the
+// trigger stays put). Inside, the agents on it now and everyone on the team by name (a team of 35 scrolls). Picking anyone starts a
+// conversation with them (the chat's float, @ them)
 const ini = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 const Av20 = ({ k, n }) => (AGENTS[k] ? <AgentMark id={k} size={20} /> : PHOTOS[k] ? <span className="dh-ph" style={{ width: 20, height: 20, backgroundImage: `url(${PHOTOS[k]})` }} /> : <span className="tf-ini">{ini(n)}</span>);
 function TeamFaces({ D, rows, dept }) {
@@ -244,7 +245,7 @@ function TeamFaces({ D, rows, dept }) {
   return (
     <div className="mg-rc-acts tf-dd">
       <Dd cls=" is-who" right long={everyone.length > 8} label={<span className="mg-faces" aria-label={`${everyone.length} on ${dept}`}>{(faces.length ? faces : everyone.slice(0, 3).map((p) => p.k)).map((k, i) => <span key={k} style={{ zIndex: 10 - i }}><Av20 k={k} n={nmOf(k)} /></span>)}</span>}
-        menu={(close) => everyone.map((p) => <button key={p.k} type="button" className="mg-dd-r" onClick={() => chat(close, p.n)} title={`Chat with ${p.n}`}><Av20 k={p.k} n={p.n} /><span>{p.n}</span><em>{p.role}</em></button>)} />
+        menu={(close) => everyone.map((p) => <button key={p.k} type="button" onClick={() => chat(close, p.n)} title={`Chat with ${p.n}, ${p.role}`}>{p.n}</button>)} />
     </div>
   );
 }
