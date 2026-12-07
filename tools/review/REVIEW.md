@@ -174,3 +174,10 @@ Add it here as a question, in his words, under the group it belongs to. A correc
   to What's happened. Steps tick done with the product's checkbox (the routines' .rx-chk, never a made-up circle) and untick back; anything bigger (re-plan, hand over) is K.
 - **A page opened from a page swaps in place and Back goes to the page you came from**, not out to the team page.
 - **No "Ask North about this · K" tip on hover.** It was retired: annoying. K is taught elsewhere; nothing pops up while you read.
+
+## Charts (Dec 7)
+- One hue per category. Two tints of one hue never mean two different things: `mtd` is navy's live period, nothing else. Parts of a whole: `navy-fill`, `purple`, then `stone` for "Everything else"; group past two named parts.
+- No invented chart forms or fills: no bars filled with stripes, no hatching. Every chart is one of the system's types; textures are only grain, empty ticks (paper + 0.5 line), solid, fine-line ground, dashed projected, dotted coral target.
+- Grain on every filled mark (`#grain`); never on a translucent fill (it turns to dark noise): tints are opaque colours mixed on paper.
+- Coral is the target line and its dot only; its label is `ink`, never coral text.
+- A tooltip never covers the chart's own number and never repeats a value already printed beside the mark.
