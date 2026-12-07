@@ -1,0 +1,93 @@
+// The design system's charts are the product's charts. Every chart type below is the real component the app draws,
+// fed stand-in data, so the system and the product can't drift: change the component and both change.
+// Built by build-ds.mjs into the design system's components/bundle.js (window.North).
+import React, { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { C } from "./lib.js";
+import { MotionCtx, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
+import { MCTX } from "./mmotion.js";
+import { GeoCtx, geo, MonthlyBars, Bars, MonthlyLine, PaceLine, Segments, ByKind } from "./open-charts.jsx";
+import { ChatVisual, TickRows } from "./chat.jsx";
+import { ScoreRing } from "./health.jsx";
+
+const GRAIN = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grain" x="-25%" y="-25%" width="150%" height="150%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="t"/><feColorMatrix in="t" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g0"/><feComponentTransfer in="g0" result="g"><feFuncR type="linear" slope="0.5" intercept="0.05"/><feFuncG type="linear" slope="0.5" intercept="0.05"/><feFuncB type="linear" slope="0.5" intercept="0.05"/></feComponentTransfer><feBlend in="g" in2="SourceGraphic" mode="soft-light" result="b"/><feComposite in="b" in2="SourceGraphic" operator="in"/></filter></svg>`;
+
+// the app's build-on: p runs 0 → 1 once, like a chart arriving on a page
+function usePlay(ms = 1300, delay = 200) {
+  const [p, setP] = useState(0);
+  useEffect(() => { let raf, t0; const f = (t) => { t0 ??= t; const v = Math.min(1, Math.max(0, (t - t0 - delay) / ms)); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
+  return p;
+}
+// a team page's chart (open-charts): same wrapper and geometry as TeamBars
+function Team({ w = 760, h = 230, n, keys, children }) {
+  const p = usePlay();
+  return <div className="tm-bars"><GeoCtx.Provider value={geo(w, h, n)}>{children(p)}</GeoCtx.Provider>
+    {keys && <div className="mo-key">{keys.map(([l, col]) => <span key={l}><i className="grain" style={{ background: col }} />{l}</span>)}</div>}</div>;
+}
+// a chat answer's chart: inside the answer card's body, as the chat draws it
+function Chat({ children }) { const p = usePlay(); return <div className="cc is-flat"><div className="cc-body"><div className="cc-graph">{children(p)}</div></div></div>; }
+function Viz({ V, d }) { const p = usePlay(); return <div className="cc-viz"><V p={p} d={d} /></div>; }
+
+// stand-in data: plain names and round numbers, nothing from a real page
+const MO = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
+const WK = ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"];
+const tipOf = (lab, total, rows) => ({ eyebrow: lab, title: total, rows });
+const one = (vals, col, now) => vals.map((v, i) => ({ parts: [[v, col]], soft: i === now, lab: WK[i], tip: tipOf(i === now ? `${WK[i]} · to date` : WK[i], `${v} units`, []) }));
+const PARTS = [["Part A", C.navyFill], ["Part B", C.purple], ["Everything else", "#d9d4ce"]];
+const SPLIT = [[9, 5, 8], [6, 4, 7], [6, 3, 7], [7, 4, 7], [9, 5, 9], [7, 4, 6], [5, 3, 6], [6, 16, 7], [9, 20, 8], [9, 4, 6], [8, 3, 8], [6, 3, 5]];
+const stack = (now) => SPLIT.map((r, i) => ({ parts: r.map((v, j) => [v, PARTS[j][1]]), soft: i === now, lab: WK[i],
+  tip: tipOf(i === now ? `${WK[i]} · to date` : WK[i], `${r.reduce((a, b) => a + b, 0)} units`, r.map((v, j) => ({ c: PARTS[j][1], k: PARTS[j][0], v: String(v) })).reverse()) }));
+const series = [40, 42, 41, 44, 47, 46, 49, 52, 50, 53, 55, 54, 57, 60, 62, 61, 64, 82, 70, 66, 64, 63, 65, 66, 64, 67, 68];
+const ROWS = [["Category A", 58, "58"], ["Category B", 41, "41"], ["Category C", 27, "27"], ["Category D", 15, "15"], ["Category E", 6, "6"]];
+
+// each type: what it's for, and its forms, each the product's own component
+export const TYPES = {
+  Column: [
+    ["Monthly, against a target", () => <Team n={6}>{(p) => <MonthlyBars p={p} vals={[24, 26, 27.5, 29.5, 31, 33]} lo={0} hi={40} ticks={[0, 10, 20, 30, 40]} tgt={36} tLabel="Target 36" color={C.navyFill} />}</Team>],
+    ["Any count, the live period lighter", () => <Team n={12}>{(p) => <Bars p={p} cols={one([22, 17, 16, 18, 23, 17, 14, 29, 37, 19, 19, 14], C.navyFill, 11)} hi={40} ticks={[0, 10, 20, 30, 40]} now={11} />}</Team>],
+  ],
+  StackedColumn: [
+    ["Parts of each period", () => <Team n={12} keys={PARTS}>{(p) => <Bars p={p} cols={stack(11)} hi={40} ticks={[0, 10, 20, 30, 40]} now={11} />}</Team>],
+    ["Gains and losses (losses dashed above)", () => <Team n={6}>{(p) => <ByKind p={p} data={[[1.2, 0.5, 0.3], [1.0, 0.6, 0.2], [1.4, 0.4, 0.5], [1.1, 0.7, 0.3], [1.3, 0.6, 0.4], [0.8, 0.3, 0.2]]} />}</Team>],
+  ],
+  Line: [
+    ["Monthly, on a zoomed axis", () => <Team n={6}>{(p) => <MonthlyLine p={p} vals={[101.2, 102.0, 101.6, 103.1, 103.8, 104.2]} lo={98} hi={106} ticks={[98, 100, 102, 104, 106]} tgt={105} tLabel="Target 105%" color={C.navyFill} />}</Team>],
+    ["This month against its pace", () => <Team n={6}>{(p) => <PaceLine p={p} start={20} tgt={40} now={34} lo={20} hi={44} ticks={[20, 30, 40]} color={C.navyFill} />}</Team>],
+    ["Two lines against pace", () => <Viz V={ExpansionLines} d={{ book: [[1, 0], [6, 0.1], [13, 0.27], [20, 0.46], [27, 0.7]], goal: [[1, 0], [31, 1.0]], max: 1.2, ticks: [0, 0.4, 0.8, 1.2], today: 27, big: [700, "K", 0, "done"], sub: [0.87, "M", 2, "pace by now"], target: "1.00M target", rowsK: ["Done", "Pace"], label: "Done against pace" }} />],
+  ],
+  HorizontalBars: [
+    ["Ranked rows with tick meters", () => { const Rows = () => { const p = usePlay(); const [h, setH] = useState(null); return <div className="cc is-flat"><div className="cc-body"><TickRows rows={ROWS} p={p} hov={h} setHov={setH} title="Categories" colors={() => Array(14).fill(C.navyFill)} /></div></div>; }; return <Rows />; }],
+    ["Segments against a mark", () => { const S = () => { const p = usePlay(); return <Segments p={p} rows={[["Segment A", 103.4, "62% of total"], ["Segment B", 98.1, "38% of total"]]} scale={(v) => (v - 95) / 10} fmt={(v) => `${v.toFixed(1)}%`} tick={0.5} tickLabel="Target 100%" color={C.navyFill} />; }; return <S />; }],
+  ],
+  DailyTicks: [
+    ["A value per day, with the day it changed", () => <Chat>{(p) => <ChatVisual c={{ kind: "trend", title: "Daily value", series, mark: { at: 17, label: "Day 18 · what changed" } }} p={p} />}</Chat>],
+  ],
+  TickBar: [
+    ["Progress to a goal, by what got it there", () => <Chat>{(p) => <ChatVisual c={{ kind: "ticks", title: "Progress", fill: 0.78, goal: "Goal 100", rows: [["Done so far", 22, "40"], ["Lever 1", 11, "20"], ["Lever 2", 6, "11"], ["Lever 3", 4, "7"]] }} p={p} />}</Chat>],
+    ["The board's tick chart", () => <Viz V={BookedTicks} />],
+  ],
+  Ring: [
+    ["Parts of a whole", () => <Chat>{(p) => <ChatVisual c={{ kind: "ring", title: "Split", whole: 1000, parts: [["Part A", 444, C.navyFill], ["Part B", 280, C.purple]], rest: ["Everything else"] }} p={p} />}</Chat>],
+    ["Rates against their goals", () => <Viz V={WinRings} />],
+    ["A score", () => { const R = () => { const p = usePlay(); return <ScoreRing score={72} p={p} />; }; return <R />; }],
+  ],
+  Ruler: [
+    ["A rate on its scale, against the target", () => <Viz V={DemoRuler} d={{ you: 19.9, target: 23.5, lo: 0, hi: 30, ticks: [0, 10, 20, 30], pre: "", suf: "%", dec: 1, label: "Rate against target" }} />],
+  ],
+  Range: [["Now against the target", () => <Viz V={TtvLollipop} />]],
+  Area: [["A running total against pace", () => <Viz V={LogosArea} />]],
+};
+
+function Preview({ type }) {
+  return <MotionCtx.Provider value={MCTX}><div className="dsx">{TYPES[type].map(([label, F], i) => (
+    <figure key={i} className="dsx-f"><figcaption>{label}</figcaption>{F()}</figure>
+  ))}</div></MotionCtx.Provider>;
+}
+
+const CSS = `.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}`;
+let ready = false;
+function boot() { if (ready) return; ready = true; document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
+window.North = {
+  types: Object.keys(TYPES),
+  preview(el, type) { boot(); createRoot(el).render(<Preview type={type} />); },
+};

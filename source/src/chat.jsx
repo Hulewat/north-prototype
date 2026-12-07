@@ -910,7 +910,7 @@ function Tray({ t, onAct, loading }) {
   );
 }
 // rows under a chart: label · 14 small ticks · value. Hovering a row lights its share of the chart above.
-function TickRows({ rows, p, colors, hov, setHov, title }) {
+export function TickRows({ rows, p, colors, hov, setHov, title }) {
   const max = Math.max(...rows.map((r) => r[1]));
   return (
     <div className="cc-trows" onPointerLeave={() => setHov(null)}>{rows.map(([l, f, v], r) => {
