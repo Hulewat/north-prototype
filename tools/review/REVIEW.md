@@ -181,3 +181,4 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - Grain on every filled mark (`#grain`); never on a translucent fill (it turns to dark noise): tints are opaque colours mixed on paper.
 - Coral is the target line and its dot only; its label is `ink`, never coral text.
 - A tooltip never covers the chart's own number and never repeats a value already printed beside the mark.
+- Paper lines cross a bar only at gridlines. Parts of a stacked bar meet with no line between them.

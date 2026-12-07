@@ -181,7 +181,7 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
           return <g key={i} opacity={on != null && on !== i ? 0.45 : 1} style={{ transition: "opacity .25s" }}>{segs.map(([v, col], j) => {
             const h = (base - Y(lo + v)) * k, y = y0 - h; y0 = y;
             const fill = c.soft ? mix(col, "#ffffff", 0.45) : col;
-            return j === segs.length - 1 ? <path key={j} d={topBar(MX(i) - bw / 2, y, bw, h)} fill={fill} /> : <rect key={j} x={MX(i) - bw / 2} y={y} width={bw} height={Math.max(0, h - 0.75)} fill={fill} />; })}</g>; })}
+            return j === segs.length - 1 ? <path key={j} d={topBar(MX(i) - bw / 2, y, bw, h)} fill={fill} /> : <rect key={j} x={MX(i) - bw / 2} y={y} width={bw} height={Math.max(0, h)} fill={fill} />; })}</g>; })}
       </g>
       {cols.map((c, i) => { const topY = base - (base - Y(sum(c))) * g(i);
         return <g key={i} pointerEvents="none" opacity={hov != null && hov !== i ? 0.45 : 1}>{grid.filter((t) => Y(t) > topY + 1).map((t) => <rect key={t} x={MX(i) - bw / 2} y={Y(t) - 0.375} width={bw} height="0.75" fill={C.paper} />)}</g>; })}

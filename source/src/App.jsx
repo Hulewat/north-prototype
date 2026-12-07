@@ -556,7 +556,7 @@ function ArrChart({ M, p, onOpen, big, plotH }) {
               {hov != null && hov <= 9 && m < 0.5 && (() => {
                 // the month's movement sits on the baseline and builds upward — New, Expansion, then the losses — and the rest
                 // of the bar above it goes light
-                const d = MOVES[hov], x = cx(hov) - bw / 2, h = (v) => v * k, gap = 0.6, T = toMotion(M.hover.band);
+                const d = MOVES[hov], x = cx(hov) - bw / 2, h = (v) => v * k, gap = 0, T = toMotion(M.hover.band);
                 let y0 = base; const segs = [];
                 for (const [key, v] of [["new", d.new], ["exp", d.exp], ["churn", d.churn], ["down", d.down]]) { segs.push({ key, y: y0 - h(v), hh: h(v), c: MOVE_C[key] }); y0 -= h(v); }
                 return (
