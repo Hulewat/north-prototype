@@ -528,8 +528,8 @@ function ArrChart({ M, p, onOpen, big, plotH }) {
                 <text x={gx - 12} y={Y(v) + 4} textAnchor="end" fontSize={narrow ? 12 : 11.7} fontWeight="500" fill={C.mute}>{`$${v}M`}</text>
               </g>
             ))}
-            <line x1={gx} x2={lerp(gx, Wv, planP)} y1={Y(40.03)} y2={Y(40.03)} stroke={C.coral} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
-            <text x={gx + 5.4} y={Y(40.03) - 7.5} fontSize={narrow ? 12 : 11.7} fontWeight="600" fill={C.coral} opacity={planP}>Plan $40.03M</text>
+            <line x1={gx} x2={lerp(gx, Wv, planP)} y1={Y(40.03)} y2={Y(40.03)} stroke={C.pace} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
+            <text x={gx + 5.4} y={Y(40.03) - 7.5} fontSize={narrow ? 12 : 11.7} fontWeight="600" fill={C.pace} opacity={planP}>Plan $40.03M</text>
             {/* line: a guide that drops from the point to the baseline */}
             <motion.line x1={0} x2={0} y1={0} stroke={C.navy} strokeWidth="0.75" strokeDasharray="2 2" initial={false}
               animate={{ x: cx(bandI.current), y2: hov != null && m >= 0.5 ? base - Y(ARR[bandI.current]) : 0, opacity: hov != null && m >= 0.5 ? 1 : 0 }}
@@ -679,7 +679,7 @@ const TEAM_GOAL_TILES = (() => {
   const PACE = 28 / 92, ST = { Behind: C.alert, Over: C.alert, Ahead: C.teal };
   const tg = (id, label, owner, value, f, foot, pct, desc, series, keyMonthly, ok) => ({ text: C.navy, fill: C.navyFill, owner, keepLinked: true, secondary: "Pin to Dashboard", movers: [],
     id, label, value, f, foot, pct, desc, lenses: [["monthly", "Monthly"]], openFoot: foot, openPct: `${Math.round(f * 100)}%`, series, keyMonthly, moves: [], ok,
-    mark: PACE, markFill: C.coral, markTitle: "Pace by today · 30%", markSub: `${Math.round(Math.min(1, f) * 100)}% of the way there`, preview: null, barFill: ST[pct], pctColor: ST[pct], short: label });
+    mark: PACE, markFill: C.pace, markTitle: "Pace by today · 30%", markSub: `${Math.round(Math.min(1, f) * 100)}% of the way there`, preview: null, barFill: ST[pct], pctColor: ST[pct], short: label });
   const KM = [["Month end", "sw"], ["Month to date", "mtd"], ["Monthly goal", "dot"]], src = " From the marketing dashboard (Inbound, Medium+ teams).";
   return {
     "mkq-ds": tg("mkq-ds", "Schedule 446 demos", "Lisa", "151", 151 / 446, "295 to go", "On pace", "Demos scheduled in Q4 against the 446 goal." + src, MK_TILES["mk-ds"].series, KM, "On pace: 151 of 446 by Oct 28, past the 30% the quarter needs by today."),
@@ -819,7 +819,7 @@ function LensKey({ m, lens }) {
   const items = LENS_KEY[lens](m); if (!items) return null;
   const col = m.id === "netnew" ? C.navyFill : m.fill;
   const mark = (k) => k === "sw" ? <i className="grain" style={{ background: col }} /> : k === "mtd" ? <i className="grain" style={{ background: mix(col, "#ffffff", 0.45) }} />
-    : k === "line" ? <i className="ln" style={{ background: col }} /> : k === "pace" ? <i className="ln" style={{ background: C.coral }} /> : k === "dot" ? <i className="dt" />
+    : k === "line" ? <i className="ln" style={{ background: col }} /> : k === "pace" ? <i className="ln" style={{ background: C.pace }} /> : k === "dot" ? <i className="dt" />
     : k === "nb" ? <i className="grain" style={{ background: C.navyFill }} /> : k === "ex" ? <i className="grain" style={{ background: C.purple }} /> : <i className="ch" />;
   return <div className="mo-key">{items.map(([t, k]) => <span key={t}>{mark(k)}{t}</span>)}</div>;
 }
@@ -1302,7 +1302,7 @@ function Cover({ it, live }) {
   if (it.cover === "line") { const lo = 96.5, hi = 99, W = 300, H = 110, X = (i) => 14 + i * ((W - 28) / 5), Y = (v) => 10 + (1 - (v - lo) / (hi - lo)) * (H - 20);
     return (
       <span className="bdc bdc-line"><small>GRR, May to October</small><b>Hold above 97%</b>
-        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><line x1="0" x2={W} y1={Y(97)} y2={Y(97)} stroke={C.coral} strokeWidth="1" strokeDasharray="0.1 3" strokeLinecap="round" />
+        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><line x1="0" x2={W} y1={Y(97)} y2={Y(97)} stroke={C.pace} strokeWidth="1" strokeDasharray="0.1 3" strokeLinecap="round" />
           <polyline points={GRR6.map((v, i) => `${X(i)},${Y(v)}`).join(" ")} fill="none" stroke={C.navy} strokeWidth="1.5" strokeLinejoin="round" />
           {GRR6.map((v, i) => <circle key={i} cx={X(i)} cy={Y(v)} r={i === 5 ? 3.5 : 2.2} fill={C.navy} />)}</svg></span>); }
   if (it.cover === "site") return (

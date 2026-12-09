@@ -140,7 +140,7 @@ export function BookedTicks({ p }) {
     if (y < ty - 12 || y > ty + th + 6) return null; // on the ticks only
     const i = clamp(Math.round((x - tw / 2) / pitch), 0, N - 1);
     const k = i + 1;
-    const st = k <= nA ? ["Booked", C.purple] : k < nP ? ["Behind pace", C.axis] : k === nP ? ["Pace", C.coral] : ["Left to October target", C.edge];
+    const st = k <= nA ? ["Booked", C.purple] : k < nP ? ["Behind pace", C.axis] : k === nP ? ["Pace", C.pace] : ["Left to October target", C.edge];
     return { i, tip: { x: i * pitch + tw / 2, y: ty - 10, align: tipAlign(i * pitch), title: `$${(k * perTick).toFixed(1)}K`, rows: [{ c: st[1], k: st[0] }, { k: "1 tick = $12.1K" }] } };
   };
   return (
@@ -157,7 +157,7 @@ export function BookedTicks({ p }) {
               if (k <= nA) {
                 const f = stag(fillP, i, nA, spread * 0.6);
                 const hh = kh * f;
-                const col = mixHex(C.purple, C.coral, i / (nP - 1)); // purple → full salmon at pace
+                const col = mixHex(C.purple, C.pace, i / (nP - 1)); // purple → full salmon at pace
                 return (
                   <g key={i}>
                     <rect x={x + 0.25} y={ky + 0.25} width={tw - 0.5} height={kh - 0.5} rx={1} fill={C.paper} stroke={C.line} strokeWidth={0.5} opacity={tIn} />
@@ -171,7 +171,7 @@ export function BookedTicks({ p }) {
                 return (
                   <g key={i}>
                     <rect x={x + 0.25} y={ky + 0.25} width={tw - 0.5} height={kh - 0.5} rx={1} fill={C.paper} stroke={C.line} strokeWidth={0.5} opacity={tIn} />
-                    <rect x={x} y={ty + th - kh * f} width={tw} height={kh * f} rx={1} fill={C.coral} filter="url(#grain)" />
+                    <rect x={x} y={ty + th - kh * f} width={tw} height={kh * f} rx={1} fill={C.pace} filter="url(#grain)" />
                   </g>
                 );
               }
@@ -189,8 +189,8 @@ export function BookedTicks({ p }) {
             const s = dotP > 0 ? 1 + 0.25 * Math.sin(Math.PI * dotP) * (1 - dotP) : 0;
             return (
               <g opacity={Math.min(1, dotP * 2)}>
-                <circle cx={cx} cy={78.5} r={4.5 * Math.min(1, s)} fill={C.coral} />
-                <Small x={cx - 10} y={82} fill={C.coral} w={600} size={11} anchor="end">Pace $573.8K</Small>
+                <circle cx={cx} cy={78.5} r={4.5 * Math.min(1, s)} fill={C.pace} />
+                <Small x={cx - 10} y={82} fill={C.pace} w={600} size={11} anchor="end">Pace $573.8K</Small>
               </g>
             );
           })()}
@@ -225,7 +225,7 @@ export function WinRings({ p }) {
   const pick = (x, y) => {
     const d = Math.hypot(x - cx, y - cy);
     if (d > ro - sw / 2 - 1 && d < ro + sw / 2 + 2) return { ring: "won", tip: { x: cx + ro + 18, y: cy - 30, align: "left", title: "Won 31.9%", rows: [{ c: C.purple, k: "Share of expansion deals won" }] } };
-    if (d > ri - sw / 2 - 1 && d < ri + sw / 2 + 1) return { ring: "goal", tip: { x: cx - ro - 18, y: cy - 30, align: "right", title: "Goal 60%", rows: [{ c: C.coral, k: "28.1 pts to close" }] } };
+    if (d > ri - sw / 2 - 1 && d < ri + sw / 2 + 1) return { ring: "goal", tip: { x: cx - ro - 18, y: cy - 30, align: "right", title: "Goal 60%", rows: [{ c: C.pace, k: "28.1 pts to close" }] } };
     return null;
   };
   return (
@@ -247,7 +247,7 @@ export function WinRings({ p }) {
             </g>
             <g transform={zr(inP)}><g clipPath="url(#wedge-goal)" opacity={dimGoal}>
               <g filter="url(#grain)">
-                <circle cx={cx} cy={cy} r={ri} fill="none" stroke={C.coral} strokeWidth={sw} strokeDasharray={dash(ri)} transform={`rotate(-90 ${cx} ${cy})`} />
+                <circle cx={cx} cy={cy} r={ri} fill="none" stroke={C.pace} strokeWidth={sw} strokeDasharray={dash(ri)} transform={`rotate(-90 ${cx} ${cy})`} />
               </g>
             </g></g>
             <g transform={zr(outP)}><g clipPath="url(#wedge-won)" opacity={dimWon}>
@@ -257,9 +257,9 @@ export function WinRings({ p }) {
             </g></g>
             {/* callouts, as in the Figma trial: Goal left, Current Rate right, joined by leader lines */}
             <g opacity={dimGoal}>
-              <Small x={114} y={126} fill={C.coral} w={600} size={11} opacity={Math.min(1, goalP * 1.5)}>Goal</Small>
-              <Big x={109} y={168} fill={C.coral}>{`${Math.round(60 * goalP)}%`}</Big>
-              <line x1={218} y1={152} x2={218 + 105 * lab} y2={152} stroke={C.coral} strokeWidth={0.5} />
+              <Small x={114} y={126} fill={C.pace} w={600} size={11} opacity={Math.min(1, goalP * 1.5)}>Goal</Small>
+              <Big x={109} y={168} fill={C.pace}>{`${Math.round(60 * goalP)}%`}</Big>
+              <line x1={218} y1={152} x2={218 + 105 * lab} y2={152} stroke={C.pace} strokeWidth={0.5} />
             </g>
             <g opacity={dimWon}>
               <Small x={552} y={59} fill={C.purple} w={600} size={11} opacity={Math.min(1, wonP * 1.5)}>Current Rate</Small>
@@ -297,7 +297,7 @@ export function LogosArea({ p }) {
     if (x < 0 || y < Math.min(Y(vv), Y(pace)) - 16 || y > base + 4) return null; // on the area or its lines, not the space above
     if (d <= 27) { const v = at(d); return { d, y: Y(v), tip: { x: X(d), y: Y(v) - 16, align: tipAlign(X(d)), title: `Oct ${d}`, rows: [{ c: C.navyFill, k: "Signed", v: Math.round(v) }, { c: C.axis, k: "Pace", v: Math.round(pace) }] } }; }
     const v = 55 + ((proj - 55) * (d - 27)) / 4;
-    return { d, y: Y(v), tip: { x: X(d), y: Y(v) - 16, align: "right", title: `Oct ${d}`, rows: [{ c: C.coral, k: "Projected", v: Math.round(v) }, { c: C.axis, k: "Pace", v: Math.round(pace) }] } };
+    return { d, y: Y(v), tip: { x: X(d), y: Y(v) - 16, align: "right", title: `Oct ${d}`, rows: [{ c: C.pace, k: "Projected", v: Math.round(v) }, { c: C.axis, k: "Pace", v: Math.round(pace) }] } };
   };
   return (
     <VisualFrame label="New logos signed this month" pick={pick}>
@@ -316,8 +316,8 @@ export function LogosArea({ p }) {
             const s = clamp((sweepX - X(d)) / 30);
             return (
               <g key={d} opacity={s}>
-                <line x1={X(d) + 0.5} y1={63} x2={X(d) + 0.5} y2={Y(v)} stroke={C.coral} strokeWidth={1} />
-                <circle cx={X(d) + 0.5} cy={Y(v)} r={3 * s} fill={C.coral} stroke={C.paper} strokeWidth={1.5} />
+                <line x1={X(d) + 0.5} y1={63} x2={X(d) + 0.5} y2={Y(v)} stroke={C.pace} strokeWidth={1} />
+                <circle cx={X(d) + 0.5} cy={Y(v)} r={3 * s} fill={C.pace} stroke={C.paper} strokeWidth={1.5} />
                 <Small x={X(d) + 0.5} y={60} fill={C.navy} size={12} anchor="middle">{v}</Small>
               </g>
             );
@@ -325,27 +325,27 @@ export function LogosArea({ p }) {
           {/* today: gap to pace, then the peak */}
           {(() => { const s = clamp((sweepX - X(27) + 2) / 2); const g = win(p, 0.78, 0.92); return (
             <g opacity={s}>
-              <line x1={X(27)} y1={Y(55)} x2={X(27)} y2={lerp(Y(55), Y(paceNow), g)} stroke={C.coral} strokeWidth={2} />
-              <circle cx={X(27)} cy={Y(paceNow)} r={3.5 * g} fill={C.coral} />
-              <circle cx={X(27)} cy={Y(55)} r={9 * s} fill={C.coral} stroke={C.paper} strokeWidth={2.45} />
-              <circle cx={X(27)} cy={Y(55)} r={6 * s} fill={C.coral} stroke={C.paper} strokeWidth={1.6} />
+              <line x1={X(27)} y1={Y(55)} x2={X(27)} y2={lerp(Y(55), Y(paceNow), g)} stroke={C.pace} strokeWidth={2} />
+              <circle cx={X(27)} cy={Y(paceNow)} r={3.5 * g} fill={C.pace} />
+              <circle cx={X(27)} cy={Y(55)} r={9 * s} fill={C.pace} stroke={C.paper} strokeWidth={2.45} />
+              <circle cx={X(27)} cy={Y(55)} r={6 * s} fill={C.pace} stroke={C.paper} strokeWidth={1.6} />
             </g>); })()}
-          <line x1={X(27)} y1={Y(55)} x2={lerp(X(27), X(31), projP)} y2={lerp(Y(55), Y(proj), projP)} stroke={C.coral} strokeWidth={1.5} strokeDasharray="2 3" strokeLinecap="round" />
+          <line x1={X(27)} y1={Y(55)} x2={lerp(X(27), X(31), projP)} y2={lerp(Y(55), Y(proj), projP)} stroke={C.pace} strokeWidth={1.5} strokeDasharray="2 3" strokeLinecap="round" />
           <g opacity={projP}>
-            <circle cx={X(31)} cy={Y(proj)} r={3} fill={C.coral} stroke={C.paper} strokeWidth={1.5} />
-            <Small x={711} y={121} fill={C.coral} w={600} size={11} anchor="end">{`${Math.round(proj)} projected`}</Small>
+            <circle cx={X(31)} cy={Y(proj)} r={3} fill={C.pace} stroke={C.paper} strokeWidth={1.5} />
+            <Small x={711} y={121} fill={C.pace} w={600} size={11} anchor="end">{`${Math.round(proj)} projected`}</Small>
           </g>
           <g opacity={tgtP}>
-            <circle cx={X(31)} cy={Y(85)} r={3.5 * clamp(tgtP * 1.4)} fill={C.coral} />
-            <Small x={712} y={68} fill={C.coral} w={600} size={11} anchor="end">Target 85</Small>
+            <circle cx={X(31)} cy={Y(85)} r={3.5 * clamp(tgtP * 1.4)} fill={C.pace} />
+            <Small x={712} y={68} fill={C.pace} w={600} size={11} anchor="end">Target 85</Small>
           </g>
           {[[6, "OCT 6"], [13, "OCT 13"], [20, "OCT 20"], [27, "OCT 27"], [31, "OCT 31"]].map(([d, t]) => (
-            <Small key={d} x={d === 31 ? W : X(d)} y={198} anchor={d === 31 ? "end" : "middle"} fill={d === 27 ? C.coral : C.axis} w={d === 27 ? 600 : 500} opacity={win(p, 0, 0.3)}>{t}</Small>
+            <Small key={d} x={d === 31 ? W : X(d)} y={198} anchor={d === 31 ? "end" : "middle"} fill={d === 27 ? C.pace : C.axis} w={d === 27 ? 600 : 500} opacity={win(p, 0, 0.3)}>{t}</Small>
           ))}
           {h && (
             <g pointerEvents="none">
               <line x1={X(h.d)} y1={top - 10} x2={X(h.d)} y2={base} stroke={C.navy} strokeWidth={0.5} strokeDasharray="2 2" />
-              <circle cx={X(h.d)} cy={h.y} r={3.5} fill={C.paper} stroke={h.d > 27 ? C.coral : C.navy} strokeWidth={1.5} />
+              <circle cx={X(h.d)} cy={h.y} r={3.5} fill={C.paper} stroke={h.d > 27 ? C.pace : C.navy} strokeWidth={1.5} />
             </g>
           )}
         </>
@@ -365,7 +365,7 @@ export function DemoRuler({ p, d: cfg = DEMO_RULER }) {
   const gapP = win(p, 0.55, 0.85);
   const tgtP = win(p, 0.78, 1);
   const youV = lo + (cfg.you - lo) * meterP, ahead = cfg.lowerBetter ? cfg.you <= cfg.target : cfg.you >= cfg.target;
-  const gA = Math.min(cfg.you, cfg.target), gB = Math.max(cfg.you, cfg.target), gapCol = ahead ? C.teal : C.coral;
+  const gA = Math.min(cfg.you, cfg.target), gB = Math.max(cfg.you, cfg.target), gapCol = ahead ? C.teal : C.pace;
   const [kc, setKc] = useState(null);
   const keys = useKeyField(N, 4, kc);
   const lift = useContext(MotionCtx).D.keys.lift;
@@ -373,7 +373,7 @@ export function DemoRuler({ p, d: cfg = DEMO_RULER }) {
     if (y < ty - 20 || y > ty + th + 4) return null; // on the ruler only
     const v = clamp(lo + (x / W) * (hi - lo), lo, hi);
     const d = cfg.target - v, unit = cfg.suf === "%" ? " pts" : "";
-    return { v, tip: { x, y: ty - 26, align: tipAlign(x), title: f(v), rows: [d > 0 ? { c: cfg.lowerBetter ? C.teal : C.coral, k: `${cfg.pre}${Math.abs(d).toFixed(cfg.dec)}${unit || cfg.suf} below target` } : { c: cfg.lowerBetter ? C.coral : C.teal, k: `${cfg.pre}${(-d).toFixed(cfg.dec)}${unit || cfg.suf} above target` }] } };
+    return { v, tip: { x, y: ty - 26, align: tipAlign(x), title: f(v), rows: [d > 0 ? { c: cfg.lowerBetter ? C.teal : C.pace, k: `${cfg.pre}${Math.abs(d).toFixed(cfg.dec)}${unit || cfg.suf} below target` } : { c: cfg.lowerBetter ? C.pace : C.teal, k: `${cfg.pre}${(-d).toFixed(cfg.dec)}${unit || cfg.suf} above target` }] } };
   };
   return (
     <VisualFrame label={cfg.label} pick={(x, y) => { const r = pick(x, y); setKc(r ? x : null); return r; }}>
@@ -403,9 +403,9 @@ export function DemoRuler({ p, d: cfg = DEMO_RULER }) {
             <Small x={X(cfg.you) + (cfg.you > cfg.target ? 4 : -4)} y={137} fill={C.purple} w={600} size={11} anchor={cfg.you > cfg.target ? "start" : "end"}>{cfg.youLabel || "You"}</Small>
           </g>
           <g opacity={tgtP} transform={`translate(0 ${-8 * (1 - E(tgtP))})`}>
-            <line x1={X(cfg.target)} y1={129} x2={X(cfg.target)} y2={185} stroke={C.coral} strokeWidth={1.5} />
-            <circle cx={X(cfg.target)} cy={129} r={3.5} fill={C.coral} />
-            <Small x={X(cfg.target) + (cfg.you > cfg.target ? -8 : 8)} y={137} fill={C.coral} w={600} size={11} anchor={cfg.you > cfg.target ? "end" : "start"}>{`Target ${f(cfg.target)}`}</Small>
+            <line x1={X(cfg.target)} y1={129} x2={X(cfg.target)} y2={185} stroke={C.pace} strokeWidth={1.5} />
+            <circle cx={X(cfg.target)} cy={129} r={3.5} fill={C.pace} />
+            <Small x={X(cfg.target) + (cfg.you > cfg.target ? -8 : 8)} y={137} fill={C.pace} w={600} size={11} anchor={cfg.you > cfg.target ? "end" : "start"}>{`Target ${f(cfg.target)}`}</Small>
           </g>
           {cfg.ticks.map((v) => <Small key={v} x={v === hi ? W : X(v)} y={202} anchor={v === lo ? "start" : v === hi ? "end" : "middle"} fill={C.mute} opacity={win(p, 0, 0.3)}>{tk(v)}</Small>)}
         </>
@@ -440,7 +440,7 @@ export function ExpansionLines({ p, d: cfg = EXP_LINES, narrow = false, bare = f
     const d = clamp(Math.round(1 + ((x - x0) / (x1 - x0)) * 30), 1, 31);
     const pv = at(goal, d), lineY = Math.min(Y(pv), d <= T ? Y(at(book, d)) : base);
     if (y < lineY - 16 || y > base + 4) return null; // on the lines or the fill under them, not the space above
-    const rows = [{ c: C.coral, k: cfg.rowsK[1], v: money(pv) }];
+    const rows = [{ c: C.pace, k: cfg.rowsK[1], v: money(pv) }];
     if (d <= T) { const bv = at(book, d); rows.unshift({ c: C.navy, k: cfg.rowsK[0], v: money(bv) }); rows.push({ k: "Gap", v: money(Math.abs(pv - bv)) }); }
     return { d, tip: { x: X(d), y: Y(pv) - 14, align: tipAlign(X(d)), title: d === T ? `Today · Oct ${T}` : `Oct ${d}`, rows } };
   };
@@ -458,13 +458,13 @@ export function ExpansionLines({ p, d: cfg = EXP_LINES, narrow = false, bare = f
             <tspan fontSize={48} letterSpacing="-0.03em">{`$${(cfg.big[0] * win(bookedNow / bEnd, 0, 1)).toFixed(cfg.big[2])}${cfg.big[1]}`}</tspan>
             <tspan dx={8} fontSize={13}>{cfg.big[3]}</tspan>
           </text>
-          <text x={0} y={86} fill={C.coral}>
+          <text x={0} y={86} fill={C.pace}>
             <tspan fontSize={32} letterSpacing="-0.03em">{`$${(cfg.sub[0] * win(paceNow / paceT, 0, 1)).toFixed(cfg.sub[2])}${cfg.sub[1]}`}</tspan>
             <tspan dx={8} fontSize={13}>{cfg.sub[3]}</tspan>
           </text></> : (
           <text x={0} y={20} fontSize={22}>
             <tspan fill={C.navy} fontWeight={600}>{`$${cfg.big[0].toFixed(cfg.big[2])}${cfg.big[1]}`}</tspan><tspan fill={C.navy} dx={6}>{cfg.big[3]}</tspan>
-            <tspan fill={C.coral} dx={18} fontWeight={600}>{`$${cfg.sub[0].toFixed(cfg.sub[2])}${cfg.sub[1]}`}</tspan><tspan fill={C.coral} dx={6}>{cfg.sub[3]}</tspan>
+            <tspan fill={C.pace} dx={18} fontWeight={600}>{`$${cfg.sub[0].toFixed(cfg.sub[2])}${cfg.sub[1]}`}</tspan><tspan fill={C.pace} dx={6}>{cfg.sub[3]}</tspan>
           </text>)}
           {cfg.ticks.map((v) => (
             <g key={v} opacity={win(p, 0, 0.25)}>
@@ -473,24 +473,24 @@ export function ExpansionLines({ p, d: cfg = EXP_LINES, narrow = false, bare = f
             </g>
           ))}
           <g clipPath="url(#exp-sweep)">
-            <g clipPath="url(#exp-goal)">{stripes.map((x) => <line key={x} x1={x} y1={top} x2={x} y2={base} stroke={C.coral} strokeOpacity={0.45} strokeWidth={0.5} />)}</g>
+            <g clipPath="url(#exp-goal)">{stripes.map((x) => <line key={x} x1={x} y1={top} x2={x} y2={base} stroke={C.pace} strokeOpacity={0.45} strokeWidth={0.5} />)}</g>
             <g clipPath="url(#exp-book)">
               <rect x={x0} y={top} width={x1 - x0} height={base - top} fill={C.paper} />
               {stripes.map((x) => <line key={x} x1={x} y1={top} x2={x} y2={base} stroke={C.navy} strokeOpacity={0.35} strokeWidth={0.5} />)}
             </g>
-            <path d={path(goalA)} fill="none" stroke={C.coral} strokeWidth={1.25} />
+            <path d={path(goalA)} fill="none" stroke={C.pace} strokeWidth={1.25} />
             <path d={path(bookA)} fill="none" stroke={C.navy} strokeWidth={1.25} />
           </g>
           {sweep > 0 && sweep < 1 && (
             <g opacity={Math.min(1, (1 - sweep) * 12)}>
-              <circle cx={sx} cy={Y(at(goal, dSweep))} r={3.5} fill={C.coral} stroke={C.paper} strokeWidth={1.5} />
+              <circle cx={sx} cy={Y(at(goal, dSweep))} r={3.5} fill={C.pace} stroke={C.paper} strokeWidth={1.5} />
               {dSweep < T && <circle cx={sx} cy={Y(at(book, dSweep))} r={3.5} fill={C.navy} stroke={C.paper} strokeWidth={1.5} />}
             </g>
           )}
           {(() => { const s = clamp((dSweep - T) * 1.2); return <circle cx={X(T)} cy={Y(bEnd)} r={4.5 * s} fill={C.navy} stroke={C.paper} strokeWidth={1.5} />; })()}
           <g opacity={clamp((dSweep - 30.2) * 2)}>
-            <circle cx={X(31)} cy={Y(gEnd)} r={3.5} fill={C.coral} stroke={C.paper} strokeWidth={1.5} />
-            <Small x={708} y={19} fill={C.coral} w={600} size={11} anchor="end">{cfg.target}</Small>
+            <circle cx={X(31)} cy={Y(gEnd)} r={3.5} fill={C.pace} stroke={C.paper} strokeWidth={1.5} />
+            <Small x={708} y={19} fill={C.pace} w={600} size={11} anchor="end">{cfg.target}</Small>
           </g>
           {(narrow ? [[1, "Oct 1"], [15, "Oct 15"], [T, "Today"], [31, "Oct 31"]] : [[1, "Oct 1"], [8, "Oct 8"], [15, "Oct 15"], [T, "Today"], [31, "Oct 31"]]).filter(([d, t]) => t === "Today" || d === 1 || Math.abs(d - T) > 3).map(([d, t]) => (
             <Small key={d + t} x={d === 1 ? x0 : d === 31 ? x1 : X(d)} y={190} anchor={d === 1 ? "start" : d === 31 ? "end" : "middle"} fill={d === T ? C.navy : C.axis} w={d === T ? 600 : 500} opacity={win(p, 0, 0.3)}>{t}</Small>
@@ -499,7 +499,7 @@ export function ExpansionLines({ p, d: cfg = EXP_LINES, narrow = false, bare = f
             <g pointerEvents="none">
               <line x1={X(h.d)} y1={top} x2={X(h.d)} y2={base} stroke={C.navy} strokeWidth={0.5} strokeDasharray="2 2" />
               {h.d <= T && <circle cx={X(h.d)} cy={Y(at(book, h.d))} r={3.5} fill={C.paper} stroke={C.navy} strokeWidth={1.5} />}
-              <circle cx={X(h.d)} cy={Y(at(goal, h.d))} r={3.5} fill={C.paper} stroke={C.coral} strokeWidth={1.5} />
+              <circle cx={X(h.d)} cy={Y(at(goal, h.d))} r={3.5} fill={C.paper} stroke={C.pace} strokeWidth={1.5} />
             </g>
           )}
         </>
@@ -522,9 +522,9 @@ export function TtvLollipop({ p }) {
   const numP = win(p, 0.1, 0.32);
   const stemTop = 120.5, stemY = lerp(base, stemTop, riseP);
   const pick = (x, y) => {
-    if (Math.abs(x - X(15)) < 10 && y > 100) return { on: "t", tip: { x: X(15), y: stemTop - 14, title: "Target · 15 days", rows: [{ c: C.coral, k: "Days to 10 handoffs" }] } };
+    if (Math.abs(x - X(15)) < 10 && y > 100) return { on: "t", tip: { x: X(15), y: stemTop - 14, title: "Target · 15 days", rows: [{ c: C.pace, k: "Days to 10 handoffs" }] } };
     if (Math.abs(x - X(20.9)) < 10 && y > 100) return { on: "a", tip: { x: X(20.9), y: stemTop - 14, title: "Current · 20.9 days", rows: [{ c: C.purple, k: "Average across accounts" }] } };
-    if (x > X(15) && x < X(20.9) && y > 150) return { on: "b", tip: { x: (X(15) + X(20.9)) / 2, y: 150, title: "+5.9 days", rows: [{ c: C.coral, k: "39% over target" }] } };
+    if (x > X(15) && x < X(20.9) && y > 150) return { on: "b", tip: { x: (X(15) + X(20.9)) / 2, y: 150, title: "+5.9 days", rows: [{ c: C.pace, k: "39% over target" }] } };
     return null;
   };
   return (
@@ -532,11 +532,11 @@ export function TtvLollipop({ p }) {
       {(h) => (
         <>
           <defs>
-            <linearGradient id="ttv-band" x1="0" x2="1"><stop offset="0" stopColor={C.coral} /><stop offset="1" stopColor={C.purple} /></linearGradient>
+            <linearGradient id="ttv-band" x1="0" x2="1"><stop offset="0" stopColor={C.pace} /><stop offset="1" stopColor={C.purple} /></linearGradient>
           </defs>
           <g opacity={numP} transform={`translate(0 ${-6 * (1 - E(numP))})`}>
             <text x={0} y={34} fontSize={40} letterSpacing="-0.03em" fill={C.purple}>Current: 20.9d</text>
-            <text x={1} y={80} fontSize={40} letterSpacing="-0.03em" fill={C.coral}>Target: 15d</text>
+            <text x={1} y={80} fontSize={40} letterSpacing="-0.03em" fill={C.pace}>Target: 15d</text>
           </g>
           <line x1={0} y1={base + 0.25} x2={W * axisP} y2={base + 0.25} stroke={C.edge} strokeWidth={0.5} />
           {Array.from({ length: 31 }, (_, d) => {
@@ -552,8 +552,8 @@ export function TtvLollipop({ p }) {
           )}
           <Small x={X(mid)} y={179} fill={C.paper} w={600} size={11} anchor="middle" opacity={win(openP, 0.45, 0.8)}>{`${gapD.toFixed(1)} days`}</Small>
           <g opacity={h && h.on === "a" ? 0.4 : 1}>
-            <line x1={X(tD)} y1={base} x2={X(tD)} y2={stemY} stroke={C.coral} strokeWidth={1} />
-            <circle cx={X(tD)} cy={stemY} r={3.5 * clamp(riseP * 3)} fill={C.coral} stroke={C.paper} strokeWidth={1.5} />
+            <line x1={X(tD)} y1={base} x2={X(tD)} y2={stemY} stroke={C.pace} strokeWidth={1} />
+            <circle cx={X(tD)} cy={stemY} r={3.5 * clamp(riseP * 3)} fill={C.pace} stroke={C.paper} strokeWidth={1.5} />
           </g>
           <g opacity={h && h.on === "t" ? 0.4 : 1}>
             <line x1={X(cD)} y1={base} x2={X(cD)} y2={stemY} stroke={C.purple} strokeWidth={1} />
