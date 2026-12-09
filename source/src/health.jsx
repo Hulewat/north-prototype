@@ -14,7 +14,7 @@ import { PinIcon, AskChartIcon, PinButton, AskButton, SyncAllButton, SyncButton,
 const REDUCED = prefersReduced();
 export const PURPLE = "#744ccb";
 // one green ramp for every "on pace" on these pages: light (85–99), mid (100–119), deep (120%+ and status fills)
-export const GREEN = { light: "#c6e2e4", mid: "#6aacb3", deep: "#257985" };
+export const GREEN = { light: "#c7e7e0", mid: "#63b5a6", deep: "#0b7d6b" }; // good, in the positive aqua green
 // off plan is a deep berry rather than a pure red: it sits next to purple as one "miss" family and never reads as green-vs-red
 export const OFF = "#9b1b5a";
 export const SETTLE = bezier([0.16, 1, 0.3, 1]);

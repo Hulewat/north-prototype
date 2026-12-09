@@ -17,7 +17,7 @@ const MONTHS = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
 const pitch = (CW - x0) / 6, MX = (i) => x0 + pitch * i + pitch / 2;
 
 // month-over-month: green when it moved the good way, red when it moved the bad way (lower-is-better metrics flip)
-const UP = "#257985", DOWN = "#9b1b5a";
+const UP = "#0b7d6b", DOWN = "#9b1b5a";
 const moveColor = (d, better) => (d === 0 ? undefined : (d > 0) === (better !== "down") ? UP : DOWN);
 export const mix = (a, b, t) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, "0")).join("");
 
