@@ -1,0 +1,90 @@
+const { chromium } = require('playwright'); const fs = require('fs');
+const OUT2 = __dirname + '/cap2.json';
+const items = [];
+const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
+(async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+  const go = async (hash) => { await p.goto('about:blank'); await p.goto('file:///home/claude/north-prototype._/index.html' + (hash ? '#' + hash : '')); await p.waitForTimeout(3600); };
+  // snap the element (and, if given, extra floating elements like tooltips positioned relative to it)
+  const snap = async (sel, idx = 0) => p.evaluate(({ sel, idx }) => {
+    const t = typeof sel === 'string' ? document.querySelectorAll(sel)[idx] : null; if (!t) return null;
+    const rect = t.getBoundingClientRect();
+    const chain = []; let n = t.parentElement; while (n && n !== document.body && n !== document.documentElement) { chain.unshift({ tag: n.tagName.toLowerCase(), cls: n.getAttribute('class') || '' }); n = n.parentElement; }
+    document.querySelectorAll('[data-hov]').forEach((x) => x.removeAttribute('data-hov'));
+    const hov = [...document.querySelectorAll(':hover')]; hov.forEach((x) => { if (t.contains(x) || x === t) x.setAttribute('data-hov', ''); });
+    const cvs = [...t.querySelectorAll('canvas')].map((c) => { try { return c.toDataURL(); } catch (e) { return ''; } });
+    const clone = t.cloneNode(true); hov.forEach((x) => x.removeAttribute('data-hov'));
+    [...clone.querySelectorAll('canvas')].forEach((c, i) => { const img = document.createElement('img'); img.src = cvs[i]; img.className = c.className; img.setAttribute('style', c.getAttribute('style') || ''); img.style.width = c.getBoundingClientRect ? (c.style.width || '') : ''; c.replaceWith(img); }); clone.querySelectorAll("script").forEach((x) => x.remove());
+    // floating tips drawn in a portal: bring them in, placed where they sit relative to the element
+    const extra = [...document.querySelectorAll('body > .tip, body > [class*="cv-tip"], body > .chart-tip, .cv-tip')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && !t.contains(e); }).map((e) => { const r = e.getBoundingClientRect(); const c = e.cloneNode(true); c.style.position = 'absolute'; c.style.left = (r.left - rect.left) + 'px'; c.style.top = (r.top - rect.top) + 'px'; c.style.right = 'auto'; c.style.bottom = 'auto'; c.style.transform = 'none'; c.style.translate = 'none'; return c.outerHTML; });
+    clone.style.position = 'relative'; clone.style.left = 'auto'; clone.style.top = 'auto'; clone.style.right = 'auto'; clone.style.bottom = 'auto'; const W = Math.min(rect.width, 1120); clone.style.width = W + 'px'; if (rect.width > 1120) clone.style.overflow = 'hidden'; clone.style.height = rect.height + 'px'; clone.style.margin = '0'; clone.style.flex = 'none'; clone.style.transform = 'none'; clone.style.translate = 'none';
+    if (extra.length) clone.insertAdjacentHTML('beforeend', extra.join(''));
+    let html = clone.outerHTML;
+    for (let i = chain.length - 1; i >= 0; i--) { const c = chain[i]; const tag = /^(ul|ol|li|table|tbody|tr|td|thead|th|dl)$/.test(c.tag) ? c.tag : 'div'; html = `<${tag} class="${c.cls.replace(/"/g, '')}" data-w>${html}</${tag}>`; }
+    return { html, w: Math.round(W), h: Math.round(rect.height) };
+  }, { sel, idx });
+  const hoverIn = async (sel, idx, fx = 0.5, fy = 0.5) => { const el = p.locator(sel).nth(idx); await el.scrollIntoViewIfNeeded(); const bb = await el.boundingBox(); if (!bb) return false; await p.mouse.move(bb.x + bb.width * fx, bb.y + bb.height * fy, { steps: 4 }); await p.waitForTimeout(900); return true; };
+  const add = async (family, name, where, sel, idx, states, note) => {
+    if (ONLY && !ONLY.test(name)) return;
+    const out = { family, name, where, note: note || '', states: [] };
+    for (const [label, act] of states) { try { if (act) await act(); const s = await snap(sel, idx); if (s) out.states.push({ label, ...s }); else console.log('  miss', name, label); } catch (e) { console.log('  err', name, label, e.message.slice(0, 120)); } await p.mouse.move(5, 890); await p.waitForTimeout(400); }
+    items.push(out); console.log(family, '·', name, out.states.map((s) => `${s.label} ${s.w}x${s.h} ${Math.round(s.html.length / 1024)}K`).join(' | '));
+  };
+  const scrollTo = async (sel, idx = 0) => { try { const el = p.locator(sel).nth(idx); await el.scrollIntoViewIfNeeded({ timeout: 4000 }); await p.waitForTimeout(500); } catch (e) { console.log('  noscroll', sel); } };
+  const seat = async (name) => { await p.locator('.acct, .side-foot button').last().click().catch(() => {}); await p.waitForTimeout(600); const o = p.locator('.acct-o', { hasText: name }); if (await o.count()) { await o.first().click(); await p.waitForTimeout(2500); } };
+  const hash = async (h) => { await p.evaluate((h) => { location.hash = h; }, h); await p.waitForTimeout(3200); };
+  p.setDefaultTimeout(6000);
+  const grain = async () => p.evaluate(() => { const f = document.getElementById('grain'); return f ? f.closest('svg').outerHTML : ''; });
+
+  // ---------- CARDS
+  await go('your-day'); const G = await grain();
+  await add('Cards', 'NeedsYou', 'Your Day (leadership)', '.nd', 0, [['Rest'], ['Hover a row', () => hoverIn('.nd-row', 0, 0.4, 0.5)]]);
+  await go('your-day'); await p.locator('.nd-row').first().click(); await p.waitForTimeout(1600);
+  await add('Cards', 'NeedsYou', 'Your Day (leadership)', '.nd', 0, [['Opened in place']]);
+  await go('your-day');
+  await add('Cards', 'Calendar', 'Your Day', '.mg-grid', 0, [['Rest'], ['Hover a day', () => hoverIn('.mg-mini-d', 10, 0.5, 0.5)]]);
+  await add('Chat', 'AskBar', 'Your Day', '.home-ask', 0, [['With suggestions']]);
+  await go('dashboard');
+  await add('Cards', 'CampaignBoard', 'Dashboard', '.cb', 0, [['Rest'], ['Hover', () => hoverIn('.cb', 0, 0.4, 0.5)]]);
+  await scrollTo('.top.is-goals');
+  await add('Cards', 'GoalTiles', 'Dashboard', '.top.is-goals', 0, [['Rest'], ['Hover', () => hoverIn('.top.is-goals .kslot', 0, 0.5, 0.4)]]);
+  await go('work');
+  await add('Cards', 'WorkInProgress', 'Work', '.wk-pi', 0, [['Rest'], ['Hover', () => hoverIn('.wk-pi', 0, 0.5, 0.3)]]);
+  await add('Lists', 'WorkRows', 'Work', '.wk-list', 0, [['Rest'], ['Hover a row', () => hoverIn('.wk-r', 1, 0.3, 0.5)]]);
+  await go('agents');
+  await add('Cards', 'AgentCard', 'Agents', '.agt-card2', 0, [['Rest']]);
+  await go('company-health'); await scrollTo('.talk');
+  await add('Lists', 'Conversations', 'Company Health', '.talk', 0, [['Rest'], ['Hover', () => hoverIn('.talk-item', 0, 0.4, 0.5)]]);
+  await go('dept-sales');
+  await scrollTo('.tm-blk');
+  await add('Cards', 'DeckCard', 'Sales', '.tm-blk', 0, [['Rest'], ['Hover', () => hoverIn('.tm-blk', 0, 0.3, 0.3)]]);
+  await scrollTo('.fl-grid');
+  await add('Cards', 'FileTiles', 'Sales', '.fl-grid', 0, [['Rest'], ['Hover a file', () => hoverIn('.fl-tile', 0, 0.5, 0.4)]]);
+  await go('dept-revops');
+  await add('Cards', 'DeckCover', 'RevOps', '.sd', 0, [['Rest'], ['Hover', () => hoverIn('.sd', 0, 0.5, 0.5)]]);
+  await go('dept-sales'); const dr = p.locator('.tm-rows li').first(); await dr.scrollIntoViewIfNeeded(); await dr.click(); await p.waitForTimeout(2600);
+  await add('Lists', 'DealSteps', 'Deal page', '.dp-steps', 0, [['Rest'], ['Ticked', async () => { await p.locator('.dp-tick').first().click(); await p.waitForTimeout(500); }]]);
+  await add('Cards', 'TheirSide', 'Deal page', '.dp-ct', 0, [['Rest'], ['Hover Call', () => hoverIn('.dp-call', 0, 0.5, 0.5)], ['Draft open', async () => { await p.locator('.dp-ct-a > button').first().click(); await p.waitForTimeout(1600); }]]);
+  // Sam's seat: his Home
+  await go(''); await seat('Sam'); await hash('dashboard');
+  await add('Cards', 'YourWork', "Sam's Home", '.fd-nc', 0, [['Rest'], ['Hover a row', () => hoverIn('.fd-nc li, .fd-nc [role=button]', 1, 0.4, 0.5)]]);
+  await scrollTo('.fd-mv');
+  await add('Cards', 'InProgress', "Sam's Home", '.fd-mv', 0, [['Rest'], ['Hover a row', () => hoverIn('.fd-mv-r', 0, 0.4, 0.5)]]);
+  await scrollTo('.fd-score');
+  await add('Cards', 'MonthSoFar', "Sam's Home", '.fd-score', 0, [['Rest'], ['Hover', () => hoverIn('.fd-line svg', 0, 0.55, 0.6)]]);
+
+  // ---------- CHAT
+  await go('');
+  await add('Chat', 'ChatHome', 'Ask North', '.chat-shell', 0, [['Empty']]);
+  await add('Chat', 'ConversationList', 'Ask North', '.chs-col', 0, [['Rest'], ['Hover', () => hoverIn('.sl-r', 2, 0.4, 0.5)]]);
+  await p.locator('.chat-compose textarea, .chat-compose input, .chat-input textarea, .chat-input input').first().click().catch(() => {});
+  await p.keyboard.type('Which lanes are behind?');
+  await add('Chat', 'Composer', 'Ask North', '.chat-compose, .home-ask', 0, [['Typing']]);
+  await p.keyboard.press('Enter'); await p.waitForTimeout(1700);
+  await add('Chat', 'Working', 'Ask North', '.ch-msg.ch-north-msg', 0, [['Working']]);
+  await add('Chat', 'UserMessage', 'Ask North', '.ch-msg.ch-user', 0, [['Rest']]);
+  await p.waitForTimeout(8500);
+  await add('Chat', 'Thread', 'Ask North', '.chat-shell', 0, [['Answered']]);
+  await add('Chat', 'AnswerActions', 'Ask North', '.ch-acts', 0, [['Rest'], ['Hover', () => hoverIn('.ch-acts button', 1, 0.5, 0.5)]]);
+  // a person's conversation
+  const dm = p.locator('.sl-r', { hasText: 'Jordan, Calvin' }); if (await dm.count()) { await dm.first().click(); await p.waitForTimeout(2500); await add('Chat', 'PeopleThread', 'Ask North', '.chat-shell', 0, [['Direct message']]); }
+  fs.writeFileSync(OUT2, JSON.stringify({ grain: G, items })); console.log('items', items.length, 'errors', errs.slice(0, 3).join(' ; ') || 'none'); await b.close(); })();
