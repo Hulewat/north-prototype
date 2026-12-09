@@ -539,7 +539,8 @@ function Moving({ going, onOpen, onClear, fresh = {} }) {
       <span className="fd-mv-f"><Stack ids={who} size={20} fit={44} face={(k, sz) => (AGENTS[k] ? <AgentMark id={k} size={sz} /> : <Pp k={k} size={sz} />)} /></span>
       <span className="fd-mv-t"><b>{p.t}</b>{p.rt && <RoutineMark />}<AnimatePresence mode="wait" initial={false}><motion.span key={live + (p.line || "")} className="fd-mv-s" initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -3 }} transition={{ duration: 0.25 }}>
         {p.zone === "landed" && <svg className="fd-rc-i" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m2.5 6.3 2.3 2.3L9.5 3.8" /></svg>}
-        {typeof p.line === "string" && p.line.toLowerCase().startsWith(String(live).toLowerCase()) ? p.line : <>{live}{p.line ? <>{live ? " \u00b7 " : ""}{p.line}</> : null}</>}</motion.span></AnimatePresence></span>
+        {(() => { const L = runs && live ? <span className="fd-mv-live">{live}</span> : live; // still moving: its status shimmers, as North's own "Thinking" does
+          return typeof p.line === "string" && p.line.toLowerCase().startsWith(String(live).toLowerCase()) ? <>{L}{p.line.slice(String(live).length)}</> : <>{L}{p.line ? <>{live ? " \u00b7 " : ""}{p.line}</> : null}</>; })()}</motion.span></AnimatePresence></span>
       {p.zone === "landed" ? <button type="button" className="fd-clr" onClick={() => onClear(p)}>Clear</button> : runs ? <Ticks prog={prog} /> : <span />}
     </div>; };
   return (

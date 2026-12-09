@@ -60,7 +60,7 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await scrollTo('.fl-grid');
   await add('Cards', 'FileTiles', 'Sales', '.fl-grid', 0, [['Rest'], ['Hover a file', () => hoverIn('.fl-tile', 0, 0.5, 0.4)]]);
   await go('dept-revops');
-  await add('Cards', 'DeckCover', 'RevOps', '.sd', 0, [['Rest'], ['Hover', () => hoverIn('.sd', 0, 0.5, 0.5)]]);
+  await add('Cards', 'DeckCover', 'RevOps', '.sd-fit', 0, [['Rest'], ['Hover', () => hoverIn('.sd-fit', 0, 0.5, 0.5)]]);
   await go('dept-sales'); const dr = p.locator('.tm-rows li').first(); await dr.scrollIntoViewIfNeeded(); await dr.click(); await p.waitForTimeout(2600);
   await add('Lists', 'DealSteps', 'Deal page', '.dp-steps', 0, [['Rest'], ['Ticked', async () => { await p.locator('.dp-tick').first().click(); await p.waitForTimeout(500); }]]);
   await add('Cards', 'TheirSide', 'Deal page', '.dp-ct', 0, [['Rest'], ['Hover Call', () => hoverIn('.dp-call', 0, 0.5, 0.5)], ['Draft open', async () => { await p.locator('.dp-ct-a > button').first().click(); await p.waitForTimeout(1600); }]]);

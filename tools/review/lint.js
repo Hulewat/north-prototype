@@ -62,6 +62,13 @@ const CHECKS = () => {
     const c = getComputedStyle(e), r = e.getBoundingClientRect(), b = getComputedStyle(e, '::before');
     const line = (parseFloat(c.borderTopWidth) > 0 && rgb(c.borderTopColor)[3] !== 0) ? [r.left, r.right] : b.content !== 'none' && b.borderTopWidth !== '0px' ? [r.left + (parseFloat(b.left) || 0), r.right - (parseFloat(b.right) || 0)] : null;
     if (line && (line[0] > 1 || line[1] < innerWidth - 1)) { out.push(`divider not full width (${Math.round(line[0])} to ${Math.round(line[1])}): ${name(e)}`); break; } }
+  // 9. a button is one line, always (Seth, Dec 9): no button text wraps to two lines
+  const BTN = '.rt-b, .tm-btn, .cc-btn, .btn-pri, .btn-out, .fd-act, .wk-create, .nmc-btn, button.is-pri, button.is-out';
+  for (const e of [...document.querySelectorAll(BTN)].filter(vis)) { const c = getComputedStyle(e), lh = parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.3;
+    if (e.innerText.trim() && e.scrollHeight > lh * 1.6 + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom)) { out.push(`button wraps to two lines: ${name(e)}`); break; } }
+  // 10. buttons side by side never touch: at least 8px between them
+  for (const e of [...document.querySelectorAll(BTN)].filter(vis)) { const n = e.nextElementSibling; if (!n || !n.matches(BTN) || !vis(n)) continue;
+    const a = e.getBoundingClientRect(), b = n.getBoundingClientRect(); if (Math.abs(a.top - b.top) < 4 && b.left - a.right < 7.5) { out.push(`buttons ${Math.round(b.left - a.right)}px apart: ${name(e)}`); break; } }
   return [...new Set(out)];
 };
 

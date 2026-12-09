@@ -1554,6 +1554,8 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 .cc-full.is-flatsrc:not(.is-big) { border-color: transparent; background-color: rgba(254,251,249,0); }
 .cc-full.is-flatsrc { transition: border-color var(--morph-d, .5s), box-shadow var(--morph-d, .5s), background-color var(--morph-d, .5s); }
 /* navy buttons: on hover they lift a touch, go a shade brighter, and a soft light sits where the cursor is (it follows it) */
+/* a button is one line, always */
+:is(.rt-b, .tm-btn, .cc-btn, .btn-pri, .btn-out, .fd-act, .wk-create, .rt-see) { white-space: nowrap; flex-shrink: 0; }
 :is(.btn-pri, .cc-btn, .voice, .rt-b.is-pri, .ar-go) { position: relative; isolation: isolate; overflow: hidden; transition: background-color .2s, box-shadow .25s, transform .2s; }
 :is(.btn-pri, .cc-btn, .voice, .rt-b.is-pri, .ar-go)::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
   background: radial-gradient(90px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.24), rgba(255,255,255,0) 70%); opacity: 0; transition: opacity .25s; }
@@ -2566,6 +2568,7 @@ button.gc-go:disabled { opacity: .35; }
 .fd-mk.is-ind i { animation: fdTick 1.8s linear infinite; }
 @keyframes fdTick { 0%, 100% { background: rgba(9,53,85,.14); } 6% { background: #0b7d6b; } 18% { background: rgba(9,53,85,.14); } }
 .fd-mv-r.is-done .fd-mv-s { color: var(--ink); }
+.fd-mv-live { font-weight: 500; background: linear-gradient(100deg, var(--ink) 0%, var(--ink) 35%, #ff725c 45%, #6d4fc2 52%, #0b7d6b 59%, var(--ink) 70%, var(--ink) 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: cc-shim 1.8s linear infinite; }
 .rt-mk { display: inline-flex; align-self: center; flex: none; margin-left: -4px; } .rt-mk .rt-g { width: 12px; height: 12px; } /* a routine's work: its mark before the title */
 .rl3-rts .rt-g { width: 12px; height: 12px; flex: none; } /* the routine mark in the face's spot, so the line under it aligns */ /* never a grid or flex item, whatever the host's own child rules say (Home's rows: ".fd-row > span") */
 .is-dark .hv-fill, .stg2.is-dark .hv-fill { background: rgba(255,255,255,.07); }
@@ -4664,7 +4667,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 /* a routine, as Sam drew it (Figma 44:3247): a paper surface sitting in a grey tray. What it is lives on the paper; what you
    can do sits in the tray below. Tray: 0.5 hairline, r8, 2px rim; surface r7 with 14/16/13 inside; actions 10 below, 14 to the edge. */
 .rt { display: flex; flex-direction: column; margin-top: 12px; max-width: 600px; padding: 2px 2px 14px; border: 0; outline: 0.5px solid var(--line); outline-offset: -0.5px; border-radius: 8px;
-  background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; color: var(--navy); }
+  background: var(--noise) 0 0 / 160px 160px repeat, linear-gradient(169deg, #ebf0f5 5.5%, #ffe3de 102.5%); background-blend-mode: soft-light, normal; color: var(--navy); } /* a routine keeps its own colour: the gradient, as on the phone */
 .rt.is-quiet { padding-bottom: 2px; }
 .rt { position: relative; } .rt-x { all: unset; cursor: pointer; position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--navy); transition: background-color .2s; } .rt-x:hover { background: var(--hover); }
 .rt-tl { all: unset; cursor: pointer; } .rt-tl:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
