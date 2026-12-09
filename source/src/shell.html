@@ -4665,6 +4665,8 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rt { display: flex; flex-direction: column; margin-top: 12px; max-width: 600px; padding: 2px 2px 14px; border: 0; outline: 0.5px solid var(--line); outline-offset: -0.5px; border-radius: 8px;
   background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; color: var(--navy); }
 .rt.is-quiet { padding-bottom: 2px; }
+.rt { position: relative; } .rt-x { all: unset; cursor: pointer; position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--navy); transition: background-color .2s; } .rt-x:hover { background: var(--hover); }
+.rt-tl { all: unset; cursor: pointer; } .rt-tl:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .rt-s { display: flex; flex-direction: column; padding: 14px 16px 13px; border-radius: 7px; background: var(--paper); }
 .rt-e { display: flex; align-items: center; gap: 5px; font-size: 13px; line-height: 18px; color: var(--mute); }
 .rt-g { flex: none; }
@@ -4674,6 +4676,9 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rt-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 0 16px; }
 .rt-b { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--paper); color: var(--navy); font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; }
 .rt-b.is-pri { background: var(--navy); color: #fff; }
+/* a routine card: Approve and Edit it; Not this is the × top right; the title opens what it would make */
+.rt-see { all: unset; cursor: pointer; display: inline-block; margin-top: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); } .rt-see:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rt-b.is-out { background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; } .rt-b.is-out:hover { background: var(--sec); }
 .rt-b.is-pri:disabled { opacity: .4; cursor: default; }
 .rt-b.is-q { background: transparent; color: var(--mute); transition: color .2s; }
 .rt-b.is-q:hover { color: var(--navy); }
@@ -5028,12 +5033,14 @@ html:has(.ms-wrap) .demo-land { display: none; }
 
 /* a draft an agent wrote for you: it opens under your step, private, and sends as you */
 .ar-draft { overflow: hidden; }
-.ar-draft-in { display: flex; flex-direction: column; gap: 10px; padding: 14px 0 4px 40px; }
-.ar-draft-h { display: flex; justify-content: space-between; gap: 12px; margin: 0; font-size: 13px; line-height: 18px; color: var(--mute); }
+/* a draft is a letter on paper in its frame (the Card): who it's to, then the words, edited in place with no box around them;
+   Send and Discard sit on the frame under it, the main call on the left */
+.ar-draft-in { display: flex; flex-direction: column; gap: 0; margin: 14px 0 4px; padding: 1px; border-radius: 9px; background: var(--well); }
+.ar-draft-h { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 14px 18px 0; border-radius: 8px 8px 0 0; background: var(--paper); font-size: 13px; line-height: 18px; color: var(--mute); }
 .ar-draft-h em { font-style: normal; }
-.ar-draft textarea { width: 100%; box-sizing: border-box; padding: 12px 14px; border: 0; border-radius: 8px; background: var(--well); font: inherit; font-size: 14px; line-height: 21px; color: var(--navy); resize: vertical; outline: none; }
-.ar-draft textarea:focus { background: #e8e8e8; }
-.ar-draft-a { display: flex; align-items: center; gap: 8px; }
+.ar-draft textarea { display: block; width: 100%; box-sizing: border-box; min-height: 96px; field-sizing: content; padding: 8px 18px 18px; border: 0; border-radius: 0 0 8px 8px; background: var(--paper); font: inherit; font-size: 15px; line-height: 23px; color: var(--navy); resize: none; outline: none; }
+.ar-draft textarea:focus { background: var(--paper); }
+.ar-draft-a { display: flex; align-items: center; gap: 8px; padding: 9px 9px 8px; }
 .ar-q { height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; color: var(--mute); cursor: pointer; transition: color .2s; }
 .ar-q:hover { color: var(--navy); }
 .ar-undo { margin: 6px 0 0 28px; }
@@ -5570,7 +5577,7 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .nd-w span { font-size: 13px; line-height: 20px; color: var(--mute); }
 @media (min-width: 700px) { .nd-w { flex-wrap: nowrap; } .nd-w b { flex: none; } .nd-w > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } } /* one line a row: the context gives way before the row grows a second line */
 .nd-a { flex: none; display: inline-flex; align-items: center; min-height: 30px; }
-.nd-a .rt-b { height: 30px; padding: 0 12px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; }
+.nd-a .rt-b { height: 32px; padding: 0 14px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; }
 
 .nd-a .rt-b.is-pri { background: var(--navy); box-shadow: none; }
 .nd-row.is-done .nd-w b { color: var(--ink); }
@@ -5589,7 +5596,7 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .bf-o b { font-size: 13px; line-height: 19px; font-weight: 500; color: var(--navy); }
 .bf-tag { margin-left: 8px; font-size: 12px; line-height: 17px; color: #098486; }
 .bf-o p { margin: 2px 0 0; font-size: 13px; line-height: 19px; color: var(--ink); }
-.bf-opts .rt-b { flex: none; height: 31px; padding: 0 12px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); }
+.bf-opts .rt-b { flex: none; height: 32px; padding: 0 14px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); }
 .bf-opts .rt-b:hover { background: var(--sec); }
 .bf-opts .rt-b.is-pri { background: var(--navy); box-shadow: none; }
 .gq-why .bf { padding: 12px 0 4px; }
@@ -5744,7 +5751,7 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more), html :is
 .gq-d.is-why { margin: 0; padding-top: 6px; }
 .gq-why { overflow: hidden; }
 .gq-mv-a { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.gq-mv-a .rt-b { height: 30px; padding: 0 12px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; } /* the outline button */
+.gq-mv-a .rt-b { height: 32px; padding: 0 14px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; } /* the outline button */
 
 .gq-mv-a .rt-b.is-pri { background: var(--navy); box-shadow: none; }
 .gq-mv-a .rt-b.is-q { box-shadow: none; }
@@ -5966,7 +5973,7 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more), html :is
 .nbo-facts dt { margin: 0; font-size: 12px; line-height: 16px; color: var(--mute); } .nbo-facts dd { margin: 3px 0 0; font-size: 14px; line-height: 19px; font-weight: 500; color: var(--navy); }
 /* no close button: anywhere on the card that isn't a control closes it, and the pointer says so */
 .nbo-head, .nbo-tray { cursor: pointer; } .nbo-opt { cursor: default; }
-.nbo-tray { margin: 0 -1px -1px; padding: 16px 21px 15px 21px; background: #ededed; box-shadow: inset 0 0.5px 0 #d3d3d3, inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
+.nbo-tray { margin: 0 -1px -1px; padding: 16px 21px 15px 21px; background: rgba(255,255,255,.42); border-radius: 0 0 12px 12px; box-shadow: inset 0 .5px 0 rgba(9,53,85,.1); /* the row it sits in is already frosted glass: the tray is a lighter pane of it, not a sunk grey well */ }
 /* the ways on as buttons that say what they do: the recommended one filled, the rest outlined, the last one opens a line */
 /* the call's tray, as a routine card's: the row of buttons on the tray's grey, 16 in like the paper's text */
 .nbo-tray .nbo-acts { margin-top: 0; padding: 0; }
@@ -9440,9 +9447,9 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .dh-files { grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); }
 .tm-ph { display: inline-block; flex: none; border-radius: 50%; background-size: cover; background-position: center; }
 .tm-ini { display: inline-grid; place-items: center; flex: none; border-radius: 50%; background: #ece8f6; color: #4b3a8c; font-weight: 600; font-size: 12px; letter-spacing: .02em; }
-.tm-btn { height: 36px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--navy); color: #fff; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer; transition: background .2s; }
+.tm-btn { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--navy); color: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; transition: background .2s; }
 .tm-btn:hover { background: #0b2b47; }
-.tm-btn.is-out { background: none; color: var(--navy); box-shadow: inset 0 0 0 1px rgba(9,53,85,.28); } .tm-btn.is-out:hover { box-shadow: inset 0 0 0 1px var(--navy); background: none; }
+.tm-btn.is-out { background: none; color: var(--navy); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); } .tm-btn.is-out:hover { box-shadow: inset 0 0 0 1px var(--navy); background: none; }
 .tm-lead { margin: -2px 0 18px; max-width: 640px; font-size: 15px; line-height: 22px; font-weight: 500; color: #5f6b76; }
 /* the deck: its cover big on the left, what changed and who's on it on the right */
 .tm-deck-b { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start; }
@@ -9665,7 +9672,7 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .dp-move { display: flex; align-items: center; gap: 14px; margin: 0; }
 .dp-why { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mute); }
 .dp-done { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
-.dp-draft { width: 100%; } .dp-draft .ar-draft-in { padding: 0; max-width: 720px; }
+.dp-draft { width: 100%; } .dp-draft .ar-draft-in { margin: 0; max-width: 720px; }
 .vp-deal .vp-stats > div { display: flex; flex-direction: column; }
 .dp-u { margin-top: 2px; font-size: 13px; line-height: 18px; color: var(--mute); }
 .dp-ins { margin: 8px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
@@ -9695,7 +9702,8 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
    step done from its circle (the to-do convention) */
 .dp-ct-a { flex: none; display: inline-flex; gap: 2px; margin-right: -10px; }
 .dp-ct-a > button, .dp-ct-a > a { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--navy); white-space: nowrap; }
-.dp-ct-a > button:hover, .dp-ct-a > button.is-on, .dp-ct-a > a:hover { background: rgba(9,53,85,.07); }
+.dp-ct-a > button:hover, .dp-ct-a > a:hover { background: rgba(9,53,85,.07); }
+.dp-ct .tm-rw { min-width: 0; } .dp-ct .tm-rw > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Call: hovering shows the number in a tip above the button (nothing in the row moves), with Copy in it */
 .dp-call { position: relative; }
 .dp-call .dp-num { position: absolute; right: 0; bottom: 100%; display: inline-flex; align-items: center; gap: 10px; padding: 7px 7px 7px 12px; margin-bottom: 6px; border-radius: 8px; background: var(--navy); color: #fff; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: 0 8px 20px -10px rgba(9,53,85,.5); opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity .18s, transform .25s cubic-bezier(.32,.72,0,1); }
@@ -9705,7 +9713,7 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .dp-cp:hover { background: rgba(255,255,255,.24); }
 .dp-ct .tm-rw i { font-style: normal; } .dp-ct .tm-rw i.is-hot { color: #c4462c; }
 .dp-ct-b { overflow: hidden; }
-.dp-ct-b .ar-draft-in { padding: 4px 0 16px 42px; }
+.dp-ct-b .ar-draft-in { margin: 6px 0 16px; }
 .dp-ct-b .ar-draft-a { display: flex; gap: 8px; }
 .dp-tick { flex: none; margin: 0 -4px 0 0; } /* the routines' checkbox (.rx-chk): ticks and unticks */
 .dp-steps li.is-done .tm-rw b { color: var(--mute); font-weight: 400; }

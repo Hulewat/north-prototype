@@ -590,9 +590,9 @@ function Contact({ n, role, last, note, champ, me, onLog, ag, d }) {
       </span>}</div>
     <AnimatePresence initial={false}>{open && <motion.div key="e" className="dp-ct-b ar-draft" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: EASE }}>
       <div className="ar-draft-in">
-        <p className="ar-draft-h"><span>{writing ? <LetterLight text={`${AGENTS[ag] ? AGENTS[ag].n : "North"} is drafting it`} /> : <>{AGENTS[ag] ? AGENTS[ag].n : "North"} drafted it · to {c[0]}</>}</span><em>{me ? "Only you see this draft" : "Sam sees it before it goes"}</em></p>
+        <p className="ar-draft-h"><span>{writing ? <LetterLight text={`${AGENTS[ag] ? AGENTS[ag].n : "North"} is drafting it`} /> : <>To {n} · {c[0]}</>}</span></p>
         {!writing && <><textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Email to ${n}`} />
-          <div className="ar-draft-a"><button type="button" className="cc-btn" onClick={() => { setOpen(false); setDone("Emailed today"); onLog(`Email to ${first}`); }}>Send</button><button type="button" className="tm-btn is-out" onClick={() => setOpen(false)}>Discard</button></div></>}
+          <div className="ar-draft-a"><button type="button" className="rt-b is-pri" onClick={() => { setOpen(false); setDone("Emailed today"); onLog(`Email to ${first}`); }}>Send</button><button type="button" className="rt-b is-out" onClick={() => setOpen(false)}>Discard</button></div></>}
       </div>
     </motion.div>}</AnimatePresence>
   </li>;
@@ -624,10 +624,10 @@ function DealPage({ room }) {
         {mine && room.note && <motion.div className="dp-move" {...IN2(1)}>
           {did === "sent" || did === "queued" ? <p className="dp-done">{did === "sent" ? `Sent to ${to.split(" ")[0]} from ${me ? "you" : "Sam"}` : `Goes to ${to.split(" ")[0]} from ${me ? "you" : "Sam"} ${after}`}{upTo ? ` · heading for ${upTo} by ${d.close}` : ""}</p>
           : did === "draft" ? <div className="ar-draft dp-draft"><div className="ar-draft-in">
-              <p className="ar-draft-h"><span>To {to} · from {me ? "you" : "Sam"}</span><em>{me ? "Only you see this draft" : "Sam sees it before it goes"}</em></p>
+              <p className="ar-draft-h"><span>To {to}</span></p>
               <textarea value={txt} onChange={(e) => setTxt(e.target.value)} rows={4} aria-label={`Email to ${to}`} />
-              <div className="ar-draft-a"><button type="button" className="cc-btn" onClick={() => { setDid(waits ? "queued" : "sent"); if (!waits) log(`Email to ${to.split(" ")[0]}`); }}>{waits ? `Send ${after}` : "Send"}</button>
-                <button type="button" className="tm-btn is-out" onClick={() => { setDid(null); setTxt(room.note); }}>Discard</button></div></div></div>
+              <div className="ar-draft-a"><button type="button" className="rt-b is-pri" onClick={() => { setDid(waits ? "queued" : "sent"); if (!waits) log(`Email to ${to.split(" ")[0]}`); }}>{waits ? `Send ${after}` : "Send"}</button>
+                <button type="button" className="rt-b is-out" onClick={() => { setDid(null); setTxt(room.note); }}>Discard</button></div></div></div>
           : <><button type="button" className="cc-btn" onClick={() => setDid("draft")}>{dealBtn(d) || `Draft email to ${to.split(" ")[0]}`}</button></>}
         </motion.div>}
       </div>

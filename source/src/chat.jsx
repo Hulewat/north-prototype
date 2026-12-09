@@ -2007,7 +2007,7 @@ function SubMsg({ m, M }) {
     <motion.div className="ch-msg ag-msg tp-msg" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
       <div className="ag-body">
         <span className="ag-who"><span className="ag-orb"><Face lk={m.to.lk} k={m.to.k} size={18} /></span>
-          <motion.b initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ ...Tm, delay: 0.06 }}>{m.to.n}</motion.b><small>{m.to.lead}’s team</small></span>
+          <motion.b initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ ...Tm, delay: 0.06 }}>{m.to.n}</motion.b></span>
         <AnimatePresence mode="wait" initial={false}>{m.typing
           ? <motion.span key="t" className="sub-dots" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}><i /><i /><i /></motion.span>
           : <motion.p key="p" className="ag-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25 }}>{m.text}</motion.p>}</AnimatePresence>
@@ -2020,7 +2020,7 @@ function PersonMsg({ m, M }) {
     <motion.div className="ch-msg ag-msg tp-msg" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
       <div className="ag-body">
         <span className="ag-who"><span className="ag-orb"><PFace id={m.who} size={18} /></span>
-          <motion.b initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ ...Tm, delay: 0.06 }}>{p.n}</motion.b><small>{p.role}</small></span>
+          <motion.b initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ ...Tm, delay: 0.06 }}>{p.n}</motion.b></span>
         <p className="ag-text">{m.text}</p>
         {m.file && <FileCard f={m.file} />}
       </div>

@@ -124,6 +124,9 @@ export function proposeAsk(lead, name, said) {
     checks: [], runs: [], last: "Waiting for your OK" };
   ping(); return id;
 }
+// a routine offer: Approve, Edit it, and × (not this) top right, like every card's header action
+const RtX = ({ onClick }) => <button type="button" className="rt-x" aria-label="Not this" title="Not this" onClick={onClick}>
+  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg></button>;
 function AskRoutine({ id, r }) {
   const [ed, setEd] = useState(null);
   useEffect(() => { if (!ed) return; const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); setEd(null); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, [ed]);
@@ -139,6 +142,7 @@ function AskRoutine({ id, r }) {
     {v === w && <motion.span layoutId={`rt-seg-${id}-${k}`} className="rt-seg-p" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}<span>{w}</span></button>)}</div>;
   return (
     <motion.div className="rt" layout transition={{ duration: 0.45, ease: SX }}>
+      {!ed && <RtX onClick={() => routineSet(id, { stage: "no" })} />}
       <div className="rt-s"><Eye>{ed ? "Editing the routine" : `A routine for you${r.ver > 1 ? " · updated" : ""}`}</Eye><h4 className="rt-t">{r.t}</h4>
         {ed ? <div className="rt-form"><div className="rt-f"><span className="rt-fl">Starts</span>{seg("when", ed.when, r.whens)}</div><div className="rt-f"><span className="rt-fl">You see</span>{seg("sees", ed.sees, r.seeOpts)}</div></div>
           : <p className="rt-d">{line} {r.sees}. Nothing runs until you approve it.</p>}</div>
@@ -146,8 +150,7 @@ function AskRoutine({ id, r }) {
           <button type="button" className="rt-b is-pri" onClick={() => { routineSet(id, (o) => ({ when: ed.when, sees: ed.sees, ver: o.ver + 1 })); setEd(null); }}>Save</button>
           <button type="button" className="rt-b is-q" onClick={() => setEd(null)}>Cancel</button></> : <>
           <button type="button" className="rt-b is-pri" onClick={() => routineSet(id, { stage: "on", last: "On, hasn’t run yet" })}>Approve</button>
-          <button type="button" className="rt-b" onClick={() => setEd({ when: r.when, sees: r.sees })}>Change it</button>
-          <button type="button" className="rt-b is-q" onClick={() => routineSet(id, { stage: "no" })}>Not this</button></>}
+          <button type="button" className="rt-b is-out" onClick={() => setEd({ when: r.when, sees: r.sees })}>Edit it</button></>}
       </div>
     </motion.div>);
 }
@@ -172,9 +175,10 @@ function DocRoutine({ id, r }) {
     {when === w && <motion.span layoutId={`rt-seg-${id}-when`} className="rt-seg-p" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}<span>{cap(w)}</span></button>)}</div>;
   return (
     <motion.div className="rt" layout transition={{ duration: 0.45, ease: SX }}>
+      {!editing && <RtX onClick={decline} />}
       <div className="rt-s">
         <Eye>{editing ? "Editing the routine" : `A routine for you${r.ver > 1 ? " · updated" : ""}`}</Eye>
-        <h4 className="rt-t">{r.t}</h4>
+        <h4 className="rt-t">{editing ? r.t : <button type="button" className="rt-tl" title="See this week’s draft" onClick={() => showFile(r.preview.k, null, { full: true })}>{r.t}</button>}</h4>
         {editing ? <div className="rt-form"><div className="rt-f"><span className="rt-fl">When</span>{seg}</div></div>
           : <p className="rt-d">{r.noticed} Orin {r.does} {r.when}, before the 9:00 sync. {r.sees}.</p>}
       </div>
@@ -182,9 +186,7 @@ function DocRoutine({ id, r }) {
           <button type="button" className="rt-b is-pri" onClick={() => { routineSet(id, (o) => ({ when, ver: o.ver + 1, changed: ["when"] })); setEditing(false); }}>Save</button>
           <button type="button" className="rt-b is-q" onClick={() => { setWhen(r.when); setEditing(false); }}>Cancel</button></> : <>
           <button type="button" className="rt-b is-pri" onClick={approve}>Approve</button>
-          <button type="button" className="rt-b" onClick={() => setEditing(true)}>Change it</button>
-          <button type="button" className="rt-b" onClick={() => showFile(r.preview.k, null, { full: true })}>See this week’s draft</button>
-          <button type="button" className="rt-b is-q" onClick={decline}>Not this</button></>}
+          <button type="button" className="rt-b is-out" onClick={() => setEditing(true)}>Edit it</button></>}
       </div>
     </motion.div>);
 }
@@ -295,9 +297,10 @@ export function RoutineCard({ id, post }) {
     </div>);
   return (
     <motion.div className="rt" layout transition={{ duration: 0.45, ease: SX }}>
+      {!editing && <RtX onClick={decline} />}
       <div className="rt-s">
       <Eye>{editing ? "Editing the routine" : `A routine for you${r.ver > 1 ? " · updated" : ""}`}</Eye>
-      <h4 className="rt-t">{r.t}</h4>
+      <h4 className="rt-t">{editing ? r.t : <button type="button" className="rt-tl" title={open ? "Hide the example" : "See it on Paul’s deck"} onClick={() => setOpen((v) => !v)}>{r.t}</button>}</h4>
       {editing ? edit : <p className="rt-d">North checks each {scope} shared with you against the notes you keep giving{fresh.length ? ` (now including ${list(fresh.map((x) => `“${lc(x.t)}”`))})` : ""}, {r.cmt.replace(/^leaves the author comments on what’s off/, "leaves comments for the author").replace(/^drafts comments for you to send to the author/, "drafts comments for you to send")}, and brings it to you once it’s fixed.</p>}
       {!editing && prev}
       </div>
@@ -305,9 +308,7 @@ export function RoutineCard({ id, post }) {
           <button type="button" className="rt-b is-pri" onClick={save}>Save</button>
           <button type="button" className="rt-b is-q" onClick={() => setEditing(false)}>Cancel</button></> : <>
           <button type="button" className="rt-b is-pri" onClick={approve}>Approve</button>
-          <button type="button" className="rt-b" onClick={startEdit}>Change it</button>
-          <button type="button" className="rt-b" onClick={() => setOpen((v) => !v)}>{open ? "Hide the example" : "See it on Paul’s deck"}</button>
-          <button type="button" className="rt-b is-q" onClick={decline}>Not this</button></>}
+          <button type="button" className="rt-b is-out" onClick={startEdit}>Edit it</button></>}
       </div>
     </motion.div>
   );

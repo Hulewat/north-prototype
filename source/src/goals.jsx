@@ -350,7 +350,7 @@ function OpenBrief({ it, mv, onGoal, onPick, onClose }) {
     </div>);
 }
 // the ways on, as a routine card does it: one row of buttons in the tray (the recommended one filled), each saying exactly what
-// it does, then a quiet Something else. That (or K) opens a conversation right here in the card: ask about the call and North
+// it does, two at most. K opens a conversation right here in the card: ask about the call and North
 // answers from what the goal knows; say what should happen instead and it goes to whoever owns it, as the call
 function OptTray({ mv, onPick, onClose, talk, setTalk }) {
   const opts = [...mv.opts].sort((x, y) => (y.rec ? 1 : 0) - (x.rec ? 1 : 0)), [msgs, setMsgs] = useState([]), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false), live = useRef(true);
@@ -381,8 +381,8 @@ function OptTray({ mv, onPick, onClose, talk, setTalk }) {
             <button type="button" className="rt-b nbo-back" onClick={() => setTalk(false)}>Back to the choices</button>
           </motion.div>
         : <motion.div key="b" className="rt-acts nbo-acts" exit={{ opacity: 0, transition: { duration: 0.12 } }}>
-            {opts.map((o, i) => <motion.button key={o.k} type="button" className="rt-b" title={o.d} onClick={(e) => { e.stopPropagation(); onPick(o); }} whileTap={{ scale: 0.97 }} {...fade(i)}>{o.btn}</motion.button>)}
-            <motion.button type="button" className="rt-b" title="Talk it through here (or press K)" onClick={(e) => { e.stopPropagation(); setTalk(true); }} {...fade(opts.length)}>Something else</motion.button>
+            {/* two calls at most: the recommended one filled, one other. Anything else is K, which talks it through right here */}
+            {opts.slice(0, 2).map((o, i) => <motion.button key={o.k} type="button" className="rt-b" title={o.d} onClick={(e) => { e.stopPropagation(); onPick(o); }} whileTap={{ scale: 0.97 }} {...fade(i)}>{o.btn}</motion.button>)}
           </motion.div>}</AnimatePresence>
     </div>);
 }
