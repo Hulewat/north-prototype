@@ -21,10 +21,13 @@ export const C = {
   lilac: "#a895e6",
 };
 // Categories in a chart take these in order, never cycled; "everything else" is always lilac, always last.
-// Grey is never a category (grey = not filled yet). Coral is never a category (coral = target, pace, behind).
-// Order matters: navy beside teal or purple is only ΔE 13-14 (too close), so aqua always follows navy.
-// Every neighbour, and lilac wrapping back to navy in a ring, is ΔE 20+ (OKLab x100, validated on paper).
-export const SERIES = [C.navyFill, C.aqua, C.purple, C.teal];
+// Grey is never a category (grey = not filled yet).
+// Coral is series 2 AND the pace/target colour, so a chart that shows a pace or target never uses coral as a category:
+// aqua takes series 2 there (SERIES_PACED). Today no chart has both: category charts carry no target.
+// Order matters: navy beside teal or purple is only ΔE 13-14 (too close), so series 2 always follows navy.
+// Every neighbour, and lilac wrapping back to navy in a ring, is ΔE 21+ (OKLab x100, validated on paper).
+export const SERIES = [C.navyFill, C.coral, C.teal, C.purple];
+export const SERIES_PACED = [C.navyFill, C.aqua, C.teal, C.purple];
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;

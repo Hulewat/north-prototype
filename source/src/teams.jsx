@@ -474,7 +474,7 @@ function TeamBars({ cols, hi, ticks, fmt, now, sel, onPick, keys, ask, H = 230 }
 }
 // each week split by channel: the four biggest, the rest together. The weekly totals are the marketing dashboard's; the split is
 // sample (events heavy the two SaaStr weeks, October's mix otherwise) until engineering connects demos to their source
-const WCH = [["Events & Conferences", C.navyFill], ["Paid Social", C.aqua], ["Paid Search (Branded)", C.purple], ["Organic Search", C.teal], ["Everything else", C.lilac]];
+const WCH = [["Events & Conferences", C.navyFill], ["Paid Social", C.coral], ["Paid Search (Branded)", C.teal], ["Organic Search", C.purple], ["Everything else", C.lilac]];
 const WSPLIT = WK.map(([, n], i) => { const ev = i === 7 ? 0.45 : i === 8 ? 0.6 : 0.1 + 0.06 * rnd(i + 3), sh = [ev, 0.24 + 0.05 * rnd(i + 5), 0.18 + 0.05 * rnd(i + 7), 0.09 + 0.03 * rnd(i + 9)];
   sh.push(0.12 + 0.05 * rnd(i + 11)); const t = sh.reduce((a, b) => a + b, 0);
   const parts = sh.slice(0, 4).map((x) => Math.round((x / t) * n)); parts.push(n - parts.reduce((a, b) => a + b, 0)); return parts; });

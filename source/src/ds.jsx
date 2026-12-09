@@ -33,7 +33,7 @@ const MO = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
 const WK = ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"];
 const tipOf = (lab, total, rows) => ({ eyebrow: lab, title: total, rows });
 const one = (vals, col, now) => vals.map((v, i) => ({ parts: [[v, col]], soft: i === now, lab: WK[i], tip: tipOf(i === now ? `${WK[i]} · to date` : WK[i], `${v} units`, []) }));
-const PARTS = [["Part A", C.navyFill], ["Part B", C.aqua], ["Everything else", C.lilac]];
+const PARTS = [["Part A", C.navyFill], ["Part B", C.coral], ["Everything else", C.lilac]];
 const SPLIT = [[9, 5, 8], [6, 4, 7], [6, 3, 7], [7, 4, 7], [9, 5, 9], [7, 4, 6], [5, 3, 6], [6, 16, 7], [9, 20, 8], [9, 4, 6], [8, 3, 8], [6, 3, 5]];
 const stack = (now) => SPLIT.map((r, i) => ({ parts: r.map((v, j) => [v, PARTS[j][1]]), soft: i === now, lab: WK[i],
   tip: tipOf(i === now ? `${WK[i]} · to date` : WK[i], `${r.reduce((a, b) => a + b, 0)} units`, r.map((v, j) => ({ c: PARTS[j][1], k: PARTS[j][0], v: String(v) })).reverse()) }));
@@ -67,7 +67,7 @@ export const TYPES = {
     ["The board's tick chart", () => <Viz V={BookedTicks} />],
   ],
   Ring: [
-    ["Parts of a whole", () => <Chat>{(p) => <ChatVisual c={{ kind: "ring", title: "Split", whole: 1000, parts: [["Part A", 444, C.navyFill], ["Part B", 280, C.aqua]], rest: ["Everything else"], restCol: C.lilac }} p={p} />}</Chat>],
+    ["Parts of a whole", () => <Chat>{(p) => <ChatVisual c={{ kind: "ring", title: "Split", whole: 1000, parts: [["Part A", 444, C.navyFill], ["Part B", 280, C.coral]], rest: ["Everything else"], restCol: C.lilac }} p={p} />}</Chat>],
     ["Rates against their goals", () => <Viz V={WinRings} />],
     ["A score", () => { const R = () => { const p = usePlay(); return <ScoreRing score={72} p={p} />; }; return <R />; }],
   ],
