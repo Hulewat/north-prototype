@@ -951,25 +951,36 @@ export function TrendPlot({ c, p, H = 102, mini = false, ghost = false }) {
   const at = hov ?? markI, reading = hov != null && hov !== markI;
   const lab = at == null ? "" : reading ? `${dayOf(hov)} · ${valOf(hov)}` : c.mark.label;
   const xOf = (i) => i * pitch + pitch / 2, ax = at == null ? 0 : xOf(at), show = win(p, 0.55, 0.8);
-  // hover lifts the bar under the pointer (and a little of its neighbours), the way the board's tick chart does: the bar grows
-  // taller, nothing slides across; the rest step back. Bar, stem and label are one unit in the bar's colour: the label tinted glass
+  // hover lifts the bars under the pointer, the way the board's tick chart does: they grow, nothing slides across; the rest
+  // step back. The day you read (or, at rest, the day it changed) is drawn as ONE shape: its bar runs straight up into its
+  // label, one fill, one grain, so it can't read as a line laid over a bar
   const keys = useKeyField(n, pitch, mini || hov == null ? null : xOf(hov)), lift = (mini ? 0 : 16) * (H / 220);
   const hOf = (i) => { const t0 = stag(sp, i, n, 0.6), t = 1 - Math.pow(1 - t0, 3); return (vals[i] / max) * (H - FLAG - 10) * t + lift * keys[i]; };
-  const colOf = (i) => (i === markI ? CORAL : C.purple), atTop = at == null ? H : H - hOf(at), leftSide = ax > W * 0.5;
+  const colOf = (i) => (i === markI ? CORAL : C.purple);
+  const ff = useMemo(() => getComputedStyle(document.body).fontFamily, []);
+  const unit = useMemo(() => {
+    if (at == null || mini) return null;
+    const fw = Math.ceil(textW(lab, `500 12px ${ff}`) + 18), r = 5, x0 = ax - bw / 2, x1 = ax + bw / 2, left = ax - fw > 0 && ax > W * 0.5;
+    const d = left
+      ? `M${x0} ${H}L${x0} ${FLAG}L${x1 - fw + r} ${FLAG}Q${x1 - fw} ${FLAG} ${x1 - fw} ${FLAG - r}L${x1 - fw} ${r}Q${x1 - fw} 0 ${x1 - fw + r} 0L${x1 - r} 0Q${x1} 0 ${x1} ${r}L${x1} ${H}Z`
+      : `M${x0} ${H}L${x0} ${r}Q${x0} 0 ${x0 + r} 0L${x0 + fw - r} 0Q${x0 + fw} 0 ${x0 + fw} ${r}L${x0 + fw} ${FLAG - r}Q${x0 + fw} ${FLAG} ${x0 + fw - r} ${FLAG}L${x1} ${FLAG}L${x1} ${H}Z`;
+    return { d, tx: (left ? x1 - fw : x0) + 9 };
+  }, [at, lab, ax, bw, W, H, mini, ff]);
   return (
     <div className={`cc-plot${mini ? " is-mini" : ""}`} ref={box} style={{ height: H }} onPointerMove={move} onPointerLeave={() => setHov(null)}
       onClick={(e) => { if (hov != null) { e.stopPropagation(); attach(reading ? `${c.title} · ${dayOf(hov)} · ${valOf(hov)}` : `${c.title} · ${c.mark.label}`); } }}>
       <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`${c.title}, daily`}>
         {/* every day one purple; the day it changed is that bar in salmon, the mark itself */}
         <g filter="url(#grain)">{vals.map((v, i) => {
+          if (unit && i === at) return null;
           const h = hOf(i);
-          return <rect key={i} x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} fill={colOf(i)} opacity={hov == null || hov === i ? 1 : 0.45} style={{ transition: "opacity .15s" }} />;
-        })}</g>
+          return <rect key={i} x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} fill={colOf(i)} opacity={hov == null ? 1 : 0.45} style={{ transition: "opacity .15s" }} />;
+        })}
+          {unit && <path d={unit.d} fill={colOf(at)} opacity={show} />}</g>
         {ghost && vals.map((_, i) => { const h = (0.32 + 0.1 * Math.sin(i * 0.9) + 0.06 * Math.sin(i * 0.31)) * (H - FLAG - 6); return <rect key={"g" + i} className="cc-ghost" x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} style={{ "--i": i }} />; })}
         <rect x="0" y={H - 0.5} width={W} height="0.5" fill="#e8e8e8" />
-        {at != null && !mini && <rect x={ax - bw / 2} y={FLAG} width={bw} height={Math.max(0, atTop - FLAG)} fill={colOf(at)} opacity={0.86 * show} style={{ pointerEvents: "none" }} />}
+        {unit && <text x={unit.tx} y="15" fontSize="12" fontWeight="500" fill="#fefbf9" opacity={show} style={{ pointerEvents: "none" }}>{lab}</text>}
       </svg>
-      {at != null && !mini && <div className={`cc-flag${leftSide ? " is-left" : ""}${at === markI ? " is-mark" : ""}`} style={{ height: FLAG, opacity: show, ...(leftSide ? { right: W - ax - bw / 2 } : { left: ax - bw / 2 }) }}>{lab}</div>}
     </div>
   );
 }
