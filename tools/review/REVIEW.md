@@ -176,7 +176,7 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **No "Ask North about this · K" tip on hover.** It was retired: annoying. K is taught elsewhere; nothing pops up while you read.
 
 ## Charts (Dec 7)
-- One hue per category, in order, never cycled: `navy-fill`, salmon (`coral`), `teal`, `purple`, then `lilac` for "Everything else", always last. Salmon always follows navy (navy beside teal or purple is too close). Two tints of one hue never mean two different things: `mtd` is navy's live period, nothing else.
+- One hue per category, in order, never cycled: `navy-fill`, salmon (`coral`), `teal`, `purple`, `aqua`, `lightBlue`; `lilac` (lavender) is "Everything else", always last. A chart with Everything else names at most five (light blue beside lilac reads as one colour to colour-blind readers); 8+ categories rank in horizontal bars. Salmon always follows navy (navy beside teal or purple is too close). Two tints of one hue never mean two different things: `mtd` is navy's live period, nothing else.
 - Grey is never a category: grey means not filled yet. A grey wedge or bar for "Everything else" reads empty.
 - No invented chart forms or fills: no bars filled with stripes, no hatching. Every chart is one of the system's types; textures are only grain, empty ticks (paper + 0.5 line), solid, fine-line ground, dashed projected, dotted coral target.
 - Grain on every filled mark (`#grain`); never on a translucent fill (it turns to dark noise): tints are opaque colours mixed on paper.
