@@ -952,7 +952,7 @@ export function TrendPlot({ c, p, H = 102, mini = false, ghost = false }) {
   const lab = at == null ? "" : reading ? `${dayOf(hov)} · ${valOf(hov)}` : c.mark.label;
   const xOf = (i) => i * pitch + pitch / 2, ax = at == null ? 0 : xOf(at), show = win(p, 0.55, 0.8);
   // hover lifts the bar under the pointer (and a little of its neighbours), the way the board's tick chart does: the bar grows
-  // taller, nothing slides across; the rest step back. The label is frosted glass on the bar's own stem, the stem the bar's width
+  // taller, nothing slides across; the rest step back. Bar, stem and label are one unit in the bar's colour: the label tinted glass
   const keys = useKeyField(n, pitch, mini || hov == null ? null : xOf(hov)), lift = (mini ? 0 : 16) * (H / 220);
   const hOf = (i) => { const t0 = stag(sp, i, n, 0.6), t = 1 - Math.pow(1 - t0, 3); return (vals[i] / max) * (H - FLAG - 10) * t + lift * keys[i]; };
   const colOf = (i) => (i === markI ? CORAL : C.purple), atTop = at == null ? H : H - hOf(at), leftSide = ax > W * 0.5;
@@ -967,10 +967,9 @@ export function TrendPlot({ c, p, H = 102, mini = false, ghost = false }) {
         })}</g>
         {ghost && vals.map((_, i) => { const h = (0.32 + 0.1 * Math.sin(i * 0.9) + 0.06 * Math.sin(i * 0.31)) * (H - FLAG - 6); return <rect key={"g" + i} className="cc-ghost" x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} style={{ "--i": i }} />; })}
         <rect x="0" y={H - 0.5} width={W} height="0.5" fill="#e8e8e8" />
-        {at != null && !mini && <rect x={ax - bw / 2} y={FLAG} width={bw} height={Math.max(0, atTop - FLAG)} fill={colOf(at)} opacity={0.35 * show} style={{ pointerEvents: "none" }} />}
+        {at != null && !mini && <rect x={ax - bw / 2} y={FLAG} width={bw} height={Math.max(0, atTop - FLAG)} fill={colOf(at)} opacity={0.86 * show} style={{ pointerEvents: "none" }} />}
       </svg>
-      {at != null && !mini && <div className={`cc-flag${leftSide ? " is-left" : ""}`} style={{ height: FLAG, opacity: show, ...(leftSide ? { right: W - ax - bw / 2 } : { left: ax - bw / 2 }) }}>
-        <i style={{ background: colOf(at) }} />{lab}</div>}
+      {at != null && !mini && <div className={`cc-flag${leftSide ? " is-left" : ""}${at === markI ? " is-mark" : ""}`} style={{ height: FLAG, opacity: show, ...(leftSide ? { right: W - ax - bw / 2 } : { left: ax - bw / 2 }) }}>{lab}</div>}
     </div>
   );
 }
