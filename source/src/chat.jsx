@@ -948,38 +948,29 @@ export function TrendPlot({ c, p, H = 102, mini = false, ghost = false }) {
     const i = clamp(Math.floor(((e.clientX - r.left) * sx) / pitch), 0, n - 1), top = H - (vals[i] / max) * (H - FLAG - 6);
     setHov((e.clientY - r.top) * sy >= top - 6 ? i : null);
   };
-  const ff = useMemo(() => getComputedStyle(document.body).fontFamily, []);
   const at = hov ?? markI, reading = hov != null && hov !== markI;
-  const lab = at == null ? "" : reading ? `${dayOf(hov)} · ${valOf(hov)}` : c.mark.label, ask = hov != null ? "K to ask" : "";
-  const fw = at == null ? 0 : Math.ceil(textW(lab, `500 12px ${ff}`) + (ask ? textW(ask, `500 12px ${ff}`) + 10 : 0) + 15);
-  const xOf = (i) => i * pitch + pitch / 2, ax = at == null ? 0 : xOf(at), side = ax - fw >= 0 ? -fw : 0;
-  const col = reading ? NAVY : CORAL, show = win(p, 0.55, 0.8);
+  const lab = at == null ? "" : reading ? `${dayOf(hov)} · ${valOf(hov)}` : c.mark.label;
+  const xOf = (i) => i * pitch + pitch / 2, ax = at == null ? 0 : xOf(at), show = win(p, 0.55, 0.8);
   // hover lifts the bar under the pointer (and a little of its neighbours), the way the board's tick chart does: the bar grows
-  // taller, nothing slides across. The flag sits on top of whichever bar it reads, its stem the bar's own width
+  // taller, nothing slides across; the rest step back. The label is frosted glass on the bar's own stem, the stem the bar's width
   const keys = useKeyField(n, pitch, mini || hov == null ? null : xOf(hov)), lift = (mini ? 0 : 16) * (H / 220);
   const hOf = (i) => { const t0 = stag(sp, i, n, 0.6), t = 1 - Math.pow(1 - t0, 3); return (vals[i] / max) * (H - FLAG - 10) * t + lift * keys[i]; };
-  const atTop = at == null ? H : H - hOf(at);
+  const colOf = (i) => (i === markI ? CORAL : C.purple), atTop = at == null ? H : H - hOf(at), leftSide = ax > W * 0.5;
   return (
     <div className={`cc-plot${mini ? " is-mini" : ""}`} ref={box} style={{ height: H }} onPointerMove={move} onPointerLeave={() => setHov(null)}
       onClick={(e) => { if (hov != null) { e.stopPropagation(); attach(reading ? `${c.title} · ${dayOf(hov)} · ${valOf(hov)}` : `${c.title} · ${c.mark.label}`); } }}>
       <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`${c.title}, daily`}>
-        {/* every day one purple; the day it changed is that bar in salmon, the mark itself; the bar you're reading in navy */}
+        {/* every day one purple; the day it changed is that bar in salmon, the mark itself */}
         <g filter="url(#grain)">{vals.map((v, i) => {
-          const h = hOf(i), fill = hov === i ? NAVY : i === markI ? CORAL : C.purple;
-          return <rect key={i} x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} fill={fill} style={{ transition: "fill .18s" }} />;
+          const h = hOf(i);
+          return <rect key={i} x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} fill={colOf(i)} opacity={hov == null || hov === i ? 1 : 0.45} style={{ transition: "opacity .15s" }} />;
         })}</g>
         {ghost && vals.map((_, i) => { const h = (0.32 + 0.1 * Math.sin(i * 0.9) + 0.06 * Math.sin(i * 0.31)) * (H - FLAG - 6); return <rect key={"g" + i} className="cc-ghost" x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} style={{ "--i": i }} />; })}
         <rect x="0" y={H - 0.5} width={W} height="0.5" fill="#e8e8e8" />
-        {at != null && !mini && (
-          <g transform={`translate(${ax} 0)`} style={{ opacity: show, pointerEvents: "none" }}>
-            <rect x={-bw / 2} y={FLAG} width={bw} height={Math.max(0, atTop - FLAG)} fill={col} style={{ transition: "fill .18s" }} />
-            <g transform={`translate(${side} 0)`}>
-              <motion.rect y="0" height={FLAG} initial={false} animate={{ width: fw }} transition={CARD.flag} fill={col} style={{ transition: "fill .18s" }} />
-              <text x="7.5" y="15" fontSize="12" fontWeight="500" fill="#fefbf9">{lab}{ask && <tspan dx="10" fillOpacity=".62">{ask}</tspan>}</text>
-            </g>
-          </g>
-        )}
+        {at != null && !mini && <rect x={ax - bw / 2} y={FLAG} width={bw} height={Math.max(0, atTop - FLAG)} fill={colOf(at)} opacity={0.35 * show} style={{ pointerEvents: "none" }} />}
       </svg>
+      {at != null && !mini && <div className={`cc-flag${leftSide ? " is-left" : ""}`} style={{ height: FLAG, opacity: show, ...(leftSide ? { right: W - ax - bw / 2 } : { left: ax - bw / 2 }) }}>
+        <i style={{ background: colOf(at) }} />{lab}</div>}
     </div>
   );
 }
