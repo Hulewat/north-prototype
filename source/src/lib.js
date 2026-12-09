@@ -15,7 +15,7 @@ export const C = {
   paper: "#fefbf9",
   coral: "#ff725c",
   pace: "#2fbfa8", // pace: where you should be by now (moves). Aqua: darker drifts into teal (series 3)
-  target: "#292929", // target, goal, plan: where you need to end up (fixed). Ink: the line in the sand
+  target: "#ff725c", // target, goal, plan: where you need to end up (fixed). Salmon, the brand colour: bright
   refInk: "#292929", // the words on a pace or target mark: ink, so they read on paper
   purple: "#6d4fc2",
   teal: "#098486",
@@ -25,7 +25,8 @@ export const C = {
 };
 // Categories in a chart take these in order, never cycled; "everything else" is always lilac, always last.
 // Grey is never a category (grey = not filled yet).
-// Pace (aqua) and target (ink) are reference colours, never categories, so salmon is free to be series 2 everywhere.
+// Pace (aqua) is never a category. Target is salmon, which is also series 2: no chart shows both. Today none does
+// (category charts carry no target); if one ever must, its salmon category takes the next free colour instead.
 // Order matters: navy beside teal or purple is only ΔE 13-14 (too close), so series 2 always follows navy.
 // Every neighbour, and lilac wrapping back to navy in a ring, is ΔE 21+ (OKLab x100, validated on paper).
 export const SERIES = [C.navyFill, C.coral, C.teal, C.purple];
