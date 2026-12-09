@@ -92,8 +92,8 @@ function TotalFelix({ d, onAsk }) {
             <clipPath id={`${id}-t`}><path d={area(Tp)} /></clipPath>
             {hasF && <clipPath id={`${id}-f`}><path d={area(Fp)} /></clipPath>}
           </defs>
-          {ticks.map((v) => <g key={v}><rect x={x0} y={Y(v) - 0.25} width={x1 - x0} height={v === 0 ? 1 : 0.5} fill={v === 0 ? "#d3d3d3" : "#e2e2e2"} />
-            <text x={x0 - 8} y={Y(v) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill="#8a8a8a">{v === 0 ? "$0" : step < 1 ? `$${v.toFixed(1)}M` : `$${v}M`}</text></g>)}
+          {ticks.map((v) => <g key={v}><rect x={x0} y={Y(v) - 0.25} width={x1 - x0} height={v === 0 ? 1 : 0.5} fill={v === 0 ? "#d3d3d3" : "#e8e8e8"} />
+            <text x={x0 - 8} y={Y(v) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill="#7f7f7f">{v === 0 ? "$0" : step < 1 ? `$${v.toFixed(1)}M` : `$${v}M`}</text></g>)}
           <g clipPath={`url(#${id}-sw)`}>
             <g clipPath={`url(#${id}-t)`}>{stripes.map((x) => <line key={x} x1={x} x2={x} y1={top} y2={base} stroke={NAVY} strokeOpacity={planX != null && x > planX ? 0.16 : 0.35} strokeWidth="0.5" />)}</g>
             {hasF && <g clipPath={`url(#${id}-f)`}><rect x={x0} y={top} width={x1 - x0} height={base - top} fill="#fefbf9" />
@@ -112,7 +112,7 @@ function TotalFelix({ d, onAsk }) {
           {hi != null && <g pointerEvents="none"><line x1={X(hi)} x2={X(hi)} y1={top} y2={base} stroke={NAVY} strokeWidth="0.5" strokeDasharray="2 2" />
             <circle cx={X(hi)} cy={Y(d.end[hi])} r="3.5" fill="#fefbf9" stroke={NAVY} strokeWidth="1.5" />
             {hasF && d.felix[hi] != null && <circle cx={X(hi)} cy={Y(d.felix[hi])} r="3.5" fill="#fefbf9" stroke={FELIX} strokeWidth="1.5" />}</g>}
-          {MONTHS.map((m, i) => <text key={m} x={X(i)} y={H - 8} textAnchor="middle" fontSize="10" fontWeight={i === liveI || hi === i ? 600 : 400} fill={i === liveI || hi === i ? NAVY : "#535353"}>{m[0]}</text>)}
+          {MONTHS.map((m, i) => <text key={m} x={X(i)} y={H - 8} textAnchor="middle" fontSize="10" fontWeight={i === liveI || hi === i ? 600 : 400} fill={i === liveI || hi === i ? NAVY : "#545454"}>{m[0]}</text>)}
         </svg>
         {hi != null && <Flag x={X(hi)} W={W} tone="read" text={lab(hi)} ask={s.held != null} onAsk={() => onAsk({ quote: `Total and Felix ARR · ${lab(hi)}` })} />}
       </div>

@@ -25,7 +25,7 @@ function Axis({ ticks, Y, fmt, b0, p }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   return ticks.map((v, i) => (
     <g key={v} opacity={stag(win(p, 0, 0.3), i, ticks.length, 0.5)}>
-      <line x1={x0} x2={CW} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === b0 ? "#c9c4bf" : C.line} strokeWidth={v === b0 ? 1 : 0.5} />
+      <line x1={x0} x2={CW} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === b0 ? "#d3d3d3" : C.line} strokeWidth={v === b0 ? 1 : 0.5} />
       <text x={x0 - 8} y={Y(v) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill={C.mute}>{fmt(v)}</text>
     </g>
   ));
@@ -76,7 +76,7 @@ function Target({ y, label, p, sub, marks = [] }) {
   );
 }
 const Months = ({ p, labels = MONTHS, hov }) => { const { MX, base } = useContext(GeoCtx); return labels.map((m, i) => (
-  <text key={m} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === 5 || hov === i ? 600 : 400} fill={i === 5 || hov === i ? C.navy : "#535353"} opacity={win(p, 0, 0.3)} style={{ transition: "fill .2s" }}>{m}</text>
+  <text key={m} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === 5 || hov === i ? 600 : 400} fill={i === 5 || hov === i ? C.navy : "#545454"} opacity={win(p, 0, 0.3)} style={{ transition: "fill .2s" }}>{m}</text>
 )); };
 const topBar = (x, y, w, h, r = 3) => { r = Math.min(r, h, w / 2); return `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`; };
 
@@ -186,7 +186,7 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
       {cols.map((c, i) => { const topY = base - (base - Y(sum(c))) * g(i);
         return <g key={i} pointerEvents="none" opacity={hov != null && hov !== i ? 0.45 : 1}>{grid.filter((t) => Y(t) > topY + 1).map((t) => <rect key={t} x={MX(i) - bw / 2} y={Y(t) - 0.375} width={bw} height="0.75" fill={C.paper} />)}</g>; })}
       {tgt != null && <Target y={Y(tgt)} label={tLabel} p={p} marks={cols.map((c, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(sum(c)), base])} />}
-      {cols.map((c, i) => c.lab ? <text key={i} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === now || hov === i ? 600 : 400} fill={i === now || hov === i ? C.navy : "#535353"} opacity={win(p, 0, 0.3)} style={{ transition: "fill .2s" }}>{c.lab}</text> : null)}
+      {cols.map((c, i) => c.lab ? <text key={i} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === now || hov === i ? 600 : 400} fill={i === now || hov === i ? C.navy : "#545454"} opacity={win(p, 0, 0.3)} style={{ transition: "fill .2s" }}>{c.lab}</text> : null)}
     </svg>
     <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(sum(cols[hov])) : 0} tip={hov == null ? {} : { ...cols[hov].tip, act: onPick ? (hov === sel ? "Showing below" : sel != null ? "Click to show this one" : "Click for the breakdown") : cols[hov].tip.act }} />
     </div>
@@ -206,7 +206,7 @@ export function MonthlyLine({ p, vals, lo, hi, ticks, tgt, tLabel, color, fmt = 
     <div className="mo-plot" onPointerMove={onMove} onPointerLeave={onLeave}>
     <svg viewBox={`0 0 ${CW} ${CH}`} className="mo-svg">
       <Axis ticks={ticks} Y={Y} fmt={fmt} p={p} />
-      <line x1={x0} x2={CW} y1={base} y2={base} stroke="#c9c4bf" />
+      <line x1={x0} x2={CW} y1={base} y2={base} stroke="#d3d3d3" />
       <defs><clipPath id={`nrr-sweep-${CW}`}><rect x="0" y="0" width={sx} height={CH} /></clipPath></defs>
       <g clipPath={`url(#nrr-sweep-${CW})`}>
         {stripes.map((x) => <line key={x} x1={x} x2={x} y1={at(x)} y2={base} stroke={color} strokeOpacity="0.4" strokeWidth="0.5" />)}
@@ -240,7 +240,7 @@ export function PaceLine({ p, start, tgt, now, lo, hi, ticks, fmt = (v) => Strin
   return (
     <svg viewBox={`0 0 ${CW} ${CH}`} className="mo-svg">
       <Axis ticks={ticks} Y={Y} fmt={fmt} p={p} />
-      <line x1={x0} x2={CW} y1={base} y2={base} stroke="#c9c4bf" />
+      <line x1={x0} x2={CW} y1={base} y2={base} stroke="#d3d3d3" />
       <defs><clipPath id={`pace-sweep-${color.slice(1)}`}><rect x="0" y="0" width={sx} height={CH} /></clipPath></defs>
       <g clipPath={`url(#pace-sweep-${color.slice(1)})`}>
         {stripes.map((x) => <line key={x} x1={x} x2={x} y1={at(x)} y2={base} stroke={color} strokeOpacity="0.4" strokeWidth="0.5" />)}
@@ -256,7 +256,7 @@ export function PaceLine({ p, start, tgt, now, lo, hi, ticks, fmt = (v) => Strin
       <DotTip x={pts[26][0]} y={pts[26][1]} title={`Today · ${fmt(now)}`} sub={`Pace by now ${fmt(start + ((tgt - start) * 26) / 30)}`} show={hv === "n"} />
       {[[1, "Oct 1"], [8, "Oct 8"], [15, "Oct 15"], [22, "Oct 22"], [27, "Today"], [31, "Oct 31"]].map(([d, t]) => (
         <text key={d} x={d === 31 ? CW : DX(d)} y={base + 15} textAnchor={d === 31 ? "end" : d === 1 ? "start" : "middle"} fontSize="11" fontWeight={d === 27 ? 600 : 400}
-          fill={d === 27 ? color : "#535353"} opacity={win(p, 0, 0.3)}>{t}</text>
+          fill={d === 27 ? color : "#545454"} opacity={win(p, 0, 0.3)}>{t}</text>
       ))}
     </svg>
   );

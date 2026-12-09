@@ -165,7 +165,7 @@ function YearChart({ d, M }) {
                   {segs.map((g, n) => <motion.rect key={g.key} x={x} width={bw} fill={MOVE_C[g.key]} initial={{ y: g.y + g.hh, height: 0 }} animate={{ y: g.y, height: Math.max(0, g.hh - 0.6) }} transition={{ ...T, delay: n * 0.06 }} />)}
                 </motion.g>; })()}
             </AnimatePresence>
-            {MONTHS.map((mo, i) => <text key={mo} x={cx(i)} y={base + 13.6} textAnchor="middle" fontSize="10.23" fontWeight={kindOf(i) === "live" ? 600 : 400} fill={hi === i ? C.navy : "#535353"}>{mo}</text>)}
+            {MONTHS.map((mo, i) => <text key={mo} x={cx(i)} y={base + 13.6} textAnchor="middle" fontSize="10.23" fontWeight={kindOf(i) === "live" ? 600 : 400} fill={hi === i ? C.navy : "#545454"}>{mo}</text>)}
             {/* the whole column answers, so there's no dead gap between months */}
             {MONTHS.map((mo, i) => <rect key={`h${i}`} x={cx(i) - pitch / 2} y={0} width={pitch} height={Hv} fill="transparent" onPointerEnter={() => setHi(i)} />)}
           </svg>
@@ -232,7 +232,7 @@ function TotalFelix({ d, M }) {
               {hasF && <clipPath id={`${id}-f`}><path d={area(F)} /></clipPath>}
             </defs>
             {ticks.map((v) => <g key={v}>
-              <line x1={x0} x2={x1} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === 0 ? "#c9c4bf" : C.line} strokeWidth={v === 0 ? 1 : 0.5} />
+              <line x1={x0} x2={x1} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === 0 ? "#d3d3d3" : C.line} strokeWidth={v === 0 ? 1 : 0.5} />
               <text x={x0 - 10} y={Y(v) + 4} textAnchor="end" fontSize="11.7" fontWeight="500" fill={C.mute}>{fmtAx(v)}</text></g>)}
             <g clipPath={`url(#${id}-sw)`}>
               <g clipPath={`url(#${id}-t)`}>{stripes.map((x) => <line key={x} x1={x} x2={x} y1={top} y2={base} stroke={C.navy} strokeOpacity={planX != null && x > planX ? 0.16 : 0.35} strokeWidth="0.5" />)}</g>

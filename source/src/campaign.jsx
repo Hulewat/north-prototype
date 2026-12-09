@@ -85,7 +85,7 @@ function DemoTrend({ p }) {
           {v > 0 && <line x1={x0} x2={x1} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={C.line} strokeWidth={0.5} />}
           <text x={x0 - 8} y={Y(v) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill={C.mute}>{v}</text>
         </g>)}
-        <line x1={x0} x2={x1} y1={base} y2={base} stroke="#c9c4bf" />
+        <line x1={x0} x2={x1} y1={base} y2={base} stroke="#d3d3d3" />
         <defs><clipPath id="cd-trend"><rect x="0" y="0" width={sx} height="210" /></clipPath></defs>
         <g clipPath="url(#cd-trend)">
           {stripes.map((x) => <line key={x} x1={x} x2={x} y1={at(x)} y2={base} stroke={TL} strokeOpacity="0.4" strokeWidth="0.5" />)}
@@ -96,7 +96,7 @@ function DemoTrend({ p }) {
         <text x={x1} y={Y(50) - 10} textAnchor="end" fontSize="11" fontWeight="600" fill={CO} opacity={tdot}>Goal 50</text>
         {h && <line x1={X(h.i)} x2={X(h.i)} y1={Y(DEM[h.i])} y2={base} stroke={TL} strokeWidth="0.75" strokeDasharray="2 2" pointerEvents="none" />}
         {pts.map(([x, y], i) => (wk.includes(i) || (h && h.i === i)) && <circle key={i} cx={x} cy={y} r={(h && h.i === i ? 4.5 : i === 15 ? 3.5 : 2.5) * (S >= 1 ? 1 : clamp((sx - x + 2) / 6))} fill={TL} style={{ transition: "r .2s" }} />)}
-        {wk.map((i) => <text key={i} x={X(i)} y={base + 17} textAnchor="middle" fontSize="11" fontWeight={i === 15 ? 600 : 400} fill={i === 15 ? NV : "#535353"} opacity={win(p, 0, 0.3)}>{i === 15 ? "Today" : DAYS[i]}</text>)}
+        {wk.map((i) => <text key={i} x={X(i)} y={base + 17} textAnchor="middle" fontSize="11" fontWeight={i === 15 ? 600 : 400} fill={i === 15 ? NV : "#545454"} opacity={win(p, 0, 0.3)}>{i === 15 ? "Today" : DAYS[i]}</text>)}
       </>}
     </VisualFrame>);
 }

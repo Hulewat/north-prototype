@@ -106,7 +106,7 @@ export const Pick = ({ label, value }) => (
 
 // his score ring: dashed track + dashed arc, 36px
 let ringId = 0;
-export function Ring({ score, color, p = 1, size = 36, track = "#f3f1ef", stroke = null }) {
+export function Ring({ score, color, p = 1, size = 36, track = "#ededed", stroke = null }) {
   const [id] = useState(() => `rg${++ringId}`);
   // a big ring keeps a fine stroke (stroke): it fills the box, and its dashes keep the small rings' proportion to the stroke
   const k = size / 36, sw = stroke || 3.52 * k, c = size / 2, r = stroke ? c - sw / 2 : 14.05 * k, R = size, q = sw / 3.52, dash = `${1.7 * q} ${q}`;
@@ -145,8 +145,8 @@ export function ScoreRing({ score, p = 1, size = 176, n = 150, track = "#dfe6ed"
 
 // scoreboard mini chart — faint until the card is hovered, then it wakes to full colour
 const W0 = 231.6, H = 26, TOP = -14;
-const FAINT = { bar: "#d1d8de", mtd: "#e5e8eb", base: "#f3f0ed", line: "#cdd3d8", grid: "#f8f6f4" };
-const LIVE = { bar: C.navyFill, mtd: MTD, base: "#c9c4bf", line: C.navy, grid: C.line };
+const FAINT = { bar: "#d1d8de", mtd: "#e5e8eb", base: "#ededed", line: "#cdd3d8", grid: "#f9f9f9" };
+const LIVE = { bar: C.navyFill, mtd: MTD, base: "#d3d3d3", line: C.navy, grid: C.line };
 export function Mini({ c, p, live, E, col, w }) {
   const W = w || W0; // draws to the card's real width, so wide cards don't letterbox the preview
   const K = live ? (col ? { ...LIVE, bar: col, mtd: mix(col, C.paper, 0.45), line: col } : LIVE) : FAINT;
@@ -157,7 +157,7 @@ export function Mini({ c, p, live, E, col, w }) {
     return (
       <svg className="sc-svg" viewBox={`0 ${TOP} ${W} ${H - TOP}`} aria-hidden="true">
         {Array.from({ length: N }, (_, i) => { const k = i + 1, g = E(stag(p, i, N, 0.5)), h = (H - TOP - 4) * g;
-          const fill = k === pk ? (live ? C.coral : "#f2c4b8") : k <= on ? (live ? (col || C.navyFill) : FAINT.bar) : (live ? "#e7e4e0" : "#efedea");
+          const fill = k === pk ? (live ? C.coral : "#f2c4b8") : k <= on ? (live ? (col || C.navyFill) : FAINT.bar) : (live ? "#e8e8e8" : "#ededed");
           return <rect key={i} x={i * pitch} y={H - h} width={tw} height={h} rx="1" style={{ fill, transition: "fill .25s" }} />; })}
       </svg>
     );
@@ -417,7 +417,7 @@ export function heat(p, strength = 1, pal = "status") {
   // focus: every tile stays filled, but only the misses (under 85% of pace) carry full colour; on-pace tiles drop to a soft
   // tint of their colour, so the eye lands on what's behind instead of on a wall of colour
   if (pal === "focus" && p != null) { const base = HEAT.find(([min]) => p >= min)[1]; return heatOf(p >= 85 ? mix(base, C.paper, 0.62) : mix(base, C.paper, 1 - strength)); }
-  if (p == null) return { bg: "transparent", solid: "#e7e4e1", ink: C.navy, sub: C.mute, none: true, track: "rgba(9,53,85,.12)", shade: "rgba(9,53,85,.06)" }; // no target: the page shows through
+  if (p == null) return { bg: "transparent", solid: "#e8e8e8", ink: C.navy, sub: C.mute, none: true, track: "rgba(9,53,85,.12)", shade: "rgba(9,53,85,.06)" }; // no target: the page shows through
   return heatOf(mix((pal === "one" ? HEAT_ONE : HEAT).find(([min]) => p >= min)[1], C.paper, 1 - strength));
 }
 function heatOf(bg) {

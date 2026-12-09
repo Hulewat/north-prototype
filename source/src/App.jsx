@@ -174,7 +174,7 @@ function PhoneNav({ page, onNav, chatApi, readyN = 0 }) {
   const go = (r) => { setDrawer(false); onNav(r); };
   const chat = (id) => { setDrawer(false); const c = chatApi.current; if (!c) return; id ? c.openChat(id) : c.fresh(); };
   const row = (it) => <li key={it.route}><button type="button" className={`pd-r${it.route === page ? " is-on" : ""}`} onClick={() => go(it.route)}>
-    <span className="pd-i">{it.k === "orb" ? <NorthLogo size={16} /> : it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} size={16} color={it.route === page ? C.coral : "#8a8a8a"} />}</span>
+    <span className="pd-i">{it.k === "orb" ? <NorthLogo size={16} /> : it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} size={16} color={it.route === page ? C.coral : "#7f7f7f"} />}</span>
     <span className="pd-n">{it.label}</span>{it.score != null && <em>{it.score}</em>}</button></li>;
   return (<>
     <button type="button" className="pn-menu" aria-label="Menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
@@ -218,7 +218,7 @@ function LoaderSpecimen({ on }) {
 // account row at the bottom does it).
 const NAV = [
   { title: null, items: [{ k: "orb", label: "Ask North", kbd: "K" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }, { k: "agents", label: "Agents", route: "agents" }] },
-  { title: "Teams", ico: "depts", collapsed: true, items: [{ dot: "#744ccb", label: "Sales", score: 75, route: "dept:Sales" }, { dot: "#257985", label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: "#744ccb", label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: "#257985", label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: "#8a8a8a", label: "RevOps", route: "dept:RevOps" }, { dot: "#257985", label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
+  { title: "Teams", ico: "depts", collapsed: true, items: [{ dot: "#744ccb", label: "Sales", score: 75, route: "dept:Sales" }, { dot: "#257985", label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: "#744ccb", label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: "#257985", label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: "#7f7f7f", label: "RevOps", route: "dept:RevOps" }, { dot: "#257985", label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
 ];
 // a rounded pill that opens sideways out of the cursor point; corners stay round the whole way
 function NavHover({ o, t }) {
@@ -286,7 +286,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
       </AnimatePresence>
       {it.active && <SelIn className="nav-active" />}
       <span className="nav-ico">
-        {it.k === "orb" ? <NorthLogo size={20} className="is-ask" ask /> : it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.active ? C.coral : "#8a8a8a"} />}
+        {it.k === "orb" ? <NorthLogo size={20} className="is-ask" ask /> : it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.active ? C.coral : "#7f7f7f"} />}
       </span>
       <span className="nav-label" {...(it.k === "orb" ? { "data-label": it.label } : {})}>{it.label}</span>{it.watch && it.watchN > 0 && <em className="nav-watch-n" title={`${it.watchN} changed`}>{it.watchN}</em>}
       {it.watch && it.watchN > 0 && <em className="nav-watch-rail" aria-hidden="true">{it.watchN}</em>}
@@ -315,14 +315,14 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
                 onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); clearTimeout(flyT.current); setFly({ si, top: r.top, h: r.height }); }}
                 onPointerLeave={() => { flyT.current = setTimeout(() => setFly(null), 160); }}
                 onClick={() => { const first = s.items.find((it) => it.route); if (first) onNav(first.route); }}>
-                <Icon k={s.ico} size={16} sw={1} color={s.items.some((it) => it.route && it.route === page) ? C.coral : "#8a8a8a"} />
+                <Icon k={s.ico} size={16} sw={1} color={s.items.some((it) => it.route && it.route === page) ? C.coral : "#7f7f7f"} />
               </button>
             )}
             {s.title && (
               <button className="sec-head" aria-expanded={open[si]} onClick={() => setOpen((o) => ({ ...o, [si]: !o[si] }))}>
                 <span>{s.title}</span>
                 <motion.span animate={{ rotate: open[si] ? 0 : 180 }} transition={toMotion(M.collapse)} style={{ display: "flex" }}>
-                  <Icon k="chev" color="#8a8a8a" />
+                  <Icon k="chev" color="#7f7f7f" />
                 </motion.span>
               </button>
             )}
@@ -344,7 +344,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
               <b>{NAV[fly.si].title}</b>
               <ul>{NAV[fly.si].items.map((it, ii) => (
                 <li key={it.label} style={{ "--i": ii + 1 }} className={it.route && it.route === page ? "is-active" : ""} onClick={() => { if (it.route) { onNav(it.route); setFly(null); } }}>
-                  <span className="nav-ico">{it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.route && it.route === page ? C.coral : "#8a8a8a"} />}</span>
+                  <span className="nav-ico">{it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.route && it.route === page ? C.coral : "#7f7f7f"} />}</span>
                   {it.label}{it.score != null && <em>{it.score}</em>}
                 </li>
               ))}</ul>
@@ -590,7 +590,7 @@ function ArrChart({ M, p, onOpen, big, plotH }) {
               return <path key={i} d={barPath(cx(i) - w / 2 + 0.25, lerp(base - h, Y(v) - D / 2, m) + 0.25, w - 0.5, Math.max(0, lerp(h, D, m) - 0.25), lerp(3, D / 2, m), lerp(0, D / 2, m))} fill={C.paper} stroke={C.navy} strokeWidth="0.6" strokeDasharray="0.1 2.05" strokeLinecap="round" opacity={hov != null && hov !== i ? 0.45 : 1} />;
             })}
             {MONTHS.map((mo, i) => (
-              <text key={mo} x={cx(i)} y={base + (narrow ? 17 : 13.6)} textAnchor="middle" fontSize={narrow ? 12 : 10.23} fontWeight={i === 9 ? 600 : 400} fill={hov === i ? C.navy : "#535353"} opacity={win(p, 0, 0.3)}>{narrow ? mo[0] : mo}</text>
+              <text key={mo} x={cx(i)} y={base + (narrow ? 17 : 13.6)} textAnchor="middle" fontSize={narrow ? 12 : 10.23} fontWeight={i === 9 ? 600 : 400} fill={hov === i ? C.navy : "#545454"} opacity={win(p, 0, 0.3)}>{narrow ? mo[0] : mo}</text>
             ))}
           </svg>
           <AnimatePresence>
@@ -1222,7 +1222,7 @@ const SUGGESTIONS = [["chart", "Build me a custom chart"], ["people", "Convene t
 const SEAT_SUGS = { sam: [["trend", "How many new logos do I need by Oct 31?"], ["chart", "Why aren’t my held demos closing?"], ["people", "Where is Sales behind?"]] };
 // ---- Ask North: the page you land on. One question, the ask, and three things under it; the first is always your day's list
 // (what to do today, not a count of decisions). Each row starts that chat. Hover grows out of the cursor, as the sidebar's does
-const AskIco = ({ k }) => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={k === "list" ? C.navy : "#8a8a8a"} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+const AskIco = ({ k }) => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={k === "list" ? C.navy : "#7f7f7f"} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
   {k === "list" ? <><path d="M6 4.5h7.5M6 8h7.5M6 11.5h7.5" /><path d="m2.5 4.5.7.7 1.3-1.4M2.5 8h1.8M2.5 11.5h1.8" /></> : <path d="M2.5 11.5 6.5 7.5l2.5 2.5 5-5M11 5h3v3" />}</svg>;
 function AskPage({ M, onAsk, composer }) {
   const A = (typeof window !== "undefined" && window.__northAgents) || {}, orin = (A.jobs ? A.jobs() : []).filter((j) => j.ag === "orin" && j.st === "run" && !j.arch && !j.scale).length;

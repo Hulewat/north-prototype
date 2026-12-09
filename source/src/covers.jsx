@@ -118,7 +118,7 @@ function Dials({ t }) {
   const M = [["Outbound", 0.23], ["New logos", 0.75], ["Held-demo win rate", 0.85], ["Expansion ARR", 0.72]], N = 94, R = 52, SW = 34.7, ri = R - SW / 2, ro = R + SW / 2, step = (Math.PI * 2) / N, gap = 1.28 / 100, out = [], prog = t ? Math.min(1, (t % 5) / 1.6) : 1;
   const h = (step - gap) / 2, P = (r, a) => `${(r * Math.sin(a)).toFixed(2)} ${(-r * Math.cos(a)).toFixed(2)}`, WG = `M${P(ri, -h)}L${P(ro, -h)}A${ro} ${ro} 0 0 1 ${P(ro, h)}L${P(ri, h)}A${ri} ${ri} 0 0 0 ${P(ri, -h)}Z`;
   M.forEach(([l, f], g) => { const cx = 102 + g * 185, cy = 262, lit = Math.round(N * f * (1 - Math.pow(1 - prog, 3))), col = f < 0.5 ? CO : PU, on = [], off = [];
-    for (let k = 0; k < N; k++) (k < lit ? on : off).push(<path key={k} d={WG} transform={`translate(${cx} ${cy}) rotate(${((k + 0.5) * 360) / N})`} fill={k < lit ? col : "#f3f1ef"} />);
+    for (let k = 0; k < N; k++) (k < lit ? on : off).push(<path key={k} d={WG} transform={`translate(${cx} ${cy}) rotate(${((k + 0.5) * 360) / N})`} fill={k < lit ? col : "#ededed"} />);
     out.push(<g key={`${g}a`} filter="url(#grain)">{on}</g>, <g key={`${g}b`} filter="url(#grain)">{off}</g>,
       <Big key={`${g}n`} x={cx} y={cy + 9} size={24} fill={col} anchor="middle">{`${Math.round(f * 100)}%`}</Big>, <Sm key={`${g}l`} x={cx} y={cy + ro + 26} anchor="middle" fill={NV}>{l}</Sm>); });
   return <g>{out}</g>;

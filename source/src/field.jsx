@@ -941,7 +941,7 @@ function CountTicks({ n, of, h: TH = 40, label, rest }) {
         onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHv(Math.max(0, Math.min(of - 1, Math.floor((e.clientX - r.left) / TP)))); }}>
         {Array.from({ length: of }, (_, i) => { const x = i * TP, lit = i < n, dl = 0.3 + (i / of) * 0.45, dim = hv != null && (i < n) !== on;
           return lit ? <motion.rect key={i} x={x} width={TW} rx={1} fill={PURPLE} filter="url(#grain)" initial={{ y: TH, height: 0 }} animate={{ y: 0, height: TH, opacity: dim ? 0.35 : 1 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1], delay: hv == null ? dl : 0, opacity: { duration: 0.2, delay: 0 } }} />
-            : <motion.rect key={i} x={x} y={0} width={TW} height={TH} rx={1} fill={hv != null && !on ? "#d9d6d2" : WELL} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, delay: dl }} />; })}
+            : <motion.rect key={i} x={x} y={0} width={TW} height={TH} rx={1} fill={hv != null && !on ? "#d3d3d3" : WELL} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, delay: dl }} />; })}
       </svg>
       <AnimatePresence>{hv != null && <motion.span key="t" className="fd-ct-tip" initial={{ opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0, left: w + 14 }} exit={{ opacity: 0 }} transition={{ duration: 0.15, left: { type: "spring", visualDuration: 0.18, bounce: 0 } }}>
         {on ? <><b>{n}</b> {label}</> : <><b>{of - n}</b> {rest}</>}</motion.span>}</AnimatePresence>
@@ -1068,7 +1068,7 @@ function Score({ onAsk }) {
       </div>
       <div ref={box} className={`fd-line${hv != null ? " is-hov" : ""}`} onPointerMove={move} onPointerLeave={() => setHv(null)} onClick={() => hv != null && onAsk && onAsk(hv === today ? "Why is New ARR $140K behind pace?" : `What does New ARR need by Oct ${hv}?`)} role="img" aria-label="New ARR by day in October: $1.52M today against a $1.66M pace, $1.74M target by Oct 31">
         <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`}>
-          {[0, 0.5, 1, 1.5].map((v) => <g key={v}><line x1={x0} x2={w} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === 0 ? "#c9c4bf" : C.line} strokeWidth={v === 0 ? 1 : 0.5} />
+          {[0, 0.5, 1, 1.5].map((v) => <g key={v}><line x1={x0} x2={w} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === 0 ? "#d3d3d3" : C.line} strokeWidth={v === 0 ? 1 : 0.5} />
             <T x={x0 - 8} y={Y(v) + 4} textAnchor="end">{v === 0 ? "$0" : `$${v.toFixed(1)}M`}</T></g>)}
           <defs><clipPath id="fd-score-sweep"><rect x="0" y="0" width={sx} height={H} /></clipPath></defs>
           <g clipPath="url(#fd-score-sweep)">

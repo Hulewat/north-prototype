@@ -197,7 +197,7 @@ function Fold({ title, sum, children }) {
 // the stages laid along the axis where each began, then today and the three ways the next days can go, out to the sign-by
 // date. The days ahead get a wider share of the width than the days behind (three days would be a sliver otherwise); the
 // shaded side and the Today rule mark the change of scale.
-const FC = { up: "#093555", mid: "#098486", down: "#a8a29c" };
+const FC = { up: "#093555", mid: "#098486", down: "#a9a9a9" };
 // what each line means, for any deal: the top line is its live step done today (yours if one is live), the middle is the
 // usual pace, the bottom is its biggest threat left alone (or, with none, nothing moving)
 export function leverOf(room, k) {
@@ -247,7 +247,7 @@ export function DealChart({ room, pick, setPick, lock }) {
       <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`}>
         {[LO + 20, LO + 40, LO + 60, LO + 80].filter((v) => v <= 100 && (LO < 40 ? (v - LO) % 40 === 0 || v === 100 : true)).map((v) => <g key={v}><line x1={x0} x2={xE} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke="var(--line)" strokeWidth="0.5" /><T x={x0 - 8} y={Y(v) + 4} textAnchor="end">{v}</T></g>)}
         <T x={x0 - 8} y={base + 4} textAnchor="end">{LO}</T>
-        <line x1={x0} x2={xE} y1={base + 0.5} y2={base + 0.5} stroke="#c9c4bf" strokeWidth="1" />
+        <line x1={x0} x2={xE} y1={base + 0.5} y2={base + 0.5} stroke="#d3d3d3" strokeWidth="1" />
         <motion.g initial={{ clipPath: `inset(0 ${w}px 0 0)` }} animate={{ clipPath: "inset(0 0px 0 0)" }} transition={{ duration: 1, ease: [0.22, 1, 0.36, 1], delay: 0.2 }}>
           {stripes.map((x) => <line key={x} x1={x} x2={x} y1={at(x)} y2={base} stroke={C.line} strokeOpacity="0.4" strokeWidth="0.5" />)}
           <path d={pts.map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(1)} ${y.toFixed(1)}`).join("")} fill="none" stroke={C.line} strokeWidth="2" strokeLinejoin="round" />
@@ -264,12 +264,12 @@ export function DealChart({ room, pick, setPick, lock }) {
         </motion.g>}
         <circle cx={lastP[0]} cy={lastP[1]} r="4.5" fill={C.line} />
         {/* the stages, each where it began, and the axis dates */}
-        {room.at.slice(0, -1).map((t, i) => t && i <= room.deal.stage && <g key={t}><line x1={X(dayOf(t))} x2={X(dayOf(t))} y1={base} y2={base + 5} stroke="#c9c4bf" />
+        {room.at.slice(0, -1).map((t, i) => t && i <= room.deal.stage && <g key={t}><line x1={X(dayOf(t))} x2={X(dayOf(t))} y1={base} y2={base + 5} stroke="#d3d3d3" />
           <T x={X(dayOf(t))} y={base + 20} textAnchor={i === 0 ? "start" : "middle"} fill={i === room.deal.stage ? C.navy : "var(--mute)"} fontWeight={i === room.deal.stage ? 600 : 500}>{STAGES[i]}</T>
           <T x={X(dayOf(t))} y={base + 35} textAnchor={i === 0 ? "start" : "middle"}>{t}</T></g>)}
-        <line x1={lastP[0]} x2={lastP[0]} y1={base} y2={base + 5} stroke="#c9c4bf" />
+        <line x1={lastP[0]} x2={lastP[0]} y1={base} y2={base + 5} stroke="#d3d3d3" />
         <T x={lastP[0]} y={base + 35} textAnchor="middle" fill={C.navy} fontWeight="600">Today</T>
-        {ahead.length > 0 && <><line x1={xE} x2={xE} y1={base} y2={base + 5} stroke="#c9c4bf" />
+        {ahead.length > 0 && <><line x1={xE} x2={xE} y1={base} y2={base + 5} stroke="#d3d3d3" />
           <T x={xE} y={base + 20} textAnchor="end">Signs by</T><T x={xE} y={base + 35} textAnchor="end">{room.deal.close}</T></>}
         {m && <g pointerEvents="none">
           <line x1={m.x} x2={m.x} y1={top - 8} y2={base} stroke={C.navy} strokeWidth="0.75" strokeDasharray="2 2" />

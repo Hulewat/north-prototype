@@ -101,7 +101,7 @@ const ANSWERS = {
     steps: ["Scoring every lane against pace", "Grouping by department", "Ranking the misses"],
     text: "Four of seven lanes are behind and three of them are in Sales. Outbound is the one pulling hardest; New Business is close enough that one good week fixes it.",
     card: { beside: ["Company Health", "health"], pin: "chat:lanes", kind: "radial", title: "Where Sales' $864K gap sits", sub: "79% of the $1.09M we'd miss by year-end. Outbound is half of it.",
-      parts: [["Outbound", 443.6, CORAL, "Caleb"], ["Expansion", 280, PURPLE, "Heather"], ["New Business", 140, TEAL, "Sam"]], whole: 1090, wholeLabel: "the $1.09M year-end miss", rest: ["Other lanes", "Inbound, Value Delivery, Product"],
+      parts: [["Outbound", 443.6, C.navyFill, "Caleb"], ["Expansion", 280, C.aqua, "Heather"], ["New Business", 140, C.purple, "Sam"]], whole: 1090, wholeLabel: "the $1.09M year-end miss", rest: ["Other lanes", "Inbound, Value Delivery, Product"], restCol: C.lilac,
       more: {
         stats: [["Sales' share of the miss", "79%", "$864K of $1.09M"], ["Lanes behind", "3 of 3", "all of Sales"], ["Closest to pace", "New Business", "one good week away"], ["Days left in October", "4", "pace needs $216K a day"]],
         cols: ["Lane", "Owner", "Booked", "Pace", "Gap", "Since Sept"],
@@ -311,11 +311,11 @@ export const CHAT_TILES = {
     series: { vals: [0.41, 0.46, 0.52, 0.48, 0.55, 0.13], lo: 0, hi: 0.6, ticks: [0, 0.2, 0.4, 0.6], fmt: kM, valFmt: kM, tgt: 0.574, tLabel: "Pace $573.8K" } },
   "chat:year": { id: "chat:year", label: "Path to $40M", value: "$1.09M", text: C.navy, fill: C.navyFill, f: 0.97, foot: "to close · $38.94M projected", pct: "97%", hover: "Three levers close it",
     desc: "Where Dec 31 ending ARR lands at October's net new rate. Pinned from North.", owner: "Rick", lenses: [["monthly", "Monthly"]], openFoot: "Projected Dec 31 · $38.94M of the $40.03M plan", openPct: "97%", linked: "From North · Path to $40M", secondary: "Pin to Dashboard",
-    moversTitle: "What closes the gap", movers: [["Outbound back to pace", "Caleb", "+$680K", C.navy, C.coral], ["Expansion win rate to 45%", "Heather", "+$300K", C.navy, C.purple], ["New logos on pace", "Sam", "+$160K", C.navy, C.teal]],
+    moversTitle: "What closes the gap", movers: [["Outbound back to pace", "Caleb", "+$680K", C.navy, C.navyFill], ["Expansion win rate to 45%", "Heather", "+$300K", C.navy, C.aqua], ["New logos on pace", "Sam", "+$160K", C.navy, C.purple]],
     series: { line: true, vals: [37.6, 37.9, 38.2, 38.4, 38.7, 38.94], lo: 37, hi: 40.5, ticks: [38, 39, 40], fmt: (v) => `$${v}M`, valFmt: (v) => `$${v.toFixed(2)}M`, unit: "M", tgt: 40.03, tLabel: "Plan $40.03M" } },
   "chat:lanes": { id: "chat:lanes", label: "Sales gap to pace", value: "$864K", text: C.navy, fill: C.navyFill, f: 0.58, foot: "of the plan gap", pct: "58%", pctColor: "#b1042f", hover: "Outbound is half of it",
     desc: "How far Sales' lanes are behind October pace. Pinned from North.", owner: "Heather", lenses: [["monthly", "Monthly"]], openFoot: "October to date · $864K behind pace", openPct: "58%", linked: "From North · Where Sales is behind", secondary: "Pin to Dashboard",
-    moversTitle: "By lane", movers: [["Outbound", "Caleb", "$444K", C.navy, C.coral], ["Expansion", "Heather", "$280K", C.navy, C.purple], ["New Business", "Sam", "$140K", C.navy, C.teal]],
+    moversTitle: "By lane", movers: [["Outbound", "Caleb", "$444K", C.navy, C.navyFill], ["Expansion", "Heather", "$280K", C.navy, C.aqua], ["New Business", "Sam", "$140K", C.navy, C.purple]],
     series: { vals: [0.22, 0.31, 0.18, 0.4, 0.52, 0.86], lo: 0, hi: 1, ticks: [0, 0.5, 1], fmt: kM, valFmt: kM, tgt: 0.3, tLabel: "Tolerance $300K" } },
   "chat:nrr": { id: "chat:nrr", label: "SMB renewals touched", value: "38%", text: C.navy, fill: C.navyFill, f: 0.38, foot: "11 of 29 due by Dec 31", pct: "38%", pctColor: "#b1042f", hover: "4 quiet for 60 days",
     desc: "Share of Jordan's SMB renewals due by Dec 31 with contact this month. Pinned from North.", owner: "Jordan", lenses: [["monthly", "Monthly"]], openFoot: "11 of 29 renewals touched this month", openPct: "38%", linked: "From North · NRR dip in SMB", secondary: "Pin to Dashboard",
@@ -966,7 +966,7 @@ export function TrendPlot({ c, p, H = 102, mini = false, ghost = false }) {
           return <rect key={i} x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} fill={hov === i ? NAVY : `url(#${gid})`} opacity={hov == null || hov === i ? 1 : 0.4} style={{ transition: "opacity .15s" }} />;
         })}</g>
         {ghost && vals.map((_, i) => { const h = (0.32 + 0.1 * Math.sin(i * 0.9) + 0.06 * Math.sin(i * 0.31)) * (H - FLAG - 6); return <rect key={"g" + i} className="cc-ghost" x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} style={{ "--i": i }} />; })}
-        <rect x="0" y={H - 0.5} width={W} height="0.5" fill="#e2e2e2" />
+        <rect x="0" y={H - 0.5} width={W} height="0.5" fill="#e8e8e8" />
         {markI != null && <motion.g initial={false} animate={{ opacity: reading ? show : 0 }} transition={{ duration: 0.16 }}>
           <rect x={xOf(markI) - 0.5} y="0" width="1" height={H} fill={CORAL} opacity=".45" />
           {!mini && <rect x={xOf(markI) - 3} y="0" width="6" height="6" fill={CORAL} />}
@@ -1060,7 +1060,7 @@ function TicksCard({ c, p, onAct, onExpand, full, rich, loading }) {
 }
 
 // radial bars · split: a thick ring cut into ~94 wedges (the Figma ring is a 66.8 stroke on r100, dashed 5.39 / 1.28);
-// each part takes its run of wedges clockwise from twelve o'clock, the rest stays #f3f1ef.
+// each part takes its run of wedges clockwise from twelve o'clock; the rest takes c.restCol when it is a real category, #ededed when it is just "not yet".
 // Hover a part or its key row: that part's wedges each grow outward from their inner edge in a clockwise ripple
 // (nothing lifts), everything else fades back. The key carries the share and owner; no highlight box.
 function RingPlot({ c, p, mini = false }) {
@@ -1092,7 +1092,7 @@ function RingPlot({ c, p, mini = false }) {
                 onClick={() => attach(k >= 0 ? `${c.title} · ${parts[k].l} · ${fmt(parts[k].v)}` : `${c.title} · ${c.rest ? c.rest[0] : "the rest"} · ${fmt(restV)}`)}>
                 {Array.from({ length: N }, (_, i) => {
                   if (partOf(i) !== k) return null;
-                  const t = stag(sp, i, N, 0.7), e = 1 - Math.pow(1 - t, 3), col = k >= 0 ? lerpHex("#f3f1ef", parts[k].col, Math.min(1, t * 1.6)) : "#f3f1ef";
+                  const t = stag(sp, i, N, 0.7), e = 1 - Math.pow(1 - t, 3), col = lerpHex("#ededed", k >= 0 ? parts[k].col : (c.restCol || "#ededed"), Math.min(1, t * 1.6));
                   return <g key={i} transform={`rotate(${((i + 0.5) * 360) / N})`}><g style={{ transform: `scaleY(${0.35 + 0.65 * e})`, transformBox: "fill-box", transformOrigin: "50% 100%" }}><path className="cc-wedge" d={WEDGE} fill={col} style={{ "--d": Math.abs(i - org) }} /></g></g>;
                 })}
               </g>
@@ -1104,7 +1104,7 @@ function RingPlot({ c, p, mini = false }) {
               <em>{Math.round((q.v / c.whole) * 100)}%{q.owner ? ` · ${q.owner}` : ""}</em>
             </li>
           ))}
-          {c.rest && <li className={`is-rest${hov === -1 ? " is-on" : hov != null ? " is-dim" : ""}`} onPointerEnter={() => fromKey(-1)}><i className="grain" /><b>{fmt(restV)}</b><u /><span>{c.rest[0]}</span><em>{Math.round((restV / c.whole) * 100)}%</em></li>}
+          {c.rest && <li className={`${c.restCol ? "" : "is-rest"}${hov === -1 ? " is-on" : hov != null ? " is-dim" : ""}`} onPointerEnter={() => fromKey(-1)}><i className="grain" style={c.restCol ? { background: c.restCol } : undefined} /><b>{fmt(restV)}</b><u /><span>{c.rest[0]}</span><em>{Math.round((restV / c.whole) * 100)}%</em></li>}
           </ul>
         </div>
   );
@@ -1998,7 +1998,7 @@ function pinMatch(what, metrics) {
 // ------------------------------------------------------------------ teammates in the chat
 // One chat: a conversation is about one subject and anyone can be in it. A teammate's message reads like an agent's (face,
 // name, role, then what they said); people joining is one quiet line; a project's brief is where the conversation landed
-function PFace({ id, size = 18 }) { const p = PEOPLE[id], ph = PHOTOS[id]; return <span className={`tp-face${ph ? " is-ph" : ""}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.5), background: ph ? `center/cover url(${ph})` : p ? p.col : "#1f4b70" }}>{ph ? null : p ? p.n[0] : "S"}</span>; }
+function PFace({ id, size = 18 }) { const p = PEOPLE[id], ph = PHOTOS[id]; return <span className={`tp-face${ph ? " is-ph" : ""}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.5), background: ph ? `center/cover url(${ph})` : p ? p.col : "#1f5a8c" }}>{ph ? null : p ? p.n[0] : "S"}</span>; }
 // one of a lead's agents (their animal, from the team art), answering as themselves
 const lcFirst = (x) => x.charAt(0).toLowerCase() + x.slice(1);
 function SubMsg({ m, M }) {

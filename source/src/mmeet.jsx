@@ -26,8 +26,8 @@ import { getWho } from "./seat.js";
 
 const Face = ({ k, size }) => <Av k={k} size={size} />;
 const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1], PUSH = [0.32, 0.72, 0, 1];
-const CHEV = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#b5b1ac" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" /></svg>;
-const DOWN = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#b5b1ac" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 5 4 4 4-4" /></svg>;
+const CHEV = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#a9a9a9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" /></svg>;
+const DOWN = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#a9a9a9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 5 4 4 4-4" /></svg>;
 const ARR = (d) => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d < 0 ? "M9 2.5 4.5 7 9 11.5" : "M5 2.5 9.5 7 5 11.5"} /></svg>;
 const TICK = <svg width="11" height="11" viewBox="0 0 10 10" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 5.2 4.1 7.3 8 2.8" /></svg>;
 const XI = <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke={NAVY} strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg>; // the close: a full-size x in the circle
@@ -247,9 +247,9 @@ function TranscriptPhone({ m, wi, setWi, min, onBack, from }) {
       <header className="mmt-h is-tx"><h1>Transcript</h1>
         <div className="mmt-when"><DateMenu weeks={withTx.map((j) => m.weeks[j])} wi={pos} set={(k) => { setQ(""); setWi(withTx[k]); }} label={(x) => `${m.t} · ${shortDay(x.d)}`} /></div></header>
       <div className="mmt-find">
-        <label className="mmt-search"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#8a8a8a" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8" /><path d="m10.6 10.6 3 3" /></svg>
+        <label className="mmt-search"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#7f7f7f" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8" /><path d="m10.6 10.6 3 3" /></svg>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search the transcript" data-kb enterKeyHint="search" />
-          {q && <button type="button" aria-label="Clear" onClick={() => setQ("")}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#b5b1ac" /><path d="m5.6 5.6 4.8 4.8M10.4 5.6l-4.8 4.8" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" /></svg></button>}</label>
+          {q && <button type="button" aria-label="Clear" onClick={() => setQ("")}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#a9a9a9" /><path d="m5.6 5.6 4.8 4.8M10.4 5.6l-4.8 4.8" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" /></svg></button>}</label>
         {hits != null ? <p className="mmt-hits">{hits ? `${hits} ${hits === 1 ? "line" : "lines"}` : "Nothing matches"}</p>
           : groups.length > 1 && <div className="mmt-parts" role="tablist" aria-label="Parts of the meeting">{groups.map((g, j) => <button key={g.t} type="button" role="tab" aria-selected={j === part} className={j === part ? "is-on" : ""} onClick={() => jump(j)}>{g.t}</button>)}</div>}
       </div>

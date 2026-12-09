@@ -31,7 +31,7 @@ function Ring({ g, i, p, on, dim, setOn }) {
     const dx = (e.clientX - b.left) / s - VB, dy = (e.clientY - b.top) / s - VB;
     if (!on) { setOrg(Math.floor((((Math.atan2(dx, -dy) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2)) * N) % N); setOn(i); } };
   const wedges = (from, to, fill, part) => { const out = []; for (let k = from; k < to; k++) {
-    const t = stag(p, k, N, 0.7), e = 1 - Math.pow(1 - t, 3), c = part ? mixHex("#f3f1ef", fill, Math.min(1, t * 1.6)) : fill;
+    const t = stag(p, k, N, 0.7), e = 1 - Math.pow(1 - t, 3), c = part ? mixHex("#ededed", fill, Math.min(1, t * 1.6)) : fill;
     out.push(<g key={k} transform={`rotate(${((k + 0.5) * 360) / N})`}><g style={{ transform: `scaleY(${0.35 + 0.65 * e})`, transformBox: "fill-box", transformOrigin: "50% 100%" }}>
       <path className="cc-wedge" d={WEDGE} fill={c} style={{ "--d": Math.abs(k - org) }} /></g></g>); } return out; };
   return (
@@ -40,7 +40,7 @@ function Ring({ g, i, p, on, dim, setOn }) {
       <svg viewBox={`${-VB} ${-VB} ${2 * VB} ${2 * VB}`} aria-hidden="true">
         <circle r={ri + SW / 2 + 0.5} fill="#fefbf9" />
         <g className={`cc-ring-part${on ? " is-on" : ""}`} filter="url(#grain)">{wedges(0, lit, col, true)}</g>
-        <g className="cc-ring-part" filter="url(#grain)">{wedges(lit, N, "#f3f1ef", false)}</g>
+        <g className="cc-ring-part" filter="url(#grain)">{wedges(lit, N, "#ededed", false)}</g>
         <text className="gr-n" y="14" textAnchor="middle" fill={col}>{pct}</text>
       </svg>
       <figcaption><b>{g.l}</b><span><em className={on ? "" : "is-show"}>{g.v}</em><em className={on ? "is-show" : ""}>{g.note}</em></span></figcaption>

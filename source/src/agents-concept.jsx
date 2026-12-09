@@ -995,7 +995,7 @@ const laneSaid = (li) => { const row = HLANES[li][3][LANE_KPI[li][0]], ref = row
 const kpiOf = (i) => { const [r, n] = LANE_KPI[i], row = HLANES[i][3][r]; return { n, v: row[1], s: row[3], p: row[2] }; };
 // a lane's number as a progress bar, in the same language as Home's goals and the heatmap: value, where it stands, how full,
 // and the pace mark where there is one. All of it from Company Health.
-const GOAL_C = { dark: { on: "#7cc4c9", behind: "#b4a1ff", off: "#ff8a7a", none: "rgba(233,238,243,.4)" }, light: { on: "#098486", behind: "#744ccb", off: "#b1042f", none: "#8a8a8a" } }; // North's own status colours
+const GOAL_C = { dark: { on: "#7cc4c9", behind: "#b4a1ff", off: "#ff8a7a", none: "rgba(233,238,243,.4)" }, light: { on: "#098486", behind: "#744ccb", off: "#b1042f", none: "#7f7f7f" } }; // North's own status colours
 // the ticks from Home's Booked ARR chart, small: filled ticks are what's done, the grey run is the shortfall to pace,
 // the pace tick is marked, the rest of the target is an outline
 const NT = 56;
@@ -1248,7 +1248,7 @@ const SHAPE = (id) => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeA
 // Example content (the prototype has no image job): three reminder visuals, drawn in North's own type and colours.
 const IMG = [
   { bg: "#0f2233", fg: "#fff", ac: "#ff8a7a", k: "time", h: ["Tomorrow,", "2:00 pm"], s: "Your Fello demo" },
-  { bg: "#f4efe9", fg: "#093555", ac: "#744ccb", k: "seat", h: ["Your seat", "is saved"], s: "Inbound webinar · Thu" },
+  { bg: "#ededed", fg: "#093555", ac: "#744ccb", k: "seat", h: ["Your seat", "is saved"], s: "Inbound webinar · Thu" },
   { bg: "#2a1f4d", fg: "#fff", ac: "#f7a3ec", k: "yes", h: ["Reply YES", "to confirm"], s: "One tap. That’s it." },
 ];
 function ImgTile({ t, p = 1, big }) {

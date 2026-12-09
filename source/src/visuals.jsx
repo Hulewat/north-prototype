@@ -240,10 +240,10 @@ export function WinRings({ p }) {
             </defs>
             <circle cx={cx} cy={cy} r={104.5} fill={C.paper} />
             <g transform={zr(outP)} opacity={Math.min(1, outP * 2.2)}>
-              <circle cx={cx} cy={cy} r={ro} fill="none" stroke="#f3f1ef" strokeWidth={sw} strokeDasharray={dash(ro)} transform={`rotate(-90 ${cx} ${cy})`} />
+              <circle cx={cx} cy={cy} r={ro} fill="none" stroke="#ededed" strokeWidth={sw} strokeDasharray={dash(ro)} transform={`rotate(-90 ${cx} ${cy})`} />
             </g>
             <g transform={zr(inP)} opacity={Math.min(1, inP * 2.2)}>
-              <circle cx={cx} cy={cy} r={ri} fill="none" stroke="#f3f1ef" strokeWidth={sw} strokeDasharray={dash(ri)} transform={`rotate(-90 ${cx} ${cy})`} />
+              <circle cx={cx} cy={cy} r={ri} fill="none" stroke="#ededed" strokeWidth={sw} strokeDasharray={dash(ri)} transform={`rotate(-90 ${cx} ${cy})`} />
             </g>
             <g transform={zr(inP)}><g clipPath="url(#wedge-goal)" opacity={dimGoal}>
               <g filter="url(#grain)">
@@ -468,7 +468,7 @@ export function ExpansionLines({ p, d: cfg = EXP_LINES, narrow = false, bare = f
           </text>)}
           {cfg.ticks.map((v) => (
             <g key={v} opacity={win(p, 0, 0.25)}>
-              <line x1={x0} y1={Y(v) + 0.25} x2={x1} y2={Y(v) + 0.25} stroke={v === 0 ? "#c9c4bf" : C.line} strokeWidth={v === 0 ? 1 : 0.5} />
+              <line x1={x0} y1={Y(v) + 0.25} x2={x1} y2={Y(v) + 0.25} stroke={v === 0 ? "#d3d3d3" : C.line} strokeWidth={v === 0 ? 1 : 0.5} />
               <Small x={x0 - 8} y={Y(v) + 3.5} anchor="end">{money(v)}</Small>
             </g>
           ))}
@@ -542,7 +542,7 @@ export function TtvLollipop({ p }) {
           {Array.from({ length: 31 }, (_, d) => {
             const s2 = stag(axisP, d, 31, spread);
             const tall = d % 5 === 0;
-            return <rect key={d} x={X(d)} y={base - (tall ? 8 : 4) * s2} width={1} height={(tall ? 8 : 4) * s2} fill={tall ? "#b5b5b5" : C.edge} />;
+            return <rect key={d} x={X(d)} y={base - (tall ? 8 : 4) * s2} width={1} height={(tall ? 8 : 4) * s2} fill={tall ? "#a9a9a9" : C.edge} />;
           })}
           {[0, 5, 10, 15, 20, 25, 30].map((d) => <Small key={d} x={d === 0 ? 0 : d === 30 ? W : X(d)} y={204} anchor={d === 0 ? "start" : d === 30 ? "end" : "middle"} opacity={axisP}>{d === 0 ? "0 days" : d === 30 ? "30 days" : d}</Small>)}
           {gapD > 0.05 && (

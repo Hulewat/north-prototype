@@ -226,17 +226,17 @@ function Lane({ id, D, dark, sim, setSim, now, proj, setProj, focus, setFocus, s
           <g filter="url(#grain)">
             {keys.map((k) => {
               const old = k.si < s.cur || s.done, off = proj && k.p !== proj;
-              return <Key key={k.t} x={xOf(k.t) - D.pitch} w={D.pitch} h={k.h} base={base} fill={dark ? (off ? "rgba(255,255,255,.07)" : old ? "rgba(214,228,240,.26)" : "#e9f0f6") : off ? "#e6eaee" : old ? "#c3ced8" : "#1f4b70"} D={D} fresh={now - k.t < 1} />;
+              return <Key key={k.t} x={xOf(k.t) - D.pitch} w={D.pitch} h={k.h} base={base} fill={dark ? (off ? "rgba(255,255,255,.07)" : old ? "rgba(214,228,240,.26)" : "#e9f0f6") : off ? "#e6eaee" : old ? "#c3ced8" : "#1f5a8c"} D={D} fresh={now - k.t < 1} />;
             })}
           </g>
           {keys.filter((k) => k.made).map((k) => <circle key={"m" + k.t} cx={xOf(k.t) - D.pitch / 2} cy={base - k.h - 6} r="3.5" fill="#ff725c" stroke={dark ? "#0b1118" : "#fefbf9"} strokeWidth="1.5" opacity={proj && k.p !== proj ? 0.25 : 1} />)}
-          <rect x="0" y={base} width={W} height="1" fill={dark ? "rgba(255,255,255,.1)" : "#e2e2e2"} />
+          <rect x="0" y={base} width={W} height="1" fill={dark ? "rgba(255,255,255,.1)" : "#e8e8e8"} />
           {s.marks.map((m, i) => {
             const x0 = xOf(m.t), x1 = i + 1 < s.marks.length ? xOf(s.marks[i + 1].t) : W; if (x1 < 0) return null;
             const live = i === s.marks.length - 1 && !s.done, xs = Math.max(0, x0), lab = m.i < 0 ? m.label : s.seq[m.i] ? s.seq[m.i].l : "";
             return <g key={m.t} opacity={proj && (m.i < 0 || (s.seq[m.i] && s.seq[m.i].p !== proj)) ? 0.3 : 1}>
               <rect x={xs} y={base + 6} width="1" height="9" fill={dark ? (live ? "#fff" : "rgba(255,255,255,.22)") : live ? "#093555" : "#d3d3d3"} />
-              <text x={xs + 6} y={base + 14} fontSize="11" fontWeight={live ? 500 : 400} fill={dark ? (live ? "#fff" : "rgba(255,255,255,.45)") : live ? "#093555" : "#8a8a8a"}>{x1 - xs > lab.length * 5.6 + 14 ? lab : ""}</text>
+              <text x={xs + 6} y={base + 14} fontSize="11" fontWeight={live ? 500 : 400} fill={dark ? (live ? "#fff" : "rgba(255,255,255,.45)") : live ? "#093555" : "#7f7f7f"}>{x1 - xs > lab.length * 5.6 + 14 ? lab : ""}</text>
             </g>;
           })}
           {dark ? <><defs><linearGradient id={`nw${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".95" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs><rect x={W - 1.5} y="-6" width="2" height={base + 26} fill={`url(#nw${id})`} /></> : <rect x={W - 1} y="4" width="1" height={base + 12} fill="#093555" />}

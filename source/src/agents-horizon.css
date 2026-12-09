@@ -7,7 +7,7 @@
 .tk { border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 18px; display: flex; flex-direction: column; }
 .tk-h { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 16px; }
 .tk-h b { font-weight: 600; } .tk-h span { color: var(--mute); } .tk-h time { margin-left: auto; color: var(--mute); font-size: 12px; }
-.orb-ph { display: inline-block; flex: none; border-radius: 50%; background: #eee; }
+.orb-ph { display: inline-block; flex: none; border-radius: 50%; background: #ededed; }
 .tk-t { margin: 14px 0 0; font-size: 17px; line-height: 23px; font-weight: 600; text-wrap: pretty; }
 .tk-b { margin: 6px 0 0; font-size: 14px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
 .tk-tag { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; line-height: 16px; }

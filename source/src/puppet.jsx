@@ -49,7 +49,7 @@ const Shoe = ({ x, y, w, dx, id }) => {
   const d = `M${x - a} ${y} C${x - a} ${y + h * 0.3} ${c - w / 2} ${y + h * 0.36} ${c - w / 2} ${y + h * 0.7} C${c - w / 2} ${y + h * 0.93} ${c - w * 0.32} ${y + h} ${c} ${y + h} C${c + w * 0.32} ${y + h} ${c + w / 2} ${y + h * 0.93} ${c + w / 2} ${y + h * 0.7} C${c + w / 2} ${y + h * 0.36} ${x + a} ${y + h * 0.3} ${x + a} ${y} Z`;
   return <>
     <path d={d} fill={`url(#pp-shoe-${id})`} />
-    <path d={`M${c - w * 0.42} ${y + h * 0.9} Q${c} ${y + h * 1.02} ${c + w * 0.42} ${y + h * 0.9}`} fill="none" stroke="#3a3a3a" strokeWidth="0.9" strokeLinecap="round" opacity=".7" />
+    <path d={`M${c - w * 0.42} ${y + h * 0.9} Q${c} ${y + h * 1.02} ${c + w * 0.42} ${y + h * 0.9}`} fill="none" stroke="#292929" strokeWidth="0.9" strokeLinecap="round" opacity=".7" />
     <ellipse cx={c - w * 0.17} cy={y + h * 0.56} rx={w * 0.15} ry={h * 0.11} fill="#fff" opacity=".42" transform={`rotate(-18 ${c - w * 0.17} ${y + h * 0.56})`} />
     <ellipse cx={c + w * 0.2} cy={y + h * 0.64} rx={w * 0.05} ry={h * 0.05} fill="#fff" opacity=".35" />
   </>;
@@ -160,7 +160,7 @@ export function Puppet({ id, h, work = false, roam = 0, seed = 1, host, color = 
     <span ref={r.root} className={`pp pp-${id}`} style={{ width: w, height: h }} aria-hidden="true">
       <span ref={r.shadow} className="bd-shadow" />
       <svg className="pp-svg" width={w} height={h} viewBox={`0 0 ${P.w} ${P.h}`} overflow="visible">
-        <defs><linearGradient id={`pp-shoe-${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2c2c2e" /><stop offset=".55" stopColor="#0b0b0c" /><stop offset="1" stopColor="#1c1c1e" /></linearGradient>
+        <defs><linearGradient id={`pp-shoe-${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#292929" /><stop offset=".55" stopColor="#0b0b0c" /><stop offset="1" stopColor="#1c1c1e" /></linearGradient>
           <radialGradient id={`pp-glow-${id}`}><stop offset="0" stopColor={color} stopOpacity=".95" /><stop offset=".45" stopColor={color} stopOpacity=".45" /><stop offset="1" stopColor={color} stopOpacity="0" /></radialGradient></defs>
         {[0, 1].map((i) => (
           <g key={i} ref={r.lg[i]}>

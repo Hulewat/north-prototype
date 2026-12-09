@@ -192,7 +192,7 @@ function Stacks({ cols, kinds, today, flagOf, onPick, axis, H = 150, todayLab = 
         {cols.map((c, i) => { let y = H; const segs = [], dim = (hov != null && hov !== i) ? 0.4 : 1;
           kinds.forEach((k) => { const v = c.parts[k.k] || 0; if (!v) return; const h = (v / most) * hh; y -= h; segs.push(<rect key={k.k} x={xOf(i)} y={y} width={bw} height={h} fill={k.col} opacity={kh && kh !== k.k ? 0.15 : 1} />); });
           return <g key={i} opacity={dim} style={{ transition: "opacity .15s" }}>
-            <rect x={xOf(i) + 0.25} y={top + 0.25} width={bw - 0.5} height={hh - 0.5} rx="2" fill={i > today ? "#f6f4f2" : "#ececec"} stroke={i > today ? "#efede9" : "#e2e2e2"} strokeWidth="0.5" />
+            <rect x={xOf(i) + 0.25} y={top + 0.25} width={bw - 0.5} height={hh - 0.5} rx="2" fill={i > today ? "#f9f9f9" : "#ededed"} stroke={i > today ? "#ededed" : "#e8e8e8"} strokeWidth="0.5" />
             <g filter="url(#grain)" clipPath={`inset(0 round 2px)`}>{segs}</g></g>; })}
         {/* today, marked the way pace is */}
         <g style={{ opacity: hov != null ? 0 : 1, transition: "opacity .15s" }}><text x={tx - 14} y={top - 11} textAnchor="end" fontSize="15" fontWeight="600" fill={CORAL}>{todayLab}</text><circle cx={tx - 5} cy={top - 16} r="5" fill={CORAL} /></g>
@@ -474,7 +474,7 @@ function TeamBars({ cols, hi, ticks, fmt, now, sel, onPick, keys, ask, H = 230 }
 }
 // each week split by channel: the four biggest, the rest together. The weekly totals are the marketing dashboard's; the split is
 // sample (events heavy the two SaaStr weeks, October's mix otherwise) until engineering connects demos to their source
-const WCH = [["Events & Conferences", C.purple], ["Paid Social", C.navyFill], ["Paid Search (Branded)", "#8fa3b8"], ["Organic Search", "#c3b5ee"], ["Everything else", "#d9d4ce"]];
+const WCH = [["Events & Conferences", C.navyFill], ["Paid Social", C.aqua], ["Paid Search (Branded)", C.purple], ["Organic Search", C.teal], ["Everything else", C.lilac]];
 const WSPLIT = WK.map(([, n], i) => { const ev = i === 7 ? 0.45 : i === 8 ? 0.6 : 0.1 + 0.06 * rnd(i + 3), sh = [ev, 0.24 + 0.05 * rnd(i + 5), 0.18 + 0.05 * rnd(i + 7), 0.09 + 0.03 * rnd(i + 9)];
   sh.push(0.12 + 0.05 * rnd(i + 11)); const t = sh.reduce((a, b) => a + b, 0);
   const parts = sh.slice(0, 4).map((x) => Math.round((x / t) * n)); parts.push(n - parts.reduce((a, b) => a + b, 0)); return parts; });

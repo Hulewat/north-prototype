@@ -34,7 +34,7 @@ body { margin: 0; background: var(--paper); }
 .rn { margin-top: 40px; border: 1px solid var(--line); border-radius: 12px; }
 .rn-h { display: flex; align-items: baseline; gap: 8px; padding: 14px 20px 13px; border-bottom: 1px solid var(--line); }
 .rn-key { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; line-height: 15px; color: var(--ink); }
-.k-tick { display: inline-block; width: 3px; height: 11px; background: #1f4b70; margin-right: 2px; }
+.k-tick { display: inline-block; width: 3px; height: 11px; background: #1f5a8c; margin-right: 2px; }
 .k-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--coral); margin: 0 2px 0 14px; }
 .ln { display: grid; grid-template-columns: 160px 230px 1fr; align-items: center; gap: 24px; padding: 14px 20px 10px; transition: opacity .3s ease; }
 .ln + .ln { border-top: 1px solid var(--line); }
@@ -85,11 +85,11 @@ body { margin: 0; background: var(--paper); }
 .jv-blk + .jv-blk { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
 .wk { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .wk li { display: grid; grid-template-columns: 38px 1fr; gap: 10px; }
-.wk-keys { display: flex; align-items: flex-end; gap: 2px; height: 16px; margin-top: 1px; border-bottom: 1px solid var(--line); } .wk-keys i { display: block; width: 2px; background: #1f4b70; }
+.wk-keys { display: flex; align-items: flex-end; gap: 2px; height: 16px; margin-top: 1px; border-bottom: 1px solid var(--line); } .wk-keys i { display: block; width: 2px; background: #1f5a8c; }
 .wk b { display: block; font-size: 13px; line-height: 17px; font-weight: 600; } .wk p { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--ink); text-wrap: pretty; }
 .wk small { display: block; margin-top: 4px; font-size: 11.5px; line-height: 14px; color: var(--mute); }
 .rl { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
-.rl li { position: relative; padding-left: 14px; font-size: 13px; line-height: 18px; color: var(--navy); } .rl li::before { content: ""; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: #1f4b70; }
+.rl li { position: relative; padding-left: 14px; font-size: 13px; line-height: 18px; color: var(--navy); } .rl li::before { content: ""; position: absolute; left: 0; top: 7px; width: 5px; height: 5px; border-radius: 50%; background: #1f5a8c; }
 .pp { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .pp li { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 16px; } .pp b { font-weight: 600; } .pp span { color: var(--mute); }
 .th { margin-top: 14px; display: flex; flex-direction: column; gap: 10px; }
@@ -116,7 +116,7 @@ body { margin: 0; background: var(--paper); }
 .pg .prj-c:hover, .pg .prj-c.is-on { background: var(--well); }
 .prj-c b { font-weight: 500; } .prj-c em { font-style: normal; font-size: 11.5px; color: var(--mute); }
 .prj-o { display: inline-flex; } .prj-o .aorb + .aorb { margin-left: -5px; }
-.prj-bar { display: inline-flex; gap: 2px; } .prj-bar i { display: block; width: 3px; height: 10px; background: #d3dbe2; } .prj-bar i.is-d { background: #1f4b70; }
+.prj-bar { display: inline-flex; gap: 2px; } .prj-bar i { display: block; width: 3px; height: 10px; background: #d3dbe2; } .prj-bar i.is-d { background: #1f5a8c; }
 .rn-lanes { position: relative; }
 .ln { grid-template-columns: 230px minmax(0, 1fr) 210px; gap: 0; padding: 12px 0 12px 20px; align-items: stretch; position: relative; }
 .ln.can-drop { background: rgba(74,134,178,.03); } .ln.is-drop { background: rgba(74,134,178,.08); }
@@ -163,7 +163,7 @@ body { margin: 0; background: var(--paper); }
 .rn-hint { font-size: 12px; line-height: 15px; color: var(--mute); }
 .lt-c { margin-top: 4px; font-size: 11.5px; line-height: 14px; color: var(--mute); }
 .ln { grid-template-columns: 210px minmax(0, 1fr) 236px; }
-.rn-f .rn-key i.k-tick { width: 3px; height: 11px; border-radius: 0; background: #1f4b70; margin: 0 2px 0 0; }
+.rn-f .rn-key i.k-tick { width: 3px; height: 11px; border-radius: 0; background: #1f5a8c; margin: 0 2px 0 0; }
 .rn-f .rn-key i.k-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); margin: 0 2px 0 14px; }
 .rn-f .rn-key i.k-hof { width: 14px; height: 0; border-radius: 0; background: none; border-top: 1px dashed var(--navy); margin: 0 2px 2px 14px; }
 .hof { z-index: 1; } .cmt { z-index: 30; }

@@ -4,12 +4,12 @@ import { animate } from "motion/react";
 
 export const C = {
   navy: "#093555",
-  navyFill: "#1f4b70",
+  navyFill: "#1f5a8c",
   mtd: "#7395b3",
   ink: "#545454",
-  mute: "#8a8a8a",
-  axis: "#929292",
-  line: "#e2e2e2",
+  mute: "#7f7f7f",
+  axis: "#7f7f7f",
+  line: "#e8e8e8",
   edge: "#d3d3d3",
   well: "#ededed",
   paper: "#fefbf9",
@@ -17,7 +17,14 @@ export const C = {
   purple: "#6d4fc2",
   teal: "#098486",
   alert: "#b1042f",
+  aqua: "#2fbfa8",
+  lilac: "#a895e6",
 };
+// Categories in a chart take these in order, never cycled; "everything else" is always lilac, always last.
+// Grey is never a category (grey = not filled yet). Coral is never a category (coral = target, pace, behind).
+// Order matters: navy beside teal or purple is only ΔE 13-14 (too close), so aqua always follows navy.
+// Every neighbour, and lilac wrapping back to navy in a ring, is ΔE 20+ (OKLab x100, validated on paper).
+export const SERIES = [C.navyFill, C.aqua, C.purple, C.teal];
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
