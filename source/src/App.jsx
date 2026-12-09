@@ -528,8 +528,8 @@ function ArrChart({ M, p, onOpen, big, plotH }) {
                 <text x={gx - 12} y={Y(v) + 4} textAnchor="end" fontSize={narrow ? 12 : 11.7} fontWeight="500" fill={C.mute}>{`$${v}M`}</text>
               </g>
             ))}
-            <line x1={gx} x2={lerp(gx, Wv, planP)} y1={Y(40.03)} y2={Y(40.03)} stroke={C.pace} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
-            <text x={gx + 5.4} y={Y(40.03) - 7.5} fontSize={narrow ? 12 : 11.7} fontWeight="600" fill={C.pace} opacity={planP}>Plan $40.03M</text>
+            <line x1={gx} x2={lerp(gx, Wv, planP)} y1={Y(40.03)} y2={Y(40.03)} stroke={C.target} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
+            <text x={gx + 5.4} y={Y(40.03) - 7.5} fontSize={narrow ? 12 : 11.7} fontWeight="600" fill={C.refInk} opacity={planP}>Plan $40.03M</text>
             {/* line: a guide that drops from the point to the baseline */}
             <motion.line x1={0} x2={0} y1={0} stroke={C.navy} strokeWidth="0.75" strokeDasharray="2 2" initial={false}
               animate={{ x: cx(bandI.current), y2: hov != null && m >= 0.5 ? base - Y(ARR[bandI.current]) : 0, opacity: hov != null && m >= 0.5 ? 1 : 0 }}
@@ -1302,7 +1302,7 @@ function Cover({ it, live }) {
   if (it.cover === "line") { const lo = 96.5, hi = 99, W = 300, H = 110, X = (i) => 14 + i * ((W - 28) / 5), Y = (v) => 10 + (1 - (v - lo) / (hi - lo)) * (H - 20);
     return (
       <span className="bdc bdc-line"><small>GRR, May to October</small><b>Hold above 97%</b>
-        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><line x1="0" x2={W} y1={Y(97)} y2={Y(97)} stroke={C.pace} strokeWidth="1" strokeDasharray="0.1 3" strokeLinecap="round" />
+        <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true"><line x1="0" x2={W} y1={Y(97)} y2={Y(97)} stroke={C.target} strokeWidth="1" strokeDasharray="0.1 3" strokeLinecap="round" />
           <polyline points={GRR6.map((v, i) => `${X(i)},${Y(v)}`).join(" ")} fill="none" stroke={C.navy} strokeWidth="1.5" strokeLinejoin="round" />
           {GRR6.map((v, i) => <circle key={i} cx={X(i)} cy={Y(v)} r={i === 5 ? 3.5 : 2.2} fill={C.navy} />)}</svg></span>); }
   if (it.cover === "site") return (

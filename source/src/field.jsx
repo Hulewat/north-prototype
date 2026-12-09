@@ -1059,7 +1059,7 @@ function Score({ onAsk }) {
   const tip = hv == null ? null : hv === today
     ? { eyebrow: "Today · Oct 27", title: "$1.52M", rows: [{ c: col, k: "New ARR so far", v: "$1.52M" }, { c: C.pace, k: "Pace by today", v: "$1.66M" }, { k: "Behind pace", v: "$140K" }] }
     : hv < today ? { eyebrow: `Oct ${hv}`, title: M$(paceAt(hv)), rows: [{ c: C.pace, k: "Pace by this day", v: M$(paceAt(hv)) }, { k: "Daily New ARR isn’t tracked here" }] }
-    : { eyebrow: `Oct ${hv}`, title: M$(paceAt(hv)), rows: [{ c: C.pace, k: hv === 31 ? "October target" : "Pace by this day", v: M$(paceAt(hv)) }, { k: "To book from today", v: M$(paceAt(hv) - now) }] };
+    : { eyebrow: `Oct ${hv}`, title: M$(paceAt(hv)), rows: [{ c: hv === 31 ? C.target : C.pace, k: hv === 31 ? "October target" : "Pace by this day", v: M$(paceAt(hv)) }, { k: "To book from today", v: M$(paceAt(hv) - now) }] };
   const tipY = hv == null ? 0 : Math.min(Y(paceAt(hv)), hv <= today ? at(X(hv)) : Y(paceAt(hv)));
   return (
     <div className="fd-score">
@@ -1080,11 +1080,11 @@ function Score({ onAsk }) {
           <g opacity={dot}>
             <line x1={X(today)} x2={X(today)} y1={Y(pace) + 5} y2={Y(now) - 5} stroke={C.navy} strokeWidth="1" />
             <circle cx={X(today)} cy={Y(pace)} r="4" fill={C.pace} />
-            <T x={X(today) - 10} y={Y(pace) - 10} textAnchor="end" fill={C.pace} fontWeight="600">Pace $1.66M</T>
+            <T x={X(today) - 10} y={Y(pace) - 10} textAnchor="end" fill={C.refInk} fontWeight="600">Pace $1.66M</T>
             <circle cx={X(today)} cy={Y(now)} r="4.5" fill={col} />
             <T x={X(today) + 10} y={Y(now) + 18} fill={col} fontWeight="600">$1.52M</T>
-            <circle cx={X(31)} cy={Y(tgt)} r="4" fill={C.pace} />
-            <T x={X(31)} y={Y(tgt) - 10} textAnchor="end" fill={C.pace} fontWeight="600">$1.74M target</T>
+            <circle cx={X(31)} cy={Y(tgt)} r="4" fill={C.target} />
+            <T x={X(31)} y={Y(tgt) - 10} textAnchor="end" fill={C.refInk} fontWeight="600">$1.74M target</T>
           </g>
           {hv != null && <g pointerEvents="none">
             <line x1={X(hv)} x2={X(hv)} y1={top - 14} y2={base} stroke={C.navy} strokeWidth="0.75" strokeDasharray="2 2" />
