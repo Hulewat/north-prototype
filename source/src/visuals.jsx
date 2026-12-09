@@ -224,8 +224,9 @@ export function WinRings({ p }) {
   const goal = 0.6 * goalP, won = 0.319 * wonP;
   const pick = (x, y) => {
     const d = Math.hypot(x - cx, y - cy);
-    if (d > ro - sw / 2 - 1 && d < ro + sw / 2 + 2) return { ring: "won", tip: { x: cx + ro + 18, y: cy - 30, align: "left", title: "Won 31.9%", rows: [{ c: C.purple, k: "Share of expansion deals won" }] } };
-    if (d > ri - sw / 2 - 1 && d < ri + sw / 2 + 1) return { ring: "goal", tip: { x: cx - ro - 18, y: cy - 30, align: "right", title: "Goal 60%", rows: [{ c: C.target, k: "28.1 pts to close" }] } };
+    // no tooltip: both rings are already called out beside the chart. Hover only steps the other one back
+    if (d > ro - sw / 2 - 1 && d < ro + sw / 2 + 2) return { ring: "won" };
+    if (d > ri - sw / 2 - 1 && d < ri + sw / 2 + 1) return { ring: "goal" };
     return null;
   };
   return (

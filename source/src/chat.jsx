@@ -11,7 +11,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useDragControls, useMotionValue, useTransform, animate, useIsPresent, usePresence } from "motion/react";
 import { C, clamp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, SERIES } from "./lib.js";
 import { PinIcon, useActions, isStaple, canon, tileOf } from "./actions.jsx";
-import { BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
+import { BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop, useKeyField } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { ArrChart, LANES, OWNERS, DESC, status as laneStatus } from "./health.jsx";
 import { GcHandoff, GcPreview, GcIcon, suggestFor, namesIn, applyCommand, summaryOf, caretXY } from "./gchat.jsx";
@@ -926,13 +926,11 @@ export function TickRows({ rows, p, colors, hov, setHov, title }) {
   );
 }
 
-// trend · big number: 2px spikes on a 5.6 pitch, lavender → purple → ink.
-// The flag is the cursor: it rests on what moved the line (coral) and follows the pointer to read any day (navy),
-// leaving a coral stub where the event was. One marker, one behaviour — no separate tooltip.
+// trend · big number: one purple bar a day, the day that moved it in salmon. The flag is the cursor: it rests on that day
+// (salmon) and reads any day you point at (navy), its stem the bar's width down to the bar. One marker, no separate tooltip.
 let _cv; const textW = (s, font) => { _cv = _cv || document.createElement("canvas").getContext("2d"); _cv.font = font; return _cv.measureText(s).width; };
 export const CARD = { flag: { type: "spring", stiffness: 520, damping: 44 }, morph: { type: "easing", duration: 0.45, ease: [0.5, 0, 0.15, 1] } }; // Chat keeps this in step with DialKit
 export function TrendPlot({ c, p, H = 102, mini = false, ghost = false }) {
-  const gid = useMemo(() => "cc-spk-" + Math.random().toString(36).slice(2, 8), []); // its own gradient: several plots on screen never borrow a hidden one
   const box = useRef(null), W = useW(box);
   const n = mini ? Math.max(24, Math.floor((W + 2) / 4.2)) : 92, FLAG = mini ? 0 : 22; // fixed count: a resize scales the spikes, it never reshuffles them
   const vals = useMemo(() => Array.from({ length: n }, (_, i) => {
@@ -955,30 +953,31 @@ export function TrendPlot({ c, p, H = 102, mini = false, ghost = false }) {
   const lab = at == null ? "" : reading ? `${dayOf(hov)} · ${valOf(hov)}` : c.mark.label, ask = hov != null ? "K to ask" : "";
   const fw = at == null ? 0 : Math.ceil(textW(lab, `500 12px ${ff}`) + (ask ? textW(ask, `500 12px ${ff}`) + 10 : 0) + 15);
   const xOf = (i) => i * pitch + pitch / 2, ax = at == null ? 0 : xOf(at), side = ax - fw >= 0 ? -fw : 0;
-  const col = reading ? NAVY : CORAL, T = CARD.flag, show = win(p, 0.55, 0.8);
+  const col = reading ? NAVY : CORAL, show = win(p, 0.55, 0.8);
+  // hover lifts the bar under the pointer (and a little of its neighbours), the way the board's tick chart does: the bar grows
+  // taller, nothing slides across. The flag sits on top of whichever bar it reads, its stem the bar's own width
+  const keys = useKeyField(n, pitch, mini || hov == null ? null : xOf(hov)), lift = (mini ? 0 : 16) * (H / 220);
+  const hOf = (i) => { const t0 = stag(sp, i, n, 0.6), t = 1 - Math.pow(1 - t0, 3); return (vals[i] / max) * (H - FLAG - 10) * t + lift * keys[i]; };
+  const atTop = at == null ? H : H - hOf(at);
   return (
     <div className={`cc-plot${mini ? " is-mini" : ""}`} ref={box} style={{ height: H }} onPointerMove={move} onPointerLeave={() => setHov(null)}
       onClick={(e) => { if (hov != null) { e.stopPropagation(); attach(reading ? `${c.title} · ${dayOf(hov)} · ${valOf(hov)}` : `${c.title} · ${c.mark.label}`); } }}>
       <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label={`${c.title}, daily`}>
-        <defs><linearGradient id={gid} x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#d3c8f3" /><stop offset=".55" stopColor="#7a5cd0" /><stop offset="1" stopColor="#3b2a86" /></linearGradient></defs>
+        {/* every day one purple; the day it changed is that bar in salmon, the mark itself; the bar you're reading in navy */}
         <g filter="url(#grain)">{vals.map((v, i) => {
-          const t0 = stag(sp, i, n, 0.6), t = 1 - Math.pow(1 - t0, 3), h = (v / max) * (H - FLAG - 6) * t;
-          return <rect key={i} x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} fill={hov === i ? NAVY : `url(#${gid})`} opacity={hov == null || hov === i ? 1 : 0.4} style={{ transition: "opacity .15s" }} />;
+          const h = hOf(i), fill = hov === i ? NAVY : i === markI ? CORAL : C.purple;
+          return <rect key={i} x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} fill={fill} style={{ transition: "fill .18s" }} />;
         })}</g>
         {ghost && vals.map((_, i) => { const h = (0.32 + 0.1 * Math.sin(i * 0.9) + 0.06 * Math.sin(i * 0.31)) * (H - FLAG - 6); return <rect key={"g" + i} className="cc-ghost" x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} style={{ "--i": i }} />; })}
         <rect x="0" y={H - 0.5} width={W} height="0.5" fill="#e8e8e8" />
-        {markI != null && <motion.g initial={false} animate={{ opacity: reading ? show : 0 }} transition={{ duration: 0.16 }}>
-          <rect x={xOf(markI) - 0.5} y="0" width="1" height={H} fill={CORAL} opacity=".45" />
-          {!mini && <rect x={xOf(markI) - 3} y="0" width="6" height="6" fill={CORAL} />}
-        </motion.g>}
-        {at != null && (
-          <motion.g initial={false} animate={{ x: ax }} transition={T} style={{ opacity: show, pointerEvents: "none" }}>
-            <rect x="-0.5" y="0" width="1" height={H} fill={col} style={{ transition: "fill .18s" }} />
-            {!mini && <motion.g initial={false} animate={{ x: side }} transition={T}>
-              <motion.rect y="0" height={FLAG} initial={false} animate={{ width: fw }} transition={T} fill={col} style={{ transition: "fill .18s" }} />
+        {at != null && !mini && (
+          <g transform={`translate(${ax} 0)`} style={{ opacity: show, pointerEvents: "none" }}>
+            <rect x={-bw / 2} y={FLAG} width={bw} height={Math.max(0, atTop - FLAG)} fill={col} style={{ transition: "fill .18s" }} />
+            <g transform={`translate(${side} 0)`}>
+              <motion.rect y="0" height={FLAG} initial={false} animate={{ width: fw }} transition={CARD.flag} fill={col} style={{ transition: "fill .18s" }} />
               <text x="7.5" y="15" fontSize="12" fontWeight="500" fill="#fefbf9">{lab}{ask && <tspan dx="10" fillOpacity=".62">{ask}</tspan>}</text>
-            </motion.g>}
-          </motion.g>
+            </g>
+          </g>
         )}
       </svg>
     </div>
