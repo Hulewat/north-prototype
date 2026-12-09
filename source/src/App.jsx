@@ -529,7 +529,7 @@ function ArrChart({ M, p, onOpen, big, plotH }) {
               </g>
             ))}
             <line x1={gx} x2={lerp(gx, Wv, planP)} y1={Y(40.03)} y2={Y(40.03)} stroke={C.target} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
-            <text x={gx + 5.4} y={Y(40.03) - 7.5} fontSize={narrow ? 12 : 11.7} fontWeight="600" fill={C.refInk} opacity={planP}>Plan $40.03M</text>
+            <text x={gx + 5.4} y={Y(40.03) - 7.5} fontSize={narrow ? 12 : 11.7} fontWeight="600" fill={C.target} opacity={planP}>Plan $40.03M</text>
             {/* line: a guide that drops from the point to the baseline */}
             <motion.line x1={0} x2={0} y1={0} stroke={C.navy} strokeWidth="0.75" strokeDasharray="2 2" initial={false}
               animate={{ x: cx(bandI.current), y2: hov != null && m >= 0.5 ? base - Y(ARR[bandI.current]) : 0, opacity: hov != null && m >= 0.5 ? 1 : 0 }}

@@ -71,7 +71,7 @@ function Target({ y, label, p, sub, marks = [] }) {
       <circle cx={CW - 3} cy={y} r={(h ? 4.5 : 3) * dot} fill={C.target} style={{ transition: "r .2s" }} />
       <circle cx={CW - 3} cy={y} r="10" fill="transparent" onPointerEnter={() => setH(true)} onPointerLeave={() => setH(false)} style={{ cursor: "default" }} />
       <DotTip x={CW - 3} y={y} title={label} sub={sub || "Where this month needs to land"} show={h} />
-      <text x={L.x} y={L.y} textAnchor={L.anchor} fontSize="11" fontWeight="600" fill={C.refInk} opacity={dot}>{label}</text>
+      <text x={L.x} y={L.y} textAnchor={L.anchor} fontSize="11" fontWeight="600" fill={C.target} opacity={dot}>{label}</text>
     </g>
   );
 }
@@ -248,7 +248,7 @@ export function PaceLine({ p, start, tgt, now, lo, hi, ticks, fmt = (v) => Strin
       </g>
       <line x1={DX(1)} y1={Y(start)} x2={lerp(DX(1), DX(31), pace)} y2={lerp(Y(start), Y(tgt), pace)} stroke={C.pace} strokeWidth="1.25" />
       <circle cx={DX(31)} cy={Y(tgt)} r={(hv === "t" ? 4.5 : 3) * tdot} fill={C.target} style={{ transition: "r .2s" }} />
-      <text x={CW} y={Y(tgt) - 10} textAnchor="end" fontSize="11" fontWeight="600" fill={C.refInk} opacity={tdot}>{fmt(tgt)} target</text>
+      <text x={CW} y={Y(tgt) - 10} textAnchor="end" fontSize="11" fontWeight="600" fill={C.target} opacity={tdot}>{fmt(tgt)} target</text>
       <circle cx={pts[26][0]} cy={pts[26][1]} r={(hv === "n" ? 5 : 3.5) * dot} fill={color} style={{ transition: "r .2s" }} />
       <circle cx={DX(31)} cy={Y(tgt)} r="10" fill="transparent" onPointerEnter={() => setHv("t")} onPointerLeave={() => setHv(null)} />
       <circle cx={pts[26][0]} cy={pts[26][1]} r="10" fill="transparent" onPointerEnter={() => setHv("n")} onPointerLeave={() => setHv(null)} />

@@ -190,7 +190,7 @@ export function BookedTicks({ p }) {
             return (
               <g opacity={Math.min(1, dotP * 2)}>
                 <circle cx={cx} cy={78.5} r={4.5 * Math.min(1, s)} fill={C.pace} />
-                <Small x={cx - 10} y={82} fill={C.refInk} w={600} size={11} anchor="end">Pace $573.8K</Small>
+                <Small x={cx - 10} y={82} fill={C.target} w={600} size={11} anchor="end">Pace $573.8K</Small>
               </g>
             );
           })()}
@@ -257,8 +257,8 @@ export function WinRings({ p }) {
             </g></g>
             {/* callouts, as in the Figma trial: Goal left, Current Rate right, joined by leader lines */}
             <g opacity={dimGoal}>
-              <Small x={114} y={126} fill={C.refInk} w={600} size={11} opacity={Math.min(1, goalP * 1.5)}>Goal</Small>
-              <Big x={109} y={168} fill={C.refInk}>{`${Math.round(60 * goalP)}%`}</Big>
+              <Small x={114} y={126} fill={C.target} w={600} size={11} opacity={Math.min(1, goalP * 1.5)}>Goal</Small>
+              <Big x={109} y={168} fill={C.target}>{`${Math.round(60 * goalP)}%`}</Big>
               <line x1={218} y1={152} x2={218 + 105 * lab} y2={152} stroke={C.target} strokeWidth={0.5} />
             </g>
             <g opacity={dimWon}>
@@ -333,11 +333,11 @@ export function LogosArea({ p }) {
           <line x1={X(27)} y1={Y(55)} x2={lerp(X(27), X(31), projP)} y2={lerp(Y(55), Y(proj), projP)} stroke={C.pace} strokeWidth={1.5} strokeDasharray="2 3" strokeLinecap="round" />
           <g opacity={projP}>
             <circle cx={X(31)} cy={Y(proj)} r={3} fill={C.pace} stroke={C.paper} strokeWidth={1.5} />
-            <Small x={711} y={121} fill={C.refInk} w={600} size={11} anchor="end">{`${Math.round(proj)} projected`}</Small>
+            <Small x={711} y={121} fill={C.target} w={600} size={11} anchor="end">{`${Math.round(proj)} projected`}</Small>
           </g>
           <g opacity={tgtP}>
             <circle cx={X(31)} cy={Y(85)} r={3.5 * clamp(tgtP * 1.4)} fill={C.target} />
-            <Small x={712} y={68} fill={C.refInk} w={600} size={11} anchor="end">Target 85</Small>
+            <Small x={712} y={68} fill={C.target} w={600} size={11} anchor="end">Target 85</Small>
           </g>
           {[[6, "OCT 6"], [13, "OCT 13"], [20, "OCT 20"], [27, "OCT 27"], [31, "OCT 31"]].map(([d, t]) => (
             <Small key={d} x={d === 31 ? W : X(d)} y={198} anchor={d === 31 ? "end" : "middle"} fill={d === 27 ? C.pace : C.axis} w={d === 27 ? 600 : 500} opacity={win(p, 0, 0.3)}>{t}</Small>
@@ -405,7 +405,7 @@ export function DemoRuler({ p, d: cfg = DEMO_RULER }) {
           <g opacity={tgtP} transform={`translate(0 ${-8 * (1 - E(tgtP))})`}>
             <line x1={X(cfg.target)} y1={129} x2={X(cfg.target)} y2={185} stroke={C.target} strokeWidth={1.5} />
             <circle cx={X(cfg.target)} cy={129} r={3.5} fill={C.target} />
-            <Small x={X(cfg.target) + (cfg.you > cfg.target ? -8 : 8)} y={137} fill={C.refInk} w={600} size={11} anchor={cfg.you > cfg.target ? "end" : "start"}>{`Target ${f(cfg.target)}`}</Small>
+            <Small x={X(cfg.target) + (cfg.you > cfg.target ? -8 : 8)} y={137} fill={C.target} w={600} size={11} anchor={cfg.you > cfg.target ? "end" : "start"}>{`Target ${f(cfg.target)}`}</Small>
           </g>
           {cfg.ticks.map((v) => <Small key={v} x={v === hi ? W : X(v)} y={202} anchor={v === lo ? "start" : v === hi ? "end" : "middle"} fill={C.mute} opacity={win(p, 0, 0.3)}>{tk(v)}</Small>)}
         </>
@@ -458,13 +458,13 @@ export function ExpansionLines({ p, d: cfg = EXP_LINES, narrow = false, bare = f
             <tspan fontSize={48} letterSpacing="-0.03em">{`$${(cfg.big[0] * win(bookedNow / bEnd, 0, 1)).toFixed(cfg.big[2])}${cfg.big[1]}`}</tspan>
             <tspan dx={8} fontSize={13}>{cfg.big[3]}</tspan>
           </text>
-          <text x={0} y={86} fill={C.refInk}>
+          <text x={0} y={86} fill={C.target}>
             <tspan fontSize={32} letterSpacing="-0.03em">{`$${(cfg.sub[0] * win(paceNow / paceT, 0, 1)).toFixed(cfg.sub[2])}${cfg.sub[1]}`}</tspan>
             <tspan dx={8} fontSize={13}>{cfg.sub[3]}</tspan>
           </text></> : (
           <text x={0} y={20} fontSize={22}>
             <tspan fill={C.navy} fontWeight={600}>{`$${cfg.big[0].toFixed(cfg.big[2])}${cfg.big[1]}`}</tspan><tspan fill={C.navy} dx={6}>{cfg.big[3]}</tspan>
-            <tspan fill={C.refInk} dx={18} fontWeight={600}>{`$${cfg.sub[0].toFixed(cfg.sub[2])}${cfg.sub[1]}`}</tspan><tspan fill={C.refInk} dx={6}>{cfg.sub[3]}</tspan>
+            <tspan fill={C.target} dx={18} fontWeight={600}>{`$${cfg.sub[0].toFixed(cfg.sub[2])}${cfg.sub[1]}`}</tspan><tspan fill={C.target} dx={6}>{cfg.sub[3]}</tspan>
           </text>)}
           {cfg.ticks.map((v) => (
             <g key={v} opacity={win(p, 0, 0.25)}>
@@ -490,7 +490,7 @@ export function ExpansionLines({ p, d: cfg = EXP_LINES, narrow = false, bare = f
           {(() => { const s = clamp((dSweep - T) * 1.2); return <circle cx={X(T)} cy={Y(bEnd)} r={4.5 * s} fill={C.navy} stroke={C.paper} strokeWidth={1.5} />; })()}
           <g opacity={clamp((dSweep - 30.2) * 2)}>
             <circle cx={X(31)} cy={Y(gEnd)} r={3.5} fill={C.target} stroke={C.paper} strokeWidth={1.5} />
-            <Small x={708} y={19} fill={C.refInk} w={600} size={11} anchor="end">{cfg.target}</Small>
+            <Small x={708} y={19} fill={C.target} w={600} size={11} anchor="end">{cfg.target}</Small>
           </g>
           {(narrow ? [[1, "Oct 1"], [15, "Oct 15"], [T, "Today"], [31, "Oct 31"]] : [[1, "Oct 1"], [8, "Oct 8"], [15, "Oct 15"], [T, "Today"], [31, "Oct 31"]]).filter(([d, t]) => t === "Today" || d === 1 || Math.abs(d - T) > 3).map(([d, t]) => (
             <Small key={d + t} x={d === 1 ? x0 : d === 31 ? x1 : X(d)} y={190} anchor={d === 1 ? "start" : d === 31 ? "end" : "middle"} fill={d === T ? C.navy : C.axis} w={d === T ? 600 : 500} opacity={win(p, 0, 0.3)}>{t}</Small>
@@ -536,7 +536,7 @@ export function TtvLollipop({ p }) {
           </defs>
           <g opacity={numP} transform={`translate(0 ${-6 * (1 - E(numP))})`}>
             <text x={0} y={34} fontSize={40} letterSpacing="-0.03em" fill={C.purple}>Current: 20.9d</text>
-            <text x={1} y={80} fontSize={40} letterSpacing="-0.03em" fill={C.refInk}>Target: 15d</text>
+            <text x={1} y={80} fontSize={40} letterSpacing="-0.03em" fill={C.target}>Target: 15d</text>
           </g>
           <line x1={0} y1={base + 0.25} x2={W * axisP} y2={base + 0.25} stroke={C.edge} strokeWidth={0.5} />
           {Array.from({ length: 31 }, (_, d) => {

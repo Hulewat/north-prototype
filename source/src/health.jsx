@@ -27,7 +27,7 @@ const STATUS = [["On Pace", "30", 30 / 36, GREEN.deep], ["Behind", "4", 4 / 36, 
 // scoreboard: chart = what the card opens to first (amounts → monthly bars, rates → monthly line)
 export const CARDS = [
   { label: "Total ARR", value: "$35.75M", foot: "of $40.03M plan", pct: "89%", kind: "bars", vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [30, 35] },
-  { label: "Net new ARR", value: "$1.60M", foot: "pace $1.78M of $1.87M", pct: "86%", pctColor: C.refInk, kind: "bars", vals: [1.4, 1.1, 0.7, 0.76, 2.09, 1.6], lo: 0, hi: 2.3, ticks: [1, 2] },
+  { label: "Net new ARR", value: "$1.60M", foot: "pace $1.78M of $1.87M", pct: "86%", pctColor: C.target, kind: "bars", vals: [1.4, 1.1, 0.7, 0.76, 2.09, 1.6], lo: 0, hi: 2.3, ticks: [1, 2] },
   { label: "NRR", value: "99.9%", foot: "target 100.0%", pct: "100%", kind: "line", vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.4, hi: 101.4 },
   { label: "GRR", value: "97.7%", foot: "pace 97.07% of 96.93%", pct: "101%", kind: "line", vals: [97.2, 97.5, 97.0, 97.4, 97.9, 97.7], lo: 96.3, hi: 98.4 },
   { label: "Felix ARR", value: "$12.99M", foot: "pace $12.99M of $13.06M", pct: "100%", kind: "bars", vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], lo: 0, hi: 15, ticks: [5, 10] },
@@ -303,7 +303,7 @@ export function ArrChart({ M, p, Wv = 800, Hv = 320, foot = 20 }) {
               })}
               <line x1={x0} x2={x0 + (Wv - 6 - x0) * planP} y1={Y(YE.plan)} y2={Y(YE.plan)} stroke={C.target} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
               <circle cx={Wv - 4} cy={Y(YE.plan)} r={4 * planP} fill={C.target} />
-              <text x={x0 + 4} y={Y(YE.plan) - 8} fontSize="11.5" fontWeight="600" fill={C.refInk} opacity={planP}>{`Plan ${fmt(YE.plan)}`}</text>
+              <text x={x0 + 4} y={Y(YE.plan) - 8} fontSize="11.5" fontWeight="600" fill={C.target} opacity={planP}>{`Plan ${fmt(YE.plan)}`}</text>
               <line x1={cx(n - 1)} x2={cx(n - 1)} y1={Y(YE.plan) + 1.5} y2={Y(YE.proj) - 1.5} stroke={OFF} strokeWidth="2" strokeLinecap="round" opacity={gapP} />
             </svg>
             <AnimatePresence>
