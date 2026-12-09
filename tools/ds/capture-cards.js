@@ -1,5 +1,5 @@
 const { chromium } = require('playwright'); const fs = require('fs');
-const OUT2 = __dirname + '/cap2.json';
+const OUT2 = (process.env.DS_TMP || __dirname) + '/cap2.json';
 const items = [];
 const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
 (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));

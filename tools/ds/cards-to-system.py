@@ -1,7 +1,8 @@
 import json, os, re, html as H
-S='/tmp/claude-0/-home-claude/154be3e4-cf86-5bb1-9ca1-79b6f0f66dee/scratchpad/'
-P=S+'dsys/project/components/'
-d=json.load(open(S+'inv/cap2.json')); G=d['grain'].replace('<svg','<svg style="position:absolute;width:0;height:0" aria-hidden="true"',1)
+import sys
+T=os.environ.get('DS_TMP','.')+'/'
+P=sys.argv[1].rstrip('/')+'/components/'
+d=json.load(open(T+'cap2.json')); d['items']+=json.load(open(T+'cap3.json'))['items']; G=d['grain'].replace('<svg','<svg style="position:absolute;width:0;height:0" aria-hidden="true"',1)
 head=open(P+'Card/preview.html').read(); head=head[head.index('<!doctype'):head.index('<body>')]
 DOC={
  'NeedsYou':('Cards','What needs you, one card','Leadership\'s list of what needs them: each row opens in place inside the card (never a drawer), the main call on the left and everything else on the right.'),
@@ -27,6 +28,13 @@ DOC={
  'UserMessage':('Chat','What you asked','Your words in a quiet bubble on the right.'),
  'Thread':('Chat','An answer','A sentence or two, the chart it is about, and its row of moves; the main one on the left, the rest as icons on the right.'),
  'AnswerActions':('Chat','An answer\'s moves','The one call on the left (Add to sync), the sub actions as icons on the right, on one centre line.'),
+ 'RoutineOffer':('Cards','A routine North offers','When you have asked for the same thing a few times, North offers to make it a routine, in the conversation where it noticed. Only you see it until you approve it.'),
+ 'Toast':('Chat','A toast','One small line in frosted glass when something lands; it leaves on its own.'),
+ 'MeetingCard':('Chat','A meeting North drafted','Ask North to book something and the meeting comes back drafted: when, who, what it is about. Change anything, then book it.'),
+ 'TaskCard':('Chat','A task for someone','Ask North to have someone do something: the ask, who, and when it is due, ready to send.'),
+ 'MessageCard':('Chat','A message North drafted','Tell someone something through North: the message, written as you, going to the conversation you already have with them.'),
+ 'AnswerWithTake':('Chat','An answer an agent has a take on','When an agent has something to add, its line sits under the answer: one underlined line, the whole line the tap.'),
+ 'GoogleChat':('Chat','Continue in Google Chat','Pick who to bring in, or a space; North carries the topic over.'),
  'PeopleThread':('Chat','People in the chat','A conversation with teammates in the same chat: names, faces, and North when it is asked in.'),
 }
 merged={}
@@ -38,10 +46,15 @@ for n,m in merged.items():
   grp,sub,desc=DOC[n]
   blocks=''.join(f'<div class="ds-blk"><p class="ds-cap"><b>{H.escape(s["label"])}</b> · {H.escape(m["where"])}</p>{s["html"]}</div>' for s in m['states'])
   height=sum(s['h'] for s in m['states'])+len(m['states'])*56+60
-  width=max(min(1168,max(s['w'] for s in m['states'])+48),360)
+  width=1168  # wider than the app's 960px phone breakpoint, or the cards render in their phone layout
   out=f'<!-- @dsCard group="{grp}" height={height} width={width} subtitle="{H.escape(sub)}" -->\n'+head+'<body>\n'+G+blocks+'\n</body>\n</html>\n'
   os.makedirs(P+n,exist_ok=True); open(P+n+'/preview.html','w').write(out)
   states=', '.join(s['label'] for s in m['states'])
   open(P+n+'/README.md','w').write(f"# {n}\n\n{desc}\n\n- **Where:** {m['where']}.\n- **States shown:** {states}.\n- Captured from the prototype as it renders today, so it is the product's own markup and styles. Change it in the app and re-capture; never redraw it here.\n")
   written+= [f'project/components/{n}/preview.html', f'project/components/{n}/README.md']
-json.dump(written,open(S+'inv/written.json','w')); print(len(merged),'components', len(written),'files')
+json.dump(written,open(T+'written.json','w')); print(len(merged),'components', len(written),'files')
+
+import re as _re
+w=P+'Working/preview.html'
+if os.path.exists(w):
+  x=open(w).read(); x=_re.sub(r'height=\d+ ','height=150 ',x,count=1); x=_re.sub(r'height: \d+px','height: auto',x,count=1); open(w,'w').write(x)

@@ -984,7 +984,7 @@ export function TrendPlot({ c, p, H = 102, mini = false, ghost = false }) {
     </div>
   );
 }
-const trendRowColors = () => Array(14).fill(0).map((_, i) => `rgb(${[109 + (211 - 109) * (1 - i / 13) * 0.55, 79 + (200 - 79) * (1 - i / 13) * 0.55, 194 + (243 - 194) * (1 - i / 13) * 0.55].map(Math.round).join(",")})`);
+const trendRowColors = () => Array(14).fill(C.purple); // one purple, as the chart above it
 function TrendCard({ c, p, onAct, onExpand, full, rich, loading }) {
   const [rowHov, setRowHov] = useState(null);
   const H = useSpringTo(full ? 240 : rich ? 140 : 102, CARD.morph);

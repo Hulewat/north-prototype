@@ -780,7 +780,8 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .cc-big { display: flex; align-items: flex-end; gap: 12px; margin: 32px 0 0 -4px; }
 .cc-big > span:first-child { font-size: 72px; line-height: 72px; letter-spacing: -0.03em; color: var(--navy); }
 .cc-big.is-ticks .cc-chip { margin-bottom: 10px; }
-.cc-chip { display: inline-flex; align-items: center; height: 24px; padding: 0 8.5px; border: 0.5px solid #d3d3d3; border-radius: 2px; background: #fefbf9; font-size: 12px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
+/* no pill: the change beside the big number is words in its colour, an arrow before it */
+.cc-chip { display: inline-flex; align-items: center; height: 24px; padding: 0; border: 0; border-radius: 0; background: none; font-size: 13px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }
 .cc-chip.is-up { color: #0b7d6b; } .cc-chip.is-down { color: #b1042f; }
 .cc-plot { position: relative; margin-top: 26px; cursor: crosshair; }
 .cc-plot svg { display: block; overflow: visible; }
@@ -7169,6 +7170,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-flag { position: absolute; top: 0; left: 0; height: 22px; display: inline-flex; align-items: center; gap: 10px; padding: 0 8px; border: 0; border-radius: 4px; white-space: nowrap;
   font: inherit; font-size: 12px; line-height: 16px; font-weight: 500; color: #fefbf9; background: var(--coral, #ff725c); transition: background-color .18s; cursor: default; }
 .nmc-flag.is-read { background: var(--navy); }
+.nmc-flag.is-unit { background: var(--purple, #6d4fc2); } .nmc-flag.is-jl { border-bottom-left-radius: 0; } .nmc-flag.is-jr { border-bottom-right-radius: 0; }
 .nmc-flag em { font-style: normal; opacity: .62; }
 .nmc-ticks { margin-top: 18px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .nmc-ticks svg { display: block; }

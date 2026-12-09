@@ -24,7 +24,7 @@ import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
 import { PHOTOS } from "./photos.js";
 import { arrData, MONTHS } from "./arr-data.js";
 
-const NAVY = "#093555", CORAL = "#ff725c", EASE = [0.22, 1, 0.36, 1];
+const NAVY = "#093555", CORAL = "#ff725c", PURPLE = "#6d4fc2", EASE = [0.22, 1, 0.36, 1];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 // charts build in the way the desktop cards do: one clock per chart, each mark starting a little after the one before it
 export function usePlay(ms0, delay0) {
@@ -222,12 +222,15 @@ const Big = ({ c, full }) => (
   <div className={`nmc-big${full ? " is-full" : ""}`}><b>{c.big}</b>{c.chip && <span className={`nmc-call is-${c.chip[0]}`}>{c.chip[0] === "up" ? "↗" : "↘"} {c.chip[1]}</span>}</div>);
 
 // a flag that reads what your thumb is on; let go and it offers to ask about it
-export function Flag({ x, W, text, ask, tone, onAsk }) {
+// stem: { x0, x1 } when the flag sits on a bar's stem (the daily chart): it takes the side with room, its joining corner square,
+// and it doesn't slide, so bar, stem and flag read as one unit
+export function Flag({ x, W, text, ask, tone, onAsk, stem }) {
   const ref = useRef(null), [w, setW] = useState(0);
   useEffect(() => { if (ref.current) setW(ref.current.offsetWidth); }, [text, ask]);
-  const left = clamp(x - w / 2, 0, Math.max(0, W - w));
+  const onLeft = stem && stem.x1 - w >= 0 && stem.x0 > W * 0.5;
+  const left = stem ? (onLeft ? stem.x1 - w : Math.min(stem.x0, W - w)) : clamp(x - w / 2, 0, Math.max(0, W - w));
   return (
-    <motion.button type="button" ref={ref} className={`nmc-flag is-${tone}`} initial={false} animate={{ x: left }} transition={{ type: "spring", stiffness: 520, damping: 44 }}
+    <motion.button type="button" ref={ref} className={`nmc-flag is-${tone}${stem ? (onLeft ? " is-jr" : " is-jl") : ""}`} initial={false} animate={{ x: left }} transition={stem ? { duration: 0 } : { type: "spring", stiffness: 520, damping: 44 }}
       onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); if (ask) onAsk(); }} tabIndex={ask ? 0 : -1}>
       {text}{ask && <em>Ask ›</em>}
     </motion.button>);
@@ -254,14 +257,13 @@ export function useScrub(count, toIndex) {
   };
 }
 
-// trend · daily booked: 45 bars, 3 wide on a 7 pitch, lavender → purple → ink (Figma 283:1613); the event bar is coral
+// trend · daily booked: 45 bars, 3 wide on a 7 pitch, one purple; the day it changed is its bar in salmon (as on desktop)
 function Trend({ c, onAsk, full }) {
   const N = 45, W = full ? 353 : 317, H = full ? 132 : 120, FLAG = 22, bw = 3, pitch = (W - bw) / (N - 1);
   const vals = useMemo(() => Array.from({ length: N }, (_, i) => {
     const t = (i / (N - 1)) * (c.series.length - 1), a = Math.floor(t), b = Math.min(c.series.length - 1, a + 1), k = t - a, u = (i / (N - 1)) * 96;
     return c.series[a] + (c.series[b] - c.series[a]) * k + Math.sin(u * 1.7) * 1.2 + Math.sin(u * 0.53) * 1.6;
   }), [c]);
-  const gid = useMemo(() => "nmc-tg-" + Math.random().toString(36).slice(2, 7), []);
   const max = Math.max(...vals), markI = Math.round((c.mark.at / (c.series.length - 1)) * (N - 1));
   const dayOf = (i) => `Oct ${1 + Math.floor((i / (N - 1)) * 26)}`, valOf = (i) => `$${(vals[i] * 0.31).toFixed(1)}K`;
   const s = useScrub(N, (e, r) => clamp(Math.round(((e.clientX - r.left) / r.width) * W / pitch), 0, N - 1));
@@ -273,20 +275,17 @@ function Trend({ c, onAsk, full }) {
       <Big c={c} full={full} />
       <div className="nmc-trend" {...s.bind} style={{ height: H }}>
         <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-label={`${c.title}, daily`}>
-          <defs><linearGradient id={gid} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3b2a86" /><stop offset=".45" stopColor="#7a5cd0" /><stop offset="1" stopColor="#d3c8f3" /></linearGradient></defs>
           {vals.map((v, i) => { const h = hOf(i), on = i === at, isMark = i === markI;
-            const fill = on && reading ? NAVY : isMark ? CORAL : `url(#${gid})`;
-            return <rect key={i} x={i * pitch} y={H - h} width={bw} height={h} fill={fill} opacity={r != null && !on && !isMark ? 0.42 : 1} style={{ transition: "opacity .15s" }} />; })}
-          {/* the pale stem from the bar up to its flag */}
-          <rect x={xOf(at) - bw / 2} y={FLAG} width={bw} height={p > 0.7 ? Math.max(0, H - FLAG - hOf(at)) : 0} fill={reading ? "rgba(9,53,85,.16)" : "#febdb2"} />
-          {reading && <rect x={xOf(markI) - 0.5} y={FLAG} width="1" height={H - FLAG - hOf(markI)} fill={CORAL} opacity=".45" />}
+            return <rect key={i} x={i * pitch} y={H - h} width={bw} height={h} fill={isMark ? CORAL : PURPLE} opacity={r != null && !on ? 0.42 : 1} style={{ transition: "opacity .15s" }} />; })}
+          {/* the bar runs straight up into its flag: same colour, same width, one unit */}
+          <rect x={xOf(at) - bw / 2} y={FLAG} width={bw} height={p > 0.7 ? Math.max(0, H - FLAG - hOf(at)) : 0} fill={at === markI ? CORAL : PURPLE} />
           <rect x="0" y={H - 0.5} width={W} height="1" fill="#e8e8e8" />
         </svg>
-        {p > 0.7 && <Flag x={xOf(at)} W={W} tone={reading ? "read" : "mark"}
+        {p > 0.7 && <Flag x={xOf(at)} W={W} tone={at === markI ? "mark" : "unit"} stem={{ x0: xOf(at) - bw / 2, x1: xOf(at) + bw / 2 }}
           text={reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label} ask={s.held != null} onAsk={() => onAsk({ quote: `${c.title} · ${reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label}` })} />}
       </div>
       {full && <div className="nmc-axis"><span>Oct 1</span><span style={{ left: `${(xOf(markI) / W) * 100}%` }}>Oct 14</span><b>Today</b></div>}
-      {!full && c.rows && <Rows p={p} title={c.rowsTitle} rows={c.rows} colors={(ri, n) => Array.from({ length: 10 }, (_, j) => mixHex("#7a5cd0", "#3b2a86", j / 9))} onAsk={(l, v) => onAsk({ quote: `${c.title} · ${l} · ${v}` })} />}
+      {!full && c.rows && <Rows p={p} title={c.rowsTitle} rows={c.rows} colors={() => Array(10).fill(PURPLE)} onAsk={(l, v) => onAsk({ quote: `${c.title} · ${l} · ${v}` })} />}
     </div>);
 }
 const mixHex = (a, b, t) => { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; };

@@ -15,3 +15,11 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
 3. The screenshot reviewer (`tools/review/shoot.js`, `sheets.py`, a fresh agent with `REVIEW.md`) only when Seth asks for it.
    It takes about 10 minutes and real usage, so it is never part of the routine.
 4. When Seth corrects something: if a script could catch it, add a check to `lint.js`; either way add it to `REVIEW.md`.
+
+## When a component changes, change it everywhere
+A change is not done until every place that draws the same thing matches. Before publishing:
+1. Search for every copy of it: the desktop component, its phone twin (`m*.jsx`: mchat, mhome, marr, mday…), the Agents page
+   (agents-*.jsx), and any hard-coded colours or classes it uses (`grep` the hex values and class names, not just the name).
+2. Run `tools/ds/refresh.sh <design system project dir>`: it rebuilds the prototype and the design system's chart bundle and
+   re-captures every card and chat preview from the live product, so the design system never shows an old version.
+3. Publish the prototype and the design system together.
