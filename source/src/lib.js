@@ -23,14 +23,12 @@ export const C = {
   lightBlue: "#2f8fe0",
   lilac: "#a895e6",
 };
-// Categories in a chart take these in order, never cycled; "everything else" is always lilac (lavender), always last.
-// Grey is never a category (grey = not filled yet).
-// Pace and target are salmon (dot, line, label), which is also series 2: no chart shows a salmon category beside them.
-// Order matters: navy beside teal or purple is too close, so salmon always follows navy.
-// A chart with "everything else" names at most five: light blue beside lilac reads as one colour to colour-blind readers.
-// Light blue (6th) is only for charts that name every series (lines, grouped bars). Past that, rank them in horizontal bars.
-// Validated on paper (OKLab x100): every neighbour 18+ normal, 9.5+ under colour blindness.
-export const SERIES = [C.navyFill, C.coral, C.teal, C.purple, C.aqua, C.lightBlue];
+// Categories in a chart take these in order, never cycled: navy, light blue, aqua, salmon, purple, lavender.
+// "Everything else" is always last and takes the next colour in the order (2 named + the rest = navy, light blue, aqua).
+// Grey is never a category (grey = not filled yet). Teal is not a category: it is ahead / hit.
+// Pace and target are salmon (dot, line, label), which is also series 4: no chart shows a salmon category beside them.
+// Validated on paper (OKLab x100): every neighbour 18+ normal, 9+ under colour blindness; past six, rank in horizontal bars.
+export const SERIES = [C.navyFill, C.lightBlue, C.aqua, C.coral, C.purple, C.lilac];
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;

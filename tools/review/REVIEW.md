@@ -113,7 +113,7 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **Tick rows are tall wells, close together.** The board's pace chart: one tall well per unit, a bar two thirds of its pitch, filled from the bottom in solid colour; days to come in paler wells; today marked like pace (coral label and dot over its tick). Never thin bars far apart, never short stacked dashes.
 - **A heading's number is styled as the heading.** "Q4 renewals · 373 customers": same size, weight, colour, and the unit is said. A bare grey count next to a title is a miss.
 - **Keys are squares.** Never circles.
-- **Categories take the series in order:** navy, salmon, teal, purple, then lilac for everything else (Dec 9, 2026; replaces "no teal in a set of kinds").
+- **Categories take the series in order:** navy, light blue, aqua, salmon, purple, lavender; everything else takes the next (Dec 9, 2026).
 - **Start from what the team already reviews.** Marketing reviews demos scheduled → held → pipeline → revenue by channel against goal; their section is that, ranked, with North's read on it, plus milestones said exactly. Never a count of generic things ("99 emails") that doesn't say what they are.
 
 - **One chart grammar.** A bar chart anywhere (team pages included) is Company Health's: `Bars` / `MonthlyBars` from open-charts.jsx, at
@@ -176,10 +176,10 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - **No "Ask North about this · K" tip on hover.** It was retired: annoying. K is taught elsewhere; nothing pops up while you read.
 
 ## Charts (Dec 7)
-- One hue per category, in order, never cycled: `navy-fill`, salmon (`coral`), `teal`, `purple`, `aqua`, `lightBlue`; `lilac` (lavender) is "Everything else", always last. A chart with Everything else names at most five (light blue beside lilac reads as one colour to colour-blind readers); 8+ categories rank in horizontal bars. Salmon always follows navy (navy beside teal or purple is too close). Two tints of one hue never mean two different things: `mtd` is navy's live period, nothing else.
+- One hue per category, in order, never cycled: `navyFill`, `lightBlue`, `aqua`, salmon (`coral`), `purple`, `lilac` (Seth, Dec 9, 2026). Everything else is always last and takes the next colour. Teal is ahead/hit, not a category. 7+ categories rank in horizontal bars. Two tints of one hue never mean two different things: `mtd` is navy's live period, nothing else.
 - Grey is never a category: grey means not filled yet. A grey wedge or bar for "Everything else" reads empty.
 - No invented chart forms or fills: no bars filled with stripes, no hatching. Every chart is one of the system's types; textures are only grain, empty ticks (paper + 0.5 line), solid, fine-line ground, dashed projected, dotted coral target.
 - Grain on every filled mark (`#grain`); never on a translucent fill (it turns to dark noise): tints are opaque colours mixed on paper.
-- Pace and target are salmon: the line, the dot and the label, all salmon (Seth, Dec 9, 2026). Salmon is also series 2, so a chart never shows a salmon category beside a pace or target.
+- Pace and target are salmon: the line, the dot and the label, all salmon (Seth, Dec 9, 2026). Salmon is also series 4, so a chart never shows a salmon category beside a pace or target.
 - A tooltip never covers the chart's own number and never repeats a value already printed beside the mark.
 - Paper lines cross a bar only at gridlines. Parts of a stacked bar meet with no line between them.
