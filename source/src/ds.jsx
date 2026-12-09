@@ -3,7 +3,7 @@
 // Built by build-ds.mjs into the design system's components/bundle.js (window.North).
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { C } from "./lib.js";
+import { C, SERIES } from "./lib.js";
 import { MotionCtx, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 import { MCTX } from "./mmotion.js";
 import { GeoCtx, geo, MonthlyBars, Bars, MonthlyLine, PaceLine, Segments, ByKind } from "./open-charts.jsx";
@@ -33,7 +33,7 @@ const MO = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
 const WK = ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"];
 const tipOf = (lab, total, rows) => ({ eyebrow: lab, title: total, rows });
 const one = (vals, col, now) => vals.map((v, i) => ({ parts: [[v, col]], soft: i === now, lab: WK[i], tip: tipOf(i === now ? `${WK[i]} · to date` : WK[i], `${v} units`, []) }));
-const PARTS = [["Part A", C.navyFill], ["Part B", C.lightBlue], ["Everything else", C.aqua]];
+const PARTS = [["Part A", SERIES[0]], ["Part B", SERIES[1]], ["Everything else", SERIES[2]]];
 const SPLIT = [[9, 5, 8], [6, 4, 7], [6, 3, 7], [7, 4, 7], [9, 5, 9], [7, 4, 6], [5, 3, 6], [6, 16, 7], [9, 20, 8], [9, 4, 6], [8, 3, 8], [6, 3, 5]];
 const stack = (now) => SPLIT.map((r, i) => ({ parts: r.map((v, j) => [v, PARTS[j][1]]), soft: i === now, lab: WK[i],
   tip: tipOf(i === now ? `${WK[i]} · to date` : WK[i], `${r.reduce((a, b) => a + b, 0)} units`, r.map((v, j) => ({ c: PARTS[j][1], k: PARTS[j][0], v: String(v) })).reverse()) }));
@@ -67,7 +67,7 @@ export const TYPES = {
     ["The board's tick chart", () => <Viz V={BookedTicks} />],
   ],
   Ring: [
-    ["Parts of a whole", () => <Chat>{(p) => <ChatVisual c={{ kind: "ring", title: "Split", whole: 1000, parts: [["Part A", 444, C.navyFill], ["Part B", 280, C.lightBlue]], rest: ["Everything else"], restCol: C.aqua }} p={p} />}</Chat>],
+    ["Parts of a whole", () => <Chat>{(p) => <ChatVisual c={{ kind: "ring", title: "Split", whole: 1000, parts: [["Part A", 444, SERIES[0]], ["Part B", 280, SERIES[1]]], rest: ["Everything else"], restCol: SERIES[2] }} p={p} />}</Chat>],
     ["Rates against their goals", () => <Viz V={WinRings} />],
     ["A score", () => { const R = () => { const p = usePlay(); return <ScoreRing score={72} p={p} />; }; return <R />; }],
   ],

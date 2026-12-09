@@ -9,7 +9,7 @@ import { NOW_MIN } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useDragControls, useMotionValue, useTransform, animate, useIsPresent, usePresence } from "motion/react";
-import { C, clamp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced } from "./lib.js";
+import { C, clamp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, SERIES } from "./lib.js";
 import { PinIcon, useActions, isStaple, canon, tileOf } from "./actions.jsx";
 import { BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
@@ -101,7 +101,7 @@ const ANSWERS = {
     steps: ["Scoring every lane against pace", "Grouping by department", "Ranking the misses"],
     text: "Four of seven lanes are behind and three of them are in Sales. Outbound is the one pulling hardest; New Business is close enough that one good week fixes it.",
     card: { beside: ["Company Health", "health"], pin: "chat:lanes", kind: "radial", title: "Where Sales' $864K gap sits", sub: "79% of the $1.09M we'd miss by year-end. Outbound is half of it.",
-      parts: [["Outbound", 443.6, C.navyFill, "Caleb"], ["Expansion", 280, C.lightBlue, "Heather"], ["New Business", 140, C.aqua, "Sam"]], whole: 1090, wholeLabel: "the $1.09M year-end miss", rest: ["Other lanes", "Inbound, Value Delivery, Product"], restCol: C.coral,
+      parts: [["Outbound", 443.6, SERIES[0], "Caleb"], ["Expansion", 280, SERIES[1], "Heather"], ["New Business", 140, SERIES[2], "Sam"]], whole: 1090, wholeLabel: "the $1.09M year-end miss", rest: ["Other lanes", "Inbound, Value Delivery, Product"], restCol: SERIES[3],
       more: {
         stats: [["Sales' share of the miss", "79%", "$864K of $1.09M"], ["Lanes behind", "3 of 3", "all of Sales"], ["Closest to pace", "New Business", "one good week away"], ["Days left in October", "4", "pace needs $216K a day"]],
         cols: ["Lane", "Owner", "Booked", "Pace", "Gap", "Since Sept"],
@@ -311,11 +311,11 @@ export const CHAT_TILES = {
     series: { vals: [0.41, 0.46, 0.52, 0.48, 0.55, 0.13], lo: 0, hi: 0.6, ticks: [0, 0.2, 0.4, 0.6], fmt: kM, valFmt: kM, tgt: 0.574, tLabel: "Pace $573.8K" } },
   "chat:year": { id: "chat:year", label: "Path to $40M", value: "$1.09M", text: C.navy, fill: C.navyFill, f: 0.97, foot: "to close · $38.94M projected", pct: "97%", hover: "Three levers close it",
     desc: "Where Dec 31 ending ARR lands at October's net new rate. Pinned from North.", owner: "Rick", lenses: [["monthly", "Monthly"]], openFoot: "Projected Dec 31 · $38.94M of the $40.03M plan", openPct: "97%", linked: "From North · Path to $40M", secondary: "Pin to Dashboard",
-    moversTitle: "What closes the gap", movers: [["Outbound back to pace", "Caleb", "+$680K", C.navy, C.navyFill], ["Expansion win rate to 45%", "Heather", "+$300K", C.navy, C.lightBlue], ["New logos on pace", "Sam", "+$160K", C.navy, C.aqua]],
+    moversTitle: "What closes the gap", movers: [["Outbound back to pace", "Caleb", "+$680K", C.navy, SERIES[0]], ["Expansion win rate to 45%", "Heather", "+$300K", C.navy, SERIES[1]], ["New logos on pace", "Sam", "+$160K", C.navy, SERIES[2]]],
     series: { line: true, vals: [37.6, 37.9, 38.2, 38.4, 38.7, 38.94], lo: 37, hi: 40.5, ticks: [38, 39, 40], fmt: (v) => `$${v}M`, valFmt: (v) => `$${v.toFixed(2)}M`, unit: "M", tgt: 40.03, tLabel: "Plan $40.03M" } },
   "chat:lanes": { id: "chat:lanes", label: "Sales gap to pace", value: "$864K", text: C.navy, fill: C.navyFill, f: 0.58, foot: "of the plan gap", pct: "58%", pctColor: "#b1042f", hover: "Outbound is half of it",
     desc: "How far Sales' lanes are behind October pace. Pinned from North.", owner: "Heather", lenses: [["monthly", "Monthly"]], openFoot: "October to date · $864K behind pace", openPct: "58%", linked: "From North · Where Sales is behind", secondary: "Pin to Dashboard",
-    moversTitle: "By lane", movers: [["Outbound", "Caleb", "$444K", C.navy, C.navyFill], ["Expansion", "Heather", "$280K", C.navy, C.lightBlue], ["New Business", "Sam", "$140K", C.navy, C.aqua]],
+    moversTitle: "By lane", movers: [["Outbound", "Caleb", "$444K", C.navy, SERIES[0]], ["Expansion", "Heather", "$280K", C.navy, SERIES[1]], ["New Business", "Sam", "$140K", C.navy, SERIES[2]]],
     series: { vals: [0.22, 0.31, 0.18, 0.4, 0.52, 0.86], lo: 0, hi: 1, ticks: [0, 0.5, 1], fmt: kM, valFmt: kM, tgt: 0.3, tLabel: "Tolerance $300K" } },
   "chat:nrr": { id: "chat:nrr", label: "SMB renewals touched", value: "38%", text: C.navy, fill: C.navyFill, f: 0.38, foot: "11 of 29 due by Dec 31", pct: "38%", pctColor: "#b1042f", hover: "4 quiet for 60 days",
     desc: "Share of Jordan's SMB renewals due by Dec 31 with contact this month. Pinned from North.", owner: "Jordan", lenses: [["monthly", "Monthly"]], openFoot: "11 of 29 renewals touched this month", openPct: "38%", linked: "From North · NRR dip in SMB", secondary: "Pin to Dashboard",

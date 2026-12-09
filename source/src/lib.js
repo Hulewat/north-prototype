@@ -19,16 +19,13 @@ export const C = {
   purple: "#6d4fc2",
   teal: "#098486",
   alert: "#b1042f",
-  aqua: "#2fbfa8",
-  lightBlue: "#2f8fe0",
   lilac: "#a895e6",
 };
-// Categories in a chart take these in order, never cycled: navy, light blue, aqua, salmon, purple, lavender.
-// "Everything else" is always last and takes the next colour in the order (2 named + the rest = navy, light blue, aqua).
-// Grey is never a category (grey = not filled yet). Teal is not a category: it is ahead / hit.
-// Pace and target are salmon (dot, line, label), which is also series 4: no chart shows a salmon category beside them.
-// Validated on paper (OKLab x100): every neighbour 18+ normal, 9+ under colour blindness; past six, rank in horizontal bars.
-export const SERIES = [C.navyFill, C.lightBlue, C.aqua, C.coral, C.purple, C.lilac];
+// Categories in a chart are one navy family, deepest first, never cycled; "everything else" is always last and takes the
+// next step (2 named + the rest = the first three). Salmon is kept for pace and target, so it is the one thing that pops.
+// Grey is never a category (grey = not filled yet). Five steps at most; past that, rank them in horizontal bars.
+// The steps run in order and every part is labelled, so shades of one hue are fine here (Seth, Dec 9, 2026).
+export const SERIES = ["#123e63", "#2f6a99", "#6f9cc4", "#abc8e0", "#d3dfea"];
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a, b, t) => a + (b - a) * t;
