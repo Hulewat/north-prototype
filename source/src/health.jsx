@@ -705,7 +705,7 @@ function HeatOpen({ r, c, W, M, onClose, go }) {
         <AnimatePresence>
           {tip && <motion.span className="mo-tip hx-tip" initial={{ opacity: 0, y: 4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: 4, transition: { duration: 0.12 } }} transition={toMotion(M.tip)}>{m.desc}</motion.span>}
         </AnimatePresence>
-        <motion.div className="mt-foot hx-foot" initial={{ height: 33.5, paddingLeft: 14, paddingRight: 14, fontSize: 13.12, backgroundColor: h.solid || h.bg, color: h.ink }} animate={{ height: 43, paddingLeft: 26, paddingRight: 26, fontSize: 16, backgroundColor: h.solid || h.bg, color: h.ink }} exit={{ height: 33.5, paddingLeft: 14, paddingRight: 14, fontSize: 13.12, backgroundColor: h.solid || h.bg, color: h.ink }} transition={{ default: Tx, backgroundColor: { duration: 0.3 }, color: { duration: 0.3 } }}>
+        <motion.div className="mt-foot hx-foot" initial={{ height: 33.5, paddingLeft: 14, paddingRight: 14, fontSize: 13, backgroundColor: h.solid || h.bg, color: h.ink }} animate={{ height: 43, paddingLeft: 26, paddingRight: 26, fontSize: 16, backgroundColor: h.solid || h.bg, color: h.ink }} exit={{ height: 33.5, paddingLeft: 14, paddingRight: 14, fontSize: 13, backgroundColor: h.solid || h.bg, color: h.ink }} transition={{ default: Tx, backgroundColor: { duration: 0.3 }, color: { duration: 0.3 } }}>
           <span>{m.openFoot}</span>
           <b>{m.s}</b>
         </motion.div>

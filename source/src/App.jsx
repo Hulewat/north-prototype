@@ -866,7 +866,7 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
         <div className="mt-body">
           <div className="mt-inner" style={{ width: full.width - 2.18, ...(gw && full.width >= 700 ? { gridTemplateColumns: `minmax(0, 1fr) ${gw}px` } : null) }}>
             <motion.div className="mo-l" initial={false} animate={open ? { paddingTop: 20, paddingLeft: 28 } : { paddingTop: 17.5, paddingLeft: 17.5 }} transition={T}>
-              <motion.span className="mo-lab" initial={false} animate={open ? { fontSize: 16, lineHeight: "22px", textDecorationColor: "rgba(84,84,84,1)" } : { fontSize: 14.22, lineHeight: "17px", textDecorationColor: "rgba(84,84,84,0)" }} transition={T}
+              <motion.span className="mo-lab" initial={false} animate={open ? { fontSize: 16, lineHeight: "22px", textDecorationColor: "rgba(84,84,84,1)" } : { fontSize: 14, lineHeight: "17px", textDecorationColor: "rgba(84,84,84,0)" }} transition={T}
                 onPointerEnter={() => open && setTip(true)} onPointerLeave={() => setTip(false)}>{m.label}</motion.span>
               <motion.span className="mo-v" initial={false} animate={open ? { fontSize: 52, lineHeight: "56px", marginTop: 10, color: m.text } : { fontSize: vSize, lineHeight: `${Math.round(vSize * 1.12)}px`, marginTop: vTop ?? 13.1 + (43.74 - vSize) * 0.6, color: C.navy }} transition={T}>{m.value}</motion.span>
               <AnimatePresence>
@@ -952,7 +952,7 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
               onDoubleClick={(e) => { e.stopPropagation(); setGoalRw(RW.def); }} onClick={(e) => e.stopPropagation()} />}
           </div>
         </div>
-        <motion.div className="mt-foot" initial={false} animate={open ? { height: 40, paddingLeft: 28, paddingRight: 28, fontSize: 14, opacity: 1 } : bare ? { height: 0, paddingLeft: 15.3, paddingRight: 15.3, fontSize: 13.12, opacity: 0 } : { height: 33.5, paddingLeft: 15.3, paddingRight: 15.3, fontSize: 13.12, opacity: 1 }} transition={T}>
+        <motion.div className="mt-foot" initial={false} animate={open ? { height: 40, paddingLeft: 28, paddingRight: 28, fontSize: 14, opacity: 1 } : bare ? { height: 0, paddingLeft: 15.3, paddingRight: 15.3, fontSize: 13, opacity: 0 } : { height: 33.5, paddingLeft: 15.3, paddingRight: 15.3, fontSize: 13, opacity: 1 }} transition={T}>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.span key={note && !open ? "n" : hov && !open ? "h" : "c"} style={{ color: (note || hov) && !open ? C.navy : undefined }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={toMotion(M.hover.spring)}>
               {note && !open ? note : hov && !open ? m.hover : m.foot}
