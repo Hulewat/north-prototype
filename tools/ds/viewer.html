@@ -710,7 +710,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
         for (const it of D.draw(psAt(tEnd))) { if ((it.o ?? 1) < 0.05) continue; if (it.pts) it.pts.forEach(([x, y]) => add(x, y)); else if (it.w > 0.5 && it.h > 0.5) { add(it.x, it.y); add(it.x + it.w, it.y + it.h); } }
         if (x1 > x0) world.setAttribute("transform", `translate(${(150 - (x0 + x1) / 2).toFixed(1)} ${(100 - (y0 + y1) / 2).toFixed(1)})`); }
       let ghosts = [];
-      const ghost = (t) => { if (!D.g || D.g.m === "line") return; // the guides measure a growing shape; trails are for things that travel const its = D.draw(psAt(t)), col = PAL.a;
+      const ghost = (t) => { if (!D.g || D.g.m === "line") return; /* the guides measure a growing shape; trails are for things that travel */ const its = D.draw(psAt(t)), col = PAL.a;
         for (const i of [].concat(D.g.i)) { const it = its[i], o = it.g ?? it.o ?? 1; if (o < 0.04 || it.w < 0.5 || it.h < 0.5) continue; let e;
           const d = rrPath(it.x, it.y, it.w, it.h, it.r, it.rb ?? (it.bar ? 0 : it.r));
           if (D.g.m === "fill") e = svgEl("path", { d, fill: col }, ghostG);
