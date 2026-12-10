@@ -2,7 +2,7 @@ import json, os, re, html as H
 import sys
 T=os.environ.get('DS_TMP','.')+'/'
 P=sys.argv[1].rstrip('/')+'/components/'
-d=json.load(open(T+'cap2.json')); d['items']+=json.load(open(T+'cap3.json'))['items']; G=d['grain'].replace('<svg','<svg style="position:absolute;width:0;height:0" aria-hidden="true"',1)
+d=json.load(open(T+'cap2.json')); d['items']+=json.load(open(T+'cap3.json'))['items']; d['items']+=json.load(open(T+'cap-phone.json'))['items'] if os.path.exists(T+'cap-phone.json') else []; G=d['grain'].replace('<svg','<svg style="position:absolute;width:0;height:0" aria-hidden="true"',1)
 head=open(P+'Card/preview.html').read(); head=head[head.index('<!doctype'):head.index('<body>')]
 DOC={
  'NeedsYou':('Cards','What needs you, one card','Leadership\'s list of what needs them: each row opens in place inside the card (never a drawer), the main call on the left and everything else on the right.'),
@@ -37,7 +37,18 @@ DOC={
  'MessageCard':('Chat','A message North drafted','Tell someone something through North: the message, written as you, going to the conversation you already have with them.'),
  'AnswerWithTake':('Chat','An answer an agent has a take on','When an agent has something to add, its line sits under the answer: one underlined line, the whole line the tap.'),
  'GoogleChat':('Chat','Continue in Google Chat','Pick who to bring in, or a space; North carries the topic over.'),
+ 'TopBar':('Surfaces','The top of a phone page','The menu (or Back, on a page you went into) in the top-left circle, the page\'s tools top right, on one line. Only the phone has it; desktop has the sidebar.'),
+ 'Menu':('Surfaces','The phone\'s sidebar','The places first, large, then the teams, what\'s pinned and earlier chats. The page behind steps back (smaller, softly blurred, corners rounding); rows rise in one after another.'),
+ 'Sheet':('Surfaces','A phone\'s sheet','Over the page, which steps back the way it does for the menu: × in the top-left circle, a centred title, items as tiles, swipe down to close. Only the phone has sheets; desktop opens the thing itself.'),
  'PeopleThread':('Chat','People in the chat','A conversation with teammates in the same chat: names, faces, and North when it is asked in.'),
+}
+# what each phone version keeps and what it leaves for the page it opens (DESIGN-RULES.md, What a screen shows)
+PHONE={
+ 'NeedsYou':'One need at a time. Its one move is the card\'s foot band ("Make the call →"); the line that says what is at stake stays ("About +$680K by Dec 31 if he moves back"), everything else is one tap in.',
+ 'Calendar':'Desktop\'s Day view on a week strip that swipes: meetings as blocks as long as they run, your task inside. The month grid is one tap (Month), not on screen.',
+ 'MetricTile':'Four key numbers as a grid of small tiles: name, number, and the one line against target. The chart is in the tile\'s page, not the tile.',
+ 'AskBar':'On the phone the ask is North at the foot of every page; it opens the chat. The suggestions live in the chat, not on every page.',
+ 'Composer':'The same bar at the foot of the chat; what you type and its placeholder are at least medium weight.',
 }
 merged={}
 for it in d['items']:
@@ -64,7 +75,7 @@ MORE='''<style>.ds-clip{position:relative;max-height:var(--clip);overflow:hidden
 <script>document.addEventListener('click',function(e){var b=e.target.closest('.ds-more-b');if(!b)return;var c=document.querySelector('.ds-clip');var o=c.classList.toggle('is-open');b.textContent=o?'Show less':b.dataset.more;});</script>'''
 for n,m in merged.items():
   grp,sub,desc=DOC[n]
-  blocks=''.join(f'<div class="ds-blk"><p class="ds-cap"><b>{H.escape(s["label"])}</b> · {H.escape(m["where"])}</p>{s["html"]}</div>' for s in m['states'])
+  blocks=''.join(f'<div class="ds-blk{" is-phone" if s.get("phone") else ""}"><p class="ds-cap"><b>{H.escape(s["label"])}</b> · {H.escape(s.get("where") or m["where"])}</p>{s["html"]}</div>' for s in m['states'])
   full=sum(s['h'] for s in m['states'])+len(m['states'])*56+60
   first=m['states'][0]['h']+56+40
   if full>CLIP+120:
@@ -78,7 +89,8 @@ for n,m in merged.items():
   out=f'<!-- @dsCard group="{grp}" height={height} width={width} subtitle="{H.escape(sub)}" -->\n'+head+'<body>\n'+G+blocks+'\n</body>\n</html>\n'
   os.makedirs(P+n,exist_ok=True); open(P+n+'/preview.html','w').write(out)
   states=', '.join(s['label'] for s in m['states'])
-  open(P+n+'/README.md','w').write(f"# {n}\n\n{desc}\n\n- **Where:** {m['where']}.\n- **States shown:** {states}.\n- Captured from the prototype as it renders today, so it is the product's own markup and styles. Change it in the app and re-capture; never redraw it here.\n")
+  phone_note=PHONE.get(n,'') if any(s.get('phone') for s in m['states']) else ''
+  open(P+n+'/README.md','w').write(f"# {n}\n\n{desc}\n\n- **Where:** {m['where']}.\n- **States shown:** {states}.\n"+(f"- **On the phone:** {phone_note}\n" if phone_note else "")+"- Captured from the prototype as it renders today, so it is the product's own markup and styles. Change it in the app and re-capture; never redraw it here.\n")
   written+= [f'project/components/{n}/preview.html', f'project/components/{n}/README.md']
 json.dump(written,open(T+'written.json','w')); print(len(merged),'components', len(written),'files')
 

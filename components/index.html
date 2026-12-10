@@ -210,6 +210,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     { id: "type", name: "Type", group: "Foundations", doc: "type", sub: "The type scale, set in Instrument Sans" },
     { id: "space", name: "Spacing and radius", group: "Foundations", doc: "space", sub: "The spacing steps, page padding and corner radii" },
     { id: "motion", name: "Motion", group: "Foundations", doc: "motion", sub: "How things arrive, open, answer the pointer and leave" },
+    { id: "content", name: "What to show", group: "Foundations", doc: "content", sub: "What a screen carries, on desktop and on the phone" },
   ];
   const ALL = [...DOCS, ...DS.comps.filter((c) => c.group !== "Overview")];
   let cur = null, list = ALL;
@@ -769,6 +770,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     cover: coverPage,
     motion: motionPage,
     readme: () => { const d = el("div", "doc"); d.append(md(DS.readme || "")); return d; },
+    content: () => { const d = el("div", "doc"); d.append(md(DS.content || "")); return d; },
     colour: () => {
       const f = head("Colour", "Click a colour to copy its value. What each one is for is under it.");
       const g = el("div", "sw");

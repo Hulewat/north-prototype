@@ -61,7 +61,8 @@ for name in sorted(os.listdir(cdir)):
     # a state's caption sits on the grey, the component in its paper card beneath it
     inject += ("<style>html body:has(.ds-blk){background:#f1f1f0!important}"
                "body .ds-blk>:not(.ds-cap){background:var(--paper)!important;border-radius:12px!important;padding:22px 26px!important;box-sizing:border-box}"
-               "body .ds-blk>.ds-cap{margin-bottom:12px}</style>")
+               "body .ds-blk>.ds-cap{margin-bottom:12px}"
+               "body .ds-blk.is-phone>:not(.ds-cap){width:fit-content!important;padding:20px!important}</style>")
     # an answer's icons push their label out on hover, as in the product (chat.actOpen: 0.34s ease 0.32, 0.72, 0, 1)
     inject += ("<script>addEventListener('load',()=>setTimeout(()=>document.querySelectorAll('.ch-act').forEach(b=>{const l=b.querySelector('.ch-act-l');"
                "if(!l||l.offsetWidth>1)return;const e='cubic-bezier(.32,.72,0,1)';l.style.transition=`width .34s ${e},margin-left .34s ${e},opacity .2s`;"
@@ -92,7 +93,11 @@ CODE = {
   "Toast": [("chat.jsx", "chat-toast")], "Tooltip": [("visuals.jsx", "export function TipBody")], "UserMessage": [("chat.jsx", "ch-bubble")],
   "WorkInProgress": [("work.jsx", "className={`wk-pi")], "WorkRows": [("work.jsx", 'className="wk-list"')], "Working": [("chat.jsx", 'className="nr-status"')],
   "YourWork": [("field.jsx", 'className="fd-nc"')],
+  # the phone's own parts (and the phone versions on a desktop component's page)
+  "TopBar": [("mday.jsx", 'className="nmc-top')], "Menu": [("mobile.jsx", "function Menu(")], "Sheet": [("mday.jsx", 'className="msheet"')],
 }
+CODE["NeedsYou"] += [("mchat.jsx", "className={`nmc-dcard")]; CODE["Calendar"] += [("mday.jsx", "function MCal(")]; CODE["MetricTile"] += [("mhome.jsx", 'className="mhm-keys"')]
+CODE["AskBar"] += [("mhome.jsx", "export function NorthAsk(")]; CODE["Composer"] += [("mchat.jsx", "function ReplyBar(")]
 CSS = {"ActionRow": ["ch-acts", "ch-act", "cc-btn"], "AnswerActions": ["ch-acts", "ch-act"], "Button": ["cc-btn", "rt-b", "btn-out"], "Card": ["surface"], "Checkbox": ["rx-chk"],
        "MetricTile": ["mtile"], "Sidebar": ["nav-row"], "Tooltip": ["tip"], "Toast": ["chat-toast"], "UserMessage": ["ch-bubble"], "TickRows": ["cc-trow"], "ListRow": ["tm-rows"],
        "TextMove": ["tm-hr"], "AskBar": ["home-ask"], "Composer": ["chat-compose"], "WorkRows": ["wk-r"], "WorkInProgress": ["wk-pi"], "NeedsYou": ["nd-row"]}
@@ -121,7 +126,8 @@ def code_md(name):
         n = line_of(f, needle)
         if n:
             fn = re.match(r"(?:export )?function (\w+)", needle)
-            out.append(f"- [{(fn.group(1) + ' · ') if fn else ''}{f} L{n}]({GH}{f}#L{n})")
+            phone = " (phone)" if re.match(r"m[a-z]+\.jsx$|mobile\.jsx$", f) and f not in ("meetings.jsx", "metric.jsx", "marks.jsx") else ""
+            out.append(f"- [{(fn.group(1) + ' · ') if fn else ''}{f} L{n}]({GH}{f}#L{n}){phone}")
         else:
             print(f"  code link not found: {name} {f} {needle!r}")
     for cl in CSS.get(name, []):
@@ -146,7 +152,11 @@ crew = json.loads(subprocess.run(["node", "--input-type=module", "-e", leads_js]
 cover = {"mark": open(os.path.join(HERE, "..", "..", "source", "src", "marks", "north.svg"), encoding="utf-8").read(), "crew": crew}
 mp = os.path.join(PROJ, "motion.json")  # every timing, generated from the product's source (tools/ds/motion-tokens.mjs)
 motion = json.load(open(mp, encoding="utf-8")) if os.path.isfile(mp) else {}
-data = {"north": "../index.html" if PAGES else "north.html", "motion": motion, "cover": cover, "title": index.get("title", "North"), "changed": (index.get("lastChange") or {}).get("at", ""),
+# Foundations · What to show: the rules for what a screen carries, read from DESIGN-RULES.md so there is one copy
+rules = open(os.path.join(HERE, "..", "..", "DESIGN-RULES.md"), encoding="utf-8").read()
+m = re.search(r"^## What a screen shows[^\n]*\n(.*?)(?=^## )", rules, re.S | re.M)
+content = ("# What to show\n\n" + re.sub(r"\s*The\s+Components viewer shows this page under Foundations\.", "", re.sub(r"\n  ", " ", m.group(1))).strip()) if m else ""
+data = {"content": content, "north": "../index.html" if PAGES else "north.html", "motion": motion, "cover": cover, "title": index.get("title", "North"), "changed": (index.get("lastChange") or {}).get("at", ""),
         "readme": open(os.path.join(PROJ, "README.md"), encoding="utf-8").read(), "comps": comps, "tokens": tokens}
 js = "window.DS = " + json.dumps(data, ensure_ascii=True).replace("</", "<\\/") + ";\n"
 open(os.path.join(OUT, "data.js"), "w", encoding="utf-8").write(js)

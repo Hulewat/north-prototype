@@ -9,6 +9,7 @@ cd "$ROOT/source" && node build.mjs >/dev/null && cp dist/north-home.html ../ind
 node build-ds.mjs "$PROJ" >/dev/null
 node "$ROOT/tools/ds/capture-cards.js" | tail -1
 node "$ROOT/tools/ds/capture-chat.js" | tail -1
+node "$ROOT/tools/ds/capture-phone.js" | tail -1
 python3 "$ROOT/tools/ds/cards-to-system.py" "$PROJ"
 # every timing, generated from source/src/motion-spec.js and mtune.js (the design system and the viewer read this)
 node "$ROOT/tools/ds/motion-tokens.mjs" "$PROJ/motion.json" 2>/dev/null

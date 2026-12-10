@@ -37,6 +37,27 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - The tuning panel is hidden on load and in shared links. It opens with **D**.
 - Check motion frames at 0, 100 and 300ms, and when settled.
 
+## What a screen shows (desktop and phone)
+The rules behind every "too much, too little" call. Each device gets its own build; the information decides what stays. The
+Components viewer shows this page under Foundations.
+- **Built for the device, never scaled.** The phone gets its own version of a part where it needs one (big title, plain lists on
+  hairlines, 16px body); desktop uses its room (a page that takes over, never a phone page in a small modal). A part the phone
+  only rearranges is the same component, not a new one.
+- **Trim, never drop what matters.** The phone shows the one line that matters per item and opens to the rest. What you act on,
+  what's at stake and who it's waiting on stay on screen, on both.
+- **Parity is what you can do, not how much you see.** Anything desktop can do (read a transcript, open a task, tell an agent
+  what to change), the phone can, one tap in.
+- **Say it once.** Nothing twice in a section, a status every row shares goes in the heading with a count, and no screen repeats
+  another's thing.
+- **One style per section.** Inside a block: 14 and 13px, weights 400 and 500, one heading style (a date beside a heading is the
+  same size). If a section needs a third size or colour to explain itself, the content is wrong, not the type.
+- **Secondary text shows intention, or it goes.** A smaller line earns its place when it says why this matters, what's at stake
+  or what happens next ("About +$680K by Dec 31 if he moves back"). One that repeats a name, a count or a status already on
+  screen is cut or folded into the line above.
+- **Cards are overviews, with one move.** A card says enough to act; tapping it opens the whole thing.
+- **Grow a part before adding one.** New information goes into the part that already carries that kind of thing (a row, a
+  card's foot, the page it opens). A new component only when nothing in the system can hold it.
+
 ## Phone
 - **Back.** Anything you go into from a page (a question asked from the Dashboard, "jobs moving", a toast's Open) shows Back in the top-left circle, where the menu sits (x22, y15). It returns to the page you came from, and so does the phone's own back gesture. Top-level places reached from the menu show the menu.
 - **One way out.** Every full-screen view (a tile's detail, a full chart, a decision, a file) closes with Back, top left. Its tools sit top right, centred on the same line.
