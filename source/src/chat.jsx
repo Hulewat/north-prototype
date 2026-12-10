@@ -574,8 +574,8 @@ const LEADS = {
   "ch-felix": ["Felix ARR is on pace at $12.99M, $70K from October's $13.06M target.",
     "It's the fastest-growing number on the page: up from $5.1M in May, more than doubling in five months.",
     "Dustin and Rick own it."],
-  "ch-avg": ["Average ARR per account is $13.1K, $300 over its $12.8K target, and it has gone up every month since May.",
-    "Customers are getting bigger, not just more numerous: new logos are coming in at $25.0K on average, nearly double the overall average.",
+  "ch-avg": ["Average ARR per account is $13.2K, $360 over its $12.8K target, and it has gone up every month since May.",
+    "Customers are getting bigger, not just more numerous: new logos are coming in at $25.1K on average, nearly double the overall average.",
     "Rick owns it. It's total ARR divided by paying accounts."],
   "ch-pay": ["Paying accounts are at 2,717, 83 short of the 2,800 target.",
     "The count has climbed every month since May, but slowly (about 20 a month), and new logos are at 75% of pace (55 against 73), so the gap isn't closing on its own.",
@@ -1921,7 +1921,7 @@ const CHART_KEYS = ["outbound", "year", "lanes", "nrr", "arr", "winrate", "logos
 let KB = null;
 const northKB = () => KB || (KB = [
   "Fello sells Calvin, an AI teammate for real-estate teams. North is Fello's company-health copilot. Data is October month to date (it's the last days of October).",
-  "Scoreboard: Total ARR $35.75M, 89% of the $40.03M plan, $4.28M left; pace by now $37.31M ($1.56M behind); at October's rate the year ends at $38.94M, $1.09M short. Monthly ending ARR May–Oct: $29.5M, $30.6M, $31.3M, $32.06M, $34.15M, $35.75M (best month Sep +$2.09M; Oct +$1.60M). Net new ARR Oct $1.60M vs $1.78M pace, $1.87M target ($180K behind); by month May–Oct 1.62, 1.88, 2.03, 1.32, 1.76, 1.55 ($M). NRR 99.9% vs 100.0% target. GRR 97.7% vs 96.93% target. Felix ARR $12.99M vs $13.06M Oct target ($70K to go), up from $5.1M in May. Avg ARR per account $13.1K (target $12.8K). Paying accounts 2,717 (target 2,800). ARR to GTM comp 31.3x (target 26.0x). Expansion ARR at 72% of pace.",
+  "Scoreboard: Total ARR $35.75M, 89% of the $40.03M plan, $4.28M left; pace by now $37.31M ($1.56M behind); at October's rate the year ends at $38.94M, $1.09M short. Monthly ending ARR May–Oct: $29.5M, $30.6M, $31.3M, $32.06M, $34.15M, $35.75M (best month Sep +$2.09M; Oct +$1.60M). Net new ARR Oct $1.60M vs $1.78M pace, $1.87M target ($180K behind); by month May–Oct 1.62, 1.88, 2.03, 1.32, 1.76, 1.55 ($M). NRR 99.9% vs 100.0% target. GRR 97.7% vs 96.93% target. Felix ARR $12.99M vs $13.06M Oct target ($70K to go), up from $5.1M in May. Avg ARR per account $13.2K (target $12.8K). Paying accounts 2,717 (target 2,800). ARR to GTM comp 31.3x (target 26.0x). Expansion ARR at 72% of pace.",
   "Owners: Total ARR Rick; NRR and Net new ARR Dustin Deno; GRR PD and Rick; Felix ARR Dustin and Rick; Outbound Caleb; Expansion Heather (VP Sales); New Business / new logos Sam; SMB renewals Jordan; product/integrations PD.",
   "Levers to close the $1.09M: Outbound back to pace +$680K (Caleb, one SDR back on outbound); expansion win rate to 45% +$300K (Heather, exec sponsor on the top 10); new logos on pace +$160K (Sam). All three: $40.08M.",
   ...Object.values(ANSWERS).filter((a) => a.topic && a.text).map((a) => `${a.topic}: ${a.text}${a.card && a.card.big ? ` (${a.card.title}: ${a.card.big})` : ""}`),

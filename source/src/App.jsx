@@ -630,17 +630,28 @@ function ArrChart({ M, p, onOpen, big, plotH }) {
 }
 
 // ------------------------------------------------------------------ key metrics (2×2) — each opens in place to the full row
-// the month's biggest accounts, in $M. On Total ARR they explain September to October; on Net new ARR they are October's own
-// net new (the same $1.60M, so the same accounts). What the named rows don't cover is one more row (moverList)
-const ACC_ROWS = [["Northwind", "Expansion", 0.184], ["Acme Co", "New logo", 0.142], ["Initech", "New logo", 0.121], ["Globex", "Churned", -0.096]];
-const BR_TOTAL = { kind: "change", fmt: money, min: 0.0005, restK: "212 more accounts", rows: ACC_ROWS };
-const BR_NET = { kind: "parts", signed: true, by: "by account", fmt: money, min: 0.0005, restK: "212 more accounts", rows: ACC_ROWS };
-const FELIX_ROWS = [["Acme Co", "Added Felix", 0.21], ["Northwind", "Added 3 teams", 0.168], ["Initech", "Added Felix", 0.094], ["Umbrella", "Removed 1 team", -0.022]];
-const BR_FELIX = { kind: "change", fmt: money, min: 0.0005, restK: "38 more accounts", rows: FELIX_ROWS };
-// NRR and GRR move on the same accounts by the same points: GRR counts only the losses, NRR adds the expansions back
+// What moved each metric, by kind of movement: the rows a revenue team actually reads (new logos, expansion, downgrades, churn),
+// each with how many accounts it is. They add up to the change on the chart. The biggest accounts in a kind are in its row's
+// hover, not listed as if three accounts explained a company of 2,717. October's kinds are ARR movement's own (MOVES[9])
+const KIND_ROWS = [
+  ["New logos", "65 accounts", MOVES[9].new, [["Acme Co", "$142K"], ["Initech", "$121K"], ["Vandelay", "$96K"]]],
+  ["Expansion", "84 accounts", MOVES[9].exp, [["Northwind", "$184K"], ["Pied Piper", "$61K"], ["Stark", "$48K"]]],
+  ["Downgrades", "23 accounts", -MOVES[9].down, [["Hooli", "$31K"], ["Umbrella", "$9K"]]],
+  ["Churn", "49 accounts", -MOVES[9].churn, [["Globex", "$96K"], ["Soylent", "$38K"]]]];
+const BR_TOTAL = { kind: "change", fmt: money, min: 0.0005, rows: KIND_ROWS };
+const BR_NET = { kind: "parts", signed: true, fmt: money, min: 0.0005, rows: KIND_ROWS };
+const BR_FELIX = { kind: "change", fmt: money, min: 0.0005, rows: [
+  ["Added Felix", "41 accounts", 1.12, [["Acme Co", "$210K"], ["Initech", "$94K"]]], ["Added teams", "26 accounts", 0.38, [["Northwind", "$168K"]]],
+  ["Removed teams", "9 accounts", -0.06, [["Umbrella", "$22K"]]]] };
+// NRR and GRR move on the same accounts: GRR counts only the losses (−0.5 − 0.6 = −1.1), NRR adds expansion back (+0.3 = −0.8)
 const PTS = (v) => `${v.toFixed(1)} pts`;
-const BR_NRR = { kind: "change", fmt: PTS, min: 0.05, rows: [["Northwind", "Expanded 18%", 0.2], ["Initech", "Expanded 9%", 0.1], ["Hooli", "Downgraded 12%", -0.4], ["Globex", "Churned", -0.6], ["Umbrella", "Downgraded 4%", -0.1]] };
-const BR_GRR = { kind: "change", fmt: PTS, min: 0.05, rows: [["Globex", "Churned", -0.6], ["Hooli", "Downgraded 12%", -0.4], ["Umbrella", "Downgraded 4%", -0.1]] };
+const R_DOWN = ["Downgrades", "23 accounts", -0.5, [["Hooli", "$31K"], ["Umbrella", "$9K"]]], R_CHURN = ["Churn", "49 accounts", -0.6, [["Globex", "$96K"], ["Soylent", "$38K"]]];
+const BR_NRR = { kind: "change", fmt: PTS, min: 0.05, rows: [["Expansion", "84 accounts", 0.3, [["Northwind", "$184K"], ["Pied Piper", "$61K"]]], R_DOWN, R_CHURN] };
+const BR_GRR = { kind: "change", fmt: PTS, min: 0.05, rows: [R_DOWN, R_CHURN] };
+// average ARR per account is total ARR over paying accounts, so its series is worked out from theirs, and its change splits
+// into what each kind of movement did to the average (in $K): new logos land at $25.1K, churned accounts averaged $9.6K
+const AVG_V = [[29.5, 2610], [30.6, 2635], [31.3, 2660], [32.06, 2680], [34.15, 2700], [35.75, 2717]].map(([a, n]) => (a / n) * 1000);
+const AVG_STEP = (() => { const [a0, n0] = [34.15, 2700], x = (a0 + 0.44) / n0, c = (a0 + 0.44 - 0.47) / (n0 - 51); return [x - a0 / n0, c - x, 35.75 / 2717 - c].map((v) => v * 1000); })();
 const METRICS = [
   { id: "felix", label: "Felix ARR", value: "$12.99M", text: C.navy, fill: C.navyFill, f: 0.995, mark: null, foot: "pace $12.99M of $13.06M", pct: "100%", hover: "$70K to the October target",
     desc: "Yearly revenue from customers on Felix.", owner: "Dustin / Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"]],
@@ -722,10 +733,7 @@ const ARR_TILES = (() => {
     "arr-oct": { ...base, id: "arr-oct", act: { l: `Close the last ${mo(OCT_TARGET - A.end[9])} with Orin`, q: `@Orin October is at ${$M(A.end[9])}, ${mo(OCT_TARGET - A.end[9])} short of the ${$M(OCT_TARGET)} target. What closes it by Oct 31?` }, label: "October to date", value: $M(A.end[9]), f: A.end[9] / OCT_TARGET, foot: `of the ${$M(OCT_TARGET)} October target`, pct: `${Math.round((A.end[9] / OCT_TARGET) * 100)}%`, hover: `${mo(OCT_TARGET - A.end[9])} to the October target`,
       desc: "Ending ARR so far this month, all accounts. September is the latest close; October moves all day until it closes.",
       lenses: [["monthly", "Monthly"], ["kind", "What moved it"], ["segment", "By segment"]], openFoot: `October to date · ${$M(A.end[9])} of the ${$M(OCT_TARGET)} October target`, openPct: `${Math.round((A.end[9] / OCT_TARGET) * 100)}%`,
-      moversTitle: "What moved October so far", movers: [
-        ["New ARR", "", `+${mo(A.new[9])}`, C.navy, MOVE_C.new], ["Expansion", "", `+${mo(A.exp[9])}`, C.navy, MOVE_C.exp],
-        ["Churn", "", `−${mo(A.churn[9] / 1000)}`, MOVE_C.churn, MOVE_C.churn], ["Downgrade", "", `−${mo(A.down[9] / 1000)}`, MOVE_C.down, MOVE_C.down],
-        ["Net new", "since Sep 30", `+${mo(A.net[9])}`, MOVE_C.net, MOVE_C.net]],
+      bridge: BR_TOTAL,
       series: { vals: ends, lo: 25, hi: 37, ticks: [25, 30, 35], fmt: (v) => `$${v}M`, valFmt: $M, tgt: OCT_TARGET, tLabel: `Target ${$M(OCT_TARGET)}`, start: A.end[8], now: A.end[9], plo: 34, phi: 36.4, pticks: [34, 35, 36], pfmt: $Mf,
         segs: [["Medium+", mid.end[9], pctOf(mid.end[9], A.end[9])], ["Ind & Small", small.end[9], pctOf(small.end[9], A.end[9])]], tot: A.end[9], kind: NET_KIND },
       preview: { kind: "bars", vals: ends, lo: 25, hi: 37, ticks: [30, 35] } },
@@ -777,15 +785,15 @@ const CH_METRICS = [
     desc: "Yearly revenue from customers on Felix.", owner: "Dustin / Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"]],
     openFoot: "October to date · $12.99M of the $13.06M target", openPct: "99%", linked: "None yet", bridge: BR_FELIX, secondary: "Pin to Dashboard",
     series: { vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], lo: 0, hi: 15, ticks: [0, 5, 10, 15], fmt: (v) => (v === 0 ? "$0" : `$${v}M`), valFmt: $M, tgt: 13.06, tLabel: "Target $13.06M", start: 11.55, now: 12.99, plo: 11.5, phi: 13.3, pticks: [12, 13], pfmt: $Mf } },
-  { id: "ch-avg", label: "Avg ARR per account", value: "$13.1K", text: C.navy, fill: C.navyFill, foot: "target $12.8K", pct: "102%", hover: "$300 above target",
+  { id: "ch-avg", label: "Avg ARR per account", value: "$13.2K", text: C.navy, fill: C.navyFill, foot: "target $12.8K", pct: "103%", hover: "$360 above target",
     desc: "Total ARR divided by paying accounts.", owner: "Rick", lenses: [["monthly", "Monthly"]],
-    openFoot: "October to date · target $12.8K", openPct: "102%", linked: "None yet", secondary: "Pin to Dashboard", // what each account did to the average, in $K (the chart's unit)
-    bridge: { kind: "change", fmt: (v) => `$${Math.round(v * 1000)}`, min: 0.0005, restK: "2,714 more accounts", rows: [["Northwind", "Expanded", 0.068], ["Acme Co", "New logo", 0.046], ["Globex", "Churned", -0.035]] },
-    series: { vals: [12.4, 12.6, 12.7, 12.9, 13.0, 13.1], lo: 11, hi: 13.6, ticks: [11, 12, 13], fmt: (v) => `$${v}K`, valFmt: $K1, tgt: 12.8, tLabel: "Target $12.8K" } },
+    openFoot: "October to date · target $12.8K", openPct: "103%", linked: "None yet", secondary: "Pin to Dashboard", // what each account did to the average, in $K (the chart's unit)
+    bridge: { kind: "change", fmt: (v) => `$${Math.round(v * 1000)}`, min: 0.002, rows: [["New logos", "65 at $25.1K each", AVG_STEP[2]], ["Expansion and downgrades", "107 accounts", AVG_STEP[0]], ["Churn", "49 at $9.6K each", AVG_STEP[1]]] },
+    series: { vals: AVG_V, lo: 11, hi: 13.6, ticks: [11, 12, 13], fmt: (v) => `$${v}K`, valFmt: $K1, tgt: 12.8, tLabel: "Target $12.8K" } },
   { id: "ch-pay", label: "Paying accounts", value: "2,717", text: C.navy, fill: C.navyFill, foot: "target 2,800", pct: "97%", hover: "83 to target",
     desc: "How many customers are paying us today.", owner: "Rick", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 2,800", openPct: "97%", linked: "None yet", secondary: "Pin to Dashboard",
-    bridge: { kind: "change", fmt: (v) => `${Math.round(v)}`, min: 0.5, rows: [["New logos", "Signed", 54], ["Reactivated", "Came back", 3], ["Churned", "Cancelled", -38], ["Merged", "Consolidated", -2]] },
+    bridge: { kind: "change", fmt: (v) => `${Math.round(v)}`, min: 0.5, rows: [["New logos", "", 65, [["Acme Co", "$142K"], ["Initech", "$121K"], ["Vandelay", "$96K"]]], ["Reactivated", "", 3], ["Churned", "", -49, [["Globex", "$96K"], ["Soylent", "$38K"]]], ["Merged", "", -2]] },
     series: { vals: [2610, 2635, 2660, 2680, 2700, 2717], lo: 2500, hi: 2850, ticks: [2500, 2600, 2700, 2800], fmt: NUM, valFmt: NUM, tgt: 2800, tLabel: "Target 2,800" } },
   { id: "ch-gtm", label: "ARR to GTM comp", value: "31.3x", text: C.navy, fill: C.navyFill, foot: "target 26.0x", pct: "120%", hover: "5.3x above target",
     desc: "ARR booked for every dollar of go-to-market compensation.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
@@ -804,15 +812,16 @@ export function moverList(m) {
   const vals = (m.series && m.series.vals) || m.vals, last = vals[vals.length - 1], prev = vals[vals.length - 2];
   const total = b.kind === "parts" ? last : last - prev, named = b.rows.reduce((a, r) => a + r[2], 0), rest = total - named;
   const signed = b.kind === "change" || b.signed, f = (d) => (signed ? `${d < 0 ? "−" : "+"}${b.fmt(Math.abs(d))}` : b.fmt(d));
-  const rows = [...b.rows, ...(Math.abs(rest) >= b.min ? [[b.rest || "Everything else", b.restK || "", rest, true]] : [])];
-  return { title: b.kind === "parts" ? `October’s ${f(total)}, ${b.by}` : `Sep → Oct · ${f(total)}`, last,
-    rows: rows.map(([n, k, d, isRest]) => ({ n, k, d, v: f(d), vc: !signed ? C.navy : d < 0 ? C.alert : C.teal, rest: !!isRest, without: last - d })) };
+  const rows = [...b.rows, ...(Math.abs(rest) >= b.min ? [[b.rest || "Everything else", b.restK || "", rest, null, true]] : [])];
+  // the heading is a row of its own: what the list explains on the left, its total on the right, styled the same
+  return { title: b.kind === "parts" ? "October" : "Sep → Oct", total: f(total), last,
+    rows: rows.map(([n, k, d, top, isRest]) => ({ n, k, d, top, v: f(d), vc: !signed ? C.navy : d < 0 ? C.alert : C.teal, rest: !!isRest, without: last - d })) };
 }
-// the ghost a hovered row leaves on the chart: October without that row
-// it reads in the chart's own tooltip, rising from October: "October without Globex · 100.5% · Globex −0.6 pts"
+// a hovered row's ghost on the chart, read in the chart's own tooltip: "October without churn · 100.5% · Churn, 49 accounts −0.6 pts",
+// then the biggest accounts in it
 const ghostOf = (m, r) => { if (!r || r.without == null) return null; const vf = (m.series && m.series.valFmt) || m.valFmt || String;
-  const name = r.rest ? r.n.charAt(0).toLowerCase() + r.n.slice(1) : r.n;
-  return { v: r.without, col: r.vc, tip: { eyebrow: `October without ${name}`, title: vf(r.without), rows: [{ k: r.n, v: r.v, vc: r.vc }], act: false } }; };
+  return { v: r.without, col: r.vc, tip: { eyebrow: `October without ${r.n.charAt(0).toLowerCase() + r.n.slice(1)}`, title: vf(r.without), act: false,
+    rows: [{ k: r.k ? `${r.n}, ${r.k}` : r.n, v: r.v, vc: r.vc }, ...(r.top || []).map(([a, v], i) => ({ k: a, v, sep: i === 0 }))] } }; };
 function LensChart({ m, lens, p, ghost }) {
   if (m.series) {
     const S = m.series, col = m.fill;
@@ -949,12 +958,12 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
                   </motion.div>
                   {m.moves ? <GoalSide m={m} item={item} T={toMotion(M.open.content)} /> : <>
                   <div className="mo-movers">
-                    <motion.h5 variants={item} transition={toMotion(M.open.content)}>{ml.title}</motion.h5>
-                    {/* colour only on the number; the square is neutral until its row is hovered, then it matches the ghost on the chart */}
+                    <motion.h5 variants={item} transition={toMotion(M.open.content)}><span>{ml.title}</span>{ml.total && <em>{ml.total}</em>}</motion.h5>
+                    {/* colour only on the change; how many accounts sits beside it in the same type. Hovering a row shows it on the chart */}
                     {ml.rows.map((r, i) => (
-                      <motion.div className={`mo-mv${r.rest ? " is-rest" : ""}${mvH === i ? " is-on" : ""}`} key={r.n} variants={item} transition={toMotion(M.open.content)}
+                      <motion.div className={`mo-mv${mvH === i ? " is-on" : ""}`} key={r.n} variants={item} transition={toMotion(M.open.content)}
                         onPointerEnter={() => r.without != null && setMvH(i)} onPointerLeave={() => setMvH(null)}>
-                        <i style={mvH === i ? { background: r.vc } : undefined} /><b>{r.n}</b><span>{r.k}</span><em style={{ color: r.vc }}>{r.v}</em>
+                        <b>{r.n}</b><span>{r.k}</span><em style={{ color: r.vc }}>{r.v}</em>
                       </motion.div>
                     ))}
                   </div>
