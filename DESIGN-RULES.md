@@ -51,6 +51,9 @@ Components viewer shows this page under Foundations.
   another's thing.
 - **One style per section.** Inside a block: 14 and 13px, weights 400 and 500, one heading style (a date beside a heading is the
   same size). If a section needs a third size or colour to explain itself, the content is wrong, not the type.
+- **In a small space, one difference at a time.** In a card, a row or a tile, the title, its date and its secondary line share
+  a size and differ by one thing, weight or colour. Never a stack of sizes, colours and weights in one box (three sizes, two
+  colours and three weights reads as busy); a date beside a title is the title's size.
 - **Secondary text shows intention, or it goes.** A smaller line earns its place when it says why this matters, what's at stake
   or what happens next ("About +$680K by Dec 31 if he moves back"). One that repeats a name, a count or a status already on
   screen is cut or folded into the line above.

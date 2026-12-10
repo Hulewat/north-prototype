@@ -576,8 +576,28 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       return [{ x: ox, y: oy - h, w, h, r: 3, c: "a", o: cl(op) }, ...[0, 1].map((i) => ({ x: ox + 20 * k, y: oy - h + (22 + i * 26) * k, w: [130, 90][i] * k, h: 8 * k, r: 2, c: "w", o: cl(op) })),
         { x: ox + 150 * k, y: oy - h + 80 * k, w: 24 * k, h: 24 * k, r: 12 * k, c: "w", o: cl(op) },
         { pts: [[ox - 2, oy - 2], [ox - 2, oy + 14], [ox + 2.5, oy + 10], [ox + 9, oy + 10], [ox - 2, oy - 2]], c: "b", w: 1.6, fill: true }]; } },
-    chatMove: { g: null, draw: ([o, n]) => { const box = (x, sc, op) => [{ x: x + 55 - 55 * sc, y: 30 + 70 - 70 * sc, w: 110 * sc, h: 140 * sc, r: 3, c: "a", o: op }, { x: x + 55 - 39 * sc, y: 100 + 48 * sc, w: 78 * sc, h: 8 * sc, r: 2, c: "w", o: op }];
-      return [...box(30, 1 - 0.01 * o, 1 - o), ...box(160, 0.985 + 0.015 * n, cl(n * 3))]; } },
+    chatMove: { g: null, draw: ([o, n]) => [{ x: 20, y: 20, w: 260, h: 160, r: 4, c: "b" }, // the screen
+      { x: 196 + 2 * o, y: 26 + 2 * o, w: 78 - 4 * o, h: 148 - 4 * o, r: 3, c: "a", o: 1 - o }, // docked, softening away where it is
+      { x: 26 + 1.9 * (1 - n), y: 26 + 1.1 * (1 - n), w: 248 - 3.8 * (1 - n), h: 148 - 2.2 * (1 - n), r: 3, c: "a", o: cl(n * 3) }, // re-formed full screen
+      { x: 44, y: 50, w: 120, h: 8, r: 2, c: "w", o: cl(n * 3) }, { x: 44, y: 70, w: 160, h: 8, r: 2, c: "w", o: cl(n * 3) }] },
+    // the push: an edge pushes out into a panel; the line's own surface stretches, what's in it lands just behind
+    topics: { g: null, draw: ([p, hd, ...rs]) => { const w = 196 * Math.max(0, p);
+      return [{ x: 58.5, y: 20, w: 1.5, h: 160, r: 0, c: "b" }, ...[0, 1, 2, 3, 4].map((k) => ({ x: 61, y: 69 + k * 14, w: 10, h: 2, r: 1, c: "b", o: 1 - cl(p * 1.2) })),
+        { x: 60, y: 30, w, h: 140, r: 3, c: "a" }, { x: 76, y: 44, w: 44, h: 6, r: 2, c: "w", o: cl(hd) },
+        ...rs.map((v, k) => ({ x: 76 - 10 * (1 - v), y: Lp(70 + k * 14, 66 + k * 20, cl(v)), w: [120, 90, 136, 104, 70][k], h: 8, r: 2, c: "w", o: cl(v) * cl((60 + w - 76 - 40) / 30) }))]; } },
+    watch: { g: null, draw: ([p, hd, ...rs]) => { const k = Math.max(0, p), L = Lp(216, 40, k), R = Lp(244, 270, k), h = 124 * k;
+      return [{ x: 20, y: 40, w: 260, h: 1.5, r: 0, c: "b" }, { x: 224, y: 20, w: 12, h: 12, r: 6, c: "b" },
+        { x: L, y: 41.5, w: R - L, h, r: 3, c: "a" }, { x: 56, y: 56, w: 44, h: 6, r: 2, c: "w", o: cl(hd) },
+        ...rs.map((v, i) => ({ x: 56, y: 78 + i * 22 - 8 * (1 - v), w: [150, 110, 170, 96][i], h: 8, r: 2, c: "w", o: cl(v) * cl((h - 40 - i * 22) / 16) }))]; } },
+    sideFly: { g: null, draw: ([p, hd, ...rs]) => { const k = Math.max(0, p), top = Lp(84, 52, k), h = Lp(36, 104, k), w = 176 * k;
+      return [{ x: 20, y: 16, w: 76, h: 168, r: 4, c: "b" }, ...[0, 1, 2, 3].map((i) => ({ x: 32, y: 44 + i * 36, w: [44, 36, 50, 40][i], h: 8, r: 2, c: "b" })),
+        { x: 96, y: top, w, h, r: 3, c: "a" }, { x: 110, y: top + 14, w: 50, h: 6, r: 2, c: "w", o: cl(hd) },
+        ...rs.map((v, i) => ({ x: 110 - 10 * (1 - v), y: top + 36 + i * 20, w: [130, 100, 116][i], h: 8, r: 2, c: "w", o: cl(v) * cl((w - 60) / 40) }))]; } },
+    gridSquare: { g: null, draw: ([p, c]) => { const out = [], s0 = 40, gap = 8, x0 = 58, y0 = 32;
+      for (let r = 0; r < 3; r++) for (let q = 0; q < 4; q++) if (!(r === 1 && q === 1)) out.push({ x: x0 + q * (s0 + gap), y: y0 + r * (s0 + gap), w: s0, h: s0, r: 3, c: "b" });
+      const z = s0 + (s0 + gap) * Math.max(0, p);
+      out.push({ x: x0 + s0 + gap, y: y0 + s0 + gap, w: z, h: z, r: 3, c: "a" }, { x: x0 + s0 + gap + 12, y: y0 + s0 + gap + 14, w: 50, h: 8, r: 2, c: "w", o: cl(c) }, { x: x0 + s0 + gap + 12, y: y0 + s0 + gap + 32, w: 36, h: 8, r: 2, c: "w", o: cl(c) });
+      return out; } },
     accordion: { g: { i: 1, m: "y" }, draw: ([op, r0, r1, r2]) => { const out = [], ex = 60 * op; let y = 10;
       for (let i = 0; i < 4; i++) { const h = 28 + (i === 1 ? ex : 0); out.push({ x: 40, y, w: 220, h, r: 4, c: i === 1 ? "a" : "b" }); y += h + 8; }
       [r0, r1, r2].forEach((v, k) => out.push({ x: 56, y: 82 + k * 18 - 8 * (1 - v), w: [120, 150, 90][k], h: 8, r: 2, c: "w", o: Math.min(cl(v), cl(op * 1.5)) * cl((ex - 8 - k * 18) / 8) }));
@@ -619,7 +639,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   };
   // the one thing that moves in each abstract, and the hairline guides that measure it, out to the edges (after IBM's motion
   // pages and Seth's references: neutral blocks, square corners, guides that show where an edge went)
-  const HERO = { barsLine: [3, "h"], askBubble: [0, "h"], chatMove: [2, "h"], accordion: [1, "h"], sections: [1, "h"], drill: [3, "v"], nextChart: [9, "h"],
+  const HERO = { topics: [6, "v"], watch: [2, "h"], sideFly: [5, "v"], gridSquare: [11, "h"], barsLine: [3, "h"], askBubble: [0, "h"], chatMove: [2, "h"], accordion: [1, "h"], sections: [1, "h"], drill: [3, "v"], nextChart: [9, "h"],
     menuSheet: [1, "v"], fullScreen: [0, "h"], menu: [1, "h"], hover: [0, "h"], press: [0, "h"], words: [0, "h"], drawIn: [6, "h"], tooltip: [3, "v"], tabs: [4, "v"] };
   // every timing below is read from motion.json (generated from source/src/motion-spec.js and mtune.js), never typed here; the
   // few the product sets in place, outside the dials, name the file they live in
@@ -633,8 +653,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       { t: "Bars become a line", f: "navy", d: "barsLine", p: "One spring carries every bar down to a dot and back; the line traces in once it is 30% of the way.", c: `chart.morph · ${say("chart.morph")}`, tracks: [track([tok("chart.morph")])] },
       { t: "The ask bubble opens", f: "coral", d: "askBubble", p: "It grows from its corner at the pointer, from 40% to full size, with a little give; it is solid within a fifth of a second.",
         c: "chat.jsx formIn · scale spring 0.4s, bounce 0.2 · fade 0.18s ease 0.22, 1, 0.36, 1", tracks: [track([S(0.4, 0.2)]), track([E([0.22, 1, 0.36, 1], 0.18)])] },
-      { t: "The chat moves without travelling", f: "blue", d: "chatMove", main: 1, p: "It is gone where it was in 80 ms, then re-forms where it is going.",
+      { t: "The chat moves without travelling", f: "blue", d: "chatMove", main: 1, p: "Docked, full screen or popped out, it never slides across the page: it is gone where it was in 80 ms, then re-forms where it is going.",
         c: `chat.jsx open · out 0.08s · in chat.open, ${say("chat.open")}`, tracks: [track([E([0, 0, 0.58, 1], 0.08)]), track([tok("chat.open")], 0.085)] },
+    ]],
+    ["Push out of an edge", [
+      { t: "Topics push out of the chat's edge", f: "navy", d: "topics", p: "The divider pushes out into the panel: its own line stretches into the surface, and each tick becomes its topic, landing just behind the edge.",
+        c: "chat.jsx PushShape · out 0.5s ease 0.32, 0.72, 0, 1 · title at 0.2s · rows 0.42s, 30ms apart, from their tick · back in 0.46s ease 0.55, 0, 0.25, 1",
+        tracks: [track([E([0.32, 0.72, 0, 1], 0.5)], 0.06), track([E([0.22, 1, 0.36, 1], 0.3)], 0.2), ...[0, 1, 2, 3, 4].map((i) => track([E([0.32, 0.72, 0, 1], 0.42)], 0.12 + i * 0.03))] },
+      { t: "The watchlist spreads from the bell", f: "purple", d: "watch", p: "The header's line pushes down into the list, spreading out from the bell you pointed at; the same push as Topics.",
+        c: "chat.jsx PushShape · 0.5s ease 0.32, 0.72, 0, 1, from the bell · rows land behind it",
+        tracks: [track([E([0.32, 0.72, 0, 1], 0.5)], 0.06), track([E([0.22, 1, 0.36, 1], 0.3)], 0.2), ...[0, 1, 2, 3].map((i) => track([E([0.32, 0.72, 0, 1], 0.42)], 0.12 + i * 0.03))] },
+      { t: "A card pushes out of the sidebar", f: "teal", d: "sideFly", p: "From the row you point at, the sidebar's edge pushes out into a card: an agent's work, what's waiting. It grows from the row's height to the card's.",
+        c: "chat.jsx EdgeFly · the same push, from the sidebar's edge · its contents leave first, 0.3s",
+        tracks: [track([E([0.32, 0.72, 0, 1], 0.5)], 0.06), track([E([0.22, 1, 0.36, 1], 0.3)], 0.2), ...[0, 1, 2].map((i) => track([E([0.32, 0.72, 0, 1], 0.42)], 0.12 + i * 0.03))] },
     ]],
     ["Expand and collapse", [
       { t: "A card grows open", f: "teal", d: "accordion", p: `The card grows; its details settle in one after another as it lands. Closing takes ${MT["open.collapse"].duration}s.`,
@@ -652,6 +683,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     ]],
     ["Scale", [
       { t: "A chart card opens to full screen", f: "purple", d: "fullScreen", p: "Frame, words and chart on one curve: slow to leave, fast through the middle, a long soft landing.", c: `chat.morph · ${say("chat.morph")}`, tracks: [track([tok("chat.morph")])] },
+      { t: "A square grows open in its grid", f: "sky", d: "gridSquare", p: "On Company Health a square grows open from its own place in the grid, over its neighbours, and folds back quicker.",
+        c: `health.squareOpen · ${say("health.squareOpen")} · close ${MT["health.squareClose"].duration}s`, tracks: [track([tok("health.squareOpen")]), track([E([0.22, 1, 0.36, 1], 0.2)], 0.12)] },
       { t: "A menu grows out of its button", f: "berry", d: "menu", p: "The steepest start of all, so it feels like it springs from the button.", c: `menu.open · ${say("menu.open")}`, tracks: [track([tok("menu.open")])] },
       { t: "Hover grows out from the pointer", f: "coral", d: "hover", p: "Quick to start, long to settle: the highlight is there the moment you arrive and finishes softly.", c: `hover.glide · ${say("hover.glide")}`, tracks: [track([tok("hover.glide")])] },
       { t: "A button gives when pressed", f: "teal", d: "press", p: "The same lively spring takes it down under your press and back up when you let go.", c: `hover.press · ${say("hover.press")}`, tracks: [track([tok("hover.press"), tok("hover.press", 0.12, 0)])] },
