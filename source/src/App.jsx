@@ -817,11 +817,10 @@ export function moverList(m) {
   return { title: b.kind === "parts" ? "October" : "Sep → Oct", total: f(total), last,
     rows: rows.map(([n, k, d, top, isRest]) => ({ n, k, d, top, v: f(d), vc: !signed ? C.navy : d < 0 ? C.alert : C.teal, rest: !!isRest, without: last - d })) };
 }
-// a hovered row's ghost on the chart, read in the chart's own tooltip: "October without churn · 100.5% · Churn, 49 accounts −0.6 pts",
-// then the biggest accounts in it
+// a hovered row's ghost on the chart, read in the chart's own tooltip: "October without churn · 100.5%". Who the row is
+// (49 accounts, the biggest of them) is the row's own tip, under its dotted name, so neither tip repeats the other
 const ghostOf = (m, r) => { if (!r || r.without == null) return null; const vf = (m.series && m.series.valFmt) || m.valFmt || String;
-  return { v: r.without, col: r.vc, tip: { eyebrow: `October without ${r.n.charAt(0).toLowerCase() + r.n.slice(1)}`, title: vf(r.without), act: false,
-    rows: [{ k: r.k ? `${r.n}, ${r.k}` : r.n, v: r.v, vc: r.vc }, ...(r.top || []).map(([a, v], i) => ({ k: a, v, sep: i === 0 }))] } }; };
+  return { v: r.without, col: r.vc, tip: { eyebrow: `October without ${r.n.charAt(0).toLowerCase() + r.n.slice(1)}`, title: vf(r.without), act: false } }; };
 function LensChart({ m, lens, p, ghost }) {
   if (m.series) {
     const S = m.series, col = m.fill;
@@ -959,11 +958,16 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
                   {m.moves ? <GoalSide m={m} item={item} T={toMotion(M.open.content)} /> : <>
                   <div className="mo-movers">
                     <motion.h5 variants={item} transition={toMotion(M.open.content)}><span>{ml.title}</span>{ml.total && <em>{ml.total}</em>}</motion.h5>
-                    {/* colour only on the change; how many accounts sits beside it in the same type. Hovering a row shows it on the chart */}
+                    {/* colour only on the change. A row that stands for many accounts has a dotted name: hovering it says how many and
+                        the biggest of them, and shows October without the row on the chart */}
                     {ml.rows.map((r, i) => (
                       <motion.div className={`mo-mv${mvH === i ? " is-on" : ""}`} key={r.n} variants={item} transition={toMotion(M.open.content)}
                         onPointerEnter={() => r.without != null && setMvH(i)} onPointerLeave={() => setMvH(null)}>
-                        <b>{r.n}</b><span>{r.k}</span><em style={{ color: r.vc }}>{r.v}</em>
+                        <b className={r.k ? "is-def" : undefined}>{r.n}</b><em style={{ color: r.vc }}>{r.v}</em>
+                        <AnimatePresence>{mvH === i && r.k && (
+                          <motion.div className="tip mo-mv-tip" initial={{ opacity: 0, y: -4, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={toMotion(M.tip)}>
+                            <TipBody id={r.n} title={r.k} rows={(r.top || []).map(([a, v], j) => ({ k: a, v, sep: j === 0 }))} act={false} />
+                          </motion.div>)}</AnimatePresence>
                       </motion.div>
                     ))}
                   </div>

@@ -122,8 +122,8 @@ A chart North makes is never a picture. Wherever it's the thing you're looking a
 Seth couldn't tell how "Moved NRR most this month" related to the chart (its rows summed to −0.3 pts against a −0.8 pt drop), and three named accounts can't explain a company of 2,717.
 - The heading is a row: what the list explains on the left ("Sep → Oct", or "October" for a split of October), its total on the right, the same type.
 - The rows are kinds of movement, the way a revenue team reads a bridge: new logos, expansion, downgrades, churn. They add up to the heading. Anything the rows miss becomes an "Everything else" row, worked out, never typed.
-- How many accounts a row is sits beside its number in the same type (navy, 500), never as grey text under or after the name. The change is coloured (teal gain, red loss); nothing else is, and there are no squares.
-- Named accounts live inside their kind: hovering a row shows October without it on the chart, and the chart's tooltip lists the biggest accounts in it.
+- A row is its name and its change, nothing between. How many accounts it is, and the biggest of them, are a hover on the name (dotted underline, like a metric's label), never grey text and never a column beside the number (Seth: "confusing and feels out of place"). The change is coloured (teal gain, red loss); nothing else is, and there are no squares.
+- Hovering a row also shows October without it on the chart, in the chart's own tooltip (just the value: who the row is stays in the name's tip).
 - Related measures agree: NRR's downgrades and churn are GRR's; Total ARR's kinds are ARR movement's October; the average per account is worked out from ARR and paying accounts.
 - Built once: `moverList` in App.jsx (desktop and phone) and the `ghost` prop on MonthlyBars/MonthlyLine.
 

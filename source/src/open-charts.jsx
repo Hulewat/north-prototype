@@ -71,7 +71,7 @@ function Target({ y, label, p, sub, marks = [] }) {
       <circle cx={CW - 3} cy={y} r={(h ? 4.5 : 3) * dot} fill={C.target} style={{ transition: "r .2s" }} />
       <circle cx={CW - 3} cy={y} r="10" fill="transparent" onPointerEnter={() => setH(true)} onPointerLeave={() => setH(false)} style={{ cursor: "default" }} />
       <DotTip x={CW - 3} y={y} title={label} sub={sub || "Where this month needs to land"} show={h} />
-      <text x={L.x} y={L.y} textAnchor={L.anchor} fontSize="11" fontWeight="600" fill={C.target} opacity={dot}>{label}</text>
+      <text x={L.x} y={L.y} textAnchor={L.anchor} fontSize="11" fontWeight="600" fill={C.target} opacity={dot} stroke={C.paper} strokeWidth="3" paintOrder="stroke">{label}</text>
     </g>
   );
 }
@@ -225,7 +225,7 @@ export function MonthlyLine({ p, vals, lo, hi, ticks, tgt, tLabel, color, fmt = 
       </g>
       {hov != null && <line x1={MX(hov)} x2={MX(hov)} y1={Y(vals[hov])} y2={base} stroke={color} strokeWidth="0.75" strokeDasharray="2 2" />}
       {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={(hov === i ? 4.5 : i === 5 ? 3.5 : 2.5) * (s >= 1 ? 1 : clamp((sx - x + 2) / 6))} fill={color} style={{ transition: "r .2s" }} />)}
-      <Target y={Y(tgt)} label={tLabel} p={p} marks={[...pts.map(([x, y]) => [x - 5, x + 5, y - 5, y + 5]), ...pts.slice(1).flatMap(([xb, yb], k) => { const [xa, ya] = pts[k]; return Array.from({ length: 8 }, (_, j) => { const xm = xa + ((xb - xa) * (j + 0.5)) / 8, ym = ya + ((yb - ya) * (j + 0.5)) / 8; return [xm - 3, xm + 3, ym - 2, base]; /* the striped fill under the line is a mark too */ }); })]} />
+      <Target y={Y(tgt)} label={tLabel} p={p} marks={[...pts.map(([x, y]) => [x - 5, x + 5, y - 5, y + 5]), ...pts.slice(1).flatMap(([xb, yb], k) => { const [xa, ya] = pts[k]; return Array.from({ length: 8 }, (_, j) => { const xm = xa + ((xb - xa) * (j + 0.5)) / 8, ym = ya + ((yb - ya) * (j + 0.5)) / 8; return [xm - 3, xm + 3, ym - 2, ym + 2]; /* only the line itself: the faint stripes under it can carry the label (it has a paper halo) */ }); })]} />
       {ghost && (() => { const [xp, yp] = pts[4], [xl, yl] = pts[5], yG = clamp(Y(ghost.v), top - 4, base);
         return <g pointerEvents="none">
           <path d={`M${xp} ${yp}L${xl} ${yl}`} stroke={color} strokeWidth="3" strokeLinecap="round" fill="none" />

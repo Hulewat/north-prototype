@@ -143,7 +143,7 @@ function Detail({ d, onClose, onAsk, onDecision }) {
   const foot = kind === "board" ? (x.foot || x.lane) : x.openFoot, end = kind === "board" ? (x.pct != null ? `${x.pct}%` : x.end || x.need) : x.openPct;
   if (x.doc) bar = null;
   const ml = kind === "metric" ? moverList(x) : null; // desktop's list: titled with what it explains, and it adds up to the chart
-  const list = kind === "metric" ? [ml.total ? <span className="mhd-lh"><span>{ml.title}</span><span>{ml.total}</span></span> : ml.title, ml.rows.map((r) => ({ k: r.n, t: r.n, s: "", cnt: r.k, v: r.v, col: r.vc }))]
+  const list = kind === "metric" ? [ml.total ? <span className="mhd-lh"><span>{ml.title}</span><span>{ml.total}</span></span> : ml.title, ml.rows.map((r) => ({ k: r.n, t: r.n, s: "", v: r.v, col: r.vc }))] /* how many accounts is a hover on desktop; on the phone, tapping the row asks */
     : kind === "goal" ? ["What’s moving it", (x.moves || []).map((m) => ({ k: m.k, who: m.who, t: m.t, s: m.kind === "decide" ? "Needs you" : (m.state || m.stake || "").replace(/ \(sample\)/, ""), dec: m.kind === "decide" && m.opts ? m.k : null }))]
     : ["", []];
   const parts = kind === "board" && x.parts ? x.parts : null;
