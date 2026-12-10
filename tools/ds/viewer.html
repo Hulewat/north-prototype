@@ -123,10 +123,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .cv-mark { width: 76px; height: 76px; display: block; }
 .cv-lock b { font-size: 76px; line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--c-navy); }
 .cv-crew { display: flex; align-items: flex-end; justify-content: center; }
-.cv-crew img { height: 300px; margin: 0 -10px; animation: cvIn .6s cubic-bezier(.22,1,.36,1) both; }
+.cv-crew img { margin: 0 -14px; animation: cvIn .6s cubic-bezier(.22,1,.36,1) both; }
 @keyframes cvIn { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
 @media (prefers-reduced-motion: reduce) { .cv-lock, .cv-crew img { animation: none; } }
-@media (max-width: 640px) { .cv-lock b { font-size: 52px; } .cv-mark { width: 52px; height: 52px; } .cv-crew img { height: 180px; } }
+@media (max-width: 640px) { .cv-lock b { font-size: 52px; } .cv-mark { width: 52px; height: 52px; } .cv-crew img { zoom: .6; } }
 @media (max-width: 640px) { .mo-pair { grid-template-columns: 1fr; } }
 .mo-c { display: flex; flex-direction: column; gap: 4px; text-align: left; }
 .mo-c b { font-weight: 600; color: var(--c-navy); }
@@ -564,51 +564,56 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   // the abstracts, drawn in a 300 x 200 box on a 10-unit grid. Each returns the same list of marks every frame: rects
   // {x,y,w,h,r,c,o} or lines {pts,c,w,q (how much of it is drawn),fill}; c is "a", "b", "w" or "none". g says which mark leaves the
   // fading trail and how: "fill" copies, "line" outlines, "y" a guide at its bottom edge
+  const rrPath = (x, y, w, h, rt, rb) => { w = Math.max(0, w); h = Math.max(0, h); rt = Math.max(0, Math.min(rt, w / 2, h / 2)); rb = Math.max(0, Math.min(rb, w / 2, h / 2));
+    return `M${x} ${y + rt}A${rt} ${rt} 0 0 1 ${x + rt} ${y}H${x + w - rt}A${rt} ${rt} 0 0 1 ${x + w} ${y + rt}V${y + h - rb}A${rb} ${rb} 0 0 1 ${x + w - rb} ${y + h}H${x + rb}A${rb} ${rb} 0 0 1 ${x} ${y + h - rb}Z`; };
   const chev = (x, y, up, c = "w") => ({ pts: [[x - 6, y - 3 * up], [x, y + 3 * up], [x + 6, y - 3 * up]], c, w: 2.4 });
   const DEMO = {
     barsLine: { g: { i: 3, m: "fill" }, draw: ([p]) => { const H = [60, 100, 80, 130, 110, 150], Y = [130, 100, 110, 70, 90, 50], q = cl((p - 0.3) / 0.7);
-      const bars = H.map((h, i) => { const cx = 40 + i * 44, w = Lp(28, 12, p), top = Lp(170 - h, Y[i] - 6, p), bot = Lp(170, Y[i] + 6, p); return { x: cx - w / 2, y: top, w, h: bot - top, r: Lp(3, 6, p), c: "a" }; });
+      const bars = H.map((h, i) => { const cx = 40 + i * 44, w = Lp(28, 12, p), top = Lp(170 - h, Y[i] - 6, p), bot = Lp(170, Y[i] + 6, p); return { x: cx - w / 2, y: top, w, h: bot - top, r: Lp(3, 6, p), rb: Lp(0, 6, p), c: "a" }; });
       return [...bars, { pts: Y.map((y, i) => [40 + i * 44, y]), c: "a", w: 4, q }]; } },
     askBubble: { g: { i: 0, m: "line" }, draw: ([s, a, b, c]) => { const k = cl(s), x = Lp(56, 66, s), y = Lp(136, 40, s), w = Lp(28, 190, s), h = Lp(28, 114, s);
-      return [{ x, y, w, h, r: Lp(14, 16, k), c: "a" }, ...[a, b].map((v, i) => ({ x: 86, y: 62 + i * 26 - 10 * (1 - v), w: [130, 90][i], h: 14, r: 3, c: "b", o: cl(v) * cl((k - 0.5) / 0.5) })),
+      return [{ x, y, w, h, r: Lp(14, 8, k), c: "a" }, ...[a, b].map((v, i) => ({ x: 86, y: 62 + i * 26 - 10 * (1 - v), w: [130, 90][i], h: 8, r: 2, c: "b", o: cl(v) * cl((k - 0.5) / 0.5) })),
         { x: 214, y: 120 - 8 * (1 - c), w: 24, h: 24, r: 12, c: "b", o: cl(c) * cl((k - 0.5) / 0.5) }]; } },
-    chatMove: { g: null, draw: ([o, n]) => { const box = (x, sc, op) => [{ x: x + 55 - 55 * sc, y: 30 + 70 - 70 * sc, w: 110 * sc, h: 140 * sc, r: 14, c: "a", o: op }, { x: x + 55 - 39 * sc, y: 100 + 48 * sc, w: 78 * sc, h: 14 * sc, r: 3, c: "w", o: op }];
+    chatMove: { g: null, draw: ([o, n]) => { const box = (x, sc, op) => [{ x: x + 55 - 55 * sc, y: 30 + 70 - 70 * sc, w: 110 * sc, h: 140 * sc, r: 8, c: "a", o: op }, { x: x + 55 - 39 * sc, y: 100 + 48 * sc, w: 78 * sc, h: 14 * sc, r: 3, c: "w", o: op }];
       return [...box(30, 1 - 0.04 * o, 1 - o), ...box(160, 0.96 + 0.04 * n, n)]; } },
     accordion: { g: { i: 1, m: "y" }, draw: ([op, r0, r1, r2]) => { const out = [], ex = 60 * op; let y = 10;
-      for (let i = 0; i < 4; i++) { const h = 28 + (i === 1 ? ex : 0); out.push({ x: 40, y, w: 220, h, r: 6, c: "a" }); y += h + 8; }
+      for (let i = 0; i < 4; i++) { const h = 28 + (i === 1 ? ex : 0); out.push({ x: 40, y, w: 220, h, r: 4, c: i === 1 ? "a" : "b" }); y += h + 8; }
       [r0, r1, r2].forEach((v, k) => out.push({ x: 56, y: 82 + k * 18 - 8 * (1 - v), w: [120, 150, 90][k], h: 8, r: 2, c: "w", o: Math.min(cl(v), cl(op * 1.5)) * cl((ex - 8 - k * 18) / 8) }));
-      y = 10; for (let i = 0; i < 4; i++) { out.push(chev(240, y + 14, i === 1 ? 1 - 2 * cl(op) : 1)); y += 28 + (i === 1 ? ex : 0) + 8; }
+      y = 10; for (let i = 0; i < 4; i++) { out.push(chev(240, y + 14, i === 1 ? 1 - 2 * cl(op) : 1, i === 1 ? "w" : "b")); y += 28 + (i === 1 ? ex : 0) + 8; }
       return out; } },
     sections: { g: { i: 1, m: "y" }, draw: ([l, ...rs]) => { const lh = 4 * 30 * Math.max(0, l);
-      return [{ x: 40, y: 20, w: 220, h: 30, r: 6, c: "b" }, { x: 40, y: 54, w: 220, h: lh, r: 0, c: "none", o: 0, g: 1 }, chev(240, 35, -1 + 2 * (1 - cl(l))), { x: 56, y: 31, w: 90, h: 8, r: 2, c: "w" },
-        ...rs.map((v, k) => { const y = 58 + k * 30 - 8 * (1 - v); return { x: 40, y, w: 220, h: 24, r: 6, c: "a", o: cl(v) * cl((54 + lh - y - 10) / 14) }; })]; } },
+      return [{ x: 40, y: 20, w: 220, h: 30, r: 4, c: "b" }, { x: 40, y: 54, w: 220, h: lh, r: 4, c: "a" }, chev(240, 35, -1 + 2 * (1 - cl(l)), "b"), { x: 56, y: 31, w: 90, h: 8, r: 2, c: "b" },
+        ...rs.map((v, k) => { const y = 58 + k * 30 - 8 * (1 - v); return { x: 56, y: y + 8, w: [120, 96, 140, 84][k], h: 8, r: 2, c: "w", o: cl(v) * cl((54 + lh - y - 14) / 10) }; })]; } },
     drill: { g: { i: 3, m: "fill" }, draw: ([p]) => { const x = Lp(300, 120, p);
-      return [...[0, 1, 2].map((i) => ({ x: 30, y: 30 + i * 50, w: 240, h: 36, r: 6, c: "b" })),
-        { x, y: 20, w: 160, h: 160, r: 12, c: "a" }, { pts: [[x + 24, 34], [x + 18, 40], [x + 24, 46]], c: "w", w: 2.6 }, { x: x + 34, y: 36, w: 50, h: 8, r: 2, c: "w" },
-        ...[0, 1].map((i) => ({ x: x + 18, y: 70 + i * 26, w: [110, 80][i], h: 12, r: 3, c: "w" }))]; } },
-    nextChart: { g: { i: [4, 5, 6, 7], m: "fill" }, draw: ([o, n]) => { const chart = (x0, op, c) => [0.45, 0.8, 0.6, 0.95].map((v, i) => ({ x: x0 + i * 46, y: 170 - v * 130, w: 32, h: v * 130, r: 3, c, o: op }));
-      return [...chart(66 - 40 * o, 1 - o, "b"), ...chart(66 + 50 * (1 - n), cl(n), "a")]; } },
+      return [...[0, 1, 2].map((i) => ({ x: 30, y: 30 + i * 50, w: 240, h: 36, r: 4, c: "b" })),
+        { x, y: 20, w: 160, h: 160, r: 8, c: "a" }, { pts: [[x + 24, 34], [x + 18, 40], [x + 24, 46]], c: "w", w: 2.6 }, { x: x + 34, y: 37, w: 50, h: 6, r: 2, c: "w" },
+        ...[0, 1].map((i) => ({ x: x + 18, y: 70 + i * 26, w: [110, 80][i], h: 8, r: 2, c: "w" }))]; } },
+    nextChart: { g: null, draw: ([o, n]) => { // one card, its chart swapped in place: the old one lifts away, the new one settles in
+      const bars = (vals, dy, op, c) => vals.map((v, i) => ({ x: 72 + i * 42, y: 164 - v * 112 + dy, w: 30, h: v * 112, r: 3, bar: true, c, o: op }));
+      return [{ x: 50, y: 20, w: 200, h: 160, r: 6, c: "b" }, { x: 66, y: 34, w: 70, h: 6, r: 2, c: "b" }, { x: 64, y: 164, w: 172, h: 1.5, r: 0, c: "b" },
+        ...bars([0.45, 0.8, 0.6, 0.95], -10 * o, 1 - o, "b"), ...bars([0.7, 0.5, 0.9, 0.65], 14 * (1 - n), cl(n), "a")]; } },
     menuSheet: { g: { i: 1, m: "fill" }, draw: ([p, ...rs]) => { const sc = 1 - 0.06 * p, px = Lp(-130, 50, p);
-      return [{ x: 170 - 70 * sc, y: 100 - 90 * sc, w: 140 * sc, h: 180 * sc, r: 14, c: "b" }, { x: px, y: 10, w: 120, h: 180, r: 14, c: "a" },
-        ...[0, 1, 2].map((i) => ({ x: 170 - 52 * sc, y: 100 - 72 * sc + i * 8 * sc, w: 22 * sc, h: 3.5 * sc, r: 1, c: "w", o: 1 - cl(p * 2) })),
-        ...rs.map((v, k) => ({ x: px + 16 - 16 * (1 - v), y: 34 + k * 28, w: [70, 84, 56, 76, 48][k], h: 12, r: 3, c: "w", o: cl(v) }))]; } },
+      return [{ x: 170 - 70 * sc, y: 100 - 90 * sc, w: 140 * sc, h: 180 * sc, r: Lp(4, 12, p), c: "s", bl: 2 * p }, { x: px, y: 10, w: 120, h: 180, r: 8, c: "a" },
+        ...[0, 1, 2].map((i) => ({ x: 170 - 54 * sc, y: 100 - 74 * sc + i * 6 * sc, w: 16 * sc, h: 2 * sc, r: 1, c: "b", bl: 2 * p })),
+        ...[0, 1, 2].map((i) => ({ x: 170 - 54 * sc, y: 100 + (-36 + i * 22) * sc, w: [96, 70, 84][i] * sc, h: 7 * sc, r: 2, c: "b", o: 0.55, bl: 2 * p })),
+        ...rs.map((v, k) => ({ x: px + 16 - 16 * (1 - v), y: 34 + k * 26, w: [70, 84, 56, 76, 48][k], h: 7, r: 2, c: "w", o: cl(v) }))]; } },
     fullScreen: { g: { i: 0, m: "line" }, draw: ([p]) => { const x = Lp(30, 10, p), y = Lp(114, 10, p), w = Lp(80, 280, p), h = Lp(56, 180, p), k = w / 280;
-      return [{ x, y, w, h, r: Lp(8, 14, p), c: "a" }, { x: x + 16 * k, y: y + 16 * k, w: 90 * k, h: 12 * k, r: 3, c: "w" },
-        ...[0.5, 0.8, 0.62, 0.95].map((v, i) => ({ x: x + (36 + i * 56) * k, y: y + h - 18 * k - v * 110 * k, w: 36 * k, h: v * 110 * k, r: 3, c: "b" }))]; } },
+      return [{ x, y, w, h, r: Lp(6, 8, p), c: "a" }, { x: x + 16 * k, y: y + 16 * k, w: 90 * k, h: 8 * k, r: 2, c: "w" },
+        ...[0.5, 0.8, 0.62, 0.95].map((v, i) => ({ x: x + (36 + i * 56) * k, y: y + h - 18 * k - v * 110 * k, w: 36 * k, h: v * 110 * k, r: 2, bar: true, c: "w" }))]; } },
     menu: { g: { i: 1, m: "line" }, draw: ([p]) => { const w = Lp(80, 180, p), h = Lp(0, 124, p), k = h / 124;
-      return [{ x: 30, y: 20, w: 80, h: 30, r: 6, c: "a" }, { x: 30, y: 56, w, h, r: 8, c: "b", o: cl(p * 4) }, { x: 44, y: 31, w: 44, h: 8, r: 2, c: "w" },
-        ...[0, 1, 2, 3].map((i) => ({ x: 46, y: 56 + (18 + i * 26) * k, w: [100, 76, 120, 64][i] * (w / 180), h: 10 * k, r: 2, c: "w", o: cl(p * 2 - 0.4) }))]; } },
-    hover: { g: { i: 0, m: "line" }, draw: ([p]) => { const cx = 176, cy = 100;
-      return [{ x: Lp(cx, 30, p), y: Lp(cy, 82, p), w: Lp(0, 240, p), h: Lp(0, 36, p), r: 6, c: "a" },
-        ...[0, 1, 2].map((i) => ({ x: 46, y: 41 + i * 46, w: [110, 140, 90][i], h: 12, r: 3, c: "b" })),
+      return [{ x: 30, y: 20, w: 80, h: 30, r: 4, c: "b" }, { x: 30, y: 56, w, h, r: 6, c: "a", o: cl(p * 4) }, { x: 44, y: 31, w: 44, h: 8, r: 2, c: "b" },
+        ...[0, 1, 2, 3].map((i) => ({ x: 46, y: 56 + (18 + i * 26) * k, w: [100, 76, 120, 64][i] * (w / 180), h: 7 * k, r: 2, c: "w", o: cl(p * 2 - 0.4) }))]; } },
+    hover: { g: { i: 0, m: "line" }, draw: ([p]) => { const cx = 212, cy = 96;
+      return [{ x: Lp(cx, 30, p), y: Lp(cy, 82, p), w: Lp(0, 240, p), h: Lp(0, 36, p), r: 4, c: "a" },
+        ...[0, 1, 2].map((i) => ({ x: 46, y: 41 + i * 46, w: [110, 140, 90][i], h: 8, r: 2, c: "b" })),
         { pts: [[cx, cy], [cx, cy + 16], [cx + 4.5, cy + 12], [cx + 11, cy + 12], [cx, cy]], c: "b", w: 1.6, fill: true }]; } },
     press: { g: { i: 0, m: "line" }, draw: ([p]) => { const sc = 1 - 0.05 * p, w = 150 * sc, h = 56 * sc;
-      return [{ x: 150 - w / 2, y: 100 - h / 2, w, h, r: 10, c: "a" }, { x: 150 - 36 * sc, y: 100 - 5 * sc, w: 72 * sc, h: 10 * sc, r: 2, c: "w" }]; } },
-    words: { g: { i: 0, m: "fill" }, draw: ([a, b]) => [{ x: 40, y: 70 - 12 * (1 - a), w: 220, h: 24, r: 4, c: "a", o: cl(a) }, { x: 40, y: 108 - 12 * (1 - b), w: 160, h: 14, r: 3, c: "b", o: cl(b) }] },
-    drawIn: { g: null, draw: (ps) => [{ x: 20, y: 170, w: 260, h: 3, r: 1, c: "b" }, ...ps.map((p, i) => { const h = [70, 110, 90, 130, 100, 150][i] * Math.max(0, p); return { x: 26 + i * 44, y: 170 - h, w: 28, h, r: 3, c: "a" }; })] },
+      return [{ x: 150 - w / 2, y: 100 - h / 2, w, h, r: 6, c: "a" }, { x: 150 - 36 * sc, y: 100 - 5 * sc, w: 72 * sc, h: 7 * sc, r: 2, c: "w" }]; } },
+    words: { g: { i: 0, m: "fill" }, draw: ([a, b]) => [{ x: 40, y: 70 - 12 * (1 - a), w: 220, h: 14, r: 2, c: "a", o: cl(a) }, { x: 40, y: 108 - 12 * (1 - b), w: 160, h: 8, r: 2, c: "b", o: cl(b) }] },
+    drawIn: { g: null, draw: (ps) => [{ x: 20, y: 170, w: 260, h: 3, r: 1, c: "b" }, ...ps.map((p, i) => { const h = [70, 110, 90, 130, 100, 150][i] * Math.max(0, p); return { x: 26 + i * 44, y: 170 - h, w: 28, h, r: 3, bar: true, c: "a" }; })] },
     tooltip: { g: { i: 3, m: "fill" }, draw: ([pop, f]) => { const bx = [70, 150, 230], bh = [70, 110, 88], x = 70 + 80 * f, sc = Math.max(0, pop), w = 76 * sc, h = 36 * sc;
-      return [...bx.map((cx, i) => ({ x: cx - 18, y: 180 - bh[i], w: 36, h: bh[i], r: 3, c: "b" })), { x: x - w / 2, y: 58 - h, w, h, r: 8, c: "a" }]; } },
-    tabs: { g: { i: 3, m: "fill" }, draw: ([p]) => [...[40, 120, 200].map((x) => ({ x, y: 84, w: 60, h: 12, r: 3, c: "b" })), { x: Lp(40, 200, p), y: 108, w: 60, h: 6, r: 2, c: "a" }] },
+      return [...bx.map((cx, i) => ({ x: cx - 18, y: 180 - bh[i], w: 36, h: bh[i], r: 3, bar: true, c: "b" })), { x: x - w / 2, y: 58 - h, w, h, r: 6, c: "a" }]; } },
+    tabs: { g: { i: 3, m: "fill" }, draw: ([p]) => [...[40, 120, 200].map((x) => ({ x, y: 84, w: 60, h: 8, r: 2, c: "b" })), { x: Lp(40, 200, p), y: 108, w: 60, h: 4, r: 1, c: "a" }] },
   };
   const MOTION = [
     ["Morph", [
@@ -652,7 +657,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     gr.style.background = `var(--grain-l), ${F.bg}`; pair.append(gr, dm); c.append(pair, el("b", null, m.t), el("p", null, m.p), el("code", null, m.c));
     const MAIN = m.tracks[m.main || 0], mStart = MAIN[0][0], mEnd = MAIN[MAIN.length - 1][0];
     const tEnd = Math.max(...m.tracks.map((tr) => tr[tr.length - 1][0]));
-    const PAL = { a: F.a, b: F.b, w: "#fefbf9", none: "none" }, gid = "mg" + ++grainN;
+    const PAL = { a: F.a, b: F.b, w: "#fefbf9", s: "#e4dfd5", none: "none" }, gid = "mg" + ++grainN;
     const draw = () => {
       // the curve, on one scale for every move: a column is 100 ms, a row is a quarter of the way
       gr.textContent = ""; const W = gr.clientWidth || 320, H = gr.clientHeight || 240, L = 34, R = W - 14, T = 16, B = H - 34;
@@ -680,19 +685,27 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       svgEl("feTurbulence", { type: "fractalNoise", baseFrequency: 1.1, numOctaves: 2, seed: 7, stitchTiles: "stitch", result: "n" }, fl);
       svgEl("feColorMatrix", { in: "n", type: "matrix", values: "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 -.12", result: "s" }, fl);
       svgEl("feComposite", { in: "s", in2: "SourceGraphic", operator: "in", result: "g" }, fl); const mg = svgEl("feMerge", {}, fl); svgEl("feMergeNode", { in: "SourceGraphic" }, mg); svgEl("feMergeNode", { in: "g" }, mg);
-      const ghostG = svgEl("g", { filter: `url(#${gid})` }, ds), liveG = svgEl("g", { filter: `url(#${gid})` }, ds), overG = svgEl("g", {}, ds), psAt = (t) => m.tracks.map((tr) => valAt(tr, t));
-      const nodes = D.draw(psAt(0)).map((it) => it.pts ? svgEl("polyline", { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1 }, liveG) : svgEl("rect", {}, liveG));
+      const world = svgEl("g", {}, ds), ghostG = svgEl("g", { filter: `url(#${gid})` }, world), liveG = svgEl("g", { filter: `url(#${gid})` }, world), overG = svgEl("g", {}, world), psAt = (t) => m.tracks.map((tr) => valAt(tr, t));
+      const nodes = D.draw(psAt(0)).map((it) => it.pts ? svgEl("polyline", { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1 }, liveG) : svgEl("path", {}, liveG));
       const setMark = (n, it) => { const o = it.o ?? 1;
         if (it.pts) { n.setAttribute("points", it.pts.map((p) => p.join(",")).join(" ")); n.setAttribute("stroke", PAL[it.c]); n.setAttribute("stroke-width", it.w);
           n.setAttribute("fill", it.fill ? PAL[it.c] : "none"); n.setAttribute("stroke-dasharray", it.q == null ? "none" : `${it.q} 1`); n.setAttribute("opacity", o); return; }
-        n.setAttribute("x", it.x); n.setAttribute("y", it.y); n.setAttribute("width", Math.max(0, it.w)); n.setAttribute("height", Math.max(0, it.h)); n.setAttribute("rx", Math.min(it.r, Math.max(0, it.w) / 2, Math.max(0, it.h) / 2));
-        n.setAttribute("fill", PAL[it.c]); n.setAttribute("opacity", o); };
+        let { x: rx, y: ry, w: rw, h: rh, r: rr } = it; const line = it.c === "b" && rh > 10 && rw > 10; // context: drawn, not filled
+        if (rh <= 10 && rw > rh && it.c !== "a") { ry += (rh - 3) / 2; rh = 3; rr = 1.5; } // a line of text is a stroke's weight
+        n.setAttribute("d", rrPath(rx, ry, rw, rh, rr, it.rb ?? (it.bar ? 0 : rr)));
+        n.setAttribute("fill", line ? "none" : PAL[it.c]); n.setAttribute("stroke", line ? PAL.b : "none"); n.setAttribute("stroke-width", line ? 1.4 : 0); n.setAttribute("opacity", o);
+        if (it.bl != null) { if (!n._bl) { const bf = svgEl("filter", { id: `${gid}b${++grainN}`, x: -0.2, y: -0.2, width: 1.4, height: 1.4 }, ds.querySelector("defs")); n._bl = svgEl("feGaussianBlur", { stdDeviation: 0 }, bf); n.setAttribute("filter", `url(#${bf.id})`); }
+          n._bl.setAttribute("stdDeviation", Math.max(0, it.bl)); } };
+      { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+        for (const it of D.draw(psAt(tEnd))) { if ((it.o ?? 1) < 0.05) continue; if (it.pts) it.pts.forEach(([x, y]) => add(x, y)); else if (it.w > 0.5 && it.h > 0.5) { add(it.x, it.y); add(it.x + it.w, it.y + it.h); } }
+        if (x1 > x0) world.setAttribute("transform", `translate(${(150 - (x0 + x1) / 2).toFixed(1)} ${(100 - (y0 + y1) / 2).toFixed(1)})`); }
       let ghosts = [];
       const ghost = (t) => { if (!D.g) return; const its = D.draw(psAt(t)), col = PAL.a;
         for (const i of [].concat(D.g.i)) { const it = its[i], o = it.g ?? it.o ?? 1; if (o < 0.04 || it.w < 0.5 || it.h < 0.5) continue; let e;
-          if (D.g.m === "fill") e = svgEl("rect", { x: it.x, y: it.y, width: it.w, height: it.h, rx: Math.min(it.r, it.w / 2, it.h / 2), fill: col }, ghostG);
-          else if (D.g.m === "line") e = svgEl("rect", { x: it.x, y: it.y, width: it.w, height: it.h, rx: Math.min(it.r, it.w / 2, it.h / 2), fill: "none", stroke: col, "stroke-width": 1.6 }, overG);
-          else if (D.g.m === "y") e = svgEl("line", { x1: 0, x2: 300, y1: it.y + it.h, y2: it.y + it.h, stroke: col, "stroke-width": 1.6 }, ghostG);
+          const d = rrPath(it.x, it.y, it.w, it.h, it.r, it.rb ?? (it.bar ? 0 : it.r));
+          if (D.g.m === "fill") e = svgEl("path", { d, fill: col }, ghostG);
+          else if (D.g.m === "line") e = svgEl("path", { d, fill: "none", stroke: col, "stroke-width": 1.6 }, overG);
+          else if (D.g.m === "y") e = svgEl("line", { x1: -120, x2: 420, y1: it.y + it.h, y2: it.y + it.h, stroke: col, "stroke-width": 1.6 }, ghostG);
           else e = svgEl("line", { x1: it.x, x2: it.x, y1: 0, y2: 200, stroke: col, "stroke-width": 1 }, ghostG);
           ghosts.push({ e, t, o: o * (D.g.m === "fill" ? 0.38 : 0.7) }); } };
       const fadeGhosts = (t) => { ghosts = ghosts.filter((g) => { const a = cl(1 - (t - g.t) / TRAIL); if (a <= 0) { g.e.remove(); return false; } g.e.setAttribute("opacity", g.o * a); return true; }); };
@@ -725,7 +738,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     const C = DS.cover || { mark: "", crew: [] }, f = el("div", "cv");
     const lock = el("div", "cv-lock"), mk = el("span", "cv-mark"); mk.innerHTML = (C.mark || "").replace(/width="24" height="24"/, 'width="100%" height="100%"'); lock.append(mk, el("b", null, "North"));
     const crew = el("div", "cv-crew");
-    C.crew.forEach((a, i) => { const im = el("img"); im.src = a.src; im.alt = ""; im.style.width = `${Math.round(300 * a.aspect)}px`; im.style.animationDelay = `${0.18 + i * 0.06}s`; crew.append(im); });
+    // one scale for everyone (their heights are true to each other), feet on one line
+    C.crew.forEach((a, i) => { const im = el("img"); im.src = a.src; im.alt = ""; im.style.height = `${(a.h * 0.42).toFixed(0)}px`; im.style.animationDelay = `${0.18 + i * 0.06}s`; crew.append(im); });
     f.append(lock, crew); return f;
   }
   const DOC = {

@@ -73,12 +73,13 @@ rank = lambda g: ORDER.index(g) if g in ORDER else len(ORDER)
 comps.sort(key=lambda c: (rank(c["group"]), c["name"].lower()))
 tokens = json.load(open(os.path.join(PROJ, "tokens.json"), encoding="utf-8"))
 index = json.load(open(os.path.join(PROJ, "design-system.json"), encoding="utf-8"))
-# the cover: the North mark and the crew, the same images the product draws its agents from
-crew_js = open(os.path.join(HERE, "..", "..", "source", "src", "crew.js"), encoding="utf-8").read()
-bodies = crew_js[crew_js.index("export const BODIES"):]
-bodies = bodies[:bodies.index("};")]
-aspect = json.loads(re.search(r"BODY_ASPECT = (\{[^}]*\})", crew_js).group(1))
-crew = [{"id": k, "src": v, "aspect": aspect.get(k, 0.45)} for k, v in re.findall(r'(\w+): "(data:image/[^"]+)"', bodies)]
+# the cover: the North mark and the crew, the agents as they stand on the Agents page (each team lead, cut out of its team's art)
+import subprocess
+leads_js = ("import { TEAM_CUT } from './team-art.js';"
+            "const order = ['riley', 'calvin', 'marco', 'penny', 'dean', 'orin', 'fia'];"
+            "console.log(JSON.stringify(order.map((k) => { const f = TEAM_CUT[k].figs.find((x) => x.k === 'lead'); return { id: k, src: f.src, w: f.w, h: f.h }; })));")
+crew = json.loads(subprocess.run(["node", "--input-type=module", "-e", leads_js], cwd=os.path.join(HERE, "..", "..", "source", "src"),
+                                 capture_output=True, text=True, check=True).stdout)
 cover = {"mark": open(os.path.join(HERE, "..", "..", "source", "src", "marks", "north.svg"), encoding="utf-8").read(), "crew": crew}
 data = {"cover": cover, "title": index.get("title", "North"), "changed": (index.get("lastChange") or {}).get("at", ""),
         "readme": open(os.path.join(PROJ, "README.md"), encoding="utf-8").read(), "comps": comps, "tokens": tokens}
