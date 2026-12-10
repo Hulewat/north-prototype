@@ -18,6 +18,8 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
     const extra = [...document.querySelectorAll('body > .tip, body > [class*="cv-tip"], body > .chart-tip, .cv-tip')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && !t.contains(e); }).map((e) => { const r = e.getBoundingClientRect(); const c = e.cloneNode(true); c.style.position = 'absolute'; c.style.left = (r.left - rect.left) + 'px'; c.style.top = (r.top - rect.top) + 'px'; c.style.right = 'auto'; c.style.bottom = 'auto'; c.style.transform = 'none'; c.style.translate = 'none'; return c.outerHTML; });
     clone.style.position = 'relative'; clone.style.left = 'auto'; clone.style.top = 'auto'; clone.style.right = 'auto'; clone.style.bottom = 'auto'; const W = Math.min(rect.width, 1120); clone.style.width = W + 'px'; if (rect.width > 1120) clone.style.overflow = 'hidden'; clone.style.height = rect.height + 'px'; clone.style.margin = '0'; clone.style.flex = 'none'; clone.style.transform = 'none'; clone.style.translate = 'none';
     if (extra.length) clone.insertAdjacentHTML('beforeend', extra.join(''));
+    // first-run tips are onboarding, not the component: never in a capture
+    clone.querySelectorAll('.ob-tip').forEach((x) => x.remove()); clone.querySelectorAll('.is-hint').forEach((x) => x.classList.remove('is-hint'));
     let html = clone.outerHTML;
     for (let i = chain.length - 1; i >= 0; i--) { const c = chain[i]; const tag = /^(ul|ol|li|table|tbody|tr|td|thead|th|dl)$/.test(c.tag) ? c.tag : 'div'; html = `<${tag} class="${c.cls.replace(/"/g, '')}" data-w>${html}</${tag}>`; }
     return { html, w: Math.round(W), h: Math.round(rect.height) };
@@ -45,6 +47,7 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await add('Chat', 'AskBar', 'Your Day', '.home-ask', 0, [['With suggestions']]);
   await go('dashboard');
   await add('Cards', 'CampaignBoard', 'Dashboard', '.cb', 0, [['Rest'], ['Hover', () => hoverIn('.cb', 0, 0.4, 0.5)]]);
+  await add('Data', 'MetricTile', 'Dashboard', '.top.is-lead:not(.is-goals) > .mtile', 0, [['Rest'], ['Hover', () => hoverIn('.top.is-lead:not(.is-goals) > .mtile', 0, 0.6, 0.6)]]);
   await scrollTo('.top.is-goals');
   await add('Cards', 'GoalTiles', 'Dashboard', '.top.is-goals', 0, [['Rest'], ['Hover', () => hoverIn('.top.is-goals .kslot', 0, 0.5, 0.4)]]);
   await go('work');
@@ -53,7 +56,7 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await go('agents');
   await add('Cards', 'AgentCard', 'Agents', '.agt-card2', 0, [['Rest']]);
   await go('company-health'); await scrollTo('.talk');
-  await add('Lists', 'Conversations', 'Company Health', '.talk', 0, [['Rest'], ['Hover', () => hoverIn('.talk-item', 0, 0.4, 0.5)]]);
+  await add('Lists', 'AttentionRows', 'Company Health', '.talk', 0, [['Rest'], ['Hover', () => hoverIn('.talk-item', 0, 0.4, 0.5)]]);
   await go('dept-sales');
   await scrollTo('.tm-blk');
   await add('Cards', 'DeckCard', 'Sales', '.tm-blk', 0, [['Rest'], ['Hover', () => hoverIn('.tm-blk', 0, 0.3, 0.3)]]);
@@ -84,6 +87,7 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await add('Chat', 'UserMessage', 'Ask North', '.ch-msg.ch-user', 0, [['Rest']]);
   await p.waitForTimeout(8500);
   await add('Chat', 'Thread', 'Ask North', '.chat-shell', 0, [['Answered']]);
+  await add('Chat', 'ChatAnswer', 'Ask North', '.ch-msg.ch-north-msg', 0, [['Answered']]);
   await add('Chat', 'AnswerActions', 'Ask North', '.ch-acts', 0, [['Rest'], ['Hover', () => hoverIn('.ch-acts button', 1, 0.5, 0.5)]]);
   // a person's conversation
   const dm = p.locator('.sl-r', { hasText: 'Jordan, Calvin' }); if (await dm.count()) { await dm.first().click(); await p.waitForTimeout(2500); await add('Chat', 'PeopleThread', 'Ask North', '.chat-shell', 0, [['Direct message']]); }

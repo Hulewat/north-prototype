@@ -400,7 +400,7 @@ export function AgentMsg({ m, M, acts, after, extra, onDecide, onShare, onNext }
             <i className="ag-ripple" />
           </motion.span>
           <motion.b initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ ...Tm, delay: 0.08 }}>{a.n}</motion.b>
-          <motion.small initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ ...Tm, delay: 0.14 }}>{m.update ? "Update" : a.role}</motion.small>
+          {m.update && <motion.small initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ ...Tm, delay: 0.14 }}>Update</motion.small>}{/* no role beside the name: the face and name say who it is */}
         </span>
         <AnimatePresence mode="popLayout" initial={false}>
           {m.typing

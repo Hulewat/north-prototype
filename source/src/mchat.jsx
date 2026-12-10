@@ -8,6 +8,7 @@ import { readMeeting, readTask, readAct, MeetCard, SendCard, getThis, titleOf, a
 import { dropTask } from "./booked.js";
 import { dayAgenda, NOW_MIN } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { SERIES } from "./lib.js";
 import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
 import { Editable } from "./medit.jsx";
@@ -316,7 +317,8 @@ function Ticks({ c, onAsk, full }) {
   const [act, setAct] = useState(null), p = usePlay();
   const s = useScrub(N, (e, r) => clamp(Math.round((((e.clientX - r.left) / r.width) * W - tw / 2) / pitch), 0, N - 1));
   useEffect(() => { if (s.reading != null) { const k = rowOf(s.reading); if (k >= 0) setAct(k); } }, [s.reading]);
-  const colors = (ri) => { const [a, b] = span[ri]; return Array.from({ length: 10 }, (_, j) => tickColor((a + ((b - a - 1) * j) / 9) / (N - 1))); };
+  const partCol = (ri) => SERIES[Math.max(0, Math.min(SERIES.length - 1, ri))]; // solid navy steps, as desktop
+  const colors = (ri) => Array(10).fill(partCol(ri));
   return (
     <div className="nmc-plotwrap">
       <Big c={c} full={full} />
@@ -324,7 +326,7 @@ function Ticks({ c, onAsk, full }) {
         <svg width="100%" height="64" viewBox={`0 0 ${W} 64`} preserveAspectRatio="none" aria-label={c.title} style={{ overflow: "visible" }}>
           {Array.from({ length: N }, (_, i) => { const lit = i < on, mine = rowOf(i) === act;
             const g = lit ? st(p, i, N, 0.7) : 1;
-            return <rect key={i} x={i * pitch} y={64 - 64 * g} width={tw} height={64 * g} rx="1" fill={lit ? tickColor(i / (N - 1)) : "#fefbf9"} stroke={lit ? "none" : "#e8e8e8"} opacity={act == null || mine ? 1 : 0.32}
+            return <rect key={i} x={i * pitch} y={64 - 64 * g} width={tw} height={64 * g} rx="1" fill={lit ? partCol(rowOf(i)) : "#fefbf9"} stroke={lit ? "none" : "#e8e8e8"} opacity={act == null || mine ? 1 : 0.32}
               className={`nmc-grow${lit && mine && s.reading != null ? " is-up" : ""}`} style={{ "--d": s.reading != null ? Math.abs(i - s.reading) : 0 }} />; })}
         </svg>
       </div>
@@ -743,7 +745,7 @@ function Answered({ m }) {
 }
 // the tiny draft of the chart, as it's drawn (304:1626): the days so far in the chart's own colours, the rest still to come
 const Thumb = () => <span className="nmc-thumb" aria-hidden="true"><svg width="26" height="16" viewBox="0 0 26 16">{Array.from({ length: 46 }, (_, i) => { const x = i * 0.566, h = i < 30 ? [9.2, 10.3, 11.1, 8.6, 9.4, 10.4, 11.5, 10.7, 10.8, 11.4, 11, 12.4, 11.2, 12.2, 12.1, 11.8, 12.6, 11.7, 13.4, 13.5, 13.2, 11.8, 11.3, 11.2, 7.6, 6.2, 3.9, 4.4, 4.9, 4.7][i] : 1.1;
-  return <rect key={i} x={x} y={15.2 - h} width="0.8" height={h} fill={i < 30 ? "url(#nmc-th-g)" : "#e8e8e8"} />; })}<defs><linearGradient id="nmc-th-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3b2a86" /><stop offset=".45" stopColor="#7a5cd0" /><stop offset="1" stopColor="#d3c8f3" /></linearGradient></defs></svg></span>;
+  return <rect key={i} x={x} y={15.2 - h} width="0.8" height={h} fill={i < 30 ? "#6d4fc2" : "#e8e8e8"} />; })}</svg></span>; // solid purple, as the trend chart itself
 // one line while North builds (304:1592): the working dots, what it's building, the time running; open it for the steps,
 // each landing as it happens, the one it's on in navy. Tap a step to tell North what to change about it
 function BuildLine({ m, onStep }) {

@@ -1007,7 +1007,7 @@ function TrendCard({ c, p, onAct, onExpand, full, rich, loading }) {
 
 // ticks · progress: the board's tick chart, not a lookalike — 55 ticks, 9 wide on a 13.22 pitch, 96 tall in a 723 frame
 // (visuals.jsx BookedTicks), rx 1, grain on every lit tick, paper + 0.5 line for the empty ones. It scales with the card.
-// Lit ticks carry one coral → purple → teal run; each row below owns its stretch of that run.
+// Lit ticks: each row below owns its stretch, drawn in its own solid step of the navy family (no ramps).
 // Hover works like the sidebar: the highlight starts at the tick under the cursor and spreads out to the ends of
 // that stretch, each tick growing up from the baseline as it's reached; everything else falls back.
 const TK = { W: 723, N: 55, tw: 9, th: 96 }; TK.pitch = (TK.W - TK.tw) / (TK.N - 1);
@@ -1018,7 +1018,8 @@ function TicksPlot({ c, p, mini = false, lead = null }) {
   const tot = c.rows.reduce((a, r) => a + r[1], 0);
   let acc = 0; const span = c.rows.map(([, f]) => { const a = Math.round((acc / tot) * on); acc += f; return [a, Math.round((acc / tot) * on)]; });
   const rowOf = (i) => span.findIndex(([a, b]) => i >= a && i < b);
-  const colors = (r) => { const [a, b] = span[r]; return Array.from({ length: 14 }, (_, i) => tickColor((a + ((b - a - 1) * i) / 13) / (N - 1))); };
+  const partCol = (r) => SERIES[Math.max(0, Math.min(SERIES.length - 1, r))]; // each part one solid step of the navy family, never a ramp
+  const colors = (r) => Array(14).fill(partCol(r));
   const tickAt = (e) => { const r = e.currentTarget.getBoundingClientRect(); return clamp(Math.round((((e.clientX - r.left) / r.width) * VW - tw / 2) / pitch), 0, N - 1); };
   const fromRow = (r) => { if (r != null) setOrg(span[r][0]); setHov(r); };
   const ticks = (
@@ -1032,7 +1033,7 @@ function TicksPlot({ c, p, mini = false, lead = null }) {
           return (
             <g key={i}>
               {f < 1 && <rect x={x + 0.25} y="0.25" width={tw - 0.5} height={th - 0.5} rx="1" fill={C.paper} stroke={C.line} strokeWidth="0.5" vectorEffect="non-scaling-stroke" />}
-              {f > 0 ? <rect className={cls} style={d} x={x} y={th - th * g} width={tw} height={th * g} rx="1" fill={tickColor(i / (N - 1))} filter="url(#grain)" />
+              {f > 0 ? <rect className={cls} style={d} x={x} y={th - th * g} width={tw} height={th * g} rx="1" fill={partCol(r)} filter="url(#grain)" />
                 : <rect className={cls} style={d} x={x + 0.25} y="0.25" width={tw - 0.5} height={th - 0.5} rx="1" fill="none" />}
             </g>
           );

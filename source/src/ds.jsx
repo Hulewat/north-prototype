@@ -78,13 +78,15 @@ export const TYPES = {
   Area: [["A running total against pace", () => <Viz V={LogosArea} />]],
 };
 
+// a card shows its first chart; the rest wait behind "Show more" (navy text), so no card runs long
 function Preview({ type }) {
-  return <MotionCtx.Provider value={MCTX}><div className="dsx">{TYPES[type].map(([label, F], i) => (
-    <figure key={i} className="dsx-f"><figcaption>{label}</figcaption>{F()}</figure>
-  ))}</div></MotionCtx.Provider>;
+  const all = TYPES[type], [open, setOpen] = useState(false), shown = open ? all : all.slice(0, 1), more = all.length - 1;
+  return <MotionCtx.Provider value={MCTX}><div className="dsx">{shown.map(([label, F], i) => (
+    <figure key={label} className="dsx-f"><figcaption>{label}</figcaption>{F()}</figure>
+  ))}{more > 0 && <button type="button" className="dsx-more" onClick={() => setOpen((o) => !o)}>{open ? "Show less" : `Show ${more} more`}</button>}</div></MotionCtx.Provider>;
 }
 
-const CSS = `.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}`;
+const CSS = `.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
 function boot() { if (ready) return; ready = true; document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 window.North = {

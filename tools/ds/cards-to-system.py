@@ -14,7 +14,9 @@ DOC={
  'WorkInProgress':('Cards','Work in progress','The Work page\'s running list: a thumbnail, what it is, who asked and where it is.'),
  'WorkRows':('Lists','Work rows','Suggested work as rows: thumbnail, title, kind, what it is about, when, and who has it.'),
  'AgentCard':('Cards','An agent','An agent\'s face, name and what it does.'),
- 'Conversations':('Lists','Conversations about a page','The threads tied to what you are looking at, newest first.'),
+ 'AttentionRows':('Lists','What to pay attention to','Company Health\'s rows: each metric off its pace, with its bar, the pace mark in salmon, and the gap in plain words; the row opens the metric.'),
+ 'MetricTile':('Data','A key metric, at rest','A key metric at a glance: what it is called, where it is, how it is trending, whether it is on pace.'),
+ 'ChatAnswer':('Chat','An answer with its chart','North\'s answer in the chat: a sentence or two, the chart it is about, and its row of moves.'),
  'DeckCard':('Cards','The team\'s deck','The deck everyone works from, with when it last changed.'),
  'FileTiles':('Cards','Files as tiles','A file is a thumbnail and its name; its action, when it has one, is part of the same card.'),
  'DeckCover':('Cards','A deck cover','A deck at a glance before you open it.'),
@@ -42,10 +44,36 @@ for it in d['items']:
   if not it['states']: continue
   m=merged.setdefault(it['name'],{'where':it['where'],'states':[]}); m['states']+=it['states']
 written=[]
+# a hover that captured nothing new is not a state: drop any state whose markup matches one already shown
+norm=lambda h: re.sub(r'\sdata-hov="[^"]*"','',h)
+# hovers that look the same as rest once captured (their change lives in motion the capture can't hold): not shown
+SAME={('GoalTiles','Hover'),('InProgress','Hover a row'),('WorkInProgress','Hover'),('ConversationList','Hover'),('RoutineOffer','Hover')}
+for n0,m in merged.items():
+  m['states']=[st for st in m['states'] if (n0,st['label']) not in SAME]
+for m in merged.values():
+  seen=set(); keep=[]
+  for st in m['states']:
+    k=norm(st['html'])
+    if k in seen: continue
+    seen.add(k); keep.append(st)
+  m['states']=keep
+# long cards show their first state, then "Show more" (navy text) for the rest; one very tall state is cut at CLIP with the same move
+CLIP=640
+MORE='''<style>.ds-clip{position:relative;max-height:var(--clip);overflow:hidden}.ds-clip.is-open{max-height:none}.ds-clip:not(.is-open)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:72px;background:linear-gradient(rgba(254,251,249,0),var(--paper,#fefbf9));pointer-events:none}
+.ds-more-b{display:block;margin:10px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font-sans,var(--font));color:var(--navy);cursor:pointer}</style>
+<script>document.addEventListener('click',function(e){var b=e.target.closest('.ds-more-b');if(!b)return;var c=document.querySelector('.ds-clip');var o=c.classList.toggle('is-open');b.textContent=o?'Show less':b.dataset.more;});</script>'''
 for n,m in merged.items():
   grp,sub,desc=DOC[n]
   blocks=''.join(f'<div class="ds-blk"><p class="ds-cap"><b>{H.escape(s["label"])}</b> · {H.escape(m["where"])}</p>{s["html"]}</div>' for s in m['states'])
-  height=sum(s['h'] for s in m['states'])+len(m['states'])*56+60
+  full=sum(s['h'] for s in m['states'])+len(m['states'])*56+60
+  first=m['states'][0]['h']+56+40
+  if full>CLIP+120:
+    cut=min(first,CLIP); more=len(m['states'])-1
+    label=f'Show {more} more' if more and first<=CLIP else 'Show more'
+    blocks=MORE+f'<div class="ds-clip" style="--clip:{cut}px">{blocks}</div><button type="button" class="ds-more-b" data-more="{label}">{label}</button>'
+    height=cut+40
+  else:
+    height=full
   width=1168  # wider than the app's 960px phone breakpoint, or the cards render in their phone layout
   out=f'<!-- @dsCard group="{grp}" height={height} width={width} subtitle="{H.escape(sub)}" -->\n'+head+'<body>\n'+G+blocks+'\n</body>\n</html>\n'
   os.makedirs(P+n,exist_ok=True); open(P+n+'/preview.html','w').write(out)

@@ -157,7 +157,7 @@ export function BookedTicks({ p }) {
               if (k <= nA) {
                 const f = stag(fillP, i, nA, spread * 0.6);
                 const hh = kh * f;
-                const col = mixHex(C.purple, C.pace, i / (nP - 1)); // purple → full salmon at pace
+                const col = C.purple; // booked is one solid colour (no ramp); salmon is only pace's own tick
                 return (
                   <g key={i}>
                     <rect x={x + 0.25} y={ky + 0.25} width={tw - 0.5} height={kh - 0.5} rx={1} fill={C.paper} stroke={C.line} strokeWidth={0.5} opacity={tIn} />
@@ -533,7 +533,7 @@ export function TtvLollipop({ p }) {
       {(h) => (
         <>
           <defs>
-            <linearGradient id="ttv-band" x1="0" x2="1"><stop offset="0" stopColor={C.target} /><stop offset="1" stopColor={C.purple} /></linearGradient>
+            <linearGradient id="ttv-band" x1="0" x2="1"><stop offset="0" stopColor={C.purple} /><stop offset="1" stopColor={C.purple} /></linearGradient>{/* the gap is solid: no gradients in charts */}
           </defs>
           <g opacity={numP} transform={`translate(0 ${-6 * (1 - E(numP))})`}>
             <text x={0} y={34} fontSize={40} letterSpacing="-0.03em" fill={C.purple}>Current: 20.9d</text>

@@ -545,7 +545,7 @@ function Moving({ going, onOpen, onClear, fresh = {} }) {
     </div>; };
   return (
     <section className="fd-mv" aria-label="In progress">
-      <h3 className="fd-mv-h">In progress<em>{run0.length} moving{done.length ? ` \u00b7 ${done.length} done` : ""}</em></h3>
+      <h3 className="fd-mv-h">In progress<em>{`\u00b7 ${run0.length} moving`}{done.length ? ` \u00b7 ${done.length} done` : ""}</em></h3>
       {/* one list: what's moving, then what just landed (a check and its result), until you open it or clear it */}
       {run.map(R)}
       {hid > 0 && <button type="button" className="fd-mv-more" onClick={() => setAll(true)}>{hid} more moving</button>}
@@ -1038,7 +1038,7 @@ function LogosStory({ M, tight }) {
 // (the same way the opened chart's pace lens draws it), and the chart says so.
 const P92 = 92;
 function Score({ onAsk }) {
-  const st = status(P92), col = ST_C[st] || C.mute;
+  const col = C.navy; // the number's own line is navy: green would say "good" while it sits behind pace
   const box = useRef(null), [w, setW] = useState(1100);
   useLayoutEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width))); ro.observe(el); setW(el.clientWidth); return () => ro.disconnect(); }, []);
   const p = useReplay("fd-score", { type: "easing", duration: 1.1, ease: [0, 0, 1, 1] }, { delay: 0.2 });

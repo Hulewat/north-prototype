@@ -135,7 +135,7 @@ export function ScoreRing({ score, p = 1, size = 176, n = 150, track = "#dfe6ed"
   const c = size / 2, ro = c, ri = c * 0.82, lit = Math.round(n * (score / 100) * clamp(p, 0, 1));
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`Score ${score}`} className="ch-sr">
-      <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={size} y2={size}><stop offset="0" stopColor={SCORE_G[0]} /><stop offset="1" stopColor={SCORE_G[1]} /></linearGradient></defs>
+      <defs><linearGradient id={id} gradientUnits="userSpaceOnUse" x1="0" y1="0" x2={size} y2={size}><stop offset="0" stopColor={SCORE_G[1]} /><stop offset="1" stopColor={SCORE_G[1]} /></linearGradient></defs>
       {Array.from({ length: n }, (_, i) => { const a = -Math.PI / 2 + (i / n) * 2 * Math.PI, x = Math.cos(a), y = Math.sin(a);
         return <line key={i} x1={c + ri * x} y1={c + ri * y} x2={c + ro * x} y2={c + ro * y} stroke={i < lit ? `url(#${id})` : track} strokeWidth={1.5} />; })}
       <text x={c} y={c} textAnchor="middle" dominantBaseline="central" fill={`url(#${id})`} className="ch-sr-n">{score}</text>
@@ -455,7 +455,7 @@ function Opened({ t, r, ci, M, onLeave, onPick }) { // r = lane (row), ci = metr
       </motion.div>
       <motion.button className="ho-foot" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={inT(M.health.tileDelay + M.health.tileStagger * 2)} aria-label={`Open ${n}`}>
         <span>{foot}</span>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.3 4.5 9.8 8l-3.5 3.5" fill="none" stroke={h.ink} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8.8 4.3 12.5 8l-3.7 3.7" fill="none" stroke={h.ink} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </motion.button>
     </motion.div>
   );
@@ -757,10 +757,10 @@ export function TalkRow({ t, g = 1, hov, onEnter, onClick, at, M, synced }) {
       <span className="talk-bar" aria-hidden="true">
         <i className="grain" style={{ width: `${Math.min(1, p / 100) * 100 * g}%`, background: SC[st] }} />
         {[25, 50, 75].map((x) => <u key={x} style={{ left: `${x}%` }} />)}
-        {mark && <em style={{ left: `${mark * 100}%`, background: SC[st], transform: `translateX(-50%) scale(${win(g, 0.85, 1)})` }} />}
+        {mark && <em style={{ left: `${mark * 100}%`, background: C.coral, transform: `translateX(-50%) scale(${win(g, 0.85, 1)})` }} />}
       </span>
-      <span className="talk-r"><b style={{ color: TXT[st] }}>{t.gap}</b><small>{t.ctx}</small></span>
-      <span className="talk-go"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6.3 4.5 9.8 8l-3.5 3.5" fill="none" stroke={C.navy} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
+      <span className="talk-r"><b style={{ color: st === "on" ? C.navy : OFF }}>{t.gap}</b>{/* short of pace says it in one colour */}<small>{t.ctx}</small></span>
+      <span className="talk-go"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8.8 4.3 12.5 8l-3.7 3.7" fill="none" stroke={C.navy} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
     </button>
   );
 }

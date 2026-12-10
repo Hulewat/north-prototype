@@ -805,7 +805,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .cc-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .cc-legend li { display: flex; align-items: center; gap: 6px; font-size: 15px; line-height: 18px; color: var(--navy); cursor: pointer; transition: opacity .18s; }
 .cc-legend li.is-dim { opacity: .4; }
-.cc-legend i { width: 16px; height: 16px; border-radius: 50%; flex: none; margin-right: 1px; }
+.cc-legend i { width: 16px; height: 16px; border-radius: 3px; flex: none; margin-right: 1px; } /* keys are squares */
 .cc-legend b { font-weight: 600; }
 .cc-legend u { width: 0.5px; height: 18px; background: #e8e8e8; }
 /* the tray sits under the chart: hairline, then four stacked inner shadows (Figma Action frame) */
@@ -2552,8 +2552,9 @@ button.gc-go:disabled { opacity: .35; }
 .fd-nc-f span:last-child { color: var(--mute); }
 .fd-grow .mt-clip { box-shadow: inset 0 0 0 1.09px var(--well); } /* an item opened from the card keeps the card's rim */
 .fd-mv { margin-top: 36px; padding: 0 15.1px; } /* the card's rim + inner padding, so faces and titles line up with the rows above */
-.fd-mv-h { margin-left: -15.1px !important; display: flex; align-items: baseline; gap: 10px; margin: 0 0 6px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
-.fd-mv-h em, .fd-mv-d { font-style: normal; font-size: 13px; font-weight: 400; color: var(--mute); }
+.fd-mv-h { margin-left: -15.1px !important; display: flex; align-items: baseline; gap: 5px; margin: 0 0 6px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.fd-mv-d { font-style: normal; font-size: 13px; font-weight: 400; color: var(--mute); }
+.fd-mv-h em { font-style: normal; font: inherit; color: inherit; } /* the count is the heading: same size, weight and colour */
 .fd-mv-d { margin: 18px 0 4px -15.1px; }
 .fd-mv-r { position: relative; display: grid; grid-template-columns: var(--face-col, 52px) minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 44px; padding: 6px 8px; border-radius: 8px; cursor: pointer; outline: none; }
 .fd-mv-f { display: inline-flex; align-items: center; }
@@ -4489,7 +4490,6 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .dh-here { display: flex; align-items: center; gap: 10px; margin-top: -8px; font-size: 14px; line-height: 20px; color: var(--ink); }
 .dh-faces { display: inline-flex; flex: none; } .dh-faces > * + * { margin-left: -6px; }
 .dh-ph { display: inline-block; flex: none; border-radius: 50%; background-size: cover; background-position: center; background-color: #e8e8e8; }
-.dh-sec { display: flex; align-items: baseline; gap: 8px; margin: 0 0 14px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--navy); }
 .dh-sec em { font-style: normal; font-size: 14px; font-weight: 500; color: var(--mute); font-variant-numeric: tabular-nums; }
 /* a tile: North's chart material (the well frame, the paper body), no shadow, no outline */
 .dh-fi { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--bubble, #ededed); color: var(--navy); }
@@ -4516,7 +4516,6 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .dhp .top.is-dept { margin-top: 56px; } /* band ends 16px under the header; the tiles start 40px under the band, the gap every page uses */
 .dhp-nonum { margin: 56px 0 0; }
 .dh { display: flex; flex-direction: column; gap: 44px; margin: 48px 0 56px; }
-.dh-sec { display: flex; align-items: baseline; gap: 8px; margin: 0 0 8px; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--navy); }
 .dh-row { width: 100%; border: 0; border-bottom: 0.5px solid var(--line); background: none; font: inherit; text-align: left; grid-template-columns: var(--face-col) minmax(0, 1fr); }
 .dh .fd-rows > .dh-row:last-child { border-bottom: 0; }
 .dh-fi { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; background: var(--bubble, #ededed); color: var(--navy); }
@@ -4568,7 +4567,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .dh-here { font-size: 13px; line-height: 18px; gap: 8px; }
 .dhp-st { font-size: 13px; line-height: 18px; }
 .dh { gap: 64px; margin-top: 64px; }
-.dh-sec { margin: 0 0 6px; font-size: 15px; line-height: 22px; font-weight: 500; }
+.dh-sec { display: flex; align-items: baseline; gap: 8px; margin: 0 0 6px; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--navy); } /* the one section heading style */
 .dh-sec em { font-size: 13px; font-weight: 400; }
 .dh-row { grid-template-columns: var(--face-col) minmax(0, 1fr); } /* same face column as Home's rows */
 .dh-fi { width: 28px; height: 28px; border-radius: 8px; }
@@ -5462,8 +5461,8 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .nc-h b { font-weight: 500; color: var(--navy); }
 .nc-l { margin: 14px 16px 2px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--mute); }
 .fd-due { font-weight: 500; color: var(--navy); }
-.fd-act.is-let { box-shadow: inset 0 0 0 1px rgba(9,132,134,.45) !important; color: #076a6c; }
-.fd-act.is-let:hover { background: rgba(9,132,134,.1) !important; }
+.fd-act.is-let { box-shadow: inset 0 0 0 1px rgba(109,79,194,.45) !important; color: var(--purple); } /* an agent takes it: the agents' colour */
+.fd-act.is-let:hover { background: rgba(109,79,194,.1) !important; }
 .nc-tk { display: inline-flex; gap: 3px; align-items: center; }
 .nc-tk i { width: 3px; height: 12px; border-radius: 1px; background: var(--navy); }
 .nc-tk i.is-take { background: var(--teal, #098486); }
@@ -5513,16 +5512,16 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .fd-let { display: inline-flex; align-items: center; gap: 10px; }
 .fd-let-f { display: inline-flex; opacity: 0; transform: translateX(6px); transition: opacity .25s, transform .35s cubic-bezier(.22,1,.36,1); }
 .fd-row:hover .fd-let-f { opacity: 1; transform: none; }
-.fd-row > .fd-take, .fd-take { position: absolute; inset: 0; z-index: 0; border-radius: 8px; background: linear-gradient(90deg, rgba(9,132,134,.04), rgba(9,132,134,.12)); transform: scaleX(0); transform-origin: right center; opacity: 0; pointer-events: none; }
+.fd-row > .fd-take, .fd-take { position: absolute; inset: 0; z-index: 0; border-radius: 8px; background: linear-gradient(90deg, rgba(109,79,194,.04), rgba(109,79,194,.12)); transform: scaleX(0); transform-origin: right center; opacity: 0; pointer-events: none; }
 .fd-take.is-on { opacity: 1; transform: scaleX(1); transition: transform .52s cubic-bezier(.32,.72,0,1), opacity .2s; }
 .fd-row > .fd-take ~ * { position: relative; z-index: 1; }
-.fd-took { display: inline-flex; align-items: center; gap: 5px; color: #076a6c; font-weight: 500; }
+.fd-took { display: inline-flex; align-items: center; gap: 5px; color: var(--purple); font-weight: 500; }
 .fd-ghost { border-radius: 8px; background: var(--paper); overflow: hidden; display: grid; align-items: center; }
 .fd-ghost .fd-take { opacity: 1; transform: none; }
 .fd-ghost .fd-let { display: none; }
 /* landed in In progress: a soft teal wash that fades, so you can see where it went */
 .fd-mv-r.is-fresh { animation: mvFresh 2.6s cubic-bezier(.22,1,.36,1) both; }
-@keyframes mvFresh { 0%, 35% { background: rgba(9,132,134,.10); } 100% { background: transparent; } }
+@keyframes mvFresh { 0%, 35% { background: rgba(109,79,194,.10); } 100% { background: transparent; } }
 
 /* a routine opened on Agents: the same opened-item box as Home, fixed over the page's card */
 .fd-open.rt-sheet { position: fixed; z-index: 60; }
@@ -5850,15 +5849,15 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more), html :is
 .nd-h p { margin: 0; font-size: 15px; line-height: 22px; color: var(--ink); }
 .nd-h b { font-weight: 500; color: var(--navy); }
 .nd-l { margin: 18px 20px 2px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--mute); }
-.nd-a .rt-b.is-let { box-shadow: inset 0 0 0 1px rgba(9,132,134,.45); color: #076a6c; }
-.rt-b.is-let > .hv-fill { background: rgba(9,132,134,.1); } /* an agent-take button grows its own teal from the cursor */
+.nd-a .rt-b.is-let { box-shadow: inset 0 0 0 1px rgba(109,79,194,.45); color: var(--purple); }
+.rt-b.is-let > .hv-fill { background: rgba(109,79,194,.1); } /* an agent-take button grows its own purple from the cursor */
 .nd-foot { margin-top: 10px; padding: 0 20px; gap: 12px; align-items: center; font-size: 13px; line-height: 18px; }
 .nd-tk { display: inline-flex; gap: 3px; align-items: center; } .nd-tk i { width: 3px; height: 12px; border-radius: 1px; background: var(--navy); } .nd-tk i.is-take { background: #098486; }
 .nd-sum { color: var(--ink); }
 /* the rest, in one line under the top three: more of hers, and what an agent can take (with the one button that hands them over) */
 .nd-rest { display: flex; align-items: center; gap: 10px; min-height: 30px; padding: 4px 52px 0 20px; }
 .nd-rest .nd-more { margin: 0; padding: 0; }
-.nd-rest .nd-more.is-take { color: #076a6c; }
+.nd-rest .nd-more.is-take { color: var(--purple); }
 .nd-dot { color: var(--mute); }
 .nd-rest .fd-act { margin-left: auto; }
 .nd-rest .nd-more { white-space: nowrap; }
@@ -5898,7 +5897,7 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more), html :is
 .nd-strip .nd-tk i.is-bad { background: var(--alert); }
 @keyframes ndPulse { 50% { background: #098486; } }
 .nd-seg.is-fresh { animation: ndFresh 1.6s cubic-bezier(.22,1,.36,1); }
-@keyframes ndFresh { 0%, 30% { background: rgba(9,132,134,.12); color: #076a6c; } 100% { background: transparent; } }
+@keyframes ndFresh { 0%, 30% { background: rgba(109,79,194,.12); color: var(--purple); } 100% { background: transparent; } }
 .nd-strip-r { margin-left: auto; display: inline-flex; align-items: center; }
 .nd-strip-r .nd-aside button { margin-left: 8px; }
 .nd-panel { overflow: visible; }
@@ -7192,7 +7191,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-ring svg { display: block; }
 .nmc-key { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .nmc-key button { height: 28px; display: flex; white-space: nowrap; align-items: center; padding: 0; border: 0; background: none; font: inherit; color: var(--navy); cursor: pointer; transition: opacity .2s; }
-.nmc-key i { width: 10px; height: 10px; border-radius: 50%; margin-right: 7px; }
+.nmc-key i { width: 10px; height: 10px; border-radius: 2px; margin-right: 7px; } /* keys are squares */
 .nmc-key b { font-size: 14px; line-height: 20px; font-weight: 600; }
 .nmc-key u { width: 1px; height: 13px; margin: 0 6px; background: #d3d3d3; }
 .nmc-key span { font-size: 14px; line-height: 20px; }
@@ -9054,11 +9053,11 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .mg-mini-g { display: grid; grid-template-columns: repeat(7, 1fr); }
 .mg-mini-dw { height: 28px; display: grid; place-items: center; font-size: 12px; font-weight: 500; color: #7f7f7f; }
 .mg-mini-days { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 2px; }
-.mg-mini-d { position: relative; height: 32px; display: grid; place-items: center; font-size: 13px; font-weight: 500; color: #292929; font-variant-numeric: tabular-nums; border-radius: 4px; transition: background-color .15s, color .15s; }
+.mg-mini-d { position: relative; height: 32px; display: grid; place-items: center; font-size: 13px; font-weight: 500; color: var(--navy); font-variant-numeric: tabular-nums; border-radius: 4px; transition: background-color .15s, color .15s; }
 .mg-mini-d::before { content: ""; position: absolute; width: 30px; height: 30px; border-radius: 50%; z-index: -1; transition: background-color .2s; }
 .mg-mini-d { isolation: isolate; }
 .mg-mini-d:hover:not(:disabled)::before { background: rgba(9,53,85,.06); }
-.mg-mini-d.is-out { color: #a9a9a9; }
+.mg-mini-d.is-out { color: var(--mute); } /* the other month: quiet, still one of the three text colours */
 .mg-mini-d:disabled { color: #d3d3d3; cursor: default; }
 .mg-mini-d.is-sel { background: rgba(9,53,85,.06); color: var(--navy); border-radius: 0; }
 .mg-mini-d.is-sel:not(.is-sel + .is-sel) { border-radius: 4px 0 0 4px; }
@@ -9735,5 +9734,12 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .dp-ct-b .ar-draft-a { display: flex; gap: 8px; }
 .dp-tick { flex: none; margin: 0 -4px 0 0; } /* the routines' checkbox (.rx-chk): ticks and unticks */
 .dp-steps li.is-done .tm-rw b { color: var(--mute); font-weight: 400; }
+
+/* ---- one button system (Dec 9): every button in a group is 32 tall, outlined ones on the 0.22 ring; no paper-filled boxes with a grey edge */
+:is(.fd-act, .fl-acts .fd-act, .gq-act, .nbo-acts .rt-b, .rt-b.nbo-back, .mg-all.rt-b, .mg-a-a .rt-b, .mg-make .rt-b, .btn-out, .talk .btn-out) { height: 32px !important; }
+.btn-out { padding: 0 12px; border: 0 !important; border-radius: 6px; background: transparent !important; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); font-size: 13px; font-weight: 500; color: var(--navy); transition: background-color .2s; }
+.btn-out:hover { background: var(--hover) !important; }
+/* the task checkbox: one size everywhere (16, radius 4) */
+.rx-chk { width: 16px !important; height: 16px !important; border-radius: 4px !important; margin-top: 2px; }
 </style>
 <div id="root"></div>
