@@ -73,6 +73,65 @@ for name in sorted(os.listdir(cdir)):
     comps.append({"id": name, "name": "Cover" if name == "Cover" else name, "group": group, "sub": sub,
                   "w": num("width", 960), "h": num("height", 600), "readme": readme})
 
+# where each component lives in the code: a file and a line found in it (re-found on every build, so the line numbers never
+# go stale), and the classes that style it (every rule for them in shell.html, overrides included)
+CODE = {
+  "ActionRow": [("chat.jsx", 'className="ch-acts"'), ("chat.jsx", "function ActBtn")], "AnswerActions": [("chat.jsx", 'className="ch-acts"'), ("chat.jsx", "function ActBtn")],
+  "AgentCard": [("agents-team.jsx", "agt-card2")], "AnswerWithTake": [("chat.jsx", 'className="ch-msg ch-north-msg"')], "AskBar": [("App.jsx", 'className="home-ask"')],
+  "AttentionRows": [("health.jsx", 'className="talk"')], "Button": [("App.jsx", ".btn-pri, .cc-btn")], "Calendar": [("meetings.jsx", "mg-grid")],
+  "Card": [("health.jsx", 'className="surface"')], "ChatAnswer": [("chat.jsx", 'className="ch-msg ch-north-msg"'), ("chat.jsx", "export function ChatVisual")],
+  "ChatHome": [("chat.jsx", 'className="chat-empty"')], "Checkbox": [("routines.jsx", 'className="rx-chk"')], "Composer": [("chat.jsx", 'className="chat-compose"')],
+  "ConversationList": [("chat.jsx", 'className="chs-col"')], "DealSteps": [("teams.jsx", "dp-steps")], "DeckCard": [("teams.jsx", 'className="tm-blk"')],
+  "DeckCover": [("files.jsx", "sd-fit")], "FileTiles": [("dept.jsx", "fl-grid")], "GoalTiles": [("App.jsx", "top is-lead is-goals")],
+  "GoogleChat": [("gchat.jsx", "export function GcHandoff")], "InProgress": [("field.jsx", 'className="fd-mv"')], "ListRow": [("teams.jsx", 'className="tm-rows"')],
+  "MeetingCard": [("chat.jsx", "ch-msg ag-msg tp-msg")], "MessageCard": [("chat.jsx", "ch-msg ag-msg tp-msg")], "TaskCard": [("chat.jsx", "ch-msg ag-msg tp-msg")],
+  "MetricTile": [("App.jsx", "className={`mtile")], "MonthSoFar": [("field.jsx", 'className="fd-score"')], "NeedsYou": [("goals.jsx", "export function NeedsYou")],
+  "NorthRead": [("teams.jsx", 'className="tm-read"')], "PeopleThread": [("chat.jsx", 'className="ch-ppl"')], "RoutineOffer": [("routines.jsx", 'className="rt-s"')],
+  "SectionHeading": [("teams.jsx", 'className="dh-sec"')], "Sidebar": [("App.jsx", "className={`nav-row"), ("App.jsx", "className={`nav-list")], "TextMove": [("teams.jsx", 'className="tm-rows"')],
+  "TheirSide": [("teams.jsx", 'className="dp-ct"')], "Thread": [("chat.jsx", 'className="chat-list"')], "TickRows": [("teams.jsx", "cc-trows")],
+  "Toast": [("chat.jsx", "chat-toast")], "Tooltip": [("visuals.jsx", "export function TipBody")], "UserMessage": [("chat.jsx", "ch-bubble")],
+  "WorkInProgress": [("work.jsx", "className={`wk-pi")], "WorkRows": [("work.jsx", 'className="wk-list"')], "Working": [("chat.jsx", 'className="nr-status"')],
+  "YourWork": [("field.jsx", 'className="fd-nc"')],
+}
+CSS = {"ActionRow": ["ch-acts", "ch-act", "cc-btn"], "AnswerActions": ["ch-acts", "ch-act"], "Button": ["cc-btn", "rt-b", "btn-out"], "Card": ["surface"], "Checkbox": ["rx-chk"],
+       "MetricTile": ["mtile"], "Sidebar": ["nav-row"], "Tooltip": ["tip"], "Toast": ["chat-toast"], "UserMessage": ["ch-bubble"], "TickRows": ["cc-trow"], "ListRow": ["tm-rows"],
+       "TextMove": ["tm-hr"], "AskBar": ["home-ask"], "Composer": ["chat-compose"], "WorkRows": ["wk-r"], "WorkInProgress": ["wk-pi"], "NeedsYou": ["nd-row"]}
+SRC = os.path.join(HERE, "..", "..", "source", "src")
+GH = "https://github.com/Hulewat/north-prototype/blob/main/source/src/"
+def line_of(f, needle):
+    for i, l in enumerate(open(os.path.join(SRC, f), encoding="utf-8"), 1):
+        if needle in l:
+            return i
+    return None
+# the charts are the product's own chart functions, as the design system's bundle draws them (src/ds.jsx)
+dsx = open(os.path.join(SRC, "ds.jsx"), encoding="utf-8").read()
+for name in ["Column", "StackedColumn", "Line", "HorizontalBars", "DailyTicks", "TickBar", "Ring", "Ruler", "Range", "Area"]:
+    m = re.search(r"\n  " + name + r": \[(.*?)\n  [A-Z]\w*: \[|\n  " + name + r": \[(.*?)\n\};", dsx, re.S)
+    blk = (m.group(1) or m.group(2)) if m else ""
+    fns = [f for f in dict.fromkeys(re.findall(r"<(?:Viz V=\{)?([A-Z]\w+)", blk)) if f not in ("Team", "Chat", "Viz", "R", "S", "Rows")]  # not the demo wrappers
+    CODE[name] = []
+    for fn in fns:
+        for f in sorted(os.listdir(SRC)):
+            if f.endswith(".jsx") and line_of(f, f"export function {fn}("):
+                CODE[name].append((f, f"export function {fn}(")); break
+shell = open(os.path.join(SRC, "shell.html"), encoding="utf-8").read().split("\n")
+def code_md(name):
+    out = []
+    for f, needle in CODE.get(name, []):
+        n = line_of(f, needle)
+        if n:
+            fn = re.match(r"(?:export )?function (\w+)", needle)
+            out.append(f"- [{(fn.group(1) + ' · ') if fn else ''}{f} L{n}]({GH}{f}#L{n})")
+        else:
+            print(f"  code link not found: {name} {f} {needle!r}")
+    for cl in CSS.get(name, []):
+        ls = [i for i, l in enumerate(shell, 1) if re.match(r"\s*\." + re.escape(cl) + r"(?![\w-])", l)][:6]
+        if ls:
+            out.append(f"- Styles `.{cl}`: " + ", ".join(f"[L{i}]({GH}shell.html#L{i})" for i in ls))
+    return ("\n\n## Code\n" + "\n".join(out) + "\n") if out else ""
+for c in comps:
+    c["readme"] = (c["readme"] or f"# {c['name']}\n") + code_md(c["id"])
+
 rank = lambda g: ORDER.index(g) if g in ORDER else len(ORDER)
 comps.sort(key=lambda c: (rank(c["group"]), c["name"].lower()))
 tokens = json.load(open(os.path.join(PROJ, "tokens.json"), encoding="utf-8"))
