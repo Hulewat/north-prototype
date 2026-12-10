@@ -305,10 +305,32 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     DealSteps: { hash: "dept-sales", click: ".tm-rows li", sel: ".dp-steps" }, TheirSide: { hash: "dept-sales", click: ".tm-rows li", sel: ".dp-ct" },
     YourWork: { seat: "Sam", hash: "dashboard", sel: ".fd-nc" }, InProgress: { seat: "Sam", hash: "dashboard", sel: ".fd-mv" }, MonthSoFar: { seat: "Sam", hash: "dashboard", sel: ".fd-score" },
     Sidebar: { hash: "dashboard", sel: ".side" }, ConversationList: { hash: "", sel: ".chs-col" },
+    // the chat: a real question is asked first, so the answer, its actions (hover the icons) and the drafts exist to use
+    ChatHome: { hash: "", sel: ".chat-shell" }, Composer: { hash: "", sel: ".chat-compose" },
+    UserMessage: { hash: "", ask: "Which lanes are behind?", wait: 2500, sel: ".ch-msg.ch-user", last: true },
+    Working: { hash: "", ask: "Which lanes are behind?", wait: 1600, sel: ".ch-msg.ch-north-msg", last: true },
+    ChatAnswer: { hash: "", ask: "Which lanes are behind?", sel: ".ch-msg.ch-north-msg", last: true },
+    AnswerActions: { hash: "", ask: "Which lanes are behind?", sel: ".ch-acts", last: true, pad: 64 },
+    Thread: { hash: "", ask: "Which lanes are behind?", sel: ".chat-list" },
+    AnswerWithTake: { hash: "", ask: "Why is Outbound behind?", wait: 10000, sel: ".ch-msg.ch-north-msg", last: true, pad: 48 },
+    GoogleChat: { hash: "", ask: "Why is Outbound behind?", wait: 10000, then: ".ch-gc", sel: ".ch-msg.ch-north-msg", last: true, pad: 48 },
+    MeetingCard: { hash: "", ask: "Book a meeting with Heather tomorrow about the hiring plan", sel: ".ch-msg.ag-msg", last: true },
+    TaskCard: { hash: "", ask: "Remind Jordan to send the renewal list by Friday", sel: ".ch-msg.ag-msg", last: true },
+    MessageCard: { hash: "", ask: "Tell Heather the hiring plan is approved", sel: ".ch-msg.ag-msg", last: true },
+    PeopleThread: { hash: "", clickText: [".sl-r", "Jordan, Calvin"], sel: ".chat-list" },
+    RoutineOffer: { hash: "dashboard", then: ".demo-routine", thenWait: 3500, sel: ".ch-msg:has(.rt)", last: true },
   };
+  const pick = (d, spec) => { if (!spec.last) return d.querySelector(spec.sel); const all = d.querySelectorAll(spec.sel); return all[all.length - 1] || null; };
+  // type into the chat the way a person would (React reads the native value setter), then press Enter
+  async function askIn(d, q) {
+    const w = live.contentWindow, el = await find1(d, ".chat-compose textarea, .chat-compose input, .chat-input textarea, .chat-input input", 5000); if (!el) return;
+    el.focus(); const proto = el.tagName === "TEXTAREA" ? w.HTMLTextAreaElement.prototype : w.HTMLInputElement.prototype;
+    Object.getOwnPropertyDescriptor(proto, "value").set.call(el, q); el.dispatchEvent(new w.InputEvent("input", { bubbles: true }));
+    await wait(150); el.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true }));
+  }
   const liveOf = (c) => (c.doc ? null : LIVE[c.id] || null);
   let mode = store.get("ncv-mode2") || "live", liveSeat = "", liveReady = false, liveRun = 0, liveSpec = null, liveRaf = 0;
-  const P = 24; // room around the component
+  const P0 = 24; let P = P0; // room around the component (more where a tooltip rises above it)
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const find1 = async (d, sel, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const e = d.querySelector(sel); if (e) return e; await wait(120); } return null; };
   const loaded = () => new Promise((r) => live.addEventListener("load", r, { once: true }));
@@ -338,7 +360,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   function liveFrame() { // follow the component as it opens, grows or moves; the crop and the sheet go with it
     cancelAnimationFrame(liveRaf); if (!liveSpec || live.hidden) return;
     let d; try { d = live.contentDocument; } catch { return; }
-    const e = d && d.querySelector(liveSpec.sel);
+    const e = d && pick(d, liveSpec);
     if (e) { if (!e.classList.contains("ncv-t")) { d.querySelectorAll(".ncv-t").forEach((x) => x.classList.remove("ncv-t")); e.classList.add("ncv-t"); }
       let r = e.getBoundingClientRect(); const vh = live.contentWindow.innerHeight;
       // the app draws only what's inside its window and its scrollers: when the component moves out (opening scrolls the page), bring it back
@@ -353,7 +375,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   }
   async function showLive(spec) {
     const run = ++liveRun, seat = spec.seat || ""; liveSpec = null; cancelAnimationFrame(liveRaf);
-    let veil = sheet.querySelector(".live-wait"); if (!veil) { veil = document.createElement("div"); veil.className = "live-wait"; veil.textContent = "Opening…"; sheet.append(veil); }
+    let veil = sheet.querySelector(".live-wait"); if (!veil) { veil = document.createElement("div"); veil.className = "live-wait"; sheet.append(veil); } veil.textContent = "Opening…";
     veil.classList.remove("is-gone");
     live.style.height = spec.tall ? "1600px" : "1000px"; // the app's window: tall enough that a long list isn't cut by it
     if (!liveReady || seat !== liveSeat || !spec.hash) { // a fresh copy opens in leadership's seat (the chat at Ask North, clean); another seat is one switch away
@@ -375,7 +397,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     live.contentWindow.location.hash = spec.hash || ""; await wait(900); if (run !== liveRun) return;
     if (spec.click) { const e = await find1(d, spec.click, 4000); // click it the way a pointer would: whatever sits at its middle
       if (e) { e.scrollIntoView({ block: "center" }); await wait(250); const r = e.getBoundingClientRect(), t = d.elementFromPoint(r.left + Math.min(r.width / 2, 160), r.top + r.height / 2) || e; t.click(); await wait(1600); } }
-    const t = await find1(d, spec.sel, 4000); if (run !== liveRun) return;
+    if (spec.clickText) { const [q, txt] = spec.clickText; await find1(d, q, 4000); const e = [...d.querySelectorAll(q)].find((x) => x.textContent.includes(txt)); if (e) { e.click(); await wait(2200); } }
+    if (spec.ask) { veil.textContent = "Asking North…"; await askIn(d, spec.ask); await wait(spec.wait || 9500); if (run !== liveRun) return; }
+    if (spec.then) { const all = await find1(d, spec.then, 4000) && d.querySelectorAll(spec.then), e = all && all[all.length - 1]; if (e) { e.click(); await wait(spec.thenWait || 1400); } }
+    P = spec.pad || P0;
+    const t = await find1(d, spec.last ? spec.sel : spec.sel, 4000) && pick(d, spec); if (run !== liveRun) return;
     if (t) reveal(t);
     d.documentElement.classList.add(ISO); liveSpec = spec; crop = { x: 0, y: 0, w: 0, h: 0 }; fitW = 0; bLast = null; fit = true; liveFrame();
     await wait(80); if (run === liveRun) { fit = false; fitW = crop.w; veil.classList.add("is-gone"); } // fitted once; it re-fits only when it opens or closes
