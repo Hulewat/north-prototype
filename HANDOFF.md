@@ -9,6 +9,8 @@ This is the spec for the North prototype's design: what it looks like, how it mo
 
 The live prototype is the reference: https://hulewat.github.io/north-prototype/
 
+**The components, one at a time:** https://hulewat.github.io/north-prototype/components/ — every component with its guidelines, the foundations (colour, type, spacing) and every motion drawn as its curve. "Try it" opens the component inside the live prototype so you can hover and click it. It is built from [`design-system/project`](design-system/project) (the same files the design system publishes); to run it locally, `tools/ds/view.sh`.
+
 ---
 
 **Watch, don't just read.** The moments that keep getting missed are recorded from the prototype in [`docs/moments/`](docs/moments/) and shown next to their spec below: hover growing from the cursor, dropdowns growing out of their button, the Agents hover, the answer actions, and the Meetings calendar. If your build doesn't move like the clip, it isn't done.
@@ -19,7 +21,7 @@ The live prototype is the reference: https://hulewat.github.io/north-prototype/
 - Press **D** to open the dials panel. It shows every motion value, grouped and named in plain English.
 - Press **T**, then click any element, to see which dials drive that element and their current values. See [`tune.jsx` L62–65](source/src/tune.jsx#L62).
 
-The defaults in that panel are the spec. They're defined in one object, `SPEC`, in [`App.jsx` L1308–1510](source/src/App.jsx#L1308). Section 3 of this doc summarizes them.
+The defaults in that panel are the spec. They're defined in one file, [`source/src/motion-spec.js`](source/src/motion-spec.js) (`SPEC` and `INTRO_SPEC`); the phone's are `T` in [`mtune.js`](source/src/mtune.js). [`design-system/project/motion.json`](design-system/project/motion.json) is generated from both (`node tools/ds/motion-tokens.mjs`) for you to import: never copy a timing by hand. Section 3 of this doc summarizes them.
 
 **Build it locally:**
 ```
@@ -178,7 +180,7 @@ A 16px square, radius 4, with a 1px inset ring `rgba(9,53,85,.3)`.
 
 ## 3. Motion
 
-Every timing has a name and lives in the dials (`SPEC`, [`App.jsx` L1308](source/src/App.jsx#L1308)). Below are the ones that most define the feel. A spring is given as visual duration and bounce (Motion's `{ type: "spring", visualDuration, bounce }`).
+Every timing has a name and lives in the dials ([`motion-spec.js`](source/src/motion-spec.js)); all of them, machine-readable, are in [`motion.json`](design-system/project/motion.json), and the [Motion page](https://hulewat.github.io/north-prototype/components/#motion) draws each one as its curve, at real speed. Below are the ones that most define the feel. A spring is given as visual duration and bounce (Motion's `{ type: "spring", visualDuration, bounce }`).
 
 | Moment | Value |
 |---|---|

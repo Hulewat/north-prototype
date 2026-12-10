@@ -5,7 +5,10 @@ The design system's own page belongs to its artifact type and can't be changed: 
 scroll. This builds a companion page from the very same files (every component's live preview, its guidelines, the
 tokens and the README): a sidebar to jump anywhere, one component at a time on a canvas you can zoom and pan.
 
-  python3 tools/ds/viewer-build.py <design system project dir> <out dir>
+  python3 tools/ds/viewer-build.py <design system project dir> <out dir> [--pages]
+
+--pages builds the copy GitHub Pages serves at /components/: no copy of the prototype inside it (Try it opens the site's own
+../index.html), and the page carries its own doctype, as it isn't wrapped the way an artifact is.
 
 Writes <out>/index.html (the viewer), data.js (what to list), tokens.css, components/bundle.css|js and
 components/<Comp>/preview.html (each preview with the stylesheets and the bundle the design system page would preload).
@@ -13,6 +16,7 @@ components/<Comp>/preview.html (each preview with the stylesheets and the bundle
 import json, os, re, shutil, sys
 
 PROJ, OUT = sys.argv[1], sys.argv[2]
+PAGES = "--pages" in sys.argv[3:]
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">'
 ORDER = ["Overview", "Actions", "Surfaces", "Voice", "Lists", "Cards", "Data", "Charts", "Chat", "Chat, put together", "Pages, put together"]
@@ -81,16 +85,24 @@ leads_js = ("import { TEAM_CUT } from './team-art.js';"
 crew = json.loads(subprocess.run(["node", "--input-type=module", "-e", leads_js], cwd=os.path.join(HERE, "..", "..", "source", "src"),
                                  capture_output=True, text=True, check=True).stdout)
 cover = {"mark": open(os.path.join(HERE, "..", "..", "source", "src", "marks", "north.svg"), encoding="utf-8").read(), "crew": crew}
-data = {"cover": cover, "title": index.get("title", "North"), "changed": (index.get("lastChange") or {}).get("at", ""),
+mp = os.path.join(PROJ, "motion.json")  # every timing, generated from the product's source (tools/ds/motion-tokens.mjs)
+motion = json.load(open(mp, encoding="utf-8")) if os.path.isfile(mp) else {}
+data = {"north": "../index.html" if PAGES else "north.html", "motion": motion, "cover": cover, "title": index.get("title", "North"), "changed": (index.get("lastChange") or {}).get("at", ""),
         "readme": open(os.path.join(PROJ, "README.md"), encoding="utf-8").read(), "comps": comps, "tokens": tokens}
 js = "window.DS = " + json.dumps(data, ensure_ascii=True).replace("</", "<\\/") + ";\n"
 open(os.path.join(OUT, "data.js"), "w", encoding="utf-8").write(js)
-shutil.copy(os.path.join(HERE, "viewer.html"), os.path.join(OUT, "index.html"))
+page = open(os.path.join(HERE, "viewer.html"), encoding="utf-8").read()
+if PAGES:
+    page = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + page + "</body></html>"
+open(os.path.join(OUT, "index.html"), "w", encoding="utf-8").write(page)
 # Live: the prototype itself, the same build, so each component can be used where it lives
 proto = open(os.path.join(HERE, "..", "..", "index.html"), encoding="utf-8").read()
 if not proto.lstrip().lower().startswith("<!doctype"):  # served as its own page, not wrapped like the artifact's page: it needs the skeleton itself
     proto = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + proto + "</body></html>"
-open(os.path.join(OUT, "north.html"), "w", encoding="utf-8").write(proto)
+if not PAGES:
+    open(os.path.join(OUT, "north.html"), "w", encoding="utf-8").write(proto)
+if PAGES:
+    print(f"viewer (GitHub Pages): {len(comps)} components -> {OUT}"); sys.exit(0)
 files = sorted(os.path.relpath(os.path.join(d, f), OUT) for d, _, fs in os.walk(OUT) for f in fs)
 json.dump(files, open(os.path.join(OUT, "..", "viewer-files.json"), "w"))
 print(f"viewer: {len(comps)} components, {len(files)} files -> {OUT}")

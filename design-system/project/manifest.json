@@ -1,0 +1,368 @@
+{
+  "manifestVersion": 3,
+  "name": "North",
+  "namespace": "North",
+  "files": [
+    "assets/Logos/README.md",
+    "components/ActionRow/README.md",
+    "components/AgentCard/README.md",
+    "components/AnswerActions/README.md",
+    "components/AnswerWithTake/README.md",
+    "components/Area/README.md",
+    "components/AskBar/README.md",
+    "components/Button/README.md",
+    "components/Calendar/README.md",
+    "components/Card/README.md",
+    "components/ChatAnswer/README.md",
+    "components/ChatHome/README.md",
+    "components/Checkbox/README.md",
+    "components/Column/README.md",
+    "components/Composer/README.md",
+    "components/ConversationList/README.md",
+    "components/Conversations/README.md",
+    "components/DailyTicks/README.md",
+    "components/DealSteps/README.md",
+    "components/DeckCard/README.md",
+    "components/DeckCover/README.md",
+    "components/FileTiles/README.md",
+    "components/GoalTiles/README.md",
+    "components/GoogleChat/README.md",
+    "components/HorizontalBars/README.md",
+    "components/InProgress/README.md",
+    "components/Line/README.md",
+    "components/ListRow/README.md",
+    "components/MeetingCard/README.md",
+    "components/MessageCard/README.md",
+    "components/MetricTile/README.md",
+    "components/MonthSoFar/README.md",
+    "components/NeedsYou/README.md",
+    "components/NorthRead/README.md",
+    "components/PeopleThread/README.md",
+    "components/Range/README.md",
+    "components/Ring/README.md",
+    "components/RoutineOffer/README.md",
+    "components/Ruler/README.md",
+    "components/SectionHeading/README.md",
+    "components/Sidebar/README.md",
+    "components/StackedColumn/README.md",
+    "components/TaskCard/README.md",
+    "components/TextMove/README.md",
+    "components/TheirSide/README.md",
+    "components/Thread/README.md",
+    "components/TickBar/README.md",
+    "components/Toast/README.md",
+    "components/Tooltip/README.md",
+    "components/UserMessage/README.md",
+    "components/WorkInProgress/README.md",
+    "components/WorkRows/README.md",
+    "components/Working/README.md",
+    "components/YourWork/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "tokens.css"
+  ],
+  "libraries": [],
+  "components": [
+    {
+      "name": "Column",
+      "group": "Charts",
+      "summary": "One value per period: months against a target, or weeks at any count."
+    },
+    {
+      "name": "StackedColumn",
+      "group": "Charts",
+      "summary": "Parts of each period, stacked bottom up, each part its own colour; or gains and losses, with losses dashed above."
+    },
+    {
+      "name": "Line",
+      "group": "Charts",
+      "summary": "A value moving through time: monthly on a zoomed axis, this month against its pace, or two lines against pace with their numbers beside."
+    },
+    {
+      "name": "HorizontalBars",
+      "group": "Charts",
+      "summary": "Ranked rows, each with a 14-tick meter and its value; or segments as bars against one mark."
+    },
+    {
+      "name": "DailyTicks",
+      "group": "Charts",
+      "summary": "A value per day as thin ticks, with the day something changed flagged; the flag follows the pointer to read any day."
+    },
+    {
+      "name": "TickBar",
+      "group": "Charts",
+      "summary": "Progress to a goal in ticks: what's done and what each part adds, with the rows under it."
+    },
+    {
+      "name": "Ring",
+      "group": "Charts",
+      "summary": "Parts of a whole as a ring of wedges with a key; rates against goals; a score."
+    },
+    {
+      "name": "Ruler",
+      "group": "Charts",
+      "summary": "A rate on its scale: ticks filled to you, the gap to the target, the target marked."
+    },
+    {
+      "name": "Range",
+      "group": "Charts",
+      "summary": "Now against the target on a scale, with the gap between them."
+    },
+    {
+      "name": "Area",
+      "group": "Charts",
+      "summary": "A running total through the period against its pace, with checkpoints and a projection."
+    },
+    {
+      "name": "ActionRow",
+      "group": "Actions",
+      "summary": "The row under an answer: its one move on the left, everything else on the right."
+    },
+    {
+      "name": "AgentCard",
+      "group": "Cards",
+      "summary": "An agent's face, name and what it does."
+    },
+    {
+      "name": "AnswerActions",
+      "group": "Chat",
+      "summary": "The one call on the left (Add to sync), the sub actions as icons on the right, on one centre line."
+    },
+    {
+      "name": "AnswerWithTake",
+      "group": "Chat",
+      "summary": "When an agent has something to add, its line sits under the answer: one underlined line, the whole line the tap."
+    },
+    {
+      "name": "AskBar",
+      "group": "Chat",
+      "summary": "The one chat bar: attach, @ to bring in a person or agent, voice."
+    },
+    {
+      "name": "Button",
+      "group": "Actions",
+      "summary": "A move you make: navy for the one that matters, outlined for the rest."
+    },
+    {
+      "name": "Calendar",
+      "group": "Cards",
+      "summary": "The month on the left, the day on the right; meetings as filled blocks, no left accent bar."
+    },
+    {
+      "name": "Card",
+      "group": "Surfaces",
+      "summary": "The one container: a paper surface inside a well frame."
+    },
+    {
+      "name": "ChatAnswer",
+      "group": "Charts",
+      "summary": "North's answer in the chat: a sentence or two, the chart it's about, and its row."
+    },
+    {
+      "name": "ChatHome",
+      "group": "Chat",
+      "summary": "The greeting, the one bar, and a few starting points; conversations on the left, found by the person's name."
+    },
+    {
+      "name": "Checkbox",
+      "group": "Lists",
+      "summary": "A task or step you tick done, and can untick."
+    },
+    {
+      "name": "Composer",
+      "group": "Chat",
+      "summary": "The same bar as everywhere else: same roundness, attach, voice, send."
+    },
+    {
+      "name": "ConversationList",
+      "group": "Chat",
+      "summary": "Files, direct messages and North's threads, each a row; the open one filled, never outlined."
+    },
+    {
+      "name": "Conversations",
+      "group": "Lists",
+      "summary": "The threads tied to what you are looking at, newest first."
+    },
+    {
+      "name": "DealSteps",
+      "group": "Lists",
+      "summary": "A deal's steps you tick done and can untick."
+    },
+    {
+      "name": "DeckCard",
+      "group": "Cards",
+      "summary": "The deck everyone works from, with when it last changed."
+    },
+    {
+      "name": "DeckCover",
+      "group": "Cards",
+      "summary": "A deck at a glance before you open it."
+    },
+    {
+      "name": "FileTiles",
+      "group": "Cards",
+      "summary": "A file is a thumbnail and its name; its action, when it has one, is part of the same card."
+    },
+    {
+      "name": "GoalTiles",
+      "group": "Cards",
+      "summary": "Each goal a tile: what it is, where it stands, a bar with the pace dot, the call in the foot."
+    },
+    {
+      "name": "GoogleChat",
+      "group": "Chat",
+      "summary": "Pick who to bring in, or a space; North carries the topic over."
+    },
+    {
+      "name": "InProgress",
+      "group": "Cards",
+      "summary": "What is happening that does not need you: who is on it, one line of where it is, a tick meter."
+    },
+    {
+      "name": "ListRow",
+      "group": "Lists",
+      "summary": "One thing in a list: a face, a title, its context, and what's on the right."
+    },
+    {
+      "name": "MeetingCard",
+      "group": "Chat",
+      "summary": "Ask North to book something and the meeting comes back drafted: when, who, what it is about."
+    },
+    {
+      "name": "MessageCard",
+      "group": "Chat",
+      "summary": "Tell someone something through North: the message, written as you, going to the conversation you already have with them."
+    },
+    {
+      "name": "MetricTile",
+      "group": "Data",
+      "summary": "A key metric at a glance: what it's called, where it is, how it's trending, whether it's on pace."
+    },
+    {
+      "name": "MonthSoFar",
+      "group": "Cards",
+      "summary": "The number you are measured by, big, over the month so far against the salmon pace line and target."
+    },
+    {
+      "name": "NeedsYou",
+      "group": "Cards",
+      "summary": "Leadership's list of what needs them: each row opens in place inside the card (never a drawer), the main call on the left and everything else on the right."
+    },
+    {
+      "name": "NorthRead",
+      "group": "Voice",
+      "summary": "North's one-or-two-sentence read of a page, right under its title."
+    },
+    {
+      "name": "PeopleThread",
+      "group": "Chat",
+      "summary": "A conversation with teammates in the same chat: names, faces, and North when it is asked in."
+    },
+    {
+      "name": "RoutineOffer",
+      "group": "Cards",
+      "summary": "When you have asked for the same thing a few times, North offers to make it a routine, in the conversation where it noticed."
+    },
+    {
+      "name": "SectionHeading",
+      "group": "Voice",
+      "summary": "A section's name and what it counts, in one style: \"Late-stage deals · 8\"."
+    },
+    {
+      "name": "Sidebar",
+      "group": "Surfaces",
+      "summary": "Where you are and where you can go."
+    },
+    {
+      "name": "TaskCard",
+      "group": "Chat",
+      "summary": "Ask North to have someone do something: the ask, who, and when it is due, ready to send."
+    },
+    {
+      "name": "TextMove",
+      "group": "Actions",
+      "summary": "Navy words that act, for actions inside a row where a button would shout."
+    },
+    {
+      "name": "TheirSide",
+      "group": "Cards",
+      "summary": "The people on the other side, with the move for each (Call, Draft email) and the draft opening in place."
+    },
+    {
+      "name": "Thread",
+      "group": "Chat",
+      "summary": "A sentence or two, the chart it is about, and its row of moves; the main one on the left, the rest as icons on the right."
+    },
+    {
+      "name": "Toast",
+      "group": "Chat",
+      "summary": "One small line in frosted glass when something lands; it leaves on its own."
+    },
+    {
+      "name": "Tooltip",
+      "group": "Charts",
+      "summary": "What a chart says about the point under the pointer."
+    },
+    {
+      "name": "UserMessage",
+      "group": "Chat",
+      "summary": "Your words in a quiet bubble on the right."
+    },
+    {
+      "name": "WorkInProgress",
+      "group": "Cards",
+      "summary": "The Work page's running list: a thumbnail, what it is, who asked and where it is."
+    },
+    {
+      "name": "WorkRows",
+      "group": "Lists",
+      "summary": "Suggested work as rows: thumbnail, title, kind, what it is about, when, and who has it."
+    },
+    {
+      "name": "Working",
+      "group": "Chat",
+      "summary": "One line saying what North is doing, step by step, in place of the answer until it lands."
+    },
+    {
+      "name": "YourWork",
+      "group": "Cards",
+      "summary": "Sam's Home: what only he can do, then what Riley, Orin or North can take, each with its one move."
+    }
+  ],
+  "assetGroups": [
+    {
+      "name": "Logos",
+      "order": [
+        "north-mark.svg",
+        "ask-north-mark.svg"
+      ],
+      "files": [
+        {
+          "path": "assets/Logos/north-mark.svg",
+          "id": "d5180adad23d094fffa73787ce76f08e"
+        },
+        {
+          "path": "assets/Logos/ask-north-mark.svg",
+          "id": "5591e5ca4402cb4d5d578c6125b42c8c"
+        }
+      ]
+    }
+  ],
+  "storage": {
+    "files": {
+      "assets/Logos/ask-north-mark.svg": {
+        "store": "blob",
+        "id": "5591e5ca4402cb4d5d578c6125b42c8c",
+        "bytes": 7555,
+        "type": "image/svg+xml"
+      },
+      "assets/Logos/north-mark.svg": {
+        "store": "blob",
+        "id": "d5180adad23d094fffa73787ce76f08e",
+        "bytes": 3425,
+        "type": "image/svg+xml"
+      }
+    },
+    "blobBytesUsed": 10980
+  }
+}

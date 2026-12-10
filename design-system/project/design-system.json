@@ -1,0 +1,49 @@
+{
+  "v": 3,
+  "assetGroups": {
+    "Logos": {
+      "files": {
+        "ask-north-mark.svg": {
+          "blob": "5591e5ca4402cb4d5d578c6125b42c8c",
+          "name": "ask-north-mark.svg",
+          "size": 7555,
+          "type": "image/svg+xml"
+        },
+        "north-mark.svg": {
+          "blob": "d5180adad23d094fffa73787ce76f08e",
+          "name": "north-mark.svg",
+          "size": 3425,
+          "type": "image/svg+xml"
+        }
+      },
+      "name": "Logos",
+      "order": [
+        "north-mark.svg",
+        "ask-north-mark.svg"
+      ]
+    }
+  },
+  "blobs": {},
+  "createdOnFiles": {
+    "at": "2026-12-07T17:40:30Z",
+    "v": 1
+  },
+  "docs": {
+    "readme": "project/README.md",
+    "sections": []
+  },
+  "groups": [
+    "Logos"
+  ],
+  "lastChange": {
+    "at": "2026-12-10T22:25:00Z",
+    "by": "Seth",
+    "note": "Sidebar sections: rows drop in and fade as a group opens; captures refreshed",
+    "via": "Claude \u00b7 North prototype"
+  },
+  "layout": "files",
+  "libraries": [],
+  "namespace": "North",
+  "sections": {},
+  "title": "North"
+}

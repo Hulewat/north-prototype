@@ -384,7 +384,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     veil.classList.remove("is-gone");
     live.style.height = spec.tall ? "1600px" : "1000px"; // the app's window: tall enough that a long list isn't cut by it
     if (!liveReady || seat !== liveSeat || !spec.hash) { // a fresh copy opens in leadership's seat (the chat at Ask North, clean); another seat is one switch away
-      const l = loaded(); live.src = "north.html" + (spec.hash ? "#" + spec.hash : ""); await l; liveReady = true; liveSeat = ""; await wait(1100);
+      const l = loaded(); live.src = (DS.north || "north.html") + (spec.hash ? "#" + spec.hash : ""); await l; liveReady = true; liveSeat = ""; await wait(1100);
       try { const d = live.contentDocument; const st = d.createElement("style"); st.textContent = ISO_CSS; d.head.append(st);
         d.addEventListener("wheel", (e) => { const r = live.getBoundingClientRect(); onWheel(e, r.left, r.top, z); }, { passive: false });
         d.addEventListener("keydown", (e) => (e.metaKey || e.ctrlKey) && keys(e)); /* the app keeps its own keys; only zoom passes up */ } catch {}
@@ -571,11 +571,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     barsLine: { g: { i: 3, m: "fill" }, draw: ([p]) => { const H = [60, 100, 80, 130, 110, 150], Y = [130, 100, 110, 70, 90, 50], q = cl((p - 0.3) / 0.7);
       const bars = H.map((h, i) => { const cx = 40 + i * 44, w = Lp(28, 12, p), top = Lp(170 - h, Y[i] - 6, p), bot = Lp(170, Y[i] + 6, p); return { x: cx - w / 2, y: top, w, h: bot - top, r: Lp(3, 6, p), rb: Lp(0, 6, p), c: "a" }; });
       return [...bars, { pts: Y.map((y, i) => [40 + i * 44, y]), c: "a", w: 4, q }]; } },
-    askBubble: { g: { i: 0, m: "line" }, draw: ([s, a, b, c]) => { const k = cl(s), x = Lp(56, 66, s), y = Lp(136, 40, s), w = Lp(28, 190, s), h = Lp(28, 114, s);
-      return [{ x, y, w, h, r: Lp(14, 8, k), c: "a" }, ...[a, b].map((v, i) => ({ x: 86, y: 62 + i * 26 - 10 * (1 - v), w: [130, 90][i], h: 8, r: 2, c: "b", o: cl(v) * cl((k - 0.5) / 0.5) })),
-        { x: 214, y: 120 - 8 * (1 - c), w: 24, h: 24, r: 12, c: "b", o: cl(c) * cl((k - 0.5) / 0.5) }]; } },
-    chatMove: { g: null, draw: ([o, n]) => { const box = (x, sc, op) => [{ x: x + 55 - 55 * sc, y: 30 + 70 - 70 * sc, w: 110 * sc, h: 140 * sc, r: 8, c: "a", o: op }, { x: x + 55 - 39 * sc, y: 100 + 48 * sc, w: 78 * sc, h: 14 * sc, r: 3, c: "w", o: op }];
-      return [...box(30, 1 - 0.04 * o, 1 - o), ...box(160, 0.96 + 0.04 * n, n)]; } },
+    askBubble: { g: null, draw: ([sc, op]) => { const k = Math.max(0, sc), ox = 60, oy = 154, w = 190 * k, h = 114 * k; // grows from the corner on the pointer
+      return [{ x: ox, y: oy - h, w, h, r: 3, c: "a", o: cl(op) }, ...[0, 1].map((i) => ({ x: ox + 20 * k, y: oy - h + (22 + i * 26) * k, w: [130, 90][i] * k, h: 8 * k, r: 2, c: "w", o: cl(op) })),
+        { x: ox + 150 * k, y: oy - h + 80 * k, w: 24 * k, h: 24 * k, r: 12 * k, c: "w", o: cl(op) },
+        { pts: [[ox - 2, oy - 2], [ox - 2, oy + 14], [ox + 2.5, oy + 10], [ox + 9, oy + 10], [ox - 2, oy - 2]], c: "b", w: 1.6, fill: true }]; } },
+    chatMove: { g: null, draw: ([o, n]) => { const box = (x, sc, op) => [{ x: x + 55 - 55 * sc, y: 30 + 70 - 70 * sc, w: 110 * sc, h: 140 * sc, r: 3, c: "a", o: op }, { x: x + 55 - 39 * sc, y: 100 + 48 * sc, w: 78 * sc, h: 8 * sc, r: 2, c: "w", o: op }];
+      return [...box(30, 1 - 0.01 * o, 1 - o), ...box(160, 0.985 + 0.015 * n, cl(n * 3))]; } },
     accordion: { g: { i: 1, m: "y" }, draw: ([op, r0, r1, r2]) => { const out = [], ex = 60 * op; let y = 10;
       for (let i = 0; i < 4; i++) { const h = 28 + (i === 1 ? ex : 0); out.push({ x: 40, y, w: 220, h, r: 4, c: i === 1 ? "a" : "b" }); y += h + 8; }
       [r0, r1, r2].forEach((v, k) => out.push({ x: 56, y: 82 + k * 18 - 8 * (1 - v), w: [120, 150, 90][k], h: 8, r: 2, c: "w", o: Math.min(cl(v), cl(op * 1.5)) * cl((ex - 8 - k * 18) / 8) }));
@@ -613,44 +614,56 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     drawIn: { g: null, draw: (ps) => [{ x: 20, y: 170, w: 260, h: 3, r: 1, c: "b" }, ...ps.map((p, i) => { const h = [70, 110, 90, 130, 100, 150][i] * Math.max(0, p); return { x: 26 + i * 44, y: 170 - h, w: 28, h, r: 3, bar: true, c: "a" }; })] },
     tooltip: { g: { i: 3, m: "fill" }, draw: ([pop, f]) => { const bx = [70, 150, 230], bh = [70, 110, 88], x = 70 + 80 * f, sc = Math.max(0, pop), w = 76 * sc, h = 36 * sc;
       return [...bx.map((cx, i) => ({ x: cx - 18, y: 180 - bh[i], w: 36, h: bh[i], r: 3, bar: true, c: "b" })), { x: x - w / 2, y: 58 - h, w, h, r: 6, c: "a" }]; } },
-    tabs: { g: { i: 3, m: "fill" }, draw: ([p]) => [...[40, 120, 200].map((x) => ({ x, y: 84, w: 60, h: 8, r: 2, c: "b" })), { x: Lp(40, 200, p), y: 108, w: 60, h: 4, r: 1, c: "a" }] },
+    tabs: { g: { i: 4, m: "fill" }, draw: ([p]) => [{ x: 40, y: 82, w: 220, h: 36, r: 3, c: "b" }, ...[54, 127, 200].map((x) => ({ x, y: 96, w: 46, h: 8, r: 2, c: "b" })), { x: Lp(43, 187, p), y: 85, w: 70, h: 30, r: 3, c: "a" }] },
   };
   // the one thing that moves in each abstract, and the hairline guides that measure it, out to the edges (after IBM's motion
   // pages and Seth's references: neutral blocks, square corners, guides that show where an edge went)
   const HERO = { barsLine: [3, "h"], askBubble: [0, "h"], chatMove: [2, "h"], accordion: [1, "h"], sections: [1, "h"], drill: [3, "v"], nextChart: [9, "h"],
-    menuSheet: [1, "v"], fullScreen: [0, "h"], menu: [1, "h"], hover: [0, "h"], press: [0, "h"], words: [0, "h"], drawIn: [6, "h"], tooltip: [3, "v"], tabs: [3, "v"] };
+    menuSheet: [1, "v"], fullScreen: [0, "h"], menu: [1, "h"], hover: [0, "h"], press: [0, "h"], words: [0, "h"], drawIn: [6, "h"], tooltip: [3, "v"], tabs: [4, "v"] };
+  // every timing below is read from motion.json (generated from source/src/motion-spec.js and mtune.js), never typed here; the
+  // few the product sets in place, outside the dials, name the file they live in
+  const MT = Object.fromEntries(((DS.motion && DS.motion.tokens) || []).map((t) => [t.key, t])), PHONE = (DS.motion && DS.motion.phone) || {};
+  const INTRO = Object.fromEntries(((DS.motion && DS.motion.intro) || []).map((t) => [t.key, t]));
+  const tok = (key, gap, to) => { const t = MT[key]; if (!t) throw new Error(`motion.json has no ${key}`);
+    return t.type === "spring" ? { spring: [t.visualDuration, t.bounce], gap, to } : { ease: t.ease, dur: t.duration, gap, to }; };
+  const say = (key) => { const t = MT[key]; return t.type === "spring" ? `spring ${t.visualDuration}s, bounce ${t.bounce}` : `${t.duration}s ease ${t.ease.join(", ")}`; };
   const MOTION = [
     ["Morph", [
-      { t: "Bars become a line", f: "navy", d: "barsLine", p: "One spring carries every bar down to a dot and back. The line starts tracing once it is 30% of the way.", c: "spring 0.85s, bounce 0.06", tracks: [track([S(0.85, 0.06)])] },
-      { t: "The ask bubble opens", f: "coral", d: "askBubble", p: "It grows out of the cursor's circle, its corner left on the pointer; what's inside follows, each a beat behind.", c: "0.34s ease 0.2, 0.9, 0.25, 1 · parts 0.4s ease 0.22, 1, 0.36, 1, 45ms apart",
-        tracks: [track([E([0.2, 0.9, 0.25, 1], 0.34)]), ...[0, 1, 2].map((i) => track([E(SETTLE, 0.4)], 0.14 + i * 0.045))] },
-      { t: "The chat moves without travelling", f: "blue", d: "chatMove", main: 1, p: "Two moves, not one: it softens away fast where it is, then re-forms where it is going.", c: "out 0.18s ease-in · in 0.4s ease 0.32, 0.72, 0, 1", tracks: [track([E([0.42, 0, 1, 1], 0.18)]), track([E(OUT, 0.4)], 0.18)] },
+      { t: "Bars become a line", f: "navy", d: "barsLine", p: "One spring carries every bar down to a dot and back; the line traces in once it is 30% of the way.", c: `chart.morph · ${say("chart.morph")}`, tracks: [track([tok("chart.morph")])] },
+      { t: "The ask bubble opens", f: "coral", d: "askBubble", p: "It grows from its corner at the pointer, from 40% to full size, with a little give; it is solid within a fifth of a second.",
+        c: "chat.jsx formIn · scale spring 0.4s, bounce 0.2 · fade 0.18s ease 0.22, 1, 0.36, 1", tracks: [track([S(0.4, 0.2)]), track([E([0.22, 1, 0.36, 1], 0.18)])] },
+      { t: "The chat moves without travelling", f: "blue", d: "chatMove", main: 1, p: "It is gone where it was in 80 ms, then re-forms where it is going.",
+        c: `chat.jsx open · out 0.08s · in chat.open, ${say("chat.open")}`, tracks: [track([E([0, 0, 0.58, 1], 0.08)]), track([tok("chat.open")], 0.085)] },
     ]],
     ["Expand and collapse", [
-      { t: "A card grows open", f: "teal", d: "accordion", p: "The card grows; its rows arrive one after another as it lands. Closing takes 0.4s, quicker than opening.", c: "open 0.55s ease 0.32, 0.72, 0, 1 · rows 0.3s, 22ms apart · close 0.4s",
-        tracks: [track([E(OUT, 0.55)]), ...[0, 1, 2].map((i) => track([E(SETTLE, 0.3)], 0.2 + i * 0.022))] },
-      { t: "Sections open and close", f: "sky", d: "sections", p: "The list grows on a spring with no bounce; its rows drop in one after another as it opens.", c: "list spring 0.32s, bounce 0 · rows 0.36s ease 0.22, 1, 0.36, 1, 25ms apart",
-        tracks: [track([S(0.32, 0)]), ...[0, 1, 2, 3].map((i) => track([E(SETTLE, 0.36)], 0.02 + i * 0.025))] },
+      { t: "A card grows open", f: "teal", d: "accordion", p: `The card grows; its details settle in one after another as it lands. Closing takes ${MT["open.collapse"].duration}s.`,
+        c: `open.expand · ${say("open.expand")} · open.content ${MT["open.content"].duration}s, ${MT["open.stagger"].value * 1000}ms apart`,
+        tracks: [track([tok("open.expand")]), ...[0, 1, 2].map((i) => track([tok("open.content")], 0.2 + i * MT["open.stagger"].value))] },
+      { t: "Sections open and close", f: "sky", d: "sections", p: "The list grows on a spring with no bounce; its rows drop in one after another as it opens.",
+        c: `collapse · ${say("collapse")} · rows 0.36s, 25ms apart (shell.html navRowIn)`, tracks: [track([tok("collapse")]), ...[0, 1, 2, 3].map((i) => track([E([0.22, 1, 0.36, 1], 0.36)], 0.025 * i))] },
     ]],
     ["Go deeper, go back", [
-      { t: "The phone menu opens", f: "blue", d: "menuSheet", p: "The menu slides in and its rows rise in behind it; the screen you were on steps straight back, a touch smaller.", c: "0.37s ease 0.32, 0.72, 0, 1 · rows 0.34s, 25ms apart · screen to 94% · out 0.54s",
-        tracks: [track([E(OUT, 0.37)]), ...[0, 1, 2, 3, 4].map((i) => track([E(SETTLE, 0.34)], 0.05 + i * 0.025))] },
-      { t: "A panel opens over the side, Back returns", f: "purple", d: "drill", p: "In on a spring, out on a short, accelerating ease: it leaves faster than it came.", c: "in spring 0.32s, bounce 0.08 · out 0.16s ease 0.4, 0, 1, 1", tracks: [track([S(0.32, 0.08)])] },
-      { t: "One chart gives way to the next", f: "navy", d: "nextChart", main: 1, p: "The old chart lifts out quickly; the new one settles in on a firm spring.", c: "out 0.18s · in spring 0.45s, bounce 0.04", tracks: [track([E(LEAVE, 0.18)]), track([S(0.45, 0.04)], 0.1)] },
+      { t: "The phone menu opens", f: "blue", d: "menuSheet", p: "The menu slides in and its rows rise in behind it; the screen you were on steps back to 94% and softens.",
+        c: `phone menuIn ${PHONE.menuIn}s ease 0.32, 0.72, 0, 1 · rows ${PHONE.rowIn}s, ${PHONE.rowStep * 1000}ms apart · out ${PHONE.menuOut}s`,
+        tracks: [track([E([0.32, 0.72, 0, 1], PHONE.menuIn)]), ...[0, 1, 2, 3, 4].map((i) => track([E([0.22, 1, 0.36, 1], PHONE.rowIn)], 0.05 + i * PHONE.rowStep))] },
+      { t: "A panel opens over the side, Back returns", f: "purple", d: "drill", p: "In on a spring, out on a short, accelerating ease: it leaves faster than it came.", c: "App.jsx Drill · in spring 0.32s, bounce 0.08 · out 0.16s ease 0.4, 0, 1, 1", tracks: [track([S(0.32, 0.08)])] },
+      { t: "One chart gives way to the next", f: "navy", d: "nextChart", p: "The same card, a different view of it: the new chart settles in on a firm spring.", c: `open.lens · ${say("open.lens")}`, tracks: [track([E([0, 0, 0.58, 1], 0.12)]), track([tok("open.lens")])] },
     ]],
     ["Scale", [
-      { t: "A chart card opens to full screen", f: "purple", d: "fullScreen", p: "Frame, words and chart on one curve: slow to leave, fast through the middle, a long soft landing.", c: "0.45s ease 0.5, 0, 0.15, 1", tracks: [track([E([0.5, 0, 0.15, 1], 0.45)])] },
-      { t: "A menu grows out of its button", f: "berry", d: "menu", p: "The steepest start of all, so it feels like it springs from the button.", c: "0.62s ease 0.16, 1, 0.3, 1", tracks: [track([E(DRAW, 0.62)])] },
-      { t: "Hover grows out from the pointer", f: "coral", d: "hover", p: "Quick to start, long to settle: the highlight is there the moment you arrive and finishes softly.", c: "0.5s ease 0.32, 0.72, 0, 1", tracks: [track([E(OUT, 0.5)])] },
-      { t: "A button gives when pressed", f: "teal", d: "press", p: "A quick dip under the press, then a lively spring back.", c: "press 0.09s · release spring 0.2s, bounce 0.3", tracks: [track([E([0.4, 0, 0.6, 1], 0.09), S(0.2, 0.3, 0.06, 0)])] },
+      { t: "A chart card opens to full screen", f: "purple", d: "fullScreen", p: "Frame, words and chart on one curve: slow to leave, fast through the middle, a long soft landing.", c: `chat.morph · ${say("chat.morph")}`, tracks: [track([tok("chat.morph")])] },
+      { t: "A menu grows out of its button", f: "berry", d: "menu", p: "The steepest start of all, so it feels like it springs from the button.", c: `menu.open · ${say("menu.open")}`, tracks: [track([tok("menu.open")])] },
+      { t: "Hover grows out from the pointer", f: "coral", d: "hover", p: "Quick to start, long to settle: the highlight is there the moment you arrive and finishes softly.", c: `hover.glide · ${say("hover.glide")}`, tracks: [track([tok("hover.glide")])] },
+      { t: "A button gives when pressed", f: "teal", d: "press", p: "The same lively spring takes it down under your press and back up when you let go.", c: `hover.press · ${say("hover.press")}`, tracks: [track([tok("hover.press"), tok("hover.press", 0.12, 0)])] },
     ]],
     ["Arrive", [
-      { t: "Words arrive", f: "berry", d: "words", p: "A greeting drops into focus: fast at first, then a long, quiet settle.", c: "0.6s ease 0.22, 1, 0.36, 1 · from 12px above, 8px blur", tracks: [track([E(SETTLE, 0.6)]), track([E(SETTLE, 0.6)], 0.16)] },
-      { t: "Charts draw in, mark by mark", f: "blue", d: "drawIn", p: "Every bar rises on the same curve, each a beat after the last, so the chart reads left to right.", c: "each 0.8s ease 0.16, 1, 0.3, 1 · spread over 55% of the draw", tracks: [0, 1, 2, 3, 4, 5].map((i) => track([E(DRAW, 0.8)], (i / 6) * 0.55 * 0.8)) },
+      { t: "Words arrive", f: "berry", d: "words", p: "The greeting drops into focus from 12px above; the ask bar follows a beat behind.", c: `intro.heading · ${INTRO["intro.heading"].duration}s ease ${INTRO["intro.heading"].ease.join(", ")} · from 12px above, 8px blur`,
+        tracks: [track([E(INTRO["intro.heading"].ease, INTRO["intro.heading"].duration)]), track([E(INTRO["intro.composer"].ease, INTRO["intro.composer"].duration)], INTRO["intro.composer"].at - INTRO["intro.heading"].at)] },
+      { t: "Charts draw in, mark by mark", f: "blue", d: "drawIn", p: "Every bar rises on the same curve, each a beat after the last, so the chart reads left to right.", c: `data.elementEase · ${say("data.elementEase")} · spread over ${MT["data.stagger"].value * 100}% of the draw`,
+        tracks: [0, 1, 2, 3, 4, 5].map((i) => track([tok("data.elementEase")], (i / 6) * MT["data.stagger"].value * MT["data.elementEase"].duration)) },
     ]],
     ["Follow", [
-      { t: "A tooltip pops in, then follows", f: "sky", d: "tooltip", main: 1, p: "A small bounce as it appears; no bounce at all as it glides to the next mark.", c: "pop spring 0.35s, bounce 0.1 · follow spring 0.22s, bounce 0", tracks: [track([S(0.35, 0.1)]), track([S(0.22, 0)], 0.36)] },
-      { t: "A selection slides to where you clicked", f: "navy", d: "tabs", p: "A spring with a small give: it passes the mark a touch and comes back.", c: "spring 0.38s, bounce 0.16", tracks: [track([S(0.38, 0.16)])] },
+      { t: "A tooltip pops in, then follows", f: "sky", d: "tooltip", main: 1, p: "A small bounce as it appears; no bounce at all as it glides to the next mark.", c: `tip · ${say("tip")} · tipFollow · ${say("tipFollow")}`, tracks: [track([tok("tip")]), track([tok("tipFollow")], 0.36)] },
+      { t: "A toggle slides to your choice", f: "navy", d: "tabs", p: "A spring with a small give: it passes the mark a touch and comes back.", c: `select.pill · ${say("select.pill")}`, tracks: [track([tok("select.pill")])] },
     ]],
   ];
   let grainN = 0;
