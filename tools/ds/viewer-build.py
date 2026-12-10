@@ -61,6 +61,8 @@ data = {"title": index.get("title", "North"), "changed": (index.get("lastChange"
 js = "window.DS = " + json.dumps(data, ensure_ascii=True).replace("</", "<\\/") + ";\n"
 open(os.path.join(OUT, "data.js"), "w", encoding="utf-8").write(js)
 shutil.copy(os.path.join(HERE, "viewer.html"), os.path.join(OUT, "index.html"))
+# Live: the prototype itself, the same build, so each component can be used where it lives
+shutil.copy(os.path.join(HERE, "..", "..", "index.html"), os.path.join(OUT, "north.html"))
 files = sorted(os.path.relpath(os.path.join(d, f), OUT) for d, _, fs in os.walk(OUT) for f in fs)
 json.dump(files, open(os.path.join(OUT, "..", "viewer-files.json"), "w"))
 print(f"viewer: {len(comps)} components, {len(files)} files -> {OUT}")

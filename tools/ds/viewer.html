@@ -48,6 +48,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tb:hover { background: var(--c-hov); }
 .tb.is-on { background: var(--c-sel); }
 .tb[disabled] { opacity: .35; cursor: default; background: none; }
+.live-wait { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--c-mute); background: var(--c-paper); transition: opacity .3s; pointer-events: none; }
+.live-wait.is-gone { opacity: 0; }
 .zv { min-width: 56px; font-variant-numeric: tabular-nums; }
 .sep { width: 1px; height: 20px; margin: 0 6px; background: var(--c-line); }
 .body { position: relative; flex: 1; min-height: 0; display: flex; }
@@ -56,6 +58,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .canvas.is-pan iframe { pointer-events: none; }
 .pad { padding: 32px; width: max-content; min-width: 100%; }
 .sheet { position: relative; margin: 0 auto; background: var(--c-paper); border-radius: 10px; overflow: hidden; cursor: default; }
+.sheet iframe[hidden] { display: none; }
 .sheet iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: var(--c-paper); }
 .notes { width: 360px; flex: none; overflow-y: auto; border-left: 1px solid var(--c-line); padding: 24px 28px 48px; background: var(--c-paper); scrollbar-width: thin; }
 .notes[hidden] { display: none; }
@@ -142,6 +145,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
         <button class="tb" id="prev" aria-label="Previous (↑)" title="Previous (↑)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5 8 6l3.5 3.5"/></svg></button>
         <button class="tb" id="next" aria-label="Next (↓)" title="Next (↓)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button>
         <span class="sep"></span>
+        <span id="modec" style="display:contents">
+          <button class="tb" id="mLive" title="The real product, where this lives: click, type, open (L)">Live</button>
+          <button class="tb" id="mSnap" title="Each state side by side, as captured (S)">States</button>
+          <span class="sep"></span>
+        </span>
         <span id="zoomc" style="display:contents">
           <button class="tb" id="zout" aria-label="Zoom out (−)" title="Zoom out (−)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 8h8"/></svg></button>
           <button class="tb zv" id="zval" title="Actual size (1)">100%</button>
@@ -153,8 +161,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       </div>
     </header>
     <div class="body">
-      <div class="canvas" id="canvas"><div class="pad" id="pad"><div class="sheet" id="sheet"><iframe id="frame" title="Component preview"></iframe></div></div></div>
-      <div class="hint" id="hint">&#8984; scroll or pinch to zoom &middot; drag the grey to pan</div>
+      <div class="canvas" id="canvas"><div class="pad" id="pad"><div class="sheet" id="sheet"><iframe id="frame" title="Component preview"></iframe><iframe id="live" title="North, live" hidden></iframe></div></div></div>
+      <div class="hint" id="hint">&#8984; scroll or pinch to zoom &middot; hold Space and drag to pan</div>
       <aside class="notes" id="notes"><div class="md" id="md"></div></aside>
     </div>
   </main>
@@ -165,6 +173,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 (() => {
   const DS = window.DS || { comps: [], tokens: {}, readme: "" };
   const $ = (id) => document.getElementById(id);
+  const live = document.getElementById("live");
   const app = $("app"), nav = $("nav"), find = $("find"), canvas = $("canvas"), pad = $("pad"), sheet = $("sheet"), frame = $("frame");
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   $("dsName").textContent = DS.title || "North";
@@ -207,7 +216,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   function layout() {
     if (fit) z = fitZ();
     sheet.style.width = `${visW * z}px`; sheet.style.height = `${natH * z}px`;
-    frame.style.width = `${natW}px`; frame.style.height = `${natH}px`; frame.style.transform = `scale(${z})`;
+    for (const f of [frame, live]) { f.style.width = `${natW}px`; f.style.height = `${natH}px`; f.style.transform = `scale(${z})`; }
     $("zval").textContent = `${Math.round(z * 100)}%`;
     $("zfit").classList.toggle("is-on", fit);
   }
@@ -251,6 +260,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       const view = d.defaultView, clipR = (e) => { let x = Infinity; for (let a = e.parentElement; a && a !== d.body; a = a.parentElement) { if (view.getComputedStyle(a).overflowX !== "visible") x = Math.min(x, a.getBoundingClientRect().right); } return x; };
       if (d.body) for (const e of d.body.querySelectorAll("*")) { const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.width < full) { const rr = Math.min(r.right, clipR(e)); if (rr > right) right = rr; } }
       const w = right ? Math.min(natW, Math.ceil(right) + 24) : natW;
+      if (!live.hidden) return;
       if ((h && Math.abs(h - natH) > 1) || Math.abs(w - visW) > 1) { natH = h || natH; visW = w; layout(); } };
     measure(); setTimeout(measure, 400); setTimeout(measure, 1500);
     try { ro && ro.disconnect(); ro = new ResizeObserver(measure); ro.observe(d.body || d.documentElement); } catch {}
@@ -260,12 +270,62 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     } catch {}
   });
 
+  // ---------- Live: the real prototype (north.html, the same build), taken to where each component lives, so you can use it.
+  // Where: the page (hash), whose seat, any clicks to get there, and the element to bring into view. The same places the
+  // design system captures its states from (tools/ds/capture-cards.js)
+  const LIVE = {
+    NeedsYou: { hash: "your-day", sel: ".nd" }, Calendar: { hash: "your-day", sel: ".mg-grid" }, AskBar: { hash: "your-day", sel: ".home-ask" },
+    MetricTile: { hash: "dashboard", sel: ".top.is-lead:not(.is-goals) > .mtile" }, GoalTiles: { hash: "dashboard", sel: ".top.is-goals" },
+    WorkInProgress: { hash: "work", sel: ".wk-pi" }, WorkRows: { hash: "work", sel: ".wk-list" }, AgentCard: { hash: "agents", sel: ".agt-card2" },
+    AttentionRows: { hash: "company-health", sel: ".talk" }, DeckCard: { hash: "dept-sales", sel: ".tm-blk" }, FileTiles: { hash: "dept-sales", sel: ".fl-grid" },
+    DeckCover: { hash: "dept-revops", sel: ".sd-fit" },
+    DealSteps: { hash: "dept-sales", click: ".tm-rows li", sel: ".dp-steps" }, TheirSide: { hash: "dept-sales", click: ".tm-rows li", sel: ".dp-ct" },
+    YourWork: { seat: "Sam", hash: "dashboard", sel: ".fd-nc" }, InProgress: { seat: "Sam", hash: "dashboard", sel: ".fd-mv" }, MonthSoFar: { seat: "Sam", hash: "dashboard", sel: ".fd-score" },
+    Line: { hash: "company-health" }, Area: { hash: "company-health" }, Column: { hash: "company-health" }, StackedColumn: { hash: "arr-movement" },
+    HorizontalBars: { hash: "company-health" }, Ring: { hash: "company-health" }, Range: { hash: "company-health" }, Ruler: { seat: "Sam", hash: "dashboard" },
+    TickBar: { hash: "dashboard" }, DailyTicks: { seat: "Sam", hash: "dashboard" }, Sidebar: { hash: "dashboard", sel: "aside" },
+    ChatHome: { hash: "" }, ConversationList: { hash: "" }, Composer: { hash: "" }, Working: { hash: "" }, UserMessage: { hash: "" }, Thread: { hash: "" },
+    ChatAnswer: { hash: "" }, AnswerActions: { hash: "" }, PeopleThread: { hash: "" }, Toast: { hash: "" }, MeetingCard: { hash: "" }, TaskCard: { hash: "" },
+    MessageCard: { hash: "" }, RoutineOffer: { hash: "" }, AnswerWithTake: { hash: "" }, GoogleChat: { hash: "" }, Tooltip: { hash: "dashboard" },
+  };
+  const liveOf = (c) => (c.doc || c.id === "Cover" ? null : LIVE[c.id] || { hash: "dashboard" });
+  let mode = store.get("ncv-mode") || "live", liveSeat = "", liveReady = false, liveRun = 0;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const find1 = async (d, sel, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const e = d.querySelector(sel); if (e) return e; await wait(120); } return null; };
+  const loaded = () => new Promise((r) => live.addEventListener("load", r, { once: true }));
+  async function showLive(spec) {
+    const run = ++liveRun, seat = spec.seat || "";
+    let veil = sheet.querySelector(".live-wait"); if (!veil) { veil = document.createElement("div"); veil.className = "live-wait"; veil.textContent = "Opening North…"; sheet.append(veil); }
+    veil.classList.remove("is-gone");
+    if (!liveReady || seat !== liveSeat || !spec.hash) { // a fresh copy opens in leadership's seat (and the chat, at Ask North, clean); another seat is one switch away
+      const l = loaded(); live.src = "north.html" + (spec.hash ? "#" + spec.hash : ""); await l; liveReady = true; liveSeat = ""; await wait(1100);
+      try { const d = live.contentDocument; d.addEventListener("wheel", (e) => { const r = live.getBoundingClientRect(); onWheel(e, r.left, r.top, z); }, { passive: false }); d.addEventListener("keydown", (e) => (e.metaKey || e.ctrlKey) && keys(e)); /* the app keeps its own keys; only zoom passes up */ } catch {}
+    }
+    if (run !== liveRun) return;
+    let d; try { d = live.contentDocument; } catch { veil.classList.add("is-gone"); return; }
+    if (seat && seat !== liveSeat) {
+      const a = await find1(d, ".acct"); a && a.click(); await wait(350);
+      const o = [...d.querySelectorAll(".acct-o")].find((x) => x.textContent.includes(seat)); o && o.click(); liveSeat = seat; await wait(1000);
+    }
+    if (run !== liveRun) return;
+    live.contentWindow.location.hash = spec.hash || ""; if (!spec.hash) try { live.contentWindow.history.replaceState(null, "", live.contentWindow.location.pathname); live.contentWindow.dispatchEvent(new HashChangeEvent("hashchange")); } catch {}
+    await wait(900); if (run !== liveRun) return;
+    if (spec.click) { const e = await find1(d, spec.click, 4000); // click it the way a pointer would: whatever sits at its middle
+      if (e) { e.scrollIntoView({ block: "center" }); await wait(250); const r = e.getBoundingClientRect(), t = d.elementFromPoint(r.left + Math.min(r.width / 2, 160), r.top + r.height / 2) || e; t.click(); await wait(1600); } }
+    if (spec.sel) { const e = await find1(d, spec.sel, 4000); if (e) e.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    veil.classList.add("is-gone");
+  }
+  function setMode(m) { mode = m; store.set("ncv-mode", m); $("mLive").classList.toggle("is-on", m === "live"); $("mSnap").classList.toggle("is-on", m === "snap"); if (cur && !cur.doc) go(cur.id, false); }
+  $("mLive").onclick = () => setMode("live"); $("mSnap").onclick = () => setMode("snap");
+
   // ---------- open one
   function go(id, push = true) {
     const c = ALL.find((x) => x.id === id) || ALL[0]; cur = c; store.set("ncv-last", c.id);
     $("ttl").textContent = c.name; $("sub").textContent = c.doc ? c.sub : [c.group, c.sub].filter(Boolean).join(" · ");
     document.title = `${c.name} · North Components`;
     $("zoomc").style.display = c.doc ? "none" : "contents";
+    const spec = liveOf(c); $("modec").style.display = spec ? "contents" : "none";
+    $("mLive").classList.toggle("is-on", mode === "live"); $("mSnap").classList.toggle("is-on", mode !== "live");
     for (const s of document.querySelectorAll(".sep")) s.style.display = c.doc ? "none" : "";
     $("hint").hidden = !!c.doc; if (store.get("ncv-zoomed")) $("hint").classList.add("is-gone");
     const i = ALL.indexOf(c); $("prev").disabled = i <= 0; $("next").disabled = i >= ALL.length - 1;
@@ -283,7 +343,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       $("md").textContent = ""; if (c.readme) $("md").append(md(c.readme));
       $("notes").hidden = !c.readme || !notesOn;
       layout(); requestAnimationFrame(layout); // the notes column is in place now, so Fit measures the room that's left
-      frame.src = `components/${encodeURIComponent(c.id)}/preview.html`;
+      const veil = sheet.querySelector(".live-wait");
+      if (spec && mode === "live") { // the product itself, at a desktop window's size; its guidelines stay beside it
+        natW = visW = 1440; natH = 900; frame.hidden = true; live.hidden = false; layout(); showLive(spec);
+      } else {
+        liveRun++; if (veil) veil.classList.add("is-gone"); live.hidden = true; frame.hidden = false;
+        frame.src = `components/${encodeURIComponent(c.id)}/preview.html`;
+      }
     }
     if (push && location.hash !== "#" + c.id) history.replaceState(null, "", "#" + c.id);
   }
@@ -307,6 +373,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     else if (e.key === "1" && cur && !cur.doc) zoomTo(1);
     else if (e.key === "2" && cur && !cur.doc) zoomTo(2);
     else if (e.key === "n" || e.key === "N") $("notesBtn").click();
+    else if ((e.key === "l" || e.key === "L") && cur && liveOf(cur)) setMode("live");
+    else if ((e.key === "s" || e.key === "S") && cur && liveOf(cur)) setMode("snap");
     else if (e.key === "/") { e.preventDefault(); find.focus(); find.select(); }
   }
   addEventListener("keydown", keys);
