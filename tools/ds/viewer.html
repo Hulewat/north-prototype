@@ -117,7 +117,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .mo-h { margin: 36px 0 16px; font-size: 15px; font-weight: 600; color: var(--c-navy); }
 .mo-pair { display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; margin-bottom: 12px; cursor: pointer; }
 .mo-graph, .mo-demo { position: relative; height: 248px; border-radius: 12px; overflow: hidden; isolation: isolate; }
-.mo-demo { background: var(--grain-d), #f3f1ec; }
+.mo-demo { background: var(--grain-d), #f8f5f0; }
 @media (max-width: 640px) { .mo-pair { grid-template-columns: 1fr; } }
 .mo-c { display: flex; flex-direction: column; gap: 4px; text-align: left; }
 .mo-c b { font-weight: 600; color: var(--c-navy); }
@@ -541,76 +541,82 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     const [t0, v0] = tr[j - 1], [t1, v1] = tr[j]; return v0 + ((v1 - v0) * (t - t0)) / (t1 - t0 || 1); };
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), mix = (a, b, u) => "#" + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * u).toString(16).padStart(2, "0")).join("");
   const Lp = (a, b, p) => a + (b - a) * p, cl = (p) => Math.max(0, Math.min(1, p));
-  // fields: North's own colours, each with its grain; the curve takes the field's ink, the abstract takes its accent
+  // fields: North's own colours, each with its grain. The curve takes the field's ink; the objects beside it are solid, grained
+  // like the field: a is the field's own colour, b its partner (navy, or blue beside navy), w the paper white
   const FIELDS = {
-    navy: { bg: "#093555", grid: "rgba(255,255,255,.13)", ink: "#4f7699", trace: "#fefbf9", label: "rgba(171,200,224,.9)", acc: "#093555" },
-    purple: { bg: "#6d4fc2", grid: "rgba(255,255,255,.16)", ink: "#a38ee0", trace: "#fefbf9", label: "rgba(235,228,252,.9)", acc: "#6d4fc2" },
-    coral: { bg: "#ff725c", grid: "rgba(9,53,85,.14)", ink: "#c9584a", trace: "#093555", label: "rgba(9,53,85,.75)", acc: "#e85a44" },
-    teal: { bg: "#0b7d6b", grid: "rgba(255,255,255,.15)", ink: "#52a596", trace: "#fefbf9", label: "rgba(200,236,226,.9)", acc: "#0b7d6b" },
-    blue: { bg: "#2f6a99", grid: "rgba(255,255,255,.15)", ink: "#6f98bb", trace: "#fefbf9", label: "rgba(210,228,242,.9)", acc: "#2f6a99" },
-    sky: { bg: "#abc8e0", grid: "rgba(9,53,85,.12)", ink: "#7fa3c3", trace: "#093555", label: "rgba(9,53,85,.7)", acc: "#3d6d96" },
-    berry: { bg: "#9b1b5a", grid: "rgba(255,255,255,.14)", ink: "#c2678f", trace: "#fefbf9", label: "rgba(240,210,224,.9)", acc: "#9b1b5a" },
+    navy: { bg: "#093555", grid: "rgba(255,255,255,.13)", ink: "#4f7699", trace: "#fefbf9", label: "rgba(171,200,224,.9)", a: "#093555", b: "#2f6a99" },
+    purple: { bg: "#6d4fc2", grid: "rgba(255,255,255,.16)", ink: "#a38ee0", trace: "#fefbf9", label: "rgba(235,228,252,.9)", a: "#6d4fc2", b: "#093555" },
+    coral: { bg: "#ff725c", grid: "rgba(9,53,85,.14)", ink: "#c9584a", trace: "#093555", label: "rgba(9,53,85,.75)", a: "#ff725c", b: "#093555" },
+    teal: { bg: "#0b7d6b", grid: "rgba(255,255,255,.15)", ink: "#52a596", trace: "#fefbf9", label: "rgba(200,236,226,.9)", a: "#0b7d6b", b: "#093555" },
+    blue: { bg: "#2f6a99", grid: "rgba(255,255,255,.15)", ink: "#6f98bb", trace: "#fefbf9", label: "rgba(210,228,242,.9)", a: "#2f6a99", b: "#093555" },
+    sky: { bg: "#abc8e0", grid: "rgba(9,53,85,.12)", ink: "#7fa3c3", trace: "#093555", label: "rgba(9,53,85,.7)", a: "#4f86b5", b: "#093555" },
+    berry: { bg: "#9b1b5a", grid: "rgba(255,255,255,.14)", ink: "#c2678f", trace: "#fefbf9", label: "rgba(240,210,224,.9)", a: "#9b1b5a", b: "#093555" },
   };
-  // the abstracts, drawn in a 300 x 200 box. Each returns the same list of marks every frame: rects {x,y,w,h,r,c,o} or lines
-  // {pts,c,w,q (how much of it is drawn)}; c is "a" (the accent), "t" (a tint of it), "m" (a quiet grey) or "l" (lighter).
-  // g says which mark leaves ghosts and how: "fill" copies, "line" outlines, "y"/"x" a guide at its bottom or left edge
-  const chev = (x, y, up, c = "m") => ({ pts: [[x - 5, y - 2.5 * up], [x, y + 2.5 * up], [x + 5, y - 2.5 * up]], c, w: 1.6 });
+  // the abstracts, drawn in a 300 x 200 box on a 10-unit grid. Each returns the same list of marks every frame: rects
+  // {x,y,w,h,r,c,o} or lines {pts,c,w,q (how much of it is drawn),fill}; c is "a", "b", "w" or "none". g says which mark leaves the
+  // fading trail and how: "fill" copies, "line" outlines, "y" a guide at its bottom edge
+  const chev = (x, y, up, c = "w") => ({ pts: [[x - 6, y - 3 * up], [x, y + 3 * up], [x + 6, y - 3 * up]], c, w: 2.4 });
   const DEMO = {
-    barsLine: { g: { i: 3, m: "fill" }, draw: ([p]) => { const H = [70, 110, 90, 140, 120, 160], Y = [120, 96, 106, 70, 84, 56], q = cl((p - 0.3) / 0.7);
-      const bars = H.map((h, i) => { const cx = 45 + i * 42, w = Lp(22, 8, p), top = Lp(178 - h, Y[i] - 4, p), bot = Lp(178, Y[i] + 4, p); return { x: cx - w / 2, y: top, w, h: bot - top, r: Lp(2, 4, p), c: "a" }; });
-      return [...bars, { pts: Y.map((y, i) => [45 + i * 42, y]), c: "a", w: 2, q }]; } },
-    fullScreen: { g: { i: 0, m: "line" }, draw: ([p]) => { const x = Lp(24, 12, p), y = Lp(112, 12, p), w = Lp(96, 276, p), h = Lp(66, 176, p), k = w / 276;
-      return [{ x, y, w, h, r: 8, c: "l" }, { x: x + 10 * k, y: y + 10 * k, w: 70 * k, h: 8 * k, r: 2, c: "a" },
-        ...[0.5, 0.8, 0.62, 0.95].map((v, i) => ({ x: x + (24 + i * 58) * k, y: y + h - 14 * k - v * 100 * k, w: 34 * k, h: v * 100 * k, r: 2, c: "t" }))]; } },
-    askBubble: { g: { i: 0, m: "line" }, draw: ([s, a, b, c]) => { const x = Lp(96, 40, s), y = Lp(150, 16, s), w = Lp(108, 220, s), h = Lp(30, 170, s);
-      return [{ x, y, w, h, r: 10, c: "l" }, { x: x + 10, y: y + h - 26, w: w - 20, h: 16, r: 4, c: "t" },
-        ...[a, b, c].map((v, i) => ({ x: 56, y: 36 + i * 24 - 10 * (1 - v), w: [150, 120, 170][i], h: 9, r: 2, c: i ? "m" : "a", o: cl(v) * cl((s - 0.6) / 0.4) }))]; } },
-    chatMove: { g: { i: [0, 1], m: "line" }, draw: ([o, n]) => { const box = (x, sc, op) => ({ x: x + 55 - 55 * sc, y: 40 + 60 - 60 * sc, w: 110 * sc, h: 120 * sc, r: 10, c: "t", o: op });
-      return [box(24, 1 - 0.04 * o, 1 - o), box(166, 0.96 + 0.04 * n, n), { x: 36, y: 140, w: 86, h: 10, r: 3, c: "a", o: 1 - o }, { x: 178, y: 140, w: 86, h: 10, r: 3, c: "a", o: n }]; } },
-    accordion: { g: { i: 1, m: "y" }, draw: ([op, r0, r1, r2]) => { const out = [], ex = 62 * op; let y = 14;
-      for (let i = 0; i < 5; i++) { const h = 30 + (i === 1 ? ex : 0); out.push({ x: 70, y, w: 160, h: h - 2, r: 3, c: i === 1 ? "t" : "l" }); y += h; }
-      const top = 44; [r0, r1, r2].forEach((v, k) => out.push({ x: 82, y: top + 14 + k * 14 - 6 * (1 - v), w: [96, 120, 76][k], h: 6, r: 2, c: "a", o: Math.min(cl(v), cl(op * 1.4)) * cl((ex - 14 - k * 14) / 10) }));
-      let cy = 14; for (let i = 0; i < 5; i++) { out.push(chev(214, cy + 14, i === 1 ? 1 - 2 * cl(op) : 1, i === 1 ? "a" : "m")); cy += 30 + (i === 1 ? ex : 0); }
+    barsLine: { g: { i: 3, m: "fill" }, draw: ([p]) => { const H = [60, 100, 80, 130, 110, 150], Y = [130, 100, 110, 70, 90, 50], q = cl((p - 0.3) / 0.7);
+      const bars = H.map((h, i) => { const cx = 40 + i * 44, w = Lp(28, 12, p), top = Lp(170 - h, Y[i] - 6, p), bot = Lp(170, Y[i] + 6, p); return { x: cx - w / 2, y: top, w, h: bot - top, r: Lp(3, 6, p), c: "a" }; });
+      return [...bars, { pts: Y.map((y, i) => [40 + i * 44, y]), c: "a", w: 4, q }]; } },
+    askBubble: { g: { i: 0, m: "line" }, draw: ([s, a, b, c]) => { const k = cl(s), x = Lp(56, 66, s), y = Lp(136, 40, s), w = Lp(28, 190, s), h = Lp(28, 114, s);
+      return [{ x, y, w, h, r: Lp(14, 16, k), c: "a" }, ...[a, b].map((v, i) => ({ x: 86, y: 62 + i * 26 - 10 * (1 - v), w: [130, 90][i], h: 14, r: 3, c: "b", o: cl(v) * cl((k - 0.5) / 0.5) })),
+        { x: 214, y: 120 - 8 * (1 - c), w: 24, h: 24, r: 12, c: "b", o: cl(c) * cl((k - 0.5) / 0.5) }]; } },
+    chatMove: { g: null, draw: ([o, n]) => { const box = (x, sc, op) => [{ x: x + 55 - 55 * sc, y: 30 + 70 - 70 * sc, w: 110 * sc, h: 140 * sc, r: 14, c: "a", o: op }, { x: x + 55 - 39 * sc, y: 100 + 48 * sc, w: 78 * sc, h: 14 * sc, r: 3, c: "w", o: op }];
+      return [...box(30, 1 - 0.04 * o, 1 - o), ...box(160, 0.96 + 0.04 * n, n)]; } },
+    accordion: { g: { i: 1, m: "y" }, draw: ([op, r0, r1, r2]) => { const out = [], ex = 60 * op; let y = 10;
+      for (let i = 0; i < 4; i++) { const h = 28 + (i === 1 ? ex : 0); out.push({ x: 40, y, w: 220, h, r: 6, c: "a" }); y += h + 8; }
+      [r0, r1, r2].forEach((v, k) => out.push({ x: 56, y: 82 + k * 18 - 8 * (1 - v), w: [120, 150, 90][k], h: 8, r: 2, c: "w", o: Math.min(cl(v), cl(op * 1.5)) * cl((ex - 8 - k * 18) / 8) }));
+      y = 10; for (let i = 0; i < 4; i++) { out.push(chev(240, y + 14, i === 1 ? 1 - 2 * cl(op) : 1)); y += 28 + (i === 1 ? ex : 0) + 8; }
       return out; } },
-    hover: { g: { i: 3, m: "line" }, draw: ([p]) => { const cx = 168, cy = 102;
-      return [{ x: 40, y: 50, w: 220, h: 26, r: 4, c: "l" }, { x: 40, y: 89, w: 220, h: 26, r: 4, c: "l" }, { x: 40, y: 128, w: 220, h: 26, r: 4, c: "l" },
-        { x: Lp(cx, 40, p), y: Lp(cy, 89, p), w: Lp(0, 220, p), h: Lp(0, 26, p), r: 4, c: "t", o: 0.85 },
-        { x: 54, y: 98, w: 90, h: 8, r: 2, c: "a" }, { pts: [[cx, cy], [cx, cy + 13], [cx + 3.5, cy + 9.5], [cx + 8.5, cy + 9.5], [cx, cy]], c: "a", w: 1.4, fill: true }]; } },
-    tooltip: { g: { i: 3, m: "fill" }, draw: ([pop, f]) => { const bx = [70, 150, 230], bh = [70, 110, 88], x = 70 + 80 * f, sc = Math.max(0, pop), w = 64 * sc, h = 30 * sc;
-      return [...bx.map((cx, i) => ({ x: cx - 14, y: 180 - bh[i], w: 28, h: bh[i], r: 3, c: "m" })), { x: x - w / 2, y: 54 - h, w, h, r: 6, c: "a" }]; } },
-    drawIn: { g: null, draw: (ps) => [{ x: 18, y: 179, w: 264, h: 1, r: 0, c: "m" }, ...ps.map((p, i) => { const h = [80, 120, 96, 140, 112, 150][i] * Math.max(0, p); return { x: 30 + i * 42, y: 178 - h, w: 24, h, r: 3, c: "a" }; })] },
-    words: { g: { i: 0, m: "fill" }, draw: ([a, b]) => [{ x: 40, y: 76 - 14 * (1 - a), w: 210, h: 16, r: 3, c: "a", o: cl(a) }, { x: 40, y: 106 - 14 * (1 - b), w: 150, h: 10, r: 3, c: "m", o: cl(b) }] },
-    menu: { g: { i: 1, m: "line" }, draw: ([p]) => { const w = Lp(70, 160, p), h = Lp(0, 112, p), k = h / 112;
-      return [{ x: 40, y: 26, w: 70, h: 24, r: 5, c: "a" }, { x: 40, y: 56, w, h, r: 7, c: "l", o: cl(p * 3) },
-        ...[0, 1, 2, 3].map((i) => ({ x: 52, y: 56 + (14 + i * 24) * k, w: [96, 74, 110, 60][i] * (w / 160), h: 7 * k, r: 2, c: i ? "m" : "a", o: cl(p * 2 - 0.4) }))]; } },
-    tabs: { g: { i: 3, m: "fill" }, draw: ([p]) => [{ x: 40, y: 88, w: 50, h: 9, r: 2, c: "m" }, { x: 125, y: 88, w: 50, h: 9, r: 2, c: "m" }, { x: 210, y: 88, w: 50, h: 9, r: 2, c: "m" },
-      { x: Lp(40, 210, p), y: 108, w: 50, h: 4, r: 1, c: "a" }] },
-    press: { g: { i: 0, m: "line" }, draw: ([p]) => { const sc = 1 - 0.05 * p, w = 120 * sc, h = 44 * sc;
-      return [{ x: 150 - w / 2, y: 100 - h / 2, w, h, r: 8, c: "a" }, { x: 150 - 30 * sc, y: 100 - 3.5 * sc, w: 60 * sc, h: 7 * sc, r: 2, c: "l" }]; } },
-    nextChart: { g: { i: 5, m: "line" }, draw: ([o, n]) => { const chart = (x0, op, c) => [{ x: x0, y: 36, w: 180, h: 128, r: 8, c: "l", o: op }, ...[0.45, 0.8, 0.6, 0.95].map((v, i) => ({ x: x0 + 18 + i * 40, y: 150 - v * 96, w: 24, h: v * 96, r: 2, c, o: op }))];
-      return [...chart(60 - 36 * o, 1 - o, "m"), ...chart(60 + 44 * (1 - n), cl(n), "a")]; } },
-    drill: { g: { i: 4, m: "x" }, draw: ([p]) => { const x = Lp(292, 128, p);
-      return [{ x: 20, y: 20, w: 260, h: 160, r: 8, c: "l" }, ...[0, 1, 2].map((i) => ({ x: 34, y: 40 + i * 40, w: [120, 90, 106][i], h: 8, r: 2, c: "m" })),
-        { x, y: 20, w: 152, h: 160, r: 8, c: "t" }, { pts: [[x + 19, 31], [x + 14, 36], [x + 19, 41]], c: "a", w: 1.8 }, { x: x + 26, y: 32, w: 34, h: 8, r: 2, c: "a" },
-        ...[0, 1].map((i) => ({ x: x + 14, y: 70 + i * 30, w: [96, 70][i], h: 8, r: 2, c: "a", o: 0.55 }))]; } },
-    sections: { g: { i: 1, m: "y" }, draw: ([l, ...rs]) => { const lh = 4 * 26 * Math.max(0, l);
-      return [{ x: 40, y: 30, w: 220, h: 26, r: 4, c: "t" }, { x: 40, y: 60, w: 220, h: lh, r: 4, c: "l" }, chev(242, 43, -1 + 2 * (1 - cl(l)), "a"), { x: 52, y: 39, w: 84, h: 8, r: 2, c: "a" },
-        ...rs.map((v, k) => { const y = 69 + k * 26 - 8 * (1 - v); return { x: 54, y, w: [120, 96, 140, 84][k], h: 8, r: 2, c: "m", o: cl(v) * cl((60 + lh - y - 8) / 10) }; })]; } },
+    sections: { g: { i: 1, m: "y" }, draw: ([l, ...rs]) => { const lh = 4 * 30 * Math.max(0, l);
+      return [{ x: 40, y: 20, w: 220, h: 30, r: 6, c: "b" }, { x: 40, y: 54, w: 220, h: lh, r: 0, c: "none", o: 0, g: 1 }, chev(240, 35, -1 + 2 * (1 - cl(l))), { x: 56, y: 31, w: 90, h: 8, r: 2, c: "w" },
+        ...rs.map((v, k) => { const y = 58 + k * 30 - 8 * (1 - v); return { x: 40, y, w: 220, h: 24, r: 6, c: "a", o: cl(v) * cl((54 + lh - y - 10) / 14) }; })]; } },
+    drill: { g: { i: 3, m: "fill" }, draw: ([p]) => { const x = Lp(300, 120, p);
+      return [...[0, 1, 2].map((i) => ({ x: 30, y: 30 + i * 50, w: 240, h: 36, r: 6, c: "b" })),
+        { x, y: 20, w: 160, h: 160, r: 12, c: "a" }, { pts: [[x + 24, 34], [x + 18, 40], [x + 24, 46]], c: "w", w: 2.6 }, { x: x + 34, y: 36, w: 50, h: 8, r: 2, c: "w" },
+        ...[0, 1].map((i) => ({ x: x + 18, y: 70 + i * 26, w: [110, 80][i], h: 12, r: 3, c: "w" }))]; } },
+    nextChart: { g: { i: [4, 5, 6, 7], m: "fill" }, draw: ([o, n]) => { const chart = (x0, op, c) => [0.45, 0.8, 0.6, 0.95].map((v, i) => ({ x: x0 + i * 46, y: 170 - v * 130, w: 32, h: v * 130, r: 3, c, o: op }));
+      return [...chart(66 - 40 * o, 1 - o, "b"), ...chart(66 + 50 * (1 - n), cl(n), "a")]; } },
+    menuSheet: { g: { i: 1, m: "fill" }, draw: ([p, ...rs]) => { const sc = 1 - 0.06 * p, px = Lp(-130, 50, p);
+      return [{ x: 170 - 70 * sc, y: 100 - 90 * sc, w: 140 * sc, h: 180 * sc, r: 14, c: "b" }, { x: px, y: 10, w: 120, h: 180, r: 14, c: "a" },
+        ...[0, 1, 2].map((i) => ({ x: 170 - 52 * sc, y: 100 - 72 * sc + i * 8 * sc, w: 22 * sc, h: 3.5 * sc, r: 1, c: "w", o: 1 - cl(p * 2) })),
+        ...rs.map((v, k) => ({ x: px + 16 - 16 * (1 - v), y: 34 + k * 28, w: [70, 84, 56, 76, 48][k], h: 12, r: 3, c: "w", o: cl(v) }))]; } },
+    fullScreen: { g: { i: 0, m: "line" }, draw: ([p]) => { const x = Lp(30, 10, p), y = Lp(114, 10, p), w = Lp(80, 280, p), h = Lp(56, 180, p), k = w / 280;
+      return [{ x, y, w, h, r: Lp(8, 14, p), c: "a" }, { x: x + 16 * k, y: y + 16 * k, w: 90 * k, h: 12 * k, r: 3, c: "w" },
+        ...[0.5, 0.8, 0.62, 0.95].map((v, i) => ({ x: x + (36 + i * 56) * k, y: y + h - 18 * k - v * 110 * k, w: 36 * k, h: v * 110 * k, r: 3, c: "b" }))]; } },
+    menu: { g: { i: 1, m: "line" }, draw: ([p]) => { const w = Lp(80, 180, p), h = Lp(0, 124, p), k = h / 124;
+      return [{ x: 30, y: 20, w: 80, h: 30, r: 6, c: "a" }, { x: 30, y: 56, w, h, r: 8, c: "b", o: cl(p * 4) }, { x: 44, y: 31, w: 44, h: 8, r: 2, c: "w" },
+        ...[0, 1, 2, 3].map((i) => ({ x: 46, y: 56 + (18 + i * 26) * k, w: [100, 76, 120, 64][i] * (w / 180), h: 10 * k, r: 2, c: "w", o: cl(p * 2 - 0.4) }))]; } },
+    hover: { g: { i: 0, m: "line" }, draw: ([p]) => { const cx = 176, cy = 100;
+      return [{ x: Lp(cx, 30, p), y: Lp(cy, 82, p), w: Lp(0, 240, p), h: Lp(0, 36, p), r: 6, c: "a" },
+        ...[0, 1, 2].map((i) => ({ x: 46, y: 41 + i * 46, w: [110, 140, 90][i], h: 12, r: 3, c: "b" })),
+        { pts: [[cx, cy], [cx, cy + 16], [cx + 4.5, cy + 12], [cx + 11, cy + 12], [cx, cy]], c: "b", w: 1.6, fill: true }]; } },
+    press: { g: { i: 0, m: "line" }, draw: ([p]) => { const sc = 1 - 0.05 * p, w = 150 * sc, h = 56 * sc;
+      return [{ x: 150 - w / 2, y: 100 - h / 2, w, h, r: 10, c: "a" }, { x: 150 - 36 * sc, y: 100 - 5 * sc, w: 72 * sc, h: 10 * sc, r: 2, c: "w" }]; } },
+    words: { g: { i: 0, m: "fill" }, draw: ([a, b]) => [{ x: 40, y: 70 - 12 * (1 - a), w: 220, h: 24, r: 4, c: "a", o: cl(a) }, { x: 40, y: 108 - 12 * (1 - b), w: 160, h: 14, r: 3, c: "b", o: cl(b) }] },
+    drawIn: { g: null, draw: (ps) => [{ x: 20, y: 170, w: 260, h: 3, r: 1, c: "b" }, ...ps.map((p, i) => { const h = [70, 110, 90, 130, 100, 150][i] * Math.max(0, p); return { x: 26 + i * 44, y: 170 - h, w: 28, h, r: 3, c: "a" }; })] },
+    tooltip: { g: { i: 3, m: "fill" }, draw: ([pop, f]) => { const bx = [70, 150, 230], bh = [70, 110, 88], x = 70 + 80 * f, sc = Math.max(0, pop), w = 76 * sc, h = 36 * sc;
+      return [...bx.map((cx, i) => ({ x: cx - 18, y: 180 - bh[i], w: 36, h: bh[i], r: 3, c: "b" })), { x: x - w / 2, y: 58 - h, w, h, r: 8, c: "a" }]; } },
+    tabs: { g: { i: 3, m: "fill" }, draw: ([p]) => [...[40, 120, 200].map((x) => ({ x, y: 84, w: 60, h: 12, r: 3, c: "b" })), { x: Lp(40, 200, p), y: 108, w: 60, h: 6, r: 2, c: "a" }] },
   };
   const MOTION = [
     ["Morph", [
       { t: "Bars become a line", f: "navy", d: "barsLine", p: "One spring carries every bar down to a dot and back. The line starts tracing once it is 30% of the way.", c: "spring 0.85s, bounce 0.06", tracks: [track([S(0.85, 0.06)])] },
-      { t: "The ask bubble becomes the chat", f: "coral", d: "askBubble", p: "It leaves at once and eases in; its parts follow, each a beat behind.", c: "sheet 0.34s ease 0.2, 0.9, 0.25, 1 · parts 0.4s ease 0.22, 1, 0.36, 1, 45ms apart",
-        tracks: [track([E([0.2, 0.9, 0.25, 1], 0.34)]), ...[0, 1, 2].map((i) => track([E(SETTLE, 0.4)], 0.18 + i * 0.045))] },
+      { t: "The ask bubble opens", f: "coral", d: "askBubble", p: "It grows out of the cursor's circle, its corner left on the pointer; what's inside follows, each a beat behind.", c: "0.34s ease 0.2, 0.9, 0.25, 1 · parts 0.4s ease 0.22, 1, 0.36, 1, 45ms apart",
+        tracks: [track([E([0.2, 0.9, 0.25, 1], 0.34)]), ...[0, 1, 2].map((i) => track([E(SETTLE, 0.4)], 0.14 + i * 0.045))] },
       { t: "The chat moves without travelling", f: "blue", d: "chatMove", main: 1, p: "Two moves, not one: it softens away fast where it is, then re-forms where it is going.", c: "out 0.18s ease-in · in 0.4s ease 0.32, 0.72, 0, 1", tracks: [track([E([0.42, 0, 1, 1], 0.18)]), track([E(OUT, 0.4)], 0.18)] },
     ]],
     ["Expand and collapse", [
-      { t: "A card grows open, then folds back", f: "teal", d: "accordion", p: "The card grows; its rows arrive one after another as it lands. Closing is quicker than opening.", c: "open 0.55s ease 0.32, 0.72, 0, 1 · rows 0.3s, 22ms apart · close 0.4s",
+      { t: "A card grows open", f: "teal", d: "accordion", p: "The card grows; its rows arrive one after another as it lands. Closing takes 0.4s, quicker than opening.", c: "open 0.55s ease 0.32, 0.72, 0, 1 · rows 0.3s, 22ms apart · close 0.4s",
         tracks: [track([E(OUT, 0.55)]), ...[0, 1, 2].map((i) => track([E(SETTLE, 0.3)], 0.2 + i * 0.022))] },
       { t: "Sections open and close", f: "sky", d: "sections", p: "The list grows on a spring with no bounce; its rows drop in one after another as it opens.", c: "list spring 0.32s, bounce 0 · rows 0.36s ease 0.22, 1, 0.36, 1, 25ms apart",
         tracks: [track([S(0.32, 0)]), ...[0, 1, 2, 3].map((i) => track([E(SETTLE, 0.36)], 0.02 + i * 0.025))] },
     ]],
     ["Go deeper, go back", [
+      { t: "The phone menu opens", f: "blue", d: "menuSheet", p: "The menu slides in and its rows rise in behind it; the screen you were on steps straight back, a touch smaller.", c: "0.37s ease 0.32, 0.72, 0, 1 · rows 0.34s, 25ms apart · screen to 94% · out 0.54s",
+        tracks: [track([E(OUT, 0.37)]), ...[0, 1, 2, 3, 4].map((i) => track([E(SETTLE, 0.34)], 0.05 + i * 0.025))] },
       { t: "A panel opens over the side, Back returns", f: "purple", d: "drill", p: "In on a spring, out on a short, accelerating ease: it leaves faster than it came.", c: "in spring 0.32s, bounce 0.08 · out 0.16s ease 0.4, 0, 1, 1", tracks: [track([S(0.32, 0.08)])] },
       { t: "One chart gives way to the next", f: "navy", d: "nextChart", main: 1, p: "The old chart lifts out quickly; the new one settles in on a firm spring.", c: "out 0.18s · in spring 0.45s, bounce 0.04", tracks: [track([E(LEAVE, 0.18)]), track([S(0.45, 0.04)], 0.1)] },
     ]],
@@ -629,6 +635,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       { t: "A selection slides to where you clicked", f: "navy", d: "tabs", p: "A spring with a small give: it passes the mark a touch and comes back.", c: "spring 0.38s, bounce 0.16", tracks: [track([S(0.38, 0.16)])] },
     ]],
   ];
+  let grainN = 0;
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let motionLoop = 0;
   function curveCard(m, my) {
@@ -636,7 +643,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     gr.style.background = `var(--grain-l), ${F.bg}`; pair.append(gr, dm); c.append(pair, el("b", null, m.t), el("p", null, m.p), el("code", null, m.c));
     const MAIN = m.tracks[m.main || 0], mStart = MAIN[0][0], mEnd = MAIN[MAIN.length - 1][0];
     const tEnd = Math.max(...m.tracks.map((tr) => tr[tr.length - 1][0]));
-    const PAL = { a: F.acc, t: mix("#f3f1ec", F.acc, 0.22), m: "#d6d2ca", l: "#e6e3dd" };
+    const PAL = { a: F.a, b: F.b, w: "#fefbf9", none: "none" }, gid = "mg" + ++grainN;
     const draw = () => {
       // the curve, on one scale for every move: a column is 100 ms, a row is a quarter of the way
       gr.textContent = ""; const W = gr.clientWidth || 320, H = gr.clientHeight || 240, L = 34, R = W - 14, T = 16, B = H - 34;
@@ -659,7 +666,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
         svgEl("line", { x1: x, x2: x, y1: sy(0), y2: y, stroke: col, "stroke-width": 1.2 }, tickG); svgEl("line", { x1: L, x2: x, y1: y, y2: y, stroke: col, "stroke-width": 1.2 }, tickG); };
       // the abstract: marks made once and moved every frame; the one that moves leaves a short trail that fades as it ages
       dm.textContent = ""; const ds = svgEl("svg", { viewBox: "0 0 300 200", preserveAspectRatio: "xMidYMid meet", style: "position:absolute;inset:0;width:100%;height:100%" }, dm);
-      const ghostG = svgEl("g", {}, ds), liveG = svgEl("g", {}, ds), psAt = (t) => m.tracks.map((tr) => valAt(tr, t));
+      // the objects carry the same grain as the field: a speckle of light laid over every shape, and nowhere else
+      const fl = svgEl("filter", { id: gid, filterUnits: "userSpaceOnUse", x: -150, y: -20, width: 600, height: 240, "color-interpolation-filters": "sRGB" }, svgEl("defs", {}, ds));
+      svgEl("feTurbulence", { type: "fractalNoise", baseFrequency: 1.1, numOctaves: 2, seed: 7, stitchTiles: "stitch", result: "n" }, fl);
+      svgEl("feColorMatrix", { in: "n", type: "matrix", values: "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 -.12", result: "s" }, fl);
+      svgEl("feComposite", { in: "s", in2: "SourceGraphic", operator: "in", result: "g" }, fl); const mg = svgEl("feMerge", {}, fl); svgEl("feMergeNode", { in: "SourceGraphic" }, mg); svgEl("feMergeNode", { in: "g" }, mg);
+      const ghostG = svgEl("g", { filter: `url(#${gid})` }, ds), liveG = svgEl("g", { filter: `url(#${gid})` }, ds), overG = svgEl("g", {}, ds), psAt = (t) => m.tracks.map((tr) => valAt(tr, t));
       const nodes = D.draw(psAt(0)).map((it) => it.pts ? svgEl("polyline", { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1 }, liveG) : svgEl("rect", {}, liveG));
       const setMark = (n, it) => { const o = it.o ?? 1;
         if (it.pts) { n.setAttribute("points", it.pts.map((p) => p.join(",")).join(" ")); n.setAttribute("stroke", PAL[it.c]); n.setAttribute("stroke-width", it.w);
@@ -667,13 +679,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
         n.setAttribute("x", it.x); n.setAttribute("y", it.y); n.setAttribute("width", Math.max(0, it.w)); n.setAttribute("height", Math.max(0, it.h)); n.setAttribute("rx", Math.min(it.r, Math.max(0, it.w) / 2, Math.max(0, it.h) / 2));
         n.setAttribute("fill", PAL[it.c]); n.setAttribute("opacity", o); };
       let ghosts = [];
-      const ghost = (t) => { if (!D.g) return; const its = D.draw(psAt(t)), col = mix("#f3f1ec", F.acc, 0.45);
-        for (const i of [].concat(D.g.i)) { const it = its[i], o = it.o ?? 1; if (o < 0.04 || it.w < 0.5 || it.h < 0.5) continue; let e;
+      const ghost = (t) => { if (!D.g) return; const its = D.draw(psAt(t)), col = PAL.a;
+        for (const i of [].concat(D.g.i)) { const it = its[i], o = it.g ?? it.o ?? 1; if (o < 0.04 || it.w < 0.5 || it.h < 0.5) continue; let e;
           if (D.g.m === "fill") e = svgEl("rect", { x: it.x, y: it.y, width: it.w, height: it.h, rx: Math.min(it.r, it.w / 2, it.h / 2), fill: col }, ghostG);
-          else if (D.g.m === "line") e = svgEl("rect", { x: it.x, y: it.y, width: it.w, height: it.h, rx: Math.min(it.r, it.w / 2, it.h / 2), fill: "none", stroke: col, "stroke-width": 1 }, ghostG);
-          else if (D.g.m === "y") e = svgEl("line", { x1: 0, x2: 300, y1: it.y + it.h, y2: it.y + it.h, stroke: col, "stroke-width": 1 }, ghostG);
+          else if (D.g.m === "line") e = svgEl("rect", { x: it.x, y: it.y, width: it.w, height: it.h, rx: Math.min(it.r, it.w / 2, it.h / 2), fill: "none", stroke: col, "stroke-width": 1.6 }, overG);
+          else if (D.g.m === "y") e = svgEl("line", { x1: 0, x2: 300, y1: it.y + it.h, y2: it.y + it.h, stroke: col, "stroke-width": 1.6 }, ghostG);
           else e = svgEl("line", { x1: it.x, x2: it.x, y1: 0, y2: 200, stroke: col, "stroke-width": 1 }, ghostG);
-          ghosts.push({ e, t, o: o * 0.8 }); } };
+          ghosts.push({ e, t, o: o * (D.g.m === "fill" ? 0.38 : 0.7) }); } };
       const fadeGhosts = (t) => { ghosts = ghosts.filter((g) => { const a = cl(1 - (t - g.t) / TRAIL); if (a <= 0) { g.e.remove(); return false; } g.e.setAttribute("opacity", g.o * a); return true; }); };
       const show = (t) => { D.draw(psAt(t)).forEach((it, i) => setMark(nodes[i], it));
         lit.setAttribute("stroke-dashoffset", t <= mStart ? len : len - lenAt(sx(Math.min(t, mEnd))));
