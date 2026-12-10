@@ -530,64 +530,67 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     return out;
   }
   const MOTION = [
-    { sec: "Morphs", t: "Bars become a line", p: "Each bar draws in to a dot at its own value, then the line traces through the dots. Back again, the line lets go and the dots stretch down into bars.",
+    // Morphs, drawn as compositions of North's own shapes: the 3px-cornered bar, the 7px dot, the coral target, the ring's
+    // wedges and their square keys, the North mark's eight arms, the daily ticks, paper and grain. No placeholder boxes
+    { sec: "Morphs", t: "Bars become a line", p: "Each bar draws in to a dot at its own value, then the line threads through the dots and the target settles across. Back again, the line lets go and the dots stretch down into bars.",
       c: "spring 0.85s, bounce 0.06 · the line starts once the morph is 30% in", run: async (st, W, H) => {
-        T_(st, "ARR movement", { left: "20px", top: "16px", font: "600 13px/18px var(--f)" }); T_(st, "$35.75M", { right: "20px", top: "16px", font: "500 13px/18px var(--f)" });
-        const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, style: "position:absolute;left:0;top:0" }, st), base = H - 34, n = 6, x0 = 24, pitch = (W - 48) / n, bw = Math.min(30, pitch * 0.6);
-        const vals = ARR6.map((v) => base - ((v - 27) / 10) * (H - 84)), cx = (i) => x0 + pitch * i + pitch / 2;
-        svgEl("line", { x1: 16, x2: W - 16, y1: base + 0.5, y2: base + 0.5, stroke: "#d7d7d7", "stroke-width": 1 }, svg);
-        const ty = base - ((36 - 27) / 10) * (H - 84); svgEl("line", { x1: 16, x2: W - 16, y1: ty, y2: ty, stroke: "#ff725c", "stroke-width": 1.2, "stroke-dasharray": "1.5 3", "stroke-linecap": "round" }, svg);
-        MONTHS6.forEach((m, i) => T_(st, m, { left: `${cx(i)}px`, top: `${base + 7}px`, transform: "translateX(-50%)", font: "500 11px/14px var(--f)", color: "#7f7f7f" }));
+        const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, style: "position:absolute;left:0;top:0" }, st), n = 14, x0 = 28, pitch = (W - 56) / n, bw = Math.min(16, pitch * 0.56), base = H - 30;
+        const vals = Array.from({ length: n }, (_, i) => base - (0.22 + 0.62 * (i / (n - 1)) ** 1.4 + 0.07 * Math.sin(i * 1.7)) * (H - 70)), cx = (i) => x0 + pitch * i + pitch / 2;
+        const ramp = ["#123e63", "#123e63", "#2f6a99", "#2f6a99", "#1f5a8c"], col = (i) => (i >= n - 1 ? "#6f9cc4" : ramp[Math.floor((i / n) * ramp.length)]);
+        const ty = base - 0.84 * (H - 70), target = svgEl("line", { x1: 18, x2: W - 18, y1: ty, y2: ty, stroke: "#ff725c", "stroke-width": 1.4, "stroke-dasharray": "1.5 4", "stroke-linecap": "round", opacity: 0 }, svg);
         const line = svgEl("path", { d: vals.map((y, i) => `${i ? "L" : "M"}${cx(i)} ${y}`).join(""), fill: "none", stroke: "#1f5a8c", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
         const len = line.getTotalLength(); line.setAttribute("stroke-dasharray", len);
-        const bars = vals.map((_, i) => svgEl("path", { fill: i === 5 ? "#6f9cc4" : "#1f5a8c", filter: "url(#ncv-grain)" }, svg));
+        const bars = vals.map((_, i) => svgEl("path", { fill: col(i), filter: "url(#ncv-grain)" }, svg));
         const draw = (m) => { vals.forEach((y, i) => { const w = bw + (7 - bw) * m, h = (base - y) + (7 - (base - y)) * m; bars[i].setAttribute("d", barD(cx(i) - w / 2, y - 3.5 * m, w, h, 3 + 0.5 * m)); });
-          line.setAttribute("stroke-dashoffset", len * (1 - Math.min(1, Math.max(0, (m - 0.3) / 0.7)))); };
-        const sp = springFn(0.85, 0.06); draw(0); await wait(600); await tween(sp, draw, 0, 1); await wait(1300); await tween(sp, draw, 1, 0); await wait(400); } },
-    { sec: "Morphs", t: "A chart card opens to full screen", p: "The card in the chat becomes the full-screen view: frame, words and chart ride one curve, so nothing runs ahead. The breakdown arrives once it has mostly landed.",
-      c: "0.45s ease 0.5,0,0.15,1 · corners 8 → 16px · breakdown fades in from 55% of the morph, 70ms apart", run: async (st, W, H) => {
-        const card = paper(st, { overflow: "hidden" }), inner = mk(card, "", { position: "absolute", left: "0", top: "0", width: "200px", height: "110px", transformOrigin: "0 0" });
-        T_(inner, "NRR", { left: "12px", top: "10px", font: "500 11px/14px var(--f)", color: "#545454" }); T_(inner, "99.9%", { left: "12px", top: "24px", font: "500 20px/24px var(--f)" });
-        const svg = svgEl("svg", { viewBox: "0 0 100 40", preserveAspectRatio: "none", style: "position:absolute;left:12px;top:56px;width:108px;height:44px;overflow:visible" }, inner);
-        svgEl("path", { d: "M0 30 L20 18 L40 12 L60 24 L80 8 L100 16", fill: "none", stroke: "#1f5a8c", "stroke-width": 1.6, "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" }, svg);
-        svgEl("circle", { cx: 100, cy: 16, r: 1.6, fill: "#1f5a8c" }, svg);
-        const rows = [["Expansion", "+0.3 pts", "#0b7d6b"], ["Downgrades", "−0.5 pts", "#9b1b5a"], ["Churn", "−0.6 pts", "#9b1b5a"]].map(([a, v, c], i) => {
-          const r = mk(card, "", { position: "absolute", opacity: 0 }); T_(r, a, { left: "0", top: "0" }); T_(r, v, { right: "0", top: "0", color: c }); return r; });
-        const A = { x: 24, y: H - 132, w: 150, h: 110, r: 8, s: 0.75 }, B = { x: 12, y: 12, w: W - 24, h: H - 24, r: 16, s: 1.1 }, L = (a, b, m) => a + (b - a) * m;
-        const draw = (m) => { const w = L(A.w, B.w, m), h = L(A.h, B.h, m);
-          Object.assign(card.style, { left: `${L(A.x, B.x, m)}px`, top: `${L(A.y, B.y, m)}px`, width: `${w}px`, height: `${h}px`, borderRadius: `${L(A.r, B.r, m)}px` });
-          inner.style.transform = `scale(${L(A.s, B.s, m)})`;
-          rows.forEach((r, i) => Object.assign(r.style, { left: `${w * 0.5}px`, width: `${w * 0.46 - 14}px`, top: `${22 + i * 26}px`, opacity: Math.max(0, Math.min(1, (m - 0.55 - i * 0.07) / 0.3)) })); };
-        const fn = bezFn([0.5, 0, 0.15, 1], 450); draw(0); await wait(600); await tween(fn, draw, 0, 1); await wait(1400); await tween(fn, draw, 1, 0); await wait(400); } },
-    { sec: "Morphs", t: "The ask bubble becomes the chat", p: "The navy bubble opens into the chat. Its navy gives way to paper in the first beat; then the header, your chats and the answer lift in, in that order.",
-      c: "0.34s ease 0.2,0.9,0.25,1 · navy to paper in 0.12s · contents rise 6px over 0.4s ease 0.22,1,0.36,1", run: async (st, W, H) => {
-        const b = mk(st, "", { position: "absolute", left: `${W / 2 - 22}px`, top: `${H - 60}px`, width: "44px", height: "44px", borderRadius: "22px", background: "var(--grain-l), #093555", overflow: "hidden", display: "grid", placeItems: "center" });
-        const mark = mk(b, "", {}); mark.innerHTML = NORTH;
-        const parts = [T_(b, "Ask North", { left: "16px", top: "14px", font: "600 13px/18px var(--f)", opacity: 0 }),
-          T_(b, "Conversations", { left: "16px", top: "46px", font: "500 11px/14px var(--f)", color: "#7f7f7f", opacity: 0 }),
-          T_(b, "NRR dip in SMB", { left: "16px", top: "66px", opacity: 0 }), T_(b, "Q4 hiring plan", { left: "16px", top: "88px", opacity: 0 }),
-          T_(b, "Why did NRR slip?", { right: "16px", top: "46px", padding: "4px 10px", borderRadius: "8px", background: "#eceeef", opacity: 0 }),
-          T_(b, "Churn took 0.6 pts and", { left: `${W * 0.42}px`, top: "84px", font: "400 12px/16px var(--f)", color: "#545454", opacity: 0 }),
-          T_(b, "downgrades 0.5; expansion", { left: `${W * 0.42}px`, top: "102px", font: "400 12px/16px var(--f)", color: "#545454", opacity: 0 }),
-          T_(b, "gave 0.3 back.", { left: `${W * 0.42}px`, top: "120px", font: "400 12px/16px var(--f)", color: "#545454", opacity: 0 })];
-        const shut = { left: `${W / 2 - 22}px`, top: `${H - 60}px`, width: "44px", height: "44px", borderRadius: "22px" }, open = { left: "12px", top: "12px", width: `${W - 24}px`, height: `${H - 24}px`, borderRadius: "12px" };
-        await wait(600); mark.animate([{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(.6)" }], { duration: 120, fill: "forwards" });
-        b.animate([shut, open], { duration: 340, easing: bez([0.2, 0.9, 0.25, 1]), fill: "forwards" });
-        b.animate([{ background: "var(--grain-l), #093555" }, { background: "var(--grain-l), #fefbf9" }], { duration: 120, easing: "ease-out", fill: "forwards" });
-        await wait(180); parts.forEach((x, i) => x.animate([{ opacity: 0, transform: `${x.style.transform || ""} translateY(6px)` }, { opacity: 1, transform: x.style.transform || "none" }], { duration: 400, delay: i * 45, easing: bez([0.22, 1, 0.36, 1]), fill: "forwards" }));
-        await wait(1900); parts.forEach((x) => x.animate([{ opacity: 0 }], { duration: 120, fill: "forwards" }));
-        b.animate([{ background: "var(--grain-l), #093555" }], { duration: 200, delay: 140, fill: "forwards" }); mark.animate([{ opacity: 1, transform: "scale(1)" }], { duration: 200, delay: 260, fill: "forwards" });
-        await b.animate([shut], { duration: 340, delay: 60, easing: bez([0.2, 0.9, 0.25, 1]), fill: "forwards" }).finished; await wait(300); } },
-    { sec: "Morphs", t: "The chat moves without travelling", p: "Docking, popping out or going full screen, the chat doesn't slide across the page: it softens away where it is and re-forms where it's going.",
+          const lm = Math.min(1, Math.max(0, (m - 0.3) / 0.7)); line.setAttribute("stroke-dashoffset", len * (1 - lm)); target.setAttribute("opacity", Math.max(0, (m - 0.6) / 0.4)); };
+        const sp = springFn(0.85, 0.06); draw(0); await wait(700); await tween(sp, draw, 0, 1); await wait(1500); await tween(sp, draw, 1, 0); await wait(500); } },
+    { sec: "Morphs", t: "A chart card opens to full screen", p: "A small card becomes the whole view: the ring grows with it on the same curve, and once it has mostly landed its parts are named beside it, each on its own key.",
+      c: "0.45s ease 0.5,0,0.15,1 · corners 8 → 16px · the breakdown fades in from 55% of the morph, 70ms apart", run: async (st, W, H) => {
+        const card = paper(st, { overflow: "hidden" }), svg = svgEl("svg", { viewBox: "-50 -50 100 100", style: "position:absolute" }, card);
+        const parts = [[0.52, "#123e63"], [0.31, "#2f6a99"], [0.17, "#6f9cc4"]], R = 38, gap = 0.035; let a0 = -Math.PI / 2;
+        parts.forEach(([f, c]) => { const a1 = a0 + f * 2 * Math.PI - gap, large = a1 - a0 > Math.PI ? 1 : 0;
+          svgEl("path", { d: `M${R * Math.cos(a0)} ${R * Math.sin(a0)}A${R} ${R} 0 ${large} 1 ${R * Math.cos(a1)} ${R * Math.sin(a1)}`, fill: "none", stroke: c, "stroke-width": 11, filter: "url(#ncv-grain)" }, svg); a0 = a1 + gap; });
+        const keys = parts.map(([f, c], i) => { const r = mk(card, "", { position: "absolute", height: "8px", opacity: 0 });
+          mk(r, "", { position: "absolute", left: "0", top: "0", width: "8px", height: "8px", borderRadius: "2px", background: c });
+          mk(r, "", { position: "absolute", left: "18px", top: "1px", height: "6px", width: `${30 + f * 120}px`, borderRadius: "3px", background: "#dcd8d1" }); return r; });
+        const A = { x: W / 2 - 46, y: H / 2 - 46, w: 92, h: 92, r: 8 }, B = { x: 16, y: 16, w: W - 32, h: H - 32, r: 16 }, L = (a, b, m) => a + (b - a) * m;
+        const draw = (m) => { const x = L(A.x, B.x, m), y = L(A.y, B.y, m), w = L(A.w, B.w, m), h = L(A.h, B.h, m), d = L(70, Math.min(h - 40, w * 0.5), m);
+          Object.assign(card.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, borderRadius: `${L(A.r, B.r, m)}px` });
+          Object.assign(svg.style, { left: `${L((w - d) / 2, w * 0.3 - d / 2, m)}px`, top: `${(h - d) / 2}px`, width: `${d}px`, height: `${d}px` });
+          keys.forEach((k, i) => Object.assign(k.style, { left: `${w * 0.6}px`, top: `${h / 2 - 26 + i * 24}px`, width: `${w * 0.34}px`, opacity: Math.max(0, Math.min(1, (m - 0.55 - i * 0.07) / 0.3)) })); };
+        const fn = bezFn([0.5, 0, 0.15, 1], 450); draw(0); await wait(700); await tween(fn, draw, 0, 1); await wait(1500); await tween(fn, draw, 1, 0); await wait(500); } },
+    { sec: "Morphs", t: "The ask bubble becomes the chat", p: "North's mark is the bubble. Opened, its eight arms swing out and lay themselves down as the conversation: the title first, then your chats, then the answer.",
+      c: "0.34s ease 0.2,0.9,0.25,1 · navy to paper in 0.12s · each part settles over 0.4s ease 0.22,1,0.36,1, 45ms apart", run: async (st, W, H) => {
+        const box = mk(st, "", { position: "absolute", overflow: "hidden", background: "var(--grain-l), #093555" }), D = 52;
+        const shut = { left: `${W / 2 - D / 2}px`, top: `${H / 2 - D / 2}px`, width: `${D}px`, height: `${D}px`, borderRadius: `${D / 2}px` }, open = { left: "16px", top: "16px", width: `${W - 32}px`, height: `${H - 32}px`, borderRadius: "14px" };
+        Object.assign(box.style, shut);
+        // where each arm lies down: [left, top, width, colour] inside the open sheet (title, two chats, your question, three answer lines, North's mark row)
+        const OW = W - 32, lay = [[18, 18, 74, "#093555"], [18, 50, 84, "#cfccc6"], [18, 68, 64, "#cfccc6"], [OW - 118, 50, 100, "#e1e5ea"], [OW * 0.4, 88, OW * 0.46, "#d8d5cf"], [OW * 0.4, 104, OW * 0.4, "#d8d5cf"], [OW * 0.4, 120, OW * 0.28, "#d8d5cf"], [OW * 0.4, 146, 46, "#6d4fc2"]];
+        const arms = lay.map((_, i) => mk(box, "", { position: "absolute", background: "#fff", borderRadius: "2px" }));
+        const star = (i) => ({ left: `${D / 2 - 1.75}px`, top: `${D / 2 - 12}px`, width: "3.5px", height: "12px", transform: `rotate(${i * 45}deg)`, transformOrigin: "50% 100%", background: "#fff", borderRadius: "2px" });
+        const flat = (i) => { const [x, y, w, c] = lay[i]; return { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: "7px", transform: "rotate(0deg)", transformOrigin: "50% 100%", background: c, borderRadius: "4px" }; };
+        arms.forEach((a, i) => Object.assign(a.style, star(i)));
+        await wait(700);
+        box.animate([shut, open], { duration: 340, easing: bez([0.2, 0.9, 0.25, 1]), fill: "forwards" });
+        box.animate([{ background: "var(--grain-l), #093555" }, { background: "var(--grain-d), #fefbf9" }], { duration: 120, easing: "ease-out", fill: "forwards" });
+        // the arms leave the centre with the sheet (they ride its growth), then each lays down in turn
+        arms.forEach((a, i) => { const s0 = star(i); s0.left = `${OW / 2 - 1.75}px`; s0.top = `${(H - 32) / 2 - 12}px`;
+          a.animate([star(i), s0], { duration: 340, easing: bez([0.2, 0.9, 0.25, 1]), fill: "forwards" }).finished.then(() =>
+            a.animate([s0, flat(i)], { duration: 400, delay: i * 45, easing: bez([0.22, 1, 0.36, 1]), fill: "forwards" })); });
+        await wait(2300);
+        arms.forEach((a, i) => a.animate([flat(i), star(i)], { duration: 300, easing: bez([0.4, 0, 0.2, 1]), fill: "forwards" }));
+        box.animate([{ background: "var(--grain-d), #fefbf9" }, { background: "var(--grain-l), #093555" }], { duration: 160, delay: 120, fill: "forwards" });
+        await box.animate([open, shut], { duration: 340, easing: bez([0.2, 0.9, 0.25, 1]), fill: "forwards" }).finished; await wait(400); } },
+    { sec: "Morphs", t: "The chat moves without travelling", p: "Docking, popping out or going full screen, the chat never slides across the page: it dissolves where it is, grain and all, and re-forms where it's going.",
       c: "out: blur 8px, scale 0.97, fading · in: 0.4s ease 0.32,0.72,0,1", run: async (st, W, H) => {
-        // the page it sits on, faint, so you can see where it leaves and where it lands
-        [0, 1, 2].forEach((i) => mk(st, "", { position: "absolute", left: `${W * 0.44}px`, top: `${22 + i * 30}px`, width: `${W * (0.32 - i * 0.06)}px`, height: "9px", borderRadius: "5px", background: "rgba(9,53,85,.07)" }));
-        const at = [{ left: "14px", top: "14px", width: `${W * 0.36}px`, height: `${H - 28}px` }, { left: `${W * 0.42}px`, top: `${H * 0.22}px`, width: `${W * 0.5}px`, height: `${H * 0.62}px` }];
-        const s = paper(st, { ...at[0] }); T_(s, "Ask North", { left: "14px", top: "12px", font: "600 12px/16px var(--f)" });
-        T_(s, "Why did NRR slip?", { right: "12px", top: "40px", padding: "3px 8px", borderRadius: "7px", background: "#eceeef", font: "500 11px/14px var(--f)" });
-        T_(s, "Churn took 0.6 pts.", { left: "14px", top: "72px", font: "400 11px/15px var(--f)", color: "#545454" });
-        for (const i of [1, 0]) { await wait(900);
-          await s.animate([{ opacity: 1, filter: "blur(0)", transform: "scale(1)" }, { opacity: 0, filter: "blur(8px)", transform: "scale(.97)" }], { duration: 180, easing: "ease-in", fill: "forwards" }).finished;
+        const at = [{ left: `${W * 0.16}px`, top: "18px", width: `${W * 0.68}px`, height: `${H - 36}px` }, { left: `${W - 18 - W * 0.34}px`, top: "18px", width: `${W * 0.34}px`, height: `${H - 36}px` }];
+        const s = paper(st, { ...at[0], overflow: "hidden" });
+        // the conversation as the product's daily ticks: rows of 2px marks, the ones that matter in navy
+        const grid = mk(s, "", { position: "absolute", left: "16px", right: "16px", top: "16px", bottom: "16px" });
+        for (let r = 0; r < 6; r++) { const y = r * 22, n = r === 0 ? 10 : 6 + ((r * 7) % 9), right = r === 2;
+          for (let k = 0; k < n; k++) mk(grid, "", { position: "absolute", [right ? "right" : "left"]: `${k * 6}px`, top: `${y}px`, width: "2px", height: r === 0 ? "10px" : "8px", borderRadius: "1px", background: r === 0 ? "#093555" : right ? "#2f6a99" : "#c9c5be", opacity: r === 0 ? 1 : 0.55 + 0.45 * ((k * 13) % 7) / 7 }); }
+        for (const i of [1, 0]) { await wait(1000);
+          await s.animate([{ opacity: 1, filter: "blur(0)", transform: "scale(1)" }, { opacity: 0, filter: "blur(8px)", transform: "scale(.97)" }], { duration: 200, easing: "ease-in", fill: "forwards" }).finished;
           Object.assign(s.style, at[i]);
           await s.animate([{ opacity: 0, filter: "blur(8px)", transform: "scale(.97)" }, { opacity: 1, filter: "blur(0)", transform: "scale(1)" }], { duration: 400, easing: bez([0.32, 0.72, 0, 1]), fill: "forwards" }).finished; } } },
     { t: "A card grows open, then folds back", p: "The same card grows to fill its row; its details arrive row by row once it is nearly there. Closing folds it back into its slot.",
@@ -670,15 +673,24 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
         await cur.animate([{ transform: `translate(${sx + 60}px, ${H - 20}px)` }, { transform: `translate(${sx + 20}px, 50px)` }], { duration: 500, easing: "cubic-bezier(.3,.7,.2,1)", fill: "forwards" }).finished; await wait(200);
         await over.animate([{ opacity: 0, transform: "translateX(24px)" }, { opacity: 1, transform: "none" }], { ...springEase(0.32, 0.08), fill: "forwards" }).finished; await wait(1300);
         await over.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(24px)" }], { duration: 160, easing: bez([0.4, 0, 1, 1]), fill: "forwards" }).finished; await wait(300); } },
-    { t: "Sections open and close", p: "A sidebar group's rows unfold beneath its name and fold back up with no bounce.",
-      c: "spring 0.32s, bounce 0", run: async (st, W, H) => { const side = paper(st, { left: "16px", top: "14px", bottom: "14px", width: `${Math.min(220, W - 32)}px`, overflow: "hidden" });
-        T_(side, "Teams", { left: "16px", top: "14px", font: "500 11px/14px var(--f)", color: "#7f7f7f" }); const chev = T_(side, "⌄", { left: "56px", top: "10px", color: "#7f7f7f", transition: "transform .3s" });
-        const box = mk(side, "", { position: "absolute", left: "0", right: "0", top: "36px", height: "0px", overflow: "hidden" });
-        [["Sales", 75], ["Marketing", 100], ["Onboarding", 80], ["Customer Value", 91], ["RevOps", null]].forEach(([n, v], i) => { const d = mk(box, "", { position: "absolute", left: "16px", top: `${6 + i * 26}px`, width: "7px", height: "7px", marginTop: "5px", borderRadius: "2px", background: "#1f5a8c" });
-          T_(box, n, { left: "30px", top: `${4 + i * 26}px`, font: "500 12px/16px var(--f)", color: "#545454" }); if (v != null) T_(box, String(v), { right: "16px", top: `${4 + i * 26}px`, font: "500 12px/16px var(--f)", color: "#7f7f7f" }); });
-        const sp = springEase(0.32, 0); await wait(400); chev.style.transform = "rotate(0)";
-        await box.animate([{ height: "0px" }, { height: "136px" }], { ...sp, fill: "forwards" }).finished; await wait(1200); chev.style.transform = "rotate(-90deg)";
-        await box.animate([{ height: "136px" }, { height: "0px" }], { ...sp, fill: "forwards" }).finished; await wait(200); } },
+    { t: "Sections open and close", p: "A sidebar group opens: the list grows while each row comes down into place and up from clear, a beat after the last. Closing folds it away.",
+      c: "list: spring 0.32s, bounce 0 · each row drops 8px from clear over 0.36s ease 0.22,1,0.36,1, 25ms apart", run: async (st, W, H) => {
+        const sw = Math.min(220, W - 32), side = paper(st, { left: `${(W - sw) / 2}px`, top: "16px", bottom: "16px", width: `${sw}px`, overflow: "hidden" });
+        T_(side, "Teams", { left: "16px", top: "16px", font: "500 11px/14px var(--f)", color: "#7f7f7f" });
+        const chev = mk(side, "", { position: "absolute", right: "14px", top: "14px", width: "16px", height: "16px", transition: "transform .32s cubic-bezier(.32,.72,0,1)", transform: "rotate(180deg)" });
+        chev.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#7f7f7f" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>';
+        const box = mk(side, "", { position: "absolute", left: "0", right: "0", top: "38px", height: "0px", overflow: "hidden" });
+        const TEAMS = [["Sales", 75, "#744ccb"], ["Marketing", 100, "#257985"], ["Onboarding", 80, "#744ccb"], ["Customer Value", 91, "#257985"], ["RevOps", null, "#7f7f7f"]]; // the sidebar's own dots
+        const rows = TEAMS.map(([n, v, c], i) => { const r = mk(box, "", { position: "absolute", left: "0", right: "0", top: `${4 + i * 28}px`, height: "24px", opacity: 0 });
+          mk(r, "", { position: "absolute", left: "18px", top: "8px", width: "7px", height: "7px", borderRadius: "50%", background: c }); // round, as in the sidebar
+          T_(r, n, { left: "34px", top: "4px", font: "500 12px/16px var(--f)", color: "#545454" }); if (v != null) T_(r, String(v), { right: "16px", top: "4px", font: "500 12px/16px var(--f)", color: "#7f7f7f" }); return r; });
+        const full = 4 + TEAMS.length * 28, sp = springEase(0.32, 0); await wait(500);
+        chev.style.transform = "rotate(0deg)";
+        box.animate([{ height: "0px" }, { height: `${full}px` }], { ...sp, fill: "forwards" });
+        rows.forEach((r, i) => r.animate([{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: 360, delay: i * 25, easing: bez([0.22, 1, 0.36, 1]), fill: "forwards" }));
+        await wait(1700); chev.style.transform = "rotate(180deg)";
+        rows.forEach((r) => r.animate([{ opacity: 1 }, { opacity: 0 }], { ...sp, fill: "forwards" }));
+        await box.animate([{ height: `${full}px` }, { height: "0px" }], { ...sp, fill: "forwards" }).finished; await wait(300); } },
   ];
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let motionLoop = 0;

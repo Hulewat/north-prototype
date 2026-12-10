@@ -274,6 +274,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
   const [hover, setHover] = useState(null);
   const at = useRef({ x: 100, w: 212 });
   const [open, setOpen] = useState(() => Object.fromEntries(NAV.map((s, i) => [i, !s.collapsed])));
+  const opened = useRef(new Set()); // sections opened by a click: their rows come down into place (not on first paint)
   useEffect(() => { if (page && page.startsWith("dept:")) setOpen((o) => ({ ...o, 1: true })); }, [page]);
   const [fly, setFly] = useState(null); // rail: a section's items fly out beside its icon
   const flyT = useRef(null);
@@ -320,7 +321,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
               </button>
             )}
             {s.title && (
-              <button className="sec-head" aria-expanded={open[si]} onClick={() => setOpen((o) => ({ ...o, [si]: !o[si] }))}>
+              <button className="sec-head" aria-expanded={open[si]} onClick={() => { opened.current.add(si); setOpen((o) => ({ ...o, [si]: !o[si] })); }}>
                 <span>{s.title}</span>
                 <motion.span animate={{ rotate: open[si] ? 0 : 180 }} transition={toMotion(M.collapse)} style={{ display: "flex" }}>
                   <Icon k="chev" color="#7f7f7f" />
@@ -329,7 +330,9 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
             )}
             <AnimatePresence initial={false}>
               {open[si] && (
-                <motion.ul key="ul" className="nav-list" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={toMotion(M.collapse)}>
+                // the list grows open while each row drops into place and comes up from clear, one a beat after the last;
+                // closing folds the list away with its rows fading
+                <motion.ul key="ul" className={`nav-list${opened.current.has(si) ? " is-in" : ""}`} initial={{ height: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={toMotion(M.collapse)}>
                   {s.items.map((it, ii) => row(it, `${si}-${ii}`))}
                 </motion.ul>
               )}
