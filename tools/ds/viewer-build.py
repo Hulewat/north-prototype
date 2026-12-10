@@ -62,7 +62,10 @@ js = "window.DS = " + json.dumps(data, ensure_ascii=True).replace("</", "<\\/") 
 open(os.path.join(OUT, "data.js"), "w", encoding="utf-8").write(js)
 shutil.copy(os.path.join(HERE, "viewer.html"), os.path.join(OUT, "index.html"))
 # Live: the prototype itself, the same build, so each component can be used where it lives
-shutil.copy(os.path.join(HERE, "..", "..", "index.html"), os.path.join(OUT, "north.html"))
+proto = open(os.path.join(HERE, "..", "..", "index.html"), encoding="utf-8").read()
+if not proto.lstrip().lower().startswith("<!doctype"):  # served as its own page, not wrapped like the artifact's page: it needs the skeleton itself
+    proto = '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + proto + "</body></html>"
+open(os.path.join(OUT, "north.html"), "w", encoding="utf-8").write(proto)
 files = sorted(os.path.relpath(os.path.join(d, f), OUT) for d, _, fs in os.walk(OUT) for f in fs)
 json.dump(files, open(os.path.join(OUT, "..", "viewer-files.json"), "w"))
 print(f"viewer: {len(comps)} components, {len(files)} files -> {OUT}")
