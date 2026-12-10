@@ -1504,10 +1504,12 @@ function AgentActs({ m, M, toast, onContinue, gcOn, watching, onWatch, bring, on
   );
 }
 // a first-run note and its point are ONE shape: the outline (body + point, soft joins) is drawn as a path, the note's glass is
-// clipped to it, and the same path carries the hairline. The point sits under the icon: --rx from the right edge (20 by default)
-function tipPath(w, H, cx) {
-  const r = 8, hb = H - 6;
-  return `M${r},0 H${w - r} Q${w},0 ${w},${r} V${hb - r} Q${w},${hb} ${w - r},${hb} H${cx + 7} C${cx + 4.5},${hb} ${cx + 3},${hb + 1.5} ${cx + 1.2},${hb + 4.8} Q${cx},${hb + 6.6} ${cx - 1.2},${hb + 4.8} C${cx - 3},${hb + 1.5} ${cx - 4.5},${hb} ${cx - 7},${hb} H${r} Q0,${hb} 0,${hb - r} V${r} Q0,0 ${r},0 Z`;
+// clipped to it. No outline. The point sits under the icon: --rx from the right edge (20 by default)
+function tipPath(W, HH, cx0) {
+  // drawn 2px inside its box, so the outline never sits on the box edge
+  const o = 2, r = 8, w = W - o, H = HH - o, hb = H - 6, cx = cx0;
+  const L = o, T = o;
+  return `M${L + r},${T} H${w - r} Q${w},${T} ${w},${T + r} V${hb - r} Q${w},${hb} ${w - r},${hb} H${cx + 7} C${cx + 4.5},${hb} ${cx + 3},${hb + 1.5} ${cx + 1.2},${hb + 4.8} Q${cx},${hb + 6.6} ${cx - 1.2},${hb + 4.8} C${cx - 3},${hb + 1.5} ${cx - 4.5},${hb} ${cx - 7},${hb} H${L + r} Q${L},${hb} ${L},${hb - r} V${T + r} Q${L},${T} ${L + r},${T} Z`;
 }
 function TipShape() {
   const ref = useRef(null), [g, setG] = useState(null);
@@ -1515,15 +1517,13 @@ function TipShape() {
     const el = ref.current?.parentElement; if (!el) return;
     const read = () => {
       const w = el.offsetWidth, H = el.offsetHeight, rx = parseFloat(getComputedStyle(el).getPropertyValue("--rx")) || 20;
-      const d = tipPath(w, H, Math.min(w - 12, Math.max(12, w - rx)));
+      const d = tipPath(w, H, Math.min(w - 14, Math.max(14, w - rx - 2))); // the box sits 2px wider on the right
       el.style.clipPath = `path("${d}")`; setG({ w, H, d });
     };
     read(); const ro = new ResizeObserver(read); ro.observe(el); return () => ro.disconnect();
   }, []);
   return (
-    <svg ref={ref} className="ob-tip-shape" width={g?.w || 0} height={g?.H || 0} aria-hidden="true">
-      {g && <path d={g.d} fill="none" stroke="rgba(255,255,255,.3)" strokeWidth="1" />}
-    </svg>
+    <i ref={ref} className="ob-tip-shape" aria-hidden="true" />
   );
 }
 function ActBtn({ icon, label, open, M, className = "", ...rest }) {
