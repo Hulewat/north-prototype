@@ -964,12 +964,14 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
                       <motion.div className={`mo-mv${mvH === i ? " is-on" : ""}`} key={r.n} variants={item} transition={toMotion(M.open.content)}
                         onPointerEnter={() => r.without != null && setMvH(i)} onPointerLeave={() => setMvH(null)}>
                         <b className={r.k ? "is-def" : undefined}>{r.n}</b><em style={{ color: r.vc }}>{r.v}</em>
-                        <AnimatePresence>{mvH === i && r.k && (
-                          <motion.div className="tip mo-mv-tip" initial={{ opacity: 0, y: -4, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={toMotion(M.tip)}>
-                            <TipBody id={r.n} title={r.k} rows={(r.top || []).map(([a, v], j) => ({ k: a, v, sep: j === 0 }))} act={false} />
-                          </motion.div>)}</AnimatePresence>
                       </motion.div>
                     ))}
+                    {/* the blue glass tip, the same as chat's (the toast's texture), rising from the hovered dotted name. It lives on the
+                        list, not in the row: the rows' build-in blur would stop the glass blurring what's under it */}
+                    <AnimatePresence>{mvH != null && ml.rows[mvH] && ml.rows[mvH].k && (() => { const r = ml.rows[mvH];
+                      return <motion.div className="mo-mv-tip" key={r.n} style={{ top: 16 + 20 + mvH * 28 - 4 }} initial={{ opacity: 0, y: 4, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, transition: { duration: 0.12 } }} transition={toMotion(M.tip)}>
+                        <b>{r.k}</b>{(r.top || []).map(([a, v]) => <span key={a}>{a}<em>{v}</em></span>)}
+                      </motion.div>; })()}</AnimatePresence>
                   </div>
                   <motion.button className="mo-row" variants={item} transition={toMotion(M.open.content)}>
                     <b>Linked goals</b><span>{m.linked}</span>

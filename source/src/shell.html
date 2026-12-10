@@ -426,8 +426,15 @@ svg text { font-family: var(--font); }
 .mo-mv.is-on { z-index: 5; } /* its tip sits over the rows below it */
 .mo-mv b.is-def { flex: none; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: rgba(84,84,84,.6); cursor: help; }
 .mo-mv b.is-def + em { margin-left: auto; }
-.mo-mv-tip { left: 24px; top: calc(100% + 2px); cursor: default; pointer-events: none; transform-origin: top left; } /* under the dotted name, like the label's own tip */
-.mo-mv-tip .tip-t { margin-bottom: 0; } .mo-mv-tip .tip-r.is-sep { margin-top: 8px; }
+/* who a row is: the blue glass tip (chat's, the toast's texture), above the dotted name */
+.mo-movers { position: relative; }
+.mo-mv-tip { position: absolute; left: 24px; translate: 0 -100%; z-index: 30; display: flex; flex-direction: column; gap: 1px; min-width: 150px; padding: 9px 12px 10px; border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), rgba(9,53,85,.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+  color: rgba(255,255,255,.76); font-size: 12px; line-height: 17px; white-space: nowrap; pointer-events: none; transform-origin: 20px 100%; }
+.mo-mv-tip b { flex: none !important; margin-bottom: 3px; color: #fff; font-weight: 600; text-decoration: none; }
+.mo-mv-tip span { display: flex; gap: 16px; justify-content: space-between; }
+.mo-mv-tip em { min-width: 0 !important; color: #fff; font-style: normal; font-weight: 500; }
+.hx .mo-mv-tip, .talk-r2 .mo-mv-tip { left: 20px; }
 .mo-mv em { font-style: normal; font-weight: 500; min-width: 56px; text-align: right; white-space: nowrap; }
 .mo-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 14px 9px 24px; border-top: 0.5px solid var(--line); text-align: left; transition: background .2s; }
 
