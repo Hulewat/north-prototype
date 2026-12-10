@@ -57,7 +57,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .canvas.is-pan { cursor: grabbing; }
 .canvas.is-pan iframe { pointer-events: none; }
 .pad { padding: 32px; width: max-content; min-width: 100%; }
-.sheet { position: relative; margin: 0 auto; background: var(--c-paper); border-radius: 10px; overflow: hidden; cursor: default; }
+.sheet { position: relative; margin: 0 auto; background: var(--c-paper); border-radius: 10px; overflow: hidden; overflow: clip; cursor: default; } /* clip: the app scrolling a component into view must not scroll this box */
 .sheet iframe[hidden] { display: none; }
 .sheet iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: var(--c-paper); }
 .notes { width: 360px; flex: none; overflow-y: auto; border-left: 1px solid var(--c-line); padding: 24px 28px 48px; background: var(--c-paper); scrollbar-width: thin; }
@@ -109,6 +109,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .sp i { display: block; height: 16px; background: var(--chart-3, #6f9cc4); border-radius: 2px; }
 .sp .rd { width: 56px; height: 40px; background: var(--chart-4, #abc8e0); }
 .sp small { grid-column: 1 / -1; margin-top: -4px; font-size: 12px; color: var(--c-mute); }
+.mo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.mo-c { display: flex; flex-direction: column; gap: 4px; text-align: left; }
+.mo-stage { position: relative; height: 200px; margin-bottom: 10px; border-radius: 10px; background: var(--c-well); overflow: hidden; cursor: pointer; }
+.mo-c b { font-weight: 600; color: var(--c-navy); }
+.mo-c p { margin: 0; color: var(--c-ink); }
+.mo-c code { font: 12px/18px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--c-mute); }
+.mo-stage .k { position: absolute; background: var(--c-paper); border-radius: 8px; }
+.mo-stage .n { position: absolute; background: var(--c-navy); border-radius: 6px; }
+.mo-stage .ln { position: absolute; height: 8px; border-radius: 4px; background: #d3d3d3; }
+.mo-stage .hl { position: absolute; border-radius: 6px; background: rgba(9,53,85,.07); transform-origin: 0 50%; }
+.mo-stage .cur { position: absolute; width: 12px; height: 12px; margin: -2px 0 0 -2px; z-index: 3; }
+.mo-stage .glass { position: absolute; border-radius: 8px; color: #fff; font-size: 12px; padding: 6px 10px; white-space: nowrap;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), rgba(9,53,85,.8); }
 .copied { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 8px 14px; border-radius: 8px; color: #fff; font-weight: 500;
   background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), rgba(9,53,85,.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
   opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
@@ -146,7 +159,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
         <button class="tb" id="next" aria-label="Next (↓)" title="Next (↓)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button>
         <span class="sep"></span>
         <span id="modec" style="display:contents">
-          <button class="tb" id="mLive" title="The real product, where this lives: click, type, open (L)">Live</button>
+          <button class="tb" id="mLive" title="The component itself, working: hover it, click it, open it (T)">Try it</button>
           <button class="tb" id="mSnap" title="Each state side by side, as captured (S)">States</button>
           <span class="sep"></span>
         </span>
@@ -185,6 +198,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     { id: "colour", name: "Colour", group: "Foundations", doc: "colour", sub: "Every colour token and the job it does" },
     { id: "type", name: "Type", group: "Foundations", doc: "type", sub: "The type scale, set in Instrument Sans" },
     { id: "space", name: "Spacing and radius", group: "Foundations", doc: "space", sub: "The spacing steps, page padding and corner radii" },
+    { id: "motion", name: "Motion", group: "Foundations", doc: "motion", sub: "How things arrive, open, answer the pointer and leave" },
   ];
   const ALL = [...DOCS, ...DS.comps.filter((c) => c.group !== "Overview")];
   let cur = null, list = ALL;
@@ -212,11 +226,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   let z = 1, fit = true, natW = 960, natH = 600, visW = 960; // visW: how wide the drawing really is inside its frame
   const Z = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
   const clamp = (v) => Math.min(3, Math.max(0.2, v));
-  const fitZ = () => { const w = canvas.clientWidth - (innerWidth <= 860 ? 32 : 64); return clamp(Math.min(w / visW, 2)); };
+  const fitZ = () => { const w = canvas.clientWidth - (innerWidth <= 860 ? 32 : 64), h = canvas.clientHeight - 64; // fill the width, up to 2×; something tall stops at 100% so it isn't enormous
+    return clamp(Math.min(w / visW, 2, Math.max(h / natH, 1))); };
   function layout() {
     if (fit) z = fitZ();
     sheet.style.width = `${visW * z}px`; sheet.style.height = `${natH * z}px`;
-    for (const f of [frame, live]) { f.style.width = `${natW}px`; f.style.height = `${natH}px`; f.style.transform = `scale(${z})`; }
+    frame.style.width = `${natW}px`; frame.style.height = `${natH}px`; frame.style.transform = `scale(${z})`;
+    live.style.width = "1440px"; live.style.transform = `scale(${z}) translate(${-crop.x}px, ${-crop.y}px)`;
     $("zval").textContent = `${Math.round(z * 100)}%`;
     $("zfit").classList.toggle("is-on", fit);
   }
@@ -270,52 +286,96 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     } catch {}
   });
 
-  // ---------- Live: the real prototype (north.html, the same build), taken to where each component lives, so you can use it.
-  // Where: the page (hash), whose seat, any clicks to get there, and the element to bring into view. The same places the
-  // design system captures its states from (tools/ds/capture-cards.js)
+  // ---------- Try it: the component itself, working. The real prototype (north.html, the same build) opens behind a veil at the
+  // place the component lives, then everything but the component is hidden and the view is cropped to it: you hover it, click
+  // it, open it, and only it shows. The places are the ones the design system captures from (tools/ds/capture-cards.js).
+  // Charts aren't here: their States are already the working chart
   const LIVE = {
     NeedsYou: { hash: "your-day", sel: ".nd" }, Calendar: { hash: "your-day", sel: ".mg-grid" }, AskBar: { hash: "your-day", sel: ".home-ask" },
     MetricTile: { hash: "dashboard", sel: ".top.is-lead:not(.is-goals) > .mtile" }, GoalTiles: { hash: "dashboard", sel: ".top.is-goals" },
-    WorkInProgress: { hash: "work", sel: ".wk-pi" }, WorkRows: { hash: "work", sel: ".wk-list" }, AgentCard: { hash: "agents", sel: ".agt-card2" },
-    AttentionRows: { hash: "company-health", sel: ".talk" }, DeckCard: { hash: "dept-sales", sel: ".tm-blk" }, FileTiles: { hash: "dept-sales", sel: ".fl-grid" },
+    WorkInProgress: { hash: "work", sel: ".wk-pi" }, WorkRows: { hash: "work", sel: ".wk-list", tall: true }, AgentCard: { hash: "agents", sel: ".agt-card2" },
+    AttentionRows: { hash: "company-health", sel: ".talk", tall: true }, DeckCard: { hash: "dept-sales", sel: ".tm-blk" }, FileTiles: { hash: "dept-sales", sel: ".fl-grid" },
     DeckCover: { hash: "dept-revops", sel: ".sd-fit" },
     DealSteps: { hash: "dept-sales", click: ".tm-rows li", sel: ".dp-steps" }, TheirSide: { hash: "dept-sales", click: ".tm-rows li", sel: ".dp-ct" },
     YourWork: { seat: "Sam", hash: "dashboard", sel: ".fd-nc" }, InProgress: { seat: "Sam", hash: "dashboard", sel: ".fd-mv" }, MonthSoFar: { seat: "Sam", hash: "dashboard", sel: ".fd-score" },
-    Line: { hash: "company-health" }, Area: { hash: "company-health" }, Column: { hash: "company-health" }, StackedColumn: { hash: "arr-movement" },
-    HorizontalBars: { hash: "company-health" }, Ring: { hash: "company-health" }, Range: { hash: "company-health" }, Ruler: { seat: "Sam", hash: "dashboard" },
-    TickBar: { hash: "dashboard" }, DailyTicks: { seat: "Sam", hash: "dashboard" }, Sidebar: { hash: "dashboard", sel: "aside" },
-    ChatHome: { hash: "" }, ConversationList: { hash: "" }, Composer: { hash: "" }, Working: { hash: "" }, UserMessage: { hash: "" }, Thread: { hash: "" },
-    ChatAnswer: { hash: "" }, AnswerActions: { hash: "" }, PeopleThread: { hash: "" }, Toast: { hash: "" }, MeetingCard: { hash: "" }, TaskCard: { hash: "" },
-    MessageCard: { hash: "" }, RoutineOffer: { hash: "" }, AnswerWithTake: { hash: "" }, GoogleChat: { hash: "" }, Tooltip: { hash: "dashboard" },
+    Sidebar: { hash: "dashboard", sel: ".side" }, ConversationList: { hash: "", sel: ".chs-col" },
   };
-  const liveOf = (c) => (c.doc || c.id === "Cover" ? null : LIVE[c.id] || { hash: "dashboard" });
-  let mode = store.get("ncv-mode") || "live", liveSeat = "", liveReady = false, liveRun = 0;
+  const liveOf = (c) => (c.doc ? null : LIVE[c.id] || null);
+  let mode = store.get("ncv-mode2") || "live", liveSeat = "", liveReady = false, liveRun = 0, liveSpec = null, liveRaf = 0;
+  const P = 24; // room around the component
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   const find1 = async (d, sel, ms = 6000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const e = d.querySelector(sel); if (e) return e; await wait(120); } return null; };
   const loaded = () => new Promise((r) => live.addEventListener("load", r, { once: true }));
+  const ISO = "ncv-iso", ISO_CSS = `html.${ISO} body * { visibility: hidden !important; }
+    html.${ISO} .ncv-t, html.${ISO} .ncv-t * { visibility: visible !important; }
+    html.${ISO}, html.${ISO} body { background: #fefbf9 !important; }`;
+  let crop = { x: 0, y: 0, w: 600, h: 400 }, fitW = 0, refit = 0, bTick = 0, bLast = null;
+  // what the component covers: its own box and anything of it that sits outside (a checkbox hung in the margin, an open menu)
+  function bounds(e, r) {
+    if (bTick++ % 4 && bLast) return { l: Math.min(r.left, bLast.dl + r.left), t: Math.min(r.top, bLast.dt + r.top), r: Math.max(r.right, bLast.dr + r.right), b: Math.max(r.bottom, bLast.db + r.bottom) };
+    let l = r.left, t = r.top, rr = r.right, bb = r.bottom;
+    for (const x of e.querySelectorAll("*")) { const q = x.getBoundingClientRect(); if (!q.width || !q.height) continue; if (q.left < l) l = q.left; if (q.top < t) t = q.top; if (q.right > rr) rr = q.right; if (q.bottom > bb) bb = q.bottom; }
+    l = Math.max(l, r.left - 80); t = Math.max(t, r.top - 80); rr = Math.min(rr, r.right + 80); bb = Math.min(bb, r.bottom + 80); // a stray far-off child can't blow it up
+    bLast = { dl: l - r.left, dt: t - r.top, dr: rr - r.right, db: bb - r.bottom }; return { l, t, r: rr, b: bb };
+  }
+  // scroll every scroller it sits in so its top shows, nearest first, then the page
+  function reveal(e) {
+    const w = live.contentWindow;
+    for (let a = e.parentElement; a && a !== live.contentDocument.body; a = a.parentElement) {
+      const cs = w.getComputedStyle(a); if (!/(auto|scroll)/.test(cs.overflowY + cs.overflowX) ) continue;
+      const ar = a.getBoundingClientRect(), er = e.getBoundingClientRect();
+      if (a.scrollHeight > a.clientHeight) a.scrollTop += er.top - ar.top - 16;
+      if (a.scrollWidth > a.clientWidth && (er.left < ar.left || er.right > ar.right)) a.scrollLeft += er.left - ar.left - 16;
+    }
+    const er = e.getBoundingClientRect(); if (er.top < 0 || er.bottom > w.innerHeight) w.scrollBy(0, er.top - 16);
+  }
+  function liveFrame() { // follow the component as it opens, grows or moves; the crop and the sheet go with it
+    cancelAnimationFrame(liveRaf); if (!liveSpec || live.hidden) return;
+    let d; try { d = live.contentDocument; } catch { return; }
+    const e = d && d.querySelector(liveSpec.sel);
+    if (e) { if (!e.classList.contains("ncv-t")) { d.querySelectorAll(".ncv-t").forEach((x) => x.classList.remove("ncv-t")); e.classList.add("ncv-t"); }
+      let r = e.getBoundingClientRect(); const vh = live.contentWindow.innerHeight;
+      // the app draws only what's inside its window and its scrollers: when the component moves out (opening scrolls the page), bring it back
+      if ((r.top < 0 || r.bottom > vh) && r.height < vh) { reveal(e); r = e.getBoundingClientRect(); }
+      const b = bounds(e, r), n = { x: b.l - P, y: b.t - P, w: b.r - b.l + P * 2, h: b.b - b.t + P * 2 };
+      if (Math.abs(n.x - crop.x) + Math.abs(n.y - crop.y) + Math.abs(n.w - crop.w) + Math.abs(n.h - crop.h) > 1) {
+        crop = n; natW = visW = n.w; natH = n.h; layout();
+        // opened or closed (a big change in size): once it settles, fit it again so the whole of it shows
+        if (fitW && (n.w > fitW * 1.25 || n.w < fitW * 0.8)) { clearTimeout(refit); refit = setTimeout(() => { fit = true; layout(); fit = false; fitW = crop.w; }, 450); } } }
+    if (sheet.scrollTop || sheet.scrollLeft) { sheet.scrollTop = 0; sheet.scrollLeft = 0; } // in case the browser has no overflow: clip
+    liveRaf = requestAnimationFrame(liveFrame);
+  }
   async function showLive(spec) {
-    const run = ++liveRun, seat = spec.seat || "";
-    let veil = sheet.querySelector(".live-wait"); if (!veil) { veil = document.createElement("div"); veil.className = "live-wait"; veil.textContent = "Opening North…"; sheet.append(veil); }
+    const run = ++liveRun, seat = spec.seat || ""; liveSpec = null; cancelAnimationFrame(liveRaf);
+    let veil = sheet.querySelector(".live-wait"); if (!veil) { veil = document.createElement("div"); veil.className = "live-wait"; veil.textContent = "Opening…"; sheet.append(veil); }
     veil.classList.remove("is-gone");
-    if (!liveReady || seat !== liveSeat || !spec.hash) { // a fresh copy opens in leadership's seat (and the chat, at Ask North, clean); another seat is one switch away
+    live.style.height = spec.tall ? "1600px" : "1000px"; // the app's window: tall enough that a long list isn't cut by it
+    if (!liveReady || seat !== liveSeat || !spec.hash) { // a fresh copy opens in leadership's seat (the chat at Ask North, clean); another seat is one switch away
       const l = loaded(); live.src = "north.html" + (spec.hash ? "#" + spec.hash : ""); await l; liveReady = true; liveSeat = ""; await wait(1100);
-      try { const d = live.contentDocument; d.addEventListener("wheel", (e) => { const r = live.getBoundingClientRect(); onWheel(e, r.left, r.top, z); }, { passive: false }); d.addEventListener("keydown", (e) => (e.metaKey || e.ctrlKey) && keys(e)); /* the app keeps its own keys; only zoom passes up */ } catch {}
+      try { const d = live.contentDocument; const st = d.createElement("style"); st.textContent = ISO_CSS; d.head.append(st);
+        d.addEventListener("wheel", (e) => { const r = live.getBoundingClientRect(); onWheel(e, r.left, r.top, z); }, { passive: false });
+        d.addEventListener("keydown", (e) => (e.metaKey || e.ctrlKey) && keys(e)); /* the app keeps its own keys; only zoom passes up */ } catch {}
     }
     if (run !== liveRun) return;
     let d; try { d = live.contentDocument; } catch { veil.classList.add("is-gone"); return; }
+    d.documentElement.classList.remove(ISO);
     if (seat && seat !== liveSeat) {
       const a = await find1(d, ".acct"); a && a.click(); await wait(350);
       const o = [...d.querySelectorAll(".acct-o")].find((x) => x.textContent.includes(seat)); o && o.click(); liveSeat = seat; await wait(1000);
     }
     if (run !== liveRun) return;
-    live.contentWindow.location.hash = spec.hash || ""; if (!spec.hash) try { live.contentWindow.history.replaceState(null, "", live.contentWindow.location.pathname); live.contentWindow.dispatchEvent(new HashChangeEvent("hashchange")); } catch {}
-    await wait(900); if (run !== liveRun) return;
+    // a seat switch lands on that person's Home: step off the page and back so the page itself opens
+    if (live.contentWindow.location.hash.slice(1) === (spec.hash || "")) { live.contentWindow.location.hash = "work"; await wait(400); }
+    live.contentWindow.location.hash = spec.hash || ""; await wait(900); if (run !== liveRun) return;
     if (spec.click) { const e = await find1(d, spec.click, 4000); // click it the way a pointer would: whatever sits at its middle
       if (e) { e.scrollIntoView({ block: "center" }); await wait(250); const r = e.getBoundingClientRect(), t = d.elementFromPoint(r.left + Math.min(r.width / 2, 160), r.top + r.height / 2) || e; t.click(); await wait(1600); } }
-    if (spec.sel) { const e = await find1(d, spec.sel, 4000); if (e) e.scrollIntoView({ block: "center", behavior: "smooth" }); }
-    veil.classList.add("is-gone");
+    const t = await find1(d, spec.sel, 4000); if (run !== liveRun) return;
+    if (t) reveal(t);
+    d.documentElement.classList.add(ISO); liveSpec = spec; crop = { x: 0, y: 0, w: 0, h: 0 }; fitW = 0; bLast = null; fit = true; liveFrame();
+    await wait(80); if (run === liveRun) { fit = false; fitW = crop.w; veil.classList.add("is-gone"); } // fitted once; it re-fits only when it opens or closes
   }
-  function setMode(m) { mode = m; store.set("ncv-mode", m); $("mLive").classList.toggle("is-on", m === "live"); $("mSnap").classList.toggle("is-on", m === "snap"); if (cur && !cur.doc) go(cur.id, false); }
+
+  function setMode(m) { mode = m; store.set("ncv-mode2", m); $("mLive").classList.toggle("is-on", m === "live"); $("mSnap").classList.toggle("is-on", m === "snap"); if (cur && !cur.doc) go(cur.id, false); }
   $("mLive").onclick = () => setMode("live"); $("mSnap").onclick = () => setMode("snap");
 
   // ---------- open one
@@ -345,9 +405,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       layout(); requestAnimationFrame(layout); // the notes column is in place now, so Fit measures the room that's left
       const veil = sheet.querySelector(".live-wait");
       if (spec && mode === "live") { // the product itself, at a desktop window's size; its guidelines stay beside it
-        natW = visW = 1440; natH = 900; frame.hidden = true; live.hidden = false; layout(); showLive(spec);
+        frame.hidden = true; live.hidden = false; showLive(spec);
       } else {
-        liveRun++; if (veil) veil.classList.add("is-gone"); live.hidden = true; frame.hidden = false;
+        liveRun++; liveSpec = null; cancelAnimationFrame(liveRaf); if (veil) veil.classList.add("is-gone"); live.hidden = true; frame.hidden = false;
         frame.src = `components/${encodeURIComponent(c.id)}/preview.html`;
       }
     }
@@ -373,7 +433,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     else if (e.key === "1" && cur && !cur.doc) zoomTo(1);
     else if (e.key === "2" && cur && !cur.doc) zoomTo(2);
     else if (e.key === "n" || e.key === "N") $("notesBtn").click();
-    else if ((e.key === "l" || e.key === "L") && cur && liveOf(cur)) setMode("live");
+    else if ((e.key === "t" || e.key === "T") && cur && liveOf(cur)) setMode("live");
     else if ((e.key === "s" || e.key === "S") && cur && liveOf(cur)) setMode("snap");
     else if (e.key === "/") { e.preventDefault(); find.focus(); find.select(); }
   }
@@ -425,7 +485,94 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   const head = (h, p) => { const f = el("div", "doc fd"); f.append(el("h2", null, h), el("p", null, p)); return f; };
   const copied = (t) => { const c = $("copied"); c.textContent = t; c.classList.add("is-on"); clearTimeout(copied.t); copied.t = setTimeout(() => c.classList.remove("is-on"), 1300); };
   const val = (v) => (v && typeof v === "object" ? v.light || Object.values(v)[0] : v);
+  // ---------- Motion: each move the product makes, drawn abstractly, with its real timing (App.jsx SPEC, the values DialKit
+  // tunes). A spring is "settles in N s, bounce B"; it plays here through the same maths motion uses, turned into a linear() easing
+  const springEase = (vd, bounce) => { // motion's visualDuration/bounce → stiffness/damping, then sampled to a linear() curve
+    const k = Math.pow((2 * Math.PI) / (vd * 1.2), 2), c = 2 * Math.min(1, Math.max(0.05, 1 - bounce)) * Math.sqrt(k);
+    let x = 0, v = 0; const dt = 1 / 120, pts = []; let t = 0;
+    while (t < 4) { const a = -k * (x - 1) - c * v; v += a * dt; x += v * dt; t += dt; pts.push(x); if (t > vd && Math.abs(x - 1) < 0.001 && Math.abs(v) < 0.01) break; }
+    const step = Math.max(1, Math.floor(pts.length / 60)), s = [0, ...pts.filter((_, i) => i % step === 0), 1];
+    return { easing: `linear(${s.map((y) => y.toFixed(4)).join(", ")})`, duration: Math.round(t * 1000) };
+  };
+  const bez = (b) => `cubic-bezier(${b.join(", ")})`;
+  const mk = (st, cls, css) => { const e = document.createElement("div"); e.className = cls; Object.assign(e.style, css); st.append(e); return e; };
+  const CURSOR = '<svg width="12" height="16" viewBox="0 0 12 16"><path d="M1 1v12l3.2-3 2.3 5 1.8-.8-2.2-4.9H10z" fill="#093555" stroke="#fff" stroke-width="1"/></svg>';
+  const MOTION = [
+    { t: "A card grows open, then folds back", p: "The same card grows to fill its row; its details arrive row by row once it is nearly there. Closing folds it back into its slot.",
+      c: "open 0.55s ease 0.32,0.72,0,1 · details wait 0.08s, each 0.3s ease 0.22,1,0.36,1, 0.022s apart · close 0.4s",
+      run: (st, W, H) => { const k = mk(st, "k", { left: "20px", top: "20px", width: "90px", height: "64px" }); const rows = [0, 1, 2, 3].map((i) => mk(st, "ln", { left: `${W * 0.52}px`, top: `${44 + i * 22}px`, width: `${W * 0.32}px`, opacity: 0 }));
+        const o = { duration: 550, easing: bez([0.32, 0.72, 0, 1]), fill: "forwards" };
+        k.animate([{ width: "90px", height: "64px" }, { width: `${W - 40}px`, height: `${H - 40}px` }], o);
+        rows.forEach((r, i) => r.animate([{ opacity: 0, transform: "translateY(6px)", filter: "blur(3px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 300, delay: 80 + 300 + i * 22, easing: bez([0.22, 1, 0.36, 1]), fill: "forwards" }));
+        return wait(1700).then(() => { rows.forEach((r) => r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: "forwards" })); return k.animate([{ width: `${W - 40}px`, height: `${H - 40}px` }, { width: "90px", height: "64px" }], { duration: 400, easing: bez([0.32, 0.72, 0, 1]), fill: "forwards" }).finished; }); } },
+    { t: "Hover grows out from the pointer", p: "A row's highlight starts where the pointer came in and spreads to both ends. Sidebar, menus and lists.",
+      c: "0.5s ease 0.32,0.72,0,1", run: (st, W) => { const ys = [40, 76, 112, 148]; ys.forEach((y) => mk(st, "ln", { left: "40px", top: `${y + 8}px`, width: `${W * 0.4}px` }));
+        const cur = mk(st, "cur", {}); cur.innerHTML = CURSOR; let chain = Promise.resolve();
+        ys.forEach((y, i) => { chain = chain.then(async () => { const x = 60 + ((i * 53) % 140); cur.animate([{ transform: `translate(${x}px, ${y + 10}px)` }], { duration: 260, easing: "ease-out", fill: "forwards" }); await wait(260);
+          const h = mk(st, "hl", { left: "24px", top: `${y}px`, width: `${W - 48}px`, height: "24px", transformOrigin: `${x - 24}px 50%` });
+          await h.animate([{ transform: "scaleX(0)", opacity: 0 }, { transform: "scaleX(1)", opacity: 1 }], { duration: 500, easing: bez([0.32, 0.72, 0, 1]), fill: "forwards" }).finished; await wait(250); h.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }); }); });
+        return chain; } },
+    { t: "A tooltip pops in and follows", p: "It rises from the mark it describes, then glides with the pointer from mark to mark instead of blinking.",
+      c: "pop spring 0.35s, bounce 0.1 · follow spring 0.22s, bounce 0", run: async (st, W, H) => { const xs = [0.18, 0.38, 0.58, 0.78].map((f) => f * W), hs = [60, 90, 74, 110];
+        xs.forEach((x, i) => mk(st, "n", { left: `${x - 12}px`, top: `${H - 20 - hs[i]}px`, width: "24px", height: `${hs[i]}px`, borderRadius: "3px 3px 0 0", background: "#1f5a8c" }));
+        const tip = mk(st, "glass", { left: "0px", top: "0px", opacity: 0 }); tip.textContent = "Oct · $35.75M"; const pop = springEase(0.35, 0.1), fol = springEase(0.22, 0);
+        const at = (i) => `translate(${xs[i] - 48}px, ${H - 20 - hs[i] - 38}px)`;
+        tip.animate([{ transform: at(0) + " scale(.94)", opacity: 0 }, { transform: at(0), opacity: 1 }], { ...pop, fill: "forwards" }); await wait(600);
+        for (let i = 1; i < 4; i++) { tip.animate([{ transform: at(i) }], { ...fol, fill: "forwards" }); await wait(520); }
+        await tip.animate([{ opacity: 0 }], { duration: 120, fill: "forwards" }).finished; } },
+    { t: "Charts draw in, mark by mark", p: "Bars rise from the baseline, each a beat after the last, so the eye reads them left to right.",
+      c: "each 0.8s ease 0.16,1,0.3,1 · spread 0.55 of the draw across the marks", run: (st, W, H) => { const n = 8, bw = (W - 60) / n;
+        const bars = Array.from({ length: n }, (_, i) => mk(st, "n", { left: `${30 + i * bw + 4}px`, bottom: "20px", width: `${bw - 8}px`, height: `${40 + ((i * 37) % 90)}px`, borderRadius: "3px 3px 0 0", background: "#1f5a8c", transformOrigin: "50% 100%" }));
+        return Promise.all(bars.map((b, i) => b.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 800, delay: (i / n) * 0.55 * 800, easing: bez([0.16, 1, 0.3, 1]), fill: "forwards" }).finished)).then(() => wait(900)); } },
+    { t: "Words arrive", p: "A greeting or a heading drops a little and comes into focus, never just appears.",
+      c: "drops 12px · from 8px blur · 0.6s ease 0.22,1,0.36,1", run: (st, W, H) => { const e = mk(st, "", { position: "absolute", left: "0", right: "0", top: `${H / 2 - 16}px`, textAlign: "center", font: "500 22px/30px var(--f)", color: "#093555" }); e.textContent = "Good morning, Beyonce";
+        return e.animate([{ opacity: 0, transform: "translateY(-12px)", filter: "blur(8px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 600, easing: bez([0.22, 1, 0.36, 1]), fill: "forwards" }).finished.then(() => wait(1400)); } },
+    { t: "A menu grows out of its button", p: "It unfolds from the button that opened it, so you can see where it came from.",
+      c: "0.62s ease 0.16,1,0.3,1", run: async (st, W) => { const b = mk(st, "n", { left: "30px", top: "30px", width: "96px", height: "28px" });
+        const m = mk(st, "k", { left: "30px", top: "64px", width: "180px", height: "112px", transformOrigin: "20px 0", opacity: 0 }); [0, 1, 2].forEach((i) => mk(m, "ln", { left: "14px", top: `${22 + i * 28}px`, width: "110px" }));
+        b.animate([{ transform: "scale(1)" }, { transform: "scale(.97)" }, { transform: "scale(1)" }], { duration: 220 }); await wait(120);
+        await m.animate([{ opacity: 0, transform: "scale(.92)" }, { opacity: 1, transform: "none" }], { duration: 620, easing: bez([0.16, 1, 0.3, 1]), fill: "forwards" }).finished; await wait(900);
+        await m.animate([{ opacity: 0, transform: "scale(.96) translateY(4px)" }], { duration: 140, fill: "forwards" }).finished; } },
+    { t: "A selection slides to where you clicked", p: "Toggles and tabs: the marker springs to the new choice with a small give.",
+      c: "spring 0.38s, bounce 0.16", run: async (st, W, H) => { const y = H / 2 - 16, w = 84; const bar = mk(st, "", { position: "absolute", left: "30px", top: `${y}px`, width: `${w * 3 + 8}px`, height: "32px", borderRadius: "8px", background: "#e4e7ea" });
+        const pill = mk(st, "k", { left: "34px", top: `${y + 4}px`, width: `${w}px`, height: "24px", borderRadius: "6px" }); const sp = springEase(0.38, 0.16);
+        for (const i of [1, 2, 0]) { await wait(500); await pill.animate([{ transform: `translateX(${i * w}px)` }], { ...sp, fill: "forwards" }).finished; } } },
+    { t: "A button gives when pressed", p: "It dips a little under the press and springs back.",
+      c: "scale 0.97 · spring 0.2s, bounce 0.3", run: async (st, W, H) => { const b = mk(st, "n", { left: `${W / 2 - 70}px`, top: `${H / 2 - 18}px`, width: "140px", height: "36px" }); const sp = springEase(0.2, 0.3);
+        for (let i = 0; i < 2; i++) { await wait(500); await b.animate([{ transform: "scale(1)" }, { transform: "scale(.97)" }], { duration: 90, fill: "forwards" }).finished; await b.animate([{ transform: "scale(.97)" }, { transform: "scale(1)" }], { ...sp, fill: "forwards" }).finished; } } },
+    { t: "One chart gives way to the next", p: "Switching a view: the old chart lifts and softens away as the new one settles in.",
+      c: "spring 0.45s, bounce 0.04 · out up 6px with 3px blur · in from 8px below with 4px blur", run: async (st, W, H) => { const sp = springEase(0.45, 0.04);
+        const a = mk(st, "", { position: "absolute", left: "30px", right: "30px", top: "30px", bottom: "30px" }); [60, 100, 80, 120, 90].forEach((h, i) => mk(a, "n", { left: `${i * 20}%`, bottom: "0", width: "14%", height: `${h}px`, borderRadius: "3px 3px 0 0", background: "#1f5a8c" }));
+        await wait(700); a.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-6px)", filter: "blur(3px)" }], { duration: 180, fill: "forwards" });
+        const b = mk(st, "", { position: "absolute", left: "30px", right: "30px", top: "30px", bottom: "30px", opacity: 0 }); const l = document.createElementNS("http://www.w3.org/2000/svg", "svg"); l.setAttribute("viewBox", "0 0 100 50"); l.setAttribute("preserveAspectRatio", "none"); l.style.cssText = "width:100%;height:100%";
+        l.innerHTML = '<path d="M0 40 L25 25 L50 32 L75 12 L100 18" fill="none" stroke="#1f5a8c" stroke-width="1.5" vector-effect="non-scaling-stroke"/>'; b.append(l);
+        await b.animate([{ opacity: 0, transform: "translateY(8px)", filter: "blur(4px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { ...sp, fill: "forwards" }).finished; await wait(900); } },
+    { t: "A panel opens over the side, Back returns", p: "A list's detail slides over the panel it came from; Back (top left) or Esc takes it away the same way.",
+      c: "in spring 0.32s, bounce 0.08, from 24px right · out 0.16s ease 0.4,0,1,1", run: async (st, W, H) => { const side = mk(st, "k", { right: "20px", top: "20px", width: `${W * 0.46}px`, bottom: "20px" }); [0, 1, 2, 3].forEach((i) => mk(side, "ln", { left: "16px", top: `${24 + i * 26}px`, width: "60%" }));
+        const over = mk(st, "k", { right: "20px", top: "20px", width: `${W * 0.46}px`, bottom: "20px", opacity: 0 }); mk(over, "ln", { left: "16px", top: "18px", width: "34px", background: "#093555" }); [0, 1, 2, 3, 4].forEach((i) => mk(over, "ln", { left: "16px", top: `${46 + i * 22}px`, width: `${50 + ((i * 17) % 30)}%` }));
+        await wait(500); await over.animate([{ opacity: 0, transform: "translateX(24px)" }, { opacity: 1, transform: "none" }], { ...springEase(0.32, 0.08), fill: "forwards" }).finished; await wait(1100);
+        await over.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(24px)" }], { duration: 160, easing: bez([0.4, 0, 1, 1]), fill: "forwards" }).finished; } },
+    { t: "Sections open and close", p: "A sidebar group's rows unfold beneath its name and fold back up with no bounce.",
+      c: "spring 0.32s, bounce 0", run: async (st, W) => { mk(st, "ln", { left: "30px", top: "34px", width: "90px", background: "#093555" }); const box = mk(st, "", { position: "absolute", left: "30px", top: "54px", width: `${W - 60}px`, height: "0px", overflow: "hidden" });
+        [0, 1, 2, 3].forEach((i) => mk(box, "ln", { left: "12px", top: `${10 + i * 24}px`, width: `${45 + ((i * 13) % 30)}%` })); const sp = springEase(0.32, 0);
+        await wait(300); await box.animate([{ height: "0px" }, { height: "104px" }], { ...sp, fill: "forwards" }).finished; await wait(900); await box.animate([{ height: "104px" }, { height: "0px" }], { ...sp, fill: "forwards" }).finished; } },
+  ];
+  const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let motionLoop = 0;
+  function motionPage() {
+    const f = head("Motion", "Every move the product makes, drawn plainly with its real timing. Each plays on a loop; click one to play it again.");
+    const g = el("div", "mo-grid"), my = ++motionLoop;
+    for (const m of MOTION) {
+      const c = el("div", "mo-c"), st = el("div", "mo-stage"); c.append(st, el("b", null, m.t), el("p", null, m.p), el("code", null, m.c)); g.append(c);
+      let token = 0;
+      const play = async () => { const me = ++token; st.textContent = ""; const W = st.clientWidth || 320, H = st.clientHeight || 200;
+        try { await m.run(st, W, H); } catch {} if (me === token && my === motionLoop && !REDUCE && document.body.contains(st)) { await wait(700); if (me === token && my === motionLoop) play(); } };
+      st.onclick = () => play(); requestAnimationFrame(play);
+    }
+    f.append(g); return f;
+  }
   const DOC = {
+    motion: motionPage,
     readme: () => { const d = el("div", "doc"); d.append(md(DS.readme || "")); return d; },
     colour: () => {
       const f = head("Colour", "Click a colour to copy its value. What each one is for is under it.");
