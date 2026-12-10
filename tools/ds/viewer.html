@@ -115,8 +115,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .sp small { grid-column: 1 / -1; margin-top: -4px; font-size: 12px; color: var(--c-mute); }
 .mo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 32px 24px; }
 .mo-c { display: flex; flex-direction: column; gap: 4px; text-align: left; }
-.mo-stage { position: relative; height: 232px; margin-bottom: 12px; border-radius: 12px; background: var(--grain-d), #efede8; overflow: hidden; cursor: pointer; isolation: isolate; }
-.mo-stage::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 5; background: radial-gradient(120% 90% at 50% 0%, rgba(255,255,255,.35), rgba(255,255,255,0) 60%); } /* soft light from above */
+.mo-stage { position: relative; height: 232px; margin-bottom: 12px; border-radius: 12px; overflow: hidden; cursor: pointer; isolation: isolate; }
 .mo-c b { font-weight: 600; color: var(--c-navy); }
 .mo-c p { margin: 0; color: var(--c-ink); }
 .mo-c code { font: 12px/18px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--c-mute); }
@@ -517,222 +516,95 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   const head = (h, p) => { const f = el("div", "doc fd"); f.append(el("h2", null, h), el("p", null, p)); return f; };
   const copied = (t) => { const c = $("copied"); c.textContent = t; c.classList.add("is-on"); clearTimeout(copied.t); copied.t = setTimeout(() => c.classList.remove("is-on"), 1300); };
   const val = (v) => (v && typeof v === "object" ? v.light || Object.values(v)[0] : v);
-  // ---------- Motion: each move the product makes, drawn abstractly, with its real timing (App.jsx SPEC, the values DialKit
-  // tunes). A spring is "settles in N s, bounce B"; it plays here through the same maths motion uses, turned into a linear() easing
-  const springEase = (vd, bounce) => { // motion's visualDuration/bounce → stiffness/damping, then sampled to a linear() curve
-    const k = Math.pow((2 * Math.PI) / (vd * 1.2), 2), c = 2 * Math.min(1, Math.max(0.05, 1 - bounce)) * Math.sqrt(k);
-    let x = 0, v = 0; const dt = 1 / 120, pts = []; let t = 0;
-    while (t < 4) { const a = -k * (x - 1) - c * v; v += a * dt; x += v * dt; t += dt; pts.push(x); if (t > vd && Math.abs(x - 1) < 0.001 && Math.abs(v) < 0.01) break; }
-    const step = Math.max(1, Math.floor(pts.length / 60)), s = [0, ...pts.filter((_, i) => i % step === 0), 1];
-    return { easing: `linear(${s.map((y) => y.toFixed(4)).join(", ")})`, duration: Math.round(t * 1000) };
-  };
-  const bez = (b) => `cubic-bezier(${b.join(", ")})`;
-  const mk = (st, cls, css) => { const e = document.createElement("div"); e.className = cls; Object.assign(e.style, css); st.append(e); return e; };
-  const CURSOR = '<svg width="12" height="16" viewBox="0 0 12 16"><path d="M1 1v12l3.2-3 2.3 5 1.8-.8-2.2-4.9H10z" fill="#093555" stroke="#fff" stroke-width="1"/></svg>';
-  // a spring as a function of time, for morphs drawn frame by frame (the same maths as springEase)
-  const springFn = (vd, bounce) => { const e = springEase(vd, bounce), ys = e.easing.slice(7, -1).split(", ").map(Number);
-    return { dur: e.duration, at: (t) => { const u = Math.min(1, Math.max(0, t)) * (ys.length - 1), i = Math.floor(u); return i >= ys.length - 1 ? ys[ys.length - 1] : ys[i] + (ys[i + 1] - ys[i]) * (u - i); } }; };
-  const bezFn = (b, dur) => { const [x1, y1, x2, y2] = b, X = (t) => 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3, Y = (t) => 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
-    return { dur, at: (x) => { let lo = 0, hi = 1; for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; X(m) < x ? (lo = m) : (hi = m); } return Y((lo + hi) / 2); } }; };
-  const tween = (fn, draw, from = 0, to = 1) => new Promise((done) => { const t0 = performance.now();
-    const step = (now) => { const t = (now - t0) / fn.dur; draw(from + (to - from) * fn.at(t)); t < 1 ? requestAnimationFrame(step) : (draw(to), done()); }; requestAnimationFrame(step); });
+  // ---------- Motion: every move the product makes, as its curve. Speed over time on a grid, a dot riding it, the part it has
+  // travelled traced bright (after a motion-curve reference Seth liked). The timings are App.jsx SPEC's, the values DialKit tunes;
+  // a spring is simulated with the same maths motion uses. Played at a third of real speed so the dot can be followed
+  const SLOW = 3;
   const SVGNS = "http://www.w3.org/2000/svg", svgEl = (tag, at, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); parent && parent.append(e); return e; };
-  // the bar shape the revenue chart uses: 3px top corners, arc-accurate, so at w = h = 2r it is a true circle
-  const barD = (x, y, w, h, r) => { r = Math.min(r, w / 2, h / 2); const k = 0.5523, rb = Math.min(w, h) >= 6.9 && w < 8 ? r : 0;
-    return `M${x} ${y + h - rb}V${y + r}C${x} ${y + r - r * k} ${x + r - r * k} ${y} ${x + r} ${y}H${x + w - r}C${x + w - r + r * k} ${y} ${x + w} ${y + r - r * k} ${x + w} ${y + r}V${y + h - rb}` +
-      (rb ? `C${x + w} ${y + h - rb + rb * k} ${x + w - rb + rb * k} ${y + h} ${x + w - rb} ${y + h}H${x + rb}C${x + rb - rb * k} ${y + h} ${x} ${y + h - rb + rb * k} ${x} ${y + h - rb}Z` : "Z"); };
-  // the product's materials: grained navy marks, paper sheets on a warm well, real words in its type
-  const T_ = (parent, text, css) => { const e = document.createElement("span"); e.textContent = text; Object.assign(e.style, { position: "absolute", whiteSpace: "nowrap", font: "500 12px/16px var(--f)", color: "#093555" }, css); parent.append(e); return e; };
-  const paper = (parent, css) => mk(parent, "k", css);
-  const bar = (parent, css) => mk(parent, "n", { borderRadius: "3px 3px 0 0", ...css });
-  const MONTHS6 = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"], ARR6 = [29.5, 30.6, 31.3, 32.06, 34.15, 35.75];
-  const NORTH = '<svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><path d="M10.6 2h2.8v7.2l5.1-5.1 2 2-5.1 5.1H22v2.8h-6.6l5.1 5.1-2 2-5.1-5.1V22h-2.8v-6.6l-5.1 5.1-2-2 5.1-5.1H2v-2.8h7.2L4.1 6.1l2-2 5.1 5.1z"/></svg>';
-  // a little chart of ending ARR, its bars standing on the stage: x0..x1 wide, baseline at y, tallest h
-  function arrBars(st, x0, x1, y, h, opts = {}) {
-    const n = 6, pitch = (x1 - x0) / n, bw = Math.min(opts.bw || 30, pitch * 0.62), lo = 27, hi = 37, out = [];
-    for (let i = 0; i < n; i++) { const hh = ((ARR6[i] - lo) / (hi - lo)) * h, x = x0 + pitch * i + (pitch - bw) / 2;
-      out.push({ el: bar(st, { left: `${x}px`, top: `${y - hh}px`, width: `${bw}px`, height: `${hh}px`, transformOrigin: "50% 100%", ...(i === 5 ? { background: "var(--grain-l), #6f9cc4" } : {}) }), x, cx: x + bw / 2, top: y - hh, h: hh });
-      if (opts.labels !== false) T_(st, MONTHS6[i], { left: `${x + bw / 2}px`, top: `${y + 6}px`, transform: "translateX(-50%)", font: "500 11px/14px var(--f)", color: "#7f7f7f" }); }
+  const springK = (vd, bounce) => { const k = Math.pow((2 * Math.PI) / (vd * 1.2), 2); return { k, c: 2 * Math.min(1, Math.max(0.05, 1 - bounce)) * Math.sqrt(k) }; };
+  // one phase's speed over its own time, sampled: [t (s), v (progress per s)]
+  function phase(ph) {
+    const out = [];
+    if (ph.spring) { const { k, c } = springK(ph.spring[0], ph.spring[1]); let x = 0, v = 0, t = 0; const dt = 1 / 240;
+      out.push([0, 0]); while (t < 3) { const a = -k * (x - 1) - c * v; v += a * dt; x += v * dt; t += dt; if (Math.round(t / dt) % 3 === 0) out.push([t, v]); if (t > ph.spring[0] && Math.abs(x - 1) < 0.0015 && Math.abs(v) < 0.02) break; }
+      out.push([t, 0]); return out; }
+    const [x1, y1, x2, y2] = ph.ease, d = ph.dur, X = (u) => 3 * x1 * u * (1 - u) ** 2 + 3 * x2 * u * u * (1 - u) + u ** 3, Y = (u) => 3 * y1 * u * (1 - u) ** 2 + 3 * y2 * u * u * (1 - u) + u ** 3;
+    const dX = (u) => 3 * x1 * (1 - u) ** 2 + 6 * (x2 - x1) * u * (1 - u) + 3 * (1 - x2) * u * u, dY = (u) => 3 * y1 * (1 - u) ** 2 + 6 * (y2 - y1) * u * (1 - u) + 3 * (1 - y2) * u * u;
+    for (let i = 0; i <= 120; i++) { const u = i / 120, dx = dX(u); out.push([X(u) * d, dx > 1e-4 ? dY(u) / dx / d : (i ? out[out.length - 1][1] : 0)]); }
+    if (out[0][1] > 0.01) out.unshift([0, 0]); if (out[out.length - 1][1] > 0.01) out.push([d, 0]);
     return out;
   }
+  // a track is phases one after another (with a pause); a card can stack tracks (a stagger: the same curve, each a beat later)
+  function track(phases, at = 0) { const pts = []; let t0 = at; for (const ph of phases) { t0 += ph.gap || 0; for (const [t, v] of phase(ph)) pts.push([t0 + t, v]); t0 = pts[pts.length - 1][0]; } return pts; }
+  const E = (ease, dur, gap) => ({ ease, dur, gap }), S = (vd, bounce, gap) => ({ spring: [vd, bounce], gap });
+  const OUT = [0.32, 0.72, 0, 1], SETTLE = [0.22, 1, 0.36, 1], DRAW = [0.16, 1, 0.3, 1];
+  // fields: North's own colours, each with its grain; the curve and the grid take the field's ink
+  const FIELDS = {
+    navy: { bg: "#093555", grid: "rgba(255,255,255,.13)", ink: "#abc8e0", trace: "#fefbf9", label: "rgba(171,200,224,.9)" },
+    purple: { bg: "#6d4fc2", grid: "rgba(255,255,255,.16)", ink: "#d9cdf5", trace: "#fefbf9", label: "rgba(235,228,252,.9)" },
+    coral: { bg: "#ff725c", grid: "rgba(9,53,85,.16)", ink: "#7a2a1e", trace: "#093555", label: "rgba(9,53,85,.75)" },
+    teal: { bg: "#0b7d6b", grid: "rgba(255,255,255,.15)", ink: "#a8dccf", trace: "#fefbf9", label: "rgba(200,236,226,.9)" },
+    blue: { bg: "#2f6a99", grid: "rgba(255,255,255,.15)", ink: "#c2d8ea", trace: "#fefbf9", label: "rgba(210,228,242,.9)" },
+    paper: { bg: "#efede8", grid: "rgba(9,53,85,.10)", ink: "#9fb3c6", trace: "#093555", label: "rgba(9,53,85,.6)" },
+    sky: { bg: "#abc8e0", grid: "rgba(9,53,85,.12)", ink: "#5d86ab", trace: "#093555", label: "rgba(9,53,85,.7)" },
+    berry: { bg: "#9b1b5a", grid: "rgba(255,255,255,.14)", ink: "#e7b3cb", trace: "#fefbf9", label: "rgba(240,210,224,.9)" },
+  };
   const MOTION = [
-    // Morphs, drawn as compositions of North's own shapes: the 3px-cornered bar, the 7px dot, the coral target, the ring's
-    // wedges and their square keys, the North mark's eight arms, the daily ticks, paper and grain. No placeholder boxes
-    { sec: "Morphs", t: "Bars become a line", p: "Each bar draws in to a dot at its own value, then the line threads through the dots and the target settles across. Back again, the line lets go and the dots stretch down into bars.",
-      c: "spring 0.85s, bounce 0.06 · the line starts once the morph is 30% in", run: async (st, W, H) => {
-        const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, style: "position:absolute;left:0;top:0" }, st), n = 14, x0 = 28, pitch = (W - 56) / n, bw = Math.min(16, pitch * 0.56), base = H - 30;
-        const vals = Array.from({ length: n }, (_, i) => base - (0.22 + 0.62 * (i / (n - 1)) ** 1.4 + 0.07 * Math.sin(i * 1.7)) * (H - 70)), cx = (i) => x0 + pitch * i + pitch / 2;
-        const ramp = ["#123e63", "#123e63", "#2f6a99", "#2f6a99", "#1f5a8c"], col = (i) => (i >= n - 1 ? "#6f9cc4" : ramp[Math.floor((i / n) * ramp.length)]);
-        const ty = base - 0.84 * (H - 70), target = svgEl("line", { x1: 18, x2: W - 18, y1: ty, y2: ty, stroke: "#ff725c", "stroke-width": 1.4, "stroke-dasharray": "1.5 4", "stroke-linecap": "round", opacity: 0 }, svg);
-        const line = svgEl("path", { d: vals.map((y, i) => `${i ? "L" : "M"}${cx(i)} ${y}`).join(""), fill: "none", stroke: "#1f5a8c", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
-        const len = line.getTotalLength(); line.setAttribute("stroke-dasharray", len);
-        const bars = vals.map((_, i) => svgEl("path", { fill: col(i), filter: "url(#ncv-grain)" }, svg));
-        const draw = (m) => { vals.forEach((y, i) => { const w = bw + (7 - bw) * m, h = (base - y) + (7 - (base - y)) * m; bars[i].setAttribute("d", barD(cx(i) - w / 2, y - 3.5 * m, w, h, 3 + 0.5 * m)); });
-          const lm = Math.min(1, Math.max(0, (m - 0.3) / 0.7)); line.setAttribute("stroke-dashoffset", len * (1 - lm)); target.setAttribute("opacity", Math.max(0, (m - 0.6) / 0.4)); };
-        const sp = springFn(0.85, 0.06); draw(0); await wait(700); await tween(sp, draw, 0, 1); await wait(1500); await tween(sp, draw, 1, 0); await wait(500); } },
-    { sec: "Morphs", t: "A chart card opens to full screen", p: "A small card becomes the whole view: the ring grows with it on the same curve, and once it has mostly landed its parts are named beside it, each on its own key.",
-      c: "0.45s ease 0.5,0,0.15,1 · corners 8 → 16px · the breakdown fades in from 55% of the morph, 70ms apart", run: async (st, W, H) => {
-        const card = paper(st, { overflow: "hidden" }), svg = svgEl("svg", { viewBox: "-50 -50 100 100", style: "position:absolute" }, card);
-        const parts = [[0.52, "#123e63"], [0.31, "#2f6a99"], [0.17, "#6f9cc4"]], R = 38, gap = 0.035; let a0 = -Math.PI / 2;
-        parts.forEach(([f, c]) => { const a1 = a0 + f * 2 * Math.PI - gap, large = a1 - a0 > Math.PI ? 1 : 0;
-          svgEl("path", { d: `M${R * Math.cos(a0)} ${R * Math.sin(a0)}A${R} ${R} 0 ${large} 1 ${R * Math.cos(a1)} ${R * Math.sin(a1)}`, fill: "none", stroke: c, "stroke-width": 11, filter: "url(#ncv-grain)" }, svg); a0 = a1 + gap; });
-        const keys = parts.map(([f, c], i) => { const r = mk(card, "", { position: "absolute", height: "8px", opacity: 0 });
-          mk(r, "", { position: "absolute", left: "0", top: "0", width: "8px", height: "8px", borderRadius: "2px", background: c });
-          mk(r, "", { position: "absolute", left: "18px", top: "1px", height: "6px", width: `${30 + f * 120}px`, borderRadius: "3px", background: "#dcd8d1" }); return r; });
-        const A = { x: W / 2 - 46, y: H / 2 - 46, w: 92, h: 92, r: 8 }, B = { x: 16, y: 16, w: W - 32, h: H - 32, r: 16 }, L = (a, b, m) => a + (b - a) * m;
-        const draw = (m) => { const x = L(A.x, B.x, m), y = L(A.y, B.y, m), w = L(A.w, B.w, m), h = L(A.h, B.h, m), d = L(70, Math.min(h - 40, w * 0.5), m);
-          Object.assign(card.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, borderRadius: `${L(A.r, B.r, m)}px` });
-          Object.assign(svg.style, { left: `${L((w - d) / 2, w * 0.3 - d / 2, m)}px`, top: `${(h - d) / 2}px`, width: `${d}px`, height: `${d}px` });
-          keys.forEach((k, i) => Object.assign(k.style, { left: `${w * 0.6}px`, top: `${h / 2 - 26 + i * 24}px`, width: `${w * 0.34}px`, opacity: Math.max(0, Math.min(1, (m - 0.55 - i * 0.07) / 0.3)) })); };
-        const fn = bezFn([0.5, 0, 0.15, 1], 450); draw(0); await wait(700); await tween(fn, draw, 0, 1); await wait(1500); await tween(fn, draw, 1, 0); await wait(500); } },
-    { sec: "Morphs", t: "The ask bubble becomes the chat", p: "North's mark is the bubble. Opened, its eight arms swing out and lay themselves down as the conversation: the title first, then your chats, then the answer.",
-      c: "0.34s ease 0.2,0.9,0.25,1 · navy to paper in 0.12s · each part settles over 0.4s ease 0.22,1,0.36,1, 45ms apart", run: async (st, W, H) => {
-        const box = mk(st, "", { position: "absolute", overflow: "hidden", background: "var(--grain-l), #093555" }), D = 52;
-        const shut = { left: `${W / 2 - D / 2}px`, top: `${H / 2 - D / 2}px`, width: `${D}px`, height: `${D}px`, borderRadius: `${D / 2}px` }, open = { left: "16px", top: "16px", width: `${W - 32}px`, height: `${H - 32}px`, borderRadius: "14px" };
-        Object.assign(box.style, shut);
-        // where each arm lies down: [left, top, width, colour] inside the open sheet (title, two chats, your question, three answer lines, North's mark row)
-        const OW = W - 32, lay = [[18, 18, 74, "#093555"], [18, 50, 84, "#cfccc6"], [18, 68, 64, "#cfccc6"], [OW - 118, 50, 100, "#e1e5ea"], [OW * 0.4, 88, OW * 0.46, "#d8d5cf"], [OW * 0.4, 104, OW * 0.4, "#d8d5cf"], [OW * 0.4, 120, OW * 0.28, "#d8d5cf"], [OW * 0.4, 146, 46, "#6d4fc2"]];
-        const arms = lay.map((_, i) => mk(box, "", { position: "absolute", background: "#fff", borderRadius: "2px" }));
-        const star = (i) => ({ left: `${D / 2 - 1.75}px`, top: `${D / 2 - 12}px`, width: "3.5px", height: "12px", transform: `rotate(${i * 45}deg)`, transformOrigin: "50% 100%", background: "#fff", borderRadius: "2px" });
-        const flat = (i) => { const [x, y, w, c] = lay[i]; return { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: "7px", transform: "rotate(0deg)", transformOrigin: "50% 100%", background: c, borderRadius: "4px" }; };
-        arms.forEach((a, i) => Object.assign(a.style, star(i)));
-        await wait(700);
-        box.animate([shut, open], { duration: 340, easing: bez([0.2, 0.9, 0.25, 1]), fill: "forwards" });
-        box.animate([{ background: "var(--grain-l), #093555" }, { background: "var(--grain-d), #fefbf9" }], { duration: 120, easing: "ease-out", fill: "forwards" });
-        // the arms leave the centre with the sheet (they ride its growth), then each lays down in turn
-        arms.forEach((a, i) => { const s0 = star(i); s0.left = `${OW / 2 - 1.75}px`; s0.top = `${(H - 32) / 2 - 12}px`;
-          a.animate([star(i), s0], { duration: 340, easing: bez([0.2, 0.9, 0.25, 1]), fill: "forwards" }).finished.then(() =>
-            a.animate([s0, flat(i)], { duration: 400, delay: i * 45, easing: bez([0.22, 1, 0.36, 1]), fill: "forwards" })); });
-        await wait(2300);
-        arms.forEach((a, i) => a.animate([flat(i), star(i)], { duration: 300, easing: bez([0.4, 0, 0.2, 1]), fill: "forwards" }));
-        box.animate([{ background: "var(--grain-d), #fefbf9" }, { background: "var(--grain-l), #093555" }], { duration: 160, delay: 120, fill: "forwards" });
-        await box.animate([open, shut], { duration: 340, easing: bez([0.2, 0.9, 0.25, 1]), fill: "forwards" }).finished; await wait(400); } },
-    { sec: "Morphs", t: "The chat moves without travelling", p: "Docking, popping out or going full screen, the chat never slides across the page: it dissolves where it is, grain and all, and re-forms where it's going.",
-      c: "out: blur 8px, scale 0.97, fading · in: 0.4s ease 0.32,0.72,0,1", run: async (st, W, H) => {
-        const at = [{ left: `${W * 0.16}px`, top: "18px", width: `${W * 0.68}px`, height: `${H - 36}px` }, { left: `${W - 18 - W * 0.34}px`, top: "18px", width: `${W * 0.34}px`, height: `${H - 36}px` }];
-        const s = paper(st, { ...at[0], overflow: "hidden" });
-        // the conversation as the product's daily ticks: rows of 2px marks, the ones that matter in navy
-        const grid = mk(s, "", { position: "absolute", left: "16px", right: "16px", top: "16px", bottom: "16px" });
-        for (let r = 0; r < 6; r++) { const y = r * 22, n = r === 0 ? 10 : 6 + ((r * 7) % 9), right = r === 2;
-          for (let k = 0; k < n; k++) mk(grid, "", { position: "absolute", [right ? "right" : "left"]: `${k * 6}px`, top: `${y}px`, width: "2px", height: r === 0 ? "10px" : "8px", borderRadius: "1px", background: r === 0 ? "#093555" : right ? "#2f6a99" : "#c9c5be", opacity: r === 0 ? 1 : 0.55 + 0.45 * ((k * 13) % 7) / 7 }); }
-        for (const i of [1, 0]) { await wait(1000);
-          await s.animate([{ opacity: 1, filter: "blur(0)", transform: "scale(1)" }, { opacity: 0, filter: "blur(8px)", transform: "scale(.97)" }], { duration: 200, easing: "ease-in", fill: "forwards" }).finished;
-          Object.assign(s.style, at[i]);
-          await s.animate([{ opacity: 0, filter: "blur(8px)", transform: "scale(.97)" }, { opacity: 1, filter: "blur(0)", transform: "scale(1)" }], { duration: 400, easing: bez([0.32, 0.72, 0, 1]), fill: "forwards" }).finished; } } },
-    { t: "A card grows open, then folds back", p: "The same card grows to fill its row; its details arrive row by row once it is nearly there. Closing folds it back into its slot.",
-      c: "open 0.55s ease 0.32,0.72,0,1 · details wait 0.08s, each 0.3s ease 0.22,1,0.36,1, 0.022s apart · close 0.4s",
-      run: (st, W, H) => { const k = paper(st, { left: "16px", top: "16px", width: "112px", height: "84px", overflow: "hidden" });
-        T_(k, "Felix ARR", { left: "12px", top: "10px", font: "500 11px/14px var(--f)", color: "#545454" }); T_(k, "$12.99M", { left: "12px", top: "26px", font: "500 18px/22px var(--f)" });
-        [0.4, 0.55, 0.7, 1].forEach((v, i) => bar(k, { left: `${12 + i * 12}px`, bottom: "12px", width: "8px", height: `${v * 22}px` }));
-        const rows = [["Sep → Oct", "+$1.44M", "#093555"], ["Added Felix", "+$1.12M", "#0b7d6b"], ["Added teams", "+$380K", "#0b7d6b"], ["Removed teams", "−$60K", "#9b1b5a"]].map(([a, v, c], i) => {
-          const r = mk(k, "", { position: "absolute", left: `${W * 0.5}px`, width: `${W * 0.4}px`, top: `${18 + i * 24}px`, height: "16px", opacity: 0 }); T_(r, a, { left: "0", top: "0", font: `${i ? 500 : 600} 12px/16px var(--f)` }); T_(r, v, { right: "0", top: "0", color: c }); return r; });
-        const o = { duration: 550, easing: bez([0.32, 0.72, 0, 1]), fill: "forwards" };
-        k.animate([{ width: "112px", height: "84px" }, { width: `${W - 32}px`, height: `${H - 32}px` }], o);
-        rows.forEach((r, i) => r.animate([{ opacity: 0, transform: "translateY(6px)", filter: "blur(3px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { duration: 300, delay: 80 + 300 + i * 22, easing: bez([0.22, 1, 0.36, 1]), fill: "forwards" }));
-        return wait(1900).then(() => { rows.forEach((r) => r.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 100, fill: "forwards" })); return k.animate([{ width: `${W - 32}px`, height: `${H - 32}px` }, { width: "112px", height: "84px" }], { duration: 400, easing: bez([0.32, 0.72, 0, 1]), fill: "forwards" }).finished; }); } },
-    { t: "Hover grows out from the pointer", p: "A row's highlight starts where the pointer came in and spreads to both ends. Sidebar, menus and lists.",
-      c: "0.5s ease 0.32,0.72,0,1", run: (st, W) => { const side = paper(st, { left: "16px", top: "14px", bottom: "14px", width: `${Math.min(220, W - 32)}px` });
-        const names = ["Your Day", "Dashboard", "Work", "Company Health", "ARR movement"], ys = names.map((_, i) => 14 + i * 32);
-        const hls = ys.map((y) => mk(side, "hl", { left: "8px", right: "8px", top: `${y}px`, height: "28px", opacity: 0 }));
-        names.forEach((n, i) => T_(side, n, { left: "20px", top: `${ys[i] + 6}px`, font: "500 13px/16px var(--f)", color: "#545454" }));
-        const cur = mk(st, "cur", {}); cur.innerHTML = CURSOR; let chain = Promise.resolve();
-        [1, 3, 2, 4].forEach((i) => { chain = chain.then(async () => { const x = 40 + ((i * 47) % 120); cur.animate([{ transform: `translate(${x + 16}px, ${ys[i] + 28}px)` }], { duration: 300, easing: "cubic-bezier(.3,.7,.2,1)", fill: "forwards" }); await wait(300);
-          const h = hls[i]; h.style.transformOrigin = `${x - 8}px 50%`;
-          await h.animate([{ transform: "scaleX(0)", opacity: 0 }, { transform: "scaleX(1)", opacity: 1 }], { duration: 500, easing: bez([0.32, 0.72, 0, 1]), fill: "forwards" }).finished; await wait(260); h.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }); }); });
-        return chain; } },
-    { t: "A tooltip pops in and follows", p: "It rises from the mark it describes, then glides with the pointer from mark to mark instead of blinking.",
-      c: "pop spring 0.35s, bounce 0.1 · follow spring 0.22s, bounce 0", run: async (st, W, H) => { const bs = arrBars(st, 24, W - 24, H - 34, H - 96);
-        const tip = mk(st, "glass", { left: "0px", top: "0px", opacity: 0, padding: "7px 11px" }); const t1 = T_(tip, "", { position: "static", display: "block", color: "rgba(255,255,255,.7)", font: "500 11px/14px var(--f)" }), t2 = T_(tip, "", { position: "static", display: "block", color: "#fff", font: "600 13px/18px var(--f)" });
-        const pop = springEase(0.35, 0.1), fol = springEase(0.22, 0), at = (i) => `translate(${Math.min(W - 108, Math.max(8, bs[i].cx - 48))}px, ${bs[i].top - 54}px)`, put = (i) => { t1.textContent = `${MONTHS6[i]} · month end`; t2.textContent = `$${ARR6[i].toFixed(2)}M`; };
-        put(1); tip.animate([{ transform: at(1) + " scale(.94)", opacity: 0 }, { transform: at(1), opacity: 1 }], { ...pop, fill: "forwards" }); await wait(700);
-        for (const i of [2, 3, 4]) { put(i); tip.animate([{ transform: at(i) }], { ...fol, fill: "forwards" }); await wait(620); }
-        await tip.animate([{ opacity: 0 }], { duration: 140, fill: "forwards" }).finished; } },
-    { t: "Charts draw in, mark by mark", p: "Bars rise from the baseline, each a beat after the last, so the eye reads them left to right.",
-      c: "each 0.8s ease 0.16,1,0.3,1 · spread 0.55 of the draw across the marks", run: (st, W, H) => { const bs = arrBars(st, 24, W - 24, H - 34, H - 76);
-        return Promise.all(bs.map((b, i) => b.el.animate([{ transform: "scaleY(0)" }, { transform: "scaleY(1)" }], { duration: 800, delay: (i / bs.length) * 0.55 * 800, easing: bez([0.16, 1, 0.3, 1]), fill: "backwards" }).finished)).then(() => wait(1100)); } },
-    { t: "Words arrive", p: "A greeting or a heading drops a little and comes into focus, never just appears.",
-      c: "drops 12px · from 8px blur · 0.6s ease 0.22,1,0.36,1", run: async (st, W, H) => {
-        const a = T_(st, "Good morning, Beyonce", { left: "50%", top: `${H / 2 - 30}px`, transform: "translateX(-50%)", font: "500 26px/32px var(--f)", letterSpacing: "-0.01em" });
-        const b2 = T_(st, "Three things need you before 10", { left: "50%", top: `${H / 2 + 8}px`, transform: "translateX(-50%)", font: "400 14px/20px var(--f)", color: "#545454" });
-        const go = (e, d) => e.animate([{ opacity: 0, transform: "translateX(-50%) translateY(-12px)", filter: "blur(8px)" }, { opacity: 1, transform: "translateX(-50%)", filter: "blur(0)" }], { duration: 600, delay: d, easing: bez([0.22, 1, 0.36, 1]), fill: "backwards" }).finished;
-        await Promise.all([go(a, 0), go(b2, 160)]); await wait(1500); } },
-    { t: "A menu grows out of its button", p: "It unfolds from the button that opened it, so you can see where it came from.",
-      c: "0.62s ease 0.16,1,0.3,1", run: async (st, W) => {
-        const btn = mk(st, "", { position: "absolute", left: "20px", top: "20px", height: "32px", padding: "0 12px", display: "flex", alignItems: "center", gap: "6px", borderRadius: "8px", boxShadow: "inset 0 0 0 1px rgba(9,53,85,.22)", background: "#fefbf9", font: "500 13px/16px var(--f)", color: "#093555" }); btn.textContent = "Monthly ▾";
-        const m = paper(st, { left: "20px", top: "58px", width: "176px", transformOrigin: "24px 0", opacity: 0, padding: "6px" });
-        ["Monthly", "By kind", "Pace"].forEach((t, i) => { const r = mk(m, "", { position: "relative", height: "30px", borderRadius: "6px", background: i ? "transparent" : "rgba(9,53,85,.07)" }); T_(r, t, { left: "10px", top: "7px", font: "500 13px/16px var(--f)", color: i ? "#545454" : "#093555" }); });
-        btn.animate([{ transform: "scale(1)" }, { transform: "scale(.97)" }, { transform: "scale(1)" }], { duration: 220 }); await wait(120);
-        await m.animate([{ opacity: 0, transform: "scale(.92)" }, { opacity: 1, transform: "none" }], { duration: 620, easing: bez([0.16, 1, 0.3, 1]), fill: "forwards" }).finished; await wait(1100);
-        await m.animate([{ opacity: 0, transform: "scale(.96) translateY(4px)" }], { duration: 140, fill: "forwards" }).finished; } },
-    { t: "A selection slides to where you clicked", p: "Toggles and tabs: the marker springs to the new choice with a small give.",
-      c: "spring 0.38s, bounce 0.16", run: async (st, W, H) => { const y = H / 2 - 18, w = 80, x0 = W / 2 - (w * 3 + 8) / 2;
-        mk(st, "", { position: "absolute", left: `${x0}px`, top: `${y}px`, width: `${w * 3 + 8}px`, height: "36px", borderRadius: "9px", background: "#e4e6e8" });
-        const pill = paper(st, { left: `${x0 + 4}px`, top: `${y + 4}px`, width: `${w}px`, height: "28px", borderRadius: "6px" });
-        const labels = ["Monthly", "By kind", "Pace"].map((t, i) => T_(st, t, { left: `${x0 + 4 + i * w + w / 2}px`, top: `${y + 10}px`, transform: "translateX(-50%)", font: "500 13px/16px var(--f)", color: i ? "#545454" : "#093555", transition: "color .25s" }));
-        const sp = springEase(0.38, 0.16);
-        for (const i of [1, 2, 0]) { await wait(650); labels.forEach((l, j) => (l.style.color = j === i ? "#093555" : "#545454")); await pill.animate([{ transform: `translateX(${i * w}px)` }], { ...sp, fill: "forwards" }).finished; } } },
-    { t: "A button gives when pressed", p: "It dips a little under the press and springs back.",
-      c: "scale 0.97 · spring 0.2s, bounce 0.3", run: async (st, W, H) => {
-        const b = mk(st, "", { position: "absolute", left: "50%", top: `${H / 2 - 18}px`, height: "36px", padding: "0 16px", display: "flex", alignItems: "center", borderRadius: "8px", background: "var(--grain-l), #093555", font: "500 13px/16px var(--f)", color: "#fff", whiteSpace: "nowrap", translate: "-50% 0" }); b.textContent = "Plan NRR with Orin";
-        const cur = mk(st, "cur", {}); cur.innerHTML = CURSOR; cur.style.transform = `translate(${W / 2 + 30}px, ${H / 2 + 30}px)`; const sp = springEase(0.2, 0.3);
-        await cur.animate([{ transform: `translate(${W / 2 + 30}px, ${H / 2 + 30}px)` }, { transform: `translate(${W / 2 + 10}px, ${H / 2 + 2}px)` }], { duration: 400, easing: "cubic-bezier(.3,.7,.2,1)", fill: "forwards" }).finished;
-        for (let i = 0; i < 2; i++) { await wait(380); await b.animate([{ transform: "scale(1)" }, { transform: "scale(.97)" }], { duration: 90, fill: "forwards" }).finished; await b.animate([{ transform: "scale(.97)" }, { transform: "scale(1)" }], { ...sp, fill: "forwards" }).finished; } await wait(300); } },
-    { t: "One chart gives way to the next", p: "Switching a view: the old chart lifts and softens away as the new one settles in.",
-      c: "spring 0.45s, bounce 0.04 · out up 6px with 3px blur · in from 8px below with 4px blur", run: async (st, W, H) => { const sp = springEase(0.45, 0.04);
-        const a = mk(st, "", { position: "absolute", inset: "0" }); arrBars(a, 24, W - 24, H - 34, H - 76);
-        await wait(900); a.animate([{ opacity: 1 }, { opacity: 0, transform: "translateY(-6px)", filter: "blur(3px)" }], { duration: 180, fill: "forwards" });
-        const b = mk(st, "", { position: "absolute", inset: "0", opacity: 0 }); const svg = svgEl("svg", { width: W, height: H, style: "position:absolute;left:0;top:0;overflow:visible" }, b);
-        const pts = ARR6.map((v, i) => [24 + ((W - 48) / 6) * (i + 0.5), H - 34 - ((v - 27) / 10) * (H - 76)]);
-        svgEl("path", { d: pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join(""), fill: "none", stroke: "#1f5a8c", "stroke-width": 2, "stroke-linejoin": "round" }, svg);
-        pts.forEach(([x, y]) => svgEl("circle", { cx: x, cy: y, r: 3.5, fill: "#1f5a8c" }, svg));
-        MONTHS6.forEach((m, i) => T_(b, m, { left: `${pts[i][0]}px`, top: `${H - 28}px`, transform: "translateX(-50%)", font: "500 11px/14px var(--f)", color: "#7f7f7f" }));
-        await b.animate([{ opacity: 0, transform: "translateY(8px)", filter: "blur(4px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { ...sp, fill: "forwards" }).finished; await wait(1100); } },
-    { t: "A panel opens over the side, Back returns", p: "A list's detail slides over the panel it came from; Back (top left) or Esc takes it away the same way.",
-      c: "in spring 0.32s, bounce 0.08, from 24px right · out 0.16s ease 0.4,0,1,1", run: async (st, W, H) => {
-        const side = paper(st, { right: "14px", top: "14px", bottom: "14px", width: `${Math.min(W - 28, 240)}px`, overflow: "hidden" });
-        const row = (p, y, a, v, c, bold) => { T_(p, a, { left: "14px", top: `${y}px`, font: `${bold ? 600 : 500} 12px/16px var(--f)` }); T_(p, v, { right: bold ? "14px" : "30px", top: `${y}px`, color: c }); if (!bold) T_(p, "›", { right: "14px", top: `${y}px`, color: "#7f7f7f" }); };
-        row(side, 16, "Sep → Oct", "+$1.60M", "#093555", true); row(side, 42, "New logos", "+$1.63M", "#0b7d6b"); row(side, 64, "Expansion", "+$530K", "#0b7d6b"); row(side, 86, "Downgrades", "−$90K", "#9b1b5a"); row(side, 108, "Churn", "−$470K", "#9b1b5a");
-        const over = paper(st, { right: "14px", top: "14px", bottom: "14px", width: `${Math.min(W - 28, 240)}px`, opacity: 0, overflow: "hidden" });
-        T_(over, "‹ Back", { left: "10px", top: "10px", font: "500 12px/16px var(--f)" });
-        [["65 new logos", "+$1.63M", 1], ["Acme Co", "+$142K"], ["Initech", "+$121K"], ["Vandelay", "+$96K"], ["Harbor Realty", "+$43K"]].forEach(([a, v, h], i) => { T_(over, a, { left: "14px", top: `${38 + i * 22}px`, font: `${h ? 600 : 500} 12px/16px var(--f)` }); T_(over, v, { right: "14px", top: `${38 + i * 22}px`, color: h ? "#093555" : "#0b7d6b" }); });
-        const cur = mk(st, "cur", {}); cur.innerHTML = CURSOR; const sx = W - Math.min(W - 28, 240) + 40;
-        await cur.animate([{ transform: `translate(${sx + 60}px, ${H - 20}px)` }, { transform: `translate(${sx + 20}px, 50px)` }], { duration: 500, easing: "cubic-bezier(.3,.7,.2,1)", fill: "forwards" }).finished; await wait(200);
-        await over.animate([{ opacity: 0, transform: "translateX(24px)" }, { opacity: 1, transform: "none" }], { ...springEase(0.32, 0.08), fill: "forwards" }).finished; await wait(1300);
-        await over.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateX(24px)" }], { duration: 160, easing: bez([0.4, 0, 1, 1]), fill: "forwards" }).finished; await wait(300); } },
-    { t: "Sections open and close", p: "A sidebar group opens: the list grows while each row comes down into place and up from clear, a beat after the last. Closing folds it away.",
-      c: "list: spring 0.32s, bounce 0 · each row drops 8px from clear over 0.36s ease 0.22,1,0.36,1, 25ms apart", run: async (st, W, H) => {
-        const sw = Math.min(220, W - 32), side = paper(st, { left: `${(W - sw) / 2}px`, top: "16px", bottom: "16px", width: `${sw}px`, overflow: "hidden" });
-        T_(side, "Teams", { left: "16px", top: "16px", font: "500 11px/14px var(--f)", color: "#7f7f7f" });
-        const chev = mk(side, "", { position: "absolute", right: "14px", top: "14px", width: "16px", height: "16px", transition: "transform .32s cubic-bezier(.32,.72,0,1)", transform: "rotate(180deg)" });
-        chev.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#7f7f7f" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg>';
-        const box = mk(side, "", { position: "absolute", left: "0", right: "0", top: "38px", height: "0px", overflow: "hidden" });
-        const TEAMS = [["Sales", 75, "#744ccb"], ["Marketing", 100, "#257985"], ["Onboarding", 80, "#744ccb"], ["Customer Value", 91, "#257985"], ["RevOps", null, "#7f7f7f"]]; // the sidebar's own dots
-        const rows = TEAMS.map(([n, v, c], i) => { const r = mk(box, "", { position: "absolute", left: "0", right: "0", top: `${4 + i * 28}px`, height: "24px", opacity: 0 });
-          mk(r, "", { position: "absolute", left: "18px", top: "8px", width: "7px", height: "7px", borderRadius: "50%", background: c }); // round, as in the sidebar
-          T_(r, n, { left: "34px", top: "4px", font: "500 12px/16px var(--f)", color: "#545454" }); if (v != null) T_(r, String(v), { right: "16px", top: "4px", font: "500 12px/16px var(--f)", color: "#7f7f7f" }); return r; });
-        const full = 4 + TEAMS.length * 28, sp = springEase(0.32, 0); await wait(500);
-        chev.style.transform = "rotate(0deg)";
-        box.animate([{ height: "0px" }, { height: `${full}px` }], { ...sp, fill: "forwards" });
-        rows.forEach((r, i) => r.animate([{ opacity: 0, transform: "translateY(-8px)" }, { opacity: 1, transform: "none" }], { duration: 360, delay: i * 25, easing: bez([0.22, 1, 0.36, 1]), fill: "forwards" }));
-        await wait(1700); chev.style.transform = "rotate(180deg)";
-        rows.forEach((r) => r.animate([{ opacity: 1 }, { opacity: 0 }], { ...sp, fill: "forwards" }));
-        await box.animate([{ height: `${full}px` }, { height: "0px" }], { ...sp, fill: "forwards" }).finished; await wait(300); } },
+    { t: "Bars become a line", f: "navy", p: "One spring carries every bar down to a dot and back. The line starts tracing once it is 30% of the way.", c: "spring 0.85s, bounce 0.06", tracks: [track([S(0.85, 0.06)])] },
+    { t: "A chart card opens to full screen", f: "purple", p: "Frame, words and chart on one curve: slow to leave, fast through the middle, a long soft landing.", c: "0.45s ease 0.5, 0, 0.15, 1", tracks: [track([E([0.5, 0, 0.15, 1], 0.45)])] },
+    { t: "The ask bubble becomes the chat", f: "coral", p: "It leaves at once and eases in; its parts follow, each a beat behind.", c: "sheet 0.34s ease 0.2, 0.9, 0.25, 1 · parts 0.4s ease 0.22, 1, 0.36, 1, 45ms apart",
+      tracks: [track([E([0.2, 0.9, 0.25, 1], 0.34)]), ...[0, 1, 2].map((i) => track([E(SETTLE, 0.4)], 0.18 + i * 0.045))] },
+    { t: "The chat moves without travelling", f: "blue", p: "Two moves, not one: it softens away fast where it is, then re-forms where it is going.", c: "out 0.18s ease-in · in 0.4s ease 0.32, 0.72, 0, 1", tracks: [track([E([0.42, 0, 1, 1], 0.18), E(OUT, 0.4)])] },
+    { t: "A card grows open, then folds back", f: "teal", p: "The card grows; its rows arrive one after another as it lands. Closing is quicker than opening.", c: "open 0.55s ease 0.32, 0.72, 0, 1 · rows 0.3s, 22ms apart · close 0.4s",
+      tracks: [track([E(OUT, 0.55), E(OUT, 0.4, 0.5)]), ...[0, 1, 2, 3].map((i) => track([E(SETTLE, 0.3)], 0.38 + i * 0.022))] },
+    { t: "Hover grows out from the pointer", f: "paper", p: "Quick to start, long to settle: the highlight is there the moment you arrive and finishes softly.", c: "0.5s ease 0.32, 0.72, 0, 1", tracks: [track([E(OUT, 0.5)])] },
+    { t: "A tooltip pops in, then follows", f: "sky", p: "A small bounce as it appears; no bounce at all as it glides to the next mark.", c: "pop spring 0.35s, bounce 0.1 · follow spring 0.22s, bounce 0", tracks: [track([S(0.35, 0.1), S(0.22, 0, 0.12), S(0.22, 0, 0.12)])] },
+    { t: "Charts draw in, mark by mark", f: "navy", p: "Every bar rises on the same curve, each a beat after the last, so the chart reads left to right.", c: "each 0.8s ease 0.16, 1, 0.3, 1 · spread over 55% of the draw", tracks: [0, 1, 2, 3, 4, 5].map((i) => track([E(DRAW, 0.8)], (i / 6) * 0.55 * 0.8)) },
+    { t: "Words arrive", f: "berry", p: "A greeting drops into focus: fast at first, then a long, quiet settle.", c: "0.6s ease 0.22, 1, 0.36, 1 · from 12px above, 8px blur", tracks: [track([E(SETTLE, 0.6)]), track([E(SETTLE, 0.6)], 0.16)] },
+    { t: "A menu grows out of its button", f: "purple", p: "The steepest start of all, so it feels like it springs from the button.", c: "0.62s ease 0.16, 1, 0.3, 1", tracks: [track([E(DRAW, 0.62)])] },
+    { t: "A selection slides to where you clicked", f: "coral", p: "A spring with a small give: it passes the mark a touch and comes back.", c: "spring 0.38s, bounce 0.16", tracks: [track([S(0.38, 0.16)])] },
+    { t: "A button gives when pressed", f: "teal", p: "A quick dip under the press, then a lively spring back.", c: "press 0.09s · release spring 0.2s, bounce 0.3", tracks: [track([E([0.4, 0, 0.6, 1], 0.09), S(0.2, 0.3)])] },
+    { t: "One chart gives way to the next", f: "blue", p: "The old chart lifts out quickly; the new one settles in on a firm spring.", c: "out 0.18s · in spring 0.45s, bounce 0.04", tracks: [track([E([0.4, 0, 1, 1], 0.18)]), track([S(0.45, 0.04)], 0.1)] },
+    { t: "A panel opens over the side, Back returns", f: "sky", p: "In on a spring, out on a short, accelerating ease: it leaves faster than it came.", c: "in spring 0.32s, bounce 0.08 · out 0.16s ease 0.4, 0, 1, 1", tracks: [track([S(0.32, 0.08), E([0.4, 0, 1, 1], 0.16, 0.35)])] },
+    { t: "Sections open and close", f: "paper", p: "The list grows on a spring with no bounce; its rows drop in one after another as it opens.", c: "list spring 0.32s, bounce 0 · rows 0.36s ease 0.22, 1, 0.36, 1, 25ms apart",
+      tracks: [track([S(0.32, 0)]), ...[0, 1, 2, 3].map((i) => track([E(SETTLE, 0.36)], 0.02 + i * 0.025))] },
   ];
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let motionLoop = 0;
+  function curveCard(m, my) {
+    const F = FIELDS[m.f], c = el("div", "mo-c"), st = el("div", "mo-stage"); st.style.background = `var(--grain-l), ${F.bg}`;
+    c.append(st, el("b", null, m.t), el("p", null, m.p), el("code", null, m.c));
+    const draw = () => {
+      st.textContent = ""; const W = st.clientWidth || 340, H = st.clientHeight || 232, L = 40, R = W - 18, T = 22, B = H - 40;
+      const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, style: "position:absolute;inset:0" }, st);
+      for (let i = 0; i <= 8; i++) svgEl("line", { x1: L + ((R - L) * i) / 8, x2: L + ((R - L) * i) / 8, y1: 0, y2: H, stroke: F.grid, "stroke-width": 1 }, svg);
+      for (let i = 0; i <= 5; i++) svgEl("line", { x1: 0, x2: W, y1: T + ((B - T) * i) / 5, y2: T + ((B - T) * i) / 5, stroke: F.grid, "stroke-width": 1 }, svg);
+      const lab = (txt, at) => { const e = svgEl("text", { ...at, fill: F.label, "font-size": 11, "font-weight": 600, "font-family": "Instrument Sans, system-ui, sans-serif" }, svg); e.textContent = txt; };
+      lab("Speed", { x: 18, y: (T + B) / 2, transform: `rotate(-90 18 ${(T + B) / 2})`, "text-anchor": "middle" }); lab("Time", { x: (L + R) / 2, y: H - 14, "text-anchor": "middle" });
+      const tEnd = Math.max(...m.tracks.map((tr) => tr[tr.length - 1][0])), vMax = Math.max(...m.tracks.flat().map(([, v]) => v)), vMin = Math.min(0, ...m.tracks.flat().map(([, v]) => v));
+      const base = B - ((B - T) * 0.92 * -vMin) / (vMax - vMin || 1), sx = (t) => L + (t / tEnd) * (R - L), sy = (v) => base - (v / (vMax - vMin || 1)) * (B - T) * 0.92;
+      const paths = m.tracks.map((tr, i) => { const d = tr.map(([t, v], j) => `${j ? "L" : "M"}${sx(t).toFixed(1)} ${sy(v).toFixed(1)}`).join("");
+        svgEl("path", { d, fill: "none", stroke: F.ink, "stroke-width": i ? 1.4 : 2, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: i ? 0.55 : 0.8 }, svg);
+        const lit = svgEl("path", { d, fill: "none", stroke: F.trace, "stroke-width": i ? 1.6 : 2.4, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: i ? 0.8 : 1 }, svg);
+        const len = lit.getTotalLength(); lit.setAttribute("stroke-dasharray", `${len} ${len}`); lit.setAttribute("stroke-dashoffset", len);
+        const dot = i ? null : svgEl("circle", { r: 6.5, fill: F.trace, cx: sx(tr[0][0]), cy: sy(tr[0][1]) }, svg); return { tr, lit, len, dot }; });
+      // walk each dot along its curve by time (not by length), tracing as it goes
+      const at = (tr, t) => { if (t <= tr[0][0]) return [tr[0][0], tr[0][1], 0]; let j = 1; while (j < tr.length && tr[j][0] < t) j++; if (j >= tr.length) return [...tr[tr.length - 1], 1];
+        const [t0, v0] = tr[j - 1], [t1, v1] = tr[j], u = (t - t0) / (t1 - t0 || 1); return [t, v0 + (v1 - v0) * u, j / (tr.length - 1)]; };
+      const lenAt = (p, x) => { let lo = 0, hi = p.len; for (let k = 0; k < 18; k++) { const mid = (lo + hi) / 2; p.lit.getPointAtLength(mid).x < x ? (lo = mid) : (hi = mid); } return hi; };
+      let t0 = null, raf = 0; const total = tEnd * SLOW * 1000;
+      const frame = (now) => { if (my !== motionLoop || !document.body.contains(st)) return; t0 = t0 ?? now; const t = Math.min(tEnd, ((now - t0) / total) * tEnd);
+        for (const p of paths) { const [tt, v] = at(p.tr, t), x = sx(Math.max(tt, p.tr[0][0])), y = sy(v); if (p.dot) { p.dot.setAttribute("cx", x); p.dot.setAttribute("cy", y); } p.lit.setAttribute("stroke-dashoffset", p.len - lenAt(p, x)); }
+        if (t < tEnd) raf = requestAnimationFrame(frame); else if (!REDUCE) setTimeout(() => { if (my === motionLoop && document.body.contains(st)) { t0 = null; for (const p of paths) p.lit.setAttribute("stroke-dashoffset", p.len); raf = requestAnimationFrame(frame); } }, 1100); };
+      st.onclick = () => { cancelAnimationFrame(raf); t0 = null; raf = requestAnimationFrame(frame); };
+      raf = requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(draw);
+    return c;
+  }
   function motionPage() {
-    const f = head("Motion", "Every move the product makes, drawn plainly with its real timing. Each plays on a loop; click one to play it again.");
-    let g = null, sec = null; const my = ++motionLoop;
-    for (const m of MOTION) {
-      const name = m.sec || "Everything else"; // morphs first: one thing becoming another; then the rest
-      if (name !== sec) { sec = name; f.append(Object.assign(el("h3", null, name), { style: "margin:" + (g ? "40px" : "0") + " 0 14px;font-size:15px;font-weight:600;color:var(--c-navy)" })); g = el("div", "mo-grid"); f.append(g); }
-      const c = el("div", "mo-c"), st = el("div", "mo-stage"); c.append(st, el("b", null, m.t), el("p", null, m.p), el("code", null, m.c)); g.append(c);
-      let token = 0;
-      const play = async () => { const me = ++token; st.textContent = ""; const W = st.clientWidth || 320, H = st.clientHeight || 200;
-        try { await m.run(st, W, H); } catch {} if (me === token && my === motionLoop && !REDUCE && document.body.contains(st)) { await wait(700); if (me === token && my === motionLoop) play(); } };
-      st.onclick = () => play(); requestAnimationFrame(play);
-    }
-    return f;
+    const f = head("Motion", "Every move the product makes, as its curve: how fast it goes, moment to moment. The dot rides it at a third of real speed; click a card to play it again.");
+    const g = el("div", "mo-grid"), my = ++motionLoop; for (const m of MOTION) g.append(curveCard(m, my)); f.append(g); return f;
   }
   const DOC = {
     motion: motionPage,
