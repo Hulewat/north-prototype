@@ -1448,13 +1448,13 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
                 {hintGc && onContinue && !gcOn && gcX != null && (
                   <motion.div key="gtip" className="ob-tip is-at" role="note" style={{ "--rx": `${gcX + 4}px` }}
                     initial={{ opacity: 0, y: 6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, scale: 0.98, transition: { duration: 0.14 } }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
-                    <span><b>Share in Google Chat</b>Send one answer, a chart or a whole topic to a channel or a DM. North drafts the message.</span>
+                    <TipShape /><span><b>Share in Google Chat</b>Send one answer, a chart or a whole topic to a channel or a DM. North drafts the message.</span>
                     <button className="ob-tip-x" aria-label="Dismiss" onClick={onHintOff}><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
                   </motion.div>
                 )}
                 {hintWatch && onWatch && !watching && (
                   <motion.div key="wtip" className="ob-tip" role="note" initial={{ opacity: 0, y: 6, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, scale: 0.98, transition: { duration: 0.14 } }} transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}>
-                    <span><b>Watch {m.topic}</b>Get an update in this chat when the numbers change.</span>
+                    <TipShape /><span><b>Watch {m.topic}</b>Get an update in this chat when the numbers change.</span>
                     <button className="ob-tip-x" aria-label="Dismiss" onClick={onHintOff}><svg width="10" height="10" viewBox="0 0 10 10" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
                   </motion.div>
                 )}
@@ -1501,6 +1501,29 @@ function AgentActs({ m, M, toast, onContinue, gcOn, watching, onWatch, bring, on
       {onWatch && <ActBtn M={M} label={watching ? "Watching" : "Watch"} open={watching} className={`ch-watch${watching ? " is-watching" : ""}`} aria-pressed={watching} onClick={onWatch}
         icon={<svg width="14" height="14" viewBox="0 0 16 16" fill={watching ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true"><circle cx="4.6" cy="10.6" r="2.6" /><circle cx="11.4" cy="10.6" r="2.6" /><path d="M7.2 10.2h1.6" fill="none" strokeLinecap="round" /><path d="M2.1 9.7 3.5 4.6a1.4 1.4 0 0 1 1.35-1.05h.35c.62 0 1.1.5 1.1 1.1V8.4" fill="none" strokeLinecap="round" /><path d="M13.9 9.7 12.5 4.6a1.4 1.4 0 0 0-1.35-1.05h-.35c-.62 0-1.1.5-1.1 1.1V8.4" fill="none" strokeLinecap="round" /></svg>} />}
     </motion.div>
+  );
+}
+// a first-run note and its point are ONE shape: the outline (body + point, soft joins) is drawn as a path, the note's glass is
+// clipped to it, and the same path carries the hairline. The point sits under the icon: --rx from the right edge (20 by default)
+function tipPath(w, H, cx) {
+  const r = 8, hb = H - 6;
+  return `M${r},0 H${w - r} Q${w},0 ${w},${r} V${hb - r} Q${w},${hb} ${w - r},${hb} H${cx + 7} C${cx + 4.5},${hb} ${cx + 3},${hb + 1.5} ${cx + 1.2},${hb + 4.8} Q${cx},${hb + 6.6} ${cx - 1.2},${hb + 4.8} C${cx - 3},${hb + 1.5} ${cx - 4.5},${hb} ${cx - 7},${hb} H${r} Q0,${hb} 0,${hb - r} V${r} Q0,0 ${r},0 Z`;
+}
+function TipShape() {
+  const ref = useRef(null), [g, setG] = useState(null);
+  useLayoutEffect(() => {
+    const el = ref.current?.parentElement; if (!el) return;
+    const read = () => {
+      const w = el.offsetWidth, H = el.offsetHeight, rx = parseFloat(getComputedStyle(el).getPropertyValue("--rx")) || 20;
+      const d = tipPath(w, H, Math.min(w - 12, Math.max(12, w - rx)));
+      el.style.clipPath = `path("${d}")`; setG({ w, H, d });
+    };
+    read(); const ro = new ResizeObserver(read); ro.observe(el); return () => ro.disconnect();
+  }, []);
+  return (
+    <svg ref={ref} className="ob-tip-shape" width={g?.w || 0} height={g?.H || 0} aria-hidden="true">
+      {g && <path d={g.d} fill="none" stroke="rgba(255,255,255,.3)" strokeWidth="1" />}
+    </svg>
   );
 }
 function ActBtn({ icon, label, open, M, className = "", ...rest }) {
