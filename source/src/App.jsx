@@ -41,6 +41,7 @@ const REDUCED = prefersReduced();
 // ARR, what moved each month, and the movement colors live in arr-data.js, shared with the ARR movement page
 const _A26 = arrData("all", "2026"), NET_MAYOCT = _A26.net.slice(4, 10), NET_KIND = [4, 5, 6, 7, 8, 9].map((i) => [_A26.new[i], _A26.exp[i], _A26.loss[i]]);
 const money = (v) => (Math.abs(v) >= 1 ? `$${Math.abs(v).toFixed(2)}M` : `$${(Math.abs(v) * 1000).toFixed(0)}K`);
+const $M2 = (v) => `$${v.toFixed(2)}M`;
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const MONTHS_L = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const KPIS = [
@@ -629,22 +630,31 @@ function ArrChart({ M, p, onOpen, big, plotH }) {
 }
 
 // ------------------------------------------------------------------ key metrics (2×2) — each opens in place to the full row
-const MOVERS_ARR = [["Northwind", "Expansion", "+$184K", C.navy, SERIES[1]], ["Acme Co", "New logo", "+$142K", C.navy, SERIES[0]], ["Initech", "New logo", "+$121K", C.navy, SERIES[0]], ["Globex", "Churned", "−$96K", C.alert, C.alert]];
+// the month's biggest accounts, in $M. On Total ARR they explain September to October; on Net new ARR they are October's own
+// net new (the same $1.60M, so the same accounts). What the named rows don't cover is one more row (moverList)
+const ACC_ROWS = [["Northwind", "Expansion", 0.184], ["Acme Co", "New logo", 0.142], ["Initech", "New logo", 0.121], ["Globex", "Churned", -0.096]];
+const BR_TOTAL = { kind: "change", fmt: money, min: 0.0005, restK: "212 more accounts", rows: ACC_ROWS };
+const BR_NET = { kind: "parts", signed: true, by: "by account", fmt: money, min: 0.0005, restK: "212 more accounts", rows: ACC_ROWS };
+const FELIX_ROWS = [["Acme Co", "Added Felix", 0.21], ["Northwind", "Added 3 teams", 0.168], ["Initech", "Added Felix", 0.094], ["Umbrella", "Removed 1 team", -0.022]];
+const BR_FELIX = { kind: "change", fmt: money, min: 0.0005, restK: "38 more accounts", rows: FELIX_ROWS };
+// NRR and GRR move on the same accounts by the same points: GRR counts only the losses, NRR adds the expansions back
+const PTS = (v) => `${v.toFixed(1)} pts`;
+const BR_NRR = { kind: "change", fmt: PTS, min: 0.05, rows: [["Northwind", "Expanded 18%", 0.2], ["Initech", "Expanded 9%", 0.1], ["Hooli", "Downgraded 12%", -0.4], ["Globex", "Churned", -0.6], ["Umbrella", "Downgraded 4%", -0.1]] };
+const BR_GRR = { kind: "change", fmt: PTS, min: 0.05, rows: [["Globex", "Churned", -0.6], ["Hooli", "Downgraded 12%", -0.4], ["Umbrella", "Downgraded 4%", -0.1]] };
 const METRICS = [
   { id: "felix", label: "Felix ARR", value: "$12.99M", text: C.navy, fill: C.navyFill, f: 0.995, mark: null, foot: "pace $12.99M of $13.06M", pct: "100%", hover: "$70K to the October target",
     desc: "Yearly revenue from customers on Felix.", owner: "Dustin / Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"]],
     openFoot: "October to date · $12.99M of the $13.06M target", openPct: "99%", linked: "None yet",
-    moversTitle: "Biggest movers this month", movers: [["Acme Co", "Added Felix", "+$210K", C.navy, C.navyFill], ["Northwind", "Added 3 teams", "+$168K", C.navy, C.navyFill], ["Initech", "Added Felix", "+$94K", C.navy, C.navyFill], ["Umbrella", "Removed 1 team", "−$22K", C.alert, C.alert]] },
+    vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], valFmt: $M2, bridge: BR_FELIX },
   { id: "total", label: "Total ARR", value: "$35.75M", text: "#744ccb", fill: "#744ccb", f: 0.893, mark: 37.31 / 40.03, markTitle: "Pace by now · $37.31M", markSub: "You're $1.56M behind it", foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
     desc: "The yearly revenue all current customers are paying us right now.", owner: "Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]],
-    openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", moversTitle: "Biggest movers this month", movers: MOVERS_ARR },
+    openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], valFmt: $M2, bridge: BR_TOTAL },
   { id: "nrr", label: "NRR", value: "99.9%", text: C.teal, fill: C.teal, f: 0.999, mark: null, foot: "target 100.0%", pct: "100%", hover: "0.1 pts to target",
     desc: "Of the revenue we had from existing customers a year ago, how much we have from them now, including growth.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["segment", "By segment"]],
-    openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", moversTitle: "Moved NRR most this month",
-    movers: [["Northwind", "Expanded 18%", "+0.4 pts", C.teal, C.teal], ["Initech", "Expanded 9%", "+0.2 pts", C.teal, C.teal], ["Hooli", "Downgraded 12%", "−0.3 pts", C.alert, C.coral], ["Globex", "Churned", "−0.6 pts", C.alert, C.alert]] },
+    openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], valFmt: (v) => `${v.toFixed(1)}%`, bridge: BR_NRR },
   { id: "netnew", label: "Net new ARR", value: "$1.60M", text: C.coral, fill: C.coral, f: 1.6 / 1.87, mark: 1.78 / 1.87, markTitle: "Pace by now · $1.78M", markSub: "You're $180K behind it", foot: "pace $1.78M of $1.87M", pct: "86%", hover: "$180K behind pace",
     desc: "New ARR booked this month minus ARR lost to churn and downgrades, across every business line.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"], ["kind", "By kind"]],
-    openFoot: "October to date · pace $1.78M of the $1.87M target", openPct: "86%", linked: "None yet", moversTitle: "Biggest movers this month", movers: MOVERS_ARR },
+    openFoot: "October to date · pace $1.78M of the $1.87M target", openPct: "86%", linked: "None yet", vals: NET_MAYOCT, valFmt: $M2, bridge: BR_NET },
 ];
 // Company Health scoreboard — same open pattern as the home key metrics; closed they show the faint preview chart
 const $K1 = (v) => `$${v.toFixed(1)}K`, NUM = (v) => Math.round(v).toLocaleString("en-US"), PCT = (v) => `${v.toFixed(1)}%`, PCT2 = (v) => `${v.toFixed(2)}%`, XX = (v) => `${v.toFixed(1)}x`;
@@ -657,19 +667,20 @@ const ARR_OPEN_H = 500, LEAD_OPEN_H = 520; // the open chart's height on ARR mov
 // same key-metric tiles the Dashboard uses. October is the dashboard's real month; May to September are sample until
 // Marketing's history is connected. The channel split in each tile's breakdown is October's, from their Spend & ROI table
 const MK_TILES = (() => {
-  const base = { text: C.navy, fill: C.navyFill, mark: null, owner: "Lisa", linked: "None yet", keepLinked: true, secondary: "Pin to Dashboard", lenses: [["monthly", "Monthly"]], moversTitle: "By channel, October" };
+  const base = { text: C.navy, fill: C.navyFill, mark: null, owner: "Lisa", linked: "None yet", keepLinked: true, secondary: "Pin to Dashboard", lenses: [["monthly", "Monthly"]] };
   const note = " October is from the marketing dashboard (Inbound, Medium+ teams); May to September are sample until Marketing’s history is connected.";
   const $M = (v) => `$${v.toFixed(2)}M`, $K = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(2)}M` : `$${Math.round(v)}K`);
   const mk = (id, label, desc, vals, goal, fmtV, ax, hi, ticks, movers, act) => { const v = vals[5], pct = Math.round((v / goal) * 100);
     return { ...base, id, label, value: fmtV(v), f: Math.min(1, v / goal), foot: `goal ${fmtV(goal)}`, pct: `${pct}%`, pctColor: pct >= 100 ? C.navy : C.alert, desc: desc + note,
-      openFoot: `October · ${fmtV(v)} of the ${fmtV(goal)} goal`, openPct: `${pct}%`, act, movers: movers.map(([n, val]) => [n, "", val, C.navy, C.navyFill]),
+      openFoot: `October · ${fmtV(v)} of the ${fmtV(goal)} goal`, openPct: `${pct}%`, act,
+      bridge: { kind: "parts", by: "by channel", fmt: fmtV === $M ? money : fmtV, min: fmtV === n ? 0.5 : v * 0.001, rest: "Other channels", restK: "6 more", rows: movers.map(([c, d]) => [c, "", d]) },
       series: { vals, lo: 0, hi, ticks, fmt: ax, valFmt: fmtV, tgt: goal, tLabel: `Goal ${fmtV(goal)}` }, preview: { kind: "bars", vals, lo: 0, hi, ticks: ticks.slice(1) } }; };
   const n = (v) => String(Math.round(v)), plan = { l: "Plan November with Marco", q: "@Marco October beat goal, mostly on events. Nothing like SaaStr is booked until Nov 19. How do we hold November’s goal of 149 demos?" };
   return {
-    "mk-ds": mk("mk-ds", "Demos scheduled", "Inbound demos booked in the month, Medium+ teams.", [118, 126, 121, 110, 99, 151], 140, n, n, 175, [0, 50, 100, 150], [["Events & Conferences", "52"], ["Paid Social", "35"], ["Paid Search (Branded)", "26"], ["Organic Search", "12"]], plan),
-    "mk-dh": mk("mk-dh", "Demos held", "Inbound demos that happened in the month, Medium+ teams.", [70, 76, 72, 66, 60, 97], 84, n, n, 125, [0, 50, 100], [["Events & Conferences", "43"], ["Paid Search (Branded)", "17"], ["Paid Social", "15"], ["Organic Search", "9"]], plan),
-    "mk-pipe": mk("mk-pipe", "Pipeline", "Pipeline created from inbound demos in the month, Medium+ teams.", [2.21, 2.34, 2.28, 2.05, 1.92, 2.685287], 2.699587, $M, (v) => (v === 0 ? "$0" : `$${v}M`), 3.2, [0, 1, 2, 3], [["Events & Conferences", "$1.20M"], ["Paid Search (Branded)", "$497K"], ["Paid Social", "$410K"], ["Organic Search", "$246K"]], plan),
-    "mk-rev": mk("mk-rev", "Marketing revenue", "Closed revenue from inbound-sourced deals in the month, Medium+ teams.", [612, 655, 640, 598, 560, 1165], 777, $K, (v) => (v === 0 ? "$0" : v >= 1000 ? `$${v / 1000}M` : `$${v}K`), 1300, [0, 400, 800, 1200], [["Events & Conferences", "$659K"], ["Paid Search (Branded)", "$285K"], ["Organic Search", "$87K"], ["Paid Social", "$78K"]], plan),
+    "mk-ds": mk("mk-ds", "Demos scheduled", "Inbound demos booked in the month, Medium+ teams.", [118, 126, 121, 110, 99, 151], 140, n, n, 175, [0, 50, 100, 150], [["Events & Conferences", 52], ["Paid Social", 35], ["Paid Search (Branded)", 26], ["Organic Search", 12]], plan),
+    "mk-dh": mk("mk-dh", "Demos held", "Inbound demos that happened in the month, Medium+ teams.", [70, 76, 72, 66, 60, 97], 84, n, n, 125, [0, 50, 100], [["Events & Conferences", 43], ["Paid Search (Branded)", 17], ["Paid Social", 15], ["Organic Search", 9]], plan),
+    "mk-pipe": mk("mk-pipe", "Pipeline", "Pipeline created from inbound demos in the month, Medium+ teams.", [2.21, 2.34, 2.28, 2.05, 1.92, 2.685287], 2.699587, $M, (v) => (v === 0 ? "$0" : `$${v}M`), 3.2, [0, 1, 2, 3], [["Events & Conferences", 1.2], ["Paid Search (Branded)", 0.497], ["Paid Social", 0.41], ["Organic Search", 0.246]], plan),
+    "mk-rev": mk("mk-rev", "Marketing revenue", "Closed revenue from inbound-sourced deals in the month, Medium+ teams.", [612, 655, 640, 598, 560, 1165], 777, $K, (v) => (v === 0 ? "$0" : v >= 1000 ? `$${v / 1000}M` : `$${v}K`), 1300, [0, 400, 800, 1200], [["Events & Conferences", 659], ["Paid Search (Branded)", 285], ["Organic Search", 87], ["Paid Social", 78]], plan),
   };
 })();
 // every team's Q4 goals, as the Dashboard's own goal tiles (its bar, the pace mark for day 28 of 92, the call in the foot). Marketing's
@@ -687,7 +698,7 @@ const TEAM_GOAL_TILES = (() => {
     "mkq-pipe": tg("mkq-pipe", "Build $8.61M of pipeline", "Lisa", "$2.69M", 2.685287 / 8.61, "$5.92M to go", "On pace", "Pipeline created in Q4 against the $8.61M goal." + src, MK_TILES["mk-pipe"].series, KM, "On pace, just: $2.69M of $8.61M by Oct 28."),
     "mkq-rev": tg("mkq-rev", "Bring in $2.47M of revenue", "Lisa", "$1.17M", 1.165324 / 2.47, "$1.30M to go", "Ahead", "Marketing-sourced revenue in Q4 against the $2.47M goal." + src, MK_TILES["mk-rev"].series, KM, "Ahead: $1.17M of $2.47M in October alone, most of it from events."),
     "cvq-grr": tg("cvq-grr", "Keep GRR above 96.9%", "Rick", "97.7%", 1, "0.8 pts above", "Ahead", "Gross revenue retention against the 96.93% floor, from Company Health.",
-      { line: true, vals: [97.2, 97.5, 97.0, 97.4, 97.9, 97.7], lo: 96.3, hi: 98.4, ticks: [96.5, 97, 97.5, 98], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 96.93, tLabel: "Floor 96.93%", unit: "pts" }, [["GRR", "line"], ["Floor", "dot"]], "Doing its job: 97.7% against a 96.93% floor. Nothing here needs you."),
+      { line: true, vals: [97.2, 97.5, 97.0, 97.4, 98.8, 97.7], lo: 96.3, hi: 99.2, ticks: [96.5, 97, 97.5, 98, 98.5, 99], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 96.93, tLabel: "Floor 96.93%", unit: "pts" }, [["GRR", "line"], ["Floor", "dot"]], "Doing its job: 97.7% against a 96.93% floor. Nothing here needs you."),
     "cvq-nrr": tg("cvq-nrr", "Hold NRR at 100%", "Rick", "99.9%", 0.999, "0.1 pts under", "On pace", "Net revenue retention against 100%, from Company Health.",
       { line: true, vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.4, hi: 101.4, ticks: [99, 100, 101], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 100, tLabel: "Target 100%", unit: "pts" }, [["NRR", "line"], ["Target", "dot"]], "0.1 points under 100%. Brightline’s Nov 14 renewal is the one that moves it."),
     // RevOps: the data the other teams' numbers depend on. Channel spend and goals are real (empty in the marketing dashboard); the
@@ -745,59 +756,76 @@ ARR_TILES["arr-move"] = { ...ARR_TILES["arr-dec"], id: "arr-move", label: "ARR m
 const CH_METRICS = [
   { id: "ch-total", label: "Total ARR", value: "$35.75M", text: C.navy, fill: C.navyFill, foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
     desc: "The yearly revenue all current customers are paying us right now.", owner: "Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]],
-    openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", moversTitle: "Biggest movers this month", movers: MOVERS_ARR, secondary: "Pin to Dashboard",
+    openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", bridge: BR_TOTAL, secondary: "Pin to Dashboard",
     series: { vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [25, 30, 35], fmt: (v) => `$${v}M`, valFmt: $M, tgt: 36, tLabel: "Target $36.00M", start: 34.15, now: 35.75, plo: 34, phi: 36.4, pticks: [34, 35, 36], pfmt: $Mf,
       segs: [["Medium+", 31.1, "87.0%"], ["Ind & Small", 4.65, "13.0%"], ["Unknown team size", 0, "0.0%"]], tot: 35.75 } },
   { id: "ch-net", label: "Net new ARR", value: "$1.60M", text: C.navy, fill: C.navyFill, foot: "pace $1.78M of $1.87M", pct: "86%", hover: "$180K behind pace",
     desc: "New ARR booked this month minus ARR lost to churn and downgrades, across every business line.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"], ["kind", "By kind"]],
-    openFoot: "October to date · pace $1.78M of the $1.87M target", openPct: "86%", linked: "None yet", moversTitle: "Biggest movers this month", movers: MOVERS_ARR, secondary: "Pin to Dashboard",
+    openFoot: "October to date · pace $1.78M of the $1.87M target", openPct: "86%", linked: "None yet", bridge: BR_NET, secondary: "Pin to Dashboard",
     series: { vals: NET_MAYOCT, lo: 0, hi: 2.4, ticks: [0, 1, 2], fmt: (v) => (v === 0 ? "$0" : `$${v}M`), valFmt: $M, tgt: 1.87, tLabel: "Target $1.87M", start: 0, now: 1.6, plo: 0, phi: 2.1, pticks: [0, 1, 2], pfmt: $Mf,
       segs: [["Medium+", 1.39, "86.9%"], ["Ind & Small", 0.21, "13.1%"], ["Unknown team size", 0, "0.0%"]], tot: 1.6,
       kind: NET_KIND } },
   { id: "ch-nrr", label: "NRR", value: "99.9%", text: C.navy, fill: C.navyFill, foot: "target 100.0%", pct: "100%", hover: "0.1 pts to target",
     desc: "Of the revenue we had from existing customers a year ago, how much we have from them now, including growth.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
-    openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", moversTitle: "Moved NRR most this month", secondary: "Pin to Dashboard",
-    movers: [["Northwind", "Expanded 18%", "+0.4 pts", C.navy, C.navyFill], ["Initech", "Expanded 9%", "+0.2 pts", C.navy, C.navyFill], ["Hooli", "Downgraded 12%", "−0.3 pts", C.alert, C.coral], ["Globex", "Churned", "−0.6 pts", C.alert, C.alert]],
+    openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", bridge: BR_NRR, secondary: "Pin to Dashboard",
     series: { line: true, vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.5, hi: 101.5, ticks: [99, 100, 101], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 100.0, tLabel: "Target 100.0%" } },
   { id: "ch-grr", label: "GRR", value: "97.7%", text: C.navy, fill: C.navyFill, foot: "pace 97.07% of 96.93%", pct: "101%", hover: "0.77 pts above target",
     desc: "Of the revenue we had from existing customers a year ago, how much we kept, ignoring growth.", owner: "PD / Rick", lenses: [["monthly", "Monthly"]],
-    openFoot: "October to date · target 96.93%", openPct: "101%", linked: "1 linked", moversTitle: "Moved GRR most this month", secondary: "Pin to Dashboard",
-    movers: [["Globex", "Churned", "−0.6 pts", C.alert, C.alert], ["Hooli", "Downgraded 12%", "−0.3 pts", C.alert, C.coral], ["Umbrella", "Downgraded 4%", "−0.1 pts", C.alert, C.coral]],
-    series: { line: true, vals: [97.2, 97.5, 97.0, 97.4, 97.9, 97.7], lo: 96.5, hi: 98.5, ticks: [97, 98], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 96.93, tLabel: "Target 96.93%" } },
+    openFoot: "October to date · target 96.93%", openPct: "101%", linked: "1 linked", bridge: BR_GRR, secondary: "Pin to Dashboard",
+    series: { line: true, vals: [97.2, 97.5, 97.0, 97.4, 98.8, 97.7], lo: 96.5, hi: 99.3, ticks: [97, 98, 99], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 96.93, tLabel: "Target 96.93%" } },
   { id: "ch-felix", label: "Felix ARR", value: "$12.99M", text: C.navy, fill: C.navyFill, foot: "pace $12.99M of $13.06M", pct: "100%", hover: "$70K to the October target",
     desc: "Yearly revenue from customers on Felix.", owner: "Dustin / Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"]],
-    openFoot: "October to date · $12.99M of the $13.06M target", openPct: "99%", linked: "None yet", moversTitle: "Biggest movers this month", secondary: "Pin to Dashboard",
-    movers: [["Acme Co", "Added Felix", "+$210K", C.navy, C.navyFill], ["Northwind", "Added 3 teams", "+$168K", C.navy, C.navyFill], ["Initech", "Added Felix", "+$94K", C.navy, C.navyFill], ["Umbrella", "Removed 1 team", "−$22K", C.alert, C.alert]],
+    openFoot: "October to date · $12.99M of the $13.06M target", openPct: "99%", linked: "None yet", bridge: BR_FELIX, secondary: "Pin to Dashboard",
     series: { vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], lo: 0, hi: 15, ticks: [0, 5, 10, 15], fmt: (v) => (v === 0 ? "$0" : `$${v}M`), valFmt: $M, tgt: 13.06, tLabel: "Target $13.06M", start: 11.55, now: 12.99, plo: 11.5, phi: 13.3, pticks: [12, 13], pfmt: $Mf } },
   { id: "ch-avg", label: "Avg ARR per account", value: "$13.1K", text: C.navy, fill: C.navyFill, foot: "target $12.8K", pct: "102%", hover: "$300 above target",
     desc: "Total ARR divided by paying accounts.", owner: "Rick", lenses: [["monthly", "Monthly"]],
-    openFoot: "October to date · target $12.8K", openPct: "102%", linked: "None yet", moversTitle: "Moved the average most", secondary: "Pin to Dashboard",
-    movers: [["Northwind", "Expanded", "+$184K", C.navy, C.navyFill], ["Acme Co", "New logo", "+$142K", C.navy, C.navyFill], ["Globex", "Churned", "−$96K", C.alert, C.alert]],
+    openFoot: "October to date · target $12.8K", openPct: "102%", linked: "None yet", secondary: "Pin to Dashboard", // what each account did to the average, in $K (the chart's unit)
+    bridge: { kind: "change", fmt: (v) => `$${Math.round(v * 1000)}`, min: 0.0005, restK: "2,714 more accounts", rows: [["Northwind", "Expanded", 0.068], ["Acme Co", "New logo", 0.046], ["Globex", "Churned", -0.035]] },
     series: { vals: [12.4, 12.6, 12.7, 12.9, 13.0, 13.1], lo: 11, hi: 13.6, ticks: [11, 12, 13], fmt: (v) => `$${v}K`, valFmt: $K1, tgt: 12.8, tLabel: "Target $12.8K" } },
   { id: "ch-pay", label: "Paying accounts", value: "2,717", text: C.navy, fill: C.navyFill, foot: "target 2,800", pct: "97%", hover: "83 to target",
     desc: "How many customers are paying us today.", owner: "Rick", lenses: [["monthly", "Monthly"]],
-    openFoot: "October to date · target 2,800", openPct: "97%", linked: "None yet", moversTitle: "What moved it this month", secondary: "Pin to Dashboard",
-    movers: [["New logos", "Signed", "+61", C.navy, C.navyFill], ["Reactivated", "Came back", "+3", C.navy, C.navyFill], ["Churned", "Cancelled", "−38", C.alert, C.alert], ["Merged", "Consolidated", "−2", C.alert, C.coral]],
+    openFoot: "October to date · target 2,800", openPct: "97%", linked: "None yet", secondary: "Pin to Dashboard",
+    bridge: { kind: "change", fmt: (v) => `${Math.round(v)}`, min: 0.5, rows: [["New logos", "Signed", 54], ["Reactivated", "Came back", 3], ["Churned", "Cancelled", -38], ["Merged", "Consolidated", -2]] },
     series: { vals: [2610, 2635, 2660, 2680, 2700, 2717], lo: 2500, hi: 2850, ticks: [2500, 2600, 2700, 2800], fmt: NUM, valFmt: NUM, tgt: 2800, tLabel: "Target 2,800" } },
   { id: "ch-gtm", label: "ARR to GTM comp", value: "31.3x", text: C.navy, fill: C.navyFill, foot: "target 26.0x", pct: "120%", hover: "5.3x above target",
     desc: "ARR booked for every dollar of go-to-market compensation.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
-    openFoot: "October to date · target 26.0x", openPct: "120%", linked: "None yet", moversTitle: "What drives it", secondary: "Pin to Dashboard",
-    movers: [["Booked ARR", "October to date", "$1.55M", C.navy, C.navyFill], ["GTM comp", "October", "$49.5K", C.navy, C.purple]],
+    openFoot: "October to date · target 26.0x", openPct: "120%", linked: "None yet", moversTitle: "October: $1.55M ÷ $49.5K = 31.3x", secondary: "Pin to Dashboard",
+    movers: [["Booked ARR", "October to date", "$1.55M", C.navy], ["GTM comp", "October", "$49.5K", C.navy]],
     series: { line: true, vals: [27.8, 28.9, 29.6, 30.2, 30.8, 31.3], lo: 24, hi: 33, ticks: [25, 28, 31], fmt: (v) => `${v}x`, valFmt: XX, unit: "x", tgt: 26.0, tLabel: "Target 26.0x" } },
 ];
-function LensChart({ m, lens, p }) {
+// The list beside an open chart always says how it relates to the chart, and always adds up to what the chart shows.
+// "change": the rows are what moved the chart's last step (September to October), signed, gains teal and losses red.
+// "parts": the rows split October's own value (channels, accounts). Whatever the named rows don't cover is one more row,
+// "Everything else" (or the bridge's own name for it), worked out here, so no number on the list is left unexplained.
+// Each row also carries where October would sit without it, for the ghost mark on the chart (hovering the row)
+export function moverList(m) {
+  const b = m.bridge;
+  if (!b) return { title: m.moversTitle, rows: (m.movers || []).map(([n, k, v, vc]) => ({ n, k, v, vc: vc || C.navy })) };
+  const vals = (m.series && m.series.vals) || m.vals, last = vals[vals.length - 1], prev = vals[vals.length - 2];
+  const total = b.kind === "parts" ? last : last - prev, named = b.rows.reduce((a, r) => a + r[2], 0), rest = total - named;
+  const signed = b.kind === "change" || b.signed, f = (d) => (signed ? `${d < 0 ? "−" : "+"}${b.fmt(Math.abs(d))}` : b.fmt(d));
+  const rows = [...b.rows, ...(Math.abs(rest) >= b.min ? [[b.rest || "Everything else", b.restK || "", rest, true]] : [])];
+  return { title: b.kind === "parts" ? `October’s ${f(total)}, ${b.by}` : `Sep → Oct · ${f(total)}`, last,
+    rows: rows.map(([n, k, d, isRest]) => ({ n, k, d, v: f(d), vc: !signed ? C.navy : d < 0 ? C.alert : C.teal, rest: !!isRest, without: last - d })) };
+}
+// the ghost a hovered row leaves on the chart: October without that row
+// it reads in the chart's own tooltip, rising from October: "October without Globex · 100.5% · Globex −0.6 pts"
+const ghostOf = (m, r) => { if (!r || r.without == null) return null; const vf = (m.series && m.series.valFmt) || m.valFmt || String;
+  const name = r.rest ? r.n.charAt(0).toLowerCase() + r.n.slice(1) : r.n;
+  return { v: r.without, col: r.vc, tip: { eyebrow: `October without ${name}`, title: vf(r.without), rows: [{ k: r.n, v: r.v, vc: r.vc }], act: false } }; };
+function LensChart({ m, lens, p, ghost }) {
   if (m.series) {
     const S = m.series, col = m.fill;
     if (lens === "pace") return <PaceLine p={p} color={col} start={S.start} tgt={S.tgt} now={S.now} lo={S.plo} hi={S.phi} ticks={S.pticks} fmt={S.pfmt || S.valFmt} wob={(S.phi - S.plo) * 0.015} />;
     if (lens === "segment") return <Segments p={p} color={col} rows={S.segs} scale={(v) => v / S.tot} fmt={S.valFmt} />;
     if (lens === "kind") return <ByKind p={p} data={S.kind} />;
-    if (S.line) return <MonthlyLine p={p} color={col} vals={S.vals} lo={S.lo} hi={S.hi} ticks={S.ticks} tgt={S.tgt} tLabel={S.tLabel} fmt={S.fmt} valFmt={S.valFmt} unit={S.unit} />;
-    return <MonthlyBars p={p} color={col} vals={S.vals} lo={S.lo} hi={S.hi} ticks={S.ticks} fmt={S.fmt} tgt={S.tgt} tLabel={S.tLabel} valFmt={S.valFmt} />;
+    if (S.line) return <MonthlyLine p={p} color={col} vals={S.vals} lo={S.lo} hi={S.hi} ticks={S.ticks} tgt={S.tgt} tLabel={S.tLabel} fmt={S.fmt} valFmt={S.valFmt} unit={S.unit} ghost={ghost} />;
+    return <MonthlyBars p={p} color={col} vals={S.vals} lo={S.lo} hi={S.hi} ticks={S.ticks} fmt={S.fmt} tgt={S.tgt} tLabel={S.tLabel} valFmt={S.valFmt} ghost={ghost} />;
   }
   const col = m.id === "netnew" ? C.navyFill : m.fill;
   if (m.id === "nrr") return lens === "segment"
     ? <Segments p={p} color={col} rows={[["Medium+", 100.3], ["Ind & Small", 97.5]]} scale={(v) => (v - 95) / 10} fmt={(v) => `${v.toFixed(1)}%`} tick={(100 - 95) / 10} tickLabel="Target 100.0%" note="Bars run 95% → 105% · hover a dot for the gap to target" />
-    : <MonthlyLine p={p} color={col} vals={[99.1, 99.8, 100.2, 99.4, 100.7, 99.9]} lo={98.5} hi={101.5} ticks={[99, 100, 101]} tgt={100} tLabel="Target 100.0%" />;
+    : <MonthlyLine p={p} color={col} vals={[99.1, 99.8, 100.2, 99.4, 100.7, 99.9]} lo={98.5} hi={101.5} ticks={[99, 100, 101]} tgt={100} tLabel="Target 100.0%" ghost={ghost} />;
   const S = {
     felix: { vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], lo: 0, hi: 15, ticks: [0, 5, 10, 15], tgt: 13.06, start: 11.55, now: 12.99, plo: 11.5, phi: 13.3, pticks: [12, 13] },
     total: { vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [25, 30, 35], tgt: 36, start: 34.15, now: 35.75, plo: 34, phi: 36.4, pticks: [34, 35, 36], segs: [["Medium+", 31.10, "87.0%"], ["Ind & Small", 4.65, "13.0%"], ["Unknown team size", 0, "0.0%"]], tot: 35.75 },
@@ -807,7 +835,7 @@ function LensChart({ m, lens, p }) {
   if (lens === "pace") return <PaceLine p={p} color={col} start={S.start} tgt={S.tgt} now={S.now} lo={S.plo} hi={S.phi} ticks={S.pticks} fmt={(v) => (v === 0 ? "$0" : `$${+v.toFixed(2)}M`)} wob={(S.phi - S.plo) * 0.015} />;
   if (lens === "segment") return <Segments p={p} color={col} rows={S.segs} scale={(v) => v / S.tot} fmt={(v) => (v ? `$${v.toFixed(2)}M` : "$0")} />;
   if (lens === "kind") return <ByKind p={p} data={NET_KIND} />;
-  return <MonthlyBars p={p} color={col} vals={S.vals} lo={S.lo} hi={S.hi} ticks={S.ticks} fmt={fmt} tgt={S.tgt} tLabel={`Target ${"$" + S.tgt.toFixed(2)}M`} valFmt={$M} />;
+  return <MonthlyBars p={p} color={col} vals={S.vals} lo={S.lo} hi={S.hi} ticks={S.ticks} fmt={fmt} tgt={S.tgt} tLabel={`Target ${"$" + S.tgt.toFixed(2)}M`} valFmt={$M} ghost={ghost} />;
 }
 const LENS_KEY = {
   monthly: (m) => m.keyMonthly ? m.keyMonthly : m.series && m.series.line ? [[m.label, "line"], ["Target", "dot"]] : m.id === "nrr" ? [["NRR", "line"], ["Target", "dot"]] : [["Month end", "sw"], ["Month to date", "mtd"], ["Target", "dot"]],
@@ -838,8 +866,10 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
   const [lens, setLens] = useState(lens0);
   const [tip, setTip] = useState(false);
   const [markHov, setMarkHov] = useState(false);
+  const [mvH, setMvH] = useState(null); // the mover row under the pointer: its ghost shows on the monthly chart
+  const ml = useMemo(() => moverList(m), [m]), ghost = lens === "monthly" && mvH != null ? ghostOf(m, ml.rows[mvH]) : null;
   const ref = useRef(null);
-  useEffect(() => { if (!open) { setLens(lens0); setTip(false); } }, [open]);
+  useEffect(() => { if (!open) { setLens(lens0); setTip(false); setMvH(null); } }, [open]);
   useEffect(() => {
     if (!open) return;
     const k = (e) => e.key === "Escape" && onClose();
@@ -875,7 +905,7 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
                     <AnimatePresence mode="popLayout" initial={false}>
                       <motion.div key={lens} className="mo-lens" initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={toMotion(M.open.lens)}>
                         {m.chat ? <ChatVisual c={m.chat} p={cp} /> : <>
-                        {full && full.height > 430 ? <GeoCtx.Provider value={geo(gw ? Math.max(300, full.width - gw - 54) : 641, Math.round(full.width < 700 && gw ? 200 : Math.min(gw ? 350 : 300, full.height - 270)))}><LensChart m={m} lens={lens} p={cp} /></GeoCtx.Provider> : <LensChart m={m} lens={lens} p={cp} />}
+                        {full && full.height > 430 ? <GeoCtx.Provider value={geo(gw ? Math.max(300, full.width - gw - 54) : 641, Math.round(full.width < 700 && gw ? 200 : Math.min(gw ? 350 : 300, full.height - 270)))}><LensChart m={m} lens={lens} p={cp} ghost={ghost} /></GeoCtx.Provider> : <LensChart m={m} lens={lens} p={cp} ghost={ghost} />}
                         <LensKey m={m} lens={lens} /></>}
                       </motion.div>
                     </AnimatePresence>
@@ -919,10 +949,12 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
                   </motion.div>
                   {m.moves ? <GoalSide m={m} item={item} T={toMotion(M.open.content)} /> : <>
                   <div className="mo-movers">
-                    <motion.h5 variants={item} transition={toMotion(M.open.content)}>{m.moversTitle}</motion.h5>
-                    {m.movers.map(([n, k, v, vc, sc]) => (
-                      <motion.div className="mo-mv" key={n} variants={item} transition={toMotion(M.open.content)}>
-                        <i style={{ background: sc }} /><b>{n}</b><span>{k}</span><em style={{ color: vc }}>{v}</em>
+                    <motion.h5 variants={item} transition={toMotion(M.open.content)}>{ml.title}</motion.h5>
+                    {/* colour only on the number; the square is neutral until its row is hovered, then it matches the ghost on the chart */}
+                    {ml.rows.map((r, i) => (
+                      <motion.div className={`mo-mv${r.rest ? " is-rest" : ""}${mvH === i ? " is-on" : ""}`} key={r.n} variants={item} transition={toMotion(M.open.content)}
+                        onPointerEnter={() => r.without != null && setMvH(i)} onPointerLeave={() => setMvH(null)}>
+                        <i style={mvH === i ? { background: r.vc } : undefined} /><b>{r.n}</b><span>{r.k}</span><em style={{ color: r.vc }}>{r.v}</em>
                       </motion.div>
                     ))}
                   </div>

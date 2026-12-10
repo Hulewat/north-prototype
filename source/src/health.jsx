@@ -29,7 +29,7 @@ export const CARDS = [
   { label: "Total ARR", value: "$35.75M", foot: "of $40.03M plan", pct: "89%", kind: "bars", vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [30, 35] },
   { label: "Net new ARR", value: "$1.60M", foot: "pace $1.78M of $1.87M", pct: "86%", pctColor: C.target, kind: "bars", vals: [1.4, 1.1, 0.7, 0.76, 2.09, 1.6], lo: 0, hi: 2.3, ticks: [1, 2] },
   { label: "NRR", value: "99.9%", foot: "target 100.0%", pct: "100%", kind: "line", vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.4, hi: 101.4 },
-  { label: "GRR", value: "97.7%", foot: "pace 97.07% of 96.93%", pct: "101%", kind: "line", vals: [97.2, 97.5, 97.0, 97.4, 97.9, 97.7], lo: 96.3, hi: 98.4 },
+  { label: "GRR", value: "97.7%", foot: "pace 97.07% of 96.93%", pct: "101%", kind: "line", vals: [97.2, 97.5, 97.0, 97.4, 98.8, 97.7], lo: 96.3, hi: 99.2 },
   { label: "Felix ARR", value: "$12.99M", foot: "pace $12.99M of $13.06M", pct: "100%", kind: "bars", vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], lo: 0, hi: 15, ticks: [5, 10] },
   { label: "Avg ARR per account", value: "$13.1K", foot: "target $12.8K", pct: "102%", kind: "bars", vals: [12.4, 12.6, 12.7, 12.9, 13.0, 13.1], lo: 11, hi: 13.6, ticks: [12, 13] },
   { label: "Paying accounts", value: "2,717", foot: "target 2,800", pct: "97%", kind: "bars", vals: [2610, 2635, 2660, 2680, 2700, 2717], lo: 2500, hi: 2850, ticks: [2600, 2700, 2800] },

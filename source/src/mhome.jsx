@@ -12,7 +12,7 @@ import { setOwn, useGoalStore } from "./goals.jsx";
 import { ANSWERS } from "./chat.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
 import { NorthLogo } from "./marks.jsx";
-import { METRICS, DOC_BOARD, LensChart, LensKey } from "./App.jsx";
+import { METRICS, DOC_BOARD, LensChart, LensKey, moverList } from "./App.jsx";
 import { GeoCtx, geo } from "./open-charts.jsx";
 import { MotionCtx } from "./visuals.jsx";
 import { bezier } from "./lib.js";
@@ -142,7 +142,8 @@ function Detail({ d, onClose, onAsk, onDecision }) {
   const title = kind === "board" ? x.title : x.label, sub = kind === "board" ? x.sub : x.desc, value = kind === "board" ? (x.value || x.right) : x.value;
   const foot = kind === "board" ? (x.foot || x.lane) : x.openFoot, end = kind === "board" ? (x.pct != null ? `${x.pct}%` : x.end || x.need) : x.openPct;
   if (x.doc) bar = null;
-  const list = kind === "metric" ? [x.moversTitle, (x.movers || []).map(([n, w, v, col]) => ({ k: n, t: n, s: w, v, col }))]
+  const ml = kind === "metric" ? moverList(x) : null; // desktop's list: titled with what it explains, and it adds up to the chart
+  const list = kind === "metric" ? [ml.title, ml.rows.map((r) => ({ k: r.n, t: r.n, s: r.k, v: r.v, col: r.vc }))]
     : kind === "goal" ? ["What’s moving it", (x.moves || []).map((m) => ({ k: m.k, who: m.who, t: m.t, s: m.kind === "decide" ? "Needs you" : (m.state || m.stake || "").replace(/ \(sample\)/, ""), dec: m.kind === "decide" && m.opts ? m.k : null }))]
     : ["", []];
   const parts = kind === "board" && x.parts ? x.parts : null;

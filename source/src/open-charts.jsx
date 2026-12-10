@@ -120,7 +120,9 @@ function ColumnTip({ i, y, tip, hold }) {
 }
 
 // ---------- Monthly · bars (Total ARR, Felix ARR, Net new ARR)
-export function MonthlyBars({ p, vals, lo, hi, ticks, fmt = (v) => String(v), tgt, tLabel, color, valFmt = fmt, better }) {
+// ghost: a mover row hovered beside the chart: { v: October without it, col, label }. October's bar shows the row's share
+// (a gain or a part is the tinted top of the bar; a loss is the dashed box it took away) and a rule where October would be
+export function MonthlyBars({ p, vals, lo, hi, ticks, fmt = (v) => String(v), tgt, tLabel, color, valFmt = fmt, better, ghost }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const { E, spread } = useContext(MotionCtx);
   const [hov, onMove, onLeave, holdHov] = useColumnHover((i) => Y(vals[i]));
@@ -135,25 +137,33 @@ export function MonthlyBars({ p, vals, lo, hi, ticks, fmt = (v) => String(v), tg
         {vals.map((v, i) => {
           const g = E(stag(win(p, 0.05, 0.7), i, 6, spread));
           const h = (base - Y(v)) * g;
-          return <path key={i} d={topBar(MX(i) - bw / 2, base - h, bw, h)} fill={i === 5 ? mtd : color} opacity={hov != null && hov !== i ? 0.45 : 1} style={{ transition: "opacity .25s" }} />;
+          const on = ghost ? 5 : hov;
+          return <path key={i} d={topBar(MX(i) - bw / 2, base - h, bw, h)} fill={i === 5 ? mtd : color} opacity={on != null && on !== i ? 0.45 : 1} style={{ transition: "opacity .25s" }} />;
         })}
       </g>
       {vals.map((v, i) => {
         const g = E(stag(win(p, 0.05, 0.7), i, 6, spread)), topY = base - (base - Y(v)) * g;
         return (
-          <g key={i} pointerEvents="none" opacity={hov != null && hov !== i ? 0.45 : 1}>
+          <g key={i} pointerEvents="none" opacity={(ghost ? 5 : hov) != null && (ghost ? 5 : hov) !== i ? 0.45 : 1}>
             {grid.filter((t) => Y(t) > topY + 1).map((t) => <rect key={t} x={MX(i) - bw / 2} y={Y(t) - 0.375} width={bw} height="0.75" fill={C.paper} />)}
           </g>
         );
       })}
       <Target y={Y(tgt)} label={tLabel} p={p} marks={vals.map((v, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(v), base])} />
-      <Months p={p} hov={hov} />
+      {ghost && (() => { const x = MX(5) - bw / 2, yL = Y(vals[5]), yG = clamp(Y(ghost.v), top - 4, base), up = yG < yL;
+        return <g pointerEvents="none">
+          {up ? <rect x={x + 0.5} y={yG} width={bw - 1} height={yL - yG} rx="2" fill="none" stroke={ghost.col} strokeWidth="1" strokeDasharray="3 2" />
+            : <rect x={x} y={yL} width={bw} height={yG - yL} fill={ghost.col} opacity="0.4" />}
+          <line x1={x - 6} x2={x + bw + 6} y1={yG} y2={yG} stroke={ghost.col} strokeWidth="1.5" />
+        </g>; })()}
+      <Months p={p} hov={ghost ? 5 : hov} />
     </svg>
-    <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(vals[hov]) : 0} tip={hov == null ? {} : {
+    {ghost ? <ColumnTip i={5} y={clamp(Math.min(Y(vals[5]), Y(ghost.v)), top, base) - 4} tip={ghost.tip} />
+    : <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(vals[hov]) : 0} tip={hov == null ? {} : {
       eyebrow: hov === 5 ? <><i className="tip-sw" style={{ background: mtd }} />Oct · month to date</> : MONTHS[hov],
       title: valFmt(vals[hov]),
       rows: [...(hov > 0 ? [{ k: `vs ${MONTHS[hov - 1]}`, v: `${vals[hov] >= vals[hov - 1] ? "+" : "−"}${valFmt(Math.abs(vals[hov] - vals[hov - 1]))}`, vc: moveColor(vals[hov] - vals[hov - 1], better) }] : []), { k: vals[hov] >= tgt ? "Over target" : "To target", v: valFmt(Math.abs(tgt - vals[hov])) }],
-    }} />
+    }} />}
     </div>
   );
 }
@@ -194,7 +204,8 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
 }
 
 // ---------- Monthly · line on a zoomed axis (NRR) — Seth's striped line
-export function MonthlyLine({ p, vals, lo, hi, ticks, tgt, tLabel, color, fmt = (v) => `${v}%`, valFmt = (v) => `${v.toFixed(1)}%`, unit = "pts", better }) {
+// ghost (see MonthlyBars): the September → October step drawn again, dashed, to where October would be without the row
+export function MonthlyLine({ p, vals, lo, hi, ticks, tgt, tLabel, color, fmt = (v) => `${v}%`, valFmt = (v) => `${v.toFixed(1)}%`, unit = "pts", better, ghost }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
   const pts = vals.map((v, i) => [MX(i), Y(v)]);
@@ -215,12 +226,19 @@ export function MonthlyLine({ p, vals, lo, hi, ticks, tgt, tLabel, color, fmt = 
       {hov != null && <line x1={MX(hov)} x2={MX(hov)} y1={Y(vals[hov])} y2={base} stroke={color} strokeWidth="0.75" strokeDasharray="2 2" />}
       {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={(hov === i ? 4.5 : i === 5 ? 3.5 : 2.5) * (s >= 1 ? 1 : clamp((sx - x + 2) / 6))} fill={color} style={{ transition: "r .2s" }} />)}
       <Target y={Y(tgt)} label={tLabel} p={p} marks={[...pts.map(([x, y]) => [x - 5, x + 5, y - 5, y + 5]), ...pts.slice(1).flatMap(([xb, yb], k) => { const [xa, ya] = pts[k]; return Array.from({ length: 8 }, (_, j) => { const xm = xa + ((xb - xa) * (j + 0.5)) / 8, ym = ya + ((yb - ya) * (j + 0.5)) / 8; return [xm - 3, xm + 3, ym - 2, base]; /* the striped fill under the line is a mark too */ }); })]} />
-      <Months p={p} hov={hov} />
+      {ghost && (() => { const [xp, yp] = pts[4], [xl, yl] = pts[5], yG = clamp(Y(ghost.v), top - 4, base);
+        return <g pointerEvents="none">
+          <path d={`M${xp} ${yp}L${xl} ${yl}`} stroke={color} strokeWidth="3" strokeLinecap="round" fill="none" />
+          <path d={`M${xp} ${yp}L${xl} ${yG}`} stroke={ghost.col} strokeWidth="1.5" strokeDasharray="3 3" fill="none" />
+          <circle cx={xl} cy={yG} r="4.5" fill={C.paper} stroke={ghost.col} strokeWidth="1.5" />
+        </g>; })()}
+      <Months p={p} hov={ghost ? 5 : hov} />
     </svg>
-    <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(vals[hov]) - 6 : 0} tip={hov == null ? {} : {
+    {ghost ? <ColumnTip i={5} y={clamp(Math.min(pts[5][1], Y(ghost.v)), top, base) - 8} tip={ghost.tip} />
+    : <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(vals[hov]) - 6 : 0} tip={hov == null ? {} : {
       eyebrow: hov === 5 ? "Oct · month to date" : MONTHS[hov], title: valFmt(vals[hov]),
       rows: [...(hov > 0 ? [{ k: `vs ${MONTHS[hov - 1]}`, v: `${vals[hov] >= vals[hov - 1] ? "+" : "−"}${Math.abs(vals[hov] - vals[hov - 1]).toFixed(1)} ${unit}`, vc: moveColor(vals[hov] - vals[hov - 1], better) }] : []), { k: vals[hov] >= tgt ? "Over target" : "To target", v: `${Math.abs(tgt - vals[hov]).toFixed(1)} ${unit}` }],
-    }} />
+    }} />}
     </div>
   );
 }

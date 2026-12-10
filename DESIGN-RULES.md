@@ -118,6 +118,14 @@ Linear's inbox, Superhuman, Slack's sidebar, Glass, Ramp, Notion AI.
 ## Every chart is live, decks included
 A chart North makes is never a picture. Wherever it's the thing you're looking at (a page, the slide you're on, a doc opened full) it answers the pointer with North's chart flag (navy line, navy flag: "label · value  Ask ›"), and what isn't hovered steps back. Clicking asks North about that point in a window over the page, or, when the chart is of the deck's own slides (a talk's dial, a board deck's runs), goes to that slide. Thumbnails and tiles stay still: they're for picking, not reading. A new chart adds its own hit-test to `LIVE` in covers.jsx, or its own hover if it's HTML (a slide's deal bar, a table's rows).
 
+## A list beside a chart says how it relates, and adds up
+Seth couldn't tell how "Moved NRR most this month" related to the chart: its rows summed to −0.3 pts against a −0.8 pt drop.
+- The list's title names what it explains, in the chart's terms: "Sep → Oct · −0.8 pts" (a change) or "October’s 151, by channel" (a split of October).
+- The rows add up to that number. What the named rows don't cover is one more row ("Everything else · 212 more accounts"), worked out, never typed.
+- The same account moves related measures by the same amount (Globex is −0.6 pts on NRR and on GRR).
+- Colour is on the number only (gains teal, losses red); the square is neutral. Hovering a row shows it on the chart: October without it, in the chart's own tooltip.
+- Built once: `moverList` in App.jsx (desktop and phone) and the `ghost` prop on MonthlyBars/MonthlyLine. A list that isn't a split or a change (a plan, a to-do) says what it is in its title.
+
 ## Team pages: same bones, each team's own heart
 Every team page has the same structure: the team (people, score), an ask scoped to it ("Ask anything about Sales, or @ someone on it…"), its numbers, then **the one thing that team lives by**, then Going on (jobs open as pages), Files (their real pictures, opening as pages), Conversations. Only the middle section changes per team (teams.jsx `TeamOwn`):
 - **Sales:** the deck everyone sells from (version, what changed with the slide, who's on it and what the change means for each seller's own deals, copies still on an older version) with one move, "Tell the team what changed", previewed before it goes. Then **Practice**: North plays a real buyer from the pipeline, pushing on what's actually in the way of their deal, and scores the run against three things with what to say instead.

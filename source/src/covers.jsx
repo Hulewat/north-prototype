@@ -125,10 +125,10 @@ function Dials({ t }) {
 }
 // a plan to hold retention: six months of GRR as a hatched field under a navy line, the 97% floor in salmon (the target),
 // and where it stands now
-const GRR = [97.2, 97.5, 97.0, 97.4, 97.9, 97.7]; // the GRR tile's own May–October series
+const GRR = [97.2, 97.5, 97.0, 97.4, 98.8, 97.7]; // the GRR tile's own May–October series
 const HOLD_X0 = 28, HOLD_X1 = 560, MON = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
 function Hold({ t, h }) {
-  const lo = 96.6, hi = 98.2, x0 = 28, x1 = 560, base = 392, Y = (v) => 190 + (1 - (v - lo) / (hi - lo)) * (base - 190), n = 110, pts = [], out = [];
+  const lo = 96.6, hi = 99.2, x0 = 28, x1 = 560, base = 392, Y = (v) => 190 + (1 - (v - lo) / (hi - lo)) * (base - 190), n = 110, pts = [], out = [];
   const at = (f) => { const u = f * 5, k = Math.min(4, Math.floor(u)), e = u - k, s = e * e * (3 - 2 * e); return GRR[k] + (GRR[k + 1] - GRR[k]) * s; };
   for (let i = 0; i < n; i++) { const f = i / (n - 1), x = x0 + f * (x1 - x0), y = Y(at(f)), w = t ? 0.5 + 0.5 * Math.cos(f * 12 - t * 3) : 0.6;
     pts.push(`${x},${y}`); out.push(<line key={i} x1={x} x2={x} y1={y + 3} y2={base} stroke={C.mtd} strokeOpacity={0.25 + 0.45 * w} strokeWidth="1.4" />); }
@@ -151,7 +151,7 @@ export const hasCoverArt = (k) => !!BY_FILE[k];
 // there (a deck's runs go to that slide, when onGo is given) or asks North about it in a window over the page
 const ang = (x, y, cx, cy) => ((Math.atan2(x - cx, -(y - cy)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2);
 const LIVE = {
-  retplan: { tip: (h) => ({ x: HOLD_X0 + (h / 5) * (HOLD_X1 - HOLD_X0), y: 190 + (1 - (GRR[h] - 96.6) / (98.2 - 96.6)) * (392 - 190) - 8, eyebrow: MON[h], title: `${GRR[h].toFixed(1)}% GRR` }), hit: (x) => { const f = (x - HOLD_X0) / (HOLD_X1 - HOLD_X0); return f < -0.06 || f > 1.06 ? null : Math.max(0, Math.min(5, Math.round(f * 5))); },
+  retplan: { tip: (h) => ({ x: HOLD_X0 + (h / 5) * (HOLD_X1 - HOLD_X0), y: 190 + (1 - (GRR[h] - 96.6) / (99.2 - 96.6)) * (392 - 190) - 8, eyebrow: MON[h], title: `${GRR[h].toFixed(1)}% GRR` }), hit: (x) => { const f = (x - HOLD_X0) / (HOLD_X1 - HOLD_X0); return f < -0.06 || f > 1.06 ? null : Math.max(0, Math.min(5, Math.round(f * 5))); },
     ask: (h) => `About the Q4 retention plan, GRR in ${MON[h]} (${GRR[h].toFixed(1)}%): ` },
   workshop: { tip: (h) => { const X = (v) => MORN.x0 + ((v - 9) / 3) * (MORN.x1 - MORN.x0), [a, b, , , what] = MORN.S[h]; return { x: (X(a) + X(b)) / 2, y: 200, eyebrow: `${hm(a)}–${hm(b)}`, title: what }; }, hit: (x, y) => { if (y < 160 || y > 400) return null; const X = (v) => MORN.x0 + ((v - 9) / 3) * (MORN.x1 - MORN.x0), i = MORN.S.findIndex(([a, b]) => x >= X(a) && x <= X(b)); return i < 0 ? null : i; },
     ask: (h) => `About the brokerage leaders workshop, the ${hm(MORN.S[h][0])} session (${MORN.S[h][4]}): ` },
