@@ -615,6 +615,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       return [...bx.map((cx, i) => ({ x: cx - 18, y: 180 - bh[i], w: 36, h: bh[i], r: 3, bar: true, c: "b" })), { x: x - w / 2, y: 58 - h, w, h, r: 6, c: "a" }]; } },
     tabs: { g: { i: 3, m: "fill" }, draw: ([p]) => [...[40, 120, 200].map((x) => ({ x, y: 84, w: 60, h: 8, r: 2, c: "b" })), { x: Lp(40, 200, p), y: 108, w: 60, h: 4, r: 1, c: "a" }] },
   };
+  // the one thing that moves in each abstract, and the hairline guides that measure it, out to the edges (after IBM's motion
+  // pages and Seth's references: neutral blocks, square corners, guides that show where an edge went)
+  const HERO = { barsLine: [3, "h"], askBubble: [0, "h"], chatMove: [2, "h"], accordion: [1, "h"], sections: [1, "h"], drill: [3, "v"], nextChart: [9, "h"],
+    menuSheet: [1, "v"], fullScreen: [0, "h"], menu: [1, "h"], hover: [0, "h"], press: [0, "h"], words: [0, "h"], drawIn: [6, "h"], tooltip: [3, "v"], tabs: [3, "v"] };
   const MOTION = [
     ["Morph", [
       { t: "Bars become a line", f: "navy", d: "barsLine", p: "One spring carries every bar down to a dot and back. The line starts tracing once it is 30% of the way.", c: "spring 0.85s, bounce 0.06", tracks: [track([S(0.85, 0.06)])] },
@@ -657,7 +661,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     gr.style.background = `var(--grain-l), ${F.bg}`; pair.append(gr, dm); c.append(pair, el("b", null, m.t), el("p", null, m.p), el("code", null, m.c));
     const MAIN = m.tracks[m.main || 0], mStart = MAIN[0][0], mEnd = MAIN[MAIN.length - 1][0];
     const tEnd = Math.max(...m.tracks.map((tr) => tr[tr.length - 1][0]));
-    const PAL = { a: F.a, b: F.b, w: "#fefbf9", s: "#e4dfd5", none: "none" }, gid = "mg" + ++grainN;
+    const PAL = { a: F.a, b: F.b, w: "#fefbf9", s: "#e6e1d8", k: "#e9e4db", none: "none" }, gid = "mg" + ++grainN;
     const draw = () => {
       // the curve, on one scale for every move: a column is 100 ms, a row is a quarter of the way
       gr.textContent = ""; const W = gr.clientWidth || 320, H = gr.clientHeight || 240, L = 34, R = W - 14, T = 16, B = H - 34;
@@ -686,21 +690,27 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
       svgEl("feColorMatrix", { in: "n", type: "matrix", values: "0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 -.12", result: "s" }, fl);
       svgEl("feComposite", { in: "s", in2: "SourceGraphic", operator: "in", result: "g" }, fl); const mg = svgEl("feMerge", {}, fl); svgEl("feMergeNode", { in: "SourceGraphic" }, mg); svgEl("feMergeNode", { in: "g" }, mg);
       const world = svgEl("g", {}, ds), ghostG = svgEl("g", { filter: `url(#${gid})` }, world), liveG = svgEl("g", { filter: `url(#${gid})` }, world), overG = svgEl("g", {}, world), psAt = (t) => m.tracks.map((tr) => valAt(tr, t));
+      const guideG = svgEl("g", {}, world); world.insertBefore(guideG, liveG); const [hi, hd] = HERO[m.d] || [0, "h"];
+      const guides = [0, 1].map(() => svgEl("line", { stroke: PAL.a, "stroke-width": 1, "shape-rendering": "crispEdges" }, guideG));
+      const setGuides = (it) => { const o = (it.o ?? 1) > 0.05 && it.w > 0.5 && it.h > 0.5 ? 0.9 : 0;
+        if (hd === "h") [it.y, it.y + it.h].forEach((y, i) => { const g = guides[i]; g.setAttribute("x1", -400); g.setAttribute("x2", 700); g.setAttribute("y1", y); g.setAttribute("y2", y); g.setAttribute("opacity", o); });
+        else [it.x, it.x + it.w].forEach((x, i) => { const g = guides[i]; g.setAttribute("y1", -300); g.setAttribute("y2", 500); g.setAttribute("x1", x); g.setAttribute("x2", x); g.setAttribute("opacity", o); }); };
       const nodes = D.draw(psAt(0)).map((it) => it.pts ? svgEl("polyline", { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round", pathLength: 1 }, liveG) : svgEl("path", {}, liveG));
       const setMark = (n, it) => { const o = it.o ?? 1;
         if (it.pts) { n.setAttribute("points", it.pts.map((p) => p.join(",")).join(" ")); n.setAttribute("stroke", PAL[it.c]); n.setAttribute("stroke-width", it.w);
           n.setAttribute("fill", it.fill ? PAL[it.c] : "none"); n.setAttribute("stroke-dasharray", it.q == null ? "none" : `${it.q} 1`); n.setAttribute("opacity", o); return; }
-        let { x: rx, y: ry, w: rw, h: rh, r: rr } = it; const line = it.c === "b" && rh > 10 && rw > 10; // context: drawn, not filled
-        if (rh <= 10 && rw > rh && it.c !== "a") { ry += (rh - 3) / 2; rh = 3; rr = 1.5; } // a line of text is a stroke's weight
+        let { x: rx, y: ry, w: rw, h: rh, r: rr } = it; const block = it.c === "b" && rh > 10 && rw > 10; // context: a flat block
+        const round = Math.abs(rw - rh) < 0.5 && rr >= rw / 2 - 0.5; if (!round) rr = Math.min(rr, 3); // square-ish corners, circles stay round
+        let fo = 1; if (rh <= 10 && rw > rh && it.c !== "a") { ry += (rh - 2) / 2; rh = 2; rr = 1; if (it.c === "b") fo = 0.45; } // a line of text: a hairline's weight
         n.setAttribute("d", rrPath(rx, ry, rw, rh, rr, it.rb ?? (it.bar ? 0 : rr)));
-        n.setAttribute("fill", line ? "none" : PAL[it.c]); n.setAttribute("stroke", line ? PAL.b : "none"); n.setAttribute("stroke-width", line ? 1.4 : 0); n.setAttribute("opacity", o);
+        n.setAttribute("fill", block ? PAL.k : PAL[it.c]); n.setAttribute("stroke", "none"); n.setAttribute("opacity", o * fo);
         if (it.bl != null) { if (!n._bl) { const bf = svgEl("filter", { id: `${gid}b${++grainN}`, x: -0.2, y: -0.2, width: 1.4, height: 1.4 }, ds.querySelector("defs")); n._bl = svgEl("feGaussianBlur", { stdDeviation: 0 }, bf); n.setAttribute("filter", `url(#${bf.id})`); }
           n._bl.setAttribute("stdDeviation", Math.max(0, it.bl)); } };
       { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
         for (const it of D.draw(psAt(tEnd))) { if ((it.o ?? 1) < 0.05) continue; if (it.pts) it.pts.forEach(([x, y]) => add(x, y)); else if (it.w > 0.5 && it.h > 0.5) { add(it.x, it.y); add(it.x + it.w, it.y + it.h); } }
         if (x1 > x0) world.setAttribute("transform", `translate(${(150 - (x0 + x1) / 2).toFixed(1)} ${(100 - (y0 + y1) / 2).toFixed(1)})`); }
       let ghosts = [];
-      const ghost = (t) => { if (!D.g) return; const its = D.draw(psAt(t)), col = PAL.a;
+      const ghost = (t) => { if (!D.g || D.g.m === "line") return; // the guides measure a growing shape; trails are for things that travel const its = D.draw(psAt(t)), col = PAL.a;
         for (const i of [].concat(D.g.i)) { const it = its[i], o = it.g ?? it.o ?? 1; if (o < 0.04 || it.w < 0.5 || it.h < 0.5) continue; let e;
           const d = rrPath(it.x, it.y, it.w, it.h, it.r, it.rb ?? (it.bar ? 0 : it.r));
           if (D.g.m === "fill") e = svgEl("path", { d, fill: col }, ghostG);
@@ -709,7 +719,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
           else e = svgEl("line", { x1: it.x, x2: it.x, y1: 0, y2: 200, stroke: col, "stroke-width": 1 }, ghostG);
           ghosts.push({ e, t, o: o * (D.g.m === "fill" ? 0.38 : 0.7) }); } };
       const fadeGhosts = (t) => { ghosts = ghosts.filter((g) => { const a = cl(1 - (t - g.t) / TRAIL); if (a <= 0) { g.e.remove(); return false; } g.e.setAttribute("opacity", g.o * a); return true; }); };
-      const show = (t) => { D.draw(psAt(t)).forEach((it, i) => setMark(nodes[i], it));
+      const show = (t) => { const its = D.draw(psAt(t)); its.forEach((it, i) => setMark(nodes[i], it)); setGuides(its[hi]);
         lit.setAttribute("stroke-dashoffset", t <= mStart ? len : len - lenAt(sx(Math.min(t, mEnd))));
         dot.setAttribute("cx", sx(Math.min(Math.max(t, mStart), mEnd))); dot.setAttribute("cy", sy(valAt(MAIN, t))); };
       let t0 = null, raf = 0, nextG = 0, nextT = 0, live = true;
