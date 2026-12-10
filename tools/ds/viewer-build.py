@@ -15,7 +15,13 @@ import json, os, re, shutil, sys
 PROJ, OUT = sys.argv[1], sys.argv[2]
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">'
-ORDER = ["Overview", "Actions", "Surfaces", "Voice", "Lists", "Cards", "Data", "Charts", "Chat"]
+ORDER = ["Overview", "Actions", "Surfaces", "Voice", "Lists", "Cards", "Data", "Charts", "Chat", "Chat, put together", "Pages, put together"]
+# the parts are the components; a whole screen or section is the parts put together: one way to combine them, there to learn
+# from and recombine, not a box to build inside
+REGROUP = {"AnswerActions": "Actions", "Toast": "Surfaces",
+           **{k: "Chat, put together" for k in ("ChatHome", "Thread", "ChatAnswer", "AnswerWithTake", "GoogleChat", "PeopleThread", "ConversationList")},
+           **{k: "Pages, put together" for k in ("AttentionRows", "WorkRows", "DealSteps", "Calendar", "DeckCard", "InProgress", "MonthSoFar", "NeedsYou",
+                                                  "TheirSide", "WorkInProgress", "YourWork")}}
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, "components"))
@@ -34,7 +40,9 @@ for name in sorted(os.listdir(cdir)):
     attrs = m.group(1) if m else ""
     get = lambda k, d=None: (re.search(k + r'="([^"]*)"', attrs) or [None, d])[1]
     num = lambda k, d: int((re.search(k + r"=(\d+)", attrs) or [None, d])[1])
-    group = "Overview" if name == "Cover" else (get("group") or "Other")
+    if name == "Cover":  # the viewer opens on its own cover: the North mark with the crew
+        continue
+    group = REGROUP.get(name) or get("group") or "Other"
     sub = (get("subtitle") or "").replace("&#x27;", "’").replace("&amp;", "&")
     readme = ""
     rp = os.path.join(cdir, name, "README.md")
@@ -46,6 +54,15 @@ for name in sorted(os.listdir(cdir)):
     inject += "<style>.ds-clip{max-height:none!important}.ds-clip::after{display:none!important}.ds-more-b{display:none!important}.dsx-more{display:none!important}</style>"
     # a chart card opens on its first chart with "Show N more": open the rest, here there is room
     inject += "<script>addEventListener('load',()=>setTimeout(()=>document.querySelectorAll('.dsx-more').forEach(b=>/^Show \\d/.test(b.textContent)&&b.click()),150))</script>"
+    # a state's caption sits on the grey, the component in its paper card beneath it
+    inject += ("<style>html body:has(.ds-blk){background:#f1f1f0!important}"
+               "body .ds-blk>:not(.ds-cap){background:var(--paper)!important;border-radius:12px!important;padding:22px 26px!important;box-sizing:border-box}"
+               "body .ds-blk>.ds-cap{margin-bottom:12px}</style>")
+    # an answer's icons push their label out on hover, as in the product (chat.actOpen: 0.34s ease 0.32, 0.72, 0, 1)
+    inject += ("<script>addEventListener('load',()=>setTimeout(()=>document.querySelectorAll('.ch-act').forEach(b=>{const l=b.querySelector('.ch-act-l');"
+               "if(!l||l.offsetWidth>1)return;const e='cubic-bezier(.32,.72,0,1)';l.style.transition=`width .34s ${e},margin-left .34s ${e},opacity .2s`;"
+               "const w=l.scrollWidth,set=(on)=>{l.style.width=on?w+'px':'0px';l.style.marginLeft=on?'6px':'0px';l.style.opacity=on?'1':'0'};set(false);"
+               "b.addEventListener('pointerenter',()=>set(true));b.addEventListener('pointerleave',()=>set(false))}),250))</script>")
     html = html.replace("<head>", "<head>" + inject, 1) if "<head>" in html else inject + html
     os.makedirs(os.path.join(OUT, "components", name))
     open(os.path.join(OUT, "components", name, "preview.html"), "w", encoding="utf-8").write(html)
@@ -56,7 +73,14 @@ rank = lambda g: ORDER.index(g) if g in ORDER else len(ORDER)
 comps.sort(key=lambda c: (rank(c["group"]), c["name"].lower()))
 tokens = json.load(open(os.path.join(PROJ, "tokens.json"), encoding="utf-8"))
 index = json.load(open(os.path.join(PROJ, "design-system.json"), encoding="utf-8"))
-data = {"title": index.get("title", "North"), "changed": (index.get("lastChange") or {}).get("at", ""),
+# the cover: the North mark and the crew, the same images the product draws its agents from
+crew_js = open(os.path.join(HERE, "..", "..", "source", "src", "crew.js"), encoding="utf-8").read()
+bodies = crew_js[crew_js.index("export const BODIES"):]
+bodies = bodies[:bodies.index("};")]
+aspect = json.loads(re.search(r"BODY_ASPECT = (\{[^}]*\})", crew_js).group(1))
+crew = [{"id": k, "src": v, "aspect": aspect.get(k, 0.45)} for k, v in re.findall(r'(\w+): "(data:image/[^"]+)"', bodies)]
+cover = {"mark": open(os.path.join(HERE, "..", "..", "source", "src", "marks", "north.svg"), encoding="utf-8").read(), "crew": crew}
+data = {"cover": cover, "title": index.get("title", "North"), "changed": (index.get("lastChange") or {}).get("at", ""),
         "readme": open(os.path.join(PROJ, "README.md"), encoding="utf-8").read(), "comps": comps, "tokens": tokens}
 js = "window.DS = " + json.dumps(data, ensure_ascii=True).replace("</", "<\\/") + ";\n"
 open(os.path.join(OUT, "data.js"), "w", encoding="utf-8").write(js)

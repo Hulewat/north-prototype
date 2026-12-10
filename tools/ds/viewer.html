@@ -117,7 +117,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .mo-h { margin: 36px 0 16px; font-size: 15px; font-weight: 600; color: var(--c-navy); }
 .mo-pair { display: grid; grid-template-columns: 1fr 1.15fr; gap: 10px; margin-bottom: 12px; cursor: pointer; }
 .mo-graph, .mo-demo { position: relative; height: 248px; border-radius: 12px; overflow: hidden; isolation: isolate; }
-.mo-demo { background: var(--grain-d), #f8f5f0; }
+.mo-demo { border-radius: 0; overflow: visible; }
+.cv { min-height: calc(100vh - 74px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; padding: 56px 24px 0; box-sizing: border-box; }
+.cv-lock { display: flex; align-items: center; gap: 18px; animation: cvIn .6s cubic-bezier(.22,1,.36,1) both; }
+.cv-mark { width: 76px; height: 76px; display: block; }
+.cv-lock b { font-size: 76px; line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--c-navy); }
+.cv-crew { display: flex; align-items: flex-end; justify-content: center; }
+.cv-crew img { height: 300px; margin: 0 -10px; animation: cvIn .6s cubic-bezier(.22,1,.36,1) both; }
+@keyframes cvIn { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) { .cv-lock, .cv-crew img { animation: none; } }
+@media (max-width: 640px) { .cv-lock b { font-size: 52px; } .cv-mark { width: 52px; height: 52px; } .cv-crew img { height: 180px; } }
 @media (max-width: 640px) { .mo-pair { grid-template-columns: 1fr; } }
 .mo-c { display: flex; flex-direction: column; gap: 4px; text-align: left; }
 .mo-c b { font-weight: 600; color: var(--c-navy); }
@@ -195,8 +204,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
   // ---------- what's listed: the README and the foundations first, then every component by group
   const DOCS = [
-    { id: "readme", name: "Read me", group: "Overview", doc: "readme", sub: "How North looks, writes and moves" },
-    ...DS.comps.filter((c) => c.group === "Overview"),
+    { id: "cover", name: "Cover", group: "", doc: "cover", sub: "The North mark and its crew" },
+    { id: "readme", name: "Read me", group: "", doc: "readme", sub: "How North looks, writes and moves" },
     { id: "colour", name: "Colour", group: "Foundations", doc: "colour", sub: "Every colour token and the job it does" },
     { id: "type", name: "Type", group: "Foundations", doc: "type", sub: "The type scale, set in Instrument Sans" },
     { id: "space", name: "Spacing and radius", group: "Foundations", doc: "space", sub: "The spacing steps, page padding and corner radii" },
@@ -212,7 +221,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     if (!list.length) { const e = document.createElement("div"); e.className = "nav-empty"; e.textContent = "Nothing called that"; nav.append(e); return; }
     let g = null;
     for (const c of list) {
-      if (c.group !== g) { g = c.group; const h = document.createElement("h6"); h.textContent = g; nav.append(h); }
+      if (c.group !== g) { g = c.group; if (g) { const h = document.createElement("h6"); h.textContent = g; nav.append(h); } }
       const b = document.createElement("button"); b.className = "it" + (cur && c.id === cur.id ? " is-on" : ""); b.dataset.id = c.id;
       const s = document.createElement("span"); s.textContent = c.name; b.append(s);
       b.title = c.sub || c.name;
@@ -711,7 +720,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     for (const [name, list] of MOTION) { f.append(el("h3", "mo-h", name)); const g = el("div", "mo-grid"); for (const m of list) g.append(curveCard(m, my)); f.append(g); }
     return f;
   }
+  // the cover: the North mark with the whole crew beside it, stood together; they settle in one after another
+  function coverPage() {
+    const C = DS.cover || { mark: "", crew: [] }, f = el("div", "cv");
+    const lock = el("div", "cv-lock"), mk = el("span", "cv-mark"); mk.innerHTML = (C.mark || "").replace(/width="24" height="24"/, 'width="100%" height="100%"'); lock.append(mk, el("b", null, "North"));
+    const crew = el("div", "cv-crew");
+    C.crew.forEach((a, i) => { const im = el("img"); im.src = a.src; im.alt = ""; im.style.width = `${Math.round(300 * a.aspect)}px`; im.style.animationDelay = `${0.18 + i * 0.06}s`; crew.append(im); });
+    f.append(lock, crew); return f;
+  }
   const DOC = {
+    cover: coverPage,
     motion: motionPage,
     readme: () => { const d = el("div", "doc"); d.append(md(DS.readme || "")); return d; },
     colour: () => {
@@ -752,6 +770,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   };
 
   drawNav();
-  go(decodeURIComponent(location.hash.slice(1)) || store.get("ncv-last") || "readme", false);
+  go(decodeURIComponent(location.hash.slice(1)) || store.get("ncv-last") || "cover", false);
 })();
 </script>
