@@ -36,10 +36,10 @@
     "Logos"
   ],
   "lastChange": {
-    "at": "2026-12-10T22:25:00Z",
+    "at": "2026-12-10T23:30:00Z",
     "by": "Seth",
-    "note": "Sidebar sections: rows drop in and fade as a group opens; captures refreshed",
-    "via": "Claude \u00b7 North prototype"
+    "note": "The phone: its own parts (TopBar, Menu, Sheet) and its versions where they differ (NeedsYou, Calendar, MetricTile, AskBar, Composer), on the same pages as desktop; motion.json, every timing generated from the product",
+    "via": "Claude · North prototype"
   },
   "layout": "files",
   "libraries": [],
