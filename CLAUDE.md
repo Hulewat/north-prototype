@@ -22,4 +22,6 @@ A change is not done until every place that draws the same thing matches. Before
    (agents-*.jsx), and any hard-coded colours or classes it uses (`grep` the hex values and class names, not just the name).
 2. Run `tools/ds/refresh.sh <design system project dir>`: it rebuilds the prototype and the design system's chart bundle and
    re-captures every card and chat preview from the live product, so the design system never shows an old version.
-3. Publish the prototype and the design system together.
+3. Publish the prototype and the design system together, and the North Components viewer (https://claude.ai/artifact/RbvsQmdr88nTpmN8XcHfau):
+   refresh.sh rebuilds it into `<design system project dir>/../viewer`; publish its `index.html` with `root` = that folder and every
+   other file it lists in `viewer-files.json`. It is the same components one at a time with zoom, since the design system's own page can't change.

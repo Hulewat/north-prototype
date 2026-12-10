@@ -1,0 +1,402 @@
+<title>North Components</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<style>
+/* North's own light look, on purpose a single theme: the product is light-only, so the viewer shows it as it ships */
+:root { color-scheme: light; --f: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --c-navy: var(--navy, #093555); --c-ink: var(--ink, #545454); --c-mute: var(--mute, #7f7f7f); --c-line: var(--line, #e8e8e8);
+  --c-paper: var(--paper, #fefbf9); --c-well: #f1f1f0; --c-sel: rgba(9,53,85,.07); --c-hov: rgba(9,53,85,.05); }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--c-paper); color: var(--c-ink); font: 400 13px/20px var(--f); -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.app { display: grid; grid-template-columns: 248px minmax(0, 1fr); height: 100vh; height: 100dvh; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+
+/* the rail: every component one click away */
+.rail { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--c-line); background: var(--c-paper); }
+.rail-h { display: flex; align-items: baseline; gap: 8px; padding: 20px 20px 14px; }
+.rail-h b { font-size: 15px; font-weight: 600; color: var(--c-navy); }
+.rail-h span { font-size: 13px; color: var(--c-mute); }
+.find { margin: 0 12px 10px; height: 32px; padding: 0 10px; border: 0; border-radius: 6px; background: var(--c-well); font: 500 13px var(--f); color: var(--c-navy); outline: none; }
+.find::placeholder { color: var(--c-mute); font-weight: 400; }
+.find:focus { background: #eceeef; }
+.nav { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 8px 24px; scrollbar-width: thin; }
+.nav h6 { margin: 16px 12px 4px; font-size: 12px; font-weight: 500; line-height: 16px; color: var(--c-mute); }
+.nav h6:first-child { margin-top: 4px; }
+.it { position: relative; display: flex; align-items: center; width: 100%; height: 30px; padding: 0 12px; border-radius: 6px; text-align: left; font-size: 13px; font-weight: 500; color: var(--c-ink); overflow: hidden; }
+.it span { position: relative; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* hover grows out from where the pointer came in, like the product's sidebar */
+.it::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--c-hov); transform: scaleX(0); transform-origin: var(--hx, 50%) 50%; transition: transform .28s cubic-bezier(.22,1,.36,1), opacity .2s; opacity: 0; }
+.it:hover::before { transform: scaleX(1); opacity: 1; }
+.it.is-on { color: var(--c-navy); }
+.it.is-on::before { transform: scaleX(1); opacity: 1; background: var(--c-sel); }
+.nav-empty { padding: 8px 12px; color: var(--c-mute); }
+
+/* the stage: what's open, its zoom, and its notes */
+.stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.bar { display: flex; align-items: center; gap: 16px; min-height: 68px; padding: 14px 20px 12px 28px; border-bottom: 1px solid var(--c-line); }
+.menu { display: none; width: 32px; height: 32px; margin-left: -8px; border-radius: 6px; place-items: center; color: var(--c-navy); }
+.menu:hover { background: var(--c-hov); }
+.crumb { flex: 1; min-width: 0; }
+.tb[hidden] { display: none; }
+.crumb h1 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--c-navy); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crumb p { margin: 2px 0 0; font-size: 13px; color: var(--c-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tools { display: flex; align-items: center; gap: 4px; }
+.tb { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--c-navy); transition: background .2s; }
+.tb:hover { background: var(--c-hov); }
+.tb.is-on { background: var(--c-sel); }
+.tb[disabled] { opacity: .35; cursor: default; background: none; }
+.zv { min-width: 56px; font-variant-numeric: tabular-nums; }
+.sep { width: 1px; height: 20px; margin: 0 6px; background: var(--c-line); }
+.body { position: relative; flex: 1; min-height: 0; display: flex; }
+.canvas { position: relative; flex: 1; min-width: 0; overflow: auto; background: var(--c-well); cursor: grab; scrollbar-width: thin; }
+.canvas.is-pan { cursor: grabbing; }
+.canvas.is-pan iframe { pointer-events: none; }
+.pad { padding: 32px; width: max-content; min-width: 100%; }
+.sheet { position: relative; margin: 0 auto; background: var(--c-paper); border-radius: 10px; overflow: hidden; cursor: default; }
+.sheet iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: var(--c-paper); }
+.notes { width: 360px; flex: none; overflow-y: auto; border-left: 1px solid var(--c-line); padding: 24px 28px 48px; background: var(--c-paper); scrollbar-width: thin; }
+.notes[hidden] { display: none; }
+.hint { position: absolute; left: 20px; bottom: 14px; padding: 6px 10px; border-radius: 6px; font-size: 12px; color: #fff; pointer-events: none; transition: opacity .4s;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), rgba(9,53,85,.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
+.hint.is-gone { opacity: 0; }
+
+/* doc views: the README and the foundations, drawn from tokens.json */
+.doc { max-width: 760px; margin: 0 auto; padding: 40px 32px 80px; cursor: default; }
+.docw { background: var(--c-paper); min-height: 100%; cursor: default; }
+.md { color: var(--c-ink); font-size: 14px; line-height: 22px; }
+.notes .md { font-size: 13px; line-height: 20px; }
+.md h1, .md h2, .md h3 { color: var(--c-navy); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.md h1 { font-size: 24px; line-height: 30px; margin: 0 0 12px; }
+.md h2 { font-size: 17px; line-height: 24px; margin: 32px 0 8px; }
+.md h3 { font-size: 14px; line-height: 20px; margin: 24px 0 6px; }
+.notes .md h1 { font-size: 17px; line-height: 24px; }
+.notes .md h2 { font-size: 14px; line-height: 20px; margin: 24px 0 6px; }
+.md p { margin: 0 0 12px; }
+.md ul, .md ol { margin: 0 0 12px; padding-left: 20px; }
+.md li { margin: 3px 0; }
+.md strong { color: var(--c-navy); font-weight: 600; }
+.md code { font: 12px/18px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--c-well); padding: 1px 5px; border-radius: 4px; color: var(--c-navy); overflow-wrap: anywhere; }
+.md pre { background: var(--c-well); padding: 12px 14px; border-radius: 8px; overflow-x: auto; }
+.md pre code { padding: 0; background: none; }
+.md a { color: var(--c-navy); text-underline-offset: 3px; }
+.md .tw { overflow-x: auto; margin: 0 0 14px; }
+.md table { border-collapse: collapse; font-size: 13px; line-height: 19px; min-width: 100%; }
+.md th, .md td { text-align: left; vertical-align: top; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--c-line); }
+.md th { color: var(--c-navy); font-weight: 600; }
+.fd h2 { margin: 0 0 4px; font-size: 24px; line-height: 30px; color: var(--c-navy); font-weight: 600; }
+.fd > p { margin: 0 0 28px; color: var(--c-mute); }
+.sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px 16px; }
+.swc { display: flex; flex-direction: column; gap: 3px; text-align: left; cursor: copy; }
+.swc i { height: 96px; border-radius: 8px; margin-bottom: 8px; box-shadow: inset 0 0 0 1px rgba(9,53,85,.08); }
+.swc b { font-weight: 600; color: var(--c-navy); }
+.swc em { font-style: normal; font-variant-numeric: tabular-nums; color: var(--c-ink); }
+.swc small { font-size: 12px; line-height: 17px; color: var(--c-mute); }
+.ty { display: flex; flex-direction: column; }
+.ty h3 { margin: 28px 0 4px; font-size: 13px; font-weight: 500; color: var(--c-mute); }
+.tyr { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 20px; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--c-line); }
+.tyr b { display: block; font-weight: 600; color: var(--c-navy); }
+.tyr small { display: block; font-size: 12px; color: var(--c-mute); font-variant-numeric: tabular-nums; }
+.tyr div { color: var(--c-navy); min-width: 0; overflow-wrap: anywhere; }
+.sp { display: grid; grid-template-columns: 140px 64px minmax(0, 1fr); gap: 16px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--c-line); }
+.sp b { font-weight: 600; color: var(--c-navy); }
+.sp em { font-style: normal; font-variant-numeric: tabular-nums; }
+.sp i { display: block; height: 16px; background: var(--chart-3, #6f9cc4); border-radius: 2px; }
+.sp .rd { width: 56px; height: 40px; background: var(--chart-4, #abc8e0); }
+.sp small { grid-column: 1 / -1; margin-top: -4px; font-size: 12px; color: var(--c-mute); }
+.copied { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); padding: 8px 14px; border-radius: 8px; color: #fff; font-weight: 500;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), rgba(9,53,85,.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
+  opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; }
+.copied.is-on { opacity: 1; transform: translateX(-50%) translateY(-4px); }
+
+@media (max-width: 1180px) { .notes { width: 300px; padding: 20px 22px 40px; } }
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: fixed; z-index: 20; top: 0; bottom: 0; left: 0; width: min(300px, 86vw); padding-left: env(safe-area-inset-left, 0px); transform: translateX(-102%); transition: transform .3s cubic-bezier(.22,1,.36,1); box-shadow: 0 0 0 100vmax rgba(9,53,85,0); }
+  .app.is-rail .rail { transform: none; box-shadow: 0 0 0 100vmax rgba(9,53,85,.12); }
+  .menu { display: inline-grid; }
+  .bar { padding: 10px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); gap: 4px 8px; flex-wrap: wrap; }
+  .crumb { flex-basis: calc(100% - 48px); }
+  .tools { width: 100%; justify-content: space-between; }
+  .notes { display: none; }
+  .tb-notes, .sep, .hint { display: none; }
+  .pad { padding: 16px; }
+  .doc { padding: 24px 16px 60px; }
+  .tyr { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
+</style>
+
+<div class="app" id="app">
+  <aside class="rail" id="rail">
+    <div class="rail-h"><b id="dsName">North</b><span>Components</span></div>
+    <input class="find" id="find" type="search" placeholder="Find a component" autocomplete="off" aria-label="Find a component">
+    <nav class="nav" id="nav" aria-label="Components"></nav>
+  </aside>
+  <main class="stage">
+    <header class="bar">
+      <button class="menu" id="menu" aria-label="All components"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 5h12M3 9h12M3 13h12"/></svg></button>
+      <div class="crumb"><h1 id="ttl"></h1><p id="sub"></p></div>
+      <div class="tools" id="tools">
+        <button class="tb" id="prev" aria-label="Previous (↑)" title="Previous (↑)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5 8 6l3.5 3.5"/></svg></button>
+        <button class="tb" id="next" aria-label="Next (↓)" title="Next (↓)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button>
+        <span class="sep"></span>
+        <span id="zoomc" style="display:contents">
+          <button class="tb" id="zout" aria-label="Zoom out (−)" title="Zoom out (−)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 8h8"/></svg></button>
+          <button class="tb zv" id="zval" title="Actual size (1)">100%</button>
+          <button class="tb" id="zin" aria-label="Zoom in (+)" title="Zoom in (+)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 8h8M8 4v8"/></svg></button>
+          <button class="tb" id="zfit" title="Fit to the window (0)">Fit</button>
+        </span>
+        <span class="sep"></span>
+        <button class="tb tb-notes" id="notesBtn" title="Guidelines (N)">Notes</button>
+      </div>
+    </header>
+    <div class="body">
+      <div class="canvas" id="canvas"><div class="pad" id="pad"><div class="sheet" id="sheet"><iframe id="frame" title="Component preview"></iframe></div></div></div>
+      <div class="hint" id="hint">&#8984; scroll or pinch to zoom &middot; drag the grey to pan</div>
+      <aside class="notes" id="notes"><div class="md" id="md"></div></aside>
+    </div>
+  </main>
+</div>
+<div class="copied" id="copied" role="status"></div>
+<script src="data.js"></script>
+<script>
+(() => {
+  const DS = window.DS || { comps: [], tokens: {}, readme: "" };
+  const $ = (id) => document.getElementById(id);
+  const app = $("app"), nav = $("nav"), find = $("find"), canvas = $("canvas"), pad = $("pad"), sheet = $("sheet"), frame = $("frame");
+  const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+  $("dsName").textContent = DS.title || "North";
+
+  // ---------- what's listed: the README and the foundations first, then every component by group
+  const DOCS = [
+    { id: "readme", name: "Read me", group: "Overview", doc: "readme", sub: "How North looks, writes and moves" },
+    ...DS.comps.filter((c) => c.group === "Overview"),
+    { id: "colour", name: "Colour", group: "Foundations", doc: "colour", sub: "Every colour token and the job it does" },
+    { id: "type", name: "Type", group: "Foundations", doc: "type", sub: "The type scale, set in Instrument Sans" },
+    { id: "space", name: "Spacing and radius", group: "Foundations", doc: "space", sub: "The spacing steps, page padding and corner radii" },
+  ];
+  const ALL = [...DOCS, ...DS.comps.filter((c) => c.group !== "Overview")];
+  let cur = null, list = ALL;
+
+  function drawNav() {
+    const q = find.value.trim().toLowerCase();
+    list = q ? ALL.filter((c) => (c.name + " " + c.group + " " + (c.sub || "")).toLowerCase().includes(q)) : ALL;
+    nav.textContent = "";
+    if (!list.length) { const e = document.createElement("div"); e.className = "nav-empty"; e.textContent = "Nothing called that"; nav.append(e); return; }
+    let g = null;
+    for (const c of list) {
+      if (c.group !== g) { g = c.group; const h = document.createElement("h6"); h.textContent = g; nav.append(h); }
+      const b = document.createElement("button"); b.className = "it" + (cur && c.id === cur.id ? " is-on" : ""); b.dataset.id = c.id;
+      const s = document.createElement("span"); s.textContent = c.name; b.append(s);
+      b.title = c.sub || c.name;
+      b.addEventListener("pointerenter", (e) => { const r = b.getBoundingClientRect(); b.style.setProperty("--hx", `${((e.clientX - r.left) / r.width) * 100}%`); });
+      b.addEventListener("click", () => { go(c.id); app.classList.remove("is-rail"); });
+      nav.append(b);
+    }
+  }
+  find.addEventListener("input", drawNav);
+  find.addEventListener("keydown", (e) => { if (e.key === "Enter" && list[0]) { go(list[0].id); find.blur(); } if (e.key === "Escape") { find.value = ""; drawNav(); find.blur(); } });
+
+  // ---------- zoom and pan: the preview keeps its real width; the sheet scales it
+  let z = 1, fit = true, natW = 960, natH = 600, visW = 960; // visW: how wide the drawing really is inside its frame
+  const Z = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
+  const clamp = (v) => Math.min(3, Math.max(0.2, v));
+  const fitZ = () => { const w = canvas.clientWidth - (innerWidth <= 860 ? 32 : 64); return clamp(Math.min(w / visW, 2)); };
+  function layout() {
+    if (fit) z = fitZ();
+    sheet.style.width = `${visW * z}px`; sheet.style.height = `${natH * z}px`;
+    frame.style.width = `${natW}px`; frame.style.height = `${natH}px`; frame.style.transform = `scale(${z})`;
+    $("zval").textContent = `${Math.round(z * 100)}%`;
+    $("zfit").classList.toggle("is-on", fit);
+  }
+  function zoomTo(nz, cx, cy) { // keep the point under (cx, cy) in the canvas where it is
+    if (!store.get("ncv-zoomed")) { store.set("ncv-zoomed", "1"); $("hint").classList.add("is-gone"); }
+    nz = clamp(nz); const r = canvas.getBoundingClientRect(), mx = cx == null ? canvas.clientWidth / 2 : cx - r.left, my = cy == null ? canvas.clientHeight / 2 : cy - r.top;
+    const sr = sheet.getBoundingClientRect(), px = (mx + r.left - sr.left) / z, py = (my + r.top - sr.top) / z;
+    fit = false; z = nz; layout();
+    const sr2 = sheet.getBoundingClientRect();
+    canvas.scrollLeft += sr2.left + px * z - (mx + r.left); canvas.scrollTop += sr2.top + py * z - (my + r.top);
+  }
+  const step = (d) => { const i = Z.findIndex((v) => v >= z - 0.001); const n = d > 0 ? Z.find((v) => v > z + 0.001) : [...Z].reverse().find((v) => v < z - 0.001); zoomTo(n ?? z); };
+  $("zin").onclick = () => step(1); $("zout").onclick = () => step(-1);
+  $("zval").onclick = () => zoomTo(1); $("zfit").onclick = () => { fit = true; layout(); canvas.scrollTo(0, 0); };
+  addEventListener("resize", () => cur && !cur.doc && layout());
+  function onWheel(e, ox = 0, oy = 0, s = 1) { // ⌘/ctrl + scroll, and a trackpad pinch (which arrives as ctrl + wheel)
+    if (!(e.ctrlKey || e.metaKey) || !cur || cur.doc) return;
+    e.preventDefault(); zoomTo(z * Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.0025)), ox + e.clientX * s, oy + e.clientY * s);
+  }
+  canvas.addEventListener("wheel", (e) => onWheel(e), { passive: false });
+  // drag the grey around the sheet to pan; hold space to pan from anywhere, the preview included
+  let pan = null, space = false;
+  canvas.addEventListener("pointerdown", (e) => {
+    if (cur && cur.doc) return;
+    if (!space && sheet.contains(e.target)) return;
+    pan = { x: e.clientX, y: e.clientY, l: canvas.scrollLeft, t: canvas.scrollTop }; canvas.classList.add("is-pan"); canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => { if (!pan) return; canvas.scrollLeft = pan.l - (e.clientX - pan.x); canvas.scrollTop = pan.t - (e.clientY - pan.y); });
+  const endPan = () => { pan = null; if (!space) canvas.classList.remove("is-pan"); };
+  canvas.addEventListener("pointerup", endPan); canvas.addEventListener("pointercancel", endPan);
+
+  // the preview's own height, as it really draws (it can grow: "Show more", a hover)
+  let ro = null;
+  frame.addEventListener("load", () => {
+    let d; try { d = frame.contentDocument; } catch { return; }
+    if (!d) return;
+    const measure = () => {
+      const h = Math.max(d.documentElement.scrollHeight, d.body ? d.body.scrollHeight : 0);
+      // a card drawn narrower than its frame (a single tile in a 1168 frame) fits to what's drawn, not to the empty frame
+      const full = d.documentElement.clientWidth - 48; let right = 0; // full-width wrappers say nothing about what is drawn
+      const view = d.defaultView, clipR = (e) => { let x = Infinity; for (let a = e.parentElement; a && a !== d.body; a = a.parentElement) { if (view.getComputedStyle(a).overflowX !== "visible") x = Math.min(x, a.getBoundingClientRect().right); } return x; };
+      if (d.body) for (const e of d.body.querySelectorAll("*")) { const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.width < full) { const rr = Math.min(r.right, clipR(e)); if (rr > right) right = rr; } }
+      const w = right ? Math.min(natW, Math.ceil(right) + 24) : natW;
+      if ((h && Math.abs(h - natH) > 1) || Math.abs(w - visW) > 1) { natH = h || natH; visW = w; layout(); } };
+    measure(); setTimeout(measure, 400); setTimeout(measure, 1500);
+    try { ro && ro.disconnect(); ro = new ResizeObserver(measure); ro.observe(d.body || d.documentElement); } catch {}
+    try { // the preview takes the wheel and keys when the pointer is over it: pass zoom and shortcuts up
+      d.addEventListener("wheel", (e) => { const r = frame.getBoundingClientRect(); onWheel(e, r.left, r.top, z); }, { passive: false });
+      d.addEventListener("keydown", keys);
+    } catch {}
+  });
+
+  // ---------- open one
+  function go(id, push = true) {
+    const c = ALL.find((x) => x.id === id) || ALL[0]; cur = c; store.set("ncv-last", c.id);
+    $("ttl").textContent = c.name; $("sub").textContent = c.doc ? c.sub : [c.group, c.sub].filter(Boolean).join(" · ");
+    document.title = `${c.name} · North Components`;
+    $("zoomc").style.display = c.doc ? "none" : "contents";
+    for (const s of document.querySelectorAll(".sep")) s.style.display = c.doc ? "none" : "";
+    $("hint").hidden = !!c.doc; if (store.get("ncv-zoomed")) $("hint").classList.add("is-gone");
+    const i = ALL.indexOf(c); $("prev").disabled = i <= 0; $("next").disabled = i >= ALL.length - 1;
+    for (const b of nav.querySelectorAll(".it")) b.classList.toggle("is-on", b.dataset.id === c.id);
+    const on = nav.querySelector(".it.is-on"); on && on.scrollIntoView({ block: "nearest" });
+    canvas.scrollTo(0, 0);
+    if (c.doc) {
+      pad.hidden = true; $("notes").hidden = true; $("notesBtn").hidden = true;
+      let w = canvas.querySelector(".docw"); if (!w) { w = document.createElement("div"); w.className = "docw"; canvas.prepend(w); }
+      w.hidden = false; w.textContent = ""; w.append(DOC[c.doc]());
+    } else {
+      const w = canvas.querySelector(".docw"); if (w) w.hidden = true;
+      pad.hidden = false; natW = visW = c.w || 960; natH = c.h || 600; fit = true;
+      $("notesBtn").hidden = !c.readme;
+      $("md").textContent = ""; if (c.readme) $("md").append(md(c.readme));
+      $("notes").hidden = !c.readme || !notesOn;
+      layout(); requestAnimationFrame(layout); // the notes column is in place now, so Fit measures the room that's left
+      frame.src = `components/${encodeURIComponent(c.id)}/preview.html`;
+    }
+    if (push && location.hash !== "#" + c.id) history.replaceState(null, "", "#" + c.id);
+  }
+  let notesOn = store.get("ncv-notes") !== "0";
+  $("notesBtn").onclick = () => { notesOn = !notesOn; store.set("ncv-notes", notesOn ? "1" : "0"); $("notes").hidden = !notesOn || !cur || !cur.readme || !!cur.doc; $("notesBtn").classList.toggle("is-on", notesOn); requestAnimationFrame(() => cur && !cur.doc && layout()); };
+  $("notesBtn").classList.toggle("is-on", notesOn);
+  const move = (d) => { const i = ALL.indexOf(cur), n = ALL[i + d]; n && go(n.id); };
+  $("prev").onclick = () => move(-1); $("next").onclick = () => move(1);
+  $("menu").onclick = () => app.classList.toggle("is-rail");
+  document.addEventListener("pointerdown", (e) => { if (app.classList.contains("is-rail") && !$("rail").contains(e.target) && !$("menu").contains(e.target)) app.classList.remove("is-rail"); });
+
+  function keys(e) {
+    const t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
+    if (e.key === " " && cur && !cur.doc) { if (!space) { space = true; canvas.classList.add("is-pan"); } e.preventDefault(); return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) { if ((e.key === "=" || e.key === "+" || e.key === "-" || e.key === "0") && cur && !cur.doc) { e.preventDefault(); e.key === "0" ? $("zfit").click() : step(e.key === "-" ? -1 : 1); } return; }
+    if (e.key === "ArrowDown" || e.key === "j") { e.preventDefault(); move(1); }
+    else if (e.key === "ArrowUp" || e.key === "k") { e.preventDefault(); move(-1); }
+    else if ((e.key === "=" || e.key === "+") && cur && !cur.doc) step(1);
+    else if (e.key === "-" && cur && !cur.doc) step(-1);
+    else if (e.key === "0" && cur && !cur.doc) $("zfit").click();
+    else if (e.key === "1" && cur && !cur.doc) zoomTo(1);
+    else if (e.key === "2" && cur && !cur.doc) zoomTo(2);
+    else if (e.key === "n" || e.key === "N") $("notesBtn").click();
+    else if (e.key === "/") { e.preventDefault(); find.focus(); find.select(); }
+  }
+  addEventListener("keydown", keys);
+  addEventListener("keyup", (e) => { if (e.key === " ") { space = false; if (!pan) canvas.classList.remove("is-pan"); } });
+  addEventListener("hashchange", () => { const id = decodeURIComponent(location.hash.slice(1)); if (!cur || id !== cur.id) go(id, false); });
+
+  // ---------- a small markdown reader for the guidelines (text only; nothing in them runs)
+  function md(src) {
+    const root = document.createElement("div"); root.className = "md";
+    const inline = (el, s) => {
+      const re = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g; let last = 0, m;
+      while ((m = re.exec(s))) {
+        if (m.index > last) el.append(s.slice(last, m.index));
+        const t = m[0];
+        if (t.startsWith("**")) { const b = document.createElement("strong"); b.textContent = t.slice(2, -2); el.append(b); }
+        else if (t.startsWith("`")) { const c = document.createElement("code"); c.textContent = t.slice(1, -1); el.append(c); }
+        else { const mm = /\[([^\]]+)\]\(([^)]+)\)/.exec(t); const h = mm[2];
+          if (/^https?:\/\//.test(h)) { const a = document.createElement("a"); a.href = h; a.target = "_blank"; a.rel = "noopener"; a.textContent = mm[1]; el.append(a); } else el.append(mm[1]); }
+        last = m.index + t.length;
+      }
+      if (last < s.length) el.append(s.slice(last));
+      return el;
+    };
+    const lines = src.replace(/\r/g, "").replace(/<!--[\s\S]*?-->/g, "").split("\n"); let i = 0;
+    while (i < lines.length) {
+      const l = lines[i];
+      if (!l.trim()) { i++; continue; }
+      let m;
+      if ((m = /^(#{1,4})\s+(.*)/.exec(l))) { root.append(inline(document.createElement("h" + Math.min(3, m[1].length)), m[2])); i++; continue; }
+      if (/^```/.test(l)) { const pre = document.createElement("pre"), code = document.createElement("code"); const b = []; i++; while (i < lines.length && !/^```/.test(lines[i])) b.push(lines[i++]); i++; code.textContent = b.join("\n"); pre.append(code); root.append(pre); continue; }
+      if (/^\s*\|/.test(l)) { const rows = []; while (i < lines.length && /^\s*\|/.test(lines[i])) rows.push(lines[i++]);
+        const cells = (r) => r.trim().replace(/^\||\|$/g, "").split("|").map((x) => x.trim());
+        const tw = document.createElement("div"); tw.className = "tw"; const t = document.createElement("table");
+        rows.forEach((r, k) => { if (k === 1 && /^[\s|:-]+$/.test(r)) return; const tr = document.createElement("tr"); cells(r).forEach((x) => tr.append(inline(document.createElement(k === 0 ? "th" : "td"), x))); t.append(tr); });
+        tw.append(t); root.append(tw); continue; }
+      if (/^\s*([-*]|\d+\.)\s+/.test(l)) { const ol = /^\s*\d+\./.test(l), list = document.createElement(ol ? "ol" : "ul");
+        while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) { let s = lines[i++].replace(/^\s*([-*]|\d+\.)\s+/, ""); while (i < lines.length && /^\s{2,}\S/.test(lines[i]) && !/^\s*([-*]|\d+\.)\s+/.test(lines[i])) s += " " + lines[i++].trim(); list.append(inline(document.createElement("li"), s)); }
+        root.append(list); continue; }
+      const p = []; while (i < lines.length && lines[i].trim() && !/^(#{1,4}\s|```|\s*\||\s*([-*]|\d+\.)\s+)/.test(lines[i])) p.push(lines[i++].trim());
+      root.append(inline(document.createElement("p"), p.join(" ")));
+    }
+    return root;
+  }
+
+  // ---------- the foundations, straight from tokens.json
+  const T = DS.tokens || {};
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const head = (h, p) => { const f = el("div", "doc fd"); f.append(el("h2", null, h), el("p", null, p)); return f; };
+  const copied = (t) => { const c = $("copied"); c.textContent = t; c.classList.add("is-on"); clearTimeout(copied.t); copied.t = setTimeout(() => c.classList.remove("is-on"), 1300); };
+  const val = (v) => (v && typeof v === "object" ? v.light || Object.values(v)[0] : v);
+  const DOC = {
+    readme: () => { const d = el("div", "doc"); d.append(md(DS.readme || "")); return d; },
+    colour: () => {
+      const f = head("Colour", "Click a colour to copy its value. What each one is for is under it.");
+      const g = el("div", "sw");
+      for (const t of (T.color && T.color.tokens) || []) {
+        const v = val(t.value); const b = el("button", "swc"); const i = el("i"); i.style.background = v;
+        b.append(i, el("b", null, t.name), el("em", null, v), el("small", null, t.usage || ""));
+        b.onclick = () => { try { navigator.clipboard.writeText(v).then(() => copied(`Copied ${v}`), () => copied(v)); } catch { copied(v); } };
+        g.append(b);
+      }
+      f.append(g); return f;
+    },
+    type: () => {
+      const f = head("Type", (T.type && T.type.families && T.type.families.sans ? "Instrument Sans throughout. " : "") + "Each style as it is set in the product.");
+      const w = el("div", "ty");
+      for (const gr of (T.type && T.type.groups) || []) {
+        w.append(el("h3", null, gr.name));
+        for (const s of gr.styles || []) {
+          const r = el("div", "tyr"), l = el("div"); l.append(el("b", null, s.name), el("small", null, [s.fontSize, s.lineHeight && `/${s.lineHeight}`, s.fontWeight && ` · ${s.fontWeight}`].filter(Boolean).join("")));
+          const sample = el("div", null, s.sample || (/metric|stat/.test(s.name) ? "$35.75M" : /axis|label/.test(s.name) ? "Oct · month to date" : "Expansion is carrying October"));
+          sample.style.fontSize = s.fontSize; sample.style.lineHeight = s.lineHeight; sample.style.fontWeight = s.fontWeight; if (s.letterSpacing) sample.style.letterSpacing = s.letterSpacing;
+          r.append(l, sample); if (s.usage) r.append(Object.assign(el("small", null, s.usage), { style: "grid-column:1/-1;margin-top:-6px;color:var(--c-mute);font-size:12px" }));
+          w.append(r);
+        }
+      }
+      f.append(w); return f;
+    },
+    space: () => {
+      const f = head("Spacing and radius", "The steps everything is laid out on, and the corners it uses.");
+      const add = (title, toks, radius) => { f.append(Object.assign(el("h3", null, title), { style: "margin:28px 0 4px;font-size:13px;font-weight:500;color:var(--c-mute)" }));
+        for (const t of toks || []) { const r = el("div", "sp"), bar = el("i", radius ? "rd" : null); const v = String(t.value);
+          if (radius) bar.style.borderRadius = v; else bar.style.width = /px$/.test(v) ? `${Math.min(parseFloat(v) * 4, 400)}px` : "40px";
+          r.append(el("b", null, t.name), el("em", null, v), bar); if (t.usage) r.append(el("small", null, t.usage)); f.append(r); } };
+      add("Spacing", T.spacing && T.spacing.tokens); add("Radius", T.radius && T.radius.tokens, true);
+      return f;
+    },
+  };
+
+  drawNav();
+  go(decodeURIComponent(location.hash.slice(1)) || store.get("ncv-last") || "readme", false);
+})();
+</script>

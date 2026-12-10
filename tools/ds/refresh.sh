@@ -10,4 +10,6 @@ node build-ds.mjs "$PROJ" >/dev/null
 node "$ROOT/tools/ds/capture-cards.js" | tail -1
 node "$ROOT/tools/ds/capture-chat.js" | tail -1
 python3 "$ROOT/tools/ds/cards-to-system.py" "$PROJ"
+# the companion viewer (one component at a time, zoom and pan), built from the same files into <project>/../viewer
+python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$PROJ/../viewer"
 echo "written list: $DS_TMP/written.json"
