@@ -5,7 +5,7 @@ import React, { createContext, useContext, useState } from "react";
 import { MotionCtx, TipBody } from "./visuals.jsx";
 import { motion, AnimatePresence } from "motion/react";
 import { toMotion } from "./lib.js";
-import { C, clamp, lerp, stag, win, bezier, useGraceHover } from "./lib.js";
+import { C, SERIES, clamp, lerp, stag, win, bezier, useGraceHover } from "./lib.js";
 
 export const CW = 641, CH = 190;
 // geometry travels by context so the same charts can draw at another size (e.g. inside an opened heatmap square)
@@ -309,8 +309,8 @@ export function ByKind({ p, data }) {
         return (
           <g key={i} opacity={(oct ? 0.62 : 1) * (hov != null && hov !== i ? 0.45 : 1)} style={{ transition: "opacity .25s" }}>
             <g filter="url(#grain)">
-              <rect x={x} y={yNb} width="44" height={base - yNb} fill={C.navyFill} />
-              {b > 0 && <rect x={x} y={yNet} width="44" height={Math.max(0, Y(nb) - yNet)} fill={C.purple} />}
+              <rect x={x} y={yNb} width="44" height={base - yNb} fill={SERIES[0]} />
+              {b > 0 && <rect x={x} y={yNet} width="44" height={Math.max(0, Y(nb) - yNet)} fill={SERIES[1]} />}
             </g>
             <path d={topBar(x + 0.5, Y(nb + ex), 43, Y(net) - Y(nb + ex))} fill={C.paper} stroke={C.alert} strokeWidth="1" strokeDasharray="3 3"
               opacity={c} transform={`translate(0 ${(1 - c) * 6})`} />
@@ -322,7 +322,7 @@ export function ByKind({ p, data }) {
     <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(data[hov][0] + data[hov][1]) : 0} tip={hov == null ? {} : {
       eyebrow: hov === 5 ? "Oct · month to date" : MONTHS[hov],
       title: `${f(data[hov][0] + data[hov][1] - data[hov][2])} net`,
-      rows: [{ c: C.navyFill, k: "New business", v: "+" + f(data[hov][0]) }, { c: C.purple, k: "Expansion", v: "+" + f(data[hov][1]) }, { c: C.alert, k: "Churn", v: "−" + f(data[hov][2]) }],
+      rows: [{ c: SERIES[0], k: "New business", v: "+" + f(data[hov][0]) }, { c: SERIES[1], k: "Expansion", v: "+" + f(data[hov][1]) }, { c: C.alert, k: "Churn", v: "−" + f(data[hov][2]) }],
     }} />
     </div>
   );

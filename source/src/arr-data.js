@@ -1,7 +1,7 @@
 // ARR movement, one source for Home and the ARR movement page, so the two can never disagree. All of it is sample data.
 // The world North shows is October 2026: September is the latest close, October is live (to date), November and December are
 // the plan. Every month is built the same way: beginning + new + expansion − churn − downgrade = ending.
-import { C } from "./lib.js";
+import { C, SERIES } from "./lib.js";
 
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const MONTHS_L = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -94,4 +94,4 @@ export const ARR_START = YEAR[2026].start;
 export const MOVES = A.end.slice(0, 10).map((end, i) => ({ begin: A.beg[i], end, net: A.net[i], new: A.new[i], exp: A.exp[i], churn: A.churn[i] / 1000, down: A.down[i] / 1000 }));
 export const OCT_TARGET = 36.0, PLAN_DEC = 40.03;
 // the movement colors: losses are reds, never salmon; net new turquoise
-export const MOVE_C = { new: C.navy, exp: C.purple, churn: "#d9374b", down: "#8e1b2b", net: "#1fa99c" };
+export const MOVE_C = { new: SERIES[0], exp: SERIES[1], churn: "#d9374b", down: "#8e1b2b", net: C.teal };

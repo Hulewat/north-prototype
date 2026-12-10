@@ -12,7 +12,7 @@ import { createRoot } from "react-dom/client";
 import { MobileApp, PhoneStage } from "./mobile.jsx";
 import { motion, AnimatePresence, LayoutGroup, animate as mAnimate, useMotionValue } from "motion/react";
 import { DialRoot, DialTimeline, useDialKit, useDialTimeline } from "dialkit";
-import { C, bezier, clamp, lerp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, useGraceHover, setBand } from "./lib.js";
+import { C, SERIES, bezier, clamp, lerp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, useGraceHover, setBand } from "./lib.js";
 import { MonthlyBars, MonthlyLine, PaceLine, Segments, ByKind, mix, GeoCtx, geo } from "./open-charts.jsx";
 import { CompanyHealth, LANES, metricFor, SC, TXT, status, Mini, CARDS, GREEN, OFF } from "./health.jsx";
 import { useActions } from "./actions.jsx";
@@ -629,7 +629,7 @@ function ArrChart({ M, p, onOpen, big, plotH }) {
 }
 
 // ------------------------------------------------------------------ key metrics (2×2) — each opens in place to the full row
-const MOVERS_ARR = [["Northwind", "Expansion", "+$184K", C.navy, C.purple], ["Acme Co", "New logo", "+$142K", C.navy, C.navyFill], ["Initech", "New logo", "+$121K", C.navy, C.navyFill], ["Globex", "Churned", "−$96K", C.alert, C.alert]];
+const MOVERS_ARR = [["Northwind", "Expansion", "+$184K", C.navy, SERIES[1]], ["Acme Co", "New logo", "+$142K", C.navy, SERIES[0]], ["Initech", "New logo", "+$121K", C.navy, SERIES[0]], ["Globex", "Churned", "−$96K", C.alert, C.alert]];
 const METRICS = [
   { id: "felix", label: "Felix ARR", value: "$12.99M", text: C.navy, fill: C.navyFill, f: 0.995, mark: null, foot: "pace $12.99M of $13.06M", pct: "100%", hover: "$70K to the October target",
     desc: "Yearly revenue from customers on Felix.", owner: "Dustin / Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"]],
@@ -820,7 +820,7 @@ function LensKey({ m, lens }) {
   const col = m.id === "netnew" ? C.navyFill : m.fill;
   const mark = (k) => k === "sw" ? <i className="grain" style={{ background: col }} /> : k === "mtd" ? <i className="grain" style={{ background: mix(col, "#ffffff", 0.45) }} />
     : k === "line" ? <i className="ln" style={{ background: col }} /> : k === "pace" ? <i className="ln" style={{ background: C.pace }} /> : k === "dot" ? <i className="dt" />
-    : k === "nb" ? <i className="grain" style={{ background: C.navyFill }} /> : k === "ex" ? <i className="grain" style={{ background: C.purple }} /> : <i className="ch" />;
+    : k === "nb" ? <i className="grain" style={{ background: SERIES[0] }} /> : k === "ex" ? <i className="grain" style={{ background: SERIES[1] }} /> : <i className="ch" />;
   return <div className="mo-key">{items.map(([t, k]) => <span key={t}>{mark(k)}{t}</span>)}</div>;
 }
 
