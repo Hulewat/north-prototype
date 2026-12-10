@@ -305,7 +305,7 @@ SEAT_HISTORY.seth = [...HISTORY,
 // a chat card pinned to Home becomes a key-metric tile like any other (same shape as the Company Health metrics)
 const kM = (v) => (v >= 1 ? `$${v.toFixed(2)}M` : `$${Math.round(v * 1000)}K`);
 export const CHAT_TILES = {
-  "chat:outbound": { id: "chat:outbound", label: "Booked ARR · Outbound", value: "$130.2K", text: C.navy, fill: C.navyFill, f: 0.23, foot: "pace $573.8K", pct: "23%", pctColor: "#b1042f", hover: "$443.6K behind pace",
+  "chat:outbound": { id: "chat:outbound", label: "Booked ARR · Outbound", value: "$130.2K", text: C.navy, fill: C.navyFill, f: 0.23, foot: "pace $573.8K", pct: "23%", pctColor: "#9b1b5a", hover: "$443.6K behind pace",
     desc: "New ARR booked by the Outbound lane this month. Pinned from North.", owner: "Caleb", lenses: [["monthly", "Monthly"]], openFoot: "October to date · $130.2K of the $573.8K pace", openPct: "23%", linked: "From North · Outbound behind pace", secondary: "Pin to Dashboard",
     moversTitle: "What closed", movers: [["New logos", "58% of booked", "$75.5K", C.navy, C.navyFill], ["Reactivated", "27% of booked", "$35.2K", C.navy, C.navyFill], ["Partner intros", "15% of booked", "$19.5K", C.navy, C.navyFill]],
     series: { vals: [0.41, 0.46, 0.52, 0.48, 0.55, 0.13], lo: 0, hi: 0.6, ticks: [0, 0.2, 0.4, 0.6], fmt: kM, valFmt: kM, tgt: 0.574, tLabel: "Pace $573.8K" } },
@@ -313,11 +313,11 @@ export const CHAT_TILES = {
     desc: "Where Dec 31 ending ARR lands at October's net new rate. Pinned from North.", owner: "Rick", lenses: [["monthly", "Monthly"]], openFoot: "Projected Dec 31 · $38.94M of the $40.03M plan", openPct: "97%", linked: "From North · Path to $40M", secondary: "Pin to Dashboard",
     moversTitle: "What closes the gap", movers: [["Outbound back to pace", "Caleb", "+$680K", C.navy, SERIES[0]], ["Expansion win rate to 45%", "Heather", "+$300K", C.navy, SERIES[1]], ["New logos on pace", "Sam", "+$160K", C.navy, SERIES[2]]],
     series: { line: true, vals: [37.6, 37.9, 38.2, 38.4, 38.7, 38.94], lo: 37, hi: 40.5, ticks: [38, 39, 40], fmt: (v) => `$${v}M`, valFmt: (v) => `$${v.toFixed(2)}M`, unit: "M", tgt: 40.03, tLabel: "Plan $40.03M" } },
-  "chat:lanes": { id: "chat:lanes", label: "Sales gap to pace", value: "$864K", text: C.navy, fill: C.navyFill, f: 0.58, foot: "of the plan gap", pct: "58%", pctColor: "#b1042f", hover: "Outbound is half of it",
+  "chat:lanes": { id: "chat:lanes", label: "Sales gap to pace", value: "$864K", text: C.navy, fill: C.navyFill, f: 0.58, foot: "of the plan gap", pct: "58%", pctColor: "#9b1b5a", hover: "Outbound is half of it",
     desc: "How far Sales' lanes are behind October pace. Pinned from North.", owner: "Heather", lenses: [["monthly", "Monthly"]], openFoot: "October to date · $864K behind pace", openPct: "58%", linked: "From North · Where Sales is behind", secondary: "Pin to Dashboard",
     moversTitle: "By lane", movers: [["Outbound", "Caleb", "$444K", C.navy, SERIES[0]], ["Expansion", "Heather", "$280K", C.navy, SERIES[1]], ["New Business", "Sam", "$140K", C.navy, SERIES[2]]],
     series: { vals: [0.22, 0.31, 0.18, 0.4, 0.52, 0.86], lo: 0, hi: 1, ticks: [0, 0.5, 1], fmt: kM, valFmt: kM, tgt: 0.3, tLabel: "Tolerance $300K" } },
-  "chat:nrr": { id: "chat:nrr", label: "SMB renewals touched", value: "38%", text: C.navy, fill: C.navyFill, f: 0.38, foot: "11 of 29 due by Dec 31", pct: "38%", pctColor: "#b1042f", hover: "4 quiet for 60 days",
+  "chat:nrr": { id: "chat:nrr", label: "SMB renewals touched", value: "38%", text: C.navy, fill: C.navyFill, f: 0.38, foot: "11 of 29 due by Dec 31", pct: "38%", pctColor: "#9b1b5a", hover: "4 quiet for 60 days",
     desc: "Share of Jordan's SMB renewals due by Dec 31 with contact this month. Pinned from North.", owner: "Jordan", lenses: [["monthly", "Monthly"]], openFoot: "11 of 29 renewals touched this month", openPct: "38%", linked: "From North · NRR dip in SMB", secondary: "Pin to Dashboard",
     moversTitle: "Quiet for 60 days", movers: [["Brightline", "Renews Nov 14", "$46K", C.navy, C.alert], ["Copperleaf", "Renews Nov 30", "$41K", C.navy, C.alert], ["Hartwell", "Renews Dec 9", "$38K", C.navy, C.alert], ["Ostara", "Renews Dec 22", "$35K", C.navy, C.alert]],
     series: { line: true, vals: [61, 58, 55, 49, 44, 38], lo: 30, hi: 70, ticks: [40, 50, 60], fmt: (v) => `${v}%`, valFmt: (v) => `${v}%`, unit: "pts", tgt: 60, tLabel: "Target 60%" } },
@@ -1191,7 +1191,7 @@ function VizCard({ c, p, onAct, onExpand, full, rich }) {
 }
 // a table answer: the family table (the one a card opens into), in the card itself. Click a row and that row opens in the
 // same card: its numbers in the stats strip, where it stands, and its own next step in the tray. The back button returns.
-const ST_COL = { Onboarding: PURPLE, Live: TEAL, "At risk": "#b1042f" };
+const ST_COL = { Onboarding: PURPLE, Live: TEAL, "At risk": "#9b1b5a" };
 const BACK = <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.2 2 3.2 5l3 3" /></svg>;
 function TableCard({ c, onAct, onExpand, full, rich }) {
   const T = c.table, [sel, setSel] = useState(null), r = sel != null ? T.rows[sel] : null, d = r && c.detail ? c.detail[r[0]] : null;

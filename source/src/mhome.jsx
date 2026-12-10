@@ -138,7 +138,7 @@ function Lenses({ m, onAsk }) {
 const tContentT = { duration: 0.42, ease: [0.22, 1, 0.36, 1] };
 function Detail({ d, onClose, onAsk, onDecision }) {
   const x = d.x, kind = d.kind;
-  let bar = kind === "goal" ? { f: x.f, mark: x.mark, fill: x.barFill || NAVY } : kind === "metric" ? { f: x.f, mark: x.mark, fill: x.fill } : x.pct != null ? { f: x.pct / 100, mark: null, fill: x.pct < 60 ? "#b1042f" : NAVY } : null;
+  let bar = kind === "goal" ? { f: x.f, mark: x.mark, fill: x.barFill || NAVY } : kind === "metric" ? { f: x.f, mark: x.mark, fill: x.fill } : x.pct != null ? { f: x.pct / 100, mark: null, fill: x.pct < 60 ? "#9b1b5a" : NAVY } : null;
   const title = kind === "board" ? x.title : x.label, sub = kind === "board" ? x.sub : x.desc, value = kind === "board" ? (x.value || x.right) : x.value;
   const foot = kind === "board" ? (x.foot || x.lane) : x.openFoot, end = kind === "board" ? (x.pct != null ? `${x.pct}%` : x.end || x.need) : x.openPct;
   if (x.doc) bar = null;
@@ -211,7 +211,7 @@ function BoardTile({ b, i, onOpen }) {
       <span className="mhm-bsurf">
         <span className="mhm-bart">{b.doc ? <DocArt id={b.id} />
           : <span className="mhm-bchart"><b className={f < 0.6 ? "is-low" : ""}>{b.value}</b>
-              <span className="mhm-bticks">{Array.from({ length: N }, (_, k) => <i key={k} className={k < Math.round(f * N) ? "is-on" : ""} style={k < Math.round(f * N) ? { background: f < 0.6 ? "#b1042f" : "#7a5cd0" } : null} />)}<em /></span>
+              <span className="mhm-bticks">{Array.from({ length: N }, (_, k) => <i key={k} className={k < Math.round(f * N) ? "is-on" : ""} style={k < Math.round(f * N) ? { background: f < 0.6 ? "#9b1b5a" : "#7a5cd0" } : null} />)}<em /></span>
               <small>{b.pct}% of pace</small></span>}</span>
       </span>
       <span className="mhm-bmeta"><b>{b.name}</b><small>{b.lane}{done ? <em className="is-ok"> · {b.act[2]}</em> : b.need ? <em> · {b.need}</em> : null}</small></span>

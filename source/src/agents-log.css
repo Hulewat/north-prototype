@@ -65,7 +65,7 @@ body { margin: 0; background: var(--paper); }
 .jv-answer { margin: 0; font-size: 16px; line-height: 23px; font-weight: 500; text-wrap: pretty; }
 .jv-chart { margin-top: 24px; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 20px; }
 .jv-ch { display: flex; align-items: baseline; gap: 12px; } .jv-ch span { font-size: 14px; line-height: 17px; font-weight: 500; color: var(--ink); }
-.jv-ch b { font-size: 28px; line-height: 32px; font-weight: 400; color: var(--navy); margin-left: auto; } .jv-ch em { font-style: normal; font-size: 13px; font-weight: 600; color: #b1042f; }
+.jv-ch b { font-size: 28px; line-height: 32px; font-weight: 400; color: var(--navy); margin-left: auto; } .jv-ch em { font-style: normal; font-size: 13px; font-weight: 600; color: #9b1b5a; }
 .jv-chart .cc-plot { margin-top: 18px; }
 .jv-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 16px; }
 .jv-stats div { display: flex; flex-direction: column; gap: 2px; padding: 0 16px; } .jv-stats div:first-child { padding-left: 0; } .jv-stats div + div { border-left: 1px solid var(--line); }

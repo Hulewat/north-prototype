@@ -65,7 +65,7 @@ body { margin: 0; background: var(--paper); }
 .jv-answer { margin: 0; font-size: 16px; line-height: 23px; font-weight: 500; text-wrap: pretty; }
 .jv-chart { margin-top: 24px; border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px 20px; }
 .jv-ch { display: flex; align-items: baseline; gap: 12px; } .jv-ch span { font-size: 14px; line-height: 17px; font-weight: 500; color: var(--ink); }
-.jv-ch b { font-size: 28px; line-height: 32px; font-weight: 400; color: var(--navy); margin-left: auto; } .jv-ch em { font-style: normal; font-size: 13px; font-weight: 600; color: #b1042f; }
+.jv-ch b { font-size: 28px; line-height: 32px; font-weight: 400; color: var(--navy); margin-left: auto; } .jv-ch em { font-style: normal; font-size: 13px; font-weight: 600; color: #9b1b5a; }
 .jv-chart .cc-plot { margin-top: 18px; }
 .jv-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 16px; }
 .jv-stats div { display: flex; flex-direction: column; gap: 2px; padding: 0 16px; } .jv-stats div:first-child { padding-left: 0; } .jv-stats div + div { border-left: 1px solid var(--line); }
@@ -1788,7 +1788,7 @@ body.is-ws.is-ws-light { background: var(--paper, #fefbf9); }
 .stg2.is-light { --f1: var(--navy); --f2: var(--ink); --f3: var(--mute); --hl: rgba(9,53,85,.05); --chip: rgba(9,53,85,.045); --cardln: var(--line); --line: #e8e8e8; --fill: var(--navy); --trk: #ededed; }
 .pg.is-full .stg2.v7.is-light { background: transparent !important; }
 .pg.is-full .is-light .v7-h { background: transparent !important; border-color: var(--line); }
-.is-light .bd2 .bx.fl-need polygon { stroke: rgba(177,4,47,.55); fill: rgba(177,4,47,.04); }
+.is-light .bd2 .bx.fl-need polygon { stroke: rgba(155,27,90,.55); fill: rgba(155,27,90,.04); }
 .is-light .bd-lane-f { color: var(--alert) !important; opacity: .8; }
 
 /* light: an open card is its own surface. Solid white, a real layered shadow, and the board behind it steps back */
@@ -1858,7 +1858,7 @@ body.is-ws.is-ws-light { background: var(--paper, #fefbf9); }
 /* Needs you, called out: a soft alert-tinted panel at the top of the column, its own count in the heading */
 
 /* decisions: no box, no badge. The number up top says how many; each one reads like a Ready row, with its action as a word */
-.rl3-t.is-need { color: var(--alert, #b1042f) !important; }
+.rl3-t.is-need { color: var(--alert, #9b1b5a) !important; }
 .is-dark .rl3-t.is-need { color: #ff7a8f !important; }
 .rl3-dec { display: flex; flex-direction: column; gap: 4px; }
 .rl3-dr .rl3-rd-m { display: flex; align-items: center; }

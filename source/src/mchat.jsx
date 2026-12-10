@@ -679,7 +679,7 @@ const RowIco = ({ k }) => k === "list"
   : k === "clear"
   ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#7f7f7f" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5 6.5 12 13 4.5" /></svg>
   : k === "need"
-  ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#b1042f" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5h3l1 1.5h2l1-1.5h3M3.5 10.5 5 4.5h6l1.5 6v2.5h-9Z" /></svg>
+  ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#9b1b5a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5h3l1 1.5h2l1-1.5h3M3.5 10.5 5 4.5h6l1.5 6v2.5h-9Z" /></svg>
   : <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#7f7f7f" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 11.5 6.5 7.5l2.5 2.5 5-5M11 5h3v3" /></svg>;
 const RowIn = ({ r }) => <>{r.face ? <AgentFace ag={r.face} size={18} /> : <RowIco k={r.ico} />}<span className="l">{r.l}</span>
   {r.spark && <svg className="mh-spark" width="64" height="20" viewBox="-1 -3 66 22" fill="none"><path d={r.spark} stroke="rgba(74,74,74,.45)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /><circle cx={60} cy={+r.spark.split(" ").pop()} r="2" fill="rgba(74,74,74,.45)" /></svg>}</>;

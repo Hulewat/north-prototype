@@ -18,7 +18,7 @@ export const C = {
   target: "#ff725c", // target, goal, plan: where you need to end up. Salmon: dot, line and label
   purple: "#6d4fc2",
   teal: "#0b7d6b", // ahead, hit, up: an aqua green, clearly not the blues (text-safe, 4.9:1 on paper),
-  alert: "#b1042f",
+  alert: "#9b1b5a",
   lilac: "#a895e6",
 };
 // Categories in a chart are one navy family, deepest first, never cycled; "everything else" is always last and takes the
