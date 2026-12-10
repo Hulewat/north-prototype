@@ -497,7 +497,62 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   const bez = (b) => `cubic-bezier(${b.join(", ")})`;
   const mk = (st, cls, css) => { const e = document.createElement("div"); e.className = cls; Object.assign(e.style, css); st.append(e); return e; };
   const CURSOR = '<svg width="12" height="16" viewBox="0 0 12 16"><path d="M1 1v12l3.2-3 2.3 5 1.8-.8-2.2-4.9H10z" fill="#093555" stroke="#fff" stroke-width="1"/></svg>';
+  // a spring as a function of time, for morphs drawn frame by frame (the same maths as springEase)
+  const springFn = (vd, bounce) => { const e = springEase(vd, bounce), ys = e.easing.slice(7, -1).split(", ").map(Number);
+    return { dur: e.duration, at: (t) => { const u = Math.min(1, Math.max(0, t)) * (ys.length - 1), i = Math.floor(u); return i >= ys.length - 1 ? ys[ys.length - 1] : ys[i] + (ys[i + 1] - ys[i]) * (u - i); } }; };
+  const bezFn = (b, dur) => { const [x1, y1, x2, y2] = b, X = (t) => 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3, Y = (t) => 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
+    return { dur, at: (x) => { let lo = 0, hi = 1; for (let k = 0; k < 24; k++) { const m = (lo + hi) / 2; X(m) < x ? (lo = m) : (hi = m); } return Y((lo + hi) / 2); } }; };
+  const tween = (fn, draw, from = 0, to = 1) => new Promise((done) => { const t0 = performance.now();
+    const step = (now) => { const t = (now - t0) / fn.dur; draw(from + (to - from) * fn.at(t)); t < 1 ? requestAnimationFrame(step) : (draw(to), done()); }; requestAnimationFrame(step); });
+  const SVGNS = "http://www.w3.org/2000/svg", svgEl = (tag, at, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in at) e.setAttribute(k, at[k]); parent && parent.append(e); return e; };
+  // the bar shape the revenue chart uses: 3px top corners, arc-accurate, so at w = h = 2r it is a true circle
+  const barD = (x, y, w, h, r) => { r = Math.min(r, w / 2, h / 2); const k = 0.5523, rb = Math.min(w, h) >= 6.9 && w < 8 ? r : 0;
+    return `M${x} ${y + h - rb}V${y + r}C${x} ${y + r - r * k} ${x + r - r * k} ${y} ${x + r} ${y}H${x + w - r}C${x + w - r + r * k} ${y} ${x + w} ${y + r - r * k} ${x + w} ${y + r}V${y + h - rb}` +
+      (rb ? `C${x + w} ${y + h - rb + rb * k} ${x + w - rb + rb * k} ${y + h} ${x + w - rb} ${y + h}H${x + rb}C${x + rb - rb * k} ${y + h} ${x} ${y + h - rb + rb * k} ${x} ${y + h - rb}Z` : "Z"); };
   const MOTION = [
+    { sec: "Morphs", t: "Bars become a line", p: "Each bar draws itself in to a dot at its own value, then the line traces through the dots. Back again, the line lets go and the dots stretch down into bars.",
+      c: "spring 0.85s, bounce 0.06 · the line starts once the morph is 30% in", run: async (st, W, H) => {
+        const svg = svgEl("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}` }, st), base = H - 24, n = 7, pitch = (W - 48) / n, bw = Math.min(26, pitch * 0.62);
+        const vals = [0.38, 0.5, 0.46, 0.62, 0.7, 0.66, 0.84].map((v) => base - v * (H - 54)), cx = (i) => 24 + pitch * i + pitch / 2;
+        svgEl("line", { x1: 16, x2: W - 16, y1: base + 0.5, y2: base + 0.5, stroke: "#d7d7d7", "stroke-width": 1 }, svg);
+        const line = svgEl("path", { d: vals.map((y, i) => `${i ? "L" : "M"}${cx(i)} ${y}`).join(""), fill: "none", stroke: "#093555", "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+        const len = line.getTotalLength(); line.setAttribute("stroke-dasharray", len);
+        const bars = vals.map(() => svgEl("path", { fill: "#093555" }, svg));
+        const draw = (m) => { // m: 0 bars → 1 line
+          vals.forEach((y, i) => { const w = bw + (7 - bw) * m, h = (base - y) + (7 - (base - y)) * m, top = y - 3.5 * m; bars[i].setAttribute("d", barD(cx(i) - w / 2, top, w, h, 3 + 0.5 * m)); });
+          line.setAttribute("stroke-dashoffset", len * (1 - Math.min(1, Math.max(0, (m - 0.3) / 0.7)))); };
+        const sp = springFn(0.85, 0.06); draw(0); await wait(500); await tween(sp, draw, 0, 1); await wait(1100); await tween(sp, draw, 1, 0); await wait(300); } },
+    { sec: "Morphs", t: "A chart card opens to full screen", p: "The card in the chat becomes the full-screen view: frame, words and chart ride one curve, so nothing runs ahead. The breakdown arrives once it has mostly landed.",
+      c: "0.45s ease 0.5,0,0.15,1 · corners 8 → 16px · breakdown fades in from 55% of the morph, 70ms apart", run: async (st, W, H) => {
+        const card = mk(st, "k", { overflow: "hidden" }), t1 = mk(card, "ln", { background: "#093555" }), t2 = mk(card, "ln", {});
+        const svg = svgEl("svg", { preserveAspectRatio: "none", viewBox: "0 0 100 40", style: "position:absolute" }, card); svgEl("path", { d: "M0 34 L20 26 L40 29 L60 16 L80 19 L100 8", fill: "none", stroke: "#1f5a8c", "stroke-width": 1.4, "vector-effect": "non-scaling-stroke" }, svg);
+        const rows = [0, 1, 2].map(() => mk(card, "ln", { opacity: 0 }));
+        const A = { x: 24, y: H - 92, w: 150, h: 72, r: 8 }, B = { x: 12, y: 12, w: W - 24, h: H - 24, r: 16 }, L = (a, b, m) => a + (b - a) * m;
+        const draw = (m) => { const x = L(A.x, B.x, m), y = L(A.y, B.y, m), w = L(A.w, B.w, m), h = L(A.h, B.h, m), s = L(1, 1.35, m);
+          Object.assign(card.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, borderRadius: `${L(A.r, B.r, m)}px` });
+          Object.assign(t1.style, { left: `${12 * s}px`, top: `${12 * s}px`, width: `${46 * s}px`, height: `${7 * s}px` }); Object.assign(t2.style, { left: `${12 * s}px`, top: `${24 * s}px`, width: `${70 * s}px`, height: `${6 * s}px` });
+          Object.assign(svg.style, { left: `${12 * s}px`, top: `${38 * s}px`, width: `${w * (1 - 0.42 * m) - 24 * s}px`, height: `${h - 50 * s}px` });
+          rows.forEach((r, i) => Object.assign(r.style, { left: `${w * 0.62}px`, top: `${46 + i * 22}px`, width: `${w * 0.3}px`, opacity: Math.max(0, Math.min(1, (m - 0.55 - i * 0.07) / 0.3)) })); };
+        const fn = bezFn([0.5, 0, 0.15, 1], 450); draw(0); await wait(500); await tween(fn, draw, 0, 1); await wait(1200); await tween(fn, draw, 1, 0); await wait(300); } },
+    { sec: "Morphs", t: "The ask bubble becomes the chat", p: "The navy bubble opens into the chat sheet. Its navy gives way to paper in the first beat; then the header, your chats and the answer lift in, in that order.",
+      c: "0.34s ease 0.2,0.9,0.25,1 · navy to paper in 0.12s · contents rise 6px over 0.4s ease 0.22,1,0.36,1", run: async (st, W, H) => {
+        const b = mk(st, "", { position: "absolute", left: `${W / 2 - 22}px`, top: `${H - 58}px`, width: "44px", height: "44px", borderRadius: "22px", background: "#093555", overflow: "hidden" });
+        const parts = [{ left: "14px", top: "14px", width: "80px", background: "#093555" }, { left: "14px", top: "40px", width: "60px" }, { left: "14px", top: "60px", width: "54px" }, { left: `${W * 0.36}px`, top: "40px", width: `${W * 0.38}px` }, { left: `${W * 0.36}px`, top: "60px", width: `${W * 0.3}px` }].map((c) => mk(b, "ln", { ...c, opacity: 0 }));
+        await wait(500);
+        b.animate([{ left: `${W / 2 - 22}px`, top: `${H - 58}px`, width: "44px", height: "44px", borderRadius: "22px" }, { left: "12px", top: "12px", width: `${W - 24}px`, height: `${H - 24}px`, borderRadius: "12px" }], { duration: 340, easing: bez([0.2, 0.9, 0.25, 1]), fill: "forwards" });
+        b.animate([{ background: "#093555" }, { background: "#fefbf9" }], { duration: 120, easing: "ease-out", fill: "forwards" });
+        await wait(200); parts.forEach((x, i) => x.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 400, delay: i * 40, easing: bez([0.22, 1, 0.36, 1]), fill: "forwards" }));
+        await wait(1500); parts.forEach((x) => x.animate([{ opacity: 0 }], { duration: 120, fill: "forwards" }));
+        b.animate([{ background: "#093555" }], { duration: 200, delay: 120, fill: "forwards" });
+        await b.animate([{ left: `${W / 2 - 22}px`, top: `${H - 58}px`, width: "44px", height: "44px", borderRadius: "22px" }], { duration: 340, delay: 60, easing: bez([0.2, 0.9, 0.25, 1]), fill: "forwards" }).finished; await wait(200); } },
+    { sec: "Morphs", t: "The chat moves without travelling", p: "Docking, popping out or going full screen, the chat doesn't slide across the page: it softens away where it is and re-forms where it's going.",
+      c: "out: blur 8px, scale 0.97, fading · in: 0.4s ease 0.32,0.72,0,1", run: async (st, W, H) => {
+        const at = [{ left: "16px", top: "16px", width: `${W * 0.36}px`, height: `${H - 32}px` }, { left: `${W * 0.44}px`, top: `${H * 0.2}px`, width: `${W * 0.42}px`, height: `${H * 0.6}px` }];
+        const s = mk(st, "k", { ...at[0] }); [0, 1, 2, 3].forEach((i) => mk(s, "ln", { left: "12px", top: `${16 + i * 22}px`, width: `${50 + ((i * 19) % 35)}%` }));
+        for (const i of [1, 0]) { await wait(800);
+          await s.animate([{ opacity: 1, filter: "blur(0)", transform: "scale(1)" }, { opacity: 0, filter: "blur(8px)", transform: "scale(.97)" }], { duration: 180, easing: "ease-in", fill: "forwards" }).finished;
+          Object.assign(s.style, at[i]);
+          await s.animate([{ opacity: 0, filter: "blur(8px)", transform: "scale(.97)" }, { opacity: 1, filter: "blur(0)", transform: "scale(1)" }], { duration: 400, easing: bez([0.32, 0.72, 0, 1]), fill: "forwards" }).finished; } } },
     { t: "A card grows open, then folds back", p: "The same card grows to fill its row; its details arrive row by row once it is nearly there. Closing folds it back into its slot.",
       c: "open 0.55s ease 0.32,0.72,0,1 · details wait 0.08s, each 0.3s ease 0.22,1,0.36,1, 0.022s apart · close 0.4s",
       run: (st, W, H) => { const k = mk(st, "k", { left: "20px", top: "20px", width: "90px", height: "64px" }); const rows = [0, 1, 2, 3].map((i) => mk(st, "ln", { left: `${W * 0.52}px`, top: `${44 + i * 22}px`, width: `${W * 0.32}px`, opacity: 0 }));
@@ -561,15 +616,17 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   let motionLoop = 0;
   function motionPage() {
     const f = head("Motion", "Every move the product makes, drawn plainly with its real timing. Each plays on a loop; click one to play it again.");
-    const g = el("div", "mo-grid"), my = ++motionLoop;
+    let g = null, sec = null; const my = ++motionLoop;
     for (const m of MOTION) {
+      const name = m.sec || "Everything else"; // morphs first: one thing becoming another; then the rest
+      if (name !== sec) { sec = name; f.append(Object.assign(el("h3", null, name), { style: "margin:" + (g ? "40px" : "0") + " 0 14px;font-size:15px;font-weight:600;color:var(--c-navy)" })); g = el("div", "mo-grid"); f.append(g); }
       const c = el("div", "mo-c"), st = el("div", "mo-stage"); c.append(st, el("b", null, m.t), el("p", null, m.p), el("code", null, m.c)); g.append(c);
       let token = 0;
       const play = async () => { const me = ++token; st.textContent = ""; const W = st.clientWidth || 320, H = st.clientHeight || 200;
         try { await m.run(st, W, H); } catch {} if (me === token && my === motionLoop && !REDUCE && document.body.contains(st)) { await wait(700); if (me === token && my === motionLoop) play(); } };
       st.onclick = () => play(); requestAnimationFrame(play);
     }
-    f.append(g); return f;
+    return f;
   }
   const DOC = {
     motion: motionPage,
