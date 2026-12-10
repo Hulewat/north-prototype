@@ -122,10 +122,9 @@ A chart North makes is never a picture. Wherever it's the thing you're looking a
 Seth couldn't tell how "Moved NRR most this month" related to the chart (its rows summed to −0.3 pts against a −0.8 pt drop), and three named accounts can't explain a company of 2,717.
 - The heading is a row: what the list explains on the left ("Sep → Oct", or "October" for a split of October), its total on the right, the same type.
 - The rows are kinds of movement, the way a revenue team reads a bridge: new logos, expansion, downgrades, churn. They add up to the heading. Anything the rows miss becomes an "Everything else" row, worked out, never typed.
-- A row is its name and its change, nothing between. How many accounts it is, and the biggest of them, are a hover on the name (dotted underline, like a metric's label) in the blue glass tip (chat's, the toast's texture), never grey text and never a column beside the number (Seth: "confusing and feels out of place"). The change is coloured (teal gain, red loss); nothing else is, and there are no squares.
-- Hovering a row also shows October without it on the chart, in the chart's own tooltip (just the value: who the row is stays in the name's tip).
-- Related measures agree: NRR's downgrades and churn are GRR's; Total ARR's kinds are ARR movement's October; the average per account is worked out from ARR and paying accounts.
-- Built once: `moverList` in App.jsx (desktop and phone) and the `ghost` prop on MonthlyBars/MonthlyLine.
+- A row is its name and its change, nothing between. Hovering a row changes one thing only: the chart shows October without it (in the chart's own tooltip). No second tip, no help cursor (Seth: "confusing they both change").
+- A row of accounts has a chevron and opens every account in it over the side panel, biggest first, headed in words ("9 accounts removed teams from Felix" and the total). Back top left, Esc goes back before it closes the chart. An account never appears without the sentence that says what it is in.
+- Built once: `moverList`, `KINDS` and `Drill` in App.jsx (desktop and phone) and the `ghost` prop on MonthlyBars/MonthlyLine.
 
 ## Team pages: same bones, each team's own heart
 Every team page has the same structure: the team (people, score), an ask scoped to it ("Ask anything about Sales, or @ someone on it…"), its numbers, then **the one thing that team lives by**, then Going on (jobs open as pages), Files (their real pictures, opening as pages), Conversations. Only the middle section changes per team (teams.jsx `TeamOwn`):

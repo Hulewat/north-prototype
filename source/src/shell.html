@@ -424,17 +424,18 @@ svg text { font-family: var(--font); }
 .mo-mv b { flex: 1; min-width: 0; font-weight: 500; color: var(--navy); }
 .mo-mv { position: relative; }
 .mo-mv.is-on { z-index: 5; } /* its tip sits over the rows below it */
-.mo-mv b.is-def { flex: none; text-decoration: underline dotted; text-decoration-thickness: 1.5px; text-underline-offset: 4px; text-decoration-color: rgba(84,84,84,.6); cursor: help; }
-.mo-mv b.is-def + em { margin-left: auto; }
-/* who a row is: the blue glass tip (chat's, the toast's texture), above the dotted name */
-.mo-movers { position: relative; }
-.mo-mv-tip { position: absolute; left: 24px; translate: 0 -100%; z-index: 30; display: flex; flex-direction: column; gap: 1px; min-width: 150px; padding: 9px 12px 10px; border-radius: 8px;
-  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), rgba(9,53,85,.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8);
-  color: rgba(255,255,255,.76); font-size: 12px; line-height: 17px; white-space: nowrap; pointer-events: none; transform-origin: 20px 100%; }
-.mo-mv-tip b { flex: none !important; margin-bottom: 3px; color: #fff; font-weight: 600; text-decoration: none; }
-.mo-mv-tip span { display: flex; gap: 16px; justify-content: space-between; }
-.mo-mv-tip em { min-width: 0 !important; color: #fff; font-style: normal; font-weight: 500; }
-.hx .mo-mv-tip, .talk-r2 .mo-mv-tip { left: 20px; }
+.mo-mv.is-go { cursor: pointer; padding-right: 8px; transition: background .2s; }
+.mo-movers h5.has-go { padding-right: 30px; } /* its total lines up with the rows' numbers, left of their chevrons */
+.mo-mv.is-go:hover { background: rgba(9,53,85,.035); }
+.mo-mv-go { flex: none; margin-left: -2px; opacity: .55; transition: opacity .2s, transform .2s; }
+.mo-mv.is-go:hover .mo-mv-go { opacity: 1; transform: translateX(1px); }
+/* a row opened over the side panel: Back top left, then every account in it */
+.mo-r { position: relative; }
+.mo-drill { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; padding: 12px 0 16px; background: var(--paper); }
+.mo-back { display: inline-flex; align-items: center; gap: 2px; height: 28px; margin-left: -8px; padding: 0 10px 0 4px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--navy); transition: background .2s; }
+.mo-back:hover { background: rgba(9,53,85,.05); }
+.mo-drill-l { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.mo-drill-s { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 .mo-mv em { font-style: normal; font-weight: 500; min-width: 56px; text-align: right; white-space: nowrap; }
 .mo-row { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 14px 9px 24px; border-top: 0.5px solid var(--line); text-align: left; transition: background .2s; }
 
@@ -1041,7 +1042,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .hx .mo-lab { white-space: nowrap; }
 /* rest-of-lane rows: name, value and % each in their own column so the numbers line up */
 .hx .mo-mv { display: grid; grid-template-columns: minmax(0, 1fr) 62px; column-gap: 10px; }
-.hx .mo-mv b.is-def { justify-self: start; max-width: 100%; }
+.hx .mo-mv.is-go { grid-template-columns: minmax(0, 1fr) 62px 16px; }
 .hx .mo-mv em { text-align: right; white-space: nowrap; }
 .hx .mo-mv b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .hx-pct { text-align: right; font-size: 12px; font-weight: 600; white-space: nowrap; }

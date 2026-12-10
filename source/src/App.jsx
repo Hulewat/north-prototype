@@ -630,23 +630,41 @@ function ArrChart({ M, p, onOpen, big, plotH }) {
 }
 
 // ------------------------------------------------------------------ key metrics (2×2) — each opens in place to the full row
-// What moved each metric, by kind of movement: the rows a revenue team actually reads (new logos, expansion, downgrades, churn),
-// each with how many accounts it is. They add up to the change on the chart. The biggest accounts in a kind are in its row's
-// hover, not listed as if three accounts explained a company of 2,717. October's kinds are ARR movement's own (MOVES[9])
-const KIND_ROWS = [
-  ["New logos", "65 accounts", MOVES[9].new, [["Acme Co", "$142K"], ["Initech", "$121K"], ["Vandelay", "$96K"]]],
-  ["Expansion", "84 accounts", MOVES[9].exp, [["Northwind", "$184K"], ["Pied Piper", "$61K"], ["Stark", "$48K"]]],
-  ["Downgrades", "23 accounts", -MOVES[9].down, [["Hooli", "$31K"], ["Umbrella", "$9K"]]],
-  ["Churn", "49 accounts", -MOVES[9].churn, [["Globex", "$96K"], ["Soylent", "$38K"]]]];
+// What moved each metric, by kind of movement: the rows a revenue team actually reads (new logos, expansion, downgrades, churn).
+// They add up to the change on the chart. Clicking a row opens every account in it over the side panel (Back top left), so a
+// row of 84 accounts is never explained by three names. October's kinds are ARR movement's own (MOVES[9]).
+// Every account list below is sample: the named ones first, the rest generated to sum exactly to the kind's total
+const ACCT = (() => { const a = ["Harbor", "Keystone", "Summit", "Bayview", "Redwood", "Cornerstone", "Lakeside", "Meridian", "Granite", "Willow", "Pinnacle", "Coastal", "Heritage", "Bluebird", "Ironwood", "Sterling", "Cedar", "Northgate", "Fairway", "Oakridge", "Silverline", "Brightwater", "Highland", "Riverbend", "Copper", "Evergreen", "Prairie", "Monarch", "Juniper", "Anchor"],
+  b = ["Realty", "Homes", "Real Estate", "Properties", "Group", "Realty Group", "Home Team", "Partners"]; const out = [];
+  for (let i = 0; i < 240; i++) out.push(`${a[(i * 7) % a.length]} ${b[(i * 5 + Math.floor(i / a.length)) % b.length]}`); return [...new Set(out)]; })();
+function kindList(id, n, total, tops) {
+  const sign = Math.sign(total), T = Math.abs(total), named = tops.map(([nm, v]) => [nm, v]), rest = n - named.length;
+  const R = T - named.reduce((x, [, v]) => x + v, 0), w = Array.from({ length: rest }, (_, i) => 1 / (1 + i * 0.15)), W = w.reduce((x, y) => x + y, 0);
+  const off = { new: 0, exp: 60, down: 120, churn: 140, fadd: 30, fteam: 90, frem: 190, react: 200, merge: 210 }[id] || 0;
+  const gen = w.map((x, i) => [ACCT[(off + i) % ACCT.length], Math.round((R * x / W) * 10000) / 10000]);
+  if (gen.length) gen[0][1] = Math.round((gen[0][1] + R - gen.reduce((x, [, v]) => x + v, 0)) * 10000) / 10000; // rounding lands on the biggest
+  return [...named, ...gen].map(([nm, v]) => [nm, v * sign]);
+}
+const KINDS = {
+  new: { said: "65 new logos", list: kindList("new", 65, MOVES[9].new, [["Acme Co", 0.142], ["Initech", 0.121], ["Vandelay", 0.096]]) },
+  exp: { said: "84 accounts expanded", list: kindList("exp", 84, MOVES[9].exp, [["Northwind", 0.184], ["Pied Piper", 0.061], ["Stark", 0.048]]) },
+  down: { said: "23 accounts downgraded", list: kindList("down", 23, -MOVES[9].down, [["Hooli", 0.031], ["Umbrella", 0.009]]) },
+  churn: { said: "49 accounts churned", list: kindList("churn", 49, -MOVES[9].churn, [["Globex", 0.096], ["Soylent", 0.038]]) },
+  fadd: { said: "41 accounts added Felix", list: kindList("fadd", 41, 1.12, [["Acme Co", 0.21], ["Initech", 0.094]]) },
+  fteam: { said: "26 accounts added teams on Felix", list: kindList("fteam", 26, 0.38, [["Northwind", 0.168]]) },
+  frem: { said: "9 accounts removed teams from Felix", list: kindList("frem", 9, -0.06, [["Umbrella", 0.022]]) },
+  react: { said: "3 accounts came back", list: kindList("react", 3, 0.041, []) },
+  merge: { said: "2 accounts merged into others", list: kindList("merge", 2, -0.018, []) },
+};
+KINDS.expdown = { said: "107 accounts expanded or downgraded", list: [...KINDS.exp.list, ...KINDS.down.list] };
+const KIND_ROWS = [["New logos", "new", MOVES[9].new], ["Expansion", "exp", MOVES[9].exp], ["Downgrades", "down", -MOVES[9].down], ["Churn", "churn", -MOVES[9].churn]];
 const BR_TOTAL = { kind: "change", fmt: money, min: 0.0005, rows: KIND_ROWS };
 const BR_NET = { kind: "parts", signed: true, fmt: money, min: 0.0005, rows: KIND_ROWS };
-const BR_FELIX = { kind: "change", fmt: money, min: 0.0005, rows: [
-  ["Added Felix", "41 accounts", 1.12, [["Acme Co", "$210K"], ["Initech", "$94K"]]], ["Added teams", "26 accounts", 0.38, [["Northwind", "$168K"]]],
-  ["Removed teams", "9 accounts", -0.06, [["Umbrella", "$22K"]]]] };
+const BR_FELIX = { kind: "change", fmt: money, min: 0.0005, rows: [["Added Felix", "fadd", 1.12], ["Added teams", "fteam", 0.38], ["Removed teams", "frem", -0.06]] };
 // NRR and GRR move on the same accounts: GRR counts only the losses (−0.5 − 0.6 = −1.1), NRR adds expansion back (+0.3 = −0.8)
 const PTS = (v) => `${v.toFixed(1)} pts`;
-const R_DOWN = ["Downgrades", "23 accounts", -0.5, [["Hooli", "$31K"], ["Umbrella", "$9K"]]], R_CHURN = ["Churn", "49 accounts", -0.6, [["Globex", "$96K"], ["Soylent", "$38K"]]];
-const BR_NRR = { kind: "change", fmt: PTS, min: 0.05, rows: [["Expansion", "84 accounts", 0.3, [["Northwind", "$184K"], ["Pied Piper", "$61K"]]], R_DOWN, R_CHURN] };
+const R_DOWN = ["Downgrades", "down", -0.5], R_CHURN = ["Churn", "churn", -0.6];
+const BR_NRR = { kind: "change", fmt: PTS, min: 0.05, rows: [["Expansion", "exp", 0.3], R_DOWN, R_CHURN] };
 const BR_GRR = { kind: "change", fmt: PTS, min: 0.05, rows: [R_DOWN, R_CHURN] };
 // average ARR per account is total ARR over paying accounts, so its series is worked out from theirs, and its change splits
 // into what each kind of movement did to the average (in $K): new logos land at $25.1K, churned accounts averaged $9.6K
@@ -788,12 +806,12 @@ const CH_METRICS = [
   { id: "ch-avg", label: "Avg ARR per account", value: "$13.2K", text: C.navy, fill: C.navyFill, foot: "target $12.8K", pct: "103%", hover: "$360 above target",
     desc: "Total ARR divided by paying accounts.", owner: "Rick", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target $12.8K", openPct: "103%", linked: "None yet", secondary: "Pin to Dashboard", // what each account did to the average, in $K (the chart's unit)
-    bridge: { kind: "change", fmt: (v) => `$${Math.round(v * 1000)}`, min: 0.002, rows: [["New logos", "65 at $25.1K each", AVG_STEP[2]], ["Expansion and downgrades", "107 accounts", AVG_STEP[0]], ["Churn", "49 at $9.6K each", AVG_STEP[1]]] },
+    bridge: { kind: "change", fmt: (v) => `$${Math.round(v * 1000)}`, min: 0.002, rows: [["New logos", "new", AVG_STEP[2]], ["Expansion and downgrades", "expdown", AVG_STEP[0]], ["Churn", "churn", AVG_STEP[1]]] },
     series: { vals: AVG_V, lo: 11, hi: 13.6, ticks: [11, 12, 13], fmt: (v) => `$${v}K`, valFmt: $K1, tgt: 12.8, tLabel: "Target $12.8K" } },
   { id: "ch-pay", label: "Paying accounts", value: "2,717", text: C.navy, fill: C.navyFill, foot: "target 2,800", pct: "97%", hover: "83 to target",
     desc: "How many customers are paying us today.", owner: "Rick", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 2,800", openPct: "97%", linked: "None yet", secondary: "Pin to Dashboard",
-    bridge: { kind: "change", fmt: (v) => `${Math.round(v)}`, min: 0.5, rows: [["New logos", "", 65, [["Acme Co", "$142K"], ["Initech", "$121K"], ["Vandelay", "$96K"]]], ["Reactivated", "", 3], ["Churned", "", -49, [["Globex", "$96K"], ["Soylent", "$38K"]]], ["Merged", "", -2]] },
+    bridge: { kind: "change", fmt: (v) => `${Math.round(v)}`, min: 0.5, rows: [["New logos", "new", 65], ["Reactivated", "react", 3], ["Churned", "churn", -49], ["Merged", "merge", -2]] },
     series: { vals: [2610, 2635, 2660, 2680, 2700, 2717], lo: 2500, hi: 2850, ticks: [2500, 2600, 2700, 2800], fmt: NUM, valFmt: NUM, tgt: 2800, tLabel: "Target 2,800" } },
   { id: "ch-gtm", label: "ARR to GTM comp", value: "31.3x", text: C.navy, fill: C.navyFill, foot: "target 26.0x", pct: "120%", hover: "5.3x above target",
     desc: "ARR booked for every dollar of go-to-market compensation.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
@@ -812,13 +830,30 @@ export function moverList(m) {
   const vals = (m.series && m.series.vals) || m.vals, last = vals[vals.length - 1], prev = vals[vals.length - 2];
   const total = b.kind === "parts" ? last : last - prev, named = b.rows.reduce((a, r) => a + r[2], 0), rest = total - named;
   const signed = b.kind === "change" || b.signed, f = (d) => (signed ? `${d < 0 ? "−" : "+"}${b.fmt(Math.abs(d))}` : b.fmt(d));
-  const rows = [...b.rows, ...(Math.abs(rest) >= b.min ? [[b.rest || "Everything else", b.restK || "", rest, null, true]] : [])];
+  const rows = [...b.rows, ...(Math.abs(rest) >= b.min ? [[b.rest || "Everything else", "", rest, true]] : [])];
   // the heading is a row of its own: what the list explains on the left, its total on the right, styled the same
   return { title: b.kind === "parts" ? "October" : "Sep → Oct", total: f(total), last,
-    rows: rows.map(([n, k, d, top, isRest]) => ({ n, k, d, top, v: f(d), vc: !signed ? C.navy : d < 0 ? C.alert : C.teal, rest: !!isRest, without: last - d })) };
+    rows: rows.map(([n, k, d, isRest]) => ({ n, kind: KINDS[k] || null, k: KINDS[k] ? "" : k, d, v: f(d), vc: !signed ? C.navy : d < 0 ? C.alert : C.teal, rest: !!isRest, without: last - d })) };
 }
-// a hovered row's ghost on the chart, read in the chart's own tooltip: "October without churn · 100.5%". Who the row is
-// (49 accounts, the biggest of them) is the row's own tip, under its dotted name, so neither tip repeats the other
+// a row of the list, opened over the side panel: every account in it, biggest first, each with what it did to ARR.
+// Back (top left, like every panel that opens over another) or Esc returns to the list. Sample accounts
+const accM = (v) => { const a = Math.abs(v), t = a >= 1 ? `$${a.toFixed(2)}M` : a >= 0.0095 ? `$${Math.round(a * 1000)}K` : `$${(a * 1000).toFixed(1)}K`; return `${v < 0 ? "−" : "+"}${t}`; };
+function Drill({ r, onBack }) {
+  const K = r.kind, tot = K.list.reduce((x, [, v]) => x + v, 0), list = [...K.list].sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  return (
+    <motion.div className="mo-drill" initial={{ x: 24, opacity: 0 }} animate={{ x: 0, opacity: 1 }} exit={{ x: 24, opacity: 0, transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }}
+      transition={{ type: "spring", visualDuration: 0.32, bounce: 0.08 }} onClick={(e) => e.stopPropagation()}>
+      <div className="mo-tools"><button type="button" className="mo-back" onClick={onBack} autoFocus>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"><path d="M9.5 4.5 6 8l3.5 3.5" /></svg>Back</button></div>
+      <div className="mo-movers mo-drill-l">
+        <h5><span>{K.said}</span><em>{accM(tot)}</em></h5>
+        <div className="mo-drill-s">{list.map(([n, v]) => <div className="mo-mv" key={n}><b>{n}</b><em style={{ color: v < 0 ? C.alert : C.teal }}>{accM(v)}</em></div>)}</div>
+      </div>
+    </motion.div>
+  );
+}
+// a hovered row's ghost on the chart, read in the chart's own tooltip: "October without churn · 100.5%". Hovering changes only
+// the chart; who is in the row is a click away (every account, over the side panel)
 const ghostOf = (m, r) => { if (!r || r.without == null) return null; const vf = (m.series && m.series.valFmt) || m.valFmt || String;
   return { v: r.without, col: r.vc, tip: { eyebrow: `October without ${r.n.charAt(0).toLowerCase() + r.n.slice(1)}`, title: vf(r.without), act: false } }; };
 function LensChart({ m, lens, p, ghost }) {
@@ -875,12 +910,13 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
   const [tip, setTip] = useState(false);
   const [markHov, setMarkHov] = useState(false);
   const [mvH, setMvH] = useState(null); // the mover row under the pointer: its ghost shows on the monthly chart
+  const [drill, setDrill] = useState(null), drillRef = useRef(null); drillRef.current = drill; // the row opened over the side panel
   const ml = useMemo(() => moverList(m), [m]), ghost = lens === "monthly" && mvH != null ? ghostOf(m, ml.rows[mvH]) : null;
   const ref = useRef(null);
-  useEffect(() => { if (!open) { setLens(lens0); setTip(false); setMvH(null); } }, [open]);
+  useEffect(() => { if (!open) { setLens(lens0); setTip(false); setMvH(null); setDrill(null); } }, [open]);
   useEffect(() => {
     if (!open) return;
-    const k = (e) => e.key === "Escape" && onClose();
+    const k = (e) => { if (e.key !== "Escape") return; if (drillRef.current != null) setDrill(null); else onClose(); }; // Esc steps back out of a row first
     const d = (e) => { if (ref.current && !ref.current.contains(e.target) && !e.target.closest('[class*="dialkit"], [aria-label="Collapse sidebar"]')) onClose(); }; // folding the sidebar isn't leaving the chart
     window.addEventListener("keydown", k); document.addEventListener("pointerdown", d);
     return () => { window.removeEventListener("keydown", k); document.removeEventListener("pointerdown", d); };
@@ -957,21 +993,18 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
                   </motion.div>
                   {m.moves ? <GoalSide m={m} item={item} T={toMotion(M.open.content)} /> : <>
                   <div className="mo-movers">
-                    <motion.h5 variants={item} transition={toMotion(M.open.content)}><span>{ml.title}</span>{ml.total && <em>{ml.total}</em>}</motion.h5>
-                    {/* colour only on the change. A row that stands for many accounts has a dotted name: hovering it says how many and
-                        the biggest of them, and shows October without the row on the chart */}
+                    <motion.h5 className={ml.rows.some((r) => r.kind) ? "has-go" : undefined} variants={item} transition={toMotion(M.open.content)}><span>{ml.title}</span>{ml.total && <em>{ml.total}</em>}</motion.h5>
+                    {/* colour only on the change. Hovering a row changes only the chart (October without it); a row of accounts
+                        opens every account in it, over this side panel */}
                     {ml.rows.map((r, i) => (
-                      <motion.div className={`mo-mv${mvH === i ? " is-on" : ""}`} key={r.n} variants={item} transition={toMotion(M.open.content)}
+                      <motion.div className={`mo-mv${r.kind ? " is-go" : ""}${mvH === i ? " is-on" : ""}`} key={r.n} variants={item} transition={toMotion(M.open.content)}
+                        role={r.kind ? "button" : undefined} tabIndex={r.kind ? 0 : undefined} onClick={r.kind ? (e) => { e.stopPropagation(); setDrill(i); setMvH(null); } : undefined}
+                        onKeyDown={r.kind ? (e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), setDrill(i)) : undefined}
                         onPointerEnter={() => r.without != null && setMvH(i)} onPointerLeave={() => setMvH(null)}>
-                        <b className={r.k ? "is-def" : undefined}>{r.n}</b><em style={{ color: r.vc }}>{r.v}</em>
+                        <b>{r.n}</b><em style={{ color: r.vc }}>{r.v}</em>
+                        {r.kind && <svg className="mo-mv-go" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={C.navy} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"><path d="M6.5 4.5 10 8l-3.5 3.5" /></svg>}
                       </motion.div>
                     ))}
-                    {/* the blue glass tip, the same as chat's (the toast's texture), rising from the hovered dotted name. It lives on the
-                        list, not in the row: the rows' build-in blur would stop the glass blurring what's under it */}
-                    <AnimatePresence>{mvH != null && ml.rows[mvH] && ml.rows[mvH].k && (() => { const r = ml.rows[mvH];
-                      return <motion.div className="mo-mv-tip" key={r.n} style={{ top: 16 + 20 + mvH * 28 - 4 }} initial={{ opacity: 0, y: 4, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4, transition: { duration: 0.12 } }} transition={toMotion(M.tip)}>
-                        <b>{r.k}</b>{(r.top || []).map(([a, v]) => <span key={a}>{a}<em>{v}</em></span>)}
-                      </motion.div>; })()}</AnimatePresence>
                   </div>
                   <motion.button className="mo-row" variants={item} transition={toMotion(M.open.content)}>
                     <b>Linked goals</b><span>{m.linked}</span>
@@ -979,6 +1012,7 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
                   </motion.button>
                   <div className="mo-fill" />
                   </>}
+                  <AnimatePresence>{drill != null && ml.rows[drill] && ml.rows[drill].kind && <Drill r={ml.rows[drill]} onBack={() => setDrill(null)} />}</AnimatePresence>
                   {!m.moves && <motion.div className="mo-acts" variants={item} transition={toMotion(M.open.content)}>
                     {/* already on Home, and the star above says so — no pin button here. A pinned answer goes back to its thread. */}
                     {m.thread ? <motion.button className="btn-pri" whileTap={{ scale: 0.97 }} transition={toMotion(M.hover.press)} onClick={(e) => { e.stopPropagation(); window.dispatchEvent(new CustomEvent("north:topic", { detail: m.thread })); }}>Continue in North</motion.button>
