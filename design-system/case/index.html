@@ -16,7 +16,7 @@ html.kb :focus-visible { outline: 1.5px solid var(--navy); outline-offset: 2px; 
   --glide: cubic-bezier(.32,.72,0,1); --settle: cubic-bezier(.22,1,.36,1); }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 13px/20px var(--f); -webkit-font-smoothing: antialiased; }
+body { margin: 0; background: linear-gradient(180deg, #ebf0f5 0, #fefbf9 640px) #fefbf9; /* North's own frame (shell.html body) */ color: var(--ink); font: 400 13px/20px var(--f); -webkit-font-smoothing: antialiased; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
 /* one workspace: the parts, the thing itself, how it moves */
@@ -215,7 +215,7 @@ pre.spec-out .s { color: var(--teal); }
 }
 @media (prefers-reduced-motion: reduce) { .plane, .aud button::after { transition: none; } }
 /* Rules: the list, the way North lists meetings */
-.rdoc { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: 236px minmax(0, 1fr); background: var(--paper); }
+.rdoc { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: 236px minmax(0, 1fr); background: transparent; }
 .rdoc[hidden] { display: none; }
 .rl-list { overflow: auto; padding: 24px 12px 32px 16px; border-right: 1px solid var(--line); }
 .rl-list h4 { margin: 14px 0 2px 10px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9aa3ab; }
@@ -226,8 +226,8 @@ pre.spec-out .s { color: var(--teal); }
 .rl-view { overflow: auto; transition: opacity .3s var(--settle), transform .4s var(--settle); }
 .rl-in { max-width: 720px; padding: 24px 40px 48px; transition: opacity .35s var(--glide); }
 /* the band: edge to edge under the bar, a fixed height so nothing below it moves from rule to rule */
-.rl-fig { position: relative; margin: 0; height: 460px; display: grid; place-items: center; padding: 40px 48px 76px; background: #f1efec; border-bottom: 1px solid var(--line); overflow: hidden; }
-.rl-yes, .rl-nope { grid-area: 1 / 1; display: flex; align-items: flex-end; justify-content: center; gap: 48px; transition: opacity .45s var(--glide); }
+.rl-fig { position: relative; margin: 0; height: 460px; display: grid; place-items: center; padding: 40px 48px 76px; background: linear-gradient(180deg, rgba(207,220,227,.53), rgba(217,224,230,.65)); /* the top bar's cool glass */ border-bottom: 1px solid var(--line); overflow: hidden; }
+.rl-yes, .rl-nope { grid-area: 1 / 1; display: flex; align-items: flex-start; justify-content: center; gap: 48px; transition: opacity .45s var(--glide); }
 .rl-nope { opacity: 0; }
 .rl-fig.is-no .rl-nope { opacity: 1; } .rl-fig.is-no .rl-pair { opacity: 0; }
 .rl-one { position: relative; display: grid; justify-items: start; gap: 8px; }
@@ -773,17 +773,33 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (!PART[id] && !RULE[id] && id !== "overview") id = "overview";
     if (id === cur) return; cur = id;
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
-    ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; k = 1; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview" || !!RULE[id]; /* the rules carry their own list; Overview is in the rail */ $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
+    stopLive(); ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; k = 1; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview" || !!RULE[id]; /* the rules carry their own list; Overview is in the rail */ $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = id === "overview" && !loaded ? 1 : 0;
     ruleDoc.hidden = !RULE[id];
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
     else if (id === "overview") { ifr.style.opacity = 1; ctl.hidden = true; glideCam(fit(FULL, 24)); setTimeout(placeSpots, 760); }
+    else if (PART[id] && LIVE[id]) liveOnly(id);
     else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false;
       if (scene.live && id !== "dashboard") { ifr.style.opacity = 1; scene.spec.style.visibility = "hidden"; glideCam(fit(restRect()));
         setTimeout(() => { if (!scene || scene.id !== id) return; if (id === "metric-tile") hideGrid(true); scene.spec.style.visibility = ""; t = -0.5; ifr.style.transition = "opacity .5s"; ifr.style.opacity = 0; }, 720); }
       else { ifr.style.opacity = 0; setCam(fit(restRect())); t = -PRE; } }
     drawSide();
   }
+  // ---------- a part shown as the product itself: the real prototype, opened where the part lives, and the part played on it in a loop
+  // (Topics: the chat's edge pushes out on hover). No layers to take apart: what you see is North running
+  let LV = null;
+  const LIVE = {
+    topics: { open: (d) => [...d.querySelectorAll("*")].find((e) => e.children.length === 0 && e.textContent.trim() === "Outbound behind pace")?.click(), el: ".ch-index",
+      frame: (r) => ({ x: r.x - 20, y: r.y + r.height / 2 - 250, w: 640, h: 500 }), /* the chat's edge and the thread beside it */
+      on: (e, d, yes) => e.dispatchEvent(new PointerEvent(yes ? "pointerover" : "pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: yes ? null : d.body })), every: 1.8 } };
+  function stopLive() { if (!LV) return; clearInterval(LV.iv); LV = null; ifr.style.clipPath = ""; ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = false)); ifr.onload = null; ifr.style.opacity = 0; ifr.src = "north.html#dashboard"; }
+  function liveOnly(id) { const L = LIVE[id], me = (LV = { iv: 0 }); spots.textContent = ""; ctl.hidden = false; ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = true));
+    ifr.style.opacity = 0; $("wait").style.opacity = 1; ifr.onload = () => setTimeout(() => { if (LV !== me) return; const d = ifr.contentDocument; L.open(d);
+      setTimeout(() => { if (LV !== me) return; const e = d.querySelector(L.el); if (!e) return; const F = L.frame(e.getBoundingClientRect()); ifr.style.clipPath = `inset(${F.y}px ${1440 - F.x - F.w}px ${900 - F.y - F.h}px ${F.x}px round 12px)`; /* only the part's own patch of the product shows */ glideCam(fit(F, 64, 1));
+        ifr.style.transition = "opacity .5s"; ifr.style.opacity = 1; $("wait").style.opacity = 0; placeCapAt(F);
+        let up = false; const tick = () => { if (paused) return; up = !up; L.on(e, d, up); }; setTimeout(tick, 500); me.iv = setInterval(tick, L.every * 1000); }, 2400); }, 4500);
+    ifr.src = "north.html?live=" + Date.now(); }
+  const placeCapAt = (r) => { const c = $("cap"), f = fit(r, 64, 1); c.style.left = Math.max(24, f.x + r.x * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, r.w * f.s)) + "px"; };
   addEventListener("hashchange", () => go(location.hash.slice(1)));
 
   // ---------- Rules: a list down the side the way North lists meetings (groups in small caps, rows that select in place), and
@@ -816,9 +832,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   let RJ = null; fetch("img/rules/rules.json").then((x) => x.json()).then((j) => { RJ = j; if (!ruleDoc.hidden) showOne(); }).catch(() => (RJ = {}));
   const rImg = (k, no) => `img/rules/${k.replace(/[^a-z0-9]+/gi, "-")}${no ? "-no" : ""}.png`;
   // the veil: the whole picture less a rounded hole for each part the rule is about (a line mark stays a line)
-  const veil = (m) => { const ks = (m.marks || []).filter((k) => k.kind !== "line"), ls = (m.marks || []).filter((k) => k.kind === "line"), pct = (a, b) => (a / b * 100).toFixed(3) + "%";
+  const veil = (m, src) => { const ks = (m.marks || []).filter((k) => k.kind !== "line"), ls = (m.marks || []).filter((k) => k.kind === "line"), pct = (a, b) => (a / b * 100).toFixed(3) + "%";
     const hole = ({ x, y, w, h, kind }) => { const r = kind === "band" ? 0 : Math.min(6, w / 2, h / 2); return `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`; };
-    return (ks.length ? `<svg class="rl-dim" viewBox="0 0 ${m.w} ${m.h}" preserveAspectRatio="none"><path fill-rule="evenodd" d="M0 0H${m.w}V${m.h}H0Z${ks.map(hole).join("")}"/></svg>` : "")
+    return (ks.length ? `<svg class="rl-dim" viewBox="0 0 ${m.w} ${m.h}" preserveAspectRatio="none"${src ? ` style="-webkit-mask:url(${src}) 0 0/100% 100%;mask:url(${src}) 0 0/100% 100%"` : ""}><path fill-rule="evenodd" d="M0 0H${m.w}V${m.h}H0Z${ks.map(hole).join("")}"/></svg>` : "")
       + ls.map((k) => `<i class="rl-mk line" style="left:${pct(k.x + k.w / 2 - 0.5, m.w)};top:${pct(k.y, m.h)};width:1px;height:${pct(k.h, m.h)}"></i>`).join(""); };
   // one band across the top of the view, edge to edge under the bar, always the same height, so the rule below never moves. Each
   // picture is fitted into it (never past 2x, they're captured at 2x) and says which device it is; a pair sits side by side
@@ -826,12 +842,12 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const pic = (src, w, h, extra = "", cls = "y") => `<div class="rl-pic" data-w="${w}" data-h="${h}"><img class="${cls}" src="${src}" alt="">${extra}</div>`;
     const dev = (d) => d === "phone" ? "Phone" : "Desktop";
     let body = "";
-    if (m && m.parts) body = `<div class="rl-yes rl-pair">${m.parts.map((x, i) => `<div class="rl-one">${pic(rImg(r.key).replace(".png", `-${i}.png`), x.w, x.h)}<span class="rl-dev">${dev(x.device)}</span></div>`).join("")}</div>`
-      + (m.no ? `<div class="rl-nope"><div class="rl-one">${pic(rImg(r.key, 1), m.no.w, m.no.h, "", "n")}<span class="rl-dev">Desktop</span></div></div>` : "");
-    else if (m) body = `<div class="rl-yes"><div class="rl-one">${pic(rImg(r.key), m.w, m.h, (m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : "") + veil(m))}<span class="rl-dev">${dev(m.device)}</span></div></div>`;
+    if (m && m.parts) body = `<div class="rl-yes rl-pair">${m.parts.map((x, i) => `<div class="rl-one"><span class="rl-dev">${dev(x.device)}</span>${pic(rImg(r.key).replace(".png", `-${i}.png`), x.w, x.h)}</div>`).join("")}</div>`
+      + (m.no ? `<div class="rl-nope"><div class="rl-one"><span class="rl-dev">Desktop</span>${pic(rImg(r.key, 1), m.no.w, m.no.h, "", "n")}</div></div>` : "");
+    else if (m) body = `<div class="rl-yes"><div class="rl-one"><span class="rl-dev">${dev(m.device)}</span>${pic(rImg(r.key), m.w, m.h, (m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : "") + veil(m, rImg(r.key)))}</div></div>`;
     const sw = m && m.no ? `<div class="rl-sw"><i class="pill"></i><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : "";
     v.innerHTML = `<figure class="rl-fig${rNo ? " is-no" : ""}">${body}${sw}</figure><div class="rl-in"><h3>${esc(r.title)}</h3><p>${md(r.text.charAt(0).toUpperCase() + r.text.slice(1))}</p></div>`;
-    const fig = v.querySelector(".rl-fig"), size = () => { const W = fig.clientWidth - 96, H = fig.clientHeight - 40 - 76; // room above the toggle and the device names
+    const fig = v.querySelector(".rl-fig"), size = () => { const W = fig.clientWidth - 96, H = fig.clientHeight - 40 - 76 - 22; // room above the toggle and the device names
       fig.querySelectorAll(".rl-yes, .rl-nope").forEach((g) => { const ps = [...g.querySelectorAll(".rl-pic")], ws = ps.map((e) => +e.dataset.w), hs = ps.map((e) => +e.dataset.h), gap = 48 * (ps.length - 1);
         let s = ps.map((e, i) => H / hs[i]); const tw = s.reduce((a, x, i) => a + x * ws[i], 0) + gap; if (tw > W) s = s.map((x) => x * (W - gap) / (tw - gap)); s = s.map((x) => Math.min(x, 2));
         ps.forEach((e, i) => { e.style.width = Math.round(ws[i] * s[i]) + "px"; e.style.height = Math.round(hs[i] * s[i]) + "px"; }); }); };
