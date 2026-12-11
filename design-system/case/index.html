@@ -368,6 +368,11 @@ pre.spec-out .s { color: var(--teal); }
 .sx-t { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 28px 30px; }
 .sx-t::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(130% 110% at 0% 100%, var(--paper) 34%, rgba(254,251,249,.86) 52%, rgba(254,251,249,0) 78%); }
 .sx-t h1, .sx-t p { position: relative; z-index: 2; pointer-events: none; }
+.sx > .sx-in { animation: sxIn .78s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0ms); }
+@keyframes sxIn { from { opacity: 0; transform: translateY(22px) scale(.965); } to { opacity: 1; transform: none; } }
+.sx-t h1.sx-say { background: linear-gradient(100deg, #093555 0%, #093555 38%, #4a86b2 46%, #8db7d8 50%, #4a86b2 54%, #093555 62%, #093555 100%) 100% 0 / 300% 100% no-repeat; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; animation: sxSay 1.6s cubic-bezier(.32,.72,0,1) .25s both; }
+@keyframes sxSay { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+@media (prefers-reduced-motion: reduce) { .sx > .sx-in, .sx-t h1.sx-say { animation: none; } }
 .sx-t h1 { margin: 0; font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -.02em; color: var(--navy); text-wrap: balance; }
 .sx-t p { margin: 0; max-width: 320px; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
 .sk { cursor: pointer; }
@@ -714,8 +719,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // the rail is short: Overview and four sections. A section opens in place (North's own Teams row), one at a time, and opens by itself
   // to wherever you are; Components opens to its groups, and a group to its components
   const CHEV = `<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`;
-  const GNAME = { "Chat, put together": "Chat screens", "Pages, put together": "Page sections" }; /* one line in the rail */
-  const groupsOf = () => { const g = {}; KIT.comps.filter((c) => c.group !== "Overview").forEach((c) => { const pt = DATA.parts.find((x) => x.kit === c.id); (g[c.group] = g[c.group] || []).push({ id: pt ? pt.id : "c-" + c.id, name: pt ? pt.name : human(c.id) }); }); /* a component with its move and live spec is one page */ return Object.entries(g).map(([name, kids]) => ({ name: GNAME[name] || name, kids })); };
+  const GNAME = { "Chat, put together": "Chat", "Pages, put together": "Page sections" }; const SEC_SKIP = new Set(["ChatHome", "Thread"]); /* screens made of the chat's parts */ /* one line in the rail */
+  const groupsOf = () => { const g = {}; KIT.comps.filter((c) => c.group !== "Overview" && !SEC_SKIP.has(c.id)).forEach((c) => { const pt = DATA.parts.find((x) => x.kit === c.id), gn = GNAME[c.group] || c.group; (g[gn] = g[gn] || []).push({ id: pt ? pt.id : "c-" + c.id, name: pt ? pt.name : human(c.id) }); }); /* a component with its move and live spec is one page */ return Object.entries(g).map(([name, kids]) => ({ name, kids })); };
   const TREE = [{ id: "overview", name: "Overview" },
     { name: "Foundations", kids: [...KDOC.filter(([d]) => d !== "new").map(([d, n]) => ({ id: "f-" + d, name: n })), ...((DATA.rules || []).length ? [{ id: "rules", name: "Rules" }] : []), { id: "f-new", name: "Make a component" }] },
     { name: "Moves", kids: (DATA.moves || []).map((m) => ({ id: "move-" + m.id, name: m.name })) },
@@ -1021,9 +1026,6 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       + tile("bn-live", 2, 1, "c-DailyTicks", "", `<iframe data-src="kit/components/DailyTicks/preview.html" scrolling="no" tabindex="-1" title="Daily ticks"></iframe>`)
       + tile("bn-kk", 1, 1, "", "", `<div class="key">K</div>`)
       + `</div>`
-      // chat, then cards: the product's own, one to a box, each at a size it reads, with room around it
-      + `<div class="bns">` + [["Answer", 2, 2], ["ChatBar", 2, 1], ["DraftCard", 2, 1]].map(([id, c, r]) => `<div class="bk bn-go" data-go="c-${id}" data-kit="${id}" style="--c:${c};--r:${r}"><iframe scrolling="no" tabindex="-1" title="${esc(human(id))}"></iframe></div>`).join("") + `</div>`
-      + `<div class="bns">` + [["GoalTiles", 2, 1], ["RoutineCard", 2, 1], ["FileTiles", 2, 1], ["Deck", 2, 1]].map(([id, c, r]) => `<div class="bk bn-go" data-go="c-${id}" data-kit="${id}" style="--c:${c};--r:${r}"><iframe scrolling="no" tabindex="-1" title="${esc(human(id))}"></iframe></div>`).join("") + `</div>`
       // the crew, each with their team of sub-agents, standing where they stand in their team photo
       + `<div class="bns">` + [["riley", 2, 1], ["orin", 1, 1], ["fia", 1, 1], ["calvin", 1, 1], ["marco", 1, 1], ["penny", 1, 1], ["dean", 1, 1]].map(([k, c, r]) => `<div class="btm" data-team="${k}" style="--c:${c};--r:${r}"></div>`).join("") + `</div>`
       + `</div>`;
@@ -1165,15 +1167,26 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const SEC_SAYS = { Actions: "The moves you make: one navy call, the rest outlined, or in words inside a row.", Surfaces: "Where things sit: paper on its well, the sidebar, a toast, and the phone's own frame.",
     Voice: "How North speaks on a page: the read under a title, and headings that count what they head.", Lists: "Rows you read and act on, and ticks you can read at a glance.",
     Cards: "One thing to a card, one move, opened where it is.", Data: "The numbers that matter, and every team at a glance.", Charts: "Every chart is the product's own, and answers the pointer.",
-    Chat: "One bar, answers with their charts, and drafts that come from you.", "Chat screens": "The chat, whole: home, conversations, threads, and handing off to Google Chat.", "Page sections": "What pages are built from: what needs you, your day, the month so far, a deal from their side." };
+    Chat: "One bar, answers with their charts, drafts that come from you, and the conversations they live in.", "Chat screens": "The chat, whole: home, conversations, threads, and handing off to Google Chat.", "Page sections": "What pages are built from: what needs you, your day, the month so far, a deal from their side." };
   // sizes, set so each section's parts fill its grid and its patterns (its name's square included) are about a quarter of it
   const SPAN = { AnswerActions: [4, 1], Button: [2, 1], Tooltip: [1, 1], SectionHeading: [2, 1], NorthRead: [4, 1],
     Toast: [1, 1], Card: [1, 1], Sidebar: [1, 2], Menu: [1, 2], Sheet: [1, 2], TopBar: [1, 1],
-    Checkbox: [2, 1], ListRow: [4, 1], WorkList: [4, 1], FileTiles: [4, 1], Deck: [2, 1], Heatmap: [2, 2],
-    Answer: [2, 2], ChatBar: [4, 1], ChatHome: [2, 2], ConversationList: [1, 2], GoogleChat: [1, 2], Thread: [2, 2], Calendar: [2, 2] };
+    Checkbox: [2, 1], ListRow: [4, 1], TickRows: [4, 1], WorkList: [4, 1], FileTiles: [4, 1], Deck: [2, 1], Heatmap: [2, 2],
+    Answer: [2, 2], ChatBar: [4, 1], ConversationList: [2, 2], GoogleChat: [2, 2], Calendar: [2, 2] };
   const kitOf = (k) => KIT.comps.find((x) => "c-" + x.id === k.id || (DATA.parts.find((pp) => pp.id === k.id) || {}).kit === x.id);
-  const kitFit = (c, W, H, ox = 0, oy = 0) => { const fr = c.querySelector("iframe"), u = c._u; if (!u) return; const sc = Math.min(1, (W - 64) / u.w, (H - 64) / u.h);
-    fr.style.transform = `scale(${sc})`; fr.style.left = ox + W / 2 - (u.x + u.w / 2) * sc + "px"; fr.style.top = oy + H / 2 - (u.y + u.h / 2) * sc + "px"; };
+  // the camera on a box. Closed, a part fills its box: a small one grows (up to 1.8×, it's live and stays sharp), a big screen is
+  // cropped to where it starts at near its real size instead of shrunk to a thumbnail. Open, the whole of it at real size at most
+  const ZMAX = 1.8;
+  const kitTf = (c, W, H, open) => { const u = c._u; if (!u) return null; const m = open ? 64 : 44, fit = Math.min((W - m) / u.w, (H - m) / u.h);
+    if (open || fit >= 0.7) { const sc = open ? Math.min(1, fit) : Math.min(ZMAX, fit); return { sc, x: W / 2 - (u.x + u.w / 2) * sc, y: H / 2 - (u.y + u.h / 2) * sc }; }
+    // a row keeps both its ends (its move lives at the right): a wide part is fit across and cropped only from the top down
+    const wf = (W - 40) / u.w, sc = wf >= 0.5 ? Math.min(1, wf) : Math.max(fit, 0.78), vw = (W - 40) / sc, vh = (H - 40) / sc, cam = c._cam, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    const fx = u.w <= vw ? u.x + u.w / 2 : cl(cam ? cam.x : u.x + vw / 2, u.x + vw / 2, u.x + u.w - vw / 2), fy = u.h <= vh ? u.y + u.h / 2 : cl(cam ? cam.y : u.y + vh / 2, u.y + vh / 2, u.y + u.h - vh / 2); c._crop = u.w > vw || u.h > vh;
+    return { sc, x: W / 2 - fx * sc, y: H / 2 - fy * sc }; };
+  const kitSet = (c, tf) => { if (!tf) return; const fr = c.querySelector("iframe"); fr.style.transform = `scale(${tf.sc})`; fr.style.left = tf.x + "px"; fr.style.top = tf.y + "px"; c._tf = tf; };
+  const kitFit = (c, W, H, ox = 0, oy = 0, open = false) => kitSet(c, kitTf(c, W, H, open));
+  const tfMix = (a, b, e) => (!a ? b : !b ? a : { sc: a.sc + (b.sc - a.sc) * e, x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e });
+  const easeE = (p) => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 4);
   // what a box frames: its first version; open, every version it has (each capture's lead), the first still where it was
   const kitUnion = (blks) => { const BW = Math.max(blks[0].getBoundingClientRect().width, blks[0].ownerDocument.body.getBoundingClientRect().width - 48) || 1152; /* a page-wide fill is the page, not the part */ let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     const add = (R, cl) => { const l = Math.max(R.left, cl.l), t = Math.max(R.top, cl.t), r = Math.min(R.right, cl.r), b = Math.min(R.bottom, cl.b); if (r - l < 2 || b - t < 2) return; x0 = Math.min(x0, l); y0 = Math.min(y0, t); x1 = Math.max(x1, r); y1 = Math.max(y1, b); };
@@ -1347,7 +1360,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (viz) { const R = viz.getBoundingClientRect(); return (c._plan = { kind: "sweep", x0: R.left + R.width * 0.04, x1: R.left + R.width * 0.96, y: R.top + R.height * 0.62 }); }
     const first = d.querySelector(".ds-blk"), sts = first && first.dataset.v != null ? [...d.querySelectorAll(".ds-blk")].filter((b) => b !== first && b.dataset.v === first.dataset.v && !b.classList.contains("is-lead") && !b.classList.contains("is-phone")).slice(0, 2) : [];
     if (sts.length) return (c._plan = { kind: "states", first, sts });
-    const blk = first || d.body, inU = (x, y) => x > u.x && x < u.x + u.w && y > u.y && y < u.y + u.h;
+    const tf = c._tf, vx0 = tf ? -tf.x / tf.sc : -1e9, vy0 = tf ? -tf.y / tf.sc : -1e9, vx1 = tf ? (c.clientWidth - tf.x) / tf.sc : 1e9, vy1 = tf ? (c.clientHeight - tf.y) / tf.sc : 1e9;
+    const blk = first || d.body, inU = (x, y) => x > Math.max(u.x, vx0) && x < Math.min(u.x + u.w, vx1) && y > Math.max(u.y, vy0) && y < Math.min(u.y + u.h, vy1);
     let pts = [...blk.querySelectorAll("*")].filter((e) => { const cs = getComputedStyle(e); if (cs.cursor !== "pointer" || cs.visibility === "hidden") return false; const pa = e.parentElement; if (pa && getComputedStyle(pa).cursor === "pointer") return false; const R = e.getBoundingClientRect(); return R.width >= 12 && R.height >= 10; })
       .map((e) => { const R = e.getBoundingClientRect(); return { x: R.left + (R.width < 140 ? R.width / 2 : Math.min(R.width * 0.3 + 20, R.width / 2)), y: R.top + R.height / 2 }; }).filter((q) => inU(q.x, q.y)).sort((a, b) => a.y - b.y || a.x - b.x);
     if (pts.length > 5) pts = [0, 0.25, 0.5, 0.75, 1].map((f) => pts[Math.round(f * (pts.length - 1))]);
@@ -1373,7 +1387,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         if (!pl) return; let x, y;
         if (pl.kind === "sweep") { const q = Math.min(1, local / 10), e = q < 0.5 ? 2 * q * q : 1 - 2 * (1 - q) * (1 - q); x = pl.x0 + (pl.x1 - pl.x0) * e; y = pl.y; }
         else { const n = pl.pts.length, sl = 12 / n, i = Math.min(n - 1, Math.floor(local / sl)), f = Math.min(1, (local - i * sl) / (sl * 0.35)), e = f * f * (3 - 2 * f), a = pl.pts[Math.max(0, i - 1)], b = pl.pts[i]; x = a.x + (b.x - a.x) * e; y = a.y + (b.y - a.y) * e; }
-        fireAt(c, x, y); });
+        fireAt(c, x, y);
+        if (c._crop) { const k2 = 0.06, cm = c._cam || { x, y }; c._cam = { x: cm.x + (x - cm.x) * k2, y: cm.y + (y - cm.y) * k2 }; kitFit(c, c.clientWidth, c.clientHeight); } });
       perfRAF = requestAnimationFrame(frame); };
     perfRAF = requestAnimationFrame(frame); }
   // your pointer on a closed box, carried into it
@@ -1382,17 +1397,20 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (!sk || !sk._u0) return; const pl = planOf(sk); if (pl && pl.kind === "states") { sk._user = {}; showState(sk, 0); return; } const fr = sk.querySelector("iframe"), R = sk.getBoundingClientRect(), m = /scale\(([\d.]+)\)/.exec(fr.style.transform), sc = m ? +m[1] : 1;
     sk._user = { x: (e.clientX - R.left - (parseFloat(fr.style.left) || 0)) / sc, y: (e.clientY - R.top - (parseFloat(fr.style.top) || 0)) / sc }; fireAt(sk, sk._user.x, sk._user.y); });
   secDoc.addEventListener("pointerleave", () => secDoc.querySelectorAll(".sk").forEach((c) => { if (c._user) { c._user = null; leaveAll(c); showState(c, -1); } }));
+  const sxArrive = (grid) => { const els = [...grid.children].map((e) => { const cs = e.style.gridRow.split(" ")[0], cc = e.style.gridColumn.split(" ")[0]; return { e, r: +cs || 0, c: +cc || 0 }; }).sort((a, b) => a.r - b.r || a.c - b.c);
+    els.forEach(({ e }, i) => { e.style.setProperty("--d", 70 + i * 65 + "ms"); e.classList.add("sx-in"); e.addEventListener("animationend", () => e.classList.remove("sx-in"), { once: true }); });
+    const h = grid.querySelector(".sx-t h1"); if (h) { h.classList.add("sx-say"); h.addEventListener("animationend", () => h.classList.remove("sx-say"), { once: true }); } };
   function showSection(id) { const g = SECS[id]; secDoc.scrollTop = 0; secDoc.classList.remove("is-locked"); sxOpenEl = null;
     const kids = g.kids.map((k) => ({ k, c: kitOf(k) })).filter((x) => x.c);
     const tiles = kids.map(({ k, c }) => { const [cc, rr] = SPAN[c.id] || [2, 1]; return `<div class="sk" data-id="c-${esc(c.id)}" data-part="${PART[k.id] ? esc(k.id) : ""}" data-kit="${esc(c.id)}" style="--c:${cc};--r:${rr}"><iframe scrolling="no" tabindex="-1" title="${esc(human(c.id))}"></iframe><b>${esc(k.name)}</b></div>`; });
     tiles.splice(Math.min(2, tiles.length), 0, `<div class="sx-t sx-p" data-seed="0" style="--c:2;--r:1"><canvas></canvas><h1>${esc(g.name)}</h1><p>${esc(SEC_SAYS[g.name] || "")}</p></div>`); /* the section's name sits in the grid, not over it */
-    secDoc.innerHTML = `<div class="sx">${tiles.join("")}</div>`; sxPack(secDoc.querySelector(".sx")); patStart(g.name); perfStart();
+    secDoc.innerHTML = `<div class="sx">${tiles.join("")}</div>`; sxPack(secDoc.querySelector(".sx")); patStart(g.name); perfStart(); sxArrive(secDoc.querySelector(".sx"));
     sxIO && sxIO.disconnect(); sxIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; sxIO.unobserve(e.target); kitLoad(e.target); }), { root: secDoc, rootMargin: "300px" });
     secDoc.querySelectorAll(".sk").forEach((c) => { sxIO.observe(c); c.addEventListener("click", (e) => { if (c.classList.contains("is-open") || e.target.closest(".sk-n, .sk-x")) return; nav(c.dataset.id); }); });
     if (SEC_OPEN && SEC_OF[SEC_OPEN] === id) { const o = SEC_OPEN; SEC_OPEN = null; setTimeout(() => sxOpen(o), 60); } }
   // the open box: the grid's visible area, beside its notes
   const sxBox = () => ({ x: 0, y: secDoc.scrollTop, w: secDoc.clientWidth, h: secDoc.clientHeight });
-  const sxRefit = (c) => { const W = c.clientWidth - (c.classList.contains("is-open") && !c._closing ? 380 : 0); kitFit(c, W, c.clientHeight); };
+  const sxRefit = (c) => { const open = c.classList.contains("is-open") && !c._closing; kitFit(c, c.clientWidth - (open ? 380 : 0), c.clientHeight, 0, 0, open); };
   function sxOpen(cid) { const c = secDoc.querySelector(`.sk[data-id="${CSS.escape(cid)}"]`); if (!c || c === sxOpenEl) return; if (sxOpenEl) sxClose(true);
     if (!c.querySelector("iframe").getAttribute("src")) kitLoad(c);
     c.scrollIntoView({ block: "nearest" }); const grid = c.parentElement, r0 = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }, ph = document.createElement("div"); ph.className = "sk-ph"; ph.style.cssText = c.style.cssText; grid.insertBefore(ph, c); c._ph = ph; c._r0 = r0;
@@ -1404,7 +1422,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
     const E = "cubic-bezier(.32,.72,0,1)", D = 620, t0 = performance.now(); /* open.expand */
     c.animate([{ left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }], { duration: D, easing: E, fill: "forwards" });
-    const follow = (t) => { if (c._ut) return; sxRefit(c); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); }; c._ut = 0; requestAnimationFrame(follow); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; kitVersions(c, true); }, D - 60);
+    const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, kitTf(c, c.clientWidth - 380, c.clientHeight, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); }; c._ut = 0; requestAnimationFrame(follow); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; kitVersions(c, true); }, D - 60);
     [n, x].forEach((e, i) => e.animate([{ opacity: 0, transform: "translateX(12px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 260 + i * 60, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" })); }
   function sxClose(now) { const c = sxOpenEl; if (!c) return; sxOpenEl = null; const r0 = c._r0, b = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight };
     const done = () => { c.getAnimations().forEach((a) => a.cancel()); c.classList.remove("is-open"); c._ut = 0; c._xo = c._opened = c._closing = false; c._u = c._u0 || c._u; { const fr = c.querySelector("iframe"), d = fr.contentDocument; d && d.body && d.body.classList.remove("x-open"); fr.style.height = ""; } ["left", "top", "width", "height"].forEach((k) => (c.style[k] = "")); if (c._ga) [c.style.gridColumn, c.style.gridRow] = c._ga; c.querySelectorAll(".sk-n, .sk-x").forEach((e) => e.remove()); c._ph && c._ph.remove(); secDoc.classList.remove("is-locked"); kitFit(c, c.clientWidth, c.clientHeight);
@@ -1413,7 +1431,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     c.querySelectorAll(".sk-n, .sk-x").forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }));
     const E = "cubic-bezier(.32,.72,0,1)", D = 460, t0 = performance.now();
     const a = c.animate([{ left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }], { duration: D, easing: E, fill: "forwards" });
-    c._closing = true; const vs = c._xo && kitVersions(c, false); const follow = (t) => { if (!vs) kitFit(c, c.clientWidth, c.clientHeight); if (t - t0 < D + 20) requestAnimationFrame(follow); }; requestAnimationFrame(follow); a.onfinish = done; }
+    c._closing = true; c._ut = 0; const tfA = c._tf; c._u = c._u0 || c._u; const follow = (t) => { kitSet(c, tfMix(tfA, kitTf(c, r0.w, r0.h, false), easeE((t - t0) / D))); if (t - t0 < D + 20) requestAnimationFrame(follow); }; requestAnimationFrame(follow); a.onfinish = done; }
   addEventListener("keydown", (e) => { if (e.key === "Escape" && sxOpenEl && !secDoc.hidden) { e.stopImmediatePropagation(); sxClose(); } }, true);
   addEventListener("resize", () => { if (sxOpenEl) { const b = sxBox(); sxOpenEl.getAnimations().forEach((a) => a.cancel()); Object.assign(sxOpenEl.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(sxOpenEl); } if (!secDoc.hidden) secDoc.querySelectorAll(".sk:not(.is-open)").forEach((c) => kitFit(c, c.clientWidth, c.clientHeight)); });
   const NEWC = { grow: "New information goes into the part that already carries that kind of thing. A new component only when nothing in the system can hold it.",
