@@ -1,0 +1,14 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>North component</title>
+<!-- one of North's own components, rendered alone from the design system's bundle (the same code the product runs), for the system page to show and drive -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="components/tokens.css">
+<link rel="stylesheet" href="components/bundle.css">
+<style>html,body{margin:0;height:auto;min-height:0;overflow:hidden;background:transparent!important;background-image:none!important}body::before,body::after{display:none!important}#c{position:absolute;left:40px;top:40px}</style>
+<script src="components/bundle.js"></script>
+</head>
+<body><div id="c"></div><script>window.North.mount(document.getElementById("c"), decodeURIComponent(location.hash.slice(1)));</script></body>
+</html>

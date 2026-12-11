@@ -1786,7 +1786,7 @@ const ctxText = (c) => (c.k === "text" ? `“${c.t}”` : c.t);
 
 // the topics rail: one line per subject down the chat's left edge. Hover and it opens into the list;
 // pick one and the thread scrolls to it, and your next question carries on from there.
-function TopicsRail({ topics, active, onPick, M, open, setOpen, peek }) {
+export function TopicsRail({ topics, active, onPick, M, open, setOpen, peek }) {
   const t = useRef(null), [up, setUp] = useState(false); // stays raised until the panel has fully gone back into the line
   const cur = topics.some((x) => x.title === active) ? active : topics[topics.length - 1]?.title; // never none: the newest, if the scroll hasn't said
   // the joints: where the divider turns into the panel's top and bottom lines, a 14px curve drawn as a vector stroke at exactly the

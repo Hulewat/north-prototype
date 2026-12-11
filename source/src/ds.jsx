@@ -7,7 +7,7 @@ import { C, SERIES } from "./lib.js";
 import { MotionCtx, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 import { MCTX } from "./mmotion.js";
 import { GeoCtx, geo, MonthlyBars, Bars, MonthlyLine, PaceLine, Segments, ByKind } from "./open-charts.jsx";
-import { ChatVisual, TickRows } from "./chat.jsx";
+import { ChatVisual, TickRows, TopicsRail } from "./chat.jsx";
 import { ScoreRing } from "./health.jsx";
 
 const GRAIN = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grain" x="-25%" y="-25%" width="150%" height="150%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="t"/><feColorMatrix in="t" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g0"/><feComponentTransfer in="g0" result="g"><feFuncR type="linear" slope="0.5" intercept="0.05"/><feFuncG type="linear" slope="0.5" intercept="0.05"/><feFuncB type="linear" slope="0.5" intercept="0.05"/></feComponentTransfer><feBlend in="g" in2="SourceGraphic" mode="soft-light" result="b"/><feComposite in="b" in2="SourceGraphic" operator="in"/></filter></svg>`;
@@ -89,7 +89,16 @@ function Preview({ type }) {
 const CSS = `.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
 function boot() { if (ready) return; ready = true; document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
+// single components, as the product draws them, for the system page to show and drive on their own (no page around them)
+function TopicsDemo() { // the chat's edge with its topics: hover the ticks and it pushes out (the real TopicsRail and PushShape)
+  const [open, setOpen] = useState(false), topics = [{ title: "Outbound behind pace" }, { title: "Where Sales is behind" }, { title: "Path to $40M" }];
+  return <div className="dsc-edge"><TopicsRail topics={topics} active="Where Sales is behind" onPick={() => {}} M={{ chat: { obPeekMs: 3000 } }} open={open} setOpen={setOpen} /></div>;
+}
+const COMPONENTS = { Topics: TopicsDemo };
+const CSS_C = `.dsc-edge{position:relative;width:560px;height:340px;border-left:1px solid #d3d3d3;--tp-line:#d3d3d3;--tp-w:1px;--tp-x:.5px}@media (min-resolution:2dppx){.dsc-edge{--tp-w:.5px;--tp-x:.75px;border-left-width:.5px}}.dsc-edge .ch-index{top:0;bottom:0}`;
 window.North = {
   types: Object.keys(TYPES),
+  components: Object.keys(COMPONENTS),
+  mount(el, name) { boot(); const s = document.createElement("style"); s.textContent = CSS_C; document.head.appendChild(s); const C2 = COMPONENTS[name]; createRoot(el).render(<MotionCtx.Provider value={MCTX}>{C2 ? <C2 /> : null}</MotionCtx.Provider>); },
   preview(el, type) { boot(); createRoot(el).render(<Preview type={type} />); },
 };

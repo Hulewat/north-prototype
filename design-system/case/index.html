@@ -817,16 +817,16 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // (Topics: the chat's edge pushes out on hover). No layers to take apart: what you see is North running
   let LV = null;
   const LIVE = {
-    topics: { open: (d) => [...d.querySelectorAll("*")].find((e) => e.children.length === 0 && e.textContent.trim() === "Outbound behind pace")?.click(), el: ".ch-index",
-      frame: (r) => ({ x: r.x - 20, y: r.y + r.height / 2 - 250, w: 640, h: 500 }), /* the chat's edge and the thread beside it */
+    topics: { src: "comp.html#Topics", open: () => {}, el: ".ch-index", /* the component itself, from the design system's bundle: no page around it */
+      frame: (r) => ({ x: r.x - 8, y: r.y - 8, w: 420, h: r.height + 16 }),
       on: (e, d, yes) => e.dispatchEvent(new PointerEvent(yes ? "pointerover" : "pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: yes ? null : d.body })), every: 1.8 } };
   function stopLive() { if (!LV) return; clearInterval(LV.iv); LV = null; ifr.style.clipPath = ""; ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = false)); ifr.onload = null; ifr.style.opacity = 0; ifr.src = "north.html#dashboard"; }
   function liveOnly(id) { const L = LIVE[id], me = (LV = { iv: 0 }); spots.textContent = ""; ctl.hidden = false; ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = true));
     ifr.style.opacity = 0; $("wait").style.opacity = 1; ifr.onload = () => setTimeout(() => { if (LV !== me) return; const d = ifr.contentDocument; L.open(d);
-      setTimeout(() => { if (LV !== me) return; const e = d.querySelector(L.el); if (!e) return; const F = L.frame(e.getBoundingClientRect()); ifr.style.clipPath = `inset(${F.y}px ${1440 - F.x - F.w}px ${900 - F.y - F.h}px ${F.x}px round 12px)`; /* only the part's own patch of the product shows */ glideCam(fit(F, 64, 1));
+      setTimeout(() => { if (LV !== me) return; const e = d.querySelector(L.el); if (!e) return; const F = L.frame(e.getBoundingClientRect()); glideCam(fit(F, 64, 1));
         ifr.style.transition = "opacity .5s"; ifr.style.opacity = 1; $("wait").style.opacity = 0; placeCapAt(F);
-        let up = false; const tick = () => { if (paused) return; up = !up; L.on(e, d, up); }; setTimeout(tick, 500); me.iv = setInterval(tick, L.every * 1000); }, 2400); }, 4500);
-    ifr.src = "north.html?live=" + Date.now(); }
+        let up = false; const tick = () => { if (paused) return; up = !up; L.on(e, d, up); }; setTimeout(tick, 500); me.iv = setInterval(tick, L.every * 1000); }, L.src ? 300 : 2400); }, L.src ? 500 : 4500); /* a component alone is ready at once */
+    ifr.src = L.src ? L.src.replace("#", "?" + Date.now() + "#") : "north.html?live=" + Date.now(); }
   const placeCapAt = (r, f0) => { const c = $("cap"), f = f0 || fit(r, 64, 1); c.style.left = Math.max(24, f.x + r.x * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, r.w * f.s)) + "px"; };
   // ---------- a move: North itself, doing it. The real prototype runs each example of the move in turn (a tile, a meeting, a deck, the
   // accounts behind a row), from its own page: open, hold, Esc. The toggle under it picks one; pause holds where it is
