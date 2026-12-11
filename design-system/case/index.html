@@ -48,7 +48,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .rg.is-open > .ri .chev { transform: rotate(90deg); }
 .ri.lv1 { padding-left: 22px; } .ri.lv2 { padding-left: 34px; }
 .ri.rh.lv1 b { font-weight: 400; color: var(--ink); } /* a group inside a section: quieter than the section */
-.stage.no-back .cap { top: 24px; } /* nothing to go back to: the caption takes the top */ /* ".ri span" made it a zero-size inline span: the rail never had its hover */
+.stage { --gx: 48px; --gy: 40px; } /* the stage's gutter: North's content padding (page-wide), never jammed against the rail */
+.stage.no-back .cap { top: var(--gy); } /* nothing to go back to: the caption takes the top */ /* ".ri span" made it a zero-size inline span: the rail never had its hover */
 .ri b, .ri span { position: relative; display: block; font-size: 13px; line-height: 18px; }
 .ri b { font-weight: 500; color: var(--navy); }
 .ri span { color: var(--mute); }
@@ -66,7 +67,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(9,53,85,0); opacity: calc(var(--e, 0) * var(--on, 1)); pointer-events: none; transition: box-shadow .2s, background-color .2s; }
 .plane.is-hot .ol { box-shadow: inset 0 0 0 1.5px var(--coral); }
 /* a part's name and what it does sit on the stage, top left under the way back; the side panel is left to how it moves */
-.cap { position: absolute; z-index: 5; left: 24px; top: 54px; max-width: 620px; pointer-events: none; transition: opacity .35s var(--glide), transform .45s var(--glide); }
+.cap { position: absolute; z-index: 5; left: var(--gx); top: calc(var(--gy) + 32px); max-width: 620px; pointer-events: none; transition: opacity .35s var(--glide), transform .45s var(--glide); }
 .cap[hidden] { display: none; }
 .cap h1 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); }
 .cap p { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
@@ -74,7 +75,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* rules, read by people, need no side panel: the pictures take the room */
 .app.wide { grid-template-columns: 184px minmax(0, 1fr) 0; }
 .app.wide .side { display: none; }
-.back { position: absolute; z-index: 6; left: 20px; top: 16px; display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 4px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--navy); }
+.back { position: absolute; z-index: 6; left: calc(var(--gx) - 8px); top: 20px; display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 4px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--navy); }
 .back[hidden] { display: none; }
 .back:hover { background: rgba(9,53,85,.05); }
 .stage.can-zoom { cursor: grab; }
@@ -173,7 +174,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tm li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 13px; line-height: 18px; color: var(--navy); font-weight: 500; }
 .tm li em { font: 500 11.5px var(--mono); font-style: normal; color: var(--mute); white-space: nowrap; }
 .tm.lk li { position: relative; margin: 0 -8px; padding: 4px 8px; border-radius: 6px; overflow: hidden; cursor: pointer; } .tm.lk li span { position: relative; } /* hover grows from the pointer, like every list */
-.exs { position: absolute; z-index: 6; left: 32px; bottom: auto; } /* the examples, under the move's caption */
+.exs { position: absolute; z-index: 6; left: var(--gx); bottom: auto; } /* the examples, under the move's caption */
 .hrow h5.src { margin: 0; padding: 0; border: 0; }
 .hrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cc { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; margin-right: -8px; border-radius: 6px; font-size: 12.5px; font-weight: 500; color: var(--navy); white-space: nowrap; }
@@ -241,14 +242,16 @@ pre.spec-out .s { color: var(--teal); }
 /* Rules: the list, the way North lists meetings */
 .rdoc { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: 248px minmax(0, 1fr); background: transparent; }
 .rdoc[hidden] { display: none; }
-.rl-list { overflow: auto; padding: 24px 12px 32px 16px; border-right: 1px solid var(--line); }
+.rl-list { overflow: auto; padding: var(--gy) 16px 32px calc(var(--gx) - 10px); border-right: 1px solid var(--line); }
 .rl-list h4 { margin: 14px 0 2px 10px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9aa3ab; }
 .rl-list h4:first-child { margin-top: 0; }
+.rl-h { margin: 0 0 0 10px; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); } /* where every page has its title */
+.rl-p { margin: 4px 0 24px 10px; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
 .rl-i { position: relative; display: block; width: 100%; padding: 3px 10px; border-radius: 6px; text-align: left; overflow: hidden; }
 .rl-i b { position: relative; display: block; font-size: 13px; line-height: 17px; font-weight: 500; color: var(--navy); }
 .rl-i.is-on { background: rgba(9,53,85,.06); }
 .rl-view { overflow: auto; transition: opacity .3s var(--settle), transform .4s var(--settle); }
-.rl-in { max-width: 720px; padding: 24px 40px 48px; transition: opacity .35s var(--glide); }
+.rl-in { max-width: 768px; padding: 28px var(--gx) 48px; transition: opacity .35s var(--glide); }
 /* the band: edge to edge under the bar, a fixed height so nothing below it moves from rule to rule */
 .rl-fig { position: relative; margin: 0; height: 460px; display: grid; place-items: center; padding: 40px 48px 76px; background: linear-gradient(180deg, rgba(207,220,227,.53), rgba(217,224,230,.65)); /* the top bar's cool glass */ border-bottom: 1px solid var(--line); overflow: hidden; }
 .rl-yes, .rl-nope { grid-area: 1 / 1; display: flex; align-items: flex-start; justify-content: center; gap: 48px; transition: opacity .45s var(--glide); }
@@ -264,26 +267,39 @@ pre.spec-out .s { color: var(--teal); }
 .rl-in > p { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
 .rl-in > p code { font: 12px var(--mono); color: var(--navy); }
 /* North's own small toggle (.seg-sm): a navy-tint track, the paper pill slides under the choice */
-.rl-sw { position: absolute; left: 24px; bottom: 20px; display: inline-flex; align-items: center; height: 28px; gap: 4px; padding: 0 2.5px; border-radius: 6px; background: rgba(9,53,85,.1); }
+.rl-sw { position: absolute; left: var(--gx); bottom: 20px; display: inline-flex; align-items: center; height: 28px; gap: 4px; padding: 0 2.5px; border-radius: 6px; background: rgba(9,53,85,.1); }
 .rl-sw[hidden] { display: none; }
 .rl-sw button { position: relative; z-index: 1; height: 23px; padding: 0 10px; border-radius: 4px; font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; transition: color .25s; }
 .rl-sw button.is-on { color: var(--navy); }
 .rl-sw .pill { position: absolute; top: 2.5px; left: 0; height: 23px; border-radius: 4px; background: var(--paper); transition: transform .38s cubic-bezier(.34,1.32,.64,1), width .38s cubic-bezier(.34,1.32,.64,1); }
-/* the cover: the North mark with the whole crew beside it, stood together; they settle in one after another (the viewer's own cover) */
-.cover { position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; padding: 40px 24px; overflow: auto; }
+/* the overview: the North mark and the crew on the cover band, then what the system is, what's in it and how each reader uses it */
+.cover { position: absolute; inset: 0; z-index: 4; overflow: auto; }
 .cover[hidden] { display: none; }
-.cv-lock { display: flex; align-items: center; gap: 18px; animation: cvIn .6s cubic-bezier(.22,1,.36,1) both; }
-.cv-mark { width: 76px; height: 76px; display: block; }
-.cv-lock b { font-size: 76px; line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--navy); }
-.cv-crew { display: flex; align-items: flex-end; justify-content: center; }
-.cv-crew img { margin: 0 -14px; max-width: none; animation: cvIn .6s cubic-bezier(.22,1,.36,1) both; }
+.cv-band { position: relative; height: 340px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, rgba(207,220,227,.53), rgba(217,224,230,.65)); overflow: hidden; } /* the rules' band: edge to edge */
+.cv-lock { position: absolute; left: var(--gx); top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 14px; animation: cvIn .6s cubic-bezier(.22,1,.36,1) both; }
+.cv-mark { width: 56px; height: 56px; display: block; }
+.cv-lock b { font-size: 56px; line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--navy); }
+.cv-crew { position: absolute; right: var(--gx); bottom: 0; display: flex; align-items: flex-end; }
+.cv-crew img { margin: 0 -12px; max-width: none; animation: cvIn .6s cubic-bezier(.22,1,.36,1) both; }
 @keyframes cvIn { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
+.cv-lock { animation-name: cvLock; } @keyframes cvLock { from { opacity: 0; transform: translateY(calc(-50% + 14px)); filter: blur(6px); } }
 @media (prefers-reduced-motion: reduce) { .cv-lock, .cv-crew img { animation: none; } }
-@media (max-height: 760px), (max-width: 1100px) { .cv-lock b { font-size: 56px; } .cv-mark { width: 56px; height: 56px; } .cv-crew { zoom: .78; } }
+.cv-body { max-width: 960px; padding: 32px var(--gx) 72px; }
+.cv-body > p { margin: 0 0 32px; max-width: 640px; font-size: 14px; line-height: 22px; color: var(--ink); text-wrap: pretty; }
+.cv-body h6 { margin: 0 0 8px; font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--mute); }
+.cv-body h6 ~ h6 { margin-top: 36px; }
+.cv-r { position: relative; display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); align-items: baseline; gap: 16px; width: 100%; padding: 14px 0; border-top: 1px solid var(--line); text-align: left; overflow: hidden; }
+.cv-r:last-of-type { border-bottom: 1px solid var(--line); }
+.cv-r b, .cv-r span, .cv-r em { position: relative; }
+.cv-r b { font-size: 14px; font-weight: 500; color: var(--navy); }
+.cv-r span { font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
+.cv-r em { font: 500 11.5px var(--mono); font-style: normal; color: var(--mute); white-space: nowrap; }
+button.cv-r .gh { border-radius: 0; }
+@media (max-width: 1100px) { .cv-crew { zoom: .7; } .cv-lock b { font-size: 44px; } .cv-mark { width: 44px; height: 44px; } }
 /* a component: the real one (its design-system preview, kit/components/<name>), on the stage under its caption, at real size or smaller */
 .cwrap { position: absolute; inset: 0; z-index: 3; overflow: auto; }
 .cwrap[hidden] { display: none; }
-.cfr { position: absolute; left: 24px; border: 0; background: transparent; transform-origin: 0 0; } /* on the caption's edge */
+.cfr { position: absolute; left: var(--gx); border: 0; background: transparent; transform-origin: 0 0; } /* on the caption's edge */
 /* its notes, in the side panel: the component's README, said the way the rest of the side panel says things */
 .side .md p { margin: 0 0 8px; font-size: 12.5px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
 .side .md ul { margin: 0 0 8px; padding: 0 0 0 16px; }
@@ -293,7 +309,7 @@ pre.spec-out .s { color: var(--teal); }
 .side .md code, .fdoc code { font: 400 11.5px var(--mono); color: var(--navy); }
 .side .md h5:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 /* a foundation: a page of the system, on the stage, left on the caption's edge */
-.fdoc { position: absolute; inset: 0; z-index: 4; overflow: auto; padding: 24px 24px 56px; }
+.fdoc { position: absolute; inset: 0; z-index: 4; overflow: auto; padding: var(--gy) var(--gx) 64px; }
 .fdoc[hidden] { display: none; }
 .fdoc > h1 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); }
 .fdoc > p.sub { margin: 4px 0 28px; max-width: 620px; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
@@ -306,6 +322,15 @@ pre.spec-out .s { color: var(--teal); }
 .tk span { font-size: 13px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
 .tk .sw { width: 40px; height: 28px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(9,53,85,.1); }
 .tk.copy { cursor: copy; }
+/* the colors as one strip of ticks, grouped; the one under the pointer grows taller and wider (the tick chart's hover) */
+.cst { display: flex; gap: 14px; align-items: flex-end; height: 220px; max-width: 1080px; }
+.cg { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.cg > span { font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cks { display: flex; align-items: flex-end; gap: 2px; height: 190px; }
+.ck { flex: 1 1 0; min-width: 6px; height: 150px; border-radius: 3px 3px 0 0; box-shadow: inset 0 0 0 1px rgba(9,53,85,.08); cursor: copy; transition: flex-grow .45s cubic-bezier(.34,1.32,.64,1), height .45s cubic-bezier(.34,1.32,.64,1), opacity .25s; }
+.ck.is-on { flex-grow: 3.2; height: 190px; opacity: 1 !important; }
+.cread { display: grid; grid-template-columns: minmax(120px, 180px) minmax(90px, 140px) minmax(0, 1fr); gap: 16px; align-items: baseline; max-width: 1080px; margin-top: 20px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 52px; }
+.cread b { font-size: 14px; font-weight: 500; color: var(--navy); } .cread code { font: 400 12px var(--mono); color: var(--mute); } .cread span { font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
 .tk.nt { grid-template-columns: minmax(80px, 120px) minmax(0, 1fr); max-width: 880px; } /* a name and what it means */
 .fdoc .md + h6 { margin-top: 32px; } .fdoc h6 + .tk, .fdoc .tk + .md { margin-top: 0; } .fdoc .tk + .md { padding-top: 8px; }
 .tk .bar { height: 8px; border-radius: 2px; background: var(--navy); }
@@ -548,8 +573,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const GNAME = { "Chat, put together": "Chat screens", "Pages, put together": "Page sections" }; /* one line in the rail */
   const groupsOf = () => { const g = {}; KIT.comps.filter((c) => c.group !== "Overview").forEach((c) => { const pt = DATA.parts.find((x) => x.kit === c.id); (g[c.group] = g[c.group] || []).push({ id: pt ? pt.id : "c-" + c.id, name: pt ? pt.name : human(c.id) }); }); /* a component with its move and live spec is one page */ return Object.entries(g).map(([name, kids]) => ({ name: GNAME[name] || name, kids })); };
   const TREE = [{ id: "overview", name: "Overview" },
-    { name: "Moves", kids: (DATA.moves || []).map((m) => ({ id: "move-" + m.id, name: m.name })) },
     { name: "Foundations", kids: [...KDOC.filter(([d]) => d !== "new").map(([d, n]) => ({ id: "f-" + d, name: n })), ...((DATA.rules || []).length ? [{ id: "rules", name: "Rules" }] : []), { id: "f-new", name: "Make a component" }] },
+    { name: "Moves", kids: (DATA.moves || []).map((m) => ({ id: "move-" + m.id, name: m.name })) },
     { name: "Components", kids: groupsOf() },
     { name: "Taken apart", kids: DATA.parts.filter((p) => p.group !== "Films" && !p.kit).map((p) => ({ id: p.id, name: p.name })) }]; /* the parts that move, layer by layer; films belong to their move */
   const NAME = {}; const draw = (n, el, lv) => { if (!n.kids) { NAME[n.id] = n.name; const b = h("button", `ri lv${lv}`, el, `<b>${esc(n.name)}</b>`); b.dataset.id = n.id; return; }
@@ -675,18 +700,19 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const copied = (t = "Copied") => { side.querySelectorAll(".cc span, .ci span").forEach((e) => { e.textContent = t; clearTimeout(e._t); e._t = setTimeout(() => (e.textContent = e.closest(".ci") ? "" : "Copy code"), 1600); }); };
   const codeCopy = () => side.querySelectorAll("pre.spec-out").forEach((pre) => { const w = h("div", "codew"); pre.before(w); w.append(pre); const b = h("button", "ci", w, `${ICO}<span></span>`); b.setAttribute("aria-label", "Copy code"); b.onclick = () => $("cp") && $("cp").click(); });
   // the caption starts on the part's own left edge and runs as wide as the part (to 620), so it reads with what it describes
-  const placeCap = () => { const c = $("cap"); if (!c || !scene) return; const r = restRect(), f = cur === "dashboard" ? dashCam() : fit(r); const e = scene.id === "dashboard" ? 0 : 8; /* restRect pads a part by 8 */ c.style.left = Math.max(24, f.x + (r.x + e) * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, (r.w - 2 * e) * f.s)) + "px"; };
+  const placeCap = () => { const c = $("cap"); if (!c || !scene) return; const r = restRect(), f = cur === "dashboard" ? dashCam() : fit(r); const e = scene.id === "dashboard" ? 0 : 8; /* restRect pads a part by 8 */ c.style.left = Math.max(48, f.x + (r.x + e) * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, (r.w - 2 * e) * f.s)) + "px"; };
   function drawSide() {
     const p = PART[cur], rl = RULE[cur], cap = $("cap");
     $("app").classList.toggle("wide", ((!!rl || cur === "overview") && AUD !== "agents") || KITID.has(cur)); /* a component brings its own notes */
     if (KITID.has(cur)) { G = null; const c = KCOMP[cur], f = cur.startsWith("f-") && cur.slice(2);
       $("app").classList.toggle("wide", !!f && AUD !== "agents"); cap.style.top = ""; cap.hidden = !c || AUD === "agents";
-      if (c) { cap.querySelector("h1").textContent = human(c.id); cap.querySelector("p").textContent = c.sub || ""; }
+      const intro = c ? (c.readme || "").replace(/^#[^\n]*\n+/, "").split(/\n\n/)[0].trim() : "", useIntro = intro && !/:$/.test(intro) && !/^[-*]/.test(intro);
+      if (c) { cap.querySelector("h1").textContent = human(c.id); cap.querySelector("p").textContent = (useIntro ? intro : c.sub || "").replace(/`/g, ""); }
       if (AUD === "agents") side.innerHTML = c ? `<div class="hrow"><h2>${esc(human(c.id))}</h2>${CC}</div><p class="rule">${esc(c.sub || "")}</p>
           <h5>${esc(c.id)}</h5><pre class="spec-out">${jsonView({ component: c.id, group: c.group, says: c.sub, preview: `kit/components/${c.id}/preview.html`, readme: `design-system/project/components/${c.id}/README.md` })}</pre>
           <h5>README.md</h5><pre class="spec-out">${esc(c.readme || "")}</pre>`
         : `<div class="hrow"><h2>${esc(KDOC.find(([d]) => d === f)[1])}</h2>${CC}</div><h5>${f === "motion" ? "motion.json" : f === "readme" ? "README.md" : "tokens"}</h5><pre class="spec-out">${f === "readme" ? esc(KIT.readme || "") : jsonView(FDATA(f))}</pre>`;
-      else side.innerHTML = c ? `<div class="md">${mdHTML(c.readme || "")}</div>` : "";
+      else side.innerHTML = c ? `<div class="md">${mdHTML(useIntro ? (c.readme || "").replace(/^#[^\n]*\n+/, "").split(/\n\n/).slice(1).join("\n\n") : c.readme || "")}</div>` : "";
       if (AUD === "agents") { codeCopy(); const b = $("cp"); if (b) b.onclick = async () => { try { await navigator.clipboard.writeText(side.querySelector("pre").textContent); copied(); } catch { copied("Select and copy"); } }; }
       side.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; }); return; } /* the rules and the cover take the room; agents keep the file beside them */
     cap.style.top = ""; cap.hidden = !p || AUD === "agents"; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule + (cur === "dashboard" ? " When it lands, point at any part to open it." : ""); placeCap(); }
@@ -759,7 +785,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (!(PART[id] && PART[id].live)) { MODE = "watch"; modeUI(); }
     drawSide(); if (id === "dashboard") { setCam(dashCam()); placeCap(); } /* the page sits right under its caption */
   }
-  const placeCapAt = (r, f0) => { const c = $("cap"), f = f0 || fit(r, 64, 1); c.style.left = Math.max(24, f.x + r.x * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, r.w * f.s)) + "px"; };
+  const placeCapAt = (r, f0) => { const c = $("cap"), f = f0 || fit(r, 64, 1); c.style.left = Math.max(48, f.x + r.x * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, r.w * f.s)) + "px"; };
   // ---------- a component, live: the running product, framed to that one component (the frame follows it as it opens), and yours to use.
   // Watch it plays its move from the layers, with Take it apart; Try it puts the real one back
   let MODE = "watch", clipRAF = 0;
@@ -793,18 +819,30 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // ---------- the cover: the North mark with the whole crew beside it, stood together; they settle in one after another. The same cover
   // as the Components viewer (its data.js), one scale for everyone so their heights are true to each other, feet on one line
   const cover = h("div", "cover", stage); cover.hidden = true;
-  function showCover() { const C = KIT.cover || { mark: "", crew: [] };
-    cover.innerHTML = `<div class="cv-lock"><span class="cv-mark">${(C.mark || "").replace(/width="24" height="24"/, 'width="100%" height="100%"')}</span><b>North</b></div><div class="cv-crew"></div>`;
-    const crew = cover.querySelector(".cv-crew"); C.crew.forEach((a, i) => { const im = h("img", null, crew); im.src = a.src; im.alt = ""; im.style.height = `${(a.h * 0.42).toFixed(0)}px`; im.style.animationDelay = `${0.18 + i * 0.06}s`; }); }
+  function showCover() { const C = KIT.cover || { mark: "", crew: [] }, nc = KIT.comps.filter((c) => c.group !== "Overview").length, nm = (DATA.moves || []).length;
+    const ROWS = [["f-readme", "Foundations", "What North is built from: color, type, spacing, motion, and the stance behind them.", "6"],
+      ["rules", "Rules", "The calls every screen keeps, each shown as this and not this.", `${RL.length}`],
+      ["move-" + ((DATA.moves || [])[0] || {}).id, "Moves", "What North does: open, read, ask, act, move around. Each one recorded from the product, to slow down and take apart.", `${nm}`],
+      ["metric-tile", "Components", "Every part of North, each with its states, its move, the rules it keeps and how to use it.", `${nc}`],
+      ["f-new", "Make a component", "When something new is a component, what it carries, and how it gets in.", ""]];
+    const USE = [["Designers", "Start from what's here, then push it. Anything can go in as Exploring, outside the rules, with a line on what it's trying."],
+      ["Engineers", "Open a component: Use it gives its props and the file and line it lives on, and its timings come from one file."],
+      ["Agents", "Read it as data: For agents, top right, turns every page into its spec, from parts.json and the design system's files."]];
+    cover.innerHTML = `<div class="cv-band"><div class="cv-lock"><span class="cv-mark">${(C.mark || "").replace(/width="24" height="24"/, 'width="100%" height="100%"')}</span><b>North</b></div><div class="cv-crew"></div></div>
+      <div class="cv-body"><p>North is Fello's AI chief of staff. This is the system it's built from, captured from the live product: the foundation everything stands on, the moves it makes and every component, so that what's built next starts from here and still has room to go somewhere new.</p>
+      <h6>What's here</h6>${ROWS.map(([id, n, d, c]) => `<button class="cv-r" data-go="${id}"><b>${n}${c ? " · " + c : ""}</b><span>${d}</span></button>`).join("")}
+      <h6>Using it</h6>${USE.map(([n, d]) => `<div class="cv-r"><b>${n}</b><span>${d}</span></div>`).join("")}</div>`;
+    const crew = cover.querySelector(".cv-crew"); C.crew.forEach((a, i) => { const im = h("img", null, crew); im.src = a.src; im.alt = ""; im.style.height = `${(a.h * 0.4).toFixed(0)}px`; im.style.animationDelay = `${0.18 + i * 0.06}s`; });
+    cover.querySelectorAll("button.cv-r").forEach((b) => { growHover(b); b.onclick = () => nav(b.dataset.go); }); }
   // ---------- a component: its design-system preview (the real component, stand-in data), on the stage under its caption. The preview
   // is drawn at its own width and never scaled up; the stage scrolls when it's tall
   const cwrap = h("div", "cwrap", stage), cfr = h("iframe", "cfr", cwrap), csz = h("div", null, cwrap); cwrap.hidden = true; cfr.title = "Component"; csz.style.cssText = "width:1px";
   const KCOMP = Object.fromEntries(KIT.comps.map((c) => ["c-" + c.id, c]));
   // it lays out at the stage's width (never narrower than a desktop), at real size where it fits; wider is drawn smaller, never larger
-  const fitComp = () => { const c = KCOMP[cur], d = cfr.contentDocument; if (!c || !d || !d.body) return; const av = Math.max(320, stage.clientWidth - 48);
+  const fitComp = () => { const c = KCOMP[cur], d = cfr.contentDocument; if (!c || !d || !d.body) return; const av = Math.max(320, stage.clientWidth - 96); /* the gutter on both sides */
     const L = Math.max(av, Math.min(+c.w || 1000, 1000)); /* the product lays out for a desktop from 1000px (it swaps to the phone below 960) */
     cfr.style.width = L + "px"; cfr.style.height = "0px"; const w = Math.max(L, d.documentElement.scrollWidth), hh = Math.max(d.documentElement.scrollHeight, d.body.scrollHeight), s = Math.min(1, av / w);
-    const cp = $("cap"), top = cp.hidden ? 24 : cp.offsetTop + cp.offsetHeight + 24;
+    const cp = $("cap"), top = cp.hidden ? 40 : cp.offsetTop + cp.offsetHeight + 32;
     Object.assign(cfr.style, { width: w + "px", height: hh + "px", top: top + "px", transform: `scale(${s})` }); csz.style.height = top + hh * s + 40 + "px"; };
   cfr.addEventListener("load", () => { const d = cfr.contentDocument; if (!d) return; const st = d.createElement("style");
     // the preview's own wells and grey canvas belong to the old viewer: here the component sits on the stage itself, captioned the way this page captions
@@ -847,8 +885,11 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         + `<h6>To add one</h6>` + NEWC.steps.map((x, i) => `<div class="tk nt"><b>${i + 1}</b><span>${esc(x).replace(/(source\/src|design-system\/[\w/<>.&;-]+|tools\/[\w/.-]+|motion-spec\.js|drift\.md)/g, "<code>$1</code>")}</span></div>`).join("")
         + `<div class="md"><h5>Room to try things</h5><p>${esc(NEWC.room)}</p></div>`; }
     if (f === "readme") { body = `<div class="md">${mdHTML((KIT.readme || "").split(/\n---\n/)[0])}</div>`; /* the part written for people; agents get the whole file */ sub = "How North looks, writes and moves, in one page."; }
-    if (f === "colour") { sub = "Every color North uses and the one job it does. Click a row to copy its value.";
-      body = (T.color?.tokens || []).map((x) => row(`<i class="sw" style="background:${esc(x.value.light)}"></i>`, x.name, x.value.light, x.usage, "copy")).join(""); }
+    if (f === "colour") { sub = "Every color North uses, together. Point at one to read its job; click it to copy its value.";
+      const GR = [["Navy", /^navy/], ["Charts", /^(chart-|mtd)/], ["Text and lines", /^(ink|mute|axis|line|edge|rule|baseline)$/], ["Greys", /^grey-/], ["Surfaces", /^(paper|well|sel|tray|tray-line|hover|sec|ring|bubble|page-top)$/], ["Meaning", /./]];
+      const all = T.color?.tokens || [], used = new Set(), groups = GR.map(([g, re]) => [g, all.filter((x) => !used.has(x.name) && re.test(x.name) && used.add(x.name))]).filter(([, xs]) => xs.length);
+      body = `<div class="cst">${groups.map(([g, xs]) => `<div class="cg" style="flex:${xs.length}"><div class="cks">${xs.map((x) => `<button class="ck" data-n="${esc(x.name)}" data-v="${esc(x.value.light)}" data-u="${esc(x.usage || "")}" style="background:${esc(x.value.light)}" aria-label="${esc(x.name)}"></button>`).join("")}</div><span>${esc(g)}</span></div>`).join("")}</div>
+        <div class="cread"><b id="crN"></b><code id="crV"></code><span id="crU"></span></div>`; }
     if (f === "type") { sub = `One family, ${esc((T.type?.families?.sans || "").split(",")[0].replace(/"/g, ""))}. Hierarchy comes from space and weight, not from more sizes.`;
       body = (T.type?.groups || []).map((g) => `<h6>${esc(g.name)}</h6>` + g.styles.map((y) => `<div class="ty"><div class="smp" style="font-size:${y.fontSize};line-height:${y.lineHeight};font-weight:${y.fontWeight};letter-spacing:${y.letterSpacing || 0}">${esc(y.sample || y.name)}</div><div><b>${esc(y.name)}</b><code>${esc([y.fontSize, y.lineHeight].join("/"))} · ${y.fontWeight}${y.letterSpacing ? " · " + esc(y.letterSpacing) : ""}</code>${esc(y.usage || "")}</div></div>`).join("")).join(""); }
     if (f === "space") { sub = "The steps everything is spaced by, the corners, and the only shadows North allows.";
@@ -859,6 +900,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       sub = `Every timing North uses, ${(M.tokens || []).length} of them, generated from motion-spec.js. ${esc(M.springs || "")}`;
       body = Object.entries(gs).map(([g, ts]) => `<h6>${esc(g)}</h6>` + ts.map((t) => row("", t.label || t.key, TIM(t), t.key)).join("")).join(""); }
     fdoc.innerHTML = `<h1>${esc(title)}</h1><p class="sub">${sub}</p>${body}`;
+    const ks = [...fdoc.querySelectorAll(".ck")], rd = (k) => { if (!k) return; ks.forEach((x) => x.classList.toggle("is-on", x === k)); $("crN").textContent = k.dataset.n; $("crV").textContent = k.dataset.v; $("crU").textContent = k.dataset.u; };
+    ks.forEach((k) => { k.onpointerenter = () => rd(k); k.onfocus = () => rd(k); k.onclick = () => { try { navigator.clipboard.writeText(k.dataset.v).catch(() => {}); } catch {} $("crV").textContent = "Copied"; setTimeout(() => k.classList.contains("is-on") && ($("crV").textContent = k.dataset.v), 1100); }; });
+    if (ks.length) { rd(ks[0]); fdoc.querySelector(".cst").onpointerleave = () => {}; }
     fdoc.querySelectorAll(".tk.copy").forEach((r) => (r.onclick = () => { const v = r.dataset.v, cd = r.querySelector("code"); try { navigator.clipboard.writeText(v).catch(() => {}); } catch {} cd.textContent = "Copied"; setTimeout(() => (cd.textContent = v), 1100); }));
     fdoc.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; }); }
 
@@ -888,7 +932,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   let rSel = RL[0] && RL[0].key, rNo = false;
   const showRule = () => {
     const groups = [...new Set(RL.map((r) => r.group))];
-    ruleDoc.innerHTML = `<nav class="rl-list">${groups.map((g) => `<h4>${esc(g)}</h4>${RL.filter((r) => r.group === g).map((r) => `<button class="rl-i${r.key === rSel ? " is-on" : ""}" data-k="${r.key}"><b>${esc(r.title)}</b></button>`).join("")}`).join("")}</nav><div class="rl-view" id="rlView"></div>`;
+    ruleDoc.innerHTML = `<nav class="rl-list"><h1 class="rl-h">Rules</h1><p class="rl-p">The calls every screen keeps. Each one is shown on the real product, this and not this.</p>${groups.map((g) => `<h4>${esc(g)}</h4>${RL.filter((r) => r.group === g).map((r) => `<button class="rl-i${r.key === rSel ? " is-on" : ""}" data-k="${r.key}"><b>${esc(r.title)}</b></button>`).join("")}`).join("")}</nav><div class="rl-view" id="rlView"></div>`;
     ruleDoc.querySelectorAll(".rl-i").forEach((b) => { growHover(b); b.onclick = () => { rSel = b.dataset.k; rNo = false; ruleDoc.querySelectorAll(".rl-i").forEach((x) => x.classList.toggle("is-on", x === b)); showOne(); drawSide(); }; });
     showOne(); };
   let RJ = null; fetch("img/rules/rules.json").then((x) => x.json()).then((j) => { RJ = j; if (!ruleDoc.hidden) showOne(); }).catch(() => (RJ = {}));
