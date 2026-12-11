@@ -28,3 +28,8 @@ A change is not done until every place that draws the same thing matches. Before
    viewer (https://claude.ai/artifact/RbvsQmdr88nTpmN8XcHfau): its `index.html` with `root` = `design-system/viewer` and every other
    file it lists in `design-system/viewer-files.json`. It is the same components one at a time with zoom, since the design system's
    own page can't change. Engineers use the same viewer at https://hulewat.github.io/north-prototype/components/.
+4. The system itself, "North, taken apart" (https://claude.ai/artifact/8xmSY8Nvpm35QyBt9jvqEG), lives in `design-system/case`.
+   refresh.sh copies the prototype in as `north.html`, captures every layer from it (`tools/ds/capture-case.js` into `img/`) and
+   builds `parts.json` (`tools/ds/case-build.mjs`) from `parts.src.json`, `motion.json` and `DESIGN-RULES.md`. Never edit
+   `parts.json` by hand: a timing comes from a token, and a track without one says where it lives (`literal`). Publish
+   `index.html` with root `design-system/case` and every file under it (`north.html`, `neighbours.png`, `parts.json`, `img/*`).

@@ -1,0 +1,904 @@
+{
+  "about": "Every part of North that moves, read the same way by people and by agents. The case study page draws from this file; an agent can read it as it is. Times are seconds from the click. Values come from source/src/motion-spec.js (generated into design-system/project/motion.json) unless a part says otherwise.",
+  "repo": "https://github.com/Hulewat/north-prototype",
+  "files": {
+    "timings": "design-system/project/motion.json",
+    "timingSource": "source/src/motion-spec.js",
+    "rules": "DESIGN-RULES.md",
+    "components": "https://hulewat.github.io/north-prototype/components/"
+  },
+  "eases": {
+    "glide": [
+      0.32,
+      0.72,
+      0,
+      1
+    ],
+    "settle": [
+      0.22,
+      1,
+      0.36,
+      1
+    ],
+    "element": [
+      0.16,
+      1,
+      0.3,
+      1
+    ],
+    "linear": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "fade": "motion's default tween ease"
+  },
+  "parts": [
+    {
+      "id": "dashboard",
+      "name": "Dashboard",
+      "move": "Arrive",
+      "rule": "The page builds itself in the order you read it. The frame fades up, the revenue card settles from a little larger, its months rise one after another, then the plan line draws and the tiles settle in.",
+      "used": "Every page that opens on numbers: Dashboard, Your Day, Company Health",
+      "trigger": "Opening the page, or coming back to it.",
+      "close": "Nothing closes; leaving the page cuts to the next one, and coming back plays it again.",
+      "code": [
+        {
+          "file": "source/src/motion-spec.js",
+          "line": 11,
+          "name": "INTRO_SPEC"
+        },
+        {
+          "file": "source/src/App.jsx",
+          "line": 464,
+          "name": "ArrChart"
+        },
+        {
+          "file": "source/src/App.jsx",
+          "line": 1241,
+          "name": "the hero card"
+        },
+        {
+          "file": "source/src/App.jsx",
+          "line": 1247,
+          "name": "the tiles"
+        }
+      ],
+      "box": {
+        "w": 1440,
+        "h": 800,
+        "place": {
+          "x": 0,
+          "y": 0
+        },
+        "note": "the live Dashboard at 1440 wide, captured layer by layer"
+      },
+      "layers": [
+        {
+          "id": "frame",
+          "name": "The page",
+          "is": ".side, .main, and the tiles",
+          "enters": true
+        },
+        {
+          "id": "card",
+          "name": "Revenue card",
+          "is": ".k-hero",
+          "enters": true
+        },
+        {
+          "id": "chart",
+          "name": "Its chart",
+          "is": ".card.arr bars, plan line, Nov and Dec",
+          "enters": true
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "frame",
+          "name": "The frame fades up",
+          "prop": "opacity 0 → 1, y −6 → 0",
+          "token": "intro.frame"
+        },
+        {
+          "layer": "card",
+          "name": "The revenue card settles in",
+          "prop": "opacity 0 → 1, scale 1.15 → 1",
+          "token": "intro.chartIn",
+          "scaleFrom": "arrive.chartScale"
+        },
+        {
+          "layer": "chart",
+          "name": "Its months rise, one after another",
+          "prop": "height 0 → value, staggered 0.55 over 12",
+          "token": "intro.chartDraw",
+          "win": [
+            0.06,
+            0.72
+          ],
+          "ease": "linear"
+        },
+        {
+          "layer": "chart",
+          "name": "The plan line draws",
+          "prop": "reveal left → right, 60–92% of the draw",
+          "token": "intro.chartDraw",
+          "win": [
+            0.6,
+            0.92
+          ],
+          "ease": "element"
+        },
+        {
+          "layer": "chart",
+          "name": "November and December trace in",
+          "prop": "76–100% of the draw",
+          "token": "intro.chartDraw",
+          "win": [
+            0.76,
+            1
+          ],
+          "ease": "linear"
+        },
+        {
+          "layer": "frame",
+          "name": "The tiles settle in, staggered",
+          "prop": "opacity, scale 1.15 → 1, stagger 0.21",
+          "token": "intro.railIn",
+          "ease": "linear",
+          "starts": [
+            0,
+            0.17,
+            0.227
+          ]
+        }
+      ],
+      "invariants": [
+        "Each block starts before the one above it has finished, so the page reads as one arrival, not a queue.",
+        "Cards arrive from a little larger (arrive.chartScale 1.15) and settle; nothing slides in from an edge.",
+        "The months rise in calendar order; the plan line only draws once most of them are up.",
+        "The tiles' order comes from ORDER in App.jsx: Felix first, then NRR and GRR together, Net new last."
+      ],
+      "group": "Parts"
+    },
+    {
+      "id": "metric-tile",
+      "name": "Metric tile",
+      "move": "Grow in place",
+      "rule": "A tile opens from where it sits. It grows over its own grid, its neighbours step back, and everything inside lands the moment it does.",
+      "used": "Dashboard, Company Health, team pages",
+      "trigger": "Click, Enter or Space on a closed tile. Esc, the close button or a click outside closes it. A drag never opens it.",
+      "close": "Folds back on open.collapse: 0.4s, same curve. The details leave first, in 0.1s.",
+      "code": [
+        {
+          "file": "source/src/App.jsx",
+          "line": 907,
+          "name": "MetricTile"
+        },
+        {
+          "file": "source/src/open-charts.jsx",
+          "line": 125,
+          "name": "MonthlyBars"
+        },
+        {
+          "file": "source/src/motion-spec.js",
+          "line": 35,
+          "name": "open"
+        }
+      ],
+      "box": {
+        "w": 1066,
+        "h": 599,
+        "from": {
+          "x": 0,
+          "y": 410,
+          "w": 255,
+          "h": 189
+        },
+        "note": "the Dashboard's grid at 1440 wide: the ARR card across the top, four tiles under it; the tile opens over all of it",
+        "place": {
+          "x": 297,
+          "y": 152
+        }
+      },
+      "layers": [
+        {
+          "id": "neighbours",
+          "name": "Neighbours",
+          "is": ".k-hero and the other .mtile",
+          "leaves": true
+        },
+        {
+          "id": "tile",
+          "name": "Tile",
+          "is": ".mtile rect, .mt-clip, .mo-lab, .mo-v, .mt-mini"
+        },
+        {
+          "id": "chart",
+          "name": "Chart",
+          "is": ".mo-chart, .mt-seg",
+          "enters": true
+        },
+        {
+          "id": "side",
+          "name": "Side panel",
+          "is": ".mo-r children",
+          "enters": true
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "tile",
+          "name": "The tile grows",
+          "prop": "rect slot → grid, radius 8.75 → 12",
+          "token": "open.expand",
+          "ease": "glide"
+        },
+        {
+          "layer": "neighbours",
+          "name": "Its neighbours step back",
+          "prop": "opacity 1 → 0",
+          "at": 0,
+          "dur": 0.2,
+          "ease": "fade",
+          "literal": "App.jsx MetricTile: neighbours' opacity, 0.2s"
+        },
+        {
+          "layer": "tile",
+          "name": "Its small chart steps aside",
+          "prop": "opacity 1 → 0",
+          "at": 0,
+          "dur": 0.15,
+          "ease": "fade",
+          "literal": "App.jsx MetricTile: .mt-mini opacity, 0.15s"
+        },
+        {
+          "layer": "tile",
+          "name": "Name and number grow with it",
+          "prop": "font-size 14 → 16, 30 → 52",
+          "token": "open.expand",
+          "ease": "glide"
+        },
+        {
+          "layer": "chart",
+          "name": "The bars rise, one after another",
+          "prop": "height 0 → value, staggered 0.55",
+          "token": "open.draw",
+          "start": "open.contentDelay",
+          "ease": "linear"
+        },
+        {
+          "layer": "chart",
+          "name": "The target line draws",
+          "prop": "x2 start → end, 50–85% of the draw",
+          "token": "open.draw",
+          "start": "open.contentDelay",
+          "win": [
+            0.5,
+            0.85
+          ],
+          "ease": "linear"
+        },
+        {
+          "layer": "side",
+          "name": "Side rows settle, 22ms apart",
+          "prop": "y 6 → 0, blur 3 → 0, opacity",
+          "token": "open.content",
+          "start": [
+            "open.contentDelay",
+            0.04
+          ],
+          "steps": 7,
+          "step": "open.stagger",
+          "ease": "settle"
+        }
+      ],
+      "invariants": [
+        "Every track ends by 0.55s, when the tile lands: open.contentDelay 0.08 + open.draw 0.47 = open.expand 0.55.",
+        "The neighbours reach opacity 0 by 0.2s, before the tile covers them.",
+        "The tile's rect goes from its own slot to the grid's rect. It never leaves the grid and never comes from an edge.",
+        "Open content is pinned to the tile's top-left corner and clipped by it, so it rides in with the corner.",
+        "The name and number animate their own size. They are never swapped for a second copy."
+      ],
+      "group": "Parts"
+    },
+    {
+      "id": "ask-bubble",
+      "name": "Ask bubble",
+      "move": "Become",
+      "rule": "The pointer's circle opens into the bubble you type in, right where you are. The corner on the pointer stays at 4px, so you can see where it came from.",
+      "used": "Anywhere: press K or choose Ask North",
+      "trigger": "K, or Ask North in the sidebar.",
+      "close": "Esc folds it back into the pointer.",
+      "code": [
+        {
+          "file": "source/src/chat.jsx",
+          "line": 2255,
+          "name": "formIn"
+        }
+      ],
+      "box": {
+        "w": 640,
+        "h": 320,
+        "place": {
+          "x": 560,
+          "y": 250
+        },
+        "note": "over the live Dashboard's revenue card"
+      },
+      "layers": [
+        {
+          "id": "page",
+          "name": "The page under it",
+          "is": "whatever is under the pointer"
+        },
+        {
+          "id": "shape",
+          "name": "Bubble, under the pointer",
+          "is": ".chat sheet, its contents, and the cursor it opens from",
+          "enters": true
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "shape",
+          "name": "The circle opens into the bubble",
+          "prop": "scale 0.4 → 1 from the pointer corner",
+          "at": 0,
+          "dur": 0,
+          "spring": [
+            0.4,
+            0.2
+          ],
+          "ease": "spring 0.4s, bounce 0.2",
+          "token": null,
+          "literal": "chat.jsx formIn"
+        },
+        {
+          "layer": "shape",
+          "name": "It turns solid",
+          "prop": "opacity → 1",
+          "at": 0,
+          "dur": 0.18,
+          "ease": "settle",
+          "token": null,
+          "literal": "chat.jsx formIn"
+        },
+        {
+          "layer": "shape",
+          "name": "What you'll type appears",
+          "prop": "opacity 0 → 1",
+          "at": 0.12,
+          "dur": 0.18,
+          "ease": "settle",
+          "token": null,
+          "literal": "chat.jsx formIn"
+        }
+      ],
+      "invariants": [
+        "The bubble scales from the pointer's corner, never from its own centre.",
+        "The corner on the pointer keeps a 4px radius; the other three are 14px.",
+        "Nothing inside shows until the shape has mostly formed."
+      ],
+      "group": "Parts"
+    },
+    {
+      "id": "topics",
+      "name": "Topics",
+      "move": "Push out of an edge",
+      "rule": "The chat's edge pushes out into its topics. Each tick on the edge becomes its row, so the list grows out of what was already there.",
+      "used": "Chat, the watchlist, the sidebar's flyout",
+      "trigger": "Hover the ticks on the chat's left edge.",
+      "close": "Pulls back into the edge on PUSH_OUT: 0.46s, ease 0.55, 0, 0.25, 1, after 0.04s.",
+      "code": [
+        {
+          "file": "source/src/chat.jsx",
+          "line": 621,
+          "name": "PUSH_IN, PUSH_OUT"
+        },
+        {
+          "file": "source/src/chat.jsx",
+          "line": 625,
+          "name": "PushShape"
+        }
+      ],
+      "note": "These timings still live in chat.jsx, not in motion-spec.js.",
+      "box": {
+        "w": 560,
+        "h": 320
+      },
+      "layers": [
+        {
+          "id": "chat",
+          "name": "The chat",
+          "is": "the open thread"
+        },
+        {
+          "id": "edge",
+          "name": "The edge",
+          "is": "ticks and PushShape",
+          "enters": true
+        },
+        {
+          "id": "rows",
+          "name": "Rows",
+          "is": "title and topics",
+          "enters": true
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "edge",
+          "name": "The edge pushes out",
+          "prop": "width 0 → 264",
+          "at": 0.06,
+          "dur": 0.5,
+          "ease": "glide",
+          "literal": "chat.jsx PUSH_IN / PushShape"
+        },
+        {
+          "layer": "rows",
+          "name": "Its title lands",
+          "prop": "y 6 → 0, opacity",
+          "at": 0.2,
+          "dur": 0.3,
+          "ease": "settle",
+          "token": null,
+          "literal": "chat.jsx PUSH_IN / PushShape"
+        },
+        {
+          "layer": "rows",
+          "name": "Each tick becomes its row, 30ms apart",
+          "prop": "from the tick's height to the row's",
+          "at": 0.12,
+          "dur": 0.54,
+          "ease": "glide",
+          "token": null,
+          "steps": 5,
+          "step": 0.03,
+          "each": 0.42,
+          "literal": "chat.jsx PUSH_IN / PushShape"
+        }
+      ],
+      "invariants": [
+        "Rows start at their tick's height and spread out from the middle.",
+        "The panel is part of the edge; it never slides in as a separate card."
+      ],
+      "group": "Parts"
+    },
+    {
+      "id": "chart-bars",
+      "group": "Charts",
+      "name": "Bars",
+      "move": "Rise",
+      "rule": "The months rise left to right, each a beat after the last, all on one curve. The target line starts once the bars are mostly up, and its dot and label land last.",
+      "used": "Monthly charts in an open tile: Felix ARR, Total ARR, Net new ARR",
+      "trigger": "Its tile opening, or switching back to Monthly.",
+      "close": "Leaves with the card's details, in 0.1s.",
+      "code": [
+        {
+          "file": "source/src/open-charts.jsx",
+          "line": 125,
+          "name": "MonthlyBars"
+        },
+        {
+          "file": "source/src/open-charts.jsx",
+          "line": 63,
+          "name": "Target"
+        },
+        {
+          "file": "source/src/motion-spec.js",
+          "line": 41,
+          "name": "open.draw"
+        }
+      ],
+      "box": {
+        "w": 592,
+        "h": 395,
+        "chart": "bars"
+      },
+      "layers": [
+        {
+          "id": "frame",
+          "name": "Axis and months",
+          "is": "Axis, Months and the key",
+          "enters": true
+        },
+        {
+          "id": "marks",
+          "name": "Marks",
+          "is": "the bars or the swept line",
+          "enters": true
+        },
+        {
+          "id": "target",
+          "name": "Target",
+          "is": "Target: its line, dot and label",
+          "enters": true
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "frame",
+          "role": "frame",
+          "name": "The axis and months fade in",
+          "prop": "opacity, the first 30% of the draw",
+          "token": "open.draw",
+          "start": "open.contentDelay",
+          "win": [
+            0,
+            0.3
+          ],
+          "ease": "linear"
+        },
+        {
+          "layer": "marks",
+          "role": "bars",
+          "name": "The bars rise, one after another",
+          "prop": "height 0 → value on data.elementEase",
+          "token": "open.draw",
+          "start": "open.contentDelay",
+          "win": [
+            0.05,
+            0.7
+          ],
+          "ease": "linear",
+          "steps": 6,
+          "stagger": "data.stagger"
+        },
+        {
+          "layer": "target",
+          "role": "tline",
+          "name": "The target line draws",
+          "prop": "x2 from the axis to the end",
+          "token": "open.draw",
+          "start": "open.contentDelay",
+          "win": [
+            0.5,
+            0.85
+          ],
+          "ease": "linear"
+        },
+        {
+          "layer": "target",
+          "role": "tdot",
+          "name": "Its dot and label land",
+          "prop": "r 0 → 3, label opacity",
+          "token": "open.draw",
+          "start": "open.contentDelay",
+          "win": [
+            0.8,
+            1
+          ],
+          "ease": "linear"
+        }
+      ],
+      "invariants": [
+        "Every bar eases on data.elementEase; the starts spread over 55% of the window (data.stagger).",
+        "The target line starts halfway through the draw; its dot and label only after 80%.",
+        "Paper hairlines cross a bar only at gridlines.",
+        "The key's markers are squares."
+      ]
+    },
+    {
+      "id": "chart-line",
+      "group": "Charts",
+      "name": "Line",
+      "move": "Sweep",
+      "rule": "The line sweeps in from the left on one curve, its stripes with it, and each dot appears as the sweep reaches it. Then the target draws across, like the bars.",
+      "used": "Rates in an open tile: NRR, GRR",
+      "trigger": "Its tile opening.",
+      "close": "Leaves with the card's details, in 0.1s.",
+      "code": [
+        {
+          "file": "source/src/open-charts.jsx",
+          "line": 208,
+          "name": "MonthlyLine"
+        },
+        {
+          "file": "source/src/open-charts.jsx",
+          "line": 15,
+          "name": "SWEEP"
+        }
+      ],
+      "box": {
+        "w": 592,
+        "h": 395,
+        "chart": "line"
+      },
+      "layers": [
+        {
+          "id": "frame",
+          "name": "Axis and months",
+          "is": "Axis, Months and the key",
+          "enters": true
+        },
+        {
+          "id": "marks",
+          "name": "Marks",
+          "is": "the bars or the swept line",
+          "enters": true
+        },
+        {
+          "id": "target",
+          "name": "Target",
+          "is": "Target: its line, dot and label",
+          "enters": true
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "frame",
+          "role": "frame",
+          "name": "The axis and months fade in",
+          "prop": "opacity, the first 30% of the draw",
+          "token": "open.draw",
+          "start": "open.contentDelay",
+          "win": [
+            0,
+            0.3
+          ],
+          "ease": "linear"
+        },
+        {
+          "layer": "marks",
+          "role": "sweep",
+          "name": "The line sweeps in",
+          "prop": "clip from the first month to the last",
+          "token": "open.draw",
+          "start": "open.contentDelay",
+          "win": [
+            0.05,
+            0.8
+          ],
+          "ease": [
+            0.5,
+            0,
+            0.2,
+            1
+          ]
+        },
+        {
+          "layer": "target",
+          "role": "tline",
+          "name": "The target line draws",
+          "prop": "x2 from the axis to the end",
+          "token": "open.draw",
+          "start": "open.contentDelay",
+          "win": [
+            0.5,
+            0.85
+          ],
+          "ease": "linear"
+        },
+        {
+          "layer": "target",
+          "role": "tdot",
+          "name": "Its dot and label land",
+          "prop": "r 0 → 3, label opacity",
+          "token": "open.draw",
+          "start": "open.contentDelay",
+          "win": [
+            0.8,
+            1
+          ],
+          "ease": "linear"
+        }
+      ],
+      "invariants": [
+        "The sweep is SWEEP (0.5, 0, 0.2, 1): slow off the left, quick through the middle, soft into today.",
+        "A dot only shows once the sweep has passed it.",
+        "The stripes under the line are part of the line; they never draw on their own."
+      ]
+    },
+    {
+      "id": "chart-pace",
+      "group": "Charts",
+      "name": "Pace",
+      "move": "Sweep, against pace",
+      "rule": "Switching to Pace swaps the view in, then the straight pace line runs to the month's target while the actual line sweeps in under it, so you see where you are against where you should be.",
+      "used": "The Pace view of Felix ARR, Total ARR and Net new ARR",
+      "trigger": "Switching an open tile to Pace.",
+      "close": "Leaves with the card's details, in 0.1s.",
+      "code": [
+        {
+          "file": "source/src/open-charts.jsx",
+          "line": 247,
+          "name": "PaceLine"
+        },
+        {
+          "file": "source/src/App.jsx",
+          "line": 923,
+          "name": "useReplay (0.05s before a lens draws)"
+        }
+      ],
+      "box": {
+        "w": 592,
+        "h": 395,
+        "chart": "pace"
+      },
+      "layers": [
+        {
+          "id": "frame",
+          "name": "Axis and months",
+          "is": "Axis, Months and the key",
+          "enters": true
+        },
+        {
+          "id": "marks",
+          "name": "Marks",
+          "is": "the bars or the swept line",
+          "enters": true
+        },
+        {
+          "id": "target",
+          "name": "Target",
+          "is": "Target: its line, dot and label",
+          "enters": true
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "frame",
+          "role": "swap",
+          "name": "The new view swaps in",
+          "prop": "y 8 → 0, blur 4 → 0, opacity",
+          "spring": "open.lens",
+          "start": 0
+        },
+        {
+          "layer": "frame",
+          "role": "frame",
+          "name": "The axis and months fade in",
+          "prop": "opacity, the first 30% of the draw",
+          "token": "open.draw",
+          "start": 0.05,
+          "win": [
+            0,
+            0.3
+          ],
+          "ease": "linear"
+        },
+        {
+          "layer": "target",
+          "role": "pace",
+          "name": "The pace line runs to the target",
+          "prop": "x2, y2 along the straight line",
+          "token": "open.draw",
+          "start": 0.05,
+          "win": [
+            0.02,
+            0.7
+          ],
+          "ease": [
+            0.5,
+            0,
+            0.2,
+            1
+          ]
+        },
+        {
+          "layer": "marks",
+          "role": "sweep",
+          "name": "Actual sweeps in under it",
+          "prop": "clip from Oct 1 to today",
+          "token": "open.draw",
+          "start": 0.05,
+          "win": [
+            0.1,
+            0.85
+          ],
+          "ease": [
+            0.5,
+            0,
+            0.2,
+            1
+          ]
+        },
+        {
+          "layer": "target",
+          "role": "tdot",
+          "name": "The target lands",
+          "prop": "r 0 → 3, label opacity",
+          "token": "open.draw",
+          "start": 0.05,
+          "win": [
+            0.66,
+            0.8
+          ],
+          "ease": "linear"
+        }
+      ],
+      "invariants": [
+        "The pace line leads; actual starts a beat later and finishes after it.",
+        "The target lands before actual finishes, so you read the gap as it closes.",
+        "A lens waits 0.05s, not the tile's 0.08s: the card is already open."
+      ]
+    },
+    {
+      "id": "chart-segments",
+      "group": "Charts",
+      "name": "Segments",
+      "move": "Fill",
+      "rule": "Switching to By segment swaps the view in, then each segment's bar fills from the left, one after the other, and the target ticks land on them last.",
+      "used": "The By segment view of NRR, Total ARR and Net new ARR",
+      "trigger": "Switching an open tile to By segment.",
+      "close": "Leaves with the card's details, in 0.1s.",
+      "code": [
+        {
+          "file": "source/src/open-charts.jsx",
+          "line": 285,
+          "name": "Segments"
+        }
+      ],
+      "box": {
+        "w": 592,
+        "h": 395,
+        "chart": "segments"
+      },
+      "layers": [
+        {
+          "id": "frame",
+          "name": "Rows",
+          "is": "names, values and tracks",
+          "enters": true
+        },
+        {
+          "id": "marks",
+          "name": "Fills",
+          "is": ".mo-seg-bar i",
+          "enters": true
+        },
+        {
+          "id": "target",
+          "name": "Targets",
+          "is": ".mo-seg-bar s",
+          "enters": true
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "frame",
+          "role": "swap",
+          "name": "The new view swaps in",
+          "prop": "y 8 → 0, blur 4 → 0, opacity",
+          "spring": "open.lens",
+          "start": 0
+        },
+        {
+          "layer": "marks",
+          "role": "fill",
+          "name": "Each bar fills, one after the other",
+          "prop": "width 0 → value on data.elementEase",
+          "token": "open.draw",
+          "start": 0.05,
+          "win": [
+            0.08,
+            0.75
+          ],
+          "ease": "linear",
+          "steps": 2,
+          "stagger": "data.stagger"
+        },
+        {
+          "layer": "target",
+          "role": "tdot",
+          "name": "The target ticks land",
+          "prop": "scale 0 → 1",
+          "token": "open.draw",
+          "start": 0.05,
+          "win": [
+            0.7,
+            0.9
+          ],
+          "ease": "linear"
+        }
+      ],
+      "invariants": [
+        "Bars fill from the left on data.elementEase, staggered by data.stagger.",
+        "The ticks land after the bars, so the bar is read first and the target second."
+      ]
+    }
+  ]
+}

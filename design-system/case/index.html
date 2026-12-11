@@ -33,8 +33,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .rail h6 { margin: 18px 10px 4px; font-size: 11px; letter-spacing: .02em; font-weight: 500; color: var(--mute); }
 .rail h6:first-child { margin-top: 0; }
 .ri { position: relative; display: block; width: 100%; padding: 4px 10px; margin-bottom: 0; border-radius: 6px; text-align: left; overflow: hidden; }
-.ri::before { content: ""; position: absolute; inset: 0; background: rgba(9,53,85,.045); clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); transition: clip-path .45s var(--glide); }
-.ri:hover::before { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
+.gh { position: absolute; border-radius: 6px; background: rgba(9,53,85,.05); pointer-events: none; }
 .ri b, .ri span { position: relative; display: block; font-size: 12.5px; line-height: 18px; }
 .ri b { font-weight: 500; color: var(--navy); }
 .ri span { color: var(--mute); }
@@ -57,6 +56,16 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .stage.is-panning { cursor: grabbing; }
 .zoomk { position: absolute; right: 16px; bottom: 14px; font-size: 12px; color: var(--mute); pointer-events: none; opacity: 0; transition: opacity .3s; }
 .stage.can-zoom .zoomk { opacity: 1; }
+.rdoc { position: absolute; inset: 0; z-index: 4; overflow: auto; background: var(--paper); }
+.rdoc[hidden] { display: none; }
+.rdoc-in { max-width: 560px; margin: 0 auto; padding: 56px 24px 64px; }
+.rdoc h3 { margin: 0 0 10px; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--navy); }
+.rlead { margin: 0 0 14px; font-size: 13px; line-height: 21px; color: var(--ink); }
+.rdoc ol { margin: 0; padding: 0; list-style: none; counter-reset: r; }
+.rdoc li { position: relative; padding: 11px 0 12px 28px; border-top: 1px solid var(--line); font-size: 13px; line-height: 21px; color: var(--ink); counter-increment: r; }
+.rdoc li::before { content: counter(r); position: absolute; left: 0; top: 11px; font: 500 11px/21px var(--mono); color: var(--mute); }
+.rdoc li b { font-weight: 500; color: var(--navy); }
+.rdoc code { font: 12px var(--mono); color: var(--navy); }
 .dial { position: absolute; z-index: 6; right: 16px; top: 14px; width: 232px; padding: 12px 14px 10px; border-radius: 10px; background: rgba(254,251,249,.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 0 0 .5px var(--edge); font-size: 12px; }
 .dial[hidden] { display: none; }
 .dial label { display: grid; grid-template-columns: 56px minmax(0, 1fr) 40px; align-items: center; gap: 8px; height: 26px; color: var(--navy); font-weight: 500; }
@@ -68,13 +77,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .wait { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--mute); transition: opacity .4s; pointer-events: none; }
 .spots { position: absolute; inset: 0; }
 .spot { position: absolute; border-radius: 10px; cursor: pointer; }
-.spot::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(9,53,85,.06); clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); transition: clip-path .5s var(--glide); }
-.spot:hover::before { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
-.tip { position: absolute; z-index: 5; padding: 8px 12px 9px; border-radius: 8px; color: #fff; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .3s var(--settle);
-  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), rgba(9,53,85,.84); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
-.tip.is-on { opacity: 1; transform: none; }
-.tip b { font-size: 13px; font-weight: 600; }
-.tip span { margin-left: 6px; font-size: 13px; color: rgba(255,255,255,.8); }
+.spot .gh { border-radius: 9px; background: rgba(9,53,85,.07); }
 /* taken apart, each plane carries its own name and its own clock */
 .labels { position: absolute; inset: 0; pointer-events: none; }
 .lab { position: absolute; transform: translate(-100%, -50%); padding-right: 14px; white-space: nowrap; text-align: right; opacity: 0; cursor: default; }
@@ -199,7 +202,7 @@ pre.spec-out .s { color: var(--teal); }
   .aud { gap: 16px; }
   .ctl { gap: 12px; padding: 10px 16px; flex-wrap: wrap; }
 }
-@media (prefers-reduced-motion: reduce) { .spot::before, .ri::before, .plane, .aud button::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .plane, .aud button::after { transition: none; } }
 </style>
 
 <div class="app" id="app">
@@ -209,7 +212,7 @@ pre.spec-out .s { color: var(--teal); }
   </header>
   <nav class="rail" id="rail"></nav>
   <main class="mid">
-    <div class="stage" id="stage"><div class="world" id="world"><iframe id="north" src="north.html#dashboard" title="North, live" tabindex="-1"></iframe></div><div class="spots" id="spots"></div><div class="tip" id="tip"></div><div class="wait" id="wait">Opening North…</div><button class="back" id="back" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg><span id="backT">Overview</span></button></div>
+    <div class="stage" id="stage"><div class="world" id="world"><iframe id="north" src="north.html#dashboard" title="North, live" tabindex="-1"></iframe></div><div class="spots" id="spots"></div><div class="wait" id="wait">Opening North…</div><button class="back" id="back" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg><span id="backT">Overview</span></button></div>
     <div class="ctl" id="ctl" hidden><button class="btn" id="apart">Take it apart</button><button class="lk" id="slow">Slow it down</button><button class="lk" id="angleB" hidden>Angle</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the move"><span class="tnow" id="tnow">0.00s</span></div>
   </main>
   <aside class="side" id="side"></aside>
@@ -230,14 +233,22 @@ pre.spec-out .s { color: var(--teal); }
   const stag = (p, i, n, s) => cl((p - (n > 1 ? (i / (n - 1)) * s : 0)) / Math.max(0.0001, 1 - s));
   const h = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; parent && parent.append(e); return e; };
   const $ = (id) => document.getElementById(id);
+  // North's hover: an 18px sliver at the pointer, 5px in from top and bottom, grows to fill the row (hover.glide 0.5s), fades out in 0.25s
+  const growHover = (el) => { let g = null;
+    el.addEventListener("pointerenter", (e) => { const r = el.getBoundingClientRect(), x = Math.max(0, Math.min(r.width - 18, e.clientX - r.left - 9));
+      g && g.remove(); g = h("span", "gh", el); el.prepend(g); Object.assign(g.style, { left: x + "px", right: r.width - x - 18 + "px", top: "5px", bottom: "5px", opacity: 0, transition: "none" });
+      void g.offsetWidth; Object.assign(g.style, { left: 0, right: 0, top: 0, bottom: 0, opacity: 1, transition: "left .5s var(--glide), right .5s var(--glide), top .5s var(--glide), bottom .5s var(--glide), opacity .5s var(--glide)" }); });
+    el.addEventListener("pointerleave", () => { if (!g) return; const k = g; g = null; k.style.transition = "opacity .25s cubic-bezier(.4,0,1,1)"; k.style.opacity = 0; setTimeout(() => k.remove(), 260); }); };
   // a picture of one layer of the real product, captured at 1.5x; drawn at world size, optionally a slice of it
   const pic = (parent, src, w, h0, x = 0, y = 0, sx = 0, sy = 0) => { const e = h("div", "img", parent); Object.assign(e.style, { left: x + "px", top: y + "px", width: w + "px", height: h0 + "px", backgroundImage: `url(${src})`, backgroundSize: `${pic.W[src][0]}px ${pic.W[src][1]}px`, backgroundPosition: `${-sx}px ${-sy}px` }); return e; };
   pic.W = { "img/frame.jpg": [1440, 800], "img/full.jpg": [1440, 900], "img/card.png": [1066, 394], "img/bars.png": [1066, 394], "img/plan.png": [1066, 394], "img/proj.png": [1066, 394], "img/tiles.png": [1066, 189] };
 
   // ---------- one file feeds both readers
-  let DATA; try { DATA = await (await fetch("parts.json")).json(); } catch { DATA = { parts: [], files: {} }; }
+  let DATA; try { DATA = await (await fetch("parts.json")).json(); } catch { DATA = { parts: [], files: {}, rules: [] }; }
+  let CHM = {}; try { CHM = await (await fetch("img/charts.json")).json(); } catch {} // each chart's box and the geometry its draw needs, captured with its layers
+  const RULE = Object.fromEntries((DATA.rules || []).map((r) => ["rule-" + r.id, r]));
   const PART = Object.fromEntries(DATA.parts.map((p) => [p.id, p]));
-  DATA.parts.forEach((p) => p.tracks.forEach((x) => { x.fn = x.spring ? spring(...x.spring) : EASE[x.ease]; if (x.spring) x.dur = +x.fn.dur.toFixed(2); }));
+  DATA.parts.forEach((p) => p.tracks.forEach((x) => { x.fn = x.spring ? spring(...x.spring) : Array.isArray(x.ease) ? bez(...x.ease) : EASE[x.ease] || EASE.linear; if (x.spring) x.dur = +x.fn.dur.toFixed(2); }));
   const pOf = (t, x) => x.fn(x.spring ? t - x.at : (t - x.at) / x.dur);
 
   // ---------- the parts, built as layers that sit flat to make the product and lift apart to show how
@@ -328,6 +339,34 @@ pre.spec-out .s { color: var(--teal); }
         items.forEach((e, i) => { const q = cl(EASE.settle((t - 0.12 - i * 0.022) / 0.3)); e.style.opacity = q; e.style.transform = `translateY(${6 * (1 - q)}px)`; e.style.filter = q < 1 ? `blur(${3 * (1 - q)}px)` : "none"; });
       };
     },
+    // a chart from its captured layers: frame (axis, months, key), marks (bars, line or fills), target (its line, dot, label, pace line).
+    // Each mark moves by the product's own formula, on the timings in this part's tracks
+    chart(P) {
+      const k = this.box.chart, m = CHM[k], W = m ? m.box.w : this.box.w, H = m ? m.box.h : this.box.h, src = (l) => `img/ch-${k}-${l}.png`;
+      if (!m) return () => {};
+      ["frame", "marks", "tline", "tdot", "pace"].forEach((l) => (pic.W[src(l)] = [W, H]));
+      const wrap = (pl) => { const w = h("div", null, pl); w.style.cssText = "position:absolute;inset:0;transform-origin:50% 0"; return w; };
+      const WF = wrap(P.frame), WM = wrap(P.marks), WT = wrap(P.target), T = (r) => this.tracks.find((x) => x.role === r);
+      pic(WF, src("frame"), W, H);
+      // marks: bars and fills move one by one (a slice of the picture each), a line is swept by a clip
+      let marks = [], sweep = null;
+      if (m.bars.length) marks = m.bars.map((b) => { const e = pic(WM, src("marks"), b.w + 1.5, b.h + 1.5, b.x - 0.75, b.y, b.x - 0.75, b.y); e.style.transformOrigin = "50% 100%"; return e; });
+      else if (m.segs.length) marks = m.segs.map((g) => { const f = g.fill; const e = pic(WM, src("marks"), f.w + 1, f.h + 2, f.x, f.y - 1, f.x, f.y - 1); e.style.transformOrigin = "0 50%"; return e; });
+      else sweep = pic(WM, src("marks"), W, H);
+      const tl = pic(WT, src("tline"), W, H), td = pic(WT, src("tdot"), W, H), pc = pic(WT, src("pace"), W, H);
+      const x0 = sweep ? (m.pace ? m.pace.x : m.dots[0].x + m.dots[0].w / 2) : 0, last = m.dots[m.dots.length - 1] || { x: W, w: 0 }, x1 = last.x + last.w / 2 + 4;
+      [P.frame, P.marks, P.target].forEach((pl) => { pl._ol.style.cssText += `;left:0;top:0;width:${W}px;height:${H}px`; });
+      const U = (x, t) => (x ? cl((t - x.at) / x.dur) : 1);
+      return (t) => {
+        const sw = T("swap"); if (sw) { const q = cl(sw.fn(t - sw.at)); [WF, WM, WT].forEach((w) => { w.style.opacity = cl(q); w.style.transform = `translateY(${8 * (1 - q)}px)`; w.style.filter = q < 0.99 ? `blur(${4 * (1 - q)}px)` : "none"; }); }
+        WF.firstChild.style.opacity = T("frame") ? U(T("frame"), t) : 1;
+        const tb = T("bars") || T("fill"); if (tb) { const u = U(tb, t), n = marks.length; marks.forEach((e, i) => { const g = EASE.element(stag(u, i, n, tb.spread ?? 0.55)); e.style.transform = tb.role === "fill" ? `scaleX(${g})` : `scaleY(${g})`; }); }
+        const ts = T("sweep"); if (ts && sweep) { const q = ts.fn(U(ts, t)), x = L(x0, x1, q); sweep.style.clipPath = `inset(0 ${Math.max(0, W - x)}px 0 0)`; }
+        const tt = T("tline"); tl.style.clipPath = tt && m.tline ? `inset(0 ${W - L(m.tline.x, m.tline.x + m.tline.w + 2, U(tt, t))}px 0 0)` : "none";
+        const tp = T("pace"); pc.style.clipPath = tp && m.pace ? `inset(0 ${W - L(m.pace.x, m.pace.x + m.pace.w + 2, tp.fn(U(tp, t)))}px 0 0)` : "none";
+        td.style.opacity = U(T("tdot"), t);
+      };
+    },
     "ask-bubble"(P) {
       // the page under the pointer is the real Dashboard, faded out at the edges so the bubble stays the subject
       const pg = pic(P.page, "img/full.jpg", 640, 320, 0, 0, 560, 250);
@@ -360,7 +399,7 @@ pre.spec-out .s { color: var(--teal); }
   };
 
   // ---------- the page
-  const stage = $("stage"), world = $("world"), ifr = $("north"), spots = $("spots"), tip = $("tip"), side = $("side"), ctl = $("ctl");
+  const stage = $("stage"), world = $("world"), ifr = $("north"), spots = $("spots"), side = $("side"), ctl = $("ctl");
   const FULL = { x: 0, y: 0, w: 1440, h: 900 };
   let AUD = "people"; try { AUD = localStorage.getItem("tk-aud") || "people"; } catch {}
   // the camera's angle when it's taken apart; tune it live with Angle and copy the values to share
@@ -370,9 +409,9 @@ pre.spec-out .s { color: var(--teal); }
 
   const rail = $("rail");
   h("h6", null, rail, "The product"); h("button", "ri", rail, "<b>Overview</b>").dataset.id = "overview";
-  h("h6", null, rail, "Parts that move"); DATA.parts.forEach((p) => (h("button", "ri", rail, `<b>${p.name}</b>`).dataset.id = p.id));
+  for (const g of ["Parts", "Charts"]) { const ps = DATA.parts.filter((p) => (p.group || "Parts") === g); if (!ps.length) continue; h("h6", null, rail, g); ps.forEach((p) => (h("button", "ri", rail, `<b>${p.name}</b>`).dataset.id = p.id)); }
+  if ((DATA.rules || []).length) { h("h6", null, rail, "Rules"); DATA.rules.forEach((r) => (h("button", "ri", rail, `<b>${r.short || r.title}</b>`).dataset.id = "rule-" + r.id)); } rail.querySelectorAll(".ri").forEach(growHover);
   rail.addEventListener("click", (e) => { const b = e.target.closest(".ri"); if (b) location.hash = b.dataset.id; });
-  rail.addEventListener("pointermove", (e) => { const b = e.target.closest(".ri"); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty("--x", e.clientX - r.left + "px"); b.style.setProperty("--y", e.clientY - r.top + "px"); });
 
   // the camera frames a rect of the world; things stay small enough to have air around them
   const fit = (r, pad, max = 0.9) => { const W = stage.clientWidth, H = stage.clientHeight, P = pad ?? Math.max(56, Math.min(W, H) * 0.14), s = Math.min((W - P * 2) / r.w, (H - P * 2) / r.h, max); return { s, x: (W - r.w * s) / 2 - r.x * s, y: (H - r.h * s) / 2 - r.y * s }; };
@@ -387,10 +426,7 @@ pre.spec-out .s { color: var(--teal); }
     spots.textContent = ""; const d = doc(); if (!d || cur !== "overview") return;
     const put = (el, id, label) => { const r = el.getBoundingClientRect(); if (r.width < 20) return; const sp = h("div", "spot", spots), p = PART[id];
       Object.assign(sp.style, { left: cam.x + r.left * cam.s + "px", top: cam.y + r.top * cam.s + "px", width: r.width * cam.s + "px", height: r.height * cam.s + "px" });
-      sp.addEventListener("pointerenter", (e) => { const b = sp.getBoundingClientRect(); sp.style.setProperty("--x", e.clientX - b.left + "px"); sp.style.setProperty("--y", e.clientY - b.top + "px");
-        tip.innerHTML = `<b>${label || p.name}</b><span>${p.move}</span>`; const sr = stage.getBoundingClientRect(); let y = b.bottom - sr.top + 8; if (y + 44 > sr.height) y = b.top - sr.top - 44;
-        tip.style.left = Math.min(Math.max(8, b.left - sr.left), sr.width - 220) + "px"; tip.style.top = y + "px"; tip.classList.add("is-on"); });
-      sp.addEventListener("pointerleave", () => tip.classList.remove("is-on")); sp.onclick = () => (location.hash = id); };
+      growHover(sp); sp.onclick = () => (location.hash = id); };
     const hero = d.querySelector(".k-hero"); if (hero) put(hero, "dashboard", "The page arriving");
     d.querySelectorAll(".top.is-lead:not(.is-goals) .mtile").forEach((el) => put(el, "metric-tile"));
     const ask = d.querySelector(".nav-row.is-ask"); if (ask) put(ask, "ask-bubble");
@@ -404,7 +440,7 @@ pre.spec-out .s { color: var(--teal); }
     const spec = h("div", "spec", world), rig = h("div", "rig", spec); spec.style.cssText = `left:${at.x}px;top:${at.y}px;width:${box.w}px;height:${box.h}px`;
     const P = {}; p.layers.forEach((l) => { const pl = h("div", "plane", rig); pl.dataset.l = l.id; P[l.id] = pl; pl._ol = h("div", "ol", pl); pl._mk = h("i", "k", pl); pl._mk.style.top = box.h + "px";
 });
-    const render = BUILD[id].call(p, P);
+    const render = (BUILD[id] || BUILD.chart).call(p, P);
     total = Math.max(...p.tracks.map((x) => x.at + x.dur));
     const gap = Math.max(90, box.h * 0.46); // scaled by ISO.gap below
     return { id, p, spec, rig, P, render, gap, box, at, live: !!box.place };
@@ -479,7 +515,12 @@ pre.spec-out .s { color: var(--teal); }
     if (!box._ro) { box._ro = new ResizeObserver(() => { if (Math.abs(box.getBoundingClientRect().width - W) > 2) buildGraph(p); }); box._ro.observe(box); }
   }
   function drawSide() {
-    const p = PART[cur];
+    const p = PART[cur], rl = RULE[cur];
+    if (rl) { side.innerHTML = AUD === "agents"
+        ? `<h2>${esc(rl.title)}</h2><div class="copy"><button class="btn" id="cp">Copy for your agent</button><em id="cpd"></em></div><h5>From DESIGN-RULES.md</h5><pre class="spec-out">${jsonView(rl)}</pre>`
+        : `<h2>${esc(rl.title)}</h2><p class="rule">From DESIGN-RULES.md, where every call Seth makes is written down. Each part also lists the rules it keeps.</p>`;
+      const cpr = $("cp"); if (cpr) cpr.onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(rl, null, 2)); $("cpd").textContent = "Copied"; } catch { $("cpd").textContent = "Select the block and copy"; } };
+      G = null; return; }
     if (!p) {
       side.innerHTML = AUD === "agents"
         ? `<h2>Read the file, not the page</h2><p class="rule">This page draws from one file: every part, its layers, its timings and the rules a change has to keep, with where each lives in the code.</p>
@@ -501,12 +542,14 @@ pre.spec-out .s { color: var(--teal); }
 
   // ---------- going between parts: the camera moves; the part stands in for its own place
   function go(id) {
-    if (!PART[id] && id !== "overview") id = "overview";
-    if (id === cur) return; cur = id; tip.classList.remove("is-on");
+    if (!PART[id] && !RULE[id] && id !== "overview") id = "overview";
+    if (id === cur) return; cur = id;
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
     ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview"; $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = id === "overview" && !loaded ? 1 : 0;
-    if (id === "overview") { ifr.style.opacity = 1; ctl.hidden = true; glideCam(fit(FULL, 24)); setTimeout(placeSpots, 760); }
+    ruleDoc.hidden = !RULE[id];
+    if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(RULE[id]); }
+    else if (id === "overview") { ifr.style.opacity = 1; ctl.hidden = true; glideCam(fit(FULL, 24)); setTimeout(placeSpots, 760); }
     else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false;
       if (scene.live && id !== "dashboard") { ifr.style.opacity = 1; scene.spec.style.visibility = "hidden"; glideCam(fit(restRect()));
         setTimeout(() => { if (!scene || scene.id !== id) return; if (id === "metric-tile") hideGrid(true); scene.spec.style.visibility = ""; t = -0.5; ifr.style.transition = "opacity .5s"; ifr.style.opacity = 0; }, 720); }
@@ -515,6 +558,10 @@ pre.spec-out .s { color: var(--teal); }
   }
   addEventListener("hashchange", () => go(location.hash.slice(1)));
 
+  // a rule set reads as a page in the stage: its lead, then each rule, its first phrase in weight
+  const ruleDoc = h("div", "rdoc", stage); ruleDoc.hidden = true;
+  const md = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  const showRule = (r) => { ruleDoc.innerHTML = `<div class="rdoc-in"><h3>${esc(r.title)}</h3>${r.lead ? `<p class="rlead">${md(r.lead)}</p>` : ""}<ol>${r.items.map((x) => `<li>${md(x)}</li>`).join("")}</ol></div>`; ruleDoc.scrollTop = 0; };
   $("apart").onclick = () => toggleApart(!(exTo ? exTo.to : ex));
   const dial = h("div", "dial", stage); dial.hidden = true;
   const DIALS = [["x", "Height", 30, 80, 1, "°"], ["z", "Turn", -60, 0, 1, "°"], ["gap", "Spacing", 0.4, 2, 0.05, "×"]];

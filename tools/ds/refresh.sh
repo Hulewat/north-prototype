@@ -13,6 +13,11 @@ node "$ROOT/tools/ds/capture-phone.js" | tail -1
 python3 "$ROOT/tools/ds/cards-to-system.py" "$PROJ"
 # every timing, generated from source/src/motion-spec.js and mtune.js (the design system and the viewer read this)
 node "$ROOT/tools/ds/motion-tokens.mjs" "$PROJ/motion.json" 2>/dev/null
+# the case study ("North, taken apart"): the live product it opens on, its layers captured from it, parts.json built from
+# parts.src.json + motion.json + DESIGN-RULES.md
+cp "$ROOT/index.html" "$ROOT/design-system/case/north.html"
+node "$ROOT/tools/ds/capture-case.js" | tail -1
+node "$ROOT/tools/ds/case-build.mjs"
 # the companion viewer (one component at a time, zoom and pan), built from the same files into <project>/../viewer
 python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$PROJ/../viewer"
 # and the same viewer for engineering, on GitHub Pages at /components/ (committed with the rest)
