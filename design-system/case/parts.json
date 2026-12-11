@@ -78,17 +78,20 @@
         {
           "id": "frame",
           "name": "The page",
-          "is": ".side, .main, and the tiles"
+          "is": ".side, .main, and the tiles",
+          "enters": true
         },
         {
           "id": "card",
           "name": "Revenue card",
-          "is": ".k-hero"
+          "is": ".k-hero",
+          "enters": true
         },
         {
           "id": "chart",
           "name": "Its chart",
-          "is": ".card.arr bars, plan line, Nov and Dec"
+          "is": ".card.arr bars, plan line, Nov and Dec",
+          "enters": true
         }
       ],
       "tracks": [
@@ -203,7 +206,8 @@
         {
           "id": "neighbours",
           "name": "Neighbours",
-          "is": ".k-hero and the other .mtile"
+          "is": ".k-hero and the other .mtile",
+          "leaves": true
         },
         {
           "id": "tile",
@@ -213,12 +217,14 @@
         {
           "id": "chart",
           "name": "Chart",
-          "is": ".mo-chart, .mt-seg"
+          "is": ".mo-chart, .mt-seg",
+          "enters": true
         },
         {
           "id": "side",
           "name": "Side panel",
-          "is": ".mo-r children"
+          "is": ".mo-r children",
+          "enters": true
         }
       ],
       "tracks": [
@@ -329,13 +335,9 @@
         },
         {
           "id": "shape",
-          "name": "Bubble",
-          "is": ".chat sheet and its contents"
-        },
-        {
-          "id": "pointer",
-          "name": "Pointer",
-          "is": "the cursor"
+          "name": "Bubble, under the pointer",
+          "is": ".chat sheet, its contents, and the cursor it opens from",
+          "enters": true
         }
       ],
       "tracks": [
@@ -411,12 +413,14 @@
         {
           "id": "edge",
           "name": "The edge",
-          "is": "ticks and PushShape"
+          "is": "ticks and PushShape",
+          "enters": true
         },
         {
           "id": "rows",
           "name": "Rows",
-          "is": "title and topics"
+          "is": "title and topics",
+          "enters": true
         }
       ],
       "tracks": [

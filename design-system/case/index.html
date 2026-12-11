@@ -49,7 +49,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .rig { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 50%; }
 .plane { position: absolute; inset: 0; transition: filter .25s; }
 .rig.has-hot .plane:not(.is-hot) { filter: opacity(.14); }
-.ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 12px; background: rgba(9,53,85,.035); box-shadow: inset 0 0 0 1px rgba(9,53,85,.2); opacity: var(--e, 0); pointer-events: none; transition: box-shadow .2s, background-color .2s; }
+.ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 12px; background: rgba(9,53,85,.035); box-shadow: inset 0 0 0 1px rgba(9,53,85,.2); opacity: calc(var(--e, 0) * var(--on, 1)); pointer-events: none; transition: box-shadow .2s, background-color .2s; }
 .plane.is-hot .ol { background: rgba(255,114,92,.05); box-shadow: inset 0 0 0 1.5px var(--coral); }
 .back { position: absolute; z-index: 6; left: 20px; top: 16px; display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 4px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--navy); }
 .back:hover { background: rgba(9,53,85,.05); }
@@ -328,7 +328,7 @@ pre.spec-out .s { color: var(--teal); }
       pg.style.webkitMaskImage = pg.style.maskImage = "radial-gradient(ellipse 50% 56% at 56% 56%, #000 30%, transparent 100%)"; pg.style.opacity = 0.55;
       const cx = 200, cy = 196, b = h("div", "bub", P.shape), ph = h("span", "phx", P.shape, "Ask North about this…"),
         go = h("span", "go", P.shape, `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fefbf9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V3M3.5 6.5 7 3l3.5 3.5"/></svg>`);
-      const ptr = h("div", "ptr", P.pointer, `<svg width="16" height="20" viewBox="0 0 16 20"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="#093555" stroke="#fefbf9" stroke-width="1.2" stroke-linejoin="round"/></svg>`);
+      const ptr = h("div", "ptr", P.shape, `<svg width="16" height="20" viewBox="0 0 16 20"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="#093555" stroke="#fefbf9" stroke-width="1.2" stroke-linejoin="round"/></svg>`);
       ptr.style.left = cx - 1 + "px"; ptr.style.top = cy - 1 + "px";
       const T = this.tracks;
       return (t) => { const s = pOf(t, T[0]), op = cl(pOf(t, T[1])), ct = cl(pOf(t, T[2])), k = cl(s);
@@ -534,6 +534,9 @@ pre.spec-out .s { color: var(--teal); }
       const tc = Math.max(0, Math.min(t, total)); scene.render(tc);
       scrub.value = Math.round((tc / total) * 1000); $("tnow").textContent = tc.toFixed(2) + "s";
       if (G) G.draw(tc);
+      // a layer's sheet is only there while it has something on it: it comes on with its first move, and leaves with its last
+      if (ex > 0) scene.p.layers.forEach((l) => { const tr = scene.p.tracks.filter((x) => x.layer === l.id); if (!tr.length) return;
+        const on = l.enters ? cl((tc - Math.min(...tr.map((x) => x.at))) / 0.12) : l.leaves ? 1 - Math.max(...tr.map((x) => cl((tc - x.at) / x.dur))) : 1; scene.P[l.id].style.setProperty("--on", on); });
     }
     requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
