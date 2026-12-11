@@ -95,7 +95,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .kick { margin: 0 0 6px; font-size: 12px; font-weight: 500; color: var(--coral); }
 .side h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); }
 .rule { margin: 4px 0 0; font-size: 12.5px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
-.side h5 { display: flex; justify-content: space-between; margin: 26px 0 8px; font-size: 11.5px; font-weight: 500; color: var(--mute); }
+.side h5 { display: flex; justify-content: space-between; margin: 24px -24px 8px; padding: 16px 24px 0; border-top: 1px solid var(--line); font-size: 11.5px; font-weight: 500; color: var(--mute); }
 .side h5 span { font: 500 11px var(--mono); }
 .gph { position: relative; height: 180px; border-radius: 10px; overflow: hidden; background: var(--grain-l), #093555; }
 .key { margin: 10px 0 0; padding: 0; list-style: none; }
@@ -130,14 +130,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ph { position: absolute; top: 0; bottom: 24px; width: 1px; background: var(--coral); pointer-events: none; }
 .fact { margin: 0; font-size: 12.5px; line-height: 19px; color: var(--ink); }
 .watch { margin: 0; padding: 0; list-style: none; }
-.watch li { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding: 11px 0 12px; border-top: 1px solid var(--line); font-size: 13px; line-height: 20px; color: var(--navy); }
+.watch li { display: grid; grid-template-columns: 20px minmax(0, 1fr); padding: 4px 0; font-size: 12.5px; line-height: 19px; color: var(--navy); }
 .watch li span { font: 500 12px/20px var(--mono); color: var(--mute); }
 .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 20px; margin-top: 8px; }
 .nums b { display: block; font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -0.02em; color: var(--navy); }
 .nums span { font-size: 12px; line-height: 18px; color: var(--ink); }
+.hrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cc { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; margin-right: -8px; border-radius: 6px; font-size: 12.5px; font-weight: 500; color: var(--navy); white-space: nowrap; }
+.cc:hover, .ci:hover { background: rgba(9,53,85,.05); }
+.codew { position: relative; }
+.ci { position: absolute; top: 8px; right: 8px; display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 6px; border-radius: 6px; color: var(--navy); font-size: 12px; font-weight: 500; }
 .copy { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
 .copy em { font-style: normal; font-size: 13px; color: var(--mute); }
-pre.spec-out { margin: 0; padding: 14px; border-radius: 8px; background: #f6f4f1; box-shadow: inset 0 0 0 .5px var(--edge); font: 400 11.5px/17px var(--mono); color: var(--navy); white-space: pre-wrap; word-break: break-word; }
+pre.spec-out { margin: 0; padding: 14px 40px 14px 14px; border-radius: 8px; background: #f6f4f1; box-shadow: inset 0 0 0 .5px var(--edge); font: 400 11.5px/17px var(--mono); color: var(--navy); white-space: pre-wrap; word-break: break-word; }
 pre.spec-out .k { color: var(--mute); }
 pre.spec-out .s { color: var(--teal); }
 .side a { color: var(--navy); font-weight: 500; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgba(9,53,85,.3); }
@@ -701,21 +706,26 @@ pre.spec-out .s { color: var(--teal); }
     // if the panel changes width, draw it again at its new size
     if (!box._ro) { box._ro = new ResizeObserver(() => { if (Math.abs(box.getBoundingClientRect().width - W) > 2) buildGraph(p); }); box._ro.observe(box); }
   }
+  // copy: one move, on the title's line, and the same icon on the code itself
+  const ICO = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><rect x="4.5" y="4.5" width="7.5" height="7.5" rx="1.5"/><path d="M9.5 4.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h1.5"/></svg>`;
+  const CC = `<button class="cc" id="cp">${ICO}<span>Copy code</span></button>`;
+  const copied = (t = "Copied") => { side.querySelectorAll(".cc span, .ci span").forEach((e) => { e.textContent = t; clearTimeout(e._t); e._t = setTimeout(() => (e.textContent = e.closest(".ci") ? "" : "Copy code"), 1600); }); };
+  const codeCopy = () => side.querySelectorAll("pre.spec-out").forEach((pre) => { const w = h("div", "codew"); pre.before(w); w.append(pre); const b = h("button", "ci", w, `${ICO}<span></span>`); b.setAttribute("aria-label", "Copy code"); b.onclick = () => $("cp") && $("cp").click(); });
   function drawSide() {
     const p = PART[cur], rl = RULE[cur];
     if (rl) { const r = RL.find((x) => x.key === rSel) || {}; side.innerHTML = AUD === "agents"
-        ? `<h2>${esc(r.title || "Rules")}</h2><div class="copy"><button class="btn" id="cp">Copy for your agent</button><em id="cpd"></em></div><h5>From DESIGN-RULES.md · ${esc(r.section || "")}</h5><pre class="spec-out">${jsonView({ rule: r.title, section: r.section, says: r.text, source: "DESIGN-RULES.md" })}</pre>`
+        ? `<div class="hrow"><h2>${esc(r.title || "Rules")}</h2>${CC}</div><h5>From DESIGN-RULES.md · ${esc(r.section || "")}</h5><pre class="spec-out">${jsonView({ rule: r.title, section: r.section, says: r.text, source: "DESIGN-RULES.md" })}</pre>`
         : `<h2>Rules</h2><p class="rule">From DESIGN-RULES.md, where every call is written down. Each part also lists the rules it keeps.</p>`;
-      const cpr = $("cp"); if (cpr) cpr.onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ rule: r.title, section: r.section, says: r.text }, null, 2)); $("cpd").textContent = "Copied"; } catch { $("cpd").textContent = "Select the block and copy"; } };
-      G = null; return; }
+      const cpr = $("cp"); if (cpr) cpr.onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ rule: r.title, section: r.section, says: r.text }, null, 2)); copied(); } catch { copied("Select and copy"); } };
+      codeCopy(); G = null; return; }
     if (!p) {
       side.innerHTML = AUD === "agents"
-        ? `<h2>Read the file, not the page</h2><p class="rule">This page draws from one file: every part, its layers, its timings and the rules a change has to keep, with where each lives in the code.</p>
-           <div class="copy"><button class="btn" id="cp">Copy for your agent</button><em id="cpd"></em></div><h5>parts.json</h5><pre class="spec-out">${jsonView({ data: "parts.json", parts: DATA.parts.map((x) => x.id), ...DATA.files, repo: DATA.repo })}</pre>`
+        ? `<div class="hrow"><h2>Read the file, not the page</h2>${CC}</div><p class="rule">This page draws from one file: every part, its layers, its timings and the rules a change has to keep, with where each lives in the code.</p>
+           <h5>parts.json</h5><pre class="spec-out">${jsonView({ data: "parts.json", parts: DATA.parts.map((x) => x.id), ...DATA.files, repo: DATA.repo })}</pre>`
         : `<h2>Every part of North, taken apart</h2><p class="rule">This is the real product, running. Point at a part to open it here, watch it at real speed, then take it apart to see each layer do its piece.</p>
            <h5>The system, counted</h5><div class="nums"><div><b>57</b><span>parts, captured from the live product</span></div><div><b>150</b><span>named timings, in one file</span></div><div><b>2</b><span>devices, one set of rules</span></div><div><b>1</b><span>idea per screen</span></div></div>`;
     } else if (AUD === "agents") {
-      side.innerHTML = `<h2>${p.name}</h2><div class="copy"><button class="btn" id="cp">Copy for your agent</button><em id="cpd"></em></div>${clock(p)}
+      side.innerHTML = `<div class="hrow"><h2>${p.name}</h2>${CC}</div>${clock(p)}
         <h5>Rules a change must keep</h5><ol class="watch">${p.invariants.map((x, i) => `<li><span>${i + 1}</span>${esc(x)}</li>`).join("")}</ol>
         <h5>In the code</h5><p class="fact">${p.code.map((c) => `<a href="${DATA.repo}/blob/main/${c.file}#L${c.line}" target="_blank" rel="noopener">${esc(c.name)}</a> · ${c.file.split("/").pop()}:${c.line}`).join("<br>")}</p>
         ${p.note ? `<p class="fact" style="margin-top:8px">${esc(p.note)}</p>` : ""}<h5>parts.json</h5><pre class="spec-out">${jsonView(forAgent(p))}</pre>`;
@@ -723,8 +733,8 @@ pre.spec-out .s { color: var(--teal); }
       side.innerHTML = `<h2>${p.name}</h2><p class="rule">${p.rule}</p>${clock(p)}<h5>Closing</h5><p class="fact">${p.close}</p><h5>Used on</h5><p class="fact">${p.used}</p>`;
     }
     const cp = $("cp"); if (cp) cp.onclick = async () => { const txt = JSON.stringify(p ? forAgent(p) : DATA, (key, v) => (key === "fn" ? undefined : v), 2);
-      try { await navigator.clipboard.writeText(txt); $("cpd").textContent = "Copied"; } catch { const r = document.createRange(); r.selectNodeContents(side.querySelector("pre")); getSelection().removeAllRanges(); getSelection().addRange(r); $("cpd").textContent = "Selected, press copy"; } };
-    buildGraph(p); if (hot) setHot(hot);
+      try { await navigator.clipboard.writeText(txt); copied(); } catch { const r = document.createRange(); r.selectNodeContents(side.querySelector("pre")); getSelection().removeAllRanges(); getSelection().addRange(r); copied("Select and copy"); } };
+    codeCopy(); buildGraph(p); if (hot) setHot(hot);
   }
 
   // ---------- going between parts: the camera moves; the part stands in for its own place
