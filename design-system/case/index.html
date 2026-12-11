@@ -217,7 +217,8 @@ pre.spec-out .s { color: var(--teal); }
 .rl-view { overflow: auto; transition: opacity .3s var(--settle), transform .4s var(--settle); }
 .rl-in { max-width: 680px; margin: 0 auto; padding: 40px 32px 48px; }
 /* the picture first: the real product where the rule lives, on a quiet ground, at its own size; then what the rule is called and says */
-.rl-fig { margin: 0 0 20px; display: grid; place-items: center; padding: 28px; border-radius: 12px; background: #f1efec; }
+.rl-fig { position: relative; margin: 0 0 20px; display: grid; place-items: center; padding: 28px; border-radius: 12px; background: #f1efec; }
+.rl-fig.has-sw { padding-bottom: 60px; }
 .rl-pic { position: relative; border-radius: 6px; overflow: hidden; }
 .rl-pic img { display: block; width: 100%; height: auto; transition: opacity .45s var(--glide); }
 .rl-pic img.x { position: absolute; inset: 0; opacity: 0; }
@@ -231,13 +232,11 @@ pre.spec-out .s { color: var(--teal); }
 .rl-hd h3 { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--navy); text-wrap: balance; }
 .rl-in > p { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
 .rl-in > p code { font: 12px var(--mono); color: var(--navy); }
-.rl-sw { display: flex; gap: 14px; flex: none; }
-.rl-sw button { position: relative; font-size: 12.5px; font-weight: 500; color: var(--mute); padding-bottom: 3px; }
-.rl-sw button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--navy); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--glide); }
+/* North's own small toggle (.seg-sm): a navy-tint track, the paper pill slides under the choice */
+.rl-sw { position: absolute; left: 16px; bottom: 16px; display: inline-flex; align-items: center; height: 28px; gap: 4px; padding: 0 2.5px; border-radius: 6px; background: rgba(9,53,85,.1); }
+.rl-sw button { position: relative; z-index: 1; height: 23px; padding: 0 10px; border-radius: 4px; font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; transition: color .25s; }
 .rl-sw button.is-on { color: var(--navy); }
-.rl-sw button[data-no="1"].is-on { color: var(--coral); }
-.rl-sw button[data-no="1"]::after { background: var(--coral); }
-.rl-sw button.is-on::after { transform: none; }
+.rl-sw .pill { position: absolute; top: 2.5px; left: 0; height: 23px; border-radius: 4px; background: var(--paper); transition: transform .38s cubic-bezier(.34,1.32,.64,1), width .38s cubic-bezier(.34,1.32,.64,1); }
 .art { position: relative; display: grid; place-items: center; width: 100%; max-width: 480px; min-height: 0; font-size: 13px; color: var(--navy); }
 .art *, .art *::before, .art *::after { transition: opacity .45s var(--glide), transform .55s var(--glide), max-width .55s var(--glide), max-height .55s var(--glide), width .55s var(--glide), height .55s var(--glide), font-size .45s var(--glide), color .35s, background-color .35s, box-shadow .45s var(--glide), letter-spacing .45s, padding .55s var(--glide), margin .55s var(--glide), left .55s var(--glide), top .55s var(--glide); }
 .art .x { opacity: 0; }
@@ -788,7 +787,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     "a-list-beside-a-chart-says-how-it-relates-and-adds-up:0": "The heading says what it explains", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1": "The rows add up", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:2": "A row is a name and a change", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3": "Accounts open in place",
     "team-pages-same-bones-each-team-s-own-heart": "Same bones, one heart",
   };
-  const RSKIP = ["additions-to-the-house-style:2", "additions-to-the-house-style:3", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:4", "team-pages-same-bones-each-team-s-own-heart:0", "team-pages-same-bones-each-team-s-own-heart:1"];
+  const RSKIP = ["anchors:0", "anchors:1", "anchors:2", "anchors:3", "type:1", "additions-to-the-house-style:2", "additions-to-the-house-style:3", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:4", "team-pages-same-bones-each-team-s-own-heart:0", "team-pages-same-bones-each-team-s-own-heart:1"];
   const RL = []; (DATA.rules || []).forEach((sec) => {
     const add = (key, text) => { if (RSKIP.includes(key)) return; const lead = (text.match(/^\*\*(.+?)\*\*\s*/) || [])[1]; RL.push({ key, group: sec.short || sec.title, title: RT[key] || (lead || "").replace(/[.:]$/, "") || sec.short, text: lead ? text.replace(/^\*\*(.+?)\*\*\s*/, "") : text, section: sec.title }); };
     if (sec.items.length) sec.items.forEach((x, i) => add(`${sec.id}:${i}`, x)); else add(sec.id, sec.lead); });
@@ -807,9 +806,11 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       + ls.map((k) => `<i class="rl-mk line" style="left:${pct(k.x + k.w / 2 - 0.5, m.w)};top:${pct(k.y, m.h)};width:1px;height:${pct(k.h, m.h)}"></i>`).join(""); };
   const showOne = () => { const r = RL.find((x) => x.key === rSel), v = $("rlView"); if (!r || !v) return; const m = RJ && RJ[r.key];
     const pct = (a, b) => (a / b * 100).toFixed(3) + "%";
-    const fig = m ? `<figure class="rl-fig${rNo ? " is-no" : ""}"><div class="rl-pic" style="width:min(100%, ${m.w}px, ${Math.round(380 * m.w / m.h)}px)"><img class="y" src="${rImg(r.key)}" alt="">${m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : ""}${veil(m)}</div></figure>` : "";
-    v.innerHTML = `<div class="rl-in">${fig}<div class="rl-hd"><h3>${esc(r.title)}</h3>${m && m.no ? `<div class="rl-sw"><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : ""}</div><p>${md(r.text.charAt(0).toUpperCase() + r.text.slice(1))}</p></div>`;
-    v.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { rNo = b.dataset.no === "1"; v.querySelector(".rl-fig").classList.toggle("is-no", rNo); v.querySelectorAll("[data-no]").forEach((x) => x.classList.toggle("is-on", x === b)); }));
+    const fig = m ? `<figure class="rl-fig${rNo ? " is-no" : ""}${m.no ? " has-sw" : ""}"><div class="rl-pic" style="width:min(100%, ${m.w}px, ${Math.round(380 * m.w / m.h)}px)"><img class="y" src="${rImg(r.key)}" alt="">${m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : ""}${veil(m)}</div>${m.no ? `<div class="rl-sw"><i class="pill"></i><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : ""}</figure>` : "";
+    v.innerHTML = `<div class="rl-in">${fig}<div class="rl-hd"><h3>${esc(r.title)}</h3></div><p>${md(r.text.charAt(0).toUpperCase() + r.text.slice(1))}</p></div>`;
+    const pill = v.querySelector(".rl-sw .pill"), place = (b, inst) => { if (!pill || !b) return; if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
+    place(v.querySelector(".rl-sw .is-on"), true);
+    v.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { rNo = b.dataset.no === "1"; v.querySelector(".rl-fig").classList.toggle("is-no", rNo); v.querySelectorAll("[data-no]").forEach((x) => x.classList.toggle("is-on", x === b)); place(b); }));
     v.style.opacity = 0; v.style.transform = "translateY(6px)"; requestAnimationFrame(() => { v.style.opacity = 1; v.style.transform = "none"; }); };
 
   $("apart").onclick = () => toggleApart(!(exTo ? exTo.to : ex));

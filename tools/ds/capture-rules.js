@@ -34,16 +34,10 @@ const phoneCard = `K.pad(K.R(K.$(".nmc-calls")), 14)`;
 const workL = (t) => `(() => { const r = K.R(K.row(${JSON.stringify(t)}, 900)); return { x: r.x - 14, y: r.y - 10, w: 600, h: r.h + 20 }; })()`;
 const tiles = `K.pad(K.U(K.$$(".top.is-lead:not(.is-goals) .mtile").map(K.R)), 20)`;
 
+// Fundamentals (the frame, padding, one left edge, the page title) are not pictured: they are plain design, kept for agents in DESIGN-RULES.md
 const RULES = [
-  { k: "anchors:0", at: "dashboard", clip: `({ x: 0, y: 0, w: 1440, h: 900 })`, marks: `[{ ...K.R(K.$("main.main")), kind: "box" }, (() => { const r = K.R(K.$("header.topbar")); return { x: r.x, y: r.y + r.h - 1, w: r.w, h: 2, kind: "line" }; })()]` },
-  { k: "anchors:1", at: "dashboard", clip: `({ x: 0, y: 0, w: 1440, h: 900 })`, marks: `(() => { const m = K.R(K.$("main.main")), c = K.R(K.$(".k-hero")); return [{ x: m.x, y: m.y, w: c.x - m.x, h: m.h, kind: "band" }, { x: c.x + c.w, y: m.y, w: m.x + m.w - c.x - c.w, h: m.h, kind: "band" }]; })()` },
-  { k: "anchors:2", at: "your-day", clip: `({ x: 233, y: 14, w: 1194, h: 420 })`, marks: `(() => { const x = K.R(K.$("h1.day-line")).x; return [{ x: x - 1, y: 52, w: 2, h: 350, kind: "line" }]; })()`,
-    no: `K.style(K.$(".nd-stg"), "transform:translateX(16px)"); K.style(K.$(".ask-slot"), "transform:translateX(-10px)");` },
-  { k: "anchors:3", at: "dashboard", clip: `({ x: 0, y: 0, w: 1440, h: 900 })`, marks: `(() => { const m = K.R(K.$("main.main")); return [{ x: m.x, y: 0, w: m.w, h: m.y, kind: "band" }, { x: m.x, y: m.y + m.h, w: m.w, h: 900 - m.y - m.h, kind: "band" }]; })()`,
-    no: `K.style(K.$("main.main"), "transform:translateY(-9px)")` },
   { k: "type:0", at: "dashboard", go: felix, clip: sideRows, marks: `[]`,
     no: `const a = K.row("Sep → Oct", 380), l = K.leaf("Added Felix"), v = K.leaf("+$380K"); K.style(K.leaf("Sep → Oct"), "font-size:18px;font-weight:700"); K.style(l, "font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8a8f96"); K.style(v, "font-size:16px;font-weight:700;font-style:italic"); K.style(K.leaf("Removed teams"), "font-size:12px;color:#8a8f96")` },
-  { k: "type:1", at: "your-day", clip: `({ x: 233, y: 14, w: 1194, h: 400 })`, marks: `[{ ...K.pad(K.R(K.$("h1.day-line")), 6, 4), kind: "box" }]` },
   { k: "type:2", at: "your-day", clip: `K.pad(K.R(K.$(".nd-stg")), 20, 14)`, marks: `K.$$(".nd-stg .nd-f").map((e) => ({ ...K.pad(K.R(e), 4), kind: "box" }))` },
   { k: "color-roles:0", at: "dept-sales", go: salesSend, clip: sendCard, marks: `[{ ...K.pad(K.R(K.leaf("Send").closest("button")), 4), kind: "box" }]` },
   { k: "color-roles:1", at: "dashboard", go: felix, clip: `K.pad(K.R(K.$(".mtile.is-open svg")), 16, 12)`, marks: `[{ ...K.pad(K.U([...document.querySelectorAll(".mtile.is-open svg line, .mtile.is-open svg circle, .mtile.is-open svg text")].filter((e) => (e.getAttribute("stroke") || e.getAttribute("fill")) === "#ff725c").map(K.R)), 6), kind: "box" }]` },
