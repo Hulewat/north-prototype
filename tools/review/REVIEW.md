@@ -208,3 +208,9 @@ The section glyphs drew rings as smooth arcs with round ends, from memory, thoug
 94 grained wedges, warm-grey rest") and the numbers are in chat.jsx RingPlot. Anything the system draws by hand that stands for a
 product visual (a ring, a tick meter, a pace dot, a target, a hover) cites the source line it copies and uses its constants. If it
 can't, it uses the real component instead of a drawing.
+
+### Nothing flickers: a moving picture never waits on a decode (Seth, Dec 11)
+"Everything in the Moves section is flickering." The films swapped a CSS background to the next strip of frames mid-play, and the
+browser painted nothing until that strip was decoded: a blank frame several times a loop, worse on a slower machine. Films draw on a
+canvas from images decoded ahead (`img.decode()`), and a frame that isn't ready holds the last one. Still screenshots never show
+this: check anything that plays with a real-time recording (Playwright `recordVideo`, CPU throttled 6x) and look for one-frame dips.
