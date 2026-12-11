@@ -54,7 +54,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(9,53,85,0); opacity: calc(var(--e, 0) * var(--on, 1)); pointer-events: none; transition: box-shadow .2s, background-color .2s; }
 .plane.is-hot .ol { box-shadow: inset 0 0 0 1.5px var(--coral); }
 /* a part's name and what it does sit on the stage, top left under the way back; the side panel is left to how it moves */
-.cap { position: absolute; z-index: 5; left: 24px; top: 54px; max-width: 360px; pointer-events: none; transition: opacity .35s var(--glide), transform .45s var(--glide); }
+.cap { position: absolute; z-index: 5; left: 24px; top: 54px; max-width: 620px; pointer-events: none; transition: opacity .35s var(--glide), transform .45s var(--glide); }
 .cap[hidden] { display: none; }
 .cap h1 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); }
 .cap p { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
@@ -735,10 +735,12 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const CC = `<button class="cc" id="cp">${ICO}<span>Copy code</span></button>`;
   const copied = (t = "Copied") => { side.querySelectorAll(".cc span, .ci span").forEach((e) => { e.textContent = t; clearTimeout(e._t); e._t = setTimeout(() => (e.textContent = e.closest(".ci") ? "" : "Copy code"), 1600); }); };
   const codeCopy = () => side.querySelectorAll("pre.spec-out").forEach((pre) => { const w = h("div", "codew"); pre.before(w); w.append(pre); const b = h("button", "ci", w, `${ICO}<span></span>`); b.setAttribute("aria-label", "Copy code"); b.onclick = () => $("cp") && $("cp").click(); });
+  // the caption starts on the part's own left edge and runs as wide as the part (to 620), so it reads with what it describes
+  const placeCap = () => { const c = $("cap"); if (!c || !scene) return; const r = restRect(), f = fit(r); const e = scene.id === "dashboard" ? 0 : 8; /* restRect pads a part by 8 */ c.style.left = Math.max(24, f.x + (r.x + e) * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, (r.w - 2 * e) * f.s)) + "px"; };
   function drawSide() {
     const p = PART[cur], rl = RULE[cur], cap = $("cap");
     $("app").classList.toggle("wide", !!rl && AUD !== "agents");
-    cap.hidden = !p || AUD === "agents"; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule; }
+    cap.hidden = !p || AUD === "agents"; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule; placeCap(); }
     if (rl) { const r = RL.find((x) => x.key === rSel) || {}; side.innerHTML = AUD === "agents"
         ? `<div class="hrow"><h5 class="src">From DESIGN-RULES.md · ${esc(r.section || "")}</h5>${CC}</div><pre class="spec-out">${jsonView({ rule: r.title, section: r.section, says: r.text, source: "DESIGN-RULES.md" })}</pre>`
         : `<h2>Rules</h2><p class="rule">From DESIGN-RULES.md, where every call is written down. Each part also lists the rules it keeps.</p>`;
@@ -871,7 +873,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     }
     requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
-  addEventListener("resize", () => { clearTimeout(go.r); go.r = setTimeout(() => { if (!scene) { setCam(fit(FULL, 24)); placeSpots(); } else setCam(ex > 0.5 ? fit(apartRect(), 40, 1.4) : fit(restRect(), undefined, 0.9)); }, 150); });
+  addEventListener("resize", () => { clearTimeout(go.r); go.r = setTimeout(() => { if (!scene) { setCam(fit(FULL, 24)); placeSpots(); } else { setCam(ex > 0.5 ? fit(apartRect(), 40, 1.4) : fit(restRect(), undefined, 0.9)); placeCap(); } }, 150); });
 
   setCam(fit(FULL, 24)); setAud(AUD); go(location.hash.slice(1) || "overview");
 })();
