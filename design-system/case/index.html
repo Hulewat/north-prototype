@@ -157,7 +157,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tm li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 13px; line-height: 18px; color: var(--navy); font-weight: 500; }
 .tm li em { font: 500 11.5px var(--mono); font-style: normal; color: var(--mute); white-space: nowrap; }
 .tm.lk li { position: relative; margin: 0 -8px; padding: 4px 8px; border-radius: 6px; overflow: hidden; cursor: pointer; } .tm.lk li span { position: relative; } /* hover grows from the pointer, like every list */
-.ctl .exs { position: relative; left: auto; bottom: auto; }
+.exs { position: absolute; z-index: 6; left: 32px; bottom: auto; } /* the examples, under the move's caption */
 .hrow h5.src { margin: 0; padding: 0; border: 0; }
 .hrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cc { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; margin-right: -8px; border-radius: 6px; font-size: 12.5px; font-weight: 500; color: var(--navy); white-space: nowrap; }
@@ -831,7 +831,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // ---------- a move: North itself, doing it. The real prototype runs each example of the move in turn (a tile, a meeting, a deck, the
   // accounts behind a row), from its own page: open, hold, Esc. The toggle under it picks one; pause holds where it is
   let MV = null;
-  const W8 = (ms, me) => new Promise((ok) => { const t0 = now(); const tick = () => { if (MV !== me) return ok(false); if (paused) { setTimeout(tick, 120); return; } if ((now() - t0) * 1000 >= ms) return ok(true); setTimeout(tick, 60); }; tick(); });
+  const W8 = (ms, me) => new Promise((ok) => { const t0 = now(); const tick = () => { if (MV !== me) return ok(false); if (paused || me.hold) { setTimeout(tick, 120); return; } if ((now() - t0) * 1000 >= ms) return ok(true); setTimeout(tick, 60); }; tick(); });
   const ACT = { // each example's open, driven through the product's own handlers
     press: (w, el) => { if (!el) return; const r = el.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: r.x + Math.min(30, r.width / 2), clientY: r.y + Math.min(18, r.height / 2), pointerType: "mouse", button: 0 };
       el.dispatchEvent(new w.PointerEvent("pointerdown", o)); el.dispatchEvent(new w.MouseEvent("mousedown", o)); el.dispatchEvent(new w.PointerEvent("pointerup", o)); el.dispatchEvent(new w.MouseEvent("mouseup", o)); el.dispatchEvent(new w.MouseEvent("click", o)); },
@@ -841,16 +841,26 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     deck: (w, d) => { const e = [...d.querySelectorAll("body *")].find((x) => x.children.length === 0 && x.textContent.trim().startsWith("Fello demo deck")); ACT.press(w, e && (e.closest("button, a, [role=button]") || e)); },
     accounts: async (w, d, me) => { ACT.tile(w, d); if (!(await W8(1700, me))) return; let e = ACT.text(d, "Removed teams"); while (e && e.getBoundingClientRect().width < 380) e = e.parentElement; ACT.press(w, e); },
     esc: (w, d) => { d.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); w.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" })); } };
-  const fullCam = () => { const c = $("cap"), top = c && !c.hidden ? c.offsetTop + c.offsetHeight + 28 : 24, W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - 48) / 1440, (H - top - 24) / 900, 0.9); return { s, x: (W - 1440 * s) / 2, y: top }; };
-  function stopMove() { if (!MV) return; const w = ifr.contentWindow, d = doc(); MV = null; $("exs") && $("exs").remove(); ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = false)); try { ACT.esc(w, d); ACT.esc(w, d); w.location.hash = "#dashboard"; } catch {} }
+  // only the thing doing the move shows: the rest of North goes invisible around it (its ground too), so the open reads on its own
+  const LIFT = { tile: ".top.is-lead:not(.is-goals)", accounts: ".top.is-lead:not(.is-goals)", meeting: "section.mg-calc", deck: "main.main" };
+  const lift = (d, sel) => { if (!d || !d.head) return; let st = d.getElementById("tk-lift"); if (!st) { st = d.createElement("style"); st.id = "tk-lift"; d.head.append(st); }
+    st.textContent = sel ? `html,body{background:transparent!important}body *{visibility:hidden!important}${sel},${sel} *{visibility:visible!important}clipPath,clipPath *{visibility:visible!important}` : ""; };
+  const frameOn = (r) => { const x = $("exs"), top = x ? x.offsetTop + x.offsetHeight + 24 : 120, W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - 96) / r.width, (H - top - 32) / r.height, 1); return { s, x: (W - r.width * s) / 2 - r.left * s, y: top - r.top * s }; };
+  function stopMove() { if (!MV) return; const w = ifr.contentWindow, d = doc(); MV = null; $("exs") && $("exs").remove(); ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = false)); $("cap").style.left = ""; try { lift(d, null); ACT.esc(w, d); ACT.esc(w, d); w.location.hash = "#dashboard"; } catch {} }
+  // take it apart, from a move: the example's own part (its captured layers) takes the live product's place, and comes back together into it
+  function moveApart(on) { const me = MV; if (!me) return; const x = (MOVE[cur].examples || [])[me.i]; if (!x || !x.part) return;
+    if (on) { me.hold = true; const w = ifr.contentWindow, d = doc(); ACT.esc(w, d); ACT.esc(w, d); ifr.style.opacity = 0; scene = mountPart(x.part); ["scrub", "tnow"].forEach((k) => ($(k).hidden = false)); setCam(fit(restRect())); t = 0; setTimeout(() => toggleApart(true), 60); }
+    else { toggleApart(false); setTimeout(() => { if (MV !== me) return; unmount(); ["scrub", "tnow"].forEach((k) => ($(k).hidden = true)); ifr.style.opacity = 1; me.hold = false; me.jump = me.i; }, 1300); } }
   function moveView(id) { const M = MOVE[id], me = (MV = { i: 0 }); spots.textContent = ""; ctl.hidden = false; ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = true));
-    const exs = h("div", "rl-sw exs", ctl); exs.id = "exs"; exs.innerHTML = `<i class="pill"></i>` + M.examples.map((x, i) => `<button data-i="${i}">${esc(x.name)}</button>`).join("");
+    const c = $("cap"); c.style.left = "32px"; c.style.width = "620px";
+    const exs = h("div", "rl-sw exs", stage); exs.id = "exs"; exs.innerHTML = `<i class="pill"></i>` + M.examples.map((x, i) => `<button data-i="${i}">${esc(x.name)}</button>`).join("");
     const pill = exs.querySelector(".pill"), mark = (i, inst) => { exs.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === i)); const b = exs.querySelector(`[data-i="${i}"]`); if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
-    exs.querySelectorAll("button").forEach((b) => (b.onclick = () => { me.jump = +b.dataset.i; }));
-    ifr.style.clipPath = ""; ifr.style.transition = "opacity .4s"; ifr.style.opacity = 1;
-    (async () => { await W8(60, me); mark(0, true); setCam(fullCam()); placeCapAt({ x: 0, y: 0, w: 1440, h: 900 }, fullCam());
+    exs.querySelectorAll("button").forEach((b) => (b.onclick = () => { if (scene) moveApart(false); me.jump = +b.dataset.i; }));
+    ifr.style.clipPath = ""; ifr.style.transition = "opacity .4s"; ifr.style.opacity = 0;
+    (async () => { await W8(60, me); exs.style.top = c.offsetTop + c.offsetHeight + 16 + "px"; mark(0, true);
       while (MV === me) { if (me.jump != null) { me.i = me.jump; me.jump = null; } const x = M.examples[me.i], w = ifr.contentWindow, d = doc(); if (!loaded || !d) { if (!(await W8(400, me))) return; continue; }
-        mark(me.i); ACT.esc(w, d); ACT.esc(w, d); w.location.hash = "#" + x.at; if (!(await W8(1300, me))) return;
+        mark(me.i); $("apart").hidden = !x.part; ifr.style.opacity = 0; ACT.esc(w, d); ACT.esc(w, d); lift(d, null); w.location.hash = "#" + x.at; if (!(await W8(1100, me))) return;
+        const el = doc().querySelector(LIFT[x.id]); lift(doc(), LIFT[x.id]); if (el) setCam(frameOn(el.getBoundingClientRect())); ifr.style.opacity = 1; if (!(await W8(450, me))) return;
         await ACT[x.id](w, doc(), me); for (let k = 0; k < 36 && me.jump == null; k++) if (!(await W8(100, me))) return; // hold it open 3.6s
         ACT.esc(w, doc()); ACT.esc(w, doc()); if (me.jump == null) { if (!(await W8(1000, me))) return; me.i = (me.i + 1) % M.examples.length; } } })(); }
   addEventListener("hashchange", () => go(location.hash.slice(1)));
@@ -896,13 +906,13 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const dev = (d) => d === "phone" ? "Phone" : "Desktop";
     let body = "";
     if (m && m.parts) body = `<div class="rl-yes rl-pair">${m.parts.map((x, i) => `<div class="rl-one"><span class="rl-dev">${dev(x.device)}</span>${pic(rImg(r.key).replace(".png", `-${i}.png`), x.w, x.h)}</div>`).join("")}</div>`
-      + (m.no ? `<div class="rl-nope"><div class="rl-one"><span class="rl-dev">Desktop</span>${pic(rImg(r.key, 1), m.no.w, m.no.h, "", "n")}</div></div>` : "");
-    else if (m) body = `<div class="rl-yes"><div class="rl-one"><span class="rl-dev">${dev(m.device)}</span>${pic(rImg(r.key), m.w, m.h, (m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : "") + veil(m, rImg(r.key)))}</div></div>`;
+      + (m.no ? `<div class="rl-nope"><div class="rl-one"><span class="rl-dev">Desktop, with a phone page in a modal</span>${pic(rImg(r.key, 1), m.no.w, m.no.h, "", "n")}</div></div>` : "");
+    else if (m) body = `<div class="rl-yes"><div class="rl-one">${pic(rImg(r.key), m.w, m.h, (m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : "") + veil(m, rImg(r.key)))}</div></div>`;
     const sw = m && m.no ? `<div class="rl-sw"><i class="pill"></i><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : "";
     v.innerHTML = `<figure class="rl-fig${rNo ? " is-no" : ""}">${body}${sw}</figure><div class="rl-in"><h3>${esc(r.title)}</h3><p>${md(r.text.charAt(0).toUpperCase() + r.text.slice(1))}</p></div>`;
-    const fig = v.querySelector(".rl-fig"), size = () => { const W = fig.clientWidth - 96, H = fig.clientHeight - 40 - 76 - 22; // room above the toggle and the device names
+    const fig = v.querySelector(".rl-fig"), size = () => { const W = fig.clientWidth - 96, H = fig.clientHeight - 40 - 76 - (fig.querySelector(".rl-dev") ? 22 : 0); // room above the toggle and the device names
       fig.querySelectorAll(".rl-yes, .rl-nope").forEach((g) => { const ps = [...g.querySelectorAll(".rl-pic")], ws = ps.map((e) => +e.dataset.w), hs = ps.map((e) => +e.dataset.h), gap = 48 * (ps.length - 1);
-        let s = ps.map((e, i) => H / hs[i]); const tw = s.reduce((a, x, i) => a + x * ws[i], 0) + gap; if (tw > W) s = s.map((x) => x * (W - gap) / (tw - gap)); s = s.map((x) => Math.min(x, 2));
+        let s = ps.map((e, i) => H / hs[i]); const tw = s.reduce((a, x, i) => a + x * ws[i], 0) + gap; if (tw > W) s = s.map((x) => x * (W - gap) / (tw - gap)); s = s.map((x) => Math.min(x, 1)); /* never past real size: the product at its own scale, sharp */
         ps.forEach((e, i) => { e.style.width = Math.round(ws[i] * s[i]) + "px"; e.style.height = Math.round(hs[i] * s[i]) + "px"; }); }); };
     size(); if (!fig._ro) { fig._ro = new ResizeObserver(size); fig._ro.observe(fig); }
     const pill = v.querySelector(".rl-sw .pill"), place = (b, inst) => { if (!pill || !b) return; if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
@@ -910,7 +920,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     v.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { rNo = b.dataset.no === "1"; fig.classList.toggle("is-no", rNo); v.querySelectorAll("[data-no]").forEach((x) => x.classList.toggle("is-on", x === b)); place(b); }));
     const tx = v.querySelector(".rl-in"); tx.style.opacity = 0; requestAnimationFrame(() => { tx.style.opacity = 1; }); };
 
-  $("apart").onclick = () => toggleApart(!(exTo ? exTo.to : ex));
+  $("apart").onclick = () => { if (MV) return moveApart(!scene || !(exTo ? exTo.to : ex)); toggleApart(!(exTo ? exTo.to : ex)); };
   const dial = h("div", "dial", stage); dial.hidden = true;
   const DIALS = [["x", "Height", 30, 80, 1, "°"], ["z", "Turn", -60, 0, 1, "°"], ["gap", "Spacing", 0.4, 2, 0.05, "×"]];
   dial.innerHTML = DIALS.map(([k, l, a0, a1, st, u]) => `<label>${l}<input type="range" min="${a0}" max="${a1}" step="${st}" data-k="${k}"><span data-v="${k}"></span></label>`).join("") + `<div class="dl"><button class="lk" id="isoCp">Copy values</button><button class="lk" id="isoRs">Reset</button></div>`;

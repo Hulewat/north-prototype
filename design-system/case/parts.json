@@ -970,7 +970,8 @@
         {
           "id": "tile",
           "name": "A tile",
-          "at": "dashboard"
+          "at": "dashboard",
+          "part": "metric-tile"
         },
         {
           "id": "meeting",
