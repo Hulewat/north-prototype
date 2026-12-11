@@ -35,7 +35,7 @@ const FILMS = [
   { id: "tile", at: "dashboard", region: ".top.is-lead:not(.is-goals)", start: () => F.press(document.querySelector('.mtile[data-id="felix"]')), dur: 1.5,
     layers: [{ id: "around", name: "Its neighbours and the page", show: ".top.is-lead:not(.is-goals)", hide: '.mtile[data-id="felix"]' }, { id: "thing", name: "The tile", show: '.mtile[data-id="felix"]' }] },
   { id: "meeting", at: "your-day", before: () => { const e = F.text("Marketing weekly", (x) => x.getBoundingClientRect().y > 450); e.scrollIntoView({ block: "center" }); }, region: ".mg-frame",
-    start: () => F.press(F.text("Marketing weekly", (x) => x.closest(".mg-cg, .mg-frame"))), dur: 0.8,
+    lead: 0.4, start: () => F.press(F.text("Marketing weekly", (x) => x.closest(".mg-cg, .mg-frame"))), dur: 0.8,
     layers: [{ id: "around", name: "The calendar", show: ".mg-frame", hide: "article.mg-rc" }, { id: "thing", name: "The meeting", show: "article.mg-rc" }] },
   { id: "accounts", at: "dashboard", before: async (p) => { await p.evaluate(() => F.press(document.querySelector('.mtile[data-id="felix"]'))); await p.clock.runFor(1800); }, region: ".mtile.is-open",
     start: () => F.press(F.row(F.text("Removed teams"), 380)), dur: 0.8,
@@ -92,7 +92,8 @@ const FILMS = [
     // into strips (frames stacked, as many as fit under webp's 16383px), webp with alpha kept: a few files a layer, a tenth of the weight
     const per = Math.max(1, Math.floor(16000 / Math.round(clip.height * 2)));
     execFileSync("python3", ["-c", `import sys,os\nfrom PIL import Image\nd,n,per=sys.argv[1],int(sys.argv[2]),int(sys.argv[3])\nfor L in sys.argv[4:]:\n  fr=[os.path.join(d,f'{L}-{i}.png') for i in range(n)]\n  for k in range(0,n,per):\n    ims=[Image.open(f) for f in fr[k:k+per]]; w,h=ims[0].size; s=Image.new('RGBA',(w,h*len(ims)))\n    for j,im in enumerate(ims): s.paste(im,(0,j*h))\n    s.save(os.path.join(d,f'{L}-s{k//per}.webp'),'WEBP',quality=84,method=4)\n  [os.remove(f) for f in fr]`, dir, String(n), String(per), ...layers.map((L) => L.id)]);
-    meta[f.id] = { w: Math.round(clip.width), h: Math.round(clip.height), fps: FPS, frames: n, per, layers: layers.map((L) => ({ id: L.id, name: L.name })) };
+    // lead: the seconds of rest before the move starts (frame lead × fps is the move's t = 0), so the page keeps the film and its clock in step
+    meta[f.id] = { w: Math.round(clip.width), h: Math.round(clip.height), fps: FPS, frames: n, per, lead: lead / FPS, layers: layers.map((L) => ({ id: L.id, name: L.name })) };
     console.log("film", f.id, n, "frames ×", layers.length, "layers", meta[f.id].w + "×" + meta[f.id].h); await p.close();
   }
   fs.writeFileSync(path.join(OUT, "films.json"), JSON.stringify(meta, null, 1)); await b.close();

@@ -14,13 +14,14 @@
     "id": "thing",
     "name": "The tile"
    }
-  ]
+  ],
+  "lead": 0.0
  },
  "meeting": {
   "w": 776,
   "h": 660,
   "fps": 30,
-  "frames": 25,
+  "frames": 37,
   "per": 12,
   "layers": [
    {
@@ -31,7 +32,8 @@
     "id": "thing",
     "name": "The meeting"
    }
-  ]
+  ],
+  "lead": 0.4
  },
  "accounts": {
   "w": 1070,
@@ -48,7 +50,8 @@
     "id": "thing",
     "name": "The accounts"
    }
-  ]
+  ],
+  "lead": 0.0
  },
  "topics": {
   "w": 564,
@@ -65,7 +68,8 @@
     "id": "rows",
     "name": "The topics"
    }
-  ]
+  ],
+  "lead": 0.0
  },
  "flag": {
   "w": 1070,
@@ -86,7 +90,8 @@
     "id": "pointer",
     "name": "The pointer"
    }
-  ]
+  ],
+  "lead": 0.3
  },
  "line": {
   "w": 1070,
@@ -103,7 +108,8 @@
     "id": "chart",
     "name": "The marks"
    }
-  ]
+  ],
+  "lead": 0.0
  },
  "pace": {
   "w": 1070,
@@ -120,7 +126,8 @@
     "id": "chart",
     "name": "The chart"
    }
-  ]
+  ],
+  "lead": 0.0
  },
  "ask": {
   "w": 1070,
@@ -141,7 +148,8 @@
     "id": "pointer",
     "name": "The pointer"
    }
-  ]
+  ],
+  "lead": 0.3
  },
  "book": {
   "w": 764,
@@ -158,7 +166,8 @@
     "id": "go",
     "name": "Book it, then the work"
    }
-  ]
+  ],
+  "lead": 0.4
  },
  "nav": {
   "w": 216,
@@ -179,6 +188,7 @@
     "id": "pointer",
     "name": "The pointer"
    }
-  ]
+  ],
+  "lead": 0.3
  }
 }

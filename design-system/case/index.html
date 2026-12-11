@@ -393,8 +393,12 @@ pre.spec-out .s { color: var(--teal); }
 .sk.is-open > b { opacity: 0; }
 .sk-ph { background: var(--paper); }
 .sk-n { position: absolute; top: 0; right: 0; bottom: 0; width: 380px; overflow: auto; padding: 28px 28px 40px; border-left: 1px solid var(--line); background: var(--paper); opacity: 0; }
-.sk-n h2 { margin: 0 40px 6px 0; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--navy); }
-.sk-n > p { margin: 0 0 20px; font-size: 14px; line-height: 21px; color: var(--ink); text-wrap: pretty; }
+.sk-hd { display: flex; align-items: center; height: 30px; margin: -6px 0 22px; } /* For people / For agents, on the close button's line (its centre 37px down) */
+.sk-n h2 { margin: 0 0 6px; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--navy); }
+.sk-n .hrow { margin-bottom: 6px; } .sk-n .hrow h2 { margin: 0; }
+.sk-n .sk-b > p { margin: 0 0 20px; font-size: 14px; line-height: 21px; color: var(--ink); text-wrap: pretty; }
+.sk-n .sk-b > h5 { margin: 22px 0 8px; font-size: 11.5px; line-height: 16px; font-weight: 500; color: var(--mute); }
+.aud { transition: opacity .25s var(--soft), visibility 0s; } .aud.is-off { opacity: 0; visibility: hidden; transition: opacity .25s var(--soft), visibility 0s .25s; } /* on a section, the choice lives in each open box */
 .sk-n .md p, .sk-n .md li { font-size: 13px; line-height: 20px; color: var(--ink); }
 .sk-n .md h5 { margin: 22px 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--navy); }
 .sk-n .md ul { margin: 0 0 10px; padding-left: 18px; } .sk-n .md li { margin-bottom: 6px; }
@@ -651,7 +655,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       const per = f.per || 1, strips = Math.ceil(f.frames / per);
       this.layers.forEach((l) => { const e = h("div", "img", P[l.id]); Object.assign(e.style, { left: 0, top: 0, width: f.w + "px", height: f.h + "px", backgroundSize: "100% auto", backgroundRepeat: "no-repeat" }); el[l.id] = e;
         for (let k = 0; k < strips; k++) new Image().src = `${dir}${l.id}-s${k}.webp`; }); // frames come in strips: one picture holds several
-      let last = -1; return (t) => { const i = Math.max(0, Math.min(f.frames - 1, Math.round(t * f.fps))); if (i === last) return; last = i; const k = Math.floor(i / per), y = -(i % per) * f.h;
+      let last = -1; return (t) => { const i = Math.max(0, Math.min(f.frames - 1, Math.round((t + (f.lead || 0)) * f.fps))); /* the move starts at t = 0 on the clock: the rest beat before it plays in the pre-roll */ if (i === last) return; last = i; const k = Math.floor(i / per), y = -(i % per) * f.h;
         for (const id in el) { el[id].style.backgroundImage = `url(${dir}${id}-s${k}.webp)`; el[id].style.backgroundPosition = `0 ${y}px`; } }; },
     chart(P) {
       const k = this.box.chart, m = CHM[k], W = m ? m.box.w : this.box.w, H = m ? m.box.h : this.box.h, src = (l) => `img/ch-${k}-${l}.png`;
@@ -778,7 +782,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const P = {}; p.layers.forEach((l) => { const pl = h("div", "plane" + (l.edge ? " has-edge" : ""), rig); pl.dataset.l = l.id; P[l.id] = pl; pl._ol = h("div", "ol", pl); pl._mk = h("i", "k", pl); pl._mk.style.top = box.h + "px";
 });
     const render = (fm ? BUILD.film : BUILD[id] || BUILD.chart).call(p, P);
-    total = Math.max(...p.tracks.map((x) => x.at + x.dur), fm ? (fm.frames - 1) / fm.fps : 0); /* a film runs to its last frame */
+    total = Math.max(...p.tracks.map((x) => x.at + x.dur), fm ? (fm.frames - 1) / fm.fps - (fm.lead || 0) : 0); /* a film runs to its last frame; its rest beat plays before t = 0 */
     const gap = Math.max(90, box.h * 0.46); // scaled by ISO.gap below
     return { id, p, spec, rig, P, render, gap, box, at, live: !!box.place };
   }
@@ -861,8 +865,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const placeCap = () => { const c = $("cap"); if (!c || !scene) return; const r = restRect(), f = cur === "dashboard" ? dashCam() : fit(r); const e = scene.id === "dashboard" ? 0 : 8; /* restRect pads a part by 8 */ c.style.left = Math.max(48, f.x + (r.x + e) * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, (r.w - 2 * e) * f.s)) + "px"; };
   function drawSide() {
     const p = PART[cur], rl = RULE[cur], cap = $("cap");
-    $("app").classList.toggle("wide", ((!!rl || cur === "overview" || !!SECS[cur]) && AUD !== "agents") || KITID.has(cur)); /* a component brings its own notes */
-    if (SECS[cur]) { cap.hidden = true; if (AUD === "agents") side.innerHTML = `<div class="hrow"><h2>${esc(SECS[cur].name)}</h2>${CC}</div><pre class="spec-out">${jsonView(SECS[cur].kids.map((k) => { const c = KIT.comps.find((x) => "c-" + x.id === k.id || (DATA.parts.find((pp) => pp.id === k.id) || {}).kit === x.id) || {}; return { component: c.id, says: c.sub, readme: `design-system/project/components/${c.id}/README.md` }; }))}</pre>`; return; }
+    $("app").classList.toggle("wide", ((!!rl || cur === "overview") && AUD !== "agents") || !!SECS[cur] || KITID.has(cur)); /* a component brings its own notes; a section's boxes carry theirs, for people or for agents */
+    if (SECS[cur]) { cap.hidden = true; side.textContent = ""; return; } /* the open box holds For people / For agents */
     if (KITID.has(cur)) { G = null; const c = KCOMP[cur], f = cur.startsWith("f-") && cur.slice(2);
       $("app").classList.toggle("wide", !!f && AUD !== "agents"); cap.style.top = ""; cap.hidden = !c || AUD === "agents";
       const intro = c ? (c.readme || "").replace(/^#[^\n]*\n+/, "").split(/\n\n/)[0].trim() : "", useIntro = intro && !/:$/.test(intro) && !/^[-*]/.test(intro);
@@ -925,14 +929,14 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // ---------- going between parts: the camera moves; the part stands in for its own place
   let SEC_OPEN = null;
   function go(id) {
-    if (id && id.startsWith("c-") && SEC_OF[id] && AUD !== "agents") { SEC_OPEN = id; if (SECS[SEC_OF[id]] && cur === SEC_OF[id]) { HOW = null; sxOpen(id); return; } id = SEC_OF[id]; } /* a component opens in its section */
+    if (id && id.startsWith("c-") && SEC_OF[id]) { SEC_OPEN = id; /* for people or for agents, a component opens in its section: the box holds both */ if (SECS[SEC_OF[id]] && cur === SEC_OF[id]) { HOW = null; sxOpen(id); return; } id = SEC_OF[id]; } /* a component opens in its section */
     if (!PART[id] && !RULE[id] && !MOVE[id] && !KITID.has(id) && !SECS[id] && id !== "overview") id = "overview";
     if (id === cur) { HOW = null; return; }
     if (HOW === "link" && cur) trail.push(cur); else if (HOW === "back") trail.pop(); else trail = []; HOW = null; cur = id;
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id)); openTo(id);
     stopLive(); stopMove(); ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; k = 1; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = !trail.length; $("backT").textContent = trail.length ? NAME[trail[trail.length - 1]] || "Back" : ""; stage.classList.toggle("no-back", !trail.length); /* the rules carry their own list; Overview is in the rail */ $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = 0; /* the overview draws its own layers while North loads behind them */
-    ruleDoc.hidden = !RULE[id]; cover.hidden = id !== "overview"; cwrap.hidden = !id.startsWith("c-"); fdoc.hidden = !id.startsWith("f-"); secDoc.hidden = !SECS[id];
+    document.querySelector(".aud").classList.toggle("is-off", !!SECS[id]); ruleDoc.hidden = !RULE[id]; cover.hidden = id !== "overview"; cwrap.hidden = !id.startsWith("c-"); fdoc.hidden = !id.startsWith("f-"); secDoc.hidden = !SECS[id];
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
     else if (KITID.has(id)) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; id.startsWith("c-") ? showComp(KCOMP[id]) : showDoc(id.slice(2)); }
     else if (id === "overview") { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showCover(); }
@@ -966,16 +970,18 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // ---------- a move: what North does, shown by its examples, each a film of the real product (see capture-films.js) played as a part:
   // the same bar to play and scrub, the same timing graph, Take it apart. The toggle under the caption picks one; nothing changes by itself
   let MV = null;
-  const moveCam = () => { const x = $("exs"), c = $("cap"), top = x && !x.hidden ? x.offsetTop + x.offsetHeight + 28 : c && !c.hidden ? c.offsetTop + c.offsetHeight + 28 : 140, W = stage.clientWidth, H = stage.clientHeight, b = scene ? scene.box : { w: 1070, h: 600 }, s = Math.min((W - 96) / 1070, (H - top - 24) / 660, 1); return { s, x: (W - b.w * s) / 2, y: top }; }; // one scale for every example
+  const moveCam = () => { const x = $("exs"), c = $("cap"), top = x && !x.hidden ? x.offsetTop + x.offsetHeight + 28 : c && !c.hidden ? c.offsetTop + c.offsetHeight + 28 : 140, W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - 96) / 1070, (H - top - 24) / 660, 1); return { s, x: 48, y: top }; }; // one scale for every example, every film on the caption's left edge (the stage's --gx), never centred on its own
+  const placeExs = () => { const x = $("exs"), c = $("cap"); if (!x || !c) return; x.style.top = c.offsetTop + c.offsetHeight + 16 + "px"; }; // the examples sit under the caption however many lines it takes
   function stopMove() { if (!MV) return; MV = null; $("exs") && $("exs").remove(); $("cap").style.left = ""; $("cap").style.width = ""; }
   function moveShow(i) { const M = MOVE[cur]; if (!M || !MV) return; MV.i = i; const x = M.examples[i]; unmount(); setEx(0); exTo = null; k = 1; stage.classList.remove("can-zoom"); $("apart").textContent = "Take it apart";
     scene = mountPart(x.part); t = -PRE; MV.mark(i); setCam(moveCam()); drawSide(); }
   function moveView(id) { const M = MOVE[id]; MV = { i: 0 }; spots.textContent = ""; ctl.hidden = false; ifr.style.opacity = 0;
-    const c = $("cap"); c.style.left = "32px"; c.style.width = "620px";
+    const c = $("cap"); c.style.left = ""; c.style.width = "620px"; /* on the stage's gutter, the same edge as the examples and the film */
     const exs = h("div", "rl-sw exs", stage); exs.id = "exs"; exs.innerHTML = `<i class="pill"></i>` + M.examples.map((x, i) => `<button data-i="${i}">${esc(x.name)}</button>`).join("");
     const pill = exs.querySelector(".pill"); MV.mark = (i, inst) => { exs.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === i)); const b = exs.querySelector(`[data-i="${i}"]`); if (!b.offsetWidth) return; if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
     exs.querySelectorAll("button").forEach((b) => (b.onclick = () => moveShow(+b.dataset.i))); exs.hidden = M.examples.length < 2; /* one example needs no choice */
-    moveShow(0); requestAnimationFrame(() => { if (!MV) return; exs.style.top = c.offsetTop + c.offsetHeight + 16 + "px"; MV.mark(MV.i, true); setCam(moveCam()); }); }
+    moveShow(0); const place = () => { if (!MV || cur !== id) return; placeExs(); MV.mark(MV.i, true); setCam(moveCam()); };
+    requestAnimationFrame(place); document.fonts && document.fonts.ready.then(place); } /* again once the fonts are in: the caption can change height */
   addEventListener("hashchange", () => go(location.hash.slice(1)));
 
   // ---------- the cover: the North mark with the whole crew beside it, stood together; they settle in one after another. The same cover
@@ -1615,9 +1621,24 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (!c.querySelector("iframe").getAttribute("src")) kitLoad(c);
     c.scrollIntoView({ block: "nearest" }); const grid = c.parentElement, r0 = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }, ph = document.createElement("div"); ph.className = "sk-ph"; ph.style.cssText = c.style.cssText; grid.insertBefore(ph, c); c._ph = ph; c._r0 = r0;
     const kc = KIT.comps.find((x) => x.id === c.dataset.kit) || {}, rd = (kc.readme || "").replace(/^#[^\n]*\n+/, ""), parts = rd.split(/\n\n/), intro = parts[0] && !/^[-*]/.test(parts[0].trim()) ? parts.shift().trim() : kc.sub || "";
-    const n = h("div", "sk-n", c); n.innerHTML = `<h2>${esc(c.querySelector("b").textContent)}</h2><p>${esc(intro.replace(/`/g, ""))}</p><div class="md">${mdHTML(parts.join("\n\n"))}</div>${c.dataset.part ? `<button class="sk-go" data-go="${esc(c.dataset.part)}">Watch it move →</button>` : ""}`;
+    // its notes, read for people or for agents: the choice lives here, in the box, on the close button's line (North's small toggle)
+    const n = h("div", "sk-n", c), name = c.querySelector("b").textContent;
+    n.innerHTML = `<div class="sk-hd"><div class="rl-sw md"><i class="pill"></i><button data-a="people">For people</button><button data-a="agents">For agents</button></div></div><div class="sk-b"></div>`;
+    const people = () => `<h2>${esc(name)}</h2><p>${esc(intro.replace(/`/g, ""))}</p><div class="md">${mdHTML(parts.join("\n\n"))}</div>${c.dataset.part ? `<button class="sk-go" data-go="${esc(c.dataset.part)}">Watch it move →</button>` : ""}`;
+    const spec = () => { const code = [], styles = []; ((kc.readme || "").split(/\n## Code\n/)[1] || "").split("\n").forEach((l) => { const m = l.match(/^- \[(?:(.+?) · )?(\S+) L(\d+)\]\((\S+?)\)/); if (!m) return; const cl = m[1] && m[1].match(/^`\.([\w-]+)`$/);
+        (cl ? styles : code).push(cl ? { class: cl[1], file: "source/src/" + m[2], line: +m[3], url: m[4] } : { ...(m[1] ? { name: m[1] } : {}), file: "source/src/" + m[2], line: +m[3], url: m[4] }); });
+      return { component: kc.id, group: kc.group, says: kc.sub, code, styles, preview: `design-system/project/components/${kc.id}/preview.html`, readme: `design-system/project/components/${kc.id}/README.md` }; };
+    const agents = () => `<div class="hrow"><h2>${esc(name)}</h2><button class="cc sk-cp">${ICO}<span>Copy code</span></button></div><p>${esc(kc.sub || "")}</p><h5>${esc(kc.id || "")}</h5><pre class="spec-out">${jsonView(spec())}</pre><h5>README.md</h5><pre class="spec-out">${esc(kc.readme || "")}</pre>`;
+    const sw = n.querySelector(".rl-sw"), pill = sw.querySelector(".pill"), body = n.querySelector(".sk-b");
+    const mark = (inst) => { sw.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", b.dataset.a === AUD)); const b = sw.querySelector(".is-on"); if (!b || !b.offsetWidth) return requestAnimationFrame(() => mark(true));
+      if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
+    const fill = () => { body.innerHTML = AUD === "agents" ? agents() : people(); body.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
+      const gb = body.querySelector(".sk-go"); if (gb) gb.onclick = () => nav(gb.dataset.go);
+      const cp = body.querySelector(".sk-cp"); if (cp) cp.onclick = async () => { const s = cp.querySelector("span"); try { await navigator.clipboard.writeText(JSON.stringify(spec(), null, 2)); s.textContent = "Copied"; } catch { const r = document.createRange(); r.selectNodeContents(body.querySelector("pre")); getSelection().removeAllRanges(); getSelection().addRange(r); s.textContent = "Select and copy"; } clearTimeout(cp._t); cp._t = setTimeout(() => (s.textContent = "Copy code"), 1600); }; };
+    fill(); mark(true);
+    sw.onclick = (e) => { const b = e.target.closest("button"); if (!b || b.dataset.a === AUD) return; e.stopPropagation(); AUD = b.dataset.a; try { localStorage.setItem("tk-aud", AUD); } catch {} document.body.classList.toggle("is-agents", AUD === "agents"); $("audP").classList.toggle("is-on", AUD === "people"); $("audA").classList.toggle("is-on", AUD === "agents"); mark();
+      body.getAnimations().forEach((a) => a.cancel()); body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: "ease-out", fill: "forwards" }).onfinish = () => { fill(); n.scrollTop = 0; body.getAnimations().forEach((a) => a.cancel()); body.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "cubic-bezier(.22,1,.36,1)" }); }; };
     const x = h("button", "sk-x", c, `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>`); x.setAttribute("aria-label", "Close"); x.onclick = (e) => { e.stopPropagation(); sxClose(); };
-    n.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; }); const gb = n.querySelector(".sk-go"); if (gb) gb.onclick = () => nav(gb.dataset.go);
     leaveAll(c); showState(c, -1); c._user = null; { const d = c.querySelector("iframe").contentDocument; d && d.body && d.body.classList.remove("x-gfx"); } sxOpenEl = c; c._ga = [c.style.gridColumn, c.style.gridRow]; c.style.gridColumn = c.style.gridRow = "auto"; /* placed by its own left and top on the grid, not inside its grid area */ c.classList.add("is-open"); secDoc.classList.add("is-locked"); const b = sxBox();
     Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
     const E = "cubic-bezier(.32,.72,0,1)", D = 620, t0 = performance.now(); /* open.expand */
@@ -2147,7 +2168,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (exTo) { const q = EASE.glide((n - exTo.t0) / exTo.dur), a = exTo.c0, b = exTo.c1; setEx(L(exTo.from, exTo.to, q)); setCam({ s: L(a.s, b.s, q), x: L(a.x, b.x, q), y: L(a.y, b.y, q) }); if (q >= 1) exTo = null; }
     if (scene) {
       if (!drag && !paused) { t += t >= 0 && t <= total ? dt * k : dt; if (scene.once && ex === 0 && !exTo) t = Math.min(t, total + 0.01); /* the overview plays once and lands; taken apart, it loops */ else if (t > total + HOLD) t = -PRE; /* the wait before and the hold after are real time; only the move slows */ }
-      const tc = Math.max(0, Math.min(t, total)); scene.render(tc);
+      const tc = Math.max(0, Math.min(t, total)), fl = scene.p.film && FILMS[scene.p.film]; scene.render(fl && fl.lead ? Math.max(-fl.lead, Math.min(t, total)) : tc); /* a film's rest beat plays in the pre-roll; the clock still reads 0 until the move starts */
       scrub.value = Math.round((tc / total) * 1000); $("tnow").textContent = tc.toFixed(2) + "s";
       if (G) G.draw(tc);
       if (scene.once) { const land = t >= total && ex === 0 && !exTo && loaded; if (land !== !!scene.settled) { scene.settled = land; ifr.style.transition = "opacity .4s"; ifr.style.opacity = land ? 1 : 0; scene.spec.style.visibility = land ? "hidden" : ""; if (land) setTimeout(placeSpots, 420); else spots.textContent = ""; } }
@@ -2157,7 +2178,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     }
     requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
-  addEventListener("resize", () => { clearTimeout(go.r); go.r = setTimeout(() => { if (!scene) { setCam(fit(FULL, 24)); placeSpots(); } else { setCam(ex > 0.5 ? fit(apartRect(), 40, 1.4) : restCam()); placeCap(); if (scene.settled) placeSpots(); } }, 150); });
+  addEventListener("resize", () => { clearTimeout(go.r); go.r = setTimeout(() => { if (!scene) { setCam(fit(FULL, 24)); placeSpots(); } else { if (MV) placeExs(); else placeCap(); /* a move keeps its caption on the gutter; only a part's caption follows the part */ setCam(ex > 0.5 ? fit(apartRect(), 40, 1.4) : restCam()); if (scene.settled) placeSpots(); } }, 150); });
 
   setCam(fit(FULL, 24)); setAud(AUD); go(location.hash.slice(1) || "overview");
 })();
