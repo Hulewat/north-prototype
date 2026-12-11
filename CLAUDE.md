@@ -33,3 +33,8 @@ A change is not done until every place that draws the same thing matches. Before
    builds `parts.json` (`tools/ds/case-build.mjs`) from `parts.src.json`, `motion.json` and `DESIGN-RULES.md`. Never edit
    `parts.json` by hand: a timing comes from a token, and a track without one says where it lives (`literal`). Publish
    `index.html` with root `design-system/case` and every file under it (`north.html`, `neighbours.png`, `parts.json`, `img/*`).
+
+## Drawing a product visual by hand (the system's glyphs and patterns)
+Before drawing anything that stands for a product visual (a ring, ticks, a pace dot, a target, a hover), open the component's
+source and copy its numbers; put the file and function in a comment beside the drawing. Rings: chat.jsx RingPlot (94 wedges, 80.8%
+drawn, stroke 0.67 of the radius, rest #ededed). Never draw one from memory.

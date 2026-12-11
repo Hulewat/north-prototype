@@ -1238,7 +1238,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // ---------- patterns. A section's gaps, and the square its name sits on, are drawn from that section's own parts at their own
   // look (its buttons with their words, its tick rows, its heat squares, its bars, its bubbles, its people, its week), moving to
   // the Overview's beat. Point and they lean toward you; press and a ring goes out through them
-  const PAT = { Actions: "press", Surfaces: "stack", Voice: "mark", Lists: "ticks", Cards: "cards", Data: "minis", Charts: "bars", Chat: "talk", "Chat screens": "people", "Page sections": "week" };
+  const PAT = { Actions: "press", Surfaces: "stack", Voice: "mark", Lists: "ticks", Cards: "goals", Data: "minis", Charts: "bars", Chat: "talk", "Chat screens": "people", "Page sections": "week" };
   const HEATC = ["#9b1b5a", "#744ccb", "#a4c9c1", "#bde0d8", "#e4f1ed"], /* health.jsx heat(…, "focus"): misses full, on pace mixed 62% into paper */ PPL = ["#744ccb", "#098486", "#ff725c", "#093555", "#7f9bb2", "#b0742a", "#9b1b5a"];
   const NV = "#093555", NVH = "#0f4a73", PAPER = "#fefbf9", HAIR = "#e8e8e8", INK = "#545454", BPS = 76 / 60;
   const hsh = (i, j, s = 0) => { const v = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
@@ -1279,6 +1279,12 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         g.save(); g.translate(x + 64, y + 44); g.scale(sc, sc); g.translate(-64, -44); rr(g, 0, 0, 128, 88, 8); g.fillStyle = PAPER; g.fill(); g.save(); g.clip(); g.fillStyle = on ? NV : TRAY; g.fillRect(0, 62, 128, 26); g.restore();
         faceAt(g, who[(((i * 3 + j * 5 + s) % who.length) + who.length) % who.length], 24, 28, 13); if (hsh(i, j, s + 1) < 0.5) faceAt(g, who[(((i * 3 + j * 5 + s + 2) % who.length) + who.length) % who.length], 44, 28, 13, 2);
         icon(g, on ? "check" : "arrow", 108, 75, 13, on ? PAPER : NV, 1.4); g.restore(); } },
+    // Cards: goals as a field: each a track to its target, its dot thrown to where it lands; past the target it's ahead, short it's behind
+    goals(g, W, H, t, P, s) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const rh = 38, cw = 220;
+      for (let j = 0; j * rh < H + rh; j++) for (let i = -1; i * cw < W + cw; i++) { const x = i * cw + (j % 2 ? cw / 2 : 0) + 14, y = j * rh + 20, w = 168, cyc = lp(t * BPS * 0.25 + hsh(i, j, s) * 4, 4), e = eo(cyc / 1.2), out = cyc > 3.4 ? 1 - eio((cyc - 3.4) / 0.5) : 1;
+        const cur = (0.35 + 0.45 * hsh(i, j, s + 1)) * e, land = 0.55 + 0.6 * hsh(j, i, s + 2), ahead = land >= 1, th = cl01((cyc - 1) / 0.9), lx = cur + (Math.min(land, 1.08) - cur) * bk(th), p = P(x + w * lx, y);
+        g.globalAlpha = out; rr(g, x, y - 2, w, 4, 2); g.fillStyle = "rgba(9,53,85,.08)"; g.fill(); rr(g, x, y - 2, w * cur, 4, 2); g.fillStyle = ahead ? TEAL : NV; g.fill(); g.fillStyle = NV; g.fillRect(x + w - 0.75, y - 8, 1.5, 16);
+        if (th > 0) { g.beginPath(); g.arc(x + w * lx, y - Math.sin(Math.PI * cl01(th)) * 10 * (th < 1 ? 1 : 0), 4 + 3 * p, 0, 7); g.fillStyle = ahead && th >= 1 ? TEAL : CORAL; g.fill(); g.lineWidth = 1.5; g.strokeStyle = PAPER; g.stroke(); } g.globalAlpha = 1; } },
     // Data: every team's numbers, small: a row of bars each, the month's last one lighter, rising on the beat
     minis(g, W, H, t, P, s) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const cw = 92, ch = 64;
       for (let j = 0; j * ch < H + ch; j++) for (let i = 0; i * cw < W + cw; i++) { const x = i * cw + 16, y = j * ch + 18, p = P(x + 30, y + 20);
@@ -1298,7 +1304,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     talk(g, W, H, t, P, s) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const rh = 84, off = (t * 14) % rh, im = markImg(), cols = Math.max(1, Math.round(W / 360)), cw = W / cols;
       for (let c = 0; c < cols; c++) for (let j = -1; j * rh < H + rh; j++) { const y = j * rh - off + 16, x0 = c * cw, bw = 90 + 80 * hsh(j + Math.floor(t * 14 / rh), c, s), p = P(x0 + cw - 30 - bw / 2, y + 14);
         rr(g, x0 + cw - 24 - bw, y, bw, 28, 10); g.fillStyle = p > 0.3 ? "#e4e4e4" : TRAY; g.fill(); for (let d = 0; d < 3; d++) { g.beginPath(); g.arc(x0 + cw - 24 - bw / 2 - 8 + d * 8, y + 14, 2.2, 0, 7); g.fillStyle = "rgba(9,53,85,.35)"; g.fill(); }
-        if (im.complete) g.drawImage(im, x0 + 20, y + 40, 16, 16); segRing(g, x0 + 62, y + 48, 11, 6, [[0.4, "#123e63"], [0.27, "#2f6a99"], [0.33, "#abc8e0"]], eo(lp(t + j * 0.4, 3) / 1.2), 36, "rgba(9,53,85,.06)"); } },
+        if (im.complete) g.drawImage(im, x0 + 20, y + 40, 16, 16); segRing(g, x0 + 62, y + 48, 10, 10 * RING_SW, [[0.4, "#123e63"], [0.27, "#2f6a99"], [0.33, "#abc8e0"]], eo(lp(t + j * 0.4, 3) / 1.2), 36); } },
     // Chat screens: the people you talk to, each a colour and an initial, rows that light where you point and count what's new
     people(g, W, H, t, P, s) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const c = 56;
       for (let j = 0; j * c < H + c; j++) for (let i = 0; i * c < W + c; i++) { const x = i * c + (j % 2 ? c / 2 : 0) + 24, y = j * c + 24, k = (i * 3 + j * 5 + s) % NAMES.length, fs = NAMES[(k + NAMES.length) % NAMES.length][1], p = P(x, y), r = 14 * (1 + 0.25 * p);
@@ -1341,7 +1347,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const faceAt = (g, n, x, y, r, ring) => { const im = face(n); g.save(); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = TRAY; g.fill(); if (ring) { g.lineWidth = ring; g.strokeStyle = PAPER; g.stroke(); } g.clip(); if (im.complete && im.naturalWidth) g.drawImage(im, x - r, y - r, r * 2, r * 2); g.restore(); };
   const hl = (g, x, y, w, h, r, f, ox) => { if (f <= 0) return; const l = ox - (ox - x) * eo(f), rt = ox + (x + w - ox) * eo(f); g.globalAlpha = Math.min(1, f * 1.6); rr(g, l, y + (1 - eo(f)) * h * 0.2, rt - l, h * (0.6 + 0.4 * eo(f)), r); g.fillStyle = "rgba(9,53,85,.06)"; g.fill(); g.globalAlpha = 1; }; /* the product's hover: grows sideways out of the point you came in at */
   const txt = (g, s, x, y, size, wt, col, al) => { g.font = `${wt || 500} ${size}px ${FF()}`; g.fillStyle = col || NV; g.textAlign = al || "left"; g.textBaseline = "middle"; g.fillText(s, x, y); g.textAlign = "left"; };
-  const segRing = (g, cx, cy, r, sw, parts, prog = 1, n = 94, track = "rgba(9,53,85,.1)") => { const per = (Math.PI * 2) / n; let acc = 0; const ends = parts.map(([f, c]) => ((acc += f), [acc, c]));
+  // a ring is drawn the way the product draws it (chat.jsx RingPlot): 94 wedges, each 80.8% drawn (dash 5.39 / gap 1.28), a stroke
+  // two-thirds of its radius (66.77 on r100), parts clockwise from twelve, the rest #ededed. Never one smooth arc with round ends
+  const RING_SW = 66.77 / 100, RING_REST = "#ededed";
+  const segRing = (g, cx, cy, r, sw, parts, prog = 1, n = 94, track = RING_REST) => { const per = (Math.PI * 2) / n; let acc = 0; const ends = parts.map(([f, c]) => ((acc += f), [acc, c]));
     g.lineWidth = sw; g.lineCap = "butt"; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, hit = u <= acc * prog ? ends.find(([e]) => u <= e) : null; g.strokeStyle = hit ? hit[1] : track; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2 + i * per, -Math.PI / 2 + i * per + per * 0.808); g.stroke(); } };
   const fitK = (W, H, w, h, max) => Math.min(max || 1.8, (W - 56) / w, (H - 56) / h);
   const GLYPH = {
@@ -1407,22 +1416,26 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     Deck(g, W, H, t) { const L = lp(t, 6), f = L < 3.2 ? bk(L / 0.9) : 1 - eio((L - 3.2) / 0.8), sw = Math.min(210, W * 0.32), sh = sw * 0.62, cx = W / 2, cy = H / 2, mk = markImg();
       for (let i = 3; i >= 0; i--) { const a = (i - 1.5) * 0.16 * f, dx = (i - 1.5) * sw * 0.55 * f; g.save(); g.translate(cx + dx, cy + Math.abs(i - 1.5) * 8 * f); g.rotate(a); rr(g, -sw / 2, -sh / 2, sw, sh, 6); g.fillStyle = PAPER; g.fill(); g.strokeStyle = "#d3d3d3"; g.lineWidth = 1; g.stroke();
         if (i === 0) { [0.45, 0.62, 0.55, 0.8, 0.95].forEach((v, b) => { g.fillStyle = b === 4 ? "#7395b3" : NV; g.fillRect(-sw * 0.36 + b * sw * 0.15, sh * 0.32 - v * sh * 0.58, sw * 0.09, v * sh * 0.58); }); }
-        else if (i === 1) { [0, 1, 2].forEach((b) => segRing(g, -sw * 0.28 + b * sw * 0.28, 0, sw * 0.085, sw * 0.04, [[[0.45, 0.75, 0.9][b], PURP]], 1, 48)); }
+        else if (i === 1) { [0, 1, 2].forEach((b) => segRing(g, -sw * 0.28 + b * sw * 0.28, 0, sw * 0.075, sw * 0.075 * RING_SW, [[[0.45, 0.75, 0.9][b], PURP]], 1, 48)); }
         else if (i === 2) { g.beginPath(); for (let u = 0; u <= 20; u++) { const x = -sw * 0.38 + (sw * 0.76 * u) / 20, y = sh * 0.25 - sh * 0.5 * (0.1 + 0.8 * Math.pow(u / 20, 1.3) + 0.04 * Math.sin(u)); u ? g.lineTo(x, y) : g.moveTo(x, y); } ink(g, NV, 2); g.stroke(); }
         else if (mk.complete) g.drawImage(mk, -sh * 0.22, -sh * 0.22, sh * 0.44, sh * 0.44); g.restore(); } },
     // files: each its type, each a picture of what's in it; the one you point at rises
     FileTiles(g, W, H, t, P) { const n = 4, tw = Math.min(190, (W - 80) / n - 16), th = tw * 0.78, x0 = W / 2 - (n * (tw + 16) - 16) / 2, y = H / 2 - th / 2;
       for (let i = 0; i < n; i++) { const x = x0 + i * (tw + 16), p = P(x + tw / 2, y + th / 2), wv = Math.max(0, Math.sin(t * BPS * 0.5 - i * 0.8)), lift = 10 * Math.max(p, wv * 0.6);
         g.save(); g.translate(0, -lift); rr(g, x, y, tw, th, 8); g.fillStyle = PAPER; g.fill(); g.strokeStyle = "#d3d3d3"; g.lineWidth = 1; g.stroke(); g.save(); rr(g, x, y, tw, th, 8); g.clip(); g.fillStyle = TRAY; g.fillRect(x, y + th - 26, tw, 26); g.restore();
-        if (i === 3) [0, 1, 2, 3].forEach((b) => segRing(g, x + tw * (0.17 + b * 0.22), y + th * 0.42, tw * 0.075, tw * 0.035, [[[0.3, 0.7, 0.55, 0.85][b], PURP]], eo(lp(t, 6) / 1.5), 48));
+        if (i === 3) [0, 1, 2, 3].forEach((b) => segRing(g, x + tw * (0.17 + b * 0.22), y + th * 0.42, tw * 0.07, tw * 0.07 * RING_SW, [[[0.3, 0.7, 0.55, 0.85][b], PURP]], eo(lp(t, 6) / 1.5), 48));
         else if (i === 0) [0.4, 0.55, 0.5, 0.72, 0.85, 0.66].forEach((v, b) => { g.fillStyle = NV; g.fillRect(x + tw * 0.14 + b * tw * 0.12, y + th * 0.66 - v * th * 0.42, tw * 0.07, v * th * 0.42); });
         else if (i === 1) { g.beginPath(); for (let u = 0; u <= 16; u++) { const xx = x + tw * 0.12 + (tw * 0.76 * u) / 16, yy = y + th * 0.6 - th * 0.36 * (0.15 + 0.75 * (u / 16) + 0.08 * Math.sin(u * 1.3)); u ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } ink(g, NV, 1.8); g.stroke(); }
         else ["heather", "jordan", "lisa", "paul"].forEach((n, b) => faceAt(g, n, x + tw * 0.24 + b * tw * 0.17, y + th * 0.4, tw * 0.085, 2)); g.restore(); } },
     // goals: each its figure and a bar to its target, the dot of where today's pace lands moving along it
-    GoalTiles(g, W, H, t) { const G = [["$38.94M", 0.86, ALERT, 0.92], ["9 of 25", 0.36, NV, 0.4], ["45", 1, TEAL, 0.95], ["20.9d", 0.15, ALERT, 0.3]], L = lp(t, 8), cw = (W - 70) / 2, ch = (H - 70) / 2;
-      G.forEach(([v, f, c, pace], i) => { const x = 28 + (i % 2) * (cw + 14), y = 28 + Math.floor(i / 2) * (ch + 14), e = eo((L - i * 0.2) / 1.4); rr(g, x, y, cw, ch, 8); g.fillStyle = PAPER; g.fill(); g.strokeStyle = HAIR; g.lineWidth = 1; g.stroke();
-        txt(g, v, x + 16, y + ch * 0.38, Math.min(34, ch * 0.28), 500, NV); const by = y + ch * 0.7, bw = cw - 32; rr(g, x + 16, by, bw, 6, 3); g.fillStyle = "rgba(9,53,85,.1)"; g.fill(); rr(g, x + 16, by, bw * f * e, 6, 3); g.fillStyle = c; g.fill();
-        g.beginPath(); g.arc(x + 16 + bw * pace * e, by + 3, 5, 0, 7); g.fillStyle = CORAL; g.fill(); g.lineWidth = 2; g.strokeStyle = PAPER; g.stroke(); }); },
+    GoalTiles(g, W, H, t, P, st, px) { const L = lp(t, 8), k = fitK(W, H, 560, 150, 1.5), ox = W / 2 - 280 * k, oy = H / 2 - 50 * k; g.save(); g.translate(ox, oy); g.scale(k, k);
+      const e = eo(L / 1.6), cur = 0.86 * e, land = 0.9765, bw = 520, by = 84; txt(g, "$" + (38.94 * e).toFixed(2) + "M", 0, 20, 52, 500, NV);
+      rr(g, 0, by, bw, 8, 4); g.fillStyle = "rgba(9,53,85,.1)"; g.fill(); rr(g, 0, by, bw * cur, 8, 4); g.fillStyle = ALERT; g.fill();
+      ink(g, NV, 2); g.beginPath(); g.moveTo(bw, by - 12); g.lineTo(bw, by + 20); g.stroke(); g.beginPath(); g.arc(bw, by - 22, 7, 0, 7); g.lineWidth = 1.6; g.stroke(); g.beginPath(); g.arc(bw, by - 22, 2.4, 0, 7); g.fillStyle = NV; g.fill();
+      const th = cl01((L - 1.8) / 1.1), dx = cur + (land * 0.86 / 0.86 * 0.9765 - cur) * bk(th), arcY = -Math.sin(Math.PI * cl01(th)) * 26; /* thrown from today's bar to where it lands */
+      if (th > 0) for (let q = 1; q <= 6; q++) { const u = cl01(th - q * 0.05), x = bw * (cur + (land - cur) * eo(u)), y = by + 4 - Math.sin(Math.PI * u) * 26; g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fillStyle = `rgba(255,114,92,${0.5 - q * 0.07})`; g.fill(); }
+      const dX = bw * (th > 0 ? dx : cur), dY = by + 4 + (th > 0 && th < 1 ? arcY : 0); g.beginPath(); g.arc(dX, dY, 7 + 3 * P(ox + dX * k, oy + dY * k), 0, 7); g.fillStyle = CORAL; g.fill(); g.lineWidth = 2.5; g.strokeStyle = PAPER; g.stroke();
+      if (px != null) { const hx = cl01((px - ox) / k / bw) * bw; g.fillStyle = "rgba(9,53,85,.25)"; g.fillRect(hx, by - 14, 1, 36); } g.restore(); },
     // a routine: its mark turns on the beat, the diamond on top lit while it runs
     RoutineCard(g, W, H, t) { const s = Math.min(W, H) * 0.42, cx = W / 2, cy = H / 2, rot = eio(lp(t * BPS * 0.25, 1)) * Math.PI / 2;
       g.save(); g.translate(cx, cy); g.rotate(rot); ink(g, NV, 1.4); const d = (x, y, r) => { g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); };
@@ -1439,7 +1452,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     Answer(g, W, H, t) { const L = lp(t, 9), q = "Which lanes are behind?", s = Math.min(1.5, Math.min(W, H) / 420), cx = W / 2; g.save(); g.translate(cx, H / 2); g.scale(s, s);
       g.font = `500 14px ${FF()}`; const qw = g.measureText(q).width; const qa = eo(L / 0.4); g.globalAlpha = qa; rr(g, 150 - qw - 28, -170, qw + 28, 36, 10); g.fillStyle = TRAY; g.fill(); txt(g, q, 150 - qw - 14, -152, 14, 500, NV); g.globalAlpha = 1;
       const mk = markImg(); if (mk.complete && L > 0.6) g.drawImage(mk, -170, -112, 18, 18); const segs = [0.41, 0.26, 0.13, 0.2], cols = ["#123e63", "#2f6a99", "#6f9cc4", "#abc8e0"]; let a0 = -Math.PI / 2;
-      segRing(g, -80, 20, 72, 30, segs.map((v, i) => [v, cols[i]]), eo((L - 1) / 1.6), 94, "rgba(9,53,85,.06)");
+      segRing(g, -80, 20, 62, 62 * RING_SW, segs.map((v, i) => [v, cols[i]]), eo((L - 1) / 1.6));
       ["$444K", "$280K", "$140K", "$226K"].forEach((v, i) => { const f = eo((L - 2.4 - i * 0.2) / 0.5); g.globalAlpha = f; g.fillStyle = cols[i]; g.fillRect(40, -30 + i * 30, 12, 12); txt(g, v, 62, -24 + i * 30, 16, 500, NV); g.globalAlpha = 1; }); g.restore(); },
     // the bar: what you type, the + and the aim, and the voice button speaking in time
     ChatBar(g, W, H, t) { const k = fitK(W, H, 760, 64, 1.6), x0 = W / 2 - 380 * k, y = H / 2, q = "Which lanes are behind?", L = lp(t, 6), n = Math.floor(cl01((L - 0.5) / 1.8) * q.length); g.save(); g.translate(x0, y); g.scale(k, k);

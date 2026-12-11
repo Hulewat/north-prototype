@@ -202,3 +202,9 @@ stretched box or a grey hole. Each section should feel like candy: moving to the
 bento is its part's graphic essence, drawn live: its shapes, colours and motion, and only the words it can't be itself without (a
 button's label, a goal's figure). Charts show their marks with their words hidden. The real part, with every word, is what opens.
 Patterns carry no words at all: icons, faces, marks, bars.
+
+### A drawn copy of a product visual takes its numbers from the source (Seth, Dec 11)
+The section glyphs drew rings as smooth arcs with round ends, from memory, though the rule was already here ("the chat's ring,
+94 grained wedges, warm-grey rest") and the numbers are in chat.jsx RingPlot. Anything the system draws by hand that stands for a
+product visual (a ring, a tick meter, a pace dot, a target, a hover) cites the source line it copies and uses its constants. If it
+can't, it uses the real component instead of a drawing.
