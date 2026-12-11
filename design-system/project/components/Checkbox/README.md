@@ -1,9 +1,5 @@
 # Checkbox
 
-A task or step you tick done, and can untick.
+A square that fills navy with a tick that draws itself when done, and unticks the same way; no circles. On a deal its steps tick done, and the next step moves to Now.
 
-- A square with `radius-check`, `shadow-check` when empty; `navy` fill and a tick that draws itself when done. No circles.
-- Ticking moves the next step to Now and logs it; unticking takes both back.
-- The same box for people's tasks and agents'.
-
-Drifts: two sizes are live, 16px radius 4 (meetings) and 18px radius 5 (routines, deal steps). See Where the app drifts, 12.
+- Captured from the prototype as it renders today, so it is the product's own markup and styles. Change it in the app and re-capture; never redraw it here.

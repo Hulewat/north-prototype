@@ -43,7 +43,7 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await go('');
   // routines: the offer North makes in a conversation (Beyonce's Monday sync)
   await hash('dashboard'); const rb = p.locator('.demo-routine'); if (await rb.count()) { await rb.first().evaluate((e) => e.click()); await p.waitForTimeout(3500);
-    await add('Cards', 'RoutineOffer', 'Chat · a routine North offers', '.ch-msg:has(.rt)', await last('.ch-msg:has(.rt)'), [['Offered'], ['Hover', () => hoverIn('.rt', 0, 0.4, 0.3)]]); }
+    await add('Cards', 'RoutineCard', 'Chat · a routine North offers', '.ch-msg:has(.rt)', await last('.ch-msg:has(.rt)'), [['Offered'], ['Hover', () => hoverIn('.rt', 0, 0.4, 0.3)]]); }
   else console.log('  no routine demo');
   // a job landing: the toast
   await go(''); await hash('dashboard'); const jb = p.locator('.demo-land').first(); if (await jb.count()) { await jb.evaluate((e) => e.click()); await p.waitForTimeout(700);
@@ -51,16 +51,16 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   // actions North drafts in the chat: a meeting, a task, a message
   await go('');
   await ask('Book a meeting with Heather tomorrow about the hiring plan');
-  await add('Chat', 'MeetingCard', 'Chat · book a meeting', '.ch-msg.ag-msg', await last('.ch-msg.ag-msg'), [['Drafted']]);
+  await add('Chat', 'DraftCard', 'Chat · book a meeting', '.ch-msg.ag-msg', await last('.ch-msg.ag-msg'), [['Drafted']]);
   await ask('Remind Jordan to send the renewal list by Friday');
-  await add('Chat', 'TaskCard', 'Chat · ask someone to do something', '.ch-msg.ag-msg', await last('.ch-msg.ag-msg'), [['Drafted']]);
+  await add('Chat', 'DraftCard', 'Chat · ask someone to do something', '.ch-msg.ag-msg', await last('.ch-msg.ag-msg'), [['Drafted']]);
   await ask('Tell Heather the hiring plan is approved');
-  await add('Chat', 'MessageCard', 'Chat · send a message', '.ch-msg.ag-msg', await last('.ch-msg.ag-msg'), [['Drafted']]);
+  await add('Chat', 'DraftCard', 'Chat · send a message', '.ch-msg.ag-msg', await last('.ch-msg.ag-msg'), [['Drafted']]);
   // an answer with an agent's take, then taking it to Google Chat
   await go('');
   await ask('Why is Outbound behind?', 10000);
   const li = await last('.ch-msg.ch-north-msg');
-  await add('Chat', 'AnswerWithTake', 'Chat · an agent has a take', '.ch-msg.ch-north-msg', li, [['Answered']]);
+  await add('Chat', 'Answer', 'Chat · an agent has a take', '.ch-msg.ch-north-msg', li, [['Answered']]);
   const gc = p.locator('.ch-gc').last(); if (await gc.count()) { await gc.click(); await p.waitForTimeout(1400);
     await add('Chat', 'GoogleChat', 'Chat · continue in Google Chat', '.ch-msg.ch-north-msg', await last('.ch-msg.ch-north-msg'), [['Picking who']]); }
   // routines you have, on the Agents page

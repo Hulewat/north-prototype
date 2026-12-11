@@ -40,13 +40,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* the stage: what's open, its zoom, and its notes */
 .stage { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.bar { display: flex; align-items: center; gap: 16px; min-height: 68px; padding: 14px 20px 12px 28px; border-bottom: 1px solid var(--c-line); }
+.bar { display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 10px 20px 10px 28px; border-bottom: 1px solid var(--c-line); }
 .menu { display: none; width: 32px; height: 32px; margin-left: -8px; border-radius: 6px; place-items: center; color: var(--c-navy); }
 .menu:hover { background: var(--c-hov); }
 .crumb { flex: 1; min-width: 0; }
 .tb[hidden] { display: none; }
-.crumb h1 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--c-navy); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.crumb p { margin: 2px 0 0; font-size: 13px; color: var(--c-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crumb h1 { margin: 0; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--c-navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crumb p { display: none; }
 .tools { display: flex; align-items: center; gap: 4px; }
 .tb { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--c-navy); transition: background .2s; }
 .tb:hover { background: var(--c-hov); }
@@ -57,22 +57,44 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .zv { min-width: 56px; font-variant-numeric: tabular-nums; }
 .sep { width: 1px; height: 20px; margin: 0 6px; background: var(--c-line); }
 .body { position: relative; flex: 1; min-height: 0; display: flex; }
-.canvas { position: relative; flex: 1; min-width: 0; overflow: auto; background: var(--c-well); cursor: grab; scrollbar-width: thin; }
+/* a component's page: its name, the stage it stands on, then how to use it */
+.page { flex: 1; min-width: 0; overflow-y: auto; background: var(--c-paper); scrollbar-width: thin; }
+.cpage { max-width: 1120px; margin: 0 auto; padding: 44px 40px 96px; }
+.cpage[hidden] { display: none; }
+.cp-head { margin: 0 0 28px; }
+.cp-name { margin: 0; font-size: 32px; line-height: 38px; font-weight: 600; letter-spacing: -0.015em; color: var(--c-navy); }
+.cp-lead { margin: 8px 0 0; max-width: 640px; font-size: 16px; line-height: 24px; color: var(--c-ink); text-wrap: pretty; }
+.cp-stage { position: relative; border-radius: 14px; background: var(--grain-d), var(--c-well); }
+.cp-tools { position: absolute; z-index: 3; top: 12px; right: 12px; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 9px; background: rgba(254,251,249,.9); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.cp-tools .tb { height: 28px; min-width: 28px; font-size: 12px; }
+.cp-tools .zv { min-width: 46px; }
+.cp-tools .sep { height: 16px; margin: 0 4px; }
+.cp-body { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 64px; margin-top: 44px; }
+.cp-notes { max-width: 680px; font-size: 14px; line-height: 22px; }
+.cp-notes > p:first-child { font-size: 15px; line-height: 24px; color: var(--c-ink); }
+.cp-notes h2 { font-size: 15px; line-height: 22px; margin: 32px 0 8px; }
+.cp-meta { font-size: 13px; line-height: 20px; }
+.cp-meta h3 { margin: 0 0 6px; font-size: 13px; line-height: 20px; }
+.cp-meta section + section { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--c-line); }
+.cp-meta ul { list-style: none; padding: 0; margin: 0; }
+.cp-meta li { margin: 0 0 6px; }
+.canvas { position: relative; min-width: 0; overflow: auto; border-radius: 14px; cursor: grab; scrollbar-width: thin; }
 .canvas.is-pan { cursor: grabbing; }
 .canvas.is-pan iframe { pointer-events: none; }
-.pad { padding: 32px; width: max-content; min-width: 100%; }
+.pad { padding: 64px 32px 48px; width: max-content; min-width: 100%; }
 .sheet { position: relative; margin: 0 auto; background: var(--c-well); border-radius: 10px; overflow: hidden; overflow: clip; cursor: default; } /* clip: the app scrolling a component into view must not scroll this box */
 .sheet iframe[hidden] { display: none; }
 .sheet iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; }
 .notes { width: 360px; flex: none; overflow-y: auto; border-left: 1px solid var(--c-line); padding: 24px 28px 48px; background: var(--c-paper); scrollbar-width: thin; }
 .notes[hidden] { display: none; }
-.hint { position: absolute; left: 20px; bottom: 14px; padding: 6px 10px; border-radius: 6px; font-size: 12px; color: #fff; pointer-events: none; transition: opacity .4s;
+.hint { position: absolute; left: 14px; bottom: 12px; padding: 6px 10px; border-radius: 6px; font-size: 12px; color: #fff; pointer-events: none; transition: opacity .4s;
   background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), rgba(9,53,85,.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
 .hint.is-gone { opacity: 0; }
 
 /* doc views: the README and the foundations, drawn from tokens.json */
 .doc { max-width: 760px; margin: 0 auto; padding: 40px 32px 80px; cursor: default; }
 .docw { background: var(--c-paper); min-height: 100%; cursor: default; }
+.docw[hidden] { display: none; }
 .md { color: var(--c-ink); font-size: 14px; line-height: 22px; }
 .notes .md { font-size: 13px; line-height: 20px; }
 .md h1, .md h2, .md h3 { color: var(--c-navy); font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
@@ -147,8 +169,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .crumb { flex-basis: calc(100% - 48px); }
   .tools { width: 100%; justify-content: space-between; }
   .notes { display: none; }
-  .tb-notes, .sep, .hint { display: none; }
-  .pad { padding: 16px; }
+  .tb-notes, .hint { display: none; }
+  .pad { padding: 56px 16px 24px; }
+  .cpage { padding: 24px max(16px, env(safe-area-inset-right, 0px)) 64px max(16px, env(safe-area-inset-left, 0px)); }
+  .cp-name { font-size: 26px; line-height: 32px; }
+  .cp-body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .doc { padding: 24px 16px 60px; }
   .tyr { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
@@ -168,25 +193,31 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
         <button class="tb" id="prev" aria-label="Previous (↑)" title="Previous (↑)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 9.5 8 6l3.5 3.5"/></svg></button>
         <button class="tb" id="next" aria-label="Next (↓)" title="Next (↓)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6.5 8 10l3.5-3.5"/></svg></button>
         <span class="sep"></span>
-        <span id="modec" style="display:contents">
+        <button class="tb tb-notes" id="notesBtn" hidden>Notes</button>
+      </div>
+    </header>
+    <div class="body">
+      <div class="page" id="page">
+        <article class="cpage" id="cpage">
+          <header class="cp-head"><h1 class="cp-name" id="cName"></h1><p class="cp-lead" id="cLead"></p></header>
+          <div class="cp-stage">
+            <div class="cp-tools" id="cTools"><span id="modec" style="display:contents">
           <button class="tb" id="mLive" title="The component itself, working: hover it, click it, open it (T)">Try it</button>
           <button class="tb" id="mSnap" title="Each state side by side, as captured (S)">States</button>
-          <span class="sep"></span>
-        </span>
+          </span><span class="sep"></span>
         <span id="zoomc" style="display:contents">
           <button class="tb" id="zout" aria-label="Zoom out (−)" title="Zoom out (−)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 8h8"/></svg></button>
           <button class="tb zv" id="zval" title="Actual size (1)">100%</button>
           <button class="tb" id="zin" aria-label="Zoom in (+)" title="Zoom in (+)"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M4 8h8M8 4v8"/></svg></button>
           <button class="tb" id="zfit" title="Fit to the window (0)">Fit</button>
-        </span>
-        <span class="sep"></span>
-        <button class="tb tb-notes" id="notesBtn" title="Guidelines (N)">Notes</button>
+        </span></div>
+            <div class="canvas" id="canvas"><div class="pad" id="pad"><div class="sheet" id="sheet"><iframe id="frame" title="Component preview"></iframe><iframe id="live" title="North, live" hidden></iframe></div></div></div>
+            <div class="hint" id="hint">&#8984; scroll or pinch to zoom &middot; hold Space and drag to pan</div>
+          </div>
+          <div class="cp-body"><div class="md cp-notes" id="md"></div><aside class="md cp-meta" id="cMeta"></aside></div>
+        </article>
       </div>
-    </header>
-    <div class="body">
-      <div class="canvas" id="canvas"><div class="pad" id="pad"><div class="sheet" id="sheet"><iframe id="frame" title="Component preview"></iframe><iframe id="live" title="North, live" hidden></iframe></div></div></div>
-      <div class="hint" id="hint">&#8984; scroll or pinch to zoom &middot; hold Space and drag to pan</div>
-      <aside class="notes" id="notes"><div class="md" id="md"></div></aside>
+      <aside class="notes" id="notes" hidden></aside>
     </div>
   </main>
 </div>
@@ -198,7 +229,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   const DS = window.DS || { comps: [], tokens: {}, readme: "" };
   const $ = (id) => document.getElementById(id);
   const live = document.getElementById("live");
-  const app = $("app"), nav = $("nav"), find = $("find"), canvas = $("canvas"), pad = $("pad"), sheet = $("sheet"), frame = $("frame");
+  const page = $("page"), app = $("app"), nav = $("nav"), find = $("find"), canvas = $("canvas"), pad = $("pad"), sheet = $("sheet"), frame = $("frame");
   const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
   $("dsName").textContent = DS.title || "North";
 
@@ -206,7 +237,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   const DOCS = [
     { id: "cover", name: "Cover", group: "", doc: "cover", sub: "The North mark and its crew" },
     { id: "readme", name: "Read me", group: "", doc: "readme", sub: "How North looks, writes and moves" },
-    { id: "colour", name: "Colour", group: "Foundations", doc: "colour", sub: "Every colour token and the job it does" },
+    { id: "colour", name: "Color", group: "Foundations", doc: "colour", sub: "Every color token and the job it does" },
     { id: "type", name: "Type", group: "Foundations", doc: "type", sub: "The type scale, set in Instrument Sans" },
     { id: "space", name: "Spacing and radius", group: "Foundations", doc: "space", sub: "The spacing steps, page padding and corner radii" },
     { id: "motion", name: "Motion", group: "Foundations", doc: "motion", sub: "How things arrive, open, answer the pointer and leave" },
@@ -238,11 +269,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   let z = 1, fit = true, natW = 960, natH = 600, visW = 960; // visW: how wide the drawing really is inside its frame
   const Z = [0.25, 0.33, 0.5, 0.67, 0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
   const clamp = (v) => Math.min(3, Math.max(0.2, v));
-  const fitZ = () => { const w = canvas.clientWidth - (innerWidth <= 860 ? 32 : 64), h = canvas.clientHeight - 64; // fill the width, up to 2×; something tall stops at 100% so it isn't enormous
-    return clamp(Math.min(w / visW, 2, Math.max(h / natH, 1))); };
+  const fitZ = () => { const w = canvas.clientWidth - (innerWidth <= 860 ? 32 : 64); // true size, or smaller to fit the stage's width
+    return clamp(Math.min(w / visW, 1)); };
   function layout() {
     if (fit) z = fitZ();
     sheet.style.width = `${visW * z}px`; sheet.style.height = `${natH * z}px`;
+    const H = natH * z + (innerWidth <= 860 ? 80 : 112); canvas.style.height = `${fit ? H : Math.min(H, innerHeight * 0.78)}px`;
     frame.style.width = `${natW}px`; frame.style.height = `${natH}px`; frame.style.transform = `scale(${z})`;
     live.style.width = "1440px"; live.style.transform = `scale(${z}) translate(${-crop.x}px, ${-crop.y}px)`;
     $("zval").textContent = `${Math.round(z * 100)}%`;
@@ -422,29 +454,28 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   // ---------- open one
   function go(id, push = true) {
     const c = ALL.find((x) => x.id === id) || ALL[0]; cur = c; store.set("ncv-last", c.id);
-    $("ttl").textContent = c.doc ? "" : c.name; $("sub").textContent = c.doc ? "" : [c.group, c.sub].filter(Boolean).join(" · ");
+    $("ttl").textContent = c.group || (c.doc ? "" : ""); $("sub").textContent = "";
     document.title = `${c.name} · North Components`;
     $("zoomc").style.display = c.doc ? "none" : "contents";
     const spec = liveOf(c); $("modec").style.display = spec ? "contents" : "none";
     $("mLive").classList.toggle("is-on", mode === "live"); $("mSnap").classList.toggle("is-on", mode !== "live");
-    for (const s of document.querySelectorAll(".sep")) s.style.display = c.doc ? "none" : "";
+    $("cTools").style.display = c.doc ? "none" : "";
     $("hint").hidden = !!c.doc; if (store.get("ncv-zoomed") || store.get("ncv-hinted")) $("hint").classList.add("is-gone");
     else if (!c.doc) { store.set("ncv-hinted", "1"); clearTimeout(go.hintT); go.hintT = setTimeout(() => $("hint").classList.add("is-gone"), 4500); }
     const i = ALL.indexOf(c); $("prev").disabled = i <= 0; $("next").disabled = i >= ALL.length - 1;
     for (const b of nav.querySelectorAll(".it")) b.classList.toggle("is-on", b.dataset.id === c.id);
     const on = nav.querySelector(".it.is-on"); on && on.scrollIntoView({ block: "nearest" });
-    canvas.scrollTo(0, 0);
+    page.scrollTo(0, 0); canvas.scrollTo(0, 0);
     if (c.doc) {
-      pad.hidden = true; $("notes").hidden = true; $("notesBtn").hidden = true;
-      let w = canvas.querySelector(".docw"); if (!w) { w = document.createElement("div"); w.className = "docw"; canvas.prepend(w); }
+      $("cpage").hidden = true;
+      let w = page.querySelector(".docw"); if (!w) { w = document.createElement("div"); w.className = "docw"; page.prepend(w); }
       w.hidden = false; w.textContent = ""; w.append(DOC[c.doc]());
     } else {
-      const w = canvas.querySelector(".docw"); if (w) w.hidden = true;
+      const w = page.querySelector(".docw"); if (w) w.hidden = true;
+      $("cpage").hidden = false; $("cName").textContent = c.name; $("cLead").textContent = c.sub || "";
       pad.hidden = false; natW = visW = c.w || 960; natH = c.h || 600; fit = true;
-      $("notesBtn").hidden = !c.readme;
-      $("md").textContent = ""; if (c.readme) $("md").append(md(c.readme.replace(/^#\s+[^\n]*\n+/, "")));
-      $("notes").hidden = !c.readme || !notesOn;
-      layout(); requestAnimationFrame(layout); // the notes column is in place now, so Fit measures the room that's left
+      notesFor(c);
+      layout(); requestAnimationFrame(layout);
       const veil = sheet.querySelector(".live-wait");
       if (spec && mode === "live") { // the product itself, at a desktop window's size; its guidelines stay beside it
         frame.hidden = true; live.hidden = false; showLive(spec);
@@ -455,9 +486,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     }
     if (push && location.hash !== "#" + c.id) history.replaceState(null, "", "#" + c.id);
   }
-  let notesOn = store.get("ncv-notes") !== "0";
-  $("notesBtn").onclick = () => { notesOn = !notesOn; store.set("ncv-notes", notesOn ? "1" : "0"); $("notes").hidden = !notesOn || !cur || !cur.readme || !!cur.doc; $("notesBtn").classList.toggle("is-on", notesOn); requestAnimationFrame(() => cur && !cur.doc && layout()); };
-  $("notesBtn").classList.toggle("is-on", notesOn);
+  // the notes under the stage: what it is and its rules on the left; where it lives, its states and its code on the right
+  function notesFor(c) {
+    let t = (c.readme || "").replace(/^#\s+[^\n]*\n+/, ""), code = ""; const ci = t.indexOf("\n## Code");
+    if (ci >= 0) { code = t.slice(ci + 9); t = t.slice(0, ci); }
+    const meta = {}; t = t.split("\n").filter((l) => { const m = /^- \*\*(Where|States shown|On the phone):\*\*\s*(.*)$/.exec(l); if (m) { meta[m[1]] = m[2]; return false; } return true; }).join("\n");
+    if (meta["On the phone"]) t += `\n\n## On the phone\n\n${meta["On the phone"]}`;
+    $("md").textContent = ""; $("md").append(md(t.trim()));
+    const side = $("cMeta"); side.textContent = "";
+    const sec = (h, body) => { const x = el("section"); x.append(el("h3", null, h), body); side.append(x); };
+    if (meta.Where) sec("Where", el("p", null, meta.Where.replace(/\.$/, "")));
+    if (meta["States shown"]) sec("States", el("p", null, meta["States shown"].replace(/\.$/, "")));
+    if (code.trim()) sec("Code", md(code.trim()));
+  }
   const move = (d) => { const i = ALL.indexOf(cur), n = ALL[i + d]; n && go(n.id); };
   $("prev").onclick = () => move(-1); $("next").onclick = () => move(1);
   $("menu").onclick = () => app.classList.toggle("is-rail");
@@ -474,7 +515,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     else if (e.key === "0" && cur && !cur.doc) $("zfit").click();
     else if (e.key === "1" && cur && !cur.doc) zoomTo(1);
     else if (e.key === "2" && cur && !cur.doc) zoomTo(2);
-    else if (e.key === "n" || e.key === "N") $("notesBtn").click();
     else if ((e.key === "t" || e.key === "T") && cur && liveOf(cur)) setMode("live");
     else if ((e.key === "s" || e.key === "S") && cur && liveOf(cur)) setMode("snap");
     else if (e.key === "/") { e.preventDefault(); find.focus(); find.select(); }
@@ -813,7 +853,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     readme: () => { const d = el("div", "doc"); d.append(md(DS.readme || "")); return d; },
     content: () => { const d = el("div", "doc"); d.append(md(DS.content || "")); return d; },
     colour: () => {
-      const f = head("Colour", "Click a colour to copy its value. What each one is for is under it.");
+      const f = head("Color", "Click a color to copy its value. What each one is for is under it.");
       const g = el("div", "sw");
       for (const t of (T.color && T.color.tokens) || []) {
         const v = val(t.value); const b = el("button", "swc"); const i = el("i"); i.style.background = v;

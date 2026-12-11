@@ -20,6 +20,7 @@ node "$ROOT/tools/ds/capture-case.js" | tail -1
 node "$ROOT/tools/ds/capture-rules.js" | tail -1 # each rule's picture, this and not this, from the live product
 node "$ROOT/tools/ds/capture-films.js" | tail -1 # the moves and Topics, frame by frame in layers (clock stepped by hand)
 python3 "$ROOT/tools/ds/bento-films.py" | tail -1 # the Overview's bento: the same moves as small videos
+node "$ROOT/tools/ds/case-people.mjs" 2>/dev/null | tail -1 # the people's photos, for the section patterns
 node "$ROOT/tools/ds/case-build.mjs"
 # the companion viewer (one component at a time, zoom and pan), built from the same files into <project>/../viewer
 python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$PROJ/../viewer"

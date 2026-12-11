@@ -5,6 +5,14 @@ P=sys.argv[1].rstrip('/')+'/components/'
 d=json.load(open(T+'cap2.json')); d['items']+=json.load(open(T+'cap3.json'))['items']; d['items']+=json.load(open(T+'cap-phone.json'))['items'] if os.path.exists(T+'cap-phone.json') else []; G=d['grain'].replace('<svg','<svg style="position:absolute;width:0;height:0" aria-hidden="true"',1)
 head=open(P+'Card/preview.html').read(); head=head[head.index('<!doctype'):head.index('<body>')]
 DOC={
+ # merged (Dec 11): one component, its versions as states
+ 'ChatBar':('Chat','The one chat bar','The same bar everywhere, on a page and in a conversation: attach, @ to bring in a person or agent, voice, send; same roundness. On Your Day it carries the questions you are likely to ask.'),
+ 'DraftCard':('Chat','What North drafts for you','Ask for a meeting, a task or a message and it comes back drafted as you: who, when, what it is about. Change anything in place, then the one move (Book it, Send to Heather) in its foot.'),
+ 'Answer':('Chat','An answer, from ask to answer','What you asked in a quiet bubble on the right; North working, one line at a time; then the answer: a sentence or two, the chart it is about, its moves. When an agent has something to add, its line sits under it: one underlined line, the whole line the tap.'),
+ 'WorkList':('Lists','Work, as a list','Work as rows: what it is, who has it, where it is, and its one move. What needs you leads; what is in motion stays quiet (who is on it, a line of where it is, a tick meter), and done clears.'),
+ 'Deck':('Cards','A deck','The deck everyone works from: its cover at a glance and when it last changed; it opens to the deck.'),
+ 'RoutineCard':('Cards','A routine','A routine North runs for you, or offers when you have asked for the same thing a few times: what it does, when, and what it is on now. Only you see an offer until you approve it.'),
+ 'Heatmap':('Data','Every team at a glance','Company Health: a square for each measure a team owns, colored by where it stands against its pace. Point at one and it grows open in its place, over its neighbours: how far along, the pace mark, and a foot that opens the measure.'),
  'NeedsYou':('Cards','What needs you, one card','Leadership\'s list of what needs them: each row opens in place inside the card (never a drawer), the main call on the left and everything else on the right.'),
  'YourWork':('Cards','What is yours and what an agent can take','Sam\'s Home: what only he can do, then what Riley, Orin or North can take, each with its one move. Hand them over takes all of the second group.'),
  'InProgress':('Cards','Things in motion, quiet','What is happening that does not need you: who is on it, one line of where it is, a tick meter. Done items say so and clear.'),
@@ -20,7 +28,7 @@ DOC={
  'DeckCard':('Cards','The team\'s deck','The deck everyone works from, with when it last changed.'),
  'FileTiles':('Cards','Files as tiles','A file is a thumbnail and its name; its action, when it has one, is part of the same card.'),
  'DeckCover':('Cards','A deck cover','A deck at a glance before you open it.'),
- 'DealSteps':('Lists','Steps to close','A deal\'s steps you tick done and can untick.'),
+ 'Checkbox':('Lists','A step or task you tick','A square that fills navy with a tick that draws itself when done, and unticks the same way; no circles. On a deal its steps tick done, and the next step moves to Now.'),
  'TheirSide':('Cards','Their side of a deal','The people on the other side, with the move for each (Call, Draft email) and the draft opening in place.'),
  'AskBar':('Chat','The ask bar on a page','The one chat bar: attach, @ to bring in a person or agent, voice. On Your Day it carries the questions you are likely to ask.'),
  'ChatHome':('Chat','Ask North, before you ask','The greeting, the one bar, and a few starting points; conversations on the left, found by the person\'s name.'),
@@ -29,7 +37,7 @@ DOC={
  'Working':('Chat','North working','One line saying what North is doing, step by step, in place of the answer until it lands.'),
  'UserMessage':('Chat','What you asked','Your words in a quiet bubble on the right.'),
  'Thread':('Chat','An answer','A sentence or two, the chart it is about, and its row of moves; the main one on the left, the rest as icons on the right.'),
- 'AnswerActions':('Chat','An answer\'s moves','The one call on the left (Add to sync), the sub actions as icons on the right, on one centre line.'),
+ 'AnswerActions':('Chat','An answer\'s moves','The row under every answer: its one move on the left (a card\'s own button folds into it), then on the right, on one centre line, the agent who would have a take, Copy, Download, Share, Google Chat, Watch. Icons open up to say what they do on hover.'),
  'RoutineOffer':('Cards','A routine North offers','When you have asked for the same thing a few times, North offers to make it a routine, in the conversation where it noticed. Only you see it until you approve it.'),
  'Toast':('Chat','A toast','One small line in frosted glass when something lands; it leaves on its own.'),
  'MeetingCard':('Chat','A meeting North drafted','Ask North to book something and the meeting comes back drafted: when, who, what it is about. Change anything, then book it.'),
@@ -44,6 +52,7 @@ DOC={
 }
 # what each phone version keeps and what it leaves for the page it opens (DESIGN-RULES.md, What a screen shows)
 PHONE={
+ 'ChatBar':'On the phone the ask is North at the foot of every page and the same bar at the foot of the chat; what you type and its placeholder are at least medium weight.',
  'NeedsYou':'One need at a time. Its one move is the card\'s foot band ("Make the call →"); the line that says what is at stake stays ("About +$680K by Dec 31 if he moves back"), everything else is one tap in.',
  'Calendar':'Desktop\'s Day view on a week strip that swipes: meetings as blocks as long as they run, your task inside. The month grid is one tap (Month), not on screen.',
  'MetricTile':'Four key numbers as a grid of small tiles: name, number, and the one line against target. The chart is in the tile\'s page, not the tile.',
@@ -53,8 +62,15 @@ PHONE={
 merged={}
 for it in d['items']:
   if not it['states']: continue
-  m=merged.setdefault(it['name'],{'where':it['where'],'states':[]}); m['states']+=it['states']
+  m=merged.setdefault(it['name'],{'where':it['where'],'states':[]})
+  # each capture's first state leads its version: the system shows the first version, and every version's lead when it opens
+  for i,st in enumerate(it['states']): st['lead']=i==0
+  m['states']+=it['states']
 written=[]
+FIRST={'Answer':'Answered','NeedsYou':'Rest','WorkList':'Rest','ChatBar':'Typing','Checkbox':'Rest','Heatmap':'Rest'}
+for n0,m in merged.items():
+  f=FIRST.get(n0)
+  if f: m['states'].sort(key=lambda st: 0 if st['label']==f else 1)
 # a hover that captured nothing new is not a state: drop any state whose markup matches one already shown
 norm=lambda h: re.sub(r'\sdata-hov="[^"]*"','',h)
 # hovers that look the same as rest once captured (their change lives in motion the capture can't hold): not shown
@@ -77,7 +93,7 @@ for n,m in merged.items():
   grp,sub,desc=DOC[n]
   # a state's name, in one style, only when there's more than one state; never where it's used (hard rule, Dec 11)
   many=len(m['states'])>1
-  blocks=''.join(f'<div class="ds-blk{" is-phone" if s.get("phone") else ""}">{f"""<p class="ds-cap">{H.escape(s["label"])}</p>""" if many else ""}{s["html"]}</div>' for s in m['states'])
+  blocks=''.join(f'<div class="ds-blk{" is-phone" if s.get("phone") else ""}{" is-lead" if s.get("lead") else ""}">{f"""<p class="ds-cap">{H.escape(s["label"])}</p>""" if many else ""}{s["html"]}</div>' for s in m['states'])
   full=sum(s['h'] for s in m['states'])+len(m['states'])*56+60
   first=m['states'][0]['h']+56+40
   if full>CLIP+120:

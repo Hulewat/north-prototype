@@ -23,9 +23,8 @@ ORDER = ["Overview", "Actions", "Surfaces", "Voice", "Lists", "Cards", "Data", "
 # the parts are the components; a whole screen or section is the parts put together: one way to combine them, there to learn
 # from and recombine, not a box to build inside
 REGROUP = {"AnswerActions": "Actions", "Toast": "Surfaces",
-           **{k: "Chat, put together" for k in ("ChatHome", "Thread", "ChatAnswer", "AnswerWithTake", "GoogleChat", "PeopleThread", "ConversationList")},
-           **{k: "Pages, put together" for k in ("AttentionRows", "WorkRows", "DealSteps", "Calendar", "DeckCard", "InProgress", "MonthSoFar", "NeedsYou",
-                                                  "TheirSide", "WorkInProgress", "YourWork")}}
+           **{k: "Chat, put together" for k in ("ChatHome", "Thread", "GoogleChat", "ConversationList")},
+           **{k: "Pages, put together" for k in ("Calendar", "MonthSoFar", "NeedsYou", "TheirSide")}}
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(os.path.join(OUT, "components"))

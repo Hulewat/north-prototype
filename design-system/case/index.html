@@ -356,6 +356,40 @@ pre.spec-out .s { color: var(--teal); }
 .side .md h5:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 /* a foundation: a page of the system, on the stage, left on the caption's edge */
 .fdoc { position: absolute; inset: 0; z-index: 4; overflow: auto; padding: var(--gy) var(--gx) 64px; }
+/* a section of components as a bento: its name and what it's for in a box of its own, every component in its own box, the
+   product's own and live. Click one and it grows open where it is, over the rest, the way a chart opens on its grid */
+.sx-doc { position: absolute; inset: 0; z-index: 4; overflow: auto; background: var(--paper); container-type: size; }
+.sx-doc[hidden] { display: none; }
+.sx-doc.is-locked { overflow: hidden; }
+.sx { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 300px; grid-auto-flow: row dense; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+.sx > * { position: relative; grid-column: span var(--c, 2); grid-row: span var(--r, 1); min-width: 0; min-height: 0; overflow: hidden; background: var(--paper); }
+.sx-p { overflow: hidden; background: var(--paper); }
+.sx-p canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.sx-t { display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding: 28px 30px; }
+.sx-t::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: radial-gradient(130% 110% at 0% 100%, var(--paper) 34%, rgba(254,251,249,.86) 52%, rgba(254,251,249,0) 78%); }
+.sx-t h1, .sx-t p { position: relative; z-index: 2; pointer-events: none; }
+.sx-t h1 { margin: 0; font-size: 32px; line-height: 36px; font-weight: 500; letter-spacing: -.02em; color: var(--navy); text-wrap: balance; }
+.sx-t p { margin: 0; max-width: 320px; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
+.sk { cursor: pointer; }
+.sk iframe { position: absolute; left: 0; top: 0; width: 1200px; height: 1000px; border: 0; transform-origin: 0 0; background: transparent; pointer-events: none; opacity: 0; transition: opacity .6s var(--soft); }
+.sk iframe.is-in { opacity: 1; }
+.sk > b { position: absolute; left: 16px; bottom: 13px; z-index: 2; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); opacity: 0; transform: translateY(4px); transition: opacity .3s var(--soft), transform .4s var(--soft); pointer-events: none; }
+.sk:hover > b { opacity: 1; transform: none; }
+.sk.is-open { position: absolute; z-index: 6; cursor: default; box-shadow: 0 0 0 1px var(--line); }
+.sk.is-open iframe { pointer-events: auto; }
+.sk.is-open > b { opacity: 0; }
+.sk-ph { background: var(--paper); }
+.sk-n { position: absolute; top: 0; right: 0; bottom: 0; width: 380px; overflow: auto; padding: 28px 28px 40px; border-left: 1px solid var(--line); background: var(--paper); opacity: 0; }
+.sk-n h2 { margin: 0 40px 6px 0; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--navy); }
+.sk-n > p { margin: 0 0 20px; font-size: 14px; line-height: 21px; color: var(--ink); text-wrap: pretty; }
+.sk-n .md p, .sk-n .md li { font-size: 13px; line-height: 20px; color: var(--ink); }
+.sk-n .md h5 { margin: 22px 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--navy); }
+.sk-n .md ul { margin: 0 0 10px; padding-left: 18px; } .sk-n .md li { margin-bottom: 6px; }
+.sk-n .md code { font: 400 11.5px var(--mono); color: var(--navy); }
+.sk-n .sk-go { display: inline-flex; padding: 0; border: 0; background: none; font-family: inherit; margin-top: 18px; font-size: 13px; font-weight: 500; color: var(--navy); cursor: pointer; }
+.sk-x { position: absolute; top: 22px; right: 22px; z-index: 3; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; color: var(--navy); opacity: 0; }
+.sk-x:hover { background: rgba(9,53,85,.06); }
+@media (max-width: 1000px) { .sx { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 240px; } .sx > * { grid-column: span min(var(--c, 2), 2); } .sk-n { width: 300px; } }
 .fdoc[hidden] { display: none; }
 .fdoc > h1 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); }
 .fdoc > p.sub { margin: 4px 0 28px; max-width: 620px; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
@@ -455,7 +489,7 @@ pre.spec-out .s { color: var(--teal); }
 .fdoc .md p, .fdoc .md li { font-size: 13px; line-height: 21px; color: var(--ink); }
 .fdoc .md p { margin: 0 0 10px; } .fdoc .md ul { margin: 0 0 10px; padding-left: 18px; } .fdoc .md li { margin-bottom: 6px; }
 .fdoc .md b { font-weight: 500; color: var(--navy); }
-.fdoc a, .side .md a { color: var(--navy); font-weight: 500; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgba(9,53,85,.3); }
+.fdoc a, .side .md a, .sk-n .md a { color: var(--navy); font-weight: 500; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgba(9,53,85,.3); }
 </style>
 
 <div class="app" id="app">
@@ -676,6 +710,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const human = (n) => n.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/ ([A-Z])(?=[a-z])/g, (m, c) => " " + c.toLowerCase()); // ActionRow -> Action row
   const KDOC = [["readme", "Read me"], ["colour", "Color"], ["type", "Type"], ["space", "Spacing and radius"], ["motion", "Motion"], ["new", "Make a component"]]; /* what to show is the Rules */
   const KITID = new Set([...KDOC.map(([id]) => "f-" + id), ...KIT.comps.map((c) => "c-" + c.id)]);
+  const SECS = {}, SEC_OF = {}; /* sections of components: s-<name> -> its components; and which section each component is in */
   // the rail is short: Overview and four sections. A section opens in place (North's own Teams row), one at a time, and opens by itself
   // to wherever you are; Components opens to its groups, and a group to its components
   const CHEV = `<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`;
@@ -684,12 +719,13 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const TREE = [{ id: "overview", name: "Overview" },
     { name: "Foundations", kids: [...KDOC.filter(([d]) => d !== "new").map(([d, n]) => ({ id: "f-" + d, name: n })), ...((DATA.rules || []).length ? [{ id: "rules", name: "Rules" }] : []), { id: "f-new", name: "Make a component" }] },
     { name: "Moves", kids: (DATA.moves || []).map((m) => ({ id: "move-" + m.id, name: m.name })) },
-    { name: "Components", kids: groupsOf() },
+    { name: "Components", kids: groupsOf().map((g) => ({ id: "s-" + g.name.toLowerCase().replace(/[^a-z]+/g, "-"), name: g.name })) },
     { name: "Taken apart", kids: DATA.parts.filter((p) => p.group !== "Films" && !p.kit).map((p) => ({ id: p.id, name: p.name })) }]; /* the parts that move, layer by layer; films belong to their move */
   const NAME = {}; const draw = (n, el, lv) => { if (!n.kids) { NAME[n.id] = n.name; const b = h("button", `ri lv${lv}`, el, `<b>${esc(n.name)}</b>`); b.dataset.id = n.id; return; }
     if (!n.kids.length) return; const g = h("div", "rg", el), hd = h("button", `ri rh lv${lv}`, g, `<b>${esc(n.name)}</b>${CHEV}`), k = h("div", "rk", g), ki = h("div", "rk-in", k);
     hd.setAttribute("aria-expanded", "false"); k.inert = true; n.kids.forEach((c) => draw(c, ki, lv + 1)); };
   TREE.forEach((n) => draw(n, rail, 0)); NAME.rules = "Rules";
+  groupsOf().forEach((g) => { const id = "s-" + g.name.toLowerCase().replace(/[^a-z]+/g, "-"); SECS[id] = g; g.kids.forEach((k) => { SEC_OF[k.id] = id; const c = KIT.comps.find((x) => "c-" + x.id === k.id || (DATA.parts.find((pp) => pp.id === k.id) || {}).kit === x.id); if (c) SEC_OF["c-" + c.id] = id; }); });
   const setOpen = (g, on) => { g.classList.toggle("is-open", on); g.querySelector(":scope > .ri").setAttribute("aria-expanded", on); g.querySelector(":scope > .rk").inert = !on; };
   const openTo = (id) => { const b = rail.querySelector(`.ri[data-id="${CSS.escape(id)}"]`), path = new Set(); for (let e = b && b.parentElement; e && e !== rail; e = e.parentElement) if (e.classList.contains("rg")) path.add(e);
     rail.querySelectorAll(".rg").forEach((g) => setOpen(g, path.has(g))); };
@@ -812,7 +848,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const placeCap = () => { const c = $("cap"); if (!c || !scene) return; const r = restRect(), f = cur === "dashboard" ? dashCam() : fit(r); const e = scene.id === "dashboard" ? 0 : 8; /* restRect pads a part by 8 */ c.style.left = Math.max(48, f.x + (r.x + e) * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, (r.w - 2 * e) * f.s)) + "px"; };
   function drawSide() {
     const p = PART[cur], rl = RULE[cur], cap = $("cap");
-    $("app").classList.toggle("wide", ((!!rl || cur === "overview") && AUD !== "agents") || KITID.has(cur)); /* a component brings its own notes */
+    $("app").classList.toggle("wide", ((!!rl || cur === "overview" || !!SECS[cur]) && AUD !== "agents") || KITID.has(cur)); /* a component brings its own notes */
+    if (SECS[cur]) { cap.hidden = true; if (AUD === "agents") side.innerHTML = `<div class="hrow"><h2>${esc(SECS[cur].name)}</h2>${CC}</div><pre class="spec-out">${jsonView(SECS[cur].kids.map((k) => { const c = KIT.comps.find((x) => "c-" + x.id === k.id || (DATA.parts.find((pp) => pp.id === k.id) || {}).kit === x.id) || {}; return { component: c.id, says: c.sub, readme: `design-system/project/components/${c.id}/README.md` }; }))}</pre>`; return; }
     if (KITID.has(cur)) { G = null; const c = KCOMP[cur], f = cur.startsWith("f-") && cur.slice(2);
       $("app").classList.toggle("wide", !!f && AUD !== "agents"); cap.style.top = ""; cap.hidden = !c || AUD === "agents";
       const intro = c ? (c.readme || "").replace(/^#[^\n]*\n+/, "").split(/\n\n/)[0].trim() : "", useIntro = intro && !/:$/.test(intro) && !/^[-*]/.test(intro);
@@ -873,17 +910,20 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   }
 
   // ---------- going between parts: the camera moves; the part stands in for its own place
+  let SEC_OPEN = null;
   function go(id) {
-    if (!PART[id] && !RULE[id] && !MOVE[id] && !KITID.has(id) && id !== "overview") id = "overview";
+    if (id && id.startsWith("c-") && SEC_OF[id] && AUD !== "agents") { SEC_OPEN = id; if (SECS[SEC_OF[id]] && cur === SEC_OF[id]) { HOW = null; sxOpen(id); return; } id = SEC_OF[id]; } /* a component opens in its section */
+    if (!PART[id] && !RULE[id] && !MOVE[id] && !KITID.has(id) && !SECS[id] && id !== "overview") id = "overview";
     if (id === cur) { HOW = null; return; }
     if (HOW === "link" && cur) trail.push(cur); else if (HOW === "back") trail.pop(); else trail = []; HOW = null; cur = id;
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id)); openTo(id);
     stopLive(); stopMove(); ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; k = 1; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = !trail.length; $("backT").textContent = trail.length ? NAME[trail[trail.length - 1]] || "Back" : ""; stage.classList.toggle("no-back", !trail.length); /* the rules carry their own list; Overview is in the rail */ $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = 0; /* the overview draws its own layers while North loads behind them */
-    ruleDoc.hidden = !RULE[id]; cover.hidden = id !== "overview"; cwrap.hidden = !id.startsWith("c-"); fdoc.hidden = !id.startsWith("f-");
+    ruleDoc.hidden = !RULE[id]; cover.hidden = id !== "overview"; cwrap.hidden = !id.startsWith("c-"); fdoc.hidden = !id.startsWith("f-"); secDoc.hidden = !SECS[id];
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
     else if (KITID.has(id)) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; id.startsWith("c-") ? showComp(KCOMP[id]) : showDoc(id.slice(2)); }
     else if (id === "overview") { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showCover(); }
+    else if (SECS[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showSection(id); }
     else if (id === "dashboard") { spots.textContent = ""; scene = mountPart("dashboard"); scene.once = true; ctl.hidden = false; ifr.style.opacity = 0; setCam(dashCam()); t = -PRE; } /* it builds itself, lands on the live page, and each part of it opens its own */
     else if (MOVE[id]) moveView(id);
     else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false; MODE = "watch";
@@ -982,8 +1022,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       + tile("bn-kk", 1, 1, "", "", `<div class="key">K</div>`)
       + `</div>`
       // chat, then cards: the product's own, one to a box, each at a size it reads, with room around it
-      + `<div class="bns">` + [["AnswerWithTake", 2, 2], ["Composer", 2, 1], ["MeetingCard", 2, 1]].map(([id, c, r]) => `<div class="bk bn-go" data-go="c-${id}" data-kit="${id}" style="--c:${c};--r:${r}"><iframe scrolling="no" tabindex="-1" title="${esc(human(id))}"></iframe></div>`).join("") + `</div>`
-      + `<div class="bns">` + [["GoalTiles", 2, 1], ["RoutineOffer", 2, 1], ["FileTiles", 2, 1], ["AgentCard", 1, 1], ["DeckCover", 1, 1]].map(([id, c, r]) => `<div class="bk bn-go" data-go="c-${id}" data-kit="${id}" style="--c:${c};--r:${r}"><iframe scrolling="no" tabindex="-1" title="${esc(human(id))}"></iframe></div>`).join("") + `</div>`
+      + `<div class="bns">` + [["Answer", 2, 2], ["ChatBar", 2, 1], ["DraftCard", 2, 1]].map(([id, c, r]) => `<div class="bk bn-go" data-go="c-${id}" data-kit="${id}" style="--c:${c};--r:${r}"><iframe scrolling="no" tabindex="-1" title="${esc(human(id))}"></iframe></div>`).join("") + `</div>`
+      + `<div class="bns">` + [["GoalTiles", 2, 1], ["RoutineCard", 2, 1], ["FileTiles", 2, 1], ["Deck", 2, 1]].map(([id, c, r]) => `<div class="bk bn-go" data-go="c-${id}" data-kit="${id}" style="--c:${c};--r:${r}"><iframe scrolling="no" tabindex="-1" title="${esc(human(id))}"></iframe></div>`).join("") + `</div>`
       // the crew, each with their team of sub-agents, standing where they stand in their team photo
       + `<div class="bns">` + [["riley", 2, 1], ["orin", 1, 1], ["fia", 1, 1], ["calvin", 1, 1], ["marco", 1, 1], ["penny", 1, 1], ["dean", 1, 1]].map(([k, c, r]) => `<div class="btm" data-team="${k}" style="--c:${c};--r:${r}"></div>`).join("") + `</div>`
       + `</div>`;
@@ -1073,7 +1113,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       Object.assign(fr.style, { transform: `scale(${sc})`, left: cw / 2 - (x0 + uw / 2) * sc + "px", top: ch / 2 - (y0 + uh / 2) * sc + "px" }); fr.classList.add("is-in"); };
     const loadKit = (c) => { const fr = c.querySelector("iframe"), id = c.dataset.kit; Object.assign(fr.style, { width: "1200px", height: "1000px" });
       fr.onload = () => { const d = fr.contentDocument; if (!d) return; d.querySelectorAll("style").forEach((x) => x.textContent.startsWith("html body:has(.ds-blk)") && x.remove());
-        const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}body{margin:0!important;padding:24px!important}body .ds-blk~.ds-blk{display:none!important}body .ds-blk{margin:0!important}body .ds-blk>.ds-cap{display:none!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}"; d.head.append(st);
+        const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}body{margin:0!important;padding:24px!important}body .ds-blk~.ds-blk{display:none!important}body .ds-blk{margin:0!important}body.x-open .ds-blk.is-lead{display:block!important;margin-top:56px!important}body.x-open .ds-blk:first-child{margin-top:0!important}body .ds-cap{display:none!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}"; d.head.append(st);
         setTimeout(() => fitKit(c), 350); setTimeout(() => fitKit(c), 1200); };
       fr.src = `kit/components/${id}/preview.html`; };
     // ---- the crew and their teams: each figure where it stands in the team photo, front ones drawn last; point at one and it hops,
@@ -1117,6 +1157,194 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   addEventListener("resize", () => cur && cur.startsWith("c-") && fitComp());
   // ---------- the foundations, as pages of this system: every token from the design system's own files (tokens, motion.json, README)
   const fdoc = h("div", "fdoc", stage); fdoc.hidden = true;
+  // ---------- a section as a bento. Each component in its own box at a size it reads (the product's own preview, fitted, never past
+  // real size), its name when you point; the section's name and what it's for in a box of their own, part of the grid. Click a box
+  // and that same box grows open over the grid (left, top, width and height on one glide, its component re-fitted every frame),
+  // with its notes beside it; × or Esc folds it back into its place
+  const secDoc = h("div", "sx-doc", stage); secDoc.hidden = true;
+  const SEC_SAYS = { Actions: "The moves you make: one navy call, the rest outlined, or in words inside a row.", Surfaces: "Where things sit: paper on its well, the sidebar, a toast, and the phone's own frame.",
+    Voice: "How North speaks on a page: the read under a title, and headings that count what they head.", Lists: "Rows you read and act on, and ticks you can read at a glance.",
+    Cards: "One thing to a card, one move, opened where it is.", Data: "The numbers that matter, and every team at a glance.", Charts: "Every chart is the product's own, and answers the pointer.",
+    Chat: "One bar, answers with their charts, and drafts that come from you.", "Chat screens": "The chat, whole: home, conversations, threads, and handing off to Google Chat.", "Page sections": "What pages are built from: what needs you, your day, the month so far, a deal from their side." };
+  const SPAN = { AnswerActions: [4, 1], Tooltip: [1, 1], Button: [2, 1], Checkbox: [1, 1], SectionHeading: [2, 1], Toast: [1, 1], Card: [1, 1], Deck: [2, 1], Sidebar: [1, 2], Menu: [1, 2], Sheet: [1, 2], TopBar: [1, 1], ConversationList: [1, 2],
+    NorthRead: [4, 1], Heatmap: [2, 2], Calendar: [2, 2], Answer: [2, 2], Thread: [2, 2], ChatHome: [2, 2] };
+  const kitOf = (k) => KIT.comps.find((x) => "c-" + x.id === k.id || (DATA.parts.find((pp) => pp.id === k.id) || {}).kit === x.id);
+  const kitFit = (c, W, H, ox = 0, oy = 0) => { const fr = c.querySelector("iframe"), u = c._u; if (!u) return; const sc = Math.min(1, (W - 64) / u.w, (H - 64) / u.h);
+    fr.style.transform = `scale(${sc})`; fr.style.left = ox + W / 2 - (u.x + u.w / 2) * sc + "px"; fr.style.top = oy + H / 2 - (u.y + u.h / 2) * sc + "px"; };
+  // what a box frames: its first version; open, every version it has (each capture's lead), the first still where it was
+  const kitUnion = (blks) => { const BW = Math.max(blks[0].getBoundingClientRect().width, blks[0].ownerDocument.body.getBoundingClientRect().width - 48) || 1152; /* a page-wide fill is the page, not the part */ let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    const add = (R, cl) => { const l = Math.max(R.left, cl.l), t = Math.max(R.top, cl.t), r = Math.min(R.right, cl.r), b = Math.min(R.bottom, cl.b); if (r - l < 2 || b - t < 2) return; x0 = Math.min(x0, l); y0 = Math.min(y0, t); x1 = Math.max(x1, r); y1 = Math.max(y1, b); };
+    const clear = (c) => !c || c === "transparent" || /rgba\([^)]*,\s*0\)$/.test(c), MEDIA = /^(IMG|svg|CANVAS|VIDEO|INPUT|TEXTAREA|SELECT|BUTTON)$/;
+    // only what paints: text, pictures, fills, edges; inside whatever clips it; nothing faded to nothing. A box that paints nothing
+    // (a capture's fixed-width wrapper) adds nothing, so a short line in a wide frame is framed by the line
+    const walk = (el, cl) => { for (const n of el.childNodes) { if (n.nodeType === 3) { if (n.textContent.trim()) { const rg = n.ownerDocument.createRange(); rg.selectNodeContents(n); add(rg.getBoundingClientRect(), cl); } continue; }
+      if (n.nodeType !== 1) continue; const e = n, cs = getComputedStyle(e); if (cs.display === "none" || (+cs.opacity < 0.02 && !e.getAnimations().length)) continue; /* faded for good, not fading in */ const R = e.getBoundingClientRect(), vis = cs.visibility !== "hidden";
+      const paints = MEDIA.test(e.tagName) || !clear(cs.backgroundColor) || cs.backgroundImage !== "none" || cs.boxShadow !== "none" || ["Top", "Right", "Bottom", "Left"].some((k) => parseFloat(cs["border" + k + "Width"]) > 0 && cs["border" + k + "Style"] !== "none" && !clear(cs["border" + k + "Color"]));
+      if (vis && paints && R.width <= BW * 0.97) add(R, cl); if (e.tagName === "svg") continue;
+      walk(e, cs.overflowX !== "visible" || cs.overflowY !== "visible" ? { l: Math.max(cl.l, R.left), t: Math.max(cl.t, R.top), r: Math.min(cl.r, R.right), b: Math.min(cl.b, R.bottom) } : cl); } };
+    blks.forEach((blk) => walk(blk, { l: -1e9, t: -1e9, r: 1e9, b: 1e9 }));
+    return x1 < x0 ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
+  const kitMeasure = (c) => { const fr = c.querySelector("iframe"), d = fr.contentDocument; if (!d || !d.body) return; const first = d.querySelector(".ds-blk") || d.querySelector(".dsx-f") || d.body;
+    const was = d.body.classList.contains("x-open"); d.body.classList.remove("x-open"); const u0 = kitUnion([first]); if (!u0) return; c._u0 = u0;
+    const leads = [...d.querySelectorAll(".ds-blk.is-lead")].filter((b) => b !== first); c._u1 = u0;
+    if (leads.length) { d.body.classList.add("x-open"); c._u1 = kitUnion([first, ...leads]) || u0; }
+    d.body.classList.toggle("x-open", was); c._u = c._xo ? c._u1 : u0;
+    if (!c.classList.contains("is-open")) kitFit(c, c.clientWidth, c.clientHeight); else sxRefit(c); fr.classList.add("is-in");
+    if (c._opened && !c._xo && c === sxOpenEl) kitVersions(c, true); /* opened before it had loaded */ };
+  // the camera moves between the two: pulls back to show every version once the box is open, comes back in as it folds
+  const kitTo = (c, to, D = 520) => { const from = { ...c._u }, t0 = performance.now(); c._ut = t0;
+    const st = (t) => { if (c._ut !== t0) return; const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 4); c._u = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e };
+      c.classList.contains("is-open") ? sxRefit(c) : kitFit(c, c.clientWidth, c.clientHeight); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); };
+  const kitVersions = (c, on) => { const fr = c.querySelector("iframe"), d = fr.contentDocument; if (!d || !d.body || !c._u1 || d.querySelectorAll(".ds-blk.is-lead").length < 2) return false;
+    c._xo = on; if (on) { d.body.classList.add("x-open"); { const first = d.querySelector(".ds-blk"), u = first && kitUnion([first, ...d.querySelectorAll(".ds-blk.is-lead")]); if (u) c._u1 = u; } /* measured now: a capture can grow after load */ fr.style.height = Math.max(1000, Math.ceil(c._u1.y + c._u1.h + 48)) + "px"; kitTo(c, c._u1); } else kitTo(c, c._u0, 460); return true; };
+  const kitLoad = (c) => { const fr = c.querySelector("iframe");
+    fr.onload = () => { const d = fr.contentDocument; if (!d) return; d.querySelectorAll("style").forEach((x) => x.textContent.startsWith("html body:has(.ds-blk)") && x.remove());
+      const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}body{margin:0!important;padding:24px!important}body .ds-blk~.ds-blk{display:none!important}body .ds-blk{margin:0!important}body.x-open .ds-blk.is-lead{display:block!important;margin-top:56px!important}body.x-open .ds-blk:first-child{margin-top:0!important}body .ds-cap{display:none!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}.ds-more-b{display:none!important}"; d.head.append(st);
+      setTimeout(() => kitMeasure(c), 350); setTimeout(() => kitMeasure(c), 1200); };
+    fr.src = `kit/components/${c.dataset.kit}/preview.html`; };
+  let sxIO = null, sxOpenEl = null;
+  // the grid has no holes: each box goes in the first place it fits, then any empty square is taken by the box beside it (or above,
+  // or below); a section of a row or two fills the screen
+  const sxPack = (grid) => { const C = 4, els = [...grid.children], it = els.map((e) => ({ e, c: Math.min(C, +e.style.getPropertyValue("--c") || 2), r: +e.style.getPropertyValue("--r") || 1 })), occ = [];
+    const at = (y, x) => (occ[y] || [])[x], put = (o) => { for (let y = o.y; y < o.y + o.r; y++) for (let x = o.x; x < o.x + o.c; x++) (occ[y] = occ[y] || [])[x] = o; };
+    it.forEach((o) => { for (let y = 0; ; y++) for (let x = 0; x + o.c <= C; x++) { let ok = true; for (let yy = y; yy < y + o.r && ok; yy++) for (let xx = x; xx < x + o.c; xx++) if (at(yy, xx)) { ok = false; break; } if (ok) { o.x = x; o.y = y; put(o); return; } } });
+    const R = Math.max(...it.map((o) => o.y + o.r)), gap = (y, x) => y < R && x < C && !at(y, x); let seed = 1;
+    // every empty square joins its neighbours into one rectangle (across, then down), and that rectangle is a pattern
+    for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) { if (!gap(y, x)) continue; let w = 1, h = 1; while (gap(y, x + w)) w++;
+      while (Array.from({ length: w }, (_, k) => gap(y + h, x + k)).every(Boolean)) h++;
+      const e = document.createElement("div"); e.className = "sx-p"; e.dataset.seed = seed++; e.innerHTML = "<canvas></canvas>"; grid.append(e); const o = { e, x, y, c: w, r: h }; it.push(o); put(o); }
+    it.forEach((o) => { o.e.style.gridColumn = `${o.x + 1} / span ${o.c}`; o.e.style.gridRow = `${o.y + 1} / span ${o.r}`; });
+    grid.style.gridAutoRows = R <= 2 ? `max(300px, calc((100cqh - ${R}px) / ${R}))` : ""; };
+
+  // ---------- patterns. A section's gaps, and the square its name sits on, are drawn from that section's own parts at their own
+  // look (its buttons with their words, its tick rows, its heat squares, its bars, its bubbles, its people, its week), moving to
+  // the Overview's beat. Point and they lean toward you; press and a ring goes out through them
+  const PAT = { Actions: "press", Surfaces: "stack", Voice: "mark", Lists: "ticks", Cards: "cards", Data: "heat", Charts: "bars", Chat: "talk", "Chat screens": "people", "Page sections": "week" };
+  const HEATC = ["#0b7d6b", "#63b5a6", "#c7e7e0", "#744ccb", "#9b1b5a"], PPL = ["#744ccb", "#098486", "#ff725c", "#093555", "#7f9bb2", "#b0742a", "#9b1b5a"];
+  const NV = "#093555", NVH = "#0f4a73", PAPER = "#fefbf9", HAIR = "#e8e8e8", INK = "#545454", BPS = 76 / 60;
+  const hsh = (i, j, s = 0) => { const v = Math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453; return v - Math.floor(v); };
+  const rr = (g, x, y, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x, y, w, h, r); else g.rect(x, y, w, h); };
+  const FF = () => getComputedStyle(document.body).fontFamily || "sans-serif";
+  let MARKI = null; const markImg = () => { if (MARKI) return MARKI; MARKI = new Image(); MARKI.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(((KIT.cover && KIT.cover.mark) || "").replace(/width="24" height="24"/, 'width="96" height="96"')); return MARKI; };
+  const MOVES = ["Move Sam back", "Book it", "Send to Heather", "Approve 4 hires", "Draft email", "Call", "Hand them over", "Answer", "Add to sync", "Keep Sam on inbound", "See the quote", "Let Riley", "Send to Jordan", "Approve 20% off"];
+  const ROWS = [["Discovery", "$4.45M", 13], ["Demo held", "$3.90M", 11], ["Proposal", "$2.64M", 8], ["Pricing", "$1.44M", 5], ["Contract out", "$1.10M", 3], ["Coastline Brokers", "$640K", 9], ["Brightwater Realty", "$420K", 7], ["Crescent Realty", "$380K", 6]];
+  const ASKS = ["Which lanes are behind?", "What do I need to do today?", "Book Heather for the hiring plan", "Why is outbound behind pace?", "Send the renewal list to Jordan"];
+  const NAMES = [["Heather", ["heather"]], ["Heather, Dustin", ["heather", "dustin"]], ["Jordan", ["jordan"]], ["Lisa", ["lisa"]], ["Sam", ["sam"]], ["Heather, Jordan, Dustin", ["heather", "jordan", "dustin"]], ["Paul", ["paul"]], ["Caleb", ["caleb"]]];
+  const FACEI = {}; const face = (n) => FACEI[n] || ((FACEI[n] = new Image()), (FACEI[n].src = `img/people/${n}.webp`), FACEI[n]);
+  const MOTIF = {
+    // Actions: the moves, in their words. One filled, the rest outlined, some as text moves; a press runs through them on the beat
+    press(g, W, H, t, P, s) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); g.font = `500 12px ${FF()}`; g.textBaseline = "middle"; const rh = 46;
+      for (let j = 0; j * rh < H + rh; j++) { let x = 16 - hsh(j, 0, s) * 70; for (let i = 0; x < W + 20; i++) { const lab = MOVES[Math.floor(hsh(i, j, s) * MOVES.length)], k = hsh(j, i, s + 3), kind = k < 0.22 ? 0 : k < 0.78 ? 1 : 2;
+        const tw = g.measureText(lab).width, bw = kind === 2 ? tw + 14 : tw + 26, y = j * rh + 9, cx = x + bw / 2, cy = y + 14, p = P(cx, cy);
+        const wv = (((t * BPS * 0.5 - i * 0.17 - j * 0.29) % 4) + 4) % 4, prs = wv < 0.22 ? Math.sin((wv / 0.22) * Math.PI) : 0, sc = 1 + 0.1 * p - 0.05 * prs;
+        g.save(); g.translate(cx, cy); g.scale(sc, sc); g.translate(-bw / 2, -14);
+        if (kind === 0) { rr(g, 0, 0, bw, 28, 6); g.fillStyle = prs > 0.3 || p > 0.5 ? NVH : NV; g.fill(); g.fillStyle = PAPER; g.fillText(lab, 13, 14.5); }
+        else if (kind === 1) { rr(g, 0.5, 0.5, bw - 1, 27, 6); g.fillStyle = prs > 0.3 || p > 0.4 ? "#f1efed" : PAPER; g.fill(); g.strokeStyle = "rgba(9,53,85,.22)"; g.lineWidth = 1; g.stroke(); g.fillStyle = NV; g.fillText(lab, 13, 14.5); }
+        else { g.fillStyle = NV; g.fillText(lab + " →", 0, 14.5); if (prs > 0.2 || p > 0.4) g.fillRect(0, 22, tw, 1); }
+        g.restore(); x += bw + (kind === 2 ? 22 : 10) + (hsh(i, j, s + 7) < 0.25 ? 26 : 0); } } },
+    // Surfaces: paper on its well, sheets that step back the way the phone's do, a toast now and then
+    stack(g, W, H, t, P, s) { g.fillStyle = "#e8e8e8"; g.fillRect(0, 0, W, H); const cw = 118, ch = 92;
+      for (let j = -1; j * ch < H + ch; j++) for (let i = -1; i * cw < W + cw; i++) { const x = i * cw + (j % 2 ? cw / 2 : 0) + 14, y = j * ch + 14, p = P(x + 45, y + 32), wv = Math.sin(t * BPS * 0.9 - i * 0.7 - j * 0.9 + hsh(i, j, s) * 2);
+        for (let k = 2; k >= 0; k--) { const d = k * (6 + 2 * wv) , w = 90 - k * 8; rr(g, x + k * 4, y - d - p * 6 * (2 - k) * 0.5, w, 64, 6); g.fillStyle = k ? `rgba(254,251,249,${0.55 + 0.2 * (2 - k)})` : PAPER; g.fill(); }
+        g.fillStyle = NV; g.fillRect(x + 12, y + 14 - p * 6, 40 + hsh(i, j, s + 1) * 24, 3); g.fillStyle = "rgba(9,53,85,.35)"; g.fillRect(x + 12, y + 24 - p * 6, 28 + hsh(j, i, s) * 30, 2);
+        if (hsh(i, j, s + 5) < 0.18) { const o = Math.max(0, Math.sin(t * BPS * 0.45 + hsh(i, j, s) * 9)); g.globalAlpha = o; rr(g, x - 4, y + 44 + (1 - o) * 8, 98, 22, 6); g.fillStyle = NV; g.fill(); g.fillStyle = PAPER; g.fillRect(x + 6, y + 54 + (1 - o) * 8, 54, 2); g.globalAlpha = 1; } } },
+    // Voice: the mark, in rows, turning a little each beat, toward you when you point
+    mark(g, W, H, t, P, s) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const im = markImg(); if (!im.complete) return; const c = 52;
+      for (let j = 0; j * c < H + c; j++) for (let i = 0; i * c < W + c; i++) { const x = i * c + (j % 2 ? c / 2 : 0) + 14, y = j * c + 14, p = P(x, y), b = Math.sin(t * BPS * Math.PI * 0.5 - (i + j) * 0.45), z = 12 + 4 * b + 12 * p;
+        g.save(); g.translate(x, y); g.rotate((b * 0.12 + p * 0.5) * (hsh(i, j, s) < 0.5 ? 1 : -1)); g.globalAlpha = 0.18 + 0.32 * (0.5 + 0.5 * b) + 0.5 * p; g.drawImage(im, -z / 2, -z / 2, z, z); g.restore(); } g.globalAlpha = 1; },
+    // Lists: tick meters, row under row, each filling to its figure and easing back; the row you point at reads full
+    ticks(g, W, H, t, P, s) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const rh = 22, step = 5;
+      for (let j = 0; j * rh < H; j++) { const y = j * rh + 5, n = Math.floor((W - 36) / step), p = P(W / 2, y + 6), base = 0.25 + 0.6 * hsh(j, 0, s), v = Math.min(1, base + 0.18 * Math.sin(t * BPS * 0.9 - j * 0.55) + 0.6 * p), fill = Math.round(n * v);
+        for (let k = 0; k < n; k++) { const on = k < fill; g.fillStyle = on ? (k > fill - 3 && p < 0.3 ? "#1f5a8c" : NV) : "rgba(9,53,85,.12)"; g.fillRect(18 + k * step, y, 2, 12); } } },
+    // Cards: one thing to a card and one move in its foot; the foot fills navy as the beat reaches it
+    cards(g, W, H, t, P, s) { g.fillStyle = "#e8e8e8"; g.fillRect(0, 0, W, H); const cw = 132, ch = 96;
+      for (let j = -1; j * ch < H + ch; j++) for (let i = -1; i * cw < W + cw; i++) { const x = i * cw + (j % 2 ? cw / 2 : 0) + 12, y = j * ch + 12, p = P(x + 54, y + 38), sc = 1 + 0.06 * p, on = Math.sin(t * BPS * 0.5 - i * 0.6 - j * 0.8 + hsh(i, j, s) * 3) > 0.7;
+        g.save(); g.translate(x + 54, y + 38); g.scale(sc, sc); g.translate(-54, -38); rr(g, 0, 0, 108, 76, 6); g.fillStyle = PAPER; g.fill();
+        g.save(); g.clip(); g.fillStyle = on || p > 0.5 ? NV : "#ededed"; g.fillRect(0, 56, 108, 20); g.restore();
+        g.fillStyle = NV; g.fillRect(12, 14, 46 + hsh(i, j, s) * 30, 3); g.fillStyle = "rgba(9,53,85,.4)"; g.fillRect(12, 24, 30 + hsh(j, i, s) * 40, 2); g.fillRect(12, 32, 22 + hsh(i + 1, j, s) * 40, 2);
+        g.fillStyle = on || p > 0.5 ? PAPER : NV; g.fillRect(12, 65, 36, 2); g.beginPath(); g.moveTo(92, 62); g.lineTo(96, 66); g.lineTo(92, 70); g.strokeStyle = g.fillStyle; g.lineWidth = 1.3; g.stroke(); g.restore(); } },
+    // Data: Company Health's squares, every team at a glance, the colours drifting; the one you point at opens over its neighbours
+    heat(g, W, H, t, P, s) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const cw = 46, ch = 26; let top = null;
+      for (let j = 0; j * ch < H; j++) for (let i = 0; i * cw < W; i++) { const x = i * cw, y = j * ch, v = 0.5 + 0.5 * Math.sin(t * BPS * 0.25 + hsh(i, j, s) * 9 + i * 0.3), col = HEATC[Math.min(4, Math.floor(v * 5))], p = P(x + cw / 2, y + ch / 2);
+        g.fillStyle = col; g.fillRect(x + 0.5, y + 0.5, cw - 1, ch - 1); if (p > 0.72 && (!top || p > top.p)) top = { x, y, col, p }; }
+      if (top) { const z = 1 + 0.9 * (top.p - 0.72) / 0.28; g.fillStyle = top.col; g.fillRect(top.x, top.y, cw * (1 + z * 0.8), ch * (1 + z)); g.font = `500 13px ${FF()}`; g.fillStyle = top.col === "#c7e7e0" || top.col === "#63b5a6" ? NV : PAPER; g.textBaseline = "alphabetic"; g.fillText(["50.7%", "$5.97M", "$1.31M", "41.9%", "20.9d"][Math.floor(hsh(top.x, top.y, s) * 5)], top.x + 10, top.y + ch * (1 + z) - 10); } },
+    // Charts: daily ticks, a wave through them; where you point, one bar stays and the rest step back
+    bars(g, W, H, t, P, s, px) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const step = 6, base = H - 28, n = Math.ceil(W / step);
+      g.fillStyle = "#d3d3d3"; g.fillRect(14, base + 0.5, W - 28, 1); const hov = px != null ? Math.round((px - 14) / step) : -1;
+      for (let i = 0; i < n; i++) { const x = 14 + i * step; if (x > W - 16) break; const v = 0.35 + 0.3 * Math.sin(i * 0.13 + t * BPS * 0.8) + 0.2 * Math.sin(i * 0.47 - t * BPS * 0.3 + s) + 0.15 * hsh(i, 0, s), h = Math.max(6, v * (base - 30));
+        g.fillStyle = hov >= 0 ? (i === hov ? "#744ccb" : "rgba(31,90,140,.28)") : i % 31 === Math.floor(t * BPS * 2) % 31 ? "#744ccb" : "#1f5a8c"; g.fillRect(x, base - h, 2, h); }
+      if (hov >= 0) { const x = 14 + hov * step; g.fillStyle = "#744ccb"; g.fillRect(x + 0.5, 18, 1, base - 18); } },
+    // Chat: what you asked on the right, North's answer on the left, line by line, moving up as the talk goes on
+    talk(g, W, H, t, P, s) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); g.font = `500 13px ${FF()}`; g.textBaseline = "middle"; const rh = 92, off = (t * 14) % rh, im = markImg(), cols = Math.max(1, Math.round(W / 420)), cw = W / cols;
+      for (let c = 0; c < cols; c++) for (let j = -1; j * rh < H + rh; j++) { const y = j * rh - off + 18, q = ASKS[(((j + Math.floor(t * 14 / rh) + c * 2 + s) % ASKS.length) + ASKS.length) % ASKS.length], x0 = c * cw, tw = g.measureText(q).width, p = P(x0 + cw - 30 - tw / 2, y + 14);
+        rr(g, x0 + cw - 24 - tw - 24, y, tw + 24, 30, 8); g.fillStyle = p > 0.3 ? "#e4e4e4" : "#ededed"; g.fill(); g.fillStyle = NV; g.fillText(q, x0 + cw - 24 - tw - 12, y + 15.5);
+        if (im.complete) g.drawImage(im, x0 + 20, y + 44, 14, 14); g.fillStyle = NV; const lw = [0.7, 0.55, 0.35].map((f, k) => f * (cw - 80) * (0.7 + 0.3 * hsh(j, k, s)));
+        lw.forEach((w, k) => g.fillRect(x0 + 42, y + 46 + k * 9, w, 2.5));
+        if (j === Math.floor((H * 0.6 + off) / rh)) for (let k = 0; k < 3; k++) { g.globalAlpha = 0.3 + 0.7 * Math.max(0, Math.sin(t * 6 - k * 0.8)); g.beginPath(); g.arc(x0 + 46 + k * 8, y + 78, 2.2, 0, 7); g.fill(); g.globalAlpha = 1; } } },
+    // Chat screens: the people you talk to, each a colour and an initial, rows that light where you point and count what's new
+    people(g, W, H, t, P, s) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const rh = 40, cols = Math.max(1, Math.round(W / 260)), cw = W / cols, off = (t * 6) % rh; g.textBaseline = "middle";
+      for (let c = 0; c < cols; c++) for (let j = -1; j * rh < H + rh; j++) { const jj = j + Math.floor((t * 6) / rh), k = (((jj + Math.floor(hsh(c, 0, s) * NAMES.length)) % NAMES.length) + NAMES.length) % NAMES.length, [n, fs] = NAMES[k], y = j * rh - off, cy = y + rh / 2, x = c * cw + 20, p = P(c * cw + cw / 2, cy);
+        if (p > 0.05) { g.fillStyle = `rgba(9,53,85,${0.05 * p})`; g.fillRect(c * cw + 8, y + 2, cw - 16, rh - 4); }
+        fs.forEach((f, q) => { const im = face(f), ax = x + 11 + q * 13; g.save(); g.beginPath(); g.arc(ax, cy, 11, 0, 7); g.fillStyle = "#ededed"; g.fill(); if (q) { g.lineWidth = 2; g.strokeStyle = PAPER; g.stroke(); } g.clip(); if (im.complete && im.naturalWidth) g.drawImage(im, ax - 11, cy - 11, 22, 22); g.restore(); });
+        g.font = `${hsh(jj, c, s + 2) < 0.4 ? 600 : 500} 13px ${FF()}`; g.fillStyle = NV; g.fillText(n, x + 32 + (fs.length - 1) * 13, cy); if (hsh(jj, c, s + 2) < 0.4) { g.font = `600 12px ${FF()}`; g.textAlign = "right"; g.fillText(String(1 + Math.floor(hsh(c, jj, s + 2) * 3)), c * cw + cw - 20, cy); g.textAlign = "left"; } } },
+    // Page sections: your week, meetings as long as they run, the hour moving down it
+    week(g, W, H, t, P, s) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const dw = Math.max(70, W / Math.max(1, Math.round(W / 90))), hh = 28, now = ((t * 9) % (H + 40)) - 20;
+      for (let y = 0; y < H; y += hh) { g.fillStyle = HAIR; g.fillRect(0, y + 0.5, W, 0.5); }
+      for (let d = 0; d * dw < W; d++) { g.fillStyle = HAIR; g.fillRect(d * dw + 0.5, 0, 0.5, H);
+        for (let k = 0; k < 4; k++) { const st = Math.floor(hsh(d, k, s) * (H / hh)), len = 1 + Math.floor(hsh(k, d, s) * 3), y = st * hh + 3, h = len * hh - 6, x = d * dw + 5, w = dw - 10, p = P(x + w / 2, y + h / 2); if (hsh(d, k, s + 4) < 0.35) continue;
+          const lit = now > y && now < y + h; rr(g, x, y, w, h, 4); g.fillStyle = lit || p > 0.4 ? "#744ccb" : "rgba(116,76,203,.16)"; g.fill(); g.fillStyle = lit || p > 0.4 ? PAPER : "#744ccb"; g.fillRect(x + 8, y + 9, w * 0.5, 2.5); } }
+      g.fillStyle = NV; g.fillRect(0, now, W, 1); g.beginPath(); g.arc(3, now + 0.5, 3, 0, 7); g.fill(); },
+  };
+  let patRAF = 0, patPtr = null, patRings = [];
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function patStart(name) { cancelAnimationFrame(patRAF); const kind = PAT[name] || "press", t0 = performance.now(); patRings = [];
+    const frame = (now) => { if (secDoc.hidden) return; const t = REDUCED ? 4 : (now - t0) / 1000;
+      secDoc.querySelectorAll(".sx-p").forEach((e) => { const cv = e.querySelector("canvas"), W = e.clientWidth, H = e.clientHeight; if (!W || !H) return; const R = e.getBoundingClientRect();
+        if (R.bottom < 0 || R.top > innerHeight) return; const dpr = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+        const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); const px = patPtr ? patPtr.x - R.left : null, py = patPtr ? patPtr.y - R.top : null, inside = px != null && px >= 0 && py >= 0 && px <= W && py <= H;
+        const rings = patRings.map((r) => ({ x: r.x - R.left, y: r.y - R.top, a: (now - r.t) / 1000 })).filter((r) => r.a < 1.4);
+        const P = (x, y) => { let v = 0; if (inside) { const d = Math.hypot(x - px, y - py); v = Math.max(0, 1 - d / 150); v = v * v * (3 - 2 * v); }
+          rings.forEach((r) => { const d = Math.hypot(x - r.x, y - r.y), rad = r.a * 520; v = Math.max(v, Math.max(0, 1 - Math.abs(d - rad) / 46) * (1 - r.a / 1.4)); }); return v; };
+        MOTIF[kind](g, W, H, t + (+e.dataset.seed || 0) * 1.7, P, (+e.dataset.seed || 0) * 13 + 1, inside ? px : null); });
+      patRings = patRings.filter((r) => now - r.t < 1400); if (!REDUCED || patPtr || patRings.length) patRAF = requestAnimationFrame(frame); };
+    patRAF = requestAnimationFrame(frame); }
+  secDoc.addEventListener("pointermove", (e) => { patPtr = { x: e.clientX, y: e.clientY }; if (REDUCED) patStart(cur && SECS[cur] ? SECS[cur].name : ""); });
+  secDoc.addEventListener("pointerleave", () => (patPtr = null));
+  secDoc.addEventListener("pointerdown", (e) => { if (e.target.closest(".sx-p")) patRings.push({ x: e.clientX, y: e.clientY, t: performance.now() }); });
+  function showSection(id) { const g = SECS[id]; secDoc.scrollTop = 0; secDoc.classList.remove("is-locked"); sxOpenEl = null;
+    const kids = g.kids.map((k) => ({ k, c: kitOf(k) })).filter((x) => x.c);
+    const tiles = kids.map(({ k, c }) => { const [cc, rr] = SPAN[c.id] || [2, 1]; return `<div class="sk" data-id="c-${esc(c.id)}" data-part="${PART[k.id] ? esc(k.id) : ""}" data-kit="${esc(c.id)}" style="--c:${cc};--r:${rr}"><iframe scrolling="no" tabindex="-1" title="${esc(human(c.id))}"></iframe><b>${esc(k.name)}</b></div>`; });
+    tiles.splice(Math.min(2, tiles.length), 0, `<div class="sx-t sx-p" data-seed="0" style="--c:2;--r:1"><canvas></canvas><h1>${esc(g.name)}</h1><p>${esc(SEC_SAYS[g.name] || "")}</p></div>`); /* the section's name sits in the grid, not over it */
+    secDoc.innerHTML = `<div class="sx">${tiles.join("")}</div>`; sxPack(secDoc.querySelector(".sx")); patStart(g.name);
+    sxIO && sxIO.disconnect(); sxIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; sxIO.unobserve(e.target); kitLoad(e.target); }), { root: secDoc, rootMargin: "300px" });
+    secDoc.querySelectorAll(".sk").forEach((c) => { sxIO.observe(c); c.addEventListener("click", (e) => { if (c.classList.contains("is-open") || e.target.closest(".sk-n, .sk-x")) return; nav(c.dataset.id); }); });
+    if (SEC_OPEN && SEC_OF[SEC_OPEN] === id) { const o = SEC_OPEN; SEC_OPEN = null; setTimeout(() => sxOpen(o), 60); } }
+  // the open box: the grid's visible area, beside its notes
+  const sxBox = () => ({ x: 0, y: secDoc.scrollTop, w: secDoc.clientWidth, h: secDoc.clientHeight });
+  const sxRefit = (c) => { const W = c.clientWidth - (c.classList.contains("is-open") && !c._closing ? 380 : 0); kitFit(c, W, c.clientHeight); };
+  function sxOpen(cid) { const c = secDoc.querySelector(`.sk[data-id="${CSS.escape(cid)}"]`); if (!c || c === sxOpenEl) return; if (sxOpenEl) sxClose(true);
+    if (!c.querySelector("iframe").getAttribute("src")) kitLoad(c);
+    c.scrollIntoView({ block: "nearest" }); const grid = c.parentElement, r0 = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }, ph = document.createElement("div"); ph.className = "sk-ph"; ph.style.cssText = c.style.cssText; grid.insertBefore(ph, c); c._ph = ph; c._r0 = r0;
+    const kc = KIT.comps.find((x) => x.id === c.dataset.kit) || {}, rd = (kc.readme || "").replace(/^#[^\n]*\n+/, ""), parts = rd.split(/\n\n/), intro = parts[0] && !/^[-*]/.test(parts[0].trim()) ? parts.shift().trim() : kc.sub || "";
+    const n = h("div", "sk-n", c); n.innerHTML = `<h2>${esc(c.querySelector("b").textContent)}</h2><p>${esc(intro.replace(/`/g, ""))}</p><div class="md">${mdHTML(parts.join("\n\n"))}</div>${c.dataset.part ? `<button class="sk-go" data-go="${esc(c.dataset.part)}">Watch it move →</button>` : ""}`;
+    const x = h("button", "sk-x", c, `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>`); x.setAttribute("aria-label", "Close"); x.onclick = (e) => { e.stopPropagation(); sxClose(); };
+    n.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; }); const gb = n.querySelector(".sk-go"); if (gb) gb.onclick = () => nav(gb.dataset.go);
+    sxOpenEl = c; c._ga = [c.style.gridColumn, c.style.gridRow]; c.style.gridColumn = c.style.gridRow = "auto"; /* placed by its own left and top on the grid, not inside its grid area */ c.classList.add("is-open"); secDoc.classList.add("is-locked"); const b = sxBox();
+    Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
+    const E = "cubic-bezier(.32,.72,0,1)", D = 620, t0 = performance.now(); /* open.expand */
+    c.animate([{ left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }], { duration: D, easing: E, fill: "forwards" });
+    const follow = (t) => { if (c._ut) return; sxRefit(c); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); }; c._ut = 0; requestAnimationFrame(follow); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; kitVersions(c, true); }, D - 60);
+    [n, x].forEach((e, i) => e.animate([{ opacity: 0, transform: "translateX(12px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 260 + i * 60, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" })); }
+  function sxClose(now) { const c = sxOpenEl; if (!c) return; sxOpenEl = null; const r0 = c._r0, b = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight };
+    const done = () => { c.getAnimations().forEach((a) => a.cancel()); c.classList.remove("is-open"); c._ut = 0; c._xo = c._opened = c._closing = false; c._u = c._u0 || c._u; { const fr = c.querySelector("iframe"), d = fr.contentDocument; d && d.body && d.body.classList.remove("x-open"); fr.style.height = ""; } ["left", "top", "width", "height"].forEach((k) => (c.style[k] = "")); if (c._ga) [c.style.gridColumn, c.style.gridRow] = c._ga; c.querySelectorAll(".sk-n, .sk-x").forEach((e) => e.remove()); c._ph && c._ph.remove(); secDoc.classList.remove("is-locked"); kitFit(c, c.clientWidth, c.clientHeight);
+      if (cur && cur.startsWith("s-")) { try { history.replaceState(null, "", "#" + cur); } catch {} } };
+    if (now) return done();
+    c.querySelectorAll(".sk-n, .sk-x").forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }));
+    const E = "cubic-bezier(.32,.72,0,1)", D = 460, t0 = performance.now();
+    const a = c.animate([{ left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }], { duration: D, easing: E, fill: "forwards" });
+    c._closing = true; const vs = c._xo && kitVersions(c, false); const follow = (t) => { if (!vs) kitFit(c, c.clientWidth, c.clientHeight); if (t - t0 < D + 20) requestAnimationFrame(follow); }; requestAnimationFrame(follow); a.onfinish = done; }
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && sxOpenEl && !secDoc.hidden) { e.stopImmediatePropagation(); sxClose(); } }, true);
+  addEventListener("resize", () => { if (sxOpenEl) { const b = sxBox(); sxOpenEl.getAnimations().forEach((a) => a.cancel()); Object.assign(sxOpenEl.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(sxOpenEl); } if (!secDoc.hidden) secDoc.querySelectorAll(".sk:not(.is-open)").forEach((c) => kitFit(c, c.clientWidth, c.clientHeight)); });
   const NEWC = { grow: "New information goes into the part that already carries that kind of thing. A new component only when nothing in the system can hold it.",
     tags: { group: "Actions, Surfaces, Voice, Lists, Cards, Data, Charts or Chat", status: "In the product, Exploring (built to try something, outside the rules on purpose) or Off the rules today (it drifts; the fix is written down)",
       usedOn: "the pages it appears on", move: "the motion it makes (Open, Read, Ask, Act, Move around), every timing from motion-spec.js", states: "each named by what changes, never by where it is",

@@ -45,7 +45,7 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await ph('Cards', 'NeedsYou', 'Your Day', '.nmc-dcard', 0, [['On the phone']]);
   await ph('Cards', 'Calendar', 'Your Day', '.mday-calsec', 0, [['On the phone']]);
   await ph('Surfaces', 'TopBar', 'Every page', 'header.nmc-top', 0, [['On the phone']]);
-  await ph('Chat', 'AskBar', 'Every page', '.mhm-orb', 0, [['On the phone: North, at the foot']]);
+  await ph('Chat', 'ChatBar', 'Every page', '.mhm-orb', 0, [['On the phone: North, at the foot']]);
   await tap('header.nmc-top .mwk-bar button', 0);
   await ph('Surfaces', 'Menu', 'Every page', '.mm', 0, [['On the phone, open']]);
   await go('your-day'); await tap('header.nmc-top .mwk-bar button', 1);
@@ -54,5 +54,5 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await ph('Data', 'MetricTile', 'Dashboard', '.mhm-keys', 0, [['On the phone']]);
   // Work's rows on the phone are desktop's rows: not added
   await go('');
-  await ph('Chat', 'Composer', 'Ask North', '.nmc-barwrap', 0, [['On the phone']]);
+  await ph('Chat', 'ChatBar', 'Ask North', '.nmc-barwrap', 0, [['On the phone']]);
   fs.writeFileSync(OUT2, JSON.stringify({ grain: G, items })); console.log('phone items', items.length, 'errors', errs.slice(0, 3).join(' ; ') || 'none'); await b.close(); })();

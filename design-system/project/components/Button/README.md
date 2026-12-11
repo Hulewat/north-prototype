@@ -12,3 +12,7 @@ Rules:
 - At most one filled navy button in view. Never grey-filled. In a list, every button ends on the same right edge.
 - Name the move in two to four words, sentence case ("Draft email to Ray").
 - Two calls at most on an opened card; anything else is said to North (K).
+
+## Text move
+
+The button's third kind: navy words that act, for actions inside a row where a button would shout. `navy`, 14, 500, no box; the `hover` fill on hover. Several sit together on the row's right edge ("Draft email", "Call"). Use one where the action is one of many on a page; a filled or outlined button for the page's one move.
