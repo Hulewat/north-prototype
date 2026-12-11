@@ -15,7 +15,7 @@ python3 "$ROOT/tools/ds/cards-to-system.py" "$PROJ"
 node "$ROOT/tools/ds/motion-tokens.mjs" "$PROJ/motion.json" 2>/dev/null
 # the case study ("North, taken apart"): the live product it opens on, its layers captured from it, parts.json built from
 # parts.src.json + motion.json + DESIGN-RULES.md
-cp "$ROOT/index.html" "$ROOT/design-system/case/north.html"
+(printf "<!doctype html><meta charset=\"utf-8\">"; cat "$ROOT/index.html") > "$ROOT/design-system/case/north.html" # served as its own page, so it needs its doctype
 node "$ROOT/tools/ds/capture-case.js" | tail -1
 node "$ROOT/tools/ds/case-build.mjs"
 # the companion viewer (one component at a time, zoom and pan), built from the same files into <project>/../viewer
