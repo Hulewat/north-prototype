@@ -18,6 +18,7 @@ node "$ROOT/tools/ds/motion-tokens.mjs" "$PROJ/motion.json" 2>/dev/null
 (printf "<!doctype html><meta charset=\"utf-8\">"; cat "$ROOT/index.html") > "$ROOT/design-system/case/north.html" # served as its own page, so it needs its doctype
 node "$ROOT/tools/ds/capture-case.js" | tail -1
 node "$ROOT/tools/ds/capture-rules.js" | tail -1 # each rule's picture, this and not this, from the live product
+node "$ROOT/tools/ds/capture-films.js" | tail -1 # the moves and Topics, frame by frame in layers (clock stepped by hand)
 node "$ROOT/tools/ds/case-build.mjs"
 # the companion viewer (one component at a time, zoom and pan), built from the same files into <project>/../viewer
 python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$PROJ/../viewer"
