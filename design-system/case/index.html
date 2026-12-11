@@ -82,6 +82,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ctl[hidden] { display: none !important; }
 .btn { height: 30px; padding: 0 12px; border-radius: 4px; background: var(--navy); color: #fff; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
 .lk { font-weight: 500; color: var(--navy); white-space: nowrap; }
+.pp { display: grid; place-items: center; width: 30px; height: 30px; margin: 0 -6px; border-radius: 6px; color: var(--navy); }
+.pp:hover { background: rgba(9,53,85,.05); }
 .lk.is-on { color: var(--coral); }
 .scrub { flex: 1; min-width: 60px; -webkit-appearance: none; appearance: none; height: 20px; background: transparent; cursor: pointer; }
 .scrub::-webkit-slider-runnable-track { height: 1px; background: var(--edge); }
@@ -404,7 +406,7 @@ pre.spec-out .s { color: var(--teal); }
   <nav class="rail" id="rail"></nav>
   <main class="mid">
     <div class="stage" id="stage"><div class="world" id="world"><iframe id="north" src="north.html#dashboard" title="North, live" tabindex="-1"></iframe></div><div class="spots" id="spots"></div><div class="wait" id="wait">Opening North…</div><button class="back" id="back" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg><span id="backT">Overview</span></button></div>
-    <div class="ctl" id="ctl" hidden><button class="btn" id="apart">Take it apart</button><button class="lk" id="slow">Slow it down</button><button class="lk" id="angleB" hidden>Angle</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the move"><span class="tnow" id="tnow">0.00s</span></div>
+    <div class="ctl" id="ctl" hidden><button class="btn" id="apart">Take it apart</button><button class="pp" id="pp" aria-label="Pause"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/></svg></button><button class="lk" id="slow">Slow it down</button><button class="lk" id="angleB" hidden>Angle</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the move"><span class="tnow" id="tnow">0.00s</span></div>
   </main>
   <aside class="side" id="side"></aside>
 </div>
@@ -625,7 +627,7 @@ pre.spec-out .s { color: var(--teal); }
 
   // ---------- a part on the stage
   const PRE = 0.7, HOLD = 1.6;
-  let t = -PRE, k = 1, drag = false, total = 1;
+  let t = -PRE, k = 1, drag = false, total = 1, paused = false;
   function mountPart(id) {
     const p = PART[id], cm = p.box.chart && CHM[p.box.chart], box = cm ? { ...p.box, w: cm.box.w, h: cm.content.h + 8 } : p.box, at = box.place || { x: 0, y: 0 }; // a chart is as tall as its content
     const spec = h("div", "spec", world), rig = h("div", "rig", spec); spec.style.cssText = `left:${at.x}px;top:${at.y}px;width:${box.w}px;height:${box.h}px`;
@@ -741,7 +743,7 @@ pre.spec-out .s { color: var(--teal); }
     if (!PART[id] && !RULE[id] && id !== "overview") id = "overview";
     if (id === cur) return; cur = id;
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
-    ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview" || !!RULE[id]; // the rules carry their own list; Overview is in the rail $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
+    ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview" || !!RULE[id]; /* the rules carry their own list; Overview is in the rail */ $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = id === "overview" && !loaded ? 1 : 0;
     ruleDoc.hidden = !RULE[id];
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
@@ -852,7 +854,11 @@ pre.spec-out .s { color: var(--teal); }
     stage.addEventListener("pointermove", mv); stage.addEventListener("pointerup", up); });
   stage.addEventListener("dblclick", () => { if (zoomable()) glideCam(fit(apartRect(), 40, 1.4), 0.6); });
   $("slow").onclick = () => { k = k === 1 ? 0.25 : 1; $("slow").classList.toggle("is-on", k !== 1); $("slow").textContent = k === 1 ? "Slow it down" : "Real speed"; };
-  const scrub = $("scrub"); scrub.addEventListener("input", () => { drag = true; t = (scrub.value / 1000) * total; }); scrub.addEventListener("change", () => (drag = false));
+  // play and pause; scrubbing pauses it where you let go, so you can hold any frame
+  const PLAY = `<svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg>`, PAUSE = `<svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/></svg>`;
+  const setPaused = (v) => { paused = v; $("pp").innerHTML = v ? PLAY : PAUSE; $("pp").setAttribute("aria-label", v ? "Play" : "Pause"); };
+  $("pp").onclick = () => { if (paused && t >= total) t = -0.2; setPaused(!paused); };
+  const scrub = $("scrub"); scrub.addEventListener("input", () => { drag = true; setPaused(true); t = (scrub.value / 1000) * total; }); scrub.addEventListener("change", () => (drag = false));
   const setAud = (a) => { AUD = a; try { localStorage.setItem("tk-aud", a); } catch {} $("audP").classList.toggle("is-on", a === "people"); $("audA").classList.toggle("is-on", a === "agents"); document.body.classList.toggle("is-agents", a === "agents"); drawSide(); };
   $("audP").onclick = () => setAud("people"); $("audA").onclick = () => setAud("agents");
 
@@ -862,7 +868,7 @@ pre.spec-out .s { color: var(--teal); }
     if (camTo) { const q = EASE.glide((n - camTo.t0) / camTo.dur); setCam({ s: L(camTo.from.s, camTo.to.s, q), x: L(camTo.from.x, camTo.to.x, q), y: L(camTo.from.y, camTo.to.y, q) }); if (q >= 1) camTo = null; }
     if (exTo) { const q = EASE.glide((n - exTo.t0) / exTo.dur), a = exTo.c0, b = exTo.c1; setEx(L(exTo.from, exTo.to, q)); setCam({ s: L(a.s, b.s, q), x: L(a.x, b.x, q), y: L(a.y, b.y, q) }); if (q >= 1) exTo = null; }
     if (scene) {
-      if (!drag) { t += dt * k; if (t > total + HOLD) t = -PRE; }
+      if (!drag && !paused) { t += dt * k; if (t > total + HOLD) t = -PRE; }
       const tc = Math.max(0, Math.min(t, total)); scene.render(tc);
       scrub.value = Math.round((tc / total) * 1000); $("tnow").textContent = tc.toFixed(2) + "s";
       if (G) G.draw(tc);
