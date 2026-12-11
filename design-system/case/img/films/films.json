@@ -230,5 +230,49 @@
     "name": "The pointer"
    }
   ]
+ },
+ "kask": {
+  "w": 444,
+  "h": 254,
+  "fps": 30,
+  "frames": 97,
+  "per": 31,
+  "lead": 0.4,
+  "video": {
+   "fps": 60,
+   "frames": 193
+  },
+  "layers": [
+   {
+    "id": "scene",
+    "name": "The tile, the bubble and what you type"
+   },
+   {
+    "id": "pointer",
+    "name": "The pointer"
+   }
+  ]
+ },
+ "huddle": {
+  "w": 804,
+  "h": 564,
+  "fps": 30,
+  "frames": 148,
+  "per": 14,
+  "lead": 0.5,
+  "video": {
+   "fps": 60,
+   "frames": 295
+  },
+  "layers": [
+   {
+    "id": "scene",
+    "name": "The huddle"
+   },
+   {
+    "id": "pointer",
+    "name": "The pointer"
+   }
+  ]
  }
 }

@@ -1,34 +1,30 @@
 #!/usr/bin/env python3
-"""The Overview's bento plays North's moves as small videos: each film's layers composited frame by frame, at 1x, as H.264,
-with a short hold on the last frame so a loop reads. Reads design-system/case/img/films, writes design-system/case/img/bento.
-Usage: python3 tools/ds/bento-films.py [film ...]"""
-import json, os, subprocess, sys, tempfile
-from PIL import Image
+"""The Overview plays North's moves as small videos: each film's flattened recording (img/films/<id>/all.webm, 60 a second, with
+alpha) laid on North's paper as H.264 at 60 a second, with a short hold on the last frame so a loop reads, and its last frame as the
+poster. The tiles show them with mix-blend-mode: multiply, so the paper melts into the tile's. Reads design-system/case/img/films,
+writes design-system/case/img/bento. Usage: python3 tools/ds/bento-films.py [film ...] (default: every film in films.json)"""
+import json, os, subprocess, sys
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "design-system", "case")
 SRC, OUT = os.path.join(ROOT, "img", "films"), os.path.join(ROOT, "img", "bento")
 F = json.load(open(os.path.join(SRC, "films.json")))
 os.makedirs(OUT, exist_ok=True)
 HOLD = 1.2  # seconds on the last frame
-for fid in (sys.argv[1:] or ["line", "flag", "tile", "book", "nav", "pace"]):
-    f = F[fid]; W, H, per, n, fps = f["w"], f["h"], f.get("per", 1), f["frames"], f.get("fps", 30)
-    strips = {}
-    def strip(lid, k):
-        key = (lid, k)
-        if key not in strips: strips[key] = Image.open(os.path.join(SRC, fid, f"{lid}-s{k}.webp")).convert("RGBA")
-        return strips[key]
-    tmp = tempfile.mkdtemp(prefix="bento-")
-    total = n + int(HOLD * fps)
-    for i in range(total):
-        fi = min(i, n - 1); k, row = divmod(fi, per)
-        canvas = Image.new("RGBA", (W * 2, H * 2), (254, 251, 249, 255))  # North's paper
-        for l in f["layers"]:
-            s = strip(l["id"], k); sc = s.width / W; h = round(H * sc)
-            canvas.alpha_composite(s.crop((0, row * h, s.width, row * h + h)).resize((W * 2, H * 2)))
-        # the bento shows them at about half their width; 1.25x keeps them sharp on a retina screen at that size
-        out = canvas.convert("RGB").resize((round(W * 1.25) // 2 * 2, round(H * 1.25) // 2 * 2), Image.LANCZOS)
-        out.save(os.path.join(tmp, f"{i:04d}.png"))
-        if i == n - 1: out.save(os.path.join(OUT, f"{fid}.jpg"), quality=88)
-    strips.clear()
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-framerate", str(fps), "-i", os.path.join(tmp, "%04d.png"), "-c:v", "libx264", "-preset", "veryfast",
-                    "-crf", "22", "-pix_fmt", "yuv420p", "-movflags", "+faststart", "-an", os.path.join(OUT, f"{fid}.mp4")], check=True)
-    print(fid, W, H, n, "frames", os.path.getsize(os.path.join(OUT, f"{fid}.mp4")) // 1024, "KB")
+# what the Overview leaves off a film, in video pixels (x, y, w, h): the K film's top 44 are the dashboard's grey band, its left 24
+# the edge of the next tile. Only the Overview's copy is cut; the film itself stays whole
+CROP = {"kask": (24, 44, 642, 336), "huddle": (0, 0, 1206, 680)}
+# where the Overview's copy ends, in frames: the huddle's last line is in at 254, and after it the page scrolls to the answer
+END = {"huddle": 254}
+for fid in (sys.argv[1:] or list(F)):
+    src = os.path.join(SRC, fid, "all.webm")
+    if not os.path.exists(src):
+        print(fid, "no all.webm: record it with capture-films.js first"); continue
+    w, h = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "csv=p=0", src], capture_output=True, text=True, check=True).stdout.strip().split(",")
+    fps = F[fid].get("video", {}).get("fps", 60)
+    mp4, jpg = os.path.join(OUT, f"{fid}.mp4"), os.path.join(OUT, f"{fid}.jpg")
+    cut = (",trim=end_frame=%d,setpts=PTS-STARTPTS" % END[fid] if fid in END else "") + (",crop=%d:%d:%d:%d" % (CROP[fid][2], CROP[fid][3], CROP[fid][0], CROP[fid][1]) if fid in CROP else "")
+    # libvpx-vp9 as the decoder, or the alpha is dropped; North's paper under it
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-c:v", "libvpx-vp9", "-i", src, "-f", "lavfi", "-i", f"color=c=0xfefbf9:s={w}x{h}:r={fps}",
+                    "-filter_complex", f"[1:v][0:v]overlay=shortest=1{cut},tpad=stop_mode=clone:stop_duration={HOLD},format=yuv420p",
+                    "-r", str(fps), "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-movflags", "+faststart", "-an", mp4], check=True)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-sseof", "-0.1", "-i", mp4, "-frames:v", "1", "-q:v", "3", jpg], check=True)
+    print(fid, *(CROP[fid][2:] if fid in CROP else (w, h)), fps, "fps", os.path.getsize(mp4) // 1024, "KB")

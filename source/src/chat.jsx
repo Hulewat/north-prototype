@@ -973,7 +973,7 @@ export function TrendPlot({ c, p, H = 102, mini = false, ghost = false }) {
         {/* every day one purple; the day it changed is that bar in salmon, the mark itself */}
         <g filter="url(#grain)">{vals.map((v, i) => {
           if (unit && i === at) return null;
-          const h = hOf(i);
+          const h = Math.max(0, hOf(i)); // the hover's spring can dip a bar a hair below zero as it settles
           return <rect key={i} x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} fill={colOf(i)} opacity={hov == null ? 1 : 0.45} style={{ transition: "opacity .15s" }} />;
         })}
           {unit && <path d={unit.d} fill={colOf(at)} opacity={show} />}</g>

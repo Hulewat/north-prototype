@@ -311,7 +311,7 @@ pre.spec-out .s { color: var(--teal); }
 .bn-f .ab em { flex: none; font-style: normal; font-size: 18px; line-height: 1; color: var(--navy); }
 .bn-f .ab i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--navy); }
 .bn-f .ab i b { display: flex; align-items: center; gap: 2px; } .bn-f .ab i b u { display: block; width: 2px; border-radius: 1px; background: var(--paper); }
-.bn-v { position: absolute; inset: 0; display: grid; place-items: center; padding: 14px; overflow: hidden; }
+.bn-v { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 14px; overflow: hidden; } /* a definite area, so the film's max-width and max-height hold */
 .bn-v video { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; mix-blend-mode: multiply; } /* the whole move, never cropped; its paper melts into the tile's */
 .bn-live iframe, .bn-hm iframe, .bn-ring iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; }
 .bns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 320px; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); } /* the page goes on: chat, cards, the crew and their teams */
@@ -321,6 +321,15 @@ pre.spec-out .s { color: var(--teal); }
 .btm img { position: absolute; max-width: none; transform-origin: 50% 100%; will-change: transform; cursor: pointer; opacity: 0; transition: opacity .6s var(--soft); }
 .btm img.is-in { opacity: 1; }
 .bn-tx { background: var(--grain-l), var(--navy) !important; animation: grain 1.2s steps(6) infinite; } /* North's grain, alive */
+.bn-tx .hv-rows { position: absolute; left: 50%; top: 50%; width: min(232px, calc(100% - 48px)); transform: translate(-50%, -50%); display: grid; gap: 2px; } /* the sidebar's rows, a size up for the tile */
+.bn-tx .hv-r { position: relative; height: 32px; display: flex; align-items: center; padding: 0 12px; border-radius: 6px; cursor: default; }
+.bn-tx .hv-f { position: absolute; inset: 0; border-radius: 6px; background: rgba(254,251,249,.14); opacity: 0; pointer-events: none; }
+.bn-tx .hv-r b { position: relative; font-size: 14px; line-height: 18px; font-weight: 500; color: rgba(254,251,249,.92); }
+.bn-tx .hv-ptr { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; transition: opacity .3s var(--soft); }
+.bnh { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 340px; grid-auto-flow: dense; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); } /* what North does */
+.bnh > * { position: relative; grid-column: span var(--c); grid-row: span var(--r); min-width: 0; min-height: 0; background: var(--paper); overflow: hidden; }
+.bnh > * > .bn-l { opacity: 0; } .bnh > :hover > .bn-l { opacity: 1; } .bnh > .bn-go { cursor: pointer; }
+@media (max-width: 1000px) { .bnh { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 260px; } .bnh > * { grid-column: span min(var(--c), 2); } }
 @keyframes grain { 0% { background-position: 0 0, 0 0; } 33% { background-position: -37px 21px, 0 0; } 66% { background-position: 18px -44px, 0 0; } 100% { background-position: 0 0, 0 0; } }
 @media (max-width: 1000px) { .bns { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 260px; } .bns > * { grid-column: span min(var(--c), 2); } }
 .bn-col .gx { position: absolute; left: 50%; top: 50%; width: min(270px, calc(100% - 48px)); transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } /* the same width as the heatmap above it */
@@ -420,16 +429,17 @@ pre.spec-out .s { color: var(--teal); }
 .tk .sw { width: 40px; height: 28px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(9,53,85,.1); }
 .tk.copy { cursor: copy; }
 /* the colors as one strip, each once; the one you point at opens wide to show where it lives (the tick chart's hover, sideways) */
-.cgr { position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); max-width: 1180px; } /* like the heatmap: squares edge to edge */
-.cb { position: relative; height: 88px; background: linear-gradient(var(--c), var(--c)), var(--paper); color: var(--paper); cursor: pointer; }
+.cgr { position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); } /* like the heatmap: squares edge to edge, the page's whole width */
+.cb { position: relative; height: 128px; background: linear-gradient(var(--c), var(--c)), var(--paper); color: var(--paper); cursor: pointer; }
 .cb.is-lt { color: var(--navy); }
-.co { position: absolute; z-index: 6; overflow: hidden; background: linear-gradient(var(--c), var(--c)), var(--paper); color: var(--paper); cursor: copy; box-shadow: 0 10px 28px -8px rgba(9,53,85,.28), 0 2px 6px rgba(9,53,85,.08); } /* the heatmap's open square */
+.co { position: absolute; z-index: 6; overflow: hidden; background: linear-gradient(var(--c), var(--c)), var(--paper); color: var(--paper); cursor: pointer; box-shadow: 0 10px 28px -8px rgba(9,53,85,.28), 0 2px 6px rgba(9,53,85,.08); } /* the heatmap's open square */
 .co.is-lt { color: var(--navy); }
 .co .n { position: absolute; left: 14px; right: 14px; top: 16px; font-size: 13px; line-height: 16px; font-weight: 500; opacity: .85; }
 .co .v { position: absolute; left: 14px; right: 10px; top: 46px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 24px; line-height: 29px; font-weight: 500; letter-spacing: -.02em; }
+.co .u { position: absolute; left: 14px; right: 14px; top: 86px; font-size: 12.5px; line-height: 18px; opacity: .88; text-wrap: pretty; } /* what it's for, from the tokens */
 .co .f { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 14px; font-size: 13px; background: rgba(0,0,0,.1); }
 .co.is-lt .f { background: rgba(9,53,85,.07); }
-.co .n, .co .v, .co .f { opacity: 0; transform: translateY(6px); }
+.co .n, .co .v, .co .u, .co .f { opacity: 0; transform: translateY(6px); }
 @media (max-width: 900px) { .cgr { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .tk.nt { grid-template-columns: minmax(80px, 120px) minmax(0, 1fr); max-width: 880px; } /* a name and what it means */
 .fdoc .md + h6 { margin-top: 32px; } .fdoc h6 + .tk, .fdoc .tk + .md { margin-top: 0; } .fdoc .tk + .md { padding-top: 8px; }
@@ -1066,19 +1076,24 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     cancelAnimationFrame(band); SPR.clear();
     const PN = (id) => (DATA.parts.find((x) => x.id === id) || {}).name || id;
     const tile = (cls, c, r, go, label, inner) => `<div class="${cls}${go ? " bn-go" : ""}" style="--c:${c};--r:${r}"${go ? ` data-go="${go}"` : ""}>${label ? `<button class="bn-l" data-go="${go || ""}">${esc(label)}</button>` : ""}${inner}</div>`;
-    const film = (id, c, r) => tile("bn-film", c, r, "film-" + id, PN("film-" + id), `<div class="bn-v"><video muted playsinline preload="auto" src="img/bento/${id}.mp4" poster="img/bento/${id}.jpg" data-id="${id}" style="max-width:min(100%,${BF[id][0]}px);max-height:min(100%,${BF[id][1]}px)"></video></div>`);
+    const FNAME = { huddle: "The agents talk it through", kask: "Point at it, press K, ask" }; /* the films that aren't a part of their own */
+    const FSIZE = { kask: [428, 224], huddle: [804, 453] }; /* the Overview's copies of these are cut (bento-films.py CROP) */
+    const vid = (id) => { const f = FSIZE[id] ? { w: FSIZE[id][0], h: FSIZE[id][1] } : FILMS[id] || {}; return `<div class="bn-v"><video muted playsinline loop preload="auto" src="img/bento/${id}.mp4" poster="img/bento/${id}.jpg" data-id="${id}" style="max-width:min(100%,${f.w || 1070}px);max-height:min(100%,${f.h || 600}px)"></video></div>`; }; /* each at its real size or smaller, never past it */
+    const film = (id, c, r) => tile("bn-film", c, r, PART["film-" + id] ? "film-" + id : "", FNAME[id] || PN("film-" + id), vid(id));
     const cols = [], seen = {}; (T.color?.tokens || []).forEach((x) => { const v = String(x.value.light).toLowerCase(); if (seen[v]) return seen[v].n.push(x.name); seen[v] = { v, n: [x.name] }; cols.push(seen[v]); });
     // seven things around North, each one idea, with room around it; no captions, no descriptions: the visuals speak, the rail explains
     cover.innerHTML = `<div class="bnw"><div class="bn">`
       + tile("bn-hm", 1, 1, "", "", `<div class="clip"><iframe data-src="north.html#company-health" scrolling="no" tabindex="-1" title="Company Health heatmap"></iframe></div>`)
       + `<div class="bn-f" style="--c:2;--r:2"><div class="nm">${(C.mark || "").replace(/width="24" height="24"/, "")}</div><div class="ab"><span>Ask North anything, or @ a teammate…</span><em>+</em><i><b>${[5, 9, 13, 9, 5].map((hh) => `<u style="height:${hh}px"></u>`).join("")}</b></i></div><div class="crew">${C.crew.map((a, i) => `<div class="ag" data-i="${i}"><img src="${a.src}" alt=""><span class="bb">${globeSVG("gb")}</span></div>`).join("")}</div></div>`
       + tile("bn-ring", 1, 1, "c-Ring", "", `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>`)
-      + tile("bn-tx", 1, 1, "", "", "")
+      + tile("bn-tx", 1, 1, "", "", `<div class="hv-rows">${["Ask North", "Your Day", "Dashboard", "Work", "Company Health"].map((n) => `<div class="hv-r"><span class="hv-f"></span><b>${n}</b></div>`).join("")}</div><svg class="hv-ptr" width="16" height="20" viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="#fefbf9" stroke="#093555" stroke-width="1.2" stroke-linejoin="round"/></svg>`)
       + tile("bn-vx", 1, 1, "", "", `<div class="vx"><canvas></canvas><div class="ln"><span class="ph">Listening…</span></div><span class="x"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 2l6 6M8 2 2 8"/></svg></span></div>`)
       + tile("bn-ld", 1, 1, "", "", globeSVG("gl"))
       + tile("bn-live", 2, 1, "c-DailyTicks", "", `<iframe data-src="kit/components/DailyTicks/preview.html" scrolling="no" tabindex="-1" title="Daily ticks"></iframe>`)
-      + tile("bn-kk", 1, 1, "", "", `<div class="key">K</div>`)
+      + tile("bn-kk bn-film", 1, 1, "", FNAME.kask, vid("kask"))
       + `</div>`
+      // what North does, recorded from the product at 60 a second: the agents talking it through first, then the moves
+      + `<div class="bnh">${[["huddle", 3, 2], ["topics", 1, 1], ["nav", 1, 1], ["tile", 2, 1], ["accounts", 2, 1], ["meeting", 2, 2], ["line", 2, 1], ["book", 2, 1], ["flag", 2, 1], ["pace", 2, 1]].filter(([id]) => FILMS[id]).map(([id, c, r]) => film(id, c, r)).join("")}</div>`
       // the crew, each with their team of sub-agents, standing where they stand in their team photo
       + `<div class="bns">` + [["riley", 2, 1], ["orin", 1, 1], ["fia", 1, 1], ["calvin", 1, 1], ["marco", 1, 1], ["penny", 1, 1], ["dean", 1, 1]].map(([k, c, r]) => `<div class="btm" data-team="${k}" style="--c:${c};--r:${r}"></div>`).join("") + `</div>`
       + `</div>`;
@@ -1137,6 +1152,21 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     { const c = Q(".bn-ld"), g = globe([...c.querySelectorAll(".gl circle")]);
       c.onpointermove = (e) => { const r = c.getBoundingClientRect(); g.lean = DS_D.tilt + ((e.clientY - (r.top + r.height / 2)) / r.height) * 70; }; c.onpointerleave = () => (g.lean = DS_D.tilt); c.onclick = () => (g.rip = DS_D.ripple);
       part(c, (hb) => hb % 16 === 0 && (g.rip = DS_D.ripple), (t, dt) => g.step(dt)); }
+    // ---- the hover, in North's grain (hover.js enter/leave, its numbers): a soft fill opens sideways out of the point the pointer came in
+    // at, an 18px seed inset 5px growing to the whole row in 0.5s on [0.32, 0.72, 0, 1], fading in over 200ms; leaving, it fades over 250ms
+    // on [0.4, 0, 1, 1]. On its own a pointer drifts down the rows, coming in somewhere new each time; point at a row and it's yours
+    { const c = Q(".bn-tx"), rows = [...c.querySelectorAll(".hv-r")], ptr = c.querySelector(".hv-ptr"); let on = null, mine = false;
+      const enter = (el, x) => { const f = el.querySelector(".hv-f"), w = el.clientWidth, l = Math.max(0, Math.min(w - 18, x - 9)); f.getAnimations().forEach((a) => a.cancel());
+        f.animate([{ left: l + "px", right: w - l - 18 + "px", top: "5px", bottom: "5px" }, { left: "0px", right: "0px", top: "0px", bottom: "0px" }], { duration: 500, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
+        f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "linear", fill: "forwards" }); };
+      const leave = (el) => { const f = el.querySelector(".hv-f"); f.animate([{ opacity: getComputedStyle(f).opacity }, { opacity: 0 }], { duration: 250, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }); };
+      rows.forEach((r) => { r.onpointerenter = (e) => { mine = true; ptr.style.opacity = 0; if (on && on !== r) leave(on); enter(r, e.clientX - r.getBoundingClientRect().left); on = r; }; r.onpointerleave = () => { leave(r); if (on === r) on = null; }; });
+      c.addEventListener("pointerleave", () => (mine = false));
+      part(c, null, (t) => { if (mine) return; const cyc = BEAT * 8, ph = (t % cyc) / cyc, k = Math.floor(t / cyc), C = c.getBoundingClientRect(), R0 = rows[0].getBoundingClientRect(), R1 = rows[rows.length - 1].getBoundingClientRect();
+        const top = R0.top - C.top - 14, bot = R1.bottom - C.top + 14, y = top + (bot - top) * Math.min(1, ph / 0.8), x = R0.left - C.left + R0.width * (0.2 + 0.6 * (0.5 + 0.5 * Math.sin(ph * Math.PI * 2.4 + k * 1.7)));
+        ptr.style.transform = `translate(${x}px, ${y}px)`; ptr.style.opacity = ph < 0.84 ? 1 : 0;
+        const row = rows.find((r) => { const q = r.getBoundingClientRect(); return y >= q.top - C.top && y < q.bottom - C.top; }) || null;
+        if (row !== on) { if (on) leave(on); if (row) enter(row, x - (row.getBoundingClientRect().left - C.left)); on = row; } }); }
     // ---- Voice: the product's voice pill (shell.html .vx): its meter speaking in time; point at it and it's you talking
     { const c = Q(".bn-vx"), m = meter(c.querySelector("canvas")); m.size(1); let lastMove = 0;
       c.onpointermove = () => { const t = performance.now(); if (t - lastMove > 140) { m.kick = t; lastMove = t; } };
@@ -1144,11 +1174,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // ---- the films play on their beats, and again when you point at one
     const play = (v) => { try { v.currentTime = 0; } catch {} const p = v.play(); p && p.catch(() => {}); };
     const FB = { line: [0], book: [8], nav: [4, 20] };
-    cover.querySelectorAll(".bn-film").forEach((c) => { const v = c.querySelector("video"); c.addEventListener("pointerenter", () => play(v)); part(c, (hb) => (FB[v.dataset.id] || []).includes(hb % 32) && play(v)); });
+    const vio = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target.querySelector("video"); if (!v) return; if (e.isIntersecting) { const q = v.play(); q && q.catch(() => {}); } else v.pause(); }), { root: cover, threshold: 0.2 });
+    cover.querySelectorAll(".bn-film").forEach((c) => { const v = c.querySelector("video"); vio.observe(c); c.addEventListener("pointerenter", () => play(v)); });
     // ---- Ask North: the key presses on the backbeat; press it (or K) and the chat opens in the middle
-    { const c = Q(".bn-kk"), key = c.querySelector(".key"), sp = bSpring((x) => key.style.setProperty("--p", Math.max(0, Math.min(1.3, x)).toFixed(3)), 520, 20);
-      cover._press = () => { sp.kick(26); cover._chat(); }; key.onclick = (e) => { e.stopPropagation(); cover._press(); };
-      part(c, (hb) => (hb % 16 === 6 || hb % 16 === 14) && sp.kick(20)); }
+    { const v = Q(".bn-kk video"); cover._press = () => { if (v) play(v); cover._chat(); }; } /* K on your keyboard: the film again, and the chat opens in the middle */
     // ---- the live chart, a finger running along its days
     { const c = Q(".bn-live"), fr = c.querySelector("iframe"); let sweep = -1;
       fr.onload = () => { const d = fr.contentDocument; if (!d) return; const st = d.createElement("style");
@@ -1723,10 +1752,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const op = MTk["health.squareOpen"] || { duration: 0.42, ease: [0.32, 0.72, 0, 1] }, cl2 = MTk["health.squareClose"] || { duration: 0.28, ease: [0.4, 0, 0.2, 1] };
     const bz = (e) => `cubic-bezier(${(e.ease || [0.32, 0.72, 0, 1]).join(",")})`;
     const close = () => { if (!co) return; const k = co; co = null; at = null; k.style.pointerEvents = "none"; k.animate([{ height: k.style.height }, { height: k._h0 + "px", opacity: 0 }], { duration: (cl2.duration || 0.28) * 1000, easing: bz(cl2), fill: "forwards" }).onfinish = () => k.remove(); };
-    const open = (b) => { if (at === b) return; close(); at = b; const g = grid.getBoundingClientRect(), r = b.getBoundingClientRect(), up = r.bottom + r.height > g.bottom + 1, H = opts.h ? opts.h(r) : r.height * 2;
+    const open = (b) => { if (at === b) return; close(); at = b; const g = grid.getBoundingClientRect(), r = b.getBoundingClientRect(), up = r.bottom + r.height > g.bottom + 1, H = opts.h ? opts.h(r) : r.height * 2, W = Math.min(g.width, r.width * 2 + 1), L = Math.max(0, Math.min(r.left - g.left, g.width - W)); /* two squares wide, so what it's for has room; it stays inside the strip */
       co = document.createElement("div"); co.className = "co" + (b.classList.contains("is-lt") ? " is-lt" : ""); co.style.setProperty("--c", b.dataset.v); co._h0 = r.height;
-      Object.assign(co.style, { left: (opts.full ? 0 : r.left - g.left) + "px", width: (opts.full ? g.width : r.width + 1) + "px", ...(up ? { bottom: g.bottom - r.bottom + "px" } : { top: r.top - g.top + "px" }), height: r.height + "px" });
-      co.innerHTML = `<span class="n">${esc(b.dataset.n || "")}</span><span class="v"${b.dataset.v.length > 8 ? ' style="font-size:14px;line-height:20px;top:50px"' : ""}>${esc(b.dataset.v)}</span><span class="f"><span>Copy</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8.8 4.3 12.5 8l-3.7 3.7" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+      Object.assign(co.style, { left: L + "px", width: W + "px", ...(up ? { bottom: g.bottom - r.bottom + "px" } : { top: r.top - g.top + "px" }), height: r.height + "px" });
+      co.innerHTML = `<span class="n">${esc(b.dataset.n || "")}</span><span class="v"${b.dataset.v.length > 8 ? ' style="font-size:14px;line-height:20px;top:50px"' : ""}>${esc(b.dataset.v)}</span>${b.dataset.u ? `<span class="u">${esc(b.dataset.u)}</span>` : ""}<span class="f"><span>Copy</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8.8 4.3 12.5 8l-3.7 3.7" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
       grid.append(co); co.animate([{ height: r.height + "px" }, { height: H + "px" }], { duration: (op.duration || 0.42) * 1000, easing: bz(op), fill: "forwards" }); co.style.height = H + "px";
       [...co.children].forEach((e, i) => e.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: 90 + i * 45, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }));
       const k = co; co.onpointerleave = (e) => { if (!cells.includes(e.relatedTarget)) close(); else if (e.relatedTarget !== b) open(e.relatedTarget); };
@@ -2096,7 +2125,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       const GR = [["Navy", /^navy/], ["Charts", /^(chart-|mtd)/], ["Text and lines", /^(ink|mute|axis|line|edge|rule|baseline)$/], ["Greys", /^grey-/], ["Surfaces", /^(paper|well|sel|tray|tray-line|hover|sec|ring|bubble|page-top)$/], ["Meaning", /./]];
       const seen = {}, groups = GR.map(([g]) => [g, []]); /* one box per value: a token that repeats a value joins the box it repeats */
       (T.color?.tokens || []).forEach((x) => { const v = String(x.value.light).toLowerCase(); if (seen[v]) return seen[v].names.push(x); const gi = GR.findIndex(([, re]) => re.test(x.name)); seen[v] = { v, names: [x] }; groups[gi][1].push(seen[v]); });
-      body = `<div class="cgr">${groups.flatMap(([, xs]) => xs).map((c) => `<button class="cb${lumOf(c.v) > 0.45 ? " is-lt" : ""}" style="--c:${esc(c.v)}" data-v="${esc(c.v)}" data-n="${esc(c.names.map((x) => x.name).join(", "))}" aria-label="Copy ${esc(c.names.map((x) => x.name).join(", "))}, ${esc(c.v)}"></button>`).join("")}</div>`; }
+      body = `<div class="cgr">${groups.flatMap(([, xs]) => xs).map((c) => `<button class="cb${lumOf(c.v) > 0.45 ? " is-lt" : ""}" style="--c:${esc(c.v)}" data-v="${esc(c.v)}" data-n="${esc(c.names.map((x) => x.name).join(", "))}" data-u="${esc((c.names.find((x) => x.usage) || {}).usage || "")}" aria-label="Copy ${esc(c.names.map((x) => x.name).join(", "))}, ${esc(c.v)}"></button>`).join("")}</div>`; }
     if (f === "type") { sub = `One family, ${esc((T.type?.families?.sans || "").split(",")[0].replace(/"/g, ""))}. Hierarchy comes from space and weight, not from more sizes.`;
       body = (T.type?.groups || []).map((g) => `<h6>${esc(g.name)}</h6>` + g.styles.map((y) => `<div class="ty"><div class="smp" style="font-size:${y.fontSize};line-height:${y.lineHeight};font-weight:${y.fontWeight};letter-spacing:${y.letterSpacing || 0}">${esc(y.sample || y.name)}</div><div><b>${esc(y.name)}</b><code>${esc([y.fontSize, y.lineHeight].join("/"))} · ${y.fontWeight}${y.letterSpacing ? " · " + esc(y.letterSpacing) : ""}</code>${esc(y.usage || "")}</div></div>`).join("")).join(""); }
     if (f === "space") { sub = "The steps everything is spaced by, the corners, and the only shadows North allows, drawn to scale.";

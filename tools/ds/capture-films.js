@@ -60,6 +60,15 @@ const FILMS = [
   // Move around: the sidebar answers the pointer, growing from where it is
   { id: "nav", at: "dashboard", region: "section.nav-sec", pointer: [132, 183], from: [420, 420], lead: 0.3, start: async (p) => p.mouse.move(132, 183), dur: 0.7,
     layers: [{ id: "rows", name: "The sidebar", show: "section.nav-sec", hide: ".nav-hover" }, { id: "hover", name: "The hover", show: ".nav-hover" }] },
+  // the Overview's: ask about it, point at a tile and press K: the bubble opens at the pointer, already about that tile, and you type
+  { id: "kask", at: "dashboard", before: async (p) => { await p.mouse.move(700, 640); await p.clock.runFor(400); }, region: { x: 540, y: 520, w: 440, h: 250 }, pointer: [700, 640], lead: 0.4,
+    start: async (p) => p.keyboard.press("k"), dur: 2.8, script: [..."Why is this short of pace?"].map((c, k) => [0.6 + k * 0.055, (p) => p.keyboard.type(c)]), // no d: it's the dials' key, and was lost
+    layers: [{ id: "scene", name: "The tile, the bubble and what you type", show: "body", hide: "#film-ptr" }] },
+  // the agents talk it through: Riley huddles with Calvin and Orin; open the huddle and their conversation comes in, line by line
+  { id: "huddle", at: "dashboard", before: async (p) => { await p.mouse.click(80, 93); await p.clock.runFor(1500); /* Ask North, in the sidebar */
+      await p.mouse.click(900, 444); await p.clock.runFor(200); await p.keyboard.type("@Riley talk to Calvin and Orin and figure out why Outbound is behind"); await p.keyboard.press("Enter"); await p.clock.runFor(900); },
+    region: { x: 566, y: 80, w: 800, h: 560 }, pointer: [650, 204], lead: 0.5, start: async (p) => p.mouse.click(650, 204), dur: 4.4, // ends as Riley starts to answer, before the page scrolls to the chart
+    layers: [{ id: "scene", name: "The huddle", show: "body", hide: "#film-ptr" }] },
 ];
 
 (async () => {
@@ -69,6 +78,9 @@ const FILMS = [
     const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
     await p.clock.install({ time: new Date("2026-11-10T11:30:00") });
     await p.goto((f.url || URL) + "?r=" + Math.random() + "#" + f.at); await p.clock.runFor(f.url ? 800 : 6000); await p.mouse.move(5, 895); await p.evaluate(KIT);
+    // from here the clock only moves when told to: installed, it also flows in real time, so anything on timers or animation frames
+    // (Motion's springs, a huddle's turns) ran on while each frame was being pictured, and a move looked faster than it is
+    await p.clock.pauseAt((await p.evaluate(() => Date.now())) + 1);
     if (f.before) { if (f.before.length) await f.before(p); else await p.evaluate(f.before); await p.clock.runFor(300); }
     // the frame: the region at its largest across the film (a tile that grows ends larger than it starts), inside the screen
     const R = typeof f.region === "object" ? f.region : await p.evaluate(([s, g]) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height + g }; }, [f.region, f.grow || 0]);
@@ -86,6 +98,7 @@ const FILMS = [
     for (let i = 0; i < n; i++) {
       if (i) { await p.clock.runFor(1000 / FPS); await p.evaluate((ms) => __sync(ms), ((i - lead) * 1000) / FPS); }
       if (lead && i === lead) await go();
+      for (const sc of f.script || []) if (!sc.done && (i - lead) / FPS >= sc[0]) { sc.done = true; await sc[1](p); } // things done during the move (typing), at their moment
       for (const L of layers) { await p.evaluate(([s, h]) => F.only(s, h), [L.show, L.hide || ""]); const png = path.join(dir, `${L.id}-${i}.png`);
         await p.screenshot({ path: png, clip, omitBackground: true }); }
       await p.evaluate(() => F.only(""));
