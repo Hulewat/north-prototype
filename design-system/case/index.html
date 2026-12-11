@@ -275,27 +275,62 @@ pre.spec-out .s { color: var(--teal); }
 /* the overview: the North mark and the crew on the cover band, then what the system is, what's in it and how each reader uses it */
 .cover { position: absolute; inset: 0; z-index: 4; overflow: auto; }
 .cover[hidden] { display: none; }
-.cv-band { position: relative; height: 340px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, rgba(207,220,227,.53), rgba(217,224,230,.65)); overflow: hidden; } /* the rules' band: edge to edge */
-.cv-lock { position: absolute; left: var(--gx); top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 14px; animation: cvIn .6s cubic-bezier(.22,1,.36,1) both; }
-.cv-mark { width: 56px; height: 56px; display: block; }
-.cv-lock b { font-size: 56px; line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--navy); }
-.cv-crew { position: absolute; right: var(--gx); bottom: 0; display: flex; align-items: flex-end; }
-.cv-crew img { margin: 0 -12px; max-width: none; animation: cvIn .6s cubic-bezier(.22,1,.36,1) both; }
 @keyframes cvIn { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } }
-.cv-lock { animation-name: cvLock; } @keyframes cvLock { from { opacity: 0; transform: translateY(calc(-50% + 14px)); filter: blur(6px); } }
+.cv-lock { position: absolute; display: flex; align-items: center; animation: cvIn .6s cubic-bezier(.22,1,.36,1) both; }
+.cv-mark { display: block; }
+.cv-lock b { line-height: 1; font-weight: 600; letter-spacing: -.02em; color: var(--navy); }
+.cv-crew { position: absolute; bottom: 0; display: flex; align-items: flex-end; }
+.cv-crew img { margin: 0 -12px; max-width: none; animation: cvIn .6s cubic-bezier(.22,1,.36,1) both; }
 @media (prefers-reduced-motion: reduce) { .cv-lock, .cv-crew img { animation: none; } }
-.cv-body { max-width: 960px; padding: 32px var(--gx) 72px; }
-.cv-body > p { margin: 0 0 32px; max-width: 640px; font-size: 14px; line-height: 22px; color: var(--ink); text-wrap: pretty; }
-.cv-body h6 { margin: 0 0 8px; font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--mute); }
-.cv-body h6 ~ h6 { margin-top: 36px; }
-.cv-r { position: relative; display: grid; grid-template-columns: minmax(140px, 200px) minmax(0, 1fr); align-items: baseline; gap: 16px; width: 100%; padding: 14px 0; border-top: 1px solid var(--line); text-align: left; overflow: hidden; }
-.cv-r:last-of-type { border-bottom: 1px solid var(--line); }
-.cv-r b, .cv-r span, .cv-r em { position: relative; }
-.cv-r b { font-size: 14px; font-weight: 500; color: var(--navy); }
-.cv-r span { font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
-.cv-r em { font: 500 11.5px var(--mono); font-style: normal; color: var(--mute); white-space: nowrap; }
-button.cv-r .gh { border-radius: 0; }
-@media (max-width: 1100px) { .cv-crew { zoom: .7; } .cv-lock b { font-size: 44px; } .cv-mark { width: 44px; height: 44px; } }
+/* Overview: a bento on a hairline grid. The lines run edge to edge (North's dividers do), each cell holds one real thing from the
+   product: a live chart you can point at, a move recorded from the product, a foundation you can scrub. No boxes, no shadows */
+.bn { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 88px; grid-auto-flow: row dense; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+.bn > * { position: relative; grid-column: span var(--c); grid-row: span var(--r); min-width: 0; background: var(--paper); overflow: hidden; text-align: left; }
+.bn > .bn-go { cursor: pointer; }
+.bn-l { position: absolute; left: 16px; top: 13px; z-index: 3; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .02em; color: var(--mute); transition: color .3s var(--soft); }
+.bn > .bn-go:hover .bn-l, .bn-l:hover { color: var(--navy); }
+.bn > .rv > :not(.bn-l) { transition: opacity .7s var(--soft) var(--d, 0s), transform .8s var(--soft) var(--d, 0s); }
+.bn > .rv:not(.is-in) > :not(.bn-l) { opacity: 0; transform: translateY(14px); }
+@media (prefers-reduced-motion: reduce) { .bn > .rv > :not(.bn-l) { transition: none; } }
+.bn-k { position: absolute; left: 16px; bottom: 12px; z-index: 3; font: 400 11px/14px var(--mono); color: var(--mute); white-space: nowrap; }
+.bn-hero { background: linear-gradient(180deg, rgba(207,220,227,.53), rgba(217,224,230,.65)), var(--paper) !important; }
+.bn-hero .cv-lock { left: 32px; top: 32px; transform: none; gap: 12px; animation-name: cvIn; }
+.bn-hero .cv-mark { width: 44px; height: 44px; }
+.bn-hero .cv-lock b { font-size: 44px; }
+.bn-hero p { position: absolute; left: 32px; top: 104px; max-width: 260px; margin: 0; font-size: 14px; line-height: 22px; color: var(--ink); text-wrap: pretty; animation: cvIn .6s .08s cubic-bezier(.22,1,.36,1) both; }
+.bn-hero .cv-crew { right: 24px; }
+.bn-v { position: absolute; inset: 40px 20px 16px; display: grid; place-items: center; }
+.bn-v video, .bn-v img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; }
+.bn-live iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; }
+.bn-col .sl { position: absolute; inset: 40px 16px 36px; display: flex; gap: 2px; }
+.bn-col .sl i { flex: 1 1 0; min-width: 0; border-radius: 3px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(9,53,85,.08); transition: flex-grow .55s var(--soft); }
+.bn-col .sl i.is-on { flex-grow: 7; }
+.bn-ty .tw { position: absolute; left: 40px; right: 16px; top: 50%; transform: translateY(-55%); display: flex; align-items: center; }
+.bn-ty .tw i { position: absolute; left: -20px; top: 0; bottom: 0; width: 9px; border-left: 1px solid var(--navy); }
+.bn-ty .tw i::before, .bn-ty .tw i::after { content: ""; position: absolute; left: -5px; width: 9px; border-top: 1px solid var(--navy); }
+.bn-ty .tw i::before { top: 0; } .bn-ty .tw i::after { bottom: 0; }
+.bn-ty .tw span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-block: .3em; margin-block: -.3em; color: var(--navy); }
+.tks { position: absolute; right: 16px; bottom: 14px; z-index: 3; display: flex; gap: 2px; }
+.tks i { width: 3px; height: 12px; border-radius: 1px; background: rgba(9,53,85,.16); transition: background .3s var(--soft); }
+.tks i.is-on { background: var(--navy); }
+.bn-sp .st { position: absolute; left: 16px; right: 16px; bottom: 44px; top: 40px; display: flex; align-items: flex-end; justify-content: center; gap: 4px; }
+.bn-sp .st i { flex: none; width: calc(var(--v) * 2.5px); height: calc(var(--v) * 2.5px); min-width: 3px; min-height: 3px; border-radius: 1px; background: rgba(9,53,85,.05); box-shadow: inset 0 0 0 1px rgba(9,53,85,.26); transition: background .45s var(--soft), box-shadow .45s var(--soft); }
+.bn-sp .st b { display: flex; align-items: flex-end; justify-content: center; min-width: 22px; height: 100%; }
+.bn-sp .st b.is-on i { background: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.bn-rd .dw, .bn-mo svg { position: absolute; left: 50%; top: 40px; bottom: 32px; transform: translateX(-50%); aspect-ratio: 1; height: calc(100% - 72px); }
+.bn-rd .dw svg { overflow: hidden; }
+.bn-mo .cv { fill: none; stroke: var(--navy); stroke-width: 1.5; }
+.bn-mo .hd { fill: none; stroke: rgba(9,53,85,.4); stroke-width: 1; }
+.bn-mo .ax { fill: none; stroke: rgba(9,53,85,.14); stroke-width: 1; }
+.bn-mo text { font: 400 9px var(--mono); fill: var(--mute); }
+.bn-n { padding: 40px 16px 16px; }
+.bn-n b { display: block; font-size: 44px; line-height: 48px; font-weight: 500; letter-spacing: -.03em; color: var(--navy); }
+.bn-n span { display: block; margin-top: 8px; max-width: 320px; font-size: 13px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
+.bn-u { padding: 40px 16px 16px; }
+.bn-u span { display: block; max-width: 360px; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
+@media (max-width: 1100px) { .bn { grid-template-columns: repeat(6, minmax(0, 1fr)); } .bn > * { grid-column: span var(--m, 6); } .bn-hero .cv-crew { zoom: .8; } }
+@media (max-width: 640px) { .bn { grid-template-columns: minmax(0, 1fr); } .bn > * { grid-column: 1 / -1; } .bn-hero .cv-crew { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bn-hero p { animation: none; } }
 /* a component: the real one (its design-system preview, kit/components/<name>), on the stage under its caption, at real size or smaller */
 .cwrap { position: absolute; inset: 0; z-index: 3; overflow: auto; }
 .cwrap[hidden] { display: none; }
@@ -875,21 +910,90 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // ---------- the cover: the North mark with the whole crew beside it, stood together; they settle in one after another. The same cover
   // as the Components viewer (its data.js), one scale for everyone so their heights are true to each other, feet on one line
   const cover = h("div", "cover", stage); cover.hidden = true;
-  function showCover() { const C = KIT.cover || { mark: "", crew: [] }, nc = KIT.comps.filter((c) => c.group !== "Overview").length, nm = (DATA.moves || []).length;
-    const ROWS = [["f-readme", "Foundations", "What North is built from: color, type, spacing, motion, and the stance behind them.", "6"],
-      ["rules", "Rules", "The calls every screen keeps, each shown as this and not this.", `${RL.length}`],
-      ["move-" + ((DATA.moves || [])[0] || {}).id, "Moves", "What North does: open, read, ask, act, move around. Each one recorded from the product, to slow down and take apart.", `${nm}`],
-      ["metric-tile", "Components", "Every part of North, each with its states, its move, the rules it keeps and how to use it.", `${nc}`],
-      ["f-new", "Make a component", "When something new is a component, what it carries, and how it gets in.", ""]];
-    const USE = [["Designers", "Start from what's here, then push it. Anything can go in as Exploring, outside the rules, with a line on what it's trying."],
-      ["Engineers", "Open a component: Use it gives its props and the file and line it lives on, and its timings come from one file."],
-      ["Agents", "Read it as data: For agents, top right, turns every page into its spec, from parts.json and the design system's files."]];
-    cover.innerHTML = `<div class="cv-band"><div class="cv-lock"><span class="cv-mark">${(C.mark || "").replace(/width="24" height="24"/, 'width="100%" height="100%"')}</span><b>North</b></div><div class="cv-crew"></div></div>
-      <div class="cv-body"><p>North is Fello's AI chief of staff. This is the system it's built from, captured from the live product: the foundation everything stands on, the moves it makes and every component, so that what's built next starts from here and still has room to go somewhere new.</p>
-      <h6>What's here</h6>${ROWS.map(([id, n, d, c]) => `<button class="cv-r" data-go="${id}"><b>${n}${c ? " · " + c : ""}</b><span>${d}</span></button>`).join("")}
-      <h6>Using it</h6>${USE.map(([n, d]) => `<div class="cv-r"><b>${n}</b><span>${d}</span></div>`).join("")}</div>`;
-    const crew = cover.querySelector(".cv-crew"); C.crew.forEach((a, i) => { const im = h("img", null, crew); im.src = a.src; im.alt = ""; im.style.height = `${(a.h * 0.4).toFixed(0)}px`; im.style.animationDelay = `${0.18 + i * 0.06}s`; });
-    cover.querySelectorAll("button.cv-r").forEach((b) => { growHover(b); b.onclick = () => nav(b.dataset.go); }); }
+  // ---------- Overview: a bento of North's own things on a hairline grid. Charts you can point at, moves recorded from the product (each
+  // plays once as it comes into view and again when you point at it), and the foundations as instruments you scrub: move across
+  // Type and it steps through the scale, across Radius and the corner re-cuts itself. Nothing plays by itself twice
+  const BF = { flag: [1070, 454], tile: [1070, 603], book: [764, 281], nav: [216, 215], line: [1070, 398] };
+  let bnIO = null;
+  function showCover() { const C = KIT.cover || { mark: "", crew: [] }, T = KIT.tokens || {}, nc = KIT.comps.filter((c) => c.group !== "Overview").length, nm = (DATA.moves || []).length;
+    const PN = (id) => (DATA.parts.find((x) => x.id === id) || {}).name || id;
+    const cell = (cls, c, r, m, go, label, inner) => `<div class="${cls}${go ? " bn-go" : ""}" style="--c:${c};--r:${r};--m:${m}"${go ? ` data-go="${go}"` : ""}>${label ? `<button class="bn-l" data-go="${go || ""}">${esc(label)}</button>` : ""}${inner}</div>`;
+    const film = (id, c, r, m) => { const [w, hh] = BF[id]; return cell("bn-film", c, r, m, "film-" + id, PN("film-" + id), `<div class="bn-v"><video muted playsinline preload="none" poster="img/bento/${id}.jpg" data-src="img/bento/${id}.mp4" style="max-width:min(100%,${w}px);max-height:min(100%,${hh}px)"></video></div>`); };
+    const live = (id, c, r, m) => cell("bn-live", c, r, m, "c-" + id, human(id), `<iframe data-src="kit/components/${id}/preview.html" data-id="${id}" scrolling="no" tabindex="-1" title="${esc(human(id))}"></iframe>`);
+    const cols = []; const seen = {}; (T.color?.tokens || []).forEach((x) => { const v = String(x.value.light).toLowerCase(); if (!seen[v]) { seen[v] = 1; cols.push(x); } });
+    const tys = (T.type?.groups || []).flatMap((g) => g.styles), sps = (T.spacing?.tokens || []).filter((x) => /^space/.test(x.name)), rds = T.radius?.tokens || [];
+    const ex = (KIT.motion?.tokens || []).find((t) => t.key === "open.expand") || { ease: [0.32, 0.72, 0, 1], duration: 0.55 };
+    cover.innerHTML = `<div class="bn">`
+      + `<div class="bn-hero" style="--c:6;--r:4;--m:6"><div class="cv-lock"><span class="cv-mark">${(C.mark || "").replace(/width="24" height="24"/, 'width="100%" height="100%"')}</span><b>North</b></div><p>Fello's AI chief of staff, taken apart. Everything here is captured from the live product, so what gets built next starts from it and still has room to go somewhere new.</p><div class="cv-crew"></div></div>`
+      + live("StackedColumn", 6, 4, 6)
+      + cell("bn-col", 3, 3, 3, "f-colour", "Color", `<div class="sl">${cols.map((x) => `<i style="--c:${esc(x.value.light)}" data-k="${esc(x.name)} · ${esc(String(x.value.light).toLowerCase())}"></i>`).join("")}</div><span class="bn-k"></span>`)
+      + cell("bn-ty", 5, 3, 3, "f-type", "Type", `<div class="tw"><i></i><span></span></div><span class="bn-k"></span><div class="tks">${tys.map(() => "<i></i>").join("")}</div>`)
+      + cell("bn-sp", 4, 3, 6, "f-space", "Spacing", `<div class="st">${sps.map((x) => `<b data-k="${esc(x.name)} · ${esc(x.value)}"><i style="--v:${parseFloat(x.value)}"></i></b>`).join("")}</div><span class="bn-k"></span>`)
+      + film("flag", 6, 4, 6) + film("tile", 6, 4, 6)
+      + cell("bn-rd", 3, 3, 3, "f-space", "Radius", `<div class="dw"></div><span class="bn-k"></span><div class="tks">${rds.map(() => "<i></i>").join("")}</div>`)
+      + cell("bn-mo", 3, 3, 3, "f-motion", "Motion", `<svg viewBox="0 0 200 200"></svg><span class="bn-k">${esc(ex.key || "open.expand")} · ${ex.duration}s</span>`)
+      + film("book", 6, 3, 6)
+      + live("DailyTicks", 6, 3, 6) + live("Area", 6, 3, 6)
+      + film("nav", 4, 3, 6) + film("line", 8, 3, 6)
+      + cell("bn-n", 3, 2, 3, "rules", "Rules", `<b>${RL.length}</b><span>The calls every screen keeps, this and not this.</span>`)
+      + cell("bn-n", 3, 2, 3, "move-" + ((DATA.moves || [])[0] || {}).id, "Moves", `<b>${nm}</b><span>What North does, recorded to slow down.</span>`)
+      + cell("bn-n", 3, 2, 3, "metric-tile", "Components", `<b>${nc}</b><span>Each with its states, its move and how to use it.</span>`)
+      + cell("bn-n", 3, 2, 3, "f-readme", "Foundations", `<b>${KDOC.length}</b><span>Color, type, spacing, motion and the stance behind them.</span>`)
+      + cell("bn-u", 4, 2, 6, "f-new", "Designers", `<span>Start from what's here, then push it. Anything can go in as Exploring, outside the rules, with a line on what it's trying.</span>`)
+      + cell("bn-u", 4, 2, 3, "metric-tile", "Engineers", `<span>Open a component: Use it gives its props and the file and line it lives on, and its timings come from one file.</span>`)
+      + cell("bn-u", 4, 2, 3, "", "Agents", `<span>Read it as data: For agents, top right, turns every page into its spec, from parts.json and the design system's files.</span>`)
+      + `</div>`;
+    const crew = cover.querySelector(".cv-crew"); C.crew.forEach((a, i) => { const im = h("img", null, crew); im.src = a.src; im.alt = ""; im.style.height = `${(a.h * 0.3).toFixed(0)}px`; im.style.animationDelay = `${0.18 + i * 0.06}s`; });
+    cover.querySelectorAll("[data-go]").forEach((e) => { if (!e.dataset.go) return; e.addEventListener("click", (ev) => { ev.stopPropagation(); nav(e.dataset.go); }); });
+    // Color: point along the strip and the color under it opens; its name and value sit under the strip
+    { const c = cover.querySelector(".bn-col"), sl = [...c.querySelectorAll(".sl i")], k = c.querySelector(".bn-k");
+      const on = (e) => { const r = c.querySelector(".sl").getBoundingClientRect(), n = Math.max(0, Math.min(sl.length - 1, Math.floor(((e.clientX - r.left) / r.width) * sl.length))); sl.forEach((x, i) => x.classList.toggle("is-on", i === n)); k.textContent = sl[n].dataset.k; };
+      c.onpointermove = on; c.onpointerleave = () => { sl.forEach((x) => x.classList.remove("is-on")); k.textContent = ""; }; }
+    // Type: the scale under your pointer, at its real size, with its line measured
+    { const c = cover.querySelector(".bn-ty"), sp = c.querySelector(".tw span"), br = c.querySelector(".tw i"), k = c.querySelector(".bn-k"), tk = [...c.querySelectorAll(".tks i")];
+      const set = (n) => { const y = tys[n]; Object.assign(sp.style, { fontSize: y.fontSize, lineHeight: y.lineHeight, fontWeight: y.fontWeight, letterSpacing: y.letterSpacing || 0, textTransform: y.name === "group-label" ? "uppercase" : "none" }); sp.textContent = y.sample || y.name;
+        br.style.height = y.lineHeight; br.style.top = "50%"; br.style.bottom = "auto"; br.style.transform = "translateY(-50%)"; k.textContent = `${y.name} · ${parseFloat(y.fontSize)}/${parseFloat(y.lineHeight)} · ${y.fontWeight}`; tk.forEach((x, i) => x.classList.toggle("is-on", i === n)); };
+      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); set(Math.max(0, Math.min(tys.length - 1, Math.floor(((e.clientX - r.left) / r.width) * tys.length)))); }; c.onpointerleave = () => set(0); set(0); }
+    // Spacing: point at a step
+    { const c = cover.querySelector(".bn-sp"), bs = [...c.querySelectorAll(".st b")], k = c.querySelector(".bn-k");
+      const set = (b) => { bs.forEach((x) => x.classList.toggle("is-on", x === b)); k.textContent = b ? b.dataset.k : ""; }; bs.forEach((b) => (b.onpointerenter = () => set(b))); c.onpointerleave = () => set(bs[4]); set(bs[4]); }
+    // Radius: the corner re-cuts itself to the radius under your pointer
+    { const c = cover.querySelector(".bn-rd"), dw = c.querySelector(".dw"), k = c.querySelector(".bn-k"), tk = [...c.querySelectorAll(".tks i")]; dw.innerHTML = svgRad(); const svg = dw.firstElementChild; let now = 6, cur = -1, raf = 0;
+      const set = (n) => { if (n === cur) return; cur = n; const x = rds[n], to = parseFloat(x.value), from = now, t0 = performance.now(); k.textContent = `${x.name} · ${x.value}`; tk.forEach((e, i) => e.classList.toggle("is-on", i === n)); svg.querySelector('[data-r="lab"]').textContent = `r ${to}`;
+        cancelAnimationFrame(raf); const st = (t) => { const p = Math.min(1, (t - t0) / 550); now = from + (to - from) * ease(p); setRad(svg, now); if (p < 1) raf = requestAnimationFrame(st); }; raf = requestAnimationFrame(st); };
+      setRad(svg, now, "r 6"); c.onpointermove = (e) => { const r = c.getBoundingClientRect(); set(Math.max(0, Math.min(rds.length - 1, Math.floor(((e.clientX - r.left) / r.width) * rds.length)))); }; c.onpointerleave = () => set(1); set(1); }
+    // Motion: North's open curve, drawn as the curve it is, with something riding it when you point
+    { const c = cover.querySelector(".bn-mo"), svg = c.querySelector("svg"), [x1, y1, x2, y2] = ex.ease, P = (u, v) => [20 + u * 160, 172 - v * 140];
+      const bz = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3, LUT = Array.from({ length: 101 }, (_, i) => [bz(x1, x2, i / 100), bz(y1, y2, i / 100)]), Y = (x) => { let i = LUT.findIndex((p) => p[0] >= x); if (i <= 0) return LUT[Math.max(0, i)][1]; const a = LUT[i - 1], b = LUT[i]; return a[1] + ((x - a[0]) / (b[0] - a[0] || 1)) * (b[1] - a[1]); };
+      const [a0, a1] = P(0, 0), [b0, b1] = P(1, 1), [c0, c1] = P(x1, y1), [d0, d1] = P(x2, y2);
+      svg.innerHTML = `<path class="ax" d="M${a0} ${b1}V${a1}H${b0}"/><path class="hd" d="M${a0} ${a1}L${c0} ${c1}M${b0} ${b1}L${d0} ${d1}"/><circle cx="${c0}" cy="${c1}" r="3" fill="var(--paper)" stroke="var(--navy)"/><circle cx="${d0}" cy="${d1}" r="3" fill="var(--paper)" stroke="var(--navy)"/>`
+        + `<path class="cv" d="M${a0} ${a1}C${c0} ${c1} ${d0} ${d1} ${b0} ${b1}"/><text x="${c0 + 7}" y="${c1 + 3}">${x1}, ${y1}</text><text x="${d0 + 7}" y="${d1 + 12}">${x2}, ${y2}</text><circle class="dot" r="4" fill="var(--navy)" cx="${a0}" cy="${a1}"/><rect class="rid" x="${a0 - 4}" y="186" width="8" height="8" rx="2" fill="var(--navy)"/>`;
+      const dot = svg.querySelector(".dot"), rid = svg.querySelector(".rid"); let raf = 0;
+      c.ride = () => { cancelAnimationFrame(raf); const t0 = performance.now(), D = (ex.duration || 0.55) * 1000 * 1.6; /* slowed so you can follow it */
+        const st = (t) => { const p = Math.min(1, (t - t0) / D), v = Y(p), [x, y] = P(p, v); dot.setAttribute("cx", x); dot.setAttribute("cy", y); rid.setAttribute("x", P(v, 0)[0] - 4); if (p < 1) raf = requestAnimationFrame(st); }; raf = requestAnimationFrame(st); };
+      c.onpointerenter = c.ride; }
+    // the films: load as they near the screen, play once as they arrive, again when you point at them
+    const vids = [...cover.querySelectorAll("video")], play = (v) => { if (!v.src) v.src = v.dataset.src; try { v.currentTime = 0; } catch {} const p = v.play(); p && p.catch(() => {}); };
+    vids.forEach((v) => v.closest(".bn-film").addEventListener("pointerenter", () => play(v)));
+    // the live charts: the product's own, laid out at their size and scaled into the cell, pointer and all
+    cover.querySelectorAll(".bn-live iframe").forEach((f) => { f.onload = () => { const d = f.contentDocument; if (!d) return; const st = d.createElement("style");
+      /* one chart, the first the component shows, without its own caption: the cell names it */
+      st.textContent = "html,body{background:transparent!important;overflow:hidden!important}body{margin:0!important;padding:0!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}.dsx,.dsx-f{margin:0!important;padding:0!important}";
+      d.head.append(st); fitL(f); setTimeout(() => fitL(f), 300); setTimeout(() => fitL(f), 1000); }; fitL(f); });
+    bnIO && bnIO.disconnect();
+    bnIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const t = e.target; bnIO.unobserve(t);
+      if (t.matches(".bn-film")) { const v = t.querySelector("video"); setTimeout(() => play(v), 250); }
+      if (t.matches(".bn-live")) { const f = t.querySelector("iframe"); f.src = f.dataset.src; }
+      if (t.matches(".bn-mo")) setTimeout(() => t.ride(), 400); }), { root: cover, threshold: 0.45 });
+    cover.querySelectorAll(".bn-film, .bn-live, .bn-mo").forEach((e) => bnIO.observe(e));
+    const rvIO = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); rvIO.unobserve(e.target); } }), { root: cover, threshold: 0.2 });
+    const g0 = cover.querySelector(".bn").getBoundingClientRect().left; cover.querySelectorAll(".bn > :not(.bn-hero)").forEach((e) => { e.classList.add("rv"); e.style.setProperty("--d", `${Math.min(.3, (e.getBoundingClientRect().left - g0) / 2600).toFixed(2)}s`); rvIO.observe(e); });
+    }
+  const fitL = (f) => { const cl = f.closest(".bn-live"); if (!cl) return; const W = cl.clientWidth - 32, H = cl.clientHeight - 52, d = f.contentDocument;
+    Object.assign(f.style, { width: W + "px", height: H + "px", transform: "none", left: "16px", top: "40px" }); if (!d || !d.body || !f.getAttribute("src")) return; /* real size, laid out to the cell */
+    const cw = Math.max(W, d.documentElement.scrollWidth, d.body.scrollWidth), ch = Math.max(1, d.body.scrollHeight || H), sc = Math.min(1, W / cw, H / ch); /* charts keep their own width: scale down to fit, never up */
+    Object.assign(f.style, { width: cw + "px", height: ch + "px", transform: `scale(${sc})`, left: 16 + (W - cw * sc) / 2 + "px", top: 40 + (H - ch * sc) / 2 + "px" }); };
+  addEventListener("resize", () => cur === "overview" && cover.querySelectorAll(".bn-live iframe").forEach(fitL));
   // ---------- a component: its design-system preview (the real component, stand-in data), on the stage under its caption. The preview
   // is drawn at its own width and never scaled up; the stage scrolls when it's tall
   const cwrap = h("div", "cwrap", stage), cfr = h("iframe", "cfr", cwrap), csz = h("div", null, cwrap); cwrap.hidden = true; cfr.title = "Component"; csz.style.cssText = "width:1px";
