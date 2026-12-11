@@ -201,29 +201,28 @@ pre.spec-out .s { color: var(--teal); }
 /* Rules: the list, the way North lists meetings */
 .rdoc { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: 236px minmax(0, 1fr); background: var(--paper); }
 .rdoc[hidden] { display: none; }
-.rl-list { overflow: auto; padding: 56px 12px 32px 20px; border-right: 1px solid var(--line); }
+.rl-list { overflow: auto; padding: 40px 12px 32px 20px; border-right: 1px solid var(--line); }
 .rl-list h4 { margin: 18px 0 4px 10px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9aa3ab; }
 .rl-list h4:first-child { margin-top: 0; }
 .rl-i { position: relative; display: block; width: 100%; padding: 5px 10px; border-radius: 6px; text-align: left; overflow: hidden; }
 .rl-i b { position: relative; display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
 .rl-i.is-on { background: rgba(9,53,85,.06); }
 .rl-view { overflow: auto; transition: opacity .3s var(--settle), transform .4s var(--settle); }
-.rl-in { max-width: 560px; margin: 0 auto; padding: 56px 32px 48px; }
+.rl-in { max-width: 600px; margin: 0 auto; padding: 40px 32px 40px; }
 .rl-in h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--navy); }
 .rl-in > p { margin: 6px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
 .rl-in > p code { font: 12px var(--mono); color: var(--navy); }
-.rl-sw { display: flex; gap: 18px; margin-top: 22px; }
-.rl-sw button { position: relative; font-size: 13px; font-weight: 500; color: var(--mute); padding-bottom: 4px; }
+.rl-sw { position: absolute; z-index: 2; top: 12px; right: 16px; display: flex; gap: 16px; }
+.rl-sw button { position: relative; font-size: 12.5px; font-weight: 500; color: var(--mute); padding-bottom: 4px; }
 .rl-sw button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--navy); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--glide); }
 .rl-sw button.is-on { color: var(--navy); }
 .rl-sw button[data-no="1"].is-on { color: var(--coral); }
 .rl-sw button[data-no="1"]::after { background: var(--coral); }
 .rl-sw button.is-on::after { transform: none; }
-.rl-art { display: grid; place-items: center; min-height: 320px; margin-top: 14px; }
-.rl-sw + .rl-art { margin-top: 8px; }
+.rl-art { position: relative; display: grid; place-items: center; margin-top: 16px; padding: 48px 24px 36px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); } /* the picture sits right under what the rule says, its toggle in its corner */
 
 /* the picture kit: North's own pieces */
-.art { position: relative; display: grid; place-items: center; width: 100%; max-width: 480px; min-height: 300px; font-size: 13px; color: var(--navy); }
+.art { position: relative; display: grid; place-items: center; width: 100%; max-width: 480px; min-height: 0; font-size: 13px; color: var(--navy); }
 .art *, .art *::before, .art *::after { transition: opacity .45s var(--glide), transform .55s var(--glide), max-width .55s var(--glide), max-height .55s var(--glide), width .55s var(--glide), height .55s var(--glide), font-size .45s var(--glide), color .35s, background-color .35s, box-shadow .45s var(--glide), letter-spacing .45s, padding .55s var(--glide), margin .55s var(--glide), left .55s var(--glide), top .55s var(--glide); }
 .art .x { opacity: 0; }
 .art.is-no .x { opacity: 1; }
@@ -742,7 +741,7 @@ pre.spec-out .s { color: var(--teal); }
     if (!PART[id] && !RULE[id] && id !== "overview") id = "overview";
     if (id === cur) return; cur = id;
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
-    ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview"; $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
+    ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview" || !!RULE[id]; // the rules carry their own list; Overview is in the rail $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = id === "overview" && !loaded ? 1 : 0;
     ruleDoc.hidden = !RULE[id];
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
@@ -783,7 +782,7 @@ pre.spec-out .s { color: var(--teal); }
     ruleDoc.querySelectorAll(".rl-i").forEach((b) => { growHover(b); b.onclick = () => { rSel = b.dataset.k; rNo = false; ruleDoc.querySelectorAll(".rl-i").forEach((x) => x.classList.toggle("is-on", x === b)); showOne(); drawSide(); }; });
     showOne(); };
   const showOne = () => { const r = RL.find((x) => x.key === rSel), v = $("rlView"); if (!r || !v) return; const a = ART[r.key];
-    v.innerHTML = `<div class="rl-in"><h3>${esc(r.title)}</h3><p>${md(r.text)}</p>${a && a.no ? `<div class="rl-sw"><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : ""}<div class="rl-art"><div class="art ${a ? a.cls || "" : ""}${rNo ? " is-no" : ""}">${a ? a.html : ""}</div></div></div>`;
+    v.innerHTML = `<div class="rl-in"><h3>${esc(r.title)}</h3><p>${md(r.text)}</p><div class="rl-art">${a && a.no ? `<div class="rl-sw"><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : ""}<div class="art ${a ? a.cls || "" : ""}${rNo ? " is-no" : ""}">${a ? a.html : ""}</div></div></div>`;
     v.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { rNo = b.dataset.no === "1"; v.querySelector(".art").classList.toggle("is-no", rNo); v.querySelectorAll("[data-no]").forEach((x) => x.classList.toggle("is-on", x === b)); }));
     v.style.opacity = 0; v.style.transform = "translateY(6px)"; requestAnimationFrame(() => { v.style.opacity = 1; v.style.transform = "none"; }); };
 
