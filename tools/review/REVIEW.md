@@ -196,3 +196,9 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 On the system's section bentos, the name and its line sit on a pattern drawn from that section's own parts (its buttons with
 their words, tick meters, heat squares, bars, bubbles, people, week), and every gap in the grid is one of those patterns, not a
 stretched box or a grey hole. Each section should feel like candy: moving to the beat, leaning toward the pointer, a ring on press.
+
+### A section's boxes are graphic, not screenshots (Seth, Dec 11)
+"You still just place boxes in there cropped down. A lot of copy everywhere. I want this graphical." A closed box on a section
+bento is its part's graphic essence, drawn live: its shapes, colours and motion, and only the words it can't be itself without (a
+button's label, a goal's figure). Charts show their marks with their words hidden. The real part, with every word, is what opens.
+Patterns carry no words at all: icons, faces, marks, bars.
