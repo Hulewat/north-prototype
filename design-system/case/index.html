@@ -516,7 +516,7 @@ pre.spec-out .s { color: var(--teal); }
   </header>
   <nav class="rail" id="rail"></nav>
   <main class="mid">
-    <div class="stage" id="stage"><div class="world" id="world"><iframe id="north" src="north.html#dashboard" title="North, live" tabindex="-1"></iframe></div><div class="spots" id="spots"></div><div class="wait" id="wait">Opening North…</div><div class="cap" id="cap" hidden><h1></h1><p></p></div><button class="back" id="back" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg><span id="backT">Overview</span></button></div>
+    <div class="stage" id="stage"><div class="world" id="world"><iframe id="north" src="north.html#dashboard" title="North, live" tabindex="-1" style="opacity:0"></iframe></div><div class="spots" id="spots"></div><div class="wait" id="wait">Opening North…</div><div class="cap" id="cap" hidden><h1></h1><p></p></div><button class="back" id="back" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg><span id="backT">Overview</span></button></div>
     <div class="ctl" id="ctl" hidden><span class="rl-sw md" id="modeSw" hidden><i class="pill"></i><button data-m="live">Try it</button><button data-m="watch">Watch it</button></span><span class="livek" id="liveK" hidden>Point at it, click it to open, Esc folds it back.</span><button class="btn" id="apart">Take it apart</button><button class="pp" id="pp" aria-label="Pause"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/></svg></button><button class="lk" id="angleB" hidden>Angle</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the move"><span class="tnow" id="tnow">0.00s</span></div>
   </main>
   <aside class="side" id="side"></aside>
@@ -553,7 +553,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // ---------- one file feeds both readers
   let DATA; try { DATA = await (await fetch("parts.json")).json(); } catch { DATA = { parts: [], files: {}, rules: [] }; }
   let CHM = {}; try { CHM = await (await fetch("img/charts.json")).json(); } catch {}
-  let FILMS = {}; try { FILMS = await (await fetch("img/films/films.json")).json(); } catch {} // the films: each frame of a move, recorded from the product in layers // each chart's box and the geometry its draw needs, captured with its layers
+  let FILMS = {}; try { FILMS = await (await fetch("img/films/films.json")).json(); } catch {}
+  const STRIP = {}, filmStrip = (u) => { let im = STRIP[u]; if (im) return im; im = STRIP[u] = new Image(); im.src = u; im.decode().then(() => (im.ok = true), () => (im.ok = im.complete && im.naturalWidth > 0)); return im; }; /* a film's strips, decoded once and kept: going back to a film never waits */ // the films: each frame of a move, recorded from the product in layers // each chart's box and the geometry its draw needs, captured with its layers
   const MOVE = Object.fromEntries((DATA.moves || []).map((m) => ["move-" + m.id, m]));
   const RULE = (DATA.rules || []).length ? { rules: { title: "Rules", all: DATA.rules } } : {};
   const PART = Object.fromEntries(DATA.parts.map((p) => [p.id, p]));
@@ -651,12 +652,15 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // a chart from its captured layers: frame (axis, months, key), marks (bars, line or fills), target (its line, dot, label, pace line).
     // Each mark moves by the product's own formula, on the timings in this part's tracks
     // a film: every frame of the move from the product, one picture per layer, so its layers can lift apart while it plays
-    film(P) { const f = FILMS[this.film]; if (!f) return () => {}; const dir = `img/films/${this.film}/`, el = {};
+    film(P) { const f = FILMS[this.film]; if (!f) return () => {}; const dir = `img/films/${this.film}/`, L = [];
       const per = f.per || 1, strips = Math.ceil(f.frames / per);
-      this.layers.forEach((l) => { const e = h("div", "img", P[l.id]); Object.assign(e.style, { left: 0, top: 0, width: f.w + "px", height: f.h + "px", backgroundSize: "100% auto", backgroundRepeat: "no-repeat" }); el[l.id] = e;
-        for (let k = 0; k < strips; k++) new Image().src = `${dir}${l.id}-s${k}.webp`; }); // frames come in strips: one picture holds several
-      let last = -1; return (t) => { const i = Math.max(0, Math.min(f.frames - 1, Math.round((t + (f.lead || 0)) * f.fps))); /* the move starts at t = 0 on the clock: the rest beat before it plays in the pre-roll */ if (i === last) return; last = i; const k = Math.floor(i / per), y = -(i % per) * f.h;
-        for (const id in el) { el[id].style.backgroundImage = `url(${dir}${id}-s${k}.webp)`; el[id].style.backgroundPosition = `0 ${y}px`; } }; },
+      // frames come in strips (one picture holds several), drawn on a canvas, never swapped in as a background: a new background had to be
+      // decoded before it could paint and showed empty meanwhile (the flicker at every strip). A strip that isn't decoded yet holds the last frame
+      this.layers.forEach((l) => { const cv = h("canvas", "img", P[l.id]); cv.width = Math.round(f.w * 2); cv.height = Math.round(f.h * 2); Object.assign(cv.style, { left: 0, top: 0, width: f.w + "px", height: f.h + "px" });
+        L.push({ g: cv.getContext("2d"), cv, ims: Array.from({ length: strips }, (_, k) => filmStrip(`${dir}${l.id}-s${k}.webp`)) }); });
+      let last = -1; return (t) => { const i = Math.max(0, Math.min(f.frames - 1, Math.round((t + (f.lead || 0)) * f.fps))); /* the move starts at t = 0 on the clock: the rest beat before it plays in the pre-roll */ if (i === last) return;
+        const k = Math.floor(i / per), n = Math.min(per, f.frames - k * per); if (!L.every((x) => x.ims[k].ok)) return; last = i; /* every layer moves to the frame together, or none does */
+        for (const { g, cv, ims } of L) { const im = ims[k], fh = im.naturalHeight / n; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, (i % per) * fh, im.naturalWidth, fh, 0, 0, cv.width, cv.height); } }; },
     chart(P) {
       const k = this.box.chart, m = CHM[k], W = m ? m.box.w : this.box.w, H = m ? m.box.h : this.box.h, src = (l) => `img/ch-${k}-${l}.png`;
       if (!m) return () => {};
@@ -975,7 +979,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   function stopMove() { if (!MV) return; MV = null; $("exs") && $("exs").remove(); $("cap").style.left = ""; $("cap").style.width = ""; }
   function moveShow(i) { const M = MOVE[cur]; if (!M || !MV) return; MV.i = i; const x = M.examples[i]; unmount(); setEx(0); exTo = null; k = 1; stage.classList.remove("can-zoom"); $("apart").textContent = "Take it apart";
     scene = mountPart(x.part); t = -PRE; MV.mark(i); setCam(moveCam()); drawSide(); }
-  function moveView(id) { const M = MOVE[id]; MV = { i: 0 }; spots.textContent = ""; ctl.hidden = false; ifr.style.opacity = 0;
+  function moveView(id) { const M = MOVE[id]; MV = { i: 0 };
+    M.examples.forEach((x) => { const pp = PART[x.part], fm = pp && pp.film && FILMS[pp.film]; if (fm) pp.layers.forEach((l) => filmStrip(`img/films/${pp.film}/${l.id}-s0.webp`)); }); /* every example's first picture decoded now, so switching never shows an empty stage */ spots.textContent = ""; ctl.hidden = false; ifr.style.opacity = 0;
     const c = $("cap"); c.style.left = ""; c.style.width = "620px"; /* on the stage's gutter, the same edge as the examples and the film */
     const exs = h("div", "rl-sw exs", stage); exs.id = "exs"; exs.innerHTML = `<i class="pill"></i>` + M.examples.map((x, i) => `<button data-i="${i}">${esc(x.name)}</button>`).join("");
     const pill = exs.querySelector(".pill"); MV.mark = (i, inst) => { exs.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === i)); const b = exs.querySelector(`[data-i="${i}"]`); if (!b.offsetWidth) return; if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
