@@ -1,0 +1,480 @@
+{
+ "anchors:0": {
+  "marks": [
+   {
+    "x": 232,
+    "y": 13,
+    "w": 1196,
+    "h": 874,
+    "kind": "box"
+   },
+   {
+    "x": 233,
+    "y": 77,
+    "w": 1194,
+    "h": 2,
+    "kind": "line"
+   }
+  ],
+  "no": false,
+  "w": 1440,
+  "h": 900
+ },
+ "anchors:1": {
+  "marks": [
+   {
+    "x": 232,
+    "y": 13,
+    "w": 65,
+    "h": 874,
+    "kind": "band"
+   },
+   {
+    "x": 1363,
+    "y": 13,
+    "w": 65,
+    "h": 874,
+    "kind": "band"
+   }
+  ],
+  "no": false,
+  "w": 1440,
+  "h": 900
+ },
+ "anchors:2": {
+  "marks": [
+   {
+    "x": 63,
+    "y": 38,
+    "w": 2,
+    "h": 350,
+    "kind": "line"
+   }
+  ],
+  "no": true,
+  "w": 1194,
+  "h": 420
+ },
+ "anchors:3": {
+  "marks": [
+   {
+    "x": 232,
+    "y": 0,
+    "w": 1196,
+    "h": 13,
+    "kind": "band"
+   },
+   {
+    "x": 232,
+    "y": 887,
+    "w": 1196,
+    "h": 13,
+    "kind": "band"
+   }
+  ],
+  "no": true,
+  "w": 1440,
+  "h": 900
+ },
+ "type:0": {
+  "marks": [],
+  "no": true,
+  "w": 447,
+  "h": 124
+ },
+ "type:1": {
+  "marks": [
+   {
+    "x": 58,
+    "y": 42,
+    "w": 1078,
+    "h": 44,
+    "kind": "box"
+   }
+  ],
+  "no": false,
+  "w": 1194,
+  "h": 400
+ },
+ "type:2": {
+  "marks": [
+   {
+    "x": 36,
+    "y": 25,
+    "w": 30,
+    "h": 30,
+    "kind": "box"
+   },
+   {
+    "x": 36,
+    "y": 77,
+    "w": 30,
+    "h": 30,
+    "kind": "box"
+   },
+   {
+    "x": 36,
+    "y": 129,
+    "w": 30,
+    "h": 30,
+    "kind": "box"
+   },
+   {
+    "x": 36,
+    "y": 177,
+    "w": 30,
+    "h": 30,
+    "kind": "box"
+   }
+  ],
+  "no": false,
+  "w": 916,
+  "h": 228
+ },
+ "color-roles:0": {
+  "marks": [
+   {
+    "x": 28,
+    "y": 149,
+    "w": 67.3,
+    "h": 40,
+    "kind": "box"
+   }
+  ],
+  "no": false,
+  "w": 509,
+  "h": 217
+ },
+ "color-roles:1": {
+  "marks": [
+   {
+    "x": 50.6,
+    "y": 52.5,
+    "w": 563.2,
+    "h": 17.5,
+    "kind": "box"
+   }
+  ],
+  "no": false,
+  "w": 624,
+  "h": 301
+ },
+ "color-roles:2": {
+  "marks": [
+   {
+    "x": 342,
+    "y": 88,
+    "w": 66,
+    "h": 24,
+    "kind": "box"
+   }
+  ],
+  "no": false,
+  "w": 447,
+  "h": 124
+ },
+ "color-roles:3": {
+  "marks": [
+   {
+    "x": 342,
+    "y": 32,
+    "w": 66,
+    "h": 24,
+    "kind": "box"
+   },
+   {
+    "x": 342,
+    "y": 60,
+    "w": 66,
+    "h": 24,
+    "kind": "box"
+   }
+  ],
+  "no": false,
+  "w": 447,
+  "h": 124
+ },
+ "additions-to-the-house-style:0": {
+  "marks": [],
+  "no": true,
+  "w": 1106,
+  "h": 229
+ },
+ "additions-to-the-house-style:1": {
+  "marks": [
+   {
+    "x": 31,
+    "y": 117,
+    "w": 319,
+    "h": 52,
+    "kind": "box"
+   }
+  ],
+  "no": true,
+  "w": 381,
+  "h": 183
+ },
+ "what-a-screen-shows:0": {
+  "marks": [],
+  "no": true,
+  "w": 1166,
+  "h": 729
+ },
+ "what-a-screen-shows:1": {
+  "marks": [
+   {
+    "x": 60,
+    "y": 26,
+    "w": 294,
+    "h": 50,
+    "kind": "box"
+   }
+  ],
+  "no": true,
+  "w": 381,
+  "h": 183
+ },
+ "what-a-screen-shows:2": {
+  "marks": [],
+  "no": false,
+  "w": 1166,
+  "h": 560
+ },
+ "what-a-screen-shows:4": {
+  "marks": [],
+  "no": true,
+  "w": 916,
+  "h": 228
+ },
+ "what-a-screen-shows:5": {
+  "marks": [
+   {
+    "x": 99,
+    "y": 19,
+    "w": 432.3,
+    "h": 46,
+    "kind": "box"
+   }
+  ],
+  "no": true,
+  "w": 600,
+  "h": 84
+ },
+ "what-a-screen-shows:6": {
+  "marks": [
+   {
+    "x": 60,
+    "y": 72,
+    "w": 294,
+    "h": 27,
+    "kind": "box"
+   }
+  ],
+  "no": true,
+  "w": 381,
+  "h": 183
+ },
+ "what-a-screen-shows:7": {
+  "marks": [
+   {
+    "x": 31,
+    "y": 117,
+    "w": 319,
+    "h": 52,
+    "kind": "box"
+   }
+  ],
+  "no": true,
+  "w": 381,
+  "h": 183
+ },
+ "what-a-screen-shows:8": {
+  "marks": [],
+  "no": true,
+  "w": 1106,
+  "h": 293
+ },
+ "say-the-verb-north-brings-the-rest:2": {
+  "marks": [
+   {
+    "x": 99.8,
+    "y": 28,
+    "w": 101.7,
+    "h": 24,
+    "kind": "box"
+   }
+  ],
+  "no": false,
+  "w": 509,
+  "h": 217
+ },
+ "desktop-is-not-the-phone-the-other-way-round-too:0": {
+  "marks": [],
+  "no": true,
+  "w": 1166,
+  "h": 729
+ },
+ "desktop-is-not-the-phone-the-other-way-round-too:1": {
+  "marks": [],
+  "no": false,
+  "w": 1166,
+  "h": 729
+ },
+ "buttons:0": {
+  "marks": [
+   {
+    "x": 95.3,
+    "y": 149,
+    "w": 86.3,
+    "h": 40,
+    "kind": "box"
+   }
+  ],
+  "no": true,
+  "w": 509,
+  "h": 217
+ },
+ "buttons:1": {
+  "marks": [
+   {
+    "x": 23,
+    "y": 19,
+    "w": 70,
+    "h": 46,
+    "kind": "box"
+   }
+  ],
+  "no": true,
+  "w": 600,
+  "h": 84
+ },
+ "every-chart-is-live-decks-included": {
+  "marks": [],
+  "no": false,
+  "w": 624,
+  "h": 337
+ },
+ "a-list-beside-a-chart-says-how-it-relates-and-adds-up:0": {
+  "marks": [
+   {
+    "x": 10,
+    "y": 8,
+    "w": 427,
+    "h": 20,
+    "kind": "box"
+   }
+  ],
+  "no": true,
+  "w": 447,
+  "h": 124
+ },
+ "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1": {
+  "marks": [
+   {
+    "x": 348.2,
+    "y": 7,
+    "w": 59.8,
+    "h": 22,
+    "kind": "box"
+   }
+  ],
+  "no": true,
+  "w": 447,
+  "h": 152
+ },
+ "a-list-beside-a-chart-says-how-it-relates-and-adds-up:2": {
+  "marks": [],
+  "no": true,
+  "w": 447,
+  "h": 124
+ },
+ "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3": {
+  "marks": [],
+  "no": false,
+  "w": 421,
+  "h": 420
+ },
+ "team-pages-same-bones-each-team-s-own-heart": {
+  "marks": [],
+  "no": false,
+  "w": 1194,
+  "h": 872
+ },
+ "what-a-screen-shows:3": {
+  "marks": [
+   {
+    "x": 9,
+    "y": 8,
+    "w": 88.3,
+    "h": 30,
+    "kind": "box"
+   }
+  ],
+  "no": true,
+  "w": 640,
+  "h": 249
+ },
+ "say-the-verb-north-brings-the-rest:0": {
+  "marks": [
+   {
+    "x": 28,
+    "y": 104,
+    "w": 134,
+    "h": 26,
+    "kind": "box"
+   },
+   {
+    "x": 66,
+    "y": 169,
+    "w": 664,
+    "h": 24,
+    "kind": "box"
+   }
+  ],
+  "no": false,
+  "w": 792,
+  "h": 315
+ },
+ "say-the-verb-north-brings-the-rest:1": {
+  "marks": [
+   {
+    "x": 28,
+    "y": 150,
+    "w": 736,
+    "h": 26,
+    "kind": "box"
+   }
+  ],
+  "no": false,
+  "w": 792,
+  "h": 551
+ },
+ "say-the-verb-north-brings-the-rest:3": {
+  "marks": [
+   {
+    "x": 11,
+    "y": 96,
+    "w": 770,
+    "h": 30,
+    "kind": "box"
+   }
+  ],
+  "no": false,
+  "w": 792,
+  "h": 135
+ },
+ "say-the-verb-north-brings-the-rest:4": {
+  "marks": [
+   {
+    "x": 17,
+    "y": 196,
+    "w": 758,
+    "h": 51,
+    "kind": "box"
+   }
+  ],
+  "no": false,
+  "w": 792,
+  "h": 263
+ }
+}

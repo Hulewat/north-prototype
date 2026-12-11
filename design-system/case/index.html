@@ -54,6 +54,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(9,53,85,0); opacity: calc(var(--e, 0) * var(--on, 1)); pointer-events: none; transition: box-shadow .2s, background-color .2s; }
 .plane.is-hot .ol { box-shadow: inset 0 0 0 1.5px var(--coral); }
 .back { position: absolute; z-index: 6; left: 20px; top: 16px; display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 4px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--navy); }
+.back[hidden] { display: none; }
 .back:hover { background: rgba(9,53,85,.05); }
 .stage.can-zoom { cursor: grab; }
 .stage.is-panning { cursor: grabbing; }
@@ -140,6 +141,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 20px; margin-top: 8px; }
 .nums b { display: block; font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -0.02em; color: var(--navy); }
 .nums span { font-size: 12px; line-height: 18px; color: var(--ink); }
+.hrow h5.src { margin: 0; padding: 0; border: 0; }
 .hrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cc { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; margin-right: -8px; border-radius: 6px; font-size: 12.5px; font-weight: 500; color: var(--navy); white-space: nowrap; }
 .cc:hover, .ci:hover { background: rgba(9,53,85,.05); }
@@ -213,20 +215,29 @@ pre.spec-out .s { color: var(--teal); }
 .rl-i b { position: relative; display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
 .rl-i.is-on { background: rgba(9,53,85,.06); }
 .rl-view { overflow: auto; transition: opacity .3s var(--settle), transform .4s var(--settle); }
-.rl-in { max-width: 600px; margin: 0 auto; padding: 40px 32px 40px; }
-.rl-in h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--navy); }
-.rl-in > p { margin: 6px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
+.rl-in { max-width: 680px; margin: 0 auto; padding: 40px 32px 48px; }
+/* the picture first: the real product where the rule lives, on a quiet ground, at its own size; then what the rule is called and says */
+.rl-fig { margin: 0 0 20px; display: grid; place-items: center; padding: 28px; border-radius: 12px; background: #f1efec; }
+.rl-pic { position: relative; border-radius: 6px; overflow: hidden; }
+.rl-pic img { display: block; width: 100%; height: auto; transition: opacity .45s var(--glide); }
+.rl-pic img.x { position: absolute; inset: 0; opacity: 0; }
+.rl-fig.is-no img.x { opacity: 1; } .rl-fig.is-no img.y { opacity: 0; }
+/* what the rule is about stays at full strength; everything else steps back under a paper veil */
+.rl-dim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: dimIn .6s .2s var(--glide) both; }
+.rl-dim path { fill: rgba(251,249,246,.68); }
+.rl-mk.line { position: absolute; pointer-events: none; background: var(--navy); animation: dimIn .6s .2s var(--glide) both; }
+@keyframes dimIn { from { opacity: 0; } }
+.rl-hd { display: flex; align-items: baseline; gap: 16px; }
+.rl-hd h3 { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--navy); text-wrap: balance; }
+.rl-in > p { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
 .rl-in > p code { font: 12px var(--mono); color: var(--navy); }
-.rl-sw { position: absolute; z-index: 2; top: 12px; right: 16px; display: flex; gap: 16px; }
-.rl-sw button { position: relative; font-size: 12.5px; font-weight: 500; color: var(--mute); padding-bottom: 4px; }
+.rl-sw { display: flex; gap: 14px; flex: none; }
+.rl-sw button { position: relative; font-size: 12.5px; font-weight: 500; color: var(--mute); padding-bottom: 3px; }
 .rl-sw button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--navy); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--glide); }
 .rl-sw button.is-on { color: var(--navy); }
 .rl-sw button[data-no="1"].is-on { color: var(--coral); }
 .rl-sw button[data-no="1"]::after { background: var(--coral); }
 .rl-sw button.is-on::after { transform: none; }
-.rl-art { position: relative; display: grid; place-items: center; margin-top: 16px; padding: 48px 24px 36px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); } /* the picture sits right under what the rule says, its toggle in its corner */
-
-/* the picture kit: North's own pieces */
 .art { position: relative; display: grid; place-items: center; width: 100%; max-width: 480px; min-height: 0; font-size: 13px; color: var(--navy); }
 .art *, .art *::before, .art *::after { transition: opacity .45s var(--glide), transform .55s var(--glide), max-width .55s var(--glide), max-height .55s var(--glide), width .55s var(--glide), height .55s var(--glide), font-size .45s var(--glide), color .35s, background-color .35s, box-shadow .45s var(--glide), letter-spacing .45s, padding .55s var(--glide), margin .55s var(--glide), left .55s var(--glide), top .55s var(--glide); }
 .art .x { opacity: 0; }
@@ -409,7 +420,7 @@ pre.spec-out .s { color: var(--teal); }
   <nav class="rail" id="rail"></nav>
   <main class="mid">
     <div class="stage" id="stage"><div class="world" id="world"><iframe id="north" src="north.html#dashboard" title="North, live" tabindex="-1"></iframe></div><div class="spots" id="spots"></div><div class="wait" id="wait">Opening North…</div><button class="back" id="back" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg><span id="backT">Overview</span></button></div>
-    <div class="ctl" id="ctl" hidden><button class="btn" id="apart">Take it apart</button><button class="pp" id="pp" aria-label="Pause"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/></svg></button><button class="lk" id="slow">Slow it down</button><button class="lk" id="angleB" hidden>Angle</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the move"><span class="tnow" id="tnow">0.00s</span></div>
+    <div class="ctl" id="ctl" hidden><button class="btn" id="apart">Take it apart</button><button class="pp" id="pp" aria-label="Pause"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/></svg></button><button class="lk" id="angleB" hidden>Angle</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the move"><span class="tnow" id="tnow">0.00s</span></div>
   </main>
   <aside class="side" id="side"></aside>
 </div>
@@ -656,7 +667,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     setEx(was); const W = (v, o, d) => (v - o - d) / c0.s, wB = (x1 - x0) / c0.s, m = 0; // no names beside the layers any more, so nothing to leave room for
     return { x: W(x0, sr.left, c0.x) - m, y: W(y0, sr.top, c0.y), w: wB + m, h: (y1 - y0) / c0.s };
   }
-  function toggleApart(on) { if (!scene) return; camTo = null; exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: fit(on ? apartRect() : restRect(), on ? 40 : undefined, on ? 1.4 : 0.9) }; stage.classList.toggle("can-zoom", on); $("angleB").hidden = true; if (!on) { dial.hidden = true; $("angleB").classList.remove("is-on"); } $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
+  function toggleApart(on) { if (!scene) return; camTo = null; k = on ? 0.25 : 1; t = 0; /* apart, it plays at quarter speed, from the start, now */ exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: fit(on ? apartRect() : restRect(), on ? 40 : undefined, on ? 1.4 : 0.9) }; stage.classList.toggle("can-zoom", on); $("angleB").hidden = true; if (!on) { dial.hidden = true; $("angleB").classList.remove("is-on"); } $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
 
   // ---------- hover anything that names a layer and that layer lights up everywhere: its plane, its name, its rows
   const setHot = (l) => { hot = l; if (!scene) return; scene.rig.classList.toggle("has-hot", !!l); document.querySelectorAll("[data-l]").forEach((e) => e.classList.toggle("is-hot", !!l && e.dataset.l === l)); };
@@ -719,7 +730,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   function drawSide() {
     const p = PART[cur], rl = RULE[cur];
     if (rl) { const r = RL.find((x) => x.key === rSel) || {}; side.innerHTML = AUD === "agents"
-        ? `<div class="hrow"><h2>${esc(r.title || "Rules")}</h2>${CC}</div><h5>From DESIGN-RULES.md · ${esc(r.section || "")}</h5><pre class="spec-out">${jsonView({ rule: r.title, section: r.section, says: r.text, source: "DESIGN-RULES.md" })}</pre>`
+        ? `<div class="hrow"><h5 class="src">From DESIGN-RULES.md · ${esc(r.section || "")}</h5>${CC}</div><pre class="spec-out">${jsonView({ rule: r.title, section: r.section, says: r.text, source: "DESIGN-RULES.md" })}</pre>`
         : `<h2>Rules</h2><p class="rule">From DESIGN-RULES.md, where every call is written down. Each part also lists the rules it keeps.</p>`;
       const cpr = $("cp"); if (cpr) cpr.onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ rule: r.title, section: r.section, says: r.text }, null, 2)); copied(); } catch { copied("Select and copy"); } };
       codeCopy(); G = null; return; }
@@ -747,7 +758,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (!PART[id] && !RULE[id] && id !== "overview") id = "overview";
     if (id === cur) return; cur = id;
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
-    ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview" || !!RULE[id]; /* the rules carry their own list; Overview is in the rail */ $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
+    ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; k = 1; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview" || !!RULE[id]; /* the rules carry their own list; Overview is in the rail */ $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = id === "overview" && !loaded ? 1 : 0;
     ruleDoc.hidden = !RULE[id];
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
@@ -787,53 +798,20 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     ruleDoc.innerHTML = `<nav class="rl-list">${groups.map((g) => `<h4>${esc(g)}</h4>${RL.filter((r) => r.group === g).map((r) => `<button class="rl-i${r.key === rSel ? " is-on" : ""}" data-k="${r.key}"><b>${esc(r.title)}</b></button>`).join("")}`).join("")}</nav><div class="rl-view" id="rlView"></div>`;
     ruleDoc.querySelectorAll(".rl-i").forEach((b) => { growHover(b); b.onclick = () => { rSel = b.dataset.k; rNo = false; ruleDoc.querySelectorAll(".rl-i").forEach((x) => x.classList.toggle("is-on", x === b)); showOne(); drawSide(); }; });
     showOne(); };
-  const showOne = () => { const r = RL.find((x) => x.key === rSel), v = $("rlView"); if (!r || !v) return; const a = ART[r.key];
-    v.innerHTML = `<div class="rl-in"><h3>${esc(r.title)}</h3><p>${md(r.text)}</p><div class="rl-art">${a && a.no ? `<div class="rl-sw"><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : ""}<div class="art ${a ? a.cls || "" : ""}${rNo ? " is-no" : ""}">${a ? a.html : ""}</div></div></div>`;
-    v.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { rNo = b.dataset.no === "1"; v.querySelector(".art").classList.toggle("is-no", rNo); v.querySelectorAll("[data-no]").forEach((x) => x.classList.toggle("is-on", x === b)); }));
+  let RJ = null; fetch("img/rules/rules.json").then((x) => x.json()).then((j) => { RJ = j; if (!ruleDoc.hidden) showOne(); }).catch(() => (RJ = {}));
+  const rImg = (k, no) => `img/rules/${k.replace(/[^a-z0-9]+/gi, "-")}${no ? "-no" : ""}.png`;
+  // the veil: the whole picture less a rounded hole for each part the rule is about (a line mark stays a line)
+  const veil = (m) => { const ks = (m.marks || []).filter((k) => k.kind !== "line"), ls = (m.marks || []).filter((k) => k.kind === "line"), pct = (a, b) => (a / b * 100).toFixed(3) + "%";
+    const hole = ({ x, y, w, h, kind }) => { const r = kind === "band" ? 0 : Math.min(6, w / 2, h / 2); return `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`; };
+    return (ks.length ? `<svg class="rl-dim" viewBox="0 0 ${m.w} ${m.h}" preserveAspectRatio="none"><path fill-rule="evenodd" d="M0 0H${m.w}V${m.h}H0Z${ks.map(hole).join("")}"/></svg>` : "")
+      + ls.map((k) => `<i class="rl-mk line" style="left:${pct(k.x + k.w / 2 - 0.5, m.w)};top:${pct(k.y, m.h)};width:1px;height:${pct(k.h, m.h)}"></i>`).join(""); };
+  const showOne = () => { const r = RL.find((x) => x.key === rSel), v = $("rlView"); if (!r || !v) return; const m = RJ && RJ[r.key];
+    const pct = (a, b) => (a / b * 100).toFixed(3) + "%";
+    const fig = m ? `<figure class="rl-fig${rNo ? " is-no" : ""}"><div class="rl-pic" style="width:min(100%, ${m.w}px, ${Math.round(380 * m.w / m.h)}px)"><img class="y" src="${rImg(r.key)}" alt="">${m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : ""}${veil(m)}</div></figure>` : "";
+    v.innerHTML = `<div class="rl-in">${fig}<div class="rl-hd"><h3>${esc(r.title)}</h3>${m && m.no ? `<div class="rl-sw"><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : ""}</div><p>${md(r.text.charAt(0).toUpperCase() + r.text.slice(1))}</p></div>`;
+    v.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { rNo = b.dataset.no === "1"; v.querySelector(".rl-fig").classList.toggle("is-no", rNo); v.querySelectorAll("[data-no]").forEach((x) => x.classList.toggle("is-on", x === b)); }));
     v.style.opacity = 0; v.style.transform = "translateY(6px)"; requestAnimationFrame(() => { v.style.opacity = 1; v.style.transform = "none"; }); };
 
-  // ---------- the pictures. Built from North's own pieces (its tile, rows, buttons, flag) with the prototype's own numbers
-  const face = (c) => `<i class="fc" style="background:${c}"></i>`;
-  const tile = (inner, cls = "") => `<div class="k-tile ${cls}">${inner}</div>`;
-  const frameArt = (hl) => `<div class="fr hl-${hl}"><div class="fr-side"><i></i><i></i><i></i><i></i></div><div class="fr-main"><div class="fr-top"></div><div class="fr-t">Dashboard</div>
-    <div class="fr-b b1"></div><div class="fr-b b2"></div><div class="fr-b b3"></div><div class="fr-pad l">50</div><div class="fr-pad r">50</div><div class="fr-x"></div><span class="fr-xl">x265</span><div class="fr-g g1"></div><div class="fr-g g2"></div></div></div>`;
-  const typeArt = (hl) => `<div class="ty hl-${hl}"><div class="ty-t">Dashboard</div><div class="ty-b">${tile(`<span class="t14">Felix ARR</span><span class="t13">pace $12.99M of $13.06M</span>`)}</div>
-    <div class="ty-l"><div class="k-row">${face("#c9b8a6")}<span>Lisa</span><em>Marketing</em></div><div class="k-row">${face("#a7b6c4")}<span>Dustin Deno</span><em>RevOps</em></div><div class="k-row">${face("#b9a7b3")}<span>Heather</span><em>People</em></div></div></div>`;
-  const palArt = (hl) => `<div class="pal hl-${hl}"><div class="pl p0"><span class="k-btn">Plan Felix ARR with Orin</span></div><div class="pl p1"><svg width="190" height="44"><line x1="6" x2="176" y1="30" y2="30" stroke="#ff725c" stroke-width="1.4" stroke-dasharray="0.1 3" stroke-linecap="round"/><circle cx="180" cy="30" r="3.5" fill="#ff725c"/><text x="6" y="18" font-size="11" font-weight="600" fill="#ff725c">Target $13.06M</text></svg></div>
-    <div class="pl p2"><span class="k-row1"><span>Removed teams</span><em style="color:#9b1b5a">−$60K</em></span></div><div class="pl p3"><span class="k-row1"><span>Added Felix</span><em style="color:#0b7d6b">+$1.12M</em></span></div></div>`;
-  const rows3 = (tag) => ["Approve Q4 hiring plan", "Sign off the Felix price change", "Reply to Dustin on NRR"].map((t) => `<div class="k-row"><span>${t}</span>${tag ? `<em class="x tag">Needs you</em>` : ""}</div>`).join("");
-  const bars = (on) => `<svg class="cb" viewBox="0 0 300 140">${[5.1, 6.4, 7.9, 9.42, 11.55, 12.99].map((v, i) => `<rect class="cbr" x="${22 + i * 46}" y="${126 - v * 8.6}" width="30" height="${v * 8.6}" rx="2" fill="${i === 5 ? "#84a4c0" : "#1f5a8c"}"/>`).join("")}<line x1="10" x2="290" y1="126.5" y2="126.5" stroke="#d3d3d3"/></svg>`;
-  const ART = {
-    "anchors:0": { html: frameArt(0) }, "anchors:1": { html: frameArt(1) }, "anchors:2": { html: frameArt(2), no: 1 }, "anchors:3": { html: frameArt(3), no: 1 },
-    "type:0": { html: typeArt(0), no: 1 }, "type:1": { html: typeArt(1) }, "type:2": { html: typeArt(2) },
-    "color-roles:0": { html: palArt(0) }, "color-roles:1": { html: palArt(1) }, "color-roles:2": { html: palArt(2) }, "color-roles:3": { html: palArt(3) },
-    "additions-to-the-house-style:0": { no: 1, html: tile(`<span class="t13m">Felix ARR</span><span class="tv">$12.99M</span><span class="t13">pace $12.99M of $13.06M</span>`, "sh") },
-    "additions-to-the-house-style:1": { no: 1, html: `<div class="k-list w"><div class="k-row">${face("#a7b6c4")}<span>Outbound is at 23% of pace since Sam moved</span><span class="mv"><b class="y">Move Sam back</b><b class="x pill">Move Sam back</b></span></div></div>` },
-    "what-a-screen-shows:0": { no: 1, html: `<div class="dev"><div class="dk"><div class="dk-s"></div><div class="dk-m"><b>Your Day</b><i></i><i></i><i></i></div></div><div class="kph"><div class="kph-y"><b>Your Day</b><i></i><i></i><i></i></div><div class="kph-n"><div class="dk mini"><div class="dk-s"></div><div class="dk-m"><b>Your Day</b><i></i><i></i><i></i></div></div></div></div></div>` },
-    "what-a-screen-shows:1": { no: 1, html: `<div class="kph solo"><div class="kph-y"><b>Needs you</b>${["Move Sam back", "Approve 4 hires", "Approve 20% off"].map((t) => `<div class="pr"><span>${t}</span><em class="x">Outbound at 23% of pace · Sam · since Oct 2 · Sales</em></div>`).join("")}</div></div>` },
-    "what-a-screen-shows:2": { html: `<div class="par"><div class="dk wide"><div class="dk-m"><div class="k-row"><span>Marketing weekly</span><em>Read the transcript</em></div></div></div><div class="eq">=</div><div class="kph"><div class="kph-y"><div class="pr"><span>Marketing weekly</span><em>›</em></div></div></div></div>` },
-    "what-a-screen-shows:3": { no: 1, html: `<div class="k-list"><div class="k-h">Needs you <em class="y">3</em></div>${rows3(true)}</div>` },
-    "what-a-screen-shows:4": { no: 1, html: `<div class="k-list"><div class="k-h">October</div><div class="k-row"><span class="s1">Felix ARR</span><em class="s2">$12.99M</em></div><div class="k-row"><span class="s1">Net new ARR</span><em class="s2">$1.60M</em></div><div class="k-row"><span class="s1">NRR</span><em class="s2">99.9%</em></div></div>` },
-    "what-a-screen-shows:5": { no: 1, html: `<div class="k-list">${[["Q4 hiring plan", "Oct 28"], ["Path to $40M", "Oct 27"], ["NRR dip in SMB", "Oct 24"]].map(([a, b]) => `<div class="k-row"><span class="d1">${a}</span><em class="d2">${b}</em></div>`).join("")}</div>` },
-    "what-a-screen-shows:6": { no: 1, html: tile(`<span class="t14">Move Sam back to Monday</span><span class="sw2"><span class="t13 y">About +$680K by Dec 31 if he moves back</span><span class="t13 x">Sam · Sales · 1 item</span></span>`, "wide") },
-    "what-a-screen-shows:7": { no: 1, html: tile(`<span class="t14">Outbound behind pace</span><span class="t13">Sales booked 151 of 446 demos.</span><span class="acts"><b class="tm">Plan it with Orin</b><span class="x k-btn ko">Share</span><span class="x k-btn ko">Pin</span><span class="x k-btn ko">Export</span></span>`, "wide") },
-    "what-a-screen-shows:8": { no: 1, html: `<div class="grow">${tile(`<span class="t13m">Net new ARR</span><span class="tv">$1.60M</span><span class="foot"><span>pace $1.78M of $1.87M</span><span class="y fx">$180K behind pace</span></span>`, "gt")}<div class="x k-tile extra"><span class="t13m">Behind pace</span><span class="t13">$180K</span></div></div>` },
-    "say-the-verb-north-brings-the-rest:0": { html: `<div class="vb"><div class="ask">Book 30 minutes with Sam about this</div>${tile(`<span class="t13m">Meeting</span><span class="t14">Outbound behind pace</span><span class="fill"><u>Sam Patel</u> · <u>Fri 10:00</u> · <u>30 min</u></span><span class="t13">Sam owns outbound; Friday is your first open half hour.</span><span class="acts"><span class="k-btn">Book it</span></span>`, "wide")}</div>` },
-    "say-the-verb-north-brings-the-rest:1": { no: 1, html: `<div class="vb"><div class="ask">Remind the team about the webinar</div><div class="y q"><span class="t14">Which team?</span><span class="sg"><b>Marketing</b><b>Sales</b><b>Everyone</b></span></div><div class="x form">${["Recipients", "Subject", "Date", "Time", "Message"].map((f) => `<span><em>${f}</em><i></i></span>`).join("")}</div></div>` },
-    "say-the-verb-north-brings-the-rest:2": { no: 1, html: `<div class="vb">${tile(`<span class="t13m">To Sales · 8 people</span><span class="t14">The deck changed: slide 4 has the new Felix price</span><span class="t13">Each seller sees what it means for their own deals.</span><span class="acts"><span class="k-btn">Send it</span><span class="k-btn ko">Not now</span></span>`, "wide y")}<div class="x toast">Sent to Sales</div></div>` },
-    "say-the-verb-north-brings-the-rest:3": { html: `<div class="vb"><div class="ask">Remind me to check Felix on Friday</div><div class="toast show">Reminder set for Friday · <b>Undo</b></div></div>` },
-    "say-the-verb-north-brings-the-rest:4": { html: `<div class="calw"><div class="cal-h">Friday</div>${["9:00", "10:00", "11:00"].map((t) => `<div class="cal-r"><em>${t}</em><i></i></div>`).join("")}<div class="pen"><b>Sam · Outbound</b><span>Orin is booking it</span><i class="dots"><u></u><u></u><u></u></i></div></div>` },
-    "desktop-is-not-the-phone-the-other-way-round-too:0": { no: 1, html: `<div class="dsk"><div class="dk-s"></div><div class="dk-m"><b>Q4 board deck</b><div class="slides"><i></i><i></i></div></div><div class="x veil"></div><div class="x modal"><b>Q4 board deck</b><i></i><i></i></div></div>` },
-    "desktop-is-not-the-phone-the-other-way-round-too:1": { cls: "loop", html: `<div class="dsk open"><div class="dk-s"></div><div class="dk-m"><b>Your Day</b><i></i><i></i></div><div class="doc"><b>Q4 board deck</b><div class="slides"><i></i><i></i></div></div></div>` },
-    "buttons:0": { no: 1, html: `<div class="btns"><span class="k-btn">Send it</span><span class="k-btn ko nn">Not now</span></div>` },
-    "buttons:1": { no: 1, html: `<div class="vid"><div class="clip"><span class="pl0">▶</span><em>Sam's demo · 2:14</em></div><span class="x k-btn ko under">Play</span></div>` },
-    "every-chart-is-live-decks-included": { cls: "loop", html: `<div class="live">${bars()}<div class="flag"><span>Sep · $11.55M</span><b>Ask ›</b></div><div class="fline"></div></div>` },
-    "a-list-beside-a-chart-says-how-it-relates-and-adds-up:0": { no: 1, html: `<div class="k-list"><div class="k-h row"><span class="y">Sep → Oct</span><span class="x">Moved Felix ARR most</span><em class="y">+$1.44M</em></div><div class="k-row"><span>Added Felix</span><em class="g">+$1.12M</em></div><div class="k-row"><span>Added teams</span><em class="g">+$380K</em></div><div class="k-row"><span>Removed teams</span><em class="r">−$60K</em></div></div>` },
-    "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1": { no: 1, html: `<div class="k-list"><div class="k-h row"><span>Sep → Oct</span><em>+$1.44M</em></div><div class="k-row"><span>Added Felix</span><em class="g">+$1.12M</em></div><div class="k-row"><span>Added teams</span><em class="g">+$380K</em></div><div class="k-row y"><span>Removed teams</span><em class="r">−$60K</em></div><div class="k-row x"><span>Keller Williams Austin</span><em class="g">+$84K</em></div><div class="sum"><span class="y">Adds up to +$1.44M</span><span class="x">Adds up to +$1.58M</span></div></div>` },
-    "a-list-beside-a-chart-says-how-it-relates-and-adds-up:2": { no: 1, html: `<div class="k-list"><div class="k-h row"><span>Sep → Oct</span><em>+$1.44M</em></div>${[["Added Felix", "+$1.12M", "38 accounts", "↑ 12%"], ["Added teams", "+$380K", "21 accounts", "↑ 4%"], ["Removed teams", "−$60K", "9 accounts", "↓ 1%"]].map(([a, b, c, d], i) => `<div class="k-row"><span>${a}</span><span class="x kmid">${c}</span><span class="x kmid">${d}</span><em class="${i === 2 ? "r" : "g"}">${b}</em></div>`).join("")}</div>` },
-    "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3": { cls: "loop", html: `<div class="drill"><div class="k-list"><div class="k-h row"><span>Sep → Oct</span><em>+$1.44M</em></div><div class="k-row"><span>Added Felix</span><em class="g">+$1.12M ›</em></div><div class="k-row on"><span>Removed teams</span><em class="r">−$60K ›</em></div></div><div class="k-list over"><div class="bk">‹ Back</div><div class="k-h">9 accounts removed teams from Felix <em class="r">−$60K</em></div><div class="k-row"><span>Compass Denver</span><em>−$14K</em></div><div class="k-row"><span>eXp Phoenix</span><em>−$11K</em></div></div></div>` },
-    "team-pages-same-bones-each-team-s-own-heart": { html: `<div class="tp-sk">${["The team", "Ask about Sales", "Its numbers"].map((t) => `<div class="sk">${t}</div>`).join("")}<div class="sk heart">The one thing it lives by · Sales: the deck</div>${["Going on", "Files", "Conversations"].map((t) => `<div class="sk">${t}</div>`).join("")}</div>` },
-  };
   $("apart").onclick = () => toggleApart(!(exTo ? exTo.to : ex));
   const dial = h("div", "dial", stage); dial.hidden = true;
   const DIALS = [["x", "Height", 30, 80, 1, "°"], ["z", "Turn", -60, 0, 1, "°"], ["gap", "Spacing", 0.4, 2, 0.05, "×"]];
@@ -857,7 +835,6 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const mv = (ev) => setCam({ ...c0, x: c0.x + ev.clientX - x0, y: c0.y + ev.clientY - y0 }), up = () => { stage.classList.remove("is-panning"); stage.removeEventListener("pointermove", mv); stage.removeEventListener("pointerup", up); };
     stage.addEventListener("pointermove", mv); stage.addEventListener("pointerup", up); });
   stage.addEventListener("dblclick", () => { if (zoomable()) glideCam(fit(apartRect(), 40, 1.4), 0.6); });
-  $("slow").onclick = () => { k = k === 1 ? 0.25 : 1; $("slow").classList.toggle("is-on", k !== 1); $("slow").textContent = k === 1 ? "Slow it down" : "Real speed"; };
   // play and pause; scrubbing pauses it where you let go, so you can hold any frame
   const PLAY = `<svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg>`, PAUSE = `<svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/></svg>`;
   const setPaused = (v) => { paused = v; $("pp").innerHTML = v ? PLAY : PAUSE; $("pp").setAttribute("aria-label", v ? "Play" : "Pause"); };
@@ -872,7 +849,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (camTo) { const q = EASE.glide((n - camTo.t0) / camTo.dur); setCam({ s: L(camTo.from.s, camTo.to.s, q), x: L(camTo.from.x, camTo.to.x, q), y: L(camTo.from.y, camTo.to.y, q) }); if (q >= 1) camTo = null; }
     if (exTo) { const q = EASE.glide((n - exTo.t0) / exTo.dur), a = exTo.c0, b = exTo.c1; setEx(L(exTo.from, exTo.to, q)); setCam({ s: L(a.s, b.s, q), x: L(a.x, b.x, q), y: L(a.y, b.y, q) }); if (q >= 1) exTo = null; }
     if (scene) {
-      if (!drag && !paused) { t += dt * k; if (t > total + HOLD) t = -PRE; }
+      if (!drag && !paused) { t += t >= 0 && t <= total ? dt * k : dt; if (t > total + HOLD) t = -PRE; /* the wait before and the hold after are real time; only the move slows */ }
       const tc = Math.max(0, Math.min(t, total)); scene.render(tc);
       scrub.value = Math.round((tc / total) * 1000); $("tnow").textContent = tc.toFixed(2) + "s";
       if (G) G.draw(tc);

@@ -126,9 +126,9 @@
     },
     {
       "key": "open.draw",
-      "label": "Chart draw duration (ends as the card lands: expand 0.55 = delay 0.08 + draw 0.47)",
+      "label": "Chart draw duration (1.3s, the pace the Components viewer plays; it keeps drawing after the card lands at 0.55)",
       "type": "easing",
-      "duration": 0.47,
+      "duration": 1.3,
       "ease": [
         0,
         0,

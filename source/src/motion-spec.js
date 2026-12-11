@@ -38,7 +38,7 @@ const SPEC = {
     contentDelay: ["Wait before details appear (s)", [0.08, 0, 0.8, 0.01]],
     content: ["Details settle in", { type: "easing", duration: 0.3, ease: [0.22, 1, 0.36, 1] }],
     stagger: ["Stagger between detail rows (s)", [0.022, 0, 0.15, 0.005]],
-    draw: ["Chart draw duration (ends as the card lands: expand 0.55 = delay 0.08 + draw 0.47)", { type: "easing", duration: 0.47, ease: [0, 0, 1, 1] }],
+    draw: ["Chart draw duration (1.3s, the pace the Components viewer plays; it keeps drawing after the card lands at 0.55)", { type: "easing", duration: 1.3, ease: [0, 0, 1, 1] }],
     lens: ["Lens switch (chart swap)", { type: "spring", visualDuration: 0.45, bounce: 0.04 }],
   }, ".top"],
   keys: ["Piano-key ticks (board charts)", {
