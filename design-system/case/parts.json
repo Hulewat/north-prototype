@@ -543,7 +543,8 @@
           "id": "target",
           "name": "Target",
           "is": "Target: its line, dot and label",
-          "enters": true
+          "enters": true,
+          "edge": true
         }
       ],
       "tracks": [
@@ -658,7 +659,8 @@
           "id": "target",
           "name": "Target",
           "is": "Target: its line, dot and label",
-          "enters": true
+          "enters": true,
+          "edge": true
         }
       ],
       "tracks": [
@@ -773,7 +775,8 @@
           "id": "target",
           "name": "Target",
           "is": "Target: its line, dot and label",
-          "enters": true
+          "enters": true,
+          "edge": true
         }
       ],
       "tracks": [
@@ -901,7 +904,8 @@
           "id": "target",
           "name": "Targets",
           "is": ".mo-seg-bar s",
-          "enters": true
+          "enters": true,
+          "edge": true
         }
       ],
       "tracks": [
