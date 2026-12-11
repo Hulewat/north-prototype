@@ -60,7 +60,7 @@ for name in sorted(os.listdir(cdir)):
     inject += "<script>addEventListener('load',()=>setTimeout(()=>document.querySelectorAll('.dsx-more').forEach(b=>/^Show \\d/.test(b.textContent)&&b.click()),150))</script>"
     # a state's caption sits on the grey, the component in its paper card beneath it
     inject += ("<style>html body:has(.ds-blk){background:#f1f1f0!important}"
-               "body .ds-blk>:not(.ds-cap){background:var(--paper)!important;border-radius:12px!important;padding:22px 26px!important;box-sizing:border-box}"
+               "body .ds-blk>:not(.ds-cap):not(:has(.surface)){background:var(--paper)!important;border-radius:12px!important;padding:22px 26px!important;box-sizing:content-box;width:fit-content!important;min-width:calc(100% - 52px)}"
                "body .ds-blk>.ds-cap{margin-bottom:12px}"
                "body .ds-blk.is-phone>:not(.ds-cap){width:fit-content!important;padding:20px!important}</style>")
     # an answer's icons push their label out on hover, as in the product (chat.actOpen: 0.34s ease 0.32, 0.72, 0, 1)
@@ -133,10 +133,13 @@ def code_md(name):
     for cl in CSS.get(name, []):
         ls = [i for i, l in enumerate(shell, 1) if re.match(r"\s*\." + re.escape(cl) + r"(?![\w-])", l)][:6]
         if ls:
-            out.append(f"- Styles `.{cl}`: " + ", ".join(f"[L{i}]({GH}shell.html#L{i})" for i in ls))
+            more = f" and {len(ls) - 1} more" if len(ls) > 1 else ""
+            out.append(f"- [`.{cl}` · shell.html L{ls[0]}]({GH}shell.html#L{ls[0]}){more}")
     return ("\n\n## Code\n" + "\n".join(out) + "\n") if out else ""
 for c in comps:
-    c["readme"] = (c["readme"] or f"# {c['name']}\n") + code_md(c["id"])
+    # the capture boilerplate says the same on every page; the viewer says it once, in Read me
+    body = "\n".join(l for l in (c["readme"] or f"# {c['name']}\n").split("\n") if not l.startswith("- Captured from the prototype"))
+    c["readme"] = body + code_md(c["id"])
 
 rank = lambda g: ORDER.index(g) if g in ORDER else len(ORDER)
 comps.sort(key=lambda c: (rank(c["group"]), c["name"].lower()))
