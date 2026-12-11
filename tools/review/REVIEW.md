@@ -191,3 +191,8 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - A bento or overview gives each tile one idea and lets the visual carry it: no captions, no descriptions, no lines of copy over the art. Room around each thing beats one more thing.
 - Show a slice, not the whole (six heatmap squares, not the heatmap). Things that rhyme sit together (the colors beside the heatmap).
 - Use the current crew (the cover's seven), never the old white-coat agents.
+
+### A section's name is never a box of colour (Seth, Dec 11)
+On the system's section bentos, the name and its line sit on a pattern drawn from that section's own parts (its buttons with
+their words, tick meters, heat squares, bars, bubbles, people, week), and every gap in the grid is one of those patterns, not a
+stretched box or a grey hole. Each section should feel like candy: moving to the beat, leaning toward the pointer, a ring on press.
