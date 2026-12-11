@@ -314,6 +314,15 @@ pre.spec-out .s { color: var(--teal); }
 .bn-v { position: absolute; inset: 0; display: grid; place-items: center; padding: 14px; overflow: hidden; }
 .bn-v video { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; mix-blend-mode: multiply; } /* the whole move, never cropped; its paper melts into the tile's */
 .bn-live iframe, .bn-hm iframe, .bn-ring iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; }
+.bns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 320px; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); } /* the page goes on: chat, cards, the crew and their teams */
+.bns > * { position: relative; grid-column: span var(--c); grid-row: span var(--r); min-width: 0; min-height: 0; background: var(--paper); overflow: hidden; }
+.bk iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; opacity: 0; transition: opacity .6s var(--soft); }
+.bk iframe.is-in { opacity: 1; }
+.btm img { position: absolute; max-width: none; transform-origin: 50% 100%; will-change: transform; cursor: pointer; opacity: 0; transition: opacity .6s var(--soft); }
+.btm img.is-in { opacity: 1; }
+.bn-tx { background: var(--grain-l), var(--navy) !important; animation: grain 1.2s steps(6) infinite; } /* North's grain, alive */
+@keyframes grain { 0% { background-position: 0 0, 0 0; } 33% { background-position: -37px 21px, 0 0; } 66% { background-position: 18px -44px, 0 0; } 100% { background-position: 0 0, 0 0; } }
+@media (max-width: 1000px) { .bns { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 260px; } .bns > * { grid-column: span min(var(--c), 2); } }
 .bn-col .gx { position: absolute; left: 50%; top: 50%; width: min(270px, calc(100% - 48px)); transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } /* the same width as the heatmap above it */
 .bn-col .gx .cb { height: 40px; }
 .bn-hm .clip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: hidden; } /* a few of its squares, not the whole heatmap */
@@ -966,12 +975,18 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       + tile("bn-hm", 1, 1, "", "", `<div class="clip"><iframe data-src="north.html#company-health" scrolling="no" tabindex="-1" title="Company Health heatmap"></iframe></div>`)
       + `<div class="bn-f" style="--c:2;--r:2"><div class="nm">${(C.mark || "").replace(/width="24" height="24"/, "")}</div><div class="ab"><span>Ask North anything, or @ a teammate…</span><em>+</em><i><b>${[5, 9, 13, 9, 5].map((hh) => `<u style="height:${hh}px"></u>`).join("")}</b></i></div><div class="crew">${C.crew.map((a, i) => `<div class="ag" data-i="${i}"><img src="${a.src}" alt=""><span class="bb">${globeSVG("gb")}</span></div>`).join("")}</div></div>`
       + tile("bn-ring", 1, 1, "c-Ring", "", `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>`)
-      + tile("bn-col", 1, 1, "", "", `<div class="gx">${cols.map((c) => `<button class="cb${lumOf(c.v) > 0.45 ? " is-lt" : ""}" style="--c:${esc(c.v)}" data-v="${esc(c.v)}" data-n="${esc(c.n.join(", "))}" aria-label="${esc(c.n.join(", "))}, ${esc(c.v)}"></button>`).join("")}</div>`)
+      + tile("bn-tx", 1, 1, "", "", "")
       + tile("bn-vx", 1, 1, "", "", `<div class="vx"><canvas></canvas><div class="ln"><span class="ph">Listening…</span></div><span class="x"><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 2l6 6M8 2 2 8"/></svg></span></div>`)
       + tile("bn-ld", 1, 1, "", "", globeSVG("gl"))
       + tile("bn-live", 2, 1, "c-DailyTicks", "", `<iframe data-src="kit/components/DailyTicks/preview.html" scrolling="no" tabindex="-1" title="Daily ticks"></iframe>`)
       + tile("bn-kk", 1, 1, "", "", `<div class="key">K</div>`)
-      + `</div></div>`;
+      + `</div>`
+      // chat, then cards: the product's own, one to a box, each at a size it reads, with room around it
+      + `<div class="bns">` + [["AnswerWithTake", 2, 2], ["Composer", 2, 1], ["MeetingCard", 2, 1]].map(([id, c, r]) => `<div class="bk bn-go" data-go="c-${id}" data-kit="${id}" style="--c:${c};--r:${r}"><iframe scrolling="no" tabindex="-1" title="${esc(human(id))}"></iframe></div>`).join("") + `</div>`
+      + `<div class="bns">` + [["GoalTiles", 2, 1], ["RoutineOffer", 2, 1], ["FileTiles", 2, 1], ["AgentCard", 1, 1], ["DeckCover", 1, 1]].map(([id, c, r]) => `<div class="bk bn-go" data-go="c-${id}" data-kit="${id}" style="--c:${c};--r:${r}"><iframe scrolling="no" tabindex="-1" title="${esc(human(id))}"></iframe></div>`).join("") + `</div>`
+      // the crew, each with their team of sub-agents, standing where they stand in their team photo
+      + `<div class="bns">` + [["riley", 2, 1], ["orin", 1, 1], ["fia", 1, 1], ["calvin", 1, 1], ["marco", 1, 1], ["penny", 1, 1], ["dean", 1, 1]].map(([k, c, r]) => `<div class="btm" data-team="${k}" style="--c:${c};--r:${r}"></div>`).join("") + `</div>`
+      + `</div>`;
     const Q = (x) => cover.querySelector(x), held = new Set(), parts = [], part = (el, on, always) => parts.push({ el, on, always });
     cover.querySelectorAll("[data-go]").forEach((e) => e.dataset.go && e.addEventListener("click", (ev) => { ev.stopPropagation(); nav(e.dataset.go); }));
     cover.querySelectorAll(".bn > *").forEach((e) => { e.addEventListener("pointerenter", () => held.add(e)); e.addEventListener("pointerleave", () => held.delete(e)); });
@@ -1023,7 +1038,6 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       part(c, (hb) => { if (hb % 16 === 12 && fr._R) { const d = fr.contentDocument, R = fr._R; synth(fr.contentWindow, d.elementFromPoint(R.left + 2, R.top + 2) || d.body, ["pointerout", "pointerleave", "mouseout", "mouseleave"], R.left - 20, R.top - 20, d.body); } },
         (t, dt) => { if (!on || !fr._R || held.has(c)) return; const ph = ((t / BEAT) % 16) / 16; if (ph > 0.75) return; ang = ph / 0.75 * Math.PI * 2; const R = fr._R, d = fr.contentDocument, x = R.left + R.width / 2 + Math.sin(ang) * R.width * 0.4, y = R.top + R.height / 2 - Math.cos(ang) * R.height * 0.4, el = d.elementFromPoint(x, y); if (el) synth(fr.contentWindow, el, ["pointerover", "pointermove", "mouseover", "mousemove"], x, y); }); }
     // ---- Color, like the heatmap: a square for every color; point at one and it grows open over the rest, its value and a foot that copies it
-    { const c = Q(".bn-col"), g = c.querySelector(".gx"); heatOpen(g, [...g.querySelectorAll(".cb")], { h: () => 110, full: true }); }
     // ---- Working: the product's loader alone; the bar's downbeat is a new stage. Point at it and it leans toward you; click for a stage
     { const c = Q(".bn-ld"), g = globe([...c.querySelectorAll(".gl circle")]);
       c.onpointermove = (e) => { const r = c.getBoundingClientRect(); g.lean = DS_D.tilt + ((e.clientY - (r.top + r.height / 2)) / r.height) * 70; }; c.onpointerleave = () => (g.lean = DS_D.tilt); c.onclick = () => (g.rip = DS_D.ripple);
@@ -1051,7 +1065,30 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       part(c, (hb) => { if (hb % 16 === 0) sweep = performance.now(); if (hb % 16 === 12 && sweep >= 0) { sweep = -1; fire(["pointerout", "pointerleave", "mouseout", "mouseleave"], 0.98); } },
         (t) => { if (sweep < 0 || held.has(c)) return; const p = Math.min(1, (t - sweep) / (BEAT * 5.5)); fire(["pointermove", "mousemove"], 0.03 + 0.94 * p); }); }
 
-    cover._fit = () => { const h = Q(".bn-hm"); h && h._fit && h._fit(); f._fit(); };
+    cover._fit = () => { const h = Q(".bn-hm"); h && h._fit && h._fit(); f._fit(); cover.querySelectorAll(".bk").forEach((c) => c.querySelector("iframe.is-in") && fitKit(c)); cover.querySelectorAll(".btm").forEach((c) => c._lay && c._lay()); };
+    // ---- chat and cards: each one the product's own component, laid out at its size and fitted to its box (never past real size)
+    const fitKit = (c) => { const fr = c.querySelector("iframe"), d = fr.contentDocument; if (!d || !d.body) return; const blk = d.querySelector(".ds-blk") || d.body, BW = blk.getBoundingClientRect().width || 1200;
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; blk.querySelectorAll("*").forEach((e) => { const R = e.getBoundingClientRect(); if (R.width < 2 || R.height < 2 || R.width > BW * 0.92) return; x0 = Math.min(x0, R.left); y0 = Math.min(y0, R.top); x1 = Math.max(x1, R.right); y1 = Math.max(y1, R.bottom); });
+      if (x1 < x0) return; const uw = x1 - x0, uh = y1 - y0, cw = c.clientWidth, ch = c.clientHeight, sc = Math.min(1, (cw - 56) / uw, (ch - 56) / uh);
+      Object.assign(fr.style, { transform: `scale(${sc})`, left: cw / 2 - (x0 + uw / 2) * sc + "px", top: ch / 2 - (y0 + uh / 2) * sc + "px" }); fr.classList.add("is-in"); };
+    const loadKit = (c) => { const fr = c.querySelector("iframe"), id = c.dataset.kit; Object.assign(fr.style, { width: "1200px", height: "1000px" });
+      fr.onload = () => { const d = fr.contentDocument; if (!d) return; d.querySelectorAll("style").forEach((x) => x.textContent.startsWith("html body:has(.ds-blk)") && x.remove());
+        const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}body{margin:0!important;padding:24px!important}body .ds-blk~.ds-blk{display:none!important}body .ds-blk{margin:0!important}body .ds-blk>.ds-cap{display:none!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}"; d.head.append(st);
+        setTimeout(() => fitKit(c), 350); setTimeout(() => fitKit(c), 1200); };
+      fr.src = `kit/components/${id}/preview.html`; };
+    // ---- the crew and their teams: each figure where it stands in the team photo, front ones drawn last; point at one and it hops,
+    // and on its own each team ripples, a hop running along it once a bar
+    let TEAMS = null; const loadTeam = async (c) => { if (!TEAMS) { try { TEAMS = await (await fetch("img/bento/team/teams.json")).json(); } catch { TEAMS = {}; } } const t = TEAMS[c.dataset.team]; if (!t) return;
+      const figs = [...t.figs].sort((a, b) => a.y + a.h - (b.y + b.h)); const ims = figs.map((f) => { const im = h("img", null, c); im.src = f.src; im.alt = ""; im.onload = () => im.classList.add("is-in"); return im; });
+      const lay = () => { const cw = c.clientWidth, chh = c.clientHeight, sc = Math.min((cw - 40) / t.W, (chh - 28) / t.H), ox = (cw - t.W * sc) / 2, oy = chh - 14 - t.H * sc;
+        figs.forEach((f, i) => Object.assign(ims[i].style, { left: ox + f.x * sc + "px", top: oy + f.y * sc + "px", width: f.w * sc + "px", height: f.h * sc + "px" })); };
+      lay(); c._lay = lay; const hops = ims.map((im) => bSpring((x) => (im.style.transform = `translateY(${-x}px)`), 420, 17)); ims.forEach((im, i) => (im.onpointerenter = () => hops[i].kick(200)));
+      const order = figs.map((f, i) => [f.x, i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i), off = Object.keys(TEAMS).indexOf(c.dataset.team) * 2;
+      part(c, (hb) => { const q = (hb + off) % 16; if (q < order.length) hops[order[q]].kick(150); }); };
+    const below = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; below.unobserve(e.target); if (e.target.dataset.kit) loadKit(e.target); else loadTeam(e.target); }), { root: cover, rootMargin: "200px" });
+    cover.querySelectorAll(".bk, .btm").forEach((e) => { below.observe(e); e.addEventListener("pointerenter", () => held.add(e)); e.addEventListener("pointerleave", () => held.delete(e)); });
+    cover.querySelectorAll(".bns [data-go]").forEach((e) => e.addEventListener("click", () => nav(e.dataset.go)));
+
     // the conductor: one clock for every tile, in half-beats; a tile you're pointing at plays for you instead; reduced motion stills it
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; let t0 = performance.now(), last = -1, prev = t0;
     const loop = (t) => { if (cur !== "overview" || cover.hidden) return; const dt = Math.min(0.05, (t - prev) / 1000); prev = t; stepSprings(dt);
