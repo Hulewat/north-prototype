@@ -53,6 +53,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .rig.has-hot .plane:not(.is-hot) { filter: opacity(.14); }
 .ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(9,53,85,0); opacity: calc(var(--e, 0) * var(--on, 1)); pointer-events: none; transition: box-shadow .2s, background-color .2s; }
 .plane.is-hot .ol { box-shadow: inset 0 0 0 1.5px var(--coral); }
+/* a part's name and what it does sit on the stage, top left under the way back; the side panel is left to how it moves */
+.cap { position: absolute; z-index: 5; left: 24px; top: 54px; max-width: 360px; pointer-events: none; transition: opacity .35s var(--glide), transform .45s var(--glide); }
+.cap[hidden] { display: none; }
+.cap h1 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); }
+.cap p { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
+.side > h5:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+/* rules, read by people, need no side panel: the pictures take the room */
+.app.wide { grid-template-columns: 184px minmax(0, 1fr) 0; }
+.app.wide .side { display: none; }
 .back { position: absolute; z-index: 6; left: 20px; top: 16px; display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 4px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--navy); }
 .back[hidden] { display: none; }
 .back:hover { background: rgba(9,53,85,.05); }
@@ -215,10 +224,10 @@ pre.spec-out .s { color: var(--teal); }
 .rl-i b { position: relative; display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
 .rl-i.is-on { background: rgba(9,53,85,.06); }
 .rl-view { overflow: auto; transition: opacity .3s var(--settle), transform .4s var(--settle); }
-.rl-in { max-width: 680px; margin: 0 auto; padding: 40px 32px 48px; }
+.rl-in { max-width: 980px; margin: 0 auto; padding: 40px 40px 56px; }
 /* the picture first: the real product where the rule lives, on a quiet ground, at its own size; then what the rule is called and says */
-.rl-fig { position: relative; margin: 0 0 20px; display: grid; place-items: center; padding: 28px; border-radius: 12px; background: #f1efec; }
-.rl-fig.has-sw { padding-bottom: 60px; }
+.rl-fig { position: relative; margin: 0 0 20px; display: grid; place-items: center; padding: 40px; border-radius: 12px; background: #f1efec; }
+.rl-fig.has-sw { padding-bottom: 68px; }
 .rl-pic { position: relative; border-radius: 6px; overflow: hidden; }
 .rl-pic img { display: block; width: 100%; height: auto; transition: opacity .45s var(--glide); }
 .rl-pic img.x { position: absolute; inset: 0; opacity: 0; }
@@ -418,7 +427,7 @@ pre.spec-out .s { color: var(--teal); }
   </header>
   <nav class="rail" id="rail"></nav>
   <main class="mid">
-    <div class="stage" id="stage"><div class="world" id="world"><iframe id="north" src="north.html#dashboard" title="North, live" tabindex="-1"></iframe></div><div class="spots" id="spots"></div><div class="wait" id="wait">Opening North…</div><button class="back" id="back" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg><span id="backT">Overview</span></button></div>
+    <div class="stage" id="stage"><div class="world" id="world"><iframe id="north" src="north.html#dashboard" title="North, live" tabindex="-1"></iframe></div><div class="spots" id="spots"></div><div class="wait" id="wait">Opening North…</div><div class="cap" id="cap" hidden><h1></h1><p></p></div><button class="back" id="back" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg><span id="backT">Overview</span></button></div>
     <div class="ctl" id="ctl" hidden><button class="btn" id="apart">Take it apart</button><button class="pp" id="pp" aria-label="Pause"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/></svg></button><button class="lk" id="angleB" hidden>Angle</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the move"><span class="tnow" id="tnow">0.00s</span></div>
   </main>
   <aside class="side" id="side"></aside>
@@ -727,7 +736,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const copied = (t = "Copied") => { side.querySelectorAll(".cc span, .ci span").forEach((e) => { e.textContent = t; clearTimeout(e._t); e._t = setTimeout(() => (e.textContent = e.closest(".ci") ? "" : "Copy code"), 1600); }); };
   const codeCopy = () => side.querySelectorAll("pre.spec-out").forEach((pre) => { const w = h("div", "codew"); pre.before(w); w.append(pre); const b = h("button", "ci", w, `${ICO}<span></span>`); b.setAttribute("aria-label", "Copy code"); b.onclick = () => $("cp") && $("cp").click(); });
   function drawSide() {
-    const p = PART[cur], rl = RULE[cur];
+    const p = PART[cur], rl = RULE[cur], cap = $("cap");
+    $("app").classList.toggle("wide", !!rl && AUD !== "agents");
+    cap.hidden = !p || AUD === "agents"; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule; }
     if (rl) { const r = RL.find((x) => x.key === rSel) || {}; side.innerHTML = AUD === "agents"
         ? `<div class="hrow"><h5 class="src">From DESIGN-RULES.md · ${esc(r.section || "")}</h5>${CC}</div><pre class="spec-out">${jsonView({ rule: r.title, section: r.section, says: r.text, source: "DESIGN-RULES.md" })}</pre>`
         : `<h2>Rules</h2><p class="rule">From DESIGN-RULES.md, where every call is written down. Each part also lists the rules it keeps.</p>`;
@@ -745,7 +756,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         <h5>In the code</h5><p class="fact">${p.code.map((c) => `<a href="${DATA.repo}/blob/main/${c.file}#L${c.line}" target="_blank" rel="noopener">${esc(c.name)}</a> · ${c.file.split("/").pop()}:${c.line}`).join("<br>")}</p>
         ${p.note ? `<p class="fact" style="margin-top:8px">${esc(p.note)}</p>` : ""}<h5>parts.json</h5><pre class="spec-out">${jsonView(forAgent(p))}</pre>`;
     } else {
-      side.innerHTML = `<h2>${p.name}</h2><p class="rule">${p.rule}</p>${clock(p)}<h5>Closing</h5><p class="fact">${p.close}</p><h5>Used on</h5><p class="fact">${p.used}</p>`;
+      side.innerHTML = `<h5>Used on</h5><p class="fact">${p.used}</p><h5>Closing</h5><p class="fact">${p.close}</p>${clock(p)}`;
     }
     const cp = $("cp"); if (cp) cp.onclick = async () => { const txt = JSON.stringify(p ? forAgent(p) : DATA, (key, v) => (key === "fn" ? undefined : v), 2);
       try { await navigator.clipboard.writeText(txt); copied(); } catch { const r = document.createRange(); r.selectNodeContents(side.querySelector("pre")); getSelection().removeAllRanges(); getSelection().addRange(r); copied("Select and copy"); } };
@@ -806,7 +817,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       + ls.map((k) => `<i class="rl-mk line" style="left:${pct(k.x + k.w / 2 - 0.5, m.w)};top:${pct(k.y, m.h)};width:1px;height:${pct(k.h, m.h)}"></i>`).join(""); };
   const showOne = () => { const r = RL.find((x) => x.key === rSel), v = $("rlView"); if (!r || !v) return; const m = RJ && RJ[r.key];
     const pct = (a, b) => (a / b * 100).toFixed(3) + "%";
-    const fig = m ? `<figure class="rl-fig${rNo ? " is-no" : ""}${m.no ? " has-sw" : ""}"><div class="rl-pic" style="width:min(100%, ${m.w}px, ${Math.round(380 * m.w / m.h)}px)"><img class="y" src="${rImg(r.key)}" alt="">${m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : ""}${veil(m)}</div>${m.no ? `<div class="rl-sw"><i class="pill"></i><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : ""}</figure>` : "";
+    const fig = m ? `<figure class="rl-fig${rNo ? " is-no" : ""}${m.no ? " has-sw" : ""}"><div class="rl-pic" style="width:min(100%, ${Math.round(m.w * 1.6)}px, ${Math.round(540 * m.w / m.h)}px)"><img class="y" src="${rImg(r.key)}" alt="">${m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : ""}${veil(m)}</div>${m.no ? `<div class="rl-sw"><i class="pill"></i><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : ""}</figure>` : "";
     v.innerHTML = `<div class="rl-in">${fig}<div class="rl-hd"><h3>${esc(r.title)}</h3></div><p>${md(r.text.charAt(0).toUpperCase() + r.text.slice(1))}</p></div>`;
     const pill = v.querySelector(".rl-sw .pill"), place = (b, inst) => { if (!pill || !b) return; if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
     place(v.querySelector(".rl-sw .is-on"), true);
