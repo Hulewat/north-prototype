@@ -49,6 +49,9 @@ Components viewer shows this page under Foundations.
   what to change), the phone can, one tap in.
 - **Say it once.** Nothing twice in a section, a status every row shares goes in the heading with a count, and no screen repeats
   another's thing.
+- **A label is one style, and only what's needed (hard rule, Seth, Dec 11).** Never a bold word with a lighter qualifier beside
+  it ("**Rest** · Sales"): two styles side by side in one label. Don't name a state when there is only one, and don't say where
+  something is used beside it (a deck card isn't only for Sales). If a qualifier matters, it's its own line with a reason.
 - **One style per section.** Inside a block: 14 and 13px, weights 400 and 500, one heading style (a date beside a heading is the
   same size). If a section needs a third size or color to explain itself, the content is wrong, not the type.
 - **In a small space, one difference at a time.** In a card, a row or a tile, the title, its date and its secondary line share

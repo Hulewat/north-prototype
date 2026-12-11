@@ -1,91 +1,37 @@
-North is an AI chief of staff for a company of about 130 people. It reads like a sharp colleague's notes on warm paper: navy words, one quiet grey, colour only where it means something, and hierarchy made from space rather than size. This book is the system as the prototype builds it today. Where the app drifts from it is the next section.
+North is Fello's AI chief of staff. It reads like a sharp colleague's notes on warm paper: navy words, one quiet grey, color only where it means something, and hierarchy made from space rather than size.
 
-This is a foundation, not a cage. The tokens, the type scale and the spacing are what everything is built from; how a page uses colour and layout above that stays open. When a page bends a default because it reads better, keep it and note it where it lives, rather than forcing it back into line.
+## A foundation, not a cage
+
+What's fixed is what everything is built from: the tokens (color, type, spacing, radius), the motion timings and the components. How a page uses them is open.
+
+- **Try things.** Something new can go in as Exploring: built in the product, outside the rules, with one line on what it's trying. If it holds up, it becomes part of the system.
+- **Keep what reads better.** When a page breaks a default because it's better for it, keep the break and write down why, where it lives (drift.md, under Kept on purpose).
+- **Change the rule.** When the work proves a rule wrong, the rule changes, not the work.
 
 ## How North talks
 
-- **Say the verb; North does the rest.** Lead every action and every answer with what happens: "Draft email to Ray", "Book the call", "Tell the team what changed". Never "Click here", "Get started" or "Learn more".
+- **Say the verb; North does the rest.** Lead every action and answer with what happens: "Draft email to Ray", "Book the call", "Tell the team what changed". Never "Click here", "Get started" or "Learn more".
 - **Sentence case everywhere**, titles and buttons included. No exclamation marks, no emoji, no "we believe".
-- **North's read leads a page.** One or two sentences under the title, in `north-read`, after the North mark: the finding first, then the move. "Oakline is the biggest deal on the board at $41K, and it's stuck in Proposal until procurement has our vendor packet."
-- **A number says what it counts.** "Late-stage deals · 8", "2 of 4 on pace". A section's title and its count share one style.
+- **North's read leads a page.** One or two sentences under the title: the finding first, then the move.
+- **A number says what it counts.** "Late-stage deals · 8". A section's title and its count share one style.
 - **Say nothing twice.** If the title says it, the row doesn't; if the chart shows it, the read doesn't repeat it.
-- **Short on buttons.** Two to four words, naming who it's for when that matters: "Draft email to Ray", not "Draft the vendor packet note to Ray Molina".
+- **A label is one style, and only what's needed.** Never a bold word with a lighter qualifier beside it.
 
-## Colour
+## What holds everywhere
 
-- Set text in `navy` on `paper`. Secondary text is `ink` (grey-7); quiet text is `mute` (grey-6), only for what you glance at (dates, context). Those are the only three text colours; `grey-5` and lighter are never text.
-- Greys come from one nine-step ramp (`grey-0` to `grey-8`). Every surface, line and edge is a step on it; nothing in between.
-- Every surface is `paper`. A card is a `paper` surface inside a `well` frame (1px). Nothing is pure white.
-- Colour carries meaning, never decoration. These are the defaults:
-  - `coral` (salmon) is pace and target, its dot, its line and its label all salmon. In a chart it is the one thing that pops, so it is never a category.
-  - `alert` is behind, late or at risk.
-  - `teal` (an aqua green) is positive: ahead, hit, up. It is never a blue, and it is not a chart category.
-  - `purple` is agents, and a second line beside navy in a chart. A page can also give it a meaning of its own (Company Health uses it for 70–84%), as long as it means one thing on that page.
-  - Grey is never a category: grey means not filled yet.
-  - `up` and `down` appear only inside tooltips, for month over month.
-- `navy` fills the one primary button in view; every navy button hovers to `navy-hover`. Selection is `sel` (filled, never outlined). Hover is `hover`.
+- One surface, edge to edge: no drop shadows, no white surfaces or outlines, never a box inside a box.
+- Inside a block, two sizes and two weights; in a small space, one difference at a time. More emphasis comes from room, not size.
+- Color means one thing: salmon is pace and target, berry is behind, aqua is ahead, purple is agents. Grey is never a category.
+- The main call sits on the left; everything else sits on the right, on one line. Dividers run full width.
+- Hover grows from the pointer, selection grows where you clicked, things open where they sit. Nothing pops on, and nothing moves by itself.
+- Every chart answers the pointer.
 
-## Type
+## Where the rest lives
 
-- One family: Instrument Sans (Google Fonts), weights 400, 500 and 600 only.
-- Inside a block, two sizes: `row-title` (14, 500, navy) and `row-context` (13, 400, mute). A component never mixes more than two sizes, two weights and two colours.
-- The scale is **11 · 12 · 13 · 14 · 15 · 16 · 20 · 24 · 28 · 32 · 36 · 40 · 44**. Every size in the app is one of these. Display moments (48 and up: a hero number, the agents world) are allowed when they are named, not drifted into.
-- Titles: `greeting` (Home only), `page-title`, `detail-title`, `card-title`, `section`.
-- Text: `north-read`, `answer` (North in the chat), `row-title`, `row-context`, `dense` (tables and small labels), `button`.
-- Numbers: `metric` in key metric tiles, `stat` in a page's row of numbers, `tip-title` in tooltips.
-- Labels: `axis` on charts, `group-label` for the sidebar's quiet groups. Nothing below 11px.
-- If something needs more emphasis, give it more room before more size or weight.
-
-## Space and layout
-
-- Content padding steps with the window: `page-wide` 50, `page-mid` 43, `page-narrow` 40, `page-tight` 33.
-- Left-aligned blocks share one left edge (the greeting's, x265 at 1440).
-- Group with space: `space-8` (44) between a page's sections, `space-7` between blocks, `space-6` between rows of a stack. Pair related sections side by side (what North sees beside next steps; their side beside ours) rather than one long column.
-- Dividers run full width, edge to edge, at 0.5px `line`. Never stop a divider where the text starts.
-- Lists show five, then "See all N".
-
-## Surfaces
-
-- No drop shadows on components and no white surfaces or outlines. The one exception is the chart tooltip (`shadow-tip`).
-- A surface is one step off what it sits on: `paper` in `well`, `tray` with `shadow-sink`.
-- Hairlines are 0.5px (`line`, `edge`). Radii: `radius-row` (6) for rows, buttons and menu items; `radius-card` (8) for cards, tooltips and menus; `radius-check` (4) for the checkbox.
-
-## Actions
-
-- **One rule:** an action's CTA sits on the left; every sub action (Not now, Share, an agent to bring in) and the icons sit on the right, on one centre line.
-- Primary: `navy` fill, paper text, 32 tall in rows and lists, 38 as a card's or answer's one CTA, `radius-row`. At most one in view.
-- Outlined: transparent with `shadow-ring`. "Not now" is outlined, never grey-filled.
-- Text moves: `navy` words, no box, for actions inside rows ("Move Sam back", "Draft email", "Call").
-- Handing work to an agent ("Let Riley") is outlined in `purple`, the agents' colour.
-- Arrows, not chevrons, for anything that goes somewhere; chevrons only for dropdowns and things that open in place.
-- Every action button in a list or panel ends on the same right edge.
-
-## Motion
-
-- **Hover grows from the cursor:** an 18px sliver at the cursor's x grows to the full row in 500ms `cubic-bezier(.32,.72,0,1)`, `hover` fill, `radius-row`. It fades out on leave and never shrinks back.
-- **Selection grows from the click**, never slides over from the last item.
-- **Menus grow out of their button** (620ms `cubic-bezier(.16,1,.3,1)`).
-- **Things open in place** (400ms height, `cubic-bezier(.22,1,.36,1)`); Esc or a click outside closes them.
-- Nothing pops on: every new view, title or label animates in. Related motions happen at the same moment. No blur entrances.
-
-## Charts
-
-The charts in this system are the product's own components (`source/src/open-charts.jsx`, `visuals.jsx`, `chat.jsx`, `health.jsx`), built into this system's bundle with stand-in data. A chart is never drawn twice: change the component and the app and this system change together. Each chart card lists what in it is still off these rules.
-
-- Every chart is live: hovering shows detail. The hovered part stays, the rest step back to 45%, and the tooltip rises from the part.
-- Every filled mark carries grain (the app's `#grain` filter). Empty ticks are paper with a 0.5 `line` edge. Bars have 3px top corners and a paper line through them at each gridline.
-- Categories default to one navy family, deepest first: `chart-1` to `chart-5`, never cycled. A page that already speaks in purple (a team's renewals, its channels) can use purple steps the same way. Everything else is always last and takes the next step (two named parts and the rest: the first three). The steps run in order and every part is labelled, so shades of one hue are fine here. Grey is never a category. Past five, rank them in horizontal bars, one colour, labelled.
-- Pace and target are `coral`: the line, the dot and the label.
-- A chart with one measure draws it in `navy-fill`. The daily trend (a value per day) is the exception: solid `purple`, its flagged day `coral`.
-- No gradients. Legend and key markers are squares.
-- A chart with one way to look at it has no view toggle.
-
-## Iconography
-
-- Line icons drawn inline, 1.25 stroke, `navy` or `mute`, 18px in the chrome.
-- The North mark (`assets/Logos/north-mark.svg`) signs North's own words; the half-mark (`ask-north-mark.svg`, the north spokes rising over the arch) is Ask North.
-- Agents and people appear as faces (24 to 28px in rows), never as icons.
-
+- **Color, Type, Spacing and radius, Motion:** every token, and the one job it does.
+- **Rules:** the calls every screen keeps, shown as this and not this.
+- **Components:** each one live, with its states, its move, the rules it keeps and how to use it.
+- **Make a component:** how something new gets in.
 
 ---
 

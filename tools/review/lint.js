@@ -66,6 +66,10 @@ const CHECKS = () => {
   const BTN = '.rt-b, .tm-btn, .cc-btn, .btn-pri, .btn-out, .fd-act, .wk-create, .nmc-btn, button.is-pri, button.is-out';
   for (const e of [...document.querySelectorAll(BTN)].filter(vis)) { const c = getComputedStyle(e), lh = parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.3;
     if (e.innerText.trim() && e.scrollHeight > lh * 1.6 + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom)) { out.push(`button wraps to two lines: ${name(e)}`); break; } }
+  // 11. a label is one style (Seth, Dec 11, hard rule): never a bold word with a lighter " · qualifier" beside it, like "Rest · Sales"
+  for (const e of [...document.querySelectorAll('p, span, div, h4, h5, li, label')].filter(vis)) { const k = [...e.childNodes];
+    for (let i = 0; i < k.length - 1; i++) { const a = k[i], b = k[i + 1]; if (a.nodeType === 1 && /^(B|STRONG)$/.test(a.tagName) && b.nodeType === 3 && /^\s*·\s*\S/.test(b.textContent)) {
+      const fa = getComputedStyle(a), fe = getComputedStyle(e); if (fa.fontWeight !== fe.fontWeight || fa.color !== fe.color) { out.push(`two styles in one label ("${(e.innerText || '').slice(0, 40)}"): ${name(e)}`); break; } } } }
   // 10. buttons side by side never touch: at least 8px between them
   for (const e of [...document.querySelectorAll(BTN)].filter(vis)) { const n = e.nextElementSibling; if (!n || !n.matches(BTN) || !vis(n)) continue;
     const a = e.getBoundingClientRect(), b = n.getBoundingClientRect(); if (Math.abs(a.top - b.top) < 4 && b.left - a.right < 7.5) { out.push(`buttons ${Math.round(b.left - a.right)}px apart: ${name(e)}`); break; } }

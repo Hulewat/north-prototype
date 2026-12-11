@@ -90,7 +90,14 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .plane .k { position: absolute; left: 0; width: 1px; height: 1px; }
 .img { position: absolute; background-repeat: no-repeat; }
 .wait { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--mute); transition: opacity .4s; pointer-events: none; }
-.spots { position: absolute; inset: 0; }
+.spots { position: absolute; inset: 0; pointer-events: none; } .spot { pointer-events: auto; }
+.world iframe.is-live { pointer-events: auto; } /* a component, live: you use the real one */
+.ctl [hidden] { display: none !important; }
+.rl-sw.md { position: relative; left: auto; bottom: auto; flex: none; } /* the same toggle, in the bar */
+.livek { font-size: 13px; color: var(--ink); }
+.tags { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 6px 12px; margin: 0; font-size: 12.5px; line-height: 19px; }
+.tags dt { color: var(--mute); } .tags dd { margin: 0; color: var(--navy); }
+.use { position: relative; }
 .spot { position: absolute; border-radius: 10px; cursor: pointer; }
 .spot .gh { border-radius: 9px; background: rgba(9,53,85,.07); }
 /* taken apart, each plane carries its own name and its own clock */
@@ -299,6 +306,8 @@ pre.spec-out .s { color: var(--teal); }
 .tk span { font-size: 13px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
 .tk .sw { width: 40px; height: 28px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(9,53,85,.1); }
 .tk.copy { cursor: copy; }
+.tk.nt { grid-template-columns: minmax(80px, 120px) minmax(0, 1fr); max-width: 880px; } /* a name and what it means */
+.fdoc .md + h6 { margin-top: 32px; } .fdoc h6 + .tk, .fdoc .tk + .md { margin-top: 0; } .fdoc .tk + .md { padding-top: 8px; }
 .tk .bar { height: 8px; border-radius: 2px; background: var(--navy); }
 .tk .rad { width: 40px; height: 28px; background: var(--paper); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); }
 .ty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 34%); gap: 8px 32px; align-items: baseline; padding: 18px 0; border-top: 1px solid var(--line); }
@@ -323,7 +332,7 @@ pre.spec-out .s { color: var(--teal); }
   <nav class="rail" id="rail"></nav>
   <main class="mid">
     <div class="stage" id="stage"><div class="world" id="world"><iframe id="north" src="north.html#dashboard" title="North, live" tabindex="-1"></iframe></div><div class="spots" id="spots"></div><div class="wait" id="wait">Opening North…</div><div class="cap" id="cap" hidden><h1></h1><p></p></div><button class="back" id="back" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg><span id="backT">Overview</span></button></div>
-    <div class="ctl" id="ctl" hidden><button class="btn" id="apart">Take it apart</button><button class="pp" id="pp" aria-label="Pause"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/></svg></button><button class="lk" id="angleB" hidden>Angle</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the move"><span class="tnow" id="tnow">0.00s</span></div>
+    <div class="ctl" id="ctl" hidden><span class="rl-sw md" id="modeSw" hidden><i class="pill"></i><button data-m="live">Try it</button><button data-m="watch">Watch it</button></span><span class="livek" id="liveK" hidden>Point at it, click it to open, Esc folds it back.</span><button class="btn" id="apart">Take it apart</button><button class="pp" id="pp" aria-label="Pause"><svg width="12" height="12" viewBox="0 0 12 12"><rect x="2.5" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/><rect x="7.1" y="2" width="2.4" height="8" rx=".6" fill="currentColor"/></svg></button><button class="lk" id="angleB" hidden>Angle</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the move"><span class="tnow" id="tnow">0.00s</span></div>
   </main>
   <aside class="side" id="side"></aside>
 </div>
@@ -531,18 +540,18 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
   const rail = $("rail"), KIT = window.DS || { comps: [] }, ri = (id, name) => (h("button", "ri", rail, `<b>${esc(name)}</b>`).dataset.id = id);
   const human = (n) => n.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/ ([A-Z])(?=[a-z])/g, (m, c) => " " + c.toLowerCase()); // ActionRow -> Action row
-  const KDOC = [["readme", "Read me"], ["colour", "Color"], ["type", "Type"], ["space", "Spacing and radius"], ["motion", "Motion"]]; /* what to show is the Rules */
+  const KDOC = [["readme", "Read me"], ["colour", "Color"], ["type", "Type"], ["space", "Spacing and radius"], ["motion", "Motion"], ["new", "Make a component"]]; /* what to show is the Rules */
   const KITID = new Set([...KDOC.map(([id]) => "f-" + id), ...KIT.comps.map((c) => "c-" + c.id)]);
   // the rail is short: Overview and four sections. A section opens in place (North's own Teams row), one at a time, and opens by itself
   // to wherever you are; Components opens to its groups, and a group to its components
   const CHEV = `<svg class="chev" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5 8 6l-3.5 3.5"/></svg>`;
   const GNAME = { "Chat, put together": "Chat screens", "Pages, put together": "Page sections" }; /* one line in the rail */
-  const groupsOf = () => { const g = {}; KIT.comps.filter((c) => c.group !== "Overview").forEach((c) => (g[c.group] = g[c.group] || []).push({ id: "c-" + c.id, name: human(c.id) })); return Object.entries(g).map(([name, kids]) => ({ name: GNAME[name] || name, kids })); };
+  const groupsOf = () => { const g = {}; KIT.comps.filter((c) => c.group !== "Overview").forEach((c) => { const pt = DATA.parts.find((x) => x.kit === c.id); (g[c.group] = g[c.group] || []).push({ id: pt ? pt.id : "c-" + c.id, name: pt ? pt.name : human(c.id) }); }); /* a component with its move and live spec is one page */ return Object.entries(g).map(([name, kids]) => ({ name: GNAME[name] || name, kids })); };
   const TREE = [{ id: "overview", name: "Overview" },
     { name: "Moves", kids: (DATA.moves || []).map((m) => ({ id: "move-" + m.id, name: m.name })) },
-    { name: "Foundations", kids: [...KDOC.map(([d, n]) => ({ id: "f-" + d, name: n })), ...((DATA.rules || []).length ? [{ id: "rules", name: "Rules" }] : [])] },
+    { name: "Foundations", kids: [...KDOC.filter(([d]) => d !== "new").map(([d, n]) => ({ id: "f-" + d, name: n })), ...((DATA.rules || []).length ? [{ id: "rules", name: "Rules" }] : []), { id: "f-new", name: "Make a component" }] },
     { name: "Components", kids: groupsOf() },
-    { name: "Taken apart", kids: DATA.parts.filter((p) => p.group !== "Films").map((p) => ({ id: p.id, name: p.name })) }]; /* the parts that move, layer by layer; films belong to their move */
+    { name: "Taken apart", kids: DATA.parts.filter((p) => p.group !== "Films" && !p.kit).map((p) => ({ id: p.id, name: p.name })) }]; /* the parts that move, layer by layer; films belong to their move */
   const NAME = {}; const draw = (n, el, lv) => { if (!n.kids) { NAME[n.id] = n.name; const b = h("button", `ri lv${lv}`, el, `<b>${esc(n.name)}</b>`); b.dataset.id = n.id; return; }
     if (!n.kids.length) return; const g = h("div", "rg", el), hd = h("button", `ri rh lv${lv}`, g, `<b>${esc(n.name)}</b>${CHEV}`), k = h("div", "rk", g), ki = h("div", "rk-in", k);
     hd.setAttribute("aria-expanded", "false"); k.inert = true; n.kids.forEach((c) => draw(c, ki, lv + 1)); };
@@ -564,7 +573,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
   let loaded = false; const doc = () => { try { return ifr.contentDocument; } catch { return null; } };
   const hideGrid = (v) => { const d = doc(); if (!d || !d.head) return; let st = d.getElementById("tk-hide"); if (!st) { st = d.createElement("style"); st.id = "tk-hide"; d.head.append(st); } st.textContent = v ? ".top.is-lead:not(.is-goals){visibility:hidden!important}" : ""; };
-  ifr.addEventListener("load", () => setTimeout(() => { loaded = true; $("wait").style.opacity = 0; if (cur === "dashboard" && scene && scene.settled) placeSpots(); if (scene && scene.id === "metric-tile") hideGrid(true); }, 3800));
+  ifr.addEventListener("load", () => setTimeout(() => { loaded = true; $("wait").style.opacity = 0; if (cur === "dashboard" && scene && scene.settled) placeSpots(); if (scene && scene.id === "metric-tile" && MODE !== "live") hideGrid(true); }, 3800)); /* live, the real tile stays */
   { const d0 = doc(); if (d0 && d0.readyState === "complete" && d0.body && d0.body.childElementCount) setTimeout(() => (loaded = true), 1200); } /* North may have loaded before this page was listening */
 
   function placeSpots() {
@@ -710,6 +719,16 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         <h5>Rules a change must keep</h5><ol class="watch">${p.invariants.map((x, i) => `<li><span>${i + 1}</span>${esc(x)}</li>`).join("")}</ol>
         <h5>In the code</h5><p class="fact">${p.code.map((c) => `<a href="${DATA.repo}/blob/main/${c.file}#L${c.line}" target="_blank" rel="noopener">${esc(c.name)}</a> · ${c.file.split("/").pop()}:${c.line}`).join("<br>")}</p>
         ${p.note ? `<p class="fact" style="margin-top:8px">${esc(p.note)}</p>` : ""}<h5>parts.json</h5><pre class="spec-out">${jsonView(forAgent(p))}</pre>`;
+    } else if (p.kit) { // a component: what it is, its tags, how it behaves, how it moves, the rules it keeps, and how to use it
+      const kc = KIT.comps.find((c) => c.id === p.kit) || {}, rd = (kc.readme || "").split(/\n## /), drift = rd.find((x) => /^Off the rules/.test(x)), rls = (p.rules || []).map((k) => RL.find((r) => r.key === k)).filter(Boolean);
+      side.innerHTML = `<dl class="tags"><dt>Group</dt><dd>${esc(p.kitGroup || kc.group || "")}</dd><dt>Status</dt><dd>${esc(p.status || "In the product")}</dd><dt>Used on</dt><dd>${esc(p.used)}</dd>${p.move ? `<dt>Its move</dt><dd>${esc(p.move)}</dd>` : ""}</dl>
+        <h5>States</h5><ul class="key">${(p.states || []).map((x, i) => `<li><span>${i + 1}</span><div>${esc(x)}</div></li>`).join("")}</ul>
+        ${clock(p)}
+        ${rls.length ? `<h5>Rules it keeps</h5><ol class="tm lk">${rls.map((r) => `<li data-r="${r.key}"><span>${esc(r.title)}</span></li>`).join("")}</ol>` : ""}
+        ${drift ? `<h5>Off the rules today</h5><div class="md">${mdHTML(drift.replace(/^[^\n]*\n/, ""))}</div>` : ""}
+        <h5>Use it</h5><div class="use"><pre class="spec-out">${esc(p.use || "")}</pre></div>
+        <p class="fact" style="margin-top:10px">${p.code.map((c) => `<a href="${DATA.repo}/blob/main/${c.file}#L${c.line}" target="_blank" rel="noopener">${esc(c.name)}</a> · ${c.file.split("/").pop()}:${c.line}`).join("<br>")}</p>`;
+      side.querySelectorAll(".tm.lk li").forEach(growHover); side.querySelectorAll("[data-r]").forEach((e) => (e.onclick = () => { rSel = e.dataset.r; rNo = false; nav("rules"); }));
     } else {
       side.innerHTML = `<h5>Used on</h5><p class="fact">${p.used}</p><h5>Closing</h5><p class="fact">${p.close}</p>${clock(p)}`;
     }
@@ -732,14 +751,29 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     else if (id === "overview") { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showCover(); }
     else if (id === "dashboard") { spots.textContent = ""; scene = mountPart("dashboard"); scene.once = true; ctl.hidden = false; ifr.style.opacity = 0; setCam(dashCam()); t = -PRE; } /* it builds itself, lands on the live page, and each part of it opens its own */
     else if (MOVE[id]) moveView(id);
-    else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false;
-      if (scene.live && id !== "dashboard") { ifr.style.opacity = 1; scene.spec.style.visibility = "hidden"; glideCam(fit(restRect()));
+    else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false; MODE = "watch";
+      if (PART[id].live) { setCam(fit(restRect())); liveOn(); } /* a component: alive first */
+      else if (scene.live && id !== "dashboard") { ifr.style.opacity = 1; scene.spec.style.visibility = "hidden"; glideCam(fit(restRect()));
         setTimeout(() => { if (!scene || scene.id !== id) return; if (id === "metric-tile") hideGrid(true); scene.spec.style.visibility = ""; t = -0.5; ifr.style.transition = "opacity .5s"; ifr.style.opacity = 0; }, 720); }
       else { ifr.style.opacity = 0; setCam(fit(restRect())); t = -PRE; } }
+    if (!(PART[id] && PART[id].live)) { MODE = "watch"; modeUI(); }
     drawSide(); if (id === "dashboard") { setCam(dashCam()); placeCap(); } /* the page sits right under its caption */
   }
   const placeCapAt = (r, f0) => { const c = $("cap"), f = f0 || fit(r, 64, 1); c.style.left = Math.max(24, f.x + r.x * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, r.w * f.s)) + "px"; };
-  function stopLive() {} // nothing on this page runs the live app any more: every part is layers or a film
+  // ---------- a component, live: the running product, framed to that one component (the frame follows it as it opens), and yours to use.
+  // Watch it plays its move from the layers, with Take it apart; Try it puts the real one back
+  let MODE = "watch", clipRAF = 0;
+  function stopLive() { cancelAnimationFrame(clipRAF); clipRAF = 0; ifr.classList.remove("is-live"); ifr.style.clipPath = "";
+    try { const d = ifr.contentDocument; if (d && d.querySelector(".mtile.is-open")) d.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); } catch {} } /* leave the product as you found it */
+  const modeUI = () => { const lv = MODE === "live", sw = $("modeSw"), on = !!(scene && scene.p && scene.p.live); ["apart", "pp", "scrub", "tnow"].forEach((i) => ($(i).hidden = lv)); $("liveK").hidden = !lv; sw.hidden = !on;
+    sw.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", b.dataset.m === MODE)); const b = sw.querySelector(".is-on"), pl = sw.querySelector(".pill"); if (on && b) requestAnimationFrame(() => { pl.style.width = b.offsetWidth + "px"; pl.style.transform = `translateX(${b.offsetLeft}px)`; }); };
+  function liveOn() { const L = scene.p.live; MODE = "live"; scene.spec.style.visibility = "hidden"; setPaused(true); t = -PRE; if (ex) setEx(0);
+    ifr.style.transition = "none"; ifr.style.opacity = 1; ifr.classList.add("is-live"); hideGrid(false);
+    try { if (L.hash && ifr.contentWindow.location.hash.slice(1) !== L.hash) ifr.contentWindow.location.hash = L.hash; } catch {}
+    cancelAnimationFrame(clipRAF); const tick = () => { try { const d = ifr.contentDocument, el = d && ((L.open && d.querySelector(L.open)) || d.querySelector(L.sel));
+      if (el) { const r = el.getBoundingClientRect(); ifr.style.clipPath = `inset(${r.top - 1}px ${1440 - r.right - 1}px ${900 - r.bottom - 1}px ${r.left - 1}px round 12px)`; } } catch {} clipRAF = requestAnimationFrame(tick); }; tick(); modeUI(); }
+  function watchOn() { stopLive(); MODE = "watch"; ifr.style.opacity = 0; scene.spec.style.visibility = ""; if (scene.id === "metric-tile") hideGrid(true); t = -0.5; setPaused(false); modeUI(); }
+  $("modeSw").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b || !scene || b.dataset.m === MODE) return; b.dataset.m === "live" ? liveOn() : watchOn(); });
 
   // ---------- a move: what North does, shown by its examples, each a film of the real product (see capture-films.js) played as a part:
   // the same bar to play and scrub, the same timing graph, Take it apart. The toggle under the caption picks one; nothing changes by itself
@@ -776,13 +810,23 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // the preview's own wells and grey canvas belong to the old viewer: here the component sits on the stage itself, captioned the way this page captions
     d.querySelectorAll("style").forEach((x) => x.textContent.startsWith("html body:has(.ds-blk)") && x.remove()); /* the old viewer's wells */
     st.textContent = "html,body{background:transparent!important}body{padding:0 0 8px!important}"
-      + "body .ds-blk{margin:0 0 40px!important}body .ds-blk:last-child{margin-bottom:0!important}body .ds-blk>.ds-cap{margin:0 0 14px!important;font:400 13px/20px 'Instrument Sans',sans-serif!important;color:#545454!important}body .ds-blk>.ds-cap b{font-weight:500!important;color:#093555!important}";
+      + "body .ds-blk{margin:0 0 40px!important}body .ds-blk:last-child{margin-bottom:0!important}body .ds-blk>.ds-cap{margin:0 0 14px!important;font:400 13px/20px 'Instrument Sans',sans-serif!important;color:#545454!important}";
     d.head.append(st); fitComp(); setTimeout(fitComp, 400); setTimeout(fitComp, 1200); });
   function showComp(c) { cwrap.scrollTop = 0; const src = `kit/components/${c.id}/preview.html`; if (!cfr.src.endsWith(src)) { cfr.style.height = "0px"; cfr.src = src; } else fitComp(); }
   addEventListener("resize", () => cur && cur.startsWith("c-") && fitComp());
   // ---------- the foundations, as pages of this system: every token from the design system's own files (tokens, motion.json, README)
   const fdoc = h("div", "fdoc", stage); fdoc.hidden = true;
-  const FDATA = (f) => { const T = KIT.tokens || {}; return f === "colour" ? T.color : f === "type" ? T.type : f === "space" ? { spacing: T.spacing, radius: T.radius, shadow: T.shadow } : f === "motion" ? KIT.motion : {}; };
+  const NEWC = { grow: "New information goes into the part that already carries that kind of thing. A new component only when nothing in the system can hold it.",
+    tags: { group: "Actions, Surfaces, Voice, Lists, Cards, Data, Charts or Chat", status: "In the product, Exploring (built to try something, outside the rules on purpose) or Off the rules today (it drifts; the fix is written down)",
+      usedOn: "the pages it appears on", move: "the motion it makes (Open, Read, Ask, Act, Move around), every timing from motion-spec.js", states: "each named by what changes, never by where it is",
+      rules: "the rules it keeps, and any it breaks on purpose with the reason", use: "its real props, and the file and line it lives on", live: "the route and selector of the running one, so its page shows the real thing" },
+    steps: ["Build it in the product (source/src). If it's still a question, build it on Sam's seat and tag it Exploring. Timings come from motion-spec.js, never a number in the code.",
+      "Write its README in design-system/project/components/<Name>/README.md: what it is, its states, how it behaves, the rules it keeps, its code.",
+      "Tag it in design-system/case/parts.src.json: kit, group, status, used, states, rules, use, and live (the route and the selector of the running one).",
+      "If it moves, give it its tracks, each from a motion token, so Watch it and Take it apart work.",
+      "Run tools/ds/refresh.sh, then node tools/review/lint.js, and publish the system with the prototype."],
+    room: "The system is a foundation, not a cage. Anything can go in as Exploring: it runs in the product, outside the rules, with one line on what it's trying. If it holds up it becomes In the product. If it breaks a rule on purpose and reads better for it, the break stays and is written down in drift.md under Kept on purpose (Company Health's purple, Customer Value's renewal colors). When the work proves a rule wrong, the rule changes." };
+  const FDATA = (f) => { if (f === "new") return NEWC; const T = KIT.tokens || {}; return f === "colour" ? T.color : f === "type" ? T.type : f === "space" ? { spacing: T.spacing, radius: T.radius, shadow: T.shadow } : f === "motion" ? KIT.motion : {}; };
   const mdHTML = (src) => { const out = []; let list = null, para = null;
     const inl = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
     src.split("\n").forEach((ln) => { const l = ln.trimEnd(); let m;
@@ -796,7 +840,13 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const TIM = (t) => (t.type === "spring" || t.visualDuration != null ? `spring ${t.visualDuration ?? t.duration}s · bounce ${t.bounce ?? 0}` : t.type === "easing" || t.ease ? `${t.duration}s · ${Array.isArray(t.ease) ? t.ease.join(", ") : t.ease}` : t.value != null ? String(t.value) : "");
   function showDoc(f) { fdoc.scrollTop = 0; const T = KIT.tokens || {}, row = (a, n, v, u, cls = "") => `<div class="tk ${cls}" data-v="${esc(v)}">${a}<b>${esc(n)}</b><code>${esc(v)}</code><span>${esc(u || "")}</span></div>`;
     let body = "", title = KDOC.find(([d]) => d === f)[1], sub = "";
-    if (f === "readme") { body = `<div class="md">${mdHTML(KIT.readme || "")}</div>`; sub = "How North looks, writes and moves, in one page."; }
+    if (f === "new") { sub = "How North grows: when something new is a component, what every component carries, and how it gets in without the rules boxing it out.";
+      const T2 = { group: "Group", status: "Status", usedOn: "Used on", move: "Its move", states: "States", rules: "Rules", use: "Use it", live: "Live" };
+      body = `<div class="md"><h5>Grow one before adding one</h5><p>${esc(NEWC.grow)}</p></div><h6>What every component carries</h6>`
+        + Object.entries(NEWC.tags).map(([k, v]) => `<div class="tk nt"><b>${T2[k]}</b><span>${esc(v)}</span></div>`).join("")
+        + `<h6>To add one</h6>` + NEWC.steps.map((x, i) => `<div class="tk nt"><b>${i + 1}</b><span>${esc(x).replace(/(source\/src|design-system\/[\w/<>.&;-]+|tools\/[\w/.-]+|motion-spec\.js|drift\.md)/g, "<code>$1</code>")}</span></div>`).join("")
+        + `<div class="md"><h5>Room to try things</h5><p>${esc(NEWC.room)}</p></div>`; }
+    if (f === "readme") { body = `<div class="md">${mdHTML((KIT.readme || "").split(/\n---\n/)[0])}</div>`; /* the part written for people; agents get the whole file */ sub = "How North looks, writes and moves, in one page."; }
     if (f === "colour") { sub = "Every color North uses and the one job it does. Click a row to copy its value.";
       body = (T.color?.tokens || []).map((x) => row(`<i class="sw" style="background:${esc(x.value.light)}"></i>`, x.name, x.value.light, x.usage, "copy")).join(""); }
     if (f === "type") { sub = `One family, ${esc((T.type?.families?.sans || "").split(",")[0].replace(/"/g, ""))}. Hierarchy comes from space and weight, not from more sizes.`;

@@ -75,7 +75,9 @@ MORE='''<style>.ds-clip{position:relative;max-height:var(--clip);overflow:hidden
 <script>document.addEventListener('click',function(e){var b=e.target.closest('.ds-more-b');if(!b)return;var c=document.querySelector('.ds-clip');var o=c.classList.toggle('is-open');b.textContent=o?'Show less':b.dataset.more;});</script>'''
 for n,m in merged.items():
   grp,sub,desc=DOC[n]
-  blocks=''.join(f'<div class="ds-blk{" is-phone" if s.get("phone") else ""}"><p class="ds-cap"><b>{H.escape(s["label"])}</b> · {H.escape(s.get("where") or m["where"])}</p>{s["html"]}</div>' for s in m['states'])
+  # a state's name, in one style, only when there's more than one state; never where it's used (hard rule, Dec 11)
+  many=len(m['states'])>1
+  blocks=''.join(f'<div class="ds-blk{" is-phone" if s.get("phone") else ""}">{f"""<p class="ds-cap">{H.escape(s["label"])}</p>""" if many else ""}{s["html"]}</div>' for s in m['states'])
   full=sum(s['h'] for s in m['states'])+len(m['states'])*56+60
   first=m['states'][0]['h']+56+40
   if full>CLIP+120:
@@ -90,7 +92,7 @@ for n,m in merged.items():
   os.makedirs(P+n,exist_ok=True); open(P+n+'/preview.html','w').write(out)
   states=', '.join(s['label'] for s in m['states'])
   phone_note=PHONE.get(n,'') if any(s.get('phone') for s in m['states']) else ''
-  open(P+n+'/README.md','w').write(f"# {n}\n\n{desc}\n\n- **Where:** {m['where']}.\n- **States shown:** {states}.\n"+(f"- **On the phone:** {phone_note}\n" if phone_note else "")+"- Captured from the prototype as it renders today, so it is the product's own markup and styles. Change it in the app and re-capture; never redraw it here.\n")
+  open(P+n+'/README.md','w').write(f"# {n}\n\n{desc}\n\n"+(f"- **On the phone:** {phone_note}\n" if phone_note else "")+"- Captured from the prototype as it renders today, so it is the product's own markup and styles. Change it in the app and re-capture; never redraw it here.\n")
   written+= [f'project/components/{n}/preview.html', f'project/components/{n}/README.md']
 json.dump(written,open(T+'written.json','w')); print(len(merged),'components', len(written),'files')
 

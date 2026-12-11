@@ -185,3 +185,4 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - Pace and target are salmon: the line, the dot and the label, all salmon (Seth, Dec 9, 2026).
 - A tooltip never covers the chart's own number and never repeats a value already printed beside the mark.
 - Paper lines cross a bar only at gridlines. Parts of a stacked bar meet with no line between them.
+- **A label is one style (hard rule, Dec 11).** A bold word with a lighter " · qualifier" beside it ("Rest · Sales") fails; so does a state name when there is only one state, or a "where it's used" tag beside a thing used everywhere. lint.js checks the first.

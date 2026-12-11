@@ -329,7 +329,36 @@
         "Open content is pinned to the tile's top-left corner and clipped by it, so it rides in with the corner.",
         "The name and number animate their own size. They are never swapped for a second copy."
       ],
-      "group": "Parts"
+      "kit": "MetricTile",
+      "status": "In the product",
+      "live": {
+        "hash": "dashboard",
+        "sel": ".top.is-lead:not(.is-goals) > .mtile[data-id=\"felix\"]",
+        "open": ".mtile.is-open"
+      },
+      "states": [
+        "At rest",
+        "Pointer on it: its small chart fills in",
+        "Open: it grows over its own grid into the tile's page"
+      ],
+      "rules": [
+        "what-a-screen-shows:7",
+        "type:0",
+        "every-chart-is-live-decks-included",
+        "what-a-screen-shows:0"
+      ],
+      "use": "<MetricTile m={metric} M={M} rect={rects[metric.id]} full={full}\n  open={openId === metric.id} onOpen={() => setOpenId(metric.id)} onClose={() => setOpenId(null)} />",
+      "props": {
+        "m": "the metric: id, label, value, pace, lenses",
+        "M": "motion tokens (useMotion)",
+        "rect": "where it sits in the grid",
+        "full": "the grid's box, which it opens over",
+        "open": "is it open",
+        "onOpen / onClose": "open and fold it back",
+        "enter / note": "a tile just added (\"Just added\")",
+        "onGrab / lifted": "drag to reorder"
+      },
+      "kitGroup": "Data"
     },
     {
       "id": "ask-bubble",
