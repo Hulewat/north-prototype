@@ -961,6 +961,131 @@
       ]
     }
   ],
+  "moves": [
+    {
+      "id": "open",
+      "name": "Open",
+      "says": "A thing grows out of where it sits. A tile, a meeting, a deck and the accounts behind a row all open the same way: from the spot you clicked, over the room around it, with the way back top left. Esc folds it back into its place.",
+      "examples": [
+        {
+          "id": "tile",
+          "name": "A tile",
+          "at": "dashboard"
+        },
+        {
+          "id": "meeting",
+          "name": "A meeting",
+          "at": "your-day"
+        },
+        {
+          "id": "deck",
+          "name": "A deck",
+          "at": "dept-sales"
+        },
+        {
+          "id": "accounts",
+          "name": "The accounts behind a row",
+          "at": "dashboard"
+        }
+      ],
+      "tokens": [
+        "open.expand",
+        "open.contentDelay",
+        "open.content",
+        "open.stagger",
+        "open.draw",
+        "open.collapse"
+      ],
+      "rules": [
+        "desktop-is-not-the-phone-the-other-way-round-too:1",
+        "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3",
+        "what-a-screen-shows:7"
+      ],
+      "parts": [
+        "metric-tile",
+        "chart-bars",
+        "chart-line",
+        "chart-pace",
+        "chart-segments"
+      ],
+      "timings": [
+        {
+          "key": "open.expand",
+          "label": "Card grows open",
+          "type": "easing",
+          "duration": 0.55,
+          "value": null,
+          "ease": [
+            0.32,
+            0.72,
+            0,
+            1
+          ],
+          "bounce": null
+        },
+        {
+          "key": "open.contentDelay",
+          "label": "Wait before details appear (s)",
+          "type": "number",
+          "duration": null,
+          "value": 0.08,
+          "ease": null,
+          "bounce": null
+        },
+        {
+          "key": "open.content",
+          "label": "Details settle in",
+          "type": "easing",
+          "duration": 0.3,
+          "value": null,
+          "ease": [
+            0.22,
+            1,
+            0.36,
+            1
+          ],
+          "bounce": null
+        },
+        {
+          "key": "open.stagger",
+          "label": "Stagger between detail rows (s)",
+          "type": "number",
+          "duration": null,
+          "value": 0.022,
+          "ease": null,
+          "bounce": null
+        },
+        {
+          "key": "open.draw",
+          "label": "Chart draw duration (1.3s, the pace the Components viewer plays; it keeps drawing after the card lands at 0.55)",
+          "type": "easing",
+          "duration": 1.3,
+          "value": null,
+          "ease": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "bounce": null
+        },
+        {
+          "key": "open.collapse",
+          "label": "Card closes back into place",
+          "type": "easing",
+          "duration": 0.4,
+          "value": null,
+          "ease": [
+            0.32,
+            0.72,
+            0,
+            1
+          ],
+          "bounce": null
+        }
+      ]
+    }
+  ],
   "rules": [
     {
       "short": "Anchors",

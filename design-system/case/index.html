@@ -35,9 +35,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .rail { padding: 18px 12px; border-right: 1px solid var(--line); overflow: auto; }
 .rail h6 { margin: 18px 10px 4px; font-size: 11px; letter-spacing: .02em; font-weight: 500; color: var(--mute); }
 .rail h6:first-child { margin-top: 0; }
-.ri { position: relative; display: block; width: 100%; padding: 4px 10px; margin-bottom: 0; border-radius: 6px; text-align: left; overflow: hidden; }
-.gh { position: absolute; border-radius: 6px; background: rgba(9,53,85,.05); pointer-events: none; }
-.ri b, .ri span { position: relative; display: block; font-size: 12.5px; line-height: 18px; }
+.ri { position: relative; display: flex; align-items: center; width: 100%; height: 28px; padding: 0 10px; margin-top: 2px; border-radius: 6px; text-align: left; overflow: hidden; } /* North's sidebar row (shell.html .nav-row) */
+.ri::before { content: ""; position: absolute; inset: 0; border-radius: 4px; background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 0 0 .5px rgba(9,53,85,.04); opacity: 0; transition: opacity .25s ease; } /* its .nav-active */
+.ri.is-on::before { opacity: 1; }
+.gh { position: absolute; border-radius: 6px; background: rgba(9,53,85,.07); pointer-events: none; }
+.ri .gh { position: absolute; display: block; } /* ".ri span" made it a zero-size inline span: the rail never had its hover */
+.ri b, .ri span { position: relative; display: block; font-size: 13px; line-height: 18px; }
 .ri b { font-weight: 500; color: var(--navy); }
 .ri span { color: var(--mute); }
 .ri.is-on b { color: var(--coral); }
@@ -150,6 +153,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 20px; margin-top: 8px; }
 .nums b { display: block; font-size: 24px; line-height: 30px; font-weight: 500; letter-spacing: -0.02em; color: var(--navy); }
 .nums span { font-size: 12px; line-height: 18px; color: var(--ink); }
+.tm { margin: 0; padding: 0; list-style: none; }
+.tm li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; font-size: 13px; line-height: 18px; color: var(--navy); font-weight: 500; }
+.tm li em { font: 500 11.5px var(--mono); font-style: normal; color: var(--mute); white-space: nowrap; }
+.tm.lk li { position: relative; margin: 0 -8px; padding: 4px 8px; border-radius: 6px; overflow: hidden; cursor: pointer; } .tm.lk li span { position: relative; } /* hover grows from the pointer, like every list */
+.ctl .exs { position: relative; left: auto; bottom: auto; }
 .hrow h5.src { margin: 0; padding: 0; border: 0; }
 .hrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .cc { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 8px; margin-right: -8px; border-radius: 6px; font-size: 12.5px; font-weight: 500; color: var(--navy); white-space: nowrap; }
@@ -465,6 +473,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // ---------- one file feeds both readers
   let DATA; try { DATA = await (await fetch("parts.json")).json(); } catch { DATA = { parts: [], files: {}, rules: [] }; }
   let CHM = {}; try { CHM = await (await fetch("img/charts.json")).json(); } catch {} // each chart's box and the geometry its draw needs, captured with its layers
+  const MOVE = Object.fromEntries((DATA.moves || []).map((m) => ["move-" + m.id, m]));
   const RULE = (DATA.rules || []).length ? { rules: { title: "Rules", all: DATA.rules } } : {};
   const PART = Object.fromEntries(DATA.parts.map((p) => [p.id, p]));
   DATA.parts.forEach((p) => p.tracks.forEach((x) => { x.fn = x.spring ? spring(...x.spring) : Array.isArray(x.ease) ? bez(...x.ease) : EASE[x.ease] || EASE.linear; if (x.spring) x.dur = +x.fn.dur.toFixed(2); }));
@@ -628,6 +637,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
   const rail = $("rail");
   h("h6", null, rail, "The product"); h("button", "ri", rail, "<b>Overview</b>").dataset.id = "overview";
+  if ((DATA.moves || []).length) { h("h6", null, rail, "Moves"); DATA.moves.forEach((m) => (h("button", "ri", rail, `<b>${m.name}</b>`).dataset.id = "move-" + m.id)); } /* what North does; every part is one of these */
   for (const g of ["Parts", "Charts"]) { const ps = DATA.parts.filter((p) => (p.group || "Parts") === g && p.id !== "dashboard"); /* the dashboard is the Overview: it builds itself there */ if (!ps.length) continue; h("h6", null, rail, g); ps.forEach((p) => (h("button", "ri", rail, `<b>${p.name}</b>`).dataset.id = p.id)); }
   if ((DATA.rules || []).length) { h("h6", null, rail, "Foundations"); h("button", "ri", rail, "<b>Rules</b>").dataset.id = "rules"; } rail.querySelectorAll(".ri").forEach(growHover);
   rail.addEventListener("click", (e) => { const b = e.target.closest(".ri"); if (b) location.hash = b.dataset.id; });
@@ -672,7 +682,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     scene.rig.style.transform = e ? `rotateX(${ISO.x * turn}deg) rotateZ(${ISO.z * turn}deg)` : "none";
     Object.values(scene.P).forEach((pl, i) => { pl.style.transform = e ? `translateZ(${(i - (n - 1) / 2) * scene.gap * ISO.gap * lift}px)` : "none"; pl.style.setProperty("--e", lift); });
     };
-  const coverCam = () => { const r = { x: 0, y: 0, w: 1440, h: 800 }, c = $("cap"), top = c && !c.hidden ? c.offsetTop + c.offsetHeight + 28 : 24, W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - 48) / r.w, (H - top - 24) / r.h, 0.9); return { s, x: (W - r.w * s) / 2, y: top }; };
+  const coverCam = () => { const r = { x: 0, y: 0, w: 1440, h: 800 }, c = $("cap"), top = c && !c.hidden ? c.offsetTop + c.offsetHeight + 20 : 24, W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - 48) / r.w, (H - top - 24) / r.h, 0.9); return { s, x: (W - r.w * s) / 2, y: top }; };
   const restCam = () => (cur === "overview" ? coverCam() : fit(restRect()));
   const restRect = () => (scene.id === "dashboard" ? { x: 0, y: 0, w: 1440, h: 800 } : { x: scene.at.x - 8, y: scene.at.y - 8, w: scene.box.w + 16, h: scene.box.h + 16 });
   function apartRect() { // where the lifted stack lands, in world units: lift it for a moment and measure
@@ -746,7 +756,21 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   function drawSide() {
     const p = PART[cur] || (cur === "overview" && AUD !== "agents" ? PART.dashboard : null), rl = RULE[cur], cap = $("cap");
     $("app").classList.toggle("wide", !!rl && AUD !== "agents");
-    cap.hidden = !p || AUD === "agents"; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule + (cur === "overview" ? " When it lands, point at any part to open it." : ""); placeCap(); }
+    cap.style.top = cur === "overview" ? "24px" : ""; cap.hidden = !p || AUD === "agents"; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule + (cur === "overview" ? " When it lands, point at any part to open it." : ""); placeCap(); }
+    const mv = MOVE[cur]; if (mv) { cap.hidden = false; cap.querySelector("h1").textContent = mv.name; cap.querySelector("p").textContent = mv.says;
+      const NAME = { "open.expand": "Grows open", "open.contentDelay": "Details wait", "open.content": "Details settle in", "open.stagger": "Rows, one after another", "open.draw": "The chart draws", "open.collapse": "Folds back" };
+      const EZ = (e) => !e ? "" : e.join() === "0.32,0.72,0,1" ? "glide" : e.join() === "0.22,1,0.36,1" ? "settle" : e.join() === "0,0,1,1" ? "linear" : `curve ${e.join(", ")}`;
+      const rules = mv.rules.map((k) => RL.find((x) => x.key === k)).filter(Boolean), parts = mv.parts.map((k) => PART[k]).filter(Boolean);
+      side.innerHTML = AUD === "agents"
+        ? `<div class="hrow"><h2>${esc(mv.name)}</h2>${CC}</div><p class="rule">${esc(mv.says)}</p><h5>parts.json · moves</h5><pre class="spec-out">${jsonView({ move: mv.id, says: mv.says, examples: mv.examples.map((x) => x.name), timings: mv.timings.map((t) => ({ token: t.key, s: t.duration ?? t.value, ease: t.ease })), rules: mv.rules, parts: mv.parts, source: "source/src/motion-spec.js" })}</pre>`
+        : `<h5>Timing</h5><ol class="tm">${mv.timings.map((t) => `<li><span>${NAME[t.key] || esc(t.label)}</span><em>${t.duration ?? t.value}s${t.ease ? " · " + EZ(t.ease) : ""}</em></li>`).join("")}</ol>
+           <h5>Rules it keeps</h5><ol class="tm lk">${rules.map((x) => `<li data-r="${x.key}"><span>${esc(x.title)}</span></li>`).join("")}</ol>
+           <h5>Parts that open this way</h5><ol class="tm lk">${parts.map((x) => `<li data-p="${x.id}"><span>${esc(x.name)}</span></li>`).join("")}</ol>`;
+      side.querySelectorAll("[data-r], [data-p]").forEach(growHover);
+      side.querySelectorAll("[data-r]").forEach((e) => (e.onclick = () => { rSel = e.dataset.r; rNo = false; location.hash = "rules"; }));
+      side.querySelectorAll("[data-p]").forEach((e) => (e.onclick = () => (location.hash = e.dataset.p)));
+      const cpm = $("cp"); if (cpm) cpm.onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ move: mv.id, says: mv.says, timings: mv.timings, rules: mv.rules, parts: mv.parts }, null, 2)); copied(); } catch { copied("Select and copy"); } };
+      codeCopy(); G = null; return; }
     if (rl) { const r = RL.find((x) => x.key === rSel) || {}; side.innerHTML = AUD === "agents"
         ? `<div class="hrow"><h5 class="src">From DESIGN-RULES.md · ${esc(r.section || "")}</h5>${CC}</div><pre class="spec-out">${jsonView({ rule: r.title, section: r.section, says: r.text, source: "DESIGN-RULES.md" })}</pre>`
         : `<h2>Rules</h2><p class="rule">From DESIGN-RULES.md, where every call is written down. Each part also lists the rules it keeps.</p>`;
@@ -773,14 +797,15 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
   // ---------- going between parts: the camera moves; the part stands in for its own place
   function go(id) {
-    if (id === "dashboard" || (!PART[id] && !RULE[id] && id !== "overview")) id = "overview";
+    if (id === "dashboard" || (!PART[id] && !RULE[id] && !MOVE[id] && id !== "overview")) id = "overview";
     if (id === cur) return; cur = id;
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
-    stopLive(); ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; k = 1; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview" || !!RULE[id]; /* the rules carry their own list; Overview is in the rail */ $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
+    stopLive(); stopMove(); ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; k = 1; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview" || !!RULE[id]; /* the rules carry their own list; Overview is in the rail */ $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = 0; /* the overview draws its own layers while North loads behind them */
     ruleDoc.hidden = !RULE[id];
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
     else if (id === "overview") { spots.textContent = ""; scene = mountPart("dashboard"); scene.once = true; ctl.hidden = false; ifr.style.opacity = 0; setCam(coverCam()); t = -PRE; }
+    else if (MOVE[id]) moveView(id);
     else if (PART[id] && LIVE[id]) liveOnly(id);
     else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false;
       if (scene.live && id !== "dashboard") { ifr.style.opacity = 1; scene.spec.style.visibility = "hidden"; glideCam(fit(restRect()));
@@ -802,7 +827,32 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         ifr.style.transition = "opacity .5s"; ifr.style.opacity = 1; $("wait").style.opacity = 0; placeCapAt(F);
         let up = false; const tick = () => { if (paused) return; up = !up; L.on(e, d, up); }; setTimeout(tick, 500); me.iv = setInterval(tick, L.every * 1000); }, 2400); }, 4500);
     ifr.src = "north.html?live=" + Date.now(); }
-  const placeCapAt = (r) => { const c = $("cap"), f = fit(r, 64, 1); c.style.left = Math.max(24, f.x + r.x * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, r.w * f.s)) + "px"; };
+  const placeCapAt = (r, f0) => { const c = $("cap"), f = f0 || fit(r, 64, 1); c.style.left = Math.max(24, f.x + r.x * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, r.w * f.s)) + "px"; };
+  // ---------- a move: North itself, doing it. The real prototype runs each example of the move in turn (a tile, a meeting, a deck, the
+  // accounts behind a row), from its own page: open, hold, Esc. The toggle under it picks one; pause holds where it is
+  let MV = null;
+  const W8 = (ms, me) => new Promise((ok) => { const t0 = now(); const tick = () => { if (MV !== me) return ok(false); if (paused) { setTimeout(tick, 120); return; } if ((now() - t0) * 1000 >= ms) return ok(true); setTimeout(tick, 60); }; tick(); });
+  const ACT = { // each example's open, driven through the product's own handlers
+    press: (w, el) => { if (!el) return; const r = el.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: r.x + Math.min(30, r.width / 2), clientY: r.y + Math.min(18, r.height / 2), pointerType: "mouse", button: 0 };
+      el.dispatchEvent(new w.PointerEvent("pointerdown", o)); el.dispatchEvent(new w.MouseEvent("mousedown", o)); el.dispatchEvent(new w.PointerEvent("pointerup", o)); el.dispatchEvent(new w.MouseEvent("mouseup", o)); el.dispatchEvent(new w.MouseEvent("click", o)); },
+    text: (d, t, f) => [...d.querySelectorAll("body *")].filter((e) => e.children.length === 0 && e.textContent.trim() === t && e.getBoundingClientRect().width > 0 && (!f || f(e)))[0],
+    tile: (w, d) => ACT.press(w, d.querySelector('.mtile[data-id="felix"]')),
+    meeting: (w, d) => ACT.press(w, ACT.text(d, "Marketing weekly", (e) => e.getBoundingClientRect().y > 450)),
+    deck: (w, d) => { const e = [...d.querySelectorAll("body *")].find((x) => x.children.length === 0 && x.textContent.trim().startsWith("Fello demo deck")); ACT.press(w, e && (e.closest("button, a, [role=button]") || e)); },
+    accounts: async (w, d, me) => { ACT.tile(w, d); if (!(await W8(1700, me))) return; let e = ACT.text(d, "Removed teams"); while (e && e.getBoundingClientRect().width < 380) e = e.parentElement; ACT.press(w, e); },
+    esc: (w, d) => { d.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); w.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" })); } };
+  const fullCam = () => { const c = $("cap"), top = c && !c.hidden ? c.offsetTop + c.offsetHeight + 28 : 24, W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - 48) / 1440, (H - top - 24) / 900, 0.9); return { s, x: (W - 1440 * s) / 2, y: top }; };
+  function stopMove() { if (!MV) return; const w = ifr.contentWindow, d = doc(); MV = null; $("exs") && $("exs").remove(); ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = false)); try { ACT.esc(w, d); ACT.esc(w, d); w.location.hash = "#dashboard"; } catch {} }
+  function moveView(id) { const M = MOVE[id], me = (MV = { i: 0 }); spots.textContent = ""; ctl.hidden = false; ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = true));
+    const exs = h("div", "rl-sw exs", ctl); exs.id = "exs"; exs.innerHTML = `<i class="pill"></i>` + M.examples.map((x, i) => `<button data-i="${i}">${esc(x.name)}</button>`).join("");
+    const pill = exs.querySelector(".pill"), mark = (i, inst) => { exs.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === i)); const b = exs.querySelector(`[data-i="${i}"]`); if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
+    exs.querySelectorAll("button").forEach((b) => (b.onclick = () => { me.jump = +b.dataset.i; }));
+    ifr.style.clipPath = ""; ifr.style.transition = "opacity .4s"; ifr.style.opacity = 1;
+    (async () => { await W8(60, me); mark(0, true); setCam(fullCam()); placeCapAt({ x: 0, y: 0, w: 1440, h: 900 }, fullCam());
+      while (MV === me) { if (me.jump != null) { me.i = me.jump; me.jump = null; } const x = M.examples[me.i], w = ifr.contentWindow, d = doc(); if (!loaded || !d) { if (!(await W8(400, me))) return; continue; }
+        mark(me.i); ACT.esc(w, d); ACT.esc(w, d); w.location.hash = "#" + x.at; if (!(await W8(1300, me))) return;
+        await ACT[x.id](w, doc(), me); for (let k = 0; k < 36 && me.jump == null; k++) if (!(await W8(100, me))) return; // hold it open 3.6s
+        ACT.esc(w, doc()); ACT.esc(w, doc()); if (me.jump == null) { if (!(await W8(1000, me))) return; me.i = (me.i + 1) % M.examples.length; } } })(); }
   addEventListener("hashchange", () => go(location.hash.slice(1)));
 
   // ---------- Rules: a list down the side the way North lists meetings (groups in small caps, rows that select in place), and

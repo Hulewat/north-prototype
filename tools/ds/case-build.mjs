@@ -29,6 +29,8 @@ for (const p of src.parts) for (const tr of p.tracks) {
   if (tr.scaleFrom) tr.prop = tr.prop.replace(/scale [\d.]+/, `scale ${val(tr.scaleFrom)}`);
   tr.at = r4(at); tr.dur = r4(dur); tr.ease = tr.ease ?? t.ease; delete tr.start;
 }
+// the moves: what North does (open, ask, act, read, move around); each names its timings by token and they're resolved here
+for (const mv of src.moves || []) mv.timings = mv.tokens.map((k) => { const t = TOK[k]; if (!t) { problems.push(`move ${mv.id}: unknown token ${k}`); return null; } return { key: k, label: t.label, type: t.type, duration: t.duration ?? t.visualDuration ?? null, value: t.value ?? null, ease: t.ease ?? null, bounce: t.bounce ?? null }; }).filter(Boolean);
 // DESIGN-RULES.md, section by section; the ones about how we work (not what the product does) stay out
 const SHORT = { "Additions to the house style": "House style", "Say the verb, North brings the rest": "Say the verb", "Desktop is not the phone, the other way round too": "Desktop and phone",
   "Every chart is live, decks included": "Live charts", "A list beside a chart says how it relates, and adds up": "Lists beside charts", "Team pages: same bones, each team's own heart": "Team pages" }; // the rail's names
@@ -42,4 +44,4 @@ src.rules = md.map((sec) => { const [head, ...rest] = sec.split("\n"), title = h
 src.generated = "Built by tools/ds/case-build.mjs from parts.src.json, design-system/project/motion.json and DESIGN-RULES.md. Edit those, not this.";
 fs.writeFileSync(path.join(CASE, "parts.json"), JSON.stringify(src, null, 2) + "\n");
 if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
-console.log(`parts.json: ${src.parts.length} parts, ${src.parts.reduce((a, p) => a + p.tracks.length, 0)} tracks, ${src.rules.length} rule sections`);
+console.log(`parts.json: ${(src.moves || []).length} moves, ${src.parts.length} parts, ${src.parts.reduce((a, p) => a + p.tracks.length, 0)} tracks, ${src.rules.length} rule sections`);

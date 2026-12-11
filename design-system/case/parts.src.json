@@ -904,5 +904,54 @@
         "The ticks land after the bars, so the bar is read first and the target second."
       ]
     }
+  ],
+  "moves": [
+    {
+      "id": "open",
+      "name": "Open",
+      "says": "A thing grows out of where it sits. A tile, a meeting, a deck and the accounts behind a row all open the same way: from the spot you clicked, over the room around it, with the way back top left. Esc folds it back into its place.",
+      "examples": [
+        {
+          "id": "tile",
+          "name": "A tile",
+          "at": "dashboard"
+        },
+        {
+          "id": "meeting",
+          "name": "A meeting",
+          "at": "your-day"
+        },
+        {
+          "id": "deck",
+          "name": "A deck",
+          "at": "dept-sales"
+        },
+        {
+          "id": "accounts",
+          "name": "The accounts behind a row",
+          "at": "dashboard"
+        }
+      ],
+      "tokens": [
+        "open.expand",
+        "open.contentDelay",
+        "open.content",
+        "open.stagger",
+        "open.draw",
+        "open.collapse"
+      ],
+      "rules": [
+        "desktop-is-not-the-phone-the-other-way-round-too:1",
+        "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3",
+        "what-a-screen-shows:7"
+      ],
+      "parts": [
+        "metric-tile",
+        "chart-bars",
+        "chart-line",
+        "chart-pace",
+        "chart-segments"
+      ]
+    }
   ]
 }
