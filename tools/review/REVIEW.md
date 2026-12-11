@@ -186,3 +186,8 @@ Add it here as a question, in his words, under the group it belongs to. A correc
 - A tooltip never covers the chart's own number and never repeats a value already printed beside the mark.
 - Paper lines cross a bar only at gridlines. Parts of a stacked bar meet with no line between them.
 - **A label is one style (hard rule, Dec 11).** A bold word with a lighter " · qualifier" beside it ("Rest · Sales") fails; so does a state name when there is only one state, or a "where it's used" tag beside a thing used everywhere. lint.js checks the first.
+
+### A showcase is one idea a box (Seth, Dec 11)
+- A bento or overview gives each tile one idea and lets the visual carry it: no captions, no descriptions, no lines of copy over the art. Room around each thing beats one more thing.
+- Show a slice, not the whole (six heatmap squares, not the heatmap). Things that rhyme sit together (the colors beside the heatmap).
+- Use the current crew (the cover's seven), never the old white-coat agents.
