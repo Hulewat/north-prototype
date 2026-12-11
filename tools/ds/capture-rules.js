@@ -37,7 +37,7 @@ const ask = (q) => async (p) => { const bb = await p.locator(".ask-slot .ask-fie
 const felix = async (p) => { const bb = await p.locator('.mtile[data-id="felix"]').boundingBox(); await p.mouse.click(bb.x + 30, bb.y + 20); await p.waitForTimeout(1600); await p.mouse.move(5, 895); await p.waitForTimeout(300); };
 const salesSend = async (p) => { await p.evaluate(() => { const b = [...document.querySelectorAll("button")].find((x) => x.textContent.trim() === "Tell the team what changed"); b.scrollIntoView({ block: "center" }); b.click(); }); await p.waitForTimeout(1400); };
 const SIDE = `["Sep → Oct", "Added Felix", "Added teams", "Removed teams"].map((t) => K.row(t, 380))`; // the four rows beside Felix's chart
-const SEND = `K.up(K.leaf("Not now"), (e) => e.getBoundingClientRect().height > 150)`; // the preview card that goes to Sam and Caleb
+const SEND = `((c) => { c.querySelectorAll("textarea").forEach((t) => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; }); return c; })(K.up(K.leaf("Not now"), (e) => e.getBoundingClientRect().height > 150))`; // the preview card that goes to Sam and Caleb, its message shown whole (the field scrolls in the product; a picture can't)
 const CARD = `K.$(".nmc-calls")`; // the phone's top card
 const TILES = `K.$$(".top.is-lead:not(.is-goals) .mtile")`;
 const WORK1 = `K.row("Finishing Brightwater’s customer story", 900)`;
@@ -61,8 +61,10 @@ const RULES = [
   { k: "what-a-screen-shows:1", at: "your-day", phone: true, show: CARD, marks: `[${mk(`K.leaf("Outbound is at 23% of pace since Sam moved to inbound")`)}]`,
     no: `const s = K.leaf("About +$680K by Dec 31 if he moves back"); s.innerHTML = "Sam · Sales · Outbound<br>23% of pace · 151 of 446 demos<br>Since Oct 2 · Inbound · Caleb"; K.style(K.leaf("Make the call"), "display:none")` },
   { k: "what-a-screen-shows:2", pair: ["desk-meet", "phone-meet"] },
-  { k: "what-a-screen-shows:3", at: "work", show: `[K.pre("In Progress"), ...["Finishing Brightwater’s customer story", "Writing the Monday sync doc", "Drafting the board deck"].map((t) => K.row(t, 900))]`, marks: `[${mk(`K.pre("In Progress")`, 5, 3)}]`,
-    no: `["Finishing Brightwater’s customer story", "Writing the Monday sync doc", "Drafting the board deck"].forEach((t) => { const e = K.leaf(t); if (e) e.insertAdjacentHTML("beforeend", '<span style="margin-left:8px;font-size:12px;color:#7f7f7f">· In progress</span>'); });` },
+  // a status every row shares goes in the heading with the count (Customer Value's renewals at risk); not this: each row says it again
+  { k: "what-a-screen-shows:3", at: "dept-customer-value", go: async (p) => { await p.evaluate(() => { const h = [...document.querySelectorAll("h2")].find((x) => x.textContent.startsWith("Renewals at risk")); h.scrollIntoView({ block: "center" }); }); await p.waitForTimeout(1200); await p.mouse.move(5, 895); },
+    show: `K.up(K.pre("Renewals at risk"), (e) => e.tagName === "SECTION")`, marks: `[${mk(`K.pre("Renewals at risk")`, 5, 3)}]`,
+    no: `K.up(K.pre("Renewals at risk"), (e) => e.tagName === "SECTION").querySelectorAll(".tm-rows .tm-hr").forEach((r) => r.insertAdjacentHTML("beforeend", '<em class="is-hot">At risk</em>'))` },
   { k: "what-a-screen-shows:4", at: "your-day", show: `K.$(".nd-stg")`,
     no: `const r = K.$$(".nd-stg .nd-row"); K.style(r[0] && r[0].querySelector("b"), "font-size:17px;font-weight:700"); K.style(r[1] && r[1].querySelector("b"), "font-size:12px;color:#8a8f96;font-weight:400"); K.style(r[2] && r[2].querySelector("b"), "font-size:15px;color:#ff725c")` },
   { k: "what-a-screen-shows:5", at: "work", show: WORK1, marks: `[${mk(`K.leaf("Finishing Brightwater’s customer story").closest(".wk-rn") || K.leaf("Finishing Brightwater’s customer story")`, 5, 3)}]`,

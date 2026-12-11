@@ -1058,6 +1058,292 @@
         "They open over the side panel, never as a new page.",
         "Esc goes back before it closes the chart."
       ]
+    },
+    {
+      "id": "film-flag",
+      "name": "A month, under the pointer",
+      "group": "Films",
+      "film": "flag",
+      "rule": "Point at a month and the flag comes to it: the month, its value and what moved it. The other months step back.",
+      "used": "Every chart North draws: the Dashboard, open tiles, decks, chats",
+      "trigger": "Hover a month.",
+      "close": "Leave and the flag holds a beat (hover.grace), then goes.",
+      "code": [
+        {
+          "file": "source/src/App.jsx",
+          "line": 605,
+          "name": "ArrChart tip"
+        }
+      ],
+      "box": {
+        "w": 1066,
+        "h": 450
+      },
+      "layers": [
+        {
+          "id": "chart",
+          "name": "The chart"
+        },
+        {
+          "id": "flag",
+          "name": "The flag",
+          "enters": true
+        },
+        {
+          "id": "pointer",
+          "name": "The pointer"
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "flag",
+          "name": "The flag comes to the month",
+          "prop": "scale, opacity",
+          "spring": "tip",
+          "token": "tip"
+        }
+      ],
+      "invariants": [
+        "It answers wherever the chart is the thing you're reading.",
+        "Clicking asks North about that month."
+      ]
+    },
+    {
+      "id": "film-line",
+      "name": "Bars to a line",
+      "group": "Films",
+      "film": "line",
+      "rule": "The same months said another way: each bar folds into its point on the line, in place, on one spring.",
+      "used": "ARR movement, on the Dashboard and its own page",
+      "trigger": "Bars / Line, top right of the card.",
+      "close": "Bars brings them back the same way.",
+      "code": [
+        {
+          "file": "source/src/App.jsx",
+          "line": 468,
+          "name": "ArrChart morph"
+        }
+      ],
+      "box": {
+        "w": 1066,
+        "h": 450
+      },
+      "layers": [
+        {
+          "id": "card",
+          "name": "The card"
+        },
+        {
+          "id": "chart",
+          "name": "The marks"
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "chart",
+          "name": "Bars fold into the line",
+          "prop": "each bar → its point",
+          "spring": "chart.morph",
+          "token": "chart.morph"
+        },
+        {
+          "layer": "card",
+          "name": "The toggle's pill slides",
+          "prop": "x",
+          "spring": "select.pill",
+          "token": "select.pill"
+        }
+      ],
+      "invariants": [
+        "Nothing leaves the card; the months keep their places.",
+        "The toggle is the product's own, with its sliding pill."
+      ]
+    },
+    {
+      "id": "film-pace",
+      "name": "Monthly to Pace",
+      "group": "Films",
+      "film": "pace",
+      "rule": "Switching the lens swaps the chart in place: the old one steps up and out, the new one settles in and draws.",
+      "used": "Every open tile with more than one lens",
+      "trigger": "Monthly / Pace, above the chart.",
+      "close": "Monthly swaps it back the same way.",
+      "code": [
+        {
+          "file": "source/src/App.jsx",
+          "line": 953,
+          "name": "mo-lens"
+        }
+      ],
+      "box": {
+        "w": 1066,
+        "h": 450
+      },
+      "layers": [
+        {
+          "id": "tile",
+          "name": "The open tile"
+        },
+        {
+          "id": "chart",
+          "name": "The chart"
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "chart",
+          "name": "The lens swaps",
+          "prop": "y 8 → 0, blur 4 → 0, opacity",
+          "spring": "open.lens",
+          "token": "open.lens"
+        }
+      ],
+      "invariants": [
+        "The side panel stays put; only the chart changes.",
+        "The new chart draws on the same timing as every chart."
+      ]
+    },
+    {
+      "id": "film-ask",
+      "name": "Press K on a tile",
+      "group": "Films",
+      "film": "ask",
+      "rule": "With the pointer on a thing, K opens the bubble right there, already about it: its name and value ride in the bubble.",
+      "used": "Anything on a page: tiles, charts, rows, people",
+      "trigger": "Press K, or click Ask on a chart's flag.",
+      "close": "Esc, or click away, and it folds back.",
+      "code": [
+        {
+          "file": "source/src/chat.jsx",
+          "line": 3741,
+          "name": "chat-shell is-bub"
+        }
+      ],
+      "box": {
+        "w": 1066,
+        "h": 450
+      },
+      "layers": [
+        {
+          "id": "tiles",
+          "name": "The tiles"
+        },
+        {
+          "id": "bubble",
+          "name": "The bubble",
+          "enters": true
+        },
+        {
+          "id": "pointer",
+          "name": "The pointer"
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "bubble",
+          "name": "The bubble opens at the pointer",
+          "prop": "its corner at the pointer",
+          "token": "chat.open"
+        }
+      ],
+      "invariants": [
+        "It opens where the pointer is, never in a corner.",
+        "The thing it's about is lit while it's open."
+      ]
+    },
+    {
+      "id": "film-book",
+      "name": "Book it",
+      "group": "Films",
+      "film": "book",
+      "rule": "One sentence, and North drafted the meeting: when, who and why, each tappable. Book it, and the work shows on the button until it lands.",
+      "used": "Every meeting, message or share North drafts",
+      "trigger": "Ask for it; then Book it, or Enter.",
+      "close": "Done, it says so in place, with the way to see it.",
+      "code": [
+        {
+          "file": "source/src/asks.jsx",
+          "line": 140,
+          "name": "MeetingCard"
+        }
+      ],
+      "box": {
+        "w": 1066,
+        "h": 450
+      },
+      "layers": [
+        {
+          "id": "card",
+          "name": "The meeting North drafted"
+        },
+        {
+          "id": "go",
+          "name": "Book it, then the work"
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "go",
+          "name": "Book it becomes the work",
+          "prop": "label → the step, lit letter by letter",
+          "at": 0,
+          "dur": 1.9,
+          "ease": "linear",
+          "literal": "asks.jsx MeetingCard: LetterLight pass 1.9s"
+        }
+      ],
+      "invariants": [
+        "Nothing reaches Sam before Book it.",
+        "The work shows where it lands, never in a toast that vanishes."
+      ]
+    },
+    {
+      "id": "film-nav",
+      "name": "The sidebar",
+      "group": "Films",
+      "film": "nav",
+      "rule": "A row's highlight starts as a sliver under the pointer and grows to fill the row.",
+      "used": "The sidebar, menus and every list",
+      "trigger": "Point at a row.",
+      "close": "Leave it and the highlight fades in 0.25s.",
+      "code": [
+        {
+          "file": "source/src/App.jsx",
+          "line": 230,
+          "name": "nav-hover"
+        }
+      ],
+      "box": {
+        "w": 1066,
+        "h": 450
+      },
+      "layers": [
+        {
+          "id": "rows",
+          "name": "The sidebar"
+        },
+        {
+          "id": "hover",
+          "name": "The hover",
+          "enters": true
+        },
+        {
+          "id": "pointer",
+          "name": "The pointer"
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "hover",
+          "name": "The highlight grows from the pointer",
+          "prop": "an 18px sliver → the row",
+          "token": "hover.glide"
+        }
+      ],
+      "invariants": [
+        "It grows from where the pointer is, never from the left edge.",
+        "Every list in North hovers this way."
+      ]
     }
   ],
   "moves": [
@@ -1091,9 +1377,8 @@
         "open.collapse"
       ],
       "rules": [
-        "desktop-is-not-the-phone-the-other-way-round-too:1",
-        "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3",
-        "what-a-screen-shows:7"
+        "what-a-screen-shows:7",
+        "what-a-screen-shows:0"
       ],
       "parts": [
         "metric-tile",
@@ -1101,6 +1386,110 @@
         "chart-line",
         "chart-pace",
         "chart-segments"
+      ]
+    },
+    {
+      "id": "read",
+      "name": "Read",
+      "says": "A chart answers the pointer, and changes how it says a thing without leaving the page: the flag comes to the month you point at, bars fold into a line, a lens swaps in place.",
+      "examples": [
+        {
+          "id": "flag",
+          "name": "A month, under the pointer",
+          "part": "film-flag"
+        },
+        {
+          "id": "line",
+          "name": "Bars to a line",
+          "part": "film-line"
+        },
+        {
+          "id": "pace",
+          "name": "Monthly to Pace",
+          "part": "film-pace"
+        }
+      ],
+      "tokens": [
+        "tip",
+        "hover.grace",
+        "chart.morph",
+        "select.pill",
+        "open.lens"
+      ],
+      "rules": [
+        "every-chart-is-live-decks-included",
+        "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1"
+      ],
+      "parts": [
+        "chart-bars",
+        "chart-line",
+        "chart-pace",
+        "chart-segments"
+      ]
+    },
+    {
+      "id": "ask",
+      "name": "Ask",
+      "says": "Point at anything and press K: the bubble opens where you are, already about the thing under the pointer. Nothing to copy, nothing to describe.",
+      "examples": [
+        {
+          "id": "k",
+          "name": "Press K on a tile",
+          "part": "film-ask"
+        }
+      ],
+      "tokens": [
+        "chat.open"
+      ],
+      "rules": [
+        "every-chart-is-live-decks-included"
+      ],
+      "parts": [
+        "ask-bubble"
+      ]
+    },
+    {
+      "id": "act",
+      "name": "Act",
+      "says": "Say the verb and North drafts the rest. What reaches other people shows a preview first; Book it, and the work shows where it lands.",
+      "examples": [
+        {
+          "id": "book",
+          "name": "Book it",
+          "part": "film-book"
+        }
+      ],
+      "tokens": [],
+      "rules": [
+        "say-the-verb-north-brings-the-rest:2",
+        "what-a-screen-shows:7"
+      ],
+      "parts": []
+    },
+    {
+      "id": "move",
+      "name": "Move around",
+      "says": "What you move through answers where the pointer is: a row's highlight grows from the cursor, the chat's edge pushes out into its topics. Nothing jumps in from elsewhere.",
+      "examples": [
+        {
+          "id": "nav",
+          "name": "The sidebar",
+          "part": "film-nav"
+        },
+        {
+          "id": "topics",
+          "name": "Topics",
+          "part": "topics"
+        }
+      ],
+      "tokens": [
+        "hover.glide"
+      ],
+      "rules": [
+        "what-a-screen-shows:0"
+      ],
+      "parts": [
+        "topics"
       ]
     }
   ]

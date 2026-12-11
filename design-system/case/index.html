@@ -223,7 +223,7 @@ pre.spec-out .s { color: var(--teal); }
 }
 @media (prefers-reduced-motion: reduce) { .plane, .aud button::after { transition: none; } }
 /* Rules: the list, the way North lists meetings */
-.rdoc { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: 236px minmax(0, 1fr); background: transparent; }
+.rdoc { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: 248px minmax(0, 1fr); background: transparent; }
 .rdoc[hidden] { display: none; }
 .rl-list { overflow: auto; padding: 24px 12px 32px 16px; border-right: 1px solid var(--line); }
 .rl-list h4 { margin: 14px 0 2px 10px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9aa3ab; }
@@ -244,191 +244,41 @@ pre.spec-out .s { color: var(--teal); }
 .rl-pic img { display: block; width: 100%; height: 100%; transition: opacity .45s var(--glide); }
 .rl-pic img.x { position: absolute; inset: 0; opacity: 0; }
 .rl-fig.is-no img.x { opacity: 1; } .rl-fig.is-no .rl-yes:not(.rl-pair) img.y { opacity: 0; }
-/* what the rule is about stays at full strength; everything else steps back under a paper veil */
-.rl-dim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: dimIn .6s .2s var(--glide) both; }
-.rl-dim path { fill: rgba(251,249,246,.68); }
-.rl-mk.line { position: absolute; pointer-events: none; background: var(--navy); animation: dimIn .6s .2s var(--glide) both; }
-@keyframes dimIn { from { opacity: 0; } }
 .rl-in h3 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--navy); text-wrap: balance; }
 .rl-in > p { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
 .rl-in > p code { font: 12px var(--mono); color: var(--navy); }
 /* North's own small toggle (.seg-sm): a navy-tint track, the paper pill slides under the choice */
 .rl-sw { position: absolute; left: 24px; bottom: 20px; display: inline-flex; align-items: center; height: 28px; gap: 4px; padding: 0 2.5px; border-radius: 6px; background: rgba(9,53,85,.1); }
+.rl-sw[hidden] { display: none; }
 .rl-sw button { position: relative; z-index: 1; height: 23px; padding: 0 10px; border-radius: 4px; font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; transition: color .25s; }
 .rl-sw button.is-on { color: var(--navy); }
 .rl-sw .pill { position: absolute; top: 2.5px; left: 0; height: 23px; border-radius: 4px; background: var(--paper); transition: transform .38s cubic-bezier(.34,1.32,.64,1), width .38s cubic-bezier(.34,1.32,.64,1); }
-.art { position: relative; display: grid; place-items: center; width: 100%; max-width: 480px; min-height: 0; font-size: 13px; color: var(--navy); }
-.art *, .art *::before, .art *::after { transition: opacity .45s var(--glide), transform .55s var(--glide), max-width .55s var(--glide), max-height .55s var(--glide), width .55s var(--glide), height .55s var(--glide), font-size .45s var(--glide), color .35s, background-color .35s, box-shadow .45s var(--glide), letter-spacing .45s, padding .55s var(--glide), margin .55s var(--glide), left .55s var(--glide), top .55s var(--glide); }
-.art .x { opacity: 0; }
-.art.is-no .x { opacity: 1; }
-.art.is-no .y { opacity: 0; }
-.k-tile { display: flex; flex-direction: column; gap: 2px; width: 240px; padding: 16px 17.5px; border-radius: 8.75px; background: var(--paper); box-shadow: inset 0 0 0 .5px var(--edge); }
-.k-tile.wide { width: 340px; }
-.t14 { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
-.t13 { font-size: 13px; line-height: 19px; color: var(--ink); }
-.t13m { font-size: 13px; line-height: 19px; font-weight: 500; color: var(--ink); }
-.tv { margin: 8px 0 6px; font-size: 30px; line-height: 34px; color: var(--navy); letter-spacing: -0.02em; }
-.k-btn { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 4px; background: var(--navy); color: #fff; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
-.k-btn.ko { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
-.tm { font-size: 13px; font-weight: 500; color: var(--navy); white-space: nowrap; }
-.k-list { width: 340px; }
-.k-list.w { width: 440px; }
-.k-h { display: flex; align-items: baseline; gap: 6px; padding: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--navy); }
-.k-h em { font-style: normal; color: var(--mute); }
-.k-h.row { display: grid; grid-template-columns: 1fr auto; }
-.k-h.row > span { grid-area: 1 / 1; }
-.k-h.row em { color: var(--navy); }
-.k-row { display: flex; align-items: center; gap: 10px; min-height: 38px; border-top: 1px solid var(--line); font-size: 13px; color: var(--navy); }
-.k-row > span:first-of-type { flex: 1; min-width: 0; }
-.k-row em { font-style: normal; font-weight: 500; white-space: nowrap; }
-.k-row em.g, .g { color: var(--teal); } .k-row em.r, .r { color: #9b1b5a; }
-.k-row1 { display: flex; gap: 24px; font-size: 13px; color: var(--navy); }
-.k-row1 em { font-style: normal; font-weight: 500; }
-.fc { flex: none; width: 24px; height: 24px; border-radius: 50%; }
-.pill { position: absolute; right: 0; padding: 4px 11px; border-radius: 999px; background: #ece8e2; font-size: 12px; font-weight: 400; color: var(--ink); }
-.mv { position: relative; display: grid; justify-items: end; }
-.mv > * { grid-area: 1 / 1; }
-.mv .y { font-weight: 500; color: var(--navy); }
-
-/* anchors: one frame, each rule lights its part */
-.fr { position: relative; display: grid; grid-template-columns: 70px 1fr; width: 440px; height: 270px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
-.fr-side { display: flex; flex-direction: column; gap: 9px; padding: 22px 12px; border-right: 1px solid var(--line); }
-.fr-side i { height: 6px; border-radius: 2px; background: #e7e3de; }
-.fr-main { position: relative; }
-.fr-top { position: absolute; left: 0; right: 0; top: 0; height: 30px; border-bottom: 1px solid var(--line); }
-.fr-t { position: absolute; left: 44px; top: 44px; font-size: 16px; font-weight: 500; }
-.fr-b { position: absolute; left: 44px; right: 44px; border-radius: 6px; box-shadow: inset 0 0 0 .5px var(--edge); background: var(--paper); }
-.fr-b.b1 { top: 78px; height: 62px; } .fr-b.b2 { top: 152px; height: 36px; } .fr-b.b3 { top: 212px; height: 34px; }
-.fr-pad { position: absolute; top: 30px; bottom: 0; width: 44px; display: grid; place-items: center; font: 500 11px var(--mono); color: var(--coral); background: rgba(255,114,92,.08); opacity: 0; }
-.fr-pad.l { left: 0; } .fr-pad.r { right: 0; }
-.fr-x { position: absolute; left: 44px; top: 30px; bottom: 0; width: 0; border-left: 1px dashed var(--coral); opacity: 0; }
-.fr-xl { position: absolute; left: 50px; top: 34px; font: 500 11px var(--mono); color: var(--coral); opacity: 0; }
-.fr-g { position: absolute; right: 18px; width: 8px; border: 1px solid var(--coral); border-left: 0; opacity: 0; }
-.fr-g.g1 { top: 188px; height: 24px; } .fr-g.g2 { top: 246px; height: 24px; }
-.hl-0.fr { box-shadow: inset 0 0 0 1.5px var(--coral); } .hl-0 .fr-top { border-bottom-color: var(--coral); }
-.hl-1 .fr-pad { opacity: 1; }
-.hl-2 .fr-x, .hl-2 .fr-xl { opacity: 1; }
-.is-no .hl-2 .fr-b.b2 { left: 62px; } .is-no .hl-2 .fr-t { left: 52px; }
-.hl-3 .fr-g { opacity: 1; }
-.is-no .hl-3 .fr-b.b3 { top: 224px; } .is-no .hl-3 .fr-g.g1 { height: 36px; } .is-no .hl-3 .fr-g.g2 { top: 258px; height: 12px; }
-/* type */
-.ty { display: grid; gap: 18px; width: 300px; }
-.ty > * { opacity: .22; }
-.ty.hl-0 .ty-b, .ty.hl-1 .ty-t, .ty.hl-2 .ty-l { opacity: 1; }
-.ty-t { font-size: 22px; line-height: 26px; font-weight: 500; color: var(--navy); }
-.ty-l .k-row span { font-weight: 500; } .ty-l .k-row em { font-weight: 400; color: var(--ink); }
-.is-no .ty .t14 { font-size: 16px; font-weight: 600; } .is-no .ty .t13 { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--mute); }
-/* palette */
-.pal { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 30px; align-items: center; }
-.pal .pl { opacity: .18; } .pal.hl-0 .p0, .pal.hl-1 .p1, .pal.hl-2 .p2, .pal.hl-3 .p3 { opacity: 1; }
-/* house style */
-.k-tile.sh { width: 250px; }
-.is-no .k-tile.sh { box-shadow: 0 14px 30px rgba(9,53,85,.16), 0 0 0 4px #fff, 0 0 0 4.5px #d3d3d3; }
-/* devices */
-.dev { display: flex; align-items: flex-end; gap: 30px; }
-.dk { display: grid; grid-template-columns: 34px 1fr; width: 280px; height: 170px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
-.dk.wide { width: 250px; height: auto; grid-template-columns: 1fr; padding: 4px 14px; }
-.dk-s { border-right: 1px solid var(--line); }
-.dk-m { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
-.dk-m b { font-size: 13px; font-weight: 500; } .dk-m i { height: 18px; border-radius: 4px; background: #efebe6; }
-.kph { position: relative; width: 104px; height: 200px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--edge); overflow: hidden; }
-.kph.solo { width: 200px; height: 300px; border-radius: 24px; }
-.kph-y, .kph-n { position: absolute; inset: 0; padding: 18px 12px; }
-.kph-y b { display: block; margin-bottom: 8px; font-size: 16px; font-weight: 600; }
-.kph-y i { display: block; height: 22px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
-.kph.solo .kph-y b { font-size: 20px; margin-bottom: 12px; }
-.kph-n { opacity: 0; padding: 0; }
-.kph-n .dk.mini { transform: scale(.37); transform-origin: 0 0; margin: 70px 0 0 2px; }
-.is-no .dev .kph-y { opacity: 0; } .is-no .dev .kph-n { opacity: 1; }
-.pr { display: flex; flex-direction: column; gap: 2px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 500; }
-.pr em { max-height: 0; overflow: hidden; font-style: normal; font-size: 11px; font-weight: 400; color: var(--mute); }
-.is-no .pr em.x { max-height: 40px; }
-.par { display: flex; align-items: center; gap: 22px; }
-.par .kph { height: 120px; } .par .pr { font-size: 13px; flex-direction: row; justify-content: space-between; }
-.par .pr em { max-height: none; font-size: 15px; color: var(--navy); }
-.par .k-row em { color: var(--navy); }
-.eq { font-size: 20px; color: var(--mute); }
-.tag { max-width: 0; overflow: hidden; font-size: 11.5px !important; color: #9b1b5a; }
-.is-no .tag { max-width: 90px; }
-.is-no .k-row:nth-of-type(2) .s1 { font-size: 16px; font-weight: 600; } .is-no .k-row:nth-of-type(3) .s2 { font-size: 11px; color: var(--coral); }
-.is-no .k-row:nth-of-type(4) .s1 { font-style: italic; color: var(--mute); } .is-no .k-row:nth-of-type(4) .s2 { font-size: 15px; font-weight: 600; }
-.d1 { font-size: 13px; font-weight: 500; } .d2 { font-size: 13px; font-weight: 400 !important; color: var(--ink); }
-.is-no .d1 { font-size: 16px; font-weight: 600; } .is-no .d2 { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
-.sw2 { display: grid; } .sw2 > * { grid-area: 1 / 1; }
-.acts { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
-.acts .x { max-width: 0; padding: 0; overflow: hidden; }
-.is-no .acts .x { max-width: 80px; padding: 0 12px; }
-.grow { display: flex; gap: 12px; align-items: flex-start; }
-.foot { display: grid; margin-top: 6px; font-size: 13px; color: var(--ink); }
-.foot > * { grid-area: 1 / 1; } .foot .fx { color: #9b1b5a; font-weight: 500; }
-.foot > span:first-child { opacity: 0; } .is-no .foot > span:first-child { opacity: 1; }
-.k-tile.extra { width: 0; padding: 16px 0; overflow: hidden; white-space: nowrap; }
-.is-no .k-tile.extra { width: 140px; padding: 16px 17.5px; }
-/* say the verb */
-.vb { display: grid; gap: 14px; justify-items: start; }
-.vb > * { grid-area: auto; }
-.ask { padding: 10px 16px; border-radius: 14px 14px 14px 4px; background: #f3f5f7; box-shadow: 0 0 0 .5px rgba(9,53,85,.12); font-size: 13.5px; color: var(--navy); }
-.fill { font-size: 13px; color: var(--navy); } .fill u { text-decoration: underline dotted var(--coral); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
-.vb .q, .vb .form { grid-area: 2 / 1; }
-.q { display: grid; gap: 8px; } .sg { display: flex; gap: 14px; } .sg b { font-size: 13px; font-weight: 500; color: var(--navy); text-decoration: underline; text-decoration-color: rgba(9,53,85,.25); text-underline-offset: 3px; }
-.form { display: grid; gap: 6px; width: 260px; } .form span { display: grid; grid-template-columns: 80px 1fr; align-items: center; font-size: 12px; color: var(--ink); } .form i { height: 22px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--edge); }
-.form em { font-style: normal; }
-.vb .k-tile.y, .vb .toast.x { grid-area: 1 / 1; }
-.toast { padding: 10px 14px; border-radius: 8px; background: var(--navy); color: #fefbf9; font-size: 13px; }
-.toast b { font-weight: 500; color: #abc8e0; }
-.calw { position: relative; width: 300px; }
-.cal-h { padding-bottom: 8px; font-size: 13px; font-weight: 500; }
-.cal-r { display: grid; grid-template-columns: 44px 1fr; height: 52px; border-top: 1px solid var(--line); }
-.cal-r em { font-style: normal; font-size: 11.5px; color: var(--mute); padding-top: 4px; }
-.pen { position: absolute; left: 50px; right: 0; top: 84px; height: 46px; padding: 6px 10px; border-radius: 6px; background: #ebe8e4; display: grid; }
-.pen b { font-size: 12.5px; font-weight: 500; } .pen span { font-size: 12px; color: var(--ink); }
-.dots { position: absolute; right: 10px; top: 10px; display: flex; gap: 3px; } .dots u { width: 4px; height: 4px; border-radius: 50%; background: var(--navy); animation: dot 1.2s infinite; } .dots u:nth-child(2) { animation-delay: .15s; } .dots u:nth-child(3) { animation-delay: .3s; }
-@keyframes dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
-/* desktop and phone */
-.dsk { position: relative; display: grid; grid-template-columns: 54px 1fr; width: 420px; height: 250px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
-.slides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .slides i { height: 96px !important; border-radius: 6px; background: #e3ecf4 !important; }
-.veil { position: absolute; inset: 0; background: rgba(240,238,234,.7); backdrop-filter: blur(3px); }
-.modal { position: absolute; left: 50%; top: 50%; width: 120px; height: 200px; margin: -100px 0 0 -60px; padding: 14px 10px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 .5px var(--edge); display: grid; align-content: start; gap: 8px; }
-.modal b { font-size: 12px; } .modal i { height: 50px; border-radius: 5px; background: #e3ecf4; }
-.dsk.open .doc { position: absolute; left: 54px; right: 0; top: 0; bottom: 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--paper); transform-origin: 40% 60%; animation: take 4.4s var(--glide) infinite; }
-.dsk.open .doc b { font-size: 13px; font-weight: 500; }
-.dsk.open .dk-s { animation: fold 4.4s var(--glide) infinite; }
-@keyframes take { 0%, 12% { clip-path: inset(46% 40% 30% 18% round 8px); opacity: 0; } 22% { opacity: 1; } 42%, 80% { clip-path: inset(0 0 0 0 round 0); opacity: 1; } 92%, 100% { clip-path: inset(46% 40% 30% 18% round 8px); opacity: 0; } }
-@keyframes fold { 0%, 12% { width: 54px; } 42%, 80% { width: 18px; } 92%, 100% { width: 54px; } }
-.dsk.open { grid-template-columns: auto 1fr; } .dsk.open .dk-s { width: 54px; }
-/* buttons */
-.btns { display: flex; gap: 10px; }
-.is-no .k-btn.nn { background: #e6ddd0; color: var(--ink); box-shadow: none; }
-.vid { display: grid; gap: 10px; justify-items: start; }
-.clip { position: relative; width: 280px; height: 158px; border-radius: 10px; background: linear-gradient(135deg, #2f6a99, #093555); }
-.clip em { position: absolute; left: 12px; bottom: 10px; font-style: normal; font-size: 12px; color: #fefbf9; }
-.pl0 { position: absolute; right: 10px; bottom: 8px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(254,251,249,.9); color: var(--navy); font-size: 11px; }
-.is-no .pl0 { opacity: 0; }
-/* live chart */
-.live { position: relative; width: 340px; }
-.live .cb { width: 100%; display: block; }
-.flag { position: absolute; top: 0; left: 0; display: flex; gap: 10px; padding: 5px 9px; border-radius: 5px; background: var(--navy); color: #fefbf9; font-size: 12px; font-weight: 500; white-space: nowrap; animation: flag 5s var(--glide) infinite; }
-.flag b { color: #abc8e0; font-weight: 600; }
-.fline { position: absolute; top: 26px; bottom: 7px; left: 0; width: 1px; background: var(--navy); animation: fline 5s var(--glide) infinite; }
-@keyframes flag { 0%, 30% { transform: translateX(160px); } 40%, 70% { transform: translateX(207px); } 80%, 100% { transform: translateX(160px); } }
-@keyframes fline { 0%, 30% { transform: translateX(244px); } 40%, 70% { transform: translateX(290px); } 80%, 100% { transform: translateX(244px); } }
-/* lists beside a chart */
-.k-h.row .x { opacity: 0; } .is-no .k-h.row .x { opacity: 1; }
-.k-row.x, .k-row.y { overflow: hidden; }
-.k-row.x { max-height: 0; min-height: 0; border-top-color: transparent; } .is-no .k-row.x { max-height: 40px; min-height: 38px; border-top-color: var(--line); }
-.sum { display: grid; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink); } .sum > * { grid-area: 1 / 1; } .sum .x { color: #9b1b5a; }
-.kmid { max-width: 0; overflow: hidden; white-space: nowrap; font-size: 12px; color: var(--mute); }
-.is-no .kmid { max-width: 80px; }
-.drill { position: relative; width: 340px; height: 200px; overflow: hidden; }
-.drill .k-row.on span { font-weight: 500; }
-.over { position: absolute; inset: 0; background: var(--paper); animation: over 5s var(--glide) infinite; }
-.bk { padding-bottom: 10px; font-size: 13px; font-weight: 500; color: var(--navy); }
-@keyframes over { 0%, 30% { transform: translateX(105%); } 42%, 78% { transform: none; } 90%, 100% { transform: translateX(105%); } }
-/* team pages */
-.tp-sk { display: grid; gap: 6px; width: 320px; }
-.sk { padding: 9px 12px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); font-size: 12.5px; color: var(--mute); }
-.sk.heart { padding: 18px 12px; box-shadow: inset 0 0 0 1.5px var(--coral); color: var(--navy); font-weight: 500; }
-@media (prefers-reduced-motion: reduce) { .art * { animation: none !important; } }
+/* the cover: the agents stand on the right as the Agents page stands them; the way in sits on the left, on one edge with the title */
+.cover { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: minmax(260px, 320px) minmax(0, 1fr); gap: 64px; align-content: center; align-items: center; padding: 40px 48px 36px; overflow: auto; }
+.cover[hidden] { display: none; }
+.cv-l { align-self: stretch; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-width: 0; }
+.cv-l h1 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.015em; color: var(--navy); }
+.cv-l p { margin: 8px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
+.cv-ix { display: grid; }
+.cv-e { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; width: calc(100% + 20px); margin: 0 -10px; padding: 12px 10px 13px; border-radius: 6px; text-align: left; overflow: hidden; }
+.cv-e + .cv-e::after { content: ""; position: absolute; left: 10px; right: 10px; top: 0; height: 1px; background: var(--line); } /* the divider runs the column, edge to edge */
+.cv-e b, .cv-e em, .cv-e span { position: relative; }
+.cv-e b { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--navy); }
+.cv-e em { font: 500 11.5px/20px var(--mono); font-style: normal; color: var(--mute); }
+.cv-e span { grid-column: 1 / -1; font-size: 12.5px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
+.cv-r { display: grid; justify-items: center; gap: 14px; min-width: 0; }
+.cv-cast { position: relative; width: min(100%, 709px, calc((100vh - 52px - 270px) * 1.777)); aspect-ratio: 1418 / 798; }
+.cv-cast img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; transition: opacity .32s cubic-bezier(.22,1,.36,1); } /* agents.teamSwap */
+.cv-who { margin: 0; min-height: 19px; font-size: 12.5px; line-height: 19px; color: var(--ink); text-align: center; text-wrap: balance; transition: opacity .32s cubic-bezier(.22,1,.36,1); }
+.cv-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; width: min(100%, 760px); margin-top: 14px; } /* the Agents page's own strip (.agt-strip) */
+.cv-t { display: flex; flex-direction: column; gap: 8px; min-width: 0; text-align: left; opacity: .55; transition: opacity .2s; }
+.cv-t.is-on, .cv-t:hover, .cv-t:focus-visible { opacity: 1; }
+.cv-t i { display: block; aspect-ratio: 150 / 84; border-radius: 8px; overflow: hidden; }
+.cv-t img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cv-t .tt, .cv-t b, .cv-t .tt span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cv-t b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
+.cv-t .tt span { font-size: 12px; line-height: 16px; color: var(--mute); }
+@media (max-width: 1100px) { .cover { position: relative; grid-template-columns: minmax(0, 1fr); gap: 32px; } .cv-l { order: 2; } .cv-cast { width: min(100%, 709px); } }
 </style>
 
 <div class="app" id="app">
@@ -646,7 +496,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const rail = $("rail");
   h("h6", null, rail, "The product"); h("button", "ri", rail, "<b>Overview</b>").dataset.id = "overview";
   if ((DATA.moves || []).length) { h("h6", null, rail, "Moves"); DATA.moves.forEach((m) => (h("button", "ri", rail, `<b>${m.name}</b>`).dataset.id = "move-" + m.id)); } /* what North does; every part is one of these */
-  for (const g of ["Parts", "Charts"]) { const ps = DATA.parts.filter((p) => (p.group || "Parts") === g && p.id !== "dashboard" && p.group !== "Films"); /* the dashboard is the Overview: it builds itself there */ if (!ps.length) continue; h("h6", null, rail, g); ps.forEach((p) => (h("button", "ri", rail, `<b>${p.name}</b>`).dataset.id = p.id)); }
+  for (const g of ["Parts", "Charts"]) { const ps = DATA.parts.filter((p) => (p.group || "Parts") === g); /* films belong to their move */ if (!ps.length) continue; h("h6", null, rail, g); ps.forEach((p) => (h("button", "ri", rail, `<b>${p.name}</b>`).dataset.id = p.id)); }
   if ((DATA.rules || []).length) { h("h6", null, rail, "Foundations"); h("button", "ri", rail, "<b>Rules</b>").dataset.id = "rules"; } rail.querySelectorAll(".ri").forEach(growHover);
   rail.addEventListener("click", (e) => { const b = e.target.closest(".ri"); if (b) location.hash = b.dataset.id; });
 
@@ -657,11 +507,11 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
   let loaded = false; const doc = () => { try { return ifr.contentDocument; } catch { return null; } };
   const hideGrid = (v) => { const d = doc(); if (!d || !d.head) return; let st = d.getElementById("tk-hide"); if (!st) { st = d.createElement("style"); st.id = "tk-hide"; d.head.append(st); } st.textContent = v ? ".top.is-lead:not(.is-goals){visibility:hidden!important}" : ""; };
-  ifr.addEventListener("load", () => setTimeout(() => { loaded = true; $("wait").style.opacity = 0; if (cur === "overview" && scene && scene.settled) placeSpots(); if (scene && scene.id === "metric-tile") hideGrid(true); }, 3800));
+  ifr.addEventListener("load", () => setTimeout(() => { loaded = true; $("wait").style.opacity = 0; if (cur === "dashboard" && scene && scene.settled) placeSpots(); if (scene && scene.id === "metric-tile") hideGrid(true); }, 3800));
   { const d0 = doc(); if (d0 && d0.readyState === "complete" && d0.body && d0.body.childElementCount) setTimeout(() => (loaded = true), 1200); } /* North may have loaded before this page was listening */
 
   function placeSpots() {
-    spots.textContent = ""; const d = doc(); if (!d || cur !== "overview") return;
+    spots.textContent = ""; const d = doc(); if (!d || cur !== "dashboard") return;
     const put = (el, id, label) => { const r = el.getBoundingClientRect(); if (r.width < 20) return; const sp = h("div", "spot", spots), p = PART[id];
       Object.assign(sp.style, { left: cam.x + r.left * cam.s + "px", top: cam.y + r.top * cam.s + "px", width: r.width * cam.s + "px", height: r.height * cam.s + "px" });
       growHover(sp); sp.onclick = () => (location.hash = id); };
@@ -690,8 +540,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     scene.rig.style.transform = e ? `rotateX(${ISO.x * turn}deg) rotateZ(${ISO.z * turn}deg)` : "none";
     Object.values(scene.P).forEach((pl, i) => { pl.style.transform = e ? `translateZ(${(i - (n - 1) / 2) * scene.gap * ISO.gap * lift}px)` : "none"; pl.style.setProperty("--e", lift); });
     };
-  const coverCam = () => { const r = { x: 0, y: 0, w: 1440, h: 800 }, c = $("cap"), top = c && !c.hidden ? c.offsetTop + c.offsetHeight + 20 : 24, W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - 48) / r.w, (H - top - 24) / r.h, 0.9); return { s, x: (W - r.w * s) / 2, y: top }; };
-  const restCam = () => (cur === "overview" ? coverCam() : MOVE[cur] ? moveCam() : fit(restRect()));
+  const dashCam = () => { const r = { x: 0, y: 0, w: 1440, h: 800 }, c = $("cap"), top = c && !c.hidden ? c.offsetTop + c.offsetHeight + 20 : 24, W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - 48) / r.w, (H - top - 24) / r.h, 0.9); return { s, x: (W - r.w * s) / 2, y: top }; };
+  const restCam = () => (cur === "dashboard" ? dashCam() : MOVE[cur] ? moveCam() : fit(restRect()));
   const restRect = () => (scene.id === "dashboard" ? { x: 0, y: 0, w: 1440, h: 800 } : { x: scene.at.x - 8, y: scene.at.y - 8, w: scene.box.w + 16, h: scene.box.h + 16 });
   function apartRect() { // where the lifted stack lands, in world units: lift it for a moment and measure
     const was = ex, c0 = { ...cam }; setEx(1); const sr = stage.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -760,11 +610,11 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const copied = (t = "Copied") => { side.querySelectorAll(".cc span, .ci span").forEach((e) => { e.textContent = t; clearTimeout(e._t); e._t = setTimeout(() => (e.textContent = e.closest(".ci") ? "" : "Copy code"), 1600); }); };
   const codeCopy = () => side.querySelectorAll("pre.spec-out").forEach((pre) => { const w = h("div", "codew"); pre.before(w); w.append(pre); const b = h("button", "ci", w, `${ICO}<span></span>`); b.setAttribute("aria-label", "Copy code"); b.onclick = () => $("cp") && $("cp").click(); });
   // the caption starts on the part's own left edge and runs as wide as the part (to 620), so it reads with what it describes
-  const placeCap = () => { const c = $("cap"); if (!c || !scene) return; const r = restRect(), f = cur === "overview" ? coverCam() : fit(r); const e = scene.id === "dashboard" ? 0 : 8; /* restRect pads a part by 8 */ c.style.left = Math.max(24, f.x + (r.x + e) * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, (r.w - 2 * e) * f.s)) + "px"; };
+  const placeCap = () => { const c = $("cap"); if (!c || !scene) return; const r = restRect(), f = cur === "dashboard" ? dashCam() : fit(r); const e = scene.id === "dashboard" ? 0 : 8; /* restRect pads a part by 8 */ c.style.left = Math.max(24, f.x + (r.x + e) * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, (r.w - 2 * e) * f.s)) + "px"; };
   function drawSide() {
-    const p = PART[cur] || (cur === "overview" && AUD !== "agents" ? PART.dashboard : null), rl = RULE[cur], cap = $("cap");
-    $("app").classList.toggle("wide", !!rl && AUD !== "agents");
-    cap.style.top = cur === "overview" ? "24px" : ""; cap.hidden = !p || AUD === "agents"; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule + (cur === "overview" ? " When it lands, point at any part to open it." : ""); placeCap(); }
+    const p = PART[cur], rl = RULE[cur], cap = $("cap");
+    $("app").classList.toggle("wide", (!!rl || cur === "overview") && AUD !== "agents"); /* the rules and the cover take the room; agents keep the file beside them */
+    cap.style.top = ""; cap.hidden = !p || AUD === "agents"; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule + (cur === "dashboard" ? " When it lands, point at any part to open it." : ""); placeCap(); }
     const mv = MOVE[cur]; if (mv) { const sp = scene && scene.p; cap.hidden = false; cap.querySelector("h1").textContent = mv.name; cap.querySelector("p").textContent = mv.says;
       const NAME = { "open.expand": "Grows open", "open.contentDelay": "Details wait", "open.content": "Details settle in", "open.stagger": "Rows, one after another", "open.draw": "The chart draws", "open.collapse": "Folds back" };
       const EZ = (e) => !e ? "" : e.join() === "0.32,0.72,0,1" ? "glide" : e.join() === "0.22,1,0.36,1" ? "settle" : e.join() === "0,0,1,1" ? "linear" : `curve ${e.join(", ")}`;
@@ -772,24 +622,23 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       side.innerHTML = AUD === "agents"
         ? `<div class="hrow"><h2>${esc(mv.name)}</h2>${CC}</div><p class="rule">${esc(mv.says)}</p><h5>parts.json · moves</h5><pre class="spec-out">${jsonView({ move: mv.id, says: mv.says, examples: mv.examples.map((x) => x.name), timings: mv.timings.map((t) => ({ token: t.key, s: t.duration ?? t.value, ease: t.ease })), rules: mv.rules, parts: mv.parts, source: "source/src/motion-spec.js" })}</pre>`
         : `${sp ? `<h5>${esc(sp.name)}</h5>` + clock(sp).replace("<h5>How it moves</h5>", "") : ""}
-           <h5>Rules it keeps</h5><ol class="tm lk">${rules.map((x) => `<li data-r="${x.key}"><span>${esc(x.title)}</span></li>`).join("")}</ol>
-           <h5>Parts that open this way</h5><ol class="tm lk">${parts.map((x) => `<li data-p="${x.id}"><span>${esc(x.name)}</span></li>`).join("")}</ol>`;
+           ${rules.length ? "<h5>Rules it keeps</h5>" : ""}<ol class="tm lk">${rules.map((x) => `<li data-r="${x.key}"><span>${esc(x.title)}</span></li>`).join("")}</ol>
+           ${parts.length ? `<h5>Parts that do this</h5><ol class="tm lk">${parts.map((x) => `<li data-p="${x.id}"><span>${esc(x.name)}</span></li>`).join("")}</ol>` : ""}`;
       side.querySelectorAll("[data-r], [data-p]").forEach(growHover);
       side.querySelectorAll("[data-r]").forEach((e) => (e.onclick = () => { rSel = e.dataset.r; rNo = false; location.hash = "rules"; }));
       side.querySelectorAll("[data-p]").forEach((e) => (e.onclick = () => (location.hash = e.dataset.p)));
       const cpm = $("cp"); if (cpm) cpm.onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ move: mv.id, says: mv.says, timings: mv.timings, rules: mv.rules, parts: mv.parts }, null, 2)); copied(); } catch { copied("Select and copy"); } };
       codeCopy(); if (sp && AUD !== "agents") buildGraph(sp); else G = null; return; }
     if (rl) { const r = RL.find((x) => x.key === rSel) || {}; side.innerHTML = AUD === "agents"
-        ? `<div class="hrow"><h5 class="src">From DESIGN-RULES.md · ${esc(r.section || "")}</h5>${CC}</div><pre class="spec-out">${jsonView({ rule: r.title, section: r.section, says: r.text, source: "DESIGN-RULES.md" })}</pre>`
+        ? `<div class="hrow"><h5 class="src">From DESIGN-RULES.md · ${esc(r.section || "")}</h5>${CC}</div><pre class="spec-out">${jsonView({ rule: r.title, says: r.text, section: r.section, "in DESIGN-RULES.md": r.source, source: "DESIGN-RULES.md" })}</pre>`
         : `<h2>Rules</h2><p class="rule">From DESIGN-RULES.md, where every call is written down. Each part also lists the rules it keeps.</p>`;
-      const cpr = $("cp"); if (cpr) cpr.onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ rule: r.title, section: r.section, says: r.text }, null, 2)); copied(); } catch { copied("Select and copy"); } };
+      const cpr = $("cp"); if (cpr) cpr.onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ rule: r.title, says: r.text, section: r.section, "in DESIGN-RULES.md": r.source }, null, 2)); copied(); } catch { copied("Select and copy"); } };
       codeCopy(); G = null; return; }
     if (!p) {
       side.innerHTML = AUD === "agents"
-        ? `<div class="hrow"><h2>Read the file, not the page</h2>${CC}</div><p class="rule">This page draws from one file: every part, its layers, its timings and the rules a change has to keep, with where each lives in the code.</p>
-           <h5>parts.json</h5><pre class="spec-out">${jsonView({ data: "parts.json", parts: DATA.parts.map((x) => x.id), ...DATA.files, repo: DATA.repo })}</pre>`
-        : `<h2>Every part of North, taken apart</h2><p class="rule">This is the real product, running. Point at a part to open it here, watch it at real speed, then take it apart to see each layer do its piece.</p>
-           <h5>The system, counted</h5><div class="nums"><div><b>57</b><span>parts, captured from the live product</span></div><div><b>150</b><span>named timings, in one file</span></div><div><b>2</b><span>devices, one set of rules</span></div><div><b>1</b><span>idea per screen</span></div></div>`;
+        ? `<div class="hrow"><h2>Read the file, not the page</h2>${CC}</div><p class="rule">This page draws from one file: every move and part, its layers, its timings and the rules a change has to keep, with where each lives in the code.</p>
+           <h5>parts.json</h5><pre class="spec-out">${jsonView({ data: "parts.json", moves: (DATA.moves || []).map((x) => x.id), parts: DATA.parts.map((x) => x.id), rules: "DESIGN-RULES.md", teams: AG.map((a) => ({ lead: a.name, team: a.role, agents: a.agents.map((x) => x.n) })), ...DATA.files, repo: DATA.repo })}</pre>`
+        : "";
     } else if (AUD === "agents") {
       side.innerHTML = `<div class="hrow"><h2>${p.name}</h2>${CC}</div>${clock(p)}
         <h5>Rules a change must keep</h5><ol class="watch">${p.invariants.map((x, i) => `<li><span>${i + 1}</span>${esc(x)}</li>`).join("")}</ol>
@@ -805,20 +654,21 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
   // ---------- going between parts: the camera moves; the part stands in for its own place
   function go(id) {
-    if (id === "dashboard" || (!PART[id] && !RULE[id] && !MOVE[id] && id !== "overview")) id = "overview";
+    if (!PART[id] && !RULE[id] && !MOVE[id] && id !== "overview") id = "overview";
     if (id === cur) return; cur = id;
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
     stopLive(); stopMove(); ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; k = 1; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview" || !!RULE[id]; /* the rules carry their own list; Overview is in the rail */ $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = 0; /* the overview draws its own layers while North loads behind them */
-    ruleDoc.hidden = !RULE[id];
+    ruleDoc.hidden = !RULE[id]; cover.hidden = id !== "overview";
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
-    else if (id === "overview") { spots.textContent = ""; scene = mountPart("dashboard"); scene.once = true; ctl.hidden = false; ifr.style.opacity = 0; setCam(coverCam()); t = -PRE; }
+    else if (id === "overview") { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showCover(); }
+    else if (id === "dashboard") { spots.textContent = ""; scene = mountPart("dashboard"); scene.once = true; ctl.hidden = false; ifr.style.opacity = 0; setCam(dashCam()); t = -PRE; } /* it builds itself, lands on the live page, and each part of it opens its own */
     else if (MOVE[id]) moveView(id);
     else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false;
       if (scene.live && id !== "dashboard") { ifr.style.opacity = 1; scene.spec.style.visibility = "hidden"; glideCam(fit(restRect()));
         setTimeout(() => { if (!scene || scene.id !== id) return; if (id === "metric-tile") hideGrid(true); scene.spec.style.visibility = ""; t = -0.5; ifr.style.transition = "opacity .5s"; ifr.style.opacity = 0; }, 720); }
       else { ifr.style.opacity = 0; setCam(fit(restRect())); t = -PRE; } }
-    drawSide(); if (id === "overview") { setCam(coverCam()); placeCap(); } /* the page sits right under its caption */
+    drawSide(); if (id === "dashboard") { setCam(dashCam()); placeCap(); } /* the page sits right under its caption */
   }
   const placeCapAt = (r, f0) => { const c = $("cap"), f = f0 || fit(r, 64, 1); c.style.left = Math.max(24, f.x + r.x * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, r.w * f.s)) + "px"; };
   function stopLive() {} // nothing on this page runs the live app any more: every part is layers or a film
@@ -826,7 +676,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // ---------- a move: what North does, shown by its examples, each a film of the real product (see capture-films.js) played as a part:
   // the same bar to play and scrub, the same timing graph, Take it apart. The toggle under the caption picks one; nothing changes by itself
   let MV = null;
-  const moveCam = () => { const x = $("exs"), top = x ? x.offsetTop + x.offsetHeight + 28 : 140, W = stage.clientWidth, H = stage.clientHeight, b = scene ? scene.box : { w: 1070, h: 600 }, s = Math.min((W - 96) / 1070, (H - top - 24) / 660, 1); return { s, x: (W - b.w * s) / 2, y: top }; }; // one scale for every example
+  const moveCam = () => { const x = $("exs"), c = $("cap"), top = x && !x.hidden ? x.offsetTop + x.offsetHeight + 28 : c && !c.hidden ? c.offsetTop + c.offsetHeight + 28 : 140, W = stage.clientWidth, H = stage.clientHeight, b = scene ? scene.box : { w: 1070, h: 600 }, s = Math.min((W - 96) / 1070, (H - top - 24) / 660, 1); return { s, x: (W - b.w * s) / 2, y: top }; }; // one scale for every example
   function stopMove() { if (!MV) return; MV = null; $("exs") && $("exs").remove(); $("cap").style.left = ""; $("cap").style.width = ""; }
   function moveShow(i) { const M = MOVE[cur]; if (!M || !MV) return; MV.i = i; const x = M.examples[i]; unmount(); setEx(0); exTo = null; k = 1; stage.classList.remove("can-zoom"); $("apart").textContent = "Take it apart";
     scene = mountPart(x.part); t = -PRE; MV.mark(i); setCam(moveCam()); drawSide(); }
@@ -834,31 +684,59 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const c = $("cap"); c.style.left = "32px"; c.style.width = "620px";
     const exs = h("div", "rl-sw exs", stage); exs.id = "exs"; exs.innerHTML = `<i class="pill"></i>` + M.examples.map((x, i) => `<button data-i="${i}">${esc(x.name)}</button>`).join("");
     const pill = exs.querySelector(".pill"); MV.mark = (i, inst) => { exs.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === i)); const b = exs.querySelector(`[data-i="${i}"]`); if (!b.offsetWidth) return; if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
-    exs.querySelectorAll("button").forEach((b) => (b.onclick = () => moveShow(+b.dataset.i)));
+    exs.querySelectorAll("button").forEach((b) => (b.onclick = () => moveShow(+b.dataset.i))); exs.hidden = M.examples.length < 2; /* one example needs no choice */
     moveShow(0); requestAnimationFrame(() => { if (!MV) return; exs.style.top = c.offsetTop + c.offsetHeight + 16 + "px"; MV.mark(MV.i, true); setCam(moveCam()); }); }
   addEventListener("hashchange", () => go(location.hash.slice(1)));
+
+  // ---------- the cover: North's agents, each team cut out of the product's own Agents page (capture-agents.js), with the way in to
+  // everything else beside them. You pick a team; nothing changes by itself. The swap is the page's own (agents.teamSwap, 0.32s settle)
+  let AG = []; try { AG = await (await fetch("img/agents/agents.json")).json(); } catch {}
+  const cover = h("div", "cover", stage); cover.hidden = true; let team = 0;
+  function showCover() {
+    const first = (DATA.moves || [])[0], nParts = DATA.parts.filter((p) => p.group !== "Films").length;
+    const E = [["Moves", (DATA.moves || []).length, "What North does, each a film of the live product you can slow down and take apart.", first ? "move-" + first.id : "dashboard"],
+      ["Parts", nParts, "The pieces it's built from, with their timings and where each lives in the code.", "dashboard"],
+      ["Rules", RL.length, "The calls every screen keeps, shown as this and not this.", "rules"]];
+    cover.innerHTML = `<div class="cv-l"><div><h1>North, taken apart</h1><p>Fello's chief of staff, and the seven teams of agents it runs. Every move, part and rule here is captured from the live product.</p></div>
+      <nav class="cv-ix">${E.map(([n, c, d, id]) => `<button class="cv-e" data-go="${id}"><b>${n}</b><em>${c}</em><span>${d}</span></button>`).join("")}</nav></div>
+      <div class="cv-r"><div class="cv-cast"></div><p class="cv-who"></p>
+      <div class="cv-strip" role="tablist" aria-label="Teams">${AG.map((a, i) => `<button class="cv-t" role="tab" data-i="${i}"><i><img src="img/agents/t${i}.jpg" alt=""></i><span class="tt"><b>${esc(a.name)}</b><span>${esc(a.role)}</span></span></button>`).join("")}</div></div>`;
+    cover.querySelectorAll(".cv-e").forEach((b) => { growHover(b); b.onclick = () => (location.hash = b.dataset.go); });
+    const tabs = [...cover.querySelectorAll(".cv-t")];
+    tabs.forEach((b) => { b.onclick = () => pickTeam(+b.dataset.i); b.onkeydown = (e) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (!d) return; const j = (team + d + AG.length) % AG.length; pickTeam(j); tabs[j].focus(); }; });
+    pickTeam(team, true); AG.forEach((_, i) => (new Image().src = `img/agents/${i}.webp`)); }
+  function pickTeam(i, inst) { const a = AG[i], cast = cover.querySelector(".cv-cast"), who = cover.querySelector(".cv-who"); if (!a || !cast) return; team = i;
+    cover.querySelectorAll(".cv-t").forEach((b) => { const on = +b.dataset.i === i; b.classList.toggle("is-on", on); b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; });
+    const old = [...cast.querySelectorAll("img")], im = new Image(); im.alt = `${a.name} and the ${a.role} team`; im.src = `img/agents/${i}.webp`; if (!inst) im.style.opacity = 0; cast.append(im);
+    const words = () => (who.textContent = `${a.agents.length} agents: ${a.agents.map((x) => x.n.replace(/ agent$/, "")).join(", ")}`);
+    if (inst) return words();
+    who.style.opacity = 0; old.forEach((o) => { o.style.transition = "opacity .1s linear"; o.style.opacity = 0; setTimeout(() => o.remove(), 120); }); /* out in 0.1s, then the new team settles in */
+    const show = () => setTimeout(() => { if (!im.isConnected) return; words(); im.style.opacity = 1; who.style.opacity = 1; }, 100);
+    im.decode ? im.decode().then(show, show) : (im.onload = show); }
 
   // ---------- Rules: a list down the side the way North lists meetings (groups in small caps, rows that select in place), and
   // one rule at a time beside it, with a picture of what it means. Where a rule can go wrong, "Not this" turns the picture into
   // the wrong version, in place, so you see exactly what changes
   const ruleDoc = h("div", "rdoc", stage); ruleDoc.hidden = true;
   const md = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
-  const RT = { // the rail's name for each rule; rules about how we work, not what the product does, stay in the agents' file only
-    "anchors:0": "The frame and the top bar", "anchors:1": "Content padding", "anchors:2": "One left edge", "anchors:3": "Even gaps around a pane",
-    "type:0": "Inside a block", "type:1": "The page title", "type:2": "Lists",
-    "color-roles:0": "Navy", "color-roles:1": "Salmon", "color-roles:2": "Dark red", "color-roles:3": "Green",
-    "additions-to-the-house-style:0": "No shadows or white edges", "additions-to-the-house-style:1": "Text moves",
-    "say-the-verb-north-brings-the-rest:0": "North fills the gaps", "say-the-verb-north-brings-the-rest:1": "One question, never a form", "say-the-verb-north-brings-the-rest:2": "A preview before it reaches people", "say-the-verb-north-brings-the-rest:3": "Your own things just happen", "say-the-verb-north-brings-the-rest:4": "Work shows where it lands",
-    "desktop-is-not-the-phone-the-other-way-round-too:0": "Never a phone page in a modal", "desktop-is-not-the-phone-the-other-way-round-too:1": "Made things open as a page",
-    "buttons:0": "Navy, or outlined", "buttons:1": "Play on the thing itself",
-    "every-chart-is-live-decks-included": "Every chart answers the pointer",
-    "a-list-beside-a-chart-says-how-it-relates-and-adds-up:0": "The heading says what it explains", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1": "The rows add up", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:2": "A row is a name and a change", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3": "Accounts open in place",
-    "team-pages-same-bones-each-team-s-own-heart": "Same bones, one heart",
-  };
-  const RSKIP = ["anchors:0", "anchors:1", "anchors:2", "anchors:3", "type:1", "additions-to-the-house-style:2", "additions-to-the-house-style:3", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:4", "team-pages-same-bones-each-team-s-own-heart:0", "team-pages-same-bones-each-team-s-own-heart:1"];
-  const RL = []; (DATA.rules || []).forEach((sec) => {
-    const add = (key, text) => { if (RSKIP.includes(key)) return; const lead = (text.match(/^\*\*(.+?)\*\*\s*/) || [])[1]; RL.push({ key, group: sec.short || sec.title, title: RT[key] || (lead || "").replace(/[.:]$/, "") || sec.short, text: lead ? text.replace(/^\*\*(.+?)\*\*\s*/, "") : text, section: sec.title }); };
-    if (sec.items.length) sec.items.forEach((x, i) => add(`${sec.id}:${i}`, x)); else add(sec.id, sec.lead); });
+  // twelve rules, each one North's own call (plain design, like a shared left edge, is in DESIGN-RULES.md for agents, not pictured here).
+  // Each is [group, the DESIGN-RULES.md item it pictures, its name, what it says]; agents also get the file's own words
+  const PICK = [
+    ["Look", "type:0", "Two sizes, one difference", "Inside a block, type is 14 and 13px at weights 400 and 500. In a row, a card or a tile, the lines share a size and differ by one thing, weight or color. If it needs a third size to explain itself, the content is wrong, not the type."],
+    ["Look", "color-roles:1", "Color has four jobs", "Navy is the move. Salmon is a target, or something live. Dark red is behind. Green is good news, and nothing else."],
+    ["Look", "additions-to-the-house-style:0", "No shadows, no white edges", "No drop shadows, and no white surfaces or outlines added to a component. One surface, edge to edge, never a box inside a box."],
+    ["Look", "buttons:0", "A move is navy, or outlined", "A move is filled navy, or outlined: navy text on a thin navy edge. Never a tan or grey filled button. Where a sentence can carry it, a navy text move beats a button."],
+    ["Screens", "what-a-screen-shows:3", "Say it once", "Nothing twice in a section. A status every row shares goes in the heading, with the count, and no row says it again."],
+    ["Screens", "what-a-screen-shows:6", "A second line earns its place", "A smaller line earns its place when it says why this matters, what's at stake or what happens next. One that repeats a name, a count or a status already on screen is cut."],
+    ["Screens", "what-a-screen-shows:7", "A card has one move", "A card says enough to act, and offers one move. Tapping it opens the whole thing."],
+    ["Screens", "what-a-screen-shows:8", "Grow a part before adding one", "New information goes into the part that already carries that kind of thing: a row, a card's foot, the page it opens. A new component only when nothing in the system can hold it."],
+    ["Screens", "what-a-screen-shows:0", "Built for the device", "The phone gets its own version of a part where it needs one: a big title, plain lists on hairlines, 16px body. Desktop uses its room: a page that takes over, never a phone page in a small modal."],
+    ["Charts", "every-chart-is-live-decks-included", "Charts answer the pointer", "A chart North makes is never a picture. Wherever it's the thing you're reading, it answers the pointer with North's flag, and what isn't hovered steps back. Clicking asks North about that point."],
+    ["Charts", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1", "A list beside a chart adds up", "The heading says what the list explains, with its total. The rows are kinds of movement, the way a revenue team reads a bridge, and they add up to it. Anything they miss is an Everything else row, worked out."],
+    ["Work", "say-the-verb-north-brings-the-rest:2", "Say the verb", "Ask for a meeting, a message or a share and North fills the gaps from context, asking only what it can't guess. Anything that reaches other people shows a preview first; anything that only touches you just happens, with Undo."],
+  ];
+  const SRC = {}; (DATA.rules || []).forEach((sec) => (sec.items.length ? sec.items : [sec.lead]).forEach((x, i) => (SRC[sec.items.length ? `${sec.id}:${i}` : sec.id] = { text: x, section: sec.title })));
+  const RL = PICK.filter(([, key]) => SRC[key]).map(([group, key, title, text]) => ({ key, group, title, text, source: SRC[key].text, section: SRC[key].section }));
   let rSel = RL[0] && RL[0].key, rNo = false;
   const showRule = () => {
     const groups = [...new Set(RL.map((r) => r.group))];
@@ -867,11 +745,6 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     showOne(); };
   let RJ = null; fetch("img/rules/rules.json").then((x) => x.json()).then((j) => { RJ = j; if (!ruleDoc.hidden) showOne(); }).catch(() => (RJ = {}));
   const rImg = (k, no) => `img/rules/${k.replace(/[^a-z0-9]+/gi, "-")}${no ? "-no" : ""}.png`;
-  // the veil: the whole picture less a rounded hole for each part the rule is about (a line mark stays a line)
-  const veil = (m, src) => { const ks = (m.marks || []).filter((k) => k.kind !== "line"), ls = (m.marks || []).filter((k) => k.kind === "line"), pct = (a, b) => (a / b * 100).toFixed(3) + "%";
-    const hole = ({ x, y, w, h, kind }) => { const r = kind === "band" ? 0 : Math.min(6, w / 2, h / 2); return `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`; };
-    return (ks.length ? `<svg class="rl-dim" viewBox="0 0 ${m.w} ${m.h}" preserveAspectRatio="none"${src ? ` style="-webkit-mask:url(${src}) 0 0/100% 100%;mask:url(${src}) 0 0/100% 100%"` : ""}><path fill-rule="evenodd" d="M0 0H${m.w}V${m.h}H0Z${ks.map(hole).join("")}"/></svg>` : "")
-      + ls.map((k) => `<i class="rl-mk line" style="left:${pct(k.x + k.w / 2 - 0.5, m.w)};top:${pct(k.y, m.h)};width:1px;height:${pct(k.h, m.h)}"></i>`).join(""); };
   // one band across the top of the view, edge to edge under the bar, always the same height, so the rule below never moves. Each
   // picture is fitted into it (never past 2x, they're captured at 2x) and says which device it is; a pair sits side by side
   const showOne = () => { const r = RL.find((x) => x.key === rSel), v = $("rlView"); if (!r || !v) return; const m = RJ && RJ[r.key];
@@ -880,7 +753,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     let body = "";
     if (m && m.parts) body = `<div class="rl-yes rl-pair">${m.parts.map((x, i) => `<div class="rl-one"><span class="rl-dev">${dev(x.device)}</span>${pic(rImg(r.key).replace(".png", `-${i}.png`), x.w, x.h)}</div>`).join("")}</div>`
       + (m.no ? `<div class="rl-nope"><div class="rl-one"><span class="rl-dev">Desktop, with a phone page in a modal</span>${pic(rImg(r.key, 1), m.no.w, m.no.h, "", "n")}</div></div>` : "");
-    else if (m) body = `<div class="rl-yes"><div class="rl-one">${pic(rImg(r.key), m.w, m.h, (m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : "") + veil(m, rImg(r.key)))}</div></div>`;
+    else if (m) body = `<div class="rl-yes"><div class="rl-one">${pic(rImg(r.key), m.w, m.h, m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : "")}</div></div>`;
     const sw = m && m.no ? `<div class="rl-sw"><i class="pill"></i><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : "";
     v.innerHTML = `<figure class="rl-fig${rNo ? " is-no" : ""}">${body}${sw}</figure><div class="rl-in"><h3>${esc(r.title)}</h3><p>${md(r.text.charAt(0).toUpperCase() + r.text.slice(1))}</p></div>`;
     const fig = v.querySelector(".rl-fig"), size = () => { const W = fig.clientWidth - 96, H = fig.clientHeight - 40 - 76 - (fig.querySelector(".rl-dev") ? 22 : 0); // room above the toggle and the device names

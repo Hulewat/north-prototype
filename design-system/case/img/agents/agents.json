@@ -1,0 +1,217 @@
+[
+ {
+  "name": "Riley",
+  "role": "Sales",
+  "agents": [
+   {
+    "n": "Outbound sales agent",
+    "d": "Prospects and books meetings"
+   },
+   {
+    "n": "Inbound sales agent",
+    "d": "Qualifies inbound leads"
+   },
+   {
+    "n": "Account research agent",
+    "d": "Signals on target accounts"
+   },
+   {
+    "n": "Deal support agent",
+    "d": "Call prep, CRM, quotes, pricing"
+   },
+   {
+    "n": "Expansion agent",
+    "d": "Upsell and cross-sell"
+   }
+  ],
+  "thumb": "jpeg",
+  "w": 710,
+  "h": 400
+ },
+ {
+  "name": "Calvin",
+  "role": "Customer Value",
+  "agents": [
+   {
+    "n": "Onboarding agent",
+    "d": "Setup and go-live"
+   },
+   {
+    "n": "Solutions agent",
+    "d": "Guides customers on Fello"
+   },
+   {
+    "n": "Value report agent",
+    "d": "Measures value delivered"
+   },
+   {
+    "n": "Customer support agent",
+    "d": "Takes the cases Fia hands over"
+   },
+   {
+    "n": "Renewal and health agent",
+    "d": "Health, churn risk, renewals"
+   }
+  ],
+  "thumb": "jpeg",
+  "w": 710,
+  "h": 400
+ },
+ {
+  "name": "Marco",
+  "role": "Marketing",
+  "agents": [
+   {
+    "n": "Ads agent",
+    "d": "Paid campaigns"
+   },
+   {
+    "n": "Email agent",
+    "d": "Nurture and campaigns"
+   },
+   {
+    "n": "Website agent",
+    "d": "Site pages and updates"
+   },
+   {
+    "n": "Social agent",
+    "d": "Instagram, YouTube, Facebook, LinkedIn"
+   },
+   {
+    "n": "Events and webinars agent",
+    "d": "Promotes and runs events"
+   },
+   {
+    "n": "SEO and AI search agent",
+    "d": "Rankings in search and AI"
+   },
+   {
+    "n": "Partner agent",
+    "d": "Partnerships and affiliates"
+   },
+   {
+    "n": "Advocacy agent",
+    "d": "Reviews, references and proof"
+   }
+  ],
+  "thumb": "jpeg",
+  "w": 710,
+  "h": 400
+ },
+ {
+  "name": "Penny",
+  "role": "Finance",
+  "agents": [
+   {
+    "n": "Close agent",
+    "d": "Month-end close and reconciliations"
+   },
+   {
+    "n": "Reporting agent",
+    "d": "Board, bank and investor reporting"
+   },
+   {
+    "n": "Planning agent",
+    "d": "Forecast, budget and model"
+   },
+   {
+    "n": "Billing and collections agent",
+    "d": "Invoices, failed payments, AR"
+   },
+   {
+    "n": "Comp and spend agent",
+    "d": "Commissions, payouts and vendor spend"
+   }
+  ],
+  "thumb": "jpeg",
+  "w": 710,
+  "h": 400
+ },
+ {
+  "name": "Dean",
+  "role": "Company brain",
+  "agents": [
+   {
+    "n": "Product knowledge agent",
+    "d": "Product facts"
+   },
+   {
+    "n": "Messaging agent",
+    "d": "Messaging rules"
+   },
+   {
+    "n": "Terry",
+    "d": "Real estate expert"
+   },
+   {
+    "n": "MAD",
+    "d": "Mega Agent Database"
+   },
+   {
+    "n": "Enablement agent",
+    "d": "Trains the humans"
+   }
+  ],
+  "thumb": "jpeg",
+  "w": 710,
+  "h": 400
+ },
+ {
+  "name": "Orin",
+  "role": "GTM",
+  "agents": [
+   {
+    "n": "Rex",
+    "d": "Research"
+   },
+   {
+    "n": "Arthur",
+    "d": "Writing"
+   },
+   {
+    "n": "Designer agent",
+    "d": "Design, with Arthur"
+   },
+   {
+    "n": "Vera",
+    "d": "Compliance and consistency"
+   },
+   {
+    "n": "Analytics agent",
+    "d": "Numbers behind the GTM work"
+   }
+  ],
+  "thumb": "jpeg",
+  "w": 710,
+  "h": 400
+ },
+ {
+  "name": "Fia",
+  "role": "For customers",
+  "agents": [
+   {
+    "n": "RevOps agent",
+    "d": "Systems and process"
+   },
+   {
+    "n": "Agent ops agent",
+    "d": "Runs the agents"
+   },
+   {
+    "n": "Legal agent",
+    "d": "Contracts and terms"
+   },
+   {
+    "n": "Partner agent",
+    "d": "Partnerships and affiliates"
+   },
+   {
+    "n": "Advocacy agent",
+    "d": "Reviews, references and proof"
+   }
+  ],
+  "thumb": "jpeg",
+  "w": 710,
+  "h": 400
+ }
+]

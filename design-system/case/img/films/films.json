@@ -66,5 +66,119 @@
     "name": "The topics"
    }
   ]
+ },
+ "flag": {
+  "w": 1070,
+  "h": 454,
+  "fps": 30,
+  "frames": 34,
+  "per": 17,
+  "layers": [
+   {
+    "id": "chart",
+    "name": "The chart"
+   },
+   {
+    "id": "flag",
+    "name": "The flag"
+   },
+   {
+    "id": "pointer",
+    "name": "The pointer"
+   }
+  ]
+ },
+ "line": {
+  "w": 1070,
+  "h": 398,
+  "fps": 30,
+  "frames": 37,
+  "per": 20,
+  "layers": [
+   {
+    "id": "card",
+    "name": "The card"
+   },
+   {
+    "id": "chart",
+    "name": "The marks"
+   }
+  ]
+ },
+ "pace": {
+  "w": 1070,
+  "h": 603,
+  "fps": 30,
+  "frames": 37,
+  "per": 13,
+  "layers": [
+   {
+    "id": "tile",
+    "name": "The open tile"
+   },
+   {
+    "id": "chart",
+    "name": "The chart"
+   }
+  ]
+ },
+ "ask": {
+  "w": 1070,
+  "h": 603,
+  "fps": 30,
+  "frames": 34,
+  "per": 13,
+  "layers": [
+   {
+    "id": "tiles",
+    "name": "The tiles"
+   },
+   {
+    "id": "bubble",
+    "name": "The bubble"
+   },
+   {
+    "id": "pointer",
+    "name": "The pointer"
+   }
+  ]
+ },
+ "book": {
+  "w": 764,
+  "h": 281,
+  "fps": 30,
+  "frames": 85,
+  "per": 28,
+  "layers": [
+   {
+    "id": "card",
+    "name": "The meeting North drafted"
+   },
+   {
+    "id": "go",
+    "name": "Book it, then the work"
+   }
+  ]
+ },
+ "nav": {
+  "w": 216,
+  "h": 215,
+  "fps": 30,
+  "frames": 31,
+  "per": 37,
+  "layers": [
+   {
+    "id": "rows",
+    "name": "The sidebar"
+   },
+   {
+    "id": "hover",
+    "name": "The hover"
+   },
+   {
+    "id": "pointer",
+    "name": "The pointer"
+   }
+  ]
  }
 }

@@ -838,7 +838,7 @@ function AtRisk() {
     <section className="dh-s">
       <h2 className="dh-sec">Renewals at risk · {v.list.rows.length}</h2>
       <ul className="tm-rows">{top.map(([t, sub, owner, why, arr, , fk], i) => <motion.li key={t + i} {...IN(i)} data-ask={t} data-ask-v={arr} data-ask-f={`${t}, ${arr}, is at risk: ${why.toLowerCase()}. ${sub}. ${owner} has it.`} {...mvp(RENEW_MOVE(t, sub, owner, why))}><HRow onClick={(e) => (fk ? showFile(fk, e.currentTarget, { page: true }) : showView(v, e.currentTarget))}>
-        <Ini n={owner} size={28} /><span className="tm-rw"><b>{t} · {arr}</b><span>{why} · {sub} · {owner}</span></span><em className="is-hot">At risk</em></HRow></motion.li>)}</ul>
+        <Ini n={owner} size={28} /><span className="tm-rw"><b>{t} · {arr}</b><span>{why} · {sub} · {owner}</span></span></HRow></motion.li>)}</ul>
       <SeeAll n={v.list.rows.length} onClick={(e) => showView(v, e.currentTarget)} />
     </section>
   );

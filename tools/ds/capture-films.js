@@ -10,10 +10,17 @@ const ONLY = process.argv.slice(2).filter((a) => a !== URL);
 const FPS = 30;
 
 // in the page: press like a person, find by words
-const KIT = () => { window.F = {
+const KIT = () => {
+  // while layers are pictured, the page must not notice things going invisible under the pointer (it would read it as the pointer
+  // leaving, and a hover would end): pointer and mouse events are held back while frozen
+  ["pointerover", "pointerout", "pointerenter", "pointerleave", "pointermove", "mouseover", "mouseout", "mouseenter", "mouseleave", "mousemove"].forEach((t) => addEventListener(t, (e) => { if (window.__freeze) e.stopImmediatePropagation(); }, true));
+  window.F = {
   press: (el) => { const r = el.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: r.x + Math.min(30, r.width / 2), clientY: r.y + Math.min(18, r.height / 2), pointerType: "mouse", button: 0 };
     el.dispatchEvent(new PointerEvent("pointerdown", o)); el.dispatchEvent(new MouseEvent("mousedown", o)); el.dispatchEvent(new PointerEvent("pointerup", o)); el.dispatchEvent(new MouseEvent("mouseup", o)); el.dispatchEvent(new MouseEvent("click", o)); },
   text: (t, f) => [...document.querySelectorAll("body *")].filter((e) => e.children.length === 0 && e.textContent.trim() === t && e.getBoundingClientRect().width > 0 && (!f || f(e)))[0],
+  // the pointer, drawn where the mouse is, as its own layer: a hover is nothing without the thing that hovers
+  pointer: (x, y) => { const e = document.createElement("div"); e.id = "film-ptr"; e.style.cssText = `position:fixed;left:${x - 1}px;top:${y - 1}px;width:16px;height:20px;z-index:2147483647;pointer-events:none`;
+    e.innerHTML = '<svg width="16" height="20" viewBox="0 0 16 20"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="#093555" stroke="#fefbf9" stroke-width="1.2" stroke-linejoin="round"/></svg>'; document.body.append(e); },
   row: (e, w) => { while (e && e.parentElement && e.getBoundingClientRect().width < w) e = e.parentElement; return e; },
   // show these, hide those (a later rule wins), everything else invisible
   only: (show, hide = "") => { let st = document.getElementById("film-st"); if (!st) { st = document.createElement("style"); st.id = "film-st"; document.head.append(st); }
@@ -33,6 +40,25 @@ const FILMS = [
   { id: "accounts", at: "dashboard", before: async (p) => { await p.evaluate(() => F.press(document.querySelector('.mtile[data-id="felix"]'))); await p.clock.runFor(1800); }, region: ".mtile.is-open",
     start: () => F.press(F.row(F.text("Removed teams"), 380)), dur: 0.8,
     layers: [{ id: "around", name: "The open tile", show: ".mtile.is-open", hide: ".mo-drill" }, { id: "thing", name: "The accounts", show: ".mo-drill" }] },
+  // Read: the charts answer the pointer, and change how they say it in place
+  { id: "flag", at: "dashboard", region: { x: 297, y: 96, w: 1066, h: 450 }, pointer: [1058, 410], from: [1200, 620], lead: 0.3, start: async (p) => p.mouse.move(1058, 410), dur: 0.8,
+    layers: [{ id: "chart", name: "The chart", show: ".k-hero", hide: ".tip" }, { id: "flag", name: "The flag", show: ".tip" }] },
+  { id: "line", at: "dashboard", region: ".k-hero", lead: 0.2, start: () => F.press(F.text("Line", (e) => e.closest(".k-hero"))), dur: 1.2,
+    layers: [{ id: "card", name: "The card", show: ".k-hero", hide: ".k-hero svg:not(button *)" }, { id: "chart", name: "The marks", show: ".k-hero svg:not(button *)" }] },
+  { id: "pace", at: "dashboard", before: async (p) => { await p.evaluate(() => F.press(document.querySelector('.mtile[data-id="felix"]'))); await p.clock.runFor(1800); }, region: ".mtile.is-open", lead: 0.2,
+    start: () => F.press(F.text("Pace", (e) => e.closest(".mtile.is-open"))), dur: 1.2,
+    layers: [{ id: "tile", name: "The open tile", show: ".mtile.is-open", hide: ".mo-lens" }, { id: "chart", name: "The chart", show: ".mo-lens" }] },
+  // Ask: point at a thing and press K; the bubble opens where you are, already about it
+  { id: "ask", at: "dashboard", before: async (p) => { await p.mouse.move(700, 640); await p.clock.runFor(400); }, region: ".top.is-lead:not(.is-goals)", pointer: [700, 640], lead: 0.3, start: async (p) => p.keyboard.press("k"), dur: 0.8,
+    layers: [{ id: "tiles", name: "The tiles", show: ".top.is-lead:not(.is-goals)", hide: ".chat-shell" }, { id: "bubble", name: "The bubble", show: ".chat-shell" }] },
+  // Act: North drafted the meeting from one sentence; Book it, and the work shows where it lands
+  { id: "book", at: "your-day", before: async (p) => { const bb = await p.locator(".ask-slot .ask-field").first().boundingBox(); await p.mouse.click(bb.x + 60, bb.y + bb.height / 2); await p.clock.runFor(300);
+      await p.keyboard.type("Book 30 minutes with Sam about Outbound"); await p.keyboard.press("Enter"); await p.clock.runFor(2600); await p.mouse.move(5, 895); }, region: ".mtc", grow: 24, lead: 0.4,
+    start: () => F.press(document.querySelector(".mtc-go")), dur: 2.4,
+    layers: [{ id: "card", name: "The meeting North drafted", show: ".mtc", hide: ".mtc-go" }, { id: "go", name: "Book it, then the work", show: ".mtc-go" }] },
+  // Move around: the sidebar answers the pointer, growing from where it is
+  { id: "nav", at: "dashboard", region: "section.nav-sec", pointer: [132, 183], from: [420, 420], lead: 0.3, start: async (p) => p.mouse.move(132, 183), dur: 0.7,
+    layers: [{ id: "rows", name: "The sidebar", show: "section.nav-sec", hide: ".nav-hover" }, { id: "hover", name: "The hover", show: ".nav-hover" }] },
 ];
 
 (async () => {
@@ -44,23 +70,30 @@ const FILMS = [
     await p.goto((f.url || URL) + "?r=" + Math.random() + "#" + f.at); await p.clock.runFor(f.url ? 800 : 6000); await p.mouse.move(5, 895); await p.evaluate(KIT);
     if (f.before) { if (f.before.length) await f.before(p); else await p.evaluate(f.before); await p.clock.runFor(300); }
     // the frame: the region at its largest across the film (a tile that grows ends larger than it starts), inside the screen
-    const R = await p.evaluate((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }, f.region);
+    const R = typeof f.region === "object" ? f.region : await p.evaluate(([s, g]) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height + g }; }, [f.region, f.grow || 0]);
+    const layers = f.pointer ? [...f.layers, { id: "pointer", name: "The pointer", show: "#film-ptr" }] : f.layers;
+    if (f.pointer) await p.evaluate(([x, y]) => F.pointer(x, y), f.from || f.pointer);
     await p.evaluate(() => { document.getAnimations().forEach((a) => (a.__old = true));
       window.__sync = (ms) => document.getAnimations().forEach((a) => { if (a.__old) return; if (a.__t0 == null) a.__t0 = ms; a.pause(); a.currentTime = ms - a.__t0; }); });
-    await p.evaluate(`(${f.start})()`); await p.evaluate(() => __sync(0));
+    // a beat before the move (lead), so the film starts from the thing at rest; then the move, at t = 0 of its own clock
+    const lead = Math.round((f.lead || 0) * FPS), go = async () => { await p.evaluate(() => (window.__freeze = false));
+      if (f.pointer) await p.evaluate(([x, y]) => Object.assign(document.getElementById("film-ptr").style, { left: x - 1 + "px", top: y - 1 + "px" }), f.pointer);
+      if (f.start.length) await f.start(p); else await p.evaluate(`(${f.start})()`); await p.evaluate(() => { window.__freeze = true; __sync(0); }); };
+    await p.evaluate(() => (window.__freeze = true)); if (!lead) await go();
     const dir = path.join(OUT, f.id); fs.rmSync(dir, { recursive: true, force: true }); fs.mkdirSync(dir, { recursive: true });
-    const n = Math.round(f.dur * FPS) + 1, clip = { x: Math.max(0, R.x - 2), y: Math.max(0, R.y - 2), width: Math.min(R.w + 4, 1440 - Math.max(0, R.x - 2)), height: Math.min(R.h + 4, 900 - Math.max(0, R.y - 2)) };
+    const n = Math.round(f.dur * FPS) + 1 + lead, clip = { x: Math.max(0, R.x - 2), y: Math.max(0, R.y - 2), width: Math.min(R.w + 4, 1440 - Math.max(0, R.x - 2)), height: Math.min(R.h + 4, 900 - Math.max(0, R.y - 2)) };
     for (let i = 0; i < n; i++) {
-      if (i) { await p.clock.runFor(1000 / FPS); await p.evaluate((ms) => __sync(ms), (i * 1000) / FPS); }
-      for (const L of f.layers) { await p.evaluate(([s, h]) => F.only(s, h), [L.show, L.hide || ""]); const png = path.join(dir, `${L.id}-${i}.png`);
+      if (i) { await p.clock.runFor(1000 / FPS); await p.evaluate((ms) => __sync(ms), ((i - lead) * 1000) / FPS); }
+      if (lead && i === lead) await go();
+      for (const L of layers) { await p.evaluate(([s, h]) => F.only(s, h), [L.show, L.hide || ""]); const png = path.join(dir, `${L.id}-${i}.png`);
         await p.screenshot({ path: png, clip, omitBackground: true }); }
       await p.evaluate(() => F.only(""));
     }
     // into strips (frames stacked, as many as fit under webp's 16383px), webp with alpha kept: a few files a layer, a tenth of the weight
     const per = Math.max(1, Math.floor(16000 / Math.round(clip.height * 2)));
-    execFileSync("python3", ["-c", `import sys,os\nfrom PIL import Image\nd,n,per=sys.argv[1],int(sys.argv[2]),int(sys.argv[3])\nfor L in sys.argv[4:]:\n  fr=[os.path.join(d,f'{L}-{i}.png') for i in range(n)]\n  for k in range(0,n,per):\n    ims=[Image.open(f) for f in fr[k:k+per]]; w,h=ims[0].size; s=Image.new('RGBA',(w,h*len(ims)))\n    for j,im in enumerate(ims): s.paste(im,(0,j*h))\n    s.save(os.path.join(d,f'{L}-s{k//per}.webp'),'WEBP',quality=84,method=4)\n  [os.remove(f) for f in fr]`, dir, String(n), String(per), ...f.layers.map((L) => L.id)]);
-    meta[f.id] = { w: Math.round(clip.width), h: Math.round(clip.height), fps: FPS, frames: n, per, layers: f.layers.map((L) => ({ id: L.id, name: L.name })) };
-    console.log("film", f.id, n, "frames ×", f.layers.length, "layers", meta[f.id].w + "×" + meta[f.id].h); await p.close();
+    execFileSync("python3", ["-c", `import sys,os\nfrom PIL import Image\nd,n,per=sys.argv[1],int(sys.argv[2]),int(sys.argv[3])\nfor L in sys.argv[4:]:\n  fr=[os.path.join(d,f'{L}-{i}.png') for i in range(n)]\n  for k in range(0,n,per):\n    ims=[Image.open(f) for f in fr[k:k+per]]; w,h=ims[0].size; s=Image.new('RGBA',(w,h*len(ims)))\n    for j,im in enumerate(ims): s.paste(im,(0,j*h))\n    s.save(os.path.join(d,f'{L}-s{k//per}.webp'),'WEBP',quality=84,method=4)\n  [os.remove(f) for f in fr]`, dir, String(n), String(per), ...layers.map((L) => L.id)]);
+    meta[f.id] = { w: Math.round(clip.width), h: Math.round(clip.height), fps: FPS, frames: n, per, layers: layers.map((L) => ({ id: L.id, name: L.name })) };
+    console.log("film", f.id, n, "frames ×", layers.length, "layers", meta[f.id].w + "×" + meta[f.id].h); await p.close();
   }
   fs.writeFileSync(path.join(OUT, "films.json"), JSON.stringify(meta, null, 1)); await b.close();
 })();

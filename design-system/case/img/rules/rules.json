@@ -187,17 +187,17 @@
  "what-a-screen-shows:3": {
   "marks": [
    {
-    "x": 9,
+    "x": -3,
     "y": -1,
     "w": 1076,
-    "h": 34,
+    "h": 28,
     "kind": "box"
    }
   ],
   "no": true,
   "device": "desktop",
-  "w": 1094,
-  "h": 234
+  "w": 1070,
+  "h": 381
  },
  "what-a-screen-shows:4": {
   "marks": [],
@@ -308,7 +308,7 @@
   "no": false,
   "device": "desktop",
   "w": 481,
-  "h": 189
+  "h": 210
  },
  "say-the-verb-north-brings-the-rest:3": {
   "marks": [
@@ -371,7 +371,7 @@
   "no": true,
   "device": "desktop",
   "w": 481,
-  "h": 189
+  "h": 210
  },
  "buttons:1": {
   "marks": [
