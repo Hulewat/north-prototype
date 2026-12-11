@@ -77,8 +77,8 @@
       "layers": [
         {
           "id": "frame",
-          "name": "The frame",
-          "is": ".side, .main"
+          "name": "The page",
+          "is": ".side, .main, and the tiles"
         },
         {
           "id": "card",
@@ -86,19 +86,9 @@
           "is": ".k-hero"
         },
         {
-          "id": "bars",
-          "name": "Months",
-          "is": ".card.arr bars"
-        },
-        {
-          "id": "plan",
-          "name": "Plan and projections",
-          "is": ".card.arr plan line, Nov and Dec"
-        },
-        {
-          "id": "tiles",
-          "name": "Tiles",
-          "is": ".top .mtile"
+          "id": "chart",
+          "name": "Its chart",
+          "is": ".card.arr bars, plan line, Nov and Dec"
         }
       ],
       "tracks": [
@@ -121,7 +111,7 @@
           "token": "intro.chartIn"
         },
         {
-          "layer": "bars",
+          "layer": "chart",
           "name": "Its months rise, one after another",
           "prop": "height 0 → value, staggered 0.55 over 12",
           "at": 0.396,
@@ -130,7 +120,7 @@
           "token": "intro.chartDraw"
         },
         {
-          "layer": "plan",
+          "layer": "chart",
           "name": "The plan line draws",
           "prop": "reveal left → right, 60–92% of the draw",
           "at": 1.26,
@@ -139,7 +129,7 @@
           "token": "intro.chartDraw"
         },
         {
-          "layer": "plan",
+          "layer": "chart",
           "name": "November and December trace in",
           "prop": "76–100% of the draw",
           "at": 1.516,
@@ -148,7 +138,7 @@
           "token": "intro.chartDraw"
         },
         {
-          "layer": "tiles",
+          "layer": "frame",
           "name": "The tiles settle in, staggered",
           "prop": "opacity, scale 1.15 → 1, stagger 0.21",
           "at": 0.4,
@@ -218,17 +208,7 @@
         {
           "id": "tile",
           "name": "Tile",
-          "is": ".mtile rect, .mt-clip radius"
-        },
-        {
-          "id": "mini",
-          "name": "Small chart",
-          "is": ".mt-mini"
-        },
-        {
-          "id": "text",
-          "name": "Name and number",
-          "is": ".mo-lab, .mo-v"
+          "is": ".mtile rect, .mt-clip, .mo-lab, .mo-v, .mt-mini"
         },
         {
           "id": "chart",
@@ -261,7 +241,7 @@
           "token": null
         },
         {
-          "layer": "mini",
+          "layer": "tile",
           "name": "Its small chart steps aside",
           "prop": "opacity 1 → 0",
           "at": 0,
@@ -270,7 +250,7 @@
           "token": null
         },
         {
-          "layer": "text",
+          "layer": "tile",
           "name": "Name and number grow with it",
           "prop": "font-size 14 → 16, 30 → 52",
           "at": 0,
@@ -350,12 +330,7 @@
         {
           "id": "shape",
           "name": "Bubble",
-          "is": ".chat sheet, scale from the pointer corner"
-        },
-        {
-          "id": "words",
-          "name": "Placeholder and send",
-          "is": "composer contents"
+          "is": ".chat sheet and its contents"
         },
         {
           "id": "pointer",
@@ -387,7 +362,7 @@
           "token": null
         },
         {
-          "layer": "words",
+          "layer": "shape",
           "name": "What you'll type appears",
           "prop": "opacity 0 → 1",
           "at": 0.12,
@@ -434,14 +409,9 @@
           "is": "the open thread"
         },
         {
-          "id": "ticks",
-          "name": "Ticks",
-          "is": "one per topic, on the edge"
-        },
-        {
           "id": "edge",
           "name": "The edge",
-          "is": "PushShape"
+          "is": "ticks and PushShape"
         },
         {
           "id": "rows",
