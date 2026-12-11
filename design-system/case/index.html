@@ -91,19 +91,30 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .rule { margin: 12px 0 0; font-size: 13px; line-height: 21px; color: var(--ink); text-wrap: pretty; }
 .side h5 { display: flex; justify-content: space-between; margin: 36px 0 10px; font-size: 12px; font-weight: 500; color: var(--mute); }
 .side h5 span { font: 500 11px var(--mono); }
-.clk { position: relative; }
-.row { padding: 11px 0 12px; border-top: 1px solid var(--line); cursor: default; }
-.row b { display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); transition: color .2s; }
+.clk { position: relative; padding-bottom: 24px; }
+.grid { position: absolute; left: 0; right: 0; top: 0; bottom: 24px; pointer-events: none; }
+.grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(9,53,85,.06); }
+.grid i.mj { background: rgba(9,53,85,.15); }
+.axk { position: absolute; left: 0; right: 0; bottom: 0; height: 16px; font: 500 10.5px/16px var(--mono); color: var(--mute); }
+.axk span { position: absolute; transform: translateX(-50%); }
+.axk span:first-child { transform: none; }
+.axk span:nth-last-of-type(1) { transform: translateX(-100%); }
+.axk b { position: absolute; top: 0; padding: 0 3px; transform: translateX(-50%); background: var(--paper); font-weight: 500; color: var(--coral); opacity: 0; transition: opacity .15s; }
+.mk { position: absolute; bottom: 20px; width: 0; border-left: 1px dashed var(--coral); opacity: 0; pointer-events: none; transition: opacity .15s; }
+.clk.has-mk .mk, .clk.has-mk .axk b { opacity: 1; }
+.clk.has-mk .axk span { opacity: .35; transition: opacity .15s; }
+.clk.has-mk .axk span.is-near { opacity: 0; }
+.row { position: relative; padding: 9px 0 10px; cursor: default; }
+.row b { display: inline; padding-right: 6px; background: var(--paper); box-decoration-break: clone; -webkit-box-decoration-break: clone; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); transition: color .2s; }
 .row b small { margin-left: 6px; font: 400 11px var(--mono); color: var(--mute); }
 .is-agents .row b { font: 400 11.5px/17px var(--mono); }
 .row.is-hot b { color: var(--coral); }
-.lane { position: relative; height: 6px; margin-top: 9px; }
-.lane::before { content: ""; position: absolute; left: 0; right: 0; top: 2.5px; height: 1px; background: var(--line); }
+.lane { position: relative; height: 6px; margin-top: 8px; }
 .tb { position: absolute; top: 0; height: 6px; border-radius: 2px; background: var(--navy); overflow: hidden; transition: background-color .2s; }
 .row.is-hot .tb { background: var(--coral); }
 .tb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tb i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(254,251,249,.55); }
-.ph { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--coral); pointer-events: none; }
+.ph { position: absolute; top: 0; bottom: 24px; width: 1px; background: var(--coral); pointer-events: none; }
 .fact { margin: 0; font-size: 13px; line-height: 21px; color: var(--ink); }
 .watch { margin: 0; padding: 0; list-style: none; }
 .watch li { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding: 11px 0 12px; border-top: 1px solid var(--line); font-size: 13px; line-height: 20px; color: var(--navy); }
@@ -395,7 +406,16 @@ pre.spec-out .s { color: var(--teal); }
 
   // ---------- hover anything that names a layer and that layer lights up everywhere: its plane, its name, its rows
   const setHot = (l) => { hot = l; if (!scene) return; scene.rig.classList.toggle("has-hot", !!l); document.querySelectorAll("[data-l]").forEach((e) => e.classList.toggle("is-hot", !!l && e.dataset.l === l)); };
-  document.addEventListener("pointerover", (e) => { const x = e.target.closest("[data-l]"); setHot(x && !x.classList.contains("plane") ? x.dataset.l : null); });
+  document.addEventListener("pointerover", (e) => { const x = e.target.closest("[data-l]"); setHot(x && !x.classList.contains("plane") ? x.dataset.l : null); marks(e.target.closest(".row")); });
+  // a row you point at drops its start and stop down to the key, so they read straight off the grid
+  const marks = (row) => { const clk = $("clk"); if (!clk) return; clk.classList.toggle("has-mk", !!row); if (!row) return;
+    const lane = row.querySelector(".lane"), r = lane.getBoundingClientRect(), r0 = clk.getBoundingClientRect();
+    [["mkA", "kA", +row.dataset.a], ["mkB", "kB", +row.dataset.b]].forEach(([m, kk, v]) => { const x = r.left - r0.left + (v / span) * r.width;
+      Object.assign($(m).style, { left: x + "px", top: r.top - r0.top + "px" }); $(kk).style.left = x + "px"; $(kk).textContent = fx(v) + "s"; });
+    const kx = [+$("kA").style.left.slice(0, -2), +$("kB").style.left.slice(0, -2)], W = r0.width;
+    clk.querySelectorAll(".axk span").forEach((sp) => { const x = (parseFloat(sp.style.left) / 100) * W; sp.classList.toggle("is-near", kx.some((k) => Math.abs(k - x) < 34)); });
+    [$("kA"), $("kB")].forEach((k, i) => (k.style.transform = kx[i] < 16 ? "none" : kx[i] > W - 16 ? "translateX(-100%)" : "translateX(-50%)"));
+    const a = $("kA"), b = $("kB"); const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect(); if (rb.left < ra.right + 4) b.style.transform = `translateX(${ra.right + 4 - rb.left}px)` + (b.style.transform === "none" ? "" : " translateX(-50%)"); };
 
   // ---------- the right side: the part, and how it moves, read two ways
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
@@ -405,9 +425,13 @@ pre.spec-out .s { color: var(--teal); }
   const clock = (p) => { span = Math.ceil((total + 0.04) * 10) / 10;
     const rows = p.tracks.map((x) => { const steps = x.starts ? x.starts.map((s) => s / x.dur) : x.steps ? Array.from({ length: x.steps - 1 }, (_, s) => ((s + 1) * x.step) / x.dur) : [];
       const pts = Array.from({ length: 41 }, (_, j) => { const u = j / 40, v = x.spring ? x.fn(u * x.dur) : x.fn(u); return `${(u * 100).toFixed(1)},${(5.6 - 5.2 * Math.min(1.15, v)).toFixed(2)}`; }).join(" ");
-      return `<div class="row" data-l="${x.layer}"><b>${AUD === "agents" ? `${esc(x.prop)}${x.token ? `<small>${x.token}</small>` : ""}` : `${x.name}<small>${x.dur.toFixed(2).replace(/0$/, "")}s</small>`}</b>
+      return `<div class="row" data-l="${x.layer}" data-a="${x.at}" data-b="${x.at + x.dur}"><b>${AUD === "agents" ? `${esc(x.prop)}${x.token ? `<small>${x.token}</small>` : ""}` : x.name}</b>
         <div class="lane"><div class="tb" style="left:${(x.at / span) * 100}%;width:${(x.dur / span) * 100}%"><svg viewBox="0 0 100 6" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#fefbf9" stroke-width="1.1" vector-effect="non-scaling-stroke"/></svg>${steps.filter((s) => s > 0).map((s) => `<i style="left:${s * 100}%"></i>`).join("")}</div></div></div>`; }).join("");
-    return `<h5>How it moves<span>${span.toFixed(1)}s</span></h5><div class="clk" id="clk">${rows}<div class="ph" id="ph"></div></div>`; };
+    // the grid: a line every 0.1s, a stronger one and its time on each major step, so every bar's start and stop can be read off it
+    const mj = span <= 1 ? 0.2 : 0.5, n = Math.round(span * 10), lines = [], keys = [];
+    for (let i = 0; i <= n; i++) { const v = i / 10, at = (v / span) * 100, major = Math.abs(v / mj - Math.round(v / mj)) < 1e-6 || i === n; lines.push(`<i class="${major ? "mj" : ""}" style="left:${at}%"></i>`); if (major) keys.push(`<span style="left:${at}%">${fx(v)}s</span>`); }
+    return `<h5>How it moves</h5><div class="clk" id="clk"><div class="grid">${lines.join("")}</div><i class="mk" id="mkA"></i><i class="mk" id="mkB"></i>${rows}<div class="ph" id="ph"></div><div class="axk">${keys.join("")}<b id="kA"></b><b id="kB"></b></div></div>`; };
+  const fx = (v) => String(+v.toFixed(2));
   function drawSide() {
     const p = PART[cur];
     if (!p) {
