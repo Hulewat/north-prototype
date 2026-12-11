@@ -60,8 +60,8 @@
  "color-roles:1": {
   "marks": [
    {
-    "x": 36.6,
-    "y": 3.8,
+    "x": 50.6,
+    "y": 13.8,
     "w": 563.2,
     "h": 56.2,
     "kind": "box"
@@ -69,8 +69,8 @@
   ],
   "no": false,
   "device": "desktop",
-  "w": 596,
-  "h": 281
+  "w": 624,
+  "h": 331
  },
  "color-roles:2": {
   "marks": [
@@ -392,8 +392,8 @@
   "marks": [],
   "no": false,
   "device": "desktop",
-  "w": 596,
-  "h": 361
+  "w": 624,
+  "h": 381
  },
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:0": {
   "marks": [

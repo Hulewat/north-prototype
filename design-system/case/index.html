@@ -845,7 +845,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const LIFT = { tile: ".top.is-lead:not(.is-goals)", accounts: ".top.is-lead:not(.is-goals)", meeting: "section.mg-calc", deck: "main.main" };
   const lift = (d, sel) => { if (!d || !d.head) return; let st = d.getElementById("tk-lift"); if (!st) { st = d.createElement("style"); st.id = "tk-lift"; d.head.append(st); }
     st.textContent = sel ? `html,body{background:transparent!important}body *{visibility:hidden!important}${sel},${sel} *{visibility:visible!important}clipPath,clipPath *{visibility:visible!important}` : ""; };
-  const frameOn = (r) => { const x = $("exs"), top = x ? x.offsetTop + x.offsetHeight + 24 : 120, W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - 96) / r.width, (H - top - 32) / r.height, 1); return { s, x: (W - r.width * s) / 2 - r.left * s, y: top - r.top * s }; };
+  const frameOn = (r) => { const x = $("exs"), top = x ? x.offsetTop + x.offsetHeight + 24 : 120, W = stage.clientWidth, s = Math.min((W - 96) / 1066, 1); /* one scale for every example: the dashboard's content width fills the stage, so a meeting and a tile read at the same size */ return { s, x: (W - r.width * s) / 2 - r.left * s, y: top - r.top * s }; };
   function stopMove() { if (!MV) return; const w = ifr.contentWindow, d = doc(); MV = null; $("exs") && $("exs").remove(); ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = false)); $("cap").style.left = ""; try { lift(d, null); ACT.esc(w, d); ACT.esc(w, d); w.location.hash = "#dashboard"; } catch {} }
   // take it apart, from a move: the example's own part (its captured layers) takes the live product's place, and comes back together into it
   function moveApart(on) { const me = MV; if (!me) return; const x = (MOVE[cur].examples || [])[me.i]; if (!x || !x.part) return;
@@ -860,7 +860,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     (async () => { await W8(60, me); exs.style.top = c.offsetTop + c.offsetHeight + 16 + "px"; mark(0, true);
       while (MV === me) { if (me.jump != null) { me.i = me.jump; me.jump = null; } const x = M.examples[me.i], w = ifr.contentWindow, d = doc(); if (!loaded || !d) { if (!(await W8(400, me))) return; continue; }
         mark(me.i); $("apart").hidden = !x.part; ifr.style.opacity = 0; ACT.esc(w, d); ACT.esc(w, d); lift(d, null); w.location.hash = "#" + x.at; if (!(await W8(1100, me))) return;
-        const el = doc().querySelector(LIFT[x.id]); lift(doc(), LIFT[x.id]); if (el) setCam(frameOn(el.getBoundingClientRect())); ifr.style.opacity = 1; if (!(await W8(450, me))) return;
+        const el = doc().querySelector(LIFT[x.id]); if (el && x.id === "meeting") { el.scrollIntoView({ block: "start" }); if (!(await W8(200, me))) return; } /* bring it to the top of North's screen so it opens in view, not cut off below */ lift(doc(), LIFT[x.id]); if (el) setCam(frameOn(el.getBoundingClientRect())); ifr.style.opacity = 1; if (!(await W8(450, me))) return;
         await ACT[x.id](w, doc(), me); for (let k = 0; k < 36 && me.jump == null; k++) if (!(await W8(100, me))) return; // hold it open 3.6s
         ACT.esc(w, doc()); ACT.esc(w, doc()); if (me.jump == null) { if (!(await W8(1000, me))) return; me.i = (me.i + 1) % M.examples.length; } } })(); }
   addEventListener("hashchange", () => go(location.hash.slice(1)));
