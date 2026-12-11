@@ -217,32 +217,35 @@ pre.spec-out .s { color: var(--teal); }
 /* Rules: the list, the way North lists meetings */
 .rdoc { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: 236px minmax(0, 1fr); background: var(--paper); }
 .rdoc[hidden] { display: none; }
-.rl-list { overflow: auto; padding: 40px 12px 32px 20px; border-right: 1px solid var(--line); }
-.rl-list h4 { margin: 18px 0 4px 10px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9aa3ab; }
+.rl-list { overflow: auto; padding: 24px 12px 32px 16px; border-right: 1px solid var(--line); }
+.rl-list h4 { margin: 14px 0 2px 10px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9aa3ab; }
 .rl-list h4:first-child { margin-top: 0; }
-.rl-i { position: relative; display: block; width: 100%; padding: 5px 10px; border-radius: 6px; text-align: left; overflow: hidden; }
-.rl-i b { position: relative; display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
+.rl-i { position: relative; display: block; width: 100%; padding: 3px 10px; border-radius: 6px; text-align: left; overflow: hidden; }
+.rl-i b { position: relative; display: block; font-size: 13px; line-height: 17px; font-weight: 500; color: var(--navy); }
 .rl-i.is-on { background: rgba(9,53,85,.06); }
 .rl-view { overflow: auto; transition: opacity .3s var(--settle), transform .4s var(--settle); }
-.rl-in { max-width: 980px; margin: 0 auto; padding: 40px 40px 56px; }
-/* the picture first: the real product where the rule lives, on a quiet ground, at its own size; then what the rule is called and says */
-.rl-fig { position: relative; margin: 0 0 20px; display: grid; place-items: center; padding: 40px; border-radius: 12px; background: var(--paper); transition: background .3s; } /* takes the capture's own ground, so the product runs edge to edge: one surface, not a box in a box */
-.rl-fig.has-sw { padding-bottom: 68px; }
+.rl-in { max-width: 720px; padding: 24px 40px 48px; transition: opacity .35s var(--glide); }
+/* the band: edge to edge under the bar, a fixed height so nothing below it moves from rule to rule */
+.rl-fig { position: relative; margin: 0; height: 460px; display: grid; place-items: center; padding: 40px 48px 76px; background: #f1efec; border-bottom: 1px solid var(--line); overflow: hidden; }
+.rl-yes, .rl-nope { grid-area: 1 / 1; display: flex; align-items: flex-end; justify-content: center; gap: 48px; transition: opacity .45s var(--glide); }
+.rl-nope { opacity: 0; }
+.rl-fig.is-no .rl-nope { opacity: 1; } .rl-fig.is-no .rl-pair { opacity: 0; }
+.rl-one { position: relative; display: grid; justify-items: start; gap: 8px; }
+.rl-dev { font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9aa3ab; }
 .rl-pic { position: relative; }
-.rl-pic img { display: block; width: 100%; height: auto; transition: opacity .45s var(--glide); }
+.rl-pic img { display: block; width: 100%; height: 100%; transition: opacity .45s var(--glide); }
 .rl-pic img.x { position: absolute; inset: 0; opacity: 0; }
-.rl-fig.is-no img.x { opacity: 1; } .rl-fig.is-no img.y { opacity: 0; }
+.rl-fig.is-no img.x { opacity: 1; } .rl-fig.is-no .rl-yes:not(.rl-pair) img.y { opacity: 0; }
 /* what the rule is about stays at full strength; everything else steps back under a paper veil */
 .rl-dim { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; animation: dimIn .6s .2s var(--glide) both; }
 .rl-dim path { fill: rgba(251,249,246,.68); }
 .rl-mk.line { position: absolute; pointer-events: none; background: var(--navy); animation: dimIn .6s .2s var(--glide) both; }
 @keyframes dimIn { from { opacity: 0; } }
-.rl-hd { display: flex; align-items: baseline; gap: 16px; }
-.rl-hd h3 { flex: 1; min-width: 0; margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--navy); text-wrap: balance; }
+.rl-in h3 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--navy); text-wrap: balance; }
 .rl-in > p { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
 .rl-in > p code { font: 12px var(--mono); color: var(--navy); }
 /* North's own small toggle (.seg-sm): a navy-tint track, the paper pill slides under the choice */
-.rl-sw { position: absolute; left: 16px; bottom: 16px; display: inline-flex; align-items: center; height: 28px; gap: 4px; padding: 0 2.5px; border-radius: 6px; background: rgba(9,53,85,.1); }
+.rl-sw { position: absolute; left: 24px; bottom: 20px; display: inline-flex; align-items: center; height: 28px; gap: 4px; padding: 0 2.5px; border-radius: 6px; background: rgba(9,53,85,.1); }
 .rl-sw button { position: relative; z-index: 1; height: 23px; padding: 0 10px; border-radius: 4px; font-size: 12px; font-weight: 500; color: var(--ink); white-space: nowrap; transition: color .25s; }
 .rl-sw button.is-on { color: var(--navy); }
 .rl-sw .pill { position: absolute; top: 2.5px; left: 0; height: 23px; border-radius: 4px; background: var(--paper); transition: transform .38s cubic-bezier(.34,1.32,.64,1), width .38s cubic-bezier(.34,1.32,.64,1); }
@@ -817,21 +820,26 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const hole = ({ x, y, w, h, kind }) => { const r = kind === "band" ? 0 : Math.min(6, w / 2, h / 2); return `M${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h - r}Q${x + w} ${y + h} ${x + w - r} ${y + h}H${x + r}Q${x} ${y + h} ${x} ${y + h - r}V${y + r}Q${x} ${y} ${x + r} ${y}Z`; };
     return (ks.length ? `<svg class="rl-dim" viewBox="0 0 ${m.w} ${m.h}" preserveAspectRatio="none"><path fill-rule="evenodd" d="M0 0H${m.w}V${m.h}H0Z${ks.map(hole).join("")}"/></svg>` : "")
       + ls.map((k) => `<i class="rl-mk line" style="left:${pct(k.x + k.w / 2 - 0.5, m.w)};top:${pct(k.y, m.h)};width:1px;height:${pct(k.h, m.h)}"></i>`).join(""); };
+  // one band across the top of the view, edge to edge under the bar, always the same height, so the rule below never moves. Each
+  // picture is fitted into it (never past 2x, they're captured at 2x) and says which device it is; a pair sits side by side
   const showOne = () => { const r = RL.find((x) => x.key === rSel), v = $("rlView"); if (!r || !v) return; const m = RJ && RJ[r.key];
-    const pct = (a, b) => (a / b * 100).toFixed(3) + "%";
-    const fig = m ? `<figure class="rl-fig${rNo ? " is-no" : ""}${m.no ? " has-sw" : ""}"><div class="rl-pic" style="width:min(100%, ${Math.round(m.w * 1.6)}px, ${Math.round(540 * m.w / m.h)}px)"><img class="y" src="${rImg(r.key)}" alt="">${m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : ""}${veil(m)}</div>${m.no ? `<div class="rl-sw"><i class="pill"></i><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : ""}</figure>` : "";
-    v.innerHTML = `<div class="rl-in">${fig}<div class="rl-hd"><h3>${esc(r.title)}</h3></div><p>${md(r.text.charAt(0).toUpperCase() + r.text.slice(1))}</p></div>`;
+    const pic = (src, w, h, extra = "", cls = "y") => `<div class="rl-pic" data-w="${w}" data-h="${h}"><img class="${cls}" src="${src}" alt="">${extra}</div>`;
+    const dev = (d) => d === "phone" ? "Phone" : "Desktop";
+    let body = "";
+    if (m && m.parts) body = `<div class="rl-yes rl-pair">${m.parts.map((x, i) => `<div class="rl-one">${pic(rImg(r.key).replace(".png", `-${i}.png`), x.w, x.h)}<span class="rl-dev">${dev(x.device)}</span></div>`).join("")}</div>`
+      + (m.no ? `<div class="rl-nope"><div class="rl-one">${pic(rImg(r.key, 1), m.no.w, m.no.h, "", "n")}<span class="rl-dev">Desktop</span></div></div>` : "");
+    else if (m) body = `<div class="rl-yes"><div class="rl-one">${pic(rImg(r.key), m.w, m.h, (m.no ? `<img class="x" src="${rImg(r.key, 1)}" alt="">` : "") + veil(m))}<span class="rl-dev">${dev(m.device)}</span></div></div>`;
+    const sw = m && m.no ? `<div class="rl-sw"><i class="pill"></i><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : "";
+    v.innerHTML = `<figure class="rl-fig${rNo ? " is-no" : ""}">${body}${sw}</figure><div class="rl-in"><h3>${esc(r.title)}</h3><p>${md(r.text.charAt(0).toUpperCase() + r.text.slice(1))}</p></div>`;
+    const fig = v.querySelector(".rl-fig"), size = () => { const W = fig.clientWidth - 96, H = fig.clientHeight - 40 - 76; // room above the toggle and the device names
+      fig.querySelectorAll(".rl-yes, .rl-nope").forEach((g) => { const ps = [...g.querySelectorAll(".rl-pic")], ws = ps.map((e) => +e.dataset.w), hs = ps.map((e) => +e.dataset.h), gap = 48 * (ps.length - 1);
+        let s = ps.map((e, i) => H / hs[i]); const tw = s.reduce((a, x, i) => a + x * ws[i], 0) + gap; if (tw > W) s = s.map((x) => x * (W - gap) / (tw - gap)); s = s.map((x) => Math.min(x, 2));
+        ps.forEach((e, i) => { e.style.width = Math.round(ws[i] * s[i]) + "px"; e.style.height = Math.round(hs[i] * s[i]) + "px"; }); }); };
+    size(); if (!fig._ro) { fig._ro = new ResizeObserver(size); fig._ro.observe(fig); }
     const pill = v.querySelector(".rl-sw .pill"), place = (b, inst) => { if (!pill || !b) return; if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
     place(v.querySelector(".rl-sw .is-on"), true);
-    const im = v.querySelector(".rl-pic img.y"); if (im) { const fill = () => { try { const c = document.createElement("canvas"), W = im.naturalWidth, H = im.naturalHeight; c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
-        const px = [[1, 1], [W - 2, 1], [1, H - 2], [W - 2, H - 2], [W >> 1, 1], [W >> 1, H - 2]].map(([x, y]) => [...g.getImageData(x, y, 1, 1).data]).filter((d) => d[3] > 200).map((d) => d.slice(0, 3).join(","));
-        if (px.length < 3) return; /* a composed picture has no ground of its own: the paper stays */
-        const top = px.sort((a, b) => px.filter((x) => x === b).length - px.filter((x) => x === a).length)[0]; if (px.filter((x) => x === top).length < 3) return; let best = top.split(",").map(Number);
-        if (v.querySelector(".rl-dim")) best = best.map((c, i) => Math.round(c * 0.32 + [251, 249, 246][i] * 0.68)); /* under the veil, the ground is veiled too */
-        v.querySelector(".rl-fig").style.background = `rgb(${best})`; } catch {} };
-      im.complete ? fill() : im.addEventListener("load", fill, { once: true }); }
-    v.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { rNo = b.dataset.no === "1"; v.querySelector(".rl-fig").classList.toggle("is-no", rNo); v.querySelectorAll("[data-no]").forEach((x) => x.classList.toggle("is-on", x === b)); place(b); }));
-    v.style.opacity = 0; v.style.transform = "translateY(6px)"; requestAnimationFrame(() => { v.style.opacity = 1; v.style.transform = "none"; }); };
+    v.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { rNo = b.dataset.no === "1"; fig.classList.toggle("is-no", rNo); v.querySelectorAll("[data-no]").forEach((x) => x.classList.toggle("is-on", x === b)); place(b); }));
+    const tx = v.querySelector(".rl-in"); tx.style.opacity = 0; requestAnimationFrame(() => { tx.style.opacity = 1; }); };
 
   $("apart").onclick = () => toggleApart(!(exTo ? exTo.to : ex));
   const dial = h("div", "dial", stage); dial.hidden = true;

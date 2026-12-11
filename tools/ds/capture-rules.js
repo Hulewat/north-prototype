@@ -40,7 +40,7 @@ const RULES = [
     no: `const a = K.row("Sep → Oct", 380), l = K.leaf("Added Felix"), v = K.leaf("+$380K"); K.style(K.leaf("Sep → Oct"), "font-size:18px;font-weight:700"); K.style(l, "font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8a8f96"); K.style(v, "font-size:16px;font-weight:700;font-style:italic"); K.style(K.leaf("Removed teams"), "font-size:12px;color:#8a8f96")` },
   { k: "type:2", at: "your-day", clip: `K.pad(K.R(K.$(".nd-stg")), 20, 14)`, marks: `K.$$(".nd-stg .nd-f").map((e) => ({ ...K.pad(K.R(e), 4), kind: "box" }))` },
   { k: "color-roles:0", at: "dept-sales", go: salesSend, clip: sendCard, marks: `[{ ...K.pad(K.R(K.leaf("Send").closest("button")), 4), kind: "box" }]` },
-  { k: "color-roles:1", at: "dashboard", go: felix, clip: `K.pad(K.R(K.$(".mtile.is-open svg")), 16, 12)`, marks: `[{ ...K.pad(K.U([...document.querySelectorAll(".mtile.is-open svg line, .mtile.is-open svg circle, .mtile.is-open svg text")].filter((e) => (e.getAttribute("stroke") || e.getAttribute("fill")) === "#ff725c").map(K.R)), 6), kind: "box" }]` },
+  { k: "color-roles:1", at: "dashboard", go: felix, clip: `K.pad(K.R(K.$(".mtile.is-open svg")), 16, 12)`, marks: `[{ ...K.pad(K.U([...document.querySelectorAll(".mtile.is-open svg line, .mtile.is-open svg circle, .mtile.is-open svg text")].filter((e) => (e.getAttribute("stroke") || e.getAttribute("fill")) === "#ff725c").map(K.R).concat([K.R(K.pre("Target $13"))])), 6), kind: "box" }]` }, // the line, its dot and its label are one thing
   { k: "color-roles:2", at: "dashboard", go: felix, clip: sideRows, marks: `[{ ...K.pad(K.R(K.leaf("−$60K")), 5, 4), kind: "box" }]` },
   { k: "color-roles:3", at: "dashboard", go: felix, clip: sideRows, marks: `["+$1.12M", "+$380K"].map((t) => ({ ...K.pad(K.R(K.leaf(t)), 5, 4), kind: "box" }))` },
   { k: "additions-to-the-house-style:0", at: "dashboard", clip: tiles, marks: `[]`,
@@ -92,33 +92,36 @@ const RULES = [
   const meta = fs.existsSync(path.join(OUT, "rules.json")) ? JSON.parse(fs.readFileSync(path.join(OUT, "rules.json"), "utf8")) : {};
   const file = (k, no) => k.replace(/[^a-z0-9]+/gi, "-") + (no ? "-no" : "") + ".png";
   const open = async (p, at) => { await p.goto(URL + "?r=" + Date.now() + "#" + at); await p.waitForTimeout(5200); await p.mouse.move(5, 895).catch(() => {}); await p.evaluate(KIT); };
-  const grab = async (p, clip, out) => { const c = { x: Math.max(0, clip.x), y: Math.max(0, clip.y), width: clip.w, height: clip.h }; await p.screenshot({ path: out, clip: c }); return c; };
+  const grab = async (p, clip, out) => { const vp = p.viewportSize(), x = Math.max(0, clip.x), y = Math.max(0, clip.y), c = { x, y, width: Math.min(clip.w - (x - clip.x), vp.width - x), height: Math.min(clip.h - (y - clip.y), vp.height - y) }; /* never past the screen, so w and h are what the picture holds */ await p.screenshot({ path: out, clip: c }); return c; };
 
-  // whole screens used by the pairs: the desktop and phone day, a meeting on each, a made thing opened as a page
+  // the screens the pairs are made of, each cropped to what the rule is about: the day on each device, a meeting on each, a made thing opened
   const shots = {};
-  const whole = async (name, p, at, go) => { const f = path.join(OUT, "_" + name + ".png"); await open(p, at); if (go) await go(p); await p.screenshot({ path: f }); shots[name] = f; };
+  const whole = async (name, p, at, go, clipX) => { const f = path.join(OUT, "_" + name + ".png"); await open(p, at); if (go) { await go(p); await p.evaluate(KIT); }
+    const vp = p.viewportSize(), clip = clipX ? await p.evaluate(`(${clipX})`) : { x: 0, y: 0, w: vp.width, h: vp.height }; const c = await grab(p, clip, f);
+    shots[name] = { f, w: Math.round(c.width), h: Math.round(c.height), device: p === phone ? "phone" : "desktop" }; };
   const want = (k) => !ONLY.length || ONLY.includes(k);
   if (RULES.some((r) => (r.pair || r.single || r.noPair) && want(r.k))) {
     await whole("desk-day", desk, "your-day"); await whole("phone-day", phone, "your-day");
-    await whole("desk-meet", desk, "your-day", async (p) => { await p.evaluate(() => document.querySelector(".mg-cg-c") && [...document.querySelectorAll("*")].find((e) => e.children.length === 0 && e.textContent.trim() === "Marketing weekly" && e.getBoundingClientRect().y > 500)?.click()); await p.waitForTimeout(1600); });
-    await whole("phone-meet", phone, "your-day", async (p) => { await p.evaluate(() => [...document.querySelectorAll("*")].find((e) => e.children.length === 0 && e.textContent.trim() === "Marketing weekly")?.click()); await p.waitForTimeout(1600); });
+    await whole("desk-meet", desk, "your-day", async (p) => { await p.evaluate(() => [...document.querySelectorAll("*")].find((e) => e.children.length === 0 && e.textContent.trim() === "Marketing weekly" && e.getBoundingClientRect().y > 500)?.click()); await p.waitForTimeout(1600); },
+      `(() => { const t = K.R(K.pre("Read the transcript")), h = K.R(K.pre("Marketing weekly:")); let e = K.pre("Read the transcript"); while (e && e.getBoundingClientRect().width < 560) e = e.parentElement; const c = K.R(e); return { x: c.x - 16, y: h.y - 20, w: c.w + 32, h: t.y + t.h + 24 - (h.y - 20) }; })()`);
+    await whole("phone-meet", phone, "your-day", async (p) => { await p.evaluate(() => [...document.querySelectorAll("*")].find((e) => e.children.length === 0 && e.textContent.trim() === "Marketing weekly")?.click()); await p.waitForTimeout(1600); },
+      `(() => { const r = K.R(K.pre("Read the transcript")); return { x: 0, y: 0, w: 393, h: Math.min(852, r.y + r.h + 24) }; })()`);
     await whole("desk-doc", desk, "dept-sales", async (p) => { await p.evaluate(() => { const e = [...document.querySelectorAll("*")].find((x) => x.children.length === 0 && x.textContent.trim().startsWith("Fello demo deck")); (e.closest("button, a, [role=button]") || e).click(); }); await p.waitForTimeout(1800); await p.mouse.move(5, 895); await p.waitForTimeout(300); });
   }
-  // two screens side by side, or a phone page shrunk into a modal over the desktop: built from the real captures
+  // a phone page shrunk into a modal over a blurred desktop: what "Not this" looks like, built from the real captures
   const compose = async (html, w, h, out) => { const c = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: S }); await c.setContent(`<body style="margin:0;background:transparent">${html}</body>`); await c.waitForTimeout(200); await c.screenshot({ path: out, omitBackground: true }); await c.close(); };
   const uri = (f) => "data:image/png;base64," + fs.readFileSync(f).toString("base64");
-  const PAIR = (a, bb) => `<div style="display:flex;align-items:flex-end;gap:36px;padding:0"><img src="${uri(shots[a])}" style="width:880px;border-radius:10px;display:block"><img src="${uri(shots[bb])}" style="width:250px;border-radius:22px;display:block"></div>`;
-  const MODAL = () => `<div style="position:relative;width:1166px;height:729px;border-radius:10px;overflow:hidden"><img src="${uri(shots["desk-day"] || "")}" style="width:100%;display:block;filter:blur(6px);transform:scale(1.02)"><div style="position:absolute;inset:0;background:rgba(9,53,85,.22)"></div><img src="${uri(shots["phone-day"] || "")}" style="position:absolute;left:50%;top:50%;width:270px;transform:translate(-50%,-50%);border-radius:16px;display:block"></div>`;
+  const MODAL = () => `<div style="position:relative;width:1440px;height:900px;overflow:hidden"><img src="${uri(shots["desk-day"].f)}" style="width:100%;display:block;filter:blur(6px);transform:scale(1.02)"><div style="position:absolute;inset:0;background:rgba(9,53,85,.22)"></div><img src="${uri(shots["phone-day"].f)}" style="position:absolute;left:50%;top:50%;width:330px;transform:translate(-50%,-50%);border-radius:18px;display:block"></div>`;
 
   for (const r of RULES) {
     if (!want(r.k)) continue;
-    const m = { marks: [], no: false };
+    const m = { marks: [], no: false, device: r.phone ? "phone" : "desktop" };
     if (r.pair || r.single) {
-      const f = path.join(OUT, file(r.k));
-      if (r.pair) await compose(PAIR(...r.pair), 1166, 560, f); else await compose(`<img src="${uri(shots[r.single])}" style="width:1166px;display:block;border-radius:10px">`, 1166, 729, f);
-      Object.assign(m, r.pair ? { w: 1166, h: 560 } : { w: 1166, h: 729 });
-      if (r.noPair) { await compose(MODAL(), 1166, 729, path.join(OUT, file(r.k, 1))); m.no = true; if (r.pair) { m.h = 729; await compose(`<div style="height:729px;display:flex;align-items:center">${PAIR(...r.pair)}</div>`, 1166, 729, f); } }
-      meta[r.k] = m; console.log("rule", r.k, "(composed)"); continue;
+      const names = r.pair || [r.single];
+      m.parts = names.map((n, i) => { const sh = shots[n]; fs.copyFileSync(sh.f, path.join(OUT, file(r.k).replace(".png", r.pair ? `-${i}.png` : ".png"))); return { w: sh.w, h: sh.h, device: sh.device }; });
+      if (!r.pair) Object.assign(m, { w: m.parts[0].w, h: m.parts[0].h, device: m.parts[0].device }), delete m.parts;
+      if (r.noPair) { await compose(MODAL(), 1440, 900, path.join(OUT, file(r.k, 1))); m.no = { w: 1440, h: 900, device: "desktop" }; }
+      meta[r.k] = m; console.log("rule", r.k, "(from screens)"); continue;
     }
     const p = r.phone ? phone : desk;
     try {

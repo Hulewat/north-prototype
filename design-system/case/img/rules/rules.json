@@ -3,7 +3,8 @@
   "marks": [],
   "no": true,
   "w": 447,
-  "h": 124
+  "h": 124,
+  "device": "desktop"
  },
  "type:2": {
   "marks": [
@@ -38,7 +39,8 @@
   ],
   "no": false,
   "w": 916,
-  "h": 228
+  "h": 228,
+  "device": "desktop"
  },
  "color-roles:0": {
   "marks": [
@@ -52,19 +54,21 @@
   ],
   "no": false,
   "w": 509,
-  "h": 217
+  "h": 217,
+  "device": "desktop"
  },
  "color-roles:1": {
   "marks": [
    {
     "x": 50.6,
-    "y": 52.5,
+    "y": 13.8,
     "w": 563.2,
-    "h": 17.5,
+    "h": 56.2,
     "kind": "box"
    }
   ],
   "no": false,
+  "device": "desktop",
   "w": 624,
   "h": 301
  },
@@ -80,7 +84,8 @@
   ],
   "no": false,
   "w": 447,
-  "h": 124
+  "h": 124,
+  "device": "desktop"
  },
  "color-roles:3": {
   "marks": [
@@ -101,13 +106,15 @@
   ],
   "no": false,
   "w": 447,
-  "h": 124
+  "h": 124,
+  "device": "desktop"
  },
  "additions-to-the-house-style:0": {
   "marks": [],
   "no": true,
   "w": 1106,
-  "h": 229
+  "h": 229,
+  "device": "desktop"
  },
  "additions-to-the-house-style:1": {
   "marks": [
@@ -121,13 +128,29 @@
   ],
   "no": true,
   "w": 381,
-  "h": 183
+  "h": 183,
+  "device": "phone"
  },
  "what-a-screen-shows:0": {
   "marks": [],
-  "no": true,
-  "w": 1166,
-  "h": 729
+  "no": {
+   "w": 1440,
+   "h": 900,
+   "device": "desktop"
+  },
+  "device": "desktop",
+  "parts": [
+   {
+    "w": 1440,
+    "h": 900,
+    "device": "desktop"
+   },
+   {
+    "w": 393,
+    "h": 852,
+    "device": "phone"
+   }
+  ]
  },
  "what-a-screen-shows:1": {
   "marks": [
@@ -141,19 +164,32 @@
   ],
   "no": true,
   "w": 381,
-  "h": 183
+  "h": 183,
+  "device": "phone"
  },
  "what-a-screen-shows:2": {
   "marks": [],
   "no": false,
-  "w": 1166,
-  "h": 560
+  "device": "desktop",
+  "parts": [
+   {
+    "w": 740,
+    "h": 174,
+    "device": "desktop"
+   },
+   {
+    "w": 393,
+    "h": 360,
+    "device": "phone"
+   }
+  ]
  },
  "what-a-screen-shows:4": {
   "marks": [],
   "no": true,
   "w": 916,
-  "h": 228
+  "h": 228,
+  "device": "desktop"
  },
  "what-a-screen-shows:5": {
   "marks": [
@@ -167,7 +203,8 @@
   ],
   "no": true,
   "w": 600,
-  "h": 84
+  "h": 84,
+  "device": "desktop"
  },
  "what-a-screen-shows:6": {
   "marks": [
@@ -181,7 +218,8 @@
   ],
   "no": true,
   "w": 381,
-  "h": 183
+  "h": 183,
+  "device": "phone"
  },
  "what-a-screen-shows:7": {
   "marks": [
@@ -195,13 +233,15 @@
   ],
   "no": true,
   "w": 381,
-  "h": 183
+  "h": 183,
+  "device": "phone"
  },
  "what-a-screen-shows:8": {
   "marks": [],
   "no": true,
   "w": 1106,
-  "h": 293
+  "h": 293,
+  "device": "desktop"
  },
  "say-the-verb-north-brings-the-rest:2": {
   "marks": [
@@ -215,19 +255,26 @@
   ],
   "no": false,
   "w": 509,
-  "h": 217
+  "h": 217,
+  "device": "desktop"
  },
  "desktop-is-not-the-phone-the-other-way-round-too:0": {
   "marks": [],
-  "no": true,
-  "w": 1166,
-  "h": 729
+  "no": {
+   "w": 1440,
+   "h": 900,
+   "device": "desktop"
+  },
+  "device": "desktop",
+  "w": 1440,
+  "h": 900
  },
  "desktop-is-not-the-phone-the-other-way-round-too:1": {
   "marks": [],
   "no": false,
-  "w": 1166,
-  "h": 729
+  "device": "desktop",
+  "w": 1440,
+  "h": 900
  },
  "buttons:0": {
   "marks": [
@@ -241,7 +288,8 @@
   ],
   "no": true,
   "w": 509,
-  "h": 217
+  "h": 217,
+  "device": "desktop"
  },
  "buttons:1": {
   "marks": [
@@ -255,13 +303,15 @@
   ],
   "no": true,
   "w": 600,
-  "h": 84
+  "h": 84,
+  "device": "desktop"
  },
  "every-chart-is-live-decks-included": {
   "marks": [],
   "no": false,
   "w": 624,
-  "h": 337
+  "h": 337,
+  "device": "desktop"
  },
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:0": {
   "marks": [
@@ -275,7 +325,8 @@
   ],
   "no": true,
   "w": 447,
-  "h": 124
+  "h": 124,
+  "device": "desktop"
  },
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1": {
   "marks": [
@@ -289,25 +340,29 @@
   ],
   "no": true,
   "w": 447,
-  "h": 152
+  "h": 152,
+  "device": "desktop"
  },
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:2": {
   "marks": [],
   "no": true,
   "w": 447,
-  "h": 124
+  "h": 124,
+  "device": "desktop"
  },
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3": {
   "marks": [],
   "no": false,
   "w": 421,
-  "h": 420
+  "h": 420,
+  "device": "desktop"
  },
  "team-pages-same-bones-each-team-s-own-heart": {
   "marks": [],
   "no": false,
   "w": 1194,
-  "h": 872
+  "h": 872,
+  "device": "desktop"
  },
  "what-a-screen-shows:3": {
   "marks": [
@@ -321,7 +376,8 @@
   ],
   "no": true,
   "w": 640,
-  "h": 249
+  "h": 249,
+  "device": "desktop"
  },
  "say-the-verb-north-brings-the-rest:0": {
   "marks": [
@@ -342,7 +398,8 @@
   ],
   "no": false,
   "w": 792,
-  "h": 315
+  "h": 315,
+  "device": "desktop"
  },
  "say-the-verb-north-brings-the-rest:1": {
   "marks": [
@@ -356,7 +413,8 @@
   ],
   "no": false,
   "w": 792,
-  "h": 551
+  "h": 551,
+  "device": "desktop"
  },
  "say-the-verb-north-brings-the-rest:3": {
   "marks": [
@@ -370,7 +428,8 @@
   ],
   "no": false,
   "w": 792,
-  "h": 135
+  "h": 135,
+  "device": "desktop"
  },
  "say-the-verb-north-brings-the-rest:4": {
   "marks": [
@@ -384,6 +443,7 @@
   ],
   "no": false,
   "w": 792,
-  "h": 263
+  "h": 263,
+  "device": "desktop"
  }
 }
