@@ -3,6 +3,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
+/* no ring when you click; a quiet navy ring only when you move by keyboard */
+html:not(.kb) :focus { outline: none; }
+html.kb :focus-visible { outline: 1.5px solid var(--navy); outline-offset: 2px; }
 /* North's own look, single theme on purpose: the product ships light only */
 :root { color-scheme: light;
   --navy: #093555; --ink: #545454; --mute: #7f7f7f; --line: #e8e8e8; --edge: #d3d3d3; --paper: #fefbf9; --tray: #e8e8e8; --seg: #ededed;
@@ -412,6 +415,7 @@ pre.spec-out .s { color: var(--teal); }
 </div>
 
 <script>
+addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentElement.classList.add("kb"); }, true); addEventListener("pointerdown", () => document.documentElement.classList.remove("kb"), true);
 (async () => {
   // ---------- curves: the product's own (values from motion.json, generated from motion-spec.js)
   const bez = (x1, y1, x2, y2) => (t) => { if (t <= 0) return 0; if (t >= 1) return 1; let a = 0, b = 1, u = t;
@@ -596,7 +600,7 @@ pre.spec-out .s { color: var(--teal); }
   const FULL = { x: 0, y: 0, w: 1440, h: 900 };
   let AUD = "people"; try { AUD = localStorage.getItem("tk-aud") || "people"; } catch {}
   // the camera's angle when it's taken apart; tune it live with Angle and copy the values to share
-  const ISO0 = { x: 62, z: -45, gap: 0.42 }; let ISO = { ...ISO0 }; try { Object.assign(ISO, JSON.parse(localStorage.getItem("tk-iso3") || "{}")); } catch {}
+  const ISO0 = { x: 62, z: -45, gap: 0.42 }; let ISO = { ...ISO0 }; /* the Angle dial is hidden: always the default angle */ try { localStorage.removeItem("tk-iso3"); } catch {}
   let cur = null, scene = null, cam = { s: 1, x: 0, y: 0 }, camTo = null, ex = 0, exTo = null, hot = null;
   const now = () => performance.now() / 1000;
 
@@ -652,7 +656,7 @@ pre.spec-out .s { color: var(--teal); }
     setEx(was); const W = (v, o, d) => (v - o - d) / c0.s, wB = (x1 - x0) / c0.s, m = 0; // no names beside the layers any more, so nothing to leave room for
     return { x: W(x0, sr.left, c0.x) - m, y: W(y0, sr.top, c0.y), w: wB + m, h: (y1 - y0) / c0.s };
   }
-  function toggleApart(on) { if (!scene) return; camTo = null; exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: fit(on ? apartRect() : restRect(), on ? 40 : undefined, on ? 1.4 : 0.9) }; stage.classList.toggle("can-zoom", on); $("angleB").hidden = !on; if (!on) { dial.hidden = true; $("angleB").classList.remove("is-on"); } $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
+  function toggleApart(on) { if (!scene) return; camTo = null; exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: fit(on ? apartRect() : restRect(), on ? 40 : undefined, on ? 1.4 : 0.9) }; stage.classList.toggle("can-zoom", on); $("angleB").hidden = true; if (!on) { dial.hidden = true; $("angleB").classList.remove("is-on"); } $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
 
   // ---------- hover anything that names a layer and that layer lights up everywhere: its plane, its name, its rows
   const setHot = (l) => { hot = l; if (!scene) return; scene.rig.classList.toggle("has-hot", !!l); document.querySelectorAll("[data-l]").forEach((e) => e.classList.toggle("is-hot", !!l && e.dataset.l === l)); };
