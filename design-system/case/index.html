@@ -478,7 +478,7 @@ pre.spec-out .s { color: var(--teal); }
 .sh code { margin-top: 6px; font: 400 11px/15px var(--mono); color: var(--mute); }
 @media (max-width: 900px) { .sp-bd, .rd { grid-template-columns: minmax(0, 1fr); } .shs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .mo-all { max-width: 1080px; }
-.mo-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; margin-bottom: 8px; } /* one move a line */
+.mo-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 8px; } /* one move a line, the lines touching: the colored graphs run as one column */
 .mo-grid > .mo-c { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 360px); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 40px; } /* its curve and the part making it, then what it is beside them */
 .mo-grid > .mo-c > .mo-pair { grid-column: 1; grid-row: 1 / -1; margin-bottom: 0; }
 .mo-grid > .mo-c > b { grid-column: 2; grid-row: 2; } .mo-grid > .mo-c > p { grid-column: 2; grid-row: 3; margin-top: 3px; } .mo-grid > .mo-c > code { grid-column: 2; grid-row: 4; margin-top: 6px; }
