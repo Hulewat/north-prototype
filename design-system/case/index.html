@@ -5,72 +5,74 @@
 <style>
 /* North's own look, single theme on purpose: the product ships light only */
 :root { color-scheme: light;
-  --navy: #093555; --navy-fill: #1f5a8c; --mtd: #84a4c0; --ink: #545454; --mute: #7f7f7f; --line: #e8e8e8; --edge: #d3d3d3; --paper: #fefbf9; --tray: #e8e8e8; --seg: #ededed;
-  --coral: #ff725c; --teal: #0b7d6b; --plum: #9b1b5a;
+  --navy: #093555; --ink: #545454; --mute: #7f7f7f; --line: #e8e8e8; --edge: #d3d3d3; --paper: #fefbf9; --tray: #e8e8e8; --seg: #ededed;
+  --coral: #ff725c; --teal: #0b7d6b;
   --f: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --grain-l: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 -.12'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   --glide: cubic-bezier(.32,.72,0,1); --settle: cubic-bezier(.22,1,.36,1); }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 14px/20px var(--f); -webkit-font-smoothing: antialiased; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
-/* one workspace: parts on the left, the thing itself in the middle, how to read it on the right */
-.app { display: grid; grid-template-columns: 232px minmax(0, 1fr) 360px; grid-template-rows: 56px minmax(0, 1fr); height: 100vh; min-height: 640px; }
+/* one workspace: the parts, the thing itself, how it moves */
+.app { display: grid; grid-template-columns: 216px minmax(0, 1fr) 340px; grid-template-rows: 56px minmax(0, 1fr); height: 100vh; min-height: 600px; }
 .bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); }
-.bar .brand { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--navy); }
-.bar .brand svg { width: 20px; height: 20px; }
-.bar .crumb { font-size: 14px; color: var(--mute); }
-.bar .crumb b { font-weight: 500; color: var(--navy); }
+.brand { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 600; color: var(--navy); }
+.brand svg { width: 20px; height: 20px; }
+.crumb { font-size: 14px; color: var(--mute); }
+.crumb b { font-weight: 500; color: var(--navy); }
 .aud { margin-left: auto; display: flex; gap: 22px; height: 100%; }
 .aud button { position: relative; font-size: 14px; font-weight: 500; color: var(--mute); }
 .aud button::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--navy); transform: scaleX(0); transition: transform .35s var(--glide); }
 .aud button.is-on { color: var(--navy); }
 .aud button.is-on::after { transform: none; }
 
-/* the rail */
-.rail { padding: 18px 12px; border-right: 1px solid var(--line); overflow: auto; }
-.rail h6 { margin: 14px 10px 6px; font-size: 12px; font-weight: 500; color: var(--mute); }
+.rail { padding: 18px 10px; border-right: 1px solid var(--line); overflow: auto; }
+.rail h6 { margin: 16px 10px 6px; font-size: 12px; font-weight: 500; color: var(--mute); }
 .rail h6:first-child { margin-top: 0; }
-.ri { display: block; width: 100%; padding: 8px 10px; border-radius: 6px; text-align: left; transition: background-color .2s; }
-.ri b { display: block; font-size: 14px; font-weight: 500; color: var(--navy); }
-.ri span { display: block; font-size: 14px; color: var(--mute); }
-.ri:hover { background: rgba(9,53,85,.04); }
-.ri.is-on { background: #fff; box-shadow: 0 0 0 .5px var(--edge); }
+.ri { position: relative; display: block; width: 100%; padding: 7px 10px; border-radius: 6px; text-align: left; overflow: hidden; }
+.ri::before { content: ""; position: absolute; inset: 0; background: rgba(9,53,85,.045); clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); transition: clip-path .45s var(--glide); }
+.ri:hover::before { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
+.ri b, .ri span { position: relative; display: block; font-size: 14px; }
+.ri b { font-weight: 500; color: var(--navy); }
+.ri span { color: var(--mute); }
 .ri.is-on b { color: var(--coral); }
 
-/* the middle: stage, its controls, the timeline */
-.mid { display: grid; grid-template-rows: minmax(0, 1fr) auto auto; min-width: 0; min-height: 0; }
+/* the middle: the stage, and one slim row of controls */
+.mid { display: grid; grid-template-rows: minmax(0, 1fr) auto; min-width: 0; min-height: 0; }
 .stage { position: relative; overflow: hidden; min-height: 300px; }
 .world { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.world iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; border-radius: 14px; pointer-events: none; transition: opacity .5s; background: #f6f6f5; }
+.world iframe { position: absolute; left: 0; top: 0; width: 1440px; height: 900px; border: 0; border-radius: 14px; pointer-events: none; }
 .spec { position: absolute; }
 .rig { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 50%; }
-.plane { position: absolute; inset: 0; transform-style: flat; transition: filter .25s; }
-.ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(9,53,85,.2); opacity: var(--e, 0); pointer-events: none; }
+.plane { position: absolute; inset: 0; transition: filter .25s; }
+.rig.has-hot .plane:not(.is-hot) { filter: opacity(.14); }
+.ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); opacity: var(--e, 0); pointer-events: none; }
 .plane.is-hot .ol { box-shadow: inset 0 0 0 1.5px var(--coral); }
-.rig.has-hot .plane:not(.is-hot) { filter: opacity(.16); }
 .plane .k { position: absolute; left: 0; width: 1px; height: 1px; }
+.img { position: absolute; background-repeat: no-repeat; }
 .wait { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--mute); transition: opacity .4s; pointer-events: none; }
 .spots { position: absolute; inset: 0; }
 .spot { position: absolute; border-radius: 10px; cursor: pointer; }
 .spot::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(9,53,85,.06); clip-path: circle(0 at var(--x, 50%) var(--y, 50%)); transition: clip-path .5s var(--glide); }
-.spot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(9,53,85,0); transition: box-shadow .3s; }
 .spot:hover::before { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
-.spot:hover::after { box-shadow: inset 0 0 0 1px rgba(9,53,85,.35); }
-.tip { position: absolute; z-index: 5; max-width: 260px; padding: 9px 12px 10px; border-radius: 8px; color: #fff; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .3s var(--settle);
+.tip { position: absolute; z-index: 5; padding: 8px 12px 9px; border-radius: 8px; color: #fff; pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity .2s, transform .3s var(--settle);
   background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,0) 60%), rgba(9,53,85,.84); -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); }
 .tip.is-on { opacity: 1; transform: none; }
-.tip b { display: block; font-size: 14px; font-weight: 600; }
-.tip span { display: block; font-size: 13px; color: rgba(255,255,255,.86); }
+.tip b { font-size: 14px; font-weight: 600; }
+.tip span { margin-left: 6px; font-size: 14px; color: rgba(255,255,255,.8); }
+/* taken apart, each plane carries its own name and its own clock */
 .labels { position: absolute; inset: 0; pointer-events: none; }
-.lab { position: absolute; transform: translate(-100%, -50%); padding-right: 14px; white-space: nowrap; text-align: right; font-size: 13px; font-weight: 500; color: var(--navy); opacity: 0; pointer-events: auto; cursor: default; transition: color .2s; }
-.lab::after { content: ""; position: absolute; right: 0; top: 50%; width: 8px; height: 1px; background: rgba(9,53,85,.3); }
-.lab small { display: none; font: 400 11px/14px var(--mono); color: var(--mute); }
-.lab.is-hot { color: var(--coral); }
+.lab { position: absolute; transform: translate(-100%, -50%); padding-right: 14px; white-space: nowrap; text-align: right; opacity: 0; cursor: default; }
+.lab::after { content: ""; position: absolute; right: 0; top: 10px; width: 8px; height: 1px; background: rgba(9,53,85,.3); }
+.lab b { display: block; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--navy); transition: color .2s; }
+.lab i { display: block; margin: 3px 0 0 auto; width: 56px; height: 2px; border-radius: 1px; background: rgba(9,53,85,.12); overflow: hidden; }
+.lab i u { display: block; height: 100%; background: var(--navy); transform-origin: 0 0; transition: background-color .2s; }
+.lab.is-hot b { color: var(--coral); }
+.lab.is-hot i u { background: var(--coral); }
 
-.ctl { display: flex; align-items: center; gap: 18px; padding: 12px 24px; border-top: 1px solid var(--line); font-size: 14px; }
+.ctl { display: flex; align-items: center; gap: 18px; padding: 11px 24px; border-top: 1px solid var(--line); font-size: 14px; }
 .ctl[hidden] { display: none !important; }
 .btn { height: 34px; padding: 0 14px; border-radius: 4px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .lk { font-weight: 500; color: var(--navy); white-space: nowrap; }
@@ -80,46 +82,38 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .scrub::-moz-range-track { height: 1px; background: var(--edge); }
 .scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -5.5px; border-radius: 50%; background: var(--navy); }
 .scrub::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--navy); }
-.tnow { width: 48px; text-align: right; font: 500 12px/1 var(--mono); color: var(--navy); font-variant-numeric: tabular-nums; }
+.tnow { width: 44px; text-align: right; font: 500 12px/1 var(--mono); color: var(--navy); font-variant-numeric: tabular-nums; }
 
-.tl { position: relative; padding: 4px 24px 14px; overflow: hidden; }
-.tl[hidden] { display: none !important; }
-.tr { display: grid; grid-template-columns: 236px minmax(0, 1fr); align-items: center; gap: 16px; height: 26px; border-radius: 4px; cursor: default; }
-.tn { min-width: 0; font-size: 13px; font-weight: 500; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .2s; }
-.tn small { margin-left: 6px; font: 400 11px var(--mono); color: var(--mute); }
-.is-agents .tn { font: 400 12px var(--mono); }
-.is-agents .lab small { display: block; }
-.is-agents .tr, .is-agents .ax { grid-template-columns: 300px minmax(0, 1fr); }
-.tr.is-hot .tn { color: var(--coral); }
-.lane { position: relative; height: 100%; }
-.tb { position: absolute; top: 7px; height: 12px; border-radius: 2px; background: var(--grain-l), var(--navy); overflow: hidden; transition: background-color .2s; }
-.tr.is-hot .tb { background-color: var(--coral); }
-.tb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.tb i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(254,251,249,.5); }
-.ax { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 16px; margin-top: 4px; }
-.ax > div { position: relative; height: 16px; font: 500 11px/16px var(--mono); color: var(--mute); }
-.ax > div span { position: absolute; transform: translateX(-50%); }
-.ph { position: absolute; top: 4px; bottom: 34px; width: 1px; background: var(--coral); pointer-events: none; }
-.land { position: absolute; top: 4px; bottom: 34px; width: 0; border-left: 1px dashed rgba(9,53,85,.35); pointer-events: none; }
-.land span { position: absolute; left: 6px; bottom: -2px; font: 500 11px var(--mono); color: var(--navy); white-space: nowrap; }
-
-/* the right: how to read it, for people or for agents */
+/* the right: the part, read for people or for agents; its timing lives here, not under the stage */
 .side { border-left: 1px solid var(--line); overflow: auto; padding: 24px 24px 32px; }
-.kick { margin: 0 0 6px; font-size: 13px; font-weight: 500; color: var(--coral); }
-.side h2 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); }
-.rule { margin: 12px 0 0; font-size: 15px; line-height: 23px; color: var(--ink); text-wrap: pretty; }
-.side h5 { margin: 26px 0 8px; font-size: 13px; font-weight: 500; color: var(--mute); }
-.watch { margin: 0; padding: 0; list-style: none; }
-.watch li { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 20px; color: var(--navy); cursor: default; transition: color .2s; }
-.watch li span { font: 500 12px/20px var(--mono); color: var(--mute); }
-.watch li.is-hot { color: var(--coral); }
+.kick { margin: 0 0 4px; font-size: 13px; font-weight: 500; color: var(--coral); }
+.side h2 { margin: 0; font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); }
+.rule { margin: 10px 0 0; font-size: 14px; line-height: 22px; color: var(--ink); text-wrap: pretty; }
+.side h5 { display: flex; justify-content: space-between; margin: 24px 0 6px; font-size: 13px; font-weight: 500; color: var(--mute); }
+.side h5 span { font: 500 12px var(--mono); }
+.clk { position: relative; }
+.row { padding: 8px 0 9px; border-top: 1px solid var(--line); cursor: default; }
+.row b { display: block; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); transition: color .2s; }
+.row b small { margin-left: 6px; font: 400 11px var(--mono); color: var(--mute); }
+.is-agents .row b { font: 400 12px/18px var(--mono); }
+.row.is-hot b { color: var(--coral); }
+.lane { position: relative; height: 8px; margin-top: 7px; }
+.lane::before { content: ""; position: absolute; left: 0; right: 0; top: 3.5px; height: 1px; background: var(--line); }
+.tb { position: absolute; top: 0; height: 8px; border-radius: 2px; background: var(--navy); overflow: hidden; transition: background-color .2s; }
+.row.is-hot .tb { background: var(--coral); }
+.tb svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tb i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(254,251,249,.55); }
+.ph { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--coral); pointer-events: none; }
 .fact { margin: 0; font-size: 14px; line-height: 21px; color: var(--ink); }
+.watch { margin: 0; padding: 0; list-style: none; }
+.watch li { display: grid; grid-template-columns: 22px minmax(0, 1fr); padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; line-height: 20px; color: var(--navy); }
+.watch li span { font: 500 12px/20px var(--mono); color: var(--mute); }
 .nums { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 16px; margin-top: 8px; }
 .nums b { display: block; font-size: 30px; line-height: 34px; font-weight: 500; letter-spacing: -0.02em; color: var(--navy); }
 .nums span { font-size: 13px; line-height: 18px; color: var(--ink); }
-.copy { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+.copy { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
 .copy em { font-style: normal; font-size: 13px; color: var(--mute); }
-pre.spec-out { margin: 14px 0 0; padding: 14px 14px 16px; border-radius: 8px; background: #f6f4f1; box-shadow: inset 0 0 0 .5px var(--edge); font: 400 11.5px/17px var(--mono); color: var(--navy); white-space: pre-wrap; word-break: break-word; }
+pre.spec-out { margin: 0; padding: 14px; border-radius: 8px; background: #f6f4f1; box-shadow: inset 0 0 0 .5px var(--edge); font: 400 11.5px/17px var(--mono); color: var(--navy); white-space: pre-wrap; word-break: break-word; }
 pre.spec-out .k { color: var(--mute); }
 pre.spec-out .s { color: var(--teal); }
 .side a { color: var(--navy); font-weight: 500; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgba(9,53,85,.3); }
@@ -143,45 +137,38 @@ pre.spec-out .s { color: var(--teal); }
 .cta { position: absolute; left: 670px; top: 508px; height: 34px; padding: 0 14px; display: flex; align-items: center; border-radius: 4px; background: var(--navy); color: #fff; font-size: 13px; font-weight: 500; }
 .ibx { position: absolute; top: 13px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 4px; }
 
-/* the bubble and the topics, on a plain page */
-.pg { position: absolute; inset: 0; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 .5px var(--edge); overflow: hidden; }
-.pg h4 { margin: 24px 28px 0; font-size: 20px; line-height: 26px; font-weight: 500; color: var(--navy); }
-.pg .row { position: absolute; left: 28px; right: 28px; height: 54px; border-radius: 8px; background: #f2f1ef; }
-.bub { position: absolute; background: #f3f5f7; box-shadow: 0 0 0 .5px rgba(9,53,85,.1); }
+/* the bubble, over the real page */
+.bub { position: absolute; background: #f3f5f7; box-shadow: 0 0 0 .5px rgba(9,53,85,.12); }
 .phx { position: absolute; font-size: 14px; color: var(--mute); white-space: nowrap; }
 .go { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); display: grid; place-items: center; }
 .ptr { position: absolute; width: 16px; height: 20px; }
+/* the chat and its topics */
+.chatpg { position: absolute; inset: 0; border-radius: 12px; background: var(--paper); box-shadow: inset 0 0 0 .5px var(--edge); }
+.msg { position: absolute; right: 28px; top: 28px; border-radius: 14px 14px 4px 14px; background: var(--navy); color: #fff; padding: 9px 14px; font-size: 14px; }
+.ansr { position: absolute; left: 64px; right: 40px; top: 86px; margin: 0; font-size: 14px; line-height: 22px; color: var(--navy); }
 .ticks { position: absolute; left: 6px; top: 50%; display: flex; flex-direction: column; gap: 7px; transform: translateY(-50%); }
 .ticks i { display: block; width: 8px; height: 2px; border-radius: 1px; background: rgba(9,53,85,.2); }
 .ticks i.on { width: 12px; background: var(--navy); }
-.tp { position: absolute; left: 20px; top: 52px; height: 196px; border-radius: 0 12px 12px 0; background: #fff; box-shadow: inset -0.5px 0 0 rgba(9,53,85,.25), inset 0 0.5px 0 rgba(9,53,85,.25), inset 0 -0.5px 0 rgba(9,53,85,.25); }
-.tpt { position: absolute; left: 36px; top: 64px; font-size: 11px; font-weight: 500; color: var(--mute); }
-.tpr { position: absolute; left: 36px; font-size: 13px; font-weight: 500; color: var(--navy); white-space: nowrap; }
+.tp { position: absolute; left: 20px; top: 62px; height: 196px; border-radius: 0 12px 12px 0; background: var(--paper); box-shadow: inset -0.5px 0 0 rgba(9,53,85,.25), inset 0 0.5px 0 rgba(9,53,85,.25), inset 0 -0.5px 0 rgba(9,53,85,.25); }
+.tpt { position: absolute; left: 36px; top: 74px; font-size: 12px; font-weight: 500; color: var(--mute); }
+.tpr { position: absolute; left: 36px; font-size: 14px; font-weight: 500; color: var(--navy); white-space: nowrap; }
 .tpr.on { color: var(--coral); }
-.msg { position: absolute; right: 28px; top: 28px; border-radius: 14px 14px 4px 14px; background: var(--navy); color: #fff; padding: 9px 14px; font-size: 14px; }
-.ans { position: absolute; left: 60px; height: 2px; border-radius: 1px; background: var(--edge); }
 
 @media (max-width: 1100px) {
-  .app { grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: 56px minmax(520px, 1fr) auto; height: auto; }
+  .app { grid-template-columns: 196px minmax(0, 1fr); grid-template-rows: 56px minmax(520px, 1fr) auto; height: auto; }
   .side { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
 }
 @media (max-width: 720px) {
   .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px auto auto auto; }
-  .mid { grid-template-rows: auto auto auto; }
-  .stage { height: 62vh; min-height: 360px; }
-  .is-agents .tr, .is-agents .ax { grid-template-columns: 140px minmax(0, 1fr); }
-  .land span, .labels { display: none; }
-  .aud { gap: 16px; }
-  .rail { display: flex; gap: 4px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
-  .rail h6 { display: none; }
+  .mid { grid-template-rows: auto auto; }
+  .stage { height: 60vh; min-height: 340px; }
+  .rail { display: flex; gap: 2px; padding: 8px 10px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
+  .rail h6, .ri span, .crumb, .labels { display: none; }
   .ri { width: auto; flex: none; }
-  .ri span { display: none; }
-  .bar .crumb { display: none; }
-  .tr, .ax { grid-template-columns: 120px minmax(0, 1fr); }
+  .aud { gap: 16px; }
   .ctl { gap: 12px; padding: 10px 16px; flex-wrap: wrap; }
-  .tl { padding: 4px 16px 14px; }
 }
-@media (prefers-reduced-motion: reduce) { .spot::before, .plane, .aud button::after { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .spot::before, .ri::before, .plane, .aud button::after { transition: none; } }
 </style>
 
 <div class="app" id="app">
@@ -194,7 +181,6 @@ pre.spec-out .s { color: var(--teal); }
   <main class="mid">
     <div class="stage" id="stage"><div class="world" id="world"><iframe id="north" src="north.html#dashboard" title="North, live" tabindex="-1"></iframe></div><div class="spots" id="spots"></div><div class="labels" id="labels"></div><div class="tip" id="tip"></div><div class="wait" id="wait">Opening North…</div></div>
     <div class="ctl" id="ctl" hidden><button class="btn" id="apart">Take it apart</button><button class="lk" id="replay">Replay</button><button class="lk" id="slow">Slow it down</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the move"><span class="tnow" id="tnow">0.00s</span></div>
-    <div class="tl" id="tl" hidden></div>
   </main>
   <aside class="side" id="side"></aside>
 </div>
@@ -214,9 +200,12 @@ pre.spec-out .s { color: var(--teal); }
   const stag = (p, i, n, s) => cl((p - (n > 1 ? (i / (n - 1)) * s : 0)) / Math.max(0.0001, 1 - s));
   const h = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; parent && parent.append(e); return e; };
   const $ = (id) => document.getElementById(id);
+  // a picture of one layer of the real product, captured at 1.5x; drawn at world size, optionally a slice of it
+  const pic = (parent, src, w, h0, x = 0, y = 0, sx = 0, sy = 0) => { const e = h("div", "img", parent); Object.assign(e.style, { left: x + "px", top: y + "px", width: w + "px", height: h0 + "px", backgroundImage: `url(${src})`, backgroundSize: `${pic.W[src][0]}px ${pic.W[src][1]}px`, backgroundPosition: `${-sx}px ${-sy}px` }); return e; };
+  pic.W = { "img/frame.jpg": [1440, 800], "img/full.jpg": [1440, 900], "img/card.png": [1066, 394], "img/bars.png": [1066, 394], "img/plan.png": [1066, 394], "img/proj.png": [1066, 394], "img/tiles.png": [1066, 189] };
 
   // ---------- one file feeds both readers
-  let DATA; try { DATA = await (await fetch("parts.json")).json(); } catch { DATA = { parts: [] }; }
+  let DATA; try { DATA = await (await fetch("parts.json")).json(); } catch { DATA = { parts: [], files: {} }; }
   const PART = Object.fromEntries(DATA.parts.map((p) => [p.id, p]));
   DATA.parts.forEach((p) => p.tracks.forEach((x) => { x.fn = x.spring ? spring(...x.spring) : EASE[x.ease]; if (x.spring) x.dur = +x.fn.dur.toFixed(2); }));
   const pOf = (t, x) => x.fn(x.spring ? t - x.at : (t - x.at) / x.dur);
@@ -224,17 +213,43 @@ pre.spec-out .s { color: var(--teal); }
   // ---------- the parts, built as layers that sit flat to make the product and lift apart to show how
   const NAVY = "#093555", CH = `<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="${NAVY}" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 4.5 10 8l-3.5 3.5"/></svg>`;
   const BUILD = {
+    dashboard(P) {
+      // each layer captured from the live Dashboard; the motion is the product's own (INTRO_SPEC, ArrChart, the tiles' ORDER)
+      const HX = 297, HY = 152, base = 288.6;
+      pic(P.frame, "img/frame.jpg", 1440, 800);
+      const card = pic(P.card, "img/card.png", 1066, 394, HX, HY);
+      const BARS = [[91.2, 256.6], [172.5, 250.8], [253.8, 245.1], [335.1, 236.7], [416.4, 227.8], [497.7, 220.7], [579.0, 216.2], [660.3, 211.4], [741.6, 198.0], [822.9, 187.7]];
+      const bw = h("div", null, P.bars); bw.style.cssText = `position:absolute;left:${HX}px;top:${HY}px;width:1066px;height:394px`;
+      const bars = BARS.map(([x, y]) => { const e = pic(bw, "img/bars.png", 38.8, base - y + 1, x - 0.5, y, x - 0.5, y); e.style.transformOrigin = "50% 100%"; return e; });
+      const plan = pic(P.plan, "img/plan.png", 1066, 394, HX, HY), proj = pic(P.plan, "img/proj.png", 1066, 394, HX, HY);
+      const TL = [[0, "felix", 0], [270.5, "netnew", 4], [541, "nrr", 3], [812, "grr", 3]];
+      const tiles = TL.map(([x, , o]) => { const e = pic(P.tiles, "img/tiles.png", 254.5, 189, HX + x, 562, x, 0); e._o = o; return e; });
+      const T = this.tracks;
+      return (t) => {
+        const fr = cl(pOf(t, T[0]));
+        // everything sits inside the frame, so it carries the frame's fade and drop
+        const inF = (e, extra = "") => { e.style.opacity = fr * (e._q ?? 1); e.style.transform = `translateY(${-6 * (1 - fr)}px)${extra}`; };
+        P.frame.querySelector(".img").style.opacity = fr; P.frame.querySelector(".img").style.transform = `translateY(${-6 * (1 - fr)}px)`;
+        const q = cl(pOf(t, T[1])); card._q = q; inF(card, ` scale(${1 + 0.15 * (1 - q)})`);
+        bw.style.opacity = fr * q; bw.style.transform = `translateY(${-6 * (1 - fr)}px) scale(${1 + 0.15 * (1 - q)})`; bw.style.transformOrigin = "533px 197px";
+        const p = cl((t - 0.3) / 1.6), barsP = win(p, 0.06, 0.72);
+        bars.forEach((b, i) => { const u = stag(barsP, i, 12, 0.55), s = 0.045 * Math.sin(Math.PI * cl((u - 0.55) / 0.45)) * (1 - cl((u - 0.55) / 0.45)); b.style.transform = `scaleY(${Math.min(1.05, EASE.element(u) + s)})`; });
+        const pl = EASE.element(win(p, 0.6, 0.92)), pj = win(p, 0.76, 1);
+        [plan, proj].forEach((e) => { e.style.opacity = fr * q; e.style.transform = bw.style.transform; e.style.transformOrigin = "533px 197px"; });
+        plan.style.clipPath = `inset(0 ${(1 - pl) * 100}% 0 0)`; proj.style.clipPath = `inset(${(1 - pj) * 100}% 0 0 0)`;
+        const rp = cl((t - 0.4) / 1.35);
+        tiles.forEach((e) => { const k = EASE.settle(stag(rp, e._o, 6, 0.21)); e._q = Math.min(1, k * 1.5); inF(e, ` scale(${1 + 0.15 * (1 - k)})`); });
+      };
+    },
     "metric-tile"(P) {
       const S0 = { x: 0, y: 410, w: 255, h: 189 }, F = { x: 0, y: 0, w: 1066, h: 599 };
+      // the neighbours, captured from the live grid with Felix taken out
       const nim = h("img", null, P.neighbours); nim.src = "neighbours.png"; nim.alt = ""; nim.style.cssText = "position:absolute;left:0;top:0;width:1066px;max-width:none;height:599px";
       const sh = h("div", "t-shape", P.tile), card = h("div", "t-card", sh), foot = h("div", "t-foot", sh, `<span>pace $12.99M of $13.06M</span><b><span>100%</span><i>99%</i></b>`);
-      const pct0 = foot.querySelector("b span"), pct1 = foot.querySelector("b i"), ftxt = foot.querySelector("span");
-      const pin = (pl) => h("div", "pin", pl);
-      const mp = pin(P.mini), tp = pin(P.text), cp = pin(P.chart), sp = pin(P.side);
-      // the closed tile's small chart, at its own size, pinned to the tile's corner
+      const pct0 = foot.querySelector("b span"), pct1 = foot.querySelector("b i");
+      const pin = (pl) => h("div", "pin", pl), mp = pin(P.mini), tp = pin(P.text), cp = pin(P.chart), sp = pin(P.side);
       mp.innerHTML = `<svg width="230" height="140" style="position:absolute;left:0;top:0">${[14, 17, 21, 25, 31, 35].map((v, i) => `<rect x="${[19, 54, 90, 126, 162, 198][i]}" y="${137 - v}" width="28" height="${v}" rx="1.5" fill="${i === 5 ? "#e6eaee" : "#d3dae1"}"/>`).join("")}<line x1="19" x2="226" y1="137.5" y2="137.5" stroke="#e8e8e8"/></svg>`;
       const lab = h("span", "mo-lab", tp, "Felix ARR"), val = h("span", "mo-v", tp, "$12.99M");
-      // the open chart: the product's own geometry, $0 at y409.5, 15.87px per $1M
       const base = 409.5, Y = (v) => base - v * 15.87, vals = [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], bx = [95, 187, 279, 371, 463, 555], tY = Y(13.06);
       cp.innerHTML = `<div class="seg"><span>Monthly</span><span>Pace</span></div>
         <svg width="1066" height="599" style="position:absolute;left:0;top:0;overflow:visible">
@@ -248,48 +263,46 @@ pre.spec-out .s { color: var(--teal); }
           <g font-size="12" fill="#545454"><rect x="216" y="436" width="9" height="9" rx="1.5" fill="#1f5a8c"/><text x="231" y="445">Month end</text><rect x="310" y="436" width="9" height="9" rx="1.5" fill="#84a4c0"/><text x="325" y="445">Month to date</text><line x1="421" x2="435" y1="441" y2="441" stroke="#ff725c" stroke-dasharray="0.1 2.6" stroke-linecap="round" stroke-width="1.2"/><text x="441" y="445">Target</text></g>
         </svg>`;
       const bars = [...cp.querySelectorAll("#bars path")], hair = [...cp.querySelectorAll("#hair rect")], tgt = cp.querySelector("#tgt"), tdot = cp.querySelector("#tdot"), tlab = cp.querySelector("#tlab"), seg = cp.querySelector(".seg"), csvg = cp.querySelector("svg");
-      // the side panel: seven rows that settle one after another
       h("div", null, sp).style.cssText = "position:absolute;left:646px;top:0;width:1px;height:557px;background:#e8e8e8";
       const items = [
         `<div class="mr" style="top:13px;height:28px;font-size:12px;color:#7f7f7f">Company · owned by Dustin / Rick</div><span class="ibx" style="left:959px"><svg width="18" height="14" viewBox="0 0 24 18"><g fill="#4A86B2"><circle cx="6" cy="12" r="4"/><circle cx="18" cy="12" r="4"/><circle cx="12" cy="6" r="4.5" fill="${NAVY}"/></g></svg></span><span class="ibx" style="left:991px"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1l1.8 3.9 4.2.4-3.2 2.8.9 4.2L7 10.2 3.3 12.3l.9-4.2L1 5.3l4.2-.4z" fill="${NAVY}"/></svg></span><span class="ibx" style="left:1023px;box-shadow:inset 0 0 0 1px #d3d3d3"><svg width="14" height="14" viewBox="0 0 14 14" stroke="${NAVY}" stroke-width="1.25" stroke-linecap="round"><path d="M3 3l8 8M11 3 3 11"/></svg></span><div class="hl" style="top:53px"></div>`,
-        `<div class="mr" style="top:70px;height:16px">Sep → Oct<em style="right:31px">+$1.44M</em></div>`,
+        `<div class="mr" style="top:70px;height:16px">Sep → Oct<em>+$1.44M</em></div>`,
         `<div class="mr" style="top:96px;height:16px">Added Felix<em style="color:#0b7d6b">+$1.12M</em>${CH}</div>`,
         `<div class="mr" style="top:124px;height:16px">Added teams<em style="color:#0b7d6b">+$380K</em>${CH}</div>`,
         `<div class="mr" style="top:152px;height:16px">Removed teams<em style="color:#9b1b5a">−$60K</em>${CH}</div>`,
         `<div class="hl" style="top:182px"></div><div class="mr" style="top:192px;height:16px">Linked goals<em style="right:39px;font-size:12px;font-weight:400;color:#7f7f7f">None yet</em>${CH.replace("<svg", '<svg style="right:23px"')}</div>`,
         `<div class="cta">Plan Felix ARR with Orin</div>`,
       ].map((x) => { const g = h("div", null, sp, x); g.style.cssText = "position:absolute;inset:0"; return g; });
-      const T = this.tracks, R = (t) => { const g = pOf(t, T[0]); return { x: L(S0.x, F.x, g), y: L(S0.y, F.y, g), w: L(S0.w, F.w, g), h: L(S0.h, F.h, g), g }; };
+      const T = this.tracks;
       return (t) => {
-        const r = R(t), g = r.g, rad = L(8.75, 12, cl(g)), nb = cl(pOf(t, T[1])), mini = cl(pOf(t, T[2])), tx = pOf(t, T[3]);
-        // the tile: its rect and corners
+        const g = pOf(t, T[0]), r = { x: L(S0.x, F.x, g), y: L(S0.y, F.y, g), w: L(S0.w, F.w, g), h: L(S0.h, F.h, g) }, rad = L(8.75, 12, cl(g));
+        const nb = cl(pOf(t, T[1])), mini = cl(pOf(t, T[2])), tx = pOf(t, T[3]);
         Object.assign(sh.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px", borderRadius: rad + "px" });
         const fh = L(37, 42, g); card.style.bottom = fh + "px"; card.style.borderRadius = `${rad}px ${rad}px ${Math.min(rad, 8)}px ${Math.min(rad, 8)}px`;
         foot.style.height = fh + "px"; foot.style.padding = `0 ${L(17, 29, g)}px 0 ${L(16, 29, g)}px`; foot.style.fontSize = L(13, 14, g) + "px";
-        const sw = cl((t - 0.08) / 0.3); pct0.style.opacity = 1 - sw; pct1.style.opacity = sw; void ftxt;
-        P.neighbours.style.opacity = 1 - nb;
+        const sw = cl((t - 0.08) / 0.3); pct0.style.opacity = 1 - sw; pct1.style.opacity = sw;
+        nim.style.opacity = 1 - nb;
         // everything open is pinned to the tile's corner and clipped by it
         const clip = `inset(0 ${1066 - r.w}px ${599 - r.h}px 0 round ${rad}px)`;
         [mp, tp, cp, sp].forEach((e) => { e.style.transform = `translate(${r.x}px, ${r.y}px)`; e.style.clipPath = clip; });
-        // taken apart, each layer's outline is the tile as it is right now, and its name sits at the tile's corner
         [P.tile, P.mini, P.text, P.chart, P.side].forEach((pl) => { Object.assign(pl._ol.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px", borderRadius: rad + "px" }); pl._mk.style.left = r.x + "px"; pl._mk.style.top = r.y + r.h + "px"; });
-        P.mini.style.opacity = 1 - mini;
+        mp.style.opacity = 1 - mini;
         lab.style.left = L(19, 29, tx) + "px"; lab.style.top = L(19, 21, tx) + "px"; lab.style.fontSize = L(14, 16, tx) + "px"; lab.style.lineHeight = L(17, 22, tx) + "px"; lab.style.textDecorationColor = `rgba(84,84,84,${cl(tx)})`;
         val.style.left = L(19, 29, tx) + "px"; val.style.top = L(57, 53, tx) + "px"; val.style.fontSize = L(30, 52, tx) + "px"; val.style.lineHeight = L(34, 56, tx) + "px";
-        // the chart: fades in with the details, its bars on the draw, each after the last
         const ci = cl(EASE.settle((t - 0.08) / 0.3)), p = cl((t - 0.08) / 0.47);
         csvg.style.opacity = ci; seg.style.opacity = ci; seg.style.transform = `translateY(${-4 * (1 - ci)}px)`;
         bars.forEach((b, i) => { const k = EASE.element(stag(win(p, 0.05, 0.7), i, 6, 0.55)), top = base - (base - Y(vals[i])) * k, x = bx[i], w = 41, rr = Math.min(2, base - top);
           b.setAttribute("d", base - top < 0.1 ? "" : `M${x} ${base}V${top + rr}Q${x} ${top} ${x + rr} ${top}H${x + w - rr}Q${x + w} ${top} ${x + w} ${top + rr}V${base}Z`);
           [5, 10].forEach((v, j) => { const hr = hair[i * 2 + j], y = Y(v); hr.setAttribute("x", x); hr.setAttribute("y", y - 0.375); hr.style.display = y > top + 1 ? "" : "none"; }); });
         const d = win(p, 0.5, 0.85), dot = win(p, 0.8, 1); tgt.setAttribute("x2", L(70, 614, d)); tgt.style.opacity = d > 0 ? 1 : 0; tlab.style.opacity = d; tdot.setAttribute("r", 3 * dot);
-        // the side rows: 0.12s in, 22ms apart, each 0.3s
         items.forEach((e, i) => { const q = cl(EASE.settle((t - 0.12 - i * 0.022) / 0.3)); e.style.opacity = q; e.style.transform = `translateY(${6 * (1 - q)}px)`; e.style.filter = q < 1 ? `blur(${3 * (1 - q)}px)` : "none"; });
       };
     },
     "ask-bubble"(P) {
-      const pg = h("div", "pg", P.page, `<h4>Dashboard</h4>`); [78, 144, 210].forEach((y) => (h("div", "row", pg).style.top = y + "px"));
-      const cx = 150, cy = 182, b = h("div", "bub", P.shape), ph = h("span", "phx", P.words, "Ask North about this…"),
+      // the page under the pointer is the real Dashboard, faded out at the edges so the bubble stays the subject
+      const pg = pic(P.page, "img/full.jpg", 640, 320, 0, 0, 560, 250);
+      pg.style.webkitMaskImage = pg.style.maskImage = "radial-gradient(ellipse 50% 56% at 56% 56%, #000 30%, transparent 100%)"; pg.style.opacity = 0.55;
+      const cx = 200, cy = 196, b = h("div", "bub", P.shape), ph = h("span", "phx", P.words, "Ask North about this…"),
         go = h("span", "go", P.words, `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fefbf9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V3M3.5 6.5 7 3l3.5 3.5"/></svg>`);
       const ptr = h("div", "ptr", P.pointer, `<svg width="16" height="20" viewBox="0 0 16 20"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="#093555" stroke="#fefbf9" stroke-width="1.2" stroke-linejoin="round"/></svg>`);
       ptr.style.left = cx - 1 + "px"; ptr.style.top = cy - 1 + "px";
@@ -297,184 +310,167 @@ pre.spec-out .s { color: var(--teal); }
       return (t) => { const s = pOf(t, T[0]), op = cl(pOf(t, T[1])), ct = cl(pOf(t, T[2])), k = cl(s);
         const w = L(18, 330, s), hh = L(18, 44, s), R = L(9, 14, k), BL = L(9, 4, k), x = cx - 4, y = cy - hh + 4;
         Object.assign(b.style, { left: x + "px", top: y + "px", width: w + "px", height: hh + "px", borderRadius: `${R}px ${R}px ${R}px ${BL}px`, opacity: t < 0 ? 0 : 0.35 + 0.65 * op });
+        Object.assign(P.shape._ol.style, { left: x + "px", top: y + "px", width: w + "px", height: hh + "px", borderRadius: `${R}px ${R}px ${R}px ${BL}px` }); P.shape._mk.style.left = x + "px"; P.shape._mk.style.top = y + hh + "px";
         ph.style.left = x + 16 + "px"; ph.style.top = y + hh / 2 - 10 + "px"; ph.style.opacity = ct * cl((k - 0.6) * 3);
         go.style.left = x + w - 37 + "px"; go.style.top = y + hh / 2 - 15 + "px"; go.style.opacity = ct * cl((k - 0.7) * 4); go.style.transform = `scale(${0.6 + 0.4 * ct})`; };
     },
     topics(P) {
-      const c = h("div", "pg", P.chat); h("div", "msg", c, "Why did NRR dip in SMB?");
-      [96, 110, 124, 152, 166].forEach((y, i) => { const a = h("div", "ans", c); a.style.top = y + "px"; a.style.right = 60 + [0, 40, 120, 20, 160][i] + "px"; });
+      const c = h("div", "chatpg", P.chat); h("div", "msg", c, "Why did NRR dip in SMB?");
+      h("p", "ansr", c, "Individual and Small accounts are at 97.5% NRR in October, against 100.3% for Medium+. That gap is what holds the total at 99.9%.");
       const n = 5, cur = 3, ticks = h("div", "ticks", P.ticks); for (let i = 0; i < n; i++) h("i", i === cur ? "on" : "", ticks);
       const tp = h("div", "tp", P.edge), rw = h("div", null, P.rows), tt = h("span", "tpt", rw, "Topics"); rw.style.cssText = "position:absolute;inset:0";
       const li = ["Outbound behind pace", "Where Sales is behind", "Path to $40M", "NRR dip in SMB", "Q4 hiring plan"].map((x, i) => h("span", "tpr" + (i === cur ? " on" : ""), rw, x));
       const T = this.tracks;
       return (t) => { const push = pOf(t, T[0]), hd = cl(pOf(t, T[1])), w = L(0, 264, push);
-        tp.style.width = w + "px"; tp.style.opacity = push > 0.002 ? 1 : 0; rw.style.clipPath = `inset(0 ${520 - 20 - w}px 0 0)`;
+        tp.style.width = w + "px"; tp.style.opacity = push > 0.002 ? 1 : 0; rw.style.clipPath = `inset(0 ${560 - 20 - w}px 0 0)`;
+        [P.edge, P.rows].forEach((pl) => { Object.assign(pl._ol.style, { left: "20px", top: "62px", width: Math.max(1, w) + "px", height: "196px", borderRadius: "0 12px 12px 0" }); pl._mk.style.left = "20px"; pl._mk.style.top = "258px"; });
         tt.style.opacity = hd; tt.style.transform = `translateY(${6 * (1 - hd)}px)`;
-        li.forEach((e, i) => { const q = cl(EASE.glide((t - 0.12 - i * 0.03) / 0.42)); e.style.top = 92 + i * 30 + "px"; e.style.opacity = q; e.style.transform = `translate(${-10 * (1 - q)}px, ${-(i - (n - 1) / 2) * 26 * (1 - q)}px)`; }); };
+        li.forEach((e, i) => { const q = cl(EASE.glide((t - 0.12 - i * 0.03) / 0.42)); e.style.top = 100 + i * 30 + "px"; e.style.opacity = q; e.style.transform = `translate(${-10 * (1 - q)}px, ${-(i - (n - 1) / 2) * 26 * (1 - q)}px)`; }); };
     },
   };
 
   // ---------- the page
-  const stage = $("stage"), world = $("world"), ifr = $("north"), spots = $("spots"), labels = $("labels"), tip = $("tip"), side = $("side"), tl = $("tl"), ctl = $("ctl");
-  const GRID = { x: 297, y: 152, w: 1066, h: 599 }; // the Dashboard's top grid, live at 1440 wide
+  const stage = $("stage"), world = $("world"), ifr = $("north"), spots = $("spots"), labels = $("labels"), tip = $("tip"), side = $("side"), ctl = $("ctl");
+  const FULL = { x: 0, y: 0, w: 1440, h: 900 };
   let AUD = "people"; try { AUD = localStorage.getItem("tk-aud") || "people"; } catch {}
   let cur = null, scene = null, cam = { s: 1, x: 0, y: 0 }, camTo = null, ex = 0, exTo = null, hot = null;
   const now = () => performance.now() / 1000;
 
-  // the rail
   const rail = $("rail");
-  h("h6", null, rail, "The product"); const riO = h("button", "ri", rail, "<b>Overview</b><span>The live Dashboard</span>"); riO.dataset.id = "overview";
-  h("h6", null, rail, "Parts that move"); DATA.parts.forEach((p) => { const b = h("button", "ri", rail, `<b>${p.name}</b><span>${p.move}</span>`); b.dataset.id = p.id; });
+  h("h6", null, rail, "The product"); h("button", "ri", rail, "<b>Overview</b><span>The live Dashboard</span>").dataset.id = "overview";
+  h("h6", null, rail, "Parts that move"); DATA.parts.forEach((p) => (h("button", "ri", rail, `<b>${p.name}</b><span>${p.move}</span>`).dataset.id = p.id));
   rail.addEventListener("click", (e) => { const b = e.target.closest(".ri"); if (b) location.hash = b.dataset.id; });
+  rail.addEventListener("pointermove", (e) => { const b = e.target.closest(".ri"); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty("--x", e.clientX - r.left + "px"); b.style.setProperty("--y", e.clientY - r.top + "px"); });
 
-  // the camera: one transform that frames a rect of the world in the stage
-  const fit = (r, pad = 32, max = 1.6) => { const W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - pad * 2) / r.w, (H - pad * 2) / r.h, max); return { s, x: (W - r.w * s) / 2 - r.x * s, y: (H - r.h * s) / 2 - r.y * s }; };
+  // the camera frames a rect of the world; things stay small enough to have air around them
+  const fit = (r, pad, max = 1) => { const W = stage.clientWidth, H = stage.clientHeight, P = pad ?? Math.max(40, Math.min(W, H) * 0.1), s = Math.min((W - P * 2) / r.w, (H - P * 2) / r.h, max); return { s, x: (W - r.w * s) / 2 - r.x * s, y: (H - r.h * s) / 2 - r.y * s }; };
   const setCam = (c) => { cam = c; world.style.transform = `translate(${c.x}px, ${c.y}px) scale(${c.s})`; };
   const glideCam = (to, dur = 0.7) => { camTo = { from: { ...cam }, to, t0: now(), dur }; };
 
-  // the iframe: the real product; while a part stands in for its own place, the product's copy hides
-  const doc = () => { try { return ifr.contentDocument; } catch { return null; } };
-  const hideGrid = (v) => { const d = doc(); if (!d) return; let st = d.getElementById("tk-hide"); if (!st) { st = d.createElement("style"); st.id = "tk-hide"; d.head.append(st); } st.textContent = v ? ".top.is-lead:not(.is-goals){visibility:hidden!important}" : ""; };
-  let ready = false;
-  ifr.addEventListener("load", () => setTimeout(() => { ready = true; $("wait").style.opacity = 0; if (!cur || cur === "overview") placeSpots(); }, 3800));
+  let loaded = false; const doc = () => { try { return ifr.contentDocument; } catch { return null; } };
+  const hideGrid = (v) => { const d = doc(); if (!d || !d.head) return; let st = d.getElementById("tk-hide"); if (!st) { st = d.createElement("style"); st.id = "tk-hide"; d.head.append(st); } st.textContent = v ? ".top.is-lead:not(.is-goals){visibility:hidden!important}" : ""; };
+  ifr.addEventListener("load", () => setTimeout(() => { loaded = true; $("wait").style.opacity = 0; if (cur === "overview") placeSpots(); if (scene && scene.id === "metric-tile") hideGrid(true); }, 3800));
 
-  // the map's spots, in world coordinates, live from the product
-  const SPOTS = [[".top.is-lead:not(.is-goals) .mtile", "metric-tile"], [".nav-row.is-ask", "ask-bubble"]];
   function placeSpots() {
     spots.textContent = ""; const d = doc(); if (!d || cur !== "overview") return;
-    const put = (el, id) => { const r = el.getBoundingClientRect(); if (r.width < 20) return; const sp = h("div", "spot", spots), p = PART[id];
+    const put = (el, id, label) => { const r = el.getBoundingClientRect(); if (r.width < 20) return; const sp = h("div", "spot", spots), p = PART[id];
       Object.assign(sp.style, { left: cam.x + r.left * cam.s + "px", top: cam.y + r.top * cam.s + "px", width: r.width * cam.s + "px", height: r.height * cam.s + "px" });
       sp.addEventListener("pointerenter", (e) => { const b = sp.getBoundingClientRect(); sp.style.setProperty("--x", e.clientX - b.left + "px"); sp.style.setProperty("--y", e.clientY - b.top + "px");
-        tip.innerHTML = `<b>${p.name}</b><span>${p.move}. Open it here.</span>`; const sr = stage.getBoundingClientRect(); let x = b.left - sr.left, y = b.bottom - sr.top + 8; if (y + 60 > sr.height) y = b.top - sr.top - 60;
-        tip.style.left = Math.min(Math.max(8, x), sr.width - 268) + "px"; tip.style.top = y + "px"; tip.classList.add("is-on"); });
+        tip.innerHTML = `<b>${label || p.name}</b><span>${p.move}</span>`; const sr = stage.getBoundingClientRect(); let y = b.bottom - sr.top + 8; if (y + 44 > sr.height) y = b.top - sr.top - 44;
+        tip.style.left = Math.min(Math.max(8, b.left - sr.left), sr.width - 220) + "px"; tip.style.top = y + "px"; tip.classList.add("is-on"); });
       sp.addEventListener("pointerleave", () => tip.classList.remove("is-on")); sp.onclick = () => (location.hash = id); };
-    d.querySelectorAll(SPOTS[0][0]).forEach((el) => put(el, "metric-tile"));
-    const ask = d.querySelector(SPOTS[1][0]); if (ask) put(ask, "ask-bubble");
+    const hero = d.querySelector(".k-hero"); if (hero) put(hero, "dashboard", "The page arriving");
+    d.querySelectorAll(".top.is-lead:not(.is-goals) .mtile").forEach((el) => put(el, "metric-tile"));
+    const ask = d.querySelector(".nav-row.is-ask"); if (ask) put(ask, "ask-bubble");
   }
 
   // ---------- a part on the stage
-  const PRE = 0.7, HOLD = 1.6, GAP = { "metric-tile": 120 };
+  const PRE = 0.7, HOLD = 1.6;
   let t = -PRE, k = 1, drag = false, total = 1;
   function mountPart(id) {
-    const p = PART[id], box = p.box, onMap = id === "metric-tile";
-    const spec = h("div", "spec", world), rig = h("div", "rig", spec); spec.style.cssText = `left:${onMap ? GRID.x : 0}px;top:${onMap ? GRID.y : 0}px;width:${box.w}px;height:${box.h}px`;
-    const P = {}; p.layers.forEach((l, i) => { const pl = h("div", "plane", rig); pl.dataset.l = l.id; P[l.id] = pl; const mk = h("i", "k", pl); mk.style.top = box.h + "px"; pl._ol = h("div", "ol", pl);
-      const lb = h("div", "lab", labels, `${l.name}<small>${l.is}</small>`); lb.dataset.l = l.id; pl._lab = lb; pl._mk = mk; });
+    const p = PART[id], box = p.box, at = box.place || { x: 0, y: 0 };
+    const spec = h("div", "spec", world), rig = h("div", "rig", spec); spec.style.cssText = `left:${at.x}px;top:${at.y}px;width:${box.w}px;height:${box.h}px`;
+    const P = {}; p.layers.forEach((l) => { const pl = h("div", "plane", rig); pl.dataset.l = l.id; P[l.id] = pl; pl._mk = h("i", "k", pl); pl._mk.style.top = box.h + "px"; pl._ol = h("div", "ol", pl);
+      const lb = h("div", "lab", labels, `<b>${l.name}</b><i><u></u></i>`); lb.dataset.l = l.id; pl._lab = lb; pl._bar = lb.querySelector("u"); pl._tr = p.tracks.filter((x) => x.layer === l.id); });
     const render = BUILD[id].call(p, P);
     total = Math.max(...p.tracks.map((x) => x.at + x.dur));
-    return { id, p, spec, rig, P, render, onMap, gap: GAP[id] || 54, box };
+    const gap = Math.max(60, box.h * 0.24);
+    return { id, p, spec, rig, P, render, gap, box, at, live: !!box.place };
   }
-  function unmount() { if (!scene) return; scene.spec.remove(); labels.textContent = ""; scene = null; }
+  const unmount = () => { if (!scene) return; scene.spec.remove(); labels.textContent = ""; scene = null; };
 
-  // taken apart: the rig tilts and its layers lift off one another, each still doing its part of the move
-  const setEx = (e) => { ex = e; if (!scene) return; const n = scene.p.layers.length;
-    scene.rig.style.transform = e ? `rotateX(${52 * e}deg) rotateZ(${-24 * e}deg)` : "none";
-    Object.values(scene.P).forEach((pl, i) => { pl.style.transform = e ? `translateZ(${(i - (n - 1) / 2) * scene.gap * e}px)` : "none"; pl.style.setProperty("--e", e); });
-    ifr.style.opacity = scene.onMap ? 1 - cl(e * 2.5) : 0; };
-  const restRect = () => (scene.onMap ? { x: GRID.x - 8, y: GRID.y - 8, w: GRID.w + 16, h: GRID.h + 16 } : { x: 0, y: 0, w: scene.box.w, h: scene.box.h });
+  // taken apart: it turns on its side first, then the layers break out, each still doing its piece
+  const setEx = (e) => { ex = e; if (!scene) return; const n = scene.p.layers.length, turn = EASE.glide(cl(e / 0.55)), lift = EASE.glide(cl((e - 0.3) / 0.7));
+    scene.rig.style.transform = e ? `rotateX(${56 * turn}deg) rotateZ(${-16 * turn}deg)` : "none";
+    Object.values(scene.P).forEach((pl, i) => { pl.style.transform = e ? `translateZ(${(i - (n - 1) / 2) * scene.gap * lift}px)` : "none"; pl.style.setProperty("--e", lift); });
+    };
+  const restRect = () => (scene.id === "dashboard" ? { x: 0, y: 0, w: 1440, h: 800 } : { x: scene.at.x - 8, y: scene.at.y - 8, w: scene.box.w + 16, h: scene.box.h + 16 });
   function apartRect() { // where the lifted stack lands, in world units: lift it for a moment and measure
     const was = ex, c0 = { ...cam }; setEx(1); const sr = stage.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     Object.values(scene.P).forEach((pl) => { const r = pl.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
-    setEx(was); const W = (v, o, d) => (v - o - d) / c0.s, wB = (x1 - x0) / c0.s, m = (150 * wB) / Math.max(120, stage.clientWidth - 230); // room for the layer names, in screen pixels
+    setEx(was); const W = (v, o, d) => (v - o - d) / c0.s, wB = (x1 - x0) / c0.s, m = (150 * wB) / Math.max(120, stage.clientWidth - 230); // room for the layer names
     return { x: W(x0, sr.left, c0.x) - m, y: W(y0, sr.top, c0.y), w: wB + m, h: (y1 - y0) / c0.s };
   }
-  function toggleApart(on) { if (!scene) return; const to = on ? 1 : 0; exTo = { from: ex, to, t0: now(), dur: 0.8 }; glideCam(fit(on ? apartRect() : restRect(), 40, on ? 1.2 : 1.6), 0.8);
-    $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
+  function toggleApart(on) { if (!scene) return; exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.1 }; glideCam(fit(on ? apartRect() : restRect(), on ? 56 : undefined, on ? 0.9 : 1), 1.1); $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
 
-  // the timeline: every part of the move on one time axis, its curve inside its bar, a playhead across them
-  function buildTimeline(p) {
-    tl.textContent = ""; const span = Math.ceil((total + 0.05) * 10) / 10;
-    p.tracks.forEach((x, i) => { const row = h("div", "tr", tl), nm = h("div", "tn", row), lane = h("div", "lane", row); row.dataset.l = x.layer;
-      nm.innerHTML = AUD === "agents" ? `${x.prop}${x.token ? `<small>${x.token}</small>` : ""}` : `${x.name}<small>${x.dur ? x.dur.toFixed(2).replace(/0$/, "") + "s" : ""}</small>`;
-      const bar = h("div", "tb", lane); bar.style.left = (x.at / span) * 100 + "%"; bar.style.width = (x.dur / span) * 100 + "%";
-      const pts = Array.from({ length: 41 }, (_, j) => { const u = j / 40, v = x.spring ? x.fn(u * x.dur) : x.fn(u); return `${(u * 100).toFixed(1)},${(11 - 10 * Math.min(1.15, v) + 0.5).toFixed(2)}`; }).join(" ");
-      bar.innerHTML = `<svg viewBox="0 0 100 12" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#fefbf9" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg>`;
-      if (x.steps) for (let s = 1; s < x.steps; s++) { const m = h("i", null, bar); m.style.left = ((s * x.step) / x.dur) * 100 + "%"; } });
-    const ax = h("div", "ax", tl); h("i", null, ax); const axl = h("div", null, ax);
-    for (let s = 0; s <= span + 1e-9; s += 0.1) { const m = h("span", null, axl); m.style.left = (s / span) * 100 + "%"; m.textContent = `${s.toFixed(1)}s`; if (span > 0.85 && Math.round(s * 10) % 2) m.textContent = ""; }
-    tl._span = span; tl._head = h("div", "ph", tl);
-    if (p.id === "metric-tile") { tl._land = h("div", "land", tl, "<span>all land 0.55s</span>"); tl._landAt = 0.55; } else tl._land = null;
-    placeMarks();
-  }
-  const laneX = (s) => { const lane = tl.querySelector(".lane"); if (!lane) return 0; const r = lane.getBoundingClientRect(), r0 = tl.getBoundingClientRect(); return r.left - r0.left + (s / tl._span) * r.width; };
-  const placeMarks = () => { if (tl._land) tl._land.style.left = laneX(tl._landAt) + "px"; };
-
-  // hover anything that names a layer and that layer lights up everywhere: its plane, its label, its rows
-  const setHot = (l) => { hot = l; if (!scene) return; scene.rig.classList.toggle("has-hot", !!l);
-    document.querySelectorAll("[data-l]").forEach((e) => e.classList.toggle("is-hot", !!l && e.dataset.l === l)); };
+  // ---------- hover anything that names a layer and that layer lights up everywhere: its plane, its name, its rows
+  const setHot = (l) => { hot = l; if (!scene) return; scene.rig.classList.toggle("has-hot", !!l); document.querySelectorAll("[data-l]").forEach((e) => e.classList.toggle("is-hot", !!l && e.dataset.l === l)); };
   document.addEventListener("pointerover", (e) => { const x = e.target.closest("[data-l]"); setHot(x && !x.classList.contains("plane") ? x.dataset.l : null); });
 
-  // the right side: the same part, read two ways
+  // ---------- the right side: the part, and how it moves, read two ways
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
   const jsonView = (o) => esc(JSON.stringify(o, null, 2)).replace(/^(\s*)"([^"]+)":/gm, '$1<span class="k">"$2"</span>:').replace(/: "([^"]*)"/g, ': <span class="s">"$1"</span>');
-  const forAgent = (p) => { const { fn, ...rest } = p; return { ...rest, tracks: p.tracks.map(({ fn, ...x }) => x), timings: DATA.files.timings, source: DATA.repo }; };
+  const forAgent = (p) => ({ ...p, tracks: p.tracks.map(({ fn, ...x }) => x), timings: DATA.files.timings, source: DATA.repo });
+  let span = 1;
+  const clock = (p) => { span = Math.ceil((total + 0.04) * 10) / 10;
+    const rows = p.tracks.map((x) => { const steps = x.starts ? x.starts.map((s) => s / x.dur) : x.steps ? Array.from({ length: x.steps - 1 }, (_, s) => ((s + 1) * x.step) / x.dur) : [];
+      const pts = Array.from({ length: 41 }, (_, j) => { const u = j / 40, v = x.spring ? x.fn(u * x.dur) : x.fn(u); return `${(u * 100).toFixed(1)},${(7.5 - 7 * Math.min(1.15, v)).toFixed(2)}`; }).join(" ");
+      return `<div class="row" data-l="${x.layer}"><b>${AUD === "agents" ? `${esc(x.prop)}${x.token ? `<small>${x.token}</small>` : ""}` : `${x.name}<small>${x.dur.toFixed(2).replace(/0$/, "")}s</small>`}</b>
+        <div class="lane"><div class="tb" style="left:${(x.at / span) * 100}%;width:${(x.dur / span) * 100}%"><svg viewBox="0 0 100 8" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#fefbf9" stroke-width="1.1" vector-effect="non-scaling-stroke"/></svg>${steps.filter((s) => s > 0).map((s) => `<i style="left:${s * 100}%"></i>`).join("")}</div></div></div>`; }).join("");
+    return `<h5>How it moves<span>${span.toFixed(1)}s</span></h5><div class="clk" id="clk">${rows}<div class="ph" id="ph"></div></div>`; };
   function drawSide() {
     const p = PART[cur];
-    if (!p) { // the overview
+    if (!p) {
       side.innerHTML = AUD === "agents"
-        ? `<p class="kick">For agents</p><h2>Read the file, not the page</h2><p class="rule">This page draws from one file. Every part, its layers, its timings and the rules a change must keep, with where each lives in the code.</p>
-           <div class="copy"><button class="btn" id="cp">Copy for your agent</button><em id="cpd"></em></div><pre class="spec-out">${jsonView({ data: "parts.json", parts: DATA.parts.map((x) => x.id), ...DATA.files, repo: DATA.repo })}</pre>`
-        : `<p class="kick">For people</p><h2>Every part of North, taken apart</h2><p class="rule">This is the real product, running. Point at a part to open it here, watch it move at real speed, then take it apart to see each layer do its piece.</p>
+        ? `<p class="kick">For agents</p><h2>Read the file, not the page</h2><p class="rule">This page draws from one file: every part, its layers, its timings and the rules a change has to keep, with where each lives in the code.</p>
+           <div class="copy"><button class="btn" id="cp">Copy for your agent</button><em id="cpd"></em></div><h5>parts.json</h5><pre class="spec-out">${jsonView({ data: "parts.json", parts: DATA.parts.map((x) => x.id), ...DATA.files, repo: DATA.repo })}</pre>`
+        : `<p class="kick">For people</p><h2>Every part of North, taken apart</h2><p class="rule">This is the real product, running. Point at a part to open it here, watch it at real speed, then take it apart to see each layer do its piece.</p>
            <h5>The system, counted</h5><div class="nums"><div><b>57</b><span>parts, captured from the live product</span></div><div><b>150</b><span>named timings, in one file</span></div><div><b>2</b><span>devices, one set of rules</span></div><div><b>1</b><span>idea per screen</span></div></div>`;
     } else if (AUD === "agents") {
-      side.innerHTML = `<p class="kick">${p.move}</p><h2>${p.name}</h2><p class="rule">The same part as data: layers, tracks, and the rules a change has to keep. Code lines are where it lives today.</p>
-        <div class="copy"><button class="btn" id="cp">Copy for your agent</button><em id="cpd"></em></div>
+      side.innerHTML = `<p class="kick">${p.move}</p><h2>${p.name}</h2><div class="copy"><button class="btn" id="cp">Copy for your agent</button><em id="cpd"></em></div>${clock(p)}
         <h5>Rules a change must keep</h5><ol class="watch">${p.invariants.map((x, i) => `<li><span>${i + 1}</span>${esc(x)}</li>`).join("")}</ol>
-        <h5>In the code</h5><p class="fact">${p.code.map((c) => `<a href="${DATA.repo}/blob/main/${c.file}#L${c.line}" target="_blank" rel="noopener">${c.name}</a> · ${c.file.split("/").pop()}:${c.line}`).join("<br>")}</p>
-        ${p.note ? `<p class="fact" style="margin-top:8px">${esc(p.note)}</p>` : ""}
-        <h5>parts.json</h5><pre class="spec-out">${jsonView(forAgent(p))}</pre>`;
+        <h5>In the code</h5><p class="fact">${p.code.map((c) => `<a href="${DATA.repo}/blob/main/${c.file}#L${c.line}" target="_blank" rel="noopener">${esc(c.name)}</a> · ${c.file.split("/").pop()}:${c.line}`).join("<br>")}</p>
+        ${p.note ? `<p class="fact" style="margin-top:8px">${esc(p.note)}</p>` : ""}<h5>parts.json</h5><pre class="spec-out">${jsonView(forAgent(p))}</pre>`;
     } else {
-      const watch = p.layers.filter((l) => p.tracks.some((x) => x.layer === l.id)).map((l) => [l, p.tracks.filter((x) => x.layer === l.id)]);
-      side.innerHTML = `<p class="kick">${p.move}</p><h2>${p.name}</h2><p class="rule">${p.rule}</p>
-        <h5>Watch for</h5><ol class="watch">${watch.map(([l, xs], i) => `<li data-l="${l.id}"><span>${i + 1}</span><div>${xs.map((x) => x.name).join(". ")}.</div></li>`).join("")}</ol>
-        <h5>Closing</h5><p class="fact">${p.close}</p><h5>Used on</h5><p class="fact">${p.used}</p>`;
+      side.innerHTML = `<p class="kick">${p.move}</p><h2>${p.name}</h2><p class="rule">${p.rule}</p>${clock(p)}<h5>Closing</h5><p class="fact">${p.close}</p><h5>Used on</h5><p class="fact">${p.used}</p>`;
     }
-    const cp = $("cp"); if (cp) cp.onclick = async () => { const txt = JSON.stringify(p ? forAgent(p) : DATA, (k, v) => (k === "fn" ? undefined : v), 2);
+    const cp = $("cp"); if (cp) cp.onclick = async () => { const txt = JSON.stringify(p ? forAgent(p) : DATA, (key, v) => (key === "fn" ? undefined : v), 2);
       try { await navigator.clipboard.writeText(txt); $("cpd").textContent = "Copied"; } catch { const r = document.createRange(); r.selectNodeContents(side.querySelector("pre")); getSelection().removeAllRanges(); getSelection().addRange(r); $("cpd").textContent = "Selected, press copy"; } };
     if (hot) setHot(hot);
   }
 
-  // ---------- going between parts: the camera moves, the part stands in for its own place
+  // ---------- going between parts: the camera moves; the part stands in for its own place
   function go(id) {
     if (!PART[id] && id !== "overview") id = "overview";
     if (id === cur) return; cur = id; tip.classList.remove("is-on");
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
     $("crumb").textContent = id === "overview" ? "Taken apart" : PART[id].name;
-    unmount(); setEx(0); exTo = null; $("apart").textContent = "Take it apart";
-    if (id === "overview") { hideGrid(false); ifr.style.opacity = 1; ctl.hidden = tl.hidden = true; glideCam(fit({ x: 0, y: 0, w: 1440, h: 900 }, 24, 1)); setTimeout(placeSpots, 760); }
-    else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = tl.hidden = false; buildTimeline(scene.p);
-      if (scene.onMap) { ifr.style.opacity = 1; scene.spec.style.visibility = "hidden"; glideCam(fit(restRect())); setTimeout(() => { if (!scene || scene.id !== id) return; hideGrid(true); scene.spec.style.visibility = ""; t = -0.35; }, 720); }
-      else { hideGrid(false); ifr.style.opacity = 0; setCam(fit(restRect())); t = -PRE; } }
+    ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; $("apart").textContent = "Take it apart"; hideGrid(false);
+    $("wait").style.opacity = id === "overview" && !loaded ? 1 : 0;
+    if (id === "overview") { ifr.style.opacity = 1; ctl.hidden = true; glideCam(fit(FULL, 24)); setTimeout(placeSpots, 760); }
+    else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false;
+      if (scene.live && id !== "dashboard") { ifr.style.opacity = 1; scene.spec.style.visibility = "hidden"; glideCam(fit(restRect()));
+        setTimeout(() => { if (!scene || scene.id !== id) return; if (id === "metric-tile") hideGrid(true); scene.spec.style.visibility = ""; t = -0.5; ifr.style.transition = "opacity .5s"; ifr.style.opacity = 0; }, 720); }
+      else { ifr.style.opacity = 0; setCam(fit(restRect())); t = -PRE; } }
     drawSide();
   }
   addEventListener("hashchange", () => go(location.hash.slice(1)));
 
-  // ---------- controls
   $("apart").onclick = () => toggleApart(!(exTo ? exTo.to : ex));
   $("replay").onclick = () => (t = -0.2);
   $("slow").onclick = () => { k = k === 1 ? 0.25 : 1; $("slow").classList.toggle("is-on", k !== 1); $("slow").textContent = k === 1 ? "Slow it down" : "Real speed"; };
   const scrub = $("scrub"); scrub.addEventListener("input", () => { drag = true; t = (scrub.value / 1000) * total; }); scrub.addEventListener("change", () => (drag = false));
-  const setAud = (a) => { AUD = a; try { localStorage.setItem("tk-aud", a); } catch {} $("audP").classList.toggle("is-on", a === "people"); $("audA").classList.toggle("is-on", a === "agents"); document.body.classList.toggle("is-agents", a === "agents"); if (scene) buildTimeline(scene.p); drawSide(); };
+  const setAud = (a) => { AUD = a; try { localStorage.setItem("tk-aud", a); } catch {} $("audP").classList.toggle("is-on", a === "people"); $("audA").classList.toggle("is-on", a === "agents"); document.body.classList.toggle("is-agents", a === "agents"); drawSide(); };
   $("audP").onclick = () => setAud("people"); $("audA").onclick = () => setAud("agents");
 
-  // ---------- one clock
+  // ---------- one clock for everything
   let last = now();
   const frame = () => { const n = now(), dt = Math.min(0.05, n - last); last = n;
     if (camTo) { const q = EASE.glide((n - camTo.t0) / camTo.dur); setCam({ s: L(camTo.from.s, camTo.to.s, q), x: L(camTo.from.x, camTo.to.x, q), y: L(camTo.from.y, camTo.to.y, q) }); if (q >= 1) camTo = null; }
-    if (exTo) { const q = EASE.glide((n - exTo.t0) / exTo.dur); setEx(L(exTo.from, exTo.to, q)); if (q >= 1) exTo = null; }
+    if (exTo) { const q = cl((n - exTo.t0) / exTo.dur); setEx(L(exTo.from, exTo.to, q)); if (q >= 1) exTo = null; }
     if (scene) {
       if (!drag) { t += dt * k; if (t > total + HOLD) t = -PRE; }
       const tc = Math.max(0, Math.min(t, total)); scene.render(tc);
       scrub.value = Math.round((tc / total) * 1000); $("tnow").textContent = tc.toFixed(2) + "s";
-      if (tl._head) tl._head.style.left = laneX(tc) + "px";
-      // the layer names sit beside their planes while it's apart
-      const sr = stage.getBoundingClientRect();
-      Object.values(scene.P).forEach((pl) => { const r = pl._mk.getBoundingClientRect(); pl._lab.style.left = r.left - sr.left - 10 + "px"; pl._lab.style.top = r.top - sr.top + "px"; pl._lab.style.opacity = cl((ex - 0.6) / 0.4); pl._lab.style.pointerEvents = ex > 0.9 ? "auto" : "none"; });
+      const ph = $("ph"), lane = side.querySelector(".lane"); if (ph && lane) { const r = lane.getBoundingClientRect(), r0 = $("clk").getBoundingClientRect(); ph.style.left = r.left - r0.left + (tc / span) * r.width + "px"; }
+      const sr = stage.getBoundingClientRect(), vis = cl((ex - 0.75) / 0.25);
+      Object.values(scene.P).forEach((pl) => { const r = pl._mk.getBoundingClientRect(); pl._lab.style.left = r.left - sr.left - 10 + "px"; pl._lab.style.top = r.top - sr.top + "px"; pl._lab.style.opacity = vis; pl._lab.style.pointerEvents = vis > 0.9 ? "auto" : "none";
+        const pr = pl._tr.length ? Math.max(...pl._tr.map((x) => cl((tc - x.at) / x.dur))) : 1; pl._bar.style.transform = `scaleX(${pr})`; });
     }
     requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
-  addEventListener("resize", () => { clearTimeout(go.r); go.r = setTimeout(() => { if (!scene) { setCam(fit({ x: 0, y: 0, w: 1440, h: 900 }, 24, 1)); placeSpots(); } else setCam(fit(ex > 0.5 ? apartRect() : restRect(), 40, ex > 0.5 ? 1.2 : 1.6)); placeMarks(); }, 150); });
+  addEventListener("resize", () => { clearTimeout(go.r); go.r = setTimeout(() => { if (!scene) { setCam(fit(FULL, 24)); placeSpots(); } else setCam(ex > 0.5 ? fit(apartRect(), 56, 0.9) : fit(restRect())); }, 150); });
 
-  setCam(fit({ x: 0, y: 0, w: 1440, h: 900 }, 24, 1)); setAud(AUD); go(location.hash.slice(1) || "overview");
+  setCam(fit(FULL, 24)); setAud(AUD); go(location.hash.slice(1) || "overview");
 })();
 </script>
