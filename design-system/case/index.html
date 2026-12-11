@@ -226,9 +226,9 @@ pre.spec-out .s { color: var(--teal); }
 .rl-view { overflow: auto; transition: opacity .3s var(--settle), transform .4s var(--settle); }
 .rl-in { max-width: 980px; margin: 0 auto; padding: 40px 40px 56px; }
 /* the picture first: the real product where the rule lives, on a quiet ground, at its own size; then what the rule is called and says */
-.rl-fig { position: relative; margin: 0 0 20px; display: grid; place-items: center; padding: 40px; border-radius: 12px; background: #f1efec; }
+.rl-fig { position: relative; margin: 0 0 20px; display: grid; place-items: center; padding: 40px; border-radius: 12px; background: var(--paper); transition: background .3s; } /* takes the capture's own ground, so the product runs edge to edge: one surface, not a box in a box */
 .rl-fig.has-sw { padding-bottom: 68px; }
-.rl-pic { position: relative; border-radius: 6px; overflow: hidden; }
+.rl-pic { position: relative; }
 .rl-pic img { display: block; width: 100%; height: auto; transition: opacity .45s var(--glide); }
 .rl-pic img.x { position: absolute; inset: 0; opacity: 0; }
 .rl-fig.is-no img.x { opacity: 1; } .rl-fig.is-no img.y { opacity: 0; }
@@ -823,6 +823,13 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     v.innerHTML = `<div class="rl-in">${fig}<div class="rl-hd"><h3>${esc(r.title)}</h3></div><p>${md(r.text.charAt(0).toUpperCase() + r.text.slice(1))}</p></div>`;
     const pill = v.querySelector(".rl-sw .pill"), place = (b, inst) => { if (!pill || !b) return; if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
     place(v.querySelector(".rl-sw .is-on"), true);
+    const im = v.querySelector(".rl-pic img.y"); if (im) { const fill = () => { try { const c = document.createElement("canvas"), W = im.naturalWidth, H = im.naturalHeight; c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(im, 0, 0);
+        const px = [[1, 1], [W - 2, 1], [1, H - 2], [W - 2, H - 2], [W >> 1, 1], [W >> 1, H - 2]].map(([x, y]) => [...g.getImageData(x, y, 1, 1).data]).filter((d) => d[3] > 200).map((d) => d.slice(0, 3).join(","));
+        if (px.length < 3) return; /* a composed picture has no ground of its own: the paper stays */
+        const top = px.sort((a, b) => px.filter((x) => x === b).length - px.filter((x) => x === a).length)[0]; if (px.filter((x) => x === top).length < 3) return; let best = top.split(",").map(Number);
+        if (v.querySelector(".rl-dim")) best = best.map((c, i) => Math.round(c * 0.32 + [251, 249, 246][i] * 0.68)); /* under the veil, the ground is veiled too */
+        v.querySelector(".rl-fig").style.background = `rgb(${best})`; } catch {} };
+      im.complete ? fill() : im.addEventListener("load", fill, { once: true }); }
     v.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { rNo = b.dataset.no === "1"; v.querySelector(".rl-fig").classList.toggle("is-no", rNo); v.querySelectorAll("[data-no]").forEach((x) => x.classList.toggle("is-on", x === b)); place(b); }));
     v.style.opacity = 0; v.style.transform = "translateY(6px)"; requestAnimationFrame(() => { v.style.opacity = 1; v.style.transform = "none"; }); };
 
