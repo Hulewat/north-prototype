@@ -100,6 +100,13 @@ CODE["AskBar"] += [("mhome.jsx", "export function NorthAsk(")]; CODE["Composer"]
 CSS = {"ActionRow": ["ch-acts", "ch-act", "cc-btn"], "AnswerActions": ["ch-acts", "ch-act"], "Button": ["cc-btn", "rt-b", "btn-out"], "Card": ["surface"], "Checkbox": ["rx-chk"],
        "MetricTile": ["mtile"], "Sidebar": ["nav-row"], "Tooltip": ["tip"], "Toast": ["chat-toast"], "UserMessage": ["ch-bubble"], "TickRows": ["cc-trow"], "ListRow": ["tm-rows"],
        "TextMove": ["tm-hr"], "AskBar": ["home-ask"], "Composer": ["chat-compose"], "WorkRows": ["wk-r"], "WorkInProgress": ["wk-pi"], "NeedsYou": ["nd-row"]}
+# the parts merged on Dec 11 (57 to 42) link to every piece of code they were made from (the old names stay above as the pieces)
+MERGED = {"WorkList": ["WorkInProgress", "WorkRows", "YourWork", "InProgress"], "ChatBar": ["AskBar", "Composer"], "DraftCard": ["MeetingCard", "MessageCard", "TaskCard"],
+          "RoutineCard": ["AgentCard", "RoutineOffer"], "Deck": ["DeckCard", "DeckCover"], "Answer": ["ChatAnswer", "AnswerWithTake", "UserMessage", "Working"]}
+for new, olds in MERGED.items():
+    CODE[new] = list(dict.fromkeys(e for o in olds for e in CODE.get(o, [])))
+    CSS[new] = list(dict.fromkeys(c for o in olds for c in CSS.get(o, [])))
+CODE["Heatmap"] = [("health.jsx", "function Heatmap(")]; CSS["Heatmap"] = ["hm"]
 SRC = os.path.join(HERE, "..", "..", "source", "src")
 GH = "https://github.com/Hulewat/north-prototype/blob/main/source/src/"
 def line_of(f, needle):
