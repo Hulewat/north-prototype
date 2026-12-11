@@ -9,6 +9,7 @@ import { MCTX } from "./mmotion.js";
 import { GeoCtx, geo, MonthlyBars, Bars, MonthlyLine, PaceLine, Segments, ByKind } from "./open-charts.jsx";
 import { ChatVisual, TickRows, TopicsRail } from "./chat.jsx";
 import { ScoreRing } from "./health.jsx";
+import { installHover } from "./hover.js";
 
 const GRAIN = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grain" x="-25%" y="-25%" width="150%" height="150%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="t"/><feColorMatrix in="t" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g0"/><feComponentTransfer in="g0" result="g"><feFuncR type="linear" slope="0.5" intercept="0.05"/><feFuncG type="linear" slope="0.5" intercept="0.05"/><feFuncB type="linear" slope="0.5" intercept="0.05"/></feComponentTransfer><feBlend in="g" in2="SourceGraphic" mode="soft-light" result="b"/><feComposite in="b" in2="SourceGraphic" operator="in"/></filter></svg>`;
 
@@ -102,3 +103,5 @@ window.North = {
   mount(el, name) { boot(); const s = document.createElement("style"); s.textContent = CSS_C; document.head.appendChild(s); const C2 = COMPONENTS[name]; createRoot(el).render(<MotionCtx.Provider value={MCTX}>{C2 ? <C2 /> : null}</MotionCtx.Provider>); },
   preview(el, type) { boot(); createRoot(el).render(<Preview type={type} />); },
 };
+// the product's one hover (a highlight that grows out of the point you came in at): every preview in the system has it too
+installHover();

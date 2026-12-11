@@ -64,7 +64,8 @@ for it in d['items']:
   if not it['states']: continue
   m=merged.setdefault(it['name'],{'where':it['where'],'states':[]})
   # each capture's first state leads its version: the system shows the first version, and every version's lead when it opens
-  for i,st in enumerate(it['states']): st['lead']=i==0
+  for i,st in enumerate(it['states']): st['lead']=i==0; st['v']=len(m.setdefault('vs',[])) # which version it belongs to
+  m['vs'].append(1)
   m['states']+=it['states']
 written=[]
 FIRST={'Answer':'Answered','NeedsYou':'Rest','WorkList':'Rest','ChatBar':'Typing','Checkbox':'Rest','Heatmap':'Rest'}
@@ -93,7 +94,7 @@ for n,m in merged.items():
   grp,sub,desc=DOC[n]
   # a state's name, in one style, only when there's more than one state; never where it's used (hard rule, Dec 11)
   many=len(m['states'])>1
-  blocks=''.join(f'<div class="ds-blk{" is-phone" if s.get("phone") else ""}{" is-lead" if s.get("lead") else ""}">{f"""<p class="ds-cap">{H.escape(s["label"])}</p>""" if many else ""}{s["html"]}</div>' for s in m['states'])
+  blocks=''.join(f'<div class="ds-blk{" is-phone" if s.get("phone") else ""}{" is-lead" if s.get("lead") else ""}" data-v="{s.get('v',0)}">{f"""<p class="ds-cap">{H.escape(s["label"])}</p>""" if many else ""}{s["html"]}</div>' for s in m['states'])
   full=sum(s['h'] for s in m['states'])+len(m['states'])*56+60
   first=m['states'][0]['h']+56+40
   if full>CLIP+120:
