@@ -554,6 +554,31 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   let DATA; try { DATA = await (await fetch("parts.json")).json(); } catch { DATA = { parts: [], files: {}, rules: [] }; }
   let CHM = {}; try { CHM = await (await fetch("img/charts.json")).json(); } catch {}
   let FILMS = {}; try { FILMS = await (await fetch("img/films/films.json")).json(); } catch {}
+  // a film as video (60 a second, with alpha), where the browser draws VP9's alpha: Chrome, Edge, the Claude app. Safari plays VP9 but drops
+  // its alpha, so it gets the strips. Together it plays one flattened video; taken apart (or a layer picked out) each layer plays its own
+  const VIDOK = (() => { try { const ua = navigator.userAgent; return !!document.createElement("video").canPlayType('video/webm; codecs="vp9"') && /Chrome\//.test(ua) && !/CriOS/.test(ua); } catch { return false; } })();
+  // each video held whole in memory (they are small): a held file can always be sought to, whatever the host says about byte ranges
+  const VB = {}, vsrc = (u) => VB[u] || (VB[u] = fetch(u).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => URL.createObjectURL(b)));
+  function filmVideo(part, P, f, dir) {
+    const ids = part.layers.map((l) => l.id), rig = P[ids[0]].parentElement, lead = f.lead || 0, dur = (f.video.frames - 1) / f.video.fps;
+    const mk = (src, parent) => { const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto"; v.disablePictureInPicture = true; v.className = "img";
+      Object.assign(v.style, { left: 0, top: 0, width: f.w + "px", height: f.h + "px", objectFit: "fill" }); vsrc(src).then((u) => (v.src = u), () => (v.src = src)); v.addEventListener("error", () => { if (v.src.startsWith("blob:")) v.src = src; }); /* a host that refuses blob: media gets the file itself */ parent.append(v);
+      v.addEventListener("loadedmetadata", () => { if (!v.currentTime) v.currentTime = 0.001; }, { once: true }); /* decode a first frame now, even while hidden */ return v; };
+    const flat = mk(dir + "all.webm", P[ids[0]]), lay = ids.map((id) => mk(`${dir}${id}.webm`, P[id]));
+    let mode = null; const show = (m) => { if (m === mode) return; mode = m; flat.style.visibility = m === "flat" ? "" : "hidden"; lay.forEach((v) => (v.style.visibility = m === "flat" ? "hidden" : "")); (m === "flat" ? lay : [flat]).forEach((v) => v.pause()); };
+    const seek = (v, x) => { if (Math.abs(v.currentTime - x) > 0.004 && !v.seeking) v.currentTime = x; };
+    return () => { // it reads the page's clock (t, k, paused, drag) and, while it plays, keeps it: the film sets the time, so nothing steps
+      const want = ex > 0.001 || exTo || rig.classList.contains("has-hot") ? "layers" : "flat", vt = Math.max(0, Math.min(dur, t + lead)), play = !paused && !drag && t + lead > 0 && t + lead < dur;
+      if (want !== mode) { const ws = want === "flat" ? [flat] : lay; /* the other set takes over only once it shows this same moment: until then the one showing stays */
+        ws.forEach((v) => { if (v.readyState >= 1 && !v.seeking && Math.abs(v.currentTime - vt) > 0.1) v.currentTime = vt; });
+        if (!mode || ws.every((v) => v.readyState >= 2 && !v.seeking && Math.abs(v.currentTime - vt) <= 0.1)) show(want); }
+      const vs = mode === "flat" ? [flat] : lay, m = vs[0];
+      if (vs.some((v) => v.readyState < 2)) return; /* until every one can show a frame, the last frame holds */
+      if (!play) { vs.forEach((v) => { if (!v.paused) v.pause(); seek(v, vt); }); return; }
+      vs.forEach((v, i) => { if (v.paused) { seek(v, vt); v.playbackRate = k; v.play().catch(() => {}); return; }
+        const d = i ? v.currentTime - m.currentTime : 0; if (Math.abs(d) > 0.25) seek(v, m.currentTime); v.playbackRate = k * (1 - Math.max(-0.5, Math.min(0.5, d * 4))); }); /* the other layers ease back onto the first, never jump */
+      if (!m.paused && !m.seeking) return m.currentTime - lead; };
+  }
   const STRIP = {}, filmStrip = (u) => { let im = STRIP[u]; if (im) return im; im = STRIP[u] = new Image(); im.src = u; im.decode().then(() => (im.ok = true), () => (im.ok = im.complete && im.naturalWidth > 0)); return im; }; /* a film's strips, decoded once and kept: going back to a film never waits */ // the films: each frame of a move, recorded from the product in layers // each chart's box and the geometry its draw needs, captured with its layers
   const MOVE = Object.fromEntries((DATA.moves || []).map((m) => ["move-" + m.id, m]));
   const RULE = (DATA.rules || []).length ? { rules: { title: "Rules", all: DATA.rules } } : {};
@@ -653,14 +678,18 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // Each mark moves by the product's own formula, on the timings in this part's tracks
     // a film: every frame of the move from the product, one picture per layer, so its layers can lift apart while it plays
     film(P) { const f = FILMS[this.film]; if (!f) return () => {}; const dir = `img/films/${this.film}/`, L = [];
+      if (f.video && VIDOK) return filmVideo(this, P, f, dir);
       const per = f.per || 1, strips = Math.ceil(f.frames / per);
       // frames come in strips (one picture holds several), drawn on a canvas, never swapped in as a background: a new background had to be
       // decoded before it could paint and showed empty meanwhile (the flicker at every strip). A strip that isn't decoded yet holds the last frame
       this.layers.forEach((l) => { const cv = h("canvas", "img", P[l.id]); cv.width = Math.round(f.w * 2); cv.height = Math.round(f.h * 2); Object.assign(cv.style, { left: 0, top: 0, width: f.w + "px", height: f.h + "px" });
         L.push({ g: cv.getContext("2d"), cv, ims: Array.from({ length: strips }, (_, k) => filmStrip(`${dir}${l.id}-s${k}.webp`)) }); });
-      let last = -1; return (t) => { const i = Math.max(0, Math.min(f.frames - 1, Math.round((t + (f.lead || 0)) * f.fps))); /* the move starts at t = 0 on the clock: the rest beat before it plays in the pre-roll */ if (i === last) return;
-        const k = Math.floor(i / per), n = Math.min(per, f.frames - k * per); if (!L.every((x) => x.ims[k].ok)) return; last = i; /* every layer moves to the frame together, or none does */
-        for (const { g, cv, ims } of L) { const im = ims[k], fh = im.naturalHeight / n; g.clearRect(0, 0, cv.width, cv.height); g.drawImage(im, 0, (i % per) * fh, im.naturalWidth, fh, 0, 0, cv.width, cv.height); } }; },
+      // between two recorded frames it blends the next one in by how far along it is, so 30 recorded a second reads smooth, not stepped
+      const at = (j) => { const k = Math.floor(j / per); return { k, r: j % per, n: Math.min(per, f.frames - k * per) }; };
+      let last = ""; return (t) => { const x = Math.max(0, Math.min(f.frames - 1, (t + (f.lead || 0)) * f.fps)), i = Math.floor(x), a = i + 1 < f.frames ? Math.round((x - i) * 8) / 8 : 0; /* the move starts at t = 0 on the clock: the rest beat before it plays in the pre-roll */
+        const key = i + ":" + a; if (key === last) return; const A = at(i), B = at(i + 1); if (!L.every((l) => l.ims[A.k].ok && (!a || l.ims[B.k].ok))) return; last = key; /* every layer moves together, or none does */
+        for (const { g, cv, ims } of L) { g.clearRect(0, 0, cv.width, cv.height);
+          for (const [F, al] of a ? [[A, 1], [B, a]] : [[A, 1]]) { const im = ims[F.k], fh = im.naturalHeight / F.n; g.globalAlpha = al; g.drawImage(im, 0, F.r * fh, im.naturalWidth, fh, 0, 0, cv.width, cv.height); } g.globalAlpha = 1; } }; },
     chart(P) {
       const k = this.box.chart, m = CHM[k], W = m ? m.box.w : this.box.w, H = m ? m.box.h : this.box.h, src = (l) => `img/ch-${k}-${l}.png`;
       if (!m) return () => {};
@@ -980,7 +1009,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   function moveShow(i) { const M = MOVE[cur]; if (!M || !MV) return; MV.i = i; const x = M.examples[i]; unmount(); setEx(0); exTo = null; k = 1; stage.classList.remove("can-zoom"); $("apart").textContent = "Take it apart";
     scene = mountPart(x.part); t = -PRE; MV.mark(i); setCam(moveCam()); drawSide(); }
   function moveView(id) { const M = MOVE[id]; MV = { i: 0 };
-    M.examples.forEach((x) => { const pp = PART[x.part], fm = pp && pp.film && FILMS[pp.film]; if (fm) pp.layers.forEach((l) => filmStrip(`img/films/${pp.film}/${l.id}-s0.webp`)); }); /* every example's first picture decoded now, so switching never shows an empty stage */ spots.textContent = ""; ctl.hidden = false; ifr.style.opacity = 0;
+    M.examples.forEach((x) => { const pp = PART[x.part], fm = pp && pp.film && FILMS[pp.film]; if (!fm) return; if (fm.video && VIDOK) vsrc(`img/films/${pp.film}/all.webm`).catch(() => {}); else pp.layers.forEach((l) => filmStrip(`img/films/${pp.film}/${l.id}-s0.webp`)); }); /* every example's first picture decoded now, so switching never shows an empty stage */ spots.textContent = ""; ctl.hidden = false; ifr.style.opacity = 0;
     const c = $("cap"); c.style.left = ""; c.style.width = "620px"; /* on the stage's gutter, the same edge as the examples and the film */
     const exs = h("div", "rl-sw exs", stage); exs.id = "exs"; exs.innerHTML = `<i class="pill"></i>` + M.examples.map((x, i) => `<button data-i="${i}">${esc(x.name)}</button>`).join("");
     const pill = exs.querySelector(".pill"); MV.mark = (i, inst) => { exs.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === i)); const b = exs.querySelector(`[data-i="${i}"]`); if (!b.offsetWidth) return; if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
@@ -2173,7 +2202,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (exTo) { const q = EASE.glide((n - exTo.t0) / exTo.dur), a = exTo.c0, b = exTo.c1; setEx(L(exTo.from, exTo.to, q)); setCam({ s: L(a.s, b.s, q), x: L(a.x, b.x, q), y: L(a.y, b.y, q) }); if (q >= 1) exTo = null; }
     if (scene) {
       if (!drag && !paused) { t += t >= 0 && t <= total ? dt * k : dt; if (scene.once && ex === 0 && !exTo) t = Math.min(t, total + 0.01); /* the overview plays once and lands; taken apart, it loops */ else if (t > total + HOLD) t = -PRE; /* the wait before and the hold after are real time; only the move slows */ }
-      const tc = Math.max(0, Math.min(t, total)), fl = scene.p.film && FILMS[scene.p.film]; scene.render(fl && fl.lead ? Math.max(-fl.lead, Math.min(t, total)) : tc); /* a film's rest beat plays in the pre-roll; the clock still reads 0 until the move starts */
+      const fl = scene.p.film && FILMS[scene.p.film], vt = scene.render(fl && fl.lead ? Math.max(-fl.lead, Math.min(t, total)) : Math.max(0, Math.min(t, total))); /* a film's rest beat plays in the pre-roll; the clock still reads 0 until the move starts */
+      if (typeof vt === "number" && isFinite(vt)) t = vt; /* a film playing as video keeps the time */
+      const tc = Math.max(0, Math.min(t, total));
       scrub.value = Math.round((tc / total) * 1000); $("tnow").textContent = tc.toFixed(2) + "s";
       if (G) G.draw(tc);
       if (scene.once) { const land = t >= total && ex === 0 && !exTo && loaded; if (land !== !!scene.settled) { scene.settled = land; ifr.style.transition = "opacity .4s"; ifr.style.opacity = land ? 1 : 0; scene.spec.style.visibility = land ? "hidden" : ""; if (land) setTimeout(placeSpots, 420); else spots.textContent = ""; } }

@@ -1,13 +1,14 @@
 // Films of North's moves, recorded from the live prototype frame by frame, in layers, so the system page can play them, scrub them and
 // take them apart like any part. The page's clock is stepped by hand (Playwright's clock), so every frame is the product at exactly that
 // moment, not a screen recording. Each layer is the product with everything but that layer made invisible (its ground too).
-// Run by refresh.sh, or alone: node tools/ds/capture-films.js [prototype url] [film…]. Writes design-system/case/img/films/<id>/<layer>-s<k>.webp (frames stacked in strips)
+// Run by refresh.sh, or alone: node tools/ds/capture-films.js [prototype url] [film…]. Writes design-system/case/img/films/<id>/: <layer>.webm and all.webm
+// (60 a second, with alpha: what the page plays) and <layer>-s<k>.webp (every other frame stacked in strips: the fallback), packed by film-pack.py
 // and img/films/films.json: { id: { w, h, fps, frames, layers: [{ id, name }] } } in CSS px.
 const { chromium } = require("playwright"); const fs = require("fs"), path = require("path"), { execFileSync } = require("child_process");
 const OUT = path.join(__dirname, "../../design-system/case/img/films");
 const URL = process.argv[2] && /^(file|https?):/.test(process.argv[2]) ? process.argv[2] : "file://" + path.join(__dirname, "../../index.html");
 const ONLY = process.argv.slice(2).filter((a) => a !== URL);
-const FPS = 30;
+const FPS = 60; // recorded at 60 a second: played as video at 60, the strips keep every other frame
 
 // in the page: press like a person, find by words
 const KIT = () => {
@@ -89,11 +90,10 @@ const FILMS = [
         await p.screenshot({ path: png, clip, omitBackground: true }); }
       await p.evaluate(() => F.only(""));
     }
-    // into strips (frames stacked, as many as fit under webp's 16383px), webp with alpha kept: a few files a layer, a tenth of the weight
-    const per = Math.max(1, Math.floor(16000 / Math.round(clip.height * 2)));
-    execFileSync("python3", ["-c", `import sys,os\nfrom PIL import Image\nd,n,per=sys.argv[1],int(sys.argv[2]),int(sys.argv[3])\nfor L in sys.argv[4:]:\n  fr=[os.path.join(d,f'{L}-{i}.png') for i in range(n)]\n  for k in range(0,n,per):\n    ims=[Image.open(f) for f in fr[k:k+per]]; w,h=ims[0].size; s=Image.new('RGBA',(w,h*len(ims)))\n    for j,im in enumerate(ims): s.paste(im,(0,j*h))\n    s.save(os.path.join(d,f'{L}-s{k//per}.webp'),'WEBP',quality=84,method=4)\n  [os.remove(f) for f in fr]`, dir, String(n), String(per), ...layers.map((L) => L.id)]);
-    // lead: the seconds of rest before the move starts (frame lead × fps is the move's t = 0), so the page keeps the film and its clock in step
-    meta[f.id] = { w: Math.round(clip.width), h: Math.round(clip.height), fps: FPS, frames: n, per, lead: lead / FPS, layers: layers.map((L) => ({ id: L.id, name: L.name })) };
+    // packed by film-pack.py: a video per layer and one flattened (60 a second, with alpha), and strips of every other frame (30 a second)
+    const pk = JSON.parse(execFileSync("python3", [path.join(__dirname, "film-pack.py"), dir, String(n), String(FPS), ...layers.map((L) => L.id)]).toString().trim().split("\n").pop());
+    // lead: the seconds of rest before the move starts (frame lead of the video is the move's t = 0), so the page keeps the film and its clock in step
+    meta[f.id] = { w: Math.round(clip.width), h: Math.round(clip.height), fps: FPS / 2, frames: pk.frames, per: pk.per, lead: lead / FPS, video: { fps: FPS, frames: n }, layers: layers.map((L) => ({ id: L.id, name: L.name })) };
     console.log("film", f.id, n, "frames ×", layers.length, "layers", meta[f.id].w + "×" + meta[f.id].h); await p.close();
   }
   fs.writeFileSync(path.join(OUT, "films.json"), JSON.stringify(meta, null, 1)); await b.close();
