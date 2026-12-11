@@ -49,7 +49,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .plane { position: absolute; inset: 0; transition: filter .25s; }
 .rig.has-hot .plane:not(.is-hot) { filter: opacity(.14); }
 .ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(9,53,85,0); opacity: calc(var(--e, 0) * var(--on, 1)); pointer-events: none; transition: box-shadow .2s, background-color .2s; }
-.plane.has-edge .ol { box-shadow: inset 0 0 0 1px rgba(9,53,85,.16); }
 .plane.is-hot .ol { box-shadow: inset 0 0 0 1.5px var(--coral); }
 .back { position: absolute; z-index: 6; left: 20px; top: 16px; display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 4px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--navy); }
 .back:hover { background: rgba(9,53,85,.05); }
@@ -57,47 +56,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .stage.is-panning { cursor: grabbing; }
 .zoomk { position: absolute; right: 16px; bottom: 14px; font-size: 12px; color: var(--mute); pointer-events: none; opacity: 0; transition: opacity .3s; }
 .stage.can-zoom .zoomk { opacity: 1; }
-.toc { margin: 0; padding: 0; list-style: none; }
-.toc button { display: block; width: 100%; padding: 4px 0; text-align: left; font-size: 12.5px; line-height: 18px; color: var(--navy); }
-.toc button:hover { color: var(--coral); }
-.rdoc section { padding-top: 40px; }
-.rdoc section:first-child { padding-top: 0; }
-.rv { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 12px 0 4px; }
-.rv.one { grid-template-columns: 1fr; }
-.rv-k { display: block; margin-bottom: 6px; font-size: 11.5px; font-weight: 500; color: var(--navy); }
-.rv-k.is-no { color: var(--mute); }
-.rv-p { display: flex; flex-direction: column; gap: 2px; padding: 14px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); min-height: 64px; justify-content: center; }
-.rv.one .rv-p { flex-direction: row; flex-wrap: wrap; gap: 18px 28px; align-items: flex-end; justify-content: flex-start; }
-.sp, .sw { display: flex; flex-direction: column; gap: 4px; }
-.sp-t { font-size: 22px; line-height: 26px; font-weight: 500; color: var(--navy); }
-.sp-k { font-size: 11.5px; color: var(--mute); }
-.mk { display: flex; flex-direction: column; padding: 12px 14px; border-radius: 8.75px; background: var(--paper); box-shadow: inset 0 0 0 .5px var(--edge); }
-.m1 { font-size: 13px; font-weight: 500; color: var(--ink); }
-.mv { margin-top: 6px; font-size: 24px; line-height: 28px; color: var(--navy); letter-spacing: -0.02em; }
-.m3 { margin-top: 2px; font-size: 13px; color: var(--ink); }
-.m2 { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
-.m2 b { font-weight: 500; color: var(--navy); }
-.m2 span { color: var(--ink); }
-.mh { display: flex; justify-content: space-between; padding-bottom: 6px; font-size: 13px; font-weight: 500; color: var(--navy); }
-.mh em { font-style: normal; color: var(--mute); margin-left: 6px; }
-.mh.row em { color: var(--navy); }
-.mrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 13px; color: var(--navy); }
-.mrow em { font-style: normal; font-weight: 500; }
-.mrow .tag { white-space: nowrap; font-size: 11px; font-weight: 500; color: #9b1b5a; }
-.tm { font-size: 13px; font-weight: 500; color: var(--navy); white-space: nowrap; }
-.pill { padding: 3px 10px; border-radius: 999px; background: #ece9e4; font-size: 12px; color: var(--ink); white-space: nowrap; }
-.mbtn { display: inline-flex; align-items: center; height: 28px; padding: 0 11px; border-radius: 4px; background: var(--navy); color: #fff; font-size: 12px; font-weight: 500; white-space: nowrap; border: 0; }
-.mbtn.ol { background: none; color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
-.rdoc { position: absolute; inset: 0; z-index: 4; overflow: auto; background: var(--paper); }
-.rdoc[hidden] { display: none; }
-.rdoc-in { max-width: 600px; margin: 0 auto; padding: 56px 24px 64px; }
-.rdoc h3 { margin: 0 0 10px; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--navy); }
-.rlead { margin: 0 0 14px; font-size: 13px; line-height: 21px; color: var(--ink); }
-.rdoc ol { margin: 0; padding: 0; list-style: none; counter-reset: r; }
-.rdoc li { position: relative; padding: 11px 0 12px 28px; border-top: 1px solid var(--line); font-size: 13px; line-height: 21px; color: var(--ink); counter-increment: r; }
-.rdoc li::before { content: counter(r); position: absolute; left: 0; top: 11px; font: 500 11px/21px var(--mono); color: var(--mute); }
-.rdoc li b { font-weight: 500; color: var(--navy); }
-.rdoc code { font: 12px var(--mono); color: var(--navy); }
 .dial { position: absolute; z-index: 6; right: 16px; top: 14px; width: 232px; padding: 12px 14px 10px; border-radius: 10px; background: rgba(254,251,249,.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 0 0 .5px var(--edge); font-size: 12px; }
 .dial[hidden] { display: none; }
 .dial label { display: grid; grid-template-columns: 56px minmax(0, 1fr) 40px; align-items: center; gap: 8px; height: 26px; color: var(--navy); font-weight: 500; }
@@ -235,6 +193,203 @@ pre.spec-out .s { color: var(--teal); }
   .ctl { gap: 12px; padding: 10px 16px; flex-wrap: wrap; }
 }
 @media (prefers-reduced-motion: reduce) { .plane, .aud button::after { transition: none; } }
+/* Rules: the list, the way North lists meetings */
+.rdoc { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: 236px minmax(0, 1fr); background: var(--paper); }
+.rdoc[hidden] { display: none; }
+.rl-list { overflow: auto; padding: 56px 12px 32px 20px; border-right: 1px solid var(--line); }
+.rl-list h4 { margin: 18px 0 4px 10px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9aa3ab; }
+.rl-list h4:first-child { margin-top: 0; }
+.rl-i { position: relative; display: block; width: 100%; padding: 5px 10px; border-radius: 6px; text-align: left; overflow: hidden; }
+.rl-i b { position: relative; display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
+.rl-i.is-on { background: rgba(9,53,85,.06); }
+.rl-view { overflow: auto; transition: opacity .3s var(--settle), transform .4s var(--settle); }
+.rl-in { max-width: 560px; margin: 0 auto; padding: 56px 32px 48px; }
+.rl-in h3 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--navy); }
+.rl-in > p { margin: 6px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
+.rl-in > p code { font: 12px var(--mono); color: var(--navy); }
+.rl-sw { display: flex; gap: 18px; margin-top: 22px; }
+.rl-sw button { position: relative; font-size: 13px; font-weight: 500; color: var(--mute); padding-bottom: 4px; }
+.rl-sw button::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1.5px; background: var(--navy); transform: scaleX(0); transform-origin: left; transition: transform .35s var(--glide); }
+.rl-sw button.is-on { color: var(--navy); }
+.rl-sw button[data-no="1"].is-on { color: var(--coral); }
+.rl-sw button[data-no="1"]::after { background: var(--coral); }
+.rl-sw button.is-on::after { transform: none; }
+.rl-art { display: grid; place-items: center; min-height: 320px; margin-top: 14px; }
+.rl-sw + .rl-art { margin-top: 8px; }
+
+/* the picture kit: North's own pieces */
+.art { position: relative; display: grid; place-items: center; width: 100%; max-width: 480px; min-height: 300px; font-size: 13px; color: var(--navy); }
+.art *, .art *::before, .art *::after { transition: opacity .45s var(--glide), transform .55s var(--glide), max-width .55s var(--glide), max-height .55s var(--glide), width .55s var(--glide), height .55s var(--glide), font-size .45s var(--glide), color .35s, background-color .35s, box-shadow .45s var(--glide), letter-spacing .45s, padding .55s var(--glide), margin .55s var(--glide), left .55s var(--glide), top .55s var(--glide); }
+.art .x { opacity: 0; }
+.art.is-no .x { opacity: 1; }
+.art.is-no .y { opacity: 0; }
+.k-tile { display: flex; flex-direction: column; gap: 2px; width: 240px; padding: 16px 17.5px; border-radius: 8.75px; background: var(--paper); box-shadow: inset 0 0 0 .5px var(--edge); }
+.k-tile.wide { width: 340px; }
+.t14 { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.t13 { font-size: 13px; line-height: 19px; color: var(--ink); }
+.t13m { font-size: 13px; line-height: 19px; font-weight: 500; color: var(--ink); }
+.tv { margin: 8px 0 6px; font-size: 30px; line-height: 34px; color: var(--navy); letter-spacing: -0.02em; }
+.k-btn { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 4px; background: var(--navy); color: #fff; font-size: 12.5px; font-weight: 500; white-space: nowrap; }
+.k-btn.ko { background: transparent; color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.tm { font-size: 13px; font-weight: 500; color: var(--navy); white-space: nowrap; }
+.k-list { width: 340px; }
+.k-list.w { width: 440px; }
+.k-h { display: flex; align-items: baseline; gap: 6px; padding: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--navy); }
+.k-h em { font-style: normal; color: var(--mute); }
+.k-h.row { display: grid; grid-template-columns: 1fr auto; }
+.k-h.row > span { grid-area: 1 / 1; }
+.k-h.row em { color: var(--navy); }
+.k-row { display: flex; align-items: center; gap: 10px; min-height: 38px; border-top: 1px solid var(--line); font-size: 13px; color: var(--navy); }
+.k-row > span:first-of-type { flex: 1; min-width: 0; }
+.k-row em { font-style: normal; font-weight: 500; white-space: nowrap; }
+.k-row em.g, .g { color: var(--teal); } .k-row em.r, .r { color: #9b1b5a; }
+.k-row1 { display: flex; gap: 24px; font-size: 13px; color: var(--navy); }
+.k-row1 em { font-style: normal; font-weight: 500; }
+.fc { flex: none; width: 24px; height: 24px; border-radius: 50%; }
+.pill { position: absolute; right: 0; padding: 4px 11px; border-radius: 999px; background: #ece8e2; font-size: 12px; font-weight: 400; color: var(--ink); }
+.mv { position: relative; display: grid; justify-items: end; }
+.mv > * { grid-area: 1 / 1; }
+.mv .y { font-weight: 500; color: var(--navy); }
+
+/* anchors: one frame, each rule lights its part */
+.fr { position: relative; display: grid; grid-template-columns: 70px 1fr; width: 440px; height: 270px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.fr-side { display: flex; flex-direction: column; gap: 9px; padding: 22px 12px; border-right: 1px solid var(--line); }
+.fr-side i { height: 6px; border-radius: 2px; background: #e7e3de; }
+.fr-main { position: relative; }
+.fr-top { position: absolute; left: 0; right: 0; top: 0; height: 30px; border-bottom: 1px solid var(--line); }
+.fr-t { position: absolute; left: 44px; top: 44px; font-size: 16px; font-weight: 500; }
+.fr-b { position: absolute; left: 44px; right: 44px; border-radius: 6px; box-shadow: inset 0 0 0 .5px var(--edge); background: var(--paper); }
+.fr-b.b1 { top: 78px; height: 62px; } .fr-b.b2 { top: 152px; height: 36px; } .fr-b.b3 { top: 212px; height: 34px; }
+.fr-pad { position: absolute; top: 30px; bottom: 0; width: 44px; display: grid; place-items: center; font: 500 11px var(--mono); color: var(--coral); background: rgba(255,114,92,.08); opacity: 0; }
+.fr-pad.l { left: 0; } .fr-pad.r { right: 0; }
+.fr-x { position: absolute; left: 44px; top: 30px; bottom: 0; width: 0; border-left: 1px dashed var(--coral); opacity: 0; }
+.fr-xl { position: absolute; left: 50px; top: 34px; font: 500 11px var(--mono); color: var(--coral); opacity: 0; }
+.fr-g { position: absolute; right: 18px; width: 8px; border: 1px solid var(--coral); border-left: 0; opacity: 0; }
+.fr-g.g1 { top: 188px; height: 24px; } .fr-g.g2 { top: 246px; height: 24px; }
+.hl-0.fr { box-shadow: inset 0 0 0 1.5px var(--coral); } .hl-0 .fr-top { border-bottom-color: var(--coral); }
+.hl-1 .fr-pad { opacity: 1; }
+.hl-2 .fr-x, .hl-2 .fr-xl { opacity: 1; }
+.is-no .hl-2 .fr-b.b2 { left: 62px; } .is-no .hl-2 .fr-t { left: 52px; }
+.hl-3 .fr-g { opacity: 1; }
+.is-no .hl-3 .fr-b.b3 { top: 224px; } .is-no .hl-3 .fr-g.g1 { height: 36px; } .is-no .hl-3 .fr-g.g2 { top: 258px; height: 12px; }
+/* type */
+.ty { display: grid; gap: 18px; width: 300px; }
+.ty > * { opacity: .22; }
+.ty.hl-0 .ty-b, .ty.hl-1 .ty-t, .ty.hl-2 .ty-l { opacity: 1; }
+.ty-t { font-size: 22px; line-height: 26px; font-weight: 500; color: var(--navy); }
+.ty-l .k-row span { font-weight: 500; } .ty-l .k-row em { font-weight: 400; color: var(--ink); }
+.is-no .ty .t14 { font-size: 16px; font-weight: 600; } .is-no .ty .t13 { font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--mute); }
+/* palette */
+.pal { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 30px; align-items: center; }
+.pal .pl { opacity: .18; } .pal.hl-0 .p0, .pal.hl-1 .p1, .pal.hl-2 .p2, .pal.hl-3 .p3 { opacity: 1; }
+/* house style */
+.k-tile.sh { width: 250px; }
+.is-no .k-tile.sh { box-shadow: 0 14px 30px rgba(9,53,85,.16), 0 0 0 4px #fff, 0 0 0 4.5px #d3d3d3; }
+/* devices */
+.dev { display: flex; align-items: flex-end; gap: 30px; }
+.dk { display: grid; grid-template-columns: 34px 1fr; width: 280px; height: 170px; border-radius: 10px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.dk.wide { width: 250px; height: auto; grid-template-columns: 1fr; padding: 4px 14px; }
+.dk-s { border-right: 1px solid var(--line); }
+.dk-m { display: flex; flex-direction: column; gap: 8px; padding: 16px; }
+.dk-m b { font-size: 13px; font-weight: 500; } .dk-m i { height: 18px; border-radius: 4px; background: #efebe6; }
+.kph { position: relative; width: 104px; height: 200px; border-radius: 16px; box-shadow: inset 0 0 0 1px var(--edge); overflow: hidden; }
+.kph.solo { width: 200px; height: 300px; border-radius: 24px; }
+.kph-y, .kph-n { position: absolute; inset: 0; padding: 18px 12px; }
+.kph-y b { display: block; margin-bottom: 8px; font-size: 16px; font-weight: 600; }
+.kph-y i { display: block; height: 22px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
+.kph.solo .kph-y b { font-size: 20px; margin-bottom: 12px; }
+.kph-n { opacity: 0; padding: 0; }
+.kph-n .dk.mini { transform: scale(.37); transform-origin: 0 0; margin: 70px 0 0 2px; }
+.is-no .dev .kph-y { opacity: 0; } .is-no .dev .kph-n { opacity: 1; }
+.pr { display: flex; flex-direction: column; gap: 2px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 500; }
+.pr em { max-height: 0; overflow: hidden; font-style: normal; font-size: 11px; font-weight: 400; color: var(--mute); }
+.is-no .pr em.x { max-height: 40px; }
+.par { display: flex; align-items: center; gap: 22px; }
+.par .kph { height: 120px; } .par .pr { font-size: 13px; flex-direction: row; justify-content: space-between; }
+.par .pr em { max-height: none; font-size: 15px; color: var(--navy); }
+.par .k-row em { color: var(--navy); }
+.eq { font-size: 20px; color: var(--mute); }
+.tag { max-width: 0; overflow: hidden; font-size: 11.5px !important; color: #9b1b5a; }
+.is-no .tag { max-width: 90px; }
+.is-no .k-row:nth-of-type(2) .s1 { font-size: 16px; font-weight: 600; } .is-no .k-row:nth-of-type(3) .s2 { font-size: 11px; color: var(--coral); }
+.is-no .k-row:nth-of-type(4) .s1 { font-style: italic; color: var(--mute); } .is-no .k-row:nth-of-type(4) .s2 { font-size: 15px; font-weight: 600; }
+.d1 { font-size: 13px; font-weight: 500; } .d2 { font-size: 13px; font-weight: 400 !important; color: var(--ink); }
+.is-no .d1 { font-size: 16px; font-weight: 600; } .is-no .d2 { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+.sw2 { display: grid; } .sw2 > * { grid-area: 1 / 1; }
+.acts { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.acts .x { max-width: 0; padding: 0; overflow: hidden; }
+.is-no .acts .x { max-width: 80px; padding: 0 12px; }
+.grow { display: flex; gap: 12px; align-items: flex-start; }
+.foot { display: grid; margin-top: 6px; font-size: 13px; color: var(--ink); }
+.foot > * { grid-area: 1 / 1; } .foot .fx { color: #9b1b5a; font-weight: 500; }
+.foot > span:first-child { opacity: 0; } .is-no .foot > span:first-child { opacity: 1; }
+.k-tile.extra { width: 0; padding: 16px 0; overflow: hidden; white-space: nowrap; }
+.is-no .k-tile.extra { width: 140px; padding: 16px 17.5px; }
+/* say the verb */
+.vb { display: grid; gap: 14px; justify-items: start; }
+.vb > * { grid-area: auto; }
+.ask { padding: 10px 16px; border-radius: 14px 14px 14px 4px; background: #f3f5f7; box-shadow: 0 0 0 .5px rgba(9,53,85,.12); font-size: 13.5px; color: var(--navy); }
+.fill { font-size: 13px; color: var(--navy); } .fill u { text-decoration: underline dotted var(--coral); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+.vb .q, .vb .form { grid-area: 2 / 1; }
+.q { display: grid; gap: 8px; } .sg { display: flex; gap: 14px; } .sg b { font-size: 13px; font-weight: 500; color: var(--navy); text-decoration: underline; text-decoration-color: rgba(9,53,85,.25); text-underline-offset: 3px; }
+.form { display: grid; gap: 6px; width: 260px; } .form span { display: grid; grid-template-columns: 80px 1fr; align-items: center; font-size: 12px; color: var(--ink); } .form i { height: 22px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--edge); }
+.form em { font-style: normal; }
+.vb .k-tile.y, .vb .toast.x { grid-area: 1 / 1; }
+.toast { padding: 10px 14px; border-radius: 8px; background: var(--navy); color: #fefbf9; font-size: 13px; }
+.toast b { font-weight: 500; color: #abc8e0; }
+.calw { position: relative; width: 300px; }
+.cal-h { padding-bottom: 8px; font-size: 13px; font-weight: 500; }
+.cal-r { display: grid; grid-template-columns: 44px 1fr; height: 52px; border-top: 1px solid var(--line); }
+.cal-r em { font-style: normal; font-size: 11.5px; color: var(--mute); padding-top: 4px; }
+.pen { position: absolute; left: 50px; right: 0; top: 84px; height: 46px; padding: 6px 10px; border-radius: 6px; background: #ebe8e4; display: grid; }
+.pen b { font-size: 12.5px; font-weight: 500; } .pen span { font-size: 12px; color: var(--ink); }
+.dots { position: absolute; right: 10px; top: 10px; display: flex; gap: 3px; } .dots u { width: 4px; height: 4px; border-radius: 50%; background: var(--navy); animation: dot 1.2s infinite; } .dots u:nth-child(2) { animation-delay: .15s; } .dots u:nth-child(3) { animation-delay: .3s; }
+@keyframes dot { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+/* desktop and phone */
+.dsk { position: relative; display: grid; grid-template-columns: 54px 1fr; width: 420px; height: 250px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.slides { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .slides i { height: 96px !important; border-radius: 6px; background: #e3ecf4 !important; }
+.veil { position: absolute; inset: 0; background: rgba(240,238,234,.7); backdrop-filter: blur(3px); }
+.modal { position: absolute; left: 50%; top: 50%; width: 120px; height: 200px; margin: -100px 0 0 -60px; padding: 14px 10px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 .5px var(--edge); display: grid; align-content: start; gap: 8px; }
+.modal b { font-size: 12px; } .modal i { height: 50px; border-radius: 5px; background: #e3ecf4; }
+.dsk.open .doc { position: absolute; left: 54px; right: 0; top: 0; bottom: 0; padding: 16px; display: flex; flex-direction: column; gap: 10px; background: var(--paper); transform-origin: 40% 60%; animation: take 4.4s var(--glide) infinite; }
+.dsk.open .doc b { font-size: 13px; font-weight: 500; }
+.dsk.open .dk-s { animation: fold 4.4s var(--glide) infinite; }
+@keyframes take { 0%, 12% { clip-path: inset(46% 40% 30% 18% round 8px); opacity: 0; } 22% { opacity: 1; } 42%, 80% { clip-path: inset(0 0 0 0 round 0); opacity: 1; } 92%, 100% { clip-path: inset(46% 40% 30% 18% round 8px); opacity: 0; } }
+@keyframes fold { 0%, 12% { width: 54px; } 42%, 80% { width: 18px; } 92%, 100% { width: 54px; } }
+.dsk.open { grid-template-columns: auto 1fr; } .dsk.open .dk-s { width: 54px; }
+/* buttons */
+.btns { display: flex; gap: 10px; }
+.is-no .k-btn.nn { background: #e6ddd0; color: var(--ink); box-shadow: none; }
+.vid { display: grid; gap: 10px; justify-items: start; }
+.clip { position: relative; width: 280px; height: 158px; border-radius: 10px; background: linear-gradient(135deg, #2f6a99, #093555); }
+.clip em { position: absolute; left: 12px; bottom: 10px; font-style: normal; font-size: 12px; color: #fefbf9; }
+.pl0 { position: absolute; right: 10px; bottom: 8px; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(254,251,249,.9); color: var(--navy); font-size: 11px; }
+.is-no .pl0 { opacity: 0; }
+/* live chart */
+.live { position: relative; width: 340px; }
+.live .cb { width: 100%; display: block; }
+.flag { position: absolute; top: 0; left: 0; display: flex; gap: 10px; padding: 5px 9px; border-radius: 5px; background: var(--navy); color: #fefbf9; font-size: 12px; font-weight: 500; white-space: nowrap; animation: flag 5s var(--glide) infinite; }
+.flag b { color: #abc8e0; font-weight: 600; }
+.fline { position: absolute; top: 26px; bottom: 7px; left: 0; width: 1px; background: var(--navy); animation: fline 5s var(--glide) infinite; }
+@keyframes flag { 0%, 30% { transform: translateX(160px); } 40%, 70% { transform: translateX(207px); } 80%, 100% { transform: translateX(160px); } }
+@keyframes fline { 0%, 30% { transform: translateX(244px); } 40%, 70% { transform: translateX(290px); } 80%, 100% { transform: translateX(244px); } }
+/* lists beside a chart */
+.k-h.row .x { opacity: 0; } .is-no .k-h.row .x { opacity: 1; }
+.k-row.x, .k-row.y { overflow: hidden; }
+.k-row.x { max-height: 0; min-height: 0; border-top-color: transparent; } .is-no .k-row.x { max-height: 40px; min-height: 38px; border-top-color: var(--line); }
+.sum { display: grid; padding-top: 10px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink); } .sum > * { grid-area: 1 / 1; } .sum .x { color: #9b1b5a; }
+.kmid { max-width: 0; overflow: hidden; white-space: nowrap; font-size: 12px; color: var(--mute); }
+.is-no .kmid { max-width: 80px; }
+.drill { position: relative; width: 340px; height: 200px; overflow: hidden; }
+.drill .k-row.on span { font-weight: 500; }
+.over { position: absolute; inset: 0; background: var(--paper); animation: over 5s var(--glide) infinite; }
+.bk { padding-bottom: 10px; font-size: 13px; font-weight: 500; color: var(--navy); }
+@keyframes over { 0%, 30% { transform: translateX(105%); } 42%, 78% { transform: none; } 90%, 100% { transform: translateX(105%); } }
+/* team pages */
+.tp-sk { display: grid; gap: 6px; width: 320px; }
+.sk { padding: 9px 12px; border-radius: 6px; box-shadow: inset 0 0 0 1px var(--line); font-size: 12.5px; color: var(--mute); }
+.sk.heart { padding: 18px 12px; box-shadow: inset 0 0 0 1.5px var(--coral); color: var(--navy); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) { .art * { animation: none !important; } }
 </style>
 
 <div class="app" id="app">
@@ -387,7 +542,7 @@ pre.spec-out .s { color: var(--teal); }
       else sweep = pic(WM, src("marks"), W, H);
       const tl = pic(WT, src("tline"), W, H), td = pic(WT, src("tdot"), W, H), pc = pic(WT, src("pace"), W, H);
       const x0 = sweep ? (m.pace ? m.pace.x : m.dots[0].x + m.dots[0].w / 2) : 0, last = m.dots[m.dots.length - 1] || { x: W, w: 0 }, x1 = last.x + last.w / 2 + 4;
-      [P.frame, P.marks, P.target].forEach((pl) => { pl._ol.style.cssText += `;left:0;top:0;width:${W}px;height:${H}px`; });
+
       const U = (x, t) => (x ? cl((t - x.at) / x.dur) : 1);
       return (t) => {
         const sw = T("swap"); if (sw) { const q = cl(sw.fn(t - sw.at)); [WF, WM, WT].forEach((w) => { w.style.opacity = cl(q); w.style.transform = `translateY(${8 * (1 - q)}px)`; w.style.filter = q < 0.99 ? `blur(${4 * (1 - q)}px)` : "none"; }); }
@@ -435,7 +590,7 @@ pre.spec-out .s { color: var(--teal); }
   const FULL = { x: 0, y: 0, w: 1440, h: 900 };
   let AUD = "people"; try { AUD = localStorage.getItem("tk-aud") || "people"; } catch {}
   // the camera's angle when it's taken apart; tune it live with Angle and copy the values to share
-  const ISO0 = { x: 62, z: -45, gap: 0.62 }; let ISO = { ...ISO0 }; try { Object.assign(ISO, JSON.parse(localStorage.getItem("tk-iso2") || "{}")); } catch {}
+  const ISO0 = { x: 62, z: -45, gap: 0.42 }; let ISO = { ...ISO0 }; try { Object.assign(ISO, JSON.parse(localStorage.getItem("tk-iso3") || "{}")); } catch {}
   let cur = null, scene = null, cam = { s: 1, x: 0, y: 0 }, camTo = null, ex = 0, exTo = null, hot = null;
   const now = () => performance.now() / 1000;
 
@@ -468,7 +623,7 @@ pre.spec-out .s { color: var(--teal); }
   const PRE = 0.7, HOLD = 1.6;
   let t = -PRE, k = 1, drag = false, total = 1;
   function mountPart(id) {
-    const p = PART[id], box = p.box, at = box.place || { x: 0, y: 0 };
+    const p = PART[id], cm = p.box.chart && CHM[p.box.chart], box = cm ? { ...p.box, w: cm.box.w, h: cm.content.h + 8 } : p.box, at = box.place || { x: 0, y: 0 }; // a chart is as tall as its content
     const spec = h("div", "spec", world), rig = h("div", "rig", spec); spec.style.cssText = `left:${at.x}px;top:${at.y}px;width:${box.w}px;height:${box.h}px`;
     const P = {}; p.layers.forEach((l) => { const pl = h("div", "plane" + (l.edge ? " has-edge" : ""), rig); pl.dataset.l = l.id; P[l.id] = pl; pl._ol = h("div", "ol", pl); pl._mk = h("i", "k", pl); pl._mk.style.top = box.h + "px";
 });
@@ -488,7 +643,7 @@ pre.spec-out .s { color: var(--teal); }
   function apartRect() { // where the lifted stack lands, in world units: lift it for a moment and measure
     const was = ex, c0 = { ...cam }; setEx(1); const sr = stage.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
     Object.values(scene.P).forEach((pl) => { const r = pl.getBoundingClientRect(); x0 = Math.min(x0, r.left); y0 = Math.min(y0, r.top); x1 = Math.max(x1, r.right); y1 = Math.max(y1, r.bottom); });
-    setEx(was); const W = (v, o, d) => (v - o - d) / c0.s, wB = (x1 - x0) / c0.s, m = (150 * wB) / Math.max(120, stage.clientWidth - 230); // room for the layer names
+    setEx(was); const W = (v, o, d) => (v - o - d) / c0.s, wB = (x1 - x0) / c0.s, m = 0; // no names beside the layers any more, so nothing to leave room for
     return { x: W(x0, sr.left, c0.x) - m, y: W(y0, sr.top, c0.y), w: wB + m, h: (y1 - y0) / c0.s };
   }
   function toggleApart(on) { if (!scene) return; camTo = null; exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: fit(on ? apartRect() : restRect(), on ? 40 : undefined, on ? 1.4 : 0.9) }; stage.classList.toggle("can-zoom", on); $("angleB").hidden = !on; if (!on) { dial.hidden = true; $("angleB").classList.remove("is-on"); } $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
@@ -548,11 +703,10 @@ pre.spec-out .s { color: var(--teal); }
   }
   function drawSide() {
     const p = PART[cur], rl = RULE[cur];
-    if (rl) { side.innerHTML = AUD === "agents"
-        ? `<h2>Rules</h2><div class="copy"><button class="btn" id="cp">Copy for your agent</button><em id="cpd"></em></div><h5>From DESIGN-RULES.md</h5><pre class="spec-out">${jsonView(rl.all)}</pre>`
-        : `<h2>Rules</h2><p class="rule">From DESIGN-RULES.md, where every call is written down. Each part also lists the rules it keeps.</p><h5>Contents</h5><ol class="toc">${rl.all.map((r) => `<li><button data-to="${r.id}">${esc(r.short || r.title)}</button></li>`).join("")}</ol>`;
-      side.querySelectorAll("[data-to]").forEach((b) => (b.onclick = () => { const e = ruleDoc.querySelector("#r-" + b.dataset.to); if (e) ruleDoc.scrollTo({ top: e.offsetTop - 32, behavior: "smooth" }); }));
-      const cpr = $("cp"); if (cpr) cpr.onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify(rl.all, null, 2)); $("cpd").textContent = "Copied"; } catch { $("cpd").textContent = "Select the block and copy"; } };
+    if (rl) { const r = RL.find((x) => x.key === rSel) || {}; side.innerHTML = AUD === "agents"
+        ? `<h2>${esc(r.title || "Rules")}</h2><div class="copy"><button class="btn" id="cp">Copy for your agent</button><em id="cpd"></em></div><h5>From DESIGN-RULES.md · ${esc(r.section || "")}</h5><pre class="spec-out">${jsonView({ rule: r.title, section: r.section, says: r.text, source: "DESIGN-RULES.md" })}</pre>`
+        : `<h2>Rules</h2><p class="rule">From DESIGN-RULES.md, where every call is written down. Each part also lists the rules it keeps.</p>`;
+      const cpr = $("cp"); if (cpr) cpr.onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ rule: r.title, section: r.section, says: r.text }, null, 2)); $("cpd").textContent = "Copied"; } catch { $("cpd").textContent = "Select the block and copy"; } };
       G = null; return; }
     if (!p) {
       side.innerHTML = AUD === "agents"
@@ -581,7 +735,7 @@ pre.spec-out .s { color: var(--teal); }
     ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview"; $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = id === "overview" && !loaded ? 1 : 0;
     ruleDoc.hidden = !RULE[id];
-    if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(RULE[id]); }
+    if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
     else if (id === "overview") { ifr.style.opacity = 1; ctl.hidden = true; glideCam(fit(FULL, 24)); setTimeout(placeSpots, 760); }
     else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false;
       if (scene.live && id !== "dashboard") { ifr.style.opacity = 1; scene.spec.style.visibility = "hidden"; glideCam(fit(restRect()));
@@ -591,37 +745,86 @@ pre.spec-out .s { color: var(--teal); }
   }
   addEventListener("hashchange", () => go(location.hash.slice(1)));
 
-  // a rule set reads as a page in the stage: its lead, then each rule, its first phrase in weight
+  // ---------- Rules: a list down the side the way North lists meetings (groups in small caps, rows that select in place), and
+  // one rule at a time beside it, with a picture of what it means. Where a rule can go wrong, "Not this" turns the picture into
+  // the wrong version, in place, so you see exactly what changes
   const ruleDoc = h("div", "rdoc", stage); ruleDoc.hidden = true;
   const md = (x) => esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
-  const showRule = (r) => { ruleDoc.innerHTML = `<div class="rdoc-in">${r.all.map((sec) => `<section id="r-${sec.id}"><h3>${esc(sec.title)}</h3>${sec.lead ? `<p class="rlead">${md(sec.lead)}</p>` : ""}${VIS[sec.id] ? pair(VIS[sec.id]) : ""}
-      ${sec.items.length ? `<ol>${sec.items.map((x, i) => `<li>${md(x)}${VIS[sec.id + ":" + i] ? pair(VIS[sec.id + ":" + i]) : ""}</li>`).join("")}</ol>` : ""}</section>`).join("")}</div>`; ruleDoc.scrollTop = 0; };
-  // what a rule means, shown: the North way on the left, the way it goes wrong on the right (or one specimen). Sample numbers are the prototype's own
-  const pair = (v) => v.one ? `<figure class="rv one"><div class="rv-p">${v.one}</div></figure>` : `<figure class="rv"><div><span class="rv-k">This</span><div class="rv-p">${v.yes}</div></div><div><span class="rv-k is-no">Not this</span><div class="rv-p">${v.no}</div></div></figure>`;
-  const tileM = (inner, x = "") => `<div class="mk" style="${x}">${inner}</div>`;
-  const VIS = {
-    "type": { one: `<div class="sp"><span class="sp-t">Dashboard</span><span class="sp-k">Page title · the one larger size, medium</span></div><div class="sp"><span style="font-size:14px;font-weight:500;color:#093555">Felix ARR</span><span class="sp-k">14px · 500</span></div><div class="sp"><span style="font-size:13px;color:#545454">pace $12.99M of $13.06M</span><span class="sp-k">13px · 400</span></div>` },
-    "colour-roles": { one: `<div class="sw"><button class="mbtn">Plan Felix ARR with Orin</button><span class="sp-k">Navy · the primary action</span></div><div class="sw"><span style="display:inline-flex;align-items:center;gap:6px;color:#ff725c;font-size:12px;font-weight:600"><i style="width:40px;border-top:1.5px dotted #ff725c"></i>Target $13.06M</span><span class="sp-k">Salmon · a target, or something live</span></div><div class="sw"><span style="color:#9b1b5a;font-size:13px;font-weight:500">−$60K</span><span class="sp-k">Dark red · behind</span></div><div class="sw"><span style="color:#0b7d6b;font-size:13px;font-weight:500">+$1.12M</span><span class="sp-k">Green · good news only</span></div>` },
-    "additions-to-the-house-style:0": { yes: tileM(`<span class="m1">Felix ARR</span><span class="mv">$12.99M</span>`), no: tileM(`<span class="m1">Felix ARR</span><span class="mv">$12.99M</span>`, "box-shadow:0 8px 24px rgba(9,53,85,.18),0 0 0 3px #fff,0 0 0 3.5px #d3d3d3") },
-    "additions-to-the-house-style:1": { yes: `<div class="mrow"><span>Sam's call moved to Friday</span><span class="tm">Move Sam back</span></div>`, no: `<div class="mrow"><span>Sam's call moved to Friday</span><span class="pill">Move Sam back</span></div>` },
-    "what-a-screen-shows:3": { yes: `<div class="mh">Needs you <em>3</em></div><div class="mrow"><span>Approve Q4 hiring plan</span></div><div class="mrow"><span>Sign off the Felix price change</span></div><div class="mrow"><span>Reply to Dustin on NRR</span></div>`,
-      no: `<div class="mh">Needs you</div><div class="mrow"><span>Approve Q4 hiring plan</span><em class="tag">Needs you</em></div><div class="mrow"><span>Sign off the Felix price change</span><em class="tag">Needs you</em></div><div class="mrow"><span>Reply to Dustin on NRR</span><em class="tag">Needs you</em></div>` },
-    "what-a-screen-shows:5": { yes: `<div class="mrow"><span style="font-weight:500;color:#093555">Q4 hiring plan</span><span style="color:#545454">Oct 28</span></div><div class="mrow"><span style="font-weight:500;color:#093555">Path to $40M</span><span style="color:#545454">Oct 27</span></div>`,
-      no: `<div class="mrow"><span style="font-size:16px;font-weight:600;color:#093555">Q4 hiring plan</span><span style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#7f7f7f">Oct 28</span></div><div class="mrow"><span style="font-size:16px;font-weight:600;color:#093555">Path to $40M</span><span style="font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#7f7f7f">Oct 27</span></div>` },
-    "what-a-screen-shows:6": { yes: `<div class="m2"><b>Move Sam back to Monday</b><span>About +$680K by Dec 31 if he moves back</span></div>`, no: `<div class="m2"><b>Move Sam back to Monday</b><span>Sam · Sales · 1 item</span></div>` },
-    "what-a-screen-shows:7": { yes: tileM(`<span class="m1">Outbound behind pace</span><span class="m3">Sales booked 151 of 446 demos.</span><span class="tm" style="margin-top:12px">Plan it with Orin</span>`),
-      no: tileM(`<span class="m1">Outbound behind pace</span><span class="m3">Sales booked 151 of 446 demos.</span><span style="display:flex;gap:6px;margin-top:12px"><span class="mbtn">Plan</span><span class="mbtn ol">Share</span><span class="mbtn ol">Pin</span></span>`) },
-    "buttons:0": { yes: `<div style="display:flex;gap:8px"><span class="mbtn">Send it</span><span class="mbtn ol">Not now</span></div>`, no: `<div style="display:flex;gap:8px"><span class="mbtn">Send it</span><span class="mbtn" style="background:#e6ddd0;color:#545454">Not now</span></div>` },
-    "every-chart-is-live-decks-included": { one: `<svg viewBox="0 0 300 120" width="100%" style="max-width:420px;display:block">${[5.1, 6.4, 7.9, 9.42, 11.55, 12.99].map((v, i) => `<rect x="${20 + i * 46}" y="${110 - v * 7}" width="28" height="${v * 7}" rx="2" fill="${i === 4 ? "#1f5a8c" : "#1f5a8c"}" opacity="${i === 4 ? 1 : 0.35}"/>`).join("")}<line x1="218" x2="218" y1="18" y2="110" stroke="#093555" stroke-width="1"/><rect x="158" y="2" width="132" height="22" rx="4" fill="#093555"/><text x="166" y="17" font-size="11" font-weight="500" fill="#fefbf9">Sep · $11.55M</text><text x="250" y="17" font-size="11" font-weight="600" fill="#abc8e0">Ask ›</text></svg><span class="sp-k">Hover any mark: the flag says what it is and offers to ask; the rest steps back</span>` },
-    "a-list-beside-a-chart-says-how-it-relates-and-adds-up:0": { yes: `<div class="mh row">Sep → Oct<em>+$1.44M</em></div><div class="mrow"><span>Added Felix</span><em style="color:#0b7d6b">+$1.12M</em></div><div class="mrow"><span>Added teams</span><em style="color:#0b7d6b">+$380K</em></div><div class="mrow"><span>Removed teams</span><em style="color:#9b1b5a">−$60K</em></div>`,
-      no: `<div class="mh">Moved Felix ARR most</div><div class="mrow"><span>Keller Williams Austin</span><em>+$84K</em></div><div class="mrow"><span>Compass Denver</span><em>+$61K</em></div><div class="mrow"><span>eXp Phoenix</span><em>−$22K</em></div>` },
+  const RT = { // the rail's name for each rule; rules about how we work, not what the product does, stay in the agents' file only
+    "anchors:0": "The frame and the top bar", "anchors:1": "Content padding", "anchors:2": "One left edge", "anchors:3": "Even gaps around a pane",
+    "type:0": "Inside a block", "type:1": "The page title", "type:2": "Lists",
+    "color-roles:0": "Navy", "color-roles:1": "Salmon", "color-roles:2": "Dark red", "color-roles:3": "Green",
+    "additions-to-the-house-style:0": "No shadows or white edges", "additions-to-the-house-style:1": "Text moves",
+    "say-the-verb-north-brings-the-rest:0": "North fills the gaps", "say-the-verb-north-brings-the-rest:1": "One question, never a form", "say-the-verb-north-brings-the-rest:2": "A preview before it reaches people", "say-the-verb-north-brings-the-rest:3": "Your own things just happen", "say-the-verb-north-brings-the-rest:4": "Work shows where it lands",
+    "desktop-is-not-the-phone-the-other-way-round-too:0": "Never a phone page in a modal", "desktop-is-not-the-phone-the-other-way-round-too:1": "Made things open as a page",
+    "buttons:0": "Navy, or outlined", "buttons:1": "Play on the thing itself",
+    "every-chart-is-live-decks-included": "Every chart answers the pointer",
+    "a-list-beside-a-chart-says-how-it-relates-and-adds-up:0": "The heading says what it explains", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1": "The rows add up", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:2": "A row is a name and a change", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3": "Accounts open in place",
+    "team-pages-same-bones-each-team-s-own-heart": "Same bones, one heart",
+  };
+  const RSKIP = ["additions-to-the-house-style:2", "additions-to-the-house-style:3", "a-list-beside-a-chart-says-how-it-relates-and-adds-up:4", "team-pages-same-bones-each-team-s-own-heart:0", "team-pages-same-bones-each-team-s-own-heart:1"];
+  const RL = []; (DATA.rules || []).forEach((sec) => {
+    const add = (key, text) => { if (RSKIP.includes(key)) return; const lead = (text.match(/^\*\*(.+?)\*\*\s*/) || [])[1]; RL.push({ key, group: sec.short || sec.title, title: RT[key] || (lead || "").replace(/[.:]$/, "") || sec.short, text: lead ? text.replace(/^\*\*(.+?)\*\*\s*/, "") : text, section: sec.title }); };
+    if (sec.items.length) sec.items.forEach((x, i) => add(`${sec.id}:${i}`, x)); else add(sec.id, sec.lead); });
+  let rSel = RL[0] && RL[0].key, rNo = false;
+  const showRule = () => {
+    const groups = [...new Set(RL.map((r) => r.group))];
+    ruleDoc.innerHTML = `<nav class="rl-list">${groups.map((g) => `<h4>${esc(g)}</h4>${RL.filter((r) => r.group === g).map((r) => `<button class="rl-i${r.key === rSel ? " is-on" : ""}" data-k="${r.key}"><b>${esc(r.title)}</b></button>`).join("")}`).join("")}</nav><div class="rl-view" id="rlView"></div>`;
+    ruleDoc.querySelectorAll(".rl-i").forEach((b) => { growHover(b); b.onclick = () => { rSel = b.dataset.k; rNo = false; ruleDoc.querySelectorAll(".rl-i").forEach((x) => x.classList.toggle("is-on", x === b)); showOne(); drawSide(); }; });
+    showOne(); };
+  const showOne = () => { const r = RL.find((x) => x.key === rSel), v = $("rlView"); if (!r || !v) return; const a = ART[r.key];
+    v.innerHTML = `<div class="rl-in"><h3>${esc(r.title)}</h3><p>${md(r.text)}</p>${a && a.no ? `<div class="rl-sw"><button class="${rNo ? "" : "is-on"}" data-no="0">This</button><button class="${rNo ? "is-on" : ""}" data-no="1">Not this</button></div>` : ""}<div class="rl-art"><div class="art ${a ? a.cls || "" : ""}${rNo ? " is-no" : ""}">${a ? a.html : ""}</div></div></div>`;
+    v.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { rNo = b.dataset.no === "1"; v.querySelector(".art").classList.toggle("is-no", rNo); v.querySelectorAll("[data-no]").forEach((x) => x.classList.toggle("is-on", x === b)); }));
+    v.style.opacity = 0; v.style.transform = "translateY(6px)"; requestAnimationFrame(() => { v.style.opacity = 1; v.style.transform = "none"; }); };
+
+  // ---------- the pictures. Built from North's own pieces (its tile, rows, buttons, flag) with the prototype's own numbers
+  const face = (c) => `<i class="fc" style="background:${c}"></i>`;
+  const tile = (inner, cls = "") => `<div class="k-tile ${cls}">${inner}</div>`;
+  const frameArt = (hl) => `<div class="fr hl-${hl}"><div class="fr-side"><i></i><i></i><i></i><i></i></div><div class="fr-main"><div class="fr-top"></div><div class="fr-t">Dashboard</div>
+    <div class="fr-b b1"></div><div class="fr-b b2"></div><div class="fr-b b3"></div><div class="fr-pad l">50</div><div class="fr-pad r">50</div><div class="fr-x"></div><span class="fr-xl">x265</span><div class="fr-g g1"></div><div class="fr-g g2"></div></div></div>`;
+  const typeArt = (hl) => `<div class="ty hl-${hl}"><div class="ty-t">Dashboard</div><div class="ty-b">${tile(`<span class="t14">Felix ARR</span><span class="t13">pace $12.99M of $13.06M</span>`)}</div>
+    <div class="ty-l"><div class="k-row">${face("#c9b8a6")}<span>Lisa</span><em>Marketing</em></div><div class="k-row">${face("#a7b6c4")}<span>Dustin Deno</span><em>RevOps</em></div><div class="k-row">${face("#b9a7b3")}<span>Heather</span><em>People</em></div></div></div>`;
+  const palArt = (hl) => `<div class="pal hl-${hl}"><div class="pl p0"><span class="k-btn">Plan Felix ARR with Orin</span></div><div class="pl p1"><svg width="190" height="44"><line x1="6" x2="176" y1="30" y2="30" stroke="#ff725c" stroke-width="1.4" stroke-dasharray="0.1 3" stroke-linecap="round"/><circle cx="180" cy="30" r="3.5" fill="#ff725c"/><text x="6" y="18" font-size="11" font-weight="600" fill="#ff725c">Target $13.06M</text></svg></div>
+    <div class="pl p2"><span class="k-row1"><span>Removed teams</span><em style="color:#9b1b5a">−$60K</em></span></div><div class="pl p3"><span class="k-row1"><span>Added Felix</span><em style="color:#0b7d6b">+$1.12M</em></span></div></div>`;
+  const rows3 = (tag) => ["Approve Q4 hiring plan", "Sign off the Felix price change", "Reply to Dustin on NRR"].map((t) => `<div class="k-row"><span>${t}</span>${tag ? `<em class="x tag">Needs you</em>` : ""}</div>`).join("");
+  const bars = (on) => `<svg class="cb" viewBox="0 0 300 140">${[5.1, 6.4, 7.9, 9.42, 11.55, 12.99].map((v, i) => `<rect class="cbr" x="${22 + i * 46}" y="${126 - v * 8.6}" width="30" height="${v * 8.6}" rx="2" fill="${i === 5 ? "#84a4c0" : "#1f5a8c"}"/>`).join("")}<line x1="10" x2="290" y1="126.5" y2="126.5" stroke="#d3d3d3"/></svg>`;
+  const ART = {
+    "anchors:0": { html: frameArt(0) }, "anchors:1": { html: frameArt(1) }, "anchors:2": { html: frameArt(2), no: 1 }, "anchors:3": { html: frameArt(3), no: 1 },
+    "type:0": { html: typeArt(0), no: 1 }, "type:1": { html: typeArt(1) }, "type:2": { html: typeArt(2) },
+    "color-roles:0": { html: palArt(0) }, "color-roles:1": { html: palArt(1) }, "color-roles:2": { html: palArt(2) }, "color-roles:3": { html: palArt(3) },
+    "additions-to-the-house-style:0": { no: 1, html: tile(`<span class="t13m">Felix ARR</span><span class="tv">$12.99M</span><span class="t13">pace $12.99M of $13.06M</span>`, "sh") },
+    "additions-to-the-house-style:1": { no: 1, html: `<div class="k-list w"><div class="k-row">${face("#a7b6c4")}<span>Outbound is at 23% of pace since Sam moved</span><span class="mv"><b class="y">Move Sam back</b><b class="x pill">Move Sam back</b></span></div></div>` },
+    "what-a-screen-shows:0": { no: 1, html: `<div class="dev"><div class="dk"><div class="dk-s"></div><div class="dk-m"><b>Your Day</b><i></i><i></i><i></i></div></div><div class="kph"><div class="kph-y"><b>Your Day</b><i></i><i></i><i></i></div><div class="kph-n"><div class="dk mini"><div class="dk-s"></div><div class="dk-m"><b>Your Day</b><i></i><i></i><i></i></div></div></div></div></div>` },
+    "what-a-screen-shows:1": { no: 1, html: `<div class="kph solo"><div class="kph-y"><b>Needs you</b>${["Move Sam back", "Approve 4 hires", "Approve 20% off"].map((t) => `<div class="pr"><span>${t}</span><em class="x">Outbound at 23% of pace · Sam · since Oct 2 · Sales</em></div>`).join("")}</div></div>` },
+    "what-a-screen-shows:2": { html: `<div class="par"><div class="dk wide"><div class="dk-m"><div class="k-row"><span>Marketing weekly</span><em>Read the transcript</em></div></div></div><div class="eq">=</div><div class="kph"><div class="kph-y"><div class="pr"><span>Marketing weekly</span><em>›</em></div></div></div></div>` },
+    "what-a-screen-shows:3": { no: 1, html: `<div class="k-list"><div class="k-h">Needs you <em class="y">3</em></div>${rows3(true)}</div>` },
+    "what-a-screen-shows:4": { no: 1, html: `<div class="k-list"><div class="k-h">October</div><div class="k-row"><span class="s1">Felix ARR</span><em class="s2">$12.99M</em></div><div class="k-row"><span class="s1">Net new ARR</span><em class="s2">$1.60M</em></div><div class="k-row"><span class="s1">NRR</span><em class="s2">99.9%</em></div></div>` },
+    "what-a-screen-shows:5": { no: 1, html: `<div class="k-list">${[["Q4 hiring plan", "Oct 28"], ["Path to $40M", "Oct 27"], ["NRR dip in SMB", "Oct 24"]].map(([a, b]) => `<div class="k-row"><span class="d1">${a}</span><em class="d2">${b}</em></div>`).join("")}</div>` },
+    "what-a-screen-shows:6": { no: 1, html: tile(`<span class="t14">Move Sam back to Monday</span><span class="sw2"><span class="t13 y">About +$680K by Dec 31 if he moves back</span><span class="t13 x">Sam · Sales · 1 item</span></span>`, "wide") },
+    "what-a-screen-shows:7": { no: 1, html: tile(`<span class="t14">Outbound behind pace</span><span class="t13">Sales booked 151 of 446 demos.</span><span class="acts"><b class="tm">Plan it with Orin</b><span class="x k-btn ko">Share</span><span class="x k-btn ko">Pin</span><span class="x k-btn ko">Export</span></span>`, "wide") },
+    "what-a-screen-shows:8": { no: 1, html: `<div class="grow">${tile(`<span class="t13m">Net new ARR</span><span class="tv">$1.60M</span><span class="foot"><span>pace $1.78M of $1.87M</span><span class="y fx">$180K behind pace</span></span>`, "gt")}<div class="x k-tile extra"><span class="t13m">Behind pace</span><span class="t13">$180K</span></div></div>` },
+    "say-the-verb-north-brings-the-rest:0": { html: `<div class="vb"><div class="ask">Book 30 minutes with Sam about this</div>${tile(`<span class="t13m">Meeting</span><span class="t14">Outbound behind pace</span><span class="fill"><u>Sam Patel</u> · <u>Fri 10:00</u> · <u>30 min</u></span><span class="t13">Sam owns outbound; Friday is your first open half hour.</span><span class="acts"><span class="k-btn">Book it</span></span>`, "wide")}</div>` },
+    "say-the-verb-north-brings-the-rest:1": { no: 1, html: `<div class="vb"><div class="ask">Remind the team about the webinar</div><div class="y q"><span class="t14">Which team?</span><span class="sg"><b>Marketing</b><b>Sales</b><b>Everyone</b></span></div><div class="x form">${["Recipients", "Subject", "Date", "Time", "Message"].map((f) => `<span><em>${f}</em><i></i></span>`).join("")}</div></div>` },
+    "say-the-verb-north-brings-the-rest:2": { no: 1, html: `<div class="vb">${tile(`<span class="t13m">To Sales · 8 people</span><span class="t14">The deck changed: slide 4 has the new Felix price</span><span class="t13">Each seller sees what it means for their own deals.</span><span class="acts"><span class="k-btn">Send it</span><span class="k-btn ko">Not now</span></span>`, "wide y")}<div class="x toast">Sent to Sales</div></div>` },
+    "say-the-verb-north-brings-the-rest:3": { html: `<div class="vb"><div class="ask">Remind me to check Felix on Friday</div><div class="toast show">Reminder set for Friday · <b>Undo</b></div></div>` },
+    "say-the-verb-north-brings-the-rest:4": { html: `<div class="calw"><div class="cal-h">Friday</div>${["9:00", "10:00", "11:00"].map((t) => `<div class="cal-r"><em>${t}</em><i></i></div>`).join("")}<div class="pen"><b>Sam · Outbound</b><span>Orin is booking it</span><i class="dots"><u></u><u></u><u></u></i></div></div>` },
+    "desktop-is-not-the-phone-the-other-way-round-too:0": { no: 1, html: `<div class="dsk"><div class="dk-s"></div><div class="dk-m"><b>Q4 board deck</b><div class="slides"><i></i><i></i></div></div><div class="x veil"></div><div class="x modal"><b>Q4 board deck</b><i></i><i></i></div></div>` },
+    "desktop-is-not-the-phone-the-other-way-round-too:1": { cls: "loop", html: `<div class="dsk open"><div class="dk-s"></div><div class="dk-m"><b>Your Day</b><i></i><i></i></div><div class="doc"><b>Q4 board deck</b><div class="slides"><i></i><i></i></div></div></div>` },
+    "buttons:0": { no: 1, html: `<div class="btns"><span class="k-btn">Send it</span><span class="k-btn ko nn">Not now</span></div>` },
+    "buttons:1": { no: 1, html: `<div class="vid"><div class="clip"><span class="pl0">▶</span><em>Sam's demo · 2:14</em></div><span class="x k-btn ko under">Play</span></div>` },
+    "every-chart-is-live-decks-included": { cls: "loop", html: `<div class="live">${bars()}<div class="flag"><span>Sep · $11.55M</span><b>Ask ›</b></div><div class="fline"></div></div>` },
+    "a-list-beside-a-chart-says-how-it-relates-and-adds-up:0": { no: 1, html: `<div class="k-list"><div class="k-h row"><span class="y">Sep → Oct</span><span class="x">Moved Felix ARR most</span><em class="y">+$1.44M</em></div><div class="k-row"><span>Added Felix</span><em class="g">+$1.12M</em></div><div class="k-row"><span>Added teams</span><em class="g">+$380K</em></div><div class="k-row"><span>Removed teams</span><em class="r">−$60K</em></div></div>` },
+    "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1": { no: 1, html: `<div class="k-list"><div class="k-h row"><span>Sep → Oct</span><em>+$1.44M</em></div><div class="k-row"><span>Added Felix</span><em class="g">+$1.12M</em></div><div class="k-row"><span>Added teams</span><em class="g">+$380K</em></div><div class="k-row y"><span>Removed teams</span><em class="r">−$60K</em></div><div class="k-row x"><span>Keller Williams Austin</span><em class="g">+$84K</em></div><div class="sum"><span class="y">Adds up to +$1.44M</span><span class="x">Adds up to +$1.58M</span></div></div>` },
+    "a-list-beside-a-chart-says-how-it-relates-and-adds-up:2": { no: 1, html: `<div class="k-list"><div class="k-h row"><span>Sep → Oct</span><em>+$1.44M</em></div>${[["Added Felix", "+$1.12M", "38 accounts", "↑ 12%"], ["Added teams", "+$380K", "21 accounts", "↑ 4%"], ["Removed teams", "−$60K", "9 accounts", "↓ 1%"]].map(([a, b, c, d], i) => `<div class="k-row"><span>${a}</span><span class="x kmid">${c}</span><span class="x kmid">${d}</span><em class="${i === 2 ? "r" : "g"}">${b}</em></div>`).join("")}</div>` },
+    "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3": { cls: "loop", html: `<div class="drill"><div class="k-list"><div class="k-h row"><span>Sep → Oct</span><em>+$1.44M</em></div><div class="k-row"><span>Added Felix</span><em class="g">+$1.12M ›</em></div><div class="k-row on"><span>Removed teams</span><em class="r">−$60K ›</em></div></div><div class="k-list over"><div class="bk">‹ Back</div><div class="k-h">9 accounts removed teams from Felix <em class="r">−$60K</em></div><div class="k-row"><span>Compass Denver</span><em>−$14K</em></div><div class="k-row"><span>eXp Phoenix</span><em>−$11K</em></div></div></div>` },
+    "team-pages-same-bones-each-team-s-own-heart": { html: `<div class="tp-sk">${["The team", "Ask about Sales", "Its numbers"].map((t) => `<div class="sk">${t}</div>`).join("")}<div class="sk heart">The one thing it lives by · Sales: the deck</div>${["Going on", "Files", "Conversations"].map((t) => `<div class="sk">${t}</div>`).join("")}</div>` },
   };
   $("apart").onclick = () => toggleApart(!(exTo ? exTo.to : ex));
   const dial = h("div", "dial", stage); dial.hidden = true;
   const DIALS = [["x", "Height", 30, 80, 1, "°"], ["z", "Turn", -60, 0, 1, "°"], ["gap", "Spacing", 0.4, 2, 0.05, "×"]];
   dial.innerHTML = DIALS.map(([k, l, a0, a1, st, u]) => `<label>${l}<input type="range" min="${a0}" max="${a1}" step="${st}" data-k="${k}"><span data-v="${k}"></span></label>`).join("") + `<div class="dl"><button class="lk" id="isoCp">Copy values</button><button class="lk" id="isoRs">Reset</button></div>`;
   const syncDial = () => DIALS.forEach(([k, , , , , u]) => { dial.querySelector(`[data-k="${k}"]`).value = ISO[k]; dial.querySelector(`[data-v="${k}"]`).textContent = (k === "gap" ? ISO[k].toFixed(2) : ISO[k]) + u; });
-  const applyIso = () => { try { localStorage.setItem("tk-iso2", JSON.stringify(ISO)); } catch {} syncDial(); if (scene && ex > 0.95 && !exTo) { setEx(1); setCam(fit(apartRect(), 40, 1.4)); } };
+  const applyIso = () => { try { localStorage.setItem("tk-iso3", JSON.stringify(ISO)); } catch {} syncDial(); if (scene && ex > 0.95 && !exTo) { setEx(1); setCam(fit(apartRect(), 40, 1.4)); } };
   dial.addEventListener("input", (e) => { const k = e.target.dataset.k; if (!k) return; ISO[k] = +e.target.value; applyIso(); });
   dial.addEventListener("pointerdown", (e) => e.stopPropagation()); dial.addEventListener("wheel", (e) => e.stopPropagation());
   $("isoRs").onclick = () => { ISO = { ...ISO0 }; applyIso(); };

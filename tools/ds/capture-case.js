@@ -58,7 +58,8 @@ const S = 2; // captured at 2x; the page draws them at world size
       const segs = [...lens.querySelectorAll(".mo-seg-bar")].map((e) => ({ track: R(e), fill: R(e.querySelector("i")) }));
       const dots = [...lens.querySelectorAll("svg circle.c-marks")].map(R);
       const tl = lens.querySelector(".c-tline"), pl = lens.querySelector(".c-pace");
-      return { box: { w: r0.width, h: r0.height }, at: { x: r0.x, y: r0.y }, bars, segs, dots, tline: tl && R(tl), pace: pl && R(pl), svg: lens.querySelector("svg") && R(lens.querySelector("svg")) };
+      let cb = 0; all.forEach((e) => { const r = e.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden") cb = Math.max(cb, r.bottom - r0.y); }); // where the chart's content actually ends
+      return { box: { w: r0.width, h: r0.height }, content: { h: Math.ceil(cb) }, at: { x: r0.x, y: r0.y }, bars, segs, dots, tline: tl && R(tl), pace: pl && R(pl), svg: lens.querySelector("svg") && R(lens.querySelector("svg")) };
     });
     const clip = { x: m.at.x, y: m.at.y, width: m.box.w, height: m.box.h };
     await p.evaluate(() => document.documentElement.classList.add("cap"));
