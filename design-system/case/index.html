@@ -57,6 +57,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .stage.is-panning { cursor: grabbing; }
 .zoomk { position: absolute; right: 16px; bottom: 14px; font-size: 12px; color: var(--mute); pointer-events: none; opacity: 0; transition: opacity .3s; }
 .stage.can-zoom .zoomk { opacity: 1; }
+.dial { position: absolute; z-index: 6; right: 16px; top: 14px; width: 232px; padding: 12px 14px 10px; border-radius: 10px; background: rgba(254,251,249,.86); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 0 0 .5px var(--edge); font-size: 12px; }
+.dial[hidden] { display: none; }
+.dial label { display: grid; grid-template-columns: 56px minmax(0, 1fr) 40px; align-items: center; gap: 8px; height: 26px; color: var(--navy); font-weight: 500; }
+.dial label span { text-align: right; font: 500 11px var(--mono); color: var(--mute); }
+.dial input { width: 100%; accent-color: var(--navy); }
+.dial .dl { display: flex; gap: 14px; margin-top: 6px; }
 .plane .k { position: absolute; left: 0; width: 1px; height: 1px; }
 .img { position: absolute; background-repeat: no-repeat; }
 .wait { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--mute); transition: opacity .4s; pointer-events: none; }
@@ -204,7 +210,7 @@ pre.spec-out .s { color: var(--teal); }
   <nav class="rail" id="rail"></nav>
   <main class="mid">
     <div class="stage" id="stage"><div class="world" id="world"><iframe id="north" src="north.html#dashboard" title="North, live" tabindex="-1"></iframe></div><div class="spots" id="spots"></div><div class="tip" id="tip"></div><div class="wait" id="wait">Opening North…</div><button class="back" id="back" hidden><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 3 4.5 7l4 4"/></svg><span id="backT">Overview</span></button></div>
-    <div class="ctl" id="ctl" hidden><button class="btn" id="apart">Take it apart</button><button class="lk" id="slow">Slow it down</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the move"><span class="tnow" id="tnow">0.00s</span></div>
+    <div class="ctl" id="ctl" hidden><button class="btn" id="apart">Take it apart</button><button class="lk" id="slow">Slow it down</button><button class="lk" id="angleB" hidden>Angle</button><input class="scrub" id="scrub" type="range" min="0" max="1000" value="0" aria-label="Scrub through the move"><span class="tnow" id="tnow">0.00s</span></div>
   </main>
   <aside class="side" id="side"></aside>
 </div>
@@ -357,6 +363,8 @@ pre.spec-out .s { color: var(--teal); }
   const stage = $("stage"), world = $("world"), ifr = $("north"), spots = $("spots"), tip = $("tip"), side = $("side"), ctl = $("ctl");
   const FULL = { x: 0, y: 0, w: 1440, h: 900 };
   let AUD = "people"; try { AUD = localStorage.getItem("tk-aud") || "people"; } catch {}
+  // the camera's angle when it's taken apart; tune it live with Angle and copy the values to share
+  const ISO0 = { x: 62, z: -45, gap: 1 }; let ISO = { ...ISO0 }; try { Object.assign(ISO, JSON.parse(localStorage.getItem("tk-iso") || "{}")); } catch {}
   let cur = null, scene = null, cam = { s: 1, x: 0, y: 0 }, camTo = null, ex = 0, exTo = null, hot = null;
   const now = () => performance.now() / 1000;
 
@@ -398,15 +406,15 @@ pre.spec-out .s { color: var(--teal); }
 });
     const render = BUILD[id].call(p, P);
     total = Math.max(...p.tracks.map((x) => x.at + x.dur));
-    const gap = Math.max(90, box.h * 0.46);
+    const gap = Math.max(90, box.h * 0.46); // scaled by ISO.gap below
     return { id, p, spec, rig, P, render, gap, box, at, live: !!box.place };
   }
   const unmount = () => { if (!scene) return; scene.spec.remove(); scene = null; };
 
   // taken apart: it turns on its side first, then the layers break out, each still doing its piece
   const setEx = (e) => { ex = e; if (!scene) return; const n = scene.p.layers.length, turn = e, lift = e ** 1.6;
-    scene.rig.style.transform = e ? `rotateX(${58 * turn}deg) rotateZ(${-14 * turn}deg)` : "none";
-    Object.values(scene.P).forEach((pl, i) => { pl.style.transform = e ? `translateZ(${(i - (n - 1) / 2) * scene.gap * lift}px)` : "none"; pl.style.setProperty("--e", lift); });
+    scene.rig.style.transform = e ? `rotateX(${ISO.x * turn}deg) rotateZ(${ISO.z * turn}deg)` : "none";
+    Object.values(scene.P).forEach((pl, i) => { pl.style.transform = e ? `translateZ(${(i - (n - 1) / 2) * scene.gap * ISO.gap * lift}px)` : "none"; pl.style.setProperty("--e", lift); });
     };
   const restRect = () => (scene.id === "dashboard" ? { x: 0, y: 0, w: 1440, h: 800 } : { x: scene.at.x - 8, y: scene.at.y - 8, w: scene.box.w + 16, h: scene.box.h + 16 });
   function apartRect() { // where the lifted stack lands, in world units: lift it for a moment and measure
@@ -415,7 +423,7 @@ pre.spec-out .s { color: var(--teal); }
     setEx(was); const W = (v, o, d) => (v - o - d) / c0.s, wB = (x1 - x0) / c0.s, m = (150 * wB) / Math.max(120, stage.clientWidth - 230); // room for the layer names
     return { x: W(x0, sr.left, c0.x) - m, y: W(y0, sr.top, c0.y), w: wB + m, h: (y1 - y0) / c0.s };
   }
-  function toggleApart(on) { if (!scene) return; camTo = null; exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: fit(on ? apartRect() : restRect(), on ? 40 : undefined, on ? 1.4 : 0.9) }; stage.classList.toggle("can-zoom", on); $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
+  function toggleApart(on) { if (!scene) return; camTo = null; exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: fit(on ? apartRect() : restRect(), on ? 40 : undefined, on ? 1.4 : 0.9) }; stage.classList.toggle("can-zoom", on); $("angleB").hidden = !on; if (!on) { dial.hidden = true; $("angleB").classList.remove("is-on"); } $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
 
   // ---------- hover anything that names a layer and that layer lights up everywhere: its plane, its name, its rows
   const setHot = (l) => { hot = l; if (!scene) return; scene.rig.classList.toggle("has-hot", !!l); document.querySelectorAll("[data-l]").forEach((e) => e.classList.toggle("is-hot", !!l && e.dataset.l === l)); };
@@ -496,7 +504,7 @@ pre.spec-out .s { color: var(--teal); }
     if (!PART[id] && id !== "overview") id = "overview";
     if (id === cur) return; cur = id; tip.classList.remove("is-on");
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
-    ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; stage.classList.remove("can-zoom"); $("back").hidden = id === "overview"; $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
+    ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview"; $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = id === "overview" && !loaded ? 1 : 0;
     if (id === "overview") { ifr.style.opacity = 1; ctl.hidden = true; glideCam(fit(FULL, 24)); setTimeout(placeSpots, 760); }
     else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false;
@@ -508,6 +516,17 @@ pre.spec-out .s { color: var(--teal); }
   addEventListener("hashchange", () => go(location.hash.slice(1)));
 
   $("apart").onclick = () => toggleApart(!(exTo ? exTo.to : ex));
+  const dial = h("div", "dial", stage); dial.hidden = true;
+  const DIALS = [["x", "Height", 30, 80, 1, "°"], ["z", "Turn", -60, 0, 1, "°"], ["gap", "Spacing", 0.4, 2, 0.05, "×"]];
+  dial.innerHTML = DIALS.map(([k, l, a0, a1, st, u]) => `<label>${l}<input type="range" min="${a0}" max="${a1}" step="${st}" data-k="${k}"><span data-v="${k}"></span></label>`).join("") + `<div class="dl"><button class="lk" id="isoCp">Copy values</button><button class="lk" id="isoRs">Reset</button></div>`;
+  const syncDial = () => DIALS.forEach(([k, , , , , u]) => { dial.querySelector(`[data-k="${k}"]`).value = ISO[k]; dial.querySelector(`[data-v="${k}"]`).textContent = (k === "gap" ? ISO[k].toFixed(2) : ISO[k]) + u; });
+  const applyIso = () => { try { localStorage.setItem("tk-iso", JSON.stringify(ISO)); } catch {} syncDial(); if (scene && ex > 0.95 && !exTo) { setEx(1); setCam(fit(apartRect(), 40, 1.4)); } };
+  dial.addEventListener("input", (e) => { const k = e.target.dataset.k; if (!k) return; ISO[k] = +e.target.value; applyIso(); });
+  dial.addEventListener("pointerdown", (e) => e.stopPropagation()); dial.addEventListener("wheel", (e) => e.stopPropagation());
+  $("isoRs").onclick = () => { ISO = { ...ISO0 }; applyIso(); };
+  $("isoCp").onclick = async () => { const v = `rotateX ${ISO.x}° · rotateZ ${ISO.z}° · spacing ${ISO.gap.toFixed(2)}×`; try { await navigator.clipboard.writeText(v); $("isoCp").textContent = "Copied"; } catch { $("isoCp").textContent = v; } setTimeout(() => ($("isoCp").textContent = "Copy values"), 1600); };
+  $("angleB").onclick = () => { dial.hidden = !dial.hidden; $("angleB").classList.toggle("is-on", !dial.hidden); syncDial(); };
+  syncDial();
   // back out one step: taken apart goes back together, a part goes back to the product
   const back = () => { if (!scene) return; if (exTo ? exTo.to : ex) toggleApart(false); else location.hash = "overview"; };
   $("back").onclick = () => (location.hash = "overview"); addEventListener("keydown", (e) => { if (e.key === "Escape") back(); });
