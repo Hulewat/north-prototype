@@ -13,7 +13,7 @@ html.kb :focus-visible { outline: 1.5px solid var(--navy); outline-offset: 2px; 
   --f: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --grain-l: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .5 -.12'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  --glide: cubic-bezier(.32,.72,0,1); --settle: cubic-bezier(.22,1,.36,1); }
+  --glide: cubic-bezier(.32,.72,0,1); --settle: cubic-bezier(.22,1,.36,1); --soft: cubic-bezier(.45,.05,.2,1); }
 * { box-sizing: border-box; }
 html, body { height: 100%; }
 body { margin: 0; background: linear-gradient(180deg, #ebf0f5 0, #fefbf9 640px) #fefbf9; /* North's own frame (shell.html body) */ color: var(--ink); font: 400 13px/20px var(--f); -webkit-font-smoothing: antialiased; }
@@ -330,12 +330,13 @@ button.cv-r .gh { border-radius: 0; }
 /* the strip never moves: a color opens over its neighbours, as a panel in its own color, and the next one you point at takes over */
 .ck { position: relative; flex: 1 1 0; min-width: 14px; height: 100%; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(9,53,85,.08); cursor: pointer; outline: none; }
 .ck-p { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(9,53,85,.08); overflow: hidden; pointer-events: none; z-index: 1;
-  transition: width .45s cubic-bezier(.32,.72,0,1); }
+  transition: width .6s var(--soft); }
+.ck.is-was .ck-p { z-index: 2; } /* a closing color stays above its neighbours until it has folded back */
 .ck.is-r .ck-p { left: auto; right: 0; }
 .ck.is-on .ck-p { width: 248px; z-index: 3; }
-.ck-in { position: absolute; left: 0; top: 0; bottom: 0; width: 248px; display: flex; flex-direction: column; gap: 2px; padding: 14px 14px 12px; color: var(--paper); text-align: left; opacity: 0; transition: opacity .15s; }
+.ck-in { position: absolute; left: 0; top: 0; bottom: 0; width: 248px; display: flex; flex-direction: column; gap: 2px; padding: 14px 14px 12px; color: var(--paper); text-align: left; opacity: 0; transition: opacity .14s ease-out; }
 .ck.is-r .ck-in { left: auto; right: 0; }
-.ck.is-on .ck-in { opacity: 1; transition: opacity .3s .1s; }
+.ck.is-on .ck-in { opacity: 1; transition: opacity .4s ease .22s; }
 .ck.is-lt .ck-in { color: var(--navy); }
 .ck-in b { font-size: 13px; line-height: 18px; font-weight: 500; }
 .ck-in span { margin-bottom: 8px; font-size: 12px; line-height: 17px; opacity: .85; text-wrap: pretty; }
@@ -344,11 +345,55 @@ button.cv-r .gh { border-radius: 0; }
 .ck-cp { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: 500; font-style: normal; box-shadow: inset 0 0 0 1px currentColor; } /* the whole color is the button: click anywhere on it */
 .tk.nt { grid-template-columns: minmax(80px, 120px) minmax(0, 1fr); max-width: 880px; } /* a name and what it means */
 .fdoc .md + h6 { margin-top: 32px; } .fdoc h6 + .tk, .fdoc .tk + .md { margin-top: 0; } .fdoc .tk + .md { padding-top: 8px; }
+/* Spacing and radius, drawn like a spec sheet: hairlines, a grid that fades at its edges, mono figures, the measured gap hatched */
+.sp-steps { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 24px 40px; }
+.sp-gp { display: flex; flex-direction: column; gap: 10px; }
+.sp-gp > span { font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--mute); }
+.sp-row { display: flex; align-items: stretch; gap: 6px; height: 124px; }
+.sp-s { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 8px; min-width: 28px; padding: 0 2px; }
+.sp-s i { display: block; width: calc(var(--v) * 2px); height: calc(var(--v) * 2px); border-radius: 1px; background: rgba(9,53,85,.05); box-shadow: inset 0 0 0 1px rgba(9,53,85,.26); transition: background .5s var(--soft), box-shadow .5s var(--soft); }
+.sp-s code { font: 400 11px/14px var(--mono); color: var(--mute); transition: color .4s var(--soft); }
+.sp-s.is-on i { background: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+.sp-s.is-on code { color: var(--navy); }
+.sp-bd { display: grid; grid-template-columns: minmax(0, 560px) minmax(200px, 280px); gap: 16px 40px; align-items: center; margin-top: 24px; }
+.dw { position: relative; aspect-ratio: 560 / 320; max-width: 100%; }
+.dw svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; transition: opacity .5s var(--soft), transform .6s var(--soft); }
+.dw svg.is-in { opacity: 0; transform: translateY(6px); }
+.dw svg.is-out { opacity: 0; }
+.dw text { font: 500 11px var(--mono); fill: var(--navy); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.dw text.sc { font-weight: 400; fill: var(--mute); stroke: none; }
+.dw .ex { fill: none; stroke: rgba(9,53,85,.4); stroke-width: 1; stroke-dasharray: 2 2; }
+.dw .dl { fill: none; stroke: var(--navy); stroke-width: 1; }
+.dw .ed { fill: none; stroke: var(--navy); stroke-opacity: .75; stroke-width: 1; }
+.dwi b { display: block; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
+.dwi p { margin: 4px 0 14px; font-size: 13px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
+.dwf { display: flex; align-items: center; gap: 12px; }
+.dwf code { font: 400 12px var(--mono); color: var(--mute); }
+.cpb { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--navy); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background .3s var(--soft); }
+.cpb:hover { background: rgba(9,53,85,.05); }
+.rd { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 560px); gap: 16px 40px; align-items: center; }
+.rd .dw { aspect-ratio: 1; } .rd .dw svg { overflow: hidden; } /* the construction circle stops at the drawing's edge */
+.rd-l { display: flex; flex-direction: column; }
+.rr { position: relative; display: grid; grid-template-columns: 88px minmax(96px, 120px) minmax(0, 1fr); align-items: center; gap: 16px; min-height: 60px; padding: 8px; border-radius: 6px; text-align: left; overflow: hidden; }
+.rr { transition: background .45s var(--soft); } .rr.is-on { background: rgba(9,53,85,.06); }
+.rr > :not(.gh) { position: relative; }
+.rr i { display: block; justify-self: center; background: rgba(9,53,85,.06); box-shadow: inset 0 0 0 1px rgba(9,53,85,.4); } /* drawn the way the drawing draws it, at real size */
+.rr b { font-size: 13px; font-weight: 500; color: var(--navy); }
+.rr span { font-size: 13px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
+.rd-l .dwf { margin: 14px 8px 0; }
+.shs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; max-width: 1000px; }
+.sh { position: relative; display: flex; flex-direction: column; padding: 8px 8px 12px; border-radius: 8px; text-align: left; overflow: hidden; cursor: copy; }
+.sh > :not(.gh) { position: relative; }
+.sh-v { display: grid; place-items: center; height: 104px; margin-bottom: 10px; }
+.sh b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
+.sh span { font-size: 13px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
+.sh code { margin-top: 6px; font: 400 11px/15px var(--mono); color: var(--mute); }
+@media (max-width: 900px) { .sp-bd, .rd { grid-template-columns: minmax(0, 1fr); } .shs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .tk .bar { height: 8px; border-radius: 2px; background: var(--navy); }
 .tk .rad { width: 40px; height: 28px; background: var(--paper); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); }
 .ty { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 34%); gap: 8px 32px; align-items: baseline; padding: 18px 0; border-top: 1px solid var(--line); }
 .ty:last-child { border-bottom: 1px solid var(--line); }
-.ty .smp { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--navy); }
+.ty .smp { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-block: .3em; margin-block: -.3em; color: var(--navy); } /* room for descenders: the greeting's line is shorter than its size */
 .ty div { font-size: 13px; line-height: 19px; color: var(--ink); }
 .ty div b { font-weight: 500; color: var(--navy); }
 .ty div code { display: block; font: 400 12px var(--mono); color: var(--mute); }
@@ -887,6 +932,85 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       list = null; if (para) para.push(inl(l)); else out.push((para = [inl(l)])) && (para.p = 1); });
     return out.map((x) => (typeof x === "string" ? x : x.p ? `<p>${x.join(" ")}</p>` : `<ul>${x.map((i) => `<li>${i}</li>`).join("")}</ul>`)).join(""); };
   const TIM = (t) => (t.type === "spring" || t.visualDuration != null ? `spring ${t.visualDuration ?? t.duration}s · bounce ${t.bounce ?? 0}` : t.type === "easing" || t.ease ? `${t.duration}s · ${Array.isArray(t.ease) ? t.ease.join(", ") : t.ease}` : t.value != null ? String(t.value) : "");
+  const copyTxt = (v) => { try { navigator.clipboard.writeText(v).catch(() => {}); } catch {} };
+  // ---------- Spacing and radius, drawn like a spec sheet. Each step is drawn where it lives, at scale, with the gap hatched and
+  // dimensioned on a grid of real pixels. Shapes are [kind, x, y, w, h, r] in real px: f solid, t a line of text, u a quieter line,
+  // w the hover wash, o an outlined control, b a part's bounds (dashed). The last item is the measured gap [x, y, w, h, h|v]
+  const SPX = (() => { const t = (x, y, w, h = 8, k = "t") => [k, x, y, w, h, 2], row = (y, w) => [["b", 0, y, 140, 24, 0], t(8, y + 8, w)];
+    const pg = (p) => [[["o", 0, 0, 240, 110, 16], t(p, 26, 96, 10), t(p, 44, 150, 6, "u"), t(p, 54, 120, 6, "u"), ["w", p, 70, 240 - 2 * p, 24, 8]], [0, 20, p, 48, "h"]];
+    return {
+      "space-1": [Array.from({ length: 7 }, (_, i) => ["f", i * 5, 0, 3, 18, 1.5]), [18, 0, 2, 18, "h"]],
+      "space-2": [[["o", 0, 0, 96, 28, 6], ["f", 4, 4, 44, 20, 4], t(60, 11, 24, 6, "u")], [0, 4, 4, 20, "h"]],
+      "space-3": [[["o", 0, 0, 16, 16, 3], t(22, 4, 64)], [16, 0, 6, 16, "h"]],
+      "space-4": [[["w", 0, 0, 140, 28, 6], t(8, 10, 84)], [0, 0, 8, 28, "h"]],
+      "space-5": [[["f", 0, 0, 28, 28, 14], t(40, 5, 80), t(40, 17, 52, 6, "u")], [28, 0, 12, 28, "h"]],
+      "space-6": [[...row(0, 72), ...row(40, 56)], [0, 24, 140, 16, "v"]],
+      "space-7": [[["b", 0, 0, 150, 30, 0], t(0, 0, 64), t(0, 14, 150, 6, "u"), t(0, 24, 120, 6, "u"), ["b", 0, 54, 150, 30, 0], t(0, 54, 64), t(0, 68, 150, 6, "u"), t(0, 78, 120, 6, "u")], [0, 30, 150, 24, "v"]],
+      "space-8": [[["b", 0, 0, 200, 24, 0], t(0, 6, 150, 6, "u"), t(0, 16, 110, 6, "u"), ["b", 0, 68, 200, 30, 0], t(0, 68, 80), t(0, 82, 200, 6, "u"), t(0, 92, 160, 6, "u")], [0, 24, 200, 44, "v"]],
+      "page-wide": pg(50), "page-mid": pg(43), "page-narrow": pg(40), "page-tight": pg(33) }; })();
+  let DWN = 0; const W0 = 560, H0 = 320;
+  const gridDefs = (id, ox, oy, m, W, H) => `<pattern id="${id}m" x="${ox}" y="${oy}" width="${m}" height="${m}" patternUnits="userSpaceOnUse"><path d="M.5 0V${m}M0 .5H${m}" fill="none" stroke="rgba(9,53,85,.06)"/></pattern>`
+    + `<pattern id="${id}M" x="${ox}" y="${oy}" width="${m * 4}" height="${m * 4}" patternUnits="userSpaceOnUse"><path d="M.5 0V${m * 4}M0 .5H${m * 4}" fill="none" stroke="rgba(9,53,85,.1)"/></pattern>`
+    + `<radialGradient id="${id}f" cx="50%" cy="50%" r="62%"><stop offset=".4" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient><mask id="${id}k"><rect width="${W}" height="${H}" fill="url(#${id}f)"/></mask>`;
+  const gridUse = (id, W, H) => `<g mask="url(#${id}k)"><rect width="${W}" height="${H}" fill="url(#${id}m)"/><rect width="${W}" height="${H}" fill="url(#${id}M)"/></g>`;
+  const svgSp = (key, val) => { const W = W0, H = H0, [s, g] = SPX[key] || [[], [0, 0, val, val, "h"]];
+    const all = [...s.map((a) => a.slice(1, 5)), g.slice(0, 4)], x0 = Math.min(...all.map((a) => a[0])), y0 = Math.min(...all.map((a) => a[1])), x1 = Math.max(...all.map((a) => a[0] + a[2])), y1 = Math.max(...all.map((a) => a[1] + a[3]));
+    const S = [8, 6, 4, 3, 2, 1.5, 1].find((k) => (x1 - x0) * k <= W - 140 && (y1 - y0) * k <= H - 110) || 1;
+    const ox = Math.round((W - (x1 - x0) * S) / 2 - x0 * S), oy = Math.round((H - (y1 - y0) * S) / 2 - y0 * S + 8), X = (x) => ox + x * S, Y = (y) => oy + y * S;
+    const m = [2, 4, 8].find((k) => k * S >= 8) * S, id = "dw" + ++DWN;
+    const paint = { f: `fill="rgba(9,53,85,.16)"`, t: `fill="rgba(9,53,85,.26)"`, u: `fill="rgba(9,53,85,.12)"`, w: `fill="rgba(9,53,85,.06)"`, o: `fill="rgba(9,53,85,.03)" stroke="rgba(9,53,85,.45)"`, b: `fill="none" stroke="rgba(9,53,85,.3)" stroke-dasharray="3 3"` };
+    const shapes = s.map(([k, x, y, w, h, r]) => `<rect x="${X(x) + (k === "o" || k === "b" ? .5 : 0)}" y="${Y(y) + (k === "o" || k === "b" ? .5 : 0)}" width="${w * S - (k === "o" || k === "b" ? 1 : 0)}" height="${h * S - (k === "o" || k === "b" ? 1 : 0)}" rx="${Math.min(r * S, (h * S) / 2)}" ${paint[k]}/>`).join("");
+    const [gx, gy, gw, gh, dir] = g, a = X(gx), b = Y(gy), c = X(gx + gw), d = Y(gy + gh);
+    let dim, ed;
+    if (dir === "h") { const ly = b - 22; ed = `M${a + .5} ${b}V${d}M${c - .5} ${b}V${d}`;
+      dim = `<path class="ex" d="M${a + .5} ${b - 4}V${ly - 6}M${c - .5} ${b - 4}V${ly - 6}"/><path class="dl" d="M${a - 6} ${ly + .5}H${c + 6}M${a - 3.5} ${ly + 4}l7 -7M${c - 3.5} ${ly + 4}l7 -7"/>`
+        + (c - a >= 30 ? `<text x="${(a + c) / 2}" y="${ly - 8}" text-anchor="middle">${val}</text>` : `<text x="${c + 12}" y="${ly + 4}">${val}</text>`); }
+    else { const lx = c + 22; ed = `M${a} ${b + .5}H${c}M${a} ${d - .5}H${c}`;
+      dim = `<path class="ex" d="M${c + 4} ${b + .5}H${lx + 6}M${c + 4} ${d - .5}H${lx + 6}"/><path class="dl" d="M${lx + .5} ${b - 6}V${d + 6}M${lx - 3} ${b + 3.5}l7 -7M${lx - 3} ${d + 3.5}l7 -7"/><text x="${lx + 12}" y="${(b + d) / 2 + 4}">${val}</text>`; }
+    return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${gridDefs(id, ox, oy, m, W, H)}<pattern id="${id}h" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V5" stroke="rgba(9,53,85,.5)" stroke-width="1.2"/></pattern></defs>`
+      + gridUse(id, W, H) + shapes + `<rect x="${a}" y="${b}" width="${c - a}" height="${d - b}" fill="url(#${id}h)"/><path class="ed" d="${ed}"/>${dim}<text class="sc" x="2" y="${H - 4}">${S}×</text></svg>`; };
+  // the corner, drawn at 12x: the square it would have been, the circle it's cut from, its centre and its radius
+  const RZ = 12, RP = 56, RW = 320;
+  const svgRad = () => { const id = "dw" + ++DWN;
+    return `<svg viewBox="0 0 ${RW} ${RW}" aria-hidden="true"><defs>${gridDefs(id, RP, RP, RZ, RW, RW)}</defs>${gridUse(id, RW, RW)}`
+      + `<path data-r="fill" fill="rgba(9,53,85,.05)"/><path data-r="ghost" class="ex"/><circle data-r="circ" fill="none" stroke="rgba(9,53,85,.28)" stroke-dasharray="3 3"/>`
+      + `<path data-r="tan" class="dl"/><path data-r="rad" class="dl"/><path data-r="ctr" class="dl"/><path data-r="line" fill="none" stroke="var(--navy)" stroke-width="1.5"/>`
+      + `<text data-r="lab"></text><text class="sc" x="2" y="${RW - 4}">${RZ}×</text></svg>`; };
+  const setRad = (svg, r, lab) => { const R = r * RZ, C = RP + R, q = R * Math.SQRT1_2, P = RP, E = RW, set = (k, a) => Object.entries(a).forEach(([n, v]) => svg.querySelector(`[data-r="${k}"]`).setAttribute(n, v));
+    const arc = `M${P} ${E}V${C}A${R} ${R} 0 0 1 ${C} ${P}H${E}`;
+    set("line", { d: arc }); set("fill", { d: arc + `V${E}Z` }); set("ghost", { d: `M${P} ${C}V${P}H${C}` }); set("circ", { cx: C, cy: C, r: Math.max(R, .01) });
+    set("tan", { d: `M${P - 6} ${C}H${P + 6}M${C} ${P - 6}V${P + 6}` }); set("rad", { d: `M${C} ${C}L${C - q} ${C - q}` }); set("ctr", { d: `M${C - 5} ${C}H${C + 5}M${C} ${C - 5}V${C + 5}` });
+    set("lab", { x: C + 10, y: C + 18 }); if (lab != null) svg.querySelector('[data-r="lab"]').textContent = lab; };
+  const ease = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2); /* soft both ends */
+  // the shadows, each on the part that wears it, at real size
+  const SHV = { "shadow-ring": (v) => `<i style="display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:6px;box-shadow:${v};font:500 13px var(--f);font-style:normal;color:var(--navy)">Open</i>`,
+    "shadow-check": (v) => `<i style="width:16px;height:16px;border-radius:4px;background:var(--paper);box-shadow:${v}"></i>`,
+    "shadow-tip": (v) => `<i style="position:relative;display:block;width:200px;height:96px"><svg width="200" height="96" style="position:absolute;inset:0"><path d="M0 84L28 76L56 80L84 62L112 66L140 44L168 50L200 30" fill="none" stroke="rgba(9,53,85,.35)" stroke-width="1.5"/><circle cx="140" cy="44" r="3" fill="var(--navy)"/></svg><i style="position:absolute;left:84px;top:0;display:flex;flex-direction:column;gap:6px;width:104px;padding:9px 10px;border-radius:8px;background:var(--paper);box-shadow:${v}"><em style="width:44px;height:6px;border-radius:2px;background:rgba(9,53,85,.26)"></em><em style="width:72px;height:6px;border-radius:2px;background:rgba(9,53,85,.12)"></em></i></i>`, /* on the plot it lifts off */
+    "shadow-sink": (v) => `<i style="width:168px;height:48px;border-radius:8px;background:#ededed;box-shadow:${v}"></i>` };
+  // what a shadow is, read off its value: no words of ours, only what the token says
+  const shDesc = (v) => { const ls = v.split(/,(?![^(]*\))/).map((x) => x.trim()), ins = ls.every((x) => /^inset/.test(x)), one = (x) => { const n = (x.replace(/rgba?\([^)]*\)/, "").replace("inset", "").match(/-?[\d.]+/g) || []).map(Number), a = /rgba?\([^)]*?([\d.]+)\)$/.exec(x); return { n, a: a ? Math.round(+a[1] * 100) : 100, navy: /9,\s*53,\s*85/.test(x) }; };
+    if (ls.length > 1) { const ys = ls.map((x) => one(x).n[1]); return `${ls.length} ${ins ? "inset " : ""}layers, y ${Math.min(...ys)} to ${Math.max(...ys)}`; }
+    const { n: [x, y, bl, spr = 0], a, navy } = one(ls[0]), tone = `${navy ? "navy" : "black"} ${a}%`;
+    return !x && !y && !bl ? `${ins ? "inset " : ""}${spr}px ring, ${tone}` : `y ${y}, blur ${bl}, spread ${String(spr).replace("-", "−")}, ${tone}`; };
+  const wireSpace = (T) => { const sp = T.spacing?.tokens || [], dw = $("spDw"), inf = $("spIn"), row = fdoc.querySelector(".sp-steps"), steps = [...fdoc.querySelectorAll(".sp-s")];
+    let pin = "space-5", shown = null;
+    const show = (k) => { if (k === shown || !dw) return; shown = k; const x = sp.find((y) => y.name === k); if (!x) return; steps.forEach((b) => b.classList.toggle("is-on", b.dataset.k === k));
+      dw.querySelectorAll("svg").forEach((o) => { o.classList.add("is-out"); setTimeout(() => o.remove(), 520); });
+      dw.insertAdjacentHTML("beforeend", svgSp(k, parseFloat(x.value))); const n = dw.lastElementChild; n.classList.add("is-in"); void n.getBoundingClientRect(); n.classList.remove("is-in");
+      inf.innerHTML = `<b>${esc(x.name)}</b><p>${esc(x.usage || "")}</p><div class="dwf"><code>var(--${esc(x.name)})</code><button class="cpb">Copy</button></div>`;
+      const cb = inf.querySelector(".cpb"); cb.onclick = () => { copyTxt(`var(--${x.name})`); cb.textContent = "Copied"; setTimeout(() => (cb.textContent = "Copy"), 1200); }; };
+    steps.forEach((b) => { b.onpointerenter = () => show(b.dataset.k); b.onfocus = () => { pin = b.dataset.k; show(pin); }; b.onclick = () => { pin = b.dataset.k; show(pin); }; });
+    if (row) row.onpointerleave = () => show(pin); /* pointing previews; a click keeps it */
+    show(pin);
+    const rd = $("rdDw"), rows = [...fdoc.querySelectorAll(".rr")], rf = $("rdF"); if (!rd || !rows.length) return;
+    rd.innerHTML = svgRad(); const svg = rd.firstElementChild; let rPin = "radius-row", rNow = 6, rShown = null, raf = 0;
+    const rShow = (k) => { if (k === rShown) return; rShown = k; const b = rows.find((x) => x.dataset.k === k), to = +b.dataset.v, from = rNow, t0 = performance.now();
+      rows.forEach((x) => x.classList.toggle("is-on", x === b)); cancelAnimationFrame(raf); svg.querySelector('[data-r="lab"]').textContent = `r ${to}`;
+      const step = (now) => { const p = Math.min(1, (now - t0) / 650); rNow = from + (to - from) * ease(p); setRad(svg, rNow); if (p < 1) raf = requestAnimationFrame(step); }; raf = requestAnimationFrame(step);
+      rf.innerHTML = `<code>var(--${esc(k)})</code><button class="cpb">Copy</button>`; const cb = rf.querySelector(".cpb"); cb.onclick = () => { copyTxt(`var(--${k})`); cb.textContent = "Copied"; setTimeout(() => (cb.textContent = "Copy"), 1200); }; };
+    setRad(svg, rNow, "r 6"); rows.forEach((b) => { b.onpointerenter = () => rShow(b.dataset.k); b.onfocus = b.onclick = () => { rPin = b.dataset.k; rShow(rPin); }; });
+    fdoc.querySelector(".rd-l").onpointerleave = () => rShow(rPin); rShow(rPin);
+    fdoc.querySelectorAll(".sh").forEach((b) => { growHover(b); const cd = b.querySelector("code"), t = cd.textContent; b.onclick = () => { copyTxt(`var(--${b.dataset.k})`); cd.textContent = `Copied var(--${b.dataset.k})`; setTimeout(() => (cd.textContent = t), 1400); }; }); };
   function showDoc(f) { fdoc.scrollTop = 0; const T = KIT.tokens || {}, row = (a, n, v, u, cls = "") => `<div class="tk ${cls}" data-v="${esc(v)}">${a}<b>${esc(n)}</b><code>${esc(v)}</code><span>${esc(u || "")}</span></div>`;
     let body = "", title = KDOC.find(([d]) => d === f)[1], sub = "";
     if (f === "new") { sub = "How North grows: when something new is a component, what every component carries, and how it gets in without the rules boxing it out.";
@@ -904,19 +1028,26 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       body = `<div class="cst">${groups.filter(([, xs]) => xs.length).map(([g, xs]) => `<div class="cg" style="flex:${xs.length} 1 0"><div class="cks">${xs.map((c) => `<button class="ck${lum(c.v) > 0.45 ? " is-lt" : ""}" style="--c:${esc(c.v)}" data-v="${esc(c.v)}" aria-label="Copy ${esc(c.names.map((x) => x.name).join(", "))}, ${esc(c.v)}"><div class="ck-p"><div class="ck-in">${c.names.map((x) => `<b>${esc(x.name)}</b><span>${esc(x.usage || "")}</span>`).join("")}<div class="ck-ft"><code>${esc(c.v)}</code><em class="ck-cp">Copy</em></div></div></div></button>`).join("")}</div><span>${esc(g)}</span></div>`).join("")}</div>`; }
     if (f === "type") { sub = `One family, ${esc((T.type?.families?.sans || "").split(",")[0].replace(/"/g, ""))}. Hierarchy comes from space and weight, not from more sizes.`;
       body = (T.type?.groups || []).map((g) => `<h6>${esc(g.name)}</h6>` + g.styles.map((y) => `<div class="ty"><div class="smp" style="font-size:${y.fontSize};line-height:${y.lineHeight};font-weight:${y.fontWeight};letter-spacing:${y.letterSpacing || 0}">${esc(y.sample || y.name)}</div><div><b>${esc(y.name)}</b><code>${esc([y.fontSize, y.lineHeight].join("/"))} · ${y.fontWeight}${y.letterSpacing ? " · " + esc(y.letterSpacing) : ""}</code>${esc(y.usage || "")}</div></div>`).join("")).join(""); }
-    if (f === "space") { sub = "The steps everything is spaced by, the corners, and the only shadows North allows.";
-      body = `<h6>Spacing</h6>` + (T.spacing?.tokens || []).map((x) => row(`<i class="bar" style="width:${Math.min(56, parseFloat(x.value))}px"></i>`, x.name, x.value, x.usage)).join("")
-        + `<h6>Radius</h6>` + (T.radius?.tokens || []).map((x) => row(`<i class="rad" style="border-radius:${esc(x.value)}"></i>`, x.name, x.value, x.usage)).join("")
-        + `<h6>Shadow</h6>` + (T.shadow?.tokens || []).map((x) => row(`<i class="rad" style="box-shadow:${esc(x.value)};border-radius:6px"></i>`, x.name, x.value.length > 28 ? "layered, inset" : x.value, x.usage)).join(""); }
+    if (f === "space") { sub = "The steps everything is spaced by, the corners, and the only shadows North allows, drawn to scale.";
+      const sp = T.spacing?.tokens || [], gp = (xs, g) => `<div class="sp-gp"><div class="sp-row">${xs.map((x) => `<button class="sp-s" data-k="${esc(x.name)}" style="--v:${parseFloat(x.value)}" aria-label="${esc(x.name)}, ${esc(x.value)}"><i></i><code>${parseFloat(x.value)}</code></button>`).join("")}</div><span>${g}</span></div>`;
+      const smp = { "radius-check": "width:16px;height:16px", "radius-row": "width:72px;height:28px", "radius-card": "width:64px;height:40px", "radius-frame": "width:80px;height:52px" };
+      body = `<h6>Spacing</h6><div class="sp-steps">${gp(sp.filter((x) => /^space/.test(x.name)), "Between things")}${gp(sp.filter((x) => /^page/.test(x.name)).sort((a, b) => parseFloat(a.value) - parseFloat(b.value)), "Page padding")}</div>`
+        + `<div class="sp-bd"><div class="dw" id="spDw"></div><div class="dwi" id="spIn"></div></div>`
+        + `<h6>Radius</h6><div class="rd"><div class="dw" id="rdDw"></div><div class="rd-l">${(T.radius?.tokens || []).map((x) => `<button class="rr" data-k="${esc(x.name)}" data-v="${parseFloat(x.value)}"><i style="${smp[x.name] || "width:40px;height:28px"};border-radius:${esc(x.value)}"></i><b>${esc(x.name)}</b><span>${esc(x.usage || "")}</span></button>`).join("")}<div class="dwf" id="rdF"></div></div></div>`
+        + `<h6>Shadow</h6><div class="shs">${(T.shadow?.tokens || []).map((x) => `<button class="sh" data-k="${esc(x.name)}"><div class="sh-v">${SHV[x.name] ? SHV[x.name](x.value) : `<i style="width:64px;height:40px;border-radius:8px;box-shadow:${esc(x.value)}"></i>`}</div><b>${esc(x.name)}</b><span>${esc(x.usage || "")}</span><code>${esc(shDesc(x.value))}</code></button>`).join("")}</div>`; }
     if (f === "motion") { const M = KIT.motion || {}, gs = {}; (M.tokens || []).forEach((t) => (gs[t.key.split(".")[0]] = gs[t.key.split(".")[0]] || []).push(t));
       sub = `Every timing North uses, ${(M.tokens || []).length} of them, generated from motion-spec.js. ${esc(M.springs || "")}`;
       body = Object.entries(gs).map(([g, ts]) => `<h6>${esc(g)}</h6>` + ts.map((t) => row("", t.label || t.key, TIM(t), t.key)).join("")).join(""); }
     fdoc.innerHTML = `<h1>${esc(title)}</h1><p class="sub">${sub}</p>${body}`;
-    const ks = [...fdoc.querySelectorAll(".ck")], op = (k) => ks.forEach((x) => x.classList.toggle("is-on", x === k));
-    const strip = fdoc.querySelector(".cst"), side = (k) => { const a = k.getBoundingClientRect(), b = strip.getBoundingClientRect(); k.classList.toggle("is-r", a.left + 248 > b.right); }; /* near the end it opens to the left */
-    ks.forEach((k) => { k.onpointerenter = () => { side(k); op(k); }; k.onfocus = () => { side(k); op(k); }; const b = k.querySelector(".ck-cp");
-      k.onclick = () => { try { navigator.clipboard.writeText(k.dataset.v).catch(() => {}); } catch {} b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); }; });
-    if (ks.length) op(ks[0]); /* navy opens first, so you see what a color holds */
+    const ks = [...fdoc.querySelectorAll(".ck")], strip = fdoc.querySelector(".cst");
+    const side = (k) => { const a = k.getBoundingClientRect(), b = strip.getBoundingClientRect(); k.classList.toggle("is-r", a.left + 248 > b.right); }; /* near the end it opens to the left */
+    let cur = null; const op = (k) => { if (k === cur) return; /* the one closing keeps its place above the rest until it has folded back */
+      if (cur) { const w = cur; w.classList.remove("is-on"); w.classList.add("is-was"); clearTimeout(w._t); w._t = setTimeout(() => w.classList.remove("is-was"), 650); }
+      cur = k; if (k) { clearTimeout(k._t); k.classList.remove("is-was"); side(k); k.classList.add("is-on"); } };
+    ks.forEach((k) => { k.onpointerenter = () => op(k); k.onfocus = () => op(k); const b = k.querySelector(".ck-cp");
+      k.onclick = () => { copyTxt(k.dataset.v); b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); }; });
+    if (strip) { strip.onpointerleave = () => op(null); strip.addEventListener("focusout", (e) => { if (!strip.contains(e.relatedTarget)) op(null); }); }
+    if (f === "space") wireSpace(T);
     fdoc.querySelectorAll(".tk.copy").forEach((r) => (r.onclick = () => { const v = r.dataset.v, cd = r.querySelector("code"); try { navigator.clipboard.writeText(v).catch(() => {}); } catch {} cd.textContent = "Copied"; setTimeout(() => (cd.textContent = v), 1100); }));
     fdoc.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; }); }
 
