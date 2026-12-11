@@ -1,0 +1,115 @@
+{
+  "about": "Every part of North that moves, read the same way by people and by agents. The case study page draws from this file; an agent can read it as it is. Times are seconds from the click. Values come from source/src/motion-spec.js (generated into design-system/project/motion.json) unless a part says otherwise.",
+  "repo": "https://github.com/Hulewat/north-prototype",
+  "files": {
+    "timings": "design-system/project/motion.json",
+    "timingSource": "source/src/motion-spec.js",
+    "rules": "DESIGN-RULES.md",
+    "components": "https://hulewat.github.io/north-prototype/components/"
+  },
+  "eases": {
+    "glide": [0.32, 0.72, 0, 1],
+    "settle": [0.22, 1, 0.36, 1],
+    "element": [0.16, 1, 0.3, 1],
+    "linear": [0, 0, 1, 1],
+    "fade": "motion's default tween ease"
+  },
+  "parts": [
+    {
+      "id": "metric-tile",
+      "name": "Metric tile",
+      "move": "Grow in place",
+      "rule": "A tile opens from where it sits. It grows over its own grid, its neighbours step back, and everything inside lands the moment it does.",
+      "used": "Dashboard, Company Health, team pages",
+      "trigger": "Click, Enter or Space on a closed tile. Esc, the close button or a click outside closes it. A drag never opens it.",
+      "close": "Folds back on open.collapse: 0.4s, same curve. The details leave first, in 0.1s.",
+      "code": [
+        { "file": "source/src/App.jsx", "line": 907, "name": "MetricTile" },
+        { "file": "source/src/open-charts.jsx", "line": 125, "name": "MonthlyBars" },
+        { "file": "source/src/motion-spec.js", "line": 35, "name": "open" }
+      ],
+      "box": { "w": 1066, "h": 599, "from": { "x": 0, "y": 410, "w": 255, "h": 189 }, "note": "the Dashboard's grid at 1440 wide: the ARR card across the top, four tiles under it; the tile opens over all of it" },
+      "layers": [
+        { "id": "neighbours", "name": "Neighbours", "is": ".k-hero and the other .mtile" },
+        { "id": "tile", "name": "Tile", "is": ".mtile rect, .mt-clip radius" },
+        { "id": "mini", "name": "Small chart", "is": ".mt-mini" },
+        { "id": "text", "name": "Name and number", "is": ".mo-lab, .mo-v" },
+        { "id": "chart", "name": "Chart", "is": ".mo-chart, .mt-seg" },
+        { "id": "side", "name": "Side panel", "is": ".mo-r children" }
+      ],
+      "tracks": [
+        { "layer": "tile", "name": "The tile grows", "prop": "rect slot → grid, radius 8.75 → 12", "at": 0, "dur": 0.55, "ease": "glide", "token": "open.expand" },
+        { "layer": "neighbours", "name": "Its neighbours step back", "prop": "opacity 1 → 0", "at": 0, "dur": 0.2, "ease": "fade", "token": null },
+        { "layer": "mini", "name": "Its small chart steps aside", "prop": "opacity 1 → 0", "at": 0, "dur": 0.15, "ease": "fade", "token": null },
+        { "layer": "text", "name": "Name and number grow with it", "prop": "font-size 14 → 16, 30 → 52", "at": 0, "dur": 0.55, "ease": "glide", "token": "open.expand" },
+        { "layer": "chart", "name": "The bars rise, one after another", "prop": "height 0 → value, staggered 0.55", "at": 0.08, "dur": 0.47, "ease": "linear", "token": "open.draw" },
+        { "layer": "chart", "name": "The target line draws", "prop": "x2 start → end, 50–85% of the draw", "at": 0.315, "dur": 0.165, "ease": "linear", "token": "open.draw" },
+        { "layer": "side", "name": "Side rows settle, 22ms apart", "prop": "y 6 → 0, blur 3 → 0, opacity", "at": 0.12, "dur": 0.432, "ease": "settle", "token": "open.content", "steps": 7, "step": 0.022, "each": 0.3 }
+      ],
+      "invariants": [
+        "Every track ends by 0.55s, when the tile lands: open.contentDelay 0.08 + open.draw 0.47 = open.expand 0.55.",
+        "The neighbours reach opacity 0 by 0.2s, before the tile covers them.",
+        "The tile's rect goes from its own slot to the grid's rect. It never leaves the grid and never comes from an edge.",
+        "Open content is pinned to the tile's top-left corner and clipped by it, so it rides in with the corner.",
+        "The name and number animate their own size. They are never swapped for a second copy."
+      ]
+    },
+    {
+      "id": "ask-bubble",
+      "name": "Ask bubble",
+      "move": "Become",
+      "rule": "The pointer's circle opens into the bubble you type in. The corner on the pointer stays at 4px, so you always see where it came from.",
+      "used": "Anywhere: press K or choose Ask North",
+      "trigger": "K, or Ask North in the sidebar.",
+      "close": "Esc folds it back into the pointer.",
+      "code": [{ "file": "source/src/chat.jsx", "line": 2255, "name": "formIn" }],
+      "box": { "w": 520, "h": 300 },
+      "layers": [
+        { "id": "page", "name": "The page", "is": "whatever is under the pointer" },
+        { "id": "shape", "name": "Bubble", "is": ".chat sheet, scale from the pointer corner" },
+        { "id": "words", "name": "Placeholder and send", "is": "composer contents" },
+        { "id": "pointer", "name": "Pointer", "is": "the cursor" }
+      ],
+      "tracks": [
+        { "layer": "shape", "name": "The circle opens into the bubble", "prop": "scale 0.4 → 1 from the pointer corner", "at": 0, "dur": 0, "spring": [0.4, 0.2], "ease": "spring 0.4s, bounce 0.2", "token": null },
+        { "layer": "shape", "name": "It turns solid", "prop": "opacity → 1", "at": 0, "dur": 0.18, "ease": "settle", "token": null },
+        { "layer": "words", "name": "What you'll type appears", "prop": "opacity 0 → 1", "at": 0.12, "dur": 0.18, "ease": "settle", "token": null }
+      ],
+      "invariants": [
+        "The bubble scales from the pointer's corner, never from its own centre.",
+        "The corner on the pointer keeps a 4px radius; the other three are 14px.",
+        "Nothing inside shows until the shape has mostly formed."
+      ]
+    },
+    {
+      "id": "topics",
+      "name": "Topics",
+      "move": "Push out of an edge",
+      "rule": "The chat's edge pushes out into its topics. Each tick on the edge becomes its row, so the list grows out of what was already there.",
+      "used": "Chat, the watchlist, the sidebar's flyout",
+      "trigger": "Hover the ticks on the chat's left edge.",
+      "close": "Pulls back into the edge on PUSH_OUT: 0.46s, ease 0.55, 0, 0.25, 1, after 0.04s.",
+      "code": [
+        { "file": "source/src/chat.jsx", "line": 621, "name": "PUSH_IN, PUSH_OUT" },
+        { "file": "source/src/chat.jsx", "line": 625, "name": "PushShape" }
+      ],
+      "note": "These timings still live in chat.jsx, not in motion-spec.js.",
+      "box": { "w": 520, "h": 300 },
+      "layers": [
+        { "id": "chat", "name": "The chat", "is": "the open thread" },
+        { "id": "ticks", "name": "Ticks", "is": "one per topic, on the edge" },
+        { "id": "edge", "name": "The edge", "is": "PushShape" },
+        { "id": "rows", "name": "Rows", "is": "title and topics" }
+      ],
+      "tracks": [
+        { "layer": "edge", "name": "The edge pushes out", "prop": "width 0 → 264", "at": 0.06, "dur": 0.5, "ease": "glide", "token": "PUSH_IN" },
+        { "layer": "rows", "name": "Its title lands", "prop": "y 6 → 0, opacity", "at": 0.2, "dur": 0.3, "ease": "settle", "token": null },
+        { "layer": "rows", "name": "Each tick becomes its row, 30ms apart", "prop": "from the tick's height to the row's", "at": 0.12, "dur": 0.54, "ease": "glide", "token": null, "steps": 5, "step": 0.03, "each": 0.42 }
+      ],
+      "invariants": [
+        "Rows start at their tick's height and spread out from the middle.",
+        "The panel is part of the edge; it never slides in as a separate card."
+      ]
+    }
+  ]
+}
