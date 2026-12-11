@@ -628,7 +628,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
   const rail = $("rail");
   h("h6", null, rail, "The product"); h("button", "ri", rail, "<b>Overview</b>").dataset.id = "overview";
-  for (const g of ["Parts", "Charts"]) { const ps = DATA.parts.filter((p) => (p.group || "Parts") === g); if (!ps.length) continue; h("h6", null, rail, g); ps.forEach((p) => (h("button", "ri", rail, `<b>${p.name}</b>`).dataset.id = p.id)); }
+  for (const g of ["Parts", "Charts"]) { const ps = DATA.parts.filter((p) => (p.group || "Parts") === g && p.id !== "dashboard"); /* the dashboard is the Overview: it builds itself there */ if (!ps.length) continue; h("h6", null, rail, g); ps.forEach((p) => (h("button", "ri", rail, `<b>${p.name}</b>`).dataset.id = p.id)); }
   if ((DATA.rules || []).length) { h("h6", null, rail, "Foundations"); h("button", "ri", rail, "<b>Rules</b>").dataset.id = "rules"; } rail.querySelectorAll(".ri").forEach(growHover);
   rail.addEventListener("click", (e) => { const b = e.target.closest(".ri"); if (b) location.hash = b.dataset.id; });
 
@@ -639,14 +639,15 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
   let loaded = false; const doc = () => { try { return ifr.contentDocument; } catch { return null; } };
   const hideGrid = (v) => { const d = doc(); if (!d || !d.head) return; let st = d.getElementById("tk-hide"); if (!st) { st = d.createElement("style"); st.id = "tk-hide"; d.head.append(st); } st.textContent = v ? ".top.is-lead:not(.is-goals){visibility:hidden!important}" : ""; };
-  ifr.addEventListener("load", () => setTimeout(() => { loaded = true; $("wait").style.opacity = 0; if (cur === "overview") placeSpots(); if (scene && scene.id === "metric-tile") hideGrid(true); }, 3800));
+  ifr.addEventListener("load", () => setTimeout(() => { loaded = true; $("wait").style.opacity = 0; if (cur === "overview" && scene && scene.settled) placeSpots(); if (scene && scene.id === "metric-tile") hideGrid(true); }, 3800));
+  { const d0 = doc(); if (d0 && d0.readyState === "complete" && d0.body && d0.body.childElementCount) setTimeout(() => (loaded = true), 1200); } /* North may have loaded before this page was listening */
 
   function placeSpots() {
     spots.textContent = ""; const d = doc(); if (!d || cur !== "overview") return;
     const put = (el, id, label) => { const r = el.getBoundingClientRect(); if (r.width < 20) return; const sp = h("div", "spot", spots), p = PART[id];
       Object.assign(sp.style, { left: cam.x + r.left * cam.s + "px", top: cam.y + r.top * cam.s + "px", width: r.width * cam.s + "px", height: r.height * cam.s + "px" });
       growHover(sp); sp.onclick = () => (location.hash = id); };
-    const hero = d.querySelector(".k-hero"); if (hero) put(hero, "dashboard", "The page arriving");
+    const hero = d.querySelector(".k-hero"); if (hero) put(hero, "chart-bars", "Its bars");
     d.querySelectorAll(".top.is-lead:not(.is-goals) .mtile").forEach((el) => put(el, "metric-tile"));
     const ask = d.querySelector(".nav-row.is-ask"); if (ask) put(ask, "ask-bubble");
   }
@@ -671,6 +672,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     scene.rig.style.transform = e ? `rotateX(${ISO.x * turn}deg) rotateZ(${ISO.z * turn}deg)` : "none";
     Object.values(scene.P).forEach((pl, i) => { pl.style.transform = e ? `translateZ(${(i - (n - 1) / 2) * scene.gap * ISO.gap * lift}px)` : "none"; pl.style.setProperty("--e", lift); });
     };
+  const coverCam = () => { const r = { x: 0, y: 0, w: 1440, h: 800 }, c = $("cap"), top = c && !c.hidden ? c.offsetTop + c.offsetHeight + 28 : 24, W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - 48) / r.w, (H - top - 24) / r.h, 0.9); return { s, x: (W - r.w * s) / 2, y: top }; };
+  const restCam = () => (cur === "overview" ? coverCam() : fit(restRect()));
   const restRect = () => (scene.id === "dashboard" ? { x: 0, y: 0, w: 1440, h: 800 } : { x: scene.at.x - 8, y: scene.at.y - 8, w: scene.box.w + 16, h: scene.box.h + 16 });
   function apartRect() { // where the lifted stack lands, in world units: lift it for a moment and measure
     const was = ex, c0 = { ...cam }; setEx(1); const sr = stage.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -678,7 +681,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     setEx(was); const W = (v, o, d) => (v - o - d) / c0.s, wB = (x1 - x0) / c0.s, m = 0; // no names beside the layers any more, so nothing to leave room for
     return { x: W(x0, sr.left, c0.x) - m, y: W(y0, sr.top, c0.y), w: wB + m, h: (y1 - y0) / c0.s };
   }
-  function toggleApart(on) { if (!scene) return; camTo = null; k = on ? 0.25 : 1; t = 0; /* apart, it plays at quarter speed, from the start, now */ exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: fit(on ? apartRect() : restRect(), on ? 40 : undefined, on ? 1.4 : 0.9) }; stage.classList.toggle("can-zoom", on); $("angleB").hidden = true; if (!on) { dial.hidden = true; $("angleB").classList.remove("is-on"); } $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
+  function toggleApart(on) { if (!scene) return; camTo = null; k = on ? 0.25 : 1; t = 0; /* apart, it plays at quarter speed, from the start, now */ exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: on ? fit(apartRect(), 40, 1.4) : restCam() }; stage.classList.toggle("can-zoom", on); $("angleB").hidden = true; if (!on) { dial.hidden = true; $("angleB").classList.remove("is-on"); } $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
 
   // ---------- hover anything that names a layer and that layer lights up everywhere: its plane, its name, its rows
   const setHot = (l) => { hot = l; if (!scene) return; scene.rig.classList.toggle("has-hot", !!l); document.querySelectorAll("[data-l]").forEach((e) => e.classList.toggle("is-hot", !!l && e.dataset.l === l)); };
@@ -739,11 +742,11 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const copied = (t = "Copied") => { side.querySelectorAll(".cc span, .ci span").forEach((e) => { e.textContent = t; clearTimeout(e._t); e._t = setTimeout(() => (e.textContent = e.closest(".ci") ? "" : "Copy code"), 1600); }); };
   const codeCopy = () => side.querySelectorAll("pre.spec-out").forEach((pre) => { const w = h("div", "codew"); pre.before(w); w.append(pre); const b = h("button", "ci", w, `${ICO}<span></span>`); b.setAttribute("aria-label", "Copy code"); b.onclick = () => $("cp") && $("cp").click(); });
   // the caption starts on the part's own left edge and runs as wide as the part (to 620), so it reads with what it describes
-  const placeCap = () => { const c = $("cap"); if (!c || !scene) return; const r = restRect(), f = fit(r); const e = scene.id === "dashboard" ? 0 : 8; /* restRect pads a part by 8 */ c.style.left = Math.max(24, f.x + (r.x + e) * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, (r.w - 2 * e) * f.s)) + "px"; };
+  const placeCap = () => { const c = $("cap"); if (!c || !scene) return; const r = restRect(), f = cur === "overview" ? coverCam() : fit(r); const e = scene.id === "dashboard" ? 0 : 8; /* restRect pads a part by 8 */ c.style.left = Math.max(24, f.x + (r.x + e) * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, (r.w - 2 * e) * f.s)) + "px"; };
   function drawSide() {
-    const p = PART[cur], rl = RULE[cur], cap = $("cap");
+    const p = PART[cur] || (cur === "overview" && AUD !== "agents" ? PART.dashboard : null), rl = RULE[cur], cap = $("cap");
     $("app").classList.toggle("wide", !!rl && AUD !== "agents");
-    cap.hidden = !p || AUD === "agents"; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule; placeCap(); }
+    cap.hidden = !p || AUD === "agents"; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule + (cur === "overview" ? " When it lands, point at any part to open it." : ""); placeCap(); }
     if (rl) { const r = RL.find((x) => x.key === rSel) || {}; side.innerHTML = AUD === "agents"
         ? `<div class="hrow"><h5 class="src">From DESIGN-RULES.md · ${esc(r.section || "")}</h5>${CC}</div><pre class="spec-out">${jsonView({ rule: r.title, section: r.section, says: r.text, source: "DESIGN-RULES.md" })}</pre>`
         : `<h2>Rules</h2><p class="rule">From DESIGN-RULES.md, where every call is written down. Each part also lists the rules it keeps.</p>`;
@@ -770,20 +773,20 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
   // ---------- going between parts: the camera moves; the part stands in for its own place
   function go(id) {
-    if (!PART[id] && !RULE[id] && id !== "overview") id = "overview";
+    if (id === "dashboard" || (!PART[id] && !RULE[id] && id !== "overview")) id = "overview";
     if (id === cur) return; cur = id;
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
     stopLive(); ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; k = 1; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = id === "overview" || !!RULE[id]; /* the rules carry their own list; Overview is in the rail */ $("backT").textContent = "Overview"; $("apart").textContent = "Take it apart"; hideGrid(false);
-    $("wait").style.opacity = id === "overview" && !loaded ? 1 : 0;
+    $("wait").style.opacity = 0; /* the overview draws its own layers while North loads behind them */
     ruleDoc.hidden = !RULE[id];
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
-    else if (id === "overview") { ifr.style.opacity = 1; ctl.hidden = true; glideCam(fit(FULL, 24)); setTimeout(placeSpots, 760); }
+    else if (id === "overview") { spots.textContent = ""; scene = mountPart("dashboard"); scene.once = true; ctl.hidden = false; ifr.style.opacity = 0; setCam(coverCam()); t = -PRE; }
     else if (PART[id] && LIVE[id]) liveOnly(id);
     else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false;
       if (scene.live && id !== "dashboard") { ifr.style.opacity = 1; scene.spec.style.visibility = "hidden"; glideCam(fit(restRect()));
         setTimeout(() => { if (!scene || scene.id !== id) return; if (id === "metric-tile") hideGrid(true); scene.spec.style.visibility = ""; t = -0.5; ifr.style.transition = "opacity .5s"; ifr.style.opacity = 0; }, 720); }
       else { ifr.style.opacity = 0; setCam(fit(restRect())); t = -PRE; } }
-    drawSide();
+    drawSide(); if (id === "overview") { setCam(coverCam()); placeCap(); } /* the page sits right under its caption */
   }
   // ---------- a part shown as the product itself: the real prototype, opened where the part lives, and the part played on it in a loop
   // (Topics: the chat's edge pushes out on hover). No layers to take apart: what you see is North running
@@ -894,17 +897,18 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (camTo) { const q = EASE.glide((n - camTo.t0) / camTo.dur); setCam({ s: L(camTo.from.s, camTo.to.s, q), x: L(camTo.from.x, camTo.to.x, q), y: L(camTo.from.y, camTo.to.y, q) }); if (q >= 1) camTo = null; }
     if (exTo) { const q = EASE.glide((n - exTo.t0) / exTo.dur), a = exTo.c0, b = exTo.c1; setEx(L(exTo.from, exTo.to, q)); setCam({ s: L(a.s, b.s, q), x: L(a.x, b.x, q), y: L(a.y, b.y, q) }); if (q >= 1) exTo = null; }
     if (scene) {
-      if (!drag && !paused) { t += t >= 0 && t <= total ? dt * k : dt; if (t > total + HOLD) t = -PRE; /* the wait before and the hold after are real time; only the move slows */ }
+      if (!drag && !paused) { t += t >= 0 && t <= total ? dt * k : dt; if (scene.once && ex === 0 && !exTo) t = Math.min(t, total + 0.01); /* the overview plays once and lands; taken apart, it loops */ else if (t > total + HOLD) t = -PRE; /* the wait before and the hold after are real time; only the move slows */ }
       const tc = Math.max(0, Math.min(t, total)); scene.render(tc);
       scrub.value = Math.round((tc / total) * 1000); $("tnow").textContent = tc.toFixed(2) + "s";
       if (G) G.draw(tc);
+      if (scene.once) { const land = t >= total && ex === 0 && !exTo && loaded; if (land !== !!scene.settled) { scene.settled = land; ifr.style.transition = "opacity .4s"; ifr.style.opacity = land ? 1 : 0; scene.spec.style.visibility = land ? "hidden" : ""; if (land) setTimeout(placeSpots, 420); else spots.textContent = ""; } }
       // a layer's sheet is only there while it has something on it: it comes on with its first move, and leaves with its last
       if (ex > 0) scene.p.layers.forEach((l) => { const tr = scene.p.tracks.filter((x) => x.layer === l.id); if (!tr.length) return;
         const on = l.enters ? cl((tc - Math.min(...tr.map((x) => x.at))) / 0.12) : l.leaves ? 1 - Math.max(...tr.map((x) => cl((tc - x.at) / x.dur))) : 1; scene.P[l.id].style.setProperty("--on", on); });
     }
     requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
-  addEventListener("resize", () => { clearTimeout(go.r); go.r = setTimeout(() => { if (!scene) { setCam(fit(FULL, 24)); placeSpots(); } else { setCam(ex > 0.5 ? fit(apartRect(), 40, 1.4) : fit(restRect(), undefined, 0.9)); placeCap(); } }, 150); });
+  addEventListener("resize", () => { clearTimeout(go.r); go.r = setTimeout(() => { if (!scene) { setCam(fit(FULL, 24)); placeSpots(); } else { setCam(ex > 0.5 ? fit(apartRect(), 40, 1.4) : restCam()); placeCap(); if (scene.settled) placeSpots(); } }, 150); });
 
   setCam(fit(FULL, 24)); setAud(AUD); go(location.hash.slice(1) || "overview");
 })();
