@@ -477,9 +477,11 @@ pre.spec-out .s { color: var(--teal); }
 .sh span { font-size: 13px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
 .sh code { margin-top: 6px; font: 400 11px/15px var(--mono); color: var(--mute); }
 @media (max-width: 900px) { .sp-bd, .rd { grid-template-columns: minmax(0, 1fr); } .shs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.mo-all { max-width: 1080px; }
+.mo-all { max-width: 1400px; } /* the moves take the page's width, not a column on its left */
 .mo-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; margin-bottom: 8px; } /* one move a line, the lines touching: the colored graphs run as one column */
-.mo-grid > .mo-c { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 360px); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 40px; } /* its curve and the part making it, then what it is beside them */
+.mo-grid > .mo-c { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); grid-template-rows: 1fr auto auto auto 1fr; column-gap: 56px; } /* its curve and the part making it, then what it is beside them */
+.mo-grid > .mo-c .mo-graph { height: auto; aspect-ratio: 4 / 3; } .mo-grid > .mo-c .mo-demo { height: auto; } /* bigger: the curve keeps its shape as it grows, the part fills its height */
+.mo-grid > .mo-c > b { font-size: 16px; line-height: 22px; } .mo-grid > .mo-c > p { font-size: 14px; line-height: 21px; } .mo-grid > .mo-c > code { font-size: 12px; line-height: 18px; }
 .mo-grid > .mo-c > .mo-pair { grid-column: 1; grid-row: 1 / -1; margin-bottom: 0; }
 .mo-grid > .mo-c > b { grid-column: 2; grid-row: 2; } .mo-grid > .mo-c > p { grid-column: 2; grid-row: 3; margin-top: 3px; } .mo-grid > .mo-c > code { grid-column: 2; grid-row: 4; margin-top: 6px; }
 .mo-h { margin: 32px 0 14px; font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--mute); }
@@ -494,7 +496,7 @@ pre.spec-out .s { color: var(--teal); }
 .fdoc h6.mo-tk { margin-top: 48px; }
 .tk.mt { grid-template-columns: minmax(180px, 280px) minmax(140px, 220px) minmax(0, 1fr); max-width: 980px; } /* a timing: its name, its value, its key, each on one line */
 .tk.mt b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 1100px) { .mo-grid > .mo-c { display: flex; } .mo-grid > .mo-c > .mo-pair { margin-bottom: 10px; } } /* narrow: what it is goes under it */
+@media (max-width: 1280px) { .mo-grid > .mo-c { display: flex; } .mo-grid > .mo-c > .mo-pair { margin-bottom: 10px; } } /* narrow: what it is goes under it */
 @media (max-width: 640px) { .mo-pair { grid-template-columns: 1fr; } }
 .tk .bar { height: 8px; border-radius: 2px; background: var(--navy); }
 .tk .rad { width: 40px; height: 28px; background: var(--paper); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); }
