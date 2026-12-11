@@ -322,15 +322,26 @@ button.cv-r .gh { border-radius: 0; }
 .tk span { font-size: 13px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
 .tk .sw { width: 40px; height: 28px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(9,53,85,.1); }
 .tk.copy { cursor: copy; }
-/* the colors as one strip of ticks, grouped; the one under the pointer grows taller and wider (the tick chart's hover) */
-.cst { display: flex; gap: 14px; align-items: flex-end; height: 220px; max-width: 1080px; }
+/* the colors as one strip, each once; the one you point at opens wide to show where it lives (the tick chart's hover, sideways) */
+.cst { display: flex; gap: 14px; max-width: 1180px; }
 .cg { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .cg > span { font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cks { display: flex; align-items: flex-end; gap: 2px; height: 190px; }
-.ck { flex: 1 1 0; min-width: 6px; height: 150px; border-radius: 3px 3px 0 0; box-shadow: inset 0 0 0 1px rgba(9,53,85,.08); cursor: copy; transition: flex-grow .45s cubic-bezier(.34,1.32,.64,1), height .45s cubic-bezier(.34,1.32,.64,1), opacity .25s; }
-.ck.is-on { flex-grow: 3.2; height: 190px; opacity: 1 !important; }
-.cread { display: grid; grid-template-columns: minmax(120px, 180px) minmax(90px, 140px) minmax(0, 1fr); gap: 16px; align-items: baseline; max-width: 1080px; margin-top: 20px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 52px; }
-.cread b { font-size: 14px; font-weight: 500; color: var(--navy); } .cread code { font: 400 12px var(--mono); color: var(--mute); } .cread span { font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
+.cks { display: flex; gap: 2px; height: 260px; }
+/* the strip never moves: a color opens over its neighbours, as a panel in its own color, and the next one you point at takes over */
+.ck { position: relative; flex: 1 1 0; min-width: 14px; height: 100%; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(9,53,85,.08); cursor: pointer; outline: none; }
+.ck-p { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 4px; background: var(--c); box-shadow: inset 0 0 0 1px rgba(9,53,85,.08); overflow: hidden; pointer-events: none; z-index: 1;
+  transition: width .45s cubic-bezier(.32,.72,0,1); }
+.ck.is-r .ck-p { left: auto; right: 0; }
+.ck.is-on .ck-p { width: 248px; z-index: 3; }
+.ck-in { position: absolute; left: 0; top: 0; bottom: 0; width: 248px; display: flex; flex-direction: column; gap: 2px; padding: 14px 14px 12px; color: var(--paper); text-align: left; opacity: 0; transition: opacity .15s; }
+.ck.is-r .ck-in { left: auto; right: 0; }
+.ck.is-on .ck-in { opacity: 1; transition: opacity .3s .1s; }
+.ck.is-lt .ck-in { color: var(--navy); }
+.ck-in b { font-size: 13px; line-height: 18px; font-weight: 500; }
+.ck-in span { margin-bottom: 8px; font-size: 12px; line-height: 17px; opacity: .85; text-wrap: pretty; }
+.ck-ft { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ck-ft code { font: 400 12px var(--mono); color: inherit; opacity: .85; }
+.ck-cp { display: inline-flex; align-items: center; height: 26px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: 500; font-style: normal; box-shadow: inset 0 0 0 1px currentColor; } /* the whole color is the button: click anywhere on it */
 .tk.nt { grid-template-columns: minmax(80px, 120px) minmax(0, 1fr); max-width: 880px; } /* a name and what it means */
 .fdoc .md + h6 { margin-top: 32px; } .fdoc h6 + .tk, .fdoc .tk + .md { margin-top: 0; } .fdoc .tk + .md { padding-top: 8px; }
 .tk .bar { height: 8px; border-radius: 2px; background: var(--navy); }
@@ -885,11 +896,12 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         + `<h6>To add one</h6>` + NEWC.steps.map((x, i) => `<div class="tk nt"><b>${i + 1}</b><span>${esc(x).replace(/(source\/src|design-system\/[\w/<>.&;-]+|tools\/[\w/.-]+|motion-spec\.js|drift\.md)/g, "<code>$1</code>")}</span></div>`).join("")
         + `<div class="md"><h5>Room to try things</h5><p>${esc(NEWC.room)}</p></div>`; }
     if (f === "readme") { body = `<div class="md">${mdHTML((KIT.readme || "").split(/\n---\n/)[0])}</div>`; /* the part written for people; agents get the whole file */ sub = "How North looks, writes and moves, in one page."; }
-    if (f === "colour") { sub = "Every color North uses, together. Point at one to read its job; click it to copy its value.";
+    if (f === "colour") { sub = "Every color North uses, each once. Point at one and it opens to show where it lives.";
       const GR = [["Navy", /^navy/], ["Charts", /^(chart-|mtd)/], ["Text and lines", /^(ink|mute|axis|line|edge|rule|baseline)$/], ["Greys", /^grey-/], ["Surfaces", /^(paper|well|sel|tray|tray-line|hover|sec|ring|bubble|page-top)$/], ["Meaning", /./]];
-      const all = T.color?.tokens || [], used = new Set(), groups = GR.map(([g, re]) => [g, all.filter((x) => !used.has(x.name) && re.test(x.name) && used.add(x.name))]).filter(([, xs]) => xs.length);
-      body = `<div class="cst">${groups.map(([g, xs]) => `<div class="cg" style="flex:${xs.length}"><div class="cks">${xs.map((x) => `<button class="ck" data-n="${esc(x.name)}" data-v="${esc(x.value.light)}" data-u="${esc(x.usage || "")}" style="background:${esc(x.value.light)}" aria-label="${esc(x.name)}"></button>`).join("")}</div><span>${esc(g)}</span></div>`).join("")}</div>
-        <div class="cread"><b id="crN"></b><code id="crV"></code><span id="crU"></span></div>`; }
+      const seen = {}, groups = GR.map(([g]) => [g, []]); /* one swatch per value: a token that repeats a value joins the swatch it repeats */
+      (T.color?.tokens || []).forEach((x) => { const v = String(x.value.light).toLowerCase(); if (seen[v]) return seen[v].names.push(x); const gi = GR.findIndex(([, re]) => re.test(x.name)); seen[v] = { v, names: [x] }; groups[gi][1].push(seen[v]); });
+      const lum = (hx) => { const m = /^#?([0-9a-f]{6})/i.exec(hx); if (!m) return 1; const n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map((u) => { u /= 255; return u <= 0.03928 ? u / 12.92 : ((u + 0.055) / 1.055) ** 2.4; }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+      body = `<div class="cst">${groups.filter(([, xs]) => xs.length).map(([g, xs]) => `<div class="cg" style="flex:${xs.length} 1 0"><div class="cks">${xs.map((c) => `<button class="ck${lum(c.v) > 0.45 ? " is-lt" : ""}" style="--c:${esc(c.v)}" data-v="${esc(c.v)}" aria-label="Copy ${esc(c.names.map((x) => x.name).join(", "))}, ${esc(c.v)}"><div class="ck-p"><div class="ck-in">${c.names.map((x) => `<b>${esc(x.name)}</b><span>${esc(x.usage || "")}</span>`).join("")}<div class="ck-ft"><code>${esc(c.v)}</code><em class="ck-cp">Copy</em></div></div></div></button>`).join("")}</div><span>${esc(g)}</span></div>`).join("")}</div>`; }
     if (f === "type") { sub = `One family, ${esc((T.type?.families?.sans || "").split(",")[0].replace(/"/g, ""))}. Hierarchy comes from space and weight, not from more sizes.`;
       body = (T.type?.groups || []).map((g) => `<h6>${esc(g.name)}</h6>` + g.styles.map((y) => `<div class="ty"><div class="smp" style="font-size:${y.fontSize};line-height:${y.lineHeight};font-weight:${y.fontWeight};letter-spacing:${y.letterSpacing || 0}">${esc(y.sample || y.name)}</div><div><b>${esc(y.name)}</b><code>${esc([y.fontSize, y.lineHeight].join("/"))} · ${y.fontWeight}${y.letterSpacing ? " · " + esc(y.letterSpacing) : ""}</code>${esc(y.usage || "")}</div></div>`).join("")).join(""); }
     if (f === "space") { sub = "The steps everything is spaced by, the corners, and the only shadows North allows.";
@@ -900,9 +912,11 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       sub = `Every timing North uses, ${(M.tokens || []).length} of them, generated from motion-spec.js. ${esc(M.springs || "")}`;
       body = Object.entries(gs).map(([g, ts]) => `<h6>${esc(g)}</h6>` + ts.map((t) => row("", t.label || t.key, TIM(t), t.key)).join("")).join(""); }
     fdoc.innerHTML = `<h1>${esc(title)}</h1><p class="sub">${sub}</p>${body}`;
-    const ks = [...fdoc.querySelectorAll(".ck")], rd = (k) => { if (!k) return; ks.forEach((x) => x.classList.toggle("is-on", x === k)); $("crN").textContent = k.dataset.n; $("crV").textContent = k.dataset.v; $("crU").textContent = k.dataset.u; };
-    ks.forEach((k) => { k.onpointerenter = () => rd(k); k.onfocus = () => rd(k); k.onclick = () => { try { navigator.clipboard.writeText(k.dataset.v).catch(() => {}); } catch {} $("crV").textContent = "Copied"; setTimeout(() => k.classList.contains("is-on") && ($("crV").textContent = k.dataset.v), 1100); }; });
-    if (ks.length) { rd(ks[0]); fdoc.querySelector(".cst").onpointerleave = () => {}; }
+    const ks = [...fdoc.querySelectorAll(".ck")], op = (k) => ks.forEach((x) => x.classList.toggle("is-on", x === k));
+    const strip = fdoc.querySelector(".cst"), side = (k) => { const a = k.getBoundingClientRect(), b = strip.getBoundingClientRect(); k.classList.toggle("is-r", a.left + 248 > b.right); }; /* near the end it opens to the left */
+    ks.forEach((k) => { k.onpointerenter = () => { side(k); op(k); }; k.onfocus = () => { side(k); op(k); }; const b = k.querySelector(".ck-cp");
+      k.onclick = () => { try { navigator.clipboard.writeText(k.dataset.v).catch(() => {}); } catch {} b.textContent = "Copied"; setTimeout(() => (b.textContent = "Copy"), 1200); }; });
+    if (ks.length) op(ks[0]); /* navy opens first, so you see what a color holds */
     fdoc.querySelectorAll(".tk.copy").forEach((r) => (r.onclick = () => { const v = r.dataset.v, cd = r.querySelector("code"); try { navigator.clipboard.writeText(v).catch(() => {}); } catch {} cd.textContent = "Copied"; setTimeout(() => (cd.textContent = v), 1100); }));
     fdoc.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; }); }
 
