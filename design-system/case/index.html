@@ -49,8 +49,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .rig { position: absolute; inset: 0; transform-style: preserve-3d; transform-origin: 50% 50%; }
 .plane { position: absolute; inset: 0; transition: filter .25s; }
 .rig.has-hot .plane:not(.is-hot) { filter: opacity(.14); }
-.ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--coral); opacity: 0; pointer-events: none; transition: opacity .2s; }
-.plane.is-hot .ol { opacity: var(--e, 0); }
+.ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 12px; background: rgba(9,53,85,.035); box-shadow: inset 0 0 0 1px rgba(9,53,85,.2); opacity: var(--e, 0); pointer-events: none; transition: box-shadow .2s, background-color .2s; }
+.plane.is-hot .ol { background: rgba(255,114,92,.05); box-shadow: inset 0 0 0 1.5px var(--coral); }
+.stage.can-zoom { cursor: grab; }
+.stage.is-panning { cursor: grabbing; }
+.zoomk { position: absolute; right: 16px; bottom: 14px; font-size: 12px; color: var(--mute); pointer-events: none; opacity: 0; transition: opacity .3s; }
+.stage.can-zoom .zoomk { opacity: 1; }
 .plane .k { position: absolute; left: 0; width: 1px; height: 1px; }
 .img { position: absolute; background-repeat: no-repeat; }
 .wait { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--mute); transition: opacity .4s; pointer-events: none; }
@@ -389,7 +393,7 @@ pre.spec-out .s { color: var(--teal); }
   function mountPart(id) {
     const p = PART[id], box = p.box, at = box.place || { x: 0, y: 0 };
     const spec = h("div", "spec", world), rig = h("div", "rig", spec); spec.style.cssText = `left:${at.x}px;top:${at.y}px;width:${box.w}px;height:${box.h}px`;
-    const P = {}; p.layers.forEach((l) => { const pl = h("div", "plane", rig); pl.dataset.l = l.id; P[l.id] = pl; pl._mk = h("i", "k", pl); pl._mk.style.top = box.h + "px"; pl._ol = h("div", "ol", pl);
+    const P = {}; p.layers.forEach((l) => { const pl = h("div", "plane", rig); pl.dataset.l = l.id; P[l.id] = pl; pl._ol = h("div", "ol", pl); pl._mk = h("i", "k", pl); pl._mk.style.top = box.h + "px";
 });
     const render = BUILD[id].call(p, P);
     total = Math.max(...p.tracks.map((x) => x.at + x.dur));
@@ -410,7 +414,7 @@ pre.spec-out .s { color: var(--teal); }
     setEx(was); const W = (v, o, d) => (v - o - d) / c0.s, wB = (x1 - x0) / c0.s, m = (150 * wB) / Math.max(120, stage.clientWidth - 230); // room for the layer names
     return { x: W(x0, sr.left, c0.x) - m, y: W(y0, sr.top, c0.y), w: wB + m, h: (y1 - y0) / c0.s };
   }
-  function toggleApart(on) { if (!scene) return; camTo = null; exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: fit(on ? apartRect() : restRect(), on ? 72 : undefined, on ? 0.8 : 0.9) }; $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
+  function toggleApart(on) { if (!scene) return; camTo = null; exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: fit(on ? apartRect() : restRect(), on ? 40 : undefined, on ? 1.4 : 0.9) }; stage.classList.toggle("can-zoom", on); $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
 
   // ---------- hover anything that names a layer and that layer lights up everywhere: its plane, its name, its rows
   const setHot = (l) => { hot = l; if (!scene) return; scene.rig.classList.toggle("has-hot", !!l); document.querySelectorAll("[data-l]").forEach((e) => e.classList.toggle("is-hot", !!l && e.dataset.l === l)); };
@@ -430,10 +434,10 @@ pre.spec-out .s { color: var(--teal); }
   function buildGraph(p) {
     const box = $("gph"); G = null; if (!box) return;
     const NS = "http://www.w3.org/2000/svg", sv = (tag, at, par) => { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, at[k]); par && par.append(e); return e; };
-    const TM = Math.max(1.2, Math.ceil((total + 0.05) * 10) / 10), W = box.clientWidth || 256, H = box.clientHeight || 210, Lx = 30, R = W - 12, T = 14, B = H - 30;
+    const TM = Math.max(1.2, Math.ceil((total + 0.05) * 10) / 10), W = Math.round(box.getBoundingClientRect().width) || 256, H = Math.round(box.getBoundingClientRect().height) || 210, Lx = 30, R = W - 12, T = 14, B = H - 30;
     const tr = p.tracks, vMax = Math.max(1.12, ...tr.map((x) => (x.spring ? Math.max(...Array.from({ length: 60 }, (_, j) => x.fn((j / 59) * x.dur))) : 1)));
     const sx = (t) => Lx + (t / TM) * (R - Lx), sy = (v) => B - (v / vMax) * (B - T);
-    const svg = sv("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, style: "position:absolute;inset:0" }, box);
+    box.textContent = ""; const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, preserveAspectRatio: "none", style: "position:absolute;inset:0;width:100%;height:100%" }, box);
     for (let i = 0; i * 0.1 <= TM + 1e-9; i++) sv("line", { x1: sx(i * 0.1), x2: sx(i * 0.1), y1: 0, y2: H, stroke: "rgba(255,255,255,.12)" }, svg);
     for (const v of [0, 0.25, 0.5, 0.75, 1]) sv("line", { x1: 0, x2: W, y1: sy(v), y2: sy(v), stroke: "rgba(255,255,255,.12)", "stroke-width": v === 0 || v === 1 ? 1.6 : 1 }, svg);
     const txt = (s, at) => { const e = sv("text", { fill: "rgba(171,200,224,.9)", "font-size": 11, "font-weight": 600, "font-family": "Instrument Sans, system-ui, sans-serif", ...at }, svg); e.textContent = s; return e; };
@@ -446,9 +450,9 @@ pre.spec-out .s { color: var(--teal); }
     const C = tr.map((x, i) => { const N = 48, pts = Array.from({ length: N + 1 }, (_, j) => { const u = j / N, v = x.spring ? x.fn(u * x.dur) : x.fn(u); return [sx(x.at + u * x.dur), sy(v)]; });
       const cum = [0]; for (let j = 1; j <= N; j++) cum.push(cum[j - 1] + Math.hypot(pts[j][0] - pts[j - 1][0], pts[j][1] - pts[j - 1][1]));
       const d = pts.map(([a, b], j) => `${j ? "L" : "M"}${a.toFixed(1)} ${b.toFixed(1)}`).join(""), len = cum[N];
-      const dim = sv("path", { d, fill: "none", stroke: "#4f7699", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
-      const lit = sv("path", { d, fill: "none", stroke: "#fefbf9", "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": `${len} ${len}`, "stroke-dashoffset": len }, svg);
-      const dot = sv("circle", { r: 4, fill: "#fefbf9", opacity: 0 }, svg);
+      const dim = sv("path", { d, fill: "none", stroke: "#4f7699", "stroke-width": 1.1, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
+      const lit = sv("path", { d, fill: "none", stroke: "#fefbf9", "stroke-width": 1.4, "stroke-linecap": "round", "stroke-linejoin": "round", "stroke-dasharray": `${len} ${len}`, "stroke-dashoffset": len }, svg);
+      const dot = sv("circle", { r: 2.6, fill: "#fefbf9", opacity: 0 }, svg);
       return { x, pts, cum, len, dim, lit, dot, N }; });
     G = {
       draw(tc) { ph.setAttribute("x1", sx(tc)); ph.setAttribute("x2", sx(tc));
@@ -462,6 +466,8 @@ pre.spec-out .s { color: var(--teal); }
         dropT.forEach((d, k) => { d.e.textContent = fx(k ? x.at + x.dur : x.at) + "s"; const w = d.e.getComputedTextLength() + 8; let cx = xs[k]; if (k && cx - w / 2 < xs[0] + dropT[0].w / 2 + 3) cx = xs[0] + dropT[0].w / 2 + 3 + w / 2; cx = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, cx)); d.w = w; d.e.setAttribute("x", cx); d.r.setAttribute("x", cx - w / 2); d.r.setAttribute("width", w); }); },
     };
     G.draw(0); if (hotI != null) G.hot(hotI);
+    // if the panel changes width, draw it again at its new size
+    if (!box._ro) { box._ro = new ResizeObserver(() => { if (Math.abs(box.getBoundingClientRect().width - W) > 2) buildGraph(p); }); box._ro.observe(box); }
   }
   function drawSide() {
     const p = PART[cur];
@@ -490,7 +496,7 @@ pre.spec-out .s { color: var(--teal); }
     if (id === cur) return; cur = id; tip.classList.remove("is-on");
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id));
     $("crumb").textContent = id === "overview" ? "Taken apart" : PART[id].name;
-    ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; $("apart").textContent = "Take it apart"; hideGrid(false);
+    ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; stage.classList.remove("can-zoom"); $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = id === "overview" && !loaded ? 1 : 0;
     if (id === "overview") { ifr.style.opacity = 1; ctl.hidden = true; glideCam(fit(FULL, 24)); setTimeout(placeSpots, 760); }
     else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false;
@@ -502,6 +508,14 @@ pre.spec-out .s { color: var(--teal); }
   addEventListener("hashchange", () => go(location.hash.slice(1)));
 
   $("apart").onclick = () => toggleApart(!(exTo ? exTo.to : ex));
+  h("span", "zoomk", stage, "Scroll to zoom · drag to move · double-click to fit");
+  const zoomable = () => scene && ex > 0.95 && !exTo;
+  stage.addEventListener("wheel", (e) => { if (!zoomable()) return; e.preventDefault(); const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const f = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0022)), s1 = Math.max(0.2, Math.min(4, cam.s * f)), k1 = s1 / cam.s; camTo = null; setCam({ s: s1, x: mx - (mx - cam.x) * k1, y: my - (my - cam.y) * k1 }); }, { passive: false });
+  stage.addEventListener("pointerdown", (e) => { if (!zoomable() || e.button) return; const x0 = e.clientX, y0 = e.clientY, c0 = { ...cam }; stage.classList.add("is-panning"); stage.setPointerCapture(e.pointerId);
+    const mv = (ev) => setCam({ ...c0, x: c0.x + ev.clientX - x0, y: c0.y + ev.clientY - y0 }), up = () => { stage.classList.remove("is-panning"); stage.removeEventListener("pointermove", mv); stage.removeEventListener("pointerup", up); };
+    stage.addEventListener("pointermove", mv); stage.addEventListener("pointerup", up); });
+  stage.addEventListener("dblclick", () => { if (zoomable()) glideCam(fit(apartRect(), 40, 1.4), 0.6); });
   $("replay").onclick = () => (t = -0.2);
   $("slow").onclick = () => { k = k === 1 ? 0.25 : 1; $("slow").classList.toggle("is-on", k !== 1); $("slow").textContent = k === 1 ? "Slow it down" : "Real speed"; };
   const scrub = $("scrub"); scrub.addEventListener("input", () => { drag = true; t = (scrub.value / 1000) * total; }); scrub.addEventListener("change", () => (drag = false));
@@ -521,7 +535,7 @@ pre.spec-out .s { color: var(--teal); }
     }
     requestAnimationFrame(frame); };
   requestAnimationFrame(frame);
-  addEventListener("resize", () => { clearTimeout(go.r); go.r = setTimeout(() => { if (!scene) { setCam(fit(FULL, 24)); placeSpots(); } else setCam(ex > 0.5 ? fit(apartRect(), 72, 0.8) : fit(restRect(), undefined, 0.9)); }, 150); });
+  addEventListener("resize", () => { clearTimeout(go.r); go.r = setTimeout(() => { if (!scene) { setCam(fit(FULL, 24)); placeSpots(); } else setCam(ex > 0.5 ? fit(apartRect(), 40, 1.4) : fit(restRect(), undefined, 0.9)); }, 150); });
 
   setCam(fit(FULL, 24)); setAud(AUD); go(location.hash.slice(1) || "overview");
 })();
