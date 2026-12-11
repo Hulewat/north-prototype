@@ -1,0 +1,70 @@
+{
+ "tile": {
+  "w": 1070,
+  "h": 603,
+  "fps": 30,
+  "frames": 46,
+  "per": 13,
+  "layers": [
+   {
+    "id": "around",
+    "name": "Its neighbours and the page"
+   },
+   {
+    "id": "thing",
+    "name": "The tile"
+   }
+  ]
+ },
+ "meeting": {
+  "w": 776,
+  "h": 660,
+  "fps": 30,
+  "frames": 25,
+  "per": 12,
+  "layers": [
+   {
+    "id": "around",
+    "name": "The calendar"
+   },
+   {
+    "id": "thing",
+    "name": "The meeting"
+   }
+  ]
+ },
+ "accounts": {
+  "w": 1070,
+  "h": 603,
+  "fps": 30,
+  "frames": 25,
+  "per": 13,
+  "layers": [
+   {
+    "id": "around",
+    "name": "The open tile"
+   },
+   {
+    "id": "thing",
+    "name": "The accounts"
+   }
+  ]
+ },
+ "topics": {
+  "w": 564,
+  "h": 344,
+  "fps": 30,
+  "frames": 28,
+  "per": 23,
+  "layers": [
+   {
+    "id": "edge",
+    "name": "The edge and its ticks"
+   },
+   {
+    "id": "rows",
+    "name": "The topics"
+   }
+  ]
+ }
+}

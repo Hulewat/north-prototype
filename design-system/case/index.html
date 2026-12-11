@@ -472,7 +472,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
   // ---------- one file feeds both readers
   let DATA; try { DATA = await (await fetch("parts.json")).json(); } catch { DATA = { parts: [], files: {}, rules: [] }; }
-  let CHM = {}; try { CHM = await (await fetch("img/charts.json")).json(); } catch {} // each chart's box and the geometry its draw needs, captured with its layers
+  let CHM = {}; try { CHM = await (await fetch("img/charts.json")).json(); } catch {}
+  let FILMS = {}; try { FILMS = await (await fetch("img/films/films.json")).json(); } catch {} // the films: each frame of a move, recorded from the product in layers // each chart's box and the geometry its draw needs, captured with its layers
   const MOVE = Object.fromEntries((DATA.moves || []).map((m) => ["move-" + m.id, m]));
   const RULE = (DATA.rules || []).length ? { rules: { title: "Rules", all: DATA.rules } } : {};
   const PART = Object.fromEntries(DATA.parts.map((p) => [p.id, p]));
@@ -569,6 +570,13 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     },
     // a chart from its captured layers: frame (axis, months, key), marks (bars, line or fills), target (its line, dot, label, pace line).
     // Each mark moves by the product's own formula, on the timings in this part's tracks
+    // a film: every frame of the move from the product, one picture per layer, so its layers can lift apart while it plays
+    film(P) { const f = FILMS[this.film]; if (!f) return () => {}; const dir = `img/films/${this.film}/`, el = {};
+      const per = f.per || 1, strips = Math.ceil(f.frames / per);
+      this.layers.forEach((l) => { const e = h("div", "img", P[l.id]); Object.assign(e.style, { left: 0, top: 0, width: f.w + "px", height: f.h + "px", backgroundSize: "100% auto", backgroundRepeat: "no-repeat" }); el[l.id] = e;
+        for (let k = 0; k < strips; k++) new Image().src = `${dir}${l.id}-s${k}.webp`; }); // frames come in strips: one picture holds several
+      let last = -1; return (t) => { const i = Math.max(0, Math.min(f.frames - 1, Math.round(t * f.fps))); if (i === last) return; last = i; const k = Math.floor(i / per), y = -(i % per) * f.h;
+        for (const id in el) { el[id].style.backgroundImage = `url(${dir}${id}-s${k}.webp)`; el[id].style.backgroundPosition = `0 ${y}px`; } }; },
     chart(P) {
       const k = this.box.chart, m = CHM[k], W = m ? m.box.w : this.box.w, H = m ? m.box.h : this.box.h, src = (l) => `img/ch-${k}-${l}.png`;
       if (!m) return () => {};
@@ -638,7 +646,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const rail = $("rail");
   h("h6", null, rail, "The product"); h("button", "ri", rail, "<b>Overview</b>").dataset.id = "overview";
   if ((DATA.moves || []).length) { h("h6", null, rail, "Moves"); DATA.moves.forEach((m) => (h("button", "ri", rail, `<b>${m.name}</b>`).dataset.id = "move-" + m.id)); } /* what North does; every part is one of these */
-  for (const g of ["Parts", "Charts"]) { const ps = DATA.parts.filter((p) => (p.group || "Parts") === g && p.id !== "dashboard"); /* the dashboard is the Overview: it builds itself there */ if (!ps.length) continue; h("h6", null, rail, g); ps.forEach((p) => (h("button", "ri", rail, `<b>${p.name}</b>`).dataset.id = p.id)); }
+  for (const g of ["Parts", "Charts"]) { const ps = DATA.parts.filter((p) => (p.group || "Parts") === g && p.id !== "dashboard" && p.group !== "Films"); /* the dashboard is the Overview: it builds itself there */ if (!ps.length) continue; h("h6", null, rail, g); ps.forEach((p) => (h("button", "ri", rail, `<b>${p.name}</b>`).dataset.id = p.id)); }
   if ((DATA.rules || []).length) { h("h6", null, rail, "Foundations"); h("button", "ri", rail, "<b>Rules</b>").dataset.id = "rules"; } rail.querySelectorAll(".ri").forEach(growHover);
   rail.addEventListener("click", (e) => { const b = e.target.closest(".ri"); if (b) location.hash = b.dataset.id; });
 
@@ -666,12 +674,12 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const PRE = 0.7, HOLD = 1.6;
   let t = -PRE, k = 1, drag = false, total = 1, paused = false;
   function mountPart(id) {
-    const p = PART[id], cm = p.box.chart && CHM[p.box.chart], box = cm ? { ...p.box, w: cm.box.w, h: cm.content.h + 8 } : p.box, at = box.place || { x: 0, y: 0 }; // a chart is as tall as its content
+    const p = PART[id], cm = p.box.chart && CHM[p.box.chart], fm = p.film && FILMS[p.film], box = fm ? { ...p.box, w: fm.w, h: fm.h } : cm ? { ...p.box, w: cm.box.w, h: cm.content.h + 8 } : p.box, at = box.place || { x: 0, y: 0 }; // a chart is as tall as its content
     const spec = h("div", "spec", world), rig = h("div", "rig", spec); spec.style.cssText = `left:${at.x}px;top:${at.y}px;width:${box.w}px;height:${box.h}px`;
     const P = {}; p.layers.forEach((l) => { const pl = h("div", "plane" + (l.edge ? " has-edge" : ""), rig); pl.dataset.l = l.id; P[l.id] = pl; pl._ol = h("div", "ol", pl); pl._mk = h("i", "k", pl); pl._mk.style.top = box.h + "px";
 });
-    const render = (BUILD[id] || BUILD.chart).call(p, P);
-    total = Math.max(...p.tracks.map((x) => x.at + x.dur));
+    const render = (fm ? BUILD.film : BUILD[id] || BUILD.chart).call(p, P);
+    total = Math.max(...p.tracks.map((x) => x.at + x.dur), fm ? (fm.frames - 1) / fm.fps : 0); /* a film runs to its last frame */
     const gap = Math.max(90, box.h * 0.46); // scaled by ISO.gap below
     return { id, p, spec, rig, P, render, gap, box, at, live: !!box.place };
   }
@@ -683,7 +691,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     Object.values(scene.P).forEach((pl, i) => { pl.style.transform = e ? `translateZ(${(i - (n - 1) / 2) * scene.gap * ISO.gap * lift}px)` : "none"; pl.style.setProperty("--e", lift); });
     };
   const coverCam = () => { const r = { x: 0, y: 0, w: 1440, h: 800 }, c = $("cap"), top = c && !c.hidden ? c.offsetTop + c.offsetHeight + 20 : 24, W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - 48) / r.w, (H - top - 24) / r.h, 0.9); return { s, x: (W - r.w * s) / 2, y: top }; };
-  const restCam = () => (cur === "overview" ? coverCam() : fit(restRect()));
+  const restCam = () => (cur === "overview" ? coverCam() : MOVE[cur] ? moveCam() : fit(restRect()));
   const restRect = () => (scene.id === "dashboard" ? { x: 0, y: 0, w: 1440, h: 800 } : { x: scene.at.x - 8, y: scene.at.y - 8, w: scene.box.w + 16, h: scene.box.h + 16 });
   function apartRect() { // where the lifted stack lands, in world units: lift it for a moment and measure
     const was = ex, c0 = { ...cam }; setEx(1); const sr = stage.getBoundingClientRect(); let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
@@ -744,7 +752,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     };
     G.draw(0); if (hotI != null) G.hot(hotI);
     // if the panel changes width, draw it again at its new size
-    if (!box._ro) { box._ro = new ResizeObserver(() => { if (Math.abs(box.getBoundingClientRect().width - W) > 2) buildGraph(p); }); box._ro.observe(box); }
+    if (!box._ro) { box._ro = new ResizeObserver(() => { if (!box.isConnected) return box._ro.disconnect(); /* a graph already replaced must not redraw into its successor */ if (Math.abs(box.getBoundingClientRect().width - W) > 2) buildGraph(p); }); box._ro.observe(box); }
   }
   // copy: one move, on the title's line, and the same icon on the code itself
   const ICO = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><rect x="4.5" y="4.5" width="7.5" height="7.5" rx="1.5"/><path d="M9.5 4.5V3a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h1.5"/></svg>`;
@@ -757,20 +765,20 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const p = PART[cur] || (cur === "overview" && AUD !== "agents" ? PART.dashboard : null), rl = RULE[cur], cap = $("cap");
     $("app").classList.toggle("wide", !!rl && AUD !== "agents");
     cap.style.top = cur === "overview" ? "24px" : ""; cap.hidden = !p || AUD === "agents"; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule + (cur === "overview" ? " When it lands, point at any part to open it." : ""); placeCap(); }
-    const mv = MOVE[cur]; if (mv) { cap.hidden = false; cap.querySelector("h1").textContent = mv.name; cap.querySelector("p").textContent = mv.says;
+    const mv = MOVE[cur]; if (mv) { const sp = scene && scene.p; cap.hidden = false; cap.querySelector("h1").textContent = mv.name; cap.querySelector("p").textContent = mv.says;
       const NAME = { "open.expand": "Grows open", "open.contentDelay": "Details wait", "open.content": "Details settle in", "open.stagger": "Rows, one after another", "open.draw": "The chart draws", "open.collapse": "Folds back" };
       const EZ = (e) => !e ? "" : e.join() === "0.32,0.72,0,1" ? "glide" : e.join() === "0.22,1,0.36,1" ? "settle" : e.join() === "0,0,1,1" ? "linear" : `curve ${e.join(", ")}`;
       const rules = mv.rules.map((k) => RL.find((x) => x.key === k)).filter(Boolean), parts = mv.parts.map((k) => PART[k]).filter(Boolean);
       side.innerHTML = AUD === "agents"
         ? `<div class="hrow"><h2>${esc(mv.name)}</h2>${CC}</div><p class="rule">${esc(mv.says)}</p><h5>parts.json · moves</h5><pre class="spec-out">${jsonView({ move: mv.id, says: mv.says, examples: mv.examples.map((x) => x.name), timings: mv.timings.map((t) => ({ token: t.key, s: t.duration ?? t.value, ease: t.ease })), rules: mv.rules, parts: mv.parts, source: "source/src/motion-spec.js" })}</pre>`
-        : `<h5>Timing</h5><ol class="tm">${mv.timings.map((t) => `<li><span>${NAME[t.key] || esc(t.label)}</span><em>${t.duration ?? t.value}s${t.ease ? " · " + EZ(t.ease) : ""}</em></li>`).join("")}</ol>
+        : `${sp ? `<h5>${esc(sp.name)}</h5>` + clock(sp).replace("<h5>How it moves</h5>", "") : ""}
            <h5>Rules it keeps</h5><ol class="tm lk">${rules.map((x) => `<li data-r="${x.key}"><span>${esc(x.title)}</span></li>`).join("")}</ol>
            <h5>Parts that open this way</h5><ol class="tm lk">${parts.map((x) => `<li data-p="${x.id}"><span>${esc(x.name)}</span></li>`).join("")}</ol>`;
       side.querySelectorAll("[data-r], [data-p]").forEach(growHover);
       side.querySelectorAll("[data-r]").forEach((e) => (e.onclick = () => { rSel = e.dataset.r; rNo = false; location.hash = "rules"; }));
       side.querySelectorAll("[data-p]").forEach((e) => (e.onclick = () => (location.hash = e.dataset.p)));
       const cpm = $("cp"); if (cpm) cpm.onclick = async () => { try { await navigator.clipboard.writeText(JSON.stringify({ move: mv.id, says: mv.says, timings: mv.timings, rules: mv.rules, parts: mv.parts }, null, 2)); copied(); } catch { copied("Select and copy"); } };
-      codeCopy(); G = null; return; }
+      codeCopy(); if (sp && AUD !== "agents") buildGraph(sp); else G = null; return; }
     if (rl) { const r = RL.find((x) => x.key === rSel) || {}; side.innerHTML = AUD === "agents"
         ? `<div class="hrow"><h5 class="src">From DESIGN-RULES.md · ${esc(r.section || "")}</h5>${CC}</div><pre class="spec-out">${jsonView({ rule: r.title, section: r.section, says: r.text, source: "DESIGN-RULES.md" })}</pre>`
         : `<h2>Rules</h2><p class="rule">From DESIGN-RULES.md, where every call is written down. Each part also lists the rules it keeps.</p>`;
@@ -806,63 +814,28 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
     else if (id === "overview") { spots.textContent = ""; scene = mountPart("dashboard"); scene.once = true; ctl.hidden = false; ifr.style.opacity = 0; setCam(coverCam()); t = -PRE; }
     else if (MOVE[id]) moveView(id);
-    else if (PART[id] && LIVE[id]) liveOnly(id);
     else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false;
       if (scene.live && id !== "dashboard") { ifr.style.opacity = 1; scene.spec.style.visibility = "hidden"; glideCam(fit(restRect()));
         setTimeout(() => { if (!scene || scene.id !== id) return; if (id === "metric-tile") hideGrid(true); scene.spec.style.visibility = ""; t = -0.5; ifr.style.transition = "opacity .5s"; ifr.style.opacity = 0; }, 720); }
       else { ifr.style.opacity = 0; setCam(fit(restRect())); t = -PRE; } }
     drawSide(); if (id === "overview") { setCam(coverCam()); placeCap(); } /* the page sits right under its caption */
   }
-  // ---------- a part shown as the product itself: the real prototype, opened where the part lives, and the part played on it in a loop
-  // (Topics: the chat's edge pushes out on hover). No layers to take apart: what you see is North running
-  let LV = null;
-  const LIVE = {
-    topics: { src: "comp.html#Topics", open: () => {}, el: ".ch-index", /* the component itself, from the design system's bundle: no page around it */
-      frame: (r) => ({ x: r.x - 8, y: r.y - 8, w: 420, h: r.height + 16 }),
-      on: (e, d, yes) => e.dispatchEvent(new PointerEvent(yes ? "pointerover" : "pointerout", { bubbles: true, pointerType: "mouse", relatedTarget: yes ? null : d.body })), every: 1.8 } };
-  function stopLive() { if (!LV) return; clearInterval(LV.iv); LV = null; ifr.style.clipPath = ""; ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = false)); ifr.onload = null; ifr.style.opacity = 0; ifr.src = "north.html#dashboard"; }
-  function liveOnly(id) { const L = LIVE[id], me = (LV = { iv: 0 }); spots.textContent = ""; ctl.hidden = false; ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = true));
-    ifr.style.opacity = 0; $("wait").style.opacity = 1; ifr.onload = () => setTimeout(() => { if (LV !== me) return; const d = ifr.contentDocument; L.open(d);
-      setTimeout(() => { if (LV !== me) return; const e = d.querySelector(L.el); if (!e) return; const F = L.frame(e.getBoundingClientRect()); glideCam(fit(F, 64, 1));
-        ifr.style.transition = "opacity .5s"; ifr.style.opacity = 1; $("wait").style.opacity = 0; placeCapAt(F);
-        let up = false; const tick = () => { if (paused) return; up = !up; L.on(e, d, up); }; setTimeout(tick, 500); me.iv = setInterval(tick, L.every * 1000); }, L.src ? 300 : 2400); }, L.src ? 500 : 4500); /* a component alone is ready at once */
-    ifr.src = L.src ? L.src.replace("#", "?" + Date.now() + "#") : "north.html?live=" + Date.now(); }
   const placeCapAt = (r, f0) => { const c = $("cap"), f = f0 || fit(r, 64, 1); c.style.left = Math.max(24, f.x + r.x * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, r.w * f.s)) + "px"; };
-  // ---------- a move: North itself, doing it. The real prototype runs each example of the move in turn (a tile, a meeting, a deck, the
-  // accounts behind a row), from its own page: open, hold, Esc. The toggle under it picks one; pause holds where it is
+  function stopLive() {} // nothing on this page runs the live app any more: every part is layers or a film
+
+  // ---------- a move: what North does, shown by its examples, each a film of the real product (see capture-films.js) played as a part:
+  // the same bar to play and scrub, the same timing graph, Take it apart. The toggle under the caption picks one; nothing changes by itself
   let MV = null;
-  const W8 = (ms, me) => new Promise((ok) => { const t0 = now(); const tick = () => { if (MV !== me) return ok(false); if (paused || me.hold) { setTimeout(tick, 120); return; } if ((now() - t0) * 1000 >= ms) return ok(true); setTimeout(tick, 60); }; tick(); });
-  const ACT = { // each example's open, driven through the product's own handlers
-    press: (w, el) => { if (!el) return; const r = el.getBoundingClientRect(), o = { bubbles: true, cancelable: true, clientX: r.x + Math.min(30, r.width / 2), clientY: r.y + Math.min(18, r.height / 2), pointerType: "mouse", button: 0 };
-      el.dispatchEvent(new w.PointerEvent("pointerdown", o)); el.dispatchEvent(new w.MouseEvent("mousedown", o)); el.dispatchEvent(new w.PointerEvent("pointerup", o)); el.dispatchEvent(new w.MouseEvent("mouseup", o)); el.dispatchEvent(new w.MouseEvent("click", o)); },
-    text: (d, t, f) => [...d.querySelectorAll("body *")].filter((e) => e.children.length === 0 && e.textContent.trim() === t && e.getBoundingClientRect().width > 0 && (!f || f(e)))[0],
-    tile: (w, d) => ACT.press(w, d.querySelector('.mtile[data-id="felix"]')),
-    meeting: (w, d) => ACT.press(w, ACT.text(d, "Marketing weekly", (e) => e.getBoundingClientRect().y > 450)),
-    deck: (w, d) => { const e = [...d.querySelectorAll("body *")].find((x) => x.children.length === 0 && x.textContent.trim().startsWith("Fello demo deck")); ACT.press(w, e && (e.closest("button, a, [role=button]") || e)); },
-    accounts: async (w, d, me) => { ACT.tile(w, d); if (!(await W8(1700, me))) return; let e = ACT.text(d, "Removed teams"); while (e && e.getBoundingClientRect().width < 380) e = e.parentElement; ACT.press(w, e); },
-    esc: (w, d) => { d.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", bubbles: true })); w.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape" })); } };
-  // only the thing doing the move shows: the rest of North goes invisible around it (its ground too), so the open reads on its own
-  const LIFT = { tile: ".top.is-lead:not(.is-goals)", accounts: ".top.is-lead:not(.is-goals)", meeting: "section.mg-calc", deck: "main.main" };
-  const lift = (d, sel) => { if (!d || !d.head) return; let st = d.getElementById("tk-lift"); if (!st) { st = d.createElement("style"); st.id = "tk-lift"; d.head.append(st); }
-    st.textContent = sel ? `html,body{background:transparent!important}body *{visibility:hidden!important}${sel},${sel} *{visibility:visible!important}clipPath,clipPath *{visibility:visible!important}` : ""; };
-  const frameOn = (r) => { const x = $("exs"), top = x ? x.offsetTop + x.offsetHeight + 24 : 120, W = stage.clientWidth, s = Math.min((W - 96) / 1066, 1); /* one scale for every example: the dashboard's content width fills the stage, so a meeting and a tile read at the same size */ return { s, x: (W - r.width * s) / 2 - r.left * s, y: top - r.top * s }; };
-  function stopMove() { if (!MV) return; const w = ifr.contentWindow, d = doc(); MV = null; $("exs") && $("exs").remove(); ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = false)); $("cap").style.left = ""; try { lift(d, null); ACT.esc(w, d); ACT.esc(w, d); w.location.hash = "#dashboard"; } catch {} }
-  // take it apart, from a move: the example's own part (its captured layers) takes the live product's place, and comes back together into it
-  function moveApart(on) { const me = MV; if (!me) return; const x = (MOVE[cur].examples || [])[me.i]; if (!x || !x.part) return;
-    if (on) { me.hold = true; const w = ifr.contentWindow, d = doc(); ACT.esc(w, d); ACT.esc(w, d); ifr.style.opacity = 0; scene = mountPart(x.part); ["scrub", "tnow"].forEach((k) => ($(k).hidden = false)); setCam(fit(restRect())); t = 0; setTimeout(() => toggleApart(true), 60); }
-    else { toggleApart(false); setTimeout(() => { if (MV !== me) return; unmount(); ["scrub", "tnow"].forEach((k) => ($(k).hidden = true)); ifr.style.opacity = 1; me.hold = false; me.jump = me.i; }, 1300); } }
-  function moveView(id) { const M = MOVE[id], me = (MV = { i: 0 }); spots.textContent = ""; ctl.hidden = false; ["apart", "scrub", "tnow"].forEach((x) => ($(x).hidden = true));
+  const moveCam = () => { const x = $("exs"), top = x ? x.offsetTop + x.offsetHeight + 28 : 140, W = stage.clientWidth, H = stage.clientHeight, b = scene ? scene.box : { w: 1070, h: 600 }, s = Math.min((W - 96) / 1070, (H - top - 24) / 660, 1); return { s, x: (W - b.w * s) / 2, y: top }; }; // one scale for every example
+  function stopMove() { if (!MV) return; MV = null; $("exs") && $("exs").remove(); $("cap").style.left = ""; $("cap").style.width = ""; }
+  function moveShow(i) { const M = MOVE[cur]; if (!M || !MV) return; MV.i = i; const x = M.examples[i]; unmount(); setEx(0); exTo = null; k = 1; stage.classList.remove("can-zoom"); $("apart").textContent = "Take it apart";
+    scene = mountPart(x.part); t = -PRE; MV.mark(i); setCam(moveCam()); drawSide(); }
+  function moveView(id) { const M = MOVE[id]; MV = { i: 0 }; spots.textContent = ""; ctl.hidden = false; ifr.style.opacity = 0;
     const c = $("cap"); c.style.left = "32px"; c.style.width = "620px";
     const exs = h("div", "rl-sw exs", stage); exs.id = "exs"; exs.innerHTML = `<i class="pill"></i>` + M.examples.map((x, i) => `<button data-i="${i}">${esc(x.name)}</button>`).join("");
-    const pill = exs.querySelector(".pill"), mark = (i, inst) => { exs.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === i)); const b = exs.querySelector(`[data-i="${i}"]`); if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
-    exs.querySelectorAll("button").forEach((b) => (b.onclick = () => { if (scene) moveApart(false); me.jump = +b.dataset.i; }));
-    ifr.style.clipPath = ""; ifr.style.transition = "opacity .4s"; ifr.style.opacity = 0;
-    (async () => { await W8(60, me); exs.style.top = c.offsetTop + c.offsetHeight + 16 + "px"; mark(0, true);
-      while (MV === me) { if (me.jump != null) { me.i = me.jump; me.jump = null; } const x = M.examples[me.i], w = ifr.contentWindow, d = doc(); if (!loaded || !d) { if (!(await W8(400, me))) return; continue; }
-        mark(me.i); $("apart").hidden = !x.part; ifr.style.opacity = 0; ACT.esc(w, d); ACT.esc(w, d); lift(d, null); w.location.hash = "#" + x.at; if (!(await W8(1100, me))) return;
-        const el = doc().querySelector(LIFT[x.id]); if (el && x.id === "meeting") { el.scrollIntoView({ block: "start" }); if (!(await W8(200, me))) return; } /* bring it to the top of North's screen so it opens in view, not cut off below */ lift(doc(), LIFT[x.id]); if (el) setCam(frameOn(el.getBoundingClientRect())); ifr.style.opacity = 1; if (!(await W8(450, me))) return;
-        await ACT[x.id](w, doc(), me); for (let k = 0; k < 36 && me.jump == null; k++) if (!(await W8(100, me))) return; // hold it open 3.6s
-        ACT.esc(w, doc()); ACT.esc(w, doc()); if (me.jump == null) { if (!(await W8(1000, me))) return; me.i = (me.i + 1) % M.examples.length; } } })(); }
+    const pill = exs.querySelector(".pill"); MV.mark = (i, inst) => { exs.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === i)); const b = exs.querySelector(`[data-i="${i}"]`); if (!b.offsetWidth) return; if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
+    exs.querySelectorAll("button").forEach((b) => (b.onclick = () => moveShow(+b.dataset.i)));
+    moveShow(0); requestAnimationFrame(() => { if (!MV) return; exs.style.top = c.offsetTop + c.offsetHeight + 16 + "px"; MV.mark(MV.i, true); setCam(moveCam()); }); }
   addEventListener("hashchange", () => go(location.hash.slice(1)));
 
   // ---------- Rules: a list down the side the way North lists meetings (groups in small caps, rows that select in place), and
@@ -920,7 +893,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     v.querySelectorAll("[data-no]").forEach((b) => (b.onclick = () => { rNo = b.dataset.no === "1"; fig.classList.toggle("is-no", rNo); v.querySelectorAll("[data-no]").forEach((x) => x.classList.toggle("is-on", x === b)); place(b); }));
     const tx = v.querySelector(".rl-in"); tx.style.opacity = 0; requestAnimationFrame(() => { tx.style.opacity = 1; }); };
 
-  $("apart").onclick = () => { if (MV) return moveApart(!scene || !(exTo ? exTo.to : ex)); toggleApart(!(exTo ? exTo.to : ex)); };
+  $("apart").onclick = () => toggleApart(!(exTo ? exTo.to : ex));
   const dial = h("div", "dial", stage); dial.hidden = true;
   const DIALS = [["x", "Height", 30, 80, 1, "°"], ["z", "Turn", -60, 0, 1, "°"], ["gap", "Spacing", 0.4, 2, 0.05, "×"]];
   dial.innerHTML = DIALS.map(([k, l, a0, a1, st, u]) => `<label>${l}<input type="range" min="${a0}" max="${a1}" step="${st}" data-k="${k}"><span data-v="${k}"></span></label>`).join("") + `<div class="dl"><button class="lk" id="isoCp">Copy values</button><button class="lk" id="isoRs">Reset</button></div>`;

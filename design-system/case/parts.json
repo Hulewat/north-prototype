@@ -431,27 +431,21 @@
           "name": "PushShape"
         }
       ],
-      "note": "These timings still live in chat.jsx, not in motion-spec.js.",
+      "note": "Pictured from the real TopicsRail, rendered alone from the design system's bundle and recorded frame by frame. These timings still live in chat.jsx, not in motion-spec.js.",
       "box": {
         "w": 560,
         "h": 320
       },
       "layers": [
         {
-          "id": "chat",
-          "name": "The chat",
-          "is": "the open thread"
-        },
-        {
           "id": "edge",
           "name": "The edge",
-          "is": "ticks and PushShape",
-          "enters": true
+          "is": "the divider and its ticks"
         },
         {
           "id": "rows",
-          "name": "Rows",
-          "is": "title and topics",
+          "name": "The topics",
+          "is": "the panel, its title and rows",
           "enters": true
         }
       ],
@@ -493,7 +487,8 @@
         "Rows start at their tick's height and spread out from the middle.",
         "The panel is part of the edge; it never slides in as a separate card."
       ],
-      "group": "Parts"
+      "group": "Parts",
+      "film": "topics"
     },
     {
       "id": "chart-bars",
@@ -959,34 +954,218 @@
         "Bars fill from the left on data.elementEase, staggered by data.stagger.",
         "The ticks land after the bars, so the bar is read first and the target second."
       ]
+    },
+    {
+      "id": "film-tile",
+      "name": "A tile",
+      "group": "Films",
+      "film": "tile",
+      "rule": "The tile grows over its own grid from where it sits; its neighbours step back and everything inside lands as it does.",
+      "used": "Dashboard, Company Health, team pages",
+      "trigger": "Click a tile.",
+      "close": "Folds back on open.collapse: 0.4s, same curve.",
+      "code": [
+        {
+          "file": "source/src/App.jsx",
+          "line": 927,
+          "name": "MetricTile open"
+        }
+      ],
+      "box": {
+        "w": 1070,
+        "h": 603
+      },
+      "layers": [
+        {
+          "id": "around",
+          "name": "Its neighbours"
+        },
+        {
+          "id": "thing",
+          "name": "The tile",
+          "enters": true
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "around",
+          "name": "Its neighbours step back",
+          "prop": "opacity 1 → 0",
+          "at": 0,
+          "dur": 0.2,
+          "ease": "glide",
+          "literal": "App.jsx, the grid's neighbours"
+        },
+        {
+          "layer": "thing",
+          "name": "The tile grows",
+          "prop": "its slot → the grid",
+          "token": "open.expand",
+          "at": 0,
+          "dur": 0.55,
+          "ease": [
+            0.32,
+            0.72,
+            0,
+            1
+          ]
+        },
+        {
+          "layer": "thing",
+          "name": "Details settle in",
+          "prop": "y, opacity",
+          "token": "open.content",
+          "at": 0.08,
+          "dur": 0.3,
+          "ease": [
+            0.22,
+            1,
+            0.36,
+            1
+          ]
+        },
+        {
+          "layer": "thing",
+          "name": "The chart draws",
+          "prop": "bars rise",
+          "token": "open.draw",
+          "at": 0.08,
+          "dur": 1.3,
+          "ease": [
+            0,
+            0,
+            1,
+            1
+          ]
+        }
+      ],
+      "invariants": [
+        "It grows from its own slot, never slides in.",
+        "The neighbours step back at the same moment."
+      ]
+    },
+    {
+      "id": "film-meeting",
+      "name": "A meeting",
+      "group": "Films",
+      "film": "meeting",
+      "rule": "The meeting grows out of its block on the calendar into the card, its name travelling into the title.",
+      "used": "Your Day, Meetings",
+      "trigger": "Click a meeting on the calendar.",
+      "close": "Folds back into its block on meetings.close: 0.32s.",
+      "code": [
+        {
+          "file": "source/src/meetings.jsx",
+          "line": 756,
+          "name": "T.open / T.close"
+        }
+      ],
+      "box": {
+        "w": 776,
+        "h": 660
+      },
+      "layers": [
+        {
+          "id": "around",
+          "name": "The calendar"
+        },
+        {
+          "id": "thing",
+          "name": "The meeting",
+          "enters": true
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "thing",
+          "name": "The meeting grows out of its block",
+          "prop": "its block → the card",
+          "token": "meetings.open",
+          "at": 0,
+          "dur": 0.5,
+          "ease": [
+            0.32,
+            0.72,
+            0,
+            1
+          ]
+        }
+      ],
+      "invariants": [
+        "It grows from the block you clicked.",
+        "Only the way back is pinned while it's open."
+      ]
+    },
+    {
+      "id": "film-accounts",
+      "name": "The accounts behind a row",
+      "group": "Films",
+      "film": "accounts",
+      "rule": "A row's accounts open over the side panel, biggest first, headed in words, with Back top left.",
+      "used": "Every open tile's side panel",
+      "trigger": "Click a row with a chevron.",
+      "close": "Back, or Esc, slides them away in 0.16s.",
+      "code": [
+        {
+          "file": "source/src/App.jsx",
+          "line": 847,
+          "name": "Drill"
+        }
+      ],
+      "box": {
+        "w": 1070,
+        "h": 603
+      },
+      "layers": [
+        {
+          "id": "around",
+          "name": "The open tile"
+        },
+        {
+          "id": "thing",
+          "name": "The accounts",
+          "enters": true
+        }
+      ],
+      "tracks": [
+        {
+          "layer": "thing",
+          "name": "The accounts slide in over the panel",
+          "prop": "x 24 → 0, opacity",
+          "at": 0,
+          "spring": [
+            0.32,
+            0.08
+          ],
+          "literal": "App.jsx Drill (spring 0.32, bounce 0.08)"
+        }
+      ],
+      "invariants": [
+        "They open over the side panel, never as a new page.",
+        "Esc goes back before it closes the chart."
+      ]
     }
   ],
   "moves": [
     {
       "id": "open",
       "name": "Open",
-      "says": "A thing grows out of where it sits. A tile, a meeting, a deck and the accounts behind a row all open the same way: from the spot you clicked, over the room around it, with the way back top left. Esc folds it back into its place.",
+      "says": "A thing grows out of where it sits: from the spot you clicked, over the room around it, with the way back top left. Esc folds it back into its place.",
       "examples": [
         {
           "id": "tile",
           "name": "A tile",
-          "at": "dashboard",
-          "part": "metric-tile"
+          "part": "film-tile"
         },
         {
           "id": "meeting",
           "name": "A meeting",
-          "at": "your-day"
-        },
-        {
-          "id": "deck",
-          "name": "A deck",
-          "at": "dept-sales"
+          "part": "film-meeting"
         },
         {
           "id": "accounts",
           "name": "The accounts behind a row",
-          "at": "dashboard"
+          "part": "film-accounts"
         }
       ],
       "tokens": [
