@@ -493,7 +493,7 @@
     {
       "id": "chart-bars",
       "group": "Charts",
-      "name": "Bars",
+      "name": "Bars, drawing in",
       "move": "Rise",
       "rule": "The months rise left to right, each a beat after the last, all on one curve. The target line starts once the bars are mostly up, and its dot and label land last.",
       "used": "Monthly charts in an open tile: Felix ARR, Total ARR, Net new ARR",
@@ -614,7 +614,7 @@
     {
       "id": "chart-line",
       "group": "Charts",
-      "name": "Line",
+      "name": "Line, drawing in",
       "move": "Sweep",
       "rule": "The line sweeps in from the left on one curve, its stripes with it, and each dot appears as the sweep reaches it. Then the target draws across, like the bars.",
       "used": "Rates in an open tile: NRR, GRR",
@@ -730,7 +730,7 @@
     {
       "id": "chart-pace",
       "group": "Charts",
-      "name": "Pace",
+      "name": "Pace, drawing in",
       "move": "Sweep, against pace",
       "rule": "Switching to Pace swaps the view in, then the straight pace line runs to the month's target while the actual line sweeps in under it, so you see where you are against where you should be.",
       "used": "The Pace view of Felix ARR, Total ARR and Net new ARR",
@@ -864,7 +864,7 @@
     {
       "id": "chart-segments",
       "group": "Charts",
-      "name": "Segments",
+      "name": "Segments, filling in",
       "move": "Fill",
       "rule": "Switching to By segment swaps the view in, then each segment's bar fills from the left, one after the other, and the target ticks land on them last.",
       "used": "The By segment view of NRR, Total ARR and Net new ARR",

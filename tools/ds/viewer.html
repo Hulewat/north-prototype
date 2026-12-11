@@ -237,7 +237,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   const DOCS = [
     { id: "cover", name: "Cover", group: "", doc: "cover", sub: "The North mark and its crew" },
     { id: "readme", name: "Read me", group: "", doc: "readme", sub: "How North looks, writes and moves" },
-    { id: "colour", name: "Colour", group: "Foundations", doc: "colour", sub: "Every colour token and the job it does" },
+    { id: "colour", name: "Color", group: "Foundations", doc: "colour", sub: "Every color token and the job it does" },
     { id: "type", name: "Type", group: "Foundations", doc: "type", sub: "The type scale, set in Instrument Sans" },
     { id: "space", name: "Spacing and radius", group: "Foundations", doc: "space", sub: "The spacing steps, page padding and corner radii" },
     { id: "motion", name: "Motion", group: "Foundations", doc: "motion", sub: "How things arrive, open, answer the pointer and leave" },
@@ -853,7 +853,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
     readme: () => { const d = el("div", "doc"); d.append(md(DS.readme || "")); return d; },
     content: () => { const d = el("div", "doc"); d.append(md(DS.content || "")); return d; },
     colour: () => {
-      const f = head("Colour", "Click a colour to copy its value. What each one is for is under it.");
+      const f = head("Color", "Click a color to copy its value. What each one is for is under it.");
       const g = el("div", "sw");
       for (const t of (T.color && T.color.tokens) || []) {
         const v = val(t.value); const b = el("button", "swc"); const i = el("i"); i.style.background = v;

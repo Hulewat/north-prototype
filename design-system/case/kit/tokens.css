@@ -1,0 +1,197 @@
+/* North — generated from tokens.json */
+:root, [data-theme="light"] {
+  --navy: #093555; /* Text, titles and numbers on paper and well (12.3:1 on paper), the primary button's fill, and the main data colour. */
+  --navy-fill: #1f5a8c; /* A chart with one measure: its bars and line (one series, no categories). Categories use chart-1 to chart-5 instead. */
+  --navy-hover: #0f4a73; /* Every navy button’s hover fill. */
+  --chart-1: #123e63; /* Categories in a chart, step 1 (deepest). Categories take the steps in order; everything else takes the next. Never text. */
+  --chart-2: #2f6a99; /* Categories in a chart, step 2. Never text. */
+  --chart-3: #6f9cc4; /* Categories in a chart, step 3. Never text. */
+  --chart-4: #abc8e0; /* Categories in a chart, step 4. Never text. */
+  --chart-5: #d3dfea; /* Categories in a chart, step 5. Never text. */
+  --mtd: #7395b3; /* The live month (month to date) in a chart: always a lighter version of its series, so never a separate category. Never text (3.1:1). */
+  --ink: #545454; /* Secondary text on paper (7.4:1) and well (6.0:1): context next to a navy title. */
+  --mute: #7f7f7f; /* Quiet text: dates and context (grey-6, 3.9:1). Never text you need to act on. */
+  --axis: #7f7f7f; /* Chart axis labels, 11px 500 (grey-6). */
+  --line: #e8e8e8; /* Hairlines and gridlines, at 0.5px. */
+  --edge: #d3d3d3; /* Tooltip and menu edges, at 0.5px. */
+  --rule: #d3d3d3; /* Dividers between sections. */
+  --baseline: #d3d3d3; /* A chart's baseline, 1px. */
+  --grey-0: #ffffff; /* The ramp’s white. Paper (#fefbf9) is the page; white is only for marks on dark fills. */
+  --grey-1: #f9f9f9; /* The lightest fill: near-paper surfaces. */
+  --grey-2: #ededed; /* Selection, trays, bubbles. */
+  --grey-3: #e8e8e8; /* Hairlines, dividers, card frames. */
+  --grey-4: #d3d3d3; /* Edges, baselines, the rest of a whole in charts. */
+  --grey-5: #a9a9a9; /* Disabled marks and hover edges. Never text (2.3:1). */
+  --grey-6: #7f7f7f; /* Quiet text you glance at: dates, context, axis labels (3.9:1). Never text you need to act on. */
+  --grey-7: #545454; /* Secondary text (7.4:1). */
+  --grey-8: #292929; /* The darkest grey: rare strong text off navy. */
+  --paper: #fefbf9; /* The page and every surface on it. Warm, never pure white. */
+  --well: #e8e8e8; /* A card's frame: the tray a paper surface sits in (1px inset). One step off paper. */
+  --sel: #ededed; /* Selected-row fill, radius 6. Never a stroke. */
+  --tray: #ededed; /* A sunk tray (with the sink shadow). */
+  --tray-line: #d3d3d3; /* A tray's edge. */
+  --hover: rgba(9,53,85,0.05); /* The hover fill that grows from the cursor, radius 6. */
+  --sec: rgba(9,53,85,0.1); /* A secondary control's fill (segmented toggles). */
+  --ring: rgba(9,53,85,0.22); /* An outlined button's 1px inset ring. */
+  --bubble: #ededed; /* A person's own words in the chat. */
+  --page-top: #ebf0f5; /* The top of the page gradient (to paper at 640px). */
+  --coral: #ff725c; /* Pace and target only: the line, the dot and the label. Never a category. Never text below 24px except those labels (2.6:1). */
+  --alert: #9b1b5a; /* Behind, late, at risk: a berry red, the only red (7.6:1 on paper). */
+  --teal: #0b7d6b; /* Positive: ahead, hit, up. An aqua green, clearly apart from the navy blues. 4.9:1 on paper, so words can use it too. */
+  --teal-ink: #076a6c; /* Retired for agent actions (they are purple now). Only older progress strips still use it; never for new work. */
+  --purple: #6d4fc2; /* Agents by default: their marks and the actions that hand work to one (Let Riley). Also a chart's second line and the daily trend. A page can give it its own meaning (Company Health's 70–84%, a team's healthy renewals) if it means one thing on that page. */
+  --purple-text: #744ccb; /* Purple words. */
+  --up: #0b7d6b; /* Month over month up, inside tooltips. Same as teal. */
+  --down: #9b1b5a; /* Month over month down, inside tooltips only. The same berry as alert. */
+  --shadow-ring: inset 0 0 0 1px rgba(9,53,85,0.22); /* An outlined button's edge. */
+  --shadow-check: inset 0 0 0 1px rgba(9,53,85,0.3); /* An empty checkbox. */
+  --shadow-tip: 0 16px 32px -20px rgba(9,53,85,0.45); /* Chart tooltips only: lifts them off the plot. */
+  --shadow-sink: inset 0 1px 2px rgba(0,0,0,0.06), inset 0 4px 4px rgba(0,0,0,0.05), inset 0 10px 6px rgba(0,0,0,0.03), inset 0 18px 7px rgba(0,0,0,0.01); /* A sunk tray (paired with tray). */
+}
+:root {
+  --space-1: 2px; /* Hairline gaps: ticks in a tick row. */
+  --space-2: 4px; /* Inside a control. */
+  --space-3: 6px; /* Icon to label. */
+  --space-4: 8px; /* Between related items; a row's side bleed. */
+  --space-5: 12px; /* Between a face and its row text; North's mark to its read. */
+  --space-6: 16px; /* Between rows of a stack; padding in a panel. */
+  --space-7: 24px; /* Between blocks inside a section. */
+  --space-8: 44px; /* Between a page's sections. */
+  --page-wide: 50px; /* Content padding at the widest window. */
+  --page-mid: 43px; /* Content padding, mid width. */
+  --page-narrow: 40px; /* Content padding, narrow. */
+  --page-tight: 33px; /* Content padding, narrowest desktop. */
+  --radius-check: 4px; /* The task checkbox. */
+  --radius-row: 6px; /* Rows, buttons, menu items, the hover and selection fills. */
+  --radius-card: 8px; /* Cards, tooltips, menus. */
+  --radius-frame: 16px; /* The main page frame. */
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --text-greeting: 600 40px/33px var(--font-sans); /* Home's greeting only. */
+  --text-page-title: 500 28px/34px var(--font-sans); /* A page's name: Dashboard, a team, a deal. */
+  --text-detail-title: 500 24px/32px var(--font-sans); /* Something opened inside a page (a meeting). */
+  --text-card-title: 500 20px/26px var(--font-sans); /* A card's or feature's title: bigger than a section, smaller than a page. */
+  --text-section: 500 16px/22px var(--font-sans); /* A section's heading, its count in the same style. */
+  --text-north-read: 500 16px/24px var(--font-sans); /* North's read under a page title, in navy, after the mark. */
+  --text-answer: 400 15px/22px var(--font-sans); /* North's words in the chat, and a card's one CTA. */
+  --text-row-title: 500 14px/20px var(--font-sans); /* A list row's title, navy. */
+  --text-row-context: 400 13px/20px var(--font-sans); /* Context beside or under a row title, mute or ink. */
+  --text-button: 500 13px/18px var(--font-sans); /* Buttons and text moves. */
+  --text-dense: 400 12px/16px var(--font-sans); /* Dense tables and small labels (the ARR table, scores in the sidebar). */
+  --text-metric: 500 44px/48px var(--font-sans); /* A key metric tile's value. */
+  --text-stat: 500 28px/34px var(--font-sans); /* A page's row of numbers (a deal's worth, odds, sign-by). */
+  --text-tip-title: 600 16px/20px var(--font-sans); /* A tooltip's value. */
+  --text-axis: 500 11px/14px var(--font-sans); /* Chart axes and tick labels, axis colour. */
+  --text-group-label: 500 11px/16px var(--font-sans); /* A quiet group label in the sidebar, uppercase. */
+}
+.greeting {
+  font-family: var(--font-sans);
+  font-size: 40px;
+  line-height: 33px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.page-title {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.detail-title {
+  font-family: var(--font-sans);
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.card-title {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.section {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.north-read {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.answer {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.row-title {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.row-context {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.button {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.dense {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.metric {
+  font-family: var(--font-sans);
+  font-size: 44px;
+  line-height: 48px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.stat {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.tip-title {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.axis {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.group-label {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+}

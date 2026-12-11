@@ -1,0 +1,12 @@
+<!-- @dsCard group="Charts" height=600 width=820 subtitle="The product's own chart, with stand-in data · hover it" -->
+<!doctype html>
+<html>
+<head><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap"><link rel="stylesheet" href="../../tokens.css"><link rel="stylesheet" href="../bundle.css"><script src="../bundle.js"></script><style>.ds-clip{max-height:none!important}.ds-clip::after{display:none!important}.ds-more-b{display:none!important}.dsx-more{display:none!important}</style><script>addEventListener('load',()=>setTimeout(()=>document.querySelectorAll('.dsx-more').forEach(b=>/^Show \d/.test(b.textContent)&&b.click()),150))</script><style>html body:has(.ds-blk){background:#f1f1f0!important}body .ds-blk>:not(.ds-cap):not(:has(.surface)){background:var(--paper)!important;border-radius:12px!important;padding:22px 26px!important;box-sizing:content-box;width:fit-content!important;min-width:calc(100% - 52px)}body .ds-blk>.ds-cap{margin-bottom:12px}body .ds-blk.is-phone>:not(.ds-cap){width:fit-content!important;padding:20px!important}</style><script>addEventListener('load',()=>setTimeout(()=>document.querySelectorAll('.ch-act').forEach(b=>{const l=b.querySelector('.ch-act-l');if(!l||l.offsetWidth>1)return;const e='cubic-bezier(.32,.72,0,1)';l.style.transition=`width .34s ${e},margin-left .34s ${e},opacity .2s`;const w=l.scrollWidth,set=(on)=>{l.style.width=on?w+'px':'0px';l.style.marginLeft=on?'6px':'0px';l.style.opacity=on?'1':'0'};set(false);b.addEventListener('pointerenter',()=>set(true));b.addEventListener('pointerleave',()=>set(false))}),250))</script><meta charset="utf-8"><style>
+html,body{height:auto!important;min-height:0!important;overflow:visible!important;background:var(--paper)!important;background-image:none!important}
+body::before,body::after{display:none!important}
+body{margin:0;padding:28px 30px 36px}
+</style></head>
+<body><div id="chart"></div>
+<script>window.North.preview(document.getElementById("chart"), "Range");</script>
+</body>
+</html>
