@@ -381,6 +381,11 @@ pre.spec-out .s { color: var(--teal); }
 .sk canvas.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity .35s cubic-bezier(.32,.72,0,1); }
 .sk.has-gl:not(.is-open) iframe { opacity: 0 !important; }
 .sk.has-gl.is-open canvas.gl { opacity: 0; pointer-events: none; }
+.sxm, .sxs, .sxr { display: grid; place-items: center; padding: 22px 26px; cursor: pointer; }
+.sxm .mo-c { width: 100%; max-width: 640px; } .sxm .mo-c > :not(.mo-pair) { display: none; } .sxm .mo-pair { margin: 0; }
+.sxs .dw { width: min(100%, 560px); } .sxr .dw { aspect-ratio: 1; width: min(100%, 280px); }
+:is(.sxm, .sxs, .sxr) > b { position: absolute; left: 16px; bottom: 13px; z-index: 2; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); opacity: 0; transform: translateY(4px); transition: opacity .3s var(--soft), transform .4s var(--soft); pointer-events: none; }
+:is(.sxm, .sxs, .sxr):hover > b { opacity: 1; transform: none; }
 .sk > b { position: absolute; left: 16px; bottom: 13px; z-index: 2; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); opacity: 0; transform: translateY(4px); transition: opacity .3s var(--soft), transform .4s var(--soft); pointer-events: none; }
 .sk:hover > b { opacity: 1; transform: none; }
 .sk.is-open { position: absolute; z-index: 6; cursor: default; box-shadow: 0 0 0 1px var(--line); }
@@ -1175,7 +1180,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const SPAN = { AnswerActions: [4, 1], Button: [2, 1], Tooltip: [1, 1], SectionHeading: [2, 1], NorthRead: [4, 1],
     Toast: [1, 1], Card: [1, 1], Sidebar: [1, 2], Menu: [1, 2], Sheet: [1, 2], TopBar: [1, 1],
     Checkbox: [2, 1], ListRow: [4, 1], TickRows: [4, 1], WorkList: [4, 1], FileTiles: [4, 1], Deck: [2, 1], Heatmap: [2, 2],
-    Answer: [2, 2], ChatBar: [4, 1], ConversationList: [2, 2], GoogleChat: [2, 2], Calendar: [2, 2] };
+    Answer: [2, 2], ChatBar: [4, 1], ConversationList: [2, 1], GoogleChat: [2, 1], Calendar: [2, 2] };
   const kitOf = (k) => KIT.comps.find((x) => "c-" + x.id === k.id || (DATA.parts.find((pp) => pp.id === k.id) || {}).kit === x.id);
   // the camera on a box. Closed, a part fills its box: a small one grows (up to 1.8×, it's live and stays sharp), a big screen is
   // cropped to where it starts at near its real size instead of shrunk to a thumbnail. Open, the whole of it at real size at most
@@ -1227,7 +1232,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const sxPack = (grid) => { const C = 4, els = [...grid.children], it = els.map((e) => ({ e, c: Math.min(C, +e.style.getPropertyValue("--c") || 2), r: +e.style.getPropertyValue("--r") || 1 })), occ = [];
     const at = (y, x) => (occ[y] || [])[x], put = (o) => { for (let y = o.y; y < o.y + o.r; y++) for (let x = o.x; x < o.x + o.c; x++) (occ[y] = occ[y] || [])[x] = o; };
     it.forEach((o) => { for (let y = 0; ; y++) for (let x = 0; x + o.c <= C; x++) { let ok = true; for (let yy = y; yy < y + o.r && ok; yy++) for (let xx = x; xx < x + o.c; xx++) if (at(yy, xx)) { ok = false; break; } if (ok) { o.x = x; o.y = y; put(o); return; } } });
-    const R = Math.max(...it.map((o) => o.y + o.r)), gap = (y, x) => y < R && x < C && !at(y, x); let seed = 1;
+    const R = Math.max(...it.map((o) => o.y + o.r)), gap = (y, x) => y >= 0 && x >= 0 && y < R && x < C && !at(y, x); let seed = 1;
+    // a spec sheet takes the empty squares beside it first (a drawing has room to breathe); what's left is pattern
+    for (let grew = true; grew; ) { grew = false; it.forEach((o) => { if (o.r !== 1 || !o.e.matches(".sxm, .sxs")) return; if (gap(o.y, o.x + o.c)) { o.c++; put(o); grew = true; } else if (gap(o.y, o.x - 1)) { o.x--; o.c++; put(o); grew = true; } }); }
     // every empty square joins its neighbours into one rectangle (across, then down), and that rectangle is a pattern
     for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) { if (!gap(y, x)) continue; let w = 1, h = 1; while (gap(y, x + w)) w++;
       while (Array.from({ length: w }, (_, k) => gap(y + h, x + k)).every(Boolean)) h++;
@@ -1464,8 +1471,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       g.save(); rr(g, 0, 0, 420, 170, 8); g.clip(); g.fillStyle = TRAY; g.fillRect(0, 128, 420, 42); g.fillStyle = NV; g.fillRect(0, 128, 420 * eo(f), 42); g.restore();
       txt(g, done ? "Booked" : "Book it", 20, 149.5, 14, 500, f > 0.5 ? PAPER : NV); icon(g, done ? "check" : "arrow", 396, 149, 16, f > 0.5 ? PAPER : NV, 1.5); g.restore(); },
     // the conversations: the people, alone and together, the new ones counted
-    ConversationList(g, W, H, t) { const rows = [["heather"], ["jordan", "caleb"], ["heather", "dustin"], ["lisa"], ["sam"], ["heather", "jordan", "dustin"], ["paul"]], s = Math.min(1.6, (H - 60) / (rows.length * 46)), rh = 46 * s, y0 = H / 2 - (rows.length * rh) / 2, x0 = W / 2 - 50 * s;
-      rows.forEach((fs, j) => { const y = y0 + j * rh + rh / 2, nw = Math.sin(t * BPS * 0.35 + j * 1.7) > 0.45; fs.forEach((n, q) => faceAt(g, n, x0 + q * 14 * s, y, 15 * s, q ? 2 * s : 0)); if (nw) { const pz = bk(cl01((Math.sin(t * BPS * 0.35 + j * 1.7) - 0.45) * 4)); g.beginPath(); g.arc(x0 + 110 * s, y, 9 * s * pz, 0, 7); g.fillStyle = NV; g.fill(); txt(g, String(1 + (j % 3)), x0 + 110 * s, y + 0.5, 11 * s * pz, 600, PAPER, "center"); } }); },
+    ConversationList(g, W, H, t) { const rows = [["heather"], ["jordan", "caleb"], ["heather", "dustin"], ["lisa"], ["sam"], ["heather", "jordan", "dustin"], ["paul"], ["caleb"]], per = Math.max(1, Math.floor((H - 40) / 46)), cols = Math.ceil(rows.length / per), colW = Math.min(200, (W - 40) / cols);
+      rows.forEach((fs, j) => { const c = Math.floor(j / per), r = j % per, x0 = W / 2 - (cols * colW) / 2 + c * colW + 30, y = H / 2 - (Math.min(per, rows.length) * 46) / 2 + r * 46 + 23, ph = Math.sin(t * BPS * 0.35 + j * 1.7);
+        fs.forEach((n, q) => faceAt(g, n, x0 + q * 15, y, 16, q ? 2 : 0)); if (ph > 0.45) { const pz = bk(cl01((ph - 0.45) * 4)); g.beginPath(); g.arc(x0 + 100, y, 9 * pz, 0, 7); g.fillStyle = NV; g.fill(); txt(g, String(1 + (j % 3)), x0 + 100, y + 0.5, 11 * pz, 600, PAPER, "center"); } }); },
     // handing off to Google Chat: from North to the room, the message travelling across
     GoogleChat(g, W, H, t) { const mk = markImg(), s = Math.min(1.5, Math.min(W, H) / 300), ax = W / 2 - 100 * s, bx = W / 2 + 100 * s, y = H / 2;
       if (mk.complete) g.drawImage(mk, ax - 26 * s, y - 26 * s, 52 * s, 52 * s); g.save(); g.translate(bx - 28 * s, y - 28 * s); g.scale(3.5 * s, 3.5 * s); ink(g, NV, 1.1); ICONS.chat(g); g.restore();
@@ -1506,6 +1514,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
           rings.forEach((r) => { const d = Math.hypot(x - r.x, y - r.y), rad = r.a * 520; v = Math.max(v, Math.max(0, 1 - Math.abs(d - rad) / 46) * (1 - r.a / 1.4)); }); return v; };
         fn(g, W, H, P, inside ? px : null, inside ? py : null); };
       secDoc.querySelectorAll(".sx-p").forEach((e) => draw(e, (g, W, H, P, px) => MOTIF[kind](g, W, H, t + (+e.dataset.seed || 0) * 1.7, P, (+e.dataset.seed || 0) * 13 + 1, px)));
+      secDoc.querySelectorAll(".sxr").forEach((e) => { const sv = e.querySelector("svg"), r = +e.dataset.r, L = lp(t, 6), f = L < 1.4 ? eio(L / 1.4) : L < 4.6 ? 1 : 1 - eio((L - 4.6) / 1.2); if (sv) setRad(sv, r * f, `${Math.round(r * f)}px`); });
       secDoc.querySelectorAll(".sk.has-gl:not(.is-open)").forEach((e, k) => draw(e, (g, W, H, P, px, py) => GLYPH[e.dataset.kit](g, W, H, t + k * 0.9, P, e._gst || (e._gst = {}), px, py)));
       patRings = patRings.filter((r) => now - r.t < 1400); if (!REDUCED || patPtr || patRings.length) patRAF = requestAnimationFrame(frame); };
     patRAF = requestAnimationFrame(frame); }
@@ -1577,6 +1586,17 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (!sk || !sk._u0 || sk.classList.contains("has-gl")) return; const pl = planOf(sk); if (pl && pl.kind === "states") { sk._user = {}; showState(sk, 0); return; } const fr = sk.querySelector("iframe"), R = sk.getBoundingClientRect(), m = /scale\(([\d.]+)\)/.exec(fr.style.transform), sc = m ? +m[1] : 1;
     sk._user = { x: (e.clientX - R.left - (parseFloat(fr.style.left) || 0)) / sc, y: (e.clientY - R.top - (parseFloat(fr.style.top) || 0)) / sc }; fireAt(sk, sk._user.x, sk._user.y); });
   secDoc.addEventListener("pointerleave", () => secDoc.querySelectorAll(".sk").forEach((c) => { if (c._user) { c._user = null; leaveAll(c); showState(c, -1); } }));
+  const SPEC = { Actions: { m: "press", sp: "space-4", r: "radius-row" }, Surfaces: { m: "menuSheet", sp: "page-wide", r: "radius-frame" }, Voice: { m: "words", sp: "space-5" },
+    Lists: { m: "hover", sp: "space-6", r: "radius-check" }, Cards: { m: "accordion", sp: "space-7", r: "radius-card" }, Data: { m: "gridSquare" }, Charts: { m: "drawIn", r: "radius-card" },
+    Chat: { m: "askBubble", r: "radius-card" }, "Page sections": { m: "drill", sp: "space-8" } };
+  const specTiles = (name) => { const S = SPEC[name] || {}, T = KIT.tokens || {}, out = [], tk = (list, k) => ((T[list] && T[list].tokens) || []).find((x) => x.name === k);
+    const mv = S.m && MOTION_UI.MOTION.flatMap(([, l]) => l).find((m) => m.d === S.m); if (mv) out.push(`<div class="sxm" data-m="${esc(S.m)}" style="--c:2;--r:1"><b>${esc(mv.t)}</b></div>`);
+    const sp = S.sp && tk("spacing", S.sp); if (sp) out.push(`<div class="sxs" data-go="f-space" style="--c:2;--r:1"><div class="dw">${svgSp(sp.name, sp.value)}</div><b>${esc(sp.name)} · ${esc(sp.value)}</b></div>`);
+    const rd = S.r && tk("radius", S.r); if (rd) out.push(`<div class="sxr" data-go="f-space" data-r="${parseFloat(rd.value)}" style="--c:1;--r:1"><div class="dw">${svgRad()}</div><b>${esc(rd.name)} · ${esc(rd.value)}</b></div>`);
+    return out; };
+  const specWire = (grid) => { const my = MOTION_UI.next();
+    grid.querySelectorAll(".sxm").forEach((e) => { const m = MOTION_UI.MOTION.flatMap(([, l]) => l).find((x) => x.d === e.dataset.m); if (m) e.prepend(MOTION_UI.curveCard(m, my)); });
+    grid.querySelectorAll(".sxs, .sxr").forEach((e) => (e.onclick = () => nav(e.dataset.go))); };
   const sxArrive = (grid) => { const els = [...grid.children].map((e) => { const cs = e.style.gridRow.split(" ")[0], cc = e.style.gridColumn.split(" ")[0]; return { e, r: +cs || 0, c: +cc || 0 }; }).sort((a, b) => a.r - b.r || a.c - b.c);
     els.forEach(({ e }, i) => { e.style.setProperty("--d", 70 + i * 65 + "ms"); e.classList.add("sx-in"); e.addEventListener("animationend", () => e.classList.remove("sx-in"), { once: true }); });
     const h = grid.querySelector(".sx-t h1"); if (h) { h.classList.add("sx-say"); h.addEventListener("animationend", () => h.classList.remove("sx-say"), { once: true }); } };
@@ -1584,7 +1604,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const kids = g.kids.map((k) => ({ k, c: kitOf(k) })).filter((x) => x.c);
     const tiles = kids.map(({ k, c }) => { const [cc, rr] = SPAN[c.id] || [2, 1]; return `<div class="sk${GLYPH[c.id] ? " has-gl" : ""}" data-id="c-${esc(c.id)}" data-part="${PART[k.id] ? esc(k.id) : ""}" data-kit="${esc(c.id)}" style="--c:${cc};--r:${rr}"><iframe scrolling="no" tabindex="-1" title="${esc(human(c.id))}"></iframe>${GLYPH[c.id] ? '<canvas class="gl"></canvas>' : ""}<b>${esc(k.name)}</b></div>`; });
     tiles.splice(Math.min(2, tiles.length), 0, `<div class="sx-t sx-p" data-seed="0" style="--c:2;--r:1"><canvas></canvas><h1>${esc(g.name)}</h1><p>${esc(SEC_SAYS[g.name] || "")}</p></div>`); /* the section's name sits in the grid, not over it */
-    secDoc.innerHTML = `<div class="sx">${tiles.join("")}</div>`; sxPack(secDoc.querySelector(".sx")); patStart(g.name); perfStart(); sxArrive(secDoc.querySelector(".sx"));
+    tiles.push(...specTiles(g.name)); secDoc.innerHTML = `<div class="sx">${tiles.join("")}</div>`; specWire(secDoc.querySelector(".sx")); sxPack(secDoc.querySelector(".sx")); patStart(g.name); perfStart(); sxArrive(secDoc.querySelector(".sx"));
     sxIO && sxIO.disconnect(); sxIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; sxIO.unobserve(e.target); kitLoad(e.target); }), { root: secDoc, rootMargin: "300px" });
     secDoc.querySelectorAll(".sk").forEach((c) => { sxIO.observe(c); c.addEventListener("click", (e) => { if (c.classList.contains("is-open") || e.target.closest(".sk-n, .sk-x")) return; nav(c.dataset.id); }); });
     if (SEC_OPEN && SEC_OF[SEC_OPEN] === id) { const o = SEC_OPEN; SEC_OPEN = null; setTimeout(() => sxOpen(o), 60); } }
