@@ -158,3 +158,10 @@ Every team page has the same structure: the team (people, score), an ask scoped 
 - **Sales:** the deck everyone sells from (version, what changed with the slide, who's on it and what the change means for each seller's own deals, copies still on an older version) with one move, "Tell the team what changed", previewed before it goes. Then **Practice**: North plays a real buyer from the pipeline, pushing on what's actually in the way of their deal, and scores the run against three things with what to say instead.
 - **Marketing:** what's going out, on a ruler of days. **Onboarding:** each new customer's first week, day by day. **Customer Value:** renewals. **RevOps:** the data North runs on. **Product & Eng:** what other teams are waiting on.
 A file shown in the team's own section isn't repeated in Files.
+
+## Showing North off (the design system's Overview, a deck, any showcase) (Seth, Dec 11)
+"The overview bento boxes are still lazy … the other looping animations are so quick and full of so much content it's not an actual bento box." His references: Apple's holiday gifts bento and the iPhone 16e feature grid.
+- **A box holds one idea, big.** One micro moment (the hover, the caption at the pointer, a huddle, the keys) at 1.5 to 3x, or a macro crop that runs off the edges, on a flat colour from North's own ramp. Never a screen recording shrunk into a box, never a box that needs reading.
+- **It plays once, at the product's speed, then rests.** The boxes take turns so one thing moves at a time. A box you point at plays for you.
+- **Nothing shakes.** Whoever is talking rises a step and settles. No spring bounces on figures or faces (the crew's hop and the huddle's 1.12 bounce read as shaking).
+- **References before building.** A new visual concept starts from two or three references (ask Seth, or bring some from outside the category) and a written style study, then two different directions as stills. Motion comes last.

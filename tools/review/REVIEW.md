@@ -214,3 +214,6 @@ can't, it uses the real component instead of a drawing.
 browser painted nothing until that strip was decoded: a blank frame several times a loop, worse on a slower machine. Films draw on a
 canvas from images decoded ahead (`img.decode()`), and a frame that isn't ready holds the last one. Still screenshots never show
 this: check anything that plays with a real-time recording (Playwright `recordVideo`, CPU throttled 6x) and look for one-frame dips.
+
+### A showcase box holds one idea, big, and rests (Seth, Dec 11)
+"Not an actual bento box." Check each box: one moment, at a scale you can read across a room, on a flat colour; if half its content could go and it would say the same, it's too much. Count what moves at once on the first screen: more than one or two is noise. A loop shorter than its rest is too quick. Anything that bounces on a person or a face fails.

@@ -2897,8 +2897,8 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 .hd-orb { position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; }
 .hd-orb > * { display: block; }
 /* live: side by side, taking turns, each lifts and leans in as if it's its turn to talk */
-.hd.is-live .hd-orb { animation: hdTalk 1.5s cubic-bezier(.45,0,.55,1) infinite; animation-delay: calc(var(--i) * .5s); }
-@keyframes hdTalk { 0%, 60%, 100% { transform: translate(0, 0) scale(1); } 20% { transform: translate(0, -3.5px) scale(1.12); } 40% { transform: translate(0, 0) scale(.96); } }
+.hd.is-live .hd-orb { animation: hdTalk 2.4s cubic-bezier(.45,0,.55,1) infinite; animation-delay: calc(var(--i) * .8s); }
+@keyframes hdTalk { 0%, 40%, 100% { transform: none; } 14%, 26% { transform: translateY(-2px) scale(1.06); } } /* a turn each: up a step and settle. The old bounce (up 3.5px, 1.12, then .96 every 1.5s) read as shaking (Seth, Dec 11) */
 .hd-room { overflow: hidden; margin-left: 36px; }
 .hd-room ol { list-style: none; margin: 0; padding: 0; border: 1px solid #e8e8e8; border-radius: 12px; background: #fff; }
 .hd-room li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 12px 16px; border-top: 1px solid #ededed; font-size: 14px; line-height: 1.45; }

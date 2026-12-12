@@ -338,14 +338,14 @@ pre.spec-out .s { color: var(--teal); }
 .bn-ptr { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity; }
 /* the caption at the cursor: the product's bubble (shell.html .chat-shell.is-bar.is-bub; chat.jsx bubGeo): navy, its 4px corner on the
    cursor, opening right and up; 200px wide, widening with what you write up to 440 */
-.kb { position: fixed; z-index: 70; left: 0; top: 0; width: 200px; padding: 1px; background: var(--navy); border-radius: 14px 14px 14px 4px; box-shadow: 0 1px 2px rgba(9,53,85,.12), 0 12px 28px -10px rgba(9,53,85,.45); transform-origin: 0 100%; opacity: 0; pointer-events: none; }
-.kb.is-real { pointer-events: auto; }
+.kq { position: fixed; z-index: 70; left: 0; top: 0; width: 200px; padding: 1px; background: var(--navy); border-radius: 14px 14px 14px 4px; box-shadow: 0 1px 2px rgba(9,53,85,.12), 0 12px 28px -10px rgba(9,53,85,.45); transform-origin: 0 100%; opacity: 0; pointer-events: none; }
+.kq.is-real { pointer-events: auto; }
 .kb-c { display: flex; align-items: center; gap: 8px; padding: 9px 10px 0 14px; color: rgba(255,255,255,.62); }
 .kb-c svg { flex: none; display: block; }
 .kb-c span { flex: 1; min-width: 0; font-size: 12px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kb-c b { flex: none; width: 22px; height: 22px; display: grid; place-items: center; font-size: 15px; font-weight: 400; }
-.kb input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 6px 14px 9px; border: 0; outline: none; background: transparent; font: 500 15px/20px var(--font); color: #fff; caret-color: #fff; }
-.kb input::placeholder { color: rgba(255,255,255,.5); }
+.kq input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 6px 14px 9px; border: 0; outline: none; background: transparent; font: 500 15px/20px var(--f); color: #fff; caret-color: #fff; }
+.kq input::placeholder { color: rgba(255,255,255,.5); }
 /* Ask North: the sidebar's row (App.jsx, shell.html .nav-row.is-ask), a size up; the shimmer always on, as on the chart's Ask (.hw-ask) */
 .bn-ask .ak { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 12px; }
 .bn-ask .ak svg { flex: none; width: 42px; height: 42px; overflow: visible; }
@@ -357,12 +357,101 @@ pre.spec-out .s { color: var(--teal); }
   animation: nm-text 6s cubic-bezier(.45, 0, .3, 1) infinite; } /* light rising through the word like light through glass, resting, coming round */
 .bn-ask.is-fast .at::after { animation-duration: 2.4s; }
 @keyframes nm-text { 0% { background-position: 92% 0; } 45%, 100% { background-position: 8% 0; } }
-.bn-ask kbd { display: inline-block; margin-left: 6px; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--edge); background: #fff; font: 500 23px/36px var(--font); color: var(--navy); text-align: center;
+.bn-ask kbd { display: inline-block; margin-left: 6px; min-width: 38px; height: 38px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--edge); background: #fff; font: 500 23px/36px var(--f); color: var(--navy); text-align: center;
   transition: transform .12s var(--settle), background .12s; } /* the sidebar's kbd, the same size up */
 .bn-ask kbd.is-down { transform: translateY(2px); background: #f3f5f7; }
 /* the daily ticks, abstract: Outbound's booked ARR a day (chat.jsx, the Outbound card), no axis, no labels; each a key that lifts under the pointer */
 .bn-tk > .bn-k { top: 30px; bottom: auto; } /* its keys run to the bottom edge: the numbers go under its name */
 .bn-tk canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+/* Overview: a bento of North's micro moments (after Apple's: one idea a box, big, on flat colour, edge to edge). 12 columns; the first
+   screen is two rows; each box plays its one move and rests, taking turns */
+.bo { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+.bo-a { grid-template-rows: repeat(2, minmax(0, 1fr)); height: max(640px, calc(100dvh - 52px)); }
+.bo-b { grid-auto-rows: 360px; }
+.bo > * { position: relative; grid-column: span var(--c); min-width: 0; min-height: 0; overflow: hidden; background: var(--paper); }
+.bo > * > .bn-l, .bo > * > .bn-k { opacity: 0; } .bo > :hover > .bn-l, .bo > :hover > .bn-k { opacity: 1; } /* the name and numbers come up when you point */
+.bo-ptr { position: absolute; left: 0; top: 0; width: 16px; height: 20px; opacity: 0; pointer-events: none; transform-origin: 0 0; will-change: transform, opacity; }
+/* the hover, at 1.9x, on North's grain */
+.bo-hov { background: var(--grain-l), #123e63 !important; animation: grain 1.2s steps(6) infinite; }
+.bo-hov .rows { position: absolute; left: 50%; top: 50%; width: min(403px, calc(100% - 32px)); transform: translate(-50%, -50%); display: grid; gap: 4px; }
+.bo-hov .r { position: relative; height: 53px; display: flex; align-items: center; gap: 15px; padding: 0 19px; border-radius: 11px; color: rgba(254,251,249,.62); }
+.bo-hov .r .f { position: absolute; inset: 0; border-radius: 11px; background: rgba(254,251,249,.12); opacity: 0; pointer-events: none; }
+.bo-hov .r svg { position: relative; flex: none; width: 30px; height: 30px; }
+.bo-hov .r b { position: relative; font-size: 25px; line-height: 30px; font-weight: 500; color: rgba(254,251,249,.92); }
+.bo-hov .bo-ptr { width: 30px; height: 38px; }
+.bo-hov > .bn-l, .bo-hov > .bn-k, .bo-ld > .bn-l, .bo-ld > .bn-k { color: rgba(254,251,249,.62); }
+/* the mark, big, its arm turning to you */
+.bo-mark { background: #d3dfea !important; }
+.bo-mark .nm { position: absolute; left: 50%; top: 50%; width: min(60%, 56vh, 300px); aspect-ratio: 1; transform: translate(-50%, -50%); }
+.bo-mark .nm svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.bo-mark .nm svg path { transform-box: view-box; transform-origin: 12px 12px; transition: transform .6s var(--soft); }
+/* the caption at the pointer, at 1.5x (shell.html .chat-shell.is-bar.is-bub) */
+.bo-cap { background: #abc8e0 !important; }
+.bo-cap .z { position: absolute; left: 22%; top: 62%; width: 0; height: 0; transform: scale(1.5); transform-origin: 0 0; }
+.bo-kb { position: absolute; left: -2px; bottom: 6px; width: 200px; padding: 1px; background: var(--navy); border-radius: 14px 14px 14px 4px; box-shadow: 0 1px 2px rgba(9,53,85,.12), 0 12px 28px -10px rgba(9,53,85,.45); transform-origin: 0 100%; opacity: 0; }
+.bo-kb .kb-t { padding: 6px 14px 9px; font: 500 15px/20px var(--f); color: #fff; white-space: nowrap; }
+.bo-kb .kb-t i { font-style: normal; color: rgba(255,255,255,.5); }
+.bo-cap .bo-ptr { left: -1px; top: -1px; opacity: 1; }
+/* a huddle, at 1.5x (shell.html .hd-h) */
+.bo-hud { background: #ebf0f5 !important; }
+.bo-hud .z { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(1.6); }
+.bo-hud .hd-h { display: inline-flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px 0 10px; color: #7f7f7f; font-size: 14px; white-space: nowrap; }
+.bo-hud .hd-l b { font-weight: 500; color: var(--navy); } .bo-hud .hd-l i { font-style: normal; }
+.bo-hud .hd-s { color: #7f7f7f; font-variant-numeric: tabular-nums; }
+.bo-hud .hd-orbs { position: relative; height: 22px; flex: none; }
+.bo-hud .hd-orb { position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; }
+.bo-hud .hd-orb img { display: block; width: 18px; height: 18px; }
+.bo-hud .is-live .hd-orb { animation: hdTurn 2.4s cubic-bezier(.45,0,.55,1) infinite; animation-delay: calc(var(--i) * .8s); }
+@keyframes hdTurn { 0%, 40%, 100% { transform: none; } 14%, 26% { transform: translateY(-2px) scale(1.06); } } /* a turn each: up a step and settle, no bounce */
+/* the anchor */
+.bo-anc { background: var(--navy) !important; display: grid; place-items: center; text-align: center; }
+.bo-anc .in { display: grid; justify-items: center; gap: 14px; padding: 0 32px; }
+.bo-anc h2 { margin: 0; font-size: 40px; line-height: 46px; font-weight: 500; letter-spacing: -.02em; color: var(--paper); text-wrap: balance; }
+.bo-anc p { margin: 0; max-width: 340px; font-size: 17px; line-height: 25px; color: rgba(254,251,249,.72); text-wrap: balance; }
+.bo-anc .ka { margin-top: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; color: rgba(254,251,249,.86); cursor: pointer; }
+.bo-anc .ka kbd { display: inline-block; margin: 0 4px; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 5px; background: rgba(255,255,255,.14); font: 500 14px/24px var(--f); color: #fff; text-align: center; } /* the product's kbd on a dark fill (.chat-pickbar kbd), a size up */
+/* the keys, close up */
+.bo-tk canvas { position: absolute; left: 0; top: 0; display: block; }
+.bo-tk .bo-ptr { width: 26px; height: 32px; }
+/* Ask North, much bigger, shimmering */
+.bo-ask .ak { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 18px; }
+.bo-ask .ak svg { flex: none; width: 72px; height: 72px; overflow: visible; }
+.bo-ask .nl-sun { transform-box: view-box; transition: transform .45s cubic-bezier(.34, 1.4, .64, 1); }
+.bo-ask.is-up .nl-sun { transform: translateY(-1.4px); }
+.bo-ask .at { position: relative; font-size: 56px; line-height: 64px; font-weight: 500; letter-spacing: -.02em; color: var(--navy); white-space: nowrap; }
+.bo-ask .at::after { content: attr(data-label); position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: none; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(95deg, var(--navy) 0%, var(--navy) 34%, #4a86b2 42%, #8db7d8 50%, #2fa0a2 58%, var(--navy) 66%, var(--navy) 100%); background-size: 300% 100%; background-position: 92% 0;
+  animation: nm-text 6s cubic-bezier(.45, 0, .3, 1) infinite; }
+.bo-ask.is-fast .at::after { animation-duration: 2.4s; }
+.bo-ask kbd { display: inline-block; margin-left: 8px; min-width: 56px; height: 56px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--edge); background: #fff; font: 500 34px/54px var(--f); color: var(--navy); text-align: center; }
+/* the ring, close up */
+.bo-ring iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; }
+/* voice on glass */
+.bo-vx { background: var(--paper) !important; isolation: isolate; }
+.bo-vx .wb { position: absolute; border-radius: 50%; filter: blur(56px); opacity: .62; animation: wv-drift 14s ease-in-out infinite alternate; pointer-events: none; }
+.bo-vx .wb1 { width: 46%; height: 70%; left: 6%; top: 8%; background: #ffb3a3; }
+.bo-vx .wb2 { width: 52%; height: 80%; right: 2%; bottom: -14%; background: #c4b4f2; animation-duration: 18s; animation-direction: alternate-reverse; }
+.bo-vx .wb3 { width: 38%; height: 60%; left: 40%; top: -18%; background: #b9d0e4; opacity: .5; animation-duration: 22s; }
+.bo-vx::after { content: ""; position: absolute; inset: 0; z-index: 0; background: rgba(254,251,249,.42); -webkit-backdrop-filter: blur(28px) saturate(1.3); backdrop-filter: blur(28px) saturate(1.3); pointer-events: none; } /* the frosted paper over the colour */
+.bo-vx canvas { position: absolute; z-index: 1; left: 50%; top: 42%; transform: translate(-50%, -50%); }
+.bo-vx .ln { position: absolute; z-index: 1; left: 36px; right: 36px; top: calc(42% + 64px); height: 30px; overflow: hidden; white-space: nowrap; text-align: center; }
+.bo-vx .ln.is-over { text-align: left; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30px); mask-image: linear-gradient(90deg, transparent, #000 30px); }
+.bo-vx .wd { display: inline-flex; gap: .3em; font-size: 21px; line-height: 30px; color: var(--navy); transition: transform .6s cubic-bezier(.22,1,.36,1); }
+.bo-vx .wd span { display: inline-block; animation: wdIn .42s cubic-bezier(.22,1,.36,1) both; }
+.bo-vx .ph { position: static; width: auto; background: none; font-size: 21px; line-height: 30px; color: var(--mute); }
+.bo-vx > .bn-l, .bo-vx > .bn-k { z-index: 2; }
+/* working */
+.bo-ld { background: #123e63 !important; }
+.bo-ld .gl { position: absolute; left: 50%; top: 50%; width: min(46%, 170px); aspect-ratio: 1; transform: translate(-50%, -50%); overflow: visible; color: var(--paper); }
+/* Company Health, a size up */
+.bo-hm .clip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: hidden; }
+.bo-hm .clip iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; }
+/* how many parts */
+.bo-n { background: #d3dfea !important; display: grid; place-items: center; }
+.bo-n .in { display: grid; justify-items: center; gap: 6px; text-align: center; }
+.bo-n b { font-size: 120px; line-height: 1; font-weight: 500; letter-spacing: -.04em; color: var(--navy); font-variant-numeric: tabular-nums; }
+.bo-n span { font-size: 17px; line-height: 24px; color: var(--ink); }
+@media (max-width: 1000px) { .bo { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bo-a { grid-template-rows: none; grid-auto-rows: 300px; height: auto; } .bo > * { grid-column: span 2; } .bo-ask .at { font-size: 40px; } .bo-ask .ak svg { width: 52px; height: 52px; } .bo-ask kbd { min-width: 44px; height: 44px; font-size: 26px; line-height: 42px; } }
 .bnh { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 340px; grid-auto-flow: dense; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); } /* what North does */
 .bnh > * { position: relative; grid-column: span var(--c); grid-row: span var(--r); min-width: 0; min-height: 0; background: var(--paper); overflow: hidden; }
 .bnh > * > .bn-l { opacity: 0; } .bnh > :hover > .bn-l { opacity: 1; } .bnh > .bn-go { cursor: pointer; }
@@ -1123,196 +1212,159 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const vid = (id) => { const f = FSIZE[id] ? { w: FSIZE[id][0], h: FSIZE[id][1] } : FILMS[id] || {}; return `<div class="bn-v"><video muted playsinline loop preload="auto" src="img/bento/${id}.mp4" poster="img/bento/${id}.jpg" data-id="${id}" style="max-width:min(100%,${f.w || 1070}px);max-height:min(100%,${f.h || 600}px)"></video></div>`; }; /* each at its real size or smaller, never past it */
     const film = (id, c, r) => tile("bn-film", c, r, PART["film-" + id] ? "film-" + id : "", FNAME[id] || PN("film-" + id), vid(id));
     const cols = [], seen = {}; (T.color?.tokens || []).forEach((x) => { const v = String(x.value.light).toLowerCase(); if (seen[v]) return seen[v].n.push(x.name); seen[v] = { v, n: [x.name] }; cols.push(seen[v]); });
-    // ---- the first screen. North in the middle with its crew; around it the ways in (a question, a key, your voice) and what North
-    // reads. Nothing plays on its own: one pointer conducts it, and everything it does grows out of the pointer. Move yours and it's
-    // yours; leave it a moment and the pointer takes it up again
-    const QS = ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]; /* mchat.jsx: what people ask North */
-    const nk = (s) => `<span class="bn-k">${esc(s)}</span>`;
+    // ---- the Overview is a bento of North's micro moments, each one alone in its box, big, on North's own colours: the hover, the
+    // mark, the caption at the pointer, a huddle, the keys, Ask North, the ring, voice, the loader, a square opening, and how many
+    // parts there are. Each plays its one move at the product's speed and then rests; they take turns, so the page is calm. Point at
+    // one and it plays for you. Their name and numbers come up when you point
+    const nk = (s) => `<span class="bn-k">${esc(s)}</span>`, lb = (s) => `<span class="bn-l">${esc(s)}</span>`;
+    const box = (cls, c, inner, go) => `<div class="${cls}${go ? " bn-go" : ""}" style="--c:${c}"${go ? ` data-go="${go}"` : ""}>${inner}</div>`;
+    const ARROW = (fill, stroke) => `<svg class="bo-ptr" viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+    const ICO = { day: '<rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.75H13.5"/><path d="M5.5 2.25V4.5"/><path d="M10.5 2.25V4.5"/>', dash: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>', work: '<path d="M2.5 4c2-.9 3.9-.9 5.5.4 1.6-1.3 3.5-1.3 5.5-.4v8.5c-2-.9-3.9-.9-5.5.4-1.6-1.3-3.5-1.3-5.5-.4Z"/><path d="M8 4.4v8.5"/>' }; /* the sidebar's own: Your Day, Dashboard, Work */
     const ASKM = `<svg viewBox="0 -4 24 24" fill="none" aria-hidden="true"><defs><mask id="akm" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="-4" width="24" height="28"><path d="M24 24H0V-4H24V24ZM2.87207 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D3D3D3"/></mask><linearGradient id="akg" x1="2.81788" y1="1.81788" x2="21.892" y2="23.1546" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset=".5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient></defs><g mask="url(#akm)"><path class="nl-sun" d="M14 7.1709L17.2324 3.93945L20.0605 6.76758L16.8281 10H22V14H2V10H7.17188L3.93945 6.76758L6.76758 3.93945L10 7.1709V2H14V7.1709Z" fill="url(#akg)"/></g></svg>`; /* marks.jsx NorthLogo ask: the mark's top half, a sunrise */
-    cover.innerHTML = `<div class="bnw"><div class="bn">`
-      + tile("bn-hm", 1, 1, "", "Company Health", `<div class="clip"><iframe data-src="north.html#company-health" scrolling="no" tabindex="-1" title="Company Health heatmap"></iframe></div>` + nk("a square grows open · 0.3s"))
-      + `<div class="bn-f" style="--c:2;--r:2"><div class="nm">${(C.mark || "").replace(/width="24" height="24"/, "")}</div><div class="ab"><span>Ask North anything, or @ a teammate…</span><em>+</em><i><b>${[5, 9, 13, 9, 5].map((hh) => `<u style="height:${hh}px"></u>`).join("")}</b></i></div><div class="crew">${C.crew.map((a, i) => `<div class="ag" data-i="${i}"><img src="${a.src}" alt=""><span class="bb">${globeSVG("gb")}</span></div>`).join("")}</div></div>`
-      + tile("bn-ring", 1, 1, "c-Ring", "Ring", `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>` + nk("94 wedges · 80.8% drawn"))
-      + tile("bn-tx", 1, 1, "", "Hover", `<div class="hv-rows">${QS.map((q) => `<div class="hv-r"><span class="hv-f"></span><b>${esc(q)}</b></div>`).join("")}</div>` + nk("18px at the pointer to the row · 0.5s"))
-      + tile("bn-ask", 1, 1, "", "", `<div class="ak">${ASKM}<span class="at" data-label="Ask North">Ask North</span><kbd>K</kbd></div>` + nk("light through the word · every 6s"))
-      + tile("bn-vx", 2, 1, "", "Voice", `<i class="wb wb1"></i><i class="wb wb2"></i><i class="wb wb3"></i><div class="vx"><canvas></canvas><div class="ln"><span class="ph">Listening…</span></div><span class="x"><svg width="15" height="15" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M2 2l6 6M8 2 2 8"/></svg></span></div>` + nk("each word you say kicks the meter"))
-      + tile("bn-tk", 2, 1, "c-DailyTicks", "Booked ARR · Outbound", `<canvas></canvas>` + nk("a key a day · lifts 23px under the pointer · spring 450 / 22"))
-      + `<div class="bn-ov"><svg class="bn-ptr" width="16" height="20" viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="#093555" stroke="#fefbf9" stroke-width="1.2" stroke-linejoin="round"/></svg></div>`
+    const KB = `<div class="bo-kb"><div class="kb-c"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="6" width="2" height="4" rx=".5" fill="currentColor"/><rect x="5" y="4" width="2" height="6" rx=".5" fill="currentColor"/><rect x="8" y="2" width="2" height="8" rx=".5" fill="currentColor"/></svg><span>Outbound · Oct 14</span><b>×</b></div><div class="kb-t"><i>Ask about this…</i></div></div>`;
+    cover.innerHTML = `<div class="bnw"><div class="bo bo-a">`
+      + box("bo-hov", 4, lb("Hover") + `<div class="rows">${[["day", "Your Day"], ["dash", "Dashboard"], ["work", "Work"]].map(([k, n]) => `<div class="r"><span class="f"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg><b>${n}</b></div>`).join("")}</div>${ARROW("#fefbf9", "#093555")}` + nk("an 18px seed at the pointer grows to the row in 0.5s"))
+      + box("bo-mark", 4, lb("The mark") + `<div class="nm">${(C.mark || "").replace(/width="24" height="24"/, "")}</div>` + nk("its arm turns to the pointer"))
+      + box("bo-cap", 4, lb("Ask at the pointer") + `<div class="z">${KB}${ARROW("#093555", "#fefbf9")}</div>` + nk("grows from its corner · spring 0.4s, bounce 0.2"))
+      + box("bo-hud", 5, lb("A huddle") + `<div class="z"><div class="hd-h"><span class="hd-orbs"></span><span class="hd-l"><b>Riley, Calvin and Orin</b> <i>huddling</i></span><span class="hd-s">1s</span><svg class="hd-c" width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M3 2l4.5 3L3 8z"/></svg></div></div>` + nk("each takes a turn while they talk"))
+      + box("bo-anc", 4, `<div class="in"><h2>North, taken apart.</h2><p>Every part of the product, how it moves, and the rules it keeps.</p><button class="ka" type="button">Press <kbd>K</kbd> to ask about any of it</button></div>`)
+      + box("bo-tk", 3, lb("Keys") + `<canvas></canvas>${ARROW("#093555", "#fefbf9")}` + nk("each day rises under the pointer · spring 450 / 22"), "c-DailyTicks")
+      + `</div><div class="bo bo-b">`
+      + box("bo-ask", 5, lb("Ask North") + `<div class="ak">${ASKM}<span class="at" data-label="Ask North">Ask North</span><kbd>K</kbd></div>` + nk("light through the word, every 6s"))
+      + box("bo-ring", 3, lb("Ring") + `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>` + nk("94 wedges · 80.8% drawn"), "c-Ring")
+      + box("bo-vx", 4, lb("Voice") + `<i class="wb wb1"></i><i class="wb wb2"></i><i class="wb wb3"></i><canvas></canvas><div class="ln"><span class="ph">Listening…</span></div>` + nk("each word you say kicks the meter"))
+      + box("bo-ld", 3, lb("Working") + globeSVG("gl") + nk("4 dots on a sphere, a turn every 1.4s"))
+      + box("bo-hm", 5, lb("Company Health") + `<div class="clip"><iframe data-src="north.html#company-health" scrolling="no" tabindex="-1" title="Company Health heatmap"></iframe></div>` + nk("a square grows open over the rest · 0.3s"), "c-Heatmap")
+      + box("bo-n", 4, `<div class="in"><b>${nc}</b><span>components, each one the product's own</span></div>`)
       + `</div>`
-      // what North does, recorded from the product at 60 a second: the agents talking it through first, then the moves
-      + `<div class="bnh">${[["huddle", 3, 2], ["topics", 1, 1], ["nav", 1, 1], ["tile", 2, 1], ["accounts", 2, 1], ["meeting", 2, 2], ["line", 2, 1], ["book", 2, 1], ["flag", 2, 1], ["pace", 2, 1]].filter(([id]) => FILMS[id]).map(([id, c, r]) => film(id, c, r)).join("")}</div>`
       // the crew, each with their team of sub-agents, standing where they stand in their team photo
       + `<div class="bns">` + [["riley", 2, 1], ["orin", 1, 1], ["fia", 1, 1], ["calvin", 1, 1], ["marco", 1, 1], ["penny", 1, 1], ["dean", 1, 1]].map(([k, c, r]) => `<div class="btm" data-team="${k}" style="--c:${c};--r:${r}"></div>`).join("") + `</div>`
       + `</div>`;
     const Q = (x) => cover.querySelector(x), held = new Set(), parts = [], part = (el, on, always) => parts.push({ el, on, always });
     cover.querySelectorAll("[data-go]").forEach((e) => e.dataset.go && e.addEventListener("click", (ev) => { ev.stopPropagation(); nav(e.dataset.go); }));
-    cover.querySelectorAll(".bn > *").forEach((e) => { e.addEventListener("pointerenter", () => held.add(e)); e.addEventListener("pointerleave", () => held.delete(e)); });
+    cover.querySelectorAll(".bo > *").forEach((e) => { e.addEventListener("pointerenter", () => held.add(e)); e.addEventListener("pointerleave", () => held.delete(e)); });
     const synth = (win, el, types, x, y, rel = null) => { const o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: "mouse", pointerId: 1, isPrimary: true, view: win, relatedTarget: rel };
       types.forEach((t) => el.dispatchEvent(t.startsWith("pointer") ? new win.PointerEvent(t, o) : new win.MouseEvent(t, o))); };
-    let touch = () => {}; /* the conductor's: you moved, so it steps aside */
+    // the turns: one clock, each box plays at its own place in a 14s round and rests the rest of it, so one thing moves at a time
+    const ROUND = 14000, T0 = performance.now() + 600, at = (t, off) => (((t - T0 - off) % ROUND) + ROUND) % ROUND;
+    const E3 = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2), cl = (u) => Math.max(0, Math.min(1, u));
+    const putPtr = (p, x, y, o, s) => { p.style.transform = `translate(${x - s}px, ${y - s}px)`; p.style.opacity = o; };
 
-    // ---- North in the middle, the crew in front of it. A question opens out of the mark into the bar and goes; then the crew huddle
-    // on it: whoever speaks rises (calmly: a spring's bounce read as shaking), North's loader turns in their bubble and the mark's arm
-    // turns to them. Those not in the huddle wash back
-    const f = Q(".bn-f"), mk = f.querySelector(".nm"), arms = [...mk.querySelectorAll("svg g > path")], ab = f.querySelector(".ab"), abT = ab.querySelector("span"), PH0 = abT.textContent, ags = [...f.querySelectorAll(".ag")];
-    const gl = ags.map((a, i) => globe([...a.querySelectorAll(".gb circle")], i));
-    const point = (n) => arms.forEach((a, i) => (a.style.transform = i === n ? "scale(1.22)" : "scale(1)"));
-    const aim = (el) => { const r = mk.getBoundingClientRect(), q = el.getBoundingClientRect(), dx = q.left + q.width / 2 - (r.left + r.width / 2), dy = q.top + q.height * 0.15 - (r.top + r.height / 2); point(Math.round(((Math.atan2(dx, -dy) * 180) / Math.PI + 360) / 45) % 8); };
-    const talk = (i, ms = BEAT * 2) => { const a = ags[i]; if (!a) return; gl[i].rip = DS_D.ripple; aim(a); a.classList.add("is-on", "is-up"); clearTimeout(a._t); a._t = setTimeout(() => { a.classList.remove("is-on", "is-up"); point(-1); }, ms); };
-    let chatOn = false, chatT = 0; const chat = (open, hold) => { if (open === chatOn) return; chatOn = open; clearTimeout(chatT); const w = Math.min(f.clientWidth - 64, 420), E = "cubic-bezier(.32,.72,0,1)", D = open ? 650 : 480;
-        ab.animate(open ? [{ width: "64px", opacity: 0 }, { width: w + "px", opacity: 1 }] : [{ width: w + "px", opacity: 1 }, { width: "64px", opacity: 0 }], { duration: D, easing: E, fill: "forwards" });
-        mk.animate(open ? [{ transform: "translate(-50%, -50%)", opacity: 1 }, { transform: `translate(calc(-50% - ${w / 2 + 24}px), -50%) scale(.12)`, opacity: 0 }] : [{ transform: `translate(calc(-50% - ${w / 2 + 24}px), -50%) scale(.12)`, opacity: 0 }, { transform: "translate(-50%, -50%)", opacity: 1 }], { duration: D, easing: E, fill: "forwards" });
-        if (open && hold) chatT = setTimeout(() => chat(false), BEAT * 6); };
-    const ID = C.crew.map((a) => a.id), HUD = ["riley", "calvin", "orin"].map((n) => ID.indexOf(n)).filter((i) => i >= 0);
-    const huddle = (on) => { f.classList.toggle("is-hud", on); ags.forEach((a, i) => a.classList.toggle("is-in", on && HUD.includes(i))); };
-    // a question arrives: it opens out of the mark, comes in a letter at a time, goes, and the bar folds back
-    const askF = (q) => { clearInterval(f._ty); abT.textContent = ""; f.classList.add("is-q"); chat(true); let k = 0;
-      setTimeout(() => { f._ty = setInterval(() => { abT.textContent = q.slice(0, ++k); if (k >= q.length) clearInterval(f._ty); }, 32); }, 360);
-      const out = 360 + q.length * 32 + 650; setTimeout(() => chat(false), out); setTimeout(() => { abT.textContent = PH0; f.classList.remove("is-q"); }, out + 520); };
-    cover._chat = () => chat(!chatOn, true);
-    ags.forEach((a, i) => (a.onpointerenter = () => talk(i)));
-    mk.onclick = () => cover._chat();
-    f.onpointermove = (e) => { if (ags.some((a) => a.classList.contains("is-on"))) return; const r = mk.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); point((Math.round(((Math.atan2(dx, -dy) * 180) / Math.PI + 360) / 45) % 8)); };
-    f._fit = () => { const A = C.crew.reduce((x, a) => x + a.w / a.h, 0); f.style.setProperty("--ch", Math.max(80, Math.min(f.clientHeight * 0.46, (f.clientWidth - 64 - 10 * (C.crew.length - 1)) / A)) + "px"); }; requestAnimationFrame(f._fit); setTimeout(f._fit, 300);
-    part(f, null, (t, dt) => ags.forEach((a, i) => a.classList.contains("is-on") && gl[i].step(dt)));
-
-    // ---- the heatmap: six of Company Health's own squares, live. Point at one and it grows open over the rest; the conductor opens
-    // Inbound's demo held rate as Calvin names it
-    const HM = Q(".bn-hm");
-    { const c = HM, clip = c.querySelector(".clip"), fr = clip.querySelector("iframe"), CW = 168, CH = 88, X0 = 498 + 2 * CW, Y0 = 245; let S = 0.8;
-      const fit = () => { S = Math.min(0.9, (c.clientWidth - 48) / (2 * CW), (c.clientHeight - 48) / (3 * CH)); Object.assign(clip.style, { width: 2 * CW * S + "px", height: 3 * CH * S + "px" });
-        Object.assign(fr.style, { width: "1440px", height: "900px", transform: `scale(${S})`, left: -X0 * S + "px", top: -Y0 * S + "px" }); }; fit(); c._fit = fit;
-      fr.onload = () => { const d = fr.contentDocument; if (!d) return; const st = d.createElement("style"); st.textContent = "html,body{overflow:hidden!important}"; d.head.append(st); d.addEventListener("pointermove", (e) => e.isTrusted && touch(), { passive: true }); /* yours, not the conductor's own synthetic ones */ };
-      fr.src = fr.dataset.src;
-      const cells = () => { const d = fr.contentDocument; return d ? [...d.querySelectorAll(".hm-cell")].filter((e) => { const R = e.getBoundingClientRect(); return R.left >= X0 - 4 && R.right <= X0 + 2 * CW + 4 && R.top >= Y0 - 4 && R.bottom <= Y0 + 2 * CH + 4; }) : []; }; /* the top two rows: they open down inside the clip */
-      const shut = () => { const d = fr.contentDocument, o = d && d.querySelector(".hm-open"); if (o) { const R = o.getBoundingClientRect(); synth(fr.contentWindow, o, ["pointerout", "pointerleave", "mouseout", "mouseleave"], R.left - 5, R.top - 5, d.body); } };
-      c._shut = shut;
-      c._cell = (re) => { const e = cells().find((x) => re.test(x.textContent)) || cells()[0]; if (!e) return null; const R = e.getBoundingClientRect(), K = clip.getBoundingClientRect(); return { e, x: K.left + (R.left + 40 - X0) * S, y: K.top + (R.top + 34 - Y0) * S, R }; };
-      c._open = (re) => { const h = c._cell(re); if (!h) return; shut(); synth(fr.contentWindow, h.e, ["pointerover", "pointerenter", "mouseover", "mouseenter", "pointermove", "mousemove"], h.R.left + 40, h.R.top + 34); }; }
-    // ---- the ring: the product's own; still until you point at it
-    { const c = Q(".bn-ring"), fr = c.querySelector("iframe");
-      fr.onload = () => { const d = fr.contentDocument; if (!d) return; const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}"; d.head.append(st);
-        d.addEventListener("pointermove", (e) => e.isTrusted && touch(), { passive: true }); /* yours, not the conductor's own synthetic ones */
-        setTimeout(() => { const sv = d.querySelector(".dsx-f svg"); if (!sv) return; const R = sv.getBoundingClientRect(), sc = Math.min(1, (c.clientHeight - 56) / R.height, (c.clientWidth - 40) / R.width);
-          Object.assign(fr.style, { width: "820px", height: "600px", transform: `scale(${sc})`, left: c.clientWidth / 2 - (R.left + R.width / 2) * sc + "px", top: c.clientHeight / 2 + 8 - (R.top + R.height / 2) * sc + "px",
-            clipPath: `inset(${R.top - 8}px ${820 - R.right - 8}px ${600 - R.bottom - 8}px ${R.left - 8}px)` }); }, 400); }; /* the ring alone: its key stays in its own page */
-      Object.assign(fr.style, { width: "820px", height: "600px" }); fr.src = fr.dataset.src; }
-    // ---- the hover, in North's grain, through the questions people ask North (hover.js enter/leave, its numbers): a soft fill opens
-    // sideways out of the point the pointer came in at, an 18px seed inset 5px growing to the whole row in 0.5s on [0.32, 0.72, 0, 1],
-    // fading in over 200ms; leaving, it fades over 250ms on [0.4, 0, 1, 1]
-    const TX = Q(".bn-tx");
-    { const c = TX, rows = [...c.querySelectorAll(".hv-r")]; let on = null;
-      const enter = (el, x) => { const f = el.querySelector(".hv-f"), w = el.clientWidth, l = Math.max(0, Math.min(w - 18, x - 9)); f.getAnimations().forEach((a) => a.cancel());
-        f.animate([{ left: l + "px", right: w - l - 18 + "px", top: "5px", bottom: "5px" }, { left: "0px", right: "0px", top: "0px", bottom: "0px" }], { duration: 500, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
+    // ---- the hover (hover.js enter/leave, its numbers, here at 1.9x): a soft fill opens sideways out of the point the pointer came
+    // in at, an 18px seed inset 5px growing to the whole row in 0.5s on [0.32, 0.72, 0, 1], fading in over 200ms; leaving, it fades
+    // over 250ms on [0.4, 0, 1, 1]. On North's grain
+    { const c = Q(".bo-hov"), rows = [...c.querySelectorAll(".r")], pt = c.querySelector(".bo-ptr"), S = 1.9; let on = null;
+      const enter = (el, x) => { const f = el.querySelector(".f"), w = el.clientWidth, sd = 18 * S, l = Math.max(0, Math.min(w - sd, x - sd / 2)); f.getAnimations().forEach((a) => a.cancel());
+        f.animate([{ left: l + "px", right: w - l - sd + "px", top: 5 * S + "px", bottom: 5 * S + "px" }, { left: "0px", right: "0px", top: "0px", bottom: "0px" }], { duration: 500, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
         f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: "linear", fill: "forwards" }); };
-      const leave = (el) => { const f = el.querySelector(".hv-f"); f.animate([{ opacity: getComputedStyle(f).opacity }, { opacity: 0 }], { duration: 250, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }); };
+      const leave = (el) => { const f = el.querySelector(".f"); f.animate([{ opacity: getComputedStyle(f).opacity }, { opacity: 0 }], { duration: 250, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }); };
       const set = (row, x) => { if (row === on) return; if (on) leave(on); if (row) enter(row, x); on = row; };
       rows.forEach((r) => { r.onpointerenter = (e) => set(r, e.clientX - r.getBoundingClientRect().left); r.onpointerleave = () => on === r && set(null); });
-      c._at = (X, Y) => { const row = X == null ? null : rows.find((r) => { const q = r.getBoundingClientRect(); return Y >= q.top && Y < q.bottom + 4 && X >= q.left && X <= q.right; }) || null; set(row, row ? X - row.getBoundingClientRect().left : 0); }; /* page coordinates */
-      c._press = (i) => { const r = rows[i]; if (!r) return; r.classList.add("is-press"); setTimeout(() => r.classList.remove("is-press"), 160); };
-      c._row = (i) => rows[i]; }
-    // ---- Ask North: the sidebar's row, a size up, shimmering. Its K is the key: press it (or K on your keyboard) to ask the system
-    const AK = Q(".bn-ask");
-    AK._press = () => { const k = AK.querySelector("kbd"); k.classList.add("is-down"); setTimeout(() => k.classList.remove("is-down"), 150); AK.classList.add("is-up", "is-fast"); clearTimeout(AK._t); AK._t = setTimeout(() => AK.classList.remove("is-up", "is-fast"), 2400); };
-    AK.onclick = (e) => { AK._press(); KASK.open({ x: e.clientX, y: e.clientY, ctx: "Ask North", real: true }); };
-    // ---- voice, half again its size, on North's glass: the product's pill (shell.html .vx) frosting colour that drifts under it
-    // (files.jsx Wave's glass). Its meter is voice.jsx's own; the words come in one at a time and the line glides left as it grows
-    const VX = Q(".bn-vx");
-    { const c = VX, m = meter(c.querySelector("canvas")), ln = c.querySelector(".ln"); m.size(1.5); let lastMove = 0, said = 0;
-      const LINE = "Book 30 minutes with Heather tomorrow at 2 about Coastline Brokers."; /* voice.jsx VOICE_DEMO */
-      c._say = () => { const my = ++said, ws = LINE.split(" "); ln.classList.remove("is-over"); ln.innerHTML = `<span class="wd"></span>`; const wd = ln.firstChild;
-        ws.forEach((w, i) => setTimeout(() => { if (my !== said) return; const s = document.createElement("span"); s.textContent = w; wd.append(s); m.kick = performance.now();
-          const over = wd.scrollWidth - ln.clientWidth; ln.classList.toggle("is-over", over > 0); wd.style.transform = over > 0 ? `translateX(${-over}px)` : ""; }, 160 + i * 300));
-        setTimeout(() => { if (my !== said) return; ln.classList.remove("is-over"); ln.innerHTML = `<span class="ph">Listening…</span>`; }, 160 + ws.length * 300 + 2400); };
-      c.onpointermove = () => { const t = performance.now(); if (t - lastMove > 140) { m.kick = t; lastMove = t; } };
-      c.onclick = () => c._say();
-      part(c, null, (t, dt) => m.step(t, dt)); }
-    // ---- Outbound's daily ticks, abstract: its booked ARR a day (chat.jsx, the Outbound card: Oct 1–27, Oct 14 the day two SDRs
-    // moved, in salmon), drawn as TrendPlot draws them, edge to edge with no axis and no labels. Each is a key (visuals.jsx
-    // useKeyField on motion-spec's keys): under the pointer it rises, its neighbours less; what isn't under the pointer steps back
-    const TK = Q(".bn-tk");
-    { const c = TK, cv = c.querySelector("canvas"), g = cv.getContext("2d"), TOP = 46;
-      const SER = [22, 25, 21, 28, 24, 27, 30, 26, 29, 31, 28, 33, 30, 27, 14, 11, 12, 9, 13, 10, 8, 11, 9, 12, 10, 8, 9], AT = 13, KY = { lift: 23, spread: 7, k: 450, c: 22 };
-      let W = 0, H = 0, n = 0, pitch = 0, bw = 0, vals = [], mx = 1, mI = 0, v = new Float32Array(0), vel = v, born = performance.now();
-      const lay = () => { const dpr = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; if (!W || !H) return; cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        n = Math.max(40, Math.round(W / 6.4)); pitch = W / n; bw = Math.max(1.2, Math.min(3.4, pitch * 0.36));
-        vals = Array.from({ length: n }, (_, i) => { const t = (i / (n - 1)) * (SER.length - 1), a = Math.floor(t), b = Math.min(SER.length - 1, a + 1), k = t - a, u = (i / (n - 1)) * 96; return SER[a] + (SER[b] - SER[a]) * k + Math.sin(u * 1.7) * 1.2 + Math.sin(u * 0.53) * 1.6; });
-        mx = Math.max(...vals); mI = Math.round((AT / (SER.length - 1)) * (n - 1)); v = new Float32Array(n); vel = new Float32Array(n); };
-      const base = (i) => (vals[i] / mx) * (H - TOP);
-      c._x = null; /* where a pointer is over the ticks, from the tile's left; null when none is */
-      c._i = (x) => Math.max(0, Math.min(n - 1, Math.floor(x / pitch)));
-      c._mx = () => mI * pitch + pitch / 2;
-      c._sky = (x) => { const i = c._i(x); let s = 0, k = 0; for (let j = Math.max(0, i - 3); j <= Math.min(n - 1, i + 3); j++) { s += base(j); k++; } return H - s / k; }; /* the skyline, smoothed, for a pointer riding it */
-      c._top = (i) => H - base(i);
-      c._day = (x) => `Oct ${1 + Math.floor((c._i(x) / (n - 1)) * 26)}`;
-      c.onpointermove = (e) => { c._x = e.clientX - c.getBoundingClientRect().left; }; c.onpointerleave = () => (c._x = null);
-      lay(); c._lay = lay; new ResizeObserver(() => { if (c.clientWidth !== W || c.clientHeight !== H) lay(); }).observe(c); /* drawn at the size it shows, never stretched */
-      part(c, null, (t, dt) => { if (!n) return; const h = c._x == null ? null : c._i(c._x), cx = h == null ? null : h * pitch + pitch / 2;
-        for (let s = 0; s < 4; s++) for (let i = 0; i < n; i++) { const goal = cx == null ? 0 : Math.exp(-(((i * pitch - cx) / KY.spread) ** 2)), a = KY.k * (goal - v[i]) - KY.c * vel[i]; vel[i] += (a * dt) / 4; v[i] += (vel[i] * dt) / 4; }
+      // on its own: in from the left, onto Your Day, down to Dashboard, rest, down to Work, out; each time it comes in somewhere new
+      let lap = -1, xs = [0.3, 0.3, 0.3];
+      part(c, null, (t) => { if (held.has(c)) { pt.style.opacity = 0; return; } const ph = at(t, 0), C = c.getBoundingClientRect(), L = Math.floor((t - T0) / ROUND);
+        if (L !== lap) { lap = L; xs = [0.22 + ((L * 0.37) % 0.5), 0.3 + ((L * 0.61) % 0.45), 0.25 + ((L * 0.29) % 0.5)]; }
+        const R = rows.map((r) => r.getBoundingClientRect()), y = (i) => R[i].top - C.top + R[i].height * 0.55, x = (i) => R[i].left - C.left + R[i].width * xs[i];
+        const keys = [[0, -40, y(0) - 30, 0], [700, x(0) - 60, y(0), 1], [1500, x(0), y(0), 1], [2700, x(1), y(1), 1], [4300, x(1), y(1), 1], [5300, x(2), y(2), 1], [6300, x(2), y(2), 1], [7300, x(2) + 120, y(2) + 140, 0]];
+        if (ph > 7300) { pt.style.opacity = 0; set(null); return; }
+        let k = 0; while (k < keys.length - 2 && ph > keys[k + 1][0]) k++; const a = keys[k], b = keys[k + 1], u = E3(cl((ph - a[0]) / (b[0] - a[0]))), px = a[1] + (b[1] - a[1]) * u, py = a[2] + (b[2] - a[2]) * u;
+        putPtr(pt, px, py, a[3] + (b[3] - a[3]) * u, 1.9);
+        const row = rows.find((r, i) => py >= R[i].top - C.top && py < R[i].bottom - C.top && px >= R[i].left - C.left) || null; set(row, row ? px - (row.getBoundingClientRect().left - C.left) : 0); }); }
+
+    // ---- the mark: its arm turns to the pointer (the product's own), and on its own, once a round, the arms rise in turn, round the mark
+    { const c = Q(".bo-mark"), mk = c.querySelector(".nm"), arms = [...mk.querySelectorAll("svg g > path")];
+      const point = (n) => arms.forEach((a, i) => (a.style.transform = i === n ? "scale(1.22)" : "scale(1)"));
+      c.onpointermove = (e) => { const r = mk.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); point(Math.round(((Math.atan2(dx, -dy) * 180) / Math.PI + 360) / 45) % 8); };
+      c.onpointerleave = () => point(-1);
+      part(c, null, (t) => { if (held.has(c)) return; const ph = at(t, 2600); point(ph < 8 * 140 + 300 ? Math.min(8, Math.floor(ph / 140)) % 9 : -1); }); }
+
+    // ---- the caption at the pointer (chat.jsx: the bubble's 4px corner on the cursor, 0.4 to 1 on a spring of 0.4s, bounce 0.2;
+    // 200px wide, widening with what you write). Here at 1.5x: it grows out of the pointer, the question comes in, it folds back
+    { const c = Q(".bo-cap"), z = c.querySelector(".z"), kb = c.querySelector(".bo-kb"), tx = kb.querySelector(".kb-t"), pt = z.querySelector(".bo-ptr"), Qn = "Why did it drop here?", cv = document.createElement("canvas").getContext("2d");
+      const SK = ((2 * Math.PI) / 0.4) ** 2, SD = 2 * 0.8 * Math.sqrt(SK); let s = 0.4, sv = 0, last = 0, mode = 0, typed = -1;
+      const width = (v) => { cv.font = `500 15px ${getComputedStyle(c).fontFamily}`; return Math.round(Math.max(200, Math.min(440, Math.ceil(cv.measureText(v || "Ask about this…").width) + 44))); };
+      kb.style.width = width("") + "px";
+      part(c, null, (t, dt) => { const ph = held.has(c) ? 3000 : at(t, 4800); /* pointed at, it holds open */
+        const want = ph < 900 ? 0 : ph < 6200 ? 1 : 2; if (want === 1 && mode !== 1) { s = 0.4; sv = 0; } mode = want;
+        if (mode === 1) for (let i = 0; i < 4; i++) { const a = SK * (1 - s) - SD * sv; sv += (a * dt) / 4; s += (sv * dt) / 4; } else s += (0.4 - s) * Math.min(1, dt * 16);
+        const o = mode === 1 ? cl((ph - 900) / 180) : mode === 2 ? 1 - cl((ph - 6200) / 180) : 0; kb.style.opacity = o; kb.style.transform = `scale(${s})`;
+        const n = mode === 1 ? Math.max(0, Math.min(Qn.length, Math.floor((ph - 1700) / 55))) : mode === 2 ? Qn.length : 0;
+        if (n !== typed) { typed = n; const v = Qn.slice(0, n); tx.innerHTML = v ? esc(v) : "<i>Ask about this…</i>"; kb.style.width = width(v) + "px"; }
+        pt.style.opacity = ph > 6800 && ph < 7600 ? 1 - cl((ph - 6800) / 400) : ph > 13000 ? cl((ph - 13000) / 400) : ph >= 7600 && ph <= 13000 ? 0 : 1; }); }
+
+    // ---- a huddle (agents.jsx Huddle): who's in it, how long, a caret; while it's live each of them takes a turn, rising a step and
+    // settling (calmer than the product's bounce, which read as shaking). It runs six seconds, says so, and rests
+    { const c = Q(".bo-hud"), h = c.querySelector(".hd-h"), s = h.querySelector(".hd-s"), w = h.querySelector(".hd-l i"), ob = h.querySelector(".hd-orbs");
+      fetch("img/bento/huddle-orbs.html").then((r) => r.text()).then((x) => { const d = document.createElement("div"); d.innerHTML = x; const o = d.firstElementChild; if (o) ob.replaceWith(o); }).catch(() => {});
+      let was = "";
+      part(c, null, (t) => { const ph = held.has(c) ? 2000 : at(t, 7600), live = ph < 6000, secs = live ? Math.max(1, Math.ceil(ph / 1000)) : 6, k = `${live}${secs}`; if (k === was) return; was = k;
+        h.classList.toggle("is-live", live); s.textContent = secs + "s"; w.textContent = live ? "huddling" : "huddled"; }); }
+
+    // ---- the anchor: press K (or click) and the caption grows out of your pointer, to ask about any of it
+    { const g = Q(".bo-anc .ka"); g.onclick = (e) => KASK.open({ x: e.clientX, y: e.clientY, ctx: "North, taken apart", real: true }); }
+
+    // ---- the keys: Outbound's booked ARR a day around Oct 14, the day two SDRs moved (chat.jsx, the Outbound card), close up: one
+    // bar a day at 2.4x, the day it changed in salmon. Each is a key (visuals.jsx useKeyField, motion-spec keys: lift 23px, spring
+    // 450 / 22, here at 2.4x): it rises under the pointer, its neighbours less, and what isn't under the pointer steps back
+    { const c = Q(".bo-tk"), cv = c.querySelector("canvas"), g = cv.getContext("2d"), pt = c.querySelector(".bo-ptr"), Z = 2.4;
+      const DAYS = [26, 29, 31, 28, 33, 30, 27, 14, 11, 12, 9, 13, 10], MK = 6, KY = { lift: 23 * Z, k: 450, c: 22 }; /* Oct 8 to Oct 20; Oct 14 at 6 */
+      let W = 0, H = 0, pitch = 0, bw = 0, v = new Float32Array(DAYS.length), vel = new Float32Array(DAYS.length), x0 = null;
+      const lay = () => { const dpr = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; if (!W || !H) return; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0); pitch = W / DAYS.length; bw = Math.min(3.4 * Z, pitch * 0.36); };
+      lay(); new ResizeObserver(() => { if (c.clientWidth !== W || c.clientHeight !== H) lay(); }).observe(c); c._lay = lay;
+      const top = 104, base = (i) => (DAYS[i] / 33) * (H - top), my = () => c._my;
+      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); x0 = e.clientX - r.left; }; c.onpointerleave = () => (x0 = null);
+      part(c, null, (t, dt) => { if (!W) return; let px = x0;
+        if (!held.has(c)) { const ph = at(t, 9300), u = cl((ph - 300) / 2600); if (ph < 3600) { px = 8 + (MK * pitch + pitch / 2 - 8) * E3(u); const i = Math.max(0, Math.min(DAYS.length - 1, Math.floor(px / pitch))); putPtr(pt, px, H - base(i) + 30, ph < 300 ? ph / 300 : ph > 3300 ? 1 - (ph - 3300) / 300 : 1, 1.6); } else { px = null; pt.style.opacity = 0; } } else pt.style.opacity = 0;
+        const h = px == null ? null : Math.max(0, Math.min(DAYS.length - 1, Math.floor(px / pitch))), cx = h == null ? null : h * pitch + pitch / 2, sp = pitch * 1.1;
+        for (let s2 = 0; s2 < 4; s2++) for (let i = 0; i < DAYS.length; i++) { const goal = cx == null ? 0 : Math.exp(-(((i * pitch + pitch / 2 - cx) / sp) ** 2)), a = KY.k * (goal - v[i]) - KY.c * vel[i]; vel[i] += (a * dt) / 4; v[i] += (vel[i] * dt) / 4; }
         g.clearRect(0, 0, W, H);
-        for (let i = 0; i < n; i++) { const u = Math.min(1, Math.max(0, (t - born - (i / n) * 600) / 700)), hh = Math.max(0, base(i) * (1 - Math.pow(1 - u, 3)) + KY.lift * v[i]);
-          g.globalAlpha = h == null || i === h ? 1 : 0.45; g.fillStyle = i === mI ? "#ff725c" : "#6d4fc2"; g.fillRect(i * pitch + pitch / 2 - bw / 2, H - hh, bw, hh); }
+        for (let i = 0; i < DAYS.length; i++) { const hh = Math.max(0, base(i) + KY.lift * v[i]); g.globalAlpha = h == null || i === h ? 1 : 0.45; g.fillStyle = i === MK ? "#ff725c" : "#6d4fc2"; g.fillRect(i * pitch + pitch / 2 - bw / 2, H - hh, bw, hh); }
         g.globalAlpha = 1; }); }
-    // ---- the films below play while they're in view, and again when you point at one
-    const play = (v) => { try { v.currentTime = 0; } catch {} const p = v.play(); p && p.catch(() => {}); };
-    const vio = new IntersectionObserver((es) => es.forEach((e) => { const v = e.target.querySelector("video"); if (!v) return; if (e.isIntersecting) { const q = v.play(); q && q.catch(() => {}); } else v.pause(); }), { root: cover, threshold: 0.2 });
-    cover.querySelectorAll(".bn-film").forEach((c) => { const v = c.querySelector("video"); vio.observe(c); c.addEventListener("pointerenter", () => play(v)); });
 
-    // ---- the conductor: one pointer plays the first screen, in the order a question goes through North. It comes up through the
-    // questions in the grain and picks "Why is Outbound behind?"; North takes it out of its mark and the crew huddle on it (Riley,
-    // Calvin, Orin, Riley: the product's huddle). While they talk the pointer reads what they read: Inbound's demo held rate opens as
-    // Calvin names it, and it rides Outbound's days to Oct 14 as Orin does. There it presses K and asks the system how the ticks lift;
-    // the caption grows out of it and says where that goes. Then voice, on its own. Move your pointer and it steps aside
-    { const bn = Q(".bn"), pt = Q(".bn-ptr"), TILES = [...bn.children].filter((e) => !e.classList.contains("bn-ov")), LOOP = 21500;
-      let T0 = performance.now() + 1200, fired = new Set(), wp = null, inside = false, mineAt = -1e9, was = false, kbMine = false;
-      const B = () => bn.getBoundingClientRect(), rel = (R) => { const b = B(); return { x: R.left - b.left, y: R.top - b.top, w: R.width, h: R.height }; };
-      const ways = () => { const b = B(), t = rel(TX.getBoundingClientRect()), r1 = rel(TX._row(1).getBoundingClientRect()), k = rel(TK.getBoundingClientRect()), hm = rel(HM.getBoundingClientRect()), cell = HM._cell(/50\.7%/);
-        return { a0: { x: t.x + t.w * 0.78, y: t.y + t.h - 14 }, a1: { x: r1.x + Math.min(r1.w - 24, 168), y: r1.y + r1.h / 2 + 3 }, a2: cell ? { x: cell.x - b.left, y: cell.y - b.top } : { x: hm.x + hm.w * 0.4, y: hm.y + hm.h * 0.45 }, k }; };
-      const E = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
-      const glide = (a, b, u, arc = 0) => { const e = E(u), dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1, s = Math.sin(Math.PI * e) * arc; return { x: a.x + dx * e - (dy / L) * s, y: a.y + dy * e + (dx / L) * s }; };
-      const seg = (tt, a, b) => Math.min(1, Math.max(0, (tt - a) / (b - a)));
-      const ride = (x) => ({ x: wp.k.x + x, y: wp.k.y + TK._sky(x) + 12 }); /* on the days' tops, a little into them, so the key under it rises past the tip */
-      const where = (tt) => { const W = wp, mxk = TK._mx(), a3 = ride(10);
-        if (tt < 400) return { ...W.a0, o: tt / 400 };
-        if (tt < 2600) return { ...glide(W.a0, W.a1, seg(tt, 400, 2600), -16), o: 1 };
-        if (tt < 3400) return { ...W.a1, o: 1 };
-        if (tt < 4500) return { ...glide(W.a1, W.a2, seg(tt, 3400, 4500), 22), o: 1 };
-        if (tt < 8500) return { ...W.a2, o: 1 };
-        if (tt < 9300) return { ...glide(W.a2, a3, seg(tt, 8500, 9300), 34), o: 1 };
-        if (tt < 10900) return { ...ride(10 + (mxk - 10) * E(seg(tt, 9300, 10900))), o: 1 };
-        if (tt < 15600) return { ...ride(mxk), o: 1 };
-        const e = ride(mxk), u = seg(tt, 15600, 16200); return { x: e.x + 14 * u, y: e.y + 10 * u, o: 1 - u }; };
-      const at = (ms, fn) => { if (fired.has(ms)) return; fired.add(ms); fn(); };
-      const Q1 = "how do the ticks lift?";
-      const cue = (tt, P) => { const X = B().left + P.x, Y = B().top + P.y;
-        tt >= 2950 && at(2950, () => TX._press(1));
-        tt >= 3100 && at(3100, () => askF(QS[1]));
-        tt >= 5000 && at(5000, () => huddle(true));
-        [[5300, "riley"], [6800, "calvin"], [8300, "orin"], [9800, "riley"]].forEach(([ms, who]) => tt >= ms && at(ms, () => talk(ID.indexOf(who), 1450)));
-        tt >= 6900 && at(6900, () => HM._open(/50\.7%/));
-        tt >= 8450 && at(8450, () => HM._shut());
-        tt >= 11500 && at(11500, () => huddle(false));
-        tt >= 11800 && at(11800, () => AK._press());
-        tt >= 11950 && at(11950, () => KASK.open({ x: X, y: Y, ctx: `Outbound · ${TK._day(P.x - wp.k.x)}`, near: "c-DailyTicks", real: false }));
-        for (let i = 1; i <= Q1.length; i++) { const ms = 12550 + i * 55; tt >= ms && at(ms, () => KASK.type(Q1.slice(0, i))); }
-        tt >= 15300 && at(15300, () => KASK.close());
-        tt >= 16700 && at(16700, () => VX._say()); };
-      const quiet = () => { pt.style.opacity = 0; TX._at(null); HM._shut(); huddle(false); TK._x = null; TILES.forEach((e) => e.classList.remove("is-pt")); if (KASK.on && !KASK.real) KASK.close(); };
-      touch = () => { mineAt = performance.now(); if (!was) { was = true; quiet(); } };
-      bn.addEventListener("pointermove", touch, { passive: true }); bn.addEventListener("pointerenter", () => (inside = true)); bn.addEventListener("pointerleave", () => { inside = false; mineAt = performance.now(); });
-      cover._k = () => { touch(); AK._press(); }; cover._tt = () => performance.now() - T0; /* where the score is (for checking it) */
-      part(bn, null, (t) => { if (inside || t - mineAt < 3500 || cover.scrollTop > bn.offsetHeight * 0.6) { if (!was) { was = true; quiet(); } return; } /* yours, or scrolled past: it waits */
-        if (was) { was = false; T0 = t + 400; fired = new Set(); wp = null; }
-        let tt = t - T0; if (tt < 0) return; if (tt >= LOOP) { T0 += LOOP * Math.floor(tt / LOOP); tt = t - T0; fired = new Set(); wp = null; }
-        wp = ways(); /* every frame: the heatmap may only now have loaded, the page may have moved */
-        const P = where(tt); pt.style.opacity = Math.max(0, Math.min(1, P.o)); pt.style.transform = `translate(${P.x - 1}px, ${P.y - 1}px)`;
-        const on = P.o > 0.05; TILES.forEach((e) => { const r = rel(e.getBoundingClientRect()), hit = on && P.x >= r.x && P.x < r.x + r.w && P.y >= r.y && P.y < r.y + r.h; e.classList.toggle("is-pt", hit); });
-        const b = B(); TX._at(on ? b.left + P.x : null, b.top + P.y);
-        const k = wp.k; TK._x = on && P.x >= k.x && P.x < k.x + k.w && P.y >= k.y && P.y < k.y + k.h ? P.x - k.x : null;
-        if (KASK.on && !KASK.real) KASK.place(b.left + P.x, b.top + P.y);
-        cue(tt, P); }); }
+    // ---- Ask North: the sidebar's row, much bigger; light rises through the word like light through glass (shell.html nm-text, 6s);
+    // its sun clears the horizon as each pass begins. Point at it and the light passes faster, as it does on the chart's Ask
+    { const c = Q(".bo-ask"); part(c, null, (t) => { const ph = (t - T0) % 6000; c.classList.toggle("is-up", held.has(c) || (ph > 0 && ph < 2700)); c.classList.toggle("is-fast", held.has(c)); }); }
 
-    cover._fit = () => { const h = Q(".bn-hm"); h && h._fit && h._fit(); f._fit(); TK._lay(); /* the conductor finds its way again next loop */ cover.querySelectorAll(".bk").forEach((c) => c.querySelector("iframe.is-in") && fitKit(c)); cover.querySelectorAll(".btm").forEach((c) => c._lay && c._lay()); };
+    // ---- the ring: the product's own, close up; once a round the pointer reads round part of it
+    { const c = Q(".bo-ring"), fr = c.querySelector("iframe"); let R = null;
+      fr.onload = () => { const d = fr.contentDocument; if (!d) return; const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}"; d.head.append(st);
+        setTimeout(() => { const sv = d.querySelector(".dsx-f svg"); if (!sv) return; R = sv.getBoundingClientRect(); const sc = Math.min((c.clientHeight - 40) / R.height, (c.clientWidth - 28) / R.width);
+          Object.assign(fr.style, { width: "820px", height: "600px", transform: `scale(${sc})`, left: c.clientWidth / 2 - (R.left + R.width / 2) * sc + "px", top: c.clientHeight / 2 - (R.top + R.height / 2) * sc + "px", clipPath: `inset(${R.top - 6}px ${820 - R.right - 6}px ${600 - R.bottom - 6}px ${R.left - 6}px)` }); }, 400); };
+      Object.assign(fr.style, { width: "820px", height: "600px" }); fr.src = fr.dataset.src; let out = true;
+      part(c, null, (t) => { if (!R || held.has(c)) return; const ph = at(t, 1200), d = fr.contentDocument; if (!d) return;
+        if (ph < 2600) { out = false; const ang = (ph / 2600) * Math.PI * 1.5 - Math.PI / 2, x = R.left + R.width / 2 + Math.cos(ang) * R.width * 0.4, y = R.top + R.height / 2 + Math.sin(ang) * R.height * 0.4, el = d.elementFromPoint(x, y); if (el) synth(fr.contentWindow, el, ["pointerover", "pointermove", "mouseover", "mousemove"], x, y); }
+        else if (!out) { out = true; synth(fr.contentWindow, d.elementFromPoint(R.left + 2, R.top + 2) || d.body, ["pointerout", "pointerleave", "mouseout", "mouseleave"], R.left - 20, R.top - 20, d.body); } }); }
+
+    // ---- voice on North's glass (files.jsx Wave: colour drifting under frosted paper): the product's meter (voice.jsx Wave: fourteen
+    // bars, centre-weighted, each with its own flicker) at 3x, and the words coming in one at a time under it
+    { const c = Q(".bo-vx"), m = meter(c.querySelector("canvas")), ln = c.querySelector(".ln"); m.size(3); let said = 0, lastMove = 0;
+      const LINE = "Book 30 minutes with Heather tomorrow at 2."; /* voice.jsx VOICE_DEMO */
+      const say = () => { const my = ++said, ws = LINE.split(" "); ln.classList.remove("is-over"); ln.innerHTML = `<span class="wd"></span>`; const wd = ln.firstChild;
+        ws.forEach((w, i) => setTimeout(() => { if (my !== said) return; const s = document.createElement("span"); s.textContent = w; wd.append(s); m.kick = performance.now(); const over = wd.scrollWidth - ln.clientWidth; ln.classList.toggle("is-over", over > 0); wd.style.transform = over > 0 ? `translateX(${-over}px)` : ""; }, 160 + i * 300));
+        setTimeout(() => { if (my !== said) return; ln.classList.remove("is-over"); ln.innerHTML = `<span class="ph">Listening…</span>`; }, 160 + ws.length * 300 + 2000); };
+      c.onpointermove = () => { const t = performance.now(); if (t - lastMove > 140) { m.kick = t; lastMove = t; } }; c.onclick = say;
+      let lap = -1; part(c, null, (t, dt) => { const L = Math.floor((t - T0 - 3400) / ROUND); if (L !== lap && at(t, 3400) < 400 && !held.has(c)) { lap = L; say(); } m.step(t, dt); }); }
+
+    // ---- working: the product's loader (goals.jsx DotSphere on Seth's tuning), big, paper on navy; a ripple once a round
+    { const c = Q(".bo-ld"), gs = globe([...c.querySelectorAll(".gl circle")]); c.onclick = () => (gs.rip = DS_D.ripple);
+      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); gs.lean = DS_D.tilt + ((e.clientY - (r.top + r.height / 2)) / r.height) * 70; }; c.onpointerleave = () => (gs.lean = DS_D.tilt);
+      let lap = -1; part(c, null, (t, dt) => { const L = Math.floor((t - T0 - 10600) / ROUND); if (L !== lap && at(t, 10600) < 300) { lap = L; gs.rip = DS_D.ripple; } gs.step(dt); }); }
+
+    // ---- Company Health: its own squares, live, a size up; once a round one grows open over the rest, a different one each time
+    const HM = Q(".bo-hm");
+    { const c = HM, clip = c.querySelector(".clip"), fr = clip.querySelector("iframe"), CW = 168, CH = 88, X0 = 498 + 2 * CW, Y0 = 245; let S = 1;
+      const fit = () => { S = Math.min(1.5, (c.clientWidth - 72) / (3 * CW), (c.clientHeight - 72) / (2 * CH)); Object.assign(clip.style, { width: 3 * CW * S + "px", height: 2 * CH * S + "px" });
+        Object.assign(fr.style, { width: "1440px", height: "900px", transform: `scale(${S})`, left: -(X0 - CW) * S + "px", top: -Y0 * S + "px" }); }; fit(); c._fit = fit; new ResizeObserver(fit).observe(c); /* fitted to the box it's actually in */
+      fr.onload = () => { const d = fr.contentDocument; if (!d) return; const st = d.createElement("style"); st.textContent = "html,body{overflow:hidden!important}"; d.head.append(st); };
+      fr.src = fr.dataset.src;
+      const cells = () => { const d = fr.contentDocument; return d ? [...d.querySelectorAll(".hm-cell")].filter((e) => { const R = e.getBoundingClientRect(); return R.left >= X0 - CW - 4 && R.right <= X0 + 2 * CW + 4 && R.top >= Y0 - 4 && R.bottom <= Y0 + CH + 4; }) : []; }; /* the top row: they open down inside the clip */
+      const shut = () => { const d = fr.contentDocument, o = d && d.querySelector(".hm-open"); if (o) { const R = o.getBoundingClientRect(); synth(fr.contentWindow, o, ["pointerout", "pointerleave", "mouseout", "mouseleave"], R.left - 5, R.top - 5, d.body); } };
+      let lap = -1, open = false;
+      part(c, null, (t) => { if (held.has(c)) return; const ph = at(t, 6600), L = Math.floor((t - T0 - 6600) / ROUND);
+        if (ph < 2800 && L !== lap) { const cs = cells(); if (!cs.length) return; lap = L; const e = cs[((L % cs.length) + cs.length) % cs.length], R = e.getBoundingClientRect(); synth(fr.contentWindow, e, ["pointerover", "pointerenter", "mouseover", "mouseenter", "pointermove", "mousemove"], R.left + 40, R.top + 34); open = true; }
+        else if (ph >= 2800 && open) { open = false; shut(); } }); }
+
+    cover._fit = () => { HM._fit && HM._fit(); cover.querySelectorAll(".bk").forEach((c) => c.querySelector("iframe.is-in") && fitKit(c)); cover.querySelectorAll(".btm").forEach((c) => c._lay && c._lay()); };
     // ---- chat and cards: each one the product's own component, laid out at its size and fitted to its box (never past real size)
     const fitKit = (c) => { const fr = c.querySelector("iframe"), d = fr.contentDocument; if (!d || !d.body) return; const blk = d.querySelector(".ds-blk") || d.body, BW = blk.getBoundingClientRect().width || 1200;
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; blk.querySelectorAll("*").forEach((e) => { const R = e.getBoundingClientRect(); if (R.width < 2 || R.height < 2 || R.width > BW * 0.92) return; x0 = Math.min(x0, R.left); y0 = Math.min(y0, R.top); x1 = Math.max(x1, R.right); y1 = Math.max(y1, R.bottom); });
@@ -1345,7 +1397,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // arrives on a spring of 0.4s, bounce 0.2). Its top line says what's under the pointer; as you type it turns into where Enter
   // goes: a move, a part, a component, a section, a rule, a color, a timing, a foundation. ↑ ↓ for the next one, Esc to put it away
   const KASK = (() => {
-    const el = h("div", "kb", document.body), BUB_MIN = 200, BUB_MAX = 440, K = { on: false, real: false, x: 0, y: 0, w: BUB_MIN, ctx: "", hit: [], sel: 0 };
+    const el = h("div", "kq", document.body), BUB_MIN = 200, BUB_MAX = 440, K = { on: false, real: false, x: 0, y: 0, w: BUB_MIN, ctx: "", hit: [], sel: 0 };
     el.innerHTML = `<div class="kb-c"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="6" width="2" height="4" rx=".5" fill="currentColor"/><rect x="5" y="4" width="2" height="6" rx=".5" fill="currentColor"/><rect x="8" y="2" width="2" height="8" rx=".5" fill="currentColor"/></svg><span></span><b>×</b></div><input type="text" spellcheck="false" autocomplete="off" placeholder="Ask about the system…" aria-label="Ask about the system">`;
     const cap = el.querySelector(".kb-c span"), gl = el.querySelector(".kb-c b"), inp = el.querySelector("input"), cvx = document.createElement("canvas").getContext("2d");
     // what can be found: everything the rail reaches, each section's components, the rules, every color and every timing
@@ -1405,13 +1457,12 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     d.addEventListener("pointermove", (e) => (LP = map(e)), { passive: true });
     if (!/north\.html/.test(fr.src)) d.addEventListener("keydown", (e) => { if ((e.key === "k" || e.key === "K") && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName || "") && !e.target.isContentEditable) { e.preventDefault(); const p = LP || { x: innerWidth / 2, y: innerHeight / 2 }; KASK.open({ x: p.x, y: p.y, ...under(p), real: true }); } }); }, true);
   const under = (p) => { const e = document.elementFromPoint(p.x, p.y), here = { ctx: NAME[cur] || (cur && cur.startsWith("c-") ? human(cur.slice(2)) : "") || "North, taken apart", near: cur }; if (!e) return here;
-    if (e.closest(".bn-tk")) { const c = e.closest(".bn-tk"); return { ctx: `Outbound · ${c._day(p.x - c.getBoundingClientRect().left)}`, near: "c-DailyTicks" }; }
-    const t = e.closest(".bn > *, .bnh > *"), l = t && t.querySelector(":scope > .bn-l"); if (l && l.textContent) return { ctx: l.textContent, near: t.dataset.go || null }; if (t && t.classList.contains("bn-ask")) return { ctx: "Ask North", near: null };
+    const t = e.closest(".bo > *"), l = t && t.querySelector(":scope > .bn-l"); if (l && l.textContent) return { ctx: l.textContent, near: t.dataset.go || null };
     const r = e.closest(".ri"); if (r) return { ctx: r.textContent.trim(), near: r.dataset.id || null };
     return here; };
   addEventListener("keydown", (e) => { if ((e.key !== "k" && e.key !== "K") || e.metaKey || e.ctrlKey || e.altKey || (KASK.on && KASK.real)) return;
     const t = e.target; if (/input|textarea|select/i.test(t.tagName || "") || t.isContentEditable) return;
-    e.preventDefault(); const p = LP || { x: innerWidth / 2, y: innerHeight / 2 }; if (cur === "overview" && !cover.hidden && cover._k) cover._k();
+    e.preventDefault(); const p = LP || { x: innerWidth / 2, y: innerHeight / 2 };
     KASK.open({ x: p.x, y: p.y, ...under(p), real: true }); });
   // ---------- a component: its design-system preview (the real component, stand-in data), on the stage under its caption. The preview
   // is drawn at its own width and never scaled up; the stage scrolls when it's tall
