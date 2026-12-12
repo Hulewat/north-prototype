@@ -417,7 +417,7 @@ pre.spec-out .s { color: var(--teal); }
 .bo-wrap .wd.is-on { transform: scale(1.16); }
 .bo-wrap .rest { transition: opacity .4s var(--soft); } .bo-wrap.is-drawn .rest { opacity: 0; }
 /* the charts beside the teams: each the product's own, drawn at the box's size */
-.bch { background: var(--paper) !important; }
+.bch { background: var(--paper) !important; cursor: pointer; }
 .bch svg.ch { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; font-family: var(--f); font-variant-numeric: tabular-nums; }
 .ch-mk svg.ch { display: none; }
 .ch-mk { padding: 28px; display: grid; grid-template-rows: auto 1fr; gap: 14px; }
@@ -1321,7 +1321,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const TEAM = { riley: ["Sales", "#e1e8de", "#1d4a3a"], orin: ["GTM", "#cfd8ea", "#1f3f6e"], fia: ["For customers", "#f6e6c4", "#6b4a12"], calvin: ["Customer Value", "#f4e0d4", "#6e3420"],
       marco: ["Marketing", "#f5dde2", "#6e2443"], penny: ["Finance", "#dce8de", "#1f5040"], dean: ["Company brain", "#e9dfea", "#4e2a5c"] }; /* agents-team.jsx TEAMS: each lead's department */
     const team = (k, i) => { const [n, bg, ink] = TEAM[k]; return `<div class="btm" data-team="${k}" style="--a:t${k};--bg:${bg};--nk:${ink}"><span class="nmh" data-label="${n}" style="--d:${(i * 0.85).toFixed(2)}s">${n}</span></div>`; };
-    const chb = (cls, a, label, inner = "") => `<div class="bch ${cls}" style="--a:${a}" role="img" aria-label="${esc(label)}"><svg class="ch" aria-hidden="true"></svg>${inner}</div>`;
+    const CGO = { "ch-tk": ["c-TickBar", "Tick bar"], "ch-win": ["c-Ring", "Ring"], "ch-ttv": ["c-Range", "Range"], "ch-mk": ["c-HorizontalBars", "Horizontal bars"], "ch-rl": ["c-Ruler", "Ruler"], "ch-arr": ["c-Column", "Column"], "ch-lg": ["c-Area", "Area"] }; /* each chart's component (ds.jsx TYPES: BookedTicks is the board's tick chart, WinRings a ring, TtvLollipop the range, LogosArea the area) */
+    const chb = (cls, a, label, inner = "") => `<div class="bch ${cls}" style="--a:${a}" role="img" aria-label="${esc(label)}" data-go="${CGO[cls][0]}" data-n="${CGO[cls][1]}"><svg class="ch" aria-hidden="true"></svg>${inner}</div>`;
     const GRAIN = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cgr" x="-25%" y="-25%" width="150%" height="150%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="t"/><feColorMatrix in="t" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g0"/><feComponentTransfer in="g0" result="g"><feFuncR type="linear" slope="0.5" intercept="0.05"/><feFuncG type="linear" slope="0.5" intercept="0.05"/><feFuncB type="linear" slope="0.5" intercept="0.05"/></feComponentTransfer><feBlend in="g" in2="SourceGraphic" mode="soft-light" result="b"/><feComposite in="b" in2="SourceGraphic" operator="in"/></filter></svg>`; /* ds.jsx GRAIN: the product's grain on every mark */
     const CHN = [["Events & Conferences", 52], ["Paid Social", 35], ["Paid Search (Branded)", 26], ["Organic Search", 12]]; /* teams.jsx CH: October, Medium+ inbound, the top four of 154 demos */
     const CHAN = `<div class="cm-t" data-t="By channel · 154 demos in October">By channel · 154 demos in October</div><div class="cm-rows">${CHN.map(([l, n], r) => { const k = Math.max(1, Math.round((n / 52) * 14)), col = r === 0 ? "#6d4fc2" : r < 3 ? "#8a73d6" : "#b9abeb";
@@ -1729,7 +1730,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         borderRadius: fl ? (r ? "14px 4px 14px 14px" : "4px 14px 14px 14px") : r ? "14px 14px 4px 14px" : "14px 14px 14px 4px" }); };
     const fitW = () => { cvx.font = `500 15px ${getComputedStyle(inp).fontFamily}`; K.w = Math.round(Math.max(BUB_MIN, Math.min(BUB_MAX, Math.ceil(cvx.measureText(inp.value || inp.placeholder).width) + 44))); place(); };
     const show = () => { const v = inp.value.trim(); K.hit = v ? find(v) : []; K.sel = Math.min(K.sel, Math.max(0, K.hit.length - 1)); const h0 = K.hit[K.sel];
-      cap.textContent = !v ? K.ctx : h0 ? `${h0.name} · ${h0.where}` : "Nothing by that name yet"; gl.textContent = h0 || (!v && K.ctx) ? "↵" : "×"; };
+      cap.textContent = h0 ? `${h0.name} · ${h0.where}` : K.ctx; gl.textContent = h0 || here() ? "↵" : "×"; }; /* what you type that matches nothing leaves the topic as it was: Enter still goes there */
     // the spring (motion's visualDuration 0.4, bounce 0.2) on the scale; the opacity over 180ms
     const SK = ((2 * Math.PI) / 0.4) ** 2, SD = 2 * 0.8 * Math.sqrt(SK); let s = 0.4, sv = 0, oT = 0, oA = 0, oB = 0, shut = false, raf = 0, last = 0;
     const frame = (t) => { const dt = Math.min(0.032, last ? (t - last) / 1000 : 0.016); last = t;
@@ -1748,10 +1749,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // Enter with nothing typed takes you to what's under the pointer
     const here = () => { if (K.near && K.near !== cur) return { go: () => nav(K.near) }; const f = find(K.ctx)[0]; return f && f.id !== cur ? f : null; };
     inp.addEventListener("input", () => { K.sel = 0; show(); fitW(); });
-    inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); K.close(); } else if (e.key === "Enter") { e.preventDefault(); const h0 = inp.value.trim() ? K.hit[K.sel] : here(); K.close(); if (h0) h0.go(); }
+    inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); K.close(); } else if (e.key === "Enter") { e.preventDefault(); const h0 = (inp.value.trim() && K.hit[K.sel]) || here(); K.close(); if (h0) h0.go(); }
       else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && K.hit.length) { e.preventDefault(); K.sel = (K.sel + (e.key === "ArrowDown" ? 1 : K.hit.length - 1)) % K.hit.length; show(); } });
     inp.addEventListener("blur", () => K.real && setTimeout(() => document.activeElement !== inp && K.close(), 120));
-    gl.addEventListener("mousedown", (e) => e.preventDefault()); gl.onclick = () => { const h0 = inp.value.trim() ? K.hit[K.sel] : here(); K.close(); if (h0) h0.go(); };
+    gl.addEventListener("mousedown", (e) => e.preventDefault()); gl.onclick = () => { const h0 = (inp.value.trim() && K.hit[K.sel]) || here(); K.close(); if (h0) h0.go(); };
     K.find = find; return K; })();
   // what's under the pointer, for the caption's first line: a tile's name on the Overview, a row in the rail, else the page you're on
   let LP = null; addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = { x: e.clientX, y: e.clientY }; if (KASK.on) KASK.follow(LP, under(LP)); }, { passive: true }); /* only your own pointer: the Overview's boxes send made-up ones into their frames */
@@ -1763,6 +1764,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (!/north\.html/.test(fr.src)) d.addEventListener("keydown", (e) => { if ((e.key === "k" || e.key === "K") && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName || "") && !e.target.isContentEditable) { e.preventDefault(); const p = LP || { x: innerWidth / 2, y: innerHeight / 2 }; KASK.open({ x: p.x, y: p.y, ...under(p), real: true }); } }); }, true);
   const under = (p) => { const e = document.elementFromPoint(p.x, p.y), here = { ctx: NAME[cur] || (cur && cur.startsWith("c-") ? human(cur.slice(2)) : "") || "North, taken apart", near: cur }; if (!e) return here;
     const t = e.closest(".bo > *"), l = t && t.querySelector(":scope > .bn-l"); if (l && l.textContent) return { ctx: l.textContent, near: t.dataset.go || null };
+    const ch = e.closest(".bns > [data-go]"); if (ch) return { ctx: ch.dataset.n, near: ch.dataset.go }; /* a chart beside the teams: its component */
     const r = e.closest(".ri"); if (r) return { ctx: r.textContent.trim(), near: r.dataset.id || null };
     return here; };
   addEventListener("keydown", (e) => { if ((e.key !== "k" && e.key !== "K") || e.metaKey || e.ctrlKey || e.altKey || (KASK.on && KASK.real)) return;
