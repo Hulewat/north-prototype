@@ -359,6 +359,7 @@ pre.spec-out .s { color: var(--teal); }
 .kb-c b { flex: none; width: 22px; height: 22px; display: grid; place-items: center; font-size: 15px; font-weight: 400; }
 .kq input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 6px 14px 9px; border: 0; outline: none; background: transparent; font: 500 15px/20px var(--f); color: #fff; caret-color: #fff; }
 .kq input::placeholder { color: rgba(255,255,255,.5); }
+.kb-a { margin: 0; padding: 0 14px 11px; font-size: 13px; line-height: 19px; color: rgba(255,255,255,.82); text-wrap: pretty; } /* its answer, under what you asked */
 /* Ask North: the sidebar's row (App.jsx, shell.html .nav-row.is-ask), a size up; the shimmer always on, as on the chart's Ask (.hw-ask) */
 .bn-ask .ak { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 12px; }
 .bn-ask .ak svg { flex: none; width: 42px; height: 42px; overflow: visible; }
@@ -1303,7 +1304,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // angle, the ring too big for its box); and the micro moments close up (the hover, the keys, Ask North, voice). Each plays its move
     // and rests, taking turns; point at one and it plays for you
     const nk = (s) => `<span class="bn-k">${esc(s)}</span>`, lb = (s) => `<span class="bn-l">${esc(s)}</span>`;
-    const box = (cls, c, inner, go, st = "") => `<div class="${cls}${go ? " bn-go" : ""}" style="--a:${c};${st}"${go ? ` data-go="${go}"` : ""}>${inner}</div>`;
+    const box = (cls, c, inner, go, st = "", k = "") => `<div class="${cls}${go ? " bn-go" : ""}" style="--a:${c};${st}"${go ? ` data-go="${go}"` : ""}${k ? ` data-k="${k}"` : ""}>${inner}</div>`; /* k: what it is, for K, on a box whose click does something else */
     const ARROW = (fill, stroke) => `<svg class="bo-ptr" viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
     const ICO = { day: '<rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.75H13.5"/><path d="M5.5 2.25V4.5"/><path d="M10.5 2.25V4.5"/>', dash: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>', work: '<path d="M2.5 4c2-.9 3.9-.9 5.5.4 1.6-1.3 3.5-1.3 5.5-.4v8.5c-2-.9-3.9-.9-5.5.4-1.6-1.3-3.5-1.3-5.5-.4Z"/><path d="M8 4.4v8.5"/>' }; /* the sidebar's own: Your Day, Dashboard, Work */
     const ASKM = `<svg viewBox="0 -4 24 24" fill="none" aria-hidden="true"><defs><mask id="akm" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="-4" width="24" height="28"><path d="M24 24H0V-4H24V24ZM2.87207 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D3D3D3"/></mask><linearGradient id="akg" x1="2.81788" y1="1.81788" x2="21.892" y2="23.1546" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset=".5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient></defs><g mask="url(#akm)"><path class="nl-sun" d="M14 7.1709L17.2324 3.93945L20.0605 6.76758L16.8281 10H22V14H2V10H7.17188L3.93945 6.76758L6.76758 3.93945L10 7.1709V2H14V7.1709Z" fill="url(#akg)"/></g></svg>`; /* marks.jsx NorthLogo ask: the mark's top half, a sunrise */
@@ -1343,7 +1344,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       + box("bo-ring", "rg", lb("Ring") + `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>` + nk("94 wedges · 80.8% drawn"), "c-Ring")
       + AG("is-wide", "ar", "Arthur", "orin-walrus", "Writing, on Orin's team", "#cdd7ea", "#1f3f6e", 0.9)
       + box("bo-ask", "as", lb("Ask North") + `<div class="ak">${ASKM}<span class="at" data-label="Ask North">Ask North</span><kbd>K</kbd></div>` + nk("light through the word, every 6s"))
-      + box("bo-cal", "cal", lb("Calendar") + `<canvas></canvas>` + nk("the week, the month, a day: each meeting finds its place"))
+      + box("bo-cal", "cal", lb("Calendar") + `<canvas></canvas>` + nk("the week, the month, a day: each meeting finds its place"), "", "", "c-Calendar")
       + box("bo-hov", "hv", lb("Hover") + `<div class="rows">${[["day", "Your Day"], ["dash", "Dashboard"], ["work", "Work"]].map(([k, n]) => `<div class="r"><span class="f"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg><b>${n}</b></div>`).join("")}</div>${ARROW("#fefbf9", "#093555")}` + nk("an 18px seed at the pointer grows to the row in 0.5s"))
       + box("bo-vx", "vx", lb("Voice") + `<i class="wb wb1"></i><i class="wb wb2"></i><i class="wb wb3"></i><canvas></canvas><div class="ln"><span class="ph">Listening…</span></div>` + nk("each word you say kicks the meter"))
       + AG("is-wide", "md", "MAD", "dean-cockatoo", "Mega Agent Database, on Dean's team", "#ecdbe6", "#5a2448", 2.6)
@@ -1700,8 +1701,13 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // goes: a move, a part, a component, a section, a rule, a color, a timing, a foundation. ↑ ↓ for the next one, Esc to put it away
   const KASK = (() => {
     const el = h("div", "kq", document.body), BUB_MIN = 200, BUB_MAX = 440, K = { on: false, real: false, x: 0, y: 0, w: BUB_MIN, ctx: "", hit: [], sel: 0 };
-    el.innerHTML = `<div class="kb-c"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="6" width="2" height="4" rx=".5" fill="currentColor"/><rect x="5" y="4" width="2" height="6" rx=".5" fill="currentColor"/><rect x="8" y="2" width="2" height="8" rx=".5" fill="currentColor"/></svg><span></span><b>×</b></div><input type="text" spellcheck="false" autocomplete="off" placeholder="Ask about the system…" aria-label="Ask about the system">`;
-    const cap = el.querySelector(".kb-c span"), gl = el.querySelector(".kb-c b"), inp = el.querySelector("input"), cvx = document.createElement("canvas").getContext("2d");
+    el.innerHTML = `<div class="kb-c"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="6" width="2" height="4" rx=".5" fill="currentColor"/><rect x="5" y="4" width="2" height="6" rx=".5" fill="currentColor"/><rect x="8" y="2" width="2" height="8" rx=".5" fill="currentColor"/></svg><span></span><b>×</b></div><input type="text" spellcheck="false" autocomplete="off" placeholder="Ask about the system…" aria-label="Ask about the system"><p class="kb-a" hidden></p>`;
+    const cap = el.querySelector(".kb-c span"), gl = el.querySelector(".kb-c b"), inp = el.querySelector("input"), ans = el.querySelector(".kb-a"), cvx = document.createElement("canvas").getContext("2d");
+    // asked about this (or anything it can't find a page for), it answers in place: what the thing under the pointer is, from its own
+    // note and its component's README; Enter still takes you there
+    const descOf = (id) => { const c = KIT.comps.find((x) => "c-" + x.id === id); if (c) return (c.readme || "").split(/\n\s*\n/).map((x) => x.trim()).find((x) => x && !/^[#\-*>|]/.test(x)) || ""; return (PART[id] && PART[id].rule) || ""; };
+    const cap1 = (x) => { x = String(x || "").trim(); return x ? x[0].toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? "" : ".") : ""; };
+    const answerOf = () => [cap1(K.say), cap1(descOf(K.near))].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(" ");
     // what can be found: everything the rail reaches, each section's components, the rules, every color and every timing
     const STOP = new Set("a an the is are am be to of in on at for with and or how do does did what whats where which who why when can could should would i me my we our you your it its this that these those there here show find take go see about tell work works working use used make get gets".split(" "));
     const SYN = { colour: "color", colours: "color", colors: "color", font: "type", fonts: "type", typeface: "type", typography: "type", padding: "spacing", margin: "spacing", gap: "spacing", gaps: "spacing", corner: "radius", corners: "radius", rounded: "radius", animation: "motion", animations: "motion", animate: "motion", transition: "motion", easing: "ease", graph: "chart", graphs: "chart", cta: "button", highlight: "hover" };
@@ -1728,8 +1734,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const place = (x, y) => { if (x != null) { K.x = x; K.y = y; } const r = K.x - 2 + K.w > innerWidth - 16, fl = K.y < 150, hh = el.offsetHeight || 68;
       Object.assign(el.style, { width: K.w + "px", left: (r ? Math.max(16, K.x + 2 - K.w) : Math.max(16, K.x - 2)) + "px", top: (fl ? K.y + 20 : K.y - 6 - hh) + "px", transformOrigin: `${r ? "100%" : "0%"} ${fl ? "0%" : "100%"}`,
         borderRadius: fl ? (r ? "14px 4px 14px 14px" : "4px 14px 14px 14px") : r ? "14px 14px 4px 14px" : "14px 14px 14px 4px" }); };
-    const fitW = () => { cvx.font = `500 15px ${getComputedStyle(inp).fontFamily}`; K.w = Math.round(Math.max(BUB_MIN, Math.min(BUB_MAX, Math.ceil(cvx.measureText(inp.value || inp.placeholder).width) + 44))); place(); };
-    const show = () => { const v = inp.value.trim(); K.hit = v ? find(v) : []; K.sel = Math.min(K.sel, Math.max(0, K.hit.length - 1)); const h0 = K.hit[K.sel];
+    const fitW = () => { cvx.font = `500 15px ${getComputedStyle(inp).fontFamily}`; K.w = ans.hidden ? Math.round(Math.max(BUB_MIN, Math.min(BUB_MAX, Math.ceil(cvx.measureText(inp.value || inp.placeholder).width) + 44))) : BUB_MAX; place(); }; /* an answer takes the bubble's full width */
+    const show = () => { const v = inp.value.trim(); K.hit = v && !/\b(this|it|that|here|these)\b/i.test(v) ? find(v) : []; K.sel = Math.min(K.sel, Math.max(0, K.hit.length - 1)); const h0 = K.hit[K.sel];
+      const a = v && !h0 ? answerOf() : ""; ans.textContent = a; ans.hidden = !a;
       cap.textContent = h0 ? `${h0.name} · ${h0.where}` : K.ctx; gl.textContent = h0 || here() ? "↵" : "×"; }; /* what you type that matches nothing leaves the topic as it was: Enter still goes there */
     // the spring (motion's visualDuration 0.4, bounce 0.2) on the scale; the opacity over 180ms
     const SK = ((2 * Math.PI) / 0.4) ** 2, SD = 2 * 0.8 * Math.sqrt(SK); let s = 0.4, sv = 0, oT = 0, oA = 0, oB = 0, shut = false, raf = 0, last = 0;
@@ -1739,13 +1746,13 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       if (u >= 1 && (shut || (Math.abs(1 - s) < 0.001 && Math.abs(sv) < 0.01))) { if (shut) K.on = false; else el.style.transform = "none"; raf = 0; last = 0; return; }
       raf = requestAnimationFrame(frame); };
     const run = () => { cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(frame); };
-    K.open = ({ x, y, ctx, near, real }) => { K.on = true; K.real = !!real; K.ctx = ctx || ""; K.near = near || null; shut = false; inp.value = ""; inp.readOnly = !real; el.classList.toggle("is-real", !!real); K.sel = 0; show(); fitW(); place(x, y);
+    K.open = ({ x, y, ctx, near, say, real }) => { K.on = true; K.real = !!real; K.ctx = ctx || ""; K.near = near || null; K.say = say || ""; shut = false; inp.value = ""; inp.readOnly = !real; el.classList.toggle("is-real", !!real); K.sel = 0; show(); fitW(); place(x, y);
       s = 0.4; sv = 0; oA = +el.style.opacity || 0; oB = 1; oT = performance.now(); run(); if (real) setTimeout(() => inp.focus({ preventScroll: true }), 0); };
     K.close = () => { if (!K.on || shut) return; shut = true; oA = +el.style.opacity || 1; oB = 0; oT = performance.now(); el.classList.remove("is-real"); if (document.activeElement === inp) inp.blur(); run(); };
     K.type = (v) => { inp.value = v; show(); fitW(); };
     K.place = (x, y) => place(x, y);
     // it goes with your pointer while it's open, its corner on the pointer; until you type, its top line keeps saying what's under it
-    K.follow = (p, u) => { if (!K.on || shut) return; place(p.x, p.y); if (!inp.value.trim() && u && u.ctx !== K.ctx) { K.ctx = u.ctx; K.near = u.near; show(); } };
+    K.follow = (p, u) => { if (!K.on || shut) return; place(p.x, p.y); if (!inp.value.trim() && u && u.ctx !== K.ctx) { K.ctx = u.ctx; K.near = u.near; K.say = u.say || ""; show(); } };
     // Enter with nothing typed takes you to what's under the pointer
     const here = () => { if (K.near && K.near !== cur) return { go: () => nav(K.near) }; const f = find(K.ctx)[0]; return f && f.id !== cur ? f : null; };
     inp.addEventListener("input", () => { K.sel = 0; show(); fitW(); });
@@ -1763,8 +1770,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     d.addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = map(e); if (KASK.on) KASK.follow(LP, null); }, { passive: true });
     if (!/north\.html/.test(fr.src)) d.addEventListener("keydown", (e) => { if ((e.key === "k" || e.key === "K") && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName || "") && !e.target.isContentEditable) { e.preventDefault(); const p = LP || { x: innerWidth / 2, y: innerHeight / 2 }; KASK.open({ x: p.x, y: p.y, ...under(p), real: true }); } }); }, true);
   const under = (p) => { const e = document.elementFromPoint(p.x, p.y), here = { ctx: NAME[cur] || (cur && cur.startsWith("c-") ? human(cur.slice(2)) : "") || "North, taken apart", near: cur }; if (!e) return here;
-    const t = e.closest(".bo > *"), l = t && t.querySelector(":scope > .bn-l"); if (l && l.textContent) return { ctx: l.textContent, near: t.dataset.go || null };
-    const ch = e.closest(".bns > [data-go]"); if (ch) return { ctx: ch.dataset.n, near: ch.dataset.go }; /* a chart beside the teams: its component */
+    const t = e.closest(".bo > *"), l = t && t.querySelector(":scope > .bn-l"), nt = t && t.querySelector(":scope > .bn-k"); if (l && l.textContent) return { ctx: l.textContent, near: t.dataset.go || t.dataset.k || null, say: nt ? nt.textContent : "" };
+    const ch = e.closest(".bns > [data-go]"); if (ch) return { ctx: ch.dataset.n, near: ch.dataset.go, say: ch.getAttribute("aria-label") }; /* a chart beside the teams: its component */
+    const ag = e.closest(".bo-ag, .btm"), an = ag && ag.querySelector(".nmh"); if (an) return { ctx: an.dataset.label, near: null, say: ag.classList.contains("btm") ? `${an.dataset.label}: the team's lead and their agents, as they stand in the team photo` : (ag.querySelector(".bn-k") || {}).textContent || "" }; /* the crew */
     const r = e.closest(".ri"); if (r) return { ctx: r.textContent.trim(), near: r.dataset.id || null };
     return here; };
   addEventListener("keydown", (e) => { if ((e.key !== "k" && e.key !== "K") || e.metaKey || e.ctrlKey || e.altKey || (KASK.on && KASK.real)) return;

@@ -43,7 +43,9 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await go('your-day'); await p.locator('.nd-row').first().click(); await p.waitForTimeout(1600);
   await add('Cards', 'NeedsYou', 'Your Day (leadership)', '.nd', 0, [['Opened in place']]);
   await go('your-day');
-  await add('Cards', 'Calendar', 'Your Day', '.mg-grid', 0, [['Rest'], ['Hover a day', () => hoverIn('.mg-mini-d', 10, 0.5, 0.5)]]);
+  // the week first (its meetings, not one Tuesday on an empty grid), then the day it rests on, then a day under the pointer
+  const calView = (t) => async () => { await p.locator('.mg-grid [aria-label="Calendar view"] button', { hasText: t }).first().click({ timeout: 4000 }).catch(() => p.locator('.mg-grid button', { hasText: t }).first().click()); await p.waitForTimeout(1100); };
+  await add('Cards', 'Calendar', 'Your Day', '.mg-grid', 0, [['The week', calView('Week')], ['A day', calView('Day')], ['Hover a day', () => hoverIn('.mg-mini-d', 10, 0.5, 0.5)]]);
   await add('Chat', 'ChatBar', 'Your Day', '.home-ask', 0, [['With suggestions']]);
   await go('dashboard');
   await add('Cards', 'CampaignBoard', 'Dashboard', '.cb', 0, [['Rest'], ['Hover', () => hoverIn('.cb', 0, 0.4, 0.5)]]);
