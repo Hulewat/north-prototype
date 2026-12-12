@@ -380,7 +380,7 @@ pre.spec-out .s { color: var(--teal); }
    screen is two rows; each box plays its one move and rests, taking turns */
 .bo { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
 .bo-a { grid-template-rows: repeat(6, minmax(0, 1fr)); height: max(680px, calc(100dvh - 52px)); /* sizes that differ: a tall strip, a big square, narrow columns, a wide band */
-  grid-template-areas: "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri tk tk wr wr wr wr q q fi" "ri ri ri tk tk an an an an an an fi" "ri ri ri tk tk an an an an an an fi"; }
+  grid-template-areas: "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri tk tk an an an an an an fi" "ri ri ri tk tk an an an an an an fi" "ri ri ri tk tk an an an an an an fi"; }
 .bo-b { grid-template-rows: repeat(6, 120px);
   grid-template-areas: "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar wv wv wv hv hv hv hv hv" "ar ar ar ar wv wv wv hv hv hv hv hv" "vx vx vx vx wv wv wv md md md md md" "vx vx vx vx wv wv wv md md md md md"; }
 .bo > * { position: relative; grid-area: var(--a); min-width: 0; min-height: 0; overflow: hidden; background: var(--paper); }
@@ -422,16 +422,14 @@ pre.spec-out .s { color: var(--teal); }
 .ch-mk svg.ch { display: none; }
 .ch-mk { padding: 28px; display: grid; grid-template-rows: auto 1fr; gap: 14px; }
 .cm-t { font-size: 15px; line-height: 18px; font-weight: 500; color: var(--navy); }
-.cm-rows { display: grid; align-content: end; gap: 10px; }
-.cm-r { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; align-items: center; gap: 16px; height: 26px; transition: opacity .2s; }
+.cm-rows { display: grid; align-content: end; gap: 12px; }
+.cm-r { height: 34px; transition: opacity .2s; cursor: default; }
 .cm-rows:hover .cm-r:not(:hover) { opacity: .3; }
-.cm-n { min-width: 0; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.cm-m { display: flex; gap: 4.2px; height: 100%; } /* teams.jsx Channels: 14 ticks a row, 9 : 4.2 tick to gap */
-.cm-m i { width: 9px; height: 100%; border-radius: 1px; background: #fefbf9; box-shadow: inset 0 0 0 .5px #e8e8e8; transform-origin: 50% 100%; transition: transform .3s cubic-bezier(.22,1.25,.36,1) calc(var(--i) * 12ms); }
+.cm-m { display: flex; gap: 5.6px; height: 100%; } /* teams.jsx Channels: 14 ticks a row, 9 : 4.2 tick to gap, here at 1.33x */
+.cm-m i { width: 12px; height: 100%; border-radius: 1px; background: #fefbf9; box-shadow: inset 0 0 0 .5px #e8e8e8; transform-origin: 50% 100%; transition: transform .3s cubic-bezier(.22,1.25,.36,1) calc(var(--i) * 12ms); }
 .ch-mk:not(.is-in) .cm-m i.on { background: #fefbf9 !important; transition: none; }
 .ch-mk.is-in .cm-m i.on { box-shadow: none; transition: transform .3s cubic-bezier(.22,1.25,.36,1) calc(var(--i) * 12ms), background .18s linear calc(150ms + var(--r) * 70ms + var(--i) * 28ms), box-shadow 0s calc(150ms + var(--r) * 70ms + var(--i) * 28ms); }
 .cm-r:hover .cm-m i.on { transform: scaleY(1.3); } /* shell.html .cc-trow.is-on .cc-mini i.on */
-.cm-r b { font-size: 15px; line-height: 18px; font-weight: 500; color: var(--navy); text-align: right; }
 /* the questions, each in the caption at the pointer */
 .bo-asks { background: #d3dfea !important; }
 .bo-asks .q { position: absolute; left: calc(18px + (var(--i) * 13px)); top: calc(78px + var(--i) * 86px); width: 0; height: 0; }
@@ -473,11 +471,22 @@ pre.spec-out .s { color: var(--teal); }
 .bo-hud .is-live .hd-orb { animation: hdTurn 2.4s cubic-bezier(.45,0,.55,1) infinite; animation-delay: calc(var(--i) * .8s); }
 @keyframes hdTurn { 0%, 40%, 100% { transform: none; } 14%, 26% { transform: translateY(-2px) scale(1.06); } } /* a turn each: up a step and settle, no bounce */
 /* the anchor */
-.bo-anc { background: var(--navy) !important; display: grid; place-items: center; text-align: center; }
-.bo-anc .in { display: grid; justify-items: center; gap: 14px; padding: 0 32px; }
-.bo-anc h2 { margin: 0; font-size: 40px; line-height: 46px; font-weight: 500; letter-spacing: -.02em; color: var(--paper); text-wrap: balance; }
-.bo-anc p { margin: 0; max-width: 340px; font-size: 17px; line-height: 25px; color: rgba(254,251,249,.72); text-wrap: balance; }
-.bo-anc .ka { margin-top: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; color: rgba(254,251,249,.86); cursor: pointer; }
+/* the title, above the fold: a real chart taken apart. The product's bar chart (Bars, drawing in) as its three captured layers, lifted
+   apart; once a round they come together into the card and part again. Nothing else: the title, the chart, the key */
+.bo-anc { background: var(--navy) !important; container-type: size; }
+.bo-anc .in { position: absolute; z-index: 2; left: 36px; top: 34px; display: grid; justify-items: start; gap: 12px; width: min(48%, 330px); pointer-events: none; }
+.bo-anc h2 { margin: 0; font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -.02em; color: var(--paper); text-wrap: balance; }
+.bo-anc p { margin: 0; font-size: 16px; line-height: 24px; color: rgba(254,251,249,.72); text-wrap: pretty; }
+.bo-anc .ka { position: absolute; z-index: 2; left: 36px; bottom: 30px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; color: rgba(254,251,249,.86); cursor: pointer; }
+.an-x { position: absolute; left: 36%; right: 0; top: 0; bottom: 0; }
+.an-st { --pw: min(56cqw, 84cqh); position: absolute; left: 50%; top: 64%; width: var(--pw); height: calc(var(--pw) * .507); margin: calc(var(--pw) * -.2535) 0 0 calc(var(--pw) * -.5); transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-40deg); }
+.an-p { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.an-p .an-s { position: absolute; inset: 0; overflow: hidden; border-radius: 8px; pointer-events: none; }
+.an-x.is-on { cursor: pointer; }
+.an-p.is-f .an-s { background: var(--paper); }
+.an-p img { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; display: block; pointer-events: none; }
+.an-m { position: absolute; left: 0; top: 0; width: 0; height: 0; } .an-m.r { left: 100%; } .an-m.b { top: 100%; } /* the layer's corners: they map the pointer back onto the layer */
+.an-p svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .bo-anc .ka kbd { display: inline-block; margin: 0 4px; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 5px; background: rgba(255,255,255,.14); font: 500 14px/24px var(--f); color: #fff; text-align: center; } /* the product's kbd on a dark fill (.chat-pickbar kbd), a size up */
 /* the keys, close up */
 .bo-tk canvas { position: absolute; left: 0; top: 0; display: block; }
@@ -520,7 +529,8 @@ pre.spec-out .s { color: var(--teal); }
 .bo-n .in { display: grid; justify-items: center; gap: 6px; text-align: center; }
 .bo-n b { font-size: 120px; line-height: 1; font-weight: 500; letter-spacing: -.04em; color: var(--navy); font-variant-numeric: tabular-nums; }
 .bo-n span { font-size: 17px; line-height: 24px; color: var(--ink); }
-@media (max-width: 1000px) { .bo { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: none !important; grid-template-rows: none !important; grid-auto-rows: 300px; height: auto !important; } .bo > * { grid-area: auto; grid-column: span 2; } .bo-ask .at { font-size: 40px; } .bo-ask .ak svg { width: 52px; height: 52px; } .bo-ask kbd { min-width: 44px; height: 44px; font-size: 26px; line-height: 42px; } }
+@media (max-width: 1000px) { .an-x { left: 30%; }
+  .bo { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: none !important; grid-template-rows: none !important; grid-auto-rows: 300px; height: auto !important; } .bo > * { grid-area: auto; grid-column: span 2; } .bo-ask .at { font-size: 40px; } .bo-ask .ak svg { width: 52px; height: 52px; } .bo-ask kbd { min-width: 44px; height: 44px; font-size: 26px; line-height: 42px; } }
 .bnh { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 340px; grid-auto-flow: dense; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); } /* what North does */
 .bnh > * { position: relative; grid-column: span var(--c); grid-row: span var(--r); min-width: 0; min-height: 0; background: var(--paper); overflow: hidden; }
 .bnh > * > .bn-l { opacity: 0; } .bnh > :hover > .bn-l { opacity: 1; } .bnh > .bn-go { cursor: pointer; }
@@ -1306,9 +1316,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const team = (k, i) => { const [n, bg, ink] = TEAM[k]; return `<div class="btm" data-team="${k}" style="--a:t${k};--bg:${bg};--nk:${ink}"><span class="nmh" data-label="${n}" style="--d:${(i * 0.85).toFixed(2)}s">${n}</span></div>`; };
     const chb = (cls, a, label, inner = "") => `<div class="bch ${cls}" style="--a:${a}" role="img" aria-label="${esc(label)}"><svg class="ch" aria-hidden="true"></svg>${inner}</div>`;
     const GRAIN = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cgr" x="-25%" y="-25%" width="150%" height="150%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="t"/><feColorMatrix in="t" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g0"/><feComponentTransfer in="g0" result="g"><feFuncR type="linear" slope="0.5" intercept="0.05"/><feFuncG type="linear" slope="0.5" intercept="0.05"/><feFuncB type="linear" slope="0.5" intercept="0.05"/></feComponentTransfer><feBlend in="g" in2="SourceGraphic" mode="soft-light" result="b"/><feComposite in="b" in2="SourceGraphic" operator="in"/></filter></svg>`; /* ds.jsx GRAIN: the product's grain on every mark */
-    const CHN = [["Events & Conferences", 52], ["Paid Social", 35], ["Paid Search (Branded)", 26], ["Organic Search", 12], ["Paid Partner / Ambassador", 9], ["Direct", 7]]; /* teams.jsx CH: October, Medium+ inbound, the top six of 154 demos */
-    const CHAN = `<div class="cm-t">By channel · 154 demos in October</div><div class="cm-rows">${CHN.map(([l, n], r) => { const k = Math.max(1, Math.round((n / 52) * 14)), col = r === 0 ? "#6d4fc2" : r < 3 ? "#8a73d6" : "#b9abeb";
-      return `<div class="cm-r" style="--r:${r}"><span class="cm-n">${esc(l)}</span><span class="cm-m">${Array.from({ length: 14 }, (_, i) => `<i${i < k ? ` class="on" style="--i:${i};background:${col}"` : ` style="--i:${i}"`}></i>`).join("")}</span><b>${n}</b></div>`; }).join("")}</div>`; /* teams.jsx chCols: the top row purple, the next two lighter, the rest lighter still */
+    const CHN = [["Events & Conferences", 52], ["Paid Social", 35], ["Paid Search (Branded)", 26], ["Organic Search", 12]]; /* teams.jsx CH: October, Medium+ inbound, the top four of 154 demos */
+    const CHAN = `<div class="cm-t" data-t="By channel · 154 demos in October">By channel · 154 demos in October</div><div class="cm-rows">${CHN.map(([l, n], r) => { const k = Math.max(1, Math.round((n / 52) * 14)), col = r === 0 ? "#6d4fc2" : r < 3 ? "#8a73d6" : "#b9abeb";
+      return `<div class="cm-r" style="--r:${r}" data-t="${esc(l)} · ${n} demos"><span class="cm-m">${Array.from({ length: 14 }, (_, i) => `<i${i < k ? ` class="on" style="--i:${i};background:${col}"` : ` style="--i:${i}"`}></i>`).join("")}</span></div>`; }).join("")}</div>`; /* teams.jsx chCols: the top row purple, the next two lighter, the rest lighter still. No names or counts beside the rows: point at one and the heading reads it */
     cover.innerHTML = `<div class="bnw"><div class="bo bo-a">`
       + AG("is-tall", "ri", "Riley", "riley-lead", "Sales: five agents under her", "#dfe7dc", "#1d4a3a", 0)
       + box("bo-keys", "k", lb("K") + `<div class="kf"></div>` + nk("one key for North, anywhere"))
@@ -1316,7 +1326,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       + box("bo-asks", "q", lb("Ask at the pointer") + `<div class="qs">${QS.map((q, i) => `<div class="q" style="--i:${i}"><div class="bo-kb is-bare"><div class="kb-t">${esc(q)}</div></div>${ARROW("#093555", "#fefbf9")}</div>`).join("")}</div>` + nk("each grows from its corner on the pointer"))
       + AG("is-tall is-r", "fi", "Fia", "fia-lead", "For customers", "#f6e6c4", "#6b4a12", 1.7)
       + box("bo-tk", "tk", lb("Keys") + `<canvas></canvas>${ARROW("#093555", "#fefbf9")}` + nk("each day rises under the pointer"), "c-DailyTicks")
-      + box("bo-anc", "an", `<div class="in"><h2>North, taken apart.</h2><p>Every part of the product, how it moves, and the rules it keeps.</p><button class="ka" type="button">Press <kbd>K</kbd> to ask about any of it</button></div>`)
+      + box("bo-anc", "an", `<div class="in"><h2>North, taken apart.</h2></div><button class="ka" type="button">Press <kbd>K</kbd> to ask about any of it</button>`
+        + `<div class="an-x" aria-hidden="true"><div class="an-st">${[["is-f", ["frame"]], ["", ["marks"]], ["", ["pace"]]].map(([c, im], z) => `<div class="an-p ${c}" style="--z:${z}"><div class="an-s">${im.map((k) => `<img src="img/ch-bars-${k}.png" alt="">`).join("")}${z === 2 ? `<svg viewBox="0 0 591.8 300"><line x1="40.6" y1="49.3" x2="588.1" y2="49.3" stroke="#ff725c" stroke-width="2.2" stroke-dasharray="0.1 5.2" stroke-linecap="round"/><circle cx="588.1" cy="49.3" r="5" fill="#ff725c"/></svg>` : ""}</div><i class="an-m"></i><i class="an-m r"></i><i class="an-m b"></i></div>`).join("")}</div></div>`) /* parts.json chart-bars: its three layers as the case page captures them (img/ch-bars-*); the target's line and dot redrawn from charts.json (tline at y 49.3, 40.6 to 588.1) a little heavier, to hold at this angle */
       + `</div><div class="bo bo-b">`
       + box("bo-ring", "rg", lb("Ring") + `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>` + nk("94 wedges · 80.8% drawn"), "c-Ring")
       + AG("is-wide", "ar", "Arthur", "orin-walrus", "Writing, on Orin's team", "#cdd7ea", "#1f3f6e", 0.9)
@@ -1343,6 +1354,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const putPtr = (p, x, y, o, s) => { p.style.transform = `translate(${x - s}px, ${y - s}px)`; p.style.opacity = o; };
     const dpr = () => Math.min(2, devicePixelRatio || 1);
 
+    const BZ = (x1, y1, x2, y2) => (x) => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, m = 0.5; for (let k = 0; k < 22; k++) { m = (lo + hi) / 2; if (3 * (1 - m) * (1 - m) * m * x1 + 3 * (1 - m) * m * m * x2 + m * m * m < x) lo = m; else hi = m; } return 3 * (1 - m) * (1 - m) * m * y1 + 3 * (1 - m) * m * m * y2 + m * m * m; }; /* a cubic-bezier, solved for x */
     // ---- a field of K: the sidebar's kbd (shell.html kbd) at 3x, row on row, running off the edges; a press runs across it once a round
     { const c = Q(".bo-keys"), kf = c.querySelector(".kf"); let keys = [];
       const lay = () => { const W = c.clientWidth, H = c.clientHeight, S = 66; kf.textContent = ""; keys = [];
@@ -1373,7 +1385,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // ---- the questions people ask, each in the caption at the pointer (chat.jsx: its 4px corner on the cursor, 0.4 to 1 on a spring
     // of 0.4s, bounce 0.2), one after another down the box, then they fold away together
     { const c = Q(".bo-asks"), qs = [...c.querySelectorAll(".q")], SK = ((2 * Math.PI) / 0.4) ** 2, SD = 2 * 0.8 * Math.sqrt(SK), st = qs.map(() => ({ s: 0.4, v: 0 }));
-      part(c, null, (t, dt) => { const ph = held.has(c) ? 5200 : at(t, 4200);
+      part(c, null, (t, dt) => { const ph = held.has(c) ? 5200 : at(t, 1800);
         qs.forEach((q, i) => { const kb = q.querySelector(".bo-kb"), pt = q.querySelector(".bo-ptr"), on = ph > 400 + i * 1100 && ph < 9000, x = st[i];
           if (on) for (let k = 0; k < 4; k++) { const a = SK * (1 - x.s) - SD * x.v; x.v += (a * dt) / 4; x.s += (x.v * dt) / 4; } else { x.s += (0.4 - x.s) * Math.min(1, dt * 14); x.v = 0; }
           const o = on ? cl((ph - 400 - i * 1100) / 180) : 1 - cl((ph - 9000) / 200); kb.style.opacity = ph < 400 + i * 1100 ? 0 : o; kb.style.transform = `scale(${x.s})`; pt.style.opacity = ph < 400 + i * 1100 - 300 ? 0 : ph < 9600 ? 1 : 0; }); }); }
@@ -1386,8 +1398,27 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         const f = tall ? Math.min((0.84 * H) / L, (0.5 * W) / 80) : Math.min((0.6 * W) / L, (0.62 * H) / 80); n.style.fontSize = Math.floor(100 * f) + "px"; n.hidden = W < 160; }; /* a strip too narrow for its name is the figure alone */
       fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(fit).observe(c); });
 
-    // ---- the anchor: press K (or click) and the caption grows out of your pointer, to ask about any of it
-    { const g = Q(".bo-anc .ka"); g.onclick = (e) => KASK.open({ x: e.clientX, y: e.clientY, ctx: "North, taken apart", real: true }); }
+    // ---- the title: press K (or click) and the caption grows out of your pointer, to ask about any of it. Beside it the product's bar
+    // chart taken apart, its three layers lifted apart; once a round they come together into the card (the product's expand,
+    // 0.55s on [0.32, 0.72, 0, 1]), hold, and part again. Point at a layer and it lifts and is named; click it for the part
+    { const c = Q(".bo-anc"), g = c.querySelector(".ka"), x3 = c.querySelector(".an-x"), ps = [...c.querySelectorAll(".an-p")], lift = ps.map(() => 0); let on = -1, ptr = null;
+      const mk = ps.map((p) => [...p.querySelectorAll(".an-m")]);
+      g.onclick = (e) => KASK.open({ x: e.clientX, y: e.clientY, ctx: "North, taken apart", real: true });
+      // which layer is under the pointer: map the point back onto each layer (its three corners) and test what is drawn there, the
+      // target's line first, then the bars (their own pixels), then the card
+      const bars = document.createElement("canvas"), bg = bars.getContext("2d", { willReadFrequently: true }), bi = new Image(); let barsOk = false;
+      bi.onload = () => { bars.width = bi.naturalWidth; bars.height = bi.naturalHeight; bg.drawImage(bi, 0, 0); barsOk = true; }; bi.src = "img/ch-bars-marks.png";
+      const uv = (i, x, y) => { const [a, r, b] = mk[i].map((m) => m.getBoundingClientRect()), ux = r.left - a.left, uy = r.top - a.top, vx = b.left - a.left, vy = b.top - a.top, dx = x - a.left, dy = y - a.top, D = ux * vy - uy * vx; return D ? [(dx * vy - dy * vx) / D, (ux * dy - uy * dx) / D] : [-1, -1]; };
+      const hit = (x, y) => { const at2 = (i) => uv(i, x, y - lift[i] * Math.sin((58 * Math.PI) / 180)), [u2, v2] = at2(2); /* against where each layer rests, not where its lift has carried it */ if (u2 > 0.06 && u2 < 1 && Math.abs(v2 * 300 - 49.3) < 9) return 2;
+        const [u1, v1] = at2(1); if (barsOk && u1 > 0 && u1 < 1 && v1 > 0 && v1 < 1 && bg.getImageData(Math.floor(u1 * bars.width), Math.floor(v1 * 0.507 * bars.width), 1, 1).data[3] > 24) return 1;
+        const [u0, v0] = at2(0); return u0 > 0 && u0 < 1 && v0 > 0 && v0 < 1 ? 0 : -1; };
+      c.addEventListener("pointermove", (e) => (ptr = [e.clientX, e.clientY])); c.addEventListener("pointerleave", () => (ptr = null));
+      x3.onclick = () => on >= 0 && nav("chart-bars");
+      const glide = BZ(0.32, 0.72, 0, 1);
+      part(c, null, (t, dt) => { const ph = held.has(c) ? 9e9 : at(t, 7400), shut = ph < 550 ? glide(ph / 550) : ph < 2600 ? 1 : ph < 3150 ? 1 - glide((ph - 2600) / 550) : 0, G = ps[0].offsetWidth * 0.13;
+        const n = ptr ? hit(ptr[0], ptr[1]) : -1; if (n !== on) { on = n; x3.classList.toggle("is-on", n >= 0); }
+        ps.forEach((p, i) => { lift[i] += ((on === i ? 16 : 0) - lift[i]) * Math.min(1, dt * 12); p.style.transform = `translateZ(${(i * G * (1 - shut) + lift[i]).toFixed(2)}px)`; });
+        }); }
 
     // ---- the keys: Outbound's booked ARR a day around Oct 14, the day two SDRs moved (chat.jsx, the Outbound card), close up: one
     // bar a day at 2.4x, the day it changed in salmon. Each is a key (visuals.jsx useKeyField; motion-spec keys: lift 23px, spring
@@ -1467,7 +1498,6 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // ---- the charts beside the teams: each the product's own chart, drawn here at its box's size from the component's own
     // numbers (the file and function beside each). Each draws in as the product draws it when it comes into view, then rests;
     // point at it to read it
-    const BZ = (x1, y1, x2, y2) => (x) => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, m = 0.5; for (let k = 0; k < 22; k++) { m = (lo + hi) / 2; if (3 * (1 - m) * (1 - m) * m * x1 + 3 * (1 - m) * m * m * x2 + m * m * m < x) lo = m; else hi = m; } return 3 * (1 - m) * (1 - m) * m * y1 + 3 * (1 - m) * m * m * y2 + m * m * m; };
     const EZ = BZ(0.16, 1, 0.3, 1), SWP = BZ(0.5, 0, 0.2, 1), SPD = 0.55; /* motion-spec data.elementEase and data.stagger; visuals.jsx SWEEP */
     const stg = (p, i, n, sp) => cl((p - (n > 1 ? (i / (n - 1)) * sp : 0)) / Math.max(1e-4, 1 - sp)), wn = (p, a, b) => cl((p - a) / (b - a)), lrp = (a, b, u) => a + (b - a) * u; /* lib.js stag, win, lerp */
     const mixH = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
@@ -1541,7 +1571,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         { pick: (c, x, y) => { const { base, X } = geo(c); return Math.abs(x - X(15)) < 12 && y > base - 90 ? "t" : Math.abs(x - X(20.9)) < 12 && y > base - 90 ? "a" : x > X(15) && x < X(20.9) && y > base - 26 ? "b" : null; } }); }
 
     // demos by channel (teams.jsx Channels): each channel a row of 14 ticks, lit in turn; point at a row and its ticks lift
-    { const el = Q(".ch-mk"); let away = true; new IntersectionObserver(([e]) => { if (e.intersectionRatio >= 0.4 && away) { away = false; el.classList.remove("is-in"); el.offsetWidth; el.classList.add("is-in"); } else if (!e.isIntersecting) away = true; }, { root: cover, threshold: [0, 0.4] }).observe(el); }
+    { const el = Q(".ch-mk"), hd = el.querySelector(".cm-t"); el.querySelectorAll(".cm-r").forEach((r) => { r.onpointerenter = () => (hd.textContent = r.dataset.t); r.onpointerleave = () => (hd.textContent = hd.dataset.t); }); let away = true; new IntersectionObserver(([e]) => { if (e.intersectionRatio >= 0.4 && away) { away = false; el.classList.remove("is-in"); el.offsetWidth; el.classList.add("is-in"); } else if (!e.isIntersecting) away = true; }, { root: cover, threshold: [0, 0.4] }).observe(el); }
 
     // held-demo win rate on its ruler (visuals.jsx DemoRuler): 181 ticks from 0 to 30%; purple fills to you, the gap to the target
     // lights in salmon, the target drops in. Each tick is a key
