@@ -382,7 +382,7 @@ pre.spec-out .s { color: var(--teal); }
 .bo-a { grid-template-rows: repeat(6, minmax(0, 1fr)); height: max(680px, calc(100dvh - 52px)); /* sizes that differ: a tall strip, a big square, narrow columns, a wide band */
   grid-template-areas: "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri tk tk an an an an an an fi" "ri ri ri tk tk an an an an an an fi" "ri ri ri tk tk an an an an an an fi"; }
 .bo-b { grid-template-rows: repeat(6, 120px);
-  grid-template-areas: "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar wv wv wv hv hv hv hv hv" "ar ar ar ar wv wv wv hv hv hv hv hv" "vx vx vx vx wv wv wv md md md md md" "vx vx vx vx wv wv wv md md md md md"; }
+  grid-template-areas: "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar cal cal cal cal cal hv hv hv" "ar ar ar ar cal cal cal cal cal hv hv hv" "vx vx vx vx cal cal cal cal cal md md md" "vx vx vx vx cal cal cal cal cal md md md"; }
 .bo > * { position: relative; grid-area: var(--a); min-width: 0; min-height: 0; overflow: hidden; background: var(--paper); }
 .bo > * > .bn-l, .bo > * > .bn-k { opacity: 0; } .bo > :hover > .bn-l, .bo > :hover > .bn-k { opacity: 1; } /* the name and numbers come up when you point */
 .bo-ptr { position: absolute; left: 0; top: 0; width: 16px; height: 20px; opacity: 0; pointer-events: none; transform-origin: 0 0; will-change: transform, opacity; }
@@ -436,8 +436,10 @@ pre.spec-out .s { color: var(--teal); }
 .bo-asks .bo-kb { width: max-content; min-width: 200px; }
 .bo-asks .bo-ptr { left: -1px; top: -1px; opacity: 0; }
 /* tick meters, woven */
-.bo-mtr canvas { position: absolute; left: 0; top: 0; display: block; }
-.bo-mtr > .bn-l, .bo-mtr > .bn-k { z-index: 2; background: var(--paper); padding: 0 4px; margin-left: -4px; }
+/* the calendar, abstract: the meetings alone, as filled blocks, finding their places in a day, the week, the month */
+.bo-cal { background: var(--paper) !important; cursor: pointer; }
+.bo-cal canvas { position: absolute; left: 0; top: 0; display: block; }
+.bo-cal > .bn-l, .bo-cal > .bn-k { z-index: 2; background: var(--paper); padding: 0 4px; margin-left: -4px; }
 /* the hover, at 1.9x, on North's grain */
 .bo-hov { background: var(--grain-l), #123e63 !important; animation: grain 1.2s steps(6) infinite; }
 .bo-hov .rows { position: absolute; left: 50%; top: 50%; width: min(403px, calc(100% - 32px)); transform: translate(-50%, -50%); display: grid; gap: 4px; }
@@ -471,23 +473,21 @@ pre.spec-out .s { color: var(--teal); }
 .bo-hud .is-live .hd-orb { animation: hdTurn 2.4s cubic-bezier(.45,0,.55,1) infinite; animation-delay: calc(var(--i) * .8s); }
 @keyframes hdTurn { 0%, 40%, 100% { transform: none; } 14%, 26% { transform: translateY(-2px) scale(1.06); } } /* a turn each: up a step and settle, no bounce */
 /* the anchor */
-/* the title, above the fold: a real chart taken apart. The product's bar chart (Bars, drawing in) as its three captured layers, lifted
-   apart; once a round they come together into the card and part again. Nothing else: the title, the chart, the key */
-.bo-anc { background: var(--navy) !important; container-type: size; }
-.bo-anc .in { position: absolute; z-index: 2; left: 36px; top: 34px; display: grid; justify-items: start; gap: 12px; width: min(48%, 330px); pointer-events: none; }
-.bo-anc h2 { margin: 0; font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -.02em; color: var(--paper); text-wrap: balance; }
-.bo-anc p { margin: 0; font-size: 16px; line-height: 24px; color: rgba(254,251,249,.72); text-wrap: pretty; }
-.bo-anc .ka { position: absolute; z-index: 2; left: 36px; bottom: 30px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 22px; color: rgba(254,251,249,.86); cursor: pointer; }
-.an-x { position: absolute; left: 36%; right: 0; top: 0; bottom: 0; }
-.an-st { --pw: min(56cqw, 84cqh); position: absolute; left: 50%; top: 64%; width: var(--pw); height: calc(var(--pw) * .507); margin: calc(var(--pw) * -.2535) 0 0 calc(var(--pw) * -.5); transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-40deg); }
-.an-p { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
-.an-p .an-s { position: absolute; inset: 0; overflow: hidden; border-radius: 8px; pointer-events: none; }
+/* the title, above the fold: North's Dashboard taken apart, on the product's own ground. The live Dashboard as the case page captures it
+   (parts.json dashboard: img/frame.jpg, card, tiles, bars, plan, proj), five layers lifted apart: the page, the sidebar, the cards,
+   the bars, the plan. Once a round they come together into the page and part again */
+.bo-anc { background: #ebf0f5 !important; container-type: size; } /* the product's own ground (page-top), so its white pages read as sheets */
+.bo-anc .in { position: absolute; z-index: 2; left: 36px; top: 34px; pointer-events: none; }
+.bo-anc h2 { margin: 0; font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -.02em; color: var(--navy); white-space: nowrap; }
+.an-x { position: absolute; inset: 0; }
+.an-st { --pw: min(92cqw, 150cqh); position: absolute; left: 60%; top: 72%; width: var(--pw); height: calc(var(--pw) * .5556); margin: calc(var(--pw) * -.2778) 0 0 calc(var(--pw) * -.5); transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-40deg); }
+.an-p { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; pointer-events: none; }
 .an-x.is-on { cursor: pointer; }
-.an-p.is-f .an-s { background: var(--paper); }
-.an-p img { position: absolute; left: 0; top: 0; width: 100%; height: auto; max-width: none; display: block; pointer-events: none; }
-.an-m { position: absolute; left: 0; top: 0; width: 0; height: 0; } .an-m.r { left: 100%; } .an-m.b { top: 100%; } /* the layer's corners: they map the pointer back onto the layer */
-.an-p svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.bo-anc .ka kbd { display: inline-block; margin: 0 4px; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 5px; background: rgba(255,255,255,.14); font: 500 14px/24px var(--f); color: #fff; text-align: center; } /* the product's kbd on a dark fill (.chat-pickbar kbd), a size up */
+.an-p > * { position: absolute; display: block; max-width: none; }
+.an-p .fr { inset: 0; background: url(img/frame.jpg) 0 0 / 100% 100% no-repeat; }
+.an-p .fr.pg { clip-path: inset(0 0 0 16.18%); } .an-p .fr.sd { clip-path: inset(0 83.82% 0 0); } /* the sidebar ends at 233 of 1440 */
+.an-p .cd { left: 20.625%; width: 74.03%; height: auto; } /* the card and tiles sit at x 297, 1066 wide */
+.an-m { width: 0; height: 0; left: 0; top: 0; } .an-m.r { left: 100%; } .an-m.b { top: 100%; } /* the layer's corners: they map the pointer back onto it */
 /* the keys, close up */
 .bo-tk canvas { position: absolute; left: 0; top: 0; display: block; }
 .bo-tk .bo-ptr { width: 26px; height: 32px; }
@@ -529,7 +529,7 @@ pre.spec-out .s { color: var(--teal); }
 .bo-n .in { display: grid; justify-items: center; gap: 6px; text-align: center; }
 .bo-n b { font-size: 120px; line-height: 1; font-weight: 500; letter-spacing: -.04em; color: var(--navy); font-variant-numeric: tabular-nums; }
 .bo-n span { font-size: 17px; line-height: 24px; color: var(--ink); }
-@media (max-width: 1000px) { .an-x { left: 30%; }
+@media (max-width: 1000px) {
   .bo { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: none !important; grid-template-rows: none !important; grid-auto-rows: 300px; height: auto !important; } .bo > * { grid-area: auto; grid-column: span 2; } .bo-ask .at { font-size: 40px; } .bo-ask .ak svg { width: 52px; height: 52px; } .bo-ask kbd { min-width: 44px; height: 44px; font-size: 26px; line-height: 42px; } }
 .bnh { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 340px; grid-auto-flow: dense; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); } /* what North does */
 .bnh > * { position: relative; grid-column: span var(--c); grid-row: span var(--r); min-width: 0; min-height: 0; background: var(--paper); overflow: hidden; }
@@ -1321,18 +1321,18 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       return `<div class="cm-r" style="--r:${r}" data-t="${esc(l)} · ${n} demos"><span class="cm-m">${Array.from({ length: 14 }, (_, i) => `<i${i < k ? ` class="on" style="--i:${i};background:${col}"` : ` style="--i:${i}"`}></i>`).join("")}</span></div>`; }).join("")}</div>`; /* teams.jsx chCols: the top row purple, the next two lighter, the rest lighter still. No names or counts beside the rows: point at one and the heading reads it */
     cover.innerHTML = `<div class="bnw"><div class="bo bo-a">`
       + AG("is-tall", "ri", "Riley", "riley-lead", "Sales: five agents under her", "#dfe7dc", "#1d4a3a", 0)
-      + box("bo-keys", "k", lb("K") + `<div class="kf"></div>` + nk("one key for North, anywhere"))
+      + box("bo-keys", "k", lb("K") + `<div class="kf"></div>` + nk("press K to ask about any of it"))
       + box("bo-wrap", "wr", lb("The mark") + `<div class="nm">${WRAP}</div>` + nk("the Ring's 94 wedges, drawn into the mark"))
       + box("bo-asks", "q", lb("Ask at the pointer") + `<div class="qs">${QS.map((q, i) => `<div class="q" style="--i:${i}"><div class="bo-kb is-bare"><div class="kb-t">${esc(q)}</div></div>${ARROW("#093555", "#fefbf9")}</div>`).join("")}</div>` + nk("each grows from its corner on the pointer"))
       + AG("is-tall is-r", "fi", "Fia", "fia-lead", "For customers", "#f6e6c4", "#6b4a12", 1.7)
       + box("bo-tk", "tk", lb("Keys") + `<canvas></canvas>${ARROW("#093555", "#fefbf9")}` + nk("each day rises under the pointer"), "c-DailyTicks")
-      + box("bo-anc", "an", `<div class="in"><h2>North, taken apart.</h2></div><button class="ka" type="button">Press <kbd>K</kbd> to ask about any of it</button>`
-        + `<div class="an-x" aria-hidden="true"><div class="an-st">${[["is-f", ["frame"]], ["", ["marks"]], ["", ["pace"]]].map(([c, im], z) => `<div class="an-p ${c}" style="--z:${z}"><div class="an-s">${im.map((k) => `<img src="img/ch-bars-${k}.png" alt="">`).join("")}${z === 2 ? `<svg viewBox="0 0 591.8 300"><line x1="40.6" y1="49.3" x2="588.1" y2="49.3" stroke="#ff725c" stroke-width="2.2" stroke-dasharray="0.1 5.2" stroke-linecap="round"/><circle cx="588.1" cy="49.3" r="5" fill="#ff725c"/></svg>` : ""}</div><i class="an-m"></i><i class="an-m r"></i><i class="an-m b"></i></div>`).join("")}</div></div>`) /* parts.json chart-bars: its three layers as the case page captures them (img/ch-bars-*); the target's line and dot redrawn from charts.json (tline at y 49.3, 40.6 to 588.1) a little heavier, to hold at this angle */
+      + box("bo-anc", "an", `<div class="in"><h2>North, taken apart.</h2></div>`
+        + `<div class="an-x" aria-hidden="true"><div class="an-st">${[`<i class="fr pg"></i>`, `<i class="fr sd"></i>`, `<img class="cd" src="img/card.png" alt="" style="top:19%"><img class="cd" src="img/tiles.png" alt="" style="top:70.25%">`, `<img class="cd" src="img/bars.png" alt="" style="top:19%">`, `<img class="cd" src="img/plan.png" alt="" style="top:19%"><img class="cd" src="img/proj.png" alt="" style="top:19%">`].map((x) => `<div class="an-p">${x}<i class="an-m"></i><i class="an-m r"></i><i class="an-m b"></i></div>`).join("")}</div></div>`) /* index.html BUILD.dashboard: the card at (297, 152), the tiles at (297, 562), the frame 1440 x 800 */
       + `</div><div class="bo bo-b">`
       + box("bo-ring", "rg", lb("Ring") + `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>` + nk("94 wedges · 80.8% drawn"), "c-Ring")
       + AG("is-wide", "ar", "Arthur", "orin-walrus", "Writing, on Orin's team", "#cdd7ea", "#1f3f6e", 0.9)
       + box("bo-ask", "as", lb("Ask North") + `<div class="ak">${ASKM}<span class="at" data-label="Ask North">Ask North</span><kbd>K</kbd></div>` + nk("light through the word, every 6s"))
-      + box("bo-mtr", "wv", lb("Tick meters") + `<canvas></canvas>` + nk("each tick its own, filled in turn · 0.8s"), "c-TickBar")
+      + box("bo-cal", "cal", lb("Calendar") + `<canvas></canvas>` + nk("the week, the month, a day: each meeting finds its place"))
       + box("bo-hov", "hv", lb("Hover") + `<div class="rows">${[["day", "Your Day"], ["dash", "Dashboard"], ["work", "Work"]].map(([k, n]) => `<div class="r"><span class="f"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg><b>${n}</b></div>`).join("")}</div>${ARROW("#fefbf9", "#093555")}` + nk("an 18px seed at the pointer grows to the row in 0.5s"))
       + box("bo-vx", "vx", lb("Voice") + `<i class="wb wb1"></i><i class="wb wb2"></i><i class="wb wb3"></i><canvas></canvas><div class="ln"><span class="ph">Listening…</span></div>` + nk("each word you say kicks the meter"))
       + AG("is-wide", "md", "MAD", "dean-cockatoo", "Mega Agent Database, on Dean's team", "#ecdbe6", "#5a2448", 2.6)
@@ -1361,6 +1361,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         for (let r = -1; r * S < H + S; r++) for (let q = -1; q * S < W + S; q++) { const k = h("kbd", null, kf, "K"); const x = q * S + (r % 2 ? S / 2 : 0) + 8, y = r * S + 14; k.style.left = x + "px"; k.style.top = y + "px"; k._d = (q + r) * 70; keys.push(k); } };
       lay(); new ResizeObserver(lay).observe(c);
       const press = (k) => { k.classList.add("is-down"); setTimeout(() => k.classList.remove("is-down"), 170); };
+      c.style.cursor = "pointer"; c.onclick = (e) => KASK.open({ x: e.clientX, y: e.clientY, ctx: "North, taken apart", real: true }); /* the K box is where you ask: click it, or press K anywhere */
       c.onpointermove = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.tagName === "KBD" && !el.classList.contains("is-down")) press(el); };
       let lap = -1; part(c, null, (t) => { const L = Math.floor((t - T0) / ROUND); if (L !== lap && at(t, 0) < 300 && !held.has(c)) { lap = L; keys.forEach((k) => setTimeout(() => press(k), 200 + k._d)); } }); }
 
@@ -1398,24 +1399,24 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         const f = tall ? Math.min((0.84 * H) / L, (0.5 * W) / 80) : Math.min((0.6 * W) / L, (0.62 * H) / 80); n.style.fontSize = Math.floor(100 * f) + "px"; n.hidden = W < 160; }; /* a strip too narrow for its name is the figure alone */
       fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(fit).observe(c); });
 
-    // ---- the title: press K (or click) and the caption grows out of your pointer, to ask about any of it. Beside it the product's bar
-    // chart taken apart, its three layers lifted apart; once a round they come together into the card (the product's expand,
-    // 0.55s on [0.32, 0.72, 0, 1]), hold, and part again. Point at a layer and it lifts and is named; click it for the part
-    { const c = Q(".bo-anc"), g = c.querySelector(".ka"), x3 = c.querySelector(".an-x"), ps = [...c.querySelectorAll(".an-p")], lift = ps.map(() => 0); let on = -1, ptr = null;
+    // ---- the title, and the Dashboard taken apart beside it: its five layers lifted apart; once a round they come together into the page (the product's expand,
+    // 0.55s on [0.32, 0.72, 0, 1]), hold, and part again. Point at a layer and it lifts; click it for the part
+    { const c = Q(".bo-anc"), x3 = c.querySelector(".an-x"), ps = [...c.querySelectorAll(".an-p")], lift = ps.map(() => 0); let on = -1, ptr = null;
       const mk = ps.map((p) => [...p.querySelectorAll(".an-m")]);
-      g.onclick = (e) => KASK.open({ x: e.clientX, y: e.clientY, ctx: "North, taken apart", real: true });
-      // which layer is under the pointer: map the point back onto each layer (its three corners) and test what is drawn there, the
-      // target's line first, then the bars (their own pixels), then the card
-      const bars = document.createElement("canvas"), bg = bars.getContext("2d", { willReadFrequently: true }), bi = new Image(); let barsOk = false;
-      bi.onload = () => { bars.width = bi.naturalWidth; bars.height = bi.naturalHeight; bg.drawImage(bi, 0, 0); barsOk = true; }; bi.src = "img/ch-bars-marks.png";
-      const uv = (i, x, y) => { const [a, r, b] = mk[i].map((m) => m.getBoundingClientRect()), ux = r.left - a.left, uy = r.top - a.top, vx = b.left - a.left, vy = b.top - a.top, dx = x - a.left, dy = y - a.top, D = ux * vy - uy * vx; return D ? [(dx * vy - dy * vx) / D, (ux * dy - uy * dx) / D] : [-1, -1]; };
-      const hit = (x, y) => { const at2 = (i) => uv(i, x, y - lift[i] * Math.sin((58 * Math.PI) / 180)), [u2, v2] = at2(2); /* against where each layer rests, not where its lift has carried it */ if (u2 > 0.06 && u2 < 1 && Math.abs(v2 * 300 - 49.3) < 9) return 2;
-        const [u1, v1] = at2(1); if (barsOk && u1 > 0 && u1 < 1 && v1 > 0 && v1 < 1 && bg.getImageData(Math.floor(u1 * bars.width), Math.floor(v1 * 0.507 * bars.width), 1, 1).data[3] > 24) return 1;
-        const [u0, v0] = at2(0); return u0 > 0 && u0 < 1 && v0 > 0 && v0 < 1 ? 0 : -1; };
+      // which layer is under the pointer: map the point back onto each layer (its three corners, where it rests) and test what it
+      // holds there, top first: a bar, a card or tile, the sidebar, the page (in the Dashboard's own 1440 x 800)
+      const BARS = [[91.2, 256.6], [172.5, 250.8], [253.8, 245.1], [335.1, 236.7], [416.4, 227.8], [497.7, 220.7], [579.0, 216.2], [660.3, 211.4], [741.6, 198.0], [822.9, 187.7]]; /* BUILD.dashboard */
+      const uv = (i, x, y) => { const [a, r, b] = mk[i].map((m) => m.getBoundingClientRect()), ux = r.left - a.left, uy = r.top - a.top, vx = b.left - a.left, vy = b.top - a.top, dx = x - a.left, dy = y - a.top, D = ux * vy - uy * vx; return D ? [((dx * vy - dy * vx) / D) * 1440, ((ux * dy - uy * dx) / D) * 800] : [-1, -1]; };
+      const inR = (X, Y, x, y, w, hh) => X >= x && X <= x + w && Y >= y && Y <= y + hh;
+      const hit = (x, y) => { const at2 = (i) => uv(i, x, y - lift[i] * Math.sin((58 * Math.PI) / 180));
+        { const [X, Y] = at2(3); if (BARS.some(([bx, by]) => inR(X, Y, 297 + bx - 2, 152 + by - 4, 42, 288.6 - by + 6))) return 3; }
+        { const [X, Y] = at2(2); if (inR(X, Y, 297, 152, 1066, 394) || inR(X, Y, 297, 562, 1066, 189)) return 2; }
+        { const [X, Y] = at2(1); if (inR(X, Y, 0, 0, 233, 800)) return 1; }
+        { const [X, Y] = at2(0); return inR(X, Y, 233, 0, 1207, 800) ? 0 : -1; } };
       c.addEventListener("pointermove", (e) => (ptr = [e.clientX, e.clientY])); c.addEventListener("pointerleave", () => (ptr = null));
-      x3.onclick = () => on >= 0 && nav("chart-bars");
+      x3.onclick = () => on >= 0 && nav("dashboard");
       const glide = BZ(0.32, 0.72, 0, 1);
-      part(c, null, (t, dt) => { const ph = held.has(c) ? 9e9 : at(t, 7400), shut = ph < 550 ? glide(ph / 550) : ph < 2600 ? 1 : ph < 3150 ? 1 - glide((ph - 2600) / 550) : 0, G = ps[0].offsetWidth * 0.13;
+      part(c, null, (t, dt) => { const ph = held.has(c) ? 9e9 : at(t, 7400), shut = ph < 550 ? glide(ph / 550) : ph < 2600 ? 1 : ph < 3150 ? 1 - glide((ph - 2600) / 550) : 0, G = ps[0].offsetWidth * 0.075;
         const n = ptr ? hit(ptr[0], ptr[1]) : -1; if (n !== on) { on = n; x3.classList.toggle("is-on", n >= 0); }
         ps.forEach((p, i) => { lift[i] += ((on === i ? 16 : 0) - lift[i]) * Math.min(1, dt * 12); p.style.transform = `translateZ(${(i * G * (1 - shut) + lift[i]).toFixed(2)}px)`; });
         }); }
@@ -1453,17 +1454,44 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // horizon as each pass begins. Point at it and the light passes faster, as it does on the chart's Ask
     { const c = Q(".bo-ask"); part(c, null, (t) => { const ph = (t - T0) % 6000; c.classList.toggle("is-up", held.has(c) || (ph > 0 && ph < 2700)); c.classList.toggle("is-fast", held.has(c)); }); }
 
-    // ---- tick meters, woven: rows of the product's tick meter (each tick its own, filled navy, the rest of the whole in grey-4) laid
-    // at an angle, running off the box; once a round they fill in turn (motion-spec data.elementEase: 0.8s on [0.16, 1, 0.3, 1])
-    { const c = Q(".bo-mtr"), cv = c.querySelector("canvas"), g = cv.getContext("2d"), FILL = [0.86, 0.62, 0.94, 0.48, 0.77, 0.55, 0.9, 0.68, 0.4, 0.82, 0.6, 0.97], COL = ["#123e63", "#2f6a99", "#123e63", "#6f9cc4", "#1f5a8c", "#2f6a99", "#123e63", "#6d4fc2", "#2f6a99", "#123e63", "#1f5a8c", "#6f9cc4"];
-      let W = 0, H = 0; const lay = () => { W = c.clientWidth; H = c.clientHeight; if (!W || !H) return; cv.width = W * dpr(); cv.height = H * dpr(); cv.style.width = W + "px"; cv.style.height = H + "px"; };
-      lay(); new ResizeObserver(lay).observe(c); let hx = null; c.onpointermove = (e) => { const r = c.getBoundingClientRect(); hx = [e.clientX - r.left, e.clientY - r.top]; }; c.onpointerleave = () => (hx = null);
-      const ease = (u) => { /* cubic-bezier(.16,1,.3,1), solved for x */ let lo = 0, hi = 1; for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2, x = 3 * (1 - m) * (1 - m) * m * 0.16 + 3 * (1 - m) * m * m * 0.3 + m * m * m; if (x < u) lo = m; else hi = m; } const m = (lo + hi) / 2; return 3 * (1 - m) * (1 - m) * m + 3 * (1 - m) * m * m + m * m * m; };
-      part(c, null, (t) => { if (!W) return; const D = dpr(), ph = held.has(c) ? 9000 : at(t, 6400); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); g.save(); g.translate(W / 2, H / 2); g.rotate((-16 * Math.PI) / 180);
-        const N = 26, TW = 4, GAP = 4, P = TW + GAP, ROW = 30, rows = Math.ceil((H * 1.6) / ROW);
-        for (let r = 0; r < rows; r++) { const y = -H * 0.8 + r * ROW, fr = FILL[r % FILL.length], col = COL[r % COL.length], x0 = -W * 0.9 + ((r * 37) % 60); const n = Math.ceil((W * 1.8) / P);
-          for (let i = 0; i < n; i++) { const u = cl((ph - r * 90 - (i % N) * 28) / 800), lit = (i % N) / N < fr * ease(u); g.fillStyle = lit ? col : "#d3d3d3"; g.fillRect(x0 + i * P, y, TW, 16); } }
-        g.restore(); }); }
+    // ---- the calendar, abstract (meetings.jsx MEETINGS, their days, times and lengths; TYPES for the colours): no words, only the
+    // meetings as filled blocks. It rests on the week of Nov 9 (today Tuesday, its column lit); once a round it opens out to the
+    // month, each meeting finding its day in November, comes back in to a day (Wednesday), then the week. Click to step through
+    { const c = Q(".bo-cal"), cv = c.querySelector("canvas"), g = cv.getContext("2d"), TY = { L: "#2563a8", R: "#6d4fc2", C: "#098486", P: "#ff725c" };
+      const MS = [["L", 1, 540, 45], ["L", 2, 840, 30, 2], ["L", 4, 900, 60, 3], ["R", 4, 600, 30], ["R", 5, 660, 30], ["R", 3, 660, 30], ["R", 2, 600, 30], ["C", 3, 780, 30], ["C", 4, 540, 15], ["P", 3, 960, 30], ["P", 5, 900, 30, 2]];
+      /* Monday sync, Hiring sync (every other Tue, next Nov 17), Board prep (third Thu), Pipeline review, Forecast call, Outbound check-in, Marketing weekly, Renewals, Onboarding standup, 1:1 with Paul, 1:1 with Heather (every other Fri, next Nov 20) */
+      const OC = []; for (let r = 0; r < 5; r++) MS.forEach(([ty, dow, at, dur, ev]) => { const d = 2 + r * 7 + dow - 1; if (d > 30) return; if (ev === 2 && r % 2) return; if (ev === 3 && r !== 2) return; OC.push({ ty, dow, at, dur, r, d }); }); /* November 2026's weekdays: Mon Nov 2 to Mon Nov 30, five rows */
+      OC.forEach((o) => (o.k = OC.filter((q) => q.d === o.d && q.at < o.at).length)); OC.sort((a, b) => a.d - b.d || a.at - b.at);
+      let W = 0, H = 0; const P = 22, T0m = 510, T1m = 1020, bk = document.createElement("canvas"), bg2 = bk.getContext("2d"); /* 8:30 to 5:00; the blocks drawn apart, so only they take the grain */
+      const lay = () => { W = c.clientWidth; H = c.clientHeight; if (!W || !H) return; cv.width = bk.width = W * dpr(); cv.height = bk.height = H * dpr(); cv.style.width = W + "px"; cv.style.height = H + "px"; };
+      lay(); new ResizeObserver(lay).observe(c);
+      const ty = (m) => P + ((m - T0m) / (T1m - T0m)) * (H - 2 * P);
+      const month = (o) => { const cw = (W - 2 * P) / 5, rh = (H - 2 * P) / 5, bh = Math.max(4, Math.min(8, rh / 5 - 4)); return [P + (o.dow - 1) * cw + 6, P + o.r * rh + 8 + o.k * (bh + 4), cw - 12, bh, 1]; };
+      const week = (o) => { if (o.r !== 1) return [...month(o).slice(0, 4), 0]; const cw = (W - 2 * P) / 5; return [P + (o.dow - 1) * cw + 4, ty(o.at), cw - 8, Math.max(6, ty(o.at + o.dur) - ty(o.at)), 1]; };
+      const day = (o) => { if (o.r !== 1) return [...month(o).slice(0, 4), 0]; if (o.dow !== 3) return [...week(o).slice(0, 4), 0]; return [P, ty(o.at), W - 2 * P, Math.max(6, ty(o.at + o.dur) - ty(o.at)), 1]; };
+      const VIEWS = [week, month, day], glide = BZ(0.32, 0.72, 0, 1); let from = 0, to = 0, t1 = -1e9, mine = -1;
+      const go = (v, t) => { from = to; to = v; t1 = t; }; c.onclick = () => (mine = (to + 1) % 3);
+      const noise = document.createElement("canvas"); noise.width = noise.height = 96; { const ng = noise.getContext("2d"), im = ng.createImageData(96, 96); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 34; } ng.putImageData(im, 0, 0); } /* the product's grain on every block */
+      let lapC = 0;
+      part(c, null, (t) => { if (!W) return;
+        if (mine >= 0) { go(mine, t); mine = -1; }
+        else if (!held.has(c)) { const ph = at(t, 4600), want = ph < 2700 ? 1 : ph < 5400 ? 2 : 0; if (want !== lapC) { lapC = want; if (want !== to) go(want, t); } }
+        const D = dpr(); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H);
+        const u0 = (t - t1) / 650, A = VIEWS[from], B = VIEWS[to], wv = (v) => (from === to ? +(v === to) : (to === v ? glide(cl(u0)) : 0) + (from === v ? 1 - glide(cl(u0)) : 0));
+        // the grid each view draws, crossfading: the week's columns and hours (today lit), the month's cells, the day's hours
+        const gw = wv(0), gm = wv(1), gd = wv(2), cw = (W - 2 * P) / 5, rh = (H - 2 * P) / 5;
+        if (gw > 0.01) { g.globalAlpha = gw; g.fillStyle = "#f3f5f8"; g.fillRect(P + cw, P, cw, H - 2 * P); }
+        if (gm > 0.01) { g.globalAlpha = gm; g.fillStyle = "#f3f5f8"; g.fillRect(P + cw, P + rh, cw, rh); g.fillStyle = "#f6f6f6"; for (let q = 1; q < 5; q++) g.fillRect(P + q * cw, P + 4 * rh, cw, rh); } /* Dec 1 to 4 sit outside November */
+        g.fillStyle = "#e8e8e8";
+        for (let m = 540; m < T1m; m += 60) { const a = Math.max(gw, gd); if (a > 0.01) { g.globalAlpha = a; g.fillRect(P, Math.round(ty(m)), W - 2 * P, 1); } }
+        for (let q = 1; q < 5; q++) { const a = Math.max(gw, gm); if (a > 0.01) { g.globalAlpha = a; g.fillRect(Math.round(P + q * cw), P, 1, H - 2 * P); } }
+        if (gm > 0.01) { g.globalAlpha = gm; for (let r = 1; r < 5; r++) g.fillRect(P, Math.round(P + r * rh), W - 2 * P, 1); }
+        // the blocks: each meeting from where it was to where the view puts it, one a beat after another
+        bg2.setTransform(D, 0, 0, D, 0, 0); bg2.clearRect(0, 0, W, H);
+        OC.forEach((o, i) => { const u = glide(cl((t - t1 - i * 5) / 650)), a = A(o), b = B(o), x = lrp(a[0], b[0], u), y = lrp(a[1], b[1], u), w = lrp(a[2], b[2], u), hh = lrp(a[3], b[3], u), al = lrp(a[4], b[4], u);
+          if (al < 0.01) return; bg2.globalAlpha = al; bg2.fillStyle = TY[o.ty]; bg2.beginPath(); bg2.roundRect(x, y, w, hh, 2); bg2.fill(); });
+        bg2.globalAlpha = 1; bg2.globalCompositeOperation = "source-atop"; bg2.fillStyle = bg2.createPattern(noise, "repeat"); bg2.fillRect(0, 0, W, H); bg2.globalCompositeOperation = "source-over";
+        g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(bk, 0, 0); }); }
 
     // ---- the hover (hover.js enter/leave, its numbers, here at 1.9x): a soft fill opens sideways out of the point the pointer came
     // in at, an 18px seed inset 5px growing to the whole row in 0.5s on [0.32, 0.72, 0, 1], fading in over 200ms; leaving, it fades
