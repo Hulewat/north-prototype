@@ -639,8 +639,15 @@ pre.spec-out .s { color: var(--teal); }
 .tk .sw { width: 40px; height: 28px; border-radius: 6px; box-shadow: inset 0 0 0 1px rgba(9,53,85,.1); }
 .tk.copy { cursor: copy; }
 /* the colors as one strip, each once; the one you point at opens wide to show where it lives (the tick chart's hover, sideways) */
-.cgr { position: relative; display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); } /* like the heatmap: squares edge to edge, the page's whole width */
-.cb { position: relative; height: 128px; background: linear-gradient(var(--c), var(--c)), var(--paper); color: var(--paper); cursor: pointer; }
+.cgr { position: relative; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); overflow: hidden; } /* like the heatmap: squares edge to edge, the page's whole width; six across so each is big, and 29 colors fill five rows exactly with True North two wide */
+.cb { position: relative; aspect-ratio: 1; background: linear-gradient(var(--c), var(--c)), var(--paper); color: var(--paper); cursor: pointer; text-align: left; }
+.cb.is-hero { grid-column: span 2; aspect-ratio: 2 / 1; }
+.cb .nm { position: absolute; left: 16px; bottom: 14px; right: 12px; font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* each color's name, on it */
+.cgr .co { box-shadow: none; } /* it opens over its neighbours, inside the grid: nothing lifts off the page */
+.cgr .co .k { position: absolute; left: 16px; right: 16px; top: 16px; font-size: 28px; line-height: 32px; font-weight: 500; letter-spacing: -.02em; }
+.cgr .co .n { left: 16px; top: 56px; }
+.cgr .co .v { left: 16px; top: 80px; font-size: 18px; line-height: 24px; }
+.cgr .co .u { left: 16px; right: 16px; top: 120px; font-size: 13px; line-height: 19px; }
 .cb.is-lt { color: var(--navy); }
 .co { position: absolute; z-index: 6; overflow: hidden; background: linear-gradient(var(--c), var(--c)), var(--paper); color: var(--paper); cursor: pointer; box-shadow: 0 10px 28px -8px rgba(9,53,85,.28), 0 2px 6px rgba(9,53,85,.08); } /* the heatmap's open square */
 .co.is-lt { color: var(--navy); }
@@ -649,8 +656,8 @@ pre.spec-out .s { color: var(--teal); }
 .co .u { position: absolute; left: 14px; right: 14px; top: 86px; font-size: 12.5px; line-height: 18px; opacity: .88; text-wrap: pretty; } /* what it's for, from the tokens */
 .co .f { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 14px; font-size: 13px; background: rgba(0,0,0,.1); }
 .co.is-lt .f { background: rgba(9,53,85,.07); }
-.co .n, .co .v, .co .u, .co .f { opacity: 0; transform: translateY(6px); }
-@media (max-width: 900px) { .cgr { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.co .k, .co .n, .co .v, .co .u, .co .f { opacity: 0; transform: translateY(6px); }
+@media (max-width: 900px) { .cgr { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .tk.nt { grid-template-columns: minmax(80px, 120px) minmax(0, 1fr); max-width: 880px; } /* a name and what it means */
 .fdoc .md + h6 { margin-top: 32px; } .fdoc h6 + .tk, .fdoc .tk + .md { margin-top: 0; } .fdoc .tk + .md { padding-top: 8px; }
 /* Spacing and radius, drawn like a spec sheet: hairlines, a grid that fades at its edges, mono figures, the measured gap hatched */
@@ -1407,15 +1414,15 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // 520ms, nbClose 440ms, nbSpin -90). Click it to open or close it yourself
     { const c = Q(".bo-anc"), nb = c.querySelector(".nb"), sf = nb.querySelector(".nb-s"), gl = nb.querySelector(".nb-g"), mk = nb.querySelector(".nb-mark"), gob = nb.querySelector(".nb-go"), add = nb.querySelector(".nb-add"), hint = nb.querySelector(".nb-hint"), ed = nb.querySelector(".nb-ed");
       const EM = BZ(0.32, 0.72, 0, 1), sw = (v, a, b) => { const x = cl((v - a) / (b - a)); return x * x * (3 - 2 * x); }, W = 353, half = W / 2, travel = half - 26, SPIN = -90, ASK = "Why is Outbound behind?"; /* mhome.jsx DEMO_SAY */
-      const fit = () => nb.style.setProperty("--nbs", Math.min(1.5, (c.clientWidth - 48) / W).toFixed(3)); fit(); new ResizeObserver(fit).observe(c);
-      const paint = (v) => { sf.style.clipPath = `inset(${(6 * v).toFixed(2)}px ${((1 - v) * (half - 32)).toFixed(2)}px round ${(32 - 26 * v).toFixed(2)}px)`;
+      let S0 = 2.4, S1 = 1.5; const fit = () => { S0 = Math.min(2.8, (c.clientHeight * 0.46) / 64); S1 = Math.min(1.6, (c.clientWidth - 56) / W); paint(v); }; /* the circle as big as the box can hold it, the bar as wide as it fits: it settles from one to the other as it opens */
+      const paint = (v) => { nb.style.setProperty("--nbs", (S0 + (S1 - S0) * v).toFixed(4)); sf.style.clipPath = `inset(${(6 * v).toFixed(2)}px ${((1 - v) * (half - 32)).toFixed(2)}px round ${(32 - 26 * v).toFixed(2)}px)`;
         nb.style.filter = `drop-shadow(0 0 .5px rgba(9,53,85,${(0.28 + 0.1 * v).toFixed(3)})) drop-shadow(0 1px 2px rgba(9,53,85,${(0.1 * (1 - v)).toFixed(3)})) drop-shadow(0 10px 22px rgba(9,53,85,${(0.12 * (1 - v)).toFixed(3)}))`;
         gl.style.opacity = 1 - sw(v, 0, 0.7);
         mk.style.transform = `translateX(${(v * travel).toFixed(2)}px) rotate(${(v * SPIN).toFixed(2)}deg) scale(${(1 - 0.25 * v).toFixed(3)})`; mk.style.opacity = 1 - sw(v, 0.2, 0.62);
         gob.style.transform = `translateX(${(-(1 - v) * travel).toFixed(2)}px) rotate(${((1 - v) * -SPIN).toFixed(2)}deg) scale(${(0.55 + 0.45 * sw(v, 0.2, 1)).toFixed(3)})`; gob.style.opacity = sw(v, 0.28, 0.7);
         hint.style.opacity = sw(v, 0.5, 1); hint.style.transform = `translateX(${((1 - sw(v, 0.4, 1)) * -10).toFixed(2)}px)`; hint.style.filter = `blur(${((1 - sw(v, 0.45, 1)) * 3).toFixed(2)}px)`;
         add.style.opacity = sw(v, 0.6, 1); add.style.transform = `translateX(${((1 - sw(v, 0.5, 1)) * 12).toFixed(2)}px)`; ed.style.opacity = sw(v, 0.5, 1); };
-      let v = 0, vFrom = 0, vTo = 0, vT = 0, vDur = 520, chars = -1, man = null; paint(0);
+      let v = 0, vFrom = 0, vTo = 0, vT = 0, vDur = 520, chars = -1, man = null; fit(); new ResizeObserver(fit).observe(c);
       nb.onclick = (e) => { e.stopPropagation(); man = { open: vTo ? 0 : 1, at: performance.now() }; }; c.addEventListener("pointerleave", () => (man = null));
       part(c, null, (t) => { let open, n;
         if (man) { open = man.open; n = open ? Math.floor(cl((t - man.at - 700) / 1400) * ASK.length) : 0; }
@@ -2290,10 +2297,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const op = MTk["health.squareOpen"] || { duration: 0.42, ease: [0.32, 0.72, 0, 1] }, cl2 = MTk["health.squareClose"] || { duration: 0.28, ease: [0.4, 0, 0.2, 1] };
     const bz = (e) => `cubic-bezier(${(e.ease || [0.32, 0.72, 0, 1]).join(",")})`;
     const close = () => { if (!co) return; const k = co; co = null; at = null; k.style.pointerEvents = "none"; k.animate([{ height: k.style.height }, { height: k._h0 + "px", opacity: 0 }], { duration: (cl2.duration || 0.28) * 1000, easing: bz(cl2), fill: "forwards" }).onfinish = () => k.remove(); };
-    const open = (b) => { if (at === b) return; close(); at = b; const g = grid.getBoundingClientRect(), r = b.getBoundingClientRect(), up = r.bottom + r.height > g.bottom + 1, H = opts.h ? opts.h(r) : r.height * 2, W = Math.min(g.width, r.width * 2 + 1), L = Math.max(0, Math.min(r.left - g.left, g.width - W)); /* two squares wide, so what it's for has room; it stays inside the strip */
+    const open = (b) => { if (at === b) return; close(); at = b; const g = grid.getBoundingClientRect(), r = b.getBoundingClientRect(), up = r.bottom + r.height > g.bottom + 1, H = opts.h ? opts.h(r) : r.height * 2, cw = b.classList.contains("is-hero") ? r.width / 2 : r.width, W = Math.min(g.width, cw * 2 + 1), L = Math.max(0, Math.min(r.left - g.left, g.width - W)); /* two squares wide, so what it's for has room; it stays inside the strip */
       co = document.createElement("div"); co.className = "co" + (b.classList.contains("is-lt") ? " is-lt" : ""); co.style.setProperty("--c", b.dataset.v); co._h0 = r.height;
       Object.assign(co.style, { left: L + "px", width: W + "px", ...(up ? { bottom: g.bottom - r.bottom + "px" } : { top: r.top - g.top + "px" }), height: r.height + "px" });
-      co.innerHTML = `<span class="n">${esc(b.dataset.n || "")}</span><span class="v"${b.dataset.v.length > 8 ? ' style="font-size:14px;line-height:20px;top:50px"' : ""}>${esc(b.dataset.v)}</span>${b.dataset.u ? `<span class="u">${esc(b.dataset.u)}</span>` : ""}<span class="f"><span>Copy</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8.8 4.3 12.5 8l-3.7 3.7" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
+      co.innerHTML = `${b.dataset.k ? `<span class="k">${esc(b.dataset.k)}</span>` : ""}<span class="n">${esc(b.dataset.n || "")}</span><span class="v"${b.dataset.v.length > 8 && !b.dataset.k ? ' style="font-size:14px;line-height:20px;top:50px"' : ""}>${esc(b.dataset.v)}</span>${b.dataset.u ? `<span class="u">${esc(b.dataset.u)}</span>` : ""}<span class="f"><span>Copy</span><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8.8 4.3 12.5 8l-3.7 3.7" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/></svg></span>`;
       grid.append(co); co.animate([{ height: r.height + "px" }, { height: H + "px" }], { duration: (op.duration || 0.42) * 1000, easing: bz(op), fill: "forwards" }); co.style.height = H + "px";
       [...co.children].forEach((e, i) => e.animate([{ opacity: 0, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 300, delay: 90 + i * 45, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }));
       const k = co; co.onpointerleave = (e) => { if (!cells.includes(e.relatedTarget)) close(); else if (e.relatedTarget !== b) open(e.relatedTarget); };
@@ -2659,11 +2666,17 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         + `<h6>To add one</h6>` + NEWC.steps.map((x, i) => `<div class="tk nt"><b>${i + 1}</b><span>${esc(x).replace(/(source\/src|design-system\/[\w/<>.&;-]+|tools\/[\w/.-]+|motion-spec\.js|drift\.md)/g, "<code>$1</code>")}</span></div>`).join("")
         + `<div class="md"><h5>Room to try things</h5><p>${esc(NEWC.room)}</p></div>`; }
     if (f === "readme") { body = `<div class="md">${mdHTML((KIT.readme || "").split(/\n---\n/)[0])}</div>`; /* the part written for people; agents get the whole file */ sub = "How North looks, writes and moves, in one page."; }
-    if (f === "colour") { sub = "Every color North uses, each once, in the order they're used: navy, the charts, text and lines, greys, surfaces, then what color means. Point at one for its value; click to copy it.";
+    if (f === "colour") { sub = "Every color North uses, each once, in the order they're used, and named for where North points: the sea, the sky and the ice up north. Point at one for its token and what it's for; click to copy it.";
+      /* the names: one world, North's (navigation and the far north), each name saying what the color does, with the token beside it
+         (Adobe's advice: an evocative layer over functional tokens, never instead of them). Port and starboard are a ship's red and
+         green lights: behind and ahead. Flare marks where you need to be. Aurora is the agents */
+      const CN = { navy: "True North", "navy-fill": "Deep Water", "navy-hover": "Undertow", "chart-1": "Polar Night", "chart-2": "Blue Hour", "chart-3": "Fjord", "chart-4": "Glacier", "chart-5": "Frost", mtd: "First Light",
+        ink: "Graphite", mute: "Fog", line: "Rime", edge: "Shoreline", "grey-0": "Snow", "grey-1": "Mist", "grey-2": "Drift", "grey-5": "Ash", "grey-8": "Basalt",
+        paper: "Chart Paper", hover: "Breath", sec: "Haze", ring: "Halo", "page-top": "Horizon", coral: "Flare", alert: "Port", teal: "Starboard", "teal-ink": "Patina", purple: "Aurora", "purple-text": "Borealis" };
       const GR = [["Navy", /^navy/], ["Charts", /^(chart-|mtd)/], ["Text and lines", /^(ink|mute|axis|line|edge|rule|baseline)$/], ["Greys", /^grey-/], ["Surfaces", /^(paper|well|sel|tray|tray-line|hover|sec|ring|bubble|page-top)$/], ["Meaning", /./]];
       const seen = {}, groups = GR.map(([g]) => [g, []]); /* one box per value: a token that repeats a value joins the box it repeats */
       (T.color?.tokens || []).forEach((x) => { const v = String(x.value.light).toLowerCase(); if (seen[v]) return seen[v].names.push(x); const gi = GR.findIndex(([, re]) => re.test(x.name)); seen[v] = { v, names: [x] }; groups[gi][1].push(seen[v]); });
-      body = `<div class="cgr">${groups.flatMap(([, xs]) => xs).map((c) => `<button class="cb${lumOf(c.v) > 0.45 ? " is-lt" : ""}" style="--c:${esc(c.v)}" data-v="${esc(c.v)}" data-n="${esc(c.names.map((x) => x.name).join(", "))}" data-u="${esc((c.names.find((x) => x.usage) || {}).usage || "")}" aria-label="Copy ${esc(c.names.map((x) => x.name).join(", "))}, ${esc(c.v)}"></button>`).join("")}</div>`; }
+      body = `<div class="cgr">${groups.flatMap(([, xs]) => xs).map((c, i) => { const k = CN[c.names[0].name] || c.names[0].name, lt = lumOf(c.v) > 0.45 || /^rgba/.test(c.v); return `<button class="cb${lt ? " is-lt" : ""}${i === 0 ? " is-hero" : ""}" style="--c:${esc(c.v)}" data-v="${esc(c.v)}" data-k="${esc(k)}" data-n="${esc(c.names.map((x) => x.name).join(", "))}" data-u="${esc((c.names.find((x) => x.usage) || {}).usage || "")}" aria-label="Copy ${esc(k)}, ${esc(c.names.map((x) => x.name).join(", "))}, ${esc(c.v)}"><span class="nm">${esc(k)}</span></button>`; }).join("")}</div>`; }
     if (f === "type") { sub = `One family, ${esc((T.type?.families?.sans || "").split(",")[0].replace(/"/g, ""))}. Hierarchy comes from space and weight, not from more sizes.`;
       body = (T.type?.groups || []).map((g) => `<h6>${esc(g.name)}</h6>` + g.styles.map((y) => `<div class="ty"><div class="smp" style="font-size:${y.fontSize};line-height:${y.lineHeight};font-weight:${y.fontWeight};letter-spacing:${y.letterSpacing || 0}">${esc(y.sample || y.name)}</div><div><b>${esc(y.name)}</b><code>${esc([y.fontSize, y.lineHeight].join("/"))} · ${y.fontWeight}${y.letterSpacing ? " · " + esc(y.letterSpacing) : ""}</code>${esc(y.usage || "")}</div></div>`).join("")).join(""); }
     if (f === "space") { sub = "The steps everything is spaced by, the corners, and the only shadows North allows, drawn to scale.";
