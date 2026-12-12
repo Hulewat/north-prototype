@@ -1729,7 +1729,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         borderRadius: fl ? (r ? "14px 4px 14px 14px" : "4px 14px 14px 14px") : r ? "14px 14px 4px 14px" : "14px 14px 14px 4px" }); };
     const fitW = () => { cvx.font = `500 15px ${getComputedStyle(inp).fontFamily}`; K.w = Math.round(Math.max(BUB_MIN, Math.min(BUB_MAX, Math.ceil(cvx.measureText(inp.value || inp.placeholder).width) + 44))); place(); };
     const show = () => { const v = inp.value.trim(); K.hit = v ? find(v) : []; K.sel = Math.min(K.sel, Math.max(0, K.hit.length - 1)); const h0 = K.hit[K.sel];
-      cap.textContent = !v ? K.ctx : h0 ? `${h0.name} · ${h0.where}` : "Nothing by that name yet"; gl.textContent = h0 ? "↵" : "×"; };
+      cap.textContent = !v ? K.ctx : h0 ? `${h0.name} · ${h0.where}` : "Nothing by that name yet"; gl.textContent = h0 || (!v && K.ctx) ? "↵" : "×"; };
     // the spring (motion's visualDuration 0.4, bounce 0.2) on the scale; the opacity over 180ms
     const SK = ((2 * Math.PI) / 0.4) ** 2, SD = 2 * 0.8 * Math.sqrt(SK); let s = 0.4, sv = 0, oT = 0, oA = 0, oB = 0, shut = false, raf = 0, last = 0;
     const frame = (t) => { const dt = Math.min(0.032, last ? (t - last) / 1000 : 0.016); last = t;
@@ -1743,19 +1743,23 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     K.close = () => { if (!K.on || shut) return; shut = true; oA = +el.style.opacity || 1; oB = 0; oT = performance.now(); el.classList.remove("is-real"); if (document.activeElement === inp) inp.blur(); run(); };
     K.type = (v) => { inp.value = v; show(); fitW(); };
     K.place = (x, y) => place(x, y);
+    // it goes with your pointer while it's open, its corner on the pointer; until you type, its top line keeps saying what's under it
+    K.follow = (p, u) => { if (!K.on || shut) return; place(p.x, p.y); if (!inp.value.trim() && u && u.ctx !== K.ctx) { K.ctx = u.ctx; K.near = u.near; show(); } };
+    // Enter with nothing typed takes you to what's under the pointer
+    const here = () => { if (K.near && K.near !== cur) return { go: () => nav(K.near) }; const f = find(K.ctx)[0]; return f && f.id !== cur ? f : null; };
     inp.addEventListener("input", () => { K.sel = 0; show(); fitW(); });
-    inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); K.close(); } else if (e.key === "Enter") { e.preventDefault(); const h0 = K.hit[K.sel]; if (h0) { K.close(); h0.go(); } }
+    inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); K.close(); } else if (e.key === "Enter") { e.preventDefault(); const h0 = inp.value.trim() ? K.hit[K.sel] : here(); K.close(); if (h0) h0.go(); }
       else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && K.hit.length) { e.preventDefault(); K.sel = (K.sel + (e.key === "ArrowDown" ? 1 : K.hit.length - 1)) % K.hit.length; show(); } });
     inp.addEventListener("blur", () => K.real && setTimeout(() => document.activeElement !== inp && K.close(), 120));
-    gl.addEventListener("mousedown", (e) => e.preventDefault()); gl.onclick = () => { const h0 = K.hit[K.sel]; K.close(); if (h0 && inp.value.trim()) h0.go(); };
+    gl.addEventListener("mousedown", (e) => e.preventDefault()); gl.onclick = () => { const h0 = inp.value.trim() ? K.hit[K.sel] : here(); K.close(); if (h0) h0.go(); };
     K.find = find; return K; })();
   // what's under the pointer, for the caption's first line: a tile's name on the Overview, a row in the rail, else the page you're on
-  let LP = null; addEventListener("pointermove", (e) => (LP = { x: e.clientX, y: e.clientY }), { passive: true });
+  let LP = null; addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = { x: e.clientX, y: e.clientY }; if (KASK.on) KASK.follow(LP, under(LP)); }, { passive: true }); /* only your own pointer: the Overview's boxes send made-up ones into their frames */
   // over a component's own page (an iframe) the pointer is still yours: where it is comes back up, and K there asks the system too
   // (not in North itself, where K is North's own)
   document.addEventListener("load", (ev) => { const fr = ev.target; if (!fr || fr.tagName !== "IFRAME") return; let d; try { d = fr.contentDocument; } catch { return; } if (!d || d.__kask) return; d.__kask = 1;
     const map = (e) => { const r = fr.getBoundingClientRect(), s = r.width / (fr.offsetWidth || r.width); return { x: r.left + e.clientX * s, y: r.top + e.clientY * s }; };
-    d.addEventListener("pointermove", (e) => (LP = map(e)), { passive: true });
+    d.addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = map(e); if (KASK.on) KASK.follow(LP, null); }, { passive: true });
     if (!/north\.html/.test(fr.src)) d.addEventListener("keydown", (e) => { if ((e.key === "k" || e.key === "K") && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName || "") && !e.target.isContentEditable) { e.preventDefault(); const p = LP || { x: innerWidth / 2, y: innerHeight / 2 }; KASK.open({ x: p.x, y: p.y, ...under(p), real: true }); } }); }, true);
   const under = (p) => { const e = document.elementFromPoint(p.x, p.y), here = { ctx: NAME[cur] || (cur && cur.startsWith("c-") ? human(cur.slice(2)) : "") || "North, taken apart", near: cur }; if (!e) return here;
     const t = e.closest(".bo > *"), l = t && t.querySelector(":scope > .bn-l"); if (l && l.textContent) return { ctx: l.textContent, near: t.dataset.go || null };
