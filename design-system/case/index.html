@@ -473,21 +473,23 @@ pre.spec-out .s { color: var(--teal); }
 .bo-hud .is-live .hd-orb { animation: hdTurn 2.4s cubic-bezier(.45,0,.55,1) infinite; animation-delay: calc(var(--i) * .8s); }
 @keyframes hdTurn { 0%, 40%, 100% { transform: none; } 14%, 26% { transform: translateY(-2px) scale(1.06); } } /* a turn each: up a step and settle, no bounce */
 /* the anchor */
-/* the title, above the fold: North's Dashboard taken apart, on the product's own ground. The live Dashboard as the case page captures it
-   (parts.json dashboard: img/frame.jpg, card, tiles, bars, plan, proj), five layers lifted apart: the page, the sidebar, the cards,
-   the bars, the plan. Once a round they come together into the page and part again */
-.bo-anc { background: #ebf0f5 !important; container-type: size; } /* the product's own ground (page-top), so its white pages read as sheets */
+/* the title, above the fold: North's Dashboard taken apart, as real objects on the product's own ground. Drawn here, not captured: the
+   page, its sidebar, the revenue card and its four tiles as slabs with thickness; the ten months of ARR as columns standing out of
+   the card at their true proportions; the plan a salmon line at $40.03M behind them. The Dashboard's own geometry (BUILD.dashboard:
+   1440 x 800, the card at 297, 152, the tiles at y 562) and numbers. Each object shows its top and the two faces toward you */
+.bo-anc { background: #ebf0f5 !important; container-type: size; } /* the product's own ground (page-top) */
 .bo-anc .in { position: absolute; z-index: 2; left: 36px; top: 34px; pointer-events: none; }
 .bo-anc h2 { margin: 0; font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -.02em; color: var(--navy); white-space: nowrap; }
-.an-x { position: absolute; inset: 0; }
-.an-st { --pw: min(92cqw, 150cqh); position: absolute; left: 60%; top: 72%; width: var(--pw); height: calc(var(--pw) * .5556); margin: calc(var(--pw) * -.2778) 0 0 calc(var(--pw) * -.5); transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-40deg); }
-.an-p { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; pointer-events: none; }
-.an-x.is-on { cursor: pointer; }
-.an-p > * { position: absolute; display: block; max-width: none; }
-.an-p .fr { inset: 0; background: url(img/frame.jpg) 0 0 / 100% 100% no-repeat; }
-.an-p .fr.pg { clip-path: inset(0 0 0 16.18%); } .an-p .fr.sd { clip-path: inset(0 83.82% 0 0); } /* the sidebar ends at 233 of 1440 */
-.an-p .cd { left: 20.625%; width: 74.03%; height: auto; } /* the card and tiles sit at x 297, 1066 wide */
-.an-m { width: 0; height: 0; left: 0; top: 0; } .an-m.r { left: 100%; } .an-m.b { top: 100%; } /* the layer's corners: they map the pointer back onto it */
+.an-x { position: absolute; inset: 0; perspective: 2400px; cursor: pointer; }
+.an-st { --pw: min(74cqw, 118cqh); --k: calc(var(--pw) / 1440); position: absolute; left: 60%; top: 69%; width: var(--pw); height: calc(var(--pw) * .5556); margin: calc(var(--pw) * -.2778) 0 0 calc(var(--pw) * -.5); transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-40deg); }
+.an-ly { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
+.cb { position: absolute; transform-style: preserve-3d; --hz: calc(var(--h) * var(--k)); }
+.cb > .t { position: absolute; inset: 0; transform: translateZ(var(--hz)); background: var(--ct); border-radius: calc(var(--r, 0) * var(--k)); overflow: hidden; }
+.cb > .f { position: absolute; left: 0; top: 100%; width: 100%; height: var(--hz); transform-origin: 0 0; transform: rotateX(90deg); background: var(--cf); box-shadow: 0 0 0 .5px var(--cf); }
+.cb > .l { position: absolute; left: 0; top: 0; width: var(--hz); height: 100%; transform-origin: 0 0; transform: rotateY(-90deg); background: var(--cl); box-shadow: 0 0 0 .5px var(--cl); } /* a half-pixel of its own colour closes the seam between faces */
+.cb > .t > * { position: absolute; white-space: nowrap; font-family: var(--f); line-height: 1; }
+.an-pl { position: absolute; transform-origin: 0 0; transform: rotateX(90deg); } /* a plane standing up from the card, along its baseline */
+.an-pl i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; border-top: calc(2 * var(--k)) dotted #ff725c; }
 /* the keys, close up */
 .bo-tk canvas { position: absolute; left: 0; top: 0; display: block; }
 .bo-tk .bo-ptr { width: 26px; height: 32px; }
@@ -1319,6 +1321,20 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const CHN = [["Events & Conferences", 52], ["Paid Social", 35], ["Paid Search (Branded)", 26], ["Organic Search", 12]]; /* teams.jsx CH: October, Medium+ inbound, the top four of 154 demos */
     const CHAN = `<div class="cm-t" data-t="By channel · 154 demos in October">By channel · 154 demos in October</div><div class="cm-rows">${CHN.map(([l, n], r) => { const k = Math.max(1, Math.round((n / 52) * 14)), col = r === 0 ? "#6d4fc2" : r < 3 ? "#8a73d6" : "#b9abeb";
       return `<div class="cm-r" style="--r:${r}" data-t="${esc(l)} · ${n} demos"><span class="cm-m">${Array.from({ length: 14 }, (_, i) => `<i${i < k ? ` class="on" style="--i:${i};background:${col}"` : ` style="--i:${i}"`}></i>`).join("")}</span></div>`; }).join("")}</div>`; /* teams.jsx chCols: the top row purple, the next two lighter, the rest lighter still. No names or counts beside the rows: point at one and the heading reads it */
+    // the Dashboard as objects (BUILD.dashboard's geometry; the numbers are the Dashboard's own): cb() is a box in the page's 1440 x 800,
+    // h tall (in the same units), coloured top, front and left; each group is one layer, lifted apart and brought together
+    const U = (v, of) => `${((v / of) * 100).toFixed(3)}%`, kz = (n) => `calc(${n} * var(--k))`;
+    const cb = (x, y, w, d, hh, ct, cf, cl, inner = "", r = 0, cls = "") => `<div class="cb${cls}" style="left:${U(x, 1440)};top:${U(y, 800)};width:${U(w, 1440)};height:${U(d, 800)};--h:${hh};--ct:${ct};--cf:${cf};--cl:${cl};--r:${r}"><i class="l"></i><i class="f"></i><div class="t">${inner}</div></div>`;
+    const txt = (x, y, z, s2, col, w = 500) => `<span style="left:${kz(x)};top:${kz(y)};font-size:${kz(z)};font-weight:${w};color:${col};letter-spacing:-.01em">${s2}</span>`;
+    const ARRB = [[91.2, 256.6], [172.5, 250.8], [253.8, 245.1], [335.1, 236.7], [416.4, 227.8], [497.7, 220.7], [579.0, 216.2], [660.3, 211.4], [741.6, 198.0], [822.9, 187.7]], ZB = 1.6; /* BUILD.dashboard: each month's bar (x, top) over the card's baseline at 288.6; the columns stand ZB times their height */
+    const TILE = [["Felix ARR", "$12.99M"], ["Net new ARR", "$1.60M"], ["NRR", "99.9%"], ["GRR", "97.7%"]], TX = [0, 270.5, 541, 812]; /* the Dashboard's tiles: only their figures, big enough to read at this angle */
+    const NAV = [92, 64, 108, 52, 96, 120, 74]; /* the sidebar's rows, as lengths */
+    const SCENE = `<div class="an-ly" data-z="0">${cb(233, 0, 1207, 800, 10, "#fbfcfd", "#dfe5ec", "#d4dbe4", txt(64, 40, 40, "Dashboard", "#093555"), 14)}</div>`
+      + `<div class="an-ly" data-z="0">${cb(0, 0, 233, 800, 10, "#e6eef7", "#d3dde8", "#c7d2de", `<svg viewBox="0 0 24 24" style="position:absolute;left:${kz(24)};top:${kz(26)};width:${kz(30)};height:${kz(30)}"><path d="M14 2H10V12H14V2ZM20.06 6.77L17.23 3.94L10.16 11.01L12.99 13.84ZM22 14V10H12V14ZM17.23 20.06L20.06 17.23L12.99 10.16L10.16 12.99ZM10 22H14V12H10ZM3.94 17.23L6.77 20.06L13.84 12.99L11.01 10.16ZM2 10V14H12V10ZM6.77 3.94L3.94 6.77L11.01 13.84L13.84 11.01Z" fill="#4a86b2"/></svg>` + NAV.map((w, i) => `<i style="left:${kz(24)};top:${kz(88 + i * 34)};width:${kz(w)};height:${kz(8)};border-radius:${kz(4)};background:${i === 2 ? "#ff725c" : "#c9d6e3"};opacity:${i === 2 ? 0.75 : 1}"></i>`).join(""), 14)}</div>`
+      + `<div class="an-ly" data-z="10">${cb(297, 152, 1066, 394, 8, "#fefbf9", "#e4e1dd", "#d9d6d2", txt(26, 30, 48, "$35.75M", "#093555", 400) + `<i style="left:${kz(60)};right:${kz(20)};top:${kz(288.6)};height:${kz(1)};background:#d3d3d3"></i>`, 12)}`
+      + TILE.map(([l, v], i) => cb(297 + TX[i], 562, 254.5, 189, 8, "#fefbf9", "#e4e1dd", "#d9d6d2", txt(22, 30, 40, v, "#093555", 400), 12)).join("") + `</div>`
+      + `<div class="an-ly" data-z="18">${ARRB.map(([x, y], i) => cb(297 + x - 0.5, 152 + 288.6 - 38.8, 38.8, 38.8, ((288.6 - y) * ZB).toFixed(1), i === 9 ? "#9ab2c6" : "#3d77aa", i === 9 ? "#7f9bb2" : "#1f5a8c", i === 9 ? "#6b879d" : "#174a72", "", 0, " is-bar")).join("")}`
+      + `<div class="an-pl" style="left:${U(297 + 60, 1440)};width:${U(986, 1440)};top:${U(152 + 288.6, 800)};height:${kz((128.2 * ZB).toFixed(1))}"><i></i></div></div>`; /* the plan at $40.03M: 128.2 over the baseline, as tall as the columns are */
     cover.innerHTML = `<div class="bnw"><div class="bo bo-a">`
       + AG("is-tall", "ri", "Riley", "riley-lead", "Sales: five agents under her", "#dfe7dc", "#1d4a3a", 0)
       + box("bo-keys", "k", lb("K") + `<div class="kf"></div>` + nk("press K to ask about any of it"))
@@ -1327,7 +1343,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       + AG("is-tall is-r", "fi", "Fia", "fia-lead", "For customers", "#f6e6c4", "#6b4a12", 1.7)
       + box("bo-tk", "tk", lb("Keys") + `<canvas></canvas>${ARROW("#093555", "#fefbf9")}` + nk("each day rises under the pointer"), "c-DailyTicks")
       + box("bo-anc", "an", `<div class="in"><h2>North, taken apart.</h2></div>`
-        + `<div class="an-x" aria-hidden="true"><div class="an-st">${[`<i class="fr pg"></i>`, `<i class="fr sd"></i>`, `<img class="cd" src="img/card.png" alt="" style="top:19%"><img class="cd" src="img/tiles.png" alt="" style="top:70.25%">`, `<img class="cd" src="img/bars.png" alt="" style="top:19%">`, `<img class="cd" src="img/plan.png" alt="" style="top:19%"><img class="cd" src="img/proj.png" alt="" style="top:19%">`].map((x) => `<div class="an-p">${x}<i class="an-m"></i><i class="an-m r"></i><i class="an-m b"></i></div>`).join("")}</div></div>`) /* index.html BUILD.dashboard: the card at (297, 152), the tiles at (297, 562), the frame 1440 x 800 */
+        + `<div class="an-x" aria-hidden="true"><div class="an-st">${SCENE}</div></div>`)
       + `</div><div class="bo bo-b">`
       + box("bo-ring", "rg", lb("Ring") + `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>` + nk("94 wedges · 80.8% drawn"), "c-Ring")
       + AG("is-wide", "ar", "Arthur", "orin-walrus", "Writing, on Orin's team", "#cdd7ea", "#1f3f6e", 0.9)
@@ -1399,27 +1415,18 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         const f = tall ? Math.min((0.84 * H) / L, (0.5 * W) / 80) : Math.min((0.6 * W) / L, (0.62 * H) / 80); n.style.fontSize = Math.floor(100 * f) + "px"; n.hidden = W < 160; }; /* a strip too narrow for its name is the figure alone */
       fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(fit).observe(c); });
 
-    // ---- the title, and the Dashboard taken apart beside it: its five layers lifted apart; once a round they come together into the page (the product's expand,
-    // 0.55s on [0.32, 0.72, 0, 1]), hold, and part again. Point at a layer and it lifts; click it for the part
-    { const c = Q(".bo-anc"), x3 = c.querySelector(".an-x"), ps = [...c.querySelectorAll(".an-p")], lift = ps.map(() => 0); let on = -1, ptr = null;
-      const mk = ps.map((p) => [...p.querySelectorAll(".an-m")]);
-      // which layer is under the pointer: map the point back onto each layer (its three corners, where it rests) and test what it
-      // holds there, top first: a bar, a card or tile, the sidebar, the page (in the Dashboard's own 1440 x 800)
-      const BARS = [[91.2, 256.6], [172.5, 250.8], [253.8, 245.1], [335.1, 236.7], [416.4, 227.8], [497.7, 220.7], [579.0, 216.2], [660.3, 211.4], [741.6, 198.0], [822.9, 187.7]]; /* BUILD.dashboard */
-      const uv = (i, x, y) => { const [a, r, b] = mk[i].map((m) => m.getBoundingClientRect()), ux = r.left - a.left, uy = r.top - a.top, vx = b.left - a.left, vy = b.top - a.top, dx = x - a.left, dy = y - a.top, D = ux * vy - uy * vx; return D ? [((dx * vy - dy * vx) / D) * 1440, ((ux * dy - uy * dx) / D) * 800] : [-1, -1]; };
-      const inR = (X, Y, x, y, w, hh) => X >= x && X <= x + w && Y >= y && Y <= y + hh;
-      const hit = (x, y) => { const at2 = (i) => uv(i, x, y - lift[i] * Math.sin((58 * Math.PI) / 180));
-        { const [X, Y] = at2(3); if (BARS.some(([bx, by]) => inR(X, Y, 297 + bx - 2, 152 + by - 4, 42, 288.6 - by + 6))) return 3; }
-        { const [X, Y] = at2(2); if (inR(X, Y, 297, 152, 1066, 394) || inR(X, Y, 297, 562, 1066, 189)) return 2; }
-        { const [X, Y] = at2(1); if (inR(X, Y, 0, 0, 233, 800)) return 1; }
-        { const [X, Y] = at2(0); return inR(X, Y, 233, 0, 1207, 800) ? 0 : -1; } };
-      c.addEventListener("pointermove", (e) => (ptr = [e.clientX, e.clientY])); c.addEventListener("pointerleave", () => (ptr = null));
-      x3.onclick = () => on >= 0 && nav("dashboard");
-      const glide = BZ(0.32, 0.72, 0, 1);
-      part(c, null, (t, dt) => { const ph = held.has(c) ? 9e9 : at(t, 7400), shut = ph < 550 ? glide(ph / 550) : ph < 2600 ? 1 : ph < 3150 ? 1 - glide((ph - 2600) / 550) : 0, G = ps[0].offsetWidth * 0.075;
-        const n = ptr ? hit(ptr[0], ptr[1]) : -1; if (n !== on) { on = n; x3.classList.toggle("is-on", n >= 0); }
-        ps.forEach((p, i) => { lift[i] += ((on === i ? 16 : 0) - lift[i]) * Math.min(1, dt * 12); p.style.transform = `translateZ(${(i * G * (1 - shut) + lift[i]).toFixed(2)}px)`; });
-        }); }
+    // ---- the title, and the Dashboard taken apart beside it, as objects: the page, the sidebar, the cards, the columns lifted apart.
+    // Once a round they come together (the product's expand, 0.55s on [0.32, 0.72, 0, 1]) and the months rise one after another as
+    // the chart draws in (data.elementEase, spread 0.55), then they part again. The scene leans a little toward the pointer
+    { const c = Q(".bo-anc"), x3 = c.querySelector(".an-x"), st = c.querySelector(".an-st"), ly = [...c.querySelectorAll(".an-ly")], bars = [...c.querySelectorAll(".is-bar")], H0 = bars.map((b) => +b.style.getPropertyValue("--h"));
+      const glide = BZ(0.32, 0.72, 0, 1), EZ2 = BZ(0.16, 1, 0.3, 1); let tx = 0, ty = 0, gx = 0, gy = 0;
+      c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); gx = ((e.clientX - r.left) / r.width - 0.5) * 2; gy = ((e.clientY - r.top) / r.height - 0.5) * 2; });
+      c.addEventListener("pointerleave", () => (gx = gy = 0)); x3.onclick = () => nav("dashboard");
+      part(c, null, (t, dt) => { const ph = held.has(c) ? 9e9 : at(t, 7400), shut = ph < 550 ? glide(ph / 550) : ph < 2900 ? 1 : ph < 3450 ? 1 - glide((ph - 2900) / 550) : 0, k = st.offsetWidth / 1440, G = 150 * k;
+        tx += (gx * 5 - tx) * Math.min(1, dt * 4); ty += (gy * 3 - ty) * Math.min(1, dt * 4); st.style.transform = `rotateX(${(58 - ty).toFixed(2)}deg) rotateZ(${(-40 + tx).toFixed(2)}deg)`;
+        ly.forEach((l, i) => { const z = +l.dataset.z * k + [0, 0.55, 1.1, 2.2][i] * G * (1 - shut); l.style.transform = `translateZ(${z.toFixed(2)}px)`; });
+        const down = ph < 350 ? glide(ph / 350) : 0, rise = ph >= 350 && ph < 3450 ? cl((ph - 350) / 1300) : 1; /* they sink into the card as it lands, then rise one after another */
+        bars.forEach((b, i) => { const u = cl((rise - (i / 9) * 0.55) / 0.45), f = ph < 350 ? 1 - 0.98 * down : rise >= 1 ? 1 : 0.02 + 0.98 * EZ2(u); b.style.setProperty("--h", (H0[i] * f).toFixed(1)); }); }); }
 
     // ---- the keys: Outbound's booked ARR a day around Oct 14, the day two SDRs moved (chat.jsx, the Outbound card), close up: one
     // bar a day at 2.4x, the day it changed in salmon. Each is a key (visuals.jsx useKeyField; motion-spec keys: lift 23px, spring
