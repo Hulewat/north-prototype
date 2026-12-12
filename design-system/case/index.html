@@ -318,8 +318,16 @@ pre.spec-out .s { color: var(--teal); }
 .bn-v { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 14px; overflow: hidden; } /* a definite area, so the film's max-width and max-height hold */
 .bn-v video { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; mix-blend-mode: multiply; } /* the whole move, never cropped; its paper melts into the tile's */
 .bn-live iframe, .bn-hm iframe, .bn-ring iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; }
-.bns { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 320px; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); } /* the page goes on: chat, cards, the crew and their teams */
-.bns > * { position: relative; grid-column: span var(--c); grid-row: span var(--r); min-width: 0; min-height: 0; background: var(--paper); overflow: hidden; }
+.bns { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(3, 300px); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line);
+  grid-template-areas: "triley triley triley triley triley triley torin torin torin tfia tfia tfia" "triley triley triley triley triley triley tcalvin tcalvin tcalvin tmarco tmarco tmarco" "tpenny tpenny tpenny tpenny tpenny tpenny tdean tdean tdean tdean tdean tdean"; } /* Sales big; four teams in boxes a quarter its size; two wide bands */ /* the page goes on: chat, cards, the crew and their teams */
+.bns > * { position: relative; grid-area: var(--a); min-width: 0; min-height: 0; background: var(--bg, var(--paper)); overflow: hidden; }
+/* each team in its own colour, its department lit behind it (as the crew's names above) */
+.btm .nmh { position: absolute; z-index: 0; left: 22px; top: 18px; font-weight: 500; line-height: .86; letter-spacing: -.045em; color: var(--nk); white-space: nowrap; pointer-events: none; }
+.btm .nmh::after { content: attr(data-label); position: absolute; inset: 0; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(95deg, var(--nk) 0%, var(--nk) 36%, #fefbf9 50%, var(--nk) 64%, var(--nk) 100%); background-size: 300% 300%; background-position: 92% 92%;
+  animation: nm-sheen 6s cubic-bezier(.45, 0, .3, 1) infinite; animation-delay: var(--d, 0s); }
+.btm:hover .nmh::after { animation-duration: 2.4s; }
+.btm img { z-index: 1; }
 .bk iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; opacity: 0; transition: opacity .6s var(--soft); }
 .bk iframe.is-in { opacity: 1; }
 .btm img { position: absolute; max-width: none; transform-origin: 50% 100%; will-change: transform; cursor: pointer; opacity: 0; transition: opacity .6s var(--soft); }
@@ -400,7 +408,7 @@ pre.spec-out .s { color: var(--teal); }
 .bo-wrap { background: #ebf0f5 !important; }
 .bo-wrap .nm { position: absolute; left: 50%; top: 50%; width: min(86%, 82%, 360px); aspect-ratio: 1; transform: translate(-50%, -50%); }
 .bo-wrap .nm svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.bo-wrap .nm svg g > path { transform-box: view-box; transform-origin: 12px 12px; transition: transform .6s var(--soft); }
+.bo-wrap .nm svg g[clip-path] > path { transform-box: view-box; transform-origin: 12px 12px; transition: transform .6s var(--soft); }
 /* the questions, each in the caption at the pointer */
 .bo-asks { background: #d3dfea !important; }
 .bo-asks .q { position: absolute; left: calc(18px + (var(--i) * 13px)); top: calc(78px + var(--i) * 86px); width: 0; height: 0; }
@@ -495,7 +503,7 @@ pre.spec-out .s { color: var(--teal); }
 .bnh > * > .bn-l { opacity: 0; } .bnh > :hover > .bn-l { opacity: 1; } .bnh > .bn-go { cursor: pointer; }
 @media (max-width: 1000px) { .bnh { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 260px; } .bnh > * { grid-column: span min(var(--c), 2); } }
 @keyframes grain { 0% { background-position: 0 0, 0 0; } 33% { background-position: -37px 21px, 0 0; } 66% { background-position: 18px -44px, 0 0; } 100% { background-position: 0 0, 0 0; } }
-@media (max-width: 1000px) { .bns { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 260px; } .bns > * { grid-column: span min(var(--c), 2); } }
+@media (max-width: 1000px) { .bns { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: none; grid-template-rows: none; grid-auto-rows: 260px; } .bns > * { grid-area: auto; grid-column: span 2; } }
 .bn-col .gx { position: absolute; left: 50%; top: 50%; width: min(270px, calc(100% - 48px)); transform: translate(-50%, -50%); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } /* the same width as the heatmap above it */
 .bn-col .gx .cb { height: 40px; }
 .bn-hm .clip { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); overflow: hidden; } /* a few of its squares, not the whole heatmap */
@@ -1271,7 +1279,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       `<pattern id="wp5" width="1.4" height="1.4" patternUnits="userSpaceOnUse"><rect width="1.4" height="1.4" fill="#6f9cc4"/><rect width="1.4" height=".6" fill="#123e63"/></pattern>`,
       `<pattern id="wp6" width="1.3" height="1.3" patternUnits="userSpaceOnUse"><rect width="1.3" height="1.3" fill="#123e63"/><circle cx=".65" cy=".65" r=".22" fill="#8db7d8"/></pattern>`,
       `<pattern id="wp7" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="1.2" height="1.2" fill="#ebf0f5"/><rect width=".5" height="1.2" fill="#4a86b2"/></pattern>`];
-    const WRAP = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs>${PAT.join("")}<mask id="wm" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path d="M24 24H0V0H24V24ZM2.87207 17.2812H3.99902L12.0615 9.78125L19.999 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D9D9D9"/></mask></defs><g mask="url(#wm)">${ARMS.map((d, i) => `<path d="${d}" fill="url(#wp${i})"/>`).join("")}</g></svg>`;
+    const WEDGE = (i) => { const a0 = ((i * 45 - 22.5 - 90) * Math.PI) / 180, a1 = ((i * 45 + 22.5 - 90) * Math.PI) / 180, R = 20; return `M12 12L${(12 + R * Math.cos(a0)).toFixed(3)} ${(12 + R * Math.sin(a0)).toFixed(3)}L${(12 + R * Math.cos(a1)).toFixed(3)} ${(12 + R * Math.sin(a1)).toFixed(3)}Z`; }; /* arm i's eighth of the mark, from its centre */
+    const WRAP = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs>${PAT.join("")}${ARMS.map((_, i) => `<clipPath id="wc${i}" clipPathUnits="userSpaceOnUse"><path d="${WEDGE(i)}"/></clipPath>`).join("")}<mask id="wm" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path d="M24 24H0V0H24V24ZM2.87207 17.2812H3.99902L12.0615 9.78125L19.999 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D9D9D9"/></mask></defs><g mask="url(#wm)">${ARMS.map((d, i) => `<g clip-path="url(#wc${i})"><path d="${d}" fill="url(#wp${i})"/></g>`).join("")}</g></svg>`;
     // the crew and their animals (agents-team.jsx TEAMS; the art is the team photos', img/bento/team): big, their name lit behind them
     const AG = (cls, c, who, src, role, bg, ink, d) => box(`bo-ag ${cls}`, c, `<span class="nmh" data-label="${who}" style="--d:${d}s">${who}</span><img src="img/bento/team/${src}.webp" alt="${who}">` + nk(role), "", `--bg:${bg};--nk:${ink}`);
     const QS = ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]; /* mchat.jsx: what people ask North */
@@ -1293,7 +1302,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       + AG("is-wide", "md", "MAD", "dean-cockatoo", "Mega Agent Database, on Dean's team", "#ecdbe6", "#5a2448", 2.6)
       + `</div>`
       // the crew, each with their team of sub-agents, standing where they stand in their team photo
-      + `<div class="bns">` + [["riley", 2, 1], ["orin", 1, 1], ["fia", 1, 1], ["calvin", 1, 1], ["marco", 1, 1], ["penny", 1, 1], ["dean", 1, 1]].map(([k, c, r]) => `<div class="btm" data-team="${k}" style="--c:${c};--r:${r}"></div>`).join("") + `</div>`
+      + `<div class="bns">` + [["riley", "Sales", "#e1e8de", "#1d4a3a"], ["orin", "GTM", "#cfd8ea", "#1f3f6e"], ["fia", "For customers", "#f6e6c4", "#6b4a12"], ["calvin", "Customer Value", "#f4e0d4", "#6e3420"], ["marco", "Marketing", "#f5dde2", "#6e2443"], ["penny", "Finance", "#dce8de", "#1f5040"], ["dean", "Company brain", "#e9dfea", "#4e2a5c"]]
+          .map(([k, n, bg, ink], i) => `<div class="btm" data-team="${k}" style="--a:t${k};--bg:${bg};--nk:${ink}"><span class="nmh" data-label="${n}" style="--d:${(i * 0.85).toFixed(2)}s">${n}</span></div>`).join("") + `</div>` /* agents-team.jsx TEAMS: each lead's department */
       + `</div>`;
     const Q = (x) => cover.querySelector(x), held = new Set(), parts = [], part = (el, on, always) => parts.push({ el, on, always });
     cover.querySelectorAll("[data-go]").forEach((e) => e.dataset.go && e.addEventListener("click", (ev) => { ev.stopPropagation(); nav(e.dataset.go); }));
@@ -1317,7 +1327,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
     // ---- the mark, wrapped: its arm turns to the pointer (the product's own), the patterns drift slowly along their arms, and once a
     // round the arms rise in turn, round the mark
-    { const c = Q(".bo-wrap"), mk = c.querySelector(".nm"), arms = [...mk.querySelectorAll("g > path")], pats = PAT.map((_, i) => mk.querySelector("#wp" + i)), base = pats.map((p) => (p && p.getAttribute("patternTransform")) || "");
+    { const c = Q(".bo-wrap"), mk = c.querySelector(".nm"), arms = [...mk.querySelectorAll("g[clip-path] > path")], pats = PAT.map((_, i) => mk.querySelector("#wp" + i)), base = pats.map((p) => (p && p.getAttribute("patternTransform")) || "");
       const point = (n) => arms.forEach((a, i) => (a.style.transform = i === n ? "scale(1.22)" : "scale(1)"));
       c.onpointermove = (e) => { const r = mk.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); point(Math.round(((Math.atan2(dx, -dy) * 180) / Math.PI + 360) / 45) % 8); };
       c.onpointerleave = () => point(-1);
@@ -1433,8 +1443,11 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // and on its own each team ripples, a hop running along it once a bar
     let TEAMS = null; const loadTeam = async (c) => { if (!TEAMS) { try { TEAMS = await (await fetch("img/bento/team/teams.json")).json(); } catch { TEAMS = {}; } } const t = TEAMS[c.dataset.team]; if (!t) return;
       const figs = [...t.figs].sort((a, b) => a.y + a.h - (b.y + b.h)); const ims = figs.map((f) => { const im = h("img", null, c); im.src = f.src; im.alt = ""; im.onload = () => im.classList.add("is-in"); return im; });
-      const lay = () => { const cw = c.clientWidth, chh = c.clientHeight, sc = Math.min((cw - 40) / t.W, (chh - 28) / t.H), ox = (cw - t.W * sc) / 2, oy = chh - 14 - t.H * sc;
-        figs.forEach((f, i) => Object.assign(ims[i].style, { left: ox + f.x * sc + "px", top: oy + f.y * sc + "px", width: f.w * sc + "px", height: f.h * sc + "px" })); };
+      const X0 = Math.min(...figs.map((f) => f.x)), X1 = Math.max(...figs.map((f) => f.x + f.w)), Y0 = Math.min(...figs.map((f) => f.y)), Y1 = Math.max(...figs.map((f) => f.y + f.h)), GW = X1 - X0, GH = Y1 - Y0; /* the group itself, not its photo's margins */
+      const nm = c.querySelector(".nmh");
+      const lay = () => { const cw = c.clientWidth, chh = c.clientHeight, sc = Math.min((cw - 36) / GW, (chh * 0.74) / GH), ox = (cw - GW * sc) / 2 - X0 * sc, oy = chh - GH * sc - Y0 * sc + 2; /* feet on the box's bottom edge */
+        figs.forEach((f, i) => Object.assign(ims[i].style, { left: ox + f.x * sc + "px", top: oy + f.y * sc + "px", width: f.w * sc + "px", height: f.h * sc + "px" }));
+        if (nm) { nm.style.fontSize = "100px"; const L = nm.offsetWidth; nm.style.fontSize = Math.floor(Math.min((100 * (cw - 44)) / L, chh * 0.42)) + "px"; } }; /* its name as big as the box takes, above the heads */
       lay(); c._lay = lay; ims.forEach((im) => { im.onpointerenter = () => im.classList.add("is-up"); im.onpointerleave = () => im.classList.remove("is-up"); }); }; /* point at one and it rises, calmly; no hopping on its own (it read as shaking) */
     const below = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; below.unobserve(e.target); if (e.target.dataset.kit) loadKit(e.target); else loadTeam(e.target); }), { root: cover, rootMargin: "200px" });
     cover.querySelectorAll(".bk, .btm").forEach((e) => { below.observe(e); e.addEventListener("pointerenter", () => held.add(e)); e.addEventListener("pointerleave", () => held.delete(e)); });
