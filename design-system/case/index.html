@@ -366,11 +366,49 @@ pre.spec-out .s { color: var(--teal); }
 /* Overview: a bento of North's micro moments (after Apple's: one idea a box, big, on flat colour, edge to edge). 12 columns; the first
    screen is two rows; each box plays its one move and rests, taking turns */
 .bo { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
-.bo-a { grid-template-rows: repeat(2, minmax(0, 1fr)); height: max(640px, calc(100dvh - 52px)); }
-.bo-b { grid-auto-rows: 360px; }
-.bo > * { position: relative; grid-column: span var(--c); min-width: 0; min-height: 0; overflow: hidden; background: var(--paper); }
+.bo-a { grid-template-rows: repeat(6, minmax(0, 1fr)); height: max(680px, calc(100dvh - 52px)); /* sizes that differ: a tall strip, a big square, narrow columns, a wide band */
+  grid-template-areas: "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri tk tk wr wr wr wr q q fi" "ri ri ri tk tk an an an an an an fi" "ri ri ri tk tk an an an an an an fi"; }
+.bo-b { grid-template-rows: repeat(6, 120px);
+  grid-template-areas: "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar wv wv wv hv hv hv hv hv" "ar ar ar ar wv wv wv hv hv hv hv hv" "vx vx vx vx wv wv wv md md md md md" "vx vx vx vx wv wv wv md md md md md"; }
+.bo > * { position: relative; grid-area: var(--a); min-width: 0; min-height: 0; overflow: hidden; background: var(--paper); }
 .bo > * > .bn-l, .bo > * > .bn-k { opacity: 0; } .bo > :hover > .bn-l, .bo > :hover > .bn-k { opacity: 1; } /* the name and numbers come up when you point */
 .bo-ptr { position: absolute; left: 0; top: 0; width: 16px; height: 20px; opacity: 0; pointer-events: none; transform-origin: 0 0; will-change: transform, opacity; }
+/* the crew and their animals: big, their name behind them lit by North's light */
+.bo-ag { background: var(--bg) !important; }
+.bo-ag img { position: absolute; z-index: 1; bottom: 0; left: 68%; height: 86%; width: auto; max-width: none; transform: translateX(-50%); transform-origin: 50% 100%; transition: transform .55s cubic-bezier(.22,1,.36,1); }
+.bo-ag:hover img { transform: translateX(-50%) translateY(-10px); }
+.bo-ag.is-r img { left: 50%; height: 96%; }
+.bo-ag.is-wide img { left: 82%; height: 90%; }
+.bo-ag .nmh { position: absolute; z-index: 0; font-weight: 500; line-height: .8; letter-spacing: -.045em; color: var(--nk); white-space: nowrap; pointer-events: none; }
+.bo-ag .nmh::after { content: attr(data-label); position: absolute; inset: 0; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(var(--ga, 95deg), var(--nk) 0%, var(--nk) 36%, #fefbf9 50%, var(--nk) 64%, var(--nk) 100%); background-size: 300% 300%; background-position: 92% 92%;
+  animation: nm-sheen 6s cubic-bezier(.45, 0, .3, 1) infinite; animation-delay: var(--d, 0s); } /* light through the word, as on Ask North */
+.bo-ag:hover .nmh::after { animation-duration: 2.4s; }
+@keyframes nm-sheen { 0% { background-position: 92% 92%; } 45%, 100% { background-position: 8% 8%; } }
+.bo-ag.is-tall .nmh { left: 4px; bottom: 10px; writing-mode: vertical-rl; transform: rotate(180deg); --ga: 185deg; }
+.bo-ag.is-tall.is-r .nmh { left: auto; right: 4px; }
+.bo-ag.is-wide .nmh { left: 22px; bottom: 18px; }
+.bo-ag > .bn-k { z-index: 2; } .bo-ag.is-tall > .bn-k { left: auto; right: 14px; bottom: 12px; } .bo-ag.is-tall.is-r > .bn-k { right: auto; left: 14px; }
+.bo-ag.is-wide > .bn-k { left: auto; right: 14px; }
+/* a field of K: the sidebar's kbd at 3x, row on row, off the edges */
+.bo-keys { background: #abc8e0 !important; }
+.bo-keys .kf { position: absolute; inset: 0; }
+.bo-keys kbd { position: absolute; width: 52px; height: 52px; border-radius: 12px; border: 1.5px solid #d3d3d3; background: #fff; display: grid; place-items: center; font: 500 28px/1 var(--f); color: var(--navy); transition: transform .14s var(--settle), background .14s; }
+.bo-keys kbd.is-down { transform: translateY(3px); background: #f3f5f7; }
+.bo-keys > .bn-l, .bo-keys > .bn-k { z-index: 2; }
+/* the mark, wrapped in its own charts */
+.bo-wrap { background: #ebf0f5 !important; }
+.bo-wrap .nm { position: absolute; left: 50%; top: 50%; width: min(86%, 82%, 360px); aspect-ratio: 1; transform: translate(-50%, -50%); }
+.bo-wrap .nm svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.bo-wrap .nm svg g > path { transform-box: view-box; transform-origin: 12px 12px; transition: transform .6s var(--soft); }
+/* the questions, each in the caption at the pointer */
+.bo-asks { background: #d3dfea !important; }
+.bo-asks .q { position: absolute; left: calc(18px + (var(--i) * 13px)); top: calc(78px + var(--i) * 86px); width: 0; height: 0; }
+.bo-asks .bo-kb { width: max-content; min-width: 200px; }
+.bo-asks .bo-ptr { left: -1px; top: -1px; opacity: 0; }
+/* tick meters, woven */
+.bo-mtr canvas { position: absolute; left: 0; top: 0; display: block; }
+.bo-mtr > .bn-l, .bo-mtr > .bn-k { z-index: 2; background: var(--paper); padding: 0 4px; margin-left: -4px; }
 /* the hover, at 1.9x, on North's grain */
 .bo-hov { background: var(--grain-l), #123e63 !important; animation: grain 1.2s steps(6) infinite; }
 .bo-hov .rows { position: absolute; left: 50%; top: 50%; width: min(403px, calc(100% - 32px)); transform: translate(-50%, -50%); display: grid; gap: 4px; }
@@ -451,7 +489,7 @@ pre.spec-out .s { color: var(--teal); }
 .bo-n .in { display: grid; justify-items: center; gap: 6px; text-align: center; }
 .bo-n b { font-size: 120px; line-height: 1; font-weight: 500; letter-spacing: -.04em; color: var(--navy); font-variant-numeric: tabular-nums; }
 .bo-n span { font-size: 17px; line-height: 24px; color: var(--ink); }
-@media (max-width: 1000px) { .bo { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bo-a { grid-template-rows: none; grid-auto-rows: 300px; height: auto; } .bo > * { grid-column: span 2; } .bo-ask .at { font-size: 40px; } .bo-ask .ak svg { width: 52px; height: 52px; } .bo-ask kbd { min-width: 44px; height: 44px; font-size: 26px; line-height: 42px; } }
+@media (max-width: 1000px) { .bo { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: none !important; grid-template-rows: none !important; grid-auto-rows: 300px; height: auto !important; } .bo > * { grid-area: auto; grid-column: span 2; } .bo-ask .at { font-size: 40px; } .bo-ask .ak svg { width: 52px; height: 52px; } .bo-ask kbd { min-width: 44px; height: 44px; font-size: 26px; line-height: 42px; } }
 .bnh { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 340px; grid-auto-flow: dense; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); } /* what North does */
 .bnh > * { position: relative; grid-column: span var(--c); grid-row: span var(--r); min-width: 0; min-height: 0; background: var(--paper); overflow: hidden; }
 .bnh > * > .bn-l { opacity: 0; } .bnh > :hover > .bn-l { opacity: 1; } .bnh > .bn-go { cursor: pointer; }
@@ -1212,30 +1250,47 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const vid = (id) => { const f = FSIZE[id] ? { w: FSIZE[id][0], h: FSIZE[id][1] } : FILMS[id] || {}; return `<div class="bn-v"><video muted playsinline loop preload="auto" src="img/bento/${id}.mp4" poster="img/bento/${id}.jpg" data-id="${id}" style="max-width:min(100%,${f.w || 1070}px);max-height:min(100%,${f.h || 600}px)"></video></div>`; }; /* each at its real size or smaller, never past it */
     const film = (id, c, r) => tile("bn-film", c, r, PART["film-" + id] ? "film-" + id : "", FNAME[id] || PN("film-" + id), vid(id));
     const cols = [], seen = {}; (T.color?.tokens || []).forEach((x) => { const v = String(x.value.light).toLowerCase(); if (seen[v]) return seen[v].n.push(x.name); seen[v] = { v, n: [x.name] }; cols.push(seen[v]); });
-    // ---- the Overview is a bento of North's micro moments, each one alone in its box, big, on North's own colours: the hover, the
-    // mark, the caption at the pointer, a huddle, the keys, Ask North, the ring, voice, the loader, a square opening, and how many
-    // parts there are. Each plays its one move at the product's speed and then rests; they take turns, so the page is calm. Point at
-    // one and it plays for you. Their name and numbers come up when you point
+    // ---- the Overview: North's eye candy. The crew and their animals big, each with their name lit by North's light; North's own
+    // pieces turned into patterns (the mark wrapped in its charts, a field of K keys, the questions people ask, tick meters woven at an
+    // angle, the ring too big for its box); and the micro moments close up (the hover, the keys, Ask North, voice). Each plays its move
+    // and rests, taking turns; point at one and it plays for you
     const nk = (s) => `<span class="bn-k">${esc(s)}</span>`, lb = (s) => `<span class="bn-l">${esc(s)}</span>`;
-    const box = (cls, c, inner, go) => `<div class="${cls}${go ? " bn-go" : ""}" style="--c:${c}"${go ? ` data-go="${go}"` : ""}>${inner}</div>`;
+    const box = (cls, c, inner, go, st = "") => `<div class="${cls}${go ? " bn-go" : ""}" style="--a:${c};${st}"${go ? ` data-go="${go}"` : ""}>${inner}</div>`;
     const ARROW = (fill, stroke) => `<svg class="bo-ptr" viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
     const ICO = { day: '<rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.75H13.5"/><path d="M5.5 2.25V4.5"/><path d="M10.5 2.25V4.5"/>', dash: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>', work: '<path d="M2.5 4c2-.9 3.9-.9 5.5.4 1.6-1.3 3.5-1.3 5.5-.4v8.5c-2-.9-3.9-.9-5.5.4-1.6-1.3-3.5-1.3-5.5-.4Z"/><path d="M8 4.4v8.5"/>' }; /* the sidebar's own: Your Day, Dashboard, Work */
     const ASKM = `<svg viewBox="0 -4 24 24" fill="none" aria-hidden="true"><defs><mask id="akm" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="-4" width="24" height="28"><path d="M24 24H0V-4H24V24ZM2.87207 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D3D3D3"/></mask><linearGradient id="akg" x1="2.81788" y1="1.81788" x2="21.892" y2="23.1546" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset=".5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient></defs><g mask="url(#akm)"><path class="nl-sun" d="M14 7.1709L17.2324 3.93945L20.0605 6.76758L16.8281 10H22V14H2V10H7.17188L3.93945 6.76758L6.76758 3.93945L10 7.1709V2H14V7.1709Z" fill="url(#akg)"/></g></svg>`; /* marks.jsx NorthLogo ask: the mark's top half, a sunrise */
-    const KB = `<div class="bo-kb"><div class="kb-c"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="6" width="2" height="4" rx=".5" fill="currentColor"/><rect x="5" y="4" width="2" height="6" rx=".5" fill="currentColor"/><rect x="8" y="2" width="2" height="8" rx=".5" fill="currentColor"/></svg><span>Outbound · Oct 14</span><b>×</b></div><div class="kb-t"><i>Ask about this…</i></div></div>`;
+    // the mark, its arms wrapped in North's own patterns (marks.jsx: the eight arms of the North mark, under its mask)
+    const ARMS = ["M14 2H10V12H14V2Z", "M20.061 6.76741L17.2326 3.93898L10.1615 11.01L12.9899 13.8385L20.061 6.76741Z", "M22 14V10H12V14H22Z", "M17.2326 20.061L20.061 17.2326L12.9899 10.1615L10.1615 12.9899L17.2326 20.061Z",
+      "M10 22H14L14 12H10V22Z", "M3.93898 17.2326L6.76741 20.061L13.8385 12.9899L11.01 10.1615L3.93898 17.2326Z", "M2 10L2 14L12 14V10L2 10Z", "M6.76741 3.93898L3.93898 6.76741L11.01 13.8385L13.8385 11.01L6.76741 3.93898Z"];
+    const PAT = [ /* each arm one of North's own: the keys' stripes, the loader's dots, the heatmap's squares, the mark's own blue, the daily ticks, the chart ramp, the ring's dots, the light */
+      `<pattern id="wp0" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.2" height="1.2" fill="#8db7d8"/><rect width=".55" height="1.2" fill="#245d88"/></pattern>`,
+      `<pattern id="wp1" width="1.1" height="1.1" patternUnits="userSpaceOnUse"><rect width="1.1" height="1.1" fill="#d3dfea"/><circle cx=".55" cy=".55" r=".3" fill="#1f5a8c"/></pattern>`,
+      `<pattern id="wp2" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><rect width="1.6" height="1.6" fill="#abc8e0"/><rect width=".8" height=".8" fill="#2f6a99"/><rect x=".8" y=".8" width=".8" height=".8" fill="#2f6a99"/></pattern>`,
+      `<linearGradient id="wp3" x1="3" y1="3" x2="19" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset=".5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient>`,
+      `<pattern id="wp4" width=".9" height="24" patternUnits="userSpaceOnUse"><rect width=".9" height="24" fill="#c4b4f2"/><rect width=".34" height="24" fill="#6d4fc2"/></pattern>`,
+      `<pattern id="wp5" width="1.4" height="1.4" patternUnits="userSpaceOnUse"><rect width="1.4" height="1.4" fill="#6f9cc4"/><rect width="1.4" height=".6" fill="#123e63"/></pattern>`,
+      `<pattern id="wp6" width="1.3" height="1.3" patternUnits="userSpaceOnUse"><rect width="1.3" height="1.3" fill="#123e63"/><circle cx=".65" cy=".65" r=".22" fill="#8db7d8"/></pattern>`,
+      `<pattern id="wp7" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="1.2" height="1.2" fill="#ebf0f5"/><rect width=".5" height="1.2" fill="#4a86b2"/></pattern>`];
+    const WRAP = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs>${PAT.join("")}<mask id="wm" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path d="M24 24H0V0H24V24ZM2.87207 17.2812H3.99902L12.0615 9.78125L19.999 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D9D9D9"/></mask></defs><g mask="url(#wm)">${ARMS.map((d, i) => `<path d="${d}" fill="url(#wp${i})"/>`).join("")}</g></svg>`;
+    // the crew and their animals (agents-team.jsx TEAMS; the art is the team photos', img/bento/team): big, their name lit behind them
+    const AG = (cls, c, who, src, role, bg, ink, d) => box(`bo-ag ${cls}`, c, `<span class="nmh" data-label="${who}" style="--d:${d}s">${who}</span><img src="img/bento/team/${src}.webp" alt="${who}">` + nk(role), "", `--bg:${bg};--nk:${ink}`);
+    const QS = ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]; /* mchat.jsx: what people ask North */
     cover.innerHTML = `<div class="bnw"><div class="bo bo-a">`
-      + box("bo-hov", 4, lb("Hover") + `<div class="rows">${[["day", "Your Day"], ["dash", "Dashboard"], ["work", "Work"]].map(([k, n]) => `<div class="r"><span class="f"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg><b>${n}</b></div>`).join("")}</div>${ARROW("#fefbf9", "#093555")}` + nk("an 18px seed at the pointer grows to the row in 0.5s"))
-      + box("bo-mark", 4, lb("The mark") + `<div class="nm">${(C.mark || "").replace(/width="24" height="24"/, "")}</div>` + nk("its arm turns to the pointer"))
-      + box("bo-cap", 4, lb("Ask at the pointer") + `<div class="z">${KB}${ARROW("#093555", "#fefbf9")}</div>` + nk("grows from its corner · spring 0.4s, bounce 0.2"))
-      + box("bo-hud", 5, lb("A huddle") + `<div class="z"><div class="hd-h"><span class="hd-orbs"></span><span class="hd-l"><b>Riley, Calvin and Orin</b> <i>huddling</i></span><span class="hd-s">1s</span><svg class="hd-c" width="9" height="9" viewBox="0 0 10 10" fill="currentColor" aria-hidden="true"><path d="M3 2l4.5 3L3 8z"/></svg></div></div>` + nk("each takes a turn while they talk"))
-      + box("bo-anc", 4, `<div class="in"><h2>North, taken apart.</h2><p>Every part of the product, how it moves, and the rules it keeps.</p><button class="ka" type="button">Press <kbd>K</kbd> to ask about any of it</button></div>`)
-      + box("bo-tk", 3, lb("Keys") + `<canvas></canvas>${ARROW("#093555", "#fefbf9")}` + nk("each day rises under the pointer · spring 450 / 22"), "c-DailyTicks")
+      + AG("is-tall", "ri", "Riley", "riley-lead", "Sales: five agents under her", "#dfe7dc", "#1d4a3a", 0)
+      + box("bo-keys", "k", lb("K") + `<div class="kf"></div>` + nk("one key for North, anywhere"))
+      + box("bo-wrap", "wr", lb("The mark") + `<div class="nm">${WRAP}</div>` + nk("wrapped in its own charts"))
+      + box("bo-asks", "q", lb("Ask at the pointer") + `<div class="qs">${QS.map((q, i) => `<div class="q" style="--i:${i}"><div class="bo-kb is-bare"><div class="kb-t">${esc(q)}</div></div>${ARROW("#093555", "#fefbf9")}</div>`).join("")}</div>` + nk("each grows from its corner on the pointer"))
+      + AG("is-tall is-r", "fi", "Fia", "fia-lead", "For customers", "#f6e6c4", "#6b4a12", 1.7)
+      + box("bo-tk", "tk", lb("Keys") + `<canvas></canvas>${ARROW("#093555", "#fefbf9")}` + nk("each day rises under the pointer"), "c-DailyTicks")
+      + box("bo-anc", "an", `<div class="in"><h2>North, taken apart.</h2><p>Every part of the product, how it moves, and the rules it keeps.</p><button class="ka" type="button">Press <kbd>K</kbd> to ask about any of it</button></div>`)
       + `</div><div class="bo bo-b">`
-      + box("bo-ask", 5, lb("Ask North") + `<div class="ak">${ASKM}<span class="at" data-label="Ask North">Ask North</span><kbd>K</kbd></div>` + nk("light through the word, every 6s"))
-      + box("bo-ring", 3, lb("Ring") + `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>` + nk("94 wedges · 80.8% drawn"), "c-Ring")
-      + box("bo-vx", 4, lb("Voice") + `<i class="wb wb1"></i><i class="wb wb2"></i><i class="wb wb3"></i><canvas></canvas><div class="ln"><span class="ph">Listening…</span></div>` + nk("each word you say kicks the meter"))
-      + box("bo-ld", 3, lb("Working") + globeSVG("gl") + nk("4 dots on a sphere, a turn every 1.4s"))
-      + box("bo-hm", 5, lb("Company Health") + `<div class="clip"><iframe data-src="north.html#company-health" scrolling="no" tabindex="-1" title="Company Health heatmap"></iframe></div>` + nk("a square grows open over the rest · 0.3s"), "c-Heatmap")
-      + box("bo-n", 4, `<div class="in"><b>${nc}</b><span>components, each one the product's own</span></div>`)
+      + box("bo-ring", "rg", lb("Ring") + `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>` + nk("94 wedges · 80.8% drawn"), "c-Ring")
+      + AG("is-wide", "ar", "Arthur", "orin-walrus", "Writing, on Orin's team", "#cdd7ea", "#1f3f6e", 0.9)
+      + box("bo-ask", "as", lb("Ask North") + `<div class="ak">${ASKM}<span class="at" data-label="Ask North">Ask North</span><kbd>K</kbd></div>` + nk("light through the word, every 6s"))
+      + box("bo-mtr", "wv", lb("Tick meters") + `<canvas></canvas>` + nk("each tick its own, filled in turn · 0.8s"), "c-TickBar")
+      + box("bo-hov", "hv", lb("Hover") + `<div class="rows">${[["day", "Your Day"], ["dash", "Dashboard"], ["work", "Work"]].map(([k, n]) => `<div class="r"><span class="f"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg><b>${n}</b></div>`).join("")}</div>${ARROW("#fefbf9", "#093555")}` + nk("an 18px seed at the pointer grows to the row in 0.5s"))
+      + box("bo-vx", "vx", lb("Voice") + `<i class="wb wb1"></i><i class="wb wb2"></i><i class="wb wb3"></i><canvas></canvas><div class="ln"><span class="ph">Listening…</span></div>` + nk("each word you say kicks the meter"))
+      + AG("is-wide", "md", "MAD", "dean-cockatoo", "Mega Agent Database, on Dean's team", "#ecdbe6", "#5a2448", 2.6)
       + `</div>`
       // the crew, each with their team of sub-agents, standing where they stand in their team photo
       + `<div class="bns">` + [["riley", 2, 1], ["orin", 1, 1], ["fia", 1, 1], ["calvin", 1, 1], ["marco", 1, 1], ["penny", 1, 1], ["dean", 1, 1]].map(([k, c, r]) => `<div class="btm" data-team="${k}" style="--c:${c};--r:${r}"></div>`).join("") + `</div>`
@@ -1245,10 +1300,93 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     cover.querySelectorAll(".bo > *").forEach((e) => { e.addEventListener("pointerenter", () => held.add(e)); e.addEventListener("pointerleave", () => held.delete(e)); });
     const synth = (win, el, types, x, y, rel = null) => { const o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: "mouse", pointerId: 1, isPrimary: true, view: win, relatedTarget: rel };
       types.forEach((t) => el.dispatchEvent(t.startsWith("pointer") ? new win.PointerEvent(t, o) : new win.MouseEvent(t, o))); };
-    // the turns: one clock, each box plays at its own place in a 14s round and rests the rest of it, so one thing moves at a time
+    // the turns: one clock; each box plays at its own place in a 14s round and rests the rest of it
     const ROUND = 14000, T0 = performance.now() + 600, at = (t, off) => (((t - T0 - off) % ROUND) + ROUND) % ROUND;
     const E3 = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2), cl = (u) => Math.max(0, Math.min(1, u));
     const putPtr = (p, x, y, o, s) => { p.style.transform = `translate(${x - s}px, ${y - s}px)`; p.style.opacity = o; };
+    const dpr = () => Math.min(2, devicePixelRatio || 1);
+
+    // ---- a field of K: the sidebar's kbd (shell.html kbd) at 3x, row on row, running off the edges; a press runs across it once a round
+    { const c = Q(".bo-keys"), kf = c.querySelector(".kf"); let keys = [];
+      const lay = () => { const W = c.clientWidth, H = c.clientHeight, S = 66; kf.textContent = ""; keys = [];
+        for (let r = -1; r * S < H + S; r++) for (let q = -1; q * S < W + S; q++) { const k = h("kbd", null, kf, "K"); const x = q * S + (r % 2 ? S / 2 : 0) + 8, y = r * S + 14; k.style.left = x + "px"; k.style.top = y + "px"; k._d = (q + r) * 70; keys.push(k); } };
+      lay(); new ResizeObserver(lay).observe(c);
+      const press = (k) => { k.classList.add("is-down"); setTimeout(() => k.classList.remove("is-down"), 170); };
+      c.onpointermove = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.tagName === "KBD" && !el.classList.contains("is-down")) press(el); };
+      let lap = -1; part(c, null, (t) => { const L = Math.floor((t - T0) / ROUND); if (L !== lap && at(t, 0) < 300 && !held.has(c)) { lap = L; keys.forEach((k) => setTimeout(() => press(k), 200 + k._d)); } }); }
+
+    // ---- the mark, wrapped: its arm turns to the pointer (the product's own), the patterns drift slowly along their arms, and once a
+    // round the arms rise in turn, round the mark
+    { const c = Q(".bo-wrap"), mk = c.querySelector(".nm"), arms = [...mk.querySelectorAll("g > path")], pats = PAT.map((_, i) => mk.querySelector("#wp" + i)), base = pats.map((p) => (p && p.getAttribute("patternTransform")) || "");
+      const point = (n) => arms.forEach((a, i) => (a.style.transform = i === n ? "scale(1.22)" : "scale(1)"));
+      c.onpointermove = (e) => { const r = mk.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); point(Math.round(((Math.atan2(dx, -dy) * 180) / Math.PI + 360) / 45) % 8); };
+      c.onpointerleave = () => point(-1);
+      part(c, null, (t) => { const s = ((t - T0) / 1000) * 0.35; pats.forEach((p, i) => { if (!p || p.tagName.toLowerCase() !== "pattern") return; const a = (i * Math.PI) / 4; p.setAttribute("patternTransform", `${base[i]} translate(${(-Math.sin(a) * s).toFixed(3)} ${(Math.cos(a) * s).toFixed(3)})`); });
+        if (held.has(c)) return; const ph = at(t, 2600); point(ph < 8 * 140 + 300 ? Math.min(8, Math.floor(ph / 140)) % 9 : -1); }); }
+
+    // ---- the questions people ask, each in the caption at the pointer (chat.jsx: its 4px corner on the cursor, 0.4 to 1 on a spring
+    // of 0.4s, bounce 0.2), one after another down the box, then they fold away together
+    { const c = Q(".bo-asks"), qs = [...c.querySelectorAll(".q")], SK = ((2 * Math.PI) / 0.4) ** 2, SD = 2 * 0.8 * Math.sqrt(SK), st = qs.map(() => ({ s: 0.4, v: 0 }));
+      part(c, null, (t, dt) => { const ph = held.has(c) ? 5200 : at(t, 4200);
+        qs.forEach((q, i) => { const kb = q.querySelector(".bo-kb"), pt = q.querySelector(".bo-ptr"), on = ph > 400 + i * 1100 && ph < 9000, x = st[i];
+          if (on) for (let k = 0; k < 4; k++) { const a = SK * (1 - x.s) - SD * x.v; x.v += (a * dt) / 4; x.s += (x.v * dt) / 4; } else { x.s += (0.4 - x.s) * Math.min(1, dt * 14); x.v = 0; }
+          const o = on ? cl((ph - 400 - i * 1100) / 180) : 1 - cl((ph - 9000) / 200); kb.style.opacity = ph < 400 + i * 1100 ? 0 : o; kb.style.transform = `scale(${x.s})`; pt.style.opacity = ph < 400 + i * 1100 - 300 ? 0 : ph < 9600 ? 1 : 0; }); }); }
+
+    // ---- the crew and their animals: their name huge behind them, lit by North's light passing through it (shell.html nm-text, as
+    // Ask North), each on its own beat; point at one and they rise a step, calmly, and the light passes quicker. A tall box sets the
+    // name up its edge, a wide one along the bottom; each name is sized to its box
+    cover.querySelectorAll(".bo-ag").forEach((c) => { const n = c.querySelector(".nmh"), tall = c.classList.contains("is-tall");
+      const fit = () => { const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return; n.style.fontSize = "100px"; const L = tall ? n.offsetHeight : n.offsetWidth;
+        const f = tall ? Math.min((0.84 * H) / L, (0.5 * W) / 80) : Math.min((0.6 * W) / L, (0.62 * H) / 80); n.style.fontSize = Math.floor(100 * f) + "px"; n.hidden = W < 160; }; /* a strip too narrow for its name is the figure alone */
+      fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(fit).observe(c); });
+
+    // ---- the anchor: press K (or click) and the caption grows out of your pointer, to ask about any of it
+    { const g = Q(".bo-anc .ka"); g.onclick = (e) => KASK.open({ x: e.clientX, y: e.clientY, ctx: "North, taken apart", real: true }); }
+
+    // ---- the keys: Outbound's booked ARR a day around Oct 14, the day two SDRs moved (chat.jsx, the Outbound card), close up: one
+    // bar a day at 2.4x, the day it changed in salmon. Each is a key (visuals.jsx useKeyField; motion-spec keys: lift 23px, spring
+    // 450 / 22, here at 2.4x): it rises under the pointer, its neighbours less, and what isn't under the pointer steps back
+    { const c = Q(".bo-tk"), cv = c.querySelector("canvas"), g = cv.getContext("2d"), pt = c.querySelector(".bo-ptr"), Z = 2.4;
+      const DAYS = [26, 29, 31, 28, 33, 30, 27, 14, 11, 12, 9, 13, 10], MK = 6, KY = { lift: 23 * Z, k: 450, c: 22 }; /* Oct 8 to Oct 20; Oct 14 at 6 */
+      let W = 0, H = 0, pitch = 0, bw = 0, v = new Float32Array(DAYS.length), vel = new Float32Array(DAYS.length), x0 = null;
+      const lay = () => { W = c.clientWidth; H = c.clientHeight; if (!W || !H) return; cv.width = W * dpr(); cv.height = H * dpr(); cv.style.width = W + "px"; cv.style.height = H + "px"; g.setTransform(dpr(), 0, 0, dpr(), 0, 0); pitch = W / DAYS.length; bw = Math.min(3.4 * Z, pitch * 0.36); };
+      lay(); new ResizeObserver(() => { if (c.clientWidth !== W || c.clientHeight !== H) lay(); }).observe(c);
+      const top = 104, base = (i) => (DAYS[i] / 33) * (H - top);
+      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); x0 = e.clientX - r.left; }; c.onpointerleave = () => (x0 = null);
+      part(c, null, (t, dt) => { if (!W) return; let px = x0;
+        if (!held.has(c)) { const ph = at(t, 9300), u = cl((ph - 300) / 2600); if (ph < 3600) { px = 8 + (MK * pitch + pitch / 2 - 8) * E3(u); const i = Math.max(0, Math.min(DAYS.length - 1, Math.floor(px / pitch))); putPtr(pt, px, H - base(i) + 30, ph < 300 ? ph / 300 : ph > 3300 ? 1 - (ph - 3300) / 300 : 1, 1.6); } else { px = null; pt.style.opacity = 0; } } else pt.style.opacity = 0;
+        const h = px == null ? null : Math.max(0, Math.min(DAYS.length - 1, Math.floor(px / pitch))), cx = h == null ? null : h * pitch + pitch / 2, sp = pitch * 1.1;
+        for (let s2 = 0; s2 < 4; s2++) for (let i = 0; i < DAYS.length; i++) { const goal = cx == null ? 0 : Math.exp(-(((i * pitch + pitch / 2 - cx) / sp) ** 2)), a = KY.k * (goal - v[i]) - KY.c * vel[i]; vel[i] += (a * dt) / 4; v[i] += (vel[i] * dt) / 4; }
+        g.clearRect(0, 0, W, H);
+        for (let i = 0; i < DAYS.length; i++) { const hh = Math.max(0, base(i) + KY.lift * v[i]); g.globalAlpha = h == null || i === h ? 1 : 0.45; g.fillStyle = i === MK ? "#ff725c" : "#6d4fc2"; g.fillRect(i * pitch + pitch / 2 - bw / 2, H - hh, bw, hh); }
+        g.globalAlpha = 1; }); }
+
+    // ---- the ring, too big for its box: the product's own at 2.2x, so its wedges sweep across like a pattern; once a round the
+    // pointer reads round part of it
+    { const c = Q(".bo-ring"), fr = c.querySelector("iframe"); let R = null, out = true;
+      const fit = () => { const d = fr.contentDocument, sv = d && d.querySelector(".dsx-f svg"); if (!sv) return; R = sv.getBoundingClientRect(); const sc = (c.clientHeight * 1.05) / R.height;
+        Object.assign(fr.style, { width: "820px", height: "600px", transform: `scale(${sc})`, left: c.clientWidth * 0.62 - (R.left + R.width / 2) * sc + "px", top: c.clientHeight / 2 - (R.top + R.height / 2) * sc + "px", clipPath: `inset(${R.top - 2}px ${820 - R.right - 2}px ${600 - R.bottom - 2}px ${R.left - 2}px)` }); };
+      fr.onload = () => { const d = fr.contentDocument; if (!d) return; const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}"; d.head.append(st); setTimeout(fit, 400); };
+      Object.assign(fr.style, { width: "820px", height: "600px" }); fr.src = fr.dataset.src; new ResizeObserver(() => R && fit()).observe(c);
+      part(c, null, (t) => { if (!R || held.has(c)) return; const ph = at(t, 1200), d = fr.contentDocument; if (!d) return;
+        if (ph < 2600) { out = false; const ang = (ph / 2600) * Math.PI * 1.2 + Math.PI * 0.6, x = R.left + R.width / 2 + Math.cos(ang) * R.width * 0.4, y = R.top + R.height / 2 + Math.sin(ang) * R.height * 0.4, el = d.elementFromPoint(x, y); if (el) synth(fr.contentWindow, el, ["pointerover", "pointermove", "mouseover", "mousemove"], x, y); }
+        else if (!out) { out = true; synth(fr.contentWindow, d.elementFromPoint(R.left + 2, R.top + 2) || d.body, ["pointerout", "pointerleave", "mouseout", "mouseleave"], R.left - 20, R.top - 20, d.body); } }); }
+
+    // ---- Ask North, much bigger; light rises through the word like light through glass (shell.html nm-text, 6s); its sun clears the
+    // horizon as each pass begins. Point at it and the light passes faster, as it does on the chart's Ask
+    { const c = Q(".bo-ask"); part(c, null, (t) => { const ph = (t - T0) % 6000; c.classList.toggle("is-up", held.has(c) || (ph > 0 && ph < 2700)); c.classList.toggle("is-fast", held.has(c)); }); }
+
+    // ---- tick meters, woven: rows of the product's tick meter (each tick its own, filled navy, the rest of the whole in grey-4) laid
+    // at an angle, running off the box; once a round they fill in turn (motion-spec data.elementEase: 0.8s on [0.16, 1, 0.3, 1])
+    { const c = Q(".bo-mtr"), cv = c.querySelector("canvas"), g = cv.getContext("2d"), FILL = [0.86, 0.62, 0.94, 0.48, 0.77, 0.55, 0.9, 0.68, 0.4, 0.82, 0.6, 0.97], COL = ["#123e63", "#2f6a99", "#123e63", "#6f9cc4", "#1f5a8c", "#2f6a99", "#123e63", "#6d4fc2", "#2f6a99", "#123e63", "#1f5a8c", "#6f9cc4"];
+      let W = 0, H = 0; const lay = () => { W = c.clientWidth; H = c.clientHeight; if (!W || !H) return; cv.width = W * dpr(); cv.height = H * dpr(); cv.style.width = W + "px"; cv.style.height = H + "px"; };
+      lay(); new ResizeObserver(lay).observe(c); let hx = null; c.onpointermove = (e) => { const r = c.getBoundingClientRect(); hx = [e.clientX - r.left, e.clientY - r.top]; }; c.onpointerleave = () => (hx = null);
+      const ease = (u) => { /* cubic-bezier(.16,1,.3,1), solved for x */ let lo = 0, hi = 1; for (let k = 0; k < 18; k++) { const m = (lo + hi) / 2, x = 3 * (1 - m) * (1 - m) * m * 0.16 + 3 * (1 - m) * m * m * 0.3 + m * m * m; if (x < u) lo = m; else hi = m; } const m = (lo + hi) / 2; return 3 * (1 - m) * (1 - m) * m + 3 * (1 - m) * m * m + m * m * m; };
+      part(c, null, (t) => { if (!W) return; const D = dpr(), ph = held.has(c) ? 9000 : at(t, 6400); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, H); g.save(); g.translate(W / 2, H / 2); g.rotate((-16 * Math.PI) / 180);
+        const N = 26, TW = 4, GAP = 4, P = TW + GAP, ROW = 30, rows = Math.ceil((H * 1.6) / ROW);
+        for (let r = 0; r < rows; r++) { const y = -H * 0.8 + r * ROW, fr = FILL[r % FILL.length], col = COL[r % COL.length], x0 = -W * 0.9 + ((r * 37) % 60); const n = Math.ceil((W * 1.8) / P);
+          for (let i = 0; i < n; i++) { const u = cl((ph - r * 90 - (i % N) * 28) / 800), lit = (i % N) / N < fr * ease(u); g.fillStyle = lit ? col : "#d3d3d3"; g.fillRect(x0 + i * P, y, TW, 16); } }
+        g.restore(); }); }
 
     // ---- the hover (hover.js enter/leave, its numbers, here at 1.9x): a soft fill opens sideways out of the point the pointer came
     // in at, an 18px seed inset 5px growing to the whole row in 0.5s on [0.32, 0.72, 0, 1], fading in over 200ms; leaving, it fades
@@ -1260,80 +1398,15 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       const leave = (el) => { const f = el.querySelector(".f"); f.animate([{ opacity: getComputedStyle(f).opacity }, { opacity: 0 }], { duration: 250, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }); };
       const set = (row, x) => { if (row === on) return; if (on) leave(on); if (row) enter(row, x); on = row; };
       rows.forEach((r) => { r.onpointerenter = (e) => set(r, e.clientX - r.getBoundingClientRect().left); r.onpointerleave = () => on === r && set(null); });
-      // on its own: in from the left, onto Your Day, down to Dashboard, rest, down to Work, out; each time it comes in somewhere new
       let lap = -1, xs = [0.3, 0.3, 0.3];
-      part(c, null, (t) => { if (held.has(c)) { pt.style.opacity = 0; return; } const ph = at(t, 0), C = c.getBoundingClientRect(), L = Math.floor((t - T0) / ROUND);
+      part(c, null, (t) => { if (held.has(c)) { pt.style.opacity = 0; return; } const ph = at(t, 11200), C = c.getBoundingClientRect(), L = Math.floor((t - T0) / ROUND);
         if (L !== lap) { lap = L; xs = [0.22 + ((L * 0.37) % 0.5), 0.3 + ((L * 0.61) % 0.45), 0.25 + ((L * 0.29) % 0.5)]; }
-        const R = rows.map((r) => r.getBoundingClientRect()), y = (i) => R[i].top - C.top + R[i].height * 0.55, x = (i) => R[i].left - C.left + R[i].width * xs[i];
+        const Rr = rows.map((r) => r.getBoundingClientRect()), y = (i) => Rr[i].top - C.top + Rr[i].height * 0.55, x = (i) => Rr[i].left - C.left + Rr[i].width * xs[i];
         const keys = [[0, -40, y(0) - 30, 0], [700, x(0) - 60, y(0), 1], [1500, x(0), y(0), 1], [2700, x(1), y(1), 1], [4300, x(1), y(1), 1], [5300, x(2), y(2), 1], [6300, x(2), y(2), 1], [7300, x(2) + 120, y(2) + 140, 0]];
         if (ph > 7300) { pt.style.opacity = 0; set(null); return; }
         let k = 0; while (k < keys.length - 2 && ph > keys[k + 1][0]) k++; const a = keys[k], b = keys[k + 1], u = E3(cl((ph - a[0]) / (b[0] - a[0]))), px = a[1] + (b[1] - a[1]) * u, py = a[2] + (b[2] - a[2]) * u;
         putPtr(pt, px, py, a[3] + (b[3] - a[3]) * u, 1.9);
-        const row = rows.find((r, i) => py >= R[i].top - C.top && py < R[i].bottom - C.top && px >= R[i].left - C.left) || null; set(row, row ? px - (row.getBoundingClientRect().left - C.left) : 0); }); }
-
-    // ---- the mark: its arm turns to the pointer (the product's own), and on its own, once a round, the arms rise in turn, round the mark
-    { const c = Q(".bo-mark"), mk = c.querySelector(".nm"), arms = [...mk.querySelectorAll("svg g > path")];
-      const point = (n) => arms.forEach((a, i) => (a.style.transform = i === n ? "scale(1.22)" : "scale(1)"));
-      c.onpointermove = (e) => { const r = mk.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); point(Math.round(((Math.atan2(dx, -dy) * 180) / Math.PI + 360) / 45) % 8); };
-      c.onpointerleave = () => point(-1);
-      part(c, null, (t) => { if (held.has(c)) return; const ph = at(t, 2600); point(ph < 8 * 140 + 300 ? Math.min(8, Math.floor(ph / 140)) % 9 : -1); }); }
-
-    // ---- the caption at the pointer (chat.jsx: the bubble's 4px corner on the cursor, 0.4 to 1 on a spring of 0.4s, bounce 0.2;
-    // 200px wide, widening with what you write). Here at 1.5x: it grows out of the pointer, the question comes in, it folds back
-    { const c = Q(".bo-cap"), z = c.querySelector(".z"), kb = c.querySelector(".bo-kb"), tx = kb.querySelector(".kb-t"), pt = z.querySelector(".bo-ptr"), Qn = "Why did it drop here?", cv = document.createElement("canvas").getContext("2d");
-      const SK = ((2 * Math.PI) / 0.4) ** 2, SD = 2 * 0.8 * Math.sqrt(SK); let s = 0.4, sv = 0, last = 0, mode = 0, typed = -1;
-      const width = (v) => { cv.font = `500 15px ${getComputedStyle(c).fontFamily}`; return Math.round(Math.max(200, Math.min(440, Math.ceil(cv.measureText(v || "Ask about this…").width) + 44))); };
-      kb.style.width = width("") + "px";
-      part(c, null, (t, dt) => { const ph = held.has(c) ? 3000 : at(t, 4800); /* pointed at, it holds open */
-        const want = ph < 900 ? 0 : ph < 6200 ? 1 : 2; if (want === 1 && mode !== 1) { s = 0.4; sv = 0; } mode = want;
-        if (mode === 1) for (let i = 0; i < 4; i++) { const a = SK * (1 - s) - SD * sv; sv += (a * dt) / 4; s += (sv * dt) / 4; } else s += (0.4 - s) * Math.min(1, dt * 16);
-        const o = mode === 1 ? cl((ph - 900) / 180) : mode === 2 ? 1 - cl((ph - 6200) / 180) : 0; kb.style.opacity = o; kb.style.transform = `scale(${s})`;
-        const n = mode === 1 ? Math.max(0, Math.min(Qn.length, Math.floor((ph - 1700) / 55))) : mode === 2 ? Qn.length : 0;
-        if (n !== typed) { typed = n; const v = Qn.slice(0, n); tx.innerHTML = v ? esc(v) : "<i>Ask about this…</i>"; kb.style.width = width(v) + "px"; }
-        pt.style.opacity = ph > 6800 && ph < 7600 ? 1 - cl((ph - 6800) / 400) : ph > 13000 ? cl((ph - 13000) / 400) : ph >= 7600 && ph <= 13000 ? 0 : 1; }); }
-
-    // ---- a huddle (agents.jsx Huddle): who's in it, how long, a caret; while it's live each of them takes a turn, rising a step and
-    // settling (calmer than the product's bounce, which read as shaking). It runs six seconds, says so, and rests
-    { const c = Q(".bo-hud"), h = c.querySelector(".hd-h"), s = h.querySelector(".hd-s"), w = h.querySelector(".hd-l i"), ob = h.querySelector(".hd-orbs");
-      fetch("img/bento/huddle-orbs.html").then((r) => r.text()).then((x) => { const d = document.createElement("div"); d.innerHTML = x; const o = d.firstElementChild; if (o) ob.replaceWith(o); }).catch(() => {});
-      let was = "";
-      part(c, null, (t) => { const ph = held.has(c) ? 2000 : at(t, 7600), live = ph < 6000, secs = live ? Math.max(1, Math.ceil(ph / 1000)) : 6, k = `${live}${secs}`; if (k === was) return; was = k;
-        h.classList.toggle("is-live", live); s.textContent = secs + "s"; w.textContent = live ? "huddling" : "huddled"; }); }
-
-    // ---- the anchor: press K (or click) and the caption grows out of your pointer, to ask about any of it
-    { const g = Q(".bo-anc .ka"); g.onclick = (e) => KASK.open({ x: e.clientX, y: e.clientY, ctx: "North, taken apart", real: true }); }
-
-    // ---- the keys: Outbound's booked ARR a day around Oct 14, the day two SDRs moved (chat.jsx, the Outbound card), close up: one
-    // bar a day at 2.4x, the day it changed in salmon. Each is a key (visuals.jsx useKeyField, motion-spec keys: lift 23px, spring
-    // 450 / 22, here at 2.4x): it rises under the pointer, its neighbours less, and what isn't under the pointer steps back
-    { const c = Q(".bo-tk"), cv = c.querySelector("canvas"), g = cv.getContext("2d"), pt = c.querySelector(".bo-ptr"), Z = 2.4;
-      const DAYS = [26, 29, 31, 28, 33, 30, 27, 14, 11, 12, 9, 13, 10], MK = 6, KY = { lift: 23 * Z, k: 450, c: 22 }; /* Oct 8 to Oct 20; Oct 14 at 6 */
-      let W = 0, H = 0, pitch = 0, bw = 0, v = new Float32Array(DAYS.length), vel = new Float32Array(DAYS.length), x0 = null;
-      const lay = () => { const dpr = Math.min(2, devicePixelRatio || 1); W = c.clientWidth; H = c.clientHeight; if (!W || !H) return; cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + "px"; cv.style.height = H + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0); pitch = W / DAYS.length; bw = Math.min(3.4 * Z, pitch * 0.36); };
-      lay(); new ResizeObserver(() => { if (c.clientWidth !== W || c.clientHeight !== H) lay(); }).observe(c); c._lay = lay;
-      const top = 104, base = (i) => (DAYS[i] / 33) * (H - top), my = () => c._my;
-      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); x0 = e.clientX - r.left; }; c.onpointerleave = () => (x0 = null);
-      part(c, null, (t, dt) => { if (!W) return; let px = x0;
-        if (!held.has(c)) { const ph = at(t, 9300), u = cl((ph - 300) / 2600); if (ph < 3600) { px = 8 + (MK * pitch + pitch / 2 - 8) * E3(u); const i = Math.max(0, Math.min(DAYS.length - 1, Math.floor(px / pitch))); putPtr(pt, px, H - base(i) + 30, ph < 300 ? ph / 300 : ph > 3300 ? 1 - (ph - 3300) / 300 : 1, 1.6); } else { px = null; pt.style.opacity = 0; } } else pt.style.opacity = 0;
-        const h = px == null ? null : Math.max(0, Math.min(DAYS.length - 1, Math.floor(px / pitch))), cx = h == null ? null : h * pitch + pitch / 2, sp = pitch * 1.1;
-        for (let s2 = 0; s2 < 4; s2++) for (let i = 0; i < DAYS.length; i++) { const goal = cx == null ? 0 : Math.exp(-(((i * pitch + pitch / 2 - cx) / sp) ** 2)), a = KY.k * (goal - v[i]) - KY.c * vel[i]; vel[i] += (a * dt) / 4; v[i] += (vel[i] * dt) / 4; }
-        g.clearRect(0, 0, W, H);
-        for (let i = 0; i < DAYS.length; i++) { const hh = Math.max(0, base(i) + KY.lift * v[i]); g.globalAlpha = h == null || i === h ? 1 : 0.45; g.fillStyle = i === MK ? "#ff725c" : "#6d4fc2"; g.fillRect(i * pitch + pitch / 2 - bw / 2, H - hh, bw, hh); }
-        g.globalAlpha = 1; }); }
-
-    // ---- Ask North: the sidebar's row, much bigger; light rises through the word like light through glass (shell.html nm-text, 6s);
-    // its sun clears the horizon as each pass begins. Point at it and the light passes faster, as it does on the chart's Ask
-    { const c = Q(".bo-ask"); part(c, null, (t) => { const ph = (t - T0) % 6000; c.classList.toggle("is-up", held.has(c) || (ph > 0 && ph < 2700)); c.classList.toggle("is-fast", held.has(c)); }); }
-
-    // ---- the ring: the product's own, close up; once a round the pointer reads round part of it
-    { const c = Q(".bo-ring"), fr = c.querySelector("iframe"); let R = null;
-      fr.onload = () => { const d = fr.contentDocument; if (!d) return; const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}"; d.head.append(st);
-        setTimeout(() => { const sv = d.querySelector(".dsx-f svg"); if (!sv) return; R = sv.getBoundingClientRect(); const sc = Math.min((c.clientHeight - 40) / R.height, (c.clientWidth - 28) / R.width);
-          Object.assign(fr.style, { width: "820px", height: "600px", transform: `scale(${sc})`, left: c.clientWidth / 2 - (R.left + R.width / 2) * sc + "px", top: c.clientHeight / 2 - (R.top + R.height / 2) * sc + "px", clipPath: `inset(${R.top - 6}px ${820 - R.right - 6}px ${600 - R.bottom - 6}px ${R.left - 6}px)` }); }, 400); };
-      Object.assign(fr.style, { width: "820px", height: "600px" }); fr.src = fr.dataset.src; let out = true;
-      part(c, null, (t) => { if (!R || held.has(c)) return; const ph = at(t, 1200), d = fr.contentDocument; if (!d) return;
-        if (ph < 2600) { out = false; const ang = (ph / 2600) * Math.PI * 1.5 - Math.PI / 2, x = R.left + R.width / 2 + Math.cos(ang) * R.width * 0.4, y = R.top + R.height / 2 + Math.sin(ang) * R.height * 0.4, el = d.elementFromPoint(x, y); if (el) synth(fr.contentWindow, el, ["pointerover", "pointermove", "mouseover", "mousemove"], x, y); }
-        else if (!out) { out = true; synth(fr.contentWindow, d.elementFromPoint(R.left + 2, R.top + 2) || d.body, ["pointerout", "pointerleave", "mouseout", "mouseleave"], R.left - 20, R.top - 20, d.body); } }); }
+        const row = rows.find((r, i) => py >= Rr[i].top - C.top && py < Rr[i].bottom - C.top && px >= Rr[i].left - C.left) || null; set(row, row ? px - (row.getBoundingClientRect().left - C.left) : 0); }); }
 
     // ---- voice on North's glass (files.jsx Wave: colour drifting under frosted paper): the product's meter (voice.jsx Wave: fourteen
     // bars, centre-weighted, each with its own flicker) at 3x, and the words coming in one at a time under it
@@ -1345,26 +1418,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       c.onpointermove = () => { const t = performance.now(); if (t - lastMove > 140) { m.kick = t; lastMove = t; } }; c.onclick = say;
       let lap = -1; part(c, null, (t, dt) => { const L = Math.floor((t - T0 - 3400) / ROUND); if (L !== lap && at(t, 3400) < 400 && !held.has(c)) { lap = L; say(); } m.step(t, dt); }); }
 
-    // ---- working: the product's loader (goals.jsx DotSphere on Seth's tuning), big, paper on navy; a ripple once a round
-    { const c = Q(".bo-ld"), gs = globe([...c.querySelectorAll(".gl circle")]); c.onclick = () => (gs.rip = DS_D.ripple);
-      c.onpointermove = (e) => { const r = c.getBoundingClientRect(); gs.lean = DS_D.tilt + ((e.clientY - (r.top + r.height / 2)) / r.height) * 70; }; c.onpointerleave = () => (gs.lean = DS_D.tilt);
-      let lap = -1; part(c, null, (t, dt) => { const L = Math.floor((t - T0 - 10600) / ROUND); if (L !== lap && at(t, 10600) < 300) { lap = L; gs.rip = DS_D.ripple; } gs.step(dt); }); }
-
-    // ---- Company Health: its own squares, live, a size up; once a round one grows open over the rest, a different one each time
-    const HM = Q(".bo-hm");
-    { const c = HM, clip = c.querySelector(".clip"), fr = clip.querySelector("iframe"), CW = 168, CH = 88, X0 = 498 + 2 * CW, Y0 = 245; let S = 1;
-      const fit = () => { S = Math.min(1.5, (c.clientWidth - 72) / (3 * CW), (c.clientHeight - 72) / (2 * CH)); Object.assign(clip.style, { width: 3 * CW * S + "px", height: 2 * CH * S + "px" });
-        Object.assign(fr.style, { width: "1440px", height: "900px", transform: `scale(${S})`, left: -(X0 - CW) * S + "px", top: -Y0 * S + "px" }); }; fit(); c._fit = fit; new ResizeObserver(fit).observe(c); /* fitted to the box it's actually in */
-      fr.onload = () => { const d = fr.contentDocument; if (!d) return; const st = d.createElement("style"); st.textContent = "html,body{overflow:hidden!important}"; d.head.append(st); };
-      fr.src = fr.dataset.src;
-      const cells = () => { const d = fr.contentDocument; return d ? [...d.querySelectorAll(".hm-cell")].filter((e) => { const R = e.getBoundingClientRect(); return R.left >= X0 - CW - 4 && R.right <= X0 + 2 * CW + 4 && R.top >= Y0 - 4 && R.bottom <= Y0 + CH + 4; }) : []; }; /* the top row: they open down inside the clip */
-      const shut = () => { const d = fr.contentDocument, o = d && d.querySelector(".hm-open"); if (o) { const R = o.getBoundingClientRect(); synth(fr.contentWindow, o, ["pointerout", "pointerleave", "mouseout", "mouseleave"], R.left - 5, R.top - 5, d.body); } };
-      let lap = -1, open = false;
-      part(c, null, (t) => { if (held.has(c)) return; const ph = at(t, 6600), L = Math.floor((t - T0 - 6600) / ROUND);
-        if (ph < 2800 && L !== lap) { const cs = cells(); if (!cs.length) return; lap = L; const e = cs[((L % cs.length) + cs.length) % cs.length], R = e.getBoundingClientRect(); synth(fr.contentWindow, e, ["pointerover", "pointerenter", "mouseover", "mouseenter", "pointermove", "mousemove"], R.left + 40, R.top + 34); open = true; }
-        else if (ph >= 2800 && open) { open = false; shut(); } }); }
-
-    cover._fit = () => { HM._fit && HM._fit(); cover.querySelectorAll(".bk").forEach((c) => c.querySelector("iframe.is-in") && fitKit(c)); cover.querySelectorAll(".btm").forEach((c) => c._lay && c._lay()); };
+    cover._fit = () => { cover.querySelectorAll(".bk").forEach((c) => c.querySelector("iframe.is-in") && fitKit(c)); cover.querySelectorAll(".btm").forEach((c) => c._lay && c._lay()); };
     // ---- chat and cards: each one the product's own component, laid out at its size and fitted to its box (never past real size)
     const fitKit = (c) => { const fr = c.querySelector("iframe"), d = fr.contentDocument; if (!d || !d.body) return; const blk = d.querySelector(".ds-blk") || d.body, BW = blk.getBoundingClientRect().width || 1200;
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; blk.querySelectorAll("*").forEach((e) => { const R = e.getBoundingClientRect(); if (R.width < 2 || R.height < 2 || R.width > BW * 0.92) return; x0 = Math.min(x0, R.left); y0 = Math.min(y0, R.top); x1 = Math.max(x1, R.right); y1 = Math.max(y1, R.bottom); });
