@@ -318,8 +318,13 @@ pre.spec-out .s { color: var(--teal); }
 .bn-v { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); place-items: center; padding: 14px; overflow: hidden; } /* a definite area, so the film's max-width and max-height hold */
 .bn-v video { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; mix-blend-mode: multiply; } /* the whole move, never cropped; its paper melts into the tile's */
 .bn-live iframe, .bn-hm iframe, .bn-ring iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; }
-.bns { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(3, 300px); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line);
-  grid-template-areas: "triley triley triley triley triley triley torin torin torin tfia tfia tfia" "triley triley triley triley triley triley tcalvin tcalvin tcalvin tmarco tmarco tmarco" "tpenny tpenny tpenny tpenny tpenny tpenny tdean tdean tdean tdean tdean tdean"; } /* Sales big; four teams in boxes a quarter its size; two wide bands */ /* the page goes on: chat, cards, the crew and their teams */
+.bns { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: repeat(11, 150px); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line);
+  grid-template-areas: "triley triley triley triley triley ctk ctk ctk ctk ctk ctk ctk" "triley triley triley triley triley ctk ctk ctk ctk ctk ctk ctk"
+    "cwin cwin cwin tcalvin tcalvin tcalvin tcalvin cttv cttv cttv cttv cttv" "cwin cwin cwin tcalvin tcalvin tcalvin tcalvin cttv cttv cttv cttv cttv"
+    "cmk cmk cmk cmk cmk tmarco tmarco tmarco tmarco tfia tfia tfia" "cmk cmk cmk cmk cmk tmarco tmarco tmarco tmarco tfia tfia tfia"
+    "crl crl crl crl crl crl crl crl crl crl crl crl"
+    "carr carr carr carr carr carr carr tpenny tpenny tpenny tpenny tpenny" "carr carr carr carr carr carr carr tpenny tpenny tpenny tpenny tpenny"
+    "torin torin torin clg clg clg clg clg clg tdean tdean tdean" "torin torin torin clg clg clg clg clg clg tdean tdean tdean"; } /* the crew, each team beside the number it moves, drawn big: teams and charts in turn, no two sizes alike */
 .bns > * { position: relative; grid-area: var(--a); min-width: 0; min-height: 0; background: var(--bg, var(--paper)); overflow: hidden; }
 /* each team in its own colour, its department lit behind it (as the crew's names above) */
 .btm .nmh { position: absolute; z-index: 0; left: 22px; top: 18px; font-weight: 500; line-height: .86; letter-spacing: -.045em; color: var(--nk); white-space: nowrap; pointer-events: none; }
@@ -404,11 +409,29 @@ pre.spec-out .s { color: var(--teal); }
 .bo-keys kbd { position: absolute; width: 52px; height: 52px; border-radius: 12px; border: 1.5px solid #d3d3d3; background: #fff; display: grid; place-items: center; font: 500 28px/1 var(--f); color: var(--navy); transition: transform .14s var(--settle), background .14s; }
 .bo-keys kbd.is-down { transform: translateY(3px); background: #f3f5f7; }
 .bo-keys > .bn-l, .bo-keys > .bn-k { z-index: 2; }
-/* the mark, wrapped in its own charts */
-.bo-wrap { background: #ebf0f5 !important; }
-.bo-wrap .nm { position: absolute; left: 50%; top: 50%; width: min(86%, 82%, 360px); aspect-ratio: 1; transform: translate(-50%, -50%); }
+/* the mark, drawn from the Ring: its 94 wedges cut to the mark's arms, in the mark's own gradient */
+.bo-wrap { background: var(--paper) !important; cursor: default; }
+.bo-wrap .nm { position: absolute; left: 50%; top: 50%; width: min(86%, 380px); aspect-ratio: 1; transform: translate(-50%, -50%); }
 .bo-wrap .nm svg { width: 100%; height: 100%; display: block; overflow: visible; }
-.bo-wrap .nm svg g[clip-path] > path { transform-box: view-box; transform-origin: 12px 12px; transition: transform .6s var(--soft); }
+.bo-wrap .wd { transform-box: view-box; transform-origin: 12px 12px; transition: transform .36s cubic-bezier(.22,1.25,.36,1) calc(var(--d, 0) * 4ms); } /* shell.html .cc-wedge: grows 1.16, rippling out 4ms a wedge */
+.bo-wrap .wd.is-on { transform: scale(1.16); }
+.bo-wrap .rest { transition: opacity .4s var(--soft); } .bo-wrap.is-drawn .rest { opacity: 0; }
+/* the charts beside the teams: each the product's own, drawn at the box's size */
+.bch { background: var(--paper) !important; }
+.bch svg.ch { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; font-family: var(--f); font-variant-numeric: tabular-nums; }
+.ch-mk svg.ch { display: none; }
+.ch-mk { padding: 28px; display: grid; grid-template-rows: auto 1fr; gap: 14px; }
+.cm-t { font-size: 15px; line-height: 18px; font-weight: 500; color: var(--navy); }
+.cm-rows { display: grid; align-content: end; gap: 10px; }
+.cm-r { display: grid; grid-template-columns: minmax(0, 1fr) auto 30px; align-items: center; gap: 16px; height: 26px; transition: opacity .2s; }
+.cm-rows:hover .cm-r:not(:hover) { opacity: .3; }
+.cm-n { min-width: 0; font-size: 14px; line-height: 18px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cm-m { display: flex; gap: 4.2px; height: 100%; } /* teams.jsx Channels: 14 ticks a row, 9 : 4.2 tick to gap */
+.cm-m i { width: 9px; height: 100%; border-radius: 1px; background: #fefbf9; box-shadow: inset 0 0 0 .5px #e8e8e8; transform-origin: 50% 100%; transition: transform .3s cubic-bezier(.22,1.25,.36,1) calc(var(--i) * 12ms); }
+.ch-mk:not(.is-in) .cm-m i.on { background: #fefbf9 !important; transition: none; }
+.ch-mk.is-in .cm-m i.on { box-shadow: none; transition: transform .3s cubic-bezier(.22,1.25,.36,1) calc(var(--i) * 12ms), background .18s linear calc(150ms + var(--r) * 70ms + var(--i) * 28ms), box-shadow 0s calc(150ms + var(--r) * 70ms + var(--i) * 28ms); }
+.cm-r:hover .cm-m i.on { transform: scaleY(1.3); } /* shell.html .cc-trow.is-on .cc-mini i.on */
+.cm-r b { font-size: 15px; line-height: 18px; font-weight: 500; color: var(--navy); text-align: right; }
 /* the questions, each in the caption at the pointer */
 .bo-asks { background: #d3dfea !important; }
 .bo-asks .q { position: absolute; left: calc(18px + (var(--i) * 13px)); top: calc(78px + var(--i) * 86px); width: 0; height: 0; }
@@ -1267,27 +1290,29 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const ARROW = (fill, stroke) => `<svg class="bo-ptr" viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
     const ICO = { day: '<rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.75H13.5"/><path d="M5.5 2.25V4.5"/><path d="M10.5 2.25V4.5"/>', dash: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>', work: '<path d="M2.5 4c2-.9 3.9-.9 5.5.4 1.6-1.3 3.5-1.3 5.5-.4v8.5c-2-.9-3.9-.9-5.5.4-1.6-1.3-3.5-1.3-5.5-.4Z"/><path d="M8 4.4v8.5"/>' }; /* the sidebar's own: Your Day, Dashboard, Work */
     const ASKM = `<svg viewBox="0 -4 24 24" fill="none" aria-hidden="true"><defs><mask id="akm" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="-4" width="24" height="28"><path d="M24 24H0V-4H24V24ZM2.87207 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D3D3D3"/></mask><linearGradient id="akg" x1="2.81788" y1="1.81788" x2="21.892" y2="23.1546" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset=".5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient></defs><g mask="url(#akm)"><path class="nl-sun" d="M14 7.1709L17.2324 3.93945L20.0605 6.76758L16.8281 10H22V14H2V10H7.17188L3.93945 6.76758L6.76758 3.93945L10 7.1709V2H14V7.1709Z" fill="url(#akg)"/></g></svg>`; /* marks.jsx NorthLogo ask: the mark's top half, a sunrise */
-    // the mark, its arms wrapped in North's own patterns (marks.jsx: the eight arms of the North mark, under its mask)
+    // the mark, drawn from the Ring (chat.jsx RingPlot: 94 wedges, each 80.8% of its step, the gap 1.28 at R 100), cut to the
+    // mark's eight arms (marks.jsx NorthLogo, under its own mask) and lit with the mark's own gradient
     const ARMS = ["M14 2H10V12H14V2Z", "M20.061 6.76741L17.2326 3.93898L10.1615 11.01L12.9899 13.8385L20.061 6.76741Z", "M22 14V10H12V14H22Z", "M17.2326 20.061L20.061 17.2326L12.9899 10.1615L10.1615 12.9899L17.2326 20.061Z",
       "M10 22H14L14 12H10V22Z", "M3.93898 17.2326L6.76741 20.061L13.8385 12.9899L11.01 10.1615L3.93898 17.2326Z", "M2 10L2 14L12 14V10L2 10Z", "M6.76741 3.93898L3.93898 6.76741L11.01 13.8385L13.8385 11.01L6.76741 3.93898Z"];
-    const PAT = [ /* each arm one of North's own: the keys' stripes, the loader's dots, the heatmap's squares, the mark's own blue, the daily ticks, the chart ramp, the ring's dots, the light */
-      `<pattern id="wp0" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.2" height="1.2" fill="#8db7d8"/><rect width=".55" height="1.2" fill="#245d88"/></pattern>`,
-      `<pattern id="wp1" width="1.1" height="1.1" patternUnits="userSpaceOnUse"><rect width="1.1" height="1.1" fill="#d3dfea"/><circle cx=".55" cy=".55" r=".3" fill="#1f5a8c"/></pattern>`,
-      `<pattern id="wp2" width="1.6" height="1.6" patternUnits="userSpaceOnUse"><rect width="1.6" height="1.6" fill="#abc8e0"/><rect width=".8" height=".8" fill="#2f6a99"/><rect x=".8" y=".8" width=".8" height=".8" fill="#2f6a99"/></pattern>`,
-      `<linearGradient id="wp3" x1="3" y1="3" x2="19" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset=".5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient>`,
-      `<pattern id="wp4" width=".9" height="24" patternUnits="userSpaceOnUse"><rect width=".9" height="24" fill="#c4b4f2"/><rect width=".34" height="24" fill="#6d4fc2"/></pattern>`,
-      `<pattern id="wp5" width="1.4" height="1.4" patternUnits="userSpaceOnUse"><rect width="1.4" height="1.4" fill="#6f9cc4"/><rect width="1.4" height=".6" fill="#123e63"/></pattern>`,
-      `<pattern id="wp6" width="1.3" height="1.3" patternUnits="userSpaceOnUse"><rect width="1.3" height="1.3" fill="#123e63"/><circle cx=".65" cy=".65" r=".22" fill="#8db7d8"/></pattern>`,
-      `<pattern id="wp7" width="1.2" height="1.2" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="1.2" height="1.2" fill="#ebf0f5"/><rect width=".5" height="1.2" fill="#4a86b2"/></pattern>`];
-    const WEDGE = (i) => { const a0 = ((i * 45 - 22.5 - 90) * Math.PI) / 180, a1 = ((i * 45 + 22.5 - 90) * Math.PI) / 180, R = 20; return `M12 12L${(12 + R * Math.cos(a0)).toFixed(3)} ${(12 + R * Math.sin(a0)).toFixed(3)}L${(12 + R * Math.cos(a1)).toFixed(3)} ${(12 + R * Math.sin(a1)).toFixed(3)}Z`; }; /* arm i's eighth of the mark, from its centre */
-    const WRAP = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs>${PAT.join("")}${ARMS.map((_, i) => `<clipPath id="wc${i}" clipPathUnits="userSpaceOnUse"><path d="${WEDGE(i)}"/></clipPath>`).join("")}<mask id="wm" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path d="M24 24H0V0H24V24ZM2.87207 17.2812H3.99902L12.0615 9.78125L19.999 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D9D9D9"/></mask></defs><g mask="url(#wm)">${ARMS.map((d, i) => `<g clip-path="url(#wc${i})"><path d="${d}" fill="url(#wp${i})"/></g>`).join("")}</g></svg>`;
+    const RN = 94, RSTEP = (2 * Math.PI) / RN, RH = (RSTEP - 1.28 / 100) / 2;
+    const SPOKE = (i) => { const a = (i + 0.5) * RSTEP, P = (b) => `${(12 + 13 * Math.sin(b)).toFixed(3)} ${(12 - 13 * Math.cos(b)).toFixed(3)}`; return `M12 12L${P(a - RH)}L${P(a + RH)}Z`; }; /* wedge i, from the mark's centre past its tips */
+    const SPOKES = Array.from({ length: RN }, (_, i) => SPOKE(i));
+    const WRAP = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="wg" x1="3" y1="3.228" x2="18.44" y2="22.79" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset=".5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><clipPath id="wa" clipPathUnits="userSpaceOnUse">${ARMS.map((d) => `<path d="${d}"/>`).join("")}</clipPath><mask id="wm" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32"><path d="M28 28H-4V-4H28V28ZM2.87207 17.2812H3.99902L12.0615 9.78125L19.999 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D9D9D9"/></mask></defs><g mask="url(#wm)"><g class="rest" clip-path="url(#wa)" fill="#ededed">${SPOKES.map((d) => `<path d="${d}"/>`).join("")}</g>${SPOKES.map((d) => `<g class="wd"><path d="${d}" fill="url(#wg)" clip-path="url(#wa)"/></g>`).join("")}</g></svg>`; /* the rest, #ededed, is the Ring's own: it shows only while the wedges draw in */
     // the crew and their animals (agents-team.jsx TEAMS; the art is the team photos', img/bento/team): big, their name lit behind them
     const AG = (cls, c, who, src, role, bg, ink, d) => box(`bo-ag ${cls}`, c, `<span class="nmh" data-label="${who}" style="--d:${d}s">${who}</span><img src="img/bento/team/${src}.webp" alt="${who}">` + nk(role), "", `--bg:${bg};--nk:${ink}`);
     const QS = ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]; /* mchat.jsx: what people ask North */
+    const TEAM = { riley: ["Sales", "#e1e8de", "#1d4a3a"], orin: ["GTM", "#cfd8ea", "#1f3f6e"], fia: ["For customers", "#f6e6c4", "#6b4a12"], calvin: ["Customer Value", "#f4e0d4", "#6e3420"],
+      marco: ["Marketing", "#f5dde2", "#6e2443"], penny: ["Finance", "#dce8de", "#1f5040"], dean: ["Company brain", "#e9dfea", "#4e2a5c"] }; /* agents-team.jsx TEAMS: each lead's department */
+    const team = (k, i) => { const [n, bg, ink] = TEAM[k]; return `<div class="btm" data-team="${k}" style="--a:t${k};--bg:${bg};--nk:${ink}"><span class="nmh" data-label="${n}" style="--d:${(i * 0.85).toFixed(2)}s">${n}</span></div>`; };
+    const chb = (cls, a, label, inner = "") => `<div class="bch ${cls}" style="--a:${a}" role="img" aria-label="${esc(label)}"><svg class="ch" aria-hidden="true"></svg>${inner}</div>`;
+    const GRAIN = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cgr" x="-25%" y="-25%" width="150%" height="150%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="t"/><feColorMatrix in="t" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g0"/><feComponentTransfer in="g0" result="g"><feFuncR type="linear" slope="0.5" intercept="0.05"/><feFuncG type="linear" slope="0.5" intercept="0.05"/><feFuncB type="linear" slope="0.5" intercept="0.05"/></feComponentTransfer><feBlend in="g" in2="SourceGraphic" mode="soft-light" result="b"/><feComposite in="b" in2="SourceGraphic" operator="in"/></filter></svg>`; /* ds.jsx GRAIN: the product's grain on every mark */
+    const CHN = [["Events & Conferences", 52], ["Paid Social", 35], ["Paid Search (Branded)", 26], ["Organic Search", 12], ["Paid Partner / Ambassador", 9], ["Direct", 7]]; /* teams.jsx CH: October, Medium+ inbound, the top six of 154 demos */
+    const CHAN = `<div class="cm-t">By channel · 154 demos in October</div><div class="cm-rows">${CHN.map(([l, n], r) => { const k = Math.max(1, Math.round((n / 52) * 14)), col = r === 0 ? "#6d4fc2" : r < 3 ? "#8a73d6" : "#b9abeb";
+      return `<div class="cm-r" style="--r:${r}"><span class="cm-n">${esc(l)}</span><span class="cm-m">${Array.from({ length: 14 }, (_, i) => `<i${i < k ? ` class="on" style="--i:${i};background:${col}"` : ` style="--i:${i}"`}></i>`).join("")}</span><b>${n}</b></div>`; }).join("")}</div>`; /* teams.jsx chCols: the top row purple, the next two lighter, the rest lighter still */
     cover.innerHTML = `<div class="bnw"><div class="bo bo-a">`
       + AG("is-tall", "ri", "Riley", "riley-lead", "Sales: five agents under her", "#dfe7dc", "#1d4a3a", 0)
       + box("bo-keys", "k", lb("K") + `<div class="kf"></div>` + nk("one key for North, anywhere"))
-      + box("bo-wrap", "wr", lb("The mark") + `<div class="nm">${WRAP}</div>` + nk("wrapped in its own charts"))
+      + box("bo-wrap", "wr", lb("The mark") + `<div class="nm">${WRAP}</div>` + nk("the Ring's 94 wedges, drawn into the mark"))
       + box("bo-asks", "q", lb("Ask at the pointer") + `<div class="qs">${QS.map((q, i) => `<div class="q" style="--i:${i}"><div class="bo-kb is-bare"><div class="kb-t">${esc(q)}</div></div>${ARROW("#093555", "#fefbf9")}</div>`).join("")}</div>` + nk("each grows from its corner on the pointer"))
       + AG("is-tall is-r", "fi", "Fia", "fia-lead", "For customers", "#f6e6c4", "#6b4a12", 1.7)
       + box("bo-tk", "tk", lb("Keys") + `<canvas></canvas>${ARROW("#093555", "#fefbf9")}` + nk("each day rises under the pointer"), "c-DailyTicks")
@@ -1301,9 +1326,11 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       + box("bo-vx", "vx", lb("Voice") + `<i class="wb wb1"></i><i class="wb wb2"></i><i class="wb wb3"></i><canvas></canvas><div class="ln"><span class="ph">Listening…</span></div>` + nk("each word you say kicks the meter"))
       + AG("is-wide", "md", "MAD", "dean-cockatoo", "Mega Agent Database, on Dean's team", "#ecdbe6", "#5a2448", 2.6)
       + `</div>`
-      // the crew, each with their team of sub-agents, standing where they stand in their team photo
-      + `<div class="bns">` + [["riley", "Sales", "#e1e8de", "#1d4a3a"], ["orin", "GTM", "#cfd8ea", "#1f3f6e"], ["fia", "For customers", "#f6e6c4", "#6b4a12"], ["calvin", "Customer Value", "#f4e0d4", "#6e3420"], ["marco", "Marketing", "#f5dde2", "#6e2443"], ["penny", "Finance", "#dce8de", "#1f5040"], ["dean", "Company brain", "#e9dfea", "#4e2a5c"]]
-          .map(([k, n, bg, ink], i) => `<div class="btm" data-team="${k}" style="--a:t${k};--bg:${bg};--nk:${ink}"><span class="nmh" data-label="${n}" style="--d:${(i * 0.85).toFixed(2)}s">${n}</span></div>`).join("") + `</div>` /* agents-team.jsx TEAMS: each lead's department */
+      // the crew, each team beside the number it moves: the team as it stands in its team photo, the chart drawn big from the
+      // product's own component and numbers
+      + `<div class="bns">` + [team("riley", 0), chb("ch-tk", "ctk", "Booked ARR, Outbound: $130.2K against $573.8K pace", GRAIN), chb("ch-win", "cwin", "Expansion win rate: 31.9% against a 60% goal"), team("calvin", 1),
+          chb("ch-ttv", "cttv", "Days to 10 handoffs: 20.9 against a 15-day target"), chb("ch-mk", "cmk", "Demos by channel, October", CHAN), team("marco", 2), team("fia", 3), chb("ch-rl", "crl", "Held demo win rate: 19.9% against a 23.5% target"),
+          chb("ch-arr", "carr", "Ending ARR by month against the $40.03M plan"), team("penny", 4), team("orin", 5), chb("ch-lg", "clg", "New logos signed in October: 55 against pace"), team("dean", 6)].join("") + `</div>`
       + `</div>`;
     const Q = (x) => cover.querySelector(x), held = new Set(), parts = [], part = (el, on, always) => parts.push({ el, on, always });
     cover.querySelectorAll("[data-go]").forEach((e) => e.dataset.go && e.addEventListener("click", (ev) => { ev.stopPropagation(); nav(e.dataset.go); }));
@@ -1325,14 +1352,23 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       c.onpointermove = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.tagName === "KBD" && !el.classList.contains("is-down")) press(el); };
       let lap = -1; part(c, null, (t) => { const L = Math.floor((t - T0) / ROUND); if (L !== lap && at(t, 0) < 300 && !held.has(c)) { lap = L; keys.forEach((k) => setTimeout(() => press(k), 200 + k._d)); } }); }
 
-    // ---- the mark, wrapped: its arm turns to the pointer (the product's own), the patterns drift slowly along their arms, and once a
-    // round the arms rise in turn, round the mark
-    { const c = Q(".bo-wrap"), mk = c.querySelector(".nm"), arms = [...mk.querySelectorAll("g[clip-path] > path")], pats = PAT.map((_, i) => mk.querySelector("#wp" + i)), base = pats.map((p) => (p && p.getAttribute("patternTransform")) || "");
-      const point = (n) => arms.forEach((a, i) => (a.style.transform = i === n ? "scale(1.22)" : "scale(1)"));
-      c.onpointermove = (e) => { const r = mk.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2); point(Math.round(((Math.atan2(dx, -dy) * 180) / Math.PI + 360) / 45) % 8); };
-      c.onpointerleave = () => point(-1);
-      part(c, null, (t) => { const s = ((t - T0) / 1000) * 0.35; pats.forEach((p, i) => { if (!p || p.tagName.toLowerCase() !== "pattern") return; const a = (i * Math.PI) / 4; p.setAttribute("patternTransform", `${base[i]} translate(${(-Math.sin(a) * s).toFixed(3)} ${(Math.cos(a) * s).toFixed(3)})`); });
-        if (held.has(c)) return; const ph = at(t, 2600); point(ph < 8 * 140 + 300 ? Math.min(8, Math.floor(ph / 140)) % 9 : -1); }); }
+    // ---- the mark, drawn from the Ring. As the page opens its wedges draw in clockwise from north, each growing out along its
+    // radius from 0.35 and taking its colour (chat.jsx RingPlot: stag over 94, spread 0.7, eased out). Point at it and the arm you
+    // point at grows as a ring part does (1.16, rippling out from the wedge under the pointer, 4ms a wedge); once a round that
+    // runs round the arms, north first
+    { const c = Q(".bo-wrap"), mk = c.querySelector(".nm"), wd = [...mk.querySelectorAll(".wd")];
+      const armOf = (i) => Math.round((((i + 0.5) * 360) / RN) / 45) % 8, ARM = wd.map((_, i) => armOf(i));
+      const grow = (k, org) => wd.forEach((e, i) => { const on = ARM[i] === k; e.style.setProperty("--d", on ? Math.min(Math.abs(i - org), RN - Math.abs(i - org)) : 0); e.classList.toggle("is-on", on); });
+      let drawn = false, mine = false;
+      c.onpointermove = (e) => { if (!drawn) return; const r = mk.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), a = (Math.atan2(dx, -dy) + Math.PI * 2) % (Math.PI * 2), org = Math.floor(a / RSTEP) % RN; mine = true; grow(ARM[org], org); };
+      c.onpointerleave = () => { mine = false; grow(-1, 0); };
+      let lapArm = -2;
+      part(c, null, (t) => {
+        if (!drawn) { const sp = cl((t - T0 - 150) / 1500);
+          wd.forEach((e, i) => { const u = cl((sp - (i / (RN - 1)) * 0.7) / 0.3), q = 1 - Math.pow(1 - u, 3); e.style.transition = "none"; e.style.transform = `scale(${0.35 + 0.65 * q})`; e.style.opacity = Math.min(1, u * 1.6); });
+          if (sp >= 1) { drawn = true; wd.forEach((e) => { e.style.transform = ""; e.style.opacity = ""; e.offsetWidth; e.style.transition = ""; }); c.classList.add("is-drawn"); } return; }
+        if (mine || held.has(c)) return; const ph = at(t, 2600), k = ph < 8 * 150 ? Math.floor(ph / 150) : -1;
+        if (k !== lapArm) { lapArm = k; if (k < 0) grow(-1, 0); else { const org = wd.findIndex((_, i) => ARM[i] === k); grow(k, org); } } }); }
 
     // ---- the questions people ask, each in the caption at the pointer (chat.jsx: its 4px corner on the cursor, 0.4 to 1 on a spring
     // of 0.4s, bounce 0.2), one after another down the box, then they fold away together
@@ -1427,6 +1463,135 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         setTimeout(() => { if (my !== said) return; ln.classList.remove("is-over"); ln.innerHTML = `<span class="ph">Listening…</span>`; }, 160 + ws.length * 300 + 2000); };
       c.onpointermove = () => { const t = performance.now(); if (t - lastMove > 140) { m.kick = t; lastMove = t; } }; c.onclick = say;
       let lap = -1; part(c, null, (t, dt) => { const L = Math.floor((t - T0 - 3400) / ROUND); if (L !== lap && at(t, 3400) < 400 && !held.has(c)) { lap = L; say(); } m.step(t, dt); }); }
+
+    // ---- the charts beside the teams: each the product's own chart, drawn here at its box's size from the component's own
+    // numbers (the file and function beside each). Each draws in as the product draws it when it comes into view, then rests;
+    // point at it to read it
+    const BZ = (x1, y1, x2, y2) => (x) => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, m = 0.5; for (let k = 0; k < 22; k++) { m = (lo + hi) / 2; if (3 * (1 - m) * (1 - m) * m * x1 + 3 * (1 - m) * m * m * x2 + m * m * m < x) lo = m; else hi = m; } return 3 * (1 - m) * (1 - m) * m * y1 + 3 * (1 - m) * m * m * y2 + m * m * m; };
+    const EZ = BZ(0.16, 1, 0.3, 1), SWP = BZ(0.5, 0, 0.2, 1), SPD = 0.55; /* motion-spec data.elementEase and data.stagger; visuals.jsx SWEEP */
+    const stg = (p, i, n, sp) => cl((p - (n > 1 ? (i / (n - 1)) * sp : 0)) / Math.max(1e-4, 1 - sp)), wn = (p, a, b) => cl((p - a) / (b - a)), lrp = (a, b, u) => a + (b - a) * u; /* lib.js stag, win, lerp */
+    const mixH = (a, b, u) => { const A = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16)), B = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16)); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * u).toString(16).padStart(2, "0")).join(""); };
+    const KC = { navy: "#093555", fill: "#1f5a8c", purple: "#6d4fc2", coral: "#ff725c", line: "#e8e8e8", edge: "#d3d3d3", well: "#ededed", paper: "#fefbf9", mute: "#7f7f7f" }; /* lib.js C */
+    const PD = 28, still = matchMedia("(prefers-reduced-motion: reduce)").matches, f2 = (v) => (+v).toFixed(2);
+    const tx = (x, y, s, o = {}) => `<text x="${f2(x)}" y="${f2(y)}" font-size="${o.z || 12}" font-weight="${o.w || 500}" fill="${o.f || KC.mute}"${o.a ? ` text-anchor="${o.a}"` : ""}${o.ls ? ` letter-spacing="${o.ls}"` : ""}${o.o != null ? ` opacity="${f2(o.o)}"` : ""}>${s}</text>`;
+    const rc = (x, y, w, hh, fill, ex = "") => `<rect x="${f2(x)}" y="${f2(y)}" width="${f2(Math.max(0, w))}" height="${f2(Math.max(0, hh))}" fill="${fill}"${ex}/>`;
+    const title = (s) => tx(PD, PD + 13, s, { z: 15, f: KC.navy }), big = (s, col = KC.navy, o) => tx(PD, PD + 70, s, { z: 52, w: 400, f: col, ls: "-0.03em", o }); /* visuals.jsx Big: 400, -0.03em */
+    const KEY = { lift: 23, spread: 7, k: 450, c: 22 }; /* motion-spec keys */
+    const mount = (el, draw, o = {}) => { const sv = el.querySelector("svg.ch"), c = { el, w: 0, h: 0, p: still ? 1 : 0, t0: null, hov: null, kc: null, dirty: true };
+      if (o.keys) { c.kv = new Float32Array(o.keys); c.kvel = new Float32Array(o.keys); } else c.kv = { length: 0 };
+      const paint = () => { c.dirty = false; sv.innerHTML = draw(c); };
+      const size = () => { c.w = el.clientWidth; c.h = el.clientHeight; sv.setAttribute("viewBox", `0 0 ${c.w} ${c.h}`); c.dirty = true; if (still && c.w) paint(); };
+      size(); new ResizeObserver(size).observe(el);
+      let away = true; new IntersectionObserver(([e]) => { if (e.intersectionRatio >= 0.4 && away) { away = false; if (!still) { c.t0 = performance.now(); c.p = 0; c.dirty = true; } } else if (!e.isIntersecting) away = true; }, { root: cover, threshold: [0, 0.4] }).observe(el);
+      el.addEventListener("pointermove", (e) => { const r = el.getBoundingClientRect(); c.hov = o.pick ? o.pick(c, e.clientX - r.left, e.clientY - r.top) : null; c.dirty = true; });
+      el.addEventListener("pointerleave", () => { c.hov = null; c.kc = null; c.dirty = true; });
+      let kmov = false;
+      part(el, null, (t, dt) => { if (!c.w) return;
+        if (c.t0 != null) { c.p = cl((t - c.t0) / (o.dur || 2200)); c.dirty = true; if (c.p >= 1) c.t0 = null; }
+        if (c.kv.length && (c.kc != null || kmov)) { const pitch = o.pitch(c), spr = o.spread(c); kmov = false; /* visuals.jsx useKeyField: each tick its own spring, a soft bump under the pointer */
+          for (let s2 = 0; s2 < 4; s2++) for (let i = 0; i < c.kv.length; i++) { const goal = c.kc == null ? 0 : Math.exp(-(((i * pitch - c.kc) / spr) ** 2)), a = KEY.k * (goal - c.kv[i]) - KEY.c * c.kvel[i]; c.kvel[i] += (a * dt) / 4; c.kv[i] += (c.kvel[i] * dt) / 4; }
+          for (let i = 0; i < c.kv.length; i++) if (Math.abs(c.kv[i]) > 0.002 || Math.abs(c.kvel[i]) > 0.002) { kmov = true; break; }
+          if (!kmov && c.kc == null) c.kv.fill(0); c.dirty = true; }
+        if (c.dirty) paint(); });
+      return c; };
+
+    // Outbound's booked ARR in ticks (visuals.jsx BookedTicks): 55 ticks to the $664.5K October target, one $12.1K each; the 11
+    // booked in purple, the shortfall to pace swept in grey, pace the one salmon tick (48) with its dot. Each tick is a key
+    { const N = 55, nA = 11, nP = 48, geo = (c) => { const pitch = (c.w - 2 * PD) / (N - 1 + 0.68), tw = pitch * 0.68, base = c.h - 42, ty = 132; return { pitch, tw, base, ty, th: base - ty }; }; /* tw 9 on a 13.22 pitch */
+      mount(Q(".ch-tk"), (c) => { const { pitch, tw, base, ty, th } = geo(c), p = c.p, trackP = wn(p, 0, 0.3), fillP = EZ(wn(p, 0.08, 0.58)), gapP = wn(p, 0.5, 0.86), paceF = EZ(wn(p, 0.78, 0.96)), dotP = wn(p, 0.8, 1), lift = KEY.lift * (th / 96);
+        let s = title("Booked ARR · Outbound") + big(`$${(130.2 * fillP).toFixed(1)}K`), tr = "", fl = "";
+        for (let i = 0; i < N; i++) { const k = i + 1, x = PD + i * pitch, up = lift * c.kv[i], ky = ty - up, kh = th + up, tIn = stg(trackP, i, N, SPD);
+          const well = (fill, st) => `<rect x="${f2(x + 0.25)}" y="${f2(ky + 0.25)}" width="${f2(tw - 0.5)}" height="${f2(kh - 0.5)}" rx="1" fill="${fill}" stroke="${st}" stroke-width=".5" opacity="${f2(tIn)}"/>`;
+          if (k <= nA) { const hh = kh * stg(fillP, i, nA, SPD * 0.6); tr += well(KC.paper, KC.line); fl += rc(x, base - hh, tw, hh, KC.purple, ' rx="1"'); }
+          else if (k === nP) { const hh = kh * paceF; tr += well(KC.paper, KC.line); fl += rc(x, base - hh, tw, hh, KC.coral, ' rx="1"'); }
+          else { const g = k < nP ? stg(gapP, k - nA - 1, nP - nA - 1, SPD) : 0; tr += well(mixH(KC.paper, KC.well, g), mixH(KC.line, KC.edge, g)); } }
+        const cx = PD + (nP - 1) * pitch + tw / 2, sc = dotP > 0 ? 1 + 0.25 * Math.sin(Math.PI * dotP) * (1 - dotP) : 0;
+        s += tr + `<g filter="url(#cgr)">${fl}</g><g opacity="${f2(Math.min(1, dotP * 2))}"><circle cx="${f2(cx)}" cy="${ty - 10.5}" r="${f2(4.5 * Math.min(1, sc))}" fill="${KC.coral}"/>` + tx(cx - 10, ty - 7, "Pace $573.8K", { z: 13, w: 600, f: KC.coral, a: "end" }) + `</g>`;
+        return s + tx(PD, base + 22, "$0", { o: trackP }) + tx(c.w - PD, base + 22, "$664.5K October target", { a: "end", o: trackP }); },
+        { keys: N, pitch: (c) => geo(c).pitch, spread: (c) => (KEY.spread * geo(c).pitch) / 13.22, pick: (c, x, y) => { const g = geo(c); c.kc = y > g.ty - 30 && y < g.base + 6 ? x - PD - g.tw / 2 : null; return null; } }); }
+
+    // Expansion win rate against its goal (visuals.jsx WinRings): two rings of 94 ticks (80.8% drawn); each comes in from a little
+    // bigger and turned back, as if travelling toward you, then the goal and the rate sweep round
+    { const wedge = (cx, cy, r, f) => { if (f <= 0) return ""; if (f >= 0.9999) return `M${cx - r} ${cy}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`; const a = -Math.PI / 2 + 2 * Math.PI * f; return `M${cx} ${cy}L${cx} ${cy - r}A${r} ${r} 0 ${f > 0.5 ? 1 : 0} 1 ${f2(cx + r * Math.cos(a))} ${f2(cy + r * Math.sin(a))}Z`; };
+      const geo = (c) => { const s = Math.min(c.w - 36, c.h - 74) / 216, cx = c.w / 2, cy = 56 + (c.h - 56) / 2; return { cx, cy, ro: 96 * s, ri: 66 * s, sw: 24 * s }; };
+      mount(Q(".ch-win"), (c) => { const { cx, cy, ro, ri, sw } = geo(c), p = c.p, outP = EZ(wn(p, 0, 0.45)), inP = EZ(wn(p, 0.1, 0.55)), goalP = EZ(wn(p, 0.3, 0.68)), wonP = EZ(wn(p, 0.48, 0.9));
+        const dash = (r) => { const per = (2 * Math.PI * r) / 94; return `${f2(per * 0.808)} ${f2(per * 0.192)}`; };
+        const zr = (q) => `translate(${f2(cx)} ${f2(cy)}) rotate(${f2(-14 * (1 - q))}) scale(${f2(lrp(1.45, 1, q))}) translate(${f2(-cx)} ${f2(-cy)})`;
+        const ring = (r, col) => `<circle cx="${f2(cx)}" cy="${f2(cy)}" r="${f2(r)}" fill="none" stroke="${col}" stroke-width="${f2(sw)}" stroke-dasharray="${dash(r)}" transform="rotate(-90 ${f2(cx)} ${f2(cy)})"/>`;
+        const dW = c.hov === "goal" ? 0.3 : 1, dG = c.hov === "won" ? 0.3 : 1, B = Math.min(44, (ri - sw / 2) * 0.6);
+        return title("Expansion win rate") + `<defs><clipPath id="cw-w"><path d="${wedge(cx, cy, ro + sw, 0.319 * wonP)}"/></clipPath><clipPath id="cw-g"><path d="${wedge(cx, cy, ri + sw, 0.6 * goalP)}"/></clipPath></defs>`
+          + `<g transform="${zr(outP)}" opacity="${f2(Math.min(1, outP * 2.2))}">${ring(ro, KC.well)}</g><g transform="${zr(inP)}" opacity="${f2(Math.min(1, inP * 2.2))}">${ring(ri, KC.well)}</g>`
+          + `<g transform="${zr(inP)}"><g clip-path="url(#cw-g)" opacity="${dG}"><g filter="url(#cgr)">${ring(ri, KC.coral)}</g></g></g><g transform="${zr(outP)}"><g clip-path="url(#cw-w)" opacity="${dW}"><g filter="url(#cgr)">${ring(ro, KC.purple)}</g></g></g>`
+          + `<g opacity="${dW}">${tx(cx, cy + B * 0.3, `${(31.9 * wonP).toFixed(1)}%`, { z: B, w: 400, f: KC.purple, a: "middle", ls: "-0.03em" })}</g>` + tx(cx, cy + B * 0.3 + 22, `Goal ${Math.round(60 * goalP)}%`, { w: 600, f: KC.coral, a: "middle", o: dG * wn(p, 0.3, 0.6) }); },
+        { pick: (c, x, y) => { const { cx, cy, ro, ri, sw } = geo(c), d = Math.hypot(x - cx, y - cy); return d > ro - sw / 2 - 1 && d < ro + sw / 2 + 2 ? "won" : d > ri - sw / 2 - 1 && d < ri + sw / 2 + 1 ? "goal" : null; } }); }
+
+    // days to 10 handoffs against the target (visuals.jsx TtvLollipop): the axis lays down, both lollipops rise together at the
+    // middle, then split to 15 and 20.9 days and the gap opens between them, solid
+    { const geo = (c) => { const W = c.w - 2 * PD, base = c.h - 44; return { base, X: (d) => PD + (d / 30) * W }; };
+      mount(Q(".ch-ttv"), (c) => { const { base, X } = geo(c), p = c.p, axisP = wn(p, 0, 0.28), riseP = EZ(wn(p, 0.16, 0.42)), openP = SWP(wn(p, 0.4, 0.86)), numP = wn(p, 0.1, 0.32);
+        const mid = (15 + 20.9) / 2, tD = lrp(mid, 15, openP), cD = lrp(mid, 20.9, openP), gapD = cD - tD, stemY = lrp(base, base - 78, riseP);
+        let s = title("Days to 10 handoffs") + `<g opacity="${f2(numP)}" transform="translate(0 ${f2(-6 * (1 - EZ(numP)))})">` + tx(PD, PD + 64, "Current: 20.9d", { z: 40, w: 400, f: KC.purple, ls: "-0.03em" }) + tx(PD + 1, PD + 110, "Target: 15d", { z: 40, w: 400, f: KC.coral, ls: "-0.03em" }) + `</g>`;
+        s += `<line x1="${PD}" y1="${base + 0.25}" x2="${f2(PD + (c.w - 2 * PD) * axisP)}" y2="${base + 0.25}" stroke="${KC.edge}" stroke-width=".5"/>`;
+        for (let d = 0; d <= 30; d++) { const s2 = stg(axisP, d, 31, SPD), tall = d % 5 === 0, hh = (tall ? 8 : 4) * s2; s += rc(X(d), base - hh, 1, hh, tall ? "#a9a9a9" : KC.edge); }
+        [0, 5, 10, 15, 20, 25, 30].forEach((d) => (s += tx(d === 0 ? PD : d === 30 ? c.w - PD : X(d), base + 20, d === 0 ? "0 days" : d === 30 ? "30 days" : d, { a: d === 0 ? "start" : d === 30 ? "end" : "middle", o: axisP })));
+        if (gapD > 0.05) s += `<g filter="url(#cgr)" opacity="${c.hov && c.hov !== "b" ? 0.5 : 1}">${rc(X(tD), base - 19, X(cD) - X(tD), 19, KC.purple)}</g>`;
+        s += tx(X(mid), base - 6, `${gapD.toFixed(1)} days`, { w: 600, f: KC.paper, a: "middle", o: wn(openP, 0.45, 0.8) });
+        const pop = (x, col, o) => `<g opacity="${o}"><line x1="${f2(x)}" y1="${base}" x2="${f2(x)}" y2="${f2(stemY)}" stroke="${col}"/><circle cx="${f2(x)}" cy="${f2(stemY)}" r="${f2(4.5 * cl(riseP * 3))}" fill="${col}" stroke="${KC.paper}" stroke-width="1.5"/></g>`;
+        return s + pop(X(tD), KC.coral, c.hov === "a" ? 0.4 : 1) + pop(X(cD), KC.purple, c.hov === "t" ? 0.4 : 1); },
+        { pick: (c, x, y) => { const { base, X } = geo(c); return Math.abs(x - X(15)) < 12 && y > base - 90 ? "t" : Math.abs(x - X(20.9)) < 12 && y > base - 90 ? "a" : x > X(15) && x < X(20.9) && y > base - 26 ? "b" : null; } }); }
+
+    // demos by channel (teams.jsx Channels): each channel a row of 14 ticks, lit in turn; point at a row and its ticks lift
+    { const el = Q(".ch-mk"); let away = true; new IntersectionObserver(([e]) => { if (e.intersectionRatio >= 0.4 && away) { away = false; el.classList.remove("is-in"); el.offsetWidth; el.classList.add("is-in"); } else if (!e.isIntersecting) away = true; }, { root: cover, threshold: [0, 0.4] }).observe(el); }
+
+    // held-demo win rate on its ruler (visuals.jsx DemoRuler): 181 ticks from 0 to 30%; purple fills to you, the gap to the target
+    // lights in salmon, the target drops in. Each tick is a key
+    { const N = 181, geo = (c) => { const x0 = Math.min(250, c.w * 0.24), x1 = c.w - PD, ty = 50, th = 46; return { x0, x1, ty, th, pitch: (x1 - x0) / (N - 1), X: (v) => x0 + (v / 30) * (x1 - x0) }; };
+      mount(Q(".ch-rl"), (c) => { const { x0, x1, ty, th, pitch, X } = geo(c), p = c.p, meterP = EZ(wn(p, 0.05, 0.6)), gapP = wn(p, 0.55, 0.85), tgtP = wn(p, 0.78, 1), youV = 19.9 * meterP, per = 30 / (N - 1);
+        let r = "", pu = "";
+        for (let i = 0; i < N; i++) { const v = i * per, x = x0 + i * pitch, up = KEY.lift * c.kv[i];
+          if (v <= youV + 1e-6) pu += rc(x - pitch * 0.25, ty - up, pitch * 0.5, th + up, KC.purple); /* 2 of the 4 a tick */
+          else { const gi = v >= 19.9 && v <= 23.5 ? stg(gapP, Math.round((v - 19.9) / per), Math.max(1, Math.round(3.6 / per)), SPD) : 0; r += rc(x - 0.5, ty - up, 1, th + up, gi > 0 ? mixH(KC.line, KC.coral, gi) : KC.line); } }
+        return title("Held demo win rate") + tx(PD, c.h - PD - 6, `${youV.toFixed(1)}%`, { z: 52, w: 400, f: KC.purple, ls: "-0.03em" }) + r + `<g filter="url(#cgr)">${pu}</g>`
+          + `<g opacity="${f2(wn(p, 0.55, 0.7))}"><line x1="${f2(X(19.9))}" y1="${ty - 16}" x2="${f2(X(19.9))}" y2="${ty + th}" stroke="${KC.purple}" stroke-width="1.5"/>${tx(X(19.9) - 4, ty - 8, "You", { w: 600, f: KC.purple, a: "end" })}</g>`
+          + `<g opacity="${f2(tgtP)}" transform="translate(0 ${f2(-8 * (1 - EZ(tgtP)))})"><line x1="${f2(X(23.5))}" y1="${ty - 16}" x2="${f2(X(23.5))}" y2="${ty + th}" stroke="${KC.coral}" stroke-width="1.5"/><circle cx="${f2(X(23.5))}" cy="${ty - 16}" r="3.5" fill="${KC.coral}"/>${tx(X(23.5) + 8, ty - 8, "Target 23.5%", { w: 600, f: KC.coral })}</g>`
+          + [0, 10, 20, 30].map((v) => tx(v === 30 ? x1 : X(v), ty + th + 22, `${v}%`, { a: v === 0 ? "start" : v === 30 ? "end" : "middle", o: wn(p, 0, 0.3) })).join(""); },
+        { keys: N, pitch: (c) => geo(c).pitch, spread: (c) => (KEY.spread * geo(c).pitch) / 4, pick: (c, x, y) => { const g = geo(c); c.kc = x > g.x0 - 10 && y > g.ty - 30 && y < g.ty + g.th + 6 ? x - g.x0 : null; return null; } }); }
+
+    // ending ARR by month against the $40.03M plan (App.jsx ArrChart; arr-data.js 2026): the grid lays down, the months rise in
+    // order, each landing with a small settle, October lighter (it's live), and the plan line draws across
+    { const ARR = [25.0, 25.9, 26.8, 28.1, 29.5, 30.6, 31.3, 32.06, 34.15, 35.75], MO = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const geo = (c) => { const gx = PD + 44, x1 = c.w - PD, base = c.h - 40, top = 126, pitch = (x1 - gx) / 12, bw = pitch * 0.56; return { gx, x1, base, pitch, bw, Y: (v) => base - ((v - 20) * (base - top)) / 20, bx: (i) => gx + pitch * i + (pitch - bw) / 2 }; };
+      const bar = (x, y, w, hh, r) => { if (hh <= 0.2) return ""; r = Math.min(r, w / 2, hh); return `M${f2(x)} ${f2(y + hh)}V${f2(y + r)}Q${f2(x)} ${f2(y)} ${f2(x + r)} ${f2(y)}H${f2(x + w - r)}Q${f2(x + w)} ${f2(y)} ${f2(x + w)} ${f2(y + r)}V${f2(y + hh)}Z`; }; /* 3px top corners */
+      mount(Q(".ch-arr"), (c) => { const { gx, x1, base, bw, Y, bx } = geo(c), p = c.p, barsP = wn(p, 0.06, 0.72), planP = EZ(wn(p, 0.6, 0.92));
+        let s = title("ARR movement") + big("$35.75M", KC.navy, wn(p, 0, 0.3)), b = "";
+        [20, 25, 30, 35].forEach((v, i) => (s += `<g opacity="${f2(stg(wn(p, 0, 0.35), i, 5, 0.6))}"><line x1="${gx}" x2="${f2(x1)}" y1="${f2(Y(v) + 0.25)}" y2="${f2(Y(v) + 0.25)}" stroke="${v === 20 ? KC.edge : KC.line}" stroke-width=".5"/>${tx(gx - 12, Y(v) + 4, `$${v}M`, { a: "end" })}</g>`));
+        s += `<line x1="${gx}" x2="${f2(lrp(gx, x1, planP))}" y1="${f2(Y(40.03))}" y2="${f2(Y(40.03))}" stroke="${KC.coral}" stroke-dasharray="0.1 2.6" stroke-linecap="round"/>` + tx(gx + 5.4, Y(40.03) - 7.5, "Plan $40.03M", { w: 600, f: KC.coral, o: planP });
+        ARR.forEach((v, i) => { const t = stg(barsP, i, 12, SPD), u = cl((t - 0.55) / 0.45), g = Math.max(0, Math.min(1.05, EZ(t) + 0.045 * Math.sin(Math.PI * u) * (1 - u))), hh = (base - Y(v)) * g, w = bw * lrp(0.55, 1, EZ(cl(t * 2.2))), col = i === 9 ? "#7f9bb2" : KC.fill;
+          b += `<path d="${bar(bx(i) + (bw - w) / 2, base - hh, w, hh, 3)}" fill="${c.hov === i ? mixH(col, KC.paper, 0.55) : col}"/>`; });
+        s += `<g filter="url(#cgr)">${b}</g>` + MO.map((m, i) => tx(bx(i) + bw / 2, base + 20, m, { a: "middle", o: wn(p, 0, 0.35) })).join("");
+        return c.hov != null ? s + tx(bx(c.hov) + bw / 2, Y(ARR[c.hov]) - 10, `$${ARR[c.hov].toFixed(2)}M`, { z: 13, w: 600, f: KC.navy, a: "middle" }) : s; },
+        { dur: 2400, pick: (c, x, y) => { const g = geo(c), i = Math.floor((x - g.gx) / g.pitch); return i >= 0 && i < 10 && y >= g.Y(ARR[i]) - 12 && y <= g.base + 2 ? i : null; } }); }
+
+    // new logos signed this month (visuals.jsx LogosArea): the area sweeps in behind a dot, counting; the pace line, the three
+    // checkpoints in salmon, today's gap to pace, then the projection and the target
+    { const pts = [[1, 0], [6, 11], [13, 24], [20, 40], [27, 55]], proj = (55 / 27) * 31, paceNow = (85 * 26) / 30;
+      const at2 = (d) => { for (let i = 1; i < pts.length; i++) if (d <= pts[i][0]) { const [d0, v0] = pts[i - 1], [d1, v1] = pts[i]; return lrp(v0, v1, (d - d0) / (d1 - d0)); } return 55; };
+      const geo = (c) => { const base = c.h - 44, top = 132, x0 = PD, x1 = c.w - PD - 4; return { base, top, X: (d) => x0 + ((d - 1) / 30) * (x1 - x0), Y: (v) => base - ((base - top) * v) / 85 }; };
+      mount(Q(".ch-lg"), (c) => { const { base, top, X, Y } = geo(c), p = c.p, paceP = EZ(wn(p, 0, 0.38)), projP = EZ(wn(p, 0.7, 0.88)), tgtP = wn(p, 0.84, 1), S = SWP(wn(p, 0.12, 0.78)), headD = 1 + 26 * S, sweepX = X(headD);
+        const area = `M${f2(X(1))} ${base}` + pts.map(([d, v]) => `L${f2(X(d))} ${f2(Y(v))}`).join("") + `L${f2(X(27))} ${base}Z`;
+        let s = title("New logos signed · October") + big(Math.round(at2(headD))) + `<defs><clipPath id="lg-sw"><rect x="0" y="0" width="${f2(sweepX)}" height="${c.h}"/></clipPath></defs>`;
+        s += `<line x1="${PD}" y1="${base + 0.5}" x2="${c.w - PD}" y2="${base + 0.5}" stroke="${KC.navy}"/><g clip-path="url(#lg-sw)"><path d="${area}" fill="${KC.fill}" filter="url(#cgr)"/>${[6, 13, 20].map((d) => `<line x1="${f2(X(d) + 0.5)}" y1="${f2(Y(at2(d)))}" x2="${f2(X(d) + 0.5)}" y2="${base}" stroke="${KC.paper}"/>`).join("")}</g>`;
+        if (S > 0 && S < 1) s += `<circle cx="${f2(sweepX)}" cy="${f2(Y(at2(headD)))}" r="4" fill="${KC.navy}" stroke="${KC.paper}" stroke-width="1.5" opacity="${f2(Math.min(1, (1 - S) * 12))}"/>`;
+        s += `<line x1="${f2(X(1))}" y1="${f2(Y(0))}" x2="${f2(lrp(X(1), X(31), paceP))}" y2="${f2(lrp(Y(0), Y(85), paceP))}" stroke="${KC.mute}"/>`;
+        [[6, 11], [13, 24], [20, 40]].forEach(([d, v]) => { const o = cl((sweepX - X(d)) / 30); s += `<g opacity="${f2(o)}"><line x1="${f2(X(d) + 0.5)}" y1="${top - 15}" x2="${f2(X(d) + 0.5)}" y2="${f2(Y(v))}" stroke="${KC.coral}"/><circle cx="${f2(X(d) + 0.5)}" cy="${f2(Y(v))}" r="${f2(3 * o)}" fill="${KC.coral}" stroke="${KC.paper}" stroke-width="1.5"/>${tx(X(d) + 0.5, top - 18, v, { f: KC.navy, a: "middle" })}</g>`; });
+        { const o = cl((sweepX - X(27) + 2) / 2), g = wn(p, 0.78, 0.92); s += `<g opacity="${f2(o)}"><line x1="${f2(X(27))}" y1="${f2(Y(55))}" x2="${f2(X(27))}" y2="${f2(lrp(Y(55), Y(paceNow), g))}" stroke="${KC.coral}" stroke-width="2"/><circle cx="${f2(X(27))}" cy="${f2(Y(paceNow))}" r="${f2(3.5 * g)}" fill="${KC.coral}"/><circle cx="${f2(X(27))}" cy="${f2(Y(55))}" r="${f2(9 * o)}" fill="${KC.coral}" stroke="${KC.paper}" stroke-width="2.45"/><circle cx="${f2(X(27))}" cy="${f2(Y(55))}" r="${f2(6 * o)}" fill="${KC.coral}" stroke="${KC.paper}" stroke-width="1.6"/></g>`; }
+        s += `<line x1="${f2(X(27))}" y1="${f2(Y(55))}" x2="${f2(lrp(X(27), X(31), projP))}" y2="${f2(lrp(Y(55), Y(proj), projP))}" stroke="${KC.coral}" stroke-width="1.5" stroke-dasharray="2 3" stroke-linecap="round"/>`;
+        s += `<g opacity="${f2(projP)}"><circle cx="${f2(X(31))}" cy="${f2(Y(proj))}" r="3" fill="${KC.coral}" stroke="${KC.paper}" stroke-width="1.5"/>${tx(X(31) + 3, Y(proj) + 34, `${Math.round(proj)} projected`, { w: 600, f: KC.coral, a: "end" })}</g>`;
+        s += `<g opacity="${f2(tgtP)}"><circle cx="${f2(X(31))}" cy="${f2(Y(85))}" r="${f2(3.5 * cl(tgtP * 1.4))}" fill="${KC.coral}"/>${tx(X(31) + 4, Y(85) - 10, "Target 85", { w: 600, f: KC.coral, a: "end" })}</g>`;
+        s += [[6, "OCT 6"], [13, "OCT 13"], [20, "OCT 20"], [27, "OCT 27"], [31, "OCT 31"]].map(([d, t]) => tx(d === 31 ? c.w - PD : X(d), base + 20, t, { a: d === 31 ? "end" : "middle", f: d === 27 ? KC.coral : KC.mute, w: d === 27 ? 600 : 500, o: wn(p, 0, 0.3) })).join("");
+        if (c.hov) { const { d, v, y } = c.hov; s += `<line x1="${f2(X(d))}" y1="${top - 10}" x2="${f2(X(d))}" y2="${base}" stroke="${KC.navy}" stroke-width=".5" stroke-dasharray="2 2"/><circle cx="${f2(X(d))}" cy="${f2(y)}" r="3.5" fill="${KC.paper}" stroke="${d > 27 ? KC.coral : KC.navy}" stroke-width="1.5"/>` + tx(X(d) + (d > 24 ? -8 : 8), y - 10, `Oct ${d} · ${Math.round(v)}${d > 27 ? " projected" : ""}`, { w: 600, f: d > 27 ? KC.coral : KC.navy, a: d > 24 ? "end" : "start" }); }
+        return s; },
+        { dur: 2400, pick: (c, x, y) => { const { base, top, X, Y } = geo(c), d = Math.max(1, Math.min(31, Math.round(1 + ((x - X(1)) / (X(31) - X(1))) * 30))), v = d <= 27 ? at2(d) : 55 + ((proj - 55) * (d - 27)) / 4; return y > top - 20 && y < base + 4 ? { d, v, y: Y(v) } : null; } }); }
 
     cover._fit = () => { cover.querySelectorAll(".bk").forEach((c) => c.querySelector("iframe.is-in") && fitKit(c)); cover.querySelectorAll(".btm").forEach((c) => c._lay && c._lay()); };
     // ---- chat and cards: each one the product's own component, laid out at its size and fitted to its box (never past real size)

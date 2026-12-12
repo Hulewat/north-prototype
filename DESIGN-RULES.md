@@ -165,3 +165,5 @@ A file shown in the team's own section isn't repeated in Files.
 - **It plays once, at the product's speed, then rests.** The boxes take turns so one thing moves at a time. A box you point at plays for you.
 - **Nothing shakes.** Whoever is talking rises a step and settles. No spring bounces on figures or faces (the crew's hop and the huddle's 1.12 bounce read as shaking).
 - **References before building.** A new visual concept starts from two or three references (ask Seth, or bring some from outside the category) and a written style study, then two different directions as stills. Motion comes last.
+- **The mark keeps its gradient.** Dress it in one of North's own patterns only in its own blues, tone on tone (the Ring's wedges cut into it, say), never several colours or patterns at once: "it looks more Christmas than our slick feel. I like the logo with the gradient."
+- **Charts are eye candy too.** The crew never stands alone as a wall of agents: each team sits beside the number it moves, drawn big from the product's own chart with its real numbers ("more charts, not just all the agents at the bottom").
