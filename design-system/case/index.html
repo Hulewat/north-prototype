@@ -473,23 +473,23 @@ pre.spec-out .s { color: var(--teal); }
 .bo-hud .is-live .hd-orb { animation: hdTurn 2.4s cubic-bezier(.45,0,.55,1) infinite; animation-delay: calc(var(--i) * .8s); }
 @keyframes hdTurn { 0%, 40%, 100% { transform: none; } 14%, 26% { transform: translateY(-2px) scale(1.06); } } /* a turn each: up a step and settle, no bounce */
 /* the anchor */
-/* the title, above the fold: North's Dashboard taken apart, as real objects on the product's own ground. Drawn here, not captured: the
-   page, its sidebar, the revenue card and its four tiles as slabs with thickness; the ten months of ARR as columns standing out of
-   the card at their true proportions; the plan a salmon line at $40.03M behind them. The Dashboard's own geometry (BUILD.dashboard:
-   1440 x 800, the card at 297, 152, the tiles at y 562) and numbers. Each object shows its top and the two faces toward you */
-.bo-anc { background: #ebf0f5 !important; container-type: size; } /* the product's own ground (page-top) */
+/* the title, above the fold, and the phone's North button under it (mhome.jsx NorthAsk; shell.html .mhm-orb), here at 1.5x: the
+   circle with the mark opens into the Reply bar (one shape on one curve, t 0 to 1, 520ms on [0.32, 0.72, 0, 1]), a question types
+   itself in, and it closes back into the circle (440ms). Its numbers are the product's own */
+.bo-anc { background: #ebf0f5 !important; } /* the product's own ground (page-top) */
 .bo-anc .in { position: absolute; z-index: 2; left: 36px; top: 34px; pointer-events: none; }
 .bo-anc h2 { margin: 0; font-size: 48px; line-height: 52px; font-weight: 500; letter-spacing: -.02em; color: var(--navy); white-space: nowrap; }
-.an-x { position: absolute; inset: 0; perspective: 2400px; cursor: pointer; }
-.an-st { --pw: min(74cqw, 118cqh); --k: calc(var(--pw) / 1440); position: absolute; left: 60%; top: 69%; width: var(--pw); height: calc(var(--pw) * .5556); margin: calc(var(--pw) * -.2778) 0 0 calc(var(--pw) * -.5); transform-style: preserve-3d; transform: rotateX(58deg) rotateZ(-40deg); }
-.an-ly { position: absolute; inset: 0; transform-style: preserve-3d; will-change: transform; }
-.cb { position: absolute; transform-style: preserve-3d; --hz: calc(var(--h) * var(--k)); }
-.cb > .t { position: absolute; inset: 0; transform: translateZ(var(--hz)); background: var(--ct); border-radius: calc(var(--r, 0) * var(--k)); overflow: hidden; }
-.cb > .f { position: absolute; left: 0; top: 100%; width: 100%; height: var(--hz); transform-origin: 0 0; transform: rotateX(90deg); background: var(--cf); box-shadow: 0 0 0 .5px var(--cf); }
-.cb > .l { position: absolute; left: 0; top: 0; width: var(--hz); height: 100%; transform-origin: 0 0; transform: rotateY(-90deg); background: var(--cl); box-shadow: 0 0 0 .5px var(--cl); } /* a half-pixel of its own colour closes the seam between faces */
-.cb > .t > * { position: absolute; white-space: nowrap; font-family: var(--f); line-height: 1; }
-.an-pl { position: absolute; transform-origin: 0 0; transform: rotateX(90deg); } /* a plane standing up from the card, along its baseline */
-.an-pl i { position: absolute; left: 0; right: 0; bottom: 0; height: 0; border-top: calc(2 * var(--k)) dotted #ff725c; }
+.nb { position: absolute; left: 50%; top: 60%; width: 353px; height: 64px; margin: -32px 0 0 -176.5px; transform: scale(var(--nbs, 1.5)); cursor: pointer; }
+.nb-s { position: absolute; inset: 0; overflow: hidden; background: #fff; clip-path: inset(0 144.5px round 32px); }
+.nb-g { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #fff, #e5ebf0); }
+.nb-mark { position: absolute; left: 50%; bottom: 17px; width: 30px; height: 30px; margin-left: -15px; display: grid; place-items: center; pointer-events: none; }
+.nb-mark svg { display: block; }
+.nb-go, .nb-add { position: absolute; bottom: 14px; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; pointer-events: none; }
+.nb-go { right: 8px; background: var(--navy); opacity: 0; } .nb-add { right: 46px; opacity: 0; }
+.nb-go > span { position: absolute; display: grid; transition: opacity .2s cubic-bezier(.32,.72,0,1), transform .2s cubic-bezier(.32,.72,0,1); }
+.nb-go .ar, .nb.has .nb-go .br { opacity: 0; transform: scale(.7); } .nb.has .nb-go .ar { opacity: 1; transform: none; } /* empty it listens; once there's a question the same button sends */
+.nb-ed, .nb-hint { position: absolute; left: 19px; right: 92px; bottom: 21px; height: 22px; font-size: 16px; line-height: 22px; font-weight: 500; white-space: nowrap; overflow: hidden; pointer-events: none; }
+.nb-ed { color: var(--navy); } .nb-hint { color: #7f7f7f; opacity: 0; }
 /* the keys, close up */
 .bo-tk canvas { position: absolute; left: 0; top: 0; display: block; }
 .bo-tk .bo-ptr { width: 26px; height: 32px; }
@@ -1321,20 +1321,6 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const CHN = [["Events & Conferences", 52], ["Paid Social", 35], ["Paid Search (Branded)", 26], ["Organic Search", 12]]; /* teams.jsx CH: October, Medium+ inbound, the top four of 154 demos */
     const CHAN = `<div class="cm-t" data-t="By channel · 154 demos in October">By channel · 154 demos in October</div><div class="cm-rows">${CHN.map(([l, n], r) => { const k = Math.max(1, Math.round((n / 52) * 14)), col = r === 0 ? "#6d4fc2" : r < 3 ? "#8a73d6" : "#b9abeb";
       return `<div class="cm-r" style="--r:${r}" data-t="${esc(l)} · ${n} demos"><span class="cm-m">${Array.from({ length: 14 }, (_, i) => `<i${i < k ? ` class="on" style="--i:${i};background:${col}"` : ` style="--i:${i}"`}></i>`).join("")}</span></div>`; }).join("")}</div>`; /* teams.jsx chCols: the top row purple, the next two lighter, the rest lighter still. No names or counts beside the rows: point at one and the heading reads it */
-    // the Dashboard as objects (BUILD.dashboard's geometry; the numbers are the Dashboard's own): cb() is a box in the page's 1440 x 800,
-    // h tall (in the same units), coloured top, front and left; each group is one layer, lifted apart and brought together
-    const U = (v, of) => `${((v / of) * 100).toFixed(3)}%`, kz = (n) => `calc(${n} * var(--k))`;
-    const cb = (x, y, w, d, hh, ct, cf, cl, inner = "", r = 0, cls = "") => `<div class="cb${cls}" style="left:${U(x, 1440)};top:${U(y, 800)};width:${U(w, 1440)};height:${U(d, 800)};--h:${hh};--ct:${ct};--cf:${cf};--cl:${cl};--r:${r}"><i class="l"></i><i class="f"></i><div class="t">${inner}</div></div>`;
-    const txt = (x, y, z, s2, col, w = 500) => `<span style="left:${kz(x)};top:${kz(y)};font-size:${kz(z)};font-weight:${w};color:${col};letter-spacing:-.01em">${s2}</span>`;
-    const ARRB = [[91.2, 256.6], [172.5, 250.8], [253.8, 245.1], [335.1, 236.7], [416.4, 227.8], [497.7, 220.7], [579.0, 216.2], [660.3, 211.4], [741.6, 198.0], [822.9, 187.7]], ZB = 1.6; /* BUILD.dashboard: each month's bar (x, top) over the card's baseline at 288.6; the columns stand ZB times their height */
-    const TILE = [["Felix ARR", "$12.99M"], ["Net new ARR", "$1.60M"], ["NRR", "99.9%"], ["GRR", "97.7%"]], TX = [0, 270.5, 541, 812]; /* the Dashboard's tiles: only their figures, big enough to read at this angle */
-    const NAV = [92, 64, 108, 52, 96, 120, 74]; /* the sidebar's rows, as lengths */
-    const SCENE = `<div class="an-ly" data-z="0">${cb(233, 0, 1207, 800, 10, "#fbfcfd", "#dfe5ec", "#d4dbe4", txt(64, 40, 40, "Dashboard", "#093555"), 14)}</div>`
-      + `<div class="an-ly" data-z="0">${cb(0, 0, 233, 800, 10, "#e6eef7", "#d3dde8", "#c7d2de", `<svg viewBox="0 0 24 24" style="position:absolute;left:${kz(24)};top:${kz(26)};width:${kz(30)};height:${kz(30)}"><path d="M14 2H10V12H14V2ZM20.06 6.77L17.23 3.94L10.16 11.01L12.99 13.84ZM22 14V10H12V14ZM17.23 20.06L20.06 17.23L12.99 10.16L10.16 12.99ZM10 22H14V12H10ZM3.94 17.23L6.77 20.06L13.84 12.99L11.01 10.16ZM2 10V14H12V10ZM6.77 3.94L3.94 6.77L11.01 13.84L13.84 11.01Z" fill="#4a86b2"/></svg>` + NAV.map((w, i) => `<i style="left:${kz(24)};top:${kz(88 + i * 34)};width:${kz(w)};height:${kz(8)};border-radius:${kz(4)};background:${i === 2 ? "#ff725c" : "#c9d6e3"};opacity:${i === 2 ? 0.75 : 1}"></i>`).join(""), 14)}</div>`
-      + `<div class="an-ly" data-z="10">${cb(297, 152, 1066, 394, 8, "#fefbf9", "#e4e1dd", "#d9d6d2", txt(26, 30, 48, "$35.75M", "#093555", 400) + `<i style="left:${kz(60)};right:${kz(20)};top:${kz(288.6)};height:${kz(1)};background:#d3d3d3"></i>`, 12)}`
-      + TILE.map(([l, v], i) => cb(297 + TX[i], 562, 254.5, 189, 8, "#fefbf9", "#e4e1dd", "#d9d6d2", txt(22, 30, 40, v, "#093555", 400), 12)).join("") + `</div>`
-      + `<div class="an-ly" data-z="18">${ARRB.map(([x, y], i) => cb(297 + x - 0.5, 152 + 288.6 - 38.8, 38.8, 38.8, ((288.6 - y) * ZB).toFixed(1), i === 9 ? "#9ab2c6" : "#3d77aa", i === 9 ? "#7f9bb2" : "#1f5a8c", i === 9 ? "#6b879d" : "#174a72", "", 0, " is-bar")).join("")}`
-      + `<div class="an-pl" style="left:${U(297 + 60, 1440)};width:${U(986, 1440)};top:${U(152 + 288.6, 800)};height:${kz((128.2 * ZB).toFixed(1))}"><i></i></div></div>`; /* the plan at $40.03M: 128.2 over the baseline, as tall as the columns are */
     cover.innerHTML = `<div class="bnw"><div class="bo bo-a">`
       + AG("is-tall", "ri", "Riley", "riley-lead", "Sales: five agents under her", "#dfe7dc", "#1d4a3a", 0)
       + box("bo-keys", "k", lb("K") + `<div class="kf"></div>` + nk("press K to ask about any of it"))
@@ -1343,7 +1329,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       + AG("is-tall is-r", "fi", "Fia", "fia-lead", "For customers", "#f6e6c4", "#6b4a12", 1.7)
       + box("bo-tk", "tk", lb("Keys") + `<canvas></canvas>${ARROW("#093555", "#fefbf9")}` + nk("each day rises under the pointer"), "c-DailyTicks")
       + box("bo-anc", "an", `<div class="in"><h2>North, taken apart.</h2></div>`
-        + `<div class="an-x" aria-hidden="true"><div class="an-st">${SCENE}</div></div>`)
+        + `<div class="nb" role="button" aria-label="Ask North"><div class="nb-s"><i class="nb-g"></i><span class="nb-ed"></span><span class="nb-hint">Ask North anything…</span>`
+        + `<span class="nb-add"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#093555" stroke-width="1.4" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"/></svg></span>`
+        + `<span class="nb-mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><mask id="nbmask" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path d="M24 24H0V0H24V24ZM2.87207 17.2812H3.99902L12.0615 9.78125L19.999 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D9D9D9"/></mask><g mask="url(#nbmask)"><path d="M14 2H10V12H14V2Z" fill="url(#paint0_linear_nb)"/><path d="M20.061 6.76741L17.2326 3.93898L10.1615 11.01L12.9899 13.8385L20.061 6.76741Z" fill="url(#paint1_linear_nb)"/><path d="M22 14V10H12V14H22Z" fill="url(#paint2_linear_nb)"/><path d="M17.2326 20.061L20.061 17.2326L12.9899 10.1615L10.1615 12.9899L17.2326 20.061Z" fill="url(#paint3_linear_nb)"/><path d="M10 22H14L14 12H10V22Z" fill="url(#paint4_linear_nb)"/><path d="M3.93898 17.2326L6.76741 20.061L13.8385 12.9899L11.01 10.1615L3.93898 17.2326Z" fill="url(#paint5_linear_nb)"/><path d="M2 10L2 14L12 14V10L2 10Z" fill="url(#paint6_linear_nb)"/><path d="M6.76741 3.93898L3.93898 6.76741L11.01 13.8385L13.8385 11.01L6.76741 3.93898Z" fill="url(#paint7_linear_nb)"/></g><defs><linearGradient id="paint0_linear_nb" x1="3" y1="3.22807" x2="18.4437" y2="22.7901" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint1_linear_nb" x1="2.60765" y1="2.39235" x2="20.6735" y2="22.3388" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint2_linear_nb" x1="4.10526" y1="2" x2="22.1993" y2="19.6355" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint3_linear_nb" x1="1.96935" y1="0.969353" x2="21.0434" y2="22.3061" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint4_linear_nb" x1="3" y1="3.22807" x2="18.4437" y2="22.7901" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint5_linear_nb" x1="3.45618" y1="1.54382" x2="21.522" y2="21.4902" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint6_linear_nb" x1="4.10526" y1="2" x2="22.1993" y2="19.6355" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint7_linear_nb" x1="2.81788" y1="1.81788" x2="21.892" y2="23.1546" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient></defs></svg></span>`
+        + `<span class="nb-go"><span class="br"><svg width="18" height="18" viewBox="0 0 18 18" fill="#fff"><rect x="2" y="7.5" width="1.6" height="3" rx=".8"/><rect x="5.2" y="5" width="1.6" height="8" rx=".8"/><rect x="8.4" y="3" width="1.6" height="12" rx=".8"/><rect x="11.6" y="5" width="1.6" height="8" rx=".8"/><rect x="14.8" y="7.5" width="1.6" height="3" rx=".8"/></svg></span><span class="ar"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>`) /* mhome.jsx NorthAsk: the mark (marks/north.svg at 30), the add button, the voice bars and the send arrow, as the phone draws them */
       + `</div><div class="bo bo-b">`
       + box("bo-ring", "rg", lb("Ring") + `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>` + nk("94 wedges · 80.8% drawn"), "c-Ring")
       + AG("is-wide", "ar", "Arthur", "orin-walrus", "Writing, on Orin's team", "#cdd7ea", "#1f3f6e", 0.9)
@@ -1415,18 +1404,28 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         const f = tall ? Math.min((0.84 * H) / L, (0.5 * W) / 80) : Math.min((0.6 * W) / L, (0.62 * H) / 80); n.style.fontSize = Math.floor(100 * f) + "px"; n.hidden = W < 160; }; /* a strip too narrow for its name is the figure alone */
       fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(fit).observe(c); });
 
-    // ---- the title, and the Dashboard taken apart beside it, as objects: the page, the sidebar, the cards, the columns lifted apart.
-    // Once a round they come together (the product's expand, 0.55s on [0.32, 0.72, 0, 1]) and the months rise one after another as
-    // the chart draws in (data.elementEase, spread 0.55), then they part again. The scene leans a little toward the pointer
-    { const c = Q(".bo-anc"), x3 = c.querySelector(".an-x"), st = c.querySelector(".an-st"), ly = [...c.querySelectorAll(".an-ly")], bars = [...c.querySelectorAll(".is-bar")], H0 = bars.map((b) => +b.style.getPropertyValue("--h"));
-      const glide = BZ(0.32, 0.72, 0, 1), EZ2 = BZ(0.16, 1, 0.3, 1); let tx = 0, ty = 0, gx = 0, gy = 0;
-      c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); gx = ((e.clientX - r.left) / r.width - 0.5) * 2; gy = ((e.clientY - r.top) / r.height - 0.5) * 2; });
-      c.addEventListener("pointerleave", () => (gx = gy = 0)); x3.onclick = () => nav("dashboard");
-      part(c, null, (t, dt) => { const ph = held.has(c) ? 9e9 : at(t, 7400), shut = ph < 550 ? glide(ph / 550) : ph < 2900 ? 1 : ph < 3450 ? 1 - glide((ph - 2900) / 550) : 0, k = st.offsetWidth / 1440, G = 150 * k;
-        tx += (gx * 5 - tx) * Math.min(1, dt * 4); ty += (gy * 3 - ty) * Math.min(1, dt * 4); st.style.transform = `rotateX(${(58 - ty).toFixed(2)}deg) rotateZ(${(-40 + tx).toFixed(2)}deg)`;
-        ly.forEach((l, i) => { const z = +l.dataset.z * k + [0, 0.55, 1.1, 2.2][i] * G * (1 - shut); l.style.transform = `translateZ(${z.toFixed(2)}px)`; });
-        const down = ph < 350 ? glide(ph / 350) : 0, rise = ph >= 350 && ph < 3450 ? cl((ph - 350) / 1300) : 1; /* they sink into the card as it lands, then rise one after another */
-        bars.forEach((b, i) => { const u = cl((rise - (i / 9) * 0.55) / 0.45), f = ph < 350 ? 1 - 0.98 * down : rise >= 1 ? 1 : 0.02 + 0.98 * EZ2(u); b.style.setProperty("--h", (H0[i] * f).toFixed(1)); }); }); }
+    // ---- the title, and under it the phone's North button: the circle opens into the Reply bar, a question types itself in, and
+    // it closes back into the circle (mhome.jsx NorthAsk: everything reads one t, 0 the 64px circle to 1 the bar; mtune.js nbOpen
+    // 520ms, nbClose 440ms, nbSpin -90). Click it to open or close it yourself
+    { const c = Q(".bo-anc"), nb = c.querySelector(".nb"), sf = nb.querySelector(".nb-s"), gl = nb.querySelector(".nb-g"), mk = nb.querySelector(".nb-mark"), gob = nb.querySelector(".nb-go"), add = nb.querySelector(".nb-add"), hint = nb.querySelector(".nb-hint"), ed = nb.querySelector(".nb-ed");
+      const EM = BZ(0.32, 0.72, 0, 1), sw = (v, a, b) => { const x = cl((v - a) / (b - a)); return x * x * (3 - 2 * x); }, W = 353, half = W / 2, travel = half - 26, SPIN = -90, ASK = "Why is Outbound behind?"; /* mhome.jsx DEMO_SAY */
+      const fit = () => nb.style.setProperty("--nbs", Math.min(1.5, (c.clientWidth - 48) / W).toFixed(3)); fit(); new ResizeObserver(fit).observe(c);
+      const paint = (v) => { sf.style.clipPath = `inset(${(6 * v).toFixed(2)}px ${((1 - v) * (half - 32)).toFixed(2)}px round ${(32 - 26 * v).toFixed(2)}px)`;
+        nb.style.filter = `drop-shadow(0 0 .5px rgba(9,53,85,${(0.28 + 0.1 * v).toFixed(3)})) drop-shadow(0 1px 2px rgba(9,53,85,${(0.1 * (1 - v)).toFixed(3)})) drop-shadow(0 10px 22px rgba(9,53,85,${(0.12 * (1 - v)).toFixed(3)}))`;
+        gl.style.opacity = 1 - sw(v, 0, 0.7);
+        mk.style.transform = `translateX(${(v * travel).toFixed(2)}px) rotate(${(v * SPIN).toFixed(2)}deg) scale(${(1 - 0.25 * v).toFixed(3)})`; mk.style.opacity = 1 - sw(v, 0.2, 0.62);
+        gob.style.transform = `translateX(${(-(1 - v) * travel).toFixed(2)}px) rotate(${((1 - v) * -SPIN).toFixed(2)}deg) scale(${(0.55 + 0.45 * sw(v, 0.2, 1)).toFixed(3)})`; gob.style.opacity = sw(v, 0.28, 0.7);
+        hint.style.opacity = sw(v, 0.5, 1); hint.style.transform = `translateX(${((1 - sw(v, 0.4, 1)) * -10).toFixed(2)}px)`; hint.style.filter = `blur(${((1 - sw(v, 0.45, 1)) * 3).toFixed(2)}px)`;
+        add.style.opacity = sw(v, 0.6, 1); add.style.transform = `translateX(${((1 - sw(v, 0.5, 1)) * 12).toFixed(2)}px)`; ed.style.opacity = sw(v, 0.5, 1); };
+      let v = 0, vFrom = 0, vTo = 0, vT = 0, vDur = 520, chars = -1, man = null; paint(0);
+      nb.onclick = (e) => { e.stopPropagation(); man = { open: vTo ? 0 : 1, at: performance.now() }; }; c.addEventListener("pointerleave", () => (man = null));
+      part(c, null, (t) => { let open, n;
+        if (man) { open = man.open; n = open ? Math.floor(cl((t - man.at - 700) / 1400) * ASK.length) : 0; }
+        else if (held.has(c)) { open = vTo; n = Math.max(0, chars); }
+        else { const ph = at(t, 3800); open = ph < 3700 ? 1 : 0; n = ph > 1000 && ph < 3500 ? Math.min(ASK.length, Math.floor((ph - 1000) / 60)) : 0; } /* opens, waits on the hint, types, holds, clears and closes */
+        if (open !== vTo) { vFrom = v; vTo = open; vT = t; vDur = open ? 520 : 440; }
+        const nv = vFrom + (vTo - vFrom) * EM(cl((t - vT) / vDur)); if (Math.abs(nv - v) > 1e-4 || chars < 0) { v = nv; paint(v); }
+        if (n !== chars) { chars = n; ed.textContent = ASK.slice(0, n); nb.classList.toggle("has", n > 0); hint.style.visibility = n > 0 ? "hidden" : ""; } }); }
 
     // ---- the keys: Outbound's booked ARR a day around Oct 14, the day two SDRs moved (chat.jsx, the Outbound card), close up: one
     // bar a day at 2.4x, the day it changed in salmon. Each is a key (visuals.jsx useKeyField; motion-spec keys: lift 23px, spring
