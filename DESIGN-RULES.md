@@ -143,7 +143,8 @@ Components viewer shows this page under Foundations.
   A leading icon is 24, centred on the name and the answer together (36 was too big, 16 too small; Seth), drawn on North's
   16 grid at a 1.25 stroke, 12 from the words; the line under an icon field starts with the words (48), not the box.
   A prefix or suffix ($, %, +1) is part of the answer: same colour and size, right against the number. A chevron only when the
-  field opens a menu. Email: Tab finishes the company domain, a slip in a common domain gets a one-tap fix. Phone: formats as you
+  field opens a menu: 20 box, a 10 by 5 stroke at 1.5 in `--ink`, centred on the name and answer (Seth: the 16 one was "too
+  small, think Ramp, Stripe"). Email: Tab finishes the company domain, a slip in a common domain gets a one-tap fix. Phone: formats as you
   type, +1 until you start with +, says how many digits are missing. Amount: commas as you type, 40k and 1.2m expand.
 - A problem is one line under the box in `--alert`, said plainly ("That's already on the list."), and clears as you type.
 
