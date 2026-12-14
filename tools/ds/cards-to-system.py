@@ -28,7 +28,6 @@ DOC={
  'DeckCard':('Cards','The team\'s deck','The deck everyone works from, with when it last changed.'),
  'FileTiles':('Cards','Files as tiles','A file is a thumbnail and its name; its action, when it has one, is part of the same card.'),
  'DeckCover':('Cards','A deck cover','A deck at a glance before you open it.'),
- 'Field':('Forms','A field you type in','Its name sits inside the box. Click in and the name steps up and shrinks (14 to 10), out of the way of what you type, and stays up while anything is in it; a problem shows in one line under it. A longer answer wraps and the box grows down with it, never runs off sideways. A navy tint, radius 4, a 0.5 hairline on every state; what you type is 14 and 500, and 16 on the phone so the page never zooms.'),
  'Checkbox':('Lists','A step or task you tick','A square that fills navy with a tick that draws itself when done, and unticks the same way; no circles. On a deal its steps tick done, and the next step moves to Now.'),
  'TheirSide':('Cards','Their side of a deal','The people on the other side, with the move for each (Call, Draft email) and the draft opening in place.'),
  'AskBar':('Chat','The ask bar on a page','The one chat bar: attach, @ to bring in a person or agent, voice. On Your Day it carries the questions you are likely to ask.'),
@@ -69,7 +68,7 @@ for it in d['items']:
   m['vs'].append(1)
   m['states']+=it['states']
 written=[]
-FIRST={'Field':'Empty','Answer':'Answered','NeedsYou':'Rest','WorkList':'Rest','ChatBar':'Typing','Checkbox':'Rest','Heatmap':'Rest'}
+FIRST={'Answer':'Answered','NeedsYou':'Rest','WorkList':'Rest','ChatBar':'Typing','Checkbox':'Rest','Heatmap':'Rest'}
 for n0,m in merged.items():
   f=FIRST.get(n0)
   if f: m['states'].sort(key=lambda st: 0 if st['label']==f else 1)

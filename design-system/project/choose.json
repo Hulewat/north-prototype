@@ -631,10 +631,14 @@
       ]
     },
     "Field": {
-      "use": "Whenever someone types something North keeps: adding to a list, a name, a note, a figure.",
-      "not": "Asking North or messaging someone is the ChatBar, never a Field. A choice among a few known answers is a toggle or a menu, not typing.",
+      "use": "Whenever someone types something North keeps: adding to a list, a name, a note, a link.",
+      "not": "Asking North or messaging someone is the ChatBar, never a Field. An email, a phone number, money or a choice is the same field set up for it: EmailField, PhoneField, AmountField, SelectField.",
       "instead": [
-        "ChatBar"
+        "ChatBar",
+        "EmailField",
+        "PhoneField",
+        "AmountField",
+        "SelectField"
       ],
       "has": [
         "Empty: the name in the box",
@@ -642,10 +646,77 @@
         "Typing",
         "Filled",
         "Longer: it wraps and the box grows down",
-        "Error: one line under it"
+        "Error: it says what to do",
+        "With a hint"
       ],
       "missing": [
         "disabled"
+      ]
+    },
+    "EmailField": {
+      "use": "For an email address.",
+      "not": "A person already in North is picked, not typed: SelectField.",
+      "instead": [
+        "SelectField",
+        "Field"
+      ],
+      "has": [
+        "Empty",
+        "After the @: the domain is a Tab away",
+        "A slip: the line under it is the fix",
+        "Not finished: says what's missing",
+        "Filled"
+      ],
+      "missing": [
+        "disabled"
+      ]
+    },
+    "PhoneField": {
+      "use": "For a phone number, any country.",
+      "not": "A number you only show (a contact's) is text on the page, not a field.",
+      "instead": [
+        "Field"
+      ],
+      "has": [
+        "Empty",
+        "Filled: formatted as you type",
+        "Another country: + or pasted with its code",
+        "Short: says how many digits are missing",
+        "Picking the country: tap the code"
+      ],
+      "missing": [
+        "disabled"
+      ]
+    },
+    "AmountField": {
+      "use": "For money (kind amount) or a percentage (kind percent).",
+      "not": "A count of things is a plain Field; a range is two of these.",
+      "instead": [
+        "Field"
+      ],
+      "has": [
+        "Empty",
+        "Filled: commas as you type, 40k expands",
+        "Percent: the % against the number"
+      ],
+      "missing": [
+        "disabled"
+      ]
+    },
+    "SelectField": {
+      "use": "For one choice from a known list: an owner, a country, a stage.",
+      "not": "Two or three choices you can see at once are a toggle; a date opens the date picker; typing something new is a Field.",
+      "instead": [
+        "Field"
+      ],
+      "has": [
+        "Closed",
+        "Open: the field becomes the top of the menu",
+        "A long list narrows as you type"
+      ],
+      "missing": [
+        "disabled",
+        "empty list"
       ]
     }
   }

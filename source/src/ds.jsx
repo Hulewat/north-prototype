@@ -10,6 +10,7 @@ import { GeoCtx, geo, MonthlyBars, Bars, MonthlyLine, PaceLine, Segments, ByKind
 import { ChatVisual, TickRows, TopicsRail } from "./chat.jsx";
 import { ScoreRing } from "./health.jsx";
 import { installHover } from "./hover.js";
+import { Field } from "./forms.jsx";
 
 const GRAIN = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="grain" x="-25%" y="-25%" width="150%" height="150%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="t"/><feColorMatrix in="t" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g0"/><feComponentTransfer in="g0" result="g"><feFuncR type="linear" slope="0.5" intercept="0.05"/><feFuncG type="linear" slope="0.5" intercept="0.05"/><feFuncB type="linear" slope="0.5" intercept="0.05"/></feComponentTransfer><feBlend in="g" in2="SourceGraphic" mode="soft-light" result="b"/><feComposite in="b" in2="SourceGraphic" operator="in"/></filter></svg>`;
 
@@ -29,6 +30,10 @@ function Team({ w = 760, h = 230, n, keys, children }) {
 function Chat({ children }) { const p = usePlay(); return <div className="cc is-flat"><div className="cc-body"><div className="cc-graph">{children(p)}</div></div></div>; }
 function Viz({ V, d }) { const p = usePlay(); return <div className="cc-viz"><V p={p} d={d} /></div>; }
 
+// a live field for the system: its own state, so you can type in it
+function F({ room = 0, ...props }) { const [v, setV] = useState(props.value || ""); return <div className="dsx-ff" style={room ? { paddingBottom: room } : undefined}><Field {...props} value={v} onChange={(e) => setV(e.target.value)} /></div>; } // room: where an open menu lands, so it doesn't cover the next figure
+const OWNERS = [{ v: "sam", label: "Sam", em: "Sales · New Business" }, { v: "heather", label: "Heather", em: "VP Sales" }, { v: "jordan", label: "Jordan", em: "Customer Value" }, { v: "dustin", label: "Dustin", em: "Product & Eng" }];
+const COUNTRY_OPTS = [["United States", "1"], ["Canada", "1"], ["United Kingdom", "44"], ["Australia", "61"], ["Ireland", "353"], ["Germany", "49"], ["France", "33"], ["Spain", "34"], ["Netherlands", "31"], ["Mexico", "52"], ["Brazil", "55"], ["India", "91"], ["Japan", "81"], ["Singapore", "65"], ["United Arab Emirates", "971"]].map(([n, c]) => ({ v: n, label: n, em: "+" + c }));
 // stand-in data: plain names and round numbers, nothing from a real page
 const MO = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
 const WK = ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"];
@@ -77,17 +82,50 @@ export const TYPES = {
   ],
   Range: [["Now against the target", () => <Viz V={TtvLollipop} />]],
   Area: [["A running total against pace", () => <Viz V={LogosArea} />]],
+  // forms: the product's Field (forms.jsx), live; type in any of them. Names and people are North's own (team-talk.js, deals.js)
+  Field: [
+    ["Empty", () => <F label="Add something to look at" />],
+    ["Clicked in: the name steps up", () => <F label="Add something to look at" focused />],
+    ["Typing", () => <F label="Add something to look at" focused value="Speaker notes on every" />],
+    ["Filled", () => <F label="Add something to look at" value="Speaker notes on every slide" />],
+    ["Longer: it wraps and the box grows down", () => <F label="Add something to look at" value="Every objection they raised on the last two calls, whether the deck answers each one, and what their legal team asked us to send before the review" />],
+    ["Error: it says what to do", () => <F label="Add something to look at" value="Past deals like it that slipped" error="It’s on the list already. Change a word to add it as new." />],
+    ["With a hint, only when you'd otherwise wonder", () => <F label="Who to add" hint="They join this conversation, nothing else." />],
+  ],
+  EmailField: [
+    ["Empty", () => <F kind="email" label="Email" domain="fello.ai" />],
+    ["After the @: your company’s domain is a Tab away", () => <F kind="email" label="Email" domain="fello.ai" focused value="heather@" />],
+    ["A slip: tap it, or Tab, and it’s fixed", () => <F kind="email" label="Email" domain="fello.ai" value="heather@gmial.com" />],
+    ["Not finished: it says what’s missing", () => <F kind="email" label="Email" domain="fello.ai" value="priya@coastlinebrokers" />],
+    ["Filled", () => <F kind="email" label="Email" domain="fello.ai" value="priya@coastlinebrokers.com" />],
+  ],
+  PhoneField: [
+    ["Empty", () => <F kind="phone" label="Phone" />],
+    ["Filled: formatted as you type", () => <F kind="phone" label="Phone" value="+1 (813) 555-0119" />],
+    ["Another country: type + or paste it with its code", () => <F kind="phone" label="Phone" value="+44 20 7946 0958" />],
+    ["Short: it says how many digits are missing", () => <F kind="phone" label="Phone" value="+1 (813) 555-011" />],
+  ],
+  AmountField: [
+    ["Empty", () => <F kind="amount" label="Deal value" />],
+    ["Filled: commas as you type; 40k becomes 40,000", () => <F kind="amount" label="Deal value" value="40,000" />],
+    ["Percent: the % right against the number", () => <F kind="percent" label="Discount" value="20" />],
+  ],
+  SelectField: [
+    ["Closed", () => <F kind="select" label="Owner" value="sam" options={OWNERS} />],
+    ["Open: the field becomes the top of the menu", () => <F kind="select" label="Owner" value="sam" options={OWNERS} opened room={148} />],
+    ["A long list narrows as you type, by name or code", () => <F kind="select" label="Country" value="United States" options={COUNTRY_OPTS} opened query="uni" room={116} />],
+  ],
 };
 
 // a card shows its first chart; the rest wait behind "Show more" (navy text), so no card runs long
 function Preview({ type }) {
-  const all = TYPES[type], [open, setOpen] = useState(false), shown = open ? all : all.slice(0, 1), more = all.length - 1;
-  return <MotionCtx.Provider value={MCTX}><div className="dsx">{shown.map(([label, F], i) => (
-    <figure key={label} className="dsx-f"><figcaption>{label}</figcaption>{F()}</figure>
+  const all = TYPES[type], [open, setOpen] = useState(false), more = all.length - 1;
+  return <MotionCtx.Provider value={MCTX}><div className={`dsx${open ? " is-open" : ""}`}>{all.map(([label, F], i) => (
+    <figure key={label} className={`dsx-f${i ? " is-more" : ""}`}><figcaption>{label}</figcaption>{F()}</figure>
   ))}{more > 0 && <button type="button" className="dsx-more" onClick={() => setOpen((o) => !o)}>{open ? "Show less" : `Show ${more} more`}</button>}</div></MotionCtx.Provider>;
 }
 
-const CSS = `.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
+const CSS = `.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
 function boot() { if (ready) return; ready = true; document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 // single components, as the product draws them, for the system page to show and drive on their own (no page around them)

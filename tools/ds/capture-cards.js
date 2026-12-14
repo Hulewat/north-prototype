@@ -59,15 +59,6 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await add('Lists', 'WorkList', 'Work', '.wk-list', 0, [['Rest'], ['Hover a row', () => hoverIn('.wk-r', 1, 0.3, 0.5)]]);
   await go('agents');
   await add('Cards', 'RoutineCard', 'Agents', '.agt-card2', 0, [['Rest']]);
-  // Forms: a routine's list, opened to change it; the field you add to it, in every state
-  await p.locator('.agt-card2').first().click(); await p.waitForTimeout(1400); await p.locator('.rx-set .fd-act', { hasText: 'Change it' }).click(); await p.waitForTimeout(900);
-  { const F = '.rx-set .rt-add .ff-w', fi = () => p.locator('.rx-set .rt-add .ff-i'); await scrollTo(F); const keep = async () => { await p.mouse.move(5, 890); };
-    const first = (await p.locator('.rx-notes li:not(.rt-add) span').first().textContent()) || '';
-    await add('Forms', 'Field', 'Agents', F, 0, [['Empty'], ['Clicked in', async () => { await fi().click(); await p.waitForTimeout(400); }],
-      ['Typing', async () => { await fi().click(); await p.keyboard.type('Speaker notes on every', { delay: 10 }); await p.waitForTimeout(300); }],
-      ['Filled', async () => { await fi().fill('Speaker notes on every slide'); await p.locator('.rx-set .rx-dl dt').first().click(); await p.waitForTimeout(400); }],
-      ['Longer: it wraps and grows down', async () => { await fi().fill('Every objection they raised on the last two calls, whether the deck answers each one, and what their legal team asked us to send before the review'); await p.locator('.rx-set .rx-dl dt').first().click(); await p.waitForTimeout(500); }],
-      ['Error', async () => { await fi().click(); await fi().fill(first); await p.keyboard.press('Enter'); await p.waitForTimeout(400); }]]); }
   await go('company-health');
   await add('Data', 'Heatmap', 'Company Health', '.hm', 0, [['Rest'], ['A square open', () => hoverIn('.hm-cell', 7, 0.3, 0.3)]]);
   await scrollTo('.talk');

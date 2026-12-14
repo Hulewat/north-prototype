@@ -91,13 +91,13 @@ CODE = {
   "TheirSide": [("teams.jsx", 'className="dp-ct"')], "Thread": [("chat.jsx", 'className="chat-list"')], "TickRows": [("teams.jsx", "cc-trows")],
   "Toast": [("chat.jsx", "chat-toast")], "Tooltip": [("visuals.jsx", "export function TipBody")], "UserMessage": [("chat.jsx", "ch-bubble")],
   "WorkInProgress": [("work.jsx", "className={`wk-pi")], "WorkRows": [("work.jsx", 'className="wk-list"')], "Working": [("chat.jsx", 'className="nr-status"')],
-  "YourWork": [("field.jsx", 'className="fd-nc"')], "Field": [("forms.jsx", "export function Field("), ("routines.jsx", "<Field")],
+  "YourWork": [("field.jsx", 'className="fd-nc"')], "Field": [("forms.jsx", "export function Field("), ("routines.jsx", "<Field")], "EmailField": [("forms.jsx", "export function emailFix(")], "PhoneField": [("forms.jsx", "export function fmtPhone(")], "AmountField": [("forms.jsx", "export function fmtAmount(")], "SelectField": [("forms.jsx", "function FieldMenu(")],
   # the phone's own parts (and the phone versions on a desktop component's page)
   "TopBar": [("mday.jsx", 'className="nmc-top')], "Menu": [("mobile.jsx", "function Menu(")], "Sheet": [("mday.jsx", 'className="msheet"')],
 }
 CODE["NeedsYou"] += [("mchat.jsx", "className={`nmc-dcard")]; CODE["Calendar"] += [("mday.jsx", "function MCal(")]; CODE["MetricTile"] += [("mhome.jsx", 'className="mhm-keys"')]
 CODE["AskBar"] += [("mhome.jsx", "export function NorthAsk(")]; CODE["Composer"] += [("mchat.jsx", "function ReplyBar(")]
-CSS = {"ActionRow": ["ch-acts", "ch-act", "cc-btn"], "AnswerActions": ["ch-acts", "ch-act"], "Button": ["cc-btn", "rt-b", "btn-out"], "Card": ["surface"], "Checkbox": ["rx-chk"], "Field": ["ff"],
+CSS = {"ActionRow": ["ch-acts", "ch-act", "cc-btn"], "AnswerActions": ["ch-acts", "ch-act"], "Button": ["cc-btn", "rt-b", "btn-out"], "Card": ["surface"], "Checkbox": ["rx-chk"], "Field": ["ff"], "EmailField": ["ff-s"], "PhoneField": ["ff-pre"], "AmountField": ["ff-row"], "SelectField": ["ff-m", "ff-o"],
        "MetricTile": ["mtile"], "Sidebar": ["nav-row"], "Tooltip": ["tip"], "Toast": ["chat-toast"], "UserMessage": ["ch-bubble"], "TickRows": ["cc-trow"], "ListRow": ["tm-rows"],
        "TextMove": ["tm-hr"], "AskBar": ["home-ask"], "Composer": ["chat-compose"], "WorkRows": ["wk-r"], "WorkInProgress": ["wk-pi"], "NeedsYou": ["nd-row"]}
 # the parts merged on Dec 11 (57 to 42) link to every piece of code they were made from (the old names stay above as the pieces)
@@ -146,7 +146,7 @@ def code_md(name):
 # written from each README and DESIGN-RULES.md); it goes into the README (the viewer, agents) and into data.js (the case page)
 cp = os.path.join(PROJ, "choose.json")
 CHOOSE = json.load(open(cp, encoding="utf-8"))["components"] if os.path.isfile(cp) else {}
-MISS = {"empty": "empty", "loading": "loading", "error": "error", "disabled": "disabled"}
+MISS = {"empty": "empty", "loading": "loading", "error": "error", "disabled": "disabled", "empty list": "an empty list"}
 def choose_md(ch):
     if not ch: return ""
     md = "\n\n## Choosing it\n\n**Use it for:** " + ch["use"] + "\n\n**Not for:** " + ch["not"] + "\n\n**States in the product:**\n" + "\n".join("- " + x for x in ch["has"])

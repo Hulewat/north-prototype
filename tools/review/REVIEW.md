@@ -281,3 +281,6 @@ field's hint or error starts where its words do.
 Then: "for the errors it should be action oriented. 'Did you mean heather@gmail.com?' Yeah I did, but I have no way of updating
 it unless I do it myself." A message under a field is the way to the fix: North's fix is the line itself ("Use …", a tap or Tab);
 otherwise it says what to do. Check every line under every field for a verb you can act on.
+Then: "the typography of the answer shouldn't be blue but our almost black, and the icons, don't they feel childish." The answer
+is #292929 (North's near-black); navy is kept for moves (the fix under a field, the chosen option). No icons in a field: the
+name says what goes in. Check a form for navy anywhere that isn't a move, and for an icon that repeats its field's name.
