@@ -541,7 +541,7 @@ pre.spec-out .s { color: var(--teal); }
 /* the asks as one group, scaled down whole when the box is narrower than its longest ask (Seth, Dec 14: "the ask north pointers are
    getting cut off"), so each stays one line and none runs past the box */
 .bo-asks .qs { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: scale(var(--qs, 1)); transform-origin: 0 40px; } /* from just under the label, so the first ask never climbs into it */
-.bo-asks .q { position: absolute; left: calc(18px + (var(--i) * 13px)); top: calc(78px + var(--i) * 86px); width: 0; height: 0; }
+.bo-asks .q { position: absolute; left: calc(18px + (var(--i) * 13px)); top: calc(88px + var(--i) * 84px); width: 0; height: 0; } /* the first ask 12px clear of the label */
 .bo-asks .bo-kb { width: max-content; min-width: 200px; }
 .bo-asks .bo-ptr { left: -1px; top: -1px; opacity: 0; }
 /* tick meters, woven */
@@ -725,6 +725,9 @@ pre.spec-out .s { color: var(--teal); }
 .sk.is-open > b { opacity: 0; }
 .sk-ph { background: var(--paper); }
 .sk-n { position: absolute; top: 0; right: 0; bottom: 0; width: 312px; background: var(--paper); z-index: 3; } /* .side: where the side panel sits, as it is */
+.sk.is-nb .sk-n { right: auto; bottom: auto; background: none; z-index: 2; }
+.sk.is-nb .sk-n { border-left: 0; padding: 0 0 48px; overflow: visible; } /* on the column's own left edge: no side rule */
+.sk.is-nb .sk-n h5, .sk.is-nb .sk-n h5:first-child { margin-left: 0; margin-right: 0; padding: 16px 0 0; border-top: 1px solid var(--line); } /* under a wide part: on the column, placed by sxRefit, scrolling with the page */
 .sk-n .sk-go { display: inline-flex; margin-top: 14px; font-size: 13px; font-weight: 500; color: var(--navy); }
 .sk-h { position: absolute; left: var(--gx); top: var(--top); right: calc(312px + var(--gx)); z-index: 3; pointer-events: none; } /* an open box's header, where every header sits */
 .sk-dv { position: absolute; left: 0; height: 0; border-top: .5px solid var(--line); z-index: 2; pointer-events: none; } /* between an open component's states, edge to edge */
@@ -1598,7 +1601,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // ---- the questions people ask, each in the caption at the pointer (chat.jsx: its 4px corner on the cursor, 0.4 to 1 on a spring
     // of 0.4s, bounce 0.2), one after another down the box, then they fold away together
     { const c = Q(".bo-asks"), qg = c.querySelector(".qs"), qs = [...c.querySelectorAll(".q")];
-      const qfit = () => { const W = c.clientWidth; if (!W) return; const need = Math.max(...qs.map((q, i) => 18 + i * 13 + Math.max(200, q.querySelector(".kb-t").scrollWidth + 2))) + 16; qg.style.setProperty("--qs", Math.min(1, W / need, (c.clientHeight - 52) / 316).toFixed(3)); }; /* and short enough that the last pointer clears the box's foot: 78 + 3 × 86 + its 20px pointer, scaled from 40px down */
+      const qfit = () => { const W = c.clientWidth; if (!W) return; const need = Math.max(...qs.map((q, i) => 18 + i * 13 + Math.max(200, q.querySelector(".kb-t").scrollWidth + 2))) + 16; qg.style.setProperty("--qs", Math.min(1, W / need, (c.clientHeight - 52) / 320).toFixed(3)); }; /* and short enough that the last pointer clears the box's foot: 88 + 3 × 84 + its 20px pointer, scaled from 40px down */
       qfit(); document.fonts && document.fonts.ready.then(qfit); new ResizeObserver(qfit).observe(c);
       const SK = ((2 * Math.PI) / 0.4) ** 2, SD = 2 * 0.8 * Math.sqrt(SK), st = qs.map(() => ({ s: 0.4, v: 0 }));
       part(c, null, (t, dt) => { const ph = held.has(c) ? 5200 : at(t, 1800);
@@ -2197,7 +2200,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const wf = (W - 40) / u.w, sc = wf >= 0.5 ? Math.min(1, wf) : Math.max(fit, 0.78), vw = (W - 40) / sc, vh = (H - 40) / sc, cam = c._cam, cl = (v, a, b) => Math.max(a, Math.min(b, v));
     const fx = u.w <= vw ? u.x + u.w / 2 : cl(cam ? cam.x : u.x + vw / 2, u.x + vw / 2, u.x + u.w - vw / 2), fy = u.h <= vh ? u.y + u.h / 2 : cl(cam ? cam.y : u.y + vh / 2, u.y + vh / 2, u.y + u.h - vh / 2); c._crop = u.w > vw || u.h > vh;
     return { sc, x: W / 2 - fx * sc, y: H / 2 - fy * sc }; };
-  const kitSet = (c, tf) => { if (!tf) return; const fr = c.querySelector("iframe"); fr.style.transform = `scale(${tf.sc})`; fr.style.left = tf.x + "px"; fr.style.top = tf.y + "px"; c._tf = tf; };
+  const kitSet = (c, tf) => { if (!tf) return; const fr = c.querySelector("iframe"); fr.style.transform = `scale(${tf.sc})`; fr.style.left = tf.x + "px"; fr.style.top = tf.y + "px"; c._tf = tf;
+    /* notes under a wide part ride with it, every frame the camera moves (Dec 14: they were left where the opening began, over the heatmap) */
+    if (c._nb && c.classList.contains("is-open")) { const n = c.querySelector(".sk-n"), d = fr.contentDocument, hd = c.querySelector(".sk-h"); if (n && d && d.body && hd) { n.style.left = hd.style.left; n.style.width = hd.style.width; n.style.top = Math.round(tf.y + d.body.scrollHeight * tf.sc + 24) + "px"; } } };
   const kitFit = (c, W, H, ox = 0, oy = 0, open = false) => kitSet(c, kitTf(c, W, H, open));
   const tfMix = (a, b, e) => (!a ? b : !b ? a : { sc: a.sc + (b.sc - a.sc) * e, x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e });
   const easeE = (p) => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 4);
@@ -2249,11 +2254,14 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     fr.onload = () => { const d = fr.contentDocument; if (!d) return; d.querySelectorAll("style").forEach((x) => x.textContent.startsWith("html body:has(.ds-blk)") && x.remove());
       const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}body{margin:0!important;padding:24px!important}body .ds-blk~.ds-blk{display:none!important}body .ds-blk{margin:0!important}body .ds-cap{display:none!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}.ds-more-b{display:none!important}body .ds-blk.x-st.x-st{display:block!important;position:absolute!important;margin:0!important;opacity:0;pointer-events:none;transition:opacity .42s cubic-bezier(.32,.72,0,1)}body .ds-blk.x-st.x-on{opacity:1}body .ds-blk>*{transition:opacity .42s cubic-bezier(.32,.72,0,1)}body .ds-blk.x-dim>*{opacity:0!important}body.x-open{padding:24px 24px 48px!important}body.x-open .ds-clip{max-height:none!important;overflow:visible!important}body.x-open .ds-clip::after{display:none!important}body.x-open .ds-blk.ds-blk.ds-blk{display:block!important;position:relative!important;left:auto!important;top:auto!important;width:auto!important;opacity:1;margin:0!important;padding:32px 0!important;pointer-events:auto}body.x-open .ds-blk.ds-blk.ds-blk:first-of-type{padding-top:0!important}body.x-open .ds-blk>.ds-cap.ds-cap.x-dup{display:none!important}body.x-open .ds-blk>.ds-cap.ds-cap:not(.x-dup){display:block!important;margin:0 0 16px!important;font:500 13px/20px var(--font-sans,var(--font))!important;color:#093555!important}body.x-open .ds-blk:not(:first-of-type),body.x-open .ds-blk:first-of-type>.ds-cap{animation:xin .42s cubic-bezier(.22,1,.36,1) both}body.x-open .ds-blk:nth-of-type(2){animation-delay:40ms}body.x-open .ds-blk:nth-of-type(3){animation-delay:80ms}body.x-open .ds-blk:nth-of-type(4){animation-delay:120ms}body.x-open .ds-blk:nth-of-type(5){animation-delay:160ms}body.x-open .ds-blk:nth-of-type(6){animation-delay:200ms}body.x-open .ds-blk:nth-of-type(7){animation-delay:240ms}body.x-open .ds-blk:nth-of-type(8){animation-delay:280ms}body.x-open .ds-blk:nth-of-type(9){animation-delay:320ms}body.x-leave .ds-blk:not(:first-of-type),body.x-leave .ds-cap{opacity:0!important;animation:none!important;transition:opacity .16s!important}body.x-open .dsx{gap:0!important}body.x-open .dsx-f.dsx-f.dsx-f{display:block!important;position:relative!important;margin:0!important;padding:32px 0!important}body.x-open .dsx-f.dsx-f.dsx-f:first-of-type{padding-top:0!important}body.x-open .dsx-f>figcaption.x-dup{display:none!important}body.x-open .dsx-f>figcaption:not(.x-dup){display:block!important;margin:0 0 16px!important;font:500 13px/20px var(--font-sans,var(--font))!important;letter-spacing:0!important;text-transform:none!important;color:#093555!important}body.x-open .dsx-f:not(:first-of-type),body.x-open .dsx-f:first-of-type>figcaption{animation:xin .42s cubic-bezier(.22,1,.36,1) both}body.x-open .dsx-f:nth-of-type(2){animation-delay:40ms}body.x-open .dsx-f:nth-of-type(3){animation-delay:80ms}body.x-open .dsx-f:nth-of-type(4){animation-delay:120ms}body.x-open .dsx-f:nth-of-type(5){animation-delay:160ms}body.x-open .dsx-f:nth-of-type(6){animation-delay:200ms}body.x-open .dsx-f:nth-of-type(7){animation-delay:240ms}body.x-open .dsx-f:nth-of-type(8){animation-delay:280ms}body.x-open .dsx-f:nth-of-type(9){animation-delay:320ms}body.x-leave .dsx-f:not(:first-of-type),body.x-leave .dsx-f>figcaption{opacity:0!important;animation:none!important;transition:opacity .16s!important}@keyframes xin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}body.x-gfx .dsx-f text{display:none!important}body.x-gfx .dsx-f :is(b,span,em,figcaption){color:transparent!important}body.x-gfx :is(.tip,.seg-tip){display:none!important}"; d.head.append(st); if (!c.classList.contains("is-open")) d.body.classList.add("x-gfx");
       d.addEventListener("wheel", (e) => { if (c !== sxOpenEl) return; e.preventDefault(); sxScroll(c, e.deltaY * ((c._tf && c._tf.sc) || 1)); }, { passive: false });
+      if (c === sxOpenEl && c._bw) colW(c, c._bw);
+      /* a live figure draws after load (the heatmap fills in over a second): whatever sits under it follows its real height */
+      if (!fr._ro && d.defaultView.ResizeObserver) { fr._ro = new d.defaultView.ResizeObserver(() => { if (c === sxOpenEl && !c._closing) sxRefit(c); }); fr._ro.observe(d.body); }
       setTimeout(() => kitMeasure(c), 350); setTimeout(() => kitMeasure(c), 1200); };
     fr.src = `kit/components/${c.dataset.kit}/preview.html`; };
   let sxIO = null, sxOpenEl = null;
-  const sxScroll = (c, dy) => { if (c._live) return liveScroll(c, dy); const fr = c.querySelector("iframe"), d = fr.contentDocument, tf = c._tf; if (!d || !d.body || !tf || !c._xo) return false;
-    const fb = d.querySelector(KBLK), top = fb ? fb.getBoundingClientRect().top : 0, max = Math.max(0, (d.body.scrollHeight - top) * tf.sc - (c.clientHeight - sxTop(c) - 20));
+  const sxScroll = (c, dy) => { if (c._live) return liveScroll(c, dy); const fr = c.querySelector("iframe"), d = fr.contentDocument, tf = c._tf; if (!d || !d.body || !tf || !(c._xo || (c === sxOpenEl && !c._closing))) return false; /* a single live figure scrolls too (Dec 14: the heatmap's last rows were out of reach at 1288x760) */
+    const fb = d.querySelector(KBLK), top = fb ? fb.getBoundingClientRect().top : 0, nb = c._nb ? (c.querySelector(".sk-n") || {}).offsetHeight + 24 || 0 : 0, max = Math.max(0, (d.body.scrollHeight - top) * tf.sc + nb - (c.clientHeight - sxTop(c) - 20));
     const sy = Math.max(0, Math.min(max, (c._sy || 0) + dy)); if (sy === (c._sy || 0)) return max > 0; c._sy = sy; sxRefit(c); const hd = c.querySelector(".sk-h"); if (hd) hd.classList.toggle("is-sc", sy > 0); return true; };
   // the grid has no holes: each box goes in the first place it fits, then any empty square is taken by the box beside it (or above,
   // or below); a section of a row or two fills the screen
@@ -2550,6 +2558,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       g.beginPath(); g.moveTo(lx, ly + eh * 0.1); g.lineTo(lx, ly + eh); g.lineTo(lx + ew - 40, ly + eh); g.lineTo(lx + ew - 40, ly + eh * 0.1); g.lineTo(lx + (ew - 40) / 2, ly + eh * 0.62); g.closePath(); g.fillStyle = "#f3f1ef"; g.fill(); ink(g, "#a9a9a9", 1); g.stroke();
       txt(g, "Draft email", cx + ew * 0.55, cy - 12, 14, 500, NV); txt(g, "Call", cx + ew * 0.55, cy + 14, 14, 500, NV); },
   };
+  /* a part drawn live by its own component (ds.jsx) shows that on its card, not a drawing of it (Seth, Dec 14: "it doesn't even
+     animate like the actual heatmap"); each drawing retires as its part goes live */
+  for (const k of ["Heatmap"]) delete GLYPH[k];
   let patRAF = 0, patPtr = null, patRings = [];
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function patStart(name) { cancelAnimationFrame(patRAF); const kind = PAT[name] || "press", t0 = performance.now(); patRings = [];
@@ -2563,7 +2574,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         fn(g, W, H, P, inside ? px : null, inside ? py : null); };
       secDoc.querySelectorAll(".sx-p").forEach((e) => draw(e, (g, W, H, P, px) => MOTIF[kind](g, W, H, t + (+e.dataset.seed || 0) * 1.7, P, (+e.dataset.seed || 0) * 13 + 1, px)));
       secDoc.querySelectorAll(".sxr").forEach((e) => { const sv = e.querySelector("svg"), r = +e.dataset.r, L = lp(t, 6), f = L < 1.4 ? eio(L / 1.4) : L < 4.6 ? 1 : 1 - eio((L - 4.6) / 1.2); if (sv) setRad(sv, r * f, `${Math.round(r * f)}px`); });
-      secDoc.querySelectorAll(".sk.has-gl:not(.is-open)").forEach((e, k) => draw(e, (g, W, H, P, px, py) => GLYPH[e.dataset.kit](g, W, H, t + k * 0.9, P, e._gst || (e._gst = {}), px, py)));
+      /* a drawn card draws under its label, never on it: the label sits at 14px, 18 tall, so the drawing starts 12px below it (44) and is
+         clipped there (Seth, Dec 14: the Calendar and Heatmap cards drew their grids through their names) */
+      secDoc.querySelectorAll(".sk.has-gl:not(.is-open)").forEach((e, k) => draw(e, (g, W, H, P, px, py) => { const T = 44; g.save(); g.translate(0, T); g.beginPath(); g.rect(0, 0, W, H - T); g.clip();
+        GLYPH[e.dataset.kit](g, W, H - T, t + k * 0.9, (x, y) => P(x, y + T), e._gst || (e._gst = {}), px, py == null ? null : py - T); g.restore(); }));
       patRings = patRings.filter((r) => now - r.t < 1400); if (!REDUCED || patPtr || patRings.length) patRAF = requestAnimationFrame(frame); };
     patRAF = requestAnimationFrame(frame); }
   secDoc.addEventListener("pointermove", (e) => { patPtr = { x: e.clientX, y: e.clientY }; if (REDUCED) patStart(cur && SECS[cur] ? SECS[cur].name : ""); });
@@ -2670,11 +2684,12 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // side panel sits, in the side panel's own dress (for agents, the side panel itself holds them). The top bar's For people /
   // For agents reads it; Back or Esc folds it back into its place
   const NOTE_W = 312; /* .app's third column: the side panel's width */
+  const NW = (c) => (AUD === "agents" || (c && c._nb) ? 0 : NOTE_W); /* the notes beside an open box, or none when they sit under it */
   // an open component reads as one column centred in the page (Seth, Dec 14: "it used to be centred … now it's scrunched to the
   // left"): as wide as its widest state, never narrower than a comfortable line of its copy (560), never wider than the page allows
   const sxCol = (c, W) => { const GX = parseFloat(getComputedStyle(stage).getPropertyValue("--gx")) || 48, aw = Math.max(1, c._aw || (c._u && c._u.w) || 560), sc = Math.min(1, (W - 2 * GX) / aw), w = Math.min(W - 2 * GX, Math.max(560, aw * sc)); return { sc, x: Math.round((W - w) / 2), w }; };
   const sxTop = (c) => { const hd = c.querySelector(".sk-h"); return hd ? hd.offsetTop + hd.offsetHeight + 12 : 0; };
-  const sxFitTf = (c, open) => { const nw = open && AUD !== "agents" ? NOTE_W : 0; if (open) { const col = sxCol(c, c.clientWidth - nw), hd = c.querySelector(".sk-h"); if (hd) Object.assign(hd.style, { left: col.x + "px", right: "auto", width: col.w + "px" }); if (c === sxOpenEl) $("back").style.left = col.x - 8 + "px"; }
+  const sxFitTf = (c, open) => { const nw = open ? NW(c) : 0; if (open) { const col = sxCol(c, c.clientWidth - nw), hd = c.querySelector(".sk-h"); if (hd) Object.assign(hd.style, { left: col.x + "px", right: "auto", width: col.w + "px" }); }
     const top = open ? sxTop(c) : 0, tf = kitTf(c, c.clientWidth - nw, c.clientHeight - top, open); if (tf) tf.y += top; return tf; };
   // ---- an open component, live (live.js): each kind is the real North, running in its own frame, cropped to the component and set
   // under the header on the header's left edge, at its real size (smaller only when it can't fit the page). Until every kind has
@@ -2682,7 +2697,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // more than one (Seth, Dec 14: "the components should be interactive. its for when there is more than one type")
   const LVF = '[class*="tip"], [role="menu"], [role="listbox"], [role="dialog"], [class*="-menu"], [class*="popover"], .ff-m'; /* what floats out of a component: tips, menus */
   const lvSleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const lvCol = (c) => { const nw = AUD !== "agents" ? NOTE_W : 0, W = c.clientWidth - nw, GX = parseFloat(getComputedStyle(stage).getPropertyValue("--gx")) || 48; return { W, GX, nw }; };
+  const lvCol = (c) => { const nw = NW(c), W = c.clientWidth - nw, GX = parseFloat(getComputedStyle(stage).getPropertyValue("--gx")) || 48; return { W, GX, nw }; };
   function liveStart(c) { const recs = window.NORTH_LIVE && window.NORTH_LIVE.R[c.dataset.kit]; if (!recs || !recs.length) return false;
     const L = (c._live = { items: [], sy: 0, total: 0, shown: false });
     recs.forEach((rec, i) => { const f = document.createElement("iframe"), vw = rec.phone ? 390 : 1440, vh = rec.phone ? 844 : 900; f.className = "lv-f"; f.title = (rec.t ? rec.t + ": " : "") + c.querySelector("b").textContent + ", live";
@@ -2737,7 +2752,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       it.r = el && el.isConnected ? el.getBoundingClientRect() : null;
       if (!it.r) { it.gone = it.gone || performance.now(); if (performance.now() - it.gone > 1500 && !it.again) { it.again = true; (async () => { const w = it.f.contentWindow; try { if (it.rec.hash != null) w.location.hash = it.rec.hash; } catch {} await lvSleep(500); const e = await window.NORTH_LIVE.run(w, it.rec, () => c._live === L); if (e) it.el = e; it.gone = 0; it.again = false; })(); } } else it.gone = 0; });
     const aw = Math.max(560, ...L.items.map((it) => (it.r ? it.r.width : 0))), cw = Math.min(W - 2 * GX, aw), x = Math.round((W - cw) / 2), hd = c.querySelector(".sk-h");
-    if (hd) Object.assign(hd.style, { left: x + "px", right: "auto", width: cw + "px" }); if (c === sxOpenEl) $("back").style.left = x - 8 + "px";
+    if (hd) Object.assign(hd.style, { left: x + "px", right: "auto", width: cw + "px" }); 
     const top = sxTop(c) + 8; let y = top - L.sy;
     L.items.forEach((it, i) => { if (it.dv) { Object.assign(it.dv.style, { top: y + 32 + "px", right: nw + "px" }); y += 64; } if (it.h) { Object.assign(it.h.style, { left: x + "px", top: y + "px" }); y += 32; }
       const r = it.r; if (!r) { y += it.lastH || 0; return; } const s = (it.s = Math.min(1, cw / r.width)); if (!it.pad || performance.now() - it.padAt > 400) { try { lvReach(it); } catch { it.pad = { t: 0, b: 0, r: 0 }; } }
@@ -2751,12 +2766,18 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     L.sy = sy; liveFit(c); const hd = c.querySelector(".sk-h"); if (hd) hd.classList.toggle("is-sc", sy > 0); return true; }
   function liveStop(c, fade) { const L = c._live; if (!L) return; cancelAnimationFrame(L.raf); c._live = null; const kit = c.querySelector("iframe:not(.lv-f)"); kit && kit.classList.remove("is-out");
     c.querySelectorAll(".lv-f, .lv-h, .lv-dv").forEach((e) => { if (fade) { e.classList.remove("is-on"); e.style.opacity = 0; setTimeout(() => e.remove(), 200); } else e.remove(); }); }
-  const sxRefit = (c) => { const open = c.classList.contains("is-open") && !c._closing; kitSet(c, sxFitTf(c, open)); const tf = c._tf; if (tf) c.querySelectorAll(".sk-dv:not(.lv-dv)").forEach((dv) => { dv.style.top = tf.y + dv._b.getBoundingClientRect().top * tf.sc + "px"; dv.style.right = (AUD !== "agents" ? NOTE_W : 0) + "px"; }); };
+  const sxRefit = (c) => { const open = c.classList.contains("is-open") && !c._closing; kitSet(c, sxFitTf(c, open)); const tf = c._tf; if (tf) c.querySelectorAll(".sk-dv:not(.lv-dv)").forEach((dv) => { dv.style.top = tf.y + dv._b.getBoundingClientRect().top * tf.sc + "px"; dv.style.right = NW(c) + "px"; }); };
   const sxNotes = (c) => { let n = c.querySelector(".sk-n"); if (AUD === "agents") { if (n) n.remove(); return; }
     if (!n) n = h("div", "side sk-n", c); n.innerHTML = c._n.people(); chooseWire(n); n.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
     const gb = n.querySelector(".sk-go"); if (gb) gb.onclick = () => nav(gb.dataset.go); };
   const backShow = (label) => { $("back").hidden = !label; $("backT").textContent = label || ""; stage.classList.toggle("no-back", !label); placeBack(); };
-  const sxLayout = () => { const c = sxOpenEl; if (!c || secDoc.hidden) return; const b = sxBox(); c.getAnimations().forEach((a) => a.cancel()); Object.assign(c.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(c); };
+  /* the width a wide live part lays out at when open: the page's column (as wide as the page allows, the notes aside) */
+  /* a wide part (the heatmap: ~1000px, as the product draws it) that can't have its width beside the notes takes the whole width,
+     and the notes follow under it (Dec 14: at 1288 the opened measure's side panel was squeezed to "Booked ...") */
+  const colW = (c, w) => { const GX = parseFloat(getComputedStyle(stage).getPropertyValue("--gx")) || 48, d = c.querySelector("iframe").contentDocument; c._bw = w;
+    const wide = !!(d && d.querySelector(".dsx-wide")); c._nb = wide && AUD !== "agents" && w - NOTE_W - 2 * GX < 1000; c.classList.toggle("is-nb", c._nb);
+    c._colW = Math.round(Math.min(wide ? 1066 : 1e4, w - NW(c) - 2 * GX)); if (d && d.documentElement) d.documentElement.style.setProperty("--col-w", c._colW + "px"); };
+  const sxLayout = () => { const c = sxOpenEl; if (!c || secDoc.hidden) return; const b = sxBox(); colW(c, b.w); c.getAnimations().forEach((a) => a.cancel()); Object.assign(c.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(c); };
   function sxOpen(cid) { const c = secDoc.querySelector(`.sk[data-id="${CSS.escape(cid)}"]`); if (!c || c === sxOpenEl) return; if (sxOpenEl) sxClose(true);
     if (!c.querySelector("iframe").getAttribute("src")) kitLoad(c);
     c.scrollIntoView({ block: "nearest" }); const grid = c.parentElement, r0 = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }, ph = document.createElement("div"); ph.className = "sk-ph"; ph.style.cssText = c.style.cssText; grid.insertBefore(ph, c); c._ph = ph; c._r0 = r0;
@@ -2769,7 +2790,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       agents: () => `${FROW("components/" + (kc.id || name))}<pre class="spec-out">${jsonView(spec())}</pre><h5>README.md</h5><pre class="spec-out">${esc(kc.readme || "")}</pre>` };
     leaveAll(c); showState(c, -1); c._user = null; { const d = c.querySelector("iframe").contentDocument; if (d && d.body) { d.body.classList.remove("x-gfx"); if (d.readyState === "complete") requestAnimationFrame(() => kitMeasure(c)); } } /* measured again open: closed, a part can hide what it is (the tooltip's tip), and a page measured empty was never placed */ sxOpenEl = c; c._ga = [c.style.gridColumn, c.style.gridRow]; c.style.gridColumn = c.style.gridRow = "auto"; /* placed by its own left and top on the grid, not inside its grid area */ c.classList.add("is-open"); secDoc.classList.add("is-locked");
     backShow(SECS[cur] ? SECS[cur].name : "Back"); const hd = h("div", "sk-h", c); hd.innerHTML = PH(name, esc(intro.replace(/`/g, ""))); drawSide(); /* its header, then its notes (people) or the side panel (agents) */
-    const b = sxBox(); Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
+    const b = sxBox(); colW(c, b.w); Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
     const E = "cubic-bezier(.32,.72,0,1)", D = 620, t0 = performance.now(); /* open.expand */
     c.animate([{ left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }], { duration: D, easing: E, fill: "forwards" });
     const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, sxFitTf(c, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); }; c._ut = 0; requestAnimationFrame(follow); const live = liveStart(c); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; if (!live) kitVersions(c, true); sxGuard(c); }, D - 60);
@@ -2785,7 +2806,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     c._closing = true; c._ut = 0; const tfA = c._tf; { const d = c.querySelector("iframe").contentDocument, fb = c._xo && d && d.querySelector(KBLK); if (fb) { d.body.classList.add("x-leave"); c._u = kitUnion([fb]) || c._u0 || c._u; } else c._u = c._u0 || c._u; c.querySelectorAll(".sk-dv").forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" })); } const follow = (t) => { kitSet(c, tfMix(tfA, kitTf(c, r0.w, r0.h, false), easeE((t - t0) / D))); if (t - t0 < D + 20) requestAnimationFrame(follow); }; requestAnimationFrame(follow); a.onfinish = done; }
   secDoc.addEventListener("wheel", (e) => { const c = sxOpenEl; if (!c || !c.contains(e.target) || e.target.closest(".sk-n")) return; e.preventDefault(); sxScroll(c, e.deltaY); }, { passive: false });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && sxOpenEl && !secDoc.hidden && !(e.target.closest && e.target.closest(".fd"))) { e.stopImmediatePropagation(); sxClose(); } }, true);
-  addEventListener("resize", () => { if (sxOpenEl) { const b = sxBox(); sxOpenEl.getAnimations().forEach((a) => a.cancel()); Object.assign(sxOpenEl.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(sxOpenEl); } if (!secDoc.hidden) { const g = secDoc.querySelector(".sx"); if (g && !sxOpenEl && getComputedStyle(g).gridTemplateColumns.split(" ").length !== g._C) sxPack(g); secDoc.querySelectorAll(".sk:not(.is-open)").forEach((c) => kitFit(c, c.clientWidth, c.clientHeight)); } }); /* crossing to narrow re-packs the grid for its columns */
+  addEventListener("resize", () => { if (sxOpenEl) { const b = sxBox(); colW(sxOpenEl, b.w); requestAnimationFrame(() => kitMeasure(sxOpenEl)); sxOpenEl.getAnimations().forEach((a) => a.cancel()); Object.assign(sxOpenEl.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(sxOpenEl); } if (!secDoc.hidden) { const g = secDoc.querySelector(".sx"); if (g && !sxOpenEl && getComputedStyle(g).gridTemplateColumns.split(" ").length !== g._C) sxPack(g); secDoc.querySelectorAll(".sk:not(.is-open)").forEach((c) => kitFit(c, c.clientWidth, c.clientHeight)); } }); /* crossing to narrow re-packs the grid for its columns */
   const NEWC = { grow: "New information goes into the part that already carries that kind of thing. A new component only when nothing in the system can hold it.",
     tags: { group: "Actions, Surfaces, Voice, Lists, Cards, Data, Charts or Chat", status: "In the product, Exploring (built to try something, outside the rules on purpose) or Off the rules today (it drifts; the fix is written down)",
       usedOn: "the pages it appears on", move: "the motion it makes (Open, Read, Ask, Act, Move around), every timing from motion-spec.js", states: "each named by what changes, never by where it is",

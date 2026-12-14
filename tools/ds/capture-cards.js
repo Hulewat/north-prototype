@@ -60,7 +60,6 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await go('agents');
   await add('Cards', 'RoutineCard', 'Agents', '.agt-card2', 0, [['Rest']]);
   await go('company-health');
-  await add('Data', 'Heatmap', 'Company Health', '.hm', 0, [['Rest'], ['A square open', () => hoverIn('.hm-cell', 7, 0.3, 0.3)]]);
   await scrollTo('.talk');
   await add('Cards', 'NeedsYou', 'Company Health', '.talk', 0, [['Rest'], ['Hover', () => hoverIn('.talk-item', 0, 0.4, 0.5)]]);
   await go('dept-sales');

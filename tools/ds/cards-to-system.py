@@ -12,7 +12,6 @@ DOC={
  'WorkList':('Lists','Work, as a list','Work as rows: what it is, who has it, where it is, and its one move. What needs you leads; what is in motion stays quiet (who is on it, a line of where it is, a tick meter), and done clears.'),
  'Deck':('Cards','A deck','The deck everyone works from: its cover at a glance and when it last changed; it opens to the deck.'),
  'RoutineCard':('Cards','A routine','A routine North runs for you, or offers when you have asked for the same thing a few times: what it does, when, and what it is on now. Only you see an offer until you approve it.'),
- 'Heatmap':('Data','Every team at a glance','Company Health: a square for each measure a team owns, colored by where it stands against its pace. Point at one and it grows open in its place, over its neighbours: how far along, the pace mark, and a foot that opens the measure.'),
  'NeedsYou':('Cards','What needs you, one card','Leadership\'s list of what needs them: each row opens in place inside the card (never a drawer), the main call on the left and everything else on the right.'),
  'YourWork':('Cards','What is yours and what an agent can take','Sam\'s Home: what only he can do, then what Riley, Orin or North can take, each with its one move. Hand them over takes all of the second group.'),
  'InProgress':('Cards','Things in motion, quiet','What is happening that does not need you: who is on it, one line of where it is, a tick meter. Done items say so and clear.'),
@@ -68,7 +67,7 @@ for it in d['items']:
   m['vs'].append(1)
   m['states']+=it['states']
 written=[]
-FIRST={'Answer':'Answered','NeedsYou':'Rest','WorkList':'Rest','ChatBar':'Typing','Checkbox':'Rest','Heatmap':'Rest'}
+FIRST={'Answer':'Answered','NeedsYou':'Rest','WorkList':'Rest','ChatBar':'Typing','Checkbox':'Rest'}
 for n0,m in merged.items():
   f=FIRST.get(n0)
   if f: m['states'].sort(key=lambda st: 0 if st['label']==f else 1)

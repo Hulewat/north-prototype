@@ -1046,7 +1046,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .hx-dim { position: absolute; inset: -6px; z-index: 7; pointer-events: none; background: rgba(250,250,251,.78); -webkit-backdrop-filter: blur(var(--hx-blur, 2px)); backdrop-filter: blur(var(--hx-blur, 2px)); }
 .hx .mo-lab { white-space: nowrap; }
 /* rest-of-lane rows: name, value and % each in their own column so the numbers line up */
-.hx .mo-mv { display: grid; grid-template-columns: minmax(0, 1fr) 62px; column-gap: 10px; }
+.hx .mo-mv { display: grid; grid-template-columns: minmax(0, 1fr) 62px 64px; column-gap: 10px; } /* name | value | where it stands (Dec 14: since Dec 10 the three wrapped onto three lines, "Booked ...") */
 .hx .mo-mv.is-go { grid-template-columns: minmax(0, 1fr) 62px 16px; }
 .hx .mo-mv em { text-align: right; white-space: nowrap; }
 .hx .mo-mv b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }

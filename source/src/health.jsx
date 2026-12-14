@@ -461,7 +461,7 @@ function Opened({ t, r, ci, M, onLeave, onPick }) { // r = lane (row), ci = metr
   );
 }
 
-function Heatmap({ M, P, open, setOpen, go, link, setLink = () => {} }) {
+export function Heatmap({ M, P, open, setOpen, go, link, setLink = () => {} }) {
   const [hov, setHov] = useState(null);
   const ref = useRef(null);
   const [W, setW] = useState(1119);
@@ -691,7 +691,7 @@ function HeatOpen({ r, c, W, M, onClose, go }) {
                 <motion.h5 variants={item} transition={toMotion(M.open.content)}>Rest of the {m.lane} lane</motion.h5>
                 {m.tiles.filter((_, i) => i !== m.c).map(([tn, tv, tp, ts]) => { const st = status(tp); return (
                   <motion.div className="mo-mv" key={tn} variants={item} transition={toMotion(M.open.content)}>
-                    <i style={{ background: SC[st] }} /><b>{tn}</b><span /><em style={{ color: st === "on" ? C.navy : TXT[st] }}>{tv}</em><small className="hx-pct" style={{ color: TXT[st] }}>{st === "on" ? ts : ts}</small>
+                    <b>{tn}</b><em style={{ color: st === "on" ? C.navy : TXT[st] }}>{tv}</em><small className="hx-pct" style={{ color: TXT[st] }}>{ts}</small>
                   </motion.div>); })}
               </div>
               <div className="mo-fill" />

@@ -26,7 +26,6 @@ window.NORTH_LIVE = (() => {
     Calendar: [{ t: "On the desk", hash: "your-day", sel: ".mg-grid" }, { t: "On the phone", hash: "your-day", phone: true, sel: ".mday-calsec" }],
     MetricTile: [{ t: "On the desk", hash: "dashboard", sel: ".top.is-lead:not(.is-goals) > .mtile" }, { t: "On the phone", hash: "dashboard", phone: true, sel: ".mhm-keys" }],
     GoalTiles: [{ hash: "dashboard", sel: ".top.is-goals", scroll: true }],
-    Heatmap: [{ hash: "company-health", sel: ".hm" }],
     // Work's in-progress strip repeats the list's first row, so it isn't its own kind
     WorkList: [{ t: "Work", hash: "work", sel: ".wk-list" }, { t: "Home: needs you", hash: "", steps: SAM, sel: ".fd-nc" }, { t: "Home: in progress", hash: "", steps: SAM, sel: ".fd-mv", scroll: true }],
     MonthSoFar: [{ hash: "", steps: SAM, sel: ".fd-score", scroll: true }],

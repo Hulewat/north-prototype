@@ -8,7 +8,9 @@ import { MotionCtx, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines,
 import { MCTX } from "./mmotion.js";
 import { GeoCtx, geo, MonthlyBars, Bars, MonthlyLine, PaceLine, Segments, ByKind } from "./open-charts.jsx";
 import { ChatVisual, TickRows, TopicsRail } from "./chat.jsx";
-import { ScoreRing } from "./health.jsx";
+import { ScoreRing, Heatmap } from "./health.jsx";
+import { defaultMotion } from "./motion-default.js";
+import { ActionsCtx } from "./actions.jsx";
 import { installHover } from "./hover.js";
 import { Field } from "./forms.jsx";
 
@@ -34,6 +36,17 @@ function Viz({ V, d }) { const p = usePlay(); return <div className="cc-viz"><V 
 function F({ room = 0, ...props }) { const [v, setV] = useState(props.value || ""); return <div className="dsx-ff" style={room ? { paddingBottom: room } : undefined}><Field {...props} value={v} onChange={(e) => setV(e.target.value)} /></div>; } // room: where an open menu lands, so it doesn't cover the next figure
 const OWNERS = [{ v: "sam", label: "Sam", em: "Sales · New Business" }, { v: "heather", label: "Heather", em: "VP Sales" }, { v: "jordan", label: "Jordan", em: "Customer Value" }, { v: "dustin", label: "Dustin", em: "Product & Eng" }];
 const COUNTRY_OPTS = [["United States", "1"], ["Canada", "1"], ["United Kingdom", "44"], ["Australia", "61"], ["Ireland", "353"], ["Germany", "49"], ["France", "33"], ["Spain", "34"], ["Netherlands", "31"], ["Mexico", "52"], ["Brazil", "55"], ["India", "91"], ["Japan", "81"], ["Singapore", "65"], ["United Arab Emirates", "971"]].map(([n, c]) => ({ v: n, label: n, em: "+" + c }));
+// the product's own parts, drawn on their own: the same component and motion as the page they live on, so you can use them here
+// (hover, click, open, Esc) and nothing can navigate away. Wide ones take the open page's column (--col-w, set by the system page)
+const M0 = defaultMotion();
+function useSeconds(until = 4) { const [t, setT] = useState(0);
+  useEffect(() => { let raf, t0; const f = (now) => { t0 ??= now; const s = (now - t0) / 1000; setT(s); if (s < until) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []); return t; }
+// the page's actions (pin, add to the sync), working here in place: they toggle, nothing leaves the component
+function Acts({ children }) { const [sync, setSync] = useState(() => new Set()), [pins, setPins] = useState(() => new Set()), [home, setHome] = useState(() => new Set());
+  const tg = (set) => (id) => set((x) => { const n = new Set(x); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  return <ActionsCtx.Provider value={{ sync, pins, toggleSync: tg(setSync), syncAll: (ids) => setSync(new Set(ids || [])), togglePin: tg(setPins), ask() {}, M: M0, homeIds: [...home], onHome: (id) => home.has(id), toggleHome: tg(setHome), moveHome() {} }}>{children}</ActionsCtx.Provider>; }
+function HeatmapDemo() { const t = useSeconds(5), [open, setOpen] = useState(null), [link, setLink] = useState(null);
+  return <Acts><div className="dsx-wide"><Heatmap M={M0} P={{ cells: t }} open={open} setOpen={setOpen} go={() => {}} link={link} setLink={setLink} /></div></Acts>; }
 // stand-in data: plain names and round numbers, nothing from a real page
 const MO = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
 const WK = ["W1", "W2", "W3", "W4", "W5", "W6", "W7", "W8", "W9", "W10", "W11", "W12"];
@@ -86,6 +99,7 @@ export const TYPES = {
   // one live field per kind: its states (clicked in, typing, a slip fixed, a menu open) are what happens when you use it, not
   // pictures stacked under it (Seth, Dec 14: "the components should be interactive"). A page titles its figures only when it
   // holds more than one kind (Amount: money and percent; Select: a short list and a long one)
+  Heatmap: [["Heatmap", () => <HeatmapDemo />]],
   Field: [["A field", () => <F label="Add something to look at" />]],
   EmailField: [["An email", () => <F kind="email" label="Email" domain="fello.ai" />]],
   PhoneField: [["A phone number", () => <F kind="phone" label="Phone" />]],
@@ -107,7 +121,7 @@ function Preview({ type }) {
   ))}{more > 0 && <button type="button" className="dsx-more" onClick={() => setOpen((o) => !o)}>{open ? "Show less" : `Show ${more} more`}</button>}</div></MotionCtx.Provider>;
 }
 
-const CSS = `.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
+const CSS = `.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
 function boot() { if (ready) return; ready = true; document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 // single components, as the product draws them, for the system page to show and drive on their own (no page around them)
