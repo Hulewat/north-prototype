@@ -26,6 +26,21 @@ function RoutineCard({ r, st, onOpen }) {
       <span className="agt-cb"><em>{st}{r.last ? ` · ${r.last}` : ""}</em><Arrow /></span>
     </button>);
 }
+// a lead's routines, as tiles: what each does, when, and where it stands. One about something opens its sheet over the page; one
+// North offered in a chat opens that chat (the design system draws this too)
+export function RoutineTiles({ k, name }) {
+  const all = useRoutines(), rts = all.filter((r) => r.stage !== "no" && (r.lead || r.agent) === k);
+  const [open, setOpen] = useState(null);
+  const openRt = (e, r) => { const b = e.currentTarget.getBoundingClientRect();
+    if (r.about) { setOpen({ id: r.id, from: { left: b.left, top: b.top, width: b.width, height: b.height } }); return; }
+    if (r.piece) dispatchEvent(new CustomEvent("north:open-thread", { detail: { id: r.chat || (r.id === "mondaysync" ? "t-sync" : "t-web") } })); };
+  const stOf = (r) => (r.stage === "on" ? "On" : r.stage === "off" ? "Off" : "Needs your OK");
+  return <>
+    {rts.length ? <div className="agt-tiles">{rts.map((r) => <RoutineCard key={r.id} r={r} st={stOf(r)} onOpen={(e) => openRt(e, r)} />)}</div>
+      : <p className="agt-none">None yet. North offers one when you ask {name} for the same thing twice.</p>}
+      {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <RoutineSheet key={open.id} id={open.id} from={open.from} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}
+  </>;
+}
 // a job opens in its own card, in the order you'd want it: the chart of what it's working on, its steps (done, the one it's on,
 // what's next), then the conversation about it with whoever's doing it. A question gets an answer; anything else is a note that
 // goes into the job (naSteer) and they say what they'll change. The talk stays with the job if you close it
@@ -278,12 +293,6 @@ export function AgentsTeams({ M, scrollRef }) {
   const [view, setView] = useState("teams");
 
   // routines: this lead's, live
-  const all = useRoutines(), rts = all.filter((r) => r.stage !== "no" && (r.lead || r.agent) === k);
-  const [open, setOpen] = useState(null);
-  const openRt = (e, r) => { const b = e.currentTarget.getBoundingClientRect();
-    if (r.about) { setOpen({ id: r.id, from: { left: b.left, top: b.top, width: b.width, height: b.height } }); return; }
-    if (r.piece) dispatchEvent(new CustomEvent("north:open-thread", { detail: { id: r.chat || (r.id === "mondaysync" ? "t-sync" : "t-web") } })); };
-  const stOf = (r) => (r.stage === "on" ? "On" : r.stage === "off" ? "Off" : "Needs your OK");
 
   // what they're running, live from the agents' own work
   useTicker(1500);
@@ -330,12 +339,10 @@ export function AgentsTeams({ M, scrollRef }) {
         </div>
         <AnimatePresence mode="wait" initial={false}><motion.aside key={k} className="agt-r" {...fade(swap)}>
           <section className="agt-sec"><div className="agt-sh"><h6 className="agt-lb">Their Routines</h6><button type="button" className="agt-add" onClick={addRoutine}><Plus />Add a routine</button></div>
-            {rts.length ? <div className="agt-tiles">{rts.map((r) => <RoutineCard key={r.id} r={r} st={stOf(r)} onOpen={(e) => openRt(e, r)} />)}</div>
-              : <p className="agt-none">None yet. North offers one when you ask {team.n} for the same thing twice.</p>}</section>
+            <RoutineTiles k={k} name={team.n} /></section>
           {/* tasks live on Work now: a lead's page is who they are and what they do on their own (their routines) */}
         </motion.aside></AnimatePresence>
       </div></motion.div>}</AnimatePresence>
-      {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <RoutineSheet key={open.id} id={open.id} from={open.from} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}
     </div>
   );
 }

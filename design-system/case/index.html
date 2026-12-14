@@ -2564,7 +2564,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   };
   /* a part drawn live by its own component (ds.jsx) shows that on its card, not a drawing of it (Seth, Dec 14: "it doesn't even
      animate like the actual heatmap"); each drawing retires as its part goes live */
-  for (const k of ["Heatmap"]) delete GLYPH[k];
+  for (const k of ["Heatmap", "Deck", "FileTiles", "GoalTiles", "RoutineCard"]) delete GLYPH[k];
   let patRAF = 0, patPtr = null, patRings = [];
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function patStart(name) { cancelAnimationFrame(patRAF); const kind = PAT[name] || "press", t0 = performance.now(); patRings = [];
@@ -2774,7 +2774,11 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const phFit = (c) => { const d = c.querySelector("iframe").contentDocument, ph = d && d.querySelector(".dsx-phone-fit"), tf = c._tf; if (!ph || !tf) return;
     const s0 = parseFloat(d.documentElement.style.getPropertyValue("--ph-s")) || 1, top = tf.y + (c._sy || 0) + ph.getBoundingClientRect().top * tf.sc, s = Math.max(0.4, Math.min(1, (c.clientHeight - top - 32) / (876 * tf.sc)));
     if (Math.abs(s - s0) > 0.004) d.documentElement.style.setProperty("--ph-s", s.toFixed(3)); };
-  const sxRefit = (c) => { const open = c.classList.contains("is-open") && !c._closing; kitSet(c, sxFitTf(c, open)); if (open) phFit(c); const tf = c._tf; if (tf) c.querySelectorAll(".sk-dv:not(.lv-dv)").forEach((dv) => { dv.style.top = tf.y + dv._b.getBoundingClientRect().top * tf.sc + "px"; dv.style.right = NW(c) + "px"; }); };
+  /* a part whose page opens over it (a file, a deck) is told how much of it the page can show: its stage grows to that while open */
+  const viewFit = (c) => { const d = c.querySelector("iframe").contentDocument, st = d && d.querySelector(".dsx-main"), tf = c._tf; if (!st || !tf) return;
+    const v = Math.round((c.clientHeight - (tf.y + (c._sy || 0) + st.getBoundingClientRect().top * tf.sc) - 24) / tf.sc);
+    if (Math.abs(v - (parseFloat(d.documentElement.style.getPropertyValue("--view-h")) || 0)) > 2) d.documentElement.style.setProperty("--view-h", v + "px"); };
+  const sxRefit = (c) => { const open = c.classList.contains("is-open") && !c._closing; kitSet(c, sxFitTf(c, open)); if (open) { phFit(c); viewFit(c); } const tf = c._tf; if (tf) c.querySelectorAll(".sk-dv:not(.lv-dv)").forEach((dv) => { dv.style.top = tf.y + dv._b.getBoundingClientRect().top * tf.sc + "px"; dv.style.right = NW(c) + "px"; }); };
   const sxNotes = (c) => { let n = c.querySelector(".sk-n"); if (AUD === "agents") { if (n) n.remove(); return; }
     if (!n) n = h("div", "side sk-n", c); n.innerHTML = c._n.people(); chooseWire(n); n.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
     const gb = n.querySelector(".sk-go"); if (gb) gb.onclick = () => nav(gb.dataset.go); };
@@ -2801,7 +2805,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const b = sxBox(); colW(c, b.w); Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
     const E = "cubic-bezier(.32,.72,0,1)", D = 620, t0 = performance.now(); /* open.expand */
     c.animate([{ left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }], { duration: D, easing: E, fill: "forwards" });
-    const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, sxFitTf(c, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); }; c._ut = 0; requestAnimationFrame(follow); const live = liveStart(c); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; if (!live) kitVersions(c, true); sxGuard(c); }, D - 60);
+    const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, sxFitTf(c, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); else if (sxOpenEl === c) { phFit(c); viewFit(c); } } /* fitted again once the box has its final size */; c._ut = 0; requestAnimationFrame(follow); const live = liveStart(c); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; if (!live) kitVersions(c, true); sxGuard(c); }, D - 60);
     [hd, c.querySelector(".sk-n")].filter(Boolean).forEach((e, i) => e.animate([{ opacity: 0, transform: i ? "translateX(12px)" : "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 260 + i * 60, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" })); }
   function sxClose(now) { const c = sxOpenEl; if (!c) return; sxOpenEl = null; liveStop(c, !now); $("back").style.left = ""; const r0 = c._r0, b = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight };
     backShow(trail.length ? NAME[trail[trail.length - 1]] || "Back" : ""); drawSide();

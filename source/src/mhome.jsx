@@ -238,6 +238,8 @@ function Goal({ g, onOpen, i }) {
 const SEL = { metric: [".mhm-key-s > span", ".mhm-key-s b"], goal: [".mhm-goal-l", ".mhm-goal-s > b"], board: [null, null] };
 export const openFrom = (kind, x, el) => ({ kind, x, from: measure(el, ...SEL[kind]) });
 // the four key numbers, as a grid of small tiles: name, number, and the one line against target (the design system draws this too)
+// the quarter's goals, as tiles (the design system draws this too)
+export function MGoals({ onOpen }) { return <div className="mhm-goals">{GOAL_IDS.map((id, i) => <Goal key={id} g={GOAL_TILES[id]} onOpen={onOpen} i={i} />)}</div>; }
 export function MKeys({ onOpen }) {
   return (
     <div className="mhm-keys">{KEYS.map((k, i) => (
@@ -269,7 +271,7 @@ export function MHome({ onAsk, onDecision, onMenu, onBack, onNorth }) {
         </section>
         <section className="mhm-sec">
           <header className="mhm-h"><h3>Your Q4 goals</h3><p>Day 28 of 92 · {onPace} of {GOAL_IDS.length} on pace</p></header>
-          <div className="mhm-goals">{GOAL_IDS.map((id, i) => <Goal key={id} g={GOAL_TILES[id]} onOpen={openTile} i={i} />)}</div>
+          <MGoals onOpen={openTile} />
         </section>
         <section className="mhm-sec">
           <header className="mhm-h"><h3>Your board</h3></header>

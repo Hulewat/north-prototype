@@ -43,7 +43,6 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await go('');
   // routines: the offer North makes in a conversation (Beyonce's Monday sync)
   await hash('dashboard'); const rb = p.locator('.demo-routine'); if (await rb.count()) { await rb.first().evaluate((e) => e.click()); await p.waitForTimeout(3500);
-    await add('Cards', 'RoutineCard', 'Chat · a routine North offers', '.ch-msg:has(.rt)', await last('.ch-msg:has(.rt)'), [['Offered'], ['Hover', () => hoverIn('.rt', 0, 0.4, 0.3)]]); }
   else console.log('  no routine demo');
   // a job landing: the toast
   await go(''); await hash('dashboard'); const jb = p.locator('.demo-land').first(); if (await jb.count()) { await jb.evaluate((e) => e.click()); await p.waitForTimeout(700);

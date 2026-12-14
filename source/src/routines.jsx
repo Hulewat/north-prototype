@@ -161,7 +161,7 @@ function DocRoutine({ id, r }) {
   const [editing, setEditing] = useState(false), [when, setWhen] = useState(r.when);
   const lc = (x) => x.charAt(0).toLowerCase() + x.slice(1);
   const piece = (f) => { if (talk.piece(r.piece)) talk.updPiece(r.piece, f); };
-  const approve = () => { routineSet(id, { stage: "on", last: `On · ${r.when}` }); piece({ zone: "landed", act: null, stTxt: "On", line: `On. Orin drafts it ${r.when}, and it waits in your work to share.` }); };
+  const approve = () => { routineSet(id, { stage: "on", last: `First draft ${r.when.replace(/^every /, "")}` }); /* its tile already says On: this says what comes next (it said "On · On · …") */ piece({ zone: "landed", act: null, stTxt: "On", line: `On. Orin drafts it ${r.when}, and it waits in your work to share.` }); };
   const decline = () => { routineSet(id, { stage: "no" }); piece({ zone: "landed", act: null, stTxt: "Declined", line: "You said not this. North won’t offer it again." }); };
   if (r.stage === "no") return <div className="rt is-quiet"><div className="rt-s"><p className="rt-d">Okay. North won’t suggest this one again.</p></div></div>;
   if (r.stage === "off") return <div className="rt is-quiet"><div className="rt-s"><p className="rt-d">Turned off. Orin won’t draft the sync doc on its own; ask for it any time.</p></div></div>;

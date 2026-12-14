@@ -1039,9 +1039,10 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
         <motion.div className="mt-foot" initial={false} animate={open ? { height: 40, paddingLeft: 28, paddingRight: 28, fontSize: 14, opacity: 1 } : bare ? { height: 0, paddingLeft: 15.3, paddingRight: 15.3, fontSize: 13, opacity: 0 } : { height: 33.5, paddingLeft: 15.3, paddingRight: 15.3, fontSize: 13, opacity: 1 }} transition={T}>
           {/* opening, the hover line goes at once: popped out of the foot, it stayed where the foot was, over the growing chart */}
           <AnimatePresence mode="popLayout" initial={false} custom={open}>
-            <motion.span key={note && !open ? "n" : hov && !open ? "h" : "c"} style={{ color: (note || hov) && !open ? C.navy : undefined }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
+            {/* a tile with nothing more to say on hover (a goal: its foot is already its call) keeps its line; it never goes blank */}
+            <motion.span key={note && !open ? "n" : hov && !open && m.hover ? "h" : "c"} style={{ color: (note || (hov && m.hover)) && !open ? C.navy : undefined }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}
               variants={{ out: (o) => (o ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -6 }) }} exit="out" transition={toMotion(M.hover.spring)}>
-              {note && !open ? note : hov && !open ? m.hover : m.foot}
+              {note && !open ? note : hov && !open && m.hover ? m.hover : m.foot}
             </motion.span>
           </AnimatePresence>
           <b style={{ color: open ? m.pctColor || m.text : C.navy, transition: "color .3s" }}>{open && m.openPct ? m.openPct : m.pct}</b>
@@ -2094,4 +2095,4 @@ function Root() {
 /* the app starts in main.jsx, so the design system can draw this file's parts (the metric tile) on their own */
 
 // North Mobile's Home reads the same key metrics and board as desktop Home (used at render time, after this module has run)
-export { METRICS, DOC_BOARD, LensChart, LensKey, Root, MetricTile, PREVIEW, Seg, LEAD_OPEN_H };
+export { METRICS, DOC_BOARD, LensChart, LensKey, Root, MetricTile, PREVIEW, Seg, LEAD_OPEN_H, KeyMetrics };

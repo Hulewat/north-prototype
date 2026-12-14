@@ -10,8 +10,16 @@ import { MCTX } from "./mmotion.js";
 import { GeoCtx, geo, MonthlyBars, Bars, MonthlyLine, PaceLine, Segments, ByKind } from "./open-charts.jsx";
 import { ChatVisual, TickRows, TopicsRail } from "./chat.jsx";
 import { ScoreRing, Heatmap, Mini } from "./health.jsx";
-import { MetricTile, METRICS, PREVIEW, Seg, LEAD_OPEN_H } from "./App.jsx";
-import { MKeys, Detail, openFrom } from "./mhome.jsx";
+import { MetricTile, METRICS, PREVIEW, Seg, LEAD_OPEN_H, KeyMetrics } from "./App.jsx";
+import { MKeys, MGoals, Detail, openFrom } from "./mhome.jsx";
+import { GOAL_IDS, goalOpenH } from "./goals.jsx";
+import { DeckCover } from "./teams.jsx";
+import { FileTile, fileWho } from "./dept.jsx";
+import { FILES, FileHost, showFile } from "./files.jsx";
+import { RoutineCard, ROUTINES, proposeMondaySync } from "./routines.jsx";
+import { RoutineTiles } from "./agents-team.jsx";
+import { AGENTS } from "./agents.jsx";
+import { PEOPLE } from "./team-talk.js";
 import { defaultMotion } from "./motion-default.js";
 import { ActionsCtx } from "./actions.jsx";
 import { installHover } from "./hover.js";
@@ -61,16 +69,49 @@ function MetricTileDesk() {
     </motion.div>);
 }
 // on the phone: the whole phone, drawn to fit the page's height as the phone stage does (--ph-s, set by the page that shows it);
-// the four key numbers on the phone's own screen (mhome.jsx MKeys, in the product's phone frame, mobile.jsx PhoneStage);
-// a tap opens the number's page out of its tile (mhome.jsx Detail), Back folds it home
-function MetricTilePhone() {
-  const [det, setDet] = useState(null);
+// on its screen the phone's own part (mhome.jsx MKeys, MGoals), in the product's phone frame (mobile.jsx PhoneStage); a tap opens
+// the thing's page out of its tile (mhome.jsx Detail), Back folds it home
+function PhoneScreen({ render }) {
+  const [det, setDet] = useState(null), open = (kind, x, el) => x && setDet(openFrom(kind, x, el));
   return (
     <div className="dsx-phone-fit"><div className="mx-phone dsx-phone"><div className="mx is-framed"><div className="mx-back"><div className="mx-view"><div className="mhm">
-      <div className="mhm-s"><section className="mhm-sec"><MKeys onOpen={(kind, x, el) => x && setDet(openFrom(kind, x, el))} /></section></div>
+      <div className="mhm-s"><section className="mhm-sec">{render(open)}</section></div>
       <AnimatePresence>{det && <Detail key="det" d={det} onClose={() => setDet(null)} onAsk={() => setDet(null)} onDecision={() => {}} />}</AnimatePresence>
     </div></div></div></div></div></div>);
 }
+const MetricTilePhone = () => <PhoneScreen render={(open) => <MKeys onOpen={open} />} />;
+// the quarter's goals, as the dashboard draws them: KeyMetrics' own grid, its tiles opening in place over it (App.jsx)
+function GoalTilesDesk() {
+  const ref = useRef(null), [W, setW] = useState(1000), [open, setOpen] = useState(null), t = useSeconds(2), p = Math.min(1, t / 1.1);
+  useLayoutEffect(() => { const el = ref.current, f = () => setW(el.clientWidth); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
+  const intro = { railIn: { current: { p: 1 } }, railDraw: { current: { p } }, chartIn: { current: { opacity: 1 } } };
+  return (
+    <motion.div ref={ref} className="top is-lead is-goals dsx-mt" initial={false} animate={{ height: open ? goalOpenH(open, W) : "auto" }} transition={toMotion(open ? M0.open.expand : M0.open.collapse)}>
+      <KeyMetrics M={M0} who="seth" intro={intro} regionRef={ref} tiles={GOAL_IDS} label="Q4 goals" openH={goalOpenH} onGo={() => {}} openId={open} onOpen={(id) => setOpen((o) => (o === id ? null : id))} onClose={() => setOpen(null)} />
+    </motion.div>);
+}
+// a file opens as a page over the panel it was opened from (files.jsx FileModal takes the .main panel): here that panel is the
+// part's own stage, grown while a page is open to the height the page can show (--view-h, set by the page that shows it)
+const NAMES = (k) => (AGENTS[k] && AGENTS[k].n) || (PEOPLE[k] && PEOPLE[k].n) || (k === "sam" ? "Sam" : k);
+function FileStage({ children }) {
+  const ref = useRef(null);
+  useEffect(() => { const el = ref.current, d = el.ownerDocument;
+    const grow = () => { const vh = parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--view-h")) || 640; el.style.minHeight = Math.max(440, vh) + "px"; };
+    let t; const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { if (!d.querySelector(".fm")) el.style.minHeight = ""; }, 60); });
+    addEventListener("north:file", grow, { capture: true }); mo.observe(d.body, { childList: true });
+    return () => { removeEventListener("north:file", grow, { capture: true }); mo.disconnect(); clearTimeout(t); }; }, []);
+  return <div ref={ref} className="main dsx-main dsx-wide">{children}<FileHost names={NAMES} /></div>;
+}
+// the deck's cover, as a team page draws it (teams.jsx DeckCover); it opens to the deck
+const DeckDemo = () => <Acts><FileStage><div className="dsx-deck"><DeckCover onOpen={(e) => showFile("salesdeck", e.currentTarget, { page: true })} /></div></FileStage></Acts>;
+// a team's files as tiles (dept.jsx FileTile), each opening as its page
+const SALES_FILES = FILES.filter((f) => f.dept === "Sales" && !f.hidden && f.k !== "salesdeck").slice(0, 4).map((f) => ({ ...f, n: f.slides ? f.slides.length : null }));
+const FileTilesDemo = () => <Acts><FileStage><div className="fl-grid dh-files">{SALES_FILES.map((f) => <FileTile key={f.k} f={f} page who={fileWho(f)} />)}</div></FileStage></Acts>;
+// a routine: offered in the chat (routines.jsx RoutineCard: Approve, Edit it, or not this), and on its lead's Agents page as a
+// tile that says where it stands (agents-team.jsx RoutineTiles). The two are one routine: approve it here and the tile says On
+function RoutineOffer() { useState(() => ROUTINES.mondaysync || proposeMondaySync()); /* North offers it, as the Monday sync does (routines.jsx) */
+  return <Acts><FileStage><div className="ch dsx-rt"><RoutineCard id="mondaysync" /></div></FileStage></Acts>; }
+const RoutineLead = () => <Acts><div className="agt dsx-agt"><RoutineTiles k="orin" name="Orin" /></div></Acts>;
 // a part with a phone twin: Desktop | Phone, the product's own switch (App.jsx Seg, as the open tile's lenses use it)
 function Views({ id, desk, phone }) {
   const [v, setV] = useState("desk");
@@ -136,6 +177,10 @@ export const TYPES = {
   // holds more than one kind (Amount: money and percent; Select: a short list and a long one)
   Heatmap: [["Heatmap", () => <HeatmapDemo />]],
   MetricTile: [["Metric tile", () => <Views id="mt-view" desk={<MetricTileDesk />} phone={<MetricTilePhone />} />]],
+  GoalTiles: [["Goal tiles", () => <Views id="gt-view" desk={<GoalTilesDesk />} phone={<PhoneScreen render={(open) => <MGoals onOpen={open} />} />} />]],
+  Deck: [["Deck", () => <DeckDemo />]],
+  FileTiles: [["File tiles", () => <FileTilesDemo />]],
+  RoutineCard: [["Offered in the chat", () => <RoutineOffer />], ["On its lead's Agents page", () => <RoutineLead />]],
   Field: [["A field", () => <F label="Add something to look at" />]],
   EmailField: [["An email", () => <F kind="email" label="Email" domain="fello.ai" />]],
   PhoneField: [["A phone number", () => <F kind="phone" label="Phone" />]],
@@ -157,7 +202,7 @@ function Preview({ type }) {
   ))}{more > 0 && <button type="button" className="dsx-more" onClick={() => setOpen((o) => !o)}>{open ? "Show less" : `Show ${more} more`}</button>}</div></MotionCtx.Provider>;
 }
 
-const CSS = `.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
+const CSS = `.dsx-main.main{display:block;border:0;border-radius:0;overflow:visible;background:none;width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-main){width:auto}.dsx-deck{width:calc((100% - 40px) * 1.15 / 2.15)}.dsx-rt{width:600px}.dsx-agt{width:341px}.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
 function boot() { if (ready) return; ready = true; document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 // single components, as the product draws them, for the system page to show and drive on their own (no page around them)

@@ -222,6 +222,8 @@ const ST_ORDER = { need: 0, run: 1, wait: 2, queue: 3, done: 4 };
 const ST_TXT = { need: "Needs a decision", run: "Working", wait: "Waiting", queue: "Up next", done: "Done" };
 function useTick(ms) { const [, s] = useState(0); useEffect(() => { const t = setInterval(() => s((x) => x + 1), ms); return () => clearInterval(t); }, [ms]); }
 const Face = ({ k, size }) => (AGENTS[k] ? <AgentMark id={k} size={size} /> : PHOTOS[k] ? <span className="dh-ph" style={{ width: size, height: size, backgroundImage: `url(${PHOTOS[k]})` }} /> : null);
+// who made a file and when, as its tile says it
+export const fileWho = (f) => `${AGENTS[f.by]?.n || nmOf(f.by)}${f.when ? ` · ${f.when}` : ""}`;
 const nmOf = (k) => (k === "sam" ? (getWho() === "sam" ? "You" : "Sam") : PEOPLE[k] ? PEOPLE[k].n : AGENTS[k] ? AGENTS[k].n : k);
 
 const jobsOf = (D, rows) => (NA()?.jobs() || []).filter((j) => (rows.includes(j.lane) || (D.match && D.match.test(`${j.t} ${j.wait || ""}`))) && j.st !== "gone" && !j.arch);
@@ -309,7 +311,7 @@ function DeptHome({ dept, D, rows, M, E, P, onLane }) {
       <section className="dh-s">
         <h2 className="dh-sec">Files{files.length ? <em>{files.length}</em> : null}</h2>
         {/* the files themselves, as Work shows them: each one's own picture, opening as a page */}
-        {files.length ? <div className="fl-grid dh-files">{files.map((f) => <FileTile key={f.k} f={f} page who={`${AGENTS[f.by]?.n || nmOf(f.by)}${f.when ? ` · ${f.when}` : ""}`} />)}</div>
+        {files.length ? <div className="fl-grid dh-files">{files.map((f) => <FileTile key={f.k} f={f} page who={fileWho(f)} />)}</div>
           : <p className="dh-empty">No files yet. Decks and reports made for {dept} land here.</p>}
       </section>
       {convs.length > 0 && <section className="dh-s">
@@ -420,11 +422,11 @@ function TeamFiles({ dept }) {
   return (
     <section className="dh-s">
       <h2 className="dh-sec">Files · {files.length}</h2>
-      <div className="fl-grid dh-files">{files.map((f) => <FileTile key={f.k} f={f} page who={`${AGENTS[f.by]?.n || nmOf(f.by)}${f.when ? ` · ${f.when}` : ""}`} />)}</div>
+      <div className="fl-grid dh-files">{files.map((f) => <FileTile key={f.k} f={f} page who={fileWho(f)} />)}</div>
     </section>
   );
 }
-function FileTile({ f, ask, who, page }) {
+export function FileTile({ f, ask, who, page }) {
   return (
     <button type="button" className="fl-tile" aria-label={f.t} onClick={(e) => showFile(f.k, e.currentTarget.querySelector(".fl-thumb"), { page })}>
       <span className="fl-thumb"><Preview k={f.k} />

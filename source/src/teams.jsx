@@ -52,6 +52,15 @@ const SELLERS = [
   { k: "caleb", seen: null, means: "His first calls quote monthly billing, which v14 drops" },
   { k: "orin", seen: "Updating", means: "The Crescent demo was built from v12. Bringing it to v14", run: true },
 ];
+// the deck's cover, as a team page shows it: its first slide, which version, who changed it and when; it opens to the deck
+// (the design system draws this too)
+export function DeckCover({ onOpen }) {
+  return (
+    <motion.button type="button" className="tm-deck-cv" onClick={onOpen} aria-label="Open the Fello demo deck" {...IN(0)}>
+      <span className="tm-deck-pic"><Preview k="salesdeck" /></span>
+      <span className="tm-deck-cap"><b>Fello demo deck · v14</b><span>Heather, Tuesday</span></span>
+    </motion.button>);
+}
 function SalesDeck() {
   const [told, setTold] = useState(false), [draft, setDraft] = useState(null);
   const msg = "The demo deck is on v14. Two changes: slide 4, teams over 40 agents get an annual term, 20% off with Heather’s OK; slide 5, Brightwater is the customer story now. Please sell from v14 from today.";
@@ -60,10 +69,7 @@ function SalesDeck() {
     <section className="dh-s tm-deck">
       <h2 className="dh-sec">The deck</h2>
       <div className="tm-deck-b">
-        <motion.button type="button" className="tm-deck-cv" onClick={(e) => open(e)} aria-label="Open the Fello demo deck" {...IN(0)}>
-          <span className="tm-deck-pic"><Preview k="salesdeck" /></span>
-          <span className="tm-deck-cap"><b>Fello demo deck · v14</b><span>Heather, Tuesday</span></span>
-        </motion.button>
+        <DeckCover onOpen={(e) => open(e)} />
         <div className="tm-deck-r">
           <motion.div className="tm-blk" {...IN(1)}>
             <h3>What changed</h3>
