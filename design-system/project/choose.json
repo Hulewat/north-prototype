@@ -629,6 +629,24 @@
       "missing": [
         "empty"
       ]
+    },
+    "Field": {
+      "use": "Whenever someone types something North keeps: adding to a list, a name, a note, a figure.",
+      "not": "Asking North or messaging someone is the ChatBar, never a Field. A choice among a few known answers is a toggle or a menu, not typing.",
+      "instead": [
+        "ChatBar"
+      ],
+      "has": [
+        "Empty: the name in the box",
+        "Clicked in: the name steps up",
+        "Typing",
+        "Filled",
+        "Longer: it wraps and the box grows down",
+        "Error: one line under it"
+      ],
+      "missing": [
+        "disabled"
+      ]
     }
   }
 }

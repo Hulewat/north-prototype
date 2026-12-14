@@ -61,7 +61,7 @@
   --page-mid: 43px; /* Content padding, mid width. */
   --page-narrow: 40px; /* Content padding, narrow. */
   --page-tight: 33px; /* Content padding, narrowest desktop. */
-  --radius-check: 4px; /* The task checkbox. */
+  --radius-check: 4px; /* The task checkbox and every form field. */
   --radius-row: 6px; /* Rows, buttons, menu items, the hover and selection fills. */
   --radius-card: 8px; /* Cards, tooltips, menus. */
   --radius-frame: 16px; /* The main page frame. */

@@ -267,3 +267,10 @@ name never sits on what you type. Check every field: name inside the box, never 
 clear of the text; filled and left, it stays up; a problem is one line under the box in --alert. Type follows the product's other
 inputs: 400 on the desktop, 16px and 500 on the phone. A field captured for the system shows what's typed in it (the capture
 copies the value onto its copy; an input's value is not markup).
+Then, from Seth's own edit in Figma (North · Form field, the Typing state: "can we update everything to follow this"): radius 4,
+a 0.5 hairline in --line on every state, the name up at 10, what you type at 500. A Figma edit to one state is the rule for all of
+them, desktop and phone, and for the product and the system; the phone keeps its 11px floor. Check a hairline at 2x: an outline or
+a border under 1px rounds up to a full pixel, so it's drawn inset.
+Then: "if it's a bigger form it should grow up and down, not going all the way across. I want smart, intuitive UX, not sloppy."
+A field wraps and grows down with what's typed (a textarea sized to its text, eased at field.label's timing); it never scrolls
+sideways. Check it with an answer longer than the box, in Figma and in the product.

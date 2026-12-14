@@ -13,6 +13,8 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
     const hov = [...document.querySelectorAll(':hover')]; hov.forEach((x) => { if (t.contains(x) || x === t) x.setAttribute('data-hov', ''); });
     const cvs = [...t.querySelectorAll('canvas')].map((c) => { try { return c.toDataURL(); } catch (e) { return ''; } });
     const clone = t.cloneNode(true); hov.forEach((x) => x.removeAttribute('data-hov'));
+    // what's typed in a field is a property, not markup: carry it onto the copy, or a captured field shows empty
+    const ins = [...t.querySelectorAll('input, textarea')], cins = [...clone.querySelectorAll('input, textarea')]; ins.forEach((e, i) => { const c = cins[i]; if (!c || !e.value) return; if (c.tagName === 'TEXTAREA') c.textContent = e.value; else c.setAttribute('value', e.value); });
     [...clone.querySelectorAll('canvas')].forEach((c, i) => { const img = document.createElement('img'); img.src = cvs[i]; img.className = c.className; img.setAttribute('style', c.getAttribute('style') || ''); img.style.width = c.getBoundingClientRect ? (c.style.width || '') : ''; c.replaceWith(img); }); clone.querySelectorAll("script").forEach((x) => x.remove());
     // floating tips drawn in a portal: bring them in, placed where they sit relative to the element
     const extra = [...document.querySelectorAll('body > .tip, body > [class*="cv-tip"], body > .chart-tip, .cv-tip')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && !t.contains(e); }).map((e) => { const r = e.getBoundingClientRect(); const c = e.cloneNode(true); c.style.position = 'absolute'; c.style.left = (r.left - rect.left) + 'px'; c.style.top = (r.top - rect.top) + 'px'; c.style.right = 'auto'; c.style.bottom = 'auto'; c.style.transform = 'none'; c.style.translate = 'none'; return c.outerHTML; });
@@ -57,6 +59,15 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await add('Lists', 'WorkList', 'Work', '.wk-list', 0, [['Rest'], ['Hover a row', () => hoverIn('.wk-r', 1, 0.3, 0.5)]]);
   await go('agents');
   await add('Cards', 'RoutineCard', 'Agents', '.agt-card2', 0, [['Rest']]);
+  // Forms: a routine's list, opened to change it; the field you add to it, in every state
+  await p.locator('.agt-card2').first().click(); await p.waitForTimeout(1400); await p.locator('.rx-set .fd-act', { hasText: 'Change it' }).click(); await p.waitForTimeout(900);
+  { const F = '.rx-set .rt-add .ff-w', fi = () => p.locator('.rx-set .rt-add .ff-i'); await scrollTo(F); const keep = async () => { await p.mouse.move(5, 890); };
+    const first = (await p.locator('.rx-notes li:not(.rt-add) span').first().textContent()) || '';
+    await add('Forms', 'Field', 'Agents', F, 0, [['Empty'], ['Clicked in', async () => { await fi().click(); await p.waitForTimeout(400); }],
+      ['Typing', async () => { await fi().click(); await p.keyboard.type('Speaker notes on every', { delay: 10 }); await p.waitForTimeout(300); }],
+      ['Filled', async () => { await fi().fill('Speaker notes on every slide'); await p.locator('.rx-set .rx-dl dt').first().click(); await p.waitForTimeout(400); }],
+      ['Longer: it wraps and grows down', async () => { await fi().fill('Every objection they raised on the last two calls, whether the deck answers each one, and what their legal team asked us to send before the review'); await p.locator('.rx-set .rx-dl dt').first().click(); await p.waitForTimeout(500); }],
+      ['Error', async () => { await fi().click(); await fi().fill(first); await p.keyboard.press('Enter'); await p.waitForTimeout(400); }]]); }
   await go('company-health');
   await add('Data', 'Heatmap', 'Company Health', '.hm', 0, [['Rest'], ['A square open', () => hoverIn('.hm-cell', 7, 0.3, 0.3)]]);
   await scrollTo('.talk');

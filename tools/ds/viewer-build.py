@@ -19,7 +19,7 @@ PROJ, OUT = sys.argv[1], sys.argv[2]
 PAGES = "--pages" in sys.argv[3:]
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONT = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap">'
-ORDER = ["Overview", "Actions", "Surfaces", "Voice", "Lists", "Cards", "Data", "Charts", "Chat", "Chat, put together", "Pages, put together"]
+ORDER = ["Overview", "Actions", "Forms", "Surfaces", "Voice", "Lists", "Cards", "Data", "Charts", "Chat", "Chat, put together", "Pages, put together"]
 # the parts are the components; a whole screen or section is the parts put together: one way to combine them, there to learn
 # from and recombine, not a box to build inside
 REGROUP = {"AnswerActions": "Actions", "Toast": "Surfaces",
@@ -91,13 +91,13 @@ CODE = {
   "TheirSide": [("teams.jsx", 'className="dp-ct"')], "Thread": [("chat.jsx", 'className="chat-list"')], "TickRows": [("teams.jsx", "cc-trows")],
   "Toast": [("chat.jsx", "chat-toast")], "Tooltip": [("visuals.jsx", "export function TipBody")], "UserMessage": [("chat.jsx", "ch-bubble")],
   "WorkInProgress": [("work.jsx", "className={`wk-pi")], "WorkRows": [("work.jsx", 'className="wk-list"')], "Working": [("chat.jsx", 'className="nr-status"')],
-  "YourWork": [("field.jsx", 'className="fd-nc"')],
+  "YourWork": [("field.jsx", 'className="fd-nc"')], "Field": [("forms.jsx", "export function Field("), ("routines.jsx", "<Field")],
   # the phone's own parts (and the phone versions on a desktop component's page)
   "TopBar": [("mday.jsx", 'className="nmc-top')], "Menu": [("mobile.jsx", "function Menu(")], "Sheet": [("mday.jsx", 'className="msheet"')],
 }
 CODE["NeedsYou"] += [("mchat.jsx", "className={`nmc-dcard")]; CODE["Calendar"] += [("mday.jsx", "function MCal(")]; CODE["MetricTile"] += [("mhome.jsx", 'className="mhm-keys"')]
 CODE["AskBar"] += [("mhome.jsx", "export function NorthAsk(")]; CODE["Composer"] += [("mchat.jsx", "function ReplyBar(")]
-CSS = {"ActionRow": ["ch-acts", "ch-act", "cc-btn"], "AnswerActions": ["ch-acts", "ch-act"], "Button": ["cc-btn", "rt-b", "btn-out"], "Card": ["surface"], "Checkbox": ["rx-chk"],
+CSS = {"ActionRow": ["ch-acts", "ch-act", "cc-btn"], "AnswerActions": ["ch-acts", "ch-act"], "Button": ["cc-btn", "rt-b", "btn-out"], "Card": ["surface"], "Checkbox": ["rx-chk"], "Field": ["ff"],
        "MetricTile": ["mtile"], "Sidebar": ["nav-row"], "Tooltip": ["tip"], "Toast": ["chat-toast"], "UserMessage": ["ch-bubble"], "TickRows": ["cc-trow"], "ListRow": ["tm-rows"],
        "TextMove": ["tm-hr"], "AskBar": ["home-ask"], "Composer": ["chat-compose"], "WorkRows": ["wk-r"], "WorkInProgress": ["wk-pi"], "NeedsYou": ["nd-row"]}
 # the parts merged on Dec 11 (57 to 42) link to every piece of code they were made from (the old names stay above as the pieces)
@@ -146,7 +146,7 @@ def code_md(name):
 # written from each README and DESIGN-RULES.md); it goes into the README (the viewer, agents) and into data.js (the case page)
 cp = os.path.join(PROJ, "choose.json")
 CHOOSE = json.load(open(cp, encoding="utf-8"))["components"] if os.path.isfile(cp) else {}
-MISS = {"empty": "empty", "loading": "loading", "error": "error"}
+MISS = {"empty": "empty", "loading": "loading", "error": "error", "disabled": "disabled"}
 def choose_md(ch):
     if not ch: return ""
     md = "\n\n## Choosing it\n\n**Use it for:** " + ch["use"] + "\n\n**Not for:** " + ch["not"] + "\n\n**States in the product:**\n" + "\n".join("- " + x for x in ch["has"])

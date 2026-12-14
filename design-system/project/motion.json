@@ -413,6 +413,19 @@
       "targets": ".side nav"
     },
     {
+      "key": "field.label",
+      "label": "Field name steps up as you click in",
+      "type": "easing",
+      "duration": 0.2,
+      "ease": [
+        0.32,
+        0.72,
+        0,
+        1
+      ],
+      "targets": ".ff"
+    },
+    {
       "key": "select.glide",
       "label": "List highlight slide",
       "type": "spring",
