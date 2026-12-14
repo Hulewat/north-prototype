@@ -136,7 +136,7 @@ function Lenses({ m, onAsk }) {
     </AnimatePresence></div>);
 }
 const tContentT = { duration: 0.42, ease: [0.22, 1, 0.36, 1] };
-function Detail({ d, onClose, onAsk, onDecision }) {
+export function Detail({ d, onClose, onAsk, onDecision }) {
   const x = d.x, kind = d.kind;
   let bar = kind === "goal" ? { f: x.f, mark: x.mark, fill: x.barFill || NAVY } : kind === "metric" ? { f: x.f, mark: x.mark, fill: x.fill } : x.pct != null ? { f: x.pct / 100, mark: null, fill: x.pct < 60 ? "#9b1b5a" : NAVY } : null;
   const title = kind === "board" ? x.title : x.label, sub = kind === "board" ? x.sub : x.desc, value = kind === "board" ? (x.value || x.right) : x.value;
@@ -234,12 +234,23 @@ function Goal({ g, onOpen, i }) {
     </motion.button>);
 }
 
+// the name and number to carry when a tile opens: a key number's, a goal's (a board tile opens with its own heading instead)
+const SEL = { metric: [".mhm-key-s > span", ".mhm-key-s b"], goal: [".mhm-goal-l", ".mhm-goal-s > b"], board: [null, null] };
+export const openFrom = (kind, x, el) => ({ kind, x, from: measure(el, ...SEL[kind]) });
+// the four key numbers, as a grid of small tiles: name, number, and the one line against target (the design system draws this too)
+export function MKeys({ onOpen }) {
+  return (
+    <div className="mhm-keys">{KEYS.map((k, i) => (
+      <motion.button type="button" key={k.id} className="mhm-key" onClick={(e) => onOpen("metric", METRICS.find((x) => x.id === k.id), e.currentTarget)} initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.36, ease: EASE, delay: i * 0.04 }}>
+        <span className="mhm-key-s"><span>{k.l}</span><b>{k.v}</b></span>
+        <span className="mhm-key-f"><span>{k.foot}</span><em>{k.pct}</em></span>
+      </motion.button>))}</div>);
+}
+
 export function MHome({ onAsk, onDecision, onMenu, onBack, onNorth }) {
   const [dec, setDec] = useState(null); // a decision opened out of its card
   const [full, setFull] = useState(null), cardRef = useRef(null), [det, setDet] = useState(null);
-  // the name and number to carry: a key number's, a goal's (a board tile opens with its own heading instead)
-  const SEL = { metric: [".mhm-key-s > span", ".mhm-key-s b"], goal: [".mhm-goal-l", ".mhm-goal-s > b"], board: [null, null] };
-  const openTile = (kind, x, el) => x && setDet({ kind, x, from: measure(el, ...SEL[kind]) });
+  const openTile = (kind, x, el) => x && setDet(openFrom(kind, x, el));
   const arr = ANSWERS.arr.card, onPace = GOAL_IDS.filter((id) => !/Behind|Over/.test(GOAL_TILES[id].pct)).length;
   const open = () => setFull({ from: measure(cardRef.current, ".nmc-head h4") });
   return (
@@ -254,11 +265,7 @@ export function MHome({ onAsk, onDecision, onMenu, onBack, onNorth }) {
           </div>
         </div>
         <section className="mhm-sec">
-          <div className="mhm-keys">{KEYS.map((k, i) => (
-            <motion.button type="button" key={k.id} className="mhm-key" onClick={(e) => openTile("metric", METRICS.find((x) => x.id === k.id), e.currentTarget)} initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.36, ease: EASE, delay: i * 0.04 }}>
-              <span className="mhm-key-s"><span>{k.l}</span><b>{k.v}</b></span>
-              <span className="mhm-key-f"><span>{k.foot}</span><em>{k.pct}</em></span>
-            </motion.button>))}</div>
+          <MKeys onOpen={openTile} />
         </section>
         <section className="mhm-sec">
           <header className="mhm-h"><h3>Your Q4 goals</h3><p>Day 28 of 92 · {onPace} of {GOAL_IDS.length} on pace</p></header>

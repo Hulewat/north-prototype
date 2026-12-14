@@ -22,7 +22,6 @@ DOC={
  'WorkRows':('Lists','Work rows','Suggested work as rows: thumbnail, title, kind, what it is about, when, and who has it.'),
  'AgentCard':('Cards','An agent','An agent\'s face, name and what it does.'),
  'AttentionRows':('Lists','What to pay attention to','Company Health\'s rows: each metric off its pace, with its bar, the pace mark in salmon, and the gap in plain words; the row opens the metric.'),
- 'MetricTile':('Data','A key metric, at rest','A key metric at a glance: what it is called, where it is, how it is trending, whether it is on pace.'),
  'ChatAnswer':('Chat','An answer with its chart','North\'s answer in the chat: a sentence or two, the chart it is about, and its row of moves.'),
  'DeckCard':('Cards','The team\'s deck','The deck everyone works from, with when it last changed.'),
  'FileTiles':('Cards','Files as tiles','A file is a thumbnail and its name; its action, when it has one, is part of the same card.'),

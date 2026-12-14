@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "fs";
 import { scopedAgentsCss } from "./scope-agents-css.mjs";
 
 const out = await build({
-  entryPoints: ["src/App.jsx"],
+  entryPoints: ["src/main.jsx"],
   bundle: true,
   minify: true,
   format: "iife",

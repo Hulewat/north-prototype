@@ -51,7 +51,6 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await go('your-day'); await tap('header.nmc-top .mwk-bar button', 1);
   await ph('Surfaces', 'Sheet', 'Your Day', '.msheet', 0, [['On the phone: a new meeting']]);
   await go('dashboard');
-  await ph('Data', 'MetricTile', 'Dashboard', '.mhm-keys', 0, [['On the phone']]);
   // Work's rows on the phone are desktop's rows: not added
   await go('');
   await ph('Chat', 'ChatBar', 'Ask North', '.nmc-barwrap', 0, [['On the phone']]);

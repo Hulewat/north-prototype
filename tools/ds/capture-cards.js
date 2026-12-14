@@ -51,7 +51,6 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await add('Chat', 'ChatBar', 'Your Day', '.home-ask', 0, [['With suggestions']]);
   await go('dashboard');
   await add('Cards', 'CampaignBoard', 'Dashboard', '.cb', 0, [['Rest'], ['Hover', () => hoverIn('.cb', 0, 0.4, 0.5)]]);
-  await add('Data', 'MetricTile', 'Dashboard', '.top.is-lead:not(.is-goals) > .mtile', 0, [['Rest'], ['Hover', () => hoverIn('.top.is-lead:not(.is-goals) > .mtile', 0, 0.6, 0.6)]]);
   await scrollTo('.top.is-goals');
   await add('Cards', 'GoalTiles', 'Dashboard', '.top.is-goals', 0, [['Rest'], ['Hover', () => hoverIn('.top.is-goals .kslot', 0, 0.5, 0.4)]]);
   await go('work');

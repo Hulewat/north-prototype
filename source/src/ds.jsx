@@ -1,14 +1,17 @@
 // The design system's charts are the product's charts. Every chart type below is the real component the app draws,
 // fed stand-in data, so the system and the product can't drift: change the component and both change.
 // Built by build-ds.mjs into the design system's components/bundle.js (window.North).
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import { createRoot } from "react-dom/client";
-import { C, SERIES } from "./lib.js";
+import { C, SERIES, toMotion } from "./lib.js";
 import { MotionCtx, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 import { MCTX } from "./mmotion.js";
 import { GeoCtx, geo, MonthlyBars, Bars, MonthlyLine, PaceLine, Segments, ByKind } from "./open-charts.jsx";
 import { ChatVisual, TickRows, TopicsRail } from "./chat.jsx";
-import { ScoreRing, Heatmap } from "./health.jsx";
+import { ScoreRing, Heatmap, Mini } from "./health.jsx";
+import { MetricTile, METRICS, PREVIEW, Seg, LEAD_OPEN_H } from "./App.jsx";
+import { MKeys, Detail, openFrom } from "./mhome.jsx";
 import { defaultMotion } from "./motion-default.js";
 import { ActionsCtx } from "./actions.jsx";
 import { installHover } from "./hover.js";
@@ -45,6 +48,37 @@ function useSeconds(until = 4) { const [t, setT] = useState(0);
 function Acts({ children }) { const [sync, setSync] = useState(() => new Set()), [pins, setPins] = useState(() => new Set()), [home, setHome] = useState(() => new Set());
   const tg = (set) => (id) => set((x) => { const n = new Set(x); n.has(id) ? n.delete(id) : n.add(id); return n; });
   return <ActionsCtx.Provider value={{ sync, pins, toggleSync: tg(setSync), syncAll: (ids) => setSync(new Set(ids || [])), togglePin: tg(setPins), ask() {}, M: M0, homeIds: [...home], onHome: (id) => home.has(id), toggleHome: tg(setHome), moveHome() {} }}>{children}</ActionsCtx.Provider>; }
+// the metric tile, as the dashboard draws it: one of its row of four (App.jsx KeyMetrics: (column - 3 gaps of 16) / 4), and
+// opened it grows over the whole row, LEAD_OPEN_H tall. Hover shows how far to target; click opens; Esc or outside closes
+function MetricTileDesk() {
+  const m = METRICS.find((x) => x.id === "felix"), pv = PREVIEW.felix, ref = useRef(null), [W, setW] = useState(1000), [open, setOpen] = useState(false);
+  useLayoutEffect(() => { const el = ref.current, f = () => setW(el.clientWidth); f(); const ro = new ResizeObserver(f); ro.observe(el); return () => ro.disconnect(); }, []);
+  const t = useSeconds(2), p = Math.min(1, t / 1.1), tile = { left: 0, top: 0, width: (W - 48) / 4, height: 189 }, full = { left: 0, top: 0, width: W, height: LEAD_OPEN_H };
+  return (
+    <motion.div ref={ref} className="top is-lead dsx-wide dsx-mt" initial={false} animate={{ height: open ? full.height : tile.height }} transition={toMotion(open ? M0.open.expand : M0.open.collapse)}>
+      <MetricTile m={m} M={M0} p={p} rect={tile} full={full} open={open} onOpen={() => setOpen(true)} onClose={() => setOpen(false)} onGo={() => {}}
+        closed={(live) => <Mini c={{ ...pv, label: "home-felix" }} p={p} live={live} E={M0.ctx.E} col={m.fill} w={Math.round(tile.width - 35)} />} />
+    </motion.div>);
+}
+// on the phone: the four key numbers on the phone's own screen (mhome.jsx MKeys, in the product's phone frame, mobile.jsx PhoneStage);
+// a tap opens the number's page out of its tile (mhome.jsx Detail), Back folds it home
+function MetricTilePhone() {
+  const [det, setDet] = useState(null);
+  return (
+    <div className="mx-phone dsx-phone"><div className="mx is-framed"><div className="mx-back"><div className="mx-view"><div className="mhm">
+      <div className="mhm-s"><section className="mhm-sec"><MKeys onOpen={(kind, x, el) => x && setDet(openFrom(kind, x, el))} /></section></div>
+      <AnimatePresence>{det && <Detail key="det" d={det} onClose={() => setDet(null)} onAsk={() => setDet(null)} onDecision={() => {}} />}</AnimatePresence>
+    </div></div></div></div></div>);
+}
+// a part with a phone twin: Desktop | Phone, the product's own switch (App.jsx Seg, as the open tile's lenses use it)
+function Views({ id, desk, phone }) {
+  const [v, setV] = useState("desk");
+  return (
+    <Acts><div className="dsx-views dsx-wide">
+      <Seg value={v} onChange={setV} options={[["desk", "Desktop"], ["phone", "Phone"]]} M={M0} id={id} small />
+      {v === "desk" ? desk : phone}
+    </div></Acts>);
+}
 function HeatmapDemo() { const t = useSeconds(5), [open, setOpen] = useState(null), [link, setLink] = useState(null);
   return <Acts><div className="dsx-wide"><Heatmap M={M0} P={{ cells: t }} open={open} setOpen={setOpen} go={() => {}} link={link} setLink={setLink} /></div></Acts>; }
 // stand-in data: plain names and round numbers, nothing from a real page
@@ -100,6 +134,7 @@ export const TYPES = {
   // pictures stacked under it (Seth, Dec 14: "the components should be interactive"). A page titles its figures only when it
   // holds more than one kind (Amount: money and percent; Select: a short list and a long one)
   Heatmap: [["Heatmap", () => <HeatmapDemo />]],
+  MetricTile: [["Metric tile", () => <Views id="mt-view" desk={<MetricTileDesk />} phone={<MetricTilePhone />} />]],
   Field: [["A field", () => <F label="Add something to look at" />]],
   EmailField: [["An email", () => <F kind="email" label="Email" domain="fello.ai" />]],
   PhoneField: [["A phone number", () => <F kind="phone" label="Phone" />]],
@@ -121,7 +156,7 @@ function Preview({ type }) {
   ))}{more > 0 && <button type="button" className="dsx-more" onClick={() => setOpen((o) => !o)}>{open ? "Show less" : `Show ${more} more`}</button>}</div></MotionCtx.Provider>;
 }
 
-const CSS = `.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
+const CSS = `.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone.mx-phone{transform:none!important;margin:0!important;box-shadow:inset 0 0 0 1.5px #3a4552}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
 function boot() { if (ready) return; ready = true; document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 // single components, as the product draws them, for the system page to show and drive on their own (no page around them)
