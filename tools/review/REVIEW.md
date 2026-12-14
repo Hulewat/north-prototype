@@ -275,5 +275,6 @@ Then: "if it's a bigger form it should grow up and down, not going all the way a
 A field wraps and grows down with what's typed (a textarea sized to its text, eased at field.label's timing); it never scrolls
 sideways. Check it with an answer longer than the box, in Figma and in the product.
 Then: "have the dollar sign the same colour; we'll need percentage; make the icons the height of both title and answer." A prefix or
-suffix is part of the answer (navy, same size, no gap), and a leading icon spans the name and the answer (36). Check an icon
+suffix is part of the answer (navy, same size, no gap), and a leading icon is centred on the name and the answer at 24 (36 was
+"too big"). Check an icon
 field's hint or error starts where its words do.

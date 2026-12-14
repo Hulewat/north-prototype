@@ -140,8 +140,8 @@ Components viewer shows this page under Foundations.
   (Seth: "it should grow up and down, not go all the way across"). Enter sends a one-line field; pasted lines join into one.
 - No drawn cursor in the designs: the focus tint says you're in it.
 - Kinds (designed in Figma, North · Form field, Dec 14; built next): one field with optional parts, never a new component.
-  A leading icon is as tall as the name and the answer together (36, from the name's top to the answer's bottom, drawn on
-  North's 16 grid at a 1.25 stroke), 12 from the words; the line under an icon field starts with the words, not the box.
+  A leading icon is 24, centred on the name and the answer together (36 was too big, 16 too small; Seth), drawn on North's
+  16 grid at a 1.25 stroke, 12 from the words; the line under an icon field starts with the words (48), not the box.
   A prefix or suffix ($, %, +1) is part of the answer: same colour and size, right against the number. A chevron only when the
   field opens a menu. Email: Tab finishes the company domain, a slip in a common domain gets a one-tap fix. Phone: formats as you
   type, +1 until you start with +, says how many digits are missing. Amount: commas as you type, 40k and 1.2m expand.
