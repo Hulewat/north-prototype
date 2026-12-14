@@ -487,8 +487,8 @@ pre.spec-out .s { color: var(--teal); }
 /* Overview: a bento of North's micro moments (after Apple's: one idea a box, big, on flat colour, edge to edge). 12 columns; the first
    screen is two rows; each box plays its one move and rests, taking turns */
 .bo { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
-.bo-a { grid-template-rows: repeat(6, minmax(0, 1fr)); height: max(680px, calc(100dvh - 52px)); /* sizes that differ: a tall strip, a big square, narrow columns, a wide band */
-  grid-template-areas: "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri tk tk an an an an an an fi" "ri ri ri tk tk an an an an an an fi" "ri ri ri tk tk an an an an an an fi"; }
+.bo-a { grid-template-rows: repeat(6, minmax(0, 1fr)); height: max(680px, calc(100dvh - 52px)); /* sizes that differ: a tall strip, a big square, narrow columns, a wide band (the asks run to the page's edge, the mark takes three columns, and Fia stands whole in the corner under them: Seth, Dec 14) */
+  grid-template-areas: "ri ri ri k k wr wr wr q q q q" "ri ri ri k k wr wr wr q q q q" "ri ri ri k k wr wr wr q q q q" "ri ri ri tk tk an an an an an fi fi" "ri ri ri tk tk an an an an an fi fi" "ri ri ri tk tk an an an an an fi fi"; }
 .bo-b { grid-template-rows: repeat(6, 120px);
   grid-template-areas: "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar cal cal cal cal cal hv hv hv" "ar ar ar ar cal cal cal cal cal hv hv hv" "vx vx vx vx cal cal cal cal cal md md md" "vx vx vx vx cal cal cal cal cal md md md"; }
 .bo > * { position: relative; grid-area: var(--a); min-width: 0; min-height: 0; overflow: hidden; background: var(--paper); }
@@ -538,6 +538,9 @@ pre.spec-out .s { color: var(--teal); }
 .cm-r:hover .cm-m i.on { transform: scaleY(1.3); } /* shell.html .cc-trow.is-on .cc-mini i.on */
 /* the questions, each in the caption at the pointer */
 .bo-asks { background: #d3dfea !important; }
+/* the asks as one group, scaled down whole when the box is narrower than its longest ask (Seth, Dec 14: "the ask north pointers are
+   getting cut off"), so each stays one line and none runs past the box */
+.bo-asks .qs { position: absolute; left: 0; top: 0; width: 0; height: 0; transform: scale(var(--qs, 1)); transform-origin: 0 40px; } /* from just under the label, so the first ask never climbs into it */
 .bo-asks .q { position: absolute; left: calc(18px + (var(--i) * 13px)); top: calc(78px + var(--i) * 86px); width: 0; height: 0; }
 .bo-asks .bo-kb { width: max-content; min-width: 200px; }
 .bo-asks .bo-ptr { left: -1px; top: -1px; opacity: 0; }
@@ -1588,7 +1591,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
     // ---- the questions people ask, each in the caption at the pointer (chat.jsx: its 4px corner on the cursor, 0.4 to 1 on a spring
     // of 0.4s, bounce 0.2), one after another down the box, then they fold away together
-    { const c = Q(".bo-asks"), qs = [...c.querySelectorAll(".q")], SK = ((2 * Math.PI) / 0.4) ** 2, SD = 2 * 0.8 * Math.sqrt(SK), st = qs.map(() => ({ s: 0.4, v: 0 }));
+    { const c = Q(".bo-asks"), qg = c.querySelector(".qs"), qs = [...c.querySelectorAll(".q")];
+      const qfit = () => { const W = c.clientWidth; if (!W) return; const need = Math.max(...qs.map((q, i) => 18 + i * 13 + Math.max(200, q.querySelector(".kb-t").scrollWidth + 2))) + 16; qg.style.setProperty("--qs", Math.min(1, W / need, (c.clientHeight - 52) / 316).toFixed(3)); }; /* and short enough that the last pointer clears the box's foot: 78 + 3 × 86 + its 20px pointer, scaled from 40px down */
+      qfit(); document.fonts && document.fonts.ready.then(qfit); new ResizeObserver(qfit).observe(c);
+      const SK = ((2 * Math.PI) / 0.4) ** 2, SD = 2 * 0.8 * Math.sqrt(SK), st = qs.map(() => ({ s: 0.4, v: 0 }));
       part(c, null, (t, dt) => { const ph = held.has(c) ? 5200 : at(t, 1800);
         qs.forEach((q, i) => { const kb = q.querySelector(".bo-kb"), pt = q.querySelector(".bo-ptr"), on = ph > 400 + i * 1100 && ph < 9000, x = st[i];
           if (on) for (let k = 0; k < 4; k++) { const a = SK * (1 - x.s) - SD * x.v; x.v += (a * dt) / 4; x.s += (x.v * dt) / 4; } else { x.s += (0.4 - x.s) * Math.min(1, dt * 14); x.v = 0; }
@@ -1600,14 +1606,21 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     cover.querySelectorAll(".bo-ag").forEach((c) => { const n = c.querySelector(".nmh"), tall = c.classList.contains("is-tall");
       const fit = () => { const W = c.clientWidth, H = c.clientHeight; if (!W || !H) return; n.style.fontSize = "100px"; const L = (tall ? n.offsetHeight : n.offsetWidth) - NMPAD * 200;
         const f = tall ? Math.min((0.84 * H) / L, (0.5 * W) / 80) : Math.min((0.6 * W) / L, (0.62 * H) / 80); n.style.fontSize = Math.floor(100 * f) + "px"; n.hidden = W < 160; }; /* a strip too narrow for its name is the figure alone */
-      fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(fit).observe(c); });
+      // the figure: lower in its box and always inside it, 16px clear of the edge it leans to (Seth, Dec 14: "she is jammed up against
+      // the side"). Riley stands right of her name; Fia, in the corner box with her name up its right edge, stands left of hers and
+      // smaller in frame. A wide box's figure stands where its CSS puts it
+      const img = c.querySelector("img"), place = () => { if (!tall || !img.naturalWidth) return; const W = c.clientWidth, H = c.clientHeight, ar = img.naturalWidth / img.naturalHeight, r = c.classList.contains("is-r");
+        let h = H * (r ? 0.74 : 0.8); if (h * ar > W - 32) h = (W - 32) / ar; const w = h * ar, cx = r ? Math.max(16 + w / 2, W * 0.4) : Math.min(W * 0.66, W - 16 - w / 2);
+        img.style.height = Math.round(h) + "px"; img.style.left = Math.round(cx) + "px"; };
+      img.complete ? place() : img.addEventListener("load", place, { once: true });
+      fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(() => { fit(); place(); }).observe(c); });
 
     // ---- above the fold, the phone's North button on its own: the circle opens into the Reply bar, a question types itself in, and
     // it closes back into the circle (mhome.jsx NorthAsk: everything reads one t, 0 the 64px circle to 1 the bar; mtune.js nbOpen
     // 520ms, nbClose 440ms, nbSpin -90). Click it to open or close it yourself
     { const c = Q(".bo-anc"), nb = c.querySelector(".nb"), sf = nb.querySelector(".nb-s"), gl = nb.querySelector(".nb-g"), mk = nb.querySelector(".nb-mark"), gob = nb.querySelector(".nb-go"), add = nb.querySelector(".nb-add"), hint = nb.querySelector(".nb-hint"), ed = nb.querySelector(".nb-ed");
       const EM = BZ(0.32, 0.72, 0, 1), sw = (v, a, b) => { const x = cl((v - a) / (b - a)); return x * x * (3 - 2 * x); }, W = 353, half = W / 2, travel = half - 26, SPIN = -90, ASK = "Why is Outbound behind?"; /* mhome.jsx DEMO_SAY */
-      let S0 = 2.4, S1 = 1.5; const fit = () => { S0 = Math.min(2.8, (c.clientHeight * 0.46) / 64); S1 = Math.min(1.6, (c.clientWidth - 56) / W); paint(v); }; /* the circle as big as the box can hold it, the bar as wide as it fits: it settles from one to the other as it opens */
+      let S0 = 1.9, S1 = 1.5; const fit = () => { S0 = Math.min(2.2, (c.clientHeight * 0.36) / 64); /* one size smaller than it was (Seth, Dec 14) */ S1 = Math.min(1.6, (c.clientWidth - 56) / W); paint(v); }; /* the circle as big as the box can hold it, the bar as wide as it fits: it settles from one to the other as it opens */
       const paint = (v) => { nb.style.setProperty("--nbs", (S0 + (S1 - S0) * v).toFixed(4)); sf.style.clipPath = `inset(${(6 * v).toFixed(2)}px ${((1 - v) * (half - 32)).toFixed(2)}px round ${(32 - 26 * v).toFixed(2)}px)`;
         nb.style.filter = `drop-shadow(0 0 .5px rgba(9,53,85,${(0.28 + 0.1 * v).toFixed(3)})) drop-shadow(0 1px 2px rgba(9,53,85,${(0.1 * (1 - v)).toFixed(3)})) drop-shadow(0 10px 22px rgba(9,53,85,${(0.12 * (1 - v)).toFixed(3)}))`;
         gl.style.opacity = 1 - sw(v, 0, 0.7);
