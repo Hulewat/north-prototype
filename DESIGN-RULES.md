@@ -149,6 +149,10 @@ Components viewer shows this page under Foundations.
   pick a country by name (North's menu, growing from the code; no flags); says how many digits are missing.
   A field has two colours: grey (`--mute`) for everything that describes it (name, icon, chevron), navy for the answer
   (with its $, % or code). Amount: commas as you type, 40k and 1.2m expand.
+- A line under a field always leads to the fix (Seth: "Did you mean heather@gmail.com? Yeah I did, but I have no way of
+  updating it"). When North can make the fix, the line is the fix, said as the move: "Use heather@gmail.com", navy and
+  medium like every text move, done by a tap or Tab. When only you can, it says what to do ("Add one more digit."), never just
+  what's wrong.
 - A problem is one line under the box in `--alert`, said plainly ("That's already on the list."), and clears as you type.
 
 ## Overrides

@@ -278,3 +278,6 @@ Then: "have the dollar sign the same colour; we'll need percentage; make the ico
 suffix is part of the answer (navy, same size, no gap), and a leading icon is centred on the name and the answer at 24 (36 was
 "too big"). Check an icon
 field's hint or error starts where its words do.
+Then: "for the errors it should be action oriented. 'Did you mean heather@gmail.com?' Yeah I did, but I have no way of updating
+it unless I do it myself." A message under a field is the way to the fix: North's fix is the line itself ("Use …", a tap or Tab);
+otherwise it says what to do. Check every line under every field for a verb you can act on.
