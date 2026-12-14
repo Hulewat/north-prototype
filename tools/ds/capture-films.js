@@ -59,7 +59,7 @@ const FILMS = [
     start: () => F.press(document.querySelector(".mtc-go")), dur: 8.8, // through to Booked: the work starts 0.4s after Book it, three steps of booked.js STEP_MS (2.6s), then a beat on the result
     layers: [{ id: "card", name: "The meeting North drafted", show: ".mtc", hide: ".mtc-go" }, { id: "go", name: "Book it, then the work", show: ".mtc-go" }] },
   // Move around: the sidebar answers the pointer, growing from where it is
-  { id: "nav", at: "dashboard", region: "section.nav-sec", pointer: [132, 183], from: [420, 420], lead: 0.3, start: async (p) => p.mouse.move(132, 183), dur: 0.7,
+  { id: "nav", at: "dashboard", before: async (p) => { await p.addStyleTag({ content: ".nav-sec + .nav-sec::before { display: none !important; }" }); }, region: "section.nav-sec", /* the next section's divider, cut to the film's width, read as a stray line under it (Seth, Dec 14) */ pointer: [132, 183], from: [420, 420], lead: 0.3, start: async (p) => p.mouse.move(132, 183), dur: 0.7,
     layers: [{ id: "rows", name: "The sidebar", show: "section.nav-sec", hide: ".nav-hover" }, { id: "hover", name: "The hover", show: ".nav-hover" }] },
   // the Overview's: ask about it, point at a tile and press K: the bubble opens at the pointer, already about that tile, and you type
   { id: "kask", at: "dashboard", before: async (p) => { await p.mouse.move(700, 640); await p.clock.runFor(400); }, region: { x: 540, y: 520, w: 440, h: 250 }, pointer: [700, 640], lead: 0.4,

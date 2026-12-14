@@ -707,6 +707,11 @@ pre.spec-out .s { color: var(--teal); }
 .sk { cursor: pointer; }
 .sk iframe { position: absolute; left: 0; top: 0; width: 1200px; height: 1000px; border: 0; transform-origin: 0 0; background: transparent; pointer-events: none; opacity: 0; transition: opacity .6s var(--soft); }
 .sk iframe.is-in { opacity: 1; }
+/* an open component, live: the real North running, cropped to the component (live.js). It answers the pointer; only the crop
+   takes it, so the page around it stays yours. Its kinds, when it has more than one, each under their name */
+.sk iframe.lv-f { width: 1440px; height: 900px; pointer-events: auto; opacity: 0; z-index: 1; transition: opacity .42s cubic-bezier(.22,1,.36,1); color-scheme: light; }
+.sk iframe.lv-f.is-on { opacity: 1; } .sk iframe.is-out { opacity: 0 !important; transition: opacity .3s cubic-bezier(.32,.72,0,1); }
+.lv-h { position: absolute; z-index: 2; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--navy); pointer-events: none; opacity: 0; transition: opacity .42s cubic-bezier(.22,1,.36,1); } .lv-h.is-on { opacity: 1; }
 .sk canvas.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity .35s cubic-bezier(.32,.72,0,1); }
 .sk.has-gl:not(.is-open) iframe { opacity: 0 !important; }
 .sk.has-gl.is-open canvas.gl { opacity: 0; pointer-events: none; }
@@ -865,6 +870,7 @@ pre.spec-out .s { color: var(--teal); }
 </div>
 
 <script src="kit/data.js"></script>
+<script src="live.js"></script>
 <script>
 addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentElement.classList.add("kb"); }, true); addEventListener("pointerdown", () => document.documentElement.classList.remove("kb"), true);
 (async () => {
@@ -1430,7 +1436,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // ---------- a move: what North does, shown by its examples, each a film of the real product (see capture-films.js) played as a part:
   // the same bar to play and scrub, the same timing graph, Take it apart. The toggle under the caption picks one; nothing changes by itself
   let MV = null;
-  const moveCam = () => { const x = $("exs"), c = $("cap"), top = x && !x.hidden ? x.offsetTop + x.offsetHeight + 28 : c && !c.hidden ? c.offsetTop + c.offsetHeight + 28 : 140, W = stage.clientWidth, H = stage.clientHeight, s = Math.min((W - 96) / 1070, (H - top - 24) / 660, 1); return { s, x: 48, y: top }; }; // one scale for every example, every film on the caption's left edge (the stage's --gx), never centred on its own
+  const moveCam = () => { const x = $("exs"), c = $("cap"), top = x && !x.hidden ? x.offsetTop + x.offsetHeight + 28 : c && !c.hidden ? c.offsetTop + c.offsetHeight + 28 : 140, W = stage.clientWidth, H = stage.clientHeight, bw = Math.max(1070, (scene && scene.box && scene.box.w) || 0), bh = Math.max(660, (scene && scene.box && scene.box.h) || 0), s = Math.min((W - 96) / bw, (H - top - 24) / bh, 1); return { s, x: 48, y: top }; }; /* one scale for every example that fits 1070 × 660; a bigger one (the whole page, 1440 wide) is scaled to fit whole, never cut by the notes (Seth, Dec 14: "this is cut off") */ // one scale for every example, every film on the caption's left edge (the stage's --gx), never centred on its own
   const placeExs = () => { const x = $("exs"), c = $("cap"); if (!x || !c) return; x.style.top = c.offsetTop + c.offsetHeight + 16 + "px"; }; // the examples sit under the caption however many lines it takes
   function stopMove() { if (!MV) return; MV = null; $("exs") && $("exs").remove(); $("cap").style.left = ""; $("cap").style.width = ""; }
   function moveShow(i) { const M = MOVE[cur]; if (!M || !MV) return; MV.i = i; const x = M.examples[i]; unmount(); setEx(0); exTo = null; k = 1; stage.classList.remove("can-zoom"); $("apart").textContent = "Take it apart";
@@ -1608,9 +1614,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         const f = tall ? Math.min((0.84 * H) / L, (0.5 * W) / 80) : Math.min((0.6 * W) / L, (0.62 * H) / 80); n.style.fontSize = Math.floor(100 * f) + "px"; n.hidden = W < 160; }; /* a strip too narrow for its name is the figure alone */
       // the figure: lower in its box and always inside it, 16px clear of the edge it leans to (Seth, Dec 14: "she is jammed up against
       // the side"). Riley stands right of her name; Fia, in the corner box with her name up its right edge, stands left of hers and
-      // smaller in frame. A wide box's figure stands where its CSS puts it
+      // fills its height (Seth, Dec 14: "she can be taller"). A wide box's figure stands where its CSS puts it
       const img = c.querySelector("img"), place = () => { if (!tall || !img.naturalWidth) return; const W = c.clientWidth, H = c.clientHeight, ar = img.naturalWidth / img.naturalHeight, r = c.classList.contains("is-r");
-        let h = H * (r ? 0.74 : 0.8); if (h * ar > W - 32) h = (W - 32) / ar; const w = h * ar, cx = r ? Math.max(16 + w / 2, W * 0.4) : Math.min(W * 0.66, W - 16 - w / 2);
+        let h = H * (r ? 0.92 : 0.8); if (h * ar > W - 32) h = (W - 32) / ar; const w = h * ar, cx = r ? Math.max(16 + w / 2, W * 0.4) : Math.min(W * 0.66, W - 16 - w / 2);
         img.style.height = Math.round(h) + "px"; img.style.left = Math.round(cx) + "px"; };
       img.complete ? place() : img.addEventListener("load", place, { once: true });
       fit(); document.fonts && document.fonts.ready.then(fit); new ResizeObserver(() => { fit(); place(); }).observe(c); });
@@ -2184,7 +2190,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const ZMAX = 1.8;
   const kitTf = (c, W, H, open) => { const u = c._u; if (!u) return null; const m = open ? 64 : 44, fit = Math.min((W - m) / u.w, (H - m) / u.h);
     if (open) { const d = c.querySelector("iframe").contentDocument, fb = d && d.querySelector(KBLK), R = fb ? fb.getBoundingClientRect() : null, col = sxCol(c, W);
-      const xo = d && d.body.classList.contains("x-open"), ax = R && xo ? R.left : u.x, ay = R ? R.top : u.y, cap = R && c._multi && c._cap0 && !xo ? 36 : 0;
+      const xo = d && d.body.classList.contains("x-open"), ax = R && xo ? R.left : c._ink != null ? c._ink : u.x, /* one figure: its ink on the header's edge, as the shifted versions are */ ay = R ? R.top : u.y, cap = R && c._multi && c._cap0 && !xo ? 36 : 0;
       return { sc: col.sc, x: col.x - ax * col.sc, y: 24 + cap * col.sc - ay * col.sc - (c._sy || 0) }; }
     if (open || fit >= 0.7) { const sc = open ? Math.min(1, fit) : Math.min(ZMAX, fit); return { sc, x: W / 2 - (u.x + u.w / 2) * sc, y: H / 2 - (u.y + u.h / 2) * sc }; }
     // a row keeps both its ends (its move lives at the right): a wide part is fit across and cropped only from the top down
@@ -2210,12 +2216,12 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     return x1 < x0 ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
   const kitMeasure = (c) => { const fr = c.querySelector("iframe"), d = fr.contentDocument; if (!d || !d.body) return; const first = d.querySelector(".ds-blk") || d.querySelector(".dsx-f") || d.body;
     const was = d.body.classList.contains("x-open"); d.body.classList.remove("x-open"); let u0 = kitUnion([first]); if (!u0) return; if (d.querySelector(".dsx-f > :nth-child(2)")) u0 = { x: u0.x, y: u0.y - 64, w: u0.w, h: u0.h + 64 }; /* the tooltip's room */ c._u0 = u0;
-    const blks = [...d.querySelectorAll(KBLK)]; c._multi = blks.length > 1; c._aw = u0.w; c._u1 = u0;
+    const blks = [...d.querySelectorAll(KBLK)]; c._multi = blks.length > 1; c._aw = u0.w; c._u1 = u0; c._ink = first !== d.body ? kitLeft(first) : null;
     { const caps = blks.map((b) => b.querySelector(":scope > .ds-cap, :scope > figcaption")), n = {}; caps.forEach((p) => p && (n[p.textContent] = (n[p.textContent] || 0) + 1)); caps.forEach((p) => p && p.classList.toggle("x-dup", n[p.textContent] > 1)); c._cap0 = !!(caps[0] && n[caps[0].textContent] === 1); } /* a title that repeats tells nothing apart */
     if (c._multi) { d.body.classList.add("x-open"); c._aw = Math.max(1, ...blks.map((b) => { const u = kitUnion([b]); return u ? u.w : 0; })); }
     d.body.classList.toggle("x-open", was); if (!c._xo) c._u = u0; c._plan = undefined; if (!fr.classList.contains("is-in")) c._inAt = performance.now();
     if (!c.classList.contains("is-open")) kitFit(c, c.clientWidth, c.clientHeight); else sxRefit(c); fr.classList.add("is-in");
-    if (c._opened && !c._xo && c === sxOpenEl) kitVersions(c, true); /* opened before it had loaded */ };
+    if (c._opened && !c._xo && c === sxOpenEl && !c._live) kitVersions(c, true); /* opened before it had loaded */ };
   // the camera moves between the two: pulls back to show every version once the box is open, comes back in as it folds
   const kitTo = (c, to, D = 520) => { const from = { ...c._u }, t0 = performance.now(); c._ut = t0;
     const st = (t) => { if (c._ut !== t0) return; const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 4); c._u = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e };
@@ -2225,13 +2231,18 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const KBLK = ".ds-blk, .dsx-f"; /* a captured state, or a live figure */
   const kitLeft = (b) => { const d = b.ownerDocument, bl = b.getBoundingClientRect(); let L = Infinity; const tw = d.createTreeWalker(b, NodeFilter.SHOW_TEXT), rg = d.createRange();
     for (let n; (n = tw.nextNode()); ) { if (!n.textContent.trim() || !n.parentElement || n.parentElement.closest(".ds-cap, figcaption")) continue; rg.selectNodeContents(n); const r = rg.getBoundingClientRect(); if (r.width > 0 && r.height > 0) L = Math.min(L, r.left); }
-    b.querySelectorAll("*").forEach((e) => { if (e.closest(".ds-cap, figcaption")) return; const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1 || r.width > bl.width * 0.9 || r.left >= L) return; const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.02) return;
-      if (/^(img|svg|canvas|video)$/i.test(e.tagName) || cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.backgroundImage !== "none" || cs.boxShadow !== "none" || parseFloat(cs.borderLeftWidth) > 0) L = r.left; });
+    b.querySelectorAll("*").forEach((e) => { if (e.closest(".ds-cap, figcaption")) return; const r = e.getBoundingClientRect(); if (/^svg$/i.test(e.tagName) && r.width >= 1 && !e.parentElement.closest("svg")) { if (getComputedStyle(e).display !== "none") L = Math.min(L, svgInk(e)); return; } if (e.closest("svg")) return; if (r.width < 1 || r.height < 1 || r.width > bl.width * 0.9 || r.left >= L) return; const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.02) return;
+      if (/^svg$/i.test(e.tagName)) { L = Math.min(L, svgInk(e)); return; } /* a chart's own box runs left of its labels: its ink is what lines up */
+      if (/^(img|canvas|video)$/i.test(e.tagName) || cs.backgroundColor !== "rgba(0, 0, 0, 0)" || cs.backgroundImage !== "none" || cs.boxShadow !== "none" || parseFloat(cs.borderLeftWidth) > 0) L = r.left; });
     return L === Infinity ? bl.left : L; };
+  const svgInk = (sv) => { const w = sv.ownerDocument.defaultView; let L = Infinity; sv.querySelectorAll("path, rect, circle, ellipse, line, polyline, polygon, text, image, use").forEach((n) => { const r = n.getBoundingClientRect(); if (r.width < 0.5 && r.height < 0.5) return;
+      const cs = w.getComputedStyle(n); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.02 || ((cs.fill === "none" || /rgba\([^)]*,\s*0\)$/.test(cs.fill)) && (cs.stroke === "none" || /rgba\([^)]*,\s*0\)$/.test(cs.stroke)) && n.tagName !== "text" && n.tagName !== "image")) return; L = Math.min(L, r.left); }); return L === Infinity ? sv.getBoundingClientRect().left : L; };
   const kitVersions = (c, on) => { const fr = c.querySelector("iframe"), d = fr.contentDocument; if (!d || !d.body || d.querySelectorAll(KBLK).length < 2) return false;
     c._xo = on; if (on) { d.body.classList.remove("x-leave"); d.body.classList.add("x-open");
       d.querySelectorAll(KBLK).forEach((b) => { let w = b.querySelector(":scope > .x-sh"); if (!w) { w = d.createElement("div"); w.className = "x-sh"; [...b.children].filter((k) => !k.matches(".ds-cap, figcaption")).forEach((k) => w.append(k)); b.append(w); } /* its content in one holder the product's own styles never move */ w.style.transform = ""; const off = kitLeft(b) - b.getBoundingClientRect().left; if (off > 0.5) w.style.transform = `translateX(${-off}px)`; });
       fr.style.height = Math.ceil(d.body.scrollHeight + 48) + "px";
+      /* a live figure that opens (a field's menu) grows past the page it sat in: the frame follows, so nothing it opens is cut off */
+      if (!fr._mo) { fr._mo = new MutationObserver(() => requestAnimationFrame(() => { if (!c._xo) return; const hh = Math.ceil(Math.max(d.body.scrollHeight, d.documentElement.scrollHeight) + 48); if (Math.abs(parseFloat(fr.style.height) - hh) > 1) fr.style.height = hh + "px"; })); fr._mo.observe(d.body, { subtree: true, childList: true, attributes: true }); }
       c.querySelectorAll(".sk-dv").forEach((e) => e.remove()); [...d.querySelectorAll(KBLK)].slice(1).forEach((b, i) => { const dv = h("div", "sk-dv", c); dv._b = b; dv.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 40 * (i + 1), easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }); });
       sxRefit(c); } return true; };
   const kitLoad = (c) => { const fr = c.querySelector("iframe");
@@ -2241,7 +2252,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       setTimeout(() => kitMeasure(c), 350); setTimeout(() => kitMeasure(c), 1200); };
     fr.src = `kit/components/${c.dataset.kit}/preview.html`; };
   let sxIO = null, sxOpenEl = null;
-  const sxScroll = (c, dy) => { const fr = c.querySelector("iframe"), d = fr.contentDocument, tf = c._tf; if (!d || !d.body || !tf || !c._xo) return false;
+  const sxScroll = (c, dy) => { if (c._live) return liveScroll(c, dy); const fr = c.querySelector("iframe"), d = fr.contentDocument, tf = c._tf; if (!d || !d.body || !tf || !c._xo) return false;
     const fb = d.querySelector(KBLK), top = fb ? fb.getBoundingClientRect().top : 0, max = Math.max(0, (d.body.scrollHeight - top) * tf.sc - (c.clientHeight - sxTop(c) - 20));
     const sy = Math.max(0, Math.min(max, (c._sy || 0) + dy)); if (sy === (c._sy || 0)) return max > 0; c._sy = sy; sxRefit(c); const hd = c.querySelector(".sk-h"); if (hd) hd.classList.toggle("is-sc", sy > 0); return true; };
   // the grid has no holes: each box goes in the first place it fits, then any empty square is taken by the box beside it (or above,
@@ -2665,7 +2676,82 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const sxTop = (c) => { const hd = c.querySelector(".sk-h"); return hd ? hd.offsetTop + hd.offsetHeight + 12 : 0; };
   const sxFitTf = (c, open) => { const nw = open && AUD !== "agents" ? NOTE_W : 0; if (open) { const col = sxCol(c, c.clientWidth - nw), hd = c.querySelector(".sk-h"); if (hd) Object.assign(hd.style, { left: col.x + "px", right: "auto", width: col.w + "px" }); if (c === sxOpenEl) $("back").style.left = col.x - 8 + "px"; }
     const top = open ? sxTop(c) : 0, tf = kitTf(c, c.clientWidth - nw, c.clientHeight - top, open); if (tf) tf.y += top; return tf; };
-  const sxRefit = (c) => { const open = c.classList.contains("is-open") && !c._closing; kitSet(c, sxFitTf(c, open)); const tf = c._tf; if (tf) c.querySelectorAll(".sk-dv").forEach((dv) => { dv.style.top = tf.y + dv._b.getBoundingClientRect().top * tf.sc + "px"; dv.style.right = (AUD !== "agents" ? NOTE_W : 0) + "px"; }); };
+  // ---- an open component, live (live.js): each kind is the real North, running in its own frame, cropped to the component and set
+  // under the header on the header's left edge, at its real size (smaller only when it can't fit the page). Until every kind has
+  // arrived the box shows its picture; then the live ones take over. Kinds are titled, with a line between, only when there's
+  // more than one (Seth, Dec 14: "the components should be interactive. its for when there is more than one type")
+  const LVF = '[class*="tip"], [role="menu"], [role="listbox"], [role="dialog"], [class*="-menu"], [class*="popover"], .ff-m'; /* what floats out of a component: tips, menus */
+  const lvSleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const lvCol = (c) => { const nw = AUD !== "agents" ? NOTE_W : 0, W = c.clientWidth - nw, GX = parseFloat(getComputedStyle(stage).getPropertyValue("--gx")) || 48; return { W, GX, nw }; };
+  function liveStart(c) { const recs = window.NORTH_LIVE && window.NORTH_LIVE.R[c.dataset.kit]; if (!recs || !recs.length) return false;
+    const L = (c._live = { items: [], sy: 0, total: 0, shown: false });
+    recs.forEach((rec, i) => { const f = document.createElement("iframe"), vw = rec.phone ? 390 : 1440, vh = rec.phone ? 844 : 900; f.className = "lv-f"; f.title = (rec.t ? rec.t + ": " : "") + c.querySelector("b").textContent + ", live";
+      Object.assign(f.style, { width: vw + "px", height: vh + "px" }); const it = { rec, f, vw, vh, el: null, ready: false, fail: false };
+      if (recs.length > 1) { it.h = h("div", "lv-h", c); it.h.textContent = rec.t; } if (i) it.dv = h("div", "sk-dv lv-dv", c);
+      c.append(f); f.src = "north.html" + (rec.hash ? "#" + rec.hash : ""); L.items.push(it);
+      /* boot as soon as the app has drawn, not at the frame's load (that waits for every picture and font) */
+      const poll = () => { if (c._live !== L) return; let d = null; try { d = f.contentDocument; } catch {} if (d && /north\.html/.test(d.URL) && d.querySelector(".main, .nmc-top, .chat-shell")) liveBoot(c, it); else setTimeout(poll, 150); }; setTimeout(poll, 200); });
+    setTimeout(() => { if (c._live === L && !L.shown) liveShow(c); }, 26000); /* a kind that never arrives doesn't hold the rest back */
+    const loop = () => { if (sxOpenEl !== c || c._live !== L) return; if (L.shown) liveFit(c); L.raf = requestAnimationFrame(loop); }; L.raf = requestAnimationFrame(loop); return true; }
+  async function liveBoot(c, it) { const L = c._live, alive = () => c._live === L && sxOpenEl === c; const w = it.f.contentWindow, d = w.document;
+    try { const st = d.createElement("style"); st.textContent = ".ob-tip{display:none!important}html,body{background:transparent!important}"; d.head.append(st); } catch {}
+    await lvSleep(1200); /* the app settled before anything is pressed */
+    let el = await window.NORTH_LIVE.run(w, it.rec, alive); if (!alive()) return;
+    if (!el && !it.retried) { it.retried = true; try { w.location.reload(); } catch {} const poll = () => { if (!alive()) return; let d2 = null; try { d2 = it.f.contentDocument; } catch {} if (d2 && d2.readyState !== "loading" && d2.querySelector(".main, .nmc-top, .chat-shell")) liveBoot(c, it); else setTimeout(poll, 150); }; setTimeout(poll, 400); return; } /* once more from a fresh load before it gives up */
+    if (!el) { it.fail = true; liveMaybeShow(c); return; }
+    // too wide for the page: narrow the app (its layout is fluid) before shrinking the component
+    const { W, GX } = lvCol(c), cw = W - 2 * GX; let r = el.getBoundingClientRect();
+    for (let k = 0; k < 4 && !it.rec.phone && r.width > cw + 1 && it.vw > 980; k++) { it.vw = Math.max(980, Math.round(it.vw - (r.width - cw) - 40)); it.f.style.width = it.vw + "px"; await lvSleep(450); el = window.NORTH_LIVE.find(d, it.rec.sel, it.rec.idx) || el; r = el.getBoundingClientRect(); } /* narrower, step by step, until it fits or the app is as narrow as the desk goes */
+    if (r.height > it.vh - 40) { it.vh = Math.ceil(r.height + 160); it.f.style.height = it.vh + "px"; await lvSleep(300); }
+    r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > it.vh) { window.NORTH_LIVE.scrollTo(w, el, r.height > it.vh - 40 ? "start" : "center"); await lvSleep(350); } /* inside the app only: scrollIntoView would scroll this page too */
+    /* what floats over the app (the phone's North button, a toast) isn't the component: hidden unless it's part of it */
+    d.querySelectorAll("body *").forEach((e) => { if (e.contains(el) || el.contains(e)) return; const cs = w.getComputedStyle(e); if (cs.position === "fixed" && cs.visibility !== "hidden" && !(e.closest && e.closest(LVF))) e.style.setProperty("visibility", "hidden", "important"); });
+    it.el = el; liveClear(it); d.addEventListener("wheel", (e) => { if (sxOpenEl !== c) return; for (let n = e.target; n && n !== d.body; n = n.parentElement) { const cs = w.getComputedStyle(n); if (/auto|scroll/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1 && it.el.contains(n)) return; } e.preventDefault(); liveScroll(c, e.deltaY * (it.s || 1)); }, { passive: false, capture: true });
+    /* the keys stay the page's: Esc still steps back out of a live component (unless the component used it, as a menu closing does),
+       and an app that put focus somewhere outside the component (a chat's composer) gives it back */
+    w.addEventListener("keydown", (e) => { if (e.key !== "Escape" || sxOpenEl !== c) return; /* a menu open in the component closes first; otherwise Esc is the page's, never the app's (the app's would close the chat the component lives in) */
+      const open = [...d.querySelectorAll(LVF)].some((x) => { const q = x.getBoundingClientRect(), cs = w.getComputedStyle(x), r = it.el.getBoundingClientRect(); return q.width > 2 && q.height > 2 && cs.visibility !== "hidden" && cs.display !== "none" && +cs.opacity > 0.05 && !x.contains(it.el) && q.right > r.left - 260 && q.left < r.right + 260 && q.bottom > r.top - 260 && q.top < r.bottom + 260; });
+      if (open) return; e.preventDefault(); e.stopImmediatePropagation(); sxClose(); window.focus(); }, true);
+    const ae = d.activeElement; if (ae && ae !== d.body && !it.el.contains(ae)) { ae.blur(); window.focus(); }
+    await lvSleep(300); it.ready = true; liveMaybeShow(c); }
+  /* what's behind the component in the app (its panel's white, a card's edge) goes clear, so the component sits on this page's paper
+     with nothing around it that isn't its own (Seth, Dec 14: "weird strokes", "this weird white background") */
+  const liveClear = (it) => { for (let n = it.el.parentElement; n && n.tagName !== "HTML"; n = n.parentElement) { n.style.setProperty("background", "transparent", "important"); n.style.setProperty("box-shadow", "none", "important"); n.style.setProperty("border-color", "transparent", "important"); } it.cleared = it.el; };
+  /* the guard: however the preview arrived (before the box opened, after, in a slow frame), its first state sits under the header on
+     the header's left edge. Twice a second it checks, and if the content has drifted (above the header's foot, or off its edge by
+     more than 3px) it measures again and puts it back (Seth, Dec 14: "rest state is top left and the title next to it") */
+  function sxGuard(c) { if (sxOpenEl !== c || c._closing) return; if (!c._live || !c._live.shown) { try { const fr = c.querySelector("iframe:not(.lv-f)"), d = fr.contentDocument, fb = d && d.querySelector(KBLK), hd = c.querySelector(".sk-h");
+      if (fb && hd && !c._sy) { if (!c._u || !fr.classList.contains("is-in")) { kitMeasure(c); throw 0; } const tf = c._tf, cr = c.getBoundingClientRect(), hb = hd.getBoundingClientRect(), R = fb.getBoundingClientRect(), x = c._xo ? kitLeft(fb) : R.left;
+        const l = cr.left + (tf ? tf.x : 0) + x * (tf ? tf.sc : 1), t = cr.top + (tf ? tf.y : 0) + R.top * (tf ? tf.sc : 1);
+        if (!tf || Math.abs(l - hb.left) > 3 || t < hb.bottom - 2) { kitMeasure(c); if (c._opened && !c._live && !c._xo) kitVersions(c, true); sxRefit(c); } } } catch {} }
+    setTimeout(() => sxGuard(c), 500); }
+  const liveMaybeShow = (c) => { const L = c._live; if (L && !L.shown && L.items.every((it) => it.ready || it.fail)) liveShow(c); };
+  function liveShow(c) { const L = c._live; if (!L || L.shown) return; const ok = L.items.filter((it) => it.ready); if (!ok.length) { c._live = null; L.items.forEach((it) => { it.f.remove(); it.h && it.h.remove(); it.dv && it.dv.remove(); }); kitVersions(c, true); return; }
+    L.items.filter((it) => !it.ready).forEach((it) => { it.f.remove(); it.h && it.h.remove(); it.dv && it.dv.remove(); }); L.items = ok; if (ok.length < 2) ok.forEach((it) => { it.h && it.h.remove(); it.h = null; it.dv && it.dv.remove(); it.dv = null; }); if (ok[0].dv) { ok[0].dv.remove(); ok[0].dv = null; }
+    L.shown = true; liveFit(c); c.querySelector("iframe:not(.lv-f)").classList.add("is-out"); L.items.forEach((it) => { it.f.classList.add("is-on"); it.h && it.h.classList.add("is-on"); }); }
+  const lvReach = (it) => { const el = it.el, w = it.f.contentWindow, R = el.getBoundingClientRect(); let t = R.top, b = R.bottom, r = R.right;
+    const tw = w.document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT, { acceptNode: (n) => { const cs = w.getComputedStyle(n); if (cs.display === "none" || cs.visibility === "hidden") return NodeFilter.FILTER_REJECT; const q = n.getBoundingClientRect(); if (q.width && q.height) { t = Math.min(t, q.top); b = Math.max(b, q.bottom); r = Math.max(r, q.right); } return cs.overflowX !== "visible" || cs.overflowY !== "visible" ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+    while (tw.nextNode()); it.pad = { t: Math.max(0, R.top - t), b: Math.max(0, b - R.bottom), r: Math.max(0, r - R.right) }; it.padAt = performance.now(); };
+  function liveFit(c) { const L = c._live; if (!L) return; const { W, GX, nw } = lvCol(c);
+    L.items.forEach((it) => { if (!it.ready) return; let el = it.el; if (!el || !el.isConnected) { el = window.NORTH_LIVE.find(it.f.contentDocument, it.rec.sel, it.rec.idx); if (el) it.el = el; } if (it.el && it.cleared !== it.el) liveClear(it);
+      it.r = el && el.isConnected ? el.getBoundingClientRect() : null;
+      if (!it.r) { it.gone = it.gone || performance.now(); if (performance.now() - it.gone > 1500 && !it.again) { it.again = true; (async () => { const w = it.f.contentWindow; try { if (it.rec.hash != null) w.location.hash = it.rec.hash; } catch {} await lvSleep(500); const e = await window.NORTH_LIVE.run(w, it.rec, () => c._live === L); if (e) it.el = e; it.gone = 0; it.again = false; })(); } } else it.gone = 0; });
+    const aw = Math.max(560, ...L.items.map((it) => (it.r ? it.r.width : 0))), cw = Math.min(W - 2 * GX, aw), x = Math.round((W - cw) / 2), hd = c.querySelector(".sk-h");
+    if (hd) Object.assign(hd.style, { left: x + "px", right: "auto", width: cw + "px" }); if (c === sxOpenEl) $("back").style.left = x - 8 + "px";
+    const top = sxTop(c) + 8; let y = top - L.sy;
+    L.items.forEach((it, i) => { if (it.dv) { Object.assign(it.dv.style, { top: y + 32 + "px", right: nw + "px" }); y += 64; } if (it.h) { Object.assign(it.h.style, { left: x + "px", top: y + "px" }); y += 32; }
+      const r = it.r; if (!r) { y += it.lastH || 0; return; } const s = (it.s = Math.min(1, cw / r.width)); if (!it.pad || performance.now() - it.padAt > 400) { try { lvReach(it); } catch { it.pad = { t: 0, b: 0, r: 0 }; } }
+      const P = it.pad; y += P.t * s; let l = r.left, t = r.top - P.t, rr = r.right + P.r, b = r.bottom + P.b; /* its own parts that reach past its box are part of it */
+      try { it.f.contentDocument.querySelectorAll(LVF).forEach((e) => { if (e.contains(it.el)) return; const q = e.getBoundingClientRect(); if (q.width < 2 || q.height < 2 || q.width > 760 || q.height > 760 || q.right < r.left - 260 || q.left > r.right + 260 || q.bottom < r.top - 260 || q.top > r.bottom + 260) return;
+        const cs = it.f.contentWindow.getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05) return; l = Math.min(l, q.left); t = Math.min(t, q.top); rr = Math.max(rr, q.right); b = Math.max(b, q.bottom); }); } catch {}
+      it.f.style.transform = `translate(${(x - r.left * s).toFixed(1)}px, ${(y - r.top * s).toFixed(1)}px) scale(${s})`;
+      it.f.style.clipPath = `inset(${(t - 1).toFixed(1)}px ${(it.vw - rr - 1).toFixed(1)}px ${(it.vh - b - 1).toFixed(1)}px ${(l - 1).toFixed(1)}px round 10px)`; it.lastH = (r.height + P.t + P.b) * s; it.f.dataset.box = [x, y - P.t * s, r.width * s, (r.height + P.t + P.b) * s, s].map((v) => +v.toFixed(2)).join(","); y += (r.height + P.b) * s; });
+    L.total = y + L.sy - top; }
+  function liveScroll(c, dy) { const L = c._live; if (!L || !L.shown) return false; const max = Math.max(0, L.total - (c.clientHeight - sxTop(c) - 32)); const sy = Math.max(0, Math.min(max, L.sy + dy)); if (sy === L.sy) return max > 0;
+    L.sy = sy; liveFit(c); const hd = c.querySelector(".sk-h"); if (hd) hd.classList.toggle("is-sc", sy > 0); return true; }
+  function liveStop(c, fade) { const L = c._live; if (!L) return; cancelAnimationFrame(L.raf); c._live = null; const kit = c.querySelector("iframe:not(.lv-f)"); kit && kit.classList.remove("is-out");
+    c.querySelectorAll(".lv-f, .lv-h, .lv-dv").forEach((e) => { if (fade) { e.classList.remove("is-on"); e.style.opacity = 0; setTimeout(() => e.remove(), 200); } else e.remove(); }); }
+  const sxRefit = (c) => { const open = c.classList.contains("is-open") && !c._closing; kitSet(c, sxFitTf(c, open)); const tf = c._tf; if (tf) c.querySelectorAll(".sk-dv:not(.lv-dv)").forEach((dv) => { dv.style.top = tf.y + dv._b.getBoundingClientRect().top * tf.sc + "px"; dv.style.right = (AUD !== "agents" ? NOTE_W : 0) + "px"; }); };
   const sxNotes = (c) => { let n = c.querySelector(".sk-n"); if (AUD === "agents") { if (n) n.remove(); return; }
     if (!n) n = h("div", "side sk-n", c); n.innerHTML = c._n.people(); chooseWire(n); n.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
     const gb = n.querySelector(".sk-go"); if (gb) gb.onclick = () => nav(gb.dataset.go); };
@@ -2681,14 +2767,14 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       return { component: kc.id, group: kc.group, says: kc.sub, ...(kc.choose ? { choose: (({ use, not, instead, has, missing, note }) => ({ use, not, instead, states: has, notDesignedYet: missing, ...(note ? { note } : {}) }))(kc.choose) } : {}), code, styles, preview: `design-system/project/components/${kc.id}/preview.html`, readme: `design-system/project/components/${kc.id}/README.md` }; };
     c._n = { spec, people: () => `${chooseHTML(kc)}${kc.choose ? "<h5>Details</h5>" : ""}<div class="md">${mdHTML(parts.join("\n\n"))}</div>${c.dataset.part ? `<button class="sk-go" data-go="${esc(c.dataset.part)}">Watch it move →</button>` : ""}`,
       agents: () => `${FROW("components/" + (kc.id || name))}<pre class="spec-out">${jsonView(spec())}</pre><h5>README.md</h5><pre class="spec-out">${esc(kc.readme || "")}</pre>` };
-    leaveAll(c); showState(c, -1); c._user = null; { const d = c.querySelector("iframe").contentDocument; d && d.body && d.body.classList.remove("x-gfx"); } sxOpenEl = c; c._ga = [c.style.gridColumn, c.style.gridRow]; c.style.gridColumn = c.style.gridRow = "auto"; /* placed by its own left and top on the grid, not inside its grid area */ c.classList.add("is-open"); secDoc.classList.add("is-locked");
+    leaveAll(c); showState(c, -1); c._user = null; { const d = c.querySelector("iframe").contentDocument; if (d && d.body) { d.body.classList.remove("x-gfx"); if (d.readyState === "complete") requestAnimationFrame(() => kitMeasure(c)); } } /* measured again open: closed, a part can hide what it is (the tooltip's tip), and a page measured empty was never placed */ sxOpenEl = c; c._ga = [c.style.gridColumn, c.style.gridRow]; c.style.gridColumn = c.style.gridRow = "auto"; /* placed by its own left and top on the grid, not inside its grid area */ c.classList.add("is-open"); secDoc.classList.add("is-locked");
     backShow(SECS[cur] ? SECS[cur].name : "Back"); const hd = h("div", "sk-h", c); hd.innerHTML = PH(name, esc(intro.replace(/`/g, ""))); drawSide(); /* its header, then its notes (people) or the side panel (agents) */
     const b = sxBox(); Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
     const E = "cubic-bezier(.32,.72,0,1)", D = 620, t0 = performance.now(); /* open.expand */
     c.animate([{ left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }], { duration: D, easing: E, fill: "forwards" });
-    const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, sxFitTf(c, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); }; c._ut = 0; requestAnimationFrame(follow); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; kitVersions(c, true); }, D - 60);
+    const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, sxFitTf(c, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); }; c._ut = 0; requestAnimationFrame(follow); const live = liveStart(c); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; if (!live) kitVersions(c, true); sxGuard(c); }, D - 60);
     [hd, c.querySelector(".sk-n")].filter(Boolean).forEach((e, i) => e.animate([{ opacity: 0, transform: i ? "translateX(12px)" : "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 260 + i * 60, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" })); }
-  function sxClose(now) { const c = sxOpenEl; if (!c) return; sxOpenEl = null; $("back").style.left = ""; const r0 = c._r0, b = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight };
+  function sxClose(now) { const c = sxOpenEl; if (!c) return; sxOpenEl = null; liveStop(c, !now); $("back").style.left = ""; const r0 = c._r0, b = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight };
     backShow(trail.length ? NAME[trail[trail.length - 1]] || "Back" : ""); drawSide();
     const done = () => { c.getAnimations().forEach((a) => a.cancel()); c.classList.remove("is-open"); c._ut = 0; c._xo = c._opened = c._closing = false; c._sy = 0; c._u = c._u0 || c._u; { const fr = c.querySelector("iframe"), d = fr.contentDocument; d && d.body && (d.body.classList.remove("x-open", "x-leave"), d.body.classList.add("x-gfx")); fr.style.height = fr.style.width = ""; } ["left", "top", "width", "height"].forEach((k) => (c.style[k] = "")); if (c._ga) [c.style.gridColumn, c.style.gridRow] = c._ga; c.querySelectorAll(".sk-n, .sk-h, .sk-dv").forEach((e) => e.remove()); { const d = c.querySelector("iframe").contentDocument; d && d.querySelectorAll(".x-sh").forEach((k) => (k.style.transform = "")); } c._ph && c._ph.remove(); secDoc.classList.remove("is-locked"); kitFit(c, c.clientWidth, c.clientHeight);
       if (cur && cur.startsWith("s-")) { try { history.replaceState(null, "", "#" + cur); } catch {} } };

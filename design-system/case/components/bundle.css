@@ -2887,8 +2887,8 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 .hd-orb { position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; }
 .hd-orb > * { display: block; }
 /* live: side by side, taking turns, each lifts and leans in as if it's its turn to talk */
-.hd.is-live .hd-orb { animation: hdTalk 1.5s cubic-bezier(.45,0,.55,1) infinite; animation-delay: calc(var(--i) * .5s); }
-@keyframes hdTalk { 0%, 60%, 100% { transform: translate(0, 0) scale(1); } 20% { transform: translate(0, -3.5px) scale(1.12); } 40% { transform: translate(0, 0) scale(.96); } }
+.hd.is-live .hd-orb { animation: hdTalk 2.4s cubic-bezier(.45,0,.55,1) infinite; animation-delay: calc(var(--i) * .8s); }
+@keyframes hdTalk { 0%, 40%, 100% { transform: none; } 14%, 26% { transform: translateY(-2px) scale(1.06); } } /* a turn each: up a step and settle. The old bounce (up 3.5px, 1.12, then .96 every 1.5s) read as shaking (Seth, Dec 11) */
 .hd-room { overflow: hidden; margin-left: 36px; }
 .hd-room ol { list-style: none; margin: 0; padding: 0; border: 1px solid #e8e8e8; border-radius: 12px; background: #fff; }
 .hd-room li { display: grid; grid-template-columns: 76px 1fr; gap: 12px; padding: 12px 16px; border-top: 1px solid #ededed; font-size: 14px; line-height: 1.45; }
@@ -4695,9 +4695,6 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rt-b.is-q:hover { color: var(--navy); }
 .rt-b.is-pri:disabled { transform: none !important; box-shadow: none !important; }
 .fcard-s > .hv-fill, .rt-b > .hv-fill { border-radius: inherit; }
-.rt-edit { display: flex; gap: 8px; margin-top: 10px; padding: 0 16px; }
-.rt-edit input { flex: 1; min-width: 0; height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: var(--paper); font: inherit; font-size: 14px; color: var(--navy); outline: none; }
-.rt-edit input::placeholder { color: var(--mute); }
 .rt-prev { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
 .rt-prev > :first-child { margin-top: 12px; }
 .rt-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; align-items: center; width: calc(100% + 16px); padding: 6px 8px; margin: 0 -8px; border: 0; border-radius: 6px; background: transparent; font: inherit; text-align: left; color: inherit; cursor: pointer; box-sizing: border-box; }
@@ -5136,9 +5133,51 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rt-notes { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .rt-notes li { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 32px; font-size: 14px; line-height: 20px; color: var(--navy); border-bottom: 0.5px solid var(--line); }
 .rt-notes li .ibtn { color: var(--mute); }
-.rt-add input { width: 100%; height: 32px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; color: var(--navy); outline: none; }
-.rt-add input::placeholder { color: var(--mute); }
-.rt-notes li.rt-add { border-bottom: 0; }
+.rt-notes li.rt-add { display: block; padding-top: 12px; border-bottom: 0; } /* the add row is a form field (forms.jsx) */
+/* Field (forms.jsx): the name sits inside, steps up when you click in (Seth's Figma, Dec 14: North · Form field). A navy tint, radius 4
+   (radius-check), a 0.5 hairline in --line on every state, drawn inset (an outline or border rounds up to 1px) (an edge, never a focus signal: focus is the deeper tint). 24 + 20 + 8 = 52 tall */
+.ff-w { position: relative; display: grid; gap: 6px; width: 100%; } /* a menu grows out of it, so it holds the menu */
+.ff { position: relative; min-height: 52px; border-radius: 4px; background: rgba(9, 53, 85, 0.045); box-shadow: inset 0 0 0 .5px var(--line); cursor: text; transition: background-color .2s ease; }
+.ff.is-focus { background: rgba(9, 53, 85, 0.075); }
+.ff-l { position: absolute; left: 12px; right: 12px; top: 0; height: 52px; display: flex; align-items: center; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; transform-origin: 0 50%; transition: transform var(--ff-d, .2s) var(--ff-e, ease); }
+.ff.is-up .ff-l { transform: translateY(-10px) scale(.7143); } /* 14 → 10, its centre 26 → 16: the line above what you type */
+.ff-i { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 24px 12px 8px; border: 0; border-radius: 4px; background: none; outline: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink); caret-color: var(--ink); resize: none; }
+textarea.ff-i { overflow: hidden auto; max-height: 192px; overflow-wrap: anywhere; transition: height var(--ff-d, .2s) var(--ff-e, ease); } /* wraps and grows down a line at a time (forms.jsx sets its height), never runs off sideways; past eight lines it scrolls */
+.ff-e { margin: 0; padding: 0 12px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--alert); }
+@media (max-width: 960px) { .ff-i { font-size: 16px; line-height: 20px; padding: 24px 12px 8px; font-weight: 500; } .ff-l { font-size: 16px; line-height: 20px; font-weight: 500; } .ff.is-up .ff-l { transform: translateY(-10px) scale(.6875); } } /* the phone types at 16 and 500 (smaller zooms the page; thinner reads as disabled); the name steps up to 11, the least the phone shows */
+@media (prefers-reduced-motion: reduce) { .ff-l, .ff-i { transition: none; } }
+/* kinds (forms.jsx; North · Form field in Figma): a prefix or suffix, a menu; the line under it. Grey describes the field (the name in --mute); the answer is the darker grey, --ink. No icons: the name says what goes in */
+.ff-ch { position: absolute; right: 12px; top: 16px; color: var(--mute); pointer-events: none; transition: transform var(--ff-d, .2s) var(--ff-e, ease); } /* 20, a 10 by 5 chevron at 1.5 */
+.ff.has-chev .ff-l { right: 44px; } .ff.has-chev .ff-i { padding-right: 44px; }
+.ff.is-sel, .ff.is-sel .ff-sel { cursor: pointer; } .ff-sel { min-height: 52px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: none; }
+.ff-row { display: flex; align-items: baseline; box-sizing: border-box; width: 100%; min-height: 52px; padding: 24px 12px 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink); } /* the answer: North's dark grey (--ink, #545454), the grey of a menu's other options (Seth, Dec 14) */
+.ff-n { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; background: none; outline: none; font: inherit; color: inherit; caret-color: var(--ink); }
+.ff-n.is-fit { flex: none; } .ff-mir { position: absolute; visibility: hidden; white-space: pre; pointer-events: none; } /* measures a percent's number */ .kind-amount .ff-row, .kind-percent .ff-row { font-variant-numeric: tabular-nums; } /* the figures line up */
+.ff-pre, .ff-suf { flex: none; white-space: pre; opacity: 0; transition: opacity var(--ff-d, .2s) var(--ff-e, ease); } .ff.is-up .ff-pre, .ff.is-up .ff-suf { opacity: 1; } /* part of the answer: navy, no gap */
+.ff-pre.is-btn { all: unset; position: relative; margin: 0 0 0 -4px; padding: 0 4px; border-radius: 4px; font: inherit; color: inherit; cursor: pointer; opacity: 0; transition: opacity var(--ff-d, .2s) var(--ff-e, ease); } /* the phone's code: tap it to pick a country */
+/* open, the field is the top of North's menu: its words stay, its tint gives way to the menu's paper, and the options grow down out of it */
+.ff-m { position: absolute; left: 0; right: 0; top: 0; z-index: 30; padding-top: var(--fh, 52px); border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 0.5px var(--edge), 0 16px 32px -16px rgba(9,53,85,.35); animation: ffMenu var(--mo-d, .62s) var(--mo-e, cubic-bezier(.16,1,.3,1)) both; }
+.ff-w.is-open .ff { z-index: 31; background: transparent; box-shadow: none; } .ff-w.is-open .ff-ch { transform: rotate(180deg); }
+.ff-m-l { display: flex; flex-direction: column; max-height: 296px; overflow-y: auto; padding: 4px; border-top: 0.5px solid var(--line); }
+/* the chosen option is navy, name and figure; the rest are dark grey, one weight (drop.jsx, the agents' menus) */
+.ff-o { all: unset; box-sizing: border-box; position: relative; display: flex; align-items: center; gap: 6px; flex: none; height: 32px; padding: 0 10px 0 6px; border-radius: 6px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--ink); cursor: pointer; animation: menuIn .34s .12s cubic-bezier(.22,1,.36,1) both; }
+.ff-o > b { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ff-o > em { font-style: normal; font-weight: 400; color: var(--mute); font-variant-numeric: tabular-nums; }
+.ff-o.is-on, .ff-o.is-on > em { color: var(--navy); } .ff-o.is-act:not(.hv-host) { background: var(--hover); } .ff-tk-s { display: inline-flex; width: 16px; height: 16px; flex: none; color: var(--navy); }
+.ff-none { padding: 7px 10px 7px 28px; font-size: 13px; line-height: 18px; color: var(--mute); }
+@keyframes ffMenu { from { clip-path: inset(0 0 calc(100% - var(--fh, 52px)) 0 round 8px); } to { clip-path: inset(-40px -40px -40px -40px round 8px); } }
+/* the line under a field: what North can fix is the fix itself, a navy move (a tap or Tab); a hint is quiet. Both start with the words */
+.ff-h { margin: 0; padding: 0 12px; font-size: 12px; line-height: 16px; color: var(--mute); }
+.ff-s { all: unset; box-sizing: border-box; justify-self: start; padding: 0 12px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(9,53,85,.35); transition: text-decoration-color .2s; } .ff-s:hover, .ff-s:focus-visible { text-decoration-color: var(--navy); } /* the fix, underlined like North's other one-line moves (an agent's suggestion line) so it reads as a tap (Seth) */
+@media (max-width: 960px) { .ff-row { font-size: 16px; padding: 24px 12px 8px; } .ff-o { height: 40px; font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .ff-m, .ff-o { animation: none; } }
+/* adding someone on their side (teams.jsx AddThem): a text move under the list; the form grows in place, the fields stacked */
+/* the move matches its neighbours (Draft email, Call): same size, weight and hover, its text on the list's left edge */
+.tm-rows li.dp-add { padding: 8px 0 0; }
+.dp-add-b { all: unset; cursor: pointer; display: inline-flex; align-items: center; height: 30px; margin-left: -10px; padding: 0 10px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--navy); white-space: nowrap; }
+.dp-add-b:hover { background: rgba(9,53,85,.07); } .dp-add-b:focus-visible { box-shadow: 0 0 0 2px rgba(9,53,85,.35); }
+/* hidden only while it grows (teams.jsx), so the Role menu can drop past it once open */
+.dp-add-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 6px 0 12px; }
+.dp-add-a { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 8px; }
 
 .ch-about { margin: 4px 0 18px; }
 .fx-rel b { font-weight: 500; }
@@ -5222,7 +5261,6 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rx-seg { display: flex; flex-direction: column; align-items: stretch; width: 100%; }
 .rx-seg button { height: auto; min-height: 30px; padding: 5px 10px; text-align: left; line-height: 18px; }
 .rx-notes li { font-size: 13px; min-height: 30px; }
-.rx-notes input { width: 100%; height: 30px; border: 0; outline: 0; background: none; font: inherit; font-size: 13px; color: var(--navy); padding: 0; }
 .rx-acts { display: flex; gap: 8px; margin: -4px 0 0; padding: 0; }
 .rx-runs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .rx-runs li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 7px 0; font-size: 12px; line-height: 16px; color: var(--mute); }
@@ -5619,10 +5657,8 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more), html :is
 .nd-wrap .nd-mv { margin-top: 20px; padding: 0; --face-col: 22px; }
 .nd-wrap .nd-mv .fd-mv-h { margin: 0 0 4px 20px !important; }
 .nd-wrap .nd-mv .fd-mv-r { padding: 6px 20px; min-height: 44px; transition: background-color .8s ease, box-shadow .8s ease; }
-/* the hand-off reads as one lit line: it holds lit where it was, travels lifted, lands and lets the light go */
-.nd-row.is-going { background: var(--paper); border-radius: 12px; }
-.nd-row.is-going .nd-in::before, .nd-row.is-going + .nd-row .nd-in::before { display: none; }
-.nd-wrap .nd-mv .fd-mv-r.is-fly { background: var(--paper); box-shadow: 0 10px 28px rgba(9,53,85,.10); }
+/* the hand-off: the row stays where it was, saying who has it, then travels and lands. No box behind it at any point (Seth, Dec 11:
+   a cream box appeared behind the approved row), so the going row keeps the look of every other row */
 .nd-mv-l { overflow: visible; }
 .nd-mv-tg { display: inline-flex; align-items: baseline; gap: 10px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
 .nd-mv-tg svg { align-self: center; color: var(--mute); transition: transform .3s cubic-bezier(.22,1,.36,1); }

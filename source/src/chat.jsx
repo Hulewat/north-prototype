@@ -1786,7 +1786,7 @@ const ctxText = (c) => (c.k === "text" ? `“${c.t}”` : c.t);
 
 // the topics rail: one line per subject down the chat's left edge. Hover and it opens into the list;
 // pick one and the thread scrolls to it, and your next question carries on from there.
-export function TopicsRail({ topics, active, onPick, M, open, setOpen, peek }) {
+export function TopicsRail({ topics, active, onPick, M, open, setOpen, peek, fill = "#fff" }) { // fill: the surface it pushes out of (the chat is white; shown alone on paper, paper)
   const t = useRef(null), [up, setUp] = useState(false); // stays raised until the panel has fully gone back into the line
   const cur = topics.some((x) => x.title === active) ? active : topics[topics.length - 1]?.title; // never none: the newest, if the scroll hasn't said
   // the joints: where the divider turns into the panel's top and bottom lines, a 14px curve drawn as a vector stroke at exactly the
@@ -1806,7 +1806,7 @@ export function TopicsRail({ topics, active, onPick, M, open, setOpen, peek }) {
       <AnimatePresence onExitComplete={() => setUp(false)}>
         {open && (
           <motion.div ref={readG} className="ch-index-panel" initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0.999, transition: { duration: 0.52 } }}>
-            <PushShape axis="x" size={240} w={g.w} X={g.x} fill="#fff" className="tp-shape" />
+            <PushShape axis="x" size={240} w={g.w} X={g.x} fill={fill} className="tp-shape" />
             <motion.b initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.2, duration: 0.3, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}>Topics</motion.b>
             {peek && <small className="ch-index-peek">Every subject you've asked about. Hover this edge to come back to one.</small>}
             <ul>

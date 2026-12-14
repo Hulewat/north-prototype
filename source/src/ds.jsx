@@ -83,37 +83,19 @@ export const TYPES = {
   Range: [["Now against the target", () => <Viz V={TtvLollipop} />]],
   Area: [["A running total against pace", () => <Viz V={LogosArea} />]],
   // forms: the product's Field (forms.jsx), live; type in any of them. Names and people are North's own (team-talk.js, deals.js)
-  Field: [
-    ["Empty", () => <F label="Add something to look at" />],
-    ["Clicked in: the name steps up", () => <F label="Add something to look at" focused />],
-    ["Typing", () => <F label="Add something to look at" focused value="Speaker notes on every" />],
-    ["Filled", () => <F label="Add something to look at" value="Speaker notes on every slide" />],
-    ["Longer: it wraps and the box grows down", () => <F label="Add something to look at" value="Every objection they raised on the last two calls, whether the deck answers each one, and what their legal team asked us to send before the review" />],
-    ["Error: it says what to do", () => <F label="Add something to look at" value="Past deals like it that slipped" error="It’s on the list already. Change a word to add it as new." />],
-    ["With a hint, only when you'd otherwise wonder", () => <F label="Who to add" hint="They join this conversation, nothing else." />],
-  ],
-  EmailField: [
-    ["Empty", () => <F kind="email" label="Email" domain="fello.ai" />],
-    ["After the @: your company’s domain is a Tab away", () => <F kind="email" label="Email" domain="fello.ai" focused value="heather@" />],
-    ["A slip: tap it, or Tab, and it’s fixed", () => <F kind="email" label="Email" domain="fello.ai" value="heather@gmial.com" />],
-    ["Not finished: it says what’s missing", () => <F kind="email" label="Email" domain="fello.ai" value="priya@coastlinebrokers" />],
-    ["Filled", () => <F kind="email" label="Email" domain="fello.ai" value="priya@coastlinebrokers.com" />],
-  ],
-  PhoneField: [
-    ["Empty", () => <F kind="phone" label="Phone" />],
-    ["Filled: formatted as you type", () => <F kind="phone" label="Phone" value="+1 (813) 555-0119" />],
-    ["Another country: type + or paste it with its code", () => <F kind="phone" label="Phone" value="+44 20 7946 0958" />],
-    ["Short: it says how many digits are missing", () => <F kind="phone" label="Phone" value="+1 (813) 555-011" />],
-  ],
+  // one live field per kind: its states (clicked in, typing, a slip fixed, a menu open) are what happens when you use it, not
+  // pictures stacked under it (Seth, Dec 14: "the components should be interactive"). A page titles its figures only when it
+  // holds more than one kind (Amount: money and percent; Select: a short list and a long one)
+  Field: [["A field", () => <F label="Add something to look at" />]],
+  EmailField: [["An email", () => <F kind="email" label="Email" domain="fello.ai" />]],
+  PhoneField: [["A phone number", () => <F kind="phone" label="Phone" />]],
   AmountField: [
-    ["Empty", () => <F kind="amount" label="Deal value" />],
-    ["Filled: commas as you type; 40k becomes 40,000", () => <F kind="amount" label="Deal value" value="40,000" />],
-    ["Percent: the % right against the number", () => <F kind="percent" label="Discount" value="20" />],
+    ["Money", () => <F kind="amount" label="Deal value" />],
+    ["Percent", () => <F kind="percent" label="Discount" />],
   ],
   SelectField: [
-    ["Closed", () => <F kind="select" label="Owner" value="sam" options={OWNERS} />],
-    ["Open: the field becomes the top of the menu", () => <F kind="select" label="Owner" value="sam" options={OWNERS} opened room={148} />],
-    ["A long list narrows as you type, by name or code", () => <F kind="select" label="Country" value="United States" options={COUNTRY_OPTS} opened query="uni" room={116} />],
+    ["A short list", () => <F kind="select" label="Owner" value="sam" options={OWNERS} />],
+    ["A long list: type to narrow it", () => <F kind="select" label="Country" value="United States" options={COUNTRY_OPTS} />],
   ],
 };
 
@@ -131,10 +113,10 @@ function boot() { if (ready) return; ready = true; document.body.insertAdjacentH
 // single components, as the product draws them, for the system page to show and drive on their own (no page around them)
 function TopicsDemo() { // the chat's edge with its topics: hover the ticks and it pushes out (the real TopicsRail and PushShape)
   const [open, setOpen] = useState(false), topics = [{ title: "Outbound behind pace" }, { title: "Where Sales is behind" }, { title: "Path to $40M" }];
-  return <div className="dsc-edge"><TopicsRail topics={topics} active="Where Sales is behind" onPick={() => {}} M={{ chat: { obPeekMs: 3000 } }} open={open} setOpen={setOpen} /></div>;
+  return <div className="dsc-edge"><TopicsRail topics={topics} active="Where Sales is behind" onPick={() => {}} M={{ chat: { obPeekMs: 3000 } }} open={open} setOpen={setOpen} fill="#fefbf9" /></div>;
 }
 const COMPONENTS = { Topics: TopicsDemo };
-const CSS_C = `.dsc-edge{position:relative;width:560px;height:340px;border-left:1px solid #d3d3d3;--tp-line:#d3d3d3;--tp-w:1px;--tp-x:.5px}@media (min-resolution:2dppx){.dsc-edge{--tp-w:.5px;--tp-x:.75px;border-left-width:.5px}}.dsc-edge .ch-index{top:0;bottom:0}`;
+const CSS_C = `.dsc-edge{position:relative;width:560px;height:340px;border-left:1px solid #d3d3d3;--tp-line:#d3d3d3;--tp-w:1px;--tp-x:.5px}@media (min-resolution:2dppx){.dsc-edge{--tp-w:.5px;--tp-x:.75px;border-left-width:.5px}}.dsc-edge .ch-index{top:0;bottom:0}.dsc-edge .ch-index-panel>.tp-shape{background:#fefbf9}`; /* alone on the system page it pushes out of paper (Seth, Dec 14: "this weird white background") */
 window.North = {
   types: Object.keys(TYPES),
   components: Object.keys(COMPONENTS),

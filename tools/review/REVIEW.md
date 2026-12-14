@@ -287,3 +287,6 @@ name says what goes in. Check a form for navy anywhere that isn't a move, and fo
 Then: "let's just make that light grey the answer text." The answer is --ink (#545454), the grey of a menu's other options;
 the name stays --mute, smaller. Check the answer never goes navy or black.
 - A form in a page: does it open where its result lands, and does Esc close only the form (not the page)? (deal page, Dec 14)
+- The system page (Dec 14): open every component at 1288 and 1512 wide (node tools/review/audit-system.js): is the content under the
+  title on its left edge, at real size, live (hover it: does anything answer)? Is there a frozen copy of a state? Are there titles
+  when there's one kind? Then every move: is anything cut off, are hairlines as light as the product's, any stray line or edge?

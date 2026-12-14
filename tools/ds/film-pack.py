@@ -33,9 +33,11 @@ for i in range(n):
         out = im if out is None else Image.alpha_composite(out, im)
     out.save(png("all", i))
 
+# every scale is premultiplied (ffmpeg's premultiply/unpremultiply, PIL's RGBa): straight alpha mixed each light hairline with the
+# black of the clear pixels beside it, so the films' lines came out dark and their edges uneven (Seth, Dec 14: "why are these lines so dark")
 def enc(name):  # -auto-alt-ref 0 keeps the alpha; a keyframe every 12 frames keeps scrubbing quick
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", str(fps), "-start_number", "0", "-i", os.path.join(d, f"{name}-%d.png"),
-                    "-vf", "scale=trunc(iw*0.75/2)*2:trunc(ih*0.75/2)*2:flags=lanczos", "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p",
+                    "-vf", "format=rgba,premultiply=inplace=1,scale=trunc(iw*0.75/2)*2:trunc(ih*0.75/2)*2:flags=lanczos,unpremultiply=inplace=1", "-c:v", "libvpx-vp9", "-pix_fmt", "yuva420p",
                     "-crf", "30", "-b:v", "0", "-deadline", "good", "-cpu-used", "4", "-row-mt", "1", "-g", "12", "-auto-alt-ref", "0",
                     "-an", os.path.join(d, f"{name}.webm")], check=True)
 for L in layers + ["all"]:
@@ -43,7 +45,7 @@ for L in layers + ["all"]:
     # its first frame as a picture, at the video's size: the video's poster, so a film that's mounting (or an example you switch
     # to) shows its first moment at once instead of an empty stage while the video decodes (about half a second)
     first = Image.open(png(L, 0)).convert("RGBA")
-    first.resize((int(first.width * 0.75) // 2 * 2, int(first.height * 0.75) // 2 * 2), Image.LANCZOS).save(os.path.join(d, f"{L}-p.webp"), "WEBP", quality=86, method=4)
+    first.convert("RGBa").resize((int(first.width * 0.75) // 2 * 2, int(first.height * 0.75) // 2 * 2), Image.LANCZOS).convert("RGBA").save(os.path.join(d, f"{L}-p.webp"), "WEBP", quality=86, method=4)
 
 # strips: every other frame, as many as fit under webp's 16383px
 w, h = Image.open(png(layers[0], 0)).size

@@ -193,6 +193,25 @@ Every team page has the same structure: the team (people, score), an ask scoped 
 - **Marketing:** what's going out, on a ruler of days. **Onboarding:** each new customer's first week, day by day. **Customer Value:** renewals. **RevOps:** the data North runs on. **Product & Eng:** what other teams are waiting on.
 A file shown in the team's own section isn't repeated in Files.
 
+## The system page shows the real thing (Seth, Dec 14)
+"rest state is top left and the title next to it … the components should be interactive. its for when there is more than one
+type of component on the page like lists." And on the moves: "why are these lines so dark … this is cut off … weird strokes".
+- **An opened component is North, running.** The page loads the product (north.html) cropped to the component (case/live.js:
+  where it lives, the steps to get there, which element it is), at real size, under the title on the title's left edge. You hover,
+  tick, type and open it for real; a state is something you do to it, never a picture of it beside the live one. Until the live
+  one arrives the picture holds its place, already under the title.
+- **One per kind.** A page with one kind of component shows it alone, untitled. Titles and a full-width line between them only
+  when the page holds several kinds (Work list: Work, Home's needs-you card, Home's in-progress list; the chart types; money and
+  percent). A strip that repeats another kind's row isn't a kind.
+- **The component on the page's own paper.** Whatever the app paints behind it (its panel's white, a card's edge) and whatever
+  floats over it (the phone's North button) is cleared. A component that pushes out of a surface takes that surface's colour
+  (Topics alone pushes out of paper, not the chat's white).
+- **Nothing runs past its box or the page.** A whole page as an example is scaled to fit whole, never cut by the notes; the
+  Overview's asks scale as a group to stay one line inside their box; a figure stands inside its box with 16px clear.
+- **Films keep the product's lines.** Every scale of a film with alpha is premultiplied (ffmpeg premultiply, PIL RGBa): straight
+  alpha turned #e8e8e8 hairlines into ~#a8a8a8 and made edges uneven. A film's region never cuts a neighbour's divider into a
+  stray line.
+
 ## Showing North off (the design system's Overview, a deck, any showcase) (Seth, Dec 11)
 "The overview bento boxes are still lazy … the other looping animations are so quick and full of so much content it's not an actual bento box." His references: Apple's holiday gifts bento and the iPhone 16e feature grid.
 - **A box holds one idea, big.** One micro moment (the hover, the caption at the pointer, a huddle, the keys) at 1.5 to 3x, or a macro crop that runs off the edges, on a flat colour from North's own ramp. Never a screen recording shrunk into a box, never a box that needs reading.
