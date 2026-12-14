@@ -2293,7 +2293,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         for (let k = 0; k < n; k++) { const on = k < fill; g.fillStyle = on ? (k > fill - 3 && p < 0.3 ? "#1f5a8c" : NV) : "rgba(9,53,85,.12)"; g.fillRect(18 + k * step, y, 2, 12); } } },
     // Forms: fields, row under row, each clicked in on its turn: its name steps up out of the way, words are typed in, Enter takes
     // them, and the name steps back down; now and then one is already on the list. The one you point at is the one you're in.
-    // forms.jsx Field + shell.html .ff: box 52 tall, radius 4, a 0.5 hairline in --line, name 14 -> 10 and 10px up, typed at 14 / 500 in #292929, error 12 in --alert
+    // forms.jsx Field + shell.html .ff: box 52 tall, radius 4, a 0.5 hairline in --line, name 14 -> 10 and 10px up, typed at 14 / 500 in --ink, error 12 in --alert
     fields(g, W, H, t, P, s) { g.fillStyle = PAPER; g.fillRect(0, 0, W, H); const cw = 248, ch = 84, fw = 220, fh = 52, ff = FF();
       for (let j = 0; j * ch < H + ch; j++) for (let i = -1; i * cw < W + cw; i++) { const x = i * cw + (j % 2 ? cw / 2 : 0) + 14, y = j * ch + 14, k = ((i * 7 + j * 3 + s) % FORMW.length + FORMW.length) % FORMW.length,
           [name, said] = FORMW[k], p = P(x + fw / 2, y + fh / 2), mine = p > 0.45, cyc = lp(t * BPS * 0.25 + hsh(i, j, s) * 4, 4), err = !mine && hsh(j, i, s + 3) < 0.16;
@@ -2301,8 +2301,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
           n = mine ? said.length : cyc >= 1.2 && cyc < 3.5 ? Math.round(said.length * cl01((cyc - 1.2) / 1.4)) : 0;
         rr(g, x, y, fw, fh, 4); g.fillStyle = focus ? "rgba(9,53,85,.075)" : "rgba(9,53,85,.045)"; g.fill(); rr(g, x + 0.25, y + 0.25, fw - 0.5, fh - 0.5, 4); g.lineWidth = 0.5; g.strokeStyle = HAIR; g.stroke();
         g.save(); g.translate(x + 12, y + fh / 2 - 10 * up); const sc = 1 - (4 / 14) * up; g.scale(sc, sc); g.font = `400 14px ${ff}`; g.textBaseline = "middle"; g.fillStyle = "#7f7f7f"; g.fillText(fitTx(g, name, (fw - 24) / sc), 0, 0); g.restore();
-        g.font = `500 14px ${ff}`; g.textBaseline = "middle"; const tx = said.slice(0, n); if (n) { g.fillStyle = "#292929"; g.fillText(fitTx(g, tx, fw - 24), x + 12, y + 34); }
-        if (focus && Math.floor(t * 1.9) % 2 === 0) { g.fillStyle = "#292929"; g.fillRect(x + 12 + Math.min(fw - 24, n ? g.measureText(tx).width : 0) + 1, y + 26, 1, 16); }
+        g.font = `500 14px ${ff}`; g.textBaseline = "middle"; const tx = said.slice(0, n); if (n) { g.fillStyle = "#545454"; g.fillText(fitTx(g, tx, fw - 24), x + 12, y + 34); }
+        if (focus && Math.floor(t * 1.9) % 2 === 0) { g.fillStyle = "#545454"; g.fillRect(x + 12 + Math.min(fw - 24, n ? g.measureText(tx).width : 0) + 1, y + 26, 1, 16); }
         if (err && cyc >= 2.7 && cyc < 3.5) { g.globalAlpha = cl01((cyc - 2.7) / 0.1); g.font = `400 12px ${ff}`; g.fillStyle = ALERT; g.fillText("That\u2019s already on the list.", x + 12, y + fh + 14); g.globalAlpha = 1; } } },
     // Cards: one thing to a card and one move in its foot; the foot fills navy as the beat reaches it
     cards(g, W, H, t, P, s) { g.fillStyle = WELL; g.fillRect(0, 0, W, H); const cw = 150, ch = 112, who = ["heather", "jordan", "lisa", "sam", "paul", "caleb", "dustin"];

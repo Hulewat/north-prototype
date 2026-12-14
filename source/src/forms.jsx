@@ -17,7 +17,7 @@
 //            narrows as you type
 // A line under a field always leads to the fix: when North can make it, the line is the fix ("Use heather@gmail.com", a tap
 // or Tab); when only you can, it says what to do ("Add one more digit."). Grey describes the field; the answer is North's
-// near-black (#292929), like its answers in the chat. No icons: the name already says what goes in (an envelope beside
+// dark grey (--ink, #545454), the grey of a menu's other options. No icons: the name already says what goes in (an envelope beside
 // "Email" says it twice, and at the size it needs it reads as a toy; Seth, Dec 14)
 import React, { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { SPEC } from "./motion-spec.js";

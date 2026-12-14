@@ -5141,17 +5141,17 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .ff.is-focus { background: rgba(9, 53, 85, 0.075); }
 .ff-l { position: absolute; left: 12px; right: 12px; top: 0; height: 52px; display: flex; align-items: center; font-size: 14px; line-height: 20px; font-weight: 400; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; transform-origin: 0 50%; transition: transform var(--ff-d, .2s) var(--ff-e, ease); }
 .ff.is-up .ff-l { transform: translateY(-10px) scale(.7143); } /* 14 → 10, its centre 26 → 16: the line above what you type */
-.ff-i { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 24px 12px 8px; border: 0; border-radius: 4px; background: none; outline: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: #292929; caret-color: #292929; resize: none; }
+.ff-i { display: block; box-sizing: border-box; width: 100%; margin: 0; padding: 24px 12px 8px; border: 0; border-radius: 4px; background: none; outline: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink); caret-color: var(--ink); resize: none; }
 textarea.ff-i { overflow: hidden auto; max-height: 192px; overflow-wrap: anywhere; transition: height var(--ff-d, .2s) var(--ff-e, ease); } /* wraps and grows down a line at a time (forms.jsx sets its height), never runs off sideways; past eight lines it scrolls */
 .ff-e { margin: 0; padding: 0 12px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--alert); }
 @media (max-width: 960px) { .ff-i { font-size: 16px; line-height: 20px; padding: 24px 12px 8px; font-weight: 500; } .ff-l { font-size: 16px; line-height: 20px; font-weight: 500; } .ff.is-up .ff-l { transform: translateY(-10px) scale(.6875); } } /* the phone types at 16 and 500 (smaller zooms the page; thinner reads as disabled); the name steps up to 11, the least the phone shows */
 @media (prefers-reduced-motion: reduce) { .ff-l, .ff-i { transition: none; } }
-/* kinds (forms.jsx; North · Form field in Figma): a prefix or suffix, a menu; the line under it. Grey describes the field; the answer is near-black. No icons: the name says what goes in */
+/* kinds (forms.jsx; North · Form field in Figma): a prefix or suffix, a menu; the line under it. Grey describes the field (the name in --mute); the answer is the darker grey, --ink. No icons: the name says what goes in */
 .ff-ch { position: absolute; right: 12px; top: 16px; color: var(--mute); pointer-events: none; transition: transform var(--ff-d, .2s) var(--ff-e, ease); } /* 20, a 10 by 5 chevron at 1.5 */
 .ff.has-chev .ff-l { right: 44px; } .ff.has-chev .ff-i { padding-right: 44px; }
 .ff.is-sel, .ff.is-sel .ff-sel { cursor: pointer; } .ff-sel { min-height: 52px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; outline: none; }
-.ff-row { display: flex; align-items: baseline; box-sizing: border-box; width: 100%; min-height: 52px; padding: 24px 12px 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: #292929; } /* the answer: North's near-black, as its answers in the chat (.ch-text) */
-.ff-n { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; background: none; outline: none; font: inherit; color: inherit; caret-color: #292929; }
+.ff-row { display: flex; align-items: baseline; box-sizing: border-box; width: 100%; min-height: 52px; padding: 24px 12px 8px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink); } /* the answer: North's dark grey (--ink, #545454), the grey of a menu's other options (Seth, Dec 14) */
+.ff-n { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; background: none; outline: none; font: inherit; color: inherit; caret-color: var(--ink); }
 .ff-n.is-fit { flex: none; } .ff-mir { position: absolute; visibility: hidden; white-space: pre; pointer-events: none; } /* measures a percent's number */ .kind-amount .ff-row, .kind-percent .ff-row { font-variant-numeric: tabular-nums; } /* the figures line up */
 .ff-pre, .ff-suf { flex: none; white-space: pre; opacity: 0; transition: opacity var(--ff-d, .2s) var(--ff-e, ease); } .ff.is-up .ff-pre, .ff.is-up .ff-suf { opacity: 1; } /* part of the answer: navy, no gap */
 .ff-pre.is-btn { all: unset; position: relative; margin: 0 0 0 -4px; padding: 0 4px; border-radius: 4px; font: inherit; color: inherit; cursor: pointer; opacity: 0; transition: opacity var(--ff-d, .2s) var(--ff-e, ease); } /* the phone's code: tap it to pick a country */
@@ -5170,6 +5170,14 @@ textarea.ff-i { overflow: hidden auto; max-height: 192px; overflow-wrap: anywher
 .ff-s { all: unset; box-sizing: border-box; justify-self: start; padding: 0 12px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); cursor: pointer; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; text-decoration-color: rgba(9,53,85,.35); transition: text-decoration-color .2s; } .ff-s:hover, .ff-s:focus-visible { text-decoration-color: var(--navy); } /* the fix, underlined like North's other one-line moves (an agent's suggestion line) so it reads as a tap (Seth) */
 @media (max-width: 960px) { .ff-row { font-size: 16px; padding: 24px 12px 8px; } .ff-o { height: 40px; font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .ff-m, .ff-o { animation: none; } }
+/* adding someone on their side (teams.jsx AddThem): a text move under the list; the form grows in place, the fields stacked */
+/* the move matches its neighbours (Draft email, Call): same size, weight and hover, its text on the list's left edge */
+.tm-rows li.dp-add { padding: 8px 0 0; }
+.dp-add-b { all: unset; cursor: pointer; display: inline-flex; align-items: center; height: 30px; margin-left: -10px; padding: 0 10px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--navy); white-space: nowrap; }
+.dp-add-b:hover { background: rgba(9,53,85,.07); } .dp-add-b:focus-visible { box-shadow: 0 0 0 2px rgba(9,53,85,.35); }
+/* hidden only while it grows (teams.jsx), so the Role menu can drop past it once open */
+.dp-add-in { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 6px 0 12px; }
+.dp-add-a { grid-column: 1 / -1; display: flex; gap: 8px; margin-top: 8px; }
 
 .ch-about { margin: 4px 0 18px; }
 .fx-rel b { font-weight: 500; }

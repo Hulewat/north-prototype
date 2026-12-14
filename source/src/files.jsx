@@ -492,7 +492,9 @@ function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, 
 // Esc steps back (full view → beside → closed), F toggles full view, C comments; they stop here so the conversation under it
 // stays open. K is never taken: it always brings up the chat, a file open or not
 function useDocKeys(full, setFull, onClose, cm, setCm, escClose) {
-  useEffect(() => { const k = (e) => { const a = document.activeElement, typing = a && /INPUT|TEXTAREA/.test(a.tagName);
+  // a form inside the page that owns its Esc (data-own-esc: a menu closes first, then the form) keeps it, and keeps its keys
+  useEffect(() => { const k = (e) => { const a = document.activeElement, own = a && a.closest && a.closest("[data-own-esc]"), typing = own || (a && /INPUT|TEXTAREA/.test(a.tagName));
+      if (e.key === "Escape" && own) return;
       if (e.key === "Escape") { e.stopPropagation(); e.preventDefault(); if (cm) { setCm(null); return; } full && !escClose ? setFull(false) : onClose(); }
       else if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "c" && setCm) { e.stopPropagation(); e.preventDefault(); setCm(cm ? null : { pick: true }); }
       else if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.toLowerCase() === "f") { e.stopPropagation(); e.preventDefault(); setFull(!full); } };

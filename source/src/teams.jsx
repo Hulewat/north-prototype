@@ -18,6 +18,7 @@ import { PHOTOS } from "./photos.js";
 import { PEOPLE } from "./team-talk.js";
 import { DotSphere, LetterLight, useTick } from "./goals.jsx";
 import { Bars, GeoCtx, geo, mix } from "./open-charts.jsx";
+import { Field } from "./forms.jsx";
 
 const EASE = [0.22, 1, 0.36, 1];
 const IN = (i = 0) => ({ initial: { opacity: 0, y: 8, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease: EASE, delay: 0.05 + i * 0.04 } } });
@@ -575,8 +576,8 @@ const CONTACT = { "Dana Ruiz": ["dana@harborpine.com", "(619) 555-0142"], "Luis 
   "Broker-owner": ["hello@meridianhometeam.com", "(512) 555-0100"] };
 // someone on their side, reached from their row. Draft email: the deal's agent writes it (the deal's note when it's to the
 // person the move is for), you read it, it goes from the owner. Call: one button; hovering shows the number, which you can copy
-function Contact({ n, role, last, note, champ, me, onLog, ag, d }) {
-  const c = CONTACT[n], [open, setOpen] = useState(false), [writing, setWriting] = useState(false), [txt, setTxt] = useState(""), [done, setDone] = useState(null), [cp, setCp] = useState(false), first = n.split(" ")[0];
+function Contact({ n, role, last, note, champ, me, onLog, ag, d, cc }) {
+  const c = cc || CONTACT[n], [open, setOpen] = useState(false), [writing, setWriting] = useState(false), [txt, setTxt] = useState(""), [done, setDone] = useState(null), [cp, setCp] = useState(false), first = n.split(" ")[0];
   const draft = () => { if (open) { setOpen(false); return; } setOpen(true); setWriting(true);
     setTxt(note && champ ? note : `Hi ${n === "Broker-owner" ? "there" : first}, ${n === "Broker-owner" ? `we were getting Fello ready for your ${d.agents} agents with your team lead before they left. Who’s the right person to pick it up? Everything is set, and we can walk them through it in 20 minutes.` : `a quick one on ${d.n}: we’re aiming to have your ${d.agents} agents live soon after ${d.close}. Is there anything you need from us to keep it moving this week?`}`);
     setTimeout(() => setWriting(false), 1100); };
@@ -585,8 +586,8 @@ function Contact({ n, role, last, note, champ, me, onLog, ag, d }) {
     <div className="tm-hr is-static"><span className="tm-ini" style={{ width: 28, height: 28 }}>{n.replace(/^Their /, "")[0].toUpperCase()}</span>
       <span className="tm-rw"><b>{n}</b><span>{role} · <i className={/^No /.test(last) && !done ? "is-hot" : ""}>{done || last}</i></span></span>
       {c && <span className="dp-ct-a">
-        <button type="button" className={open ? "is-on" : ""} onClick={draft}>Draft email</button>
-        <a className="dp-call" href={`tel:${c[1].replace(/\D/g, "")}`} onClick={() => { setDone("Called today"); onLog(`Call with ${first}`); }}>Call<span className="dp-num">{c[1]}<button type="button" className="dp-cp" aria-label="Copy number" onClick={copy}>{cp ? "Copied" : "Copy"}</button></span></a>
+        {c[0] && <button type="button" className={open ? "is-on" : ""} onClick={draft}>Draft email</button>}
+        {c[1] && <a className="dp-call" href={`tel:${c[1].replace(/\D/g, "")}`} onClick={() => { setDone("Called today"); onLog(`Call with ${first}`); }}>Call<span className="dp-num">{c[1]}<button type="button" className="dp-cp" aria-label="Copy number" onClick={copy}>{cp ? "Copied" : "Copy"}</button></span></a>}
       </span>}</div>
     <AnimatePresence initial={false}>{open && <motion.div key="e" className="dp-ct-b ar-draft" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.35, ease: EASE }}>
       <div className="ar-draft-in">
@@ -597,13 +598,43 @@ function Contact({ n, role, last, note, champ, me, onLog, ag, d }) {
     </motion.div>}</AnimatePresence>
   </li>;
 }
+// someone new on their side: name, role, email, phone, two by two (the desk page is never narrower than ~530). The email knows the company's domain (from the
+// people already here), so their name and Tab is the whole address; the phone formats itself. Add them and they're a row
+// like the rest, with Draft email and Call; nothing else changes
+const PARTS = [{ v: "Signs the contract", label: "Signs the contract" }, { v: "Champion", label: "Champion" }, { v: "Legal", label: "Legal" }, { v: "Security review", label: "Security review" },
+  { v: "Team lead", label: "Team lead" }, { v: "Uses it day to day", label: "Uses it day to day" }];
+function AddThem({ d, domain, onAdd }) {
+  const [open, setOpen] = useState(false), [f, setF] = useState({ n: "", part: "", mail: "", tel: "" }), [tried, setTried] = useState(false), first = useRef(null), btn = useRef(null);
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value })), co = d.n.split(" ")[0];
+  // the email and phone carry their own help (said on leaving the field), so a half-typed one only holds the add back
+  const tel = f.tel.replace(/^\+1 /, "").trim(), telNo = /^\+\d*$/.test(tel) ? "" : tel, us = !/^\+/.test(telNo);
+  const ok = (!f.mail || /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(f.mail)) && (!telNo || (us ? telNo.replace(/\D/g, "").length === 10 : telNo.replace(/\D/g, "").length >= 8));
+  const add = () => { setTried(true); if (!f.n.trim()) { first.current && first.current.focus(); return; } if (!ok) return;
+    onAdd([f.n.trim(), f.part || "On their side", "Added just now"], [f.mail, telNo]); setF({ n: "", part: "", mail: "", tel: "" }); setTried(false); setOpen(false); };
+  useEffect(() => { if (open) setTimeout(() => first.current && first.current.focus(), 260); }, [open]);
+  return (
+    <li className="dp-add">
+      {!open && <button ref={btn} type="button" className="dp-add-b" onClick={() => setOpen(true)}>Add someone at {co}</button>}
+      <AnimatePresence initial={false}>{open && <motion.div key="f" className="dp-add-f" initial={{ height: 0, opacity: 0, overflow: "hidden" }} animate={{ height: "auto", opacity: 1, transitionEnd: { overflow: "visible" } }} exit={{ height: 0, opacity: 0, overflow: "hidden" }} transition={{ duration: 0.35, ease: EASE }}
+        data-own-esc="" onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); setOpen(false); setTimeout(() => btn.current && btn.current.focus(), 0); } }}>
+        <div className="dp-add-in">
+          <Field inputRef={first} label="Name" value={f.n} onChange={set("n")} error={tried && !f.n.trim() ? "Add their name." : ""} onKeyDown={(e) => e.key === "Enter" && add()} />
+          <Field kind="select" label="Role" value={f.part} onChange={set("part")} options={PARTS} />
+          <Field kind="email" label="Email" value={f.mail} onChange={set("mail")} domain={domain} />
+          <Field kind="phone" label="Phone" value={f.tel} onChange={set("tel")} />
+          <div className="dp-add-a"><button type="button" className="rt-b is-pri" onClick={add}>Add them</button><button type="button" className="rt-b is-out" onClick={() => setOpen(false)}>Cancel</button></div>
+        </div>
+      </motion.div>}</AnimatePresence>
+    </li>);
+}
 function DealPage({ room }) {
   const d = room.deal, sc = room.score, left = dDay(d.close) - TODAY, inStage = room.at && room.at[d.stage] ? TODAY - dDay(room.at[d.stage]) : null;
   const me = getWho() === "sam", owner = me ? "You" : "Sam";
   const [did, setDid] = useState(null), [txt, setTxt] = useState(room.note || ""), [pick, setPick] = useState(null);
   // the steps are yours to move: tick one done and the next comes up; anything bigger (re-plan it, hand it over) is K
   // done is a set you can take back (the routines' checkbox): the rest stay in order, the first open one is Now, then Next
-  const [doneSet, setDoneSet] = useState(() => new Set()), [logged, setLogged] = useState([]);
+  const [doneSet, setDoneSet] = useState(() => new Set()), [logged, setLogged] = useState([]), [added, setAdded] = useState([]);
+  const buyers = [...(room.buyers || []), ...added.map((a) => a.row)], domain = ((room.buyers || []).map(([n]) => CONTACT[n] && CONTACT[n][0]).find(Boolean) || "").split("@")[1] || `${d.n.toLowerCase().replace(/[^a-z]+/g, "")}.com`;
   const log = (t, who = "sam", key) => setLogged((l) => [...l, ["Today", t, who, key]]);
   let open_ = 0; const path = room.path.map((p, i) => doneSet.has(i) ? { ...p, st: "done" } : { ...p, st: open_++ === 0 ? "now" : open_ === 2 ? "next" : "later" });
   const tick = (i) => { const on = !doneSet.has(i); setDoneSet((ds) => { const n = new Set(ds); on ? n.add(i) : n.delete(i); return n; });
@@ -647,7 +678,8 @@ function DealPage({ room }) {
           <em className={p.st === "now" ? "is-now" : ""}>{p.st === "done" ? "Done" : p.st === "now" ? "Now" : p.st === "next" ? "Next" : "Then"}</em></div></li>)}</ul></Sec>
       </div>
       <div className="dp-2">
-        {room.buyers && <Sec title={`Their side · ${room.buyers.length}`} i={6} k="them"><ul className="tm-rows">{room.buyers.map(([n, role, last], j) => <Contact key={n} n={n} role={role} last={last} note={room.note} champ={j === 0} me={me} onLog={log} ag={room.by || "riley"} d={d} />)}</ul></Sec>}
+        {room.buyers && <Sec title={`Their side · ${buyers.length}`} i={6} k="them"><ul className="tm-rows">{buyers.map(([n, role, last], j) => { const a = added.find((x) => x.row[0] === n); return <Contact key={`${n}-${j}`} n={n} role={role} last={last} note={room.note} champ={j === 0} me={me} onLog={log} ag={room.by || "riley"} d={d} cc={a && (a.c[0] || a.c[1]) ? [a.c[0], a.c[1] || ""] : undefined} />; })}
+          <AddThem d={d} domain={domain} onAdd={(row, c) => { setAdded((x) => [...x, { row, c }]); log(`Added ${row[0]}`); }} /></ul></Sec>}
         <Sec title={`Our side · ${room.team.length}`} i={7} k="us"><ul className="tm-rows">{room.team.map((m) => <Row key={m.k} face={<Face k={m.k} size={28} />} t={m.k === "sam" && me ? "You" : roomName(m.k)} sub={m.role} right={m.did} />)}</ul></Sec>
       </div>
       {room.done.length > 0 && <Sec title={`What’s happened · ${room.done.length + logged.length}`} i={8} k="log"><ul className="tm-rows dp-log">{[...room.done, ...logged].reverse().map(([at, t, who], i) => <li key={i}><div className="tm-hr is-static"><span className="dp-at">{at}</span><span className="tm-rw"><b>{t}</b></span>{who && !/^[A-Z]/.test(who) ? <Face k={who} size={24} /> : <em>{who || ""}</em>}</div></li>)}</ul></Sec>}

@@ -284,3 +284,6 @@ otherwise it says what to do. Check every line under every field for a verb you 
 Then: "the typography of the answer shouldn't be blue but our almost black, and the icons, don't they feel childish." The answer
 is #292929 (North's near-black); navy is kept for moves (the fix under a field, the chosen option). No icons in a field: the
 name says what goes in. Check a form for navy anywhere that isn't a move, and for an icon that repeats its field's name.
+Then: "let's just make that light grey the answer text." The answer is --ink (#545454), the grey of a menu's other options;
+the name stays --mute, smaller. Check the answer never goes navy or black.
+- A form in a page: does it open where its result lands, and does Esc close only the form (not the page)? (deal page, Dec 14)

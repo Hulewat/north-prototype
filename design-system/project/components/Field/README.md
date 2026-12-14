@@ -12,6 +12,6 @@ This card is the product's own Field (`source/src/forms.jsx`), live: type in it.
 
 - A navy tint at 4.5% (7.5% while you're in it), radius 4, a 0.5 hairline in --line on every state. The hairline is the edge, never the focus signal.
 - The name steps up on the click, not the first keystroke: `field.label`, 0.2s ease 0.32, 0.72, 0, 1. Growing uses the same timing.
-- What you type is 14 and 500, in #292929; on the phone 16 and 500, so the page never zooms. The name steps up to 10 (11 on the phone).
-- Grey (--mute) describes the field; the answer is North's near-black, #292929 (as its answers in the chat). No icons: the name already says what goes in.
+- What you type is 14 and 500, in --ink (#545454); on the phone 16 and 500, so the page never zooms. The name steps up to 10 (11 on the phone).
+- Grey (--mute) describes the field; the answer is the darker grey, --ink (#545454). No icons: the name already says what goes in.
 - A line under the field always leads to the fix: North's own fix is the line itself (a tap, or Tab); otherwise it says what to do.

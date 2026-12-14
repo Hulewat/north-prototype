@@ -134,7 +134,7 @@ Components viewer shows this page under Foundations.
 - The box is a soft navy tint, radius 4 (`radius-check`), 52 tall, with a 0.5 hairline in `--line` on every state (Seth's
   Figma edit, Dec 14: North · Form field). The hairline is the box's edge, never a focus signal: focus deepens the tint a step.
   Draw it inset (an outline or border rounds up to a full pixel).
-- What you type is 14 and 500, in #292929. On the phone it and the empty name are 16 and 500 (smaller and the phone zooms the page;
+- What you type is 14 and 500, in `--ink`. On the phone it and the empty name are 16 and 500 (smaller and the phone zooms the page;
   thinner reads as disabled), and the name steps up to 11, the least the phone shows.
 - A longer answer wraps and the box grows down with it, a line at a time (eight, then it scrolls); it never runs off sideways
   (Seth: "it should grow up and down, not go all the way across"). Enter sends a one-line field; pasted lines join into one.
@@ -147,8 +147,9 @@ Components viewer shows this page under Foundations.
   in a common domain gets a one-tap fix. Phone: formats as you type, starts at +1; type + or paste a number with its code and
   it becomes that country, formatted its way; tap the code to pick a country (North's menu, growing from the field; no flags);
   says how many digits are missing. Amount: commas as you type, 40k and 1.2m expand.
-- A field has two colours: grey (`--mute`) for what describes it (the name, the chevron) and North's near-black (#292929, as
-  its answers in the chat) for the answer and its $, % or code (Seth: "the answer shouldn't be blue but our almost black").
+- A field has two greys: `--mute` for what describes it (the name, the chevron) and the darker `--ink` (#545454, the grey of
+  a menu's other options) for the answer and its $, % or code. Seth, Dec 14: first "not blue", then "make that light grey
+  the answer text". Navy stays for moves only.
 - No icons in a field: the name already says what goes in, and an envelope beside "Email" says it twice; at the size a
   field needs, they read as a toy (Seth: "don't they feel childish"). Navy is for moves: the fix under a field is navy.
 - A line under a field always leads to the fix (Seth: "Did you mean heather@gmail.com? Yeah I did, but I have no way of
@@ -156,6 +157,10 @@ Components viewer shows this page under Foundations.
   underlined like North's other one-line moves (Seth: "so it feels clickable"), done by a tap or Tab. When only you can, it says what to do ("Add one more digit."), never just
   what's wrong.
 - A problem is one line under the box in `--alert`, said plainly ("That's already on the list."), and clears as you type.
+- A form inside a page grows in place where its result will land (the deal page's "Add someone at Coastline" opens under
+  Their side and the person becomes a row there), opened by a text move styled like its neighbours, with the navy move first
+  and Cancel beside it. Fields two by two when they're short (Name | Role, Email | Phone). Esc closes the open menu, then the
+  form, never the page under it: the form carries `data-own-esc` (teams.jsx AddThem, files.jsx useDocKeys).
 
 ## Overrides
 None.

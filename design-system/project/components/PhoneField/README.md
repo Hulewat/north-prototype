@@ -11,4 +11,4 @@ This card is the product's own Field (`source/src/forms.jsx`), live: type in it.
 ## How it behaves
 
 - `kind="phone"`; the value is stored as "+<code> <number>" ("+1 (813) 555-0119", "+44 20 7946 0958").
-- The code is part of the answer (same near-black). Tapping it opens North's menu of countries, grown out of the field. Backspace on an empty number goes back to +1.
+- The code is part of the answer (same grey). Tapping it opens North's menu of countries, grown out of the field. Backspace on an empty number goes back to +1.
