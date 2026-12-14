@@ -2,6 +2,14 @@
 
 Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rules win over defaults. The engineering spec is [HANDOFF.md](HANDOFF.md).
 
+## How we work (Seth, Dec 14)
+- Something new Seth finds mid-task goes on the task list; finish the current item, check it, then take the next. A screenshot of the
+  thing you're already on is feedback on that item.
+- Before calling anything done, use it like Seth: open every page you touched at his window size (1288 wide) top to bottom, click the
+  main thing on every component, watch it load, and read every screenshot yourself. Numbers alone never prove it's done.
+- The system page shows each component rendered on its own from the design system's bundle (ds.jsx), never a crop of the whole app
+  and never a hand-drawn imitation. Serve the local test copy with `<meta charset="utf-8">` first, as the published wrapper does.
+
 ## Checking the phone before a publish (fast and free)
 1. `node tools/review/lint.js <area>` (areas: chat, day, dash, work; about 40-60s, no model, no screenshots). It reads the page
    and flags Seth's corrections that a script can test: thin controls, grey moves that look disabled, pills, white boxes with
