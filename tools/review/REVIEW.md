@@ -217,3 +217,9 @@ this: check anything that plays with a real-time recording (Playwright `recordVi
 
 ### A showcase box holds one idea, big, and rests (Seth, Dec 11)
 "Not an actual bento box." Check each box: one moment, at a scale you can read across a room, on a flat colour; if half its content could go and it would say the same, it's too much. Count what moves at once on the first screen: more than one or two is noise. A loop shorter than its rest is too quick. Anything that bounces on a person or a face fails.
+
+### A question lands in the chat, with the code (Seth, Dec 11)
+"When you type a question it should go to chat, not to the page … they want the code, not some random layout." In the design system,
+K plus a question must open North's chat beside the page with the answer, the thing's real code (from `kit/code.js`, cut at the lines
+its README links) and its data as JSON. Check: does Enter ever navigate instead of answering? Is the code under the first answer the
+code that draws what was pointed at? Does Download give JSON for data, never a .txt of code?

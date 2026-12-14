@@ -359,7 +359,71 @@ pre.spec-out .s { color: var(--teal); }
 .kb-c b { flex: none; width: 22px; height: 22px; display: grid; place-items: center; font-size: 15px; font-weight: 400; }
 .kq input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 6px 14px 9px; border: 0; outline: none; background: transparent; font: 500 15px/20px var(--f); color: #fff; caret-color: #fff; }
 .kq input::placeholder { color: rgba(255,255,255,.5); }
-.kb-a { margin: 0; padding: 0 14px 11px; font-size: 13px; line-height: 19px; color: rgba(255,255,255,.82); text-wrap: pretty; } /* its answer, under what you asked */
+/* K, then a question: North's chat, docked beside the page the way the product docks it when you ask about something on the page
+   (chat.jsx: "docks so it stays in view"; 420px wide, M.chat.dockW, its right edge drags from 340 to 720). The rail folds as it opens and
+   the page makes room on the same curve (M.chat.shift: 0.55s, cubic-bezier(.25,1,.5,1)). Its parts are the product's own: the topic
+   line, your words in the soft bubble, North's answer in 14px medium, the answer's one move on the left and its icons on the right */
+:root { --dock: 420px; }
+.app.is-shifting { transition: grid-template-columns .55s cubic-bezier(.25,1,.5,1); } /* only while the chat opens or closes: going between pages never animates the frame */
+.app.is-chat { grid-template-columns: var(--dock) minmax(0, 1fr) 0; }
+.app.is-chat .side { display: none; }
+.rail { transition: opacity .2s; }
+.app.is-chat .rail { opacity: 0; visibility: hidden; }
+.kc { position: fixed; z-index: 65; left: 0; top: 52px; bottom: 0; width: var(--dock); display: flex; flex-direction: column; background: var(--paper); border-right: 1px solid var(--line); }
+.kc[hidden] { display: none; }
+.kc > * { transition: opacity .2s; }
+.kc.is-arriving > * { opacity: 0; }
+.kc-h { flex: none; display: flex; align-items: center; height: 52px; padding: 0 10px 0 22px; border-bottom: 1px solid var(--line); }
+.kc-h b { flex: 1; font-size: 15px; font-weight: 600; color: var(--navy); }
+.kc-x { position: relative; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; color: var(--navy); }
+.kc-x svg, .kc-ic svg, .kc-go svg { position: relative; display: block; }
+.kc-l { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px 16px; display: flex; flex-direction: column; gap: 28px; }
+.kc-t { margin: 0 0 -12px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; line-height: 18px; font-weight: 600; color: var(--navy); } /* the topic: hairline above, 12 semibold (.ch-topic) */
+.kc-l > .kc-t:first-child { padding-top: 0; border-top: 0; }
+.kc-q { align-self: flex-end; max-width: 78%; padding: 9px 14px; border-radius: 14px 14px 4px 14px; background: rgba(9,53,85,.05); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); overflow-wrap: anywhere; } /* your words: the soft bubble (.ch-bubble) */
+.kc-a { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.kc-in-a { animation: kcIn .42s cubic-bezier(.22,1,.36,1) both; }
+@keyframes kcIn { from { opacity: 0; transform: translateY(6px); } }
+.kc-p { display: flex; flex-direction: column; gap: 12px; min-width: 0; font-size: 14px; line-height: 22px; font-weight: 500; color: #292929; text-wrap: pretty; overflow-wrap: anywhere; } /* North's answer (.ch-text) */
+.kc-p p { margin: 0; }
+.kc-p ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+.kc-p code { padding: 1px 4px; border-radius: 3px; background: rgba(9,53,85,.05); font: 500 12.5px/1 "Geist Mono", ui-monospace, monospace; color: var(--navy); }
+.kc-think { display: inline-block; background: linear-gradient(90deg, #7f7f7f 0%, #7f7f7f 35%, #093555 50%, #7f7f7f 65%, #7f7f7f 100%); background-size: 220% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: kcShim 1.6s linear infinite; font-weight: 400; } /* .ch-shimmer */
+@keyframes kcShim { 0% { background-position: 110% 0; } 100% { background-position: -110% 0; } }
+.kc-note { margin: -4px 0 0; font-size: 13px; line-height: 19px; color: var(--ink); }
+/* the code: one surface, the well's tint; its name and lines on top, Geist Mono under it, never wrapped */
+.kc-cb { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.kc-sw { position: relative; left: auto; bottom: auto; align-self: flex-start; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.kc-sw::-webkit-scrollbar { display: none; }
+.kc-w { position: relative; min-width: 0; border-radius: 8px; background: rgba(9,53,85,.04); }
+.kc-wh { display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 6px 0 14px; font: 400 12px/18px "Geist Mono", ui-monospace, monospace; color: var(--mute); white-space: nowrap; }
+.kc-wh span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.kc-pre { margin: 0; padding: 0 14px 12px; overflow: auto hidden; font: 400 12px/19px "Geist Mono", ui-monospace, monospace; color: #292929; white-space: pre; tab-size: 2; scrollbar-width: thin; }
+.kc-w.is-clip .kc-pre { max-height: 266px; overflow-y: hidden; } /* 14 lines, then it opens */
+.kc-w.is-clip::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; border-radius: 0 0 8px 8px; background: linear-gradient(rgba(249,247,246,0), #f3f3f4); pointer-events: none; }
+.kc-pre .c { color: #8a8a8a; } .kc-pre .s { color: #098486; } .kc-pre .n { color: #6d4fc2; }
+.kc-more { align-self: flex-start; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
+/* the answer's moves: its one move on the left, the icons on the right on one centre line, each saying what it does on hover */
+.kc-acts { display: flex; align-items: center; justify-content: flex-end; gap: 2px; min-height: 34px; }
+.kc-acts[hidden] { display: none; }
+.kc-mv { flex: none; height: 34px; margin-right: auto; padding: 0 16px; border-radius: 6px; background: var(--navy); color: var(--paper); font-size: 14px; font-weight: 500; }
+.kc-mv span { display: inline-block; transition: opacity .18s; }
+.kc-ic { position: relative; display: inline-flex; align-items: center; height: 28px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--ink); text-decoration: none; overflow: hidden; }
+.kc-ic:hover { color: var(--navy); }
+.kc-ic[hidden] { display: none; }
+.kc-ic-l { position: relative; display: inline-block; width: 0; margin-left: 0; opacity: 0; white-space: nowrap; overflow: hidden; transition: width .34s var(--glide), margin-left .34s var(--glide), opacity .2s; }
+/* the bar: the product's chat input (.chat-input: 52 tall, 4px corners, #d3d3d3 edge, navy when you're in it) */
+.kc-in { flex: none; position: relative; display: flex; align-items: center; gap: 4px; height: 52px; margin: 0 14px 14px; padding: 0 7px 0 16px; border: 1px solid var(--edge); border-radius: 4px; background: #fff; transition: border-color .2s; }
+.kc-in:focus-within { border-color: var(--navy); }
+.kc-in input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 500 15px/20px var(--f); color: var(--navy); }
+.kc-in input::placeholder { color: var(--mute); font-weight: 400; }
+.kc-go { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: #fff; transition: opacity .2s; }
+.kc-go:disabled { opacity: .35; cursor: default; }
+.kc-drag { position: absolute; top: 0; bottom: 0; right: -5px; width: 10px; cursor: col-resize; z-index: 2; }
+.kc-morph { position: fixed; z-index: 66; pointer-events: none; background: var(--navy); }
+@media (max-width: 1100px) { .app.is-chat { grid-template-columns: 196px minmax(0, 1fr); } .app.is-chat .rail { opacity: 1; visibility: visible; } .kc { top: 56px; width: min(var(--dock), 100vw); box-shadow: 0 0 0 100vmax rgba(254,251,249,.6); clip-path: inset(0 -100vmax -100vmax 0); } .kc-drag { display: none; } } /* narrower: the chat sits over the page */
+@media (max-width: 720px) { .app.is-chat { grid-template-columns: minmax(0, 1fr); } .kc { inset: 0; width: auto; box-shadow: none; border-right: 0; } .kc-h { padding: 0 22px 0 8px; } .kc-x { order: -1; margin-right: 6px; } } /* the phone: the whole screen, × top left */
+@media (prefers-reduced-motion: reduce) { .app.is-shifting, .kc > *, .kc-ic-l { transition: none; } .kc-in-a { animation: none; } }
 /* Ask North: the sidebar's row (App.jsx, shell.html .nav-row.is-ask), a size up; the shimmer always on, as on the chart's Ask (.hw-ask) */
 .bn-ask .ak { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 12px; }
 .bn-ask .ak svg { flex: none; width: 42px; height: 42px; overflow: visible; }
@@ -1695,24 +1759,19 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       if (!calm && !document.hidden) { parts.forEach((p) => p.always && p.always(t, dt)); const hb = Math.floor((t - t0) / (BEAT / 2)); if (hb !== last) { last = hb; parts.forEach((p) => p.on && !held.has(p.el) && p.on(hb)); } }
       band = requestAnimationFrame(loop); };
     band = requestAnimationFrame(loop); }
-  // ---------- K, anywhere: ask the system and it takes you there. The caption grows out of your pointer (the product's bubble at the
-  // cursor, chat.jsx bubGeo: its 4px corner on the pointer, opening right and up, 200px widening with what you write to 440; it
-  // arrives on a spring of 0.4s, bounce 0.2). Its top line says what's under the pointer; as you type it turns into where Enter
-  // goes: a move, a part, a component, a section, a rule, a color, a timing, a foundation. ↑ ↓ for the next one, Esc to put it away
+  // ---------- K, anywhere: ask North about what's under your pointer. The caption grows out of your pointer (the product's bubble at
+  // the cursor, chat.jsx bubGeo: its 4px corner on the pointer, opening right and up, 200px widening with what you write to 440; it
+  // arrives on a spring of 0.4s, bounce 0.2). Its top line says what you're asking about: what's under the pointer, or the part you
+  // name as you type. Enter opens North's chat on it (below), never a page. ↑ ↓ for the next part named, Esc to put it away
   const KASK = (() => {
     const el = h("div", "kq", document.body), BUB_MIN = 200, BUB_MAX = 440, K = { on: false, real: false, x: 0, y: 0, w: BUB_MIN, ctx: "", hit: [], sel: 0 };
-    el.innerHTML = `<div class="kb-c"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="6" width="2" height="4" rx=".5" fill="currentColor"/><rect x="5" y="4" width="2" height="6" rx=".5" fill="currentColor"/><rect x="8" y="2" width="2" height="8" rx=".5" fill="currentColor"/></svg><span></span><b>×</b></div><input type="text" spellcheck="false" autocomplete="off" placeholder="Ask about the system…" aria-label="Ask about the system"><p class="kb-a" hidden></p>`;
-    const cap = el.querySelector(".kb-c span"), gl = el.querySelector(".kb-c b"), inp = el.querySelector("input"), ans = el.querySelector(".kb-a"), cvx = document.createElement("canvas").getContext("2d");
-    // asked about this (or anything it can't find a page for), it answers in place: what the thing under the pointer is, from its own
-    // note and its component's README; Enter still takes you there
-    const descOf = (id) => { const c = KIT.comps.find((x) => "c-" + x.id === id); if (c) return (c.readme || "").split(/\n\s*\n/).map((x) => x.trim()).find((x) => x && !/^[#\-*>|]/.test(x)) || ""; return (PART[id] && PART[id].rule) || ""; };
-    const cap1 = (x) => { x = String(x || "").trim(); return x ? x[0].toUpperCase() + x.slice(1) + (/[.!?]$/.test(x) ? "" : ".") : ""; };
-    const answerOf = () => [cap1(K.say), cap1(descOf(K.near))].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(" ");
+    el.innerHTML = `<div class="kb-c"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="6" width="2" height="4" rx=".5" fill="currentColor"/><rect x="5" y="4" width="2" height="6" rx=".5" fill="currentColor"/><rect x="8" y="2" width="2" height="8" rx=".5" fill="currentColor"/></svg><span></span><b>×</b></div><input type="text" spellcheck="false" autocomplete="off" placeholder="Ask about this…" aria-label="Ask North about this">`;
+    const cap = el.querySelector(".kb-c span"), gl = el.querySelector(".kb-c b"), inp = el.querySelector("input"), cvx = document.createElement("canvas").getContext("2d");
     // what can be found: everything the rail reaches, each section's components, the rules, every color and every timing
     const STOP = new Set("a an the is are am be to of in on at for with and or how do does did what whats where which who why when can could should would i me my we our you your it its this that these those there here show find take go see about tell work works working use used make get gets".split(" "));
     const SYN = { colour: "color", colours: "color", colors: "color", font: "type", fonts: "type", typeface: "type", typography: "type", padding: "spacing", margin: "spacing", gap: "spacing", gaps: "spacing", corner: "radius", corners: "radius", rounded: "radius", animation: "motion", animations: "motion", animate: "motion", transition: "motion", easing: "ease", graph: "chart", graphs: "chart", cta: "button", highlight: "hover" };
     const stem = (w) => (w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w), toks = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9%$]+/g, " ").split(" ").filter(Boolean).map((w) => stem(SYN[w] || w));
-    let IX = null; const build = () => { const L = [], add = (id, name, where, text, go) => L.push({ id, name, where, n: toks(name), t: new Set(toks(name + " " + (text || ""))), go: go || (() => nav(id)) });
+    let IX = null; const build = () => { const L = [], add = (id, name, where, text, go) => L.push({ id, name, where, text: String(text || "").slice(0, 1500), n: toks(name), t: new Set(toks(name + " " + (text || ""))), go: go || (() => nav(id)) });
       const ct = (KIT.tokens.color && KIT.tokens.color.tokens) || [], mt = (KIT.motion && KIT.motion.tokens) || [];
       const FT = { readme: "what this is start intro about the system", colour: ct.map((x) => x.name + " " + (x.usage || "")).join(" "), type: "type font size weight line height text letter", space: "spacing radius corner padding gap grid gutter",
         motion: "motion ease spring duration timing curve " + mt.map((x) => x.label).join(" "), new: "make new component build create add" };
@@ -1734,10 +1793,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const place = (x, y) => { if (x != null) { K.x = x; K.y = y; } const r = K.x - 2 + K.w > innerWidth - 16, fl = K.y < 150, hh = el.offsetHeight || 68;
       Object.assign(el.style, { width: K.w + "px", left: (r ? Math.max(16, K.x + 2 - K.w) : Math.max(16, K.x - 2)) + "px", top: (fl ? K.y + 20 : K.y - 6 - hh) + "px", transformOrigin: `${r ? "100%" : "0%"} ${fl ? "0%" : "100%"}`,
         borderRadius: fl ? (r ? "14px 4px 14px 14px" : "4px 14px 14px 14px") : r ? "14px 14px 4px 14px" : "14px 14px 14px 4px" }); };
-    const fitW = () => { cvx.font = `500 15px ${getComputedStyle(inp).fontFamily}`; K.w = ans.hidden ? Math.round(Math.max(BUB_MIN, Math.min(BUB_MAX, Math.ceil(cvx.measureText(inp.value || inp.placeholder).width) + 44))) : BUB_MAX; place(); }; /* an answer takes the bubble's full width */
-    const show = () => { const v = inp.value.trim(); K.hit = v && !/\b(this|it|that|here|these)\b/i.test(v) ? find(v) : []; K.sel = Math.min(K.sel, Math.max(0, K.hit.length - 1)); const h0 = K.hit[K.sel];
-      const a = v && !h0 ? answerOf() : ""; ans.textContent = a; ans.hidden = !a;
-      cap.textContent = h0 ? `${h0.name} · ${h0.where}` : K.ctx; gl.textContent = h0 || here() ? "↵" : "×"; }; /* what you type that matches nothing leaves the topic as it was: Enter still goes there */
+    const fitW = () => { cvx.font = `500 15px ${getComputedStyle(inp).fontFamily}`; K.w = Math.round(Math.max(BUB_MIN, Math.min(BUB_MAX, Math.ceil(cvx.measureText(inp.value || inp.placeholder).width) + 44))); place(); };
+    // a part you name takes over from what's under the pointer, but only by its name: a word that merely appears in a README doesn't
+    const named = (v) => { if (!v || /\b(this|it|that|here|these)\b/i.test(v)) return []; const ws = toks(v).filter((w) => w.length >= 3 && !STOP.has(w)); return find(v).filter((e) => ws.some((w) => e.n.some((x) => x.startsWith(w)))); };
+    const show = () => { const v = inp.value.trim(); K.hit = named(v); K.sel = Math.min(K.sel, Math.max(0, K.hit.length - 1)); const h0 = K.hit[K.sel]; cap.textContent = h0 ? h0.name : K.ctx; gl.textContent = "↵"; };
     // the spring (motion's visualDuration 0.4, bounce 0.2) on the scale; the opacity over 180ms
     const SK = ((2 * Math.PI) / 0.4) ** 2, SD = 2 * 0.8 * Math.sqrt(SK); let s = 0.4, sv = 0, oT = 0, oA = 0, oB = 0, shut = false, raf = 0, last = 0;
     const frame = (t) => { const dt = Math.min(0.032, last ? (t - last) / 1000 : 0.016); last = t;
@@ -1746,20 +1805,22 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       if (u >= 1 && (shut || (Math.abs(1 - s) < 0.001 && Math.abs(sv) < 0.01))) { if (shut) K.on = false; else el.style.transform = "none"; raf = 0; last = 0; return; }
       raf = requestAnimationFrame(frame); };
     const run = () => { cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(frame); };
-    K.open = ({ x, y, ctx, near, say, real }) => { K.on = true; K.real = !!real; K.ctx = ctx || ""; K.near = near || null; K.say = say || ""; shut = false; inp.value = ""; inp.readOnly = !real; el.classList.toggle("is-real", !!real); K.sel = 0; show(); fitW(); place(x, y);
+    K.open = ({ x, y, ctx, near, say, lead, real }) => { K.on = true; K.real = !!real; K.ctx = ctx || ""; K.near = near || null; K.say = say || ""; K.lead = lead || null; shut = false; inp.value = ""; inp.readOnly = !real; el.classList.toggle("is-real", !!real); K.sel = 0; show(); fitW(); place(x, y);
       s = 0.4; sv = 0; oA = +el.style.opacity || 0; oB = 1; oT = performance.now(); run(); if (real) setTimeout(() => inp.focus({ preventScroll: true }), 0); };
-    K.close = () => { if (!K.on || shut) return; shut = true; oA = +el.style.opacity || 1; oB = 0; oT = performance.now(); el.classList.remove("is-real"); if (document.activeElement === inp) inp.blur(); run(); };
+    K.close = (now) => { if (!K.on || shut) return; shut = true; oA = +el.style.opacity || 1; oB = 0; oT = performance.now(); el.classList.remove("is-real"); if (document.activeElement === inp) inp.blur();
+      if (now) { cancelAnimationFrame(raf); raf = 0; last = 0; el.style.opacity = 0; K.on = false; return; } run(); }; /* now: it has become the chat */
     K.type = (v) => { inp.value = v; show(); fitW(); };
     K.place = (x, y) => place(x, y);
     // it goes with your pointer while it's open, its corner on the pointer; until you type, its top line keeps saying what's under it
-    K.follow = (p, u) => { if (!K.on || shut) return; place(p.x, p.y); if (!inp.value.trim() && u && u.ctx !== K.ctx) { K.ctx = u.ctx; K.near = u.near; K.say = u.say || ""; show(); } };
-    // Enter with nothing typed takes you to what's under the pointer
-    const here = () => { if (K.near && K.near !== cur) return { go: () => nav(K.near) }; const f = find(K.ctx)[0]; return f && f.id !== cur ? f : null; };
+    K.follow = (p, u) => { if (!K.on || shut) return; place(p.x, p.y); if (!inp.value.trim() && u && u.ctx !== K.ctx) { K.ctx = u.ctx; K.near = u.near; K.say = u.say || ""; K.lead = u.lead || null; show(); } };
+    // Enter asks North: the question opens its chat on what the top line names (with nothing typed, "What is this?")
+    const subject = () => { const h0 = K.hit[K.sel]; return h0 ? { id: h0.id, name: h0.name, where: h0.where, text: h0.text } : { id: K.near || null, name: K.ctx || "North, taken apart", say: K.say, lead: K.lead }; };
+    const send = () => { if (!K.on || !K.real) return; const q = inp.value.trim() || "What is this?", s = subject(), r = el.getBoundingClientRect(); K.close(true); KCHAT.ask(q, s, r); };
     inp.addEventListener("input", () => { K.sel = 0; show(); fitW(); });
-    inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); K.close(); } else if (e.key === "Enter") { e.preventDefault(); const h0 = (inp.value.trim() && K.hit[K.sel]) || here(); K.close(); if (h0) h0.go(); }
+    inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); K.close(); } else if (e.key === "Enter") { e.preventDefault(); send(); }
       else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && K.hit.length) { e.preventDefault(); K.sel = (K.sel + (e.key === "ArrowDown" ? 1 : K.hit.length - 1)) % K.hit.length; show(); } });
     inp.addEventListener("blur", () => K.real && setTimeout(() => document.activeElement !== inp && K.close(), 120));
-    gl.addEventListener("mousedown", (e) => e.preventDefault()); gl.onclick = () => { const h0 = (inp.value.trim() && K.hit[K.sel]) || here(); K.close(); if (h0) h0.go(); };
+    gl.addEventListener("mousedown", (e) => e.preventDefault()); gl.onclick = send;
     K.find = find; return K; })();
   // what's under the pointer, for the caption's first line: a tile's name on the Overview, a row in the rail, else the page you're on
   let LP = null; addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = { x: e.clientX, y: e.clientY }; if (KASK.on) KASK.follow(LP, under(LP)); }, { passive: true }); /* only your own pointer: the Overview's boxes send made-up ones into their frames */
@@ -1771,14 +1832,176 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (!/north\.html/.test(fr.src)) d.addEventListener("keydown", (e) => { if ((e.key === "k" || e.key === "K") && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName || "") && !e.target.isContentEditable) { e.preventDefault(); const p = LP || { x: innerWidth / 2, y: innerHeight / 2 }; KASK.open({ x: p.x, y: p.y, ...under(p), real: true }); } }); }, true);
   const under = (p) => { const e = document.elementFromPoint(p.x, p.y), here = { ctx: NAME[cur] || (cur && cur.startsWith("c-") ? human(cur.slice(2)) : "") || "North, taken apart", near: cur }; if (!e) return here;
     const t = e.closest(".bo > *"), l = t && t.querySelector(":scope > .bn-l"), nt = t && t.querySelector(":scope > .bn-k"); if (l && l.textContent) return { ctx: l.textContent, near: t.dataset.go || t.dataset.k || null, say: nt ? nt.textContent : "" };
-    const ch = e.closest(".bns > [data-go]"); if (ch) return { ctx: ch.dataset.n, near: ch.dataset.go, say: ch.getAttribute("aria-label") }; /* a chart beside the teams: its component */
+    const ch = e.closest(".bns > [data-go]"); if (ch) return { ctx: ch.dataset.n, near: ch.dataset.go, say: ch.getAttribute("aria-label"), lead: [...ch.classList].find((c) => /^ch-/.test(c)) }; /* a chart beside the teams: its component, and which of its pieces of code draws this one */
     const ag = e.closest(".bo-ag, .btm"), an = ag && ag.querySelector(".nmh"); if (an) return { ctx: an.dataset.label, near: null, say: ag.classList.contains("btm") ? `${an.dataset.label}: the team's lead and their agents, as they stand in the team photo` : (ag.querySelector(".bn-k") || {}).textContent || "" }; /* the crew */
     const r = e.closest(".ri"); if (r) return { ctx: r.textContent.trim(), near: r.dataset.id || null };
     return here; };
   addEventListener("keydown", (e) => { if ((e.key !== "k" && e.key !== "K") || e.metaKey || e.ctrlKey || e.altKey || (KASK.on && KASK.real)) return;
-    const t = e.target; if (/input|textarea|select/i.test(t.tagName || "") || t.isContentEditable) return;
+    const t = e.target, idle = t === KCHAT.input && !t.value && LP && !KCHAT.has(document.elementFromPoint(LP.x, LP.y)); /* the chat's empty bar while you point at the page: K asks about what you point at */
+    if ((/input|textarea|select/i.test(t.tagName || "") || t.isContentEditable) && !idle) return;
     e.preventDefault(); const p = LP || { x: innerWidth / 2, y: innerHeight / 2 };
     KASK.open({ x: p.x, y: p.y, ...under(p), real: true }); });
+  // ---------- K, then a question: North's chat. The bubble you typed in becomes the chat, docked beside the page the way the product
+  // docks it when you ask about something on the page (so the thing stays in view). North answers from the thing's own code, cut from
+  // the repo at the lines the system links to (kit/code.js, tools/ds/case-code.js), and hands that code over: copy it, open it on
+  // GitHub, take its data as JSON. Ask for a change and the changed code comes back the same way. Claude answers on the viewer's own
+  // account (the sample capability); where it isn't allowed, North still says what the thing is and shows its code
+  const KCHAT = (() => {
+    const I = { x: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7"/></svg>`,
+      up: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11.5V2.5M3 6.5l4-4 4 4"/></svg>`,
+      stop: `<svg width="14" height="14" viewBox="0 0 14 14"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2" fill="currentColor"/></svg>`,
+      dl: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2.5v6.5M4 6.5l3 3 3-3M2.5 11.5h9"/></svg>`,
+      out: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 2.5h3v3M11.5 2.5 6.5 7.5M10 8.5V11a.5.5 0 0 1-.5.5h-6.5a.5.5 0 0 1-.5-.5V4.5a.5.5 0 0 1 .5-.5H5.5"/></svg>`,
+      go: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7h9M8 3.5 11.5 7 8 10.5"/></svg>`,
+      cp: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="4.5" y="4.5" width="7" height="7" rx="1.5"/><path d="M9.5 2.5h-5.5a1.5 1.5 0 0 0-1.5 1.5v5.5"/></svg>` };
+    const app = $("app"), D = h("aside", "kc", document.body); D.hidden = true; D.setAttribute("aria-label", "North");
+    D.innerHTML = `<header class="kc-h"><b>North</b><button type="button" class="kc-x" aria-label="Close">${I.x}</button></header><div class="kc-l"></div><form class="kc-in"><input type="text" spellcheck="false" autocomplete="off" aria-label="Ask North"><button type="submit" class="kc-go" aria-label="Send" disabled>${I.up}</button></form><span class="kc-drag" aria-hidden="true"></span>`;
+    const L = D.querySelector(".kc-l"), form = D.querySelector(".kc-in"), inp = form.querySelector("input"), goB = form.querySelector(".kc-go"), RM = matchMedia("(prefers-reduced-motion: reduce)");
+    growHover(D.querySelector(".kc-x"));
+    const S = { open: false, subj: null, ctx: null, turns: [], busy: null, fresh: false, offSaid: false };
+    // what Claude and saving files need: asked for once, used only when you ask or save (nothing is asked of you until then)
+    const C = window.claude && window.claude.use ? window.claude : null, sampleP = C ? C.use("sample").catch(() => null) : Promise.resolve(null);
+    let DL = null, OFF = false; (C ? C.use("downloads").catch(() => null) : Promise.resolve(null)).then((d) => (DL = d));
+    let codeP = null; const loadCode = () => codeP || (codeP = window.DSCODE ? Promise.resolve() : new Promise((res) => { const sc = document.createElement("script"); sc.src = "kit/code.js"; sc.onload = sc.onerror = () => res(); document.head.append(sc); }));
+    const slug = (s) => String(s || "north").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "north";
+
+    // ---- what North knows about the thing: its README or part, the box's own note, and its code
+    const ctxOf = (s) => { const id = s.id || "", c = KCOMP[id], p = PART[id], m = MOVE[id], DC = window.DSCODE || {};
+      let about = c ? (c.readme || "").replace(/## Code[\s\S]*$/, "").replace(/^#[^\n]*\n/, "").trim()
+        : p ? [p.rule, p.used && `Used on: ${p.used}.`, p.trigger && `Opens on: ${p.trigger}`, p.close && `Closes: ${p.close}`].filter(Boolean).join("\n")
+        : m ? m.says || "" : s.text || "";
+      if (s.say && !about.includes(s.say)) about = s.say + (about ? "\n\n" + about : "");
+      let snips = DC[id] || (m ? (m.examples || []).flatMap((x) => DC[x.part] || []).slice(0, 4) : []);
+      const lead = LEAD[s.lead]; if (lead) snips = [...snips.filter((x) => x.name === lead), ...snips.filter((x) => x.name !== lead)]; /* the code that draws what you pointed at comes first */
+      const tk = { "f-colour": ["color"], "f-type": ["type"], "f-space": ["spacing", "radius"] }[id];
+      if (tk) { const v = Object.fromEntries(tk.map((k) => [k, (KIT.tokens || {})[k]])); snips = [{ name: "Tokens", file: "tokens.json", lang: "json", code: JSON.stringify(v, null, 2), kind: "data", json: v }]; }
+      if (id === "f-motion" && KIT.motion) snips = [{ name: "Motion", file: "motion.json", lang: "json", code: JSON.stringify(KIT.motion.tokens || KIT.motion, null, 2), kind: "data", json: KIT.motion.tokens || KIT.motion }];
+      return { about, snips }; };
+    const LEAD = { "ch-tk": "BookedTicks", "ch-win": "WinRings", "ch-ttv": "TtvLollipop", "ch-rl": "DemoRuler", "ch-lg": "LogosArea", "ch-mk": "TickRows", "ch-arr": "Bars" }; // the Overview's charts: the product's own function behind each
+    const first = (t) => String(t || "").split(/\n\s*\n/).map((x) => x.trim()).find((x) => x && !/^[#\-*>|]/.test(x)) || "";
+    const cap1 = (x) => { x = String(x || "").trim(); return x ? x[0].toUpperCase() + x.slice(1) + (/[.!?:]$/.test(x) ? "" : ".") : ""; };
+    // without Claude: what the box says about itself and the first line of its README, each once
+    const plain = (s, ctx) => [cap1(s.say), cap1(first(ctx.about.replace(s.say || "\u0000", "")))].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(" ") || `${s.name}, in North's design system.`;
+    const RULES = (s, ctx) => [
+      `You are North, answering inside North's design system ("North, taken apart"): the components, charts, motion, color and rules of North, an AI chief of staff. Its code is github.com/Hulewat/north-prototype: React and motion in source/src, styles in source/src/shell.html.`,
+      `The viewer is asking about: ${s.name}${s.where ? ` (${s.where})` : ""}.`,
+      ctx.about && `What the system says about it:\n${ctx.about.slice(0, 5000)}`,
+      ctx.snips.length ? `Its code, cut from the repo at the lines the system links to:\n\n` + ctx.snips.map((x) => `--- ${x.file}${x.from ? ` L${x.from}${x.to && x.to !== x.from ? "-" + x.to : ""}` : ""} · ${x.name}${x.kind === "data" ? " (data)" : ""} ---\n${x.code}`).join("\n\n").slice(0, 120000)
+        : `No code is linked to it here. Answer from what the system says, and if they ask for code, say which file in source/src it would live in.`,
+      `How to answer:\n- Answer exactly what they asked about this thing, from what's above: two to four short sentences unless they ask for more.\n- When they ask for code, a change, an update or the data (exported, converted or edited), give it as one fenced block with a language tag (jsx, css, json or csv) that can be pasted or saved as it is. Change only what they asked for and keep North's names and values.\n- If something isn't in the code above, say where it would live rather than guessing.\n- Plain sentences: no headings, no preamble, no sign-off.`
+    ].filter(Boolean).join("\n\n");
+    const tierOf = (q) => (/\b(change|changes|update|make|add|remove|delete|rename|move|put|export|convert|write|rewrite|edit|turn|set|swap|replace|csv|json|data|code|refactor|build|give me)\b/i.test(q) ? "default" : "quick"); // quick to explain, considered to change
+
+    // ---- the code: one surface in the well's tint, its file and lines on top; more than one piece of code, a switch above it
+    const hl = (pre, code, lang) => { const re = lang === "css" ? /(\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*')|(#[0-9a-fA-F]{3,8}\b|-?\b\d+(?:\.\d+)?(?:px|ms|s|%|deg|fr|em|rem|vh|vw)?\b)/g
+        : /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->)|("(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`(?:\\.|[^`\\])*`)|(\b\d+(?:\.\d+)?\b)/g;
+      const f = document.createDocumentFragment(); let i = 0, m; while ((m = re.exec(code))) { if (m.index > i) f.append(code.slice(i, m.index)); const sp = document.createElement("span"); sp.className = m[1] ? "c" : m[2] ? "s" : "n"; sp.textContent = m[0]; f.append(sp); i = re.lastIndex; }
+      f.append(code.slice(i)); pre.textContent = ""; pre.append(f); };
+    const LINES = 14;
+    const codeBlock = (host, snips, fenced) => {
+      let tabs = snips; if (!fenced) { const code = snips.filter((x) => x.kind !== "data"), data = snips.filter((x) => x.kind === "data"); tabs = code.slice();
+        if (data.length) { const js = data.filter((d) => d.json !== undefined); tabs.push(data.length === 1 ? data[0] : { name: "Data", kind: "data", lang: "jsx", label: [...new Set(data.map((d) => d.file))].join(", "), url: data[0].url,
+          code: data.map((d) => `// ${d.name} · ${d.file} L${d.from}\n${d.code}`).join("\n\n"), json: js.length ? Object.fromEntries(js.map((d) => [d.name, d.json])) : undefined }); } }
+      const box = h("div", "kc-cb", host); let sw = null, at = 0, cb = null, open = false;
+      if (tabs.length > 1) sw = h("div", "rl-sw kc-sw", box, `<i class="pill"></i>` + tabs.map((t, i) => `<button type="button" data-i="${i}">${esc(t.name)}</button>`).join(""));
+      const w = h("div", "kc-w", box), wh = h("div", "kc-wh", w), lab = h("span", null, wh), pre = h("pre", "kc-pre", w), more = h("button", "kc-more", box); more.type = "button";
+      const label = (t) => t.fenced ? t.lang || "code" : t.label || (!t.from ? t.file : `${t.file}  L${t.from}${t.rules > 1 ? ` · ${t.rules} rules` : t.to && t.to !== t.from ? "–" + t.to : ""}`);
+      const fold = () => { const n = tabs[at].code.split("\n").length; w.classList.toggle("is-clip", n > LINES && !open); more.hidden = n <= LINES; more.textContent = open ? "Fewer lines" : `All ${n} lines`; };
+      const set = (i, inst) => { at = i; const t = tabs[i]; lab.textContent = label(t); hl(pre, t.code, t.lang); pre.scrollLeft = 0; open = false; fold();
+        if (sw) { sw.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === i)); const b = sw.querySelector(`[data-i="${i}"]`), pill = sw.querySelector(".pill");
+          requestAnimationFrame(() => { if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { void pill.offsetWidth; pill.style.transition = ""; } }); }
+        cb && cb(t); };
+      more.onclick = () => { open = !open; fold(); };
+      if (sw) sw.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && +b.dataset.i !== at) set(+b.dataset.i); });
+      set(0, true);
+      return { tab: () => tabs[at], on: (f) => (cb = f), set: (code) => { tabs[0].code = code; hl(pre, code, tabs[0].lang); fold(); } }; };
+
+    // ---- North's words: paragraphs, lists and `code`, and any fenced code as the same code surface (never markup: it's text)
+    const inline = (el, t) => t.split(/(`[^`\n]+`)/).forEach((x) => { if (/^`[^`]+`$/.test(x)) h("code", null, el).textContent = x.slice(1, -1); else el.append(x.replace(/\*\*([^*]+)\*\*/g, "$1")); });
+    const words = (host, text) => { host.textContent = ""; const blocks = [], re = /```([\w-]*)[^\n]*\n?([\s\S]*?)(```|$)/g; let i = 0, m; const prose = (t) => t.split(/\n{2,}/).forEach((para) => { para = para.trim(); if (!para) return; const ls = para.split("\n");
+        if (ls.every((l) => /^\s*([-*•]|\d+\.)\s+/.test(l))) { const ul = h("ul", null, host); ls.forEach((l) => inline(h("li", null, ul), l.replace(/^\s*([-*•]|\d+\.)\s+/, ""))); } else inline(h("p", null, host), ls.map((l) => l.replace(/^#+\s+/, "")).join("\n")); });
+      while ((m = re.exec(text))) { prose(text.slice(i, m.index)); const lang = (m[1] || "").toLowerCase(), code = m[2].replace(/\n$/, ""); if (code.trim()) blocks.push({ lang, code, cb: codeBlock(host, [{ name: lang || "code", lang, code, fenced: true, kind: /^(json|csv)$/.test(lang) ? "data" : "code" }], true) }); i = re.lastIndex; }
+      prose(text.slice(i)); return blocks; };
+
+    // ---- the answer's moves: Copy code on the left; Download (data), GitHub and See it on the right, each saying what it does on hover
+    const say = (b, l) => { b.addEventListener("pointerenter", () => { l.style.width = l.scrollWidth + "px"; l.style.marginLeft = "6px"; l.style.opacity = 1; }); b.addEventListener("pointerleave", () => { l.style.width = 0; l.style.marginLeft = 0; l.style.opacity = 0; }); };
+    const copyText = (text, b) => { let ok = true; const done = () => { const sp = b.querySelector("span"); if (!sp || sp.className === "kc-ic-l") return; if (!b.style.minWidth) b.style.minWidth = b.offsetWidth + "px"; const was = b.dataset.l || (b.dataset.l = sp.textContent);
+        sp.style.opacity = 0; setTimeout(() => { sp.textContent = ok ? "Copied" : "Select it to copy"; sp.style.opacity = 1; }, 180); clearTimeout(b._t); b._t = setTimeout(() => { sp.style.opacity = 0; setTimeout(() => { sp.textContent = was; sp.style.opacity = 1; }, 180); }, 1600); };
+      try { navigator.clipboard.writeText(text).then(done, () => { ok = fall(text); done(); }); } catch { ok = fall(text); done(); } };
+    const fall = (text) => { const ta = h("textarea", null, document.body); ta.value = text; ta.style.cssText = "position:fixed;left:-9999px;opacity:0"; ta.select(); let ok = false; try { ok = document.execCommand("copy"); } catch {} ta.remove(); return ok; };
+    const acts = (a) => { const row = h("div", "kc-acts", a.el); row.hidden = true;
+      const mv = h("button", "kc-mv", row, "<span>Copy code</span>"); mv.type = "button";
+      const ic = (icon, label, link) => { const b = h(link ? "a" : "button", "kc-ic", row, `${icon}<span class="kc-ic-l">${esc(label)}</span>`); if (link) { b.target = "_blank"; b.rel = "noopener noreferrer"; } else b.type = "button"; growHover(b); say(b, b.querySelector(".kc-ic-l")); return b; };
+      const cp = ic(I.cp, "Copy"), dl = ic(I.dl, "Download"), gh = ic(I.out, "Open on GitHub", true), see = ic(I.go, "See it");
+      return { row, mv, cp, dl, gh, see }; };
+    const canSee = (id) => !!id && (PART[id] || KITID.has(id) || MOVE[id] || SECS[id] || RULE[id] || id === "overview");
+    // what the moves act on: the last code North wrote in this answer, else the piece of the thing's code you're looking at
+    const target = (a) => { const f = a.blocks && a.blocks[a.blocks.length - 1]; if (f) return { code: f.code, lang: f.lang, fenced: true }; const t = a.src && a.src.tab(); return t ? { code: t.code, lang: t.lang, json: t.json, url: t.url, name: t.name, kind: t.kind } : null; };
+    const fit = (a) => { const A = a.acts, t = target(a), s = a.subj;
+      A.mv.hidden = !t; A.cp.hidden = !!t || !a.text; A.gh.hidden = !t || !t.url; if (t && t.url) A.gh.href = t.url;
+      const dj = t && (t.json !== undefined || (t.fenced && /^(json|csv)$/.test(t.lang))); A.dl.hidden = !DL || !dj; A.see.hidden = !a.first || !canSee(s.id) || s.id === cur;
+      A.row.hidden = A.mv.hidden && A.cp.hidden && A.dl.hidden && A.gh.hidden && A.see.hidden; };
+    const wire = (a) => { const A = a.acts;
+      A.mv.onclick = () => { const t = target(a); if (t) copyText(t.code, A.mv); };
+      A.cp.onclick = () => copyText(a.text || "", A.cp);
+      A.dl.onclick = () => { const t = target(a); if (!t || !DL) return; const json = t.json !== undefined, csv = t.fenced && t.lang === "csv";
+        const filename = `${slug(a.subj.name)}${json && !t.fenced ? "-data" : ""}.${csv ? "csv" : "json"}`, data = json ? JSON.stringify(t.json, null, 2) : t.code;
+        DL.save({ filename, data }).catch((e) => { if (e && !/declined|rate_limited/.test(e.code || "")) note(a, "That file couldn't be saved here."); }); };
+      A.see.onclick = () => { nav(a.subj.id); A.see.hidden = true; };
+      if (a.src) a.src.on(() => fit(a)); };
+    const note = (a, t) => { let n = a.el.querySelector(".kc-note"); if (!n) n = h("p", "kc-note", null); a.el.insertBefore(n, a.acts.row); n.textContent = t; };
+
+    // ---- the dock: the bubble grows into it (a navy shape flies from the bubble to the dock's frame and turns to paper), the rail
+    // folds and the page makes room in the same 0.55s; closing, it fades back as the page closes the gap
+    const shift = () => { app.classList.add("is-shifting"); clearTimeout(shift.t); shift.t = setTimeout(() => { app.classList.remove("is-shifting"); dispatchEvent(new Event("resize")); }, 600); };
+    const openDock = (from) => { if (S.open) return; S.open = true; const fly = from && !RM.matches; D.classList.toggle("is-arriving", !!fly); D.hidden = false; shift(); app.classList.add("is-chat");
+      if (!fly) return; const r = D.getBoundingClientRect(), m = h("div", "kc-morph", document.body);
+      m.animate([{ offset: 0, left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px", borderRadius: "14px", backgroundColor: "#093555", boxShadow: "0 12px 28px -10px rgba(9,53,85,.45)" },
+        { offset: 0.3, backgroundColor: "#fefbf9" }, /* navy only as it lifts off; it lands as the dock's paper */
+        { offset: 1, left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: "0px", backgroundColor: "#fefbf9", boxShadow: "0 12px 28px -10px rgba(9,53,85,0)" }], { duration: 550, easing: "cubic-bezier(.25,1,.5,1)", fill: "forwards" });
+      setTimeout(() => { D.classList.remove("is-arriving"); m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }).finished.then(() => m.remove()); }, 400); };
+    const close = () => { if (!S.open) return; S.open = false; if (S.busy) S.busy.abort(); shift(); app.classList.remove("is-chat"); if (D.contains(document.activeElement)) document.activeElement.blur();
+      D.animate([{ opacity: 1 }, { opacity: 0, transform: "translateX(-12px)" }], { duration: 240, easing: "cubic-bezier(.4,0,1,1)" }).finished.then(() => { if (!S.open) D.hidden = true; }); };
+    D.querySelector(".kc-x").onclick = close;
+    D.addEventListener("keydown", (e) => { if (e.key === "k" || e.key === "K") return; /* K still points at something else */ e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); close(); } });
+    // its right edge drags, 340 to 720 (the product's dock: drag the column's right edge to make it wider); kept for next time
+    try { const w = +localStorage.getItem("north.dock"); if (w >= 340 && w <= 720) document.documentElement.style.setProperty("--dock", w + "px"); } catch {}
+    D.querySelector(".kc-drag").addEventListener("pointerdown", (e) => { e.preventDefault(); const x0 = e.clientX, w0 = D.offsetWidth; let w = w0; app.classList.add("is-dragging");
+      const mv = (ev) => { w = Math.max(340, Math.min(720, w0 + ev.clientX - x0)); document.documentElement.style.setProperty("--dock", w + "px"); };
+      const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); app.classList.remove("is-dragging"); try { localStorage.setItem("north.dock", String(w)); } catch {} dispatchEvent(new Event("resize")); };
+      addEventListener("pointermove", mv); addEventListener("pointerup", up); });
+
+    // ---- a turn: your words, then North's (Thinking until the first words), the thing's code under the first answer about it
+    const busy = (on) => { goB.innerHTML = on ? I.stop : I.up; goB.setAttribute("aria-label", on ? "Stop" : "Send"); goB.disabled = !on && !inp.value.trim(); };
+    inp.addEventListener("input", () => { if (!S.busy) goB.disabled = !inp.value.trim(); });
+    form.addEventListener("submit", (e) => { e.preventDefault(); if (S.busy) { S.busy.abort(); return; } const q = inp.value.trim(); if (!q || !S.subj) return; inp.value = ""; goB.disabled = true; turn(q); });
+    const turn = async (q) => { const s = S.subj, ctx = S.ctx; L.querySelectorAll(".kc-a").forEach((x) => (x.style.minHeight = ""));
+      const qe = h("div", "kc-q kc-in-a", L); qe.textContent = q;
+      const a = { subj: s, el: h("div", "kc-a kc-in-a", L), text: "", blocks: [] }; a.el.style.animationDelay = "60ms";
+      a.p = h("div", "kc-p", a.el); a.p.innerHTML = `<span class="kc-think">Thinking</span>`;
+      a.first = S.fresh; a.src = S.fresh && ctx.snips.length ? codeBlock(a.el, ctx.snips) : null; S.fresh = false;
+      a.acts = acts(a); wire(a); fit(a);
+      // your question comes to the top (its topic line with it), and the answer grows under it: the newest answer keeps room to the bottom
+      const top = qe.previousElementSibling && qe.previousElementSibling.classList.contains("kc-t") ? qe.previousElementSibling : qe;
+      a.el.style.minHeight = Math.max(0, L.clientHeight - (a.el.offsetTop - top.offsetTop) - 22 - 16) + "px"; L.scrollTo({ top: Math.max(0, top.offsetTop - 22), behavior: RM.matches ? "auto" : "smooth" });
+      const put = (t) => { a.text = t; a.blocks = words(a.p, t); fit(a); };
+      const sample = await sampleP; if (!sample || OFF) { put(plain(s, ctx)); if (!S.offSaid) { S.offSaid = true; note(a, "Claude isn't allowed on this page, so North can only say what it is and show its code."); } return; }
+      const ctl = new AbortController(); S.busy = ctl; busy(true);
+      const input = [{ role: "user", content: RULES(s, ctx) }, ...S.turns.slice(-8), { role: "user", content: q }];
+      try { const r = await sample(input, { cache: false, signal: ctl.signal, modelTier: tierOf(q), onText: ({ text }) => put(text) }); put(r.text); S.turns.push({ role: "user", content: q }, { role: "assistant", content: r.text }); if (r.truncated) note(a, "Cut short. Ask for less at a time."); }
+      catch (e) { const c = (e && e.code) || "upstream_error";
+        if (/^(not_granted|sampling_disabled|not_declared|capability_disabled|capability_removed)$/.test(c)) { OFF = true; put(plain(s, ctx)); note(a, "Claude isn't allowed on this page, so North can only say what it is and show its code."); }
+        else if (c === "cancelled") { if (e.text) put(e.text); else { a.p.textContent = ""; } }
+        else if (c === "refused") { a.p.textContent = ""; note(a, "North can't answer that one. Ask it another way."); }
+        else if (c === "rate_limited") { if (e.text) put(e.text); else a.p.textContent = ""; note(a, e.reason === "usage_limit" ? "You've reached your Claude usage limit for now." : "Too many questions at once. Ask again in a moment."); }
+        else { if (e.text) put(e.text); else a.p.textContent = ""; note(a, "That answer was cut off. Ask again."); } }
+      finally { if (S.busy === ctl) { S.busy = null; busy(false); } fit(a); } };
+
+    // a question from K: the chat opens if it isn't open; a new thing gets its own topic line, and its code under North's first answer
+    const ask = async (q, s, from) => { const was = S.open; openDock(from); await loadCode();
+      if (!S.subj || s.id !== S.subj.id || s.name !== S.subj.name) { S.subj = s; S.turns = []; S.ctx = ctxOf(s); S.fresh = true; h("p", "kc-t", L).textContent = s.name; inp.placeholder = `Ask about ${s.name}…`; }
+      if (S.busy) S.busy.abort(); turn(q); if (!was) setTimeout(() => inp.focus({ preventScroll: true }), 420); };
+    return { ask, close, input: inp, has: (el) => !!el && D.contains(el), get open() { return S.open; } }; })();
   // ---------- a component: its design-system preview (the real component, stand-in data), on the stage under its caption. The preview
   // is drawn at its own width and never scaled up; the stage scrolls when it's tall
   const cwrap = h("div", "cwrap", stage), cfr = h("iframe", "cfr", cwrap), csz = h("div", null, cwrap); cwrap.hidden = true; cfr.title = "Component"; csz.style.cssText = "width:1px";

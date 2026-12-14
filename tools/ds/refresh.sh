@@ -28,4 +28,6 @@ python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$PROJ/../viewer"
 python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$ROOT/components" --pages
 # and inside the system itself (design-system/case/kit), framed bare: every component, chart and foundation opens there too
 python3 "$ROOT/tools/ds/case-kit.py"
+# and the code behind every page there, for its chat (K, then a question): cut from source/src at the lines each README and part links
+node "$ROOT/tools/ds/case-code.js"
 echo "written list: $DS_TMP/written.json"
