@@ -236,3 +236,10 @@ open.expand (0.08 + 0.47 = 0.55)? Did any motion-spec value change in this diff,
 animations ignored (a tile already open in frame 0, a meeting cut in), and a hidden layer lost its CSS rule to a more specific
 "show" (the tile drawn twice when taken apart). After capture-films.js, look at each film's first frames and at every layer alone:
 the first frame is the thing at rest, the move is visible in between, and no layer repeats another's content.
+
+### The case page works the same everywhere (Seth, Dec 14)
+"Some of the containers aren't clickable and some are so it makes it confusing … the for people and for agents is different than
+all the rest. Run through and make sure everything is unified." Before publishing the case page: click every box on the Overview
+and in every section (each opens a page, none just plays or does nothing), check each page's header sits at the same spot (x and y
+the same as a part's, under Back when there is one), and switch For people / For agents on a section with a box open (the top bar
+drives it; the box has no switch or × of its own). Box names are up without hovering.

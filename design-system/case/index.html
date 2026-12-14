@@ -49,7 +49,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ri.lv1 { padding-left: 22px; } .ri.lv2 { padding-left: 34px; }
 .ri.rh.lv1 b { font-weight: 400; color: var(--ink); } /* a group inside a section: quieter than the section */
 .stage { --gx: 48px; --gy: 40px; } /* the stage's gutter: North's content padding (page-wide), never jammed against the rail */
-.stage.no-back .cap { top: var(--gy); } /* nothing to go back to: the caption takes the top */ /* ".ri span" made it a zero-size inline span: the rail never had its hover */
+/* ".ri span" made it a zero-size inline span: the rail never had its hover */
 .ri b, .ri span { position: relative; display: block; font-size: 13px; line-height: 18px; }
 .ri b { font-weight: 500; color: var(--navy); }
 .ri span { color: var(--mute); }
@@ -67,14 +67,22 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ol { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(9,53,85,0); opacity: calc(var(--e, 0) * var(--on, 1)); pointer-events: none; transition: box-shadow .2s, background-color .2s; }
 .plane.is-hot .ol { box-shadow: inset 0 0 0 1.5px var(--coral); }
 /* a part's name and what it does sit on the stage, top left under the way back; the side panel is left to how it moves */
-.cap { position: absolute; z-index: 5; left: var(--gx); top: calc(var(--gy) + 32px); max-width: 620px; pointer-events: none; transition: opacity .35s var(--glide), transform .45s var(--glide); }
+/* one header on every page, the same in every way: its name and what it is, at the page's top left (the gutter), under the way
+   back when there is one. The stage pages carry it as .cap; a page that scrolls (Overview, foundations, Rules, a section, an open
+   box) starts with a .pgh. Same place, same two lines, same way in */
+.stage { --top: calc(var(--gy) + 32px); } .stage.no-back { --top: var(--gy); }
+.cap { position: absolute; z-index: 5; left: var(--gx); top: var(--top); width: min(620px, calc(100% - 2 * var(--gx))); pointer-events: none; transition: opacity .35s var(--glide), transform .45s var(--glide); }
 .cap[hidden] { display: none; }
-.cap h1 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); }
-.cap p { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
+.pgh { max-width: 620px; }
+.cap h1, .pgh h1 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); text-wrap: balance; }
+.cap p, .pgh p { margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
+.pgh-in { animation: phIn .42s cubic-bezier(.22,1,.36,1) both; } /* every header arrives the same way: up 4px as it fades in */
+@keyframes phIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pgh-in { animation: none; } }
 .side > h5:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 /* rules, read by people, need no side panel: the pictures take the room */
 .app.wide { grid-template-columns: 184px minmax(0, 1fr) 0; }
-.app.wide .side { display: none; }
+.app.wide > .side { display: none; }
 .back { position: absolute; z-index: 6; left: calc(var(--gx) - 8px); top: 20px; display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 4px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--navy); }
 .back[hidden] { display: none; }
 .back:hover { background: rgba(9,53,85,.05); }
@@ -225,13 +233,17 @@ pre.spec-out .s { color: var(--teal); }
 .tpr.on { color: var(--coral); }
 
 @media (max-width: 1100px) {
-  .app { grid-template-columns: 196px minmax(0, 1fr); grid-template-rows: 56px minmax(520px, 1fr) auto; height: auto; }
+  .app, .app.wide { grid-template-columns: 196px minmax(0, 1fr); grid-template-rows: 56px minmax(520px, 1fr) auto; height: auto; } /* .wide too: it held three columns at every width */
+  .app.wide { height: 100dvh; grid-template-rows: 56px minmax(0, 1fr); } /* a page with no side panel has the whole screen */
   .side { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
 }
 @media (max-width: 720px) {
-  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px auto auto auto; }
+  .app, .app.wide { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56px auto auto auto; }
   .mid { grid-template-rows: auto auto; }
-  .stage { height: 60vh; min-height: 340px; }
+  .stage { height: 60vh; min-height: 340px; } .app.wide .stage { height: calc(100dvh - 104px); } /* a page that scrolls gets the screen under the bar and the strip */
+  .rg { display: contents; } .rg:not(.is-open) .rk { display: none; } .rg.is-open .rk, .rg.is-open .rk-in { display: contents; } /* one strip: the open group's pages run on after its name */
+  .ri.lv1, .ri.lv2 { padding-left: 10px; }
+  .rdoc { display: block; overflow: auto; } .rl-list { border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; } .rl-view { overflow: visible; } /* Rules: the list, then the rule under it */
   .rail { display: flex; gap: 2px; padding: 8px 10px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
   .rail h6, .ri span, .crumb, .labels { display: none; }
   .ri { width: auto; flex: none; }
@@ -240,9 +252,10 @@ pre.spec-out .s { color: var(--teal); }
 }
 @media (prefers-reduced-motion: reduce) { .plane, .aud button::after { transition: none; } }
 /* Rules: the list, the way North lists meetings */
-.rdoc { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: 248px minmax(0, 1fr); background: transparent; }
+.rdoc { position: absolute; inset: 0; z-index: 4; display: grid; grid-template-columns: 248px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: transparent; }
+.rl-hd { grid-column: 1 / -1; padding: var(--top) var(--gx) 28px; border-bottom: 1px solid var(--line); } /* the header where every page has it, over the list and the rule */
 .rdoc[hidden] { display: none; }
-.rl-list { overflow: auto; padding: var(--gy) 16px 32px calc(var(--gx) - 10px); border-right: 1px solid var(--line); }
+.rl-list { overflow: auto; padding: 24px 16px 32px calc(var(--gx) - 10px); border-right: 1px solid var(--line); }
 .rl-list h4 { margin: 14px 0 2px 10px; font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; color: #9aa3ab; }
 .rl-list h4:first-child { margin-top: 0; }
 .rl-h { margin: 0 0 0 10px; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); } /* where every page has its title */
@@ -285,7 +298,8 @@ pre.spec-out .s { color: var(--teal); }
 /* Overview: a compact bento, North in the middle and every tile an instrument. One conductor keeps time (the score is in showCover):
    each tile plays its part on its beats, and the moment you point at one it stops following the score and plays for you instead */
 .cover { background: var(--paper); }
-.bnw { padding: 0; }
+.bnw { padding: 0; border-top: 1px solid var(--line); }
+.cv-hd { padding: var(--top) var(--gx) 28px; } /* the header where every page has it */
 .bn { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); height: max(600px, calc(100dvh - 52px)); } /* the tiles meet: only the hairline between them, edge to edge */
 .bn > * { position: relative; grid-column: span var(--c); grid-row: span var(--r); min-width: 0; min-height: 0; background: var(--paper); overflow: hidden; text-align: left; }
 .bn > .bn-go { cursor: pointer; }
@@ -335,7 +349,7 @@ pre.spec-out .s { color: var(--teal); }
 .btm img { z-index: 1; }
 .bk iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; opacity: 0; transition: opacity .6s var(--soft); }
 .bk iframe.is-in { opacity: 1; }
-.btm img { position: absolute; max-width: none; transform-origin: 50% 100%; will-change: transform; cursor: pointer; opacity: 0; transition: opacity .6s var(--soft); }
+.btm img { position: absolute; max-width: none; transform-origin: 50% 100%; will-change: transform; opacity: 0; transition: opacity .6s var(--soft); }
 .btm img.is-in { opacity: 1; }
 .btm img { transition: opacity .6s var(--soft), transform .55s cubic-bezier(.22,1,.36,1); } .btm img.is-up { transform: translateY(-10px); }
 .bn-tx { background: var(--grain-l), var(--navy) !important; animation: grain 1.2s steps(6) infinite; } /* North's grain, alive */
@@ -444,12 +458,14 @@ pre.spec-out .s { color: var(--teal); }
 /* Overview: a bento of North's micro moments (after Apple's: one idea a box, big, on flat colour, edge to edge). 12 columns; the first
    screen is two rows; each box plays its one move and rests, taking turns */
 .bo { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
-.bo-a { grid-template-rows: repeat(6, minmax(0, 1fr)); height: max(680px, calc(100dvh - 52px)); /* sizes that differ: a tall strip, a big square, narrow columns, a wide band */
+.bo-a { grid-template-rows: repeat(6, minmax(0, 1fr)); height: max(600px, calc(100dvh - 52px - var(--cvh, 0px))); /* the first band fills what's under the header */ /* sizes that differ: a tall strip, a big square, narrow columns, a wide band */
   grid-template-areas: "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri tk tk an an an an an an fi" "ri ri ri tk tk an an an an an an fi" "ri ri ri tk tk an an an an an an fi"; }
 .bo-b { grid-template-rows: repeat(6, 120px);
   grid-template-areas: "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar cal cal cal cal cal hv hv hv" "ar ar ar ar cal cal cal cal cal hv hv hv" "vx vx vx vx cal cal cal cal cal md md md" "vx vx vx vx cal cal cal cal cal md md md"; }
 .bo > * { position: relative; grid-area: var(--a); min-width: 0; min-height: 0; overflow: hidden; background: var(--paper); }
-.bo > * > .bn-l, .bo > * > .bn-k { opacity: 0; } .bo > :hover > .bn-l, .bo > :hover > .bn-k { opacity: 1; } /* the name and numbers come up when you point */
+.bo > * > .bn-k { opacity: 0; } .bo > :hover > .bn-k { opacity: 1; } /* a box's name is always up; its numbers come up when you point */
+.bo > * > .bn-l { left: 16px; top: 14px; font-size: 13px; line-height: 18px; letter-spacing: 0; color: var(--navy); } /* every box's name, as in a section */
+.bo > [data-go], .bns > [data-go] { cursor: pointer; } /* every box opens */
 .bo-ptr { position: absolute; left: 0; top: 0; width: 16px; height: 20px; opacity: 0; pointer-events: none; transform-origin: 0 0; will-change: transform, opacity; }
 /* the crew and their animals: big, their name behind them lit by North's light */
 .bo-ag { background: var(--bg) !important; }
@@ -639,13 +655,14 @@ pre.spec-out .s { color: var(--teal); }
 .side .md code, .fdoc code { font: 400 11.5px var(--mono); color: var(--navy); }
 .side .md h5:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 /* a foundation: a page of the system, on the stage, left on the caption's edge */
-.fdoc { position: absolute; inset: 0; z-index: 4; overflow: auto; padding: var(--gy) var(--gx) 64px; }
+.fdoc { position: absolute; inset: 0; z-index: 4; overflow: auto; padding: var(--top) var(--gx) 64px; } /* its header where every header sits */
 /* a section of components as a bento: its name and what it's for in a box of its own, every component in its own box, the
    product's own and live. Click one and it grows open where it is, over the rest, the way a chart opens on its grid */
 .sx-doc { position: absolute; inset: 0; z-index: 4; overflow: auto; background: var(--paper); container-type: size; }
 .sx-doc[hidden] { display: none; }
 .sx-doc.is-locked { overflow: hidden; }
-.sx { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 300px; grid-auto-flow: row dense; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
+.sx-hd { padding: var(--top) var(--gx) 28px; }
+.sx { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 300px; grid-auto-flow: row dense; gap: 1px; background: var(--line); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); } /* edge to edge under the header */
 .sx > * { position: relative; grid-column: span var(--c, 2); grid-row: span var(--r, 1); min-width: 0; min-height: 0; overflow: hidden; background: var(--paper); }
 .sx-p { overflow: hidden; background: var(--paper); }
 .sx-p canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -668,34 +685,28 @@ pre.spec-out .s { color: var(--teal); }
 .sxm, .sxs, .sxr { display: grid; place-items: center; padding: 22px 26px; cursor: pointer; }
 .sxm .mo-c { width: 100%; max-width: 640px; } .sxm .mo-c > :not(.mo-pair) { display: none; } .sxm .mo-pair { margin: 0; }
 .sxs .dw { width: min(100%, 560px); } .sxr .dw { aspect-ratio: 1; width: min(100%, 280px); }
-:is(.sxm, .sxs, .sxr) > b { position: absolute; left: 16px; bottom: 13px; z-index: 2; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); opacity: 0; transform: translateY(4px); transition: opacity .3s var(--soft), transform .4s var(--soft); pointer-events: none; }
-:is(.sxm, .sxs, .sxr):hover > b { opacity: 1; transform: none; }
-.sk > b { position: absolute; left: 16px; bottom: 13px; z-index: 2; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); opacity: 0; transform: translateY(4px); transition: opacity .3s var(--soft), transform .4s var(--soft); pointer-events: none; }
-.sk:hover > b { opacity: 1; transform: none; }
+/* every box says what it is, always, in one style at its top left: you find the buttons by reading, not by pointing at every box */
+.sk > b, :is(.sxm, .sxs, .sxr) > b { position: absolute; left: 16px; top: 14px; z-index: 2; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); pointer-events: none; transition: opacity .2s var(--soft); }
 .sk.is-open { position: absolute; z-index: 6; cursor: default; box-shadow: 0 0 0 1px var(--line); }
 .sk.is-open iframe { pointer-events: auto; }
 .sk.is-open > b { opacity: 0; }
 .sk-ph { background: var(--paper); }
-.sk-n { position: absolute; top: 0; right: 0; bottom: 0; width: 380px; overflow: auto; padding: 28px 28px 40px; border-left: 1px solid var(--line); background: var(--paper); opacity: 0; }
-.sk-hd { display: flex; align-items: center; height: 30px; margin: -6px 0 22px; } /* For people / For agents, on the close button's line (its centre 37px down) */
-.sk-n h2 { margin: 0 0 6px; font-size: 18px; line-height: 24px; font-weight: 600; color: var(--navy); }
-.sk-n .hrow { margin-bottom: 6px; } .sk-n .hrow h2 { margin: 0; }
-.sk-n .sk-b > p { margin: 0 0 20px; font-size: 14px; line-height: 21px; color: var(--ink); text-wrap: pretty; }
-.sk-n .sk-b > h5 { margin: 22px 0 8px; font-size: 11.5px; line-height: 16px; font-weight: 500; color: var(--mute); }
-.aud { transition: opacity .25s var(--soft), visibility 0s; } .aud.is-off { opacity: 0; visibility: hidden; transition: opacity .25s var(--soft), visibility 0s .25s; } /* on a section, the choice lives in each open box */
-.sk-n .md p, .sk-n .md li { font-size: 13px; line-height: 20px; color: var(--ink); }
-.sk-n .md h5 { margin: 22px 0 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--navy); }
-.sk-n .md ul { margin: 0 0 10px; padding-left: 18px; } .sk-n .md li { margin-bottom: 6px; }
-.sk-n .md code { font: 400 11.5px var(--mono); color: var(--navy); }
-.sk-n .sk-go { display: inline-flex; padding: 0; border: 0; background: none; font-family: inherit; margin-top: 18px; font-size: 13px; font-weight: 500; color: var(--navy); cursor: pointer; }
-.sk-x { position: absolute; top: 22px; right: 22px; z-index: 3; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 6px; color: var(--navy); opacity: 0; }
-.sk-x:hover { background: rgba(9,53,85,.06); }
-@media (max-width: 1000px) { .sx { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 240px; } .sx > * { grid-column: span min(var(--c, 2), 2); } .sk-n { width: 300px; } }
+.sk-n { position: absolute; top: 0; right: 0; bottom: 0; width: 312px; background: var(--paper); z-index: 3; } /* .side: where the side panel sits, as it is */
+.sk-n .sk-go { display: inline-flex; margin-top: 14px; font-size: 13px; font-weight: 500; color: var(--navy); }
+.sk-h { position: absolute; left: var(--gx); top: var(--top); right: calc(312px + var(--gx)); z-index: 3; pointer-events: none; } /* an open box's header, where every header sits */
+.sx-fly { position: absolute; z-index: 6; background: var(--paper); box-shadow: 0 0 0 1px var(--line); pointer-events: none; } /* a token's box, growing into its page */
+@media (max-width: 1000px) { .sx { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 240px; } .sx > * { grid-column: span min(var(--c, 2), 2); } }
 .fdoc[hidden] { display: none; }
-.fdoc > h1 { margin: 0; font-size: 18px; line-height: 24px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); }
-.fdoc > p.sub { margin: 4px 0 28px; max-width: 620px; font-size: 13px; line-height: 20px; color: var(--ink); text-wrap: pretty; }
+.fdoc > .pgh { margin-bottom: 28px; }
 .fdoc h6 { margin: 32px 0 8px; font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--mute); }
 .fdoc h6:first-of-type { margin-top: 0; }
+/* Crew: each team in its photo, its line-up beside it */
+.cr { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(240px, 1fr); gap: 40px; align-items: start; max-width: 1180px; margin: 0 0 48px; }
+.cr-ph { position: relative; aspect-ratio: 16 / 9; background: var(--bg); border-radius: 8px; overflow: hidden; }
+.cr-l { display: grid; gap: 10px; padding-top: 4px; }
+.cr-r { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; font-size: 13px; line-height: 20px; }
+.cr-r b { font-weight: 500; color: var(--navy); } .cr-r span { color: var(--ink); text-wrap: pretty; }
+@media (max-width: 900px) { .cr { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
 .tk { display: grid; grid-template-columns: 56px minmax(120px, 180px) minmax(90px, 140px) minmax(0, 1fr); align-items: center; gap: 16px; min-height: 52px; padding: 10px 0; border-top: 1px solid var(--line); } /* full width, edge to edge */
 .tk:last-child { border-bottom: 1px solid var(--line); }
 .tk b { font-size: 13px; font-weight: 500; color: var(--navy); }
@@ -778,7 +789,7 @@ pre.spec-out .s { color: var(--teal); }
 .mo-grid > .mo-c > b { grid-column: 2; grid-row: 2; } .mo-grid > .mo-c > p { grid-column: 2; grid-row: 3; margin-top: 3px; } .mo-grid > .mo-c > code { grid-column: 2; grid-row: 4; margin-top: 6px; }
 .mo-h { margin: 32px 0 14px; font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--mute); }
 .mo-all > .mo-h:first-child { margin-top: 0; }
-.mo-pair { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px; margin-bottom: 10px; cursor: pointer; }
+.mo-pair { display: grid; grid-template-columns: 1fr 1.15fr; gap: 8px; margin-bottom: 10px; } /* it plays when you point at it; a click opens only in a grid, where it is a box */
 .mo-graph, .mo-demo { position: relative; height: 208px; overflow: hidden; isolation: isolate; }
 .mo-demo { overflow: visible; }
 .mo-c { display: flex; flex-direction: column; gap: 3px; text-align: left; min-width: 0; }
@@ -837,6 +848,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const h = (tag, cls, parent, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; parent && parent.append(e); return e; };
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+  // the page header, one for every page: its name, and what it is in a sentence or two (HTML, escaped by the caller)
+  const PH = (t, d) => `<header class="pgh pgh-in"><h1>${esc(t)}</h1>${d ? `<p>${d}</p>` : ""}</header>`;
   // North's hover: an 18px sliver at the pointer, 5px in from top and bottom, grows to fill the row (hover.glide 0.5s), fades out in 0.25s
   const growHover = (el) => { let g = null;
     el.addEventListener("pointerenter", (e) => { const r = el.getBoundingClientRect(), x = Math.max(0, Math.min(r.width - 18, e.clientX - r.left - 9));
@@ -1056,7 +1069,28 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
   const rail = $("rail"), KIT = window.DS || { comps: [] }, ri = (id, name) => (h("button", "ri", rail, `<b>${esc(name)}</b>`).dataset.id = id);
   const human = (n) => n.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/ ([A-Z])(?=[a-z])/g, (m, c) => " " + c.toLowerCase()); // ActionRow -> Action row
-  const KDOC = [["readme", "Read me"], ["colour", "Color"], ["type", "Type"], ["space", "Spacing and radius"], ["motion", "Motion"], ["new", "Make a component"]]; /* what to show is the Rules */
+  // the crew: agents-team.jsx TEAMS (each lead, their department, and the agents under them, in order), with the colour each team
+  // stands on (the Overview's team boxes). The Crew page and the Overview both read it
+  const CREW = [
+    { k: "riley", n: "Riley", role: "Sales", bg: "#e1e8de", ink: "#1d4a3a", subs: [["Outbound sales agent", "Prospects and books meetings"], ["Inbound sales agent", "Qualifies inbound leads"], ["Account research agent", "Signals on target accounts"], ["Deal support agent", "Call prep, CRM, quotes, pricing"], ["Expansion agent", "Upsell and cross-sell"]] },
+    { k: "calvin", n: "Calvin", role: "Customer Value", bg: "#f4e0d4", ink: "#6e3420", subs: [["Onboarding agent", "Setup and go-live"], ["Solutions agent", "Guides customers on Fello"], ["Value report agent", "Measures value delivered"], ["Customer support agent", "Takes the cases Fia hands over"], ["Renewal and health agent", "Health, churn risk, renewals"]] },
+    { k: "marco", n: "Marco", role: "Marketing", bg: "#f5dde2", ink: "#6e2443", subs: [["Ads agent", "Paid campaigns"], ["Email agent", "Nurture and campaigns"], ["Website agent", "Site pages and updates"], ["Social agent", "Instagram, YouTube, Facebook, LinkedIn"], ["Events and webinars agent", "Promotes and runs events"], ["SEO and AI search agent", "Rankings in search and AI"], ["Partner agent", "Partnerships and affiliates"], ["Advocacy agent", "Reviews, references and proof"]] },
+    { k: "penny", n: "Penny", role: "Finance", bg: "#dce8de", ink: "#1f5040", subs: [["Close agent", "Month-end close and reconciliations"], ["Reporting agent", "Board, bank and investor reporting"], ["Planning agent", "Forecast, budget and model"], ["Billing and collections agent", "Invoices, failed payments, AR"], ["Comp and spend agent", "Commissions, payouts and vendor spend"]] },
+    { k: "dean", n: "Dean", role: "Company brain", bg: "#e9dfea", ink: "#4e2a5c", subs: [["Product knowledge agent", "Product facts"], ["Messaging agent", "Messaging rules"], ["Terry", "Real estate expert"], ["MAD", "Mega Agent Database"], ["Enablement agent", "Trains the humans"]] },
+    { k: "orin", n: "Orin", role: "GTM", bg: "#cfd8ea", ink: "#1f3f6e", subs: [["Rex", "Research"], ["Arthur", "Writing"], ["Designer agent", "Design, with Arthur"], ["Vera", "Compliance and consistency"], ["Analytics agent", "Numbers behind the GTM work"]] },
+    { k: "fia", n: "Fia", role: "For customers", bg: "#f6e6c4", ink: "#6b4a12", subs: [["RevOps agent", "Systems and process"], ["Agent ops agent", "Runs the agents"], ["Legal agent", "Contracts and terms"], ["Partner agent", "Partnerships and affiliates"], ["Advocacy agent", "Reviews, references and proof"]] },
+  ];
+  // a team as it stands in its photo (teams.json, cut from the product's team art): the group fitted to its box, feet on the floor,
+  // its department as big as the box takes above the heads; point at someone and they rise
+  let TEAMJ = null; const teamJ = async () => TEAMJ || (TEAMJ = await fetch("img/bento/team/teams.json").then((r) => r.json()).catch(() => ({})));
+  const teamPhoto = async (c) => { const t = (await teamJ())[c.dataset.team]; if (!t || c._lay) return;
+    const figs = [...t.figs].sort((a, b) => a.y + a.h - (b.y + b.h)), ims = figs.map((f) => { const im = h("img", null, c); im.src = f.src; im.alt = ""; im.onload = () => im.classList.add("is-in"); return im; });
+    const X0 = Math.min(...figs.map((f) => f.x)), X1 = Math.max(...figs.map((f) => f.x + f.w)), Y0 = Math.min(...figs.map((f) => f.y)), Y1 = Math.max(...figs.map((f) => f.y + f.h)), GW = X1 - X0, GH = Y1 - Y0, nm = c.querySelector(".nmh");
+    const lay = () => { const cw = c.clientWidth, chh = c.clientHeight; if (!cw) return; const sc = Math.min((cw - 36) / GW, (chh * 0.74) / GH), ox = (cw - GW * sc) / 2 - X0 * sc, oy = chh - GH * sc - Y0 * sc + 2;
+      figs.forEach((f, i) => Object.assign(ims[i].style, { left: ox + f.x * sc + "px", top: oy + f.y * sc + "px", width: f.w * sc + "px", height: f.h * sc + "px" }));
+      if (nm) { nm.style.fontSize = "100px"; const L = nm.offsetWidth; nm.style.fontSize = Math.floor(Math.min((100 * (cw - 44)) / L, chh * 0.42)) + "px"; } };
+    lay(); c._lay = lay; new ResizeObserver(lay).observe(c); ims.forEach((im) => { im.onpointerenter = () => im.classList.add("is-up"); im.onpointerleave = () => im.classList.remove("is-up"); }); };
+  const KDOC = [["readme", "Read me"], ["colour", "Color"], ["type", "Type"], ["space", "Spacing and radius"], ["motion", "Motion"], ["crew", "Crew"], ["new", "Make a component"]]; /* what to show is the Rules */
   const KITID = new Set([...KDOC.map(([id]) => "f-" + id), ...KIT.comps.map((c) => "c-" + c.id)]);
   const SECS = {}, SEC_OF = {}; /* sections of components: s-<name> -> its components; and which section each component is in */
   // the rail is short: Overview and four sections. A section opens in place (North's own Teams row), one at a time, and opens by itself
@@ -1193,29 +1227,38 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const copied = (t = "Copied") => { side.querySelectorAll(".cc span, .ci span").forEach((e) => { e.textContent = t; clearTimeout(e._t); e._t = setTimeout(() => (e.textContent = e.closest(".ci") ? "" : "Copy code"), 1600); }); };
   const codeCopy = () => side.querySelectorAll("pre.spec-out").forEach((pre) => { const w = h("div", "codew"); pre.before(w); w.append(pre); const b = h("button", "ci", w, `${ICO}<span></span>`); b.setAttribute("aria-label", "Copy code"); b.onclick = () => $("cp") && $("cp").click(); });
   // the caption starts on the part's own left edge and runs as wide as the part (to 620), so it reads with what it describes
-  const placeCap = () => { const c = $("cap"); if (!c || !scene) return; const r = restRect(), f = cur === "dashboard" ? dashCam() : fit(r); const e = scene.id === "dashboard" ? 0 : 8; /* restRect pads a part by 8 */ c.style.left = Math.max(48, f.x + (r.x + e) * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, (r.w - 2 * e) * f.s)) + "px"; };
+  // Back sits above the header at the page's top left; on a page that scrolls it is part of that page, so it scrolls away with the
+  // header instead of floating over what's under it (an open box keeps it on the stage: the box is what's on screen)
+  const placeBack = () => { const b = $("back"), docs = [fdoc, secDoc, cover, cwrap], host = sxOpenEl && !secDoc.hidden ? stage : docs.find((d) => !d.hidden) || stage; if (b.parentElement !== host) host.append(b); };
+  const placeCap = () => { const c = $("cap"); if (c) c.style.left = c.style.width = ""; }; /* every header sits at the gutter (.cap), never on a part's own edge: the same place on every page */
+  // the side panel is one thing on every page: for people, the notes (or nothing, and the page takes the room); for agents, the
+  // file an agent reads, named on the line with Copy code. The page's header stays up for both, so the name is never said twice
+  const FROW = (file) => `<div class="hrow"><h5 class="src">${esc(file)}</h5>${CC}</div>`;
+  const copyOut = async (txt) => { try { await navigator.clipboard.writeText(txt); copied(); } catch { const pre = side.querySelector("pre"); if (pre) { const r = document.createRange(); r.selectNodeContents(pre); getSelection().removeAllRanges(); getSelection().addRange(r); } copied("Select and copy"); } };
   function drawSide() {
     const p = PART[cur], rl = RULE[cur], cap = $("cap");
     $("app").classList.toggle("wide", ((!!rl || cur === "overview") && AUD !== "agents") || !!SECS[cur] || KITID.has(cur)); /* a component brings its own notes; a section's boxes carry theirs, for people or for agents */
-    if (SECS[cur]) { cap.hidden = true; side.textContent = ""; return; } /* the open box holds For people / For agents */
+    if (SECS[cur]) { cap.hidden = true; const c = sxOpenEl; $("app").classList.toggle("wide", AUD !== "agents"); /* for people a section takes the room; for agents the file sits beside it, as on every page */
+      side.innerHTML = AUD !== "agents" ? "" : c ? c._n.agents() : FROW("section · " + SECS[cur].name) + `<pre class="spec-out">${jsonView(secData(SECS[cur]))}</pre>`;
+      if (AUD === "agents") { codeCopy(); const b = $("cp"); if (b) b.onclick = () => copyOut(JSON.stringify(c ? c._n.spec() : secData(SECS[cur]), null, 2)); }
+      if (c) sxNotes(c); return; } /* an open box: for people its notes sit where the side panel sits, in the same panel's dress; for agents they are the side panel */
     if (KITID.has(cur)) { G = null; const c = KCOMP[cur], f = cur.startsWith("f-") && cur.slice(2);
-      $("app").classList.toggle("wide", !!f && AUD !== "agents"); cap.style.top = ""; cap.hidden = !c || AUD === "agents";
+      $("app").classList.toggle("wide", !!f && AUD !== "agents"); cap.style.top = ""; cap.hidden = !c;
       const intro = c ? (c.readme || "").replace(/^#[^\n]*\n+/, "").split(/\n\n/)[0].trim() : "", useIntro = intro && !/:$/.test(intro) && !/^[-*]/.test(intro);
       if (c) { cap.querySelector("h1").textContent = human(c.id); cap.querySelector("p").textContent = (useIntro ? intro : c.sub || "").replace(/`/g, ""); }
-      if (AUD === "agents") side.innerHTML = c ? `<div class="hrow"><h2>${esc(human(c.id))}</h2>${CC}</div><p class="rule">${esc(c.sub || "")}</p>
-          <h5>${esc(c.id)}</h5><pre class="spec-out">${jsonView({ component: c.id, group: c.group, says: c.sub, preview: `kit/components/${c.id}/preview.html`, readme: `design-system/project/components/${c.id}/README.md` })}</pre>
+      if (AUD === "agents") side.innerHTML = c ? `${FROW("components/" + c.id)}<pre class="spec-out">${jsonView({ component: c.id, group: c.group, says: c.sub, preview: `kit/components/${c.id}/preview.html`, readme: `design-system/project/components/${c.id}/README.md` })}</pre>
           <h5>README.md</h5><pre class="spec-out">${esc(c.readme || "")}</pre>`
-        : `<div class="hrow"><h2>${esc(KDOC.find(([d]) => d === f)[1])}</h2>${CC}</div><h5>${f === "motion" ? "motion.json" : f === "readme" ? "README.md" : "tokens"}</h5><pre class="spec-out">${f === "readme" ? esc(KIT.readme || "") : jsonView(FDATA(f))}</pre>`;
+        : `${FROW(f === "motion" ? "motion.json" : f === "readme" ? "README.md" : f === "crew" ? "agents-team.jsx · TEAMS" : "tokens")}<pre class="spec-out">${f === "readme" ? esc(KIT.readme || "") : jsonView(FDATA(f))}</pre>`;
       else side.innerHTML = c ? `<div class="md">${mdHTML(useIntro ? (c.readme || "").replace(/^#[^\n]*\n+/, "").split(/\n\n/).slice(1).join("\n\n") : c.readme || "")}</div>` : "";
-      if (AUD === "agents") { codeCopy(); const b = $("cp"); if (b) b.onclick = async () => { try { await navigator.clipboard.writeText(side.querySelector("pre").textContent); copied(); } catch { copied("Select and copy"); } }; }
+      if (AUD === "agents") { codeCopy(); const b = $("cp"); if (b) b.onclick = () => copyOut(side.querySelector("pre").textContent); }
       side.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; }); return; } /* the rules and the cover take the room; agents keep the file beside them */
-    cap.style.top = ""; cap.hidden = !p || AUD === "agents"; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule + (cur === "dashboard" ? " When it lands, point at any part to open it." : ""); placeCap(); }
+    cap.style.top = ""; cap.hidden = !p; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule + (cur === "dashboard" ? " When it lands, point at any part to open it." : ""); placeCap(); }
     const mv = MOVE[cur]; if (mv) { const sp = scene && scene.p; cap.hidden = false; cap.querySelector("h1").textContent = mv.name; cap.querySelector("p").textContent = mv.says;
       const NAME = { "open.expand": "Grows open", "open.contentDelay": "Details wait", "open.content": "Details settle in", "open.stagger": "Rows, one after another", "open.draw": "The chart draws", "open.collapse": "Folds back" };
       const EZ = (e) => !e ? "" : e.join() === "0.32,0.72,0,1" ? "glide" : e.join() === "0.22,1,0.36,1" ? "settle" : e.join() === "0,0,1,1" ? "linear" : `curve ${e.join(", ")}`;
       const rules = mv.rules.map((k) => RL.find((x) => x.key === k)).filter(Boolean), parts = mv.parts.map((k) => PART[k]).filter(Boolean);
       side.innerHTML = AUD === "agents"
-        ? `<div class="hrow"><h2>${esc(mv.name)}</h2>${CC}</div><p class="rule">${esc(mv.says)}</p><h5>parts.json · moves</h5><pre class="spec-out">${jsonView({ move: mv.id, says: mv.says, examples: mv.examples.map((x) => x.name), timings: mv.timings.map((t) => ({ token: t.key, s: t.duration ?? t.value, ease: t.ease })), rules: mv.rules, parts: mv.parts, source: "source/src/motion-spec.js" })}</pre>`
+        ? `${FROW("parts.json · moves · " + mv.id)}<pre class="spec-out">${jsonView({ move: mv.id, says: mv.says, examples: mv.examples.map((x) => x.name), timings: mv.timings.map((t) => ({ token: t.key, s: t.duration ?? t.value, ease: t.ease })), rules: mv.rules, parts: mv.parts, source: "source/src/motion-spec.js" })}</pre>`
         : `${sp ? `<h5>${esc(sp.name)}</h5>` + clock(sp).replace("<h5>How it moves</h5>", "") : ""}
            ${rules.length ? "<h5>Rules it keeps</h5>" : ""}<ol class="tm lk">${rules.map((x) => `<li data-r="${x.key}"><span>${esc(x.title)}</span></li>`).join("")}</ol>
            ${parts.length ? `<h5>Parts that do this</h5><ol class="tm lk">${parts.map((x) => `<li data-p="${x.id}"><span>${esc(x.name)}</span></li>`).join("")}</ol>` : ""}`;
@@ -1231,11 +1274,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       codeCopy(); G = null; return; }
     if (!p) {
       side.innerHTML = AUD === "agents"
-        ? `<div class="hrow"><h2>Read the file, not the page</h2>${CC}</div><p class="rule">This page draws from one file: every move and part, its layers, its timings and the rules a change has to keep, with where each lives in the code.</p>
-           <h5>parts.json</h5><pre class="spec-out">${jsonView({ data: "parts.json", moves: (DATA.moves || []).map((x) => x.id), parts: DATA.parts.map((x) => x.id), rules: "DESIGN-RULES.md", ...DATA.files, repo: DATA.repo })}</pre>`
+        ? `${FROW("parts.json")}<pre class="spec-out">${jsonView({ data: "parts.json", moves: (DATA.moves || []).map((x) => x.id), parts: DATA.parts.map((x) => x.id), rules: "DESIGN-RULES.md", ...DATA.files, repo: DATA.repo })}</pre>`
         : "";
     } else if (AUD === "agents") {
-      side.innerHTML = `<div class="hrow"><h2>${p.name}</h2>${CC}</div>${clock(p)}
+      side.innerHTML = `${FROW("parts.json · " + p.id)}${clock(p)}
         <h5>Rules a change must keep</h5><ol class="watch">${p.invariants.map((x, i) => `<li><span>${i + 1}</span>${esc(x)}</li>`).join("")}</ol>
         <h5>In the code</h5><p class="fact">${p.code.map((c) => `<a href="${DATA.repo}/blob/main/${c.file}#L${c.line}" target="_blank" rel="noopener">${esc(c.name)}</a> · ${c.file.split("/").pop()}:${c.line}`).join("<br>")}</p>
         ${p.note ? `<p class="fact" style="margin-top:8px">${esc(p.note)}</p>` : ""}<h5>parts.json</h5><pre class="spec-out">${jsonView(forAgent(p))}</pre>`;
@@ -1263,11 +1305,12 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (id && id.startsWith("c-") && SEC_OF[id]) { SEC_OPEN = id; /* for people or for agents, a component opens in its section: the box holds both */ if (SECS[SEC_OF[id]] && cur === SEC_OF[id]) { HOW = null; sxOpen(id); return; } id = SEC_OF[id]; } /* a component opens in its section */
     if (!PART[id] && !RULE[id] && !MOVE[id] && !KITID.has(id) && !SECS[id] && id !== "overview") id = "overview";
     if (id === cur) { HOW = null; return; }
+    stage.append($("back")); /* out of the page before the page is redrawn */
     if (HOW === "link" && cur) trail.push(cur); else if (HOW === "back") trail.pop(); else trail = []; HOW = null; cur = id;
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id)); openTo(id);
     stopLive(); stopMove(); ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; k = 1; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = !trail.length; $("backT").textContent = trail.length ? NAME[trail[trail.length - 1]] || "Back" : ""; stage.classList.toggle("no-back", !trail.length); /* the rules carry their own list; Overview is in the rail */ $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = 0; /* the overview draws its own layers while North loads behind them */
-    document.querySelector(".aud").classList.toggle("is-off", !!SECS[id]); ruleDoc.hidden = !RULE[id]; cover.hidden = id !== "overview"; cwrap.hidden = !id.startsWith("c-"); fdoc.hidden = !id.startsWith("f-"); secDoc.hidden = !SECS[id];
+    ruleDoc.hidden = !RULE[id]; cover.hidden = id !== "overview"; cwrap.hidden = !id.startsWith("c-"); fdoc.hidden = !id.startsWith("f-"); secDoc.hidden = !SECS[id];
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
     else if (KITID.has(id)) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; id.startsWith("c-") ? showComp(KCOMP[id]) : showDoc(id.slice(2)); }
     else if (id === "overview") { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showCover(); }
@@ -1280,9 +1323,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         setTimeout(() => { if (!scene || scene.id !== id) return; if (id === "metric-tile") hideGrid(true); scene.spec.style.visibility = ""; t = -0.5; ifr.style.transition = "opacity .5s"; ifr.style.opacity = 0; }, 720); }
       else { ifr.style.opacity = 0; setCam(fit(restRect())); t = -PRE; } }
     if (!(PART[id] && PART[id].live)) { MODE = "watch"; modeUI(); }
-    drawSide(); if (id === "dashboard") { setCam(dashCam()); placeCap(); } /* the page sits right under its caption */
+    drawSide(); placeBack(); { const c = $("cap"); c.classList.remove("pgh-in"); if (!c.hidden) { void c.offsetWidth; c.classList.add("pgh-in"); } } /* the stage's header comes in the way every header does */ if (id === "dashboard") { setCam(dashCam()); placeCap(); } /* the page sits right under its caption */
   }
-  const placeCapAt = (r, f0) => { const c = $("cap"), f = f0 || fit(r, 64, 1); c.style.left = Math.max(48, f.x + r.x * f.s) + "px"; c.style.width = Math.max(360, Math.min(620, r.w * f.s)) + "px"; };
+  const placeCapAt = () => placeCap();
   // ---------- a component, live: the running product, framed to that one component (the frame follows it as it opens), and yours to use.
   // Watch it plays its move from the layers, with Take it apart; Try it puts the real one back
   let MODE = "watch", clipRAF = 0;
@@ -1369,7 +1412,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     // angle, the ring too big for its box); and the micro moments close up (the hover, the keys, Ask North, voice). Each plays its move
     // and rests, taking turns; point at one and it plays for you
     const nk = (s) => `<span class="bn-k">${esc(s)}</span>`, lb = (s) => `<span class="bn-l">${esc(s)}</span>`;
-    const box = (cls, c, inner, go, st = "", k = "") => `<div class="${cls}${go ? " bn-go" : ""}" style="--a:${c};${st}"${go ? ` data-go="${go}"` : ""}${k ? ` data-k="${k}"` : ""}>${inner}</div>`; /* k: what it is, for K, on a box whose click does something else */
+    const box = (cls, c, inner, go, st = "", k = "", t = "") => `<div class="${cls}${go ? " bn-go" : ""}" style="--a:${c};${st}"${go ? ` data-go="${go}"` : ""}${k ? ` data-k="${k}"` : ""}${t ? ` data-t="${t}"` : ""}>${inner}</div>`; /* every box opens its part's page (go); t: the one thing on that page it opens at */ /* k: what it is, for K, on a box whose click does something else */
     const ARROW = (fill, stroke) => `<svg class="bo-ptr" viewBox="0 0 16 20" aria-hidden="true"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
     const ICO = { day: '<rect x="2.5" y="3.5" width="11" height="10" rx="2"/><path d="M2.5 6.75H13.5"/><path d="M5.5 2.25V4.5"/><path d="M10.5 2.25V4.5"/>', dash: '<rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1"/><rect x="9" y="9" width="4.5" height="4.5" rx="1"/>', work: '<path d="M2.5 4c2-.9 3.9-.9 5.5.4 1.6-1.3 3.5-1.3 5.5-.4v8.5c-2-.9-3.9-.9-5.5.4-1.6-1.3-3.5-1.3-5.5-.4Z"/><path d="M8 4.4v8.5"/>' }; /* the sidebar's own: Your Day, Dashboard, Work */
     const ASKM = `<svg viewBox="0 -4 24 24" fill="none" aria-hidden="true"><defs><mask id="akm" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="-4" width="24" height="28"><path d="M24 24H0V-4H24V24ZM2.87207 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D3D3D3"/></mask><linearGradient id="akg" x1="2.81788" y1="1.81788" x2="21.892" y2="23.1546" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset=".5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient></defs><g mask="url(#akm)"><path class="nl-sun" d="M14 7.1709L17.2324 3.93945L20.0605 6.76758L16.8281 10H22V14H2V10H7.17188L3.93945 6.76758L6.76758 3.93945L10 7.1709V2H14V7.1709Z" fill="url(#akg)"/></g></svg>`; /* marks.jsx NorthLogo ask: the mark's top half, a sunrise */
@@ -1382,36 +1425,35 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const SPOKES = Array.from({ length: RN }, (_, i) => SPOKE(i));
     const WRAP = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><defs><linearGradient id="wg" x1="3" y1="3.228" x2="18.44" y2="22.79" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset=".5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><clipPath id="wa" clipPathUnits="userSpaceOnUse">${ARMS.map((d) => `<path d="${d}"/>`).join("")}</clipPath><mask id="wm" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="-4" y="-4" width="32" height="32"><path d="M28 28H-4V-4H28V28ZM2.87207 17.2812H3.99902L12.0615 9.78125L19.999 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D9D9D9"/></mask></defs><g mask="url(#wm)"><g class="rest" clip-path="url(#wa)" fill="#ededed">${SPOKES.map((d) => `<path d="${d}"/>`).join("")}</g>${SPOKES.map((d) => `<g class="wd"><path d="${d}" fill="url(#wg)" clip-path="url(#wa)"/></g>`).join("")}</g></svg>`; /* the rest, #ededed, is the Ring's own: it shows only while the wedges draw in */
     // the crew and their animals (agents-team.jsx TEAMS; the art is the team photos', img/bento/team): big, their name lit behind them
-    const AG = (cls, c, who, src, role, bg, ink, d) => box(`bo-ag ${cls}`, c, `<span class="nmh" data-label="${who}" style="--d:${d}s">${who}</span><img src="img/bento/team/${src}.webp" alt="${who}">` + nk(role), "", `--bg:${bg};--nk:${ink}`);
+    const AG = (cls, c, who, src, role, bg, ink, d) => box(`bo-ag ${cls}`, c, `<span class="nmh" data-label="${who}" style="--d:${d}s">${who}</span><img src="img/bento/team/${src}.webp" alt="${who}">` + nk(role), "f-crew", `--bg:${bg};--nk:${ink}`, "", src.split("-")[0]); /* each opens Crew, at their team */
     const QS = ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]; /* mchat.jsx: what people ask North */
-    const TEAM = { riley: ["Sales", "#e1e8de", "#1d4a3a"], orin: ["GTM", "#cfd8ea", "#1f3f6e"], fia: ["For customers", "#f6e6c4", "#6b4a12"], calvin: ["Customer Value", "#f4e0d4", "#6e3420"],
-      marco: ["Marketing", "#f5dde2", "#6e2443"], penny: ["Finance", "#dce8de", "#1f5040"], dean: ["Company brain", "#e9dfea", "#4e2a5c"] }; /* agents-team.jsx TEAMS: each lead's department */
-    const team = (k, i) => { const [n, bg, ink] = TEAM[k]; return `<div class="btm" data-team="${k}" style="--a:t${k};--bg:${bg};--nk:${ink}"><span class="nmh" data-label="${n}" style="--d:${(i * 0.85).toFixed(2)}s">${n}</span></div>`; };
+    const TEAM = Object.fromEntries(CREW.map((t) => [t.k, [t.role, t.bg, t.ink]])); /* agents-team.jsx TEAMS: each lead's department (CREW) */
+    const team = (k, i) => { const [n, bg, ink] = TEAM[k]; return `<div class="btm" data-team="${k}" data-go="f-crew" data-t="${k}" style="--a:t${k};--bg:${bg};--nk:${ink}"><span class="nmh" data-label="${n}" style="--d:${(i * 0.85).toFixed(2)}s">${n}</span></div>`; };
     const CGO = { "ch-tk": ["c-TickBar", "Tick bar"], "ch-win": ["c-Ring", "Ring"], "ch-ttv": ["c-Range", "Range"], "ch-mk": ["c-HorizontalBars", "Horizontal bars"], "ch-rl": ["c-Ruler", "Ruler"], "ch-arr": ["c-Column", "Column"], "ch-lg": ["c-Area", "Area"] }; /* each chart's component (ds.jsx TYPES: BookedTicks is the board's tick chart, WinRings a ring, TtvLollipop the range, LogosArea the area) */
     const chb = (cls, a, label, inner = "") => `<div class="bch ${cls}" style="--a:${a}" role="img" aria-label="${esc(label)}" data-go="${CGO[cls][0]}" data-n="${CGO[cls][1]}"><svg class="ch" aria-hidden="true"></svg>${inner}</div>`;
     const GRAIN = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="cgr" x="-25%" y="-25%" width="150%" height="150%" filterUnits="objectBoundingBox" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="t"/><feColorMatrix in="t" type="matrix" values="0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0.33 0.33 0.33 0 0  0 0 0 0 1" result="g0"/><feComponentTransfer in="g0" result="g"><feFuncR type="linear" slope="0.5" intercept="0.05"/><feFuncG type="linear" slope="0.5" intercept="0.05"/><feFuncB type="linear" slope="0.5" intercept="0.05"/></feComponentTransfer><feBlend in="g" in2="SourceGraphic" mode="soft-light" result="b"/><feComposite in="b" in2="SourceGraphic" operator="in"/></filter></svg>`; /* ds.jsx GRAIN: the product's grain on every mark */
     const CHN = [["Events & Conferences", 52], ["Paid Social", 35], ["Paid Search (Branded)", 26], ["Organic Search", 12]]; /* teams.jsx CH: October, Medium+ inbound, the top four of 154 demos */
     const CHAN = `<div class="cm-t" data-t="By channel · 154 demos in October">By channel · 154 demos in October</div><div class="cm-rows">${CHN.map(([l, n], r) => { const k = Math.max(1, Math.round((n / 52) * 14)), col = r === 0 ? "#6d4fc2" : r < 3 ? "#8a73d6" : "#b9abeb";
       return `<div class="cm-r" style="--r:${r}" data-t="${esc(l)} · ${n} demos"><span class="cm-m">${Array.from({ length: 14 }, (_, i) => `<i${i < k ? ` class="on" style="--i:${i};background:${col}"` : ` style="--i:${i}"`}></i>`).join("")}</span></div>`; }).join("")}</div>`; /* teams.jsx chCols: the top row purple, the next two lighter, the rest lighter still. No names or counts beside the rows: point at one and the heading reads it */
-    cover.innerHTML = `<div class="bnw"><div class="bo bo-a">`
+    cover.innerHTML = `<div class="cv-hd">${PH("Overview", "North's design system, made from the running product: the foundations, the moves and every component. Each box opens its page; point at anything and press K to ask about it.")}</div><div class="bnw"><div class="bo bo-a">`
       + AG("is-tall", "ri", "Riley", "riley-lead", "Sales: five agents under her", "#dfe7dc", "#1d4a3a", 0)
-      + box("bo-keys", "k", lb("K") + `<div class="kf"></div>` + nk("press K to ask about any of it"))
-      + box("bo-wrap", "wr", lb("The mark") + `<div class="nm">${WRAP}</div>` + nk("the Ring's 94 wedges, drawn into the mark"))
-      + box("bo-asks", "q", lb("Ask at the pointer") + `<div class="qs">${QS.map((q, i) => `<div class="q" style="--i:${i}"><div class="bo-kb is-bare"><div class="kb-t">${esc(q)}</div></div>${ARROW("#093555", "#fefbf9")}</div>`).join("")}</div>` + nk("each grows from its corner on the pointer"))
+      + box("bo-keys", "k", lb("K") + `<div class="kf"></div>` + nk("press K to ask about any of it"), "move-ask")
+      + box("bo-wrap", "wr", lb("The mark") + `<div class="nm">${WRAP}</div>` + nk("the Ring's 94 wedges, drawn into the mark"), "c-Ring")
+      + box("bo-asks", "q", lb("Ask at the pointer") + `<div class="qs">${QS.map((q, i) => `<div class="q" style="--i:${i}"><div class="bo-kb is-bare"><div class="kb-t">${esc(q)}</div></div>${ARROW("#093555", "#fefbf9")}</div>`).join("")}</div>` + nk("each grows from its corner on the pointer"), "move-ask")
       + AG("is-tall is-r", "fi", "Fia", "fia-lead", "For customers", "#f6e6c4", "#6b4a12", 1.7)
       + box("bo-tk", "tk", lb("Keys") + `<canvas></canvas>${ARROW("#093555", "#fefbf9")}` + nk("each day rises under the pointer"), "c-DailyTicks")
       + box("bo-anc", "an", ""
         + `<div class="nb" role="button" aria-label="Ask North"><div class="nb-s"><i class="nb-g"></i><span class="nb-ed"></span><span class="nb-hint">Ask North anything…</span>`
         + `<span class="nb-add"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#093555" stroke-width="1.4" stroke-linecap="round"><path d="M7 1.5v11M1.5 7h11"/></svg></span>`
         + `<span class="nb-mark"><svg width="30" height="30" viewBox="0 0 24 24" fill="none"><mask id="nbmask" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><path d="M24 24H0V0H24V24ZM2.87207 17.2812H3.99902L12.0615 9.78125L19.999 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D9D9D9"/></mask><g mask="url(#nbmask)"><path d="M14 2H10V12H14V2Z" fill="url(#paint0_linear_nb)"/><path d="M20.061 6.76741L17.2326 3.93898L10.1615 11.01L12.9899 13.8385L20.061 6.76741Z" fill="url(#paint1_linear_nb)"/><path d="M22 14V10H12V14H22Z" fill="url(#paint2_linear_nb)"/><path d="M17.2326 20.061L20.061 17.2326L12.9899 10.1615L10.1615 12.9899L17.2326 20.061Z" fill="url(#paint3_linear_nb)"/><path d="M10 22H14L14 12H10V22Z" fill="url(#paint4_linear_nb)"/><path d="M3.93898 17.2326L6.76741 20.061L13.8385 12.9899L11.01 10.1615L3.93898 17.2326Z" fill="url(#paint5_linear_nb)"/><path d="M2 10L2 14L12 14V10L2 10Z" fill="url(#paint6_linear_nb)"/><path d="M6.76741 3.93898L3.93898 6.76741L11.01 13.8385L13.8385 11.01L6.76741 3.93898Z" fill="url(#paint7_linear_nb)"/></g><defs><linearGradient id="paint0_linear_nb" x1="3" y1="3.22807" x2="18.4437" y2="22.7901" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint1_linear_nb" x1="2.60765" y1="2.39235" x2="20.6735" y2="22.3388" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint2_linear_nb" x1="4.10526" y1="2" x2="22.1993" y2="19.6355" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint3_linear_nb" x1="1.96935" y1="0.969353" x2="21.0434" y2="22.3061" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint4_linear_nb" x1="3" y1="3.22807" x2="18.4437" y2="22.7901" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint5_linear_nb" x1="3.45618" y1="1.54382" x2="21.522" y2="21.4902" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint6_linear_nb" x1="4.10526" y1="2" x2="22.1993" y2="19.6355" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient><linearGradient id="paint7_linear_nb" x1="2.81788" y1="1.81788" x2="21.892" y2="23.1546" gradientUnits="userSpaceOnUse"><stop stop-color="#8DB7D8"/><stop offset="0.5" stop-color="#4A86B2"/><stop offset="1" stop-color="#245D88"/></linearGradient></defs></svg></span>`
-        + `<span class="nb-go"><span class="br"><svg width="18" height="18" viewBox="0 0 18 18" fill="#fff"><rect x="2" y="7.5" width="1.6" height="3" rx=".8"/><rect x="5.2" y="5" width="1.6" height="8" rx=".8"/><rect x="8.4" y="3" width="1.6" height="12" rx=".8"/><rect x="11.6" y="5" width="1.6" height="8" rx=".8"/><rect x="14.8" y="7.5" width="1.6" height="3" rx=".8"/></svg></span><span class="ar"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>`) /* mhome.jsx NorthAsk: the mark (marks/north.svg at 30), the add button, the voice bars and the send arrow, as the phone draws them */
+        + `<span class="nb-go"><span class="br"><svg width="18" height="18" viewBox="0 0 18 18" fill="#fff"><rect x="2" y="7.5" width="1.6" height="3" rx=".8"/><rect x="5.2" y="5" width="1.6" height="8" rx=".8"/><rect x="8.4" y="3" width="1.6" height="12" rx=".8"/><rect x="11.6" y="5" width="1.6" height="8" rx=".8"/><rect x="14.8" y="7.5" width="1.6" height="3" rx=".8"/></svg></span><span class="ar"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5"/></svg></span></span></div></div>`, "c-ChatBar") /* mhome.jsx NorthAsk: the mark (marks/north.svg at 30), the add button, the voice bars and the send arrow, as the phone draws them */
       + `</div><div class="bo bo-b">`
       + box("bo-ring", "rg", lb("Ring") + `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>` + nk("94 wedges · 80.8% drawn"), "c-Ring")
       + AG("is-wide", "ar", "Arthur", "orin-walrus", "Writing, on Orin's team", "#cdd7ea", "#1f3f6e", 0.9)
-      + box("bo-ask", "as", lb("Ask North") + `<div class="ak">${ASKM}<span class="at" data-label="Ask North">Ask North</span><kbd>K</kbd></div>` + nk("light through the word, every 6s"))
-      + box("bo-cal", "cal", lb("Calendar") + `<canvas></canvas>` + nk("the week, the month, a day: each meeting finds its place"), "", "", "c-Calendar")
-      + box("bo-hov", "hv", lb("Hover") + `<div class="rows">${[["day", "Your Day"], ["dash", "Dashboard"], ["work", "Work"]].map(([k, n]) => `<div class="r"><span class="f"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg><b>${n}</b></div>`).join("")}</div>${ARROW("#fefbf9", "#093555")}` + nk("an 18px seed at the pointer grows to the row in 0.5s"))
-      + box("bo-vx", "vx", lb("Voice") + `<i class="wb wb1"></i><i class="wb wb2"></i><i class="wb wb3"></i><canvas></canvas><div class="ln"><span class="ph">Listening…</span></div>` + nk("each word you say kicks the meter"))
+      + box("bo-ask", "as", lb("Ask North") + `<div class="ak">${ASKM}<span class="at" data-label="Ask North">Ask North</span><kbd>K</kbd></div>` + nk("light through the word, every 6s"), "ask-bubble")
+      + box("bo-cal", "cal", lb("Calendar") + `<canvas></canvas>` + nk("the week, the month, a day: each meeting finds its place"), "c-Calendar")
+      + box("bo-hov", "hv", lb("Hover") + `<div class="rows">${[["day", "Your Day"], ["dash", "Dashboard"], ["work", "Work"]].map(([k, n]) => `<div class="r"><span class="f"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg><b>${n}</b></div>`).join("")}</div>${ARROW("#fefbf9", "#093555")}` + nk("an 18px seed at the pointer grows to the row in 0.5s"), "f-motion", "", "", "hover")
+      + box("bo-vx", "vx", lb("Voice") + `<i class="wb wb1"></i><i class="wb wb2"></i><i class="wb wb3"></i><canvas></canvas><div class="ln"><span class="ph">Listening…</span></div>` + nk("each word you say kicks the meter"), "c-ChatBar")
       + AG("is-wide", "md", "MAD", "dean-cockatoo", "Mega Agent Database, on Dean's team", "#ecdbe6", "#5a2448", 2.6)
       + `</div>`
       // the crew, each team beside the number it moves: the team as it stands in its team photo, the chart drawn big from the
@@ -1420,8 +1462,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
           chb("ch-ttv", "cttv", "Days to 10 handoffs: 20.9 against a 15-day target"), chb("ch-mk", "cmk", "Demos by channel, October", CHAN), team("marco", 2), team("fia", 3), chb("ch-rl", "crl", "Held demo win rate: 19.9% against a 23.5% target"),
           chb("ch-arr", "carr", "Ending ARR by month against the $40.03M plan"), team("penny", 4), team("orin", 5), chb("ch-lg", "clg", "New logos signed in October: 55 against pace"), team("dean", 6)].join("") + `</div>`
       + `</div>`;
+    const cvh = () => cover.style.setProperty("--cvh", (cover.querySelector(".cv-hd") || {}).offsetHeight + 1 + "px"); cvh(); /* the first band fills the screen under the header */
     const Q = (x) => cover.querySelector(x), held = new Set(), parts = [], part = (el, on, always) => parts.push({ el, on, always });
-    cover.querySelectorAll("[data-go]").forEach((e) => e.dataset.go && e.addEventListener("click", (ev) => { ev.stopPropagation(); nav(e.dataset.go); }));
+    cover.querySelectorAll("[data-go]").forEach((e) => e.dataset.go && e.addEventListener("click", (ev) => { ev.stopPropagation(); const g = e.dataset.go, t = e.dataset.t; FOCUS = !t ? null : g === "f-crew" ? { f: "crew", t } : g === "f-motion" ? { f: "motion", d: t } : null; nav(g); }));
     cover.querySelectorAll(".bo > *").forEach((e) => { e.addEventListener("pointerenter", () => held.add(e)); e.addEventListener("pointerleave", () => held.delete(e)); });
     const synth = (win, el, types, x, y, rel = null) => { const o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: "mouse", pointerId: 1, isPrimary: true, view: win, relatedTarget: rel };
       types.forEach((t) => el.dispatchEvent(t.startsWith("pointer") ? new win.PointerEvent(t, o) : new win.MouseEvent(t, o))); };
@@ -1438,7 +1481,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         for (let r = -1; r * S < H + S; r++) for (let q = -1; q * S < W + S; q++) { const k = h("kbd", null, kf, "K"); const x = q * S + (r % 2 ? S / 2 : 0) + 8, y = r * S + 14; k.style.left = x + "px"; k.style.top = y + "px"; k._d = (q + r) * 70; keys.push(k); } };
       lay(); new ResizeObserver(lay).observe(c);
       const press = (k) => { k.classList.add("is-down"); setTimeout(() => k.classList.remove("is-down"), 170); };
-      c.style.cursor = "pointer"; c.onclick = (e) => KASK.open({ x: e.clientX, y: e.clientY, ctx: "North, taken apart", real: true }); /* the K box is where you ask: click it, or press K anywhere */
+      /* a click opens the Ask move, like any box; K asks, anywhere */
       c.onpointermove = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY); if (el && el.tagName === "KBD" && !el.classList.contains("is-down")) press(el); };
       let lap = -1; part(c, null, (t) => { const L = Math.floor((t - T0) / ROUND); if (L !== lap && at(t, 0) < 300 && !held.has(c)) { lap = L; keys.forEach((k) => setTimeout(() => press(k), 200 + k._d)); } }); }
 
@@ -1548,7 +1591,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       const week = (o) => { if (o.r !== 1) return [...month(o).slice(0, 4), 0]; const cw = (W - 2 * P) / 5; return [P + (o.dow - 1) * cw + 4, ty(o.at), cw - 8, Math.max(6, ty(o.at + o.dur) - ty(o.at)), 1]; };
       const day = (o) => { if (o.r !== 1) return [...month(o).slice(0, 4), 0]; if (o.dow !== 3) return [...week(o).slice(0, 4), 0]; return [P, ty(o.at), W - 2 * P, Math.max(6, ty(o.at + o.dur) - ty(o.at)), 1]; };
       const VIEWS = [week, month, day], glide = BZ(0.32, 0.72, 0, 1); let from = 0, to = 0, t1 = -1e9, mine = -1;
-      const go = (v, t) => { from = to; to = v; t1 = t; }; c.onclick = () => (mine = (to + 1) % 3);
+      const go = (v, t) => { from = to; to = v; t1 = t; }; /* a click opens Calendar, like any box; it turns through its views on its own */
       const noise = document.createElement("canvas"); noise.width = noise.height = 96; { const ng = noise.getContext("2d"), im = ng.createImageData(96, 96); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 34; } ng.putImageData(im, 0, 0); } /* the product's grain on every block */
       let lapC = 0;
       part(c, null, (t) => { if (!W) return;
@@ -1729,7 +1772,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         return s; },
         { dur: 2400, pick: (c, x, y) => { const { base, top, X, Y } = geo(c), d = Math.max(1, Math.min(31, Math.round(1 + ((x - X(1)) / (X(31) - X(1))) * 30))), v = d <= 27 ? at2(d) : 55 + ((proj - 55) * (d - 27)) / 4; return y > top - 20 && y < base + 4 ? { d, v, y: Y(v) } : null; } }); }
 
-    cover._fit = () => { cover.querySelectorAll(".bk").forEach((c) => c.querySelector("iframe.is-in") && fitKit(c)); cover.querySelectorAll(".btm").forEach((c) => c._lay && c._lay()); };
+    cover._fit = () => { cvh(); cover.querySelectorAll(".bk").forEach((c) => c.querySelector("iframe.is-in") && fitKit(c)); cover.querySelectorAll(".btm").forEach((c) => c._lay && c._lay()); };
     // ---- chat and cards: each one the product's own component, laid out at its size and fitted to its box (never past real size)
     const fitKit = (c) => { const fr = c.querySelector("iframe"), d = fr.contentDocument; if (!d || !d.body) return; const blk = d.querySelector(".ds-blk") || d.body, BW = blk.getBoundingClientRect().width || 1200;
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; blk.querySelectorAll("*").forEach((e) => { const R = e.getBoundingClientRect(); if (R.width < 2 || R.height < 2 || R.width > BW * 0.92) return; x0 = Math.min(x0, R.left); y0 = Math.min(y0, R.top); x1 = Math.max(x1, R.right); y1 = Math.max(y1, R.bottom); });
@@ -1775,7 +1818,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     let IX = null; const build = () => { const L = [], add = (id, name, where, text, go) => L.push({ id, name, where, text: String(text || "").slice(0, 1500), n: toks(name), t: new Set(toks(name + " " + (text || ""))), go: go || (() => nav(id)) });
       const ct = (KIT.tokens.color && KIT.tokens.color.tokens) || [], mt = (KIT.motion && KIT.motion.tokens) || [];
       const FT = { readme: "what this is start intro about the system", colour: ct.map((x) => x.name + " " + (x.usage || "")).join(" "), type: "type font size weight line height text letter", space: "spacing radius corner padding gap grid gutter",
-        motion: "motion ease spring duration timing curve " + mt.map((x) => x.label).join(" "), new: "make new component build create add" };
+        motion: "motion ease spring duration timing curve " + mt.map((x) => x.label).join(" "), crew: "crew agents team lead " + CREW.map((t) => [t.n, t.role, ...t.subs.map((x) => x[0])].join(" ")).join(" "), new: "make new component build create add" };
       add("overview", "Overview", "North, taken apart", "home start crew agents north bento");
       KDOC.forEach(([d, nm]) => add("f-" + d, nm, "Foundations", FT[d]));
       if (RULE.rules) { add("rules", "Rules", "Foundations", "rules design rules principles"); RL.forEach((r) => add("rules", r.title, "Rules", r.text, () => { rSel = r.key; rNo = false; if (cur === "rules") { cur = ""; go("rules"); } else nav("rules"); })); }
@@ -1833,7 +1876,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (!/north\.html/.test(fr.src)) d.addEventListener("keydown", (e) => { if ((e.key === "k" || e.key === "K") && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName || "") && !e.target.isContentEditable) { e.preventDefault(); const p = LP || { x: innerWidth / 2, y: innerHeight / 2 }; KASK.open({ x: p.x, y: p.y, ...under(p), real: true }); } }); }, true);
   const under = (p) => { const e = document.elementFromPoint(p.x, p.y), here = { ctx: NAME[cur] || (cur && cur.startsWith("c-") ? human(cur.slice(2)) : "") || "North, taken apart", near: cur }; if (!e) return here;
     const t = e.closest(".bo > *"), l = t && t.querySelector(":scope > .bn-l"), nt = t && t.querySelector(":scope > .bn-k"); if (l && l.textContent) return { ctx: l.textContent, near: t.dataset.go || t.dataset.k || null, say: nt ? nt.textContent : "" };
-    const ch = e.closest(".bns > [data-go]"); if (ch) return { ctx: ch.dataset.n, near: ch.dataset.go, say: ch.getAttribute("aria-label"), lead: [...ch.classList].find((c) => /^ch-/.test(c)) }; /* a chart beside the teams: its component, and which of its pieces of code draws this one */
+    const bx = e.closest(".sx > *"), bn = bx && bx.querySelector(":scope > b"); if (bn) return { ctx: bn.textContent, near: bx.dataset.id || bx.dataset.go || (bx.matches(".sxm") ? "f-motion" : null) }; /* a box in a section, open or not: that box */
+    const ch = e.closest(".bns > .bch[data-go]"); if (ch) return { ctx: ch.dataset.n, near: ch.dataset.go, say: ch.getAttribute("aria-label"), lead: [...ch.classList].find((c) => /^ch-/.test(c)) }; /* a chart beside the teams: its component, and which of its pieces of code draws this one */
     const ag = e.closest(".bo-ag, .btm"), an = ag && ag.querySelector(".nmh"); if (an) return { ctx: an.dataset.label, near: null, say: ag.classList.contains("btm") ? `${an.dataset.label}: the team's lead and their agents, as they stand in the team photo` : (ag.querySelector(".bn-k") || {}).textContent || "" }; /* the crew */
     const r = e.closest(".ri"); if (r) return { ctx: r.textContent.trim(), near: r.dataset.id || null };
     return here; };
@@ -2086,18 +2130,24 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   let sxIO = null, sxOpenEl = null;
   // the grid has no holes: each box goes in the first place it fits, then any empty square is taken by the box beside it (or above,
   // or below); a section of a row or two fills the screen
-  const sxPack = (grid) => { const C = 4, els = [...grid.children], it = els.map((e) => ({ e, c: Math.min(C, +e.style.getPropertyValue("--c") || 2), r: +e.style.getPropertyValue("--r") || 1 })), occ = [];
+  const sxPack = (grid) => { grid.querySelectorAll(":scope > .sx-p").forEach((e) => e.remove()); [...grid.children].forEach((e) => (e.style.gridColumn = e.style.gridRow = ""));
+    const C = getComputedStyle(grid).gridTemplateColumns.split(" ").length || 4; grid._C = C; const els = [...grid.children]; /* as many columns as the grid has at this width (4, or 2 when narrow) */ const it = els.map((e) => ({ e, c: Math.min(C, +e.style.getPropertyValue("--c") || 2), r: +e.style.getPropertyValue("--r") || 1 })), occ = [];
     const at = (y, x) => (occ[y] || [])[x], put = (o) => { for (let y = o.y; y < o.y + o.r; y++) for (let x = o.x; x < o.x + o.c; x++) (occ[y] = occ[y] || [])[x] = o; };
     it.forEach((o) => { for (let y = 0; ; y++) for (let x = 0; x + o.c <= C; x++) { let ok = true; for (let yy = y; yy < y + o.r && ok; yy++) for (let xx = x; xx < x + o.c; xx++) if (at(yy, xx)) { ok = false; break; } if (ok) { o.x = x; o.y = y; put(o); return; } } });
     const R = Math.max(...it.map((o) => o.y + o.r)), gap = (y, x) => y >= 0 && x >= 0 && y < R && x < C && !at(y, x); let seed = 1;
     // a spec sheet takes the empty squares beside it first (a drawing has room to breathe); what's left is pattern
     for (let grew = true; grew; ) { grew = false; it.forEach((o) => { if (o.r !== 1 || !o.e.matches(".sxm, .sxs")) return; if (gap(o.y, o.x + o.c)) { o.c++; put(o); grew = true; } else if (gap(o.y, o.x - 1)) { o.x--; o.c++; put(o); grew = true; } }); }
-    // every empty square joins its neighbours into one rectangle (across, then down), and that rectangle is a pattern
-    for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) { if (!gap(y, x)) continue; let w = 1, h = 1; while (gap(y, x + w)) w++;
+    // then any square still empty is taken by a box beside it (across first, then above or below): every box in the grid opens
+    // something, so none is there only to fill
+    const free = (ys, xs) => ys.every((y) => xs.every((x) => gap(y, x))), span = (a, n) => Array.from({ length: n }, (_, k) => a + k);
+    for (let grew = true; grew; ) { grew = false; it.forEach((o) => {
+      if (free(span(o.y, o.r), [o.x + o.c])) { o.c++; put(o); grew = true; } else if (free(span(o.y, o.r), [o.x - 1])) { o.x--; o.c++; put(o); grew = true; }
+      else if (free([o.y + o.r], span(o.x, o.c))) { o.r++; put(o); grew = true; } else if (free([o.y - 1], span(o.x, o.c))) { o.y--; o.r++; put(o); grew = true; } }); }
+    for (let y = 0; y < R; y++) for (let x = 0; x < C; x++) { if (!gap(y, x)) continue; let w = 1, h = 1; while (gap(y, x + w)) w++; /* none left in any section today; a pattern only if a shape can't be filled */
       while (Array.from({ length: w }, (_, k) => gap(y + h, x + k)).every(Boolean)) h++;
       const e = document.createElement("div"); e.className = "sx-p"; e.dataset.seed = seed++; e.innerHTML = "<canvas></canvas>"; grid.append(e); const o = { e, x, y, c: w, r: h }; it.push(o); put(o); }
     it.forEach((o) => { o.e.style.gridColumn = `${o.x + 1} / span ${o.c}`; o.e.style.gridRow = `${o.y + 1} / span ${o.r}`; });
-    grid.style.gridAutoRows = R <= 2 ? `max(300px, calc((100cqh - ${R}px) / ${R}))` : ""; };
+    const hd = (grid.previousElementSibling && grid.previousElementSibling.offsetHeight) || 0; grid.style.gridAutoRows = R <= 2 ? `max(300px, calc((100cqh - ${R + 1 + hd}px) / ${R}))` : ""; }; /* a section of a row or two fills the screen under its header */
 
   // ---------- patterns. A section's gaps, and the square its name sits on, are drawn from that section's own parts at their own
   // look (its buttons with their words, its tick rows, its heat squares, its bars, its bubbles, its people, its week), moving to
@@ -2448,64 +2498,73 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     Chat: { m: "askBubble", r: "radius-card" }, "Page sections": { m: "drill", sp: "space-8" } };
   const specTiles = (name) => { const S = SPEC[name] || {}, T = KIT.tokens || {}, out = [], tk = (list, k) => ((T[list] && T[list].tokens) || []).find((x) => x.name === k);
     const mv = S.m && MOTION_UI.MOTION.flatMap(([, l]) => l).find((m) => m.d === S.m); if (mv) out.push(`<div class="sxm" data-m="${esc(S.m)}" style="--c:2;--r:1"><b>${esc(mv.t)}</b></div>`);
-    const sp = S.sp && tk("spacing", S.sp); if (sp) out.push(`<div class="sxs" data-go="f-space" style="--c:2;--r:1"><div class="dw">${svgSp(sp.name, sp.value)}</div><b>${esc(sp.name)} · ${esc(sp.value)}</b></div>`);
-    const rd = S.r && tk("radius", S.r); if (rd) out.push(`<div class="sxr" data-go="f-space" data-r="${parseFloat(rd.value)}" style="--c:1;--r:1"><div class="dw">${svgRad()}</div><b>${esc(rd.name)} · ${esc(rd.value)}</b></div>`);
+    const sp = S.sp && tk("spacing", S.sp); if (sp) out.push(`<div class="sxs" data-go="f-space" data-k="${esc(sp.name)}" style="--c:2;--r:1"><div class="dw">${svgSp(sp.name, sp.value)}</div><b>${esc(sp.name)} · ${esc(sp.value)}</b></div>`);
+    const rd = S.r && tk("radius", S.r); if (rd) out.push(`<div class="sxr" data-go="f-space" data-k="${esc(rd.name)}" data-r="${parseFloat(rd.value)}" style="--c:1;--r:1"><div class="dw">${svgRad()}</div><b>${esc(rd.name)} · ${esc(rd.value)}</b></div>`);
     return out; };
   const specWire = (grid) => { const my = MOTION_UI.next();
-    grid.querySelectorAll(".sxm").forEach((e) => { const m = MOTION_UI.MOTION.flatMap(([, l]) => l).find((x) => x.d === e.dataset.m); if (m) e.prepend(MOTION_UI.curveCard(m, my)); });
-    grid.querySelectorAll(".sxs, .sxr").forEach((e) => (e.onclick = () => nav(e.dataset.go))); };
+    grid.querySelectorAll(".sxm").forEach((e) => { const m = MOTION_UI.MOTION.flatMap(([, l]) => l).find((x) => x.d === e.dataset.m); if (m) e.prepend(MOTION_UI.curveCard(m, my)); e.onclick = () => sxGrow(e, "f-motion", { f: "motion", d: e.dataset.m }); });
+    grid.querySelectorAll(".sxs, .sxr").forEach((e) => (e.onclick = () => sxGrow(e, "f-space", { f: "space", k: e.dataset.k }))); };
   const sxArrive = (grid) => { const els = [...grid.children].map((e) => { const cs = e.style.gridRow.split(" ")[0], cc = e.style.gridColumn.split(" ")[0]; return { e, r: +cs || 0, c: +cc || 0 }; }).sort((a, b) => a.r - b.r || a.c - b.c);
     els.forEach(({ e }, i) => { e.style.setProperty("--d", 70 + i * 65 + "ms"); e.classList.add("sx-in"); e.addEventListener("animationend", () => e.classList.remove("sx-in"), { once: true }); });
     const h = grid.querySelector(".sx-t h1"); if (h) { h.classList.add("sx-say"); h.addEventListener("animationend", () => h.classList.remove("sx-say"), { once: true }); } };
+  // a section, for agents: what's in it, each with where its README lives
+  const secData = (g) => ({ section: g.name, says: SEC_SAYS[g.name] || "", components: g.kids.map((k) => { const c = kitOf(k); return c ? { component: c.id, name: k.name, says: c.sub || "", readme: `design-system/project/components/${c.id}/README.md` } : null; }).filter(Boolean) });
   function showSection(id) { const g = SECS[id]; secDoc.scrollTop = 0; secDoc.classList.remove("is-locked"); sxOpenEl = null;
     const kids = g.kids.map((k) => ({ k, c: kitOf(k) })).filter((x) => x.c);
     const tiles = kids.map(({ k, c }) => { const [cc, rr] = SPAN[c.id] || [2, 1]; return `<div class="sk${GLYPH[c.id] ? " has-gl" : ""}" data-id="c-${esc(c.id)}" data-part="${PART[k.id] ? esc(k.id) : ""}" data-kit="${esc(c.id)}" style="--c:${cc};--r:${rr}"><iframe scrolling="no" tabindex="-1" title="${esc(human(c.id))}"></iframe>${GLYPH[c.id] ? '<canvas class="gl"></canvas>' : ""}<b>${esc(k.name)}</b></div>`; });
-    tiles.splice(Math.min(2, tiles.length), 0, `<div class="sx-t sx-p" data-seed="0" style="--c:2;--r:1"><canvas></canvas><h1>${esc(g.name)}</h1><p>${esc(SEC_SAYS[g.name] || "")}</p></div>`); /* the section's name sits in the grid, not over it */
-    tiles.push(...specTiles(g.name)); secDoc.innerHTML = `<div class="sx">${tiles.join("")}</div>`; specWire(secDoc.querySelector(".sx")); sxPack(secDoc.querySelector(".sx")); patStart(g.name); perfStart(); sxArrive(secDoc.querySelector(".sx"));
+    tiles.push(...specTiles(g.name)); secDoc.innerHTML = `<div class="sx-hd">${PH(g.name, esc(SEC_SAYS[g.name] || ""))}</div><div class="sx">${tiles.join("")}</div>`; /* the section's header where every page has it; the grid is only boxes to open */ specWire(secDoc.querySelector(".sx")); sxPack(secDoc.querySelector(".sx")); patStart(g.name); perfStart(); sxArrive(secDoc.querySelector(".sx"));
     sxIO && sxIO.disconnect(); sxIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; sxIO.unobserve(e.target); kitLoad(e.target); }), { root: secDoc, rootMargin: "300px" });
     secDoc.querySelectorAll(".sk").forEach((c) => { sxIO.observe(c); c.addEventListener("click", (e) => { if (c.classList.contains("is-open") || e.target.closest(".sk-n, .sk-x")) return; nav(c.dataset.id); }); });
     if (SEC_OPEN && SEC_OF[SEC_OPEN] === id) { const o = SEC_OPEN; SEC_OPEN = null; setTimeout(() => sxOpen(o), 60); } }
   // the open box: the grid's visible area, beside its notes
-  const sxBox = () => ({ x: 0, y: secDoc.scrollTop, w: secDoc.clientWidth, h: secDoc.clientHeight });
-  const sxRefit = (c) => { const open = c.classList.contains("is-open") && !c._closing; kitFit(c, c.clientWidth - (open ? 380 : 0), c.clientHeight, 0, 0, open); };
+  const sxBox = () => { const g = secDoc.querySelector(".sx"), oy = g ? g.offsetTop + g.clientTop : 0; return { x: 0, y: secDoc.scrollTop - oy, w: secDoc.clientWidth, h: secDoc.clientHeight }; }; /* in the grid's own frame (it starts under the header) */
+  // a token's box opens the way a component's does: it grows from where it sits to fill the page, and lands as that token's page
+  // (its foundation, at that step or that move); Back folds back to the section
+  let FOCUS = null;
+  const sxGrow = (e, id, focus) => { if (e._going || sxOpenEl) return; e._going = true; FOCUS = focus; const r0 = { left: e.offsetLeft + "px", top: e.offsetTop + "px", width: e.offsetWidth + "px", height: e.offsetHeight + "px" }, b = sxBox();
+    secDoc.classList.add("is-locked"); [...e.children].forEach((k) => k.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }));
+    const fl = document.createElement("div"); fl.className = "sx-fly"; Object.assign(fl.style, r0); e.parentElement.append(fl);
+    fl.animate([r0, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }], { duration: 620, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" }).onfinish = () => nav(id); }; /* open.expand */
+  // an open box is a page like any other: its header at the top left under Back, the component below it, and its notes where the
+  // side panel sits, in the side panel's own dress (for agents, the side panel itself holds them). The top bar's For people /
+  // For agents reads it; Back or Esc folds it back into its place
+  const NOTE_W = 312; /* .app's third column: the side panel's width */
+  const sxTop = (c) => { const hd = c.querySelector(".sk-h"); return hd ? hd.offsetTop + hd.offsetHeight + 12 : 0; };
+  const sxFitTf = (c, open) => { const top = open ? sxTop(c) : 0, nw = open && AUD !== "agents" ? NOTE_W : 0, tf = kitTf(c, c.clientWidth - nw, c.clientHeight - top, open); if (tf) tf.y += top; return tf; };
+  const sxRefit = (c) => { const open = c.classList.contains("is-open") && !c._closing; kitSet(c, sxFitTf(c, open)); };
+  const sxNotes = (c) => { let n = c.querySelector(".sk-n"); if (AUD === "agents") { if (n) n.remove(); return; }
+    if (!n) n = h("div", "side sk-n", c); n.innerHTML = c._n.people(); n.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
+    const gb = n.querySelector(".sk-go"); if (gb) gb.onclick = () => nav(gb.dataset.go); };
+  const backShow = (label) => { $("back").hidden = !label; $("backT").textContent = label || ""; stage.classList.toggle("no-back", !label); placeBack(); };
+  const sxLayout = () => { const c = sxOpenEl; if (!c || secDoc.hidden) return; const b = sxBox(); c.getAnimations().forEach((a) => a.cancel()); Object.assign(c.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(c); };
   function sxOpen(cid) { const c = secDoc.querySelector(`.sk[data-id="${CSS.escape(cid)}"]`); if (!c || c === sxOpenEl) return; if (sxOpenEl) sxClose(true);
     if (!c.querySelector("iframe").getAttribute("src")) kitLoad(c);
     c.scrollIntoView({ block: "nearest" }); const grid = c.parentElement, r0 = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }, ph = document.createElement("div"); ph.className = "sk-ph"; ph.style.cssText = c.style.cssText; grid.insertBefore(ph, c); c._ph = ph; c._r0 = r0;
-    const kc = KIT.comps.find((x) => x.id === c.dataset.kit) || {}, rd = (kc.readme || "").replace(/^#[^\n]*\n+/, ""), parts = rd.split(/\n\n/), intro = parts[0] && !/^[-*]/.test(parts[0].trim()) ? parts.shift().trim() : kc.sub || "";
-    // its notes, read for people or for agents: the choice lives here, in the box, on the close button's line (North's small toggle)
-    const n = h("div", "sk-n", c), name = c.querySelector("b").textContent;
-    n.innerHTML = `<div class="sk-hd"><div class="rl-sw md"><i class="pill"></i><button data-a="people">For people</button><button data-a="agents">For agents</button></div></div><div class="sk-b"></div>`;
-    const people = () => `<h2>${esc(name)}</h2><p>${esc(intro.replace(/`/g, ""))}</p><div class="md">${mdHTML(parts.join("\n\n"))}</div>${c.dataset.part ? `<button class="sk-go" data-go="${esc(c.dataset.part)}">Watch it move →</button>` : ""}`;
+    const kc = KIT.comps.find((x) => x.id === c.dataset.kit) || {}, rd = (kc.readme || "").replace(/^#[^\n]*\n+/, ""), parts = rd.split(/\n\n/), p0 = (parts[0] || "").trim(), intro = p0 && !/^[-*]/.test(p0) && !/:$/.test(p0) ? parts.shift().trim() : kc.sub || ""; /* a first line that leads into a list stays with its list */
+    const name = c.querySelector("b").textContent;
     const spec = () => { const code = [], styles = []; ((kc.readme || "").split(/\n## Code\n/)[1] || "").split("\n").forEach((l) => { const m = l.match(/^- \[(?:(.+?) · )?(\S+) L(\d+)\]\((\S+?)\)/); if (!m) return; const cl = m[1] && m[1].match(/^`\.([\w-]+)`$/);
         (cl ? styles : code).push(cl ? { class: cl[1], file: "source/src/" + m[2], line: +m[3], url: m[4] } : { ...(m[1] ? { name: m[1] } : {}), file: "source/src/" + m[2], line: +m[3], url: m[4] }); });
       return { component: kc.id, group: kc.group, says: kc.sub, code, styles, preview: `design-system/project/components/${kc.id}/preview.html`, readme: `design-system/project/components/${kc.id}/README.md` }; };
-    const agents = () => `<div class="hrow"><h2>${esc(name)}</h2><button class="cc sk-cp">${ICO}<span>Copy code</span></button></div><p>${esc(kc.sub || "")}</p><h5>${esc(kc.id || "")}</h5><pre class="spec-out">${jsonView(spec())}</pre><h5>README.md</h5><pre class="spec-out">${esc(kc.readme || "")}</pre>`;
-    const sw = n.querySelector(".rl-sw"), pill = sw.querySelector(".pill"), body = n.querySelector(".sk-b");
-    const mark = (inst) => { sw.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", b.dataset.a === AUD)); const b = sw.querySelector(".is-on"); if (!b || !b.offsetWidth) return requestAnimationFrame(() => mark(true));
-      if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
-    const fill = () => { body.innerHTML = AUD === "agents" ? agents() : people(); body.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
-      const gb = body.querySelector(".sk-go"); if (gb) gb.onclick = () => nav(gb.dataset.go);
-      const cp = body.querySelector(".sk-cp"); if (cp) cp.onclick = async () => { const s = cp.querySelector("span"); try { await navigator.clipboard.writeText(JSON.stringify(spec(), null, 2)); s.textContent = "Copied"; } catch { const r = document.createRange(); r.selectNodeContents(body.querySelector("pre")); getSelection().removeAllRanges(); getSelection().addRange(r); s.textContent = "Select and copy"; } clearTimeout(cp._t); cp._t = setTimeout(() => (s.textContent = "Copy code"), 1600); }; };
-    fill(); mark(true);
-    sw.onclick = (e) => { const b = e.target.closest("button"); if (!b || b.dataset.a === AUD) return; e.stopPropagation(); AUD = b.dataset.a; try { localStorage.setItem("tk-aud", AUD); } catch {} document.body.classList.toggle("is-agents", AUD === "agents"); $("audP").classList.toggle("is-on", AUD === "people"); $("audA").classList.toggle("is-on", AUD === "agents"); mark();
-      body.getAnimations().forEach((a) => a.cancel()); body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: "ease-out", fill: "forwards" }).onfinish = () => { fill(); n.scrollTop = 0; body.getAnimations().forEach((a) => a.cancel()); body.animate([{ opacity: 0, transform: "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "cubic-bezier(.22,1,.36,1)" }); }; };
-    const x = h("button", "sk-x", c, `<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>`); x.setAttribute("aria-label", "Close"); x.onclick = (e) => { e.stopPropagation(); sxClose(); };
-    leaveAll(c); showState(c, -1); c._user = null; { const d = c.querySelector("iframe").contentDocument; d && d.body && d.body.classList.remove("x-gfx"); } sxOpenEl = c; c._ga = [c.style.gridColumn, c.style.gridRow]; c.style.gridColumn = c.style.gridRow = "auto"; /* placed by its own left and top on the grid, not inside its grid area */ c.classList.add("is-open"); secDoc.classList.add("is-locked"); const b = sxBox();
-    Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
+    c._n = { spec, people: () => `<div class="md">${mdHTML(parts.join("\n\n"))}</div>${c.dataset.part ? `<button class="sk-go" data-go="${esc(c.dataset.part)}">Watch it move →</button>` : ""}`,
+      agents: () => `${FROW("components/" + (kc.id || name))}<pre class="spec-out">${jsonView(spec())}</pre><h5>README.md</h5><pre class="spec-out">${esc(kc.readme || "")}</pre>` };
+    leaveAll(c); showState(c, -1); c._user = null; { const d = c.querySelector("iframe").contentDocument; d && d.body && d.body.classList.remove("x-gfx"); } sxOpenEl = c; c._ga = [c.style.gridColumn, c.style.gridRow]; c.style.gridColumn = c.style.gridRow = "auto"; /* placed by its own left and top on the grid, not inside its grid area */ c.classList.add("is-open"); secDoc.classList.add("is-locked");
+    backShow(SECS[cur] ? SECS[cur].name : "Back"); const hd = h("div", "sk-h", c); hd.innerHTML = PH(name, esc(intro.replace(/`/g, ""))); drawSide(); /* its header, then its notes (people) or the side panel (agents) */
+    const b = sxBox(); Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
     const E = "cubic-bezier(.32,.72,0,1)", D = 620, t0 = performance.now(); /* open.expand */
     c.animate([{ left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }], { duration: D, easing: E, fill: "forwards" });
-    const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, kitTf(c, c.clientWidth - 380, c.clientHeight, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); }; c._ut = 0; requestAnimationFrame(follow); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; kitVersions(c, true); }, D - 60);
-    [n, x].forEach((e, i) => e.animate([{ opacity: 0, transform: "translateX(12px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 260 + i * 60, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" })); }
+    const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, sxFitTf(c, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); }; c._ut = 0; requestAnimationFrame(follow); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; kitVersions(c, true); }, D - 60);
+    [hd, c.querySelector(".sk-n")].filter(Boolean).forEach((e, i) => e.animate([{ opacity: 0, transform: i ? "translateX(12px)" : "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 260 + i * 60, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" })); }
   function sxClose(now) { const c = sxOpenEl; if (!c) return; sxOpenEl = null; const r0 = c._r0, b = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight };
-    const done = () => { c.getAnimations().forEach((a) => a.cancel()); c.classList.remove("is-open"); c._ut = 0; c._xo = c._opened = c._closing = false; c._u = c._u0 || c._u; { const fr = c.querySelector("iframe"), d = fr.contentDocument; d && d.body && (d.body.classList.remove("x-open"), d.body.classList.add("x-gfx")); fr.style.height = ""; } ["left", "top", "width", "height"].forEach((k) => (c.style[k] = "")); if (c._ga) [c.style.gridColumn, c.style.gridRow] = c._ga; c.querySelectorAll(".sk-n, .sk-x").forEach((e) => e.remove()); c._ph && c._ph.remove(); secDoc.classList.remove("is-locked"); kitFit(c, c.clientWidth, c.clientHeight);
+    backShow(trail.length ? NAME[trail[trail.length - 1]] || "Back" : ""); drawSide();
+    const done = () => { c.getAnimations().forEach((a) => a.cancel()); c.classList.remove("is-open"); c._ut = 0; c._xo = c._opened = c._closing = false; c._u = c._u0 || c._u; { const fr = c.querySelector("iframe"), d = fr.contentDocument; d && d.body && (d.body.classList.remove("x-open"), d.body.classList.add("x-gfx")); fr.style.height = ""; } ["left", "top", "width", "height"].forEach((k) => (c.style[k] = "")); if (c._ga) [c.style.gridColumn, c.style.gridRow] = c._ga; c.querySelectorAll(".sk-n, .sk-h").forEach((e) => e.remove()); c._ph && c._ph.remove(); secDoc.classList.remove("is-locked"); kitFit(c, c.clientWidth, c.clientHeight);
       if (cur && cur.startsWith("s-")) { try { history.replaceState(null, "", "#" + cur); } catch {} } };
     if (now) return done();
-    c.querySelectorAll(".sk-n, .sk-x").forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }));
+    c.querySelectorAll(".sk-n, .sk-h").forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }));
     const E = "cubic-bezier(.32,.72,0,1)", D = 460, t0 = performance.now();
     const a = c.animate([{ left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }], { duration: D, easing: E, fill: "forwards" });
     c._closing = true; c._ut = 0; const tfA = c._tf; c._u = c._u0 || c._u; const follow = (t) => { kitSet(c, tfMix(tfA, kitTf(c, r0.w, r0.h, false), easeE((t - t0) / D))); if (t - t0 < D + 20) requestAnimationFrame(follow); }; requestAnimationFrame(follow); a.onfinish = done; }
   addEventListener("keydown", (e) => { if (e.key === "Escape" && sxOpenEl && !secDoc.hidden) { e.stopImmediatePropagation(); sxClose(); } }, true);
-  addEventListener("resize", () => { if (sxOpenEl) { const b = sxBox(); sxOpenEl.getAnimations().forEach((a) => a.cancel()); Object.assign(sxOpenEl.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(sxOpenEl); } if (!secDoc.hidden) secDoc.querySelectorAll(".sk:not(.is-open)").forEach((c) => kitFit(c, c.clientWidth, c.clientHeight)); });
+  addEventListener("resize", () => { if (sxOpenEl) { const b = sxBox(); sxOpenEl.getAnimations().forEach((a) => a.cancel()); Object.assign(sxOpenEl.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(sxOpenEl); } if (!secDoc.hidden) { const g = secDoc.querySelector(".sx"); if (g && !sxOpenEl && getComputedStyle(g).gridTemplateColumns.split(" ").length !== g._C) sxPack(g); secDoc.querySelectorAll(".sk:not(.is-open)").forEach((c) => kitFit(c, c.clientWidth, c.clientHeight)); } }); /* crossing to narrow re-packs the grid for its columns */
   const NEWC = { grow: "New information goes into the part that already carries that kind of thing. A new component only when nothing in the system can hold it.",
     tags: { group: "Actions, Surfaces, Voice, Lists, Cards, Data, Charts or Chat", status: "In the product, Exploring (built to try something, outside the rules on purpose) or Off the rules today (it drifts; the fix is written down)",
       usedOn: "the pages it appears on", move: "the motion it makes (Open, Read, Ask, Act, Move around), every timing from motion-spec.js", states: "each named by what changes, never by where it is",
@@ -2516,7 +2575,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       "If it moves, give it its tracks, each from a motion token, so Watch it and Take it apart work.",
       "Run tools/ds/refresh.sh, then node tools/review/lint.js, and publish the system with the prototype."],
     room: "The system is a foundation, not a cage. Anything can go in as Exploring: it runs in the product, outside the rules, with one line on what it's trying. If it holds up it becomes In the product. If it breaks a rule on purpose and reads better for it, the break stays and is written down in drift.md under Kept on purpose (Company Health's purple, Customer Value's renewal colors). When the work proves a rule wrong, the rule changes." };
-  const FDATA = (f) => { if (f === "new") return NEWC; const T = KIT.tokens || {}; return f === "colour" ? T.color : f === "type" ? T.type : f === "space" ? { spacing: T.spacing, radius: T.radius, shadow: T.shadow } : f === "motion" ? KIT.motion : {}; };
+  const FDATA = (f) => { if (f === "new") return NEWC; if (f === "crew") return { source: "source/src/agents-team.jsx TEAMS", teams: CREW.map((t) => ({ lead: t.n, team: t.role, agents: t.subs.map(([name, does]) => ({ name, does })) })) }; const T = KIT.tokens || {}; return f === "colour" ? T.color : f === "type" ? T.type : f === "space" ? { spacing: T.spacing, radius: T.radius, shadow: T.shadow } : f === "motion" ? KIT.motion : {}; };
   const mdHTML = (src) => { const out = []; let list = null, para = null;
     const inl = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
     src.split("\n").forEach((ln) => { const l = ln.trimEnd(); let m;
@@ -2814,7 +2873,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let motionLoop = 0;
   function curveCard(m, my) {
-    const F = FIELDS[m.f], D = DEMO[m.d], c = el("div", "mo-c"), pair = el("div", "mo-pair"), gr = el("div", "mo-graph"), dm = el("div", "mo-demo");
+    const F = FIELDS[m.f], D = DEMO[m.d], c = el("div", "mo-c"); c.dataset.d = m.d; const pair = el("div", "mo-pair"), gr = el("div", "mo-graph"), dm = el("div", "mo-demo");
     gr.style.background = `var(--grain-l), ${F.bg}`; pair.append(gr, dm); c.append(pair, el("b", null, m.t), el("p", null, m.p), el("code", null, m.c));
     const MAIN = m.tracks[m.main || 0], mStart = MAIN[0][0], mEnd = MAIN[MAIN.length - 1][0];
     const tEnd = Math.max(...m.tracks.map((tr) => tr[tr.length - 1][0]));
@@ -2887,7 +2946,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         show(Math.max(0, Math.min(t, tEnd))); fadeGhosts(t);
         if (t < tEnd + HOLD) raf = requestAnimationFrame(frame); else if (!REDUCE && live) { reset(); raf = requestAnimationFrame(frame); } };
       const play = () => { cancelAnimationFrame(raf); reset(); if (REDUCE) { for (let k = 0; k * 0.1 <= mEnd; k++) if (k * 0.1 >= mStart) tick(k * 0.1); show(tEnd); return; } raf = requestAnimationFrame(frame); };
-      pair.onclick = play; show(0);
+      pair.addEventListener("pointerenter", play); c._play = play; show(0); /* point at it and it plays from the top; a click is for opening */
       // only the cards in view play; each starts from the top when it comes into view
       const io = new IntersectionObserver(([e]) => { if (my !== motionLoop) return io.disconnect(); live = e.isIntersecting; if (live) play(); else cancelAnimationFrame(raf); }, { threshold: 0.35 }); io.observe(pair);
     };
@@ -2924,12 +2983,19 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         + `<div class="sp-bd"><div class="dw" id="spDw"></div><div class="dwi" id="spIn"></div></div>`
         + `<h6>Radius</h6><div class="rd"><div class="dw" id="rdDw"></div><div class="rd-l">${(T.radius?.tokens || []).map((x) => `<button class="rr" data-k="${esc(x.name)}" data-v="${parseFloat(x.value)}"><i style="${smp[x.name] || "width:40px;height:28px"};border-radius:${esc(x.value)}"></i><b>${esc(x.name)}</b><span>${esc(x.usage || "")}</span></button>`).join("")}<div class="dwf" id="rdF"></div></div></div>`
         + `<h6>Shadow</h6><div class="shs">${(T.shadow?.tokens || []).map((x) => `<button class="sh" data-k="${esc(x.name)}"><div class="sh-v">${SHV[x.name] ? SHV[x.name](x.value) : `<i style="width:64px;height:40px;border-radius:8px;box-shadow:${esc(x.value)}"></i>`}</div><b>${esc(x.name)}</b><span>${esc(x.usage || "")}</span><code>${esc(shDesc(x.value))}</code></button>`).join("")}</div>`; }
+    if (f === "crew") { sub = "The agents who do the work: seven leads, each with a team under them, as they stand in the product's team photos. Every name and job here is the product's own (agents-team.jsx).";
+      body = CREW.map((t) => `<section class="cr" data-team="${t.k}"><div class="btm cr-ph" data-team="${t.k}" style="--bg:${t.bg};--nk:${t.ink}"><span class="nmh" data-label="${esc(t.role)}">${esc(t.role)}</span></div>`
+        + `<div class="cr-l"><div class="cr-r"><b>${esc(t.n)}</b><span>Lead, with ${t.subs.length} agents</span></div>${t.subs.map(([n, d]) => `<div class="cr-r"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("")}</div></section>`).join(""); }
     if (f === "motion") { const M = KIT.motion || {}, gs = {}; (M.tokens || []).forEach((t) => (gs[t.key.split(".")[0]] = gs[t.key.split(".")[0]] || []).push(t));
-      sub = "Each move at real speed: its curve on one scale (a column is 100 ms), and the part making it. Click one to play it again. Every timing North uses is listed under them.";
+      sub = "Each move at real speed: its curve on one scale (a column is 100 ms), and the part making it. Point at one to play it again. Every timing North uses is listed under them.";
       body = `<div class="mo-all"></div><h6 class="mo-tk">Every timing, ${(M.tokens || []).length} of them, from motion-spec.js</h6>` + Object.entries(gs).map(([g, ts]) => `<h6>${esc(g)}</h6>` + ts.map((t) => row("", t.label || t.key, TIM(t), t.key, "mt")).join("")).join(""); }
-    fdoc.innerHTML = `<h1>${esc(title)}</h1><p class="sub">${sub}</p>${body}`;
+    fdoc.innerHTML = PH(title, sub) + body;
     { const grid = fdoc.querySelector(".cgr"); if (grid) heatOpen(grid, [...grid.querySelectorAll(".cb")]); }
     if (f === "space") wireSpace(T);
+    if (f === "crew") fdoc.querySelectorAll(".cr-ph").forEach(teamPhoto);
+    // arriving from a box that opened this page at one thing: that thing, in view and lit (a step picked, a move playing)
+    if (FOCUS && FOCUS.f === f) { const F0 = FOCUS; FOCUS = null; requestAnimationFrame(() => { const el = F0.k ? fdoc.querySelector(`[data-k="${CSS.escape(F0.k)}"]`) : F0.d ? fdoc.querySelector(`.mo-c[data-d="${CSS.escape(F0.d)}"]`) : F0.t ? fdoc.querySelector(`[data-team="${CSS.escape(F0.t)}"]`) : null; if (!el) return;
+      const pad = parseFloat(getComputedStyle(fdoc).paddingTop) || 0, y = el.getBoundingClientRect().top - fdoc.getBoundingClientRect().top + fdoc.scrollTop; fdoc.scrollTop = F0.d || F0.t ? y - pad : y - fdoc.clientHeight / 2 + el.offsetHeight / 2; /* under the way back, never behind it */ if (F0.k) el.click(); if (F0.d) setTimeout(() => el._play && el._play(), 80); }); } else FOCUS = null;
     if (f === "motion") { const box = fdoc.querySelector(".mo-all"), my = MOTION_UI.next(); for (const [name, list] of MOTION_UI.MOTION) { box.append(elx("h3", "mo-h", name)); const g = elx("div", "mo-grid"); for (const m of list) g.append(MOTION_UI.curveCard(m, my)); box.append(g); } }
     fdoc.querySelectorAll(".tk.copy").forEach((r) => (r.onclick = () => { const v = r.dataset.v, cd = r.querySelector("code"); try { navigator.clipboard.writeText(v).catch(() => {}); } catch {} cd.textContent = "Copied"; setTimeout(() => (cd.textContent = v), 1100); }));
     fdoc.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; }); }
@@ -2960,7 +3026,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   let rSel = RL[0] && RL[0].key, rNo = false;
   const showRule = () => {
     const groups = [...new Set(RL.map((r) => r.group))];
-    ruleDoc.innerHTML = `<nav class="rl-list"><h1 class="rl-h">Rules</h1><p class="rl-p">The calls every screen keeps. Each one is shown on the real product, this and not this.</p>${groups.map((g) => `<h4>${esc(g)}</h4>${RL.filter((r) => r.group === g).map((r) => `<button class="rl-i${r.key === rSel ? " is-on" : ""}" data-k="${r.key}"><b>${esc(r.title)}</b></button>`).join("")}`).join("")}</nav><div class="rl-view" id="rlView"></div>`;
+    ruleDoc.innerHTML = `<div class="rl-hd">${PH("Rules", "The calls every screen keeps. Each one is shown on the real product, this and not this.")}</div><nav class="rl-list">${groups.map((g) => `<h4>${esc(g)}</h4>${RL.filter((r) => r.group === g).map((r) => `<button class="rl-i${r.key === rSel ? " is-on" : ""}" data-k="${r.key}"><b>${esc(r.title)}</b></button>`).join("")}`).join("")}</nav><div class="rl-view" id="rlView"></div>`;
     ruleDoc.querySelectorAll(".rl-i").forEach((b) => { growHover(b); b.onclick = () => { rSel = b.dataset.k; rNo = false; ruleDoc.querySelectorAll(".rl-i").forEach((x) => x.classList.toggle("is-on", x === b)); showOne(); drawSide(); }; });
     showOne(); };
   let RJ = null; fetch("img/rules/rules.json").then((x) => x.json()).then((j) => { RJ = j; if (!ruleDoc.hidden) showOne(); }).catch(() => (RJ = {}));
@@ -3001,7 +3067,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // back out one step: taken apart goes back together, a part goes back to the product
   const goBack = () => trail.length && nav(trail[trail.length - 1], "back");
   const back = () => { if (scene && (exTo ? exTo.to : ex)) toggleApart(false); else goBack(); }; /* Esc: put the layers back first, then go back */
-  $("back").onclick = goBack; addEventListener("keydown", (e) => { if (e.key === "Escape") back(); });
+  $("back").onclick = () => (sxOpenEl && !secDoc.hidden ? sxClose() : goBack()); /* an open box folds back; anything else goes back */ addEventListener("keydown", (e) => { if (e.key === "Escape") back(); });
   h("span", "zoomk", stage, "Scroll to zoom · drag to move · double-click to fit");
   const zoomable = () => scene && ex > 0.95 && !exTo;
   stage.addEventListener("wheel", (e) => { if (!zoomable()) return; e.preventDefault(); const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
@@ -3015,7 +3081,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const setPaused = (v) => { paused = v; $("pp").innerHTML = v ? PLAY : PAUSE; $("pp").setAttribute("aria-label", v ? "Play" : "Pause"); };
   $("pp").onclick = () => { if (paused && t >= total) t = -0.2; setPaused(!paused); };
   const scrub = $("scrub"); scrub.addEventListener("input", () => { drag = true; setPaused(true); t = (scrub.value / 1000) * total; }); scrub.addEventListener("change", () => (drag = false));
-  const setAud = (a) => { AUD = a; try { localStorage.setItem("tk-aud", a); } catch {} $("audP").classList.toggle("is-on", a === "people"); $("audA").classList.toggle("is-on", a === "agents"); document.body.classList.toggle("is-agents", a === "agents"); drawSide(); };
+  const setAud = (a) => { AUD = a; try { localStorage.setItem("tk-aud", a); } catch {} $("audP").classList.toggle("is-on", a === "people"); $("audA").classList.toggle("is-on", a === "agents"); document.body.classList.toggle("is-agents", a === "agents"); drawSide(); sxLayout(); }; /* an open box keeps filling the page as the side panel comes and goes */
   $("audP").onclick = () => setAud("people"); $("audA").onclick = () => setAud("agents");
 
   // ---------- one clock for everything
