@@ -142,10 +142,23 @@ def code_md(name):
             more = f" and {len(ls) - 1} more" if len(ls) > 1 else ""
             out.append(f"- [`.{cl}` · shell.html L{ls[0]}]({GH}shell.html#L{ls[0]}){more}")
     return ("\n\n## Code\n" + "\n".join(out) + "\n") if out else ""
+# choosing each one: when to use it, what to use instead, and the states the product has today (design-system/project/choose.json,
+# written from each README and DESIGN-RULES.md); it goes into the README (the viewer, agents) and into data.js (the case page)
+cp = os.path.join(PROJ, "choose.json")
+CHOOSE = json.load(open(cp, encoding="utf-8"))["components"] if os.path.isfile(cp) else {}
+MISS = {"empty": "empty", "loading": "loading", "error": "error"}
+def choose_md(ch):
+    if not ch: return ""
+    md = "\n\n## Choosing it\n\n**Use it for:** " + ch["use"] + "\n\n**Not for:** " + ch["not"] + "\n\n**States in the product:**\n" + "\n".join("- " + x for x in ch["has"])
+    if ch.get("missing"): md += "\n\n**Not designed yet:** " + ", ".join(MISS[x] for x in ch["missing"]) + "."
+    if ch.get("note"): md += "\n\n" + ch["note"]
+    return md + "\n"
 for c in comps:
     # the capture boilerplate says the same on every page; the viewer says it once, in Read me
     body = "\n".join(l for l in (c["readme"] or f"# {c['name']}\n").split("\n") if not l.startswith("- Captured from the prototype"))
-    c["readme"] = body + code_md(c["id"])
+    ch = CHOOSE.get(c["id"])
+    if ch: c["choose"] = ch
+    c["readme"] = body.rstrip("\n") + choose_md(ch) + code_md(c["id"])
 
 rank = lambda g: ORDER.index(g) if g in ORDER else len(ORDER)
 comps.sort(key=lambda c: (rank(c["group"]), c["name"].lower()))

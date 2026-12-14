@@ -1,0 +1,634 @@
+{
+  "about": "When to pick each component, what to use instead, and the states the product has today. Written from each README and DESIGN-RULES.md; a state is listed only where the prototype draws it (source/src), and 'missing' names the ones that aren't designed yet, so engineering knows what's still open. tools/ds/viewer-build.py adds it to each README and to data.js.",
+  "components": {
+    "AnswerActions": {
+      "use": "Under every answer North gives, for what you can do with it next.",
+      "not": "A card's or a draft's own buttons are Button.",
+      "instead": [
+        "Button"
+      ],
+      "has": [
+        "At rest",
+        "Hover: an icon opens to say what it does"
+      ],
+      "missing": []
+    },
+    "Button": {
+      "use": "For the move someone makes on a card, a draft or an answer, when it has to stand out from the words around it.",
+      "not": "Inside a row, where a button would shout, use a text move (navy words, no box). The moves under an answer are AnswerActions.",
+      "instead": [
+        "AnswerActions"
+      ],
+      "has": [
+        "At rest",
+        "Hover",
+        "Pressed: it gives under the press"
+      ],
+      "missing": [],
+      "note": "There is no disabled look: a button is never grey-filled."
+    },
+    "Card": {
+      "use": "For any block of a page that holds one thing: a chart, a list, a summary.",
+      "not": "Never a card inside a card. One thing in a list is a ListRow; one number at a glance is a MetricTile.",
+      "instead": [
+        "ListRow",
+        "MetricTile"
+      ],
+      "has": [
+        "At rest"
+      ],
+      "missing": [],
+      "note": "What it holds brings its own states."
+    },
+    "Menu": {
+      "use": "For getting around on the phone.",
+      "not": "Desktop has the Sidebar. A list of things over a page on the phone is a Sheet.",
+      "instead": [
+        "Sidebar",
+        "Sheet"
+      ],
+      "has": [
+        "Open: rows rise in one after another"
+      ],
+      "missing": []
+    },
+    "Sheet": {
+      "use": "On the phone, when a list of things should come up over the page you're on.",
+      "not": "Never on desktop, where the thing itself opens. The phone's places are the Menu.",
+      "instead": [
+        "Menu"
+      ],
+      "has": [
+        "Open"
+      ],
+      "missing": [
+        "empty"
+      ]
+    },
+    "Sidebar": {
+      "use": "For getting around on desktop.",
+      "not": "The phone has the Menu and the TopBar instead.",
+      "instead": [
+        "Menu",
+        "TopBar"
+      ],
+      "has": [
+        "At rest",
+        "Hover: grows from the pointer",
+        "Active"
+      ],
+      "missing": []
+    },
+    "Toast": {
+      "use": "To say something landed, when nothing more is needed from anyone.",
+      "not": "Anything that still needs you goes in NeedsYou.",
+      "instead": [
+        "NeedsYou"
+      ],
+      "has": [
+        "Shown, then gone on its own"
+      ],
+      "missing": [
+        "error"
+      ]
+    },
+    "TopBar": {
+      "use": "At the top of every phone page.",
+      "not": "Desktop has the Sidebar instead.",
+      "instead": [
+        "Sidebar"
+      ],
+      "has": [
+        "With the menu",
+        "With Back"
+      ],
+      "missing": []
+    },
+    "NorthRead": {
+      "use": "Under a page's title, when North has a finding and a move worth saying first.",
+      "not": "It never repeats what the numbers below say. A section's name is a SectionHeading; an answer to a question is an Answer.",
+      "instead": [
+        "SectionHeading",
+        "Answer"
+      ],
+      "has": [
+        "At rest",
+        "Nothing to say: it isn't shown"
+      ],
+      "missing": [
+        "loading"
+      ]
+    },
+    "SectionHeading": {
+      "use": "To name a section of a page and say how many things are in it.",
+      "not": "A page's own title isn't one; North's read of the page is NorthRead.",
+      "instead": [
+        "NorthRead"
+      ],
+      "has": [
+        "At rest"
+      ],
+      "missing": []
+    },
+    "Checkbox": {
+      "use": "When a step can be marked done.",
+      "not": "Never a circle. Progress toward a number, rather than steps done, is a TickBar.",
+      "instead": [
+        "TickBar"
+      ],
+      "has": [
+        "At rest",
+        "Ticked: the tick draws itself",
+        "Unticked: the same way back"
+      ],
+      "missing": []
+    },
+    "ListRow": {
+      "use": "For one thing in a list of people, deals or files, when each row opens that thing.",
+      "not": "Rows that rank amounts are TickRows; work with an owner and a state is a WorkList.",
+      "instead": [
+        "TickRows",
+        "WorkList"
+      ],
+      "has": [
+        "At rest",
+        "Hover: grows from the pointer",
+        "Selected: fills, never a stroke",
+        "Five, then See all N"
+      ],
+      "missing": [
+        "empty",
+        "loading"
+      ]
+    },
+    "TickRows": {
+      "use": "For a short ranked list where each row's size matters: pipeline by stage, demos by channel.",
+      "not": "Ranked bars read as a chart are HorizontalBars; parts of a whole are a Ring.",
+      "instead": [
+        "HorizontalBars",
+        "Ring"
+      ],
+      "has": [
+        "At rest",
+        "Hover: the others step back to 45%",
+        "Five, then See all N"
+      ],
+      "missing": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    "WorkList": {
+      "use": "For work that people or agents are doing, when who has it and where it stands matter.",
+      "not": "Plain rows with no owner or state are ListRows; one thing waiting on a decision is NeedsYou.",
+      "instead": [
+        "ListRow",
+        "NeedsYou"
+      ],
+      "has": [
+        "Needs you",
+        "In motion: who is on it and a tick meter",
+        "Done: it clears",
+        "Hover",
+        "No match: \"Nothing here matches …\""
+      ],
+      "missing": [
+        "loading",
+        "error"
+      ]
+    },
+    "Deck": {
+      "use": "For the one deck a team works from.",
+      "not": "Any other file goes in FileTiles.",
+      "instead": [
+        "FileTiles"
+      ],
+      "has": [
+        "At rest",
+        "Hover"
+      ],
+      "missing": [
+        "empty"
+      ]
+    },
+    "FileTiles": {
+      "use": "For a team's files, when seeing each one helps you pick it.",
+      "not": "The team's one shared deck is a Deck.",
+      "instead": [
+        "Deck"
+      ],
+      "has": [
+        "At rest",
+        "Empty: \"No files yet. Decks and reports made for Sales land here.\""
+      ],
+      "missing": [
+        "loading"
+      ]
+    },
+    "GoalTiles": {
+      "use": "For a handful of goals side by side, each with its call.",
+      "not": "One key number with its trend is a MetricTile; every measure a team owns at once is the Heatmap.",
+      "instead": [
+        "MetricTile",
+        "Heatmap"
+      ],
+      "has": [
+        "At rest",
+        "Opened in place"
+      ],
+      "missing": [
+        "empty",
+        "loading"
+      ]
+    },
+    "RoutineCard": {
+      "use": "For something North does on a schedule, or offers to after you've asked for it a few times.",
+      "not": "One-off work is in the WorkList; a single thing to send is a DraftCard.",
+      "instead": [
+        "WorkList",
+        "DraftCard"
+      ],
+      "has": [
+        "Running",
+        "Offered: only you see it until you approve it",
+        "Hover"
+      ],
+      "missing": [
+        "error"
+      ]
+    },
+    "Heatmap": {
+      "use": "For seeing every measure a team owns at once, against its pace.",
+      "not": "One number is a MetricTile; a few goals with their calls are GoalTiles.",
+      "instead": [
+        "MetricTile",
+        "GoalTiles"
+      ],
+      "has": [
+        "At rest",
+        "A square open"
+      ],
+      "missing": [
+        "empty",
+        "loading"
+      ]
+    },
+    "MetricTile": {
+      "use": "For a key number someone checks often, when its trend and pace matter as much as the number.",
+      "not": "Several goals each with a call are GoalTiles; the number you're measured by this month is MonthSoFar.",
+      "instead": [
+        "GoalTiles",
+        "MonthSoFar"
+      ],
+      "has": [
+        "At rest",
+        "Hover",
+        "Open: it grows over its grid",
+        "On the phone: a small tile, its chart on its own page"
+      ],
+      "missing": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    "Area": {
+      "use": "For a running total through a period, when where it's heading matters.",
+      "not": "One value per period is a Column; a value moving through time without a running total is a Line.",
+      "instead": [
+        "Column",
+        "Line"
+      ],
+      "has": [
+        "Drawing in"
+      ],
+      "missing": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    "Column": {
+      "use": "For one value per period, compared month to month or week to week.",
+      "not": "Parts of each period are a StackedColumn; a value's shape over time is a Line.",
+      "instead": [
+        "StackedColumn",
+        "Line"
+      ],
+      "has": [
+        "Drawing in",
+        "Hover: the column stays, the rest drop to 45%, the tooltip rises"
+      ],
+      "missing": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    "DailyTicks": {
+      "use": "For a value that changes day by day, when one day's change is the story.",
+      "not": "One value per month is a Column; progress to a goal is a TickBar.",
+      "instead": [
+        "Column",
+        "TickBar"
+      ],
+      "has": [
+        "Hover: the flag follows the pointer"
+      ],
+      "missing": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    "HorizontalBars": {
+      "use": "For ranking a handful of things by size, or segments against one mark.",
+      "not": "A ranked list you open row by row is TickRows; parts of a whole are a Ring.",
+      "instead": [
+        "TickRows",
+        "Ring"
+      ],
+      "has": [
+        "Hover: the other rows dim"
+      ],
+      "missing": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    "Line": {
+      "use": "For how a value moves over time, or this month against its pace.",
+      "not": "Values you compare period by period are a Column; one rate against its target is a Ruler.",
+      "instead": [
+        "Column",
+        "Ruler"
+      ],
+      "has": [
+        "Drawing in: the line sweeps",
+        "Hover"
+      ],
+      "missing": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    "Range": {
+      "use": "For where something is now against its target, when the gap is the point.",
+      "not": "A rate filled tick by tick to its target is a Ruler.",
+      "instead": [
+        "Ruler"
+      ],
+      "has": [
+        "Drawing in"
+      ],
+      "missing": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    "Ring": {
+      "use": "For parts of a whole, a rate against its goal, or a score.",
+      "not": "Parts of each period over time are a StackedColumn; progress to one goal is a TickBar.",
+      "instead": [
+        "StackedColumn",
+        "TickBar"
+      ],
+      "has": [
+        "Hover: a part or its key row grows its wedges, the rest dim"
+      ],
+      "missing": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    "Ruler": {
+      "use": "For one rate on its scale, when how far it is from target matters.",
+      "not": "Now and the target as two points with the gap between is a Range.",
+      "instead": [
+        "Range"
+      ],
+      "has": [
+        "Drawing in"
+      ],
+      "missing": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    "StackedColumn": {
+      "use": "For what each period is made of, or gains against losses.",
+      "not": "One value per period is a Column; parts of a whole at one moment are a Ring.",
+      "instead": [
+        "Column",
+        "Ring"
+      ],
+      "has": [
+        "Hover: the tooltip lists the parts top down"
+      ],
+      "missing": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    "TickBar": {
+      "use": "For progress to a goal and what each part adds to it.",
+      "not": "A rate against a target on a scale is a Ruler; a ranked list is TickRows.",
+      "instead": [
+        "Ruler",
+        "TickRows"
+      ],
+      "has": [
+        "Hover: spreads from the tick under the pointer across its row's stretch"
+      ],
+      "missing": [
+        "empty",
+        "loading",
+        "error"
+      ]
+    },
+    "Tooltip": {
+      "use": "On every chart, for reading the point under the pointer.",
+      "not": "Only on charts. On DailyTicks the day's flag is the tooltip.",
+      "instead": [
+        "DailyTicks"
+      ],
+      "has": [
+        "Under the pointer",
+        "At the first and last column: aligned to the outer edge"
+      ],
+      "missing": []
+    },
+    "Answer": {
+      "use": "For North's reply to a question in the chat.",
+      "not": "North's read at the top of a page is NorthRead; something drafted to send is a DraftCard.",
+      "instead": [
+        "NorthRead",
+        "DraftCard"
+      ],
+      "has": [
+        "Working: one line at a time",
+        "Answered",
+        "An agent's line under it"
+      ],
+      "missing": [
+        "error"
+      ]
+    },
+    "ChatBar": {
+      "use": "For asking North, or messaging people and agents, on any page.",
+      "not": "Asking about one thing on screen is K's bubble (the Ask move), not this bar. Handing a conversation to Google Chat is GoogleChat.",
+      "instead": [
+        "GoogleChat"
+      ],
+      "has": [
+        "Typing",
+        "With suggestions",
+        "Listening, by voice",
+        "On the phone: North at the foot"
+      ],
+      "missing": [
+        "error"
+      ]
+    },
+    "DraftCard": {
+      "use": "When North has drafted something you'll send or book as yourself: a meeting, a task, a message.",
+      "not": "An answer to a question is an Answer; work already running is in the WorkList.",
+      "instead": [
+        "Answer",
+        "WorkList"
+      ],
+      "has": [
+        "Drafting",
+        "Drafted",
+        "Booking: its steps, then Booked"
+      ],
+      "missing": [
+        "error"
+      ]
+    },
+    "ConversationList": {
+      "use": "For finding a conversation, a file or a person you've talked to.",
+      "not": "Rows of work are a WorkList; the people on a deal are TheirSide.",
+      "instead": [
+        "WorkList",
+        "TheirSide"
+      ],
+      "has": [
+        "At rest",
+        "Open: filled, never outlined",
+        "No match: \"Nobody and nothing matches that.\""
+      ],
+      "missing": [
+        "loading"
+      ]
+    },
+    "GoogleChat": {
+      "use": "When a conversation should carry on in Google Chat, with the people or space you pick.",
+      "not": "Messaging inside North is the ChatBar, with @.",
+      "instead": [
+        "ChatBar"
+      ],
+      "has": [
+        "Picking who",
+        "Sent, with replies coming in"
+      ],
+      "missing": [
+        "error"
+      ]
+    },
+    "ChatHome": {
+      "use": "For the chat's first screen, before anything's been asked.",
+      "not": "A conversation under way is a Thread.",
+      "instead": [
+        "Thread"
+      ],
+      "has": [
+        "Before the first message: the greeting"
+      ],
+      "missing": []
+    },
+    "Thread": {
+      "use": "For a conversation under way.",
+      "not": "Before the first message it's ChatHome.",
+      "instead": [
+        "ChatHome"
+      ],
+      "has": [
+        "Answered",
+        "A direct message"
+      ],
+      "missing": []
+    },
+    "Calendar": {
+      "use": "For someone's meetings across a day or a week.",
+      "not": "Never a coloured bar down a meeting's left side. A meeting you're setting up is a DraftCard.",
+      "instead": [
+        "DraftCard"
+      ],
+      "has": [
+        "The week",
+        "A day",
+        "On the phone: a week strip that swipes"
+      ],
+      "missing": [
+        "empty",
+        "loading"
+      ]
+    },
+    "MonthSoFar": {
+      "use": "For the one number a person is measured by this month.",
+      "not": "Every other key number is a MetricTile.",
+      "instead": [
+        "MetricTile"
+      ],
+      "has": [
+        "At rest",
+        "Hover"
+      ],
+      "missing": [
+        "empty",
+        "loading"
+      ]
+    },
+    "NeedsYou": {
+      "use": "For what's waiting on a leader's decision.",
+      "not": "Work in motion that doesn't need you is in the WorkList; something that's simply done is a Toast.",
+      "instead": [
+        "WorkList",
+        "Toast"
+      ],
+      "has": [
+        "At rest",
+        "A row open in place",
+        "All done: the card says so",
+        "Nothing at all: it isn't shown",
+        "On the phone: one need at a time"
+      ],
+      "missing": [
+        "loading"
+      ]
+    },
+    "TheirSide": {
+      "use": "On a deal, for the people at the other company and what to do with each.",
+      "not": "Your own people in a list are ListRows; a draft on its own is a DraftCard.",
+      "instead": [
+        "ListRow",
+        "DraftCard"
+      ],
+      "has": [
+        "At rest",
+        "A draft open"
+      ],
+      "missing": [
+        "empty"
+      ]
+    }
+  }
+}

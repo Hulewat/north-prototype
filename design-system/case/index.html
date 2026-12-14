@@ -36,6 +36,19 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .rail h6 { margin: 18px 10px 4px; font-size: 11px; letter-spacing: .02em; font-weight: 500; color: var(--mute); }
 .rail > .ri + .rg, .rail > .rg + .rg { margin-top: 2px; }
 .rail h6:first-child { margin-top: 0; }
+/* Find: one field at the top of the sidebar; while it holds words, the sidebar is what matches */
+.fd { display: flex; align-items: center; gap: 8px; height: 32px; margin: 0 0 14px; padding: 0 7px 0 10px; border-radius: 6px; background: rgba(9,53,85,.05); color: var(--mute); transition: background .2s; }
+.fd:focus-within { background: rgba(9,53,85,.08); }
+.fd svg { flex: none; }
+.fd input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; outline: none; font: 500 13px var(--f); color: var(--navy); -webkit-appearance: none; appearance: none; }
+.fd input::placeholder { color: var(--mute); }
+.fd input::-webkit-search-cancel-button { display: none; }
+.fd kbd { flex: none; min-width: 18px; height: 18px; border-radius: 4px; background: rgba(9,53,85,.06); font: 500 11px/18px var(--mono); color: var(--mute); text-align: center; transition: opacity .2s; }
+.fd:focus-within kbd { opacity: 0; }
+.rail.is-finding > :not(.fd):not(.fd-r) { display: none; }
+.fd-i { height: auto; min-height: 28px; padding-top: 5px; padding-bottom: 5px; } .fd-i b { text-wrap: pretty; } /* a long name takes a second line, never runs into the next */
+.fd-i.is-sel { background: rgba(9,53,85,.07); }
+.fd-0 { margin: 2px 10px; font-size: 13px; line-height: 18px; color: var(--mute); }
 .ri { position: relative; display: flex; align-items: center; width: 100%; height: 28px; padding: 0 10px; margin-top: 2px; border-radius: 6px; text-align: left; overflow: hidden; } /* North's sidebar row (shell.html .nav-row) */
 .ri::before { content: ""; position: absolute; inset: 0; border-radius: 4px; background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 0 0 .5px rgba(9,53,85,.04); opacity: 0; transition: opacity .25s ease; } /* its .nav-active */
 .ri.is-on::before { opacity: 1; }
@@ -172,6 +185,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .tb i { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(254,251,249,.55); }
 .ph { position: absolute; top: 0; bottom: 24px; width: 1px; background: var(--coral); pointer-events: none; }
 .fact { margin: 0; font-size: 12.5px; line-height: 19px; color: var(--ink); }
+/* choosing a component: its neighbours are links that open them; its states, one a line */
+.cz-l { display: inline; padding: 0; font: inherit; font-weight: 500; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgba(9,53,85,.3); }
+.cz-l:hover { text-decoration-color: var(--navy); }
+.cz-s { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; } .cz-s li { font-size: 12.5px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
+.cz-n { margin-top: 8px; }
 .watch { margin: 0; padding: 0; list-style: none; }
 .watch li { display: grid; grid-template-columns: 20px minmax(0, 1fr); padding: 4px 0; font-size: 12.5px; line-height: 19px; color: var(--navy); }
 .watch li span { font: 500 12px/20px var(--mono); color: var(--mute); }
@@ -243,6 +261,7 @@ pre.spec-out .s { color: var(--teal); }
   .stage { height: 60vh; min-height: 340px; } .app.wide .stage { height: calc(100dvh - 104px); } /* a page that scrolls gets the screen under the bar and the strip */
   .rg { display: contents; } .rg:not(.is-open) .rk { display: none; } .rg.is-open .rk, .rg.is-open .rk-in { display: contents; } /* one strip: the open group's pages run on after its name */
   .ri.lv1, .ri.lv2 { padding-left: 10px; }
+  .fd { flex: none; width: 140px; margin: 0 6px 0 0; } .fd-r { display: contents; } .fd-r[hidden] { display: none; }
   .rdoc { display: block; overflow: auto; } .rl-list { border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; } .rl-view { overflow: visible; } /* Rules: the list, then the rule under it */
   .rail { display: flex; gap: 2px; padding: 8px 10px; border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; }
   .rail h6, .ri span, .crumb, .labels { display: none; }
@@ -1117,7 +1136,26 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const openTo = (id) => { const b = rail.querySelector(`.ri[data-id="${CSS.escape(id)}"]`), path = new Set(); for (let e = b && b.parentElement; e && e !== rail; e = e.parentElement) if (e.classList.contains("rg")) path.add(e);
     rail.querySelectorAll(".rg").forEach((g) => setOpen(g, path.has(g))); };
   rail.querySelectorAll(".ri").forEach(growHover);
-  rail.addEventListener("click", (e) => { const b = e.target.closest(".ri"); if (!b) return;
+  // ---------- Find: the plain way to the thing you want ("I just want the buttons"). A field at the top of the sidebar, / from
+  // anywhere; as you type, the sidebar becomes what matches, each under where it lives (a component under its section, a color, a
+  // timing, a move's example, a rule, someone on the crew). Enter or a click opens it, Esc clears. The same index K asks from
+  const fd = document.createElement("div"), fr = document.createElement("div"); fd.className = "fd"; fr.className = "fd-r"; fr.hidden = true;
+  fd.innerHTML = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="6.2" cy="6.2" r="4.2"/><path d="m9.4 9.4 3.1 3.1"/></svg><input type="search" placeholder="Find" aria-label="Find a component, color, timing, move or rule" autocomplete="off" spellcheck="false"><kbd>/</kbd>`;
+  rail.prepend(fd, fr); const fi = fd.querySelector("input"); let fsel = 0, fhits = [];
+  const fdraw = () => { const q = fi.value.trim(); rail.classList.toggle("is-finding", !!q); fr.hidden = !q; if (!q) { fr.textContent = ""; fhits = []; return; }
+    const hits = KASK.find(q, 14, true), groups = []; hits.forEach((e) => { let g = groups.find((x) => x.w === e.where); if (!g) groups.push((g = { w: e.where, items: [] })); g.items.push(e); });
+    const SECN = new Set(Object.values(SECS).map((g) => g.name)), MOVN = new Set((DATA.moves || []).map((m) => m.name)), kind = (w) => SECN.has(w) || w === "Components" ? 0 : w === "Moves" || MOVN.has(w) ? 1 : w === "Rules" ? 2 : w === "Crew" ? 3 : w === "Foundations" ? 4 : 5;
+    groups.sort((a, b) => kind(a.w) - kind(b.w)); /* components first, then moves, rules, the crew, the foundations, and last the single tokens */
+    fhits = groups.flatMap((g) => g.items); fsel = Math.min(fsel, Math.max(0, fhits.length - 1)); let i = 0;
+    fr.innerHTML = !fhits.length ? `<p class="fd-0">Nothing matches “${esc(q)}”.</p>` : groups.map((g) => `<h6>${esc(g.w)}</h6>` + g.items.map((e) => `<button class="ri fd-i${i === fsel ? " is-sel" : ""}" data-i="${i++}"><b>${esc(e.name)}</b></button>`).join("")).join("");
+    fr.querySelectorAll(".fd-i").forEach((b) => { growHover(b); b.onclick = () => fgo(+b.dataset.i); }); };
+  const fgo = (i) => { const e = fhits[i]; if (!e) return; fi.value = ""; fdraw(); fi.blur(); e.go(); };
+  fi.addEventListener("input", () => { fsel = 0; fdraw(); });
+  fi.addEventListener("keydown", (ev) => { const n = fhits.length;
+    if ((ev.key === "ArrowDown" || ev.key === "ArrowUp") && n) { ev.preventDefault(); fsel = (fsel + (ev.key === "ArrowDown" ? 1 : n - 1)) % n; fr.querySelectorAll(".fd-i").forEach((b) => b.classList.toggle("is-sel", +b.dataset.i === fsel)); const sb = fr.querySelector(".is-sel"); sb && sb.scrollIntoView({ block: "nearest" }); }
+    else if (ev.key === "Enter") { ev.preventDefault(); fgo(fsel); } else if (ev.key === "Escape") { ev.preventDefault(); ev.stopPropagation(); fi.value = ""; fdraw(); fi.blur(); } });
+  addEventListener("keydown", (ev) => { if (ev.key !== "/" || ev.metaKey || ev.ctrlKey || ev.altKey) return; const t = ev.target; if (/input|textarea|select/i.test(t.tagName || "") || t.isContentEditable) return; ev.preventDefault(); fi.focus(); });
+  rail.addEventListener("click", (e) => { const b = e.target.closest(".ri"); if (!b || b.classList.contains("fd-i")) return;
     if (b.classList.contains("rh")) { const g = b.parentElement, on = !g.classList.contains("is-open"); [...g.parentElement.children].forEach((x) => x !== g && x.classList.contains("rg") && setOpen(x, false)); setOpen(g, on); return; } /* one open at a time */
     nav(b.dataset.id, "rail"); });
   // ---------- the way back: only to where you actually came from, by a link in the page (a spot, a part, a rule); the rail starts afresh
@@ -1251,10 +1289,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       $("app").classList.toggle("wide", !!f && AUD !== "agents"); cap.style.top = ""; cap.hidden = !c;
       const intro = c ? (c.readme || "").replace(/^#[^\n]*\n+/, "").split(/\n\n/)[0].trim() : "", useIntro = intro && !/:$/.test(intro) && !/^[-*]/.test(intro);
       if (c) { cap.querySelector("h1").textContent = human(c.id); cap.querySelector("p").textContent = (useIntro ? intro : c.sub || "").replace(/`/g, ""); }
-      if (AUD === "agents") side.innerHTML = c ? `${FROW("components/" + c.id)}<pre class="spec-out">${jsonView({ component: c.id, group: c.group, says: c.sub, preview: `kit/components/${c.id}/preview.html`, readme: `design-system/project/components/${c.id}/README.md` })}</pre>
+      if (AUD === "agents") side.innerHTML = c ? `${FROW("components/" + c.id)}<pre class="spec-out">${jsonView({ component: c.id, group: c.group, says: c.sub, ...(c.choose ? { choose: c.choose } : {}), preview: `kit/components/${c.id}/preview.html`, readme: `design-system/project/components/${c.id}/README.md` })}</pre>
           <h5>README.md</h5><pre class="spec-out">${esc(c.readme || "")}</pre>`
         : `${FROW(f === "motion" ? "motion.json" : f === "readme" ? "README.md" : f === "crew" ? "agents-team.jsx · TEAMS" : "tokens")}<pre class="spec-out">${f === "readme" ? esc(KIT.readme || "") : jsonView(FDATA(f))}</pre>`;
-      else side.innerHTML = c ? `<div class="md">${mdHTML(useIntro ? (c.readme || "").replace(/^#[^\n]*\n+/, "").split(/\n\n/).slice(1).join("\n\n") : c.readme || "")}</div>` : "";
+      else { const rdm = (c && c.readme || "").replace(CHOOSE_RX, ""); side.innerHTML = c ? `${chooseHTML(c)}${c.choose ? "<h5>Details</h5>" : ""}<div class="md">${mdHTML(useIntro ? rdm.replace(/^#[^\n]*\n+/, "").split(/\n\n/).slice(1).join("\n\n") : rdm)}</div>` : ""; chooseWire(side); }
       if (AUD === "agents") { codeCopy(); const b = $("cp"); if (b) b.onclick = () => copyOut(side.querySelector("pre").textContent); }
       side.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; }); return; } /* the rules and the cover take the room; agents keep the file beside them */
     cap.style.top = ""; cap.hidden = !p; if (p) { cap.querySelector("h1").textContent = p.name; cap.querySelector("p").innerHTML = p.rule + (cur === "dashboard" ? " When it lands, point at any part to open it." : ""); placeCap(); }
@@ -1444,7 +1482,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       return `<div class="cm-r" style="--r:${r}" data-t="${esc(l)} · ${n} demos"><span class="cm-m">${Array.from({ length: 14 }, (_, i) => `<i${i < k ? ` class="on" style="--i:${i};background:${col}"` : ` style="--i:${i}"`}></i>`).join("")}</span></div>`; }).join("")}</div>`; /* teams.jsx chCols: the top row purple, the next two lighter, the rest lighter still. No names or counts beside the rows: point at one and the heading reads it */
     cover.innerHTML = `<div class="bnw"><div class="bo bo-a">` /* the Overview is the one page with no header: it's the cover, eye candy edge to edge (Seth, Dec 14) */
       + AG("is-tall", "ri", "Riley", "riley-lead", "Sales: five agents under her", "#dfe7dc", "#1d4a3a", 0)
-      + box("bo-keys", "k", lb("K") + `<div class="kf"></div>` + nk("press K to ask about any of it"), "move-ask")
+      + box("bo-keys", "k", `<div class="kf"></div>` + nk("press K to ask about any of it"), "move-ask")
       + box("bo-wrap", "wr", lb("The mark") + `<div class="nm">${WRAP}</div>` + nk("the Ring's 94 wedges, drawn into the mark"), "c-Ring")
       + box("bo-asks", "q", lb("Ask at the pointer") + `<div class="qs">${QS.map((q, i) => `<div class="q" style="--i:${i}"><div class="bo-kb is-bare"><div class="kb-t">${esc(q)}</div></div>${ARROW("#093555", "#fefbf9")}</div>`).join("")}</div>` + nk("each grows from its corner on the pointer"), "move-ask")
       + AG("is-tall is-r", "fi", "Fia", "fia-lead", "For customers", "#f6e6c4", "#6b4a12", 1.7)
@@ -1831,14 +1869,21 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       (DATA.moves || []).forEach((m) => add("move-" + m.id, m.name, "Moves", (m.says || "") + " " + (m.examples || []).map((x) => x.name).join(" ")));
       Object.entries(SECS).forEach(([id, g]) => { add(id, g.name, "Components", g.kids.map((k) => k.name).join(" "));
         g.kids.forEach((k) => { const c = KIT.comps.find((x) => "c-" + x.id === k.id || (DATA.parts.find((pp) => pp.id === k.id) || {}).kit === x.id); add(k.id, k.name, g.name, c ? `${c.id} ${human(c.id)} ${c.sub || ""} ${(c.readme || "").slice(0, 900)}` : ""); }); });
-      DATA.parts.filter((p) => p.group !== "Films" && !p.kit).forEach((p) => add(p.id, p.name, "Moves", `${p.rule || ""} ${p.used || ""}`));
       ct.forEach((x) => add("f-colour", x.name, "Color", `${x.usage || ""} ${x.value.light}`));
       mt.forEach((x) => add("f-motion", x.label, "Motion", `${x.key} ${x.targets || ""}`));
+      // every step, corner and type style by its name; every example of a move; everyone on the crew (each opens where it is)
+      const T0 = KIT.tokens || {}, at = (page, focus) => () => { FOCUS = focus; if (cur === page) { cur = ""; go(page); } else nav(page); };
+      [["spacing", "Spacing"], ["radius", "Radius"]].forEach(([k, w]) => ((T0[k] && T0[k].tokens) || []).forEach((x) => add("f-space", `${x.name} · ${x.value}`, w, x.usage || "", at("f-space", { f: "space", k: x.name }))));
+      ((T0.type && T0.type.tokens) || []).forEach((x) => add("f-type", x.name, "Type", `${x.usage || ""} ${typeof x.value === "string" ? x.value : ""}`));
+      (DATA.moves || []).forEach((m) => m.examples.forEach((x) => add(x.part, x.name, m.name, (PART[x.part] || {}).rule || "")));
+      CREW.forEach((t) => { add("f-crew", t.n, "Crew", `${t.role} lead`, at("f-crew", { f: "crew", t: t.k })); t.subs.forEach(([n, d]) => add("f-crew", n, "Crew", `${d} ${t.role} ${t.n}`, at("f-crew", { f: "crew", t: t.k }))); });
       return L; };
-    const find = (q) => { IX = IX || build(); const ts = toks(q).filter((w) => !STOP.has(w)); if (!ts.length) return []; const nr = K.near ? new Set([K.near, SEC_OF[K.near]]) : null;
+    const find = (q, max = 6, strong = false) => { IX = IX || build(); const ts = toks(q).filter((w) => !STOP.has(w)), qn = String(q).toLowerCase().trim(); if (!ts.length && !qn) return []; const nr = K.near ? new Set([K.near, SEC_OF[K.near]]) : null;
       const sc = IX.map((e) => { let s = 0; ts.forEach((w) => { if (w.length >= 2 && e.n.some((x) => x.startsWith(w))) s += 8; else if (w.length >= 3 && [...e.t].some((x) => x.startsWith(w))) s += 2; });
-        if (s && e.n.join(" ") === ts.join(" ")) s += 6; if (s && nr && nr.has(e.id)) s += 3; /* what's under the pointer comes first when it fits */ return { e, s: s - e.n.length * 0.1 }; }).filter((x) => x.s > 1);
-      sc.sort((a, b) => b.s - a.s); const seen = new Set(); return sc.filter(({ e }) => { const k = e.id + "|" + e.name; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 6).map(({ e }) => e); };
+        if (s && e.n.join(" ") === ts.join(" ")) s += 6; if (s && nr && nr.has(e.id)) s += 3; /* what's under the pointer comes first when it fits */
+        const nm = e.name.toLowerCase(); if (qn.length >= 2 && nm.startsWith(qn)) s += nm === qn ? 30 : 4; /* typed as it's named ("space-6"): that one first */ return { e, s: s - e.n.length * 0.1 }; }).filter((x) => x.s > 1);
+      if (strong && sc.some((x) => x.s >= 7)) sc.splice(0, sc.length, ...sc.filter((x) => x.s >= 7)); /* Find: when names match, only names, never a word buried in a description */
+      sc.sort((a, b) => b.s - a.s); const seen = new Set(); return sc.filter(({ e }) => { const k = e.id + "|" + e.name; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, max).map(({ e }) => e); };
     // where it sits: its 4px corner on the pointer; near the right edge it opens left, near the top it opens down
     const place = (x, y) => { if (x != null) { K.x = x; K.y = y; } const r = K.x - 2 + K.w > innerWidth - 16, fl = K.y < 150, hh = el.offsetHeight || 68;
       Object.assign(el.style, { width: K.w + "px", left: (r ? Math.max(16, K.x + 2 - K.w) : Math.max(16, K.x - 2)) + "px", top: (fl ? K.y + 20 : K.y - 6 - hh) + "px", transformOrigin: `${r ? "100%" : "0%"} ${fl ? "0%" : "100%"}`,
@@ -2539,19 +2584,19 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const sxFitTf = (c, open) => { const top = open ? sxTop(c) : 0, nw = open && AUD !== "agents" ? NOTE_W : 0, tf = kitTf(c, c.clientWidth - nw, c.clientHeight - top, open); if (tf) tf.y += top; return tf; };
   const sxRefit = (c) => { const open = c.classList.contains("is-open") && !c._closing; kitSet(c, sxFitTf(c, open)); };
   const sxNotes = (c) => { let n = c.querySelector(".sk-n"); if (AUD === "agents") { if (n) n.remove(); return; }
-    if (!n) n = h("div", "side sk-n", c); n.innerHTML = c._n.people(); n.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
+    if (!n) n = h("div", "side sk-n", c); n.innerHTML = c._n.people(); chooseWire(n); n.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
     const gb = n.querySelector(".sk-go"); if (gb) gb.onclick = () => nav(gb.dataset.go); };
   const backShow = (label) => { $("back").hidden = !label; $("backT").textContent = label || ""; stage.classList.toggle("no-back", !label); placeBack(); };
   const sxLayout = () => { const c = sxOpenEl; if (!c || secDoc.hidden) return; const b = sxBox(); c.getAnimations().forEach((a) => a.cancel()); Object.assign(c.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(c); };
   function sxOpen(cid) { const c = secDoc.querySelector(`.sk[data-id="${CSS.escape(cid)}"]`); if (!c || c === sxOpenEl) return; if (sxOpenEl) sxClose(true);
     if (!c.querySelector("iframe").getAttribute("src")) kitLoad(c);
     c.scrollIntoView({ block: "nearest" }); const grid = c.parentElement, r0 = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }, ph = document.createElement("div"); ph.className = "sk-ph"; ph.style.cssText = c.style.cssText; grid.insertBefore(ph, c); c._ph = ph; c._r0 = r0;
-    const kc = KIT.comps.find((x) => x.id === c.dataset.kit) || {}, rd = (kc.readme || "").replace(/^#[^\n]*\n+/, ""), parts = rd.split(/\n\n/), p0 = (parts[0] || "").trim(), intro = p0 && !/^[-*]/.test(p0) && !/:$/.test(p0) ? parts.shift().trim() : kc.sub || ""; /* a first line that leads into a list stays with its list */
+    const kc = KIT.comps.find((x) => x.id === c.dataset.kit) || {}, rd = (kc.readme || "").replace(/^#[^\n]*\n+/, "").replace(CHOOSE_RX, ""), parts = rd.split(/\n\n/), p0 = (parts[0] || "").trim(), intro = p0 && !/^[-*]/.test(p0) && !/:$/.test(p0) ? parts.shift().trim() : kc.sub || ""; /* a first line that leads into a list stays with its list */
     const name = c.querySelector("b").textContent;
     const spec = () => { const code = [], styles = []; ((kc.readme || "").split(/\n## Code\n/)[1] || "").split("\n").forEach((l) => { const m = l.match(/^- \[(?:(.+?) · )?(\S+) L(\d+)\]\((\S+?)\)/); if (!m) return; const cl = m[1] && m[1].match(/^`\.([\w-]+)`$/);
         (cl ? styles : code).push(cl ? { class: cl[1], file: "source/src/" + m[2], line: +m[3], url: m[4] } : { ...(m[1] ? { name: m[1] } : {}), file: "source/src/" + m[2], line: +m[3], url: m[4] }); });
-      return { component: kc.id, group: kc.group, says: kc.sub, code, styles, preview: `design-system/project/components/${kc.id}/preview.html`, readme: `design-system/project/components/${kc.id}/README.md` }; };
-    c._n = { spec, people: () => `<div class="md">${mdHTML(parts.join("\n\n"))}</div>${c.dataset.part ? `<button class="sk-go" data-go="${esc(c.dataset.part)}">Watch it move →</button>` : ""}`,
+      return { component: kc.id, group: kc.group, says: kc.sub, ...(kc.choose ? { choose: (({ use, not, instead, has, missing, note }) => ({ use, not, instead, states: has, notDesignedYet: missing, ...(note ? { note } : {}) }))(kc.choose) } : {}), code, styles, preview: `design-system/project/components/${kc.id}/preview.html`, readme: `design-system/project/components/${kc.id}/README.md` }; };
+    c._n = { spec, people: () => `${chooseHTML(kc)}${kc.choose ? "<h5>Details</h5>" : ""}<div class="md">${mdHTML(parts.join("\n\n"))}</div>${c.dataset.part ? `<button class="sk-go" data-go="${esc(c.dataset.part)}">Watch it move →</button>` : ""}`,
       agents: () => `${FROW("components/" + (kc.id || name))}<pre class="spec-out">${jsonView(spec())}</pre><h5>README.md</h5><pre class="spec-out">${esc(kc.readme || "")}</pre>` };
     leaveAll(c); showState(c, -1); c._user = null; { const d = c.querySelector("iframe").contentDocument; d && d.body && d.body.classList.remove("x-gfx"); } sxOpenEl = c; c._ga = [c.style.gridColumn, c.style.gridRow]; c.style.gridColumn = c.style.gridRow = "auto"; /* placed by its own left and top on the grid, not inside its grid area */ c.classList.add("is-open"); secDoc.classList.add("is-locked");
     backShow(SECS[cur] ? SECS[cur].name : "Back"); const hd = h("div", "sk-h", c); hd.innerHTML = PH(name, esc(intro.replace(/`/g, ""))); drawSide(); /* its header, then its notes (people) or the side panel (agents) */
@@ -2569,7 +2614,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const E = "cubic-bezier(.32,.72,0,1)", D = 460, t0 = performance.now();
     const a = c.animate([{ left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }], { duration: D, easing: E, fill: "forwards" });
     c._closing = true; c._ut = 0; const tfA = c._tf; c._u = c._u0 || c._u; const follow = (t) => { kitSet(c, tfMix(tfA, kitTf(c, r0.w, r0.h, false), easeE((t - t0) / D))); if (t - t0 < D + 20) requestAnimationFrame(follow); }; requestAnimationFrame(follow); a.onfinish = done; }
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && sxOpenEl && !secDoc.hidden) { e.stopImmediatePropagation(); sxClose(); } }, true);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && sxOpenEl && !secDoc.hidden && !(e.target.closest && e.target.closest(".fd"))) { e.stopImmediatePropagation(); sxClose(); } }, true);
   addEventListener("resize", () => { if (sxOpenEl) { const b = sxBox(); sxOpenEl.getAnimations().forEach((a) => a.cancel()); Object.assign(sxOpenEl.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(sxOpenEl); } if (!secDoc.hidden) { const g = secDoc.querySelector(".sx"); if (g && !sxOpenEl && getComputedStyle(g).gridTemplateColumns.split(" ").length !== g._C) sxPack(g); secDoc.querySelectorAll(".sk:not(.is-open)").forEach((c) => kitFit(c, c.clientWidth, c.clientHeight)); } }); /* crossing to narrow re-packs the grid for its columns */
   const NEWC = { grow: "New information goes into the part that already carries that kind of thing. A new component only when nothing in the system can hold it.",
     tags: { group: "Actions, Surfaces, Voice, Lists, Cards, Data, Charts or Chat", status: "In the product, Exploring (built to try something, outside the rules on purpose) or Off the rules today (it drifts; the fix is written down)",
@@ -2582,6 +2627,16 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       "Run tools/ds/refresh.sh, then node tools/review/lint.js, and publish the system with the prototype."],
     room: "The system is a foundation, not a cage. Anything can go in as Exploring: it runs in the product, outside the rules, with one line on what it's trying. If it holds up it becomes In the product. If it breaks a rule on purpose and reads better for it, the break stays and is written down in drift.md under Kept on purpose (Company Health's purple, Customer Value's renewal colors). When the work proves a rule wrong, the rule changes." };
   const FDATA = (f) => { if (f === "new") return NEWC; if (f === "crew") return { source: "source/src/agents-team.jsx TEAMS", teams: CREW.map((t) => ({ lead: t.n, team: t.role, agents: t.subs.map(([name, does]) => ({ name, does })) })) }; const T = KIT.tokens || {}; return f === "colour" ? T.color : f === "type" ? T.type : f === "space" ? { spacing: T.spacing, radius: T.radius, shadow: T.shadow } : f === "motion" ? KIT.motion : {}; };
+  // choosing a component: what it's for, what to use instead (each one opens), the states the product draws today and the ones not
+  // designed yet (design-system/project/choose.json, via data.js). The same on a component's page and in an open box
+  const CHOOSE_RX = /\n## Choosing it\n[\s\S]*?(?=\n## |\s*$)/; /* the README carries it too (for the viewer and agents); a page shows it once, laid out */
+  const chooseHTML = (kc) => { const ch = kc && kc.choose; if (!ch) return ""; const ids = ch.instead || [], seen = new Set();
+    const link = (t) => !ids.length ? esc(t) : esc(t).replace(new RegExp(`\\b(${ids.join("|")})\\b`, "g"), (m) => (seen.has(m) ? m : (seen.add(m), `<button class="cz-l" data-c="c-${m}">${esc(human(m))}</button>`)));
+    const up = (x) => x.charAt(0).toUpperCase() + x.slice(1);
+    return `<h5>Use it for</h5><p class="fact">${esc(ch.use)}</p><h5>Not for</h5><p class="fact">${link(ch.not)}</p>`
+      + `<h5>States</h5><ul class="cz-s">${ch.has.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>${ch.note ? `<p class="fact cz-n">${esc(ch.note)}</p>` : ""}`
+      + (ch.missing && ch.missing.length ? `<h5>Not designed yet</h5><p class="fact">${esc(up(ch.missing.join(", ")))}</p>` : ""); };
+  const chooseWire = (root) => root.querySelectorAll(".cz-l").forEach((b) => (b.onclick = () => nav(b.dataset.c)));
   const mdHTML = (src) => { const out = []; let list = null, para = null;
     const inl = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2">$1</a>');
     src.split("\n").forEach((ln) => { const l = ln.trimEnd(); let m;
