@@ -12,13 +12,14 @@ export const tContent = () => ({ duration: 0.3, ease: [0.22, 1, 0.36, 1] });
 export const ITEM = { hidden: { opacity: 0, y: 10, filter: "blur(3px)" }, show: { opacity: 1, y: 0, filter: "blur(0px)" } };
 export const LIST = () => ({ hidden: {}, show: { transition: { delayChildren: T.contentDelay, staggerChildren: T.stagger } }, gone: { opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } } }); // leaving: together, quick but seen (0.1 read as a pop on a page of text)
 // where a tile or card sits, and where its name and number sit inside it, in the phone's own coordinates
-const typeOf = (el, box) => { if (!el) return null; const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
-  return { t: r.top - box.top, l: r.left - box.left, fs: parseFloat(cs.fontSize), lh: cs.lineHeight, color: cs.color }; };
+// (in its own pixels: a phone drawn smaller, as the phone stage does on a short screen, still opens from the right place)
+const typeOf = (el, box, k) => { if (!el) return null; const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+  return { t: (r.top - box.top) / k, l: (r.left - box.left) / k, fs: parseFloat(cs.fontSize), lh: cs.lineHeight, color: cs.color }; };
 export function measure(el, labSel, valSel) {
   const o = el && el.closest(".mx"); if (!el || !o) return null;
-  const r = el.getBoundingClientRect(), b = o.getBoundingClientRect();
-  return { t: r.top - b.top, l: r.left - b.left, w: r.width, h: r.height, W: b.width, H: b.height,
-    lab: typeOf(labSel && el.querySelector(labSel), r), val: typeOf(valSel && el.querySelector(valSel), r), html: el.innerHTML, cls: el.className };
+  const r = el.getBoundingClientRect(), b = o.getBoundingClientRect(), k = (o.offsetWidth && b.width / o.offsetWidth) || 1;
+  return { t: (r.top - b.top) / k, l: (r.left - b.left) / k, w: r.width / k, h: r.height / k, W: b.width / k, H: b.height / k,
+    lab: typeOf(labSel && el.querySelector(labSel), r, k), val: typeOf(valSel && el.querySelector(valSel), r, k), html: el.innerHTML, cls: el.className };
 }
 // what desktop's charts read from their motion context (tooltips, piano-key ticks), so they can be drawn on the phone
 import { bezier } from "./lib.js";

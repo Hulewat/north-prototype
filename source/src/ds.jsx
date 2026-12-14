@@ -60,15 +60,16 @@ function MetricTileDesk() {
         closed={(live) => <Mini c={{ ...pv, label: "home-felix" }} p={p} live={live} E={M0.ctx.E} col={m.fill} w={Math.round(tile.width - 35)} />} />
     </motion.div>);
 }
-// on the phone: the four key numbers on the phone's own screen (mhome.jsx MKeys, in the product's phone frame, mobile.jsx PhoneStage);
+// on the phone: the whole phone, drawn to fit the page's height as the phone stage does (--ph-s, set by the page that shows it);
+// the four key numbers on the phone's own screen (mhome.jsx MKeys, in the product's phone frame, mobile.jsx PhoneStage);
 // a tap opens the number's page out of its tile (mhome.jsx Detail), Back folds it home
 function MetricTilePhone() {
   const [det, setDet] = useState(null);
   return (
-    <div className="mx-phone dsx-phone"><div className="mx is-framed"><div className="mx-back"><div className="mx-view"><div className="mhm">
+    <div className="dsx-phone-fit"><div className="mx-phone dsx-phone"><div className="mx is-framed"><div className="mx-back"><div className="mx-view"><div className="mhm">
       <div className="mhm-s"><section className="mhm-sec"><MKeys onOpen={(kind, x, el) => x && setDet(openFrom(kind, x, el))} /></section></div>
       <AnimatePresence>{det && <Detail key="det" d={det} onClose={() => setDet(null)} onAsk={() => setDet(null)} onDecision={() => {}} />}</AnimatePresence>
-    </div></div></div></div></div>);
+    </div></div></div></div></div></div>);
 }
 // a part with a phone twin: Desktop | Phone, the product's own switch (App.jsx Seg, as the open tile's lenses use it)
 function Views({ id, desk, phone }) {
@@ -156,7 +157,7 @@ function Preview({ type }) {
   ))}{more > 0 && <button type="button" className="dsx-more" onClick={() => setOpen((o) => !o)}>{open ? "Show less" : `Show ${more} more`}</button>}</div></MotionCtx.Provider>;
 }
 
-const CSS = `.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone.mx-phone{transform:none!important;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
+const CSS = `.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
 function boot() { if (ready) return; ready = true; document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 // single components, as the product draws them, for the system page to show and drive on their own (no page around them)
