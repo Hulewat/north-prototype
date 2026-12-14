@@ -336,7 +336,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   // Charts aren't here: their States are already the working chart
   const LIVE = {
     NeedsYou: { hash: "your-day", sel: ".nd" }, Calendar: { hash: "your-day", sel: ".mg-grid" }, AskBar: { hash: "your-day", sel: ".home-ask" },
-    MetricTile: { hash: "dashboard", sel: ".top.is-lead:not(.is-goals) > .mtile" }, GoalTiles: { hash: "dashboard", sel: ".top.is-goals" },
+    /* MetricTile: its preview is the live component now (ds.jsx), desktop and phone */ GoalTiles: { hash: "dashboard", sel: ".top.is-goals" },
     WorkInProgress: { hash: "work", sel: ".wk-pi" }, WorkRows: { hash: "work", sel: ".wk-list", tall: true }, AgentCard: { hash: "agents", sel: ".agt-card2" },
     AttentionRows: { hash: "company-health", sel: ".talk", tall: true }, DeckCard: { hash: "dept-sales", sel: ".tm-blk" }, FileTiles: { hash: "dept-sales", sel: ".fl-grid" },
     DeckCover: { hash: "dept-revops", sel: ".sd-fit" },
