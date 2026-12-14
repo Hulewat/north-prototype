@@ -12,6 +12,19 @@ from PIL import Image
 d, n, fps, layers = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4:]
 png = lambda L, i: os.path.join(d, f"{L}-{i}.png")
 
+# a frame the browser pictured before it had painted part of the page comes out with a hole where both its neighbours are solid
+# (the accounts film's footer, every third frame; one frame of the ask film): that hole is the capture's, not the move's, and it
+# flickers as the film plays. Each such pixel takes the frame before's
+import numpy as np
+for L in layers:
+    prev = np.asarray(Image.open(png(L, 0)).convert("RGBA")).copy(); cur = np.asarray(Image.open(png(L, 1)).convert("RGBA")).copy() if n > 1 else None
+    for i in range(1, n - 1):
+        nxt = np.asarray(Image.open(png(L, i + 1)).convert("RGBA"))
+        hole = (cur[..., 3] < 128) & (prev[..., 3] > 245) & (nxt[..., 3] > 245)
+        if hole.sum() > 40:
+            cur[hole] = prev[hole]; Image.fromarray(cur).save(png(L, i)); print(f"film-pack: {L} frame {i}: filled a {int(hole.sum())}px hole", file=sys.stderr)
+        prev, cur = cur, nxt.copy()
+
 # flattened: each layer over the one below it, as the page stacks them
 for i in range(n):
     out = None
@@ -27,6 +40,10 @@ def enc(name):  # -auto-alt-ref 0 keeps the alpha; a keyframe every 12 frames ke
                     "-an", os.path.join(d, f"{name}.webm")], check=True)
 for L in layers + ["all"]:
     enc(L)
+    # its first frame as a picture, at the video's size: the video's poster, so a film that's mounting (or an example you switch
+    # to) shows its first moment at once instead of an empty stage while the video decodes (about half a second)
+    first = Image.open(png(L, 0)).convert("RGBA")
+    first.resize((int(first.width * 0.75) // 2 * 2, int(first.height * 0.75) // 2 * 2), Image.LANCZOS).save(os.path.join(d, f"{L}-p.webp"), "WEBP", quality=86, method=4)
 
 # strips: every other frame, as many as fit under webp's 16383px
 w, h = Image.open(png(layers[0], 0)).size

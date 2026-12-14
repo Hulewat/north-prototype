@@ -23,9 +23,10 @@ const KIT = () => {
   pointer: (x, y) => { const e = document.createElement("div"); e.id = "film-ptr"; e.style.cssText = `position:fixed;left:${x - 1}px;top:${y - 1}px;width:16px;height:20px;z-index:2147483647;pointer-events:none`;
     e.innerHTML = '<svg width="16" height="20" viewBox="0 0 16 20"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="#093555" stroke="#fefbf9" stroke-width="1.2" stroke-linejoin="round"/></svg>'; document.body.append(e); },
   row: (e, w) => { while (e && e.parentElement && e.getBoundingClientRect().width < w) e = e.parentElement; return e; },
-  // show these, hide those (a later rule wins), everything else invisible
+  // show these, hide those, everything else invisible. What's hidden always wins: its rule carries an id's weight (:not(#__f)), so a more
+  // specific "show" (.top.is-lead:not(.is-goals) against .mtile[data-id=felix]) can't put the thing back in the layer around it
   only: (show, hide = "") => { let st = document.getElementById("film-st"); if (!st) { st = document.createElement("style"); st.id = "film-st"; document.head.append(st); }
-    st.textContent = show ? `html,body{background:transparent!important}body *{visibility:hidden!important}${show},${show.split(",").map((s) => s + " *").join(",")}{visibility:visible!important}clipPath,clipPath *{visibility:visible!important}${hide ? `${hide},${hide.split(",").map((s) => s + " *").join(",")}{visibility:hidden!important}` : ""}` : ""; },
+    st.textContent = show ? `html,body{background:transparent!important}body *{visibility:hidden!important}${show},${show.split(",").map((s) => s + " *").join(",")}{visibility:visible!important}clipPath,clipPath *{visibility:visible!important}${hide ? `${hide.split(",").map((s) => `:is(${s.trim()}):not(#__f),:is(${s.trim()}) *:not(#__f)`).join(",")}{visibility:hidden!important}` : ""}` : ""; },
 }; };
 
 // each film: where, how to get to the moment before, the region it's framed on, what starts it, how long it runs, and its layers
@@ -37,7 +38,7 @@ const FILMS = [
     layers: [{ id: "around", name: "Its neighbours and the page", show: ".top.is-lead:not(.is-goals)", hide: '.mtile[data-id="felix"]' }, { id: "thing", name: "The tile", show: '.mtile[data-id="felix"]' }] },
   { id: "meeting", at: "your-day", before: () => { const e = F.text("Marketing weekly", (x) => x.getBoundingClientRect().y > 450); e.scrollIntoView({ block: "center" }); }, region: ".mg-frame",
     lead: 0.4, start: () => F.press(F.text("Marketing weekly", (x) => x.closest(".mg-cg, .mg-frame"))), dur: 0.8,
-    layers: [{ id: "around", name: "The calendar", show: ".mg-frame", hide: "article.mg-rc" }, { id: "thing", name: "The meeting", show: "article.mg-rc" }] },
+    layers: [{ id: "around", name: "The calendar", show: ".mg-frame", hide: ".mg-full" }, { id: "thing", name: "The meeting", show: ".mg-full" }] }, // .mg-full is the box that grows out of the block (meetings.jsx Full), the recap rides inside it
   { id: "accounts", at: "dashboard", before: async (p) => { await p.evaluate(() => F.press(document.querySelector('.mtile[data-id="felix"]'))); await p.clock.runFor(1800); }, region: ".mtile.is-open",
     start: () => F.press(F.row(F.text("Removed teams"), 380)), dur: 0.8,
     layers: [{ id: "around", name: "The open tile", show: ".mtile.is-open", hide: ".mo-drill" }, { id: "thing", name: "The accounts", show: ".mo-drill" }] },
@@ -55,7 +56,7 @@ const FILMS = [
   // Act: North drafted the meeting from one sentence; Book it, and the work shows where it lands
   { id: "book", at: "your-day", before: async (p) => { const bb = await p.locator(".ask-slot .ask-field").first().boundingBox(); await p.mouse.click(bb.x + 60, bb.y + bb.height / 2); await p.clock.runFor(300);
       await p.keyboard.type("Book 30 minutes with Sam about Outbound"); await p.keyboard.press("Enter"); await p.clock.runFor(2600); await p.mouse.move(5, 895); }, region: ".mtc", grow: 24, lead: 0.4,
-    start: () => F.press(document.querySelector(".mtc-go")), dur: 2.4,
+    start: () => F.press(document.querySelector(".mtc-go")), dur: 8.8, // through to Booked: the work starts 0.4s after Book it, three steps of booked.js STEP_MS (2.6s), then a beat on the result
     layers: [{ id: "card", name: "The meeting North drafted", show: ".mtc", hide: ".mtc-go" }, { id: "go", name: "Book it, then the work", show: ".mtc-go" }] },
   // Move around: the sidebar answers the pointer, growing from where it is
   { id: "nav", at: "dashboard", region: "section.nav-sec", pointer: [132, 183], from: [420, 420], lead: 0.3, start: async (p) => p.mouse.move(132, 183), dur: 0.7,
@@ -77,10 +78,15 @@ const FILMS = [
     if (ONLY.length && !ONLY.includes(f.id)) continue;
     const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
     await p.clock.install({ time: new Date("2026-11-10T11:30:00") });
+    // Motion runs opacity, transform and filter as the browser's own animations when Element.prototype has animate: those run on the
+    // real clock, not the stepped one, and were over before the first frame (the neighbours gone at frame 0, the meeting cut in). With
+    // animate moved down to HTMLElement and SVGElement, Motion draws every value on its own frames (the stepped clock), and the product's
+    // own el.animate calls (the meeting card, the hover) still work, held by __sync below
+    await p.addInitScript(() => { const a = Element.prototype.animate; if (!a) return; delete Element.prototype.animate; HTMLElement.prototype.animate = a; SVGElement.prototype.animate = a; });
     await p.goto((f.url || URL) + "?r=" + Math.random() + "#" + f.at); await p.clock.runFor(f.url ? 800 : 6000); await p.mouse.move(5, 895); await p.evaluate(KIT);
     // from here the clock only moves when told to: installed, it also flows in real time, so anything on timers or animation frames
     // (Motion's springs, a huddle's turns) ran on while each frame was being pictured, and a move looked faster than it is
-    await p.clock.pauseAt((await p.evaluate(() => Date.now())) + 1);
+    await p.clock.pauseAt((await p.evaluate(() => Date.now())) + 250); /* a little ahead: the clock still flows until it's paused, and pausing in its past fails */
     if (f.before) { if (f.before.length) await f.before(p); else await p.evaluate(f.before); await p.clock.runFor(300); }
     // the frame: the region at its largest across the film (a tile that grows ends larger than it starts), inside the screen
     const R = typeof f.region === "object" ? f.region : await p.evaluate(([s, g]) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height + g }; }, [f.region, f.grow || 0]);
