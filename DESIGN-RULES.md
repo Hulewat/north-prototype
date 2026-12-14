@@ -128,6 +128,14 @@ Components viewer shows this page under Foundations.
 - Something you play (a video, a clip) plays by clicking the thing itself; its play control sits on it, in a corner, never
   as a separate button above or below it.
 
+## Fields (forms.jsx Field; Seth, Dec 14)
+- A field's name sits inside its box, never above it. Click in and the name steps up and shrinks (14 to 12, `field.label`),
+  out of the way of what you type; it moves on the click, not the first keystroke, and stays up while anything is in it.
+- The box is a soft navy tint (no edge, no white box), radius 8, 52 tall; it deepens a step while you're in it.
+- What you type is 400 like every input on the desktop; on the phone it and the name are 16px and 500 (smaller and the phone
+  zooms the page; thinner reads as disabled).
+- A problem is one line under the box in `--alert`, said plainly ("That's already on the list."), and clears as you type.
+
 ## Overrides
 None.
 

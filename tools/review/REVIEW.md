@@ -259,3 +259,11 @@ appear over the person like in the product … the shimmer is really fast." A fi
 a big name's last letter leans out of it (negative tracking): give the fill room on every side (--nmp) and check the last letter. In
 a team photo nobody moves on hover: everyone else drops to 30% and the product's card (agents-team.jsx, .agt-card) comes up over
 the person, hit-tested on the figure's own pixels. The light through a name passes in about five seconds and doesn't speed up on hover.
+
+### A field's name sits inside it (Seth, Dec 14)
+"I want the title of the form field to be inside the container, not outside: it starts big, then once you start typing it gets
+smaller and moves to the top left." North's Field (forms.jsx) does this, and moves on the click, not the first keystroke, so the
+name never sits on what you type. Check every field: name inside the box, never a label above it; clicked in, the name is up and
+clear of the text; filled and left, it stays up; a problem is one line under the box in --alert. Type follows the product's other
+inputs: 400 on the desktop, 16px and 500 on the phone. A field captured for the system shows what's typed in it (the capture
+copies the value onto its copy; an input's value is not markup).
