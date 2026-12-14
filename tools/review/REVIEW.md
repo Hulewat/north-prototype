@@ -248,3 +248,9 @@ film showed a new frame a quarter as often and stuttered), and its layer films s
 Every drawn part is an example inside its move (Open, Draw, Read, Ask, Act, Move around); there is no separate Taken apart.
 Find (top of the sidebar, /) answers "the buttons" with Button first. A component's page leads with Use it for / Not for / States /
 Not designed yet (choose.json); "Use it for" says when to reach for it, never a second description of what it is.
+
+### Light through a word, and who's who on Crew (Seth, Dec 14)
+"The shimmer of the titles … the masking is off." A sheen drawn as a copy of the word laid over it leaves the word's dark edge
+round the light (the letters look outlined) and white light washes them out. The light is the word's own fill, one layer, and it
+is the ink lit (color-mix toward paper), never white. Check it frozen mid-pass. On Crew each team photo runs the page's full width
+and its line-up reads left to right the way they stand; pointing at a name or a figure lights both.

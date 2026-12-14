@@ -360,10 +360,13 @@ pre.spec-out .s { color: var(--teal); }
 .bns > * { position: relative; grid-area: var(--a); min-width: 0; min-height: 0; background: var(--bg, var(--paper)); overflow: hidden; }
 /* each team in its own colour, its department lit behind it (as the crew's names above) */
 .btm .nmh { position: absolute; z-index: 0; left: 22px; top: 18px; font-weight: 500; line-height: .86; letter-spacing: -.045em; color: var(--nk); white-space: nowrap; pointer-events: none; }
-.btm .nmh::after { content: attr(data-label); position: absolute; inset: 0; color: transparent; -webkit-background-clip: text; background-clip: text;
-  background-image: linear-gradient(95deg, var(--nk) 0%, var(--nk) 36%, #fefbf9 50%, var(--nk) 64%, var(--nk) 100%); background-size: 300% 300%; background-position: 92% 92%;
+/* the light through a name is the name's own fill, one layer: a copy laid over it left the word's dark edge showing round the
+   light, so the letters looked outlined and the light washed them to white (Seth, Dec 14). The light is the ink, lit: never white */
+.btm .nmh, .bo-ag .nmh { --lit: color-mix(in oklab, var(--nk) 42%, #fefbf9); color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(var(--ga, 95deg), var(--nk) 0%, var(--nk) 40%, var(--lit) 50%, var(--nk) 60%, var(--nk) 100%); background-size: 300% 300%; background-position: 92% 92%;
   animation: nm-sheen 6s cubic-bezier(.45, 0, .3, 1) infinite; animation-delay: var(--d, 0s); }
-.btm:hover .nmh::after { animation-duration: 2.4s; }
+.btm:hover .nmh, .bo-ag:hover .nmh { animation-duration: 2.4s; }
+@media (prefers-reduced-motion: reduce) { .btm .nmh, .bo-ag .nmh { animation: none; background-position: 8% 8%; } }
 .btm img { z-index: 1; }
 .bk iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; opacity: 0; transition: opacity .6s var(--soft); }
 .bk iframe.is-in { opacity: 1; }
@@ -491,11 +494,7 @@ pre.spec-out .s { color: var(--teal); }
 .bo-ag:hover img { transform: translateX(-50%) translateY(-10px); }
 .bo-ag.is-r img { left: 50%; height: 96%; }
 .bo-ag.is-wide img { left: 82%; height: 90%; }
-.bo-ag .nmh { position: absolute; z-index: 0; font-weight: 500; line-height: .8; letter-spacing: -.045em; color: var(--nk); white-space: nowrap; pointer-events: none; }
-.bo-ag .nmh::after { content: attr(data-label); position: absolute; inset: 0; color: transparent; -webkit-background-clip: text; background-clip: text;
-  background-image: linear-gradient(var(--ga, 95deg), var(--nk) 0%, var(--nk) 36%, #fefbf9 50%, var(--nk) 64%, var(--nk) 100%); background-size: 300% 300%; background-position: 92% 92%;
-  animation: nm-sheen 6s cubic-bezier(.45, 0, .3, 1) infinite; animation-delay: var(--d, 0s); } /* light through the word, as on Ask North */
-.bo-ag:hover .nmh::after { animation-duration: 2.4s; }
+.bo-ag .nmh { position: absolute; z-index: 0; font-weight: 500; line-height: .8; letter-spacing: -.045em; white-space: nowrap; pointer-events: none; } /* its fill is the light (above) */
 @keyframes nm-sheen { 0% { background-position: 92% 92%; } 45%, 100% { background-position: 8% 8%; } }
 .bo-ag.is-tall .nmh { left: 4px; bottom: 10px; writing-mode: vertical-rl; transform: rotate(180deg); --ga: 185deg; }
 .bo-ag.is-tall.is-r .nmh { left: auto; right: 4px; }
@@ -719,12 +718,18 @@ pre.spec-out .s { color: var(--teal); }
 .fdoc h6 { margin: 32px 0 8px; font-size: 11px; font-weight: 500; letter-spacing: .02em; color: var(--mute); }
 .fdoc h6:first-of-type { margin-top: 0; }
 /* Crew: each team in its photo, its line-up beside it */
-.cr { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(240px, 1fr); gap: 40px; align-items: start; max-width: 1180px; margin: 0 0 48px; }
-.cr-ph { position: relative; aspect-ratio: 16 / 9; background: var(--bg); border-radius: 8px; overflow: hidden; }
-.cr-l { display: grid; gap: 10px; padding-top: 4px; }
-.cr-r { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 16px; font-size: 13px; line-height: 20px; }
-.cr-r b { font-weight: 500; color: var(--navy); } .cr-r span { color: var(--ink); text-wrap: pretty; }
-@media (max-width: 900px) { .cr { grid-template-columns: minmax(0, 1fr); gap: 20px; } }
+/* Crew: each team's photo the page's full width, its line-up under it; point at someone, in the photo or by name, and they rise
+   while the rest of the photo steps back */
+.cr { margin: 0 0 56px; }
+.cr-ph { position: relative; width: 100%; aspect-ratio: 2 / 1; background: var(--bg); border-radius: 8px; overflow: hidden; }
+.cr-ph img { transition: opacity .35s var(--soft), transform .55s cubic-bezier(.22,1,.36,1); }
+.cr.has-hot .cr-ph img.is-in:not(.is-hot) { opacity: .28; }
+.cr-ph img.is-hot { transform: translateY(-12px); }
+.cr-l { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 2px 12px; margin: 14px -10px 0; opacity: 0; transition: opacity .3s var(--soft); } .cr-l.is-in { opacity: 1; }
+.cr-r { position: relative; overflow: hidden; padding: 8px 10px; border-radius: 6px; transition: background-color .25s var(--soft); }
+.cr-r > b, .cr-r > span { position: relative; display: block; } /* above the hover that grows from the pointer */
+.cr-r b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); } .cr-r span { font-size: 12.5px; line-height: 18px; color: var(--ink); text-wrap: pretty; }
+.cr-r.is-hot { background: rgba(9,53,85,.05); }
 .tk { display: grid; grid-template-columns: 56px minmax(120px, 180px) minmax(90px, 140px) minmax(0, 1fr); align-items: center; gap: 16px; min-height: 52px; padding: 10px 0; border-top: 1px solid var(--line); } /* full width, edge to edge */
 .tk:last-child { border-bottom: 1px solid var(--line); }
 .tk b { font-size: 13px; font-weight: 500; color: var(--navy); }
@@ -1092,27 +1097,32 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
   const rail = $("rail"), KIT = window.DS || { comps: [] }, ri = (id, name) => (h("button", "ri", rail, `<b>${esc(name)}</b>`).dataset.id = id);
   const human = (n) => n.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/ ([A-Z])(?=[a-z])/g, (m, c) => " " + c.toLowerCase()); // ActionRow -> Action row
-  // the crew: agents-team.jsx TEAMS (each lead, their department, and the agents under them, in order), with the colour each team
+  // the crew: agents-team.jsx TEAMS (each lead, their department, and the agents under them, in order, each with the animal they
+  // are in the team photo; "duck:fia" stands in Fia's photo, "seo" has no figure yet), with the colour each team
   // stands on (the Overview's team boxes). The Crew page and the Overview both read it
   const CREW = [
-    { k: "riley", n: "Riley", role: "Sales", bg: "#e1e8de", ink: "#1d4a3a", subs: [["Outbound sales agent", "Prospects and books meetings"], ["Inbound sales agent", "Qualifies inbound leads"], ["Account research agent", "Signals on target accounts"], ["Deal support agent", "Call prep, CRM, quotes, pricing"], ["Expansion agent", "Upsell and cross-sell"]] },
-    { k: "calvin", n: "Calvin", role: "Customer Value", bg: "#f4e0d4", ink: "#6e3420", subs: [["Onboarding agent", "Setup and go-live"], ["Solutions agent", "Guides customers on Fello"], ["Value report agent", "Measures value delivered"], ["Customer support agent", "Takes the cases Fia hands over"], ["Renewal and health agent", "Health, churn risk, renewals"]] },
-    { k: "marco", n: "Marco", role: "Marketing", bg: "#f5dde2", ink: "#6e2443", subs: [["Ads agent", "Paid campaigns"], ["Email agent", "Nurture and campaigns"], ["Website agent", "Site pages and updates"], ["Social agent", "Instagram, YouTube, Facebook, LinkedIn"], ["Events and webinars agent", "Promotes and runs events"], ["SEO and AI search agent", "Rankings in search and AI"], ["Partner agent", "Partnerships and affiliates"], ["Advocacy agent", "Reviews, references and proof"]] },
-    { k: "penny", n: "Penny", role: "Finance", bg: "#dce8de", ink: "#1f5040", subs: [["Close agent", "Month-end close and reconciliations"], ["Reporting agent", "Board, bank and investor reporting"], ["Planning agent", "Forecast, budget and model"], ["Billing and collections agent", "Invoices, failed payments, AR"], ["Comp and spend agent", "Commissions, payouts and vendor spend"]] },
-    { k: "dean", n: "Dean", role: "Company brain", bg: "#e9dfea", ink: "#4e2a5c", subs: [["Product knowledge agent", "Product facts"], ["Messaging agent", "Messaging rules"], ["Terry", "Real estate expert"], ["MAD", "Mega Agent Database"], ["Enablement agent", "Trains the humans"]] },
-    { k: "orin", n: "Orin", role: "GTM", bg: "#cfd8ea", ink: "#1f3f6e", subs: [["Rex", "Research"], ["Arthur", "Writing"], ["Designer agent", "Design, with Arthur"], ["Vera", "Compliance and consistency"], ["Analytics agent", "Numbers behind the GTM work"]] },
-    { k: "fia", n: "Fia", role: "For customers", bg: "#f6e6c4", ink: "#6b4a12", subs: [["RevOps agent", "Systems and process"], ["Agent ops agent", "Runs the agents"], ["Legal agent", "Contracts and terms"], ["Partner agent", "Partnerships and affiliates"], ["Advocacy agent", "Reviews, references and proof"]] },
+    { k: "riley", n: "Riley", role: "Sales", bg: "#e1e8de", ink: "#1d4a3a", subs: [["Outbound sales agent", "Prospects and books meetings", "fox"], ["Inbound sales agent", "Qualifies inbound leads", "goose"], ["Account research agent", "Signals on target accounts", "owl"], ["Deal support agent", "Call prep, CRM, quotes, pricing", "llama"], ["Expansion agent", "Upsell and cross-sell", "weasel"]] },
+    { k: "calvin", n: "Calvin", role: "Customer Value", bg: "#f4e0d4", ink: "#6e3420", subs: [["Onboarding agent", "Setup and go-live", "monkey"], ["Solutions agent", "Guides customers on Fello", "raccoon"], ["Value report agent", "Measures value delivered", "squirrel"], ["Customer support agent", "Takes the cases Fia hands over", "otter"], ["Renewal and health agent", "Health, churn risk, renewals", "goat"]] },
+    { k: "marco", n: "Marco", role: "Marketing", bg: "#f5dde2", ink: "#6e2443", subs: [["Ads agent", "Paid campaigns", "bunny"], ["Email agent", "Nurture and campaigns", "cat"], ["Website agent", "Site pages and updates", "bear"], ["Social agent", "Instagram, YouTube, Facebook, LinkedIn", "poodle"], ["Events and webinars agent", "Promotes and runs events", "duck"], ["SEO and AI search agent", "Rankings in search and AI", "seo"], ["Partner agent", "Partnerships and affiliates", "duck:fia"], ["Advocacy agent", "Reviews, references and proof", "hippo:fia"]] },
+    { k: "penny", n: "Penny", role: "Finance", bg: "#dce8de", ink: "#1f5040", subs: [["Close agent", "Month-end close and reconciliations", "alligator"], ["Reporting agent", "Board, bank and investor reporting", "chameleon"], ["Planning agent", "Forecast, budget and model", "frog"], ["Billing and collections agent", "Invoices, failed payments, AR", "meerkat"], ["Comp and spend agent", "Commissions, payouts and vendor spend", "lemur"]] },
+    { k: "dean", n: "Dean", role: "Company brain", bg: "#e9dfea", ink: "#4e2a5c", subs: [["Product knowledge agent", "Product facts", "hedgehog"], ["Messaging agent", "Messaging rules", "skunk"], ["Terry", "Real estate expert", "bat"], ["MAD", "Mega Agent Database", "cockatoo"], ["Enablement agent", "Trains the humans", "hyena"]] },
+    { k: "orin", n: "Orin", role: "GTM", bg: "#cfd8ea", ink: "#1f3f6e", subs: [["Rex", "Research", "sloth"], ["Arthur", "Writing", "walrus"], ["Designer agent", "Design, with Arthur", "capybara"], ["Vera", "Compliance and consistency", "quokka"], ["Analytics agent", "Numbers behind the GTM work", "penguin"]] },
+    { k: "fia", n: "Fia", role: "For customers", bg: "#f6e6c4", ink: "#6b4a12", subs: [["RevOps agent", "Systems and process", "kangaroo"], ["Agent ops agent", "Runs the agents", "cow"], ["Legal agent", "Contracts and terms", "lamb"], ["Partner agent", "Partnerships and affiliates", "duck"], ["Advocacy agent", "Reviews, references and proof", "hippo"]] },
   ];
   // a team as it stands in its photo (teams.json, cut from the product's team art): the group fitted to its box, feet on the floor,
   // its department as big as the box takes above the heads; point at someone and they rise
   let TEAMJ = null; const teamJ = async () => TEAMJ || (TEAMJ = await fetch("img/bento/team/teams.json").then((r) => r.json()).catch(() => ({})));
   const teamPhoto = async (c) => { const t = (await teamJ())[c.dataset.team]; if (!t || c._lay) return;
-    const figs = [...t.figs].sort((a, b) => a.y + a.h - (b.y + b.h)), ims = figs.map((f) => { const im = h("img", null, c); im.src = f.src; im.alt = ""; im.onload = () => im.classList.add("is-in"); return im; });
+    const figs = [...t.figs].sort((a, b) => a.y + a.h - (b.y + b.h)), ims = figs.map((f) => { const im = h("img", null, c); im.src = f.src; im.alt = ""; im.dataset.k = f.k; im.onload = () => im.classList.add("is-in"); return im; });
     const X0 = Math.min(...figs.map((f) => f.x)), X1 = Math.max(...figs.map((f) => f.x + f.w)), Y0 = Math.min(...figs.map((f) => f.y)), Y1 = Math.max(...figs.map((f) => f.y + f.h)), GW = X1 - X0, GH = Y1 - Y0, nm = c.querySelector(".nmh");
     const lay = () => { const cw = c.clientWidth, chh = c.clientHeight; if (!cw) return; const sc = Math.min((cw - 36) / GW, (chh * 0.74) / GH), ox = (cw - GW * sc) / 2 - X0 * sc, oy = chh - GH * sc - Y0 * sc + 2;
       figs.forEach((f, i) => Object.assign(ims[i].style, { left: ox + f.x * sc + "px", top: oy + f.y * sc + "px", width: f.w * sc + "px", height: f.h * sc + "px" }));
-      if (nm) { nm.style.fontSize = "100px"; const L = nm.offsetWidth; nm.style.fontSize = Math.floor(Math.min((100 * (cw - 44)) / L, chh * 0.42)) + "px"; } };
-    lay(); c._lay = lay; new ResizeObserver(lay).observe(c); ims.forEach((im) => { im.onpointerenter = () => im.classList.add("is-up"); im.onpointerleave = () => im.classList.remove("is-up"); }); };
+      if (nm) { nm.style.fontSize = "100px"; const L = nm.offsetWidth; nm.style.fontSize = Math.floor(Math.min((100 * (cw - 44)) / L, chh * 0.42, 200)) + "px"; } };
+    const sec = c.closest(".cr"), ln = sec && sec.querySelector(".cr-l"); if (ln) { const X = Object.fromEntries(t.figs.map((f) => [f.k, f.x + f.w / 2])); [...ln.children].map((r, i) => [X[r.dataset.k] ?? 1e6 + i, r]).sort((a, b) => a[0] - b[0]).forEach(([, r]) => ln.append(r)); ln.classList.add("is-in"); } /* the line-up reads left to right the way they stand */
+    lay(); c._lay = lay; new ResizeObserver(lay).observe(c); ims.forEach((im) => { im.onpointerenter = () => crewHot(sec, im.dataset.k); im.onpointerleave = () => crewHot(sec, null); }); };
+  // one person lit in a team: their figure rises and the rest of the photo steps back, and their name in the line-up lights with it
+  const crewHot = (sec, k) => { if (!sec) return; sec.classList.toggle("has-hot", !!k); sec.querySelectorAll(".cr-ph img").forEach((im) => im.classList.toggle("is-hot", !!k && im.dataset.k === k));
+    sec.querySelectorAll(".cr-r").forEach((r) => r.classList.toggle("is-hot", !!k && r.dataset.k === k)); };
   const KDOC = [["readme", "Read me"], ["colour", "Color"], ["type", "Type"], ["space", "Spacing and radius"], ["motion", "Motion"], ["crew", "Crew"], ["new", "Make a component"]]; /* what to show is the Rules */
   const KITID = new Set([...KDOC.map(([id]) => "f-" + id), ...KIT.comps.map((c) => "c-" + c.id)]);
   const SECS = {}, SEC_OF = {}; /* sections of components: s-<name> -> its components; and which section each component is in */
@@ -3046,14 +3056,14 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         + `<h6>Shadow</h6><div class="shs">${(T.shadow?.tokens || []).map((x) => `<button class="sh" data-k="${esc(x.name)}"><div class="sh-v">${SHV[x.name] ? SHV[x.name](x.value) : `<i style="width:64px;height:40px;border-radius:8px;box-shadow:${esc(x.value)}"></i>`}</div><b>${esc(x.name)}</b><span>${esc(x.usage || "")}</span><code>${esc(shDesc(x.value))}</code></button>`).join("")}</div>`; }
     if (f === "crew") { sub = "The agents who do the work: seven leads, each with a team under them, as they stand in the product's team photos. Every name and job here is the product's own (agents-team.jsx).";
       body = CREW.map((t) => `<section class="cr" data-team="${t.k}"><div class="btm cr-ph" data-team="${t.k}" style="--bg:${t.bg};--nk:${t.ink}"><span class="nmh" data-label="${esc(t.role)}">${esc(t.role)}</span></div>`
-        + `<div class="cr-l"><div class="cr-r"><b>${esc(t.n)}</b><span>Lead, with ${t.subs.length} agents</span></div>${t.subs.map(([n, d]) => `<div class="cr-r"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("")}</div></section>`).join(""); }
+        + `<div class="cr-l"><div class="cr-r" data-k="lead"><b>${esc(t.n)}</b><span>Lead, with ${t.subs.length} agents</span></div>${t.subs.map(([n, d, k]) => `<div class="cr-r" data-k="${k.includes(":") ? "" : k}"><b>${esc(n)}</b><span>${esc(d)}</span></div>`).join("")}</div></section>`).join(""); }
     if (f === "motion") { const M = KIT.motion || {}, gs = {}; (M.tokens || []).forEach((t) => (gs[t.key.split(".")[0]] = gs[t.key.split(".")[0]] || []).push(t));
       sub = "Each move at real speed: its curve on one scale (a column is 100 ms), and the part making it. Point at one to play it again. Every timing North uses is listed under them.";
       body = `<div class="mo-all"></div><h6 class="mo-tk">Every timing, ${(M.tokens || []).length} of them, from motion-spec.js</h6>` + Object.entries(gs).map(([g, ts]) => `<h6>${esc(g)}</h6>` + ts.map((t) => row("", t.label || t.key, TIM(t), t.key, "mt")).join("")).join(""); }
     fdoc.innerHTML = PH(title, sub) + body;
     { const grid = fdoc.querySelector(".cgr"); if (grid) heatOpen(grid, [...grid.querySelectorAll(".cb")]); }
     if (f === "space") wireSpace(T);
-    if (f === "crew") fdoc.querySelectorAll(".cr-ph").forEach(teamPhoto);
+    if (f === "crew") { fdoc.querySelectorAll(".cr-ph").forEach(teamPhoto); fdoc.querySelectorAll(".cr-r").forEach((r) => { growHover(r); const sec = r.closest(".cr"); r.onpointerenter = () => crewHot(sec, r.dataset.k || null); r.onpointerleave = () => crewHot(sec, null); }); }
     // arriving from a box that opened this page at one thing: that thing, in view and lit (a step picked, a move playing)
     if (FOCUS && FOCUS.f === f) { const F0 = FOCUS; FOCUS = null; requestAnimationFrame(() => { const el = F0.k ? fdoc.querySelector(`[data-k="${CSS.escape(F0.k)}"]`) : F0.d ? fdoc.querySelector(`.mo-c[data-d="${CSS.escape(F0.d)}"]`) : F0.t ? fdoc.querySelector(`[data-team="${CSS.escape(F0.t)}"]`) : null; if (!el) return;
       const pad = parseFloat(getComputedStyle(fdoc).paddingTop) || 0, y = el.getBoundingClientRect().top - fdoc.getBoundingClientRect().top + fdoc.scrollTop; fdoc.scrollTop = F0.d || F0.t ? y - pad : y - fdoc.clientHeight / 2 + el.offsetHeight / 2; /* under the way back, never behind it */ if (F0.k) el.click(); if (F0.d) setTimeout(() => el._play && el._play(), 80); }); } else FOCUS = null;
