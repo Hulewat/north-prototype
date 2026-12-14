@@ -223,3 +223,16 @@ this: check anything that plays with a real-time recording (Playwright `recordVi
 K plus a question must open North's chat beside the page with the answer, the thing's real code (from `kit/code.js`, cut at the lines
 its README links) and its data as JSON. Check: does Enter ever navigate instead of answering? Is the code under the first answer the
 code that draws what was pointed at? Does Download give JSON for data, never a .txt of code?
+
+### The product's timings are the product's (Seth, Dec 14)
+"The graph opening and other animations are slightly slower than they should be, it's not as snappy." On Dec 10 open.draw went
+from 0.47s to 1.3s so the product's chart draws matched the Components viewer: every chart that draws as something opens (metric
+tiles, Company Health, department lanes) slowed by almost three times. A showcase slows its own playback (Slow it down, the
+films' speed); it never changes a timing in source/src/motion-spec.js. Check: does open.contentDelay + open.draw still end by
+open.expand (0.08 + 0.47 = 0.55)? Did any motion-spec value change in this diff, and did Seth ask for it?
+
+### A film shows the move, and each layer holds only its own part (Seth, Dec 14)
+"The moves category doesn't animate and taking apart is all buggy." The films were recorded on a stepped clock that Motion's browser
+animations ignored (a tile already open in frame 0, a meeting cut in), and a hidden layer lost its CSS rule to a more specific
+"show" (the tile drawn twice when taken apart). After capture-films.js, look at each film's first frames and at every layer alone:
+the first frame is the thing at rest, the move is visible in between, and no layer repeats another's content.
