@@ -295,7 +295,7 @@
           "token": "open.draw",
           "ease": "linear",
           "at": 0.08,
-          "dur": 1.3
+          "dur": 0.47
         },
         {
           "layer": "chart",
@@ -307,8 +307,8 @@
             0.85
           ],
           "ease": "linear",
-          "at": 0.73,
-          "dur": 0.455
+          "at": 0.315,
+          "dur": 0.1645
         },
         {
           "layer": "side",
@@ -584,7 +584,7 @@
           ],
           "ease": "linear",
           "at": 0.08,
-          "dur": 0.39
+          "dur": 0.141
         },
         {
           "layer": "marks",
@@ -600,9 +600,9 @@
           "steps": 6,
           "stagger": "data.stagger",
           "spread": 0.55,
-          "step": 0.0929,
-          "at": 0.145,
-          "dur": 0.845
+          "step": 0.0336,
+          "at": 0.1035,
+          "dur": 0.3055
         },
         {
           "layer": "target",
@@ -615,8 +615,8 @@
             0.85
           ],
           "ease": "linear",
-          "at": 0.73,
-          "dur": 0.455
+          "at": 0.315,
+          "dur": 0.1645
         },
         {
           "layer": "target",
@@ -629,8 +629,8 @@
             1
           ],
           "ease": "linear",
-          "at": 1.12,
-          "dur": 0.26
+          "at": 0.456,
+          "dur": 0.094
         }
       ],
       "invariants": [
@@ -700,7 +700,7 @@
           ],
           "ease": "linear",
           "at": 0.08,
-          "dur": 0.39
+          "dur": 0.141
         },
         {
           "layer": "marks",
@@ -718,8 +718,8 @@
             0.2,
             1
           ],
-          "at": 0.145,
-          "dur": 0.975
+          "at": 0.1035,
+          "dur": 0.3525
         },
         {
           "layer": "target",
@@ -732,8 +732,8 @@
             0.85
           ],
           "ease": "linear",
-          "at": 0.73,
-          "dur": 0.455
+          "at": 0.315,
+          "dur": 0.1645
         },
         {
           "layer": "target",
@@ -746,8 +746,8 @@
             1
           ],
           "ease": "linear",
-          "at": 1.12,
-          "dur": 0.26
+          "at": 0.456,
+          "dur": 0.094
         }
       ],
       "invariants": [
@@ -829,7 +829,7 @@
           ],
           "ease": "linear",
           "at": 0.05,
-          "dur": 0.39
+          "dur": 0.141
         },
         {
           "layer": "target",
@@ -847,8 +847,8 @@
             0.2,
             1
           ],
-          "at": 0.076,
-          "dur": 0.884
+          "at": 0.0594,
+          "dur": 0.3196
         },
         {
           "layer": "marks",
@@ -866,8 +866,8 @@
             0.2,
             1
           ],
-          "at": 0.18,
-          "dur": 0.975
+          "at": 0.097,
+          "dur": 0.3525
         },
         {
           "layer": "target",
@@ -880,8 +880,8 @@
             0.8
           ],
           "ease": "linear",
-          "at": 0.908,
-          "dur": 0.182
+          "at": 0.3602,
+          "dur": 0.0658
         }
       ],
       "invariants": [
@@ -960,9 +960,9 @@
           "steps": 2,
           "stagger": "data.stagger",
           "spread": 0.55,
-          "step": 0.4791,
-          "at": 0.154,
-          "dur": 0.871
+          "step": 0.1732,
+          "at": 0.0876,
+          "dur": 0.3149
         },
         {
           "layer": "target",
@@ -975,8 +975,8 @@
             0.9
           ],
           "ease": "linear",
-          "at": 0.96,
-          "dur": 0.26
+          "at": 0.379,
+          "dur": 0.094
         }
       ],
       "invariants": [
@@ -1059,7 +1059,7 @@
           "prop": "bars rise",
           "token": "open.draw",
           "at": 0.08,
-          "dur": 1.3,
+          "dur": 0.47,
           "ease": [
             0,
             0,
@@ -1591,9 +1591,9 @@
         },
         {
           "key": "open.draw",
-          "label": "Chart draw duration (1.3s, the pace the Components viewer plays; it keeps drawing after the card lands at 0.55)",
+          "label": "Chart draw duration (ends as the card lands: expand 0.55 = delay 0.08 + draw 0.47)",
           "type": "easing",
-          "duration": 1.3,
+          "duration": 0.47,
           "value": null,
           "ease": [
             0,
@@ -1862,6 +1862,7 @@
         "**Trim, never drop what matters.** The phone shows the one line that matters per item and opens to the rest. What you act on, what's at stake and who it's waiting on stay on screen, on both.",
         "**Parity is what you can do, not how much you see.** Anything desktop can do (read a transcript, open a task, tell an agent what to change), the phone can, one tap in.",
         "**Say it once.** Nothing twice in a section, a status every row shares goes in the heading with a count, and no screen repeats another's thing.",
+        "**A label is one style, and only what's needed (hard rule, Seth, Dec 11).** Never a bold word with a lighter qualifier beside it (\"**Rest** · Sales\"): two styles side by side in one label. Don't name a state when there is only one, and don't say where something is used beside it (a deck card isn't only for Sales). If a qualifier matters, it's its own line with a reason.",
         "**One style per section.** Inside a block: 14 and 13px, weights 400 and 500, one heading style (a date beside a heading is the same size). If a section needs a third size or color to explain itself, the content is wrong, not the type.",
         "**In a small space, one difference at a time.** In a card, a row or a tile, the title, its date and its secondary line share a size and differ by one thing, weight or color. Never a stack of sizes, colors and weights in one box (three sizes, two colors and three weights reads as busy); a date beside a title is the title's size.",
         "**Secondary text shows intention, or it goes.** A smaller line earns its place when it says why this matters, what's at stake or what happens next (\"About +$680K by Dec 31 if he moves back\"). One that repeats a name, a count or a status already on screen is cut or folded into the line above.",
@@ -1930,6 +1931,22 @@
       "items": [
         "**Sales:** the deck everyone sells from (version, what changed with the slide, who's on it and what the change means for each seller's own deals, copies still on an older version) with one move, \"Tell the team what changed\", previewed before it goes. Then **Practice**: North plays a real buyer from the pipeline, pushing on what's actually in the way of their deal, and scores the run against three things with what to say instead.",
         "**Marketing:** what's going out, on a ruler of days. **Onboarding:** each new customer's first week, day by day. **Customer Value:** renewals. **RevOps:** the data North runs on. **Product & Eng:** what other teams are waiting on."
+      ]
+    },
+    {
+      "short": "Showing North off",
+      "id": "showing-north-off",
+      "title": "Showing North off",
+      "lead": "\"The overview bento boxes are still lazy … the other looping animations are so quick and full of so much content it's not an actual bento box.\" His references: Apple's holiday gifts bento and the iPhone 16e feature grid.",
+      "items": [
+        "**A box holds one idea, big.** One micro moment (the hover, the caption at the pointer, a huddle, the keys) at 1.5 to 3x, or a macro crop that runs off the edges, on a flat colour from North's own ramp. Never a screen recording shrunk into a box, never a box that needs reading.",
+        "**It plays once, at the product's speed, then rests.** The boxes take turns so one thing moves at a time. A box you point at plays for you.",
+        "**Nothing shakes.** Whoever is talking rises a step and settles. No spring bounces on figures or faces (the crew's hop and the huddle's 1.12 bounce read as shaking).",
+        "**References before building.** A new visual concept starts from two or three references (ask Seth, or bring some from outside the category) and a written style study, then two different directions as stills. Motion comes last.",
+        "**The mark keeps its gradient.** Dress it in one of North's own patterns only in its own blues, tone on tone (the Ring's wedges cut into it, say), never several colours or patterns at once: \"it looks more Christmas than our slick feel. I like the logo with the gradient.\"",
+        "**Charts are eye candy too.** The crew never stands alone as a wall of agents: each team sits beside the number it moves, drawn big from the product's own chart with its real numbers (\"more charts, not just all the agents at the bottom\").",
+        "**Never a screenshot tilted in CSS.** It reads as cheap (\"it's not 3D elements so it looks cheap\"). The title box shows one of the product's own moves instead (the North circle opening into the bar), and the K prompt is its own box, not a caption under another idea.",
+        "**A question goes to North's chat, never to a page.** K, then a question (or Enter on \"What is this?\"), opens North's own chat docked beside the page, so the thing stays in view. North answers from that thing's code and hands it over: Copy code, open it on GitHub, take its data as JSON; ask for a change and the changed code comes back the same way. The component's page is one move away (See it), never where a question lands: \"they want the code, not some random layout.\""
       ]
     }
   ],
