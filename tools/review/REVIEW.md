@@ -243,3 +243,6 @@ all the rest. Run through and make sure everything is unified." Before publishin
 and in every section (each opens a page, none just plays or does nothing), check each page's header sits at the same spot (x and y
 the same as a part's, under Back when there is one), and switch For people / For agents on a section with a box open (the top bar
 drives it; the box has no switch or × of its own). Box names are up without hovering.
+The Overview is the exception: no header, it's the cover. A move taken apart plays at the product's own speed (slowed, a 60fps
+film showed a new frame a quarter as often and stuttered), and its layer films start together at one rate, never nudged per frame.
+Every drawn part is an example inside its move (Open, Draw, Read, Ask, Act, Move around); there is no separate Taken apart.

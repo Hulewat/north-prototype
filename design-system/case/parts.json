@@ -1521,6 +1521,11 @@
           "id": "accounts",
           "name": "The accounts behind a row",
           "part": "film-accounts"
+        },
+        {
+          "id": "page",
+          "name": "The page",
+          "part": "dashboard"
         }
       ],
       "tokens": [
@@ -1536,11 +1541,7 @@
         "what-a-screen-shows:0"
       ],
       "parts": [
-        "metric-tile",
-        "chart-bars",
-        "chart-line",
-        "chart-pace",
-        "chart-segments"
+        "metric-tile"
       ],
       "timings": [
         {
@@ -1620,6 +1621,101 @@
       ]
     },
     {
+      "id": "draw",
+      "name": "Draw",
+      "says": "A chart draws as it lands, in the order you read it: the axis first, then its marks on one curve, one after another: bars rise, a line sweeps, segments fill. Its target draws with them and lands last.",
+      "examples": [
+        {
+          "id": "bars",
+          "name": "Bars",
+          "part": "chart-bars"
+        },
+        {
+          "id": "line",
+          "name": "A line",
+          "part": "chart-line"
+        },
+        {
+          "id": "pace",
+          "name": "Pace",
+          "part": "chart-pace"
+        },
+        {
+          "id": "segments",
+          "name": "By segment",
+          "part": "chart-segments"
+        }
+      ],
+      "tokens": [
+        "open.contentDelay",
+        "open.draw",
+        "data.elementEase",
+        "data.stagger",
+        "open.lens"
+      ],
+      "rules": [
+        "every-chart-is-live-decks-included"
+      ],
+      "parts": [],
+      "timings": [
+        {
+          "key": "open.contentDelay",
+          "label": "Wait before details appear (s)",
+          "type": "number",
+          "duration": null,
+          "value": 0.08,
+          "ease": null,
+          "bounce": null
+        },
+        {
+          "key": "open.draw",
+          "label": "Chart draw duration (ends as the card lands: expand 0.55 = delay 0.08 + draw 0.47)",
+          "type": "easing",
+          "duration": 0.47,
+          "value": null,
+          "ease": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "bounce": null
+        },
+        {
+          "key": "data.elementEase",
+          "label": "Ease of each bar / tick",
+          "type": "easing",
+          "duration": 0.8,
+          "value": null,
+          "ease": [
+            0.16,
+            1,
+            0.3,
+            1
+          ],
+          "bounce": null
+        },
+        {
+          "key": "data.stagger",
+          "label": "Stagger across marks (0 = together)",
+          "type": "number",
+          "duration": null,
+          "value": 0.55,
+          "ease": null,
+          "bounce": null
+        },
+        {
+          "key": "open.lens",
+          "label": "Lens switch (chart swap)",
+          "type": "spring",
+          "duration": 0.45,
+          "value": null,
+          "ease": null,
+          "bounce": 0.04
+        }
+      ]
+    },
+    {
       "id": "read",
       "name": "Read",
       "says": "A chart answers the pointer, and changes how it says a thing without leaving the page: the flag comes to the month you point at, bars fold into a line, a lens swaps in place.",
@@ -1652,8 +1748,6 @@
         "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1"
       ],
       "parts": [
-        "chart-bars",
-        "chart-line",
         "chart-pace",
         "chart-segments"
       ],
@@ -1714,6 +1808,11 @@
           "id": "k",
           "name": "Press K on a tile",
           "part": "film-ask"
+        },
+        {
+          "id": "bubble",
+          "name": "The bubble",
+          "part": "ask-bubble"
         }
       ],
       "tokens": [
@@ -1722,9 +1821,7 @@
       "rules": [
         "every-chart-is-live-decks-included"
       ],
-      "parts": [
-        "ask-bubble"
-      ],
+      "parts": [],
       "timings": [
         {
           "key": "chat.open",
@@ -1783,9 +1880,7 @@
       "rules": [
         "what-a-screen-shows:0"
       ],
-      "parts": [
-        "topics"
-      ],
+      "parts": [],
       "timings": [
         {
           "key": "hover.glide",
@@ -1947,7 +2042,7 @@
         "**Charts are eye candy too.** The crew never stands alone as a wall of agents: each team sits beside the number it moves, drawn big from the product's own chart with its real numbers (\"more charts, not just all the agents at the bottom\").",
         "**Never a screenshot tilted in CSS.** It reads as cheap (\"it's not 3D elements so it looks cheap\"). The title box shows one of the product's own moves instead (the North circle opening into the bar), and the K prompt is its own box, not a caption under another idea.",
         "**A question goes to North's chat, never to a page.** K, then a question (or Enter on \"What is this?\"), opens North's own chat docked beside the page, so the thing stays in view. North answers from that thing's code and hands it over: Copy code, open it on GitHub, take its data as JSON; ask for a change and the changed code comes back the same way. The component's page is one move away (See it), never where a question lands: \"they want the code, not some random layout.\"",
-        "**The system is one system: every page works the same way** (Seth, Dec 14: \"some of the containers aren't clickable and some are so it makes it confusing … the for people and for agents is different than all the rest\"). Every page opens with the same header, its name and a sentence or two, at the page's top left under Back (the Overview, foundations, Rules, a section, an open box, a move, a part). For people / For agents lives in the top bar only and does the same thing everywhere: for people the notes, or nothing and the page takes the room; for agents the file, in the side panel. Every box in a grid opens its page, growing from where it sits, and Back or Esc folds it back. A box shows its name, always. Animations play when you point at them, never on click; a value (a colour, a token) copies on click. Nothing is drawn as a box that doesn't open: an empty square is taken by the box beside it."
+        "**The system is one system: every page works the same way** (Seth, Dec 14: \"some of the containers aren't clickable and some are so it makes it confusing … the for people and for agents is different than all the rest\"). Every page opens with the same header, its name and a sentence or two, at the page's top left under Back (foundations, Rules, a section, an open box, a move), except the Overview: it's the cover, eye candy edge to edge, no title. Each move holds its examples, films and drawn parts alike, and takes every one apart the same way, at the product's own speed (slowed, a 60fps film stutters); there is no separate Taken apart. For people / For agents lives in the top bar only and does the same thing everywhere: for people the notes, or nothing and the page takes the room; for agents the file, in the side panel. Every box in a grid opens its page, growing from where it sits, and Back or Esc folds it back. A box shows its name, always. Animations play when you point at them, never on click; a value (a colour, a token) copies on click. Nothing is drawn as a box that doesn't open: an empty square is taken by the box beside it."
       ]
     }
   ],

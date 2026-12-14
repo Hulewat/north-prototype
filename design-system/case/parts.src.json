@@ -1395,6 +1395,11 @@
           "id": "accounts",
           "name": "The accounts behind a row",
           "part": "film-accounts"
+        },
+        {
+          "id": "page",
+          "name": "The page",
+          "part": "dashboard"
         }
       ],
       "tokens": [
@@ -1410,12 +1415,46 @@
         "what-a-screen-shows:0"
       ],
       "parts": [
-        "metric-tile",
-        "chart-bars",
-        "chart-line",
-        "chart-pace",
-        "chart-segments"
+        "metric-tile"
       ]
+    },
+    {
+      "id": "draw",
+      "name": "Draw",
+      "says": "A chart draws as it lands, in the order you read it: the axis first, then its marks on one curve, one after another: bars rise, a line sweeps, segments fill. Its target draws with them and lands last.",
+      "examples": [
+        {
+          "id": "bars",
+          "name": "Bars",
+          "part": "chart-bars"
+        },
+        {
+          "id": "line",
+          "name": "A line",
+          "part": "chart-line"
+        },
+        {
+          "id": "pace",
+          "name": "Pace",
+          "part": "chart-pace"
+        },
+        {
+          "id": "segments",
+          "name": "By segment",
+          "part": "chart-segments"
+        }
+      ],
+      "tokens": [
+        "open.contentDelay",
+        "open.draw",
+        "data.elementEase",
+        "data.stagger",
+        "open.lens"
+      ],
+      "rules": [
+        "every-chart-is-live-decks-included"
+      ],
+      "parts": []
     },
     {
       "id": "read",
@@ -1450,8 +1489,6 @@
         "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1"
       ],
       "parts": [
-        "chart-bars",
-        "chart-line",
         "chart-pace",
         "chart-segments"
       ]
@@ -1465,6 +1502,11 @@
           "id": "k",
           "name": "Press K on a tile",
           "part": "film-ask"
+        },
+        {
+          "id": "bubble",
+          "name": "The bubble",
+          "part": "ask-bubble"
         }
       ],
       "tokens": [
@@ -1473,9 +1515,7 @@
       "rules": [
         "every-chart-is-live-decks-included"
       ],
-      "parts": [
-        "ask-bubble"
-      ]
+      "parts": []
     },
     {
       "id": "act",
@@ -1517,9 +1557,7 @@
       "rules": [
         "what-a-screen-shows:0"
       ],
-      "parts": [
-        "topics"
-      ]
+      "parts": []
     }
   ]
 }

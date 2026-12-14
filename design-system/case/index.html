@@ -298,8 +298,7 @@ pre.spec-out .s { color: var(--teal); }
 /* Overview: a compact bento, North in the middle and every tile an instrument. One conductor keeps time (the score is in showCover):
    each tile plays its part on its beats, and the moment you point at one it stops following the score and plays for you instead */
 .cover { background: var(--paper); }
-.bnw { padding: 0; border-top: 1px solid var(--line); }
-.cv-hd { padding: var(--top) var(--gx) 28px; } /* the header where every page has it */
+.bnw { padding: 0; }
 .bn { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); height: max(600px, calc(100dvh - 52px)); } /* the tiles meet: only the hairline between them, edge to edge */
 .bn > * { position: relative; grid-column: span var(--c); grid-row: span var(--r); min-width: 0; min-height: 0; background: var(--paper); overflow: hidden; text-align: left; }
 .bn > .bn-go { cursor: pointer; }
@@ -458,7 +457,7 @@ pre.spec-out .s { color: var(--teal); }
 /* Overview: a bento of North's micro moments (after Apple's: one idea a box, big, on flat colour, edge to edge). 12 columns; the first
    screen is two rows; each box plays its one move and rests, taking turns */
 .bo { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); }
-.bo-a { grid-template-rows: repeat(6, minmax(0, 1fr)); height: max(600px, calc(100dvh - 52px - var(--cvh, 0px))); /* the first band fills what's under the header */ /* sizes that differ: a tall strip, a big square, narrow columns, a wide band */
+.bo-a { grid-template-rows: repeat(6, minmax(0, 1fr)); height: max(680px, calc(100dvh - 52px)); /* sizes that differ: a tall strip, a big square, narrow columns, a wide band */
   grid-template-areas: "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri k k wr wr wr wr q q fi" "ri ri ri tk tk an an an an an an fi" "ri ri ri tk tk an an an an an an fi" "ri ri ri tk tk an an an an an an fi"; }
 .bo-b { grid-template-rows: repeat(6, 120px);
   grid-template-areas: "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar as as as as as rg rg rg" "ar ar ar ar cal cal cal cal cal hv hv hv" "ar ar ar ar cal cal cal cal cal hv hv hv" "vx vx vx vx cal cal cal cal cal md md md" "vx vx vx vx cal cal cal cal cal md md md"; }
@@ -876,7 +875,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       Object.assign(v.style, { left: 0, top: 0, width: f.w + "px", height: f.h + "px", objectFit: "fill" }); vsrc(src).then((u) => (v.src = u), () => (v.src = src)); v.addEventListener("error", () => { if (v.src.startsWith("blob:")) v.src = src; }); /* a host that refuses blob: media gets the file itself */ parent.append(v);
       v.addEventListener("loadedmetadata", () => { if (!v.currentTime) v.currentTime = 0.001; }, { once: true }); /* decode a first frame now, even while hidden */ return v; };
     const flat = mk(dir + "all.webm", P[ids[0]]), lay = ids.map((id) => mk(`${dir}${id}.webm`, P[id]));
-    let mode = null; const show = (m) => { if (m === mode) return; mode = m; flat.style.visibility = m === "flat" ? "" : "hidden"; lay.forEach((v) => (v.style.visibility = m === "flat" ? "hidden" : "")); (m === "flat" ? lay : [flat]).forEach((v) => v.pause()); };
+    let mode = null, startAt = null; const show = (m) => { if (m === mode) return; mode = m; flat.style.visibility = m === "flat" ? "" : "hidden"; lay.forEach((v) => (v.style.visibility = m === "flat" ? "hidden" : "")); (m === "flat" ? lay : [flat]).forEach((v) => v.pause()); };
     const seek = (v, x) => { if (Math.abs(v.currentTime - x) > 0.004 && !v.seeking) v.currentTime = x; };
     return () => { // it reads the page's clock (t, k, paused, drag) and, while it plays, keeps it: the film sets the time, so nothing steps
       const want = ex > 0.001 || exTo || rig.classList.contains("has-hot") ? "layers" : "flat", vt = Math.max(0, Math.min(dur, t + lead)), play = !paused && !drag && t + lead > 0 && t + lead < dur;
@@ -885,10 +884,15 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         if (!mode || ws.every((v) => v.readyState >= 2 && !v.seeking && Math.abs(v.currentTime - vt) <= 0.1)) show(want); }
       const vs = mode === "flat" ? [flat] : lay, m = vs[0];
       if (vs.some((v) => v.readyState < 2)) return; /* until every one can show a frame, the last frame holds */
-      if (!play) { vs.forEach((v) => { if (!v.paused) v.pause(); seek(v, vt); }); return; }
-      vs.forEach((v, i) => { if (v.paused) { seek(v, vt); v.playbackRate = k; v.play().catch(() => {}); return; }
-        const d = i ? v.currentTime - m.currentTime : 0; if (Math.abs(d) > 0.25) seek(v, m.currentTime); v.playbackRate = k * (1 - Math.max(-0.5, Math.min(0.5, d * 4))); }); /* the other layers ease back onto the first, never jump */
-      if (!m.paused && !m.seeking) return m.currentTime - lead; };
+      if (!play) { startAt = null; vs.forEach((v) => { if (!v.paused) v.pause(); seek(v, vt); }); return; }
+      // the layers start together, from one frame, at one rate, and stay together on their own: a rate nudged every frame made them
+      // judder. One that drifts more than a few frames stops them all, and they start again together
+      if (vs.some((v) => v.paused)) { if (startAt == null) { startAt = vt; vs.forEach((v) => { v.pause(); v.playbackRate = k; seek(v, startAt); }); }
+        if (vs.every((v) => !v.seeking && v.readyState >= 3)) { vs.forEach((v) => v.play().catch(() => {})); const at = startAt; startAt = null; return at - lead; }
+        return startAt - lead; } /* the clock holds on that frame while they get ready */
+      if (vs.some((v) => v.playbackRate !== k)) vs.forEach((v) => (v.playbackRate = k));
+      if (vs.length > 1 && vs.some((v) => Math.abs(v.currentTime - m.currentTime) > 0.1)) { vs.forEach((v) => v.pause()); return m.currentTime - lead; }
+      if (!m.seeking) return m.currentTime - lead; };
   }
   const STRIP = {}, filmStrip = (u) => { let im = STRIP[u]; if (im) return im; im = STRIP[u] = new Image(); im.src = u; im.decode().then(() => (im.ok = true), () => (im.ok = im.complete && im.naturalWidth > 0)); return im; }; /* a film's strips, decoded once and kept: going back to a film never waits */ // the films: each frame of a move, recorded from the product in layers // each chart's box and the geometry its draw needs, captured with its layers
   const MOVE = Object.fromEntries((DATA.moves || []).map((m) => ["move-" + m.id, m]));
@@ -1101,8 +1105,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const TREE = [{ id: "overview", name: "Overview" },
     { name: "Foundations", kids: [...KDOC.filter(([d]) => d !== "new").map(([d, n]) => ({ id: "f-" + d, name: n })), ...((DATA.rules || []).length ? [{ id: "rules", name: "Rules" }] : []), { id: "f-new", name: "Make a component" }] },
     { name: "Moves", kids: (DATA.moves || []).map((m) => ({ id: "move-" + m.id, name: m.name })) },
-    { name: "Components", kids: groupsOf().map((g) => ({ id: "s-" + g.name.toLowerCase().replace(/[^a-z]+/g, "-"), name: g.name })) },
-    { name: "Taken apart", kids: DATA.parts.filter((p) => p.group !== "Films" && !p.kit).map((p) => ({ id: p.id, name: p.name })) }]; /* the parts that move, layer by layer; films belong to their move */
+    { name: "Components", kids: groupsOf().map((g) => ({ id: "s-" + g.name.toLowerCase().replace(/[^a-z]+/g, "-"), name: g.name })) }]; /* each move holds its examples, films and drawn parts alike, every one taken apart the same way: there is no separate Taken apart (Seth, Dec 14) */
+  // a part that is a move's example opens as that move, at that example
+  const EXOF = {}; (DATA.moves || []).forEach((m) => m.examples.forEach((x, i) => { if (!EXOF[x.part]) EXOF[x.part] = { id: "move-" + m.id, i }; }));
   const NAME = {}; const draw = (n, el, lv) => { if (!n.kids) { NAME[n.id] = n.name; const b = h("button", `ri lv${lv}`, el, `<b>${esc(n.name)}</b>`); b.dataset.id = n.id; return; }
     if (!n.kids.length) return; const g = h("div", "rg", el), hd = h("button", `ri rh lv${lv}`, g, `<b>${esc(n.name)}</b>${CHEV}`), k = h("div", "rk", g), ki = h("div", "rk-in", k);
     hd.setAttribute("aria-expanded", "false"); k.inert = true; n.kids.forEach((c) => draw(c, ki, lv + 1)); };
@@ -1167,7 +1172,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     setEx(was); const W = (v, o, d) => (v - o - d) / c0.s, wB = (x1 - x0) / c0.s, m = 0; // no names beside the layers any more, so nothing to leave room for
     return { x: W(x0, sr.left, c0.x) - m, y: W(y0, sr.top, c0.y), w: wB + m, h: (y1 - y0) / c0.s };
   }
-  function toggleApart(on) { if (!scene) return; camTo = null; k = on ? 0.25 : 1; t = 0; /* apart, it plays at quarter speed, from the start, now */ exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: on ? fit(apartRect(), 40, 1.4) : restCam() }; stage.classList.toggle("can-zoom", on); $("angleB").hidden = true; if (!on) { dial.hidden = true; $("angleB").classList.remove("is-on"); } $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
+  function toggleApart(on) { if (!scene) return; camTo = null; k = 1; t = 0; /* apart, it plays from the start at the product's own speed: slowed, a 60fps film showed a new frame a quarter as often and stuttered (Seth, Dec 14) */ exTo = { from: ex, to: on ? 1 : 0, t0: now(), dur: 1.25, c0: { ...cam }, c1: on ? fit(apartRect(), 40, 1.4) : restCam() }; stage.classList.toggle("can-zoom", on); $("angleB").hidden = true; if (!on) { dial.hidden = true; $("angleB").classList.remove("is-on"); } $("apart").textContent = on ? "Put it back together" : "Take it apart"; }
 
   // ---------- hover anything that names a layer and that layer lights up everywhere: its plane, its name, its rows
   const setHot = (l) => { hot = l; if (!scene) return; scene.rig.classList.toggle("has-hot", !!l); document.querySelectorAll("[data-l]").forEach((e) => e.classList.toggle("is-hot", !!l && e.dataset.l === l)); };
@@ -1303,6 +1308,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   let SEC_OPEN = null;
   function go(id) {
     if (id && id.startsWith("c-") && SEC_OF[id]) { SEC_OPEN = id; /* for people or for agents, a component opens in its section: the box holds both */ if (SECS[SEC_OF[id]] && cur === SEC_OF[id]) { HOW = null; sxOpen(id); return; } id = SEC_OF[id]; } /* a component opens in its section */
+    if (EXOF[id]) { MV_AT = EXOF[id].i; id = EXOF[id].id; try { history.replaceState(null, "", "#" + id); } catch {} if (id === cur && MV) { HOW = null; moveShow(MV_AT); MV_AT = 0; return; } } /* a move's example opens inside its move */
     if (!PART[id] && !RULE[id] && !MOVE[id] && !KITID.has(id) && !SECS[id] && id !== "overview") id = "overview";
     if (id === cur) { HOW = null; return; }
     stage.append($("back")); /* out of the page before the page is redrawn */
@@ -1349,13 +1355,14 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   function stopMove() { if (!MV) return; MV = null; $("exs") && $("exs").remove(); $("cap").style.left = ""; $("cap").style.width = ""; }
   function moveShow(i) { const M = MOVE[cur]; if (!M || !MV) return; MV.i = i; const x = M.examples[i]; unmount(); setEx(0); exTo = null; k = 1; stage.classList.remove("can-zoom"); $("apart").textContent = "Take it apart";
     scene = mountPart(x.part); t = -PRE; MV.mark(i); setCam(moveCam()); drawSide(); }
+  let MV_AT = 0; /* the example a move opens at (from a link to that example) */
   function moveView(id) { const M = MOVE[id]; MV = { i: 0 };
     M.examples.forEach((x) => { const pp = PART[x.part], fm = pp && pp.film && FILMS[pp.film]; if (!fm) return; if (fm.video && VIDOK) { vsrc(`img/films/${pp.film}/all.webm`).catch(() => {}); ["all", ...pp.layers.map((l) => l.id)].forEach((id) => filmStrip(`img/films/${pp.film}/${id}-p.webp`)); } else pp.layers.forEach((l) => filmStrip(`img/films/${pp.film}/${l.id}-s0.webp`)); }); /* every example's first picture decoded now, so switching never shows an empty stage */ spots.textContent = ""; ctl.hidden = false; ifr.style.opacity = 0;
     const c = $("cap"); c.style.left = ""; c.style.width = "620px"; /* on the stage's gutter, the same edge as the examples and the film */
     const exs = h("div", "rl-sw exs", stage); exs.id = "exs"; exs.innerHTML = `<i class="pill"></i>` + M.examples.map((x, i) => `<button data-i="${i}">${esc(x.name)}</button>`).join("");
     const pill = exs.querySelector(".pill"); MV.mark = (i, inst) => { exs.querySelectorAll("button").forEach((b) => b.classList.toggle("is-on", +b.dataset.i === i)); const b = exs.querySelector(`[data-i="${i}"]`); if (!b.offsetWidth) return; if (inst) pill.style.transition = "none"; pill.style.width = b.offsetWidth + "px"; pill.style.transform = `translateX(${b.offsetLeft}px)`; if (inst) { pill.offsetWidth; pill.style.transition = ""; } };
     exs.querySelectorAll("button").forEach((b) => (b.onclick = () => moveShow(+b.dataset.i))); exs.hidden = M.examples.length < 2; /* one example needs no choice */
-    moveShow(0); const place = () => { if (!MV || cur !== id) return; placeExs(); MV.mark(MV.i, true); setCam(moveCam()); };
+    const at = Math.min(MV_AT, M.examples.length - 1); MV_AT = 0; moveShow(at); const place = () => { if (!MV || cur !== id) return; placeExs(); MV.mark(MV.i, true); setCam(moveCam()); };
     requestAnimationFrame(place); document.fonts && document.fonts.ready.then(place); } /* again once the fonts are in: the caption can change height */
   addEventListener("hashchange", () => go(location.hash.slice(1)));
 
@@ -1435,7 +1442,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const CHN = [["Events & Conferences", 52], ["Paid Social", 35], ["Paid Search (Branded)", 26], ["Organic Search", 12]]; /* teams.jsx CH: October, Medium+ inbound, the top four of 154 demos */
     const CHAN = `<div class="cm-t" data-t="By channel · 154 demos in October">By channel · 154 demos in October</div><div class="cm-rows">${CHN.map(([l, n], r) => { const k = Math.max(1, Math.round((n / 52) * 14)), col = r === 0 ? "#6d4fc2" : r < 3 ? "#8a73d6" : "#b9abeb";
       return `<div class="cm-r" style="--r:${r}" data-t="${esc(l)} · ${n} demos"><span class="cm-m">${Array.from({ length: 14 }, (_, i) => `<i${i < k ? ` class="on" style="--i:${i};background:${col}"` : ` style="--i:${i}"`}></i>`).join("")}</span></div>`; }).join("")}</div>`; /* teams.jsx chCols: the top row purple, the next two lighter, the rest lighter still. No names or counts beside the rows: point at one and the heading reads it */
-    cover.innerHTML = `<div class="cv-hd">${PH("Overview", "North's design system, made from the running product: the foundations, the moves and every component. Each box opens its page; point at anything and press K to ask about it.")}</div><div class="bnw"><div class="bo bo-a">`
+    cover.innerHTML = `<div class="bnw"><div class="bo bo-a">` /* the Overview is the one page with no header: it's the cover, eye candy edge to edge (Seth, Dec 14) */
       + AG("is-tall", "ri", "Riley", "riley-lead", "Sales: five agents under her", "#dfe7dc", "#1d4a3a", 0)
       + box("bo-keys", "k", lb("K") + `<div class="kf"></div>` + nk("press K to ask about any of it"), "move-ask")
       + box("bo-wrap", "wr", lb("The mark") + `<div class="nm">${WRAP}</div>` + nk("the Ring's 94 wedges, drawn into the mark"), "c-Ring")
@@ -1462,7 +1469,6 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
           chb("ch-ttv", "cttv", "Days to 10 handoffs: 20.9 against a 15-day target"), chb("ch-mk", "cmk", "Demos by channel, October", CHAN), team("marco", 2), team("fia", 3), chb("ch-rl", "crl", "Held demo win rate: 19.9% against a 23.5% target"),
           chb("ch-arr", "carr", "Ending ARR by month against the $40.03M plan"), team("penny", 4), team("orin", 5), chb("ch-lg", "clg", "New logos signed in October: 55 against pace"), team("dean", 6)].join("") + `</div>`
       + `</div>`;
-    const cvh = () => cover.style.setProperty("--cvh", (cover.querySelector(".cv-hd") || {}).offsetHeight + 1 + "px"); cvh(); /* the first band fills the screen under the header */
     const Q = (x) => cover.querySelector(x), held = new Set(), parts = [], part = (el, on, always) => parts.push({ el, on, always });
     cover.querySelectorAll("[data-go]").forEach((e) => e.dataset.go && e.addEventListener("click", (ev) => { ev.stopPropagation(); const g = e.dataset.go, t = e.dataset.t; FOCUS = !t ? null : g === "f-crew" ? { f: "crew", t } : g === "f-motion" ? { f: "motion", d: t } : null; nav(g); }));
     cover.querySelectorAll(".bo > *").forEach((e) => { e.addEventListener("pointerenter", () => held.add(e)); e.addEventListener("pointerleave", () => held.delete(e)); });
@@ -1772,7 +1778,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         return s; },
         { dur: 2400, pick: (c, x, y) => { const { base, top, X, Y } = geo(c), d = Math.max(1, Math.min(31, Math.round(1 + ((x - X(1)) / (X(31) - X(1))) * 30))), v = d <= 27 ? at2(d) : 55 + ((proj - 55) * (d - 27)) / 4; return y > top - 20 && y < base + 4 ? { d, v, y: Y(v) } : null; } }); }
 
-    cover._fit = () => { cvh(); cover.querySelectorAll(".bk").forEach((c) => c.querySelector("iframe.is-in") && fitKit(c)); cover.querySelectorAll(".btm").forEach((c) => c._lay && c._lay()); };
+    cover._fit = () => { cover.querySelectorAll(".bk").forEach((c) => c.querySelector("iframe.is-in") && fitKit(c)); cover.querySelectorAll(".btm").forEach((c) => c._lay && c._lay()); };
     // ---- chat and cards: each one the product's own component, laid out at its size and fitted to its box (never past real size)
     const fitKit = (c) => { const fr = c.querySelector("iframe"), d = fr.contentDocument; if (!d || !d.body) return; const blk = d.querySelector(".ds-blk") || d.body, BW = blk.getBoundingClientRect().width || 1200;
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; blk.querySelectorAll("*").forEach((e) => { const R = e.getBoundingClientRect(); if (R.width < 2 || R.height < 2 || R.width > BW * 0.92) return; x0 = Math.min(x0, R.left); y0 = Math.min(y0, R.top); x1 = Math.max(x1, R.right); y1 = Math.max(y1, R.bottom); });
@@ -1825,7 +1831,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       (DATA.moves || []).forEach((m) => add("move-" + m.id, m.name, "Moves", (m.says || "") + " " + (m.examples || []).map((x) => x.name).join(" ")));
       Object.entries(SECS).forEach(([id, g]) => { add(id, g.name, "Components", g.kids.map((k) => k.name).join(" "));
         g.kids.forEach((k) => { const c = KIT.comps.find((x) => "c-" + x.id === k.id || (DATA.parts.find((pp) => pp.id === k.id) || {}).kit === x.id); add(k.id, k.name, g.name, c ? `${c.id} ${human(c.id)} ${c.sub || ""} ${(c.readme || "").slice(0, 900)}` : ""); }); });
-      DATA.parts.filter((p) => p.group !== "Films" && !p.kit).forEach((p) => add(p.id, p.name, "Taken apart", `${p.rule || ""} ${p.used || ""}`));
+      DATA.parts.filter((p) => p.group !== "Films" && !p.kit).forEach((p) => add(p.id, p.name, "Moves", `${p.rule || ""} ${p.used || ""}`));
       ct.forEach((x) => add("f-colour", x.name, "Color", `${x.usage || ""} ${x.value.light}`));
       mt.forEach((x) => add("f-motion", x.label, "Motion", `${x.key} ${x.targets || ""}`));
       return L; };
