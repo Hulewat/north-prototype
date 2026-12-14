@@ -4,6 +4,7 @@
 // deck in front of you; Turn off is always there.
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Field } from "./forms.jsx";
 import { motion, AnimatePresence } from "motion/react";
 import { SlideThumb, addPin, showFile } from "./files.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
@@ -292,8 +293,10 @@ export function RoutineCard({ id, post }) {
       <div className="rt-f"><span className="rt-fl">Comments</span>{seg2("who", dr.mine, [[false, "Go to the author, from you"], [true, "Come to me first"]], (v) => setDr({ ...dr, mine: v }))}</div>
       <div className="rt-f is-top"><span className="rt-fl">Checks for</span>
         <ul className="rt-notes">{dr.notes.map((x, i) => <li key={x.t + i}><span>{x.t}</span><button type="button" className="ibtn fx-i" aria-label={`Remove ${x.t}`} onClick={() => setDr({ ...dr, notes: dr.notes.filter((_, j) => j !== i) })}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"><path d="M3 3l6 6M9 3 3 9" /></svg></button></li>)}
-          <li className="rt-add"><input ref={inp} value={dr.add} placeholder="Add something to check for" aria-label="Add something to check for" onChange={(e) => setDr({ ...dr, add: e.target.value })}
-            onKeyDown={(e) => { if (e.key === "Enter" && dr.add.trim()) { e.preventDefault(); setDr({ ...dr, notes: [...dr.notes, { t: cap(dr.add.trim().replace(/[.!]$/, "")), from: "Added just now", fresh: true }], add: "" }); } }} /></li></ul></div>
+          <li className="rt-add"><Field inputRef={inp} label="Add something to check for" value={dr.add} error={dr.err || ""} onChange={(e) => setDr({ ...dr, add: e.target.value, err: "" })}
+            onKeyDown={(e) => { if (e.key !== "Enter" || !dr.add.trim()) return; e.preventDefault(); const t = cap(dr.add.trim().replace(/[.!]$/, ""));
+              if (dr.notes.some((x) => x.t.toLowerCase() === t.toLowerCase())) return setDr({ ...dr, err: "That’s already on the list." });
+              setDr({ ...dr, notes: [...dr.notes, { t, from: "Added just now", fresh: true }], add: "", err: "" }); }} /></li></ul></div>
     </div>);
   return (
     <motion.div className="rt" layout transition={{ duration: 0.45, ease: SX }}>
@@ -402,8 +405,9 @@ export function RoutineSet({ id, full, cur, onRun }) {
         <div><dt>Starts</dt><dd>{ed ? pick("when", ed.when, r.whens) : r.when}</dd></div>
         <div><dt>You see</dt><dd>{ed ? pick("sees", ed.sees, r.seeOpts) : r.sees}</dd></div>
         <div><dt>Looks at</dt><dd>{ed ? <ul className="rt-notes rx-notes">{ed.checks.map(([c], i) => <li key={c + i}><span>{c}</span><button type="button" className="ibtn fx-i" aria-label={`Remove ${c}`} onClick={() => setEd((d) => ({ ...d, checks: d.checks.filter((_, j) => j !== i) }))}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"><path d="M3 3l6 6M9 3 3 9" /></svg></button></li>)}
-            <li className="rt-add"><input value={ed.add} placeholder="Add something to look at" aria-label="Add something to look at" onChange={(e) => setEd((d) => ({ ...d, add: e.target.value }))}
-              onKeyDown={(e) => { if (e.key === "Enter" && ed.add.trim()) { e.preventDefault(); setEd((d) => ({ ...d, checks: [...d.checks, [cap(d.add.trim()), r.agent]], add: "" })); } }} /></li></ul>
+            <li className="rt-add"><Field label="Add something to look at" value={ed.add} error={ed.err || ""} onChange={(e) => { const v = e.target.value; setEd((d) => ({ ...d, add: v, err: "" })); }}
+              onKeyDown={(e) => { if (e.key !== "Enter" || !ed.add.trim()) return; e.preventDefault(); setEd((d) => { const t = cap(d.add.trim());
+                return d.checks.some(([c]) => c.toLowerCase() === t.toLowerCase()) ? { ...d, err: "That’s already on the list." } : { ...d, checks: [...d.checks, [t, r.agent]], add: "", err: "" }; }); }} /></li></ul>
           : !r.checks.length ? <span className="rx-none">Nothing yet. Change it to add what it should look at.</span> : <ul className="rx-crew">{r.checks.map(([c, a]) => <li key={c}><AgentMark id={a} size={18} /><span>{c}</span></li>)}</ul>}</dd></div>
       </dl>
       <div className="rt-acts rx-acts">{ed ? <><button type="button" className="rt-b is-pri" onClick={save}>Save</button><button type="button" className="rt-b is-q" onClick={() => setEd(null)}>Cancel</button></>

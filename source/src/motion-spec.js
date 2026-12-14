@@ -76,6 +76,9 @@ const SPEC = {
     nlStagger: ["North mark: spoke stagger (ms)", [40, 0, 120, 5], ".side nav"],
     nlDur: ["North mark: spoke push (ms)", [520, 150, 1200, 10], ".side nav"],
   }],
+  field: ["Form fields", {
+    label: ["Field name steps up as you click in", { type: "easing", duration: 0.2, ease: [0.32, 0.72, 0, 1] }],
+  }, ".ff"],
   select: ["Board selection", {
     glide: ["List highlight slide", { type: "spring", visualDuration: 0.45, bounce: 0.14 }, ".list-surface"],
     list: ["List rows reorder", { type: "spring", visualDuration: 0.4, bounce: 0 }, ".list-surface"],
