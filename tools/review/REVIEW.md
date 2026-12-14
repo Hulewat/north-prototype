@@ -254,3 +254,8 @@ Not designed yet (choose.json); "Use it for" says when to reach for it, never a 
 round the light (the letters look outlined) and white light washes them out. The light is the word's own fill, one layer, and it
 is the ink lit (color-mix toward paper), never white. Check it frozen mid-pass. On Crew each team photo runs the page's full width
 and its line-up reads left to right the way they stand; pointing at a name or a figure lights both.
+Then (same day): "the e is cut off … have the hover just turn down the opacity on all of them, don't have them move up, and have it
+appear over the person like in the product … the shimmer is really fast." A fill clipped to the text stops at the element's box, and
+a big name's last letter leans out of it (negative tracking): give the fill room on every side (--nmp) and check the last letter. In
+a team photo nobody moves on hover: everyone else drops to 30% and the product's card (agents-team.jsx, .agt-card) comes up over
+the person, hit-tested on the figure's own pixels. The light through a name passes in about five seconds and doesn't speed up on hover.
