@@ -61,7 +61,7 @@ const PROJECTS = [
     St("Stress-test the $1.98M at risk", "riley", ["Reading at-risk ARR in Account health", "Taking a tenth of it off", "Comparing to the plan"], { past: "Riley stress-tested the $1.98M at risk" }),
     St("Send it to you to review", "riley", ["Sending it to you"], { past: "Riley sent it to you to review" }),
   ] },
-  { id: "stall", t: "Find where new accounts stall", owner: "calvin", due: "Due Nov 10", cur: 0, steps: [
+  { id: "stall", t: "Find where new accounts stall", owner: "calvin", due: "Due Oct 27", cur: 0, steps: [
     St("Pull time to first contract", "calvin", ["Reading onboarding in Product usage", "Reading new accounts in Account health", "Lining up time to first contract"], { past: "Calvin pulled time to first contract: 30.0 days" }),
     St("Find where accounts stall", "calvin", ["Grouping accounts by onboarding step", "Comparing stall rates by step", "Checking the first-integration step"], { past: "Calvin found where accounts stall" }),
     St("Draft fixes with Dustin", "calvin", ["Drafting fix 1", "Drafting fix 2", "Drafting fix 3"], { past: "Calvin drafted three fixes with Dustin" }),

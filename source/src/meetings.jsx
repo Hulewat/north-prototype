@@ -20,10 +20,10 @@ const isAgent = (k) => !!AGENTS[k];
 // each meeting: when it meets, when it's next, the agenda drafted for next time, and its weeks, latest first.
 // a task's q is the line in the transcript it came from: what was said, who said it, how far into the meeting
 const MEETINGS = [
-  { k: "sync", t: "Monday sync", type: "Leadership", dow: 1, at: 540, dur: 45, days: "Mondays", next: "Mon, Nov 16", doc: { job: "j9", file: "syncdoc", who: "orin" },
+  { k: "sync", t: "Monday sync", type: "Leadership", dow: 1, at: 540, dur: 45, days: "Mondays", next: "Mon, Nov 2", doc: { job: "j9", file: "syncdoc", who: "orin" },
     agenda: [["The path to $40.03M", "riley", "All three levers land at $40.08M, with no margin"], ["Q4 hiring", "heather", "Six hires asked for"], ["Onboarding plan", "jordan", "Jordan’s 5 days or Caleb’s 10"]],
     weeks: [
-      { id: "sync-9", d: "Monday, Nov 9", rel: "Yesterday", mins: 45, who: ["seth", "paul", "heather", "jordan", "caleb"], latest: true,
+      { id: "sync-9", d: "Monday, Oct 26", rel: "Yesterday", mins: 45, who: ["seth", "paul", "heather", "jordan", "caleb"], latest: true,
         tx: "tx-sync-9", src: [7, 13, 24], // its transcript, and the minute each decision was made
         recap: "We held the $40.03M plan, but there’s no margin: Riley’s three levers land just $50K over. Most of the hour went on Outbound, at 23% of pace since Sam moved to inbound. Caleb wants him back; inbound still needs him. Heather’s hiring plan is the one thing waiting on you.",
         decided: ["Hold the $40.03M plan through December", "Heather’s hiring plan goes to Paul by Friday", "Onboarding settles on one plan before Caleb’s next cohort"],
@@ -37,22 +37,22 @@ const MEETINGS = [
           { k: "s9-fcst", t: "Forecast the year with all three levers", who: "riley", due: "Mon", q: ["Riley, run the year with all three levers before next Monday.", "You", 6] },
           { k: "s9-doc", t: "Write next week’s sync doc", who: "orin", due: "Mon", q: ["Lead next week’s doc with the gap, and say if there’s no margin.", "You", 41] },
           { k: "s9-risk", t: "Pull the at-risk list for Customer Value", who: "riley", due: "Tue", done: true, q: ["Riley, can we get the at-risk list in the channel today?", "Paul", 18] }] },
-      { id: "sync-2", d: "Monday, Nov 2", rel: "Nov 2", mins: 25, who: ["seth", "paul", "heather", "jordan", "caleb"],
+      { id: "sync-2", d: "Monday, Oct 19", rel: "Oct 19", mins: 25, who: ["seth", "paul", "heather", "jordan", "caleb"],
         recap: "A short one. Outbound had started to slip after Sam’s move, so Riley will send a read on it every Monday. Heather’s Q4 hiring plan comes to you by Friday.",
         decided: ["Riley sends a read on Outbound every Monday"],
         tasks: [
-          { k: "s2-out", t: "Send the first Outbound read", who: "riley", due: "Nov 9", done: true, q: ["Riley, a read on Outbound every Monday.", "You", 8] },
-          { k: "s2-hire", t: "Draft the Q4 hiring plan", who: "heather", due: "Nov 6", done: true, q: ["I’ll have the plan to you by Friday.", "Heather", 19] }] }] },
-  { k: "hire", t: "Hiring sync", type: "Leadership", dow: 2, at: 840, dur: 30, every: 2, days: "Every other Tuesday", next: "Tue, Nov 17", maker: "orin",
+          { k: "s2-out", t: "Send the first Outbound read", who: "riley", due: "Oct 26", done: true, q: ["Riley, a read on Outbound every Monday.", "You", 8] },
+          { k: "s2-hire", t: "Draft the Q4 hiring plan", who: "heather", due: "Oct 23", done: true, q: ["I’ll have the plan to you by Friday.", "Heather", 19] }] }] },
+  { k: "hire", t: "Hiring sync", type: "Leadership", dow: 2, at: 840, dur: 30, every: 2, days: "Every other Tuesday", next: "Tue, Nov 3", maker: "orin",
     agenda: [["The hiring number", "heather", "Four now, two in January, if you sign off"], ["The AE interview loop", "heather", "Who sits on it"]],
     weeks: [
-      { id: "hire-3", d: "Tuesday, Nov 3", mins: 30, who: ["seth", "heather", "paul"], latest: true,
+      { id: "hire-3", d: "Tuesday, Oct 20", mins: 30, who: ["seth", "heather", "paul"], latest: true,
         recap: "Heather asked for six Q4 hires: three AEs, a CSM and two engineers for the HubSpot sync. Paul can fund four now. The open question is whether Outbound recovers enough to need the third AE.",
         decided: ["Offers made in November start in January", "The third AE waits on Outbound’s recovery"],
         tasks: [
-          { k: "h3-plan", t: "Draft the Q4 hiring plan", who: "heather", due: "Nov 6", done: true, q: ["I’ll have the plan to you by Friday.", "Heather", 9] },
-          { k: "h3-budget", t: "Check the budget for four hires", who: "paul", due: "Nov 6", done: true, q: ["I can fund four now; let me check the rest.", "Paul", 14] },
-          { k: "h3-vol", t: "Read Outbound’s demo volume for the AE case", who: "riley", due: "Nov 9", done: true, q: ["Riley, does demo volume support a third AE?", "You", 21] }] }] },
+          { k: "h3-plan", t: "Draft the Q4 hiring plan", who: "heather", due: "Oct 23", done: true, q: ["I’ll have the plan to you by Friday.", "Heather", 9] },
+          { k: "h3-budget", t: "Check the budget for four hires", who: "paul", due: "Oct 23", done: true, q: ["I can fund four now; let me check the rest.", "Paul", 14] },
+          { k: "h3-vol", t: "Read Outbound’s demo volume for the AE case", who: "riley", due: "Oct 26", done: true, q: ["Riley, does demo volume support a third AE?", "You", 21] }] }] },
   { k: "board", t: "Board prep", type: "Leadership", dow: 4, at: 900, dur: 60, nth: 3, days: "Third Thursday", next: "Thu, Nov 19", maker: "orin",
     agenda: [["Q4 forecast", "paul", "The $40.03M plan, with Riley’s three levers"], ["Hiring", "heather", "Four now, two in January"]],
     weeks: [
@@ -61,38 +61,38 @@ const MEETINGS = [
         decided: ["Hold the plan at $40.03M in the board deck"],
         tasks: [
           { k: "b15-deck", t: "Draft the board deck", who: "orin", due: "Nov 18", q: ["Orin, a first draft the day before prep.", "You", 41] }] }] },
-  { k: "pipe", t: "Pipeline review", type: "Revenue", dow: 4, at: 600, dur: 30, days: "Thursdays", next: "Thu, Nov 12", maker: "marco",
+  { k: "pipe", t: "Pipeline review", type: "Revenue", dow: 4, at: 600, dur: 30, days: "Thursdays", next: "Thu, Oct 29", maker: "marco",
     agenda: [["Outbound", "caleb", "23% of pace since Sam moved to inbound"], ["Booked demos that don’t happen", "marco", "From the last 20"]],
     weeks: [
-      { id: "pipe-5", d: "Thursday, Nov 5", rel: "Last Thursday", mins: 30, who: ["caleb", "sam", "lisa"], latest: true,
+      { id: "pipe-5", d: "Thursday, Oct 22", rel: "Last Thursday", mins: 30, who: ["caleb", "sam", "lisa"], latest: true,
         recap: "Webinar sign-ups are booking but not showing up. Lisa’s reminders go out an hour before each session from now on. Outbound lost 14 of the last 20 demos, and 11 got no follow-up; Sam’s on those.",
         decided: ["Webinar sign-ups get a reminder an hour before", "Outbound’s lost demos get a follow-up within two days"],
         tasks: [
-          { k: "p5-fu", t: "Send the 11 lost-demo follow-ups", who: "sam", due: "Nov 7", late: true, chased: "Orin nudged Sam this morning", q: ["I’ll send the 11 follow-ups by Friday.", "Sam", 15] },
+          { k: "p5-fu", t: "Send the 11 lost-demo follow-ups", who: "sam", due: "Oct 23", late: true, chased: "Orin nudged Sam this morning", q: ["I’ll send the 11 follow-ups by Friday.", "Sam", 15] },
           { k: "p5-vis", t: "Make reminder visuals for webinar sign-ups", who: "marco", due: "Wed", q: ["Marco can make the reminder visuals.", "Lisa", 9] },
           { k: "p5-why", t: "Find why booked demos don’t happen", who: "marco", due: "Thu", q: ["Why are booked demos not showing? Get me the real reason.", "Caleb", 22] },
-          { k: "p5-rec", t: "Share the Q4 campaign recap", who: "lisa", due: "Nov 6", done: true, q: ["I’ll share the recap tomorrow.", "Lisa", 34] }] }] },
-  { k: "fcst", t: "Forecast call", type: "Revenue", dow: 5, at: 660, dur: 30, days: "Fridays", next: "Fri, Nov 13", maker: "riley",
+          { k: "p5-rec", t: "Share the Q4 campaign recap", who: "lisa", due: "Oct 23", done: true, q: ["I’ll share the recap tomorrow.", "Lisa", 34] }] }] },
+  { k: "fcst", t: "Forecast call", type: "Revenue", dow: 5, at: 660, dur: 30, days: "Fridays", next: "Fri, Oct 30", maker: "riley",
     agenda: [["Where the year lands", "riley", "$38.94M at October’s rate"], ["Expansion", "jordan", "$1.31M booked against a $1.03M pace"]],
     weeks: [
-      { id: "fcst-6", d: "Friday, Nov 6", mins: 30, who: ["paul", "caleb", "seth"], latest: true,
-        recap: "October closed at $35.75M ending ARR, 89% of the $40.03M plan. At October’s rate the year lands $1.09M short; Riley’s three levers would close it with $50K to spare.",
+      { id: "fcst-6", d: "Friday, Oct 23", mins: 30, who: ["paul", "caleb", "seth"], latest: true,
+        recap: "ARR is at $35.75M, 89% of the $40.03M plan. At October’s rate the year lands $1.09M short; Riley’s three levers would close it with $50K to spare.",
         decided: ["Plan the year on the three levers, not October’s rate"],
         tasks: [
-          { k: "f6-size", t: "Size each lever by month", who: "riley", due: "Nov 9", done: true, q: ["Riley, size each lever by month.", "Paul", 11] },
-          { k: "f6-board", t: "Send the board October’s number", who: "paul", due: "Nov 9", done: true, q: ["I’ll send the board the October number Monday.", "Paul", 26] }] }] },
+          { k: "f6-size", t: "Size each lever by month", who: "riley", due: "Oct 26", done: true, q: ["Riley, size each lever by month.", "Paul", 11] },
+          { k: "f6-board", t: "Send the board where October stands", who: "paul", due: "Oct 26", done: true, q: ["I’ll send the board where October stands on Monday.", "Paul", 26] }] }] },
   { k: "outb", t: "Outbound check-in", type: "Revenue", dow: 3, at: 660, dur: 30, days: "Wednesdays", next: "Tomorrow", maker: "riley",
     agenda: [["Booked demos", "caleb", "Outbound at 23% of pace"], ["Sam’s old demos", "orin", "Ranked for Caleb’s team"]],
     weeks: [
-      { id: "outb-4", d: "Wednesday, Nov 4", mins: 30, who: ["caleb", "sam"], latest: true,
+      { id: "outb-4", d: "Wednesday, Oct 21", mins: 30, who: ["caleb", "sam"], latest: true,
         recap: "Outbound kept slipping after Sam moved to inbound. Caleb wants a ranked list of Sam’s old demos so the rest of the team can pick them up.",
         decided: ["Caleb’s team works Sam’s old demos first"],
         tasks: [
-          { k: "o4-read", t: "Send a read on booked demos", who: "riley", due: "Nov 9", done: true, q: ["Riley, where are booked demos by Monday?", "Caleb", 9] }] }] },
-  { k: "mkt", t: "Marketing weekly", type: "Revenue", dow: 2, at: 600, dur: 30, days: "Tuesdays", next: "Tue, Nov 17", maker: "marco",
+          { k: "o4-read", t: "Send a read on booked demos", who: "riley", due: "Oct 26", done: true, q: ["Riley, where are booked demos by Monday?", "Caleb", 9] }] }] },
+  { k: "mkt", t: "Marketing weekly", type: "Revenue", dow: 2, at: 600, dur: 30, days: "Tuesdays", next: "Tue, Nov 3", maker: "marco",
     agenda: [["Portal launch", "lisa", "Inbound at 128% of pace"], ["Webinar no-shows", "marco", "A third of sign-ups don’t show"]],
     weeks: [
-      { id: "mkt-10", d: "Tuesday, Nov 10", mins: 30, who: ["seth", "lisa", "caleb"], latest: true,
+      { id: "mkt-10", d: "Tuesday, Oct 27", mins: 30, who: ["seth", "lisa", "caleb"], latest: true,
         recap: "The Portal launch has inbound at 128% of pace. Webinar sign-ups are strong, but a third don’t show. Lisa wants the reminder visuals out before Thursday’s webinar.",
         decided: ["Reminder visuals go out before Thursday’s webinar"],
         confirm: [{ k: "m10-ns", t: "Pull last month’s webinar no-show list", who: "marco", due: "Thu", q: ["Can we see who signed up and didn’t show last month?", "Lisa", 12] }],
@@ -100,48 +100,48 @@ const MEETINGS = [
           { k: "m10-ok", t: "OK the reminder visuals for Thursday’s webinar", who: "seth", due: "Wed", add: "visuals", q: ["Can you OK the visuals by Wednesday so they go out in time?", "Lisa", 22] },
           { k: "m10-close", t: "Pick the webinar’s closing slide", who: "seth", due: "Thu", q: ["Can you pick which closing slide we end on? I’ve got two options.", "Lisa", 31] },
           { k: "m10-copy", t: "Draft the webinar invite copy", who: "lisa", due: "Wed", q: ["I’ll redo the invite copy tomorrow.", "Lisa", 18] }] },
-      { id: "mkt-3", d: "Tuesday, Nov 3", mins: 25, who: ["lisa", "caleb"],
-        recap: "The Portal launch went live on Monday. Early inbound looks strong, so paid spend stays flat for two weeks to see what Portal does on its own.",
+      { id: "mkt-3", d: "Tuesday, Oct 20", mins: 25, who: ["lisa", "caleb"],
+        recap: "The Portal launch went live last week. Early inbound looks strong, so paid spend stays flat for two weeks to see what Portal does on its own.",
         decided: ["Paid spend stays flat for two weeks"],
         tasks: [
-          { k: "m3-read", t: "Send the first Portal inbound read", who: "marco", due: "Nov 9", done: true, q: ["Marco, a read on Portal inbound next Monday?", "Lisa", 14] }] }] },
+          { k: "m3-read", t: "Send the first Portal inbound read", who: "marco", due: "Oct 26", done: true, q: ["Marco, a read on Portal inbound next Monday?", "Lisa", 14] }] }] },
   { k: "renew", t: "Renewals", type: "Customers", dow: 3, at: 780, dur: 30, days: "Wednesdays", next: "Tomorrow", maker: "calvin",
     agenda: [["Brightline’s offer", "jordan", "Their renewal is Saturday"], ["Accounts to call first", "riley", "Riley’s ranking of the at-risk book"]],
     weeks: [
-      { id: "renew-4", d: "Wednesday, Nov 4", rel: "Last Wednesday", mins: 30, who: ["jordan", "seth"], latest: true,
+      { id: "renew-4", d: "Wednesday, Oct 21", rel: "Last Wednesday", mins: 30, who: ["jordan", "seth"], latest: true,
         recap: "Brightline cut 12 seats ahead of their Nov 14 renewal. Jordan’s called them and brings you an offer before Friday. Four SMB renewals have gone quiet; Calvin drafted QBR invites from Jordan.",
         decided: ["Every renewal due by Dec 31 gets touched this month", "Discounts over 15% come to you"],
         tasks: [
           { k: "r4-offer", t: "Bring Brightline’s offer to you", who: "jordan", due: "Fri", q: ["Bring me the offer before their renewal.", "You", 17] },
           { k: "r4-yes", t: "Decide on Brightline’s offer", who: "seth", due: "Fri", q: ["I’ll make the call on it before Saturday.", "You", 18] },
           { k: "r4-rank", t: "Rank at-risk accounts by who to call first", who: "riley", due: "Wed", q: ["Who do we call first? Riley, rank them.", "Jordan", 20] },
-          { k: "r4-call", t: "Call Brightline about the 12 seats", who: "jordan", due: "Nov 6", done: true, q: ["I’ll call Brightline this week.", "Jordan", 5] },
-          { k: "r4-qbr", t: "Draft QBR invites for the four quiet renewals", who: "calvin", due: "Nov 5", done: true, q: ["Calvin can draft those from Jordan.", "You", 11] }] }] },
-  { k: "onb", t: "Onboarding standup", type: "Customers", dow: 4, at: 540, dur: 15, days: "Thursdays", next: "Thu, Nov 12", maker: "calvin",
+          { k: "r4-call", t: "Call Brightline about the 12 seats", who: "jordan", due: "Oct 23", done: true, q: ["I’ll call Brightline this week.", "Jordan", 5] },
+          { k: "r4-qbr", t: "Draft QBR invites for the four quiet renewals", who: "calvin", due: "Oct 22", done: true, q: ["Calvin can draft those from Jordan.", "You", 11] }] }] },
+  { k: "onb", t: "Onboarding standup", type: "Customers", dow: 4, at: 540, dur: 15, days: "Thursdays", next: "Thu, Oct 29", maker: "calvin",
     agenda: [["The next cohort’s plan", "jordan", "Waits on Monday’s call"]],
     weeks: [
-      { id: "onb-5", d: "Thursday, Nov 5", mins: 15, who: ["jordan", "caleb"], latest: true,
+      { id: "onb-5", d: "Thursday, Oct 22", mins: 15, who: ["jordan", "caleb"], latest: true,
         recap: "Jordan and Caleb still disagree. Jordan’s 5-day plan gets accounts to value about 4 days faster; Caleb wants 10 days for the bigger brokerages. It goes to Monday sync.",
         decided: ["Take the plan question to Monday sync"],
         tasks: [
-          { k: "o5-side", t: "Write up both plans side by side", who: "calvin", due: "Nov 6", done: true, q: ["Calvin, put both plans side by side for Monday.", "Jordan", 7] },
+          { k: "o5-side", t: "Write up both plans side by side", who: "calvin", due: "Oct 23", done: true, q: ["Calvin, put both plans side by side for Monday.", "Jordan", 7] },
           { k: "o5-pick", t: "Pick the next cohort’s accounts", who: "caleb", due: "Thu", q: ["I’ll pick the next cohort by Thursday.", "Caleb", 11] }] }] },
   { k: "1paul", t: "1:1 with Paul", type: "People", dow: 3, at: 960, dur: 30, days: "Wednesdays", next: "Tomorrow",
     agenda: [["Margin to plan", "paul", "$50K over, week by week"]],
     weeks: [
-      { id: "1p-4", d: "Wednesday, Nov 4", mins: 30, who: ["seth", "paul"], latest: true,
+      { id: "1p-4", d: "Wednesday, Oct 21", mins: 30, who: ["seth", "paul"], latest: true,
         recap: "Paul is comfortable holding the plan, but wants the margin watched every week. He’ll bring the hiring number once Heather’s plan is signed.",
         decided: ["Margin to plan is reviewed every week"],
         tasks: [
-          { k: "1p4-num", t: "Bring the hiring number", who: "paul", due: "Nov 13", q: ["Once it’s signed, I’ll have the number for you.", "Paul", 12] }] }] },
-  { k: "1heather", t: "1:1 with Heather", type: "People", dow: 5, at: 900, dur: 30, every: 2, days: "Every other Friday", next: "Fri, Nov 20",
+          { k: "1p4-num", t: "Bring the hiring number", who: "paul", due: "Oct 30", q: ["Once it’s signed, I’ll have the number for you.", "Paul", 12] }] }] },
+  { k: "1heather", t: "1:1 with Heather", type: "People", dow: 5, at: 900, dur: 30, every: 2, days: "Every other Friday", next: "Fri, Nov 6",
     agenda: [["Offers", "heather", "Out before Thanksgiving"]],
     weeks: [
-      { id: "1h-6", d: "Friday, Nov 6", mins: 30, who: ["seth", "heather"], latest: true,
+      { id: "1h-6", d: "Friday, Oct 23", mins: 30, who: ["seth", "heather"], latest: true,
         recap: "Heather walked through the Q4 hiring plan before sending it: four roles now, two in January. She wants a yes by Friday so offers go out before Thanksgiving.",
         decided: ["The plan comes to you for sign-off"],
         tasks: [
-          { k: "1h6-send", t: "Send the hiring plan for sign-off", who: "heather", due: "Nov 9", done: true, q: ["I’ll send it to you Monday.", "Heather", 22] }] }] },
+          { k: "1h6-send", t: "Send the hiring plan for sign-off", who: "heather", due: "Oct 26", done: true, q: ["I’ll send it to you Monday.", "Heather", 22] }] }] },
 ];
 const GLIDE = { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] };
 const OPEN = { initial: { height: 0, opacity: 0 }, animate: { height: "auto", opacity: 1 }, exit: { height: 0, opacity: 0 }, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } };
@@ -476,7 +476,7 @@ MEETINGS.forEach((m) => m.weeks.forEach((w) => { if (TX_SRC[w.id]) { w.tx = "tx-
 // meetings travelling to where they sit in the next one. Ask by typing or voice ("Thursday", "the pipeline review",
 // "next week", "Nov 17") and it brings that day or meeting up.
 const TYPES = { Leadership: "#2563a8", Revenue: "#6d4fc2", Customers: "#098486", People: "#ff725c" }; // navy is the text's colour, so leadership takes a true blue; ochre stays clear of coral (target) and red (behind)
-export const NOW = new Date(2026, 10, 10, 11, 30), TODAY = new Date(2026, 10, 10); // the prototype's today: Tue, Nov 10, late morning
+export const NOW = new Date(2026, 9, 27, 11, 30), TODAY = new Date(2026, 9, 27); // the prototype’s today: Tue, Oct 27, late morning (the same today as the dashboards, the deals and the date filters: account.jsx, daterange.jsx)
 const MIN_D = new Date(2026, 9, 1), MAX_D = new Date(2026, 11, 31);
 const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const H0 = 8, H1 = 18, PX = 96;
@@ -493,7 +493,7 @@ const monOf = (d) => addD(d, -((d.getDay() + 6) % 7));
 const clampD = (d) => (d < MIN_D ? MIN_D : d > MAX_D ? MAX_D : d);
 const dk = (d) => `${d.getMonth() + 1}-${d.getDate()}`;
 const recDate = (w) => new Date(`${w.d.split(", ")[1]}, 2026`);
-const ANCHOR2 = new Date(2026, 10, 3); // every-other-week meetings count from here
+const ANCHOR2 = new Date(2026, 9, 20); // every-other-week meetings count from here
 function occurs(m, d) {
   if (d.getDay() !== m.dow) return false;
   if (m.every === 2 && Math.round((d - ANCHOR2) / 864e5 / 7) % 2) return false;

@@ -1835,7 +1835,7 @@ export function TopicsRail({ topics, active, onPick, M, open, setOpen, peek, fil
 
 // the new chat's lines: what kind of thing each one is, in one glyph (an agent gets its orb)
 // Ask North's title: it greets you, by the time of day and your name (the rows under it already say what to ask)
-export const greetFor = (who) => { const h = Math.floor(NOW_MIN / 60), /* the prototype's clock (Tue, Nov 10, 11:30), so the greeting agrees with Your Day */ part = h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
+export const greetFor = (who) => { const h = Math.floor(NOW_MIN / 60), /* the prototype's clock (Tue, Oct 27, 11:30), so the greeting agrees with Your Day */ part = h < 12 ? "morning" : h < 17 ? "afternoon" : "evening";
   return `Good ${part}, ${({ seth: "Beyonce", jordan: "Jordan", sam: "Sam" })[who] || "there"}`; };
 function CmIcon({ k }) {
   const p = { width: 14, height: 14, viewBox: "0 0 16 16", fill: "none", stroke: "currentColor", strokeWidth: 1.3, strokeLinecap: "round", strokeLinejoin: "round", className: `cm-ic is-${k}`, "aria-hidden": true };

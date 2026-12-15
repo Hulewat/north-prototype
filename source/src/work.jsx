@@ -45,8 +45,8 @@ export const ABOUT = { pipeline: "Outbound", syncdoc: "$40M plan", workshop: "Po
 // tasks agents finished, from the meetings that asked for them; each opens its transcript on the minute it was asked
 const TASKS = {
   seth: [
-    { k: "t-risk", t: "At-risk list for Customer Value", kind: "Task", sub: "pulled for Customer Value", by: "riley", when: "Nov 10", tx: "tx-sync-9", min: 18 },
-    { k: "t-qbr", t: "QBR invites for the four quiet renewals", kind: "Task", sub: "drafted from Jordan", by: "calvin", when: "Nov 5", tx: "tx-renew-4", min: 11 },
+    { k: "t-risk", t: "At-risk list for Customer Value", kind: "Task", sub: "pulled for Customer Value", by: "riley", when: "Oct 27", tx: "tx-sync-9", min: 18 },
+    { k: "t-qbr", t: "QBR invites for the four quiet renewals", kind: "Task", sub: "drafted from Jordan", by: "calvin", when: "Oct 22", tx: "tx-renew-4", min: 11 },
   ],
   sam: [],
 };
