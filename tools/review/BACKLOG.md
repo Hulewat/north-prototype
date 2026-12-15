@@ -17,6 +17,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   ({t, d}, no when) rather than the routine store, so give it the store's routine first (see Connect), then How often | Day | Time.
 - The deck-review routine, once on, still says "See the comments" as a button; the sync doc shows its draft on the card now
   (Seth, Dec 15). Show the deck with its comments the same way?
+- Flaky check: case-align.js --all once found no name on Crew opened from the Overview at 1680 (Dec 15); the rerun passed. Crew's
+  page draws its name late; wait for the h1 rather than a fixed time.
 - Leftover: capture-chat.js captures nothing since Dec 14 (every part moved to live rendering) but still drives the chat for
   about a minute each rebuild. Remove it from refresh.sh once nothing reads cap3.json (cards-to-system.py still opens it).
 
