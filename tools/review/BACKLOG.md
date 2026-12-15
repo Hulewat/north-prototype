@@ -30,6 +30,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   film). Keep it, or open it where it never covers a neighbour's label?
 
 ## Done (day)
+- Dec 15: closing a part fades it off where it is (its Back with it) and the card fades back on its own paper; Back from a page
+  opened on the Overview fades too. Nothing shrinks back into its slot any more.
 - Dec 15: responsive, not one window size: the system page stops growing at 1440 (the side panel beside it) and leaves the
   rest of a big monitor as paper; under about 1180 an open part's notes go under it so it keeps its width (at 1024 it was half
   size). Checks run 1024 and 2560 by day, 1024 to 2560 overnight.
