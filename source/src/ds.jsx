@@ -175,7 +175,7 @@ async function askIn(host, q) { // typed into the chat's own field and sent, as 
   const inp = host.querySelector(".chat-compose textarea, .chat-compose input"); if (!inp) return; inp.focus();
   const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(inp), "value").set; set.call(inp, q); inp.dispatchEvent(new Event("input", { bubbles: true }));
   await wait(150); inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true })); }
-function ChatStage({ go, focus }) {
+function ChatStage({ go, focus, tall }) {
   const host = useRef(null), api = useRef(null), [ready, setReady] = useState(false);
   useLayoutEffect(() => { CHAT_HOST.el = host.current; setReady(true); return () => { if (CHAT_HOST.el === host.current) CHAT_HOST.el = null; }; }, []);
   useEffect(() => { if (!ready) return; const el = host.current; let back = 0; const t = setTimeout(() => api.current && go(api.current, el), 250);
@@ -186,7 +186,7 @@ function ChatStage({ go, focus }) {
     const ro = new ResizeObserver(() => dispatchEvent(new Event("resize"))); ro.observe(el);
     const pin = () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }; el.addEventListener("scroll", pin);
     return () => { clearTimeout(t); clearTimeout(back); mo.disconnect(); ro.disconnect(); el.removeEventListener("scroll", pin); }; }, [ready]);
-  return <Acts><div ref={host} className="dsx-wide dsx-chat" data-focus={focus}>{ready && <NorthChat M={M0} api={api} metrics={METRICS} pageName="Your Day" />}</div></Acts>;
+  return <Acts><div ref={host} className="dsx-wide dsx-chat" data-focus={focus} data-tall={tall ? "" : undefined}>{ready && <NorthChat M={M0} api={api} metrics={METRICS} pageName="Your Day" />}</div></Acts>;
 }
 const THREAD = (a) => a.openChat(chatOf(a, "Outbound behind pace"));
 // draft cards: three things asked of North, each coming back as the card it drafts (a meeting, something to do, a message)
@@ -279,7 +279,7 @@ export const TYPES = {
   ChatHome: [["A new chat", () => <ChatStage go={(a) => a.fresh()} />]],
   Thread: [["A conversation with North", () => <ChatStage go={THREAD} />]],
   ConversationList: [["Beside the chat", () => <ChatStage go={(a) => a.fresh()} focus=".chs-col" />]],
-  Answer: [["North's answer", () => <ChatStage go={ASK} focus=".ch-msg.ch-north-msg|last" />]],
+  Answer: [["North's answer", () => <ChatStage go={ASK} focus=".ch-msg.ch-north-msg|last" tall />]],
   AnswerActions: [["Under an answer", () => <ChatStage go={THREAD} focus=".ch-msg.ch-north-msg|last" />]],
   DraftCard: [["A meeting, something to do, a message", () => <ChatStage go={DRAFTS} focus=".ch-msg.ag-msg|last" />]],
   GoogleChat: [["Taken to Google Chat", () => <ChatStage go={TO_GC} focus=".ch-msg.gc|last" />]],
