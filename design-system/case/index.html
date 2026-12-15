@@ -234,8 +234,6 @@ pre.spec-out .s { color: var(--teal); }
 .ibx { position: absolute; top: 13px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 4px; }
 
 /* the bubble, over the real page */
-.bub { position: absolute; background: #f3f5f7; box-shadow: 0 0 0 .5px rgba(9,53,85,.12); }
-.phx { position: absolute; font-size: 14px; color: var(--mute); white-space: nowrap; }
 .go { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: var(--navy); display: grid; place-items: center; }
 .ptr { position: absolute; width: 16px; height: 20px; }
 /* the chat and its topics */
@@ -1073,22 +1071,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
         td.style.opacity = U(T("tdot"), t);
       };
     },
-    "ask-bubble"(P) {
-      // the page under the pointer is the real Dashboard, faded out at the edges so the bubble stays the subject
-      const pg = pic(P.page, "img/full.jpg", 640, 320, 0, 0, 560, 250);
-      pg.style.webkitMaskImage = pg.style.maskImage = "radial-gradient(ellipse 50% 56% at 56% 56%, #000 30%, transparent 100%)"; pg.style.opacity = 0.55;
-      const cx = 200, cy = 196, b = h("div", "bub", P.shape), ph = h("span", "phx", P.shape, "Ask North about this…"),
-        go = h("span", "go", P.shape, `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fefbf9" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V3M3.5 6.5 7 3l3.5 3.5"/></svg>`);
-      const ptr = h("div", "ptr", P.shape, `<svg width="16" height="20" viewBox="0 0 16 20"><path d="M1 1v15l4-3.6 2.8 6 2.4-1.1-2.8-5.9H13Z" fill="#093555" stroke="#fefbf9" stroke-width="1.2" stroke-linejoin="round"/></svg>`);
-      ptr.style.left = cx - 1 + "px"; ptr.style.top = cy - 1 + "px";
-      const T = this.tracks;
-      return (t) => { const s = pOf(t, T[0]), op = cl(pOf(t, T[1])), ct = cl(pOf(t, T[2])), k = cl(s);
-        const w = L(18, 330, s), hh = L(18, 44, s), R = L(9, 14, k), BL = L(9, 4, k), x = cx - 4, y = cy - hh + 4;
-        Object.assign(b.style, { left: x + "px", top: y + "px", width: w + "px", height: hh + "px", borderRadius: `${R}px ${R}px ${R}px ${BL}px`, opacity: t < 0 ? 0 : 0.35 + 0.65 * op });
-        Object.assign(P.shape._ol.style, { left: x + "px", top: y + "px", width: w + "px", height: hh + "px", borderRadius: `${R}px ${R}px ${R}px ${BL}px` }); P.shape._mk.style.left = x + "px"; P.shape._mk.style.top = y + hh + "px";
-        ph.style.left = x + 16 + "px"; ph.style.top = y + hh / 2 - 10 + "px"; ph.style.opacity = ct * cl((k - 0.6) * 3);
-        go.style.left = x + w - 37 + "px"; go.style.top = y + hh / 2 - 15 + "px"; go.style.opacity = ct * cl((k - 0.7) * 4); go.style.transform = `scale(${0.6 + 0.4 * ct})`; };
-    },
+    /* the Ask bubble is filmed from the product now (parts.src.json ask-bubble → film kask); the hand-drawn bubble and its crop of
+       an old Dashboard screenshot went (Seth, Dec 14: the chart sat cut off at the corner) */
     topics(P) {
       const c = h("div", "chatpg", P.chat); h("div", "msg", c, "Why did NRR dip in SMB?");
       h("p", "ansr", c, "Individual and Small accounts are at 97.5% NRR in October, against 100.3% for Medium+. That gap is what holds the total at 99.9%.");
@@ -2597,7 +2581,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const NW = (c) => (AUD === "agents" || (c && c._nb) ? 0 : NOTE_W); /* the notes beside an open box, or none when they sit under it */
   // an open component reads as one column centred in the page (Seth, Dec 14: "it used to be centred … now it's scrunched to the
   // left"): as wide as its widest state, never narrower than a comfortable line of its copy (560), never wider than the page allows
-  const sxCol = (c, W) => { const GX = parseFloat(getComputedStyle(stage).getPropertyValue("--gx")) || 48, aw = Math.max(1, c._aw || (c._u && c._u.w) || 560), sc = Math.min(1, (W - 2 * GX) / aw), w = Math.min(W - 2 * GX, Math.max(560, aw * sc)); return { sc, x: Math.round((W - w) / 2), w }; };
+  const sxCol = (c, W) => { const GX = parseFloat(getComputedStyle(stage).getPropertyValue("--gx")) || 48, aw = Math.max(1, c._aw || (c._u && c._u.w) || 560), sc = Math.min(1, (W - 2 * GX) / aw), w = Math.min(W - 2 * GX, Math.max(560, aw * sc)); return { sc, x: GX, w }; }; /* on the gutter, where every page's header sits (the back, a section's, a move's): centred, a wide window put an open part's name 260px right of the Back above it (Seth, Dec 14) */
   const sxTop = (c) => { const hd = c.querySelector(".sk-h"); return hd ? hd.offsetTop + hd.offsetHeight + 12 : 0; };
   const sxFitTf = (c, open) => { const nw = open ? NW(c) : 0; if (open) { const col = sxCol(c, c.clientWidth - nw), hd = c.querySelector(".sk-h"); if (hd) Object.assign(hd.style, { left: col.x + "px", right: "auto", width: col.w + "px" }); }
     const top = open ? sxTop(c) : 0, tf = kitTf(c, c.clientWidth - nw, c.clientHeight - top, open); if (tf) tf.y += top; return tf; };
@@ -2652,7 +2636,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     c.animate([{ left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }], { duration: D, easing: E, fill: "forwards" });
     const follow = (t) => { if (c._ut || sxOpenEl !== c) return; kitSet(c, sxFitTf(c, true)); if (t - t0 < D + 40) requestAnimationFrame(follow); else { phFit(c); viewFit(c); } } /* laid out open, it grows with the box, fitted again once the box has its final size */; c._ut = 0;
     if (now) { swap(); requestAnimationFrame(follow); } else { fr0.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).onfinish = () => { swap(); requestAnimationFrame(follow);
-      fr0.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, delay: 90, easing: "cubic-bezier(.22,1,.36,1)", fill: "both" }).onfinish = () => fr0.getAnimations().forEach((a) => a.cancel()); }; } escWire(c); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; kitVersions(c, true); sxGuard(c); }, D - 60);
+      fr0.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 340, delay: 90, easing: "cubic-bezier(.22,1,.36,1)", fill: "both" }).onfinish = () => fr0.getAnimations().forEach((a) => a.cancel()); }; } escWire(c); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; if (c._u) kitVersions(c, true); sxGuard(c); }, D - 60); /* not measured yet (opened by its own link, before its page had drawn): kitMeasure lays it out open once it has, or it never got a frame and sat unscaled under the header */
     [hd, c.querySelector(".sk-n")].filter(Boolean).forEach((e, i) => e.animate([{ opacity: 0, transform: i ? "translateX(12px)" : "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 260 + i * 60, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" })); }
   /* Esc inside an open part (your cursor in its field) is the part's first: it closes what the part has open, or lets go of the field.
      When it changes nothing there, the part has nothing left of its own to close, so it goes back, as Esc does anywhere on the page */

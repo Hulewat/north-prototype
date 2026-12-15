@@ -274,5 +274,31 @@
     "name": "The pointer"
    }
   ]
+ },
+ "bubble": {
+  "w": 1070,
+  "h": 603,
+  "fps": 30,
+  "frames": 88,
+  "per": 13,
+  "lead": 0.3,
+  "video": {
+   "fps": 60,
+   "frames": 175
+  },
+  "layers": [
+   {
+    "id": "tiles",
+    "name": "The tiles"
+   },
+   {
+    "id": "bubble",
+    "name": "The bubble and what you type"
+   },
+   {
+    "id": "pointer",
+    "name": "The pointer"
+   }
+  ]
  }
 }

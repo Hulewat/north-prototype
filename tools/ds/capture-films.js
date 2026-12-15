@@ -53,6 +53,11 @@ const FILMS = [
   // Ask: point at a thing and press K; the bubble opens where you are, already about it
   { id: "ask", at: "dashboard", before: async (p) => { await p.mouse.move(700, 640); await p.clock.runFor(400); }, region: ".top.is-lead:not(.is-goals)", pointer: [700, 640], lead: 0.3, start: async (p) => p.keyboard.press("k"), dur: 0.8,
     layers: [{ id: "tiles", name: "The tiles", show: ".top.is-lead:not(.is-goals)", hide: ".chat-shell" }, { id: "bubble", name: "The bubble", show: ".chat-shell" }] },
+  // Ask's bubble, after K: the same tiles and the same pointer as "ask", held on while you type into it (the system page's "The bubble";
+  // it replaced a drawn bubble over a crop of an old Dashboard screenshot, Seth, Dec 14)
+  { id: "bubble", at: "dashboard", before: async (p) => { await p.mouse.move(700, 640); await p.clock.runFor(400); }, region: ".top.is-lead:not(.is-goals)", pointer: [700, 640], lead: 0.3,
+    start: async (p) => p.keyboard.press("k"), dur: 2.6, script: [..."Why is this short of pace?"].map((c, k) => [0.6 + k * 0.055, (p) => p.keyboard.type(c)]),
+    layers: [{ id: "tiles", name: "The tiles", show: ".top.is-lead:not(.is-goals)", hide: ".chat-shell" }, { id: "bubble", name: "The bubble and what you type", show: ".chat-shell" }] },
   // Act: North drafted the meeting from one sentence; Book it, and the work shows where it lands
   { id: "book", at: "your-day", before: async (p) => { const bb = await p.locator(".ask-slot .ask-field").first().boundingBox(); await p.mouse.click(bb.x + 60, bb.y + bb.height / 2); await p.clock.runFor(300);
       await p.keyboard.type("Book 30 minutes with Sam about Outbound"); await p.keyboard.press("Enter"); await p.clock.runFor(2600); await p.mouse.move(5, 895); }, region: ".mtc", grow: 24, lead: 0.4,

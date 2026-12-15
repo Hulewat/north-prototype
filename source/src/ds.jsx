@@ -333,7 +333,15 @@ export const TYPES = {
   Sheet: [["A phone's sheet", () => <PhoneApp start="day" open={["header.nmc-top .mwk-bar button", 1]} />]],
   FileTiles: [["File tiles", () => <FileTilesDemo />]],
   RoutineCard: [["Offered in the chat", () => <RoutineOffer />], ["On its lead's Agents page", () => <RoutineLead />]],
-  Field: [["A field", () => <F label="Add something to look at" />]],
+  // every state its notes list, each the product's Field (Seth, Dec 14: "one field, then a blank page")
+  Field: [
+    ["Empty: the name in the box", () => <F label="Add something to look at" />],
+    ["Clicked in: the name steps up", () => <F label="Add something to look at" focused />],
+    ["Filled", () => <F label="Add something to look at" value="Legal and security pace" />],
+    ["Longer: it wraps and the box grows down", () => <F label="What it does" value="How the deal could slip, worked out as if it already had, with an owner on each risk and the date it has to be cleared by" />],
+    ["Error: it says what to do", () => <F label="Add something to look at" value="Legal and security pace" error="It’s on the list already. Change a word to add it as new." />],
+    ["With a hint", () => <F label="Name" hint="As they’d sign an email." />],
+  ],
   EmailField: [["An email", () => <F kind="email" label="Email" domain="fello.ai" />]],
   PhoneField: [["A phone number", () => <F kind="phone" label="Phone" />]],
   AmountField: [
@@ -356,7 +364,14 @@ function Preview({ type }) {
 
 const CSS = `:is(.ds-blk,.dsx-f,.x-sh):has(.ff-w.is-open){position:relative;z-index:50}.dsx-bare :is(.chs-col,.chat-head,.ch-index){display:none!important}.dsx-bare .chat-shell{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.dsx-bare .chat-shell.has-chats :is(.chat-list,.chat-compose){margin-left:0!important}.dsx-bare .chat-shell .chat-list{padding-left:max(0px,calc((100cqw - var(--col,760px)) / 2))!important;padding-right:max(0px,calc((100cqw - var(--col,760px)) / 2))!important}.dsx-bare .chat-shell .chat-compose{padding-left:max(0px,calc((100cqw - var(--col,760px)) / 2 - 12px))!important;padding-right:max(0px,calc((100cqw - var(--col,760px)) / 2 - 12px))!important}.dsx-bare.dsx-chat{border-radius:0}.dsx-bare.dsx-wide{width:var(--col-w,860px)}.dsx-chat[data-tall]{height:var(--tall-h,960px)!important}:is(.dsx-chat,.dsx-lit) [data-dsx-dim]{opacity:.3!important;transition:opacity .35s cubic-bezier(.22,1,.36,1)!important}:is(.dsx-chat,.dsx-lit) [data-dsx-dim]:hover{opacity:1!important}.dsx-row{display:flex;align-items:center;gap:8px}.dsx-read{width:1066px;margin:0}.dsx-read :is(.tm-lead,.dh-sec){position:relative;left:auto;top:auto;width:1066px;margin:0}.dsx-chat :is(.ob-tip,.chat-hint){display:none!important}.dsx-chat{position:relative;height:var(--view-h,720px);min-height:560px;transform:translateZ(0);overflow:hidden;border-radius:16px}.dsx-chat .chat-head :is([aria-label="Exit full screen"],[aria-label="Dock beside the page"],[aria-label="Pop out"],[aria-label="Hide chat"]){display:none}.dsx-ask{width:760px;margin:0}.dsx-cal .mg-grid{margin:0}.dsx-score{max-width:900px}.dsx-ch .tm-under{display:none}.dsx-nd{width:876px;margin:0}.dsx-steps{width:429px;margin:0}.dsx-wk.wk-s{margin:0}.dsx-toast{position:relative;width:520px;height:72px}.dsx-toast .chat-toast{bottom:20px}.dsx-card{height:394px;display:flex;flex-direction:column}.dsx-card>.card{flex:1}.dsx-side{position:relative;width:240px;height:720px;display:flex}.dsx-side>*{flex:1}.dsx-main.main{display:block;border:0;border-radius:0;overflow:visible;background:none;width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-main){width:auto}.dsx-deck{width:calc((100% - 40px) * 1.15 / 2.15)}.dsx-rt{width:600px}.dsx-agt{width:341px}.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
-function boot() { if (ready) return; ready = true; pointLight();
+// a part never takes the focus on its own while it sits closed on the system page: a chat part that focused its bar as it loaded
+// scrolled the whole section to itself and hid the page's name under the top bar (the Chat section jumped 144px). Once it's
+// open (body.x-open), or once you've clicked or typed in it, focus works as in the product
+let touched = false;
+const holdFocus = () => { if (typeof HTMLElement === "undefined" || HTMLElement.prototype.focus.__held) return; const F = HTMLElement.prototype.focus;
+  ["pointerdown", "keydown"].forEach((k) => addEventListener(k, () => { touched = true; }, true));
+  const held = function (o) { if (!touched && window.parent !== window && !document.body.classList.contains("x-open")) return; return F.call(this, o); }; held.__held = true; HTMLElement.prototype.focus = held; };
+function boot() { if (ready) return; ready = true; pointLight(); holdFocus();
   // a file asked for full screen (a routine's doc) opens as its page, in the part's own room with its way back: full screen would cover
   // the system page with nothing to close it. Registered before any part draws, so it runs before the file host hears the ask
   addEventListener("north:file", (e) => { if (e.detail && e.detail.full) { e.detail.full = false; e.detail.page = true; } }, { capture: true }); document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }

@@ -339,3 +339,16 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   a schedule". Never a row of pills for a time. Save is navy and Cancel is an outlined move, never grey text.
 - A field's menu opens over whatever is below it (the next version on the system page, the next message), never under it, and
   a long list opens on what's chosen and takes your typing at once.
+
+### One edge for every page's header (Seth, Dec 14)
+- Every page of the system page puts its Back, its name and its description on one left edge, the gutter, at every window size:
+  a section, a move, a foundation, a part opened from its section, a page opened from an Overview card. An open part's column
+  starts on the gutter too; centred, a wide window put the Field part's name 264px right of the Back above it while the Ask
+  move's sat on the gutter ("a simple placement of titles and description text can't match up"). `tools/review/case-align.js`
+  checks it across every kind of page at 1288 and 1680; it runs before every publish.
+- A part shows every state its notes list, each as a version (the Field: empty, clicked in, filled, longer, error, with a hint),
+  never one example above a blank page.
+- A part never takes the focus while it sits closed: a chat part that focused its bar on load scrolled the Chat section 144px
+  and hid its name under the top bar.
+- What a move shows is filmed from the product (capture-films.js), never drawn: the Ask bubble was a drawn bubble over a crop
+  of an old Dashboard screenshot, and the chart sat cut off in the corner.

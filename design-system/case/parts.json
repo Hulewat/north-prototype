@@ -364,7 +364,7 @@
       "id": "ask-bubble",
       "name": "Ask bubble",
       "move": "Become",
-      "rule": "The pointer's circle opens into the bubble you type in, right where you are. The corner on the pointer stays at 4px, so you can see where it came from.",
+      "rule": "Point at a tile and press K: the bubble opens at the pointer, already about that tile, and you type straight into it. The corner on the pointer stays at 4px, so you can see where it came from.",
       "used": "Anywhere: press K or choose Ask North",
       "trigger": "K, or Ask North in the sidebar.",
       "close": "Esc folds it back into the pointer.",
@@ -376,30 +376,28 @@
         }
       ],
       "box": {
-        "w": 640,
-        "h": 320,
-        "place": {
-          "x": 560,
-          "y": 250
-        },
-        "note": "over the live Dashboard's revenue card"
+        "w": 1066,
+        "h": 450,
+        "note": "filmed from the live Dashboard (capture-films.js, bubble): K on Net new ARR, then you type"
       },
       "layers": [
         {
-          "id": "page",
-          "name": "The page under it",
-          "is": "whatever is under the pointer"
+          "id": "tiles",
+          "name": "The tiles"
         },
         {
-          "id": "shape",
-          "name": "Bubble, under the pointer",
-          "is": ".chat sheet, its contents, and the cursor it opens from",
+          "id": "bubble",
+          "name": "The bubble and what you type",
           "enters": true
+        },
+        {
+          "id": "pointer",
+          "name": "The pointer"
         }
       ],
       "tracks": [
         {
-          "layer": "shape",
+          "layer": "bubble",
           "name": "The circle opens into the bubble",
           "prop": "scale 0.4 → 1 from the pointer corner",
           "at": 0,
@@ -413,7 +411,7 @@
           "literal": "chat.jsx formIn"
         },
         {
-          "layer": "shape",
+          "layer": "bubble",
           "name": "It turns solid",
           "prop": "opacity → 1",
           "at": 0,
@@ -423,7 +421,7 @@
           "literal": "chat.jsx formIn"
         },
         {
-          "layer": "shape",
+          "layer": "bubble",
           "name": "What you'll type appears",
           "prop": "opacity 0 → 1",
           "at": 0.12,
@@ -438,7 +436,8 @@
         "The corner on the pointer keeps a 4px radius; the other three are 14px.",
         "Nothing inside shows until the shape has mostly formed."
       ],
-      "group": "Parts"
+      "group": "Parts",
+      "film": "bubble"
     },
     {
       "id": "topics",

@@ -5,8 +5,9 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
 ## How we work (Seth, Dec 14)
 - Something new Seth finds mid-task goes on the task list; finish the current item, check it, then take the next. A screenshot of the
   thing you're already on is feedback on that item.
-- Before calling anything done, use it like Seth: open every page you touched at his window size (1288 wide) top to bottom, click the
-  main thing on every component, watch it load, and read every screenshot yourself. Numbers alone never prove it's done.
+- Before calling anything done, use it like Seth: open every page you touched at his window size (1288 wide) and at a wide one
+  (1680: a centred column only parts from a left-aligned one there) top to bottom, click the main thing on every component, watch
+  it load, and read every screenshot yourself. Numbers alone never prove it's done.
 - Before making anything, look at what already exists: the product's component, its animation, an established move, a published
   prototype. Use that; never make a new version of something North already does (Seth, Dec 14: "why are you creating an animation
   new that already exists"). Then look at the result: no overlaps, nothing cut off, nothing crowding a label.
@@ -39,7 +40,11 @@ A change is not done until every place that draws the same thing matches. Before
    viewer (https://claude.ai/artifact/RbvsQmdr88nTpmN8XcHfau): its `index.html` with `root` = `design-system/viewer` and every other
    file it lists in `design-system/viewer-files.json`. It is the same components one at a time with zoom, since the design system's
    own page can't change. Engineers use the same viewer at https://hulewat.github.io/north-prototype/components/.
-4. The system itself, "North, taken apart" (https://claude.ai/artifact/8xmSY8Nvpm35QyBt9jvqEG), lives in `design-system/case`.
+4. Before publishing "North, taken apart", run `node tools/review/case-align.js` (about 3 minutes; `--all` opens every part). It opens
+   every kind of page (section, move, foundation, a part opened from its section, a page opened from an Overview card) at 1288 and
+   1680 and fails any page whose Back, name or description stands off the edge the rest share. Fix every finding; never publish
+   on a failure (Seth, Dec 14: the Ask page's name sat on the gutter and the Field part's 264px right of it).
+5. The system itself, "North, taken apart" (https://claude.ai/artifact/8xmSY8Nvpm35QyBt9jvqEG), lives in `design-system/case`.
    refresh.sh copies the prototype in as `north.html`, captures every layer from it (`tools/ds/capture-case.js` into `img/`) and
    builds `parts.json` (`tools/ds/case-build.mjs`) from `parts.src.json`, `motion.json` and `DESIGN-RULES.md`. Never edit
    `parts.json` by hand: a timing comes from a token, and a track without one says where it lives (`literal`). Publish
