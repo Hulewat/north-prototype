@@ -94,6 +94,28 @@ Walk the checklist at the end of {BASE}SPEC.md and compare the motion to the cli
 Everything at once: {BASE}north-design-system.zip . The same components, live, for people: {SITE}components/
 """
 open(os.path.join(DS, "AGENTS.md"), "w").write(agents)
+# the same brief on the page itself, so the link alone is enough: an agent that reads only this page has every rule and URL
+def md_html(md):
+    out, lst = [], None
+    def link(m): u = m.group(1).rstrip(".,;:"); rest = m.group(1)[len(u):]; return f'<a href="{u}">{u}</a>{rest}'
+    def inline(t): return re.sub(r"(https://[^\s)]+)", link, E(t))  # a full stop after an address is the sentence's, not the address's
+    for ln in md.split("\n"):
+        if ln.startswith("## "):
+            if lst: out.append(f"</{lst}>"); lst = None
+            out.append(f"<h3>{E(ln[3:])}</h3>"); continue
+        m = re.match(r"^(\d+\.|-) (.*)", ln)
+        if m:
+            t = "ol" if m.group(1)[0].isdigit() else "ul"
+            if lst != t:
+                if lst: out.append(f"</{lst}>")
+                out.append(f"<{t}>"); lst = t
+            out.append(f"<li>{inline(m.group(2))}"); continue
+        if ln.startswith("  ") and lst: out[-1] += " " + inline(ln.strip()); continue
+        if lst: out.append(f"</{lst}>"); lst = None
+        if ln.strip(): out.append(f"<p>{inline(ln)}</p>")
+    if lst: out.append(f"</{lst}>")
+    return "\n".join(out)
+brief_html = md_html(agents[agents.index("## Read first"):agents.index("## Components (")])
 open(os.path.join(DS, "llms.txt"), "w").write(f"""# North design system
 
 > North's components, look and motion, for building a product on them. Start with {BASE}AGENTS.md .
@@ -162,6 +184,10 @@ pre{{background:var(--well,#e8e8e8);border-radius:8px;padding:14px 16px;overflow
 table{{width:100%;border-collapse:collapse;font-size:14px}} td{{padding:10px 12px 10px 0;border-bottom:.5px solid var(--line,#e8e8e8);vertical-align:top}}
 td:first-child{{white-space:nowrap;font-weight:500}} td:last-child{{color:var(--ink,#545454)}}
 .x-scroll{{overflow-x:auto}}
+.x-ai{{font-size:14px;margin-top:4px}}
+.x-brief{{columns:2 440px;column-gap:48px;margin-top:20px;font-size:14px}}
+.x-brief h3{{break-after:avoid;margin-top:18px}} .x-brief ol,.x-brief ul{{margin:0 0 8px;padding-left:20px;color:var(--ink,#545454)}}
+.x-brief li{{margin-bottom:6px;break-inside:avoid}} .x-brief a{{overflow-wrap:anywhere}}
 .x-cols{{columns:2 420px;column-gap:48px;margin-top:18px}}
 .x-grp{{break-inside:avoid;margin-bottom:28px}}
 .x-grp ul{{list-style:none;margin:0;padding:0}}
@@ -177,7 +203,8 @@ figure{{margin:0}} figure img{{display:block;width:100%;border-radius:8px;backgr
 <div class="x-hero">
 <div><h1>North design system</h1>
 <p>North's components, how they look and how they move. Browse them, build with them, or hand them to an AI agent: it's one
-system and one address for all three.</p></div>
+system and one address for all three.</p>
+<p class="x-ai">AI agent reading this page? Everything you need is on it, under For AI agents; the brief is also at <a href="{BASE}AGENTS.md">{BASE}AGENTS.md</a>.</p></div>
 <div class="x-live" aria-label="Live components from the bundle"><div id="p1"></div><div id="p2"></div></div>
 </div>
 <div class="x-doors">
@@ -191,7 +218,9 @@ system and one address for all three.</p></div>
 <h2>For AI agents</h2>
 <p>Paste this to any coding agent (Codex, Claude, Cursor). It reads the brief and fetches the rest itself.</p>
 <div class="x-prompt"><code id="prompt">{E(PROMPT)}</code><button type="button" class="x-go" id="copy">Copy</button></div>
-<p><a href="AGENTS.md">AGENTS.md</a> is the brief; <a href="llms.txt">llms.txt</a> is the same index in the form agents look for.</p>
+<p>Or just give it this page's link: the brief is written out below. <a href="AGENTS.md">AGENTS.md</a> is the same brief as a file;
+<a href="llms.txt">llms.txt</a> is the index in the form agents look for.</p>
+<div class="x-brief">{brief_html}</div>
 </div></section>
 
 <section class="x-band" id="build"><div class="x-in">

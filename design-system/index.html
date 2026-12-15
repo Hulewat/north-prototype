@@ -35,6 +35,10 @@ pre{background:var(--well,#e8e8e8);border-radius:8px;padding:14px 16px;overflow-
 table{width:100%;border-collapse:collapse;font-size:14px} td{padding:10px 12px 10px 0;border-bottom:.5px solid var(--line,#e8e8e8);vertical-align:top}
 td:first-child{white-space:nowrap;font-weight:500} td:last-child{color:var(--ink,#545454)}
 .x-scroll{overflow-x:auto}
+.x-ai{font-size:14px;margin-top:4px}
+.x-brief{columns:2 440px;column-gap:48px;margin-top:20px;font-size:14px}
+.x-brief h3{break-after:avoid;margin-top:18px} .x-brief ol,.x-brief ul{margin:0 0 8px;padding-left:20px;color:var(--ink,#545454)}
+.x-brief li{margin-bottom:6px;break-inside:avoid} .x-brief a{overflow-wrap:anywhere}
 .x-cols{columns:2 420px;column-gap:48px;margin-top:18px}
 .x-grp{break-inside:avoid;margin-bottom:28px}
 .x-grp ul{list-style:none;margin:0;padding:0}
@@ -50,7 +54,8 @@ figure{margin:0} figure img{display:block;width:100%;border-radius:8px;backgroun
 <div class="x-hero">
 <div><h1>North design system</h1>
 <p>North's components, how they look and how they move. Browse them, build with them, or hand them to an AI agent: it's one
-system and one address for all three.</p></div>
+system and one address for all three.</p>
+<p class="x-ai">AI agent reading this page? Everything you need is on it, under For AI agents; the brief is also at <a href="https://hulewat.github.io/north-prototype/design-system/AGENTS.md">https://hulewat.github.io/north-prototype/design-system/AGENTS.md</a>.</p></div>
 <div class="x-live" aria-label="Live components from the bundle"><div id="p1"></div><div id="p2"></div></div>
 </div>
 <div class="x-doors">
@@ -64,7 +69,40 @@ system and one address for all three.</p></div>
 <h2>For AI agents</h2>
 <p>Paste this to any coding agent (Codex, Claude, Cursor). It reads the brief and fetches the rest itself.</p>
 <div class="x-prompt"><code id="prompt">Build with the North design system. Read https://hulewat.github.io/north-prototype/design-system/AGENTS.md first and follow it.</code><button type="button" class="x-go" id="copy">Copy</button></div>
-<p><a href="AGENTS.md">AGENTS.md</a> is the brief; <a href="llms.txt">llms.txt</a> is the same index in the form agents look for.</p>
+<p>Or just give it this page's link: the brief is written out below. <a href="AGENTS.md">AGENTS.md</a> is the same brief as a file;
+<a href="llms.txt">llms.txt</a> is the index in the form agents look for.</p>
+<div class="x-brief"><h3>Read first</h3>
+<ol>
+<li><a href="https://hulewat.github.io/north-prototype/design-system/project/README.md">https://hulewat.github.io/north-prototype/design-system/project/README.md</a> : how the system loads, and the rules that hold everywhere.
+<li><a href="https://hulewat.github.io/north-prototype/design-system/project/api/tokens.md">https://hulewat.github.io/north-prototype/design-system/project/api/tokens.md</a> : every colour, type size, spacing step, radius and shadow, and the one job each does.
+<li>For each component you use, its guide (listed below) and its entry in <a href="https://hulewat.github.io/north-prototype/design-system/project/choose.json">https://hulewat.github.io/north-prototype/design-system/project/choose.json</a> (use it for, not for, its states, what isn&#x27;t designed yet).
+<li><a href="https://hulewat.github.io/north-prototype/design-system/SPEC.md">https://hulewat.github.io/north-prototype/design-system/SPEC.md</a> : interaction patterns, motion and charts, each linked to its source line, and the checklist.
+</ol>
+<p>(The project README&#x27;s index names api/components/&lt;Comp&gt;.md; those don&#x27;t exist. Use the guides below.)</p>
+<h3>Load it</h3>
+<ul>
+<li>Tokens: <a href="https://hulewat.github.io/north-prototype/design-system/project/tokens.css">https://hulewat.github.io/north-prototype/design-system/project/tokens.css</a> (CSS variables and fonts); <a href="https://hulewat.github.io/north-prototype/design-system/project/tokens.json">https://hulewat.github.io/north-prototype/design-system/project/tokens.json</a> for tools.
+<li>Components: <a href="https://hulewat.github.io/north-prototype/design-system/project/components/bundle.css">https://hulewat.github.io/north-prototype/design-system/project/components/bundle.css</a> then <a href="https://hulewat.github.io/north-prototype/design-system/project/components/bundle.js">https://hulewat.github.io/north-prototype/design-system/project/components/bundle.js</a> (defines window.North). Or port from the source: <a href="https://hulewat.github.io/north-prototype/source/src/">https://hulewat.github.io/north-prototype/source/src/</a> (React 18, motion/react, CSS variables).
+<li>Motion: every duration and easing from <a href="https://hulewat.github.io/north-prototype/design-system/project/motion.json">https://hulewat.github.io/north-prototype/design-system/project/motion.json</a>. Never type a timing by hand.
+</ul>
+<h3>Hold to these</h3>
+<ul>
+<li>Colour comes from the tokens, never a typed hex. Each colour has one meaning; grey is never a category.
+<li>No drop shadows, no white surfaces or outlines added to components, never a box inside a box.
+<li>Inside a block, two sizes and two weights; emphasis comes from room, not size.
+<li>A move is navy (filled) or outlined, never grey text. One filled move in view: the main one on the left, the rest on the right, on one line. No pills.
+<li>Hover grows from the pointer, a selection from where you clicked, a menu out of its button; things open where they sit. Nothing pops on, nothing moves by itself.
+<li>Every chart answers the pointer with the system&#x27;s tooltip and hover.
+</ul>
+<h3>Before calling it done</h3>
+<p>Walk the checklist at the end of <a href="https://hulewat.github.io/north-prototype/design-system/SPEC.md">https://hulewat.github.io/north-prototype/design-system/SPEC.md</a> and compare the motion to the clips:</p>
+<ul>
+<li><a href="https://hulewat.github.io/north-prototype/docs/moments/agents_hover.gif">https://hulewat.github.io/north-prototype/docs/moments/agents_hover.gif</a>
+<li><a href="https://hulewat.github.io/north-prototype/docs/moments/answer_actions.gif">https://hulewat.github.io/north-prototype/docs/moments/answer_actions.gif</a>
+<li><a href="https://hulewat.github.io/north-prototype/docs/moments/dropdown_from_button.gif">https://hulewat.github.io/north-prototype/docs/moments/dropdown_from_button.gif</a>
+<li><a href="https://hulewat.github.io/north-prototype/docs/moments/meetings_calendar.gif">https://hulewat.github.io/north-prototype/docs/moments/meetings_calendar.gif</a>
+<li><a href="https://hulewat.github.io/north-prototype/docs/moments/sidebar_hover.gif">https://hulewat.github.io/north-prototype/docs/moments/sidebar_hover.gif</a>
+</ul></div>
 </div></section>
 
 <section class="x-band" id="build"><div class="x-in">
