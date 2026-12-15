@@ -2855,8 +2855,18 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const b = sxBox(); secDoc._ly = secDoc.scrollTop; colW(c, b.w); Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
     const E = "cubic-bezier(.32,.72,0,1)", D = now ? 1 : 620, t0 = performance.now() - (now ? 1e4 : 0); /* open.expand */
     c.animate([{ left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }], { duration: D, easing: E, fill: "forwards" });
-    const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, sxFitTf(c, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); else if (sxOpenEl === c) { phFit(c); viewFit(c); } } /* fitted again once the box has its final size */; c._ut = 0; requestAnimationFrame(follow); const live = liveStart(c); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; if (!live) kitVersions(c, true); sxGuard(c); }, D - 60);
+    const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, sxFitTf(c, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); else if (sxOpenEl === c) { phFit(c); viewFit(c); } } /* fitted again once the box has its final size */; c._ut = 0; requestAnimationFrame(follow); const live = liveStart(c); escWire(c); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; if (!live) kitVersions(c, true); sxGuard(c); }, D - 60);
     [hd, c.querySelector(".sk-n")].filter(Boolean).forEach((e, i) => e.animate([{ opacity: 0, transform: i ? "translateX(12px)" : "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 260 + i * 60, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" })); }
+  /* Esc inside an open part (your cursor in its field) is the part's first: it closes what the part has open, or lets go of the field.
+     When it changes nothing there, the part has nothing left of its own to close, so it goes back, as Esc does anywhere on the page */
+  const escWire = (c) => { const fr = c.querySelector("iframe"); if (!fr._escL) { fr._escL = true; fr.addEventListener("load", () => sxOpenEl === c && escWire(c)); }
+    const w = fr.contentWindow, d = w && w.document; if (!d || !d.body || d._escW || d.location.href === "about:blank") return; d._escW = true;
+    const up = () => { if (sxOpenEl !== c) return; cardHome() ? cardBack() : sxClose(); window.focus(); };
+    w.addEventListener("keydown", (e) => { if (e.key !== "Escape" || !e.isTrusted || sxOpenEl !== c) return; const ae = d.activeElement, typing = ae && ae !== d.body && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable);
+      const open = typing || [...d.querySelectorAll(LVF + ", .rt-sheet, .fm, [aria-modal], [aria-expanded='true'], .is-open")].some((x) => { const r = x.getBoundingClientRect(), cs = w.getComputedStyle(x); return r.width > 2 && r.height > 2 && cs.visibility !== "hidden" && +cs.opacity > 0.05; });
+      if (!open) return up(); /* nothing of its own open: back at once */
+      let n = 0; const mo = new w.MutationObserver((l) => l.forEach((r) => (n += r.addedNodes.length + r.removedNodes.length))); mo.observe(d.body, { childList: true, subtree: true });
+      setTimeout(() => { mo.disconnect(); if (!n && d.activeElement === ae) up(); }, 450); }, true); }; /* it had something open: that closes (and leaves); if nothing changed after all, back */
   /* closing a box puts its part back at rest: whatever it opened (a doc, a square, a menu) is put away the way you would, with Esc,
      so the closed card never keeps the open state (Seth, Dec 14: "when i close its the opens state") */
   const restPart = (c) => { try { const w = c.querySelector("iframe").contentWindow, d = w && w.document; if (!d || !d.body) return;

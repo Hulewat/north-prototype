@@ -311,6 +311,8 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   scrolled.
 - Every box opens from anywhere you can click on it, the live part inside it too (the Overview's Ring).
 - An open box stays where it opened: a part that focuses a field near its foot must not pull the section up under the box.
+- Esc works wherever your cursor is: inside an open part it first closes what the part has open (a sheet, a menu) or lets go of
+  the field, and the next Esc goes back.
 - A part's script finishes what it starts: a press that opens a menu goes on to pick from it, so the part never rests on a menu
   hanging off the box's foot (Seth, Dec 14: "whats this ... white box in the lower corner", the Google chat part). Closed again,
   it rests exactly as it did before you opened it.
