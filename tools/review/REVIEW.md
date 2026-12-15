@@ -298,3 +298,17 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   it sat on the edge. The frame has no safe areas of its own, so each of these is set for `.is-framed` in shell.html.
 - The frame is Seth's drawing (a flat black edge in a thin grey rim), drawn over the screen; the screen's corner (46) stays
   under the black edge all the way round.
+
+### The system page: everything you open, you can close, and it closes back to rest (Seth, Dec 14)
+- A part that opens something (a doc, a routine, a page) opens it in the part's own room with its own close, never full screen
+  over the system page with nothing to close it, and never over another version above it. Close the box and the part is at rest
+  again: the closed card never keeps an open state.
+- A tile or a card that takes you somewhere else (an Overview tile, a move card in a section) needs a way back to where you were:
+  open it as a card in place, Back returns.
+- The notes sit on the right for every part, the same everywhere; a wide part is set smaller beside them, not given the notes
+  underneath.
+- A closed card shows its part whole: nothing cut off at an edge, nothing drawn behind the card's name.
+
+### A routine card is one surface (Seth, Dec 14)
+- The whole card is the routine's gradient, as on the phone; no paper panel inside it (a box in a box). Its outlined move
+  (Edit it) is cream with its outline so it holds on the gradient.
