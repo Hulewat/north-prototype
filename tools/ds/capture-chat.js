@@ -3,7 +3,7 @@ const OUT2 = (process.env.DS_TMP || __dirname) + '/cap3.json';
 const items = [];
 const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
 (async () => { const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); const errs = []; p.on('pageerror', (e) => errs.push(e.message));
-  const go = async (hash) => { await p.goto('about:blank'); await p.goto('file:///home/claude/north-prototype._/index.html' + (hash ? '#' + hash : '')); await p.waitForTimeout(3600); };
+  const go = async (hash) => { await p.goto('about:blank'); await p.goto('file://' + require('path').resolve(__dirname, '../../index.html') + (hash ? '#' + hash : '')); await p.waitForTimeout(3600); };
   // snap the element (and, if given, extra floating elements like tooltips positioned relative to it)
   const snap = async (sel, idx = 0) => p.evaluate(({ sel, idx }) => {
     const t = typeof sel === 'string' ? document.querySelectorAll(sel)[idx] : null; if (!t) return null;
@@ -42,10 +42,7 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   const ask = async (q, wait = 9000) => { const inp = p.locator('.chat-compose textarea, .chat-compose input, .chat-input textarea, .chat-input input').first(); await inp.click().catch(() => {}); await p.keyboard.type(q); await p.keyboard.press('Enter'); await p.waitForTimeout(wait); };
   await go('');
   // routines: the offer North makes in a conversation (Beyonce's Monday sync)
-  await hash('dashboard'); const rb = p.locator('.demo-routine'); if (await rb.count()) { await rb.first().evaluate((e) => e.click()); await p.waitForTimeout(3500);
-  else console.log('  no routine demo');
   // a job landing: the toast
-  await go(''); await hash('dashboard'); const jb = p.locator('.demo-land').first(); if (await jb.count()) { await jb.evaluate((e) => e.click()); await p.waitForTimeout(700);
   // actions North drafts in the chat: a meeting, a task, a message
   await go('');
   await ask('Book a meeting with Heather tomorrow about the hiring plan');
@@ -55,7 +52,6 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await go('');
   await ask('Why is Outbound behind?', 10000);
   const li = await last('.ch-msg.ch-north-msg');
-  const gc = p.locator('.ch-gc').last(); if (await gc.count()) { await gc.click(); await p.waitForTimeout(1400);
   // routines you have, on the Agents page
   await go('agents'); const rl = p.locator('.rtl, [class*="rt-list"], .rl'); console.log('  routine list count', await rl.count());
   fs.writeFileSync(OUT2, JSON.stringify({ items })); console.log('items', items.length, 'errors', errs.slice(0, 3).join(' ; ') || 'none'); await b.close(); })();
