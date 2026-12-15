@@ -334,9 +334,13 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - The whole card is the routine's gradient, as on the phone; no paper panel inside it (a box in a box). Its outlined move
   (Edit it) is cream with its outline so it holds on the gradient.
 - Editing a routine changes what it is and when it runs (Seth, Dec 14: "a time like once a week or exact time also you should
-  be able to edit what the routine is"). Its title becomes "What it does", a field in its place; a routine on a clock is How
+  be able to edit what the routine is"). Its title becomes "Name", a field in its place; a routine on a clock is How
   often | Day | Time, three of North's menus (Time takes a typed 7:10); one that starts from a moment picks the moment or "On
   a schedule". Never a row of pills for a time. Save is navy and Cancel is an outlined move, never grey text.
+- Editing shows what the routine does in full (Seth, Dec 15: "needs to show the description when editing. look at our skills
+  and automations … they're much longer"). Every routine has a description written like a skill or a scheduled task: several
+  sentences, in your words, in a "What it does" box that grows as it wraps. It never says when it runs or who sees it; those
+  are their own fields. The same Name and What it does in every edit: the chat card, the deck review and the Agents page.
 - A field's menu opens over whatever is below it (the next version on the system page, the next message), never under it, and
   a long list opens on what's chosen and takes your typing at once.
 
@@ -355,6 +359,9 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - Opening or closing a part, what's inside never moves once you can see it (Seth, Dec 15: "a jump when coming into place and
   settling"). It's framed for where it ends while it's faded out, held still on the page while the box grows or shrinks around
   it, and nothing else (a refit, a late layout of its versions) places it until the box has landed. `tools/review/case-motion.js`.
+- Closing a part fades it off where it is; it never shrinks back into its slot (Seth, Dec 15: "closing it still pops back into
+  place. when it closes it can just fade off cleanly"). Everything that belongs to the open page (its Back too) fades with it, and
+  the card comes back in its own place on its own paper: a slot never shows empty or in the grid's grey.
 - Responsive, never one window size (Seth, Dec 15: "it needs to be responsive"). Every page works from a small laptop (1024) to a
   big monitor (2560): the page stops growing at 1440 with its side panel beside it, and the rest of a big screen is paper, never
   a part sitting small in a box a screen wide or notes at the far edge; under about 1180 an open part's notes go under it, never

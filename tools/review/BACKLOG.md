@@ -21,6 +21,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   page draws its name late; wait for the h1 rather than a fixed time.
 - Leftover: capture-chat.js captures nothing since Dec 14 (every part moved to live rendering) but still drives the chat for
   about a minute each rebuild. Remove it from refresh.sh once nothing reads cap3.json (cards-to-system.py still opens it).
+- The closed Answer part (Chat) plays its answer again as it comes to rest, and now and then it's framed again when the answer
+  finishes (5 to 125px, a second after it shows). Frame it on the finished answer from the start. Found Dec 15 by case-motion.
 
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
 - Colours: one left typed on purpose, ink #545454 in the CSS, because the phone redefines --ink as #292929 (.nmc, .mx, .mwk).
@@ -44,6 +46,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   no line over it; See all pages have no eyebrow; "When a deal enters its last 10 days"; the type rule follows the pages (15px
   section headings, 600 for names and figures); the Ask bubble stays as it opens. Also fixed: files.jsx threw "base is not
   defined" every 300ms once a file's host left the page.
+- Dec 15: closing a part fades it off where it is (its Back with it) and the card fades back on its own paper; Back from a page
+  opened on the Overview fades too. Nothing shrinks back into its slot any more.
 - Dec 15: responsive, not one window size: the system page stops growing at 1440 (the side panel beside it) and leaves the
   rest of a big monitor as paper; under about 1180 an open part's notes go under it so it keeps its width (at 1024 it was half
   size). Checks run 1024 and 2560 by day, 1024 to 2560 overnight.

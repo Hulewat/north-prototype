@@ -717,6 +717,7 @@ pre.spec-out .s { color: var(--teal); }
 .sk.is-open { position: absolute; z-index: 6; cursor: default; box-shadow: 0 0 0 1px var(--line); }
 .sk.is-open iframe { pointer-events: auto; }
 .sk.is-open > b { opacity: 0; }
+.sk.is-back::after { content: ""; position: absolute; inset: 0; z-index: 5; background: var(--paper); pointer-events: none; } /* a closed part's paper, over what's on it until that has drawn: sxClose */
 .sk-ph { background: var(--paper); }
 .sk-n { position: absolute; top: 0; right: 0; bottom: 0; width: 312px; background: var(--paper); z-index: 3; } /* .side: where the side panel sits, as it is */
 .sk.is-nb .sk-n { right: auto; bottom: auto; background: none; z-index: 2; }
@@ -2569,9 +2570,11 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     setTimeout(() => { if (OPENING && OPENING.C === C) { OPENING = null; CARD = null; cardBusy = false; } }, 1500); }; /* the page never came: nothing to open */
   const openGrow = () => { const O = OPENING; OPENING = null; if (!O) return; const d = O.C.doc; d.hidden = false; d.style.zIndex = 8; hole(d, O.r0); d.scrollTop = O.C.sy;
     tweenHole(d, O.r0, fullR(), 620, () => { d.hidden = true; d.style.zIndex = ""; unhole(d); cardBusy = false; }); };
-  const cardBack = () => { const C = cardHome(); if (!C || cardBusy) return; cardBusy = true; const d = C.doc; d.hidden = false; d.style.zIndex = 8; hole(d, fullR()); d.scrollTop = C.sy;
-    requestAnimationFrame(() => { d.scrollTop = C.sy; const e = C.find && C.find(), F = fullR(), r1 = e ? rectOf(e) : { x: F.w / 2, y: F.h / 2, w: 0, h: 0 };
-      tweenHole(d, F, r1, 460, () => { if (sxOpenEl) sxClose(true); CARD = null; RET = C; nav(C.from, "back"); setTimeout(() => RET === C && backDone(), 1500); }); }); };
+  /* back to the Overview: the open page fades off and the Overview is there as you left it, its card in its place. Like closing a
+     part, it never shrinks back into the card (Seth, Dec 15: "when it closes it can just fade off cleanly") */
+  const cardBack = () => { const C = cardHome(); if (!C || cardBusy) return; cardBusy = true; const d = C.doc; d.hidden = false; d.style.zIndex = 8; unhole(d); d.scrollTop = C.sy;
+    const a = d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" }); /* pageSwap's fade, motion-spec.js */ requestAnimationFrame(() => (d.scrollTop = C.sy));
+    a.onfinish = () => { if (sxOpenEl) sxClose(true); CARD = null; RET = C; nav(C.from, "back"); setTimeout(() => RET === C && backDone(), 1500); }; };
   // back where it came from: that page as you left it (kept, not drawn again), whole again
   const backDone = () => { const R = RET; RET = null; if (!R) return; const d = R.doc; unhole(d); d.style.zIndex = ""; d.hidden = false; d.scrollTop = R.sy; cardBusy = false; };
   // an open box is a page like any other: its header at the top left under Back, the component below it, and its notes where the
@@ -2631,7 +2634,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
        not working"): the box changes size while what's inside fades through. The part fades out as it rests, is laid out for where it's
        going while it can't be seen, and fades in already there, so its two framings never have to meet halfway */
     const fr0 = c.querySelector("iframe"), swap = () => { if (sxOpenEl !== c) return; leaveAll(c); showState(c, -1); c._user = null; c._opened = true; c._opening = !now; /* its versions are laid out now, unseen, by kitMeasure's end, never after it fades in */ const d = fr0.contentDocument; if (d && d.body) { d.body.classList.remove("x-gfx"); colW(c, sxBox().w); if (d.readyState === "complete") kitMeasure(c); } }; /* measured again open: closed, a part can hide what it is (the tooltip's tip) */
-    sxOpenEl = c; c._ga = [c.style.gridColumn, c.style.gridRow]; c.style.gridColumn = c.style.gridRow = "auto"; /* placed by its own left and top on the grid, not inside its grid area */ c.classList.add("is-open"); secDoc.classList.add("is-locked");
+    sxOpenEl = c; c._ga = [c.style.gridColumn, c.style.gridRow]; c.style.gridColumn = c.style.gridRow = "auto"; /* placed by its own left and top on the grid, not inside its grid area */ c.classList.remove("is-back"); c.classList.add("is-open"); secDoc.classList.add("is-locked");
     backShow(cardHome() ? NAME[CARD.from] || "Back" : SECS[cur] ? SECS[cur].name : "Back"); const hd = h("div", "sk-h", c); hd.innerHTML = PH(name, esc(intro.replace(/`/g, ""))); { const rs = h("button", "sk-rs", hd, "Reset"); rs.type = "button"; rs.title = "Put it back the way it starts"; rs.onclick = () => sxReset(c); } drawSide(); /* its header, then its notes (people) or the side panel (agents) */
     const b = sxBox(); secDoc._ly = secDoc.scrollTop; Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
     const E = "cubic-bezier(.32,.72,0,1)", D = now ? 1 : 620, t0 = performance.now() - (now ? 1e4 : 0); /* open.expand */
@@ -2667,24 +2670,33 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
      so the closed card never keeps the open state (Seth, Dec 14: "when i close its the opens state") */
   const restPart = (c) => { try { const w = c.querySelector("iframe").contentWindow, d = w && w.document; if (!d || !d.body) return;
     for (let i = 0; i < 2; i++) setTimeout(() => d.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, which: 27, bubbles: true, cancelable: true })), i * 140); } catch {} };
-  function sxClose(now) { const c = sxOpenEl; if (!c) return; restPart(c); sxOpenEl = null; $("back").style.left = ""; const r0 = c._r0, b = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight };
-    backShow(trail.length ? NAME[trail[trail.length - 1]] || "Back" : ""); drawSide();
+  function sxClose(now) { const c = sxOpenEl; if (!c) return; restPart(c); sxOpenEl = null; const r0 = c._r0, b = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight };
+    /* the page around it changes back (Back's label, the side panel) only once the open part is gone: done first, the open page
+       jumped up 60px as Back left, then faded */
+    const around = () => { $("back").style.left = ""; backShow(trail.length ? NAME[trail[trail.length - 1]] || "Back" : ""); drawSide(); };
     const fr0 = c.querySelector("iframe");
     /* laid out as it rests again, while it can't be seen: the open page's height and column were the open box's */
     const rest = () => { if (c._rested) return; c._rested = c._shut = true; c._ut = 0; c._xo = false; c._sy = 0; const d = fr0.contentDocument; d && d.body && (d.body.classList.remove("x-open", "x-leave"), d.body.classList.add("x-gfx")); d && d.documentElement && ["--view-h", "--col-w"].forEach((k) => d.documentElement.style.removeProperty(k)); fr0.style.height = fr0.style.width = "";
       c.querySelectorAll(".sk-dv").forEach((e) => e.remove()); d && d.querySelectorAll(".x-sh").forEach((k) => (k.style.transform = "")); c._uf = null; c._cam = null; c._inAt = performance.now() + 460; /* it rests on its own first framing, and its little performance waits before the camera moves again (a cropped part landed where the camera had last been and slid 250px once seen) */ if (d && d.body) kitMeasure(c); kitSet(c, kitTf(c, r0.w, r0.h, false)); };
     const done = () => { rest(); c.getAnimations().forEach((a) => a.cancel()); fr0.getAnimations().forEach((a) => a.cancel()); c.classList.remove("is-open"); c._opened = c._closing = c._shut = c._rested = false; ["left", "top", "width", "height"].forEach((k) => (c.style[k] = "")); if (c._ga) [c.style.gridColumn, c.style.gridRow] = c._ga; c.querySelectorAll(".sk-n, .sk-h").forEach((e) => e.remove()); c._ph && c._ph.remove(); secDoc.classList.remove("is-locked"); kitFit(c, c.clientWidth, c.clientHeight);
       if (cur && cur.startsWith("s-")) { try { history.replaceState(null, "", "#" + cur); } catch {} } };
-    if (now) return done();
-    c.querySelectorAll(".sk-n, .sk-h").forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }));
-    const E = "cubic-bezier(.32,.72,0,1)", D = 460, t0 = performance.now();
-    const a = c.animate([{ left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }], { duration: D, easing: E, fill: "forwards" });
-    c._closing = true; c._ut = 0; c._opening = false; c.querySelectorAll(".sk-dv").forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: "forwards" }));
-    /* and as it closes, what's in it already sits where it rests: framed for the card and held still on the page while the box
-       shrinks back around it (riding the box, it slid the last 8px into place once it could be seen) */
-    const hold = () => { if (!c._closing) return; const cs = getComputedStyle(c), tf = kitTf(c, r0.w, r0.h, false); if (tf) { tf.x += r0.x - parseFloat(cs.left); tf.y += r0.y - parseFloat(cs.top); kitSet(c, tf); } if (performance.now() - t0 < D + 20) requestAnimationFrame(hold); };
-    fr0.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }).onfinish = () => { rest(); requestAnimationFrame(hold); setTimeout(() => { if (!c._closing) return; c._uf = null; kitMeasure(c); kitSet(c, kitTf(c, r0.w, r0.h, false)); fr0.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "cubic-bezier(.22,1,.36,1)", fill: "both" }); }, 70); };
-    a.onfinish = done; }
+    if (now) { around(); return done(); }
+    /* it fades off where it is, and the card fades back in its own place: no shrinking back into the grid, no landing (Seth, Dec 15:
+       "closing it still pops back into place. when it closes it can just fade off cleanly"). The card is laid out as it rests while
+       nothing of it shows, so it comes back already where it sits */
+    c._closing = true; c._ut = 0; c._opening = false;
+    const OUT = { duration: 180, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }, IN = { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" }; /* off fast; back in on pageSwap's fade (motion-spec.js) */
+    const bk = $("back"), bka = bk.animate([{ opacity: 1 }, { opacity: 0 }], OUT); /* Back is the open part's, so it goes with it: left standing, "< Cards" sat over the section's first row as the box faded */
+    const a = c.animate([{ opacity: 1 }, { opacity: 0 }], OUT);
+    a.onfinish = () => { around(); bka.cancel(); if (!bk.hidden) bk.animate([{ opacity: 0 }, { opacity: 1 }], IN);
+      done(); c.classList.add("is-back");
+      /* the card's own paper is back in its slot at once, and what's on it fades in only once its page has drawn the resting layout.
+         Fading the whole card showed the grid's grey through the empty slot for a beat (the grey the hairlines are drawn from) */
+      let went = false; const go = () => { if (went) return; went = true; if (!c.classList.contains("is-back")) return;
+        /* framed again on its page as it now sits: a part whose page lays itself out a frame later (a chat part) was framed on its
+           open layout and jumped 126px half a second after it showed */
+        if (fr0.contentDocument && fr0.contentDocument.body) { kitMeasure(c); kitFit(c, c.clientWidth, c.clientHeight); } c.animate([{ opacity: 1 }, { opacity: 0 }], { ...IN, pseudoElement: "::after" }).onfinish = () => c.classList.remove("is-back"); };
+      const w = fr0.contentWindow; if (w) w.requestAnimationFrame(() => w.requestAnimationFrame(() => setTimeout(go, 0))); setTimeout(go, 200); }; }
   secDoc.addEventListener("wheel", (e) => { const c = sxOpenEl; if (!c || !c.contains(e.target) || e.target.closest(".sk-n")) return; e.preventDefault(); sxScroll(c, e.deltaY); }, { passive: false });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && sxOpenEl && !secDoc.hidden && !(e.target.closest && e.target.closest(".fd"))) { e.stopImmediatePropagation(); cardHome() ? cardBack() : sxClose(); } }, true);
   addEventListener("resize", () => { if (sxOpenEl) { const b = sxBox(); colW(sxOpenEl, b.w); requestAnimationFrame(() => kitMeasure(sxOpenEl)); sxOpenEl.getAnimations().forEach((a) => a.cancel()); Object.assign(sxOpenEl.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(sxOpenEl); } if (!secDoc.hidden) { const g = secDoc.querySelector(".sx"); if (g && !sxOpenEl && getComputedStyle(g).gridTemplateColumns.split(" ").length !== g._C) sxPack(g); secDoc.querySelectorAll(".sk:not(.is-open)").forEach((c) => kitFit(c, c.clientWidth, c.clientHeight)); } }); /* crossing to narrow re-packs the grid for its columns */
