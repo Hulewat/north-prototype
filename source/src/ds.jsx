@@ -14,7 +14,9 @@ import { MetricTile, METRICS, PREVIEW, Seg, LEAD_OPEN_H, KeyMetrics, ArrChart, S
 import { MobileApp } from "./mobile.jsx";
 import { MKeys, MGoals, Detail, openFrom } from "./mhome.jsx";
 import { GOAL_IDS, goalOpenH, NeedsYou, needsOf, useGoalStore } from "./goals.jsx";
-import { DeckCover, Channels, DealSteps, stepsOf, Sec } from "./teams.jsx";
+import { DeckCover, Channels, DealSteps, stepsOf, Sec, TheirSide } from "./teams.jsx";
+import { Meetings } from "./meetings.jsx";
+import { Score as MonthScore } from "./field.jsx";
 import { ROOMS, nameOf as roomName } from "./account.jsx";
 import { useInProgress, WorkRows } from "./work.jsx";
 import { getWho } from "./seat.js";
@@ -154,6 +156,16 @@ function CheckboxDemo() { const room = ROOMS.coast, d = room.deal, [done, setDon
 // itself, OK it and it moves to done. On the phone, its Work page (mwork.jsx)
 function WorkRowsDesk() { const me = getWho() === "sam" ? "sam" : "seth", { now, needle, see, snz } = useInProgress({ me }), [openP, setOpenP] = useState(null), [allP, setAllP] = useState(false);
   return <FileStage><section className="wk-s dsx-wk"><div className="wk-sh"><h2 className="dh-sec">In Progress</h2></div><WorkRows now={now} me={me} needle={needle} see={see} snz={snz} openP={openP} setOpenP={setOpenP} allP={allP} setAllP={setAllP} /></section></FileStage>; }
+// what needs you, as Your Day has it (goals.jsx NeedsYou): yours first, three at a time, then the row of what agents can take;
+// open one and act, and it goes to In progress. On the phone, the Day's decision cards (mday.jsx Calls)
+const NeedsYouDesk = () => <div className="nd-wrap dsx-nd"><NeedsYou /></div>;
+// the meetings, calendar first (meetings.jsx Meetings): the mini month and week on the left, the week on the right; open a
+// meeting and it grows open with its recap. On the phone, the Day's calendar (mday.jsx)
+const CalendarDesk = () => <div className="ch dhp mg dsx-wide dsx-cal"><Meetings M={M0} /></div>;
+// the month so far, as Sam's Home has it (field.jsx Score): New ARR against pace and target; point at any day for its figures
+const MonthSoFarDemo = () => <Acts><div className="dsx-wide dsx-score"><MonthScore /></div></Acts>;
+// their side of a deal (teams.jsx TheirSide, Coastline's): each contact, and Add them for someone new
+const TheirSideDemo = () => <Acts><div className="vp vp-deal dsx-steps"><TheirSide room={ROOMS.coast} me={getWho() === "sam"} /></div></Acts>;
 // a part with a phone twin: Desktop | Phone, the product's own switch (App.jsx Seg, as the open tile's lenses use it)
 function Views({ id, desk, phone }) {
   const [v, setV] = useState("desk");
@@ -227,6 +239,10 @@ export const TYPES = {
   TickRows: [["Ranked rows with tick meters", () => <TickRowsDemo />]],
   Checkbox: [["A deal's next steps", () => <CheckboxDemo />]],
   WorkList: [["Work in progress", () => <Views id="wk-view" desk={<WorkRowsDesk />} phone={<PhoneApp start="work" />} />]],
+  NeedsYou: [["What needs you", () => <Views id="nd-view" desk={<NeedsYouDesk />} phone={<PhoneApp start="day" />} />]],
+  Calendar: [["The day's meetings", () => <Views id="cal-view" desk={<CalendarDesk />} phone={<PhoneApp start="day" />} />]],
+  MonthSoFar: [["The month so far", () => <MonthSoFarDemo />]],
+  TheirSide: [["Their side of a deal", () => <TheirSideDemo />]],
   Sidebar: [["Sidebar", () => <SidebarDemo />]],
   TopBar: [["The top of a phone page", () => <PhoneApp start="day" />]],
   Menu: [["The phone's menu", () => <PhoneApp start="day" open={["header.nmc-top .mwk-bar button", 0]} />]],
@@ -254,7 +270,7 @@ function Preview({ type }) {
   ))}{more > 0 && <button type="button" className="dsx-more" onClick={() => setOpen((o) => !o)}>{open ? "Show less" : `Show ${more} more`}</button>}</div></MotionCtx.Provider>;
 }
 
-const CSS = `.dsx-ch .tm-under{display:none}.dsx-nd{width:876px;margin:0}.dsx-steps{width:429px;margin:0}.dsx-wk.wk-s{margin:0}.dsx-toast{position:relative;width:520px;height:72px}.dsx-toast .chat-toast{bottom:20px}.dsx-card{height:394px;display:flex;flex-direction:column}.dsx-card>.card{flex:1}.dsx-side{position:relative;width:240px;height:720px;display:flex}.dsx-side>*{flex:1}.dsx-main.main{display:block;border:0;border-radius:0;overflow:visible;background:none;width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-main){width:auto}.dsx-deck{width:calc((100% - 40px) * 1.15 / 2.15)}.dsx-rt{width:600px}.dsx-agt{width:341px}.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
+const CSS = `.dsx-cal .mg-grid{margin:0}.dsx-score{max-width:900px}.dsx-ch .tm-under{display:none}.dsx-nd{width:876px;margin:0}.dsx-steps{width:429px;margin:0}.dsx-wk.wk-s{margin:0}.dsx-toast{position:relative;width:520px;height:72px}.dsx-toast .chat-toast{bottom:20px}.dsx-card{height:394px;display:flex;flex-direction:column}.dsx-card>.card{flex:1}.dsx-side{position:relative;width:240px;height:720px;display:flex}.dsx-side>*{flex:1}.dsx-main.main{display:block;border:0;border-radius:0;overflow:visible;background:none;width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-main){width:auto}.dsx-deck{width:calc((100% - 40px) * 1.15 / 2.15)}.dsx-rt{width:600px}.dsx-agt{width:341px}.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
 function boot() { if (ready) return; ready = true; document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 // single components, as the product draws them, for the system page to show and drive on their own (no page around them)

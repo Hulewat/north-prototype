@@ -6,7 +6,7 @@ import { scopedAgentsCss } from "./scope-agents-css.mjs";
 
 const dest = process.argv[2];
 if (!dest) throw new Error("pass the design system project folder");
-const names = ["Column", "StackedColumn", "Line", "HorizontalBars", "DailyTicks", "TickBar", "Ring", "Ruler", "Range", "Area", "Field", "EmailField", "PhoneField", "AmountField", "SelectField", "Heatmap", "MetricTile", "GoalTiles", "Deck", "FileTiles", "RoutineCard", "Card", "Sidebar", "TopBar", "Menu", "Sheet", "Toast", "ListRow", "TickRows", "Checkbox", "WorkList"];
+const names = ["Column", "StackedColumn", "Line", "HorizontalBars", "DailyTicks", "TickBar", "Ring", "Ruler", "Range", "Area", "Field", "EmailField", "PhoneField", "AmountField", "SelectField", "Heatmap", "MetricTile", "GoalTiles", "Deck", "FileTiles", "RoutineCard", "Card", "Sidebar", "TopBar", "Menu", "Sheet", "Toast", "ListRow", "TickRows", "Checkbox", "WorkList", "NeedsYou", "Calendar", "MonthSoFar", "TheirSide"];
 const out = await build({
   entryPoints: ["src/ds.jsx"], bundle: true, minify: true, format: "iife", jsx: "automatic", write: false,
   define: { "process.env.NODE_ENV": '"production"' }, loader: { ".css": "text", ".svg": "text" }, target: "es2020",

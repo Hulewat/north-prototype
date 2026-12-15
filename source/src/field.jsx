@@ -1037,7 +1037,7 @@ function LogosStory({ M, tight }) {
 // Today's three figures are Company Health's. The day-by-day path between Oct 1 and today is drawn, not measured
 // (the same way the opened chart's pace lens draws it), and the chart says so.
 const P92 = 92;
-function Score({ onAsk }) {
+export function Score({ onAsk }) {
   const col = C.navy; // the number's own line is navy: green would say "good" while it sits behind pace
   const box = useRef(null), [w, setW] = useState(1100);
   useLayoutEffect(() => { const el = box.current; if (!el) return; const ro = new ResizeObserver(([e]) => setW(Math.round(e.contentRect.width))); ro.observe(el); setW(el.clientWidth); return () => ro.disconnect(); }, []);

@@ -42,8 +42,6 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   const tap = async (sel, i = 0) => { await p.locator(sel).nth(i).click(); await p.waitForTimeout(1400); };
   const ph = async (family, name, where, sel, idx, states) => { const n0 = items.length; await add(family, name, where, sel, idx, states); for (const it of items.slice(n0)) { it.phone = true; it.states.forEach((s) => { s.phone = true; s.where = where; }); } };
   await go('your-day'); const G = await grain();
-  await ph('Cards', 'NeedsYou', 'Your Day', '.nmc-dcard', 0, [['On the phone']]);
-  await ph('Cards', 'Calendar', 'Your Day', '.mday-calsec', 0, [['On the phone']]);
   await ph('Chat', 'ChatBar', 'Every page', '.mhm-orb', 0, [['On the phone: North, at the foot']]);
   await tap('header.nmc-top .mwk-bar button', 0);
   await go('your-day'); await tap('header.nmc-top .mwk-bar button', 1);

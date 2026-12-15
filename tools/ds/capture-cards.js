@@ -41,13 +41,10 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
 
   // ---------- CARDS
   await go('your-day'); const G = await grain();
-  await add('Cards', 'NeedsYou', 'Your Day (leadership)', '.nd', 0, [['Rest'], ['Hover a row', () => hoverIn('.nd-row', 0, 0.4, 0.5)]]);
   await go('your-day'); await p.locator('.nd-row').first().click(); await p.waitForTimeout(1600);
-  await add('Cards', 'NeedsYou', 'Your Day (leadership)', '.nd', 0, [['Opened in place']]);
   await go('your-day');
   // the week first (its meetings, not one Tuesday on an empty grid), then the day it rests on, then a day under the pointer
   const calView = (t) => async () => { await p.locator('.mg-grid [aria-label="Calendar view"] button', { hasText: t }).first().click({ timeout: 4000 }).catch(() => p.locator('.mg-grid button', { hasText: t }).first().click()); await p.waitForTimeout(1100); };
-  await add('Cards', 'Calendar', 'Your Day', '.mg-grid', 0, [['The week', calView('Week')], ['A day', calView('Day')], ['Hover a day', () => hoverIn('.mg-mini-d', 10, 0.5, 0.5)]]);
   await add('Chat', 'ChatBar', 'Your Day', '.home-ask', 0, [['With suggestions']]);
   await go('dashboard');
   await add('Cards', 'CampaignBoard', 'Dashboard', '.cb', 0, [['Rest'], ['Hover', () => hoverIn('.cb', 0, 0.4, 0.5)]]);
@@ -56,18 +53,15 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await go('agents');
   await go('company-health');
   await scrollTo('.talk');
-  await add('Cards', 'NeedsYou', 'Company Health', '.talk', 0, [['Rest'], ['Hover', () => hoverIn('.talk-item', 0, 0.4, 0.5)]]);
   await go('dept-sales');
   await scrollTo('.tm-blk');
   await scrollTo('.fl-grid');
   await go('dept-revops');
   await go('dept-sales'); const dr = p.locator('.tm-rows li').first(); await dr.scrollIntoViewIfNeeded(); await dr.click(); await p.waitForTimeout(2600);
-  await add('Cards', 'TheirSide', 'Deal page', '.dp-ct', 0, [['Rest'], ['Hover Call', () => hoverIn('.dp-call', 0, 0.5, 0.5)], ['Draft open', async () => { await p.locator('.dp-ct-a > button').first().click(); await p.waitForTimeout(1600); }]]);
   // Sam's seat: his Home
   await go(''); await seat('Sam'); await hash('dashboard');
   await scrollTo('.fd-mv');
   await scrollTo('.fd-score');
-  await add('Cards', 'MonthSoFar', "Sam's Home", '.fd-score', 0, [['Rest'], ['Hover', () => hoverIn('.fd-line svg', 0, 0.55, 0.6)]]);
 
   // ---------- CHAT
   await go('');

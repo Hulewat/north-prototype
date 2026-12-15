@@ -19,12 +19,6 @@ window.NORTH_LIVE = (() => {
       { t: "Something to do", hash: "", steps: [["ask", "Remind Jordan to send the renewal list by Friday"], ["wait", 9000]], sel: ".ch-msg.ag-msg", idx: "last" },
       { t: "A message", hash: "", steps: [["ask", "Tell Heather the hiring plan is approved"], ["wait", 9000]], sel: ".ch-msg.ag-msg", idx: "last" }],
     GoogleChat: [{ hash: "", steps: [["ask", "Why is Outbound behind?"], ["wait", 10000], ["click", ".ch-gc", "last"], ["wait", 1400]], sel: ".ch-msg.ch-north-msg", idx: "last" }],
-    NeedsYou: [{ t: "Your Day", hash: "your-day", sel: ".nd" }, { t: "Company Health", hash: "company-health", sel: ".talk", scroll: true },
-      { t: "On the phone", hash: "your-day", phone: true, sel: ".nmc-dcard" }],
-    Calendar: [{ t: "On the desk", hash: "your-day", sel: ".mg-grid" }, { t: "On the phone", hash: "your-day", phone: true, sel: ".mday-calsec" }],
-    // Work's in-progress strip repeats the list's first row, so it isn't its own kind
-    MonthSoFar: [{ hash: "", steps: SAM, sel: ".fd-score", scroll: true }],
-    TheirSide: [{ hash: "dept-sales", steps: DEAL, sel: "ul.tm-rows:has(.dp-ct)", scroll: true }],
   };
   // the steps, run against the product's own document: wait for a thing, then act on it the way a person would
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

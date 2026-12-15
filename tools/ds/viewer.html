@@ -335,13 +335,11 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   // it, open it, and only it shows. The places are the ones the design system captures from (tools/ds/capture-cards.js).
   // Charts aren't here: their States are already the working chart
   const LIVE = {
-    NeedsYou: { hash: "your-day", sel: ".nd" }, Calendar: { hash: "your-day", sel: ".mg-grid" }, AskBar: { hash: "your-day", sel: ".home-ask" },
+    AskBar: { hash: "your-day", sel: ".home-ask" },
     /* MetricTile: its preview is the live component now (ds.jsx), desktop and phone */ 
     WorkInProgress: { hash: "work", sel: ".wk-pi" }, WorkRows: { hash: "work", sel: ".wk-list", tall: true }, AgentCard: { hash: "agents", sel: ".agt-card2" },
     AttentionRows: { hash: "company-health", sel: ".talk", tall: true },
-    DealSteps: { hash: "dept-sales", click: ".tm-rows li", sel: ".dp-steps" }, TheirSide: { hash: "dept-sales", click: ".tm-rows li", sel: ".dp-ct" },
-    YourWork: { seat: "Sam", hash: "dashboard", sel: ".fd-nc" }, InProgress: { seat: "Sam", hash: "dashboard", sel: ".fd-mv" }, MonthSoFar: { seat: "Sam", hash: "dashboard", sel: ".fd-score" },
-    ConversationList: { hash: "", sel: ".chs-col" },
+    DealSteps: { hash: "dept-sales", click: ".tm-rows li", sel: ".dp-steps" },     YourWork: { seat: "Sam", hash: "dashboard", sel: ".fd-nc" }, InProgress: { seat: "Sam", hash: "dashboard", sel: ".fd-mv" },     ConversationList: { hash: "", sel: ".chs-col" },
     ActionRow: { hash: "", ask: "Which lanes are behind?", sel: ".ch-acts", last: true, pad: 64 },
     TextMove: { hash: "dept-sales", sel: ".tm-rows" },     SectionHeading: { hash: "dept-sales", sel: ".dh-sec" }, NorthRead: { hash: "dept-sales", sel: ".tm-read" },
     // the chat: a real question is asked first, so the answer, its actions (hover the icons) and the drafts exist to use

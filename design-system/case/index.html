@@ -2186,7 +2186,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const SPAN = { AnswerActions: [4, 1], Button: [2, 1], Tooltip: [1, 1], SectionHeading: [2, 1], NorthRead: [4, 1],
     Toast: [1, 1], Card: [2, 1], Sidebar: [1, 2], Menu: [1, 2], Sheet: [1, 2], TopBar: [1, 1],
     Field: [2, 1], EmailField: [2, 1], PhoneField: [2, 1], AmountField: [2, 1], SelectField: [2, 1], Checkbox: [2, 1], ListRow: [4, 1], TickRows: [4, 1], WorkList: [4, 1], FileTiles: [4, 1], Deck: [2, 1], Heatmap: [2, 2],
-    Answer: [2, 2], ChatBar: [4, 1], ConversationList: [2, 1], GoogleChat: [2, 1], Calendar: [2, 2] };
+    Answer: [2, 2], ChatBar: [4, 1], ConversationList: [2, 1], GoogleChat: [2, 1], Calendar: [2, 2], MonthSoFar: [2, 2] };
   const kitOf = (k) => KIT.comps.find((x) => "c-" + x.id === k.id || (DATA.parts.find((pp) => pp.id === k.id) || {}).kit === x.id);
   // the camera on a box. Closed, a part fills its box: a small one grows (up to 1.8×, it's live and stays sharp), a big screen is
   // cropped to where it starts at near its real size instead of shrunk to a thumbnail. Open, the whole of it at real size at most
@@ -2195,7 +2195,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (open) { const d = c.querySelector("iframe").contentDocument, fb = d && d.querySelector(KBLK), R = fb ? fb.getBoundingClientRect() : null, col = sxCol(c, W);
       const xo = d && d.body.classList.contains("x-open"), ax = R && xo ? R.left : c._ink != null ? c._ink : u.x, /* one figure: its ink on the header's edge, as the shifted versions are */ ay = R ? R.top : u.y, cap = R && c._multi && c._cap0 && !xo ? 36 : 0;
       return { sc: col.sc, x: col.x - ax * col.sc, y: 24 + cap * col.sc - ay * col.sc - (c._sy || 0) }; }
-    if (open || fit >= 0.7) { const sc = open ? Math.min(1, fit) : Math.min(ZMAX, fit); return { sc, x: W / 2 - (u.x + u.w / 2) * sc, y: H / 2 - (u.y + u.h / 2) * sc }; }
+    if (open || fit >= 0.7) { let sc = open ? Math.min(1, fit) : Math.min(ZMAX, fit), y = H / 2 - (u.y + u.h / 2) * sc;
+      /* closed, what's drawn starts under the card's name: a part tall enough to reach it is set in the room below, smaller if it must be (Dec 14) */
+      const rm = open ? 0 : c._room || 0, TB = 52, vh = u.h - rm; if (!open && y + (u.y + rm) * sc < TB) { sc = Math.min(sc, (H - TB - 22) / vh); y = TB + (H - TB - 22 - vh * sc) / 2 - (u.y + rm) * sc; }
+      return { sc, x: W / 2 - (u.x + u.w / 2) * sc, y }; }
     // a row keeps both its ends (its move lives at the right): a wide part is fit across and cropped only from the top down
     const TB = 52, wf = (W - 40) / u.w, sc = wf >= 0.5 ? Math.min(1, wf) : Math.max(fit, 0.78), vw = (W - 40) / sc, vh = (H - 40 - TB) / sc, cam = c._cam, cl = (v, a, b) => Math.max(a, Math.min(b, v)); /* TB: the card's title band; a part cropped from the top starts under its name, not behind it */
     const fx = u.w <= vw ? u.x + u.w / 2 : cl(cam ? cam.x : u.x + vw / 2, u.x + vw / 2, u.x + u.w - vw / 2), fy = u.h <= vh ? u.y + u.h / 2 : cl(cam ? cam.y : u.y + vh / 2, u.y + vh / 2, u.y + u.h - vh / 2); c._crop = u.w > vw || u.h > vh;
@@ -2222,7 +2225,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     blks.forEach((blk) => walk(blk, { l: -1e9, t: -1e9, r: 1e9, b: 1e9 }));
     return x1 < x0 ? null : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }; };
   const kitMeasure = (c) => { const fr = c.querySelector("iframe"), d = fr.contentDocument; if (!d || !d.body) return; const first = d.querySelector(".ds-blk") || d.querySelector(".dsx-f") || d.body;
-    const was = d.body.classList.contains("x-open"); d.body.classList.remove("x-open"); let u0 = kitUnion([first]); if (!u0) return; if (d.querySelector(".dsx-f > :nth-child(2)")) u0 = { x: u0.x, y: u0.y - 64, w: u0.w, h: u0.h + 64 }; /* the tooltip's room */ c._u0 = u0;
+    const was = d.body.classList.contains("x-open"); d.body.classList.remove("x-open"); let u0 = kitUnion([first]); if (!u0) return; c._room = 0; if (d.querySelector(".dsx-f > :nth-child(2)")) { u0 = { x: u0.x, y: u0.y - 64, w: u0.w, h: u0.h + 64 }; c._room = 64; } /* the tooltip's room */ c._u0 = u0;
     const blks = [...d.querySelectorAll(KBLK)]; c._multi = blks.length > 1; c._aw = Math.max(u0.w, ...[...first.querySelectorAll(".dsx-wide")].map((w) => w.getBoundingClientRect().width)); /* a part that opens over its row is laid out for the row */ c._u1 = u0; c._ink = first !== d.body ? kitLeft(first) : null;
     { const caps = blks.map((b) => b.querySelector(":scope > .ds-cap, :scope > figcaption")), n = {}; caps.forEach((p) => p && (n[p.textContent] = (n[p.textContent] || 0) + 1)); caps.forEach((p) => p && p.classList.toggle("x-dup", n[p.textContent] > 1)); c._cap0 = !!(caps[0] && n[caps[0].textContent] === 1); } /* a title that repeats tells nothing apart */
     if (c._multi) { d.body.classList.add("x-open"); c._aw = Math.max(1, ...blks.map((b) => { const u = kitUnion([b]); return u ? u.w : 0; })); }
@@ -2566,7 +2569,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   };
   /* a part drawn live by its own component (ds.jsx) shows that on its card, not a drawing of it (Seth, Dec 14: "it doesn't even
      animate like the actual heatmap"); each drawing retires as its part goes live */
-  for (const k of ["Heatmap", "Deck", "FileTiles", "GoalTiles", "RoutineCard", "Card", "Sidebar", "TopBar", "Menu", "Sheet", "Toast", "ListRow", "TickRows", "Checkbox", "WorkList"]) delete GLYPH[k];
+  for (const k of ["Heatmap", "Deck", "FileTiles", "GoalTiles", "RoutineCard", "Card", "Sidebar", "TopBar", "Menu", "Sheet", "Toast", "ListRow", "TickRows", "Checkbox", "WorkList", "NeedsYou", "Calendar", "MonthSoFar", "TheirSide"]) delete GLYPH[k];
   let patRAF = 0, patPtr = null, patRings = [];
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function patStart(name) { cancelAnimationFrame(patRAF); const kind = PAT[name] || "press", t0 = performance.now(); patRings = [];

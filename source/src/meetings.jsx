@@ -795,7 +795,9 @@ const MINE = [...new Set(Object.values(LINK))];
 const FROM = Object.fromEntries(MEETINGS.flatMap((m) => [...(m.weeks[0].confirm || []), ...m.weeks[0].tasks].filter((t) => LINK[t.k]).map((t) => [LINK[t.k], m.t])));
 // Your Day (was Meetings): the day's header from Home (greeting, ask, what needs you, what's in progress), then the meetings,
 // calendar first. Without a header passed in it keeps its own title (Your Day) and its own short list of what needs you
-export function MeetingsPage({ M, head = null, ip = false } = {}) {
+// the meetings, calendar first: List or Calendar on the left (the mini month, the week switch), the week or a meeting's recap
+// on the right. Say a day or a meeting anywhere on the page, or type it, and the calendar brings it up
+export function Meetings({ M }) {
   const [k, setK] = useState(MEETINGS[0].k), m = MEETINGS.find((x) => x.k === k), [mode, setMode] = useState("cal"); // the page opens on the calendar; List is one click away
   // the view the page is laid out for: it changes with the new view's arrival, not the click, so the old one never fades out
   // wearing the new one's layout (that was the stutter)
@@ -805,15 +807,8 @@ export function MeetingsPage({ M, head = null, ip = false } = {}) {
   useEffect(() => { const f = (raw) => { const r = findInCalendar(raw); if (!r) return null; setMode("cal"); applyFind(cRef.current, r); return r.line; };
     window.__northPageFind = f; const off = onIntent((n, raw) => (document.documentElement.classList.contains("ask-page") ? null : f(raw))); /* the Ask North tab is its own page: the calendar doesn't take its questions */ return () => { off(); if (window.__northPageFind === f) delete window.__northPageFind; }; }, []);
   useEffect(() => { if (c.open) setK(c.open.m.k); }, [c.open]); // what you open in the calendar is what the list shows
-  const headRef = useRef(null);
-  useLayoutEffect(() => { const a = headRef.current, cc = a && a.closest(".content"), st0 = document.documentElement.style; if (!a || !cc) return;
-    const go = () => setBand(`${Math.round(a.getBoundingClientRect().bottom - cc.getBoundingClientRect().top + 28)}px`);
-    const ro = new ResizeObserver(go); ro.observe(a); go(); addEventListener("north:chrome", go); return () => { ro.disconnect(); removeEventListener("north:chrome", go); }; }, []);
-  const body = (
-    <div className={`ch dhp mg${head ? " is-day" : ""}`}>
-      {!head && <header ref={headRef} className="dhp-head"><div className="hello"><h1>Your Day</h1></div><p className="dhp-lead">What each meeting was about, what’s happened since, and what’s next.</p>
-        <div className="nd-wrap mg-nd"><NeedsYou bare only={MINE} from={FROM} /></div></header>}
-      <div className={`mg-grid${shown === "cal" ? " is-cal" : ""}`}>
+  return (
+    <div className={`mg-grid${shown === "cal" ? " is-cal" : ""}`}>
         <div className="mg-left">
           <Seg2 v={mode} set={(v) => { // a meeting open in the calendar: List opens on that same meeting; the calendar leaves whole and comes back closed
             if (v === "list" && c.open) setK(c.open.m.k); if (v === "cal") c.setOpen(null); setMode(v); }} opts={[["list", "List"], ["cal", "Calendar"]]} label="Meetings view" />
@@ -831,7 +826,18 @@ export function MeetingsPage({ M, head = null, ip = false } = {}) {
             : <motion.div key="cal" className="mg-main" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.12, ease: "linear" } }} transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}>
                 <CalCard c={c} /></motion.div>}
         </AnimatePresence>
-      </div>
+    </div>);
+}
+export function MeetingsPage({ M, head = null, ip = false } = {}) {
+  const headRef = useRef(null);
+  useLayoutEffect(() => { const a = headRef.current, cc = a && a.closest(".content"), st0 = document.documentElement.style; if (!a || !cc) return;
+    const go = () => setBand(`${Math.round(a.getBoundingClientRect().bottom - cc.getBoundingClientRect().top + 28)}px`);
+    const ro = new ResizeObserver(go); ro.observe(a); go(); addEventListener("north:chrome", go); return () => { ro.disconnect(); removeEventListener("north:chrome", go); }; }, []);
+  const body = (
+    <div className={`ch dhp mg${head ? " is-day" : ""}`}>
+      {!head && <header ref={headRef} className="dhp-head"><div className="hello"><h1>Your Day</h1></div><p className="dhp-lead">What each meeting was about, what’s happened since, and what’s next.</p>
+        <div className="nd-wrap mg-nd"><NeedsYou bare only={MINE} from={FROM} /></div></header>}
+      <Meetings M={M} />
     </div>);
   return head ? <div className={`home-page is-day${ip ? " is-ip" : ""}`}>{head}{body}</div> : body;
 }

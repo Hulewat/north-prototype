@@ -633,6 +633,15 @@ function AddThem({ d, domain, onAdd }) {
       </motion.div>}</AnimatePresence>
     </li>);
 }
+// their side of a deal: who's in the room, each a contact you can reach, and Add them for someone new (a name and an email,
+// the company's domain filled in); adding someone says so in what's happened (onLog)
+export function TheirSide({ room, me, onLog = () => {} }) {
+  const d = room.deal, log = onLog, [added, setAdded] = useState([]);
+  const buyers = [...(room.buyers || []), ...added.map((a) => a.row)], domain = ((room.buyers || []).map(([n]) => CONTACT[n] && CONTACT[n][0]).find(Boolean) || "").split("@")[1] || `${d.n.toLowerCase().replace(/[^a-z]+/g, "")}.com`;
+  if (!room.buyers) return null;
+  return <Sec title={`Their side · ${buyers.length}`} i={6} k="them"><ul className="tm-rows">{buyers.map(([n, role, last], j) => { const a = added.find((x) => x.row[0] === n); return <Contact key={`${n}-${j}`} n={n} role={role} last={last} note={room.note} champ={j === 0} me={me} onLog={log} ag={room.by || "riley"} d={d} cc={a && (a.c[0] || a.c[1]) ? [a.c[0], a.c[1] || ""] : undefined} />; })}
+          <AddThem d={d} domain={domain} onAdd={(row, c) => { setAdded((x) => [...x, { row, c }]); log(`Added ${row[0]}`); }} /></ul></Sec>;
+}
 // a deal's steps in order: the ones ticked are done, the first open one is Now, the next Next, the rest Then
 export const stepsOf = (room, doneSet) => { let o = 0; return room.path.map((p, i) => doneSet.has(i) ? { ...p, st: "done" } : { ...p, st: o++ === 0 ? "now" : o === 2 ? "next" : "later" }); };
 // the steps as rows, each with the routines' checkbox (.rx-chk): tick one done and the next comes up as Now; untick it the same way
@@ -649,8 +658,7 @@ function DealPage({ room }) {
   const [did, setDid] = useState(null), [txt, setTxt] = useState(room.note || ""), [pick, setPick] = useState(null);
   // the steps are yours to move: tick one done and the next comes up; anything bigger (re-plan it, hand it over) is K
   // done is a set you can take back (the routines' checkbox): the rest stay in order, the first open one is Now, then Next
-  const [doneSet, setDoneSet] = useState(() => new Set()), [logged, setLogged] = useState([]), [added, setAdded] = useState([]);
-  const buyers = [...(room.buyers || []), ...added.map((a) => a.row)], domain = ((room.buyers || []).map(([n]) => CONTACT[n] && CONTACT[n][0]).find(Boolean) || "").split("@")[1] || `${d.n.toLowerCase().replace(/[^a-z]+/g, "")}.com`;
+  const [doneSet, setDoneSet] = useState(() => new Set()), [logged, setLogged] = useState([]);
   const log = (t, who = "sam", key) => setLogged((l) => [...l, ["Today", t, who, key]]);
   const path = stepsOf(room, doneSet);
   const tick = (i) => { const on = !doneSet.has(i); setDoneSet((ds) => { const n = new Set(ds); on ? n.add(i) : n.delete(i); return n; });
@@ -690,8 +698,7 @@ function DealPage({ room }) {
         <Sec title={`Next steps · ${path.filter((p) => p.st !== "done").length}`} i={5} k="steps"><DealSteps path={path} d={d} mine={mine} me={me} by={by} onTick={tick} /></Sec>
       </div>
       <div className="dp-2">
-        {room.buyers && <Sec title={`Their side · ${buyers.length}`} i={6} k="them"><ul className="tm-rows">{buyers.map(([n, role, last], j) => { const a = added.find((x) => x.row[0] === n); return <Contact key={`${n}-${j}`} n={n} role={role} last={last} note={room.note} champ={j === 0} me={me} onLog={log} ag={room.by || "riley"} d={d} cc={a && (a.c[0] || a.c[1]) ? [a.c[0], a.c[1] || ""] : undefined} />; })}
-          <AddThem d={d} domain={domain} onAdd={(row, c) => { setAdded((x) => [...x, { row, c }]); log(`Added ${row[0]}`); }} /></ul></Sec>}
+        <TheirSide room={room} me={me} onLog={log} />
         <Sec title={`Our side · ${room.team.length}`} i={7} k="us"><ul className="tm-rows">{room.team.map((m) => <Row key={m.k} face={<Face k={m.k} size={28} />} t={m.k === "sam" && me ? "You" : roomName(m.k)} sub={m.role} right={m.did} />)}</ul></Sec>
       </div>
       {room.done.length > 0 && <Sec title={`What’s happened · ${room.done.length + logged.length}`} i={8} k="log"><ul className="tm-rows dp-log">{[...room.done, ...logged].reverse().map(([at, t, who], i) => <li key={i}><div className="tm-hr is-static"><span className="dp-at">{at}</span><span className="tm-rw"><b>{t}</b></span>{who && !/^[A-Z]/.test(who) ? <Face k={who} size={24} /> : <em>{who || ""}</em>}</div></li>)}</ul></Sec>}
