@@ -8,9 +8,9 @@ import { C, SERIES, toMotion } from "./lib.js";
 import { MotionCtx, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 import { MCTX } from "./mmotion.js";
 import { GeoCtx, geo, MonthlyBars, Bars, MonthlyLine, PaceLine, Segments, ByKind } from "./open-charts.jsx";
-import { ChatVisual, TickRows, TopicsRail, Toast } from "./chat.jsx";
+import { ChatVisual, TickRows, TopicsRail, Toast, Chat as NorthChat, CHAT_HOST } from "./chat.jsx";
 import { ScoreRing, Heatmap, Mini } from "./health.jsx";
-import { MetricTile, METRICS, PREVIEW, Seg, LEAD_OPEN_H, KeyMetrics, ArrChart, Sidebar } from "./App.jsx";
+import { MetricTile, METRICS, PREVIEW, Seg, LEAD_OPEN_H, KeyMetrics, ArrChart, Sidebar, useAsk, Composer } from "./App.jsx";
 import { MobileApp } from "./mobile.jsx";
 import { MKeys, MGoals, Detail, openFrom } from "./mhome.jsx";
 import { GOAL_IDS, goalOpenH, NeedsYou, needsOf, useGoalStore } from "./goals.jsx";
@@ -166,13 +166,46 @@ const CalendarDesk = () => <div className="ch dhp mg dsx-wide dsx-cal"><Meetings
 const MonthSoFarDemo = () => <Acts><div className="dsx-wide dsx-score"><MonthScore /></div></Acts>;
 // their side of a deal (teams.jsx TheirSide, Coastline's): each contact, and Add them for someone new
 const TheirSideDemo = () => <Acts><div className="vp vp-deal dsx-steps"><TheirSide room={ROOMS.coast} me={getWho() === "sam"} /></div></Acts>;
+// the chat, on its own (chat.jsx Chat): drawn into a box of its own instead of over a page (CHAT_HOST), full screen being that box.
+// go(api, host) puts it where the part lives, the way you'd get there: a new chat, a conversation picked by name, a question asked.
+// One chat to a page (it is the app's one chat). Here it has no page to give way to, so closing it (Esc) brings it straight back
+const chatOf = (api, t) => { const c = (api.recent() || []).find((x) => x.t === t); return c && c.id; };
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+async function askIn(host, q) { // typed into the chat's own field and sent, as you would
+  const inp = host.querySelector(".chat-compose textarea, .chat-compose input"); if (!inp) return; inp.focus();
+  const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(inp), "value").set; set.call(inp, q); inp.dispatchEvent(new Event("input", { bubbles: true }));
+  await wait(150); inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true })); }
+function ChatStage({ go, focus }) {
+  const host = useRef(null), api = useRef(null), [ready, setReady] = useState(false);
+  useLayoutEffect(() => { CHAT_HOST.el = host.current; setReady(true); return () => { if (CHAT_HOST.el === host.current) CHAT_HOST.el = null; }; }, []);
+  useEffect(() => { if (!ready) return; const el = host.current; let back = 0; const t = setTimeout(() => api.current && go(api.current, el), 250);
+    const mo = new MutationObserver(() => { clearTimeout(back); back = setTimeout(() => { if (!el.querySelector(".chat-shell") && api.current) api.current.open(); }, 600); });
+    mo.observe(el, { childList: true });
+    // the box is the chat's screen: when it changes size the chat lays itself out again, as it does when a window resizes; and the box
+    // itself never scrolls (focus in the field would slide the chat up inside it)
+    const ro = new ResizeObserver(() => dispatchEvent(new Event("resize"))); ro.observe(el);
+    const pin = () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }; el.addEventListener("scroll", pin);
+    return () => { clearTimeout(t); clearTimeout(back); mo.disconnect(); ro.disconnect(); el.removeEventListener("scroll", pin); }; }, [ready]);
+  return <Acts><div ref={host} className="dsx-wide dsx-chat" data-focus={focus}>{ready && <NorthChat M={M0} api={api} metrics={METRICS} pageName="Your Day" />}</div></Acts>;
+}
+const THREAD = (a) => a.openChat(chatOf(a, "Outbound behind pace"));
+// draft cards: three things asked of North, each coming back as the card it drafts (a meeting, something to do, a message)
+const DRAFTS = async (a, host) => { a.fresh(); await wait(600);
+  for (const q of ["Book a meeting with Heather tomorrow about the hiring plan", "Remind Jordan to send the renewal list by Friday", "Tell Heather the hiring plan is approved"]) { await askIn(host, q); await wait(7000); } };
+// an answer as it arrives: asked in a new chat, North works one line at a time, then answers with the chart it's about
+const ASK = async (a, host) => { a.fresh(); await wait(600); await askIn(host, "Why is Outbound behind pace?"); };
+// Google Chat: an answer taken there, from its tray's Google Chat button
+const TO_GC = async (a, host) => { THREAD(a); await wait(1600); const b = [...host.querySelectorAll(".ch-acts .ch-gc")].pop(); b && b.click(); };
+// Your Day's ask (App.jsx Composer, useAsk): the same bar as the chat's, on the page; its prompts turn over until you type
+function DayAsk() { const ask = useAsk(M0); return <div className="home-ask dsx-ask"><div><div className="ask-slot"><Composer M={M0} ask={ask} /></div></div></div>; }
 // a part with a phone twin: Desktop | Phone, the product's own switch (App.jsx Seg, as the open tile's lenses use it)
-function Views({ id, desk, phone }) {
-  const [v, setV] = useState("desk");
+// more: other places the same part lives on the desk, each a tab between Desktop and Phone ([key, label, node])
+function Views({ id, desk, phone, more = [] }) {
+  const [v, setV] = useState("desk"), other = more.find(([k]) => k === v);
   return (
     <Acts><div className="dsx-views dsx-wide">
-      <Seg value={v} onChange={setV} options={[["desk", "Desktop"], ["phone", "Phone"]]} M={M0} id={id} small />
-      {v === "desk" ? desk : phone}
+      <Seg value={v} onChange={setV} options={[["desk", "Desktop"], ...more.map(([k, l]) => [k, l]), ["phone", "Phone"]]} M={M0} id={id} small />
+      {v === "desk" ? desk : other ? other[2] : phone}
     </div></Acts>);
 }
 function HeatmapDemo() { const t = useSeconds(5), [open, setOpen] = useState(null), [link, setLink] = useState(null);
@@ -243,6 +276,14 @@ export const TYPES = {
   Calendar: [["The day's meetings", () => <Views id="cal-view" desk={<CalendarDesk />} phone={<PhoneApp start="day" />} />]],
   MonthSoFar: [["The month so far", () => <MonthSoFarDemo />]],
   TheirSide: [["Their side of a deal", () => <TheirSideDemo />]],
+  ChatHome: [["A new chat", () => <ChatStage go={(a) => a.fresh()} />]],
+  Thread: [["A conversation with North", () => <ChatStage go={THREAD} />]],
+  ConversationList: [["Beside the chat", () => <ChatStage go={(a) => a.fresh()} focus=".chs-col" />]],
+  Answer: [["North's answer", () => <ChatStage go={ASK} focus=".ch-msg.ch-north-msg|last" />]],
+  AnswerActions: [["Under an answer", () => <ChatStage go={THREAD} focus=".ch-msg.ch-north-msg|last" />]],
+  DraftCard: [["A meeting, something to do, a message", () => <ChatStage go={DRAFTS} focus=".ch-msg.ag-msg|last" />]],
+  GoogleChat: [["Taken to Google Chat", () => <ChatStage go={TO_GC} focus=".ch-msg.gc|last" />]],
+  ChatBar: [["The chat bar", () => <Views id="cb-view" desk={<ChatStage go={(a) => a.fresh()} focus=".chat-compose" />} more={[["day", "Your Day", <DayAsk key="d" />]]} phone={<PhoneApp start="chat" />} />]],
   Sidebar: [["Sidebar", () => <SidebarDemo />]],
   TopBar: [["The top of a phone page", () => <PhoneApp start="day" />]],
   Menu: [["The phone's menu", () => <PhoneApp start="day" open={["header.nmc-top .mwk-bar button", 0]} />]],
@@ -270,7 +311,7 @@ function Preview({ type }) {
   ))}{more > 0 && <button type="button" className="dsx-more" onClick={() => setOpen((o) => !o)}>{open ? "Show less" : `Show ${more} more`}</button>}</div></MotionCtx.Provider>;
 }
 
-const CSS = `.dsx-cal .mg-grid{margin:0}.dsx-score{max-width:900px}.dsx-ch .tm-under{display:none}.dsx-nd{width:876px;margin:0}.dsx-steps{width:429px;margin:0}.dsx-wk.wk-s{margin:0}.dsx-toast{position:relative;width:520px;height:72px}.dsx-toast .chat-toast{bottom:20px}.dsx-card{height:394px;display:flex;flex-direction:column}.dsx-card>.card{flex:1}.dsx-side{position:relative;width:240px;height:720px;display:flex}.dsx-side>*{flex:1}.dsx-main.main{display:block;border:0;border-radius:0;overflow:visible;background:none;width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-main){width:auto}.dsx-deck{width:calc((100% - 40px) * 1.15 / 2.15)}.dsx-rt{width:600px}.dsx-agt{width:341px}.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
+const CSS = `.dsx-chat{position:relative;height:var(--view-h,720px);min-height:560px;transform:translateZ(0);overflow:hidden;border-radius:16px}.dsx-chat .chat-head :is([aria-label="Exit full screen"],[aria-label="Dock beside the page"],[aria-label="Pop out"],[aria-label="Hide chat"]){display:none}.dsx-ask{width:760px;margin:0}.dsx-cal .mg-grid{margin:0}.dsx-score{max-width:900px}.dsx-ch .tm-under{display:none}.dsx-nd{width:876px;margin:0}.dsx-steps{width:429px;margin:0}.dsx-wk.wk-s{margin:0}.dsx-toast{position:relative;width:520px;height:72px}.dsx-toast .chat-toast{bottom:20px}.dsx-card{height:394px;display:flex;flex-direction:column}.dsx-card>.card{flex:1}.dsx-side{position:relative;width:240px;height:720px;display:flex}.dsx-side>*{flex:1}.dsx-main.main{display:block;border:0;border-radius:0;overflow:visible;background:none;width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-main){width:auto}.dsx-deck{width:calc((100% - 40px) * 1.15 / 2.15)}.dsx-rt{width:600px}.dsx-agt{width:341px}.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
 function boot() { if (ready) return; ready = true; document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 // single components, as the product draws them, for the system page to show and drive on their own (no page around them)

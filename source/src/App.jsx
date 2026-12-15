@@ -404,7 +404,7 @@ const AGENT_PROMPTS = ["Ask North anything…", "What’s Caleb doing?", "If Out
 // Sam's Home is the loop: an @ in the ask starts a chat with those people (the hints show the two the walkthrough uses)
 const SEAT_PROMPTS = { sam: { home: ["Ask North anything…", "Why aren’t my held demos closing?", "@Jordan Brightwater renewal pricing, can we talk?", "Make a deck of the late-stage deals for Heather’s review"],
   agents: ["Ask North anything…", "What’s on my plate?", "What is Fia working on?", "How’s New Business doing?", "If new logos drop below 70% of pace, have Fia check my demos"] } };
-function useAsk(M, P = PROMPTS) {
+export function useAsk(M, P = PROMPTS) {
   const [focus, setFocus] = useState(false);
   const [val, setVal] = useState("");
   const [pi, setPi] = useState(0);
@@ -417,7 +417,7 @@ function useAsk(M, P = PROMPTS) {
 }
 // one ask bar, two places. The top-bar copy sits directly above the page copy's column and is revealed,
 // tied to scroll, exactly as much as the page copy has slid under the top bar's edge. Nothing flies.
-function Composer({ M, ask, docked }) {
+export function Composer({ M, ask, docked }) {
   const { focus, setFocus, val, setVal, pi } = ask, P = ask.P || PROMPTS, taRef = useRef(null);
   useLayoutEffect(() => { const t = taRef.current; if (!t) return; t.style.height = "0px"; t.style.height = `${t.scrollHeight}px`; }, [val]);
   return (

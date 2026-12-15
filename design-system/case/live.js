@@ -7,18 +7,6 @@ window.NORTH_LIVE = (() => {
   const DEAL = [["clickText", "button.tm-hr", "Coastline"], ["wait", 2200]];
   const SAM = [["seat", "Sam"], ["hash", "dashboard"], ["wait", 2600]];
   const R = {
-    AnswerActions: [{ hash: "", steps: OPEN_CHAT, sel: ".ch-acts", idx: "last" }],
-    Answer: [{ hash: "", steps: OPEN_CHAT, sel: ".ch-msg.ch-north-msg", idx: "last" }],
-    Thread: [{ t: "A conversation with North", hash: "", steps: OPEN_CHAT, sel: ".chat-shell" },
-      { t: "A direct message", hash: "", steps: [["clickText", ".sl-r", "Jordan, Calvin"], ["wait", 1800]], sel: ".chat-shell" }],
-    ChatHome: [{ hash: "", sel: ".chat-shell" }],
-    ConversationList: [{ hash: "", sel: ".chs-col" }],
-    ChatBar: [{ t: "In a conversation", hash: "", sel: ".chat-compose" }, { t: "On Your Day", hash: "your-day", sel: ".home-ask" },
-      { t: "On the phone", hash: "", phone: true, sel: ".nmc-barwrap" }],
-    DraftCard: [{ t: "A meeting", hash: "", steps: [["ask", "Book a meeting with Heather tomorrow about the hiring plan"], ["wait", 9000]], sel: ".ch-msg.ag-msg", idx: "last" },
-      { t: "Something to do", hash: "", steps: [["ask", "Remind Jordan to send the renewal list by Friday"], ["wait", 9000]], sel: ".ch-msg.ag-msg", idx: "last" },
-      { t: "A message", hash: "", steps: [["ask", "Tell Heather the hiring plan is approved"], ["wait", 9000]], sel: ".ch-msg.ag-msg", idx: "last" }],
-    GoogleChat: [{ hash: "", steps: [["ask", "Why is Outbound behind?"], ["wait", 10000], ["click", ".ch-gc", "last"], ["wait", 1400]], sel: ".ch-msg.ch-north-msg", idx: "last" }],
   };
   // the steps, run against the product's own document: wait for a thing, then act on it the way a person would
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

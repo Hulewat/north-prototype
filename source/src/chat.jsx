@@ -2068,6 +2068,9 @@ function PJoin({ m, M }) {
 }
 function TeamBrief({ b }) { return <dl className="tp-brief">{b.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>; }
 
+// a host that holds the chat in place of the page (the design system shows the chat on its own): the chat is drawn into it, and
+// full screen is the host's own box. Unset, the chat sits over the page as always
+export const CHAT_HOST = { el: null };
 export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   if (typeof window !== "undefined") window.__northExplain = (q) => explainFor(q, metrics); // prototype: lets the review script read every explanation
   const [state, setState] = useState("closed"); // closed | full | dock | float | hidden  (bar: retired, kept for the veil)
@@ -2210,6 +2213,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     // docked: beside the sidebar as it will be (open if you opened it, else its rail), not as the classes say before the dock lands
     if (mode === "dock") { const sw = document.documentElement.classList.contains("side-open") ? SIDE : RAIL, w = Math.min(dockWRef.current, W - sw - 24); return { l: sw, t: 13, w, h: H - 13 - gapB() }; }
     // full: exactly the page card's frame (what .main fills when the chat isn't docked)
+    if (mode === "full" && CHAT_HOST.el) return { l: 0, t: 0, w: CHAT_HOST.el.clientWidth, h: CHAT_HOST.el.clientHeight };
     if (mode === "full") { const r0 = document.documentElement.classList, sw = r0.contains("side-open") || (r0.contains("ask-page") && !r0.contains("side-rail")) ? SIDE : RAIL; /* the Ask North tab sits beside the sidebar as you have it */ return { l: sw, t: 13, w: W - sw - 12, h: H - 13 - gapB() }; }
     // the bar and the answer panel it grows into sit on the same bottom edge, centred over the page (not the sidebar)
     const af = document.querySelector(".agx .ask-dock.is-north")?.getBoundingClientRect(), own = af && af.width > 0;
@@ -4094,7 +4098,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         )}
       </AnimatePresence>
     </>,
-    document.body
+    CHAT_HOST.el || document.body
   );
 }
 

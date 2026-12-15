@@ -45,7 +45,6 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await go('your-day');
   // the week first (its meetings, not one Tuesday on an empty grid), then the day it rests on, then a day under the pointer
   const calView = (t) => async () => { await p.locator('.mg-grid [aria-label="Calendar view"] button', { hasText: t }).first().click({ timeout: 4000 }).catch(() => p.locator('.mg-grid button', { hasText: t }).first().click()); await p.waitForTimeout(1100); };
-  await add('Chat', 'ChatBar', 'Your Day', '.home-ask', 0, [['With suggestions']]);
   await go('dashboard');
   await add('Cards', 'CampaignBoard', 'Dashboard', '.cb', 0, [['Rest'], ['Hover', () => hoverIn('.cb', 0, 0.4, 0.5)]]);
   await scrollTo('.top.is-goals');
@@ -65,18 +64,9 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
 
   // ---------- CHAT
   await go('');
-  await add('Chat', 'ChatHome', 'Ask North', '.chat-shell', 0, [['Empty']]);
-  await add('Chat', 'ConversationList', 'Ask North', '.chs-col', 0, [['Rest'], ['Hover', () => hoverIn('.sl-r', 2, 0.4, 0.5)]]);
   await p.locator('.chat-compose textarea, .chat-compose input, .chat-input textarea, .chat-input input').first().click().catch(() => {});
   await p.keyboard.type('Which lanes are behind?');
-  await add('Chat', 'ChatBar', 'Ask North', '.chat-compose, .home-ask', 0, [['Typing']]);
   await p.keyboard.press('Enter'); await p.waitForTimeout(1700);
-  await add('Chat', 'Answer', 'Ask North', '.ch-msg.ch-north-msg', 0, [['Working']]);
-  await add('Chat', 'Answer', 'Ask North', '.ch-msg.ch-user', 0, [['Rest']]);
   await p.waitForTimeout(8500);
-  await add('Chat', 'Thread', 'Ask North', '.chat-shell', 0, [['Answered']]);
-  await add('Chat', 'Answer', 'Ask North', '.ch-msg.ch-north-msg', 0, [['Answered']]);
-  await add('Chat', 'AnswerActions', 'Ask North', '.ch-acts', 0, [['Rest'], ['Hover', () => hoverIn('.ch-acts button', 1, 0.5, 0.5)]]);
   // a person's conversation
-  const dm = p.locator('.sl-r', { hasText: 'Jordan, Calvin' }); if (await dm.count()) { await dm.first().click(); await p.waitForTimeout(2500); await add('Chat', 'Thread', 'Ask North', '.chat-shell', 0, [['Direct message']]); }
   fs.writeFileSync(OUT2, JSON.stringify({ grain: G, items })); console.log('items', items.length, 'errors', errs.slice(0, 3).join(' ; ') || 'none'); await b.close(); })();

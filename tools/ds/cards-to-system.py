@@ -6,9 +6,6 @@ d=json.load(open(T+'cap2.json')); d['items']+=json.load(open(T+'cap3.json'))['it
 head=open(P+'Card/preview.html').read(); head=head[head.index('<!doctype'):head.index('<body>')]
 DOC={
  # merged (Dec 11): one component, its versions as states
- 'ChatBar':('Chat','The one chat bar','The same bar everywhere, on a page and in a conversation: attach, @ to bring in a person or agent, voice, send; same roundness. On Your Day it carries the questions you are likely to ask.'),
- 'DraftCard':('Chat','What North drafts for you','Ask for a meeting, a task or a message and it comes back drafted as you: who, when, what it is about. Change anything in place, then the one move (Book it, Send to Heather) in its foot.'),
- 'Answer':('Chat','An answer, from ask to answer','What you asked in a quiet bubble on the right; North working, one line at a time; then the answer: a sentence or two, the chart it is about, its moves. When an agent has something to add, its line sits under it: one underlined line, the whole line the tap.'),
  'YourWork':('Cards','What is yours and what an agent can take','Sam\'s Home: what only he can do, then what Riley, Orin or North can take, each with its one move. Hand them over takes all of the second group.'),
  'InProgress':('Cards','Things in motion, quiet','What is happening that does not need you: who is on it, one line of where it is, a tick meter. Done items say so and clear.'),
  'WorkInProgress':('Cards','Work in progress','The Work page\'s running list: a thumbnail, what it is, who asked and where it is.'),
@@ -19,19 +16,14 @@ DOC={
  'DeckCard':('Cards','The team\'s deck','The deck everyone works from, with when it last changed.'),
  'DeckCover':('Cards','A deck cover','A deck at a glance before you open it.'),
  'AskBar':('Chat','The ask bar on a page','The one chat bar: attach, @ to bring in a person or agent, voice. On Your Day it carries the questions you are likely to ask.'),
- 'ChatHome':('Chat','Ask North, before you ask','The greeting, the one bar, and a few starting points; conversations on the left, found by the person\'s name.'),
- 'ConversationList':('Chat','Conversations','Files, direct messages and North\'s threads, each a row; the open one filled, never outlined.'),
  'Composer':('Chat','The chat bar, typing','The same bar as everywhere else: same roundness, attach, voice, send.'),
  'Working':('Chat','North working','One line saying what North is doing, step by step, in place of the answer until it lands.'),
  'UserMessage':('Chat','What you asked','Your words in a quiet bubble on the right.'),
- 'Thread':('Chat','An answer','A sentence or two, the chart it is about, and its row of moves; the main one on the left, the rest as icons on the right.'),
- 'AnswerActions':('Chat','An answer\'s moves','The row under every answer: its one move on the left (a card\'s own button folds into it), then on the right, on one centre line, the agent who would have a take, Copy, Download, Share, Google Chat, Watch. Icons open up to say what they do on hover.'),
  'RoutineOffer':('Cards','A routine North offers','When you have asked for the same thing a few times, North offers to make it a routine, in the conversation where it noticed. Only you see it until you approve it.'),
  'MeetingCard':('Chat','A meeting North drafted','Ask North to book something and the meeting comes back drafted: when, who, what it is about. Change anything, then book it.'),
  'TaskCard':('Chat','A task for someone','Ask North to have someone do something: the ask, who, and when it is due, ready to send.'),
  'MessageCard':('Chat','A message North drafted','Tell someone something through North: the message, written as you, going to the conversation you already have with them.'),
  'AnswerWithTake':('Chat','An answer an agent has a take on','When an agent has something to add, its line sits under the answer: one underlined line, the whole line the tap.'),
- 'GoogleChat':('Chat','Continue in Google Chat','Pick who to bring in, or a space; North carries the topic over.'),
  'PeopleThread':('Chat','People in the chat','A conversation with teammates in the same chat: names, faces, and North when it is asked in.'),
 }
 # what each phone version keeps and what it leaves for the page it opens (DESIGN-RULES.md, What a screen shows)
