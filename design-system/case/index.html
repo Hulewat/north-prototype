@@ -1965,7 +1965,11 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && K.hit.length) { e.preventDefault(); K.sel = (K.sel + (e.key === "ArrowDown" ? 1 : K.hit.length - 1)) % K.hit.length; show(); } });
     inp.addEventListener("blur", () => K.real && setTimeout(() => document.activeElement !== inp && K.close(), 120));
     gl.addEventListener("mousedown", (e) => e.preventDefault()); gl.onclick = send;
-    K.find = find; K.named = named; return K; })();
+    /* a question names a part when more than half of the part's own name is in it ("the Draft card", "Heatmap"), so a word that
+       only brushes a long name ("label" in "Answer actions: label pushes out", "dark" in "Text darkness") names nothing */
+    const match = (v) => { const ws = toks(v).filter((w) => w.length >= 3 && !STOP.has(w)); if (!ws.length) return [];
+      return find(v, 10).filter((e) => { const n = e.n.filter((x) => x.length >= 2 && !STOP.has(x) && !/^\d/.test(x)); if (!n.length) return false; return n.filter((x) => ws.some((w) => x.startsWith(w))).length / n.length > 0.5; }); };
+    K.find = find; K.named = named; K.match = match; return K; })();
   // what's under the pointer, for the caption's first line: a tile's name on the Overview, a row in the rail, else the page you're on
   let LP = null; addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = { x: e.clientX, y: e.clientY }; if (KASK.on) KASK.follow(LP, null); }, { passive: true }); /* only your own pointer: the Overview's boxes send made-up ones into their frames */
   // over a component's own page (an iframe) the pointer is still yours: where it is comes back up, and K there asks the system too
@@ -2021,7 +2025,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const ctxOf = (s) => { const id = s.id || "", c = KCOMP[id], p = PART[id], m = MOVE[id], DC = window.DSCODE || {};
       let about = c ? (c.readme || "").replace(/## Code[\s\S]*$/, "").replace(/^#[^\n]*\n/, "").trim()
         : p ? [p.rule, p.used && `Used on: ${p.used}.`, p.trigger && `Opens on: ${p.trigger}`, p.close && `Closes: ${p.close}`].filter(Boolean).join("\n")
-        : m ? m.says || "" : id.startsWith("f-") ? "" : s.text || ""; /* a foundation's index words ("type font size weight…") are for finding it, never an answer: its tokens are what North reads */
+        : m ? m.says || "" : id.startsWith("f-") && s.where === "Foundations" ? "" : s.text || ""; /* a foundation's index words ("type font size weight…") are for finding it, never an answer: its tokens are what North reads. A token's own line (its use and value) stays */
       if (s.say && !about.includes(s.say)) about = s.say + (about ? "\n\n" + about : "");
       let snips = DC[id] || (m ? (m.examples || []).flatMap((x) => DC[x.part] || []).slice(0, 4) : []);
       const lead = LEAD[s.lead]; if (lead) snips = [...snips.filter((x) => x.name === lead), ...snips.filter((x) => x.name !== lead)]; /* the code that draws what you pointed at comes first */
@@ -2029,23 +2033,36 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       if (tk) { const v = Object.fromEntries(tk.map((k) => [k, (KIT.tokens || {})[k]])); snips = [{ name: "Tokens", file: "tokens.json", lang: "json", code: JSON.stringify(v, null, 2), kind: "data", json: v }]; }
       if (id === "f-motion" && KIT.motion) snips = [{ name: "Motion", file: "motion.json", lang: "json", code: JSON.stringify(KIT.motion.tokens || KIT.motion, null, 2), kind: "data", json: KIT.motion.tokens || KIT.motion }];
       return { about, snips }; };
-    /* the system as a whole: its README and every part by name, for a question that names nothing in particular */
-    const SYS = { id: "", name: "North's design system" };
-    const sysCtx = () => ({ about: [(KIT.readme || "").replace(/^#[^\n]*\n+/, "").slice(0, 4000), "Its parts, by section: " + Object.values(SECS).map((g) => `${g.name}: ${g.kids.map((k) => k.name).join(", ")}`).join("; ") + ". Moves: " + (DATA.moves || []).map((m) => m.name).join(", ") + "."].filter(Boolean).join("\n\n"), snips: [] });
-    const subjectOf = (q) => { const e = KASK.named(q)[0]; if (e) return { id: e.id, name: e.name, where: e.where, text: e.text };
-      return S.last && /\b(it|its|it's|this|that|them|they|those|these|same one)\b/i.test(q) ? S.last : SYS; };
+    /* what North always knows here, whatever you ask (Seth, Dec 15: "i want to make sure chat can answer actual questions"): the
+       system's own words, how to use it in your own product (the same guide AI agents read, agents.md, copied in by refresh.sh),
+       every component with when to use it, the rules, every token and timing, and the moves. A part you name adds its own words
+       and code; "it" keeps to the last part named */
+    const SYS = { id: "", name: "North's design system" }, PRON = /\b(it|its|it's|this|that|them|they|their|those|these|same one|she|her|hers|he|him|his)\b/i;
+    let AG = null; const agentsP = () => AG || (AG = fetch("agents.md").then((r) => (r.ok ? r.text() : "")).catch(() => ""));
+    const one = (x) => String(x || "").replace(/\s+/g, " ").trim(), intro = () => (KIT.readme || "").split(/\n---\n/)[0].replace(/^#[^\n]*\n+/, "");
+    const base = async () => { if (S.base) return S.base; const T = KIT.tokens || {}, val = (v) => (typeof v === "string" ? v : v && v.light ? v.light : JSON.stringify(v));
+      const tk = ["color", "type", "spacing", "radius", "shadow"].map((k) => (T[k] && (T[k].tokens || []).length ? `${k}: ` + T[k].tokens.map((x) => `${x.name} ${val(x.value)}${x.usage ? ` (${one(x.usage).slice(0, 110)})` : ""}`).join("; ") : "")).filter(Boolean).join("\n");
+      const mo = ((KIT.motion && KIT.motion.tokens) || []).map((x) => `${x.label} [${x.key}]${x.duration != null ? ` ${x.duration}s` : ""}${x.ease ? ` ease ${x.ease}` : ""}`).join("; ");
+      const parts = (KIT.comps || []).map((c) => { const ch = c.choose || {}; return `- ${human(c.id)} (${c.group}): ${one(c.sub)}${ch.use ? ` Use it for: ${one(ch.use)}` : ""}${ch.not ? ` Not for: ${one(ch.not)}` : ""}${ch.instead && ch.instead.length ? ` Instead: ${ch.instead.join(", ")}.` : ""}`; }).join("\n");
+      const rules = RL.map((r) => `- ${r.title}: ${one(r.text).slice(0, 260)}`).join("\n"), moves = (DATA.moves || []).map((m) => `- ${m.name}: ${one(m.says)}`).join("\n");
+      const crew = CREW.map((t) => `- ${t.n}, ${t.role} lead: ${t.subs.map(([n, d]) => `${n} (${one(d)})`).join(", ")}`).join("\n");
+      return (S.base = [`What North's design system is:\n${intro().slice(0, 6000)}`, `How to use it in your own product (the public guide, for people and AI agents):\n${(await agentsP()).slice(0, 12000)}`,
+        `Its components, and when to use each:\n${parts}`, `Its rules (from DESIGN-RULES.md):\n${rules}`, `Its tokens:\n${tk}`, `Its motion, every timing (motion.json):\n${mo}`, `Its moves:\n${moves}`, `Its crew, the agents who do the work (agents-team.jsx), each lead and their team:\n${crew}`].join("\n\n")); };
+    const subjectsOf = (q) => { const out = []; KASK.match(q).forEach((e) => { if (out.length < 2 && !out.some((x) => x.id === e.id && x.name === e.name)) out.push({ id: e.id, name: e.name, where: e.where, text: e.text }); });
+      const part = out.some((x) => !/^f-|^rules$/.test(x.id)); /* a foundation or a rule named alongside "it" ("its color") doesn't replace the part "it" is */
+      if (PRON.test(q) && S.last && !part && !out.some((x) => x.id === S.last.id && x.name === S.last.name)) out.unshift(S.last);
+      return out; };
     const LEAD = { "ch-tk": "BookedTicks", "ch-win": "WinRings", "ch-ttv": "TtvLollipop", "ch-rl": "DemoRuler", "ch-lg": "LogosArea", "ch-mk": "TickRows", "ch-arr": "Bars" }; // the Overview's charts: the product's own function behind each
     const first = (t) => String(t || "").split(/\n\s*\n/).map((x) => x.trim()).find((x) => x && !/^[#\-*>|]/.test(x)) || "";
     const cap1 = (x) => { x = String(x || "").trim(); return x ? x[0].toUpperCase() + x.slice(1) + (/[.!?:]$/.test(x) ? "" : ".") : ""; };
     // without Claude: what the box says about itself and the first line of its README, each once
     const plain = (s, ctx) => [cap1(s.say), cap1(first(ctx.about.replace(s.say || "\u0000", "")))].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join(" ") || `${s.name}, in North's design system.`;
-    const RULES = (s, ctx) => [
+    const RULES = (ctxs, B) => [
       `You are North, answering inside North's design system ("North, taken apart"): the components, charts, motion, color and rules of North, an AI chief of staff. Its code is github.com/Hulewat/north-prototype: React and motion in source/src, styles in source/src/shell.html.`,
-      s === SYS ? `The viewer is asking about the design system itself: nothing in particular is selected. When their question is about one of its parts, answer from what the system says and name the part so they can find it.` : `The viewer's question is about: ${s.name}${s.where ? ` (${s.where})` : ""}.`,
-      ctx.about && `What the system says about it:\n${ctx.about.slice(0, 5000)}`,
-      ctx.snips.length ? `Its code, cut from the repo at the lines the system links to:\n\n` + ctx.snips.map((x) => `--- ${x.file}${x.from ? ` L${x.from}${x.to && x.to !== x.from ? "-" + x.to : ""}` : ""} · ${x.name}${x.kind === "data" ? " (data)" : ""} ---\n${x.code}`).join("\n\n").slice(0, 120000)
-        : `No code is linked to it here. Answer from what the system says, and if they ask for code, say which file in source/src it would live in.`,
-      `How to answer:\n- Answer exactly what they asked, from what's above: two to four short sentences unless they ask for more.\n- When they ask for code, a change, an update or the data (exported, converted or edited), give it as one fenced block with a language tag (jsx, css, json or csv) that can be pasted or saved as it is. Change only what they asked for and keep North's names and values.\n- If something isn't in the code above, say where it would live rather than guessing.\n- Plain sentences: no headings, no preamble, no sign-off.`
+      B,
+      ctxs.length ? `The question is about: ${ctxs.map((c) => c.s.name + (c.s.where ? ` (${c.s.where})` : "")).join(" and ")}.` : `The question names nothing in particular: answer it about the design system from what's above, and name the part, rule or token you answer from so they can find it.`,
+      ...ctxs.map((c) => [c.about && `About ${c.s.name}:\n${c.about.slice(0, 5000)}`, c.snips.length && `${c.s.name}'s code, cut from the repo at the lines the system links to:\n\n` + c.snips.map((x) => `--- ${x.file}${x.from ? ` L${x.from}${x.to && x.to !== x.from ? "-" + x.to : ""}` : ""} · ${x.name}${x.kind === "data" ? " (data)" : ""} ---\n${x.code}`).join("\n\n").slice(0, 60000)].filter(Boolean).join("\n\n")),
+      `How to answer:\n- Answer exactly what they asked, from what's above (the system's own words, rules, tokens, timings and code): two to four short sentences unless they ask for more. Give the real names and values (a token's name and value, a part's name, a timing in seconds), never a guess.\n- If the system doesn't have it (a dark mode, a part that isn't here), say so plainly and say what it has instead.\n- How to use it in their own product: from the guide above, with its real links.\n- When they ask for code, a change, an update or the data (exported, converted or edited), give it as one fenced block with a language tag (jsx, css, json or csv) that can be pasted or saved as it is. Change only what they asked for and keep North's names and values.\n- If code isn't above, say which file in source/src it lives in rather than guessing.\n- Plain sentences: no headings, no preamble, no sign-off.`
     ].filter(Boolean).join("\n\n");
     const tierOf = (q) => (/\b(change|changes|update|make|add|remove|delete|rename|move|put|export|convert|write|rewrite|edit|turn|set|swap|replace|csv|json|data|code|refactor|build|give me)\b/i.test(q) ? "default" : "quick"); // quick to explain, considered to change
 
@@ -2133,20 +2150,22 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const busy = (on) => { goB.innerHTML = on ? I.stop : I.up; goB.setAttribute("aria-label", on ? "Stop" : "Send"); goB.disabled = !on && !inp.value.trim(); };
     inp.addEventListener("input", () => { if (!S.busy) goB.disabled = !inp.value.trim(); });
     form.addEventListener("submit", (e) => { e.preventDefault(); if (S.busy) { S.busy.abort(); return; } const q = inp.value.trim(); if (!q) return; inp.value = ""; goB.disabled = true; turn(q); });
-    const turn = async (q) => { await loadCode(); const s = subjectOf(q), ctx = s === SYS ? sysCtx() : ctxOf(s), key = s.id + "|" + s.name, fresh = s !== SYS && !S.shown.has(key); if (s !== SYS) { S.last = s; S.shown.add(key); }
+    const turn = async (q) => { await loadCode(); const subs = subjectsOf(q), ctxs = subs.map((s) => ({ s, ...ctxOf(s) })), lead = subs.find((x) => !/^f-|^rules$/.test(x.id)) || subs[0] || null; if (lead) S.last = lead;
+      const show = ctxs.find((c) => c.snips.length && !S.shown.has(c.s.id + "|" + c.s.name)); if (show) S.shown.add(show.s.id + "|" + show.s.name); /* a part's code comes under the first answer about it */
+      const s = (show && show.s) || lead || SYS;
       L.querySelectorAll(".kc-a").forEach((x) => (x.style.minHeight = ""));
       const qe = h("div", "kc-q kc-in-a", L); qe.textContent = q;
       const a = { subj: s, el: h("div", "kc-a kc-in-a", L), text: "", blocks: [] }; a.el.style.animationDelay = "60ms";
       a.p = h("div", "kc-p", a.el); a.p.innerHTML = `<span class="kc-think">Thinking</span>`;
-      a.first = fresh; a.src = fresh && ctx.snips.length ? codeBlock(a.el, ctx.snips) : null; /* a part's code comes under the first answer about it */
+      a.first = !!show; a.src = show ? codeBlock(a.el, show.snips) : null;
       a.acts = acts(a); wire(a); fit(a);
       // your question comes to the top, and the answer grows under it: the newest answer keeps room to the bottom
       const top = qe;
       a.el.style.minHeight = Math.max(0, L.clientHeight - (a.el.offsetTop - top.offsetTop) - 22 - 16) + "px"; L.scrollTo({ top: Math.max(0, top.offsetTop - 22), behavior: RM.matches ? "auto" : "smooth" });
       const put = (t) => { a.text = t; a.blocks = words(a.p, t); fit(a); };
-      const sample = await sampleP; if (!sample || OFF) { put(s === SYS ? `North's design system: ${first(ctx.about) || "its components, charts, motion, color and rules."}` : plain(s, ctx)); if (!S.offSaid) { S.offSaid = true; note(a, "Claude isn't allowed on this page, so North can only say what it is and show its code."); } return; }
+      const sample = await sampleP; if (!sample || OFF) { put(lead ? plain(lead, ctxOf(lead)) : `North's design system: ${first(intro()) || "its components, charts, motion, color and rules."}`); if (!S.offSaid) { S.offSaid = true; note(a, "Claude isn't allowed on this page, so North can only say what it is and show its code."); } return; }
       const ctl = new AbortController(); S.busy = ctl; busy(true);
-      const input = [{ role: "user", content: RULES(s, ctx) }, ...S.turns.slice(-8), { role: "user", content: q }];
+      const input = [{ role: "user", content: RULES(ctxs, await base()) }, ...S.turns.slice(-8), { role: "user", content: q }];
       try { const r = await sample(input, { cache: false, signal: ctl.signal, modelTier: tierOf(q), onText: ({ text }) => put(text) }); put(r.text); S.turns.push({ role: "user", content: q }, { role: "assistant", content: r.text }); if (r.truncated) note(a, "Cut short. Ask for less at a time."); }
       catch (e) { const c = (e && e.code) || "upstream_error";
         if (/^(not_granted|sampling_disabled|not_declared|capability_disabled|capability_removed)$/.test(c)) { OFF = true; put(plain(s, ctx)); note(a, "Claude isn't allowed on this page, so North can only say what it is and show its code."); }

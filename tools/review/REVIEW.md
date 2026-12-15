@@ -382,3 +382,7 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   that part's code, and "it" keeps to the last part named. Asking about the thing you point at is North's own move, in the product.
   K, or ⌘K from anywhere, opens it the way North's own chat opens: a plain bubble at the pointer (one line, no subject) that
   grows into the chat when you ask; with the chat open, its bar.
+- The system's chat answers real questions (Seth, Dec 15: "i want to make sure chat can answer actual questions"). Whatever
+  you ask, North is given the whole system: what it is, how to use it in your own product (agents.md, the same guide agents
+  read), every component with when to use it, the rules, every token and timing, the moves and the crew. A part you name adds
+  its own words and code; a part counts as named when more than half its name is in the question. `tools/review/case-ask.js`.

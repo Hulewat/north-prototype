@@ -62,6 +62,9 @@ A change is not done until every place that draws the same thing matches. Before
    disappears or changes while seen instead of moving with the rest, or moves once it's seen (Seth, Dec 15: widen the check). Every open and close
    goes through `turn()` in `design-system/case/index.html`, the one place that knows the page's regions (Seth, Dec 15: "one
    transition"); never animate a page change anywhere else.
+   Then `node tools/review/case-ask.js` (about 30 seconds): the questions people really ask the system's chat each go to the right
+   thing and Claude is given what the answer needs (Seth, Dec 15: "i want to make sure chat can answer actual questions"). When
+   someone asks it something it gets wrong, add that question to its BANK.
    Then `node tools/review/case-motion.js` (about 2 minutes): opening and closing a part, nothing moves once it can be seen
    (Seth, Dec 15: "a jump when coming into place and settling").
 5. The system itself, "North, taken apart" (https://claude.ai/artifact/8xmSY8Nvpm35QyBt9jvqEG), lives in `design-system/case`.

@@ -28,6 +28,8 @@ python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$PROJ/../viewer"
 python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$ROOT/components" --pages
 # and the public front door for designers, engineers and AI agents (design-system/index.html, AGENTS.md, llms.txt, SPEC.md, zip)
 python3 "$ROOT/tools/ds/pages-build.py"
+# and the same guide inside the system, for its chat to answer "how do I use this" from (never a copy kept by hand)
+cp "$ROOT/design-system/AGENTS.md" "$ROOT/design-system/case/agents.md"
 # and inside the system itself (design-system/case/kit), framed bare: every component, chart and foundation opens there too
 python3 "$ROOT/tools/ds/case-kit.py"
 # and the code behind every page there, for its chat (K, then a question): cut from source/src at the lines each README and part links
