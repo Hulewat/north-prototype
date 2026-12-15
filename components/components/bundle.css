@@ -4894,6 +4894,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .fl-thumb > div { border-radius: 7.65px; overflow: hidden; transition: transform .5s cubic-bezier(.32,.72,0,1); }
 .fl-tile:hover .fl-thumb > div { transform: scale(1.015); }
 .fl-thumb .sd-fit { border: 0; border-radius: 7.65px; }
+.rt-week { width: auto; margin: 4px 16px 0; } /* a routine that's on shows this week's draft on its card (routines.jsx DocRoutine) */
 .fp-page { position: relative; width: 100%; overflow: hidden; background: var(--paper); border-radius: 7.65px; }
 .fp-scale { position: absolute; top: 0; left: 0; width: 640px; transform-origin: 0 0; pointer-events: none; }
 .fp-doc { padding: 32px 36px; }
@@ -8405,6 +8406,11 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .nmc-routine > b { font-size: 16px; line-height: 22px; font-weight: 600; color: var(--navy); }
 .nmc-routine p { margin: 0; font-size: 14px; line-height: 21px; color: #545454; }
 .nmc-routine-a { display: flex; gap: 8px; padding-top: 10px; }
+.nmc-routine { position: relative; }
+.nmc-rt-x { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--navy); cursor: pointer; } /* desktop's × (routines.jsx RtX), at the phone's 44 */
+.nmc-routine > small { padding-right: 40px; }
+.nmc-rt-form { padding-top: 4px; }
+.mx .nmc-routine-a .nmc-btn { flex: 0 0 auto !important; } /* Approve at its own width, beside Edit it (Seth, Dec 15: "approve is so big") */
 .nmc-routine-done { padding-top: 10px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
 .nmc-btn.is-sm { height: 32px; padding: 0 14px; border-radius: 6px; font-size: 13px; }
 .nmc-quiet { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--navy); cursor: pointer; }
