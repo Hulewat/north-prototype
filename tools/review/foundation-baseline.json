@@ -1,0 +1,50 @@
+{
+ "your-day@1288": {
+  "sizes": 5,
+  "weights": 1,
+  "colours": 0,
+  "radii": 4
+ },
+ "dashboard@1288": {
+  "sizes": 7,
+  "weights": 1,
+  "colours": 0,
+  "radii": 10
+ },
+ "work@1288": {
+  "sizes": 2,
+  "weights": 0,
+  "colours": 11,
+  "radii": 3
+ },
+ "agents@1288": {
+  "sizes": 2,
+  "weights": 0,
+  "colours": 0,
+  "radii": 4
+ },
+ "company-health@1288": {
+  "sizes": 7,
+  "weights": 1,
+  "colours": 0,
+  "radii": 8
+ },
+ "dept-sales@1288": {
+  "sizes": 8,
+  "weights": 1,
+  "colours": 7,
+  "radii": 6
+ },
+ "dept-marketing@1288": {
+  "sizes": 6,
+  "weights": 1,
+  "colours": 1,
+  "radii": 5
+ },
+ "dept-customer-value@1288": {
+  "sizes": 7,
+  "weights": 1,
+  "colours": 2,
+  "radii": 4
+ }
+}
