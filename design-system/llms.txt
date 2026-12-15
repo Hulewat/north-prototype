@@ -1,0 +1,58 @@
+# North design system
+
+> North's components, look and motion, for building a product on them. Start with https://hulewat.github.io/north-prototype/design-system/AGENTS.md .
+
+## Start
+- [For AI agents](https://hulewat.github.io/north-prototype/design-system/AGENTS.md): what to read, how to load it, the rules
+- [How it looks and moves](https://hulewat.github.io/north-prototype/design-system/SPEC.md)
+- [Tokens](https://hulewat.github.io/north-prototype/design-system/project/api/tokens.md)
+- [Loading and rules](https://hulewat.github.io/north-prototype/design-system/project/README.md)
+
+## Components
+- [AnswerActions](https://hulewat.github.io/north-prototype/design-system/project/components/AnswerActions/README.md): Under an answer
+- [Button](https://hulewat.github.io/north-prototype/design-system/project/components/Button/README.md): A move you make: navy for the one that matters, outlined for the rest
+- [AmountField](https://hulewat.github.io/north-prototype/design-system/project/components/AmountField/README.md): Money and percent
+- [EmailField](https://hulewat.github.io/north-prototype/design-system/project/components/EmailField/README.md): An email address
+- [Field](https://hulewat.github.io/north-prototype/design-system/project/components/Field/README.md): A field you type in
+- [PhoneField](https://hulewat.github.io/north-prototype/design-system/project/components/PhoneField/README.md): A phone number
+- [SelectField](https://hulewat.github.io/north-prototype/design-system/project/components/SelectField/README.md): Pick from a list
+- [Card](https://hulewat.github.io/north-prototype/design-system/project/components/Card/README.md): A surface in its well · switch it, point along it
+- [Menu](https://hulewat.github.io/north-prototype/design-system/project/components/Menu/README.md): The phone's menu · close it, open it again
+- [Sheet](https://hulewat.github.io/north-prototype/design-system/project/components/Sheet/README.md): A phone's sheet · drag it down, or ×
+- [Sidebar](https://hulewat.github.io/north-prototype/design-system/project/components/Sidebar/README.md): Where you are · pick a page
+- [Toast](https://hulewat.github.io/north-prototype/design-system/project/components/Toast/README.md): A toast · point at it to keep it, × to put it away
+- [TopBar](https://hulewat.github.io/north-prototype/design-system/project/components/TopBar/README.md): The top of a phone page
+- [NorthRead](https://hulewat.github.io/north-prototype/design-system/project/components/NorthRead/README.md): The first thing under a page title
+- [SectionHeading](https://hulewat.github.io/north-prototype/design-system/project/components/SectionHeading/README.md): Title and count share one style
+- [Checkbox](https://hulewat.github.io/north-prototype/design-system/project/components/Checkbox/README.md): A deal's next steps
+- [ListRow](https://hulewat.github.io/north-prototype/design-system/project/components/ListRow/README.md): Your Day's Needs you rows
+- [TickRows](https://hulewat.github.io/north-prototype/design-system/project/components/TickRows/README.md): Demos by channel, Sales
+- [WorkList](https://hulewat.github.io/north-prototype/design-system/project/components/WorkList/README.md): The Work page's In Progress
+- [Deck](https://hulewat.github.io/north-prototype/design-system/project/components/Deck/README.md): The deck everyone works from · point at it, click it
+- [FileTiles](https://hulewat.github.io/north-prototype/design-system/project/components/FileTiles/README.md): A team's files · point at one, click it
+- [GoalTiles](https://hulewat.github.io/north-prototype/design-system/project/components/GoalTiles/README.md): The quarter's goals · click one; on the phone, tap it
+- [RoutineCard](https://hulewat.github.io/north-prototype/design-system/project/components/RoutineCard/README.md): A routine · approve it, edit it; its tile on the Agents page follows
+- [Heatmap](https://hulewat.github.io/north-prototype/design-system/project/components/Heatmap/README.md): Every team at a glance · point at a square, click it
+- [MetricTile](https://hulewat.github.io/north-prototype/design-system/project/components/MetricTile/README.md): A key number on the dashboard · point at it, click it; on the phone, tap it
+- [Area](https://hulewat.github.io/north-prototype/design-system/project/components/Area/README.md): The product's own chart, with stand-in data · hover it
+- [Column](https://hulewat.github.io/north-prototype/design-system/project/components/Column/README.md): The product's own chart, with stand-in data · hover it
+- [DailyTicks](https://hulewat.github.io/north-prototype/design-system/project/components/DailyTicks/README.md): The product's own chart, with stand-in data · hover it
+- [HorizontalBars](https://hulewat.github.io/north-prototype/design-system/project/components/HorizontalBars/README.md): The product's own chart, with stand-in data · hover it
+- [Line](https://hulewat.github.io/north-prototype/design-system/project/components/Line/README.md): The product's own chart, with stand-in data · hover it
+- [Range](https://hulewat.github.io/north-prototype/design-system/project/components/Range/README.md): The product's own chart, with stand-in data · hover it
+- [Ring](https://hulewat.github.io/north-prototype/design-system/project/components/Ring/README.md): The product's own chart, with stand-in data · hover it
+- [Ruler](https://hulewat.github.io/north-prototype/design-system/project/components/Ruler/README.md): The product's own chart, with stand-in data · hover it
+- [StackedColumn](https://hulewat.github.io/north-prototype/design-system/project/components/StackedColumn/README.md): The product's own chart, with stand-in data · hover it
+- [TickBar](https://hulewat.github.io/north-prototype/design-system/project/components/TickBar/README.md): The product's own chart, with stand-in data · hover it
+- [Tooltip](https://hulewat.github.io/north-prototype/design-system/project/components/Tooltip/README.md): A chart's tip
+- [Answer](https://hulewat.github.io/north-prototype/design-system/project/components/Answer/README.md): North's answer
+- [ChatBar](https://hulewat.github.io/north-prototype/design-system/project/components/ChatBar/README.md): In the chat and on Your Day
+- [DraftCard](https://hulewat.github.io/north-prototype/design-system/project/components/DraftCard/README.md): A meeting, something to do, a message
+- [ChatHome](https://hulewat.github.io/north-prototype/design-system/project/components/ChatHome/README.md): A new chat
+- [ConversationList](https://hulewat.github.io/north-prototype/design-system/project/components/ConversationList/README.md): Beside the chat
+- [GoogleChat](https://hulewat.github.io/north-prototype/design-system/project/components/GoogleChat/README.md): Taken to Google Chat
+- [Thread](https://hulewat.github.io/north-prototype/design-system/project/components/Thread/README.md): A conversation with North
+- [Calendar](https://hulewat.github.io/north-prototype/design-system/project/components/Calendar/README.md): Your Day's meetings
+- [MonthSoFar](https://hulewat.github.io/north-prototype/design-system/project/components/MonthSoFar/README.md): Sam's Home, New ARR so far
+- [NeedsYou](https://hulewat.github.io/north-prototype/design-system/project/components/NeedsYou/README.md): Your Day's Needs you
+- [TheirSide](https://hulewat.github.io/north-prototype/design-system/project/components/TheirSide/README.md): A deal's contacts

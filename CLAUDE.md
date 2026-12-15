@@ -48,6 +48,9 @@ A change is not done until every place that draws the same thing matches. Before
    viewer (https://claude.ai/artifact/RbvsQmdr88nTpmN8XcHfau): its `index.html` with `root` = `design-system/viewer` and every other
    file it lists in `design-system/viewer-files.json`. It is the same components one at a time with zoom, since the design system's
    own page can't change. Engineers use the same viewer at https://hulewat.github.io/north-prototype/components/.
+   The design system's public address, for designers, engineers and AI agents alike, is
+   https://hulewat.github.io/north-prototype/design-system/ (Seth, Dec 15: "it needs to be used by everyone"). refresh.sh writes it
+   (tools/ds/pages-build.py: index.html, AGENTS.md, llms.txt, SPEC.md, the zip) from the system's own files; never edit those by hand.
 4. Before publishing "North, taken apart", run `node tools/review/case-align.js` (about 3 minutes; `--all` opens every part). It opens
    every kind of page (section, move, foundation, a part opened from its section, a page opened from an Overview card) at 1024 and
    2560 and fails any page whose Back, name or description stands off the edge the rest share. Fix every finding; never publish

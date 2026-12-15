@@ -26,6 +26,8 @@ node "$ROOT/tools/ds/case-build.mjs"
 python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$PROJ/../viewer"
 # and the same viewer for engineering, on GitHub Pages at /components/ (committed with the rest)
 python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$ROOT/components" --pages
+# and the public front door for designers, engineers and AI agents (design-system/index.html, AGENTS.md, llms.txt, SPEC.md, zip)
+python3 "$ROOT/tools/ds/pages-build.py"
 # and inside the system itself (design-system/case/kit), framed bare: every component, chart and foundation opens there too
 python3 "$ROOT/tools/ds/case-kit.py"
 # and the code behind every page there, for its chat (K, then a question): cut from source/src at the lines each README and part links
