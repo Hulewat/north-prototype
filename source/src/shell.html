@@ -4701,8 +4701,6 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rt-see { all: unset; cursor: pointer; display: inline-block; margin-top: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); } .rt-see:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rt-b.is-out { background: var(--paper); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; } /* cream with its outline, so it holds on the routine's gradient (Seth, Dec 14) */ .rt-b.is-out:hover { background: var(--sec); }
 .rt-b.is-pri:disabled { opacity: .4; cursor: default; }
-.rt-b.is-q { background: transparent; color: var(--mute); transition: color .2s; }
-.rt-b.is-q:hover { color: var(--navy); }
 .rt-b.is-pri:disabled { transform: none !important; box-shadow: none !important; }
 .fcard-s > .hv-fill, .rt-b > .hv-fill { border-radius: inherit; }
 .rt-prev { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
@@ -5807,16 +5805,9 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more), html :is
 .gq-d { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--ink); }
 .gq-d.is-why { margin: 0; padding-top: 6px; }
 .gq-why { overflow: hidden; }
-.gq-mv-a { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.gq-mv-a .rt-b { height: 32px; padding: 0 14px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; } /* the outline button */
 
-.gq-mv-a .rt-b.is-pri { background: var(--navy); box-shadow: none; }
-.gq-mv-a .rt-b.is-q { box-shadow: none; }
-.gq-mv-a .rt-b.is-q { background: transparent; padding: 0 6px; }
-.gq-mv.is-done .gq-mv-a { margin-top: 8px; gap: 14px; }
 .gq-send { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(9,53,85,.12); color: #fff; cursor: default; transition: background-color .2s; }
 .gq-send.is-on { background: var(--navy); cursor: pointer; }
-.gq-mv.is-done .gq-mv-a .rt-b { background: transparent; box-shadow: none; padding: 0; height: 22px; color: var(--mute); }
 .gq-acts { display: inline-flex; align-items: center; gap: 14px; }
 .gq-has, .gq-stt { display: inline-flex; align-items: center; gap: 6px; height: 28px; font-style: normal; font-size: 13px; line-height: 18px; white-space: nowrap; color: var(--ink); }
 .gq-has { color: #098486; }
@@ -7430,7 +7421,6 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .ndp-o p { margin: 0; font-size: 14px; line-height: 20px; color: var(--sub); }
 .ndp-tag { font-size: 12px; line-height: 16px; font-weight: 600; color: #1e7a6c; }
 .ndp-o .nmc-foot { padding: 18px 9px 10px 17px; }
-.nmc-btn.is-quiet { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 .5px var(--edge); }
 .ndp-done-h { margin: 0; display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 22px; color: var(--navy); }
 .ndp-done-h svg { flex: none; margin-top: 4px; } .ndp-done-h i { flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--edge); }
 .ndp-done-h span { flex: 1; min-width: 0; } .ndp-done-h .nmc-link { flex: none; }
@@ -8683,7 +8673,6 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
    44px text buttons on one centre line (Not now was 32px and top-aligned, so its word sat higher than Approve's) */
 .nmc-routine-a { align-items: center; justify-content: space-between; padding-top: 4px; margin-bottom: -10px; }
 .nmc-routine-a .nmc-quiet { height: 44px; padding: 0; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--mute); }
-.nmc-btn.is-quiet { background: none; box-shadow: none; color: var(--mute); font-weight: 500; }
 .nmc-btn:active { opacity: .6; }
 .ndp-go { justify-content: space-between; align-items: center; gap: 16px; padding: 0 4px; }
 .ndp-b { flex: none; height: 44px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--mute); font-size: 14px; font-weight: 500; }
