@@ -394,19 +394,20 @@ export function AgentMsg({ m, M, acts, after, extra, onDecide, onShare, onNext }
     <motion.div className={`ch-msg ag-msg ag-${a.id}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
       <div className="ag-body">
         {/* the orb sits in the name line, as tall as the name */}
-        <span className="ag-who">
+        {/* bare: the card says it all (a routine North offers), so no name line and no words over it (Seth, Dec 15) */}
+        {!m.bare && <span className="ag-who">
           <motion.span className="ag-orb" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
             {a.id === "north" ? <NorthLogo size={16} /> : <Orb id={a.id} size={18} live={!!m.typing} />}
             <i className="ag-ripple" />
           </motion.span>
           <motion.b initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ ...Tm, delay: 0.08 }}>{a.n}</motion.b>
           {m.update && <motion.small initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ ...Tm, delay: 0.14 }}>Update</motion.small>}{/* no role beside the name: the face and name say who it is */}
-        </span>
+        </span>}
         <AnimatePresence mode="popLayout" initial={false}>
           {m.typing
             ? <motion.span key="ty" className="ag-think" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, filter: "blur(3px)", transition: { duration: 0.14 } }}>Looking at {m.lookAt || "the numbers"}…</motion.span>
             : <motion.div key="tx" initial={{ opacity: 1 }}>
-                <p className="ag-text"><Words text={scrub(m.text)} /></p>
+                {!m.bare && <p className="ag-text"><Words text={scrub(m.text)} /></p>}
                 {extra && <div className="ag-card">{extra}</div>}
                 {/* a huddle's next step, as a decision: say yes and it starts (the draft, the list, the invites) */}
                 {m.next && !(acts && onNext) && <span className="ag-jobs" style={{ animationDelay: `${Math.min(1600, words * 30) + 350}ms` }}>

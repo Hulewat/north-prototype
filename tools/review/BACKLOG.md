@@ -6,9 +6,17 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
-- Phone parity: the phone's routine card (mchat.jsx RoutineCard) has Approve and Not now but no edit. Desktop edits what it
-  does, how often, the day and the time. Waiting on Seth for the shape (see Needs Seth); the phone card also reads its own
-  data (m.routine {t, d}) rather than the routine store, so it can't follow an edit made on desktop.
+- Idea, yes (Dec 15): a routine shows it's earning its keep. Under "Routine · on", one line from its last run read from the
+  routine's runs (when it was drafted, who it was shared with, how many opened it); three runs nobody opened turn the line into
+  the offer to turn it off. Desktop card, its Agents tile and the phone.
+- Idea, yes (Dec 15): skip one run instead of turning it off. Beside Turn off, the next run named with Skip it; skipping says
+  what happens instead ("Orin won't draft Dec 21's; back on the 28th") with Undo. Same snooze language as Not now.
+- Idea, yes (Dec 15): the offer brings in whoever asks for the same thing ("Jordan asks Orin for this too. Make it one routine
+  for both of you?"); approved, it drafts once and reaches both, private to each until shared. Needs a sample second asker.
+- Phone routine edit, the rest: the card edits what it does (Dec 15); desktop also edits when. The phone card keeps its own copy
+  ({t, d}, no when) rather than the routine store, so give it the store's routine first (see Connect), then How often | Day | Time.
+- The deck-review routine, once on, still says "See the comments" as a button; the sync doc shows its draft on the card now
+  (Seth, Dec 15). Show the deck with its comments the same way?
 - Leftover: capture-chat.js captures nothing since Dec 14 (every part moved to live rendering) but still drives the chat for
   about a minute each rebuild. Remove it from refresh.sh once nothing reads cap3.json (cards-to-system.py still opens it).
 
@@ -30,23 +38,15 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 
 ## Needs Seth
 - Your window width. The checks run at 1288 and 1680; if you work at another width, say it and it's added.
-- The Ask bubble opens at the pointer and can cover the next tile's name (the product's placement, in the "Press K on a tile"
-  film). Keep it, or open it where it never covers a neighbour's label?
-- Phone routine edit: a page grown from the card (North's open) with desktop's fields (What it does, How often | Day | Time),
-  Save navy and Cancel outlined at its foot. Build that, or another shape?
 - Routine "Only" filters (deals over $20K, teams over 30 agents, Sales campaigns…) are out of Starts now. Add an "Only" menu
   to the edit, and what does its everything option say?
-- A routine that's on shows "See this week's" (cream, no edge) beside "Turn off" (outlined). Is See this week's the main move
-  (navy, per the Button group), or are both outlined?
-- The routine offer says "third Monday you've asked Orin" twice: North's line above the card and the card's first sentence.
-  Which one keeps it?
-- A See all page says "All 10" twice: the eyebrow over the title ("North · All 10") and the list's heading. Which goes?
-- "Its last 10 days" in the pre-mortem's Starts menu reads as a fragment beside "When a deal enters its last 5 days". Reword to
-  "When a deal enters its last 10 days"?
-- foundation.js's first read: 600 is used on every page but Work and Agents (20 to 40 uses: h2, h3, b), and section headings
-  run at 15px on Work and team pages. DESIGN-RULES says 400 and 500, 14 and 13. Change the rule, or bring the pages to it?
 
 ## Done (day)
+- Dec 15 (Seth's answers to the overnight report): the phone's routine offer has × in its corner, Approve at its own width and
+  Edit it, which edits it on the card; a routine that's on shows this week's draft on its card; North's offer is the card alone,
+  no line over it; See all pages have no eyebrow; "When a deal enters its last 10 days"; the type rule follows the pages (15px
+  section headings, 600 for names and figures); the Ask bubble stays as it opens. Also fixed: files.jsx threw "base is not
+  defined" every 300ms once a file's host left the page.
 - Dec 14: token colours point at their tokens (code and CSS), pixel-identical; the tray grey has one name (it was "well" in the
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 

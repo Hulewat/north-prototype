@@ -12,7 +12,7 @@
 const path = require('path'), fs = require('fs'); const { chromium } = require('playwright');
 const ROOT = path.resolve(__dirname, '../..'), URL = 'file://' + path.join(ROOT, 'index.html'), BASE = path.join(__dirname, 'foundation-baseline.json');
 const WRITE = process.argv.includes('--write'), LIST = process.argv.includes('--list');
-const PAGES = ['your-day', 'dashboard', 'work', 'agents', 'company-health', 'dept-sales', 'dept-marketing', 'dept-customer-value'];
+const PAGES = process.env.PAGES ? process.env.PAGES.split(',') : ['your-day', 'dashboard', 'work', 'agents', 'company-health', 'dept-sales', 'dept-marketing', 'dept-customer-value'];
 
 // the foundation, read from the source so it can't drift from it
 const lib = fs.readFileSync(path.join(ROOT, 'source/src/lib.js'), 'utf8'), css = fs.readFileSync(path.join(ROOT, 'source/src/shell.html'), 'utf8');
@@ -20,7 +20,7 @@ const hexes = new Set([...(lib.match(/export const C = \{[\s\S]*?\n\};/) || ['']
   ...((css.match(/:root\s*\{([\s\S]*?)\}/) || ['', ''])[1]).matchAll(/#[0-9a-fA-F]{6}/g)].map((m) => m[0].toLowerCase()));
 hexes.add('#ffffff'); // white type on a navy move
 const TOKENS = [...hexes];
-const SIZES = [13, 14], WEIGHTS = [400, 500];
+const SIZES = [13, 14, 15], WEIGHTS = [400, 500, 600]; // 15 for a section's heading, 600 for a row's name or a figure (DESIGN-RULES, Seth Dec 15)
 
 (async () => {
   const b = await chromium.launch(), base = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : {}, now = {}; let worse = 0;
@@ -32,7 +32,7 @@ const SIZES = [13, 14], WEIGHTS = [400, 500];
       const nm = (e) => `${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 2).join('.')}`;
       const main = document.querySelector('.main') || document.body, bag = { size: {}, weight: {}, color: {}, radius: {} }, put = (k, v, e) => { (bag[k][v] = bag[k][v] || []).push(nm(e)); };
       // the page title (its h1, or the largest type if it has none) is the one larger size (DESIGN-RULES "Page title")
-      for (const e of main.querySelectorAll('*')) { if (!vis(e) || e.closest('svg, [aria-hidden=true], .tune, .dk')) continue;
+      for (const e of main.querySelectorAll('*')) { if (!vis(e) || e.closest('svg, [aria-hidden=true], [inert], .wk-art, .wk-pic, .fl-thumb, .letter-light, .tune, .dk')) continue; // a file's thumbnail ([inert]) is a picture of its own page
         const c = getComputedStyle(e);
         if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) { put('size', parseFloat(c.fontSize), e); put('weight', +c.fontWeight, e); const h = hex(c.color); if (h) put('color', h, e); }
         const rad = parseFloat(c.borderTopLeftRadius) || 0, filled = !/rgba\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) || c.boxShadow !== 'none' || parseFloat(c.borderTopWidth) > 0;

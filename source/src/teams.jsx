@@ -818,7 +818,8 @@ function tickAllView(title, rows, viewOf, col) {
   // the page is named by the part before " · " ("By channel"); its chart takes only the rest ("52 demos in October"), so the name
   // is said once (overnight Dec 15: the channel See all said "By channel" as its title and again over its chart)
   const [name, ...more] = title.split(" · ");
-  return { id: `all-${title}`, t: name, kind: `All ${rows.length}`,
+  return { id: `all-${title}`, t: name, eye: "", // no eyebrow: "North · All 10" said the list's own heading again (Seth, Dec 15: it leaves)
+   
     ctx: { title: more.length ? more.join(" · ") : title, ask: name, cols: rows.map((x, j) => ({ parts: [[x.n, x.col || col]], lab: shortLabs(rows.map((y) => y.l))[j], tip: { eyebrow: x.l, title: String(x.fig ?? x.n), rows: [] } })), keys: [], sel: null, go: viewOf },
     list: { title: `All ${rows.length}`, cols: [], rows: rows.map((x) => [x.l, "", "", "", String(x.fig ?? x.n), false]) } };
 }

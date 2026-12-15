@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Field } from "./forms.jsx";
 import { motion, AnimatePresence } from "motion/react";
-import { SlideThumb, addPin, showFile } from "./files.jsx";
+import { SlideThumb, addPin, showFile, Preview } from "./files.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
 import { AGENTS, AgentMark } from "./agents.jsx";
 
@@ -45,7 +45,7 @@ const SEED = [
   { id: "premortem", t: "Pre-mortem", agent: "riley", crew: ["riley", "calvin", "orin"], stage: "on", when: "When a deal enters its last 5 days", last: "Coastline Brokers, running now", piece: "rt-premortem",
     about: "How the deal could slip, worked out as if it already had, with an owner on each risk.",
     roles: { riley: "Runs it, owns the forecast", calvin: "Past deals like it", orin: "Who's gone quiet" },
-    whens: ["When a deal enters its last 5 days", "Its last 10 days"], only: ["Only deals over $20K"], sees: "On the deal, in its forecast", seeOpts: ["On the deal, in its forecast", "On the deal and on the Dashboard"],
+    whens: ["When a deal enters its last 5 days", "When a deal enters its last 10 days"], only: ["Only deals over $20K"], sees: "On the deal, in its forecast", seeOpts: ["On the deal, in its forecast", "On the deal and on the Dashboard"],
     checks: [["Past deals like it that slipped", "calvin"], ["The champion going quiet", "orin"], ["Legal and security pace", "riley"]],
     runs: [["Coastline Brokers", "Today", "Running"], ["Harbor Point Realty", "Oct 19", "1 risk, cleared (sample)"]] },
 ];
@@ -229,8 +229,11 @@ function DocRoutine({ id, r }) {
     <motion.div className="rt" layout transition={{ duration: 0.45, ease: SX }}>
       <div className="rt-s"><Eye>Routine · on</Eye><h4 className="rt-t">{r.t}</h4>
         <p className="rt-d">On. Orin {r.does} {r.when}. It lands in your work as a draft and reaches the team only when you share it.</p></div>
-      <div className="rt-acts"><button type="button" className="rt-b" onClick={() => showFile(r.preview.k, null, { full: true })}>See this week’s</button>
-        <button type="button" className="rt-b is-out" onClick={() => routineSet(id, { stage: "off" })}>Turn off</button></div>
+      {/* this week's draft is on the card itself, the file's own picture (Work's file tile); clicking it opens it full (Seth, Dec 15:
+          "it shouldn't have to click a button to see it if you approved it") */}
+      <button type="button" className="fl-tile rt-week" aria-label={`Open this week’s ${r.t.replace(/^Draft the /i, "")}`} onClick={(e) => showFile(r.preview.k, e.currentTarget.querySelector(".fl-thumb"), { full: true })}>
+        <span className="fl-thumb"><Preview k={r.preview.k} /></span></button>
+      <div className="rt-acts"><button type="button" className="rt-b is-out" onClick={() => routineSet(id, { stage: "off" })}>Turn off</button></div>
     </motion.div>);
   // Edit it: the title becomes what it does, in your words, and when becomes how often, the day and the time
   const save = () => { setTried(true); const t = ed.t.trim().replace(/[.!]+$/, ""); if (!t) return; const when = whenOf(ed.sched);
