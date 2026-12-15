@@ -401,6 +401,21 @@ function acctAnswer(s) {
   return ACCT_A[key] || (ACCT_A[key] = draft ? { topic: "Newest accounts", steps: [`Reading ${n}`, "Writing it up"], text: d.draft }
     : { topic: "Newest accounts", steps: [`Reading ${n}`], text: `${n} is ${d.stats[1][1].toLowerCase()}: ${d.note} Next step: ${d.stats[3][1].toLowerCase()} ${d.stats[3][2]}.` });
 }
+// Is a question about the thing you pointed at (Seth, Dec 15: "i might just have a question but it automatically makes the
+// subject wherever i am")? Nothing typed, "this", "it" or "here", a word from its name, or a short "why?" that names nothing
+// else: yes, and North answers about it. A question that names something else, or a longer one with none of those: no, and the
+// thing lets go, so North answers what you asked. Only something you pointed at is weighed; words you highlighted always count
+export function aboutIt(qt, text) {
+  if (!qt || !(qt.k === "chart" || qt.k === "point")) return true;
+  const t = String(text || "").toLowerCase().replace(/\b(this|that|next|last) (year|month|week|quarter|morning|afternoon|time)\b/g, " ").trim(); if (!t) return true;
+  if (/\b(this|it|its|it's|that|here|these|those)\b/.test(t)) return true;
+  const words = t.split(/[^a-z0-9$%]+/).filter(Boolean), own = `${qt.title || qt.t || ""} ${qt.point || ""} ${qt.lane || ""}`.toLowerCase().split(/[^a-z0-9$%]+/).filter((w) => w.length > 2 && !STOP.has(w));
+  if (own.some((w) => words.includes(w) || (w.length > 3 && words.some((x) => x.length > 3 && (x.startsWith(w) || w.startsWith(x)))))) return true;
+  const mine = answerFor(String(qt.title || qt.t || ""), null, null), named = answerFor(t.replace(/\bwhy\b/g, " "), null, null);
+  if (named !== ANSWERS.lanes && named !== mine) return false; /* it names something else */
+  return words.length <= 4;
+}
+
 function answerFor(q, quote, cont) {
   const s = `${q} ${quote ? quote.t || quote : ""}`.toLowerCase();
   { const ac = acctAnswer(s); if (ac) return ac; }
@@ -2169,6 +2184,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   const nudgeRef = useRef(null); nudgeRef.current = nudge;
   const nudgeLbl = useRef(null), lastNudge = useRef(0), ptr = useRef([0, 0]);
   // K's speech bubble: born where your cursor is, its tail on the cursor, above what you're pointing at (below it near the top edge)
+  const pinRef = useRef(false), dropRef = useRef(false); /* the bubble stops following once you type; a subject you dropped stays dropped */
   const lastPtr = useRef(null), bubRef = useRef(null), bubW = useRef(280), bubCtx = useRef(null), [bub, setBub] = useState(null);
   const BUB_MIN = 200, BUB_MAX = 440;
   // the bubble is your message before you send it: its 4px corner sits on the cursor (the same tail your messages have in the chat),
@@ -2496,6 +2512,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   });
   const sendRef = useRef(null), composeTopic = useRef(null);
   const send = (q, qt = quote, north = false) => { // north: a chart's action asks North itself, never whichever agent spoke last
+    if (qt && qt === quote && !qt.used && !aboutIt(qt, String(q ?? val ?? ""))) { qt = null; setQuote(null); setHeld(null); } /* it let go as you typed: what you asked is answered, not the chart */
     // any seat: a command ("make a deck…", "bring up the webinar deck", "book 30 minutes with Heather…") does the thing, and North
     // says so here. Arranging Home ("add NRR to my Home", "move NRR first") is handled below, as a toast, not a message
     const cq = String(q ?? val ?? "").trim(); // typed in the field (no q) or handed in, the same
@@ -3175,17 +3192,19 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     // page), with an empty field. What was typed before and left behind on another page never comes back with it
     const p0 = lastPtr.current, inView = p0 && p0.x > 0 && p0.y > 0 && p0.x < window.innerWidth && p0.y < window.innerHeight;
     const mid = () => { const c = document.querySelector(".content") || document.body, r = c.getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.min(window.innerHeight * 0.42, r.top + 360) }; };
-    const p = inView ? p0 : mid(), here = opts.fresh || !isOpen(stRef.current); delete opts.fresh;
+    const p = inView ? p0 : mid(), here = opts.fresh || !isOpen(stRef.current), plain = !!opts.plain; delete opts.fresh; delete opts.plain;
+    pinRef.current = false; dropRef.current = plain; /* a new bubble follows the pointer until you type; plain, it never takes anything */
     setVal(""); setQuote(null); setHeld(null);
     let q = null;
     // a question asked from the page is a new question to North: never sent into whichever conversation was open last
     // (that sent it to people, who don't answer a question meant for North)
-    if (here) { setChat("__new"); setCont(null); q = bubCtxAt(p.x, p.y); if (q) setHeld({ id: aimId(q.el), el: q.el, k: "chart" }); if (q) delete q.el; }
+    if (here) { setChat("__new"); setCont(null); q = plain ? null : bubCtxAt(p.x, p.y); if (q) setHeld({ id: aimId(q.el), el: q.el, k: "chart" }); if (q) delete q.el; }
     bubRef.current = here ? { x: p.x, y: p.y } : null; bubW.current = BUB_MIN; setBub(bubRef.current);
     open({ quote: q, ...opts, mode: "bar" });
   };
   summonRef.current = summon;
   useEffect(() => { if (state !== "bar" && bubRef.current) { bubRef.current = null; setBub(null); } }, [state]);
+  useEffect(() => { if (val && bubRef.current) pinRef.current = true; }, [val]); /* the first letter pins the bubble */
   // what the bubble is on: the card or chart under the cursor, as a whole (so it holds steady while you move within it)
   function bubCtxAt(x, y) { const el = document.elementFromPoint(x, y), t = el && !el.closest(".chat-shell, .side, [class*='dialkit']") ? readTarget(el, true) : null;
     return t ? { k: t.point ? "point" : "chart", t: t.point ? `${t.title} · ${t.point}` : `${t.title}${t.big ? ` · ${t.big}` : ""}`, title: t.title, point: t.point, id: t.id, lane: t.lane, facts: t.facts, move: t.move || null, el: t.card } : null; }
@@ -3194,14 +3213,14 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     if (!bub || state !== "bar") return;
     let raf = 0, card = held?.el || null;
     const mv = (e) => { const x = e.clientX, y = e.clientY; cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
-      if (!bubRef.current || !shellRef.current) return; bubRef.current = { x, y };
+      if (!bubRef.current || !shellRef.current || pinRef.current) return; bubRef.current = { x, y }; /* typed in: it stays where you started, on what you started on, so its × can be reached */
       const g = bubGeo(bubW.current), sh = shellRef.current; L.set(g.l); sh.style.left = `${g.l}px`;
       sh.style.setProperty("--bar-b", `${g.bottom}px`); sh.style.setProperty("--bub-t", `${g.top}px`); sh.classList.toggle("is-flip", g.flip); sh.classList.toggle("is-r", g.r);
       const q = bubCtxAt(x, y), el = q ? q.el : null;
       // moving from one thing to the next swaps what it's about in place: the chip's words change, the bubble never changes
       // size. The gap between two things keeps the last one (clearing it there made the bubble shrink and grow back), and a
       // bubble opened over nothing stays a plain question
-      if (q && el !== card && card) { card = el; delete q.el; setQuote(q); setHeld({ id: aimId(el), el, k: "chart" }); }
+      if (q && el !== card && card && !dropRef.current) { card = el; delete q.el; setQuote(q); setHeld({ id: aimId(el), el, k: "chart" }); }
     }); };
     window.addEventListener("pointermove", mv, { passive: true });
     return () => { window.removeEventListener("pointermove", mv); cancelAnimationFrame(raf); };
@@ -3338,7 +3357,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         if (!isOpen(st) || onPage) summon({ fresh: true }); else focusInput(); return; }
       if (inDial || typing || e.metaKey || e.ctrlKey || e.altKey) return;
       // the field is open but the cursor isn't in it yet (it's still arriving, or you clicked the page): keys, spaces too, go in
-      if (onPage && e.key.length === 1 && e.code !== "Space") { e.preventDefault(); summon({ fresh: true, text: e.key }); return; } // the first key is the first letter of the question
+      if (onPage && e.key.length === 1 && e.code !== "Space") { e.preventDefault(); summon({ fresh: true, text: e.key, plain: true }); return; } // the first key is the first letter of the question, a question of your own (only K points)
       if (M.chat.typeAnywhere && e.key.length === 1 && isOpen(st) && document.activeElement !== inputRef.current) { e.preventDefault(); setVal((v) => v + e.key); focusInput(); return; }
       if (e.code === "Space") {
         e.preventDefault();
@@ -3890,7 +3909,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
               </AnimatePresence>
               <AnimatePresence initial={false}>
                 {/* in full screen, once you've asked about it the chart is in the conversation: no banner repeating it (follow-ups still stay on it) */}
-                {quote && !(state === "full" && quote.used) && (
+                {quote && !(state === "full" && quote.used) && (quote.used || aboutIt(quote, val)) && (
                   // one chip that stays: when what you're on changes, only its words cross-fade in place (keyed by the words, the
                   // old chip folded out while the new one unfolded, and the field grew by a row for a moment)
                   <motion.div key="q" className={`chat-ctx is-${quote.k}`} initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={toMotion(M.chat.swap)}>
@@ -3935,6 +3954,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                           if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); pickAt(atList[atAct] || atList[0]); return; }
                           if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); setVal((v) => v + " "); return; }
                         }
+                        if (e.key === "Backspace" && !val && quote) { e.preventDefault(); setQuote(null); setHeld(null); dropRef.current = true; return; } /* the way a recipient is taken off: Backspace in an empty field */
                         if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); if (isBar && !bub && !val.trim() && barPick) send(barPick, null); else send(); }
                       }}
                       initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} />

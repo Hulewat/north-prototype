@@ -371,7 +371,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 2267,
+          "line": 2283,
           "name": "formIn"
         }
       ],
@@ -450,12 +450,12 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 621,
+          "line": 636,
           "name": "PUSH_IN, PUSH_OUT"
         },
         {
           "file": "source/src/chat.jsx",
-          "line": 625,
+          "line": 640,
           "name": "PushShape"
         }
       ],
@@ -1353,7 +1353,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 3753,
+          "line": 3772,
           "name": "chat-shell is-bub"
         }
       ],

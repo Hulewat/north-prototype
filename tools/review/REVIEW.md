@@ -386,3 +386,6 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   you ask, North is given the whole system: what it is, how to use it in your own product (agents.md, the same guide agents
   read), every component with when to use it, the rules, every token and timing, the moves and the crew. A part you name adds
   its own words and code; a part counts as named when more than half its name is in the question. `tools/review/case-ask.js`.
+- In North, only K points (Seth, Dec 15). ⌘K, the Ask row and typing anywhere are a plain question; with K your words decide
+  (a question about something else lets the chart go as you type), the first letter pins the bubble, and Backspace in an empty
+  field drops the subject. DESIGN-RULES.md "Asking".

@@ -23,10 +23,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 
 - Leftovers (Dec 15): on the system page, the K bubble's subject line (its caption, under(), follow's subject and the .kc-t
   topic line) is unused now that the bubble has no subject. Remove it.
-- The product's own bubble (chat.jsx) has the same pull: pointing at a chart while asking anything gets that chart's explanation
-  first (the onChart line). Seth kept the point-and-ask move for North; whether a general question asked over a chart should
-  still be answered about the chart is his call. Needs Seth.
-
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
 - Colours: one left typed on purpose, ink #545454 in the CSS, because the phone redefines --ink as #292929 (.nmc, .mx, .mwk).
   Point the phone's rules at --black (#292929, now a token) instead of redefining --ink, then point #545454 at --ink.
@@ -42,6 +38,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   film). Keep it, or open it where it never covers a neighbour's label?
 
 ## Done (day)
+- Dec 15: North's asking: only K points; ⌘K, the Ask row and typing anywhere are plain; with K the question decides, the bubble
+  pins on the first letter, Backspace drops the subject (chat.jsx aboutIt). The system page's chat has no subject at all.
 - Dec 15: closing a part fades it off where it is (its Back with it) and the card fades back on its own paper; Back from a page
   opened on the Overview fades too. Nothing shrinks back into its slot any more.
 - Dec 15: responsive, not one window size: the system page stops growing at 1440 (the side panel beside it) and leaves the

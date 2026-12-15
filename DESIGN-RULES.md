@@ -116,6 +116,17 @@ Components viewer shows this page under Foundations.
 - Then the work is visible where it lands: pencilled in on the tray's grey, the agent's working mark, the step lit up in action
   tense, filling in when done. No toast-and-vanish for work that takes time.
 
+## Asking: K points, ⌘K just asks (Seth, Dec 15)
+- K (and ⌥-click) means "about this": the thing under the pointer comes with the question. ⌘K, the Ask row and typing anywhere
+  mean "I have a question": plain, nothing taken from under the pointer. On pages that are cards edge to edge there's rarely
+  empty space to point at, so ⌘K is the reliable plain question ("i might just have a question but it automatically makes the
+  subject wherever i am").
+- With K, your words decide: a question that's about the thing ("this", "it", a word from its name, a short "why?", nothing typed)
+  is answered about it; one about something else lets it go as you type (the chip folds away; it comes back if your words point
+  at it again) and North answers what you asked.
+- The bubble follows the pointer only until you type; the first letter pins it, and what it's about, so its × can be reached.
+  Backspace in an empty field drops the subject, the way a recipient is taken off; a dropped subject stays dropped.
+
 ## Desktop is not the phone, the other way round too
 - Porting a phone idea to desktop means the same capability in desktop's own surfaces (its file viewer, its panels, its
   calendar), using the room. Never a phone page shrunk into a small modal over a blurred desktop ("it seems like you just made
