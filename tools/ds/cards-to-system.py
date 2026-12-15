@@ -33,7 +33,6 @@ DOC={
  'Thread':('Chat','An answer','A sentence or two, the chart it is about, and its row of moves; the main one on the left, the rest as icons on the right.'),
  'AnswerActions':('Chat','An answer\'s moves','The row under every answer: its one move on the left (a card\'s own button folds into it), then on the right, on one centre line, the agent who would have a take, Copy, Download, Share, Google Chat, Watch. Icons open up to say what they do on hover.'),
  'RoutineOffer':('Cards','A routine North offers','When you have asked for the same thing a few times, North offers to make it a routine, in the conversation where it noticed. Only you see it until you approve it.'),
- 'Toast':('Chat','A toast','One small line in frosted glass when something lands; it leaves on its own.'),
  'MeetingCard':('Chat','A meeting North drafted','Ask North to book something and the meeting comes back drafted: when, who, what it is about. Change anything, then book it.'),
  'TaskCard':('Chat','A task for someone','Ask North to have someone do something: the ask, who, and when it is due, ready to send.'),
  'MessageCard':('Chat','A message North drafted','Tell someone something through North: the message, written as you, going to the conversation you already have with them.'),

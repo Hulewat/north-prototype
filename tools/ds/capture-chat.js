@@ -46,7 +46,6 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   else console.log('  no routine demo');
   // a job landing: the toast
   await go(''); await hash('dashboard'); const jb = p.locator('.demo-land').first(); if (await jb.count()) { await jb.evaluate((e) => e.click()); await p.waitForTimeout(700);
-    await add('Chat', 'Toast', 'Anywhere', '[class*="toast"]:not([class*="toast-"])', 0, [['Shown']]); }
   // actions North drafts in the chat: a meeting, a task, a message
   await go('');
   await ask('Book a meeting with Heather tomorrow about the hiring plan');

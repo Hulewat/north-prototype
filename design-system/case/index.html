@@ -2564,7 +2564,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   };
   /* a part drawn live by its own component (ds.jsx) shows that on its card, not a drawing of it (Seth, Dec 14: "it doesn't even
      animate like the actual heatmap"); each drawing retires as its part goes live */
-  for (const k of ["Heatmap", "Deck", "FileTiles", "GoalTiles", "RoutineCard", "Card", "Sidebar", "TopBar", "Menu", "Sheet"]) delete GLYPH[k];
+  for (const k of ["Heatmap", "Deck", "FileTiles", "GoalTiles", "RoutineCard", "Card", "Sidebar", "TopBar", "Menu", "Sheet", "Toast"]) delete GLYPH[k];
   let patRAF = 0, patPtr = null, patRings = [];
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function patStart(name) { cancelAnimationFrame(patRAF); const kind = PAT[name] || "press", t0 = performance.now(); patRings = [];

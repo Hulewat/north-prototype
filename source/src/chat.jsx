@@ -668,6 +668,14 @@ export function PushShape({ axis = "x", size, w = 1, X = 0.5, fill = "#fff", fil
 // a job you set in motion landed: one line out of the sidebar beside Work, where the finished work lives. It comes from Work,
 // not the agent that did it. Open grows it right there into what came of it (the same view the chat gives a job), so you never
 // have to leave where you are
+// a toast: one line saying what just happened, and ×. It stays while the pointer is on it and goes a moment after it leaves
+// (in the chat, or on the page when the chat has stepped aside; the design system draws this too)
+export function Toast({ msg, page, M, onHold, onGo, onOff }) {
+  return (
+    <motion.div className={`chat-toast${page ? " is-page" : ""}`} onMouseEnter={onHold} onMouseLeave={onGo} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={toMotion(M.chat.swap)}>
+      <span>{msg}</span><button type="button" className="chat-toast-x" aria-label="Dismiss" title="Dismiss (Esc)" onClick={onOff}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
+    </motion.div>);
+}
 function JobNote({ n, M, onModal, onClose, onHold, onLetGo, onAway }) {
   // one piece of work, once: a hand-off from Home and the agent's own job for it can both report back; keep the one that says what came of it
   const items = n.items.filter((w, i, all) => !all.some((x, j) => j !== i && x.ag === w.ag && x.t === w.t && (x.find && !w.find || (!!x.find === !!w.find && j < i)))), one = items.length === 1, ref = useRef(null);
@@ -3968,7 +3976,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
             <AnimatePresence>{isNew && state === "full" && texOn && <motion.div key="tex" className="nw-tex" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}><HomeWork scope=".chat-shell" keep={[".chat-new-h", ".chat-input", ".cm-r", ".cm-k"]} dials="Chat · new chat texture" calm pools={false} onAsk={(q) => send(q, null)} /></motion.div>}</AnimatePresence>
             {state === "float" && ["n", "e", "s", "w", "ne", "nw", "se", "sw"].map((ed) => <div key={ed} className={`chat-fr is-${ed}`} onPointerDown={startFloatResize(ed)} onDoubleClick={() => { floatBox.current = null; place("float", false); }} title="Drag to resize · double-click to reset" />)}
             {state === "dock" && <div className="chat-resize" onPointerDown={startResize} onDoubleClick={() => { setDockW(M.chat.dockW); animate(Wd, M.chat.dockW, toMotion(M.chat.open)); }} title="Drag to resize · double-click to reset" />}
-            <AnimatePresence>{toastMsg && <motion.div key={toastMsg} className="chat-toast" onMouseEnter={toastHold} onMouseLeave={toastGo} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={toMotion(M.chat.swap)}><span>{toastMsg}</span><button type="button" className="chat-toast-x" aria-label="Dismiss" title="Dismiss (Esc)" onClick={toastOff}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button></motion.div>}</AnimatePresence>
+            <AnimatePresence>{toastMsg && <Toast key={toastMsg} msg={toastMsg} M={M} onHold={toastHold} onGo={toastGo} onOff={toastOff} />}</AnimatePresence>
           </motion.section>
         )}
       </AnimatePresence>
@@ -4014,7 +4022,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         setJobModal({ ids, i, from, k: Date.now() }); }} onClose={() => endNote(true)} onAway={() => endNote(false)}
         onHold={() => { clearTimeout(noteT.current); setJobNote((n) => (n && !n.opened ? { ...n, opened: true } : n)); }} onLetGo={() => { noteT.current = setTimeout(() => endNote(false), jobNote && jobNote.hover ? 500 : 2500); }} />}</AnimatePresence>
       {/* a confirmation for something done from the bubble after it stepped aside (a pin by name) */}
-      <AnimatePresence>{toastMsg && !showing && <motion.div key={"p" + toastMsg} className="chat-toast is-page" onMouseEnter={toastHold} onMouseLeave={toastGo} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={toMotion(M.chat.swap)}><span>{toastMsg}</span><button type="button" className="chat-toast-x" aria-label="Dismiss" title="Dismiss (Esc)" onClick={toastOff}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button></motion.div>}</AnimatePresence>
+      <AnimatePresence>{toastMsg && !showing && <Toast key={"p" + toastMsg} page msg={toastMsg} M={M} onHold={toastHold} onGo={toastGo} onOff={toastOff} />}</AnimatePresence>
       {/* Watching, from the sidebar: same list, beside the row, on any page */}
       <AnimatePresence>
         {watchFly && <WatchList key="wlf" fly={watchFly} info={watchInfo} M={M} unread={unread} detail={watchDetail} onToggle={toggleWatch} onClose={() => setWatchFly(null)}
