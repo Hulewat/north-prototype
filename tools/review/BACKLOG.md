@@ -26,13 +26,13 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
-- Four colour pairs do the same job and are kept apart for now (the "North colours" page shows them): month to date's two blues
-  (mtdLive → mtd), the two teals (sea → teal), slate and slateBlue, graphite and graphiteLight. Merge which?
 - Your window width. The checks run at 1288 and 1680; if you work at another width, say it and it's added.
 - The Ask bubble opens at the pointer and can cover the next tile's name (the product's placement, in the "Press K on a tile"
   film). Keep it, or open it where it never covers a neighbour's label?
 
 ## Done (day)
+- Dec 15: Seth picked one of each colour pair: teal is now the sea teal #098486 (was #0b7d6b), mtd for month to date (the
+  ARR chart had its own #7f9bb2), slate, graphite.
 - Dec 15: every colour typed more than twice or in more than one file has a name (64 added to lib.js C and the CSS :root: the
   interface's own, the expressive ones kept exactly, the agents, the Agents stage); 14 near-twins switched to the colour we had;
   19 pages pixel-identical. tokens.js fails on a repeated colour without a name. One-offs inside one drawing stay.

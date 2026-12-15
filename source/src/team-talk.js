@@ -4,7 +4,7 @@ import { C } from "./lib.js";
 // The chat publishes a summary of each conversation with people in it; Home reads it and opens a conversation by id.
 export const PEOPLE = {
   heather: { id: "heather", n: "Heather", role: "VP Sales", col: C.purpleT },
-  jordan: { id: "jordan", n: "Jordan", role: "Customer Value", col: C.sea },
+  jordan: { id: "jordan", n: "Jordan", role: "Customer Value", col: C.teal },
   lisa: { id: "lisa", n: "Lisa", role: "Marketing", col: C.marketing },
   paul: { id: "paul", n: "Paul", role: "Product marketing", col: C.marketing },
   dustin: { id: "dustin", n: "Dustin", role: "Product & Eng", col: C.marketing },

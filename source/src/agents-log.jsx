@@ -305,7 +305,7 @@ function Need({ c, onOpen }) {
       <h4>{c.title}</h4>
       <p>{c.rec}</p>
       {c.thread ? <div className="nd-tag"><Ava p={c.thread[0]} /><span className="at">{c.thread[0].at}</span><span>{c.thread[0].msg}</span><em>Caleb can see this</em></div>
-        : <div className="nd-tag"><Ava p={{ ini: "JO", c: C.sea }} /><b>{c.owner}</b><span>owns these accounts</span></div>}
+        : <div className="nd-tag"><Ava p={{ ini: "JO", c: C.teal }} /><b>{c.owner}</b><span>owns these accounts</span></div>}
       <div className="nd-a"><button className="btn-pri">{c.act}</button><button className="btn-sec">Give feedback</button><button className="nd-open" onClick={() => onOpen(c)}>See the work{ARW}</button></div>
     </div>
   );

@@ -18,7 +18,7 @@ export const C = {
   target: "#ff725c", // target, goal, plan: where you need to end up. Salmon: dot, line and label
   purple: "#6d4fc2",
   purpleT: "#744ccb", // purple for text on paper (CSS --purple-t)
-  teal: "#0b7d6b", // ahead, hit, up: an aqua green, clearly not the blues (text-safe, 4.9:1 on paper),
+  teal: "#098486", // was #0b7d6b; Seth picked the sea teal for both (Dec 15)
   alert: "#9b1b5a",
   lilac: "#a895e6",
   // Added Dec 15 from the colours typed across the app (Seth: a colour with its own job gets a name, not a box; one we
@@ -26,15 +26,12 @@ export const C = {
   // UI
   black: "#292929", // near-black text: North's answers, the phone's ink
   slate: "#5f6b76", // second text on the phone
-  slateBlue: "#5b6f86", // a meeting North booked, before it has a kind
   faint: "#a9a9a9", // the grey between mute and edge: chevrons, hover borders, what went down
   mist: "#f9f9f9", // a surface a shade off paper
   white: "#ffffff", // white
   jet: "#1c1c1e", // darkest ink in drawings
   sky: "#ebf0f5", // the top of the page's light
   navyHover: "#0f4a73", // a navy move under the pointer
-  sea: "#098486", // the second teal: steady, on track
-  mtdLive: "#7f9bb2", // month to date on the ARR chart
   azure: "#4a86b2", // an @mention; the pace gradient's middle
   paceLight: "#8db7d8", // the pace gradient's light end
   coralDeep: "#e8664a", // coral, deeper (an account's line)
@@ -85,7 +82,6 @@ export const C = {
   coalDeep: "#0d0e11", // a dark ground
   coalLift: "#1b1d22", // a dark surface, raised
   graphite: "#232528", // text on the light stage
-  graphiteLight: "#2b2f34", // text on the light stage, softer
   stageOn: "#7cc4c9", // on track, on the dark stage
   stageBehind: "#b4a1ff", // behind, on the dark stage
   stageNeed: "#c4142f", // needs you, on the stage

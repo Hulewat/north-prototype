@@ -1744,7 +1744,7 @@ body.is-ws.is-ws-light { background: var(--paper, var(--paper)); }
 
 /* ---- light, delicate: the dark board's restraint on a neutral ground. Structure is gray, colour only where there's data,
    type in one quiet gray scale (no navy outlines, no cream) */
-.stg2.is-light { --f1: var(--graphite-light); --f2: rgba(43,47,52,.62); --f3: rgba(43,47,52,.42); --hl: rgba(0,0,0,.045); --chip: rgba(0,0,0,.035); --cardln: rgba(0,0,0,.07); --fill: var(--graphite-light); --trk: rgba(0,0,0,.07); --line: rgba(0,0,0,.07); }
+.stg2.is-light { --f1: var(--graphite); --f2: rgba(35,37,40,.62); --f3: rgba(35,37,40,.42); --hl: rgba(0,0,0,.045); --chip: rgba(0,0,0,.035); --cardln: rgba(0,0,0,.07); --fill: var(--graphite); --trk: rgba(0,0,0,.07); --line: rgba(0,0,0,.07); }
 .pg.is-full .stg2.v7.is-light { background: var(--white); }
 .pg.is-full .is-light .v7-h { background: rgba(252,252,252,.86); }
 .is-light .bd2 .bd-grid polyline { stroke: rgba(0,0,0,.04); }
@@ -2017,7 +2017,7 @@ body.is-ws.is-ws-light { background: var(--paper, var(--paper)); }
 .pg .cd-h > .cd-state { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font-size: 12px; line-height: 16px; color: var(--f3); white-space: nowrap; }
 .pg .cd-h > .cd-state i { width: 6px; height: 6px; border-radius: 50%; background: var(--f3); }
 .pg .cd-h > .cd-state.is-need { color: var(--need); } .pg .cd-h > .cd-state.is-need i { background: var(--need); }
-.pg .cd-h > .cd-state.is-run i { background: var(--coral, #e8775f); } .pg .cd-h > .cd-state.is-done i { background: var(--sea); }
+.pg .cd-h > .cd-state.is-run i { background: var(--coral, #e8775f); } .pg .cd-h > .cd-state.is-done i { background: var(--teal); }
 .pg .cd-h > .cd-state + .cd-ib { margin-left: auto !important; }
 /* the description is the title's second line, not a new section */
 .pg .cd.is-job .cd-t { margin-bottom: 0 !important; }

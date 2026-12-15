@@ -18,7 +18,7 @@ export const GREEN = { light: "#c7e7e0", mid: "#63b5a6", deep: C.teal }; // good
 // off plan is a deep berry rather than a pure red: it sits next to purple as one "miss" family and never reads as green-vs-red
 export const OFF = C.alert;
 export const SETTLE = bezier([0.16, 1, 0.3, 1]);
-export const MTD = C.mtdLive;
+export const MTD = C.mtd;
 
 // ------------------------------------------------------------------ data
 // status bars at the top: widths exactly as drawn in Figma (558, 148, 68 of 641)

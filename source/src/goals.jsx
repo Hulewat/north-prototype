@@ -17,7 +17,7 @@ import { arrData } from "./arr-data.js";
 import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
 
-const PPL = { caleb: ["Caleb", C.purpleT], jordan: ["Jordan", C.sea], heather: ["Heather", C.purpleT], seth: ["Beyonce", C.navyFill] };
+const PPL = { caleb: ["Caleb", C.purpleT], jordan: ["Jordan", C.teal], heather: ["Heather", C.purpleT], seth: ["Beyonce", C.navyFill] };
 function Av({ k, size = 22 }) {
   if (AGENTS[k]) return <AgentMark id={k} size={size} />;
   const ph = PHOTOS[k], [n, c] = PPL[k] || [k, C.navy];
@@ -101,7 +101,7 @@ export const GOAL_TILES = {
       { k: "wshop", who: "lisa", t: "Lisa’s Nov 24 workshop puts Portal in front of 14 brokerages", stake: "5 of them aren’t customers yet (sample)",
         sit: "Leaders from 14 brokerages, 9 of them customers. You open at 9:00, then Brightwater shows what Portal built for them. (Sample)", state: "Lisa has it" },
     ] },
-  "goal-exp": { ...base, id: "goal-exp", label: "Book 40 expansion deals", value: "45", f: 1, foot: "Goal was 40", pct: "Ahead", keyMonthly: [["Booked", "sw"], ["This month", "mtd"], ["Goal", "dot"]], pctColor: C.sea,
+  "goal-exp": { ...base, id: "goal-exp", label: "Book 40 expansion deals", value: "45", f: 1, foot: "Goal was 40", pct: "Ahead", keyMonthly: [["Booked", "sw"], ["This month", "mtd"], ["Goal", "dot"]], pctColor: C.teal,
     desc: "Expansion deals booked this quarter, against a goal of 40. Sample figures.", lenses: [["monthly", "Monthly"]], openFoot: "45 booked against a goal of 40", openPct: "112%",
     series: { vals: [8, 15, 23, 31, 38, 45], lo: 0, hi: 50, ticks: [0, 20, 40], fmt: (v) => `${v}`, valFmt: (v) => `${v} deals`, tgt: 40, tLabel: "Goal 40" },
     

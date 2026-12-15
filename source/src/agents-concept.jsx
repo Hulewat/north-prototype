@@ -996,7 +996,7 @@ const laneSaid = (li) => { const row = HLANES[li][3][LANE_KPI[li][0]], ref = row
 const kpiOf = (i) => { const [r, n] = LANE_KPI[i], row = HLANES[i][3][r]; return { n, v: row[1], s: row[3], p: row[2] }; };
 // a lane's number as a progress bar, in the same language as Home's goals and the heatmap: value, where it stands, how full,
 // and the pace mark where there is one. All of it from Company Health.
-const GOAL_C = { dark: { on: TK.stageOn, behind: TK.stageBehind, off: "#ff8a7a", none: "rgba(233,238,243,.4)" }, light: { on: TK.sea, behind: TK.purpleT, off: TK.alert, none: TK.mute } }; // North's own status colours
+const GOAL_C = { dark: { on: TK.stageOn, behind: TK.stageBehind, off: "#ff8a7a", none: "rgba(233,238,243,.4)" }, light: { on: TK.teal, behind: TK.purpleT, off: TK.alert, none: TK.mute } }; // North's own status colours
 // the ticks from Home's Booked ARR chart, small: filled ticks are what's done, the grey run is the shortfall to pace,
 // the pace tick is marked, the rest of the target is an outline
 const NT = 56;
@@ -2603,7 +2603,7 @@ function Need({ c, onOpen }) {
       <h4>{c.title}</h4>
       <p>{c.rec}</p>
       {c.thread ? <div className="nd-tag"><Ava p={c.thread[0]} /><span className="at">{c.thread[0].at}</span><span>{c.thread[0].msg}</span><em>Caleb can see this</em></div>
-        : <div className="nd-tag"><Ava p={{ ini: "JO", c: TK.sea }} /><b>{c.owner}</b><span>owns these accounts</span></div>}
+        : <div className="nd-tag"><Ava p={{ ini: "JO", c: TK.teal }} /><b>{c.owner}</b><span>owns these accounts</span></div>}
       <div className="nd-a"><button className="btn-pri">{c.act}</button><button className="btn-sec">Give feedback</button><button className="nd-open" onClick={() => onOpen(c)}>See the work{ARW}</button></div>
     </div>
   );
@@ -2613,7 +2613,7 @@ function JobView({ c, D, onBack }) {
   const [mode, setMode] = useState("once"), [fb, setFb] = useState("");
   const tr = (i) => ({ initial: { opacity: 0, y: 10, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)" }, transition: { duration: D.open.duration, ease: D.open.ease, delay: 0.05 + i * D.stagger } });
   const a = AG[c.agent], isOut = c.id === "riley-out";
-  const people = c.people || (c.owner ? [{ who: "You", ini: "BE", c: TK.mtd, role: "Sent to you" }, { who: c.owner, ini: c.owner.slice(0, 2).toUpperCase(), c: TK.sea, role: "Owns these accounts" }] : []);
+  const people = c.people || (c.owner ? [{ who: "You", ini: "BE", c: TK.mtd, role: "Sent to you" }, { who: c.owner, ini: c.owner.slice(0, 2).toUpperCase(), c: TK.teal, role: "Owns these accounts" }] : []);
   return (
     <motion.div className="jv" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
       <motion.button className="jv-back" onClick={onBack} {...tr(0)}>{BACK}Agents</motion.button>

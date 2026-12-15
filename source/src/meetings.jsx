@@ -475,7 +475,7 @@ MEETINGS.forEach((m) => m.weeks.forEach((w) => { if (TX_SRC[w.id]) { w.tx = "tx-
 // latest one, whose Agenda is what's coming); Esc or a click anywhere else folds it back. Views and weeks change with the
 // meetings travelling to where they sit in the next one. Ask by typing or voice ("Thursday", "the pipeline review",
 // "next week", "Nov 17") and it brings that day or meeting up.
-const TYPES = { Leadership: "#2563a8", Revenue: TK.purple, Customers: TK.sea, People: TK.coral }; // navy is the text's colour, so leadership takes a true blue; ochre stays clear of coral (target) and red (behind)
+const TYPES = { Leadership: "#2563a8", Revenue: TK.purple, Customers: TK.teal, People: TK.coral }; // navy is the text's colour, so leadership takes a true blue; ochre stays clear of coral (target) and red (behind)
 export const NOW = new Date(2026, 9, 27, 11, 30), TODAY = new Date(2026, 9, 27); // the prototype’s today: Tue, Oct 27, late morning (the same today as the dashboards, the deals and the date filters: account.jsx, daterange.jsx)
 const MIN_D = new Date(2026, 9, 1), MAX_D = new Date(2026, 11, 31);
 const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -501,7 +501,7 @@ function occurs(m, d) {
   return true;
 }
 // what North booked (asked for anywhere): on the big calendar with the rest, pencilled in until it's set up
-TYPES.booked = TK.slateBlue;
+TYPES.booked = TK.slate;
 const bookedOn = (d) => { const o = Math.round((d - TODAY) / 864e5); return BOOKED.filter((x) => x.off === o).map((x) => ({ key: x.k, booked: x, d, past: d < TODAY || (o === 0 && x.start + x.dur <= NOW.getHours() * 60 + NOW.getMinutes()), wk: null,
   m: { k: x.k, t: x.t, type: "booked", at: x.start, dur: x.dur, weeks: [] } })); };
 const useBooked = () => { const [, f] = useState(0), b = bookedBusy(); useEffect(() => onBooked(() => f((v) => v + 1)), []);

@@ -37,7 +37,7 @@ const andList = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(
 
 const NA = () => (typeof window !== "undefined" ? window.__northAgents : null);
 const HUE = { orin: C.lineOrin, riley: C.lineRiley, calvin: C.lineCalvin, marco: C.lineMarco, fia: C.lineFia };
-const ST_C = { on: C.sea, behind: C.purpleT, off: C.alert };
+const ST_C = { on: C.teal, behind: C.purpleT, off: C.alert };
 const PPL = { sam: "Sam", jordan: "Jordan", heather: "Heather", lisa: "Lisa", paul: "Paul", dustin: "Dustin", north: "North" };
 const nm = (ag) => AGENTS[ag]?.n || PPL[ag] || ag;
 // an agent's reply on a piece is its first line or two, not the whole message
