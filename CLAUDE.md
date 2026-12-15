@@ -14,6 +14,13 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
 - The system page shows each component rendered on its own from the design system's bundle (ds.jsx), never a crop of the whole app
   and never a hand-drawn imitation. Serve the local test copy with `<meta charset="utf-8">` first, as the published wrapper does.
 
+## Overnight, and the backlog (Seth, Dec 14)
+- Anything found that isn't the item at hand goes in [tools/review/BACKLOG.md](tools/review/BACKLOG.md), not into the current fix.
+- Every night the scheduled task "North overnight" follows [tools/review/NIGHTLY.md](tools/review/NIGHTLY.md): rebuild from the
+  product, run every check, fix causes at the source on a branch, and leave Seth a morning report. When he says "ship overnight",
+  merge that branch, rebuild, check and publish.
+- Day sessions run the quick checks (the defaults); the overnight run runs them with `--all`.
+
 ## Checking the phone before a publish (fast and free)
 1. `node tools/review/lint.js <area>` (areas: chat, day, dash, work; about 40-60s, no model, no screenshots). It reads the page
    and flags Seth's corrections that a script can test: thin controls, grey moves that look disabled, pills, white boxes with
