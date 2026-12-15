@@ -4010,7 +4010,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         if (!msgs.some((x) => x.routine === "mondaysync")) later(650, () => { postTo(id, { role: "agent", agent: "north", chit: true, routine: "mondaysync",
           text: "Only you can see this. That’s the third Monday you’ve asked Orin for the sync doc, so here’s an offer." });
           talk.addPiece({ k: "rt-mondaysync", from: id, via: "Monday leadership sync", t: "Draft the Monday sync doc, every Monday", ag: "north", zone: "need", pr: 1, act: "Look at it", rt: true, stTxt: "Only you see this",
-            line: "Only you see this. Orin would draft it every Monday at 7:00, before the sync." }); });
+            line: "Only you see this. Orin would draft it every Monday at 7:00 AM, before the sync." }); });
         const toTop = () => { stick.current = false; const r = document.querySelector(".rt"), l = r && r.closest(".chat-list"); if (!r || !l) return;
           const msg = r.closest(".ch-msg") || r; l.scrollTo({ top: l.scrollTop + msg.getBoundingClientRect().top - l.getBoundingClientRect().top - 24 }); stick.current = false; };
         setTimeout(toTop, 1500); }}>Demo · a routine</button>}

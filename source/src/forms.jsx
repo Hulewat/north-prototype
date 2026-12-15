@@ -71,21 +71,26 @@ const emailHelp = (v) => (!v ? "" : !v.includes("@") ? "Add the @ and what comes
 
 // North's menu, grown out of the field: the field is its top, the options drop below a hairline. One tick for what's
 // chosen, a quiet figure on the right. Arrows move, Enter takes, Esc closes
-function FieldMenu({ options, value, onPick, act, setAct, fh }) {
+function FieldMenu({ options, value, onPick, act, setAct, fh, none }) {
+  // a long list opens on what's chosen (a time list opens on 7:00 AM, not 5:00), and the arrow keys keep the active one in view
+  const box = useRef(null), nth = (i) => box.current && box.current.querySelectorAll(".ff-o")[i];
+  useLayoutEffect(() => { const l = box.current, on = l && l.querySelector(".ff-o.is-on"); if (!on || l.scrollHeight <= l.clientHeight) return; const lr = l.getBoundingClientRect(), r = on.getBoundingClientRect(); l.scrollTop += r.top - lr.top - (l.clientHeight - r.height) / 2; }, []);
+  useEffect(() => { const l = box.current, a = nth(act); if (!a) return; const lr = l.getBoundingClientRect(), r = a.getBoundingClientRect();
+    if (r.top < lr.top) l.scrollTop -= lr.top - r.top + 4; else if (r.bottom > lr.bottom) l.scrollTop += r.bottom - lr.bottom + 4; }, [act]);
   return (
     <div className="ff-m" role="listbox" style={{ "--fh": `${fh}px`, "--mo-d": `${MO.duration}s`, "--mo-e": `cubic-bezier(${MO.ease.join(", ")})` }}>
-      <div className="ff-m-l">
+      <div className="ff-m-l" ref={box}>
         {options.length ? options.map((o, i) => (
           <button key={o.v + i} type="button" role="option" aria-selected={o.v === value} className={`ff-o${o.v === value ? " is-on" : ""}${i === act ? " is-act" : ""}`}
             onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setAct(i)} onClick={() => onPick(o)}>
             <span className="ff-tk-s">{o.v === value && <Tick />}</span><b>{o.label}</b>{o.em && <em>{o.em}</em>}</button>))
-          : <span className="ff-none">Nothing matches. Try a name or a code.</span>}
+          : <span className="ff-none">{none || "Nothing matches. Try a name or a code."}</span>}
       </div>
     </div>);
 }
 
 export function Field({ label, value, onChange, onKeyDown, onFocus, onBlur, multiline = false, rows = 3, error = "", inputRef, autoFocus, name, type = "text",
-  kind = "text", domain, options = [], hint, focused, opened, query }) {
+  kind = "text", domain, options = [], hint, focused, opened, query, extra, none }) {
   const id = useId(), own = useRef(null), ref = inputRef || own, wrap = useRef(null), box = useRef(null);
   const mir = useRef(null), [fitW, setFitW] = useState(0), [focus, setFocus] = useState(false), [open, setOpen] = useState(!!opened), [q, setQ] = useState(query || ""), [act, setAct] = useState(-1), [fh, setFh] = useState(52), [pick, setPick] = useState(null);
   const v = String(value ?? ""), row = kind === "phone" || kind === "amount" || kind === "percent", sel = kind === "select", area = !row && !sel && (multiline || type === "text" || kind === "email");
@@ -106,7 +111,9 @@ export function Field({ label, value, onChange, onKeyDown, onFocus, onBlur, mult
   // what the menu lists: a select's options, or the phone's countries; a long list narrows as you type, by name or by code
   const all = sel ? options : pick === "code" ? COUNTRIES.map(([n, c]) => ({ v: n, label: n, em: "+" + c, code: c })) : [];
   const search = sel && options.length > 7, qq = q.trim().toLowerCase().replace(/^\+/, "");
-  const list = search && qq ? all.filter((o) => o.label.toLowerCase().split(/\s+/).some((w) => w.startsWith(qq)) || o.label.toLowerCase().startsWith(qq) || String(o.em || "").replace("+", "").startsWith(qq)) : all;
+  const found = search && qq ? all.filter((o) => o.label.toLowerCase().split(/\s+/).some((w) => w.startsWith(qq)) || o.label.toLowerCase().startsWith(qq) || String(o.em || "").replace("+", "").startsWith(qq)) : all;
+  // what you typed, when it's an answer of its own the list doesn't hold (a time between its steps: 7:10), first
+  const ex = sel && extra && qq ? extra(q) : null, list = ex && !found.some((o) => o.v === ex.v) ? [ex, ...found] : found;
   const cur = sel ? options.find((o) => o.v === v) : null, country = ph && ph.code ? (COUNTRIES.find(([n, c]) => c === ph.code && n === pick) || COUNTRIES.find(([, c]) => c === ph.code))[0] : null;
   const take = (o) => { if (pick === "code") { fire(fmtPhone(ph.rest, o.code)); setPick(null); setOpen(false); ref.current && ref.current.focus(); return; } fire(o.v); setOpen(false); setQ(""); setAct(-1); };
   // what goes under the field: your error, then what North can fix (a tap or Tab), then what only you can, then a hint
@@ -130,6 +137,7 @@ export function Field({ label, value, onChange, onKeyDown, onFocus, onBlur, mult
     if (area && !multiline && e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) e.preventDefault();
     onKeyDown && onKeyDown(e); };
   const fo = (e) => { setFocus(true); onFocus && onFocus(e); }, bl = (e) => { setFocus(false); onBlur && onBlur(e); };
+  useLayoutEffect(() => { const t = ref.current; if (search && menuOn && t && t.tagName === "INPUT" && t.ownerDocument.activeElement !== t) t.focus({ preventScroll: true }); }, [search, menuOn]); // a long list's typing box takes the keys the moment it opens: the box you clicked was swapped for it, and the focus with it
   const shown = kind === "phone" ? ph.rest : v;
   useLayoutEffect(() => { if (kind === "percent" && mir.current) setFitW(Math.ceil(mir.current.getBoundingClientRect().width) + 1); }, [shown, kind]);
   useEffect(() => { const m = mir.current; if (!m || !window.ResizeObserver) return; const ro = new ResizeObserver(() => { const w = m.getBoundingClientRect().width; if (w) setFitW(Math.ceil(w) + 1); }); ro.observe(m); return () => ro.disconnect(); }, [kind]); // a field first shown later (folded away, it measures 0)
@@ -157,7 +165,7 @@ export function Field({ label, value, onChange, onKeyDown, onFocus, onBlur, mult
           : <input {...common} className="ff-i" type={type} autoComplete={kind === "email" ? "email" : undefined} />}
         {sel && <Chev />}
       </div>
-      {menuOn && <FieldMenu options={list} value={pick === "code" ? country : v} onPick={take} act={act} setAct={setAct} fh={fh} />}
+      {menuOn && <FieldMenu options={list} value={pick === "code" ? country : v} onPick={take} act={act} setAct={setAct} fh={fh} none={none} />}
       {err ? <p className="ff-e" id={`${id}-e`} role="alert">{err}</p>
         : fix ? <button type="button" className="ff-s" onMouseDown={(e) => e.preventDefault()} onClick={() => fire(fix)}>Use {fix}</button>
         : hint ? <p className="ff-h">{hint}</p> : null}

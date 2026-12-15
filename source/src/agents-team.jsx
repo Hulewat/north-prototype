@@ -22,7 +22,7 @@ import { rosterFor } from "./roster.js";
 function RoutineCard({ r, st, onOpen }) {
   return (
     <button type="button" className={`agt-card2${r.stage === "off" ? " is-off" : ""}`} aria-label={r.t} onClick={onOpen}>
-      <span className="agt-cf"><span className="agt-cm"><RoutineMark /></span><span className="agt-ct"><b>{r.t}</b><span>{r.when}</span></span></span>
+      <span className="agt-cf"><span className="agt-cm"><RoutineMark /></span><span className="agt-ct"><b>{r.t}</b><span>{r.when.charAt(0).toUpperCase() + r.when.slice(1)}</span></span></span>
       <span className="agt-cb"><em>{st}{r.last ? ` · ${r.last}` : ""}</em><Arrow /></span>
     </button>);
 }

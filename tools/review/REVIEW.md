@@ -333,3 +333,9 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 ### A routine card is one surface (Seth, Dec 14)
 - The whole card is the routine's gradient, as on the phone; no paper panel inside it (a box in a box). Its outlined move
   (Edit it) is cream with its outline so it holds on the gradient.
+- Editing a routine changes what it is and when it runs (Seth, Dec 14: "a time like once a week or exact time also you should
+  be able to edit what the routine is"). Its title becomes "What it does", a field in its place; a routine on a clock is How
+  often | Day | Time, three of North's menus (Time takes a typed 7:10); one that starts from a moment picks the moment or "On
+  a schedule". Never a row of pills for a time. Save is navy and Cancel is an outlined move, never grey text.
+- A field's menu opens over whatever is below it (the next version on the system page, the next message), never under it, and
+  a long list opens on what's chosen and takes your typing at once.

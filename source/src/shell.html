@@ -5130,11 +5130,13 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .nav-need { min-width: 0; height: auto; padding: 0 2px; background: none !important; color: var(--navy) !important; font-size: 13px !important; font-weight: 500 !important; border-radius: 0; }
 
 /* routine, edited in place: fields inside the card, Save and Cancel in the tray (no swap, no flash) */
-.rt-form { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
-.rt-f { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; column-gap: 12px; }
-.rt-f.is-top { align-items: start; }
-.rt-fl { font-size: 13px; line-height: 18px; color: var(--mute); }
-.rt-f.is-top .rt-fl { padding-top: 7px; }
+/* editing a routine: what it does in place of its title, then when (how often | day | time) and who sees it, each one of North's
+   fields (forms.jsx), stacked 8 apart like the deal page's Add them; the short ones two or three to a row */
+.rt-form { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.rt-clock { display: flex; gap: 8px; } .rt-clock > .ff-w { flex: 1 1 0; min-width: 0; }
+.rt-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.rt-fx { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; }
+.rt-fl { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--mute); }
 .rt-seg { display: inline-flex; flex-wrap: wrap; gap: 2px; justify-self: start; padding: 2px; border-radius: 8px; background: var(--sec); }
 .rt-seg button { position: relative; height: 28px; padding: 0 12px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; color: var(--ink); cursor: pointer; transition: color .2s; }
 .rt-seg button > span:not(.rt-seg-p) { position: relative; z-index: 1; }
@@ -5268,8 +5270,6 @@ textarea.ff-i { overflow: hidden auto; max-height: 192px; overflow-wrap: anywher
 .rx-crew { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .rx-crew li { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 18px; color: var(--mute); min-width: 0; }
 .rx-crew li b { font-weight: 500; color: var(--navy); }
-.rx-seg { display: flex; flex-direction: column; align-items: stretch; width: 100%; }
-.rx-seg button { height: auto; min-height: 30px; padding: 5px 10px; text-align: left; line-height: 18px; }
 .rx-notes li { font-size: 13px; min-height: 30px; }
 .rx-acts { display: flex; gap: 8px; margin: -4px 0 0; padding: 0; }
 .rx-runs ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
