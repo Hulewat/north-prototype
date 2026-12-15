@@ -2692,7 +2692,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       done(); c.classList.add("is-back");
       /* the card's own paper is back in its slot at once, and what's on it fades in only once its page has drawn the resting layout.
          Fading the whole card showed the grid's grey through the empty slot for a beat (the grey the hairlines are drawn from) */
-      let went = false; const go = () => { if (went) return; went = true; if (!c.classList.contains("is-back")) return; c.animate([{ opacity: 1 }, { opacity: 0 }], { ...IN, pseudoElement: "::after" }).onfinish = () => c.classList.remove("is-back"); };
+      let went = false; const go = () => { if (went) return; went = true; if (!c.classList.contains("is-back")) return;
+        /* framed again on its page as it now sits: a part whose page lays itself out a frame later (a chat part) was framed on its
+           open layout and jumped 126px half a second after it showed */
+        if (fr0.contentDocument && fr0.contentDocument.body) { kitMeasure(c); kitFit(c, c.clientWidth, c.clientHeight); } c.animate([{ opacity: 1 }, { opacity: 0 }], { ...IN, pseudoElement: "::after" }).onfinish = () => c.classList.remove("is-back"); };
       const w = fr0.contentWindow; if (w) w.requestAnimationFrame(() => w.requestAnimationFrame(() => setTimeout(go, 0))); setTimeout(go, 200); }; }
   secDoc.addEventListener("wheel", (e) => { const c = sxOpenEl; if (!c || !c.contains(e.target) || e.target.closest(".sk-n")) return; e.preventDefault(); sxScroll(c, e.deltaY); }, { passive: false });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && sxOpenEl && !secDoc.hidden && !(e.target.closest && e.target.closest(".fd"))) { e.stopImmediatePropagation(); cardHome() ? cardBack() : sxClose(); } }, true);

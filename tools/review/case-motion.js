@@ -12,6 +12,7 @@ const watch = ({ p, close }) => new Promise((res) => {
   const meas = () => { const t = performance.now() - t0, R = fr.getBoundingClientRect(), k = R.width / (fr.offsetWidth || 1), d = fr.contentDocument;
     const cap = d && [...d.querySelectorAll(".ds-cap, figcaption, .dsx-f, .ds-blk")].find((e) => e.getBoundingClientRect().width > 0), r = cap && cap.getBoundingClientRect();
     let op = 1; for (let e = fr; e && e !== document.body; e = e.parentElement) op *= +getComputedStyle(e).opacity; /* what you see: the frame inside a box that fades */
+    if (c.classList.contains("is-back")) op *= 1 - +getComputedStyle(c, "::after").opacity; /* and under the paper a closed card comes back on, until it lifts */
     out.push({ t, op, x: r ? R.left + r.left * k : R.left, y: r ? R.top + r.top * k : R.top, k });
     if (t < (close ? 1000 : 1300)) requestAnimationFrame(() => setTimeout(meas, 0)); else res(out); };
   close ? document.getElementById("back").click() : c.click(); requestAnimationFrame(() => setTimeout(meas, 0)); });
