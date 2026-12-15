@@ -73,7 +73,7 @@ function snipFor(f, line, label) {
 const out = {};
 const add = (id, refs) => { const list = [], seen = new Set();
   const push = (s) => { if (!s) return; const k = s.file + ":" + s.from + ":" + s.to; if (seen.has(k)) return; seen.add(k); s.url = GH + s.file + "#L" + s.from; list.push(s); };
-  refs.forEach(([f, line, label]) => { const r = snipFor(f, line, label || ""); if (!r) return; push(r.snip); r.data.forEach(push); });
+  refs.forEach(([f, line, label]) => { let r; try { r = snipFor(f, line, label || ""); } catch (e) { console.warn(`case-code: no snippet for ${f} L${line} (${label || id}): ${e.message}`); return; } if (!r) return; push(r.snip); r.data.forEach(push); }); /* a line that no longer holds code (the file moved under it) is skipped and said, never fatal */
   (DATA[id] || []).forEach(([f, k]) => push(dataSnip(f, k)));
   list.sort((x, y) => (x.kind === "data") - (y.kind === "data")); /* the code first, then what it draws from */
   if (list.length) out[id] = list; };

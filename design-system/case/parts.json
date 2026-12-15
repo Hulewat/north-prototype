@@ -61,7 +61,7 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1247,
+          "line": 1242,
           "name": "the tiles"
         }
       ],
@@ -371,7 +371,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 2255,
+          "line": 2267,
           "name": "formIn"
         }
       ],
@@ -773,7 +773,7 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 923,
+          "line": 927,
           "name": "useReplay (0.05s before a lens draws)"
         }
       ],
@@ -996,7 +996,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 927,
+          "line": 907,
           "name": "MetricTile open"
         }
       ],
@@ -1137,7 +1137,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 847,
+          "line": 844,
           "name": "Drill"
         }
       ],
@@ -1354,7 +1354,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 3741,
+          "line": 3753,
           "name": "chat-shell is-bub"
         }
       ],

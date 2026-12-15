@@ -41,6 +41,18 @@ src.rules = md.map((sec) => { const [head, ...rest] = sec.split("\n"), title = h
   for (const line of body.split("\n")) { if (/^- /.test(line)) items.push(line.slice(2).trim()); else if (/^\s+\S/.test(line) && items.length) items[items.length - 1] += " " + line.trim(); else if (line.trim()) lead.push(line.trim()); }
   return { short: SHORT[title] || title, id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), title, lead: lead.join(" "), items }; })
   .filter((r) => !SKIP.includes(r.title) && (r.items.length || r.lead));
+// a code line is kept by its name: when the file has moved under it (lines added above), the line is found again by the name,
+// the nearest match to where it was, so a link and its snippet never point at the wrong code
+const REPO = path.join(CASE, "..", "..");
+const reline = (o) => { if (!o || typeof o !== "object") return; if (Array.isArray(o)) return o.forEach(reline);
+  if (typeof o.file === "string" && typeof o.line === "number" && typeof o.name === "string" && o.file.startsWith("source/")) {
+    let L; try { L = fs.readFileSync(path.join(REPO, o.file), "utf8").split("\n"); } catch { return; }
+    const toks = o.name.split(/[\s,/().]+/).filter((t) => t.length > 2 && !/^(the|open|close|before|lens|draws|s)$/i.test(t)), has = (i) => toks.some((t) => (L[i] || "").includes(t));
+    if (!toks.length || has(o.line - 1)) return;
+    let best = -1; for (let i = 0; i < L.length; i++) if (has(i) && (best < 0 || Math.abs(i + 1 - o.line) < Math.abs(best + 1 - o.line))) best = i;
+    if (best >= 0) o.line = best + 1; return; } /* a name the file never spells (a component known by another name) keeps its line */
+  Object.values(o).forEach(reline); };
+reline(src.parts); reline(src.moves);
 src.generated = "Built by tools/ds/case-build.mjs from parts.src.json, design-system/project/motion.json and DESIGN-RULES.md. Edit those, not this.";
 fs.writeFileSync(path.join(CASE, "parts.json"), JSON.stringify(src, null, 2) + "\n");
 if (problems.length) { console.error(problems.join("\n")); process.exit(1); }
