@@ -410,7 +410,8 @@ svg text { font-family: var(--font); }
 .mo-lens { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .mo-svg { display: block; width: 100%; height: auto; overflow: visible; }
 .mo-key { display: flex; justify-content: center; gap: 18px; margin-top: 4px; padding-left: 44px; font-size: 12px; font-weight: 500; color: var(--ink); }
-.mo-key span { display: inline-flex; align-items: center; gap: 6px; }
+.mo-key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.mo-key { flex-wrap: wrap; row-gap: 6px; } /* a key never squeezes its names onto three lines: where they don't fit (a phone), a key takes the next line whole */
 .mo-key i { width: 9px; height: 9px; border-radius: 2px; }
 .mo-key i.ln { width: 14px; height: 1.5px; border-radius: 1px; }
 .mo-key i.dt { width: 14px; height: 0; border-top: 1.5px dotted var(--coral); border-radius: 0; }
@@ -7398,7 +7399,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 /* an opened tile's chart: desktop's own (monthly / pace / by segment / what moved it), with its lens switch */
 .mhd-lens { margin-top: 22px; }
 .mhd-seg { position: relative; z-index: 1; display: inline-flex; gap: 2px; padding: 2px; margin-bottom: 14px; border-radius: 8px; background: rgba(9,53,85,.05); }
-.mhd-seg button { position: relative; height: 28px; padding: 0 11px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--sub); cursor: pointer; }
+.mhd-seg button { position: relative; flex: none; white-space: nowrap; height: 28px; padding: 0 11px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--sub); cursor: pointer; }
 .mhd-seg button.is-on { color: var(--navy); }
 .mhd-seg button span { position: relative; z-index: 1; }
 .mhd-seg-on { position: absolute; inset: 0; border-radius: 6px; background: #fff; box-shadow: 0 0 0 .5px rgba(9,53,85,.12); }
@@ -7519,6 +7520,10 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-key-f, .mhm-goal-f { margin-top: -7px; padding: 16px 14px 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; color: #545454;
   box-shadow: inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
 .mhm-key-f span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* a team's tile says more under its number (ceiling $5.50M · Under ceiling): when both don't fit, the verdict takes its own line at the
+   right rather than either being cut */
+.mtm .mhm-key-f { flex-wrap: wrap; row-gap: 2px; }
+.mtm .mhm-key-f em { margin-left: auto; }
 .mhm-key-f em, .mhm-goal-f em { flex: none; font-style: normal; font-weight: 600; color: var(--navy); }
 /* a goal (Figma 178:960) */
 .mhm-goals { display: flex; flex-direction: column; gap: 12px; }
@@ -7647,6 +7652,69 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mwk-tile small { font-size: 12px; line-height: 16px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mwk .mhm-h p { margin-top: 2px; }
 /* the foot of the page fades to paper under the North bar, as the chat's does, so nothing reads through around it */
+/* ---------- North Mobile · a team's page (mteam.jsx): desktop's team page for the phone, from the phone's own parts (the Dashboard's
+   tiles and goals, the chat's tick rows, Work's rows, card and See all). Sections 40px apart as the Dashboard; one heading style */
+.mtm-head { gap: 12px; }
+.mtm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mtm-top h1 { min-width: 0; }
+.mtm-fw { position: relative; flex: none; }
+.mtm-faces { display: flex; align-items: center; height: 44px; padding: 0 2px 0 8px; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mtm-faces > span { display: grid; margin-left: -6px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--paper); } /* desktop's tf-faces: 28px, 6px over, a 1.5px ring */
+.mtm-faces > span:has(.mtm-ini) + span { margin-left: -3px; } /* initials (11px, never smaller) need the room: the face over them sits back */
+.mtm-faces > span:first-child { margin-left: 0; }
+.mtm-faces:active { opacity: .7; }
+.mtm-fw .mwk-veil { position: fixed; }
+.mtm-who { top: calc(100% + 4px) !important; right: 0 !important; max-height: 360px; overflow-y: auto; }
+.mtm-who > button { flex: none; } /* a long team scrolls; its rows keep their 44px */
+.mtm-ph { display: block; flex: none; border-radius: 50%; background-size: cover; background-position: center; }
+.mtm-ini { display: grid; flex: none; place-items: center; border-radius: 50%; background: var(--well); color: var(--navy); font-weight: 600; letter-spacing: 0; line-height: 1; }
+.mtm-read { display: flex; gap: 10px; margin: 0; font-size: 16px; line-height: 24px; color: var(--navy); }
+.mtm-read > svg { flex: none; margin-top: 4px; }
+.mtm-seg { align-self: flex-start; margin-bottom: 0; }
+@media (max-width: 340px) { .mtm-seg button { padding: 0 8px; } } /* Sales' three lanes stay on one line on the narrowest phone */
+.mtm-more { margin-top: -8px; font-weight: 500; }
+/* the chat's tick rows, at the page's width: edge to edge, a hairline between each, the figure at the right */
+.mtm-ticks { margin: 0 -20px; }
+.mtm-ticks .nmc-row { height: auto; min-height: 48px; padding: 12px 20px; grid-template-columns: minmax(0, 1fr) 68px 64px; column-gap: 12px; border-top: .5px solid var(--line); }
+.mtm-ticks .nmc-row:last-child { border-bottom: .5px solid var(--line); }
+.mtm-ticks .nmc-row span { font-size: 15px; font-weight: 500; white-space: normal; } /* a long name takes a second line, never an ellipsis */
+.mtm-ticks .nmc-row b { font-size: 15px; font-weight: 500; }
+.mtm-ticks .nmc-row:active { background: rgba(9,53,85,.04); }
+/* rows on hairlines: a face, what it is and where it stands, a status at the right (coral when it's waiting on someone) */
+.mtm-rows { margin: 0 -20px; padding: 0; list-style: none; }
+.mtm-rows > li { position: relative; }
+.mtm-rows > li + li::before { content: ""; position: absolute; left: 0; right: 0; top: 0; border-top: .5px solid var(--line); }
+.mtm-r { width: 100%; display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 12px; align-items: center; min-height: 64px; padding: 12px 20px; box-sizing: border-box;
+  border: 0; background: none; font: inherit; text-align: left; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mtm-r:active { background: rgba(9,53,85,.04); }
+.mtm-r.is-still { cursor: default; } .mtm-r.is-still:active { background: none; }
+.mtm-rt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mtm-rt b { font-size: 15px; line-height: 20px; font-weight: 500; }
+.mtm-rt small { font-size: 13px; line-height: 18px; color: var(--mute); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mtm-r > em { font-style: normal; font-size: 13px; line-height: 18px; color: var(--mute); white-space: nowrap; }
+.mtm-r > em.is-hot { color: var(--alert); font-weight: 500; }
+/* inside a card the rows keep to the card (its own inset), the hairline still edge to edge of the card */
+.mtm-rows.is-in { margin: 0; }
+.mtm-rows.is-in .mtm-r { padding: 10px 16px; min-height: 56px; }
+.mtm-r.is-slide { grid-template-columns: 64px minmax(0, 1fr); }
+.mtm-th { display: block; width: 64px; aspect-ratio: 16 / 9; border-radius: 4px; overflow: hidden; background: var(--well); box-shadow: inset 0 0 0 .5px var(--line); }
+.mtm-th > * { width: 100%; height: 100%; }
+.mtm-chart { margin: 0 -4px; }
+.mtm-chart .mo-key { justify-content: flex-start; flex-wrap: wrap; gap: 6px 14px; margin-top: 10px; padding: 0 4px; }
+/* Sales' deck: the phone's card (tray, paper, the move in its foot) */
+.mtm-card h4 { margin: 18px 16px 2px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--navy); }
+.mtm-deck { display: block; width: calc(100% - 12px); margin: 6px 6px 0; padding: 1px; aspect-ratio: 16 / 9; border: 0; border-radius: 4px; background: var(--well); overflow: hidden; text-align: left; cursor: pointer; }
+.mtm-deck > * { width: 100%; height: 100%; border-radius: 3px; overflow: hidden; }
+.mtm-send { overflow: hidden; }
+.mtm-send-in { display: flex; flex-direction: column; gap: 10px; padding: 8px 16px 16px; }
+.mtm-to { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; line-height: 18px; color: var(--mute); }
+.mtm-to b { font-weight: 500; color: var(--navy); }
+.mtm-send textarea { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 0; border-radius: 8px; background: var(--well); font: inherit; font-size: 15px; line-height: 22px; color: var(--navy); resize: none; outline: none; }
+.mtm-btns { display: flex; gap: 8px; }
+.mtm-go, .mtm-not { flex: 1; height: 44px; border: 0; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+.mtm-go { background: var(--navy); color: #fff; }
+.mtm-not { background: var(--tray); color: var(--navy); }
+.mtm-file .mhm-bart > * { width: 100%; height: 100%; }
 .mwk::after { content: ""; position: absolute; z-index: 28; left: 0; right: 0; bottom: 0; height: calc(env(safe-area-inset-bottom, 0px) + 96px); pointer-events: none;
   background: linear-gradient(180deg, rgba(254,251,249,0) 0, rgba(254,251,249,.86) 44%, var(--paper) 70%); }
 .mwk .mwk-toast { position: absolute; z-index: 32; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 90px); translate: -50% 0; }
@@ -9613,8 +9681,8 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .rp-deal { margin: -12px 0 0; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink); }
 .rp-care { margin: 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 6px; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--ink); }
 .rp-lean { display: flex; gap: 10px; }
-.rp-lean button { position: relative; width: 132px; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--paper); box-shadow: 0 0 0 1px rgba(9,53,85,.1); cursor: pointer; }
-.rp-lean button span { position: absolute; left: 6px; bottom: 4px; font-size: 11px; font-weight: 600; color: var(--navy); }
+.rp-lean button { position: relative; width: 132px; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--paper); text-align: left; /* the slide as it is, not centred by the button */ box-shadow: 0 0 0 1px rgba(9,53,85,.1); cursor: pointer; }
+.rp-lean button > span { position: absolute; left: 6px; bottom: 4px; font-size: 11px; font-weight: 600; color: var(--navy); }
 .rp-r { position: relative; display: flex; flex-direction: column; height: calc(100vh - 200px); border-radius: 12px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line, var(--line)); overflow: hidden; }
 .rp-thread { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding: 28px 28px 20px; }
 .rp-m { display: flex; align-items: flex-end; gap: 10px; max-width: 78%; }

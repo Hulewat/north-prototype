@@ -222,6 +222,12 @@ Every team page has the same structure: the team (people, score), an ask scoped 
 - **Sales:** the deck everyone sells from (version, what changed with the slide, who's on it and what the change means for each seller's own deals, copies still on an older version) with one move, "Tell the team what changed", previewed before it goes. Then **Practice**: North plays a real buyer from the pipeline, pushing on what's actually in the way of their deal, and scores the run against three things with what to say instead.
 - **Marketing:** what's going out, on a ruler of days. **Onboarding:** each new customer's first week, day by day. **Customer Value:** renewals. **RevOps:** the data North runs on. **Product & Eng:** what other teams are waiting on.
 A file shown in the team's own section isn't repeated in Files.
+- **On the phone (mteam.jsx, Dec 15)** a team page is desktop's, in the same order, drawn with the phone's parts: the Dashboard's tiles and goals (a tile opens its Detail), the chat's tick rows, plain rows on hairlines (five, then "See all N"), the Dashboard's board of files. It lives at the same address as desktop's (`#dept-sales`), reached from the menu's Teams.
+- **The page says whose numbers they are, so a tile doesn't.** "GRR", not "Customer Value GRR"; Sales' lanes are a switch over its tiles. (Desktop's KeyMetrics `unLane` does the same.)
+- **Nothing is cut off.** A row's name that doesn't fit takes a second line; a tile's foot that doesn't fit puts its verdict on its own line at the right. Never an ellipsis on something you need to read (lint checks).
+- **A chart's labels never touch.** Where the columns are too close for every label (a phone), every other one shows (or every third), counted from now; the column under your finger shows its own (open-charts.jsx Bars, lint checks). A tap on a column opens it: no hover first.
+- **Every row opens something.** Its breakdown, its file, its page, its practice; a row with none of its own asks North about it ("About HubSpot: "), on desktop and the phone alike.
+- **The team's faces are desktop's** (dept.jsx `teamPeople`): the same three in the same order, photos first, then agents working on it, then initials, never under 11px.
 
 ## The system page shows the real thing (Seth, Dec 14)
 "rest state is top left and the title next to it … the components should be interactive. its for when there is more than one

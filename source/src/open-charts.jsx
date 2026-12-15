@@ -93,7 +93,11 @@ function useColumnHover(topOf, line = false) {
     const t = topOf ? topOf(i) : top, onX = true; // whole column across, so moving bar to bar never drops out in the gap
     setHov(onX && y >= t - (line ? 16 : 10) && y <= base + 2 ? i : null);
   };
-  return [hov, onMove, () => setHov(null), setHov];
+  // a tap (a phone: no pointer hovered first) picks the column the finger landed in, anywhere down its height
+  const colAt = (e) => { const r = (e.currentTarget.querySelector("svg") || e.currentTarget).getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * CW, y = ((e.clientY - r.top) / r.height) * CH, i = Math.floor((x - x0) / pitch);
+    return i >= 0 && i < n && y >= top - 10 && y <= base + 2 ? i : null; };
+  return [hov, onMove, () => setHov(null), setHov, colAt];
 }
 // tooltips sit just above the hovered bar and glide between months (no jump), so they always read as attached to their bar. The first and last columns align to their outer edge so nothing spills out.
 function ColumnTip({ i, y, tip, hold }) {
@@ -176,12 +180,16 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
   const { E, spread } = useContext(MotionCtx);
   const sum = (c) => c.parts.reduce((a, [v]) => a + v, 0);
   const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
-  const [hov, onMove, onLeave, holdHov] = useColumnHover((i) => Y(sum(cols[i])));
+  const [hov, onMove, onLeave, holdHov, colAt] = useColumnHover((i) => Y(sum(cols[i])));
   const grid = ticks.filter((t) => t !== lo), N = cols.length;
   const g = (i) => E(stag(win(p, 0.05, 0.7), i, N, spread));
+  const lw = (i) => (cols[i] && cols[i].lab ? String(cols[i].lab).length * 6 : 0), at = now ?? sel ?? N - 1;
+  const fits = (k) => cols.every((_, i) => i + k >= N || ((at - i) % k + k) % k !== 0 || (lw(i) + lw(i + k)) / 2 + 8 <= pitch * k);
+  let step = 1; while (step < N && !fits(step)) step++;
+  const labOn = (i) => i === hov || (!(hov != null && Math.abs(i - hov) < step) && ((at - i) % step + step) % step === 0);
   return (
     // K over a column asks about that column: the chart's name, the column's tip, and every figure in it for North to answer from
-    <div className={`mo-plot${onPick ? " is-pick" : ""}`} onPointerMove={onMove} onPointerLeave={onLeave} onClick={(e) => hov != null && onPick && onPick(hov, e)}
+    <div className={`mo-plot${onPick ? " is-pick" : ""}`} onPointerMove={onMove} onPointerLeave={onLeave} onClick={(e) => { const i = hov ?? colAt(e); if (i != null && onPick) onPick(i, e); }}
       data-ask={ask || undefined} data-ask-p={ask && hov != null ? `${cols[hov].tip.eyebrow} · ${cols[hov].tip.title}` : undefined}
       data-ask-f={ask && hov != null ? `${ask}, ${cols[hov].tip.eyebrow}: ${cols[hov].tip.title}.${(cols[hov].tip.rows || []).filter((r) => r.k && r.v).map((r) => ` ${r.k}: ${r.v}.`).join("")}` : undefined}>
     <svg viewBox={`0 0 ${CW} ${CH}`} className="mo-svg">
@@ -196,7 +204,9 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
       {cols.map((c, i) => { const topY = base - (base - Y(sum(c))) * g(i);
         return <g key={i} pointerEvents="none" opacity={hov != null && hov !== i ? 0.45 : 1}>{grid.filter((t) => Y(t) > topY + 1).map((t) => <rect key={t} x={MX(i) - bw / 2} y={Y(t) - 0.375} width={bw} height="0.75" fill={C.paper} />)}</g>; })}
       {tgt != null && <Target y={Y(tgt)} label={tLabel} p={p} marks={cols.map((c, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(sum(c)), base])} />}
-      {cols.map((c, i) => c.lab ? <text key={i} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === now || hov === i ? 600 : 400} fill={i === now || hov === i ? C.navy : C.ink} opacity={win(p, 0, 0.3)} style={{ transition: "fill .2s" }}>{c.lab}</text> : null)}
+      {/* the labels never touch: where the columns are too close for every one (a phone's width), every other one (or third),
+          counted from the week that's now; the column under the finger shows its own and its neighbours step aside */}
+      {cols.map((c, i) => c.lab ? <text key={i} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === now || hov === i ? 600 : 400} fill={i === now || hov === i ? C.navy : C.ink} opacity={labOn(i) ? win(p, 0, 0.3) : 0} style={{ transition: "fill .2s, opacity .2s" }}>{c.lab}</text> : null)}
     </svg>
     <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(sum(cols[hov])) : 0} tip={hov == null ? {} : { ...cols[hov].tip, act: onPick ? (hov === sel ? "Showing below" : sel != null ? "Click to show this one" : "Click for the breakdown") : cols[hov].tip.act }} />
     </div>

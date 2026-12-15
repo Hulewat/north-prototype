@@ -198,7 +198,7 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers, goa
   return (
     <div className="ch dept dhp">
       <motion.header ref={headRef} className="dhp-head" style={drop(SETTLE(P.head))}>
-        <div className="hello dhp-top"><h1>{dept}</h1><TeamFaces D={D} rows={rows} dept={dept} /></div>
+        <div className="hello dhp-top"><h1>{dept}</h1><TeamFaces dept={dept} /></div>
         <div className="tm-lead"><TeamRead dept={dept} /></div>
       </motion.header>
       {/* the seven parts (DESIGN-RULES "Team pages"): North's read first, then the scorecard, the quarter's goals (the Dashboard's goal tiles), and the team's
@@ -252,15 +252,21 @@ export function PeopleFaces({ people, topic }) {
     </div>
   );
 }
-function TeamFaces({ D, rows, dept }) {
-  useTick(1500);
+// who's on a team, for its title line on desktop and the phone alike: the agents working on its numbers now, its leads, everyone
+// else; and the three the trigger shows, the same way on every team: people with photos first, then agents on it, then whoever's next
+export function teamPeople(dept) {
+  const D = DEPTS[dept] || { lanes: [], people: [] };
+  const rows = LANES.map((l, r) => [l, r]).filter(([l]) => (D.lanes ? D.lanes.includes(l[0]) : l[1] === dept)).map(([, r]) => r);
   const R = ROSTER[dept] || { leads: (D.people || []).map((k) => [k, ""]), rest: [] };
   const agents = [...new Set(jobsOf(D, rows).filter((j) => j.st === "run").map((j) => j.ag))].filter((k) => AGENTS[k]);
-  const faces = R.leads.map(([k]) => k).filter((k) => PHOTOS[k]);
   const everyone = [...agents.map((k) => ({ k, n: nmOf(k), role: `${AGENTS[k].role} · working on it now` })), ...R.leads.map(([k, role]) => ({ k, n: nmOf(k), role })), ...R.rest.map((p, i) => ({ k: `r${i}`, n: p.n, role: p.role }))];
+  const rank = (p) => (PHOTOS[p.k] ? 0 : AGENTS[p.k] ? 1 : 2);
+  return { everyone, front: [...everyone].sort((a, b) => rank(a) - rank(b)).slice(0, 3) };
+}
+function TeamFaces({ dept }) {
+  useTick(1500);
+  const { everyone, front } = teamPeople(dept);
   if (!everyone.length) return null;
-  // the trigger always shows three, the same way on every team: people with photos first, then agents on it, then whoever's next
-  const rank = (p) => (PHOTOS[p.k] ? 0 : AGENTS[p.k] ? 1 : 2), front = [...everyone].sort((a, b) => rank(a) - rank(b)).slice(0, 3);
   const chat = (close, name) => { close(); dispatchEvent(new CustomEvent("north:compose", { detail: { text: `@${name.split(" ")[0]} `, topic: dept, mode: "float" } })); };
   return (
     <div className="mg-rc-acts tf-dd">
@@ -435,3 +441,4 @@ export function FileTile({ f, ask, who, page }) {
     </button>
   );
 }
+export { OWN_FILES };

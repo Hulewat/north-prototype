@@ -31,7 +31,7 @@ const SeeAll = ({ n, onClick }) => <button type="button" className="tm-more" onC
 const toast = (msg) => dispatchEvent(new CustomEvent("north:toast", { detail: msg }));
 const ask = (text) => dispatchEvent(new CustomEvent("north:compose", { detail: { text, mode: "float" } }));
 // a buyer's initials, for people North only knows from the CRM (no photo)
-const Ini = ({ n, size = 40 }) => <span className="tm-ini" style={{ width: size, height: size, fontSize: size * 0.36 }}>{n.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>;
+const Ini = ({ n, size = 40 }) => <span className="tm-ini" style={{ width: size, height: size, fontSize: Math.max(11, size * 0.36) }}>{n.split(" ").map((w) => w[0]).slice(0, 2).join("")}</span>;
 // every row on a team page hovers the same way: the page's row hover (Home's), a tint growing out from where the pointer came in
 const GROW = { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] };
 function HRow({ children, onClick, className = "", as = "button", ...rest }) {
@@ -354,7 +354,7 @@ function Rows({ title, rows }) {
   return (
     <section className="dh-s">
       <h2 className="dh-sec">{title}</h2>
-      <ul className="tm-rows">{rows.slice(0, SHOW).map((r, i) => <motion.li key={r.t} {...IN(i)} data-ask={r.t} data-ask-v={r.st || ""} data-ask-f={r.f || `${r.t}: ${r.line}${r.st ? ` (${r.st})` : ""}.`} {...mvp(r.m)}><HRow onClick={(e) => (r.view ? showView(r.view, e.currentTarget) : r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask))}>
+      <ul className="tm-rows">{rows.slice(0, SHOW).map((r, i) => <motion.li key={r.t} {...IN(i)} data-ask={r.t} data-ask-v={r.st || ""} data-ask-f={r.f || `${r.t}: ${r.line}${r.st ? ` (${r.st})` : ""}.`} {...mvp(r.m)}><HRow onClick={(e) => (r.view ? showView(r.view, e.currentTarget) : r.k ? showFile(r.k, e.currentTarget, { page: true }) : ask(r.ask || `About ${r.t}: `))}>
         <Face k={r.who} size={28} /><span className="tm-rw"><b>{r.t}</b><span>{r.line}</span></span>{r.st && <em className={r.hot ? "is-hot" : ""}>{r.st}</em>}</HRow></motion.li>)}</ul>
       {rows.length > SHOW && <SeeAll n={rows.length} onClick={(e) => showView(rowsView(title.split(" · ")[0], rows), e.currentTarget)} />}
     </section>
@@ -370,7 +370,7 @@ const SOURCES = [
 ];
 const SHIP = [
   { t: "HubSpot sync", who: "dustin", line: "Sales’ new-logo work can’t move until it lands", st: "Sales waiting", hot: true, ask: "When does the HubSpot sync land? " },
-  { t: "Security packet · Coastline Brokers", who: "dustin", line: "Coastline’s legal team won’t sign without it. Dustin’s reviewing", st: "Sales waiting", hot: true, k: "secpack" },
+  { t: "Security packet · Coastline Brokers", who: "dustin", line: "Their legal team won’t sign without it. Dustin’s reviewing", st: "Sales waiting", hot: true, k: "secpack" },
   { t: "Two engineers", who: "heather", line: "In the Q4 hiring plan, for the sync", st: "Hiring", k: "hireplan" },
 ];
 
@@ -465,10 +465,9 @@ export function Decide({ dept }) { const rows = DECIDE[dept]; if (!rows || !rows
 
 // ---- Sales' breakdown: the late-stage deals, biggest first, each with what's in its way (prototype sample deals)
 function Deals() {
-  const ds = [...DEALS].sort((a, b) => b.arr - a.arr), total = OCT.reduce((a, d) => a + d.arr, 0);
-  const rows = ds.map((d) => ({ view: dealView(d), t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam", line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0], ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): ` ,
-    f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.`, m: d.threats[0] ? (([q, dr]) => [dealBtn(d), dr, THREATS[d.threats[0].k].by[0], `getting ${d.n.split(" ")[0]} unstuck`, q])(DEAL_MOVE[d.threats[0].k](d)) : null }));
-  return <Rows title={`Late-stage deals · $${ds.reduce((a, d) => a + d.arr, 0)}K, $${total}K of it closing in October`} rows={rows} />;
+  // the rows are dealRows() (end of this file), the same ones the phone's team page lists
+  const rows = dealRows(), total = rows.filter((r) => r.oct).reduce((a, r) => a + r.arr, 0);
+  return <Rows title={`Late-stage deals · $${rows.reduce((a, r) => a + r.arr, 0)}K, $${total}K of it closing in October`} rows={rows} />;
 }
 
 // ---- Marketing's trend: demos scheduled by week, 16 weeks, from their Weekly Trends (Medium+)
@@ -784,7 +783,7 @@ const SYSTEMS = [
 const REQUESTS = [
   { t: "Pipeline by segment for the board deck", who: "paul", line: "For Dec 3. Riley has a draft from Company Health", st: "2 days", ask: "@Paul about the pipeline by segment for the board deck: " },
   { t: "October commissions", who: "heather", line: "Needs closed-won by rep with the discount each one used", st: "1 day", ask: "@Heather about October commissions: " },
-  { t: "December renewals list", who: "jordan", line: "Every account renewing in December with its health", st: "Today", ask: "@Jordan about the December renewals list: " },
+  { t: "December renewals list", who: "jordan", line: "Every account up for renewal that month, with its health", st: "Today", ask: "@Jordan about the December renewals list: " },
   { t: "Cost per demo by channel", who: "lisa", line: "Can’t be done until spend is entered", st: "Blocked", hot: true, ask: "@Lisa about cost per demo by channel: " },
 ];
 function RevOps() { return <><DataHealth /><Rows title="Where the numbers come from" rows={SYSTEMS} /><Rows title={`Asked of RevOps · ${REQUESTS.length}`} rows={REQUESTS} /></>; }
@@ -909,3 +908,16 @@ export function TeamOwn({ dept }) {
   if (dept === "Product & Eng") return <Rows title="Other teams are waiting on" rows={SHIP.filter((r) => r.t !== "Two engineers")} />;
   return null;
 }
+
+// ================================================================== North Mobile's team page (mteam.jsx) reads the same data and opens the
+// same breakdowns: one source, so a change here reaches both
+// the late-stage deals as rows, biggest first, each with what's in its way (Deals draws them; so does the phone)
+export function dealRows() {
+  return [...DEALS].sort((a, b) => b.arr - a.arr).map((d) => ({ view: dealView(d), arr: d.arr, oct: OCT.includes(d), t: `${d.n} · $${d.arr}K`, who: d.threats[0] ? THREATS[d.threats[0].k].by[0] : "sam",
+    line: `${STAGES[d.stage]}, closes ${d.close}${d.threats[0] ? ` · ${THREATS[d.threats[0].k].t}` : ""}`, st: d.threats[0] ? "At risk" : "On track", hot: !!d.threats[0],
+    ask: `About ${d.n} ($${d.arr}K, ${STAGES[d.stage]}, closes ${d.close}): `,
+    f: `${d.n} is $${d.arr}K at ${STAGES[d.stage]}, closing ${d.close}: ${d.agents} agents in ${d.city}, ${d.src.toLowerCase()}. ${d.threats[0] ? `At risk: ${THREATS[d.threats[0].k].say} ${THREATS[d.threats[0].k].by.map((k) => (AGENTS[k] ? AGENTS[k].n : k[0].toUpperCase() + k.slice(1))).join(" and ")} can move it.` : "On track."} Champion: ${d.champ[0]}, ${d.champ[1]}; last touched ${d.touch.toLowerCase()}.`,
+    m: d.threats[0] ? (([q, dr]) => [dealBtn(d), dr, THREATS[d.threats[0].k].by[0], `getting ${d.n.split(" ")[0]} unstuck`, q])(DEAL_MOVE[d.threats[0].k](d)) : null }));
+}
+export { READ, TOOLS, PSTAGES, stageView, REPS, repView, SPECS, specView, STEPS, onboardingView as onbView, CH, channelView, tickAllView, MILES, SHIP, SYSTEMS,
+  REQUESTS, ISSUES, healthView, riskView, renCols, RWEEKS, KINDS_REN, renewalView, weekCols, WCH, demoWeekView, CHANGES, SELLERS, rowsView, TeamBars, Q_TODAY };

@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // lint.js: North's taste checks, read straight from the page (no screenshots, no model). About 30 seconds an area.
-// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work; omit for all)
+// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work, team; omit for all)
 // Each check is one of Seth's corrections turned into a rule a script can test. A finding prints the screen, the element and
 // what's wrong. Exit 1 when anything is found. Add a check here whenever Seth corrects something a script could catch.
 const path = require('path');
 const { chromium, devices } = require('playwright');
 const URL = 'file://' + path.resolve(__dirname, '../../index.html');
-const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work'];
+const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team'];
 
 // the checks, run inside the page on whatever is on screen
 const CHECKS = () => {
@@ -31,7 +31,7 @@ const CHECKS = () => {
     if (r.height >= 18 && r.height <= 52 && r.width > r.height * 1.6 && rad >= r.height / 2 - 1 && (filled || edged) && (e.innerText || '').trim()) out.push(`pill: ${name(e)}`);
     // 4. no white surface with an outline (North's craft: the tray and the paper, never a white box with an edge)
     const [wr, wg, wb, wa = 1] = rgb(c.backgroundColor);
-    if (wa > 0.9 && wr > 251 && wg > 251 && wb > 251 && edged && r.width > 60 && r.height > 30 && !e.closest('.nmc-bar, .nmc-askfoot')) out.push(`white surface with an edge: ${name(e)}`);
+    if (wa > 0.9 && wr > 251 && wg > 251 && wb > 251 && edged && r.width > 60 && r.height > 30 && !e.closest('.nmc-bar, .nmc-askfoot, .sd-fit')) out.push(`white surface with an edge: ${name(e)}`);
   }
   // 5. nothing under 11px you're meant to read
   const tiny = new Set();
@@ -63,7 +63,7 @@ const CHECKS = () => {
     const line = (parseFloat(c.borderTopWidth) > 0 && rgb(c.borderTopColor)[3] !== 0) ? [r.left, r.right] : b.content !== 'none' && b.borderTopWidth !== '0px' ? [r.left + (parseFloat(b.left) || 0), r.right - (parseFloat(b.right) || 0)] : null;
     if (line && (line[0] > 1 || line[1] < innerWidth - 1)) { out.push(`divider not full width (${Math.round(line[0])} to ${Math.round(line[1])}): ${name(e)}`); break; } }
   // 9. a button is one line, always (Seth, Dec 9): no button text wraps to two lines
-  const BTN = '.rt-b, .tm-btn, .cc-btn, .btn-pri, .btn-out, .fd-act, .wk-create, .nmc-btn, button.is-pri, button.is-out';
+  const BTN = '.rt-b, .tm-btn, .cc-btn, .btn-pri, .btn-out, .fd-act, .wk-create, .nmc-btn, button.is-pri, button.is-out, .mhd-seg button';
   for (const e of [...document.querySelectorAll(BTN)].filter(vis)) { const c = getComputedStyle(e), lh = parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.3;
     if (e.innerText.trim() && e.scrollHeight > lh * 1.6 + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom)) { out.push(`button wraps to two lines: ${name(e)}`); break; } }
   // 11. a label is one style (Seth, Dec 11, hard rule): never a bold word with a lighter " · qualifier" beside it, like "Rest · Sales"
@@ -73,6 +73,18 @@ const CHECKS = () => {
   // 10. buttons side by side never touch: at least 8px between them
   for (const e of [...document.querySelectorAll(BTN)].filter(vis)) { const n = e.nextElementSibling; if (!n || !n.matches(BTN) || !vis(n)) continue;
     const a = e.getBoundingClientRect(), b = n.getBoundingClientRect(); if (Math.abs(a.top - b.top) < 4 && b.left - a.right < 7.5) { out.push(`buttons ${Math.round(b.left - a.right)}px apart: ${name(e)}`); break; } }
+  // 12. nothing you need to read is cut off: a name or label that ends in an ellipsis because it didn't fit (Seth: "this is cut off").
+  // A message preview in a list is the one place a line may end that way
+  for (const e of [...document.querySelectorAll('body *')].filter(vis)) { const c = getComputedStyle(e); if (c.textOverflow !== 'ellipsis' || e.scrollWidth <= e.clientWidth + 1) continue;
+    if (e.closest('.mh-conv, .mch-list, .nmc-conv, .mm-conv, [class*="prev"], .fm-b, .mwk-prev, .mhm-bmeta, .nmc-input, textarea')) continue;
+    out.push(`cut off with an ellipsis: ${name(e)}`); }
+  // 13. a chart's labels never touch each other (a phone's width squeezed the weeks together)
+  { const seen = (t) => { for (let e = t; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (+c.opacity < 0.05 || +((e.getAttribute && e.getAttribute('opacity')) || 1) < 0.05 || c.visibility === 'hidden') return false; } return true; };
+    const ts = [...document.querySelectorAll('svg text')].filter((t) => vis(t) && seen(t) && t.textContent.trim() && !t.closest('.fm-b .rt-fit, .mwk-prev, .mhm-btile'));
+    const bx = ts.map((t) => t.getBoundingClientRect()); let hit = null;
+    for (let i = 0; i < ts.length && !hit; i++) for (let j = i + 1; j < ts.length; j++) { const a = bx[i], b2 = bx[j];
+      if (a.left < b2.right - 1 && b2.left < a.right - 1 && Math.min(a.bottom, b2.bottom) - Math.max(a.top, b2.top) > Math.min(a.height, b2.height) / 2) { /* (two lines of one label only graze) */ hit = `chart labels overlap: "${ts[i].textContent.slice(0, 14)}" and "${ts[j].textContent.slice(0, 14)}"`; break; } }
+    if (hit) out.push(hit); }
   return [...new Set(out)];
 };
 
@@ -92,7 +104,14 @@ const CHECKS = () => {
     work: [['work list', () => page('Work')], ['work grid', async () => { await tap('button[aria-label="Grid"]'); await W(900); }], ['need page', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1300); }],
       ['job page', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 1); await W(1300); }], ['file', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 2); await W(1500); }],
       ['+ menu', async () => { await page('Work'); await tap('.mwk-ib[aria-label="Make something"]'); await W(600); }]],
+    // a team's page (the menu's Teams), what its tiles and rows open, and its people
+    team: [...['sales', 'marketing', 'onboarding', 'customer-value', 'revops', 'product-eng'].map((t) => [`team ${t}`, () => team(t)]),
+      ['team tile', async () => { await team('sales'); await tap('.mtm .mhm-key'); await W(1300); }],
+      ['team breakdown', async () => { await team('marketing'); await tap('.mtm-ticks .nmc-row'); await W(1600); }],
+      ['team week', async () => { await team('customer-value'); await p.locator('.mtm-chart .mo-plot').scrollIntoViewIfNeeded(); await tap('.mtm-chart .mo-plot'); await W(1600); }],
+      ['team people', async () => { await team('sales'); await tap('.mtm-faces'); await W(700); }]],
   };
+  const team = async (t) => { await p.goto('about:blank'); await p.goto(URL + '#dept-' + t); await W(2600); };
   let n = 0; const t0 = Date.now();
   for (const a of AREAS) for (const [label, go] of STATES[a] || []) {
     try { await go(); } catch (e) { console.log(`(skipped ${a} / ${label}: not reachable from here on this build)`); continue; }

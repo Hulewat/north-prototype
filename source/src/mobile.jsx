@@ -14,7 +14,10 @@ import { PHOTOS } from "./photos.js";
 import { MHome } from "./mhome.jsx";
 import { MWork } from "./mwork.jsx";
 import { MDay } from "./mday.jsx";
+import { MTeam } from "./mteam.jsx";
 import { FileHost } from "./files.jsx";
+import { MotionCtx } from "./visuals.jsx";
+import { MCTX } from "./mmotion.js";
 import { AGENTS } from "./agents.jsx";
 import { PEOPLE } from "./team-talk.js";
 import { NorthLogo } from "./marks.jsx";
@@ -27,7 +30,7 @@ const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1];
 
 const KB = { h: 0 }; // the keyboard's height, once it has told us
 export function MobileApp({ framed, start }) { // start: the page it opens on, where there is no address to say (the design system)
-  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState(() => start || (location.hash === "#work" ? "work" : location.hash === "#your-day" ? "day" : location.hash === "#dashboard" ? "home" : "chat")); // chat first: on a phone you come to see what needs you and to ask; Home is first in the menu
+  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState(() => start || (location.hash === "#work" ? "work" : location.hash === "#your-day" ? "day" : location.hash === "#dashboard" ? "home" : TEAM_OF[location.hash.slice(6)] && location.hash.startsWith("#dept-") ? `team:${TEAM_OF[location.hash.slice(6)]}` : "chat")); // chat first: on a phone you come to see what needs you and to ask; Home is first in the menu
   const p = useMotionValue(0), root = useRef(null), g = useRef(null);
   // the motion dials, as on desktop: D shows them (hidden on load and in shared links), and they tune the phone's own moves
   const V = useDialKit("North Mobile", MDIALS, MDIAL_OPTS), [replay, setReplay] = useState(0);
@@ -126,7 +129,7 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
   const onBack = hist.length ? goBack : null;
   useEffect(() => { const f = (e) => pageIn(e.detail); addEventListener("north-m:page", f); return () => removeEventListener("north-m:page", f); }, []); // a toast's "Open" (a file you added → Work)
   // the page is in the address, so widening the window to desktop lands on the same page (and back)
-  useEffect(() => { if (framed) return; const want = view === "work" ? "#work" : view === "day" ? "#your-day" : view === "home" ? "#dashboard" : ""; if ((location.hash || "") === want) return;
+  useEffect(() => { if (framed) return; const want = view === "work" ? "#work" : view === "day" ? "#your-day" : view === "home" ? "#dashboard" : view.startsWith("team:") ? `#dept-${SLUG[view.slice(5)]}` : ""; if ((location.hash || "") === want) return;
     try { history.replaceState(history.state, "", want || location.pathname + location.search); } catch (e) {} }, [view, framed]);
   // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
   const W = () => (root.current ? root.current.offsetWidth - 52 : 341);
@@ -154,6 +157,9 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
             : view === "work"
             ? <motion.div key="work" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MWork onMenu={show} onBack={onBack} onAsk={ask} onDraft={(t) => openIn({ draft: t })} /></motion.div>
+            : view.startsWith("team:")
+            ? <motion.div key={view} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+                <MTeam dept={view.slice(5)} onMenu={show} onBack={onBack} onAsk={ask} onDraft={(t) => openIn({ draft: t })} /></motion.div>
             : view === "home"
             ? <motion.div key={"home" + replay} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MHome onMenu={show} onBack={onBack} onAsk={ask} onDecision={(k) => openIn({ dec: k })} onNorth={() => openIn({})} /></motion.div>
@@ -166,7 +172,8 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
       <AnimatePresence>{mt && <MeetRise key={mt.k} d={mt.d} onClose={() => setMt(null)} onBooked={booked} />}</AnimatePresence>
       {menu && <Menu p={p} leaving={leaving} onClose={hide} open={open} home={home} page={page} at={view} />}
       {/* any file opens over whatever you're on, growing out of what you tapped (desktop's own viewer, full screen on a phone) */}
-      <FileHost names={(k) => (AGENTS[k] ? AGENTS[k].n : PEOPLE[k] ? PEOPLE[k].n : k === "sam" ? "Sam" : k)} />
+      {/* (its pages chart with desktop's own charts, so they get the phone's motion, as every phone chart does) */}
+      <MotionCtx.Provider value={MCTX}><FileHost names={(k) => (AGENTS[k] ? AGENTS[k].n : PEOPLE[k] ? PEOPLE[k].n : k === "sam" ? "Sam" : k)} /></MotionCtx.Provider>
       <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
         <filter id="grain" x="-25%" y="-25%" width="150%" height="150%" filterUnits="objectBoundingBox" colorInterpolationFilters="sRGB">
           <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="t" />
@@ -196,6 +203,9 @@ const I = {
 };
 const Ico = ({ k, size = 16, sw = 1.2 }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[k]}</svg>;
 // the rest of the desktop sidebar (App.jsx NAV), as it is there
+// a team's page has desktop's address (#dept-sales)
+const SLUG = { Marketing: "marketing", Sales: "sales", Onboarding: "onboarding", "Customer Value": "customer-value", RevOps: "revops", "Product & Eng": "product-eng" };
+const TEAM_OF = Object.fromEntries(Object.entries(SLUG).map(([k, v]) => [v, k]));
 const MORE = [["agents", "Agents", "What is everyone working on?"], ["pulse", "Company Health", "Is the rest of Sales behind too?"], ["bars", "ARR movement", "Where does ARR land this year?"]];
 const TEAMS = [[C.purpleT, "Sales", 75], [C.marketing, "Marketing", 100], [C.purpleT, "Onboarding", 80], [C.marketing, "Customer Value", 91], [C.mute, "RevOps", null], [C.marketing, "Product & Eng", 92]];
 // what's pinned: the chat cards with the pin on (the same three the desktop chat pins to Home)
@@ -243,7 +253,7 @@ function Menu({ p, leaving, onClose, open, home, page, at }) {
         <motion.div className="mm-s" variants={CASCADE} initial="out" animate="in" exit="out">
           <ul className="mm-l">{MORE.map(([k, l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}><Ico k={k} /><span>{l}</span></button></motion.li>)}</ul>
           <motion.h6 variants={ROW}>Teams</motion.h6>
-          <ul className="mm-l">{TEAMS.map(([c, l, sc]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(l === "Sales" ? "Is the rest of Sales behind too?" : `How is ${l} doing?`)}><i className="mm-dot" style={{ background: c }} /><span>{l}</span>{sc != null && <em>{sc}</em>}</button></motion.li>)}</ul>
+          <ul className="mm-l">{TEAMS.map(([c, l, sc]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => { setMore(false); page(`team:${l}`); }}><i className="mm-dot" style={{ background: c }} /><span>{l}</span>{sc != null && <em>{sc}</em>}</button></motion.li>)}</ul>
         </motion.div>
       </motion.div>)}</AnimatePresence>
   </>);

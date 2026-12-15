@@ -366,8 +366,12 @@ export function DeckView({ deck, at, setAt, rev = {} }) {
 // North's tray, numbered under its corner. What isn't drafted yet sits back (the slide says why), so the stream reads like the deck
 // it will be. No presenter stage and no strip of thumbnails too small to read
 const UNDRAFTED = /not drafted|drafting this|waiting on/i;
-export function DeckStream({ deck, cm, setCm, by }) {
-  const [pres, setPres] = useState(null), [, bump] = useState(0), [openPin, setOpenPin] = useState(null), [draft, setDraft] = useState(""), inp = useRef(null);
+export function DeckStream({ deck, at0 = 0, cm, setCm, by }) {
+  const [pres, setPres] = useState(null), [, bump] = useState(0), [openPin, setOpenPin] = useState(null), [draft, setDraft] = useState(""), inp = useRef(null), ol = useRef(null);
+  // opened at a slide (a team page's "Slide 4 · Pricing"): the stream starts there, before it's seen, so nothing scrolls in view
+  useLayoutEffect(() => { const li = at0 > 0 && ol.current && ol.current.children[at0]; if (!li) return;
+    let sc = li.parentElement; while (sc && sc !== document.body && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+    if (sc && sc !== document.body) sc.scrollTop += li.getBoundingClientRect().top - sc.getBoundingClientRect().top - 16; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const h = (e) => { if (e.detail.k === deck.k) setPres(e.detail.at || 0); }; addEventListener("north:present", h); return () => removeEventListener("north:present", h); }, [deck.k]);
   const pins = (PINS[deck.k] || []).filter((p) => p.fy != null), picking = cm && cm.pick, here = cm && !cm.pick && cm.slide != null ? cm : null;
   // commenting: tap the spot on the slide; what you write lands there as a pin and goes to whoever made the deck
@@ -377,7 +381,7 @@ export function DeckStream({ deck, cm, setCm, by }) {
     PINS[deck.k] = [...(PINS[deck.k] || []), { slide: here.slide, x: here.fx, fy: here.fy, t, by: getWho() }]; bump((v) => v + 1); setCm(null);
     dispatchEvent(new CustomEvent("north:talk-send", { detail: { people: [deck.by], text: `On slide ${here.slide + 1} of ${deck.t}: ${t}` } })); };
   return <>
-    <ol className={`mdv${picking ? " is-pick" : ""}`}>{deck.slides.map((x, i) => { const mine = pins.filter((p) => p.slide === i);
+    <ol ref={ol} className={`mdv${picking ? " is-pick" : ""}`}>{deck.slides.map((x, i) => { const mine = pins.filter((p) => p.slide === i);
       return <li key={x.k} className={`mdv-s${UNDRAFTED.test(x.sub || "") ? " is-pending" : ""}`}>
         <div className="mdv-w">
           <motion.button type="button" layoutId={`pres-${deck.k}-${x.k}`} className="mdv-f" aria-label={picking ? `Comment on slide ${i + 1}` : `Present from slide ${i + 1}`} onClick={(e) => tapSlide(i, e)}
@@ -834,7 +838,7 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
           <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} noFull={!!(job || play || view)} pageBack={!!(job || play || view)} onPrev={onPrev} lead={view && view.head ? view.head : null} onComment={job || play || view ? null : () => setCm(cm ? null : { pick: true })} />
           {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
           {ask && !(mr && !full) && <AskOk ask={ask} k={f.k} onClose={onClose} />}
-          {view ? <div className="fm-b fm-b-need" key={view.id}><ViewPage v={view} /></div> : play ? <div className="fm-b fm-b-need"><PlayPage p={play} /></div> : job ? <div className="fm-b fm-b-need"><JobPage c={job} /></div> : ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
+          {view ? <div className="fm-b fm-b-need" key={view.id}><ViewPage v={view} /></div> : play ? <div className="fm-b fm-b-need"><PlayPage p={play} /></div> : job ? <div className="fm-b fm-b-need"><JobPage c={job} /></div> : ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} at0={at0} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
         </motion.div>
       </motion.div>
     </>

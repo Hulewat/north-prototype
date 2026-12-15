@@ -396,3 +396,13 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - In North, only K points (Seth, Dec 15). ⌘K, the Ask row and typing anywhere are a plain question; with K your words decide
   (a question about something else lets the chart go as you type), the first letter pins the bubble, and Backspace in an empty
   field drops the subject. DESIGN-RULES.md "Asking".
+
+### The phone's team pages: nothing cut off, nothing touching, every row goes somewhere (Dec 15)
+- A name that doesn't fit takes a second line; never an ellipsis on something you need to read. lint.js "cut off with an ellipsis"
+  (a message preview in a list is the one exception).
+- A chart's labels never overlap: at a phone's width every other week shows, counted from now. lint.js "chart labels overlap".
+- A tile on a team's page doesn't repeat the team ("GRR", not "Customer Value GRR").
+- Every row opens something; one with nothing of its own asks North about it. Tap every kind of row before calling a page done
+  (lint.js team area opens a tile, a breakdown, a chart's week and the faces).
+- A thumbnail of a slide inside a button is left-aligned: the button's centring otherwise rewrites the slide.
+

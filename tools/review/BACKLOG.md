@@ -36,6 +36,10 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 - At 2560, a React render (about 160ms of scripts) sometimes lands while ⌘K's chat fades in (north-turns.js, 1 run in 5).
 - A new chat's texture takes about 170ms to build once Ask North has arrived (it now waits for the turn, so it never stalls the
   fade, but typing in that moment waits for it). Build it in pieces, or once ahead of time.
+- Desktop's team faces draw initials under 11px: the trigger's (dept.jsx Av20 at 28px, 9px type) and the dropdown's (20px, 6.4px
+  type). The phone's are 11px with the face over them sitting back 3px (shell.html .mtm-faces). Make desktop's the same. Dec 15.
+- Phone: Company Health, Agents and Settings have no phone screens yet (Seth agreed the order Dec 15: team pages, then Company
+  Health, then Agents).
 - Leftovers (Dec 15): on the system page, the K bubble's subject line (its caption, under(), follow's subject and the .kc-t
   topic line) is unused now that the bubble has no subject. Remove it.
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
@@ -53,6 +57,13 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   film). Keep it, or open it where it never covers a neighbour's label?
 
 ## Done (day)
+- Dec 15: the six team pages on the phone (source/src/mteam.jsx, at #dept-sales and the rest, from the menu's Teams): desktop's
+  bones in its order, drawn with the phone's parts, every tile, goal, row, chart column, file and face opening what it is. Fixed on
+  the way, for desktop too: a chart's labels thin out where columns are close and a tap opens a column (open-charts.jsx Bars); a
+  chart's key wraps whole; breakdown pages chart on the phone (its FileHost had no motion context); the phone's deck opens at
+  the slide you tapped; the practice page's slide thumbnails (a stray rule hid slide 5); a team row with nothing of its own asks
+  North about it; desktop's late-stage deals and the phone's share dealRows(); the team's faces share teamPeople(). lint.js has a
+  team area and two new checks (cut off with an ellipsis; chart labels that overlap).
 - Dec 15: one transition in North (source/src/turn.js): a page from the sidebar, Ask North and back, ⌘K, a conversation and New
   in the chat, and a file page's close all fade out, change unseen, fade in. A full file covers the talk instead of squeezing it,
   and Esc closes it; a file beside the talk keeps the talk's column centred (it jumped 57px); too narrow for both (1024), the
