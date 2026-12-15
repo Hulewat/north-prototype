@@ -355,3 +355,7 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - Opening or closing a part, what's inside never moves once you can see it (Seth, Dec 15: "a jump when coming into place and
   settling"). It's framed for where it ends while it's faded out, held still on the page while the box grows or shrinks around
   it, and nothing else (a refit, a late layout of its versions) places it until the box has landed. `tools/review/case-motion.js`.
+- Responsive, never one window size (Seth, Dec 15: "it needs to be responsive"). Every page works from a small laptop (1024) to a
+  big monitor (2560): the page stops growing at 1440 with its side panel beside it, and the rest of a big screen is paper, never
+  a part sitting small in a box a screen wide or notes at the far edge; under about 1180 an open part's notes go under it, never
+  squeezing it to half size beside them. The checks run 1024 and 2560 by day, every width overnight.

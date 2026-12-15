@@ -1,12 +1,12 @@
 // Opening and closing a part on "North, taken apart": once you can see what's inside, it never moves (Seth, Dec 15: "a jump when
-// coming into place and settling"). Opens the first part of each section (--all: every part) at 1288 and 1680, logs every drawn
+// coming into place and settling"). Opens the first part of each section (--all: every part) at a small laptop and a big monitor (1024 and 2560; --all: every width from 1024 to 2560), logs every drawn
 // frame, and fails if the content's place on the page or its scale changes after it's visible (opacity over 0.1), on the way in
 // or, after Back, on the way to rest.
-//   node tools/review/case-motion.js [url] [--w 1288,1680] [--all]
+//   node tools/review/case-motion.js [url] [--w 1024,2560] [--all]
 const { chromium } = require("playwright");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const URL = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "http://127.0.0.1:8792/";
-const WIDTHS = arg("--w", "1288,1680").split(",").map(Number), ALL = process.argv.includes("--all");
+const ALLW = "1024,1280,1440,1680,1920,2560", WIDTHS = arg("--w", process.argv.includes("--all") ? ALLW : "1024,2560").split(",").map(Number), ALL = process.argv.includes("--all");
 const watch = ({ p, close }) => new Promise((res) => {
   const c = document.querySelector(`.sk[data-id="${p}"]`), fr = c.querySelector("iframe"), out = [], t0 = performance.now();
   const meas = () => { const t = performance.now() - t0, R = fr.getBoundingClientRect(), k = R.width / (fr.offsetWidth || 1), d = fr.contentDocument;

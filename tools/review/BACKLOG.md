@@ -26,11 +26,13 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
-- Your window width. The checks run at 1288 and 1680; if you work at another width, say it and it's added.
 - The Ask bubble opens at the pointer and can cover the next tile's name (the product's placement, in the "Press K on a tile"
   film). Keep it, or open it where it never covers a neighbour's label?
 
 ## Done (day)
+- Dec 15: responsive, not one window size: the system page stops growing at 1440 (the side panel beside it) and leaves the
+  rest of a big monitor as paper; under about 1180 an open part's notes go under it so it keeps its width (at 1024 it was half
+  size). Checks run 1024 and 2560 by day, 1024 to 2560 overnight.
 - Dec 15: Seth picked one of each colour pair: teal is now the sea teal #098486 (was #0b7d6b), mtd for month to date (the
   ARR chart had its own #7f9bb2), slate, graphite.
 - Dec 15: every colour typed more than twice or in more than one file has a name (64 added to lib.js C and the CSS :root: the

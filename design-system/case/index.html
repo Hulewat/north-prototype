@@ -20,7 +20,7 @@ body { margin: 0; background: linear-gradient(180deg, #ebf0f5 0, #fefbf9 640px) 
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 
 /* one workspace: the parts, the thing itself, how it moves */
-.app { display: grid; grid-template-columns: 184px minmax(0, 1fr) 312px; grid-template-rows: 52px minmax(0, 1fr); height: 100vh; min-height: 600px; }
+.app { display: grid; grid-template-columns: 184px minmax(0, 1440px) 312px minmax(0, 1fr); grid-template-rows: 52px minmax(0, 1fr); height: 100vh; min-height: 600px; }
 .bar { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--navy); }
 .brand svg { width: 18px; height: 18px; }
@@ -94,7 +94,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (prefers-reduced-motion: reduce) { .pgh-in { animation: none; } }
 .side > h5:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 /* rules, read by people, need no side panel: the pictures take the room */
-.app.wide { grid-template-columns: 184px minmax(0, 1fr) 0; }
+.app.wide { grid-template-columns: 184px minmax(0, 1752px) 0 minmax(0, 1fr); } /* the page stops growing at 1440 (1752 with no side panel) and the rest of a wide screen is paper on the right: past that, parts sat small in boxes a screen wide and the notes ran off to the far edge (Seth, Dec 15: "it needs to be responsive") */
 .app.wide > .side { display: none; }
 .back { position: absolute; z-index: 6; left: calc(var(--gx) - 8px); top: 20px; display: flex; align-items: center; gap: 4px; height: 28px; padding: 0 8px 0 4px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--navy); }
 .back[hidden] { display: none; }
@@ -2614,7 +2614,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   /* a wide part (the heatmap: ~1000px, as the product draws it) that can't have its width beside the notes takes the whole width,
      and the notes follow under it (Dec 14: at 1288 the opened measure's side panel was squeezed to "Booked ...") */
   const colW = (c, w) => { const GX = parseFloat(getComputedStyle(stage).getPropertyValue("--gx")) || 48, d = c.querySelector("iframe").contentDocument; c._bw = w;
-    const wide = !!(d && d.querySelector(".dsx-wide")); c._nb = false; c.classList.toggle("is-nb", c._nb); /* the notes are always on the right, every part the same (Seth, Dec 14: "shouldn't this be on the right side"); a wide part is set smaller beside them when it must be */
+    const wide = !!(d && d.querySelector(".dsx-wide")); c._nb = w - NOTE_W - 2 * GX < 640; c.classList.toggle("is-nb", c._nb); /* a small window (under about 1180) has no room for both: the notes go under the part, which keeps the width (at 1024 it was drawn at half size beside them; Seth, Dec 15: "it needs to be responsive") */ /* the notes are always on the right, every part the same (Seth, Dec 14: "shouldn't this be on the right side"); a wide part is set smaller beside them when it must be */
     c._colW = Math.round(Math.min(wide ? 1066 : 1e4, w - NW(c) - 2 * GX)); if (d && d.documentElement) d.documentElement.style.setProperty("--col-w", c._colW + "px"); };
   const sxLayout = () => { const c = sxOpenEl; if (!c || secDoc.hidden) return; const b = sxBox(); colW(c, b.w); c.getAnimations().forEach((a) => a.cancel()); Object.assign(c.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(c); };
   function sxOpen(cid, now) { const c = secDoc.querySelector(`.sk[data-id="${CSS.escape(cid)}"]`); if (!c || c === sxOpenEl) return; if (sxOpenEl) sxClose(true);
@@ -2672,7 +2672,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const fr0 = c.querySelector("iframe");
     /* laid out as it rests again, while it can't be seen: the open page's height and column were the open box's */
     const rest = () => { if (c._rested) return; c._rested = c._shut = true; c._ut = 0; c._xo = false; c._sy = 0; const d = fr0.contentDocument; d && d.body && (d.body.classList.remove("x-open", "x-leave"), d.body.classList.add("x-gfx")); d && d.documentElement && ["--view-h", "--col-w"].forEach((k) => d.documentElement.style.removeProperty(k)); fr0.style.height = fr0.style.width = "";
-      c.querySelectorAll(".sk-dv").forEach((e) => e.remove()); d && d.querySelectorAll(".x-sh").forEach((k) => (k.style.transform = "")); c._uf = null; if (d && d.body) kitMeasure(c); kitSet(c, kitTf(c, r0.w, r0.h, false)); };
+      c.querySelectorAll(".sk-dv").forEach((e) => e.remove()); d && d.querySelectorAll(".x-sh").forEach((k) => (k.style.transform = "")); c._uf = null; c._cam = null; c._inAt = performance.now() + 460; /* it rests on its own first framing, and its little performance waits before the camera moves again (a cropped part landed where the camera had last been and slid 250px once seen) */ if (d && d.body) kitMeasure(c); kitSet(c, kitTf(c, r0.w, r0.h, false)); };
     const done = () => { rest(); c.getAnimations().forEach((a) => a.cancel()); fr0.getAnimations().forEach((a) => a.cancel()); c.classList.remove("is-open"); c._opened = c._closing = c._shut = c._rested = false; ["left", "top", "width", "height"].forEach((k) => (c.style[k] = "")); if (c._ga) [c.style.gridColumn, c.style.gridRow] = c._ga; c.querySelectorAll(".sk-n, .sk-h").forEach((e) => e.remove()); c._ph && c._ph.remove(); secDoc.classList.remove("is-locked"); kitFit(c, c.clientWidth, c.clientHeight);
       if (cur && cur.startsWith("s-")) { try { history.replaceState(null, "", "#" + cur); } catch {} } };
     if (now) return done();
