@@ -718,7 +718,7 @@ export function ViewPage({ v: v0 }) {
       {v.room && ROOMS[v.room] && <DealPage room={ROOMS[v.room]} />}
       {v.read && <motion.p key={`r-${v.id}`} className="tm-read vp-read" {...IN2(0)}><NorthLogo size={16} /><span>{v.read}</span></motion.p>}
       {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(1)}><h2 className="dh-sec">{v.ctx.title}</h2>
-        <TeamBars ask={v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
+        <TeamBars ask={v.ctx.ask || v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
       {v.stats && v.stats.length > 0 && <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(2)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{x}</dd></div>)}</motion.dl>}
       {v.chart && <motion.section key={`c-${v.id}`} className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={chi} ticks={[0, chi / 2, chi]} keys={v.chart.key} H={200} /></motion.section>}
       {v.list && <motion.section key={`l-${v.id}`} className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec">{v.list.title}</h2>
@@ -815,8 +815,11 @@ export function TeamTools({ dept }) {
 // ================================================================== the chat's tick rows, for any list of counts (a row each, its ticks,
 // its figure at the right); a row opens its breakdown
 function tickAllView(title, rows, viewOf, col) {
-  return { id: `all-${title}`, t: title.split(" · ")[0], kind: `All ${rows.length}`,
-    ctx: { title, cols: rows.map((x, j) => ({ parts: [[x.n, x.col || col]], lab: shortLabs(rows.map((y) => y.l))[j], tip: { eyebrow: x.l, title: String(x.fig ?? x.n), rows: [] } })), keys: [], sel: null, go: viewOf },
+  // the page is named by the part before " · " ("By channel"); its chart takes only the rest ("52 demos in October"), so the name
+  // is said once (overnight Dec 15: the channel See all said "By channel" as its title and again over its chart)
+  const [name, ...more] = title.split(" · ");
+  return { id: `all-${title}`, t: name, kind: `All ${rows.length}`,
+    ctx: { title: more.length ? more.join(" · ") : title, ask: name, cols: rows.map((x, j) => ({ parts: [[x.n, x.col || col]], lab: shortLabs(rows.map((y) => y.l))[j], tip: { eyebrow: x.l, title: String(x.fig ?? x.n), rows: [] } })), keys: [], sel: null, go: viewOf },
     list: { title: `All ${rows.length}`, cols: [], rows: rows.map((x) => [x.l, "", "", "", String(x.fig ?? x.n), false]) } };
 }
 function TickList({ title, rows: all, note, viewOf, col = C.purple }) {
