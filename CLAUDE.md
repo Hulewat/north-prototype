@@ -17,7 +17,8 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
 
 ## Overnight, and the backlog (Seth, Dec 14)
 - Anything found that isn't the item at hand goes in [tools/review/BACKLOG.md](tools/review/BACKLOG.md), not into the current fix.
-- Every night the scheduled task "North overnight" follows [tools/review/NIGHTLY.md](tools/review/NIGHTLY.md): rebuild from the
+- Every night at 1:43 AM Pacific, the overnight run in Seth's North chat (scheduled there with send_later; each run schedules the
+  next) follows [tools/review/NIGHTLY.md](tools/review/NIGHTLY.md): rebuild from the
   product, run every check, fix causes at the source on a branch, and leave Seth a morning report. When he says "ship overnight",
   merge that branch, rebuild, check and publish.
 - Day sessions run the quick checks (the defaults); the overnight run runs them with `--all`.

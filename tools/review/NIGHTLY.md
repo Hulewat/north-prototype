@@ -1,12 +1,16 @@
 # Overnight: check, fix at the source, report
 
-Runs every night as the scheduled task "North overnight" (Seth, Dec 14: "a nightly thing of checking and fixing so I can look
-in the morning"). Seth reads the report in the morning. It fixes what's broken or has drifted from the current idea, and lists
+Runs every night at 1:43 AM Pacific in Seth's North chat, the same conversation the day's work happens in (Seth, Dec 15: "Run
+the North overnight here from now on"; Dec 14: "a nightly thing of checking and fixing so I can look in the morning"). Each run
+schedules the next one into that chat with send_later. The old fresh-session scheduled task "North overnight" is turned off. Seth reads the report in the morning. It fixes what's broken or has drifted from the current idea, and lists
 the rest. It never changes an idea or makes a taste call, never pushes to main, and never publishes to the live links (the
 prototype, "North, taken apart", the Components viewer).
 
 ## 1. Start
-- Pull main, then make the branch `overnight/YYYY-MM-DD` from it.
+- Pull main, then make the branch `overnight/YYYY-MM-DD` from it, and merge into it every earlier overnight branch not yet on
+  main (they hold tested fixes waiting for "ship overnight"). Where built files conflict, take main's; step 2 rebuilds them.
+- What changed in the chat that day is already handled there: never redo or rework it. Add what you find about it to
+  BACKLOG.md instead.
 - Read CLAUDE.md, DESIGN-RULES.md, tools/review/REVIEW.md and tools/review/BACKLOG.md.
 - Read what changed in the last day: `git log --since="26 hours ago" --stat origin/main`, and any REVIEW.md lines added in it.
   Those are where an idea changed and an older copy may still carry the old one.
@@ -77,6 +81,8 @@ For each finding:
   question), the ideas, what was fixed (the cause, where, before and after), what the checks found, and "Say 'ship overnight' and it's
   merged and published."
 - A push notification to Seth, at most four lines: how many fixed, the most important one, how many need him.
+- Schedule the next night's run into the same chat with send_later, 1:43 AM America/Los_Angeles, carrying the same
+  instructions.
 
 ## Shipping it (in the day session, when Seth says "ship overnight")
 Merge the night's branch into main and publish the files the report lists. Rebuild and rerun the checks only if main moved since
