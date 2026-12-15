@@ -311,6 +311,9 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   scrolled.
 - Every box opens from anywhere you can click on it, the live part inside it too (the Overview's Ring).
 - An open box stays where it opened: a part that focuses a field near its foot must not pull the section up under the box.
+- A part's script finishes what it starts: a press that opens a menu goes on to pick from it, so the part never rests on a menu
+  hanging off the box's foot (Seth, Dec 14: "whats this ... white box in the lower corner", the Google chat part). Closed again,
+  it rests exactly as it did before you opened it.
 - The notes sit on the right for every part, the same everywhere; a wide part is set smaller beside them, not given the notes
   underneath.
 - A closed card shows its part whole: nothing cut off at an edge, nothing drawn behind the card's name.

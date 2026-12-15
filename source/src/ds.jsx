@@ -189,11 +189,15 @@ function ChatStage({ go, focus, tall }) {
   useEffect(() => { if (!ready) return; const el = host.current; let back = 0; const t = setTimeout(() => api.current && go(api.current, el), 250);
     const mo = new MutationObserver(() => { clearTimeout(back); back = setTimeout(() => { if (!el.querySelector(".chat-shell") && api.current) api.current.open(); }, 600); });
     mo.observe(el, { childList: true });
+    // the box is the chat's page, as the Ask North tab is (chat.jsx: Esc in a page lets go of the field, never steps the chat down to its
+    // pop-out): so putting a part back at rest with Esc leaves it full, as it rests (Seth, Dec 14: the Google chat part came back blank)
+    const de = document.documentElement, pg = () => { if (de.classList.contains("chat-full") && !de.classList.contains("ask-page")) de.classList.add("ask-page"); };
+    const mp = new MutationObserver(pg); mp.observe(de, { attributes: true, attributeFilter: ["class"] }); pg();
     // the box is the chat's screen: when it changes size the chat lays itself out again, as it does when a window resizes; and the box
     // itself never scrolls (focus in the field would slide the chat up inside it)
     const ro = new ResizeObserver(() => dispatchEvent(new Event("resize"))); ro.observe(el);
     const pin = () => { if (el.scrollTop || el.scrollLeft) { el.scrollTop = 0; el.scrollLeft = 0; } }; el.addEventListener("scroll", pin);
-    return () => { clearTimeout(t); clearTimeout(back); mo.disconnect(); ro.disconnect(); el.removeEventListener("scroll", pin); }; }, [ready]);
+    return () => { clearTimeout(t); clearTimeout(back); mo.disconnect(); mp.disconnect(); ro.disconnect(); el.removeEventListener("scroll", pin); }; }, [ready]);
   return <Acts><div ref={host} className="dsx-wide dsx-chat" data-focus={focus} data-tall={tall ? "" : undefined}>{ready && <NorthChat M={M0} api={api} metrics={METRICS} pageName="Your Day" />}</div></Acts>;
 }
 const THREAD = (a) => a.openChat(chatOf(a, "Outbound behind pace"));
@@ -203,7 +207,8 @@ const DRAFTS = async (a, host) => { a.fresh(); await wait(600);
 // an answer as it arrives: asked in a new chat, North works one line at a time, then answers with the chart it's about
 const ASK = async (a, host) => { a.fresh(); await wait(600); await askIn(host, "Why is Outbound behind pace?"); };
 // Google Chat: an answer taken there, from its tray's Google Chat button
-const TO_GC = async (a, host) => { THREAD(a); await wait(1600); const b = [...host.querySelectorAll(".ch-acts .ch-gc")].pop(); b && b.click(); };
+const TO_GC = async (a, host) => { THREAD(a); await wait(1600); const b = [...host.querySelectorAll(".ch-acts .ch-gc")].pop(); b && b.click();
+  await wait(500); const one = host.querySelector(".ch-menu button"); one && one.click(); }; /* with more than one answer on the topic the button asks what to send: this answer (Seth, Dec 14: the menu was left hanging off the box's foot) */
 // Your Day's ask (App.jsx Composer, useAsk): the same bar as the chat's, on the page; its prompts turn over until you type
 function DayAsk() { const ask = useAsk(M0); return <div className="home-ask dsx-ask"><div><div className="ask-slot"><Composer M={M0} ask={ask} /></div></div></div>; }
 // a part with a phone twin: Desktop | Phone, the product's own switch (App.jsx Seg, as the open tile's lenses use it)
