@@ -366,6 +366,11 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   behind to pop off after (Seth, Dec 15: "everything closes except this part"). Opening one from the Overview, the card grows
   over the whole page, side panel and play bar included, and the Overview keeps its width while it does (Seth, Dec 15: "the
   right side popping on when opening and its not all together").
+- One transition (Seth, Dec 15: "Put every open and close through a single function that knows all the regions of the page, so
+  nothing can be left out"). A page is its stage (header, Back, what's on it), side panel and play bar, and every open and close
+  moves all of them together, through `turn()` on the system page: a page fades out and the next fades in; a card grows over
+  all of it; a part opening or closing takes its Back and side panel with it. A region that appears, disappears or changes on
+  its own is a finding. `tools/review/case-turns.js`.
 - Responsive, never one window size (Seth, Dec 15: "it needs to be responsive"). Every page works from a small laptop (1024) to a
   big monitor (2560): the page stops growing at 1440 with its side panel beside it, and the rest of a big screen is paper, never
   a part sitting small in a box a screen wide or notes at the far edge; under about 1180 an open part's notes go under it, never
