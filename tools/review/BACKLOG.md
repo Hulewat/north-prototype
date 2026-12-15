@@ -3,7 +3,7 @@
 What's been found and not fixed yet. Anything noticed while working on something else goes here, not into the current fix
 (Seth, Dec 14). The overnight run (NIGHTLY.md) takes the "To fix" items top first; "Needs Seth" waits for his call.
 
-Morning report: not made yet (the first overnight run creates it and writes its link here).
+Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
 - Routine cards: "Turn off" is a grey text move (`rt-b is-q`), which reads as disabled (lint's grey-move rule). The edit's

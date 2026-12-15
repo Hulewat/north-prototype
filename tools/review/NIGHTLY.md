@@ -45,7 +45,7 @@ For each finding:
 - Commit to the branch and push it. Never push to main; never publish to a live link.
 - BACKLOG.md: fixed items move to "Done overnight" with the date; new ones are added. Commit it on the branch.
 - The morning report: one HTML artifact, "North overnight", updated each night at the same link (its URL is at the top of
-  BACKLOG.md; the first run creates it and writes the URL there). It says, in this order: what needs Seth (each a one-line
+  BACKLOG.md: read it, then publish to that same URL). It says, in this order: what needs Seth (each a one-line
   question), what was fixed (the cause, where, before and after), what the checks found, and "Say 'ship overnight' and it's
   merged and published."
 - A push notification to Seth, at most four lines: how many fixed, the most important one, how many need him.
