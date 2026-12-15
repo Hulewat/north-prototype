@@ -380,3 +380,5 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   they will have that feature in north"). K opens the chat and you type; nothing is taken from under the pointer (every pixel
   on these pages is some box, so a plain question was always answered about one). A question that names a part is answered from
   that part's code, and "it" keeps to the last part named. Asking about the thing you point at is North's own move, in the product.
+  K, or ⌘K from anywhere, opens it the way North's own chat opens: a plain bubble at the pointer (one line, no subject) that
+  grows into the chat when you ask; with the chat open, its bar.

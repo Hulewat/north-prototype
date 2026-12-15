@@ -9,7 +9,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 - Routine cards: "Turn off" is a grey text move (`rt-b is-q`), which reads as disabled (lint's grey-move rule). The edit's
   Cancel became an outlined move on Dec 14; Turn off didn't. routines.jsx, every on-state.
 - Now and then a page error, "Failed to execute 'removeChild' on 'Node'", during case-turns (seen at 1440 and 2560, Dec 15;
-  it was there before the one transition too). case-turns now prints where it comes from: find the cause.
+  it was there before the one transition too). It comes from React inside a part's own page (bundle.js MD < vd < MD, React's
+  commit removing a node): something outside React moves or removes a node React still owns in that part's frame (the system
+  page lays out versions and placements inside parts). Find which, and stop it touching React's nodes.
 - The closed Answer part (Chat) plays its answer again as it comes to rest, and now and then it's framed again when the answer
   finishes (5 to 125px, a second after it shows). Frame it on the finished answer from the start. Found Dec 15 by case-motion.
 - Phone parity: the phone's routine card (mchat.jsx RoutineCard) has Approve and Not now but no edit. Desktop now edits what it
@@ -19,8 +21,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   "Only" choice, not when it starts.
 - The channel "See all" view says "By channel" twice: its title and its chart's title. teams.jsx channelView.
 
-- Leftovers (Dec 15): on the system page, the K bubble (KASK's open, follow and send, the .kq bubble and its CSS, the .kc-t
-  topic line) is unused now that K opens the chat with no subject; only KASK.find and KASK.named are used. Remove it.
+- Leftovers (Dec 15): on the system page, the K bubble's subject line (its caption, under(), follow's subject and the .kc-t
+  topic line) is unused now that the bubble has no subject. Remove it.
 - The product's own bubble (chat.jsx) has the same pull: pointing at a chart while asking anything gets that chart's explanation
   first (the onChart line). Seth kept the point-and-ask move for North; whether a general question asked over a chart should
   still be answered about the chart is his call. Needs Seth.

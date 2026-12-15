@@ -400,6 +400,7 @@ pre.spec-out .s { color: var(--teal); }
 .kb-c b { flex: none; width: 22px; height: 22px; display: grid; place-items: center; font-size: 15px; font-weight: 400; }
 .kq input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 6px 14px 9px; border: 0; outline: none; background: transparent; font: 500 15px/20px var(--f); color: #fff; caret-color: #fff; }
 .kq input::placeholder { color: rgba(255,255,255,.5); }
+.kq.is-plain .kb-c { display: none; } .kq.is-plain input { padding: 9px 14px; } /* no subject: just the line you type in (the product's plain bubble, shell.html .is-bub) */
 /* K, then a question: North's chat, docked beside the page the way the product docks it when you ask about something on the page
    (chat.jsx: "docks so it stays in view"; 420px wide, M.chat.dockW, its right edge drags from 340 to 720). The rail folds as it opens and
    the page makes room on the same curve (M.chat.shift: 0.55s, cubic-bezier(.25,1,.5,1)). Its parts are the product's own: the topic
@@ -1901,7 +1902,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // name as you type. Enter opens North's chat on it (below), never a page. ↑ ↓ for the next part named, Esc to put it away
   const KASK = (() => {
     const el = h("div", "kq", document.body), BUB_MIN = 200, BUB_MAX = 440, K = { on: false, real: false, x: 0, y: 0, w: BUB_MIN, ctx: "", hit: [], sel: 0 };
-    el.innerHTML = `<div class="kb-c"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="6" width="2" height="4" rx=".5" fill="currentColor"/><rect x="5" y="4" width="2" height="6" rx=".5" fill="currentColor"/><rect x="8" y="2" width="2" height="8" rx=".5" fill="currentColor"/></svg><span></span><b>×</b></div><input type="text" spellcheck="false" autocomplete="off" placeholder="Ask about this…" aria-label="Ask North about this">`;
+    el.innerHTML = `<div class="kb-c"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="6" width="2" height="4" rx=".5" fill="currentColor"/><rect x="5" y="4" width="2" height="6" rx=".5" fill="currentColor"/><rect x="8" y="2" width="2" height="8" rx=".5" fill="currentColor"/></svg><span></span><b>×</b></div><input type="text" spellcheck="false" autocomplete="off" placeholder="Ask about the design system…" aria-label="Ask North about the design system">`; el.classList.add("is-plain");
     const cap = el.querySelector(".kb-c span"), gl = el.querySelector(".kb-c b"), inp = el.querySelector("input"), cvx = document.createElement("canvas").getContext("2d");
     // what can be found: everything the rail reaches, each section's components, the rules, every color and every timing
     const STOP = new Set("a an the is are am be to of in on at for with and or how do does did what whats where which who why when can could should would i me my we our you your it its this that these those there here show find take go see about tell work works working use used make get gets".split(" "));
@@ -1958,7 +1959,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     K.follow = (p, u) => { if (!K.on || shut) return; place(p.x, p.y); if (!inp.value.trim() && u && u.ctx !== K.ctx) { K.ctx = u.ctx; K.near = u.near; K.say = u.say || ""; K.lead = u.lead || null; show(); } };
     // Enter asks North: the question opens its chat on what the top line names (with nothing typed, "What is this?")
     const subject = () => { const h0 = K.hit[K.sel]; return h0 ? { id: h0.id, name: h0.name, where: h0.where, text: h0.text } : { id: K.near || null, name: K.ctx || "North, taken apart", say: K.say, lead: K.lead }; };
-    const send = () => { if (!K.on || !K.real) return; const q = inp.value.trim() || "What is this?", s = subject(), r = el.getBoundingClientRect(); K.close(true); KCHAT.start(); }; /* unused since Dec 15: K opens the chat itself (BACKLOG Leftovers) */
+    const send = () => { if (!K.on || !K.real) return; const q = inp.value.trim(); if (!q) return K.close(); const r = el.getBoundingClientRect(); K.close(true); KCHAT.ask(q, r); }; /* it becomes the chat */
     inp.addEventListener("input", () => { K.sel = 0; show(); fitW(); });
     inp.addEventListener("keydown", (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); K.close(); } else if (e.key === "Enter") { e.preventDefault(); send(); }
       else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && K.hit.length) { e.preventDefault(); K.sel = (K.sel + (e.key === "ArrowDown" ? 1 : K.hit.length - 1)) % K.hit.length; show(); } });
@@ -1966,13 +1967,13 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     gl.addEventListener("mousedown", (e) => e.preventDefault()); gl.onclick = send;
     K.find = find; K.named = named; return K; })();
   // what's under the pointer, for the caption's first line: a tile's name on the Overview, a row in the rail, else the page you're on
-  let LP = null; addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = { x: e.clientX, y: e.clientY }; if (KASK.on) KASK.follow(LP, under(LP)); }, { passive: true }); /* only your own pointer: the Overview's boxes send made-up ones into their frames */
+  let LP = null; addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = { x: e.clientX, y: e.clientY }; if (KASK.on) KASK.follow(LP, null); }, { passive: true }); /* only your own pointer: the Overview's boxes send made-up ones into their frames */
   // over a component's own page (an iframe) the pointer is still yours: where it is comes back up, and K there asks the system too
   // (not in North itself, where K is North's own)
   document.addEventListener("load", (ev) => { const fr = ev.target; if (!fr || fr.tagName !== "IFRAME") return; let d; try { d = fr.contentDocument; } catch { return; } if (!d || d.__kask) return; d.__kask = 1;
     const map = (e) => { const r = fr.getBoundingClientRect(), s = r.width / (fr.offsetWidth || r.width); return { x: r.left + e.clientX * s, y: r.top + e.clientY * s }; };
     d.addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = map(e); if (KASK.on) KASK.follow(LP, null); }, { passive: true });
-    if (!/north\.html/.test(fr.src)) d.addEventListener("keydown", (e) => { if ((e.key === "k" || e.key === "K") && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName || "") && !e.target.isContentEditable) { e.preventDefault(); KCHAT.start(); } }); }, true);
+    if (!/north\.html/.test(fr.src)) d.addEventListener("keydown", (e) => { if ((e.key === "k" || e.key === "K") && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName || "") && !e.target.isContentEditable) { e.preventDefault(); kOpen(); } if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) { e.preventDefault(); kOpen(); } }); }, true);
   const under = (p) => { const e = document.elementFromPoint(p.x, p.y), here = { ctx: NAME[cur] || (cur && cur.startsWith("c-") ? human(cur.slice(2)) : "") || "North, taken apart", near: cur }; if (!e) return here;
     const t = e.closest(".bo > *"), l = t && t.querySelector(":scope > .bn-l"), nt = t && t.querySelector(":scope > .bn-k"); if (l && l.textContent) return { ctx: l.textContent, near: t.dataset.go || t.dataset.k || null, say: nt ? nt.textContent : "" };
     const bx = e.closest(".sx > *"), bn = bx && bx.querySelector(":scope > b"); if (bn) return { ctx: bn.textContent, near: bx.dataset.id || bx.dataset.go || (bx.matches(".sxm") ? "f-motion" : null) }; /* a box in a section, open or not: that box */
@@ -1984,9 +1985,13 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
      (Seth, Dec 15: "i think we remove the subject for this. and just have them type ... they will have that feature in north").
      Every pixel here is some box, so the pointer always named one and a plain question was answered about it. Asking about the
      thing you point at is North's own move (the product's bubble), shown on the Ask move's page */
-  addEventListener("keydown", (e) => { if ((e.key !== "k" && e.key !== "K") || e.metaKey || e.ctrlKey || e.altKey) return;
-    const t = e.target; if (/input|textarea|select/i.test(t.tagName || "") || t.isContentEditable) return;
-    e.preventDefault(); KCHAT.start(); });
+  const kOpen = () => { if (KCHAT.open) return KCHAT.start(); if (KASK.on && KASK.real) return; const p = LP || { x: innerWidth / 2, y: innerHeight / 2 }; KASK.open({ x: p.x, y: p.y, real: true }); };
+  /* K, or ⌘K from anywhere (Seth, Dec 15: "or we could do apple k too"): North's own open, the bubble at your pointer, which grows
+     into the chat when you ask. With the chat already open, its bar */
+  addEventListener("keydown", (e) => { if (e.key !== "k" && e.key !== "K") return; const cmd = (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey;
+    const t = e.target, typing = /input|textarea|select/i.test(t.tagName || "") || t.isContentEditable;
+    if (cmd ? false : e.metaKey || e.ctrlKey || e.altKey || typing) return; if (cmd && KASK.on && KASK.real) return;
+    e.preventDefault(); kOpen(); });
   // ---------- K, then a question: North's chat. The bubble you typed in becomes the chat, docked beside the page the way the product
   // docks it when you ask about something on the page (so the thing stays in view). North answers from the thing's own code, cut from
   // the repo at the lines the system links to (kit/code.js, tools/ds/case-code.js), and hands that code over: copy it, open it on
@@ -2016,7 +2021,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const ctxOf = (s) => { const id = s.id || "", c = KCOMP[id], p = PART[id], m = MOVE[id], DC = window.DSCODE || {};
       let about = c ? (c.readme || "").replace(/## Code[\s\S]*$/, "").replace(/^#[^\n]*\n/, "").trim()
         : p ? [p.rule, p.used && `Used on: ${p.used}.`, p.trigger && `Opens on: ${p.trigger}`, p.close && `Closes: ${p.close}`].filter(Boolean).join("\n")
-        : m ? m.says || "" : s.text || "";
+        : m ? m.says || "" : id.startsWith("f-") ? "" : s.text || ""; /* a foundation's index words ("type font size weight…") are for finding it, never an answer: its tokens are what North reads */
       if (s.say && !about.includes(s.say)) about = s.say + (about ? "\n\n" + about : "");
       let snips = DC[id] || (m ? (m.examples || []).flatMap((x) => DC[x.part] || []).slice(0, 4) : []);
       const lead = LEAD[s.lead]; if (lead) snips = [...snips.filter((x) => x.name === lead), ...snips.filter((x) => x.name !== lead)]; /* the code that draws what you pointed at comes first */
@@ -2153,7 +2158,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
 
     // K: the chat opens if it isn't open (the page makes room as it comes in), and its bar takes your typing
     const start = () => { const was = S.open; openDock(); loadCode(); setTimeout(() => inp.focus({ preventScroll: true }), was ? 0 : 300); };
-    return { start, close, input: inp, has: (el) => !!el && D.contains(el), get open() { return S.open; } }; })();
+    const ask = (q, from) => { const was = S.open; openDock(from); if (S.busy) S.busy.abort(); turn(q); if (!was) setTimeout(() => inp.focus({ preventScroll: true }), 420); };
+    return { start, ask, close, input: inp, has: (el) => !!el && D.contains(el), get open() { return S.open; } }; })();
   // ---------- a component: its design-system preview (the real component, stand-in data), on the stage under its caption. The preview
   // is drawn at its own width and never scaled up; the stage scrolls when it's tall
   const cwrap = h("div", "cwrap", stage), cfr = h("iframe", "cfr", cwrap), csz = h("div", null, cwrap); cwrap.hidden = true; cfr.title = "Component"; csz.style.cssText = "width:1px";
