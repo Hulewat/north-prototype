@@ -2197,10 +2197,12 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       return { sc: col.sc, x: col.x - ax * col.sc, y: 24 + cap * col.sc - ay * col.sc - (c._sy || 0) }; }
     if (open || fit >= 0.7) { const sc = open ? Math.min(1, fit) : Math.min(ZMAX, fit); return { sc, x: W / 2 - (u.x + u.w / 2) * sc, y: H / 2 - (u.y + u.h / 2) * sc }; }
     // a row keeps both its ends (its move lives at the right): a wide part is fit across and cropped only from the top down
-    const wf = (W - 40) / u.w, sc = wf >= 0.5 ? Math.min(1, wf) : Math.max(fit, 0.78), vw = (W - 40) / sc, vh = (H - 40) / sc, cam = c._cam, cl = (v, a, b) => Math.max(a, Math.min(b, v));
+    const TB = 52, wf = (W - 40) / u.w, sc = wf >= 0.5 ? Math.min(1, wf) : Math.max(fit, 0.78), vw = (W - 40) / sc, vh = (H - 40 - TB) / sc, cam = c._cam, cl = (v, a, b) => Math.max(a, Math.min(b, v)); /* TB: the card's title band; a part cropped from the top starts under its name, not behind it */
     const fx = u.w <= vw ? u.x + u.w / 2 : cl(cam ? cam.x : u.x + vw / 2, u.x + vw / 2, u.x + u.w - vw / 2), fy = u.h <= vh ? u.y + u.h / 2 : cl(cam ? cam.y : u.y + vh / 2, u.y + vh / 2, u.y + u.h - vh / 2); c._crop = u.w > vw || u.h > vh;
-    return { sc, x: W / 2 - fx * sc, y: H / 2 - fy * sc }; };
+    return { sc, x: W / 2 - fx * sc, y: (u.h <= vh ? H / 2 : TB + (H - TB) / 2) - fy * sc }; };
   const kitSet = (c, tf) => { if (!tf) return; const fr = c.querySelector("iframe"); fr.style.transform = `scale(${tf.sc})`; fr.style.left = tf.x + "px"; fr.style.top = tf.y + "px"; c._tf = tf;
+    /* closed and cropped, the part passes under the card's name and fades there, never behind the words (Dec 14) */
+    { const m = c._crop && !c.classList.contains("is-open") ? `linear-gradient(to bottom, transparent ${Math.round((40 - tf.y) / tf.sc)}px, #000 ${Math.round((60 - tf.y) / tf.sc)}px)` : ""; if (fr._mk !== m) { fr._mk = m; fr.style.maskImage = fr.style.webkitMaskImage = m; } }
     /* notes under a wide part ride with it, every frame the camera moves (Dec 14: they were left where the opening began, over the heatmap) */
     if (c._nb && c.classList.contains("is-open")) { const n = c.querySelector(".sk-n"), d = fr.contentDocument, hd = c.querySelector(".sk-h"); if (n && d && d.body && hd) { n.style.left = hd.style.left; n.style.width = hd.style.width; n.style.top = Math.round(tf.y + d.body.scrollHeight * tf.sc + 24) + "px"; } } };
   const kitFit = (c, W, H, ox = 0, oy = 0, open = false) => kitSet(c, kitTf(c, W, H, open));
@@ -2564,7 +2566,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   };
   /* a part drawn live by its own component (ds.jsx) shows that on its card, not a drawing of it (Seth, Dec 14: "it doesn't even
      animate like the actual heatmap"); each drawing retires as its part goes live */
-  for (const k of ["Heatmap", "Deck", "FileTiles", "GoalTiles", "RoutineCard", "Card", "Sidebar", "TopBar", "Menu", "Sheet", "Toast"]) delete GLYPH[k];
+  for (const k of ["Heatmap", "Deck", "FileTiles", "GoalTiles", "RoutineCard", "Card", "Sidebar", "TopBar", "Menu", "Sheet", "Toast", "ListRow", "TickRows", "Checkbox", "WorkList"]) delete GLYPH[k];
   let patRAF = 0, patPtr = null, patRings = [];
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function patStart(name) { cancelAnimationFrame(patRAF); const kind = PAT[name] || "press", t0 = performance.now(); patRings = [];
@@ -2740,7 +2742,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
      the header's left edge. Twice a second it checks, and if the content has drifted (above the header's foot, or off its edge by
      more than 3px) it measures again and puts it back (Seth, Dec 14: "rest state is top left and the title next to it") */
   function sxGuard(c) { if (sxOpenEl !== c || c._closing) return; if (!c._live || !c._live.shown) { try { const fr = c.querySelector("iframe:not(.lv-f)"), d = fr.contentDocument, fb = d && d.querySelector(KBLK), hd = c.querySelector(".sk-h");
-      if (fb && hd && !c._sy) { if (!c._u || !fr.classList.contains("is-in")) { kitMeasure(c); throw 0; } const tf = c._tf, cr = c.getBoundingClientRect(), hb = hd.getBoundingClientRect(), R = fb.getBoundingClientRect(), x = c._xo ? kitLeft(fb) : R.left;
+      if (fb && hd && !c._sy) { if (!c._u || !fr.classList.contains("is-in")) { kitMeasure(c); throw 0; } const tf = c._tf, cr = c.getBoundingClientRect(), hb = hd.getBoundingClientRect(), R = fb.getBoundingClientRect(), x = c._xo ? kitLeft(fb) : c._ink != null ? c._ink : R.left; /* the same anchor kitTf set it by: one figure lines up by its ink, so a row that opens or a hover wider than the part never re-zooms it */
         const l = cr.left + (tf ? tf.x : 0) + x * (tf ? tf.sc : 1), t = cr.top + (tf ? tf.y : 0) + R.top * (tf ? tf.sc : 1);
         if (!tf || Math.abs(l - hb.left) > 3 || t < hb.bottom - 2) { kitMeasure(c); if (c._opened && !c._live && !c._xo) kitVersions(c, true); sxRefit(c); } } } catch {} }
     setTimeout(() => sxGuard(c), 500); }

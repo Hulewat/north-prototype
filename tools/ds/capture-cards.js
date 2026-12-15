@@ -53,8 +53,6 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await add('Cards', 'CampaignBoard', 'Dashboard', '.cb', 0, [['Rest'], ['Hover', () => hoverIn('.cb', 0, 0.4, 0.5)]]);
   await scrollTo('.top.is-goals');
   await go('work');
-  await add('Lists', 'WorkList', 'Work', '.wk-pi', 0, [['Rest'], ['Hover', () => hoverIn('.wk-pi', 0, 0.5, 0.3)]]);
-  await add('Lists', 'WorkList', 'Work', '.wk-list', 0, [['Rest'], ['Hover a row', () => hoverIn('.wk-r', 1, 0.3, 0.5)]]);
   await go('agents');
   await go('company-health');
   await scrollTo('.talk');
@@ -64,13 +62,10 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await scrollTo('.fl-grid');
   await go('dept-revops');
   await go('dept-sales'); const dr = p.locator('.tm-rows li').first(); await dr.scrollIntoViewIfNeeded(); await dr.click(); await p.waitForTimeout(2600);
-  await add('Lists', 'Checkbox', 'Deal page', '.dp-steps', 0, [['Rest'], ['Ticked', async () => { await p.locator('.dp-tick').first().click(); await p.waitForTimeout(500); }]]);
   await add('Cards', 'TheirSide', 'Deal page', '.dp-ct', 0, [['Rest'], ['Hover Call', () => hoverIn('.dp-call', 0, 0.5, 0.5)], ['Draft open', async () => { await p.locator('.dp-ct-a > button').first().click(); await p.waitForTimeout(1600); }]]);
   // Sam's seat: his Home
   await go(''); await seat('Sam'); await hash('dashboard');
-  await add('Lists', 'WorkList', "Sam's Home", '.fd-nc', 0, [['Rest'], ['Hover a row', () => hoverIn('.fd-nc li, .fd-nc [role=button]', 1, 0.4, 0.5)]]);
   await scrollTo('.fd-mv');
-  await add('Lists', 'WorkList', "Sam's Home", '.fd-mv', 0, [['Rest'], ['Hover a row', () => hoverIn('.fd-mv-r', 0, 0.4, 0.5)]]);
   await scrollTo('.fd-score');
   await add('Cards', 'MonthSoFar', "Sam's Home", '.fd-score', 0, [['Rest'], ['Hover', () => hoverIn('.fd-line svg', 0, 0.55, 0.6)]]);
 

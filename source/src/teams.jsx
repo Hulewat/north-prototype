@@ -232,7 +232,7 @@ const CH = [
 ].map(([l, sch, held, pipe, rev, say]) => ({ l, sch, held, pipe, rev, say }));
 const money = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}K` : `$${v}`);
 const chCols = (r) => Array.from({ length: 14 }, (_, i) => r === 0 ? C.purple : r < 3 ? "#8a73d6" : "#b9abeb");
-function Channels() {
+export function Channels() {
   const [hov, setHov] = useState(null), max = Math.max(...CH.map((c) => c.sch)), sched = CH.reduce((a, c) => a + c.sch, 0), h = hov != null ? CH[hov] : null;
   return (
     <section className="dh-s tm-onb">
@@ -574,7 +574,7 @@ const hiOf = (cols) => { const m = Math.max(...cols.map((c) => c.parts.reduce((a
 // signed, their side, ours, and what's happened. SAMPLE deals (deals.js), detail written to match each one's fields
 const dDay = (t) => { const n = +String(t).replace(/\D+/g, ""); return /Nov/.test(t) ? 31 + n : n; };
 const dAsk = (t, f) => ({ "data-ask": t, "data-ask-f": f });
-function Sec({ title, i, children }) { return <motion.section className="dh-s dp-sec" {...IN2(i)}><h2 className="dh-sec">{title}</h2>{children}</motion.section>; }
+export function Sec({ title, i, children }) { return <motion.section className="dh-s dp-sec" {...IN2(i)}><h2 className="dh-sec">{title}</h2>{children}</motion.section>; }
 function Row({ face, t, sub, right, hot, f }) { return <li {...(f ? dAsk(t, f) : {})}><div className="tm-hr is-static">{face}<span className="tm-rw"><b>{t}</b>{sub && <span>{sub}</span>}</span>{right && <em className={hot ? "is-hot" : ""}>{right}</em>}</div></li>; }
 const CONTACT = { "Dana Ruiz": ["dana@harborpine.com", "(619) 555-0142"], "Luis Ortega": ["luis@harborpine.com", "(619) 555-0108"], "Marcus Lee": ["marcus@summitridge.com", "(303) 555-0177"],
   "Ann Choi": ["ann@summitridge.com", "(303) 555-0121"], "Tom Okafor": ["tom@bayviewpartners.com", "(206) 555-0164"], "Jess Park": ["jess@redwoodcollective.com", "(503) 555-0139"],
@@ -633,6 +633,16 @@ function AddThem({ d, domain, onAdd }) {
       </motion.div>}</AnimatePresence>
     </li>);
 }
+// a deal's steps in order: the ones ticked are done, the first open one is Now, the next Next, the rest Then
+export const stepsOf = (room, doneSet) => { let o = 0; return room.path.map((p, i) => doneSet.has(i) ? { ...p, st: "done" } : { ...p, st: o++ === 0 ? "now" : o === 2 ? "next" : "later" }); };
+// the steps as rows, each with the routines' checkbox (.rx-chk): tick one done and the next comes up as Now; untick it the same way
+export function DealSteps({ path, d, mine, me, by, onTick }) {
+  const ini = (n) => <span className="tm-ini" style={{ width: 28, height: 28 }}>{n.replace(/^Their /, "")[0].toUpperCase()}</span>;
+  return <ul className="tm-rows dp-steps">{path.map((p, i) => <li key={i} className={p.st === "done" ? "is-done" : ""} {...dAsk(p.t, `${p.t}: ${by(p)}, ${p.st}${p.note ? `. ${p.note}` : ""}.`)}><div className="tm-hr is-static">
+          <button type="button" className="rx-chk dp-tick" aria-pressed={p.st === "done"} aria-label={`Done: ${p.t}`} onClick={() => onTick(i)}>{p.st === "done" && <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 6.2 5 8.5l4.5-5" /></svg>}</button>
+          {p.who ? <Face k={p.who} size={28} /> : ini(d.n)}<span className="tm-rw"><b>{p === mine && me ? `You: ${(p.t.charAt(0).toLowerCase() + p.t.slice(1)).replace(/^(send|find|get)s\b/, "$1")}` : p.t}</b><span>{by(p)}{p.note ? ` · ${p.note}` : ""}</span></span>
+          <em className={p.st === "now" ? "is-now" : ""}>{p.st === "done" ? "Done" : p.st === "now" ? "Now" : p.st === "next" ? "Next" : "Then"}</em></div></li>)}</ul>;
+}
 function DealPage({ room }) {
   const d = room.deal, sc = room.score, left = dDay(d.close) - TODAY, inStage = room.at && room.at[d.stage] ? TODAY - dDay(room.at[d.stage]) : null;
   const me = getWho() === "sam", owner = me ? "You" : "Sam";
@@ -642,7 +652,7 @@ function DealPage({ room }) {
   const [doneSet, setDoneSet] = useState(() => new Set()), [logged, setLogged] = useState([]), [added, setAdded] = useState([]);
   const buyers = [...(room.buyers || []), ...added.map((a) => a.row)], domain = ((room.buyers || []).map(([n]) => CONTACT[n] && CONTACT[n][0]).find(Boolean) || "").split("@")[1] || `${d.n.toLowerCase().replace(/[^a-z]+/g, "")}.com`;
   const log = (t, who = "sam", key) => setLogged((l) => [...l, ["Today", t, who, key]]);
-  let open_ = 0; const path = room.path.map((p, i) => doneSet.has(i) ? { ...p, st: "done" } : { ...p, st: open_++ === 0 ? "now" : open_ === 2 ? "next" : "later" });
+  const path = stepsOf(room, doneSet);
   const tick = (i) => { const on = !doneSet.has(i); setDoneSet((ds) => { const n = new Set(ds); on ? n.add(i) : n.delete(i); return n; });
     if (on) log(`Step done: ${room.path[i].t}`, room.path[i].who, `step-${i}`); else setLogged((l) => l.filter((x) => x[3] !== `step-${i}`)); };
   const live = path.filter((p) => p.st === "now" || p.st === "next"), mine = live.find((p) => p.who === "sam"), before = mine && path[path.indexOf(mine) - 1], waits = mine && mine.st === "next" && before && before.st === "now";
@@ -652,7 +662,6 @@ function DealPage({ room }) {
   const after = waits ? before.after || `once ${by(before)} ${before.done || "signs off"}` : "";
   const to = d.champ[0].startsWith("(") ? `${d.n}’s office` : d.champ[0];
   const ask = dAsk;
-  const ini = (n) => <span className="tm-ini" style={{ width: 28, height: 28 }}>{n.replace(/^Their /, "")[0].toUpperCase()}</span>;
   return (
     <div className="vp vp-deal">
       {/* North's call, right under the name (as on a team page), and the one move under it */}
@@ -678,10 +687,7 @@ function DealPage({ room }) {
       {/* what North sees beside what happens next; their side beside ours; then the history */}
       <div className="dp-2">
         {room.ins && <Sec title="What North sees" i={4} k="ins"><ul className="dp-ins">{room.ins.map(([k, t]) => <li key={t} {...ask(t, `${d.n}: ${t}.`)}><i className={`grain is-${k}`} /><span>{t}</span></li>)}</ul></Sec>}
-        <Sec title={`Next steps · ${path.filter((p) => p.st !== "done").length}`} i={5} k="steps"><ul className="tm-rows dp-steps">{path.map((p, i) => <li key={i} className={p.st === "done" ? "is-done" : ""} {...dAsk(p.t, `${p.t}: ${by(p)}, ${p.st}${p.note ? `. ${p.note}` : ""}.`)}><div className="tm-hr is-static">
-          <button type="button" className="rx-chk dp-tick" aria-pressed={p.st === "done"} aria-label={`Done: ${p.t}`} onClick={() => tick(i)}>{p.st === "done" && <svg width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 6.2 5 8.5l4.5-5" /></svg>}</button>
-          {p.who ? <Face k={p.who} size={28} /> : ini(d.n)}<span className="tm-rw"><b>{p === mine && me ? `You: ${(p.t.charAt(0).toLowerCase() + p.t.slice(1)).replace(/^(send|find|get)s\b/, "$1")}` : p.t}</b><span>{by(p)}{p.note ? ` · ${p.note}` : ""}</span></span>
-          <em className={p.st === "now" ? "is-now" : ""}>{p.st === "done" ? "Done" : p.st === "now" ? "Now" : p.st === "next" ? "Next" : "Then"}</em></div></li>)}</ul></Sec>
+        <Sec title={`Next steps · ${path.filter((p) => p.st !== "done").length}`} i={5} k="steps"><DealSteps path={path} d={d} mine={mine} me={me} by={by} onTick={tick} /></Sec>
       </div>
       <div className="dp-2">
         {room.buyers && <Sec title={`Their side · ${buyers.length}`} i={6} k="them"><ul className="tm-rows">{buyers.map(([n, role, last], j) => { const a = added.find((x) => x.row[0] === n); return <Contact key={`${n}-${j}`} n={n} role={role} last={last} note={room.note} champ={j === 0} me={me} onLog={log} ag={room.by || "riley"} d={d} cc={a && (a.c[0] || a.c[1]) ? [a.c[0], a.c[1] || ""] : undefined} />; })}

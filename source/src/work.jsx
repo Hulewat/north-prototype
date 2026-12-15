@@ -224,9 +224,35 @@ export function workModel({ me, T, gs, tab, q, ups = [] }) {
   return { now, nowList, done, tabs, needle, everything, shared };
 }
 
+// what's in progress and what's done for a tab and a search, and the moves on it. A need opens the thing itself (see); OK'd
+// (north:file-ok) it leaves In Progress for the top of what's done; Not now (north:file-later) moves it down and says when it's back
+export function useInProgress({ me, tab = "Suggested", q = "", ups = [] }) {
+  const [T, setT] = useState(() => talk.get()); useEffect(() => talk.sub(setT), []);
+  const gs = useGoals();
+  useTick(true); // jobs start and finish while you look
+  const { now: nowAll0, nowList, done: done0, tabs, needle, everything } = workModel({ me, T, gs, tab, q, ups });
+  // what needs you opens to one panel (the thing itself, why, OK or Not now); OK'd, it leaves In Progress and lands at the top of
+  // what's done; snoozed, it moves down and says when it's back
+  const [okd, setOkd] = useState([]), [snz, setSnz] = useState([]);
+  const nowAll = nowAll0.filter((c) => !okd.some((x) => x.k === c.k)).sort((a, b) => rankNow(b, snz) - rankNow(a, snz)), now = nowAll;
+  const done = [...okd.filter(() => tab === "Suggested" && !needle).map((c) => ({ ...c.f, when: "Just now" })), ...done0];
+  // desktop opens the thing itself: the file in its own viewer (full size, comments, full screen), the ask over it at the spot,
+  // OK and Not now at its foot. The phone, with no room, has its need page instead
+  const see = (c, el) => { const mv = MOVES[c.k]; showFile(c.f.k, el && (el.querySelector(".wk-rp, .wk-thumb") || el), { page: true, ask: { l: mv.l, head: c.line || mv.ask, quote: mv.quote, why: mv.why } }); }; // it takes over the page, not a pop-up
+  const okIt = (c) => { const mv = MOVES[c.k]; setOkd((o) => [c, ...o]); dispatchEvent(new CustomEvent("north:toast", { detail: mv.said })); };
+  useEffect(() => { const h = (ev) => { const c = nowAll0.find((x) => x.k === ev.detail.k); if (c && MOVES[c.k]) okIt(c); };
+    const l = (ev) => { const k = ev.detail.k; if (!MOVES[k] || snz.includes(k)) return; setSnz((z) => [...z, k]); dispatchEvent(new CustomEvent("north:toast", { detail: snoozeLine(k) })); };
+    addEventListener("north:file-ok", h); addEventListener("north:file-later", l); return () => { removeEventListener("north:file-ok", h); removeEventListener("north:file-later", l); }; });
+  return { now, done, tabs, needle, see, snz };
+}
+// In Progress as rows: the top three (what needs you first), the rest on ask in a row under them; a search shows every match
+export function WorkRows({ now, me, needle, see, snz = [], openP, setOpenP, allP, setAllP }) {
+  const shownP = needle || allP ? now : now.slice(0, TOP);
+  return <><ul className="wk-list"><AnimatePresence>{shownP.map((c, i) => <ProgRow key={c.k} c={c} i={i} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onSee={see} snoozed={snz.includes(c.k) ? snoozeLine(c.k) : null} />)}</AnimatePresence></ul>
+    {!needle && now.length > TOP && <MoreStack i={shownP.length} items={deckOf(now.slice(TOP))} n={now.length - TOP} open={allP} onClick={() => setAllP((v) => !v)} />}</>;
+}
 export function WorkPage({ M, scrollRef }) {
   const who = useWho(), me = who === "sam" ? "sam" : "seth";
-  const [T, setT] = useState(() => talk.get()); React.useEffect(() => talk.sub(setT), []);
   const [tab, setTab] = useState("Suggested"), [q, setQ] = useState(() => { const v = window.__northWorkQ || ""; window.__northWorkQ = null; return v; }); // a lead's work, from Agents
   // files you upload land at the top of Done as yours, the way anything you make does
   const [ups, setUps] = useState([]), pickRef = useRef(null);
@@ -249,25 +275,12 @@ export function WorkPage({ M, scrollRef }) {
       const edge = tb.getBoundingClientRect().bottom, r = f.getBoundingClientRect(), q = clamp((edge - r.top) / r.height);
       setInNav((v) => (v ? q > 0.35 : q > 0.55)); };
     on(); sc.addEventListener("scroll", on, { passive: true }); return () => sc.removeEventListener("scroll", on); }, []);
-  const gs = useGoals(), [openP, setOpenP] = useState(null), [allP, setAllP] = useState(false);
+  const [openP, setOpenP] = useState(null), [allP, setAllP] = useState(false);
   // Esc puts an open piece of work away (unless something on top of it, a menu or the chat, is taking Esc)
   useEffect(() => { if (!openP) return; const k = (e) => { if (e.key !== "Escape" || e.defaultPrevented) return; const t = document.activeElement;
       if (document.documentElement.classList.contains("chat-open") || (t && /^(INPUT|TEXTAREA)$/.test(t.tagName))) return; setOpenP(null); };
     addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [openP]);
-  useTick(true); // jobs start and finish while you look
-  const { now: nowAll0, nowList, done: done0, tabs, needle, everything } = workModel({ me, T, gs, tab, q, ups });
-  // what needs you opens to one panel (the thing itself, why, OK or Not now); OK'd, it leaves In Progress and lands at the top of
-  // what's done; snoozed, it moves down and says when it's back
-  const [okd, setOkd] = useState([]), [snz, setSnz] = useState([]);
-  const nowAll = nowAll0.filter((c) => !okd.some((x) => x.k === c.k)).sort((a, b) => rankNow(b, snz) - rankNow(a, snz)), now = nowAll;
-  const done = [...okd.filter(() => tab === "Suggested" && !needle).map((c) => ({ ...c.f, when: "Just now" })), ...done0];
-  // desktop opens the thing itself: the file in its own viewer (full size, comments, full screen), the ask over it at the spot,
-  // OK and Not now at its foot. The phone, with no room, has its need page instead
-  const see = (c, el) => { const mv = MOVES[c.k]; showFile(c.f.k, el && (el.querySelector(".wk-rp, .wk-thumb") || el), { page: true, ask: { l: mv.l, head: c.line || mv.ask, quote: mv.quote, why: mv.why } }); }; // it takes over the page, not a pop-up
-  const okIt = (c) => { const mv = MOVES[c.k]; setOkd((o) => [c, ...o]); dispatchEvent(new CustomEvent("north:toast", { detail: mv.said })); };
-  useEffect(() => { const h = (ev) => { const c = nowAll0.find((x) => x.k === ev.detail.k); if (c && MOVES[c.k]) okIt(c); };
-    const l = (ev) => { const k = ev.detail.k; if (!MOVES[k] || snz.includes(k)) return; setSnz((z) => [...z, k]); dispatchEvent(new CustomEvent("north:toast", { detail: snoozeLine(k) })); };
-    addEventListener("north:file-ok", h); addEventListener("north:file-later", l); return () => { removeEventListener("north:file-ok", h); removeEventListener("north:file-later", l); }; });
+  const { now, done, tabs, needle, see, snz } = useInProgress({ me, tab, q, ups });
   const metaOf = (f) => `${nameOf(f.by, me)} · ${f.kind} · ${f.when || "Today"}`;
   
 
@@ -306,10 +319,7 @@ export function WorkPage({ M, scrollRef }) {
           <div className="wk-sh"><h2 className="dh-sec">In Progress</h2>{toggle}</div>
           {/* the top three (what needs you comes first); the rest on ask, under the list as everywhere else. A search shows every match */}
           <Swap k={view}>{view === "list"
-            ? <><ul className="wk-list"><AnimatePresence>{shownP.map((c, i) => <ProgRow key={c.k} c={c} i={i} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onSee={see} snoozed={snz.includes(c.k) ? snoozeLine(c.k) : null} />)}</AnimatePresence></ul>
-              {/* what's past the top: in the list a row under the rows (the next few stacked in its picture column); in the tiles, once the
-                stack is open, the same row folds them back. Inside the view's swap, so it arrives last in the cascade, never pushed down */}
-              {!needle && now.length > top && (view === "list" || allP) && <MoreStack grid={view === "grid"} i={shownP.length} items={deckOf(now.slice(top))} n={now.length - top} open={allP} onClick={() => setAllP((v) => !v)} />}</>
+            ? <WorkRows now={now} me={me} needle={needle} see={see} snz={snz} openP={openP} setOpenP={setOpenP} allP={allP} setAllP={setAllP} />
             : <><div className="wk-grid"><AnimatePresence mode="popLayout">{shownP.map((c, i) => { const t = <ProgTile key={c.k} i={i} c={c} me={me} open={openP === c.k} onOpen={() => setOpenP((o) => (o === c.k ? null : c.k))} onSee={see} snoozed={snz.includes(c.k) ? snoozeLine(c.k) : null} />;
                 // the last of the four is the top card of a stack: the rest sit behind it, their edges showing over it. The card is
                 // still its own piece (click it, it opens); the edges behind open the rest into the grid after it, and it stays put

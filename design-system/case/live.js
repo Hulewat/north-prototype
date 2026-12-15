@@ -23,12 +23,8 @@ window.NORTH_LIVE = (() => {
       { t: "On the phone", hash: "your-day", phone: true, sel: ".nmc-dcard" }],
     Calendar: [{ t: "On the desk", hash: "your-day", sel: ".mg-grid" }, { t: "On the phone", hash: "your-day", phone: true, sel: ".mday-calsec" }],
     // Work's in-progress strip repeats the list's first row, so it isn't its own kind
-    WorkList: [{ t: "Work", hash: "work", sel: ".wk-list" }, { t: "Home: needs you", hash: "", steps: SAM, sel: ".fd-nc" }, { t: "Home: in progress", hash: "", steps: SAM, sel: ".fd-mv", scroll: true }],
     MonthSoFar: [{ hash: "", steps: SAM, sel: ".fd-score", scroll: true }],
-    Checkbox: [{ hash: "dept-sales", steps: DEAL, sel: ".dp-steps", scroll: true }],
     TheirSide: [{ hash: "dept-sales", steps: DEAL, sel: "ul.tm-rows:has(.dp-ct)", scroll: true }],
-    ListRow: [{ hash: "your-day", sel: ".nd-row" }],
-    TickRows: [{ hash: "dept-sales", sel: ".cc-trows", scroll: true }],
   };
   // the steps, run against the product's own document: wait for a thing, then act on it the way a person would
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
