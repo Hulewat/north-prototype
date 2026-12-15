@@ -314,6 +314,9 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - A part's script finishes what it starts: a press that opens a menu goes on to pick from it, so the part never rests on a menu
   hanging off the box's foot (Seth, Dec 14: "whats this ... white box in the lower corner", the Google chat part). Closed again,
   it rests exactly as it did before you opened it.
+- A part that lives inside something bigger (a chat part in the chat) is the thing on show: it stays lit and everything around it
+  steps back to .3, coming up where you point (Seth, Dec 14: "hard to tell the component ... so much around it"). A part taller
+  than its view opens at its top, not its foot. No onboarding tips over a part.
 - The notes sit on the right for every part, the same everywhere; a wide part is set smaller beside them, not given the notes
   underneath.
 - A closed card shows its part whole: nothing cut off at an edge, nothing drawn behind the card's name.
