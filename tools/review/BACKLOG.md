@@ -8,6 +8,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 ## To fix
 - Routine cards: "Turn off" is a grey text move (`rt-b is-q`), which reads as disabled (lint's grey-move rule). The edit's
   Cancel became an outlined move on Dec 14; Turn off didn't. routines.jsx, every on-state.
+- Now and then a page error, "Failed to execute 'removeChild' on 'Node'", during case-turns (seen at 1440 and 2560, Dec 15;
+  it was there before the one transition too). case-turns now prints where it comes from: find the cause.
 - The closed Answer part (Chat) plays its answer again as it comes to rest, and now and then it's framed again when the answer
   finishes (5 to 125px, a second after it shows). Frame it on the finished answer from the start. Found Dec 15 by case-motion.
 - Phone parity: the phone's routine card (mchat.jsx RoutineCard) has Approve and Not now but no edit. Desktop now edits what it

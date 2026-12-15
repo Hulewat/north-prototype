@@ -370,7 +370,8 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   nothing can be left out"). A page is its stage (header, Back, what's on it), side panel and play bar, and every open and close
   moves all of them together, through `turn()` on the system page: a page fades out and the next fades in; a card grows over
   all of it; a part opening or closing takes its Back and side panel with it. A region that appears, disappears or changes on
-  its own is a finding. `tools/review/case-turns.js`.
+  its own is a finding, and so is one that moves once it's seen: more than 1.5px once it's in, or a jump of more than 6px as
+  it fades in (a section under an open part dropped 32px as Back left). `tools/review/case-turns.js`.
 - Responsive, never one window size (Seth, Dec 15: "it needs to be responsive"). Every page works from a small laptop (1024) to a
   big monitor (2560): the page stops growing at 1440 with its side panel beside it, and the rest of a big screen is paper, never
   a part sitting small in a box a screen wide or notes at the far edge; under about 1180 an open part's notes go under it, never
