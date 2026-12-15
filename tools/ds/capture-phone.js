@@ -44,12 +44,9 @@ const ONLY = process.argv[2] ? new RegExp(process.argv[2]) : null;
   await go('your-day'); const G = await grain();
   await ph('Cards', 'NeedsYou', 'Your Day', '.nmc-dcard', 0, [['On the phone']]);
   await ph('Cards', 'Calendar', 'Your Day', '.mday-calsec', 0, [['On the phone']]);
-  await ph('Surfaces', 'TopBar', 'Every page', 'header.nmc-top', 0, [['On the phone']]);
   await ph('Chat', 'ChatBar', 'Every page', '.mhm-orb', 0, [['On the phone: North, at the foot']]);
   await tap('header.nmc-top .mwk-bar button', 0);
-  await ph('Surfaces', 'Menu', 'Every page', '.mm', 0, [['On the phone, open']]);
   await go('your-day'); await tap('header.nmc-top .mwk-bar button', 1);
-  await ph('Surfaces', 'Sheet', 'Your Day', '.msheet', 0, [['On the phone: a new meeting']]);
   await go('dashboard');
   // Work's rows on the phone are desktop's rows: not added
   await go('');

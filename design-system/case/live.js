@@ -30,11 +30,6 @@ window.NORTH_LIVE = (() => {
     TheirSide: [{ hash: "dept-sales", steps: DEAL, sel: "ul.tm-rows:has(.dp-ct)", scroll: true }],
     ListRow: [{ hash: "your-day", sel: ".nd-row" }],
     TickRows: [{ hash: "dept-sales", sel: ".cc-trows", scroll: true }],
-    Card: [{ hash: "dashboard", sel: ".card.arr" }],
-    Sidebar: [{ hash: "dashboard", sel: ".nav-list" }],
-    Menu: [{ hash: "your-day", phone: true, steps: [["click", "header.nmc-top .mwk-bar button", 0], ["wait", 1200]], sel: ".mm" }],
-    Sheet: [{ hash: "your-day", phone: true, steps: [["click", "header.nmc-top .mwk-bar button", 1], ["wait", 1200]], sel: ".msheet" }],
-    TopBar: [{ hash: "your-day", phone: true, sel: "header.nmc-top" }],
   };
   // the steps, run against the product's own document: wait for a thing, then act on it the way a person would
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

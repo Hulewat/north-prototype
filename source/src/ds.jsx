@@ -10,7 +10,8 @@ import { MCTX } from "./mmotion.js";
 import { GeoCtx, geo, MonthlyBars, Bars, MonthlyLine, PaceLine, Segments, ByKind } from "./open-charts.jsx";
 import { ChatVisual, TickRows, TopicsRail } from "./chat.jsx";
 import { ScoreRing, Heatmap, Mini } from "./health.jsx";
-import { MetricTile, METRICS, PREVIEW, Seg, LEAD_OPEN_H, KeyMetrics } from "./App.jsx";
+import { MetricTile, METRICS, PREVIEW, Seg, LEAD_OPEN_H, KeyMetrics, ArrChart, Sidebar } from "./App.jsx";
+import { MobileApp } from "./mobile.jsx";
 import { MKeys, MGoals, Detail, openFrom } from "./mhome.jsx";
 import { GOAL_IDS, goalOpenH } from "./goals.jsx";
 import { DeckCover } from "./teams.jsx";
@@ -112,6 +113,20 @@ const FileTilesDemo = () => <Acts><FileStage><div className="fl-grid dh-files">{
 function RoutineOffer() { useState(() => ROUTINES.mondaysync || proposeMondaySync()); /* North offers it, as the Monday sync does (routines.jsx) */
   return <Acts><FileStage><div className="ch dsx-rt"><RoutineCard id="mondaysync" /></div></FileStage></Acts>; }
 const RoutineLead = () => <Acts><div className="agt dsx-agt"><RoutineTiles k="orin" name="Orin" /></div></Acts>;
+// a card: the dashboard's ARR movement, a paper surface in its well (App.jsx ArrChart), as wide as the row and two tiles tall; its
+// bars and line switch, every month answers to the pointer
+function CardDemo() { const t = useSeconds(2.5), p = Math.min(1, t / 1.6);
+  return <Acts><div className="dsx-wide dsx-card"><ArrChart M={M0} p={p} big={["$35.75M", "ending ARR · 89% of the $40.03M plan"]} plotH={206} /></div></Acts>; }
+// the sidebar, whole (App.jsx Sidebar): pick a page and it's where you are
+function SidebarDemo() { const [page, setPage] = useState("home");
+  return <Acts><div className="dsx-side"><Sidebar M={M0} intro={{ frame: { current: { opacity: 1, y: 0 } }, chartDraw: { current: { p: 1 } } }} page={page} onNav={setPage} /></div></Acts>; }
+// the phone's own surfaces live in the phone app (mobile.jsx MobileApp), on the page they belong to; a part that opens from a button
+// (the menu, a sheet) is opened the way you would, by its button, once the phone is up
+function PhoneApp({ start, open }) {
+  const ref = useRef(null);
+  useEffect(() => { if (!open) return; const t = setTimeout(() => { const b = ref.current && ref.current.querySelectorAll(open[0])[open[1] || 0]; b && b.click(); }, 700); return () => clearTimeout(t); }, []);
+  return <div className="dsx-phone-fit" ref={ref}><div className="mx-phone dsx-phone"><MobileApp framed start={start} /></div></div>;
+}
 // a part with a phone twin: Desktop | Phone, the product's own switch (App.jsx Seg, as the open tile's lenses use it)
 function Views({ id, desk, phone }) {
   const [v, setV] = useState("desk");
@@ -179,6 +194,11 @@ export const TYPES = {
   MetricTile: [["Metric tile", () => <Views id="mt-view" desk={<MetricTileDesk />} phone={<MetricTilePhone />} />]],
   GoalTiles: [["Goal tiles", () => <Views id="gt-view" desk={<GoalTilesDesk />} phone={<PhoneScreen render={(open) => <MGoals onOpen={open} />} />} />]],
   Deck: [["Deck", () => <DeckDemo />]],
+  Card: [["Card", () => <CardDemo />]],
+  Sidebar: [["Sidebar", () => <SidebarDemo />]],
+  TopBar: [["The top of a phone page", () => <PhoneApp start="day" />]],
+  Menu: [["The phone's menu", () => <PhoneApp start="day" open={["header.nmc-top .mwk-bar button", 0]} />]],
+  Sheet: [["A phone's sheet", () => <PhoneApp start="day" open={["header.nmc-top .mwk-bar button", 1]} />]],
   FileTiles: [["File tiles", () => <FileTilesDemo />]],
   RoutineCard: [["Offered in the chat", () => <RoutineOffer />], ["On its lead's Agents page", () => <RoutineLead />]],
   Field: [["A field", () => <F label="Add something to look at" />]],
@@ -202,7 +222,7 @@ function Preview({ type }) {
   ))}{more > 0 && <button type="button" className="dsx-more" onClick={() => setOpen((o) => !o)}>{open ? "Show less" : `Show ${more} more`}</button>}</div></MotionCtx.Provider>;
 }
 
-const CSS = `.dsx-main.main{display:block;border:0;border-radius:0;overflow:visible;background:none;width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-main){width:auto}.dsx-deck{width:calc((100% - 40px) * 1.15 / 2.15)}.dsx-rt{width:600px}.dsx-agt{width:341px}.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
+const CSS = `.dsx-card{height:394px;display:flex;flex-direction:column}.dsx-card>.card{flex:1}.dsx-side{position:relative;width:240px;height:720px;display:flex}.dsx-side>*{flex:1}.dsx-main.main{display:block;border:0;border-radius:0;overflow:visible;background:none;width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-main){width:auto}.dsx-deck{width:calc((100% - 40px) * 1.15 / 2.15)}.dsx-rt{width:600px}.dsx-agt{width:341px}.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
 function boot() { if (ready) return; ready = true; document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 // single components, as the product draws them, for the system page to show and drive on their own (no page around them)

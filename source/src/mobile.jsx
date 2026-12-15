@@ -25,8 +25,8 @@ import { MDIALS, MDIAL_OPTS, applyDials, T } from "./mtune.js";
 const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
 
 const KB = { h: 0 }; // the keyboard's height, once it has told us
-export function MobileApp({ framed }) {
-  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState(() => (location.hash === "#work" ? "work" : location.hash === "#your-day" ? "day" : location.hash === "#dashboard" ? "home" : "chat")); // chat first: on a phone you come to see what needs you and to ask; Home is first in the menu
+export function MobileApp({ framed, start }) { // start: the page it opens on, where there is no address to say (the design system)
+  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState(() => start || (location.hash === "#work" ? "work" : location.hash === "#your-day" ? "day" : location.hash === "#dashboard" ? "home" : "chat")); // chat first: on a phone you come to see what needs you and to ask; Home is first in the menu
   const p = useMotionValue(0), root = useRef(null), g = useRef(null);
   // the motion dials, as on desktop: D shows them (hidden on load and in shared links), and they tune the phone's own moves
   const V = useDialKit("North Mobile", MDIALS, MDIAL_OPTS), [replay, setReplay] = useState(0);

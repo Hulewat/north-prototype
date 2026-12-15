@@ -2184,7 +2184,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     Chat: "One bar, answers with their charts, drafts that come from you, and the conversations they live in.", "Chat screens": "The chat, whole: home, conversations, threads, and handing off to Google Chat.", "Page sections": "What pages are built from: what needs you, your day, the month so far, a deal from their side." };
   // sizes, set so each section's parts fill its grid and its patterns (its name's square included) are about a quarter of it
   const SPAN = { AnswerActions: [4, 1], Button: [2, 1], Tooltip: [1, 1], SectionHeading: [2, 1], NorthRead: [4, 1],
-    Toast: [1, 1], Card: [1, 1], Sidebar: [1, 2], Menu: [1, 2], Sheet: [1, 2], TopBar: [1, 1],
+    Toast: [1, 1], Card: [2, 1], Sidebar: [1, 2], Menu: [1, 2], Sheet: [1, 2], TopBar: [1, 1],
     Field: [2, 1], EmailField: [2, 1], PhoneField: [2, 1], AmountField: [2, 1], SelectField: [2, 1], Checkbox: [2, 1], ListRow: [4, 1], TickRows: [4, 1], WorkList: [4, 1], FileTiles: [4, 1], Deck: [2, 1], Heatmap: [2, 2],
     Answer: [2, 2], ChatBar: [4, 1], ConversationList: [2, 1], GoogleChat: [2, 1], Calendar: [2, 2] };
   const kitOf = (k) => KIT.comps.find((x) => "c-" + x.id === k.id || (DATA.parts.find((pp) => pp.id === k.id) || {}).kit === x.id);
@@ -2234,7 +2234,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // where a state's content starts: its first word or the first thing that paints, not a backdrop as wide as the frame (a chat's own
   // paper), so a centred message lines up with the column like everything else
   const KBLK = ".ds-blk, .dsx-f"; /* a captured state, or a live figure */
-  const kitLeft = (b) => { const d = b.ownerDocument, bl = b.getBoundingClientRect(); let L = Infinity; const tw = d.createTreeWalker(b, NodeFilter.SHOW_TEXT), rg = d.createRange();
+  const kitLeft = (b) => { const d = b.ownerDocument, bl = b.getBoundingClientRect(); { const ph = b.querySelector(".mx-phone"); if (ph && !b.querySelector(".dsx-views")) return ph.getBoundingClientRect().left; } /* a phone lines up by its frame (drawn by its ::after), not the text on its screen */ let L = Infinity; const tw = d.createTreeWalker(b, NodeFilter.SHOW_TEXT), rg = d.createRange();
     for (let n; (n = tw.nextNode()); ) { if (!n.textContent.trim() || !n.parentElement || n.parentElement.closest(".ds-cap, figcaption")) continue; rg.selectNodeContents(n); const r = rg.getBoundingClientRect(); if (r.width > 0 && r.height > 0) L = Math.min(L, r.left); }
     b.querySelectorAll("*").forEach((e) => { if (e.closest(".ds-cap, figcaption")) return; const r = e.getBoundingClientRect(); if (/^svg$/i.test(e.tagName) && r.width >= 1 && !e.parentElement.closest("svg")) { if (getComputedStyle(e).display !== "none") L = Math.min(L, svgInk(e)); return; } if (e.closest("svg")) return; if (r.width < 1 || r.height < 1 || r.width > bl.width * 0.9 || r.left >= L) return; const cs = getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.02) return;
       if (/^svg$/i.test(e.tagName)) { L = Math.min(L, svgInk(e)); return; } /* a chart's own box runs left of its labels: its ink is what lines up */
@@ -2261,7 +2261,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       if (c === sxOpenEl && c._bw) colW(c, c._bw);
       /* a live figure draws after load (the heatmap fills in over a second): whatever sits under it follows its real height */
       if (!fr._ro && d.defaultView.ResizeObserver) { fr._ro = new d.defaultView.ResizeObserver(() => { if (c === sxOpenEl && !c._closing) sxRefit(c); }); fr._ro.observe(d.body); }
-      setTimeout(() => kitMeasure(c), 350); setTimeout(() => kitMeasure(c), 1200); };
+      setTimeout(() => kitMeasure(c), 350); setTimeout(() => kitMeasure(c), 1200); setTimeout(() => !c.classList.contains("is-open") && kitMeasure(c), 2600); }; /* once more after a chart has drawn in: a half-drawn chart framed the card too close */
     fr.src = `kit/components/${c.dataset.kit}/preview.html`; };
   let sxIO = null, sxOpenEl = null;
   const sxScroll = (c, dy) => { if (c._live) return liveScroll(c, dy); const fr = c.querySelector("iframe"), d = fr.contentDocument, tf = c._tf; if (!d || !d.body || !tf || !(c._xo || (c === sxOpenEl && !c._closing))) return false; /* a single live figure scrolls too (Dec 14: the heatmap's last rows were out of reach at 1288x760) */
@@ -2564,7 +2564,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   };
   /* a part drawn live by its own component (ds.jsx) shows that on its card, not a drawing of it (Seth, Dec 14: "it doesn't even
      animate like the actual heatmap"); each drawing retires as its part goes live */
-  for (const k of ["Heatmap", "Deck", "FileTiles", "GoalTiles", "RoutineCard"]) delete GLYPH[k];
+  for (const k of ["Heatmap", "Deck", "FileTiles", "GoalTiles", "RoutineCard", "Card", "Sidebar", "TopBar", "Menu", "Sheet"]) delete GLYPH[k];
   let patRAF = 0, patPtr = null, patRings = [];
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function patStart(name) { cancelAnimationFrame(patRAF); const kind = PAT[name] || "press", t0 = performance.now(); patRings = [];

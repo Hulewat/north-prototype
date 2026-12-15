@@ -39,9 +39,6 @@ DOC={
  'MessageCard':('Chat','A message North drafted','Tell someone something through North: the message, written as you, going to the conversation you already have with them.'),
  'AnswerWithTake':('Chat','An answer an agent has a take on','When an agent has something to add, its line sits under the answer: one underlined line, the whole line the tap.'),
  'GoogleChat':('Chat','Continue in Google Chat','Pick who to bring in, or a space; North carries the topic over.'),
- 'TopBar':('Surfaces','The top of a phone page','The menu (or Back, on a page you went into) in the top-left circle, the page\'s tools top right, on one line. Only the phone has it; desktop has the sidebar.'),
- 'Menu':('Surfaces','The phone\'s sidebar','The places first, large, then the teams, what\'s pinned and earlier chats. The page behind steps back (smaller, softly blurred, corners rounding); rows rise in one after another.'),
- 'Sheet':('Surfaces','A phone\'s sheet','Over the page, which steps back the way it does for the menu: × in the top-left circle, a centred title, items as tiles, swipe down to close. Only the phone has sheets; desktop opens the thing itself.'),
  'PeopleThread':('Chat','People in the chat','A conversation with teammates in the same chat: names, faces, and North when it is asked in.'),
 }
 # what each phone version keeps and what it leaves for the page it opens (DESIGN-RULES.md, What a screen shows)

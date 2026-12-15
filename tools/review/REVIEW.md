@@ -290,3 +290,11 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - The system page (Dec 14): open every component at 1288 and 1512 wide (node tools/review/audit-system.js): is the content under the
   title on its left edge, at real size, live (hover it: does anything answer)? Is there a frozen copy of a state? Are there titles
   when there's one kind? Then every move: is anything cut off, are hairlines as light as the product's, any stray line or edge?
+
+### The phone in its frame keeps a phone's room (Seth, Dec 14)
+- The top bar's buttons sit 21 from the top of the screen, about as far as they sit from the side; at 13 they crowded the
+  corner. Every page under the bar starts 8 lower with it, so a title keeps its distance.
+- What sits at a sheet's foot (Add to calendar, a sheet's moves) keeps 34 clear of the bottom, the home indicator's room; at 16
+  it sat on the edge. The frame has no safe areas of its own, so each of these is set for `.is-framed` in shell.html.
+- The frame is Seth's drawing (a flat black edge in a thin grey rim), drawn over the screen; the screen's corner (46) stays
+  under the black edge all the way round.

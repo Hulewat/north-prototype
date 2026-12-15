@@ -2095,4 +2095,4 @@ function Root() {
 /* the app starts in main.jsx, so the design system can draw this file's parts (the metric tile) on their own */
 
 // North Mobile's Home reads the same key metrics and board as desktop Home (used at render time, after this module has run)
-export { METRICS, DOC_BOARD, LensChart, LensKey, Root, MetricTile, PREVIEW, Seg, LEAD_OPEN_H, KeyMetrics };
+export { METRICS, DOC_BOARD, LensChart, LensKey, Root, MetricTile, PREVIEW, Seg, LEAD_OPEN_H, KeyMetrics, ArrChart, Sidebar };
