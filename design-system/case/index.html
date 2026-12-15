@@ -2609,8 +2609,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (how === "open") { const E = EDGES(), was = E.map(sig); change(); return fadeIn(E.filter((e, i) => sig(e) !== was[i])); }
     if (how === "page") { if (TURN && TURN.phase === "out") { TURN.change = o.change; return; } /* the last page asked for is the one drawn */
       const T = (TURN = { phase: "out", change: o.change }), outs = fadeOut(PAGE());
-      outs[0].onfinish = () => { T.phase = "in"; if (TURN === T) TURN = null; T.change && T.change(); fadeIn(PAGE()); }; return; }
-    if (how === "close") { let n = 2; const next = () => { if (--n) return; change(); fadeIn(EDGES()); }; const outs = fadeOut(EDGES().filter(shown));
+      outs[0].onfinish = () => requestAnimationFrame(() => { T.phase = "in"; if (TURN === T) TURN = null; T.change && T.change(); fadeIn(PAGE()); }); return; } /* a frame of nothing is drawn first: with frames dropped, the page left at half and the next one was simply there */
+    if (how === "close") { let n = 2; const next = () => { if (--n) return; requestAnimationFrame(() => { change(); fadeIn(EDGES()); }); }; const outs = fadeOut(EDGES().filter(shown));
       if (outs.length) outs[0].onfinish = next; else next(); return o.move ? o.move(next) : next(); } }
   /* "grow": the Overview, spread over the whole page the card opens into (pageR), keeps the width it had while the card grows */
   const growOver = () => { const O = OPENING; OPENING = null; if (!O) return; const d = O.C.doc, P = pageR(), F = { x: P.x, y: P.y, w: P.w, h: P.h }; d.hidden = false; d.style.zIndex = 8; spread(d, P); hole(d, O.r0); d.scrollTop = O.C.sy;
