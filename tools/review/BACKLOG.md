@@ -15,6 +15,16 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   "Only" choice, not when it starts.
 - The channel "See all" view says "By channel" twice: its title and its chart's title. teams.jsx channelView.
 
+## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
+- Colours: 535 hex values typed into the .jsx files instead of their tokens (navy #093555 alone 41 times). Move them to the
+  tokens, then a check that no new hex is typed outside them.
+- The routine card is drawn three times: the desktop chat (routines.jsx), the phone chat (mchat.jsx) and the Agents tile
+  (agents-team.jsx). They share the data; the wording and the edit don't (the phone card has no edit). Share the routine's
+  sentence, its fields and its actions; each keeps its own layout.
+- The composer (the box you type in) is written in three files: App.jsx, talk.jsx, agents-concept.jsx.
+- The system page still draws two scenes by hand instead of recording the product: Topics and the Dashboard scene
+  (design-system/case/index.html BUILD.topics, BUILD.dashboard).
+
 ## Needs Seth
 - Your window width. The checks run at 1288 and 1680; if you work at another width, say it and it's added.
 - The Ask bubble opens at the pointer and can cover the next tile's name (the product's placement, in the "Press K on a tile"

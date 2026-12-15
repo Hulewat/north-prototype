@@ -23,6 +23,10 @@ prototype, "North, taken apart", the Components viewer).
   design-system/case/index.html, the words in parts.src.json and the READMEs). A copy that still shows the old idea is a finding.
 - Leftovers: what an old idea left behind (a component nothing renders, CSS for classes nothing uses, a part whose words describe
   the old behaviour). List them; remove one only when certain nothing uses it.
+- Copies: list everything North draws in more than one place (a component with a phone twin, the same function name in two
+  files, a colour typed as a hex instead of its token, a scene on the system page drawn by hand instead of recorded). Keep the
+  list in BACKLOG.md under "Connect" with a count, and report if any count went up. Don't merge components overnight: what's
+  shared and what stays phone-only is a design call, done in the day.
 - REVIEW.md: walk its rules against the pages changed in the last day. This is a reading, a few minutes, not the 10-minute
   screenshot review.
 
