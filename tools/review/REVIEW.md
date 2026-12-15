@@ -304,7 +304,13 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   over the system page with nothing to close it, and never over another version above it. Close the box and the part is at rest
   again: the closed card never keeps an open state.
 - A tile or a card that takes you somewhere else (an Overview tile, a move card in a section) needs a way back to where you were:
-  open it as a card in place, Back returns.
+  it opens as a card that grows from the box, Back is named for where you were ("Overview", "Lists"), and Back or Esc folds the
+  card back into that box with the page scrolled where you left it. One Back, never a walk back through the pages between (a
+  component opened from the Overview goes straight back, not to its section first).
+- The way back never scrolls away: Back stays at the top left over a paper band the page scrolls under, with a line once it has
+  scrolled.
+- Every box opens from anywhere you can click on it, the live part inside it too (the Overview's Ring).
+- An open box stays where it opened: a part that focuses a field near its foot must not pull the section up under the box.
 - The notes sit on the right for every part, the same everywhere; a wide part is set smaller beside them, not given the notes
   underneath.
 - A closed card shows its part whole: nothing cut off at an edge, nothing drawn behind the card's name.

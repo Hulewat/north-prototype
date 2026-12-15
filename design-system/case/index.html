@@ -734,6 +734,9 @@ pre.spec-out .s { color: var(--teal); }
 .sk-h::before { content: ""; position: absolute; inset: calc(-1 * var(--top)) calc(-1 * var(--gx)) -20px; background: var(--paper); z-index: -1; } /* the page scrolls under it */
 .sk-h::after { content: ""; position: absolute; left: calc(-1 * var(--gx)); right: calc(-1 * var(--gx)); bottom: -20px; border-top: .5px solid var(--line); opacity: 0; transition: opacity .2s var(--soft); } .sk-h.is-sc::after { opacity: 1; } /* once it has scrolled: a line, edge to edge */
 .sx-fly { position: absolute; z-index: 6; background: var(--paper); box-shadow: 0 0 0 1px var(--line); pointer-events: none; } /* a token's box, growing into its page */
+.cd-fly { position: absolute; z-index: 7; background: var(--paper); box-shadow: 0 0 0 1px var(--line); pointer-events: none; } /* a box that opens another page, as a card: it grows from its place to fill the page, and Back folds it back into that place */
+.bk-band { position: absolute; left: 0; top: 0; height: 60px; z-index: 5; background: var(--paper); pointer-events: none; } /* the way back stays put: the page scrolls under it */
+.bk-band[hidden] { display: none; } .bk-band::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-top: .5px solid var(--line); opacity: 0; transition: opacity .2s var(--soft); } .bk-band.is-sc::after { opacity: 1; } /* once it has scrolled: a line, edge to edge */
 @media (max-width: 1000px) { .sx { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 240px; } .sx > * { grid-column: span min(var(--c, 2), 2); } }
 .fdoc[hidden] { display: none; }
 .fdoc > .pgh { margin-bottom: 28px; }
@@ -1323,7 +1326,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // the caption starts on the part's own left edge and runs as wide as the part (to 620), so it reads with what it describes
   // Back sits above the header at the page's top left; on a page that scrolls it is part of that page, so it scrolls away with the
   // header instead of floating over what's under it (an open box keeps it on the stage: the box is what's on screen)
-  const placeBack = () => { const b = $("back"), docs = [fdoc, secDoc, cover, cwrap], host = sxOpenEl && !secDoc.hidden ? stage : docs.find((d) => !d.hidden) || stage; if (b.parentElement !== host) host.append(b); };
+  /* the way back never scrolls away (Seth, Dec 14: "there's no natural way back where you came from"): it sits on the stage, over a
+     paper band the page scrolls under; only the Overview, edge to edge with no header, keeps it in its own flow */
+  const placeBack = () => { const b = $("back"), open = sxOpenEl && !secDoc.hidden, d = [fdoc, secDoc, cwrap].find((x) => !x.hidden), host = open || d ? stage : !cover.hidden ? cover : stage; if (b.parentElement !== host) host.append(b);
+    const bb = $("bkBand"); if (!bb) return; bb._d = d; bb.hidden = b.hidden || open || !d; if (!bb.hidden) { bb.style.right = d.offsetWidth - d.clientWidth + "px"; bb.classList.toggle("is-sc", d.scrollTop > 2); } };
   const placeCap = () => { const c = $("cap"); if (c) c.style.left = c.style.width = ""; }; /* every header sits at the gutter (.cap), never on a part's own edge: the same place on every page */
   // the side panel is one thing on every page: for people, the notes (or nothing, and the page takes the room); for agents, the
   // file an agent reads, named on the line with Copy code. The page's header stays up for both, so the name is never said twice
@@ -1401,14 +1407,14 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (!PART[id] && !RULE[id] && !MOVE[id] && !KITID.has(id) && !SECS[id] && id !== "overview") id = "overview";
     if (id === cur) { HOW = null; return; }
     stage.append($("back")); /* out of the page before the page is redrawn */
-    if (HOW === "link" && cur) trail.push(cur); else if (HOW === "back") trail.pop(); else trail = []; HOW = null; cur = id;
+    if (HOW === "link" && cur) trail.push(cur); else if (HOW === "back") trail.pop(); else trail = []; HOW = null; cur = id; if (!trail.length) CARD = null; else if (CARD && !CARD.at) CARD.at = id; /* a card: where it landed */
     rail.querySelectorAll(".ri").forEach((b) => b.classList.toggle("is-on", b.dataset.id === id)); openTo(id);
     stopLive(); stopMove(); ifr.style.transition = "none"; unmount(); setEx(0); exTo = null; k = 1; setPaused(false); stage.classList.remove("can-zoom"); $("angleB").hidden = true; dial.hidden = true; $("angleB").classList.remove("is-on"); $("back").hidden = !trail.length; $("backT").textContent = trail.length ? NAME[trail[trail.length - 1]] || "Back" : ""; stage.classList.toggle("no-back", !trail.length); /* the rules carry their own list; Overview is in the rail */ $("apart").textContent = "Take it apart"; hideGrid(false);
     $("wait").style.opacity = 0; /* the overview draws its own layers while North loads behind them */
     ruleDoc.hidden = !RULE[id]; cover.hidden = id !== "overview"; cwrap.hidden = !id.startsWith("c-"); fdoc.hidden = !id.startsWith("f-"); secDoc.hidden = !SECS[id];
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
     else if (KITID.has(id)) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; id.startsWith("c-") ? showComp(KCOMP[id]) : showDoc(id.slice(2)); }
-    else if (id === "overview") { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showCover(); }
+    else if (id === "overview") { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; RET && cover._resume && cover.firstChild ? cover._resume() : showCover(); }
     else if (SECS[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showSection(id); }
     else if (id === "dashboard") { spots.textContent = ""; scene = mountPart("dashboard"); scene.once = true; ctl.hidden = false; ifr.style.opacity = 0; setCam(dashCam()); t = -PRE; } /* it builds itself, lands on the live page, and each part of it opens its own */
     else if (MOVE[id]) moveView(id);
@@ -1419,6 +1425,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       else { ifr.style.opacity = 0; setCam(fit(restRect())); t = -PRE; } }
     if (!(PART[id] && PART[id].live)) { MODE = "watch"; modeUI(); }
     drawSide(); placeBack(); { const c = $("cap"); c.classList.remove("pgh-in"); if (!c.hidden) { void c.offsetWidth; c.classList.add("pgh-in"); } } /* the stage's header comes in the way every header does */ if (id === "dashboard") { setCam(dashCam()); placeCap(); } /* the page sits right under its caption */
+    if (cardFly && cardFly._land) cardLand(); if (RET && id === RET.from) cardFold(); /* a card lands on its page, or folds back into its box */
   }
   const placeCapAt = () => placeCap();
   // ---------- a component, live: the running product, framed to that one component (the frame follows it as it opens), and yours to use.
@@ -1559,7 +1566,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
           chb("ch-arr", "carr", "Ending ARR by month against the $40.03M plan"), team("penny", 4), team("orin", 5), chb("ch-lg", "clg", "New logos signed in October: 55 against pace"), team("dean", 6)].join("") + `</div>`
       + `</div>`;
     const Q = (x) => cover.querySelector(x), held = new Set(), parts = [], part = (el, on, always) => parts.push({ el, on, always });
-    cover.querySelectorAll("[data-go]").forEach((e) => e.dataset.go && e.addEventListener("click", (ev) => { ev.stopPropagation(); const g = e.dataset.go, t = e.dataset.t; FOCUS = !t ? null : g === "f-crew" ? { f: "crew", t } : g === "f-motion" ? { f: "motion", d: t } : null; nav(g); }));
+    cover.querySelectorAll("[data-go]").forEach((e) => e.dataset.go && e.addEventListener("click", (ev) => { ev.stopPropagation(); const g = e.dataset.go, t = e.dataset.t, tl = e.closest(TILES) || e; cardOpen(tl, g, !t ? null : g === "f-crew" ? { f: "crew", t } : g === "f-motion" ? { f: "motion", d: t } : null, finder(cover, TILES, tl)); })); /* each opens as a card from its tile; Back folds it back */
     cover.querySelectorAll(".bo > *").forEach((e) => { e.addEventListener("pointerenter", () => held.add(e)); e.addEventListener("pointerleave", () => held.delete(e)); });
     const synth = (win, el, types, x, y, rel = null) => { const o = { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: "mouse", pointerId: 1, isPrimary: true, view: win, relatedTarget: rel };
       types.forEach((t) => el.dispatchEvent(t.startsWith("pointer") ? new win.PointerEvent(t, o) : new win.MouseEvent(t, o))); };
@@ -1670,7 +1677,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     { const c = Q(".bo-ring"), fr = c.querySelector("iframe"); let R = null, out = true;
       const fit = () => { const d = fr.contentDocument, sv = d && d.querySelector(".dsx-f svg"); if (!sv) return; R = sv.getBoundingClientRect(); const sc = (c.clientHeight * 1.05) / R.height;
         Object.assign(fr.style, { width: "820px", height: "600px", transform: `scale(${sc})`, left: c.clientWidth * 0.62 - (R.left + R.width / 2) * sc + "px", top: c.clientHeight / 2 - (R.top + R.height / 2) * sc + "px", clipPath: `inset(${R.top - 2}px ${820 - R.right - 2}px ${600 - R.bottom - 2}px ${R.left - 2}px)` }); };
-      fr.onload = () => { const d = fr.contentDocument; if (!d) return; const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}"; d.head.append(st); setTimeout(fit, 400); };
+      fr.onload = () => { const d = fr.contentDocument; if (!d) return; const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}"; d.head.append(st); d.addEventListener("click", (e) => e.isTrusted && c.click()); /* yours only: the preview plays itself with clicks of its own */ setTimeout(fit, 400); }; /* the ring is the box too: a click on it opens it */
       Object.assign(fr.style, { width: "820px", height: "600px" }); fr.src = fr.dataset.src; new ResizeObserver(() => R && fit()).observe(c);
       part(c, null, (t) => { if (!R || held.has(c)) return; const ph = at(t, 1200), d = fr.contentDocument; if (!d) return;
         if (ph < 2600) { out = false; const ang = (ph / 2600) * Math.PI * 1.2 + Math.PI * 0.6, x = R.left + R.width / 2 + Math.cos(ang) * R.width * 0.4, y = R.top + R.height / 2 + Math.sin(ang) * R.height * 0.4, el = d.elementFromPoint(x, y); if (el) synth(fr.contentWindow, el, ["pointerover", "pointermove", "mouseover", "mousemove"], x, y); }
@@ -1893,14 +1900,13 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const loadTeam = teamPhoto; /* the same team photo as Crew: still figures, the rest step back, who they are over them */
     const below = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; below.unobserve(e.target); if (e.target.dataset.kit) loadKit(e.target); else loadTeam(e.target); }), { root: cover, rootMargin: "200px" });
     cover.querySelectorAll(".bk, .btm").forEach((e) => { below.observe(e); e.addEventListener("pointerenter", () => held.add(e)); e.addEventListener("pointerleave", () => held.delete(e)); });
-    cover.querySelectorAll(".bns [data-go]").forEach((e) => e.addEventListener("click", () => nav(e.dataset.go)));
 
     // the conductor: one clock for every tile, in half-beats; a tile you're pointing at plays for you instead; reduced motion stills it
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches; let t0 = performance.now(), last = -1, prev = t0;
     const loop = (t) => { if (cur !== "overview" || cover.hidden) return; const dt = Math.min(0.05, (t - prev) / 1000); prev = t; stepSprings(dt);
       if (!calm && !document.hidden) { parts.forEach((p) => p.always && p.always(t, dt)); const hb = Math.floor((t - t0) / (BEAT / 2)); if (hb !== last) { last = hb; parts.forEach((p) => p.on && !held.has(p.el) && p.on(hb)); } }
       band = requestAnimationFrame(loop); };
-    band = requestAnimationFrame(loop); }
+    band = requestAnimationFrame(loop); cover._resume = () => { cancelAnimationFrame(band); prev = performance.now(); last = -1; band = requestAnimationFrame(loop); }; } /* back from a card: the same Overview, playing on */
   // ---------- K, anywhere: ask North about what's under your pointer. The caption grows out of your pointer (the product's bubble at
   // the cursor, chat.jsx bubGeo: its 4px corner on the pointer, opening right and up, 200px widening with what you write to 440; it
   // arrives on a spring of 0.4s, bounce 0.2). Its top line says what you're asking about: what's under the pointer, or the part you
@@ -2178,6 +2184,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // and that same box grows open over the grid (left, top, width and height on one glide, its component re-fitted every frame),
   // with its notes beside it; × or Esc folds it back into its place
   const secDoc = h("div", "sx-doc", stage); secDoc.hidden = true;
+  { const bb = h("div", "bk-band", stage); bb.id = "bkBand"; bb.hidden = true; [fdoc, secDoc, cwrap].forEach((d) => d.addEventListener("scroll", () => bb._d === d && bb.classList.toggle("is-sc", d.scrollTop > 2), { passive: true })); } /* placeBack */
   const SEC_SAYS = { Actions: "The moves you make: one navy call, the rest outlined, or in words inside a row.", Forms: "What you type: one field, its name inside the box, set up for what goes in it: an email, a phone, money, a choice.", Surfaces: "Where things sit: paper on its well, the sidebar, a toast, and the phone's own frame.",
     Voice: "How North speaks on a page: the read under a title, and headings that count what they head.", Lists: "Rows you read and act on, and ticks you can read at a glance.",
     Cards: "One thing to a card, one move, opened where it is.", Data: "The numbers that matter, and every team at a glance.", Charts: "Every chart is the product's own, and answers the pointer.",
@@ -2281,7 +2288,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   let sxIO = null, sxOpenEl = null;
   /* a box never scrolls itself: the camera is the only thing that moves what's in it. Focus inside a part (the chat's field) would
      scroll the box to show it and slide the part up under the header (Dec 14) */
-  document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("sk") && (t.scrollTop || t.scrollLeft)) { t.scrollTop = 0; t.scrollLeft = 0; } }, true);
+  document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("sk") && (t.scrollTop || t.scrollLeft)) { t.scrollTop = 0; t.scrollLeft = 0; }
+    if (t === secDoc && sxOpenEl && secDoc._ly != null && t.scrollTop !== secDoc._ly) t.scrollTop = secDoc._ly; }, true); /* nor the section under an open box: a part that focuses a field near its foot would pull the page up under the box (the chat bar) */
   const sxScroll = (c, dy) => { if (c._live) return liveScroll(c, dy); const fr = c.querySelector("iframe"), d = fr.contentDocument, tf = c._tf; if (!d || !d.body || !tf || !(c._xo || (c === sxOpenEl && !c._closing))) return false; /* a single live figure scrolls too (Dec 14: the heatmap's last rows were out of reach at 1288x760) */
     const fb = d.querySelector(KBLK), top = fb ? fb.getBoundingClientRect().top : 0, nb = c._nb ? (c.querySelector(".sk-n") || {}).offsetHeight + 24 || 0 : 0, max = Math.max(0, (d.body.scrollHeight - top) * tf.sc + nb - (c.clientHeight - sxTop(c) - 20));
     const sy = Math.max(0, Math.min(max, (c._sy || 0) + dy)); if (sy === (c._sy || 0)) return max > 0; c._sy = sy; sxRefit(c); const hd = c.querySelector(".sk-h"); if (hd) hd.classList.toggle("is-sc", sy > 0); return true; };
@@ -2689,19 +2697,41 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   function showSection(id) { const g = SECS[id]; secDoc.scrollTop = 0; secDoc.classList.remove("is-locked"); sxOpenEl = null;
     const kids = g.kids.map((k) => ({ k, c: kitOf(k) })).filter((x) => x.c);
     const tiles = kids.map(({ k, c }) => { const [cc, rr] = SPAN[c.id] || [2, 1]; return `<div class="sk${GLYPH[c.id] ? " has-gl" : ""}" data-id="c-${esc(c.id)}" data-part="${PART[k.id] ? esc(k.id) : ""}" data-kit="${esc(c.id)}" style="--c:${cc};--r:${rr}"><iframe scrolling="no" tabindex="-1" title="${esc(human(c.id))}"></iframe>${GLYPH[c.id] ? '<canvas class="gl"></canvas>' : ""}<b>${esc(k.name)}</b></div>`; });
-    tiles.push(...specTiles(g.name)); secDoc.innerHTML = `<div class="sx-hd">${PH(g.name, esc(SEC_SAYS[g.name] || ""))}</div><div class="sx">${tiles.join("")}</div>`; /* the section's header where every page has it; the grid is only boxes to open */ specWire(secDoc.querySelector(".sx")); sxPack(secDoc.querySelector(".sx")); patStart(g.name); perfStart(); sxArrive(secDoc.querySelector(".sx"));
+    tiles.push(...specTiles(g.name)); secDoc.innerHTML = `<div class="sx-hd">${PH(g.name, esc(SEC_SAYS[g.name] || ""))}</div><div class="sx">${tiles.join("")}</div>`; /* the section's header where every page has it; the grid is only boxes to open */ specWire(secDoc.querySelector(".sx")); sxPack(secDoc.querySelector(".sx")); patStart(g.name); perfStart(); if (!RET) sxArrive(secDoc.querySelector(".sx")); /* back from a card: as you left it */
     sxIO && sxIO.disconnect(); sxIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; sxIO.unobserve(e.target); kitLoad(e.target); }), { root: secDoc, rootMargin: "300px" });
     secDoc.querySelectorAll(".sk").forEach((c) => { sxIO.observe(c); c.addEventListener("click", (e) => { if (c.classList.contains("is-open") || e.target.closest(".sk-n, .sk-x")) return; nav(c.dataset.id); }); });
-    if (SEC_OPEN && SEC_OF[SEC_OPEN] === id) { const o = SEC_OPEN; SEC_OPEN = null; setTimeout(() => sxOpen(o), 60); } }
+    if (SEC_OPEN && SEC_OF[SEC_OPEN] === id) { const o = SEC_OPEN, now = !!(cardFly && cardFly._land); SEC_OPEN = null; setTimeout(() => sxOpen(o, now), 60); } } /* opened as a card: already open when the card lifts */
   // the open box: the grid's visible area, beside its notes
   const sxBox = () => { const g = secDoc.querySelector(".sx"), oy = g ? g.offsetTop + g.clientTop : 0; return { x: 0, y: secDoc.scrollTop - oy, w: secDoc.clientWidth, h: secDoc.clientHeight }; }; /* in the grid's own frame (it starts under the header) */
   // a token's box opens the way a component's does: it grows from where it sits to fill the page, and lands as that token's page
   // (its foundation, at that step or that move); Back folds back to the section
   let FOCUS = null;
-  const sxGrow = (e, id, focus) => { if (e._going || sxOpenEl) return; e._going = true; FOCUS = focus; const r0 = { left: e.offsetLeft + "px", top: e.offsetTop + "px", width: e.offsetWidth + "px", height: e.offsetHeight + "px" }, b = sxBox();
-    secDoc.classList.add("is-locked"); [...e.children].forEach((k) => k.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" }));
-    const fl = document.createElement("div"); fl.className = "sx-fly"; Object.assign(fl.style, r0); e.parentElement.append(fl);
-    fl.animate([r0, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }], { duration: 620, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" }).onfinish = () => nav(id); }; /* open.expand */
+  const sxGrow = (e, id, focus) => { if (sxOpenEl) return; const sel = e.matches(".sxm") ? `.sxm[data-m="${CSS.escape(e.dataset.m)}"]` : `.${e.classList[0]}[data-k="${CSS.escape(e.dataset.k)}"]`; cardOpen(e, id, focus, () => secDoc.querySelector(sel)); };
+  // ---------- a box that opens another page opens it as a card (Seth, Dec 14: "that opens as a card and you hit back to take you to
+  // overview"): it grows from where it sits to fill the page (open.expand) and lands as that page. Back, named for where you were, and
+  // Esc fold it back into that box, on that page as you left it (scrolled where it was), not a step at a time through the pages between
+  let CARD = null, RET = null, cardFly = null;
+  const TILES = ".bo > *, .bns > *";
+  const finder = (root, sel, el) => { const i = [...root.querySelectorAll(sel)].indexOf(el); return () => root.querySelectorAll(sel)[i]; };
+  const cardHome = () => (CARD && CARD.at && cur === CARD.at && trail[trail.length - 1] === CARD.from ? CARD : null);
+  const rectIn = (e) => { const s = stage.getBoundingClientRect(), r = e.getBoundingClientRect(); return { left: r.left - s.left + "px", top: r.top - s.top + "px", width: r.width + "px", height: r.height + "px" }; };
+  const STAGE_R = () => ({ left: "0px", top: "0px", width: stage.clientWidth + "px", height: stage.clientHeight + "px" });
+  const PAPER_BG = () => getComputedStyle(stage).getPropertyValue("--paper").trim() || "#fefbf9";
+  const cardOpen = (e, id, focus, find) => { if (cardFly || !e) return; const doc = [cover, secDoc].find((d) => !d.hidden && d.contains(e)), r0 = rectIn(e), bg = getComputedStyle(e).backgroundColor, P = PAPER_BG();
+    const C = { from: cur, at: null, find, sy: doc ? doc.scrollTop : 0, doc, bg }; if (doc === secDoc) secDoc.classList.add("is-locked");
+    const fl = h("div", "cd-fly", stage); cardFly = fl; Object.assign(fl.style, STAGE_R());
+    fl.animate([{ ...r0, backgroundColor: bg, opacity: 0 }, { opacity: 1, offset: 0.22 }, { backgroundColor: P, opacity: 1, ...STAGE_R() }], { duration: 620, easing: "cubic-bezier(.32,.72,0,1)" }).onfinish = () => { /* open.expand */
+      CARD = C; FOCUS = focus; fl._land = true; nav(id); setTimeout(() => fl._land && cardLand(), 1500); }; };
+  // landed: the page drawn under the card, the card lifts off it (a component opening in its section first opens, then shows)
+  const cardLand = () => { const fl = cardFly; if (!fl || !fl._land) return; fl._land = false; fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 140, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }).onfinish = () => { fl.remove(); if (cardFly === fl) cardFly = null; }; };
+  const cardBack = () => { const C = cardHome(); if (!C || cardFly) return; const fl = h("div", "cd-fly", stage); cardFly = fl; Object.assign(fl.style, STAGE_R());
+    fl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" }).onfinish = () => { if (sxOpenEl) sxClose(true); CARD = null; RET = { ...C, fl }; nav(C.from, "back"); setTimeout(() => RET && RET.fl === fl && cardFold(), 1500); }; };
+  // back where it came from: that page as you left it, and the card folds into its box and lets it show through
+  const cardFold = () => { const R = RET; RET = null; if (!R) return; const fl = R.fl; if (R.doc) R.doc.scrollTop = R.sy; const e = R.find && R.find(), P = PAPER_BG();
+    const end = () => { fl.remove(); if (cardFly === fl) cardFly = null; };
+    if (!e) return fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).onfinish = end;
+    const r1 = rectIn(e), D = 460; fl.getAnimations().forEach((a) => a.cancel()); fl.style.opacity = 1;
+    fl.animate([{ ...STAGE_R(), backgroundColor: P }, { ...r1, backgroundColor: R.bg }], { duration: D, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" }).onfinish = () => fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }).onfinish = end; }; /* open.close, then it lets go */
   // an open box is a page like any other: its header at the top left under Back, the component below it, and its notes where the
   // side panel sits, in the side panel's own dress (for agents, the side panel itself holds them). The top bar's For people /
   // For agents reads it; Back or Esc folds it back into its place
@@ -2808,7 +2838,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const wide = !!(d && d.querySelector(".dsx-wide")); c._nb = false; c.classList.toggle("is-nb", c._nb); /* the notes are always on the right, every part the same (Seth, Dec 14: "shouldn't this be on the right side"); a wide part is set smaller beside them when it must be */
     c._colW = Math.round(Math.min(wide ? 1066 : 1e4, w - NW(c) - 2 * GX)); if (d && d.documentElement) d.documentElement.style.setProperty("--col-w", c._colW + "px"); };
   const sxLayout = () => { const c = sxOpenEl; if (!c || secDoc.hidden) return; const b = sxBox(); colW(c, b.w); c.getAnimations().forEach((a) => a.cancel()); Object.assign(c.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(c); };
-  function sxOpen(cid) { const c = secDoc.querySelector(`.sk[data-id="${CSS.escape(cid)}"]`); if (!c || c === sxOpenEl) return; if (sxOpenEl) sxClose(true);
+  function sxOpen(cid, now) { const c = secDoc.querySelector(`.sk[data-id="${CSS.escape(cid)}"]`); if (!c || c === sxOpenEl) return; if (sxOpenEl) sxClose(true);
     if (!c.querySelector("iframe").getAttribute("src")) kitLoad(c);
     c.scrollIntoView({ block: "nearest" }); const grid = c.parentElement, r0 = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight }, ph = document.createElement("div"); ph.className = "sk-ph"; ph.style.cssText = c.style.cssText; grid.insertBefore(ph, c); c._ph = ph; c._r0 = r0;
     const kc = KIT.comps.find((x) => x.id === c.dataset.kit) || {}, rd = (kc.readme || "").replace(/^#[^\n]*\n+/, "").replace(CHOOSE_RX, ""), parts = rd.split(/\n\n/), p0 = (parts[0] || "").trim(), intro = p0 && !/^[-*]/.test(p0) && !/:$/.test(p0) ? parts.shift().trim() : kc.sub || ""; /* a first line that leads into a list stays with its list */
@@ -2819,9 +2849,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     c._n = { spec, people: () => `${chooseHTML(kc)}${kc.choose ? "<h5>Details</h5>" : ""}<div class="md">${mdHTML(parts.join("\n\n"))}</div>${c.dataset.part ? `<button class="sk-go" data-go="${esc(c.dataset.part)}">Watch it move →</button>` : ""}`,
       agents: () => `${FROW("components/" + (kc.id || name))}<pre class="spec-out">${jsonView(spec())}</pre><h5>README.md</h5><pre class="spec-out">${esc(kc.readme || "")}</pre>` };
     leaveAll(c); showState(c, -1); c._user = null; { const d = c.querySelector("iframe").contentDocument; if (d && d.body) { d.body.classList.remove("x-gfx"); if (d.readyState === "complete") requestAnimationFrame(() => kitMeasure(c)); } } /* measured again open: closed, a part can hide what it is (the tooltip's tip), and a page measured empty was never placed */ sxOpenEl = c; c._ga = [c.style.gridColumn, c.style.gridRow]; c.style.gridColumn = c.style.gridRow = "auto"; /* placed by its own left and top on the grid, not inside its grid area */ c.classList.add("is-open"); secDoc.classList.add("is-locked");
-    backShow(SECS[cur] ? SECS[cur].name : "Back"); const hd = h("div", "sk-h", c); hd.innerHTML = PH(name, esc(intro.replace(/`/g, ""))); drawSide(); /* its header, then its notes (people) or the side panel (agents) */
-    const b = sxBox(); colW(c, b.w); Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
-    const E = "cubic-bezier(.32,.72,0,1)", D = 620, t0 = performance.now(); /* open.expand */
+    backShow(cardHome() ? NAME[CARD.from] || "Back" : SECS[cur] ? SECS[cur].name : "Back"); const hd = h("div", "sk-h", c); hd.innerHTML = PH(name, esc(intro.replace(/`/g, ""))); drawSide(); /* its header, then its notes (people) or the side panel (agents) */
+    const b = sxBox(); secDoc._ly = secDoc.scrollTop; colW(c, b.w); Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
+    const E = "cubic-bezier(.32,.72,0,1)", D = now ? 1 : 620, t0 = performance.now() - (now ? 1e4 : 0); /* open.expand */
     c.animate([{ left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }], { duration: D, easing: E, fill: "forwards" });
     const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, sxFitTf(c, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); else if (sxOpenEl === c) { phFit(c); viewFit(c); } } /* fitted again once the box has its final size */; c._ut = 0; requestAnimationFrame(follow); const live = liveStart(c); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; if (!live) kitVersions(c, true); sxGuard(c); }, D - 60);
     [hd, c.querySelector(".sk-n")].filter(Boolean).forEach((e, i) => e.animate([{ opacity: 0, transform: i ? "translateX(12px)" : "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 260 + i * 60, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" })); }
@@ -2839,7 +2869,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const a = c.animate([{ left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }], { duration: D, easing: E, fill: "forwards" });
     c._closing = true; c._ut = 0; const tfA = c._tf; { const d = c.querySelector("iframe").contentDocument, fb = c._xo && d && d.querySelector(KBLK); if (fb) { d.body.classList.add("x-leave"); c._u = kitUnion([fb]) || c._u0 || c._u; } else c._u = c._u0 || c._u; c.querySelectorAll(".sk-dv").forEach((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" })); } const follow = (t) => { kitSet(c, tfMix(tfA, kitTf(c, r0.w, r0.h, false), easeE((t - t0) / D))); if (t - t0 < D + 20) requestAnimationFrame(follow); }; requestAnimationFrame(follow); a.onfinish = done; }
   secDoc.addEventListener("wheel", (e) => { const c = sxOpenEl; if (!c || !c.contains(e.target) || e.target.closest(".sk-n")) return; e.preventDefault(); sxScroll(c, e.deltaY); }, { passive: false });
-  addEventListener("keydown", (e) => { if (e.key === "Escape" && sxOpenEl && !secDoc.hidden && !(e.target.closest && e.target.closest(".fd"))) { e.stopImmediatePropagation(); sxClose(); } }, true);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && sxOpenEl && !secDoc.hidden && !(e.target.closest && e.target.closest(".fd"))) { e.stopImmediatePropagation(); cardHome() ? cardBack() : sxClose(); } }, true);
   addEventListener("resize", () => { if (sxOpenEl) { const b = sxBox(); colW(sxOpenEl, b.w); requestAnimationFrame(() => kitMeasure(sxOpenEl)); sxOpenEl.getAnimations().forEach((a) => a.cancel()); Object.assign(sxOpenEl.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); sxRefit(sxOpenEl); } if (!secDoc.hidden) { const g = secDoc.querySelector(".sx"); if (g && !sxOpenEl && getComputedStyle(g).gridTemplateColumns.split(" ").length !== g._C) sxPack(g); secDoc.querySelectorAll(".sk:not(.is-open)").forEach((c) => kitFit(c, c.clientWidth, c.clientHeight)); } }); /* crossing to narrow re-packs the grid for its columns */
   const NEWC = { grow: "New information goes into the part that already carries that kind of thing. A new component only when nothing in the system can hold it.",
     tags: { group: "Actions, Surfaces, Voice, Lists, Cards, Data, Charts or Chat", status: "In the product, Exploring (built to try something, outside the rules on purpose) or Off the rules today (it drifts; the fix is written down)",
@@ -3355,8 +3385,8 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   syncDial();
   // back out one step: taken apart goes back together, a part goes back to the product
   const goBack = () => trail.length && nav(trail[trail.length - 1], "back");
-  const back = () => { if (scene && (exTo ? exTo.to : ex)) toggleApart(false); else goBack(); }; /* Esc: put the layers back first, then go back */
-  $("back").onclick = () => (sxOpenEl && !secDoc.hidden ? sxClose() : goBack()); /* an open box folds back; anything else goes back */ addEventListener("keydown", (e) => { if (e.key === "Escape") back(); });
+  const back = () => { if (scene && (exTo ? exTo.to : ex)) toggleApart(false); else if (cardHome()) cardBack(); else goBack(); }; /* Esc: put the layers back first, then go back */
+  $("back").onclick = () => (cardHome() ? cardBack() : sxOpenEl && !secDoc.hidden ? sxClose() : goBack()); /* an open box folds back; anything else goes back */ addEventListener("keydown", (e) => { if (e.key === "Escape") back(); });
   h("span", "zoomk", stage, "Scroll to zoom · drag to move · double-click to fit");
   const zoomable = () => scene && ex > 0.95 && !exTo;
   stage.addEventListener("wheel", (e) => { if (!zoomable()) return; e.preventDefault(); const r = stage.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
