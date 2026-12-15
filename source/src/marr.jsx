@@ -8,8 +8,9 @@ import { motion, AnimatePresence } from "motion/react";
 import { arrData, SEGS, YEARS, MONTHS, MONTHS_L } from "./arr-data.js";
 import { leadFor, statusFor, ROWS, MORE, fmt, fM } from "./arr.jsx";
 import { ArrBars, usePlay, useScrub, Flag, st } from "./mchat.jsx";
+import { C } from "./lib.js";
 
-const NAVY = "#093555", FELIX = "#7a5cd0", EASE = [0.22, 1, 0.36, 1];
+const NAVY = C.navy, FELIX = "#7a5cd0", EASE = [0.22, 1, 0.36, 1];
 
 // a filter: the value as a quiet pill; its options open out of it, each with its figure on the right (as on desktop)
 function Pick({ value, options, onPick }) {
@@ -92,27 +93,27 @@ function TotalFelix({ d, onAsk }) {
             <clipPath id={`${id}-t`}><path d={area(Tp)} /></clipPath>
             {hasF && <clipPath id={`${id}-f`}><path d={area(Fp)} /></clipPath>}
           </defs>
-          {ticks.map((v) => <g key={v}><rect x={x0} y={Y(v) - 0.25} width={x1 - x0} height={v === 0 ? 1 : 0.5} fill={v === 0 ? "#d3d3d3" : "#e8e8e8"} />
-            <text x={x0 - 8} y={Y(v) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill="#7f7f7f">{v === 0 ? "$0" : step < 1 ? `$${v.toFixed(1)}M` : `$${v}M`}</text></g>)}
+          {ticks.map((v) => <g key={v}><rect x={x0} y={Y(v) - 0.25} width={x1 - x0} height={v === 0 ? 1 : 0.5} fill={v === 0 ? C.edge : C.line} />
+            <text x={x0 - 8} y={Y(v) + 4} textAnchor="end" fontSize="11" fontWeight="500" fill={C.mute}>{v === 0 ? "$0" : step < 1 ? `$${v.toFixed(1)}M` : `$${v}M`}</text></g>)}
           <g clipPath={`url(#${id}-sw)`}>
             <g clipPath={`url(#${id}-t)`}>{stripes.map((x) => <line key={x} x1={x} x2={x} y1={top} y2={base} stroke={NAVY} strokeOpacity={planX != null && x > planX ? 0.16 : 0.35} strokeWidth="0.5" />)}</g>
-            {hasF && <g clipPath={`url(#${id}-f)`}><rect x={x0} y={top} width={x1 - x0} height={base - top} fill="#fefbf9" />
+            {hasF && <g clipPath={`url(#${id}-f)`}><rect x={x0} y={top} width={x1 - x0} height={base - top} fill={C.paper} />
               {stripes.map((x) => <line key={x} x1={x} x2={x} y1={top} y2={base} stroke={FELIX} strokeOpacity={planX != null && x > planX ? 0.28 : 0.62} strokeWidth="0.6" />)}</g>}
             {Ts.plan.length > 1 && <path d={P(Ts.plan)} fill="none" stroke={NAVY} strokeWidth="1.25" strokeDasharray="0.1 3" strokeLinecap="round" />}
             {Ts.meas.length > 1 && <path d={P(Ts.meas)} fill="none" stroke={NAVY} strokeWidth="1.25" strokeLinejoin="round" />}
             {hasF && Fs.plan.length > 1 && <path d={P(Fs.plan)} fill="none" stroke={FELIX} strokeWidth="1.25" strokeDasharray="0.1 3" strokeLinecap="round" />}
             {hasF && Fs.meas.length > 1 && <path d={P(Fs.meas)} fill="none" stroke={FELIX} strokeWidth="1.25" strokeLinejoin="round" />}
-            {lastAct >= 0 && <><circle cx={X(lastAct)} cy={Y(d.end[lastAct])} r="4" fill={NAVY} stroke="#fefbf9" strokeWidth="1.5" />
-              {hasF && d.felix[lastAct] != null && <circle cx={X(lastAct)} cy={Y(d.felix[lastAct])} r="4" fill={FELIX} stroke="#fefbf9" strokeWidth="1.5" />}</>}
-            <circle cx={X(11)} cy={Y(d.end[11])} r="3" fill={lastAct >= 11 ? NAVY : "#fefbf9"} stroke={NAVY} strokeWidth="1.5" />
+            {lastAct >= 0 && <><circle cx={X(lastAct)} cy={Y(d.end[lastAct])} r="4" fill={NAVY} stroke={C.paper} strokeWidth="1.5" />
+              {hasF && d.felix[lastAct] != null && <circle cx={X(lastAct)} cy={Y(d.felix[lastAct])} r="4" fill={FELIX} stroke={C.paper} strokeWidth="1.5" />}</>}
+            <circle cx={X(11)} cy={Y(d.end[11])} r="3" fill={lastAct >= 11 ? NAVY : C.paper} stroke={NAVY} strokeWidth="1.5" />
             <text x={X(11) + 8} y={Y(d.end[11]) + 4} fontSize="11.5" fontWeight="600" fill={NAVY}>{fM(d.end[11])}</text>
-            {hasF && d.felix[11] != null && <><circle cx={X(11)} cy={Y(d.felix[11])} r="3" fill={lastAct >= 11 ? FELIX : "#fefbf9"} stroke={FELIX} strokeWidth="1.5" />
+            {hasF && d.felix[11] != null && <><circle cx={X(11)} cy={Y(d.felix[11])} r="3" fill={lastAct >= 11 ? FELIX : C.paper} stroke={FELIX} strokeWidth="1.5" />
               <text x={X(11) + 8} y={Y(d.felix[11]) + 4} fontSize="11.5" fontWeight="600" fill={FELIX}>{fM(d.felix[11])}</text></>}
           </g>
           {hi != null && <g pointerEvents="none"><line x1={X(hi)} x2={X(hi)} y1={top} y2={base} stroke={NAVY} strokeWidth="0.5" strokeDasharray="2 2" />
-            <circle cx={X(hi)} cy={Y(d.end[hi])} r="3.5" fill="#fefbf9" stroke={NAVY} strokeWidth="1.5" />
-            {hasF && d.felix[hi] != null && <circle cx={X(hi)} cy={Y(d.felix[hi])} r="3.5" fill="#fefbf9" stroke={FELIX} strokeWidth="1.5" />}</g>}
-          {MONTHS.map((m, i) => <text key={m} x={X(i)} y={H - 8} textAnchor="middle" fontSize="10" fontWeight={i === liveI || hi === i ? 600 : 400} fill={i === liveI || hi === i ? NAVY : "#545454"}>{m[0]}</text>)}
+            <circle cx={X(hi)} cy={Y(d.end[hi])} r="3.5" fill={C.paper} stroke={NAVY} strokeWidth="1.5" />
+            {hasF && d.felix[hi] != null && <circle cx={X(hi)} cy={Y(d.felix[hi])} r="3.5" fill={C.paper} stroke={FELIX} strokeWidth="1.5" />}</g>}
+          {MONTHS.map((m, i) => <text key={m} x={X(i)} y={H - 8} textAnchor="middle" fontSize="10" fontWeight={i === liveI || hi === i ? 600 : 400} fill={i === liveI || hi === i ? NAVY : C.ink}>{m[0]}</text>)}
         </svg>
         {hi != null && <Flag x={X(hi)} W={W} tone="read" text={lab(hi)} ask={s.held != null} onAsk={() => onAsk({ quote: `Total and Felix ARR · ${lab(hi)}` })} />}
       </div>

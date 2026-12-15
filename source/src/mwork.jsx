@@ -17,8 +17,9 @@ import { NeedPage } from "./mmeet.jsx";
 import { snoozeLine } from "./mchat.jsx";
 import { Editable } from "./medit.jsx";
 import { NorthAsk } from "./mhome.jsx";
+import { C } from "./lib.js";
 
-const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1], EASE_M = [0.32, 0.72, 0, 1];
+const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1], EASE_M = [0.32, 0.72, 0, 1];
 const TOP = 3; // in progress shows three, the rest on ask (desktop's TOP)
 // every row comes on the way rows arrive everywhere in North: up 6px and in, one after another
 const RISE = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE, delay: Math.min(i, 14) * 0.03 + 0.04 } }, exit: { opacity: 0, transition: { duration: 0.14 } } });

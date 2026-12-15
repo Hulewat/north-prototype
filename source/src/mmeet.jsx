@@ -23,9 +23,10 @@ import { JobTile } from "./mday.jsx"; // the people's own faces, you included (t
 import { YourTasks, tasksOf, toggleTask, isDone, useSt, addNote, askDeck, addFiles } from "./meetings.jsx";
 import { FILE_OF, momentOf } from "./files.jsx";
 import { getWho } from "./seat.js";
+import { C } from "./lib.js";
 
 const Face = ({ k, size }) => <Av k={k} size={size} />;
-const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1], PUSH = [0.32, 0.72, 0, 1];
+const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1], PUSH = [0.32, 0.72, 0, 1];
 const CHEV = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#a9a9a9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" /></svg>;
 const DOWN = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#a9a9a9" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m3 5 4 4 4-4" /></svg>;
 const ARR = (d) => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d < 0 ? "M9 2.5 4.5 7 9 11.5" : "M5 2.5 9.5 7 5 11.5"} /></svg>;
@@ -120,7 +121,7 @@ export function Clip({ need }) {
       {need.pic}
       {mk && t != null && <i className="mneed-head" style={{ left: `${(mk.x + (t / CLIP_S) * mk.step) * 100}%` }} />}
       <AnimatePresence>{t == null && <motion.span key="p" className="mneed-play" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }} transition={{ duration: 0.2 }}>
-        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 4.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L6.9 3.7a.6.6 0 0 0-.9.5Z" fill="#093555" /></svg></motion.span>}</AnimatePresence>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M6 4.2v9.6a.6.6 0 0 0 .9.5l7.6-4.8a.6.6 0 0 0 0-1L6.9 3.7a.6.6 0 0 0-.9.5Z" fill={C.navy} /></svg></motion.span>}</AnimatePresence>
       <em className="mneed-t">0:{String(at).padStart(2, "0")}</em>
     </button>
     <blockquote className="mneed-q">{words.map((w, i) => <span key={i} className={i < lit ? "" : "is-dim"}>{w}{i < words.length - 1 ? " " : ""}</span>)}</blockquote>
@@ -247,7 +248,7 @@ function TranscriptPhone({ m, wi, setWi, min, onBack, from }) {
       <header className="mmt-h is-tx"><h1>Transcript</h1>
         <div className="mmt-when"><DateMenu weeks={withTx.map((j) => m.weeks[j])} wi={pos} set={(k) => { setQ(""); setWi(withTx[k]); }} label={(x) => `${m.t} · ${shortDay(x.d)}`} /></div></header>
       <div className="mmt-find">
-        <label className="mmt-search"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="#7f7f7f" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8" /><path d="m10.6 10.6 3 3" /></svg>
+        <label className="mmt-search"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke={C.mute} strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.8" /><path d="m10.6 10.6 3 3" /></svg>
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search" aria-label="Search the transcript" data-kb enterKeyHint="search" />
           {q && <button type="button" aria-label="Clear" onClick={() => setQ("")}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#a9a9a9" /><path d="m5.6 5.6 4.8 4.8M10.4 5.6l-4.8 4.8" stroke="#fff" strokeWidth="1.4" strokeLinecap="round" /></svg></button>}</label>
         {hits != null ? <p className="mmt-hits">{hits ? `${hits} ${hits === 1 ? "line" : "lines"}` : "Nothing matches"}</p>

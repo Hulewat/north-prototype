@@ -11,12 +11,13 @@ export const C = {
   axis: "#7f7f7f",
   line: "#e8e8e8",
   edge: "#d3d3d3",
-  well: "#ededed",
+  tray: "#ededed", // the tray under cards and tabs (CSS --tray); was "well" here while CSS --well is #e8e8e8
   paper: "#fefbf9",
   coral: "#ff725c",
   pace: "#ff725c", // pace: where you should be by now. Salmon, like the target: dot, line and label
   target: "#ff725c", // target, goal, plan: where you need to end up. Salmon: dot, line and label
   purple: "#6d4fc2",
+  purpleT: "#744ccb", // purple for text on paper (CSS --purple-t)
   teal: "#0b7d6b", // ahead, hit, up: an aqua green, clearly not the blues (text-safe, 4.9:1 on paper),
   alert: "#9b1b5a",
   lilac: "#a895e6",

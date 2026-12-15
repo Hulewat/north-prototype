@@ -1,4 +1,4 @@
-import { setBand } from "./lib.js";
+import { C as TK, setBand } from "./lib.js";
 // Meetings, read like the "previously on" before an episode: pick a meeting, and its latest one reads top to bottom as a
 // short memo. What it was about, in a few plain sentences; what it decided; what's happened since (people tick their own,
 // agents' work ticks itself, and anything late shows who chased it); and what's next time, with the doc or deck for it.
@@ -475,7 +475,7 @@ MEETINGS.forEach((m) => m.weeks.forEach((w) => { if (TX_SRC[w.id]) { w.tx = "tx-
 // latest one, whose Agenda is what's coming); Esc or a click anywhere else folds it back. Views and weeks change with the
 // meetings travelling to where they sit in the next one. Ask by typing or voice ("Thursday", "the pipeline review",
 // "next week", "Nov 17") and it brings that day or meeting up.
-const TYPES = { Leadership: "#2563a8", Revenue: "#6d4fc2", Customers: "#098486", People: "#ff725c" }; // navy is the text's colour, so leadership takes a true blue; ochre stays clear of coral (target) and red (behind)
+const TYPES = { Leadership: "#2563a8", Revenue: TK.purple, Customers: "#098486", People: TK.coral }; // navy is the text's colour, so leadership takes a true blue; ochre stays clear of coral (target) and red (behind)
 export const NOW = new Date(2026, 9, 27, 11, 30), TODAY = new Date(2026, 9, 27); // the prototype’s today: Tue, Oct 27, late morning (the same today as the dashboards, the deals and the date filters: account.jsx, daterange.jsx)
 const MIN_D = new Date(2026, 9, 1), MAX_D = new Date(2026, 11, 31);
 const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -727,11 +727,11 @@ function Full({ c, frameR, onH, T }) {
     if (top && top.animate) { const r = top.getBoundingClientRect(), k = 13 / 24, n = top.querySelector(".mg-name"), d = top.querySelector(".mg-d");
       const small = `translate(${10 - (r.left - bx.left)}px, ${7 - (r.top - bx.top)}px) scale(${k})`; top.style.transformOrigin = "0 0";
       top.animate([{ transform: small }, { transform: "none" }], { duration: D, easing: E });
-      if (n) n.animate([{ color: "#ffffff" }, { color: "#093555" }], { duration: D * 0.6, easing: "ease-out" });
+      if (n) n.animate([{ color: "#ffffff" }, { color: TK.navy }], { duration: D * 0.6, easing: "ease-out" });
       if (d) d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D * 0.6, delay: D * 0.25, easing: "ease-out", fill: "backwards" });
       // and the way back: the same row shrinks into the block's label as the box folds
       fold.current = () => { top.animate([{ transform: "none" }, { transform: small }], { duration: DC, easing: EC, fill: "forwards" });
-        if (n) n.animate([{ color: "#093555" }, { color: "#ffffff" }], { duration: DC, easing: "ease-in", fill: "forwards" });
+        if (n) n.animate([{ color: TK.navy }, { color: "#ffffff" }], { duration: DC, easing: "ease-in", fill: "forwards" });
         if (d) d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DC * 0.4, easing: "ease-in", fill: "forwards" }); }; }
     const ro = new ResizeObserver(go); ro.observe(el); go(); return () => ro.disconnect(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (isPresent) return; boxR.current && boxR.current.classList.add("is-closing"); fold.current && fold.current(); const t = setTimeout(safeToRemove, DC); return () => clearTimeout(t); }, [isPresent]); // eslint-disable-line react-hooks/exhaustive-deps

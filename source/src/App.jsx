@@ -50,7 +50,7 @@ const KPIS = [
   { id: "nrr", label: "NRR · Monthly", ctx: "target 100.0%", hover: "0.1 pts to target", val: 99.9, fmt: (v) => `${v.toFixed(1)}%`, pct: 100, state: "ahead", fill: 99.9 / 100, goal: null },
   { id: "netnew", label: "Net new ARR · Oct", ctx: "pace $1.78M of $1.87M", hover: "$180K behind pace", val: 1.6, fmt: (v) => `$${v.toFixed(2)}M`, pct: 86, state: "behind", fill: 1.6 / 1.87, goal: 1.78 / 1.87 },
 ];
-const STATE = { on: { fill: C.navyFill, text: C.navy }, watch: { fill: "#744ccb", text: "#744ccb" }, behind: { fill: C.coral, text: C.coral }, ahead: { fill: C.teal, text: C.teal } };
+const STATE = { on: { fill: C.navyFill, text: C.navy }, watch: { fill: C.purpleT, text: C.purpleT }, behind: { fill: C.coral, text: C.coral }, ahead: { fill: C.teal, text: C.teal } };
 const BOARD = [
   { id: "booked", name: "Booked ARR – Outbound created", lane: "Sales", value: "$130.2K", pct: 23, foot: "Sales · Outbound", title: "Outbound booked ARR is $443.6K behind pace", sub: "Closing the October target now takes $534.3K in the last 4 days of the month.", V: BookedTicks },
   { id: "winrate", name: "Expansion win rate", lane: "Sales", value: "31.9%", pct: 53, foot: "Sales · Expansion", title: "Expansion deals close at half the goal rate", sub: "Share of expansion deals that close as won.", V: WinRings },
@@ -175,7 +175,7 @@ function PhoneNav({ page, onNav, chatApi, readyN = 0 }) {
   const go = (r) => { setDrawer(false); onNav(r); };
   const chat = (id) => { setDrawer(false); const c = chatApi.current; if (!c) return; id ? c.openChat(id) : c.fresh(); };
   const row = (it) => <li key={it.route}><button type="button" className={`pd-r${it.route === page ? " is-on" : ""}`} onClick={() => go(it.route)}>
-    <span className="pd-i">{it.k === "orb" ? <NorthLogo size={16} /> : it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} size={16} color={it.route === page ? C.coral : "#7f7f7f"} />}</span>
+    <span className="pd-i">{it.k === "orb" ? <NorthLogo size={16} /> : it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} size={16} color={it.route === page ? C.coral : C.mute} />}</span>
     <span className="pd-n">{it.label}</span>{it.score != null && <em>{it.score}</em>}</button></li>;
   return (<>
     <button type="button" className="pn-menu" aria-label="Menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
@@ -219,7 +219,7 @@ function LoaderSpecimen({ on }) {
 // account row at the bottom does it).
 const NAV = [
   { title: null, items: [{ k: "orb", label: "Ask North", kbd: "K" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }, { k: "agents", label: "Agents", route: "agents" }] },
-  { title: "Teams", ico: "depts", collapsed: true, items: [{ dot: "#744ccb", label: "Sales", score: 75, route: "dept:Sales" }, { dot: "#257985", label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: "#744ccb", label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: "#257985", label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: "#7f7f7f", label: "RevOps", route: "dept:RevOps" }, { dot: "#257985", label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
+  { title: "Teams", ico: "depts", collapsed: true, items: [{ dot: C.purpleT, label: "Sales", score: 75, route: "dept:Sales" }, { dot: "#257985", label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: C.purpleT, label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: "#257985", label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: C.mute, label: "RevOps", route: "dept:RevOps" }, { dot: "#257985", label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
 ];
 // a rounded pill that opens sideways out of the cursor point; corners stay round the whole way
 function NavHover({ o, t }) {
@@ -288,7 +288,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
       </AnimatePresence>
       {it.active && <SelIn className="nav-active" />}
       <span className="nav-ico">
-        {it.k === "orb" ? <NorthLogo size={20} className="is-ask" ask /> : it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.active ? C.coral : "#7f7f7f"} />}
+        {it.k === "orb" ? <NorthLogo size={20} className="is-ask" ask /> : it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.active ? C.coral : C.mute} />}
       </span>
       <span className="nav-label" {...(it.k === "orb" ? { "data-label": it.label } : {})}>{it.label}</span>{it.watch && it.watchN > 0 && <em className="nav-watch-n" title={`${it.watchN} changed`}>{it.watchN}</em>}
       {it.watch && it.watchN > 0 && <em className="nav-watch-rail" aria-hidden="true">{it.watchN}</em>}
@@ -317,14 +317,14 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
                 onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); clearTimeout(flyT.current); setFly({ si, top: r.top, h: r.height }); }}
                 onPointerLeave={() => { flyT.current = setTimeout(() => setFly(null), 160); }}
                 onClick={() => { const first = s.items.find((it) => it.route); if (first) onNav(first.route); }}>
-                <Icon k={s.ico} size={16} sw={1} color={s.items.some((it) => it.route && it.route === page) ? C.coral : "#7f7f7f"} />
+                <Icon k={s.ico} size={16} sw={1} color={s.items.some((it) => it.route && it.route === page) ? C.coral : C.mute} />
               </button>
             )}
             {s.title && (
               <button className="sec-head" aria-expanded={open[si]} onClick={() => { opened.current.add(si); setOpen((o) => ({ ...o, [si]: !o[si] })); }}>
                 <span>{s.title}</span>
                 <motion.span animate={{ rotate: open[si] ? 0 : 180 }} transition={toMotion(M.collapse)} style={{ display: "flex" }}>
-                  <Icon k="chev" color="#7f7f7f" />
+                  <Icon k="chev" color={C.mute} />
                 </motion.span>
               </button>
             )}
@@ -348,7 +348,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
               <b>{NAV[fly.si].title}</b>
               <ul>{NAV[fly.si].items.map((it, ii) => (
                 <li key={it.label} style={{ "--i": ii + 1 }} className={it.route && it.route === page ? "is-active" : ""} onClick={() => { if (it.route) { onNav(it.route); setFly(null); } }}>
-                  <span className="nav-ico">{it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.route && it.route === page ? C.coral : "#7f7f7f"} />}</span>
+                  <span className="nav-ico">{it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.route && it.route === page ? C.coral : C.mute} />}</span>
                   {it.label}{it.score != null && <em>{it.score}</em>}
                 </li>
               ))}</ul>
@@ -599,7 +599,7 @@ function ArrChart({ M, p, onOpen, big, plotH, pin }) {
               return <path key={i} d={barPath(cx(i) - w / 2 + 0.25, lerp(base - h, Y(v) - D / 2, m) + 0.25, w - 0.5, Math.max(0, lerp(h, D, m) - 0.25), lerp(3, D / 2, m), lerp(0, D / 2, m))} fill={C.paper} stroke={C.navy} strokeWidth="0.6" strokeDasharray="0.1 2.05" strokeLinecap="round" opacity={hov != null && hov !== i ? 0.45 : 1} />;
             })}
             {MONTHS.map((mo, i) => (
-              <text key={mo} x={cx(i)} y={base + (narrow ? 17 : 13.6)} textAnchor="middle" fontSize={narrow ? 12 : 10.23} fontWeight={i === 9 ? 600 : 400} fill={hov === i ? C.navy : "#545454"} opacity={win(p, 0, 0.3)}>{narrow ? mo[0] : mo}</text>
+              <text key={mo} x={cx(i)} y={base + (narrow ? 17 : 13.6)} textAnchor="middle" fontSize={narrow ? 12 : 10.23} fontWeight={i === 9 ? 600 : 400} fill={hov === i ? C.navy : C.ink} opacity={win(p, 0, 0.3)}>{narrow ? mo[0] : mo}</text>
             ))}
           </svg>
           <AnimatePresence>
@@ -683,7 +683,7 @@ const METRICS = [
     desc: "Yearly revenue from customers on Felix.", owner: "Dustin / Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"]],
     openFoot: "October to date · $12.99M of the $13.06M target", openPct: "99%", linked: "None yet",
     vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], valFmt: $M2, bridge: BR_FELIX },
-  { id: "total", label: "Total ARR", value: "$35.75M", text: "#744ccb", fill: "#744ccb", f: 0.893, mark: 37.31 / 40.03, markTitle: "Pace by now · $37.31M", markSub: "You're $1.56M behind it", foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
+  { id: "total", label: "Total ARR", value: "$35.75M", text: C.purpleT, fill: C.purpleT, f: 0.893, mark: 37.31 / 40.03, markTitle: "Pace by now · $37.31M", markSub: "You're $1.56M behind it", foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
     desc: "The yearly revenue all current customers are paying us right now.", owner: "Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]],
     openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], valFmt: $M2, bridge: BR_TOTAL },
   { id: "nrr", label: "NRR", value: "99.9%", text: C.teal, fill: C.teal, f: 0.999, mark: null, foot: "target 100.0%", pct: "100%", hover: "0.1 pts to target",
@@ -1314,7 +1314,7 @@ const SUGGESTIONS = [["chart", "Build me a custom chart"], ["people", "Convene t
 const SEAT_SUGS = { sam: [["trend", "How many new logos do I need by Oct 31?"], ["chart", "Why aren’t my held demos closing?"], ["people", "Where is Sales behind?"]] };
 // ---- Ask North: the page you land on. One question, the ask, and three things under it; the first is always your day's list
 // (what to do today, not a count of decisions). Each row starts that chat. Hover grows out of the cursor, as the sidebar's does
-const AskIco = ({ k }) => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={k === "list" ? C.navy : "#7f7f7f"} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+const AskIco = ({ k }) => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={k === "list" ? C.navy : C.mute} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
   {k === "list" ? <><path d="M6 4.5h7.5M6 8h7.5M6 11.5h7.5" /><path d="m2.5 4.5.7.7 1.3-1.4M2.5 8h1.8M2.5 11.5h1.8" /></> : <path d="M2.5 11.5 6.5 7.5l2.5 2.5 5-5M11 5h3v3" />}</svg>;
 function AskPage({ M, onAsk, composer }) {
   const A = (typeof window !== "undefined" && window.__northAgents) || {}, orin = (A.jobs ? A.jobs() : []).filter((j) => j.ag === "orin" && j.st === "run" && !j.arch && !j.scale).length;
@@ -1345,7 +1345,7 @@ function Suggestions({ onPick, onPast, who }) {
     trend: <path d="M2 11l4-4 2.5 2.5L13.5 4.5M10 4.5h3.5V8" />,
     history: <><path d="M3.4 9.6a5 5 0 1 0 .9-5.1" /><path d="M2.6 2.6l.2 2.6 2.6-.2M8 5v3l2 1.2" /></>,
   };
-  const I2 = ({ k }) => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#545454" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round">{icon[k]}</svg>;
+  const I2 = ({ k }) => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={C.ink} strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round">{icon[k]}</svg>;
   return (
     <div className="sugs">
       {(SEAT_SUGS[who] || SUGGESTIONS).map(([k, t]) => <motion.button key={t} className="sug" whileTap={{ scale: 0.97 }} onClick={() => onPick(t)}><I2 k={k} />{t}</motion.button>)}

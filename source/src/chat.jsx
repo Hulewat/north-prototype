@@ -37,7 +37,7 @@ const AG_ACK = { riley: "On it. I’ll pull it from HubSpot and post it here.", 
 const andList = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
 const REDUCED = prefersReduced();
-const NAVY = "#093555", CORAL = "#ff725c", PURPLE = "#6d4fc2", TEAL = "#098486";
+const NAVY = C.navy, CORAL = C.coral, PURPLE = C.purple, TEAL = "#098486";
 if (typeof window !== "undefined") { const sd = () => document.documentElement.classList.toggle("show-demos", /demos/.test(location.hash)); sd(); addEventListener("hashchange", sd); }
 const isTyping = (el) => !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable) && (!el.checkVisibility || el.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
 
@@ -305,7 +305,7 @@ SEAT_HISTORY.seth = [...HISTORY,
 // a chat card pinned to Home becomes a key-metric tile like any other (same shape as the Company Health metrics)
 const kM = (v) => (v >= 1 ? `$${v.toFixed(2)}M` : `$${Math.round(v * 1000)}K`);
 export const CHAT_TILES = {
-  "chat:outbound": { id: "chat:outbound", label: "Booked ARR · Outbound", value: "$130.2K", text: C.navy, fill: C.navyFill, f: 0.23, foot: "pace $573.8K", pct: "23%", pctColor: "#9b1b5a", hover: "$443.6K behind pace",
+  "chat:outbound": { id: "chat:outbound", label: "Booked ARR · Outbound", value: "$130.2K", text: C.navy, fill: C.navyFill, f: 0.23, foot: "pace $573.8K", pct: "23%", pctColor: C.alert, hover: "$443.6K behind pace",
     desc: "New ARR booked by the Outbound lane this month. Pinned from North.", owner: "Caleb", lenses: [["monthly", "Monthly"]], openFoot: "October to date · $130.2K of the $573.8K pace", openPct: "23%", linked: "From North · Outbound behind pace", secondary: "Pin to Dashboard",
     bridge: { kind: "parts", by: "by source", fmt: (v) => `$${(v * 1000).toFixed(1)}K`, min: 0.0005, rows: [["New logos", "58% of booked", 0.0755], ["Reactivated", "27% of booked", 0.0352], ["Partner intros", "15% of booked", 0.0195]] },
     series: { vals: [0.41, 0.46, 0.52, 0.48, 0.55, 0.1302], lo: 0, hi: 0.6, ticks: [0, 0.2, 0.4, 0.6], fmt: kM, valFmt: kM, tgt: 0.574, tLabel: "Pace $573.8K" } },
@@ -313,11 +313,11 @@ export const CHAT_TILES = {
     desc: "Where Dec 31 ending ARR lands at October's net new rate. Pinned from North.", owner: "Rick", lenses: [["monthly", "Monthly"]], openFoot: "Projected Dec 31 · $38.94M of the $40.03M plan", openPct: "97%", linked: "From North · Path to $40M", secondary: "Pin to Dashboard",
     moversTitle: "$1.14M of levers for the $1.09M gap", movers: [["Outbound back to pace", "Caleb", "+$680K"], ["Expansion win rate to 45%", "Heather", "+$300K"], ["New logos on pace", "Sam", "+$160K"]],
     series: { line: true, vals: [37.6, 37.9, 38.2, 38.4, 38.7, 38.94], lo: 37, hi: 40.5, ticks: [38, 39, 40], fmt: (v) => `$${v}M`, valFmt: (v) => `$${v.toFixed(2)}M`, unit: "M", tgt: 40.03, tLabel: "Plan $40.03M" } },
-  "chat:lanes": { id: "chat:lanes", label: "Sales gap to pace", value: "$864K", text: C.navy, fill: C.navyFill, f: 0.58, foot: "of the plan gap", pct: "58%", pctColor: "#9b1b5a", hover: "Outbound is half of it",
+  "chat:lanes": { id: "chat:lanes", label: "Sales gap to pace", value: "$864K", text: C.navy, fill: C.navyFill, f: 0.58, foot: "of the plan gap", pct: "58%", pctColor: C.alert, hover: "Outbound is half of it",
     desc: "How far Sales' lanes are behind October pace. Pinned from North.", owner: "Heather", lenses: [["monthly", "Monthly"]], openFoot: "October to date · $864K behind pace", openPct: "58%", linked: "From North · Where Sales is behind", secondary: "Pin to Dashboard",
     bridge: { kind: "parts", by: "by lane", fmt: kM, min: 0.0005, rows: [["Outbound", "Caleb", 0.444], ["Expansion", "Heather", 0.28], ["New Business", "Sam", 0.14]] },
     series: { vals: [0.22, 0.31, 0.18, 0.4, 0.52, 0.864], lo: 0, hi: 1, ticks: [0, 0.5, 1], fmt: kM, valFmt: kM, tgt: 0.3, tLabel: "Tolerance $300K" } },
-  "chat:nrr": { id: "chat:nrr", label: "SMB renewals touched", value: "38%", text: C.navy, fill: C.navyFill, f: 0.38, foot: "11 of 29 due by Dec 31", pct: "38%", pctColor: "#9b1b5a", hover: "4 quiet for 60 days",
+  "chat:nrr": { id: "chat:nrr", label: "SMB renewals touched", value: "38%", text: C.navy, fill: C.navyFill, f: 0.38, foot: "11 of 29 due by Dec 31", pct: "38%", pctColor: C.alert, hover: "4 quiet for 60 days",
     desc: "Share of Jordan's SMB renewals due by Dec 31 with contact this month. Pinned from North.", owner: "Jordan", lenses: [["monthly", "Monthly"]], openFoot: "11 of 29 renewals touched this month", openPct: "38%", linked: "From North · NRR dip in SMB", secondary: "Pin to Dashboard",
     moversTitle: "Quiet for 60 days", movers: [["Brightline", "Renews Nov 14", "$46K", C.navy, C.alert], ["Copperleaf", "Renews Nov 30", "$41K", C.navy, C.alert], ["Hartwell", "Renews Dec 9", "$38K", C.navy, C.alert], ["Ostara", "Renews Dec 22", "$35K", C.navy, C.alert]],
     series: { line: true, vals: [61, 58, 55, 49, 44, 38], lo: 30, hi: 70, ticks: [40, 50, 60], fmt: (v) => `${v}%`, valFmt: (v) => `${v}%`, unit: "pts", tgt: 60, tLabel: "Target 60%" } },
@@ -986,8 +986,8 @@ export function TrendPlot({ c, p, H = 102, mini = false, ghost = false }) {
         })}
           {unit && <path d={unit.d} fill={colOf(at)} opacity={show} />}</g>
         {ghost && vals.map((_, i) => { const h = (0.32 + 0.1 * Math.sin(i * 0.9) + 0.06 * Math.sin(i * 0.31)) * (H - FLAG - 6); return <rect key={"g" + i} className="cc-ghost" x={xOf(i) - bw / 2} y={H - h} width={bw} height={h} style={{ "--i": i }} />; })}
-        <rect x="0" y={H - 0.5} width={W} height="0.5" fill="#e8e8e8" />
-        {unit && <text x={unit.tx} y="15" fontSize="12" fontWeight="500" fill="#fefbf9" opacity={show} style={{ pointerEvents: "none" }}>{lab}</text>}
+        <rect x="0" y={H - 0.5} width={W} height="0.5" fill={C.line} />
+        {unit && <text x={unit.tx} y="15" fontSize="12" fontWeight="500" fill={C.paper} opacity={show} style={{ pointerEvents: "none" }}>{lab}</text>}
       </svg>
     </div>
   );
@@ -1095,13 +1095,13 @@ function RingPlot({ c, p, mini = false }) {
               const i = Math.floor((((Math.atan2(dx, -dy) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2)) * N) % N, k = partOf(i);
               if (k !== hov) { setOrg(i); setHov(k); }
             }}>
-            <circle r={ri + SW / 2 + 0.5} fill="#fefbf9" />
+            <circle r={ri + SW / 2 + 0.5} fill={C.paper} />
             {[...parts.map((q, k) => k), -1].map((k) => (
               <g key={k} className={`cc-ring-part${hov === k ? " is-on" : ""}${hov != null && hov !== k ? " is-dim" : ""}`} filter="url(#grain)"
                 onClick={() => attach(k >= 0 ? `${c.title} · ${parts[k].l} · ${fmt(parts[k].v)}` : `${c.title} · ${c.rest ? c.rest[0] : "the rest"} · ${fmt(restV)}`)}>
                 {Array.from({ length: N }, (_, i) => {
                   if (partOf(i) !== k) return null;
-                  const t = stag(sp, i, N, 0.7), e = 1 - Math.pow(1 - t, 3), col = lerpHex("#ededed", k >= 0 ? parts[k].col : (c.restCol || "#ededed"), Math.min(1, t * 1.6));
+                  const t = stag(sp, i, N, 0.7), e = 1 - Math.pow(1 - t, 3), col = lerpHex(C.tray, k >= 0 ? parts[k].col : (c.restCol || C.tray), Math.min(1, t * 1.6));
                   return <g key={i} transform={`rotate(${((i + 0.5) * 360) / N})`}><g style={{ transform: `scaleY(${0.35 + 0.65 * e})`, transformBox: "fill-box", transformOrigin: "50% 100%" }}><path className="cc-wedge" d={WEDGE} fill={col} style={{ "--d": Math.abs(i - org) }} /></g></g>;
                 })}
               </g>
@@ -1199,7 +1199,7 @@ function VizCard({ c, p, onAct, onExpand, full, rich }) {
 }
 // a table answer: the family table (the one a card opens into), in the card itself. Click a row and that row opens in the
 // same card: its numbers in the stats strip, where it stands, and its own next step in the tray. The back button returns.
-const ST_COL = { Onboarding: PURPLE, Live: TEAL, "At risk": "#9b1b5a" };
+const ST_COL = { Onboarding: PURPLE, Live: TEAL, "At risk": C.alert };
 const BACK = <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6.2 2 3.2 5l3 3" /></svg>;
 function TableCard({ c, onAct, onExpand, full, rich }) {
   const T = c.table, [sel, setSel] = useState(null), r = sel != null ? T.rows[sel] : null, d = r && c.detail ? c.detail[r[0]] : null;
@@ -1782,8 +1782,8 @@ const ModeIcon = ({ k, size = 15 }) => (
 // off: navy · on: purple, lighter than navy so it sits in the soft glass instead of on top of it
 const TargetIcon = ({ on }) => (
   // a bullseye: two rings and a solid centre
-  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke={on ? "#744ccb" : NAVY} strokeWidth="1.4" aria-hidden="true" style={{ transition: "stroke .2s" }}>
-    <circle cx="10" cy="10" r="7.6" /><circle cx="10" cy="10" r="4.5" /><circle className="dot" cx="10" cy="10" r="1.75" fill={on ? "#744ccb" : NAVY} stroke="none" />
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke={on ? C.purpleT : NAVY} strokeWidth="1.4" aria-hidden="true" style={{ transition: "stroke .2s" }}>
+    <circle cx="10" cy="10" r="7.6" /><circle cx="10" cy="10" r="4.5" /><circle className="dot" cx="10" cy="10" r="1.75" fill={on ? C.purpleT : NAVY} stroke="none" />
   </svg>
 );
 const CtxIcon = ({ k }) => k === "text"
@@ -2030,7 +2030,7 @@ function pinMatch(what, metrics) {
 // ------------------------------------------------------------------ teammates in the chat
 // One chat: a conversation is about one subject and anyone can be in it. A teammate's message reads like an agent's (face,
 // name, role, then what they said); people joining is one quiet line; a project's brief is where the conversation landed
-function PFace({ id, size = 18 }) { const p = PEOPLE[id], ph = PHOTOS[id]; return <span className={`tp-face${ph ? " is-ph" : ""}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.5), background: ph ? `center/cover url(${ph})` : p ? p.col : "#1f5a8c" }}>{ph ? null : p ? p.n[0] : "S"}</span>; }
+function PFace({ id, size = 18 }) { const p = PEOPLE[id], ph = PHOTOS[id]; return <span className={`tp-face${ph ? " is-ph" : ""}`} style={{ width: size, height: size, fontSize: Math.round(size * 0.5), background: ph ? `center/cover url(${ph})` : p ? p.col : C.navyFill }}>{ph ? null : p ? p.n[0] : "S"}</span>; }
 // one of a lead's agents (their animal, from the team art), answering as themselves
 const lcFirst = (x) => x.charAt(0).toLowerCase() + x.slice(1);
 function SubMsg({ m, M }) {

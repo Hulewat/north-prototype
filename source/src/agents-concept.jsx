@@ -16,6 +16,7 @@ import { Puppet } from "./puppet.jsx";
 import { ChatVisual, DocCard, TrendPlot } from "./chat.jsx";
 import { LANES as HLANES, status as hStatus, OWNERS, DESC } from "./health.jsx";
 import { getWho, useWho, seatOf, SEATS } from "./seat.js";
+import { C as TK } from "./lib.js";
 
 // ---------------------------------------------------------------- dials
 const SPEC = {
@@ -87,8 +88,8 @@ const OUTBOUND = {
     { s: "Found what moved it", f: "Demos held fell from 26 to 11 after Oct 14. Deals that closed came in 40% smaller than September.", src: "HubSpot", n: 9 },
   ],
   rulesUsed: ["Pace is the straight line to the month's target", "Compare with last month before calling something a drop"],
-  people: [{ who: "You", ini: "BE", c: "#7395b3", role: "Asked for this" }, { who: "Caleb", ini: "CA", c: "#6d4fc2", role: "Tagged · can view" }],
-  thread: [{ who: "You", ini: "BE", c: "#7395b3", at: "@Caleb", msg: "hey, check this out", when: "10 min ago" }],
+  people: [{ who: "You", ini: "BE", c: TK.mtd, role: "Asked for this" }, { who: "Caleb", ini: "CA", c: TK.purple, role: "Tagged · can view" }],
+  thread: [{ who: "You", ini: "BE", c: TK.mtd, at: "@Caleb", msg: "hey, check this out", when: "10 min ago" }],
   act: "Approve the move",
 };
 const NEEDS = [
@@ -214,7 +215,7 @@ function Step({ p, s, i, D, upd, cmOpen, setCmOpen }) {
       </div>
       {cms.map((c, k) => (
         <div key={k} className="sp-cm">
-          <div className="sp-cm-m"><Ava p={{ ini: "BE", c: "#7395b3" }} size={18} /><span><b>You</b> {c.text}</span></div>
+          <div className="sp-cm-m"><Ava p={{ ini: "BE", c: TK.mtd }} size={18} /><span><b>You</b> {c.text}</span></div>
           <AnimatePresence>{c.reply ? <motion.div className="sp-cm-m is-r" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}><Orb id={s.ag} size={18} /><span><b>{a.n}</b> {c.reply}</span></motion.div>
             : <div className="sp-cm-m is-r is-wait"><Orb id={s.ag} size={18} live /><span>{a.n} is reading…</span></div>}</AnimatePresence>
         </div>
@@ -381,7 +382,7 @@ function cubicCo(a, b, t) { const u = 1 - t, c1 = { x: a.x + 30, y: a.y - 40 }, 
 function Thumb({ kind, m }) {
   if (kind === "forecast") { // a little waterfall: base, two levers, the total against the plan dot
     const bars = [[0, 0.78], [0.78, 0.1], [0.88, 0.07], [0, 0.95]];
-    return <svg className="th" width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">{bars.map(([b, h], i) => { const k = Math.max(0, Math.min(1, m * 4 - i)); return <rect key={i} x={4 + i * 15} y={42 - (b + h * k) * 40} width="11" height={h * k * 40} fill="currentColor" opacity={i === 3 ? 1 : 0.55} />; })}<circle cx="57.5" cy={42 - 0.94 * 40} r="2.5" fill="#ff725c" /></svg>;
+    return <svg className="th" width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">{bars.map(([b, h], i) => { const k = Math.max(0, Math.min(1, m * 4 - i)); return <rect key={i} x={4 + i * 15} y={42 - (b + h * k) * 40} width="11" height={h * k * 40} fill="currentColor" opacity={i === 3 ? 1 : 0.55} />; })}<circle cx="57.5" cy={42 - 0.94 * 40} r="2.5" fill={TK.coral} /></svg>;
   }
   const n = 7, shown = m * n; // a page writing itself, line by line
   return <svg className="th" width="64" height="44" viewBox="0 0 64 44" aria-hidden="true">{Array.from({ length: n }, (_, i) => { const k = Math.max(0, Math.min(1, shown - i)), w = (i === 0 ? 34 : i % 3 === 2 ? 40 : 56) * k; return <rect key={i} x="4" y={4 + i * 5.6} width={w} height={i === 0 ? 3 : 2} rx="1" fill="currentColor" opacity={i === 0 ? 1 : 0.55} />; })}</svg>;
@@ -415,7 +416,7 @@ function LiveDoc({ p, D }) {
           <motion.div key={b.id} className={`doc-p${e ? " is-ed" : ""}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
             <span className="doc-from"><Orb id={b.from} size={14} />{b.from === "orin" ? "Orin" : `From ${AG[b.from].n}`}</span>
             <p>{typing ? <>{b.t.slice(0, Math.floor(b.t.length * k))}<i className="ty-c" /></> : e && e.state === "rewriting" ? <Typed text={b.alt} ms={D.typeMs} /> : text}</p>
-            {e && <div className="doc-note"><Ava p={{ ini: "BE", c: "#7395b3" }} size={16} /><span><b>You</b> {e.note}</span>
+            {e && <div className="doc-note"><Ava p={{ ini: "BE", c: TK.mtd }} size={16} /><span><b>You</b> {e.note}</span>
               <span className="doc-rep"><Orb id="orin" size={14} live={e.state !== "done"} />{e.state === "reading" ? "Orin is reading…" : e.state === "rewriting" ? "Rewriting this…" : "Done. Rewrote it with your note."}</span></div>}
             {!typing && !e && <button className="doc-c" onClick={() => { setCm(b.id); setTxt(""); }}>Comment</button>}
             <AnimatePresence>{cm === b.id && (
@@ -995,7 +996,7 @@ const laneSaid = (li) => { const row = HLANES[li][3][LANE_KPI[li][0]], ref = row
 const kpiOf = (i) => { const [r, n] = LANE_KPI[i], row = HLANES[i][3][r]; return { n, v: row[1], s: row[3], p: row[2] }; };
 // a lane's number as a progress bar, in the same language as Home's goals and the heatmap: value, where it stands, how full,
 // and the pace mark where there is one. All of it from Company Health.
-const GOAL_C = { dark: { on: "#7cc4c9", behind: "#b4a1ff", off: "#ff8a7a", none: "rgba(233,238,243,.4)" }, light: { on: "#098486", behind: "#744ccb", off: "#9b1b5a", none: "#7f7f7f" } }; // North's own status colours
+const GOAL_C = { dark: { on: "#7cc4c9", behind: "#b4a1ff", off: "#ff8a7a", none: "rgba(233,238,243,.4)" }, light: { on: "#098486", behind: TK.purpleT, off: TK.alert, none: TK.mute } }; // North's own status colours
 // the ticks from Home's Booked ARR chart, small: filled ticks are what's done, the grey run is the shortfall to pace,
 // the pace tick is marked, the rest of the target is an outline
 const NT = 56;
@@ -1248,7 +1249,7 @@ const SHAPE = (id) => { let h = 0; for (const c of id) h = (h * 31 + c.charCodeA
 // Example content (the prototype has no image job): three reminder visuals, drawn in North's own type and colours.
 const IMG = [
   { bg: "#0f2233", fg: "#fff", ac: "#ff8a7a", k: "time", h: ["Tomorrow,", "2:00 pm"], s: "Your Fello demo" },
-  { bg: "#ededed", fg: "#093555", ac: "#744ccb", k: "seat", h: ["Your seat", "is saved"], s: "Inbound webinar · Thu" },
+  { bg: TK.tray, fg: TK.navy, ac: TK.purpleT, k: "seat", h: ["Your seat", "is saved"], s: "Inbound webinar · Thu" },
   { bg: "#2a1f4d", fg: "#fff", ac: "#f7a3ec", k: "yes", h: ["Reply YES", "to confirm"], s: "One tap. That’s it." },
 ];
 function ImgTile({ t, p = 1, big }) {
@@ -2262,7 +2263,7 @@ function DailyBars({ light, k = "daily" }) {
   // spikes sit tight, four to a day, stepping evenly between each day's value (no added noise); solid colour with grain
   const box = useRef(null), W = useW(box), S = OUTBOUND_CARD.series, days = S.length, PER = 4, H = 118, FLAG = 22, base = H - 18, m = OUTBOUND_CARD.mark.at;
   const vals = []; for (let i = 0; i < (days - 1) * PER + 1; i++) { const t = i / PER, a0 = Math.floor(t), a1 = Math.min(days - 1, a0 + 1); vals.push(S[a0] + (S[a1] - S[a0]) * (t - a0)); }
-  const max = Math.max(...S), dayW = W / 31, pitch = dayW / PER, bw = Math.max(1, pitch * 0.5), col = light ? "#744ccb" : "#b4a1ff";
+  const max = Math.max(...S), dayW = W / 31, pitch = dayW / PER, bw = Math.max(1, pitch * 0.5), col = light ? TK.purpleT : "#b4a1ff";
   const xOf = (i) => (i / PER) * dayW + dayW / 2, lab = OUTBOUND_CARD.mark.label, fw = lab.length * 6.4 + 16, side = xOf(m * PER) + fw > W ? -fw : 0;
   return (
     <div ref={box} className="jv">
@@ -2271,7 +2272,7 @@ function DailyBars({ light, k = "daily" }) {
           return <motion.rect key={i} x={xOf(i) - bw / 2} width={bw} fill={col} initial={first.current ? { y: base, height: 0 } : false} animate={{ y: base - h, height: h }} transition={{ duration: 0.55, ease: VE, delay: 0.05 + i * 0.005 }} />; })}</g>
         <rect x="0" y={base - 0.5} width={W} height="0.5" fill="var(--cardln)" />
         <rect x={xOf(m * PER) - 0.5} y="0" width="1" height={base} fill="var(--coral)" />
-        <g transform={`translate(${xOf(m * PER) + side} 0)`}><rect height={FLAG} width={fw} fill="var(--coral)" /><text x="8" y="15" fontSize="11.5" fontWeight="500" fill="#fefbf9">{lab}</text></g>
+        <g transform={`translate(${xOf(m * PER) + side} 0)`}><rect height={FLAG} width={fw} fill="var(--coral)" /><text x="8" y="15" fontSize="11.5" fontWeight="500" fill={TK.paper}>{lab}</text></g>
         <VizText x={0} y={H - 2}>Oct 1</VizText><VizText x={xOf((days - 1) * PER)} y={H - 2} a="middle" c="var(--f2)">Today</VizText><VizText x={W} y={H - 2} a="end">Oct 31</VizText>
       </svg>
     </div>
@@ -2612,7 +2613,7 @@ function JobView({ c, D, onBack }) {
   const [mode, setMode] = useState("once"), [fb, setFb] = useState("");
   const tr = (i) => ({ initial: { opacity: 0, y: 10, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)" }, transition: { duration: D.open.duration, ease: D.open.ease, delay: 0.05 + i * D.stagger } });
   const a = AG[c.agent], isOut = c.id === "riley-out";
-  const people = c.people || (c.owner ? [{ who: "You", ini: "BE", c: "#7395b3", role: "Sent to you" }, { who: c.owner, ini: c.owner.slice(0, 2).toUpperCase(), c: "#098486", role: "Owns these accounts" }] : []);
+  const people = c.people || (c.owner ? [{ who: "You", ini: "BE", c: TK.mtd, role: "Sent to you" }, { who: c.owner, ini: c.owner.slice(0, 2).toUpperCase(), c: "#098486", role: "Owns these accounts" }] : []);
   return (
     <motion.div className="jv" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
       <motion.button className="jv-back" onClick={onBack} {...tr(0)}>{BACK}Agents</motion.button>

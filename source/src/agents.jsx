@@ -4,7 +4,7 @@
 import { NorthLogo } from "./marks.jsx";
 import React, { useId, useState, useEffect, useLayoutEffect, useRef } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { toMotion } from "./lib.js";
+import { C, toMotion } from "./lib.js";
 import { mountOrb } from "./orbgl.js";
 import { FACES, BODIES, BODY_ASPECT } from "./crew.js";
 import { getWho, scrub } from "./seat.js";
@@ -16,7 +16,7 @@ export const AGENTS = {
   calvin: { id: "calvin", n: "Calvin", role: "Customer value", col: "#b4233c" },
   marco: { id: "marco", n: "Marco", role: "Marketing OS", col: "#e0479a" },
   fia: { id: "fia", n: "Fia", role: "Knowledge base", col: "#d9a01e" },
-  north: { id: "north", n: "North", role: "", col: "#093555" }, // North itself, when it answers about the agents' work (not one of AGENT_IDS)
+  north: { id: "north", n: "North", role: "", col: C.navy }, // North itself, when it answers about the agents' work (not one of AGENT_IDS)
 };
 export const AGENT_IDS = ["orin", "riley", "calvin", "marco", "fia"];
 // the three who weigh in on the numbers by default (a huddle, "convene the team"); Marco and Fia join when you name them
@@ -201,8 +201,8 @@ export const agentsIn = (text) => AGENT_IDS.filter((id) => new RegExp(`@${id}\\b
 // (not concentric), its edge creasing where it meets the glass. Inside, silky colour folds — soft fields, a sharper
 // crease band, a light ridge — that drift and turn while the body itself slowly changes shape. Pastel, not saturated.
 const PAL = {
-  calvin: { base: "#fefbf9", w: "#fefbf9", a: "#ff9ff1", b: "#ffc0f7", c: "#c9aaff", d: "#93ddf4", e: "#a9b6ff", f: "#ffc7b6", crease: "#e173d6", low: "#8fa2ff", rimA: "#ffc9f2", rimB: "#c8f5ff" },
-  orin:   { base: "#fff5ef", w: "#fefbf9", a: "#ff8f74", b: "#ffbca2", c: "#ffd394", d: "#ffa3c2", e: "#ffb08a", f: "#ffe1b4", crease: "#ec6b52", low: "#ff8fa8", rimA: "#ffd3c4", rimB: "#ffe9bd" },
+  calvin: { base: C.paper, w: C.paper, a: "#ff9ff1", b: "#ffc0f7", c: "#c9aaff", d: "#93ddf4", e: "#a9b6ff", f: "#ffc7b6", crease: "#e173d6", low: "#8fa2ff", rimA: "#ffc9f2", rimB: "#c8f5ff" },
+  orin:   { base: "#fff5ef", w: C.paper, a: "#ff8f74", b: "#ffbca2", c: "#ffd394", d: "#ffa3c2", e: "#ffb08a", f: "#ffe1b4", crease: "#ec6b52", low: "#ff8fa8", rimA: "#ffd3c4", rimB: "#ffe9bd" },
   riley:  { base: "#f4f4ff", w: "#fbfbff", a: "#9a90ff", b: "#c2b9ff", c: "#7f8dff", d: "#86ddef", e: "#b0a4ff", f: "#d9d3ff", crease: "#6a62e6", low: "#6f87ff", rimA: "#d8d1ff", rimB: "#c6f2fb" },
 };
 // a closed 8-point blob around (50,50): radii per point, so variants share one structure and can morph into each other

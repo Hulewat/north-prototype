@@ -180,7 +180,7 @@ export function BookedTicks({ p }) {
               const g = k < nP ? stag(gapP, k - nA - 1, nP - nA - 1, spread) : 0;
               return (
                 <rect key={i} x={x + 0.25} y={ky + 0.25} width={tw - 0.5} height={kh - 0.5} rx={1}
-                  fill={mixHex(C.paper, C.well, g)} stroke={mixHex(C.line, C.edge, g)} strokeWidth={0.5}
+                  fill={mixHex(C.paper, C.tray, g)} stroke={mixHex(C.line, C.edge, g)} strokeWidth={0.5}
                   opacity={tIn} />
               );
             })}
@@ -242,10 +242,10 @@ export function WinRings({ p }) {
             </defs>
             <circle cx={cx} cy={cy} r={104.5} fill={C.paper} />
             <g transform={zr(outP)} opacity={Math.min(1, outP * 2.2)}>
-              <circle cx={cx} cy={cy} r={ro} fill="none" stroke="#ededed" strokeWidth={sw} strokeDasharray={dash(ro)} transform={`rotate(-90 ${cx} ${cy})`} />
+              <circle cx={cx} cy={cy} r={ro} fill="none" stroke={C.tray} strokeWidth={sw} strokeDasharray={dash(ro)} transform={`rotate(-90 ${cx} ${cy})`} />
             </g>
             <g transform={zr(inP)} opacity={Math.min(1, inP * 2.2)}>
-              <circle cx={cx} cy={cy} r={ri} fill="none" stroke="#ededed" strokeWidth={sw} strokeDasharray={dash(ri)} transform={`rotate(-90 ${cx} ${cy})`} />
+              <circle cx={cx} cy={cy} r={ri} fill="none" stroke={C.tray} strokeWidth={sw} strokeDasharray={dash(ri)} transform={`rotate(-90 ${cx} ${cy})`} />
             </g>
             <g transform={zr(inP)}><g clipPath="url(#wedge-goal)" opacity={dimGoal}>
               <g filter="url(#grain)">
@@ -470,7 +470,7 @@ export function ExpansionLines({ p, d: cfg = EXP_LINES, narrow = false, bare = f
           </text>)}
           {cfg.ticks.map((v) => (
             <g key={v} opacity={win(p, 0, 0.25)}>
-              <line x1={x0} y1={Y(v) + 0.25} x2={x1} y2={Y(v) + 0.25} stroke={v === 0 ? "#d3d3d3" : C.line} strokeWidth={v === 0 ? 1 : 0.5} />
+              <line x1={x0} y1={Y(v) + 0.25} x2={x1} y2={Y(v) + 0.25} stroke={v === 0 ? C.edge : C.line} strokeWidth={v === 0 ? 1 : 0.5} />
               <Small x={x0 - 8} y={Y(v) + 3.5} anchor="end">{money(v)}</Small>
             </g>
           ))}

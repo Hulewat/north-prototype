@@ -19,8 +19,9 @@ import { agentJobs } from "./goals.jsx";
 import { Bar } from "./work.jsx";
 import { useTick } from "./goals.jsx";
 import { AGENTS } from "./agents.jsx";
+import { C } from "./lib.js";
 
-const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
+const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1];
 const RISE = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE, delay: Math.min(i, 14) * 0.03 + 0.04 } } });
 const NAME = { seth: "Beyonce", jordan: "Jordan", sam: "Sam" };
 const until = (m) => { const d = m - NOW_MIN, h = Math.floor(d / 60), mm = d % 60; return d <= 0 ? "now" : h ? `in ${h}h${mm ? ` ${mm}m` : ""}` : `in ${mm}m`; };

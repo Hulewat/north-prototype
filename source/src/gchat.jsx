@@ -4,7 +4,7 @@
 // The North thread keeps one link back; the conversation itself lives in Google Chat.
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { toMotion } from "./lib.js";
+import { C, toMotion } from "./lib.js";
 import { Orb, AGENTS } from "./agents.jsx";
 
 export const PEOPLE = [
@@ -51,7 +51,7 @@ export function suggestFor(text) {
 }
 export function namesIn(text) { const s = (text || "").toLowerCase(); return PEOPLE.filter((p) => new RegExp(`\\b${p.n.toLowerCase()}\\b`).test(s)).map((p) => p.id); }
 
-export const Ava = ({ id, size = 22 }) => { const p = byId(id); const hue = { caleb: "#6d4fc2", heather: "#098486", lisa: "#ff725c", rick: "#093555", dustin: "#7f9bb2", pd: "#b0742a", jordan: "#9b1b5a", you: "#093555", north: "#093555" }[id] || "#093555";
+export const Ava = ({ id, size = 22 }) => { const p = byId(id); const hue = { caleb: C.purple, heather: "#098486", lisa: C.coral, rick: C.navy, dustin: "#7f9bb2", pd: "#b0742a", jordan: C.alert, you: C.navy, north: C.navy }[id] || C.navy;
   return <i className="gc-ava" style={{ width: size, height: size, background: hue, fontSize: size * 0.42 }}>{id === "north" ? "N" : id === "you" ? "S" : (p ? p.n[0] : "?")}</i>; };
 export const GcIcon = ({ size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">
@@ -97,7 +97,7 @@ export function applyCommand(g, text, initial = false) {
 // the attached chart, small and legible in a chat card (no squeezed versions of the big charts)
 function MiniRows({ c }) {
   const rows = c.kind === "radial" ? c.parts.map(([l, v, col]) => [l, v / c.whole, `$${v >= 1000 ? (v / 1000).toFixed(2) + "M" : Math.round(v) + "K"}`, col])
-    : c.rows ? c.rows.map(([l, f, v]) => [l, f, v, "#093555"]) : [];
+    : c.rows ? c.rows.map(([l, f, v]) => [l, f, v, C.navy]) : [];
   if (!rows.length) return null;
   return <div className="gc-rows">{rows.map(([l, f, v, col]) => (
     <div key={l} className="gc-r"><span>{l}</span><i><b style={{ width: `${Math.max(4, f * 100)}%`, background: col }} /></i><em>{v}</em></div>

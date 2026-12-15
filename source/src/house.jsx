@@ -9,6 +9,7 @@ import { motion, AnimatePresence, useMotionValue, animate } from "motion/react";
 import { DialRoot, useDialKit } from "dialkit";
 import { Orb } from "./agents.jsx";
 import { SEATS, ASKED } from "./team-data.js";
+import { C } from "./lib.js";
 
 const DIALS = {
   walk: ["Walking speed (px/s)", [260, 80, 700, 10]],
@@ -96,9 +97,9 @@ function Back({ who, sky, knock }) {
       {/* shell + roof sign */}
       <rect x="120" y="128" width="980" height="632" fill="#e6dacc" />
       <rect x="108" y="116" width="1004" height="16" rx="2" fill="#d6c6b4" />
-      <g transform="translate(600 72)"><rect x="-2" y="20" width="3" height="26" fill="#9c8675" /><rect x="-58" y="-6" width="116" height="30" rx="4" fill="#093555" />
-        <path d="M-40 9 L-37 1 L-34 9 L-37 17 Z" fill="#fff" /><text x="-26" y="14" fill="#fefbf9" fontSize="13" fontWeight="600" letterSpacing="2.5">NORTH</text></g>
-      <line x1="1010" y1="116" x2="1010" y2="78" stroke="#9c8675" strokeWidth="2" /><circle cx="1010" cy="76" r="3" fill="#ff725c" />
+      <g transform="translate(600 72)"><rect x="-2" y="20" width="3" height="26" fill="#9c8675" /><rect x="-58" y="-6" width="116" height="30" rx="4" fill={C.navy} />
+        <path d="M-40 9 L-37 1 L-34 9 L-37 17 Z" fill="#fff" /><text x="-26" y="14" fill={C.paper} fontSize="13" fontWeight="600" letterSpacing="2.5">NORTH</text></g>
+      <line x1="1010" y1="116" x2="1010" y2="78" stroke="#9c8675" strokeWidth="2" /><circle cx="1010" cy="76" r="3" fill={C.coral} />
 
       {/* upstairs: Fia — restless; notes everywhere */}
       <rect x="140" y="140" width="260" height="290" fill="#f6d5c5" />
@@ -109,9 +110,9 @@ function Back({ who, sky, knock }) {
       <rect x="410" y="140" width="260" height="290" fill="#dad7ec" />
       <rect x="428" y="166" width="104" height="132" fill="#c4bedf" />
       {[0, 1, 2].map((r) => <g key={r}><rect x="428" y={208 + r * 44} width="104" height="4" fill="#a9a1cf" />
-        {Array.from({ length: 8 }, (_, i) => <rect key={i} x={433 + i * 12} y={172 + r * 44} width="9" height="36" fill={["#6d4fc2", "#8b7ff0", "#5d6a8a", "#9aa4c2"][(i + r) % 4]} />)}</g>)}
-      <rect x="560" y="176" width="92" height="62" rx="2" fill="#f9f9f9" /><polyline points="570,226 586,214 600,218 614,200 628,204 642,188" fill="none" stroke="#6d4fc2" strokeWidth="2" />
-      <circle cx="606" cy="276" r="18" fill="#f9f9f9" /><line x1="606" y1="276" x2="606" y2="264" stroke="#093555" strokeWidth="2" /><line x1="606" y1="276" x2="615" y2="276" stroke="#093555" strokeWidth="2" />
+        {Array.from({ length: 8 }, (_, i) => <rect key={i} x={433 + i * 12} y={172 + r * 44} width="9" height="36" fill={[C.purple, "#8b7ff0", "#5d6a8a", "#9aa4c2"][(i + r) % 4]} />)}</g>)}
+      <rect x="560" y="176" width="92" height="62" rx="2" fill="#f9f9f9" /><polyline points="570,226 586,214 600,218 614,200 628,204 642,188" fill="none" stroke={C.purple} strokeWidth="2" />
+      <circle cx="606" cy="276" r="18" fill="#f9f9f9" /><line x1="606" y1="276" x2="606" y2="264" stroke={C.navy} strokeWidth="2" /><line x1="606" y1="276" x2="615" y2="276" stroke={C.navy} strokeWidth="2" />
       {/* Felix — warm; plants and pictures */}
       <rect x="680" y="140" width="260" height="290" fill="#f2d4e4" />
       <Win x={836} y={176} w={80} h={78} />
@@ -132,13 +133,13 @@ function Back({ who, sky, knock }) {
       <rect x="140" y="450" width="330" height="290" fill="#dbe4ee" />
       <Win x={162} y={482} w={70} h={92} />
       <circle cx="330" cy="540" r="58" fill="url(#glow)" className="north-glow" />
-      <path d="M330 512 L340 540 L330 568 L320 540 Z" fill="#093555" />
+      <path d="M330 512 L340 540 L330 568 L320 540 Z" fill={C.navy} />
       <rect x="470" y="450" width="10" height="290" fill="#d6c6b4" />
       {/* your office */}
       <rect x="480" y="450" width="460" height="290" fill="#efe8de" />
-      <rect x="500" y="478" width="248" height="160" rx="4" fill="#d3d3d3" /><rect x="506" y="484" width="236" height="148" rx="2" fill="#fefbf9" /><rect x="560" y="638" width="120" height="5" rx="2" fill="#b9b2a8" />
+      <rect x="500" y="478" width="248" height="160" rx="4" fill={C.edge} /><rect x="506" y="484" width="236" height="148" rx="2" fill={C.paper} /><rect x="560" y="638" width="120" height="5" rx="2" fill="#b9b2a8" />
       <Win x={786} y={484} w={110} h={92} />
-      <Chair x={836} y={630} c="#093555" />
+      <Chair x={836} y={630} c={C.navy} />
       <Plant x={918} y={718} s={0.9} />
       <rect x="140" y="728" width="810" height="12" fill="#c9a587" />
       {/* stairwell */}
@@ -150,7 +151,7 @@ function Back({ who, sky, knock }) {
       {/* the wall to your office, and your door */}
       <rect x="940" y="450" width="10" height="290" fill="#d6c6b4" />
       <g className={knock ? "door is-knock" : "door"} key={knock}><rect x="937" y="636" width="16" height="104" rx="2" fill="#9b7556" /><circle cx="951" cy="690" r="2.6" fill="#e8c77a" /></g>
-      <rect x="958" y="612" width="74" height="16" rx="2" fill="#f9f9f9" /><text x="995" y="623.5" textAnchor="middle" fontSize="9.5" fontWeight="600" fill="#093555">{SEATS[who].n.toUpperCase()}</text>
+      <rect x="958" y="612" width="74" height="16" rx="2" fill="#f9f9f9" /><text x="995" y="623.5" textAnchor="middle" fontSize="9.5" fontWeight="600" fill={C.navy}>{SEATS[who].n.toUpperCase()}</text>
       {night && <g fill="#fff3c4" opacity=".14">{[[140, 140, 800, 290], [140, 450, 800, 290]].map(([x, y, w, h], i) => <rect key={i} x={x} y={y} width={w} height={h} />)}</g>}
     </svg>
   );
@@ -161,10 +162,10 @@ function Front() {
     <svg className="layer front" viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden="true">
       {IDS.map((id) => { const x = DESK[id]; return (<g key={id}>
         <rect x={x - 64} y="354" width="128" height="9" rx="2" fill="#a07b5f" /><rect x={x - 58} y="363" width="116" height="55" fill="#b8916f" /><rect x={x - 52} y="372" width="104" height="2" fill="#a07b5f" />
-        <path d={`M${x + 22} 354 L${x + 26} 332 H${x + 54} L${x + 50} 354 Z`} fill="#c9ced6" /><circle cx={x + 38} cy="343" r="2.5" fill="#fefbf9" />
+        <path d={`M${x + 22} 354 L${x + 26} 332 H${x + 54} L${x + 50} 354 Z`} fill="#c9ced6" /><circle cx={x + 38} cy="343" r="2.5" fill={C.paper} />
       </g>); })}
       <rect x="764" y="664" width="150" height="9" rx="2" fill="#7f6450" /><rect x="770" y="673" width="138" height="55" fill="#937359" />
-      <path d="M806 664 L810 640 H838 L834 664 Z" fill="#c9ced6" /><line x1="880" y1="664" x2="890" y2="630" stroke="#093555" strokeWidth="2" /><path d="M882 628 H902 L896 618 H888 Z" fill="#ffd98a" />
+      <path d="M806 664 L810 640 H838 L834 664 Z" fill="#c9ced6" /><line x1="880" y1="664" x2="890" y2="630" stroke={C.navy} strokeWidth="2" /><path d="M882 628 H902 L896 618 H888 Z" fill="#ffd98a" />
       <ellipse cx="320" cy="676" rx="92" ry="12" fill="#b8916f" /><rect x="314" y="684" width="12" height="44" fill="#a07b5f" /><rect x="290" y="724" width="60" height="5" rx="2" fill="#a07b5f" />
       <polyline points="954,404 1056,555 1080,555" fill="none" stroke="#8d7866" strokeWidth="2.5" /><polyline points="1080,566 1058,566 956,712" fill="none" stroke="#8d7866" strokeWidth="2.5" />
     </svg>
@@ -175,15 +176,15 @@ function Front() {
 function Prop({ act, D }) {
   const r = D.orb / 2;
   if (act.k === "phone") return (<span className="prop" style={{ left: r + 2, top: -r * 0.2 }}>
-    <svg width="34" height="34" viewBox="0 0 34 34"><rect x="2" y="6" width="11" height="20" rx="2.5" fill="#093555" /><rect x="4" y="9" width="7" height="12" rx="1" fill="#7fa6c9" />
-      <motion.path d="M17 10 Q22 16 17 22" stroke="#093555" strokeWidth="1.6" fill="none" strokeLinecap="round" animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1.1, repeat: Infinity }} />
-      <motion.path d="M21 6 Q29 16 21 26" stroke="#093555" strokeWidth="1.6" fill="none" strokeLinecap="round" animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1.1, repeat: Infinity, delay: 0.25 }} /></svg></span>);
+    <svg width="34" height="34" viewBox="0 0 34 34"><rect x="2" y="6" width="11" height="20" rx="2.5" fill={C.navy} /><rect x="4" y="9" width="7" height="12" rx="1" fill="#7fa6c9" />
+      <motion.path d="M17 10 Q22 16 17 22" stroke={C.navy} strokeWidth="1.6" fill="none" strokeLinecap="round" animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1.1, repeat: Infinity }} />
+      <motion.path d="M21 6 Q29 16 21 26" stroke={C.navy} strokeWidth="1.6" fill="none" strokeLinecap="round" animate={{ opacity: [0, 1, 0] }} transition={{ duration: 1.1, repeat: Infinity, delay: 0.25 }} /></svg></span>);
   if (act.k === "sandwich") return <Sandwich r={r} />;
   if (act.k === "coffee") return (<span className="prop" style={{ left: r - 4, top: r * 0.15 }}>
     <svg width="30" height="40" viewBox="0 0 30 40">{[6, 13].map((x, i) => <motion.path key={x} d={`M${x} 16 C${x - 4} 10 ${x + 4} 6 ${x} 0`} stroke="#9c8675" strokeWidth="1.5" fill="none" strokeLinecap="round" animate={{ opacity: [0, 0.8, 0], y: [2, -3, -6] }} transition={{ duration: 2, repeat: Infinity, delay: i * 0.6 }} />)}
-      <rect x="2" y="18" width="16" height="18" rx="3" fill="#fefbf9" /><path d="M18 22 C26 22 26 32 18 32" stroke="#fefbf9" strokeWidth="3" fill="none" /></svg></span>);
+      <rect x="2" y="18" width="16" height="18" rx="3" fill={C.paper} /><path d="M18 22 C26 22 26 32 18 32" stroke={C.paper} strokeWidth="3" fill="none" /></svg></span>);
   if (act.k === "read") return (<motion.span className="prop" style={{ left: -12, top: r * 0.05 }} animate={{ rotate: [-4, 2, -4] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}>
-    <svg width="26" height="32" viewBox="0 0 26 32"><rect x="1" y="1" width="24" height="30" rx="2" fill="#fefbf9" />{[7, 12, 17, 22].map((y) => <rect key={y} x="5" y={y} width={y === 22 ? 10 : 16} height="2" rx="1" fill="#b9c2cc" />)}</svg></motion.span>);
+    <svg width="26" height="32" viewBox="0 0 26 32"><rect x="1" y="1" width="24" height="30" rx="2" fill={C.paper} />{[7, 12, 17, 22].map((y) => <rect key={y} x="5" y={y} width={y === 22 ? 10 : 16} height="2" rx="1" fill="#b9c2cc" />)}</svg></motion.span>);
   if (act.k === "type") return (<>{[0, 1, 2].map((i) => (
     <motion.span key={i} className="paper" style={{ left: -10 + i * 10, top: r * 0.4 }} animate={{ y: [0, -46 - i * 8], x: [0, (i - 1) * 26], rotate: [0, (i - 1) * 40 + 20], opacity: [0, 1, 0] }} transition={{ duration: 1.8, repeat: Infinity, delay: i * 0.6, ease: "easeOut" }} />))}</>);
   return null;
@@ -235,7 +236,7 @@ function Agent({ id, D, where, act, say, onArrive, onClick, onRoom }) {
 function Cord({ a, b }) {
   const x1 = DESK[a] + 40, x2 = DESK[b] + 40, y = SIT - 4, top = 236;
   return (<svg className="layer cord" viewBox={`0 0 ${W} ${H}`} width={W} height={H}>
-    <motion.path d={`M${x1} ${y} C${x1} ${top} ${x2} ${top} ${x2} ${y}`} fill="none" stroke="#093555" strokeWidth="1.5" strokeDasharray="3 5" strokeLinecap="round"
+    <motion.path d={`M${x1} ${y} C${x1} ${top} ${x2} ${top} ${x2} ${y}`} fill="none" stroke={C.navy} strokeWidth="1.5" strokeDasharray="3 5" strokeLinecap="round"
       initial={{ pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 0.55, strokeDashoffset: [0, -16] }} exit={{ opacity: 0 }}
       transition={{ pathLength: { duration: 0.7, ease: [0.32, 0.72, 0, 1] }, strokeDashoffset: { duration: 0.8, repeat: Infinity, ease: "linear" } }} />
   </svg>);

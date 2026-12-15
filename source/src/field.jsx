@@ -37,7 +37,7 @@ const andList = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(
 
 const NA = () => (typeof window !== "undefined" ? window.__northAgents : null);
 const HUE = { orin: "#6f86e6", riley: "#5fbf8a", calvin: "#d97786", marco: "#ea86bd", fia: "#e2b552" };
-const ST_C = { on: "#098486", behind: "#744ccb", off: "#9b1b5a" };
+const ST_C = { on: "#098486", behind: C.purpleT, off: C.alert };
 const PPL = { sam: "Sam", jordan: "Jordan", heather: "Heather", lisa: "Lisa", paul: "Paul", dustin: "Dustin", north: "North" };
 const nm = (ag) => AGENTS[ag]?.n || PPL[ag] || ag;
 // an agent's reply on a piece is its first line or two, not the whole message
@@ -875,7 +875,7 @@ function Detail({ p, rect, full, mo, parked, said, notes, onClose, onGo, onPark,
 // ------------------------------------------------------------------ the picture on an opened piece
 // Each one is the thing the job is looking at, so you can see what it's going to find before it finds it. One label size,
 // numbers in bold navy inside the sentence they belong to; marks in the series purple with grain, the rest in the well grey.
-const PURPLE = C.purple, WELL = C.well;
+const PURPLE = C.purple, WELL = C.tray;
 function Story({ p, d, tight, M }) {
   if (p.handoff) return <BriefStory sent={p.stTxt != null} />;
   if (p.k === "late") return <DealsStory p={p} tight={tight} />;
@@ -942,7 +942,7 @@ function CountTicks({ n, of, h: TH = 40, label, rest }) {
         onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHv(Math.max(0, Math.min(of - 1, Math.floor((e.clientX - r.left) / TP)))); }}>
         {Array.from({ length: of }, (_, i) => { const x = i * TP, lit = i < n, dl = 0.3 + (i / of) * 0.45, dim = hv != null && (i < n) !== on;
           return lit ? <motion.rect key={i} x={x} width={TW} rx={1} fill={PURPLE} filter="url(#grain)" initial={{ y: TH, height: 0 }} animate={{ y: 0, height: TH, opacity: dim ? 0.35 : 1 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1], delay: hv == null ? dl : 0, opacity: { duration: 0.2, delay: 0 } }} />
-            : <motion.rect key={i} x={x} y={0} width={TW} height={TH} rx={1} fill={hv != null && !on ? "#d3d3d3" : WELL} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, delay: dl }} />; })}
+            : <motion.rect key={i} x={x} y={0} width={TW} height={TH} rx={1} fill={hv != null && !on ? C.edge : WELL} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.25, delay: dl }} />; })}
       </svg>
       <AnimatePresence>{hv != null && <motion.span key="t" className="fd-ct-tip" initial={{ opacity: 0, y: 2 }} animate={{ opacity: 1, y: 0, left: w + 14 }} exit={{ opacity: 0 }} transition={{ duration: 0.15, left: { type: "spring", visualDuration: 0.18, bounce: 0 } }}>
         {on ? <><b>{n}</b> {label}</> : <><b>{of - n}</b> {rest}</>}</motion.span>}</AnimatePresence>
@@ -1069,7 +1069,7 @@ export function Score({ onAsk }) {
       </div>
       <div ref={box} className={`fd-line${hv != null ? " is-hov" : ""}`} onPointerMove={move} onPointerLeave={() => setHv(null)} onClick={() => hv != null && onAsk && onAsk(hv === today ? "Why is New ARR $140K behind pace?" : `What does New ARR need by Oct ${hv}?`)} role="img" aria-label="New ARR by day in October: $1.52M today against a $1.66M pace, $1.74M target by Oct 31">
         <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`}>
-          {[0, 0.5, 1, 1.5].map((v) => <g key={v}><line x1={x0} x2={w} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === 0 ? "#d3d3d3" : C.line} strokeWidth={v === 0 ? 1 : 0.5} />
+          {[0, 0.5, 1, 1.5].map((v) => <g key={v}><line x1={x0} x2={w} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === 0 ? C.edge : C.line} strokeWidth={v === 0 ? 1 : 0.5} />
             <T x={x0 - 8} y={Y(v) + 4} textAnchor="end">{v === 0 ? "$0" : `$${v.toFixed(1)}M`}</T></g>)}
           <defs><clipPath id="fd-score-sweep"><rect x="0" y="0" width={Math.max(0, sx)} height={H} /></clipPath></defs>
           <g clipPath="url(#fd-score-sweep)">

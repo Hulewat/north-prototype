@@ -15,10 +15,10 @@ import { NorthLogo } from "./marks.jsx";
 import { METRICS, DOC_BOARD, LensChart, LensKey, moverList } from "./App.jsx";
 import { GeoCtx, geo } from "./open-charts.jsx";
 import { MotionCtx } from "./visuals.jsx";
-import { bezier } from "./lib.js";
+import { C, bezier } from "./lib.js";
 import { PHOTOS } from "./photos.js";
 
-const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
+const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1];
 // desktop Home's key metrics (App.jsx METRICS), word for word
 const KEYS = [
   { id: "felix", l: "Felix ARR", v: "$12.99M", foot: "of $13.06M target", pct: "100%", q: "How is Felix ARR doing?" },
@@ -138,7 +138,7 @@ function Lenses({ m, onAsk }) {
 const tContentT = { duration: 0.42, ease: [0.22, 1, 0.36, 1] };
 export function Detail({ d, onClose, onAsk, onDecision }) {
   const x = d.x, kind = d.kind;
-  let bar = kind === "goal" ? { f: x.f, mark: x.mark, fill: x.barFill || NAVY } : kind === "metric" ? { f: x.f, mark: x.mark, fill: x.fill } : x.pct != null ? { f: x.pct / 100, mark: null, fill: x.pct < 60 ? "#9b1b5a" : NAVY } : null;
+  let bar = kind === "goal" ? { f: x.f, mark: x.mark, fill: x.barFill || NAVY } : kind === "metric" ? { f: x.f, mark: x.mark, fill: x.fill } : x.pct != null ? { f: x.pct / 100, mark: null, fill: x.pct < 60 ? C.alert : NAVY } : null;
   const title = kind === "board" ? x.title : x.label, sub = kind === "board" ? x.sub : x.desc, value = kind === "board" ? (x.value || x.right) : x.value;
   const foot = kind === "board" ? (x.foot || x.lane) : x.openFoot, end = kind === "board" ? (x.pct != null ? `${x.pct}%` : x.end || x.need) : x.openPct;
   if (x.doc) bar = null;
@@ -156,13 +156,13 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
   // desktop's open (MetricTile): the box grows from the tile; the tile's name and number are the same words growing into
   // place; the tile's own face (its foot, its bar) lets go in the first beat; the rest arrives row by row. Closing reverses it
   const f = d.from, W = f ? f.W : 393, H = f ? f.H : 852, carry = false; // one language: the page cascades in, name and number first
-  const box0 = f ? { top: f.t, left: f.l, width: f.w, height: f.h, borderRadius: 8, opacity: 1, boxShadow: "inset 0 0 0 1px #ededed" } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
+  const box0 = f ? { top: f.t, left: f.l, width: f.w, height: f.h, borderRadius: 8, opacity: 1, boxShadow: `inset 0 0 0 1px ${C.tray}` } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
   const head0 = carry && { marginTop: f.lab.t - 76, marginLeft: f.lab.l - 20 }, lab0 = carry && { fontSize: f.lab.fs, lineHeight: f.lab.lh, color: f.lab.color };
   const val0 = carry && { fontSize: f.val.fs, lineHeight: f.val.lh, marginTop: f.val.t - f.lab.t - parseFloat(f.lab.lh) };
   useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
   const chrome = { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }, exit: { opacity: 0, transition: { duration: 0.1 } } };
   return (
-    <motion.div className="nmc-full-box mhd-box" initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: "inset 0 0 0 0px #ededed", transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
+    <motion.div className="nmc-full-box mhd-box" initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: `inset 0 0 0 0px ${C.tray}`, transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
       {f && <motion.div className={`mhd-ghost ${f.cls}`} style={{ width: f.w, height: f.h }} dangerouslySetInnerHTML={{ __html: f.html }} aria-hidden="true"
         initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: T.open * 0.4, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6, ease: [0, 0, 0.6, 1] } }} />}
       <div className="nmc-full" style={{ width: W, height: H }}>
@@ -185,7 +185,7 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
             {list[1].length > 0 && <section className="nmc-tbl mhd-list">{list[0] && <motion.h5 variants={ITEM} transition={tContentT}>{list[0]}{(() => { const n = list[1].filter((it) => it.dec).length; return n ? ` · ${n} need${n === 1 ? "s" : ""} you` : ""; })()}</motion.h5>}
               {list[1].map((it) => <motion.button type="button" key={it.k} variants={ITEM} transition={tContentT} onClick={() => { onClose(); it.dec ? onDecision(it.dec) : onAsk(`${title} · ${it.t}`); }}>
                 {it.who && <span className="mhd-face">{PHOTOS[it.who] ? <img src={PHOTOS[it.who]} alt="" /> : <i>{(it.who || "?")[0].toUpperCase()}</i>}</span>}
-                <span><b>{it.t}</b>{/* "Needs you" is said once, in the heading: not under every row */}{!(it.dec && /^needs you$/i.test(it.s || "")) && it.s && <small className={it.dec ? "is-need" : ""}>{it.s}</small>}</span>{it.cnt && <em className="mhd-cnt">{it.cnt}</em>}{it.v && <em style={{ color: it.col && it.col !== "#093555" ? it.col : NAVY }}>{it.v}</em>}</motion.button>)}
+                <span><b>{it.t}</b>{/* "Needs you" is said once, in the heading: not under every row */}{!(it.dec && /^needs you$/i.test(it.s || "")) && it.s && <small className={it.dec ? "is-need" : ""}>{it.s}</small>}</span>{it.cnt && <em className="mhd-cnt">{it.cnt}</em>}{it.v && <em style={{ color: it.col && it.col !== C.navy ? it.col : NAVY }}>{it.v}</em>}</motion.button>)}
             </section>}
           </motion.div>
         </div>
@@ -212,7 +212,7 @@ function BoardTile({ b, i, onOpen }) {
       <span className="mhm-bsurf">
         <span className="mhm-bart">{b.doc ? <DocArt id={b.id} />
           : <span className="mhm-bchart"><b className={f < 0.6 ? "is-low" : ""}>{b.value}</b>
-              <span className="mhm-bticks">{Array.from({ length: N }, (_, k) => <i key={k} className={k < Math.round(f * N) ? "is-on" : ""} style={k < Math.round(f * N) ? { background: f < 0.6 ? "#9b1b5a" : "#7a5cd0" } : null} />)}<em /></span>
+              <span className="mhm-bticks">{Array.from({ length: N }, (_, k) => <i key={k} className={k < Math.round(f * N) ? "is-on" : ""} style={k < Math.round(f * N) ? { background: f < 0.6 ? C.alert : "#7a5cd0" } : null} />)}<em /></span>
               <small>{b.pct}% of pace</small></span>}</span>
       </span>
       <span className="mhm-bmeta"><b>{b.name}</b><small>{b.lane}{done ? <em className="is-ok"> · {b.act[2]}</em> : b.need ? <em> · {b.need}</em> : null}</small></span>

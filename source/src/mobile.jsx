@@ -21,8 +21,9 @@ import { NorthLogo } from "./marks.jsx";
 import { DialRoot, useDialKit } from "dialkit";
 import { TuneLayer } from "./tune.jsx";
 import { MDIALS, MDIAL_OPTS, applyDials, T } from "./mtune.js";
+import { C } from "./lib.js";
 
-const NAVY = "#093555", EASE = [0.22, 1, 0.36, 1];
+const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1];
 
 const KB = { h: 0 }; // the keyboard's height, once it has told us
 export function MobileApp({ framed, start }) { // start: the page it opens on, where there is no address to say (the design system)
@@ -196,7 +197,7 @@ const I = {
 const Ico = ({ k, size = 16, sw = 1.2 }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[k]}</svg>;
 // the rest of the desktop sidebar (App.jsx NAV), as it is there
 const MORE = [["agents", "Agents", "What is everyone working on?"], ["pulse", "Company Health", "Is the rest of Sales behind too?"], ["bars", "ARR movement", "Where does ARR land this year?"]];
-const TEAMS = [["#744ccb", "Sales", 75], ["#257985", "Marketing", 100], ["#744ccb", "Onboarding", 80], ["#257985", "Customer Value", 91], ["#7f7f7f", "RevOps", null], ["#257985", "Product & Eng", 92]];
+const TEAMS = [[C.purpleT, "Sales", 75], ["#257985", "Marketing", 100], [C.purpleT, "Onboarding", 80], ["#257985", "Customer Value", 91], [C.mute, "RevOps", null], ["#257985", "Product & Eng", 92]];
 // what's pinned: the chat cards with the pin on (the same three the desktop chat pins to Home)
 const PINNED = [["ticks", "Path to $40M", "Can we still get to $40M?"], ["trend", "Booked ARR · Outbound", "Why is Outbound behind?"], ["ring", "Where Sales’ $864K gap sits", "Is the rest of Sales behind too?"]];
 // earlier chats (desktop's history for this seat), under this session's own

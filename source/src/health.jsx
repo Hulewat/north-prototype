@@ -12,11 +12,11 @@ import { NorthLogo } from "./marks.jsx";
 import { PinIcon, AskChartIcon, PinButton, AskButton, SyncAllButton, SyncButton, useActions } from "./actions.jsx";
 
 const REDUCED = prefersReduced();
-export const PURPLE = "#744ccb";
+export const PURPLE = C.purpleT;
 // one green ramp for every "on pace" on these pages: light (85–99), mid (100–119), deep (120%+ and status fills)
-export const GREEN = { light: "#c7e7e0", mid: "#63b5a6", deep: "#0b7d6b" }; // good, in the positive aqua green
+export const GREEN = { light: "#c7e7e0", mid: "#63b5a6", deep: C.teal }; // good, in the positive aqua green
 // off plan is a deep berry rather than a pure red: it sits next to purple as one "miss" family and never reads as green-vs-red
-export const OFF = "#9b1b5a";
+export const OFF = C.alert;
 export const SETTLE = bezier([0.16, 1, 0.3, 1]);
 export const MTD = "#7f9bb2";
 
@@ -106,7 +106,7 @@ export const Pick = ({ label, value }) => (
 
 // his score ring: dashed track + dashed arc, 36px
 let ringId = 0;
-export function Ring({ score, color, p = 1, size = 36, track = "#ededed", stroke = null }) {
+export function Ring({ score, color, p = 1, size = 36, track = C.tray, stroke = null }) {
   const [id] = useState(() => `rg${++ringId}`);
   // a big ring keeps a fine stroke (stroke): it fills the box, and its dashes keep the small rings' proportion to the stroke
   const k = size / 36, sw = stroke || 3.52 * k, c = size / 2, r = stroke ? c - sw / 2 : 14.05 * k, R = size, q = sw / 3.52, dash = `${1.7 * q} ${q}`;
@@ -145,8 +145,8 @@ export function ScoreRing({ score, p = 1, size = 176, n = 150, track = "#dfe6ed"
 
 // scoreboard mini chart — faint until the card is hovered, then it wakes to full colour
 const W0 = 231.6, H = 26, TOP = -14;
-const FAINT = { bar: "#d1d8de", mtd: "#e5e8eb", base: "#ededed", line: "#cdd3d8", grid: "#f9f9f9" };
-const LIVE = { bar: C.navyFill, mtd: MTD, base: "#d3d3d3", line: C.navy, grid: C.line };
+const FAINT = { bar: "#d1d8de", mtd: "#e5e8eb", base: C.tray, line: "#cdd3d8", grid: "#f9f9f9" };
+const LIVE = { bar: C.navyFill, mtd: MTD, base: C.edge, line: C.navy, grid: C.line };
 export function Mini({ c, p, live, E, col, w }) {
   const W = w || W0; // draws to the card's real width, so wide cards don't letterbox the preview
   const K = live ? (col ? { ...LIVE, bar: col, mtd: mix(col, C.paper, 0.45), line: col } : LIVE) : FAINT;
@@ -157,7 +157,7 @@ export function Mini({ c, p, live, E, col, w }) {
     return (
       <svg className="sc-svg" viewBox={`0 ${TOP} ${W} ${H - TOP}`} aria-hidden="true">
         {Array.from({ length: N }, (_, i) => { const k = i + 1, g = E(stag(p, i, N, 0.5)), h = (H - TOP - 4) * g;
-          const fill = k === pk ? (live ? C.pace : "#f2c4b8") : k <= on ? (live ? (col || C.navyFill) : FAINT.bar) : (live ? "#e8e8e8" : "#ededed");
+          const fill = k === pk ? (live ? C.pace : "#f2c4b8") : k <= on ? (live ? (col || C.navyFill) : FAINT.bar) : (live ? C.line : C.tray);
           return <rect key={i} x={i * pitch} y={H - h} width={tw} height={h} rx="1" style={{ fill, transition: "fill .25s" }} />; })}
       </svg>
     );
@@ -407,7 +407,7 @@ export const HEAT_ONE = [
 ];
 export const HEAT = [
   [120, GREEN.deep, "120%+"], [100, GREEN.mid, "100–119"], [85, GREEN.light, "85–99"],
-  [70, "#744ccb", "70–84"], [0, OFF, "Under 70"],
+  [70, C.purpleT, "70–84"], [0, OFF, "Under 70"],
 ];
 const lum = (hex) => { const f = (i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(1) + 0.7152 * f(3) + 0.0722 * f(5); };
 export function heat(p, strength = 1, pal = "status") {
@@ -417,7 +417,7 @@ export function heat(p, strength = 1, pal = "status") {
   // focus: every tile stays filled, but only the misses (under 85% of pace) carry full colour; on-pace tiles drop to a soft
   // tint of their colour, so the eye lands on what's behind instead of on a wall of colour
   if (pal === "focus" && p != null) { const base = HEAT.find(([min]) => p >= min)[1]; return heatOf(p >= 85 ? mix(base, C.paper, 0.62) : mix(base, C.paper, 1 - strength)); }
-  if (p == null) return { bg: "transparent", solid: "#e8e8e8", ink: C.navy, sub: C.mute, none: true, track: "rgba(9,53,85,.12)", shade: "rgba(9,53,85,.06)" }; // no target: the page shows through
+  if (p == null) return { bg: "transparent", solid: C.line, ink: C.navy, sub: C.mute, none: true, track: "rgba(9,53,85,.12)", shade: "rgba(9,53,85,.06)" }; // no target: the page shows through
   return heatOf(mix((pal === "one" ? HEAT_ONE : HEAT).find(([min]) => p >= min)[1], C.paper, 1 - strength));
 }
 function heatOf(bg) {
@@ -655,7 +655,7 @@ function HeatOpen({ r, c, W, M, onClose, go }) {
   return (
     <motion.div ref={ref} className="mtile is-open hx" role="dialog" aria-label={m.n} initial={cell} animate={{ ...full, opacity: 1 }}
       exit={{ ...cell, height: RH, opacity: 0, transition: { default: Tc, opacity: { duration: 0.18, delay: 0.16 } } }} transition={Tx} style={{ zIndex: 8 }}>
-      <motion.div className="mt-clip" style={{ "--ink-c": h.ink, "--sub-c": h.sub }} initial={{ borderRadius: 0, padding: 0, backgroundColor: h.solid || h.bg }} animate={{ borderRadius: 0, padding: M.health.frame, backgroundColor: C.well }} exit={{ borderRadius: 0, padding: 0, backgroundColor: h.solid || h.bg }} transition={{ default: Tx, backgroundColor: { duration: 0.3 } }}>
+      <motion.div className="mt-clip" style={{ "--ink-c": h.ink, "--sub-c": h.sub }} initial={{ borderRadius: 0, padding: 0, backgroundColor: h.solid || h.bg }} animate={{ borderRadius: 0, padding: M.health.frame, backgroundColor: C.tray }} exit={{ borderRadius: 0, padding: 0, backgroundColor: h.solid || h.bg }} transition={{ default: Tx, backgroundColor: { duration: 0.3 } }}>
         <motion.div className="mt-body" initial={{ backgroundColor: h.solid || h.bg, borderRadius: 0 }} animate={{ backgroundColor: C.paper, borderRadius: 0 }} exit={{ backgroundColor: h.solid || h.bg, borderRadius: 0 }} transition={{ default: Tx, backgroundColor: { duration: 0.32, ease: [0.22, 1, 0.36, 1] } }}>
           <div className="mt-inner hx-inner" style={{ width: full.width - 2.18, gridTemplateColumns: `minmax(0, 1fr) ${RIGHT}px` }}>
             <motion.div className="mo-l" initial={{ paddingTop: 18, paddingLeft: 14 }} animate={{ paddingTop: 20, paddingLeft: 28 }} exit={{ paddingTop: 18, paddingLeft: 14 }} transition={Tx}>

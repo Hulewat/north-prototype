@@ -17,7 +17,7 @@ import { arrData } from "./arr-data.js";
 import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
 
-const PPL = { caleb: ["Caleb", "#744ccb"], jordan: ["Jordan", "#098486"], heather: ["Heather", "#744ccb"], seth: ["Beyonce", "#1f5a8c"] };
+const PPL = { caleb: ["Caleb", C.purpleT], jordan: ["Jordan", "#098486"], heather: ["Heather", C.purpleT], seth: ["Beyonce", C.navyFill] };
 function Av({ k, size = 22 }) {
   if (AGENTS[k]) return <AgentMark id={k} size={size} />;
   const ph = PHOTOS[k], [n, c] = PPL[k] || [k, C.navy];
@@ -62,7 +62,7 @@ const WHO = { sam: "Sam", jordan: "Jordan", heather: "Heather", caleb: "Caleb", 
 const A = arrData("all", "2026"), ENDS = A.end.slice(4, 10);
 const base = { text: C.navy, fill: C.navyFill, mark: null, owner: "Beyonce", keepLinked: true, secondary: "Pin to Dashboard", movers: [] };
 export const GOAL_TILES = {
-  "goal-arr": { ...base, id: "goal-arr", label: "Close $40M ending ARR", value: "$38.94M", f: A.end[9] / A.end[11], foot: "Where it lands at this rate, $1.09M short", pct: "Behind", keyMonthly: [["Month end", "sw"], ["Month to date", "mtd"], ["Plan", "dot"]], pctColor: "#744ccb",
+  "goal-arr": { ...base, id: "goal-arr", label: "Close $40M ending ARR", value: "$38.94M", f: A.end[9] / A.end[11], foot: "Where it lands at this rate, $1.09M short", pct: "Behind", keyMonthly: [["Month end", "sw"], ["Month to date", "mtd"], ["Plan", "dot"]], pctColor: C.purpleT,
     desc: "Ending ARR on December 31 against the $40.03M plan. At October’s rate it lands at $38.94M.", lenses: [["monthly", "Monthly"]],
     openFoot: "$1.09M short of the $40.03M plan", openPct: "Behind",
     series: { vals: ENDS, lo: 25, hi: 41, ticks: [25, 30, 35, 40], fmt: (v) => `$${v}M`, valFmt: $M, tgt: A.end[11], tLabel: `Plan ${$M(A.end[11])}`, start: A.start, now: A.end[9], plo: 24, phi: 41, pticks: [25, 30, 35, 40], pfmt: $Mf },
@@ -106,7 +106,7 @@ export const GOAL_TILES = {
     series: { vals: [8, 15, 23, 31, 38, 45], lo: 0, hi: 50, ticks: [0, 20, 40], fmt: (v) => `${v}`, valFmt: (v) => `${v} deals`, tgt: 40, tLabel: "Goal 40" },
     
     ok: "Doing its job: 45 booked against a goal of 40. Nothing here needs you.", moves: [] },
-  "goal-ttv": { ...base, id: "goal-ttv", label: "Time to value under 15 days", value: "20.9d", f: 15 / 20.9, foot: "5.9 days over", pct: "Over", keyMonthly: [["Days to 10 handoffs", "line"], ["Ceiling", "dot"]], pctColor: "#744ccb",
+  "goal-ttv": { ...base, id: "goal-ttv", label: "Time to value under 15 days", value: "20.9d", f: 15 / 20.9, foot: "5.9 days over", pct: "Over", keyMonthly: [["Days to 10 handoffs", "line"], ["Ceiling", "dot"]], pctColor: C.purpleT,
     desc: "Days for a new account to reach 10 Felix handoffs, against a 15-day ceiling. Lower is better.", lenses: [["monthly", "Monthly"]], openFoot: "20.9 days against the 15-day ceiling", openPct: "Over",
     series: { line: true, vals: [24.1, 23.5, 22.8, 22.0, 21.4, 20.9], lo: 12, hi: 26, ticks: [15, 20, 25], fmt: (v) => `${v}d`, valFmt: (v) => `${v.toFixed(1)}d`, tgt: 15, tLabel: "Ceiling 15.0d", unit: "d" },
     

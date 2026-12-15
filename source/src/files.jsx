@@ -12,7 +12,8 @@ import { DEALS, OCT, sumK, GOAL, THREATS, STAGES } from "./deals.js";
 import { ROOMS, AccountView, DealStrip, Face } from "./account.jsx";
 import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
-import { Av, Peek, DotSphere, LetterLight, useTick } from "./goals.jsx"; // a person's own face, you included (Beyonce has no photo: her initial on navy)
+import { Av, Peek, DotSphere, LetterLight, useTick } from "./goals.jsx";
+import { C } from "./lib.js"; // a person's own face, you included (Beyonce has no photo: her initial on navy)
 
 const OCT_K = sumK(OCT);
 const NOTE = "Sample deals, not from HubSpot.";
@@ -734,7 +735,7 @@ function Wave({ t }) {
             <feComposite in="g2" in2="SourceGraphic" operator="in" result="gi" /><feBlend in="gi" in2="SourceGraphic" mode="overlay" /></filter>
         </defs>
         <g filter="url(#wv-grain)">{WV_H.map((h, i) => { const bx = X0 + (X1 - X0) * (i / (WV_N - 1)), hh = h * 300, q = bx >= mark - 1 && bx <= end + 1, on = bx <= heard + 1, near = t != null && Math.abs(bx - play) < 14;
-          return <rect key={i} x={bx - 3.6} y={210 - hh / 2 - (near ? 6 : 0)} width="7.2" height={hh + (near ? 12 : 0)} rx="0" fill={q ? (on && t != null ? "#ff725c" : "#ffc2b6") : on ? "#5a43b5" : "#c9c6d6"} style={{ transition: "y .25s, height .25s, fill .3s" }} />; })}</g>
+          return <rect key={i} x={bx - 3.6} y={210 - hh / 2 - (near ? 6 : 0)} width="7.2" height={hh + (near ? 12 : 0)} rx="0" fill={q ? (on && t != null ? C.coral : "#ffc2b6") : on ? "#5a43b5" : "#c9c6d6"} style={{ transition: "y .25s, height .25s, fill .3s" }} />; })}</g>
       </svg>
     </span>);
 }

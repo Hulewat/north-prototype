@@ -16,19 +16,40 @@ prototype, "North, taken apart", the Components viewer).
   page shows the current idea, not one from weeks ago. Commit what it rewrites.
 
 ## 3. Check all of it
-- `node tools/review/lint.js` (every area).
+Scripts first (fast, no judgment), then the judgment checks on what changed in the last day and on North's signature moments
+(DESIGN-RULES.md "Signature moments").
+- `node tools/review/lint.js` (every area) and `node tools/review/tokens.js` (no token colour typed as a hex; the CSS and JS
+  tokens agree; the count of colours outside the system, which must not go up).
 - `tools/review/serve-case.sh`, then `node tools/review/case-smoke.js --all` and `node tools/review/case-align.js --all`.
+- Lining up and overlaps: on every page touched in the last day, at 1288 and 1680, measure the edges that should match (the
+  craft-check skill's measure.js: near-misses of 1 to 6px, anything cut off or past its frame) and read the screenshots for
+  overlaps, a label crowded or covered, text cut off.
+- Animation that jitters: walk each flow touched in the last day, and the signature moments, with the flow-audit skill's walk.js
+  (frames before, at 100ms, at 300ms, settled). A flash, a jump, something moving that you didn't move, text changing after
+  300ms, a layout shift more than 500ms after the action: each is a finding. Every timing comes from source/src/motion-spec.js;
+  a duration or easing typed into a component is a finding.
+- Off the foundation: type sizes, weights, radii, spacing and colours on screen that aren't in DESIGN-RULES.md's scales or the
+  tokens (the first night, build `tools/review/foundation.js` to read them off the pages the way lint.js does, prove it on
+  today's pages, and commit it). A component with more sizes, colours or weights than its job needs is a finding.
+- Made again: for every component, function or CSS class added in the last day, look for one North already had that does the
+  same job (the same markup shape, a similar name, the same look). Rebuilding something North already has is a finding.
 - Drift: for every component changed in the last day, find every copy ("When a component changes, change it everywhere" in
   CLAUDE.md: the desktop component, its phone twin m*.jsx, the Agents page, ds.jsx, the hand-drawn scenes and glyphs in
   design-system/case/index.html, the words in parts.src.json and the READMEs). A copy that still shows the old idea is a finding.
+- Copies: list everything North draws in more than one place (a component with a phone twin, the same function name in two
+  files, a colour typed instead of its token, a scene on the system page drawn by hand instead of recorded). Keep the list in
+  BACKLOG.md under "Connect" with a count, and report if any count went up. Don't merge components overnight: what's shared and
+  what stays phone-only is a design call, made in the day.
 - Leftovers: what an old idea left behind (a component nothing renders, CSS for classes nothing uses, a part whose words describe
   the old behaviour). List them; remove one only when certain nothing uses it.
-- Copies: list everything North draws in more than one place (a component with a phone twin, the same function name in two
-  files, a colour typed as a hex instead of its token, a scene on the system page drawn by hand instead of recorded). Keep the
-  list in BACKLOG.md under "Connect" with a count, and report if any count went up. Don't merge components overnight: what's
-  shared and what stays phone-only is a design call, done in the day.
-- REVIEW.md: walk its rules against the pages changed in the last day. This is a reading, a few minutes, not the 10-minute
-  screenshot review.
+- REVIEW.md: walk its rules against the pages changed in the last day. A reading of a few minutes, not the 10-minute screenshot
+  review.
+
+## Ideas (up to three a night, never built into main)
+Seth wants North to be better than the category, not just correct. Each night, take one signature moment or something changed
+that day and run the flow-audit skill's "Expand" lenses on it. Bring at most three ideas, each specific to North (it couldn't ship
+in another product with the name swapped), each with one picture of where it goes and what the person would see and do. They go
+in the report under "Ideas" for a yes or no; a yes becomes a backlog item for the day.
 
 ## 4. Fix at the source
 For each finding:
@@ -45,14 +66,17 @@ For each finding:
 - Run every check in step 3 again. Each passes, or the failure goes in the report.
 - A before and after screenshot of every fix, at 1288 and 1680, read before it goes in the report.
 
-## 6. Hand it over
+## 6. Hand it over (the morning starts ready, never with a 40-minute wait)
+- The branch is left built and checked: every heavy step (the rebuild, the recordings, every check) is done overnight, so
+  shipping it in the morning is a merge and a publish, about five minutes. Record the publish file lists in the report.
 - Commit to the branch and push it. Never push to main; never publish to a live link.
 - BACKLOG.md: fixed items move to "Done overnight" with the date; new ones are added. Commit it on the branch.
 - The morning report: one HTML artifact, "North overnight", updated each night at the same link (its URL is at the top of
   BACKLOG.md: read it, then publish to that same URL). It says, in this order: what needs Seth (each a one-line
-  question), what was fixed (the cause, where, before and after), what the checks found, and "Say 'ship overnight' and it's
+  question), the ideas, what was fixed (the cause, where, before and after), what the checks found, and "Say 'ship overnight' and it's
   merged and published."
 - A push notification to Seth, at most four lines: how many fixed, the most important one, how many need him.
 
 ## Shipping it (in the day session, when Seth says "ship overnight")
-Merge the night's branch into main, rebuild, run the checks, and publish as CLAUDE.md says.
+Merge the night's branch into main and publish the files the report lists. Rebuild and rerun the checks only if main moved since
+the branch was made.

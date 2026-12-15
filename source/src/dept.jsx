@@ -30,7 +30,7 @@ export const DEPTS = {
   RevOps: { score: null, lead: "Owns HubSpot and the data every number here comes from", lanes: [], people: [], match: /hubspot/i },
   "Product & Eng": { score: 92, lead: "Dustin owns the numbers", lanes: ["Product & Eng"], people: ["dustin"], roles: { dustin: "Owns the numbers" } },
 };
-const scoreColor = (v) => (v >= 85 ? GREEN.deep : v >= 70 ? "#744ccb" : C.alert);
+const scoreColor = (v) => (v >= 85 ? GREEN.deep : v >= 70 ? C.purpleT : C.alert);
 const verdict = (v) => (v >= 85 ? "On pace" : v >= 70 ? "Behind" : "Off plan");
 const seeded = (str) => { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; };
 
@@ -160,7 +160,7 @@ export function Department({ M, scrollRef, dept, focus, go, replay, numbers, goa
   // status counts across this department's metrics (same scale for every bar: out of the measured ones)
   const all = rows.flatMap((r) => LANES[r][3]).map((t) => status(t[2]));
   const measured = all.filter((s) => s !== "none").length;
-  const counts = [["On Pace", all.filter((s) => s === "on").length, GREEN.deep], ["Behind", all.filter((s) => s === "behind").length, "#744ccb"], ["Off Plan", all.filter((s) => s === "off").length, C.alert]];
+  const counts = [["On Pace", all.filter((s) => s === "on").length, GREEN.deep], ["Behind", all.filter((s) => s === "behind").length, C.purpleT], ["Off Plan", all.filter((s) => s === "off").length, C.alert]];
   // which lane is open, and which card in each lane is picked
   const [openR, setOpenR] = useState(() => (focus && focus.r != null && rows.includes(focus.r) ? focus.r : rows[0]));
   const [sels, setSels] = useState(() => (focus && focus.r != null ? { [focus.r]: focus.c ?? 0 } : {}));

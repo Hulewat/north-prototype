@@ -1,13 +1,14 @@
+import { C } from "./lib.js";
 // The talk between people (and the work that falls out of it), shared by the chat, where the talk happens, and Home, where
 // what needs you shows. One chat: a conversation is about one subject and anyone can be in it (North, agents, teammates).
 // The chat publishes a summary of each conversation with people in it; Home reads it and opens a conversation by id.
 export const PEOPLE = {
-  heather: { id: "heather", n: "Heather", role: "VP Sales", col: "#744ccb" },
+  heather: { id: "heather", n: "Heather", role: "VP Sales", col: C.purpleT },
   jordan: { id: "jordan", n: "Jordan", role: "Customer Value", col: "#098486" },
   lisa: { id: "lisa", n: "Lisa", role: "Marketing", col: "#257985" },
   paul: { id: "paul", n: "Paul", role: "Product marketing", col: "#257985" },
   dustin: { id: "dustin", n: "Dustin", role: "Product & Eng", col: "#257985" },
-  caleb: { id: "caleb", n: "Caleb", role: "Sales · Outbound", col: "#744ccb" }, // so a meeting can start a chat with him
+  caleb: { id: "caleb", n: "Caleb", role: "Sales · Outbound", col: C.purpleT }, // so a meeting can start a chat with him
 };
 export const peopleIn = (t) => [...new Set([...(t || "").matchAll(/@([a-z]+)/gi)].map((m) => m[1].toLowerCase()).filter((n) => PEOPLE[n]))];
 // North's name for a conversation: what it's about, from the first thing said (the filler and the question mark left off)

@@ -1,6 +1,7 @@
 // North's marks (wordmark, Ask North, and North speaking on a page).
 import React, { useMemo } from "react";
 import NORTH_SVG from "./marks/north.svg";
+import { C } from "./lib.js";
 export const NL_LIVE_S = 6; // one turn of the live gradient (s)
 // North's marks. North = Seth's solid spoked mark with the arrow rising out of it (exactly as drawn in Figma, North · Logo page).
 // Ask North = the North mark's top half (see below). Ids are made unique per use.
@@ -19,7 +20,7 @@ export function NorthLogo({ size = 20, className = "", ask = false, live = false
     <svg className={`north-logo nl-ask ${className}`} width={size} height={size} viewBox="0 -4 24 24" fill="none" aria-hidden="true">
       <defs>
         <mask id={`${k}m`} style={{ maskType: "alpha" }} maskUnits="userSpaceOnUse" x="0" y="-4" width="24" height="28">
-          <path d="M24 24H0V-4H24V24ZM2.87207 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill="#D3D3D3" />
+          <path d="M24 24H0V-4H24V24ZM2.87207 17.2812H21.126L12.0625 8.5L2.87207 17.2812Z" fill={C.edge} />
         </mask>
         <linearGradient id={`${k}g`} x1="2.81788" y1="1.81788" x2="21.892" y2="23.1546" gradientUnits="userSpaceOnUse">
           {light ? <><stop stopColor="#E6F0F8" /><stop offset=".5" stopColor="#B9D3E8" /><stop offset="1" stopColor="#8DB7D8" /></> : <><stop stopColor="#8DB7D8" /><stop offset=".5" stopColor="#4A86B2" /><stop offset="1" stopColor="#245D88" /></>}

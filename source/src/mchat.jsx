@@ -8,7 +8,7 @@ import { readMeeting, readTask, readAct, MeetCard, SendCard, getThis, titleOf, a
 import { dropTask } from "./booked.js";
 import { dayAgenda, NOW_MIN } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { SERIES } from "./lib.js";
+import { C, SERIES } from "./lib.js";
 import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
 import { Editable } from "./medit.jsx";
@@ -25,7 +25,7 @@ import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
 import { PHOTOS } from "./photos.js";
 import { arrData, MONTHS } from "./arr-data.js";
 
-const NAVY = "#093555", CORAL = "#ff725c", PURPLE = "#6d4fc2", EASE = [0.22, 1, 0.36, 1];
+const NAVY = C.navy, CORAL = C.coral, PURPLE = C.purple, EASE = [0.22, 1, 0.36, 1];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 // charts build in the way the desktop cards do: one clock per chart, each mark starting a little after the one before it
 export function usePlay(ms0, delay0) {
@@ -55,7 +55,7 @@ const P = {
   gchat: "M2.5 3.5h7a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1H6l-2.2 1.8V9.5H2.5a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1ZM10.5 6h3a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-1v1.7L10.4 12H8.5a1 1 0 0 1-1-1v-.5",
   watch: "M7.2 10.2h1.6M2.1 9.7l1.4-5.1c.16-.6.7-1.05 1.35-1.05h.35c.62 0 1.1.5 1.1 1.1v3.75M13.9 9.7l-1.4-5.1c-.16-.6-.7-1.05-1.35-1.05h-.35c-.62 0-1.1.5-1.1 1.1v3.75",
 };
-const Ico = ({ k, c = "#545454" }) => (
+const Ico = ({ k, c = C.ink }) => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={c} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d={P[k]} />{k === "watch" && <><circle cx="4.6" cy="10.6" r="2.6" /><circle cx="11.4" cy="10.6" r="2.6" /></>}
   </svg>);
@@ -280,7 +280,7 @@ function Trend({ c, onAsk, full }) {
             return <rect key={i} x={i * pitch} y={H - h} width={bw} height={h} fill={isMark ? CORAL : PURPLE} opacity={r != null && !on ? 0.42 : 1} style={{ transition: "opacity .15s" }} />; })}
           {/* the bar runs straight up into its flag: same colour, same width, one unit */}
           <rect x={xOf(at) - bw / 2} y={FLAG} width={bw} height={p > 0.7 ? Math.max(0, H - FLAG - hOf(at)) : 0} fill={at === markI ? CORAL : PURPLE} />
-          <rect x="0" y={H - 0.5} width={W} height="1" fill="#e8e8e8" />
+          <rect x="0" y={H - 0.5} width={W} height="1" fill={C.line} />
         </svg>
         {p > 0.7 && <Flag x={xOf(at)} W={W} tone={at === markI ? "mark" : "unit"} stem={{ x0: xOf(at) - bw / 2, x1: xOf(at) + bw / 2 }}
           text={reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label} ask={s.held != null} onAsk={() => onAsk({ quote: `${c.title} · ${reading ? `${dayOf(r)} · ${valOf(r)}` : c.mark.label}` })} />}
@@ -326,7 +326,7 @@ function Ticks({ c, onAsk, full }) {
         <svg width="100%" height="64" viewBox={`0 0 ${W} 64`} preserveAspectRatio="none" aria-label={c.title} style={{ overflow: "visible" }}>
           {Array.from({ length: N }, (_, i) => { const lit = i < on, mine = rowOf(i) === act;
             const g = lit ? st(p, i, N, 0.7) : 1;
-            return <rect key={i} x={i * pitch} y={64 - 64 * g} width={tw} height={64 * g} rx="1" fill={lit ? partCol(rowOf(i)) : "#fefbf9"} stroke={lit ? "none" : "#e8e8e8"} opacity={act == null || mine ? 1 : 0.32}
+            return <rect key={i} x={i * pitch} y={64 - 64 * g} width={tw} height={64 * g} rx="1" fill={lit ? partCol(rowOf(i)) : C.paper} stroke={lit ? "none" : C.line} opacity={act == null || mine ? 1 : 0.32}
               className={`nmc-grow${lit && mine && s.reading != null ? " is-up" : ""}`} style={{ "--d": s.reading != null ? Math.abs(i - s.reading) : 0 }} />; })}
         </svg>
       </div>
@@ -339,7 +339,7 @@ function Ring({ c, onAsk }) {
   const N = 94, R = 60, ri = 28, gapA = 0.012;
   let acc = 0; const parts = c.parts.map(([l, v, col]) => { const a = Math.round((acc / c.whole) * N); acc += v; return { l, v, col, a, b: Math.round((acc / c.whole) * N) }; });
   const restV = c.whole - parts.reduce((t, q) => t + q.v, 0), restA = parts[parts.length - 1].b;
-  const all = [...parts, { l: c.rest ? c.rest[0] : "The rest", v: restV, col: "#ededed", key: "#d3d3d3", a: restA, b: N, rest: true }];
+  const all = [...parts, { l: c.rest ? c.rest[0] : "The rest", v: restV, col: C.tray, key: C.edge, a: restA, b: N, rest: true }];
   const [act, setAct] = useState(null), p = usePlay();
   const fmt = (v) => (v >= 1000 ? `$${(v / 1000).toFixed(2)}M` : `$${Math.round(v)}K`);
   const step = (Math.PI * 2) / N;
@@ -386,16 +386,16 @@ export function ArrBars({ c, onAsk, full, d, noBig }) {
       {!noBig && <div className={`nmc-big is-arr${full ? " is-full" : ""}`}><b>${A.end[big].toFixed(2)}M</b></div>}
       <div className="nmc-arr" {...s.bind} style={{ height: H }}>
         <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-label="Ending ARR by month">
-          {grid.slice(1).map((v) => <rect key={v} x={L} y={yOf(v) - 0.25} width={W - L} height="0.5" fill="#e8e8e8" />)}
-          <rect x={L} y={base - 0.25} width={W - L} height="0.5" fill="#d3d3d3" />
-          {grid.map((v) => <text key={v} x={34 * k} y={yOf(v) + 4} fontSize="12" fontWeight="500" textAnchor="end" fill="#7f7f7f">{fx(v)}</text>)}
-          {hasPlan && <><line x1={L} x2={W} y1={yOf(plan)} y2={yOf(plan)} stroke="#ff725c" strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
-            <text x={45 * k} y={Math.max(12, yOf(plan) - 8)} fontSize="12" fontWeight="600" fill="#ff725c">Plan ${plan.toFixed(2)}M</text></>}
+          {grid.slice(1).map((v) => <rect key={v} x={L} y={yOf(v) - 0.25} width={W - L} height="0.5" fill={C.line} />)}
+          <rect x={L} y={base - 0.25} width={W - L} height="0.5" fill={C.edge} />
+          {grid.map((v) => <text key={v} x={34 * k} y={yOf(v) + 4} fontSize="12" fontWeight="500" textAnchor="end" fill={C.mute}>{fx(v)}</text>)}
+          {hasPlan && <><line x1={L} x2={W} y1={yOf(plan)} y2={yOf(plan)} stroke={C.coral} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
+            <text x={45 * k} y={Math.max(12, yOf(plan) - 8)} fontSize="12" fontWeight="600" fill={C.coral}>Plan ${plan.toFixed(2)}M</text></>}
           {A.end.map((v, i) => { const g = st(p, i, 12, 0.5), h = (base - yOf(v)) * g, x = x0 + i * pitch, y = base - h, on = r === i, dim = r != null && !on;
             return G[i] === "plan"
-              ? <rect key={i} x={x + 0.4} y={y + 0.4} width={bw - 0.8} height={Math.max(0, h - 0.8)} fill="#fefbf9" stroke={on ? NAVY : "rgba(9,53,85,.8)"} strokeWidth="0.8" strokeDasharray="0.1 2.05" strokeLinecap="round" opacity={dim ? 0.4 : 1} />
-              : <rect key={i} x={x} y={y} width={bw} height={h} fill={on ? NAVY : G[i] === "live" ? "#7f9bb2" : "#1f5a8c"} opacity={dim ? 0.4 : 1} className={`nmc-grow${on ? " is-wide" : ""}`} />; })}
-          {MONTHS.map((m, i) => <text key={"m" + i} x={xOf(i)} y={195} fontSize="10" textAnchor="middle" fontWeight={i === NOW ? 600 : 400} fill={i === NOW ? NAVY : "#545454"}>{m[0]}</text>)}
+              ? <rect key={i} x={x + 0.4} y={y + 0.4} width={bw - 0.8} height={Math.max(0, h - 0.8)} fill={C.paper} stroke={on ? NAVY : "rgba(9,53,85,.8)"} strokeWidth="0.8" strokeDasharray="0.1 2.05" strokeLinecap="round" opacity={dim ? 0.4 : 1} />
+              : <rect key={i} x={x} y={y} width={bw} height={h} fill={on ? NAVY : G[i] === "live" ? "#7f9bb2" : C.navyFill} opacity={dim ? 0.4 : 1} className={`nmc-grow${on ? " is-wide" : ""}`} />; })}
+          {MONTHS.map((m, i) => <text key={"m" + i} x={xOf(i)} y={195} fontSize="10" textAnchor="middle" fontWeight={i === NOW ? 600 : 400} fill={i === NOW ? NAVY : C.ink}>{m[0]}</text>)}
         </svg>
         {r != null && <Flag x={xOf(r)} W={W} tone="read" text={lab(r)} ask={s.held != null} onAsk={() => onAsk({ quote: `ARR movement · ${lab(r)}` })} />}
       </div>
@@ -424,14 +424,14 @@ export function Full({ k, c, onAsk, onClose, from }) {
   const m = c.more || {}, f = FULL[k] || { rowsTitle: "Behind it", val: m.cols ? m.cols.length - 1 : 1 };
   useEffect(() => { const e = (ev) => { if (ev.key === "Escape") onClose(); }; addEventListener("keydown", e); return () => removeEventListener("keydown", e); }, []);
   const F = from, W = F ? F.W : 393, H = F ? F.H : 852, carry = false; // one language: nothing travels on its own; the page cascades in, headline first
-  const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: "inset 0 0 0 1px #ededed" } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
+  const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: `inset 0 0 0 1px ${C.tray}` } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
   const head0 = carry && { marginTop: F.lab.t - 76, marginLeft: F.lab.l - 20, fontSize: F.lab.fs, lineHeight: F.lab.lh };
   const title = (
     carry ? <motion.h3 className="nmc-carry" initial={head0} animate={{ marginTop: 0, marginLeft: 0, fontSize: 24, lineHeight: "30px", transition: tOpen() }} exit={{ ...head0, transition: tClose() }}>{c.title}</motion.h3>
       : <motion.h3 variants={ITEM} transition={tC}>{c.title}</motion.h3>);
   const ask = (q) => { onClose(); onAsk(q); };
   return (
-    <motion.div className={`nmc-full-box mhd-box${mid(F, W)}`} initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: "inset 0 0 0 0px #ededed", transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
+    <motion.div className={`nmc-full-box mhd-box${mid(F, W)}`} initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: `inset 0 0 0 0px ${C.tray}`, transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
       {F && <motion.div className={`mhd-ghost ${F.cls}`} style={{ width: F.w, height: F.h }} dangerouslySetInnerHTML={{ __html: F.html }} aria-hidden="true"
         initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: T.open * 0.4, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6, ease: [0, 0, 0.6, 1] } }} />}
       <div className="nmc-full" style={{ width: W, height: H }}>
@@ -467,7 +467,7 @@ export function Full({ k, c, onAsk, onClose, from }) {
 //  · its footer: do the recommended option now, or set it aside ("Not now")
 //  · swipe it: the next one comes to the front (this one goes to the back)
 export const DECISIONS = () => GOAL_IDS.flatMap((id) => (GOAL_TILES[id].moves || []).filter((m) => m.kind === "decide" && m.opts).map((m) => ({ ...m, goal: GOAL_TILES[id].label })));
-const PCOL = { caleb: "#6d4fc2", heather: "#098486", jordan: "#9b1b5a", sam: "#093555", lisa: "#ff725c", paul: "#b0742a", dustin: "#7f9bb2" };
+const PCOL = { caleb: C.purple, heather: "#098486", jordan: C.alert, sam: C.navy, lisa: C.coral, paul: "#b0742a", dustin: "#7f9bb2" };
 const PNAME = { caleb: "Caleb", heather: "Heather", jordan: "Jordan", sam: "Sam", lisa: "Lisa", paul: "Paul", dustin: "Dustin" };
 const PFace = ({ id, size = 22 }) => PHOTOS[id] ? <img className="nmc-pf" src={PHOTOS[id]} alt="" style={{ width: size, height: size }} />
   : AGENTS[id] ? <AgentFace ag={id} size={size} /> : <span className="nmc-pf is-i" style={{ width: size, height: size, fontSize: size * 0.48, background: PCOL[id] || NAVY }}>{(PNAME[id] || id)[0]}</span>;
@@ -576,12 +576,12 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
   const pick = (x) => { DONE.did[m.k] = x.done || `${nameOf(x.to)} has it`; DONE.on.forEach((f) => f()); };
   const undo = () => { delete DONE.did[m.k]; delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); };
   const F = from, W = F ? F.W : 393, H = F ? F.H : 852, carry = false; // one language: nothing travels on its own; the page cascades in, headline first
-  const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: "inset 0 0 0 1px #ededed" } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
+  const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: `inset 0 0 0 1px ${C.tray}` } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
   // the card's face, call and stake are one block that travels and grows into the page's header (same arrangement, bigger)
   const head0 = carry && { marginTop: F.lab.t - 104, marginLeft: F.lab.l - 20 }, t0 = carry && F.val && { fontSize: F.val.fs, lineHeight: F.val.lh };
   const rec = m.opts.find((x) => x.rec);
   return (
-    <motion.div className={`nmc-full-box mhd-box ndp${mid(F, W)}`} initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: "inset 0 0 0 0px #ededed", transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
+    <motion.div className={`nmc-full-box mhd-box ndp${mid(F, W)}`} initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: `inset 0 0 0 0px ${C.tray}`, transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
       {F && <motion.div className={`mhd-ghost ${F.cls}`} style={{ width: F.w, height: F.h }} dangerouslySetInnerHTML={{ __html: F.html }} aria-hidden="true"
         initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: 0.15, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6, ease: [0, 0, 0.6, 1] } }} />}
       <div className="nmc-full" style={{ width: W, height: H }}>
@@ -623,10 +623,10 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
 // blur); Back and the foot fade up last. Closing is the same backwards, folding into the card it came from
 export function GrowPage({ from, label, onBack, foot, blocks }) {
   const F = from, W = F ? F.W : 393, H = F ? F.H : 852;
-  const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: "inset 0 0 0 1px #ededed" } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
+  const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: `inset 0 0 0 1px ${C.tray}` } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
   useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); onBack(); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, []);
   return (
-    <motion.div className={`nmc-full-box mhd-box ndp mgrow${mid(F, W)}`} role="dialog" aria-label={label} initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: "inset 0 0 0 0px #ededed", transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
+    <motion.div className={`nmc-full-box mhd-box ndp mgrow${mid(F, W)}`} role="dialog" aria-label={label} initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: `inset 0 0 0 0px ${C.tray}`, transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
       {F && <motion.div className={`mhd-ghost ${F.cls}`} style={{ width: F.w, height: F.h }} dangerouslySetInnerHTML={{ __html: F.html }} aria-hidden="true"
         initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: 0.15, ease: [0.4, 0, 1, 1] } }} exit={{ opacity: 1, transition: { duration: T.close * 0.4, delay: T.close * 0.6, ease: [0, 0, 0.6, 1] } }} />}
       <div className="nmc-full" style={{ width: W, height: H }}>
@@ -656,7 +656,7 @@ function Moving() {
       <button type="button" className="nmc-mov-h" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="nmc-faces">{by.map((j) => <AgentFace key={j.ag} ag={j.ag} size={22} />)}</span>
         <span>{by.length} jobs moving</span>
-        <motion.svg animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25, ease: EASE }} width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#7f7f7f" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5" /></motion.svg>
+        <motion.svg animate={{ rotate: open ? 180 : 0 }} transition={{ duration: 0.25, ease: EASE }} width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={C.mute} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5" /></motion.svg>
       </button>
       <AnimatePresence initial={false}>{open && <motion.ul initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.28, ease: EASE }}>
         {by.map((j) => <li key={j.id}><AgentFace ag={j.ag} size={18} /><span>{j.t}</span></li>)}
@@ -675,12 +675,12 @@ const HOME_ROWS = () => {
     { k: "orin", face: "orin", l: `Orin has ${orin || 4} jobs running`, q: "What is Orin working on?" },
   ]; };
 const RowIco = ({ k }) => k === "list"
-  ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#093555" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4.5h7.5M6 8h7.5M6 11.5h7.5" /><path d="m2.5 4.5.7.7 1.3-1.4M2.5 8h1.8M2.5 11.5h1.8" /></svg>
+  ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={C.navy} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M6 4.5h7.5M6 8h7.5M6 11.5h7.5" /><path d="m2.5 4.5.7.7 1.3-1.4M2.5 8h1.8M2.5 11.5h1.8" /></svg>
   : k === "clear"
-  ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#7f7f7f" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5 6.5 12 13 4.5" /></svg>
+  ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={C.mute} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 8.5 6.5 12 13 4.5" /></svg>
   : k === "need"
-  ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#9b1b5a" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5h3l1 1.5h2l1-1.5h3M3.5 10.5 5 4.5h6l1.5 6v2.5h-9Z" /></svg>
-  : <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#7f7f7f" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 11.5 6.5 7.5l2.5 2.5 5-5M11 5h3v3" /></svg>;
+  ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={C.alert} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 10.5h3l1 1.5h2l1-1.5h3M3.5 10.5 5 4.5h6l1.5 6v2.5h-9Z" /></svg>
+  : <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={C.mute} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 11.5 6.5 7.5l2.5 2.5 5-5M11 5h3v3" /></svg>;
 const RowIn = ({ r }) => <>{r.face ? <AgentFace ag={r.face} size={18} /> : <RowIco k={r.ico} />}<span className="l">{r.l}</span>
   {r.spark && <svg className="mh-spark" width="64" height="20" viewBox="-1 -3 66 22" fill="none"><path d={r.spark} stroke="rgba(74,74,74,.45)" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" /><circle cx={60} cy={+r.spark.split(" ").pop()} r="2" fill="rgba(74,74,74,.45)" /></svg>}</>;
 // Figma 244:1384 / 253:1209. Closed: one front card with two tucked under it. Tap the front card: that chat starts.
@@ -745,7 +745,7 @@ function Answered({ m }) {
 }
 // the tiny draft of the chart, as it's drawn (304:1626): the days so far in the chart's own colours, the rest still to come
 const Thumb = () => <span className="nmc-thumb" aria-hidden="true"><svg width="26" height="16" viewBox="0 0 26 16">{Array.from({ length: 46 }, (_, i) => { const x = i * 0.566, h = i < 30 ? [9.2, 10.3, 11.1, 8.6, 9.4, 10.4, 11.5, 10.7, 10.8, 11.4, 11, 12.4, 11.2, 12.2, 12.1, 11.8, 12.6, 11.7, 13.4, 13.5, 13.2, 11.8, 11.3, 11.2, 7.6, 6.2, 3.9, 4.4, 4.9, 4.7][i] : 1.1;
-  return <rect key={i} x={x} y={15.2 - h} width="0.8" height={h} fill={i < 30 ? "#6d4fc2" : "#e8e8e8"} />; })}</svg></span>; // solid purple, as the trend chart itself
+  return <rect key={i} x={x} y={15.2 - h} width="0.8" height={h} fill={i < 30 ? C.purple : C.line} />; })}</svg></span>; // solid purple, as the trend chart itself
 // one line while North builds (304:1592): the working dots, what it's building, the time running; open it for the steps,
 // each landing as it happens, the one it's on in navy. Tap a step to tell North what to change about it
 function BuildLine({ m, onStep }) {
@@ -760,13 +760,13 @@ function BuildLine({ m, onStep }) {
           ? <motion.span key="ok" className="nmc-build-i" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.3 }}><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2 6.4 4.8 9 10 3" /></svg></motion.span>
           : <motion.span key="run" className="nmc-build-i" exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.14 } }}><DotSphere run size={18} /></motion.span>}</AnimatePresence>
         <b>{m.done ? "Built" : "Building"} {m.title}</b><em>{secs}s</em>
-        <motion.svg className="nmc-build-c" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#7f7f7f" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: open ? 180 : 0 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0 }}><path d="M3 4.5 6 7.5 9 4.5" /></motion.svg>
+        <motion.svg className="nmc-build-c" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={C.mute} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: open ? 180 : 0 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0 }}><path d="M3 4.5 6 7.5 9 4.5" /></motion.svg>
       </button>
       <AnimatePresence initial={false}>{open && <motion.div key="steps" className="nmc-steps" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ height: { duration: 0.38, ease: [0.32, 0.72, 0, 1] }, opacity: { duration: 0.2 } }}>
         <div className="nmc-steps-in">{BUILD_STEPS.slice(0, n).map(([v, d, th, past], i) => { const cur = !m.done && i === n - 1, verb = m.done && past ? past : v;
           return <motion.button type="button" key={i} className={`nmc-step${cur ? " is-cur" : ""}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} onClick={() => onStep && onStep(`${verb} ${d}`)}>
             {cur ? <span className="nmc-step-t is-cur">{v} {d}</span> : <><span className="nmc-step-v">{verb}</span><span className="nmc-step-t">{d}</span></>}
-            {!cur && <svg className="nmc-step-a" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="#7f7f7f" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 2 6.5 5 3.5 8" /></svg>}{th && <Thumb />}</motion.button>; })}</div>
+            {!cur && <svg className="nmc-step-a" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke={C.mute} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><path d="M3.5 2 6.5 5 3.5 8" /></svg>}{th && <Thumb />}</motion.button>; })}</div>
       </motion.div>}</AnimatePresence>
     </motion.div>);
 }
@@ -789,7 +789,7 @@ function Huddle({ m }) {
           ? <motion.span key="ok" className="nmc-build-i" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.3 }}><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M2 6.4 4.8 9 10 3" /></svg></motion.span>
           : <motion.span key="run" className="nmc-build-i" exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.14 } }}><DotSphere run size={18} /></motion.span>}</AnimatePresence>
         <b>{m.done ? m.doneTitle || "Orin, Riley and Calvin worked on it" : m.title || "Orin, Riley and Calvin on the sync doc"}</b>
-        <motion.svg className="nmc-build-c" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#7f7f7f" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: open ? 180 : 0 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0 }}><path d="M3 4.5 6 7.5 9 4.5" /></motion.svg>
+        <motion.svg className="nmc-build-c" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={C.mute} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" animate={{ rotate: open ? 180 : 0 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0 }}><path d="M3 4.5 6 7.5 9 4.5" /></motion.svg>
       </button>
       <AnimatePresence initial={false}>{open && <motion.div key="talk" className="nmc-steps" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ height: { duration: 0.42, ease: [0.32, 0.72, 0, 1] }, opacity: { duration: 0.2 } }}>
         <div className="nmc-steps-in nmc-talk">
@@ -867,7 +867,7 @@ function QSheet({ step, onAnswer, onSkip, onClose }) {
     <motion.div className="nmc-qs" role="dialog" aria-label={Q.q}
       initial={{ clipPath: "inset(calc(100% - 52px) 0 0 0 round 6px)", opacity: 0.6 }} animate={{ clipPath: "inset(0px 0 0 0 round 16px)", opacity: 1 }} exit={{ clipPath: "inset(calc(100% - 52px) 0 0 0 round 6px)", opacity: 0, transition: { duration: 0.32, ease: [0.32, 0.72, 0, 1] } }}
       transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}>
-      <span className="nmc-qs-p" aria-label={`Question ${step + 1} of ${QS.length}`}>{QS.map((_, i) => <motion.i key={i} animate={{ backgroundColor: i <= step ? NAVY : "#e8e8e8" }} transition={{ duration: 0.3 }} />)}</span>
+      <span className="nmc-qs-p" aria-label={`Question ${step + 1} of ${QS.length}`}>{QS.map((_, i) => <motion.i key={i} animate={{ backgroundColor: i <= step ? NAVY : C.line }} transition={{ duration: 0.3 }} />)}</span>
       <button type="button" className="nmc-qs-x" aria-label="Stop" {...keep(onClose)}><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" /></svg></button>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.div key={step} className="nmc-qs-b" initial={{ opacity: 0, x: 28, filter: "blur(3px)" }} animate={{ opacity: 1, x: 0, filter: "blur(0px)" }} exit={{ opacity: 0, x: -28, filter: "blur(3px)", transition: { duration: 0.2 } }} transition={{ type: "spring", visualDuration: 0.4, bounce: 0.06 }}>
@@ -877,7 +877,7 @@ function QSheet({ step, onAnswer, onSkip, onClose }) {
               ? <div className="nmc-qs-in"><span className="nmc-qs-k">{QS[step].opts.length + 1}</span>{heard != null ? <span className="nmc-qs-heard">{heard ? heard.split(" ").map((w, i) => <span key={i} className="mhm-w">{w}&nbsp;</span>) : <em>Listening…</em>}</span>
                 : <Editable ref={ed} className="nmc-qs-ed" value={txt} onChange={setTxt} onEnter={() => txt.trim() && onAnswer(txt.trim())} placeholder="Something else" />}</div>
               : <button type="button" onClick={() => { setOther(true); setTimeout(() => ed.current && ed.current.focus(), 40); }}><span className="nmc-qs-k">{Q.opts.length + 1}</span><b className="is-mute">Something else</b>
-                <svg className="nmc-qs-pen" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#7f7f7f" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.6 2.2a1.3 1.3 0 0 1 1.9 1.9L5 10.6l-2.6.7.7-2.6Z" /></svg></button>}</li></ul>
+                <svg className="nmc-qs-pen" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={C.mute} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.6 2.2a1.3 1.3 0 0 1 1.9 1.9L5 10.6l-2.6.7.7-2.6Z" /></svg></button>}</li></ul>
         </motion.div>
       </AnimatePresence>
       <div className="nmc-qs-f">
@@ -965,7 +965,7 @@ const SPACES = { "sales-lead": { n: "Sales leadership", role: "Space · Heather,
 const SHARE_TO = ["sales-lead", "rev-weekly", "heather", "caleb", "jordan", "paul"], SHARE_PICK = ["sales-lead"];
 const nmOf = (id) => (SPACES[id] ? SPACES[id].n : PNAME[id] || id);
 const listOf = (ids) => { const n = ids.map(nmOf); return n.length < 3 ? n.join(" and ") : `${n.slice(0, -1).join(", ")} and ${n[n.length - 1]}`; };
-const SpaceIco = () => <span className="nmc-space" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#093555" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4.5h10v6H8.5L5.5 13v-2.5H3Z" /></svg></span>;
+const SpaceIco = () => <span className="nmc-space" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={C.navy} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M3 4.5h10v6H8.5L5.5 13v-2.5H3Z" /></svg></span>;
 export function ShareSheet() {
   const [s, setS] = useState(null), [on, setOn] = useState(SHARE_PICK);
   useEffect(() => { const f = (e) => { setOn(SHARE_PICK); setS(e.detail); }; addEventListener("north-m:share", f); return () => removeEventListener("north-m:share", f); }, []);

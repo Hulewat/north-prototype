@@ -378,10 +378,10 @@ function boot() { if (ready) return; ready = true; pointLight(); holdFocus();
 // single components, as the product draws them, for the system page to show and drive on their own (no page around them)
 function TopicsDemo() { // the chat's edge with its topics: hover the ticks and it pushes out (the real TopicsRail and PushShape)
   const [open, setOpen] = useState(false), topics = [{ title: "Outbound behind pace" }, { title: "Where Sales is behind" }, { title: "Path to $40M" }];
-  return <div className="dsc-edge"><TopicsRail topics={topics} active="Where Sales is behind" onPick={() => {}} M={{ chat: { obPeekMs: 3000 } }} open={open} setOpen={setOpen} fill="#fefbf9" /></div>;
+  return <div className="dsc-edge"><TopicsRail topics={topics} active="Where Sales is behind" onPick={() => {}} M={{ chat: { obPeekMs: 3000 } }} open={open} setOpen={setOpen} fill={C.paper} /></div>;
 }
 const COMPONENTS = { Topics: TopicsDemo };
-const CSS_C = `.dsc-edge{position:relative;width:560px;height:340px;border-left:1px solid #d3d3d3;--tp-line:#d3d3d3;--tp-w:1px;--tp-x:.5px}@media (min-resolution:2dppx){.dsc-edge{--tp-w:.5px;--tp-x:.75px;border-left-width:.5px}}.dsc-edge .ch-index{top:0;bottom:0}.dsc-edge .ch-index-panel>.tp-shape{background:#fefbf9}`; /* alone on the system page it pushes out of paper (Seth, Dec 14: "this weird white background") */
+const CSS_C = `.dsc-edge{position:relative;width:560px;height:340px;border-left:1px solid ${C.edge};--tp-line:${C.edge};--tp-w:1px;--tp-x:.5px}@media (min-resolution:2dppx){.dsc-edge{--tp-w:.5px;--tp-x:.75px;border-left-width:.5px}}.dsc-edge .ch-index{top:0;bottom:0}.dsc-edge .ch-index-panel>.tp-shape{background:${C.paper}}`; /* alone on the system page it pushes out of paper (Seth, Dec 14: "this weird white background") */
 window.North = {
   types: Object.keys(TYPES),
   components: Object.keys(COMPONENTS),

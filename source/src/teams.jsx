@@ -178,7 +178,7 @@ export function PlayPage({ p }) {
 // stacked on the last, solid in its kind's colour, grained. A legend under it in the ring card's form (dot, count, kind); hover a
 // kind and the others step back. The flag is the cursor, as in chat: at rest it sits coral on today; it follows the pointer navy to
 // read any column and clicks through. Everything before today is what happened; after it, what's planned
-const FT = { type: "spring", stiffness: 520, damping: 44 }, NAVY = "#093555", CORAL = "#ff725c";
+const FT = { type: "spring", stiffness: 520, damping: 44 }, NAVY = C.navy, CORAL = C.coral;
 let _cv; const textW = (t) => { _cv = _cv || document.createElement("canvas").getContext("2d"); _cv.font = `500 12px ${getComputedStyle(document.body).fontFamily}`; return _cv.measureText(t).width; };
 function useW(ref) { const [w, setW] = useState(900); useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.getBoundingClientRect().width))); ro.observe(el); setW(Math.round(el.getBoundingClientRect().width)); return () => ro.disconnect(); }, []); return w; }
 const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
@@ -199,13 +199,13 @@ function Stacks({ cols, kinds, today, flagOf, onPick, axis, H = 150, todayLab = 
         {cols.map((c, i) => { let y = H; const segs = [], dim = (hov != null && hov !== i) ? 0.4 : 1;
           kinds.forEach((k) => { const v = c.parts[k.k] || 0; if (!v) return; const h = (v / most) * hh; y -= h; segs.push(<rect key={k.k} x={xOf(i)} y={y} width={bw} height={h} fill={k.col} opacity={kh && kh !== k.k ? 0.15 : 1} />); });
           return <g key={i} opacity={dim} style={{ transition: "opacity .15s" }}>
-            <rect x={xOf(i) + 0.25} y={top + 0.25} width={bw - 0.5} height={hh - 0.5} rx="2" fill={i > today ? "#f9f9f9" : "#ededed"} stroke={i > today ? "#ededed" : "#e8e8e8"} strokeWidth="0.5" />
+            <rect x={xOf(i) + 0.25} y={top + 0.25} width={bw - 0.5} height={hh - 0.5} rx="2" fill={i > today ? "#f9f9f9" : C.tray} stroke={i > today ? C.tray : C.line} strokeWidth="0.5" />
             <g filter="url(#grain)" clipPath={`inset(0 round 2px)`}>{segs}</g></g>; })}
         {/* today, marked the way pace is */}
         <g style={{ opacity: hov != null ? 0 : 1, transition: "opacity .15s" }}><text x={tx - 14} y={top - 11} textAnchor="end" fontSize="15" fontWeight="600" fill={CORAL}>{todayLab}</text><circle cx={tx - 5} cy={top - 16} r="5" fill={CORAL} /></g>
         {hov != null && <motion.g initial={false} animate={{ x: fx }} transition={FT} style={{ pointerEvents: "none" }}>
           <motion.g initial={false} animate={{ x: side }} transition={FT}><rect y="0" height="22" width={fw} fill={NAVY} />
-            <text x="7.5" y="15" fontSize="12" fontWeight="500" fill="#fefbf9">{lab}{act && <tspan dx="10" fillOpacity=".62">{act}</tspan>}</text></motion.g></motion.g>}
+            <text x="7.5" y="15" fontSize="12" fontWeight="500" fill={C.paper}>{lab}{act && <tspan dx="10" fillOpacity=".62">{act}</tspan>}</text></motion.g></motion.g>}
       </svg>
       <div className="tm-axis">{axis.map(([i, t]) => <span key={i} style={{ left: xOf(i) }}>{t}</span>)}</div>
     </div>

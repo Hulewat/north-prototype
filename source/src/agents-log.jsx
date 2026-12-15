@@ -9,6 +9,7 @@ import { DialRoot, useDialKit } from "dialkit";
 import { NorthLogo } from "./marks.jsx";
 import { Orb } from "./agents.jsx";
 import { ChatVisual } from "./chat.jsx";
+import { C } from "./lib.js";
 
 // ---------------------------------------------------------------- dials
 const SPEC = {
@@ -84,8 +85,8 @@ const OUTBOUND = {
     { s: "Found what moved it", f: "Demos held fell from 26 to 11 after Oct 14. Deals that closed came in 40% smaller than September.", src: "HubSpot", n: 9 },
   ],
   rulesUsed: ["Pace is the straight line to the month's target", "Compare with last month before calling something a drop"],
-  people: [{ who: "You", ini: "SH", c: "#7395b3", role: "Asked for this" }, { who: "Caleb", ini: "CA", c: "#6d4fc2", role: "Tagged · can view" }],
-  thread: [{ who: "You", ini: "SH", c: "#7395b3", at: "@Caleb", msg: "hey, check this out", when: "10 min ago" }],
+  people: [{ who: "You", ini: "SH", c: C.mtd, role: "Asked for this" }, { who: "Caleb", ini: "CA", c: C.purple, role: "Tagged · can view" }],
+  thread: [{ who: "You", ini: "SH", c: C.mtd, at: "@Caleb", msg: "hey, check this out", when: "10 min ago" }],
   act: "Approve the move",
 };
 const NEEDS = [
@@ -226,20 +227,20 @@ function Lane({ id, D, dark, sim, setSim, now, proj, setProj, focus, setFocus, s
           <g filter="url(#grain)">
             {keys.map((k) => {
               const old = k.si < s.cur || s.done, off = proj && k.p !== proj;
-              return <Key key={k.t} x={xOf(k.t) - D.pitch} w={D.pitch} h={k.h} base={base} fill={dark ? (off ? "rgba(255,255,255,.07)" : old ? "rgba(214,228,240,.26)" : "#e9f0f6") : off ? "#e6eaee" : old ? "#c3ced8" : "#1f5a8c"} D={D} fresh={now - k.t < 1} />;
+              return <Key key={k.t} x={xOf(k.t) - D.pitch} w={D.pitch} h={k.h} base={base} fill={dark ? (off ? "rgba(255,255,255,.07)" : old ? "rgba(214,228,240,.26)" : "#e9f0f6") : off ? "#e6eaee" : old ? "#c3ced8" : C.navyFill} D={D} fresh={now - k.t < 1} />;
             })}
           </g>
-          {keys.filter((k) => k.made).map((k) => <circle key={"m" + k.t} cx={xOf(k.t) - D.pitch / 2} cy={base - k.h - 6} r="3.5" fill="#ff725c" stroke={dark ? "#0b1118" : "#fefbf9"} strokeWidth="1.5" opacity={proj && k.p !== proj ? 0.25 : 1} />)}
-          <rect x="0" y={base} width={W} height="1" fill={dark ? "rgba(255,255,255,.1)" : "#e8e8e8"} />
+          {keys.filter((k) => k.made).map((k) => <circle key={"m" + k.t} cx={xOf(k.t) - D.pitch / 2} cy={base - k.h - 6} r="3.5" fill={C.coral} stroke={dark ? "#0b1118" : C.paper} strokeWidth="1.5" opacity={proj && k.p !== proj ? 0.25 : 1} />)}
+          <rect x="0" y={base} width={W} height="1" fill={dark ? "rgba(255,255,255,.1)" : C.line} />
           {s.marks.map((m, i) => {
             const x0 = xOf(m.t), x1 = i + 1 < s.marks.length ? xOf(s.marks[i + 1].t) : W; if (x1 < 0) return null;
             const live = i === s.marks.length - 1 && !s.done, xs = Math.max(0, x0), lab = m.i < 0 ? m.label : s.seq[m.i] ? s.seq[m.i].l : "";
             return <g key={m.t} opacity={proj && (m.i < 0 || (s.seq[m.i] && s.seq[m.i].p !== proj)) ? 0.3 : 1}>
-              <rect x={xs} y={base + 6} width="1" height="9" fill={dark ? (live ? "#fff" : "rgba(255,255,255,.22)") : live ? "#093555" : "#d3d3d3"} />
-              <text x={xs + 6} y={base + 14} fontSize="11" fontWeight={live ? 500 : 400} fill={dark ? (live ? "#fff" : "rgba(255,255,255,.45)") : live ? "#093555" : "#7f7f7f"}>{x1 - xs > lab.length * 5.6 + 14 ? lab : ""}</text>
+              <rect x={xs} y={base + 6} width="1" height="9" fill={dark ? (live ? "#fff" : "rgba(255,255,255,.22)") : live ? C.navy : C.edge} />
+              <text x={xs + 6} y={base + 14} fontSize="11" fontWeight={live ? 500 : 400} fill={dark ? (live ? "#fff" : "rgba(255,255,255,.45)") : live ? C.navy : C.mute}>{x1 - xs > lab.length * 5.6 + 14 ? lab : ""}</text>
             </g>;
           })}
-          {dark ? <><defs><linearGradient id={`nw${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".95" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs><rect x={W - 1.5} y="-6" width="2" height={base + 26} fill={`url(#nw${id})`} /></> : <rect x={W - 1} y="4" width="1" height={base + 12} fill="#093555" />}
+          {dark ? <><defs><linearGradient id={`nw${id}`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".95" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient></defs><rect x={W - 1.5} y="-6" width="2" height={base + 26} fill={`url(#nw${id})`} /></> : <rect x={W - 1} y="4" width="1" height={base + 12} fill={C.navy} />}
         </svg>
         {s.pins.map((q) => (
           <div key={q.at} className="pin" style={{ left: xOf(q.t) - D.pitch / 2 }}>
@@ -287,8 +288,8 @@ function Handoffs({ sim, now, D, rects, proj, dark }) {
       {out.map((h) => {
         const mid = (h.y1 + h.y2) / 2, bend = 26 * (h.up ? 1 : -1);
         return <g key={h.k} opacity={h.on ? 1 : 0.15} style={{ transition: "opacity .3s" }}>
-          <path d={`M${h.x} ${h.y1} C${h.x + bend} ${h.y1 - (h.y1 - mid) * 0.6}, ${h.x + bend} ${h.y2 + (mid - h.y2) * 0.6}, ${h.x} ${h.y2}`} fill="none" stroke={dark ? "rgba(255,255,255,.7)" : "#093555"} strokeWidth="1" strokeDasharray={dark ? "none" : "2 3"} style={dark ? { filter: "drop-shadow(0 0 4px rgba(255,255,255,.35))" } : undefined} />
-          <circle cx={h.x} cy={h.y2} r="3" fill={dark ? "#fff" : "#093555"} />
+          <path d={`M${h.x} ${h.y1} C${h.x + bend} ${h.y1 - (h.y1 - mid) * 0.6}, ${h.x + bend} ${h.y2 + (mid - h.y2) * 0.6}, ${h.x} ${h.y2}`} fill="none" stroke={dark ? "rgba(255,255,255,.7)" : C.navy} strokeWidth="1" strokeDasharray={dark ? "none" : "2 3"} style={dark ? { filter: "drop-shadow(0 0 4px rgba(255,255,255,.35))" } : undefined} />
+          <circle cx={h.x} cy={h.y2} r="3" fill={dark ? "#fff" : C.navy} />
           <foreignObject x={h.x + bend + 6} y={mid - 10} width="260" height="20"><span className="hof-l">{h.lab}</span></foreignObject>
         </g>;
       })}
