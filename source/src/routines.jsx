@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import { Field } from "./forms.jsx";
 import { motion, AnimatePresence } from "motion/react";
 import { SlideThumb, addPin, showFile, Preview } from "./files.jsx";
+import { shareSeatFile } from "./field.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
 import { AGENTS, AgentMark } from "./agents.jsx";
 
@@ -191,8 +192,8 @@ function AskRoutine({ id, r }) {
   if (r.stage === "off") return <div className="rt is-quiet"><div className="rt-s"><p className="rt-d">Turned off. {r.who} won’t do this on their own; ask any time.</p></div></div>;
   if (r.stage === "on") return (
     <motion.div className="rt" layout transition={{ duration: 0.45, ease: SX }}>
+      {/* no Turn off on the card: it's under the routines on Agents, or ask in the chat (Seth, Dec 15) */}
       <div className="rt-s"><Eye>Routine · on</Eye><h4 className="rt-t">{r.t}</h4><p className="rt-d">On. {line} It’s under {r.who}’s routines on Agents, where you can change it or turn it off.</p></div>
-      <div className="rt-acts"><button type="button" className="rt-b is-out" onClick={() => routineSet(id, { stage: "off" })}>Turn off</button></div>
     </motion.div>);
   const save = () => { setTried(true); const d = ed.does.trim().replace(/[.!]+$/, ""); if (!d) return;
     routineSet(id, (o) => ({ does: d, t: titleOf(d), about: `${cap(d)}.`, when: startOf(ed), sees: ed.sees, ver: o.ver + 1 })); setEd(null); setTried(false); };
@@ -225,15 +226,17 @@ function DocRoutine({ id, r }) {
   const sync = /^every Monday at [5-8]:\d\d AM$/.test(r.when) ? ", before the 9:00 sync" : "";
   if (r.stage === "no") return <div className="rt is-quiet"><div className="rt-s"><p className="rt-d">Okay. North won’t suggest this one again.</p></div></div>;
   if (r.stage === "off") return <div className="rt is-quiet"><div className="rt-s"><p className="rt-d">Turned off. Orin won’t {r.t.charAt(0).toLowerCase() + r.t.slice(1)} on its own; ask for it any time.</p></div></div>;
+  // On, it's what it made: the title (underlined; what it does is its tip), this week's draft on the card, and the one thing you'd do
+  // with it, Home's own move for this doc (field.jsx "Share in the sync"). No Turn off: that's on Agents, or ask in the chat
+  // (Seth, Dec 15: "turn off should never be the main cta … there should be an action they can take with the routine")
   if (r.stage === "on") return (
-    <motion.div className="rt" layout transition={{ duration: 0.45, ease: SX }}>
-      <div className="rt-s"><Eye>Routine · on</Eye><h4 className="rt-t">{r.t}</h4>
-        <p className="rt-d">On. Orin {r.does} {r.when}. It lands in your work as a draft and reaches the team only when you share it.</p></div>
-      {/* this week's draft is on the card itself, the file's own picture (Work's file tile); clicking it opens it full (Seth, Dec 15:
-          "it shouldn't have to click a button to see it if you approved it") */}
+    <motion.div className="rt is-on" layout transition={{ duration: 0.45, ease: SX }}>
+      <div className="rt-s"><Eye>Routine · on</Eye>
+        <h4 className="rt-t"><button type="button" className="rt-tl is-u" title={`Orin ${r.does} ${r.when}. It reaches the team only when you share it.`} onClick={() => showFile(r.preview.k, null, { full: true })}>{r.t}</button></h4></div>
       <button type="button" className="fl-tile rt-week" aria-label={`Open this week’s ${r.t.replace(/^Draft the /i, "")}`} onClick={(e) => showFile(r.preview.k, e.currentTarget.querySelector(".fl-thumb"), { full: true })}>
         <span className="fl-thumb"><Preview k={r.preview.k} /></span></button>
-      <div className="rt-acts"><button type="button" className="rt-b is-out" onClick={() => routineSet(id, { stage: "off" })}>Turn off</button></div>
+      <div className="rt-acts">{r.shared ? <p className="rt-d">Shared in the Monday sync conversation, for the 9:00.</p>
+        : <button type="button" className="rt-b is-pri" onClick={() => { shareSeatFile(r.preview.k); routineSet(id, { shared: true }); }}>Share in the sync</button>}</div>
     </motion.div>);
   // Edit it: the title becomes what it does, in your words, and when becomes how often, the day and the time
   const save = () => { setTried(true); const t = ed.t.trim().replace(/[.!]+$/, ""); if (!t) return; const when = whenOf(ed.sched);
@@ -337,8 +340,8 @@ export function RoutineCard({ id, post }) {
       <p className="rt-d">{r.run === "sent-you" ? `Done. ${n} comments are on Paul’s webinar deck for you to send. From now on it runs whenever a ${scope} is shared with you.`
         : `Done. ${n} comments are on Paul’s webinar deck, and Paul has them here. From now on it runs whenever a ${scope} is shared with you.`}</p>
       </div>
-      <div className="rt-acts"><button type="button" className="rt-b" onClick={() => showFile(pv.k, null, { full: true })}>See the comments</button>
-        <button type="button" className="rt-b is-out" onClick={() => routineSet(id, { stage: "off" })}>Turn off</button></div>
+      <div className="rt-acts"><button type="button" className="rt-b is-pri" onClick={() => showFile(pv.k, null, { full: true })}>See the comments</button>
+</div>
     </motion.div>);
 
   // Change it: the card itself becomes editable, in place (the way an app card is set up in a chat): which decks, where the

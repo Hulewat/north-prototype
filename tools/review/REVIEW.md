@@ -363,6 +363,9 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 ### A routine (Seth, Dec 15)
 - North offers a routine as the card alone: no message over it repeating the card's first sentence ("third Monday you've asked").
 - A routine that's on shows what it made on its card (this week's draft, the file's own picture, opening full on a click), never
-  a button to go and see it. Its one move is Turn off, outlined.
+  a button to go and see it. Its title is underlined and what it does is the title's tip, not a paragraph under it. Its one move
+  is something to do with what it made ("Share in the sync", Home's own move for that doc), with room under it.
+- Turn off is never on a routine's card (Seth, Dec 15: "turn off should never be the main cta"). It's on the routine's page in
+  Agents (On | Off), or said in the chat ("turn this routine off"). lint.js checks routines.jsx.
 - The phone's offer has desktop's moves: × in the corner, Approve at its own width, Edit it beside it; editing happens on the card.
 - A page needs no eyebrow that repeats a heading on it ("North · All 10" over a list headed "All 10").

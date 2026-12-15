@@ -4697,6 +4697,8 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rt.is-quiet { padding-bottom: 2px; }
 .rt { position: relative; } .rt-x { all: unset; cursor: pointer; position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--navy); transition: background-color .2s; } .rt-x:hover { background: var(--hover); }
 .rt-tl { all: unset; cursor: pointer; } .rt-tl:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.rt-tl.is-u { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } /* a routine that's on: the title carries what it does as its tip (Seth, Dec 15) */
+.rt.is-on .rt-acts { padding-bottom: 16px; } /* room under the move (Seth, Dec 15: "really tight on the bottom") */
 .rt-s { display: flex; flex-direction: column; padding: 14px 16px 13px; } /* no paper inside: the whole card is the routine's gradient, as on the phone (.nmc-routine) — one surface, never a box in a box (Seth, Dec 14) */
 .rt-e { display: flex; align-items: center; gap: 5px; font-size: 13px; line-height: 18px; color: var(--mute); }
 .rt-g { flex: none; }

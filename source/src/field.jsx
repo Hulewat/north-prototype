@@ -159,6 +159,12 @@ const FILE_CFG = {
     readyLine: () => "The number, what moved, what’s stuck, and the two calls this week", progLine: (i, n) => `Section ${i} of ${n}`, thread: "t-sync",
     post: { role: "user", text: "This week’s sync doc. Same order as always: the number, what moved, what’s stuck." }, reply: { role: "person", who: "heather", text: "Thanks. The Felix line under the number is exactly what I wanted." } },
 };
+// sharing a seat's file is one thing wherever it's asked (Home's move, a routine's card): it posts the file to its conversation,
+// the reply follows, and Home reads SHARED so it says "Shared in the sync" even when the share came from elsewhere
+export const SHARED = new Set();
+export function shareSeatFile(k) { const c = Object.values(FILE_CFG).find((x) => x.k === k); if (!c || SHARED.has(k)) return false; SHARED.add(k);
+  const d = FILE_OF(k), n = fileN(d); talk.post(c.thread, { ...c.post, file: { k, t: d.t, kind: d.kind, ...(d.slides ? { n } : {}) } });
+  setTimeout(() => talk.post(c.thread, c.reply), 2400); dispatchEvent(new CustomEvent("north:file-shared", { detail: k })); return true; }
 const fileN = (f) => (f.slides ? f.slides.length : f.body.filter(([k]) => k === "h").length);
 const LEAD_PIECES = new Set(["rt-mondaysync"]);
 const SEATW = { sam: { resolve: (js, ho) => resolve(js, ho), get TAKE() { return TAKE; }, get DUE() { return DUE; }, file: FILE_CFG.sam, pieceOk: (x) => !LEAD_PIECES.has(x.k), title: "Your work" },
@@ -235,7 +241,7 @@ export function SamField({ M, onAsk, ask, numbers, name = "Sam", seat = "sam", b
   // fell out of it from the shared store, and opens a conversation there
   const [T, setT] = useState(() => talk.get()); useEffect(() => talk.sub(setT), []);
   // files that come back to you: Riley's deck for Thursday's review (made when you ask for it)
-  const [files, setFiles] = useState({}), deckT = useRef(0);
+  const [files, setFiles] = useState(() => (SHARED.has(FC.k) ? { [FC.k]: { sent: true } } : {})), deckT = useRef(0);
   const makeDeck = () => { if (files[FC.k]) return false; setFiles((F) => ({ ...F, [FC.k]: { prog: 0, rev: {}, msgs: [], sent: false } }));
     clearInterval(deckT.current); deckT.current = setInterval(() => setFiles((F) => { const d = F[FC.k]; if (!d || d.prog >= FN) { clearInterval(deckT.current); return F; } return { ...F, [FC.k]: { ...d, prog: d.prog + 1 } }; }), 1300); return true; };
   useEffect(() => () => clearInterval(deckT.current), []);
@@ -280,12 +286,12 @@ export function SamField({ M, onAsk, ask, numbers, name = "Sam", seat = "sam", b
       setTimeout(() => { setHo((h) => ({ ...h, taken: true })); say(p.k, "jordan", "Taken. Booking the Felix setup call for Thursday."); }, 2800);
       setTimeout(() => { setHo((h) => ({ ...h, booked: true })); say(p.k, "north", "Setup call booked for Thursday. Seen on Jordan’s calendar."); }, 6200); return; }
     if (p.review) { NA()?.open(p.j.id); return; }
-    if (p.kind === "file" && p.k === FC.k) { setFiles((F) => ({ ...F, [FC.k]: { ...F[FC.k], sent: true } }));
-      talk.post(FC.thread, { ...FC.post, file: { k: FC.k, t: FDOC.t, kind: FDOC.kind, ...(FDOC.slides ? { n: FN } : {}) } });
-      setTimeout(() => talk.post(FC.thread, FC.reply), 2400); return; }
+    if (p.kind === "file" && p.k === FC.k) { shareSeatFile(FC.k); setFiles((F) => ({ ...F, [FC.k]: { ...F[FC.k], sent: true } })); return; }
     if (p.lead && p.k === "anchors") { setLd((l) => ({ ...l, anchors: true })); say(p.k, "riley", "On it. Naming one for each, from who owns the account.");
       setTimeout(() => { setLd((l) => ({ ...l, anchorsDone: true })); say(p.k, "riley", "Done. Each of the 4 has a forecaster, and they’re in the year’s forecast."); }, 6500); return; }
     const r = p.j && NA()?.decide(p.j.id, true); refresh(); if (r?.text) say(p.k, r.ag || p.ag, short(r.text)); };
+  // a share made elsewhere (a routine's card) shows here too
+  useEffect(() => { const h = (e) => { if (e.detail === FC.k) setFiles((F) => ({ ...F, [FC.k]: { ...F[FC.k], sent: true } })); }; addEventListener("north:file-shared", h); return () => removeEventListener("north:file-shared", h); }, [FC.k]);
   const park = (k) => setParked((s) => ({ ...s, [k]: true }));
   // a note on how to do the work: it joins the job's steps, and its owner says it's taken on board
   const note = (p, t, slide) => {

@@ -83,6 +83,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) { const sel = m[1].trim(), body = m[2];
     if (!BTNS.test(sel) || /:hover|:focus|:active|:disabled|\[disabled\]/.test(sel)) continue;
     if (/(^|;)\s*color:\s*var\(--mute\)/.test(body) && /background:\s*(transparent|none)/.test(body)) out.push(`grey text move in the CSS (looks disabled; make it outlined or navy): ${sel.slice(0, 60)}`); }
+  // a routine's card never offers Turn off (Seth, Dec 15): that's on Agents, or asked in the chat
+  const rt = require('fs').readFileSync(path.resolve(__dirname, '../../source/src/routines.jsx'), 'utf8');
+  if (/>\s*Turn off\s*<\/button>/.test(rt)) out.push('Turn off as a button on a routine card (routines.jsx): it lives on Agents and in the chat');
   return out; })();
 
 (async () => {
