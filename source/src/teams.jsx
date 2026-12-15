@@ -230,6 +230,10 @@ const CH = [
   ["Email", 2, 2, 40712, 6712, null],
   ["Organic Social", 0, 0, 4000, 0, null],
 ].map(([l, sch, held, pipe, rev, say]) => ({ l, sch, held, pipe, rev, say }));
+// a column's label under a chart: its first word, or its first two where the first would read the same as another's ("Paid",
+// "Paid", "Paid" said nothing: Seth's walk, Dec 14)
+const shortLabs = (ls) => { const w = ls.map((l) => l.split(/[ /(]+/).filter(Boolean).map((x) => x.replace(/[),]$/, ""))), one = w.map((x) => x[0]);
+  return w.map((x, i) => (one.filter((o) => o === one[i]).length > 1 && x[1] ? `${x[0]} ${x[1]}` : x[0])); };
 const money = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `$${Math.round(v / 1e3)}K` : `$${v}`);
 const chCols = (r) => Array.from({ length: 14 }, (_, i) => r === 0 ? C.purple : r < 3 ? "#8a73d6" : "#b9abeb");
 export function Channels() {
@@ -536,7 +540,7 @@ function channelView(i) {
   const pipes = splitTo(c.pipe, Math.max(1, c.held), i * 31);
   const rows = Array.from({ length: n }, (_, j) => ({ t: broker(i * 60 + j + 7), owner: pickOf(aes, i * 7 + j), st: j < c.held ? "Held" : "Not held", p: j < c.held ? pipes[j] : 0 })).sort((a, b) => b.p - a.p);
   return { id: `ch-${i}`, t: c.l, kind: "Channel · October",
-    ctx: { title: `By channel · ${CH.reduce((a, x) => a + x.sch, 0)} demos in October`, cols: CH.map((x) => ({ parts: [[x.sch, C.purple]], lab: x.l.split(/[ /(]/)[0].replace(/\.$/, ""), tip: { eyebrow: x.l, title: `${x.sch} demos scheduled`, rows: [{ k: "Held", v: String(x.held) }, { k: "Pipeline", v: k$(x.pipe || 0) }] } })), keys: [["Demos scheduled", C.purple]], sel: i, go: channelView },
+    ctx: { title: `By channel · ${CH.reduce((a, x) => a + x.sch, 0)} demos in October`, cols: CH.map((x, j) => ({ parts: [[x.sch, C.purple]], lab: shortLabs(CH.map((y) => y.l))[j], tip: { eyebrow: x.l, title: `${x.sch} demos scheduled`, rows: [{ k: "Held", v: String(x.held) }, { k: "Pipeline", v: k$(x.pipe || 0) }] } })), keys: [["Demos scheduled", C.purple]], sel: i, go: channelView },
     read: `${c.l} booked ${c.sch} demos in October and ${c.held} were held${c.sch ? ` (${Math.round((c.held / c.sch) * 100)}%)` : ""}, for ${k$(c.pipe)} of pipeline and ${c.rev ? k$(c.rev) : "no"} revenue. ${c.say ? `${c.say}. ` : ""}It has no goal and no spend entered, so nobody can say yet whether it paid for itself.`,
     stats: [["Demos scheduled", String(c.sch)], ["Held", `${c.held}`], ["Pipeline", k$(c.pipe)], ["Revenue", c.rev ? k$(c.rev) : "$0"], ["Cost per demo", "No spend entered"]],
     list: c.sch ? { title: `October’s demos from ${c.l} · ${c.sch}`, cols: ["Company", "", "Account executive", "Demo", "Pipeline"], rows: rows.map((x) => [x.t, "", x.owner, x.st, x.p ? k$(x.p) : "—", x.st !== "Held"]) } : null,
@@ -812,7 +816,7 @@ export function TeamTools({ dept }) {
 // its figure at the right); a row opens its breakdown
 function tickAllView(title, rows, viewOf, col) {
   return { id: `all-${title}`, t: title.split(" · ")[0], kind: `All ${rows.length}`,
-    ctx: { title, cols: rows.map((x) => ({ parts: [[x.n, x.col || col]], lab: x.l.split(" ")[0], tip: { eyebrow: x.l, title: String(x.fig ?? x.n), rows: [] } })), keys: [], sel: null, go: viewOf },
+    ctx: { title, cols: rows.map((x, j) => ({ parts: [[x.n, x.col || col]], lab: shortLabs(rows.map((y) => y.l))[j], tip: { eyebrow: x.l, title: String(x.fig ?? x.n), rows: [] } })), keys: [], sel: null, go: viewOf },
     list: { title: `All ${rows.length}`, cols: [], rows: rows.map((x) => [x.l, "", "", "", String(x.fig ?? x.n), false]) } };
 }
 function TickList({ title, rows: all, note, viewOf, col = C.purple }) {
