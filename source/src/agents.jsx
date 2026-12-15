@@ -11,10 +11,10 @@ import { getWho, scrub } from "./seat.js";
 
 export const AGENTS = {
   // the crew. Each one's colour is the glow in its chest
-  orin: { id: "orin", n: "Orin", role: "GTM", col: "#3d5bd9" },
-  riley: { id: "riley", n: "Riley", role: "Revenue OS", col: "#1f9e5a" },
-  calvin: { id: "calvin", n: "Calvin", role: "Customer value", col: "#b4233c" },
-  marco: { id: "marco", n: "Marco", role: "Marketing OS", col: "#e0479a" },
+  orin: { id: "orin", n: "Orin", role: "GTM", col: C.orin },
+  riley: { id: "riley", n: "Riley", role: "Revenue OS", col: C.riley },
+  calvin: { id: "calvin", n: "Calvin", role: "Customer value", col: C.calvin },
+  marco: { id: "marco", n: "Marco", role: "Marketing OS", col: C.marco },
   fia: { id: "fia", n: "Fia", role: "Knowledge base", col: "#d9a01e" },
   north: { id: "north", n: "North", role: "", col: C.navy }, // North itself, when it answers about the agents' work (not one of AGENT_IDS)
 };
@@ -201,9 +201,9 @@ export const agentsIn = (text) => AGENT_IDS.filter((id) => new RegExp(`@${id}\\b
 // (not concentric), its edge creasing where it meets the glass. Inside, silky colour folds — soft fields, a sharper
 // crease band, a light ridge — that drift and turn while the body itself slowly changes shape. Pastel, not saturated.
 const PAL = {
-  calvin: { base: C.paper, w: C.paper, a: "#ff9ff1", b: "#ffc0f7", c: "#c9aaff", d: "#93ddf4", e: "#a9b6ff", f: "#ffc7b6", crease: "#e173d6", low: "#8fa2ff", rimA: "#ffc9f2", rimB: "#c8f5ff" },
-  orin:   { base: "#fff5ef", w: C.paper, a: "#ff8f74", b: "#ffbca2", c: "#ffd394", d: "#ffa3c2", e: "#ffb08a", f: "#ffe1b4", crease: "#ec6b52", low: "#ff8fa8", rimA: "#ffd3c4", rimB: "#ffe9bd" },
-  riley:  { base: "#f4f4ff", w: "#fbfbff", a: "#9a90ff", b: "#c2b9ff", c: "#7f8dff", d: "#86ddef", e: "#b0a4ff", f: "#d9d3ff", crease: "#6a62e6", low: "#6f87ff", rimA: "#d8d1ff", rimB: "#c6f2fb" },
+  calvin: { base: C.paper, w: C.paper, a: C.nightFelix, b: "#ffc0f7", c: "#c9aaff", d: "#93ddf4", e: "#a9b6ff", f: "#ffc7b6", crease: "#e173d6", low: "#8fa2ff", rimA: "#ffc9f2", rimB: "#c8f5ff" },
+  orin:   { base: "#fff5ef", w: C.paper, a: C.nightFia, b: "#ffbca2", c: "#ffd394", d: "#ffa3c2", e: "#ffb08a", f: "#ffe1b4", crease: C.dawnFia, low: "#ff8fa8", rimA: "#ffd3c4", rimB: "#ffe9bd" },
+  riley:  { base: "#f4f4ff", w: "#fbfbff", a: "#9a90ff", b: "#c2b9ff", c: "#7f8dff", d: "#86ddef", e: "#b0a4ff", f: "#d9d3ff", crease: C.dawnOrin, low: "#6f87ff", rimA: "#d8d1ff", rimB: "#c6f2fb" },
 };
 // a closed 8-point blob around (50,50): radii per point, so variants share one structure and can morph into each other
 const blob = (r, rot = 0) => {
@@ -264,7 +264,7 @@ const OrbSvg = ({ id, size = 22, live = false, className = "" }) => {
           <filter id={`f3${u}`} filterUnits="userSpaceOnUse" x="-60" y="-60" width="220" height="220"><feGaussianBlur stdDeviation="0.9" /></filter>
           <linearGradient id={`e${u}`} x1="0.15" y1="0.1" x2="0.9" y2="0.95"><stop offset="0" stopColor="#fff" stopOpacity=".9" /><stop offset=".45" stopColor={p.b} stopOpacity=".2" /><stop offset=".7" stopColor={p.crease} /><stop offset="1" stopColor={p.low} /></linearGradient>
           <linearGradient id={`r${u}`} x1="0.2" y1="0" x2="0.75" y2="1"><stop offset="0" stopColor="#fff" /><stop offset=".45" stopColor={p.rimA} /><stop offset="1" stopColor={p.rimB} /></linearGradient>
-          {[["ka", p.a], ["kw", "#ffffff"], ["kl", p.e]].map(([k, c]) => (
+          {[["ka", p.a], ["kw", C.white], ["kl", p.e]].map(([k, c]) => (
             <linearGradient key={k} id={`${k}${u}`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={c} stopOpacity="0" /><stop offset=".35" stopColor={c} /><stop offset=".65" stopColor={c} /><stop offset="1" stopColor={c} stopOpacity="0" /></linearGradient>
           ))}
           <radialGradient id={`g${u}`} cx=".5" cy=".5" r=".5"><stop offset=".86" stopColor={p.base} stopOpacity="0" /><stop offset="1" stopColor={p.rimB} stopOpacity=".9" /></radialGradient>

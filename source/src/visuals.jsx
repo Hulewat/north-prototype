@@ -544,7 +544,7 @@ export function TtvLollipop({ p }) {
           {Array.from({ length: 31 }, (_, d) => {
             const s2 = stag(axisP, d, 31, spread);
             const tall = d % 5 === 0;
-            return <rect key={d} x={X(d)} y={base - (tall ? 8 : 4) * s2} width={1} height={(tall ? 8 : 4) * s2} fill={tall ? "#a9a9a9" : C.edge} />;
+            return <rect key={d} x={X(d)} y={base - (tall ? 8 : 4) * s2} width={1} height={(tall ? 8 : 4) * s2} fill={tall ? C.faint : C.edge} />;
           })}
           {[0, 5, 10, 15, 20, 25, 30].map((d) => <Small key={d} x={d === 0 ? 0 : d === 30 ? W : X(d)} y={204} anchor={d === 0 ? "start" : d === 30 ? "end" : "middle"} opacity={axisP}>{d === 0 ? "0 days" : d === 30 ? "30 days" : d}</Small>)}
           {gapD > 0.05 && (

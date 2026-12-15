@@ -12,9 +12,10 @@ import { Puppet } from "./puppet.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { AgentMark } from "./agents.jsx";
 import { DEALS, THREATS, STAGES, GOAL } from "./deals.js";
+import { C } from "./lib.js";
 
 const C30 = 0.8660254;
-const HUE = { orin: "#6f86e6", riley: "#5fbf8a", calvin: "#d97786", marco: "#ea86bd", fia: "#e2b552" };
+const HUE = { orin: C.lineOrin, riley: C.lineRiley, calvin: C.lineCalvin, marco: C.lineMarco, fia: C.lineFia };
 const SIGN = ["For sale", "Offer in", "Under contract", "Sold"];
 const AG = {
   riley: { n: "Riley", role: "Revenue", clear: ["signoff"], adv: [1, 2], play: "tightens the close plan", fix: "writes the exec summary" },

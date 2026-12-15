@@ -198,7 +198,7 @@ function Fold({ title, sum, children }) {
 // the stages laid along the axis where each began, then today and the three ways the next days can go, out to the sign-by
 // date. The days ahead get a wider share of the width than the days behind (three days would be a sliver otherwise); the
 // shaded side and the Today rule mark the change of scale.
-const FC = { up: TK.navy, mid: "#098486", down: "#a9a9a9" };
+const FC = { up: TK.navy, mid: TK.sea, down: TK.faint };
 // what each line means, for any deal: the top line is its live step done today (yours if one is live), the middle is the
 // usual pace, the bottom is its biggest threat left alone (or, with none, nothing moving)
 export function leverOf(room, k) {
@@ -218,7 +218,7 @@ export function DealChart({ room, pick, setPick, lock }) {
   const at = (x) => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [ax, ay] = pts[i - 1], [bx, by] = pts[i]; return ay + ((x - ax) / (bx - ax || 1)) * (by - ay); } return lastP[1]; };
   const stripes = []; for (let x = pts[0][0] + 2; x <= lastP[0]; x += 4) stripes.push(x);
   const T = (p) => <text fontSize="12" fontWeight="500" fill="var(--mute)" style={{ fontVariantNumeric: "tabular-nums" }} {...p} />;
-  const C = { line: "#098486", coral: "#e8664a", navy: TK.navy };
+  const C = { line: TK.sea, coral: TK.coralDeep, navy: TK.navy };
   // each way ahead as points from today's read
   const days = ahead.length ? ahead[0].v.map((_, i) => dT + i + 1) : [];
   const fpts = (f) => [lastP, ...f.v.map((v, i) => [X(days[i]), Y(v)])];

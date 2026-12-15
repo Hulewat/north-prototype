@@ -51,7 +51,7 @@ export function suggestFor(text) {
 }
 export function namesIn(text) { const s = (text || "").toLowerCase(); return PEOPLE.filter((p) => new RegExp(`\\b${p.n.toLowerCase()}\\b`).test(s)).map((p) => p.id); }
 
-export const Ava = ({ id, size = 22 }) => { const p = byId(id); const hue = { caleb: C.purple, heather: "#098486", lisa: C.coral, rick: C.navy, dustin: "#7f9bb2", pd: "#b0742a", jordan: C.alert, you: C.navy, north: C.navy }[id] || C.navy;
+export const Ava = ({ id, size = 22 }) => { const p = byId(id); const hue = { caleb: C.purple, heather: C.sea, lisa: C.coral, rick: C.navy, dustin: C.mtdLive, pd: C.amber, jordan: C.alert, you: C.navy, north: C.navy }[id] || C.navy;
   return <i className="gc-ava" style={{ width: size, height: size, background: hue, fontSize: size * 0.42 }}>{id === "north" ? "N" : id === "you" ? "S" : (p ? p.n[0] : "?")}</i>; };
 export const GcIcon = ({ size = 14 }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" aria-hidden="true">

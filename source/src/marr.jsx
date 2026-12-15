@@ -10,7 +10,7 @@ import { leadFor, statusFor, ROWS, MORE, fmt, fM } from "./arr.jsx";
 import { ArrBars, usePlay, useScrub, Flag, st } from "./mchat.jsx";
 import { C } from "./lib.js";
 
-const NAVY = C.navy, FELIX = "#7a5cd0", EASE = [0.22, 1, 0.36, 1];
+const NAVY = C.navy, FELIX = C.felix, EASE = [0.22, 1, 0.36, 1];
 
 // a filter: the value as a quiet pill; its options open out of it, each with its figure on the right (as on desktop)
 function Pick({ value, options, onPick }) {

@@ -37,7 +37,7 @@ const AG_ACK = { riley: "On it. I’ll pull it from HubSpot and post it here.", 
 const andList = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
 const REDUCED = prefersReduced();
-const NAVY = C.navy, CORAL = C.coral, PURPLE = C.purple, TEAL = "#098486";
+const NAVY = C.navy, CORAL = C.coral, PURPLE = C.purple, TEAL = C.sea;
 if (typeof window !== "undefined") { const sd = () => document.documentElement.classList.toggle("show-demos", /demos/.test(location.hash)); sd(); addEventListener("hashchange", sd); }
 const isTyping = (el) => !!el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.isContentEditable) && (!el.checkVisibility || el.checkVisibility({ opacityProperty: true, visibilityProperty: true }));
 

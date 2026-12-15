@@ -69,7 +69,7 @@ function VisitsArea({ p }) {
 // 2 · demo requests: the opened-metric line (NRR's form): a fine grid with its values on the left, the running total as a
 // 1.75 line over a hatch of 0.5 strokes, a dot at each week (today's the largest), the goal as a dotted salmon line ending in
 // a salmon dot. Hover reads any day off the line
-const TL = "#257985";
+const TL = C.marketing;
 function DemoTrend({ p }) {
   const { E } = useContext(MotionCtx), x0 = 34, x1 = W - 8, top = 70, base = 182, lo = 0, hi = 55, X = (i) => x0 + 14 + (i / 15) * (x1 - x0 - 28), Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
   const pts = DEM.map((v, i) => [X(i), Y(v)]), S = E(win(p, 0.05, 0.8)), sx = lerp(pts[0][0], pts[15][0], S), wk = [0, 4, 8, 12, 15], tg = win(p, 0.5, 0.85), tdot = win(p, 0.8, 1);

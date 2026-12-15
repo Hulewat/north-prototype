@@ -62,7 +62,7 @@ function Dial({ t, h, slides }) {
   for (let k = 0; k < N; k++) { const f = k / N, a = -Math.PI / 2 + f * Math.PI * 2, s = segs.findIndex(([a0, a1]) => f >= a0 && f < a1);
     const on = s >= 0 && f <= sweep, len = 30, grow = h != null && s === h ? 8 : 0, x1 = cx + Math.cos(a) * (R + grow), y1 = cy + Math.sin(a) * (R + grow), x2 = cx + Math.cos(a) * (R - len), y2 = cy + Math.sin(a) * (R - len);
     out.push(<line key={`w${k}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={LN} strokeWidth="5" strokeLinecap="round" />);
-    if (on) out.push(<line key={`f${k}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={s % 2 ? mix(PU, "#ffffff", 0.35) : PU} strokeWidth="4" strokeLinecap="round" style={{ opacity: h != null && s !== h ? 0.3 : 1, transition: "opacity .18s" }} />); }
+    if (on) out.push(<line key={`f${k}`} x1={x1} y1={y1} x2={x2} y2={y2} stroke={s % 2 ? mix(PU, C.white, 0.35) : PU} strokeWidth="4" strokeLinecap="round" style={{ opacity: h != null && s !== h ? 0.3 : 1, transition: "opacity .18s" }} />); }
   for (let k = 0; k < 60; k++) { const a = (k / 60) * Math.PI * 2, r = R + 12; out.push(<line key={`m${k}`} x1={cx + Math.cos(a) * r} y1={cy + Math.sin(a) * r} x2={cx + Math.cos(a) * (r + (k % 5 ? 4 : 9))} y2={cy + Math.sin(a) * (r + (k % 5 ? 4 : 9))} stroke={AX} strokeWidth="1" />); }
   // hovered: the centre says which slide that run is and how long you're on it; click goes to it
   if (h != null) { const [a0, a1] = segs[h], m = Math.max(1, Math.round((a1 - a0) * 12)), sl = slides && slides[h];
@@ -81,7 +81,7 @@ function Morning({ t, h }) {
   const S = MORN.S, hh = ay - top - 8, parts = [];
   S.forEach(([a, b, l, you], i) => { const out = []; parts.push(<Dim key={`d${i}`} on={h != null && h !== i}>{out}</Dim>); const xa = X(a) + 6, xb = X(b) - 6, n = Math.max(2, Math.round((xb - xa) / 8)), live = t ? 0.7 + 0.3 * Math.sin(t * 3 - i) : 1;
     for (let k = 0; k < n; k++) { const x = xa + k * ((xb - xa - 5) / (n - 1)), fh = you ? hh : hh * (t ? 0.8 + 0.2 * live : 1);
-      out.push(<g key={`s${i}-${k}`}><Well x={x} y={top} w={5} h={hh} /><Fill x={x} y={top + hh - fh} w={5} h={fh} c={you ? PU : "#cfc6ee"} /></g>); }
+      out.push(<g key={`s${i}-${k}`}><Well x={x} y={top} w={5} h={hh} /><Fill x={x} y={top + hh - fh} w={5} h={fh} c={you ? PU : C.lilacWell} /></g>); }
     out.push(<Sm key={`t${i}`} x={xa} y={top - 10} fill={you ? PU : NV} w={you ? 600 : 500}>{l}</Sm>); });
   out.push(...parts);
   // hovered: that session's ticks go navy (the chat's hovered bar), the rest step back, and the flag stands on its first tick

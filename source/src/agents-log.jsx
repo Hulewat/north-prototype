@@ -227,7 +227,7 @@ function Lane({ id, D, dark, sim, setSim, now, proj, setProj, focus, setFocus, s
           <g filter="url(#grain)">
             {keys.map((k) => {
               const old = k.si < s.cur || s.done, off = proj && k.p !== proj;
-              return <Key key={k.t} x={xOf(k.t) - D.pitch} w={D.pitch} h={k.h} base={base} fill={dark ? (off ? "rgba(255,255,255,.07)" : old ? "rgba(214,228,240,.26)" : "#e9f0f6") : off ? "#e6eaee" : old ? "#c3ced8" : C.navyFill} D={D} fresh={now - k.t < 1} />;
+              return <Key key={k.t} x={xOf(k.t) - D.pitch} w={D.pitch} h={k.h} base={base} fill={dark ? (off ? "rgba(255,255,255,.07)" : old ? "rgba(214,228,240,.26)" : C.onDark) : off ? "#e6eaee" : old ? "#c3ced8" : C.navyFill} D={D} fresh={now - k.t < 1} />;
             })}
           </g>
           {keys.filter((k) => k.made).map((k) => <circle key={"m" + k.t} cx={xOf(k.t) - D.pitch / 2} cy={base - k.h - 6} r="3.5" fill={C.coral} stroke={dark ? "#0b1118" : C.paper} strokeWidth="1.5" opacity={proj && k.p !== proj ? 0.25 : 1} />)}
@@ -305,7 +305,7 @@ function Need({ c, onOpen }) {
       <h4>{c.title}</h4>
       <p>{c.rec}</p>
       {c.thread ? <div className="nd-tag"><Ava p={c.thread[0]} /><span className="at">{c.thread[0].at}</span><span>{c.thread[0].msg}</span><em>Caleb can see this</em></div>
-        : <div className="nd-tag"><Ava p={{ ini: "JO", c: "#098486" }} /><b>{c.owner}</b><span>owns these accounts</span></div>}
+        : <div className="nd-tag"><Ava p={{ ini: "JO", c: C.sea }} /><b>{c.owner}</b><span>owns these accounts</span></div>}
       <div className="nd-a"><button className="btn-pri">{c.act}</button><button className="btn-sec">Give feedback</button><button className="nd-open" onClick={() => onOpen(c)}>See the work{ARW}</button></div>
     </div>
   );

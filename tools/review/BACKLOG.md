@@ -16,12 +16,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 - The channel "See all" view says "By channel" twice: its title and its chart's title. teams.jsx channelView.
 
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
-- Colours, what's left after Dec 14's pass (every token colour typed as a hex now points at its token: 221 in the code, 474 in
-  the CSS; 11 pages compared pixel by pixel before and after, identical): `node tools/review/tokens.js` lists the rest. Two are
-  still typed on purpose: paper #fefbf9 and ink #545454, because the phone redefines --paper and --ink (.nmc, .mx, .mwk: ink is
-  #292929 there), so pointing them at the variable would change the phone's colours. Give the phone's its own names (--m-ink),
-  then point these. 192 other colours (317 uses in the code, 520 in the CSS) are outside the system: #098486 ×52, #a9a9a9 ×43,
-  #292929 ×30, #5f6b76 ×20, #f9f9f9 ×24, #7f9bb2 ×11 lead. Each becomes a token or snaps to one; a design call, so it's listed.
+- Colours: one left typed on purpose, ink #545454 in the CSS, because the phone redefines --ink as #292929 (.nmc, .mx, .mwk).
+  Point the phone's rules at --black (#292929, now a token) instead of redefining --ink, then point #545454 at --ink.
 - The routine card is drawn three times: the desktop chat (routines.jsx), the phone chat (mchat.jsx) and the Agents tile
   (agents-team.jsx). They share the data; the wording and the edit don't (the phone card has no edit). Share the routine's
   sentence, its fields and its actions; each keeps its own layout.
@@ -30,11 +26,16 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- Four colour pairs do the same job and are kept apart for now (the "North colours" page shows them): month to date's two blues
+  (mtdLive → mtd), the two teals (sea → teal), slate and slateBlue, graphite and graphiteLight. Merge which?
 - Your window width. The checks run at 1288 and 1680; if you work at another width, say it and it's added.
 - The Ask bubble opens at the pointer and can cover the next tile's name (the product's placement, in the "Press K on a tile"
   film). Keep it, or open it where it never covers a neighbour's label?
 
 ## Done (day)
+- Dec 15: every colour typed more than twice or in more than one file has a name (64 added to lib.js C and the CSS :root: the
+  interface's own, the expressive ones kept exactly, the agents, the Agents stage); 14 near-twins switched to the colour we had;
+  19 pages pixel-identical. tokens.js fails on a repeated colour without a name. One-offs inside one drawing stay.
 - Dec 14: token colours point at their tokens (code and CSS), pixel-identical; the tray grey has one name (it was "well" in the
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 

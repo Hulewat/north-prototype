@@ -212,7 +212,7 @@ function BoardTile({ b, i, onOpen }) {
       <span className="mhm-bsurf">
         <span className="mhm-bart">{b.doc ? <DocArt id={b.id} />
           : <span className="mhm-bchart"><b className={f < 0.6 ? "is-low" : ""}>{b.value}</b>
-              <span className="mhm-bticks">{Array.from({ length: N }, (_, k) => <i key={k} className={k < Math.round(f * N) ? "is-on" : ""} style={k < Math.round(f * N) ? { background: f < 0.6 ? C.alert : "#7a5cd0" } : null} />)}<em /></span>
+              <span className="mhm-bticks">{Array.from({ length: N }, (_, k) => <i key={k} className={k < Math.round(f * N) ? "is-on" : ""} style={k < Math.round(f * N) ? { background: f < 0.6 ? C.alert : C.felix } : null} />)}<em /></span>
               <small>{b.pct}% of pace</small></span>}</span>
       </span>
       <span className="mhm-bmeta"><b>{b.name}</b><small>{b.lane}{done ? <em className="is-ok"> · {b.act[2]}</em> : b.need ? <em> · {b.need}</em> : null}</small></span>

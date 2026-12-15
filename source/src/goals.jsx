@@ -17,7 +17,7 @@ import { arrData } from "./arr-data.js";
 import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
 
-const PPL = { caleb: ["Caleb", C.purpleT], jordan: ["Jordan", "#098486"], heather: ["Heather", C.purpleT], seth: ["Beyonce", C.navyFill] };
+const PPL = { caleb: ["Caleb", C.purpleT], jordan: ["Jordan", C.sea], heather: ["Heather", C.purpleT], seth: ["Beyonce", C.navyFill] };
 function Av({ k, size = 22 }) {
   if (AGENTS[k]) return <AgentMark id={k} size={size} />;
   const ph = PHOTOS[k], [n, c] = PPL[k] || [k, C.navy];
@@ -101,7 +101,7 @@ export const GOAL_TILES = {
       { k: "wshop", who: "lisa", t: "Lisa’s Nov 24 workshop puts Portal in front of 14 brokerages", stake: "5 of them aren’t customers yet (sample)",
         sit: "Leaders from 14 brokerages, 9 of them customers. You open at 9:00, then Brightwater shows what Portal built for them. (Sample)", state: "Lisa has it" },
     ] },
-  "goal-exp": { ...base, id: "goal-exp", label: "Book 40 expansion deals", value: "45", f: 1, foot: "Goal was 40", pct: "Ahead", keyMonthly: [["Booked", "sw"], ["This month", "mtd"], ["Goal", "dot"]], pctColor: "#098486",
+  "goal-exp": { ...base, id: "goal-exp", label: "Book 40 expansion deals", value: "45", f: 1, foot: "Goal was 40", pct: "Ahead", keyMonthly: [["Booked", "sw"], ["This month", "mtd"], ["Goal", "dot"]], pctColor: C.sea,
     desc: "Expansion deals booked this quarter, against a goal of 40. Sample figures.", lenses: [["monthly", "Monthly"]], openFoot: "45 booked against a goal of 40", openPct: "112%",
     series: { vals: [8, 15, 23, 31, 38, 45], lo: 0, hi: 50, ticks: [0, 20, 40], fmt: (v) => `${v}`, valFmt: (v) => `${v} deals`, tgt: 40, tLabel: "Goal 40" },
     
@@ -695,7 +695,7 @@ function Peek({ c: c0, title = true, onPin, flat = false, act = false, startTalk
 // the panel is the strip's own top line pushing up out of the item you're on, the way Watch drops out of the chat's header line:
 // born the width of the item, it spreads along the line and rises, its sides curving into the line at soft joints; what's in
 // it lands once it's out, and it draws back into the line when you leave
-const TP_FILL = "#ffffff"; // the strip's colour where the line runs (sampled from the band at that height), so panel and strip are one surface
+const TP_FILL = C.white; // the strip's colour where the line runs (sampled from the band at that height), so panel and strip are one surface
 function TkPanel({ g, px, PW, onEnter, onLeave, children }) {
   const ref = useRef(null), [h, setH] = useState(0);
   useLayoutEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setH(el.offsetHeight)); ro.observe(el); setH(el.offsetHeight); return () => ro.disconnect(); }, []);

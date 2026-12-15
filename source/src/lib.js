@@ -21,6 +21,77 @@ export const C = {
   teal: "#0b7d6b", // ahead, hit, up: an aqua green, clearly not the blues (text-safe, 4.9:1 on paper),
   alert: "#9b1b5a",
   lilac: "#a895e6",
+  // Added Dec 15 from the colours typed across the app (Seth: a colour with its own job gets a name, not a box; one we
+  // already had takes the token). tools/review/tokens.js keeps the CSS :root and these the same.
+  // UI
+  black: "#292929", // near-black text: North's answers, the phone's ink
+  slate: "#5f6b76", // second text on the phone
+  slateBlue: "#5b6f86", // a meeting North booked, before it has a kind
+  faint: "#a9a9a9", // the grey between mute and edge: chevrons, hover borders, what went down
+  mist: "#f9f9f9", // a surface a shade off paper
+  white: "#ffffff", // white
+  jet: "#1c1c1e", // darkest ink in drawings
+  sky: "#ebf0f5", // the top of the page's light
+  navyHover: "#0f4a73", // a navy move under the pointer
+  sea: "#098486", // the second teal: steady, on track
+  mtdLive: "#7f9bb2", // month to date on the ARR chart
+  azure: "#4a86b2", // an @mention; the pace gradient's middle
+  paceLight: "#8db7d8", // the pace gradient's light end
+  coralDeep: "#e8664a", // coral, deeper (an account's line)
+  blush: "#ffe3de", // a coral tint
+  steel: "#b9c2cb", // a cool grey edge: a radio ring, a focused field
+  felix: "#7a5cd0", // Felix
+  lilacLine: "#b9a7ee", // a quote's rule
+  lilacWell: "#cfc6ee", // a lilac well
+  amber: "#b0742a", // amber
+  marketing: "#257985", // the Marketing team
+  // Expressive: the Ask glow, the chat orb, Home's drawing (kept exactly, named so every copy follows)
+  auroraCoral: "#ff8a76", // the Ask glow
+  auroraViolet: "#8b68d6", // the Ask glow
+  auroraTeal: "#2fa3a4", // the Ask glow
+  orbPink: "#ff6aa2", // the chat orb
+  orbViolet: "#9b5cff", // the chat orb
+  wood: "#d6c6b4", // Home's drawing: shelf
+  woodDark: "#9c8675", // Home's drawing: hanging cord
+  walnut: "#a07b5f", // Home's drawing: desk
+  noteYellow: "#ffe27a", // Home's drawing: sticky note
+  // The agents: each one's colour, its orb (on dark, then on paper), dawn and night
+  orin: "#3d5bd9", // Orin
+  riley: "#1f9e5a", // Riley
+  calvin: "#b4233c", // Calvin
+  marco: "#e0479a", // Marco
+  orbOrin: "#8ea2f2", // Orin's orb
+  orbRiley: "#7fd0a3", // Riley's orb
+  orbCalvin: "#e7949f", // Calvin's orb
+  orbMarco: "#f2a0cc", // Marco's orb
+  orbFia: "#f0cd7a", // Fia's orb
+  lineOrin: "#6f86e6", // Orin's orb on paper
+  lineRiley: "#5fbf8a", // Riley's orb on paper
+  lineCalvin: "#d97786", // Calvin's orb on paper
+  lineMarco: "#ea86bd", // Marco's orb on paper
+  lineFia: "#e2b552", // Fia's orb on paper
+  dawnFia: "#ec6b52", // Fia at dawn
+  dawnOrin: "#6a62e6", // Orin at dawn
+  nightFia: "#ff8f74", // Fia at night
+  nightFelix: "#ff9ff1", // Felix at night
+  // The Agents stage, dark and light
+  night: "#0e1620", // the Agents stage, dark
+  nightLift: "#1b2836", // the Agents stage, its light
+  nightDeep: "#080c11", // the Agents stage, its edge
+  onDark: "#e9eef3", // text on the dark stage
+  nightText: "#cfe0ee", // a time on the night stage
+  meetNight: "#0a1a29", // the meeting room, dark
+  coal: "#17191d", // a dark surface
+  coalDeep: "#0d0e11", // a dark ground
+  coalLift: "#1b1d22", // a dark surface, raised
+  graphite: "#232528", // text on the light stage
+  graphiteLight: "#2b2f34", // text on the light stage, softer
+  stageOn: "#7cc4c9", // on track, on the dark stage
+  stageBehind: "#b4a1ff", // behind, on the dark stage
+  stageNeed: "#c4142f", // needs you, on the stage
+  stageRun: "#d9a441", // running, on the stage
+  brick: "#c2412c", // a status that needs you, light
+  rail: "#d3dbe2", // a progress rail
 };
 // Categories in a chart are one navy family, deepest first, never cycled; "everything else" is always last and takes the
 // next step (2 named + the rest = the first three). Salmon is kept for pace and target, so it is the one thing that pops.

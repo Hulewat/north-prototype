@@ -199,7 +199,7 @@ function Stacks({ cols, kinds, today, flagOf, onPick, axis, H = 150, todayLab = 
         {cols.map((c, i) => { let y = H; const segs = [], dim = (hov != null && hov !== i) ? 0.4 : 1;
           kinds.forEach((k) => { const v = c.parts[k.k] || 0; if (!v) return; const h = (v / most) * hh; y -= h; segs.push(<rect key={k.k} x={xOf(i)} y={y} width={bw} height={h} fill={k.col} opacity={kh && kh !== k.k ? 0.15 : 1} />); });
           return <g key={i} opacity={dim} style={{ transition: "opacity .15s" }}>
-            <rect x={xOf(i) + 0.25} y={top + 0.25} width={bw - 0.5} height={hh - 0.5} rx="2" fill={i > today ? "#f9f9f9" : C.tray} stroke={i > today ? C.tray : C.line} strokeWidth="0.5" />
+            <rect x={xOf(i) + 0.25} y={top + 0.25} width={bw - 0.5} height={hh - 0.5} rx="2" fill={i > today ? C.mist : C.tray} stroke={i > today ? C.tray : C.line} strokeWidth="0.5" />
             <g filter="url(#grain)" clipPath={`inset(0 round 2px)`}>{segs}</g></g>; })}
         {/* today, marked the way pace is */}
         <g style={{ opacity: hov != null ? 0 : 1, transition: "opacity .15s" }}><text x={tx - 14} y={top - 11} textAnchor="end" fontSize="15" fontWeight="600" fill={CORAL}>{todayLab}</text><circle cx={tx - 5} cy={top - 16} r="5" fill={CORAL} /></g>
@@ -493,7 +493,7 @@ const weekCols = () => WK.map(([w, n], i) => ({ parts: WSPLIT[i].map((v, j) => [
   eyebrow: i === WK.length - 1 ? `Week of ${w} · to date` : `Week of ${w}`, title: `${n} demos scheduled`,
   rows: WCH.map(([l, c], j) => ({ c, k: l, v: String(WSPLIT[i][j]) })) } }));
 function MkTrend() {
-  const NOW = WK.length - 1, soft = mix(C.navyFill, "#ffffff", 0.45);
+  const NOW = WK.length - 1, soft = mix(C.navyFill, C.white, 0.45);
   const cols = weekCols();
   return (
     <section className="dh-s tm-out">

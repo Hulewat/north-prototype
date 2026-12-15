@@ -219,7 +219,7 @@ function LoaderSpecimen({ on }) {
 // account row at the bottom does it).
 const NAV = [
   { title: null, items: [{ k: "orb", label: "Ask North", kbd: "K" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }, { k: "agents", label: "Agents", route: "agents" }] },
-  { title: "Teams", ico: "depts", collapsed: true, items: [{ dot: C.purpleT, label: "Sales", score: 75, route: "dept:Sales" }, { dot: "#257985", label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: C.purpleT, label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: "#257985", label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: C.mute, label: "RevOps", route: "dept:RevOps" }, { dot: "#257985", label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
+  { title: "Teams", ico: "depts", collapsed: true, items: [{ dot: C.purpleT, label: "Sales", score: 75, route: "dept:Sales" }, { dot: C.marketing, label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: C.purpleT, label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: C.marketing, label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: C.mute, label: "RevOps", route: "dept:RevOps" }, { dot: C.marketing, label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
 ];
 // a rounded pill that opens sideways out of the cursor point; corners stay round the whole way
 function NavHover({ o, t }) {
@@ -556,7 +556,7 @@ function ArrChart({ M, p, onOpen, big, plotH, pin }) {
                 const D = 9; // line-mode point: a true 9px circle
                 const w = lerp(bw * lerp(0.55, 1, E(clamp(t * 2.2))), D, m), hh = lerp(h, D, m);
                 const y = lerp(base - h, Y(v) - D / 2, m);
-                return <path key={i} d={barPath(cx(i) - w / 2, y, w, hh, lerp(3, D / 2, m), lerp(0, D / 2, m))} stroke={C.paper} strokeWidth={1.5 * m} fill={hov === i && m < 0.5 ? mix(i === 9 ? "#7f9bb2" : C.navyFill, C.paper, 0.55) : i === 9 ? "#7f9bb2" : C.navyFill} style={{ transition: "fill .2s" }} opacity={(hov != null && hov !== i && m < 0.5 ? 0.45 : 1) * clamp(t * 4)} />;
+                return <path key={i} d={barPath(cx(i) - w / 2, y, w, hh, lerp(3, D / 2, m), lerp(0, D / 2, m))} stroke={C.paper} strokeWidth={1.5 * m} fill={hov === i && m < 0.5 ? mix(i === 9 ? C.mtdLive : C.navyFill, C.paper, 0.55) : i === 9 ? C.mtdLive : C.navyFill} style={{ transition: "fill .2s" }} opacity={(hov != null && hov !== i && m < 0.5 ? 0.45 : 1) * clamp(t * 4)} />;
               })}
             </g>
             {/* hovering a bar (bars view): it turns into what built it — retained base, then New and Expansion stacked to the
@@ -582,8 +582,8 @@ function ArrChart({ M, p, onOpen, big, plotH, pin }) {
               {hov != null && m >= 0.5 && (
                 <motion.g key="pt" initial={{ opacity: 0, scale: 0.4 }} animate={{ opacity: 1, scale: 1, x: cx(hov), y: Y(ARR[hov]) }} exit={{ opacity: 0, scale: 0.4 }}
                   transition={{ default: toMotion(M.hover.band), opacity: { duration: 0.18 } }} style={{ x: cx(hov), y: Y(ARR[hov]) }} pointerEvents="none">
-                  <circle r="13" fill={hov > 9 ? C.navy : hov === 9 ? "#7f9bb2" : C.navyFill} opacity="0.1" />
-                  <circle r="6.5" fill={hov > 9 ? C.paper : hov === 9 ? "#7f9bb2" : C.navyFill} stroke={hov > 9 ? C.navy : C.paper} strokeWidth="2" />
+                  <circle r="13" fill={hov > 9 ? C.navy : hov === 9 ? C.mtdLive : C.navyFill} opacity="0.1" />
+                  <circle r="6.5" fill={hov > 9 ? C.paper : hov === 9 ? C.mtdLive : C.navyFill} stroke={hov > 9 ? C.navy : C.paper} strokeWidth="2" />
                 </motion.g>
               )}
             </AnimatePresence>
@@ -610,7 +610,7 @@ function ArrChart({ M, p, onOpen, big, plotH, pin }) {
                 transition={{ ...toMotion(M.tip), left: toMotion(M.tipFollow), top: toMotion(M.tipFollow) }}
                 style={{ x: tipI > 8 ? "-100%" : "-50%", translate: "0 -100%", transformOrigin: tipI > 8 ? "100% 100%" : "50% 100%" }}>
                 <TipBody id={tipI}
-                  eyebrow={tipI === 9 ? <><i className="tip-sw" style={{ background: "#7f9bb2" }} />{MONTHS_L[tipI]} · month to date</> : tipI > 9 ? <><i className="tip-sw" style={{ border: `0.75px dashed ${C.navy}` }} />{MONTHS_L[tipI]} · plan</> : `${MONTHS_L[tipI]} · ending ARR`}
+                  eyebrow={tipI === 9 ? <><i className="tip-sw" style={{ background: C.mtdLive }} />{MONTHS_L[tipI]} · month to date</> : tipI > 9 ? <><i className="tip-sw" style={{ border: `0.75px dashed ${C.navy}` }} />{MONTHS_L[tipI]} · plan</> : `${MONTHS_L[tipI]} · ending ARR`}
                   title={`$${ARR[tipI].toFixed(2)}M`}
                   rows={tipI <= 9 ? (() => { const d = MOVES[tipI]; return [
                     { c: MOVE_C.new, k: "New", v: `+${money(d.new)}` },
@@ -628,7 +628,7 @@ function ArrChart({ M, p, onOpen, big, plotH, pin }) {
         </div>
         <div className="legend">
           <span><i className="sw grain" style={{ backgroundColor: C.navyFill }} />Ending ARR</span>
-          <span><i className="sw grain" style={{ backgroundColor: "#7f9bb2" }} />Month to date</span>
+          <span><i className="sw grain" style={{ backgroundColor: C.mtdLive }} />Month to date</span>
           <span><i className="sw sw-proj" />Plan</span>
         </div>
       </div>
@@ -897,7 +897,7 @@ const LENS_KEY = {
 function LensKey({ m, lens }) {
   const items = LENS_KEY[lens](m); if (!items) return null;
   const col = m.id === "netnew" ? C.navyFill : m.fill;
-  const mark = (k) => k === "sw" ? <i className="grain" style={{ background: col }} /> : k === "mtd" ? <i className="grain" style={{ background: mix(col, "#ffffff", 0.45) }} />
+  const mark = (k) => k === "sw" ? <i className="grain" style={{ background: col }} /> : k === "mtd" ? <i className="grain" style={{ background: mix(col, C.white, 0.45) }} />
     : k === "line" ? <i className="ln" style={{ background: col }} /> : k === "pace" ? <i className="ln" style={{ background: C.pace }} /> : k === "dot" ? <i className="dt" />
     : k === "nb" ? <i className="grain" style={{ background: SERIES[0] }} /> : k === "ex" ? <i className="grain" style={{ background: SERIES[1] }} /> : <i className="ch" />;
   return <div className="mo-key">{items.map(([t, k]) => <span key={t}>{mark(k)}{t}</span>)}</div>;

@@ -475,7 +475,7 @@ MEETINGS.forEach((m) => m.weeks.forEach((w) => { if (TX_SRC[w.id]) { w.tx = "tx-
 // latest one, whose Agenda is what's coming); Esc or a click anywhere else folds it back. Views and weeks change with the
 // meetings travelling to where they sit in the next one. Ask by typing or voice ("Thursday", "the pipeline review",
 // "next week", "Nov 17") and it brings that day or meeting up.
-const TYPES = { Leadership: "#2563a8", Revenue: TK.purple, Customers: "#098486", People: TK.coral }; // navy is the text's colour, so leadership takes a true blue; ochre stays clear of coral (target) and red (behind)
+const TYPES = { Leadership: "#2563a8", Revenue: TK.purple, Customers: TK.sea, People: TK.coral }; // navy is the text's colour, so leadership takes a true blue; ochre stays clear of coral (target) and red (behind)
 export const NOW = new Date(2026, 9, 27, 11, 30), TODAY = new Date(2026, 9, 27); // the prototype’s today: Tue, Oct 27, late morning (the same today as the dashboards, the deals and the date filters: account.jsx, daterange.jsx)
 const MIN_D = new Date(2026, 9, 1), MAX_D = new Date(2026, 11, 31);
 const DAY = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -501,7 +501,7 @@ function occurs(m, d) {
   return true;
 }
 // what North booked (asked for anywhere): on the big calendar with the rest, pencilled in until it's set up
-TYPES.booked = "#5b6f86";
+TYPES.booked = TK.slateBlue;
 const bookedOn = (d) => { const o = Math.round((d - TODAY) / 864e5); return BOOKED.filter((x) => x.off === o).map((x) => ({ key: x.k, booked: x, d, past: d < TODAY || (o === 0 && x.start + x.dur <= NOW.getHours() * 60 + NOW.getMinutes()), wk: null,
   m: { k: x.k, t: x.t, type: "booked", at: x.start, dur: x.dur, weeks: [] } })); };
 const useBooked = () => { const [, f] = useState(0), b = bookedBusy(); useEffect(() => onBooked(() => f((v) => v + 1)), []);
@@ -727,11 +727,11 @@ function Full({ c, frameR, onH, T }) {
     if (top && top.animate) { const r = top.getBoundingClientRect(), k = 13 / 24, n = top.querySelector(".mg-name"), d = top.querySelector(".mg-d");
       const small = `translate(${10 - (r.left - bx.left)}px, ${7 - (r.top - bx.top)}px) scale(${k})`; top.style.transformOrigin = "0 0";
       top.animate([{ transform: small }, { transform: "none" }], { duration: D, easing: E });
-      if (n) n.animate([{ color: "#ffffff" }, { color: TK.navy }], { duration: D * 0.6, easing: "ease-out" });
+      if (n) n.animate([{ color: TK.white }, { color: TK.navy }], { duration: D * 0.6, easing: "ease-out" });
       if (d) d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: D * 0.6, delay: D * 0.25, easing: "ease-out", fill: "backwards" });
       // and the way back: the same row shrinks into the block's label as the box folds
       fold.current = () => { top.animate([{ transform: "none" }, { transform: small }], { duration: DC, easing: EC, fill: "forwards" });
-        if (n) n.animate([{ color: TK.navy }, { color: "#ffffff" }], { duration: DC, easing: "ease-in", fill: "forwards" });
+        if (n) n.animate([{ color: TK.navy }, { color: TK.white }], { duration: DC, easing: "ease-in", fill: "forwards" });
         if (d) d.animate([{ opacity: 1 }, { opacity: 0 }], { duration: DC * 0.4, easing: "ease-in", fill: "forwards" }); }; }
     const ro = new ResizeObserver(go); ro.observe(el); go(); return () => ro.disconnect(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (isPresent) return; boxR.current && boxR.current.classList.add("is-closing"); fold.current && fold.current(); const t = setTimeout(safeToRemove, DC); return () => clearTimeout(t); }, [isPresent]); // eslint-disable-line react-hooks/exhaustive-deps
