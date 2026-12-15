@@ -1071,7 +1071,7 @@ export function Score({ onAsk }) {
         <svg width={w} height={H} viewBox={`0 0 ${w} ${H}`}>
           {[0, 0.5, 1, 1.5].map((v) => <g key={v}><line x1={x0} x2={w} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === 0 ? "#d3d3d3" : C.line} strokeWidth={v === 0 ? 1 : 0.5} />
             <T x={x0 - 8} y={Y(v) + 4} textAnchor="end">{v === 0 ? "$0" : `$${v.toFixed(1)}M`}</T></g>)}
-          <defs><clipPath id="fd-score-sweep"><rect x="0" y="0" width={sx} height={H} /></clipPath></defs>
+          <defs><clipPath id="fd-score-sweep"><rect x="0" y="0" width={Math.max(0, sx)} height={H} /></clipPath></defs>
           <g clipPath="url(#fd-score-sweep)">
             {stripes.map((x) => <line key={x} x1={x} x2={x} y1={at(x)} y2={base} stroke={col} strokeOpacity="0.4" strokeWidth="0.5" />)}
             <path d={pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join("")} fill="none" stroke={col} strokeWidth="2" strokeLinejoin="round" />

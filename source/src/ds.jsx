@@ -10,11 +10,11 @@ import { MCTX } from "./mmotion.js";
 import { GeoCtx, geo, MonthlyBars, Bars, MonthlyLine, PaceLine, Segments, ByKind } from "./open-charts.jsx";
 import { ChatVisual, TickRows, TopicsRail, Toast, Chat as NorthChat, CHAT_HOST } from "./chat.jsx";
 import { ScoreRing, Heatmap, Mini } from "./health.jsx";
-import { MetricTile, METRICS, PREVIEW, Seg, LEAD_OPEN_H, KeyMetrics, ArrChart, Sidebar, useAsk, Composer } from "./App.jsx";
+import { MetricTile, METRICS, PREVIEW, Seg, LEAD_OPEN_H, KeyMetrics, ArrChart, Sidebar, useAsk, Composer, pointLight } from "./App.jsx";
 import { MobileApp } from "./mobile.jsx";
 import { MKeys, MGoals, Detail, openFrom } from "./mhome.jsx";
 import { GOAL_IDS, goalOpenH, NeedsYou, needsOf, useGoalStore } from "./goals.jsx";
-import { DeckCover, Channels, DealSteps, stepsOf, Sec, TheirSide } from "./teams.jsx";
+import { DeckCover, Channels, DealSteps, stepsOf, Sec, TheirSide, TeamRead } from "./teams.jsx";
 import { Meetings } from "./meetings.jsx";
 import { Score as MonthScore } from "./field.jsx";
 import { ROOMS, nameOf as roomName } from "./account.jsx";
@@ -126,6 +126,15 @@ function RoutineLead() { const ref = useRef(null);
     const mo = new MutationObserver(() => { if (!d.querySelector(".rt-sheet")) el.style.minHeight = ""; }); mo.observe(d.body, { childList: true });
     el.addEventListener("pointerdown", down, true); return () => { el.removeEventListener("pointerdown", down, true); mo.disconnect(); }; }, []);
   return <Acts><div ref={ref} className="main dsx-main dsx-wide"><div className="agt dsx-agt"><RoutineTiles k="orin" name="Orin" /></div></div></Acts>; }
+// a chart's tip (App.jsx ArrChart, its TipBody): the dashboard's ARR card with its tip up on one month after another, the chart stepped
+// back around it; point at the chart and the months answer you instead
+function TooltipDemo() { const ref = useRef(null), t = useSeconds(2.5), p = Math.min(1, t / 1.6), [pin, setPin] = useState(null);
+  useEffect(() => { const el = ref.current, MS = [6, 7, 8, 9]; let i = 0, held = false, raf = 0;
+    const next = () => { if (held || (i && document.body.classList.contains("x-gfx"))) return; setPin(MS[i % MS.length]); i++; } /* closed, it rests on one month */, t0 = setTimeout(next, 1800), iv = setInterval(next, 2600);
+    const on = () => (held = true), off = () => { held = false; next(); }; el.addEventListener("pointerenter", on); el.addEventListener("pointerleave", off);
+    const lit = () => { raf = 0; dimAround(el, el.querySelector(".tip")); }, mo = new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(lit); }); mo.observe(el, { childList: true, subtree: true });
+    return () => { clearTimeout(t0); clearInterval(iv); cancelAnimationFrame(raf); mo.disconnect(); el.removeEventListener("pointerenter", on); el.removeEventListener("pointerleave", off); }; }, []);
+  return <Acts><div ref={ref} className="dsx-wide dsx-card dsx-lit" data-focus=".tip" style={{ marginTop: 132 }}><ArrChart M={M0} p={p} pin={pin} big={["$35.75M", "ending ARR · 89% of the $40.03M plan"]} plotH={206} /></div></Acts>; }
 // a card: the dashboard's ARR movement, a paper surface in its well (App.jsx ArrChart), as wide as the row and two tiles tall; its
 // bars and line switch, every month answers to the pointer
 function CardDemo() { const t = useSeconds(2.5), p = Math.min(1, t / 1.6);
@@ -183,6 +192,11 @@ async function askIn(host, q) { // typed into the chat's own field and sent, as 
   const inp = host.querySelector(".chat-compose textarea, .chat-compose input"); if (!inp) return; inp.focus();
   const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(inp), "value").set; set.call(inp, q); inp.dispatchEvent(new Event("input", { bubbles: true }));
   await wait(150); inp.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true })); }
+// a part inside something bigger is the thing on show: everything around it, at every level up to the box, steps back (marked by
+// attribute, which React never resets). "|last": the newest one
+const spotOf = (root, spot) => { const [sel, which] = spot.split("|"), all = [...root.querySelectorAll(sel)]; return which === "last" ? all[all.length - 1] : all[0]; };
+const dimAround = (root, tg) => { const keep = new Set(); if (tg) for (let n = tg; n && n !== root && n.parentElement; n = n.parentElement) for (const sb of n.parentElement.children) if (sb !== n && !sb.contains(tg)) keep.add(sb);
+  root.querySelectorAll("[data-dsx-dim]").forEach((x) => keep.has(x) || x.removeAttribute("data-dsx-dim")); keep.forEach((x) => x.hasAttribute("data-dsx-dim") || x.setAttribute("data-dsx-dim", "")); };
 function ChatStage({ go, focus, spot = focus, tall }) {
   const host = useRef(null), api = useRef(null), [ready, setReady] = useState(false);
   useLayoutEffect(() => { CHAT_HOST.el = host.current; setReady(true); return () => { if (CHAT_HOST.el === host.current) CHAT_HOST.el = null; }; }, []);
@@ -200,9 +214,7 @@ function ChatStage({ go, focus, spot = focus, tall }) {
     // the part is lit and the rest of the chat steps back (the system's own move: everyone else at .3; point at it and it comes up), so
     // the part reads as the thing on show, the chat as where it lives (Seth, Dec 14: "hard to tell the component ... so much around it").
     // Marked by attribute, which React never resets; found again whenever the chat changes ("|last": the newest one)
-    let raf = 0; const lite = () => { raf = 0; if (!spot) return; const [sel, which] = spot.split("|"), all = [...el.querySelectorAll(sel)], tg = which === "last" ? all[all.length - 1] : all[0], keep = new Set();
-      if (tg) for (let n = tg; n && n !== el && n.parentElement; n = n.parentElement) for (const sb of n.parentElement.children) if (sb !== n && !sb.contains(tg)) keep.add(sb);
-      el.querySelectorAll("[data-dsx-dim]").forEach((x) => keep.has(x) || x.removeAttribute("data-dsx-dim")); keep.forEach((x) => x.hasAttribute("data-dsx-dim") || x.setAttribute("data-dsx-dim", ""));
+    let raf = 0; const lite = () => { raf = 0; if (!spot) return; const tg = spotOf(el, spot); dimAround(el, tg);
       // a part taller than the chat shows from its top once it has settled (an answer with its chart), unless you have scrolled it yourself
       if (tg && tg !== lit) { lit = tg; mine = false; } settle(); };
     let lit = null, mine = false, alT = 0; const own = () => (mine = true);
@@ -292,6 +304,14 @@ export const TYPES = {
   Deck: [["Deck", () => <DeckDemo />]],
   Card: [["Card", () => <CardDemo />]],
   Toast: [["Toast", () => <ToastDemo />]],
+  // the product's own buttons (rt-b, cc-btn, rt-see), its light following the pointer across a filled one (App.jsx pointLight)
+  Button: [["A group: the main call filled on the left, the rest outlined, 8px apart, 32 tall", () => <Acts><div className="dsx-row"><button type="button" className="rt-b is-pri">Move Sam back</button><button type="button" className="rt-b is-out">Keep Sam on inbound</button></div></Acts>],
+    ["A card or answer's one call: 38 tall, only when it stands alone", () => <Acts><div className="dsx-row"><button type="button" className="cc-btn">Add to sync</button></div></Acts>],
+    ["A text move: navy words, no box, inside a row", () => <Acts><div className="dsx-row"><button type="button" className="rt-see" style={{ margin: 0 }}>Draft email</button></div></Acts>]],
+  // a team page's read (teams.jsx TeamRead) and a section's heading (teams.jsx Sec), as the page draws them in
+  NorthRead: [["The finding, then the move, after the North mark", () => <Acts><div className="ch dept dhp dsx-read"><div className="dhp-head"><div className="tm-lead"><TeamRead dept="Sales" /></div></div></div></Acts>]],
+  SectionHeading: [["The title and its count in one style", () => <Acts><div className="ch dept dhp dsx-read"><div className="dh tm-own"><Sec title="Pipeline by stage · 573 open deals" i={0} /></div></div></Acts>]],
+  Tooltip: [["Eyebrow, value, rows, a full-width divider, the ask", () => <TooltipDemo />]],
   ListRow: [["A row in a list", () => <ListRowDemo />]],
   TickRows: [["Ranked rows with tick meters", () => <TickRowsDemo />]],
   Checkbox: [["A deal's next steps", () => <CheckboxDemo />]],
@@ -335,9 +355,9 @@ function Preview({ type }) {
   ))}{more > 0 && <button type="button" className="dsx-more" onClick={() => setOpen((o) => !o)}>{open ? "Show less" : `Show ${more} more`}</button>}</div></MotionCtx.Provider>;
 }
 
-const CSS = `.dsx-chat [data-dsx-dim]{opacity:.3!important;transition:opacity .35s cubic-bezier(.22,1,.36,1)!important}.dsx-chat [data-dsx-dim]:hover{opacity:1!important}.dsx-chat :is(.ob-tip,.chat-hint){display:none!important}.dsx-chat{position:relative;height:var(--view-h,720px);min-height:560px;transform:translateZ(0);overflow:hidden;border-radius:16px}.dsx-chat .chat-head :is([aria-label="Exit full screen"],[aria-label="Dock beside the page"],[aria-label="Pop out"],[aria-label="Hide chat"]){display:none}.dsx-ask{width:760px;margin:0}.dsx-cal .mg-grid{margin:0}.dsx-score{max-width:900px}.dsx-ch .tm-under{display:none}.dsx-nd{width:876px;margin:0}.dsx-steps{width:429px;margin:0}.dsx-wk.wk-s{margin:0}.dsx-toast{position:relative;width:520px;height:72px}.dsx-toast .chat-toast{bottom:20px}.dsx-card{height:394px;display:flex;flex-direction:column}.dsx-card>.card{flex:1}.dsx-side{position:relative;width:240px;height:720px;display:flex}.dsx-side>*{flex:1}.dsx-main.main{display:block;border:0;border-radius:0;overflow:visible;background:none;width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-main){width:auto}.dsx-deck{width:calc((100% - 40px) * 1.15 / 2.15)}.dsx-rt{width:600px}.dsx-agt{width:341px}.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
+const CSS = `:is(.dsx-chat,.dsx-lit) [data-dsx-dim]{opacity:.3!important;transition:opacity .35s cubic-bezier(.22,1,.36,1)!important}:is(.dsx-chat,.dsx-lit) [data-dsx-dim]:hover{opacity:1!important}.dsx-row{display:flex;align-items:center;gap:8px}.dsx-read{width:1066px;margin:0}.dsx-read :is(.tm-lead,.dh-sec){position:relative;left:auto;top:auto;width:1066px;margin:0}.dsx-chat :is(.ob-tip,.chat-hint){display:none!important}.dsx-chat{position:relative;height:var(--view-h,720px);min-height:560px;transform:translateZ(0);overflow:hidden;border-radius:16px}.dsx-chat .chat-head :is([aria-label="Exit full screen"],[aria-label="Dock beside the page"],[aria-label="Pop out"],[aria-label="Hide chat"]){display:none}.dsx-ask{width:760px;margin:0}.dsx-cal .mg-grid{margin:0}.dsx-score{max-width:900px}.dsx-ch .tm-under{display:none}.dsx-nd{width:876px;margin:0}.dsx-steps{width:429px;margin:0}.dsx-wk.wk-s{margin:0}.dsx-toast{position:relative;width:520px;height:72px}.dsx-toast .chat-toast{bottom:20px}.dsx-card{height:394px;display:flex;flex-direction:column}.dsx-card>.card{flex:1}.dsx-side{position:relative;width:240px;height:720px;display:flex}.dsx-side>*{flex:1}.dsx-main.main{display:block;border:0;border-radius:0;overflow:visible;background:none;width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-main){width:auto}.dsx-deck{width:calc((100% - 40px) * 1.15 / 2.15)}.dsx-rt{width:600px}.dsx-agt{width:341px}.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
-function boot() { if (ready) return; ready = true;
+function boot() { if (ready) return; ready = true; pointLight();
   // a file asked for full screen (a routine's doc) opens as its page, in the part's own room with its way back: full screen would cover
   // the system page with nothing to close it. Registered before any part draws, so it runs before the file host hears the ask
   addEventListener("north:file", (e) => { if (e.detail && e.detail.full) { e.detail.full = false; e.detail.page = true; } }, { capture: true }); document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }

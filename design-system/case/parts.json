@@ -51,17 +51,17 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 464,
+          "line": 468,
           "name": "ArrChart"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1241,
+          "line": 1245,
           "name": "the hero card"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1242,
+          "line": 1247,
           "name": "the tiles"
         }
       ],
@@ -197,7 +197,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 907,
+          "line": 912,
           "name": "MetricTile"
         },
         {
@@ -773,7 +773,7 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 927,
+          "line": 932,
           "name": "useReplay (0.05s before a lens draws)"
         }
       ],
@@ -996,7 +996,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 907,
+          "line": 912,
           "name": "MetricTile open"
         }
       ],
@@ -1137,7 +1137,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 844,
+          "line": 849,
           "name": "Drill"
         }
       ],
@@ -1186,7 +1186,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 605,
+          "line": 606,
           "name": "ArrChart tip"
         }
       ],
@@ -1304,7 +1304,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 953,
+          "line": 958,
           "name": "mo-lens"
         }
       ],

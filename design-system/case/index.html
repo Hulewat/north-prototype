@@ -708,11 +708,6 @@ pre.spec-out .s { color: var(--teal); }
 .sk { cursor: pointer; }
 .sk iframe { position: absolute; left: 0; top: 0; width: 1200px; height: 1000px; border: 0; transform-origin: 0 0; background: transparent; pointer-events: none; opacity: 0; transition: opacity .6s var(--soft); }
 .sk iframe.is-in { opacity: 1; }
-/* an open component, live: the real North running, cropped to the component (live.js). It answers the pointer; only the crop
-   takes it, so the page around it stays yours. Its kinds, when it has more than one, each under their name */
-.sk iframe.lv-f { width: 1440px; height: 900px; pointer-events: auto; opacity: 0; z-index: 1; transition: opacity .42s cubic-bezier(.22,1,.36,1); color-scheme: light; }
-.sk iframe.lv-f.is-on { opacity: 1; } .sk iframe.is-out { opacity: 0 !important; transition: opacity .3s cubic-bezier(.32,.72,0,1); }
-.lv-h { position: absolute; z-index: 2; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--navy); pointer-events: none; opacity: 0; transition: opacity .42s cubic-bezier(.22,1,.36,1); } .lv-h.is-on { opacity: 1; }
 .sk canvas.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity .35s cubic-bezier(.32,.72,0,1); }
 .sk.has-gl:not(.is-open) iframe { opacity: 0 !important; }
 .sk.has-gl.is-open canvas.gl { opacity: 0; pointer-events: none; }
@@ -735,9 +730,8 @@ pre.spec-out .s { color: var(--teal); }
 .sk-h::before { content: ""; position: absolute; inset: calc(-1 * var(--top)) calc(-1 * var(--gx)) -20px; background: var(--paper); z-index: -1; } /* the page scrolls under it */
 .sk-h::after { content: ""; position: absolute; left: calc(-1 * var(--gx)); right: calc(-1 * var(--gx)); bottom: -20px; border-top: .5px solid var(--line); opacity: 0; transition: opacity .2s var(--soft); } .sk-h.is-sc::after { opacity: 1; } /* once it has scrolled: a line, edge to edge */
 .sx-fly { position: absolute; z-index: 6; background: var(--paper); box-shadow: 0 0 0 1px var(--line); pointer-events: none; } /* a token's box, growing into its page */
-.cd-fly { position: absolute; z-index: 7; background: var(--paper); box-shadow: 0 0 0 1px var(--line); pointer-events: none; } /* a box that opens another page, as a card: it grows from its place to fill the page, and Back folds it back into that place */
-.bk-band { position: absolute; left: 0; top: 0; height: 60px; z-index: 5; background: var(--paper); pointer-events: none; } /* the way back stays put: the page scrolls under it */
-.bk-band[hidden] { display: none; } .bk-band::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; border-top: .5px solid var(--line); opacity: 0; transition: opacity .2s var(--soft); } .bk-band.is-sc::after { opacity: 1; } /* once it has scrolled: a line, edge to edge */
+.cd-edge { position: absolute; z-index: 9; box-shadow: 0 0 0 1px var(--line); pointer-events: none; } .cd-edge[hidden] { display: none; } /* a box opening as a card: the page shows through it as it grows from its place (cardOpen) */
+.bk-pin.bk-sc { -webkit-mask-image: linear-gradient(to bottom, transparent 40px, #000 76px); mask-image: linear-gradient(to bottom, transparent 40px, #000 76px); } /* the way back stays put and the page scrolls away under it, on whatever ground the page has (Seth, Dec 14: a cream band was a hiccup on Foundations' blue) */
 @media (max-width: 1000px) { .sx { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 240px; } .sx > * { grid-column: span min(var(--c, 2), 2); } }
 .fdoc[hidden] { display: none; }
 .fdoc > .pgh { margin-bottom: 28px; }
@@ -877,7 +871,6 @@ pre.spec-out .s { color: var(--teal); }
 </div>
 
 <script src="kit/data.js"></script>
-<script src="live.js"></script>
 <script>
 addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentElement.classList.add("kb"); }, true); addEventListener("pointerdown", () => document.documentElement.classList.remove("kb"), true);
 (async () => {
@@ -1330,7 +1323,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   /* the way back never scrolls away (Seth, Dec 14: "there's no natural way back where you came from"): it sits on the stage, over a
      paper band the page scrolls under; only the Overview, edge to edge with no header, keeps it in its own flow */
   const placeBack = () => { const b = $("back"), open = sxOpenEl && !secDoc.hidden, d = [fdoc, secDoc, cwrap].find((x) => !x.hidden), host = open || d ? stage : !cover.hidden ? cover : stage; if (b.parentElement !== host) host.append(b);
-    const bb = $("bkBand"); if (!bb) return; bb._d = d; bb.hidden = b.hidden || open || !d; if (!bb.hidden) { bb.style.right = d.offsetWidth - d.clientWidth + "px"; bb.classList.toggle("is-sc", d.scrollTop > 2); } };
+    const pin = !!d && !b.hidden && !open; [fdoc, secDoc, cwrap].forEach((x) => { x.classList.toggle("bk-pin", pin && x === d); x.classList.toggle("bk-sc", x.scrollTop > 2); }); };
   const placeCap = () => { const c = $("cap"); if (c) c.style.left = c.style.width = ""; }; /* every header sits at the gutter (.cap), never on a part's own edge: the same place on every page */
   // the side panel is one thing on every page: for people, the notes (or nothing, and the page takes the room); for agents, the
   // file an agent reads, named on the line with Copy code. The page's header stays up for both, so the name is never said twice
@@ -1416,7 +1409,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (RULE[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showRule(); }
     else if (KITID.has(id)) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; id.startsWith("c-") ? showComp(KCOMP[id]) : showDoc(id.slice(2)); }
     else if (id === "overview") { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; RET && cover._resume && cover.firstChild ? cover._resume() : showCover(); }
-    else if (SECS[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; showSection(id); }
+    else if (SECS[id]) { spots.textContent = ""; ifr.style.opacity = 0; ctl.hidden = true; if (RET && RET.doc === secDoc && secDoc.querySelector(".sx")) { secDoc.classList.remove("is-locked"); patStart(SECS[id].name); perfStart(); } else showSection(id); } /* back from a card: the same section, playing on */
     else if (id === "dashboard") { spots.textContent = ""; scene = mountPart("dashboard"); scene.once = true; ctl.hidden = false; ifr.style.opacity = 0; setCam(dashCam()); t = -PRE; } /* it builds itself, lands on the live page, and each part of it opens its own */
     else if (MOVE[id]) moveView(id);
     else { spots.textContent = ""; scene = mountPart(id); ctl.hidden = false; MODE = "watch";
@@ -1426,7 +1419,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       else { ifr.style.opacity = 0; setCam(fit(restRect())); t = -PRE; } }
     if (!(PART[id] && PART[id].live)) { MODE = "watch"; modeUI(); }
     drawSide(); placeBack(); { const c = $("cap"); c.classList.remove("pgh-in"); if (!c.hidden) { void c.offsetWidth; c.classList.add("pgh-in"); } } /* the stage's header comes in the way every header does */ if (id === "dashboard") { setCam(dashCam()); placeCap(); } /* the page sits right under its caption */
-    if (cardFly && cardFly._land) cardLand(); if (RET && id === RET.from) cardFold(); /* a card lands on its page, or folds back into its box */
+    if (OPENING) openGrow(); if (RET && id === RET.from) backDone(); /* a card grows open over its page, or has folded back into its box */
   }
   const placeCapAt = () => placeCap();
   // ---------- a component, live: the running product, framed to that one component (the frame follows it as it opens), and yours to use.
@@ -2187,7 +2180,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // and that same box grows open over the grid (left, top, width and height on one glide, its component re-fitted every frame),
   // with its notes beside it; × or Esc folds it back into its place
   const secDoc = h("div", "sx-doc", stage); secDoc.hidden = true;
-  { const bb = h("div", "bk-band", stage); bb.id = "bkBand"; bb.hidden = true; [fdoc, secDoc, cwrap].forEach((d) => d.addEventListener("scroll", () => bb._d === d && bb.classList.toggle("is-sc", d.scrollTop > 2), { passive: true })); } /* placeBack */
+  [fdoc, secDoc, cwrap].forEach((d) => d.addEventListener("scroll", () => d.classList.toggle("bk-sc", d.scrollTop > 2), { passive: true })); /* placeBack */
   const SEC_SAYS = { Actions: "The moves you make: one navy call, the rest outlined, or in words inside a row.", Forms: "What you type: one field, its name inside the box, set up for what goes in it: an email, a phone, money, a choice.", Surfaces: "Where things sit: paper on its well, the sidebar, a toast, and the phone's own frame.",
     Voice: "How North speaks on a page: the read under a title, and headings that count what they head.", Lists: "Rows you read and act on, and ticks you can read at a glance.",
     Cards: "One thing to a card, one move, opened where it is.", Data: "The numbers that matter, and every team at a glance.", Charts: "Every chart is the product's own, and answers the pointer.",
@@ -2253,7 +2246,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     if (c._multi) { d.body.classList.add("x-open"); c._aw = Math.max(1, ...blks.map((b) => { const u = kitUnion([b]); return Math.max(u ? u.w : 0, ...[...b.querySelectorAll(".dsx-wide")].map((w) => w.getBoundingClientRect().width)); })); } /* a version whose page opens over its row (a routine's doc) is laid out for the row, as one version is */
     d.body.classList.toggle("x-open", was); if (!c._xo) c._u = u0; c._plan = undefined; if (!fr.classList.contains("is-in")) c._inAt = performance.now();
     if (!c.classList.contains("is-open")) kitFit(c, c.clientWidth, c.clientHeight); else sxRefit(c); fr.classList.add("is-in");
-    if (c._opened && !c._xo && c === sxOpenEl && !c._live) kitVersions(c, true); /* opened before it had loaded */ };
+    if (c._opened && !c._xo && c === sxOpenEl) kitVersions(c, true); /* opened before it had loaded */ };
   // the camera moves between the two: pulls back to show every version once the box is open, comes back in as it folds
   const kitTo = (c, to, D = 520) => { const from = { ...c._u }, t0 = performance.now(); c._ut = t0;
     const st = (t) => { if (c._ut !== t0) return; const k = Math.min(1, (t - t0) / D), e = 1 - Math.pow(1 - k, 4); c._u = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e };
@@ -2279,7 +2272,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       sxRefit(c); } return true; };
   const kitLoad = (c) => { const fr = c.querySelector("iframe");
     fr.onload = () => { const d = fr.contentDocument; if (!d) return; d.querySelectorAll("style").forEach((x) => x.textContent.startsWith("html body:has(.ds-blk)") && x.remove());
-      const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}body{margin:0!important;padding:24px!important}body .ds-blk~.ds-blk{display:none!important}body .ds-blk{margin:0!important}body .ds-cap{display:none!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}.ds-more-b{display:none!important}body .ds-blk.x-st.x-st{display:block!important;position:absolute!important;margin:0!important;opacity:0;pointer-events:none;transition:opacity .42s cubic-bezier(.32,.72,0,1)}body .ds-blk.x-st.x-on{opacity:1}body .ds-blk>*{transition:opacity .42s cubic-bezier(.32,.72,0,1)}body .ds-blk.x-dim>*{opacity:0!important}body.x-open{padding:24px 24px 48px!important}body.x-open .ds-clip{max-height:none!important;overflow:visible!important}body.x-open .ds-clip::after{display:none!important}body.x-open .ds-blk.ds-blk.ds-blk{display:block!important;position:relative!important;left:auto!important;top:auto!important;width:auto!important;opacity:1;margin:0!important;padding:32px 0!important;pointer-events:auto}body.x-open .ds-blk.ds-blk.ds-blk:first-of-type{padding-top:0!important}body.x-open .ds-blk>.ds-cap.ds-cap.x-dup{display:none!important}body.x-open .ds-blk>.ds-cap.ds-cap:not(.x-dup){display:block!important;margin:0 0 16px!important;font:500 13px/20px var(--font-sans,var(--font))!important;color:#093555!important}body.x-open .ds-blk:not(:first-of-type),body.x-open .ds-blk:first-of-type>.ds-cap{animation:xin .42s cubic-bezier(.22,1,.36,1) both}body.x-open .ds-blk:nth-of-type(2){animation-delay:40ms}body.x-open .ds-blk:nth-of-type(3){animation-delay:80ms}body.x-open .ds-blk:nth-of-type(4){animation-delay:120ms}body.x-open .ds-blk:nth-of-type(5){animation-delay:160ms}body.x-open .ds-blk:nth-of-type(6){animation-delay:200ms}body.x-open .ds-blk:nth-of-type(7){animation-delay:240ms}body.x-open .ds-blk:nth-of-type(8){animation-delay:280ms}body.x-open .ds-blk:nth-of-type(9){animation-delay:320ms}body.x-leave .ds-blk:not(:first-of-type),body.x-leave .ds-cap{opacity:0!important;animation:none!important;transition:opacity .16s!important}body.x-open .dsx{gap:0!important}body.x-open .dsx-f.dsx-f.dsx-f{display:block!important;position:relative!important;margin:0!important;padding:32px 0!important}body.x-open .dsx-f.dsx-f.dsx-f:first-of-type{padding-top:0!important}body.x-open .dsx-f>figcaption.x-dup{display:none!important}body.x-open .dsx-f>figcaption:not(.x-dup){display:block!important;margin:0 0 16px!important;font:500 13px/20px var(--font-sans,var(--font))!important;letter-spacing:0!important;text-transform:none!important;color:#093555!important}body.x-open .dsx-f:not(:first-of-type),body.x-open .dsx-f:first-of-type>figcaption{animation:xin .42s cubic-bezier(.22,1,.36,1) both}body.x-open .dsx-f:nth-of-type(2){animation-delay:40ms}body.x-open .dsx-f:nth-of-type(3){animation-delay:80ms}body.x-open .dsx-f:nth-of-type(4){animation-delay:120ms}body.x-open .dsx-f:nth-of-type(5){animation-delay:160ms}body.x-open .dsx-f:nth-of-type(6){animation-delay:200ms}body.x-open .dsx-f:nth-of-type(7){animation-delay:240ms}body.x-open .dsx-f:nth-of-type(8){animation-delay:280ms}body.x-open .dsx-f:nth-of-type(9){animation-delay:320ms}body.x-leave .dsx-f:not(:first-of-type),body.x-leave .dsx-f>figcaption{opacity:0!important;animation:none!important;transition:opacity .16s!important}@keyframes xin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}body.x-gfx .dsx-f text{display:none!important}body.x-gfx .dsx-f :is(b,span,em,figcaption){color:transparent!important}body.x-gfx :is(.tip,.seg-tip){display:none!important}.x-gfx .dsx-views>.seg{display:none!important}.x-gfx .chat-shell{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.x-gfx .dsx-chat[data-tall]{height:1400px!important}.x-gfx :is(.ob-tip,.chat-hint){display:none!important}"; d.head.append(st); if (!c.classList.contains("is-open")) d.body.classList.add("x-gfx");
+      const st = d.createElement("style"); st.textContent = "html,body{background:transparent!important;overflow:hidden!important}body{margin:0!important;padding:24px!important}body .ds-blk~.ds-blk{display:none!important}body .ds-blk{margin:0!important}body .ds-cap{display:none!important}.dsx-f~.dsx-f,.dsx-more{display:none!important}.dsx-f>:first-child{display:none!important}.ds-more-b{display:none!important}body .ds-blk.x-st.x-st{display:block!important;position:absolute!important;margin:0!important;opacity:0;pointer-events:none;transition:opacity .42s cubic-bezier(.32,.72,0,1)}body .ds-blk.x-st.x-on{opacity:1}body .ds-blk>*{transition:opacity .42s cubic-bezier(.32,.72,0,1)}body .ds-blk.x-dim>*{opacity:0!important}body.x-open{padding:24px 24px 48px!important}body.x-open .ds-clip{max-height:none!important;overflow:visible!important}body.x-open .ds-clip::after{display:none!important}body.x-open .ds-blk.ds-blk.ds-blk{display:block!important;position:relative!important;left:auto!important;top:auto!important;width:auto!important;opacity:1;margin:0!important;padding:32px 0!important;pointer-events:auto}body.x-open .ds-blk.ds-blk.ds-blk:first-of-type{padding-top:0!important}body.x-open .ds-blk>.ds-cap.ds-cap.x-dup{display:none!important}body.x-open .ds-blk>.ds-cap.ds-cap:not(.x-dup){display:block!important;margin:0 0 16px!important;font:500 13px/20px var(--font-sans,var(--font))!important;color:#093555!important}body.x-open .ds-blk:not(:first-of-type),body.x-open .ds-blk:first-of-type>.ds-cap{animation:xin .42s cubic-bezier(.22,1,.36,1) both}body.x-open .ds-blk:nth-of-type(2){animation-delay:40ms}body.x-open .ds-blk:nth-of-type(3){animation-delay:80ms}body.x-open .ds-blk:nth-of-type(4){animation-delay:120ms}body.x-open .ds-blk:nth-of-type(5){animation-delay:160ms}body.x-open .ds-blk:nth-of-type(6){animation-delay:200ms}body.x-open .ds-blk:nth-of-type(7){animation-delay:240ms}body.x-open .ds-blk:nth-of-type(8){animation-delay:280ms}body.x-open .ds-blk:nth-of-type(9){animation-delay:320ms}body.x-leave .ds-blk:not(:first-of-type),body.x-leave .ds-cap{opacity:0!important;animation:none!important;transition:opacity .16s!important}body.x-open .dsx{gap:0!important}body.x-open .dsx-f.dsx-f.dsx-f{display:block!important;position:relative!important;margin:0!important;padding:32px 0!important}body.x-open .dsx-f.dsx-f.dsx-f:first-of-type{padding-top:0!important}body.x-open .dsx-f>figcaption.x-dup{display:none!important}body.x-open .dsx-f>figcaption:not(.x-dup){display:block!important;margin:0 0 16px!important;font:500 13px/20px var(--font-sans,var(--font))!important;letter-spacing:0!important;text-transform:none!important;color:#093555!important}body.x-open .dsx-f:not(:first-of-type),body.x-open .dsx-f:first-of-type>figcaption{animation:xin .42s cubic-bezier(.22,1,.36,1) both}body.x-open .dsx-f:nth-of-type(2){animation-delay:40ms}body.x-open .dsx-f:nth-of-type(3){animation-delay:80ms}body.x-open .dsx-f:nth-of-type(4){animation-delay:120ms}body.x-open .dsx-f:nth-of-type(5){animation-delay:160ms}body.x-open .dsx-f:nth-of-type(6){animation-delay:200ms}body.x-open .dsx-f:nth-of-type(7){animation-delay:240ms}body.x-open .dsx-f:nth-of-type(8){animation-delay:280ms}body.x-open .dsx-f:nth-of-type(9){animation-delay:320ms}body.x-leave .dsx-f:not(:first-of-type),body.x-leave .dsx-f>figcaption{opacity:0!important;animation:none!important;transition:opacity .16s!important}@keyframes xin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}body.x-gfx .dsx-f text{display:none!important}body.x-gfx .dsx-f :is(b,span,em,figcaption):not(:is(.tip,.tm-read) *){color:transparent!important}body.x-gfx :is(.tip,.seg-tip):not(.dsx-lit .tip){display:none!important}.x-gfx .dsx-views>.seg{display:none!important}.x-gfx .chat-shell{background:transparent!important;border-color:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.x-gfx .dsx-chat[data-tall]{height:1400px!important}.x-gfx :is(.ob-tip,.chat-hint){display:none!important}"; d.head.append(st); if (!c.classList.contains("is-open")) d.body.classList.add("x-gfx");
       /* the wheel scrolls the page, except where the part scrolls itself (a phone's screen, a long list): there it scrolls the part;
          over the phone only what is on its screen moves, never the phone (Seth, Dec 14: "keep the phone as is and what moves is in the phone") */
       d.addEventListener("wheel", (e) => { if (c !== sxOpenEl) return; const w = d.defaultView;
@@ -2295,7 +2288,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
      scroll the box to show it and slide the part up under the header (Dec 14) */
   document.addEventListener("scroll", (e) => { const t = e.target; if (t && t.classList && t.classList.contains("sk") && (t.scrollTop || t.scrollLeft)) { t.scrollTop = 0; t.scrollLeft = 0; }
     if (t === secDoc && sxOpenEl && secDoc._ly != null && t.scrollTop !== secDoc._ly) t.scrollTop = secDoc._ly; }, true); /* nor the section under an open box: a part that focuses a field near its foot would pull the page up under the box (the chat bar) */
-  const sxScroll = (c, dy) => { if (c._live) return liveScroll(c, dy); const fr = c.querySelector("iframe"), d = fr.contentDocument, tf = c._tf; if (!d || !d.body || !tf || !(c._xo || (c === sxOpenEl && !c._closing))) return false; /* a single live figure scrolls too (Dec 14: the heatmap's last rows were out of reach at 1288x760) */
+  const sxScroll = (c, dy) => { const fr = c.querySelector("iframe"), d = fr.contentDocument, tf = c._tf; if (!d || !d.body || !tf || !(c._xo || (c === sxOpenEl && !c._closing))) return false; /* a single live figure scrolls too (Dec 14: the heatmap's last rows were out of reach at 1288x760) */
     const fb = d.querySelector(KBLK), top = fb ? fb.getBoundingClientRect().top : 0, nb = c._nb ? (c.querySelector(".sk-n") || {}).offsetHeight + 24 || 0 : 0, max = Math.max(0, (d.body.scrollHeight - top) * tf.sc + nb - (c.clientHeight - sxTop(c) - 20));
     const sy = Math.max(0, Math.min(max, (c._sy || 0) + dy)); if (sy === (c._sy || 0)) return max > 0; c._sy = sy; sxRefit(c); const hd = c.querySelector(".sk-h"); if (hd) hd.classList.toggle("is-sc", sy > 0); return true; };
   // the grid has no holes: each box goes in the first place it fits, then any empty square is taken by the box beside it (or above,
@@ -2330,13 +2323,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const FF = () => getComputedStyle(document.body).fontFamily || "sans-serif";
   const fitTx = (g, t, w) => { if (g.measureText(t).width <= w) return t; while (t.length > 1 && g.measureText(t + "…").width > w) t = t.slice(0, -1); return t.trimEnd() + "…"; };
   let MARKI = null; const markImg = () => { if (MARKI) return MARKI; MARKI = new Image(); MARKI.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(((KIT.cover && KIT.cover.mark) || "").replace(/width="24" height="24"/, 'width="96" height="96"')); return MARKI; };
-  const MOVES = ["Move Sam back", "Book it", "Send to Heather", "Approve 4 hires", "Draft email", "Call", "Hand them over", "Answer", "Add to sync", "Keep Sam on inbound", "See the quote", "Let Riley", "Send to Jordan", "Approve 20% off"];
-  const ROWS = [["Discovery", "$4.45M", 13], ["Demo held", "$3.90M", 11], ["Proposal", "$2.64M", 8], ["Pricing", "$1.44M", 5], ["Contract out", "$1.10M", 3], ["Coastline Brokers", "$640K", 9], ["Brightwater Realty", "$420K", 7], ["Crescent Realty", "$380K", 6]];
-  const SHEETS = [["New meeting", "Tomorrow · 9:30–10 AM"], ["Heather's Q4 hiring plan", "Waiting on your sign-off"], ["Ask North", "Your Day · Dashboard · Work"], ["Send the renewal list", "For Jordan · Due Fri, Nov 13"], ["Slide 5 · Proof", "Brightwater Realty is the customer story now"]];
-  const TOAST = "Started a job · it lands in a few seconds";
   const FORMW = [["Add something to look at", "Speaker notes on every slide"], ["Add something to check for", "The champion going quiet"], ["Add something to look at", "Legal and security pace"], ["Add something to check for", "Past deals like it that slipped"]]; /* routines.jsx: the Field's two names, and what those lists hold */
-  const CARDS = [["Pre-mortem", "When a deal enters its last 5 days", "On · Coastline Brokers, running now"], ["Hiring plan", "Tomorrow · 9:30–10 AM", "Book it"], ["Send the renewal list", "For Jordan · Due Fri, Nov 13", "Send to Jordan"], ["The hiring plan is approved.", "To Heather", "Send to Heather"], ["Outbound is at 23% of pace", "Since Sam moved to inbound", "Move Sam back"], ["Heather's Q4 hiring plan", "Waiting on your sign-off", "Approve 4 hires"], ["Finishing Brightwater's customer story", "Lisa needs your OK on the 0:40 quote", "See the quote"]];
-  const ASKS = ["Which lanes are behind?", "What do I need to do today?", "Book Heather for the hiring plan", "Why is outbound behind pace?", "Send the renewal list to Jordan"];
   const NAMES = [["Heather", ["heather"]], ["Heather, Dustin", ["heather", "dustin"]], ["Jordan", ["jordan"]], ["Lisa", ["lisa"]], ["Sam", ["sam"]], ["Heather, Jordan, Dustin", ["heather", "jordan", "dustin"]], ["Paul", ["paul"]], ["Caleb", ["caleb"]]];
   const FACEI = {}; const face = (n) => FACEI[n] || ((FACEI[n] = new Image()), (FACEI[n].src = `img/people/${n}.webp`), FACEI[n]);
   const MOTIF = {
@@ -2450,152 +2437,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const RING_SW = 66.77 / 100, RING_REST = "#ededed";
   const segRing = (g, cx, cy, r, sw, parts, prog = 1, n = 94, track = RING_REST) => { const per = (Math.PI * 2) / n; let acc = 0; const ends = parts.map(([f, c]) => ((acc += f), [acc, c]));
     g.lineWidth = sw; g.lineCap = "butt"; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n, hit = u <= acc * prog ? ends.find(([e]) => u <= e) : null; g.strokeStyle = hit ? hit[1] : track; g.beginPath(); g.arc(cx, cy, r, -Math.PI / 2 + i * per, -Math.PI / 2 + i * per + per * 0.808); g.stroke(); } };
-  const fitK = (W, H, w, h, max) => Math.min(max || 1.8, (W - 56) / w, (H - 56) / h);
-  const GLYPH = {
-    // the moves under an answer: the call on the left, the icons on the right on one line; the hover runs along them and each says its name
-    AnswerActions(g, W, H, t, P, st, px) { const k = fitK(W, H, 560, 60, 2), ox = W / 2 - 280 * k, oy = H / 2; g.save(); g.translate(ox, oy); g.scale(k, k);
-      const L = lp(t * BPS, 8), pr = L < 0.35 ? Math.sin((L / 0.35) * Math.PI) : 0; g.save(); g.translate(60, 0); g.scale(1 - 0.04 * pr, 1 - 0.04 * pr); rr(g, -60, -19, 120, 38, 6); g.fillStyle = pr > 0.2 ? NVH : NV; g.fill(); txt(g, "Add to sync", 0, 0.5, 13, 500, PAPER, "center"); g.restore();
-      const names = ["copy", "exp", "share", "chat", "watch"], labs = ["Copy", "Export", "Share", "Google Chat", "Watch"], hx = px != null ? (px - ox) / k : null; let x = 290;
-      const on = hx != null ? names.findIndex((_, i) => Math.abs(hx - (290 + i * 54)) < 26) : Math.floor(lp(t * BPS * 0.5, 6)) - 1;
-      names.forEach((n, i) => { const f = i === on ? cl01((lp(t * BPS * 0.5, 1)) * 3) : 0, lw = i === on ? (g.font = `500 13px ${FF()}`, (g.measureText(labs[i]).width + 14) * eo(f)) : 0; hl(g, x - 16, -18, 32 + lw, 36, 8, i === on ? 1 : 0, x); icon(g, n, x, 0, 18, NV, 1.2); if (lw > 10) { g.globalAlpha = eo(f); txt(g, labs[i], x + 16, 0.5, 13, 500); g.globalAlpha = 1; } x += 54 + lw; }); g.restore(); },
-    // a paper surface in its well: the one container. Its chart builds, and the bar you point at stays while the rest step back
-    Card(g, W, H, t, P, st, px) { const m = 18, cw = W - m * 2, ch = H - m * 2; rr(g, m, m, cw, ch, 10); g.fillStyle = WELL; g.fill(); rr(g, m + 1, m + 1, cw - 2, ch - 2 - 22, 9); g.fillStyle = PAPER; g.fill();
-      const n = 12, bw = (cw - 60) / n, base = m + ch - 40, L = lp(t, 9), hov = px != null ? Math.floor((px - m - 30) / bw) : -1;
-      for (let i = 0; i < n; i++) { const v = [0.32, 0.36, 0.4, 0.46, 0.5, 0.55, 0.6, 0.64, 0.7, 0.74, 0.8, 0.9][i], hh = v * (ch - 90) * eo((L - i * 0.06) / 0.9) * (L > 8 ? 1 - eo((L - 8) / 0.8) : 1), x = m + 30 + i * bw + bw * 0.2;
-        g.fillStyle = i >= 10 ? (i === 10 ? "#7395b3" : PAPER) : NV; if (hov >= 0 && hov !== i) g.globalAlpha = 0.35; rr(g, x, base - hh, bw * 0.6, hh, 2); g.fill(); if (i === 11) { g.strokeStyle = "#7395b3"; g.lineWidth = 1; g.stroke(); } g.globalAlpha = 1; }
-      g.fillStyle = "#d3d3d3"; g.fillRect(m + 24, base + 0.5, cw - 48, 1); g.fillStyle = CORAL; g.fillRect(m + 24, base - 0.86 * (ch - 90), cw - 48, 1); },
-    // the phone's menu: its places as icons on the glass, the one you're on lit, the light moving to where you point
-    Menu(g, W, H, t, P, st, px, py) { const items = ["day", "dash", "work", "pulse", "bars", "agents"], s = Math.min(1.6, (H - 80) / (items.length * 56)), rh = 56 * s, y0 = H / 2 - (items.length * rh) / 2, x0 = W / 2;
-      const on = py != null ? Math.max(0, Math.min(items.length - 1, Math.floor((py - y0) / rh))) : Math.floor(lp(t * BPS * 0.5, items.length)); const mk = markImg();
-      items.forEach((n, i) => { const y = y0 + i * rh + rh / 2; if (i === on) { rr(g, x0 - 60 * s, y - 22 * s, 120 * s, 44 * s, 10 * s); g.fillStyle = "rgba(9,53,85,.07)"; g.fill(); } icon(g, n, x0, y, 22 * s, i === on ? NV : "#7f9bb2", 1.3); });
-      },
-    // a sheet on the phone: it rises over the page on its spring, × on the left, then folds away
-    Sheet(g, W, H, t, P) { const L = lp(t, 6), up = L < 0.7 ? bk(L / 0.7) : L < 4.6 ? 1 : 1 - eio((L - 4.6) / 0.6), pw = Math.min(W - 60, 260), x0 = W / 2 - pw / 2, top = 40, bot = H - 30;
-      for (let i = 0; i < 8; i++) { const v = 0.3 + 0.08 * i, hh = (bot - top - 60) * v; g.fillStyle = `rgba(31,90,140,${0.5 - up * 0.32})`; g.fillRect(x0 + 18 + i * ((pw - 36) / 8), bot - 20 - hh, (pw - 36) / 8 - 8, hh); }
-      const sy = bot - (bot - top - 70) * up; if (up > 0.01) { rr(g, x0, sy, pw, bot - sy + 20, 16); g.fillStyle = PAPER; g.fill(); g.fillStyle = "rgba(9,53,85,.12)"; g.fillRect(x0, sy, pw, 0); rr(g, W / 2 - 18, sy + 8, 36, 4, 2); g.fillStyle = "#d3d3d3"; g.fill();
-        icon(g, "x", x0 + 26, sy + 32, 16, NV, 1.4); ["heather", "jordan", "lisa", "sam", "paul"].forEach((n, i) => { const yy = sy + 70 + i * 42; if (yy > bot - 10) return; faceAt(g, n, x0 + 32, yy, 13); rr(g, x0 + pw - 40, yy - 9, 18, 18, 4); g.strokeStyle = i < 2 ? NV : "#d3d3d3"; g.lineWidth = 1.2; g.stroke(); if (i < 2) { g.fillStyle = NV; g.fill(); icon(g, "check", x0 + pw - 31, yy, 12, PAPER, 1.6); } g.fillStyle = HAIR; g.fillRect(x0 + 16, yy + 21, pw - 32, 1); }); } },
-    // the sidebar: Ask North on top with its K, the places under it; the light grows out of where you come in
-    Sidebar(g, W, H, t, P, st, px, py) { const items = ["day", "dash", "work", "pulse", "bars", "agents"], s = Math.min(1.5, (H - 120) / ((items.length + 1) * 50)), rh = 50 * s, y0 = H / 2 - ((items.length + 1) * rh) / 2, x0 = W / 2 - 70 * s, mk = markImg();
-      const on = py != null ? Math.max(0, Math.min(items.length, Math.floor((py - y0) / rh))) : 1 + Math.floor(lp(t * BPS * 0.5, items.length)), f = cl01(lp(t * BPS * 0.5, 1) * 3);
-      for (let i = 0; i <= items.length; i++) { const y = y0 + i * rh + rh / 2; if (i === on) hl(g, x0 - 14 * s, y - 18 * s, 170 * s, 36 * s, 8 * s, py != null ? 1 : f, px != null ? px : x0 + 40 * s);
-        if (i === 0) { if (mk.complete) g.drawImage(mk, x0 - 2 * s, y - 11 * s, 22 * s, 22 * s); rr(g, x0 + 120 * s, y - 11 * s, 22 * s, 22 * s, 5 * s); g.strokeStyle = "#d3d3d3"; g.lineWidth = 1; g.stroke(); txt(g, "K", x0 + 131 * s, y + 0.5, 11 * s, 500, NV, "center"); }
-        else icon(g, items[i - 1], x0 + 9 * s, y, 20 * s, i === on ? NV : "#7f7f7f", 1.3); } },
-    // a toast: it comes up from the foot on its glide, North working in it, and goes when the job has landed
-    Toast(g, W, H, t) { const L = lp(t, 5), up = L < 0.6 ? bk(L / 0.6) : L < 3.6 ? 1 : 1 - eio((L - 3.6) / 0.5), tw = Math.min(W - 40, 280), x = W / 2 - tw / 2, y = H - 40 - 56 * up;
-      g.globalAlpha = cl01(up * 1.5); rr(g, x, y, tw, 44, 8); g.fillStyle = NV; g.fill(); for (let i = 0; i < 4; i++) { const a = t * 3 + i * 1.57, r = 7; g.beginPath(); g.arc(x + 26 + Math.cos(a) * r, y + 22 + Math.sin(a) * r * 0.45, 2.2 + Math.sin(a) * 0.8, 0, 7); g.fillStyle = `rgba(254,251,249,${0.5 + 0.5 * Math.sin(a)})`; g.fill(); }
-      g.fillStyle = "rgba(254,251,249,.85)"; const done = L > 2.6; if (done) icon(g, "check", x + 26, y + 22, 16, PAPER, 1.8); g.fillRect(x + 48, y + 21, (tw - 100) * (done ? 1 : eo(L / 2.6)), 2); icon(g, "x", x + tw - 22, y + 22, 12, PAPER, 1.4); g.globalAlpha = 1; },
-    // the phone's top bar: the menu opens into its ×, the + on the right; the bar's title steps back as the page scrolls
-    TopBar(g, W, H, t) { const L = lp(t * BPS * 0.5, 4), o = L < 2 ? eio(L / 0.5) : 1 - eio((L - 2) / 0.5), y = H / 2, x0 = 48, x1 = W - 48, s = 26, bar = (dy, a) => { g.save(); g.translate(x0, y + dy); g.rotate(a); g.beginPath(); g.moveTo(-s / 2, 0); g.lineTo(s / 2, 0); g.stroke(); g.restore(); };
-      ink(g, NV, 1.8); bar(-8 * (1 - o), (o * Math.PI) / 4); g.globalAlpha = 1 - o; bar(0, 0); g.globalAlpha = 1; bar(8 * (1 - o), (-o * Math.PI) / 4); icon(g, "plus", x1, y, 26, NV, 1.8);
-      const mk = markImg(); if (mk.complete) { g.globalAlpha = 1 - o * 0.6; g.drawImage(mk, W / 2 - 16, y - 16, 32, 32); g.globalAlpha = 1; } g.fillStyle = HAIR; g.fillRect(0, y + 44, W, 1); },
-    // North's read: the finding as its figure, the meter it's about, the mark that said it
-    NorthRead(g, W, H, t) { const L = lp(t, 8), v = eo(L / 1.4), mk = markImg(), k = fitK(W, H, 720, 120, 1.6), x0 = W / 2 - 360 * k, y = H / 2; g.save(); g.translate(x0, y); g.scale(k, k);
-      if (mk.complete) { g.save(); g.translate(18, 0); g.rotate(Math.sin(t * 0.8) * 0.06); g.drawImage(mk, -18, -18, 36, 36); g.restore(); } txt(g, "$" + Math.round(140 * v) + "K", 64, 0, 56, 500, NV); txt(g, Math.round(23 * v) + "%", 330, 0, 56, 500, ALERT);
-      for (let i = 0; i < 20; i++) { g.fillStyle = i < Math.round(20 * 0.23 * v) ? ALERT : "rgba(9,53,85,.14)"; g.fillRect(470 + i * 12, -14, 4, 28); } g.restore(); },
-    // a section's title and its count, one style: the count counts
-    SectionHeading(g, W, H, t) { const L = lp(t, 7), v = eo(L / 1.6), k = fitK(W, H, 520, 60, 1.6); g.save(); g.translate(W / 2, H / 2); g.scale(k, k); txt(g, "Pipeline · " + Math.round(573 * v), 0, 0, 40, 500, NV, "center"); g.fillStyle = "#d3d3d3"; g.fillRect(-260, 34, 520, 1); g.restore(); },
-    // a deal's steps: each one ticks in turn down its line
-    Checkbox(g, W, H, t) { const n = 5, L = lp(t, 7.5), s = Math.min(1.6, (H - 60) / (n * 48)), x = W / 2 - 60 * s, y0 = H / 2 - ((n - 1) * 48 * s) / 2, faces = ["paul", "sam", "caleb", "sam", "heather"];
-      g.fillStyle = "#d3d3d3"; g.fillRect(x - 0.5, y0, 1, (n - 1) * 48 * s);
-      for (let i = 0; i < n; i++) { const y = y0 + i * 48 * s, f = cl01((L - 0.6 - i * 0.9) / 0.4), r = 11 * s * (1 + 0.25 * Math.sin(Math.PI * f) * (f < 1 ? 1 : 0)); g.beginPath(); g.arc(x, y, r, 0, 7); g.fillStyle = f > 0 ? NV : PAPER; g.fill(); g.lineWidth = 1.3; g.strokeStyle = f > 0 ? NV : "#a9a9a9"; g.stroke();
-        if (f > 0) { g.save(); g.beginPath(); g.rect(x - r, y - r, 2 * r * f, 2 * r); g.clip(); icon(g, "check", x, y, 15 * s, PAPER, 1.8); g.restore(); } g.globalAlpha = f > 0 ? 1 : 0.45; faceAt(g, faces[i], x + 46 * s, y, 14 * s); g.globalAlpha = 1; } },
-    // a row: who, how far off pace, and its one move on the right; the light grows from where you point
-    ListRow(g, W, H, t, P, st, px) { const k = fitK(W, H, 860, 70, 1.6), x0 = W / 2 - 430 * k, y = H / 2, L = lp(t * BPS * 0.5, 4), f = L < 3 ? cl01(L * 2) : 1 - cl01((L - 3) * 2); g.save(); g.translate(x0, y); g.scale(k, k);
-      hl(g, -16, -32, 892, 64, 10, px != null ? 1 : f, px != null ? (px - x0) / k : 300); faceAt(g, "sam", 18, 0, 18); for (let i = 0; i < 30; i++) { g.fillStyle = i < 7 ? ALERT : "rgba(9,53,85,.14)"; g.fillRect(60 + i * 10, -12, 3.5, 24); } txt(g, "23%", 370, 0.5, 26, 500, ALERT);
-      rr(g, 700, -19, 156, 38, 6); g.fillStyle = PAPER; g.fill(); g.strokeStyle = "rgba(9,53,85,.22)"; g.lineWidth = 1; g.stroke(); txt(g, "Move Sam back", 778, 0.5, 14, 500, NV, "center"); g.restore(); },
-    // ticks you read at a glance: rows of meters, each filling to its figure in turn
-    TickRows(g, W, H, t) { const vals = [13, 11, 8, 5, 3], n = 14, L = lp(t, 7), k = fitK(W, H, 300, 5 * 34, 1.7); g.save(); g.translate(W / 2 - 150 * k, H / 2 - 85 * k); g.scale(k, k);
-      vals.forEach((v, j) => { const f = eo((L - j * 0.25) / 1), y = j * 34 + 6; for (let i = 0; i < n; i++) { g.fillStyle = i < Math.round(v * f) ? NV : "rgba(9,53,85,.12)"; g.fillRect(i * 9, y, 3.5, 20); } txt(g, ["$4.45M", "$3.90M", "$2.64M", "$1.44M", "$1.10M"][j], 140, y + 10.5, 15, 500, NV); g.fillStyle = HAIR; g.fillRect(0, y + 27, 300, 0.5); }); g.restore(); },
-    // work in motion: who's on it, and a line of where it is, filling as it moves; done clears
-    WorkList(g, W, H, t) { const rows = [["lisa", 0.92, TEAL], ["sam", 0.76, TEAL], ["paul", 0.67, TEAL], ["heather", 0.35, "#63b5a6"]], L = lp(t, 9), k = fitK(W, H, 820, rows.length * 52, 1.5); g.save(); g.translate(W / 2 - 410 * k, H / 2 - rows.length * 26 * k); g.scale(k, k);
-      rows.forEach(([n, v, c], j) => { const y = j * 52 + 26, f = eo((L - j * 0.3) / 2.2), done = j === 0 && L > 5.5, o = done ? 1 - cl01((L - 5.5) / 0.6) : 1; g.globalAlpha = o; faceAt(g, n, 20, y, 16);
-        for (let i = 0; i < 40; i++) { g.fillStyle = i < Math.round(40 * v * f) ? c : "rgba(9,53,85,.1)"; g.fillRect(60 + i * 12, y - 8, 4, 16); } txt(g, Math.round(100 * v * f) + "%", 560, y + 0.5, 18, 500, c); if (done) icon(g, "check", 640, y, 18, TEAL, 1.8); g.globalAlpha = 1; g.fillStyle = HAIR; g.fillRect(0, y + 25.5, 820, 0.5); }); g.restore(); },
-    // a deck: its slides fan out from the cover and settle back
-    Deck(g, W, H, t) { const L = lp(t, 6), f = L < 3.2 ? bk(L / 0.9) : 1 - eio((L - 3.2) / 0.8), sw = Math.min(210, W * 0.32), sh = sw * 0.62, cx = W / 2, cy = H / 2, mk = markImg();
-      for (let i = 3; i >= 0; i--) { const a = (i - 1.5) * 0.16 * f, dx = (i - 1.5) * sw * 0.55 * f; g.save(); g.translate(cx + dx, cy + Math.abs(i - 1.5) * 8 * f); g.rotate(a); rr(g, -sw / 2, -sh / 2, sw, sh, 6); g.fillStyle = PAPER; g.fill(); g.strokeStyle = "#d3d3d3"; g.lineWidth = 1; g.stroke();
-        if (i === 0) { [0.45, 0.62, 0.55, 0.8, 0.95].forEach((v, b) => { g.fillStyle = b === 4 ? "#7395b3" : NV; g.fillRect(-sw * 0.36 + b * sw * 0.15, sh * 0.32 - v * sh * 0.58, sw * 0.09, v * sh * 0.58); }); }
-        else if (i === 1) { [0, 1, 2].forEach((b) => segRing(g, -sw * 0.28 + b * sw * 0.28, 0, sw * 0.075, sw * 0.075 * RING_SW, [[[0.45, 0.75, 0.9][b], PURP]], 1, 48)); }
-        else if (i === 2) { g.beginPath(); for (let u = 0; u <= 20; u++) { const x = -sw * 0.38 + (sw * 0.76 * u) / 20, y = sh * 0.25 - sh * 0.5 * (0.1 + 0.8 * Math.pow(u / 20, 1.3) + 0.04 * Math.sin(u)); u ? g.lineTo(x, y) : g.moveTo(x, y); } ink(g, NV, 2); g.stroke(); }
-        else if (mk.complete) g.drawImage(mk, -sh * 0.22, -sh * 0.22, sh * 0.44, sh * 0.44); g.restore(); } },
-    // files: each its type, each a picture of what's in it; the one you point at rises
-    FileTiles(g, W, H, t, P) { const n = 4, tw = Math.min(190, (W - 80) / n - 16), th = tw * 0.78, x0 = W / 2 - (n * (tw + 16) - 16) / 2, y = H / 2 - th / 2;
-      for (let i = 0; i < n; i++) { const x = x0 + i * (tw + 16), p = P(x + tw / 2, y + th / 2), wv = Math.max(0, Math.sin(t * BPS * 0.5 - i * 0.8)), lift = 10 * Math.max(p, wv * 0.6);
-        g.save(); g.translate(0, -lift); rr(g, x, y, tw, th, 8); g.fillStyle = PAPER; g.fill(); g.strokeStyle = "#d3d3d3"; g.lineWidth = 1; g.stroke(); g.save(); rr(g, x, y, tw, th, 8); g.clip(); g.fillStyle = TRAY; g.fillRect(x, y + th - 26, tw, 26); g.restore();
-        if (i === 3) [0, 1, 2, 3].forEach((b) => segRing(g, x + tw * (0.17 + b * 0.22), y + th * 0.42, tw * 0.07, tw * 0.07 * RING_SW, [[[0.3, 0.7, 0.55, 0.85][b], PURP]], eo(lp(t, 6) / 1.5), 48));
-        else if (i === 0) [0.4, 0.55, 0.5, 0.72, 0.85, 0.66].forEach((v, b) => { g.fillStyle = NV; g.fillRect(x + tw * 0.14 + b * tw * 0.12, y + th * 0.66 - v * th * 0.42, tw * 0.07, v * th * 0.42); });
-        else if (i === 1) { g.beginPath(); for (let u = 0; u <= 16; u++) { const xx = x + tw * 0.12 + (tw * 0.76 * u) / 16, yy = y + th * 0.6 - th * 0.36 * (0.15 + 0.75 * (u / 16) + 0.08 * Math.sin(u * 1.3)); u ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } ink(g, NV, 1.8); g.stroke(); }
-        else ["heather", "jordan", "lisa", "paul"].forEach((n, b) => faceAt(g, n, x + tw * 0.24 + b * tw * 0.17, y + th * 0.4, tw * 0.085, 2)); g.restore(); } },
-    // goals: each its figure and a bar to its target, the dot of where today's pace lands moving along it
-    GoalTiles(g, W, H, t, P, st, px) { const L = lp(t, 8), k = fitK(W, H, 560, 150, 1.5), ox = W / 2 - 280 * k, oy = H / 2 - 50 * k; g.save(); g.translate(ox, oy); g.scale(k, k);
-      const e = eo(L / 1.6), cur = 0.86 * e, land = 0.9765, bw = 520, by = 84; txt(g, "$" + (38.94 * e).toFixed(2) + "M", 0, 20, 52, 500, NV);
-      rr(g, 0, by, bw, 8, 4); g.fillStyle = "rgba(9,53,85,.1)"; g.fill(); rr(g, 0, by, bw * cur, 8, 4); g.fillStyle = ALERT; g.fill();
-      ink(g, NV, 2); g.beginPath(); g.moveTo(bw, by - 12); g.lineTo(bw, by + 20); g.stroke(); g.beginPath(); g.arc(bw, by - 22, 7, 0, 7); g.lineWidth = 1.6; g.stroke(); g.beginPath(); g.arc(bw, by - 22, 2.4, 0, 7); g.fillStyle = NV; g.fill();
-      const th = cl01((L - 1.8) / 1.1), dx = cur + (land * 0.86 / 0.86 * 0.9765 - cur) * bk(th), arcY = -Math.sin(Math.PI * cl01(th)) * 26; /* thrown from today's bar to where it lands */
-      if (th > 0) for (let q = 1; q <= 6; q++) { const u = cl01(th - q * 0.05), x = bw * (cur + (land - cur) * eo(u)), y = by + 4 - Math.sin(Math.PI * u) * 26; g.beginPath(); g.arc(x, y, 1.6, 0, 7); g.fillStyle = `rgba(255,114,92,${0.5 - q * 0.07})`; g.fill(); }
-      const dX = bw * (th > 0 ? dx : cur), dY = by + 4 + (th > 0 && th < 1 ? arcY : 0); g.beginPath(); g.arc(dX, dY, 7 + 3 * P(ox + dX * k, oy + dY * k), 0, 7); g.fillStyle = CORAL; g.fill(); g.lineWidth = 2.5; g.strokeStyle = PAPER; g.stroke();
-      if (px != null) { const hx = cl01((px - ox) / k / bw) * bw; g.fillStyle = "rgba(9,53,85,.25)"; g.fillRect(hx, by - 14, 1, 36); } g.restore(); },
-    // a routine: its mark turns on the beat, the diamond on top lit while it runs
-    RoutineCard(g, W, H, t) { const s = Math.min(W, H) * 0.42, cx = W / 2, cy = H / 2, rot = eio(lp(t * BPS * 0.25, 1)) * Math.PI / 2;
-      g.save(); g.translate(cx, cy); g.rotate(rot); ink(g, NV, 1.4); const d = (x, y, r) => { g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath(); };
-      d(0, 0, s * 0.29); g.stroke(); [[0.36, 0], [0, 0.36], [-0.36, 0]].forEach(([a, b]) => { d(a * s, b * s, s * 0.075); g.stroke(); }); d(0, -0.4 * s, s * 0.078); g.fillStyle = NV; g.fill(); g.restore();
-      const pl = 0.5 + 0.5 * Math.sin(t * 3); g.beginPath(); g.arc(cx, cy, s * (0.5 + 0.06 * pl), 0, 7); g.strokeStyle = `rgba(9,53,85,${0.08 + 0.08 * pl})`; g.lineWidth = 1; g.stroke(); },
-    // every team at a glance: the squares, no words; one opens over its neighbours, or the one you point at
-    Heatmap(g, W, H, t, P, st, px, py) { const cols = 6, rows = 7, cw = (W - 48) / cols, ch = (H - 48) / rows, x0 = 24, y0 = 24, pal = ["#0b7d6b", "#63b5a6", "#c7e7e0", "#744ccb", "#9b1b5a"];
-      const cell = (i, j) => pal[Math.floor(hsh(i, j, 5) * 5)]; let oi = Math.floor(lp(t * BPS * 0.25, cols * rows)), on = px != null ? [Math.floor((px - x0) / cw), Math.floor((py - y0) / ch)] : [oi % cols, Math.floor(oi / cols) % rows];
-      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { g.fillStyle = cell(i, j); g.fillRect(x0 + i * cw + 0.5, y0 + j * ch + 0.5, cw - 1, ch - 1); }
-      const [i, j] = on; if (i >= 0 && i < cols && j >= 0 && j < rows) { const f = px != null ? 1 : eo(lp(t * BPS * 0.25, 1) * 4), w = cw * (1 + 0.9 * f), h = ch * (1 + 1 * f), x = Math.min(x0 + i * cw, W - 24 - w), y = Math.min(y0 + j * ch, H - 24 - h);
-        g.fillStyle = cell(i, j); g.fillRect(x, y, w, h); const dark = ["#0b7d6b", "#744ccb", "#9b1b5a"].includes(cell(i, j)); g.globalAlpha = f; txt(g, ["50.7%", "$5.97M", "41.9%", "20.9d", "$1.31M", "97.7%"][(i + j) % 6], x + 14, y + h - 18, Math.min(26, h * 0.3), 500, dark ? PAPER : NV);
-        for (let b = 0; b < 10; b++) { g.fillStyle = dark ? (b < 7 ? PAPER : "rgba(254,251,249,.3)") : (b < 7 ? NV : "rgba(9,53,85,.2)"); g.fillRect(x + 14 + b * 9, y + 16, 4, 12); } g.globalAlpha = 1; } },
-    // an answer: what you asked on the right; North's answer arriving, and its chart building
-    Answer(g, W, H, t) { const L = lp(t, 9), q = "Which lanes are behind?", s = Math.min(1.5, Math.min(W, H) / 420), cx = W / 2; g.save(); g.translate(cx, H / 2); g.scale(s, s);
-      g.font = `500 14px ${FF()}`; const qw = g.measureText(q).width; const qa = eo(L / 0.4); g.globalAlpha = qa; rr(g, 150 - qw - 28, -170, qw + 28, 36, 10); g.fillStyle = TRAY; g.fill(); txt(g, q, 150 - qw - 14, -152, 14, 500, NV); g.globalAlpha = 1;
-      const mk = markImg(); if (mk.complete && L > 0.6) g.drawImage(mk, -170, -112, 18, 18); const segs = [0.41, 0.26, 0.13, 0.2], cols = ["#123e63", "#2f6a99", "#6f9cc4", "#abc8e0"]; let a0 = -Math.PI / 2;
-      segRing(g, -80, 20, 62, 62 * RING_SW, segs.map((v, i) => [v, cols[i]]), eo((L - 1) / 1.6));
-      ["$444K", "$280K", "$140K", "$226K"].forEach((v, i) => { const f = eo((L - 2.4 - i * 0.2) / 0.5); g.globalAlpha = f; g.fillStyle = cols[i]; g.fillRect(40, -30 + i * 30, 12, 12); txt(g, v, 62, -24 + i * 30, 16, 500, NV); g.globalAlpha = 1; }); g.restore(); },
-    // the bar: what you type, the + and the aim, and the voice button speaking in time
-    ChatBar(g, W, H, t) { const k = fitK(W, H, 760, 64, 1.6), x0 = W / 2 - 380 * k, y = H / 2, q = "Which lanes are behind?", L = lp(t, 6), n = Math.floor(cl01((L - 0.5) / 1.8) * q.length); g.save(); g.translate(x0, y); g.scale(k, k);
-      rr(g, 0, -30, 760, 60, 8); g.fillStyle = PAPER; g.fill(); g.strokeStyle = "rgba(9,53,85,.22)"; g.lineWidth = 1; g.stroke(); txt(g, n ? q.slice(0, n) : "Ask North anything, or @ a teammate…", 22, 0.5, 17, 500, n ? NV : "#7f7f7f"); if (n && n < q.length && Math.sin(t * 9) > 0) { g.fillStyle = NV; g.fillRect(22 + g.measureText(q.slice(0, n)).width + 2, -10, 1.5, 20); }
-      icon(g, "plus", 630, 0, 20, NV, 1.3); icon(g, "aim", 670, 0, 20, NV, 1.3); g.beginPath(); g.arc(722, 0, 20, 0, 7); g.fillStyle = NV; g.fill(); [5, 9, 13, 9, 5].forEach((hh, i) => { const a = hh * (0.55 + 0.45 * Math.abs(Math.sin(t * 6 + i * 1.3))); rr(g, 712 + i * 4.6 - 1, -a / 2, 2.2, a, 1.1); g.fillStyle = PAPER; g.fill(); }); g.restore(); },
-    // a draft from you: who and when, and its one move filling navy; booked, it says so
-    DraftCard(g, W, H, t, P, st, px) { const k = fitK(W, H, 420, 170, 1.5), x0 = W / 2 - 210 * k, y0 = H / 2 - 85 * k, L = lp(t, 7), f = cl01((L - 2) / 0.7), done = L > 3.1 && L < 6.3; g.save(); g.translate(x0, y0); g.scale(k, k);
-      rr(g, 0, 0, 420, 170, 8); g.fillStyle = PAPER; g.fill(); g.strokeStyle = HAIR; g.lineWidth = 1; g.stroke(); txt(g, "Hiring plan", 20, 28, 17, 600, NV); txt(g, "Tomorrow · 9:30–10 AM", 20, 52, 13, 500, NV); faceAt(g, "heather", 32, 92, 13); faceAt(g, "jordan", 54, 92, 13, 2);
-      g.save(); rr(g, 0, 0, 420, 170, 8); g.clip(); g.fillStyle = TRAY; g.fillRect(0, 128, 420, 42); g.fillStyle = NV; g.fillRect(0, 128, 420 * eo(f), 42); g.restore();
-      txt(g, done ? "Booked" : "Book it", 20, 149.5, 14, 500, f > 0.5 ? PAPER : NV); icon(g, done ? "check" : "arrow", 396, 149, 16, f > 0.5 ? PAPER : NV, 1.5); g.restore(); },
-    // the conversations: the people, alone and together, the new ones counted
-    ConversationList(g, W, H, t) { const rows = [["heather"], ["jordan", "caleb"], ["heather", "dustin"], ["lisa"], ["sam"], ["heather", "jordan", "dustin"], ["paul"], ["caleb"]], per = Math.max(1, Math.floor((H - 40) / 46)), cols = Math.ceil(rows.length / per), colW = Math.min(200, (W - 40) / cols);
-      rows.forEach((fs, j) => { const c = Math.floor(j / per), r = j % per, x0 = W / 2 - (cols * colW) / 2 + c * colW + 30, y = H / 2 - (Math.min(per, rows.length) * 46) / 2 + r * 46 + 23, ph = Math.sin(t * BPS * 0.35 + j * 1.7);
-        fs.forEach((n, q) => faceAt(g, n, x0 + q * 15, y, 16, q ? 2 : 0)); if (ph > 0.45) { const pz = bk(cl01((ph - 0.45) * 4)); g.beginPath(); g.arc(x0 + 100, y, 9 * pz, 0, 7); g.fillStyle = NV; g.fill(); txt(g, String(1 + (j % 3)), x0 + 100, y + 0.5, 11 * pz, 600, PAPER, "center"); } }); },
-    // handing off to Google Chat: from North to the room, the message travelling across
-    GoogleChat(g, W, H, t) { const mk = markImg(), s = Math.min(1.5, Math.min(W, H) / 300), ax = W / 2 - 100 * s, bx = W / 2 + 100 * s, y = H / 2;
-      if (mk.complete) g.drawImage(mk, ax - 26 * s, y - 26 * s, 52 * s, 52 * s); g.save(); g.translate(bx - 28 * s, y - 28 * s); g.scale(3.5 * s, 3.5 * s); ink(g, NV, 1.1); ICONS.chat(g); g.restore();
-      for (let i = 0; i < 3; i++) { const f = lp(t * 0.5 + i / 3, 1), x = ax + 40 * s + (bx - ax - 80 * s) * eio(f), yy = y - Math.sin(f * Math.PI) * 40 * s; g.globalAlpha = Math.sin(f * Math.PI); rr(g, x - 12 * s, yy - 8 * s, 24 * s, 16 * s, 5 * s); g.fillStyle = NV; g.fill(); g.globalAlpha = 1; } },
-    // your day: the week, meetings as long as they run, a new one dropping in, the hour moving down
-    Calendar(g, W, H, t) { const cols = 5, cw = (W - 48) / cols, x0 = 24, y0 = 24, hh = (H - 48) / 9, L = lp(t, 8), now = y0 + (H - 48) * lp(t / 16, 1);
-      for (let i = 0; i <= cols; i++) { g.fillStyle = HAIR; g.fillRect(x0 + i * cw, y0, 1, H - 48); } for (let r = 0; r <= 9; r++) { g.fillStyle = HAIR; g.fillRect(x0, y0 + r * hh, W - 48, 1); }
-      const ev = [[0, 1, 2], [1, 3, 1], [2, 0, 1], [2, 5, 2], [3, 2, 3], [4, 1, 1], [4, 6, 2]]; ev.forEach(([c, r, len], i) => { const drop = i === 3 ? bk(cl01((L - 1) / 0.6)) : 1; if (drop <= 0) return; const y = y0 + r * hh + 3 - (1 - drop) * 30, lit = now > y && now < y + len * hh;
-        g.globalAlpha = cl01(drop * 2); rr(g, x0 + c * cw + 4, y, cw - 8, len * hh - 6, 4); g.fillStyle = lit || i === 3 ? PURP : "rgba(116,76,203,.18)"; g.fill(); g.globalAlpha = 1; });
-      g.fillStyle = NV; g.fillRect(x0, now, W - 48, 1.5); g.beginPath(); g.arc(x0, now + 0.75, 4, 0, 7); g.fill(); },
-    // the month so far: the line drawing in toward its target, today's pace beside it, the end where you'd land
-    MonthSoFar(g, W, H, t, P, st, px) { const L = lp(t, 8), f = eo(L / 2.4), x0 = 34, x1 = W - 34, y0 = 34, y1 = H - 34, pts = 40, val = (u) => 0.08 + 0.78 * Math.pow(u, 1.15) + 0.03 * Math.sin(u * 18);
-      g.fillStyle = "#d3d3d3"; g.fillRect(x0, y1, x1 - x0, 1); ink(g, CORAL, 1.3); g.beginPath(); g.moveTo(x0, y1); g.lineTo(x1, y0 + 6); g.stroke(); g.beginPath(); g.arc(x1, y0 + 6, 4, 0, 7); g.fillStyle = CORAL; g.fill();
-      g.beginPath(); for (let i = 0; i <= pts * f * 0.82; i++) { const u = i / pts, x = x0 + (x1 - x0) * u, y = y1 - (y1 - y0) * val(u); i ? g.lineTo(x, y) : g.moveTo(x, y); } ink(g, NV, 2.2); g.stroke();
-      const u = (pts * f * 0.82 | 0) / pts, ex = x0 + (x1 - x0) * u, ey = y1 - (y1 - y0) * val(u); g.beginPath(); g.arc(ex, ey, 5, 0, 7); g.fillStyle = NV; g.fill();
-      if (px != null && px > x0 && px < ex) { const uu = (px - x0) / (x1 - x0); g.fillStyle = "rgba(9,53,85,.25)"; g.fillRect(px, y0, 1, y1 - y0); g.beginPath(); g.arc(px, y1 - (y1 - y0) * val(uu), 4.5, 0, 7); g.fillStyle = NV; g.fill(); } },
-    // what needs you: one at a time, its move filling navy, then the next comes forward
-    NeedsYou(g, W, H, t) { const items = [["sam", "Move Sam back"], ["heather", "Approve 4 hires"], ["caleb", "Approve 20% off"]], L = lp(t, 9), idx = Math.floor(L / 3), u = L - idx * 3, cw = Math.min(W - 80, 460), x = W / 2 - cw / 2, y = H / 2 - 40;
-      for (let d = 2; d >= 0; d--) { const i = (idx + d) % 3, out = d === 0 && u > 2.4 ? eio((u - 2.4) / 0.6) : 0, fwd = d > 0 ? eio(cl01((u - 2.4) / 0.6)) : 0, dd = d - fwd, yy = y - dd * 14 - 0, sc = 1 - dd * 0.05;
-        g.save(); g.translate(x + cw / 2 + out * cw * 1.2, yy + 40); g.scale(sc, sc); g.globalAlpha = (1 - out) * (1 - dd * 0.25); rr(g, -cw / 2, -40, cw, 80, 10); g.fillStyle = PAPER; g.fill(); g.strokeStyle = HAIR; g.lineWidth = 1; g.stroke(); faceAt(g, items[i][0], -cw / 2 + 32, 0, 16);
-        const f = d === 0 ? cl01((u - 1.2) / 0.6) : 0; g.font = `500 14px ${FF()}`; const bw = g.measureText(items[i][1]).width + 32; rr(g, cw / 2 - bw - 18, -18, bw, 36, 6); g.fillStyle = f > 0.5 ? NV : PAPER; g.fill(); g.strokeStyle = f > 0.5 ? NV : "rgba(9,53,85,.22)"; g.stroke(); txt(g, items[i][1], cw / 2 - bw / 2 - 18, 0.5, 14, 500, f > 0.5 ? PAPER : NV, "center"); g.restore(); } g.globalAlpha = 1; },
-    // their side: who signs, and a draft to them opening out of its envelope
-    TheirSide(g, W, H, t) { const L = lp(t, 6), o = L < 3 ? eio(L / 0.8) : 1 - eio((L - 3) / 0.8), cx = W / 2, cy = H / 2 + 10, ew = Math.min(220, W * 0.4), eh = ew * 0.62;
-      g.beginPath(); g.arc(cx - ew * 0.9, cy - eh * 0.1, 24, 0, 7); g.fillStyle = "#e9e3f8"; g.fill(); txt(g, "R", cx - ew * 0.9, cy - eh * 0.1 + 0.5, 18, 600, PURP, "center");
-      const lx = cx - ew / 2 + 20, ly = cy - eh / 2; g.save(); g.translate(0, -eh * 0.55 * o); rr(g, lx + 10, ly + 6, ew - 60, eh - 12, 4); g.fillStyle = PAPER; g.fill(); g.strokeStyle = HAIR; g.stroke(); for (let r = 0; r < 4; r++) { g.fillStyle = r ? "rgba(9,53,85,.25)" : NV; g.fillRect(lx + 22, ly + 18 + r * 11, (ew - 90) * (r ? 0.9 - r * 0.15 : 0.5), r ? 2.5 : 3.5); } g.restore();
-      g.beginPath(); g.moveTo(lx, ly + eh * 0.1); g.lineTo(lx, ly + eh); g.lineTo(lx + ew - 40, ly + eh); g.lineTo(lx + ew - 40, ly + eh * 0.1); g.lineTo(lx + (ew - 40) / 2, ly + eh * 0.62); g.closePath(); g.fillStyle = "#f3f1ef"; g.fill(); ink(g, "#a9a9a9", 1); g.stroke();
-      txt(g, "Draft email", cx + ew * 0.55, cy - 12, 14, 500, NV); txt(g, "Call", cx + ew * 0.55, cy + 14, 14, 500, NV); },
-  };
-  /* a part drawn live by its own component (ds.jsx) shows that on its card, not a drawing of it (Seth, Dec 14: "it doesn't even
-     animate like the actual heatmap"); each drawing retires as its part goes live */
-  for (const k of ["Heatmap", "Deck", "FileTiles", "GoalTiles", "RoutineCard", "Card", "Sidebar", "TopBar", "Menu", "Sheet", "Toast", "ListRow", "TickRows", "Checkbox", "WorkList", "NeedsYou", "Calendar", "MonthSoFar", "TheirSide", "ChatHome", "Thread", "ConversationList", "Answer", "AnswerActions", "DraftCard", "GoogleChat", "ChatBar"]) delete GLYPH[k];
+  /* every part on a card is its own component, live (ds.jsx): no part is a drawing of itself any more (Seth, Dec 14: "it doesn't
+     even animate like the actual heatmap"). A drawing would go here, keyed by its part, only for a part with no component */
+  const GLYPH = {};
+
   let patRAF = 0, patPtr = null, patRings = [];
   const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function patStart(name) { cancelAnimationFrame(patRAF); const kind = PAT[name] || "press", t0 = performance.now(); patRings = [];
@@ -2705,7 +2550,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     tiles.push(...specTiles(g.name)); secDoc.innerHTML = `<div class="sx-hd">${PH(g.name, esc(SEC_SAYS[g.name] || ""))}</div><div class="sx">${tiles.join("")}</div>`; /* the section's header where every page has it; the grid is only boxes to open */ specWire(secDoc.querySelector(".sx")); sxPack(secDoc.querySelector(".sx")); patStart(g.name); perfStart(); if (!RET) sxArrive(secDoc.querySelector(".sx")); /* back from a card: as you left it */
     sxIO && sxIO.disconnect(); sxIO = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; sxIO.unobserve(e.target); kitLoad(e.target); }), { root: secDoc, rootMargin: "300px" });
     secDoc.querySelectorAll(".sk").forEach((c) => { sxIO.observe(c); c.addEventListener("click", (e) => { if (c.classList.contains("is-open") || e.target.closest(".sk-n, .sk-x")) return; nav(c.dataset.id); }); });
-    if (SEC_OPEN && SEC_OF[SEC_OPEN] === id) { const o = SEC_OPEN, now = !!(cardFly && cardFly._land); SEC_OPEN = null; setTimeout(() => sxOpen(o, now), 60); } } /* opened as a card: already open when the card lifts */
+    if (SEC_OPEN && SEC_OF[SEC_OPEN] === id) { const o = SEC_OPEN, now = !!OPENING; SEC_OPEN = null; setTimeout(() => sxOpen(o, now), 60); } } /* opened as a card: already open when the card lifts */
   // the open box: the grid's visible area, beside its notes
   const sxBox = () => { const g = secDoc.querySelector(".sx"), oy = g ? g.offsetTop + g.clientTop : 0; return { x: 0, y: secDoc.scrollTop - oy, w: secDoc.clientWidth, h: secDoc.clientHeight }; }; /* in the grid's own frame (it starts under the header) */
   // a token's box opens the way a component's does: it grows from where it sits to fill the page, and lands as that token's page
@@ -2715,28 +2560,34 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   // ---------- a box that opens another page opens it as a card (Seth, Dec 14: "that opens as a card and you hit back to take you to
   // overview"): it grows from where it sits to fill the page (open.expand) and lands as that page. Back, named for where you were, and
   // Esc fold it back into that box, on that page as you left it (scrolled where it was), not a step at a time through the pages between
-  let CARD = null, RET = null, cardFly = null;
+  // The page is drawn at once, under the place you were; that place stays over it with a hole the shape of the box, and the hole grows
+  // to the whole page: the page shows through the box as it opens, so nothing blinks and nothing opens twice (Seth, Dec 14: "the
+  // animation blinks and then settles. it opens and reopens"). Back is the same hole shrinking into the box, over the page you leave
+  let CARD = null, RET = null, OPENING = null, cardBusy = false;
   const TILES = ".bo > *, .bns > *";
   const finder = (root, sel, el) => { const i = [...root.querySelectorAll(sel)].indexOf(el); return () => root.querySelectorAll(sel)[i]; };
   const cardHome = () => (CARD && CARD.at && cur === CARD.at && trail[trail.length - 1] === CARD.from ? CARD : null);
-  const rectIn = (e) => { const s = stage.getBoundingClientRect(), r = e.getBoundingClientRect(); return { left: r.left - s.left + "px", top: r.top - s.top + "px", width: r.width + "px", height: r.height + "px" }; };
-  const STAGE_R = () => ({ left: "0px", top: "0px", width: stage.clientWidth + "px", height: stage.clientHeight + "px" });
-  const PAPER_BG = () => getComputedStyle(stage).getPropertyValue("--paper").trim() || "#fefbf9";
-  const cardOpen = (e, id, focus, find) => { if (cardFly || !e) return; const doc = [cover, secDoc].find((d) => !d.hidden && d.contains(e)), r0 = rectIn(e), bg = getComputedStyle(e).backgroundColor, P = PAPER_BG();
-    const C = { from: cur, at: null, find, sy: doc ? doc.scrollTop : 0, doc, bg }; if (doc === secDoc) secDoc.classList.add("is-locked");
-    const fl = h("div", "cd-fly", stage); cardFly = fl; Object.assign(fl.style, STAGE_R());
-    fl.animate([{ ...r0, backgroundColor: bg, opacity: 0 }, { opacity: 1, offset: 0.22 }, { backgroundColor: P, opacity: 1, ...STAGE_R() }], { duration: 620, easing: "cubic-bezier(.32,.72,0,1)" }).onfinish = () => { /* open.expand */
-      CARD = C; FOCUS = focus; fl._land = true; nav(id); setTimeout(() => fl._land && cardLand(), 1500); }; };
-  // landed: the page drawn under the card, the card lifts off it (a component opening in its section first opens, then shows)
-  const cardLand = () => { const fl = cardFly; if (!fl || !fl._land) return; fl._land = false; fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 140, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }).onfinish = () => { fl.remove(); if (cardFly === fl) cardFly = null; }; };
-  const cardBack = () => { const C = cardHome(); if (!C || cardFly) return; const fl = h("div", "cd-fly", stage); cardFly = fl; Object.assign(fl.style, STAGE_R());
-    fl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" }).onfinish = () => { if (sxOpenEl) sxClose(true); CARD = null; RET = { ...C, fl }; nav(C.from, "back"); setTimeout(() => RET && RET.fl === fl && cardFold(), 1500); }; };
-  // back where it came from: that page as you left it, and the card folds into its box and lets it show through
-  const cardFold = () => { const R = RET; RET = null; if (!R) return; const fl = R.fl; if (R.doc) R.doc.scrollTop = R.sy; const e = R.find && R.find(), P = PAPER_BG();
-    const end = () => { fl.remove(); if (cardFly === fl) cardFly = null; };
-    if (!e) return fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: "forwards" }).onfinish = end;
-    const r1 = rectIn(e), D = 460; fl.getAnimations().forEach((a) => a.cancel()); fl.style.opacity = 1;
-    fl.animate([{ ...STAGE_R(), backgroundColor: P }, { ...r1, backgroundColor: R.bg }], { duration: D, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" }).onfinish = () => fl.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }).onfinish = end; }; /* open.close, then it lets go */
+  const rectOf = (e) => { const s0 = stage.getBoundingClientRect(), r = e.getBoundingClientRect(); return { x: r.left - s0.left, y: r.top - s0.top, w: r.width, h: r.height }; };
+  const fullR = () => ({ x: 0, y: 0, w: stage.clientWidth, h: stage.clientHeight });
+  const MK = ["maskImage", "webkitMaskImage", "maskSize", "webkitMaskSize", "maskPosition", "webkitMaskPosition", "maskRepeat", "webkitMaskRepeat", "maskComposite", "webkitMaskComposite"];
+  const hole = (d, r) => { const st = d.style; st.maskImage = st.webkitMaskImage = "linear-gradient(#000 0 0), linear-gradient(#000 0 0)"; st.maskRepeat = st.webkitMaskRepeat = "no-repeat"; st.maskComposite = "exclude"; st.webkitMaskComposite = "xor";
+    st.maskSize = st.webkitMaskSize = `100% 100%, ${Math.max(0, r.w).toFixed(1)}px ${Math.max(0, r.h).toFixed(1)}px`; st.maskPosition = st.webkitMaskPosition = `0 0, ${r.x.toFixed(1)}px ${r.y.toFixed(1)}px`; };
+  const unhole = (d) => MK.forEach((k) => (d.style[k] = ""));
+  const cdEdge = h("div", "cd-edge", stage); cdEdge.hidden = true;
+  const tweenHole = (d, a, b, D, done) => { const t0 = performance.now(); cdEdge.hidden = false;
+    const f = (t) => { const u = EASE.glide(Math.min(1, (t - t0) / D)), r = { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, w: a.w + (b.w - a.w) * u, h: a.h + (b.h - a.h) * u };
+      hole(d, r); Object.assign(cdEdge.style, { left: r.x + "px", top: r.y + "px", width: r.w + "px", height: r.h + "px" }); if (t - t0 < D) requestAnimationFrame(f); else { cdEdge.hidden = true; done(); } };
+    requestAnimationFrame(f); }; /* open.expand 620 / open.close 460, on the glide */
+  const cardOpen = (e, id, focus, find) => { if (cardBusy || !e) return; const doc = [cover, secDoc].find((d) => !d.hidden && d.contains(e)); FOCUS = focus; if (!doc) return nav(id);
+    const C = { from: cur, at: null, find, doc, sy: doc.scrollTop }; cardBusy = true; const ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur(); window.focus(); /* a click on a live tile left the keys in its frame: Esc is the page's again */ CARD = C; OPENING = { C, r0: rectOf(e) }; nav(id);
+    setTimeout(() => { if (OPENING && OPENING.C === C) { OPENING = null; CARD = null; cardBusy = false; } }, 1500); }; /* the page never came: nothing to open */
+  const openGrow = () => { const O = OPENING; OPENING = null; if (!O) return; const d = O.C.doc; d.hidden = false; d.style.zIndex = 8; hole(d, O.r0); d.scrollTop = O.C.sy;
+    tweenHole(d, O.r0, fullR(), 620, () => { d.hidden = true; d.style.zIndex = ""; unhole(d); cardBusy = false; }); };
+  const cardBack = () => { const C = cardHome(); if (!C || cardBusy) return; cardBusy = true; const d = C.doc; d.hidden = false; d.style.zIndex = 8; hole(d, fullR()); d.scrollTop = C.sy;
+    requestAnimationFrame(() => { d.scrollTop = C.sy; const e = C.find && C.find(), F = fullR(), r1 = e ? rectOf(e) : { x: F.w / 2, y: F.h / 2, w: 0, h: 0 };
+      tweenHole(d, F, r1, 460, () => { if (sxOpenEl) sxClose(true); CARD = null; RET = C; nav(C.from, "back"); setTimeout(() => RET === C && backDone(), 1500); }); }); };
+  // back where it came from: that page as you left it (kept, not drawn again), whole again
+  const backDone = () => { const R = RET; RET = null; if (!R) return; const d = R.doc; unhole(d); d.style.zIndex = ""; d.hidden = false; d.scrollTop = R.sy; cardBusy = false; };
   // an open box is a page like any other: its header at the top left under Back, the component below it, and its notes where the
   // side panel sits, in the side panel's own dress (for agents, the side panel itself holds them). The top bar's For people /
   // For agents reads it; Back or Esc folds it back into its place
@@ -2748,81 +2599,16 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const sxTop = (c) => { const hd = c.querySelector(".sk-h"); return hd ? hd.offsetTop + hd.offsetHeight + 12 : 0; };
   const sxFitTf = (c, open) => { const nw = open ? NW(c) : 0; if (open) { const col = sxCol(c, c.clientWidth - nw), hd = c.querySelector(".sk-h"); if (hd) Object.assign(hd.style, { left: col.x + "px", right: "auto", width: col.w + "px" }); }
     const top = open ? sxTop(c) : 0, tf = kitTf(c, c.clientWidth - nw, c.clientHeight - top, open); if (tf) tf.y += top; return tf; };
-  // ---- an open component, live (live.js): each kind is the real North, running in its own frame, cropped to the component and set
-  // under the header on the header's left edge, at its real size (smaller only when it can't fit the page). Until every kind has
-  // arrived the box shows its picture; then the live ones take over. Kinds are titled, with a line between, only when there's
-  // more than one (Seth, Dec 14: "the components should be interactive. its for when there is more than one type")
+  /* what floats out of a part (tips, menus): open things inside it that Esc closes first (escWire) */
   const LVF = '[class*="tip"], [role="menu"], [role="listbox"], [role="dialog"], [class*="-menu"], [class*="popover"], .ff-m'; /* what floats out of a component: tips, menus */
-  const lvSleep = (ms) => new Promise((r) => setTimeout(r, ms));
-  const lvCol = (c) => { const nw = NW(c), W = c.clientWidth - nw, GX = parseFloat(getComputedStyle(stage).getPropertyValue("--gx")) || 48; return { W, GX, nw }; };
-  function liveStart(c) { const recs = window.NORTH_LIVE && window.NORTH_LIVE.R[c.dataset.kit]; if (!recs || !recs.length) return false;
-    const L = (c._live = { items: [], sy: 0, total: 0, shown: false });
-    recs.forEach((rec, i) => { const f = document.createElement("iframe"), vw = rec.phone ? 390 : 1440, vh = rec.phone ? 844 : 900; f.className = "lv-f"; f.title = (rec.t ? rec.t + ": " : "") + c.querySelector("b").textContent + ", live";
-      Object.assign(f.style, { width: vw + "px", height: vh + "px" }); const it = { rec, f, vw, vh, el: null, ready: false, fail: false };
-      if (recs.length > 1) { it.h = h("div", "lv-h", c); it.h.textContent = rec.t; } if (i) it.dv = h("div", "sk-dv lv-dv", c);
-      c.append(f); f.src = "north.html" + (rec.hash ? "#" + rec.hash : ""); L.items.push(it);
-      /* boot as soon as the app has drawn, not at the frame's load (that waits for every picture and font) */
-      const poll = () => { if (c._live !== L) return; let d = null; try { d = f.contentDocument; } catch {} if (d && /north\.html/.test(d.URL) && d.querySelector(".main, .nmc-top, .chat-shell")) liveBoot(c, it); else setTimeout(poll, 150); }; setTimeout(poll, 200); });
-    setTimeout(() => { if (c._live === L && !L.shown) liveShow(c); }, 26000); /* a kind that never arrives doesn't hold the rest back */
-    const loop = () => { if (sxOpenEl !== c || c._live !== L) return; if (L.shown) liveFit(c); L.raf = requestAnimationFrame(loop); }; L.raf = requestAnimationFrame(loop); return true; }
-  async function liveBoot(c, it) { const L = c._live, alive = () => c._live === L && sxOpenEl === c; const w = it.f.contentWindow, d = w.document;
-    try { const st = d.createElement("style"); st.textContent = ".ob-tip{display:none!important}html,body{background:transparent!important}"; d.head.append(st); } catch {}
-    await lvSleep(1200); /* the app settled before anything is pressed */
-    let el = await window.NORTH_LIVE.run(w, it.rec, alive); if (!alive()) return;
-    if (!el && !it.retried) { it.retried = true; try { w.location.reload(); } catch {} const poll = () => { if (!alive()) return; let d2 = null; try { d2 = it.f.contentDocument; } catch {} if (d2 && d2.readyState !== "loading" && d2.querySelector(".main, .nmc-top, .chat-shell")) liveBoot(c, it); else setTimeout(poll, 150); }; setTimeout(poll, 400); return; } /* once more from a fresh load before it gives up */
-    if (!el) { it.fail = true; liveMaybeShow(c); return; }
-    // too wide for the page: narrow the app (its layout is fluid) before shrinking the component
-    const { W, GX } = lvCol(c), cw = W - 2 * GX; let r = el.getBoundingClientRect();
-    for (let k = 0; k < 4 && !it.rec.phone && r.width > cw + 1 && it.vw > 980; k++) { it.vw = Math.max(980, Math.round(it.vw - (r.width - cw) - 40)); it.f.style.width = it.vw + "px"; await lvSleep(450); el = window.NORTH_LIVE.find(d, it.rec.sel, it.rec.idx) || el; r = el.getBoundingClientRect(); } /* narrower, step by step, until it fits or the app is as narrow as the desk goes */
-    if (r.height > it.vh - 40) { it.vh = Math.ceil(r.height + 160); it.f.style.height = it.vh + "px"; await lvSleep(300); }
-    r = el.getBoundingClientRect(); if (r.top < 0 || r.bottom > it.vh) { window.NORTH_LIVE.scrollTo(w, el, r.height > it.vh - 40 ? "start" : "center"); await lvSleep(350); } /* inside the app only: scrollIntoView would scroll this page too */
-    /* what floats over the app (the phone's North button, a toast) isn't the component: hidden unless it's part of it */
-    d.querySelectorAll("body *").forEach((e) => { if (e.contains(el) || el.contains(e)) return; const cs = w.getComputedStyle(e); if (cs.position === "fixed" && cs.visibility !== "hidden" && !(e.closest && e.closest(LVF))) e.style.setProperty("visibility", "hidden", "important"); });
-    it.el = el; liveClear(it); d.addEventListener("wheel", (e) => { if (sxOpenEl !== c) return; for (let n = e.target; n && n !== d.body; n = n.parentElement) { const cs = w.getComputedStyle(n); if (/auto|scroll/.test(cs.overflowY) && n.scrollHeight > n.clientHeight + 1 && it.el.contains(n)) return; } e.preventDefault(); liveScroll(c, e.deltaY * (it.s || 1)); }, { passive: false, capture: true });
-    /* the keys stay the page's: Esc still steps back out of a live component (unless the component used it, as a menu closing does),
-       and an app that put focus somewhere outside the component (a chat's composer) gives it back */
-    w.addEventListener("keydown", (e) => { if (e.key !== "Escape" || sxOpenEl !== c) return; /* a menu open in the component closes first; otherwise Esc is the page's, never the app's (the app's would close the chat the component lives in) */
-      const open = [...d.querySelectorAll(LVF)].some((x) => { const q = x.getBoundingClientRect(), cs = w.getComputedStyle(x), r = it.el.getBoundingClientRect(); return q.width > 2 && q.height > 2 && cs.visibility !== "hidden" && cs.display !== "none" && +cs.opacity > 0.05 && !x.contains(it.el) && q.right > r.left - 260 && q.left < r.right + 260 && q.bottom > r.top - 260 && q.top < r.bottom + 260; });
-      if (open) return; e.preventDefault(); e.stopImmediatePropagation(); sxClose(); window.focus(); }, true);
-    const ae = d.activeElement; if (ae && ae !== d.body && !it.el.contains(ae)) { ae.blur(); window.focus(); }
-    await lvSleep(300); it.ready = true; liveMaybeShow(c); }
-  /* what's behind the component in the app (its panel's white, a card's edge) goes clear, so the component sits on this page's paper
-     with nothing around it that isn't its own (Seth, Dec 14: "weird strokes", "this weird white background") */
-  const liveClear = (it) => { for (let n = it.el.parentElement; n && n.tagName !== "HTML"; n = n.parentElement) { n.style.setProperty("background", "transparent", "important"); n.style.setProperty("box-shadow", "none", "important"); n.style.setProperty("border-color", "transparent", "important"); } it.cleared = it.el; };
   /* the guard: however the preview arrived (before the box opened, after, in a slow frame), its first state sits under the header on
      the header's left edge. Twice a second it checks, and if the content has drifted (above the header's foot, or off its edge by
      more than 3px) it measures again and puts it back (Seth, Dec 14: "rest state is top left and the title next to it") */
-  function sxGuard(c) { if (sxOpenEl !== c || c._closing) return; if (!c._live || !c._live.shown) { try { const fr = c.querySelector("iframe:not(.lv-f)"), d = fr.contentDocument, fb = d && d.querySelector(KBLK), hd = c.querySelector(".sk-h");
+  function sxGuard(c) { if (sxOpenEl !== c || c._closing) return; { try { const fr = c.querySelector("iframe"), d = fr.contentDocument, fb = d && d.querySelector(KBLK), hd = c.querySelector(".sk-h");
       if (fb && hd && !c._sy) { if (!c._u || !fr.classList.contains("is-in")) { kitMeasure(c); throw 0; } const tf = c._tf, cr = c.getBoundingClientRect(), hb = hd.getBoundingClientRect(), R = fb.getBoundingClientRect(), x = c._xo ? kitLeft(fb) : c._ink != null ? c._ink : R.left; /* the same anchor kitTf set it by: one figure lines up by its ink, so a row that opens or a hover wider than the part never re-zooms it */
         const l = cr.left + (tf ? tf.x : 0) + x * (tf ? tf.sc : 1), t = cr.top + (tf ? tf.y : 0) + R.top * (tf ? tf.sc : 1);
-        if (!tf || Math.abs(l - hb.left) > 3 || t < hb.bottom - 2) { kitMeasure(c); if (c._opened && !c._live && !c._xo) kitVersions(c, true); sxRefit(c); } } } catch {} }
+        if (!tf || Math.abs(l - hb.left) > 3 || t < hb.bottom - 2) { kitMeasure(c); if (c._opened && !c._xo) kitVersions(c, true); sxRefit(c); } } } catch {} }
     setTimeout(() => sxGuard(c), 500); }
-  const liveMaybeShow = (c) => { const L = c._live; if (L && !L.shown && L.items.every((it) => it.ready || it.fail)) liveShow(c); };
-  function liveShow(c) { const L = c._live; if (!L || L.shown) return; const ok = L.items.filter((it) => it.ready); if (!ok.length) { c._live = null; L.items.forEach((it) => { it.f.remove(); it.h && it.h.remove(); it.dv && it.dv.remove(); }); kitVersions(c, true); return; }
-    L.items.filter((it) => !it.ready).forEach((it) => { it.f.remove(); it.h && it.h.remove(); it.dv && it.dv.remove(); }); L.items = ok; if (ok.length < 2) ok.forEach((it) => { it.h && it.h.remove(); it.h = null; it.dv && it.dv.remove(); it.dv = null; }); if (ok[0].dv) { ok[0].dv.remove(); ok[0].dv = null; }
-    L.shown = true; liveFit(c); c.querySelector("iframe:not(.lv-f)").classList.add("is-out"); L.items.forEach((it) => { it.f.classList.add("is-on"); it.h && it.h.classList.add("is-on"); }); }
-  const lvReach = (it) => { const el = it.el, w = it.f.contentWindow, R = el.getBoundingClientRect(); let t = R.top, b = R.bottom, r = R.right;
-    const tw = w.document.createTreeWalker(el, NodeFilter.SHOW_ELEMENT, { acceptNode: (n) => { const cs = w.getComputedStyle(n); if (cs.display === "none" || cs.visibility === "hidden") return NodeFilter.FILTER_REJECT; const q = n.getBoundingClientRect(); if (q.width && q.height) { t = Math.min(t, q.top); b = Math.max(b, q.bottom); r = Math.max(r, q.right); } return cs.overflowX !== "visible" || cs.overflowY !== "visible" ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
-    while (tw.nextNode()); it.pad = { t: Math.max(0, R.top - t), b: Math.max(0, b - R.bottom), r: Math.max(0, r - R.right) }; it.padAt = performance.now(); };
-  function liveFit(c) { const L = c._live; if (!L) return; const { W, GX, nw } = lvCol(c);
-    L.items.forEach((it) => { if (!it.ready) return; let el = it.el; if (!el || !el.isConnected) { el = window.NORTH_LIVE.find(it.f.contentDocument, it.rec.sel, it.rec.idx); if (el) it.el = el; } if (it.el && it.cleared !== it.el) liveClear(it);
-      it.r = el && el.isConnected ? el.getBoundingClientRect() : null;
-      if (!it.r) { it.gone = it.gone || performance.now(); if (performance.now() - it.gone > 1500 && !it.again) { it.again = true; (async () => { const w = it.f.contentWindow; try { if (it.rec.hash != null) w.location.hash = it.rec.hash; } catch {} await lvSleep(500); const e = await window.NORTH_LIVE.run(w, it.rec, () => c._live === L); if (e) it.el = e; it.gone = 0; it.again = false; })(); } } else it.gone = 0; });
-    const aw = Math.max(560, ...L.items.map((it) => (it.r ? it.r.width : 0))), cw = Math.min(W - 2 * GX, aw), x = Math.round((W - cw) / 2), hd = c.querySelector(".sk-h");
-    if (hd) Object.assign(hd.style, { left: x + "px", right: "auto", width: cw + "px" }); 
-    const top = sxTop(c) + 8; let y = top - L.sy;
-    L.items.forEach((it, i) => { if (it.dv) { Object.assign(it.dv.style, { top: y + 32 + "px", right: nw + "px" }); y += 64; } if (it.h) { Object.assign(it.h.style, { left: x + "px", top: y + "px" }); y += 32; }
-      const r = it.r; if (!r) { y += it.lastH || 0; return; } const s = (it.s = Math.min(1, cw / r.width)); if (!it.pad || performance.now() - it.padAt > 400) { try { lvReach(it); } catch { it.pad = { t: 0, b: 0, r: 0 }; } }
-      const P = it.pad; y += P.t * s; let l = r.left, t = r.top - P.t, rr = r.right + P.r, b = r.bottom + P.b; /* its own parts that reach past its box are part of it */
-      try { it.f.contentDocument.querySelectorAll(LVF).forEach((e) => { if (e.contains(it.el)) return; const q = e.getBoundingClientRect(); if (q.width < 2 || q.height < 2 || q.width > 760 || q.height > 760 || q.right < r.left - 260 || q.left > r.right + 260 || q.bottom < r.top - 260 || q.top > r.bottom + 260) return;
-        const cs = it.f.contentWindow.getComputedStyle(e); if (cs.display === "none" || cs.visibility === "hidden" || +cs.opacity < 0.05) return; l = Math.min(l, q.left); t = Math.min(t, q.top); rr = Math.max(rr, q.right); b = Math.max(b, q.bottom); }); } catch {}
-      it.f.style.transform = `translate(${(x - r.left * s).toFixed(1)}px, ${(y - r.top * s).toFixed(1)}px) scale(${s})`;
-      it.f.style.clipPath = `inset(${(t - 1).toFixed(1)}px ${(it.vw - rr - 1).toFixed(1)}px ${(it.vh - b - 1).toFixed(1)}px ${(l - 1).toFixed(1)}px round 10px)`; it.lastH = (r.height + P.t + P.b) * s; it.f.dataset.box = [x, y - P.t * s, r.width * s, (r.height + P.t + P.b) * s, s].map((v) => +v.toFixed(2)).join(","); y += (r.height + P.b) * s; });
-    L.total = y + L.sy - top; }
-  function liveScroll(c, dy) { const L = c._live; if (!L || !L.shown) return false; const max = Math.max(0, L.total - (c.clientHeight - sxTop(c) - 32)); const sy = Math.max(0, Math.min(max, L.sy + dy)); if (sy === L.sy) return max > 0;
-    L.sy = sy; liveFit(c); const hd = c.querySelector(".sk-h"); if (hd) hd.classList.toggle("is-sc", sy > 0); return true; }
-  function liveStop(c, fade) { const L = c._live; if (!L) return; cancelAnimationFrame(L.raf); c._live = null; const kit = c.querySelector("iframe:not(.lv-f)"); kit && kit.classList.remove("is-out");
-    c.querySelectorAll(".lv-f, .lv-h, .lv-dv").forEach((e) => { if (fade) { e.classList.remove("is-on"); e.style.opacity = 0; setTimeout(() => e.remove(), 200); } else e.remove(); }); }
   /* a phone is shown whole, drawn to fit the height below the header, as the product's phone stage fits the window (shell.html .mx-phone) */
   const phFit = (c) => { const d = c.querySelector("iframe").contentDocument, ph = d && d.querySelector(".dsx-phone-fit"), tf = c._tf; if (!ph || !tf) return;
     const s0 = parseFloat(d.documentElement.style.getPropertyValue("--ph-s")) || 1, top = tf.y + (c._sy || 0) + ph.getBoundingClientRect().top * tf.sc, s = Math.max(0.4, Math.min(1, (c.clientHeight - top - 32) / (876 * tf.sc)));
@@ -2831,7 +2617,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const viewFit = (c) => { const d = c.querySelector("iframe").contentDocument, st = d && d.querySelector(".dsx-main, .dsx-chat"), tf = c._tf; /* the chat, on its own, is as tall as the page can show */ if (!st || !tf) return;
     const v = Math.round((c.clientHeight - (tf.y + (c._sy || 0) + st.getBoundingClientRect().top * tf.sc) - 24) / tf.sc);
     if (Math.abs(v - (parseFloat(d.documentElement.style.getPropertyValue("--view-h")) || 0)) > 2) d.documentElement.style.setProperty("--view-h", v + "px"); };
-  const sxRefit = (c) => { const open = c.classList.contains("is-open") && !c._closing; kitSet(c, sxFitTf(c, open)); if (open) { phFit(c); viewFit(c); } const tf = c._tf; if (tf) c.querySelectorAll(".sk-dv:not(.lv-dv)").forEach((dv) => { dv.style.top = tf.y + dv._b.getBoundingClientRect().top * tf.sc + "px"; dv.style.right = NW(c) + "px"; }); };
+  const sxRefit = (c) => { const open = c.classList.contains("is-open") && !c._closing; kitSet(c, sxFitTf(c, open)); if (open) { phFit(c); viewFit(c); } const tf = c._tf; if (tf) c.querySelectorAll(".sk-dv").forEach((dv) => { dv.style.top = tf.y + dv._b.getBoundingClientRect().top * tf.sc + "px"; dv.style.right = NW(c) + "px"; }); };
   const sxNotes = (c) => { let n = c.querySelector(".sk-n"); if (AUD === "agents") { if (n) n.remove(); return; }
     if (!n) n = h("div", "side sk-n", c); n.innerHTML = c._n.people(); chooseWire(n); n.querySelectorAll(".md a").forEach((a) => { a.target = "_blank"; a.rel = "noopener"; });
     const gb = n.querySelector(".sk-go"); if (gb) gb.onclick = () => nav(gb.dataset.go); };
@@ -2858,7 +2644,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const b = sxBox(); secDoc._ly = secDoc.scrollTop; colW(c, b.w); Object.assign(c.style, { left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" });
     const E = "cubic-bezier(.32,.72,0,1)", D = now ? 1 : 620, t0 = performance.now() - (now ? 1e4 : 0); /* open.expand */
     c.animate([{ left: r0.x + "px", top: r0.y + "px", width: r0.w + "px", height: r0.h + "px" }, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }], { duration: D, easing: E, fill: "forwards" });
-    const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, sxFitTf(c, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); else if (sxOpenEl === c) { phFit(c); viewFit(c); } } /* fitted again once the box has its final size */; c._ut = 0; requestAnimationFrame(follow); const live = liveStart(c); escWire(c); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; if (!live) kitVersions(c, true); sxGuard(c); }, D - 60);
+    const tfA = c._tf; const follow = (t) => { if (c._ut) return; kitSet(c, tfMix(tfA, sxFitTf(c, true), easeE((t - t0) / D))); if (t - t0 < D + 40 && sxOpenEl === c) requestAnimationFrame(follow); else if (sxOpenEl === c) { phFit(c); viewFit(c); } } /* fitted again once the box has its final size */; c._ut = 0; requestAnimationFrame(follow); escWire(c); setTimeout(() => { if (sxOpenEl !== c) return; c._opened = true; kitVersions(c, true); sxGuard(c); }, D - 60);
     [hd, c.querySelector(".sk-n")].filter(Boolean).forEach((e, i) => e.animate([{ opacity: 0, transform: i ? "translateX(12px)" : "translateY(4px)" }, { opacity: 1, transform: "none" }], { duration: 420, delay: 260 + i * 60, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" })); }
   /* Esc inside an open part (your cursor in its field) is the part's first: it closes what the part has open, or lets go of the field.
      When it changes nothing there, the part has nothing left of its own to close, so it goes back, as Esc does anywhere on the page */
@@ -2874,7 +2660,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
      so the closed card never keeps the open state (Seth, Dec 14: "when i close its the opens state") */
   const restPart = (c) => { try { const w = c.querySelector("iframe").contentWindow, d = w && w.document; if (!d || !d.body) return;
     for (let i = 0; i < 2; i++) setTimeout(() => d.body.dispatchEvent(new w.KeyboardEvent("keydown", { key: "Escape", code: "Escape", keyCode: 27, which: 27, bubbles: true, cancelable: true })), i * 140); } catch {} };
-  function sxClose(now) { const c = sxOpenEl; if (!c) return; restPart(c); sxOpenEl = null; liveStop(c, !now); $("back").style.left = ""; const r0 = c._r0, b = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight };
+  function sxClose(now) { const c = sxOpenEl; if (!c) return; restPart(c); sxOpenEl = null; $("back").style.left = ""; const r0 = c._r0, b = { x: c.offsetLeft, y: c.offsetTop, w: c.offsetWidth, h: c.offsetHeight };
     backShow(trail.length ? NAME[trail[trail.length - 1]] || "Back" : ""); drawSide();
     const done = () => { c.getAnimations().forEach((a) => a.cancel()); c.classList.remove("is-open"); c._ut = 0; c._xo = c._opened = c._closing = false; c._sy = 0; c._u = c._uf || c._u0 || c._u; { const fr = c.querySelector("iframe"), d = fr.contentDocument; d && d.body && (d.body.classList.remove("x-open", "x-leave"), d.body.classList.add("x-gfx")); d && d.documentElement && ["--view-h", "--col-w"].forEach((k) => d.documentElement.style.removeProperty(k)); fr.style.height = fr.style.width = ""; } /* laid out as it rests again: the open page's height and column were the open box's */ ["left", "top", "width", "height"].forEach((k) => (c.style[k] = "")); if (c._ga) [c.style.gridColumn, c.style.gridRow] = c._ga; c.querySelectorAll(".sk-n, .sk-h, .sk-dv").forEach((e) => e.remove()); { const d = c.querySelector("iframe").contentDocument; d && d.querySelectorAll(".x-sh").forEach((k) => (k.style.transform = "")); } c._ph && c._ph.remove(); secDoc.classList.remove("is-locked"); kitFit(c, c.clientWidth, c.clientHeight);
       [350, 1200].forEach((t) => setTimeout(() => { const d = c.querySelector("iframe").contentDocument; if (c.classList.contains("is-open") || !d || !d.querySelector("[data-focus]")) return; c._uf = null; kitMeasure(c); }, t)); /* a part framed on one thing inside something bigger (the chat) is framed on it again once it has settled closed: open, it laid out taller and moved */

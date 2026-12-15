@@ -461,10 +461,15 @@ export function Composer({ M, ask, docked }) {
 // ------------------------------------------------------------------ ARR movement
 // Geometry is the Figma "Chart · ARR by month" frame: 803 × 285, baseline y 266.7, 10.68 px per $1M,
 // bars 39.8 wide on a 62.55 pitch starting at x 63.1.
-function ArrChart({ M, p, onOpen, big, plotH }) {
+// a filled button's light follows the pointer across it (the system's Button runs the same)
+export const pointLight = () => { const mv = (e) => { const b = e.target.closest && e.target.closest(".btn-pri, .cc-btn, .voice, .rt-b.is-pri, .ar-go"); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty("--mx", `${e.clientX - r.left}px`); b.style.setProperty("--my", `${e.clientY - r.top}px`); };
+  document.addEventListener("pointermove", mv, { passive: true }); return () => document.removeEventListener("pointermove", mv); };
+// pin: a month whose tip shows without a pointer (the design system's Tooltip; the product never passes it)
+function ArrChart({ M, p, onOpen, big, plotH, pin }) {
   const { E, spread } = M.ctx;
   const [mode, setMode] = useState("bars");
   const [hov, setHov] = useGraceHover(M.hover.grace * 1000);
+  useEffect(() => { if (pin != null) setHov(pin); }, [pin]);
   const m = useSpringTo(mode === "line" ? 1 : 0, M.chart.morph);
   const svgRef = useRef(null);
   // full-width card (1119): Figma stretched the 803 plot to 1079 — x axis widens, bars keep their 39.8 width
@@ -1827,10 +1832,7 @@ function App() {
   const newsItems = moved.items.filter((it) => !goneNews.has(it.tp)).slice(0, 3);
  // what moved in what you watch → Home's "what changed"
   useEffect(() => { const f = (e) => { const d = e.detail || {}; setWatchN(d.n || 0); setMoved({ items: d.items || [], quiet: d.quiet || 0 }); }; addEventListener("north:watching", f); return () => removeEventListener("north:watching", f); }, []);
-  useEffect(() => {
-    const mv = (e) => { const b = e.target.closest && e.target.closest(".btn-pri, .cc-btn, .voice, .rt-b.is-pri, .ar-go"); if (!b) return; const r = b.getBoundingClientRect(); b.style.setProperty("--mx", `${e.clientX - r.left}px`); b.style.setProperty("--my", `${e.clientY - r.top}px`); };
-    document.addEventListener("pointermove", mv, { passive: true }); return () => document.removeEventListener("pointermove", mv);
-  }, []);
+  useEffect(() => pointLight(), []);
   const askNorth = (q) => { const c = chatApi.current; if (!c) return; q ? c.ask(q) : c.open(); }; // an Ask North button: about this → docked
   const talkNorth = (q) => { const c = chatApi.current; if (!c) return; c.talk(q); };
   // the Ask North tab: North's start screen as a page (beside the sidebar, which stays open; no close or dock: you leave it by
