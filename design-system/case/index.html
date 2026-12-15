@@ -2568,8 +2568,17 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const cardOpen = (e, id, focus, find) => { if (cardBusy || !e) return; const doc = [cover, secDoc].find((d) => !d.hidden && d.contains(e)); FOCUS = focus; if (!doc) return nav(id);
     const C = { from: cur, at: null, find, doc, sy: doc.scrollTop }; cardBusy = true; const ae = document.activeElement; if (ae && ae !== document.body && ae.blur) ae.blur(); window.focus(); /* a click on a live tile left the keys in its frame: Esc is the page's again */ CARD = C; OPENING = { C, r0: rectOf(e) }; nav(id);
     setTimeout(() => { if (OPENING && OPENING.C === C) { OPENING = null; CARD = null; cardBusy = false; } }, 1500); }; /* the page never came: nothing to open */
-  const openGrow = () => { const O = OPENING; OPENING = null; if (!O) return; const d = O.C.doc; d.hidden = false; d.style.zIndex = 8; hole(d, O.r0); d.scrollTop = O.C.sy;
-    tweenHole(d, O.r0, fullR(), 620, () => { d.hidden = true; d.style.zIndex = ""; unhole(d); cardBusy = false; }); };
+  /* the whole page the card opens into: the stage, and the side panel and play bar when the page has them. The Overview is spread
+     over all of it while the card grows, so it stays laid out at the width it had (the side panel's column took 312px from it and
+     squeezed it), and the side panel and play bar are uncovered with the rest instead of being there at once (Seth, Dec 15: "the
+     right side popping on when opening and its not all together") */
+  const pageR = () => { const s0 = stage.getBoundingClientRect(); let r = { l: s0.left, t: s0.top, r: s0.right, b: s0.bottom };
+    [side, ctl].forEach((e) => { if (e.hidden || !e.offsetWidth || !e.offsetHeight) return; const q = e.getBoundingClientRect(); r = { l: Math.min(r.l, q.left), t: Math.min(r.t, q.top), r: Math.max(r.r, q.right), b: Math.max(r.b, q.bottom) }; });
+    return { x: r.l - s0.left, y: r.t - s0.top, w: r.r - r.l, h: r.b - r.t, sw: s0.width, sh: s0.height }; };
+  const spread = (d, P) => { if (!P) { stage.style.overflow = ""; ["left", "top", "right", "bottom"].forEach((k) => (d.style[k] = "")); return; }
+    stage.style.overflow = "visible"; Object.assign(d.style, { left: P.x + "px", top: P.y + "px", right: P.sw - P.x - P.w + "px", bottom: P.sh - P.y - P.h + "px" }); };
+  const openGrow = () => { const O = OPENING; OPENING = null; if (!O) return; const d = O.C.doc, P = pageR(), F = { x: P.x, y: P.y, w: P.w, h: P.h }; d.hidden = false; d.style.zIndex = 8; spread(d, P); hole(d, O.r0); d.scrollTop = O.C.sy;
+    tweenHole(d, O.r0, F, 620, () => { d.hidden = true; d.style.zIndex = ""; unhole(d); spread(d, null); cardBusy = false; }); };
   /* back to the Overview: the open page fades off and the Overview is there as you left it, its card in its place. Like closing a
      part, it never shrinks back into the card (Seth, Dec 15: "when it closes it can just fade off cleanly") */
   /* All of the open page goes together, its side panel and its play bar too: faded over the page alone, the side panel stayed and popped off once
