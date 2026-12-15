@@ -1,4 +1,5 @@
 import { createPortal } from "react-dom";
+import { turn, tuneTurn, turning } from "./turn.js";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PHOTOS } from "./photos.js";
 import { VoiceLayer, voice, runCommand } from "./voice.jsx";
@@ -1747,6 +1748,9 @@ function App() {
   const E = useMemo(() => bezier(D.data.elementEase.ease), [JSON.stringify(D.data.elementEase.ease)]);
   const ctx = { E, spread: D.data.stagger, D };
   const M = { ...D, ctx };
+  tuneTurn(M.turn);
+  // a page comes and goes with a fade of its own, except while the panel turns (turn.js): then the turn is its fade
+  const pageFade = { out: (t) => ({ opacity: 0, transition: t ? { duration: 0 } : toMotion(D.health.pageSwap) }), in: (t) => ({ opacity: 1, transition: t ? { duration: 0 } : toMotion(D.health.pageSwap) }) };
   // ask bar docks into the top bar the moment the top bar starts covering it, and comes back once it's clear again
   const ask = useAsk(M, SEAT_PROMPTS[who] ? SEAT_PROMPTS[who].home : PROMPTS);
   // menus and hovers everywhere read the same two dials
@@ -1790,25 +1794,37 @@ function App() {
   };
   useEffect(() => { window.__northNav = (pg) => gotoRef.current?.(pg, pg); }, []);
   const gotoRef = useRef(null);
+  // one transition (turn.js): the page you're on, or Ask North over it, fades out; the page you picked fades in once it's there
+  const chatFull = () => document.documentElement.classList.contains("chat-full");
+  const pageEl = () => document.querySelector(".main .content > *");
   const goto = (pg, rt = rootRef.current) => {
-    if (pg === page) { if (rt !== root) setRoot(rt); return; }
-    if (scrollRef.current) tops.current[page] = scrollRef.current.scrollTop;
-    show(pg, 0, rt);
-    try { history.pushState({ pg, root: rt }, "", hashFor(pg)); } catch (e) {}
-    if (document.documentElement.classList.contains("chat-full")) chatApi.current?.hide?.();
+    if (pg === pageRef.current && !chatFull() && !document.querySelector(".fm.is-page")) { if (rt !== rootRef.current) setRoot(rt); return; }
+    const was = pageEl(), same = pg === pageRef.current;
+    turn("panel", { to: "page", ready: () => same || (!!pageEl() && pageEl() !== was), change: () => {
+      if (pg === pageRef.current) { if (rt !== rootRef.current) setRoot(rt); }
+      else { if (scrollRef.current) tops.current[pageRef.current] = scrollRef.current.scrollTop; show(pg, 0, rt); try { history.pushState({ pg, root: rt }, "", hashFor(pg)); } catch (e) {} }
+      if (chatFull()) chatApi.current?.hide?.();
+      // a file open as a page over the panel goes with the page it was over
+      document.documentElement.classList.remove("fm-paged"); dispatchEvent(new CustomEvent("north:file-close", { detail: { host: null } }));
+    } });
   };  gotoRef.current = goto;
 
   useEffect(() => {
     const onPop = (e) => {
-      // Back out of Ask North (or a full chat) to a page's address: the chat steps aside and the page is there
-      if (location.hash && document.documentElement.classList.contains("chat-full")) { document.documentElement.classList.remove("ask-page"); chatApi.current?.hide?.(); }
-      // …and Back (or Forward) onto Ask North's own step (the clean address) opens Ask North again, over the page you were on
-      if (!location.hash) { if (!document.documentElement.classList.contains("chat-full")) { document.documentElement.classList.add("ask-page"); chatApi.current?.talk?.(""); } return; }
+      const de = document.documentElement, full = de.classList.contains("chat-full");
+      // …Back (or Forward) onto Ask North's own step (the clean address) opens Ask North again, over the page you were on
+      if (!location.hash) { if (!full) turn("panel", { to: "chat", change: () => { de.classList.add("ask-page"); chatApi.current?.talk?.(""); } }); return; }
       const pg = pageFromHash(); const cur = pageRef.current;
       const rt = (e.state && e.state.root) || (pg.startsWith("metric:") ? "health" : pg);
-      if (pg === cur) { setRoot(rt); return; }
-      if (scrollRef.current) tops.current[cur] = scrollRef.current.scrollTop;
-      show(pg, tops.current[pg] || 0, rt);
+      if (pg === cur && !full) { setRoot(rt); return; }
+      // Back out of Ask North (or a full chat) to a page's address: the chat steps aside and the page is there. One turn either way
+      const was = document.querySelector(".main .content > *");
+      turn("panel", { to: "page", ready: () => pg === cur || (!!document.querySelector(".main .content > *") && document.querySelector(".main .content > *") !== was), change: () => {
+        if (de.classList.contains("chat-full")) { de.classList.remove("ask-page"); chatApi.current?.hide?.(); }
+        if (pg === pageRef.current) { setRoot(rt); return; }
+        if (scrollRef.current) tops.current[pageRef.current] = scrollRef.current.scrollTop;
+        show(pg, tops.current[pg] || 0, rt);
+      } });
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -1837,7 +1853,8 @@ function App() {
   const talkNorth = (q) => { const c = chatApi.current; if (!c) return; c.talk(q); };
   // the Ask North tab: North's start screen as a page (beside the sidebar, which stays open; no close or dock: you leave it by
   // picking another tab). Opened from inside a page, the chat is a window over your work again, with both
-  const openAskPage = () => { document.documentElement.classList.add("ask-page"); talkNorth(""); };
+  const openAskPage = () => { const de = document.documentElement; if (de.classList.contains("chat-full") && de.classList.contains("ask-page")) return;
+    turn("panel", { to: "chat", change: () => { de.classList.add("ask-page"); talkNorth(""); } }); };
   const [askOn, setAskOn] = useState(false);
   useEffect(() => { const de = document.documentElement, f = () => setAskOn(de.classList.contains("ask-page")); const mo = new MutationObserver(f); mo.observe(de, { attributes: true, attributeFilter: ["class"] }); return () => mo.disconnect(); }, []);
   // nothing in the address: you land on Ask North (its own start screen, opened full over Dashboard)
@@ -1962,7 +1979,7 @@ function App() {
         </filter>
       </svg>
       <div className="app">
-        <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} syncN={sync.size} askOn={askOn} onAsk={(q) => (q ? talkNorth(q) : openAskPage())}
+        <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => goto(pg, pg)} syncN={sync.size} askOn={askOn} onAsk={(q) => (q ? talkNorth(q) : openAskPage())}
           watchN={watchN} readyN={readyN} needN={who === "sam" ? needN : 0} onWatch={(r) => chatApi.current && chatApi.current.watchFly(r)} />
         <PhoneNav page={root} readyN={who === "sam" ? 0 : readyN} chatApi={chatApi} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} />
         {(() => { dockOn = inNav && cp !== "meetings" && !(cp === "home" && who !== "sam"); return null; })()}
@@ -1976,41 +1993,41 @@ function App() {
               <Composer M={M} ask={ask} docked />
             </motion.div>} />
           <motion.div className="scroll" layoutScroll ref={scrollRef} onScroll={onScroll}><motion.div style={{ "--band-o": bandO }} className={`content${!(cp === "meetings" || (cp === "home" && who === "sam")) ? " ch-page" : ""}${cp === "health" ? " ch-health" : ""}${cp === "arr" ? " ch-open" : ""}${page !== cp ? " is-swap" : settle ? " is-settle" : ""}`}>
-            <AnimatePresence mode="wait" initial={false} onExitComplete={() => { if (scrollRef.current) scrollRef.current.scrollTop = pendingTop.current; showChrome(); }}>
+            <AnimatePresence mode="wait" initial={false} custom={turning()} onExitComplete={() => { if (scrollRef.current) scrollRef.current.scrollTop = pendingTop.current; showChrome(); }}>
             {/* the old page leaves first (nothing renders while the chrome is still the old page's); the new one mounts only once its
                 chrome is in place, so nothing on it is ever laid out twice: no tab pill sliding up, no rows jumping into place */}
             {page !== cp ? null : page === "health" ? (
-              <motion.div key="health" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
+              <motion.div key="health" variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
                 <Safe k={page}><CompanyHealth M={M} scrollRef={scrollRef} replay={replayHealth} Tile={MetricTile} metrics={CH_METRICS} go={go} /></Safe>
               </motion.div>
             ) : page.startsWith("metric:") ? (
-              <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
+              <motion.div key={page} variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
                 <Safe k={page}><MetricPage M={M} scrollRef={scrollRef} r={+page.slice(7).split("-")[0]} c={+page.slice(7).split("-")[1]} go={go} replay={replayHealth} /></Safe>
               </motion.div>
             ) : page === "arr" ? (
-              <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
+              <motion.div key={page} variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
                 <Safe k={page}><ArrPage M={M} focus={arrFocus} onBack={arrFrom ? () => { setArrFrom(null); goto("home", "home"); setTimeout(() => { const h = document.querySelector(".k-hero"); h && h.scrollIntoView({ block: "center", behavior: "smooth" }); }, 450); } : undefined}
                   numbers={<motion.div className="top is-sam is-arr" ref={regionRef} initial={false} animate={{ height: openId && openId.startsWith("arr-") ? ARR_OPEN_H : "auto" }} transition={openId && openId.startsWith("arr-") ? toMotion(M.open.expand) : toMotion(M.open.collapse)}><KeyMetrics M={M} who={who} intro={intro} regionRef={regionRef} tiles={["arr-oct", "arr-left", "arr-dec"]} cols={3} openH={ARR_OPEN_H} label="ARR movement" onGo={(pg) => goto(pg, pg)} openId={openId} onOpen={(id) => setOpenId((o) => (o === id ? null : id))} onClose={() => setOpenId(null)} /></motion.div>} /></Safe>
               </motion.div>
             ) : page === "meetings" ? (
-              <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
+              <motion.div key={page} variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
                 <Safe k={page}><MeetingsPage M={M} head={dayHead()} ip={ipOn && who === "seth"} /></Safe>
               </motion.div>
             ) : page === "agents" ? (
-              <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
+              <motion.div key={page} variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
                 <Safe k={page}><AgentsTeams M={M} scrollRef={scrollRef} /></Safe>
               </motion.div>
             ) : page === "files" ? (
-              <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
+              <motion.div key={page} variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
                 <Safe k={page}><WorkPage M={M} scrollRef={scrollRef} /></Safe>
               </motion.div>
             ) : page === "space:nb" ? (
-              <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
+              <motion.div key={page} variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
                 <Safe k={page}><NewBusinessSpace M={M} onAsk={(t) => talkNorth(t)} ask={<Composer M={M} ask={{ ...ask, P: ["Ask anything in New business, or @ a teammate…"], pi: 0 }} />}
                   numbers={<div className="top is-sam" ref={regionRef}><KeyMetrics M={M} who={who} intro={intro} regionRef={regionRef} onGo={(pg) => goto(pg, pg)} openId={openId} onOpen={(id) => setOpenId((o) => (o === id ? null : id))} onClose={() => setOpenId(null)} /></div>} /></Safe>
               </motion.div>
             ) : page.startsWith("dept:") ? (
-              <motion.div key={page} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
+              <motion.div key={page} variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
                 <Safe k={page}><Department M={M} scrollRef={scrollRef} dept={page.slice(5)} focus={focus} go={go} replay={replayHealth}
                   numbers={(ids) => <div className="top is-sam is-dept" ref={regionRef}><KeyMetrics M={M} who={who} intro={intro} regionRef={regionRef} tiles={ids} label={`${page.slice(5)} goals`} onGo={(pg) => goto(pg, pg)} openId={openId} onOpen={(id) => setOpenId((o) => (o === id ? null : id))} onClose={() => setOpenId(null)} /></div>}
                   goals={(() => { const ids = TEAM_GOALS[page.slice(5)] || []; const on = ids.filter((id) => /On pace|Ahead/.test(pinTile(id).pct)).length;
@@ -2022,14 +2039,14 @@ function App() {
             ) : (
             who === "sam" ? (
             // Sam's Home is the exploration ground: his month as a board, no brief (Beyonce's Home below stays as it is)
-            <motion.div key="home-sam" className="home-page is-field" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
+            <motion.div key="home-sam" className="home-page is-field" variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
               {/* the same header as Beyonce's: the living texture behind the greeting, which answers to hover and click */}
               <motion.div className="hw-wrap"><HomeWork onAsk={(t) => talkNorth(t)} /></motion.div>
               <SamField M={M} onAsk={(t) => talkNorth(t)} ask={<div className="home-ask"><div><motion.div ref={slotRef} className="ask-slot"><Composer M={M} ask={ask} /></motion.div></div></div>}
                 numbers={<div className="top is-sam" ref={regionRef}><KeyMetrics M={M} who={who} intro={intro} regionRef={regionRef} onGo={(pg) => goto(pg, pg)} openId={openId} onOpen={(id) => setOpenId((o) => (o === id ? null : id))} onClose={() => setOpenId(null)} /></div>} />
             </motion.div>
             ) : (
-            <motion.div key="home" className={`home-page${ipOn && who === "seth" ? " is-ip" : ""}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={toMotion(M.health.pageSwap)}>
+            <motion.div key="home" className={`home-page${ipOn && who === "seth" ? " is-ip" : ""}`} variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
             {/* Dashboard: the numbers, under their own title. The greeting, the ask and what needs you live on Your Day now */}
             <header className="dhp-head dash-head"><div className="hello"><h1>Dashboard</h1></div></header>
             <BandSizer />

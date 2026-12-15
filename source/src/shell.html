@@ -611,6 +611,10 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
 .arrc-pin { position: absolute; top: 12px; right: 14px; display: flex; gap: 2px; }
 .arrc-v2 .arrc-main { position: static; }
 .ch-pin-hint { font-size: 12px; color: var(--mute); }
+/* ================= one transition (turn.js): what's about to change fades out, the change is made unseen, what's next fades in.
+   !important so it holds over a part's own motion (inline and animated opacity) until the turn lets go */
+.turn-hide { opacity: 0 !important; transition: opacity var(--turn-leave, 180ms) var(--turn-leave-e, cubic-bezier(.4,0,1,1)) !important; pointer-events: none !important; }
+.turn-show { opacity: 1 !important; transition: opacity var(--turn-arrive, 240ms) var(--turn-arrive-e, cubic-bezier(.22,1,.36,1)) !important; }
 /* ================= North chat */
 .chat-bounds { position: fixed; inset: 12px; pointer-events: none; z-index: 0; }
 .chat-veil { position: fixed; inset: 0; z-index: 60; background: rgba(236,240,244,.3); -webkit-backdrop-filter: blur(var(--veil-blur, 10px)) saturate(1.05); backdrop-filter: blur(var(--veil-blur, 10px)) saturate(1.05); }
@@ -1710,7 +1714,7 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 .chat-input { height: auto !important; min-height: 52px; align-items: flex-end; padding-top: 7.5px; padding-bottom: 7.5px; }
 .chat-input textarea { flex: 1; min-width: 0; border: 0; outline: 0; background: none; resize: none; display: block; box-sizing: border-box;
   margin: 0; padding: 7px 0; font: 400 16px/22px var(--font); color: var(--navy); min-height: 36px; overflow-y: hidden; }
-.chat-input textarea::placeholder { color: var(--mute); }
+.chat-input textarea::placeholder { color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .chat-shell.is-bar .chat-input { min-height: 60px; padding-top: 11.5px; padding-bottom: 11.5px; border-radius: 8px;
   box-shadow: 0 24px 60px -24px rgba(9,53,85,.32), 0 2px 10px rgba(9,53,85,.06) !important; }
 .chat-shell.is-bar { height: auto !important; min-height: 150px; }
@@ -4660,8 +4664,12 @@ html:has(.ms-wrap) .demo-land { display: none; }
 /* the padding eases only while a file leaves (doc-out). Any other width change (the sidebar folding, the window) moves the field
    with its card in the same frame: an ease here made the field trail the card by half a second and stretch on the way */
 .chat-shell.is-full.doc-out .chat-list { transition: padding .5s cubic-bezier(.32,.72,0,1); }
-.chat-shell.is-full.has-doc .chat-list { padding-left: 28px !important; padding-right: calc(var(--doc-w) + 28px) !important; }
-.chat-shell.is-full.has-doc .chat-compose { padding-left: 16px !important; padding-right: calc(var(--doc-w) + 16px) !important; }
+/* a file beside the talk takes its room from the right, and the talk's column stays centred in what's left, on the same frame: at
+   no room it is exactly where it rests, so a file arriving never jumps the talk sideways (it snapped 57px to the left edge first) */
+.chat-shell.is-full.has-doc { --doc-c: calc((100cqw - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
+.chat-shell.is-full.has-chats.has-doc { --doc-c: calc((100cqw - 264px - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
+.chat-shell.is-full.has-doc .chat-list { padding-left: max(28px, var(--doc-c)) !important; padding-right: calc(var(--doc-w, 0px) + max(28px, var(--doc-c))) !important; }
+.chat-shell.is-full.has-doc .chat-compose { padding-left: max(16px, calc(var(--doc-c) - 12px)) !important; padding-right: calc(var(--doc-w, 0px) + max(16px, calc(var(--doc-c) - 12px))) !important; }
 .chat-shell.is-full.doc-out .chat-compose { transition: padding .5s cubic-bezier(.32,.72,0,1); }
 /* a conversation's top is just its title, beside everyone in it */
 .gw-item .fx-h.is-bare { align-items: center; }

@@ -21,6 +21,17 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   "Only" choice, not when it starts.
 - The channel "See all" view says "By channel" twice: its title and its chart's title. teams.jsx channelView.
 
+- One transition, the rest of North (Dec 15; the day did pages, Ask North, ⌘K, conversations, New, file pages and the file
+  beside the talk): the chat stepping between full, docked and popped out (shift() morphs, not turn()); a file opened as a
+  centred window over its veil (FileModal without page); a file in Home's conversation card (gw-in host, not yet walked by
+  north-turns.js); the phone (turn() steps aside under 960px and in North Mobile).
+- The system page's turn() still types its out-fade (180ms, cubic-bezier(.4,0,1,1)) in design-system/case/index.html. It is now
+  motion-spec's turn.leave: read it from motion.json, the way T_IN is the page swap.
+- Now and then at 2560 a React render (about 100ms of scripts, the scheduler's MessagePort task) lands while a task page grows
+  out of its row on Work (north-turns.js: "stalls while it fades"). Seen once in four runs; find what renders a beat after the
+  page mounts and hold it until the grow is done.
+- A new chat's texture takes about 170ms to build once Ask North has arrived (it now waits for the turn, so it never stalls the
+  fade, but typing in that moment waits for it). Build it in pieces, or once ahead of time.
 - Leftovers (Dec 15): on the system page, the K bubble's subject line (its caption, under(), follow's subject and the .kc-t
   topic line) is unused now that the bubble has no subject. Remove it.
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
@@ -38,6 +49,11 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   film). Keep it, or open it where it never covers a neighbour's label?
 
 ## Done (day)
+- Dec 15: one transition in North (source/src/turn.js): a page from the sidebar, Ask North and back, ⌘K, a conversation and New
+  in the chat, and a file page's close all fade out, change unseen, fade in. A full file covers the talk instead of squeezing it,
+  and Esc closes it; a file beside the talk keeps the talk's column centred (it jumped 57px); too narrow for both (1024), the
+  file takes the pane; an empty composer stays one line; a file grows or slides once it's drawn. north-turns.js checks it. Also
+  fixed: FileHost called an undefined ref when the conversation under a file closed (files.jsx, "base").
 - Dec 15: North's asking: only K points; ⌘K, the Ask row and typing anywhere are plain; with K the question decides, the bubble
   pins on the first letter, Backspace drops the subject (chat.jsx aboutIt). The system page's chat has no subject at all.
 - Dec 15: closing a part fades it off where it is (its Back with it) and the card fades back on its own paper; Back from a page

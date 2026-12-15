@@ -131,8 +131,27 @@ Components viewer shows this page under Foundations.
 - Porting a phone idea to desktop means the same capability in desktop's own surfaces (its file viewer, its panels, its
   calendar), using the room. Never a phone page shrunk into a small modal over a blurred desktop ("it seems like you just made
   mobile on desktop"). What needs you on desktop opens the thing itself, full size, with the ask over it at the spot.
-- Anything already made (decks, reports, docs, charts) opens as a page that takes over the main panel the way the chat does:
-  the sidebar folds to its rail as it grows out of what you clicked, and unfolds as it folds back, in one move.
+- Anything already made (decks, reports, docs, charts) opens as a page that takes over the main panel the way the chat does: it
+  grows out of what you clicked, and closing it fades it off and the page under comes back (the one transition, below). It used
+  to fold back into its row, its words squeezed over the row's.
+
+## One transition (Seth, Dec 15)
+"Put every open and close through a single function that knows all the regions of the page, so nothing can be left out", then
+"bring the one transition and the jump check into the North prototype, starting with how chats and files open on desktop".
+- Every open and close of a page, Ask North (from the sidebar, ⌘K or Back), a conversation in the chat, and a file opened as a
+  page goes through `turn()` in source/src/turn.js, the one place that knows the screen's regions: the panel (the page, the chat
+  filling it, a file page over it) and the talk (the chat's title, conversation and composer). What's about to change fades out
+  (turn.leave, 180ms), the change is made while nothing can see it, and what's next fades in (turn.arrive, 240ms) once it's laid
+  out. Nothing appears, vanishes or changes while seen, and nothing crossfades: what's under another layer goes at once.
+- The sidebar and the chat's list of conversations never turn: the row you picked lights at once, the way a sidebar does.
+- A layer that arrives over another grows or slides out of what you clicked (a file page from its row, a file beside the talk
+  from the talk's edge), and starts only once what's in it has been drawn, so a heavy file never lands all at once.
+- A file beside the talk takes its room from the right, and the talk's column stays centred in what's left on the same frame.
+  Where there isn't room for both (a pane under 740px: a small laptop), the file takes the whole pane. A file that fills the
+  pane covers the talk and never squeezes it into a sliver. Opened full, Esc closes it.
+- Heavy work that can wait (a new chat's texture) waits until the turn is done.
+- Checked by `tools/review/north-turns.js`: a region that pops, stalls while it fades (the page's own scripts filling a slow
+  frame), snaps, or moves again after coming to rest is a finding.
 
 ## Buttons
 - A move is navy (filled) or outlined (navy text, a thin navy edge). No tan or grey filled buttons: Not now is outlined.

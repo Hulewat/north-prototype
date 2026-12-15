@@ -7,6 +7,7 @@ import { CoverArt, hasCoverArt } from "./covers.jsx";
 import { GaugeGrid, gaugesIn, gaugeOf } from "./gauge.jsx";
 import { PlayPage, ViewPage } from "./teams.jsx";
 import { motion, AnimatePresence, useIsPresent } from "motion/react";
+import { turn, whenCalm } from "./turn.js";
 import { createPortal } from "react-dom";
 import { DEALS, OCT, sumK, GOAL, THREATS, STAGES } from "./deals.js";
 import { ROOMS, AccountView, DealStrip, Face } from "./account.jsx";
@@ -590,7 +591,7 @@ onIntent((n, raw) => {
 const DOC_MIN = 360, TALK_MIN = 380;
 const readFrac = () => { try { const v = parseFloat(localStorage.getItem("north:doc-frac")); return v > 0.2 && v < 0.85 ? v : 0.58; } catch { return 0.58; } };
 function SideDoc({ f, from, host, by, onClose, full0, back, onBack, min }) {
-  const [at, setAt] = useState(0), [full, setFull] = useState(!!full0), [cm, setCm] = useState(null), present = useIsPresent();
+  const [at, setAt] = useState(0), [fullS, setFull] = useState(!!full0), [cm, setCm] = useState(null), present = useIsPresent();
   useEffect(() => { setAt(0); setCm(null); }, [f.k]); // another file in the same panel starts at its top
   const [frac, setFrac] = useState(readFrac), [drag, setDrag] = useState(false);
   const [, setV] = useState(0); useDocCtl(f, { host, at, setAt, setFull, setCm, close: onClose, bump: () => setV((v) => v + 1) });
@@ -604,6 +605,8 @@ function SideDoc({ f, from, host, by, onClose, full0, back, onBack, min }) {
     const pl = lr ? Math.max(0, Math.round(lr.left - hr.left - bx)) : 0, pt = lr ? Math.max(0, Math.round(lr.top - hr.top - by)) : 0, paneW = Math.round(Math.max(host.clientWidth, goal) - pl);
     return { hr: { left: hr.left + bx, top: hr.top + by }, pl, pt, paneW, h: Math.round(host.clientHeight - pt) }; };
   const [b0, setB] = useState(measure);
+  // too narrow for the file and the talk side by side (a small laptop: the talk would be a sliver), the file takes the whole pane
+  const tight = b0.paneW < DOC_MIN + TALK_MIN, full = fullS || tight;
   const b = { ...b0, w: Math.round(Math.min(Math.max(DOC_MIN, b0.paneW * frac), Math.max(DOC_MIN, b0.paneW - TALK_MIN))) };
   useEffect(() => { const ro = new ResizeObserver(() => setB(measure())); ro.observe(host); return () => ro.disconnect(); }, [host]); // eslint-disable-line react-hooks/exhaustive-deps
   // the conversation makes room as the file arrives, and takes it back the moment you close it
@@ -616,15 +619,20 @@ function SideDoc({ f, from, host, by, onClose, full0, back, onBack, min }) {
   useEffect(() => { if (!present) return; if (!mine()) { host.dataset.docOwner = me; dispatchEvent(new CustomEvent("north:doc", { detail: { open: true, host } })); }
     host.classList.add("has-doc"); host.classList.toggle("has-doc-full", full); host.classList.toggle("is-doc-drag", drag); }, [present, full, drag]); // eslint-disable-line react-hooks/exhaustive-deps
   // the talk's own right padding when no file is open, so the last frame of a close lands exactly where it rests (no settle)
-  const rest = useRef(null); if (rest.current == null) { const g = host.querySelector(".gw-item .fx-msgs"), c = host.querySelector(".chat-list");
-    rest.current = host.classList.contains("has-doc") ? 0 : g ? Math.max(0, parseFloat(getComputedStyle(g).paddingRight) - 24) : c ? Math.max(0, parseFloat(getComputedStyle(c).paddingRight) - 28) : 0; }
+  const rest = useRef(null); if (rest.current == null) { const g = host.querySelector(".gw-item .fx-msgs");
+    // (the chat's talk keeps its column centred in what's left, so at no room it rests: its rest is no room at all)
+    rest.current = host.classList.contains("has-doc") ? 0 : g ? Math.max(0, parseFloat(getComputedStyle(g).paddingRight) - 24) : 0; }
   // closing: the conversation goes straight to its own width (one move, its CSS curve) and the file slides away under its
   // edge on the same curve. Nothing waits on the file's edge, so the talk never holds and then jumps, or re-wraps twice
   useEffect(() => { if (present) return; const r = requestAnimationFrame(() => { if (!mine()) return; host.classList.add("doc-out"); host.classList.remove("has-doc", "has-doc-full", "is-doc-drag");
       dispatchEvent(new CustomEvent("north:doc", { detail: { open: false, host } })); }); return () => cancelAnimationFrame(r); }, [present]); // eslint-disable-line react-hooks/exhaustive-deps
-  const edge = (l) => { if (!mine() || !present) return; const x = typeof l.left === "number" ? l.left : parseFloat(l.left); if (isNaN(x)) return; host.style.setProperty("--doc-w", `${Math.max(rest.current, Math.round(b.pl + b.paneW - x))}px`); };
+  // a file that fills the pane covers the talk: the talk keeps the room it had (its own width, opened full) and is never squeezed
+  // into a sliver under the file's moving edge. Coming back from full to the side, the talk takes its side width at once, under
+  // the file, which uncovers it already laid out (no re-wrapping as the edge travels)
+  const edge = (l) => { if (!mine() || !present || full) return; const x = typeof l.left === "number" ? l.left : parseFloat(l.left); if (isNaN(x)) return; host.style.setProperty("--doc-w", `${Math.max(rest.current, Math.round(Math.min(b.pl + b.paneW - x, b.w)))}px`); };
+  useLayoutEffect(() => { if (full && present && !host.style.getPropertyValue("--doc-w")) host.style.setProperty("--doc-w", `${rest.current}px`); }, [full, present]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => giveBack, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useDocKeys(full, setFull, onClose, cm, setCm);
+  useDocKeys(full, setFull, onClose, cm, setCm, !!full0 || tight); // opened full (a file from the chat's Files), or full for want of room: Esc closes it
   // drag the divider: the file's right edge stays put, its left edge follows the pointer
   const grab = (e) => { if (full) return; e.preventDefault(); const right = b.hr.left + b.pl + b.paneW, el = e.currentTarget; el.setPointerCapture(e.pointerId); setDrag(true);
     let last = frac; const mv = (ev) => { last = Math.min(Math.max(DOC_MIN, right - ev.clientX), Math.max(DOC_MIN, b.paneW - TALK_MIN)) / b.paneW; setFrac(last); };
@@ -636,6 +644,8 @@ function SideDoc({ f, from, host, by, onClose, full0, back, onBack, min }) {
   // edge (same 500ms curve as the talk's padding), uncovering the file, which stays put under it: the talk is on top, so it
   // slides off the file and back over it, with no gap between them at any moment
   const shut = { left: to.left + to.width, top: to.top, width: 0, height: to.height };
+  // it slides out once what's in it has been drawn (the page is calm again), so a heavy file never stalls the slide
+  const [go, setGo] = useState(false); useEffect(() => whenCalm(() => setGo(true)), []);
   const doc = FILE_OF(f.k), T = drag ? { duration: 0 } : { duration: 0.5, ease: SX };
   // on Home the conversation's own controls (previous, next, close) join the file's, so the top right is one set
   const tb = host.classList.contains("gw-in") ? (l) => host.querySelector(`.fx-h-r button[aria-label="${l}"]`) : null;
@@ -645,10 +655,10 @@ function SideDoc({ f, from, host, by, onClose, full0, back, onBack, min }) {
     <button type="button" className="ibtn fx-i" aria-label="Next conversation" title="Next (↓)" disabled={!!tb("Next")?.disabled} onClick={() => tb("Next")?.click()}>{I2("M3.5 5.5 7 9l3.5-3.5")}</button>
     <button type="button" className="ibtn fx-i" aria-label="Close conversation" title="Close the conversation" onClick={() => tb("Close")?.click()}>{I2("M3 3l8 8M11 3 3 11")}</button></> : null;
   return createPortal(
-    <motion.div className={`sdoc${full ? " is-full" : ""}${drag ? " is-drag" : ""}`} role="dialog" aria-label={f.t} initial={shut} animate={to} exit={{ ...shut, transition: { duration: 0.5, ease: SX } }} transition={T} onUpdate={edge}>
+    <motion.div className={`sdoc${full ? " is-full" : ""}${drag ? " is-drag" : ""}`} role="dialog" aria-label={f.t} initial={shut} animate={go ? to : shut} exit={{ ...shut, transition: { duration: 0.5, ease: SX } }} transition={T} onUpdate={edge}>
       <div className="sdoc-p" style={{ width: to.width }}>
         <motion.div key={f.k} className="fm-in" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.12, duration: 0.25 } }} exit={{ opacity: 1 }}>
-          <DocHead side f={f} by={by} full={full} setFull={setFull} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} extra={join} back={back} onBack={onBack} />
+          <DocHead side f={f} by={by} full={full} setFull={setFull} noFull={tight} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} extra={join} back={back} onBack={onBack} />
           <div className={`fm-b${doc && doc.slides ? " is-deck" : ""}`}><Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? <DeckView deck={doc} at={at} setAt={setAt} /> : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>
         </motion.div>
       </div>
@@ -779,7 +789,9 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
   // closing a page that took over: the sidebar unfolds at the very moment the page folds back into its row (one move, not a
   // close, then a slide, then the sidebar)
   const railed = useRef(false), unrail = () => { if (!railed.current) return; railed.current = false; const r = document.documentElement.classList; r.add("side-anim"); r.remove("is-rail"); setTimeout(() => r.remove("side-anim"), 640); };
-  const onClose = () => { document.documentElement.classList.remove("fm-paged"); unrail(); onClose0(); };
+  // a page hands the page under it back inside its host's turn, unseen (handing it back first re-laid out the whole page under it
+  // before the close could even start fading)
+  const onClose = () => { if (!page) document.documentElement.classList.remove("fm-paged"); unrail(); onClose0(); };
   const [at, setAt] = useState(at0), [full, setFull] = useState(!!startFull), // the expand button opens it full screen straight away
     [cm, setCm] = useState(null);
   const [, setV] = useState(0); useDocCtl(f, { at, setAt, setFull, setCm, close: onClose, bump: () => setV((v) => v + 1) });
@@ -800,7 +812,10 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
   // whole panel (and closes back to it). Nothing is laid out again on any frame, so it doesn't stutter. While it's open, the page
   // under it stops painting
   const ins = (r) => `inset(${Math.max(0, r.top - to.top)}px ${Math.max(0, to.left + to.width - r.left - r.width)}px ${Math.max(0, to.top + to.height - r.top - r.height)}px ${Math.max(0, r.left - to.left)}px round ${r === to ? 16 : 10}px)`;
-  const pageMotion = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16, "--fm-rgap": `${Math.max(0, W - (to.left + to.width))}px` }, initial: { clipPath: ins(start) }, animate: { clipPath: ins(to) },
+  // it grows once what's in it has been laid out and drawn (the page is calm again): a heavy page mounting as it grew stalled the
+  // grow, and it landed all at once
+  const [go, setGo] = useState(false); useEffect(() => whenCalm(() => setGo(true)), []);
+  const pageMotion = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16, "--fm-rgap": `${Math.max(0, W - (to.left + to.width))}px` }, initial: { clipPath: ins(start) }, animate: { clipPath: go ? ins(to) : ins(start) },
     exit: { clipPath: ins(start), opacity: 0, transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.34, duration: 0.06 } } }, transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1] },
     // only once it has finished opening: the close animation completes too, and hiding the page under it then flashed it out for a frame
     onAnimationComplete: (d) => { if (d && d.clipPath === ins(to)) document.documentElement.classList.add("fm-paged"); } };
@@ -824,6 +839,10 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
 // one place every file opens from, over whatever page you're on (the chat included), growing out of what you clicked
 export function FileHost({ names }) {
   const [o, setO] = useState(null);
+  // a file opened as a page is a page in the panel: closing it, or another page taking its place, is the panel's one transition
+  // (turn.js): it fades off and what's next fades in (it used to fold back into its row, its words squeezed over the row's)
+  const turnPage = (change, to) => turn("panel", { to, change });
+  const oRef = useRef(null); oRef.current = o;
   // closing closes: nothing reopens on its own. A file opened from inside another (the packet from the account's Files)
   // swaps in place in the same panel (no shut and reopen) and keeps a way back, the "← Coastline Brokers" in its header
   const close = () => setO(null);
@@ -831,7 +850,8 @@ export function FileHost({ names }) {
   useEffect(() => { const h = (e) => { const c = e.detail.job;
       if (c) { setO({ f: { k: c.k, t: c.t, by: c.face, kind: "Task" }, job: c, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
       // a page opened from inside a page (a deal from its stage's list) swaps in place and keeps the way back to it
-      const vw = e.detail.view; if (vw) { setO((c) => { const inV = c && c.view && !c.host; return { f: { k: `view-${vw.id}`, t: vw.t, by: "north", kind: vw.kind || "Breakdown", eye: vw.eye || null }, view: vw, page: true, from: inV ? c.from : e.detail.from, host: null, full: false, t: inV ? c.t : Date.now(), back: null, prev: inV ? c : null }; }); return; }
+      const vw = e.detail.view; if (vw) { const put = () => setO((c) => { const inV = c && c.view && !c.host; return { f: { k: `view-${vw.id}`, t: vw.t, by: "north", kind: vw.kind || "Breakdown", eye: vw.eye || null }, view: vw, page: true, from: inV ? c.from : e.detail.from, host: null, full: false, t: inV ? c.t : Date.now(), back: null, prev: inV ? c : null }; });
+        if (oRef.current && oRef.current.view && !oRef.current.host) turnPage(put, "file"); else put(); return; }
       const pl = e.detail.play; if (pl) { setO({ f: { k: `play-${pl.id}`, t: `Practice with ${pl.champ[0]}`, by: "north", kind: "Role-play" }, play: pl, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
       const f = FILE_OF(e.detail.k); if (!f) return; const host = e.detail.host || null;
       setO((c) => { const same = c && host && c.host === host;
@@ -842,10 +862,10 @@ export function FileHost({ names }) {
   // a conversation moving on (another thread, no account) folds its account away; a file someone opened stays
   useEffect(() => { const h = (e) => setO((c) => (c && c.host === e.detail.host && (!e.detail.onlyRoom || c.f.room) ? null : c)); addEventListener("north:file-close", h); return () => removeEventListener("north:file-close", h); }, []);
   // the conversation it was opened from may close under it (Esc on Home, the chat shutting): then the file goes too
-  useEffect(() => { if (!o || !o.host) return; const id = setInterval(() => { if (!o.host.isConnected) { base.current = null; setO(null); } }, 300); return () => clearInterval(id); }, [o]);
+  useEffect(() => { if (!o || !o.host) return; const id = setInterval(() => { if (!o.host.isConnected) setO(null); }, 300); return () => clearInterval(id); }, [o]);
   if (typeof document === "undefined") return null;
   return <>
     <AnimatePresence>{o && o.host && <SideDoc key={o.t} f={o.f} from={o.from} host={o.host} full0={o.full} min={o.min} by={names(o.f.by)} onClose={close} back={o.back} onBack={back} />}</AnimatePresence>
-    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} job={o.job} play={o.play} view={o.view} onPrev={o.prev ? () => setO(o.prev) : null} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => setO(null)} />}</AnimatePresence>, document.body)}
+    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} job={o.job} play={o.play} view={o.view} onPrev={o.prev ? () => turnPage(() => setO(o.prev), "file") : null} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => (o.page ? turnPage(() => { document.documentElement.classList.remove("fm-paged"); setO(null); }, "page") : setO(null))} />}</AnimatePresence>, document.body)}
   </>;
 }

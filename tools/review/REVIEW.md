@@ -372,6 +372,13 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   all of it; a part opening or closing takes its Back and side panel with it. A region that appears, disappears or changes on
   its own is a finding, and so is one that moves once it's seen: more than 1.5px once it's in, or a jump of more than 6px as
   it fades in (a section under an open part dropped 32px as Back left). `tools/review/case-turns.js`.
+- One transition in North itself (Seth, Dec 15: "bring the one transition and the jump check into the North prototype,
+  starting with how chats and files open on desktop"). Every page, Ask North, ⌘K, conversation and file page comes and goes
+  through `turn()` (source/src/turn.js): out, the change unseen, in. Findings it fixed: the chat vanished and the page popped on
+  (Ask North to a page); the page vanished under a chat still fading in (⌘K); a conversation switched in place with its composer
+  snapping 400px; a full file squeezed the talk into a one-word column as it slid in, and Esc stepped it down instead of closing
+  it; a file beside the talk jumped the talk 57px left; an empty composer grew 22px when its hint wrapped; a file page folded
+  back over its row's words; a heavy file landed all at once. `tools/review/north-turns.js`.
 - Responsive, never one window size (Seth, Dec 15: "it needs to be responsive"). Every page works from a small laptop (1024) to a
   big monitor (2560): the page stops growing at 1440 with its side panel beside it, and the rest of a big screen is paper, never
   a part sitting small in a box a screen wide or notes at the far edge; under about 1180 an open part's notes go under it, never

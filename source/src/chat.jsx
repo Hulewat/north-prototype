@@ -20,6 +20,7 @@ import { getWho, useWho, seatOf } from "./seat.js";
 import { PEOPLE, peopleIn, titleOf, talk } from "./team-talk.js";
 import { PHOTOS } from "./photos.js";
 import { FileCard, openFile, showFile } from "./files.jsx";
+import { turn, turnBusy, turning } from "./turn.js";
 import { TEAM_CUT } from "./team-art.js";
 import { Face } from "./agents-team.jsx";
 import { ROOM_OF_THREAD, ROOMS, dealIn, liveTake, takeOf, nextOf, jobFor } from "./account.jsx";
@@ -2272,7 +2273,9 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   useEffect(() => { if (!toastMsg) return; const k = (e) => { if (e.key === "Escape" && !document.querySelector(".wk-need, .mtc")) toastOff(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [toastMsg]);
   useEffect(() => { const f = (e) => e.detail && toast(e.detail); addEventListener("north:toast", f); return () => removeEventListener("north:toast", f); }, []); // any page can say what just happened
   // the field grows to fit what's written, like Claude's
-  const fitInput = () => { const el = inputRef.current; if (!el || el.tagName !== "TEXTAREA") return; el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, 196)}px`; el.style.overflowY = el.scrollHeight > 196 ? "auto" : "hidden"; };
+  // an empty field is one line: its hint never makes it taller (a file opening beside the talk narrowed the field, the hint wrapped
+  // and the composer jumped 22px); the hint ends in … instead
+  const fitInput = () => { const el = inputRef.current; if (!el || el.tagName !== "TEXTAREA") return; const ph = el.placeholder; if (!el.value) el.placeholder = ""; el.style.height = "auto"; el.style.height = `${Math.min(el.scrollHeight, 196)}px`; if (!el.value) el.placeholder = ph; el.style.overflowY = el.scrollHeight > 196 ? "auto" : "hidden"; };
   useLayoutEffect(fitInput, [val, state, voice]);
   // and again whenever its width changes: measured mid-morph (the bubble opening into full screen) it was a few pixels wide, the
   // placeholder wrapped letter by letter, and the field stayed at its tallest
@@ -2285,6 +2288,8 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     // full screen arrives as a sheet over the page: its surface is solid almost at once (90ms), so the page behind never shows
     // through it or seems to sit on top while it fades, and what's in it lifts in a beat after, the way every view arrives
     const sheet = stRef.current === "full", sh = shellRef.current;
+    // opened as a page (the panel turns, turn.js): the turn is its arrival, so it's simply there, in place, when the turn fades it in
+    if (sheet && turning()) { op.set(1); sc.set(1); return; }
     if (sheet && sh) { sh.classList.remove("is-forming"); void sh.offsetWidth; sh.classList.add("is-forming"); clearTimeout(formIn.t); formIn.t = setTimeout(() => sh.classList.remove("is-forming"), 700); }
     animate(op, 1, { duration: sheet ? 0.09 : 0.18, ease: [0.22, 1, 0.36, 1] }); animate(sc, 1, t); };
   const morphT = useRef(null);
@@ -3321,7 +3326,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         if (s) { learn("text"); openCtx({ quote: { k: "text", t: s.slice(0, 220) } }); setSel(null); return; } // highlighted words → docked, so the page stays in view
         // open somewhere but you're not in it: ⌘K takes you to its field. Already in it: ⌘K puts it away
         // closed: a fresh chat, full screen, history beside it. Already talking: the same chat, bigger. Full: put it away
-        if (st === "full") { if (!document.documentElement.classList.contains("ask-page")) close(); } else if (isOpen(st)) shift("full"); else { document.documentElement.classList.add("ask-page"); setChat("__new"); setCont(null); setHeld(null); setVal(""); open({ mode: "full", quote: null }); } // a fresh chat starts empty, and it is the Ask North page (the sidebar's ⌘K), sidebar and all
+        if (st === "full") { if (!document.documentElement.classList.contains("ask-page")) close(); } else if (isOpen(st)) shift("full"); else turn("panel", { to: "chat", change: () => { document.documentElement.classList.add("ask-page"); setChat("__new"); setCont(null); setHeld(null); setVal(""); open({ mode: "full", quote: null }); } }); // a fresh chat starts empty, and it is the Ask North page (the sidebar's ⌘K), sidebar and all; it comes in the way a page does (turn.js)
         return;
       }
       if (e.key === "Escape") {
@@ -3684,14 +3689,21 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   };
   const topicKey = topics.map((x) => x.title).join("|");
   useEffect(() => { const t = setTimeout(trackTopic, 80); return () => clearTimeout(t); }, [msgs.length, state, topicKey]); // a live answer can rename its topic after you ask
-  const pickChat = (id) => { stick.current = true; setChat(id); setCont(null); requestAnimationFrame(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }); focusInput(); };
-  const newChat = () => { setChat("__new"); setCont(null); setQuote(null); setHeld(null); focusInput(); };
+  // another conversation, or a new one, in the full chat: the talk side turns (turn.js). The list keeps what you picked lit at once
+  const talkTurn = (to, fn, after) => { if (stRef.current === "full" && to !== shown) return turn("talk", { change: fn, after }); fn(); if (after) setTimeout(after, 60); };
+  const pickChat0 = (id) => { stick.current = true; setChat(id); setCont(null); requestAnimationFrame(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }); focusInput(); };
+  const pickChat = (id) => talkTurn(id, () => pickChat0(id));
+  const newChat = () => talkTurn("__new", () => { setChat("__new"); setCont(null); setQuote(null); setHeld(null); focusInput(); });
   const pickTopic = (title) => {
     const tm = [...msgsRef.current].reverse().find((m) => m.topic === title && m.chat);
-    if (tm && tm.chat !== shown) { setChat(tm.chat); setTimeout(() => pickTopic(title), 60); return; }
+    // a topic in another conversation: that conversation turns in already at the topic (no scroll once it's seen)
+    if (tm && tm.chat !== shown) { talkTurn(tm.chat, () => { setChat(tm.chat); setCont(null); }, () => toTopic(title, true)); return; }
+    toTopic(title, false);
+  };
+  const toTopic = (title, now) => {
     const el = listRef.current; if (!el) return;
     const hs = [...el.querySelectorAll(".ch-topic")].filter((h) => h.dataset.topic === title), h = hs[hs.length - 1];
-    if (h) { stick.current = false; el.scrollTo({ top: el.scrollTop + h.getBoundingClientRect().top - el.getBoundingClientRect().top - 12, behavior: "smooth" }); h.classList.remove("is-flash"); void h.offsetWidth; h.classList.add("is-flash"); }
+    if (h) { stick.current = false; el.scrollTo({ top: el.scrollTop + h.getBoundingClientRect().top - el.getBoundingClientRect().top - 12, behavior: now ? "auto" : "smooth" }); h.classList.remove("is-flash"); void h.offsetWidth; h.classList.add("is-flash"); }
     setUnread((u) => { if (!u.has(title)) return u; const n = new Set(u); n.delete(title); return n; });
     const latest = [...msgs].reverse().find((m) => m.role === "user" && vis(m));
     setCont(latest && latest.topic === title ? null : title);
@@ -3740,7 +3752,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   const isNew = shown === "__none__" && !isBar;
   newRef.current = isNew;
   const [texOn, setTexOn] = useState(false); // the new-chat texture starts only once the window has landed (it's heavy to build)
-  useEffect(() => { if (!(isNew && state === "full")) { setTexOn(false); return; } const t = setTimeout(() => setTexOn(true), 260); return () => clearTimeout(t); }, [isNew, state]);
+  // …and once any turn that brought it in has finished (turn.js): building it mid-fade stalled the fade
+  useEffect(() => { if (!(isNew && state === "full")) { setTexOn(false); return; } let t = 0; const go = () => (turnBusy() ? (t = setTimeout(go, 60)) : setTexOn(true)); t = setTimeout(go, 260); return () => clearTimeout(t); }, [isNew, state]);
   const [phI, setPhI] = useState(0);
   useEffect(() => { if (!isNew && !isBar) return; setPhI(0); const t = setInterval(() => setPhI((i) => i + 1), 3200); return () => clearInterval(t); }, [isNew, isBar]);
   const newRows = (() => { if (!isNew) return []; const A = window.__northAgents, js0 = A?.jobs ? A.jobs() : [], js = seatOf(who) ? js0.filter((j) => j.mine) : js0, need = js.filter((j) => j.st === "need");

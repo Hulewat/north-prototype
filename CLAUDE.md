@@ -52,7 +52,13 @@ A change is not done until every place that draws the same thing matches. Before
    The design system's public address, for designers, engineers and AI agents alike, is
    https://hulewat.github.io/north-prototype/design-system/ (Seth, Dec 15: "it needs to be used by everyone"). refresh.sh writes it
    (tools/ds/pages-build.py: index.html, AGENTS.md, llms.txt, SPEC.md, the zip) from the system's own files; never edit those by hand.
-4. Before publishing "North, taken apart", run `node tools/review/case-align.js` (about 3 minutes; `--all` opens every part). It opens
+4. Before publishing the prototype, run `node tools/review/north-turns.js` (about 4 minutes at 1024 and 2560; `--all`: every width
+   and every conversation and file): every open and close on desktop (a page from the sidebar, Ask North and back, ⌘K, a
+   conversation, New, a file from the chat's Files, a file in a conversation, a file or task page from Work) fails if a region
+   pops, stalls while it fades, snaps or moves again after it came to rest. Every one of them goes through `turn()` in
+   `source/src/turn.js` (Seth, Dec 15: "bring the one transition and the jump check into the North prototype"); never animate a
+   page, the chat or a file page coming or going anywhere else.
+   Before publishing "North, taken apart", run `node tools/review/case-align.js` (about 3 minutes; `--all` opens every part). It opens
    every kind of page (section, move, foundation, a part opened from its section, a page opened from an Overview card) at 1024 and
    2560 and fails any page whose Back, name or description stands off the edge the rest share. Fix every finding; never publish
    on a failure (Seth, Dec 14: the Ask page's name sat on the gutter and the Field part's 264px right of it).

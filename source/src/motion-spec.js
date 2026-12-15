@@ -47,6 +47,11 @@ const SPEC = {
     stiffness: ["Key snap (stiffness)", [450, 50, 1200, 10]],
     damping: ["Key settle (damping, low = bouncy)", [22, 4, 60, 1]],
   }, ".viz svg"],
+  // one transition (turn.js): every open and close of a page, the chat and a conversation; the system page's page swap
+  turn: ["One transition: what changes fades out, then in", {
+    leave: ["What's on screen fades out", { type: "easing", duration: 0.18, ease: [0.4, 0, 1, 1] }],
+    arrive: ["What's next fades in", { type: "easing", duration: 0.24, ease: [0.22, 1, 0.36, 1] }],
+  }, ".main, .chat-shell"],
   tip: ["Tooltip pop-in", { type: "spring", visualDuration: 0.35, bounce: 0.1 }, ".arr-plot, .viz"],
   tipFollow: ["Tooltip follows cursor", { type: "spring", visualDuration: 0.22, bounce: 0 }, ".arr-plot, .viz"],
   menu: ["Menus & dropdowns", {
