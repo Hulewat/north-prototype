@@ -312,6 +312,12 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   ground. Never a band of another colour behind it (Seth, Dec 14: a cream band on Foundations' blue was "a hiccup").
 - Every box opens from anywhere you can click on it, the live part inside it too (the Overview's Ring).
 - An open box stays where it opened: a part that focuses a field near its foot must not pull the section up under the box.
+- A box opens and closes as one motion: the box changes size while what's inside fades through, laid out for where it's going
+  while it can't be seen. Never a part that shrinks first, or lands and then moves again (Seth, Dec 14: "closing to something and
+  then opening to something else").
+- Every open part has Reset, on the right of its header: the part fades out, starts over, and fades back in.
+- A chat part is the conversation and its chat bar alone, at the page's own width and real size: no conversations beside it, no
+  header, no frame, and it never scrolls itself as it opens (Seth, Dec 14: "just a chat bar and the conversation").
 - Esc works wherever your cursor is: inside an open part it first closes what the part has open (a sheet, a menu) or lets go of
   the field, and the next Esc goes back.
 - A part's script finishes what it starts: a press that opens a menu goes on to pick from it, so the part never rests on a menu
