@@ -3,7 +3,7 @@
 // screenshots). For each desktop page: every visible text's size, weight and colour, and every box's corner radius, counted
 // against DESIGN-RULES.md (inside a block 14 and 13px at 400 and 500; one larger page title set medium) and the colour tokens
 // (lib.js C + SERIES, shell.html :root). Charts' own type (svg text) is left out: their axis sizes are the chart system's.
-// It never changes anything. It prints, per page, the sizes, weights, colours and radii in use (a component with more than its
+// At 1024 and 2560 (responsive: a small laptop and a big monitor, Seth Dec 15). It never changes anything. It prints, per page, the sizes, weights, colours and radii in use (a component with more than its
 // job needs shows as a long list), and fails only when a page's count of off-foundation values goes UP from the baseline it
 // keeps in foundation-baseline.json (like tokens.js: the count must not rise; bringing it down is a design call, made in the day).
 //   node tools/review/foundation.js            check against the baseline
@@ -24,7 +24,7 @@ const SIZES = [13, 14, 15], WEIGHTS = [400, 500, 600]; // 15 for a section's hea
 
 (async () => {
   const b = await chromium.launch(), base = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : {}, now = {}; let worse = 0;
-  for (const vp of [1288]) for (const pg of PAGES) {
+  for (const vp of [1024, 2560]) for (const pg of PAGES) {
     const p = await b.newPage({ viewport: { width: vp, height: 900 } }); await p.goto(`${URL}#${pg}`); await p.waitForTimeout(3200);
     const r = await p.evaluate(({ TOKENS, SIZES, WEIGHTS }) => {
       const hex = (s) => { const m = (s.match(/[\d.]+/g) || []).map(Number); if (m.length < 3 || (m[3] ?? 1) < 0.99) return null; return '#' + m.slice(0, 3).map((x) => Math.round(x).toString(16).padStart(2, '0')).join(''); };
