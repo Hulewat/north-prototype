@@ -158,6 +158,11 @@ const watch = ({ act, ms }) => new Promise((res) => {
     await q.evaluate(new Function(nav("Dashboard"))); await q.waitForTimeout(1500);
     await run("Dashboard › ⌘K", `dispatchEvent(new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }))`);
     await run("⌘K › Esc", `document.activeElement && document.activeElement.blur(); dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+    // a question asked from a page (an account's "Ask Riley", a suggestion): the chat fills the panel the way Ask North does
+    await q.evaluate(new Function(nav("Dashboard"))); await q.waitForTimeout(1500);
+    await run("Dashboard › a question", `dispatchEvent(new CustomEvent("north:talk", { detail: { text: "Why is Outbound behind?" } }))`, 2000);
+    // the sidebar's Ask North while you're in a conversation on it: back to a new chat
+    await run("a conversation › Ask North", nav("Ask North"));
     // a file opened as a page from Work, and Back
     await q.evaluate(new Function(nav("Work"))); await q.waitForTimeout(1800);
     const esc = `document.activeElement && document.activeElement.blur(); dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`;

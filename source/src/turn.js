@@ -71,6 +71,8 @@ export function turn(how, { change, to, ready, after }) {
   const R = REGIONS[how], de = document.documentElement;
   // the phone (and North Mobile in its frame) has its own moves; reduced motion just changes
   if (!R || matchMedia("(max-width: 960px)").matches || de.classList.contains("is-mobile") || matchMedia("(prefers-reduced-motion: reduce)").matches) { change(); if (after) setTimeout(after, 60); return Promise.resolve(); }
+  // asked from inside a turn's own change (a change that calls something that would turn): it's already unseen, so just change
+  if (run && run.changing) { change(); if (after) after(); return run.done; }
   if (run && run.how === how && !run.changed) { Object.assign(run, { change, to, ready, after }); return run.done; }
   // another kind of turn cuts in: the old one's change is dropped (you've moved on), and what it hid comes back unless the new
   // one hides it too
@@ -86,7 +88,7 @@ export function turn(how, { change, to, ready, after }) {
     // the change waits until the region is fully out (and a frame more, so the last frame of the fade is painted)
     await frame(); { const left = leave - (performance.now() - t0); if (left > 0) await wait(left); } await frame(); if (me.dead) return;
     me.changed = true; mark("change");
-    try { flushSync(() => me.change()); if (me.after) flushSync(() => me.after()); } catch (err) { console.error(err); }
+    me.changing = true; try { flushSync(() => me.change()); if (me.after) flushSync(() => me.after()); } catch (err) { console.error(err); } me.changing = false;
     // what the change put in the region starts hidden too (no fade: it was never seen)
     R.els().forEach((e) => { if (!me.held.has(e)) { gone(e); me.held.add(e); } });
     // the new thing laid out (two frames), and in place if it comes a beat after the change

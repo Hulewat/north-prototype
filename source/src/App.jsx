@@ -1850,11 +1850,14 @@ function App() {
   useEffect(() => { const f = (e) => { const d = e.detail || {}; setWatchN(d.n || 0); setMoved({ items: d.items || [], quiet: d.quiet || 0 }); }; addEventListener("north:watching", f); return () => removeEventListener("north:watching", f); }, []);
   useEffect(() => pointLight(), []);
   const askNorth = (q) => { const c = chatApi.current; if (!c) return; q ? c.ask(q) : c.open(); }; // an Ask North button: about this → docked
-  const talkNorth = (q) => { const c = chatApi.current; if (!c) return; c.talk(q); };
+  // just talking (Home's field, a suggestion, an account's "Ask Riley"): the chat fills the panel, so it comes in the way a page does
+  const talkNorth = (q) => { const c = chatApi.current; if (!c) return; if (document.documentElement.classList.contains("chat-full")) return c.talk(q); turn("panel", { to: "chat", change: () => c.talk(q) }); };
   // the Ask North tab: North's start screen as a page (beside the sidebar, which stays open; no close or dock: you leave it by
   // picking another tab). Opened from inside a page, the chat is a window over your work again, with both
-  const openAskPage = () => { const de = document.documentElement; if (de.classList.contains("chat-full") && de.classList.contains("ask-page")) return;
-    turn("panel", { to: "chat", change: () => { de.classList.add("ask-page"); talkNorth(""); } }); };
+  // already on Ask North: back to its start (a new chat), the talk turning in place; already there, nothing moves
+  const openAskPage = () => { const de = document.documentElement;
+    if (de.classList.contains("chat-full") && de.classList.contains("ask-page")) { if (!document.querySelector(".chat-shell.is-newchat")) turn("talk", { change: () => chatApi.current?.talk("") }); return; }
+    turn("panel", { to: "chat", change: () => { de.classList.add("ask-page"); chatApi.current?.talk(""); } }); };
   const [askOn, setAskOn] = useState(false);
   useEffect(() => { const de = document.documentElement, f = () => setAskOn(de.classList.contains("ask-page")); const mo = new MutationObserver(f); mo.observe(de, { attributes: true, attributeFilter: ["class"] }); return () => mo.disconnect(); }, []);
   // nothing in the address: you land on Ask North (its own start screen, opened full over Dashboard)
