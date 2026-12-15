@@ -376,3 +376,7 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   big monitor (2560): the page stops growing at 1440 with its side panel beside it, and the rest of a big screen is paper, never
   a part sitting small in a box a screen wide or notes at the far edge; under about 1180 an open part's notes go under it, never
   squeezing it to half size beside them. The checks run 1024 and 2560 by day, every width overnight.
+- The system page's chat has no subject (Seth, Dec 15: "i think we remove the subject for this. and just have them type ...
+  they will have that feature in north"). K opens the chat and you type; nothing is taken from under the pointer (every pixel
+  on these pages is some box, so a plain question was always answered about one). A question that names a part is answered from
+  that part's code, and "it" keeps to the last part named. Asking about the thing you point at is North's own move, in the product.

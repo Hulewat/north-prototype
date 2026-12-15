@@ -19,6 +19,12 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   "Only" choice, not when it starts.
 - The channel "See all" view says "By channel" twice: its title and its chart's title. teams.jsx channelView.
 
+- Leftovers (Dec 15): on the system page, the K bubble (KASK's open, follow and send, the .kq bubble and its CSS, the .kc-t
+  topic line) is unused now that K opens the chat with no subject; only KASK.find and KASK.named are used. Remove it.
+- The product's own bubble (chat.jsx) has the same pull: pointing at a chart while asking anything gets that chart's explanation
+  first (the onChart line). Seth kept the point-and-ask move for North; whether a general question asked over a chart should
+  still be answered about the chart is his call. Needs Seth.
+
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
 - Colours: one left typed on purpose, ink #545454 in the CSS, because the phone redefines --ink as #292929 (.nmc, .mx, .mwk).
   Point the phone's rules at --black (#292929, now a token) instead of redefining --ink, then point #545454 at --ink.
