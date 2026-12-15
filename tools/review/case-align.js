@@ -2,7 +2,7 @@
 // Seth, Dec 14: "a simple placement of titles and description text can't match up" — an open part's name sat 264px right of
 // the Back above it on a wide window, while a move's sat on the gutter. Nothing compared one kind of page with another; this does.
 //
-//   node tools/review/case-align.js [url] [--w 1288,1680] [--all]     (about 3 minutes; --all opens every part, about 10)
+//   node tools/review/case-align.js [url] [--w 1024,2560] [--all]     (about 3 minutes; --all opens every part, about 10)
 //
 // It opens every section, move and foundation, every card on the Overview, and the first part of each section (--all: every
 // part; they share one header), from its section and by its own address, and measures the Back's chevron, the page's name (the
@@ -12,7 +12,7 @@
 const { chromium } = require("playwright");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const URL = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "http://127.0.0.1:8792/";
-const WIDTHS = arg("--w", "1288,1680").split(",").map(Number), QUICK = !process.argv.includes("--all");
+const ALLW = "1024,1280,1440,1680,1920,2560", WIDTHS = arg("--w", process.argv.includes("--all") ? ALLW : "1024,2560").split(",").map(Number), QUICK = !process.argv.includes("--all");
 
 const measure = () => {
   const vis = (e) => { if (!e) return false; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && +cs.opacity > 0.05 && !e.closest("[hidden]"); };

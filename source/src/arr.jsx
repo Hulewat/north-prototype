@@ -17,7 +17,7 @@ const money = (v) => (Math.abs(v) >= 1 ? `$${Math.abs(v).toFixed(2)}M` : `$${Mat
 const fmt = (u, v, neg) => { if (v == null) return "—"; const a = Math.abs(v), s = u === "M" ? a.toFixed(2) : u === "K" ? a.toFixed(1) : `${a.toFixed(1)}`; return u === "%" ? s : neg || v < 0 ? `(${s})` : s; };
 const SEG_L = { all: "All", mid: "Medium+", small: "Ind & Small" }; // Company Health's segment names
 const segName = (s) => (s === "all" ? "All accounts" : s === "mid" ? "Medium+" : "Ind & Small");
-const LIVE = "#7f9bb2";
+const LIVE = C.mtd;
 
 const ROWS = [
   { k: "beg", l: "Beginning ARR", u: "M" },

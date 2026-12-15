@@ -20,8 +20,9 @@ Scripts first (fast, no judgment), then the judgment checks on what changed in t
 (DESIGN-RULES.md "Signature moments").
 - `node tools/review/lint.js` (every area) and `node tools/review/tokens.js` (no token colour typed as a hex; the CSS and JS
   tokens agree; the count of colours outside the system, which must not go up).
-- `tools/review/serve-case.sh`, then `node tools/review/case-smoke.js --all` and `node tools/review/case-align.js --all`.
-- Lining up and overlaps: on every page touched in the last day, at 1288 and 1680, measure the edges that should match (the
+- `tools/review/serve-case.sh`, then `node tools/review/case-smoke.js --all`, `node tools/review/case-align.js --all`
+  and `node tools/review/case-motion.js --all`.
+- Lining up and overlaps: on every page touched in the last day, at every width from 1024 to 2560 (the product and the system page), measure the edges that should match (the
   craft-check skill's measure.js: near-misses of 1 to 6px, anything cut off or past its frame) and read the screenshots for
   overlaps, a label crowded or covered, text cut off.
 - Animation that jitters: walk each flow touched in the last day, and the signature moments, with the flow-audit skill's walk.js
@@ -64,7 +65,7 @@ For each finding:
 
 ## 5. Prove it
 - Run every check in step 3 again. Each passes, or the failure goes in the report.
-- A before and after screenshot of every fix, at 1288 and 1680, read before it goes in the report.
+- A before and after screenshot of every fix, at 1024 and 2560, read before it goes in the report.
 
 ## 6. Hand it over (the morning starts ready, never with a 40-minute wait)
 - The branch is left built and checked: every heavy step (the rebuild, the recordings, every check) is done overnight, so

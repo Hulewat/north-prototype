@@ -4,10 +4,10 @@ import { C } from "./lib.js";
 // The chat publishes a summary of each conversation with people in it; Home reads it and opens a conversation by id.
 export const PEOPLE = {
   heather: { id: "heather", n: "Heather", role: "VP Sales", col: C.purpleT },
-  jordan: { id: "jordan", n: "Jordan", role: "Customer Value", col: "#098486" },
-  lisa: { id: "lisa", n: "Lisa", role: "Marketing", col: "#257985" },
-  paul: { id: "paul", n: "Paul", role: "Product marketing", col: "#257985" },
-  dustin: { id: "dustin", n: "Dustin", role: "Product & Eng", col: "#257985" },
+  jordan: { id: "jordan", n: "Jordan", role: "Customer Value", col: C.teal },
+  lisa: { id: "lisa", n: "Lisa", role: "Marketing", col: C.marketing },
+  paul: { id: "paul", n: "Paul", role: "Product marketing", col: C.marketing },
+  dustin: { id: "dustin", n: "Dustin", role: "Product & Eng", col: C.marketing },
   caleb: { id: "caleb", n: "Caleb", role: "Sales · Outbound", col: C.purpleT }, // so a meeting can start a chat with him
 };
 export const peopleIn = (t) => [...new Set([...(t || "").matchAll(/@([a-z]+)/gi)].map((m) => m[1].toLowerCase()).filter((n) => PEOPLE[n]))];

@@ -18,7 +18,7 @@ export const GREEN = { light: "#c7e7e0", mid: "#63b5a6", deep: C.teal }; // good
 // off plan is a deep berry rather than a pure red: it sits next to purple as one "miss" family and never reads as green-vs-red
 export const OFF = C.alert;
 export const SETTLE = bezier([0.16, 1, 0.3, 1]);
-export const MTD = "#7f9bb2";
+export const MTD = C.mtd;
 
 // ------------------------------------------------------------------ data
 // status bars at the top: widths exactly as drawn in Figma (558, 148, 68 of 641)
@@ -145,7 +145,7 @@ export function ScoreRing({ score, p = 1, size = 176, n = 150, track = "#dfe6ed"
 
 // scoreboard mini chart — faint until the card is hovered, then it wakes to full colour
 const W0 = 231.6, H = 26, TOP = -14;
-const FAINT = { bar: "#d1d8de", mtd: "#e5e8eb", base: C.tray, line: "#cdd3d8", grid: "#f9f9f9" };
+const FAINT = { bar: "#d1d8de", mtd: "#e5e8eb", base: C.tray, line: "#cdd3d8", grid: C.mist };
 const LIVE = { bar: C.navyFill, mtd: MTD, base: C.edge, line: C.navy, grid: C.line };
 export function Mini({ c, p, live, E, col, w }) {
   const W = w || W0; // draws to the card's real width, so wide cards don't letterbox the preview

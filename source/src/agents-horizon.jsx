@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { DialRoot, useDialKit } from "dialkit";
 import { NorthLogo } from "./marks.jsx";
 import { Orb } from "./agents.jsx";
+import { C as TK } from "./lib.js";
 
 const SPEC = {
   stage: ["Stage", { type: "select", options: [{ value: "night", label: "Night (navy stage)" }, { value: "dawn", label: "Dawn (light stage)" }], default: "night" }],
@@ -27,8 +28,8 @@ const fromDials = (v) => Object.fromEntries(Object.entries(SPEC).map(([k, [l]]) 
 
 // agent colours, tuned for each stage (the same hue family as their orbs)
 const COL = {
-  night: { fia: "#ff8f74", orin: "#a99dff", felix: "#ff9ff1" },
-  dawn: { fia: "#ec6b52", orin: "#6a62e6", felix: "#c95cc0" },
+  night: { fia: TK.nightFia, orin: "#a99dff", felix: TK.nightFelix },
+  dawn: { fia: TK.dawnFia, orin: TK.dawnOrin, felix: "#c95cc0" },
 };
 const AGENTS = [
   { id: "fia", n: "Fia", role: "Growth", x: 0.22, src: ["outbound", "pace", "plan"], jobs: [
@@ -108,7 +109,7 @@ function Stage({ D, state, hover, setHover }) {
         const sunR = 22, gl = D.glow;
         const halo = g.createRadialGradient(cx, HZ, 0, cx, HZ, 120 * gl + 1); halo.addColorStop(0, hexA(col[a.id], 0.42 * k * (busy ? 1 : 0.5))); halo.addColorStop(1, hexA(col[a.id], 0));
         g.fillStyle = halo; g.fillRect(cx - 130 * gl, HZ - 130 * gl, 260 * gl, 130 * gl);
-        const sun = g.createRadialGradient(cx, HZ, 0, cx, HZ, sunR); sun.addColorStop(0, night ? "#ffffff" : "#ffffff"); sun.addColorStop(0.45, hexA(col[a.id], 0.95 * k)); sun.addColorStop(1, hexA(col[a.id], 0.65 * k));
+        const sun = g.createRadialGradient(cx, HZ, 0, cx, HZ, sunR); sun.addColorStop(0, night ? TK.white : TK.white); sun.addColorStop(0.45, hexA(col[a.id], 0.95 * k)); sun.addColorStop(1, hexA(col[a.id], 0.65 * k));
         g.fillStyle = sun; g.beginPath(); g.arc(cx, HZ, sunR * (busy ? 1 + Math.sin(now / 600 + i) * 0.03 : 0.86), Math.PI, 0); g.fill();
         // structured output: even dashes travelling down to what it's making
         dash[i] = (dash[i] + dt * D.outSpeed * (busy ? 1 : 0.15)) % 14;

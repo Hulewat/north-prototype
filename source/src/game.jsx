@@ -10,8 +10,9 @@ import { useDialKit } from "dialkit";
 import { Puppet } from "./puppet.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { DEALS, THREATS, STAGES, DAYS, GOAL, sumK, OCT } from "./deals.js";
+import { C } from "./lib.js";
 
-const HUE = { orin: "#8ea2f2", riley: "#7fd0a3", calvin: "#e7949f", marco: "#f2a0cc", fia: "#f0cd7a", sam: "#cfe0ee" };
+const HUE = { orin: C.orbOrin, riley: C.orbRiley, calvin: C.orbCalvin, marco: C.orbMarco, fia: C.orbFia, sam: C.nightText };
 // who can do what. Agents each have a specialty; you can do anything, once a day, like anyone else
 const UNITS = {
   sam: { n: "You", role: "Call them", clear: Object.keys(THREATS), adv: [0, 1, 2] },
@@ -122,7 +123,7 @@ export function GameMode({ onClose }) {
             <button className="gm-btn is-ghost" onClick={() => setHint((h) => !h)}>{hint ? "Hide my plan" : "What would you do?"}</button>
           </div>
           <svg className="gm-map" viewBox="0 0 900 600" role="img" aria-label="Deals on the target: outer ring proposal, then pricing, then contract out; the centre is signed">
-            <defs><radialGradient id="gm-core"><stop offset="0" stopColor="#7fd0a3" stopOpacity=".35" /><stop offset="1" stopColor="#7fd0a3" stopOpacity="0" /></radialGradient></defs>
+            <defs><radialGradient id="gm-core"><stop offset="0" stopColor={C.orbRiley} stopOpacity=".35" /><stop offset="1" stopColor={C.orbRiley} stopOpacity="0" /></radialGradient></defs>
             <circle cx={CX} cy={CY} r={70} fill="url(#gm-core)" />
             {R.slice(0, 3).map((r, i) => <g key={r}><circle cx={CX} cy={CY} r={r} className="gm-ring" />
               <text x={CX} y={CY - r - 8} className="gm-ring-t" textAnchor="middle">{STAGES[i]}</text></g>)}

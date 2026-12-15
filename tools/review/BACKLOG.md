@@ -17,18 +17,14 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   ({t, d}, no when) rather than the routine store, so give it the store's routine first (see Connect), then How often | Day | Time.
 - The deck-review routine, once on, still says "See the comments" as a button; the sync doc shows its draft on the card now
   (Seth, Dec 15). Show the deck with its comments the same way?
-- Flaky check: case-align.js --all once found no name on Crew opened from the Overview at 1680 (Dec 15); the rerun passed. Crew's
+- Flaky check: case-align.js --all once found no name on Crew opened from the Overview at 1680 (Dec 15, before the checks moved to 1024 to 2560); the rerun passed. Crew's
   page draws its name late; wait for the h1 rather than a fixed time.
 - Leftover: capture-chat.js captures nothing since Dec 14 (every part moved to live rendering) but still drives the chat for
   about a minute each rebuild. Remove it from refresh.sh once nothing reads cap3.json (cards-to-system.py still opens it).
 
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
-- Colours, what's left after Dec 14's pass (every token colour typed as a hex now points at its token: 221 in the code, 474 in
-  the CSS; 11 pages compared pixel by pixel before and after, identical): `node tools/review/tokens.js` lists the rest. Two are
-  still typed on purpose: paper #fefbf9 and ink #545454, because the phone redefines --paper and --ink (.nmc, .mx, .mwk: ink is
-  #292929 there), so pointing them at the variable would change the phone's colours. Give the phone's its own names (--m-ink),
-  then point these. 192 other colours (317 uses in the code, 520 in the CSS) are outside the system: #098486 ×52, #a9a9a9 ×43,
-  #292929 ×30, #5f6b76 ×20, #f9f9f9 ×24, #7f9bb2 ×11 lead. Each becomes a token or snaps to one; a design call, so it's listed.
+- Colours: one left typed on purpose, ink #545454 in the CSS, because the phone redefines --ink as #292929 (.nmc, .mx, .mwk).
+  Point the phone's rules at --black (#292929, now a token) instead of redefining --ink, then point #545454 at --ink.
 - The routine card is drawn three times: the desktop chat (routines.jsx), the phone chat (mchat.jsx) and the Agents tile
   (agents-team.jsx). They share the data; the wording and the edit don't (the phone card has no edit). Share the routine's
   sentence, its fields and its actions; each keeps its own layout.
@@ -39,7 +35,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
-- Your window width. The checks run at 1288 and 1680; if you work at another width, say it and it's added.
 - Routine "Only" filters (deals over $20K, teams over 30 agents, Sales campaigns…) are out of Starts now. Add an "Only" menu
   to the edit, and what does its everything option say?
 
@@ -49,6 +44,14 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   no line over it; See all pages have no eyebrow; "When a deal enters its last 10 days"; the type rule follows the pages (15px
   section headings, 600 for names and figures); the Ask bubble stays as it opens. Also fixed: files.jsx threw "base is not
   defined" every 300ms once a file's host left the page.
+- Dec 15: responsive, not one window size: the system page stops growing at 1440 (the side panel beside it) and leaves the
+  rest of a big monitor as paper; under about 1180 an open part's notes go under it so it keeps its width (at 1024 it was half
+  size). Checks run 1024 and 2560 by day, 1024 to 2560 overnight.
+- Dec 15: Seth picked one of each colour pair: teal is now the sea teal #098486 (was #0b7d6b), mtd for month to date (the
+  ARR chart had its own #7f9bb2), slate, graphite.
+- Dec 15: every colour typed more than twice or in more than one file has a name (64 added to lib.js C and the CSS :root: the
+  interface's own, the expressive ones kept exactly, the agents, the Agents stage); 14 near-twins switched to the colour we had;
+  19 pages pixel-identical. tokens.js fails on a repeated colour without a name. One-offs inside one drawing stay.
 - Dec 14: token colours point at their tokens (code and CSS), pixel-identical; the tray grey has one name (it was "well" in the
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 

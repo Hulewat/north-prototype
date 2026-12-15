@@ -36,8 +36,8 @@ const SEAT_NAME = { seth: "Beyonce", jordan: "Jordan", sam: "Sam" };
 const andList = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
 const NA = () => (typeof window !== "undefined" ? window.__northAgents : null);
-const HUE = { orin: "#6f86e6", riley: "#5fbf8a", calvin: "#d97786", marco: "#ea86bd", fia: "#e2b552" };
-const ST_C = { on: "#098486", behind: C.purpleT, off: C.alert };
+const HUE = { orin: C.lineOrin, riley: C.lineRiley, calvin: C.lineCalvin, marco: C.lineMarco, fia: C.lineFia };
+const ST_C = { on: C.teal, behind: C.purpleT, off: C.alert };
 const PPL = { sam: "Sam", jordan: "Jordan", heather: "Heather", lisa: "Lisa", paul: "Paul", dustin: "Dustin", north: "North" };
 const nm = (ag) => AGENTS[ag]?.n || PPL[ag] || ag;
 // an agent's reply on a piece is its first line or two, not the whole message

@@ -395,7 +395,7 @@ export function ArrBars({ c, onAsk, full, d, noBig }) {
           {A.end.map((v, i) => { const g = st(p, i, 12, 0.5), h = (base - yOf(v)) * g, x = x0 + i * pitch, y = base - h, on = r === i, dim = r != null && !on;
             return G[i] === "plan"
               ? <rect key={i} x={x + 0.4} y={y + 0.4} width={bw - 0.8} height={Math.max(0, h - 0.8)} fill={C.paper} stroke={on ? NAVY : "rgba(9,53,85,.8)"} strokeWidth="0.8" strokeDasharray="0.1 2.05" strokeLinecap="round" opacity={dim ? 0.4 : 1} />
-              : <rect key={i} x={x} y={y} width={bw} height={h} fill={on ? NAVY : G[i] === "live" ? "#7f9bb2" : C.navyFill} opacity={dim ? 0.4 : 1} className={`nmc-grow${on ? " is-wide" : ""}`} />; })}
+              : <rect key={i} x={x} y={y} width={bw} height={h} fill={on ? NAVY : G[i] === "live" ? C.mtd : C.navyFill} opacity={dim ? 0.4 : 1} className={`nmc-grow${on ? " is-wide" : ""}`} />; })}
           {MONTHS.map((m, i) => <text key={"m" + i} x={xOf(i)} y={195} fontSize="10" textAnchor="middle" fontWeight={i === NOW ? 600 : 400} fill={i === NOW ? NAVY : C.ink}>{m[0]}</text>)}
         </svg>
         {r != null && <Flag x={xOf(r)} W={W} tone="read" text={lab(r)} ask={s.held != null} onAsk={() => onAsk({ quote: `ARR movement · ${lab(r)}` })} />}
@@ -468,7 +468,7 @@ export function Full({ k, c, onAsk, onClose, from }) {
 //  · its footer: do the recommended option now, or set it aside ("Not now")
 //  · swipe it: the next one comes to the front (this one goes to the back)
 export const DECISIONS = () => GOAL_IDS.flatMap((id) => (GOAL_TILES[id].moves || []).filter((m) => m.kind === "decide" && m.opts).map((m) => ({ ...m, goal: GOAL_TILES[id].label })));
-const PCOL = { caleb: C.purple, heather: "#098486", jordan: C.alert, sam: C.navy, lisa: C.coral, paul: "#b0742a", dustin: "#7f9bb2" };
+const PCOL = { caleb: C.purple, heather: C.teal, jordan: C.alert, sam: C.navy, lisa: C.coral, paul: C.amber, dustin: C.mtd };
 const PNAME = { caleb: "Caleb", heather: "Heather", jordan: "Jordan", sam: "Sam", lisa: "Lisa", paul: "Paul", dustin: "Dustin" };
 const PFace = ({ id, size = 22 }) => PHOTOS[id] ? <img className="nmc-pf" src={PHOTOS[id]} alt="" style={{ width: size, height: size }} />
   : AGENTS[id] ? <AgentFace ag={id} size={size} /> : <span className="nmc-pf is-i" style={{ width: size, height: size, fontSize: size * 0.48, background: PCOL[id] || NAVY }}>{(PNAME[id] || id)[0]}</span>;

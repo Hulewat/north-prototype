@@ -127,7 +127,7 @@ export function MonthlyBars({ p, vals, lo, hi, ticks, fmt = (v) => String(v), tg
   const { E, spread } = useContext(MotionCtx);
   const [hov, onMove, onLeave, holdHov] = useColumnHover((i) => Y(vals[i]));
   const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
-  const mtd = mix(color, "#ffffff", 0.45);
+  const mtd = mix(color, C.white, 0.45);
   const grid = ticks.filter((t) => t !== lo);
   return (
     <div className="mo-plot" onPointerMove={onMove} onPointerLeave={onLeave}>
@@ -190,7 +190,7 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
         {cols.map((c, i) => { let y0 = base; const k = g(i), segs = c.parts.filter(([v]) => v > 0), on = hov != null ? hov : sel;
           return <g key={i} opacity={on != null && on !== i ? 0.45 : 1} style={{ transition: "opacity .25s" }}>{segs.map(([v, col], j) => {
             const h = (base - Y(lo + v)) * k, y = y0 - h; y0 = y;
-            const fill = c.soft ? mix(col, "#ffffff", 0.45) : col;
+            const fill = c.soft ? mix(col, C.white, 0.45) : col;
             return j === segs.length - 1 ? <path key={j} d={topBar(MX(i) - bw / 2, y, bw, h)} fill={fill} /> : <rect key={j} x={MX(i) - bw / 2} y={y} width={bw} height={Math.max(0, h)} fill={fill} />; })}</g>; })}
       </g>
       {cols.map((c, i) => { const topY = base - (base - Y(sum(c))) * g(i);
@@ -293,7 +293,7 @@ export function Segments({ p, rows, scale, fmt, tick, tickLabel, note, color }) 
           <div className="mo-seg" key={name}>
             <div className="mo-seg-t"><span>{name}</span><b>{fmt(v)}</b>{share && <em>{share}</em>}</div>
             <div className="mo-seg-bar">
-              <i className="grain" style={{ width: `${scale(v) * 100 * g}%`, backgroundColor: i === 0 ? color : mix(color, "#ffffff", 0.4) }} />
+              <i className="grain" style={{ width: `${scale(v) * 100 * g}%`, backgroundColor: i === 0 ? color : mix(color, C.white, 0.4) }} />
               {[25, 50, 75].map((q) => <u key={q} style={{ left: `${q}%` }} />)}
               {tick != null && (
                 <s style={{ left: `${tick * 100}%`, transform: `translateX(-50%) scale(${win(p, 0.7, 0.9) * (hv === i ? 1.25 : 1)})` }} onPointerEnter={() => setHv(i)} onPointerLeave={() => setHv(null)}>

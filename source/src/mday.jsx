@@ -31,7 +31,7 @@ const until = (m) => { const d = m - NOW_MIN, h = Math.floor(d / 60), mm = d % 6
 // edge); when the invites are out it fills with its colour
 const ADDED = BOOKED, addedChanged = bookedChanged;
 const useAdded = () => { const [, f] = useState(0); useEffect(() => onBooked(() => f((v) => v + 1)), []); };
-const KIND_C = "#5b6f86"; // a meeting North booked: its slate until it has a kind
+const KIND_C = C.slate; // a meeting North booked: its slate until it has a kind
 const dayOf = (o) => { const a = dayAgenda(o), mine = ADDED.filter((x) => x.off === o).map((x) => ({ k: x.k, t: x.t, col: KIND_C, start: x.start, dur: x.dur, past: o < 0 || (o === 0 && x.start + x.dur <= NOW_MIN), mine: [], added: x, work: workOf(x) }));
   return { ...a, items: [...a.items, ...mine].sort((p, q) => p.start - q.start || q.dur - p.dur) }; };
 // meetings that overlap sit side by side, each in its own lane, never drawn over each other (a double-booked hour reads as two)
