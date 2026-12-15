@@ -352,3 +352,6 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   and hid its name under the top bar.
 - What a move shows is filmed from the product (capture-films.js), never drawn: the Ask bubble was a drawn bubble over a crop
   of an old Dashboard screenshot, and the chart sat cut off in the corner.
+- Opening or closing a part, what's inside never moves once you can see it (Seth, Dec 15: "a jump when coming into place and
+  settling"). It's framed for where it ends while it's faded out, held still on the page while the box grows or shrinks around
+  it, and nothing else (a refit, a late layout of its versions) places it until the box has landed. `tools/review/case-motion.js`.

@@ -51,6 +51,8 @@ A change is not done until every place that draws the same thing matches. Before
    every kind of page (section, move, foundation, a part opened from its section, a page opened from an Overview card) at 1288 and
    1680 and fails any page whose Back, name or description stands off the edge the rest share. Fix every finding; never publish
    on a failure (Seth, Dec 14: the Ask page's name sat on the gutter and the Field part's 264px right of it).
+   Then `node tools/review/case-motion.js` (about 2 minutes): opening and closing a part, nothing moves once it can be seen
+   (Seth, Dec 15: "a jump when coming into place and settling").
 5. The system itself, "North, taken apart" (https://claude.ai/artifact/8xmSY8Nvpm35QyBt9jvqEG), lives in `design-system/case`.
    refresh.sh copies the prototype in as `north.html`, captures every layer from it (`tools/ds/capture-case.js` into `img/`) and
    builds `parts.json` (`tools/ds/case-build.mjs`) from `parts.src.json`, `motion.json` and `DESIGN-RULES.md`. Never edit
