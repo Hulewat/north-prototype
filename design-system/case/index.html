@@ -2572,11 +2572,15 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     tweenHole(d, O.r0, fullR(), 620, () => { d.hidden = true; d.style.zIndex = ""; unhole(d); cardBusy = false; }); };
   /* back to the Overview: the open page fades off and the Overview is there as you left it, its card in its place. Like closing a
      part, it never shrinks back into the card (Seth, Dec 15: "when it closes it can just fade off cleanly") */
-  const cardBack = () => { const C = cardHome(); if (!C || cardBusy) return; cardBusy = true; const d = C.doc; d.hidden = false; d.style.zIndex = 8; unhole(d); d.scrollTop = C.sy;
-    const a = d.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" }); /* pageSwap's fade, motion-spec.js */ requestAnimationFrame(() => (d.scrollTop = C.sy));
-    a.onfinish = () => { if (sxOpenEl) sxClose(true); CARD = null; RET = C; nav(C.from, "back"); setTimeout(() => RET === C && backDone(), 1500); }; };
-  // back where it came from: that page as you left it (kept, not drawn again), whole again
-  const backDone = () => { const R = RET; RET = null; if (!R) return; const d = R.doc; unhole(d); d.style.zIndex = ""; d.hidden = false; d.scrollTop = R.sy; cardBusy = false; };
+  /* All of the open page goes together, its side panel and its play bar too: faded over the page alone, the side panel stayed and popped off once
+     the rest had closed (Seth, Dec 15). It fades out, the Overview comes back while nothing shows (laid out at its own width:
+     the side panel's column closes as it does), and fades in */
+  const cardBack = () => { const C = cardHome(); if (!C || cardBusy) return; cardBusy = true;
+    C.out = [stage, side, ctl].map((e) => e.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }));
+    C.out[0].onfinish = () => { if (sxOpenEl) sxClose(true); CARD = null; RET = C; nav(C.from, "back"); setTimeout(() => RET === C && backDone(), 1500); }; };
+  // back where it came from: that page as you left it (kept, not drawn again), whole again, fading in on pageSwap's fade (motion-spec.js)
+  const backDone = () => { const R = RET; RET = null; if (!R) return; const d = R.doc; unhole(d); d.style.zIndex = ""; d.hidden = false; d.scrollTop = R.sy; cardBusy = false;
+    if (R.out) { R.out.forEach((a) => a.cancel()); R.out = null; [stage, side, ctl].forEach((e) => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" })); } };
   // an open box is a page like any other: its header at the top left under Back, the component below it, and its notes where the
   // side panel sits, in the side panel's own dress (for agents, the side panel itself holds them). The top bar's For people /
   // For agents reads it; Back or Esc folds it back into its place
@@ -2687,8 +2691,9 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     c._closing = true; c._ut = 0; c._opening = false;
     const OUT = { duration: 180, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }, IN = { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" }; /* off fast; back in on pageSwap's fade (motion-spec.js) */
     const bk = $("back"), bka = bk.animate([{ opacity: 1 }, { opacity: 0 }], OUT); /* Back is the open part's, so it goes with it: left standing, "< Cards" sat over the section's first row as the box faded */
+    const sda = side.childElementCount ? side.animate([{ opacity: 1 }, { opacity: 0 }], OUT) : null; /* and the side panel, when it holds the part's notes (for agents) */
     const a = c.animate([{ opacity: 1 }, { opacity: 0 }], OUT);
-    a.onfinish = () => { around(); bka.cancel(); if (!bk.hidden) bk.animate([{ opacity: 0 }, { opacity: 1 }], IN);
+    a.onfinish = () => { around(); bka.cancel(); if (!bk.hidden) bk.animate([{ opacity: 0 }, { opacity: 1 }], IN); if (sda) { sda.cancel(); if (side.childElementCount) side.animate([{ opacity: 0 }, { opacity: 1 }], IN); }
       done(); c.classList.add("is-back");
       /* the card's own paper is back in its slot at once, and what's on it fades in only once its page has drawn the resting layout.
          Fading the whole card showed the grid's grey through the empty slot for a beat (the grey the hairlines are drawn from) */

@@ -361,7 +361,9 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   it, and nothing else (a refit, a late layout of its versions) places it until the box has landed. `tools/review/case-motion.js`.
 - Closing a part fades it off where it is; it never shrinks back into its slot (Seth, Dec 15: "closing it still pops back into
   place. when it closes it can just fade off cleanly"). Everything that belongs to the open page (its Back too) fades with it, and
-  the card comes back in its own place on its own paper: a slot never shows empty or in the grid's grey.
+  the card comes back in its own place on its own paper: a slot never shows empty or in the grid's grey. Back from a page opened
+  on the Overview fades the whole page out (its side panel and play bar too), then the Overview in; nothing of the page stays
+  behind to pop off after (Seth, Dec 15: "everything closes except this part").
 - Responsive, never one window size (Seth, Dec 15: "it needs to be responsive"). Every page works from a small laptop (1024) to a
   big monitor (2560): the page stops growing at 1440 with its side panel beside it, and the rest of a big screen is paper, never
   a part sitting small in a box a screen wide or notes at the far edge; under about 1180 an open part's notes go under it, never
