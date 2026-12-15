@@ -102,7 +102,8 @@ const NAMES = (k) => (AGENTS[k] && AGENTS[k].n) || (PEOPLE[k] && PEOPLE[k].n) ||
 function FileStage({ children }) {
   const ref = useRef(null);
   useEffect(() => { const el = ref.current, d = el.ownerDocument;
-    const grow = () => { const vh = parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--view-h")) || 640; el.style.minHeight = Math.max(440, vh) + "px"; };
+    const grow = () => {
+      const vh = parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--view-h")) || 640; el.style.minHeight = Math.max(440, vh) + "px"; };
     let t; const mo = new MutationObserver(() => { clearTimeout(t); t = setTimeout(() => { if (!d.querySelector(".fm")) el.style.minHeight = ""; }, 60); });
     addEventListener("north:file", grow, { capture: true }); mo.observe(d.body, { childList: true });
     return () => { removeEventListener("north:file", grow, { capture: true }); mo.disconnect(); clearTimeout(t); }; }, []);
@@ -117,7 +118,14 @@ const FileTilesDemo = () => <Acts><FileStage><div className="fl-grid dh-files">{
 // tile that says where it stands (agents-team.jsx RoutineTiles). The two are one routine: approve it here and the tile says On
 function RoutineOffer() { useState(() => ROUTINES.mondaysync || proposeMondaySync()); /* North offers it, as the Monday sync does (routines.jsx) */
   return <Acts><FileStage><div className="ch dsx-rt"><RoutineCard id="mondaysync" /></div></FileStage></Acts>; }
-const RoutineLead = () => <Acts><div className="agt dsx-agt"><RoutineTiles k="orin" name="Orin" /></div></Acts>;
+// on its lead's Agents page: the tiles in a page of their own, so a tile's routine opens over this page and not the one above. The
+// page takes the room it needs the moment you press a tile, and gives it back once the routine has closed
+function RoutineLead() { const ref = useRef(null);
+  useEffect(() => { const el = ref.current, d = el.ownerDocument, vh = () => parseFloat(getComputedStyle(d.documentElement).getPropertyValue("--view-h")) || 640;
+    const down = (e) => { if (e.target.closest(".agt-tiles")) el.style.minHeight = Math.max(480, vh()) + "px"; };
+    const mo = new MutationObserver(() => { if (!d.querySelector(".rt-sheet")) el.style.minHeight = ""; }); mo.observe(d.body, { childList: true });
+    el.addEventListener("pointerdown", down, true); return () => { el.removeEventListener("pointerdown", down, true); mo.disconnect(); }; }, []);
+  return <Acts><div ref={ref} className="main dsx-main dsx-wide"><div className="agt dsx-agt"><RoutineTiles k="orin" name="Orin" /></div></div></Acts>; }
 // a card: the dashboard's ARR movement, a paper surface in its well (App.jsx ArrChart), as wide as the row and two tiles tall; its
 // bars and line switch, every month answers to the pointer
 function CardDemo() { const t = useSeconds(2.5), p = Math.min(1, t / 1.6);
@@ -313,7 +321,10 @@ function Preview({ type }) {
 
 const CSS = `.dsx-chat{position:relative;height:var(--view-h,720px);min-height:560px;transform:translateZ(0);overflow:hidden;border-radius:16px}.dsx-chat .chat-head :is([aria-label="Exit full screen"],[aria-label="Dock beside the page"],[aria-label="Pop out"],[aria-label="Hide chat"]){display:none}.dsx-ask{width:760px;margin:0}.dsx-cal .mg-grid{margin:0}.dsx-score{max-width:900px}.dsx-ch .tm-under{display:none}.dsx-nd{width:876px;margin:0}.dsx-steps{width:429px;margin:0}.dsx-wk.wk-s{margin:0}.dsx-toast{position:relative;width:520px;height:72px}.dsx-toast .chat-toast{bottom:20px}.dsx-card{height:394px;display:flex;flex-direction:column}.dsx-card>.card{flex:1}.dsx-side{position:relative;width:240px;height:720px;display:flex}.dsx-side>*{flex:1}.dsx-main.main{display:block;border:0;border-radius:0;overflow:visible;background:none;width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-main){width:auto}.dsx-deck{width:calc((100% - 40px) * 1.15 / 2.15)}.dsx-rt{width:600px}.dsx-agt{width:341px}.dsx-views{display:flex;flex-direction:column;align-items:flex-start;gap:24px}.dsx-mt.top.is-lead{position:relative;margin:0;width:100%}.dsx-phone-fit{width:calc(417px * var(--ph-s,1));height:calc(876px * var(--ph-s,1))}.dsx-phone.mx-phone{transform:scale(var(--ph-s,1))!important;transform-origin:0 0;margin:0!important}.dsx-wide{width:max(860px,min(1066px,var(--col-w,1000px)))}.dsx:has(.dsx-wide){width:auto}.dsx:not(.is-open) .dsx-f.is-more{display:none}.dsx-ff{width:400px}.dsx{display:flex;flex-direction:column;gap:40px;width:760px;font-family:var(--font)}.dsx-f{margin:0}.dsx-f>figcaption{font-size:11px;line-height:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:500;margin:0 0 14px}.dsx .cc{width:760px}.dsx-more{align-self:flex-start;margin:-24px 0 0;padding:0;border:0;background:none;font:500 13px/18px var(--font);color:var(--navy);cursor:pointer}`;
 let ready = false;
-function boot() { if (ready) return; ready = true; document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
+function boot() { if (ready) return; ready = true;
+  // a file asked for full screen (a routine's doc) opens as its page, in the part's own room with its way back: full screen would cover
+  // the system page with nothing to close it. Registered before any part draws, so it runs before the file host hears the ask
+  addEventListener("north:file", (e) => { if (e.detail && e.detail.full) { e.detail.full = false; e.detail.page = true; } }, { capture: true }); document.body.insertAdjacentHTML("afterbegin", GRAIN); const s = document.createElement("style"); s.textContent = CSS; document.head.appendChild(s); }
 // single components, as the product draws them, for the system page to show and drive on their own (no page around them)
 function TopicsDemo() { // the chat's edge with its topics: hover the ticks and it pushes out (the real TopicsRail and PushShape)
   const [open, setOpen] = useState(false), topics = [{ title: "Outbound behind pace" }, { title: "Where Sales is behind" }, { title: "Path to $40M" }];

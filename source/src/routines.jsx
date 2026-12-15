@@ -425,9 +425,9 @@ export function RoutineSet({ id, full, cur, onRun }) {
 // ---- a routine, opened where it lives: on the Agents page, grown out of its row to fill the page's card (23px in from the
 // frame), and closed back into it. Its run opens in the same place. You never leave Agents
 const SX2 = { type: "tween", duration: 0.55, ease: [0.32, 0.72, 0, 1] }, SXC = { type: "tween", duration: 0.5, ease: [0.45, 0, 0.15, 1] };
-export function RoutineSheet({ id, from, onClose }) {
+export function RoutineSheet({ id, from, host, onClose }) {
   const r = useRoutine(id), [view, setView] = useState("routine"), ref = useRef(null);
-  const [to] = useState(() => { const m = document.querySelector(".main"), b = m ? m.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
+  const [to] = useState(() => { const m = host || document.querySelector(".main"), b = m ? m.getBoundingClientRect() : { left: 0, top: 0, width: innerWidth, height: innerHeight };
     return { left: b.left + 23, top: b.top + 23, width: b.width - 46, height: b.height - 46 }; });
   useEffect(() => { const k = (e) => { if (e.key !== "Escape" || document.querySelector(".rt-form, .vx, .fm")) return; e.preventDefault(); if (view === "run") setView("routine"); else onClose(); };
     const out = (e) => { if (ref.current && !ref.current.contains(e.target) && !e.target.closest(".side, .chat-shell, .fm, .fm-veil")) onClose(); };

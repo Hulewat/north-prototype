@@ -4678,7 +4678,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rt.is-quiet { padding-bottom: 2px; }
 .rt { position: relative; } .rt-x { all: unset; cursor: pointer; position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--navy); transition: background-color .2s; } .rt-x:hover { background: var(--hover); }
 .rt-tl { all: unset; cursor: pointer; } .rt-tl:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.rt-s { display: flex; flex-direction: column; padding: 14px 16px 13px; border-radius: 7px; background: var(--paper); }
+.rt-s { display: flex; flex-direction: column; padding: 14px 16px 13px; } /* no paper inside: the whole card is the routine's gradient, as on the phone (.nmc-routine) — one surface, never a box in a box (Seth, Dec 14) */
 .rt-e { display: flex; align-items: center; gap: 5px; font-size: 13px; line-height: 18px; color: var(--mute); }
 .rt-g { flex: none; }
 .rt-t { margin: 9px 0 0; font-size: 16px; line-height: 22px; font-weight: 600; color: var(--navy); }
@@ -4689,7 +4689,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rt-b.is-pri { background: var(--navy); color: #fff; }
 /* a routine card: Approve and Edit it; Not this is the × top right; the title opens what it would make */
 .rt-see { all: unset; cursor: pointer; display: inline-block; margin-top: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); } .rt-see:hover { text-decoration: underline; text-underline-offset: 3px; }
-.rt-b.is-out { background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; } .rt-b.is-out:hover { background: var(--sec); }
+.rt-b.is-out { background: var(--paper); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; } /* cream with its outline, so it holds on the routine's gradient (Seth, Dec 14) */ .rt-b.is-out:hover { background: var(--sec); }
 .rt-b.is-pri:disabled { opacity: .4; cursor: default; }
 .rt-b.is-q { background: transparent; color: var(--mute); transition: color .2s; }
 .rt-b.is-q:hover { color: var(--navy); }

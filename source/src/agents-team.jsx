@@ -32,13 +32,13 @@ export function RoutineTiles({ k, name }) {
   const all = useRoutines(), rts = all.filter((r) => r.stage !== "no" && (r.lead || r.agent) === k);
   const [open, setOpen] = useState(null);
   const openRt = (e, r) => { const b = e.currentTarget.getBoundingClientRect();
-    if (r.about) { setOpen({ id: r.id, from: { left: b.left, top: b.top, width: b.width, height: b.height } }); return; }
+    if (r.about) { setOpen({ id: r.id, from: { left: b.left, top: b.top, width: b.width, height: b.height }, host: e.currentTarget.closest(".main") }); return; } /* it opens over the page its tile is on */
     if (r.piece) dispatchEvent(new CustomEvent("north:open-thread", { detail: { id: r.chat || (r.id === "mondaysync" ? "t-sync" : "t-web") } })); };
   const stOf = (r) => (r.stage === "on" ? "On" : r.stage === "off" ? "Off" : "Needs your OK");
   return <>
     {rts.length ? <div className="agt-tiles">{rts.map((r) => <RoutineCard key={r.id} r={r} st={stOf(r)} onOpen={(e) => openRt(e, r)} />)}</div>
       : <p className="agt-none">None yet. North offers one when you ask {name} for the same thing twice.</p>}
-      {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <RoutineSheet key={open.id} id={open.id} from={open.from} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}
+      {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <RoutineSheet key={open.id} id={open.id} from={open.from} host={open.host} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}
   </>;
 }
 // a job opens in its own card, in the order you'd want it: the chart of what it's working on, its steps (done, the one it's on,
