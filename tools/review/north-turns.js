@@ -54,7 +54,7 @@ const watch = ({ act, ms }) => new Promise((res) => {
     if (k === "conversation") { const m = q(".chat-new-h, .msg, .cm, [class*=msg]", e); return txt(m) || (e.children.length ? "on" : ""); }
     if (k === "composer") return "on";
     if (k === "file") return e.getAttribute("aria-label") || "on";
-    if (k === "sidebar") return document.documentElement.classList.contains("is-rail") ? "rail" : "open";
+    if (k === "sidebar") return "on"; /* folding to its rail is the sidebar moving, at the same moment as what folds it */
     return "on"; };
   // where a region sits: the first thing you read in it
   const at = (k, e) => { if (!shown(e)) return null; let a = e;
@@ -116,7 +116,10 @@ const watch = ({ act, ms }) => new Promise((res) => {
         if (d <= 0.5) { still++; if (still >= 6 && moved) rest = rest || b.p; continue; }
         still = 0;
         if (rest && Math.max(Math.abs(b.p.x - rest.x), Math.abs(b.p.y - rest.y)) > 1.5 && now > 0.5) { bad.push(`${k} moves again after it came to rest (${T(i)}, ${Math.round(Math.max(Math.abs(b.p.x - rest.x), Math.abs(b.p.y - rest.y)))}px)`); rest = null; }
-        if (!moved && L[i].t > 700 && now > 0.5 && d > 1.5) bad.push(`${k} starts moving late (${T(i)})`);
+        // late: past 700ms of this machine's ordinary frames (the time it spent in slow frames since the click doesn't count against it)
+        const lost = L.slice(1, i + 1).reduce((x, f, j) => x + Math.max(0, f.t - L[j].t - 2 * base), 0);
+        // (only what was on screen before the click: a layer that arrived and then slides is a slow answer, judged by its stalls)
+        if (!moved && L[0][k].s && L[i].t - lost > 700 && now > 0.5 && d > 1.5) bad.push(`${k} starts moving late (${T(i)})`);
         moved = true; } }
     return [...new Set(bad)]; };
   /* this machine's usual frame, from eight frames before the click; then the screen as it was, the click, and every frame after */

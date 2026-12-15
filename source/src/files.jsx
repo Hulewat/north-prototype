@@ -612,7 +612,7 @@ function SideDoc({ f, from, host, by, onClose, full0, back, onBack, min }) {
   // the conversation makes room as the file arrives, and takes it back the moment you close it
   // one file at a time owns the room it makes: when another replaces it, the leaving one mustn't hand the room back
   const me = useRef(Math.random().toString(36).slice(2)).current, mine = () => host.dataset.docOwner === me;
-  const giveBack = () => { if (!mine()) return; delete host.dataset.docOwner; host.classList.remove("has-doc", "has-doc-full", "is-doc-drag", "doc-out"); host.style.removeProperty("--doc-w"); dispatchEvent(new CustomEvent("north:doc", { detail: { open: false, host } })); };
+  const giveBack = () => { if (!mine()) return; delete host.dataset.docOwner; host.classList.remove("has-doc", "has-doc-full", "is-doc-drag", "doc-out"); host.style.removeProperty("--doc-w"); host.style.removeProperty("--doc-l"); dispatchEvent(new CustomEvent("north:doc", { detail: { open: false, host } })); };
   // leaving: wait a frame, so a file that replaces this one has taken the room first (then this hands nothing back)
   // the talk's room is set from the file's edge every frame (onUpdate below), so the two edges never part: no crack, either way.
   // Leaving, it keeps the room until the edge has travelled back; the room is handed back when it's gone (or to the next file)
@@ -629,7 +629,12 @@ function SideDoc({ f, from, host, by, onClose, full0, back, onBack, min }) {
   // a file that fills the pane covers the talk: the talk keeps the room it had (its own width, opened full) and is never squeezed
   // into a sliver under the file's moving edge. Coming back from full to the side, the talk takes its side width at once, under
   // the file, which uncovers it already laid out (no re-wrapping as the edge travels)
-  const edge = (l) => { if (!mine() || !present || full) return; const x = typeof l.left === "number" ? l.left : parseFloat(l.left); if (isNaN(x)) return; host.style.setProperty("--doc-w", `${Math.max(rest.current, Math.round(Math.min(b.pl + b.paneW - x, b.w)))}px`); };
+  // the talk's column moves over to its place beside the file in step with the file (the same share of its way on the same frame),
+  // never ahead of it: done by the file's edge alone, it swept over in the first tenth of the slide and sat still (297px in a frame)
+  const edge = (l) => { if (!mine() || !present || full) return; const x = typeof l.left === "number" ? l.left : parseFloat(l.left); if (isNaN(x)) return;
+    const room = Math.max(rest.current, Math.round(Math.min(b.pl + b.paneW - x, b.w))), col = parseFloat(getComputedStyle(host).getPropertyValue("--col")) || 760;
+    const from = Math.max(28, (b.paneW - col) / 2), to = Math.max(28, (b.paneW - b.w - col) / 2), p = b.w ? Math.min(1, room / b.w) : 1;
+    host.style.setProperty("--doc-w", `${room}px`); host.style.setProperty("--doc-l", `${Math.round(from + (to - from) * p)}px`); };
   useLayoutEffect(() => { if (full && present && !host.style.getPropertyValue("--doc-w")) host.style.setProperty("--doc-w", `${rest.current}px`); }, [full, present]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => giveBack, []); // eslint-disable-line react-hooks/exhaustive-deps
   useDocKeys(full, setFull, onClose, cm, setCm, !!full0 || tight); // opened full (a file from the chat's Files), or full for want of room: Esc closes it

@@ -613,8 +613,8 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
 .ch-pin-hint { font-size: 12px; color: var(--mute); }
 /* ================= one transition (turn.js): what's about to change fades out, the change is made unseen, what's next fades in.
    !important so it holds over a part's own motion (inline and animated opacity) until the turn lets go */
-.turn-hide { opacity: 0 !important; transition: opacity var(--turn-leave, 180ms) var(--turn-leave-e, cubic-bezier(.4,0,1,1)) !important; pointer-events: none !important; }
-.turn-show { opacity: 1 !important; transition: opacity var(--turn-arrive, 240ms) var(--turn-arrive-e, cubic-bezier(.22,1,.36,1)) !important; }
+[data-turn="hide"] { opacity: 0 !important; transition: opacity var(--turn-leave, 180ms) var(--turn-leave-e, cubic-bezier(.4,0,1,1)) !important; pointer-events: none !important; }
+[data-turn="show"] { opacity: 1 !important; transition: opacity var(--turn-arrive, 240ms) var(--turn-arrive-e, cubic-bezier(.22,1,.36,1)) !important; }
 /* ================= North chat */
 .chat-bounds { position: fixed; inset: 12px; pointer-events: none; z-index: 0; }
 .chat-veil { position: fixed; inset: 0; z-index: 60; background: rgba(236,240,244,.3); -webkit-backdrop-filter: blur(var(--veil-blur, 10px)) saturate(1.05); backdrop-filter: blur(var(--veil-blur, 10px)) saturate(1.05); }
@@ -4668,8 +4668,10 @@ html:has(.ms-wrap) .demo-land { display: none; }
    no room it is exactly where it rests, so a file arriving never jumps the talk sideways (it snapped 57px to the left edge first) */
 .chat-shell.is-full.has-doc { --doc-c: calc((100cqw - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
 .chat-shell.is-full.has-chats.has-doc { --doc-c: calc((100cqw - 264px - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
-.chat-shell.is-full.has-doc .chat-list { padding-left: max(28px, var(--doc-c)) !important; padding-right: calc(var(--doc-w, 0px) + max(28px, var(--doc-c))) !important; }
-.chat-shell.is-full.has-doc .chat-compose { padding-left: max(16px, calc(var(--doc-c) - 12px)) !important; padding-right: calc(var(--doc-w, 0px) + max(16px, calc(var(--doc-c) - 12px))) !important; }
+/* --doc-l, set with --doc-w on every frame of the file's move (files.jsx edge), is the column's left edge on its way over */
+.chat-shell.is-full.has-doc { --doc-x: var(--doc-l, max(28px, var(--doc-c))); }
+.chat-shell.is-full.has-doc .chat-list { padding-left: var(--doc-x) !important; padding-right: calc(var(--doc-w, 0px) + var(--doc-x)) !important; }
+.chat-shell.is-full.has-doc .chat-compose { padding-left: max(16px, calc(var(--doc-x) - 12px)) !important; padding-right: calc(var(--doc-w, 0px) + max(16px, calc(var(--doc-x) - 12px))) !important; }
 .chat-shell.is-full.doc-out .chat-compose { transition: padding .5s cubic-bezier(.32,.72,0,1); }
 /* a conversation's top is just its title, beside everyone in it */
 .gw-item .fx-h.is-bare { align-items: center; }

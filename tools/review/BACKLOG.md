@@ -30,6 +30,10 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 - Now and then at 2560 a React render (about 100ms of scripts, the scheduler's MessagePort task) lands while a task page grows
   out of its row on Work (north-turns.js: "stalls while it fades"). Seen once in four runs; find what renders a beat after the
   page mounts and hold it until the grow is done.
+- The sidebar's fold to its rail (a question asked from a page opens the chat full and folds the sidebar): its collapse button
+  jumps 8px in one frame, from its place in the header to position absolute, left 4px (shell.html .is-rail .side-head
+  .ibtn:last-child; only `right` is transitioned). Seen by north-turns.js at 2560, Dec 15. Pre-existing.
+- At 2560, a React render (about 160ms of scripts) sometimes lands while ⌘K's chat fades in (north-turns.js, 1 run in 5).
 - A new chat's texture takes about 170ms to build once Ask North has arrived (it now waits for the turn, so it never stalls the
   fade, but typing in that moment waits for it). Build it in pieces, or once ahead of time.
 - Leftovers (Dec 15): on the system page, the K bubble's subject line (its caption, under(), follow's subject and the .kc-t

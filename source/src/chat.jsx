@@ -20,7 +20,7 @@ import { getWho, useWho, seatOf } from "./seat.js";
 import { PEOPLE, peopleIn, titleOf, talk } from "./team-talk.js";
 import { PHOTOS } from "./photos.js";
 import { FileCard, openFile, showFile } from "./files.jsx";
-import { turn, turnBusy, turning } from "./turn.js";
+import { turn, turnBusy, turning, onceChanged } from "./turn.js";
 import { TEAM_CUT } from "./team-art.js";
 import { Face } from "./agents-team.jsx";
 import { ROOM_OF_THREAD, ROOMS, dealIn, liveTake, takeOf, nextOf, jobFor } from "./account.jsx";
@@ -3261,7 +3261,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   };
   api.current = {
     open: () => summon(), // just talking: ⌘K, the sidebar row, typing anywhere → centred field (or where you last left it)
-    talk: (q) => { const pi = q && pinIntent(q); if (pi) { setChat("__new"); setCont(null); const r = pinByName(pi, q, null); if (r === "quiet") return; if (r) { open({ mode: "full", quote: null }); return; } } setChat("__new"); setCont(null); setHeld(null); open({ mode: "full", quote: null }); if (q) setTimeout(() => send(q, null), 120); }, // Home's field, the sidebar row: a fresh chat, your history beside it
+    talk: (q) => { const pi = q && pinIntent(q); if (pi) { setChat("__new"); setCont(null); const r = pinByName(pi, q, null); if (r === "quiet") return; if (r) { open({ mode: "full", quote: null }); return; } } setChat("__new"); setCont(null); setHeld(null); open({ mode: "full", quote: null }); if (q && !onceChanged(() => send(q, null))) setTimeout(() => send(q, null), 120); }, // Home's field, the sidebar row: a fresh chat, your history beside it
     type: (t) => open({ text: t }), // started typing in Home's ask field: carry on in the chat
     ask: (q, qt) => { openCtx(); setTimeout(() => send(q, qt ?? null), 120); }, // an Ask North button: about something → docked
     toggle: () => (isOpen(stRef.current) ? close() : summon()),

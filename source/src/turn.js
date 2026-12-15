@@ -47,8 +47,9 @@ let run = null; // the turn in progress. Asked again while it's still fading out
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 const wait = (n) => new Promise((r) => setTimeout(r, n));
 const vars = () => { const s = document.documentElement.style; s.setProperty("--turn-leave", `${ms(T.leave)}ms`); s.setProperty("--turn-leave-e", bez(T.leave)); s.setProperty("--turn-arrive", `${ms(T.arrive)}ms`); s.setProperty("--turn-arrive-e", bez(T.arrive)); };
-const show = (e) => { e.classList.remove("turn-hide"); e.classList.add("turn-show"); };
-const off = (e) => e.classList.remove("turn-hide", "turn-show");
+// marked with an attribute React doesn't own: a class added to a box React draws is wiped the next time React sets its className
+// (the chat's, as the question landed in it, showed it at full strength in the middle of the turn)
+const hide = (e) => e.setAttribute("data-turn", "hide"), show = (e) => e.setAttribute("data-turn", "show"), off = (e) => e.removeAttribute("data-turn");
 
 // a move that would be stalled by a heavy first frame (a file page growing out of its row while what's in it is still being drawn)
 // starts once the page is calm: a quick frame after the heavy ones, or at most `max` ms
@@ -58,6 +59,9 @@ export const whenCalm = (fn, max = 260) => { const t0 = performance.now(); let l
   const tick = (t) => { if (dead) return; if (last) { const d = t - last; best = Math.min(best, d); quick = d < Math.min(150, best * 2 + 8) ? quick + 1 : 0; } last = t;
     if (quick >= 1 || t - t0 > max) fn(); else r = requestAnimationFrame(tick); };
   r = requestAnimationFrame(tick); return () => { dead = true; cancelAnimationFrame(r); }; };
+// something the change sets going a beat later (the question asked as the chat opens): inside a turn's change it happens right
+// after the change, still unseen, so the chat arrives with the question already in it (it landed after, and the composer jumped)
+export const onceChanged = (fn) => { if (run && run.changing) { run.later.push(fn); return true; } return false; };
 // something heavy that can wait (a new chat's texture) waits until no turn is under way, so it never stalls a fade
 export const turnBusy = () => !!run;
 // a page that turns in the panel skips its own fade (the turn is its fade): pages read this as they come and go
@@ -78,17 +82,17 @@ export function turn(how, { change, to, ready, after }) {
   // one hides it too
   const prev = run; if (prev) prev.dead = true;
   vars();
-  const me = (run = { how, change, to, ready, after, changed: false, dead: false, held: new Set() });
+  const me = (run = { how, change, to, ready, after, changed: false, dead: false, held: new Set(), later: [] });
   me.done = (async () => {
     const t0 = performance.now(), leave = ms(T.leave), mark = (p) => performance.mark(`turn:${how}:${p}`); mark("out");
     // out: everything in the region fades, seen or covered (a page under the chat changes unseen, never under a chat half gone)
-    const gone = (e) => { e.style.setProperty("transition", "none", "important"); e.classList.remove("turn-show"); e.classList.add("turn-hide"); void getComputedStyle(e).opacity; e.style.removeProperty("transition"); };
-    R.els().forEach((e) => { if (R.under && R.under(e)) gone(e); else { e.classList.remove("turn-show"); e.classList.add("turn-hide"); } me.held.add(e); });
+    const gone = (e) => { e.style.setProperty("transition", "none", "important"); hide(e); void getComputedStyle(e).opacity; e.style.removeProperty("transition"); };
+    R.els().forEach((e) => { if (R.under && R.under(e)) gone(e); else hide(e); me.held.add(e); });
     if (prev) prev.held.forEach((e) => { if (!me.held.has(e)) { show(e); setTimeout(() => off(e), ms(T.arrive) + 20); } });
     // the change waits until the region is fully out (and a frame more, so the last frame of the fade is painted)
     await frame(); { const left = leave - (performance.now() - t0); if (left > 0) await wait(left); } await frame(); if (me.dead) return;
     me.changed = true; mark("change");
-    me.changing = true; try { flushSync(() => me.change()); if (me.after) flushSync(() => me.after()); } catch (err) { console.error(err); } me.changing = false;
+    me.changing = true; try { flushSync(() => me.change()); me.changing = false; me.later.forEach((f) => flushSync(f)); if (me.after) flushSync(() => me.after()); } catch (err) { console.error(err); } me.changing = false;
     // what the change put in the region starts hidden too (no fade: it was never seen)
     R.els().forEach((e) => { if (!me.held.has(e)) { gone(e); me.held.add(e); } });
     // the new thing laid out (two frames), and in place if it comes a beat after the change
