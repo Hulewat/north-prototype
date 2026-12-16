@@ -485,7 +485,8 @@ export function Heatmap({ M, P, open, setOpen, go, link, setLink = () => {} }) {
   const BAR = useMemo(() => bezier(M.health.headBar.ease), [JSON.stringify(M.health.headBar.ease)]);
   const building = P.cells < M.health.flowSpread + Math.max(0, M.health.headLag) + Math.max(fade.duration, M.health.barWait + M.health.headBar.duration);
   return (
-    <div className={`hm hm-t${link && link.from === "talk" ? " is-linking" : ""}${building ? " is-building" : ""}`} ref={ref} onPointerLeave={() => { leave(); setLink(null); }}>
+    // (hm-x: where the card is too narrow for the grid, a small laptop, the squares scroll sideways inside it and the lanes hold still)
+    <div className="hm-x"><div className={`hm hm-t${link && link.from === "talk" ? " is-linking" : ""}${building ? " is-building" : ""}`} ref={ref} onPointerLeave={() => { leave(); setLink(null); }}>
       {LANES.map(([lane, dept, score, tiles], r) => {
         // the category rides the same wave as its squares: same clock, same fade and easing, reached a beat after the row under it
         const hs = P.cells - dist[`h-${r}`] * M.health.flowSpread - M.health.headLag, hd = Math.max(0.01, fade.duration);
@@ -530,7 +531,7 @@ export function Heatmap({ M, P, open, setOpen, go, link, setLink = () => {} }) {
       <AnimatePresence>
         {open && <HeatOpen key={`o-${open.r}-${open.c}`} r={open.r} c={open.c} W={W} M={M} onClose={() => setOpen(null)} go={go} />}
       </AnimatePresence>
-    </div>
+    </div></div>
   );
 }
 
