@@ -12,13 +12,18 @@ export const CW = 641, CH = 190;
 export const geo = (cw = 641, ch = 190, n = 6, x0 = 44) => { const pitch = (cw - x0) / n; return { n, CW: cw, CH: ch, x0, top: 20, base: ch - 22, pitch, MX: (i) => x0 + pitch * i + pitch / 2, bw: Math.min(44, pitch * 0.62) }; };
 export const GeoCtx = createContext(geo());
 // a y-axis label's width in the charts' own type (11px, 500), in the page's font
-export const labW = (t, px = 11, wt = 500) => { const c = (labW.c ||= document.createElement("canvas").getContext("2d")); c.font = `${wt} ${px}px ${getComputedStyle(document.body).fontFamily}`; return c.measureText(t).width; };
+// measured once per label: charts redraw every frame while they build, so a width is never measured twice (a measure a frame stalled
+// opens: north-turns, Dec 16). Kept only once the page's fonts have loaded, so a fallback font's width never sticks
+export const labW = (t, px = 11, wt = 500) => { const k = `${wt} ${px} ${t}`, m = (labW.m ||= new Map()); if (m.has(k)) return m.get(k);
+  const c = (labW.c ||= document.createElement("canvas").getContext("2d")), ok = !document.fonts || document.fonts.status === "loaded";
+  if (ok && !labW.f) labW.f = getComputedStyle(document.body).fontFamily; c.font = `${wt} ${px}px ${labW.f || getComputedStyle(document.body).fontFamily}`;
+  const w = c.measureText(t).width; if (ok) m.set(k, w); return w; };
 // a chart's y-axis gutter fits its widest label and the 8px Axis keeps to the plot, so that label stands on the same left edge as
 // the words above and below the chart (Seth, Dec 16: "this isnt even aligned the graph to everything else"). Its key, beside it in
 // the same box, is centred past the gutter (--ax)
-function FitAxis({ labels, children }) {
-  const G0 = useContext(GeoCtx), ref = useRef(null), ax = Math.ceil(Math.max(...labels.map((l) => labW(l)))) + 8;
-  const G = useMemo(() => geo(G0.CW, G0.CH, G0.n, ax), [G0.CW, G0.CH, G0.n, ax]);
+function FitAxis({ labels, n, children }) {
+  const G0 = useContext(GeoCtx), ref = useRef(null), ax = Math.ceil(Math.max(...labels.map((l) => labW(l)))) + 8, N = n || G0.n;
+  const G = useMemo(() => geo(G0.CW, G0.CH, N, ax), [G0.CW, G0.CH, N, ax]);
   useLayoutEffect(() => { const box = ref.current && ref.current.parentElement; if (box) box.style.setProperty("--ax", `${ax}px`); }, [ax]);
   return <GeoCtx.Provider value={G}><span ref={ref} style={{ display: "contents" }} aria-hidden="true" />{children}</GeoCtx.Provider>;
 }
@@ -86,8 +91,10 @@ function Target({ y, label, p, sub, marks = [] }) {
     </g>
   );
 }
-const Months = ({ p, labels = MONTHS, hov }) => { const { MX, base } = useContext(GeoCtx); return labels.map((m, i) => (
-  <text key={m} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === 5 || hov === i ? 600 : 400} fill={i === 5 || hov === i ? C.navy : C.ink} opacity={win(p, 0, 0.3)} style={{ transition: "fill .2s" }}>{m}</text>
+// the months under a chart, any count: the newest (the month to date) in navy; where they'd crowd (under 30px apart, 12 on a phone)
+// every other one shows, the newest always, and a hovered one always
+const Months = ({ p, labels = MONTHS, hov }) => { const { MX, base, pitch } = useContext(GeoCtx), L = labels.length - 1, every = pitch < 30 ? 2 : 1; return labels.map((m, i) => ((L - i) % every === 0 || hov === i) && (
+  <text key={i} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === L || hov === i ? 600 : 400} fill={i === L || hov === i ? C.navy : C.ink} opacity={win(p, 0, 0.3)} style={{ transition: "fill .2s" }}>{m}</text>
 )); };
 const topBar = (x, y, w, h, r = 3) => { r = Math.min(r, h, w / 2); return `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`; };
 
@@ -137,48 +144,48 @@ function ColumnTip({ i, y, tip, hold }) {
 // ---------- Monthly · bars (Total ARR, Felix ARR, Net new ARR)
 // ghost: a mover row hovered beside the chart: { v: October without it, col, label }. October's bar shows the row's share
 // (a gain or a part is the tinted top of the bar; a loss is the dashed box it took away) and a rule where October would be
-export const MonthlyBars = (pr) => <FitAxis labels={pr.ticks.map(pr.fmt || String)}><MonthlyBarsIn {...pr} /></FitAxis>;
-function MonthlyBarsIn({ p, vals, lo, hi, ticks, fmt = (v) => String(v), tgt, tLabel, color, valFmt = fmt, better, ghost }) {
+export const MonthlyBars = (pr) => <FitAxis labels={pr.ticks.map(pr.fmt || String)} n={pr.vals.length}><MonthlyBarsIn {...pr} /></FitAxis>;
+function MonthlyBarsIn({ p, vals, labels = MONTHS, lo, hi, ticks, fmt = (v) => String(v), tgt, tLabel, color, valFmt = fmt, better, ghost }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const { E, spread } = useContext(MotionCtx);
   const [hov, onMove, onLeave, holdHov] = useColumnHover((i) => Y(vals[i]));
   const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
   const mtd = mix(color, C.white, 0.45);
-  const grid = ticks.filter((t) => t !== lo);
+  const grid = ticks.filter((t) => t !== lo), N = vals.length, last = N - 1; // any count of months: the newest is the month to date
   return (
     <div className="mo-plot" onPointerMove={onMove} onPointerLeave={onLeave}>
     <svg viewBox={`0 0 ${CW} ${CH}`} className="mo-svg">
       <Axis ticks={ticks} Y={Y} fmt={fmt} b0={lo} p={p} />
       <g filter="url(#grain)">
         {vals.map((v, i) => {
-          const g = E(stag(win(p, 0.05, 0.7), i, 6, spread));
+          const g = E(stag(win(p, 0.05, 0.7), i, N, spread));
           const h = (base - Y(v)) * g;
-          const on = ghost ? 5 : hov;
-          return <path key={i} d={topBar(MX(i) - bw / 2, base - h, bw, h)} fill={i === 5 ? mtd : color} opacity={on != null && on !== i ? 0.45 : 1} style={{ transition: "opacity .25s" }} />;
+          const on = ghost ? last : hov;
+          return <path key={i} d={topBar(MX(i) - bw / 2, base - h, bw, h)} fill={i === last ? mtd : color} opacity={on != null && on !== i ? 0.45 : 1} style={{ transition: "opacity .25s" }} />;
         })}
       </g>
       {vals.map((v, i) => {
-        const g = E(stag(win(p, 0.05, 0.7), i, 6, spread)), topY = base - (base - Y(v)) * g;
+        const g = E(stag(win(p, 0.05, 0.7), i, N, spread)), topY = base - (base - Y(v)) * g;
         return (
-          <g key={i} pointerEvents="none" opacity={(ghost ? 5 : hov) != null && (ghost ? 5 : hov) !== i ? 0.45 : 1}>
+          <g key={i} pointerEvents="none" opacity={(ghost ? last : hov) != null && (ghost ? last : hov) !== i ? 0.45 : 1}>
             {grid.filter((t) => Y(t) > topY + 1).map((t) => <rect key={t} x={MX(i) - bw / 2} y={Y(t) - 0.375} width={bw} height="0.75" fill={C.paper} />)}
           </g>
         );
       })}
       <Target y={Y(tgt)} label={tLabel} p={p} marks={vals.map((v, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(v), base])} />
-      {ghost && (() => { const x = MX(5) - bw / 2, yL = Y(vals[5]), yG = clamp(Y(ghost.v), top - 4, base), up = yG < yL;
+      {ghost && (() => { const x = MX(last) - bw / 2, yL = Y(vals[last]), yG = clamp(Y(ghost.v), top - 4, base), up = yG < yL;
         return <g pointerEvents="none">
           {up ? <rect x={x + 0.5} y={yG} width={bw - 1} height={yL - yG} rx="2" fill="none" stroke={ghost.col} strokeWidth="1" strokeDasharray="3 2" />
             : <rect x={x} y={yL} width={bw} height={yG - yL} fill={ghost.col} opacity="0.4" />}
           <line x1={x - 6} x2={x + bw + 6} y1={yG} y2={yG} stroke={ghost.col} strokeWidth="1.5" />
         </g>; })()}
-      <Months p={p} hov={ghost ? 5 : hov} />
+      <Months p={p} labels={labels} hov={ghost ? last : hov} />
     </svg>
-    {ghost ? <ColumnTip i={5} y={clamp(Math.min(Y(vals[5]), Y(ghost.v)), top, base) - 4} tip={ghost.tip} />
+    {ghost ? <ColumnTip i={last} y={clamp(Math.min(Y(vals[last]), Y(ghost.v)), top, base) - 4} tip={ghost.tip} />
     : <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(vals[hov]) : 0} tip={hov == null ? {} : {
-      eyebrow: hov === 5 ? <><i className="tip-sw" style={{ background: mtd }} />Oct · month to date</> : MONTHS[hov],
+      eyebrow: hov === last ? <><i className="tip-sw" style={{ background: mtd }} />{labels[last]} · month to date</> : labels[hov],
       title: valFmt(vals[hov]),
-      rows: [...(hov > 0 ? [{ k: `vs ${MONTHS[hov - 1]}`, v: `${vals[hov] >= vals[hov - 1] ? "+" : "−"}${valFmt(Math.abs(vals[hov] - vals[hov - 1]))}`, vc: moveColor(vals[hov] - vals[hov - 1], better) }] : []), { k: vals[hov] >= tgt ? "Over target" : "To target", v: valFmt(Math.abs(tgt - vals[hov])) }],
+      rows: [...(hov > 0 ? [{ k: `vs ${labels[hov - 1]}`, v: `${vals[hov] >= vals[hov - 1] ? "+" : "−"}${valFmt(Math.abs(vals[hov] - vals[hov - 1]))}`, vc: moveColor(vals[hov] - vals[hov - 1], better) }] : []), { k: vals[hov] >= tgt ? "Over target" : "To target", v: valFmt(Math.abs(tgt - vals[hov])) }],
     }} />}
     </div>
   );
@@ -229,14 +236,14 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
 
 // ---------- Monthly · line on a zoomed axis (NRR) — Seth's striped line
 // ghost (see MonthlyBars): the September → October step drawn again, dashed, to where October would be without the row
-export const MonthlyLine = (pr) => <FitAxis labels={pr.ticks.map(pr.fmt || ((v) => `${v}%`))}><MonthlyLineIn {...pr} /></FitAxis>;
-function MonthlyLineIn({ p, vals, lo, hi, ticks, tgt, tLabel, color, fmt = (v) => `${v}%`, valFmt = (v) => `${v.toFixed(1)}%`, unit = "pts", better, ghost }) {
+export const MonthlyLine = (pr) => <FitAxis labels={pr.ticks.map(pr.fmt || ((v) => `${v}%`))} n={pr.vals.length}><MonthlyLineIn {...pr} /></FitAxis>;
+function MonthlyLineIn({ p, vals, labels = MONTHS, lo, hi, ticks, tgt, tLabel, color, fmt = (v) => `${v}%`, valFmt = (v) => `${v.toFixed(1)}%`, unit = "pts", better, ghost }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
-  const pts = vals.map((v, i) => [MX(i), Y(v)]);
-  const s = SWEEP(win(p, 0.05, 0.8)), sx = lerp(pts[0][0], pts[5][0], s);
-  const at = (x) => { let k = 1; while (k < 5 && pts[k][0] < x) k++; const [xa, ya] = pts[k - 1], [xb, yb] = pts[k]; return ya + ((yb - ya) * (x - xa)) / (xb - xa); };
-  const stripes = []; for (let x = pts[0][0] + 2; x < pts[5][0]; x += 4) stripes.push(x);
+  const pts = vals.map((v, i) => [MX(i), Y(v)]), last = vals.length - 1; // any count of months: the newest is the month to date
+  const s = SWEEP(win(p, 0.05, 0.8)), sx = lerp(pts[0][0], pts[last][0], s);
+  const at = (x) => { let k = 1; while (k < last && pts[k][0] < x) k++; const [xa, ya] = pts[k - 1], [xb, yb] = pts[k]; return ya + ((yb - ya) * (x - xa)) / (xb - xa); };
+  const stripes = []; for (let x = pts[0][0] + 2; x < pts[last][0]; x += 4) stripes.push(x);
   const [hov, onMove, onLeave, holdHov] = useColumnHover((i) => Y(vals[i]), true);
   return (
     <div className="mo-plot" onPointerMove={onMove} onPointerLeave={onLeave}>
@@ -249,20 +256,20 @@ function MonthlyLineIn({ p, vals, lo, hi, ticks, tgt, tLabel, color, fmt = (v) =
         <path d={pts.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join("")} fill="none" stroke={color} strokeWidth="1.75" strokeLinejoin="round" />
       </g>
       {hov != null && <line x1={MX(hov)} x2={MX(hov)} y1={Y(vals[hov])} y2={base} stroke={color} strokeWidth="0.75" strokeDasharray="2 2" />}
-      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={(hov === i ? 4.5 : i === 5 ? 3.5 : 2.5) * (s >= 1 ? 1 : clamp((sx - x + 2) / 6))} fill={color} style={{ transition: "r .2s" }} />)}
+      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={(hov === i ? 4.5 : i === last ? 3.5 : 2.5) * (s >= 1 ? 1 : clamp((sx - x + 2) / 6))} fill={color} style={{ transition: "r .2s" }} />)}
       <Target y={Y(tgt)} label={tLabel} p={p} marks={[...pts.map(([x, y]) => [x - 5, x + 5, y - 5, y + 5]), ...pts.slice(1).flatMap(([xb, yb], k) => { const [xa, ya] = pts[k]; return Array.from({ length: 8 }, (_, j) => { const xm = xa + ((xb - xa) * (j + 0.5)) / 8, ym = ya + ((yb - ya) * (j + 0.5)) / 8; return [xm - 3, xm + 3, ym - 2, ym + 2]; /* only the line itself: the faint stripes under it can carry the label (it has a paper halo) */ }); })]} />
-      {ghost && (() => { const [xp, yp] = pts[4], [xl, yl] = pts[5], yG = clamp(Y(ghost.v), top - 4, base);
+      {ghost && (() => { const [xp, yp] = pts[last - 1], [xl, yl] = pts[last], yG = clamp(Y(ghost.v), top - 4, base);
         return <g pointerEvents="none">
           <path d={`M${xp} ${yp}L${xl} ${yl}`} stroke={color} strokeWidth="3" strokeLinecap="round" fill="none" />
           <path d={`M${xp} ${yp}L${xl} ${yG}`} stroke={ghost.col} strokeWidth="1.5" strokeDasharray="3 3" fill="none" />
           <circle cx={xl} cy={yG} r="4.5" fill={C.paper} stroke={ghost.col} strokeWidth="1.5" />
         </g>; })()}
-      <Months p={p} hov={ghost ? 5 : hov} />
+      <Months p={p} labels={labels} hov={ghost ? last : hov} />
     </svg>
-    {ghost ? <ColumnTip i={5} y={clamp(Math.min(pts[5][1], Y(ghost.v)), top, base) - 8} tip={ghost.tip} />
+    {ghost ? <ColumnTip i={last} y={clamp(Math.min(pts[last][1], Y(ghost.v)), top, base) - 8} tip={ghost.tip} />
     : <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(vals[hov]) - 6 : 0} tip={hov == null ? {} : {
-      eyebrow: hov === 5 ? "Oct · month to date" : MONTHS[hov], title: valFmt(vals[hov]),
-      rows: [...(hov > 0 ? [{ k: `vs ${MONTHS[hov - 1]}`, v: `${vals[hov] >= vals[hov - 1] ? "+" : "−"}${Math.abs(vals[hov] - vals[hov - 1]).toFixed(1)} ${unit}`, vc: moveColor(vals[hov] - vals[hov - 1], better) }] : []), { k: vals[hov] >= tgt ? "Over target" : "To target", v: `${Math.abs(tgt - vals[hov]).toFixed(1)} ${unit}` }],
+      eyebrow: hov === last ? `${labels[last]} · month to date` : labels[hov], title: valFmt(vals[hov]),
+      rows: [...(hov > 0 ? [{ k: `vs ${labels[hov - 1]}`, v: `${vals[hov] >= vals[hov - 1] ? "+" : "−"}${Math.abs(vals[hov] - vals[hov - 1]).toFixed(1)} ${unit}`, vc: moveColor(vals[hov] - vals[hov - 1], better) }] : []), { k: vals[hov] >= tgt ? "Over target" : "To target", v: `${Math.abs(tgt - vals[hov]).toFixed(1)} ${unit}` }],
     }} />}
     </div>
   );

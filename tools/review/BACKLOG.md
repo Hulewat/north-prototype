@@ -106,3 +106,10 @@ None yet.
   on the phone.
 
 - (Dec 16, done) The chat's top bar has no title (Seth: "i dont think we need anything"); lint 19 covers the chat again.
+
+- (Dec 16) north-turns at 1024/2560 reports a different one-off stall or 8px snap almost every run (MessagePort / FrameRequestCallback
+  script time): noise from frame timing, not the build. Make it repeat a failing open or close twice more and report it only if it
+  fails again, so a real regression stands out. (The known 2560 sidebar snap repeats every run: a real one, still open.)
+- (Dec 16, NEXT after the day's items) Desktop's open tile at 1024 is broken (before today's work too): the side panel keeps 420px, the
+  chart gets ~230px, its tabs ride over the title and its key stacks. The side panel should scale with the tile (or stack under the
+  chart below ~900px), and the chart draw at its real width.

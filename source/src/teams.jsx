@@ -17,7 +17,7 @@ import { AgentMark, AGENTS, RowHover } from "./agents.jsx";
 import { PHOTOS } from "./photos.js";
 import { PEOPLE } from "./team-talk.js";
 import { DotSphere, LetterLight, useTick } from "./goals.jsx";
-import { Bars, GeoCtx, geo, mix } from "./open-charts.jsx";
+import { Bars, GeoCtx, geo, mix, labW } from "./open-charts.jsx";
 import { Field } from "./forms.jsx";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -475,8 +475,7 @@ const WK = [["Aug 17", 31], ["Aug 24", 24], ["Aug 31", 23], ["Sep 7", 24], ["Sep
 
 // Company Health's bar chart, drawn at this section's own width (one viewBox unit a pixel, so its type matches the Dashboard's), with
 // the Dashboard's key under it. It builds in once, as the page opens
-// a y-axis label's width in the chart's own type (11px, 500), read from the page's font
-const labW = (t) => { const c = (labW.c ||= document.createElement("canvas").getContext("2d")); c.font = `500 11px ${getComputedStyle(document.body).fontFamily}`; return c.measureText(t).width; };
+
 function TeamBars({ cols, hi, ticks, fmt, now, sel, onPick, keys, ask, H = 230 }) {
   const ref = useRef(null), [w, setW] = useState(0), [p, setP] = useState(0);
   useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth))); ro.observe(el); setW(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);

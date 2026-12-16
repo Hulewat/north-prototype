@@ -30,6 +30,7 @@ import { AgentsTeams } from "./agents-team.jsx";
 import { Chat, CHAT_TILES, ChatVisual, EdgeFly, CARRY } from "./chat.jsx";
 import { ArrPage } from "./arr.jsx";
 import { ARR, ARR_START, MOVES, MOVE_C, arrData, OCT_TARGET } from "./arr-data.js";
+import { Drop } from "./drop.jsx";
 import { ActionsCtx, PinIcon, AskChartIcon, PinButton, AskButton, canon, isStaple, tileOf } from "./actions.jsx";
 import { MetricPage } from "./metric.jsx";
 import { Department, FilesPage } from "./dept.jsx";
@@ -865,19 +866,35 @@ function Drill({ r, onBack }) {
 // the chart; who is in the row is a click away (every account, over the side panel)
 const ghostOf = (m, r) => { if (!r || r.without == null) return null; const vf = (m.series && m.series.valFmt) || m.valFmt || String;
   return { v: r.without, col: r.vc, tip: { eyebrow: `October without ${r.n.charAt(0).toLowerCase() + r.n.slice(1)}`, title: vf(r.without), act: false } }; };
-function LensChart({ m, lens, p, ghost }) {
+// ---- a monthly chart's window (Seth, Dec 16: "yeah we should add the filter"). The months come from the ARR source the ARR movement
+// page reads (arr-data: January 2025 to October, October to date); a metric offers the windows its history fills, never a month it
+// doesn't have (Felix ARR starts in May 2026). The default, the last 6 months, draws exactly as before
+const H25 = arrData("all", "2025"), H26 = arrData("all", "2026");
+const MON3 = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], HIST_LABS = [...MON3, ...MON3.slice(0, 10)];
+const hist = (k) => [...H25[k], ...H26[k].slice(0, 10)].map((v) => (v == null ? null : +v));
+const HIST = { end: hist("end"), net: hist("net"), felix: hist("felix"), nrr: hist("nrr"), grr: hist("grr"), avg: hist("avg") };
+const HKEY = { total: "end", netnew: "net", felix: "felix", nrr: "nrr", "arr-oct": "end", "arr-dec": "end", "goal-arr": "end", "arr-left": "net" };
+export const RANGES = [["3", "Last 3 months", 3], ["6", "Last 6 months", 6], ["ytd", "Year to date", 10], ["12", "Last 12 months", 12]];
+export const rangesFor = (m) => { const h = HIST[HKEY[m.id] || m.hist]; if (!h) return []; const ok = RANGES.filter(([, , n]) => h.slice(-n).every((v) => v != null)); return ok.length > 1 ? ok : []; };
+// a scale for any window: zero-based where the chart was, otherwise a floor under the lowest month, steps of 1, 2, 2.5 or 5
+const niceScale = (vals, tgt, zero) => { const all = [...vals, tgt].filter((v) => v != null), mx = Math.max(...all), mn = Math.min(...all), lo0 = zero ? 0 : mn - (mx - mn) * 0.2;
+  const step = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10].find((st) => (mx - lo0) / st <= 4) || 10, lo = zero ? 0 : Math.floor(lo0 / step) * step;
+  const ticks = []; for (let v = lo; v <= mx + 1e-9; v += step) ticks.push(+v.toFixed(2)); return { lo, hi: mx + step * 0.35, ticks }; };
+function windowOf(m, range, tgt, zero) { if (!range || range === "6") return null; const h = HIST[HKEY[m.id] || m.hist], r = RANGES.find((x) => x[0] === range);
+  if (!h || !r) return null; const vals = h.slice(-r[2]); if (vals.some((v) => v == null)) return null; return { vals, labels: HIST_LABS.slice(-r[2]), ...niceScale(vals, tgt, zero) }; }
+function LensChart({ m, lens, p, ghost, range }) {
   if (m.series) {
-    const S = m.series, col = m.fill;
+    const S = m.series, col = m.fill, R = lens === "monthly" ? windowOf(m, range, S.tgt, S.lo === 0) : null;
     if (lens === "pace") return <PaceLine p={p} color={col} start={S.start} tgt={S.tgt} now={S.now} lo={S.plo} hi={S.phi} ticks={S.pticks} fmt={S.pfmt || S.valFmt} wob={(S.phi - S.plo) * 0.015} />;
     if (lens === "segment") return <Segments p={p} color={col} rows={S.segs} scale={(v) => v / S.tot} fmt={S.valFmt} />;
     if (lens === "kind") return <ByKind p={p} data={S.kind} />;
-    if (S.line) return <MonthlyLine p={p} color={col} vals={S.vals} lo={S.lo} hi={S.hi} ticks={S.ticks} tgt={S.tgt} tLabel={S.tLabel} fmt={S.fmt} valFmt={S.valFmt} unit={S.unit} ghost={ghost} />;
-    return <MonthlyBars p={p} color={col} vals={S.vals} lo={S.lo} hi={S.hi} ticks={S.ticks} fmt={S.fmt} tgt={S.tgt} tLabel={S.tLabel} valFmt={S.valFmt} ghost={ghost} />;
+    if (S.line) return <MonthlyLine p={p} color={col} vals={R ? R.vals : S.vals} labels={R ? R.labels : undefined} lo={R ? R.lo : S.lo} hi={R ? R.hi : S.hi} ticks={R ? R.ticks : S.ticks} tgt={S.tgt} tLabel={S.tLabel} fmt={S.fmt} valFmt={S.valFmt} unit={S.unit} ghost={ghost} />;
+    return <MonthlyBars p={p} color={col} vals={R ? R.vals : S.vals} labels={R ? R.labels : undefined} lo={R ? R.lo : S.lo} hi={R ? R.hi : S.hi} ticks={R ? R.ticks : S.ticks} fmt={S.fmt} tgt={S.tgt} tLabel={S.tLabel} valFmt={S.valFmt} ghost={ghost} />;
   }
   const col = m.id === "netnew" ? C.navyFill : m.fill;
   if (m.id === "nrr") return lens === "segment"
     ? <Segments p={p} color={col} rows={[["Medium+", 100.3], ["Ind & Small", 97.5]]} scale={(v) => (v - 95) / 10} fmt={(v) => `${v.toFixed(1)}%`} tick={(100 - 95) / 10} tickLabel="Target 100.0%" note="Bars run 95% → 105% · hover a dot for the gap to target" />
-    : <MonthlyLine p={p} color={col} vals={[99.1, 99.8, 100.2, 99.4, 100.7, 99.9]} lo={98.5} hi={101.5} ticks={[99, 100, 101]} tgt={100} tLabel="Target 100.0%" ghost={ghost} />;
+    : (() => { const R = windowOf(m, range, 100, false); return <MonthlyLine p={p} color={col} vals={R ? R.vals : [99.1, 99.8, 100.2, 99.4, 100.7, 99.9]} labels={R ? R.labels : undefined} lo={R ? R.lo : 98.5} hi={R ? R.hi : 101.5} ticks={R ? R.ticks : [99, 100, 101]} tgt={100} tLabel="Target 100.0%" ghost={ghost} />; })();
   const S = {
     felix: { vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], lo: 0, hi: 15, ticks: [0, 5, 10, 15], tgt: 13.06, start: 11.55, now: 12.99, plo: 11.5, phi: 13.3, pticks: [12, 13] },
     total: { vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [25, 30, 35], tgt: 36, start: 34.15, now: 35.75, plo: 34, phi: 36.4, pticks: [34, 35, 36], segs: [["Medium+", 31.10, "87.0%"], ["Ind & Small", 4.65, "13.0%"], ["Unknown team size", 0, "0.0%"]], tot: 35.75 },
@@ -887,7 +904,8 @@ function LensChart({ m, lens, p, ghost }) {
   if (lens === "pace") return <PaceLine p={p} color={col} start={S.start} tgt={S.tgt} now={S.now} lo={S.plo} hi={S.phi} ticks={S.pticks} fmt={(v) => (v === 0 ? "$0" : `$${+v.toFixed(2)}M`)} wob={(S.phi - S.plo) * 0.015} />;
   if (lens === "segment") return <Segments p={p} color={col} rows={S.segs} scale={(v) => v / S.tot} fmt={(v) => (v ? `$${v.toFixed(2)}M` : "$0")} />;
   if (lens === "kind") return <ByKind p={p} data={NET_KIND} />;
-  return <MonthlyBars p={p} color={col} vals={S.vals} lo={S.lo} hi={S.hi} ticks={S.ticks} fmt={fmt} tgt={S.tgt} tLabel={`Target ${"$" + S.tgt.toFixed(2)}M`} valFmt={$M} ghost={ghost} />;
+  const R = windowOf(m, range, S.tgt, S.lo === 0);
+  return <MonthlyBars p={p} color={col} vals={R ? R.vals : S.vals} labels={R ? R.labels : undefined} lo={R ? R.lo : S.lo} hi={R ? R.hi : S.hi} ticks={R ? R.ticks : S.ticks} fmt={fmt} tgt={S.tgt} tLabel={`Target ${"$" + S.tgt.toFixed(2)}M`} valFmt={$M} ghost={ghost} />;
 }
 const LENS_KEY = {
   monthly: (m) => m.keyMonthly ? m.keyMonthly : m.series && m.series.line ? [[m.label, "line"], ["Target", "dot"]] : m.id === "nrr" ? [["NRR", "line"], ["Target", "dot"]] : [["Month end", "sw"], ["Month to date", "mtd"], ["Target", "dot"]],
@@ -916,6 +934,7 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
   const [hov, setHov] = useState(false);
   const lens0 = (m.lenses && m.lenses[0] && m.lenses[0][0]) || "monthly"; // a tile opens on its first view
   const [lens, setLens] = useState(lens0);
+  const [range, setRange] = useState("6"), rs = rangesFor(m); // the Monthly chart's window (Seth, Dec 16), the phone's too
   const [tip, setTip] = useState(false);
   const [markHov, setMarkHov] = useState(false);
   const [mvH, setMvH] = useState(null); // the mover row under the pointer: its ghost shows on the monthly chart
@@ -930,7 +949,7 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
     window.addEventListener("keydown", k); document.addEventListener("pointerdown", d);
     return () => { window.removeEventListener("keydown", k); document.removeEventListener("pointerdown", d); };
   }, [open]);
-  const cp = useReplay(open ? m.id + lens : "closed", M.open.draw, { delay: lens === "monthly" ? M.open.contentDelay : 0.05, reduced: REDUCED });
+  const cp = useReplay(open ? m.id + lens + range : "closed", M.open.draw, /* a new window draws in the way the chart first did */ { delay: lens === "monthly" ? M.open.contentDelay : 0.05, reduced: REDUCED });
   const fillP = E(win(p, 0, 0.7)), dotP = win(p, 0.65, 0.95);
   const pop = dotP <= 0 ? 0 : dotP >= 1 ? 1 : 1 + Math.sin(dotP * Math.PI) * 0.35 * (1 - dotP);
   const T = open ? toMotion(M.open.expand) : toMotion(M.open.collapse);
@@ -957,8 +976,11 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
                   <motion.div className="mo-chart" style={full && full.height > 430 ? { marginTop: 44 } : undefined} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={out} transition={inT}>
                     <AnimatePresence mode="popLayout" initial={false}>
                       <motion.div key={lens} className="mo-lens" initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={toMotion(M.open.lens)}>
+                        {/* the Monthly chart's window: the product's filter menu (Company Health's Drop), top left of the chart it sets, where the phone
+                            has it (Seth, Dec 16: "we should add the filter") */}
+                        {!m.chat && lens === "monthly" && rs.length > 0 && <div className="mt-range"><Drop value={range} onPick={setRange} options={rs.map(([k, l]) => [k, l])} pick /></div>}
                         {m.chat ? <ChatVisual c={m.chat} p={cp} /> : <>
-                        {full && full.height > 430 ? <GeoCtx.Provider value={geo(gw ? Math.max(300, full.width - gw - 54) : 641, Math.round(full.width < 700 && gw ? 200 : Math.min(gw ? 350 : 300, full.height - 270)))}><LensChart m={m} lens={lens} p={cp} ghost={ghost} /></GeoCtx.Provider> : <LensChart m={m} lens={lens} p={cp} ghost={ghost} />}
+                        {full && full.height > 430 ? <GeoCtx.Provider value={geo(gw ? Math.max(300, full.width - gw - 54) : 641, Math.round(full.width < 700 && gw ? 200 : Math.min(gw ? 350 : 300, full.height - 270)))}><LensChart m={m} lens={lens} p={cp} range={range} ghost={ghost} /></GeoCtx.Provider> : <LensChart m={m} lens={lens} p={cp} range={range} ghost={ghost} />}
                         <LensKey m={m} lens={lens} /></>}
                       </motion.div>
                     </AnimatePresence>

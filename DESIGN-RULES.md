@@ -141,6 +141,11 @@ taken apart" shows this page under Foundations.
   axis), the Dashboard's, a team page's and a breakdown's alike (lint checks both).
 - **A page you went into keeps its top clean when scrolled:** it scrolls as one layer under a paper band (the phone's top band,
   on paper) that's solid behind Back and the tools and fades before the title's resting place; nothing rides over Back (lint 21).
+- **A monthly chart has its window** (Seth, Dec 16: "we should add the filter"): the product's own filter menu (the phone's date
+  menu, desktop's Drop), top left of the chart it sets, on the Monthly view only: Last 3 months, Last 6 months (the default), Year
+  to date, Last 12 months. A metric offers only the windows its history fills (Felix ARR starts in May 2026), and the months come
+  from the ARR source (arr-data), never made up. A new window redraws the chart the way it first drew; the number and the list
+  stay this month's. Where 12 months crowd a phone, every other month is labelled, the newest always.
 - **Today never collides with a date.** On a chart's date row Today always shows, and any date within 8px of it gives way; check a
   month's chart as of its last days with `?today=30` (lint does).
 - **No title in the phone's top bar, scrolled or not, the chat's too.** The bar holds the menu (or Back) and its moves; the page's

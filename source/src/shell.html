@@ -1395,6 +1395,7 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 .cc-embed .cc-trow { min-height: 40px; }
 /* the docked-width rule gives tile charts a 260px floor; a pinned answer's tile is a fixed height, so drop it there */
 .mt-inner .mo-chart { min-height: 0 !important; }
+.mt-range { display: flex; margin: -18px 0 -14px; position: relative; z-index: 2; } /* the Monthly chart's window, on the chart's left edge, with its chart: ~26px under the number, ~16 over the chart's first mark (the chart's own top room absorbs the rest) */
 /* ticks are rectangles, not pills */
 .cc-ticks i, .cc-ticks.is-mini i, .cc-mini i { border-radius: 0.5px !important; }
 /* the rows under the big chart: 14 medium everywhere (chat, full screen, Home tile) */
@@ -7403,6 +7404,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-chart { position: relative; z-index: 2; } /* its tooltip sits over the lens switch, never under it */
 .mhd-chart .tip { z-index: 5; }
 .mhd-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mhd-range { display: flex; margin: -6px 0 -4px; } /* the Monthly chart's window, on the page's edge, with the chart it sets: its 44px tap height eats into the gaps, so its words sit ~20px under the number and ~14 over the chart */
 .mhd-chart .mo-key { justify-content: center; flex-wrap: wrap; gap: 8px 16px; padding-left: var(--ax, 44px); margin-top: 10px; } /* centred under the plot, as every chart's key is (Seth, Dec 16) */
 .mhd-lens + .mhd-foot { margin-top: 16px; }
 /* a page you open on the phone groups by closeness, not even steps (Seth, Dec 16: "its so evenly so you can't tell what goes
