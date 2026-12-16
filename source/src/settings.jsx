@@ -21,14 +21,14 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useWho } from "./seat.js";
 import { AGENTS, AgentMark, RowHover } from "./agents.jsx";
-import { TickRow } from "./agents-concept.jsx";
+import { Bar } from "./work.jsx";
 import { TipBody } from "./visuals.jsx";
 import { PHOTOS } from "./photos.js";
 import { PEOPLE } from "./App.jsx";
 import { Drop } from "./drop.jsx";
 import { GcIcon } from "./gchat.jsx";
 import { motion, AnimatePresence } from "motion/react";
-import { setBand, C } from "./lib.js";
+import { setBand } from "./lib.js";
 
 // the avatar page (Seth's "Avatars"); where "Make your avatar" goes
 export const AVATAR_URL = "https://claude.ai/artifact/RhzvSLU7Fk3fwu7AZwGH6y";
@@ -149,11 +149,9 @@ export function useHz() { useEffect(() => { if (/[?&]h=0\b/.test(location.search
 export const LEVELS = [0, 10, 25, 45, 70];
 export const CREW_XP = [["calvin", 74, 0], ["riley", 52, 5], ["orin", 31, 7], ["fia", 27, 2], ["marco", 12, 9]]; // [agent, OK'd as written, changed first], highest first
 export const levelOf = (xp) => LEVELS.reduce((l, t, i) => (xp >= t ? i + 1 : l), 1);
-// the Agents page's ticks (agents-concept.jsx TickRow, as AgentTicks draws an agent's day), in the agent's hue (its ORB_C):
-// filled to where you are, the grey run to the next level, the outline the rest of the way to the top
-const HUE = { orin: C.orbOrin, riley: C.orbRiley, calvin: C.orbCalvin, marco: C.orbMarco, fia: C.orbFia };
-export function CrewTicks({ id, xp, h = 10 }) { const N = 28, top = LEVELS[LEVELS.length - 1], next = LEVELS[levelOf(xp)] ?? top, n = Math.min(N, Math.round((xp / top) * N)), g = Math.round((next / top) * N);
-  return <TickRow n={N} h={h} marks={(i) => (i < n ? { kind: "on", fill: HUE[id] } : i < g ? { kind: "gap", fill: "var(--trk)" } : { kind: "off" })} />; }
+// how far each agent has come is North's tick bar (work.jsx Bar: 72×10, 24 ticks, teal, its % beside it; DESIGN-RULES "progress is
+// North's tick bar"): the share of the way to the top level
+export const CrewBar = ({ xp }) => <Bar pct={Math.min(100, Math.round((xp / LEVELS[LEVELS.length - 1]) * 100))} />;
 // what a hover adds (the chart's tooltip, visuals.jsx TipBody): how far to the next level, and the OKs behind it
 export const crewTip = (xp, ch) => { const l = levelOf(xp), next = LEVELS[l];
   return { title: next == null ? "Top level" : `${next - xp} more to level ${l + 1}`, rows: [{ k: "OK’d as written", v: String(xp) }, { k: "Changed first", v: String(ch) }] }; };
@@ -166,7 +164,7 @@ function Crew({ onGo }) {
       <button type="button" className="st-cr-r" onClick={() => onGo && onGo("agents")} aria-label={`${AGENTS[id].n}, level ${levelOf(xp)}`}
         onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setTop(e.currentTarget.offsetTop); setHv(id); }}>
         <AnimatePresence>{hv === id && <RowHover key="h" o={at.current} t={GLIDE} />}</AnimatePresence>
-        <AgentMark id={id} size={28} /><b>{AGENTS[id].n}</b><span>Level {levelOf(xp)}</span><CrewTicks id={id} xp={xp} /></button></li>)}</ul>
+        <AgentMark id={id} size={28} /><b>{AGENTS[id].n}</b><span className="st-cr-lv">Level {levelOf(xp)}</span><CrewBar xp={xp} /></button></li>)}</ul>
     {/* the tip sits over the row you're on and moves with you to the next (the Agents page's hover card, agents-team.jsx) */}
     <AnimatePresence>{cur && <motion.div key="tip" className="tip st-cr-tip" role="tooltip" initial={{ opacity: 0, scale: 0.94, top }} animate={{ opacity: 1, scale: 1, top }}
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }} transition={{ default: { type: "spring", visualDuration: 0.22, bounce: 0.12 }, top: { type: "spring", visualDuration: 0.3, bounce: 0.08 } }}>

@@ -9,7 +9,7 @@ import { NorthAsk } from "./mhome.jsx";
 import { Sec } from "./mteam.jsx";
 import { Pick } from "./mhealth.jsx";
 import { AGENTS, AgentMark } from "./agents.jsx";
-import { ACT_GROUPS, REACH, REACH_LEAD, QUIET, APPS, SYNCED, AVATAR_URL, useSettings, useMe, setAct, setReach, setQuiet, setApp, takeEarned, earnedFor, useConnect, Toggle, AppMark, Arrow, Avatar, useHz, CREW_XP, levelOf, CrewTicks } from "./settings.jsx";
+import { ACT_GROUPS, REACH, REACH_LEAD, QUIET, APPS, SYNCED, AVATAR_URL, useSettings, useMe, setAct, setReach, setQuiet, setApp, takeEarned, earnedFor, useConnect, Toggle, AppMark, Arrow, Avatar, useHz, CREW_XP, levelOf, CrewBar } from "./settings.jsx";
 
 const nameOf = (opts, v) => (opts.find((o) => o[0] === v) || opts[0])[1];
 
@@ -37,7 +37,7 @@ export function MSettings({ onMenu, onBack, onAsk, onPage }) {
         {/* your crew levels up, as desktop's column has it: each agent's level from what you OK'd as they wrote it (settings.jsx CREW_XP) */}
         <div className="mst-g mst-crew"><h4 className="mst-gh">Your crew</h4>
           <ul className="mtm-rows mst-pro">{CREW_XP.map(([id, xp]) => <li key={id}><button type="button" className="mtm-r mst-r mst-cr" onClick={() => onPage && onPage("agents")}>
-            <AgentMark id={id} size={32} /><span className="mtm-rt"><b>{AGENTS[id].n}</b><CrewTicks id={id} xp={xp} h={8} /></span><em>Level {levelOf(xp)}</em></button></li>)}</ul></div>
+            <AgentMark id={id} size={32} /><span className="mtm-rt"><b>{AGENTS[id].n}</b><CrewBar xp={xp} /></span><em>Level {levelOf(xp)}</em></button></li>)}</ul></div>
         <Sec title="What agents do without asking" i={1}>
           {ACT_GROUPS.map(([g, rows]) => <div key={g} className="mst-g"><h4 className="mst-gh">{g}</h4>
             <ul className="mtm-rows">{rows.map(([k, l]) => <Row key={k} l={l} on={s.acts[k]} set={(v) => setAct(k, v)} tip={earnedFor(s, k)} onTip={() => takeEarned(k)} />)}

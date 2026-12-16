@@ -169,6 +169,11 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   // every tooltip is the chat's (.tip): a role="tooltip" built from anything else is a second tooltip (Seth, Dec 16: "why aren't they the same?")
   for (const f of require('fs').readdirSync(path.resolve(__dirname, '../../source/src')).filter((x) => x.endsWith('.jsx'))) { const t = SRC(f);
     for (const m of t.matchAll(/<[^<>]*role="tooltip"[^<>]*>/g)) if (!/className="tip[ "]|className="tip"/.test(m[0])) out.push(`a tooltip that isn't the chat's .tip (${f}): ${m[0].slice(0, 60)}`); }
+  // progress is North's tick bar (work.jsx Bar: 72×10, 24 ticks of 1.5px, teal, its % beside it). The concept page's TickRow
+  // (agents-concept.jsx) is that page's drawing, never a part to borrow (Seth, Dec 16: "are these the right tick marks we use …
+  // we have a system": Settings' crew took TickRow, stretched and recoloured)
+  for (const f of require('fs').readdirSync(path.resolve(__dirname, '../../source/src')).filter((x) => x.endsWith('.jsx') && x !== 'agents-concept.jsx')) {
+    if (/import\s*\{[^}]*\bTickRow\b[^}]*\}\s*from\s*["']\.\/agents-concept\.jsx["']/.test(SRC(f))) out.push(`a tick row that isn't North's tick bar (${f}): use work.jsx Bar`); }
   return out; })();
 
 (async () => {

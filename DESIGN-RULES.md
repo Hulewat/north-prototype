@@ -353,8 +353,8 @@ it. Same groups on desktop and the phone, one store (a choice on one shows on th
   phone puts each group in North's card (paper on the tray's 1px edge), its name over the card (Seth: "can we build out the
   profile on the left side and everything else scroll on the right … should we put the sections in cards for mobile").
 - **Your crew levels up** (Seth: "team sees timezone who cares … we can make it gamification"; "lets see 1"). Under your name, each
-  agent with a level and the Agents page's ticks in its hue (agents-concept.jsx TickRow): filled to where you are, the grey run to
-  the next level, the outline the rest of the way. A level comes from what you OK'd as the agent wrote it (levels at 10, 25, 45,
+  agent with a level and North's tick bar (work.jsx Bar, as it is: the share of the way to the top). Never the concept page's
+  TickRow (Seth: "are these the right tick marks we use … we have a system"; lint flags it). A level comes from what you OK'd as the agent wrote it (levels at 10, 25, 45,
   70), never a count of runs: usage isn't value, and a count gets chased. The top is where North offers to stop asking (the
   earned line on a row). A hover says how far to the next level and the OKs behind it; a row goes to Agents. Highest first.
 - **It wears the hierarchy layer** (Seth: "yes i like this much better"): words in graphite, detail in slate, navy only for moves
