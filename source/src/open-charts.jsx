@@ -9,7 +9,7 @@ import { C, SERIES, clamp, lerp, stag, win, bezier, useGraceHover } from "./lib.
 
 export const CW = 641, CH = 190;
 // geometry travels by context so the same charts can draw at another size (e.g. inside an opened heatmap square)
-export const geo = (cw = 641, ch = 190, n = 6) => { const x0 = 44, pitch = (cw - x0) / n; return { n, CW: cw, CH: ch, x0, top: 20, base: ch - 22, pitch, MX: (i) => x0 + pitch * i + pitch / 2, bw: Math.min(44, pitch * 0.62) }; };
+export const geo = (cw = 641, ch = 190, n = 6, x0 = 44) => { const pitch = (cw - x0) / n; return { n, CW: cw, CH: ch, x0, top: 20, base: ch - 22, pitch, MX: (i) => x0 + pitch * i + pitch / 2, bw: Math.min(44, pitch * 0.62) }; };
 export const GeoCtx = createContext(geo());
 const x0 = 44, top = 20, base = 168;
 const SWEEP = bezier([0.5, 0, 0.2, 1]);

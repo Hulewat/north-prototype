@@ -118,6 +118,10 @@ const CHECKS = () => {
   // 18. no hole between a page's blocks: more than 48px of nothing between one block and the next (Seth, Dec 16: "so much space")
   for (const pg of document.querySelectorAll('.mhd-rest, .vp, .mtm-s')) { if (!vis(pg)) continue; const kids = [...pg.children].filter(vis).map((x) => [x, x.getBoundingClientRect()]).filter(([, r]) => r.height > 4);
     for (let i = 1; i < kids.length; i++) { const g = kids[i][1].top - kids[i - 1][1].bottom; if (g > 48) { out.push(`${Math.round(g)}px of nothing above ${name(kids[i][0])}`); break; } } }
+  // 19. no title in a phone page's top bar: scrolled or not, the bar holds the menu and its moves, the page's heading says where you
+  // are (Seth, Dec 16: "we dont need this headline on scroll and its not even centered")
+  for (const h of document.querySelectorAll('.nmc-top, .mhm-top, .mx-top')) { if (!vis(h)) continue; const t = [...h.querySelectorAll('b, h1, h2, h3, span, p')].filter((e) => vis(e) && !e.closest('button') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+    if (t.length) out.push(`a title in the phone's top bar: ${name(t[0])}`); }
   return [...new Set(out)];
 };
 

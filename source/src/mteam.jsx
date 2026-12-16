@@ -202,7 +202,7 @@ export function MTeam({ dept, onMenu, onBack, onAsk, onDraft }) {
     <div className="mhm mtm">
       <div className="mhm-s">
         <header className="mwk-head mdash-head mtm-head"><div className="mtm-top"><h1>{dept}</h1><Faces dept={dept} onDraft={onDraft} /></div>
-          {READ[dept] && <p className="mtm-read"><NorthLogo size={16} /><span>{READ[dept]}</span></p>}</header>
+          {READ[dept] && <p className="mtm-read"><span>{READ[dept]}</span></p>}</header>
         {tiles.length > 0 && <section className="mhm-sec mtm-sec">
           {lanes.length > 1 && <div className="mhd-seg mtm-seg" role="tablist" aria-label="Lane">{lanes.map(([l], i) => <button key={l[0]} type="button" role="tab" aria-selected={i === lane} className={i === lane ? "is-on" : ""} onClick={() => setLane(i)}>
             {i === lane && <motion.i layoutId={`mtm-lane-${dept}`} className="mhd-seg-on" transition={{ type: "spring", visualDuration: 0.3, bounce: 0.1 }} />}<span>{l[0]}</span></button>)}</div>}

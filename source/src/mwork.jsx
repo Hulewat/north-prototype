@@ -160,10 +160,6 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
   // "Tell Orin what to change": opens their steps and the bar, focused inside the tap so the keyboard comes with it
   const tell = (c) => { setOpenP(c.k); };
   const openJob = (c, e) => { const el = e && e.currentTarget && e.currentTarget.closest(".mwk-card, .mwk-r"); setFrom(el ? measure(el) : null); setOpenP(c.k); };
-  // the big title leaves under the top bar and the bar takes it: past its middle, the small one fades up in the bar
-  const [small, setSmall] = useState(false);
-  useEffect(() => { const sc = scroller.current; if (!sc) return; const on = () => { const h = headRef.current; if (!h) return; setSmall(sc.scrollTop > h.offsetTop + h.offsetHeight * 0.5 - 60); };
-    on(); sc.addEventListener("scroll", on, { passive: true }); return () => sc.removeEventListener("scroll", on); }, []);
   const onPick = (e) => { const fs = [...(e.target.files || [])]; e.target.value = ""; if (!fs.length) return; setTab("Suggested"); setQ(""); setFinding(false);
     addFiles(fs, me);
     scroller.current && scroller.current.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -213,7 +209,7 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
             (iOS only brings the keyboard up for a focus made inside the tap) and the bar hands over to it in one move */}
         <motion.div className="mwk-bar" initial={false} animate={finding ? { opacity: 0, y: -4 } : { opacity: 1, y: 0 }} transition={{ duration: finding ? 0.14 : 0.26, ease: EASE }} style={{ pointerEvents: finding ? "none" : "auto" }} aria-hidden={finding}>
           <MenuBtn onClick={onMenu} onBack={onBack} />
-          <span className="mwk-ttw"><AnimatePresence initial={false}>{small && <motion.b key="t" className="mwk-tt" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.26, ease: EASE }}>Work</motion.b>}</AnimatePresence></span>
+          <span className="mwk-ttw" />{/* no title in the bar on scroll: the page's own heading already said where you are (Seth, Dec 16: "we dont need this headline on scroll") */}
           <span className="mwk-acts">
             <button type="button" className="mwk-ib" aria-label="Search work" onClick={find}>{LOOK}</button>
             <button type="button" className={`mwk-ib${make ? " is-on" : ""}`} aria-label="Make something" aria-expanded={make} onClick={() => setMake((v) => !v)}>{PLUS}</button>

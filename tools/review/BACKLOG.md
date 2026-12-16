@@ -97,3 +97,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 
 ## Done overnight
 None yet.
+
+- (Dec 16, next item in the day session) Fit every chart's y axis gutter to its labels, as TeamBars now does: LensChart (MonthlyBars,
+  MonthlyLine, PaceLine, ByKind via GeoCtx), the ARR chart (App.jsx gx), Company Health's (health.jsx x0 48). The Dashboard's open
+  tiles and the phone's number pages still inset short labels ("$2M") up to ~14px off the edge. Then a lint check: a chart's
+  widest y label starts within 2px of the text edge above it.

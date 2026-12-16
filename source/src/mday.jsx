@@ -237,9 +237,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
     setTimeout(() => { const el = document.querySelector(`.mday-ev[data-k="${r.k}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 500); };
     addEventListener("north-m:see-meeting", f); return () => removeEventListener("north-m:see-meeting", f); }, []);
   const openEv = (e, el) => e.added ? setNm({ edit: e.added }) : setMeet({ ...e, from: el ? measure(el) : null }), openDay = (o) => { setDay(o); setView("day"); };
-  const scroller = useRef(null), headRef = useRef(null), [small, setSmall] = useState(false);
-  useEffect(() => { const sc = scroller.current; if (!sc) return; const on = () => { const h = headRef.current; if (h) setSmall(sc.scrollTop > h.offsetTop + h.offsetHeight * 0.5 - 60); };
-    on(); sc.addEventListener("scroll", on, { passive: true }); return () => sc.removeEventListener("scroll", on); }, []);
+  const scroller = useRef(null), headRef = useRef(null);
   const today = dayAgenda(0), tomorrow = dayAgenda(1), next = today.items.find((e) => !e.past);
   // what's moving: the agents' running jobs (the same count Work and the chat give)
   const A = (typeof window !== "undefined" && window.__northAgents) || {}, jobs = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale), faces = [...new Set(jobs.map((j) => j.ag))].slice(0, 3);
@@ -272,7 +270,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
       </div>
       <i className="mhm-band" aria-hidden="true" />
       <header className="nmc-top mhm-top mwk-top"><div className="mwk-bar"><MenuBtn onClick={onMenu} onBack={onBack} />
-        <span className="mwk-ttw"><AnimatePresence initial={false}>{small && <motion.b key="t" className="mwk-tt" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} transition={{ duration: 0.26, ease: EASE }}>Your Day</motion.b>}</AnimatePresence></span>
+        <span className="mwk-ttw" />{/* no title in the bar on scroll: the page's own heading already said where you are (Seth, Dec 16: "we dont need this headline on scroll") */}
           <span className="mwk-acts"><button type="button" className={`mwk-ib${nm ? " is-on" : ""}`} aria-label="New meeting" onClick={() => setNm({ off: Math.max(0, day) })}>{PLUS}</button></span></div></header>
       <NorthAsk onAsk={onAsk} say="Add a meeting with Paul and Jordan, first time we're all free" />
       <AnimatePresence>{meet && <MeetingPhone key="mt" m={meet.m} from={meet.from} onBack={() => setMeet(null)} onDraft={onDraft} onAsk={(q) => { setMeet(null); onAsk(q); }} />}</AnimatePresence>
