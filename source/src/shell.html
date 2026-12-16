@@ -7437,7 +7437,8 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-list:has(> .mhd-sum) button { min-height: 36px; padding-top: 8px !important; padding-bottom: 8px !important; border-bottom: 0; } /* tighter still (Seth, Dec 16: "this can be tighter") */
 /* a receipt is one type: every line and its total 15px at one weight, the figures in their colour (Seth, Dec 16: "just make everything
    the same weight and size"); its heading keeps its own */
-.mhd-list:has(> .mhd-sum) button :is(b, em), .mhd-sum, .mhd-sum :is(span, b) { font-size: 15px; line-height: 20px; font-weight: 500; }
+.mhd-list:has(> .mhd-sum) button :is(b, em), .mhd-sum, .mhd-sum :is(span, b), .mhd-start, .mhd-start :is(span, b) { font-size: 15px; line-height: 20px; font-weight: 500; }
+.mhd-start { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 8px 20px; color: var(--navy); } /* a bridge's first line: where last month ended, a line of the receipt like the rest */
 .mhd-list button:last-of-type { border-bottom: 0; } /* the total's rule closes the list */
 /* the list's heading is one row: what it explains on the left, its total on the right, the same type (a row's span elsewhere in
    these tables stacks its lines: not this one) */

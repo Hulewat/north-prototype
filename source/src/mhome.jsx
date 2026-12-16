@@ -153,7 +153,12 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
   // the rows, then what they add up to, as a receipt's total (Seth, Dec 16: "im not getting that 1.6 comes from the numbers below"):
   // a split of the month ends in the number itself; a change since last month ends in the change
   // (Seth, Dec 16: "title should be what moved sept to oct and the underneath should be total or difference")
-  const parts0 = ml && ml.title === "October", sum = ml && ml.total ? [parts0 ? "Total" : "Difference", ml.total] : null;
+  // a change is a bridge, like a receipt: where September ended, what moved it, and their total, which is the number at the top (Seth,
+  // Dec 16: "thinking through what we are actually showing them and how to contextualize everything"). A split of the month adds up
+  // to the number as it is
+  const vf = x.valFmt || (x.series && x.series.valFmt), bridge = ml && ml.total && ml.kind === "change" && vf && ml.prev != null;
+  const parts0 = ml && ml.title === "October", start = bridge ? ["September", vf(ml.prev)] : null;
+  const sum = ml && ml.total ? ["Total", bridge ? vf(ml.last) : ml.total] : null;
   const list = kind === "metric" ? [ml.title, ml.rows.map((r) => ({ k: r.n, t: r.n, s: "", v: r.v, col: r.vc }))] /* how many accounts is a hover on desktop; on the phone, tapping the row asks */
     : kind === "goal" ? ["What’s moving it", (x.moves || []).map((m) => ({ k: m.k, who: m.who, t: m.t, s: m.kind === "decide" ? "Needs you" : (m.state || m.stake || "").replace(/ \(sample\)/, ""), dec: m.kind === "decide" && m.opts ? m.k : null }))]
     : ["", []];
@@ -202,6 +207,7 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
             {parts && <dl className="mhd-parts">{parts.map(([l, v, tone]) => <motion.div key={l} variants={ITEM} transition={tContentT}><dt>{l}</dt>
               <dd className={tone ? `is-${tone}` : ""}>{tone === "dots" ? <i className="mhd-dots" aria-label={`${v[0]} of ${v[0] + v[1] + v[2]} drafted`}>{[...Array(v[0]).fill("d"), ...Array(v[1]).fill("n"), ...Array(v[2]).fill("o")].map((q, i) => <b key={i} className={`is-${q}`} />)}</i> : v}</dd></motion.div>)}</dl>}
             {list[1].length > 0 && <section className="nmc-tbl mhd-list">{list[0] && <motion.h5 variants={ITEM} transition={tContentT}>{list[0]}{(() => { const n = list[1].filter((it) => it.dec).length; return n ? ` · ${n} need${n === 1 ? "s" : ""} you` : ""; })()}</motion.h5>}
+              {start && <motion.p className="mhd-start" variants={ITEM} transition={tContentT}><span>{start[0]}</span><b>{start[1]}</b></motion.p>}
               {list[1].map((it) => <motion.button type="button" key={it.k} variants={ITEM} transition={tContentT} onClick={() => { onClose(); it.dec ? onDecision(it.dec) : onAsk(`${title} · ${it.t}`); }}>
                 {it.who && <span className="mhd-face">{PHOTOS[it.who] ? <img src={PHOTOS[it.who]} alt="" /> : <i>{(it.who || "?")[0].toUpperCase()}</i>}</span>}
                 <span><b>{it.t}</b>{/* "Needs you" is said once, in the heading: not under every row */}{!(it.dec && /^needs you$/i.test(it.s || "")) && it.s && <small className={it.dec ? "is-need" : ""}>{it.s}</small>}</span>{it.cnt && <em className="mhd-cnt">{it.cnt}</em>}{it.v && <em style={{ color: it.col && it.col !== C.navy ? it.col : NAVY }}>{it.v}</em>}</motion.button>)}

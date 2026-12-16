@@ -842,7 +842,7 @@ export function moverList(m) {
   const signed = b.kind === "change" || b.signed, f = (d) => (signed ? `${d < 0 ? "−" : "+"}${b.fmt(Math.abs(d))}` : b.fmt(d));
   const rows = [...b.rows, ...(Math.abs(rest) >= b.min ? [[b.rest || "Everything else", "", rest, true]] : [])];
   // the heading is a row of its own: what the list explains on the left, its total on the right, styled the same
-  return { title: b.kind === "parts" ? "October" : "What moved Sep to Oct" /* Seth, Dec 16 */, total: f(total), last,
+  return { title: b.kind === "parts" ? "October" : "What moved Sep to Oct" /* Seth, Dec 16 */, total: f(total), last, prev, kind: b.kind,
     rows: rows.map(([n, k, d, isRest]) => ({ n, kind: KINDS[k] || null, k: KINDS[k] ? "" : k, d, v: f(d), vc: !signed ? C.navy : d < 0 ? C.alert : C.teal, rest: !!isRest, without: last - d })) };
 }
 // a row of the list, opened over the side panel: every account in it, biggest first, each with what it did to ARR.

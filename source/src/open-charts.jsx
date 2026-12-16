@@ -76,6 +76,11 @@ export function placeLabel(label, y, marks, { x0, CW, top }, pad = 3) {
   return { x: CW, y: Math.max(H, Math.min(y - 9, hi - 6)), anchor: "end" };
 }
 // dotted target drawn left → right, then its dot lands; hovering the dot says what it is
+// what a target line is, in its own period: never a generic "this month" on a December plan or a quarter's goal (Seth, Dec 16:
+// "thinking through what we are actually showing them and how to contextualize everything"). The sample's month is October
+export const targetSub = (label = "") => /^Plan/.test(label) ? "Where December 31 needs to land" : /^Goal/.test(label) ? "The quarter’s goal"
+  : /^Needed/.test(label) ? "What November and December each need" : /^Ceiling/.test(label) ? "The most it should be" : /^Tolerance/.test(label) ? "As far off as it may go"
+  : /^Pace/.test(label) ? "Where it should be by today" : "Where October needs to land";
 function Target({ y, label, p, sub, marks = [] }) {
   const G = useContext(GeoCtx), { CW, x0 } = G;
   const d = win(p, 0.5, 0.85), dot = win(p, 0.8, 1);
@@ -86,7 +91,7 @@ function Target({ y, label, p, sub, marks = [] }) {
       <line x1={x0} x2={lerp(x0, CW - 4, d)} y1={y} y2={y} stroke={C.target} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
       <circle cx={CW - 3} cy={y} r={(h ? 4.5 : 3) * dot} fill={C.target} style={{ transition: "r .2s" }} />
       <circle cx={CW - 3} cy={y} r="10" fill="transparent" onPointerEnter={() => setH(true)} onPointerLeave={() => setH(false)} style={{ cursor: "default" }} />
-      <DotTip x={CW - 3} y={y} title={label} sub={sub || "Where this month needs to land"} show={h} />
+      <DotTip x={CW - 3} y={y} title={label} sub={sub || targetSub(label)} show={h} />
       <text x={L.x} y={L.y} textAnchor={L.anchor} fontSize="11" fontWeight="600" fill={C.target} opacity={dot} stroke={C.paper} strokeWidth="3" paintOrder="stroke">{label}</text>
     </g>
   );
