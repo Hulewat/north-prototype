@@ -59,6 +59,8 @@ function useS() { const [o, set] = useState({ ...S }); useEffect(() => { S.subs.
 // who an idea can go to: her team and the crew. "@Jordan …" sends it to Jordan; no name, and North works out who
 const WHO = { sam: "Sam", jordan: "Jordan", heather: "Heather", caleb: "Caleb", lisa: "Lisa", paul: "Paul", dustin: "Dustin", orin: "Orin", riley: "Riley", calvin: "Calvin", marco: "Marco", fia: "Fia" };
 
+// where a goal stands, said as North: the verdict ("Behind:") is the foot's, so it goes; what's left is the why
+const why = (t) => { const x = t.replace(/^On pace, just:\s*/, "Just on pace: ").replace(/^(On pace|Behind|Ahead|Over):\s*/, ""); return x.charAt(0).toUpperCase() + x.slice(1); };
 const A = arrData("all", "2026"), ENDS = A.end.slice(4, 10), LANDS = 38.94; // where Dec 31 lands at October’s rate (the goal's own number)
 const base = { text: C.navy, fill: C.navyFill, mark: null, owner: "Beyonce", keepLinked: true, secondary: "Pin to Dashboard", movers: [] };
 export const GOAL_TILES = {
@@ -263,10 +265,11 @@ export function GoalSide({ m, item, T }) {
   return (
     <div className="gq-side" onClick={(e) => e.stopPropagation()}>
       <div className="gq-scroll" ref={scRef}>
-        {!moves.length && <motion.p className="gq-none" variants={item} transition={T}>{m.ok}</motion.p>}
+        {/* no strip of its own for where it stands: the foot says the verdict, so with no moves yet North says the why, once, as the
+            conversation's first line (Seth, Dec 16: "what is the middle section and its so tight. does it need to be there?") */}
         <div className="gq-cards">{moves.map((mv) => <MoveCard key={mv.k} mv={mv} item={item} T={T} />)}</div>
         <div className="gq-log">
-          <motion.p className="gq-n" variants={item} transition={T}><NorthLogo size={18} /><span>Ask about this goal, or tell me what should happen.</span></motion.p>
+          <motion.p className="gq-n" variants={item} transition={T}><NorthLogo size={18} /><span>{moves.length || !m.ok ? "Ask about this goal, or tell me what should happen." : why(m.ok)}</span></motion.p>
           {log.map((x, i) => x.me ? <motion.p key={i} className="gq-me" {...pop}>{x.t}</motion.p>
             : <motion.p key={i} className="gq-n" {...pop}><NorthLogo size={18} /><span>{x.t}</span></motion.p>)}
           {typing && <p className="gq-n is-typing"><NorthLogo size={18} live /><span>{typing === "ask" ? "Looking into it…" : "Finding who owns it…"}</span></p>}
