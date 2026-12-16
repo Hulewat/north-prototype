@@ -772,7 +772,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .ch-acts { position: relative; display: flex; gap: 4px; margin-left: -8px; }
 .ch-act { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 9px; border-radius: 6px; font-size: 12px; color: var(--ink); transition: background .2s, color .2s; }
 .ch-act:hover, .ch-act.is-on { background: rgba(9,53,85,.06); color: var(--navy); }
-.ch-menu { position: absolute; top: 32px; z-index: 5; min-width: 210px; padding: 4px; border-radius: 10px; background: #fff; border: 0.5px solid var(--edge); box-shadow: 0 16px 32px -16px rgba(9,53,85,.35); display: flex; flex-direction: column; transform-origin: 0 0; }
+.ch-menu { position: absolute; top: 32px; z-index: 5; min-width: 210px; padding: 4px; border-radius: 10px; background: var(--dd-fill, #fff); border: 0.5px solid var(--edge); box-shadow: 0 16px 32px -16px rgba(9,53,85,.35); display: flex; flex-direction: column; transform-origin: 0 0; }
 .ch-menu button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 8px 10px; border-radius: 6px; text-align: left; }
 
 .ch-menu b { font-size: 13px; font-weight: 500; color: var(--navy); } .ch-menu small { font-size: 12px; color: var(--mute); }
@@ -944,7 +944,10 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .fseg button.on { color: #fff; }
 .fseg button:not(.on):hover { color: var(--navy); }
 .fseg-pill { position: absolute; inset: 0; border-radius: 4px; background: var(--navy); }
-.fpick { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px 0 10px; background: #fff; border: 0.5px solid var(--edge); border-radius: 4px; font-size: 12px; line-height: 15px; white-space: nowrap; transition: border-color .2s; }
+/* a dropdown takes the surface it sits on: white on the page, cream on a cream card or page (Seth, Dec 16: "can we make all the
+   dropdowns when its on a cream bg cream?"). Every cream surface sets --dd-fill; the button and its menu read it */
+.mtile, .mt-body, .mo-s, .hx, .fm, .cc-full, .dl-plot, .mx, .nmc { --dd-fill: var(--paper); }
+.fpick { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 8px 0 10px; background: var(--dd-fill, #fff); border: 0.5px solid var(--edge); border-radius: 4px; font-size: 12px; line-height: 15px; white-space: nowrap; transition: border-color .2s; }
 .fpick:hover { border-color: var(--faint); }
 .fpick span { color: var(--mute); }
 .fpick b { font-weight: 500; color: var(--navy); }
@@ -1749,7 +1752,7 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 .gc-add-b { height: 30px; padding: 0 10px; border-radius: 15px; border: 0.5px dashed var(--edge); font-size: 12px; font-weight: 600; color: #545454; }
 .gc-add-b:hover { border-color: var(--navy); color: var(--navy); }
 .gc-add input { height: 30px; width: 180px; padding: 0 10px; border-radius: 15px; border: 0.5px solid var(--navy); font: 400 13px var(--font); color: var(--navy); outline: 0; }
-.gc-pop { position: absolute; top: 36px; left: 0; z-index: 6; width: 270px; padding: 4px; background: #fff; border-radius: 10px; border: 0.5px solid var(--edge); box-shadow: 0 16px 32px -16px rgba(9,53,85,.35); display: flex; flex-direction: column; }
+.gc-pop { position: absolute; top: 36px; left: 0; z-index: 6; width: 270px; padding: 4px; background: var(--dd-fill, #fff); border-radius: 10px; border: 0.5px solid var(--edge); box-shadow: 0 16px 32px -16px rgba(9,53,85,.35); display: flex; flex-direction: column; }
 .gc-pop button { display: grid; grid-template-columns: auto auto 1fr; align-items: center; gap: 8px; text-align: left; padding: 7px 8px; border-radius: 6px; font-size: 13px; }
 
 .gc-pop b { font-weight: 600; color: var(--navy); }
@@ -3009,7 +3012,7 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 .am-dd-b.is-open { background: rgba(9,53,85,.043); color: var(--graphite); }
 .am-dd-b svg { color: var(--mute); transition: transform .2s; } .am-dd-b.is-open svg { transform: rotate(180deg); }
 /* the menu opens out of its own button: the button's shape grows into the menu, then the options settle in */
-.am-dd-m { position: absolute; top: 0; left: 0; z-index: 40; min-width: 210px; padding: calc(var(--bh) + 4px) 4px 4px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 0.5px var(--edge), 0 16px 32px -16px rgba(9,53,85,.35); display: flex; flex-direction: column; animation: amUnit .62s cubic-bezier(.16,1,.3,1) both; }
+.am-dd-m { position: absolute; top: 0; left: 0; z-index: 40; min-width: 210px; padding: calc(var(--bh) + 4px) 4px 4px; border-radius: 10px; background: var(--dd-fill, #fff); box-shadow: 0 0 0 0.5px var(--edge), 0 16px 32px -16px rgba(9,53,85,.35); display: flex; flex-direction: column; animation: amUnit .62s cubic-bezier(.16,1,.3,1) both; }
 .am-dd-m > button { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 32px; padding: 0 10px; border-radius: 5px; font-size: 12px; font-weight: 500; color: var(--navy); text-align: left; animation: menuIn .34s .14s cubic-bezier(.22,1,.36,1) both; transition: background-color .15s; }
 .am-dd-m > button.is-on { background: rgba(9,53,85,.05); }
 .am-dd-m em { font-style: normal; font-weight: 400; color: var(--mute); font-variant-numeric: tabular-nums; }
@@ -8952,7 +8955,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 /* a bordered pick (Company Health's styling) opens its menu below itself, its own surface: the unborderd text button's menu
    grew out of the button and wrapped it, which reads as a box inside a box once the button has a border */
 .am-dd-m.is-below { top: calc(100% + 6px); padding: 4px; animation: amBelow .26s cubic-bezier(.22,1,.36,1) both; transform-origin: 0 0; }
-.am-dd:has(.am-dd-m.is-below) .am-dd-b.fpick { background: #fff; }
+.am-dd:has(.am-dd-m.is-below) .am-dd-b.fpick { background: var(--dd-fill, #fff); }
 @keyframes amBelow { from { opacity: 0; transform: translateY(-4px) scale(.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .am-dd-m.is-below { animation: none; } }
 /* the ledger's second section reads as a heading over its rows: a step over the 13px row names */
@@ -8988,7 +8991,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .am-dd-m.is-below > button { border-radius: 3px; }
 @keyframes amPick { from { clip-path: inset(0 calc(100% - var(--bw)) calc(100% - 8px) 0 round 4px); } to { clip-path: inset(-40px -40px -40px -40px round 4px); } }
 /* open, the pick keeps its own face (white, a firmer edge), never the old text button's grey wash */
-.am-bar-ch .am-dd-b.fpick, .am-bar-ch .am-dd-b.fpick.is-open, .am-bar-ch .am-dd:has(.am-dd-m) .am-dd-b.fpick { background: #fff !important; color: var(--navy) !important; border-radius: 4px; }
+.am-bar-ch .am-dd-b.fpick, .am-bar-ch .am-dd-b.fpick.is-open, .am-bar-ch .am-dd:has(.am-dd-m) .am-dd-b.fpick { background: var(--dd-fill, #fff) !important; color: var(--navy) !important; border-radius: 4px; }
 .am-bar-ch .am-dd-b.fpick.is-open { border-color: var(--faint); }
 .am-bar-ch .am-dd-b.fpick svg { color: var(--navy); }
 /* a bare top bar's border is off AND clear: "border-bottom: 0" left its colour at navy, so moving to a page whose bar has a
@@ -9028,7 +9031,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .seg button:not(.on):not(.is-on), .fseg button:not(.on) { color: var(--ink); }
 /* filter dropdowns, every page: the picks' face anywhere (not only ARR's bar); the chosen option is marked by a navy check
    after its name, never a fill (grey is hover's alone) */
-.am-dd-b.fpick, .am-dd-b.fpick.is-open, .am-dd:has(.am-dd-m) .am-dd-b.fpick { background: #fff !important; color: var(--navy) !important; border-radius: 4px; }
+.am-dd-b.fpick, .am-dd-b.fpick.is-open, .am-dd:has(.am-dd-m) .am-dd-b.fpick { background: var(--dd-fill, #fff) !important; color: var(--navy) !important; border-radius: 4px; }
 .am-dd-b.fpick.is-open { border-color: var(--faint); }
 .am-dd-b.fpick svg { color: var(--navy); }
 .am-dd-m > button.is-on { background: transparent !important; font-weight: 500; }

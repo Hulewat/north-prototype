@@ -113,3 +113,6 @@ None yet.
 - (Dec 16, NEXT after the day's items) Desktop's open tile at 1024 is broken (before today's work too): the side panel keeps 420px, the
   chart gets ~230px, its tabs ride over the title and its key stacks. The side panel should scale with the tile (or stack under the
   chart below ~900px), and the chart draw at its real width.
+
+- (Dec 16) lint's surface checks (white box with an edge, pills, grey moves) read only the phone. Give lint a desktop pass at 1024 and 2560
+  over the Dashboard (a tile open), Company Health, ARR movement and a file page, so a white dropdown on a cream tile is caught there too.

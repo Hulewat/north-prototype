@@ -119,6 +119,9 @@ taken apart" shows this page under Foundations.
 - **What a number is goes in the title's tooltip.** The title has a dotted underline; a tap (a hover on desktop) opens the
   chat's tooltip (.tip, DescTip in visuals.jsx: one plain sentence in its 12px type, then Owner as one of its rows) under the title,
   over everything under it (lint opens it and checks every point of it is on top). Esc or a tap outside closes it.
+- **A dropdown takes the surface it sits on:** cream on a cream card or page, white on the page's white (Seth, Dec 16: "can we
+  make all the dropdowns when its on a cream bg cream?"). Cream surfaces set `--dd-fill`; every dropdown's button and menu read it
+  (Drop's .fpick and .am-dd-m, the chat's menu, the goal card's). Never a white box on cream.
 - **There is one tooltip: the chat's (.tip).** A chart's, a description's and the Agents scene's alike; no pointer, no other
   surface (Seth, Dec 16: "these tool tips are different than the chat tooltips why aren't they the same?"). lint flags any
   role="tooltip" that isn't a .tip.
