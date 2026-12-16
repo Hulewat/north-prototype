@@ -133,6 +133,12 @@ const CHECKS = () => {
   // Back and the tools (Seth, Dec 16: "this is broken at the top": the title rode over Back)
   for (const sc of document.querySelectorAll('.nmc-full > .nmc-full-s')) { if (!vis(sc) || sc.scrollTop <= 4) continue; const f = sc.parentElement;
     if (+getComputedStyle(f, '::before').opacity < 0.9 || getComputedStyle(sc).zIndex === 'auto') { out.push(`a scrolled page's top has no band, or its content can ride over Back: ${name(f.closest('[class]'))}`); break; } }
+  // 22. a phone page's sections sit 56px apart, one step on every page (Seth, Dec 16: "the spacing on the mobile pages are so tight
+  // between sections"): a section closer than that to the block above it runs into it. The title's own gap to what's under it is
+  // its own (it isn't a section break)
+  for (const col of document.querySelectorAll('.mhm-s, .mwk-body, .mag-team')) { if (!vis(col)) continue; const kids = [...col.children].filter(vis);
+    for (let i = 1; i < kids.length; i++) { const k = kids[i], prev = kids[i - 1]; if (!k.classList.contains('mhm-sec') || prev.tagName === 'HEADER') continue;
+      const g = k.getBoundingClientRect().top - prev.getBoundingClientRect().bottom; if (g < 55) { out.push(`a section ${Math.round(g)}px under the block above it (56): ${name(k)}`); break; } } }
   return [...new Set(out)];
 };
 

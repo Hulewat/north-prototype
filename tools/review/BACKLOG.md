@@ -21,7 +21,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
    type stays 11px at every width. Then a desktop check at 1024: no chart label under 9px, as lint's check 5 does on the phone.
 5. lint's surface checks (white box with an edge, pills, grey moves) read only the phone. Give lint a desktop pass at 1024 and
    2560 over the Dashboard (a tile open), Company Health, ARR movement and a file page, so a white dropdown on a cream tile is
-   caught there too. Prove it on a build from before --dd-fill (LINT_FILE).
+   caught there too. Prove it on a build from before --dd-fill (LINT_FILE). Start from the day's sweep: every visible dropdown on
+   every desktop page (and a filter bar docked in the top bar) with its fill and the surface under it; a white one on cream fails.
 
 ## To fix
 - The narrow desktop (561–960 wide) is now what anyone shrinking a window sees (Dec 16), but nothing checks it: turn() steps

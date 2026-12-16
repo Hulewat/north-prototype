@@ -10040,10 +10040,18 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 /* the task checkbox: one size everywhere (16, radius 4) */
 .rx-chk { width: 16px !important; height: 16px !important; border-radius: 4px !important; margin-top: 2px; }
 
+/* the phone's sections sit 56px apart on every page (Seth, Dec 16: "the spacing on the mobile pages are so tight between
+   sections"): one step, clearly more than anything inside a section, so you can tell where one ends. The title keeps its own
+   gap to what's under it (40; 32 on Work and Your Day). lint 22 checks every page. */
+.mhm-s > :not(header) + .mhm-sec, .mag-team > * + .mhm-sec { margin-top: 16px; }
+.mwk-s > :not(header) + .mhm-sec, .mwk-body > * + * { margin-top: 24px; }
+/* a dropdown takes the surface it sits on, and every desktop page is cream: the page's frame sets it once, so a filter bar on any
+   page (Company Health's, ARR movement's, Settings') is cream without asking (Seth, Dec 16: "the company health has old drop
+   downs": its and ARR movement's were still white). A white surface inside a page sets --dd-fill: #fff for itself. */
+.main { --dd-fill: var(--paper); } /* the page and its top bar, where a filter bar docks when you scroll */
 /* Settings (settings.jsx, msettings.jsx; Seth, Dec 16): you, what agents do without asking, what reaches you, connected apps.
    Desktop: the page's own header and section headings (.dhp-head, .dh-sec), rows on full-width hairlines in a 760 column (a
    choice never sits a screen away from its name), the product's switch (.rt-seg) and menu (Drop). Cream page, cream menus. */
-.st { --dd-fill: var(--paper); }
 .st .dh { max-width: 760px; }
 .st-rows { margin: 0; padding: 0; list-style: none; }
 .st-rows > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 32px; min-height: 52px; padding: 10px 0; box-sizing: border-box; }

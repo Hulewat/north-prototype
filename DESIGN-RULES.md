@@ -97,7 +97,7 @@ taken apart" shows this page under Foundations.
 - **Your Day is a calendar.** Meetings show as desktop's Day view (blocks as long as they run, your task inside), Today or Tomorrow. A meeting opens its full recap on a page of its own. "Jobs moving" opens the jobs in a sheet; Work is one tap on from there.
 - **Parity means capabilities, not content.** If desktop can do something (read a transcript, move through past meetings, open a task's detail, tell an agent what to change), the phone can too, checked with a script before it's called done. It does not mean carrying desktop's density over: the phone shows the one line that matters per item and opens to the rest. Never repeat what's already shown (no name beside a face).
 - **The Dashboard is the bar.** Seth's favourite screen: one card, one open, nothing repeated. Every other screen is measured against it.
-- **Use North's parts, never generic ones.** Sections and items are our cards (the tray, the paper on it, the foot band for the move: the task card's build), progress is North's tick bar, the ask bar sits at the foot of every page. Don't invent tiles, tracks or chips when North already has the part. One heading style per screen: a date beside a heading is the same size, not smaller. Sections sit 36px apart.
+- **Use North's parts, never generic ones.** Sections and items are our cards (the tray, the paper on it, the foot band for the move: the task card's build), progress is North's tick bar, the ask bar sits at the foot of every page. Don't invent tiles, tracks or chips when North already has the part. One heading style per screen: a date beside a heading is the same size, not smaller. Sections sit 56px apart, on every page (Seth, Dec 16: "so tight between sections"; lint 22).
 - **No ‹ › steppers.** Moving through a series (meetings, transcripts, weeks) is a swipe, plus a way to jump: the date is a glass menu listing the series; a week strip swipes and shows Today when you've left it.
 - **A job is desktop's Work tile.** On the paper: what it is, from the card's own edge (no face column indenting it), whose it is as a face on the right, room for two lines on every card so a list of them is one height. In the grey foot: North's tick bar, its percentage in the far corner in teal (North's green for numbers), in Instrument Sans's own figures (no tabular-nums). The bar is desktop's (72×10, 1.5px ticks), drawn as SVG so it renders even at any density or zoom.
 - **Dividers run full width.** On the phone a hairline between rows goes edge to edge of the screen (or of the card it's in), never stopping where the words start.
@@ -121,7 +121,8 @@ taken apart" shows this page under Foundations.
   over everything under it (lint opens it and checks every point of it is on top). Esc or a tap outside closes it.
 - **A dropdown takes the surface it sits on:** cream on a cream card or page, white on the page's white (Seth, Dec 16: "can we
   make all the dropdowns when its on a cream bg cream?"). Cream surfaces set `--dd-fill`; every dropdown's button and menu read it
-  (Drop's .fpick and .am-dd-m, the chat's menu, the goal card's). Never a white box on cream.
+  (Drop's .fpick and .am-dd-m, the chat's menu, the goal card's). Never a white box on cream. Every desktop page is cream, so the
+  page's frame (.main) sets it once, a filter bar docked in the top bar too (Seth, Dec 16: "the company health has old drop downs").
 - **There is one tooltip: the chat's (.tip).** A chart's, a description's and the Agents scene's alike; no pointer, no other
   surface (Seth, Dec 16: "these tool tips are different than the chat tooltips why aren't they the same?"). lint flags any
   role="tooltip" that isn't a .tip.
