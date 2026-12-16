@@ -68,6 +68,11 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   the old file when a new capture matches the old one frame for frame.
 - Leftovers (Dec 15): on the system page, the K bubble's subject line (its caption, under(), follow's subject and the .kc-t
   topic line) is unused now that the bubble has no subject. Remove it.
+- (Dec 16) The toggle (settings.jsx Toggle) is new to North: give it a part in "North, taken apart" (ds.jsx renders it, a README,
+  its two sizes) so the next page that needs a yes/no takes it from there.
+- (Dec 16) Connected apps show North's line glyphs; the real logos need their files (each company's press kit) in settings.jsx
+  LOGOS. Waiting on the files.
+
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
 - Colours: one left typed on purpose, ink #545454 in the CSS, because the phone redefines --ink as #292929 (.nmc, .mx, .mwk).
   Point the phone's rules at --black (#292929, now a token) instead of redefining --ink, then point #545454 at --ink.

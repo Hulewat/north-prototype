@@ -424,4 +424,7 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - Meaning (Seth, Dec 16: "thinking through what we are actually showing them and how to contextualize everything"): for every number
   on the page, say aloud what it is (actual, so far, forecast), compared to what, over what period, and how the chart and the list
   under it connect to it. If you can't, the page doesn't either. DESIGN-RULES "Every number carries its context".
-
+- A new page starts from how the best products do that exact page (Seth, Dec 16, Settings: "this page was lazily put together. do
+  research on what Claude does and other products"). Before building, look at two or three of them (Claude, Linear, Notion,
+  Ramp, the phone's own Settings) and write in the file's head what was taken from each; then push one moment past them that only
+  North has. A yes/no is a toggle, not a menu; an app has its mark; a status every row shares is said once.

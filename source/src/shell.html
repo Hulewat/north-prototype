@@ -10049,37 +10049,79 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
    page (Company Health's, ARR movement's, Settings') is cream without asking (Seth, Dec 16: "the company health has old drop
    downs": its and ARR movement's were still white). A white surface inside a page sets --dd-fill: #fff for itself. */
 .main { --dd-fill: var(--paper); } /* the page and its top bar, where a filter bar docks when you scroll */
-/* Settings (settings.jsx, msettings.jsx; Seth, Dec 16): you, what agents do without asking, what reaches you, connected apps.
-   Desktop: the page's own header and section headings (.dhp-head, .dh-sec), rows on full-width hairlines in a 760 column (a
-   choice never sits a screen away from its name), the product's switch (.rt-seg) and menu (Drop). Cream page, cream menus. */
+/* Settings (settings.jsx, msettings.jsx; Seth, Dec 16, rebuilt: "toggles … real icons … what Claude does and other products").
+   Desktop: the page's header and section headings (.dhp-head, .dh-sec), a 760 column on the page's edge, you first with no
+   heading, rows on full-width hairlines, a toggle at the row's right, small group names inside a section (who sees the result),
+   what reaches you as a grid (kinds down, channels across), apps with their marks. */
 .st .dh { max-width: 760px; }
+.st-me { display: flex; align-items: center; gap: 20px; }
+.st-av { flex: none; width: 88px; height: 88px; border-radius: 12px; background: var(--tray) center / cover no-repeat; display: grid; place-items: center; font-size: 28px; line-height: 1; font-weight: 500; color: var(--navy); } /* never cropped to a circle (Seth) */
+.st-me-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.st-me-t b { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--navy); }
+.st-me-t > span { font-size: 14px; line-height: 20px; color: var(--ink); }
+.st-me-t .st-go { margin-top: 12px; }
+.st-g + .st-g { margin-top: 28px; }
+.st-gh { margin: 14px 0 2px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); }
 .st-rows { margin: 0; padding: 0; list-style: none; }
 .st-rows > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 32px; min-height: 52px; padding: 10px 0; box-sizing: border-box; }
 .st-rows > li + li { border-top: .5px solid var(--line); }
 .st-l { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .st-l b { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
 .st-l small { font-size: 13px; line-height: 20px; color: var(--ink); }
-.st-v { font-size: 13px; line-height: 20px; color: var(--mute); white-space: nowrap; }
 .st-go { justify-self: start; display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); text-decoration: none; white-space: nowrap; cursor: pointer; }
 .st-rows .st-go { justify-self: end; }
 .st-go:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .st-go svg { flex: none; }
-.st-you { display: flex; align-items: center; gap: 20px; margin-top: 8px; }
-.st-you .st-go { margin-top: 10px; }
-.st-av { flex: none; width: 72px; height: 72px; border-radius: 10px; background: var(--tray) center / cover no-repeat; display: grid; place-items: center; font-size: 24px; line-height: 1; font-weight: 500; color: var(--navy); } /* never cropped to a circle (Seth) */
-.st .st-seg { flex-wrap: nowrap; }
+/* earned trust, offered: one underlined navy line under its row, the line is the move */
+.st-tip { grid-column: 1 / -1; justify-self: start; margin-top: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--navy); text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgba(9,53,85,.35); cursor: pointer; overflow: hidden; }
+.st-lead { margin: -2px 0 10px; font-size: 13px; line-height: 20px; color: var(--ink); }
+/* what reaches you: kinds down the side, channels across; the headings sit over their toggles */
+.st-gr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 96px); align-items: center; min-height: 52px; }
+.st-gr + .st-gr { border-top: .5px solid var(--line); }
+.st-gr > span[role="cell"], .st-gr-h > span { display: grid; justify-items: end; }
+.st-gr-h { min-height: 28px; }
+.st-gr-h > span { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); text-align: right; }
+.st-quiet { margin-top: 20px; border-top: .5px solid var(--line); }
+.st-rows > li.st-q { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; padding: 0 0 12px 20px; border-top: 0; min-height: 0; overflow: hidden; }
+.st-q .st-l b { font-weight: 400; color: var(--ink); }
+.st-q > :nth-child(2n) { justify-self: end; }
+.st-sec-r { justify-content: space-between; }
+.st-sec-r > span { font-size: 13px; line-height: 22px; font-weight: 400; color: var(--mute); }
+.st-apps > li { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 16px; }
+.st-app { flex: none; display: grid; place-items: center; border-radius: 10px; background: var(--tray); color: var(--navy); overflow: hidden; }
+.st-app img { width: 60%; height: 60%; object-fit: contain; }
+.st-connect { height: 30px; }
+.st-connect:disabled { opacity: 1; cursor: default; }
+.st-more .am-dd-m.is-below { left: auto !important; right: 0; min-width: 140px; }
 .st .am-dd-b { height: 32px; font-size: 13px; }
-.st .am-dd-m.is-below { left: auto !important; right: 0; transform-origin: 100% 0; }
-.st .am-dd-m.is-below { width: max-content; min-width: var(--bw); }
+.st .am-dd-m.is-below { left: auto !important; right: 0; transform-origin: 100% 0; width: max-content; min-width: var(--bw); }
 .st .am-dd-m > button { font-size: 13px; white-space: nowrap; }
-/* the phone: the same groups as rows on the phone's hairlines; a choice is the phone's menu at the row's right */
-.mst-you { display: flex; align-items: center; gap: 16px; }
-.mst-av { width: 64px; height: 64px; font-size: 22px; }
-.mst-go { margin-top: -4px; font-weight: 500; text-decoration: none; }
-.mtm-r.mst-r.is-stack { grid-template-columns: minmax(0, 1fr); row-gap: 0; padding-top: 12px; padding-bottom: 8px; }
-.mst-r.is-stack .mmt-dm-b { height: 34px; margin: 0 0 0 -8px; }
-.mtm-r.mst-r { grid-template-columns: minmax(0, 1fr) auto; min-height: 52px; padding-top: 6px; padding-bottom: 6px; }
-.mst-r .mmt-dm-b { margin: 0 -8px 0 0; }
+/* the toggle (settings.jsx Toggle): navy on, the tray's tint off, a paper knob; focus is a navy wash, never a stroke */
+.tg { position: relative; flex: none; display: inline-block; padding: 0; border: 0; border-radius: 999px; background: rgba(9,53,85,.16); cursor: pointer; transition: background-color .24s cubic-bezier(.32,.72,0,1); }
+.tg.is-on { background: var(--navy); }
+.tg:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(9,53,85,.12); }
+.tg-k { position: absolute; top: 2px; left: 0; border-radius: 50%; background: var(--paper); }
+/* the phone: you first, then the same groups as rows on the phone's hairlines, each toggle at its row's right */
+.mst-me { display: flex; align-items: center; gap: 16px; }
+.mst-av { width: 72px; height: 72px; font-size: 24px; }
+.mst-me .mtm-rt b { font-size: 17px; line-height: 22px; }
+.mst-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); text-decoration: none; }
+.mst-g + .mst-g { margin-top: 20px; }
+.mst-gh { margin: 0 0 4px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); }
+.mtm-r.mst-r { grid-template-columns: minmax(0, 1fr) auto; min-height: 52px; padding-top: 8px; padding-bottom: 8px; }
+.mtm-r.mst-app { grid-template-columns: 36px minmax(0, 1fr) auto; }
 .mst-r > em.mst-to { display: inline-flex; align-items: center; gap: 6px; color: var(--navy); font-size: 14px; font-weight: 500; }
+.mst-tip { display: block; margin: -4px 20px 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgba(9,53,85,.35); overflow: hidden; }
+.mst-more .mmt-dm-b { width: 44px; justify-content: center; margin: 0 -10px 0 0; padding: 0; }
+.mst-connect { height: 32px; padding: 0 14px; font-size: 14px; font-weight: 500; }
+.mst-r .mch-pick .mmt-dm-b { height: 36px; } /* a row with a menu is a one-line row, 52 tall */
+/* the phone's grid: three toggles side by side in 56px columns, each with room around it to tap (the button's own box is the toggle) */
+.mst-gr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 56px); align-items: center; min-height: 52px; margin: 0 -20px; padding: 6px 20px; }
+.mst-gr + .mst-gr { border-top: .5px solid var(--line); }
+.mst-gr > b { padding-right: 8px; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.mst-gr > span { display: grid; justify-items: end; }
+.mst-gr-h { min-height: 24px; padding-top: 0; padding-bottom: 4px; }
+.mst-gr-h > span { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); }
+.tg.is-big::after { content: ""; position: absolute; inset: -9px -7px; } /* a thumb's room around a toggle */
 </style>
 <div id="root"></div>

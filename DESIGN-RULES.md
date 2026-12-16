@@ -332,18 +332,24 @@ A routine opens as its own page (desktop's routine page, its columns stacked). T
 on the phone the strip and the rows are that. Address: #agents.
 
 ## Settings (settings.jsx, msettings.jsx; Seth, Dec 16)
-Four groups, the same on desktop and the phone (one store, so a choice made on one shows on the other), at `#settings`:
-- **You.** Your name, role and email as your account has them, not editable (Seth: "your name shouldn't be editable or your
-  role"). Your avatar is, on the avatar page: "Make your avatar →" (or "Change your avatar") goes there. Never cropped to a circle.
-- **What agents do without asking.** Per kind of action, Ask first or Just do it. What reaches someone else (a message, a meeting,
-  a share, a record) asks first until you say otherwise; what only you see (a deck, a task) just happens. Desktop uses the
-  product's two-way switch (.rt-seg, a routine's On/Off); routines themselves live on Agents, one row that goes there.
-- **What reaches you.** Where each kind of thing lands, in the product's menu (Drop on desktop, Pick on the phone). Done work is
-  quiet by default: it shows by Agents in the sidebar. Quiet hours say what still gets through.
-- **Connected apps.** What North reads of yours, each with how fresh it is. The company's systems are RevOps' ("Where the
-  numbers come from"), so they're one row that goes there, never listed again.
-- Desktop: a 760 column on the page's edge, rows on full-width hairlines, the choice at the row's right. The phone: every choice
-  sits under its name (beside it, the names wrapped a word onto a second line), as the phone's menu, in its grey.
+Built twice in a day: the first was "lazily put together" (Seth), so the second started from how Claude, Linear and Notion do
+it. Same groups on desktop and the phone, one store (a choice on one shows on the other), at `#settings`:
+- **You first, with no heading** (Seth: "we dont need the word you"). Avatar uncropped (88 desktop, 72 phone), name and role as
+  the account has them, not editable; the one move goes to the avatar page.
+- **What agents do without asking: one toggle per kind of action** (Seth: "toggles"), on = it just happens. Grouped by who sees
+  the result, as Claude splits a connector's read-only and write tools: Only you see it (on), Someone else sees it (off),
+  Routines. Notion has one switch for all of it; North gives each kind its own, because trust is earned per kind.
+- **Earned trust is offered, never assumed.** When you've OK'd every one of something an agent asked about, its row says so in
+  one underlined navy line ("You OK'd all 18 meetings North booked for you this month. Let it book them without asking"), and
+  the line is the move. It goes once taken.
+- **What reaches you is a grid**: kinds down, channels across (Phone, Google Chat, Email), each kind said once (Linear's channels).
+  Everything is always in North, so North isn't a column; one line says so. Quiet hours below, with what still gets through.
+- **Connected apps have their marks** (Seth: "real icons"): a tray tile with the app's mark, what North uses it for, Connect for one
+  that isn't, ··· with Disconnect for one that is; how fresh they are is said once, in the heading. The marks are North's line
+  glyphs (as Google Chat's is in the chat); a company's real logo goes in `LOGOS` (settings.jsx) as a file, never drawn by hand.
+  The company's systems are RevOps', one row that goes there.
+- The toggle (settings.jsx `Toggle`): navy on, the tray's tint off, a paper knob on the app's spring; focus is a navy wash, never a
+  stroke. Phone rows use the big one at the row's right; the phone's grid a middle one with a thumb's room around it.
 
 ## The system page shows the real thing (Seth, Dec 14)
 "rest state is top left and the title next to it … the components should be interactive. its for when there is more than one

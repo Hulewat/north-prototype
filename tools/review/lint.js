@@ -201,8 +201,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['agents routine', async () => { await team('', '#agents'); await tap('.mag .agt-team', 0); await W(900); await tap('.mag .mtm-r:has(.rt-mk)'); await W(1500); }]], // Riley's: the one a seat or leadership always has
     // Settings (Dec 16): the page, scrolled to its end, a choice's menu open (an agent's, at the row's right), and where things reach you
     settings: [['settings', () => team('', '#settings')], ['settings end', async () => { await p.locator('.mst .mhm-s').evaluate((e) => e.scrollTo(0, 99999)); await W(600); }],
-      ['settings choice', async () => { await team('', '#settings'); await tap('.mst-r .mmt-dm-b'); await W(700); }],
-      ['settings reach', async () => { await team('', '#settings'); await p.locator('.mst-r.is-stack').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await W(400); await tap('.mst-r.is-stack .mmt-dm-b'); await W(700); }]],
+      ['settings toggle', async () => { await team('', '#settings'); await tap('.mst .tg', 2); await W(700); }],
+      ['settings when', async () => { await team('', '#settings'); await p.locator('.mst .mch-pick').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await W(400); await tap('.mst .mch-pick .mmt-dm-b'); await W(700); }],
+      ['settings app menu', async () => { await team('', '#settings'); await p.locator('.mst-more').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await W(400); await tap('.mst-more .mmt-dm-b'); await W(700); }]],
   };
   const team = async (t, h) => { await p.goto('about:blank'); await p.goto(URL + (h || '#dept-' + t)); await W(2600); };
   let n = 0; const t0 = Date.now();
