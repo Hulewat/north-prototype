@@ -86,6 +86,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 ## Needs Seth
 - The Ask bubble opens at the pointer and can cover the next tile's name (the product's placement, in the "Press K on a tile"
   film). Keep it, or open it where it never covers a neighbour's label?
+- The phone has nowhere that's you (no account row like desktop's sidebar), so since Settings lost its profile (Dec 16) there's no
+  way to edit your avatar on the phone. Add you to the foot of the phone's menu, as the sidebar has it, with Edit your avatar?
 
 ## Done (day)
 - Dec 16: Settings, desktop and phone (settings.jsx, msettings.jsx; #settings, the sidebar's foot and the phone menu's More): you,
