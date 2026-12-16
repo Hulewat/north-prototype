@@ -359,6 +359,9 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - Opening or closing a part, what's inside never moves once you can see it (Seth, Dec 15: "a jump when coming into place and
   settling"). It's framed for where it ends while it's faded out, held still on the page while the box grows or shrinks around
   it, and nothing else (a refit, a late layout of its versions) places it until the box has landed. `tools/review/case-motion.js`.
+- One scrollbar in view at a time (Seth, Dec 16: "this weird bug with two scrolls"): the page draws the product's hairline
+  and the panels beside it scroll without a bar, as the product's sidebar and side panels do. Look with the bars drawn: headless
+  Chromium hides them, so a screenshot never shows the bug. `tools/review/case-scroll.js`.
 - Closing a part fades it off where it is; it never shrinks back into its slot (Seth, Dec 15: "closing it still pops back into
   place. when it closes it can just fade off cleanly"). Everything that belongs to the open page (its Back too) fades with it, and
   the card comes back in its own place on its own paper: a slot never shows empty or in the grid's grey. Back from a page opened

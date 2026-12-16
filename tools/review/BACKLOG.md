@@ -66,6 +66,11 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 ## Needs Seth
 - The Ask bubble opens at the pointer and can cover the next tile's name (the product's placement, in the "Press K on a tile"
   film). Keep it, or open it where it never covers a neighbour's label?
+- (Dec 16) The system page under 1100 wide still scrolls twice, one inside the other: the side panel (the agents' file, or a
+  part's notes) drops under the page, so the window scrolls to reach it while the page above it scrolls in its own 520px box
+  (at 1024 the Type page's doc is 2133 tall in 520). Side by side (over 1100) it's fixed: one hairline, the panels draw none.
+  Two ways: keep the side panel on the right down to 1024 at 260px (the page gets 568), or make it a pane under the page that
+  scrolls on its own (no window scroll). Recommend the first; it needs case-align at 1024 on every page.
 
 ## Done (day)
 - Dec 15: the six team pages on the phone (source/src/mteam.jsx, at #dept-sales and the rest, from the menu's Teams): desktop's

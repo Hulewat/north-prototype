@@ -85,6 +85,8 @@ A change is not done until every place that draws the same thing matches. Before
    someone asks it something it gets wrong, add that question to its BANK.
    Then `node tools/review/case-motion.js` (about 2 minutes): opening and closing a part, nothing moves once it can be seen
    (Seth, Dec 15: "a jump when coming into place and settling").
+   Then `node tools/review/case-scroll.js` (about 1 minute): with the scrollbars drawn, as on Seth's Mac, never two side by
+   side (Seth, Dec 16: "this weird bug with two scrolls"). Every other check hides them.
 5. The system itself, "North, taken apart" (https://claude.ai/artifact/8xmSY8Nvpm35QyBt9jvqEG), lives in `design-system/case`.
    refresh.sh copies the prototype in as `north.html`, captures every layer from it (`tools/ds/capture-case.js` into `img/`) and
    builds `parts.json` (`tools/ds/case-build.mjs`) from `parts.src.json`, `motion.json` and `DESIGN-RULES.md`. Never edit

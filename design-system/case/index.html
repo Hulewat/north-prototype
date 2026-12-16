@@ -149,6 +149,20 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* the right: the part, read for people or for agents; its timing lives here, not under the stage */
 .side { border-left: 1px solid var(--line); overflow: auto; padding: 26px 24px 36px; }
+/* scrollbars: the product's own (shell.html), a 4px navy hairline that's barely there until you need it. The page scrolls in two
+   places side by side (the page, and the side panel when its code is long); with the system's grey bars that read as two scrollbars
+   in the middle of the page (Seth, Dec 16: "this weird bug with two scrolls") */
+::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 6px; background: rgba(9,53,85,.12) padding-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(9,53,85,.24); }
+::-webkit-scrollbar-corner { background: transparent; }
+@supports (-moz-appearance: none) { * { scrollbar-width: thin; scrollbar-color: rgba(9,53,85,.14) transparent; } }
+/* one scroll you can see: the page shows the hairline; the panels beside it (the rail, the side panel, the rules list) still scroll
+   but draw no bar, as the product's sidebar and side panels do (shell.html .side, .board.is-docs .list-surface). Seth, Dec 16:
+   "this weird bug with two scrolls" */
+.rail, .side, .rl-list { scrollbar-width: none; }
+.rail::-webkit-scrollbar, .side::-webkit-scrollbar, .rl-list::-webkit-scrollbar { display: none; }
 .kick { margin: 0 0 6px; font-size: 12px; font-weight: 500; color: var(--coral); }
 .side h2 { margin: 0; font-size: 16px; line-height: 22px; font-weight: 600; letter-spacing: -0.01em; color: var(--navy); }
 .rule { margin: 4px 0 0; font-size: 12.5px; line-height: 19px; color: var(--ink); text-wrap: pretty; }
