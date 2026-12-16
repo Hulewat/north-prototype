@@ -14,7 +14,7 @@ import { MobileApp, PhoneStage } from "./mobile.jsx";
 import { motion, AnimatePresence, LayoutGroup, animate as mAnimate, useMotionValue } from "motion/react";
 import { DialRoot, DialTimeline, useDialKit, useDialTimeline } from "dialkit";
 import { C, SERIES, bezier, clamp, lerp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, useGraceHover, setBand } from "./lib.js";
-import { MonthlyBars, MonthlyLine, PaceLine, Segments, ByKind, mix, GeoCtx, geo } from "./open-charts.jsx";
+import { MonthlyBars, MonthlyLine, PaceLine, Segments, ByKind, mix, GeoCtx, geo, labW } from "./open-charts.jsx";
 import { CompanyHealth, LANES, metricFor, SC, TXT, status, Mini, CARDS, GREEN, OFF } from "./health.jsx";
 import { useActions } from "./actions.jsx";
 import { useWho, setSeat, seatOf } from "./seat.js";
@@ -478,7 +478,7 @@ function ArrChart({ M, p, onOpen, big, plotH, pin }) {
   const plotRef = useRef(null), [pw, setPw] = useState(0);
   useLayoutEffect(() => { const el = plotRef.current; if (!el) return; const ro = new ResizeObserver(() => setPw(el.clientWidth)); ro.observe(el); setPw(el.clientWidth); return () => ro.disconnect(); }, []);
   const narrow = pw > 0 && pw < 600;
-  const Wv = narrow ? pw : 1079, Hv = narrow ? 236 : plotH || 285, base = Hv - (narrow ? 22 : 18.3), k = (base - (narrow ? 30 : 53)) / 20, gx = narrow ? 36 : 52; // plotH: a shorter plot (leadership's hero), same $20M–$40M range
+  const Wv = narrow ? pw : 1079, Hv = narrow ? 236 : plotH || 285, base = Hv - (narrow ? 22 : 18.3), k = (base - (narrow ? 30 : 53)) / 20, gx = Math.ceil(labW("$40M", narrow ? 12 : 11.7)) + 12; /* the gutter fits its widest label, so "$40M" stands on the edge the words above keep (Seth, Dec 16) */ // plotH: a shorter plot (leadership's hero), same $20M–$40M range
   const Y = (v) => base - (v - 20) * k;
   const KX = (1079 - 51) / (803 - 51), pitch = narrow ? (Wv - gx - 2) / 12 : 62.55 * KX, bw = narrow ? pitch * 0.6 : 39.8,
     bx = narrow ? (i) => gx + 2 + pitch * i + (pitch - bw) / 2 : (i) => 51 + (63.1 + 19.9 + 62.55 * i - 51) * KX - 19.9;

@@ -144,9 +144,10 @@ taken apart" shows this page under Foundations.
   everything"). A team page's, a breakdown's and a deal's read alike.
 - **A breakdown's figures come before its chart,** desktop and phone: the read, the stats, then the chart they come from, then
   the list (Seth, Dec 16).
-- **A chart stands on the page's edge.** Its y axis gutter is its widest label plus 8px, so that label sits on the same left edge
-  as the words above and below it (TeamBars; Seth, Dec 16: "this isnt even aligned the graph to everything else"). Its key is
-  centred past that gutter.
+- **A chart stands on the page's edge, every chart.** Its y axis gutter is its widest label plus 8px (labW in open-charts measures
+  it in the chart's own type), so that label sits on the same left edge as the words above and below it (Seth, Dec 16: "this
+  isnt even aligned the graph to everything else"): TeamBars, the open tiles' charts (FitAxis), the ARR chart, Company
+  Health's and ARR movement's. Its key is centred past that gutter (--ax). Never a fixed 44px gutter.
 - **A page's header gets a rule once you scroll under it,** the open card's move (.cc-full.is-scrolled): a file or a breakdown
   scrolled past 8px shows a full-width hairline under its title, so text passing under it never looks cut by nothing.
 - **No hover, so a picture of many things reads out before it opens.** On the heatmap a tap picks a square (the rest step back,
