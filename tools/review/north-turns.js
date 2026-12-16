@@ -144,6 +144,9 @@ const watch = ({ act, ms }) => new Promise((res) => {
     // pages from the sidebar: the chat (where North opens) to a page, page to page, and back to the chat over a page
     await run("Ask North › Dashboard", nav("Dashboard"));
     await run("Dashboard › Work", nav("Work"));
+    // Settings, from the sidebar's foot, and back to a page (Dec 16)
+    await run("Work › Settings", nav("Settings"));
+    await run("Settings › Work", nav("Work"));
     await run("Work › Ask North", nav("Ask North"));
     // a conversation from the chat's list, another, and a new chat
     const dms = await rowsOf("Direct"), topics = await rowsOf("North"), rows = [...dms.map((r) => ["Direct", r]), ...topics.map((r) => ["North", r])];

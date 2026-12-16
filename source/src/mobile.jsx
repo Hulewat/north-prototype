@@ -17,6 +17,7 @@ import { MDay } from "./mday.jsx";
 import { MTeam } from "./mteam.jsx";
 import { MHealth } from "./mhealth.jsx";
 import { MAgents } from "./magents.jsx";
+import { MSettings } from "./msettings.jsx";
 import { FileHost } from "./files.jsx";
 import { MotionCtx } from "./visuals.jsx";
 import { MCTX } from "./mmotion.js";
@@ -32,7 +33,7 @@ const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1];
 
 const KB = { h: 0 }; // the keyboard's height, once it has told us
 export function MobileApp({ framed, start }) { // start: the page it opens on, where there is no address to say (the design system)
-  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState(() => start || (location.hash === "#work" ? "work" : location.hash === "#your-day" ? "day" : location.hash === "#dashboard" ? "home" : location.hash === "#company-health" || location.hash.startsWith("#metric-") ? "health" : location.hash === "#agents" ? "agents" : TEAM_OF[location.hash.slice(6)] && location.hash.startsWith("#dept-") ? `team:${TEAM_OF[location.hash.slice(6)]}` : "chat")); // chat first: on a phone you come to see what needs you and to ask; Home is first in the menu
+  const [n, setN] = useState(0), [seed, setSeed] = useState(null), [menu, setMenu] = useState(false), [view, setView] = useState(() => start || (location.hash === "#work" ? "work" : location.hash === "#your-day" ? "day" : location.hash === "#dashboard" ? "home" : location.hash === "#company-health" || location.hash.startsWith("#metric-") ? "health" : location.hash === "#agents" ? "agents" : location.hash === "#settings" ? "settings" : TEAM_OF[location.hash.slice(6)] && location.hash.startsWith("#dept-") ? `team:${TEAM_OF[location.hash.slice(6)]}` : "chat")); // chat first: on a phone you come to see what needs you and to ask; Home is first in the menu
   const p = useMotionValue(0), root = useRef(null), g = useRef(null);
   // the motion dials, as on desktop: D shows them (hidden on load and in shared links), and they tune the phone's own moves
   const V = useDialKit("North Mobile", MDIALS, MDIAL_OPTS), [replay, setReplay] = useState(0);
@@ -140,7 +141,7 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
   // a desktop page the phone has no form of yet keeps its address while the phone shows its chat, so widening the
   // window goes back to it; the first move you make writes the address as usual
   const kept = useRef(true);
-  useEffect(() => { if (framed) return; if (kept.current) { kept.current = false; if (view === "chat" && location.hash) return; } if (view === "health") return; /* Company Health writes its own (#company-health, or #metric-r-c while a lane's number is open) */ const want = view === "work" ? "#work" : view === "day" ? "#your-day" : view === "home" ? "#dashboard" : view === "agents" ? "#agents" : view.startsWith("team:") ? `#dept-${SLUG[view.slice(5)]}` : ""; if ((location.hash || "") === want) return;
+  useEffect(() => { if (framed) return; if (kept.current) { kept.current = false; if (view === "chat" && location.hash) return; } if (view === "health") return; /* Company Health writes its own (#company-health, or #metric-r-c while a lane's number is open) */ const want = view === "work" ? "#work" : view === "day" ? "#your-day" : view === "home" ? "#dashboard" : view === "agents" ? "#agents" : view === "settings" ? "#settings" : view.startsWith("team:") ? `#dept-${SLUG[view.slice(5)]}` : ""; if ((location.hash || "") === want) return;
     try { history.replaceState(history.state, "", want || location.pathname + location.search); } catch (e) {} }, [view, framed]);
   // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
   const W = () => (root.current ? root.current.offsetWidth - 52 : 341);
@@ -174,6 +175,9 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
             : view === "agents"
             ? <motion.div key="agents" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MAgents onMenu={show} onBack={onBack} onAsk={ask} onDraft={(t) => openIn({ draft: t })} /></motion.div>
+            : view === "settings"
+            ? <motion.div key="settings" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+                <MSettings onMenu={show} onBack={onBack} onAsk={ask} onPage={pageIn} /></motion.div>
             : view === "health"
             ? <motion.div key="health" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MHealth framed={framed} onMenu={show} onBack={onBack} onAsk={ask} /></motion.div>
@@ -217,13 +221,14 @@ const I = {
   bars: <><path d="M2.5 13.5H13.5" /><path d="M4.25 11V8.5" /><path d="M7 11V5.5" /><path d="M9.75 11V7" /><path d="M12.5 11V3.5" /></>,
   trend: <><path d="M2.5 11.5 6.5 7.5l2.5 2.5 5-5" /><path d="M11 5h3v3" /></>,
   ring: <><circle cx="8" cy="8" r="5.5" /><path d="M8 2.5V8l4 3.5" /></>,
+  sliders: <><path d="M2.75 5.25H13.25" /><path d="M2.75 10.75H13.25" /><circle cx="6" cy="5.25" r="1.5" fill="var(--paper)" /><circle cx="10" cy="10.75" r="1.5" fill="var(--paper)" /></>, // desktop's Settings icon (App.jsx Icon)
 };
 const Ico = ({ k, size = 16, sw = 1.2 }) => <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[k]}</svg>;
 // the rest of the desktop sidebar (App.jsx NAV), as it is there
 // a team's page has desktop's address (#dept-sales)
 const SLUG = { Marketing: "marketing", Sales: "sales", Onboarding: "onboarding", "Customer Value": "customer-value", RevOps: "revops", "Product & Eng": "product-eng" };
 const TEAM_OF = Object.fromEntries(Object.entries(SLUG).map(([k, v]) => [v, k]));
-const MORE = [["agents", "Agents", null, "agents"], ["pulse", "Company Health", null, "health"], ["bars", "ARR movement", "Where does ARR land this year?"]];
+const MORE = [["agents", "Agents", null, "agents"], ["pulse", "Company Health", null, "health"], ["bars", "ARR movement", "Where does ARR land this year?"], ["sliders", "Settings", null, "settings"]];
 const TEAMS = [[C.purpleT, "Sales", 75], [C.marketing, "Marketing", 100], [C.purpleT, "Onboarding", 80], [C.marketing, "Customer Value", 91], [C.mute, "RevOps", null], [C.marketing, "Product & Eng", 92]];
 // what's pinned: the chat cards with the pin on (the same three the desktop chat pins to Home)
 const PINNED = [["ticks", "Path to $40M", "Can we still get to $40M?"], ["trend", "Booked ARR · Outbound", "Why is Outbound behind?"], ["ring", "Where Sales’ $864K gap sits", "Is the rest of Sales behind too?"]];

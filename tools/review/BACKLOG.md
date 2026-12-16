@@ -29,7 +29,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   last card. Add 800 to the day checks and every width down to 561 to `--all`.
 - The narrow desktop (561–960) still carries the old phone-width rules: Company Health hides its heatmap and scoreboard below
   960 (shell.html `.ch-co .ch-hm, .ch-co .ch-sb { display: none }`), from when the phone app took over there. Show them.
-- Settings: being built in the day, Dec 16 (desktop and phone). Agents and Company Health have their phone forms since Dec 16.
 - Routine cards: "Turn off" is a grey text move (`rt-b is-q`), which reads as disabled (lint's grey-move rule). The edit's
   Cancel became an outlined move on Dec 14; Turn off didn't. routines.jsx, every on-state.
 - Now and then a page error, "Failed to execute 'removeChild' on 'Node'", during case-turns (seen at 1440 and 2560, Dec 15;
@@ -83,6 +82,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   film). Keep it, or open it where it never covers a neighbour's label?
 
 ## Done (day)
+- Dec 16: Settings, desktop and phone (settings.jsx, msettings.jsx; #settings, the sidebar's foot and the phone menu's More): you,
+  what agents do without asking, what reaches you, connected apps. lint has a settings area; north-turns opens it from the sidebar.
 - Dec 15: the six team pages on the phone (source/src/mteam.jsx, at #dept-sales and the rest, from the menu's Teams): desktop's
   bones in its order, drawn with the phone's parts, every tile, goal, row, chart column, file and face opening what it is. Fixed on
   the way, for desktop too: a chart's labels thin out where columns are close and a tap opens a column (open-charts.jsx Bars); a

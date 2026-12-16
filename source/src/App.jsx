@@ -35,6 +35,7 @@ import { Drop } from "./drop.jsx";
 import { ActionsCtx, PinIcon, AskChartIcon, PinButton, AskButton, canon, isStaple, tileOf } from "./actions.jsx";
 import { MetricPage } from "./metric.jsx";
 import { Department, FilesPage } from "./dept.jsx";
+import { SettingsPage } from "./settings.jsx";
 import { MeetingsPage, dayAgenda, dayBrief, useSt as useMeetingSt } from "./meetings.jsx";
 import { MotionCtx, TipBody, DescTip, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 
@@ -361,7 +362,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
       <div className="side-foot">
         <ul className="nav-list">
           {/* North Mobile, shown inside a phone (#phone); the phone view has "Back to desktop" */}
-          {[{ k: "phone", label: "Mobile view", go: () => { location.hash = "phone"; } }, { k: "sliders", label: "Settings" }, { k: "flame", label: "Back to Turbo" }].map((it, i) => row(it, `f-${i}`))}
+          {[{ k: "phone", label: "Mobile view", go: () => { location.hash = "phone"; } }, { k: "sliders", label: "Settings", route: "settings" }, { k: "flame", label: "Back to Turbo" }].map((it, i) => row(it, `f-${i}`))}
         </ul>
         <Account M={M} who={who} setWho={setWho} openRef={acctOpen} />
       </div>
@@ -1687,13 +1688,14 @@ function useDialSpotlight() {
 
 // routes ↔ hashes (plain ASCII slugs so the artifact link carries them)
 const DEPT_SLUGS = { Marketing: "marketing", Sales: "sales", Onboarding: "onboarding", "Customer Value": "customer-value", RevOps: "revops", "Product & Eng": "product-eng" };
-const hashFor = (pg) => pg === "ask" ? location.pathname + location.search : pg === "home" ? "#dashboard" : pg === "files" ? "#work" : pg === "health" ? "#company-health" : pg === "arr" ? "#arr-movement" : pg === "agents" ? "#agents" : pg === "meetings" ? "#your-day" :  pg.startsWith("metric:") ? "#metric-" + pg.slice(7) : pg.startsWith("dept:") ? "#dept-" + (DEPT_SLUGS[pg.slice(5)] || "sales") : location.pathname + location.search;
+const hashFor = (pg) => pg === "ask" ? location.pathname + location.search : pg === "home" ? "#dashboard" : pg === "files" ? "#work" : pg === "health" ? "#company-health" : pg === "arr" ? "#arr-movement" : pg === "agents" ? "#agents" : pg === "settings" ? "#settings" : pg === "meetings" ? "#your-day" :  pg.startsWith("metric:") ? "#metric-" + pg.slice(7) : pg.startsWith("dept:") ? "#dept-" + (DEPT_SLUGS[pg.slice(5)] || "sales") : location.pathname + location.search;
 function pageFromHash() {
   const h = decodeURIComponent(location.hash.slice(1));
   if (h === "dashboard") return "home";
   if (h === "work") return "files"; // the same address North Mobile's Work uses, so a window narrowed or widened stays on Work
   if (h === "company-health") return "health";
   if (h === "agents") return "agents";
+  if (h === "settings") return "settings";
   if (h === "meetings" || h === "your-day") return "meetings"; // Your Day (was Meetings): old links still land
   if (h === "arr-movement") return "arr";
   if (/^metric-\d+-\d+$/.test(h)) { const [r, c] = h.slice(7).split("-").map(Number); if (LANES[r] && LANES[r][3][c]) return `metric:${r}-${c}`; }
@@ -2022,7 +2024,7 @@ function App() {
         <PhoneNav page={root} readyN={who === "sam" ? 0 : readyN} chatApi={chatApi} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} />
         {(() => { dockOn = inNav && cp !== "meetings" && !(cp === "home" && who !== "sam"); return null; })()}
         <main className={`main seat-${who}`}>
-          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings" || cp === "agents" || (cp === "home" && who !== "sam")} float={cp === "files" || cp === "health" || String(cp).startsWith("dept:")} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
+          <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings" || cp === "agents" || (cp === "home" && who !== "sam")} float={cp === "files" || cp === "settings" || cp === "health" || String(cp).startsWith("dept:")} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={
             // the ask only docks where the page has nothing pinned of its own: not on Dashboard (no ask there, so no bar), not on
             // Your Day (its calendar pins its own header, and the two collided)
             <motion.div className="dock" aria-hidden={!dockOn} initial={false}
@@ -2058,6 +2060,10 @@ function App() {
             ) : page === "files" ? (
               <motion.div key={page} variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
                 <Safe k={page}><WorkPage M={M} scrollRef={scrollRef} /></Safe>
+              </motion.div>
+            ) : page === "settings" ? (
+              <motion.div key={page} variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
+                <Safe k={page}><SettingsPage onGo={(pg) => goto(pg, pg)} /></Safe>
               </motion.div>
             ) : page === "space:nb" ? (
               <motion.div key={page} variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
@@ -2124,7 +2130,7 @@ function App() {
           </motion.div></motion.div>
         </main>
       </div>
-      <Chat M={M} api={chatApi} metrics={[...METRICS, ...CH_METRICS]} pageName={page === "files" ? "Work" : page === "arr" ? "ARR movement" : page === "space:nb" ? "New business" : page.startsWith("dept:") ? page.slice(5) : page === "health" ? "Company Health" : page === "agents" ? "Agents" : page === "meetings" ? "Your Day" : page.startsWith("metric:") ? "this metric" : "Dashboard"} />
+      <Chat M={M} api={chatApi} metrics={[...METRICS, ...CH_METRICS]} pageName={page === "files" ? "Work" : page === "arr" ? "ARR movement" : page === "space:nb" ? "New business" : page.startsWith("dept:") ? page.slice(5) : page === "health" ? "Company Health" : page === "agents" ? "Agents" : page === "settings" ? "Settings" : page === "meetings" ? "Your Day" : page.startsWith("metric:") ? "this metric" : "Dashboard"} />
       <VoiceLayer onAsk={(t) => talkNorth(t)} />
       {/* closing measures the card again, so the box folds back into where it is now, not where it was */}
       <AnimatePresence custom={arrBack}>{arrOv && <ArrOverlay key="ao" M={M} who={who} intro={intro} onGo={(pg) => { setArrOv(null); goto(pg, pg); }} focus={arrOv.focus} from={arrOv.from} onClose={() => { const el = document.querySelector(".k-hero"), r = el && el.getBoundingClientRect(); setArrBack(r ? { left: r.left, top: r.top, width: r.width, height: r.height } : arrOv.from); setArrOv(null); }} />}</AnimatePresence>

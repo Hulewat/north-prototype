@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // lint.js: North's taste checks, read straight from the page (no screenshots, no model). About 30 seconds an area.
-// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work, team, health, agents; omit for all)
+// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work, team, health, agents, settings; omit for all)
 // Each check is one of Seth's corrections turned into a rule a script can test. A finding prints the screen, the element and
 // what's wrong. Exit 1 when anything is found. Add a check here whenever Seth corrects something a script could catch.
 const path = require('path');
 const { chromium, devices } = require('playwright');
 const URL = 'file://' + path.resolve(process.env.LINT_FILE || path.resolve(__dirname, '../../index.html')); // LINT_FILE: check another build (to prove a new check catches the old bug)
-const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health', 'agents'];
+const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health', 'agents', 'settings'];
 
 // the checks, run inside the page on whatever is on screen
 const CHECKS = () => {
@@ -193,6 +193,10 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
     // Agents: the page, another team, a routine opened as its page
     agents: [['agents', () => team('', '#agents')], ['agents team', async () => { await tap('.mag .agt-team', 2); await W(1200); }],
       ['agents routine', async () => { await team('', '#agents'); await tap('.mag .agt-team', 0); await W(900); await tap('.mag .mtm-r:has(.rt-mk)'); await W(1500); }]], // Riley's: the one a seat or leadership always has
+    // Settings (Dec 16): the page, scrolled to its end, a choice's menu open (an agent's, at the row's right), and where things reach you
+    settings: [['settings', () => team('', '#settings')], ['settings end', async () => { await p.locator('.mst .mhm-s').evaluate((e) => e.scrollTo(0, 99999)); await W(600); }],
+      ['settings choice', async () => { await team('', '#settings'); await tap('.mst-r .mmt-dm-b'); await W(700); }],
+      ['settings reach', async () => { await team('', '#settings'); await p.locator('.mst-r.is-stack').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await W(400); await tap('.mst-r.is-stack .mmt-dm-b'); await W(700); }]],
   };
   const team = async (t, h) => { await p.goto('about:blank'); await p.goto(URL + (h || '#dept-' + t)); await W(2600); };
   let n = 0; const t0 = Date.now();

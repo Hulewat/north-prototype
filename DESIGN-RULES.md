@@ -330,6 +330,20 @@ the team as rows (a row starts the message, "@Riley Outbound sales agent, "), th
 A routine opens as its own page (desktop's routine page, its columns stacked). The org chart is desktop's other view of everyone;
 on the phone the strip and the rows are that. Address: #agents.
 
+## Settings (settings.jsx, msettings.jsx; Seth, Dec 16)
+Four groups, the same on desktop and the phone (one store, so a choice made on one shows on the other), at `#settings`:
+- **You.** Your name, role and email as your account has them, not editable (Seth: "your name shouldn't be editable or your
+  role"). Your avatar is, on the avatar page: "Make your avatar →" (or "Change your avatar") goes there. Never cropped to a circle.
+- **What agents do without asking.** Per kind of action, Ask first or Just do it. What reaches someone else (a message, a meeting,
+  a share, a record) asks first until you say otherwise; what only you see (a deck, a task) just happens. Desktop uses the
+  product's two-way switch (.rt-seg, a routine's On/Off); routines themselves live on Agents, one row that goes there.
+- **What reaches you.** Where each kind of thing lands, in the product's menu (Drop on desktop, Pick on the phone). Done work is
+  quiet by default: it shows by Agents in the sidebar. Quiet hours say what still gets through.
+- **Connected apps.** What North reads of yours, each with how fresh it is. The company's systems are RevOps' ("Where the
+  numbers come from"), so they're one row that goes there, never listed again.
+- Desktop: a 760 column on the page's edge, rows on full-width hairlines, the choice at the row's right. The phone: every choice
+  sits under its name (beside it, the names wrapped a word onto a second line), as the phone's menu, in its grey.
+
 ## The system page shows the real thing (Seth, Dec 14)
 "rest state is top left and the title next to it … the components should be interactive. its for when there is more than one
 type of component on the page like lists." And on the moves: "why are these lines so dark … this is cut off … weird strokes".
