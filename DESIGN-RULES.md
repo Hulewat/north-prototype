@@ -347,6 +347,10 @@ it. Same groups on desktop and the phone, one store (a choice on one shows on th
 - **You first, with no heading** (Seth: "we dont need the word you"). Avatar uncropped (96 desktop, 72 phone), name and role as
   the account has them, not editable. The avatar is the way to change it (Seth: "we dont need make your avatar you can hover and
   it edits"): a hover lays Edit over it on desktop; the phone shows a small pencil on its corner. It opens the avatar page.
+- **Being tried (Dec 16, html.sv2, on by default):** desktop keeps your profile in its own column (avatar, name, email, team, what
+  your seat sees, time zone, who works for you) that stays while the sections scroll on the right, each title over its rows; the
+  phone puts each group in North's card (paper on the tray's 1px edge), its name over the card (Seth: "can we build out the
+  profile on the left side and everything else scroll on the right … should we put the sections in cards for mobile").
 - **It wears the hierarchy layer** (Seth: "yes i like this much better"): words in graphite, detail in slate, navy only for moves
   and what's on, section titles 18/600 in their own column on a wide page. `?h=0` shows it without, to compare.
 - **What agents do without asking: one toggle per kind of action** (Seth: "toggles"), on = it just happens. Grouped by who sees

@@ -8,7 +8,7 @@ import { MenuBtn } from "./mchat.jsx";
 import { NorthAsk } from "./mhome.jsx";
 import { Sec } from "./mteam.jsx";
 import { Pick } from "./mhealth.jsx";
-import { ACT_GROUPS, REACH, REACH_LEAD, QUIET, APPS, SYNCED, AVATAR_URL, useSettings, useMe, setAct, setReach, setQuiet, setApp, takeEarned, earnedFor, useConnect, Toggle, AppMark, Arrow, Avatar, useHz } from "./settings.jsx";
+import { ACT_GROUPS, REACH, REACH_LEAD, QUIET, APPS, SYNCED, AVATAR_URL, useSettings, useMe, setAct, setReach, setQuiet, setApp, takeEarned, earnedFor, useConnect, Toggle, AppMark, Arrow, Avatar, useHz, profileOf, CrewFaces, CREW } from "./settings.jsx";
 
 const nameOf = (opts, v) => (opts.find((o) => o[0] === v) || opts[0])[1];
 
@@ -32,8 +32,11 @@ export function MSettings({ onMenu, onBack, onAsk, onPage }) {
         <header className="mwk-head mdash-head"><h1>Settings</h1></header>
         <section className="mst-me">
           <Avatar me={me} phone />
-          <div className="mtm-rt"><b>{me.n}</b><small>{me.role} · {me.mail}</small></div>
+          <div className="mtm-rt"><b>{me.n}</b><small><span className="mst-role">{me.role} · </span>{me.mail}</small></div>
         </section>
+        {/* the profile built out, as desktop's column has it: your team, what your seat sees, your time zone, who works for you */}
+        <ul className="mtm-rows mst-pro">{profileOf(me).map(([k, v]) => <li key={k}><div className="mtm-r is-still mst-r"><span className="mtm-rt"><b>{k}</b></span><em>{v}</em></div></li>)}
+          <li><button type="button" className="mtm-r mst-r" onClick={() => onPage && onPage("agents")}><span className="mtm-rt"><b>Working for you</b></span><em className="mst-to"><CrewFaces size={20} /><Arrow /></em></button></li></ul>
         <Sec title="What agents do without asking" i={1}>
           {ACT_GROUPS.map(([g, rows]) => <div key={g} className="mst-g"><h4 className="mst-gh">{g}</h4>
             <ul className="mtm-rows">{rows.map(([k, l]) => <Row key={k} l={l} on={s.acts[k]} set={(v) => setAct(k, v)} tip={earnedFor(s, k)} onTip={() => takeEarned(k)} />)}

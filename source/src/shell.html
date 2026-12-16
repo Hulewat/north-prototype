@@ -10166,5 +10166,50 @@ a.st-av:focus-visible { outline: none; }
 .hz .mst-gh + .mtm-rows > li:first-child .mtm-r { padding-top: 2px; min-height: 44px; }
 .hz .mst .mhm-s > :not(header) + .mhm-sec { margin-top: 40px; } /* sections 80 apart, groups 40, rows their own: three steps */
 .hz .mtm-r.mst-r { min-height: 56px; padding-top: 10px; padding-bottom: 10px; }
+/* ---- Settings, second layout (html.sv2, on with the hierarchy layer; Seth, Dec 16). Desktop: your profile in its own column that
+   stays while everything else scrolls on the right, each section's title over its rows. Phone: the sections in North's card (paper
+   on the tray's 1px edge, .mhm-key's build), their group names over the cards; your profile built out as a card under you. */
+.st-wrap { display: contents; }
+.st-pro, .mst-pro { display: none; }
+.sv2 .st-wrap { display: grid; grid-template-columns: 264px minmax(0, 720px); column-gap: 88px; align-items: start; margin-top: 48px; }
+.sv2 .st .st-me { display: none; }
+.sv2 .st .dh { margin: 0 0 96px; gap: 96px; max-width: none; }
+.sv2 .st-s { display: block; }
+.sv2 .st-sh { margin-bottom: 18px; }
+.sv2 .st .st-lead, .sv2 .st-lead2 { max-width: none; }
+.sv2 .st-pro { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; position: sticky; top: 96px; }
+.sv2 .st-pro .st-av { width: 160px; height: 160px; border-radius: 16px; font-size: 44px; }
+.st-pro-n { display: flex; flex-direction: column; gap: 2px; }
+.st-pro-n b { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--graphite); }
+.st-pro-n span { font-size: 14px; line-height: 20px; color: var(--slate); }
+.st-pro-dl { margin: 4px 0 0; display: grid; gap: 10px; width: 100%; }
+.st-pro-dl > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); }
+.st-pro-dl dt { font-size: 13px; line-height: 20px; color: var(--mute); }
+.st-pro-dl dd { margin: 0; font-size: 14px; line-height: 20px; color: var(--graphite); }
+.st-pro-crew { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.st-pro-crew > span { font-size: 13px; line-height: 18px; color: var(--mute); }
+.st-pro-crew > b { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.st-pro-crew:hover > b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.st-crew { display: inline-flex; align-items: center; } .st-crew > * + * { margin-left: -2px; }
+.st-crew-n { display: grid; place-items: center; margin-right: 6px; }
+@media (max-width: 1180px) { /* a small laptop: you across the top, the sections under */
+  .sv2 .st-wrap { grid-template-columns: minmax(0, 1fr); row-gap: 64px; }
+  .sv2 .st-pro { position: static; display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: 28px; row-gap: 12px; }
+  .sv2 .st-pro .st-av { grid-row: span 3; width: 120px; height: 120px; font-size: 34px; }
+  .sv2 .st-pro-crew { margin-top: 0; }
+}
+/* the phone: cards */
+.sv2 .mst .mtm-rows { margin: 0; padding: 1px; border-radius: 10px; background: var(--shell, var(--tray)); }
+.sv2 .mst .mtm-rows > li { background: var(--paper); }
+.sv2 .mst .mtm-rows > li:first-child { border-radius: 9px 9px 0 0; } .sv2 .mst .mtm-rows > li:last-child { border-radius: 0 0 9px 9px; } .sv2 .mst .mtm-rows > li:only-child { border-radius: 9px; }
+.sv2 .mst .mtm-r { padding-left: 16px; padding-right: 16px; }
+.sv2 .mst .mst-tip { margin: -4px 16px 0; }
+.sv2 .mst .mtm-rows > li.has-tip { padding-bottom: 12px; } /* the line's room is inside the card, never a gap through it */
+.sv2 .mst-gh { margin: 0 0 8px 2px; }
+.sv2 .mst .mst-gh + .mtm-rows > li:first-child .mtm-r { padding-top: 10px; min-height: 56px; }
+.sv2 .mst-pro { display: block; margin-top: -16px; }
+.sv2 .mst-me .mst-role { display: none; }
+.sv2 .mst-pro .mtm-r > em { font-size: 15px; line-height: 20px; color: var(--slate); }
+.sv2 .mst-pro .mst-to { gap: 10px; }
 </style>
 <div id="root"></div>

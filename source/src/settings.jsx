@@ -18,7 +18,9 @@
 //   The marks are North's own line glyphs (as Google Chat's is in the chat, gchat.jsx GcIcon), never a company's logo drawn by
 //   hand. A real logo goes in LOGOS below (a file's data URI or path) and the tile shows it instead.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useWho } from "./seat.js";
+import { useWho, seatOf } from "./seat.js";
+import { AgentMark } from "./agents.jsx";
+import { NorthLogo } from "./marks.jsx";
 import { PHOTOS } from "./photos.js";
 import { PEOPLE } from "./App.jsx";
 import { Drop } from "./drop.jsx";
@@ -133,8 +135,25 @@ export function Avatar({ me, phone }) {
     style={me.photo ? { backgroundImage: `url(${me.photo})` } : undefined}>{me.photo ? null : <span>{me.n[0]}</span>}
     {phone ? <i className="st-av-pen">{PEN}</i> : <i className="st-av-edit">{PEN}Edit</i>}</a>;
 }
-// Settings wears the hierarchy layer (Seth, Dec 16: "yes i like this much better"); ?h=0 shows it without, to compare
-export function useHz() { useEffect(() => { if (/[?&]h=0\b/.test(location.search)) return; const r = document.documentElement, had = r.classList.contains("hz"); r.classList.add("hz"); return () => { if (!had && !/[?&]h=1\b/.test(location.search)) r.classList.remove("hz"); }; }, []); }
+// Settings wears the hierarchy layer (Seth, Dec 16: "yes i like this much better") and its second layout (sv2: your profile in its
+// own column on desktop, the sections in North's cards on the phone: "can we build out the profile on the left side and everything
+// else scroll on the right … should we put the sections in cards for mobile"). ?h=0 shows it without either, to compare
+export function useHz() { useEffect(() => { if (/[?&]h=0\b/.test(location.search)) return; const r = document.documentElement, had = r.classList.contains("hz"); r.classList.add("hz", "sv2");
+  return () => { r.classList.remove("sv2"); if (!had && !/[?&]h=1\b/.test(location.search)) r.classList.remove("hz"); }; }, []); }
+// your profile, built out: who you are, what your seat sees, your time zone (quiet hours keep to it), and who works for you.
+// Sample: the time zone; the team and what the seat sees come from the seat (seat.js), the agents from North's crew
+export const CREW = ["north", "riley", "calvin", "marco", "orin", "fia"];
+export const profileOf = (me) => { const seat = seatOf(me.id); return [["Team", me.role.split(" · ")[0]], ["Sees", seat ? seat.laneName : "Every team"], ["Time zone", "Pacific time"]]; };
+// North is its mark (its orb draws nearly nothing on paper), then the agents' faces
+export const CrewFaces = ({ size = 22 }) => <span className="st-crew" aria-hidden="true"><span className="st-crew-n"><NorthLogo size={size - 6} /></span>{CREW.slice(1).map((id) => <AgentMark key={id} id={id} size={size} />)}</span>;
+function Profile({ me, onGo }) {
+  return <aside className="st-pro" aria-label="You">
+    <Avatar me={me} />
+    <div className="st-pro-n"><b>{me.n}</b><span>{me.mail}</span></div>
+    <dl className="st-pro-dl">{profileOf(me).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+    <button type="button" className="st-pro-crew" onClick={() => onGo && onGo("agents")}><span>Working for you</span><CrewFaces /><b>North and {CREW.length - 1} agents{ARROW}</b></button>
+  </aside>;
+}
 
 export function SettingsPage({ onGo }) {
   useHz();
@@ -147,6 +166,7 @@ export function SettingsPage({ onGo }) {
   return (
     <div className="ch dhp st">
       <header ref={headRef} className="dhp-head"><div className="hello"><h1>Settings</h1></div></header>
+      <div className="st-wrap"><Profile me={me} onGo={onGo} />
       <div className="dh st-body">
         <section className="dh-s st-me">
           <Avatar me={me} />
@@ -182,7 +202,7 @@ export function SettingsPage({ onGo }) {
               <button type="button" className="st-go" onClick={() => onGo && onGo("dept:RevOps")}>See them on RevOps{ARROW}</button></li>
           </ul></div>
         </section>
-      </div>
+      </div></div>
     </div>
   );
 }
