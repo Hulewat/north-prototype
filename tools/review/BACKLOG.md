@@ -40,6 +40,10 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   type). The phone's are 11px with the face over them sitting back 3px (shell.html .mtm-faces). Make desktop's the same. Dec 15.
 - Phone: Company Health, Agents and Settings have no phone screens yet (Seth agreed the order Dec 15: team pages, then Company
   Health, then Agents).
+- Publishing takes too long (Dec 15: a publish took 5 hours end to end). refresh.sh re-captures every film and bento clip on every
+  run (capture-films, 20+ minutes), and each comes out byte-different even when nothing in it changed, so every publish
+  re-uploads ~70MB in two parts. Capture a film only when the product code it films has changed (hash its sources), and keep
+  the old file when a new capture matches the old one frame for frame.
 - Leftovers (Dec 15): on the system page, the K bubble's subject line (its caption, under(), follow's subject and the .kc-t
   topic line) is unused now that the bubble has no subject. Remove it.
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
