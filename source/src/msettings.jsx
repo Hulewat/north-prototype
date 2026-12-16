@@ -1,7 +1,6 @@
 // North Mobile · Settings. Desktop's Settings (settings.jsx) built for the phone, the same groups in the same order, from the
 // phone's parts: the big title, then you (no heading: it's you), sections (mteam.jsx Sec), plain rows on full-width hairlines with
-// the toggle at the row's right, as iOS's Settings has it. Where desktop has a grid (what reaches you, by channel), the phone has
-// one group per channel, Linear's mobile way. The store is desktop's, so a choice made here shows there. A row that goes somewhere
+// the toggle at the row's right, as iOS's Settings has it. The store is desktop's, so a choice made here shows there. A row that goes somewhere
 // (your routines, the company's data) is the whole row. Reached from the menu's More, at #settings.
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
@@ -9,10 +8,9 @@ import { MenuBtn } from "./mchat.jsx";
 import { NorthAsk } from "./mhome.jsx";
 import { Sec } from "./mteam.jsx";
 import { Pick } from "./mhealth.jsx";
-import { ACT_GROUPS, EVENTS, CHANNELS, QUIET, APPS, SYNCED, AVATAR_URL, useSettings, useMe, setAct, setReach, setQuiet, setApp, takeEarned, earnedFor, useConnect, Toggle, AppMark, Arrow } from "./settings.jsx";
+import { ACT_GROUPS, REACH, REACH_LEAD, QUIET, APPS, SYNCED, AVATAR_URL, useSettings, useMe, setAct, setReach, setQuiet, setApp, takeEarned, earnedFor, useConnect, Toggle, AppMark, Arrow } from "./settings.jsx";
 
 const nameOf = (opts, v) => (opts.find((o) => o[0] === v) || opts[0])[1];
-const SHORT = { gchat: "Chat" }; // a column is 56 wide: Google Chat is "Chat" there, its full name in the toggle's label
 
 // ··· on a connected app: the phone's own menu, opening toward the screen, with Disconnect
 function More({ label, onDisconnect }) {
@@ -42,19 +40,13 @@ export function MSettings({ onMenu, onBack, onAsk, onPage }) {
             <ul className="mtm-rows">{rows.map(([k, l]) => <Row key={k} l={l} on={s.acts[k]} set={(v) => setAct(k, v)} tip={earnedFor(s, k)} onTip={() => takeEarned(k)} />)}
               {g === "Routines" && <li><button type="button" className="mtm-r mst-r" onClick={() => onPage && onPage("agents")}><span className="mtm-rt"><b>Your routines</b></span><em className="mst-to">On Agents<Arrow /></em></button></li>}</ul></div>)}
         </Sec>
-        <Sec title="What reaches you" sub="All of it is in North. Choose what reaches you anywhere else." i={2}>
-          {/* desktop's grid, kinds down and channels across: each kind said once, not once per channel */}
-          <div className="mst-grid" role="table" aria-label="Where each kind of thing reaches you">
-            <div className="mst-gr mst-gr-h" role="row"><span role="columnheader" />{CHANNELS.map(([c, l]) => <span key={c} role="columnheader">{SHORT[c] || l}</span>)}</div>
-            {EVENTS.map(([e, l]) => <div key={e} className="mst-gr" role="row"><b role="rowheader">{l}</b>
-              {CHANNELS.map(([c, cl]) => <span key={c} role="cell"><Toggle on={s.reach[e][c]} onChange={(v) => setReach(e, c, v)} label={`${l}: ${cl}`} mid /></span>)}</div>)}
-          </div>
-          <div className="mst-g is-quiet">
-            <ul className="mtm-rows">
-              <Row l="Quiet hours" sub="A call that can’t wait still reaches you." on={s.quiet.on} set={(v) => setQuiet({ on: v })} />
-              {s.quiet.on && <><li><div className="mtm-r is-still mst-r"><span className="mtm-rt"><b>When</b></span><Pick right label={nameOf(QUIET, s.quiet.hours)} groups={[[null, QUIET, s.quiet.hours, (v) => setQuiet({ hours: v })]]} /></div></li>
-                <Row l="Weekends too" on={s.quiet.weekends} set={(v) => setQuiet({ weekends: v })} /></>}
-            </ul></div>
+        <Sec title="What reaches you" sub={REACH_LEAD} i={2}>
+          <ul className="mtm-rows">
+            {REACH.map(([k, l, sub]) => <Row key={k} l={l} sub={sub} on={s.reach[k]} set={(v) => setReach(k, v)} />)}
+            <li><div className="mtm-r is-still mst-r"><span className="mtm-rt"><b>Quiet hours</b>
+              {s.quiet.on && <span className="mst-qd"><Pick label={nameOf(QUIET, s.quiet.hours)} groups={[[null, QUIET, s.quiet.hours, (v) => setQuiet({ hours: v })]]} /></span>}</span>
+              <Toggle big on={s.quiet.on} onChange={(v) => setQuiet({ on: v })} label="Quiet hours" /></div></li>
+          </ul>
         </Sec>
         <Sec title="Connected apps" sub={SYNCED} i={3}>
           <ul className="mtm-rows">

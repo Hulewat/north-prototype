@@ -9,9 +9,9 @@
 //   of it ("Always ask / Review for me / Skip all approvals"); North gives each kind its own, because trust is earned per kind.
 // - North's own move: trust that's been earned is offered, never assumed. When you've OK'd every one of something an agent asked
 //   about, the row says so in one line, and the line is the move (DESIGN-RULES: a suggestion is one underlined line, the tap).
-// - What reaches you: Linear's channels (desktop, mobile, email, Slack, each with its kinds), as a grid: what happens down the side,
-//   where it reaches you across the top. Everything is always in North, so North isn't a column. Quiet hours below, and what still
-//   gets through them.
+// - What reaches you: one toggle per place it can reach you (your phone, Google Chat), each saying what goes there; quiet hours
+//   is a third, its hours a menu under its name. Everything is always in North and a call that can't wait always gets through, so
+//   neither is a choice. (A grid of kinds by channels, Linear's way, was "toggle craziness": Seth, Dec 16.)
 // - Connected apps: Claude's connectors list: each app with its mark, what North uses it for, Connect for one that isn't, and a
 //   ··· menu to disconnect one that is. How fresh they are is said once, in the heading. The company's systems are RevOps'
 //   (teams.jsx SYSTEMS), so they're one row that goes there, never listed twice.
@@ -37,9 +37,10 @@ export const ACT_GROUPS = [
 ];
 // earned trust, offered (sample: from the approvals log, what you OK'd this month and what you turned down)
 export const EARNED = { meet: "You OK’d all 18 meetings North booked for you this month. Let it book them without asking" };
-export const EVENTS = [["need", "Something needs you"], ["mention", "Someone mentions you"], ["done", "An agent finishes something for you"]];
-export const CHANNELS = [["phone", "Phone"], ["gchat", "Google Chat"], ["email", "Email"]];
-export const QUIET = [["19-8", "7 PM to 8 AM"], ["18-9", "6 PM to 9 AM"], ["20-7", "8 PM to 7 AM"]];
+// where else it reaches you, and what goes there
+export const REACH = [["phone", "Your phone", "What needs you, and mentions"], ["gchat", "Google Chat", "Mentions"]];
+export const REACH_LEAD = "All of it is in North. A call that can’t wait reaches you anyway.";
+export const QUIET = [["19-8w", "7 PM to 8 AM, and weekends"], ["19-8", "7 PM to 8 AM"], ["18-9w", "6 PM to 9 AM, and weekends"], ["18-9", "6 PM to 9 AM"]];
 export const APPS = [
   ["cal", "Google Calendar", "Your meetings, for Your Day and booking"],
   ["mail", "Gmail", "Threads with customers and your team"],
@@ -54,20 +55,20 @@ export const SYNCED = "Synced 2 min ago";
 export const LOGOS = {};
 
 // ---- the store: one per viewer (this browser), read by desktop and the phone alike
-const KEY = "north:settings:2";
+const KEY = "north:settings:3";
 const DEF = {
   acts: { make: true, task: true, msg: false, meet: false, share: false, rec: false, routine: false },
-  reach: { need: { phone: true, gchat: false, email: false }, mention: { phone: true, gchat: true, email: false }, done: { phone: false, gchat: false, email: false } },
-  quiet: { on: true, hours: "19-8", weekends: true },
+  reach: { phone: true, gchat: true },
+  quiet: { on: true, hours: "19-8w" },
   apps: { cal: true, mail: true, drive: true, meet: true, gchat: true, phone: true, li: false },
   earned: {},
 };
-const merge = (v) => ({ acts: { ...DEF.acts, ...v.acts }, reach: Object.fromEntries(Object.entries(DEF.reach).map(([k, c]) => [k, { ...c, ...(v.reach || {})[k] }])), quiet: { ...DEF.quiet, ...v.quiet }, apps: { ...DEF.apps, ...v.apps }, earned: { ...v.earned } });
+const merge = (v) => ({ acts: { ...DEF.acts, ...v.acts }, reach: { ...DEF.reach, ...v.reach }, quiet: { ...DEF.quiet, ...v.quiet }, apps: { ...DEF.apps, ...v.apps }, earned: { ...v.earned } });
 let S = (() => { try { const v = JSON.parse(localStorage.getItem(KEY) || "null"); return v ? merge(v) : DEF; } catch (e) { return DEF; } })();
 const subs = new Set();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} subs.forEach((f) => f(S)); };
 export function setAct(k, on) { S = { ...S, acts: { ...S.acts, [k]: on } }; save(); }
-export function setReach(ev, ch, on) { S = { ...S, reach: { ...S.reach, [ev]: { ...S.reach[ev], [ch]: on } } }; save(); }
+export function setReach(k, on) { S = { ...S, reach: { ...S.reach, [k]: on } }; save(); }
 export function setQuiet(p) { S = { ...S, quiet: { ...S.quiet, ...p } }; save(); }
 export function setApp(k, on) { S = { ...S, apps: { ...S.apps, [k]: on } }; save(); }
 export function takeEarned(k) { S = { ...S, acts: { ...S.acts, [k]: true }, earned: { ...S.earned, [k]: true } }; save(); }
@@ -151,17 +152,13 @@ export function SettingsPage({ onGo }) {
         </section>
         <section className="dh-s st-s">
           <h2 className="dh-sec">What reaches you</h2>
-          <p className="st-lead">All of it is in North. Choose what reaches you anywhere else.</p>
-          <div className="st-grid" role="table" aria-label="Where each kind of thing reaches you">
-            <div className="st-gr st-gr-h" role="row"><span role="columnheader" />{CHANNELS.map(([c, l]) => <span key={c} role="columnheader">{l}</span>)}</div>
-            {EVENTS.map(([e, l]) => <div key={e} className="st-gr" role="row"><span className="st-l" role="rowheader"><b>{l}</b></span>
-              {CHANNELS.map(([c, cl]) => <span key={c} role="cell"><Toggle on={s.reach[e][c]} onChange={(v) => setReach(e, c, v)} label={`${l}: ${cl}`} /></span>)}</div>)}
-          </div>
-          <ul className="st-rows st-quiet">
-            <li><span className="st-l"><b>Quiet hours</b><small>A call that can’t wait still reaches you.</small></span><Toggle on={s.quiet.on} onChange={(v) => setQuiet({ on: v })} label="Quiet hours" /></li>
-            <AnimatePresence initial={false}>{s.quiet.on && <motion.li key="q" className="st-q" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.3, ease: [0.32, 0.72, 0, 1] }}>
-              <span className="st-l"><b>When</b></span><Drop value={s.quiet.hours} options={QUIET} onPick={(v) => setQuiet({ hours: v })} pick />
-              <span className="st-l"><b>Weekends too</b></span><Toggle on={s.quiet.weekends} onChange={(v) => setQuiet({ weekends: v })} label="Weekends too" /></motion.li>}</AnimatePresence>
+          <p className="st-lead">{REACH_LEAD}</p>
+          <ul className="st-rows">
+            {REACH.map(([k, l, sub]) => <li key={k}><span className="st-l"><b>{l}</b><small>{sub}</small></span><Toggle on={s.reach[k]} onChange={(v) => setReach(k, v)} label={l} /></li>)}
+            <li><span className="st-l"><b>Quiet hours</b>
+              <AnimatePresence initial={false}>{s.quiet.on && <motion.span key="q" className="st-qd" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}>
+                <Drop value={s.quiet.hours} options={QUIET} onPick={(v) => setQuiet({ hours: v })} /></motion.span>}</AnimatePresence></span>
+              <Toggle on={s.quiet.on} onChange={(v) => setQuiet({ on: v })} label="Quiet hours" /></li>
           </ul>
         </section>
         <section className="dh-s st-s">

@@ -10075,16 +10075,11 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 /* earned trust, offered: one underlined navy line under its row, the line is the move */
 .st-tip { grid-column: 1 / -1; justify-self: start; margin-top: 4px; padding: 0; border: 0; background: none; font: inherit; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--navy); text-align: left; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: rgba(9,53,85,.35); cursor: pointer; overflow: hidden; }
 .st-lead { margin: -2px 0 10px; font-size: 13px; line-height: 20px; color: var(--ink); }
-/* what reaches you: kinds down the side, channels across; the headings sit over their toggles */
-.st-gr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 96px); align-items: center; min-height: 52px; }
-.st-gr + .st-gr { border-top: .5px solid var(--line); }
-.st-gr > span[role="cell"], .st-gr-h > span { display: grid; justify-items: end; }
-.st-gr-h { min-height: 28px; }
-.st-gr-h > span { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); text-align: right; }
-.st-quiet { margin-top: 20px; border-top: .5px solid var(--line); }
-.st-rows > li.st-q { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; padding: 0 0 12px 20px; border-top: 0; min-height: 0; overflow: hidden; }
-.st-q .st-l b { font-weight: 400; color: var(--ink); }
-.st-q > :nth-child(2n) { justify-self: end; }
+/* quiet hours: its hours a menu under its name, the menu's words in navy like any move */
+.st-qd { display: block; overflow: hidden; }
+.st-qd .am-dd { margin: 2px 0 0 -8px; }
+.st-qd .am-dd-b { height: 26px; padding: 0 8px; font-size: 13px; color: var(--navy); }
+.st-qd .am-dd-b svg { color: var(--navy); }
 .st-sec-r { justify-content: space-between; }
 .st-sec-r > span { font-size: 13px; line-height: 22px; font-weight: 400; color: var(--mute); }
 .st-apps > li { grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 16px; }
@@ -10115,13 +10110,7 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .mst-more .mmt-dm-b { width: 44px; justify-content: center; margin: 0 -10px 0 0; padding: 0; }
 .mst-connect { height: 32px; padding: 0 14px; font-size: 14px; font-weight: 500; }
 .mst-r .mch-pick .mmt-dm-b { height: 36px; } /* a row with a menu is a one-line row, 52 tall */
-/* the phone's grid: three toggles side by side in 56px columns, each with room around it to tap (the button's own box is the toggle) */
-.mst-gr { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 56px); align-items: center; min-height: 52px; margin: 0 -20px; padding: 6px 20px; }
-.mst-gr + .mst-gr { border-top: .5px solid var(--line); }
-.mst-gr > b { padding-right: 8px; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
-.mst-gr > span { display: grid; justify-items: end; }
-.mst-gr-h { min-height: 24px; padding-top: 0; padding-bottom: 4px; }
-.mst-gr-h > span { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); }
+.mst-qd .mmt-dm-b { height: 32px; font-size: 14px; }
 .tg.is-big::after { content: ""; position: absolute; inset: -9px -7px; } /* a thumb's room around a toggle */
 </style>
 <div id="root"></div>

@@ -342,8 +342,10 @@ it. Same groups on desktop and the phone, one store (a choice on one shows on th
 - **Earned trust is offered, never assumed.** When you've OK'd every one of something an agent asked about, its row says so in
   one underlined navy line ("You OK'd all 18 meetings North booked for you this month. Let it book them without asking"), and
   the line is the move. It goes once taken.
-- **What reaches you is a grid**: kinds down, channels across (Phone, Google Chat, Email), each kind said once (Linear's channels).
-  Everything is always in North, so North isn't a column; one line says so. Quiet hours below, with what still gets through.
+- **What reaches you is three toggles** (Seth: "we dont need email. this is toggle crazieness", about a grid of kinds by channels):
+  your phone (what needs you, and mentions), Google Chat (mentions), quiet hours (its hours a menu under its name). Everything is
+  in North and a call that can't wait always gets through; one line says both, neither is a toggle. A toggle is for a real choice
+  someone makes; never a grid of them.
 - **Connected apps have their marks** (Seth: "real icons"): a tray tile with the app's mark, what North uses it for, Connect for one
   that isn't, ··· with Disconnect for one that is; how fresh they are is said once, in the heading. The marks are North's line
   glyphs (as Google Chat's is in the chat); a company's real logo goes in `LOGOS` (settings.jsx) as a file, never drawn by hand.

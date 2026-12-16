@@ -427,4 +427,5 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - A new page starts from how the best products do that exact page (Seth, Dec 16, Settings: "this page was lazily put together. do
   research on what Claude does and other products"). Before building, look at two or three of them (Claude, Linear, Notion,
   Ramp, the phone's own Settings) and write in the file's head what was taken from each; then push one moment past them that only
-  North has. A yes/no is a toggle, not a menu; an app has its mark; a status every row shares is said once.
+  North has. A yes/no is a toggle, not a menu; an app has its mark; a status every row shares is said once. Take their ideas, not
+  their volume: a grid of toggles (Linear's channels) is "toggle craziness" (Seth); keep only the choices someone really makes.
