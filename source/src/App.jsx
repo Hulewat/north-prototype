@@ -2104,10 +2104,11 @@ function App() {
 }
 
 // a phone gets North Mobile (its own app, mobile.jsx), not the desktop squeezed; #phone shows it inside a phone on a desktop
-// a phone gets North Mobile full screen: a narrow window, or a phone-sized touch screen even if the page was laid out wide.
-// One switch, at 960 (where desktop's own layout ends): there's no in-between squeezed desktop, and the page you're on carries
-// across through the address (#work), so narrowing a window shows the same page in its phone form, not a different one
-const viewOf = () => { const small = typeof matchMedia !== "undefined" && (matchMedia("(max-width: 960px)").matches || (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 600)); return small ? "phone" : location.hash === "#phone" ? "frame" : "desk"; };
+// a phone gets North Mobile full screen: a phone-sized touch screen, or a window as narrow as a phone (560, the phone app's own
+// width). A desktop window narrowed to anything wider stays desktop, in its own narrow layout (the sidebar as a menu, the bar
+// at the foot), on the page you were on: Seth, Dec 16, "when i go 960 width on desktop it jumps me to the chat page" (the switch
+// sat at 960, and a page with no phone form, Agents or Company Health, landed on the phone's chat)
+const viewOf = () => { const small = typeof matchMedia !== "undefined" && (matchMedia("(max-width: 560px)").matches || (matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) <= 600)); return small ? "phone" : location.hash === "#phone" ? "frame" : "desk"; };
 function Root() {
   const [v, setV] = useState(viewOf);
   useEffect(() => { const f = () => setV(viewOf()); addEventListener("hashchange", f); addEventListener("resize", f); return () => { removeEventListener("hashchange", f); removeEventListener("resize", f); }; }, []);

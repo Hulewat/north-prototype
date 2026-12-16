@@ -129,7 +129,10 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
   const onBack = hist.length ? goBack : null;
   useEffect(() => { const f = (e) => pageIn(e.detail); addEventListener("north-m:page", f); return () => removeEventListener("north-m:page", f); }, []); // a toast's "Open" (a file you added → Work)
   // the page is in the address, so widening the window to desktop lands on the same page (and back)
-  useEffect(() => { if (framed) return; const want = view === "work" ? "#work" : view === "day" ? "#your-day" : view === "home" ? "#dashboard" : view.startsWith("team:") ? `#dept-${SLUG[view.slice(5)]}` : ""; if ((location.hash || "") === want) return;
+  // a desktop page the phone has no form of yet (#agents, #health) keeps its address while the phone shows its chat, so widening the
+  // window goes back to it; the first move you make writes the address as usual
+  const kept = useRef(true);
+  useEffect(() => { if (framed) return; if (kept.current) { kept.current = false; if (view === "chat" && location.hash) return; } const want = view === "work" ? "#work" : view === "day" ? "#your-day" : view === "home" ? "#dashboard" : view.startsWith("team:") ? `#dept-${SLUG[view.slice(5)]}` : ""; if ((location.hash || "") === want) return;
     try { history.replaceState(history.state, "", want || location.pathname + location.search); } catch (e) {} }, [view, framed]);
   // the hand gesture: drag right anywhere on the chat (not on a card or chart that drags itself), or left on the open menu
   const W = () => (root.current ? root.current.offsetWidth - 52 : 341);
