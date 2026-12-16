@@ -7,6 +7,7 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 ## Check as
 - **Who:** Beyonce only. Sam's seat is out of scope.
 - **Viewports:** 1440×900 and 1280×800 on desktop; an iPhone 15 (393 wide) for the phone. Check the phone whenever a change touches it.
+- **Resizing never moves you.** A desktop window narrowed to anything wider than a phone (561px and up) stays desktop, on the page you were on, in its narrow layout (the sidebar as a menu, the bar at the foot). The phone app takes over only at phone width (560 and under) or on a phone, and keeps the page's address so widening returns to it (Seth, Dec 16: "when i go 960 width on desktop it jumps me to the chat page… this needs to fixed asap").
 
 ## Build and verify
 - **Build:** `cd source && node build.mjs && cp dist/north-home.html ../index.html`

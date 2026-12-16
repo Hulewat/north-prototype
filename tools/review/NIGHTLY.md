@@ -49,6 +49,20 @@ Scripts first (fast, no judgment), then the judgment checks on what changed in t
   what stays phone-only is a design call, made in the day.
 - Leftovers: what an old idea left behind (a component nothing renders, CSS for classes nothing uses, a part whose words describe
   the old behaviour). List them; remove one only when certain nothing uses it.
+- Heavy text (Seth, Dec 16: "a lot of our examples are very short ... make sure this all works when there is a lot of text").
+  The samples are short, so long real content has never been seen. Build `tools/review/heavy.js` the first night (prove it,
+  commit it), then run it every night: it feeds the worst realistic content through the data, never by editing a component, and
+  opens each place at 1024 and 2560 and on the phone (393), reading the page the way lint.js does and keeping a screenshot of each.
+  Realistic means what a big company really writes (a deal name like "Coldwell Banker Realty, Greater Boston, 140 agents", a
+  routine described in four sentences, a meeting with 14 people), never 500 characters of nonsense. At least:
+  a routine (a long title, a four-sentence brief, six things it looks at, a long last run) on its card, its tile, its page and
+  the chat's offer; a deck (long slide titles, a dense slide, 30 slides, a long What changed); a meeting (a long title, 14 people,
+  a long agenda and notes, a long draft); work with many comments (40 comments, a few of them long, long names) on a file and a
+  task; a long conversation and a long message in the chat; a team page with long names in its rows, tiles and goals; a long
+  file name everywhere a file shows. Each is a finding when text runs out of its box, is cut off with no way to read it all
+  (an ellipsis is fine only on a preview line with the whole thing one tap away), overlaps something, pushes a move off its line,
+  breaks a one-line rule (a button, a headline in an opened item) or leaves no See all when the list is long. Fix the cause in
+  the shared component, as for every finding.
 - REVIEW.md: walk its rules against the pages changed in the last day. A reading of a few minutes, not the 10-minute screenshot
   review.
 
