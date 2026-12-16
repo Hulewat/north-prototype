@@ -1,6 +1,6 @@
 // North Mobile · Settings. Desktop's Settings (settings.jsx) built for the phone, the same groups in the same order, from the
-// phone's parts: the big title, then you (no heading: it's you), sections (mteam.jsx Sec), plain rows on full-width hairlines with
-// the toggle at the row's right, as iOS's Settings has it. The store is desktop's, so a choice made here shows there. A row that goes somewhere
+// phone's parts: sections (mteam.jsx Sec) with no title over them and no profile (Seth, Dec 16: the menu already says where you
+// are, and only you see your profile), rows in North's cards with the toggle at the row's right, as iOS's Settings has it. The store is desktop's, so a choice made here shows there. A row that goes somewhere
 // (your routines, the company's data) is the whole row. Reached from the menu's More, at #settings.
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
@@ -8,7 +8,7 @@ import { MenuBtn } from "./mchat.jsx";
 import { NorthAsk } from "./mhome.jsx";
 import { Sec } from "./mteam.jsx";
 import { Pick } from "./mhealth.jsx";
-import { ACT_GROUPS, REACH, REACH_LEAD, QUIET, APPS, SYNCED, AVATAR_URL, useSettings, useMe, setAct, setReach, setQuiet, setApp, takeEarned, earnedFor, useConnect, Toggle, AppMark, Arrow, Avatar, useHz, profileOf, CrewFaces, CREW } from "./settings.jsx";
+import { ACT_GROUPS, REACH, REACH_LEAD, QUIET, APPS, SYNCED, useSettings, setAct, setReach, setQuiet, setApp, takeEarned, earnedFor, useConnect, Toggle, AppMark, Arrow, useHz } from "./settings.jsx";
 
 const nameOf = (opts, v) => (opts.find((o) => o[0] === v) || opts[0])[1];
 
@@ -23,20 +23,12 @@ function More({ label, onDisconnect }) {
 }
 
 export function MSettings({ onMenu, onBack, onAsk, onPage }) {
-  const s = useSettings(), me = useMe(), [busy, connect] = useConnect(); useHz();
+  const s = useSettings(), [busy, connect] = useConnect(); useHz();
   const Row = ({ l, sub, on, set, tip, onTip }) => <li className={tip ? "has-tip" : ""}><div className="mtm-r is-still mst-r"><span className="mtm-rt"><b>{l}</b>{sub && <small>{sub}</small>}</span><Toggle big on={on} onChange={set} label={l} /></div>
     <AnimatePresence initial={false}>{tip && <motion.button key="tip" type="button" className="mst-tip" onClick={onTip} initial={false} exit={{ opacity: 0, height: 0, transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } }}>{tip}</motion.button>}</AnimatePresence></li>;
   return (
     <div className="mhm mst">
       <div className="mhm-s">
-        <header className="mwk-head mdash-head"><h1>Settings</h1></header>
-        <section className="mst-me">
-          <Avatar me={me} phone />
-          <div className="mtm-rt"><b>{me.n}</b><small><span className="mst-role">{me.role} · </span>{me.mail}</small></div>
-        </section>
-        {/* the profile built out, as desktop's column has it: your team, what your seat sees, your time zone, who works for you */}
-        <ul className="mtm-rows mst-pro">{profileOf(me).map(([k, v]) => <li key={k}><div className="mtm-r is-still mst-r"><span className="mtm-rt"><b>{k}</b></span><em>{v}</em></div></li>)}
-          <li><button type="button" className="mtm-r mst-r" onClick={() => onPage && onPage("agents")}><span className="mtm-rt"><b>Working for you</b></span><em className="mst-to"><CrewFaces size={20} /><Arrow /></em></button></li></ul>
         <Sec title="What agents do without asking" i={1}>
           {ACT_GROUPS.map(([g, rows]) => <div key={g} className="mst-g"><h4 className="mst-gh">{g}</h4>
             <ul className="mtm-rows">{rows.map(([k, l]) => <Row key={k} l={l} on={s.acts[k]} set={(v) => setAct(k, v)} tip={earnedFor(s, k)} onTip={() => takeEarned(k)} />)}

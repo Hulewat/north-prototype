@@ -146,6 +146,10 @@ const CHECKS = () => {
       const eb = e.getBoundingClientRect(), tops = []; const re = /\S+/g; let m; while ((m = re.exec(txt))) { const r = document.createRange(); r.setStart(tn, m.index); r.setEnd(tn, m.index + m[0].length); const b = r.getBoundingClientRect(); if (b.width && b.bottom <= eb.bottom + 2) tops.push(Math.round(b.top)); } // a clamped line's hidden words don't count
       const lines = [...new Set(tops)]; if (lines.length < 2) continue; const last = Math.max(...lines);
       if (tops.filter((t) => Math.abs(t - last) < 3).length === 1) { out.push(`an orphan, one word alone on the last line: "${txt.trim().slice(-40)}"`); hit++; } } }
+  // 24. nothing tells you about yourself (Seth, Dec 16: "only you see your profile so is this important to you?"): your own email,
+  // which desktop's account row already shows, never sits on a page. The lint runs from the default seat, Beyonce's
+  for (const e of document.querySelectorAll('body *')) { if (!vis(e) || e.closest('.acct, .acct-m')) continue;
+    if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.includes('beyonce@fello.ai'))) { out.push(`your own email on the page: ${name(e)}`); break; } }
   return [...new Set(out)];
 };
 

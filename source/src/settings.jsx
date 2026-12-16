@@ -1,8 +1,9 @@
 // Settings (Seth, Dec 16; rebuilt the same day: "we can push this … toggles … real icons … do research on what Claude does and
 // other products"). Desktop's page lives here; the phone's (msettings.jsx) reads the same store, so a choice made on one shows on
 // the other. What it borrows, and from whom:
-// - The person first, with no "You" over it (Claude's and Linear's settings open on your profile): avatar uncropped, name and role
-//   as the account has them (not editable), and the one move, to the avatar page Seth is building.
+// - No title and no profile (Seth, Dec 16: "only you see your profile so is this important to you? … remove the settings title"):
+//   the sidebar already says where you are, and nothing about you here is news to you. The page opens on the first choice. Your
+//   avatar, the one thing about you that you can change, changes from your account menu (App.jsx Account), where your face is.
 // - What agents do without asking: one toggle per kind of action, on = it just happens. Grouped by who sees the result, the way
 //   Claude splits a connector's tools into read-only and write ("Always allow" / "Always ask"): what only you see (a deck, a task)
 //   starts on; what reaches someone else (a message, a meeting, a share, a record) starts off. Notion's agent has one switch for all
@@ -18,17 +19,12 @@
 //   The marks are North's own line glyphs (as Google Chat's is in the chat, gchat.jsx GcIcon), never a company's logo drawn by
 //   hand. A real logo goes in LOGOS below (a file's data URI or path) and the tile shows it instead.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useWho, seatOf } from "./seat.js";
-import { AgentMark } from "./agents.jsx";
-import { NorthLogo } from "./marks.jsx";
-import { PHOTOS } from "./photos.js";
-import { PEOPLE } from "./App.jsx";
 import { Drop } from "./drop.jsx";
 import { GcIcon } from "./gchat.jsx";
 import { motion, AnimatePresence } from "motion/react";
 import { setBand } from "./lib.js";
 
-// the avatar page (Seth's "Avatars"); where "Make your avatar" goes
+// the avatar page (Seth's "Avatars"); your account menu's "Change your avatar" goes there
 export const AVATAR_URL = "https://claude.ai/artifact/RhzvSLU7Fk3fwu7AZwGH6y";
 
 // what agents may do, by who sees the result; on = without asking
@@ -79,8 +75,6 @@ export function useSettings() {
   useEffect(() => { subs.add(set); set(S); return () => subs.delete(set); }, []);
   return s;
 }
-// who's signed in: their name and role as their account has them, and their avatar if they've made one
-export function useMe() { const w = useWho(), p = PEOPLE.find((x) => x.id === w) || PEOPLE[0]; return { ...p, photo: PHOTOS[w] || null }; }
 // a suggestion shows while its toggle is still off and you haven't taken it
 export const earnedFor = (s, k) => (EARNED[k] && !s.acts[k] && !s.earned[k] ? EARNED[k] : null);
 
@@ -127,51 +121,21 @@ function More({ onDisconnect, label }) {
       <button type="button" role="menuitem" onClick={() => { setO(false); onDisconnect(); }}>Disconnect</button></motion.div>}</AnimatePresence></div>;
 }
 
-// your avatar is the way to change it (Seth, Dec 16: "we dont need make your avatar you can hover and it edits"): on desktop a
-// hover lays Edit over it; on the phone, where nothing hovers, a small pencil sits on its corner. Either way it opens the avatar page
-const PEN = <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10.6 2.9 13.1 5.4 5.6 12.9 2.5 13.5 3.1 10.4Z" /><path d="M9.2 4.3 11.7 6.8" /></svg>;
-export function Avatar({ me, phone }) {
-  return <a className={`st-av${phone ? " mst-av" : ""}`} href={AVATAR_URL} target="_blank" rel="noopener" aria-label={me.photo ? "Change your avatar" : "Make your avatar"}
-    style={me.photo ? { backgroundImage: `url(${me.photo})` } : undefined}>{me.photo ? null : <span>{me.n[0]}</span>}
-    {phone ? <i className="st-av-pen">{PEN}</i> : <i className="st-av-edit">{PEN}Edit</i>}</a>;
-}
-// Settings wears the hierarchy layer (Seth, Dec 16: "yes i like this much better") and its second layout (sv2: your profile in its
-// own column on desktop, the sections in North's cards on the phone: "can we build out the profile on the left side and everything
-// else scroll on the right … should we put the sections in cards for mobile"). ?h=0 shows it without either, to compare
+// the pencil: your account menu's "Change your avatar" (App.jsx Account)
+export const PEN = <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10.6 2.9 13.1 5.4 5.6 12.9 2.5 13.5 3.1 10.4Z" /><path d="M9.2 4.3 11.7 6.8" /></svg>;
+// Settings wears the hierarchy layer (Seth, Dec 16: "yes i like this much better") and its second layout (sv2: each section's
+// title over its rows on desktop, the sections in North's cards on the phone). ?h=0 shows it without either, to compare
 export function useHz() { useEffect(() => { if (/[?&]h=0\b/.test(location.search)) return; const r = document.documentElement, had = r.classList.contains("hz"); r.classList.add("hz", "sv2");
   return () => { r.classList.remove("sv2"); if (!had && !/[?&]h=1\b/.test(location.search)) r.classList.remove("hz"); }; }, []); }
-// your profile, built out: who you are, what your seat sees, your time zone (quiet hours keep to it), and who works for you.
-// Sample: the time zone; the team and what the seat sees come from the seat (seat.js), the agents from North's crew
-export const CREW = ["north", "riley", "calvin", "marco", "orin", "fia"];
-export const profileOf = (me) => { const seat = seatOf(me.id); return [["Team", me.role.split(" · ")[0]], ["Sees", seat ? seat.laneName : "Every team"], ["Time zone", "Pacific time"]]; };
-// North is its mark (its orb draws nearly nothing on paper), then the agents' faces
-export const CrewFaces = ({ size = 22 }) => <span className="st-crew" aria-hidden="true"><span className="st-crew-n"><NorthLogo size={size - 6} /></span>{CREW.slice(1).map((id) => <AgentMark key={id} id={id} size={size} />)}</span>;
-function Profile({ me, onGo }) {
-  return <aside className="st-pro" aria-label="You">
-    <Avatar me={me} />
-    <div className="st-pro-n"><b>{me.n}</b><span>{me.mail}</span></div>
-    <dl className="st-pro-dl">{profileOf(me).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    <button type="button" className="st-pro-crew" onClick={() => onGo && onGo("agents")}><span>Working for you</span><CrewFaces /><b>North and {CREW.length - 1} agents{ARROW}</b></button>
-  </aside>;
-}
 
 export function SettingsPage({ onGo }) {
   useHz();
-  const s = useSettings(), me = useMe(), [busy, connect] = useConnect();
-  // the header band ends 28px under the header, as on Files and a team's page, so no section ever sits half in it
-  const headRef = useRef(null);
-  useLayoutEffect(() => { const a = headRef.current, c = a && a.closest(".content"); if (!a || !c) return;
-    const set = () => setBand(`${Math.round(a.getBoundingClientRect().bottom - c.getBoundingClientRect().top + 28)}px`);
-    const ro = new ResizeObserver(set); ro.observe(a); set(); addEventListener("north:chrome", set); return () => { ro.disconnect(); removeEventListener("north:chrome", set); }; }, []);
+  const s = useSettings(), [busy, connect] = useConnect();
+  // no header, so no header band: the page's wash is the header's backdrop, and there's nothing for it to sit behind
+  useLayoutEffect(() => setBand("0px"), []);
   return (
     <div className="ch dhp st">
-      <header ref={headRef} className="dhp-head"><div className="hello"><h1>Settings</h1></div></header>
-      <div className="st-wrap"><Profile me={me} onGo={onGo} />
       <div className="dh st-body">
-        <section className="dh-s st-me">
-          <Avatar me={me} />
-          <div className="st-me-t"><b>{me.n}</b><span>{me.role} · {me.mail}</span></div>
-        </section>
         <section className="dh-s st-s">
           <div className="st-sh"><h2 className="dh-sec">What agents do without asking</h2><p className="st-lead st-lead2">On, it just happens. Off, it asks you first.</p></div>
           <div className="st-sb">{ACT_GROUPS.map(([g, rows]) => <div key={g} className="st-g"><h3 className="st-gh">{g}</h3>
@@ -202,7 +166,7 @@ export function SettingsPage({ onGo }) {
               <button type="button" className="st-go" onClick={() => onGo && onGo("dept:RevOps")}>See them on RevOps{ARROW}</button></li>
           </ul></div>
         </section>
-      </div></div>
+      </div>
     </div>
   );
 }

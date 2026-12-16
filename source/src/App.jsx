@@ -35,7 +35,7 @@ import { Drop } from "./drop.jsx";
 import { ActionsCtx, PinIcon, AskChartIcon, PinButton, AskButton, canon, isStaple, tileOf } from "./actions.jsx";
 import { MetricPage } from "./metric.jsx";
 import { Department, FilesPage } from "./dept.jsx";
-import { SettingsPage } from "./settings.jsx";
+import { SettingsPage, AVATAR_URL, PEN } from "./settings.jsx";
 import { MeetingsPage, dayAgenda, dayBrief, useSt as useMeetingSt } from "./meetings.jsx";
 import { MotionCtx, TipBody, DescTip, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 
@@ -264,6 +264,12 @@ function Account({ M, who, setWho, openRef }) {
               <AnimatePresence>{hv === p.id && <NavHover key="h" o={at.current} t={M.hover.glide} />}</AnimatePresence>
               <span className="avatar" style={PHOTOS[p.id] ? { background: `center/cover url(${PHOTOS[p.id]})` } : undefined}>{p.id === "seth" || PHOTOS[p.id] ? null : initials(p.n)}</span><span><b>{p.n}</b><small>{p.role}</small></span>
             </button>))}
+          {/* your avatar changes where your face is (Seth, Dec 16: Settings shows no profile, "only you see your profile"); it opens the avatar page */}
+          <i className="dd-sep" aria-hidden="true" />
+          <a className="acct-o acct-edit" href={AVATAR_URL} target="_blank" rel="noopener" onClick={() => setOpen(false)}
+            onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv("av"); }} onPointerLeave={() => setHv((h) => (h === "av" ? null : h))}>
+            <AnimatePresence>{hv === "av" && <NavHover key="h" o={at.current} t={M.hover.glide} />}</AnimatePresence>
+            <span className="acct-edit-i">{PEN}</span><span><b>Edit your avatar</b></span></a>
         </motion.div>)}</AnimatePresence>
       <button className={`acct${open ? " is-open" : ""}`} onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}>
         <span className="avatar" style={PHOTOS[me.id] ? { background: `center/cover url(${PHOTOS[me.id]})` } : undefined}>{me.id === "seth" || PHOTOS[me.id] ? null : initials(me.n)}</span><div><b>{me.n}</b><small>{me.id === "seth" ? me.mail : me.role}</small></div>
