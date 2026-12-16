@@ -143,8 +143,8 @@ taken apart" shows this page under Foundations.
   on paper) that's solid behind Back and the tools and fades before the title's resting place; nothing rides over Back (lint 21).
 - **Today never collides with a date.** On a chart's date row Today always shows, and any date within 8px of it gives way; check a
   month's chart as of its last days with `?today=30` (lint does).
-- **No title in the phone's top bar, scrolled or not.** The bar holds the menu (or Back) and its moves; the page's own heading
-  already said where you are (Seth, Dec 16: "we dont need this headline on scroll"). lint checks.
+- **No title in the phone's top bar, scrolled or not, the chat's too.** The bar holds the menu (or Back) and its moves; the page's
+  own heading, or the question right under it, already said where you are (Seth, Dec 16: "we dont need this headline on scroll"). lint checks.
 - **North's read starts on the page's edge, with no logo before it** (Seth, Dec 16: "remove the logo. it throws off
   everything"). A team page's, a breakdown's and a deal's read alike.
 - **A breakdown's figures come before its chart,** desktop and phone: the read, the stats, then the chart they come from, then

@@ -120,7 +120,7 @@ const CHECKS = () => {
     for (let i = 1; i < kids.length; i++) { const g = kids[i][1].top - kids[i - 1][1].bottom; if (g > 48) { out.push(`${Math.round(g)}px of nothing above ${name(kids[i][0])}`); break; } } }
   // 19. no title in a phone page's top bar: scrolled or not, the bar holds the menu and its moves, the page's heading says where you
   // are (Seth, Dec 16: "we dont need this headline on scroll and its not even centered")
-  for (const h of document.querySelectorAll('.nmc-top, .mhm-top, .mx-top')) { if (!vis(h)) continue; const t = [...h.querySelectorAll('b, h1, h2, h3, span, p')].filter((e) => vis(e) && !e.closest('button') && !e.matches('.nmc-title') /* a conversation's name: BACKLOG "Needs Seth" */ && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+  for (const h of document.querySelectorAll('.nmc-top, .mhm-top, .mx-top')) { if (!vis(h)) continue; const t = [...h.querySelectorAll('b, h1, h2, h3, span, p')].filter((e) => vis(e) && !e.closest('button') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
     if (t.length) out.push(`a title in the phone's top bar: ${name(t[0])}`); }
   // 20. a chart stands on the page's edge: its widest y label starts where the chart's box does, the edge the words above and below
   // keep (Seth, Dec 16: "this isnt even aligned the graph to everything else"), never a fixed gutter with short labels inset
