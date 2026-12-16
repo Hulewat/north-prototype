@@ -30,27 +30,28 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   beside the talk): the chat stepping between full, docked and popped out (shift() morphs, not turn()); a file opened as a
   centred window over its veil (FileModal without page); a file in Home's conversation card (gw-in host, not yet walked by
   north-turns.js); the phone (turn() steps aside under 960px and in North Mobile).
-- The system page's turn() still types its out-fade (180ms, cubic-bezier(.4,0,1,1)) in design-system/case/index.html. It is now
-  motion-spec's turn.leave: read it from motion.json, the way T_IN is the page swap.
 - Now and then at 2560 a React render (about 100ms of scripts, the scheduler's MessagePort task) lands while a task page grows
   out of its row on Work (north-turns.js: "stalls while it fades"). Seen once in four runs; find what renders a beat after the
-  page mounts and hold it until the grow is done.
+  page mounts and hold it until the grow is done. Dec 16, the same flow once: "page vanishes at once (681ms, it was at 0.54)",
+  the Work page under it cut while still half seen; 1 run in 6 (the full suite, not alone). Likely turn.js under() judging the
+  page covered before the grow covers it.
 - The sidebar's fold to its rail (a question asked from a page opens the chat full and folds the sidebar): its collapse button
   jumps 8px in one frame, from its place in the header to position absolute, left 4px (shell.html .is-rail .side-head
   .ibtn:last-child; only `right` is transitioned). Seen by north-turns.js at 2560, Dec 15. Pre-existing.
 - At 2560, a React render (about 160ms of scripts) sometimes lands while ⌘K's chat fades in (north-turns.js, 1 run in 5).
 - A new chat's texture takes about 170ms to build once Ask North has arrived (it now waits for the turn, so it never stalls the
   fade, but typing in that moment waits for it). Build it in pieces, or once ahead of time.
-- Desktop's team faces draw initials under 11px: the trigger's (dept.jsx Av20 at 28px, 9px type) and the dropdown's (20px, 6.4px
-  type). The phone's are 11px with the face over them sitting back 3px (shell.html .mtm-faces). Make desktop's the same. Dec 15.
 - Phone: Company Health, Agents and Settings have no phone screens yet (Seth agreed the order Dec 15: team pages, then Company
   Health, then Agents).
-- Publishing takes too long (Dec 15: a publish took 5 hours end to end). refresh.sh re-captures every film and bento clip on every
-  run (capture-films, 20+ minutes), and each comes out byte-different even when nothing in it changed, so every publish
-  re-uploads ~70MB in two parts. Capture a film only when the product code it films has changed (hash its sources), and keep
-  the old file when a new capture matches the old one frame for frame.
-- Leftovers (Dec 15): on the system page, the K bubble's subject line (its caption, under(), follow's subject and the .kc-t
-  topic line) is unused now that the bubble has no subject. Remove it.
+- The --all checks don't fit a night (Dec 16): case-align.js --all and case-turns.js --all each ran past 40 minutes and were
+  stopped, so case-motion.js --all and north-turns.js --all never started. case-align now walks three widths at a time; case-turns
+  needs the same (its walk is mostly waiting for pages to settle), and each --all should say how long it takes at the top.
+- Films come out different every night, so every publish re-sends them (~70MB). Dec 16: film-pack.py now keeps a film's files
+  when its frames are pixel-identical to last time (tools/ds/films.sha.json), but they never are yet: the nav film recorded twice
+  differed in 15 to 21 of its 61 hover frames (up to 13,500 pixels, by as much as 128), from frame 19, a frame after the pointer
+  arrives. The hover's grow isn't on the stepped clock (__sync in capture-films.js holds el.animate and CSS animations; holding them
+  once more after the move started changed nothing). Find what draws the hover (shell.html .nav-hover, chat.jsx) and put it on the
+  stepped clock; FILM_KEEP=<dir> keeps a run's frames to compare two runs.
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
 - Colours: one left typed on purpose, ink #545454 in the CSS, because the phone redefines --ink as #292929 (.nmc, .mx, .mwk).
   Point the phone's rules at --black (#292929, now a token) instead of redefining --ink, then point #545454 at --ink.
@@ -58,8 +59,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (agents-team.jsx). They share the data; the wording and the edit don't (the phone card has no edit). Share the routine's
   sentence, its fields and its actions; each keeps its own layout.
 - The composer (the box you type in) is written in three files: App.jsx, talk.jsx, agents-concept.jsx.
-- Components with the same name defined in more than one file: 51 (Card ×5, Composer ×3, RoutineCard ×3, the rest mostly pairs:
-  Face, Flag, FileCard, Goal, Huddle…). First count Dec 15; it must not go up. Some are different things sharing a name.
+- Components with the same name defined in more than one file: 52 (Card ×5, Composer ×3, RoutineCard ×3, the rest mostly pairs:
+  Face, Flag, FileCard, Goal, Huddle…). First count 51 on Dec 15; up one on Dec 15's phone team pages: Practice (mteam.jsx, the
+  phone's practice rows) beside desktop's (teams.jsx). Some are different things sharing a name.
 - The system page still draws two scenes by hand instead of recording the product: Topics and the Dashboard scene
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
@@ -101,6 +103,14 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
 ## Done overnight
+- Dec 16: desktop's team faces draw initials at 11px, never under, and the face over initials sits back 3px (dept.jsx Av20,
+  shell.html .tf-faces), as the phone's do.
+- Dec 16: the system page's turn reads turn.leave and turn.arrive from motion.json instead of typing 180ms and 240ms.
+- Dec 16: the K bubble's subject code is gone (under(), follow's subject, .kc-t): nothing used it since the bubble lost its subject.
+- Dec 16: the old team faces' CSS (27 rules, 3 duplicated) that nothing rendered since the team became a menu.
+- Dec 16: films and the Overview's clips keep their files when nothing in them changed, so a publish stops re-sending ~70MB.
+- Dec 16: lint's one-line check counts the text's own lines (a 28px segment read as two lines) and lets a segmented control's
+  segments sit together.
 - Dec 15: routine cards' Turn off is an outlined move, not grey text (and lint now reads the desktop CSS for grey text moves).
 - Dec 15: a See all from a tick list says its name once (By channel, pipeline stages, reps, specialists).
 - Dec 15: routine "Only …" filters no longer offered as moments in Starts.

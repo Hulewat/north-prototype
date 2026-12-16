@@ -2,7 +2,7 @@
 // Seth, Dec 14: "a simple placement of titles and description text can't match up" — an open part's name sat 264px right of
 // the Back above it on a wide window, while a move's sat on the gutter. Nothing compared one kind of page with another; this does.
 //
-//   node tools/review/case-align.js [url] [--w 1024,2560] [--all]     (about 3 minutes; --all opens every part, about 10)
+//   node tools/review/case-align.js [url] [--w 1024,2560] [--all]     (about 3 minutes; --all: every part at six widths, three at a time, about 20)
 //
 // It opens every section, move and foundation, every card on the Overview, and the first part of each section (--all: every
 // part; they share one header), from its section and by its own address, and measures the Back's chevron, the page's name (the
@@ -66,7 +66,11 @@ async function width(b, W) {
 }
 
 (async () => {
-  const b = await chromium.launch(), all = []; for (const W of WIDTHS) all.push([W, await width(b, W)]); await b.close();
+  // widths three at a time: the walk is mostly waiting for pages to settle, so --all's six widths took over 40 minutes one by one
+  // (Dec 16) and fit in about a third of that side by side. Each width is its own page; nothing here measures time
+  const b = await chromium.launch(), all = []; let k = 0;
+  await Promise.all([...Array(Math.min(3, WIDTHS.length))].map(async () => { while (k < WIDTHS.length) { const W = WIDTHS[k++]; all.push([W, await width(b, W)]); } }));
+  all.sort((x, y) => x[0] - y[0]); await b.close();
   let bad = 0;
   for (const [W, rows] of all) {
     const xs = rows.map((r) => r.h1).filter((v) => v != null), count = {}; xs.forEach((v) => (count[v] = (count[v] || 0) + 1));

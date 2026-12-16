@@ -28,7 +28,11 @@ for L in layers:
 # a film whose frames came out the same as last time keeps the files it has: re-encoding makes every file byte-different even
 # when nothing in it changed, and each publish then re-sent ~70MB (Seth, Dec 15: a publish took 5 hours). The fingerprint is every
 # frame's pixels (after the holes are filled) and the settings, kept in tools/ds/films.sha.json, never published
-import hashlib
+import hashlib, shutil
+if os.environ.get("FILM_KEEP"):  # (a debugging aid: keep this run's frames there, to compare two runs)
+    os.makedirs(os.environ["FILM_KEEP"], exist_ok=True)
+    for f in os.listdir(d):
+        if f.endswith(".png"): shutil.copy(os.path.join(d, f), os.environ["FILM_KEEP"])
 SHA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "films.sha.json")
 fid = os.path.basename(os.path.normpath(d))
 hs = hashlib.sha256(json.dumps([n, fps, layers]).encode())
