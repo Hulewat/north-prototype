@@ -145,25 +145,6 @@ function Moment({ tx, min, text, onRead }) {
     {mo && <button type="button" className="mmt-link" onClick={() => onRead(min)}>Read from {min} min{ARR(1)}</button>}
   </div>;
 }
-// a task in the record: the box (desktop's square), the task, who and when. Tap the words: who asked and what they said, the
-// notes on it, and a note of your own
-function TaskRow({ t, tx, open, onOpen, onRead }) {
-  const st = useSt(), done = isDone(t), notes = (st.notes && st.notes[t.k]) || [];
-  const [said, who, min] = t.q || [];
-  return (
-    <li className={`mmt-task${done ? " is-done" : ""}${open ? " is-open" : ""}`}>
-      <div className="mmt-task-r">
-        <button type="button" className={`mmt-cb${done ? " is-on" : ""}`} role="checkbox" aria-checked={done} aria-label={t.t} onClick={() => toggleTask(t)}>
-          <motion.span initial={false} animate={{ scale: done ? 1 : 0.4, opacity: done ? 1 : 0 }} transition={{ duration: 0.22, ease: EASE }}>{TICK}</motion.span></button>
-        {/* the task, and under it whose it is: nothing else on the row */}
-        <button type="button" className="mmt-task-t" aria-expanded={open} onClick={onOpen}><span>{t.t}</span><small>{t.who === getWho() ? "You" : nameOf(t.who, getWho())}</small></button>
-      </div>
-      <AnimatePresence initial={false}>{open && <motion.div key="x" className="mmt-x" {...fold}><div className="mmt-x-in">
-        {said && (tx ? <Moment tx={tx} min={min} text={said} onRead={onRead} /> : <p className="mmt-q">“{said}”<small>{who}{min != null ? `, ${min} min in` : ""}</small></p>)}
-        {notes.map((n, j) => <p key={j} className="mmt-note">{n}</p>)}
-      </div></motion.div>}</AnimatePresence>
-    </li>);
-}
 // who was there, as a sheet: message one of them, or everyone, about this meeting
 function WhoSheet({ m, w, onClose, onDraft }) {
   useEsc(onClose); const me = getWho(), others = w.who.filter((k) => k !== me), host = document.querySelector(".mx");
@@ -200,20 +181,24 @@ export function MeetingPhone({ m, from, onBack, onDraft, onAsk }) {
         <p className="mmt-story">{w.recap}</p>
         {doc && <button type="button" className="mmt-link mmt-readtx" onClick={() => read(null)}>Read the transcript{ARR(1)}</button>}
         {mine.length > 0 && <YourTasks tasks={mine} w={w} className="mg-yours mmt-yours" undo={false} gap={4} swipe onOpen={(t) => { const el = document.querySelector(".mmt-yours .mg-tc"); setTaskFrom(el ? measure(el) : null); setTaskOpen(t); }} />}
+        {/* the record, as the phone's rows on hairlines (no boxes: Seth, Dec 16, "the spacing inside the containers seems so big … a
+            bad use of space"). A decision opens the transcript at the moment it was made (never a dropdown); a task opens its page,
+            its box ticks it; next time's agenda is who brings what, with the deck as the section's one move */}
         {w.decided.length > 0 && <section className="mmt-sec"><h3>Decided</h3>
-          <Card><ul className="mmt-list">{w.decided.map((d, j) => { const min = w.src && w.src[j], k = "d" + j, on = open === k, can = doc && min != null;
-            return <li key={d} className={on ? "is-open" : ""}>
-              {can ? <button type="button" className="mmt-row" aria-expanded={on} onClick={() => setOpen(on ? null : k)}><span>{d}</span><i className="mmt-c">{DOWN}</i></button>
-                : <div className="mmt-row"><span>{d}</span></div>}
-              <AnimatePresence initial={false}>{on && <motion.div key="m" className="mmt-x" {...fold}><div className="mmt-x-in"><Moment tx={w.tx} min={min} onRead={read} /></div></motion.div>}</AnimatePresence>
-            </li>; })}</ul></Card></section>}
+          <ul className="mtm-rows mmt-rows">{w.decided.map((d, j) => { const min = w.src && w.src[j], can = doc && min != null;
+            return <li key={d}>{can ? <button type="button" className="mtm-r mmt-dec" onClick={(e) => setTx({ min, from: measure(e.currentTarget) })}><span className="mtm-rt"><b>{d}</b></span><em>{min} min</em></button>
+              : <div className="mtm-r mmt-dec is-still"><span className="mtm-rt"><b>{d}</b></span></div>}</li>; })}</ul></section>}
         {listed.length > 0 && <section className="mmt-sec"><h3>{mine.some(isDone) || !mine.length ? "Tasks" : "Everyone else’s tasks"}</h3>
-          <Card><ul className="mmt-list"><AnimatePresence initial={false}>{listed.map((t) => <motion.div key={t.k} layout="position" {...fold}>
-            <TaskRow t={t} tx={w.tx} open={open === t.k} onOpen={() => setOpen(open === t.k ? null : t.k)} onRead={read} /></motion.div>)}</AnimatePresence></ul></Card></section>}
+          <ul className="mtm-rows mmt-rows"><AnimatePresence initial={false}>{listed.map((t) => { const done = isDone(t);
+            return <motion.li key={t.k} layout="position" {...fold} className={`mmt-trow${done ? " is-done" : ""}`}>
+              <button type="button" className={`mmt-cb${done ? " is-on" : ""}`} role="checkbox" aria-checked={done} aria-label={t.t} onClick={() => toggleTask(t)}>
+                <motion.span initial={false} animate={{ scale: done ? 1 : 0.4, opacity: done ? 1 : 0 }} transition={{ duration: 0.22, ease: EASE }}>{TICK}</motion.span></button>
+              <button type="button" className="mmt-trow-t" onClick={(e) => { setTaskFrom(measure(e.currentTarget.closest("li"))); setTaskOpen(t); }}><b>{t.t}</b><small>{t.who === me ? "You" : nameOf(t.who, me)}</small></button>
+            </motion.li>; })}</AnimatePresence></ul></section>}
         {w.latest && m.agenda && m.agenda.length > 0 && <section className="mmt-sec"><h3>Next time · {m.next}</h3>
-          <Card foot={m.maker && (st.deck && st.deck[m.k] ? <span className="mmt-by"><Face k={m.maker} size={22} />{nameOf(m.maker, me)} is making the deck</span>
-              : <button type="button" className="btn-sec mc-btn" onClick={() => askDeck(m.k)}>Make the deck</button>)}>
-            <ol className="mmt-list mmt-ag">{m.agenda.map(([t, who, s], i) => <li key={t}><span className="mmt-n">{i + 1}</span><span className="mmt-ag-t"><b>{t}</b><small>{s}</small></span><Face k={who} size={24} /></li>)}</ol></Card></section>}
+          <ul className="mtm-rows mmt-rows">{m.agenda.map(([t, who, s]) => <li key={t}><div className="mtm-r is-still"><Face k={who} size={32} /><span className="mtm-rt"><b>{t}</b><small>{s}</small></span></div></li>)}</ul>
+          {m.maker && (st.deck && st.deck[m.k] ? <p className="mmt-by"><Face k={m.maker} size={22} />{nameOf(m.maker, me)} is making the deck</p>
+            : <button type="button" className="mwk-more mtm-more mmt-deck" onClick={() => askDeck(m.k)}>Make the deck</button>)}</section>}
 
       </motion.div></AnimatePresence></Swipe>
     </Page>
