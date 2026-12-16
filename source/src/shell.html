@@ -3082,9 +3082,6 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 .is-arranging, .is-arranging * { user-select: none !important; cursor: grabbing !important; }
 .is-arranging :is(.chat-aim-label, .chat-aim-ring) { opacity: 0 !important; transition: opacity .12s; } /* the "ask about this" hint and its ring stay out of the way while you carry a tile */
 .acct-m-h { padding: 6px 8px 4px; font-size: 12px; color: var(--mute); }
-.acct-m .dd-sep { display: block; height: 0; margin: 4px 6px; border-top: 1px solid var(--line); flex: none; } /* the dropdowns' own (.am-dd-m .dd-sep) */
-a.acct-edit { text-decoration: none; }
-.acct-edit-i { position: relative; z-index: 1; flex: none; width: 28px; height: 28px; display: grid; place-items: center; color: var(--navy); } /* on the faces' column */
 .acct-o { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 8px; border: 0; border-radius: 8px; background: transparent; font: inherit; text-align: left; cursor: pointer; color: var(--navy); }
 .acct-o > span:not(.nav-hover) { position: relative; z-index: 1; min-width: 0; }
 .acct-o .avatar { flex: none; }
@@ -10058,10 +10055,21 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
    downs": its and ARR movement's were still white). A white surface inside a page sets --dd-fill: #fff for itself. */
 .main { --dd-fill: var(--paper); } /* the page and its top bar, where a filter bar docks when you scroll */
 /* Settings (settings.jsx, msettings.jsx; Seth, Dec 16, rebuilt: "toggles … real icons … what Claude does and other products").
-   Desktop: no title and no profile (Seth, Dec 16: the sidebar says where you are; only you see your profile), section headings
-   (.dh-sec), a 720 column on the page's edge, rows on full-width hairlines, a toggle at the row's right, small group names inside
-   a section (who sees the result), apps with their marks. Your avatar changes from the account menu (.acct-edit). */
+   Desktop: the page's header and section headings (.dhp-head, .dh-sec), a 760 column on the page's edge, you first with no
+   heading, rows on full-width hairlines, a toggle at the row's right, small group names inside a section (who sees the result),
+   what reaches you as a grid (kinds down, channels across), apps with their marks. */
 .st .dh { max-width: 760px; }
+.st-me { display: flex; align-items: center; gap: 20px; }
+.st-av { flex: none; width: 88px; height: 88px; border-radius: 12px; background: var(--tray) center / cover no-repeat; display: grid; place-items: center; font-size: 28px; line-height: 1; font-weight: 500; color: var(--navy); } /* never cropped to a circle (Seth) */
+.st-me-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.st-me-t b { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--navy); }
+.st-me-t > span { font-size: 14px; line-height: 20px; color: var(--ink); }
+.st-me-t .st-go { margin-top: 12px; }
+a.st-av { position: relative; overflow: hidden; text-decoration: none; cursor: pointer; }
+.st-av-edit { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(9,53,85,.72); color: #fefbf9; font-size: 13px; font-weight: 500; font-style: normal; opacity: 0; transition: opacity .2s cubic-bezier(.32,.72,0,1); }
+a.st-av:hover .st-av-edit, a.st-av:focus-visible .st-av-edit { opacity: 1; }
+a.st-av:focus-visible { outline: none; }
+.st-av-pen { position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--paper); color: var(--navy); font-style: normal; }
 .st-g + .st-g { margin-top: 28px; }
 .st-gh { margin: 14px 0 2px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); }
 .st-rows { margin: 0; padding: 0; list-style: none; }
@@ -10099,6 +10107,10 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .tg:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(9,53,85,.12); }
 .tg-k { position: absolute; top: 2px; left: 0; border-radius: 50%; background: var(--paper); }
 /* the phone: you first, then the same groups as rows on the phone's hairlines, each toggle at its row's right */
+.mst-me { display: flex; align-items: center; gap: 16px; }
+.mst-av { width: 72px; height: 72px; font-size: 24px; }
+.mst-me .mtm-rt b { font-size: 17px; line-height: 22px; }
+.mst-go { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); text-decoration: none; }
 .mst-g + .mst-g { margin-top: 20px; }
 .mst-gh { margin: 0 0 4px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); }
 .mtm-r.mst-r { grid-template-columns: minmax(0, 1fr) auto; min-height: 52px; padding-top: 8px; padding-bottom: 8px; }
@@ -10119,6 +10131,7 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .st-sh, .st-sb { display: contents; }
 .st-lead2 { display: none; }
 .hz .st { --hz-text: var(--graphite); --hz-detail: var(--slate); }
+.hz .st .dhp-head h1 { color: var(--hz-text); }
 .hz .st .dh { max-width: 1040px; gap: 104px; }
 .hz .st-s { display: grid; grid-template-columns: 288px minmax(0, 1fr); column-gap: 56px; align-items: start; }
 .hz .st-sh { display: block; }
@@ -10133,6 +10146,10 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .hz .st-rows > li { min-height: 56px; padding: 14px 0; }
 .hz .st-l b { color: var(--hz-text); }
 .hz .st-l small { color: var(--hz-detail); }
+.hz .st-me { gap: 24px; }
+.hz .st-av { width: 96px; height: 96px; }
+.hz .st-me-t b { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--hz-text); }
+.hz .st-me-t > span { color: var(--hz-detail); }
 .hz .st-app { color: var(--hz-text); }
 @media (max-width: 1180px) { .hz .st-s { grid-template-columns: minmax(0, 1fr); row-gap: 20px; } } /* a small laptop: the title over its rows */
 /* the phone: the same rules in the phone's sizes */
@@ -10143,18 +10160,44 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .hz .mst .mhm-h p { font-size: 14px; line-height: 20px; }
 .hz .mst .mtm-rt b { font-size: 16px; line-height: 22px; }
 .hz .mst .mtm-rt small { font-size: 14px; line-height: 20px; }
+.hz .mst-me .mtm-rt b { font-size: 20px; line-height: 26px; font-weight: 600; }
 .hz .mst-g + .mst-g { margin-top: 40px; }
 .hz .mst-gh { margin: 0; }
 .hz .mst-gh + .mtm-rows > li:first-child .mtm-r { padding-top: 2px; min-height: 44px; }
 .hz .mst .mhm-s > :not(header) + .mhm-sec { margin-top: 40px; } /* sections 80 apart, groups 40, rows their own: three steps */
 .hz .mtm-r.mst-r { min-height: 56px; padding-top: 10px; padding-bottom: 10px; }
-/* ---- Settings, second layout (html.sv2, on with the hierarchy layer; Seth, Dec 16). Desktop: each section's title over its rows, in
-   one column. Phone: the sections in North's card (paper on the tray's 1px edge, .mhm-key's build), their group names over the cards.
-   No title and no profile on either (Seth, Dec 16: "only you see your profile … remove the settings title"). */
-.sv2 .st .dh { margin: 46px 0 96px; gap: 96px; max-width: 720px; } /* no title over the page: the first section sits where a page's title does (.dhp-head's 46) */
+/* ---- Settings, second layout (html.sv2, on with the hierarchy layer; Seth, Dec 16). Desktop: your profile in its own column that
+   stays while everything else scrolls on the right, each section's title over its rows. Phone: the sections in North's card (paper
+   on the tray's 1px edge, .mhm-key's build), their group names over the cards; your profile built out as a card under you. */
+.st-wrap { display: contents; }
+.st-pro, .mst-pro { display: none; }
+.sv2 .st-wrap { display: grid; grid-template-columns: 264px minmax(0, 720px); column-gap: 88px; align-items: start; margin-top: 46px; } /* no title over the page: you and the first section sit where a page's title does (.dhp-head's 46) */
+.sv2 .st .st-me { display: none; }
+.sv2 .st .dh { margin: 0 0 96px; gap: 96px; max-width: none; }
 .sv2 .st-s { display: block; }
 .sv2 .st-sh { margin-bottom: 18px; }
 .sv2 .st .st-lead, .sv2 .st-lead2 { max-width: none; }
+.sv2 .st-pro { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; position: sticky; top: 46px; } /* stays where it starts, level with the first section */
+.sv2 .st-pro .st-av { width: 160px; height: 160px; border-radius: 16px; font-size: 44px; }
+.st-pro-n { display: flex; flex-direction: column; gap: 2px; }
+.st-pro-n b { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--graphite); }
+.st-pro-n span { font-size: 14px; line-height: 20px; color: var(--slate); }
+.st-pro-dl { margin: 4px 0 0; display: grid; gap: 10px; width: 100%; }
+.st-pro-dl > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); }
+.st-pro-dl dt { font-size: 13px; line-height: 20px; color: var(--mute); }
+.st-pro-dl dd { margin: 0; font-size: 14px; line-height: 20px; color: var(--graphite); }
+.st-pro-crew { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
+.st-pro-crew > span { font-size: 13px; line-height: 18px; color: var(--mute); }
+.st-pro-crew > b { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
+.st-pro-crew:hover > b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.st-crew { display: inline-flex; align-items: center; } .st-crew > * + * { margin-left: -2px; }
+.st-crew-n { display: grid; place-items: center; margin-right: 6px; }
+@media (max-width: 1180px) { /* a small laptop: you across the top, the sections under */
+  .sv2 .st-wrap { grid-template-columns: minmax(0, 1fr); row-gap: 64px; }
+  .sv2 .st-pro { position: static; display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: 28px; row-gap: 12px; }
+  .sv2 .st-pro .st-av { grid-row: span 3; width: 120px; height: 120px; font-size: 34px; }
+  .sv2 .st-pro-crew { margin-top: 0; }
+}
 /* the phone: cards */
 .sv2 .mst .mtm-rows { margin: 0; padding: 1px; border-radius: 10px; background: var(--shell, var(--tray)); }
 .sv2 .mst .mtm-rows > li { background: var(--paper); }
@@ -10164,5 +10207,9 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .sv2 .mst .mtm-rows > li.has-tip { padding-bottom: 12px; } /* the line's room is inside the card, never a gap through it */
 .sv2 .mst-gh { margin: 0 0 8px 2px; }
 .sv2 .mst .mst-gh + .mtm-rows > li:first-child .mtm-r { padding-top: 10px; min-height: 56px; }
+.sv2 .mst-pro { display: block; margin-top: -16px; }
+.sv2 .mst-me .mst-role { display: none; }
+.sv2 .mst-pro .mtm-r > em { font-size: 15px; line-height: 20px; color: var(--slate); }
+.sv2 .mst-pro .mst-to { gap: 10px; }
 </style>
 <div id="root"></div>

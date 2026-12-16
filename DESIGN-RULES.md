@@ -344,16 +344,17 @@ group above, it reads as belonging to neither.
 ## Settings (settings.jsx, msettings.jsx; Seth, Dec 16)
 Built twice in a day: the first was "lazily put together" (Seth), so the second started from how Claude, Linear and Notion do
 it. Same groups on desktop and the phone, one store (a choice on one shows on the other), at `#settings`:
-- **No title and no profile** (Seth: "only you see your profile so is this important to you? also remove the settings title
-  … we dont need it both on mobile and desktop"). The sidebar (the phone's menu) already says where you are, and nothing about
-  you here is news to you. The page opens on its first choice, where a page's title sits (desktop 46 under the panel's top). A
-  page holds what you change; what you already know about yourself never earns a place.
-- **Your avatar changes where your face is:** "Edit your avatar" in the account menu (App.jsx Account, under the seats, after the
-  dropdowns' separator). It opens the avatar page.
-- **Each section's title over its rows, one 720 column** on the page's edge (desktop); on the phone each group sits in North's
-  card (paper on the tray's 1px edge), its name over the card (Seth: "should we put the sections in cards for mobile").
+- **No title** (Seth: "remove the settings title … we dont need it both on mobile and desktop"): the sidebar (the phone's menu)
+  already says where you are. The page opens on you, where a page's title sits (desktop 46 under the panel's top).
+- **You first, with no heading** (Seth: "we dont need the word you"). Avatar uncropped (96 desktop, 72 phone), name and role as
+  the account has them, not editable. The avatar is the way to change it (Seth: "we dont need make your avatar you can hover and
+  it edits"): a hover lays Edit over it on desktop; the phone shows a small pencil on its corner. It opens the avatar page.
+- **Being tried (Dec 16, html.sv2, on by default):** desktop keeps your profile in its own column (avatar, name, email, team, what
+  your seat sees, time zone, who works for you) that stays while the sections scroll on the right, each title over its rows; the
+  phone puts each group in North's card (paper on the tray's 1px edge), its name over the card (Seth: "can we build out the
+  profile on the left side and everything else scroll on the right … should we put the sections in cards for mobile").
 - **It wears the hierarchy layer** (Seth: "yes i like this much better"): words in graphite, detail in slate, navy only for moves
-  and what's on, section titles 18/600 (phone 21/600) over 14/500 rows. `?h=0` shows it without, to compare.
+  and what's on, section titles 18/600 in their own column on a wide page. `?h=0` shows it without, to compare.
 - **What agents do without asking: one toggle per kind of action** (Seth: "toggles"), on = it just happens. Grouped by who sees
   the result, as Claude splits a connector's read-only and write tools: Only you see it (on), Someone else sees it (off),
   Routines. Notion has one switch for all of it; North gives each kind its own, because trust is earned per kind.
