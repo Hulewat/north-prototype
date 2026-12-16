@@ -27,6 +27,7 @@ const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1];
 const H = SPEC.health[1], STRENGTH = H.heat[1][0], PAL = H.heatPalette[1].default; // desktop's heat colours, as its dials start
 const SCORE = 96; // the company's score (desktop's header)
 const TICK = <svg width="12" height="12" viewBox="0 0 10 10" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 5.2 4.1 7.3 8 2.8" /></svg>;
+const GO_ARROW = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>;
 const DONE = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>;
 const at = (e) => e.currentTarget;
 
@@ -64,22 +65,45 @@ const DIST = (() => { const m = {}; let mx = 0; LANES.forEach((_, r) => { for (l
 // North answers with what it knows, which is only that
 const untracked = (r, c) => { const m = metricFor(r, c), name = `${m.lane} ${m.n.charAt(0).toLowerCase() + m.n.slice(1)}`;
   return { text: askFor(m), about: name, reply: `Nothing feeds ${name} yet, so there’s no number to pace. ${m.desc} Once RevOps connects its source, it fills in here with a target to pace against.` }; };
+// The phone has no hover, so a square says what it is before it opens (Seth, Dec 16: "how can you tell what you're clicking on"):
+// a tap picks it (the rest step back) and the card under the grid reads it out, name, number and how far along; a second tap, or
+// the card's foot, opens it. A finger drawn across the grid reads each square it passes, the way a phone's charts scrub. It
+// starts on the worst miss, so the first thing you see is which square is which and where to look (desktop's hover tile, said
+// for a thumb)
+const WORST = (() => { let w = [1, 0, 999]; LANES.forEach(([, , , t], r) => t.forEach(([, , p], c) => { if (p != null && p < w[2]) w = [r, c, p]; })); return { r: w[0], c: w[1] }; })();
 function Heat({ onOpen, onAsk }) {
-  const [seen, setSeen] = useState(false), fade = H.tileFade[1], spread = H.flowSpread[1][0];
-  return (
-    <motion.div className="mch-hm" role="grid" aria-label="Department heatmap" onViewportEnter={() => setSeen(true)} viewport={{ once: true, margin: "-40px" }}>
-      {LANES.map(([lane, , score, tiles], r) => { const st = status(score);
+  const [seen, setSeen] = useState(false), [sel, setSel] = useState(WORST), fade = H.tileFade[1], spread = H.flowSpread[1][0], card = useRef(null), drag = useRef(null);
+  const cellAt = (x, y) => { const el = document.elementFromPoint(x, y), b = el && el.closest(".mch-cell"); return b ? { r: +b.dataset.r, c: +b.dataset.c } : null; };
+  const go = (r, c, el) => (pinTile(`${r}-${c}`) ? onOpen(r, c, el) : onAsk(untracked(r, c)));
+  const tap = (r, c, el) => (sel && sel.r === r && sel.c === c ? go(r, c, el) : setSel({ r, c }));
+  const m = metricFor(sel.r, sel.c), tile = pinTile(`${sel.r}-${sel.c}`), st = status(m.p);
+  return (<>
+    <motion.div className="mch-hm is-sel" role="grid" aria-label="Department heatmap" onViewportEnter={() => setSeen(true)} viewport={{ once: true, margin: "-40px" }}
+      onPointerDown={(e) => { drag.current = { x: e.clientX, moved: false }; }}
+      onPointerMove={(e) => { const d = drag.current; if (!d || (!d.moved && Math.abs(e.clientX - d.x) < 8)) return; d.moved = true; const at2 = cellAt(e.clientX, e.clientY); if (at2) setSel(at2); }}
+      onPointerUp={() => { setTimeout(() => (drag.current = null), 0); }} onPointerCancel={() => (drag.current = null)}>
+      {LANES.map(([lane, , score, tiles], r) => { const ls = status(score);
         return <div key={lane} role="row" className="mch-row">
-          <motion.button type="button" role="rowheader" className="mch-lane" style={{ color: SC[st] }} onClick={(e) => onOpen(r, 0, at(e))}
+          <motion.button type="button" role="rowheader" className="mch-lane" style={{ color: SC[ls] }} onClick={(e) => tap(r, 0, at(e))}
             initial={{ opacity: 0 }} animate={seen ? { opacity: 1 } : {}} transition={{ duration: fade.duration, ease: fade.ease, delay: DIST[`h-${r}`] * spread }}
-            aria-label={`${lane}, score ${score}. Open its outcome number`}>{lane}: {score}</motion.button>
-          {tiles.map(([n, v, p, s], c) => { const h = heat(p, STRENGTH, PAL);
-            return <motion.button key={n} type="button" role="gridcell" className={`mch-cell${h.none ? " is-none" : ""}`} style={h.none ? null : { background: h.bg }}
+            aria-label={`${lane}, score ${score}`}>{lane}: {score}</motion.button>
+          {tiles.map(([n, v, p, s], c) => { const h = heat(p, STRENGTH, PAL), on = sel.r === r && sel.c === c;
+            return <motion.button key={n} type="button" role="gridcell" aria-selected={on} data-r={r} data-c={c} className={`mch-cell${h.none ? " is-none" : ""}${on ? " is-on" : ""}`}
               aria-label={`${lane}: ${n}, ${v}${p != null ? `, ${s} of pace` : `, ${s.toLowerCase()}`}`}
               initial={{ opacity: 0 }} animate={seen ? { opacity: 1 } : {}} transition={{ duration: fade.duration, ease: fade.ease, delay: DIST[`${r}-${c}`] * spread }}
-              onClick={(e) => (pinTile(`${r}-${c}`) ? onOpen(r, c, at(e)) : onAsk(untracked(r, c)))} />; })}
+              onClick={(e) => { if (drag.current && drag.current.moved) return; tap(r, c, at(e)); }}><i className="mch-fill" style={h.none ? null : { background: h.bg }} /></motion.button>; })}
         </div>; })}
-    </motion.div>);
+    </motion.div>
+    {/* the square, read out: the phone's card, its one move in the foot */}
+    <article className="mwk-card mch-read" ref={card} aria-live="polite">
+      <div className="mwk-card-s"><AnimatePresence mode="popLayout" initial={false}><motion.div key={`${sel.r}-${sel.c}`} className="mch-read-in"
+        initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }} transition={{ duration: 0.22, ease: EASE }}>
+        <span className="mtm-rt"><b>{tile ? tile.label : `${m.lane} ${m.n.charAt(0).toLowerCase() + m.n.slice(1)}`}</b><small>{m.p == null ? (m.v === "—" ? "No data connection yet" : m.foot) : m.foot}</small></span>
+        <span className="mch-read-v"><b>{m.v}</b>{m.p != null && <small style={{ color: TXT[st] }}>{m.kind === "ceiling" ? m.s : `${m.s} of ${m.kind || "pace"}`}</small>}</span>
+      </motion.div></AnimatePresence></div>
+      <button type="button" className="mwk-card-f mwk-go" onClick={() => go(sel.r, sel.c, card.current)}><span>{tile ? "See the details" : "Ask what it would take"}</span>{GO_ARROW}</button>
+    </article>
+  </>);
 }
 
 // ---- what to pay attention to: desktop's five, each its name, the gap in words, and how far along it is in its status colour (a
@@ -105,6 +129,9 @@ function Attention({ onOpen }) {
     </Sec>);
 }
 
+// a tile's foot in one line, said as the phone's Dashboard says it ("of $1.87M target", not "pace $1.78M of $1.87M"): the % beside
+// it already says how far along it is, and two lines made the row's tiles uneven (Seth, Dec 16: "bugs with line widths")
+const oneLine = (f) => { const m = /^pace (\S+) of (\S+)$/.exec(f || ""); return !m ? f : /^\$/.test(m[2]) ? `of ${m[2]} target` : `target ${m[2]}`; };
 const LANE_ID = /^(\d+)-(\d+)$/;
 export function MHealth({ onMenu, onBack, onAsk, framed }) {
   // a lane's number opened from the address (a desktop window narrowed on it): open it as the page arrives
@@ -114,7 +141,7 @@ export function MHealth({ onMenu, onBack, onAsk, framed }) {
   // the address follows what's open: a lane's number has desktop's own page (#metric-r-c), the rest of the page is #company-health
   useEffect(() => { if (framed) return; const id = det && det.x && det.x.id, want = id && LANE_ID.test(id) ? `#metric-${id}` : "#company-health";
     if (location.hash !== want) try { history.replaceState(history.state, "", want); } catch (e) {} }, [det, framed]);
-  const keys = CH_METRICS.map((m) => pinTile(m.id)).filter(Boolean);
+  const keys = CH_METRICS.map((m) => pinTile(m.id)).filter(Boolean).map((t) => ({ ...t, foot: oneLine(t.foot) }));
   return (
     <div className="mhm mch">
       <div className="mhm-s">

@@ -184,6 +184,8 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
   const grid = ticks.filter((t) => t !== lo), N = cols.length;
   const g = (i) => E(stag(win(p, 0.05, 0.7), i, N, spread));
   const lw = (i) => (cols[i] && cols[i].lab ? String(cols[i].lab).length * 6 : 0), at = now ?? sel ?? N - 1;
+  // a label at either end that would run past the plot sits on that edge instead of centring over its column ("Organic Social" ran off a phone)
+  const labX = (i) => { const h = lw(i) / 2, x = MX(i); return x + h > CW ? [CW, "end"] : x - h < 0 ? [0, "start"] : [x, "middle"]; };
   const fits = (k) => cols.every((_, i) => i + k >= N || ((at - i) % k + k) % k !== 0 || (lw(i) + lw(i + k)) / 2 + 8 <= pitch * k);
   let step = 1; while (step < N && !fits(step)) step++;
   const labOn = (i) => i === hov || (!(hov != null && Math.abs(i - hov) < step) && ((at - i) % step + step) % step === 0);
@@ -206,7 +208,7 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
       {tgt != null && <Target y={Y(tgt)} label={tLabel} p={p} marks={cols.map((c, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(sum(c)), base])} />}
       {/* the labels never touch: where the columns are too close for every one (a phone's width), every other one (or third),
           counted from the week that's now; the column under the finger shows its own and its neighbours step aside */}
-      {cols.map((c, i) => c.lab ? <text key={i} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === now || hov === i ? 600 : 400} fill={i === now || hov === i ? C.navy : C.ink} opacity={labOn(i) ? win(p, 0, 0.3) : 0} style={{ transition: "fill .2s, opacity .2s" }}>{c.lab}</text> : null)}
+      {cols.map((c, i) => c.lab ? <text key={i} x={labX(i)[0]} y={base + 15} textAnchor={labX(i)[1]} fontSize="11" fontWeight={i === now || hov === i ? 600 : 400} fill={i === now || hov === i ? C.navy : C.ink} opacity={labOn(i) ? win(p, 0, 0.3) : 0} style={{ transition: "fill .2s, opacity .2s" }}>{c.lab}</text> : null)}
     </svg>
     <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(sum(cols[hov])) : 0} tip={hov == null ? {} : { ...cols[hov].tip, act: onPick ? (hov === sel ? "Showing below" : sel != null ? "Click to show this one" : "Click for the breakdown") : cols[hov].tip.act }} />
     </div>

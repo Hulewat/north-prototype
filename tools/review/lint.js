@@ -82,6 +82,10 @@ const CHECKS = () => {
   for (const e of [...document.querySelectorAll('body *')].filter(vis)) { const c = getComputedStyle(e); if (c.textOverflow !== 'ellipsis' || e.scrollWidth <= e.clientWidth + 1) continue;
     if (e.closest('.mh-conv, .mch-list, .nmc-conv, .mm-conv, [class*="prev"], .fm-b, .mwk-prev, .mhm-bmeta, .nmc-input, textarea')) continue;
     out.push(`cut off with an ellipsis: ${name(e)}`); }
+  // 14. a chart's key marks a series with a square, a line's and a target's too (Seth, Dec 16: "we use square for the key but this
+  // is lines")
+  { const k = [...document.querySelectorAll('.mo-key i, .nmc-key i')].find((i) => { if (!vis(i)) return false; const r = i.getBoundingClientRect(); return Math.abs(r.width - r.height) > 1.5; });
+    if (k) out.push(`a key marker that isn't a square: ${name(k.parentElement || k)}`); }
   // 13. a chart's labels never touch each other (a phone's width squeezed the weeks together)
   { const seen = (t) => { for (let e = t; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (+c.opacity < 0.05 || +((e.getAttribute && e.getAttribute('opacity')) || 1) < 0.05 || c.visibility === 'hidden') return false; } return true; };
     const ts = [...document.querySelectorAll('svg text')].filter((t) => vis(t) && seen(t) && t.textContent.trim() && !t.closest('.fm-b .rt-fit, .mwk-prev, .mhm-btile'));

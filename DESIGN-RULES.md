@@ -112,6 +112,23 @@ taken apart" shows this page under Foundations.
 - **Menus open from their trigger.** On the phone a menu never opens toward an edge that cuts it off.
 - **Nothing you tap or type is thin.** On the phone every control (tabs, menu rows, links like Cancel and See more, the date menu) and the ask bar (what you type and its placeholder) is at least medium (500). Checked with a script that lists any control under 500.
 - **Phone words.** Say Tap, not Click. Never tell a phone user to press Esc; give a Cancel they can tap.
+- **A page you open breathes (Seth, Dec 16: "everything is so jammed. need space to breathe").** Its name with what it is 8px
+  under, then the number 28px down, the chart 36px down (its switch 24px over it, its key 18px under, its line 20px under that),
+  then the list 48px down. Its Back and tools sit where the page under it keeps the menu, under the status bar (--sat), never
+  higher.
+- **A list's heading is one row:** what it explains on the left, its total on the right, the same type; no line over the first
+  row (the heading leads it). A line that sits alone between a heading and its rows reads as random.
+- **A tile's foot is one line.** Say it as the phone's Dashboard does ("of $1.87M target", "target 96.93%"); the % beside it says
+  how far along. A foot that wraps makes a row of tiles uneven.
+- **A breakdown's list is the phone's row:** what it is, then who has it and where it stands as one small line ("Tess Price ·
+  Held"), its figure at the right. Never desktop's columns squeezed, and no face beside a name.
+- **Every key marker is a square,** a line's and a target's too (lint checks).
+- **No hover, so a picture of many things reads out before it opens.** On the heatmap a tap picks a square (the rest step back,
+  it grows a touch, never a ring) and the card under it says what it is, its number and how far along; a second tap or the
+  card's foot opens it; a finger drawn across reads each square. It starts on the worst miss.
+- **A meeting's record is rows on hairlines, not boxes.** A decision is a sentence with the minute it was made; tapping it opens
+  the transcript at that moment (never a dropdown). A task's box ticks it and its words open its page. Next time's agenda is
+  who brings what, with no numbers; Make the deck is the section's one move, in navy words.
 
 ## Say the verb, North brings the rest (every action, every screen, every conversation)
 - Anything you ask North to do (a meeting, a task, a message, a share, a reminder) fills its own gaps from context: what's on

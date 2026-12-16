@@ -407,6 +407,10 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - A thumbnail of a slide inside a button is left-aligned: the button's centring otherwise rewrites the slide.
 - Focus, active and selected never draw a stroke: put the cursor in every box and pick every row; no edge appears, darkens or
   changes colour (Seth, Dec 16: "this should never ever happen"). `node tools/review/focus.js` checks the fields.
+- On the phone, open every kind of page (a number, a goal, a full chart, a breakdown, a meeting) and ask: does it breathe? Name and
+  what it is together, then a clear step to each part; a list's heading one row with its total at the right; nothing boxed that a
+  row on a hairline would carry (Seth, Dec 16).
+- Can you tell what you're about to open? Where many things are drawn small (a heatmap), a tap reads it out first.
 
 
 ### A routine (Seth, Dec 15)

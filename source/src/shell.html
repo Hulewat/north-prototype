@@ -413,8 +413,9 @@ svg text { font-family: var(--font); }
 .mo-key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .mo-key { flex-wrap: wrap; row-gap: 6px; } /* a key never squeezes its names onto three lines: where they don't fit (a phone), a key takes the next line whole */
 .mo-key i { width: 9px; height: 9px; border-radius: 2px; }
-.mo-key i.ln { width: 14px; height: 1.5px; border-radius: 1px; }
-.mo-key i.dt { width: 14px; height: 0; border-top: 1.5px dotted var(--coral); border-radius: 0; }
+/* every key marker is a square, a line's and a target's too (Seth: "we use square for the key but this is lines") */
+.mo-key i.ln { width: 9px; height: 9px; border-radius: 2px; }
+.mo-key i.dt { width: 9px; height: 9px; border: 0; border-radius: 2px; background: var(--coral); }
 .mo-key i.ch { background: var(--paper); border: 1px dashed var(--alert); }
 .mo-segs { padding: 16px 0 0; display: flex; flex-direction: column; gap: 22px; }
 .mo-seg-t { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--navy); }
@@ -7396,6 +7397,24 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
 .mhd-chart .mo-key { justify-content: flex-start; flex-wrap: wrap; gap: 8px 16px; padding-left: 0; margin-top: 10px; }
 .mhd-lens + .mhd-foot { margin-top: 16px; }
+/* a page you open on the phone breathes (Seth, Dec 16: "everything is so jammed. need space to breathe"): its name and what it is,
+   then the number, the chart with its key and its line, then the list, each a clear step apart (sections 36px, as the page) */
+.mhd-rest > .nmc-full-sub, .mhd-head + .mhd-rest .nmc-full-sub { margin-top: 8px; font-size: 15px; line-height: 22px; }
+.mhd-big { margin-top: 28px; }
+.mhd-art { margin-top: 32px; }
+.mhd-bar { margin-top: 24px; }
+.mhd-lens { margin-top: 36px; }
+.mhd-seg { margin-bottom: 24px; }
+.mhd-chart .mo-key { margin-top: 18px; }
+.mhd-foot, .mhd-lens + .mhd-foot { margin-top: 20px; }
+.mhd-parts { margin-top: 36px; }
+.mhd-list { margin-top: 48px; }
+.mhd-list h5 { margin-bottom: 10px; }
+/* the list's heading is one row: what it explains on the left, its total on the right, the same type (a row's span elsewhere in
+   these tables stacks its lines: not this one) */
+.nmc-tbl h5 .mhd-lh { flex-direction: row; align-items: baseline; justify-content: space-between; gap: 12px; }
+.nmc-tbl h5 .mhd-lh > span { display: block; }
+.mhd-list button:first-of-type { border-top: 0; } /* the heading leads the rows; no line of its own over the first one */
 /* an opened tile (desktop's open): the box is the paper; the tile's own face lets go underneath; the name and number carry */
 .mhd-box { background: var(--paper); }
 .mhd-box > .nmc-full { background: transparent; }
@@ -7413,6 +7432,14 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 /* back and Not now: the same quiet outline on the paper, in the two top corners */
 .ndp-back, .ndp-later { position: absolute; z-index: 3; top: 15px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 20px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line); cursor: pointer; color: var(--navy); }
 .ndp-back { left: 22px; width: 40px; } /* on the menu circle's spot (x22), so Back and the menu are the same place */
+/* a page you went into keeps its Back and its tools where the page under it keeps the menu: below the phone's status bar (the
+   safe area), and in the desktop's phone frame, which has none, as far down as the frame's own top bar (Seth, Dec 16: "the top
+   icons are so high up"; Dec 14: "at 13 they sat too high in the corner"). --sat is the phone's top inset */
+.mx { --sat: env(safe-area-inset-top, 0px); }
+.mx.is-framed { --sat: 13px; }
+.mx .ndp-back, .mx .ndp-later { top: calc(var(--sat) + 10px); } /* the page's top bar is sat + 8 and 44 tall: its 40px circle sits 2px in */
+.mx .nmc-vacts { top: calc(var(--sat) + 14px); }
+.mx .nmc-full-s { padding-top: calc(var(--sat) + 76px); }
 .ndp-later { right: 20px; padding: 0 16px; font: inherit; font-size: 14px; line-height: 20px; font-weight: 500; }
 .ndp-back:active, .ndp-later:active { background: var(--mist); }
 /* the two ways to go: two plain buttons side by side over the chat; the recommended one is the filled one */
@@ -7509,8 +7536,8 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-key-f span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* a team's tile says more under its number (ceiling $5.50M · Under ceiling): when both don't fit, the verdict takes its own line at the
    right rather than either being cut */
-.mtm .mhm-key-f, .mch .mhm-key-f { flex-wrap: wrap; row-gap: 2px; }
-.mtm .mhm-key-f em, .mch .mhm-key-f em { margin-left: auto; }
+.mtm .mhm-key-f { flex-wrap: wrap; row-gap: 2px; }
+.mtm .mhm-key-f em { margin-left: auto; }
 .mhm-key-f em, .mhm-goal-f em { flex: none; font-style: normal; font-weight: 600; color: var(--navy); }
 /* a goal (Figma 178:960) */
 .mhm-goals { display: flex; flex-direction: column; gap: 12px; }
@@ -7717,9 +7744,18 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mch-hm { display: grid; grid-template-columns: max-content repeat(5, minmax(0, 1fr)); gap: 2px; }
 .mch-row { display: contents; }
 .mch-lane { display: flex; align-items: center; height: 40px; margin-right: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 20px; font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.mch-cell { height: 40px; min-width: 0; padding: 0; border: 0; border-radius: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .2s; }
-.mch-cell.is-none { background: transparent; box-shadow: inset 0 0 0 .5px var(--edge); } /* no target: the page shows through, as desktop's and its key */
-.mch-cell:active { filter: brightness(.92); } .mch-lane:active { opacity: .7; }
+.mch-hm { touch-action: pan-y; } /* a finger drawn across reads the squares; up and down still scrolls the page */
+.mch-cell { position: relative; height: 40px; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mch-fill { position: absolute; inset: 0; border-radius: 2px; transition: opacity .25s cubic-bezier(.22,1,.36,1), transform .3s cubic-bezier(.22,1,.36,1); }
+.mch-cell.is-none .mch-fill { box-shadow: inset 0 0 0 .5px var(--edge); } /* no target: the page shows through, as desktop's and its key */
+.mch-hm.is-sel .mch-cell:not(.is-on) .mch-fill { opacity: .42; } /* the one you picked stays in colour, the rest step back (never a ring) */
+.mch-cell.is-on .mch-fill { transform: scale(1.1); }
+.mch-lane:active { opacity: .7; }
+.mch-read { margin-top: 2px; }
+.mch-read-in { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 70px; padding: 12px 16px; box-sizing: border-box; }
+.mch-read-v { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.mch-read-v b { font-size: 20px; line-height: 24px; font-weight: 400; letter-spacing: -.01em; color: var(--navy); }
+.mch-read-v small { font-size: 13px; line-height: 18px; font-weight: 500; }
 /* ---------- North Mobile · Agents (magents.jsx): desktop's strip of teams scrolling under the thumb, the team's own art (desktop's
    Stage) the page's width, then the team and the lead's routines as the phone's rows */
 .mag .agt-strip.mag-strip { display: flex; gap: 12px; margin: 0 -20px; padding: 0 20px 2px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; }
@@ -7900,6 +7936,17 @@ button.mmt-row:active { opacity: .6; }
 .mmt-task-r { min-height: 60px; }
 .mmt-task-t { padding: 18px 0; }
 .mmt-ag > li { min-height: 68px; padding: 14px 16px; }
+.mmt-rows { margin-top: 4px; } /* the meeting's record: the phone's rows on hairlines, edge to edge (mteam's), not boxes */
+.mmt-rows > li { border-radius: 0 !important; background: none !important; padding: 0 !important; }
+.mmt-dec { grid-template-columns: minmax(0, 1fr) auto; min-height: 56px; }
+.mmt-dec .mtm-rt b { font-weight: 400; color: var(--ink); } /* a decision reads as a sentence; the minute it was made at the right */
+.mmt-rows > li.mmt-trow { display: grid !important; grid-template-columns: 20px minmax(0, 1fr); align-items: center; column-gap: 14px; min-height: 60px; padding: 0 20px !important; } /* the box on the page's edge, under the heading */
+.mmt-trow-t { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 12px 0; border: 0; background: none; font: inherit; text-align: left; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mmt-trow-t b { font-size: 15px; line-height: 20px; font-weight: 500; }
+.mmt-trow-t small { font-size: 13px; line-height: 18px; color: var(--mute); }
+.mmt-trow.is-done .mmt-trow-t b { color: var(--grey); text-decoration: line-through; text-decoration-color: rgba(138,138,138,.6); }
+.mmt-deck { margin-top: 6px; }
+p.mmt-by { margin: 14px 0 0; }
 .mmt-mo, .mmt-q { padding: 0; background: none; border-radius: 0; }
 .mmt-mo { gap: 12px; }
 .mmt-x-in { padding: 0 0 18px; }
@@ -8243,7 +8290,8 @@ html.is-mobile .doc-kv tr { padding: 10px 20px !important; }
 /* a phone has no hover: a goal's name isn't underlined like a link to hover */
 .mhm-goal-l { text-decoration: none !important; }
 /* a full view's Back and tools sit on a paper band: what scrolls never shows through under them */
-.nmc-full-top { height: 74px !important; background: linear-gradient(180deg, var(--paper) 62px, rgba(254,251,249,0)) !important; } /* solid to just under Back (it ends at 59), clear of the first line (76) */
+.nmc-full-top { height: 74px !important; background: linear-gradient(180deg, var(--paper) 62px, rgba(254,251,249,0)) !important; }
+.mx .nmc-full-top { height: calc(var(--sat) + 74px) !important; background: linear-gradient(180deg, var(--paper) calc(var(--sat) + 62px), rgba(254,251,249,0)) !important; } /* solid to just under Back (it ends at 59), clear of the first line (76) */
 /* a detail's list says the whole thing: two lines, never cut off */
 .mhd-list button { height: auto !important; min-height: 58px; padding-top: 12px !important; padding-bottom: 12px !important; }
 .mhd-list button b { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden !important; }
@@ -9804,6 +9852,18 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .vp-row.is-open { cursor: pointer; }
 .vp-row::before { content: ""; position: absolute; left: 8px; right: 8px; top: 0; border-top: 0.5px solid var(--line); }
 .vp-t { display: flex; flex-direction: column; } .vp-t b { font-weight: 500; color: var(--navy); } .vp-t span { font-size: 13px; color: var(--slate); }
+/* a breakdown's list on the phone is the phone's row: what it is, then who has it and where it stands as one small line, its figure
+   at the right (desktop's four columns squeezed onto a phone wrapped every name: Seth, Dec 16, "very jammed"). No face beside the
+   name: the name is said once. The hairline runs edge to edge */
+html.is-mobile .vp-row { grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "t t t r" "o m . r"; column-gap: 0; row-gap: 3px; min-height: 64px; padding: 12px 8px; }
+html.is-mobile .vp-row::before { left: -12px; right: -12px; } /* the list sits 8px out (its rows' hover); the line meets both edges */
+html.is-mobile .vp-t { grid-area: t; } html.is-mobile .vp-t b { font-size: 15px; line-height: 20px; }
+html.is-mobile .vp-o { grid-area: o; gap: 0; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--mute); }
+html.is-mobile .vp-o > * { display: none; } /* the face goes; the name (its text) stays */
+html.is-mobile .vp-m { grid-area: m; font-size: 13px; line-height: 18px; font-weight: 400; color: var(--mute); }
+html.is-mobile .vp-o:not(:empty) + .vp-m:not(:empty)::before { content: "·"; margin: 0 6px; }
+html.is-mobile .vp-m.is-hot { color: var(--alert); font-weight: 500; }
+html.is-mobile .vp-r { grid-area: r; align-self: center; padding-left: 16px; font-size: 15px; line-height: 20px; }
 .vp-o { display: flex; align-items: center; gap: 10px; }
 .vp-m.is-hot { color: var(--alert, var(--alert)); }
 .vp-r { text-align: right; color: var(--navy); }
