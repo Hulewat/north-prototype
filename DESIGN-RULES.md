@@ -116,9 +116,15 @@ taken apart" shows this page under Foundations.
   The next group sits clearly further: the list 28px under the key. Never one even step down the page, and never a hole: no
   gap between blocks over 48px (lint checks). Its Back and tools sit where the page under it keeps the menu, under the status
   bar (--sat), never higher.
-- **What a number is goes in the title's tooltip.** The title has a dotted underline; a tap opens North's own description
-  tooltip (.mo-tip: paper, its edge, the tip spring) under it, its point up at the title, over everything under it (lint
-  opens it and checks every point of it is on top). Esc or a tap outside closes it. Never a new tooltip style.
+- **What a number is goes in the title's tooltip.** The title has a dotted underline; a tap (a hover on desktop) opens the
+  chat's tooltip (.tip, DescTip in visuals.jsx: one plain sentence in its 12px type, then Owner as one of its rows) under the title,
+  over everything under it (lint opens it and checks every point of it is on top). Esc or a tap outside closes it.
+- **There is one tooltip: the chat's (.tip).** A chart's, a description's and the Agents scene's alike; no pointer, no other
+  surface (Seth, Dec 16: "these tool tips are different than the chat tooltips why aren't they the same?"). lint flags any
+  role="tooltip" that isn't a .tip.
+- **A description is one plain sentence, under 90 characters:** what the number is. No caveats ("Sample figures"), nothing the
+  title already says (the goal's amount), nothing the chat should say instead (where it lands goes in `about`, for the chat).
+  A team's read is the one thing that matters, under 120 characters (Seth, Dec 16: "too long of description"). lint checks both.
 - **The number sits under the tabs, over the chart it's drawn from.** A goal's number keeps its gap under it ("$1.09M short of
   the $40.03M plan") and no verdict word: "Behind" is what the chart already shows. A metric's month to date is the chart's
   touch, not a line under it.

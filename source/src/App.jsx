@@ -35,7 +35,7 @@ import { ActionsCtx, PinIcon, AskChartIcon, PinButton, AskButton, canon, isStapl
 import { MetricPage } from "./metric.jsx";
 import { Department, FilesPage } from "./dept.jsx";
 import { MeetingsPage, dayAgenda, dayBrief, useSt as useMeetingSt } from "./meetings.jsx";
-import { MotionCtx, TipBody, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
+import { MotionCtx, TipBody, DescTip, BookedTicks, WinRings, LogosArea, DemoRuler, ExpansionLines, TtvLollipop } from "./visuals.jsx";
 
 const REDUCED = prefersReduced();
 
@@ -686,13 +686,13 @@ const METRICS = [
     openFoot: "October to date · $12.99M of the $13.06M target", openPct: "99%", linked: "None yet",
     vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], valFmt: $M2, bridge: BR_FELIX },
   { id: "total", label: "Total ARR", value: "$35.75M", text: C.purpleT, fill: C.purpleT, f: 0.893, mark: 37.31 / 40.03, markTitle: "Pace by now · $37.31M", markSub: "You're $1.56M behind it", foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
-    desc: "The yearly revenue all current customers are paying us right now.", owner: "Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]],
+    desc: "What all current customers pay us a year.", owner: "Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]],
     openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], valFmt: $M2, bridge: BR_TOTAL },
   { id: "nrr", label: "NRR", value: "99.9%", text: C.teal, fill: C.teal, f: 0.999, mark: null, foot: "target 100.0%", pct: "100%", hover: "0.1 pts to target",
-    desc: "Of the revenue we had from existing customers a year ago, how much we have from them now, including growth.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["segment", "By segment"]],
+    desc: "Revenue kept from last year's customers, growth included.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["segment", "By segment"]],
     openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], valFmt: (v) => `${v.toFixed(1)}%`, bridge: BR_NRR },
   { id: "netnew", label: "Net new ARR", value: "$1.60M", text: C.coral, fill: C.coral, f: 1.6 / 1.87, mark: 1.78 / 1.87, markTitle: "Pace by now · $1.78M", markSub: "You're $180K behind it", foot: "pace $1.78M of $1.87M", pct: "86%", hover: "$180K behind pace",
-    desc: "New ARR booked this month minus ARR lost to churn and downgrades, across every business line.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"], ["kind", "By kind"]],
+    desc: "New ARR this month, less churn and downgrades.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"], ["kind", "By kind"]],
     openFoot: "October to date · pace $1.78M of the $1.87M target", openPct: "86%", linked: "None yet", vals: NET_MAYOCT, valFmt: $M2, bridge: BR_NET },
 ];
 // Company Health scoreboard — same open pattern as the home key metrics; closed they show the faint preview chart
@@ -732,20 +732,20 @@ const TEAM_GOAL_TILES = (() => {
     mark: PACE, markFill: C.pace, markTitle: "Pace by today · 30%", markSub: `${Math.round(Math.min(1, f) * 100)}% of the way there`, preview: null, barFill: ST[pct], pctColor: ST[pct], short: label });
   const KM = [["Month end", "sw"], ["Month to date", "mtd"], ["Monthly goal", "dot"]], src = " From the marketing dashboard (Inbound, Medium+ teams).";
   return {
-    "mkq-ds": tg("mkq-ds", "Schedule 446 demos", "Lisa", "151", 151 / 446, "295 to go", "On pace", "Demos scheduled in Q4 against the 446 goal." + src, MK_TILES["mk-ds"].series, KM, "On pace: 151 of 446 by Oct 28, past the 30% the quarter needs by today."),
-    "mkq-dh": tg("mkq-dh", "Hold 267 demos", "Lisa", "97", 97 / 267, "170 to go", "On pace", "Demos held in Q4 against the 267 goal." + src, MK_TILES["mk-dh"].series, KM, "On pace: 97 of 267 held by Oct 28."),
-    "mkq-pipe": tg("mkq-pipe", "Build $8.61M of pipeline", "Lisa", "$2.69M", 2.685287 / 8.61, "$5.92M to go", "On pace", "Pipeline created in Q4 against the $8.61M goal." + src, MK_TILES["mk-pipe"].series, KM, "On pace, just: $2.69M of $8.61M by Oct 28."),
-    "mkq-rev": tg("mkq-rev", "Bring in $2.47M of revenue", "Lisa", "$1.17M", 1.165324 / 2.47, "$1.30M to go", "Ahead", "Marketing-sourced revenue in Q4 against the $2.47M goal." + src, MK_TILES["mk-rev"].series, KM, "Ahead: $1.17M of $2.47M in October alone, most of it from events."),
-    "cvq-grr": tg("cvq-grr", "Keep GRR above 96.9%", "Rick", "97.7%", 1, "0.8 pts above", "Ahead", "Gross revenue retention against the 96.93% floor, from Company Health.",
+    "mkq-ds": tg("mkq-ds", "Schedule 446 demos", "Lisa", "151", 151 / 446, "295 to go", "On pace", "Demos scheduled this quarter." + src, MK_TILES["mk-ds"].series, KM, "On pace: 151 of 446 by Oct 28, past the 30% the quarter needs by today."),
+    "mkq-dh": tg("mkq-dh", "Hold 267 demos", "Lisa", "97", 97 / 267, "170 to go", "On pace", "Demos held this quarter." + src, MK_TILES["mk-dh"].series, KM, "On pace: 97 of 267 held by Oct 28."),
+    "mkq-pipe": tg("mkq-pipe", "Build $8.61M of pipeline", "Lisa", "$2.69M", 2.685287 / 8.61, "$5.92M to go", "On pace", "Pipeline created this quarter." + src, MK_TILES["mk-pipe"].series, KM, "On pace, just: $2.69M of $8.61M by Oct 28."),
+    "mkq-rev": tg("mkq-rev", "Bring in $2.47M of revenue", "Lisa", "$1.17M", 1.165324 / 2.47, "$1.30M to go", "Ahead", "Revenue Marketing sourced this quarter." + src, MK_TILES["mk-rev"].series, KM, "Ahead: $1.17M of $2.47M in October alone, most of it from events."),
+    "cvq-grr": tg("cvq-grr", "Keep GRR above 96.9%", "Rick", "97.7%", 1, "0.8 pts above", "Ahead", "Revenue kept from last year's customers, growth left out.",
       { line: true, vals: [97.2, 97.5, 97.0, 97.4, 98.8, 97.7], lo: 96.3, hi: 99.2, ticks: [96.5, 97, 97.5, 98, 98.5, 99], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 96.93, tLabel: "Floor 96.93%", unit: "pts" }, [["GRR", "line"], ["Floor", "dot"]], "Doing its job: 97.7% against a 96.93% floor. Nothing here needs you."),
-    "cvq-nrr": tg("cvq-nrr", "Hold NRR at 100%", "Rick", "99.9%", 0.999, "0.1 pts under", "On pace", "Net revenue retention against 100%, from Company Health.",
+    "cvq-nrr": tg("cvq-nrr", "Hold NRR at 100%", "Rick", "99.9%", 0.999, "0.1 pts under", "On pace", "Revenue kept from last year's customers, growth included.",
       { line: true, vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.4, hi: 101.4, ticks: [99, 100, 101], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 100, tLabel: "Target 100%", unit: "pts" }, [["NRR", "line"], ["Target", "dot"]], "0.1 points under 100%. Brightline’s Nov 14 renewal is the one that moves it."),
     // RevOps: the data the other teams' numbers depend on. Channel spend and goals are real (empty in the marketing dashboard); the
     // sync's steps and the past-close-date share are sample until HubSpot is connected
-    "roq-spend": tg("roq-spend", "Spend entered for all 10 channels", "RevOps", "0 of 10", 0, "None entered yet", "Behind", "Channels with their spend entered in the marketing dashboard. Without it, cost per demo can’t be worked out. May to September are sample.", { vals: [0, 0, 0, 0, 0, 0], lo: 0, hi: 10, ticks: [0, 5, 10], fmt: (v) => `${v}`, valFmt: (v) => `${v} of 10`, tgt: 10, tLabel: "Goal 10" }, [["Channels with spend", "sw"], ["Goal", "dot"]], "Behind: no channel has spend entered, so Marketing can’t say what any channel costs per demo."),
-    "roq-goals": tg("roq-goals", "A goal on every channel", "RevOps", "0 of 10", 0, "None set yet", "Behind", "Channels with a demo or revenue goal set. November’s $823K revenue goal has no split by channel. May to September are sample.", { vals: [0, 0, 0, 0, 0, 0], lo: 0, hi: 10, ticks: [0, 5, 10], fmt: (v) => `${v}`, valFmt: (v) => `${v} of 10`, tgt: 10, tLabel: "Goal 10" }, [["Channels with a goal", "sw"], ["Goal", "dot"]], "Behind: November’s goal has no channel split, so no channel can be on or off plan."),
-    "roq-sync": tg("roq-sync", "HubSpot sync live", "RevOps", "2 of 4", 0.5, "Waiting on Dustin", "On pace", "The HubSpot sync into North, by step: access, contacts, deals, then new logos. Sample steps.", { vals: [0, 0, 0, 1, 2, 2], lo: 0, hi: 4, ticks: [0, 2, 4], fmt: (v) => `${v}`, valFmt: (v) => `${v} of 4 steps`, tgt: 4, tLabel: "Live: 4 steps" }, [["Steps done", "sw"], ["Live", "dot"]], "On pace: contacts and deals sync. New logos wait on Dustin’s next step."),
-    "roq-close": tg("roq-close", "Under 5% of deals past close date", "RevOps", "8.2%", 5 / 8.2, "3.2 points over", "Over", "Open deals whose close date has passed, as a share of open deals. Sample until HubSpot is connected.", { line: true, vals: [6.1, 6.8, 7.4, 7.9, 8.0, 8.2], lo: 4, hi: 9, ticks: [5, 7, 9], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 5, tLabel: "Ceiling 5%", unit: "pts" }, [["Past close date", "line"], ["Ceiling", "dot"]], "Over: 47 of 573 open deals are past their close date, and they still count in the forecast."),
+    "roq-spend": tg("roq-spend", "Spend entered for all 10 channels", "RevOps", "0 of 10", 0, "None entered yet", "Behind", "Channels with spend entered, so cost per demo can be worked out.", { vals: [0, 0, 0, 0, 0, 0], lo: 0, hi: 10, ticks: [0, 5, 10], fmt: (v) => `${v}`, valFmt: (v) => `${v} of 10`, tgt: 10, tLabel: "Goal 10" }, [["Channels with spend", "sw"], ["Goal", "dot"]], "Behind: no channel has spend entered, so Marketing can’t say what any channel costs per demo."),
+    "roq-goals": tg("roq-goals", "A goal on every channel", "RevOps", "0 of 10", 0, "None set yet", "Behind", "Channels with a demo or revenue goal set.", { vals: [0, 0, 0, 0, 0, 0], lo: 0, hi: 10, ticks: [0, 5, 10], fmt: (v) => `${v}`, valFmt: (v) => `${v} of 10`, tgt: 10, tLabel: "Goal 10" }, [["Channels with a goal", "sw"], ["Goal", "dot"]], "Behind: November’s goal has no channel split, so no channel can be on or off plan."),
+    "roq-sync": tg("roq-sync", "HubSpot sync live", "RevOps", "2 of 4", 0.5, "Waiting on Dustin", "On pace", "The HubSpot sync into North, step by step.", { vals: [0, 0, 0, 1, 2, 2], lo: 0, hi: 4, ticks: [0, 2, 4], fmt: (v) => `${v}`, valFmt: (v) => `${v} of 4 steps`, tgt: 4, tLabel: "Live: 4 steps" }, [["Steps done", "sw"], ["Live", "dot"]], "On pace: contacts and deals sync. New logos wait on Dustin’s next step."),
+    "roq-close": tg("roq-close", "Under 5% of deals past close date", "RevOps", "8.2%", 5 / 8.2, "3.2 points over", "Over", "Open deals past their close date, as a share of all open deals.", { line: true, vals: [6.1, 6.8, 7.4, 7.9, 8.0, 8.2], lo: 4, hi: 9, ticks: [5, 7, 9], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 5, tLabel: "Ceiling 5%", unit: "pts" }, [["Past close date", "line"], ["Ceiling", "dot"]], "Over: 47 of 573 open deals are past their close date, and they still count in the forecast."),
   };
 })();
 // which Q4 goals each team carries
@@ -759,14 +759,14 @@ const ARR_TILES = (() => {
   const base = { text: C.navy, fill: C.navyFill, mark: null, owner: "Rick", linked: "Close $40M ending ARR", keepLinked: true, secondary: "Pin to Dashboard" };
   return {
     "arr-oct": { ...base, id: "arr-oct", act: { l: `Close the last ${mo(OCT_TARGET - A.end[9])} with Orin`, q: `@Orin October is at ${$M(A.end[9])}, ${mo(OCT_TARGET - A.end[9])} short of the ${$M(OCT_TARGET)} target. What closes it by Oct 31?` }, label: "October to date", value: $M(A.end[9]), f: A.end[9] / OCT_TARGET, foot: `of the ${$M(OCT_TARGET)} October target`, pct: `${Math.round((A.end[9] / OCT_TARGET) * 100)}%`, hover: `${mo(OCT_TARGET - A.end[9])} to the October target`,
-      desc: "Ending ARR so far this month, all accounts. September is the latest close; October moves all day until it closes.",
+      desc: "Ending ARR so far this month, all accounts.",
       lenses: [["monthly", "Monthly"], ["kind", "What moved it"], ["segment", "By segment"]], openFoot: `October to date · ${$M(A.end[9])} of the ${$M(OCT_TARGET)} October target`, openPct: `${Math.round((A.end[9] / OCT_TARGET) * 100)}%`,
       bridge: BR_TOTAL,
       series: { vals: ends, lo: 25, hi: 37, ticks: [25, 30, 35], fmt: (v) => `$${v}M`, valFmt: $M, tgt: OCT_TARGET, tLabel: `Target ${$M(OCT_TARGET)}`, start: A.end[8], now: A.end[9], plo: 34, phi: 36.4, pticks: [34, 35, 36], pfmt: $Mf,
         segs: [["Medium+", mid.end[9], pctOf(mid.end[9], A.end[9])], ["Ind & Small", small.end[9], pctOf(small.end[9], A.end[9])]], tot: A.end[9], kind: NET_KIND },
       preview: { kind: "bars", vals: ends, lo: 25, hi: 37, ticks: [30, 35] } },
     "arr-left": { ...base, id: "arr-left", act: { l: `Plan the ${$M(left)} with Orin`, q: `@Orin December’s plan needs ${$M(left)} more over November and December, about ${$M(left / 2)} a month. Only September added that much this year. What gets us there?` }, label: "Left to build", value: $M(left), f: 1, foot: `over Nov and Dec, about ${$M(left / 2)} a month`, pct: "", hover: `Only September has added more than ${$M(left / 2)} this year`,
-      desc: "What December's plan still needs on top of where October is today: the plan's new ARR and expansion for November and December, less what it expects to lose.",
+      desc: "What December's plan still needs beyond today.",
       lenses: [["monthly", "Net new a month"], ["segment", "By segment"]], keyMonthly: [["Net new", "sw"], ["Month to date", "mtd"], ["Needed a month", "dot"]], openFoot: `Net new by month against the ${$M(left / 2)} a month the plan needs`, openPct: "",
       moversTitle: "How the plan builds it", movers: [
         ["New ARR", "Nov + Dec", `+${mo(sum("new"))}`, C.navy, MOVE_C.new], ["Expansion", "Nov + Dec", `+${mo(sum("exp"))}`, C.navy, MOVE_C.exp],
@@ -775,7 +775,7 @@ const ARR_TILES = (() => {
         segs: [["Medium+", mid.end[11] - mid.end[9], pctOf(mid.end[11] - mid.end[9], left)], ["Ind & Small", small.end[11] - small.end[9], pctOf(small.end[11] - small.end[9], left)]], tot: left },
       preview: { kind: "bars", vals: NET_MAYOCT, lo: 0, hi: 2.4, ticks: [1, 2] } },
     "arr-dec": { ...base, id: "arr-dec", act: { l: "Pressure-test the plan with Orin", q: `@Orin December’s plan is ${$M(A.end[11])}. We’re at ${$M(A.end[9])}. Does the plan hold at the rate we’ve been adding?` }, label: "December plan", value: $M(A.end[11]), f: A.end[9] / A.end[11], foot: "from the Target Plan", pct: `${Math.round((A.end[9] / A.end[11]) * 100)}%`, hover: `${mo(left)} left to plan`,
-      desc: "Ending ARR the Target Plan calls for on December 31, all accounts. An edit to the plan is read here straight away.",
+      desc: "Ending ARR the plan calls for on December 31.",
       lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]], openFoot: `${$M(A.end[9])} so far of the ${$M(A.end[11])} December plan`, openPct: `${Math.round((A.end[9] / A.end[11]) * 100)}%`,
       moversTitle: "The plan, month by month", movers: [
         ["October", "target", $M(OCT_TARGET), C.navy, C.navyFill], ["November", "plan", $M(A.end[10]), C.navy, C.navyFill], ["December", "plan", $M(A.end[11]), C.navy, C.navyFill],
@@ -791,22 +791,22 @@ ARR_TILES["arr-move"] = { ...ARR_TILES["arr-dec"], id: "arr-move", label: "ARR m
   hover: ARR_TILES["arr-left"].hover, act: ARR_TILES["arr-left"].act, owner: "Beyonce" };
 const CH_METRICS = [
   { id: "ch-total", label: "Total ARR", value: "$35.75M", text: C.navy, fill: C.navyFill, foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
-    desc: "The yearly revenue all current customers are paying us right now.", owner: "Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]],
+    desc: "What all current customers pay us a year.", owner: "Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]],
     openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", bridge: BR_TOTAL, secondary: "Pin to Dashboard",
     series: { vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [25, 30, 35], fmt: (v) => `$${v}M`, valFmt: $M, tgt: 36, tLabel: "Target $36.00M", start: 34.15, now: 35.75, plo: 34, phi: 36.4, pticks: [34, 35, 36], pfmt: $Mf,
       segs: [["Medium+", 31.1, "87.0%"], ["Ind & Small", 4.65, "13.0%"], ["Unknown team size", 0, "0.0%"]], tot: 35.75 } },
   { id: "ch-net", label: "Net new ARR", value: "$1.60M", text: C.navy, fill: C.navyFill, foot: "pace $1.78M of $1.87M", pct: "86%", hover: "$180K behind pace",
-    desc: "New ARR booked this month minus ARR lost to churn and downgrades, across every business line.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"], ["kind", "By kind"]],
+    desc: "New ARR this month, less churn and downgrades.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"], ["kind", "By kind"]],
     openFoot: "October to date · pace $1.78M of the $1.87M target", openPct: "86%", linked: "None yet", bridge: BR_NET, secondary: "Pin to Dashboard",
     series: { vals: NET_MAYOCT, lo: 0, hi: 2.4, ticks: [0, 1, 2], fmt: (v) => (v === 0 ? "$0" : `$${v}M`), valFmt: $M, tgt: 1.87, tLabel: "Target $1.87M", start: 0, now: 1.6, plo: 0, phi: 2.1, pticks: [0, 1, 2], pfmt: $Mf,
       segs: [["Medium+", 1.39, "86.9%"], ["Ind & Small", 0.21, "13.1%"], ["Unknown team size", 0, "0.0%"]], tot: 1.6,
       kind: NET_KIND } },
   { id: "ch-nrr", label: "NRR", value: "99.9%", text: C.navy, fill: C.navyFill, foot: "target 100.0%", pct: "100%", hover: "0.1 pts to target",
-    desc: "Of the revenue we had from existing customers a year ago, how much we have from them now, including growth.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
+    desc: "Revenue kept from last year's customers, growth included.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", bridge: BR_NRR, secondary: "Pin to Dashboard",
     series: { line: true, vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.5, hi: 101.5, ticks: [99, 100, 101], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 100.0, tLabel: "Target 100.0%" } },
   { id: "ch-grr", label: "GRR", value: "97.7%", text: C.navy, fill: C.navyFill, foot: "pace 97.07% of 96.93%", pct: "101%", hover: "0.77 pts above target",
-    desc: "Of the revenue we had from existing customers a year ago, how much we kept, ignoring growth.", owner: "PD / Rick", lenses: [["monthly", "Monthly"]],
+    desc: "Revenue kept from last year's customers, growth left out.", owner: "PD / Rick", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 96.93%", openPct: "101%", linked: "1 linked", bridge: BR_GRR, secondary: "Pin to Dashboard",
     series: { line: true, vals: [97.2, 97.5, 97.0, 97.4, 98.8, 97.7], lo: 96.5, hi: 99.3, ticks: [97, 98, 99], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 96.93, tLabel: "Target 96.93%" } },
   { id: "ch-felix", label: "Felix ARR", value: "$12.99M", text: C.navy, fill: C.navyFill, foot: "pace $12.99M of $13.06M", pct: "100%", hover: "$70K to the October target",
@@ -824,7 +824,7 @@ const CH_METRICS = [
     bridge: { kind: "change", fmt: (v) => `${Math.round(v)}`, min: 0.5, rows: [["New logos", "new", 65], ["Reactivated", "react", 3], ["Churned", "churn", -49], ["Merged", "merge", -2]] },
     series: { vals: [2610, 2635, 2660, 2680, 2700, 2717], lo: 2500, hi: 2850, ticks: [2500, 2600, 2700, 2800], fmt: NUM, valFmt: NUM, tgt: 2800, tLabel: "Target 2,800" } },
   { id: "ch-gtm", label: "ARR to GTM comp", value: "31.3x", text: C.navy, fill: C.navyFill, foot: "target 26.0x", pct: "120%", hover: "5.3x above target",
-    desc: "ARR booked for every dollar of go-to-market compensation.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
+    desc: "ARR booked for every dollar of go-to-market pay.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 26.0x", openPct: "120%", linked: "None yet", moversTitle: "October: $1.55M ÷ $49.5K = 31.3x", secondary: "Pin to Dashboard",
     movers: [["Booked ARR", "October to date", "$1.55M", C.navy], ["GTM comp", "October", "$49.5K", C.navy]],
     series: { line: true, vals: [27.8, 28.9, 29.6, 30.2, 30.8, 31.3], lo: 24, hi: 33, ticks: [25, 28, 31], fmt: (v) => `${v}x`, valFmt: XX, unit: "x", tgt: 26.0, tLabel: "Target 26.0x" } },
@@ -1081,9 +1081,9 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
       </motion.span>
       <AnimatePresence>
         {tip && (
-          <motion.span className="mo-tip" initial={{ opacity: 0, y: 4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: 4, transition: { duration: 0.12 } }} transition={toMotion(M.tip)}>
-            {m.desc}
-          </motion.span>
+          <motion.div className="tip mo-tip" role="tooltip" initial={{ opacity: 0, y: 4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: 4, transition: { duration: 0.12 } }} transition={toMotion(M.tip)}>
+            <DescTip text={m.desc} owner={m.owner} />
+          </motion.div>
         )}
       </AnimatePresence>
     </motion.div>

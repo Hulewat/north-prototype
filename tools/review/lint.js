@@ -146,6 +146,16 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   // a routine's card never offers Turn off (Seth, Dec 15): that's on Agents, or asked in the chat
   const rt = require('fs').readFileSync(path.resolve(__dirname, '../../source/src/routines.jsx'), 'utf8');
   if (/>\s*Turn off\s*<\/button>/.test(rt)) out.push('Turn off as a button on a routine card (routines.jsx): it lives on Agents and in the chat');
+  // a number's description is one sentence under 90 characters, and a team's read under 120 (Seth, Dec 16: "too long of description")
+  const SRC = (f) => require('fs').readFileSync(path.resolve(__dirname, '../../source/src/' + f), 'utf8');
+  for (const f of ['App.jsx', 'chat.jsx', 'goals.jsx']) { const t = SRC(f);
+    for (const m of t.matchAll(/desc: "([^"]*)"/g)) if (m[1].length > 90 || (m[1].match(/[.!?](\s|$)/g) || []).length > 1) out.push(`a description longer than one short sentence (${f}): "${m[1].slice(0, 50)}…"`);
+    for (const m of t.matchAll(/tg\("[^"]+", "[^"]+", "[^"]*", "[^"]*", [^,]+, "[^"]*", "[^"]*", "([^"]*)"/g)) if (m[1].length > 90 || (m[1].match(/[.!?](\s|$)/g) || []).length > 1) out.push(`a goal's description longer than one short sentence: "${m[1].slice(0, 50)}…"`); }
+  { const t = SRC('teams.jsx'), r = t.slice(t.indexOf('const READ = {'), t.indexOf('};', t.indexOf('const READ = {')));
+    for (const m of r.matchAll(/:\s*["`]([^"`]*)["`]/g)) if (m[1].length > 120) out.push(`a team's read over 120 characters: "${m[1].slice(0, 50)}…"`); }
+  // every tooltip is the chat's (.tip): a role="tooltip" built from anything else is a second tooltip (Seth, Dec 16: "why aren't they the same?")
+  for (const f of require('fs').readdirSync(path.resolve(__dirname, '../../source/src')).filter((x) => x.endsWith('.jsx'))) { const t = SRC(f);
+    for (const m of t.matchAll(/<[^<>]*role="tooltip"[^<>]*>/g)) if (!/className="tip[ "]|className="tip"/.test(m[0])) out.push(`a tooltip that isn't the chat's .tip (${f}): ${m[0].slice(0, 60)}`); }
   return out; })();
 
 (async () => {

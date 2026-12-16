@@ -438,7 +438,7 @@ export function Stage({ team, D, swap }) {
               </motion.div>); })}
         </motion.div></AnimatePresence>}
       <AnimatePresence onExitComplete={() => setPos(null)}>{hov && hov.f.k !== quiet && (
-        <motion.div ref={cardRef} key="card" className="agt-card" role="tooltip"
+        <motion.div ref={cardRef} key="card" className="tip agt-card" role="tooltip" /* the chat's tooltip, as every tooltip (Seth, Dec 16) */
           style={{ visibility: pos ? "visible" : "hidden", transformOrigin: pos ? `${pos.ox}px ${pos.oy}px` : "0 0" }}
           initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: pos ? 1 : 0, scale: pos ? 1 : 0.9, left: pos ? pos.left : 0, top: pos ? pos.top : 0 }}
           exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }}

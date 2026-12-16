@@ -15,7 +15,7 @@ import { NorthLogo } from "./marks.jsx";
 import { METRICS, DOC_BOARD, LensChart, LensKey, moverList, rangesFor } from "./App.jsx";
 import { Pick } from "./mhealth.jsx";
 import { GeoCtx, geo } from "./open-charts.jsx";
-import { MotionCtx } from "./visuals.jsx";
+import { MotionCtx, DescTip } from "./visuals.jsx";
 import { C, bezier } from "./lib.js";
 import { PHOTOS } from "./photos.js";
 
@@ -190,10 +190,8 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
           </motion.div>}
           <motion.div className="mhd-rest" variants={LIST()} initial="hidden" animate="show" exit="gone">
             {!carry && <motion.div className="mhd-t" variants={ITEM} transition={tContentT}><h3>{sub ? <button type="button" className="mhd-tt" aria-expanded={tip} onClick={() => setTip(!tip)}>{title}</button> : title}</h3>
-              {/* desktop's own description tooltip (App.jsx MetricTile .mo-tip: paper, its edge, the tip spring), under the title here
-                  with its point up at it (Seth, Dec 16: "is this our tool tip") */}
-              <AnimatePresence>{tip && <motion.span key="tip" className="mo-tip mhd-tip" role="tooltip" initial={{ opacity: 0, y: -4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }} transition={MCTX.D.tip}>
-                {sub}{x.owner ? ` Owner: ${x.owner}.` : ""}</motion.span>}</AnimatePresence></motion.div>}
+              {/* the chat's tooltip (DescTip in .tip), the one every title's description uses, under the title here (Seth, Dec 16) */}
+              <AnimatePresence>{tip && <motion.div key="tip" className="tip mo-tip mhd-tip" role="tooltip" initial={{ opacity: 0, y: -4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }} transition={MCTX.D.tip}><DescTip text={sub} owner={x.owner} /></motion.div>}</AnimatePresence></motion.div>}
             {x.doc && <motion.div className="mhd-art" variants={ITEM} transition={tContentT}><DocArt id={x.id} live /></motion.div>}
             {!charted && num && <motion.div variants={ITEM} transition={tContentT}>{num}</motion.div>}
             {charted && <motion.div variants={ITEM} transition={tContentT}><Lenses m={x} num={num} onAsk={(o) => { onClose(); onAsk(o); }} /></motion.div>}
