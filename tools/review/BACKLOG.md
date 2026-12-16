@@ -98,7 +98,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 ## Done overnight
 None yet.
 
-- (Dec 16, next item in the day session) Fit every chart's y axis gutter to its labels, as TeamBars now does: LensChart (MonthlyBars,
-  MonthlyLine, PaceLine, ByKind via GeoCtx), the ARR chart (App.jsx gx), Company Health's (health.jsx x0 48). The Dashboard's open
-  tiles and the phone's number pages still inset short labels ("$2M") up to ~14px off the edge. Then a lint check: a chart's
-  widest y label starts within 2px of the text edge above it.
+- (Dec 16, done) Every chart's y axis gutter fits its labels: TeamBars, LensChart's charts (FitAxis in open-charts), the ARR chart,
+  Company Health's, ARR movement's two. Measured at 1024 and 2560 and on the phone: the widest label starts on the text edge.
+- (Dec 16, NEXT) At 1024 the Dashboard's ARR card and the ARR movement page scale a 1079-wide viewBox down to ~620px: axis and
+  month labels come out ~6px, and the Dashboard card has a hole above its plot. Draw them at their real width (as GeoCtx
+  charts do) so type stays 11px at every width. Then a desktop check at 1024: no chart label under 9px, as lint's check 5 does
+  on the phone.

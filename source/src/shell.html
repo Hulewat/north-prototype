@@ -409,7 +409,7 @@ svg text { font-family: var(--font); }
 .mo-chart { position: relative; flex: 1; min-height: 0; margin-top: 6px; }
 .mo-lens { position: absolute; inset: 0; display: flex; flex-direction: column; }
 .mo-svg { display: block; width: 100%; height: auto; overflow: visible; }
-.mo-key { display: flex; justify-content: center; gap: 18px; margin-top: 4px; padding-left: 44px; font-size: 12px; font-weight: 500; color: var(--ink); }
+.mo-key { display: flex; justify-content: center; gap: 18px; margin-top: 4px; padding-left: var(--ax, 44px); font-size: 12px; font-weight: 500; color: var(--ink); }
 .mo-key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .mo-key { flex-wrap: wrap; row-gap: 6px; } /* a key never squeezes its names onto three lines: where they don't fit (a phone), a key takes the next line whole */
 .mo-key i { width: 9px; height: 9px; border-radius: 2px; }
@@ -1100,7 +1100,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .talk-open-in { display: grid; grid-template-columns: minmax(0, 1fr) 340px; border-left: 0.5px solid var(--line); border-right: 0.5px solid var(--line); }
 .talk-chart { position: relative; min-width: 0; padding: 18px 20px 12px 16px; }
 .talk-lens { position: absolute; top: 14px; right: 20px; z-index: 2; }
-.talk-chart .mo-key { padding-left: 44px; }
+.talk-chart .mo-key { padding-left: var(--ax, 44px); }
 .talk-r2 { border-left: 0.5px solid var(--line); padding: 16px 0 16px; }
 .talk-about { margin: 0; padding: 0 16px 0 20px; font-size: 13px; line-height: 19px; color: var(--ink); }
 .talk-r2 .mo-movers { margin-top: 14px; padding-top: 12px; }
@@ -1175,7 +1175,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .dl-title h2 { margin: 0; font-size: 20px; line-height: 26px; font-weight: 600; }
 .dl-title p { margin: 2px 0 0; font-size: 14px; line-height: 18px; color: var(--ink); }
 .dl-plot { position: relative; margin-top: 20px; min-height: 270px; }
-.dl-plot .mo-key { padding-left: 44px; margin-top: 6px; }
+.dl-plot .mo-key { padding-left: var(--ax, 44px); margin-top: 6px; }
 .dl-empty { inset: 0 0 20px; }
 .dl-foot { height: 40px; padding: 0 16px; }
 .dl-foot b { font-weight: 600; }
@@ -7403,7 +7403,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-chart { position: relative; z-index: 2; } /* its tooltip sits over the lens switch, never under it */
 .mhd-chart .tip { z-index: 5; }
 .mhd-chart svg { display: block; width: 100%; height: auto; overflow: visible; }
-.mhd-chart .mo-key { justify-content: center; flex-wrap: wrap; gap: 8px 16px; padding-left: var(--mhd-ax, 44px); margin-top: 10px; } /* centred under the plot, as every chart's key is (Seth, Dec 16) */
+.mhd-chart .mo-key { justify-content: center; flex-wrap: wrap; gap: 8px 16px; padding-left: var(--ax, 44px); margin-top: 10px; } /* centred under the plot, as every chart's key is (Seth, Dec 16) */
 .mhd-lens + .mhd-foot { margin-top: 16px; }
 /* a page you open on the phone groups by closeness, not even steps (Seth, Dec 16: "its so evenly so you can't tell what goes
    with what"): the name (what it is is its tooltip), then the tabs, the number under them right over the chart it's drawn from

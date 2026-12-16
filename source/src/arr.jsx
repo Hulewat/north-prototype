@@ -7,7 +7,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { C, toMotion } from "./lib.js";
 import { TipBody } from "./visuals.jsx";
-import { mix } from "./open-charts.jsx";
+import { mix, labW } from "./open-charts.jsx";
 import { useBandUnder } from "./health.jsx";
 import { Drop, ACCOUNTS, CONTACTS, segOf } from "./drop.jsx";
 import { arrData, SEGS, YEARS, MONTHS, MONTHS_L, OCT_TARGET, MOVE_C } from "./arr-data.js";
@@ -123,16 +123,17 @@ function Table({ d, M, n0 }) {
 // outlines; hover a measured month and its bar turns into what built it, as on Home
 function YearChart({ d, M }) {
   const [hi, setHi] = useState(null);
-  const Wv = 1079, Hv = 270, base = 251.7, gx = 52, top = 27.4; // the plan label is the plot's top line, right under the title
+  const Wv = 1079, Hv = 270, base = 251.7, top = 27.4; // the plan label is the plot's top line, right under the title
   const plan = d.year === "2025" ? null : d.end[11];
   const vals = [...d.end, d.start], mn = Math.min(...vals), mx = Math.max(...vals), span = mx - mn;
   const step = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10].find((s) => span / s <= 5) || 10;
   const lo = Math.max(0, Math.floor((mn - span * 0.2) / step) * step), hiV = mx + step * 0.2, k = (base - top) / (hiV - lo), Y = (v) => base - (v - lo) * k;
   const ticks = []; for (let v = lo; v <= mx + 1e-9; v += step) ticks.push(+v.toFixed(2));
+  const fmtAx = (v) => (v === 0 ? "$0" : step < 1 ? `$${v.toFixed(step < 0.25 ? 1 : 2)}M` : `$${v}M`);
+  const gx = Math.ceil(Math.max(...ticks.map((t) => labW(fmtAx(t), 11.7)))) + 12; // the gutter fits its widest label: the chart stands on the page's edge (Seth, Dec 16)
   const bw = 39.8, pitch = (Wv - gx - 20) / 12, cx = (i) => gx + 20 + pitch * (i + 0.5) - 10;
   const kindOf = (i) => d.cols[i].g; // act | live | plan
   const barPath = (x, y, w, h, r) => { r = Math.min(r, w / 2, h); return `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`; };
-  const fmtAx = (v) => (v === 0 ? "$0" : step < 1 ? `$${v.toFixed(step < 0.25 ? 1 : 2)}M` : `$${v}M`);
   const dim = (i) => (hi != null && hi !== i ? 0.45 : 1);
   const rise = (i) => ({ initial: { scaleY: 0 }, style: { transformBox: "fill-box", transformOrigin: "50% 100%" }, transition: { scaleY: { duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.08 + i * 0.03 }, opacity: { duration: 0.2 } } });
   const tip = hi;
@@ -144,7 +145,7 @@ function YearChart({ d, M }) {
           <svg viewBox={`0 0 ${Wv} ${Hv}`} role="img" aria-label={`Ending ARR by month, ${d.year}, ${segName(d.seg)}`}>
             {ticks.map((v) => <g key={v}>
               <line x1={gx} x2={Wv} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === lo ? C.edge : C.line} strokeWidth="0.5" />
-              <text x={40} y={Y(v) + 4} textAnchor="end" fontSize="11.7" fontWeight="500" fill={C.mute}>{fmtAx(v)}</text></g>)}
+              <text x={gx - 12} y={Y(v) + 4} textAnchor="end" fontSize="11.7" fontWeight="500" fill={C.mute}>{fmtAx(v)}</text></g>)}
             {plan != null && <>
               <line x1={gx} x2={Wv} y1={Y(plan)} y2={Y(plan)} stroke={C.coral} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
               <text x={57.4} y={Y(plan) - 7.5} fontSize="11.7" fontWeight="600" fill={C.coral}>{`Plan ${fM(plan)}`}</text></>}
@@ -202,11 +203,12 @@ function YearChart({ d, M }) {
 const FELIX = C.purple;
 function TotalFelix({ d, M }) {
   const [hi, setHi] = useState(null);
-  const Wv = 1079, Hv = 290, x0 = 52, x1 = Wv - 96, top = 14, base = Hv - 34;
+  const Wv = 1079, Hv = 290, x1 = Wv - 96, top = 14, base = Hv - 34;
   const hasF = d.felix.some((v) => v != null);
   const mx = Math.max(...d.end, ...(hasF ? d.felix.filter((v) => v != null) : [])), step = [0.5, 1, 2, 5, 10].find((s) => mx / s <= 5) || 10, hiV = Math.ceil((mx * 1.04) / step) * step;
   const X = (i) => x0 + (i / 11) * (x1 - x0), Y = (v) => base - (v / hiV) * (base - top);
   const ticks = []; for (let v = 0; v <= hiV + 1e-9; v += step) ticks.push(+v.toFixed(2));
+  const x0 = Math.ceil(Math.max(...ticks.map((t) => labW(t === 0 ? "$0" : step < 1 ? `$${t.toFixed(1)}M` : `$${t}M`, 11.7)))) + 10; // fits its widest label (Seth, Dec 16)
   const lastAct = d.cols.reduce((a, c, i) => (c.g !== "plan" ? i : a), -1), liveI = d.cols.findIndex((c) => c.g === "live");
   const ptsOf = (arr) => arr.map((v, i) => (v == null ? null : [i, v])).filter(Boolean);
   const P = (pts) => pts.map(([i, v], k) => `${k ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("");

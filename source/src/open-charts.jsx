@@ -1,7 +1,7 @@
 // Charts for an opened key metric. One grammar for every lens (from the Figma lens grid, 650:1350):
 // 641-wide plot, $ axis at x 44, baseline at 168, metric colour carried from its card,
 // target = dotted salmon line ending in a small salmon dot, October = lighter (month to date).
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useState, useMemo, useRef, useLayoutEffect } from "react";
 import { MotionCtx, TipBody } from "./visuals.jsx";
 import { motion, AnimatePresence } from "motion/react";
 import { toMotion } from "./lib.js";
@@ -11,6 +11,17 @@ export const CW = 641, CH = 190;
 // geometry travels by context so the same charts can draw at another size (e.g. inside an opened heatmap square)
 export const geo = (cw = 641, ch = 190, n = 6, x0 = 44) => { const pitch = (cw - x0) / n; return { n, CW: cw, CH: ch, x0, top: 20, base: ch - 22, pitch, MX: (i) => x0 + pitch * i + pitch / 2, bw: Math.min(44, pitch * 0.62) }; };
 export const GeoCtx = createContext(geo());
+// a y-axis label's width in the charts' own type (11px, 500), in the page's font
+export const labW = (t, px = 11) => { const c = (labW.c ||= document.createElement("canvas").getContext("2d")); c.font = `500 ${px}px ${getComputedStyle(document.body).fontFamily}`; return c.measureText(t).width; };
+// a chart's y-axis gutter fits its widest label and the 8px Axis keeps to the plot, so that label stands on the same left edge as
+// the words above and below the chart (Seth, Dec 16: "this isnt even aligned the graph to everything else"). Its key, beside it in
+// the same box, is centred past the gutter (--ax)
+function FitAxis({ labels, children }) {
+  const G0 = useContext(GeoCtx), ref = useRef(null), ax = Math.ceil(Math.max(...labels.map((l) => labW(l)))) + 8;
+  const G = useMemo(() => geo(G0.CW, G0.CH, G0.n, ax), [G0.CW, G0.CH, G0.n, ax]);
+  useLayoutEffect(() => { const box = ref.current && ref.current.parentElement; if (box) box.style.setProperty("--ax", `${ax}px`); }, [ax]);
+  return <GeoCtx.Provider value={G}><span ref={ref} style={{ display: "contents" }} aria-hidden="true" />{children}</GeoCtx.Provider>;
+}
 const x0 = 44, top = 20, base = 168;
 const SWEEP = bezier([0.5, 0, 0.2, 1]);
 const MONTHS = ["May", "Jun", "Jul", "Aug", "Sep", "Oct"];
@@ -126,7 +137,8 @@ function ColumnTip({ i, y, tip, hold }) {
 // ---------- Monthly · bars (Total ARR, Felix ARR, Net new ARR)
 // ghost: a mover row hovered beside the chart: { v: October without it, col, label }. October's bar shows the row's share
 // (a gain or a part is the tinted top of the bar; a loss is the dashed box it took away) and a rule where October would be
-export function MonthlyBars({ p, vals, lo, hi, ticks, fmt = (v) => String(v), tgt, tLabel, color, valFmt = fmt, better, ghost }) {
+export const MonthlyBars = (pr) => <FitAxis labels={pr.ticks.map(pr.fmt || String)}><MonthlyBarsIn {...pr} /></FitAxis>;
+function MonthlyBarsIn({ p, vals, lo, hi, ticks, fmt = (v) => String(v), tgt, tLabel, color, valFmt = fmt, better, ghost }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const { E, spread } = useContext(MotionCtx);
   const [hov, onMove, onLeave, holdHov] = useColumnHover((i) => Y(vals[i]));
@@ -217,7 +229,8 @@ export function Bars({ p, cols, lo = 0, hi, ticks, fmt = (v) => String(v), tgt, 
 
 // ---------- Monthly · line on a zoomed axis (NRR) — Seth's striped line
 // ghost (see MonthlyBars): the September → October step drawn again, dashed, to where October would be without the row
-export function MonthlyLine({ p, vals, lo, hi, ticks, tgt, tLabel, color, fmt = (v) => `${v}%`, valFmt = (v) => `${v.toFixed(1)}%`, unit = "pts", better, ghost }) {
+export const MonthlyLine = (pr) => <FitAxis labels={pr.ticks.map(pr.fmt || ((v) => `${v}%`))}><MonthlyLineIn {...pr} /></FitAxis>;
+function MonthlyLineIn({ p, vals, lo, hi, ticks, tgt, tLabel, color, fmt = (v) => `${v}%`, valFmt = (v) => `${v.toFixed(1)}%`, unit = "pts", better, ghost }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
   const pts = vals.map((v, i) => [MX(i), Y(v)]);
@@ -256,7 +269,8 @@ export function MonthlyLine({ p, vals, lo, hi, ticks, tgt, tLabel, color, fmt = 
 }
 
 // ---------- Pace this month — actual (metric colour, stripes) vs the straight pace line to the month's target
-export function PaceLine({ p, start, tgt, now, lo, hi, ticks, fmt = (v) => String(v), color, wob = 0.03 }) {
+export const PaceLine = (pr) => <FitAxis labels={pr.ticks.map(pr.fmt || String)}><PaceLineIn {...pr} /></FitAxis>;
+function PaceLineIn({ p, start, tgt, now, lo, hi, ticks, fmt = (v) => String(v), color, wob = 0.03 }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const [hv, setHv] = useState(null);
   const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
@@ -322,7 +336,8 @@ export function Segments({ p, rows, scale, fmt, tick, tickLabel, note, color }) 
 }
 
 // ---------- By kind — new business + expansion stack up from $0, the solid part ends at net, churn is the dashed slice above
-export function ByKind({ p, data }) {
+export const ByKind = (pr) => <FitAxis labels={["$0", "$1M", "$2M"]}><ByKindIn {...pr} /></FitAxis>;
+function ByKindIn({ p, data }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const { E, spread } = useContext(MotionCtx);
   const [hov, onMove, onLeave, holdHov] = useColumnHover((i) => Y(data[i][0] + data[i][1]));

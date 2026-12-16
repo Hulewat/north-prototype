@@ -6,7 +6,7 @@ import { motion, AnimatePresence, useIsPresent } from "motion/react";
 import { C, bezier, clamp, stag, win, toMotion, useReplay, prefersReduced, useGraceHover, setBand } from "./lib.js";
 import { Drop, TEAM_SIZES, FELIX } from "./drop.jsx";
 import { DateRange, drPreset } from "./daterange.jsx";
-import { MonthlyBars, MonthlyLine, PaceLine, GeoCtx, geo, mix } from "./open-charts.jsx";
+import { MonthlyBars, MonthlyLine, PaceLine, GeoCtx, geo, mix, labW } from "./open-charts.jsx";
 import { TipBody } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { PinIcon, AskChartIcon, PinButton, AskButton, SyncAllButton, SyncButton, useActions } from "./actions.jsx";
@@ -257,7 +257,7 @@ const ARRC = C.navyFill;
 export function ArrChart({ M, p, Wv = 800, Hv = 320, foot = 20 }) {
   const { E } = M.ctx;
   const [hov, setHov] = useGraceHover(M.hover ? M.hover.grace * 1000 : 180);
-  const x0 = 48, top = 26, base = Hv - foot, lo = 25, hi = 42, n = YE.vals.length;
+  const x0 = Math.ceil(labW("$40M", 11.5)) + 8, top = 26, base = Hv - foot, lo = 25, hi = 42, n = YE.vals.length; // the gutter fits "$40M": the chart stands on the page's edge (Seth, Dec 16)
   const pitch = (Wv - x0) / n, bw = Math.min(40, pitch * 0.56);
   const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
   const cx = (i) => x0 + pitch * (i + 0.5);
