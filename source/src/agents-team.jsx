@@ -28,8 +28,10 @@ function RoutineCard({ r, st, onOpen }) {
 }
 // a lead's routines, as tiles: what each does, when, and where it stands. One about something opens its sheet over the page; one
 // North offered in a chat opens that chat (the design system draws this too)
+// a lead's routines, the ones this page shows (the phone's Agents shows the same: magents.jsx)
+export const leadRoutines = (all, k) => all.filter((r) => r.stage !== "no" && (r.lead || r.agent) === k);
 export function RoutineTiles({ k, name }) {
-  const all = useRoutines(), rts = all.filter((r) => r.stage !== "no" && (r.lead || r.agent) === k);
+  const all = useRoutines(), rts = leadRoutines(all, k);
   const [open, setOpen] = useState(null);
   const openRt = (e, r) => { const b = e.currentTarget.getBoundingClientRect();
     if (r.about) { setOpen({ id: r.id, from: { left: b.left, top: b.top, width: b.width, height: b.height }, host: e.currentTarget.closest(".main") }); return; } /* it opens over the page its tile is on */
@@ -99,7 +101,7 @@ function AllWork({ jobs, NA, lead, jobOpen, setJobOpen }) {
 }
 
 // what each team is for, in a line (placeholder, like the roles, until Seth writes them)
-const ABOUT = {
+export const ABOUT = {
   riley: "Finds, works and closes new revenue: prospecting, inbound, deal support and expansion.",
   calvin: "Gets customers live and keeps them: onboarding, value, support and renewals.",
   marco: "Fills the top of the funnel: paid, email, the website, social and events.",
@@ -363,7 +365,7 @@ const life = (i, behind) => ({ "--bd": `${3.2 + ((i * 0.37) % 1.4)}s`, "--sd": `
 // the team, standing on the page (their backdrop taken out, their shadows kept). Everyone is alive: breathing, shifting their
 // weight. The one under the pointer is the one in colour (the rest wash back), and a glass card grows out of the cursor with
 // who they are and what they do. K or a click: K's bubble, addressed to them, and a hop
-function Stage({ team, D, swap }) {
+export function Stage({ team, D, swap }) {
   const ref = useRef(null), cardRef = useRef(null), cut = TEAM_CUT[team.k];
   const [box, setBox] = useState(null);
   useLayoutEffect(() => { const el = ref.current; if (!el) return; const set = () => setBox({ w: el.clientWidth, h: el.clientHeight }); const ro = new ResizeObserver(set); ro.observe(el); set(); return () => ro.disconnect(); }, []);

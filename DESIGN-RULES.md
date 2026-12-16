@@ -246,6 +246,13 @@ eight), and what to pay attention to as one card whose foot band is its move (Ad
 - **The address follows what's open:** #company-health, and #metric-r-c while a lane's number is open, so a window narrowed or
   widened lands on the same thing (desktop's own addresses).
 
+## Agents on the phone (magents.jsx, Dec 16)
+Desktop's teams view from the phone's parts: the strip of teams scrolling under the thumb (the others step back), the team in
+its own art (desktop's Stage, the page's width; a tap on someone starts a message to them), then "Sales: Riley Lead" and who's on
+the team as rows (a row starts the message, "@Riley Outbound sales agent, "), then the lead's routines as rows with Add a routine.
+A routine opens as its own page (desktop's routine page, its columns stacked). The org chart is desktop's other view of everyone;
+on the phone the strip and the rows are that. Address: #agents.
+
 ## The system page shows the real thing (Seth, Dec 14)
 "rest state is top left and the title next to it … the components should be interactive. its for when there is more than one
 type of component on the page like lists." And on the moves: "why are these lines so dark … this is cut off … weird strokes".
