@@ -9743,6 +9743,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .tf-dd .mg-dd-s > button > .dh-ph, .tf-dd .mg-dd-s > button > .tf-av { flex: none; display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; background: var(--tray); font-weight: 600; color: var(--navy); line-height: 1; }
 .tf-av > * { flex: none; }
 .tf-faces > span + span { margin-left: -6px; }
+.tf-faces > span:has(.tf-av.is-ini) + span { margin-left: -3px; } /* initials (11px) need the room: the face over them sits back, as on the phone */
 .tf-faces > span { box-shadow: 0 0 0 1.5px var(--mist); }
 .tf-av { flex: none; display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; background: var(--tray); font-weight: 600; letter-spacing: .02em; color: var(--navy); line-height: 1; }
 /* a breakdown page (a row opened from a team page): read, numbers, the split, every line */

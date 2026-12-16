@@ -25,6 +25,25 @@ for L in layers:
             cur[hole] = prev[hole]; Image.fromarray(cur).save(png(L, i)); print(f"film-pack: {L} frame {i}: filled a {int(hole.sum())}px hole", file=sys.stderr)
         prev, cur = cur, nxt.copy()
 
+# a film whose frames came out the same as last time keeps the files it has: re-encoding makes every file byte-different even
+# when nothing in it changed, and each publish then re-sent ~70MB (Seth, Dec 15: a publish took 5 hours). The fingerprint is every
+# frame's pixels (after the holes are filled) and the settings, kept in tools/ds/films.sha.json, never published
+import hashlib
+SHA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "films.sha.json")
+fid = os.path.basename(os.path.normpath(d))
+hs = hashlib.sha256(json.dumps([n, fps, layers]).encode())
+for L in layers:
+    for i in range(n):
+        hs.update(np.asarray(Image.open(png(L, i)).convert("RGBA")).tobytes())
+fp = hs.hexdigest(); known = json.load(open(SHA)) if os.path.exists(SHA) else {}
+w0, h0 = Image.open(png(layers[0], 0)).size
+outs = [f"{L}.webm" for L in layers + ["all"]] + [f"{L}-p.webp" for L in layers + ["all"]]
+if known.get(fid) == fp and all(os.path.exists(os.path.join(d, f)) for f in outs):
+    for f in os.listdir(d):
+        if f.endswith(".png"): os.remove(os.path.join(d, f))
+    print(f"film-pack: {fid} unchanged, kept", file=sys.stderr)
+    print(json.dumps({"per": max(1, 16000 // h0), "frames": len(range(0, n, 2))})); sys.exit(0)
+
 # flattened: each layer over the one below it, as the page stacks them
 for i in range(n):
     out = None
@@ -63,4 +82,5 @@ for L in layers:
 for f in os.listdir(d):
     if f.endswith(".png"):
         os.remove(os.path.join(d, f))
+known[fid] = fp; json.dump(known, open(SHA, "w"), indent=1, sort_keys=True)
 print(json.dumps({"per": per, "frames": len(keep)}))
