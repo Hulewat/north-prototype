@@ -715,6 +715,7 @@ export function ViewPage({ v: v0 }) {
   return (
     <div className="vp">
       {v.room && ROOMS[v.room] && <DealPage room={ROOMS[v.room]} />}
+      {v.body && <motion.div key={`b-${v.id}`} className="vp-body" {...IN2(1)}>{v.body}</motion.div>/* a page of its own, made elsewhere (a routine on the phone) */}
       {v.read && <motion.p key={`r-${v.id}`} className="tm-read vp-read" {...IN2(0)}><NorthLogo size={16} /><span>{v.read}</span></motion.p>}
       {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(1)}><h2 className="dh-sec">{v.ctx.title}</h2>
         <TeamBars ask={v.ctx.ask || v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}

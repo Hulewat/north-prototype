@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // lint.js: North's taste checks, read straight from the page (no screenshots, no model). About 30 seconds an area.
-// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work, team, health; omit for all)
+// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work, team, health, agents; omit for all)
 // Each check is one of Seth's corrections turned into a rule a script can test. A finding prints the screen, the element and
 // what's wrong. Exit 1 when anything is found. Add a check here whenever Seth corrects something a script could catch.
 const path = require('path');
 const { chromium, devices } = require('playwright');
 const URL = 'file://' + path.resolve(__dirname, '../../index.html');
-const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health'];
+const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health', 'agents'];
 
 // the checks, run inside the page on whatever is on screen
 const CHECKS = () => {
@@ -56,7 +56,7 @@ const CHECKS = () => {
     const big = row.querySelector('b, h4, strong'), smalls = [...row.querySelectorAll('small, .mwk-m span')].filter(vis); if (!big) continue;
     const head = (row.innerText || '').split('\n').slice(0, 2).join(' ');
     for (const s of smalls) { const names = (s.innerText.match(/\b[A-Z][a-z]{2,}\b/g) || []).filter((w) => !/^(Today|Yesterday|Now|Done|Due|Draft|Report|Deck|Doc|Video|Step|Snoozed|Back)$/.test(w));
-      const rest = head.replace(s.innerText, ''); for (const n of names) if (rest.includes(n)) { out.push(`said twice ("${n}"): ${name(s)}`); break; } } }
+      const rest = head.replace(s.innerText, ''); for (const n of names) if (new RegExp(`\\b${n}\\b`).test(rest)) { /* a whole word: "Sep 8" under "September nurture" says nothing twice */ out.push(`said twice ("${n}"): ${name(s)}`); break; } } }
   // 8. dividers run full width: a hairline under a list row that stops short of the screen's edges
   for (const e of [...document.querySelectorAll('.mwk-r, .mwk-list > *, .mhd-list button, .nmc-tbl button, .pk-s')].filter(vis)) {
     const c = getComputedStyle(e), r = e.getBoundingClientRect(), b = getComputedStyle(e, '::before');
@@ -132,6 +132,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['health tile', async () => { await team('', '#company-health'); await tap('.mch .mhm-key'); await W(1300); }],
       ['health row', async () => { await team('', '#company-health'); await tap('.mch .mtm-r', 3); await W(1300); }],
       ['health filters', async () => { await team('', '#company-health'); await tap('.mch-pick .mmt-dm-b', 1); await W(700); }]],
+    // Agents: the page, another team, a routine opened as its page
+    agents: [['agents', () => team('', '#agents')], ['agents team', async () => { await tap('.mag .agt-team', 2); await W(1200); }],
+      ['agents routine', async () => { await team('', '#agents'); await tap('.mag .agt-team', 0); await W(900); await tap('.mag .mtm-r:has(.rt-mk)'); await W(1500); }]], // Riley's: the one a seat or leadership always has
   };
   const team = async (t, h) => { await p.goto('about:blank'); await p.goto(URL + (h || '#dept-' + t)); await W(2600); };
   let n = 0; const t0 = Date.now();

@@ -7720,6 +7720,37 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mch-cell { height: 40px; min-width: 0; padding: 0; border: 0; border-radius: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .2s; }
 .mch-cell.is-none { background: transparent; box-shadow: inset 0 0 0 .5px var(--edge); } /* no target: the page shows through, as desktop's and its key */
 .mch-cell:active { filter: brightness(.92); } .mch-lane:active { opacity: .7; }
+/* ---------- North Mobile · Agents (magents.jsx): desktop's strip of teams scrolling under the thumb, the team's own art (desktop's
+   Stage) the page's width, then the team and the lead's routines as the phone's rows */
+.mag .agt-strip.mag-strip { display: flex; gap: 12px; margin: 0 -20px; padding: 0 20px 2px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; }
+.mag .agt-strip.mag-strip::-webkit-scrollbar { display: none; }
+.mag .agt-team { flex: none; width: 96px; scroll-snap-align: start; opacity: .55; }
+.mag .agt-team.is-on { opacity: 1; }
+.mag .agt-tt b { font-size: 14px; line-height: 19px; }
+.mag .agt-tt span { font-size: 12px; line-height: 16px; }
+.mag-stage { margin: -6px -20px 0; }
+.mag .agt-stage { min-height: 0; max-height: none; aspect-ratio: 1400 / 790; }
+.mag-team { display: flex; flex-direction: column; gap: 40px; }
+.mag .mtm-r > .agt-face { width: 32px; height: 32px; }
+.mag .mtm-r > .rt-mk { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--well); }
+.mag-add { margin-top: -6px; }
+/* a routine opened on the phone: desktop's routine page (routines.jsx RoutineSet) with its two columns stacked, the runs under what
+   it does, at the phone's sizes (16 to read, controls medium) */
+.vp-body .rx-set.is-full { display: flex; flex-direction: column; align-items: stretch; gap: 36px; padding: 0; box-shadow: none; }
+.vp-body .rx-saved:empty { display: none; } /* "Saved" only once it's saved: never an empty gap before On | Off */
+.vp-body .rx-set.is-full .rx-set-a { max-width: none; gap: 24px; }
+.vp-body .rx-set.is-full .rx-runs { padding-left: 0; box-shadow: none; }
+.vp-body .rx-set.is-full .rx-set-h { flex-direction: row; justify-content: flex-start; }
+.vp-body .rx-set.is-full .rx-about { font-size: 16px; line-height: 24px; }
+.vp-body .rx-dl { gap: 18px; }
+.vp-body .rx-dl dt, .vp-body .rx-l { font-size: 13px; line-height: 18px; }
+.vp-body .rx-dl dd, .vp-body .rx-crew li { font-size: 15px; line-height: 22px; }
+.vp-body .rt-seg button { height: 36px; padding: 0 18px; font-size: 15px; font-weight: 500; }
+.vp-body .rx-runs ul { margin: 0 -20px; } /* the hairline between runs runs edge to edge */
+.vp-body .rx-run-b { padding: 12px 20px; margin: 0; font-size: 13px; line-height: 18px; }
+.vp-body .rx-run-b b { font-size: 15px; line-height: 20px; }
+.vp-body .rx-run-b small, .vp-body .rx-run-b em { font-size: 13px; }
+.vp-body .fd-act { height: 44px; font-size: 15px; }
 .mwk::after { content: ""; position: absolute; z-index: 28; left: 0; right: 0; bottom: 0; height: calc(env(safe-area-inset-bottom, 0px) + 96px); pointer-events: none;
   background: linear-gradient(180deg, rgba(254,251,249,0) 0, rgba(254,251,249,.86) 44%, var(--paper) 70%); }
 .mwk .mwk-toast { position: absolute; z-index: 32; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 90px); translate: -50% 0; }

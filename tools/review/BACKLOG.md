@@ -9,8 +9,10 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 - The narrow desktop (561–960 wide) is now what anyone shrinking a window sees (Dec 16), but nothing checks it: turn() steps
   aside below 960, and north-turns, lint and case-align never open it. Seen at 960/800/600: the foot bar's fade sits over the
   last card. Add 800 to the day checks and every width down to 561 to `--all`.
-- Agents and Settings have no phone form yet, so at 560 and under they show the phone's chat (the address is kept, so widening
-  returns to the page). Company Health has its own since Dec 16.
+- The narrow desktop (561–960) still carries the old phone-width rules: Company Health hides its heatmap and scoreboard below
+  960 (shell.html `.ch-co .ch-hm, .ch-co .ch-sb { display: none }`), from when the phone app took over there. Show them.
+- Settings has no page on desktop either (its sidebar row does nothing), so the phone has none. Agents and Company Health have
+  their phone forms since Dec 16.
 - Now and then a page error, "Failed to execute 'removeChild' on 'Node'", during case-turns (seen at 1440 and 2560, Dec 15;
   it was there before the one transition too). It comes from React inside a part's own page (bundle.js MD < vd < MD, React's
   commit removing a node): something outside React moves or removes a node React still owns in that part's frame (the system
