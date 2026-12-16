@@ -10112,5 +10112,46 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .mst-r .mch-pick .mmt-dm-b { height: 36px; } /* a row with a menu is a one-line row, 52 tall */
 .mst-qd .mmt-dm-b { height: 32px; font-size: 14px; }
 .tg.is-big::after { content: ""; position: absolute; inset: -9px -7px; } /* a thumb's room around a toggle */
+/* ---- the hierarchy layer, on trial (html.hz; main.jsx ?h=1; Seth, Dec 16). Four rules, tried on Settings first:
+   1. Space by structure: inside a row 4, row to row its own padding, group to group 32, section to section 80 (desktop) / 64 (phone).
+   2. Words by role: content in graphite, detail in slate, labels in mute; navy only for what you can act on, and what's on.
+   3. One real step between a section and its rows: the section title 18/600 (phone 21/600) over 14/500 (phone 16/500) rows.
+   4. Space instead of lines: a section's title sits in its own column on a wide page (Stripe, Linear, Ramp), hairlines only
+      between the rows of one list. Today (no .hz) every head and body is display: contents, so nothing moves. */
+.st-sh, .st-sb { display: contents; }
+.st-lead2 { display: none; }
+.hz .st { --hz-text: var(--graphite); --hz-detail: var(--slate); }
+.hz .st .dhp-head h1 { color: var(--hz-text); }
+.hz .st .dh { max-width: 1000px; gap: 80px; }
+.hz .st-s { display: grid; grid-template-columns: 248px minmax(0, 1fr); column-gap: 56px; align-items: start; }
+.hz .st-sh { display: block; }
+.hz .st-sb { display: block; min-width: 0; }
+.hz .st .dh-sec { display: block; margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; color: var(--hz-text); }
+.hz .st .st-lead, .hz .st-lead2 { display: block; margin: 6px 0 0; font-size: 14px; line-height: 21px; color: var(--hz-detail); }
+.hz .st-sec-r > span { display: block; margin-top: 6px; font-size: 14px; line-height: 21px; color: var(--hz-detail); }
+.hz .st-gh { margin: 0 0 4px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); }
+.hz .st-g + .st-g { margin-top: 32px; }
+.hz .st-sb > .st-g:first-child .st-gh, .hz .st-sb > .st-rows:first-child { margin-top: -2px; }
+.hz .st-rows > li { min-height: 56px; padding: 14px 0; }
+.hz .st-l b { color: var(--hz-text); }
+.hz .st-l small { color: var(--hz-detail); }
+.hz .st-me { gap: 24px; padding-bottom: 8px; }
+.hz .st-av { width: 96px; height: 96px; }
+.hz .st-me-t b { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--hz-text); }
+.hz .st-me-t > span { color: var(--hz-detail); }
+.hz .st-app { color: var(--hz-text); }
+@media (max-width: 1180px) { .hz .st-s { grid-template-columns: minmax(0, 1fr); row-gap: 20px; } } /* a small laptop: the title over its rows */
+/* the phone: the same rules in the phone's sizes */
+.hz .mst { --hz-text: var(--graphite); --hz-detail: var(--slate); }
+.hz .mst h1, .hz .mst .mhm-h h3, .hz .mst .mtm-rt b { color: var(--hz-text); }
+.hz .mst .mhm-h h3 { font-size: 21px; line-height: 28px; }
+.hz .mst .mhm-h p, .hz .mst .mtm-rt small { color: var(--hz-detail); }
+.hz .mst .mhm-h p { font-size: 14px; line-height: 20px; }
+.hz .mst .mtm-rt b { font-size: 16px; line-height: 22px; }
+.hz .mst .mtm-rt small { font-size: 14px; line-height: 20px; }
+.hz .mst-me .mtm-rt b { font-size: 20px; line-height: 26px; font-weight: 600; }
+.hz .mst .mhm-s > :not(header) + .mhm-sec { margin-top: 24px; } /* 40 + 24: sections 64 apart */
+.hz .mst-g + .mst-g { margin-top: 24px; }
+.hz .mtm-r.mst-r { min-height: 56px; padding-top: 10px; padding-bottom: 10px; }
 </style>
 <div id="root"></div>

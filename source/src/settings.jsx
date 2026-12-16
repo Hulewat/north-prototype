@@ -142,34 +142,34 @@ export function SettingsPage({ onGo }) {
             <a className="st-go" href={AVATAR_URL} target="_blank" rel="noopener">{me.photo ? "Change your avatar" : "Make your avatar"}{ARROW}</a></div>
         </section>
         <section className="dh-s st-s">
-          <h2 className="dh-sec">What agents do without asking</h2>
-          {ACT_GROUPS.map(([g, rows]) => <div key={g} className="st-g"><h3 className="st-gh">{g}</h3>
+          <div className="st-sh"><h2 className="dh-sec">What agents do without asking</h2><p className="st-lead st-lead2">On, it just happens. Off, it asks you first.</p></div>
+          <div className="st-sb">{ACT_GROUPS.map(([g, rows]) => <div key={g} className="st-g"><h3 className="st-gh">{g}</h3>
             <ul className="st-rows">{rows.map(([k, l]) => { const tip = earnedFor(s, k); return <li key={k} className={tip ? "has-tip" : ""}>
               <span className="st-l"><b>{l}</b></span><Toggle on={s.acts[k]} onChange={(v) => setAct(k, v)} label={l} />
               <AnimatePresence initial={false}>{tip && <motion.button key="tip" type="button" className="st-tip" onClick={() => takeEarned(k)}
                 initial={false} exit={{ opacity: 0, height: 0, marginTop: 0, transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } }}>{tip}</motion.button>}</AnimatePresence></li>; })}
-              {g === "Routines" && <li><span className="st-l"><b>Your routines</b></span><button type="button" className="st-go" onClick={() => onGo && onGo("agents")}>See them on Agents{ARROW}</button></li>}</ul></div>)}
+              {g === "Routines" && <li><span className="st-l"><b>Your routines</b></span><button type="button" className="st-go" onClick={() => onGo && onGo("agents")}>See them on Agents{ARROW}</button></li>}</ul></div>)}</div>
         </section>
         <section className="dh-s st-s">
-          <h2 className="dh-sec">What reaches you</h2>
-          <p className="st-lead">{REACH_LEAD}</p>
-          <ul className="st-rows">
+          <div className="st-sh"><h2 className="dh-sec">What reaches you</h2>
+          <p className="st-lead">{REACH_LEAD}</p></div>
+          <div className="st-sb"><ul className="st-rows">
             {REACH.map(([k, l, sub]) => <li key={k}><span className="st-l"><b>{l}</b><small>{sub}</small></span><Toggle on={s.reach[k]} onChange={(v) => setReach(k, v)} label={l} /></li>)}
             <li><span className="st-l"><b>Quiet hours</b>
               <AnimatePresence initial={false}>{s.quiet.on && <motion.span key="q" className="st-qd" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.28, ease: [0.32, 0.72, 0, 1] }}>
                 <Drop value={s.quiet.hours} options={QUIET} onPick={(v) => setQuiet({ hours: v })} /></motion.span>}</AnimatePresence></span>
               <Toggle on={s.quiet.on} onChange={(v) => setQuiet({ on: v })} label="Quiet hours" /></li>
-          </ul>
+          </ul></div>
         </section>
         <section className="dh-s st-s">
-          <h2 className="dh-sec st-sec-r">Connected apps<span>{SYNCED}</span></h2>
-          <ul className="st-rows st-apps">
+          <div className="st-sh"><h2 className="dh-sec st-sec-r">Connected apps<span>{SYNCED}</span></h2></div>
+          <div className="st-sb"><ul className="st-rows st-apps">
             {APPS.map(([k, l, sub]) => <li key={k}><AppMark k={k} /><span className="st-l"><b>{l}</b><small>{sub}</small></span>
               {s.apps[k] ? <More label={l} onDisconnect={() => setApp(k, false)} />
                 : <button type="button" className="fd-act st-connect" disabled={busy === k} onClick={() => connect(k)}>{busy === k ? "Connecting…" : "Connect"}</button>}</li>)}
             <li><AppMark k="data" /><span className="st-l"><b>Company data</b><small>HubSpot, billing and call recordings, kept by RevOps</small></span>
               <button type="button" className="st-go" onClick={() => onGo && onGo("dept:RevOps")}>See them on RevOps{ARROW}</button></li>
-          </ul>
+          </ul></div>
         </section>
       </div>
     </div>
