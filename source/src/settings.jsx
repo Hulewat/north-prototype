@@ -20,7 +20,7 @@
 //   hand. A real logo goes in LOGOS below (a file's data URI or path) and the tile shows it instead.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useWho } from "./seat.js";
-import { AGENTS, AgentMark, RowHover } from "./agents.jsx";
+import { AGENTS, AgentMark } from "./agents.jsx";
 import { Bar } from "./work.jsx";
 import { TipBody } from "./visuals.jsx";
 import { PHOTOS } from "./photos.js";
@@ -157,15 +157,14 @@ export const CrewBar = ({ xp }) => <Bar pct={Math.min(100, Math.round((xp / LEVE
 // a name and the bar
 export const crewTip = (xp, ch) => { const l = levelOf(xp), next = LEVELS[l];
   return { title: next == null ? `Level ${l}, the top` : `Level ${l}`, rows: [...(next == null ? [] : [{ k: `To level ${l + 1}`, v: `${next - xp} OKs` }]), { k: "OK’d as written", v: String(xp) }, { k: "Changed first", v: String(ch) }] }; };
-const GLIDE = { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }; // the sidebar's hover (agents.jsx GLIDE)
-function Crew({ onGo }) {
-  const [hv, setHv] = useState(null), [top, setTop] = useState(0), at = useRef({ x: 0, w: 240 }), cur = CREW_XP.find(([id]) => id === hv);
+function Crew() {
+  const [hv, setHv] = useState(null), [top, setTop] = useState(0), cur = CREW_XP.find(([id]) => id === hv);
   return <div className="st-cr" onPointerLeave={() => setHv(null)}>
-    <ul className="st-cr-l">{CREW_XP.map(([id, xp]) => <li key={id}>
-      <button type="button" className="st-cr-r" onClick={() => onGo && onGo("agents")} aria-label={`${AGENTS[id].n}, level ${levelOf(xp)}`}
-        onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setTop(e.currentTarget.offsetTop); setHv(id); }}>
-        <AnimatePresence>{hv === id && <RowHover key="h" o={at.current} t={GLIDE} />}</AnimatePresence>
-        <AgentMark id={id} size={28} /><b>{AGENTS[id].n}</b><CrewBar xp={xp} /></button></li>)}</ul>
+    {/* a row isn't a link (Seth, Dec 16: "what would clicking the agents and taking me here do … is that the best path?"): the Agents
+        page says nothing about this agent's progress. It shows; the hover says the rest */}
+    <ul className="st-cr-l">{CREW_XP.map(([id, xp]) => <li key={id} className="st-cr-r" aria-label={`${AGENTS[id].n}, level ${levelOf(xp)}`}
+        onPointerEnter={(e) => { setTop(e.currentTarget.offsetTop); setHv(id); }}>
+        <AgentMark id={id} size={28} /><b>{AGENTS[id].n}</b><CrewBar xp={xp} /></li>)}</ul>
     {/* the tip sits over the row you're on and moves with you to the next (the Agents page's hover card, agents-team.jsx) */}
     <AnimatePresence>{cur && <motion.div key="tip" className="tip st-cr-tip" role="tooltip" initial={{ opacity: 0, scale: 0.94, top }} animate={{ opacity: 1, scale: 1, top }}
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }} transition={{ default: { type: "spring", visualDuration: 0.22, bounce: 0.12 }, top: { type: "spring", visualDuration: 0.3, bounce: 0.08 } }}>
@@ -176,7 +175,7 @@ function Profile({ me, onGo }) {
   return <aside className="st-pro" aria-label="You">
     <Avatar me={me} />
     <div className="st-pro-n"><b>{me.n}</b><span>{me.mail}</span></div>
-    <Crew onGo={onGo} />
+    <Crew />
   </aside>;
 }
 

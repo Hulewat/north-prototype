@@ -36,8 +36,8 @@ export function MSettings({ onMenu, onBack, onAsk, onPage }) {
         </section>
         {/* your crew, as desktop's column has it: a face, a name, North's tick bar (settings.jsx CREW_XP); no title, the faces say it */}
         <div className="mst-crew">
-          <ul className="mtm-rows mst-pro">{CREW_XP.map(([id, xp]) => <li key={id}><button type="button" className="mtm-r mst-r mst-cr" onClick={() => onPage && onPage("agents")} aria-label={`${AGENTS[id].n}, level ${levelOf(xp)}`}>
-            <AgentMark id={id} size={32} /><span className="mtm-rt"><b>{AGENTS[id].n}</b><CrewBar xp={xp} /></span></button></li>)}</ul></div>
+          <ul className="mtm-rows mst-pro">{CREW_XP.map(([id, xp]) => <li key={id}><div className="mtm-r is-still mst-r mst-cr" aria-label={`${AGENTS[id].n}, level ${levelOf(xp)}`}>
+            <AgentMark id={id} size={32} /><span className="mtm-rt"><b>{AGENTS[id].n}</b><CrewBar xp={xp} /></span></div></li>)}</ul></div>
         <Sec title="What agents do without asking" i={1}>
           {ACT_GROUPS.map(([g, rows]) => <div key={g} className="mst-g"><h4 className="mst-gh">{g}</h4>
             <ul className="mtm-rows">{rows.map(([k, l]) => <Row key={k} l={l} on={s.acts[k]} set={(v) => setAct(k, v)} tip={earnedFor(s, k)} onTip={() => takeEarned(k)} />)}

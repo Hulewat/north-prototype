@@ -358,7 +358,8 @@ it. Same groups on desktop and the phone, one store (a choice on one shows on th
   70), never a count of runs: usage isn't value, and a count gets chased. The top is where North offers to stop asking (the
   earned line on a row). A row is a face, the name and the bar, two type styles, nothing at the far edge and no title over the
   list (Seth: "level 3 4 and 5 are all the way over there … more type styles … do we need that title"); the level, how far to
-  the next and the OKs behind it are the hover's. A row goes to Agents. Highest first.
+  the next and the OKs behind it are the hover's. A row isn't a link (Seth: "what would clicking … taking me here do … is that
+  the best path?"): Agents opens on a team photo that says nothing about this agent. Highest first.
 - **It wears the hierarchy layer** (Seth: "yes i like this much better"): words in graphite, detail in slate, navy only for moves
   and what's on, section titles 18/600 in their own column on a wide page. `?h=0` shows it without, to compare.
 - **What agents do without asking: one toggle per kind of action** (Seth: "toggles"), on = it just happens. Grouped by who sees
