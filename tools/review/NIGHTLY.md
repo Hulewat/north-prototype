@@ -4,7 +4,7 @@ Runs every night at 1:43 AM Pacific in Seth's North chat, the same conversation 
 the North overnight here from now on"; Dec 14: "a nightly thing of checking and fixing so I can look in the morning"). Each run
 schedules the next one into that chat with send_later. The old fresh-session scheduled task "North overnight" is turned off. Seth reads the report in the morning. It fixes what's broken or has drifted from the current idea, and lists
 the rest. It never changes an idea or makes a taste call, never pushes to main, and never publishes to the live links (the
-prototype, "North, taken apart", the Components viewer).
+prototype, "North, taken apart").
 
 ## 1. Start
 - Pull main, then make the branch `overnight/YYYY-MM-DD` from it, and merge into it every earlier overnight branch not yet on
@@ -16,8 +16,9 @@ prototype, "North, taken apart", the Components viewer).
   Those are where an idea changed and an older copy may still carry the old one.
 
 ## 2. Rebuild everything from the product
-- `tools/ds/refresh.sh`. It re-records every card, chat preview, film and rule picture from the live product, so the system
-  page shows the current idea, not one from weeks ago. Commit what it rewrites.
+- `tools/ds/refresh.sh --films`. It re-records every card, chat preview, film and rule picture from the live product, so the
+  system page shows the current idea, not one from weeks ago (day refreshes leave the films alone: only this run re-captures
+  them). Commit what it rewrites.
 
 ## 3. Check all of it
 Scripts first (fast, no judgment), then the judgment checks on what changed in the last day and on North's signature moments

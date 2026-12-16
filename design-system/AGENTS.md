@@ -85,4 +85,4 @@ Walk the checklist at the end of https://hulewat.github.io/north-prototype/desig
 - NeedsYou (Pages, put together): Your Day's Needs you Guide: https://hulewat.github.io/north-prototype/design-system/project/components/NeedsYou/README.md
 - TheirSide (Pages, put together): A deal's contacts Guide: https://hulewat.github.io/north-prototype/design-system/project/components/TheirSide/README.md
 
-Everything at once: https://hulewat.github.io/north-prototype/design-system/north-design-system.zip . The same components, live, for people: https://hulewat.github.io/north-prototype/components/
+Everything at once: https://hulewat.github.io/north-prototype/design-system/north-design-system.zip . The same components, live, for people: "North, taken apart", https://claude.ai/artifact/8xmSY8Nvpm35QyBt9jvqEG

@@ -9,7 +9,7 @@ writes what makes it usable from one address, https://hulewat.github.io/north-pr
   design-system/SPEC.md               how it looks and moves: HANDOFF.md's foundation, interaction, motion and charts, and its checklist
   design-system/north-design-system.zip   every file above and the system's files, for teams that want them offline
 
-Everything is generated from design-system/project (manifest, choose.json), components/data.js (the viewer's list) and HANDOFF.md,
+Everything is generated from design-system/project (manifest, choose.json), design-system/viewer/data.js (the list) and HANDOFF.md,
 so it never drifts: refresh.sh runs it after the viewer is rebuilt. The zip is byte-identical when nothing changed (fixed times).
   python3 tools/ds/pages-build.py
 """
@@ -19,10 +19,12 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 DS = os.path.join(ROOT, "design-system"); PROJ = os.path.join(DS, "project")
 SITE = "https://hulewat.github.io/north-prototype/"
 BASE = SITE + "design-system/"
+# the system itself, live: "North, taken apart" (Seth, Dec 15: the one design system; the separate Components viewer is gone)
+CASE = "https://claude.ai/artifact/8xmSY8Nvpm35QyBt9jvqEG"
 E = html.escape
 
 # ---- the components, as the viewer lists them (name, group, one line, when to use it)
-s = open(os.path.join(ROOT, "components/data.js")).read()
+s = open(os.path.join(DS, "viewer/data.js")).read()
 data = json.loads(s[s.index("{"):s.rstrip().rstrip(";").rindex("}") + 1])
 comps = [c for c in data["comps"] if os.path.exists(os.path.join(PROJ, "components", c["id"], "README.md"))]
 choose = json.load(open(os.path.join(PROJ, "choose.json")))["components"]
@@ -91,7 +93,7 @@ Walk the checklist at the end of {BASE}SPEC.md and compare the motion to the cli
 ## Components ({len(comps)})
 {comp_lines}
 
-Everything at once: {BASE}north-design-system.zip . The same components, live, for people: {SITE}components/
+Everything at once: {BASE}north-design-system.zip . The same components, live, for people: "North, taken apart", {CASE}
 """
 open(os.path.join(DS, "AGENTS.md"), "w").write(agents)
 # the same brief on the page itself, so the link alone is enough: an agent that reads only this page has every rule and URL
@@ -132,8 +134,8 @@ open(os.path.join(DS, "llms.txt"), "w").write(f"""# North design system
 # ---- index.html: the page people open. It is drawn in North's own tokens and shows live components from the bundle
 def comp_row(c):
     ch = choose.get(c["id"], {}); use = ch.get("use") or c["sub"]
-    return (f'<li><a class="x-nm" href="../components/#{E(c["id"])}">{E(c["name"])}</a><span class="x-ds">{E(use)}</span>'
-            f'<span class="x-lk"><a href="../components/#{E(c["id"])}">See it</a><a href="project/components/{E(c["id"])}/README.md">Guide</a></span></li>')
+    return (f'<li><a class="x-nm" href="{CASE}">{E(c["name"])}</a><span class="x-ds">{E(use)}</span>'
+            f'<span class="x-lk"><a href="{CASE}">See it</a><a href="project/components/{E(c["id"])}/README.md">Guide</a></span></li>')
 comp_html = "".join(f'<section class="x-grp"><h3>{E(g)}</h3><ul>' + "".join(comp_row(c) for c in comps if c["group"] == g) + "</ul></section>" for g in groups)
 mom_html = "".join(f'<figure><img src="../docs/moments/{E(m)}" alt="{E(MOMENT.get(m[:-4], m[:-4]))}" loading="lazy"><figcaption>{E(MOMENT.get(m[:-4], m[:-4].replace("_", " ").capitalize()))}</figcaption></figure>' for m in moments)
 FILES = [("tokens.css", "project/tokens.css", "Every token as a CSS variable, with the fonts"),
@@ -208,7 +210,7 @@ system and one address for all three.</p>
 <div class="x-live" aria-label="Live components from the bundle"><div id="p1"></div><div id="p2"></div></div>
 </div>
 <div class="x-doors">
-<div class="x-door"><div><b>Designers</b><strong>See every component</strong><p>Live, one at a time, with when to use it, its states and its motion.</p><a class="x-go" href="../components/">Open the components</a></div></div>
+<div class="x-door"><div><b>Designers</b><strong>See every component</strong><p>Live, one at a time, with when to use it, its states and its motion.</p><a class="x-go" href="{CASE}">Open North, taken apart</a></div></div>
 <div class="x-door"><div><b>Engineers</b><strong>Build with the files</strong><p>Tokens, the component bundle, every timing, and the source they come from.</p><a class="x-go x-out" href="#build">The files</a></div></div>
 <div class="x-door"><div><b>AI agents</b><strong>Hand it the brief</strong><p>One file that tells an agent what to read, how to load it and the rules.</p><a class="x-go x-out" href="#agents">For agents</a></div></div>
 </div>

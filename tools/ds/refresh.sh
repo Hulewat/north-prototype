@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
 # One command after ANY UI change, before publishing: rebuild the prototype, rebuild the design system's chart bundle, and
 # re-capture every card and chat preview from the live product, so nothing in the design system shows an old version.
-#   tools/ds/refresh.sh [design-system project dir, default design-system/project in this repo]
+#   tools/ds/refresh.sh [--films] [design-system project dir, default design-system/project in this repo]
+# --films also re-captures the moves' films and the Overview's bento clips (20+ minutes, and every one comes out new, so a
+# publish re-uploads ~70MB). Only the overnight run passes it; a day refresh keeps the films it has (Seth, Dec 15: a publish
+# took 5 hours).
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; PROJ="$(cd "${1:-$ROOT/design-system/project}" && pwd)"
+FILMS=0; ARGS=(); for a in "$@"; do [ "$a" = "--films" ] && FILMS=1 || ARGS+=("$a"); done
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"; PROJ="$(cd "${ARGS[0]:-$ROOT/design-system/project}" && pwd)"
 export DS_TMP="$(mktemp -d)" NODE_PATH="${NODE_PATH:-/opt/npm-tools/node_modules}"
 cd "$ROOT/source" && node build.mjs >/dev/null && cp dist/north-home.html ../index.html
 node build-ds.mjs "$PROJ" >/dev/null
@@ -18,14 +22,15 @@ node "$ROOT/tools/ds/motion-tokens.mjs" "$PROJ/motion.json" 2>/dev/null
 (printf "<!doctype html><meta charset=\"utf-8\">"; cat "$ROOT/index.html") > "$ROOT/design-system/case/north.html" # served as its own page, so it needs its doctype
 node "$ROOT/tools/ds/capture-case.js" | tail -1
 node "$ROOT/tools/ds/capture-rules.js" | tail -1 # each rule's picture, this and not this, from the live product
-node "$ROOT/tools/ds/capture-films.js" | tail -1 # the moves and Topics, frame by frame in layers (clock stepped by hand)
-python3 "$ROOT/tools/ds/bento-films.py" | tail -1 # the Overview's bento: the same moves as small videos
+if [ "$FILMS" = 1 ]; then
+  node "$ROOT/tools/ds/capture-films.js" | tail -1 # the moves and Topics, frame by frame in layers (clock stepped by hand)
+  python3 "$ROOT/tools/ds/bento-films.py" | tail -1 # the Overview's bento: the same moves as small videos
+else echo "films kept (overnight re-captures them: --films)"; fi
 node "$ROOT/tools/ds/case-people.mjs" 2>/dev/null | tail -1 # the people's photos, for the section patterns
 node "$ROOT/tools/ds/case-build.mjs"
-# the companion viewer (one component at a time, zoom and pan), built from the same files into <project>/../viewer
+# the component list and each component framed bare, into <project>/../viewer: never published (the Components viewer is gone,
+# Seth Dec 15); "North, taken apart" takes its kit from here (case-kit.py) and the public page its list (pages-build.py)
 python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$PROJ/../viewer"
-# and the same viewer for engineering, on GitHub Pages at /components/ (committed with the rest)
-python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$ROOT/components" --pages
 # and the public front door for designers, engineers and AI agents (design-system/index.html, AGENTS.md, llms.txt, SPEC.md, zip)
 python3 "$ROOT/tools/ds/pages-build.py"
 # and the same guide inside the system, for its chat to answer "how do I use this" from (never a copy kept by hand)

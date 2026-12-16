@@ -14,6 +14,12 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
   new that already exists"). Then look at the result: no overlaps, nothing cut off, nothing crowding a label.
 - The system page shows each component rendered on its own from the design system's bundle (ds.jsx), never a crop of the whole app
   and never a hand-drawn imitation. Serve the local test copy with `<meta charset="utf-8">` first, as the published wrapper does.
+- Watch the clock (Seth, Dec 15: a publish took 5 hours; "there should be a check on your side"). A big job may run long; it may
+  never run unwatched. Before any step over about 10 minutes (a refresh, a long check, a big publish), tell Seth how long it will
+  take, and schedule a check-in with send_later at twice that. When it fires and the step isn't done, find out why straight away
+  (a restart kills background jobs and nothing resumes on its own) and tell Seth what happened and what's left; never just wait.
+- "North, taken apart" is the one design system. The North Components viewer is gone (Seth, Dec 15: "this project should be
+  killed"); never make another way of showing the components.
 
 ## Overnight, and the backlog (Seth, Dec 14)
 - Anything found that isn't the item at hand goes in [tools/review/BACKLOG.md](tools/review/BACKLOG.md), not into the current fix.
@@ -41,14 +47,14 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
 A change is not done until every place that draws the same thing matches. Before publishing:
 1. Search for every copy of it: the desktop component, its phone twin (`m*.jsx`: mchat, mhome, marr, mday…), the Agents page
    (agents-*.jsx), and any hard-coded colours or classes it uses (`grep` the hex values and class names, not just the name).
-2. Run `tools/ds/refresh.sh` (no argument: the design system's files live in this repo, in `design-system/project`). It rebuilds the
-   prototype and the design system's chart bundle, re-captures every card and chat preview from the live product, writes
-   `motion.json` from `source/src/motion-spec.js` (every timing lives there, never anywhere else), and rebuilds the Components viewer
-   twice: into `design-system/viewer` (for the artifact) and into `components/` (GitHub Pages, for engineering). Commit both.
-3. Publish the prototype and the design system together (root = `design-system`, paths `project/...`), and the North Components
-   viewer (https://claude.ai/artifact/RbvsQmdr88nTpmN8XcHfau): its `index.html` with `root` = `design-system/viewer` and every other
-   file it lists in `design-system/viewer-files.json`. It is the same components one at a time with zoom, since the design system's
-   own page can't change. Engineers use the same viewer at https://hulewat.github.io/north-prototype/components/.
+2. Run `tools/ds/refresh.sh` (no argument: the design system's files live in this repo, in `design-system/project`; about 10
+   minutes). It rebuilds the prototype and the design system's chart bundle, re-captures every card, chat preview and rule picture
+   from the live product, and writes `motion.json` from `source/src/motion-spec.js` (every timing lives there, never anywhere
+   else). It keeps the moves' films as they are: only the overnight run re-captures them (`--films`, 20+ minutes and ~70MB to
+   publish). Commit what it rewrites.
+3. Publish the prototype and the design system together (root = `design-system`, paths `project/...`). Send only the files that
+   changed since the last publish (`git diff --name-only $(cat design-system/published.txt) -- design-system/case`), never every
+   file; then write the commit you published into `design-system/published.txt`.
    The design system's public address, for designers, engineers and AI agents alike, is
    https://hulewat.github.io/north-prototype/design-system/ (Seth, Dec 15: "it needs to be used by everyone"). refresh.sh writes it
    (tools/ds/pages-build.py: index.html, AGENTS.md, llms.txt, SPEC.md, the zip) from the system's own files; never edit those by hand.

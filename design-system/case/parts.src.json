@@ -5,7 +5,7 @@
     "timings": "design-system/project/motion.json",
     "timingSource": "source/src/motion-spec.js",
     "rules": "DESIGN-RULES.md",
-    "components": "https://hulewat.github.io/north-prototype/components/"
+    "components": "https://hulewat.github.io/north-prototype/design-system/"
   },
   "eases": {
     "glide": [

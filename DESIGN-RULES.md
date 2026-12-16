@@ -38,8 +38,8 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - Check motion frames at 0, 100 and 300ms, and when settled.
 
 ## What a screen shows (desktop and phone)
-The rules behind every "too much, too little" call. Each device gets its own build; the information decides what stays. The
-Components viewer shows this page under Foundations.
+The rules behind every "too much, too little" call. Each device gets its own build; the information decides what stays. "North,
+taken apart" shows this page under Foundations.
 - **Built for the device, never scaled.** The phone gets its own version of a part where it needs one (big title, plain lists on
   hairlines, 16px body); desktop uses its room (a page that takes over, never a phone page in a small modal). A part the phone
   only rearranges is the same component, not a new one.
