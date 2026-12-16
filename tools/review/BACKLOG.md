@@ -66,10 +66,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
-- Routine "Only" filters (deals over $20K, teams over 30 agents, Sales campaigns…) are out of Starts now. Add an "Only" menu
-  to the edit, and what does its everything option say?
 
 ## Done (day)
+- Dec 16: routines carry no preset "Only" filters: a routine is what the person already does, and narrowing it is theirs to say in what it does (Seth).
 - Dec 16: a people menu's faces are 24px (both desktop menus: a team's and a meeting's who-was-there), so 11px initials have room (Seth's yes to the overnight question).
 - Dec 15: the six team pages on the phone (source/src/mteam.jsx, at #dept-sales and the rest, from the menu's Teams): desktop's
   bones in its order, drawn with the phone's parts, every tile, goal, row, chart column, file and face opening what it is. Fixed on

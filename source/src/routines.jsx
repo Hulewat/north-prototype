@@ -21,36 +21,36 @@ export const ROUTINES = R.list;
 export function useRoutines() { const [, f] = useState(0); useEffect(() => { const s = () => f((v) => v + 1); R.subs.add(s); return () => R.subs.delete(s); }, []); return Object.values(R.list).filter(Boolean); }
 // Sam's routines already running (sample). Each starts from a moment, not a clock, and shows what it last did. Their work is
 // in motion on Home under In progress; Promise keeper is silent because nothing is at risk (that's the point of it)
-// whens are moments a routine starts from; "Only …" narrows which of them count, so it's kept apart (only) and never offered
-// as a moment in Starts (overnight Dec 15: "Only deals over $20K" sat in Starts and made "Only deals over $20K, Riley will…").
-// Where an Only choice goes in the edit is Seth's call (BACKLOG, Needs Seth)
+// whens are the moments a routine starts from. No preset filters ("Only deals over $20K"): a routine is what you already do a
+// lot, so it comes as you do it, and narrowing it is yours to say, in its own words (Seth, Dec 16: "it's up to them if they want
+// those filters")
 const SEED = [
   { id: "newclient", t: "New client kit", agent: "orin", crew: ["orin", "calvin", "riley"], stage: "on", when: "When a new brokerage books a demo", last: "Crescent Realty Group's kit is ready", piece: "rt-newclient",
     about: "Three things to do before the call, and your deck rebuilt for the brokerage you’re meeting.",
     brief: "Get me ready for the call. Turn what you find into three things to do before it, each with the reason, and rebuild my deck for this brokerage: their name, their size and the customer story closest to theirs. Leave out anything that wouldn’t change how I run the call.",
     roles: { orin: "What they looked at", calvin: "The customer most like them", riley: "How they buy" },
-    whens: ["When a new brokerage books a demo", "When a demo is two days out"], only: ["Only teams over 30 agents"], sees: "A private draft, from you", seeOpts: ["A private draft, from you", "Shared with the deal's team"],
+    whens: ["When a new brokerage books a demo", "When a demo is two days out"], sees: "A private draft, from you", seeOpts: ["A private draft, from you", "Shared with the deal's team"],
     checks: [["Pages they opened on our site", "orin"], ["The customer most like them", "calvin"], ["Who signs, from their last software buy", "riley"]],
     runs: [["Crescent Realty Group", "Today", "3 to-dos, deck tailored"], ["Lakeshore Home Partners", "Nov 3", "Second demo, for their ops lead (sample)"], ["Pinecrest Brokers", "Oct 28", "Booked after the webinar (sample)"]] },
   { id: "launch", t: "Launch breakdown", agent: "marco", crew: ["marco"], stage: "on", when: "When a campaign goes live", last: "Q4 brokerage sequence, live since this morning", piece: "rt-launch",
     about: "The campaign read the way you read one, early enough to change course.",
     brief: "Read the campaign the way I would, while there’s still time to change course. Tell me the day its pace drifts from the last launch, what you think is causing it and what you’d change. If it’s on pace, one line is enough.",
     roles: { marco: "Reads the campaign as it runs" },
-    whens: ["When a campaign goes live"], only: ["Only Sales campaigns", "Only email sequences"], sees: "On Home, through its first week", seeOpts: ["On Home, through its first week", "One summary, Friday"],
+    whens: ["When a campaign goes live"], sees: "On Home, through its first week", seeOpts: ["On Home, through its first week", "One summary, Friday"],
     checks: [["Replies before opens, by team size", "marco"], ["Who asked for a demo", "marco"], ["Pace against the last launch", "marco"]],
     runs: [["Q4 brokerage sequence", "Today", "Live"], ["September nurture", "Sep 8", "29 demos in week one (sample)"]] },
   { id: "promises", t: "Promise keeper", agent: "north", crew: ["north"], stage: "on", when: "When you promise something with a date", last: "Holding 2 of your promises, none at risk", piece: "rt-promises",
     about: "If a date you gave is going to slip, you hear before they do, with a note drafted to move it.",
     brief: "Hold every date I give someone. If one is going to slip, tell me before they’d notice, with a note drafted to move it that says why and gives a new date. While it’s on time, say nothing.",
     roles: { north: "Holds the date, warns you early" },
-    whens: ["When you promise something with a date"], only: ["Only promises to customers"], sees: "Only when one is at risk", seeOpts: ["Only when one is at risk", "A Monday list of all of them"],
+    whens: ["When you promise something with a date"], sees: "Only when one is at risk", seeOpts: ["Only when one is at risk", "A Monday list of all of them"],
     checks: [["Dates you give in chats and email", "north"], ["Asks you said yes to", "north"]],
     runs: [["Brightwater hand-off", "Oct 22", "Kept, a day early"], ["Coastline pricing", "Oct 17", "Kept (sample)"]] },
   { id: "premortem", t: "Pre-mortem", agent: "riley", crew: ["riley", "calvin", "orin"], stage: "on", when: "When a deal enters its last 5 days", last: "Coastline Brokers, running now", piece: "rt-premortem",
     about: "How the deal could slip, worked out as if it already had, with an owner on each risk.",
     brief: "Work out how the deal could slip as if it already had. Name each risk in a line, say what makes you think so, and put an owner on it. Add them to the deal’s forecast. If nothing real turns up, say that and stop.",
     roles: { riley: "Runs it, owns the forecast", calvin: "Past deals like it", orin: "Who's gone quiet" },
-    whens: ["When a deal enters its last 5 days", "When a deal enters its last 10 days"], only: ["Only deals over $20K"], sees: "On the deal, in its forecast", seeOpts: ["On the deal, in its forecast", "On the deal and on the Dashboard"],
+    whens: ["When a deal enters its last 5 days", "When a deal enters its last 10 days"], sees: "On the deal, in its forecast", seeOpts: ["On the deal, in its forecast", "On the deal and on the Dashboard"],
     checks: [["Past deals like it that slipped", "calvin"], ["The champion going quiet", "orin"], ["Legal and security pace", "riley"]],
     runs: [["Coastline Brokers", "Today", "Running"], ["Harbor Point Realty", "Oct 19", "1 risk, cleared (sample)"]] },
 ];
