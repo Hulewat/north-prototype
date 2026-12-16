@@ -139,6 +139,13 @@ const CHECKS = () => {
   for (const col of document.querySelectorAll('.mhm-s, .mwk-body, .mag-team')) { if (!vis(col)) continue; const kids = [...col.children].filter(vis);
     for (let i = 1; i < kids.length; i++) { const k = kids[i], prev = kids[i - 1]; if (!k.classList.contains('mhm-sec') || prev.tagName === 'HEADER') continue;
       const g = k.getBoundingClientRect().top - prev.getBoundingClientRect().bottom; if (g < 55) { out.push(`a section ${Math.round(g)}px under the block above it (56): ${name(k)}`); break; } } }
+  // 23. no orphan: a line of text never ends with one word alone on its last line (Seth, Dec 16: "I also never want orphan text")
+  { let hit = 0; for (const e of document.querySelectorAll('p, small, b, span, h1, h2, h3, h4, h5, h6, li, button, a, em, dd, dt, div')) {
+      if (hit > 4 || !vis(e) || e.closest('svg, [aria-hidden="true"], .tip, input, textarea')) continue; const kids = [...e.childNodes]; if (!kids.length || kids.some((k) => k.nodeType !== 3)) continue;
+      const tn = kids[0], txt = e.textContent; if (kids.length !== 1 || txt.trim().split(/\s+/).length < 3) continue;
+      const eb = e.getBoundingClientRect(), tops = []; const re = /\S+/g; let m; while ((m = re.exec(txt))) { const r = document.createRange(); r.setStart(tn, m.index); r.setEnd(tn, m.index + m[0].length); const b = r.getBoundingClientRect(); if (b.width && b.bottom <= eb.bottom + 2) tops.push(Math.round(b.top)); } // a clamped line's hidden words don't count
+      const lines = [...new Set(tops)]; if (lines.length < 2) continue; const last = Math.max(...lines);
+      if (tops.filter((t) => Math.abs(t - last) < 3).length === 1) { out.push(`an orphan, one word alone on the last line: "${txt.trim().slice(-40)}"`); hit++; } } }
   return [...new Set(out)];
 };
 

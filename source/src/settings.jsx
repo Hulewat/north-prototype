@@ -36,7 +36,7 @@ export const ACT_GROUPS = [
   ["Routines", [["routine", "Start a routine for you"]]],
 ];
 // earned trust, offered (sample: from the approvals log, what you OK'd this month and what you turned down)
-export const EARNED = { meet: "You OK’d all 18 meetings North booked for you this month. Let it book them without asking" };
+export const EARNED = { meet: "You OK’d all 18 this month. Stop asking" }; // the row already says what (Seth: "do we need all this copy?")
 // where else it reaches you, and what goes there
 export const REACH = [["phone", "Your phone", "What needs you, and mentions"], ["gchat", "Google Chat", "Mentions"]];
 export const REACH_LEAD = "All of it is in North. A call that can’t wait reaches you anyway.";
@@ -125,7 +125,19 @@ function More({ onDisconnect, label }) {
       <button type="button" role="menuitem" onClick={() => { setO(false); onDisconnect(); }}>Disconnect</button></motion.div>}</AnimatePresence></div>;
 }
 
+// your avatar is the way to change it (Seth, Dec 16: "we dont need make your avatar you can hover and it edits"): on desktop a
+// hover lays Edit over it; on the phone, where nothing hovers, a small pencil sits on its corner. Either way it opens the avatar page
+const PEN = <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10.6 2.9 13.1 5.4 5.6 12.9 2.5 13.5 3.1 10.4Z" /><path d="M9.2 4.3 11.7 6.8" /></svg>;
+export function Avatar({ me, phone }) {
+  return <a className={`st-av${phone ? " mst-av" : ""}`} href={AVATAR_URL} target="_blank" rel="noopener" aria-label={me.photo ? "Change your avatar" : "Make your avatar"}
+    style={me.photo ? { backgroundImage: `url(${me.photo})` } : undefined}>{me.photo ? null : <span>{me.n[0]}</span>}
+    {phone ? <i className="st-av-pen">{PEN}</i> : <i className="st-av-edit">{PEN}Edit</i>}</a>;
+}
+// Settings wears the hierarchy layer (Seth, Dec 16: "yes i like this much better"); ?h=0 shows it without, to compare
+export function useHz() { useEffect(() => { if (/[?&]h=0\b/.test(location.search)) return; const r = document.documentElement, had = r.classList.contains("hz"); r.classList.add("hz"); return () => { if (!had && !/[?&]h=1\b/.test(location.search)) r.classList.remove("hz"); }; }, []); }
+
 export function SettingsPage({ onGo }) {
+  useHz();
   const s = useSettings(), me = useMe(), [busy, connect] = useConnect();
   // the header band ends 28px under the header, as on Files and a team's page, so no section ever sits half in it
   const headRef = useRef(null);
@@ -137,9 +149,8 @@ export function SettingsPage({ onGo }) {
       <header ref={headRef} className="dhp-head"><div className="hello"><h1>Settings</h1></div></header>
       <div className="dh st-body">
         <section className="dh-s st-me">
-          <span className="st-av" style={me.photo ? { backgroundImage: `url(${me.photo})` } : undefined}>{me.photo ? null : me.n[0]}</span>
-          <div className="st-me-t"><b>{me.n}</b><span>{me.role} · {me.mail}</span>
-            <a className="st-go" href={AVATAR_URL} target="_blank" rel="noopener">{me.photo ? "Change your avatar" : "Make your avatar"}{ARROW}</a></div>
+          <Avatar me={me} />
+          <div className="st-me-t"><b>{me.n}</b><span>{me.role} · {me.mail}</span></div>
         </section>
         <section className="dh-s st-s">
           <div className="st-sh"><h2 className="dh-sec">What agents do without asking</h2><p className="st-lead st-lead2">On, it just happens. Off, it asks you first.</p></div>

@@ -331,17 +331,30 @@ the team as rows (a row starts the message, "@Riley Outbound sales agent, "), th
 A routine opens as its own page (desktop's routine page, its columns stacked). The org chart is desktop's other view of everyone;
 on the phone the strip and the rows are that. Address: #agents.
 
+## Never an orphan (Seth, Dec 16: "I also never want orphan text")
+No line of text ends with one word alone on it, anywhere. Prose is `text-wrap: pretty`; short text (a title, a label, a tile's
+name, a menu's option) is `balance`, set once in shell.html for every tag, so nothing needs to ask for it. A status that must stay
+whole ("Orin is writing…") is one line (nowrap) and the title beside it gives way. lint 23 checks every phone page.
+
+## Space has three steps you can see (Seth, Dec 16: "the spacing between sections is all even and the spacing of subtitles")
+A group's name sits on its rows (6px), rows sit apart by their own padding, a new group sits clearly further (48 more), a new section
+further again (104 on desktop, 80 on the phone). Never one even step down a page: if a label is as far from its rows as from the
+group above, it reads as belonging to neither.
+
 ## Settings (settings.jsx, msettings.jsx; Seth, Dec 16)
 Built twice in a day: the first was "lazily put together" (Seth), so the second started from how Claude, Linear and Notion do
 it. Same groups on desktop and the phone, one store (a choice on one shows on the other), at `#settings`:
-- **You first, with no heading** (Seth: "we dont need the word you"). Avatar uncropped (88 desktop, 72 phone), name and role as
-  the account has them, not editable; the one move goes to the avatar page.
+- **You first, with no heading** (Seth: "we dont need the word you"). Avatar uncropped (96 desktop, 72 phone), name and role as
+  the account has them, not editable. The avatar is the way to change it (Seth: "we dont need make your avatar you can hover and
+  it edits"): a hover lays Edit over it on desktop; the phone shows a small pencil on its corner. It opens the avatar page.
+- **It wears the hierarchy layer** (Seth: "yes i like this much better"): words in graphite, detail in slate, navy only for moves
+  and what's on, section titles 18/600 in their own column on a wide page. `?h=0` shows it without, to compare.
 - **What agents do without asking: one toggle per kind of action** (Seth: "toggles"), on = it just happens. Grouped by who sees
   the result, as Claude splits a connector's read-only and write tools: Only you see it (on), Someone else sees it (off),
   Routines. Notion has one switch for all of it; North gives each kind its own, because trust is earned per kind.
 - **Earned trust is offered, never assumed.** When you've OK'd every one of something an agent asked about, its row says so in
-  one underlined navy line ("You OK'd all 18 meetings North booked for you this month. Let it book them without asking"), and
-  the line is the move. It goes once taken.
+  one underlined navy line, as short as it can be because the row already says what (Seth: "do we need all this copy?"):
+  "You OK'd all 18 this month. Stop asking". The line is the move; it goes once taken.
 - **What reaches you is three toggles** (Seth: "we dont need email. this is toggle crazieness", about a grid of kinds by channels):
   your phone (what needs you, and mentions), Google Chat (mentions), quiet hours (its hours a menu under its name). Everything is
   in North and a call that can't wait always gets through; one line says both, neither is a toggle. A toggle is for a real choice

@@ -39,6 +39,11 @@ html { background: var(--paper); }
 body { margin: 0; font-family: var(--font); -webkit-font-smoothing: antialiased; color: var(--navy); min-height: 100vh;
   background: linear-gradient(180deg, var(--sky) 0, var(--paper) 640px) var(--paper); }
 *, *::before, *::after { box-sizing: border-box; }
+/* never an orphan (Seth, Dec 16: "I also never want orphan text"). Prose (a paragraph, a chat answer) never ends on one word
+   alone (pretty); short text, a title, a label, a tile's name, a menu's option, breaks into lines of even length (balance), since
+   pretty leaves two-line text as it is. Both inherit, so every line in North gets one; lint 23 checks */
+body { text-wrap: pretty; }
+h1, h2, h3, h4, h5, h6, b, strong, small, em, span, a, button, label, dt, dd, th, td, figcaption { text-wrap: balance; }
 button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 :focus-visible { outline: 2px solid var(--navy); outline-offset: 2px; border-radius: 4px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -10060,6 +10065,11 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .st-me-t b { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--navy); }
 .st-me-t > span { font-size: 14px; line-height: 20px; color: var(--ink); }
 .st-me-t .st-go { margin-top: 12px; }
+a.st-av { position: relative; overflow: hidden; text-decoration: none; cursor: pointer; }
+.st-av-edit { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; background: rgba(9,53,85,.72); color: #fefbf9; font-size: 13px; font-weight: 500; font-style: normal; opacity: 0; transition: opacity .2s cubic-bezier(.32,.72,0,1); }
+a.st-av:hover .st-av-edit, a.st-av:focus-visible .st-av-edit { opacity: 1; }
+a.st-av:focus-visible { outline: none; }
+.st-av-pen { position: absolute; right: 4px; bottom: 4px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 7px; background: var(--paper); color: var(--navy); font-style: normal; }
 .st-g + .st-g { margin-top: 28px; }
 .st-gh { margin: 14px 0 2px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); }
 .st-rows { margin: 0; padding: 0; list-style: none; }
@@ -10122,20 +10132,21 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .st-lead2 { display: none; }
 .hz .st { --hz-text: var(--graphite); --hz-detail: var(--slate); }
 .hz .st .dhp-head h1 { color: var(--hz-text); }
-.hz .st .dh { max-width: 1000px; gap: 80px; }
-.hz .st-s { display: grid; grid-template-columns: 248px minmax(0, 1fr); column-gap: 56px; align-items: start; }
+.hz .st .dh { max-width: 1040px; gap: 104px; }
+.hz .st-s { display: grid; grid-template-columns: 288px minmax(0, 1fr); column-gap: 56px; align-items: start; }
 .hz .st-sh { display: block; }
 .hz .st-sb { display: block; min-width: 0; }
 .hz .st .dh-sec { display: block; margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; color: var(--hz-text); }
-.hz .st .st-lead, .hz .st-lead2 { display: block; margin: 6px 0 0; font-size: 14px; line-height: 21px; color: var(--hz-detail); }
+.hz .st .st-lead, .hz .st-lead2 { display: block; margin: 8px 0 0; max-width: 34ch; font-size: 14px; line-height: 21px; color: var(--hz-detail); }
 .hz .st-sec-r > span { display: block; margin-top: 6px; font-size: 14px; line-height: 21px; color: var(--hz-detail); }
-.hz .st-gh { margin: 0 0 4px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); }
-.hz .st-g + .st-g { margin-top: 32px; }
+.hz .st-gh { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); }
+.hz .st-gh + .st-rows > li:first-child { padding-top: 6px; min-height: 40px; } /* a group's name sits on its rows, not between them */
+.hz .st-g + .st-g { margin-top: 48px; } /* row to row 28 of air, group to group 62: a new group reads as one */
 .hz .st-sb > .st-g:first-child .st-gh, .hz .st-sb > .st-rows:first-child { margin-top: -2px; }
 .hz .st-rows > li { min-height: 56px; padding: 14px 0; }
 .hz .st-l b { color: var(--hz-text); }
 .hz .st-l small { color: var(--hz-detail); }
-.hz .st-me { gap: 24px; padding-bottom: 8px; }
+.hz .st-me { gap: 24px; }
 .hz .st-av { width: 96px; height: 96px; }
 .hz .st-me-t b { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--hz-text); }
 .hz .st-me-t > span { color: var(--hz-detail); }
@@ -10150,8 +10161,10 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .hz .mst .mtm-rt b { font-size: 16px; line-height: 22px; }
 .hz .mst .mtm-rt small { font-size: 14px; line-height: 20px; }
 .hz .mst-me .mtm-rt b { font-size: 20px; line-height: 26px; font-weight: 600; }
-.hz .mst .mhm-s > :not(header) + .mhm-sec { margin-top: 24px; } /* 40 + 24: sections 64 apart */
-.hz .mst-g + .mst-g { margin-top: 24px; }
+.hz .mst-g + .mst-g { margin-top: 40px; }
+.hz .mst-gh { margin: 0; }
+.hz .mst-gh + .mtm-rows > li:first-child .mtm-r { padding-top: 2px; min-height: 44px; }
+.hz .mst .mhm-s > :not(header) + .mhm-sec { margin-top: 40px; } /* sections 80 apart, groups 40, rows their own: three steps */
 .hz .mtm-r.mst-r { min-height: 56px; padding-top: 10px; padding-bottom: 10px; }
 </style>
 <div id="root"></div>
