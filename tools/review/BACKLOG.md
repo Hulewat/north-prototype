@@ -84,6 +84,11 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- Settings' crew levels, on hold (Seth, Dec 16: "it still needs to be thought out"). Open: levels count volume, so someone who
+  doesn't use an agent (not in sales) can't move and it reads against them; levels 2 to 4 unlock nothing. Proposed, not agreed:
+  only the agents that work for your seat, one unlock each ("works without asking"), measured on the last 20 drafts OK'd as
+  written, and a row that opens that agent's record in place (its drafts, what you changed, Stop asking at the top). Today's
+  rows are a readout with the level in the hover, no click.
 - The Ask bubble opens at the pointer and can cover the next tile's name (the product's placement, in the "Press K on a tile"
   film). Keep it, or open it where it never covers a neighbour's label?
 
