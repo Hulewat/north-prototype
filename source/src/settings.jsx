@@ -153,18 +153,19 @@ export const levelOf = (xp) => LEVELS.reduce((l, t, i) => (xp >= t ? i + 1 : l),
 // North's tick bar"): the share of the way to the top level
 export const CrewBar = ({ xp }) => <Bar pct={Math.min(100, Math.round((xp / LEVELS[LEVELS.length - 1]) * 100))} />;
 // what a hover adds (the chart's tooltip, visuals.jsx TipBody): how far to the next level, and the OKs behind it
+// the level lives here, not on the row (Seth, Dec 16: the levels "all the way over there … more type styles"): the row is a face,
+// a name and the bar
 export const crewTip = (xp, ch) => { const l = levelOf(xp), next = LEVELS[l];
-  return { title: next == null ? "Top level" : `${next - xp} more to level ${l + 1}`, rows: [{ k: "OK’d as written", v: String(xp) }, { k: "Changed first", v: String(ch) }] }; };
+  return { title: next == null ? `Level ${l}, the top` : `Level ${l}`, rows: [...(next == null ? [] : [{ k: `To level ${l + 1}`, v: `${next - xp} OKs` }]), { k: "OK’d as written", v: String(xp) }, { k: "Changed first", v: String(ch) }] }; };
 const GLIDE = { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }; // the sidebar's hover (agents.jsx GLIDE)
 function Crew({ onGo }) {
   const [hv, setHv] = useState(null), [top, setTop] = useState(0), at = useRef({ x: 0, w: 240 }), cur = CREW_XP.find(([id]) => id === hv);
   return <div className="st-cr" onPointerLeave={() => setHv(null)}>
-    <span className="st-cr-h">Your crew</span>
     <ul className="st-cr-l">{CREW_XP.map(([id, xp]) => <li key={id}>
       <button type="button" className="st-cr-r" onClick={() => onGo && onGo("agents")} aria-label={`${AGENTS[id].n}, level ${levelOf(xp)}`}
         onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setTop(e.currentTarget.offsetTop); setHv(id); }}>
         <AnimatePresence>{hv === id && <RowHover key="h" o={at.current} t={GLIDE} />}</AnimatePresence>
-        <AgentMark id={id} size={28} /><b>{AGENTS[id].n}</b><span className="st-cr-lv">Level {levelOf(xp)}</span><CrewBar xp={xp} /></button></li>)}</ul>
+        <AgentMark id={id} size={28} /><b>{AGENTS[id].n}</b><CrewBar xp={xp} /></button></li>)}</ul>
     {/* the tip sits over the row you're on and moves with you to the next (the Agents page's hover card, agents-team.jsx) */}
     <AnimatePresence>{cur && <motion.div key="tip" className="tip st-cr-tip" role="tooltip" initial={{ opacity: 0, scale: 0.94, top }} animate={{ opacity: 1, scale: 1, top }}
       exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }} transition={{ default: { type: "spring", visualDuration: 0.22, bounce: 0.12 }, top: { type: "spring", visualDuration: 0.3, bounce: 0.08 } }}>

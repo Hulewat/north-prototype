@@ -34,10 +34,10 @@ export function MSettings({ onMenu, onBack, onAsk, onPage }) {
           <Avatar me={me} phone />
           <div className="mtm-rt"><b>{me.n}</b><small><span className="mst-role">{me.role} · </span>{me.mail}</small></div>
         </section>
-        {/* your crew levels up, as desktop's column has it: each agent's level from what you OK'd as they wrote it (settings.jsx CREW_XP) */}
-        <div className="mst-g mst-crew"><h4 className="mst-gh">Your crew</h4>
-          <ul className="mtm-rows mst-pro">{CREW_XP.map(([id, xp]) => <li key={id}><button type="button" className="mtm-r mst-r mst-cr" onClick={() => onPage && onPage("agents")}>
-            <AgentMark id={id} size={32} /><span className="mtm-rt"><b>{AGENTS[id].n}</b><CrewBar xp={xp} /></span><em>Level {levelOf(xp)}</em></button></li>)}</ul></div>
+        {/* your crew, as desktop's column has it: a face, a name, North's tick bar (settings.jsx CREW_XP); no title, the faces say it */}
+        <div className="mst-crew">
+          <ul className="mtm-rows mst-pro">{CREW_XP.map(([id, xp]) => <li key={id}><button type="button" className="mtm-r mst-r mst-cr" onClick={() => onPage && onPage("agents")} aria-label={`${AGENTS[id].n}, level ${levelOf(xp)}`}>
+            <AgentMark id={id} size={32} /><span className="mtm-rt"><b>{AGENTS[id].n}</b><CrewBar xp={xp} /></span></button></li>)}</ul></div>
         <Sec title="What agents do without asking" i={1}>
           {ACT_GROUPS.map(([g, rows]) => <div key={g} className="mst-g"><h4 className="mst-gh">{g}</h4>
             <ul className="mtm-rows">{rows.map(([k, l]) => <Row key={k} l={l} on={s.acts[k]} set={(v) => setAct(k, v)} tip={earnedFor(s, k)} onTip={() => takeEarned(k)} />)}
