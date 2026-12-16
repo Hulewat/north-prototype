@@ -58,7 +58,7 @@ Scripts first (fast, no judgment), then the judgment checks on what changed in t
 - `node tools/review/lint.js` (every area) and `node tools/review/tokens.js` (no token colour typed as a hex; the CSS and JS
   tokens agree; the count of colours outside the system, which must not go up).
 - `tools/review/serve-case.sh`, then `node tools/review/case-smoke.js --all`, `node tools/review/case-align.js --all`
-  `node tools/review/case-turns.js --all`, `node tools/review/case-ask.js` and `node tools/review/case-motion.js --all`.
+  `node tools/review/case-turns.js --all`, `node tools/review/case-ask.js`, `node tools/review/case-motion.js --all` and `node tools/review/case-scroll.js --all`.
 - The prototype's opens and closes: `node tools/review/north-turns.js --all` (every width, every conversation and file).
 - Lining up and overlaps: on every page touched in the last day, at every width from 1024 to 2560 (the product and the system page), measure the edges that should match (the
   craft-check skill's measure.js: near-misses of 1 to 6px, anything cut off or past its frame) and read the screenshots for
