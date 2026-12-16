@@ -63,7 +63,7 @@ const A = arrData("all", "2026"), ENDS = A.end.slice(4, 10);
 const base = { text: C.navy, fill: C.navyFill, mark: null, owner: "Beyonce", keepLinked: true, secondary: "Pin to Dashboard", movers: [] };
 export const GOAL_TILES = {
   "goal-arr": { ...base, id: "goal-arr", label: "Close $40M ending ARR", value: "$38.94M", f: A.end[9] / A.end[11], foot: "Where it lands at this rate, $1.09M short", pct: "Behind", keyMonthly: [["Month end", "sw"], ["Month to date", "mtd"], ["Plan", "dot"]], pctColor: C.purpleT,
-    desc: "Ending ARR on December 31 against the $40.03M plan. At October’s rate it lands at $38.94M.", lenses: [["monthly", "Monthly"]],
+    desc: "Ending ARR on December 31, against the plan.", about: "Ending ARR on December 31 against the $40.03M plan. At October’s rate it lands at $38.94M.", /* about: what the chat says; desc: the tooltip, one line */ lenses: [["monthly", "Monthly"]],
     openFoot: "$1.09M short of the $40.03M plan", openPct: "Behind",
     series: { vals: ENDS, lo: 25, hi: 41, ticks: [25, 30, 35, 40], fmt: (v) => `$${v}M`, valFmt: $M, tgt: A.end[11], tLabel: `Plan ${$M(A.end[11])}`, start: A.start, now: A.end[9], plo: 24, phi: 41, pticks: [25, 30, 35, 40], pfmt: $Mf },
     
@@ -93,7 +93,7 @@ export const GOAL_TILES = {
         sit: "Their CSM left in September and the forecast had been counting all four as flat. Jordan’s team picked them up on Monday; Riley forecasts them until the new CSM starts.", state: "Covered" },
     ] },
   "goal-felix": { ...base, id: "goal-felix", label: "Portal live at 25 brokerages", value: "9 of 25", f: 9 / 25, foot: "16 to go", pct: "On pace", keyMonthly: [["Live", "sw"], ["This month", "mtd"], ["Goal", "dot"]],
-    desc: "Brokerages with Portal live on their site, against 25 by Dec 31. Sample figures.", lenses: [["monthly", "Monthly"]], openFoot: "9 of 25 brokerages live (sample)", openPct: "36%",
+    desc: "Brokerages with Portal live on their site.", lenses: [["monthly", "Monthly"]], openFoot: "9 of 25 brokerages live (sample)", openPct: "36%",
     series: { vals: [0, 0, 1, 3, 5, 9], lo: 0, hi: 25, ticks: [0, 10, 20], fmt: (v) => `${v}`, valFmt: (v) => `${v} live`, tgt: 25, tLabel: "Goal 25" },
     moves: [
       { k: "felix6", who: "riley", t: "Riley is booking setup calls for the 6 signed brokerages", stake: "2 this week (sample)",
@@ -102,12 +102,12 @@ export const GOAL_TILES = {
         sit: "Leaders from 14 brokerages, 9 of them customers. You open at 9:00, then Brightwater shows what Portal built for them. (Sample)", state: "Lisa has it" },
     ] },
   "goal-exp": { ...base, id: "goal-exp", label: "Book 40 expansion deals", value: "45", f: 1, foot: "Goal was 40", pct: "Ahead", keyMonthly: [["Booked", "sw"], ["This month", "mtd"], ["Goal", "dot"]], pctColor: C.teal,
-    desc: "Expansion deals booked this quarter, against a goal of 40. Sample figures.", lenses: [["monthly", "Monthly"]], openFoot: "45 booked against a goal of 40", openPct: "112%",
+    desc: "Expansion deals booked this quarter.", lenses: [["monthly", "Monthly"]], openFoot: "45 booked against a goal of 40", openPct: "112%",
     series: { vals: [8, 15, 23, 31, 38, 45], lo: 0, hi: 50, ticks: [0, 20, 40], fmt: (v) => `${v}`, valFmt: (v) => `${v} deals`, tgt: 40, tLabel: "Goal 40" },
     
     ok: "Doing its job: 45 booked against a goal of 40. Nothing here needs you.", moves: [] },
   "goal-ttv": { ...base, id: "goal-ttv", label: "Time to value under 15 days", value: "20.9d", f: 15 / 20.9, foot: "5.9 days over", pct: "Over", keyMonthly: [["Days to 10 handoffs", "line"], ["Ceiling", "dot"]], pctColor: C.purpleT,
-    desc: "Days for a new account to reach 10 Felix handoffs, against a 15-day ceiling. Lower is better.", lenses: [["monthly", "Monthly"]], openFoot: "20.9 days against the 15-day ceiling", openPct: "Over",
+    desc: "Days for a new account to reach 10 Felix handoffs.", lenses: [["monthly", "Monthly"]], openFoot: "20.9 days against the 15-day ceiling", openPct: "Over",
     series: { line: true, vals: [24.1, 23.5, 22.8, 22.0, 21.4, 20.9], lo: 12, hi: 26, ticks: [15, 20, 25], fmt: (v) => `${v}d`, valFmt: (v) => `${v.toFixed(1)}d`, tgt: 15, tLabel: "Ceiling 15.0d", unit: "d" },
     
     moves: [
@@ -232,8 +232,8 @@ function answerOf(t, m, moves, own = {}) {
   const q = t.toLowerCase(), hit = moves.find((mv) => keysOf(mv).some((w) => q.includes(w)));
   if (hit) return `${hit.t}. ${hit.why}${hit.stake && hit.stake !== "Your move" ? ` What it’s worth: ${lc(hit.stake)}.` : ""}`;
   if (/\b(who|owner|owns|whose)\b/.test(q) && moves.length) return moves.map((mv) => `${mv.t}: ${mv.state || own[mv.k] || (mv.rec ? `waiting on you (${lc(mv.rec.l)} is the recommendation)` : nameOf(mv.who))}.`).join(" ");
-  if (/\b(why|behind|short|gap|miss|over)\b/.test(q)) return `${m.desc}${moves.length ? ` The biggest move on it is ${lc(moves[0].t)} (${lc(moves[0].stake)}).` : ""}`;
-  return `${m.desc} ${moves.length ? `There ${moves.length === 1 ? "is one move" : `are ${moves.length} moves`} on it: ${listOf(moves.map((mv) => lc(mv.t)))}.` : m.ok}`;
+  if (/\b(why|behind|short|gap|miss|over)\b/.test(q)) return `${m.about || m.desc}${moves.length ? ` The biggest move on it is ${lc(moves[0].t)} (${lc(moves[0].stake)}).` : ""}`;
+  return `${m.about || m.desc} ${moves.length ? `There ${moves.length === 1 ? "is one move" : `are ${moves.length} moves`} on it: ${listOf(moves.map((mv) => lc(mv.t)))}.` : m.ok}`;
 }
 
 // the right side of an open goal: the moves, then North, in one scroll; the message box stays at the foot

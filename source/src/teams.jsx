@@ -17,7 +17,7 @@ import { AgentMark, AGENTS, RowHover } from "./agents.jsx";
 import { PHOTOS } from "./photos.js";
 import { PEOPLE } from "./team-talk.js";
 import { DotSphere, LetterLight, useTick } from "./goals.jsx";
-import { Bars, GeoCtx, geo, mix } from "./open-charts.jsx";
+import { Bars, GeoCtx, geo, mix, labW } from "./open-charts.jsx";
 import { Field } from "./forms.jsx";
 
 const EASE = [0.22, 1, 0.36, 1];
@@ -401,14 +401,14 @@ export function MarketingScore() {
   );
 }
 
-// ---- North's read: what changed and why, in a sentence or two, in the team's own numbers
+// ---- North's read: the one thing that matters, in a line or two (Seth, Dec 16: "too long of description"); the page under it has the rest
 const READ = {
-  Marketing: "October beat goal on demos and revenue, and events carried it: 52 of 154 demos and $659K of the revenue, around SaaStr. Nothing like it is booked until Nov 19, so November’s 149-demo goal needs something else. Pipeline closed $14K short.",
-  Sales: `New ARR is $${GOAL}K behind pace, and six October deals worth $143K can still close. Outbound is the gap: 23% of pace.`,
-  Onboarding: "Activations are on pace. Getting a new customer to ten Felix handoffs takes 20.9 days, 5.9 over the 15-day ceiling, and most of it is the last step.",
-  "Customer Value": "Customers are staying: GRR is 97.7% and at-risk ARR is $1.98M, well under its $5.50M ceiling. Brightline’s 30 seats are the biggest single risk.",
-  RevOps: "Marketing can’t see what its money buys: none of its 10 channels has spend or a goal entered. New-logo numbers wait on the HubSpot sync Dustin’s building, and 47 open deals are past their close date, which inflates the forecast.",
-  "Product & Eng": "Felix handoffs are on pace at 9.61 per 1,000. Usage is behind: 1,577 daily active users against 1,700.",
+  Marketing: "Events carried October: a third of the demos and half the revenue. Nothing like it is booked for November.",
+  Sales: `New ARR is $${GOAL}K behind pace, and Outbound is the gap, at 23% of pace.`,
+  Onboarding: "Activations are on pace, but time to value is 20.9 days, 5.9 over the ceiling.",
+  "Customer Value": "Customers are staying, at 97.7% GRR. Brightline’s 30 seats are the biggest risk.",
+  RevOps: "Marketing can’t see what its money buys: no channel has spend or a goal entered.",
+  "Product & Eng": "Felix handoffs are on pace. Daily active users are behind, at 1,577 of 1,700.",
 };
 export function TeamRead({ dept }) { const t = READ[dept]; if (!t) return null;
   return <motion.p className="tm-read" {...IN(0)}><span>{t}</span></motion.p>; }
@@ -475,8 +475,7 @@ const WK = [["Aug 17", 31], ["Aug 24", 24], ["Aug 31", 23], ["Sep 7", 24], ["Sep
 
 // Company Health's bar chart, drawn at this section's own width (one viewBox unit a pixel, so its type matches the Dashboard's), with
 // the Dashboard's key under it. It builds in once, as the page opens
-// a y-axis label's width in the chart's own type (11px, 500), read from the page's font
-const labW = (t) => { const c = (labW.c ||= document.createElement("canvas").getContext("2d")); c.font = `500 11px ${getComputedStyle(document.body).fontFamily}`; return c.measureText(t).width; };
+
 function TeamBars({ cols, hi, ticks, fmt, now, sel, onPick, keys, ask, H = 230 }) {
   const ref = useRef(null), [w, setW] = useState(0), [p, setP] = useState(0);
   useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth))); ro.observe(el); setW(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);

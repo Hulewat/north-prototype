@@ -134,6 +134,14 @@ None yet.
   charts do) so type stays 11px at every width. Then a desktop check at 1024: no chart label under 9px, as lint's check 5 does
   on the phone.
 
-- (Dec 16, Needs Seth) The chat's top bar shows the conversation's name, and on a new conversation that's the question itself, said
-  twice with the bubble right under it ("What do I need to do today?"). Keep a short name there (as the Claude app does: "Today's
-  plan"), or no title, like Your Day and Work now? lint 19 skips `.nmc-title` until this is decided.
+- (Dec 16, done) The chat's top bar has no title (Seth: "i dont think we need anything"); lint 19 covers the chat again.
+
+- (Dec 16) north-turns at 1024/2560 reports a different one-off stall or 8px snap almost every run (MessagePort / FrameRequestCallback
+  script time): noise from frame timing, not the build. Make it repeat a failing open or close twice more and report it only if it
+  fails again, so a real regression stands out. (The known 2560 sidebar snap repeats every run: a real one, still open.)
+- (Dec 16, NEXT after the day's items) Desktop's open tile at 1024 is broken (before today's work too): the side panel keeps 420px, the
+  chart gets ~230px, its tabs ride over the title and its key stacks. The side panel should scale with the tile (or stack under the
+  chart below ~900px), and the chart draw at its real width.
+
+- (Dec 16) lint's surface checks (white box with an edge, pills, grey moves) read only the phone. Give lint a desktop pass at 1024 and 2560
+  over the Dashboard (a tile open), Company Health, ARR movement and a file page, so a white dropdown on a cream tile is caught there too.

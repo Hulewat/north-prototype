@@ -12,9 +12,10 @@ import { setOwn, useGoalStore } from "./goals.jsx";
 import { ANSWERS } from "./chat.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
 import { NorthLogo } from "./marks.jsx";
-import { METRICS, DOC_BOARD, LensChart, LensKey, moverList } from "./App.jsx";
+import { METRICS, DOC_BOARD, LensChart, LensKey, moverList, rangesFor } from "./App.jsx";
+import { Pick } from "./mhealth.jsx";
 import { GeoCtx, geo } from "./open-charts.jsx";
-import { MotionCtx } from "./visuals.jsx";
+import { MotionCtx, DescTip } from "./visuals.jsx";
 import { C, bezier } from "./lib.js";
 import { PHOTOS } from "./photos.js";
 
@@ -121,10 +122,13 @@ export function NorthAsk({ onAsk, target = null, api = null, say = null }) {
 // (the biggest movers, what's moving the goal, or the file's parts). Rows that are decisions open that decision.
 // desktop's own open-tile chart (LensChart: monthly, pace, by segment, what moved it), drawn at the phone's width. Its tooltips
 // and build-in read the same motion settings desktop's do
-function TileChart({ m, lens }) { const p = usePlay(T.build * 1.45, T.buildDelay + 120); return <MotionCtx.Provider value={MCTX}><GeoCtx.Provider value={geo(353, 210)}><LensChart m={m} lens={lens} p={p} /></GeoCtx.Provider></MotionCtx.Provider>; }
+function TileChart({ m, lens, range }) { const p = usePlay(T.build * 1.45, T.buildDelay + 120); return <MotionCtx.Provider value={MCTX}><GeoCtx.Provider value={geo(353, 210)}><LensChart m={m} lens={lens} p={p} range={range} /></GeoCtx.Provider></MotionCtx.Provider>; }
 // (num: the number, under the tabs and over the chart it's drawn from: Seth, Dec 16)
 function Lenses({ m, onAsk, num }) {
   const opts = m.lenses || [["monthly", "Monthly"]], [lens, setLens] = useState(opts[0][0]);
+  // the Monthly chart's window: Company Health's own date menu, the windows this metric's history fills (Seth, Dec 16: "we should add
+  // the filter"); a new window rebuilds the chart the way it first drew
+  const [range, setRange] = useState("6"), rs = rangesFor(m);
   return (<div className="mhd-lens">
     {opts.length > 1 && <div className="mhd-seg" role="tablist">{opts.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={k === lens} className={k === lens ? "is-on" : ""} onClick={() => setLens(k)}>
       {k === lens && <motion.i layoutId={`seg-${m.id}`} className="mhd-seg-on" transition={{ type: "spring", visualDuration: 0.3, bounce: 0.1 }} />}<span>{l}</span></button>)}</div>}
@@ -134,7 +138,8 @@ function Lenses({ m, onAsk, num }) {
           const q = (sel) => [...t.querySelectorAll(sel)].map((x) => x.textContent.trim()), eb = q(".tip-e")[0] || "", ti = q(".tip-t")[0] || "";
           const rows = [...t.querySelectorAll(".tip-r")].map((r) => { const k = (r.querySelector("span")?.textContent || "").replace(/^To /, "to ").replace(/^Vs /, "vs "), v = r.querySelector("b")?.textContent || ""; return v ? `${v} ${k}` : k; }).filter(Boolean);
           onAsk({ text: `What’s behind ${eb || "this"}${ti ? `, ${ti}` : ""}?`, about: m.label, reply: `${m.label} in ${eb} was ${ti}${rows.length ? `: ${rows.join(", ")}` : ""}.` }); }} initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(3px)", transition: { duration: 0.18 } }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}>
-        <TileChart m={m} lens={lens} /><LensKey m={m} lens={lens} /></motion.div>
+        {lens === "monthly" && rs.length > 0 && <div className="mhd-range" onClick={(e) => e.stopPropagation()}><Pick label={(rs.find((r) => r[0] === range) || rs[0])[1]} groups={[[null, rs.map(([k, l]) => [k, l]), range, setRange]]} /></div>}
+        <TileChart key={range} m={m} lens={lens} range={range} /><LensKey m={m} lens={lens} /></motion.div>
     </AnimatePresence></div>);
 }
 const tContentT = { duration: 0.42, ease: [0.22, 1, 0.36, 1] };
@@ -185,10 +190,8 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
           </motion.div>}
           <motion.div className="mhd-rest" variants={LIST()} initial="hidden" animate="show" exit="gone">
             {!carry && <motion.div className="mhd-t" variants={ITEM} transition={tContentT}><h3>{sub ? <button type="button" className="mhd-tt" aria-expanded={tip} onClick={() => setTip(!tip)}>{title}</button> : title}</h3>
-              {/* desktop's own description tooltip (App.jsx MetricTile .mo-tip: paper, its edge, the tip spring), under the title here
-                  with its point up at it (Seth, Dec 16: "is this our tool tip") */}
-              <AnimatePresence>{tip && <motion.span key="tip" className="mo-tip mhd-tip" role="tooltip" initial={{ opacity: 0, y: -4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }} transition={MCTX.D.tip}>
-                {sub}{x.owner ? ` Owner: ${x.owner}.` : ""}</motion.span>}</AnimatePresence></motion.div>}
+              {/* the chat's tooltip (DescTip in .tip), the one every title's description uses, under the title here (Seth, Dec 16) */}
+              <AnimatePresence>{tip && <motion.div key="tip" className="tip mo-tip mhd-tip" role="tooltip" initial={{ opacity: 0, y: -4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }} transition={MCTX.D.tip}><DescTip text={sub} owner={x.owner} /></motion.div>}</AnimatePresence></motion.div>}
             {x.doc && <motion.div className="mhd-art" variants={ITEM} transition={tContentT}><DocArt id={x.id} live /></motion.div>}
             {!charted && num && <motion.div variants={ITEM} transition={tContentT}>{num}</motion.div>}
             {charted && <motion.div variants={ITEM} transition={tContentT}><Lenses m={x} num={num} onAsk={(o) => { onClose(); onAsk(o); }} /></motion.div>}

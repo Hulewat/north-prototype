@@ -7,7 +7,7 @@ import { C, bezier, clamp, stag, win, toMotion, useReplay, prefersReduced, useGr
 import { Drop, TEAM_SIZES, FELIX } from "./drop.jsx";
 import { DateRange, drPreset } from "./daterange.jsx";
 import { MonthlyBars, MonthlyLine, PaceLine, GeoCtx, geo, mix, labW } from "./open-charts.jsx";
-import { TipBody } from "./visuals.jsx";
+import { TipBody, DescTip } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { PinIcon, AskChartIcon, PinButton, AskButton, SyncAllButton, SyncButton, useActions } from "./actions.jsx";
 
@@ -704,7 +704,7 @@ function HeatOpen({ r, c, W, M, onClose, go }) {
           </div>
         </motion.div>
         <AnimatePresence>
-          {tip && <motion.span className="mo-tip hx-tip" initial={{ opacity: 0, y: 4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: 4, transition: { duration: 0.12 } }} transition={toMotion(M.tip)}>{m.desc}</motion.span>}
+          {tip && <motion.div className="tip mo-tip hx-tip" role="tooltip" initial={{ opacity: 0, y: 4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: 4, transition: { duration: 0.12 } }} transition={toMotion(M.tip)}><DescTip text={m.desc} owner={m.owner} /></motion.div>}
         </AnimatePresence>
         <motion.div className="mt-foot hx-foot" initial={{ height: 33.5, paddingLeft: 14, paddingRight: 14, fontSize: 13, backgroundColor: h.solid || h.bg, color: h.ink }} animate={{ height: 43, paddingLeft: 26, paddingRight: 26, fontSize: 16, backgroundColor: h.solid || h.bg, color: h.ink }} exit={{ height: 33.5, paddingLeft: 14, paddingRight: 14, fontSize: 13, backgroundColor: h.solid || h.bg, color: h.ink }} transition={{ default: Tx, backgroundColor: { duration: 0.3 }, color: { duration: 0.3 } }}>
           <span>{m.openFoot}</span>

@@ -117,9 +117,18 @@ taken apart" shows this page under Foundations.
   The next group sits clearly further: the list 28px under the key. Never one even step down the page, and never a hole: no
   gap between blocks over 48px (lint checks). Its Back and tools sit where the page under it keeps the menu, under the status
   bar (--sat), never higher.
-- **What a number is goes in the title's tooltip.** The title has a dotted underline; a tap opens North's own description
-  tooltip (.mo-tip: paper, its edge, the tip spring) under it, its point up at the title, over everything under it (lint
-  opens it and checks every point of it is on top). Esc or a tap outside closes it. Never a new tooltip style.
+- **What a number is goes in the title's tooltip.** The title has a dotted underline; a tap (a hover on desktop) opens the
+  chat's tooltip (.tip, DescTip in visuals.jsx: one plain sentence in its 12px type, then Owner as one of its rows) under the title,
+  over everything under it (lint opens it and checks every point of it is on top). Esc or a tap outside closes it.
+- **A dropdown takes the surface it sits on:** cream on a cream card or page, white on the page's white (Seth, Dec 16: "can we
+  make all the dropdowns when its on a cream bg cream?"). Cream surfaces set `--dd-fill`; every dropdown's button and menu read it
+  (Drop's .fpick and .am-dd-m, the chat's menu, the goal card's). Never a white box on cream.
+- **There is one tooltip: the chat's (.tip).** A chart's, a description's and the Agents scene's alike; no pointer, no other
+  surface (Seth, Dec 16: "these tool tips are different than the chat tooltips why aren't they the same?"). lint flags any
+  role="tooltip" that isn't a .tip.
+- **A description is one plain sentence, under 90 characters:** what the number is. No caveats ("Sample figures"), nothing the
+  title already says (the goal's amount), nothing the chat should say instead (where it lands goes in `about`, for the chat).
+  A team's read is the one thing that matters, under 120 characters (Seth, Dec 16: "too long of description"). lint checks both.
 - **The number sits under the tabs, over the chart it's drawn from.** A goal's number keeps its gap under it ("$1.09M short of
   the $40.03M plan") and no verdict word: "Behind" is what the chart already shows. A metric's month to date is the chart's
   touch, not a line under it.
@@ -142,10 +151,15 @@ taken apart" shows this page under Foundations.
   axis), the Dashboard's, a team page's and a breakdown's alike (lint checks both).
 - **A page you went into keeps its top clean when scrolled:** it scrolls as one layer under a paper band (the phone's top band,
   on paper) that's solid behind Back and the tools and fades before the title's resting place; nothing rides over Back (lint 21).
+- **A monthly chart has its window** (Seth, Dec 16: "we should add the filter"): the product's own filter menu (the phone's date
+  menu, desktop's Drop), top left of the chart it sets, on the Monthly view only: Last 3 months, Last 6 months (the default), Year
+  to date, Last 12 months. A metric offers only the windows its history fills (Felix ARR starts in May 2026), and the months come
+  from the ARR source (arr-data), never made up. A new window redraws the chart the way it first drew; the number and the list
+  stay this month's. Where 12 months crowd a phone, every other month is labelled, the newest always.
 - **Today never collides with a date.** On a chart's date row Today always shows, and any date within 8px of it gives way; check a
   month's chart as of its last days with `?today=30` (lint does).
-- **No title in the phone's top bar, scrolled or not.** The bar holds the menu (or Back) and its moves; the page's own heading
-  already said where you are (Seth, Dec 16: "we dont need this headline on scroll"). lint checks.
+- **No title in the phone's top bar, scrolled or not, the chat's too.** The bar holds the menu (or Back) and its moves; the page's
+  own heading, or the question right under it, already said where you are (Seth, Dec 16: "we dont need this headline on scroll"). lint checks.
 - **North's read starts on the page's edge, with no logo before it** (Seth, Dec 16: "remove the logo. it throws off
   everything"). A team page's, a breakdown's and a deal's read alike.
 - **A breakdown's figures come before its chart,** desktop and phone: the read, the stats, then the chart they come from, then

@@ -120,7 +120,7 @@ const CHECKS = () => {
     for (let i = 1; i < kids.length; i++) { const g = kids[i][1].top - kids[i - 1][1].bottom; if (g > 48) { out.push(`${Math.round(g)}px of nothing above ${name(kids[i][0])}`); break; } } }
   // 19. no title in a phone page's top bar: scrolled or not, the bar holds the menu and its moves, the page's heading says where you
   // are (Seth, Dec 16: "we dont need this headline on scroll and its not even centered")
-  for (const h of document.querySelectorAll('.nmc-top, .mhm-top, .mx-top')) { if (!vis(h)) continue; const t = [...h.querySelectorAll('b, h1, h2, h3, span, p')].filter((e) => vis(e) && !e.closest('button') && !e.matches('.nmc-title') /* a conversation's name: BACKLOG "Needs Seth" */ && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+  for (const h of document.querySelectorAll('.nmc-top, .mhm-top, .mx-top')) { if (!vis(h)) continue; const t = [...h.querySelectorAll('b, h1, h2, h3, span, p')].filter((e) => vis(e) && !e.closest('button') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
     if (t.length) out.push(`a title in the phone's top bar: ${name(t[0])}`); }
   // 20. a chart stands on the page's edge: its widest y label starts where the chart's box does, the edge the words above and below
   // keep (Seth, Dec 16: "this isnt even aligned the graph to everything else"), never a fixed gutter with short labels inset
@@ -146,6 +146,16 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   // a routine's card never offers Turn off (Seth, Dec 15): that's on Agents, or asked in the chat
   const rt = require('fs').readFileSync(path.resolve(__dirname, '../../source/src/routines.jsx'), 'utf8');
   if (/>\s*Turn off\s*<\/button>/.test(rt)) out.push('Turn off as a button on a routine card (routines.jsx): it lives on Agents and in the chat');
+  // a number's description is one sentence under 90 characters, and a team's read under 120 (Seth, Dec 16: "too long of description")
+  const SRC = (f) => require('fs').readFileSync(path.resolve(__dirname, '../../source/src/' + f), 'utf8');
+  for (const f of ['App.jsx', 'chat.jsx', 'goals.jsx']) { const t = SRC(f);
+    for (const m of t.matchAll(/desc: "([^"]*)"/g)) if (m[1].length > 90 || (m[1].match(/[.!?](\s|$)/g) || []).length > 1) out.push(`a description longer than one short sentence (${f}): "${m[1].slice(0, 50)}…"`);
+    for (const m of t.matchAll(/tg\("[^"]+", "[^"]+", "[^"]*", "[^"]*", [^,]+, "[^"]*", "[^"]*", "([^"]*)"/g)) if (m[1].length > 90 || (m[1].match(/[.!?](\s|$)/g) || []).length > 1) out.push(`a goal's description longer than one short sentence: "${m[1].slice(0, 50)}…"`); }
+  { const t = SRC('teams.jsx'), r = t.slice(t.indexOf('const READ = {'), t.indexOf('};', t.indexOf('const READ = {')));
+    for (const m of r.matchAll(/:\s*["`]([^"`]*)["`]/g)) if (m[1].length > 120) out.push(`a team's read over 120 characters: "${m[1].slice(0, 50)}…"`); }
+  // every tooltip is the chat's (.tip): a role="tooltip" built from anything else is a second tooltip (Seth, Dec 16: "why aren't they the same?")
+  for (const f of require('fs').readdirSync(path.resolve(__dirname, '../../source/src')).filter((x) => x.endsWith('.jsx'))) { const t = SRC(f);
+    for (const m of t.matchAll(/<[^<>]*role="tooltip"[^<>]*>/g)) if (!/className="tip[ "]|className="tip"/.test(m[0])) out.push(`a tooltip that isn't the chat's .tip (${f}): ${m[0].slice(0, 60)}`); }
   return out; })();
 
 (async () => {
@@ -163,6 +173,8 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
     day: [['your day', () => page('Your Day')], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
     dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['tile tooltip', async () => { await page('Dashboard'); await tap('.mhm-key', 3); await W(1500); await tap('.mhd-tt'); await W(700); }],
       // the month drawn as of its second-to-last day: Today and Oct 31 never touch (Seth, Dec 16: "what would happen if it was a day over")
+      // the Monthly chart's widest window (Seth, Dec 16: the date filter): 12 months on a phone, labels thinned, nothing touching
+      ['tile 12 months', async () => { await page('Dashboard'); await p.locator('.mhm-key').nth(1).evaluate((e) => e.scrollIntoView({ block: 'center' })); await W(400); await tap('.mhm-key', 1); await W(1800); await tap('.mhd-range .mmt-dm-b'); await W(500); await p.locator('.mch-pick-m button', { hasText: 'Last 12 months' }).click(); await W(1800); }],
       ['pace at month end', async () => { await p.goto('about:blank'); await p.goto(URL + '?today=30#dashboard'); await W(2600); await tap('.mhm-key', 3); await W(1500); await p.locator('.mhd-seg button', { hasText: 'Pace' }).click(); await W(1600); }], ['goal detail', async () => { await page('Dashboard'); await tap('.mhm-goal'); await W(1500); }]],
     work: [['work list', () => page('Work')], ['work grid', async () => { await tap('button[aria-label="Grid"]'); await W(900); }], ['need page', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1300); }],
       ['job page', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 1); await W(1300); }], ['file', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 2); await W(1500); }],

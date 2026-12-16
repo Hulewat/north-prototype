@@ -54,6 +54,11 @@ export function useKeyField(n, pitch, centerPx) {
 // ---------- tooltip body: lines arrive one after another; when the target changes, the old lines lift away and the new ones rise in
 const tipLine = { hide: { opacity: 0, y: 5, filter: "blur(2px)" }, show: { opacity: 1, y: 0, filter: "blur(0px)" } };
 // act: what clicking does, when it isn't asking North (a team chart's column opens its breakdown)
+// what a number is, in the chat's own tooltip (.tip): one plain sentence in its type, then who owns it as one of its rows (Seth,
+// Dec 16: "these tool tips are different than the chat tooltips why aren't they the same?"). Used by every title's tooltip
+export function DescTip({ text, owner }) {
+  return <div className="tip-in"><p className="tip-d">{text}</p>{owner && <div className="tip-r is-sep"><span>Owner</span><b>{owner}</b></div>}</div>;
+}
 export function TipBody({ id, eyebrow, title, rows, act }) {
   return (
     <AnimatePresence mode="popLayout" initial={false}>

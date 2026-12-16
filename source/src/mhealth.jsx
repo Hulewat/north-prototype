@@ -33,7 +33,7 @@ const at = (e) => e.currentTarget;
 
 // ---- a filter: its words and a chevron; a glass menu drops from it, the one you're on ticked (mmeet.jsx DateMenu, its classes).
 // groups: [[heading | null, options, value, set]]
-function Pick({ label, groups, right }) {
+export function Pick({ label, groups, right }) {
   const [on, setOn] = useState(false), ref = useRef(null);
   useEffect(() => { if (!on) return; const f = (e) => { if (ref.current && !ref.current.contains(e.target)) setOn(false); }; addEventListener("pointerdown", f, true); return () => removeEventListener("pointerdown", f, true); }, [on]);
   return <span className="mmt-dm mch-pick" ref={ref}>
