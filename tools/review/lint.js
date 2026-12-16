@@ -92,7 +92,7 @@ const CHECKS = () => {
     const ts = [...document.querySelectorAll('svg text')].filter((t) => vis(t) && seen(t) && t.textContent.trim() && !t.closest('.fm-b .rt-fit, .mwk-prev, .mhm-btile') && onTop(t));
     const bx = ts.map((t) => t.getBoundingClientRect()); let hit = null;
     for (let i = 0; i < ts.length && !hit; i++) for (let j = i + 1; j < ts.length; j++) { const a = bx[i], b2 = bx[j];
-      if (a.left < b2.right - 1 && b2.left < a.right - 1 && Math.min(a.bottom, b2.bottom) - Math.max(a.top, b2.top) > Math.min(a.height, b2.height) / 2) { /* (two lines of one label only graze) */ hit = `chart labels overlap: "${ts[i].textContent.slice(0, 14)}" and "${ts[j].textContent.slice(0, 14)}"`; break; } }
+      if (a.left < b2.right + 5 && b2.left < a.right + 5 && Math.min(a.bottom, b2.bottom) - Math.max(a.top, b2.top) > Math.min(a.height, b2.height) / 2) /* closer than 6px on one line reads as touching */ { /* (two lines of one label only graze) */ hit = `chart labels overlap: "${ts[i].textContent.slice(0, 14)}" and "${ts[j].textContent.slice(0, 14)}"`; break; } }
     if (hit) out.push(hit); }
   // 15. a layer you open sits on top of what's under it (Seth, Dec 16: the title's tooltip "appears behind" the tabs). Every point
   // inside a tooltip, menu or sheet has to hit the layer itself (pointer-events set on for the test, so a hover tooltip counts)
@@ -157,7 +157,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   const STATES = {
     chat: [['chat home', load], ['chat answer', async () => { await tap('.mh-front'); await W(6500); }], ['menu', async () => { await load(); await p.click('.nmc-menu'); await W(800); }]],
     day: [['your day', () => page('Your Day')], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
-    dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['tile tooltip', async () => { await page('Dashboard'); await tap('.mhm-key', 3); await W(1500); await tap('.mhd-tt'); await W(700); }], ['goal detail', async () => { await page('Dashboard'); await tap('.mhm-goal'); await W(1500); }]],
+    dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['tile tooltip', async () => { await page('Dashboard'); await tap('.mhm-key', 3); await W(1500); await tap('.mhd-tt'); await W(700); }],
+      // the month drawn as of its second-to-last day: Today and Oct 31 never touch (Seth, Dec 16: "what would happen if it was a day over")
+      ['pace at month end', async () => { await p.goto('about:blank'); await p.goto(URL + '?today=30#dashboard'); await W(2600); await tap('.mhm-key', 3); await W(1500); await p.locator('.mhd-seg button', { hasText: 'Pace' }).click(); await W(1600); }], ['goal detail', async () => { await page('Dashboard'); await tap('.mhm-goal'); await W(1500); }]],
     work: [['work list', () => page('Work')], ['work grid', async () => { await tap('button[aria-label="Grid"]'); await W(900); }], ['need page', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1300); }],
       ['job page', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 1); await W(1300); }], ['file', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 2); await W(1500); }],
       ['+ menu', async () => { await page('Work'); await tap('.mwk-ib[aria-label="Make something"]'); await W(600); }]],

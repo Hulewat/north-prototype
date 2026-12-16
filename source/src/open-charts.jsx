@@ -12,7 +12,7 @@ export const CW = 641, CH = 190;
 export const geo = (cw = 641, ch = 190, n = 6, x0 = 44) => { const pitch = (cw - x0) / n; return { n, CW: cw, CH: ch, x0, top: 20, base: ch - 22, pitch, MX: (i) => x0 + pitch * i + pitch / 2, bw: Math.min(44, pitch * 0.62) }; };
 export const GeoCtx = createContext(geo());
 // a y-axis label's width in the charts' own type (11px, 500), in the page's font
-export const labW = (t, px = 11) => { const c = (labW.c ||= document.createElement("canvas").getContext("2d")); c.font = `500 ${px}px ${getComputedStyle(document.body).fontFamily}`; return c.measureText(t).width; };
+export const labW = (t, px = 11, wt = 500) => { const c = (labW.c ||= document.createElement("canvas").getContext("2d")); c.font = `${wt} ${px}px ${getComputedStyle(document.body).fontFamily}`; return c.measureText(t).width; };
 // a chart's y-axis gutter fits its widest label and the 8px Axis keeps to the plot, so that label stands on the same left edge as
 // the words above and below the chart (Seth, Dec 16: "this isnt even aligned the graph to everything else"). Its key, beside it in
 // the same box, is centred past the gutter (--ax)
@@ -270,16 +270,25 @@ function MonthlyLineIn({ p, vals, lo, hi, ticks, tgt, tLabel, color, fmt = (v) =
 
 // ---------- Pace this month — actual (metric colour, stripes) vs the straight pace line to the month's target
 export const PaceLine = (pr) => <FitAxis labels={pr.ticks.map(pr.fmt || String)}><PaceLineIn {...pr} /></FitAxis>;
+// the sample's today is Oct 27; ?today=N draws the month as of another day, so a check can see the chart on the month's first and
+// last days (Seth, Dec 16: "what would happen if it was a day over")
+const TODAY = (() => { try { const v = +new URLSearchParams(location.search).get("today"); return v >= 2 && v <= 31 ? v : 27; } catch { return 27; } })();
 function PaceLineIn({ p, start, tgt, now, lo, hi, ticks, fmt = (v) => String(v), color, wob = 0.03 }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const [hv, setHv] = useState(null);
   const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
   const DX = (d) => x0 + ((d - 1) / 30) * (CW - x0 - 6);
-  const pts = []; for (let d = 1; d <= 27; d++) pts.push([DX(d), Y(start + ((now - start) * (d - 1)) / 26 + (d > 1 && d < 27 ? wob * Math.sin(d * 0.9) : 0))]);
-  const s = SWEEP(win(p, 0.1, 0.85)), sx = lerp(pts[0][0], pts[26][0], s);
+  const T = TODAY, L = T - 1; // today, and the last point's index
+  const pts = []; for (let d = 1; d <= T; d++) pts.push([DX(d), Y(start + ((now - start) * (d - 1)) / L + (d > 1 && d < T ? wob * Math.sin(d * 0.9) : 0))]);
+  // the dates under it: Today always shows; a date that would come within 8px of it gives way (Today and Oct 31 never touch)
+  const dates = [[1, "Oct 1"], [8, "Oct 8"], [15, "Oct 15"], [22, "Oct 22"], [31, "Oct 31"]].filter(([d]) => d !== T).map(([d, t]) => ({ d, t, x: d === 31 ? CW : DX(d), a: d === 31 ? "end" : d === 1 ? "start" : "middle" }));
+  const box = (o, w) => (o.a === "end" ? [o.x - w, o.x] : o.a === "start" ? [o.x, o.x + w] : [o.x - w / 2, o.x + w / 2]);
+  const tw = labW("Today", 11, 600), now0 = { d: T, t: "Today", x: Math.min(CW - tw / 2, Math.max(x0 + tw / 2, DX(T))), a: "middle" }, nb = box(now0, tw); // inside the plot's ends
+  const marks = [...dates.filter((o) => { const b = box(o, labW(o.t, 11, 400)); return b[1] < nb[0] - 8 || b[0] > nb[1] + 8; }), now0];
+  const s = SWEEP(win(p, 0.1, 0.85)), sx = lerp(pts[0][0], pts[L][0], s);
   const pace = SWEEP(win(p, 0.02, 0.7));
-  const at = (x) => { let k = 1; while (k < 26 && pts[k][0] < x) k++; const [xa, ya] = pts[k - 1], [xb, yb] = pts[k]; return ya + ((yb - ya) * (x - xa)) / (xb - xa); };
-  const stripes = []; for (let x = pts[0][0] + 2; x < pts[26][0]; x += 4) stripes.push(x);
+  const at = (x) => { let k = 1; while (k < L && pts[k][0] < x) k++; const [xa, ya] = pts[k - 1], [xb, yb] = pts[k]; return ya + ((yb - ya) * (x - xa)) / (xb - xa); };
+  const stripes = []; for (let x = pts[0][0] + 2; x < pts[L][0]; x += 4) stripes.push(x);
   const dot = win(p, 0.82, 1), tdot = win(p, 0.66, 0.8);
   return (
     <svg viewBox={`0 0 ${CW} ${CH}`} className="mo-svg">
@@ -293,14 +302,14 @@ function PaceLineIn({ p, start, tgt, now, lo, hi, ticks, fmt = (v) => String(v),
       <line x1={DX(1)} y1={Y(start)} x2={lerp(DX(1), DX(31), pace)} y2={lerp(Y(start), Y(tgt), pace)} stroke={C.pace} strokeWidth="1.25" />
       <circle cx={DX(31)} cy={Y(tgt)} r={(hv === "t" ? 4.5 : 3) * tdot} fill={C.target} style={{ transition: "r .2s" }} />
       <text x={CW} y={Y(tgt) - 10} textAnchor="end" fontSize="11" fontWeight="600" fill={C.target} opacity={tdot}>{fmt(tgt)} target</text>
-      <circle cx={pts[26][0]} cy={pts[26][1]} r={(hv === "n" ? 5 : 3.5) * dot} fill={color} style={{ transition: "r .2s" }} />
+      <circle cx={pts[L][0]} cy={pts[L][1]} r={(hv === "n" ? 5 : 3.5) * dot} fill={color} style={{ transition: "r .2s" }} />
       <circle cx={DX(31)} cy={Y(tgt)} r="10" fill="transparent" onPointerEnter={() => setHv("t")} onPointerLeave={() => setHv(null)} />
-      <circle cx={pts[26][0]} cy={pts[26][1]} r="10" fill="transparent" onPointerEnter={() => setHv("n")} onPointerLeave={() => setHv(null)} />
+      <circle cx={pts[L][0]} cy={pts[L][1]} r="10" fill="transparent" onPointerEnter={() => setHv("n")} onPointerLeave={() => setHv(null)} />
       <DotTip x={DX(31)} y={Y(tgt)} title={`October target · ${fmt(tgt)}`} sub="The pace line runs straight to it" show={hv === "t"} />
-      <DotTip x={pts[26][0]} y={pts[26][1]} title={`Today · ${fmt(now)}`} sub={`Pace by now ${fmt(start + ((tgt - start) * 26) / 30)}`} show={hv === "n"} />
-      {[[1, "Oct 1"], [8, "Oct 8"], [15, "Oct 15"], [22, "Oct 22"], [27, "Today"], [31, "Oct 31"]].map(([d, t]) => (
-        <text key={d} x={d === 31 ? CW : DX(d)} y={base + 15} textAnchor={d === 31 ? "end" : d === 1 ? "start" : "middle"} fontSize="11" fontWeight={d === 27 ? 600 : 400}
-          fill={d === 27 ? color : C.ink} opacity={win(p, 0, 0.3)}>{t}</text>
+      <DotTip x={pts[L][0]} y={pts[L][1]} title={`Today · ${fmt(now)}`} sub={`Pace by now ${fmt(start + ((tgt - start) * L) / 30)}`} show={hv === "n"} />
+      {marks.map(({ d, t, x, a }) => (
+        <text key={d} x={x} y={base + 15} textAnchor={a} fontSize="11" fontWeight={d === T ? 600 : 400}
+          fill={d === T ? color : C.ink} opacity={win(p, 0, 0.3)}>{t}</text>
       ))}
     </svg>
   );

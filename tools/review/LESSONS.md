@@ -27,7 +27,7 @@ phone parity (desktop can do it, the phone can't) · state (a state nobody opene
 | Dec 16 | "the numbers should be at the top ... above the graph" | rhythm | order was desktop's habit, never asked | DESIGN-RULES: figures, then the chart they come from | breakdowns, desktop and phone |
 | Dec 16 | "remove the logo. it throws off everything" | on the edge | the logo pushed the read off the edge; no check measured a block's first word | DESIGN-RULES; overnight edge sweep | every North read |
 | Dec 16 | "we dont need this headline on scroll and its not even centered" | said twice | nobody scrolled the page and looked at the bar | lint 19: no title in the phone's top bar | Your Day and Work |
-| Dec 16 | "today and oct 31 would be on top of each other" | state | the sample date never puts today near the month's end | heavy.js / states: every chart drawn with today on the last days | (in progress) |
+| Dec 16 | "today and oct 31 would be on top of each other" | state | the sample date never puts today near the month's end; labels 4px apart weren't counted as touching | `?today=N` draws the month as of any day; lint "pace at month end" opens it at day 30; lint 13 counts labels under 6px apart as touching | Today wins, a date it would touch gives way, every day of the month |
 | Dec 16 | "this is broken at the top" (title under Back when scrolled) | state | lint scrolls but only reads text, never what lies under the fixed buttons | (in progress) | (in progress) |
 | Dec 16 | "how do you choose the date range" | phone parity | parity was checked by eye | (in progress) | (in progress) |
 | Dec 16 | "we dont need lines for the breakdown just the total" | rhythm | — | (in progress) | (in progress) |
