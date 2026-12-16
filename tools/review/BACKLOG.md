@@ -9,8 +9,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 - The narrow desktop (561–960 wide) is now what anyone shrinking a window sees (Dec 16), but nothing checks it: turn() steps
   aside below 960, and north-turns, lint and case-align never open it. Seen at 960/800/600: the foot bar's fade sits over the
   last card. Add 800 to the day checks and every width down to 561 to `--all`.
-- Company Health, Agents and Settings have no phone form, so at 560 and under they show the phone's chat (the address is kept,
-  so widening returns to the page).
+- Agents and Settings have no phone form yet, so at 560 and under they show the phone's chat (the address is kept, so widening
+  returns to the page). Company Health has its own since Dec 16.
 - Routine cards: "Turn off" is a grey text move (`rt-b is-q`), which reads as disabled (lint's grey-move rule). The edit's
   Cancel became an outlined move on Dec 14; Turn off didn't. routines.jsx, every on-state.
 - Now and then a page error, "Failed to execute 'removeChild' on 'Node'", during case-turns (seen at 1440 and 2560, Dec 15;
