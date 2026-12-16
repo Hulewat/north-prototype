@@ -122,6 +122,13 @@ const CHECKS = () => {
   // are (Seth, Dec 16: "we dont need this headline on scroll and its not even centered")
   for (const h of document.querySelectorAll('.nmc-top, .mhm-top, .mx-top')) { if (!vis(h)) continue; const t = [...h.querySelectorAll('b, h1, h2, h3, span, p')].filter((e) => vis(e) && !e.closest('button') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
     if (t.length) out.push(`a title in the phone's top bar: ${name(t[0])}`); }
+  // 20. a chart stands on the page's edge: its widest y label starts where the chart's box does, the edge the words above and below
+  // keep (Seth, Dec 16: "this isnt even aligned the graph to everything else"), never a fixed gutter with short labels inset
+  for (const sv of document.querySelectorAll('svg')) { if (!vis(sv) || sv.closest('.mwk-prev, .mhm-btile, .mtp-vis, .im, [aria-hidden=true]')) continue;
+    const r = sv.getBoundingClientRect(); if (r.width < 200 || r.height < 100) continue;
+    const labs = [...sv.querySelectorAll('text')].filter((t) => t.getAttribute('text-anchor') === 'end' && /^[$\d]/.test(t.textContent.trim()) && vis(t)).map((t) => t.getBoundingClientRect()).filter((b) => b.left < r.left + r.width * 0.25);
+    if (labs.length < 2) continue; const off = Math.min(...labs.map((b) => b.left)) - r.left;
+    if (off > 3) { out.push(`a chart's axis stands ${Math.round(off)}px in from its edge: ${name(sv.parentElement || sv)}`); break; } }
   return [...new Set(out)];
 };
 
