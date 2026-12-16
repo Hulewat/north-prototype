@@ -9,11 +9,39 @@ prototype, "North, taken apart").
 ## 1. Start
 - Pull main, then make the branch `overnight/YYYY-MM-DD` from it, and merge into it every earlier overnight branch not yet on
   main (they hold tested fixes waiting for "ship overnight"). Where built files conflict, take main's; step 2 rebuilds them.
-- What changed in the chat that day is already handled there: never redo or rework it. Add what you find about it to
-  BACKLOG.md instead.
+- What changed in the chat that day is already handled there: never redo or rework that fix. But do learn from it (step 1b):
+  every correction Seth made that day is a kind of mistake to close everywhere. Add anything else you find about it to BACKLOG.md.
 - Read CLAUDE.md, DESIGN-RULES.md, tools/review/REVIEW.md and tools/review/BACKLOG.md.
 - Read what changed in the last day: `git log --since="26 hours ago" --stat origin/main`, and any REVIEW.md lines added in it.
   Those are where an idea changed and an older copy may still carry the old one.
+
+## 1b. Learn from the day (Seth, Dec 16: "make it mobile view and we're good to go. i just check it ... but the trust is there")
+The goal is that what Seth asks for comes back needing nothing pointed out. Each correction he made means a kind of mistake got
+past us; tonight closes the kind, not the one instance he saw. tools/review/LESSONS.md is the log.
+- Collect every correction since the last run: his messages and screenshots in this chat, and the lines dated that day in
+  DESIGN-RULES.md, REVIEW.md and LESSONS.md. For each, write its LESSONS.md line: what he said, its kind (the list at the top of
+  LESSONS.md), and why we missed it (no check; a check that never opened that state; a check that filtered it out; one page
+  checked, not its siblings; one width).
+- Give each kind a check that would have caught it: a lint.js check, focus.js, heavy.js, or a new script. Prove it on the build
+  from before the fix (`LINT_FILE=<old index.html> node tools/review/lint.js <area>` must flag it; the current build must pass).
+  What only judgment can see becomes a REVIEW.md question. A kind with no check by morning is listed under "Needs Seth" with why.
+- Sweep: run each new check on every page, not only where Seth looked: the phone at 393 and 360, desktop at every width from
+  1024 to 2560. Fix every other instance at its source (step 4's rules). Record the count in the line's "Sweep".
+- A kind that came back after it had a check: the check was wrong. Fix the check first, and say so in LESSONS.md.
+- The morning report opens with it: "Yesterday you corrected N things. They're now caught by N checks, which fixed M other places."
+
+## 1c. The phone, as if Seth had just said "make it mobile view"
+Every night the whole phone is walked as if he'd just asked for it, so that the day he does, it is ready.
+- Parity: for every desktop page and everything it opens (each tile, tab, lens, row, menu, filter, date range), the phone can do the
+  same thing, built for the phone (DESIGN-RULES "Phone"). Something desktop can do and the phone can't is a finding, fixed if
+  it's plumbing, "Needs Seth" if it's a design call.
+- Every state, not only the first screen: each page scrolled through (what passes under the bar and the Back), each layer opened,
+  each tab and lens, each chart with today on the month's first and last days, long content (heavy.js), and empty.
+- The same part looks the same on every page: build `tools/review/same.js` the first night (prove it, commit it). It measures each
+  shared part across every phone page (a key's centring, a one-line row's height, a section's gap, a heading's gap to its rows,
+  Back's position, a page title's size, a list's total) and flags any page that differs from the rest.
+- A contact sheet of every phone page (393, the top and scrolled) goes in the morning report, so Seth can look at the whole phone in
+  a minute and see that it holds.
 
 ## 2. Rebuild everything from the product
 - `tools/ds/refresh.sh --films`. It re-records every card, chat preview, film and rule picture from the live product, so the

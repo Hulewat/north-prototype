@@ -42,7 +42,12 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
    - Would Ramp ship this screen as it is?
 3. The screenshot reviewer (`tools/review/shoot.js`, `sheets.py`, a fresh agent with `REVIEW.md`) only when Seth asks for it.
    It takes about 10 minutes and real usage, so it is never part of the routine.
-4. When Seth corrects something: if a script could catch it, add a check to `lint.js`; either way add it to `REVIEW.md`.
+4. When Seth corrects something: if a script could catch it, add a check to `lint.js` and prove it on the build from before the
+   fix (`LINT_FILE=<old index.html>`); either way add it to `REVIEW.md` and a line to `tools/review/LESSONS.md` (what he said, its
+   kind, why we missed it, what catches it now). Then run that check on every page, not just the one he showed: the same mistake
+   is almost always somewhere else too (Seth, Dec 16: "why am i going through so much nitpick that should've been caught").
+5. Before building anything for the phone, read LESSONS.md: each line is a mistake that must not reach Seth again (Seth, Dec 16:
+   "make it mobile view and we're good to go").
 
 ## When a component changes, change it everywhere
 A change is not done until every place that draws the same thing matches. Before publishing:

@@ -125,7 +125,9 @@ taken apart" shows this page under Foundations.
   touch, not a line under it.
 - **A list says what its figure is and ends in its total.** The heading is one row: what it lists on the left, the figure's
   name ("Pipeline") at the right in the quieter type; no line over the first row. A list that adds up to the number ends in a
-  sum row under a navy rule, like a receipt's total ("Net new ARR +$1.60M"), so you can see where the number comes from.
+  sum row under a navy rule, like a receipt's total ("Net new ARR +$1.60M"), so you can see where the number comes from. Its
+  lines carry no rules and sit at 44px; only the total has one, and it spans the figures, not the screen (Seth, Dec 16: "we dont
+  need lines for the breakdown just the total. and that line doesn't need to be full width"), as desktop's list has no lines.
   A part's list is headed by its month ("October"), not the total again.
 - **A row is one line unless it has a second thing to say.** A one-line row is 52px, its name level with its figure (lint
   checks: no one-line row over 56px, no name riding high). A breakdown's row is the name and its figure; who has it or a
@@ -138,6 +140,10 @@ taken apart" shows this page under Foundations.
   how far along. A foot that wraps makes a row of tiles uneven.
 - **Every key marker is a square,** a line's and a target's too, and **every key sits centred under its plot** (past the y
   axis), the Dashboard's, a team page's and a breakdown's alike (lint checks both).
+- **A page you went into keeps its top clean when scrolled:** it scrolls as one layer under a paper band (the phone's top band,
+  on paper) that's solid behind Back and the tools and fades before the title's resting place; nothing rides over Back (lint 21).
+- **Today never collides with a date.** On a chart's date row Today always shows, and any date within 8px of it gives way; check a
+  month's chart as of its last days with `?today=30` (lint does).
 - **No title in the phone's top bar, scrolled or not.** The bar holds the menu (or Back) and its moves; the page's own heading
   already said where you are (Seth, Dec 16: "we dont need this headline on scroll"). lint checks.
 - **North's read starts on the page's edge, with no logo before it** (Seth, Dec 16: "remove the logo. it throws off
