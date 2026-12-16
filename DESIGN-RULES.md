@@ -133,9 +133,11 @@ taken apart" shows this page under Foundations.
   touch, not a line under it.
 - **A list says what its figure is and ends in its total.** The heading is one row: what it lists on the left, the figure's
   name ("Pipeline") at the right in the quieter type; no line over the first row. A list that adds up to the number ends in a
-  sum row under a navy rule, like a receipt's total ("Net new ARR +$1.60M"), so you can see where the number comes from. Its
-  lines carry no rules and sit at 44px; only the total has one, and it spans the figures, not the screen (Seth, Dec 16: "we dont
-  need lines for the breakdown just the total. and that line doesn't need to be full width"), as desktop's list has no lines.
+  sum row, like a receipt's total, so you can see where the number comes from. A change is headed "What moved Sep to Oct" and
+  ends in "Difference"; a split of the month is headed "October" and ends in "Total". Its lines carry no rules and sit at 36px;
+  only the total has one, grey, spanning the figures, not the screen. Lines and total are one type, 15px at 500, the figures in
+  their colour; the heading keeps its own (Seth, Dec 16: "this can be tighter ... we don't need a dark blue line ... just make
+  everything the same weight and size").
   A part's list is headed by its month ("October"), not the total again.
 - **A row is one line unless it has a second thing to say.** A one-line row is 52px, its name level with its figure (lint
   checks: no one-line row over 56px, no name riding high). A breakdown's row is the name and its figure; who has it or a
