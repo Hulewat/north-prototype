@@ -19,15 +19,16 @@
 //   The marks are North's own line glyphs (as Google Chat's is in the chat, gchat.jsx GcIcon), never a company's logo drawn by
 //   hand. A real logo goes in LOGOS below (a file's data URI or path) and the tile shows it instead.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useWho, seatOf } from "./seat.js";
-import { AgentMark } from "./agents.jsx";
-import { NorthLogo } from "./marks.jsx";
+import { useWho } from "./seat.js";
+import { AGENTS, AgentMark, RowHover } from "./agents.jsx";
+import { TickRow } from "./agents-concept.jsx";
+import { TipBody } from "./visuals.jsx";
 import { PHOTOS } from "./photos.js";
 import { PEOPLE } from "./App.jsx";
 import { Drop } from "./drop.jsx";
 import { GcIcon } from "./gchat.jsx";
 import { motion, AnimatePresence } from "motion/react";
-import { setBand } from "./lib.js";
+import { setBand, C } from "./lib.js";
 
 // the avatar page (Seth's "Avatars"); where "Make your avatar" goes
 export const AVATAR_URL = "https://claude.ai/artifact/RhzvSLU7Fk3fwu7AZwGH6y";
@@ -141,18 +142,42 @@ export function Avatar({ me, phone }) {
 // else scroll on the right … should we put the sections in cards for mobile"). ?h=0 shows it without either, to compare
 export function useHz() { useEffect(() => { if (/[?&]h=0\b/.test(location.search)) return; const r = document.documentElement, had = r.classList.contains("hz"); r.classList.add("hz", "sv2");
   return () => { r.classList.remove("sv2"); if (!had && !/[?&]h=1\b/.test(location.search)) r.classList.remove("hz"); }; }, []); }
-// your profile, built out: who you are, what your seat sees, your time zone (quiet hours keep to it), and who works for you.
-// Sample: the time zone; the team and what the seat sees come from the seat (seat.js), the agents from North's crew
-export const CREW = ["north", "riley", "calvin", "marco", "orin", "fia"];
-export const profileOf = (me) => { const seat = seatOf(me.id); return [["Team", me.role.split(" · ")[0]], ["Sees", seat ? seat.laneName : "Every team"], ["Time zone", "Pacific time"]]; };
-// North is its mark (its orb draws nearly nothing on paper), then the agents' faces
-export const CrewFaces = ({ size = 22 }) => <span className="st-crew" aria-hidden="true"><span className="st-crew-n"><NorthLogo size={size - 6} /></span>{CREW.slice(1).map((id) => <AgentMark key={id} id={id} size={size} />)}</span>;
+// your crew levels up (Seth, Dec 16: "lets see 1": the trust you've given each agent, as a game; Team, Sees and Time zone
+// were "who cares"). Each agent has a level, from the approvals log: what you OK'd as the agent wrote it, this quarter (sample).
+// Levels at 10, 25, 45 and 70 OKs; the top is where North offers to stop asking (the earned line on a row of What agents do
+// without asking, as Calvin's meetings have it). Never a count of runs: an OK as written is the agent getting you right.
+export const LEVELS = [0, 10, 25, 45, 70];
+export const CREW_XP = [["calvin", 74, 0], ["riley", 52, 5], ["orin", 31, 7], ["fia", 27, 2], ["marco", 12, 9]]; // [agent, OK'd as written, changed first], highest first
+export const levelOf = (xp) => LEVELS.reduce((l, t, i) => (xp >= t ? i + 1 : l), 1);
+// the Agents page's ticks (agents-concept.jsx TickRow, as AgentTicks draws an agent's day), in the agent's hue (its ORB_C):
+// filled to where you are, the grey run to the next level, the outline the rest of the way to the top
+const HUE = { orin: C.orbOrin, riley: C.orbRiley, calvin: C.orbCalvin, marco: C.orbMarco, fia: C.orbFia };
+export function CrewTicks({ id, xp, h = 10 }) { const N = 28, top = LEVELS[LEVELS.length - 1], next = LEVELS[levelOf(xp)] ?? top, n = Math.min(N, Math.round((xp / top) * N)), g = Math.round((next / top) * N);
+  return <TickRow n={N} h={h} marks={(i) => (i < n ? { kind: "on", fill: HUE[id] } : i < g ? { kind: "gap", fill: "var(--trk)" } : { kind: "off" })} />; }
+// what a hover adds (the chart's tooltip, visuals.jsx TipBody): how far to the next level, and the OKs behind it
+export const crewTip = (xp, ch) => { const l = levelOf(xp), next = LEVELS[l];
+  return { title: next == null ? "Top level" : `${next - xp} more to level ${l + 1}`, rows: [{ k: "OK’d as written", v: String(xp) }, { k: "Changed first", v: String(ch) }] }; };
+const GLIDE = { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }; // the sidebar's hover (agents.jsx GLIDE)
+function Crew({ onGo }) {
+  const [hv, setHv] = useState(null), [top, setTop] = useState(0), at = useRef({ x: 0, w: 240 }), cur = CREW_XP.find(([id]) => id === hv);
+  return <div className="st-cr" onPointerLeave={() => setHv(null)}>
+    <span className="st-cr-h">Your crew</span>
+    <ul className="st-cr-l">{CREW_XP.map(([id, xp]) => <li key={id}>
+      <button type="button" className="st-cr-r" onClick={() => onGo && onGo("agents")} aria-label={`${AGENTS[id].n}, level ${levelOf(xp)}`}
+        onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setTop(e.currentTarget.offsetTop); setHv(id); }}>
+        <AnimatePresence>{hv === id && <RowHover key="h" o={at.current} t={GLIDE} />}</AnimatePresence>
+        <AgentMark id={id} size={28} /><b>{AGENTS[id].n}</b><span>Level {levelOf(xp)}</span><CrewTicks id={id} xp={xp} /></button></li>)}</ul>
+    {/* the tip sits over the row you're on and moves with you to the next (the Agents page's hover card, agents-team.jsx) */}
+    <AnimatePresence>{cur && <motion.div key="tip" className="tip st-cr-tip" role="tooltip" initial={{ opacity: 0, scale: 0.94, top }} animate={{ opacity: 1, scale: 1, top }}
+      exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }} transition={{ default: { type: "spring", visualDuration: 0.22, bounce: 0.12 }, top: { type: "spring", visualDuration: 0.3, bounce: 0.08 } }}>
+      <TipBody id={cur[0]} {...crewTip(cur[1], cur[2])} act={false} /></motion.div>}</AnimatePresence>
+  </div>;
+}
 function Profile({ me, onGo }) {
   return <aside className="st-pro" aria-label="You">
     <Avatar me={me} />
     <div className="st-pro-n"><b>{me.n}</b><span>{me.mail}</span></div>
-    <dl className="st-pro-dl">{profileOf(me).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-    <button type="button" className="st-pro-crew" onClick={() => onGo && onGo("agents")}><span>Working for you</span><CrewFaces /><b>North and {CREW.length - 1} agents{ARROW}</b></button>
+    <Crew onGo={onGo} />
   </aside>;
 }
 

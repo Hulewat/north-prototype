@@ -349,10 +349,14 @@ it. Same groups on desktop and the phone, one store (a choice on one shows on th
 - **You first, with no heading** (Seth: "we dont need the word you"). Avatar uncropped (96 desktop, 72 phone), name and role as
   the account has them, not editable. The avatar is the way to change it (Seth: "we dont need make your avatar you can hover and
   it edits"): a hover lays Edit over it on desktop; the phone shows a small pencil on its corner. It opens the avatar page.
-- **Being tried (Dec 16, html.sv2, on by default):** desktop keeps your profile in its own column (avatar, name, email, team, what
-  your seat sees, time zone, who works for you) that stays while the sections scroll on the right, each title over its rows; the
+- **Being tried (Dec 16, html.sv2, on by default):** desktop keeps your profile in its own column (avatar, name, email, your crew) that stays while the sections scroll on the right, each title over its rows; the
   phone puts each group in North's card (paper on the tray's 1px edge), its name over the card (Seth: "can we build out the
   profile on the left side and everything else scroll on the right … should we put the sections in cards for mobile").
+- **Your crew levels up** (Seth: "team sees timezone who cares … we can make it gamification"; "lets see 1"). Under your name, each
+  agent with a level and the Agents page's ticks in its hue (agents-concept.jsx TickRow): filled to where you are, the grey run to
+  the next level, the outline the rest of the way. A level comes from what you OK'd as the agent wrote it (levels at 10, 25, 45,
+  70), never a count of runs: usage isn't value, and a count gets chased. The top is where North offers to stop asking (the
+  earned line on a row). A hover says how far to the next level and the OKs behind it; a row goes to Agents. Highest first.
 - **It wears the hierarchy layer** (Seth: "yes i like this much better"): words in graphite, detail in slate, navy only for moves
   and what's on, section titles 18/600 in their own column on a wide page. `?h=0` shows it without, to compare.
 - **What agents do without asking: one toggle per kind of action** (Seth: "toggles"), on = it just happens. Grouped by who sees

@@ -10182,21 +10182,29 @@ a.st-av:focus-visible { outline: none; }
 .st-pro-n { display: flex; flex-direction: column; gap: 2px; }
 .st-pro-n b { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.01em; color: var(--graphite); }
 .st-pro-n span { font-size: 14px; line-height: 20px; color: var(--slate); }
-.st-pro-dl { margin: 4px 0 0; display: grid; gap: 10px; width: 100%; }
-.st-pro-dl > div { display: grid; grid-template-columns: 88px minmax(0, 1fr); }
-.st-pro-dl dt { font-size: 13px; line-height: 20px; color: var(--mute); }
-.st-pro-dl dd { margin: 0; font-size: 14px; line-height: 20px; color: var(--graphite); }
-.st-pro-crew { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
-.st-pro-crew > span { font-size: 13px; line-height: 18px; color: var(--mute); }
-.st-pro-crew > b { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
-.st-pro-crew:hover > b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
-.st-crew { display: inline-flex; align-items: center; } .st-crew > * + * { margin-left: -2px; }
-.st-crew-n { display: grid; place-items: center; margin-right: 6px; }
+/* your crew levels up (settings.jsx Crew; Seth, Dec 16): a face, the name, its level at the row's right, its ticks under the name.
+   A row is the sidebar's: the hover grows out from the pointer, and the whole row goes to Agents */
+.st-cr { position: relative; width: 100%; margin-top: 12px; --trk: var(--line); }
+.st-cr-h { display: block; margin-bottom: 4px; font-size: 13px; line-height: 18px; color: var(--mute); }
+.st-cr-l { margin: 0 -8px; padding: 0; list-style: none; }
+.st-cr-r { position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 6px; align-items: center; width: 100%; padding: 8px; border: 0; border-radius: 8px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.st-cr-r > :not(.chs-hover) { position: relative; z-index: 1; }
+.st-cr-r > .aorb { grid-row: 1 / 3; grid-column: 1; }
+.st-cr-r > b { grid-column: 2; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--graphite); }
+.st-cr-r > span:not(.aorb):not(.chs-hover) { grid-column: 3; font-size: 13px; line-height: 20px; color: var(--slate); }
+.st-cr-r > svg.tk { grid-column: 2 / 4; display: block; width: 100%; height: 10px; padding: 0; border: 0; } /* not the header's .tk (its padding and rule) */
+.st-cr .tk-off, .mst-cr .tk-off { stroke: rgba(9,53,85,.28); stroke-width: .6; } /* the Agents page's outline (.fd-tk .tk-off) */
+.st-cr-tip { left: 8px; translate: 0 calc(-100% - 6px); transform-origin: 0 100%; min-width: 0; width: max-content; pointer-events: none; } /* over the row you're on; the pointer goes through it to the row above */
+/* the phone: the same rows in the profile's card, the level at the right */
+.mst-crew { --trk: var(--line); }
+.mtm-r.mst-cr { grid-template-columns: 32px minmax(0, 1fr) auto; column-gap: 12px; }
+.mtm-r.mst-cr > em { align-self: start; line-height: 22px; } /* on the name's line, as desktop has it */
+.mst-cr .mtm-rt svg.tk { display: block; width: 100%; height: 8px; margin-top: 6px; padding: 0; border: 0; }
 @media (max-width: 1180px) { /* a small laptop: you across the top, the sections under */
   .sv2 .st-wrap { grid-template-columns: minmax(0, 1fr); row-gap: 64px; }
   .sv2 .st-pro { position: static; display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: 28px; row-gap: 12px; }
-  .sv2 .st-pro .st-av { grid-row: span 3; width: 120px; height: 120px; font-size: 34px; }
-  .sv2 .st-pro-crew { margin-top: 0; }
+  .sv2 .st-pro .st-av { grid-row: span 2; width: 120px; height: 120px; font-size: 34px; }
+  .sv2 .st-cr { margin-top: 0; max-width: 360px; }
 }
 /* the phone: cards */
 .sv2 .mst .mtm-rows { margin: 0; padding: 1px; border-radius: 10px; background: var(--shell, var(--tray)); }
@@ -10207,7 +10215,7 @@ a.st-av:focus-visible { outline: none; }
 .sv2 .mst .mtm-rows > li.has-tip { padding-bottom: 12px; } /* the line's room is inside the card, never a gap through it */
 .sv2 .mst-gh { margin: 0 0 8px 2px; }
 .sv2 .mst .mst-gh + .mtm-rows > li:first-child .mtm-r { padding-top: 10px; min-height: 56px; }
-.sv2 .mst-pro { display: block; margin-top: -16px; }
+.sv2 .mst-pro { display: block; }
 .sv2 .mst-me .mst-role { display: none; }
 .sv2 .mst-pro .mtm-r > em { font-size: 15px; line-height: 20px; color: var(--slate); }
 .sv2 .mst-pro .mst-to { gap: 10px; }
