@@ -5,14 +5,31 @@ What's been found and not fixed yet. Anything noticed while working on something
 
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
+## Tonight (Seth, Dec 16, 12:24: "Add to tonight"). Do these first, in this order, before the "To fix" list
+1. Ship the Dec 16 overnight branch first. Seth said it: merge `overnight/2026-12-16` into main (built files: take main's, then
+   rebuild), run the checks, publish the prototype and the system (CLAUDE.md, "When a component changes"), write published.txt.
+   This one time the run pushes to main and publishes to the live links. Tonight's own fixes then go on a new branch as usual.
+2. The system page under 1100 wide scrolls inside a scroll: the side panel (the agents' file, or a part's notes) drops under the
+   page, so the window scrolls to reach it while the page above scrolls in its own 520px box (Type at 1024: 2133 tall in 520).
+   Seth's call: keep the side panel on the right down to 1024 at 260px (the page gets about 568). Then case-scroll.js counts
+   the nested scroll as a failure at every width (drop its "known" exception), and case-align runs clean at 1024 on every page.
+3. Desktop's open tile at 1024 is broken (before Dec 16 too): the side panel keeps 420px, the chart gets about 230px, its tabs ride
+   over the title and its key stacks. The side panel scales with the tile (or stacks under the chart below about 900px), and the
+   chart draws at its real width.
+4. At 1024 the Dashboard's ARR card and the ARR movement page scale a 1079-wide viewBox down to about 620px: axis and month labels
+   come out about 6px, and the Dashboard card has a hole above its plot. Draw them at their real width (as GeoCtx charts do) so
+   type stays 11px at every width. Then a desktop check at 1024: no chart label under 9px, as lint's check 5 does on the phone.
+5. lint's surface checks (white box with an edge, pills, grey moves) read only the phone. Give lint a desktop pass at 1024 and
+   2560 over the Dashboard (a tile open), Company Health, ARR movement and a file page, so a white dropdown on a cream tile is
+   caught there too. Prove it on a build from before --dd-fill (LINT_FILE).
+
 ## To fix
 - The narrow desktop (561–960 wide) is now what anyone shrinking a window sees (Dec 16), but nothing checks it: turn() steps
   aside below 960, and north-turns, lint and case-align never open it. Seen at 960/800/600: the foot bar's fade sits over the
   last card. Add 800 to the day checks and every width down to 561 to `--all`.
 - The narrow desktop (561–960) still carries the old phone-width rules: Company Health hides its heatmap and scoreboard below
   960 (shell.html `.ch-co .ch-hm, .ch-co .ch-sb { display: none }`), from when the phone app took over there. Show them.
-- Settings has no page on desktop either (its sidebar row does nothing), so the phone has none. Agents and Company Health have
-  their phone forms since Dec 16.
+- Settings: being built in the day, Dec 16 (desktop and phone). Agents and Company Health have their phone forms since Dec 16.
 - Routine cards: "Turn off" is a grey text move (`rt-b is-q`), which reads as disabled (lint's grey-move rule). The edit's
   Cancel became an outlined move on Dec 14; Turn off didn't. routines.jsx, every on-state.
 - Now and then a page error, "Failed to execute 'removeChild' on 'Node'", during case-turns (seen at 1440 and 2560, Dec 15;
@@ -45,8 +62,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   fade, but typing in that moment waits for it). Build it in pieces, or once ahead of time.
 - Desktop's team faces draw initials under 11px: the trigger's (dept.jsx Av20 at 28px, 9px type) and the dropdown's (20px, 6.4px
   type). The phone's are 11px with the face over them sitting back 3px (shell.html .mtm-faces). Make desktop's the same. Dec 15.
-- Phone: Company Health, Agents and Settings have no phone screens yet (Seth agreed the order Dec 15: team pages, then Company
-  Health, then Agents).
 - Publishing takes too long (Dec 15: a publish took 5 hours end to end). refresh.sh re-captures every film and bento clip on every
   run (capture-films, 20+ minutes), and each comes out byte-different even when nothing in it changed, so every publish
   re-uploads ~70MB in two parts. Capture a film only when the product code it films has changed (hash its sources), and keep
@@ -66,11 +81,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 ## Needs Seth
 - The Ask bubble opens at the pointer and can cover the next tile's name (the product's placement, in the "Press K on a tile"
   film). Keep it, or open it where it never covers a neighbour's label?
-- (Dec 16) The system page under 1100 wide still scrolls twice, one inside the other: the side panel (the agents' file, or a
-  part's notes) drops under the page, so the window scrolls to reach it while the page above it scrolls in its own 520px box
-  (at 1024 the Type page's doc is 2133 tall in 520). Side by side (over 1100) it's fixed: one hairline, the panels draw none.
-  Two ways: keep the side panel on the right down to 1024 at 260px (the page gets 568), or make it a pane under the page that
-  scrolls on its own (no window scroll). Recommend the first; it needs case-align at 1024 on every page.
 
 ## Done (day)
 - Dec 15: the six team pages on the phone (source/src/mteam.jsx, at #dept-sales and the rest, from the menu's Teams): desktop's
@@ -105,19 +115,11 @@ None yet.
 
 - (Dec 16, done) Every chart's y axis gutter fits its labels: TeamBars, LensChart's charts (FitAxis in open-charts), the ARR chart,
   Company Health's, ARR movement's two. Measured at 1024 and 2560 and on the phone: the widest label starts on the text edge.
-- (Dec 16, NEXT) At 1024 the Dashboard's ARR card and the ARR movement page scale a 1079-wide viewBox down to ~620px: axis and
-  month labels come out ~6px, and the Dashboard card has a hole above its plot. Draw them at their real width (as GeoCtx
-  charts do) so type stays 11px at every width. Then a desktop check at 1024: no chart label under 9px, as lint's check 5 does
-  on the phone.
 
 - (Dec 16, done) The chat's top bar has no title (Seth: "i dont think we need anything"); lint 19 covers the chat again.
 
 - (Dec 16) north-turns at 1024/2560 reports a different one-off stall or 8px snap almost every run (MessagePort / FrameRequestCallback
   script time): noise from frame timing, not the build. Make it repeat a failing open or close twice more and report it only if it
   fails again, so a real regression stands out. (The known 2560 sidebar snap repeats every run: a real one, still open.)
-- (Dec 16, NEXT after the day's items) Desktop's open tile at 1024 is broken (before today's work too): the side panel keeps 420px, the
-  chart gets ~230px, its tabs ride over the title and its key stacks. The side panel should scale with the tile (or stack under the
-  chart below ~900px), and the chart draw at its real width.
 
-- (Dec 16) lint's surface checks (white box with an edge, pills, grey moves) read only the phone. Give lint a desktop pass at 1024 and 2560
-  over the Dashboard (a tile open), Company Health, ARR movement and a file page, so a white dropdown on a cream tile is caught there too.
+

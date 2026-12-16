@@ -112,6 +112,8 @@ For each finding:
 - If a script could have caught it, add the check (lint.js, case-align.js or case-smoke.js) so it can't come back.
 - Leave alone anything that needs Seth's taste or changes an idea: wording he chose, a layout he picked, a feature to add or cut.
   Put it in BACKLOG.md under "Needs Seth" as a one-line question.
+- If BACKLOG.md has a "Tonight" section, Seth put it there: do it first, in its order, and it wins over any rule here it
+  names (a ship it asks for is pushed to main and published). Move each item to "Done overnight" when it passes.
 - Take the BACKLOG.md "To fix" items too, top first.
 - After about three hours, start nothing new; what's left goes in the backlog.
 
