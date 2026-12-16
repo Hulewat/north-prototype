@@ -186,6 +186,32 @@
       "targets": ".viz svg"
     },
     {
+      "key": "turn.leave",
+      "label": "What's on screen fades out",
+      "type": "easing",
+      "duration": 0.18,
+      "ease": [
+        0.4,
+        0,
+        1,
+        1
+      ],
+      "targets": ".main, .chat-shell"
+    },
+    {
+      "key": "turn.arrive",
+      "label": "What's next fades in",
+      "type": "easing",
+      "duration": 0.24,
+      "ease": [
+        0.22,
+        1,
+        0.36,
+        1
+      ],
+      "targets": ".main, .chat-shell"
+    },
+    {
       "key": "tip",
       "label": "Tooltip pop-in",
       "type": "spring",

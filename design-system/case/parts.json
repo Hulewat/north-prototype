@@ -51,17 +51,17 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 468,
+          "line": 469,
           "name": "ArrChart"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1245,
+          "line": 1246,
           "name": "the hero card"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1247,
+          "line": 1246,
           "name": "the tiles"
         }
       ],
@@ -197,12 +197,12 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 912,
+          "line": 913,
           "name": "MetricTile"
         },
         {
           "file": "source/src/open-charts.jsx",
-          "line": 125,
+          "line": 129,
           "name": "MonthlyBars"
         },
         {
@@ -371,7 +371,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 2283,
+          "line": 2286,
           "name": "formIn"
         }
       ],
@@ -450,12 +450,12 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 636,
+          "line": 637,
           "name": "PUSH_IN, PUSH_OUT"
         },
         {
           "file": "source/src/chat.jsx",
-          "line": 640,
+          "line": 641,
           "name": "PushShape"
         }
       ],
@@ -530,7 +530,7 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 125,
+          "line": 129,
           "name": "MonthlyBars"
         },
         {
@@ -651,7 +651,7 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 208,
+          "line": 218,
           "name": "MonthlyLine"
         },
         {
@@ -767,12 +767,12 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 247,
+          "line": 257,
           "name": "PaceLine"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 932,
+          "line": 933,
           "name": "useReplay (0.05s before a lens draws)"
         }
       ],
@@ -901,7 +901,7 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 285,
+          "line": 295,
           "name": "Segments"
         }
       ],
@@ -995,7 +995,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 912,
+          "line": 913,
           "name": "MetricTile open"
         }
       ],
@@ -1136,7 +1136,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 849,
+          "line": 850,
           "name": "Drill"
         }
       ],
@@ -1185,7 +1185,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 606,
+          "line": 607,
           "name": "ArrChart tip"
         }
       ],
@@ -1240,7 +1240,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 468,
+          "line": 469,
           "name": "ArrChart morph"
         }
       ],
@@ -1303,7 +1303,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 958,
+          "line": 959,
           "name": "mo-lens"
         }
       ],
@@ -1353,7 +1353,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 3772,
+          "line": 3785,
           "name": "chat-shell is-bub"
         }
       ],
@@ -1455,7 +1455,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 230,
+          "line": 231,
           "name": "nav-hover"
         }
       ],
@@ -1978,13 +1978,38 @@
       ]
     },
     {
+      "short": "Asking: K points, ⌘K just asks",
+      "id": "asking-k-points-k-just-asks",
+      "title": "Asking: K points, ⌘K just asks",
+      "lead": "",
+      "items": [
+        "K (and ⌥-click) means \"about this\": the thing under the pointer comes with the question. ⌘K, the Ask row and typing anywhere mean \"I have a question\": plain, nothing taken from under the pointer. On pages that are cards edge to edge there's rarely empty space to point at, so ⌘K is the reliable plain question (\"i might just have a question but it automatically makes the subject wherever i am\").",
+        "With K, your words decide: a question that's about the thing (\"this\", \"it\", a word from its name, a short \"why?\", nothing typed) is answered about it; one about something else lets it go as you type (the chip folds away; it comes back if your words point at it again) and North answers what you asked.",
+        "The bubble follows the pointer only until you type; the first letter pins it, and what it's about, so its × can be reached. Backspace in an empty field drops the subject, the way a recipient is taken off; a dropped subject stays dropped."
+      ]
+    },
+    {
       "short": "Desktop and phone",
       "id": "desktop-is-not-the-phone-the-other-way-round-too",
       "title": "Desktop is not the phone, the other way round too",
       "lead": "",
       "items": [
         "Porting a phone idea to desktop means the same capability in desktop's own surfaces (its file viewer, its panels, its calendar), using the room. Never a phone page shrunk into a small modal over a blurred desktop (\"it seems like you just made mobile on desktop\"). What needs you on desktop opens the thing itself, full size, with the ask over it at the spot.",
-        "Anything already made (decks, reports, docs, charts) opens as a page that takes over the main panel the way the chat does: the sidebar folds to its rail as it grows out of what you clicked, and unfolds as it folds back, in one move."
+        "Anything already made (decks, reports, docs, charts) opens as a page that takes over the main panel the way the chat does: it grows out of what you clicked, and closing it fades it off and the page under comes back (the one transition, below). It used to fold back into its row, its words squeezed over the row's."
+      ]
+    },
+    {
+      "short": "One transition",
+      "id": "one-transition",
+      "title": "One transition",
+      "lead": "\"Put every open and close through a single function that knows all the regions of the page, so nothing can be left out\", then \"bring the one transition and the jump check into the North prototype, starting with how chats and files open on desktop\".",
+      "items": [
+        "Every open and close of a page, Ask North (from the sidebar, ⌘K or Back), a conversation in the chat, and a file opened as a page goes through `turn()` in source/src/turn.js, the one place that knows the screen's regions: the panel (the page, the chat filling it, a file page over it) and the talk (the chat's title, conversation and composer). What's about to change fades out (turn.leave, 180ms), the change is made while nothing can see it, and what's next fades in (turn.arrive, 240ms) once it's laid out. Nothing appears, vanishes or changes while seen, and nothing crossfades: what's under another layer goes at once.",
+        "The sidebar and the chat's list of conversations never turn: the row you picked lights at once, the way a sidebar does.",
+        "A layer that arrives over another grows or slides out of what you clicked (a file page from its row, a file beside the talk from the talk's edge), and starts only once what's in it has been drawn, so a heavy file never lands all at once.",
+        "A file beside the talk takes its room from the right, and the talk's column stays centred in what's left on the same frame. Where there isn't room for both (a pane under 740px: a small laptop), the file takes the whole pane. A file that fills the pane covers the talk and never squeezes it into a sliver. Opened full, Esc closes it.",
+        "Heavy work that can wait (a new chat's texture) waits until the turn is done.",
+        "Checked by `tools/review/north-turns.js`: a region that pops, stalls while it fades (the page's own scripts filling a slow frame), snaps, or moves again after coming to rest is a finding."
       ]
     },
     {
@@ -2043,7 +2068,13 @@
       "lead": "Every team page has the same structure: the team (people, score), an ask scoped to it (\"Ask anything about Sales, or @ someone on it…\"), its numbers, then **the one thing that team lives by**, then Going on (jobs open as pages), Files (their real pictures, opening as pages), Conversations. Only the middle section changes per team (teams.jsx `TeamOwn`): A file shown in the team's own section isn't repeated in Files.",
       "items": [
         "**Sales:** the deck everyone sells from (version, what changed with the slide, who's on it and what the change means for each seller's own deals, copies still on an older version) with one move, \"Tell the team what changed\", previewed before it goes. Then **Practice**: North plays a real buyer from the pipeline, pushing on what's actually in the way of their deal, and scores the run against three things with what to say instead.",
-        "**Marketing:** what's going out, on a ruler of days. **Onboarding:** each new customer's first week, day by day. **Customer Value:** renewals. **RevOps:** the data North runs on. **Product & Eng:** what other teams are waiting on."
+        "**Marketing:** what's going out, on a ruler of days. **Onboarding:** each new customer's first week, day by day. **Customer Value:** renewals. **RevOps:** the data North runs on. **Product & Eng:** what other teams are waiting on.",
+        "**On the phone (mteam.jsx, Dec 15)** a team page is desktop's, in the same order, drawn with the phone's parts: the Dashboard's tiles and goals (a tile opens its Detail), the chat's tick rows, plain rows on hairlines (five, then \"See all N\"), the Dashboard's board of files. It lives at the same address as desktop's (`#dept-sales`), reached from the menu's Teams.",
+        "**The page says whose numbers they are, so a tile doesn't.** \"GRR\", not \"Customer Value GRR\"; Sales' lanes are a switch over its tiles. (Desktop's KeyMetrics `unLane` does the same.)",
+        "**Nothing is cut off.** A row's name that doesn't fit takes a second line; a tile's foot that doesn't fit puts its verdict on its own line at the right. Never an ellipsis on something you need to read (lint checks).",
+        "**A chart's labels never touch.** Where the columns are too close for every label (a phone), every other one shows (or every third), counted from now; the column under your finger shows its own (open-charts.jsx Bars, lint checks). A tap on a column opens it: no hover first.",
+        "**Every row opens something.** Its breakdown, its file, its page, its practice; a row with none of its own asks North about it (\"About HubSpot: \"), on desktop and the phone alike.",
+        "**The team's faces are desktop's** (dept.jsx `teamPeople`): the same three in the same order, photos first, then agents working on it, then initials, never under 11px."
       ]
     },
     {
