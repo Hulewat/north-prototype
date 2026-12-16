@@ -7515,8 +7515,8 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-key-f span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* a team's tile says more under its number (ceiling $5.50M · Under ceiling): when both don't fit, the verdict takes its own line at the
    right rather than either being cut */
-.mtm .mhm-key-f { flex-wrap: wrap; row-gap: 2px; }
-.mtm .mhm-key-f em { margin-left: auto; }
+.mtm .mhm-key-f, .mch .mhm-key-f { flex-wrap: wrap; row-gap: 2px; }
+.mtm .mhm-key-f em, .mch .mhm-key-f em { margin-left: auto; }
 .mhm-key-f em, .mhm-goal-f em { flex: none; font-style: normal; font-weight: 600; color: var(--navy); }
 /* a goal (Figma 178:960) */
 .mhm-goals { display: flex; flex-direction: column; gap: 12px; }
@@ -7708,6 +7708,24 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mtm-go { background: var(--navy); color: #fff; }
 .mtm-not { background: var(--tray); color: var(--navy); }
 .mtm-file .mhm-bart > * { width: 100%; height: 100%; }
+/* ---------- North Mobile · Company Health (mhealth.jsx): desktop's page for the phone, from the phone's parts. The head is the
+   title, the score as the Dashboard's goal bar, and the two filters as the phone's date menus. The heatmap keeps desktop's shape:
+   the lanes down the side, their five numbers as squares of desktop's heat colour beside them, 2px apart, a tap on any opening it */
+.mch-head { gap: 16px; }
+.mch-bar { margin-top: 0; }
+.mch-f { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; margin-top: -4px; }
+.mch-pick-m { max-height: min(calc(100vh - 330px), 452px); overflow-y: auto; overscroll-behavior: contain; } /* ten rows at most, ending above the North button; the rest scroll */
+.mch-pick-m.is-right { left: auto; right: -8px; transform-origin: calc(100% - 24px) 0; }
+.mch-pick-h { margin: 8px 10px 2px 30px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); } /* on the words, past the tick */
+.mch-pick-h:first-child { margin-top: 4px; }
+.mch-key .hm-key { gap: 8px; }
+.mch-key .hm-key-s i { width: 44px; }
+.mch-hm { display: grid; grid-template-columns: max-content repeat(5, minmax(0, 1fr)); gap: 2px; }
+.mch-row { display: contents; }
+.mch-lane { display: flex; align-items: center; height: 40px; margin-right: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; line-height: 20px; font-weight: 500; text-align: left; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mch-cell { height: 40px; min-width: 0; padding: 0; border: 0; border-radius: 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: filter .2s; }
+.mch-cell.is-none { background: transparent; box-shadow: inset 0 0 0 .5px var(--edge); } /* no target: the page shows through, as desktop's and its key */
+.mch-cell:active { filter: brightness(.92); } .mch-lane:active { opacity: .7; }
 .mwk::after { content: ""; position: absolute; z-index: 28; left: 0; right: 0; bottom: 0; height: calc(env(safe-area-inset-bottom, 0px) + 96px); pointer-events: none;
   background: linear-gradient(180deg, rgba(254,251,249,0) 0, rgba(254,251,249,.86) 44%, var(--paper) 70%); }
 .mwk .mwk-toast { position: absolute; z-index: 32; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 90px); translate: -50% 0; }
@@ -7892,7 +7910,7 @@ button.mmt-row:active { opacity: .6; }
 /* glass: the paper, see-through, blurring what's under it, a hairline edge (the menu's own material) */
 .glass { background: rgba(254,251,249,.74); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 0 0 .5px rgba(9,53,85,.12), 0 18px 40px -14px rgba(9,53,85,.3); }
 .mmt-dm-m { position: absolute; z-index: 5; top: 46px; left: -8px; min-width: 232px; padding: 6px; border-radius: 14px; transform-origin: 24px 0; }
-.mmt-dm-m button { display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 10px 0 6px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 16px; color: var(--navy); text-align: left; }
+.mmt-dm-m button { display: flex; align-items: center; gap: 8px; width: 100%; height: 44px; padding: 0 10px 0 6px; border: 0; border-radius: 9px; background: none; font: inherit; font-size: 16px; font-weight: 500; color: var(--navy); text-align: left; }
 .mmt-dm-m button:active { background: rgba(9,53,85,.06); }
 .mmt-dm-m button > span:nth-child(2) { flex: 1; }
 .mmt-dm-m em { font-style: normal; font-size: 14px; color: var(--grey); font-variant-numeric: tabular-nums; }

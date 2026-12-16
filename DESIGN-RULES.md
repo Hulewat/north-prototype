@@ -235,6 +235,17 @@ A file shown in the team's own section isn't repeated in Files.
 - **Every row opens something.** Its breakdown, its file, its page, its practice; a row with none of its own asks North about it ("About HubSpot: "), on desktop and the phone alike.
 - **The team's faces are desktop's** (dept.jsx `teamPeople`): the same three in the same order, photos first, then agents working on it, then initials, never under 11px; in a people menu the faces are 24px so the initials have room (Seth, Dec 16).
 
+## Company Health on the phone (mhealth.jsx, Dec 16)
+Desktop's page in the same order, from the phone's parts: the title and score (the Dashboard's goal bar), the filters as the phone's
+date menus (the date; the accounts, team size and Felix in one menu), the heatmap, the scoreboard (the Dashboard's tiles, all
+eight), and what to pay attention to as one card whose foot band is its move (Add all to Monday sync).
+- **The heatmap keeps desktop's shape.** The lanes down the side ("Outbound: 63" in its status colour), their five numbers as
+  squares of desktop's heat colour beside them, desktop's key above. A square is a picture: no words in it. A tap on a square
+  opens its number (the tile's page, grown from the square); a lane's name opens its outcome number, as desktop's lane header
+  does. A square with no data asks North what it would take to track it, and North says only what it knows.
+- **The address follows what's open:** #company-health, and #metric-r-c while a lane's number is open, so a window narrowed or
+  widened lands on the same thing (desktop's own addresses).
+
 ## The system page shows the real thing (Seth, Dec 14)
 "rest state is top left and the title next to it … the components should be interactive. its for when there is more than one
 type of component on the page like lists." And on the moves: "why are these lines so dark … this is cut off … weird strokes".

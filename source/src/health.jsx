@@ -426,7 +426,7 @@ function heatOf(bg) {
   return { bg, dark, ink: dark ? C.paper : C.navy, sub: dark ? "rgba(254,251,249,.82)" : "rgba(9,53,85,.72)",
     track: dark ? "rgba(254,251,249,.26)" : "rgba(9,53,85,.14)", shade: dark ? "rgba(0,0,0,.16)" : "rgba(9,53,85,.08)" };
 }
-function HeatKey({ strength, pal = "status" }) {
+export function HeatKey({ strength, pal = "status" }) {
   return (
     <div className="hm-key" aria-label="Colour shows % of pace">
       <span className="hm-key-arm">{(pal === "one" ? HEAT_ONE : HEAT).slice().reverse().map(([, c, l]) => <span key={l} className="hm-key-s"><i style={{ background: pal === "focus" && /85|100|120/.test(l) ? mix(c, C.paper, 0.62) : mix(c, C.paper, 1 - strength) }} /><small>{l}</small></span>)}</span>

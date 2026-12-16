@@ -28,16 +28,16 @@ import { MCTX } from "./mmotion.js";
 const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1], SHOW = 5;
 export const TEAMS_M = ["Sales", "Marketing", "Onboarding", "Customer Value", "RevOps", "Product & Eng"];
 const nm = (k) => (AGENTS[k] ? AGENTS[k].n : PEOPLE[k] ? PEOPLE[k].n : k === "sam" ? "Sam" : k ? k[0].toUpperCase() + k.slice(1) : "");
-const ini = (n) => n.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+const ini = (n) => (/^[A-Z]{2,3}$/.test(n) ? n : n.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase()); // a name that is already initials (PD) stays whole
 // a face: the person's photo, an agent's mark, or their initials on the well (sample people have no photo)
-function Face({ k, n, size = 32, fs = 0.36 }) {
+export function Face({ k, n, size = 32, fs = 0.36 }) {
   if (AGENTS[k]) return <AgentMark id={k} size={size} />;
   if (PHOTOS[k]) return <span className="mtm-ph" style={{ width: size, height: size, backgroundImage: `url(${PHOTOS[k]})` }} />;
   return <span className="mtm-ini" style={{ width: size, height: size, fontSize: Math.max(11, Math.round(size * fs)) }}>{ini(n || nm(k) || "?")}</span>;
 }
 const IN = (i) => ({ initial: { opacity: 0, y: 10 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: "-20px" }, transition: { duration: 0.4, ease: EASE, delay: Math.min(i, 4) * 0.04 } });
 // a section: its heading (the count in it, styled as the heading), the one line that says what it's about, then its part
-const Sec = ({ title, sub, children, i = 0 }) => <motion.section className="mhm-sec mtm-sec" {...IN(i)}><header className="mhm-h"><h3>{title}</h3>{sub && <p>{sub}</p>}</header>{children}</motion.section>;
+export const Sec = ({ title, sub, children, i = 0 }) => <motion.section className="mhm-sec mtm-sec" {...IN(i)}><header className="mhm-h"><h3>{title}</h3>{sub && <p>{sub}</p>}</header>{children}</motion.section>;
 const More = ({ n, onClick }) => <button type="button" className="mwk-more mtm-more" onClick={onClick}>See all {n}</button>;
 const at = (e) => e.currentTarget;
 

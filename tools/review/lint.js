@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // lint.js: North's taste checks, read straight from the page (no screenshots, no model). About 30 seconds an area.
-// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work, team; omit for all)
+// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work, team, health; omit for all)
 // Each check is one of Seth's corrections turned into a rule a script can test. A finding prints the screen, the element and
 // what's wrong. Exit 1 when anything is found. Add a check here whenever Seth corrects something a script could catch.
 const path = require('path');
 const { chromium, devices } = require('playwright');
 const URL = 'file://' + path.resolve(__dirname, '../../index.html');
-const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team'];
+const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health'];
 
 // the checks, run inside the page on whatever is on screen
 const CHECKS = () => {
@@ -127,8 +127,13 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['team breakdown', async () => { await team('marketing'); await tap('.mtm-ticks .nmc-row'); await W(1600); }],
       ['team week', async () => { await team('customer-value'); await p.locator('.mtm-chart .mo-plot').scrollIntoViewIfNeeded(); await tap('.mtm-chart .mo-plot'); await W(1600); }],
       ['team people', async () => { await team('sales'); await tap('.mtm-faces'); await W(700); }]],
+    // Company Health: the page, a heatmap square's number, a scoreboard tile, a row of what to pay attention to, the accounts menu
+    health: [['company health', () => team('', '#company-health')], ['health square', async () => { await tap('.mch-cell', 5); await W(1400); }],
+      ['health tile', async () => { await team('', '#company-health'); await tap('.mch .mhm-key'); await W(1300); }],
+      ['health row', async () => { await team('', '#company-health'); await tap('.mch .mtm-r', 3); await W(1300); }],
+      ['health filters', async () => { await team('', '#company-health'); await tap('.mch-pick .mmt-dm-b', 1); await W(700); }]],
   };
-  const team = async (t) => { await p.goto('about:blank'); await p.goto(URL + '#dept-' + t); await W(2600); };
+  const team = async (t, h) => { await p.goto('about:blank'); await p.goto(URL + (h || '#dept-' + t)); await W(2600); };
   let n = 0; const t0 = Date.now();
   for (const a of AREAS) for (const [label, go] of STATES[a] || []) {
     try { await go(); } catch (e) { console.log(`(skipped ${a} / ${label}: not reachable from here on this build)`); continue; }
