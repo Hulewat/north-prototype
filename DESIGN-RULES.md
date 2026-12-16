@@ -111,23 +111,41 @@ taken apart" shows this page under Foundations.
 - **Menus open from their trigger.** On the phone a menu never opens toward an edge that cuts it off.
 - **Nothing you tap or type is thin.** On the phone every control (tabs, menu rows, links like Cancel and See more, the date menu) and the ask bar (what you type and its placeholder) is at least medium (500). Checked with a script that lists any control under 500.
 - **Phone words.** Say Tap, not Click. Never tell a phone user to press Esc; give a Cancel they can tap.
-- **A page you open breathes (Seth, Dec 16: "everything is so jammed. need space to breathe").** Its name with what it is 8px
-  under, then the number 28px down, the chart 36px down (its switch 24px over it, its key 18px under, its line 20px under that),
-  then the list 48px down. Its Back and tools sit where the page under it keeps the menu, under the status bar (--sat), never
-  higher.
-- **A list's heading is one row:** what it explains on the left, its total on the right, the same type; no line over the first
-  row (the heading leads it). A line that sits alone between a heading and its rows reads as random.
+- **A page you open breathes, in groups (Seth, Dec 16: "everything is so jammed", then "so evenly so you can't tell what goes
+  with what").** What belongs together sits close: the tabs, the number under them (18px), the chart (14px), its key (12px).
+  The next group sits clearly further: the list 28px under the key. Never one even step down the page, and never a hole: no
+  gap between blocks over 48px (lint checks). Its Back and tools sit where the page under it keeps the menu, under the status
+  bar (--sat), never higher.
+- **What a number is goes in the title's tooltip.** The title has a dotted underline; a tap opens North's own description
+  tooltip (.mo-tip: paper, its edge, the tip spring) under it, its point up at the title, over everything under it (lint
+  opens it and checks every point of it is on top). Esc or a tap outside closes it. Never a new tooltip style.
+- **The number sits under the tabs, over the chart it's drawn from.** A goal's number keeps its gap under it ("$1.09M short of
+  the $40.03M plan") and no verdict word: "Behind" is what the chart already shows. A metric's month to date is the chart's
+  touch, not a line under it.
+- **A list says what its figure is and ends in its total.** The heading is one row: what it lists on the left, the figure's
+  name ("Pipeline") at the right in the quieter type; no line over the first row. A list that adds up to the number ends in a
+  sum row under a navy rule, like a receipt's total ("Net new ARR +$1.60M"), so you can see where the number comes from.
+  A part's list is headed by its month ("October"), not the total again.
+- **A row is one line unless it has a second thing to say.** A one-line row is 52px, its name level with its figure (lint
+  checks: no one-line row over 56px, no name riding high). A breakdown's row is the name and its figure; who has it or a
+  status every row shares says nothing, so only an exception gets a second line (in red).
+- **A breakdown has no eyebrow, and the page names itself once.** The title is the channel; the list is "October demos · 52",
+  the chart "By channel", never the channel or the month again. Its stats are labelled pairs, two to a row. Its read is the
+  one thing the stats don't say, in a line or two ("A third of October’s demos and more than half its revenue, around
+  SaaStr."), never the stats again in a sentence.
 - **A tile's foot is one line.** Say it as the phone's Dashboard does ("of $1.87M target", "target 96.93%"); the % beside it says
   how far along. A foot that wraps makes a row of tiles uneven.
-- **A breakdown's list is the phone's row:** what it is, then who has it and where it stands as one small line ("Tess Price ·
-  Held"), its figure at the right. Never desktop's columns squeezed, and no face beside a name.
-- **Every key marker is a square,** a line's and a target's too (lint checks).
+- **Every key marker is a square,** a line's and a target's too, and **every key sits centred under its plot** (past the y
+  axis), the Dashboard's, a team page's and a breakdown's alike (lint checks both).
+- **A page's header gets a rule once you scroll under it,** the open card's move (.cc-full.is-scrolled): a file or a breakdown
+  scrolled past 8px shows a full-width hairline under its title, so text passing under it never looks cut by nothing.
 - **No hover, so a picture of many things reads out before it opens.** On the heatmap a tap picks a square (the rest step back,
   it grows a touch, never a ring) and the card under it says what it is, its number and how far along; a second tap or the
   card's foot opens it; a finger drawn across reads each square. It starts on the worst miss.
-- **A meeting's record is rows on hairlines, not boxes.** A decision is a sentence with the minute it was made; tapping it opens
-  the transcript at that moment (never a dropdown). A task's box ticks it and its words open its page. Next time's agenda is
-  who brings what, with no numbers; Make the deck is the section's one move, in navy words.
+- **A meeting's record is rows on hairlines, not boxes.** A decision is the sentence of what was decided, no minute ("who cares
+  about that"); tapping it opens the transcript at that moment (never a dropdown). A task's box sits on the headings' edge
+  (20px), ticks it, and its words open its page. Headings sit tight on their rows. Next time's agenda is who brings what,
+  with no numbers; Make the deck is the section's one move, an outlined button so it reads as one.
 
 ## Say the verb, North brings the rest (every action, every screen, every conversation)
 - Anything you ask North to do (a meeting, a task, a message, a share, a reminder) fills its own gaps from context: what's on

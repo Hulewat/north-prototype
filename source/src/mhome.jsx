@@ -122,11 +122,13 @@ export function NorthAsk({ onAsk, target = null, api = null, say = null }) {
 // desktop's own open-tile chart (LensChart: monthly, pace, by segment, what moved it), drawn at the phone's width. Its tooltips
 // and build-in read the same motion settings desktop's do
 function TileChart({ m, lens }) { const p = usePlay(T.build * 1.45, T.buildDelay + 120); return <MotionCtx.Provider value={MCTX}><GeoCtx.Provider value={geo(353, 210)}><LensChart m={m} lens={lens} p={p} /></GeoCtx.Provider></MotionCtx.Provider>; }
-function Lenses({ m, onAsk }) {
+// (num: the number, under the tabs and over the chart it's drawn from: Seth, Dec 16)
+function Lenses({ m, onAsk, num }) {
   const opts = m.lenses || [["monthly", "Monthly"]], [lens, setLens] = useState(opts[0][0]);
   return (<div className="mhd-lens">
     {opts.length > 1 && <div className="mhd-seg" role="tablist">{opts.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={k === lens} className={k === lens ? "is-on" : ""} onClick={() => setLens(k)}>
       {k === lens && <motion.i layoutId={`seg-${m.id}`} className="mhd-seg-on" transition={{ type: "spring", visualDuration: 0.3, bounce: 0.1 }} />}<span>{l}</span></button>)}</div>}
+    {num}
     <AnimatePresence mode="popLayout" initial={false}>
       <motion.div key={lens} className="mhd-chart" onClick={(e) => { const t = e.currentTarget.querySelector(".tip"); if (!t || !onAsk) return;
           const q = (sel) => [...t.querySelectorAll(sel)].map((x) => x.textContent.trim()), eb = q(".tip-e")[0] || "", ti = q(".tip-t")[0] || "";
@@ -143,7 +145,10 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
   const foot = kind === "board" ? (x.foot || x.lane) : x.openFoot, end = kind === "board" ? (x.pct != null ? `${x.pct}%` : x.end || x.need) : x.openPct;
   if (x.doc) bar = null;
   const ml = kind === "metric" ? moverList(x) : null; // desktop's list: titled with what it explains, and it adds up to the chart
-  const list = kind === "metric" ? [ml.total ? <span className="mhd-lh"><span>{ml.title}</span><span>{ml.total}</span></span> : ml.title, ml.rows.map((r) => ({ k: r.n, t: r.n, s: "", v: r.v, col: r.vc }))] /* how many accounts is a hover on desktop; on the phone, tapping the row asks */
+  // the rows, then what they add up to, as a receipt's total (Seth, Dec 16: "im not getting that 1.6 comes from the numbers below"):
+  // a split of the month ends in the number itself; a change since last month ends in the change
+  const parts0 = ml && ml.title === "October", sum = ml && ml.total ? [parts0 ? x.label : ml.title, ml.total] : null;
+  const list = kind === "metric" ? [ml.total ? (parts0 ? "October" : "What moved it") : ml.title, ml.rows.map((r) => ({ k: r.n, t: r.n, s: "", v: r.v, col: r.vc }))] /* how many accounts is a hover on desktop; on the phone, tapping the row asks */
     : kind === "goal" ? ["What’s moving it", (x.moves || []).map((m) => ({ k: m.k, who: m.who, t: m.t, s: m.kind === "decide" ? "Needs you" : (m.state || m.stake || "").replace(/ \(sample\)/, ""), dec: m.kind === "decide" && m.opts ? m.k : null }))]
     : ["", []];
   const parts = kind === "board" && x.parts ? x.parts : null;
@@ -159,8 +164,15 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
   const box0 = f ? { top: f.t, left: f.l, width: f.w, height: f.h, borderRadius: 8, opacity: 1, boxShadow: `inset 0 0 0 1px ${C.tray}` } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
   const head0 = carry && { marginTop: f.lab.t - 76, marginLeft: f.lab.l - 20 }, lab0 = carry && { fontSize: f.lab.fs, lineHeight: f.lab.lh, color: f.lab.color };
   const val0 = carry && { fontSize: f.val.fs, lineHeight: f.val.lh, marginTop: f.val.t - f.lab.t - parseFloat(f.lab.lh) };
-  useEffect(() => { const k = (e) => e.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
+  useEffect(() => { const k = (e) => e.key === "Escape" && (tipOn.current ? setTip(false) : onClose()); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
   const chrome = { initial: { opacity: 0 }, animate: { opacity: 1, transition: { duration: 0.3, delay: T.contentDelay + 0.12 } }, exit: { opacity: 0, transition: { duration: 0.1 } } };
+  // what it is (and who owns it) is the title's tooltip, as desktop's is: the title's dotted line says there's more; a tap shows it
+  const [tip, setTip] = useState(false), tipOn = useRef(false); tipOn.current = tip;
+  useEffect(() => { if (!tip) return; const f = (e) => { if (!e.target.closest(".mhd-t")) setTip(false); }; addEventListener("pointerdown", f, true); return () => removeEventListener("pointerdown", f, true); }, [tip]);
+  const charted = kind === "metric" || (kind === "goal" && x.series);
+  const num = !x.doc && value ? <div className="mhd-num"><div className="nmc-big is-full mhd-big"><b>{value}</b></div>
+    {kind === "goal" && foot && <p className="mhd-cap">{foot}</p>}</div> : null; // a goal's gap stays with its number, without a verdict
+  // word ("Behind": the chart shows it, Seth, Dec 16); a metric's month to date is the chart's touch
   return (
     <motion.div className="nmc-full-box mhd-box" initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: `inset 0 0 0 0px ${C.tray}`, transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
       {f && <motion.div className={`mhd-ghost ${f.cls}`} style={{ width: f.w, height: f.h }} dangerouslySetInnerHTML={{ __html: f.html }} aria-hidden="true"
@@ -172,20 +184,24 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
             <motion.div className="mhd-val" initial={val0} animate={{ fontSize: 52, lineHeight: "56px", marginTop: 8, transition: tOpen() }} exit={{ ...val0, transition: tClose() }}>{value}</motion.div>
           </motion.div>}
           <motion.div className="mhd-rest" variants={LIST()} initial="hidden" animate="show" exit="gone">
-            {!carry && <motion.h3 variants={ITEM} transition={tContentT}>{title}</motion.h3>}
-            {sub && <motion.p className="nmc-full-sub" variants={ITEM} transition={tContentT}>{sub}{x.owner ? ` Owner: ${x.owner}.` : ""}</motion.p>}
-            {x.doc ? <motion.div className="mhd-art" variants={ITEM} transition={tContentT}><DocArt id={x.id} live /></motion.div>
-              : !carry && value && <motion.div className="nmc-big is-full mhd-big" variants={ITEM} transition={tContentT}><b>{value}</b></motion.div>}
-            {(kind === "metric" || (kind === "goal" && x.series)) && <motion.div variants={ITEM} transition={tContentT}><Lenses m={x} onAsk={(o) => { onClose(); onAsk(o); }} /></motion.div>}
+            {!carry && <motion.div className="mhd-t" variants={ITEM} transition={tContentT}><h3>{sub ? <button type="button" className="mhd-tt" aria-expanded={tip} onClick={() => setTip(!tip)}>{title}</button> : title}</h3>
+              {/* desktop's own description tooltip (App.jsx MetricTile .mo-tip: paper, its edge, the tip spring), under the title here
+                  with its point up at it (Seth, Dec 16: "is this our tool tip") */}
+              <AnimatePresence>{tip && <motion.span key="tip" className="mo-tip mhd-tip" role="tooltip" initial={{ opacity: 0, y: -4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }} transition={MCTX.D.tip}>
+                {sub}{x.owner ? ` Owner: ${x.owner}.` : ""}</motion.span>}</AnimatePresence></motion.div>}
+            {x.doc && <motion.div className="mhd-art" variants={ITEM} transition={tContentT}><DocArt id={x.id} live /></motion.div>}
+            {!charted && num && <motion.div variants={ITEM} transition={tContentT}>{num}</motion.div>}
+            {charted && <motion.div variants={ITEM} transition={tContentT}><Lenses m={x} num={num} onAsk={(o) => { onClose(); onAsk(o); }} /></motion.div>}
             {bar && kind === "board" && <motion.span className="mhm-bar mhd-bar" variants={ITEM} transition={tContentT}><i className="mhm-fill" style={{ width: `${Math.min(1, Math.max(0.02, bar.f || 0)) * 100}%`, background: bar.fill || NAVY }} />
               {[0.25, 0.5, 0.75].map((q) => <i key={q} className="mhm-q" style={{ left: `${q * 100}%` }} />)}{bar.mark != null && <i className="mhm-pace" style={{ left: `${bar.mark * 100}%` }} />}</motion.span>}
-            {(foot || end) && <motion.p className="mhd-foot" variants={ITEM} transition={tContentT}><span>{foot}</span><b>{end}</b></motion.p>}
+            {kind === "board" && (foot || end) && <motion.p className="mhd-foot" variants={ITEM} transition={tContentT}><span>{foot}</span><b>{end}</b></motion.p>}
             {parts && <dl className="mhd-parts">{parts.map(([l, v, tone]) => <motion.div key={l} variants={ITEM} transition={tContentT}><dt>{l}</dt>
               <dd className={tone ? `is-${tone}` : ""}>{tone === "dots" ? <i className="mhd-dots" aria-label={`${v[0]} of ${v[0] + v[1] + v[2]} drafted`}>{[...Array(v[0]).fill("d"), ...Array(v[1]).fill("n"), ...Array(v[2]).fill("o")].map((q, i) => <b key={i} className={`is-${q}`} />)}</i> : v}</dd></motion.div>)}</dl>}
             {list[1].length > 0 && <section className="nmc-tbl mhd-list">{list[0] && <motion.h5 variants={ITEM} transition={tContentT}>{list[0]}{(() => { const n = list[1].filter((it) => it.dec).length; return n ? ` · ${n} need${n === 1 ? "s" : ""} you` : ""; })()}</motion.h5>}
               {list[1].map((it) => <motion.button type="button" key={it.k} variants={ITEM} transition={tContentT} onClick={() => { onClose(); it.dec ? onDecision(it.dec) : onAsk(`${title} · ${it.t}`); }}>
                 {it.who && <span className="mhd-face">{PHOTOS[it.who] ? <img src={PHOTOS[it.who]} alt="" /> : <i>{(it.who || "?")[0].toUpperCase()}</i>}</span>}
                 <span><b>{it.t}</b>{/* "Needs you" is said once, in the heading: not under every row */}{!(it.dec && /^needs you$/i.test(it.s || "")) && it.s && <small className={it.dec ? "is-need" : ""}>{it.s}</small>}</span>{it.cnt && <em className="mhd-cnt">{it.cnt}</em>}{it.v && <em style={{ color: it.col && it.col !== C.navy ? it.col : NAVY }}>{it.v}</em>}</motion.button>)}
+              {sum && <motion.p className="mhd-sum" variants={ITEM} transition={tContentT}><span>{sum[0]}</span><b>{sum[1]}</b></motion.p>}
             </section>}
           </motion.div>
         </div>

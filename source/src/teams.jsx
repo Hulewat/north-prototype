@@ -220,8 +220,8 @@ function Stacks({ cols, kinds, today, flagOf, onPick, axis, H = 150, todayLab = 
 // inbound channels (Outbound is Sales')
 const CH = [
   ["Events & Conferences", 52, 43, 1204863, 659068, "A third of October’s demos and more than half its revenue, around SaaStr"],
-  ["Paid Social", 35, 15, 409567, 77988, "Fewest held: 15 of 35"],
-  ["Paid Search (Branded)", 26, 17, 496705, 284742, "Second in revenue"],
+  ["Paid Social", 35, 15, 409567, 77988, "The lowest show rate of any channel, 43%"],
+  ["Paid Search (Branded)", 26, 17, 496705, 284742, "Second in revenue, behind Events"],
   ["Organic Search", 12, 9, 246399, 87211, null],
   ["Paid Partner / Ambassador", 9, 3, 87388, 23992, null],
   ["Direct", 7, 2, 87929, 0, null],
@@ -533,16 +533,19 @@ function onboardingView(r) {
     list: { title: `Everyone at this step · ${s.n}`, cols: ["Customer", "Onboarding", "Here for", "ARR"], rows: rows.map((x) => [x.t, x.sub, x.owner, x.v, k$(x.arr), x.d > s.days * 1.5]) },
     note: "Sample customers. Engineering connects these from onboarding’s records." };
 }
+const ORD = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth"];
 function channelView(i) {
   const c = CH[i], aes = staff("Sales", "Account executive · New Business"), n = Math.max(1, c.sch);
   // pipeline only comes from demos that were held, so it's split across those; a demo that wasn't held has none
   const pipes = splitTo(c.pipe, Math.max(1, c.held), i * 31);
   const rows = Array.from({ length: n }, (_, j) => ({ t: broker(i * 60 + j + 7), owner: pickOf(aes, i * 7 + j), st: j < c.held ? "Held" : "Not held", p: j < c.held ? pipes[j] : 0 })).sort((a, b) => b.p - a.p);
   return { id: `ch-${i}`, t: c.l, kind: "Channel · October",
-    ctx: { title: `By channel · ${CH.reduce((a, x) => a + x.sch, 0)} demos in October`, cols: CH.map((x, j) => ({ parts: [[x.sch, C.purple]], lab: shortLabs(CH.map((y) => y.l))[j], tip: { eyebrow: x.l, title: `${x.sch} demos scheduled`, rows: [{ k: "Held", v: String(x.held) }, { k: "Pipeline", v: k$(x.pipe || 0) }] } })), keys: [["Demos scheduled", C.purple]], sel: i, go: channelView },
-    read: `${c.l} booked ${c.sch} demos in October and ${c.held} were held${c.sch ? ` (${Math.round((c.held / c.sch) * 100)}%)` : ""}, for ${k$(c.pipe)} of pipeline and ${c.rev ? k$(c.rev) : "no"} revenue. ${c.say ? `${c.say}. ` : ""}It has no goal and no spend entered, so nobody can say yet whether it paid for itself.`,
+    ctx: { title: "By channel", /* the page is October's already; the count was noise (Seth, Dec 16) */ cols: CH.map((x, j) => ({ parts: [[x.sch, C.purple]], lab: shortLabs(CH.map((y) => y.l))[j], tip: { eyebrow: x.l, title: `${x.sch} demos scheduled`, rows: [{ k: "Held", v: String(x.held) }, { k: "Pipeline", v: k$(x.pipe || 0) }] } })), keys: [["Demos scheduled", C.purple]], sel: i, go: channelView },
+    // the one thing the figures under it don't say, in a line (Seth, Dec 16: "this should be shorter"): the figures are the stats,
+    // and "No spend entered" is the cost per demo's own line
+    read: !c.sch ? "No demos in October." : c.say ? `${c.say}.` : `${ORD[i]} of ${CH.length} channels in October’s demos.`,
     stats: [["Demos scheduled", String(c.sch)], ["Held", `${c.held}`], ["Pipeline", k$(c.pipe)], ["Revenue", c.rev ? k$(c.rev) : "$0"], ["Cost per demo", "No spend entered"]],
-    list: c.sch ? { title: `October’s demos from ${c.l} · ${c.sch}`, cols: ["Company", "", "Account executive", "Demo", "Pipeline"], rows: rows.map((x) => [x.t, "", x.owner, x.st, x.p ? k$(x.p) : "—", x.st !== "Held"]) } : null,
+    list: c.sch ? { title: `October demos · ${c.sch}`, /* the page is the channel already (Seth, Dec 16) */ cols: ["Company", "", "Account executive", "Demo", "Pipeline"], rows: rows.map((x) => [x.t, "", x.owner, x.st, x.p ? k$(x.p) : "—", x.st !== "Held"]) } : null,
     note: "Totals are October’s, from the marketing dashboard. The company names are sample until the CRM is connected." };
 }
 function renewalView(w) {
@@ -721,7 +724,9 @@ export function ViewPage({ v: v0 }) {
         <TeamBars ask={v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
       {v.stats && v.stats.length > 0 && <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(2)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{x}</dd></div>)}</motion.dl>}
       {v.chart && <motion.section key={`c-${v.id}`} className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={chi} ticks={[0, chi / 2, chi]} keys={v.chart.key} H={200} /></motion.section>}
-      {v.list && <motion.section key={`l-${v.id}`} className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec">{v.list.title}</h2>
+      {/* the list's heading says what its figure is, at the figure's side ("Pipeline" over the money: Seth, Dec 16, "the conferences
+          show money so i don't understand") */}
+      {v.list && <motion.section key={`l-${v.id}`} className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec vp-lh"><span>{v.list.title}</span>{v.list.cols && v.list.cols.length > 0 && v.list.cols[v.list.cols.length - 1] && <em>{v.list.cols[v.list.cols.length - 1]}</em>}</h2>
         <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk, wk, vw], j) => <HRow key={j} as={fk || vw ? "button" : "div"} {...mvp(v.id === "risk" ? RENEW_MOVE(t, sub, owner, mid) : null)} data-ask={t} data-ask-v={right || mid} data-ask-f={`${t}${sub ? `, ${sub}` : ""}${owner ? `. ${owner} has it` : ""}${mid ? `. ${mid}` : ""}${right ? `, ${right}` : ""}. (${v.t})`} className={`vp-row${fk || vw ? " is-open" : ""}`} onClick={vw ? (e) => showView(vw, e.currentTarget) : fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
           <span className="vp-t"><b>{t}</b>{sub && <span>{sub}</span>}</span>
           <span className="vp-o">{owner ? <>{wk ? <Face k={wk} size={24} /> : <Ini n={owner} size={24} />}{owner}</> : null}</span>
