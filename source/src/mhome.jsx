@@ -14,6 +14,8 @@ import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { METRICS, DOC_BOARD, LensChart, LensKey, moverList, rangesFor } from "./App.jsx";
 import { Pick } from "./mhealth.jsx";
+import { CH, channelView } from "./teams.jsx";
+import { showView } from "./files.jsx";
 import { GeoCtx, geo } from "./open-charts.jsx";
 import { MotionCtx, DescTip } from "./visuals.jsx";
 import { C, bezier } from "./lib.js";
@@ -149,6 +151,9 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
   const title = kind === "board" ? x.title : x.label, sub = kind === "board" ? x.sub : x.desc, value = kind === "board" ? (x.value || x.right) : x.value;
   const foot = kind === "board" ? (x.foot || x.lane) : x.openFoot, end = kind === "board" ? (x.pct != null ? `${x.pct}%` : x.end || x.need) : x.openPct;
   if (x.doc) bar = null;
+  // a goal that counts things (channels with spend entered): the things themselves, biggest pipeline first, each opening its own
+  // page, never six months of zero in a chart (Seth, Dec 16: "how to contextualize everything")
+  const things = x.things ? CH.slice().sort((a, b) => b.pipe - a.pipe) : null;
   const ml = kind === "metric" ? moverList(x) : null; // desktop's list: titled with what it explains, and it adds up to the chart
   // the rows, then what they add up to, as a receipt's total (Seth, Dec 16: "im not getting that 1.6 comes from the numbers below"):
   // a split of the month ends in the number itself; a change since last month ends in the change
@@ -160,6 +165,7 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
   const parts0 = ml && ml.title === "October", start = bridge ? ["September", vf(ml.prev)] : null;
   const sum = ml && ml.total ? ["Total", bridge ? vf(ml.last) : ml.total] : null;
   const list = kind === "metric" ? [ml.title, ml.rows.map((r) => ({ k: r.n, t: r.n, s: "", v: r.v, col: r.vc }))] /* how many accounts is a hover on desktop; on the phone, tapping the row asks */
+    : things ? ["The 10 channels, by October pipeline", things.map((c) => ({ k: c.l, t: c.l, s: "", v: c.pipe >= 1e6 ? `$${(c.pipe / 1e6).toFixed(2)}M` : `$${Math.round(c.pipe / 1e3)}K`, vw: CH.indexOf(c) }))]
     : kind === "goal" ? ["What’s moving it", (x.moves || []).map((m) => ({ k: m.k, who: m.who, t: m.t, s: m.kind === "decide" ? "Needs you" : (m.state || m.stake || "").replace(/ \(sample\)/, ""), dec: m.kind === "decide" && m.opts ? m.k : null }))]
     : ["", []];
   const parts = kind === "board" && x.parts ? x.parts : null;
@@ -180,7 +186,7 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
   // what it is (and who owns it) is the title's tooltip, as desktop's is: the title's dotted line says there's more; a tap shows it
   const [tip, setTip] = useState(false), tipOn = useRef(false); tipOn.current = tip;
   useEffect(() => { if (!tip) return; const f = (e) => { if (!e.target.closest(".mhd-t")) setTip(false); }; addEventListener("pointerdown", f, true); return () => removeEventListener("pointerdown", f, true); }, [tip]);
-  const charted = kind === "metric" || (kind === "goal" && x.series);
+  const charted = (kind === "metric" || (kind === "goal" && x.series)) && !things;
   const num = !x.doc && value ? <div className="mhd-num"><div className="nmc-big is-full mhd-big"><b>{value}</b></div>
     {kind === "goal" && foot && <p className="mhd-cap">{foot}</p>}</div> : null; // a goal's gap stays with its number, without a verdict
   // word ("Behind": the chart shows it, Seth, Dec 16); a metric's month to date is the chart's touch
@@ -208,7 +214,7 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
               <dd className={tone ? `is-${tone}` : ""}>{tone === "dots" ? <i className="mhd-dots" aria-label={`${v[0]} of ${v[0] + v[1] + v[2]} drafted`}>{[...Array(v[0]).fill("d"), ...Array(v[1]).fill("n"), ...Array(v[2]).fill("o")].map((q, i) => <b key={i} className={`is-${q}`} />)}</i> : v}</dd></motion.div>)}</dl>}
             {list[1].length > 0 && <section className="nmc-tbl mhd-list">{list[0] && <motion.h5 variants={ITEM} transition={tContentT}>{list[0]}{(() => { const n = list[1].filter((it) => it.dec).length; return n ? ` · ${n} need${n === 1 ? "s" : ""} you` : ""; })()}</motion.h5>}
               {start && <motion.p className="mhd-start" variants={ITEM} transition={tContentT}><span>{start[0]}</span><b>{start[1]}</b></motion.p>}
-              {list[1].map((it) => <motion.button type="button" key={it.k} variants={ITEM} transition={tContentT} onClick={() => { onClose(); it.dec ? onDecision(it.dec) : onAsk(`${title} · ${it.t}`); }}>
+              {list[1].map((it) => <motion.button type="button" key={it.k} variants={ITEM} transition={tContentT} onClick={(e) => { if (it.vw != null) { showView(channelView(it.vw), e.currentTarget); return; } onClose(); it.dec ? onDecision(it.dec) : onAsk(`${title} · ${it.t}`); }}>
                 {it.who && <span className="mhd-face">{PHOTOS[it.who] ? <img src={PHOTOS[it.who]} alt="" /> : <i>{(it.who || "?")[0].toUpperCase()}</i>}</span>}
                 <span><b>{it.t}</b>{/* "Needs you" is said once, in the heading: not under every row */}{!(it.dec && /^needs you$/i.test(it.s || "")) && it.s && <small className={it.dec ? "is-need" : ""}>{it.s}</small>}</span>{it.cnt && <em className="mhd-cnt">{it.cnt}</em>}{it.v && <em style={{ color: it.col && it.col !== C.navy ? it.col : NAVY }}>{it.v}</em>}</motion.button>)}
               {sum && <motion.p className="mhd-sum" variants={ITEM} transition={tContentT}><span>{sum[0]}</span><b>{sum[1]}</b></motion.p>}

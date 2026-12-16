@@ -419,6 +419,7 @@ svg text { font-family: var(--font); }
 .mo-key i.ln { width: 9px; height: 9px; border-radius: 2px; }
 .mo-key i.dt { width: 9px; height: 9px; border: 0; border-radius: 2px; background: var(--coral); }
 .mo-key i.ch { background: var(--paper); border: 1px dashed var(--alert); }
+.mo-key i.pj { box-sizing: border-box; background: var(--paper); border: 0.9px dashed var(--navy); } /* months still to come, as the ARR chart's .sw-proj */
 .mo-segs { padding: 16px 0 0; display: flex; flex-direction: column; gap: 22px; }
 .mo-seg-t { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--navy); }
 .mo-seg-t span { flex: 1; font-weight: 500; }
@@ -443,6 +444,7 @@ svg text { font-family: var(--font); }
 .mo-mv { position: relative; }
 .mo-mv.is-on { z-index: 5; } /* its tip sits over the rows below it */
 .mo-mv.is-go { cursor: pointer; padding-right: 8px; transition: background .2s; }
+.mo-things { margin-top: 0; padding-top: 4px; border-top: 0; } .mo-things h5, .mo-things .mo-mv { padding-left: 0; } .mo-things .mo-mv { padding-left: 0; } /* the channels in the chart's place, on the column's edge */
 .mo-movers h5.has-go { padding-right: 30px; } /* its total lines up with the rows' numbers, left of their chevrons */
 .mo-mv.is-go:hover { background: rgba(9,53,85,.035); }
 .mo-mv-go { flex: none; margin-left: -2px; opacity: .55; transition: opacity .2s, transform .2s; }

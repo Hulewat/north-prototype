@@ -98,8 +98,8 @@ function Target({ y, label, p, sub, marks = [] }) {
 }
 // the months under a chart, any count: the newest (the month to date) in navy; where they'd crowd (under 30px apart, 12 on a phone)
 // every other one shows, the newest always, and a hovered one always
-const Months = ({ p, labels = MONTHS, hov }) => { const { MX, base, pitch } = useContext(GeoCtx), L = labels.length - 1, every = pitch < 30 ? 2 : 1; return labels.map((m, i) => ((L - i) % every === 0 || hov === i) && (
-  <text key={i} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === L || hov === i ? 600 : 400} fill={i === L || hov === i ? C.navy : C.ink} opacity={win(p, 0, 0.3)} style={{ transition: "fill .2s" }}>{m}</text>
+const Months = ({ p, labels = MONTHS, hov, now }) => { const { MX, base, pitch } = useContext(GeoCtx), L = labels.length - 1, Nw = now ?? L, every = pitch < 30 ? 2 : 1; return labels.map((m, i) => ((L - i) % every === 0 || hov === i || i === Nw) && (
+  <text key={i} x={MX(i)} y={base + 15} textAnchor="middle" fontSize="11" fontWeight={i === Nw || hov === i ? 600 : 400} fill={i === Nw || hov === i ? C.navy : C.ink} opacity={win(p, 0, 0.3)} style={{ transition: "fill .2s" }}>{m}</text>
 )); };
 const topBar = (x, y, w, h, r = 3) => { r = Math.min(r, h, w / 2); return `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`; };
 
@@ -149,11 +149,14 @@ function ColumnTip({ i, y, tip, hold }) {
 // ---------- Monthly · bars (Total ARR, Felix ARR, Net new ARR)
 // ghost: a mover row hovered beside the chart: { v: October without it, col, label }. October's bar shows the row's share
 // (a gain or a part is the tinted top of the bar; a loss is the dashed box it took away) and a rule where October would be
-export const MonthlyBars = (pr) => <FitAxis labels={pr.ticks.map(pr.fmt || String)} n={pr.vals.length}><MonthlyBarsIn {...pr} /></FitAxis>;
-function MonthlyBarsIn({ p, vals, labels = MONTHS, lo, hi, ticks, fmt = (v) => String(v), tgt, tLabel, color, valFmt = fmt, better, ghost }) {
+export const MonthlyBars = (pr) => <FitAxis labels={pr.ticks.map(pr.fmt || String)} n={pr.vals.length + (pr.proj ? pr.proj.length : 0)}><MonthlyBarsIn {...pr} /></FitAxis>;
+function MonthlyBarsIn({ p, vals, labels = MONTHS, proj = null, projLabels = null, lo, hi, ticks, fmt = (v) => String(v), tgt, tLabel, color, valFmt = fmt, better, ghost }) {
   const { CW, CH, x0, top, base, pitch, MX, bw } = useContext(GeoCtx);
   const { E, spread } = useContext(MotionCtx);
-  const [hov, onMove, onLeave, holdHov] = useColumnHover((i) => Y(vals[i]));
+  // months still to come, drawn as the ARR chart draws its plan months (dotted outline on paper): where it lands at this rate, so a
+  // forecast the page states is a forecast the chart shows (Seth, Dec 16: "how to contextualize everything")
+  const P = proj || [], all = [...vals, ...P], labs = [...labels, ...(projLabels || [])];
+  const [hov, onMove, onLeave, holdHov] = useColumnHover((i) => Y(all[i]));
   const Y = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
   const mtd = mix(color, C.white, 0.45);
   const grid = ticks.filter((t) => t !== lo), N = vals.length, last = N - 1; // any count of months: the newest is the month to date
@@ -169,6 +172,8 @@ function MonthlyBarsIn({ p, vals, labels = MONTHS, lo, hi, ticks, fmt = (v) => S
           return <path key={i} d={topBar(MX(i) - bw / 2, base - h, bw, h)} fill={i === last ? mtd : color} opacity={on != null && on !== i ? 0.45 : 1} style={{ transition: "opacity .25s" }} />;
         })}
       </g>
+      {P.map((v, j) => { const i = N + j, g = E(stag(win(p, 0.05, 0.7), i, N + P.length, spread)), h = (base - Y(v)) * g;
+        return <path key={`p${j}`} d={topBar(MX(i) - bw / 2 + 0.25, base - h + 0.25, bw - 0.5, Math.max(0, h - 0.25))} fill={C.paper} stroke={C.navy} strokeWidth="0.6" strokeDasharray="0.1 2.05" strokeLinecap="round" opacity={hov != null && hov !== i ? 0.45 : 1} style={{ transition: "opacity .25s" }} />; })}
       {vals.map((v, i) => {
         const g = E(stag(win(p, 0.05, 0.7), i, N, spread)), topY = base - (base - Y(v)) * g;
         return (
@@ -177,20 +182,20 @@ function MonthlyBarsIn({ p, vals, labels = MONTHS, lo, hi, ticks, fmt = (v) => S
           </g>
         );
       })}
-      <Target y={Y(tgt)} label={tLabel} p={p} marks={vals.map((v, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(v), base])} />
+      <Target y={Y(tgt)} label={tLabel} p={p} marks={all.map((v, i) => [MX(i) - bw / 2, MX(i) + bw / 2, Y(v), base])} />
       {ghost && (() => { const x = MX(last) - bw / 2, yL = Y(vals[last]), yG = clamp(Y(ghost.v), top - 4, base), up = yG < yL;
         return <g pointerEvents="none">
           {up ? <rect x={x + 0.5} y={yG} width={bw - 1} height={yL - yG} rx="2" fill="none" stroke={ghost.col} strokeWidth="1" strokeDasharray="3 2" />
             : <rect x={x} y={yL} width={bw} height={yG - yL} fill={ghost.col} opacity="0.4" />}
           <line x1={x - 6} x2={x + bw + 6} y1={yG} y2={yG} stroke={ghost.col} strokeWidth="1.5" />
         </g>; })()}
-      <Months p={p} labels={labels} hov={ghost ? last : hov} />
+      <Months p={p} labels={labs} now={last} hov={ghost ? last : hov} />
     </svg>
     {ghost ? <ColumnTip i={last} y={clamp(Math.min(Y(vals[last]), Y(ghost.v)), top, base) - 4} tip={ghost.tip} />
-    : <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(vals[hov]) : 0} tip={hov == null ? {} : {
-      eyebrow: hov === last ? <><i className="tip-sw" style={{ background: mtd }} />{labels[last]} · month to date</> : labels[hov],
-      title: valFmt(vals[hov]),
-      rows: [...(hov > 0 ? [{ k: `vs ${labels[hov - 1]}`, v: `${vals[hov] >= vals[hov - 1] ? "+" : "−"}${valFmt(Math.abs(vals[hov] - vals[hov - 1]))}`, vc: moveColor(vals[hov] - vals[hov - 1], better) }] : []), { k: vals[hov] >= tgt ? "Over target" : "To target", v: valFmt(Math.abs(tgt - vals[hov])) }],
+    : <ColumnTip hold={holdHov} i={hov} y={hov != null ? Y(all[hov]) : 0} tip={hov == null ? {} : {
+      eyebrow: hov === last ? <><i className="tip-sw" style={{ background: mtd }} />{labels[last]} · month to date</> : hov > last ? <><i className="tip-sw" style={{ border: `0.75px dashed ${C.navy}` }} />{labs[hov]} · at this rate</> : labs[hov],
+      title: valFmt(all[hov]),
+      rows: [...(hov > 0 ? [{ k: `vs ${labs[hov - 1]}`, v: `${all[hov] >= all[hov - 1] ? "+" : "−"}${valFmt(Math.abs(all[hov] - all[hov - 1]))}`, vc: moveColor(all[hov] - all[hov - 1], better) }] : []), { k: all[hov] >= tgt ? "Over target" : "To target", v: valFmt(Math.abs(tgt - all[hov])) }],
     }} />}
     </div>
   );
