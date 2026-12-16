@@ -137,6 +137,10 @@ taken apart" shows this page under Foundations.
   how far along. A foot that wraps makes a row of tiles uneven.
 - **Every key marker is a square,** a line's and a target's too, and **every key sits centred under its plot** (past the y
   axis), the Dashboard's, a team page's and a breakdown's alike (lint checks both).
+- **A page you went into keeps its top clean when scrolled:** it scrolls as one layer under a paper band (the phone's top band,
+  on paper) that's solid behind Back and the tools and fades before the title's resting place; nothing rides over Back (lint 21).
+- **Today never collides with a date.** On a chart's date row Today always shows, and any date within 8px of it gives way; check a
+  month's chart as of its last days with `?today=30` (lint does).
 - **No title in the phone's top bar, scrolled or not.** The bar holds the menu (or Back) and its moves; the page's own heading
   already said where you are (Seth, Dec 16: "we dont need this headline on scroll"). lint checks.
 - **North's read starts on the page's edge, with no logo before it** (Seth, Dec 16: "remove the logo. it throws off

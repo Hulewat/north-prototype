@@ -131,7 +131,11 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
   const onBack = hist.length ? goBack : null;
   useEffect(() => { const f = (e) => pageIn(e.detail); addEventListener("north-m:page", f); return () => removeEventListener("north-m:page", f); }, []);
   // someone tapped in a team's art (desktop's K bubble, addressed to them): on the phone it's that message, started in the chat
-  useEffect(() => { const f = (e) => e.detail && e.detail.text && openIn({ draft: e.detail.text }); addEventListener("north:summon", f); return () => removeEventListener("north:summon", f); }, []); // a toast's "Open" (a file you added → Work)
+  useEffect(() => { const f = (e) => e.detail && e.detail.text && openIn({ draft: e.detail.text }); addEventListener("north:summon", f); return () => removeEventListener("north:summon", f); }, []);
+  // a page you went into: once it scrolls, its top gets the paper band, so the title and tabs pass under Back and the tools instead
+  // of through them (Seth, Dec 16: "this is broken at the top"). One listener for every such page (.nmc-full)
+  useEffect(() => { const f = (e) => { const t = e.target; if (t && t.classList && t.classList.contains("nmc-full-s") && t.parentElement) t.parentElement.classList.toggle("is-under", t.scrollTop > 4); };
+    addEventListener("scroll", f, true); return () => removeEventListener("scroll", f, true); }, []); // a toast's "Open" (a file you added → Work)
   // the page is in the address, so widening the window to desktop lands on the same page (and back)
   // a desktop page the phone has no form of yet keeps its address while the phone shows its chat, so widening the
   // window goes back to it; the first move you make writes the address as usual

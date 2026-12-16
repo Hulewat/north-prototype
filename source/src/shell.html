@@ -8781,6 +8781,12 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 /* full screen card (Figma 306:1526): × fixed top right over a 76px fade, chart full width, 2 × 2 numbers, the rows, footer pinned */
 .nmc-full-box { position: absolute; z-index: 50; overflow: clip; } /* grows out of the card's box and folds back into it */
 .nmc-full { position: absolute; top: 0; left: 0; background: var(--paper); }
+/* scrolled, a page's top is a paper band its content passes under (the phone's top band, .mhm-band, on paper): solid behind Back and
+   the tools, fading out before the page's own title (sat + 76) so nothing at rest is covered (Seth, Dec 16: "broken at the top") */
+.nmc-full::before { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 0; height: calc(var(--sat, 0px) + 72px); pointer-events: none; opacity: 0; transition: opacity .2s;
+  background: linear-gradient(180deg, var(--paper) 0, var(--paper) calc(var(--sat, 0px) + 54px), rgba(254,251,249,0) 100%); }
+.nmc-full.is-under::before { opacity: 1; }
+.nmc-full > .nmc-full-s { z-index: 1; } /* the page scrolls as one layer under the band (2) and Back and the tools (3): a title lifted for its tooltip stays inside it */
 .nmc-full-box.is-mid > .nmc-full, .nmc-full-box.is-mid > .mhd-ghost { left: 50%; translate: -50% 0; }
 .nmc-full-s { position: absolute; inset: 0; overflow-x: clip; overflow-y: auto; overscroll-behavior: contain; padding: 76px 20px 170px; scrollbar-width: none; }
 .nmc-full-s::-webkit-scrollbar { display: none; }

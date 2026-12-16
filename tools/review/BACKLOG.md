@@ -104,3 +104,7 @@ None yet.
   month labels come out ~6px, and the Dashboard card has a hole above its plot. Draw them at their real width (as GeoCtx
   charts do) so type stays 11px at every width. Then a desktop check at 1024: no chart label under 9px, as lint's check 5 does
   on the phone.
+
+- (Dec 16, Needs Seth) The chat's top bar shows the conversation's name, and on a new conversation that's the question itself, said
+  twice with the bubble right under it ("What do I need to do today?"). Keep a short name there (as the Claude app does: "Today's
+  plan"), or no title, like Your Day and Work now? lint 19 skips `.nmc-title` until this is decided.
