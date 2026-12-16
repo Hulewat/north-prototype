@@ -6685,7 +6685,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .agt-ct > b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
 .agt-ct > span { font-size: 12px; line-height: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .agt-cb { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 14px 8px 48px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); }
-.agt-cb em { flex: 1; min-width: 0; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.agt-cb em { flex: 1; min-width: 0; font-style: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } /* a long status takes a second line rather than being cut (DESIGN-RULES: nothing cut off) */
 .agt-cb .pk-pr { flex: none; }
 .agt-cb > svg { flex: none; transition: transform .2s cubic-bezier(.22,1,.36,1); }
 .agt-card2:hover .agt-cb > svg { transform: translateX(2px); }

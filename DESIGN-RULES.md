@@ -202,6 +202,7 @@ None.
 - Routines are offered in context, at the moment they'd help.
 - A routine is built around the person: what North saw them do a lot, the way they do it. It carries no preset filters (Only deals over $20K, Only Sales campaigns); narrowing it is theirs to say, in their own words, in what it does (Seth, Dec 16).
 - A routine is its owner's: it shows on their Agents page and answers to them only (routines.jsx mine()). Anyone else sees what it makes only when the owner shares it (Seth, Dec 16).
+- A routine that would help the whole team can be shared: its owner's Share with <team> hands it to the team as an offer, theirs to take (a copy each, never turned on for them). Shared routines are the company's playbook, and the only routines leadership sees besides its own: who started it and how many on the team use it, never anyone's personal ones (Seth, Dec 16: "an easy way in"; leadership seeing everything "could get overwhelming").
 - Deals are scored.
 - Meeting tasks reach you as cards, and "done" goes back to whoever asked.
 - Ask (⌘K) knows what you're hovering. Voice is the same Ask.

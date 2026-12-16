@@ -10,7 +10,10 @@ import { SlideThumb, addPin, showFile, Preview } from "./files.jsx";
 import { shareSeatFile } from "./field.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
 import { AGENTS, AgentMark } from "./agents.jsx";
-import { getWho } from "./seat.js";
+import { getWho, useWho, SEATS } from "./seat.js";
+import { headcount } from "./team-roster.js";
+import { SPEC } from "./motion-spec.js";
+const SETTLE = { duration: SPEC.open[1].content[1].duration, ease: SPEC.open[1].content[1].ease }; // "Details settle in": a line that arrives on a page already open
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const R = { list: {}, subs: new Set() };
@@ -21,6 +24,12 @@ export const ROUTINES = R.list;
 // a routine is the person's own: North built it from what they do (Seth, Dec 16), so it shows on their Agents page and
 // answers to them, never to anyone else's seat. One made before seats were told apart is leadership's (Seth's seat)
 export const mine = (r, w = getWho()) => !!r && (r.owner || "seth") === w;
+// sharing one hands its owner's team the routine as an offer (Approve, Edit it, ×): theirs to take, a copy each, never turned on for
+// them. The shared ones are the company's playbook, and the only routines leadership sees besides its own (Seth, Dec 16)
+export const ownerName = (r) => (SEATS[r.owner] || { n: "Leadership" }).n;
+export const shareTeam = (r) => (SEATS[r.owner || getWho()] || {}).dept || null;
+export const spread = (r) => r.shared && `${r.shared.users} of ${headcount(r.shared.team)} use it`; /* of the team it was shared with, named beside it */
+export const shareRoutine = (id) => { const r = R.list[id], team = shareTeam(r); if (team) routineSet(id, { shared: { team, since: "Just now", users: 0 } }); };
 // every routine, live: a page that lists them re-renders when one changes (turned on or off, changed, approved)
 export function useRoutines() { const [, f] = useState(0); useEffect(() => { const s = () => f((v) => v + 1); R.subs.add(s); return () => R.subs.delete(s); }, []); return Object.values(R.list).filter(Boolean); }
 // Sam's routines already running (sample). Each starts from a moment, not a clock, and shows what it last did. Their work is
@@ -54,6 +63,7 @@ const SEED = [
     about: "How the deal could slip, worked out as if it already had, with an owner on each risk.",
     brief: "Work out how the deal could slip as if it already had. Name each risk in a line, say what makes you think so, and put an owner on it. Add them to the deal’s forecast. If nothing real turns up, say that and stop.",
     roles: { riley: "Runs it, owns the forecast", calvin: "Past deals like it", orin: "Who's gone quiet" },
+    shared: { team: "Sales", since: "Dec 2", users: 9 }, /* Sam shared it with Sales; 9 have taken it (sample) */
     whens: ["When a deal enters its last 5 days", "When a deal enters its last 10 days"], sees: "On the deal, in its forecast", seeOpts: ["On the deal, in its forecast", "On the deal and on the Dashboard"],
     checks: [["Past deals like it that slipped", "calvin"], ["The champion going quiet", "orin"], ["Legal and security pace", "riley"]],
     runs: [["Coastline Brokers", "Today", "Running"], ["Harbor Point Realty", "Oct 19", "1 risk, cleared (sample)"]] },
@@ -470,11 +480,11 @@ export function RoutineRun({ p }) {
 // the routine itself: what it does, in a sentence, and its settings, read as plain facts. "Change it" turns the same lines into
 // controls, right where they are (Save, Cancel, Esc). Turning it off is one click and says what stops.
 export function RoutineSet({ id, full, cur, onRun }) {
-  const r = useRoutine(id), [ed, setEd] = useState(null), [saved, setSaved] = useState(false), set = (p) => setEd((d) => ({ ...d, ...p }));
+  const r = useRoutine(id), who = useWho(), [ed, setEd] = useState(null), [saved, setSaved] = useState(false), set = (p) => setEd((d) => ({ ...d, ...p }));
   useEditEsc(!!ed, () => setEd(null));
   useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 2400); return () => clearTimeout(t); }, [saved]);
   if (!r || !r.about) return null;
-  const on = r.stage === "on";
+  const on = r.stage === "on", own = mine(r, who), team = own && shareTeam(r); /* someone else's (a shared one, seen by leadership) reads, never changes */
   const save = () => { const t = ed.t.trim(), a = ed.brief.trim(); if (!t || !a) return set({ tried: true });
     routineSet(id, { t: cap(t), brief: tidy(a), when: startOf(ed), sees: ed.sees, checks: ed.checks }); setEd(null); setSaved(true); };
   const looks = ed && <ul className="rt-notes rx-notes">{ed.checks.map(([c], i) => <li key={c + i}><span>{c}</span><button type="button" className="ibtn fx-i" aria-label={`Remove ${c}`} onClick={() => setEd((d) => ({ ...d, checks: d.checks.filter((_, j) => j !== i) }))}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"><path d="M3 3l6 6M9 3 3 9" /></svg></button></li>)}
@@ -484,8 +494,8 @@ export function RoutineSet({ id, full, cur, onRun }) {
   return (
     <aside className={`rx-set${full ? " is-full" : ""}${on ? "" : " is-off"}`} aria-label="The routine"><div className="rx-set-a">
       <div className="rx-set-h">{full ? <span className="rx-saved">{saved ? "Saved" : ""}</span> : <Eye>{saved ? "Routine · saved" : on ? "Routine · on" : "Routine · off"}</Eye>}
-        <div className="rt-seg rx-onoff" role="radiogroup" aria-label="On or off">{[["on", "On"], ["off", "Off"]].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={r.stage === v} className={r.stage === v ? "is-on" : ""} onClick={() => routineSet(id, { stage: v })}>
-          {r.stage === v && <motion.span layoutId={`rx-${id}-on`} className="rt-seg-p" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}<span>{l}</span></button>)}</div></div>
+        {own && <div className="rt-seg rx-onoff" role="radiogroup" aria-label="On or off">{[["on", "On"], ["off", "Off"]].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={r.stage === v} className={r.stage === v ? "is-on" : ""} onClick={() => routineSet(id, { stage: v })}>
+          {r.stage === v && <motion.span layoutId={`rx-${id}-on`} className="rt-seg-p" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}<span>{l}</span></button>)}</div>}</div>
       {ed ? <div className="rt-form rx-form" data-own-esc="">
           <NameField value={ed.t} set={(v) => set({ t: v })} tried={ed.tried} />
           <WhatField value={ed.brief} set={(v) => set({ brief: v })} tried={ed.tried} />
@@ -495,11 +505,14 @@ export function RoutineSet({ id, full, cur, onRun }) {
         : <><p className="rx-about">{on ? r.about : `Off. ${r.t} won’t start again until you turn it on; what it already made stays where it is.`}</p>
           <dl className="rx-dl">
             <div><dt>Starts</dt><dd>{cap(r.when)}</dd></div>
-            <div><dt>You see</dt><dd>{r.sees}</dd></div>
+            {own && <div><dt>You see</dt><dd>{r.sees}</dd></div>}
+            {r.shared && <motion.div initial={r.shared.since === "Just now" ? { opacity: 0, height: 0 } : false} animate={{ opacity: 1, height: "auto" }} transition={SETTLE}>
+              <dt>Shared</dt><dd>{own ? `With ${r.shared.team}${r.shared.since === "Just now" ? " just now" : ` since ${r.shared.since}`}. ${r.shared.users ? `${spread(r)}.` : "It reaches them as an offer, theirs to take."}` : `${ownerName(r)}'s, shared with ${r.shared.team} on ${r.shared.since}. ${spread(r)}.`}</dd></motion.div>}
             <div><dt>Looks at</dt><dd>{!r.checks.length ? <span className="rx-none">Nothing yet. Change it to add what it should look at.</span> : <ul className="rx-crew">{r.checks.map(([c, a]) => <li key={c}><AgentMark id={a} size={18} /><span>{c}</span></li>)}</ul>}</dd></div>
           </dl></>}
       <div className="rt-acts rx-acts">{ed ? <><button type="button" className="rt-b is-pri" onClick={save}>Save</button><button type="button" className="rt-b is-out" onClick={() => setEd(null)}>Cancel</button></>
-        : <button type="button" className="fd-act" onClick={() => setEd({ t: r.t, brief: r.brief || r.about, sees: r.sees, checks: [...r.checks], add: "", ...startEd(r) })}>Change it</button>}</div>
+        : own ? <><button type="button" className="fd-act" onClick={() => setEd({ t: r.t, brief: r.brief || r.about, sees: r.sees, checks: [...r.checks], add: "", ...startEd(r) })}>Change it</button>
+          {team && !r.shared && on && <button type="button" className="rt-b is-out" onClick={() => shareRoutine(id)}>Share with {team}</button>}</> : null}</div>
       </div>
       <div className="rx-runs"><h5 className="rx-l">Runs</h5>
         {!(r.runs || []).length && <p className="rx-none">No runs yet. It starts {r.when.charAt(0).toLowerCase() + r.when.slice(1)}.</p>}
