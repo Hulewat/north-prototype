@@ -64,14 +64,18 @@ const CHECKS = () => {
     if (line && (line[0] > 1 || line[1] < innerWidth - 1)) { out.push(`divider not full width (${Math.round(line[0])} to ${Math.round(line[1])}): ${name(e)}`); break; } }
   // 9. a button is one line, always (Seth, Dec 9): no button text wraps to two lines
   const BTN = '.rt-b, .tm-btn, .cc-btn, .btn-pri, .btn-out, .fd-act, .wk-create, .nmc-btn, button.is-pri, button.is-out, .mhd-seg button';
-  for (const e of [...document.querySelectorAll(BTN)].filter(vis)) { const c = getComputedStyle(e), lh = parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.3;
-    if (e.innerText.trim() && e.scrollHeight > lh * 1.6 + parseFloat(c.paddingTop) + parseFloat(c.paddingBottom)) { out.push(`button wraps to two lines: ${name(e)}`); break; } }
+  // (counted from the text's own lines, so a button taller than its text, like a 28px segment, never reads as two lines)
+  for (const e of [...document.querySelectorAll(BTN)].filter(vis)) { if (!e.innerText.trim()) continue; const rs = [];
+    const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let t; (t = tw.nextNode());) { if (!t.textContent.trim()) continue; const rg = document.createRange(); rg.selectNodeContents(t); rs.push(...[...rg.getClientRects()].filter((r) => r.width > 1)); }
+    rs.sort((x, y) => x.top - y.top); let lines = rs.length ? 1 : 0; for (let i = 1; i < rs.length; i++) if (rs[i].top >= rs[i - 1].bottom - 2) lines++;
+    if (lines > 1) { out.push(`button wraps to two lines: ${name(e)}`); break; } }
   // 11. a label is one style (Seth, Dec 11, hard rule): never a bold word with a lighter " · qualifier" beside it, like "Rest · Sales"
   for (const e of [...document.querySelectorAll('p, span, div, h4, h5, li, label')].filter(vis)) { const k = [...e.childNodes];
     for (let i = 0; i < k.length - 1; i++) { const a = k[i], b = k[i + 1]; if (a.nodeType === 1 && /^(B|STRONG)$/.test(a.tagName) && b.nodeType === 3 && /^\s*·\s*\S/.test(b.textContent)) {
       const fa = getComputedStyle(a), fe = getComputedStyle(e); if (fa.fontWeight !== fe.fontWeight || fa.color !== fe.color) { out.push(`two styles in one label ("${(e.innerText || '').slice(0, 40)}"): ${name(e)}`); break; } } } }
   // 10. buttons side by side never touch: at least 8px between them
-  for (const e of [...document.querySelectorAll(BTN)].filter(vis)) { const n = e.nextElementSibling; if (!n || !n.matches(BTN) || !vis(n)) continue;
+  // (a segmented control's segments sit together by design)
+  for (const e of [...document.querySelectorAll(BTN)].filter((x) => vis(x) && !x.closest('.mhd-seg'))) { const n = e.nextElementSibling; if (!n || !n.matches(BTN) || !vis(n)) continue;
     const a = e.getBoundingClientRect(), b = n.getBoundingClientRect(); if (Math.abs(a.top - b.top) < 4 && b.left - a.right < 7.5) { out.push(`buttons ${Math.round(b.left - a.right)}px apart: ${name(e)}`); break; } }
   // 12. nothing you need to read is cut off: a name or label that ends in an ellipsis because it didn't fit (Seth: "this is cut off").
   // A message preview in a list is the one place a line may end that way
@@ -88,7 +92,20 @@ const CHECKS = () => {
   return [...new Set(out)];
 };
 
+// 0. desktop too, from the CSS (the screens above are the phone's): a button class styled as grey text reads as disabled.
+// The routine card's Turn off (.rt-b.is-q, Dec 15 overnight) sat on the desktop where the phone pass never looked.
+const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve(__dirname, '../../source/src/shell.html'), 'utf8'), out = [];
+  const BTNS = /\.(rt-b|btn-pri|btn-out|cc-btn|tm-btn|fd-act|wk-create|nmc-btn)\b/;
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) { const sel = m[1].trim(), body = m[2];
+    if (!BTNS.test(sel) || /:hover|:focus|:active|:disabled|\[disabled\]/.test(sel)) continue;
+    if (/(^|;)\s*color:\s*var\(--mute\)/.test(body) && /background:\s*(transparent|none)/.test(body)) out.push(`grey text move in the CSS (looks disabled; make it outlined or navy): ${sel.slice(0, 60)}`); }
+  // a routine's card never offers Turn off (Seth, Dec 15): that's on Agents, or asked in the chat
+  const rt = require('fs').readFileSync(path.resolve(__dirname, '../../source/src/routines.jsx'), 'utf8');
+  if (/>\s*Turn off\s*<\/button>/.test(rt)) out.push('Turn off as a button on a routine card (routines.jsx): it lives on Agents and in the chat');
+  return out; })();
+
 (async () => {
+  if (staticFinds.length) { console.log('\ndesktop CSS'); staticFinds.forEach((x) => console.log(`  - ${x}`)); }
   const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone 15'], deviceScaleFactor: 1 }); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const W = (ms) => p.waitForTimeout(ms), tap = async (sel, i = 0) => { const l = p.locator(sel).nth(i); await l.click({ force: true, timeout: 5000 }); };
@@ -117,7 +134,7 @@ const CHECKS = () => {
       ['health filters', async () => { await team('', '#company-health'); await tap('.mch-pick .mmt-dm-b', 1); await W(700); }]],
     // Agents: the page, another team, a routine opened as its page
     agents: [['agents', () => team('', '#agents')], ['agents team', async () => { await tap('.mag .agt-team', 2); await W(1200); }],
-      ['agents routine', async () => { await team('', '#agents'); await tap('.mag .mtm-r:has(.rt-mk)'); await W(1500); }]],
+      ['agents routine', async () => { await team('', '#agents'); await tap('.mag .agt-team', 0); await W(900); await tap('.mag .mtm-r:has(.rt-mk)'); await W(1500); }]], // Riley's: the one a seat or leadership always has
   };
   const team = async (t, h) => { await p.goto('about:blank'); await p.goto(URL + (h || '#dept-' + t)); await W(2600); };
   let n = 0; const t0 = Date.now();
@@ -130,7 +147,7 @@ const CHECKS = () => {
     await scrollAll();
     if (found.size) { console.log(`\n${a} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += found.size; }
   }
-  errs.forEach((m) => { console.log(`page error: ${m}`); n++; });
+  errs.forEach((m) => { console.log(`page error: ${m}`); n++; }); n += staticFinds.length;
   console.log(`\n${n ? `${n} finding(s)` : 'Clean'} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);
   await b.close(); process.exit(n ? 1 : 0);
 })();
