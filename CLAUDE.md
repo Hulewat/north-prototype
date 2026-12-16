@@ -30,7 +30,7 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
 - Day sessions run the quick checks (the defaults); the overnight run runs them with `--all`.
 
 ## Checking the phone before a publish (fast and free)
-1. `node tools/review/lint.js <area>` (areas: chat, day, dash, work, team; about 40-60s, no model, no screenshots). It reads the page
+1. `node tools/review/lint.js <area>` (areas: chat, day, dash, work, team, health; about 40-60s, no model, no screenshots). It reads the page
    and flags Seth's corrections that a script can test: thin controls, grey moves that look disabled, pills, white boxes with
    an edge, text under 11px, more than one move on a card, a name said twice, dividers that stop short. Fix every finding.
 2. Then the judgment questions, done by me on what I changed (no tool, a minute):
