@@ -3,9 +3,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* no ring when you click; a quiet navy ring only when you move by keyboard */
-html:not(.kb) :focus { outline: none; }
-html.kb :focus-visible { outline: 1.5px solid var(--navy); outline-offset: 2px; }
+/* focus never draws a stroke (Seth, Dec 16: "when active the chat box has a stroke. this should never ever happen"): moving by
+   keyboard, what has focus takes a navy wash, the product's own (shell.html :focus-visible) */
+:focus, :focus-visible { outline: none; }
+html.kb :where(button, a, [role="button"], [role="tab"], [tabindex]):focus-visible { background-image: linear-gradient(rgba(9,53,85,.07), rgba(9,53,85,.07)); }
 /* North's own look, single theme on purpose: the product ships light only */
 :root { color-scheme: light;
   --navy: #093555; --ink: #545454; --mute: #7f7f7f; --line: #e8e8e8; --edge: #d3d3d3; --paper: #fefbf9; --tray: #e8e8e8; --seg: #ededed;
@@ -406,7 +407,7 @@ pre.spec-out .s { color: var(--teal); }
    the page makes room on the same curve (M.chat.shift: 0.55s, cubic-bezier(.25,1,.5,1)). Its parts are the product's own: the topic
    line, your words in the soft bubble, North's answer in 14px medium, the answer's one move on the left and its icons on the right */
 :root { --dock: 420px; }
-.app.is-shifting { transition: grid-template-columns .55s cubic-bezier(.25,1,.5,1); } /* only while the chat opens or closes: going between pages never animates the frame */
+.app.is-shifting { transition: grid-template-columns var(--shift-t, .4s) var(--shift-e, cubic-bezier(.32,.72,0,1)); } /* only while the chat opens or closes: going between pages never animates the frame */
 .app.is-chat { grid-template-columns: var(--dock) minmax(0, 1fr) 0; }
 .app.is-chat .side { display: none; }
 .rail { transition: opacity .2s; }
@@ -414,7 +415,6 @@ pre.spec-out .s { color: var(--teal); }
 .kc { position: fixed; z-index: 65; left: 0; top: 52px; bottom: 0; width: var(--dock); display: flex; flex-direction: column; background: var(--paper); border-right: 1px solid var(--line); }
 .kc[hidden] { display: none; }
 .kc > * { transition: opacity .2s; }
-.kc.is-arriving > * { opacity: 0; }
 .kc-h { flex: none; display: flex; align-items: center; height: 52px; padding: 0 10px 0 22px; border-bottom: 1px solid var(--line); }
 .kc-h b { flex: 1; font-size: 15px; font-weight: 600; color: var(--navy); }
 .kc-x { position: relative; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; color: var(--navy); }
@@ -452,15 +452,14 @@ pre.spec-out .s { color: var(--teal); }
 .kc-ic:hover { color: var(--navy); }
 .kc-ic[hidden] { display: none; }
 .kc-ic-l { position: relative; display: inline-block; width: 0; margin-left: 0; opacity: 0; white-space: nowrap; overflow: hidden; transition: width .34s var(--glide), margin-left .34s var(--glide), opacity .2s; }
-/* the bar: the product's chat input (.chat-input: 52 tall, 4px corners, #d3d3d3 edge, navy when you're in it) */
+/* the bar: the product's chat input (.chat-input: 52 tall, 4px corners, #d3d3d3 edge, the same edge when you're in it: focus never
+   draws a stroke) */
 .kc-in { flex: none; position: relative; display: flex; align-items: center; gap: 4px; height: 52px; margin: 0 14px 14px; padding: 0 7px 0 16px; border: 1px solid var(--edge); border-radius: 4px; background: #fff; transition: border-color .2s; }
-.kc-in:focus-within { border-color: var(--navy); }
 .kc-in input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 500 15px/20px var(--f); color: var(--navy); }
 .kc-in input::placeholder { color: var(--mute); font-weight: 400; }
 .kc-go { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: #fff; transition: opacity .2s; }
 .kc-go:disabled { opacity: .35; cursor: default; }
 .kc-drag { position: absolute; top: 0; bottom: 0; right: -5px; width: 10px; cursor: col-resize; z-index: 2; }
-.kc-morph { position: fixed; z-index: 66; pointer-events: none; background: var(--navy); }
 @media (max-width: 1100px) { .app.is-chat { grid-template-columns: 196px minmax(0, 1fr); } .app.is-chat .rail { opacity: 1; visibility: visible; } .kc { top: 56px; width: min(var(--dock), 100vw); box-shadow: 0 0 0 100vmax rgba(254,251,249,.6); clip-path: inset(0 -100vmax -100vmax 0); } .kc-drag { display: none; } } /* narrower: the chat sits over the page */
 @media (max-width: 720px) { .app.is-chat { grid-template-columns: minmax(0, 1fr); } .kc { inset: 0; width: auto; box-shadow: none; border-right: 0; } .kc-h { padding: 0 22px 0 8px; } .kc-x { order: -1; margin-right: 6px; } } /* the phone: the whole screen, × top left */
 @media (prefers-reduced-motion: reduce) { .app.is-shifting, .kc > *, .kc-ic-l { transition: none; } .kc-in-a { animation: none; } }
@@ -2116,18 +2115,17 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       if (a.src) a.src.on(() => fit(a)); };
     const note = (a, t) => { let n = a.el.querySelector(".kc-note"); if (!n) n = h("p", "kc-note", null); a.el.insertBefore(n, a.acts.row); n.textContent = t; };
 
-    // ---- the dock: the bubble grows into it (a navy shape flies from the bubble to the dock's frame and turns to paper), the rail
-    // folds and the page makes room in the same 0.55s; closing, it fades back as the page closes the gap
-    const shift = () => { app.classList.add("is-shifting"); clearTimeout(shift.t); shift.t = setTimeout(() => { app.classList.remove("is-shifting"); dispatchEvent(new Event("resize")); }, 600); };
-    const openDock = (from) => { if (S.open) return; S.open = true; const fly = from && !RM.matches; D.classList.toggle("is-arriving", !!fly); D.hidden = false; shift(); app.classList.add("is-chat");
-      if (!fly) { if (!RM.matches) D.animate([{ opacity: 0, transform: "translateX(-12px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(.25,1,.5,1)" }); return; } /* with the page as it makes room (M.chat.shift's curve) */
-      const r = D.getBoundingClientRect(), m = h("div", "kc-morph", document.body);
-      m.animate([{ offset: 0, left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px", borderRadius: "14px", backgroundColor: "#093555", boxShadow: "0 12px 28px -10px rgba(9,53,85,.45)" },
-        { offset: 0.3, backgroundColor: "#fefbf9" }, /* navy only as it lifts off; it lands as the dock's paper */
-        { offset: 1, left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", borderRadius: "0px", backgroundColor: "#fefbf9", boxShadow: "0 12px 28px -10px rgba(9,53,85,0)" }], { duration: 550, easing: "cubic-bezier(.25,1,.5,1)", fill: "forwards" });
-      setTimeout(() => { D.classList.remove("is-arriving"); m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }).finished.then(() => m.remove()); }, 400); };
+    // ---- the dock is a drawer (Seth, Dec 16: "when i hit k the animation should just have the chat slide out like a drawer … and
+    // closing it should slide back in"): it slides out from the edge as the page makes room, on one beat, the product's own dock
+    // move (chat.shift), and slides back the same way to close
+    const SHIFT = (() => { const t = ((KIT.motion && KIT.motion.tokens) || []).find((x) => x.key === "chat.shift") || { duration: 0.4, ease: [0.32, 0.72, 0, 1] };
+      return { ms: Math.round(t.duration * 1000), ease: `cubic-bezier(${t.ease.join(",")})` }; })();
+    app.style.setProperty("--shift-t", `${SHIFT.ms}ms`); app.style.setProperty("--shift-e", SHIFT.ease);
+    const shift = () => { app.classList.add("is-shifting"); clearTimeout(shift.t); shift.t = setTimeout(() => { app.classList.remove("is-shifting"); dispatchEvent(new Event("resize")); }, SHIFT.ms + 50); };
+    const slide = (to) => D.animate(to ? [{ transform: "translateX(-100%)" }, { transform: "none" }] : [{ transform: "none" }, { transform: "translateX(-100%)" }], { duration: RM.matches ? 0 : SHIFT.ms, easing: SHIFT.ease, fill: "both" });
+    const openDock = () => { if (S.open) return; S.open = true; D.hidden = false; shift(); app.classList.add("is-chat"); slide(true).finished.then((a) => S.open && a.cancel()); };
     const close = () => { if (!S.open) return; S.open = false; if (S.busy) S.busy.abort(); shift(); app.classList.remove("is-chat"); if (D.contains(document.activeElement)) document.activeElement.blur();
-      D.animate([{ opacity: 1 }, { opacity: 0, transform: "translateX(-12px)" }], { duration: 240, easing: "cubic-bezier(.4,0,1,1)" }).finished.then(() => { if (!S.open) D.hidden = true; }); };
+      slide(false).finished.then((a) => { if (!S.open) D.hidden = true; a.cancel(); }); };
     D.querySelector(".kc-x").onclick = close;
     D.addEventListener("keydown", (e) => { if (e.key === "k" || e.key === "K") return; /* K still points at something else */ e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); close(); } });
     // its right edge drags, 340 to 720 (the product's dock: drag the column's right edge to make it wider); kept for next time

@@ -780,7 +780,6 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .chat-ctx span { flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-ctx .ibtn { width: 22px; height: 22px; font-size: 15px; color: var(--mute); }
 .chat-input { position: relative; display: flex; align-items: center; gap: 10px; height: 54px; padding: 0 8px 0 18px; background: #fff; border-radius: 12px; border: 0.5px solid var(--edge); box-shadow: 0 2px 12px rgba(9,53,85,.05); transition: border-color .2s, box-shadow .2s; }
-.chat-input:focus-within { border-color: var(--navy); box-shadow: 0 0 0 4px rgba(9,53,85,.06); }
 .chat-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 400 15px/20px var(--font); color: var(--navy); }
 .chat-input input::placeholder { color: var(--faint); }
 .chat-hint { flex: none; font-size: 12px; color: var(--mute); white-space: nowrap; }
@@ -1008,7 +1007,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .hm-cell.is-accent::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 2px 2px 0; background: var(--acc); }
 .hm-cell.is-accent .hm-flag { color: var(--acc-t, var(--navy)); }
 .hm-cell.is-none .hm-lab, .hm-cell.is-none .hm-flag { color: var(--mute); }
-.hm-cell:focus-visible { box-shadow: inset 0 0 0 1px var(--paper), inset 0 0 0 3px var(--navy); }
+.hm-cell:focus-visible { filter: brightness(.94); } /* focus is a wash, never a ring (Seth, Dec 16) */
 .hm-key { display: flex; align-items: center; gap: 10px; font-size: 11px; line-height: 13px; color: var(--ink); }
 .hm-key-t { font-weight: 500; color: var(--navy); font-size: 12px; }
 .hm-key-arm { display: flex; gap: 2px; }
@@ -1533,7 +1532,6 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 /* composer: 8 / 12 / 12 around a square-cornered 52 field; + · mic · voice on the right */
 .chat-shell.is-dock .chat-compose, .chat-shell.is-float .chat-compose, .chat-compose { padding: 8px 12px 12px; }
 .chat-input { height: 52px; gap: 2px; padding: 0 7.5px 0 18.5px; border-radius: 4px; border-color: var(--edge); box-shadow: none; }
-.chat-input:focus-within { border-color: var(--navy); box-shadow: none; }
 .chat-input input { font-size: 16px; }
 .chat-input input::placeholder { color: var(--mute); }
 .chat-tool { width: 36px; height: 36px; border-radius: 4px; flex: none; }
@@ -1707,8 +1705,6 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
   background: radial-gradient(70% 45% at 50% 6%, rgba(255,255,255,.75), rgba(255,255,255,0) 72%), radial-gradient(60% 40% at 50% 100%, rgba(255,255,255,.22), rgba(255,255,255,0) 70%); }
 .chat-tool.chat-aim.is-on svg { position: relative; filter: drop-shadow(0 1px 2px rgba(60,30,130,.4)); }
 .chat-tool.chat-aim.is-on svg circle { stroke: #fff; } .chat-tool.chat-aim.is-on svg circle + circle { fill: #fff; stroke: none; }
-.chat-tool.chat-aim:focus-visible { box-shadow: 0 0 0 3px rgba(116,76,203,.2); }
-.chat-tool.chat-aim.is-on:focus-visible { box-shadow: inset 0 1px 1.5px rgba(255,255,255,.8), inset 0 -3px 7px rgba(70,40,150,.28), 0 0 0 3px rgba(116,76,203,.18); }
 @media (prefers-reduced-motion: reduce) { .chat-tool.chat-aim.is-on { animation: none; } }
 
 /* the field grows with long questions: buttons stay on the bottom line, like Claude's composer */
@@ -3677,7 +3673,6 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 .fd-steps li.is-now .fd-s-m i, .fd-steps li.is-you .fd-s-m i { background: var(--navy); }
 .fd-steps li.is-now em, .fd-steps li.is-you em { color: var(--navy); font-weight: 500; }
 .fd-o-ask { display: flex; align-items: center; gap: 4px; height: 36px; margin: 0 14px 10px 24px; padding: 0 4px 0 12px; border-radius: 7px; background: var(--paper); border: 0.5px solid var(--edge); transition: border-color .2s; }
-.fd-o-ask:focus-within { border-color: var(--faint); }
 .fd-o-ask input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 13px; color: var(--navy); }
 .fd-o-ask input::placeholder { color: var(--mute); }
 .fd-o-ask .ibtn { width: 28px; height: 28px; color: var(--navy); } .fd-o-ask .ibtn:disabled { color: var(--edge); }
@@ -3801,7 +3796,6 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 .fd-o-r .mo-tools { padding-bottom: 12px; border-bottom: 0.5px solid var(--edge); }
 .fd-steps { padding-top: 10px; }
 .fd-o-ask { background: #fff; border-color: transparent; }
-.fd-o-ask:focus-within { border-color: var(--edge); }
 .fd-o-said { margin-top: 0; }
 .fd-o-l h2 { font-size: 20px; line-height: 26px; }
 .fd-o-desc { font-size: 14px; line-height: 20px; }
@@ -4272,7 +4266,6 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .vx-x:hover { background: rgba(255,255,255,.22); }
 @media (max-width: 480px) { .vx { min-width: 0; width: calc(100vw - 32px); } }
 .fd-ti .composer.fd-ti-ask { flex: none; display: flex; align-items: center; margin: 0; max-width: 640px; height: 40px; padding: 0 4px 0 12px; border-radius: 6px; background: #fff; border: 0.5px solid var(--edge); box-shadow: none; }
-.fd-ti .composer.fd-ti-ask:focus-within { border-color: var(--faint); }
 .fd-ti .composer.fd-ti-ask .ask-field { position: relative; flex: 1; min-width: 0; height: 100%; }
 .fd-ti .composer.fd-ti-ask .ask-field input { width: 100%; height: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: 13px; color: var(--navy); padding: 0; }
 .fd-ti .composer.fd-ti-ask .ph { position: absolute; left: 0; top: 0; line-height: 40px; font-size: 13px; color: var(--mute); pointer-events: none; }
@@ -4465,7 +4458,6 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .gw-item .fx-b .fx-msgs { padding-left: 0; padding-right: 0; }
 .gw-item .fx-f { padding-top: 8px; padding-bottom: 22px; }
 .gw-item .composer.fx-ask { display: flex; align-items: center; margin: 0; height: 44px; padding: 0 6px 0 14px; border-radius: 8px; background: #fff; border: 0.5px solid var(--edge); box-shadow: none; }
-.gw-item .composer.fx-ask:focus-within { border-color: var(--faint); }
 .gw-item .composer.fx-ask .ask-field { position: relative; flex: 1; min-width: 0; height: 100%; }
 .gw-item .composer.fx-ask .ask-field input { width: 100%; height: 100%; border: 0; outline: 0; background: none; font: inherit; font-size: 14px; color: var(--navy); padding: 0; }
 .gw-item .composer.fx-ask .ph { position: absolute; left: 0; top: 0; line-height: 44px; font-size: 14px; color: var(--mute); pointer-events: none; }
@@ -8184,7 +8176,7 @@ button.mmt-row:active { opacity: .6; }
 .mdv.is-pick .mdv-f { cursor: crosshair; box-shadow: 0 0 0 2px rgba(9,53,85,.0); }
 .mdv-pin { position: absolute; z-index: 2; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 0; border-radius: 50% 50% 50% 4px; background: var(--paper); box-shadow: 0 1px 4px rgba(9,22,35,.22); display: grid; place-items: center; cursor: pointer; }
 .mdv-pin.is-new { background: var(--navy); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; box-shadow: 0 0 0 4px rgba(9,53,85,.18); }
-.mdv-pin.is-on { box-shadow: 0 0 0 2px var(--navy); }
+.mdv-pin { transition: transform .25s cubic-bezier(.22,1,.36,1); } .mdv-pin.is-on { z-index: 3; transform: scale(1.18); } /* the open one steps up, never a ring (Seth, Dec 16) */
 .mdv-c { margin: 0; overflow: hidden; font-size: 15px; line-height: 22px; color: var(--ink); }
 .mdv-draft { display: flex; align-items: center; gap: 10px; overflow: hidden; }
 .mdv-draft input { flex: 1; min-width: 0; height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; font: inherit; font-size: 16px; font-weight: 500; color: var(--navy); outline: none; }
