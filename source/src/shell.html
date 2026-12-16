@@ -1034,7 +1034,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
   .ch-status { position: relative; top: auto; right: auto; width: auto; max-width: none; margin-top: 24px; }
   .ch-head { height: auto; }
   .ch-filters, .ch-dock { flex-wrap: wrap; height: auto; }
-  .hm { overflow-x: auto; } .hm-row { min-width: 1000px; }
+  .hm-row { min-width: 1000px; }
 }
 /* ---- scoreboard tiles (home key-metric tile, closed shows the preview chart) */
 .sgrid-wrap { position: relative; margin-top: 9px; }
@@ -1218,8 +1218,10 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
   .ch-dock { position: relative; flex-wrap: wrap; justify-content: flex-start; }
   .fpick span { display: none; }
   .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .hm { overflow-x: auto;  }
+  /* too narrow for the grid (a small laptop): the squares scroll sideways inside the card, the lanes hold still at its left edge */
+  .hm-x { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
   .hm.hm-t { min-width: 760px; }
+  .hm-t .hm-head { position: sticky; left: 0; z-index: 1; background: var(--paper); }
   .top { grid-template-columns: 1fr; }
   .you { flex-direction: row; } .you > * { flex: 1; min-width: 0; }
 }
