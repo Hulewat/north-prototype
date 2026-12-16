@@ -186,7 +186,7 @@ export function MeetingPhone({ m, from, onBack, onDraft, onAsk }) {
             its box ticks it; next time's agenda is who brings what, with the deck as the section's one move */}
         {w.decided.length > 0 && <section className="mmt-sec"><h3>Decided</h3>
           <ul className="mtm-rows mmt-rows">{w.decided.map((d, j) => { const min = w.src && w.src[j], can = doc && min != null;
-            return <li key={d}>{can ? <button type="button" className="mtm-r mmt-dec" onClick={(e) => setTx({ min, from: measure(e.currentTarget) })}><span className="mtm-rt"><b>{d}</b></span><em>{min} min</em></button>
+            return <li key={d}>{can ? <button type="button" className="mtm-r mmt-dec" aria-label={`${d}. Read where it was decided`} onClick={(e) => setTx({ min, from: measure(e.currentTarget) })}><span className="mtm-rt"><b>{d}</b></span></button>
               : <div className="mtm-r mmt-dec is-still"><span className="mtm-rt"><b>{d}</b></span></div>}</li>; })}</ul></section>}
         {listed.length > 0 && <section className="mmt-sec"><h3>{mine.some(isDone) || !mine.length ? "Tasks" : "Everyone else’s tasks"}</h3>
           <ul className="mtm-rows mmt-rows"><AnimatePresence initial={false}>{listed.map((t) => { const done = isDone(t);
@@ -198,7 +198,7 @@ export function MeetingPhone({ m, from, onBack, onDraft, onAsk }) {
         {w.latest && m.agenda && m.agenda.length > 0 && <section className="mmt-sec"><h3>Next time · {m.next}</h3>
           <ul className="mtm-rows mmt-rows">{m.agenda.map(([t, who, s]) => <li key={t}><div className="mtm-r is-still"><Face k={who} size={32} /><span className="mtm-rt"><b>{t}</b><small>{s}</small></span></div></li>)}</ul>
           {m.maker && (st.deck && st.deck[m.k] ? <p className="mmt-by"><Face k={m.maker} size={22} />{nameOf(m.maker, me)} is making the deck</p>
-            : <button type="button" className="mwk-more mtm-more mmt-deck" onClick={() => askDeck(m.k)}>Make the deck</button>)}</section>}
+            : <button type="button" className="mmt-deck-b" onClick={() => askDeck(m.k)}>Make the deck</button>)}</section>}
 
       </motion.div></AnimatePresence></Swipe>
     </Page>

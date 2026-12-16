@@ -220,8 +220,8 @@ function Stacks({ cols, kinds, today, flagOf, onPick, axis, H = 150, todayLab = 
 // inbound channels (Outbound is Sales')
 const CH = [
   ["Events & Conferences", 52, 43, 1204863, 659068, "A third of October’s demos and more than half its revenue, around SaaStr"],
-  ["Paid Social", 35, 15, 409567, 77988, "Fewest held: 15 of 35"],
-  ["Paid Search (Branded)", 26, 17, 496705, 284742, "Second in revenue"],
+  ["Paid Social", 35, 15, 409567, 77988, "The lowest show rate of any channel, 43%"],
+  ["Paid Search (Branded)", 26, 17, 496705, 284742, "Second in revenue, behind Events"],
   ["Organic Search", 12, 9, 246399, 87211, null],
   ["Paid Partner / Ambassador", 9, 3, 87388, 23992, null],
   ["Direct", 7, 2, 87929, 0, null],
@@ -411,7 +411,7 @@ const READ = {
   "Product & Eng": "Felix handoffs are on pace at 9.61 per 1,000. Usage is behind: 1,577 daily active users against 1,700.",
 };
 export function TeamRead({ dept }) { const t = READ[dept]; if (!t) return null;
-  return <motion.p className="tm-read" {...IN(0)}><NorthLogo size={16} /><span>{t}</span></motion.p>; }
+  return <motion.p className="tm-read" {...IN(0)}><span>{t}</span></motion.p>; }
 
 // ---- Needs a decision: everything waiting on a call for this team, the biggest dollars first
 const DECIDE = {
@@ -475,11 +475,16 @@ const WK = [["Aug 17", 31], ["Aug 24", 24], ["Aug 31", 23], ["Sep 7", 24], ["Sep
 
 // Company Health's bar chart, drawn at this section's own width (one viewBox unit a pixel, so its type matches the Dashboard's), with
 // the Dashboard's key under it. It builds in once, as the page opens
+// a y-axis label's width in the chart's own type (11px, 500), read from the page's font
+const labW = (t) => { const c = (labW.c ||= document.createElement("canvas").getContext("2d")); c.font = `500 11px ${getComputedStyle(document.body).fontFamily}`; return c.measureText(t).width; };
 function TeamBars({ cols, hi, ticks, fmt, now, sel, onPick, keys, ask, H = 230 }) {
   const ref = useRef(null), [w, setW] = useState(0), [p, setP] = useState(0);
   useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth))); ro.observe(el); setW(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);
   useEffect(() => { let raf, t0; const f = (t) => { t0 ??= t; const v = Math.min(1, Math.max(0, (t - t0 - 250) / 1100)); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
-  return <div ref={ref} className="tm-bars">{w > 0 && <GeoCtx.Provider value={geo(w, H, cols.length)}><Bars p={p} cols={cols} hi={hi} ticks={ticks} fmt={fmt} now={now} sel={sel} onPick={onPick} ask={ask} /></GeoCtx.Provider>}
+  // the axis' gutter fits its widest label, so that label stands on the page's left edge with the words above and below it, the
+  // way every block on the page does (Seth, Dec 16: "this isnt even aligned the graph to everything else"); 8px to the plot, as Axis
+  const ax = Math.ceil(Math.max(...ticks.map((t) => labW((fmt || String)(t))))) + 8;
+  return <div ref={ref} className="tm-bars" style={{ "--ax": `${ax}px` }}>{w > 0 && <GeoCtx.Provider value={geo(w, H, cols.length, ax)}><Bars p={p} cols={cols} hi={hi} ticks={ticks} fmt={fmt} now={now} sel={sel} onPick={onPick} ask={ask} /></GeoCtx.Provider>}
     <div className="mo-key">{keys.map(([l, col]) => <span key={l}><i className="grain" style={{ background: col }} />{l}</span>)}</div></div>;
 }
 // each week split by channel: the four biggest, the rest together. The weekly totals are the marketing dashboard's; the split is
@@ -533,16 +538,19 @@ function onboardingView(r) {
     list: { title: `Everyone at this step · ${s.n}`, cols: ["Customer", "Onboarding", "Here for", "ARR"], rows: rows.map((x) => [x.t, x.sub, x.owner, x.v, k$(x.arr), x.d > s.days * 1.5]) },
     note: "Sample customers. Engineering connects these from onboarding’s records." };
 }
+const ORD = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth", "Seventh", "Eighth", "Ninth", "Tenth"];
 function channelView(i) {
   const c = CH[i], aes = staff("Sales", "Account executive · New Business"), n = Math.max(1, c.sch);
   // pipeline only comes from demos that were held, so it's split across those; a demo that wasn't held has none
   const pipes = splitTo(c.pipe, Math.max(1, c.held), i * 31);
   const rows = Array.from({ length: n }, (_, j) => ({ t: broker(i * 60 + j + 7), owner: pickOf(aes, i * 7 + j), st: j < c.held ? "Held" : "Not held", p: j < c.held ? pipes[j] : 0 })).sort((a, b) => b.p - a.p);
   return { id: `ch-${i}`, t: c.l, kind: "Channel · October",
-    ctx: { title: `By channel · ${CH.reduce((a, x) => a + x.sch, 0)} demos in October`, cols: CH.map((x, j) => ({ parts: [[x.sch, C.purple]], lab: shortLabs(CH.map((y) => y.l))[j], tip: { eyebrow: x.l, title: `${x.sch} demos scheduled`, rows: [{ k: "Held", v: String(x.held) }, { k: "Pipeline", v: k$(x.pipe || 0) }] } })), keys: [["Demos scheduled", C.purple]], sel: i, go: channelView },
-    read: `${c.l} booked ${c.sch} demos in October and ${c.held} were held${c.sch ? ` (${Math.round((c.held / c.sch) * 100)}%)` : ""}, for ${k$(c.pipe)} of pipeline and ${c.rev ? k$(c.rev) : "no"} revenue. ${c.say ? `${c.say}. ` : ""}It has no goal and no spend entered, so nobody can say yet whether it paid for itself.`,
+    ctx: { title: "By channel", /* the page is October's already; the count was noise (Seth, Dec 16) */ cols: CH.map((x, j) => ({ parts: [[x.sch, C.purple]], lab: shortLabs(CH.map((y) => y.l))[j], tip: { eyebrow: x.l, title: `${x.sch} demos scheduled`, rows: [{ k: "Held", v: String(x.held) }, { k: "Pipeline", v: k$(x.pipe || 0) }] } })), keys: [["Demos scheduled", C.purple]], sel: i, go: channelView },
+    // the one thing the figures under it don't say, in a line (Seth, Dec 16: "this should be shorter"): the figures are the stats,
+    // and "No spend entered" is the cost per demo's own line
+    read: !c.sch ? "No demos in October." : c.say ? `${c.say}.` : `${ORD[i]} of ${CH.length} channels in October’s demos.`,
     stats: [["Demos scheduled", String(c.sch)], ["Held", `${c.held}`], ["Pipeline", k$(c.pipe)], ["Revenue", c.rev ? k$(c.rev) : "$0"], ["Cost per demo", "No spend entered"]],
-    list: c.sch ? { title: `October’s demos from ${c.l} · ${c.sch}`, cols: ["Company", "", "Account executive", "Demo", "Pipeline"], rows: rows.map((x) => [x.t, "", x.owner, x.st, x.p ? k$(x.p) : "—", x.st !== "Held"]) } : null,
+    list: c.sch ? { title: `October demos · ${c.sch}`, /* the page is the channel already (Seth, Dec 16) */ cols: ["Company", "", "Account executive", "Demo", "Pipeline"], rows: rows.map((x) => [x.t, "", x.owner, x.st, x.p ? k$(x.p) : "—", x.st !== "Held"]) } : null,
     note: "Totals are October’s, from the marketing dashboard. The company names are sample until the CRM is connected." };
 }
 function renewalView(w) {
@@ -677,7 +685,7 @@ function DealPage({ room }) {
     <div className="vp vp-deal">
       {/* North's call, right under the name (as on a team page), and the one move under it */}
       <div className="dp-top">
-        <motion.p className="tm-read vp-read" {...IN2(0)} {...ask(`${d.n}, North’s read`, room.read)}><NorthLogo size={16} /><span>{room.read}</span></motion.p>
+        <motion.p className="tm-read vp-read" {...IN2(0)} {...ask(`${d.n}, North’s read`, room.read)}><span>{room.read}</span></motion.p>
         {mine && room.note && <motion.div className="dp-move" {...IN2(1)}>
           {did === "sent" || did === "queued" ? <p className="dp-done">{did === "sent" ? `Sent to ${to.split(" ")[0]} from ${me ? "you" : "Sam"}` : `Goes to ${to.split(" ")[0]} from ${me ? "you" : "Sam"} ${after}`}{upTo ? ` · heading for ${upTo} by ${d.close}` : ""}</p>
           : did === "draft" ? <div className="ar-draft dp-draft"><div className="ar-draft-in">
@@ -716,12 +724,15 @@ export function ViewPage({ v: v0 }) {
     <div className="vp">
       {v.room && ROOMS[v.room] && <DealPage room={ROOMS[v.room]} />}
       {v.body && <motion.div key={`b-${v.id}`} className="vp-body" {...IN2(1)}>{v.body}</motion.div>/* a page of its own, made elsewhere (a routine on the phone) */}
-      {v.read && <motion.p key={`r-${v.id}`} className="tm-read vp-read" {...IN2(0)}><NorthLogo size={16} /><span>{v.read}</span></motion.p>}
-      {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(1)}><h2 className="dh-sec">{v.ctx.title}</h2>
+      {v.read && <motion.p key={`r-${v.id}`} className="tm-read vp-read" {...IN2(0)}><span>{v.read}</span></motion.p>}
+      {/* its figures first, then the chart they come from (Seth, Dec 16: "the numbers should be at the top ... above the graph") */}
+      {v.stats && v.stats.length > 0 && <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(1)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{x}</dd></div>)}</motion.dl>}
+      {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(2)}><h2 className="dh-sec">{v.ctx.title}</h2>
         <TeamBars ask={v.ctx.ask || v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
-      {v.stats && v.stats.length > 0 && <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(2)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{x}</dd></div>)}</motion.dl>}
       {v.chart && <motion.section key={`c-${v.id}`} className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={chi} ticks={[0, chi / 2, chi]} keys={v.chart.key} H={200} /></motion.section>}
-      {v.list && <motion.section key={`l-${v.id}`} className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec">{v.list.title}</h2>
+      {/* the list's heading says what its figure is, at the figure's side ("Pipeline" over the money: Seth, Dec 16, "the conferences
+          show money so i don't understand") */}
+      {v.list && <motion.section key={`l-${v.id}`} className="dh-s vp-sec" {...IN2(4)}><h2 className="dh-sec vp-lh"><span>{v.list.title}</span>{v.list.cols && v.list.cols.length > 0 && v.list.cols[v.list.cols.length - 1] && <em>{v.list.cols[v.list.cols.length - 1]}</em>}</h2>
         <div className="vp-list">{v.list.rows.map(([t, sub, owner, mid, right, hot, fk, wk, vw], j) => <HRow key={j} as={fk || vw ? "button" : "div"} {...mvp(v.id === "risk" ? RENEW_MOVE(t, sub, owner, mid) : null)} data-ask={t} data-ask-v={right || mid} data-ask-f={`${t}${sub ? `, ${sub}` : ""}${owner ? `. ${owner} has it` : ""}${mid ? `. ${mid}` : ""}${right ? `, ${right}` : ""}. (${v.t})`} className={`vp-row${fk || vw ? " is-open" : ""}`} onClick={vw ? (e) => showView(vw, e.currentTarget) : fk ? (e) => showFile(fk, e.currentTarget, { page: true }) : undefined}>
           <span className="vp-t"><b>{t}</b>{sub && <span>{sub}</span>}</span>
           <span className="vp-o">{owner ? <>{wk ? <Face k={wk} size={24} /> : <Ini n={owner} size={24} />}{owner}</> : null}</span>

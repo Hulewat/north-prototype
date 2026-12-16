@@ -408,8 +408,15 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - Focus, active and selected never draw a stroke: put the cursor in every box and pick every row; no edge appears, darkens or
   changes colour (Seth, Dec 16: "this should never ever happen"). `node tools/review/focus.js` checks the fields.
 - On the phone, open every kind of page (a number, a goal, a full chart, a breakdown, a meeting) and ask: does it breathe? Name and
-  what it is together, then a clear step to each part; a list's heading one row with its total at the right; nothing boxed that a
-  row on a hairline would carry (Seth, Dec 16).
+  what it is together, then grouped steps (close inside a group, clearly further between groups, never a hole); a list's heading
+  one row naming its figure, its total as a sum row at the end; nothing boxed that a row on a hairline would carry (Seth, Dec 16).
+- Open every layer you added (a tooltip, a menu) and look at it in place: is it the product's own (find it before making one),
+  and is all of it on top? (Seth, Dec 16: "is this our tool tip and it appears behind".) lint opens the title's tooltip and
+  checks every point of every open layer.
+- Is any word next to a number something the chart beside it already shows ("Behind" over a bar short of its plan)? Cut it.
+- Compare the same part across every page you touched: a key, a one-line row, a section gap. If it's centred, 52px or 28px on one
+  page, it is on every page (Seth, Dec 16: "why am i going through so much nitpick that should've been caught"). lint checks keys
+  centred, one-line rows ≤ 56px and level, and no gap over 48px.
 - Can you tell what you're about to open? Where many things are drawn small (a heatmap), a tap reads it out first.
 
 

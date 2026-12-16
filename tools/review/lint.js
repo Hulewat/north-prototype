@@ -5,7 +5,7 @@
 // what's wrong. Exit 1 when anything is found. Add a check here whenever Seth corrects something a script could catch.
 const path = require('path');
 const { chromium, devices } = require('playwright');
-const URL = 'file://' + path.resolve(__dirname, '../../index.html');
+const URL = 'file://' + path.resolve(process.env.LINT_FILE || path.resolve(__dirname, '../../index.html')); // LINT_FILE: check another build (to prove a new check catches the old bug)
 const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health', 'agents'];
 
 // the checks, run inside the page on whatever is on screen
@@ -88,11 +88,40 @@ const CHECKS = () => {
     if (k) out.push(`a key marker that isn't a square: ${name(k.parentElement || k)}`); }
   // 13. a chart's labels never touch each other (a phone's width squeezed the weeks together)
   { const seen = (t) => { for (let e = t; e && e !== document.body; e = e.parentElement) { const c = getComputedStyle(e); if (+c.opacity < 0.05 || +((e.getAttribute && e.getAttribute('opacity')) || 1) < 0.05 || c.visibility === 'hidden') return false; } return true; };
-    const ts = [...document.querySelectorAll('svg text')].filter((t) => vis(t) && seen(t) && t.textContent.trim() && !t.closest('.fm-b .rt-fit, .mwk-prev, .mhm-btile'));
+    const onTop = (t) => { const r = t.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && (e === t || (t.ownerSVGElement || t.closest('svg')).contains(e)); }; /* a chart under a page you opened is covered, not overlapping */
+    const ts = [...document.querySelectorAll('svg text')].filter((t) => vis(t) && seen(t) && t.textContent.trim() && !t.closest('.fm-b .rt-fit, .mwk-prev, .mhm-btile') && onTop(t));
     const bx = ts.map((t) => t.getBoundingClientRect()); let hit = null;
     for (let i = 0; i < ts.length && !hit; i++) for (let j = i + 1; j < ts.length; j++) { const a = bx[i], b2 = bx[j];
       if (a.left < b2.right - 1 && b2.left < a.right - 1 && Math.min(a.bottom, b2.bottom) - Math.max(a.top, b2.top) > Math.min(a.height, b2.height) / 2) { /* (two lines of one label only graze) */ hit = `chart labels overlap: "${ts[i].textContent.slice(0, 14)}" and "${ts[j].textContent.slice(0, 14)}"`; break; } }
     if (hit) out.push(hit); }
+  // 15. a layer you open sits on top of what's under it (Seth, Dec 16: the title's tooltip "appears behind" the tabs). Every point
+  // inside a tooltip, menu or sheet has to hit the layer itself (pointer-events set on for the test, so a hover tooltip counts)
+  for (const L of [...document.querySelectorAll('.mo-tip, [role=tooltip], .tip, .mmt-dm-m, [role=menu], [role=dialog] .glass')].filter(vis)) {
+    const r = L.getBoundingClientRect(); if (r.width < 40 || r.height < 20 || r.top < 0 || r.bottom > innerHeight) continue;
+    const pe = L.style.getPropertyValue('pointer-events'), pr = L.style.getPropertyPriority('pointer-events'); L.style.setProperty('pointer-events', 'auto', 'important');
+    let miss = null; for (const fx of [0.15, 0.5, 0.85]) for (const fy of [0.25, 0.5, 0.75]) { const e = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy); if (e && !L.contains(e) && !miss) miss = e; }
+    pe ? L.style.setProperty('pointer-events', pe, pr) : L.style.removeProperty('pointer-events');
+    if (miss) out.push(`a layer opened behind what's under it (${name(miss)} shows over it): ${name(L)}`); }
+  // 16. a chart's key sits centred under its plot, as every chart's does (Seth, Dec 16: "shouldnt this be centered")
+  for (const k of [...document.querySelectorAll('.mo-key')].filter((x) => { if (!vis(x)) return false; const r = x.getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!e && x.contains(e) || e === x; })) { let box = k.parentElement, sv = null; for (let d = 0; d < 4 && box && !sv; d++, box = box.parentElement) sv = box.querySelector('svg');
+    if (!sv) continue; const ls = [...sv.querySelectorAll('line, path')].map((x) => x.getBoundingClientRect()).filter((x) => x.height < 1.5 && x.width > 100); if (!ls.length) continue;
+    const pm = (Math.min(...ls.map((x) => x.left)) + Math.max(...ls.map((x) => x.right))) / 2, kids = [...k.children].filter(vis).map((x) => x.getBoundingClientRect()); if (!kids.length) continue;
+    const km = (Math.min(...kids.map((x) => x.left)) + Math.max(...kids.map((x) => x.right))) / 2;
+    if (Math.abs(km - pm) > 6) out.push(`a chart's key ${Math.round(km - pm)}px off the middle of its plot: ${name(k)}`); }
+  // 17. a one-line row is no taller than 56, its name level with its figure (Seth, Dec 16: "why is there so much space": 64px rows
+  // holding one line, the name riding high over an empty second line)
+  { const lineRects = (e) => { const rs = []; const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); for (let t; (t = tw.nextNode());) { if (!t.textContent.trim() || !t.parentElement.getClientRects().length) continue; const rg = document.createRange(); rg.selectNodeContents(t); rs.push(...[...rg.getClientRects()].filter((x) => x.width > 1)); } return rs; };
+    let hit = 0; for (const row of [...document.querySelectorAll('.vp-row, .mhd-list button, .nmc-tbl button, .mtm-r')].filter(vis)) { if (hit > 1) break; { const rr = row.getBoundingClientRect(); if (rr.top < 0 || rr.bottom > innerHeight) continue; } /* whole rows only */ const rs = lineRects(row); if (!rs.length) continue;
+      const tops = [...new Set(rs.map((x) => Math.round((x.top + x.bottom) / 2)))].sort((a, b) => a - b), one = tops[tops.length - 1] - tops[0] < 8, h = row.getBoundingClientRect().height;
+      if (one && h > 56 && !row.querySelector('img, [class*="face"], .rt-mk')) { out.push(`a one-line row ${Math.round(h)}px tall: ${name(row)}`); hit++; }
+      else if (one && tops.length > 1 && tops[tops.length - 1] - tops[0] > 3) { out.push(`a row's name and figure aren't level (${tops[tops.length - 1] - tops[0]}px): ${name(row)}`); hit++; } } }
+  // 18. no hole between a page's blocks: more than 48px of nothing between one block and the next (Seth, Dec 16: "so much space")
+  for (const pg of document.querySelectorAll('.mhd-rest, .vp, .mtm-s')) { if (!vis(pg)) continue; const kids = [...pg.children].filter(vis).map((x) => [x, x.getBoundingClientRect()]).filter(([, r]) => r.height > 4);
+    for (let i = 1; i < kids.length; i++) { const g = kids[i][1].top - kids[i - 1][1].bottom; if (g > 48) { out.push(`${Math.round(g)}px of nothing above ${name(kids[i][0])}`); break; } } }
+  // 19. no title in a phone page's top bar: scrolled or not, the bar holds the menu and its moves, the page's heading says where you
+  // are (Seth, Dec 16: "we dont need this headline on scroll and its not even centered")
+  for (const h of document.querySelectorAll('.nmc-top, .mhm-top, .mx-top')) { if (!vis(h)) continue; const t = [...h.querySelectorAll('b, h1, h2, h3, span, p')].filter((e) => vis(e) && !e.closest('button') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+    if (t.length) out.push(`a title in the phone's top bar: ${name(t[0])}`); }
   return [...new Set(out)];
 };
 
@@ -121,7 +150,7 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   const STATES = {
     chat: [['chat home', load], ['chat answer', async () => { await tap('.mh-front'); await W(6500); }], ['menu', async () => { await load(); await p.click('.nmc-menu'); await W(800); }]],
     day: [['your day', () => page('Your Day')], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
-    dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['goal detail', async () => { await page('Dashboard'); await tap('.mhm-goal'); await W(1500); }]],
+    dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['tile tooltip', async () => { await page('Dashboard'); await tap('.mhm-key', 3); await W(1500); await tap('.mhd-tt'); await W(700); }], ['goal detail', async () => { await page('Dashboard'); await tap('.mhm-goal'); await W(1500); }]],
     work: [['work list', () => page('Work')], ['work grid', async () => { await tap('button[aria-label="Grid"]'); await W(900); }], ['need page', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1300); }],
       ['job page', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 1); await W(1300); }], ['file', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 2); await W(1500); }],
       ['+ menu', async () => { await page('Work'); await tap('.mwk-ib[aria-label="Make something"]'); await W(600); }]],
