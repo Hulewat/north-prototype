@@ -10,6 +10,7 @@ import { SlideThumb, addPin, showFile, Preview } from "./files.jsx";
 import { shareSeatFile } from "./field.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
 import { AGENTS, AgentMark } from "./agents.jsx";
+import { getWho } from "./seat.js";
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const R = { list: {}, subs: new Set() };
@@ -17,6 +18,9 @@ const ping = () => R.subs.forEach((f) => f());
 export const routineSet = (id, patch) => { R.list[id] = { ...R.list[id], ...(typeof patch === "function" ? patch(R.list[id]) : patch) }; ping(); };
 export function useRoutine(id) { const [, f] = useState(0); useEffect(() => { const s = () => f((v) => v + 1); R.subs.add(s); return () => R.subs.delete(s); }, []); return R.list[id]; }
 export const ROUTINES = R.list;
+// a routine is the person's own: North built it from what they do (Seth, Dec 16), so it shows on their Agents page and
+// answers to them, never to anyone else's seat. One made before seats were told apart is leadership's (Seth's seat)
+export const mine = (r, w = getWho()) => !!r && (r.owner || "seth") === w;
 // every routine, live: a page that lists them re-renders when one changes (turned on or off, changed, approved)
 export function useRoutines() { const [, f] = useState(0); useEffect(() => { const s = () => f((v) => v + 1); R.subs.add(s); return () => R.subs.delete(s); }, []); return Object.values(R.list).filter(Boolean); }
 // Sam's routines already running (sample). Each starts from a moment, not a clock, and shows what it last did. Their work is
@@ -54,7 +58,7 @@ const SEED = [
     checks: [["Past deals like it that slipped", "calvin"], ["The champion going quiet", "orin"], ["Legal and security pace", "riley"]],
     runs: [["Coastline Brokers", "Today", "Running"], ["Harbor Point Realty", "Oct 19", "1 risk, cleared (sample)"]] },
 ];
-SEED.forEach((r) => { R.list[r.id] = r; });
+SEED.forEach((r) => { R.list[r.id] = { owner: "sam", ...r }; }); /* Sam's, from what Sam does */
 const PM = ["Comparing it with 3 past deals that slipped at legal review", "Calvin: their legal team took 9 days the last time they bought software", "Orin: Priya hasn't opened the last two emails", "Riley: putting an owner on each risk"];
 talk.addPiece({ k: "rt-premortem", rt: "premortem", t: "Pre-mortem \u00b7 Coastline Brokers", bots: ["riley", "calvin", "orin"], people: [], zone: "moving", pr: 1, stTxt: "Working", line: PM[0], prog: 0.12 });
 talk.addPiece({ k: "rt-launch", rt: "launch", t: "Launch breakdown \u00b7 Q4 brokerage sequence", ag: "marco", zone: "moving", pr: 1, stTxt: "Live", line: "6 hours in: 212 opens, 9 replies (sample)", prog: 0.3 });
@@ -103,7 +107,7 @@ const DECK_REVIEW = () => ({
     { i: 3, note: 2, t: "No customer is named yet. Name one before Lisa sees it Thursday, or cut this slide." },
   ], pass: [{ i: 2, note: 1, t: "Slide 3’s figures say where they’re from (Riley)." }] },
 });
-export const proposeDeckReview = () => { R.list.deckreview = DECK_REVIEW(); ping(); return "deckreview"; };
+export const proposeDeckReview = () => { R.list.deckreview = { ...DECK_REVIEW(), owner: getWho() }; ping(); return "deckreview"; };
 
 // Beyonce's: the Monday sync doc. She's asked Orin for it three Mondays running (the two before this one are sample history).
 // The example is real: this Monday's draft, the file on her Home
@@ -116,7 +120,7 @@ const MONDAY_SYNC = () => ({
   does: "drafts the sync doc from Company Health and the week’s agent work", sees: "A draft in your work. It reaches the team only when you share it",
   preview: { k: "syncdoc" },
 });
-export const proposeMondaySync = () => { R.list.mondaysync = MONDAY_SYNC(); ping(); return "mondaysync"; };
+export const proposeMondaySync = () => { R.list.mondaysync = { ...MONDAY_SYNC(), owner: getWho() }; ping(); return "mondaysync"; };
 // a routine you ask a lead for in your own words, from their team on the Agents page ("Whenever a deal goes quiet for a week,
 // draft a nudge from me"). North writes it up as a card: Approve, Change it (when it starts, who sees it), or Not this. Approved,
 // it sits under that lead's Routines on Agents, and opens there like any other (change it, turn it off)
@@ -128,7 +132,7 @@ export function proposeAsk(lead, name, said) {
   const when = m ? cap(m[1].trim()) : "When you ask", does = (m ? m[2] : s).trim().replace(/^(?:can you|please|then)\s+/i, "");
   const id = "ask-" + Date.now().toString(36), mark = AGENTS[lead] ? lead : "north";
   const t = titleOf(does), clk = isClock(when);
-  R.list[id] = { id, kind: "ask", lead, agent: mark, who: name, crew: [mark], stage: "proposed", ver: 1, t, when: clk ? whenOf(schedOf(when)) : when, does: you(does), said: s,
+  R.list[id] = { id, owner: getWho(), kind: "ask", lead, agent: mark, who: name, crew: [mark], stage: "proposed", ver: 1, t, when: clk ? whenOf(schedOf(when)) : when, does: you(does), said: s,
     about: `${cap(you(does))}.`, brief: `${cap(does)}.`, whens: clk ? [] : [when], sees: "A private draft, from you", seeOpts: ["A private draft, from you", "Shared with the team"],
     checks: [], runs: [], last: "Waiting for your OK" };
   ping(); return id;

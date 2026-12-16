@@ -201,6 +201,7 @@ None.
 - Drafts come from you and stay private until you send them.
 - Routines are offered in context, at the moment they'd help.
 - A routine is built around the person: what North saw them do a lot, the way they do it. It carries no preset filters (Only deals over $20K, Only Sales campaigns); narrowing it is theirs to say, in their own words, in what it does (Seth, Dec 16).
+- A routine is its owner's: it shows on their Agents page and answers to them only (routines.jsx mine()). Anyone else sees what it makes only when the owner shares it (Seth, Dec 16).
 - Deals are scored.
 - Meeting tasks reach you as cards, and "done" goes back to whoever asked.
 - Ask (⌘K) knows what you're hovering. Voice is the same Ask.

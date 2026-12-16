@@ -30,7 +30,7 @@ import { onIntent } from "./voice-intents.js";
 // arranging your Dashboard is a command like any other: said or typed anywhere, it happens and the bar says what it did
 onIntent((n, raw) => (typeof window !== "undefined" && window.__northHomeCmd ? window.__northHomeCmd(raw) : null));
 import { readMeeting, readTask, readAct, MeetCard, SendCard, getThis, actLine, keepTask, dueLabel } from "./asks.jsx";
-import { RoutineCard, proposeDeckReview, proposeMondaySync, proposeAsk, routineSet, ROUTINES } from "./routines.jsx";
+import { RoutineCard, proposeDeckReview, proposeMondaySync, proposeAsk, routineSet, ROUTINES, mine } from "./routines.jsx";
 import { AGENTS, AGENT_IDS, CORE_IDS, takesFor, agentsIn, huddleFor, Huddle, AgentMsg, JobPeek, RowHover, AgentSuggest, AgentMark, AgentJoin, OrbStack, OrbDefs, Orb } from "./agents.jsx";
 // what an agent says when it's tagged into a conversation: it took it, and where the answer will land (never a result it hasn't got)
 const AG_ACK = { riley: "On it. I’ll pull it from HubSpot and post it here.", orin: "On it. I’ll look into it and post what I find here.", calvin: "On it. I’ll check the customer side and post it here.",
@@ -2559,7 +2559,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     // A routine's card has no Turn off (Seth, Dec 15: "you can go to the routines or in the chat say hey turn this routine off")
     if (text && /\b(turn|switch|shut)\b.*\boff\b|\bstop\b.*\broutine\b|\bpause\b.*\broutine\b/i.test(text) && /\b(routine|it|this|that)\b/i.test(text)) {
       const cur = chatRef.current && chatRef.current !== "__new" ? chatRef.current : null, here = msgs.filter((x) => x.routine).map((x) => x.routine);
-      const on = (id) => ROUTINES[id] && ROUTINES[id].stage === "on", id = [...here].reverse().find(on) || Object.keys(ROUTINES).reverse().find(on);
+      const on = (id) => ROUTINES[id] && ROUTINES[id].stage === "on" && mine(ROUTINES[id]), /* only your own routine stops when you say so */ id = [...here].reverse().find(on) || Object.keys(ROUTINES).reverse().find(on);
       if (id) { const r = ROUTINES[id], cid = cur || newChatId(); routineSet(id, { stage: "off" }); postTo(cid, { role: "user", text, topic: r.t }); setChat(cid); setVal(""); if (stRef.current === "bar") lift();
         later(500, () => postTo(cid, { role: "agent", agent: "north", chit: true, text: "Done. It’s back on whenever you say, here or in its routines on Agents." /* the card above says what stopped */ })); return; } }
     // "Add a routine" on a team (Agents): what you write to that lead comes back as a routine card to approve, change or say not

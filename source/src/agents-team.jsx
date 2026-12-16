@@ -9,7 +9,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { toMotion } from "./lib.js";
 import { AGENTS } from "./agents.jsx";
 import { TEAM_ART, TEAM_CUT } from "./team-art.js";
-import { useRoutines, RoutineSheet, RoutineMark } from "./routines.jsx";
+import { useRoutines, RoutineSheet, RoutineMark, mine } from "./routines.jsx";
 import { useWho, seatOf } from "./seat.js";
 import { Bar, live } from "./work.jsx";
 import { DotSphere, LetterLight } from "./goals.jsx";
@@ -29,7 +29,7 @@ function RoutineCard({ r, st, onOpen }) {
 // a lead's routines, as tiles: what each does, when, and where it stands. One about something opens its sheet over the page; one
 // North offered in a chat opens that chat (the design system draws this too)
 export function RoutineTiles({ k, name }) {
-  const all = useRoutines(), rts = all.filter((r) => r.stage !== "no" && (r.lead || r.agent) === k);
+  const who = useWho(), all = useRoutines(), rts = all.filter((r) => r.stage !== "no" && (r.lead || r.agent) === k && mine(r, who)); /* only the seat's own */
   const [open, setOpen] = useState(null);
   const openRt = (e, r) => { const b = e.currentTarget.getBoundingClientRect();
     if (r.about) { setOpen({ id: r.id, from: { left: b.left, top: b.top, width: b.width, height: b.height }, host: e.currentTarget.closest(".main") }); return; } /* it opens over the page its tile is on */
