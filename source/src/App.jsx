@@ -3,7 +3,8 @@ import { turn, tuneTurn, turning } from "./turn.js";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PHOTOS } from "./photos.js";
 import { VoiceLayer, voice, runCommand } from "./voice.jsx";
-import { FileHost, FILE_OF, Preview, SlideThumb, showFile } from "./files.jsx";
+import { FileHost, FILE_OF, Preview, SlideThumb, showFile, showView } from "./files.jsx";
+import { CH, channelView } from "./teams.jsx";
 import { DocCover } from "./covers.jsx";
 import { WorkPage } from "./work.jsx";
 import { CAMPAIGN, useCampaignDash, setCampaign } from "./campaign.jsx";
@@ -742,8 +743,8 @@ const TEAM_GOAL_TILES = (() => {
       { line: true, vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.4, hi: 101.4, ticks: [99, 100, 101], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 100, tLabel: "Target 100%", unit: "pts" }, [["NRR", "line"], ["Target", "dot"]], "0.1 points under 100%. Brightline’s Nov 14 renewal is the one that moves it."),
     // RevOps: the data the other teams' numbers depend on. Channel spend and goals are real (empty in the marketing dashboard); the
     // sync's steps and the past-close-date share are sample until HubSpot is connected
-    "roq-spend": tg("roq-spend", "Spend entered for all 10 channels", "RevOps", "0 of 10", 0, "None entered yet", "Behind", "Channels with spend entered, so cost per demo can be worked out.", { vals: [0, 0, 0, 0, 0, 0], lo: 0, hi: 10, ticks: [0, 5, 10], fmt: (v) => `${v}`, valFmt: (v) => `${v} of 10`, tgt: 10, tLabel: "Goal 10" }, [["Channels with spend", "sw"], ["Goal", "dot"]], "Behind: no channel has spend entered, so Marketing can’t say what any channel costs per demo."),
-    "roq-goals": tg("roq-goals", "A goal on every channel", "RevOps", "0 of 10", 0, "None set yet", "Behind", "Channels with a demo or revenue goal set.", { vals: [0, 0, 0, 0, 0, 0], lo: 0, hi: 10, ticks: [0, 5, 10], fmt: (v) => `${v}`, valFmt: (v) => `${v} of 10`, tgt: 10, tLabel: "Goal 10" }, [["Channels with a goal", "sw"], ["Goal", "dot"]], "Behind: November’s goal has no channel split, so no channel can be on or off plan."),
+    "roq-spend": Object.assign(tg("roq-spend", "Spend entered for all 10 channels", "RevOps", "0 of 10", 0, "None entered yet", "Behind", "Channels with spend entered, so cost per demo can be worked out.", { vals: [0, 0, 0, 0, 0, 0], lo: 0, hi: 10, ticks: [0, 5, 10], fmt: (v) => `${v}`, valFmt: (v) => `${v} of 10`, tgt: 10, tLabel: "Goal 10" }, [["Channels with spend", "sw"], ["Goal", "dot"]], "Behind: no channel has spend entered, so Marketing can’t say what any channel costs per demo."), { things: "spend" }), // a count of channels: the page shows the channels, not a chart of zeros (Seth, Dec 16)
+    "roq-goals": Object.assign(tg("roq-goals", "A goal on every channel", "RevOps", "0 of 10", 0, "None set yet", "Behind", "Channels with a demo or revenue goal set.", { vals: [0, 0, 0, 0, 0, 0], lo: 0, hi: 10, ticks: [0, 5, 10], fmt: (v) => `${v}`, valFmt: (v) => `${v} of 10`, tgt: 10, tLabel: "Goal 10" }, [["Channels with a goal", "sw"], ["Goal", "dot"]], "Behind: November’s goal has no channel split, so no channel can be on or off plan."), { things: "goal" }), // a count of channels: the page shows the channels, not a chart of zeros (Seth, Dec 16)
     "roq-sync": tg("roq-sync", "HubSpot sync live", "RevOps", "2 of 4", 0.5, "Waiting on Dustin", "On pace", "The HubSpot sync into North, step by step.", { vals: [0, 0, 0, 1, 2, 2], lo: 0, hi: 4, ticks: [0, 2, 4], fmt: (v) => `${v}`, valFmt: (v) => `${v} of 4 steps`, tgt: 4, tLabel: "Live: 4 steps" }, [["Steps done", "sw"], ["Live", "dot"]], "On pace: contacts and deals sync. New logos wait on Dustin’s next step."),
     "roq-close": tg("roq-close", "Under 5% of deals past close date", "RevOps", "8.2%", 5 / 8.2, "3.2 points over", "Over", "Open deals past their close date, as a share of all open deals.", { line: true, vals: [6.1, 6.8, 7.4, 7.9, 8.0, 8.2], lo: 4, hi: 9, ticks: [5, 7, 9], fmt: (v) => `${v}%`, valFmt: (v) => `${v.toFixed(1)}%`, tgt: 5, tLabel: "Ceiling 5%", unit: "pts" }, [["Past close date", "line"], ["Ceiling", "dot"]], "Over: 47 of 573 open deals are past their close date, and they still count in the forecast."),
   };
@@ -842,7 +843,7 @@ export function moverList(m) {
   const signed = b.kind === "change" || b.signed, f = (d) => (signed ? `${d < 0 ? "−" : "+"}${b.fmt(Math.abs(d))}` : b.fmt(d));
   const rows = [...b.rows, ...(Math.abs(rest) >= b.min ? [[b.rest || "Everything else", "", rest, true]] : [])];
   // the heading is a row of its own: what the list explains on the left, its total on the right, styled the same
-  return { title: b.kind === "parts" ? "October" : "What moved Sep to Oct" /* Seth, Dec 16 */, total: f(total), last,
+  return { title: b.kind === "parts" ? "October" : "What moved Sep to Oct" /* Seth, Dec 16 */, total: f(total), last, prev, kind: b.kind,
     rows: rows.map(([n, k, d, isRest]) => ({ n, kind: KINDS[k] || null, k: KINDS[k] ? "" : k, d, v: f(d), vc: !signed ? C.navy : d < 0 ? C.alert : C.teal, rest: !!isRest, without: last - d })) };
 }
 // a row of the list, opened over the side panel: every account in it, biggest first, each with what it did to ARR.
@@ -882,6 +883,18 @@ const niceScale = (vals, tgt, zero) => { const all = [...vals, tgt].filter((v) =
   const ticks = []; for (let v = lo; v <= mx + 1e-9; v += step) ticks.push(+v.toFixed(2)); return { lo, hi: mx + step * 0.35, ticks }; };
 function windowOf(m, range, tgt, zero) { if (!range || range === "6") return null; const h = HIST[HKEY[m.id] || m.hist], r = RANGES.find((x) => x[0] === range);
   if (!h || !r) return null; const vals = h.slice(-r[2]); if (vals.some((v) => v == null)) return null; return { vals, labels: HIST_LABS.slice(-r[2]), ...niceScale(vals, tgt, zero) }; }
+// a goal that counts things (channels with spend entered): the things, biggest pipeline first, each opening its page, in the chart's
+// place; six months of zero said nothing (Seth, Dec 16: "how to contextualize everything"). The phone's number page lists them too
+const $p = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(2)}M` : `$${Math.round(v / 1e3)}K`);
+function ThingsList() {
+  const rows = CH.slice().sort((a, b) => b.pipe - a.pipe);
+  return <div className="mo-movers mo-things"><h5><span>The 10 channels, by October pipeline</span></h5>
+    {rows.map((c) => <div key={c.l} className="mo-mv is-go" role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); showView(channelView(CH.indexOf(c)), e.currentTarget); }}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), showView(channelView(CH.indexOf(c)), e.currentTarget))}>
+      <b>{c.l}</b><em>{$p(c.pipe)}</em>
+      <svg className="mo-mv-go" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={C.navy} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"><path d="M6.5 4.5 10 8l-3.5 3.5" /></svg></div>)}
+  </div>;
+}
 function LensChart({ m, lens, p, ghost, range }) {
   if (m.series) {
     const S = m.series, col = m.fill, R = lens === "monthly" ? windowOf(m, range, S.tgt, S.lo === 0) : null;
@@ -889,7 +902,7 @@ function LensChart({ m, lens, p, ghost, range }) {
     if (lens === "segment") return <Segments p={p} color={col} rows={S.segs} scale={(v) => v / S.tot} fmt={S.valFmt} />;
     if (lens === "kind") return <ByKind p={p} data={S.kind} />;
     if (S.line) return <MonthlyLine p={p} color={col} vals={R ? R.vals : S.vals} labels={R ? R.labels : undefined} lo={R ? R.lo : S.lo} hi={R ? R.hi : S.hi} ticks={R ? R.ticks : S.ticks} tgt={S.tgt} tLabel={S.tLabel} fmt={S.fmt} valFmt={S.valFmt} unit={S.unit} ghost={ghost} />;
-    return <MonthlyBars p={p} color={col} vals={R ? R.vals : S.vals} labels={R ? R.labels : undefined} lo={R ? R.lo : S.lo} hi={R ? R.hi : S.hi} ticks={R ? R.ticks : S.ticks} fmt={S.fmt} tgt={S.tgt} tLabel={S.tLabel} valFmt={S.valFmt} ghost={ghost} />;
+    return <MonthlyBars p={p} color={col} vals={R ? R.vals : S.vals} labels={R ? R.labels : undefined} proj={S.proj} projLabels={S.projLabels} lo={R ? R.lo : S.lo} hi={R ? R.hi : S.hi} ticks={R ? R.ticks : S.ticks} fmt={S.fmt} tgt={S.tgt} tLabel={S.tLabel} valFmt={S.valFmt} ghost={ghost} />;
   }
   const col = m.id === "netnew" ? C.navyFill : m.fill;
   if (m.id === "nrr") return lens === "segment"
@@ -918,7 +931,7 @@ function LensKey({ m, lens }) {
   const col = m.id === "netnew" ? C.navyFill : m.fill;
   const mark = (k) => k === "sw" ? <i className="grain" style={{ background: col }} /> : k === "mtd" ? <i className="grain" style={{ background: mix(col, C.white, 0.45) }} />
     : k === "line" ? <i className="ln" style={{ background: col }} /> : k === "pace" ? <i className="ln" style={{ background: C.pace }} /> : k === "dot" ? <i className="dt" />
-    : k === "nb" ? <i className="grain" style={{ background: SERIES[0] }} /> : k === "ex" ? <i className="grain" style={{ background: SERIES[1] }} /> : <i className="ch" />;
+    : k === "proj" ? <i className="pj" /> : k === "nb" ? <i className="grain" style={{ background: SERIES[0] }} /> : k === "ex" ? <i className="grain" style={{ background: SERIES[1] }} /> : <i className="ch" />;
   return <div className="mo-key">{items.map(([t, k]) => <span key={t}>{mark(k)}{t}</span>)}</div>;
 }
 
@@ -979,7 +992,7 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
                         {/* the Monthly chart's window: the product's filter menu (Company Health's Drop), top left of the chart it sets, where the phone
                             has it (Seth, Dec 16: "we should add the filter") */}
                         {!m.chat && lens === "monthly" && rs.length > 0 && <div className="mt-range"><Drop value={range} onPick={setRange} options={rs.map(([k, l]) => [k, l])} pick /></div>}
-                        {m.chat ? <ChatVisual c={m.chat} p={cp} /> : <>
+                        {m.things ? <ThingsList /> : m.chat ? <ChatVisual c={m.chat} p={cp} /> : <>
                         {full && full.height > 430 ? <GeoCtx.Provider value={geo(gw ? Math.max(300, full.width - gw - 54) : 641, Math.round(full.width < 700 && gw ? 200 : Math.min(gw ? 350 : 300, full.height - 270)))}><LensChart m={m} lens={lens} p={cp} range={range} ghost={ghost} /></GeoCtx.Provider> : <LensChart m={m} lens={lens} p={cp} range={range} ghost={ghost} />}
                         <LensKey m={m} lens={lens} /></>}
                       </motion.div>

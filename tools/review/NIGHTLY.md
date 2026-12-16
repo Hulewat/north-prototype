@@ -40,6 +40,10 @@ Every night the whole phone is walked as if he'd just asked for it, so that the 
 - The same part looks the same on every page: build `tools/review/same.js` the first night (prove it, commit it). It measures each
   shared part across every phone page (a key's centring, a one-line row's height, a section's gap, a heading's gap to its rows,
   Back's position, a page title's size, a list's total) and flags any page that differs from the rest.
+- Meaning, on every number page (phone and desktop): what the number is, compared to what, over what period, and whether the chart
+  draws it and the list adds up to it (DESIGN-RULES "Every number carries its context"). A number with no comparison, a forecast
+  the chart doesn't draw, a list that doesn't land on the number, a chart of zeros, a target named with the wrong period: each is
+  a finding. Fixing the words or data is plumbing; a new way to show something is "Needs Seth", with the proposal.
 - A contact sheet of every phone page (393, the top and scrolled) goes in the morning report, so Seth can look at the whole phone in
   a minute and see that it holds.
 

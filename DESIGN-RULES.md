@@ -180,6 +180,16 @@ taken apart" shows this page under Foundations.
   (20px), ticks it, and its words open its page. Headings sit tight on their rows. Next time's agenda is who brings what,
   with no numbers; Make the deck is the section's one move, an outlined button so it reads as one.
 
+## Every number carries its context (Seth, Dec 16: "thinking through what we are actually showing them and how to contextualize everything")
+Before a page is done, ask of every number on it:
+- **What is it?** Actual, so far this month, or a forecast. A forecast says so ("lands at"), and a month still running says "so far".
+- **Compared to what?** The one comparison that makes it good or bad: its target, its pace, last month. A number alone is a fact,
+  not information.
+- **Over what period?** The month, the quarter, December 31. A target's words name its own period, never a generic one.
+- **Does what's around it connect to it?** The chart draws the number itself (a forecast is drawn, not just stated); the list under
+  it starts where the last period ended and ends on the number; a total is the number, or says what it adds up to.
+- **Is it worth a picture?** A chart of zeros says nothing: show the things instead (which channels, who owns them).
+
 ## Say the verb, North brings the rest (every action, every screen, every conversation)
 - Anything you ask North to do (a meeting, a task, a message, a share, a reminder) fills its own gaps from context: what's on
   screen or what the conversation is about ("this"), who's in the thread or owns the thing, deadlines tied to it, your calendar.

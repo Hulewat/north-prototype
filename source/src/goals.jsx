@@ -59,13 +59,16 @@ function useS() { const [o, set] = useState({ ...S }); useEffect(() => { S.subs.
 // who an idea can go to: her team and the crew. "@Jordan …" sends it to Jordan; no name, and North works out who
 const WHO = { sam: "Sam", jordan: "Jordan", heather: "Heather", caleb: "Caleb", lisa: "Lisa", paul: "Paul", dustin: "Dustin", orin: "Orin", riley: "Riley", calvin: "Calvin", marco: "Marco", fia: "Fia" };
 
-const A = arrData("all", "2026"), ENDS = A.end.slice(4, 10);
+// where a goal stands, said as North: the verdict ("Behind:") is the foot's, so it goes; what's left is the why
+const why = (t) => { const x = t.replace(/^On pace, just:\s*/, "Just on pace: ").replace(/^(On pace|Behind|Ahead|Over):\s*/, ""); return x.charAt(0).toUpperCase() + x.slice(1); };
+const A = arrData("all", "2026"), ENDS = A.end.slice(4, 10), LANDS = 38.94; // where Dec 31 lands at October’s rate (the goal's own number)
 const base = { text: C.navy, fill: C.navyFill, mark: null, owner: "Beyonce", keepLinked: true, secondary: "Pin to Dashboard", movers: [] };
 export const GOAL_TILES = {
-  "goal-arr": { ...base, id: "goal-arr", label: "Close $40M ending ARR", value: "$38.94M", f: A.end[9] / A.end[11], foot: "Where it lands at this rate, $1.09M short", pct: "Behind", keyMonthly: [["Month end", "sw"], ["Month to date", "mtd"], ["Plan", "dot"]], pctColor: C.purpleT,
+  "goal-arr": { ...base, id: "goal-arr", label: "Close $40M ending ARR", value: "$38.94M", f: A.end[9] / A.end[11], foot: "Where it lands at this rate, $1.09M short", pct: "Behind", keyMonthly: [["Month end", "sw"], ["Month to date", "mtd"], ["At this rate", "proj"], ["Plan", "dot"]], pctColor: C.purpleT,
     desc: "Ending ARR on December 31, against the plan.", about: "Ending ARR on December 31 against the $40.03M plan. At October’s rate it lands at $38.94M.", /* about: what the chat says; desc: the tooltip, one line */ lenses: [["monthly", "Monthly"]],
     openFoot: "$1.09M short of the $40.03M plan", openPct: "Behind",
-    series: { vals: ENDS, lo: 25, hi: 41, ticks: [25, 30, 35, 40], fmt: (v) => `$${v}M`, valFmt: $M, tgt: A.end[11], tLabel: `Plan ${$M(A.end[11])}`, start: A.start, now: A.end[9], plo: 24, phi: 41, pticks: [25, 30, 35, 40], pfmt: $Mf },
+    // November and December at October's rate, a straight line to where it lands: the $38.94M at the top, drawn (Seth, Dec 16)
+    series: { vals: ENDS, proj: [(A.end[9] + LANDS) / 2, LANDS], projLabels: ["Nov", "Dec"], lo: 25, hi: 41, ticks: [25, 30, 35, 40], fmt: (v) => `$${v}M`, valFmt: $M, tgt: A.end[11], tLabel: `Plan ${$M(A.end[11])}`, start: A.start, now: A.end[9], plo: 24, phi: 41, pticks: [25, 30, 35, 40], pfmt: $Mf },
     
     moves: [
       // a brief: the title says what, in one line. Sit is the story, one paragraph with its numbers in it, leading with the call (who
@@ -262,10 +265,11 @@ export function GoalSide({ m, item, T }) {
   return (
     <div className="gq-side" onClick={(e) => e.stopPropagation()}>
       <div className="gq-scroll" ref={scRef}>
-        {!moves.length && <motion.p className="gq-none" variants={item} transition={T}>{m.ok}</motion.p>}
+        {/* no strip of its own for where it stands: the foot says the verdict, so with no moves yet North says the why, once, as the
+            conversation's first line (Seth, Dec 16: "what is the middle section and its so tight. does it need to be there?") */}
         <div className="gq-cards">{moves.map((mv) => <MoveCard key={mv.k} mv={mv} item={item} T={T} />)}</div>
         <div className="gq-log">
-          <motion.p className="gq-n" variants={item} transition={T}><NorthLogo size={18} /><span>Ask about this goal, or tell me what should happen.</span></motion.p>
+          <motion.p className="gq-n" variants={item} transition={T}><NorthLogo size={18} /><span>{moves.length || !m.ok ? "Ask about this goal, or tell me what should happen." : why(m.ok)}</span></motion.p>
           {log.map((x, i) => x.me ? <motion.p key={i} className="gq-me" {...pop}>{x.t}</motion.p>
             : <motion.p key={i} className="gq-n" {...pop}><NorthLogo size={18} /><span>{x.t}</span></motion.p>)}
           {typing && <p className="gq-n is-typing"><NorthLogo size={18} live /><span>{typing === "ask" ? "Looking into it…" : "Finding who owns it…"}</span></p>}

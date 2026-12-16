@@ -419,6 +419,7 @@ svg text { font-family: var(--font); }
 .mo-key i.ln { width: 9px; height: 9px; border-radius: 2px; }
 .mo-key i.dt { width: 9px; height: 9px; border: 0; border-radius: 2px; background: var(--coral); }
 .mo-key i.ch { background: var(--paper); border: 1px dashed var(--alert); }
+.mo-key i.pj { box-sizing: border-box; background: var(--paper); border: 0.9px dashed var(--navy); } /* months still to come, as the ARR chart's .sw-proj */
 .mo-segs { padding: 16px 0 0; display: flex; flex-direction: column; gap: 22px; }
 .mo-seg-t { display: flex; align-items: baseline; gap: 10px; font-size: 14px; color: var(--navy); }
 .mo-seg-t span { flex: 1; font-weight: 500; }
@@ -443,6 +444,7 @@ svg text { font-family: var(--font); }
 .mo-mv { position: relative; }
 .mo-mv.is-on { z-index: 5; } /* its tip sits over the rows below it */
 .mo-mv.is-go { cursor: pointer; padding-right: 8px; transition: background .2s; }
+.mo-things { margin-top: 0; padding-top: 4px; border-top: 0; } .mo-things h5, .mo-things .mo-mv { padding-left: 0; } .mo-things .mo-mv { padding-left: 0; } /* the channels in the chart's place, on the column's edge */
 .mo-movers h5.has-go { padding-right: 30px; } /* its total lines up with the rows' numbers, left of their chevrons */
 .mo-mv.is-go:hover { background: rgba(9,53,85,.035); }
 .mo-mv-go { flex: none; margin-left: -2px; opacity: .55; transition: opacity .2s, transform .2s; }
@@ -5839,6 +5841,7 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more), html :is
 .gq-none { margin: 0; font-size: 13px; line-height: 18px; color: var(--ink); }
 /* North, under the moves: North asks, she says it, North says whose it is */
 .gq-log { display: flex; flex-direction: column; gap: 12px; padding: 16px 24px 0; border-top: 0.5px solid var(--line); }
+.gq-cards:empty + .gq-log { border-top: 0; } /* nothing above it but the header: no second line under the header's */
 .gq-n { display: flex; gap: 10px; margin: 0; font-size: 13px; line-height: 18px; color: var(--ink); }
 .gq-n > :first-child { flex: none; }
 .gq-me { align-self: flex-end; max-width: 85%; margin: 0; padding: 7px 11px; border-radius: 10px; background: rgba(9,53,85,.06); font-size: 13px; line-height: 18px; color: var(--navy); }
@@ -7431,7 +7434,8 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-list:has(> .mhd-sum) button { min-height: 36px; padding-top: 8px !important; padding-bottom: 8px !important; border-bottom: 0; } /* tighter still (Seth, Dec 16: "this can be tighter") */
 /* a receipt is one type: every line and its total 15px at one weight, the figures in their colour (Seth, Dec 16: "just make everything
    the same weight and size"); its heading keeps its own */
-.mhd-list:has(> .mhd-sum) button :is(b, em), .mhd-sum, .mhd-sum :is(span, b) { font-size: 15px; line-height: 20px; font-weight: 500; }
+.mhd-list:has(> .mhd-sum) button :is(b, em), .mhd-sum, .mhd-sum :is(span, b), .mhd-start, .mhd-start :is(span, b) { font-size: 15px; line-height: 20px; font-weight: 500; }
+.mhd-start { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 8px 20px; color: var(--navy); } /* a bridge's first line: where last month ended, a line of the receipt like the rest */
 .mhd-list button:last-of-type { border-bottom: 0; } /* the total's rule closes the list */
 /* the list's heading is one row: what it explains on the left, its total on the right, the same type (a row's span elsewhere in
    these tables stacks its lines: not this one) */
