@@ -12,6 +12,7 @@ import { C, SERIES } from "./lib.js";
 import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
 import { Editable } from "./medit.jsx";
+import { Field } from "./forms.jsx";
 import { tOpen, tClose, ITEM, LIST, measure, MCTX } from "./mmotion.js";
 import { motion, AnimatePresence } from "motion/react";
 import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, UPDATES, greetFor } from "./chat.jsx";
@@ -846,14 +847,23 @@ function WorkCard({ m, onAct }) {
 // where a project landed (278:1601): label and value, rule between
 const Brief = ({ m }) => <motion.dl className="nmc-brief" initial={m.seen ? false : "h"} animate="s" variants={{ s: { transition: { staggerChildren: 0.06, delayChildren: 0.2 } } }} onAnimationComplete={() => { m.seen = true; }}>
   {m.brief.map(([k, v]) => <motion.div key={k} variants={{ h: { opacity: 0, y: 6 }, s: { opacity: 1, y: 0, transition: { duration: 0.36, ease: EASE } } }}><dt>{k}</dt><dd>{v}</dd></motion.div>)}</motion.dl>;
-// a routine North offers, once, where it noticed the pattern (39:375): what it is, one description, approve or not now
-function RoutineCard({ m, onAct }) {
+// a routine North offers, once, where it noticed the pattern (39:375): what it is, one description, then desktop's moves
+// (routines.jsx): × says not this, Approve turns it on, Edit it changes what it does right on the card (Seth, Dec 15: "we need
+// an edit button, approve is so big, we also need an x"). Save is navy, Cancel the tray button
+function RoutineCard({ m, onAct, onEdit }) {
   const live = useRef(!m.seen).current; useEffect(() => { m.seen = true; }, []);
+  const [ed, setEd] = useState(null), [tried, setTried] = useState(false);
+  const save = () => { setTried(true); const t = (ed || "").trim().replace(/[.!]+$/, ""); if (!t) return; onEdit(m, t.charAt(0).toUpperCase() + t.slice(1)); setEd(null); setTried(false); };
   return <motion.div className="nmc-routine" initial={live ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE }}>
-    <small>A routine for you</small><b>{m.routine.t}</b><p>{m.routine.d}</p>
+    {!m.done && ed == null && <button type="button" className="nmc-rt-x" aria-label="Not this" onClick={() => onAct(m, "no")}>
+      <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg></button>}
+    <small>{ed != null ? "Editing the routine" : `A routine for you${m.edited ? " · updated" : ""}`}</small>
+    {ed != null ? <div className="nmc-rt-form"><Field label="What it does" value={ed} onChange={(e) => setEd(e.target.value)} error={tried && !ed.trim() ? "Say what it should do." : ""} /></div>
+      : <><b>{m.routine.t}</b><p>{m.routine.d}</p></>}
     <AnimatePresence mode="popLayout" initial={false}>{m.done
-      ? <motion.span key="d" className="nmc-routine-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EASE }}>{m.done === "yes" ? "On. The first three come back to you for a look." : "Okay, not now."}</motion.span>
-      : <motion.span key="a" className="nmc-routine-a" exit={{ opacity: 0, transition: { duration: 0.12 } }}><button type="button" className="nmc-btn is-sm" onClick={() => onAct(m, "yes")}>Approve</button><button type="button" className="nmc-quiet" onClick={() => onAct(m, "no")}>Not now</button></motion.span>}</AnimatePresence>
+      ? <motion.span key="d" className="nmc-routine-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EASE }}>{m.done === "yes" ? "On. The first three come back to you for a look." : "Okay. North won’t offer this one again."}</motion.span>
+      : ed != null ? <motion.span key="e" className="nmc-routine-a"><button type="button" className="nmc-btn is-sm" onClick={save}>Save</button><button type="button" className="nmc-quiet" onClick={() => { setEd(null); setTried(false); }}>Cancel</button></motion.span>
+      : <motion.span key="a" className="nmc-routine-a" exit={{ opacity: 0, transition: { duration: 0.12 } }}><button type="button" className="nmc-btn is-sm" onClick={() => onAct(m, "yes")}>Approve</button><button type="button" className="nmc-quiet" onClick={() => setEd(m.routine.t)}>Edit it</button></motion.span>}</AnimatePresence>
   </motion.div>;
 }
 // the questions, in a sheet that takes the bar's place (298:1543): progress as small squares, the question, its answers as
@@ -1021,7 +1031,7 @@ function AgentSays({ m }) {
         </AnimatePresence></div>
     </motion.div>);
 }
-function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine }) {
+function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine, onRoutineEdit }) {
   if (m.agent) return <AgentSays m={m} />;
   if (m.join) return <Join m={m} />;
   if (m.answered) return <Answered m={m} />;
@@ -1035,7 +1045,7 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine }) 
   if (m.joined) return <Joined m={m} />;
   if (m.work) return <WorkCard m={m} onAct={onWork} />;
   if (m.brief) return <Brief m={m} />;
-  if (m.routine) return <RoutineCard m={m} onAct={onRoutine} />;
+  if (m.routine) return <RoutineCard m={m} onAct={onRoutine} onEdit={onRoutineEdit} />;
   if (m.handback) return <Handback m={m} />;
   if (m.me) return <motion.div className="nmc-you" initial={m.seen ? false : { opacity: 0, y: 26, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", visualDuration: 0.42, bounce: 0.12 }} style={{ transformOrigin: "100% 100%" }} onAnimationComplete={() => { m.seen = true; }}>{m.about && <small className="nmc-about">{m.about}</small>}<p>{m.t}</p>{m.sent && <motion.small className="nmc-sent" initial={m.seen ? false : { opacity: 0, y: -2 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.5 }}>{m.sent}</motion.small>}</motion.div>;
   if (m.working && !m.turn) return <Working steps={m.working} />;
@@ -1274,6 +1284,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     if (m.work.k === "project") { chat.title = "Q1 brokerage webinar"; setTitle(chat.title);
       later(600, [{ id: ++SEQ, says: true, fresh: true, t: "Here’s where you landed." }, { id: ++SEQ, brief: [["Hook", "How other brokerages use Felix on listings"], ["Speakers", "Two customers, picked by Jordan"], ["Invites", "38 brokerages over 50 agents (sample)"], ["Date", "Late January, you to confirm"]] }]); } };
   const onRoutine = (m, v) => setMsgs((M) => M.map((x) => (x.id === m.id ? { ...x, done: v } : x)));
+  const onRoutineEdit = (m, t) => setMsgs((M) => M.map((x) => (x.id === m.id ? { ...x, edited: true, routine: { ...x.routine, t } } : x)));
   const [qflow, setQflow] = useState(null);
   const startQuestions = (q0) => { const id = ++SEQ;
     setMsgs((M) => [...M, { id, me: true, t: q0, topic: "Booked ARR · Outbound" }, { id: id + 0.5, says: true, fresh: true, t: "Three quick questions so I build the right one." }]);
@@ -1338,7 +1349,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
       {thread && <WatchCtx.Provider value={W}><div className="nmc-list" ref={list} {...listEvents}><div className="nmc-list-in" ref={inner}>{(() => { let cur = null;
         return msgs.map((m) => { const rule = m.update ? <motion.p key={m.id + "r"} className="nmc-upd" initial={m.seen ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>Watching {m.topic} · just now</motion.p> : m.me && m.topic && cur && m.topic !== cur ? <TopicRule key={m.id + "r"} topic={m.topic} m={m} watching={watched.has(m.topic)} /> : null;
           if (m.me && m.topic) cur = m.topic;
-          return <React.Fragment key={m.id}>{rule}<Msg m={m} onAsk={onAskAny} onExpand={(m, el) => { follow.current = false; stopGlide(); setFull({ ...m, el, from: measure(el, ".nmc-head h4") }); }} onOpen={openDecision} onTake={take} onStep={(t) => setQuote(`Step · ${t}`)} onWork={onWork} onRoutine={onRoutine} /></React.Fragment>; }); })()}</div></div></WatchCtx.Provider>}
+          return <React.Fragment key={m.id}>{rule}<Msg m={m} onAsk={onAskAny} onExpand={(m, el) => { follow.current = false; stopGlide(); setFull({ ...m, el, from: measure(el, ".nmc-head h4") }); }} onOpen={openDecision} onTake={take} onStep={(t) => setQuote(`Step · ${t}`)} onWork={onWork} onRoutine={onRoutine} onRoutineEdit={onRoutineEdit} /></React.Fragment>; }); })()}</div></div></WatchCtx.Provider>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
       <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); onAskAny(q); }} />}</AnimatePresence>
       <WatchCtx.Provider value={W}><AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} topic={full.topic} from={full.from} onAsk={onAskAny} onClose={closeFull} />}</AnimatePresence></WatchCtx.Provider>

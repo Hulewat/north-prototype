@@ -6,20 +6,25 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
-- Routine cards: "Turn off" is a grey text move (`rt-b is-q`), which reads as disabled (lint's grey-move rule). The edit's
-  Cancel became an outlined move on Dec 14; Turn off didn't. routines.jsx, every on-state.
 - Now and then a page error, "Failed to execute 'removeChild' on 'Node'", during case-turns (seen at 1440 and 2560, Dec 15;
   it was there before the one transition too). It comes from React inside a part's own page (bundle.js MD < vd < MD, React's
   commit removing a node): something outside React moves or removes a node React still owns in that part's frame (the system
   page lays out versions and placements inside parts). Find which, and stop it touching React's nodes.
+- Idea, yes (Dec 15): a routine shows it's earning its keep. Under "Routine · on", one line from its last run read from the
+  routine's runs (when it was drafted, who it was shared with, how many opened it); three runs nobody opened turn the line into
+  the offer to turn it off. Desktop card, its Agents tile and the phone.
+- Idea, yes (Dec 15): skip one run instead of turning it off. Beside Turn off, the next run named with Skip it; skipping says
+  what happens instead ("Orin won't draft Dec 21's; back on the 28th") with Undo. Same snooze language as Not now.
+- Idea, yes (Dec 15): the offer brings in whoever asks for the same thing ("Jordan asks Orin for this too. Make it one routine
+  for both of you?"); approved, it drafts once and reaches both, private to each until shared. Needs a sample second asker.
+- Phone routine edit, the rest: the card edits what it does (Dec 15); desktop also edits when. The phone card keeps its own copy
+  ({t, d}, no when) rather than the routine store, so give it the store's routine first (see Connect), then How often | Day | Time.
+- The deck-review routine, once on, still says "See the comments" as a button; the sync doc shows its draft on the card now
+  (Seth, Dec 15). Show the deck with its comments the same way?
+- Flaky check: case-align.js --all once found no name on Crew opened from the Overview at 1680 (Dec 15, before the checks moved to 1024 to 2560); the rerun passed. Crew's
+  page draws its name late; wait for the h1 rather than a fixed time.
 - The closed Answer part (Chat) plays its answer again as it comes to rest, and now and then it's framed again when the answer
   finishes (5 to 125px, a second after it shows). Frame it on the finished answer from the start. Found Dec 15 by case-motion.
-- Phone parity: the phone's routine card (mchat.jsx RoutineCard) has Approve and Not now but no edit. Desktop now edits what it
-  does, how often, the day and the time.
-- A routine's "Starts" menu offers filters as if they were moments: "Only deals over $20K", "Only teams over 30 agents",
-  "Only Sales campaigns", "Only email sequences", "Only promises to customers" (routines.jsx SEED whens). They're a separate
-  "Only" choice, not when it starts.
-- The channel "See all" view says "By channel" twice: its title and its chart's title. teams.jsx channelView.
 
 - One transition, the rest of North (Dec 15; the day did pages, Ask North, ⌘K, conversations, New, file pages and the file
   beside the talk): the chat stepping between full, docked and popped out (shift() morphs, not turn()); a file opened as a
@@ -53,12 +58,14 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (agents-team.jsx). They share the data; the wording and the edit don't (the phone card has no edit). Share the routine's
   sentence, its fields and its actions; each keeps its own layout.
 - The composer (the box you type in) is written in three files: App.jsx, talk.jsx, agents-concept.jsx.
+- Components with the same name defined in more than one file: 51 (Card ×5, Composer ×3, RoutineCard ×3, the rest mostly pairs:
+  Face, Flag, FileCard, Goal, Huddle…). First count Dec 15; it must not go up. Some are different things sharing a name.
 - The system page still draws two scenes by hand instead of recording the product: Topics and the Dashboard scene
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
-- The Ask bubble opens at the pointer and can cover the next tile's name (the product's placement, in the "Press K on a tile"
-  film). Keep it, or open it where it never covers a neighbour's label?
+- Routine "Only" filters (deals over $20K, teams over 30 agents, Sales campaigns…) are out of Starts now. Add an "Only" menu
+  to the edit, and what does its everything option say?
 
 ## Done (day)
 - Dec 15: the six team pages on the phone (source/src/mteam.jsx, at #dept-sales and the rest, from the menu's Teams): desktop's
@@ -75,6 +82,11 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   fixed: FileHost called an undefined ref when the conversation under a file closed (files.jsx, "base").
 - Dec 15: North's asking: only K points; ⌘K, the Ask row and typing anywhere are plain; with K the question decides, the bubble
   pins on the first letter, Backspace drops the subject (chat.jsx aboutIt). The system page's chat has no subject at all.
+- Dec 15 (Seth's answers to the overnight report): the phone's routine offer has × in its corner, Approve at its own width and
+  Edit it, which edits it on the card; a routine that's on shows this week's draft on its card; North's offer is the card alone,
+  no line over it; See all pages have no eyebrow; "When a deal enters its last 10 days"; the type rule follows the pages (15px
+  section headings, 600 for names and figures); the Ask bubble stays as it opens. Also fixed: files.jsx threw "base is not
+  defined" every 300ms once a file's host left the page.
 - Dec 15: closing a part fades it off where it is (its Back with it) and the card fades back on its own paper; Back from a page
   opened on the Overview fades too. Nothing shrinks back into its slot any more.
 - Dec 15: responsive, not one window size: the system page stops growing at 1440 (the side panel beside it) and leaves the
@@ -89,4 +101,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
 ## Done overnight
-None yet.
+- Dec 15: routine cards' Turn off is an outlined move, not grey text (and lint now reads the desktop CSS for grey text moves).
+- Dec 15: a See all from a tick list says its name once (By channel, pipeline stages, reps, specialists).
+- Dec 15: routine "Only …" filters no longer offered as moments in Starts.
+- Dec 15: the rebuild runs again (capture scripts' old-session path; capture-chat.js syntax); foundation.js added.

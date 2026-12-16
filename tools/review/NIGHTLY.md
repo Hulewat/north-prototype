@@ -82,6 +82,11 @@ For each finding:
   BACKLOG.md: read it, then publish to that same URL). It says, in this order: what needs Seth (each a one-line
   question), the ideas, what was fixed (the cause, where, before and after), what the checks found, and "Say 'ship overnight' and it's
   merged and published."
+- Every "Needs Seth" question in the report carries a picture of exactly what it's about (Seth, Dec 15: "some of them I don't
+  know the context and seeing an image would help clear that up"): a screenshot of the product in the state the question names
+  (the menu open, the card in that state, the two places that say the same thing both in frame), cropped to the part, with one
+  line under the question saying what to look at. A question about something that's gone (a fix that removed it) shows main's
+  build. Only a question with nothing on screen (a window width) goes without one. Read every picture before it goes in.
 - A push notification to Seth, at most four lines: how many fixed, the most important one, how many need him.
 - Schedule the next night's run into the same chat with send_later, 1:43 AM America/Los_Angeles, carrying the same
   instructions.

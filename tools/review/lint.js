@@ -88,7 +88,20 @@ const CHECKS = () => {
   return [...new Set(out)];
 };
 
+// 0. desktop too, from the CSS (the screens above are the phone's): a button class styled as grey text reads as disabled.
+// The routine card's Turn off (.rt-b.is-q, Dec 15 overnight) sat on the desktop where the phone pass never looked.
+const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve(__dirname, '../../source/src/shell.html'), 'utf8'), out = [];
+  const BTNS = /\.(rt-b|btn-pri|btn-out|cc-btn|tm-btn|fd-act|wk-create|nmc-btn)\b/;
+  for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) { const sel = m[1].trim(), body = m[2];
+    if (!BTNS.test(sel) || /:hover|:focus|:active|:disabled|\[disabled\]/.test(sel)) continue;
+    if (/(^|;)\s*color:\s*var\(--mute\)/.test(body) && /background:\s*(transparent|none)/.test(body)) out.push(`grey text move in the CSS (looks disabled; make it outlined or navy): ${sel.slice(0, 60)}`); }
+  // a routine's card never offers Turn off (Seth, Dec 15): that's on Agents, or asked in the chat
+  const rt = require('fs').readFileSync(path.resolve(__dirname, '../../source/src/routines.jsx'), 'utf8');
+  if (/>\s*Turn off\s*<\/button>/.test(rt)) out.push('Turn off as a button on a routine card (routines.jsx): it lives on Agents and in the chat');
+  return out; })();
+
 (async () => {
+  if (staticFinds.length) { console.log('\ndesktop CSS'); staticFinds.forEach((x) => console.log(`  - ${x}`)); }
   const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone 15'], deviceScaleFactor: 1 }); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const W = (ms) => p.waitForTimeout(ms), tap = async (sel, i = 0) => { const l = p.locator(sel).nth(i); await l.click({ force: true, timeout: 5000 }); };
@@ -122,7 +135,7 @@ const CHECKS = () => {
     await scrollAll();
     if (found.size) { console.log(`\n${a} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += found.size; }
   }
-  errs.forEach((m) => { console.log(`page error: ${m}`); n++; });
+  errs.forEach((m) => { console.log(`page error: ${m}`); n++; }); n += staticFinds.length;
   console.log(`\n${n ? `${n} finding(s)` : 'Clean'} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);
   await b.close(); process.exit(n ? 1 : 0);
 })();
