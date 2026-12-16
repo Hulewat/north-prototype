@@ -3,9 +3,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
 <style>
-/* no ring when you click; a quiet navy ring only when you move by keyboard */
-html:not(.kb) :focus { outline: none; }
-html.kb :focus-visible { outline: 1.5px solid var(--navy); outline-offset: 2px; }
+/* focus never draws a stroke (Seth, Dec 16: "when active the chat box has a stroke. this should never ever happen"): moving by
+   keyboard, what has focus takes a navy wash, the product's own (shell.html :focus-visible) */
+:focus, :focus-visible { outline: none; }
+html.kb :where(button, a, [role="button"], [role="tab"], [tabindex]):focus-visible { background-image: linear-gradient(rgba(9,53,85,.07), rgba(9,53,85,.07)); }
 /* North's own look, single theme on purpose: the product ships light only */
 :root { color-scheme: light;
   --navy: #093555; --ink: #545454; --mute: #7f7f7f; --line: #e8e8e8; --edge: #d3d3d3; --paper: #fefbf9; --tray: #e8e8e8; --seg: #ededed;
@@ -454,9 +455,9 @@ pre.spec-out .s { color: var(--teal); }
 .kc-ic:hover { color: var(--navy); }
 .kc-ic[hidden] { display: none; }
 .kc-ic-l { position: relative; display: inline-block; width: 0; margin-left: 0; opacity: 0; white-space: nowrap; overflow: hidden; transition: width .34s var(--glide), margin-left .34s var(--glide), opacity .2s; }
-/* the bar: the product's chat input (.chat-input: 52 tall, 4px corners, #d3d3d3 edge, navy when you're in it) */
+/* the bar: the product's chat input (.chat-input: 52 tall, 4px corners, #d3d3d3 edge, the same edge when you're in it: focus never
+   draws a stroke) */
 .kc-in { flex: none; position: relative; display: flex; align-items: center; gap: 4px; height: 52px; margin: 0 14px 14px; padding: 0 7px 0 16px; border: 1px solid var(--edge); border-radius: 4px; background: #fff; transition: border-color .2s; }
-.kc-in:focus-within { border-color: var(--navy); }
 .kc-in input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: 500 15px/20px var(--f); color: var(--navy); }
 .kc-in input::placeholder { color: var(--mute); font-weight: 400; }
 .kc-go { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; background: var(--navy); color: #fff; transition: opacity .2s; }

@@ -405,4 +405,5 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - Every row opens something; one with nothing of its own asks North about it. Tap every kind of row before calling a page done
   (lint.js team area opens a tile, a breakdown, a chart's week and the faces).
 - A thumbnail of a slide inside a button is left-aligned: the button's centring otherwise rewrites the slide.
-
+- Focus, active and selected never draw a stroke: put the cursor in every box and pick every row; no edge appears, darkens or
+  changes colour (Seth, Dec 16: "this should never ever happen"). `node tools/review/focus.js` checks the fields.

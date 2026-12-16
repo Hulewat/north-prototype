@@ -34,6 +34,11 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 
 ## Additions to the house style
 - No drop shadows, and no white surfaces or outlines added to components.
+- **Never a stroke for focused, active or selected (hard rule, Seth, Dec 16: "when active the chat box has a stroke. this should never
+  ever happen").** Putting the cursor in a box, picking a row, opening a pin: no line appears, darkens or changes colour. Focus
+  is the caret (a field's tint deepens a step), keyboard focus a navy wash, selection a fill, a weight or a size. A box's resting
+  hairline stays exactly as it is. `tools/review/focus.js` checks every field you can type into, on the design system and the
+  product, desktop and phone.
 - Text actions in navy (like "Move Sam back") are often preferred to buttons. Buttons are fine where they fit.
 - The tuning panel is hidden on load and in shared links. It opens with **D**.
 - Check motion frames at 0, 100 and 300ms, and when settled.
