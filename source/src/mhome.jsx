@@ -152,8 +152,9 @@ export function Detail({ d, onClose, onAsk, onDecision }) {
   const ml = kind === "metric" ? moverList(x) : null; // desktop's list: titled with what it explains, and it adds up to the chart
   // the rows, then what they add up to, as a receipt's total (Seth, Dec 16: "im not getting that 1.6 comes from the numbers below"):
   // a split of the month ends in the number itself; a change since last month ends in the change
-  const parts0 = ml && ml.title === "October", sum = ml && ml.total ? [parts0 ? x.label : ml.title, ml.total] : null;
-  const list = kind === "metric" ? [ml.total ? (parts0 ? "October" : "What moved it") : ml.title, ml.rows.map((r) => ({ k: r.n, t: r.n, s: "", v: r.v, col: r.vc }))] /* how many accounts is a hover on desktop; on the phone, tapping the row asks */
+  // (Seth, Dec 16: "title should be what moved sept to oct and the underneath should be total or difference")
+  const parts0 = ml && ml.title === "October", sum = ml && ml.total ? [parts0 ? "Total" : "Difference", ml.total] : null;
+  const list = kind === "metric" ? [ml.title, ml.rows.map((r) => ({ k: r.n, t: r.n, s: "", v: r.v, col: r.vc }))] /* how many accounts is a hover on desktop; on the phone, tapping the row asks */
     : kind === "goal" ? ["What’s moving it", (x.moves || []).map((m) => ({ k: m.k, who: m.who, t: m.t, s: m.kind === "decide" ? "Needs you" : (m.state || m.stake || "").replace(/ \(sample\)/, ""), dec: m.kind === "decide" && m.opts ? m.k : null }))]
     : ["", []];
   const parts = kind === "board" && x.parts ? x.parts : null;

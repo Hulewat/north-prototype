@@ -7425,10 +7425,13 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhd-parts { margin-top: 32px; }
 .nmc-tbl.mhd-list { margin-top: 28px; } /* (.nmc-tbl's own 37px came later and won) its own group: more than the chart's inner steps (12-18), never a hole (Seth, Dec 16: "so much space") */
 .mhd-list h5 { margin-bottom: 2px; }
-.mhd-sum { display: flex; justify-content: space-between; gap: 12px; margin: 6px 20px 0; padding: 12px 0 0; box-shadow: inset 0 1.5px 0 rgba(9,53,85,.55); font-size: 15px; line-height: 20px; font-weight: 600; color: var(--navy); } /* the total's rule spans the figures, not the screen, as a receipt's does */
+.mhd-sum { display: flex; justify-content: space-between; gap: 12px; margin: 6px 20px 0; padding: 10px 0 0; box-shadow: inset 0 1px 0 var(--edge); color: var(--navy); } /* the total's line is grey, not navy (Seth, Dec 16), and spans the figures */ /* the total's rule spans the figures, not the screen, as a receipt's does */
 /* a list that adds up is a receipt: its lines carry no rules (only the total does) and sit closer, 44px a line (Seth, Dec 16: "we dont
    need lines for the breakdown just the total ... so if we remove the lines we can make the spacing tighter") */
-.mhd-list:has(> .mhd-sum) button { min-height: 44px; padding-top: 12px !important; padding-bottom: 12px !important; border-bottom: 0; }
+.mhd-list:has(> .mhd-sum) button { min-height: 36px; padding-top: 8px !important; padding-bottom: 8px !important; border-bottom: 0; } /* tighter still (Seth, Dec 16: "this can be tighter") */
+/* a receipt is one type: every line and its total 15px at one weight, the figures in their colour (Seth, Dec 16: "just make everything
+   the same weight and size"); its heading keeps its own */
+.mhd-list:has(> .mhd-sum) button :is(b, em), .mhd-sum, .mhd-sum :is(span, b) { font-size: 15px; line-height: 20px; font-weight: 500; }
 .mhd-list button:last-of-type { border-bottom: 0; } /* the total's rule closes the list */
 /* the list's heading is one row: what it explains on the left, its total on the right, the same type (a row's span elsewhere in
    these tables stacks its lines: not this one) */
