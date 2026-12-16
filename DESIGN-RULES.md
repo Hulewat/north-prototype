@@ -229,7 +229,7 @@ A file shown in the team's own section isn't repeated in Files.
 - **Nothing is cut off.** A row's name that doesn't fit takes a second line; a tile's foot that doesn't fit puts its verdict on its own line at the right. Never an ellipsis on something you need to read (lint checks).
 - **A chart's labels never touch.** Where the columns are too close for every label (a phone), every other one shows (or every third), counted from now; the column under your finger shows its own (open-charts.jsx Bars, lint checks). A tap on a column opens it: no hover first.
 - **Every row opens something.** Its breakdown, its file, its page, its practice; a row with none of its own asks North about it ("About HubSpot: "), on desktop and the phone alike.
-- **The team's faces are desktop's** (dept.jsx `teamPeople`): the same three in the same order, photos first, then agents working on it, then initials, never under 11px.
+- **The team's faces are desktop's** (dept.jsx `teamPeople`): the same three in the same order, photos first, then agents working on it, then initials, never under 11px; in a people menu the faces are 24px so the initials have room (Seth, Dec 16).
 
 ## The system page shows the real thing (Seth, Dec 14)
 "rest state is top left and the title next to it … the components should be interactive. its for when there is more than one

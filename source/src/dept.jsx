@@ -240,7 +240,7 @@ function DeptHere({ D, rows }) {
 const ini = (n) => n.split(" ").map((w) => w[0]).slice(0, 2).join("").toUpperCase();
 // one mark for anyone on a team, always in the same round box: a photo, an agent's face, or initials. Same size on every team page
 // initials never under 11px (DESIGN-RULES, the phone's mteam.jsx Face the same)
-const Av20 = ({ k, n, size = 20 }) => <span className={`tf-av${AGENTS[k] || PHOTOS[k] ? "" : " is-ini"}`} style={{ width: size, height: size, fontSize: Math.max(11, Math.round(size * 0.32)) }}>{AGENTS[k] ? <AgentMark id={k} size={size} /> : PHOTOS[k] ? <span className="dh-ph" style={{ width: size, height: size, backgroundImage: `url(${PHOTOS[k]})` }} /> : ini(n)}</span>;
+const Av20 = ({ k, n, size = 24 }) => /* a people menu's faces: 24px, so 11px initials have room (Seth, Dec 16) */ <span className={`tf-av${AGENTS[k] || PHOTOS[k] ? "" : " is-ini"}`} style={{ width: size, height: size, fontSize: Math.max(11, Math.round(size * 0.32)) }}>{AGENTS[k] ? <AgentMark id={k} size={size} /> : PHOTOS[k] ? <span className="dh-ph" style={{ width: size, height: size, backgroundImage: `url(${PHOTOS[k]})` }} /> : ini(n)}</span>;
 export function PeopleFaces({ people, topic }) {
   if (!people || !people.length) return null;
   const everyone = people.map((p) => ({ ...p, n: p.n || nmOf(p.k) }));

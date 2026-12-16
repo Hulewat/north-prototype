@@ -70,6 +70,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   to the edit, and what does its everything option say?
 
 ## Done (day)
+- Dec 16: a people menu's faces are 24px (both desktop menus: a team's and a meeting's who-was-there), so 11px initials have room (Seth's yes to the overnight question).
 - Dec 15: the six team pages on the phone (source/src/mteam.jsx, at #dept-sales and the rest, from the menu's Teams): desktop's
   bones in its order, drawn with the phone's parts, every tile, goal, row, chart column, file and face opening what it is. Fixed on
   the way, for desktop too: a chart's labels thin out where columns are close and a tap opens a column (open-charts.jsx Bars); a
