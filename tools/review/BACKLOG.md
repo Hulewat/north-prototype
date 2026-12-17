@@ -103,7 +103,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 - Dec 17: long content. `source/src/heavy.js` (`?heavy=1`; `H(short, long)` in the data files) and `tools/review/heavy.js` (Agents,
   a routine's page, Work, a deck, Your Day, the meeting in the calendar and the list, Sales and its people; 1024, 2560, 393). Fixed
   at the source: the meeting's title row wraps its menus under a long title; Work's tabs keep one line at 1024; every tab is one
-  line (.seg); the phone's menus grow to the longest name and end in an ellipsis past the screen.
+  line (.seg); the phone's menus grow to the longest name and end in an ellipsis past the screen. Your Day's List at one column
+  (1024): the meeting list was still pinned, so the recap scrolled up over it (on main too); it now scrolls with the page.
 - Dec 16: Settings, desktop and phone (settings.jsx, msettings.jsx; #settings, the sidebar's foot and the phone menu's More): you,
   what agents do without asking, what reaches you, connected apps. lint has a settings area; north-turns opens it from the sidebar.
 - Dec 16: routines carry no preset "Only" filters: a routine is what the person already does, and narrowing it is theirs to say in what it does (Seth).

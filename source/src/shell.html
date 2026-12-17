@@ -6508,6 +6508,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .mg-grid:not(.is-cal) .mg-left { top: -13px; } /* pinned: toggle centred on the stuck title row (pad 12 + line 24/2 = 24 from the top; seg 23 + 28/2 = 37, so −13) */
 .mg-grid.is-cal .mg-left { top: -1px; gap: 24px; } /* pinned: toggle centred on the calendar's pinned header row (16 + 40/2 = 36; 37 − 36 = −1) */ /* the first kind lands on the day-header row: seg bottom + 24 + 17 = row middle */
 .mg-left-b { display: flex; flex-direction: column; gap: 24px; }
+@container pg (max-width: 860px) { .mg-grid:not(.is-cal) .mg-left { position: static; } } /* one column: the list sits above the recap and scrolls with it; pinned, the recap scrolled up over it (heavy.js, Dec 17) */
 .mg-kinds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .mg-kinds button { width: 100%; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--navy); text-align: left; transition: color .2s; }
 .mg-kinds i { width: 12px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--c) 75%, var(--paper)); transition: background-color .2s; }
