@@ -5469,6 +5469,16 @@ textarea.ff-i { overflow: hidden auto; max-height: 192px; overflow-wrap: anywher
 .wk-pi > .wk-r:focus-visible { outline: 2px solid rgba(9,53,85,.25); outline-offset: -2px; }
 .wk-rn small.is-yours { color: var(--navy); }
 .wk-ra .pk-pr { justify-content: flex-start; }
+/* In Progress rows (Seth, Dec 17: "extend this line width"; "the percentages should be right aligned to the end it feels random right
+   there in the middle"): the name takes the row, and whatever ends it (the bar and its %, the move, where it is, whose) sits at the
+   row's end, on the same edge as See the quote. Only the columns a row has: an empty one takes no room and leaves no gap */
+.wk-pi > .wk-r { grid-template-columns: 64px minmax(0, 1fr); grid-auto-columns: max-content; }
+.wk-pi > .wk-r > .wk-ra:empty, .wk-pi > .wk-r > .wk-rw:empty, .wk-pi > .wk-r > .wk-rb:empty { display: none; }
+.wk-pi > .wk-r > .wk-rp { grid-area: 1 / 1; } .wk-pi > .wk-r > .wk-rn { grid-area: 1 / 2; }
+.wk-pi > .wk-r > .wk-ra, .wk-pi > .wk-r > .wk-rw, .wk-pi > .wk-r > .wk-rb, .wk-pi > .wk-r > .wk-rmv { grid-row: 1; } /* on the row's line, after the picture and the name: each takes the next column at the end, made as it's needed */
+.wk-pi > .wk-r > .wk-ra { justify-self: end; }
+.wk-pi > .wk-r > .wk-ra .pk-pr { justify-content: flex-end; }
+@media (max-width: 960px) { .wk-pi > .wk-r { grid-template-columns: 48px minmax(0, 1fr); } } /* the narrow page's smaller picture */
 .wk-pi .wk-task .ds { color: var(--navy); }
 .wk-x { overflow: hidden; }
 .wk-xi { padding: 2px 0 16px 78px; max-width: 760px; }

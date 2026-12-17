@@ -48,6 +48,21 @@ const DESK_CHECKS = () => {
   for (const t of document.querySelectorAll('svg text')) { if (!vis(t) || !t.textContent.trim() || t.closest('.wk-pic, [class*="thumb"], [class*="-pic"], [class*="cover"], [aria-hidden="true"]')) continue; // a thumbnail is a picture of a chart, drawn small on purpose
     const svg = t.ownerSVGElement, vb = svg && svg.viewBox && svg.viewBox.baseVal, k = vb && vb.width ? svg.getBoundingClientRect().width / vb.width : 1, px = parseFloat(getComputedStyle(t).fontSize) * k;
     if (px < 9) out.push(`chart label ${px.toFixed(1)}px (under 9): ${name(t)} in ${name(svg.parentElement)}`); }
+  // 28. a row's last thing ends at the row's end (Seth, Dec 17: "the percentages should be right aligned to the end it feels random
+  // right there in the middle"): a list row (a grid or flex row, wide and short) whose last piece with something in it stops more
+  // than 80px short of the row's end, while the row's other pieces leave that space empty, reads as a column that lost its place
+  const hasIn = (k) => (k.textContent || '').trim() || k.querySelector('svg, img, canvas, [class*="bar"], [class*="pr"]');
+  for (const row of document.querySelectorAll('li, [role=button], [class*="-r"], [class*="row"]')) { const c = getComputedStyle(row); if (!/grid|flex/.test(c.display) || c.flexDirection === 'column' || !vis(row) || row.closest('nav, aside, svg, [role=menu], [role=listbox], [role=tablist], .wk-pic, [class*="thumb"], [class*="-pic"]')) continue;
+    const r = row.getBoundingClientRect(); if (r.width < 400 || r.height > 120) continue;
+    const kids = [...row.children].filter((k) => getComputedStyle(k).display !== 'none' && k.getBoundingClientRect().width > 0 && hasIn(k)); if (kids.length < 3) continue;
+    const last = kids[kids.length - 1], lr = last.getBoundingClientRect(), padR = parseFloat(c.paddingRight) || 0;
+    // where the last piece's own content ends (a cell can run to the edge while what's in it stops in the middle)
+    let end = lr.left; for (const d of [last, ...last.querySelectorAll('*')]) { const q = d.getBoundingClientRect(); if (q.width > 0 && q.height > 0 && (d === last ? false : true) && (d.children.length === 0 || /svg|img/i.test(d.tagName))) end = Math.max(end, q.right); }
+    // a column that runs to the row's end with its words set left (a table's owner column) is a column: only a piece whose own cell
+    // stops short, or that has empty cells after it, has lost its place
+    const after = [...row.children].slice([...row.children].indexOf(last) + 1).some((k) => getComputedStyle(k).display !== 'none' && k.getBoundingClientRect().width > 0 && !hasIn(k));
+    const cellShort = r.right - padR - lr.right > 80;
+    const short = r.right - padR - end; if (short > 80 && (after || cellShort)) out.push(`a row's last piece stops ${Math.round(short)}px short of the row's end (right-align it, or let the name take the room): ${name(last)} in ${name(row)}`); }
   return out;
 };
 

@@ -50,6 +50,8 @@ These come from Seth's own corrections. Each was a real miss that he had to find
 7e. Could a number read against someone for work that isn't theirs (a sales agent's level for someone in Product, a count that a
    light month can't move)? Measure what's theirs, show only what's theirs (Seth, Dec 16: "you can't level up and it will be
    counted against you for no reason").
+7h. Does every row in a list end on the same edge? A bar, a figure, a move or a face that ends a row sits at the row's end, and the
+   name takes the room the row has (Seth, Dec 17: "the percentages should be right aligned to the end"). lint 28.
 7g. Is it built from the hierarchy (DESIGN-RULES "Hierarchy")? Words in graphite, detail in slate, navy only on a move or what's
    on; a section's title one real step over its rows; space in three steps you can see, never even. Every colour, size and gap
    a token. lint 26 and 27 check a page that wears the layer; a new component is checked by reading its CSS for raw numbers.
