@@ -477,7 +477,7 @@ svg text { font-family: var(--font); }
 .mt-clip { position: absolute; inset: 0; overflow: hidden; background: var(--well); padding: 1.09px; display: flex; flex-direction: column; transition: background .25s; }
 .mtile:not(.is-open):hover .mt-clip { background: var(--line); }
 .mt-body { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--paper); border-radius: 7.65px; }
-.mt-inner { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) 420px; }
+.mt-inner { position: relative; height: 100%; display: grid; grid-template-columns: minmax(0, 1fr) clamp(280px, 38%, 420px); } /* the side scales with the tile, 420 on a full row (Seth, Dec 16 "Tonight" 3: at 1024 it kept 420 and the chart got ~230) */
 .mt-inner .mo-l { padding-right: 24px; padding-bottom: 10px; }
 .mt-bar { position: absolute !important; left: 17.5px; top: 108.6px; }
 .mt-seg { position: absolute; top: 18px; }

@@ -5,25 +5,6 @@ What's been found and not fixed yet. Anything noticed while working on something
 
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
-## Tonight (Seth, Dec 16, 12:24: "Add to tonight"). Do these first, in this order, before the "To fix" list
-1. Ship the Dec 16 overnight branch first. Seth said it: merge `overnight/2026-12-16` into main (built files: take main's, then
-   rebuild), run the checks, publish the prototype and the system (CLAUDE.md, "When a component changes"), write published.txt.
-   This one time the run pushes to main and publishes to the live links. Tonight's own fixes then go on a new branch as usual.
-2. The system page under 1100 wide scrolls inside a scroll: the side panel (the agents' file, or a part's notes) drops under the
-   page, so the window scrolls to reach it while the page above scrolls in its own 520px box (Type at 1024: 2133 tall in 520).
-   Seth's call: keep the side panel on the right down to 1024 at 260px (the page gets about 568). Then case-scroll.js counts
-   the nested scroll as a failure at every width (drop its "known" exception), and case-align runs clean at 1024 on every page.
-3. Desktop's open tile at 1024 is broken (before Dec 16 too): the side panel keeps 420px, the chart gets about 230px, its tabs ride
-   over the title and its key stacks. The side panel scales with the tile (or stacks under the chart below about 900px), and the
-   chart draws at its real width.
-4. At 1024 the Dashboard's ARR card and the ARR movement page scale a 1079-wide viewBox down to about 620px: axis and month labels
-   come out about 6px, and the Dashboard card has a hole above its plot. Draw them at their real width (as GeoCtx charts do) so
-   type stays 11px at every width. Then a desktop check at 1024: no chart label under 9px, as lint's check 5 does on the phone.
-5. lint's surface checks (white box with an edge, pills, grey moves) read only the phone. Give lint a desktop pass at 1024 and
-   2560 over the Dashboard (a tile open), Company Health, ARR movement and a file page, so a white dropdown on a cream tile is
-   caught there too. Prove it on a build from before --dd-fill (LINT_FILE). Start from the day's sweep: every visible dropdown on
-   every desktop page (and a filter bar docked in the top bar) with its fill and the surface under it; a white one on cream fails.
-
 ## To fix
 - The narrow desktop (561–960 wide) is now what anyone shrinking a window sees (Dec 16), but nothing checks it: turn() steps
   aside below 960, and north-turns, lint and case-align never open it. Seen at 960/800/600: the foot bar's fade sits over the
@@ -94,6 +75,12 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- Rows that mix more than two type styles (lint 25, the crew row's mistake: "more type styles and its just messy"). Tonight it
+  prints notes, not failures: 84 across the phone and desktop, most of them the phone's "what to pay attention to" rows (name,
+  figure, a coloured %, the person) and Work's list rows (up to 8 on desktop). Make it a rule everywhere (and the overnight
+  folds each row to two), or only for settings-like lists?
+- "North, taken apart" (Dec 17 night): the ship is on main and the prototype is live, but publishing the system needs your OK in
+  the app (an approval nobody could answer at night). Say "publish the system" and it goes, with the 90 files listed in the report.
 - Settings' crew levels, on hold (Seth, Dec 16: "it still needs to be thought out"). Open: levels count volume, so someone who
   doesn't use an agent (not in sales) can't move and it reads against them; levels 2 to 4 unlock nothing. Proposed, not agreed:
   only the agents that work for your seat, one unlock each ("works without asking"), measured on the last 20 drafts OK'd as
@@ -140,6 +127,17 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
 ## Done overnight
+- Dec 17: shipped the Dec 15 and 16 overnight branches to main (merged, rebuilt, every check run, pushed; the system's publish waits
+  on Seth's OK). The ship's check caught Settings landing a frame late at 1024 (its layout classes after the first paint): fixed.
+- Dec 17 (Tonight 2): the system page keeps its side panel on the right from 1024 to 1100 at 260px; case-scroll fails a nested
+  scroll at every width now.
+- Dec 17 (Tonight 3): the open tile at 1024: its side scales (clamp 280 to 420), its chart draws at its real width, its tabs keep to
+  the chart column's edge.
+- Dec 17 (Tonight 4): the Dashboard's ARR chart, ARR movement's two charts and Company Health's ARR card draw at their real width
+  (labels 11.5 to 11.7px at every width, no hole above the Dashboard's plot).
+- Dec 17 (Tonight 5): lint's desktop pass (desk, 1024 and 2560): pills, a white box with an edge on cream, grey moves, chart labels
+  under 9px; proven on the build before --dd-fill.
+- Dec 17: the phone's #arr-movement address asks the menu's ARR movement question (it landed on Ask North's home).
 - Dec 16: desktop's team faces draw initials at 11px, never under, and the face over initials sits back 3px (dept.jsx Av20,
   shell.html .tf-faces), as the phone's do.
 - Dec 16: the system page's turn reads turn.leave and turn.arrive from motion.json instead of typing 180ms and 240ms.

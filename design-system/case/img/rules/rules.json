@@ -3,7 +3,7 @@
   "marks": [],
   "no": true,
   "device": "desktop",
-  "w": 423,
+  "w": 407,
   "h": 92
  },
  "type:2": {
@@ -60,10 +60,10 @@
  "color-roles:1": {
   "marks": [
    {
-    "x": -51.7,
-    "y": 17.8,
-    "w": 569.6,
-    "h": 56.2,
+    "x": -48.9,
+    "y": 18.4,
+    "w": 582.6,
+    "h": 60,
     "kind": "box"
    }
   ],
@@ -75,7 +75,7 @@
  "color-roles:2": {
   "marks": [
    {
-    "x": 330,
+    "x": 314.2,
     "y": 61,
     "w": 66,
     "h": 22,
@@ -84,20 +84,20 @@
   ],
   "no": false,
   "device": "desktop",
-  "w": 423,
+  "w": 407,
   "h": 88
  },
  "color-roles:3": {
   "marks": [
    {
-    "x": 330,
+    "x": 314.2,
     "y": 5,
     "w": 66,
     "h": 22,
     "kind": "box"
    },
    {
-    "x": 330,
+    "x": 314.2,
     "y": 33,
     "w": 66,
     "h": 22,
@@ -106,7 +106,7 @@
   ],
   "no": false,
   "device": "desktop",
-  "w": 423,
+  "w": 407,
   "h": 88
  },
  "additions-to-the-house-style:0": {
@@ -413,7 +413,7 @@
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:1": {
   "marks": [
    {
-    "x": 336.2,
+    "x": 320.4,
     "y": -21,
     "w": 59.8,
     "h": 22,
@@ -422,21 +422,21 @@
   ],
   "no": true,
   "device": "desktop",
-  "w": 423,
+  "w": 407,
   "h": 116
  },
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:2": {
   "marks": [],
   "no": true,
   "device": "desktop",
-  "w": 423,
+  "w": 407,
   "h": 88
  },
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3": {
   "marks": [],
   "no": false,
   "device": "desktop",
-  "w": 423,
+  "w": 407,
   "h": 493
  },
  "team-pages-same-bones-each-team-s-own-heart": {
