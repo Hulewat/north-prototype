@@ -7603,7 +7603,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-bar { position: relative; margin-top: 18px; height: 15px; border-radius: 2.2px; background: var(--line); }
 .mhm-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2.2px 0 0 2.2px; }
 .mhm-q { position: absolute; top: -5.5px; width: 1px; height: 26px; background: var(--paper); }
-.mhm-pace { position: absolute; top: 0; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 2px var(--paper); }
+.mhm-pace { position: absolute; top: 0; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: var(--coral); } /* no outline (Seth, Dec 17: "why is there outlines on the salmon dots. there shouldnt be"): desktop's .mc-bar > b has none either */
 .mhm-goal-f { padding: 16px 17px 9px; }
 /* The North button and the chat bar are one surface (mhome.jsx NorthAsk). It's always the bar's full size, clipped: closed,
    the clip is the 64px circle (the button); opening, the clip widens to both edges and its corners ease from round to 6, while

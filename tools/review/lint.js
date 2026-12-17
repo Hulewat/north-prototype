@@ -113,6 +113,14 @@ const HZ_CHECKS = () => {
   return out;
 };
 
+// a salmon dot draws no outline (Seth, Dec 17: "why is there outlines on the salmon dots. there shouldnt be"): a small round mark
+// in the pace/coral salmon with a ring (a box-shadow or a border) around it. Run on the phone and on desktop
+const DOT_CHECKS = () => { const out = [], SAL = 'rgb(255, 114, 92)';
+  for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (r.width < 6 || r.width > 26 || Math.abs(r.width - r.height) > 1.5 || r.bottom < 0 || r.top > innerHeight) continue;
+    const c = getComputedStyle(e); if (c.backgroundColor !== SAL || !(parseFloat(c.borderTopLeftRadius) >= r.width / 2 - 1 || c.borderTopLeftRadius === '50%')) continue;
+    if ((c.boxShadow && c.boxShadow !== 'none') || parseFloat(c.borderTopWidth) > 0 || (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0)) out.push(`a salmon dot with an outline: ${e.tagName.toLowerCase()}.${[...e.classList].join('.')} (${c.boxShadow !== 'none' ? c.boxShadow : 'border ' + c.borderTopWidth})`); }
+  return out; };
+
 // the checks, run inside the page on whatever is on screen
 const CHECKS = () => {
   const out = [], vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && c.visibility !== 'hidden' && +c.opacity > 0.05; };
@@ -338,9 +346,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   for (const a of AREAS) for (const [label, go] of STATES[a] || []) {
     try { await go(); } catch (e) { console.log(`(skipped ${a} / ${label}: not reachable from here on this build)`); continue; }
     // check the screen at the top, then scrolled through, so what's below the fold is checked too
-    const found = new Set([...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS)]);
+    const found = new Set([...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS)]);
     for (let k = 0; k < 3; k++) { const moved = await p.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.getClientRects().length) { const y = e.scrollTop; e.scrollTop += innerHeight * 0.8; if (e.scrollTop !== y) m = true; } return m; });
-      if (!moved) break; await W(250); [...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS)].forEach((x) => found.add(x)); }
+      if (!moved) break; await W(250); [...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS)].forEach((x) => found.add(x)); }
     await scrollAll();
     if (found.size) { console.log(`\n${a} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
   }
@@ -355,9 +363,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['a file page', async () => { await go('#work'); await d.locator('.wk-tile, .wk-card, [data-file]').first().click().catch(() => {}); await d.waitForTimeout(1800); }]];
     for (const [label, step] of DESK) {
       try { await step(); } catch (e) { console.log(`(skipped desk ${w} / ${label}: not reachable)`); continue; }
-      const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS)]);
+      const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS)]);
       for (let k = 0; k < 3; k++) { const moved = await d.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollTop + e.clientHeight < e.scrollHeight - 2) { e.scrollTop += e.clientHeight * 0.8; m = true; } return m; });
-        if (!moved) break; await d.waitForTimeout(300); [...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS)].forEach((x) => found.add(x)); }
+        if (!moved) break; await d.waitForTimeout(300); [...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS)].forEach((x) => found.add(x)); }
       if (found.size) { console.log(`\ndesk ${w} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
     }
     await dc.close();
