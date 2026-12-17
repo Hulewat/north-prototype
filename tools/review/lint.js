@@ -1,12 +1,54 @@
 #!/usr/bin/env node
 // lint.js: North's taste checks, read straight from the page (no screenshots, no model). About 30 seconds an area.
-// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work, team, health, agents, settings; omit for all)
+// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work, team, health, agents, settings, desk; omit for all)
+// desk is desktop, at 1024 and 2560: its surfaces (pills, white boxes with an edge, grey moves) and chart labels under 9px
 // Each check is one of Seth's corrections turned into a rule a script can test. A finding prints the screen, the element and
 // what's wrong. Exit 1 when anything is found. Add a check here whenever Seth corrects something a script could catch.
 const path = require('path');
 const { chromium, devices } = require('playwright');
 const URL = 'file://' + path.resolve(process.env.LINT_FILE || path.resolve(__dirname, '../../index.html')); // LINT_FILE: check another build (to prove a new check catches the old bug)
-const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health', 'agents', 'settings'];
+const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health', 'agents', 'settings', 'desk'];
+
+// desktop's surfaces (Seth, Dec 16 "Tonight" 5: "lint's surface checks read only the phone", so a white dropdown on a cream tile
+// passed on desktop), and its charts' labels (Tonight 4: at 1024 a chart scaled to its box drew 6px labels). Run at 1024 and 2560
+const DESK_CHECKS = () => {
+  const out = [], vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && c.visibility !== 'hidden' && +c.opacity > 0.05; };
+  const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
+  const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+  const grey = (s) => { const [r, g, b, a = 1] = rgb(s); if (a < 0.5) return false; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx - mn < 28 && mx > 100 && mx < 200; };
+  // the fill under an element: the first ancestor that paints one
+  const under = (e) => { for (let a = e.parentElement; a; a = a.parentElement) { const c = rgb(getComputedStyle(a).backgroundColor); if ((c[3] ?? 1) > 0.5) return c; } return [255, 255, 255, 1]; };
+  for (const e of [...document.querySelectorAll('body *')].filter(vis)) {
+    if (e.closest('.dialkit, [class*="dialkit"], svg')) continue;
+    const c = getComputedStyle(e), r = e.getBoundingClientRect(), rad = parseFloat(c.borderTopLeftRadius) || 0;
+    const filled = (rgb(c.backgroundColor)[3] ?? 1) > 0.05 && c.backgroundColor !== 'rgba(0, 0, 0, 0)', edged = c.boxShadow !== 'none' || parseFloat(c.borderTopWidth) > 0;
+    if (r.height >= 18 && r.height <= 52 && r.width > r.height * 1.6 && rad >= r.height / 2 - 1 && (filled || edged) && (e.innerText || '').trim()) out.push(`pill: ${name(e)}`);
+    // a white box with an edge on a cream surface (a dropdown that missed --dd-fill)
+    const [wr, wg, wb, wa = 1] = rgb(c.backgroundColor), [ur, ug, ub] = under(e);
+    if (wa > 0.9 && wr > 251 && wg > 251 && wb > 251 && edged && r.width > 40 && r.height > 20 && !(ur > 251 && ug > 251 && ub > 251) && !e.closest('.nav-active, nav, aside, .wk-pic, [class*="-pic"], [class*="cover"], [class*="thumb"], .bcv')) out.push(`white box with an edge on a cream surface: ${name(e)}`); // not the sidebar's selection, nor inside a picture of a page
+  }
+  for (const e of [...document.querySelectorAll('button, [role=button], a')].filter(vis)) {
+    const c = getComputedStyle(e), txt = (e.innerText || '').trim();
+    if (!txt || txt.length > 40 || txt.includes('\n') || e.matches('[role=tab], [aria-pressed], [aria-selected]') || e.closest('nav, aside, .sb, .side, [role=tablist], [role=menu], [role=listbox]')) continue;
+    if (grey(c.color) && (rgb(c.backgroundColor)[3] ?? 1) < 1) out.push(`grey move (looks disabled): ${name(e)}`);
+  }
+  // 25. a row speaks in at most two type styles, size, weight and colour together (Seth, Dec 16: Settings' crew row, a name, a level
+  // and the bar's %, was "more type styles and its just messy"; his rule: a small component never piles up sizes, colours, weights)
+  for (const row of [...document.querySelectorAll('li, [role=row], .mtm-r, .st-cr-r')].filter(vis)) {
+    if (row.querySelector('li, [role=row], .mtm-r') || row.closest('[role=menu], [role=listbox], .tip, [role=tooltip]')) continue; // the innermost rows; a menu's and a tip's are their own
+    const st = new Set();
+    for (const x of [row, ...row.querySelectorAll('*')]) { if (x.closest('svg, .wk-pic, [class*="-pic"], [class*="cover"], [class*="thumb"], .bcv') || !vis(x) || ![...x.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      if (x.parentElement && x.parentElement.childElementCount > 6 && (x.textContent || '').trim().length <= 2) continue; // a shimmer's letters, each its own span
+      const c = getComputedStyle(x); st.add(`${Math.round(parseFloat(c.fontSize))}px ${c.fontWeight} ${c.color}`); }
+    // a note for Seth, not a failure, until he says how far it goes (the Work list's rows run to 8 styles)
+    if (st.size > 2) out.push(`note: a row in ${st.size} type styles (${[...st].join(' · ')}): ${name(row)}`);
+  }
+  // a chart's label under 9px as drawn (its font size times the svg's scale)
+  for (const t of document.querySelectorAll('svg text')) { if (!vis(t) || !t.textContent.trim() || t.closest('.wk-pic, [class*="thumb"], [class*="-pic"], [class*="cover"], [aria-hidden="true"]')) continue; // a thumbnail is a picture of a chart, drawn small on purpose
+    const svg = t.ownerSVGElement, vb = svg && svg.viewBox && svg.viewBox.baseVal, k = vb && vb.width ? svg.getBoundingClientRect().width / vb.width : 1, px = parseFloat(getComputedStyle(t).fontSize) * k;
+    if (px < 9) out.push(`chart label ${px.toFixed(1)}px (under 9): ${name(t)} in ${name(svg.parentElement)}`); }
+  return out;
+};
 
 // the checks, run inside the page on whatever is on screen
 const CHECKS = () => {
@@ -146,6 +188,17 @@ const CHECKS = () => {
       const eb = e.getBoundingClientRect(), tops = []; const re = /\S+/g; let m; while ((m = re.exec(txt))) { const r = document.createRange(); r.setStart(tn, m.index); r.setEnd(tn, m.index + m[0].length); const b = r.getBoundingClientRect(); if (b.width && b.bottom <= eb.bottom + 2) tops.push(Math.round(b.top)); } // a clamped line's hidden words don't count
       const lines = [...new Set(tops)]; if (lines.length < 2) continue; const last = Math.max(...lines);
       if (tops.filter((t) => Math.abs(t - last) < 3).length === 1) { out.push(`an orphan, one word alone on the last line: "${txt.trim().slice(-40)}"`); hit++; } } }
+  // 25. a row speaks in at most two type styles, size, weight and colour together (Seth, Dec 16: Settings' crew row, a name, a level
+  // and the bar's %, was "more type styles and its just messy"; his rule: a small component never piles up sizes, colours, weights)
+  for (const row of [...document.querySelectorAll('li, [role=row], .mtm-r, .st-cr-r')].filter(vis)) {
+    if (row.querySelector('li, [role=row], .mtm-r') || row.closest('[role=menu], [role=listbox], .tip, [role=tooltip]')) continue; // the innermost rows; a menu's and a tip's are their own
+    const st = new Set();
+    for (const x of [row, ...row.querySelectorAll('*')]) { if (x.closest('svg, .wk-pic, [class*="-pic"], [class*="cover"], [class*="thumb"], .bcv') || !vis(x) || ![...x.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      if (x.parentElement && x.parentElement.childElementCount > 6 && (x.textContent || '').trim().length <= 2) continue; // a shimmer's letters, each its own span
+      const c = getComputedStyle(x); st.add(`${Math.round(parseFloat(c.fontSize))}px ${c.fontWeight} ${c.color}`); }
+    // a note for Seth, not a failure, until he says how far it goes (the Work list's rows run to 8 styles)
+    if (st.size > 2) out.push(`note: a row in ${st.size} type styles (${[...st].join(' · ')}): ${name(row)}`);
+  }
   return [...new Set(out)];
 };
 
@@ -218,7 +271,7 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['settings app menu', async () => { await team('', '#settings'); await p.locator('.mst-more').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await W(400); await tap('.mst-more .mmt-dm-b'); await W(700); }]],
   };
   const team = async (t, h) => { await p.goto('about:blank'); await p.goto(URL + (h || '#dept-' + t)); await W(2600); };
-  let n = 0; const t0 = Date.now();
+  let n = 0, notes = 0; const t0 = Date.now();
   for (const a of AREAS) for (const [label, go] of STATES[a] || []) {
     try { await go(); } catch (e) { console.log(`(skipped ${a} / ${label}: not reachable from here on this build)`); continue; }
     // check the screen at the top, then scrolled through, so what's below the fold is checked too
@@ -226,9 +279,26 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
     for (let k = 0; k < 3; k++) { const moved = await p.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.getClientRects().length) { const y = e.scrollTop; e.scrollTop += innerHeight * 0.8; if (e.scrollTop !== y) m = true; } return m; });
       if (!moved) break; await W(250); (await p.evaluate(CHECKS)).forEach((x) => found.add(x)); }
     await scrollAll();
-    if (found.size) { console.log(`\n${a} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += found.size; }
+    if (found.size) { console.log(`\n${a} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
+  }
+  // desk: the desktop pages Seth named (Tonight 5), at a small laptop and a big monitor
+  if (AREAS.includes('desk')) for (const [w, h] of [[1024, 800], [2560, 1400]]) {
+    const dc = await b.newContext({ viewport: { width: w, height: h } }), d = await dc.newPage(); d.on('pageerror', (e) => errs.push(e.message));
+    const go = async (hash) => { await d.goto('about:blank'); await d.goto(URL + hash); await d.waitForTimeout(3000); };
+    const DESK = [['dashboard', () => go('#dashboard')], ['dashboard, a tile open', async () => { await go('#dashboard'); await d.locator('.mtile').first().click(); await d.waitForTimeout(2200); }],
+      ['dashboard, a tile window menu', async () => { await d.locator('.mt-range button').first().click().catch(() => {}); await d.waitForTimeout(600); }],
+      ['company health', () => go('#company-health')], ['arr movement', () => go('#arr-movement')], ['work', () => go('#work')],
+      ['a file page', async () => { await go('#work'); await d.locator('.wk-tile, .wk-card, [data-file]').first().click().catch(() => {}); await d.waitForTimeout(1800); }]];
+    for (const [label, step] of DESK) {
+      try { await step(); } catch (e) { console.log(`(skipped desk ${w} / ${label}: not reachable)`); continue; }
+      const found = new Set(await d.evaluate(DESK_CHECKS));
+      for (let k = 0; k < 3; k++) { const moved = await d.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollTop + e.clientHeight < e.scrollHeight - 2) { e.scrollTop += e.clientHeight * 0.8; m = true; } return m; });
+        if (!moved) break; await d.waitForTimeout(300); (await d.evaluate(DESK_CHECKS)).forEach((x) => found.add(x)); }
+      if (found.size) { console.log(`\ndesk ${w} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
+    }
+    await dc.close();
   }
   errs.forEach((m) => { console.log(`page error: ${m}`); n++; }); n += staticFinds.length;
-  console.log(`\n${n ? `${n} finding(s)` : 'Clean'} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);
+  console.log(`\n${n ? `${n} finding(s)` : 'Clean'}${notes ? ` · ${notes} note(s) for Seth` : ''} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);
   await b.close(); process.exit(n ? 1 : 0);
 })();

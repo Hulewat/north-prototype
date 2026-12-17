@@ -254,8 +254,13 @@ function ScoreMetrics({ Tile, metrics, M, P, E }) {
 // the year-end gap is the space between December's projected bar and the plan line.
 const YE = { plan: 40.03, proj: 38.94, months: ["May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75, 37.35, 38.94], nAct: 6 };
 const ARRC = C.navyFill;
-export function ArrChart({ M, p, Wv = 800, Hv = 320, foot = 20 }) {
+export function ArrChart({ M, p, Wv: Wv0 = 800, Hv = 320, foot = 20 }) {
   const { E } = M.ctx;
+  // drawn at its box's real width once measured, so 11.5px labels stay 11.5px (lint's desktop pass: Company Health at 1024 drew this
+  // 800 viewBox into ~610 and its labels came out 8.8px; Seth, Dec 16 "Tonight" 4)
+  const vizRef = useRef(null), [mw, setMw] = useState(0);
+  useLayoutEffect(() => { const el = vizRef.current; if (!el) return; const ro = new ResizeObserver(() => setMw(Math.round(el.clientWidth))); ro.observe(el); setMw(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);
+  const Wv = mw > 0 ? mw : Wv0;
   const [hov, setHov] = useGraceHover(M.hover ? M.hover.grace * 1000 : 180);
   const x0 = Math.ceil(labW("$40M", 11.5)) + 8, top = 26, base = Hv - foot, lo = 25, hi = 42, n = YE.vals.length; // the gutter fits "$40M": the chart stands on the page's edge (Seth, Dec 16)
   const pitch = (Wv - x0) / n, bw = Math.min(40, pitch * 0.56);
@@ -276,7 +281,7 @@ export function ArrChart({ M, p, Wv = 800, Hv = 320, foot = 20 }) {
   })();
   const align = (x) => (x > Wv * 0.72 ? "right" : x < Wv * 0.28 ? "left" : "center");
   return (
-    <div className="viz arrc-viz">
+    <div ref={vizRef} className="viz arrc-viz">
             <svg viewBox={`0 0 ${Wv} ${Hv}`} role="img" aria-label="Total ARR by month, May to October, projected to December against the $40.03M plan" onPointerLeave={() => setHov(null)}
               onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(), x = ((e.clientX - r.left) / r.width) * Wv, y = ((e.clientY - r.top) / r.height) * Hv, i = Math.floor((x - x0) / pitch);
                 const on = i >= 0 && i < n && y >= Y(Math.max(YE.vals[i], i === n - 1 ? YE.plan : 0)) - 10 && y <= base + 2; setHov(on ? i : null); }}>

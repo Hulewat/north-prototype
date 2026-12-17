@@ -41,6 +41,15 @@ These come from Seth's own corrections. Each was a real miss that he had to find
 7. Is any name, count, status, date or step said twice in the same area? (A name beside a face. "Today · Lisa" under "Lisa needs
    your OK". "Step 5 of 6" under the step. "4 moving" above a list of four. "Needs you" under every row.)
 7b. Is there a heading over something that already says what it is ("Meetings · Today" over a calendar strip showing the month and today)? Cut it.
+7c. Does a line tell the person something they already know about themselves (their team, what their seat sees, their time zone)?
+   Only they see it, so it's news to no one (Seth, Dec 16: "team sees timezone who cares"). Spend the room on something they
+   can't see anywhere else.
+7d. Click every move and row: does where it lands answer what you clicked for? A link to a page that says nothing about the thing
+   you clicked (an agent's row in Settings opening Agents' team photo) is a dead end: make it not a link, or open the answer in
+   place (Seth, Dec 16: "what would clicking the agents and taking me here do ... is that the best path?").
+7e. Could a number read against someone for work that isn't theirs (a sales agent's level for someone in Product, a count that a
+   light month can't move)? Measure what's theirs, show only what's theirs (Seth, Dec 16: "you can't level up and it will be
+   counted against you for no reason").
 8. Is there smaller secondary text that could be folded into the line above, or cut? Secondary text has to tell me something
    nothing else on the screen does. Details are added with intention, never to fill. If it's there to fill, it's a finding.
 
