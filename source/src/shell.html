@@ -10164,6 +10164,47 @@ a.st-av:focus-visible { outline: none; }
 .hz .is-day .nd-w span, .hz .is-day .mg-ag-t > span, .hz .is-day .mg-t-t small, .hz .is-day .mg-tc-top, .hz .is-day .mg-tc-top em, .hz .is-day .nd-more-in p { color: var(--detail); }
 .hz .is-day .mg-mini-d:not(.is-out):not(.is-today) { color: var(--words); } /* a grid where every cell is pickable: the cells are words, the chosen one (today's chip) is what's on */
 .hz .is-day .seg button:not(.on) { color: var(--detail); }
+/* ---- Sales on the hierarchy (Seth, Dec 17; the other teams share its bones and follow once he's seen it). Words by role: the read,
+   the figures and the rows in graphite, labels and context in slate, navy only on what you can act on. Type by role: every section
+   title is the foundation's (18/600), the rows its row (14/500) over detail (14/400): one real step, where they were 15/500 over 15/600
+   rows. Space by structure: the page's head a group step over its numbers, each section a section step from the last, its title on
+   what it heads. A section of tiles or a chart keeps its title over it (the title column is for a list, as Settings has) */
+.hz .ch.dept { color: var(--words); }
+.hz .ch.dept .tm-adopt b, .hz .ch.dept .dhp-head h1, .hz .ch.dept .tm-read, .hz .ch.dept .mo-v, .hz .ch.dept .cc-trow > span:first-child, .hz .ch.dept .cc-trow b, .hz .ch.dept .tm-rw b, .hz .ch.dept .tm-chg-w b, .hz .ch.dept .tm-who-w b { color: var(--words); }
+.hz .ch.dept .mo-lab, .hz .ch.dept .mt-foot, .hz .ch.dept .gq-head > span, .hz .ch.dept .tm-under, .hz .ch.dept .tm-rw span, .hz .ch.dept .tm-chg-w span, .hz .ch.dept .tm-who-w span, .hz .ch.dept .tm-hr em:not(.is-hot) { color: var(--detail); }
+.hz .ch.dept .mtile:not(.is-open) .mo-v { color: var(--words) !important; } /* a closed tile's figure is a word you read; the tile animates it inline from C.navy (App.jsx Tile), so the role has to win over that. Open, it takes its status colour as before */
+.hz .ch.dept .gq-head .gq-h, .hz .ch.dept .dh-sec { font: var(--type-section); letter-spacing: -.01em; color: var(--words); }
+.hz .ch.dept .tm-rw b, .hz .ch.dept .tm-chg-w b, .hz .ch.dept .tm-who-w b { font: var(--type-row); }
+.hz .ch.dept .tm-rw span, .hz .ch.dept .tm-chg-w span, .hz .ch.dept .tm-who-w span, .hz .ch.dept .tm-under { font: var(--type-detail); }
+.hz .ch.dept .dhp .top.is-dept, .hz .dhp .ch.dept .top.is-dept, .hz .ch.dept > .top.is-dept { margin-top: var(--step-group); } /* the page's head to its numbers: a group step */
+.hz .ch.dept .gq-head.tm-gq { margin-top: var(--step-section); } /* each section a section step from the last */
+.hz .ch.dept .tm-own { margin-top: var(--step-section); }
+.hz .ch.dept .tm-own.dh { gap: var(--step-section); }
+.hz .ch.dept .dh-sec { margin-bottom: 12px; }
+.hz .ch.dept .tm-blk h3 { margin-bottom: var(--step-on); font: var(--type-group); color: var(--label); } /* a group's name inside a section (What changed, Who's on v14): the foundation's group label, sitting on its rows */ /* a section's title on what it heads: 12 to its first row's box (the rows' own padding brings it to about 18 of air, as Settings' titles sit) */
+/* ---- Work on the hierarchy (Seth, Dec 17). Words by role: a piece's name and whose it is in graphite, everything else about it one
+   detail line in slate (the type, the lane: one style, 13/400, where they were four), the date a label; navy for the moves (See the
+   quote, See 6 more) and the chosen tab. Space: In Progress and the library a section step apart, each title on its rows */
+.hz .wk { color: var(--words); }
+.hz .wk .wk-head h1, .hz .wk .wk-rn b, .hz .wk .wk-rb, .hz .wk .wk-tt b, .hz .wk .wk-tt b span { color: var(--words); }
+.hz .wk .wk-rn small, .hz .wk .wk-ra, .hz .wk .wk-tt span { font: 400 13px/18px var(--font); color: var(--detail); }
+.hz .wk .wk-rn small.is-yours, .hz .wk .wk-tt span.is-yours { color: var(--words); } /* what you're needed for is something you read, not a move: the move is its row's own (See the quote) */
+.hz .wk .wk-rw { color: var(--label); }
+.hz .wk .dh-sec { font: var(--type-section); letter-spacing: -.01em; color: var(--words); }
+.hz .wk .seg button:not(.on) { color: var(--detail); }
+.hz .wk .wk-s + .wk-s { margin-top: var(--step-section); }
+/* ---- the phone's shared parts on the hierarchy: a page that wears the layer (Your Day, Sales, Work, Settings) gets them, one rule
+   per part, so a part reads the same on every walked page. Section titles the foundation's (21/28 600), figures and row names words,
+   labels and context detail, navy left to the moves (See all, the chosen tab) and the status colours (berry, sea, purple) */
+.hz .mx .mhm-h h3 { font: var(--type-section); color: var(--words); }
+.hz .mx .mhm-h p, .hz .mx .mhm-key-s > span, .hz .mx .mhm-key-f > span, .hz .mx .mhm-goal-l, .hz .mx .mhm-goal-f > span, .hz .mx .mtm-rt small, .hz .mx .mtm-r > em:not(.is-hot) { color: var(--detail); }
+.hz .mx .mhm-key-s > b, .hz .mx .mhm-goal-s > b, .hz .mx .nmc-row > span, .hz .mx .nmc-row > b, .hz .mx .mtm-rt b, .hz .mx .mtm-head h1, .hz .mx .mtm-read span, .hz .mx .mwk-head h1 { color: var(--words); }
+.hz .mx .mhd-seg button:not(.is-on) span { color: var(--detail); }
+.hz .mx .mwk-card-s > h4, .hz .mx .mhd-big > b, .hz .mx .mhd-list > h5 { color: var(--words); }
+.hz .mx .mhd-t + div > .mhd-lens:first-child { margin-top: var(--step-on); }
+.hz .mx .mneed-q span, .hz .fm-h.is-phone h2 { color: var(--words); } /* what someone asked, in their words; a file's name */
+.hz .mdv-n { color: var(--label); } /* a slide's number is a label (it fell back to navy where --grey isn't set) */
+.hz .mwk-body > * + .mhm-sec { margin-top: calc(var(--step-section) - 32px); } /* Work's sections, in its body: 80 apart with the body's 32 gap */ /* a number's name sits on its figure (was 22, as far as the bar above it: it read as belonging to neither) */ /* a team's cards, and the tile it opens: its figure and its list's name */
 /* the phone's Your Day, and the meeting and task it opens: the same roles */
 .hz .mday { color: var(--words); }
 .hz .mday-head h1, .hz .mday .nmc-dcard-s b, .hz .mday-ch b, .hz .mmt-h h1, .hz .mmt-sec > h3, .hz .mmt .mtm-rt b, .hz .mmt .mg-tc-s h4, .hz .ndp-head span > b, .hz .mtp-h h1 { color: var(--words); } /* the call and the task Your Day opens too */

@@ -26,7 +26,7 @@ const DESK_CHECKS = () => {
     if (r.height >= 18 && r.height <= 52 && r.width > r.height * 1.6 && rad >= r.height / 2 - 1 && (filled || edged) && (e.innerText || '').trim()) out.push(`pill: ${name(e)}`);
     // a white box with an edge on a cream surface (a dropdown that missed --dd-fill)
     const [wr, wg, wb, wa = 1] = rgb(c.backgroundColor), [ur, ug, ub] = under(e);
-    if (wa > 0.9 && wr > 251 && wg > 251 && wb > 251 && edged && r.width > 40 && r.height > 20 && !(ur > 251 && ug > 251 && ub > 251) && !e.closest('.nav-active, nav, aside, .wk-pic, [class*="-pic"], [class*="cover"], [class*="thumb"], .bcv')) out.push(`white box with an edge on a cream surface: ${name(e)}`); // not the sidebar's selection, nor inside a picture of a page
+    if (wa > 0.9 && wr > 251 && wg > 251 && wb > 251 && edged && r.width > 40 && r.height > 20 && !(ur > 251 && ug > 251 && ub > 251) && !e.closest('.nav-active, nav, aside, .wk-pic, [class*="-pic"], [class*="cover"], [class*="thumb"], .bcv, .sd-fit, .sd-scale')) out.push(`white box with an edge on a cream surface: ${name(e)}`); // not the sidebar's selection, nor inside a picture of a page
   }
   for (const e of [...document.querySelectorAll('button, [role=button], a')].filter(vis)) {
     const c = getComputedStyle(e), txt = (e.innerText || '').trim();
@@ -63,9 +63,11 @@ const HZ_CHECKS = () => {
   // 26. three steps you can see: a section's or a group's name sits on what it names, clearly closer to it than to what's above
   // (Seth, Dec 16: "the spacing between sections is all even and the spacing of subtitles"). Measured in the column the name sits
   // in: the nearest box under it and the nearest above it
-  const boxes = [...document.querySelectorAll('body *')].filter((e) => !e.closest(SKIP) && (own(e) || /^(IMG|BUTTON|LI|SVG)$/i.test(e.tagName)) && vis(e)).map((e) => [e, e.getBoundingClientRect()]);
+  // a box is what's drawn: a text's own lines (a heading's block runs the column's width, its words don't), or a picture or control
+  const drawn = (e) => { if (!own(e)) return e.getBoundingClientRect(); const rg = document.createRange(); rg.selectNodeContents(e); return rg.getBoundingClientRect(); };
+  const boxes = [...document.querySelectorAll('body *')].filter((e) => !e.closest(SKIP) && (own(e) || /^(IMG|BUTTON|LI|SVG)$/i.test(e.tagName)) && vis(e)).map((e) => [e, drawn(e)]).filter(([, q]) => q.width > 0 && q.height > 0);
   for (const h of [...document.querySelectorAll('h2, h3, h4, .dh-sec, .st-gh, .mst-gh, .mhm-h h3, [role=heading]')].filter((e) => vis(e) && !e.closest(SKIP + ', header, nav, aside, [role=menu], [role=dialog]'))) {
-    const r = h.getBoundingClientRect(), over = (q) => q.left < r.left + Math.max(40, r.width * 0.5) && q.right > r.left;
+    const r = drawn(h), over = (q) => q.left < r.left + Math.max(40, r.width * 0.5) && q.right > r.left;
     let below = Infinity, above = Infinity;
     for (const [e, q] of boxes) { if (h.contains(e) || e.contains(h) || !over(q)) continue;
       if (q.top >= r.bottom - 1) below = Math.min(below, q.top - r.bottom); else if (q.bottom <= r.top + 1) above = Math.min(above, r.top - q.bottom); }
@@ -73,7 +75,7 @@ const HZ_CHECKS = () => {
     if (above < below * 1.5 + 8) out.push(`a name as far from what it names (${Math.round(below)}px) as from what's above it (${Math.round(above)}px): ${name(h)}`);
   }
   // 27. words by role: navy is for a move and what's on. Navy words you can't act on read as a link that doesn't work
-  const NAVY = 'rgb(9, 53, 85)', MOVE = 'a, button, [role=button], [role=tab], [role=option], [role=menuitem], [role=switch], [role=link], label, select, summary, [aria-selected="true"], [aria-current], [aria-pressed="true"], .is-on, .on, .is-sel';
+  const NAVY = 'rgb(9, 53, 85)', MOVE = 'a, button, [role=button], [role=tab], [role=option], [role=menuitem], [role=switch], [role=link], label, select, summary, [aria-selected="true"], [aria-current], [aria-pressed="true"], .is-on, .on, .is-sel, .is-now'; // .is-now: the step being worked on is what's on
   let hit = 0; for (const e of document.querySelectorAll('body *')) { if (hit > 6 || !own(e) || e.closest(SKIP + ', ' + MOVE)) continue;
     if (getComputedStyle(e).color !== NAVY || !vis(e)) continue;
     let acts = false; for (let a = e, k = 0; a && k < 5; a = a.parentElement, k++) if (getComputedStyle(a).cursor === 'pointer') { acts = true; break; } // a row you can click is a move

@@ -185,7 +185,7 @@ function Tools({ dept, onDraft }) {
 }
 
 export function MTeam({ dept, onMenu, onBack, onAsk, onDraft }) {
-  useHierarchy(dept === "sales"); // Sales wears the hierarchy first; the other teams share its bones and follow once Seth has seen it (Dec 17)
+  useHierarchy(dept === "Sales"); // Sales wears the hierarchy first; the other teams share its bones and follow once Seth has seen it (Dec 17)
   const st = useGoalStore(); // eslint-disable-line no-unused-vars
   const D = DEPTS[dept] || { lanes: [] };
   // the team's numbers: its lanes' tiles (Company Health's), a lane at a time where it has more than one; Marketing's numbers are
