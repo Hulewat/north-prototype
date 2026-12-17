@@ -5,6 +5,7 @@ import { C as TK, setBand } from "./lib.js";
 // Past weeks sit behind the date. What the meetings left on you sits at the top of the page, the same rows as Home's.
 // Sample data throughout, drawn from the prototype's own people, figures and agent jobs.
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { H } from "./heavy.js";
 import { motion, AnimatePresence, LayoutGroup, usePresence } from "motion/react";
 import { Av, agentJobs, choose, unchoose, moveOf, useGoals, NeedsYou, DotSphere, LetterLight } from "./goals.jsx";
 import { BOOKED, onBooked, workOf, busy as bookedBusy, TASKS, stepOf, dropTask, bookedChanged } from "./booked.js";
@@ -89,11 +90,11 @@ const MEETINGS = [
         decided: ["Caleb’s team works Sam’s old demos first"],
         tasks: [
           { k: "o4-read", t: "Send a read on booked demos", who: "riley", due: "Oct 26", done: true, q: ["Riley, where are booked demos by Monday?", "Caleb", 9] }] }] },
-  { k: "mkt", t: "Marketing weekly", type: "Revenue", dow: 2, at: 600, dur: 30, days: "Tuesdays", next: "Tue, Nov 3", maker: "marco",
-    agenda: [["Portal launch", "lisa", "Inbound at 128% of pace"], ["Webinar no-shows", "marco", "A third of sign-ups don’t show"]],
+  { k: "mkt", t: H("Marketing weekly", "Marketing weekly: Portal launch, webinar no-shows and the Q4 paid budget"), type: "Revenue", dow: 2, at: 600, dur: 30, days: "Tuesdays", next: "Tue, Nov 3", maker: "marco",
+    agenda: H([["Portal launch", "lisa", "Inbound at 128% of pace"], ["Webinar no-shows", "marco", "A third of sign-ups don’t show"]], [["Portal launch at the 25 brokerages that signed up first, and what the next 25 need", "lisa", "Inbound at 128% of pace since the launch, most of it from brokerages over 50 agents"], ["Webinar no-shows: a third of sign-ups don’t show, and most of them never open the reminder", "marco", "A third of sign-ups don’t show; reminders go out 24 hours before and are opened by 1 in 5"], ["The Q4 paid budget: where the last $40K goes", "paul", "Search is at $210 a demo; LinkedIn at $640"], ["The case study with Harbor Point Realty & Associates", "lisa", "Waiting on their legal team since Oct 12"]]),
     weeks: [
       { id: "mkt-10", d: "Tuesday, Oct 27", mins: 30, who: ["seth", "lisa", "caleb"], latest: true,
-        recap: "The Portal launch has inbound at 128% of pace. Webinar sign-ups are strong, but a third don’t show. Lisa wants the reminder visuals out before Thursday’s webinar.",
+        recap: H("The Portal launch has inbound at 128% of pace. Webinar sign-ups are strong, but a third don’t show. Lisa wants the reminder visuals out before Thursday’s webinar.", "The Portal launch has inbound at 128% of pace, most of it from brokerages over 50 agents. Webinar sign-ups are strong, but a third don’t show, and most of them never open the reminder. Lisa wants new reminder visuals out before Thursday’s webinar, sent at two hours as well as at a day. Paul wants the last $40K of the Q4 budget moved from LinkedIn to search, where a demo costs a third as much."),
         decided: ["Reminder visuals go out before Thursday’s webinar"],
         confirm: [{ k: "m10-ns", t: "Pull last month’s webinar no-show list", who: "marco", due: "Thu", q: ["Can we see who signed up and didn’t show last month?", "Lisa", 12] }],
         tasks: [

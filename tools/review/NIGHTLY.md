@@ -82,8 +82,8 @@ Scripts first (fast, no judgment), then the judgment checks on what changed in t
 - Leftovers: what an old idea left behind (a component nothing renders, CSS for classes nothing uses, a part whose words describe
   the old behaviour). List them; remove one only when certain nothing uses it.
 - Heavy text (Seth, Dec 16: "a lot of our examples are very short ... make sure this all works when there is a lot of text").
-  The samples are short, so long real content has never been seen. Build `tools/review/heavy.js` the first night (prove it,
-  commit it), then run it every night: it feeds the worst realistic content through the data, never by editing a component, and
+  The samples are short, so long real content has never been seen. Run `tools/review/heavy.js` every night (built Dec 17; what
+  it has no data for yet is in BACKLOG.md, and adding a place there is part of the night's work): it feeds the worst realistic content through the data, never by editing a component, and
   opens each place at 1024 and 2560 and on the phone (393), reading the page the way lint.js does and keeping a screenshot of each.
   Realistic means what a big company really writes (a deal name like "Coldwell Banker Realty, Greater Boston, 140 agents", a
   routine described in four sentences, a meeting with 14 people), never 500 characters of nonsense. At least:

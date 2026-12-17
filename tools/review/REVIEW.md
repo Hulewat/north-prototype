@@ -50,6 +50,12 @@ These come from Seth's own corrections. Each was a real miss that he had to find
 7e. Could a number read against someone for work that isn't theirs (a sales agent's level for someone in Product, a count that a
    light month can't move)? Measure what's theirs, show only what's theirs (Seth, Dec 16: "you can't level up and it will be
    counted against you for no reason").
+7f. Does it hold with the longest real content (a deal named "Coldwell Banker Realty, Greater Boston, 140 agents", a meeting title
+   that runs to a sentence, a name like "Alexandra Montgomery-Vanderbilt")? Run `node tools/review/heavy.js` (about 3 minutes; it
+   opens the prototype with `?heavy=1`, which swaps each sample for its long version through the data). A title row whose menus
+   sit on its right gives the title a floor and drops the menus under it below that floor; a menu grows to its longest name up to
+   the screen and ends in an ellipsis past it; a tab is one line (Seth, Dec 16: "make sure this all works when there is a lot of
+   text").
 8. Is there smaller secondary text that could be folded into the line above, or cut? Secondary text has to tell me something
    nothing else on the screen does. Details are added with intention, never to fill. If it's there to fill, it's a finding.
 

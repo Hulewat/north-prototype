@@ -3,6 +3,7 @@
 // what you say is about the slide you're on. Every figure here comes from the prototype's data (deals.js and the
 // lost-demo review); the deals are sample data and the slides say so.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { H } from "./heavy.js";
 import { CoverArt, hasCoverArt } from "./covers.jsx";
 import { GaugeGrid, gaugesIn, gaugeOf } from "./gauge.jsx";
 import { PlayPage, ViewPage } from "./teams.jsx";
@@ -21,12 +22,12 @@ const NOTE = "Sample deals, not from HubSpot.";
 
 // the deck Riley makes for Thursday's leadership review: four slides from the late-stage deals
 export const DECK = {
-  k: "deck", t: "Late-stage deals · Thursday review", kind: "Deck", by: "riley",
+  k: "deck", t: H("Late-stage deals · Thursday review", "Late-stage new-logo deals for the Thursday leadership review, with what could stop each one closing in October"), kind: "Deck", by: "riley",
   slides: [
-    { k: "title", t: "Late-stage new-logo deals", sub: "New Business · Thursday leadership review" },
+    { k: "title", t: H("Late-stage new-logo deals", "Late-stage new-logo deals that can still close before October ends"), sub: H("New Business · Thursday leadership review", "New Business · Thursday leadership review, with Heather, Dustin, Rick and the four sales leads") },
     { k: "gap", t: `$${GOAL}K gets New ARR back on pace`, sub: `${OCT.length} deals can still close in October, worth $${OCT_K}K together.` },
     { k: "deals", t: `${OCT.length} deals can close in October`, sub: "By close date" },
-    { k: "risk", t: "What could stop them", sub: "And who’s on it" },
+    { k: "risk", t: H("What could stop them", "What could stop them: legal, security, budget sign-off and a competitor in two of them"), sub: H("And who’s on it", "And who’s on each one, with the date it has to clear by to still close in October") },
   ],
 };
 // Orin's lost-demo review, as the report it is
@@ -102,7 +103,7 @@ export const FILES = [
       { k: "b9", layout: "statement", t: "Asks of the board", sub: "Not drafted yet" },
     ] },
   // the one deck every seller runs. Heather keeps it; Tuesday's v14 changed pricing for big teams and the proof slide (sample)
-  { k: "salesdeck", dept: "Sales", t: "Fello demo deck", kind: "Deck", by: "heather", when: "Tuesday", st: "v14 · the team’s deck",
+  { k: "salesdeck", dept: "Sales", t: H("Fello demo deck", "Fello demo deck for brokerages over 100 agents, with the Portal and October pricing"), kind: "Deck", by: "heather", when: "Tuesday", st: "v14 · the team’s deck",
     slides: [
       { k: "sd1", layout: "cover", over: "Fello · Demo", t: "Felix on every one of your listings", sub: "v14 · Updated Tuesday" },
       { k: "sd2", layout: "statement", t: "The problem", sub: "Every new listing costs an agent an evening: the page, the emails, the follow-ups. Teams that move faster win the listing." },

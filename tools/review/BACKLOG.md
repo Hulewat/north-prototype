@@ -9,8 +9,15 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 - (Dec 17) The system page: a part's notes (an absolute .side on a wide page, e.g. #c-Answer) sometimes land under the page
   (y1256, the window's width) instead of on the right: main at 1200, tonight's branch at 1024, 3.5s after opening. Both builds,
   different widths each run: its placement is a race. Find what positions it and place it once, after layout.
-- (Dec 17) NIGHTLY's first-night tools still aren't built: heavy.js (long real content through the data), same.js (one part
-  measured across every phone page) and foundation.js's day pass. The ship and the Tonight list took Dec 17's night.
+- (Dec 17) NIGHTLY's first-night tools still aren't built: same.js (one part measured across every phone page) and
+  foundation.js's day pass. (heavy.js was built in the day, Dec 17.)
+- (Dec 17) A menu that opens with a clip-path reveal (mgUnit, mgUnitR, wkMenu: the people menu on a team page, Previous meetings,
+  Create) can't be clicked outside its first corner until its 0.62s open ends: the browser hit-tests the clip it started from, so
+  a click on a lower row lands on what's under the menu (Sales: a name over the tiles opens the tile). Seen on main. Fix in the
+  one place menus open (reveal with something that doesn't clip hit-testing, or hold pointer-events on what's under the menu while
+  it opens), then add the click during the open to north-turns.
+- (Dec 17) heavy.js still has no data for: a long message and a long conversation in the chat, 40 comments on a file and a task,
+  a meeting with 14 people, a 30-slide deck with a long What changed. Each needs sample people and data first.
 - The narrow desktop (561–960 wide) is now what anyone shrinking a window sees (Dec 16), but nothing checks it: turn() steps
   aside below 960, and north-turns, lint and case-align never open it. Seen at 960/800/600: the foot bar's fade sits over the
   last card. Add 800 to the day checks and every width down to 561 to `--all`.
@@ -93,6 +100,10 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   film). Keep it, or open it where it never covers a neighbour's label?
 
 ## Done (day)
+- Dec 17: long content. `source/src/heavy.js` (`?heavy=1`; `H(short, long)` in the data files) and `tools/review/heavy.js` (Agents,
+  a routine's page, Work, a deck, Your Day, the meeting in the calendar and the list, Sales and its people; 1024, 2560, 393). Fixed
+  at the source: the meeting's title row wraps its menus under a long title; Work's tabs keep one line at 1024; every tab is one
+  line (.seg); the phone's menus grow to the longest name and end in an ellipsis past the screen.
 - Dec 16: Settings, desktop and phone (settings.jsx, msettings.jsx; #settings, the sidebar's foot and the phone menu's More): you,
   what agents do without asking, what reaches you, connected apps. lint has a settings area; north-turns opens it from the sidebar.
 - Dec 16: routines carry no preset "Only" filters: a routine is what the person already does, and narrowing it is theirs to say in what it does (Seth).

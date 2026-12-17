@@ -34,6 +34,8 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
    and flags Seth's corrections that a script can test: thin controls, grey moves that look disabled, pills, white boxes with
    an edge, text under 11px, more than one move on a card, a name said twice, dividers that stop short. Fix every finding.
    Then `node tools/review/focus.js` (about 30s, the design system served): no field draws a stroke when you're in it.
+   When the change shows text people write (a title, a name, a brief, a row), `node tools/review/heavy.js` (about 3 minutes): the
+   same pages with the longest real content, at 1024, 2560 and the phone.
 2. Then the judgment questions, done by me on what I changed (no tool, a minute):
    - Can I act on it, and do I see the thing before I OK it?
    - Does it open the same way as its neighbours (slide in, Back top left)?
