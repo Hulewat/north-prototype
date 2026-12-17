@@ -77,7 +77,7 @@ design call for Seth, not a new number.
 
 ## Color roles (data and status; words take the hierarchy's roles)
 - **Navy:** the primary action.
-- **Salmon:** a target, or something live.
+- **Salmon:** a target, or something live. A salmon dot on a bar or a row (a pace dot) draws no outline; a point on a line or area chart keeps its thin paper ring, which lifts it off the line it sits on (Seth, Dec 17: no ring on the goal and lane dots, "keep it on" the charts).
 - **Dark red:** behind.
 - **Green:** good news only.
 

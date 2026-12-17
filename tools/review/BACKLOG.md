@@ -204,4 +204,4 @@ None yet.
   fails again, so a real regression stands out. (The known 2560 sidebar snap repeats every run: a real one, still open.)
 
 
-- Dec 17: source/src/agents-log.jsx is imported nowhere (only tools/behaviors.mjs names it), yet its lane dots still draw a paper ring. Delete it, or drop the ring if it comes back.
+- Dec 17: source/src/agents-log.jsx is imported nowhere (only tools/behaviors.mjs names it), and nothing shows it. Delete it, or wire it back in.
