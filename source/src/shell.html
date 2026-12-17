@@ -10188,6 +10188,13 @@ a.st-av:focus-visible { outline: none; }
 .hz .ch.dept .dhp .top.is-dept, .hz .dhp .ch.dept .top.is-dept, .hz .ch.dept > .top.is-dept { margin-top: var(--step-group); } /* the page's head to its numbers: a group step */
 .hz .ch.dept .gq-head.tm-gq { margin-top: var(--step-section); } /* each section a section step from the last */
 .hz .ch.dept .dhp-head + .gq-head.tm-gq { margin-top: var(--step-group); } /* a team with no numbers up top (Marketing, RevOps) opens on its goals: the head to them is the same group step as the head to the numbers */
+/* North's read under a team's name is its lead: it sits ON the name (a step-on, it was 18) in the detail type at regular weight
+   (it was 16/24 500) and stays words (Seth, Dec 17: "too far away and too big. it should be smaller and regular weight") */
+.hz .ch.dept .tm-lead { margin-top: var(--step-on); }
+.hz .tm-read { font: var(--type-detail); }
+.hz .mx .mtm-head { gap: var(--step-on); }
+.hz .mx .mtm-read { font: var(--type-detail); }
+.hz .fm-b > .vp:first-child > .vp-read:first-child { margin-top: calc(var(--step-on) - 16px); } /* a breakdown's read sits on its page's name the same way: the header's 16 of padding-bottom, less, to a step-on */
 .hz .ch.dept .tm-own { margin-top: var(--step-section); }
 .hz .ch.dept .tm-own.dh { gap: var(--step-section); }
 .hz .ch.dept .dh-sec { margin-bottom: 12px; }

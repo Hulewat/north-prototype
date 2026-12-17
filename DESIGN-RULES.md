@@ -59,6 +59,11 @@ under it keeps its width.
 - What's on also means the step being worked on (a job's Now) and the chosen tab.
 - A figure is a word: a tile's number, a goal's number, a count in a heading. Data keeps its colours in the chart and in its
   status (berry behind, sea ahead, purple watch); the number you read is graphite.
+- A figure beside its ticks takes their colour, so the number and its bar read as one thing (Seth, Dec 17: "make the numbers
+  purple that are next to the progress to show the relationship"; Work's teal % already did). The purple ramp reads as `purple-t`;
+  navy-fill, coral and teal ticks give their own colour (lib.js `figFor`).
+- A page's lead (North's read under a team's name, or a breakdown's) sits ON the name (`--step-on`) in `--type-detail`, regular
+  weight (Seth, Dec 17: "too far away and too big").
 - A number page's name sits on its figure (`--step-on`), not halfway between the bar above and the figure.
 - A section's title to its first group's name is half a group step (24; 20 on the phone), so the group's name sits on its rows.
 - A row's detail is one style (`--type-detail` or 13/400 in a dense list) whatever it holds: the type, the lane, the place.

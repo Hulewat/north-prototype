@@ -5,7 +5,7 @@
 // other teams are waiting on.
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { C, SERIES } from "./lib.js";
+import { C, SERIES, figFor } from "./lib.js";
 import { showFile, showView, Preview, SlideThumb, FILE_OF, FileCard } from "./files.jsx";
 import { ROOMS, DealChart, Track, nameOf as roomName, TODAY } from "./account.jsx";
 import { ROSTER } from "./team-roster.js";
@@ -245,7 +245,7 @@ export function Channels() {
         return <div key={c.l} data-ask={`${c.l}, October`} data-ask-v={`${c.sch} demos · ${money(c.pipe)} pipeline`} data-ask-f={`${c.l} booked ${c.sch} demos in October and ${c.held} were held, for ${money(c.pipe)} of pipeline and ${c.rev ? money(c.rev) : "no"} revenue.${c.say ? ` ${c.say}.` : ""} It has no spend or goal entered, so its cost per demo can’t be worked out yet.`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(channelView(r), e.currentTarget)}>
           <span>{c.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: cols[i], borderColor: "transparent" } : null} />)}</span>
-          <b>{money(c.pipe)}</b></div>; })}</div>
+          <b style={{ color: figFor(cols[0]) }}>{money(c.pipe)}</b></div>; })}</div>
       <SeeAll n={CH.length} onClick={(e) => showView(tickAllView(`By channel · ${sched} demos in October`, CH.map((c) => ({ l: c.l, n: c.sch, fig: money(c.pipe) })), channelView, C.purple), e.currentTarget)} />
       <p className="tm-under">Ticks are demos scheduled; the figure is pipeline. No channel has a goal or its spend entered yet, so cost per demo can’t be worked out. From the marketing dashboard, Medium+ teams.</p>
     </section>
@@ -313,7 +313,7 @@ function FirstWeeks() {
         return <div key={s.l} data-ask={`Onboarding: ${s.l}`} data-ask-v={`${s.n} customers`} data-ask-f={`${s.n} customers are at “${s.l}” in onboarding. That step usually takes ${s.days} days.${s.l === "Getting to 10 handoffs" ? " It’s most of the 20.9 days to ten handoffs, against a 15-day ceiling." : ""}`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(onboardingView(r), e.currentTarget)}>
           <span>{s.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: cols[i], borderColor: "transparent" } : null} />)}</span>
-          <b>{s.n}</b></div>; })}</div>
+          <b style={{ color: figFor(cols[13]) }}>{s.n}</b></div>; })}</div>
       <p className="tm-under">Sample counts. Most of the 20.9 days to ten handoffs is the last step.</p>
     </section>
   );
@@ -779,7 +779,7 @@ function DataHealth() {
         return <div key={x.l} {...mvp(x.m)} data-ask={x.l} data-ask-v={`${x.n} to fix`} data-ask-f={`${x.n} ${x.l.toLowerCase()}. ${x.why}.${x.kind === "channel" ? " That’s every channel in the marketing dashboard." : " Sample count until HubSpot is connected."}`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => showView(healthView(r), e.currentTarget)}>
           <span>{x.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: x.kind === "channel" ? CORAL : C.purple, borderColor: "transparent" } : null} />)}</span>
-          <b>{x.n}</b></div>; })}</div>
+          <b style={{ color: figFor(x.kind === "channel" ? CORAL : C.purple) }}>{x.n}</b></div>; })}</div>
       <p className="tm-under">Channel spend is real (empty in the marketing dashboard). Deal and contact counts are sample until HubSpot is connected.</p>
     </section>
   );
@@ -842,7 +842,7 @@ function TickList({ title, rows: all, note, viewOf, col = C.purple }) {
         return <div key={x.l} data-ask={x.l} data-ask-v={String(x.fig ?? x.n)} data-ask-f={x.f || `${x.l}: ${x.fig ?? x.n}.`} className={`cc-trow${hov != null && hov !== r ? " is-dim" : ""}${hov === r ? " is-on" : ""}`} onPointerEnter={() => setHov(r)} onClick={(e) => onPick(r, e)}>
           <span>{x.l}</span>
           <span className="cc-mini">{Array.from({ length: 14 }, (_, i) => <i key={i} className={i < k ? "on grain" : ""} style={i < k ? { backgroundColor: x.col || col, borderColor: "transparent" } : null} />)}</span>
-          <b>{x.fig ?? x.n}</b></div>; })}</div>
+          <b style={{ color: figFor(x.col || col) }}>{x.fig ?? x.n}</b></div>; })}</div>
       {all.length > SHOW && <SeeAll n={all.length} onClick={(e) => showView(tickAllView(title, all, viewOf, col), e.currentTarget)} />}
       {note && <p className="tm-under">{note}</p>}
     </section>

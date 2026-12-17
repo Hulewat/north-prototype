@@ -51,6 +51,8 @@ These come from Seth's own corrections. Each was a real miss that he had to find
    light month can't move)? Measure what's theirs, show only what's theirs (Seth, Dec 16: "you can't level up and it will be
    counted against you for no reason").
 7i. Does a salmon dot on a bar or a row (a pace dot, a mark) draw any outline? It shouldn't (Seth, Dec 17). lint's dot check. A point on a line or area chart keeps its paper ring: that's on purpose (Seth, Dec 17).
+7j. Does a figure beside its ticks take their colour (purple ticks, purple number)? Does a page's lead sit on its name (6) at
+    the detail size, regular weight, not 16/500 a gap below (Seth, Dec 17)?
 7h. Does every row in a list end on the same edge? A bar, a figure, a move or a face that ends a row sits at the row's end, and the
    name takes the room the row has (Seth, Dec 17: "the percentages should be right aligned to the end"). lint 28.
 7g. Is it built from the hierarchy (DESIGN-RULES "Hierarchy")? Words in graphite, detail in slate, navy only on a move or what's

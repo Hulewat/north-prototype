@@ -364,7 +364,7 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['company health', () => go('#company-health')], ['arr movement', () => go('#arr-movement')], ['work', () => go('#work')],
       ['your day', () => go('#your-day')], ...['sales', 'marketing', 'onboarding', 'customer-value', 'revops', 'product-eng'].map((t) => [t, () => go('#dept-' + t)]),
       ['marketing, a channel open', async () => { await go('#dept-marketing'); await d.locator('.tm-hr').first().click(); await d.waitForTimeout(1800); }],
-      ['customer value, a week open', async () => { await go('#dept-customer-value'); await d.locator('.mo-plot').first().scrollIntoViewIfNeeded(); await d.locator('.mo-plot').first().click(); await d.waitForTimeout(1800); }],
+      ['customer value, a week open', async () => { await go('#dept-customer-value'); await d.locator('.mo-plot').first().scrollIntoViewIfNeeded(); await d.waitForTimeout(700); await d.locator('.mo-plot').first().click(); /* let the scroll land first: a click mid-scroll can hit what slid under it */ await d.waitForTimeout(1800); }],
       ['settings', () => go('#settings')],
       ['a file page', async () => { await go('#work'); await d.locator('.wk-tile, .wk-card, [data-file]').first().click().catch(() => {}); await d.waitForTimeout(1800); }]];
     for (const [label, step] of DESK) {

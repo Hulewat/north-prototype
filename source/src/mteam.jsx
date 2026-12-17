@@ -21,7 +21,7 @@ import { PHOTOS } from "./photos.js";
 import { PEOPLE } from "./team-talk.js";
 import { NorthLogo } from "./marks.jsx";
 import { useGoalStore } from "./goals.jsx";
-import { C } from "./lib.js";
+import { C, figFor } from "./lib.js";
 import { MotionCtx } from "./visuals.jsx";
 import { MCTX } from "./mmotion.js";
 import { useHierarchy } from "./hz.js";
@@ -69,7 +69,7 @@ function Ticks({ title, sub, rows, viewOf, col = C.purple, fig, i }) {
         return <button type="button" key={r.l} className="nmc-row" onClick={(e) => viewOf && showView(viewOf(rows.indexOf(r)), at(e))}>
           <span>{r.l}</span>
           <i className="nmc-mini">{Array.from({ length: 10 }, (_, j) => <i key={j} className={j < n ? "grain" : ""} style={j < n ? { background: c, borderColor: "transparent" } : null} />)}</i>
-          <b>{fig ? fig(r) : r.fig ?? r.n}</b></button>; })}</div>
+          <b style={{ color: figFor(c) }}>{fig ? fig(r) : r.fig ?? r.n}</b></button>; })}</div>
       {rows.length > SHOW && <More n={rows.length} onClick={(e) => showView(tickAllView(title, rows.map((r) => ({ ...r, fig: fig ? fig(r) : r.fig })), viewOf, typeof col === "function" ? C.purple : col), at(e))} />}
     </Sec>);
 }
