@@ -12,7 +12,11 @@ This card is the product's own chart component, fed stand-in data: what you see 
 ## How it behaves
 
 - Parts are separated by 0.75 paper; the top part carries the 3px corners.
-- The key sits under the chart; the tooltip lists the parts top down.
+- The key sits under the chart; the tooltip lists the parts top down. Where its names don't fit on one line (a phone), a name
+  takes the next line whole.
+- The period labels never touch: where the columns are too close for every one (a phone), every other one shows (or every third),
+  counted from now; the column under the pointer shows its own and its neighbours step aside.
+- A click opens a column; on a phone a tap does, with no hover first.
 
 ## Off the rules today
 

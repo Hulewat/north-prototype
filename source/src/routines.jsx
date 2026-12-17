@@ -6,9 +6,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Field } from "./forms.jsx";
 import { motion, AnimatePresence } from "motion/react";
-import { SlideThumb, addPin, showFile } from "./files.jsx";
+import { SlideThumb, addPin, showFile, Preview } from "./files.jsx";
+import { shareSeatFile } from "./field.jsx";
 import { talk, PEOPLE } from "./team-talk.js";
 import { AGENTS, AgentMark } from "./agents.jsx";
+import { getWho, useWho, SEATS } from "./seat.js";
+import { headcount } from "./team-roster.js";
+import { SPEC } from "./motion-spec.js";
+const SETTLE = { duration: SPEC.open[1].content[1].duration, ease: SPEC.open[1].content[1].ease }; // "Details settle in": a line that arrives on a page already open
 
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const R = { list: {}, subs: new Set() };
@@ -16,41 +21,54 @@ const ping = () => R.subs.forEach((f) => f());
 export const routineSet = (id, patch) => { R.list[id] = { ...R.list[id], ...(typeof patch === "function" ? patch(R.list[id]) : patch) }; ping(); };
 export function useRoutine(id) { const [, f] = useState(0); useEffect(() => { const s = () => f((v) => v + 1); R.subs.add(s); return () => R.subs.delete(s); }, []); return R.list[id]; }
 export const ROUTINES = R.list;
+// a routine is the person's own: North built it from what they do (Seth, Dec 16), so it shows on their Agents page and
+// answers to them, never to anyone else's seat. One made before seats were told apart is leadership's (Seth's seat)
+export const mine = (r, w = getWho()) => !!r && (r.owner || "seth") === w;
+// sharing one hands its owner's team the routine as an offer (Approve, Edit it, ×): theirs to take, a copy each, never turned on for
+// them. The shared ones are the company's playbook, and the only routines leadership sees besides its own (Seth, Dec 16)
+export const ownerName = (r) => (SEATS[r.owner] || { n: "Leadership" }).n;
+export const shareTeam = (r) => (SEATS[r.owner || getWho()] || {}).dept || null;
+export const spread = (r) => r.shared && `${r.shared.users} of ${headcount(r.shared.team)} use it`; /* of the team it was shared with, named beside it */
+export const shareRoutine = (id) => { const r = R.list[id], team = shareTeam(r); if (team) routineSet(id, { shared: { team, since: "Just now", users: 0 } }); };
 // every routine, live: a page that lists them re-renders when one changes (turned on or off, changed, approved)
 export function useRoutines() { const [, f] = useState(0); useEffect(() => { const s = () => f((v) => v + 1); R.subs.add(s); return () => R.subs.delete(s); }, []); return Object.values(R.list).filter(Boolean); }
 // Sam's routines already running (sample). Each starts from a moment, not a clock, and shows what it last did. Their work is
 // in motion on Home under In progress; Promise keeper is silent because nothing is at risk (that's the point of it)
+// whens are the moments a routine starts from. No preset filters ("Only deals over $20K"): a routine is what you already do a
+// lot, so it comes as you do it, and narrowing it is yours to say, in its own words (Seth, Dec 16: "it's up to them if they want
+// those filters")
 const SEED = [
   { id: "newclient", t: "New client kit", agent: "orin", crew: ["orin", "calvin", "riley"], stage: "on", when: "When a new brokerage books a demo", last: "Crescent Realty Group's kit is ready", piece: "rt-newclient",
     about: "Three things to do before the call, and your deck rebuilt for the brokerage you’re meeting.",
     brief: "Get me ready for the call. Turn what you find into three things to do before it, each with the reason, and rebuild my deck for this brokerage: their name, their size and the customer story closest to theirs. Leave out anything that wouldn’t change how I run the call.",
     roles: { orin: "What they looked at", calvin: "The customer most like them", riley: "How they buy" },
-    whens: ["When a new brokerage books a demo", "When a demo is two days out", "Only teams over 30 agents"], sees: "A private draft, from you", seeOpts: ["A private draft, from you", "Shared with the deal's team"],
+    whens: ["When a new brokerage books a demo", "When a demo is two days out"], sees: "A private draft, from you", seeOpts: ["A private draft, from you", "Shared with the deal's team"],
     checks: [["Pages they opened on our site", "orin"], ["The customer most like them", "calvin"], ["Who signs, from their last software buy", "riley"]],
     runs: [["Crescent Realty Group", "Today", "3 to-dos, deck tailored"], ["Lakeshore Home Partners", "Nov 3", "Second demo, for their ops lead (sample)"], ["Pinecrest Brokers", "Oct 28", "Booked after the webinar (sample)"]] },
   { id: "launch", t: "Launch breakdown", agent: "marco", crew: ["marco"], stage: "on", when: "When a campaign goes live", last: "Q4 brokerage sequence, live since this morning", piece: "rt-launch",
     about: "The campaign read the way you read one, early enough to change course.",
     brief: "Read the campaign the way I would, while there’s still time to change course. Tell me the day its pace drifts from the last launch, what you think is causing it and what you’d change. If it’s on pace, one line is enough.",
     roles: { marco: "Reads the campaign as it runs" },
-    whens: ["When a campaign goes live", "Only Sales campaigns", "Only email sequences"], sees: "On Home, through its first week", seeOpts: ["On Home, through its first week", "One summary, Friday"],
+    whens: ["When a campaign goes live"], sees: "On Home, through its first week", seeOpts: ["On Home, through its first week", "One summary, Friday"],
     checks: [["Replies before opens, by team size", "marco"], ["Who asked for a demo", "marco"], ["Pace against the last launch", "marco"]],
     runs: [["Q4 brokerage sequence", "Today", "Live"], ["September nurture", "Sep 8", "29 demos in week one (sample)"]] },
   { id: "promises", t: "Promise keeper", agent: "north", crew: ["north"], stage: "on", when: "When you promise something with a date", last: "Holding 2 of your promises, none at risk", piece: "rt-promises",
     about: "If a date you gave is going to slip, you hear before they do, with a note drafted to move it.",
     brief: "Hold every date I give someone. If one is going to slip, tell me before they’d notice, with a note drafted to move it that says why and gives a new date. While it’s on time, say nothing.",
     roles: { north: "Holds the date, warns you early" },
-    whens: ["When you promise something with a date", "Only promises to customers"], sees: "Only when one is at risk", seeOpts: ["Only when one is at risk", "A Monday list of all of them"],
+    whens: ["When you promise something with a date"], sees: "Only when one is at risk", seeOpts: ["Only when one is at risk", "A Monday list of all of them"],
     checks: [["Dates you give in chats and email", "north"], ["Asks you said yes to", "north"]],
     runs: [["Brightwater hand-off", "Oct 22", "Kept, a day early"], ["Coastline pricing", "Oct 17", "Kept (sample)"]] },
   { id: "premortem", t: "Pre-mortem", agent: "riley", crew: ["riley", "calvin", "orin"], stage: "on", when: "When a deal enters its last 5 days", last: "Coastline Brokers, running now", piece: "rt-premortem",
     about: "How the deal could slip, worked out as if it already had, with an owner on each risk.",
     brief: "Work out how the deal could slip as if it already had. Name each risk in a line, say what makes you think so, and put an owner on it. Add them to the deal’s forecast. If nothing real turns up, say that and stop.",
     roles: { riley: "Runs it, owns the forecast", calvin: "Past deals like it", orin: "Who's gone quiet" },
-    whens: ["When a deal enters its last 5 days", "Its last 10 days", "Only deals over $20K"], sees: "On the deal, in its forecast", seeOpts: ["On the deal, in its forecast", "On the deal and on the Dashboard"],
+    shared: { team: "Sales", since: "Dec 2", users: 9 }, /* Sam shared it with Sales; 9 have taken it (sample) */
+    whens: ["When a deal enters its last 5 days", "When a deal enters its last 10 days"], sees: "On the deal, in its forecast", seeOpts: ["On the deal, in its forecast", "On the deal and on the Dashboard"],
     checks: [["Past deals like it that slipped", "calvin"], ["The champion going quiet", "orin"], ["Legal and security pace", "riley"]],
     runs: [["Coastline Brokers", "Today", "Running"], ["Harbor Point Realty", "Oct 19", "1 risk, cleared (sample)"]] },
 ];
-SEED.forEach((r) => { R.list[r.id] = r; });
+SEED.forEach((r) => { R.list[r.id] = { owner: "sam", ...r }; }); /* Sam's, from what Sam does */
 const PM = ["Comparing it with 3 past deals that slipped at legal review", "Calvin: their legal team took 9 days the last time they bought software", "Orin: Priya hasn't opened the last two emails", "Riley: putting an owner on each risk"];
 talk.addPiece({ k: "rt-premortem", rt: "premortem", t: "Pre-mortem \u00b7 Coastline Brokers", bots: ["riley", "calvin", "orin"], people: [], zone: "moving", pr: 1, stTxt: "Working", line: PM[0], prog: 0.12 });
 talk.addPiece({ k: "rt-launch", rt: "launch", t: "Launch breakdown \u00b7 Q4 brokerage sequence", ag: "marco", zone: "moving", pr: 1, stTxt: "Live", line: "6 hours in: 212 opens, 9 replies (sample)", prog: 0.3 });
@@ -99,7 +117,7 @@ const DECK_REVIEW = () => ({
     { i: 3, note: 2, t: "No customer is named yet. Name one before Lisa sees it Thursday, or cut this slide." },
   ], pass: [{ i: 2, note: 1, t: "Slide 3’s figures say where they’re from (Riley)." }] },
 });
-export const proposeDeckReview = () => { R.list.deckreview = DECK_REVIEW(); ping(); return "deckreview"; };
+export const proposeDeckReview = () => { R.list.deckreview = { ...DECK_REVIEW(), owner: getWho() }; ping(); return "deckreview"; };
 
 // Beyonce's: the Monday sync doc. She's asked Orin for it three Mondays running (the two before this one are sample history).
 // The example is real: this Monday's draft, the file on her Home
@@ -112,7 +130,7 @@ const MONDAY_SYNC = () => ({
   does: "drafts the sync doc from Company Health and the week’s agent work", sees: "A draft in your work. It reaches the team only when you share it",
   preview: { k: "syncdoc" },
 });
-export const proposeMondaySync = () => { R.list.mondaysync = MONDAY_SYNC(); ping(); return "mondaysync"; };
+export const proposeMondaySync = () => { R.list.mondaysync = { ...MONDAY_SYNC(), owner: getWho() }; ping(); return "mondaysync"; };
 // a routine you ask a lead for in your own words, from their team on the Agents page ("Whenever a deal goes quiet for a week,
 // draft a nudge from me"). North writes it up as a card: Approve, Change it (when it starts, who sees it), or Not this. Approved,
 // it sits under that lead's Routines on Agents, and opens there like any other (change it, turn it off)
@@ -124,7 +142,7 @@ export function proposeAsk(lead, name, said) {
   const when = m ? cap(m[1].trim()) : "When you ask", does = (m ? m[2] : s).trim().replace(/^(?:can you|please|then)\s+/i, "");
   const id = "ask-" + Date.now().toString(36), mark = AGENTS[lead] ? lead : "north";
   const t = titleOf(does), clk = isClock(when);
-  R.list[id] = { id, kind: "ask", lead, agent: mark, who: name, crew: [mark], stage: "proposed", ver: 1, t, when: clk ? whenOf(schedOf(when)) : when, does: you(does), said: s,
+  R.list[id] = { id, owner: getWho(), kind: "ask", lead, agent: mark, who: name, crew: [mark], stage: "proposed", ver: 1, t, when: clk ? whenOf(schedOf(when)) : when, does: you(does), said: s,
     about: `${cap(you(does))}.`, brief: `${cap(does)}.`, whens: clk ? [] : [when], sees: "A private draft, from you", seeOpts: ["A private draft, from you", "Shared with the team"],
     checks: [], runs: [], last: "Waiting for your OK" };
   ping(); return id;
@@ -198,8 +216,8 @@ function AskRoutine({ id, r }) {
   if (r.stage === "off") return <div className="rt is-quiet"><div className="rt-s"><p className="rt-d">Turned off. {r.who} won’t do this on their own; ask any time.</p></div></div>;
   if (r.stage === "on") return (
     <motion.div className="rt" layout transition={{ duration: 0.45, ease: SX }}>
+      {/* no Turn off on the card: it's under the routines on Agents, or ask in the chat (Seth, Dec 15) */}
       <div className="rt-s"><Eye>Routine · on</Eye><h4 className="rt-t">{r.t}</h4><p className="rt-d">On. {line} It’s under {r.who}’s routines on Agents, where you can change it or turn it off.</p></div>
-      <div className="rt-acts"><button type="button" className="rt-b is-q" onClick={() => routineSet(id, { stage: "off" })}>Turn off</button></div>
     </motion.div>);
   const save = () => { setTried(true); if (!ed.t.trim() || !ed.brief.trim()) return;
     routineSet(id, (o) => ({ t: cap(ed.t.trim().replace(/[.!]+$/, "")), brief: tidy(ed.brief), when: startOf(ed), sees: ed.sees, ver: o.ver + 1 })); setEd(null); setTried(false); };
@@ -232,12 +250,17 @@ function DocRoutine({ id, r }) {
   const sync = /^every Monday at [5-8]:\d\d AM$/.test(r.when) ? ", before the 9:00 sync" : "";
   if (r.stage === "no") return <div className="rt is-quiet"><div className="rt-s"><p className="rt-d">Okay. North won’t suggest this one again.</p></div></div>;
   if (r.stage === "off") return <div className="rt is-quiet"><div className="rt-s"><p className="rt-d">Turned off. Orin won’t {r.t.charAt(0).toLowerCase() + r.t.slice(1)} on its own; ask for it any time.</p></div></div>;
+  // On, it's what it made: the title (underlined; what it does is its tip), this week's draft on the card, and the one thing you'd do
+  // with it, Home's own move for this doc (field.jsx "Share in the sync"). No Turn off: that's on Agents, or ask in the chat
+  // (Seth, Dec 15: "turn off should never be the main cta … there should be an action they can take with the routine")
   if (r.stage === "on") return (
-    <motion.div className="rt" layout transition={{ duration: 0.45, ease: SX }}>
-      <div className="rt-s"><Eye>Routine · on</Eye><h4 className="rt-t">{r.t}</h4>
-        <p className="rt-d">On. Orin {r.does} {r.when}. It lands in your work as a draft and reaches the team only when you share it.</p></div>
-      <div className="rt-acts"><button type="button" className="rt-b" onClick={() => showFile(r.preview.k, null, { full: true })}>See this week’s</button>
-        <button type="button" className="rt-b is-q" onClick={() => routineSet(id, { stage: "off" })}>Turn off</button></div>
+    <motion.div className="rt is-on" layout transition={{ duration: 0.45, ease: SX }}>
+      <div className="rt-s"><Eye>Routine · on</Eye>
+        <h4 className="rt-t"><button type="button" className="rt-tl is-u" title={`Orin ${r.does} ${r.when}. It reaches the team only when you share it.`} onClick={() => showFile(r.preview.k, null, { full: true })}>{r.t}</button></h4></div>
+      <button type="button" className="fl-tile rt-week" aria-label={`Open this week’s ${r.t.replace(/^Draft the /i, "")}`} onClick={(e) => showFile(r.preview.k, e.currentTarget.querySelector(".fl-thumb"), { full: true })}>
+        <span className="fl-thumb"><Preview k={r.preview.k} /></span></button>
+      <div className="rt-acts">{r.shared ? <p className="rt-d">Shared in the Monday sync conversation, for the 9:00.</p>
+        : <button type="button" className="rt-b is-pri" onClick={() => { shareSeatFile(r.preview.k); routineSet(id, { shared: true }); }}>Share in the sync</button>}</div>
     </motion.div>);
   // Edit it: the title becomes what it does, in your words, and when becomes how often, the day and the time
   const save = () => { setTried(true); const t = ed.t.trim().replace(/[.!]+$/, ""); if (!t || !ed.brief.trim()) return; const when = whenOf(ed.sched), brief = tidy(ed.brief);
@@ -342,8 +365,8 @@ export function RoutineCard({ id, post }) {
       <p className="rt-d">{r.run === "sent-you" ? `Done. ${n} comments are on Paul’s webinar deck for you to send. From now on it runs whenever a ${scope} is shared with you.`
         : `Done. ${n} comments are on Paul’s webinar deck, and Paul has them here. From now on it runs whenever a ${scope} is shared with you.`}</p>
       </div>
-      <div className="rt-acts"><button type="button" className="rt-b" onClick={() => showFile(pv.k, null, { full: true })}>See the comments</button>
-        <button type="button" className="rt-b is-q" onClick={() => routineSet(id, { stage: "off" })}>Turn off</button></div>
+      <div className="rt-acts"><button type="button" className="rt-b is-pri" onClick={() => showFile(pv.k, null, { full: true })}>See the comments</button>
+</div>
     </motion.div>);
 
   // Change it: the card itself becomes editable, in place (the way an app card is set up in a chat): which decks, where the
@@ -457,11 +480,11 @@ export function RoutineRun({ p }) {
 // the routine itself: what it does, in a sentence, and its settings, read as plain facts. "Change it" turns the same lines into
 // controls, right where they are (Save, Cancel, Esc). Turning it off is one click and says what stops.
 export function RoutineSet({ id, full, cur, onRun }) {
-  const r = useRoutine(id), [ed, setEd] = useState(null), [saved, setSaved] = useState(false), set = (p) => setEd((d) => ({ ...d, ...p }));
+  const r = useRoutine(id), who = useWho(), [ed, setEd] = useState(null), [saved, setSaved] = useState(false), set = (p) => setEd((d) => ({ ...d, ...p }));
   useEditEsc(!!ed, () => setEd(null));
   useEffect(() => { if (!saved) return; const t = setTimeout(() => setSaved(false), 2400); return () => clearTimeout(t); }, [saved]);
   if (!r || !r.about) return null;
-  const on = r.stage === "on";
+  const on = r.stage === "on", own = mine(r, who), team = own && shareTeam(r); /* someone else's (a shared one, seen by leadership) reads, never changes */
   const save = () => { const t = ed.t.trim(), a = ed.brief.trim(); if (!t || !a) return set({ tried: true });
     routineSet(id, { t: cap(t), brief: tidy(a), when: startOf(ed), sees: ed.sees, checks: ed.checks }); setEd(null); setSaved(true); };
   const looks = ed && <ul className="rt-notes rx-notes">{ed.checks.map(([c], i) => <li key={c + i}><span>{c}</span><button type="button" className="ibtn fx-i" aria-label={`Remove ${c}`} onClick={() => setEd((d) => ({ ...d, checks: d.checks.filter((_, j) => j !== i) }))}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"><path d="M3 3l6 6M9 3 3 9" /></svg></button></li>)}
@@ -471,8 +494,8 @@ export function RoutineSet({ id, full, cur, onRun }) {
   return (
     <aside className={`rx-set${full ? " is-full" : ""}${on ? "" : " is-off"}`} aria-label="The routine"><div className="rx-set-a">
       <div className="rx-set-h">{full ? <span className="rx-saved">{saved ? "Saved" : ""}</span> : <Eye>{saved ? "Routine · saved" : on ? "Routine · on" : "Routine · off"}</Eye>}
-        <div className="rt-seg rx-onoff" role="radiogroup" aria-label="On or off">{[["on", "On"], ["off", "Off"]].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={r.stage === v} className={r.stage === v ? "is-on" : ""} onClick={() => routineSet(id, { stage: v })}>
-          {r.stage === v && <motion.span layoutId={`rx-${id}-on`} className="rt-seg-p" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}<span>{l}</span></button>)}</div></div>
+        {own && <div className="rt-seg rx-onoff" role="radiogroup" aria-label="On or off">{[["on", "On"], ["off", "Off"]].map(([v, l]) => <button key={v} type="button" role="radio" aria-checked={r.stage === v} className={r.stage === v ? "is-on" : ""} onClick={() => routineSet(id, { stage: v })}>
+          {r.stage === v && <motion.span layoutId={`rx-${id}-on`} className="rt-seg-p" transition={{ type: "spring", visualDuration: 0.35, bounce: 0.15 }} />}<span>{l}</span></button>)}</div>}</div>
       {ed ? <div className="rt-form rx-form" data-own-esc="">
           <NameField value={ed.t} set={(v) => set({ t: v })} tried={ed.tried} />
           <WhatField value={ed.brief} set={(v) => set({ brief: v })} tried={ed.tried} />
@@ -482,11 +505,14 @@ export function RoutineSet({ id, full, cur, onRun }) {
         : <><p className="rx-about">{on ? r.about : `Off. ${r.t} won’t start again until you turn it on; what it already made stays where it is.`}</p>
           <dl className="rx-dl">
             <div><dt>Starts</dt><dd>{cap(r.when)}</dd></div>
-            <div><dt>You see</dt><dd>{r.sees}</dd></div>
+            {own && <div><dt>You see</dt><dd>{r.sees}</dd></div>}
+            {r.shared && <motion.div initial={r.shared.since === "Just now" ? { opacity: 0, height: 0 } : false} animate={{ opacity: 1, height: "auto" }} transition={SETTLE}>
+              <dt>Shared</dt><dd>{own ? `With ${r.shared.team}${r.shared.since === "Just now" ? " just now" : ` since ${r.shared.since}`}. ${r.shared.users ? `${spread(r)}.` : "It reaches them as an offer, theirs to take."}` : `${ownerName(r)}'s, shared with ${r.shared.team} on ${r.shared.since}. ${spread(r)}.`}</dd></motion.div>}
             <div><dt>Looks at</dt><dd>{!r.checks.length ? <span className="rx-none">Nothing yet. Change it to add what it should look at.</span> : <ul className="rx-crew">{r.checks.map(([c, a]) => <li key={c}><AgentMark id={a} size={18} /><span>{c}</span></li>)}</ul>}</dd></div>
           </dl></>}
       <div className="rt-acts rx-acts">{ed ? <><button type="button" className="rt-b is-pri" onClick={save}>Save</button><button type="button" className="rt-b is-out" onClick={() => setEd(null)}>Cancel</button></>
-        : <button type="button" className="fd-act" onClick={() => setEd({ t: r.t, brief: r.brief || r.about, sees: r.sees, checks: [...r.checks], add: "", ...startEd(r) })}>Change it</button>}</div>
+        : own ? <><button type="button" className="fd-act" onClick={() => setEd({ t: r.t, brief: r.brief || r.about, sees: r.sees, checks: [...r.checks], add: "", ...startEd(r) })}>Change it</button>
+          {team && !r.shared && on && <button type="button" className="rt-b is-out" onClick={() => shareRoutine(id)}>Share with {team}</button>}</> : null}</div>
       </div>
       <div className="rx-runs"><h5 className="rx-l">Runs</h5>
         {!(r.runs || []).length && <p className="rx-none">No runs yet. It starts {r.when.charAt(0).toLowerCase() + r.when.slice(1)}.</p>}

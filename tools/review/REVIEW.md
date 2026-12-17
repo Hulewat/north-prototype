@@ -421,6 +421,17 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   page, it is on every page (Seth, Dec 16: "why am i going through so much nitpick that should've been caught"). lint checks keys
   centred, one-line rows ≤ 56px and level, and no gap over 48px.
 - Can you tell what you're about to open? Where many things are drawn small (a heatmap), a tap reads it out first.
+
+
+### A routine (Seth, Dec 15)
+- North offers a routine as the card alone: no message over it repeating the card's first sentence ("third Monday you've asked").
+- A routine that's on shows what it made on its card (this week's draft, the file's own picture, opening full on a click), never
+  a button to go and see it. Its title is underlined and what it does is the title's tip, not a paragraph under it. Its one move
+  is something to do with what it made ("Share in the sync", Home's own move for that doc), with room under it.
+- Turn off is never on a routine's card (Seth, Dec 15: "turn off should never be the main cta"). It's on the routine's page in
+  Agents (On | Off), or said in the chat ("turn this routine off"). lint.js checks routines.jsx.
+- The phone's offer has desktop's moves: × in the corner, Approve at its own width, Edit it beside it; editing happens on the card.
+- A page needs no eyebrow that repeats a heading on it ("North · All 10" over a list headed "All 10").
 - Meaning (Seth, Dec 16: "thinking through what we are actually showing them and how to contextualize everything"): for every number
   on the page, say aloud what it is (actual, so far, forecast), compared to what, over what period, and how the chart and the list
   under it connect to it. If you can't, the page doesn't either. DESIGN-RULES "Every number carries its context".

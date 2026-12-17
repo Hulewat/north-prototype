@@ -434,8 +434,6 @@ pre.spec-out .s { color: var(--teal); }
 .kc-x { position: relative; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 6px; color: var(--navy); }
 .kc-x svg, .kc-ic svg, .kc-go svg { position: relative; display: block; }
 .kc-l { position: relative; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px 16px; display: flex; flex-direction: column; gap: 28px; }
-.kc-t { margin: 0 0 -12px; padding-top: 18px; border-top: 1px solid var(--line); font-size: 12px; line-height: 18px; font-weight: 600; color: var(--navy); } /* the topic: hairline above, 12 semibold (.ch-topic) */
-.kc-l > .kc-t:first-child { padding-top: 0; border-top: 0; }
 .kc-q { align-self: flex-end; max-width: 78%; padding: 9px 14px; border-radius: 14px 14px 4px 14px; background: rgba(9,53,85,.05); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); overflow-wrap: anywhere; } /* your words: the soft bubble (.ch-bubble) */
 .kc-a { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .kc-in-a { animation: kcIn .42s cubic-bezier(.22,1,.36,1) both; }
@@ -1969,7 +1967,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     K.type = (v) => { inp.value = v; show(); fitW(); };
     K.place = (x, y) => place(x, y);
     // it goes with your pointer while it's open, its corner on the pointer; until you type, its top line keeps saying what's under it
-    K.follow = (p, u) => { if (!K.on || shut) return; place(p.x, p.y); if (!inp.value.trim() && u && u.ctx !== K.ctx) { K.ctx = u.ctx; K.near = u.near; K.say = u.say || ""; K.lead = u.lead || null; show(); } };
+    K.follow = (p) => { if (!K.on || shut) return; place(p.x, p.y); }; /* the bubble asks about the system, never what's under it (no subject since Dec 15) */
     // Enter asks North: the question opens its chat on what the top line names (with nothing typed, "What is this?")
     const subject = () => { const h0 = K.hit[K.sel]; return h0 ? { id: h0.id, name: h0.name, where: h0.where, text: h0.text } : { id: K.near || null, name: K.ctx || "North, taken apart", say: K.say, lead: K.lead }; };
     const send = () => { if (!K.on || !K.real) return; const q = inp.value.trim(); if (!q) return K.close(); const r = el.getBoundingClientRect(); K.close(true); KCHAT.ask(q, r); }; /* it becomes the chat */
@@ -1984,20 +1982,13 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       return find(v, 10).filter((e) => { const n = e.n.filter((x) => x.length >= 2 && !STOP.has(x) && !/^\d/.test(x)); if (!n.length) return false; return n.filter((x) => ws.some((w) => x.startsWith(w))).length / n.length > 0.5; }); };
     K.find = find; K.named = named; K.match = match; return K; })();
   // what's under the pointer, for the caption's first line: a tile's name on the Overview, a row in the rail, else the page you're on
-  let LP = null; addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = { x: e.clientX, y: e.clientY }; if (KASK.on) KASK.follow(LP, null); }, { passive: true }); /* only your own pointer: the Overview's boxes send made-up ones into their frames */
+  let LP = null; addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = { x: e.clientX, y: e.clientY }; if (KASK.on) KASK.follow(LP); }, { passive: true }); /* only your own pointer: the Overview's boxes send made-up ones into their frames */
   // over a component's own page (an iframe) the pointer is still yours: where it is comes back up, and K there asks the system too
   // (not in North itself, where K is North's own)
   document.addEventListener("load", (ev) => { const fr = ev.target; if (!fr || fr.tagName !== "IFRAME") return; let d; try { d = fr.contentDocument; } catch { return; } if (!d || d.__kask) return; d.__kask = 1;
     const map = (e) => { const r = fr.getBoundingClientRect(), s = r.width / (fr.offsetWidth || r.width); return { x: r.left + e.clientX * s, y: r.top + e.clientY * s }; };
-    d.addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = map(e); if (KASK.on) KASK.follow(LP, null); }, { passive: true });
+    d.addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = map(e); if (KASK.on) KASK.follow(LP); }, { passive: true });
     if (!/north\.html/.test(fr.src)) d.addEventListener("keydown", (e) => { if ((e.key === "k" || e.key === "K") && !e.metaKey && !e.ctrlKey && !e.altKey && !/input|textarea|select/i.test(e.target.tagName || "") && !e.target.isContentEditable) { e.preventDefault(); kOpen(); } if ((e.key === "k" || e.key === "K") && (e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) { e.preventDefault(); kOpen(); } }); }, true);
-  const under = (p) => { const e = document.elementFromPoint(p.x, p.y), here = { ctx: NAME[cur] || (cur && cur.startsWith("c-") ? human(cur.slice(2)) : "") || "North, taken apart", near: cur }; if (!e) return here;
-    const t = e.closest(".bo > *"), l = t && t.querySelector(":scope > .bn-l"), nt = t && t.querySelector(":scope > .bn-k"); if (l && l.textContent) return { ctx: l.textContent, near: t.dataset.go || t.dataset.k || null, say: nt ? nt.textContent : "" };
-    const bx = e.closest(".sx > *"), bn = bx && bx.querySelector(":scope > b"); if (bn) return { ctx: bn.textContent, near: bx.dataset.id || bx.dataset.go || (bx.matches(".sxm") ? "f-motion" : null) }; /* a box in a section, open or not: that box */
-    const ch = e.closest(".bns > .bch[data-go]"); if (ch) return { ctx: ch.dataset.n, near: ch.dataset.go, say: ch.getAttribute("aria-label"), lead: [...ch.classList].find((c) => /^ch-/.test(c)) }; /* a chart beside the teams: its component, and which of its pieces of code draws this one */
-    const ag = e.closest(".bo-ag, .btm"), an = ag && ag.querySelector(".nmh"); if (an) return { ctx: an.dataset.label, near: null, say: ag.classList.contains("btm") ? `${an.dataset.label}: the team's lead and their agents, as they stand in the team photo` : (ag.querySelector(".bn-k") || {}).textContent || "" }; /* the crew */
-    const r = e.closest(".ri"); if (r) return { ctx: r.textContent.trim(), near: r.dataset.id || null };
-    return here; };
   /* K opens North's chat to type in: the system page asks about the system, never about what happens to be under the pointer
      (Seth, Dec 15: "i think we remove the subject for this. and just have them type ... they will have that feature in north").
      Every pixel here is some box, so the pointer always named one and a plain question was answered about it. Asking about the
@@ -2643,7 +2634,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   //   "close" a part closes: it fades off with its edges, the page around it changes while nothing shows, and they fade in.
   // Off fast, in on pageSwap's fade (motion-spec.js); with reduced motion everything changes at once.
   const PAGE = () => [stage, side, ctl], EDGES = () => [$("back"), $("cap"), side, ctl];
-  const T_OUT = { duration: 180, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }, T_IN = { duration: 240, easing: "cubic-bezier(.22,1,.36,1)" };
+  // the product's own turn (motion-spec.js turn.leave / turn.arrive, through motion.json): never typed here
+  const TURN_T = (key) => { const t = ((KIT.motion && KIT.motion.tokens) || []).find((x) => x.key === key); if (!t) throw new Error(`motion.json has no ${key}`);
+    return { duration: Math.round(t.duration * 1000), easing: `cubic-bezier(${t.ease.join(",")})` }; };
+  const T_OUT = { ...TURN_T("turn.leave"), fill: "forwards" }, T_IN = TURN_T("turn.arrive");
   const shown = (e) => !!e && !e.hidden && e.offsetWidth > 0 && e.offsetHeight > 0, sig = (e) => (shown(e) ? "1" + e.textContent : "0");
   const fadeOut = (els) => els.map((e) => { const o = +getComputedStyle(e).opacity; e.getAnimations().forEach((a) => a.id === "turn" && a.cancel()); const a = e.animate([{ opacity: o }, { opacity: 0 }], T_OUT); a.id = "turn"; return a; });
   const fadeIn = (els) => els.forEach((e) => { e.getAnimations().forEach((a) => a.id === "turn" && a.cancel()); if (!shown(e)) return; const a = e.animate([{ opacity: 0 }, { opacity: 1 }], T_IN); a.id = "turn"; });

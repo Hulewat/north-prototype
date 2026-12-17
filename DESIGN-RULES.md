@@ -22,7 +22,8 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - The gap below a pane matches the gap above it.
 
 ## Type
-- **Inside a block:** 14 and 13px, weights 400 and 500.
+- **Inside a block:** 14 and 13px, weights 400 and 500. A row's name and a figure may be 600; a section's heading is 15px
+  (Seth, Dec 15: the pages use them, the rule follows the pages).
 - **Page title:** the one larger size, set in medium.
 - **Lists:** compact rows on hairlines, with faces 24–28px.
 
@@ -58,7 +59,7 @@ taken apart" shows this page under Foundations.
 - **A label is one style, and only what's needed (hard rule, Seth, Dec 11).** Never a bold word with a lighter qualifier beside
   it ("**Rest** · Sales"): two styles side by side in one label. Don't name a state when there is only one, and don't say where
   something is used beside it (a deck card isn't only for Sales). If a qualifier matters, it's its own line with a reason.
-- **One style per section.** Inside a block: 14 and 13px, weights 400 and 500, one heading style (a date beside a heading is the
+- **One style per section.** Inside a block: 14 and 13px, weights 400 and 500 (600 for a row's name or a figure), one heading style (15px) (a date beside a heading is the
   same size). If a section needs a third size or color to explain itself, the content is wrong, not the type.
 - **In a small space, one difference at a time.** In a card, a row or a tile, the title, its date and its secondary line share
   a size and differ by one thing, weight or color. Never a stack of sizes, colors and weights in one box (three sizes, two
@@ -74,7 +75,7 @@ taken apart" shows this page under Foundations.
 - **Back.** Anything you go into from a page (a question asked from the Dashboard, "jobs moving", a toast's Open) shows Back in the top-left circle, where the menu sits (x22, y15). It returns to the page you came from, and so does the phone's own back gesture. Top-level places reached from the menu show the menu.
 - **One way out.** Every full-screen view (a tile's detail, a full chart, a decision, a file) closes with Back, top left. Its tools sit top right, centred on the same line.
 - **A card's one move is its foot band, everywhere.** The whole grey foot is the button: navy words left, a glyph right (an arrow goes somewhere, a tick does it now): "See the quote →", "Tell Orin what to change →", "Make the deck →", "Mark it done ✓". Never a filled button sitting in a card's foot (lint checks). Anything with two answers (do it, or Not now) is a decision: its card's band opens its page ("Make the call →"), where both sit.
-- **One Not now.** Beside its move it is always the tray button (the call page's, the need's, the task's, the routine card's), never grey text.
+- **One Not now.** Beside its move it is always the tray button (the call page's, the need's, the task's), never grey text. A routine North offers has desktop's moves instead: × (not this) in its corner, Approve, and Edit it as the tray button, which edits it on the card (Seth, Dec 15).
 - **A call is one action or Not now.** Opened, a call shows two buttons above the ask bar: the one action (navy) and Not now. Nothing else (no second option, no Not now up top). Not now is a snooze, never a dismissal: it says when the call comes back (two hours) and what brings it back sooner ("or sooner if Outbound drops under 20% of pace"), with Undo.
 - **Room to scroll.** The last thing on a page scrolls well clear of the floating North button.
 - **Secondary text earns its place.** Before adding a smaller line under or beside something, combine it into the line above or cut it. A small line that repeats a name, a count or a status already on screen ("Today · Lisa" under "Lisa needs your OK", "Step 5 of 6" under the step itself, "4 moving" over the list of four) makes the screen crowded and disjointed. Details are added with intention, never to fill.
@@ -283,9 +284,13 @@ None.
 - Agents do your part, and you watch them work live.
 - Drafts come from you and stay private until you send them.
 - Routines are offered in context, at the moment they'd help.
+- A routine is built around the person: what North saw them do a lot, the way they do it. It carries no preset filters (Only deals over $20K, Only Sales campaigns); narrowing it is theirs to say, in their own words, in what it does (Seth, Dec 16).
+- A routine is its owner's: it shows on their Agents page and answers to them only (routines.jsx mine()). Anyone else sees what it makes only when the owner shares it (Seth, Dec 16).
+- A routine that would help the whole team can be shared: its owner's Share with <team> hands it to the team as an offer, theirs to take (a copy each, never turned on for them). Shared routines are the company's playbook, and the only routines leadership sees besides its own: who started it and how many on the team use it, never anyone's personal ones (Seth, Dec 16: "an easy way in"; leadership seeing everything "could get overwhelming").
 - Deals are scored.
 - Meeting tasks reach you as cards, and "done" goes back to whoever asked.
 - Ask (⌘K) knows what you're hovering. Voice is the same Ask.
+  The Ask bubble opens at the pointer, even where it covers a neighbouring tile's name; kept on purpose (Seth, Dec 15).
 
 ## Compare against
 Linear's inbox, Superhuman, Slack's sidebar, Glass, Ramp, Notion AI.
@@ -311,7 +316,7 @@ A file shown in the team's own section isn't repeated in Files.
 - **Nothing is cut off.** A row's name that doesn't fit takes a second line; a tile's foot that doesn't fit puts its verdict on its own line at the right. Never an ellipsis on something you need to read (lint checks).
 - **A chart's labels never touch.** Where the columns are too close for every label (a phone), every other one shows (or every third), counted from now; the column under your finger shows its own (open-charts.jsx Bars, lint checks). A tap on a column opens it: no hover first.
 - **Every row opens something.** Its breakdown, its file, its page, its practice; a row with none of its own asks North about it ("About HubSpot: "), on desktop and the phone alike.
-- **The team's faces are desktop's** (dept.jsx `teamPeople`): the same three in the same order, photos first, then agents working on it, then initials, never under 11px.
+- **The team's faces are desktop's** (dept.jsx `teamPeople`): the same three in the same order, photos first, then agents working on it, then initials, never under 11px; in a people menu the faces are 24px so the initials have room (Seth, Dec 16).
 
 ## Company Health on the phone (mhealth.jsx, Dec 16)
 Desktop's page in the same order, from the phone's parts: the title and score (the Dashboard's goal bar), the filters as the phone's

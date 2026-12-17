@@ -9,8 +9,8 @@ import { motion, AnimatePresence } from "motion/react";
 import { toMotion } from "./lib.js";
 import { AGENTS } from "./agents.jsx";
 import { TEAM_ART, TEAM_CUT } from "./team-art.js";
-import { useRoutines, RoutineSheet, RoutineMark } from "./routines.jsx";
-import { useWho, seatOf } from "./seat.js";
+import { useRoutines, RoutineSheet, RoutineMark, mine, ownerName, spread } from "./routines.jsx";
+import { useWho, seatOf, getWho } from "./seat.js";
 import { Bar, live } from "./work.jsx";
 import { DotSphere, LetterLight } from "./goals.jsx";
 import { NorthLogo } from "./marks.jsx";
@@ -19,26 +19,28 @@ import { rosterFor } from "./roster.js";
 // the cards: the North card (a paper face inside the warm well, the well showing as a footer under it). A routine's mark is the
 // routine glyph, standing still: it isn't running, it runs when its moment comes. A job's mark is its working dots, each job on
 // its own clock; its footer is how far along it is
-function RoutineCard({ r, st, onOpen }) {
+function RoutineCard({ r, st, line, onOpen }) {
   return (
     <button type="button" className={`agt-card2${r.stage === "off" ? " is-off" : ""}`} aria-label={r.t} onClick={onOpen}>
       <span className="agt-cf"><span className="agt-cm"><RoutineMark /></span><span className="agt-ct"><b>{r.t}</b><span>{r.when.charAt(0).toUpperCase() + r.when.slice(1)}</span></span></span>
-      <span className="agt-cb"><em>{st}{r.last ? ` · ${r.last}` : ""}</em><Arrow /></span>
+      <span className="agt-cb"><em>{line || `${st}${r.last ? ` · ${r.last}` : ""}`}</em><Arrow /></span>
     </button>);
 }
 // a lead's routines, as tiles: what each does, when, and where it stands. One about something opens its sheet over the page; one
 // North offered in a chat opens that chat (the design system draws this too)
 // a lead's routines, the ones this page shows (the phone's Agents shows the same: magents.jsx)
-export const leadRoutines = (all, k) => all.filter((r) => r.stage !== "no" && (r.lead || r.agent) === k);
+// the seat's own; leadership also sees the ones people shared with their teams (the playbook), never anyone's personal ones
+export const leadRoutines = (all, k, who = getWho()) => { const ofK = (r) => r.stage !== "no" && (r.lead || r.agent) === k;
+  return [...all.filter((r) => ofK(r) && mine(r, who)), ...(!seatOf(who) ? all.filter((r) => ofK(r) && r.shared && !mine(r, who)) : [])]; };
 export function RoutineTiles({ k, name }) {
-  const all = useRoutines(), rts = leadRoutines(all, k);
+  const who = useWho(), all = useRoutines(), rts = leadRoutines(all, k, who);
   const [open, setOpen] = useState(null);
   const openRt = (e, r) => { const b = e.currentTarget.getBoundingClientRect();
     if (r.about) { setOpen({ id: r.id, from: { left: b.left, top: b.top, width: b.width, height: b.height }, host: e.currentTarget.closest(".main") }); return; } /* it opens over the page its tile is on */
     if (r.piece) dispatchEvent(new CustomEvent("north:open-thread", { detail: { id: r.chat || (r.id === "mondaysync" ? "t-sync" : "t-web") } })); };
   const stOf = (r) => (r.stage === "on" ? "On" : r.stage === "off" ? "Off" : "Needs your OK");
   return <>
-    {rts.length ? <div className="agt-tiles">{rts.map((r) => <RoutineCard key={r.id} r={r} st={stOf(r)} onOpen={(e) => openRt(e, r)} />)}</div>
+    {rts.length ? <div className="agt-tiles">{rts.map((r) => <RoutineCard key={r.id} r={r} st={stOf(r)} line={mine(r, who) ? null : `${ownerName(r)}'s · ${r.shared.team} · ${spread(r)}`} onOpen={(e) => openRt(e, r)} />)}</div>
       : <p className="agt-none">None yet. North offers one when you ask {name} for the same thing twice.</p>}
       {typeof document !== "undefined" && createPortal(<AnimatePresence>{open && <RoutineSheet key={open.id} id={open.id} from={open.from} host={open.host} onClose={() => setOpen(null)} />}</AnimatePresence>, document.body)}
   </>;

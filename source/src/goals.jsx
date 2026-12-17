@@ -643,7 +643,7 @@ function LetterLight({ text, pass: passAt }) {
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [text]);
-  return <span ref={ref}>{[...text].map((c, i) => <span key={i}>{c}</span>)}</span>;
+  return <span ref={ref} className="letter-light">{[...text].map((c, i) => <span key={i}>{c}</span>)}</span>;
 }
 
 // flat: the row it opens under already shows the step it's on, so the steps are simply open and the now-line isn't repeated.

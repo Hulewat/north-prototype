@@ -4698,6 +4698,8 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rt.is-quiet { padding-bottom: 2px; }
 .rt { position: relative; } .rt-x { all: unset; cursor: pointer; position: absolute; top: 10px; right: 10px; z-index: 1; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 6px; color: var(--navy); transition: background-color .2s; } .rt-x:hover { background: var(--hover); }
 .rt-tl { all: unset; cursor: pointer; } .rt-tl:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.rt-tl.is-u { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; } /* a routine that's on: the title carries what it does as its tip (Seth, Dec 15) */
+.rt.is-on .rt-acts { padding-bottom: 16px; } /* room under the move (Seth, Dec 15: "really tight on the bottom") */
 .rt-s { display: flex; flex-direction: column; padding: 14px 16px 13px; } /* no paper inside: the whole card is the routine's gradient, as on the phone (.nmc-routine) — one surface, never a box in a box (Seth, Dec 14) */
 .rt-e { display: flex; align-items: center; gap: 5px; font-size: 13px; line-height: 18px; color: var(--mute); }
 .rt-g { flex: none; }
@@ -4711,8 +4713,6 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rt-see { all: unset; cursor: pointer; display: inline-block; margin-top: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); } .rt-see:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rt-b.is-out { background: var(--paper); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; } /* cream with its outline, so it holds on the routine's gradient (Seth, Dec 14) */ .rt-b.is-out:hover { background: var(--sec); }
 .rt-b.is-pri:disabled { opacity: .4; cursor: default; }
-.rt-b.is-q { background: transparent; color: var(--mute); transition: color .2s; }
-.rt-b.is-q:hover { color: var(--navy); }
 .rt-b.is-pri:disabled { transform: none !important; box-shadow: none !important; }
 .fcard-s > .hv-fill, .rt-b > .hv-fill { border-radius: inherit; }
 .rt-prev { display: flex; flex-direction: column; gap: 4px; overflow: hidden; }
@@ -4916,6 +4916,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .fl-thumb > div { border-radius: 7.65px; overflow: hidden; transition: transform .5s cubic-bezier(.32,.72,0,1); }
 .fl-tile:hover .fl-thumb > div { transform: scale(1.015); }
 .fl-thumb .sd-fit { border: 0; border-radius: 7.65px; }
+.rt-week { width: auto; margin: 4px 16px 0; } /* a routine that's on shows this week's draft on its card (routines.jsx DocRoutine) */
 .fp-page { position: relative; width: 100%; overflow: hidden; background: var(--paper); border-radius: 7.65px; }
 .fp-scale { position: absolute; top: 0; left: 0; width: 640px; transform-origin: 0 0; pointer-events: none; }
 .fp-doc { padding: 32px 36px; }
@@ -5817,16 +5818,9 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more), html :is
 .gq-d { margin: 2px 0 0; font-size: 13px; line-height: 18px; color: var(--ink); }
 .gq-d.is-why { margin: 0; padding-top: 6px; }
 .gq-why { overflow: hidden; }
-.gq-mv-a { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.gq-mv-a .rt-b { height: 32px; padding: 0 14px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; } /* the outline button */
 
-.gq-mv-a .rt-b.is-pri { background: var(--navy); box-shadow: none; }
-.gq-mv-a .rt-b.is-q { box-shadow: none; }
-.gq-mv-a .rt-b.is-q { background: transparent; padding: 0 6px; }
-.gq-mv.is-done .gq-mv-a { margin-top: 8px; gap: 14px; }
 .gq-send { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(9,53,85,.12); color: #fff; cursor: default; transition: background-color .2s; }
 .gq-send.is-on { background: var(--navy); cursor: pointer; }
-.gq-mv.is-done .gq-mv-a .rt-b { background: transparent; box-shadow: none; padding: 0; height: 22px; color: var(--mute); }
 .gq-acts { display: inline-flex; align-items: center; gap: 14px; }
 .gq-has, .gq-stt { display: inline-flex; align-items: center; gap: 6px; height: 28px; font-style: normal; font-size: 13px; line-height: 18px; white-space: nowrap; color: var(--ink); }
 .gq-has { color: var(--teal); }
@@ -7440,7 +7434,6 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .ndp-o p { margin: 0; font-size: 14px; line-height: 20px; color: var(--sub); }
 .ndp-tag { font-size: 12px; line-height: 16px; font-weight: 600; color: #1e7a6c; }
 .ndp-o .nmc-foot { padding: 18px 9px 10px 17px; }
-.nmc-btn.is-quiet { background: #fff; color: var(--navy); box-shadow: inset 0 0 0 .5px var(--edge); }
 .ndp-done-h { margin: 0; display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 22px; color: var(--navy); }
 .ndp-done-h svg { flex: none; margin-top: 4px; } .ndp-done-h i { flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--edge); }
 .ndp-done-h span { flex: 1; min-width: 0; } .ndp-done-h .nmc-link { flex: none; }
@@ -8502,6 +8495,11 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .nmc-routine > b { font-size: 16px; line-height: 22px; font-weight: 600; color: var(--navy); }
 .nmc-routine p { margin: 0; font-size: 14px; line-height: 21px; color: #545454; }
 .nmc-routine-a { display: flex; gap: 8px; padding-top: 10px; }
+.nmc-routine { position: relative; }
+.nmc-rt-x { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--navy); cursor: pointer; } /* desktop's × (routines.jsx RtX), at the phone's 44 */
+.nmc-routine > small { padding-right: 40px; }
+.nmc-rt-form { padding-top: 4px; }
+.mx .nmc-routine-a .nmc-btn { flex: 0 0 auto !important; } /* Approve at its own width, beside Edit it (Seth, Dec 15: "approve is so big") */
 .nmc-routine-done { padding-top: 10px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
 .nmc-btn.is-sm { height: 32px; padding: 0 14px; border-radius: 6px; font-size: 13px; }
 .nmc-quiet { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--navy); cursor: pointer; }
@@ -8760,7 +8758,6 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
    44px text buttons on one centre line (Not now was 32px and top-aligned, so its word sat higher than Approve's) */
 .nmc-routine-a { align-items: center; justify-content: space-between; padding-top: 4px; margin-bottom: -10px; }
 .nmc-routine-a .nmc-quiet { height: 44px; padding: 0; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--mute); }
-.nmc-btn.is-quiet { background: none; box-shadow: none; color: var(--mute); font-weight: 500; }
 .nmc-btn:active { opacity: .6; }
 .ndp-go { justify-content: space-between; align-items: center; gap: 16px; padding: 0 4px; }
 .ndp-b { flex: none; height: 44px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--mute); font-size: 14px; font-weight: 500; }
@@ -9722,16 +9719,6 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 /* North's read: the one or two sentences that say what changed and why */
 /* a team page's head: the name, and on its line the team (hover a face: the stack opens, a flag says who; click to message) */
 .dhp-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
-.tf { display: flex; align-items: center; flex: none; }
-.tf-f { position: relative; display: block; padding: 0; margin: 0 0 0 -10px; border: 0; background: none; border-radius: 50%; cursor: pointer; transition: margin .32s cubic-bezier(.22,1,.36,1); }
-.tf-f:first-child { margin-left: 0; }
-.tf.is-open .tf-f { margin-left: 6px; }
-.tf.is-open .tf-f:first-child { margin-left: 0; }
-.tf-f > :not(.tf-flag) { box-shadow: 0 0 0 2px var(--paper, var(--paper)); border-radius: 50%; }
-.tf.is-open .tf-f:not(.is-on) > :not(.tf-flag) { opacity: .45; transition: opacity .18s; }
-.tf-flag { position: absolute; top: calc(100% + 8px); right: 0; z-index: 20; display: block; padding: 4px 8px; background: var(--navy); color: var(--paper); font-size: 12px; line-height: 14px; font-weight: 500; white-space: nowrap; pointer-events: none; }
-.tf-flag b { font-weight: 600; }
-.tf-flag em { font-style: normal; margin-left: 10px; opacity: .62; }
 .tm-lead { margin: 18px 0 0; max-width: none; }
 .tm-lead .tm-read, .vp-read.tm-read { max-width: none; } /* North's read runs the page's full width, to the people menu's edge */
 .gq-head.tm-gq { margin-top: 56px; }
@@ -9746,14 +9733,9 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .tf-dd .mg-dd-s > button > .dh-ph, .tf-dd .mg-dd-s > button > .tf-av { flex: none; display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; background: var(--tray); font-weight: 600; color: var(--navy); line-height: 1; }
 .tf-av > * { flex: none; }
 .tf-faces > span + span { margin-left: -6px; }
+.tf-faces > span:has(.tf-av.is-ini) + span { margin-left: -3px; } /* initials (11px) need the room: the face over them sits back, as on the phone */
 .tf-faces > span { box-shadow: 0 0 0 1.5px var(--mist); }
-.tf-ini { flex: none; border-radius: 50%; background-size: cover; }
 .tf-av { flex: none; display: inline-grid; place-items: center; border-radius: 50%; overflow: hidden; background: var(--tray); font-weight: 600; letter-spacing: .02em; color: var(--navy); line-height: 1; }
-.tf-av > * { flex: none; }
-.tf-faces > span + span { margin-left: -6px; }
-.tf-faces > span { box-shadow: 0 0 0 1.5px var(--mist); }
-.tf-ini { flex: none; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--tray); font-size: 8.5px; font-weight: 600; color: var(--navy); }
-.tf-wrap { position: relative; flex: none; }
 /* a breakdown page (a row opened from a team page): read, numbers, the split, every line */
 .vp { max-width: 1120px; display: flex; flex-direction: column; gap: 36px; margin-top: -8px; } /* the read sits 16px under the title, as it does under a team page's name */
 .vp-read { max-width: none; }
@@ -9773,20 +9755,6 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .vp-m.is-hot { color: var(--alert, var(--alert)); }
 .vp-r { text-align: right; color: var(--navy); }
 .vp-note { margin-top: -20px; }
-.tf-n { margin-left: 12px; height: 32px; padding: 0 12px; border: 0; border-radius: 6px; background: transparent; box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); font: inherit; font-size: 13px; font-weight: 500; color: var(--navy); cursor: pointer; transition: background .2s; }
-.tf-n:hover, .tf-n.is-on { background: rgba(9,53,85,.06); }
-.tf-menu { left: auto; right: 0; bottom: auto; top: calc(100% + 10px); width: 320px; max-height: 460px; padding: 6px; transform-origin: 100% 0; }
-.tf-q { flex: none; margin: 2px 2px 6px; height: 34px; padding: 0 10px; border: 0; border-radius: 8px; background: var(--mist); font: inherit; font-size: 13px; font-weight: 500; color: var(--navy); outline: none; }
-.tf-q::placeholder { color: var(--mute); font-weight: 500; }
-.tf-list { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; min-height: 0; }
-.tf-o .avatar { flex: none; display: inline-grid; place-items: center; font-size: 11px; font-weight: 500; color: var(--navy); }
-.tf-o .tf-av { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 28px; height: 28px; }
-.tf-o .tf-who { flex: 1; }
-.tf-o > .chs-hover { position: absolute; z-index: 0; border-radius: 8px; }
-.tf-o b { font-weight: 500; }
-.tf-msg { position: relative; z-index: 1; flex: none; font-style: normal; font-size: 12px; font-weight: 500; color: var(--navy); opacity: 0; transition: opacity .2s; }
-.tf-o:hover .tf-msg { opacity: 1; }
-.tf-none { margin: 0; padding: 10px 8px; font-size: 13px; color: var(--mute); }
 .tm-goals .you-list { margin-top: 6px; border-bottom: 0.5px solid var(--line); }
 .tm-goals .goal { padding: 12px 0 13px; gap: 8px; cursor: pointer; }
 .tm-goals .goal::after { left: -12px; right: -12px; }

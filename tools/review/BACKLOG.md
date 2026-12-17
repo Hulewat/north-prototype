@@ -30,48 +30,55 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   last card. Add 800 to the day checks and every width down to 561 to `--all`.
 - The narrow desktop (561–960) still carries the old phone-width rules: Company Health hides its heatmap and scoreboard below
   960 (shell.html `.ch-co .ch-hm, .ch-co .ch-sb { display: none }`), from when the phone app took over there. Show them.
-- Routine cards: "Turn off" is a grey text move (`rt-b is-q`), which reads as disabled (lint's grey-move rule). The edit's
-  Cancel became an outlined move on Dec 14; Turn off didn't. routines.jsx, every on-state.
 - Now and then a page error, "Failed to execute 'removeChild' on 'Node'", during case-turns (seen at 1440 and 2560, Dec 15;
   it was there before the one transition too). It comes from React inside a part's own page (bundle.js MD < vd < MD, React's
   commit removing a node): something outside React moves or removes a node React still owns in that part's frame (the system
   page lays out versions and placements inside parts). Find which, and stop it touching React's nodes.
+- Idea, yes (Dec 15): a routine shows it's earning its keep. Under "Routine · on", one line from its last run read from the
+  routine's runs (when it was drafted, who it was shared with, how many opened it); three runs nobody opened turn the line into
+  the offer to turn it off. Desktop card, its Agents tile and the phone.
+- Idea, yes (Dec 15): skip one run instead of turning it off. Beside Turn off, the next run named with Skip it; skipping says
+  what happens instead ("Orin won't draft Dec 21's; back on the 28th") with Undo. Same snooze language as Not now.
+- Idea, yes (Dec 15): the offer brings in whoever asks for the same thing ("Jordan asks Orin for this too. Make it one routine
+  for both of you?"); approved, it drafts once and reaches both, private to each until shared. Needs a sample second asker.
+- Phone routine edit, the rest: the card edits what it does (Dec 15); desktop also edits when. The phone card keeps its own copy
+  ({t, d}, no when) rather than the routine store, so give it the store's routine first (see Connect), then How often | Day | Time.
+- The deck-review routine, once on, still says "See the comments" as a button; the sync doc shows its draft on the card now
+  (Seth, Dec 15). Show the deck with its comments the same way?
+- Flaky check: case-align.js --all once found no name on Crew opened from the Overview at 1680 (Dec 15, before the checks moved to 1024 to 2560); the rerun passed. Crew's
+  page draws its name late; wait for the h1 rather than a fixed time.
 - The closed Answer part (Chat) plays its answer again as it comes to rest, and now and then it's framed again when the answer
   finishes (5 to 125px, a second after it shows). Frame it on the finished answer from the start. Found Dec 15 by case-motion.
-- Phone parity: the phone's routine card (mchat.jsx RoutineCard) has Approve and Not now but no edit. Desktop now edits what it
-  does, how often, the day and the time.
-- A routine's "Starts" menu offers filters as if they were moments: "Only deals over $20K", "Only teams over 30 agents",
-  "Only Sales campaigns", "Only email sequences", "Only promises to customers" (routines.jsx SEED whens). They're a separate
-  "Only" choice, not when it starts.
-- The channel "See all" view says "By channel" twice: its title and its chart's title. teams.jsx channelView.
 
 - One transition, the rest of North (Dec 15; the day did pages, Ask North, ⌘K, conversations, New, file pages and the file
   beside the talk): the chat stepping between full, docked and popped out (shift() morphs, not turn()); a file opened as a
   centred window over its veil (FileModal without page); a file in Home's conversation card (gw-in host, not yet walked by
   north-turns.js); the phone (turn() steps aside under 960px and in North Mobile).
-- The system page's turn() still types its out-fade (180ms, cubic-bezier(.4,0,1,1)) in design-system/case/index.html. It is now
-  motion-spec's turn.leave: read it from motion.json, the way T_IN is the page swap.
 - Now and then at 2560 a React render (about 100ms of scripts, the scheduler's MessagePort task) lands while a task page grows
   out of its row on Work (north-turns.js: "stalls while it fades"). Seen once in four runs; find what renders a beat after the
-  page mounts and hold it until the grow is done.
+  page mounts and hold it until the grow is done. Dec 16, the same flow once: "page vanishes at once (681ms, it was at 0.54)",
+  the Work page under it cut while still half seen; 1 run in 6 (the full suite, not alone). Likely turn.js under() judging the
+  page covered before the grow covers it.
 - The sidebar's fold to its rail (a question asked from a page opens the chat full and folds the sidebar): its collapse button
   jumps 8px in one frame, from its place in the header to position absolute, left 4px (shell.html .is-rail .side-head
   .ibtn:last-child; only `right` is transitioned). Seen by north-turns.js at 2560, Dec 15. Pre-existing.
 - At 2560, a React render (about 160ms of scripts) sometimes lands while ⌘K's chat fades in (north-turns.js, 1 run in 5).
 - A new chat's texture takes about 170ms to build once Ask North has arrived (it now waits for the turn, so it never stalls the
   fade, but typing in that moment waits for it). Build it in pieces, or once ahead of time.
-- Desktop's team faces draw initials under 11px: the trigger's (dept.jsx Av20 at 28px, 9px type) and the dropdown's (20px, 6.4px
-  type). The phone's are 11px with the face over them sitting back 3px (shell.html .mtm-faces). Make desktop's the same. Dec 15.
-- Publishing takes too long (Dec 15: a publish took 5 hours end to end). refresh.sh re-captures every film and bento clip on every
-  run (capture-films, 20+ minutes), and each comes out byte-different even when nothing in it changed, so every publish
-  re-uploads ~70MB in two parts. Capture a film only when the product code it films has changed (hash its sources), and keep
-  the old file when a new capture matches the old one frame for frame.
-- Leftovers (Dec 15): on the system page, the K bubble's subject line (its caption, under(), follow's subject and the .kc-t
-  topic line) is unused now that the bubble has no subject. Remove it.
 - (Dec 16) The toggle (settings.jsx Toggle) is new to North: give it a part in "North, taken apart" (ds.jsx renders it, a README,
   its two sizes) so the next page that needs a yes/no takes it from there.
 - (Dec 16) Connected apps show North's line glyphs; the real logos need their files (each company's press kit) in settings.jsx
   LOGOS. Waiting on the files.
+
+- The --all checks don't fit a night (Dec 16): case-align.js --all and case-turns.js --all each ran past 40 minutes and were
+  stopped, so case-motion.js --all and north-turns.js --all never started. case-align now walks three widths at a time; case-turns
+  needs the same (its walk is mostly waiting for pages to settle), and each --all should say how long it takes at the top.
+- Films come out different every night, so every publish re-sends them (~70MB). Dec 16: film-pack.py now keeps a film's files
+  when its frames are pixel-identical to last time (tools/ds/films.sha.json), but they never are yet: the nav film recorded twice
+  differed in 15 to 21 of its 61 hover frames (up to 13,500 pixels, by as much as 128), from frame 19, a frame after the pointer
+  arrives. The hover's grow isn't on the stepped clock (__sync in capture-films.js holds el.animate and CSS animations; holding them
+  once more after the move started changed nothing). Find what draws the hover (shell.html .nav-hover, chat.jsx) and put it on the
+  stepped clock; FILM_KEEP=<dir> keeps a run's frames to compare two runs.
 
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
 - Colours: one left typed on purpose, ink #545454 in the CSS, because the phone redefines --ink as #292929 (.nmc, .mx, .mwk).
@@ -80,6 +87,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (agents-team.jsx). They share the data; the wording and the edit don't (the phone card has no edit). Share the routine's
   sentence, its fields and its actions; each keeps its own layout.
 - The composer (the box you type in) is written in three files: App.jsx, talk.jsx, agents-concept.jsx.
+- Components with the same name defined in more than one file: 52 (Card ×5, Composer ×3, RoutineCard ×3, the rest mostly pairs:
+  Face, Flag, FileCard, Goal, Huddle…). First count 51 on Dec 15; up one on Dec 15's phone team pages: Practice (mteam.jsx, the
+  phone's practice rows) beside desktop's (teams.jsx). Some are different things sharing a name.
 - The system page still draws two scenes by hand instead of recording the product: Topics and the Dashboard scene
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
@@ -95,6 +105,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 ## Done (day)
 - Dec 16: Settings, desktop and phone (settings.jsx, msettings.jsx; #settings, the sidebar's foot and the phone menu's More): you,
   what agents do without asking, what reaches you, connected apps. lint has a settings area; north-turns opens it from the sidebar.
+- Dec 16: routines carry no preset "Only" filters: a routine is what the person already does, and narrowing it is theirs to say in what it does (Seth).
+- Dec 16: a people menu's faces are 24px (both desktop menus: a team's and a meeting's who-was-there), so 11px initials have room (Seth's yes to the overnight question).
 - Dec 15: the six team pages on the phone (source/src/mteam.jsx, at #dept-sales and the rest, from the menu's Teams): desktop's
   bones in its order, drawn with the phone's parts, every tile, goal, row, chart column, file and face opening what it is. Fixed on
   the way, for desktop too: a chart's labels thin out where columns are close and a tap opens a column (open-charts.jsx Bars); a
@@ -109,6 +121,11 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   fixed: FileHost called an undefined ref when the conversation under a file closed (files.jsx, "base").
 - Dec 15: North's asking: only K points; ⌘K, the Ask row and typing anywhere are plain; with K the question decides, the bubble
   pins on the first letter, Backspace drops the subject (chat.jsx aboutIt). The system page's chat has no subject at all.
+- Dec 15 (Seth's answers to the overnight report): the phone's routine offer has × in its corner, Approve at its own width and
+  Edit it, which edits it on the card; a routine that's on shows this week's draft on its card; North's offer is the card alone,
+  no line over it; See all pages have no eyebrow; "When a deal enters its last 10 days"; the type rule follows the pages (15px
+  section headings, 600 for names and figures); the Ask bubble stays as it opens. Also fixed: files.jsx threw "base is not
+  defined" every 300ms once a file's host left the page.
 - Dec 15: closing a part fades it off where it is (its Back with it) and the card fades back on its own paper; Back from a page
   opened on the Overview fades too. Nothing shrinks back into its slot any more.
 - Dec 15: responsive, not one window size: the system page stops growing at 1440 (the side panel beside it) and leaves the
@@ -123,8 +140,23 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
 ## Done overnight
+- Dec 16: desktop's team faces draw initials at 11px, never under, and the face over initials sits back 3px (dept.jsx Av20,
+  shell.html .tf-faces), as the phone's do.
+- Dec 16: the system page's turn reads turn.leave and turn.arrive from motion.json instead of typing 180ms and 240ms.
+- Dec 16: the K bubble's subject code is gone (under(), follow's subject, .kc-t): nothing used it since the bubble lost its subject.
+- Dec 16: the old team faces' CSS (27 rules, 3 duplicated) that nothing rendered since the team became a menu.
+- Dec 16: films and the Overview's clips keep their files when nothing in them changed, so a publish stops re-sending ~70MB.
+- Dec 16: lint's one-line check counts the text's own lines (a 28px segment read as two lines) and lets a segmented control's
+  segments sit together.
+- Dec 15: routine cards' Turn off is an outlined move, not grey text (and lint now reads the desktop CSS for grey text moves).
+- Dec 15: a See all from a tick list says its name once (By channel, pipeline stages, reps, specialists).
+- Dec 15: routine "Only …" filters no longer offered as moments in Starts.
+- Dec 15: the rebuild runs again (capture scripts' old-session path; capture-chat.js syntax); foundation.js added.
 None yet.
-
+- (Dec 16, next item in the day session) Fit every chart's y axis gutter to its labels, as TeamBars now does: LensChart (MonthlyBars,
+  MonthlyLine, PaceLine, ByKind via GeoCtx), the ARR chart (App.jsx gx), Company Health's (health.jsx x0 48). The Dashboard's open
+  tiles and the phone's number pages still inset short labels ("$2M") up to ~14px off the edge. Then a lint check: a chart's
+  widest y label starts within 2px of the text edge above it.
 - (Dec 16, done) Every chart's y axis gutter fits its labels: TeamBars, LensChart's charts (FitAxis in open-charts), the ARR chart,
   Company Health's, ARR movement's two. Measured at 1024 and 2560 and on the phone: the widest label starts on the text edge.
 
