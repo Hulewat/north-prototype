@@ -51,17 +51,17 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 469,
+          "line": 472,
           "name": "ArrChart"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1246,
+          "line": 1204,
           "name": "the hero card"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1246,
+          "line": 1236,
           "name": "the tiles"
         }
       ],
@@ -197,12 +197,12 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 913,
+          "line": 945,
           "name": "MetricTile"
         },
         {
           "file": "source/src/open-charts.jsx",
-          "line": 129,
+          "line": 152,
           "name": "MonthlyBars"
         },
         {
@@ -530,12 +530,12 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 129,
+          "line": 152,
           "name": "MonthlyBars"
         },
         {
           "file": "source/src/open-charts.jsx",
-          "line": 63,
+          "line": 84,
           "name": "Target"
         },
         {
@@ -651,12 +651,12 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 218,
+          "line": 249,
           "name": "MonthlyLine"
         },
         {
           "file": "source/src/open-charts.jsx",
-          "line": 15,
+          "line": 31,
           "name": "SWEEP"
         }
       ],
@@ -767,12 +767,12 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 257,
+          "line": 289,
           "name": "PaceLine"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 933,
+          "line": 966,
           "name": "useReplay (0.05s before a lens draws)"
         }
       ],
@@ -901,7 +901,7 @@
       "code": [
         {
           "file": "source/src/open-charts.jsx",
-          "line": 295,
+          "line": 337,
           "name": "Segments"
         }
       ],
@@ -995,7 +995,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 913,
+          "line": 945,
           "name": "MetricTile open"
         }
       ],
@@ -1136,7 +1136,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 850,
+          "line": 853,
           "name": "Drill"
         }
       ],
@@ -1185,7 +1185,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 607,
+          "line": 610,
           "name": "ArrChart tip"
         }
       ],
@@ -1240,7 +1240,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 469,
+          "line": 472,
           "name": "ArrChart morph"
         }
       ],
@@ -1303,7 +1303,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 959,
+          "line": 992,
           "name": "mo-lens"
         }
       ],
@@ -1455,7 +1455,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 231,
+          "line": 234,
           "name": "nav-hover"
         }
       ],
@@ -1941,6 +1941,7 @@
       "lead": "",
       "items": [
         "No drop shadows, and no white surfaces or outlines added to components.",
+        "**Never a stroke for focused, active or selected (hard rule, Seth, Dec 16: \"when active the chat box has a stroke. this should never ever happen\").** Putting the cursor in a box, picking a row, opening a pin: no line appears, darkens or changes colour. Focus is the caret (a field's tint deepens a step), keyboard focus a navy wash, selection a fill, a weight or a size. A box's resting hairline stays exactly as it is. `tools/review/focus.js` checks every field you can type into, on the design system and the product, desktop and phone.",
         "Text actions in navy (like \"Move Sam back\") are often preferred to buttons. Buttons are fine where they fit.",
         "The tuning panel is hidden on load and in shared links. It opens with **D**.",
         "Check motion frames at 0, 100 and 300ms, and when settled."
@@ -1962,6 +1963,19 @@
         "**Secondary text shows intention, or it goes.** A smaller line earns its place when it says why this matters, what's at stake or what happens next (\"About +$680K by Dec 31 if he moves back\"). One that repeats a name, a count or a status already on screen is cut or folded into the line above.",
         "**Cards are overviews, with one move.** A card says enough to act; tapping it opens the whole thing.",
         "**Grow a part before adding one.** New information goes into the part that already carries that kind of thing (a row, a card's foot, the page it opens). A new component only when nothing in the system can hold it."
+      ]
+    },
+    {
+      "short": "Every number carries its context",
+      "id": "every-number-carries-its-context",
+      "title": "Every number carries its context",
+      "lead": "Before a page is done, ask of every number on it:",
+      "items": [
+        "**What is it?** Actual, so far this month, or a forecast. A forecast says so (\"lands at\"), and a month still running says \"so far\".",
+        "**Compared to what?** The one comparison that makes it good or bad: its target, its pace, last month. A number alone is a fact, not information.",
+        "**Over what period?** The month, the quarter, December 31. A target's words name its own period, never a generic one.",
+        "**Does what's around it connect to it?** The chart draws the number itself (a forecast is drawn, not just stated); the list under it starts where the last period ended and ends on the number; a total is the number, or says what it adds up to.",
+        "**Is it worth a picture?** A chart of zeros says nothing: show the things instead (which channels, who owns them)."
       ]
     },
     {
@@ -2074,7 +2088,56 @@
         "**Nothing is cut off.** A row's name that doesn't fit takes a second line; a tile's foot that doesn't fit puts its verdict on its own line at the right. Never an ellipsis on something you need to read (lint checks).",
         "**A chart's labels never touch.** Where the columns are too close for every label (a phone), every other one shows (or every third), counted from now; the column under your finger shows its own (open-charts.jsx Bars, lint checks). A tap on a column opens it: no hover first.",
         "**Every row opens something.** Its breakdown, its file, its page, its practice; a row with none of its own asks North about it (\"About HubSpot: \"), on desktop and the phone alike.",
-        "**The team's faces are desktop's** (dept.jsx `teamPeople`): the same three in the same order, photos first, then agents working on it, then initials, never under 11px."
+        "**The team's faces are desktop's** (dept.jsx `teamPeople`): the same three in the same order, photos first, then agents working on it, then initials, never under 11px; in a people menu the faces are 24px so the initials have room (Seth, Dec 16)."
+      ]
+    },
+    {
+      "short": "Company Health on the phone",
+      "id": "company-health-on-the-phone",
+      "title": "Company Health on the phone",
+      "lead": "Desktop's page in the same order, from the phone's parts: the title and score (the Dashboard's goal bar), the filters as the phone's date menus (the date; the accounts, team size and Felix in one menu), the heatmap, the scoreboard (the Dashboard's tiles, all eight), and what to pay attention to as one card whose foot band is its move (Add all to Monday sync).",
+      "items": [
+        "**The heatmap keeps desktop's shape.** The lanes down the side (\"Outbound: 63\" in its status colour), their five numbers as squares of desktop's heat colour beside them, desktop's key above. A square is a picture: no words in it. A tap on a square opens its number (the tile's page, grown from the square); a lane's name opens its outcome number, as desktop's lane header does. A square with no data asks North what it would take to track it, and North says only what it knows.",
+        "**The address follows what's open:** #company-health, and #metric-r-c while a lane's number is open, so a window narrowed or widened lands on the same thing (desktop's own addresses)."
+      ]
+    },
+    {
+      "short": "Agents on the phone",
+      "id": "agents-on-the-phone",
+      "title": "Agents on the phone",
+      "lead": "Desktop's teams view from the phone's parts: the strip of teams scrolling under the thumb (the others step back), the team in its own art (desktop's Stage, the page's width; a tap on someone starts a message to them), then \"Sales: Riley Lead\" and who's on the team as rows (a row starts the message, \"@Riley Outbound sales agent, \"), then the lead's routines as rows with Add a routine. A routine opens as its own page (desktop's routine page, its columns stacked). The org chart is desktop's other view of everyone; on the phone the strip and the rows are that. Address: #agents.",
+      "items": []
+    },
+    {
+      "short": "Never an orphan",
+      "id": "never-an-orphan",
+      "title": "Never an orphan",
+      "lead": "No line of text ends with one word alone on it, anywhere. Prose is `text-wrap: pretty`; short text (a title, a label, a tile's name, a menu's option) is `balance`, set once in shell.html for every tag, so nothing needs to ask for it. A status that must stay whole (\"Orin is writing…\") is one line (nowrap) and the title beside it gives way. lint 23 checks every phone page.",
+      "items": []
+    },
+    {
+      "short": "Space has three steps you can see",
+      "id": "space-has-three-steps-you-can-see",
+      "title": "Space has three steps you can see",
+      "lead": "A group's name sits on its rows (6px), rows sit apart by their own padding, a new group sits clearly further (48 more), a new section further again (104 on desktop, 80 on the phone). Never one even step down a page: if a label is as far from its rows as from the group above, it reads as belonging to neither.",
+      "items": []
+    },
+    {
+      "short": "Settings",
+      "id": "settings",
+      "title": "Settings",
+      "lead": "Built twice in a day: the first was \"lazily put together\" (Seth), so the second started from how Claude, Linear and Notion do it. Same groups on desktop and the phone, one store (a choice on one shows on the other), at `#settings`:",
+      "items": [
+        "**No title** (Seth: \"remove the settings title … we dont need it both on mobile and desktop\"): the sidebar (the phone's menu) already says where you are. The page opens on you, where a page's title sits (desktop 46 under the panel's top).",
+        "**You first, with no heading** (Seth: \"we dont need the word you\"). Avatar uncropped (96 desktop, 72 phone), name and role as the account has them, not editable. The avatar is the way to change it (Seth: \"we dont need make your avatar you can hover and it edits\"): a hover lays Edit over it on desktop; the phone shows a small pencil on its corner. It opens the avatar page.",
+        "**Being tried (Dec 16, html.sv2, on by default):** desktop keeps your profile in its own column (avatar, name, email, your crew) that stays while the sections scroll on the right, each title over its rows; the phone puts each group in North's card (paper on the tray's 1px edge), its name over the card (Seth: \"can we build out the profile on the left side and everything else scroll on the right … should we put the sections in cards for mobile\").",
+        "**Your crew levels up** (Seth: \"team sees timezone who cares … we can make it gamification\"; \"lets see 1\"). Under your name, each agent with a level and North's tick bar (work.jsx Bar, as it is: the share of the way to the top). Never the concept page's TickRow (Seth: \"are these the right tick marks we use … we have a system\"; lint flags it). A level comes from what you OK'd as the agent wrote it (levels at 10, 25, 45, 70), never a count of runs: usage isn't value, and a count gets chased. The top is where North offers to stop asking (the earned line on a row). A row is a face, the name and the bar, two type styles, nothing at the far edge and no title over the list (Seth: \"level 3 4 and 5 are all the way over there … more type styles … do we need that title\"); the level, how far to the next and the OKs behind it are the hover's. A row isn't a link (Seth: \"what would clicking … taking me here do … is that the best path?\"): Agents opens on a team photo that says nothing about this agent. Highest first.",
+        "**It wears the hierarchy layer** (Seth: \"yes i like this much better\"): words in graphite, detail in slate, navy only for moves and what's on, section titles 18/600 in their own column on a wide page. `?h=0` shows it without, to compare.",
+        "**What agents do without asking: one toggle per kind of action** (Seth: \"toggles\"), on = it just happens. Grouped by who sees the result, as Claude splits a connector's read-only and write tools: Only you see it (on), Someone else sees it (off), Routines. Notion has one switch for all of it; North gives each kind its own, because trust is earned per kind.",
+        "**Earned trust is offered, never assumed.** When you've OK'd every one of something an agent asked about, its row says so in one underlined navy line, as short as it can be because the row already says what (Seth: \"do we need all this copy?\"): \"You OK'd all 18 this month. Stop asking\". The line is the move; it goes once taken.",
+        "**What reaches you is three toggles** (Seth: \"we dont need email. this is toggle crazieness\", about a grid of kinds by channels): your phone (what needs you, and mentions), Google Chat (mentions), quiet hours (its hours a menu under its name). Everything is in North and a call that can't wait always gets through; one line says both, neither is a toggle. A toggle is for a real choice someone makes; never a grid of them.",
+        "**Connected apps have their marks** (Seth: \"real icons\"): a tray tile with the app's mark, what North uses it for, Connect for one that isn't, ··· with Disconnect for one that is; how fresh they are is said once, in the heading. The marks are North's line glyphs (as Google Chat's is in the chat); a company's real logo goes in `LOGOS` (settings.jsx) as a file, never drawn by hand. The company's systems are RevOps', one row that goes there.",
+        "The toggle (settings.jsx `Toggle`): navy on, the tray's tint off, a paper knob on the app's spring; focus is a navy wash, never a stroke. Phone rows use the big one at the row's right; the phone's grid a middle one with a thumb's room around it."
       ]
     },
     {

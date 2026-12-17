@@ -4,7 +4,7 @@
   "no": true,
   "device": "desktop",
   "w": 423,
-  "h": 112
+  "h": 92
  },
  "type:2": {
   "marks": [
@@ -60,23 +60,23 @@
  "color-roles:1": {
   "marks": [
    {
-    "x": 50.6,
-    "y": 13.8,
-    "w": 563.2,
+    "x": -51.7,
+    "y": 17.8,
+    "w": 569.6,
     "h": 56.2,
     "kind": "box"
    }
   ],
   "no": false,
   "device": "desktop",
-  "w": 624,
-  "h": 331
+  "w": 40,
+  "h": 62
  },
  "color-roles:2": {
   "marks": [
    {
     "x": 330,
-    "y": 81,
+    "y": 61,
     "w": 66,
     "h": 22,
     "kind": "box"
@@ -85,20 +85,20 @@
   "no": false,
   "device": "desktop",
   "w": 423,
-  "h": 108
+  "h": 88
  },
  "color-roles:3": {
   "marks": [
    {
     "x": 330,
-    "y": 25,
+    "y": 5,
     "w": 66,
     "h": 22,
     "kind": "box"
    },
    {
     "x": 330,
-    "y": 53,
+    "y": 33,
     "w": 66,
     "h": 22,
     "kind": "box"
@@ -107,7 +107,7 @@
   "no": false,
   "device": "desktop",
   "w": 423,
-  "h": 108
+  "h": 88
  },
  "additions-to-the-house-style:0": {
   "marks": [],
@@ -414,7 +414,7 @@
   "marks": [
    {
     "x": 336.2,
-    "y": -1,
+    "y": -21,
     "w": 59.8,
     "h": 22,
     "kind": "box"
@@ -423,14 +423,14 @@
   "no": true,
   "device": "desktop",
   "w": 423,
-  "h": 136
+  "h": 116
  },
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:2": {
   "marks": [],
   "no": true,
   "device": "desktop",
   "w": 423,
-  "h": 108
+  "h": 88
  },
  "a-list-beside-a-chart-says-how-it-relates-and-adds-up:3": {
   "marks": [],
