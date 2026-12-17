@@ -13,6 +13,7 @@ import { AGENTS, RowHover, SelIn } from "./agents.jsx";
 import { showFile, momentOf, TranscriptView, FILE_OF } from "./files.jsx";
 import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
+import { useHierarchy } from "./hz.js";
 const ME = () => getWho(); // "you" in a meeting is whoever's seat North is viewed from (Beyonce is "seth")
 
 const WHO_N = { seth: "You", paul: "Paul", heather: "Heather", jordan: "Jordan", caleb: "Caleb", sam: "Sam", lisa: "Lisa" };
@@ -830,6 +831,7 @@ export function Meetings({ M }) {
     </div>);
 }
 export function MeetingsPage({ M, head = null, ip = false } = {}) {
+  useHierarchy(!!head); // Your Day (the page with a head) wears the hierarchy (Seth, Dec 17)
   const headRef = useRef(null);
   useLayoutEffect(() => { const a = headRef.current, cc = a && a.closest(".content"), st0 = document.documentElement.style; if (!a || !cc) return;
     const go = () => setBand(`${Math.round(a.getBoundingClientRect().bottom - cc.getBoundingClientRect().top + 28)}px`);

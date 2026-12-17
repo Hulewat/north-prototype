@@ -24,6 +24,7 @@ import { useGoalStore } from "./goals.jsx";
 import { C } from "./lib.js";
 import { MotionCtx } from "./visuals.jsx";
 import { MCTX } from "./mmotion.js";
+import { useHierarchy } from "./hz.js";
 
 const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1], SHOW = 5;
 export const TEAMS_M = ["Sales", "Marketing", "Onboarding", "Customer Value", "RevOps", "Product & Eng"];
@@ -184,6 +185,7 @@ function Tools({ dept, onDraft }) {
 }
 
 export function MTeam({ dept, onMenu, onBack, onAsk, onDraft }) {
+  useHierarchy(dept === "sales"); // Sales wears the hierarchy first; the other teams share its bones and follow once Seth has seen it (Dec 17)
   const st = useGoalStore(); // eslint-disable-line no-unused-vars
   const D = DEPTS[dept] || { lanes: [] };
   // the team's numbers: its lanes' tiles (Company Health's), a lane at a time where it has more than one; Marketing's numbers are

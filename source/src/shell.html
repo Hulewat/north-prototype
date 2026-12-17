@@ -10149,9 +10149,28 @@ a.st-av:focus-visible { outline: none; }
 .hz .mst-g + .mst-g { margin-top: var(--step-group); }
 .hz .mst-gh { margin: 0; }
 .hz .mst-gh + .mtm-rows > li:first-child .mtm-r { padding-top: 2px; min-height: 44px; }
-.hz .mst .mhm-s > :not(header) + .mhm-sec { margin-top: 40px; } /* sections 80 apart, groups 40, rows their own: three steps */
 .hz .mhm-sec > .mhm-h + .mst-g { margin-top: calc(var(--step-group) / 2 - 14px); } /* a section's title to its first group's name: half a group step (20 on the phone, the section's 14 gap plus 6), so the name sits on its rows, not between them (lint 26) */
 .hz .mtm-r.mst-r { min-height: 56px; padding-top: 10px; padding-bottom: 10px; }
+/* ---- the phone's three steps on every page that wears the layer: sections --step-section (80) apart, the 40 of .mhm-s's gap plus
+   this (Settings was first; Your Day, Sales and Work follow) */
+.hz .mhm-s > :not(header) + .mhm-sec { margin-top: calc(var(--step-section) - 40px); }
+.hz .mwk-s > :not(header) + .mhm-sec { margin-top: calc(var(--step-section) - 32px); } /* the work-style scroller (Your Day, Work) keeps a 32 gap */
+/* ---- Your Day on the hierarchy (Seth, Dec 17: "lets see it" on three pages before the rest). Words by role: what you read in
+   graphite, its detail in slate, navy only for the moves (Move Sam back, See 2 more, a day you can pick is a word and today's chip
+   is what's on). The page's own text inherits --words, so a word nobody coloured can't come out navy */
+.hz .home-page.is-day { color: var(--words); }
+.hz .is-day .nd-w b, .hz .is-day .mg-mini-h b, .hz .is-day .mg-dp-b h2, .hz .is-day .mg-i > button b, .hz .is-day .mg-story,
+.hz .is-day .mg-ag-t b, .hz .is-day .mg-t-t, .hz .is-day .mg-dec li, .hz .is-day .mg-name, .hz .is-day .mg-rc-top .mg-d { color: var(--words); }
+.hz .is-day .nd-w span, .hz .is-day .mg-ag-t > span, .hz .is-day .mg-t-t small, .hz .is-day .mg-tc-top, .hz .is-day .mg-tc-top em, .hz .is-day .nd-more-in p { color: var(--detail); }
+.hz .is-day .mg-mini-d:not(.is-out):not(.is-today) { color: var(--words); } /* a grid where every cell is pickable: the cells are words, the chosen one (today's chip) is what's on */
+.hz .is-day .seg button:not(.on) { color: var(--detail); }
+/* the phone's Your Day, and the meeting and task it opens: the same roles */
+.hz .mday { color: var(--words); }
+.hz .mday-head h1, .hz .mday .nmc-dcard-s b, .hz .mday-ch b, .hz .mmt-h h1, .hz .mmt-sec > h3, .hz .mmt .mtm-rt b, .hz .mmt .mg-tc-s h4, .hz .ndp-head span > b, .hz .mtp-h h1 { color: var(--words); } /* the call and the task Your Day opens too */
+.hz .mday .nmc-dcard-s span > span, .hz .mmt .mtm-rt small { color: var(--detail); }
+.hz .is-day .mg-nav h4 { margin: 0; padding-left: 12px; font: var(--type-group); letter-spacing: 0; text-transform: none; color: var(--label); } /* a group's name is the foundation's group label (13/500, sentence case), sitting on its rows; never a second, uppercase kind of label */
+.hz .is-day .nd-wrap { margin-top: var(--step-group); } /* the decisions are a group of their own under the ask (was 20, as close as the ask sits to the title: one even step) */
+.hz .is-day .mg-grid { margin-top: calc(var(--step-section) - 14px); } /* a new section: See 2 more to the calendar's toggle is --step-section (104), less the 14 the head's band keeps under See more (.nd-wrap) */
 /* ---- Settings, second layout (html.sv2, on with the hierarchy layer; Seth, Dec 16). Desktop: your profile in its own column that
    stays while everything else scrolls on the right, each section's title over its rows. Phone: the sections in North's card (paper
    on the tray's 1px edge, .mhm-key's build), their group names over the cards; your profile built out as a card under you. */

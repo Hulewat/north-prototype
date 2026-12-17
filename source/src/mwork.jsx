@@ -18,6 +18,7 @@ import { snoozeLine } from "./mchat.jsx";
 import { Editable } from "./medit.jsx";
 import { NorthAsk } from "./mhome.jsx";
 import { C } from "./lib.js";
+import { useHierarchy } from "./hz.js";
 
 const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1], EASE_M = [0.32, 0.72, 0, 1];
 const TOP = 3; // in progress shows three, the rest on ask (desktop's TOP)
@@ -132,6 +133,7 @@ const LOOK = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke=
 const MAKE_L = { Doc: "Write a doc", Deck: "Make a deck", Task: "Ask an agent" };
 
 export function MWork({ onMenu, onBack, onAsk, onDraft }) {
+  useHierarchy(); // Work wears the hierarchy (Seth, Dec 17)
   const who = useWho(), me = who === "sam" ? "sam" : "seth";
   const [T, setT] = useState(() => talk.get()); useEffect(() => talk.sub(setT), []);
   const gs = useGoals();

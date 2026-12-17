@@ -15,6 +15,7 @@ import { Dd } from "./meetings.jsx";
 import { getWho, useWho } from "./seat.js";
 import { Peek, agentJobs, runDone, LetterLight, DotSphere, STEP_MS, useTick, useGoals } from "./goals.jsx";
 import { snoozeLine } from "./mchat.jsx";
+import { useHierarchy } from "./hz.js";
 
 export const nameOf = (k, me) => (k === me ? "You" : PEOPLE[k] ? PEOPLE[k].n : AGENTS[k] ? AGENTS[k].n : k === "sam" ? "Sam" : k);
 export const Face = ({ k, size = 22 }) => (AGENTS[k] ? <AgentMark id={k} size={size} />
@@ -252,6 +253,7 @@ export function WorkRows({ now, me, needle, see, snz = [], openP, setOpenP, allP
     {!needle && now.length > TOP && <MoreStack i={shownP.length} items={deckOf(now.slice(TOP))} n={now.length - TOP} open={allP} onClick={() => setAllP((v) => !v)} />}</>;
 }
 export function WorkPage({ M, scrollRef }) {
+  useHierarchy(); // Work wears the hierarchy (Seth, Dec 17)
   const who = useWho(), me = who === "sam" ? "sam" : "seth";
   const [tab, setTab] = useState("Suggested"), [q, setQ] = useState(() => { const v = window.__northWorkQ || ""; window.__northWorkQ = null; return v; }); // a lead's work, from Agents
   // files you upload land at the top of Done as yours, the way anything you make does
