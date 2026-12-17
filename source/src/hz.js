@@ -3,11 +3,11 @@
 // one arriving. ?h=0 shows any page without it (to compare), ?h=1 turns it on everywhere (to see what a page not yet walked needs:
 // lint 26 and 27 read it). Before the first paint, so a page never lands one frame late.
 import { useLayoutEffect, useSyncExternalStore } from "react";
+import { C } from "./lib.js";
 let held = 0, layer = false; const subs = new Set();
 const sync = () => { const q = location.search, on = !/[?&]h=0\b/.test(q) && (held > 0 || /[?&]h=1\b/.test(q)); document.documentElement.classList.toggle("hz", on); if (on !== layer) { layer = on; subs.forEach((f) => f()); } };
 // for a part that sets a word's colour inline (a tile's figure animates it): is the page it's on wearing the layer?
 export const useLayerOn = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => layer, () => false);
 // a colour by role: on a page that wears the layer, navy that only says "on pace" is a word (graphite); status colours stay
-const NAVY = "#093555", GRAPHITE = "#232528";
-export const roleOf = (c, on) => (on && String(c || NAVY).toLowerCase() === NAVY ? GRAPHITE : c || NAVY);
+export const roleOf = (c, on) => (on && String(c || C.navy).toLowerCase() === C.navy.toLowerCase() ? C.graphite : c || C.navy);
 export function useHierarchy(on = true) { useLayoutEffect(() => { if (!on) return; held++; sync(); return () => { held--; sync(); }; }, [on]); }

@@ -6,6 +6,8 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Dec 17) north-turns at 2560: Dashboard › a question, the sidebar snaps 7-9px in one frame, every run, on main as well as the
+  branch (checked twice each). The fold to the rail lands in one step at the end instead of moving with the chat.
 - (Dec 17, the hierarchy review) Cut off at 1024: 9 of Sales' 12 tile names end in an ellipsis, and two read "Outbound d…", so
   you can't tell them apart; Work's in-progress detail cuts a figure in half ("$40.0…"), still cut at 2560 with room to spare.
   Names take two balanced lines (or the grid drops a column under 1180); a detail line never cuts a number. On main too.
