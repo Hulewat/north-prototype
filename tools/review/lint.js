@@ -80,6 +80,14 @@ const HZ_CHECKS = () => {
     if (getComputedStyle(e).color !== NAVY || !vis(e)) continue;
     let acts = false; for (let a = e, k = 0; a && k < 5; a = a.parentElement, k++) if (getComputedStyle(a).cursor === 'pointer') { acts = true; break; } // a row you can click is a move
     if (!acts) { out.push(`navy words you can't act on (words are graphite, detail slate): ${name(e)}`); hit++; } }
+  // 27b. and the other way: a move whose only words came out graphite reads as a word you can't act on (Dec 17: Work's See 6 more,
+  // caught by eye after the walk). A row with a name and its detail is a row, not a text move: it has two or more texts
+  const GRAPHITE = 'rgb(35, 37, 40)';
+  for (const m of document.querySelectorAll('button, a, [role=button]')) { if (m.closest(SKIP + ', nav, aside, .side, [role=tablist], [role=menu], [role=listbox], [role=tab]') || !vis(m)) continue;
+    const kin = m.parentElement ? [...m.parentElement.children].filter((k) => k.tagName === m.tagName && k.className === m.className).length : 0;
+    if (kin >= 7) continue; // a grid of cells you can pick (a month's days) is words; the chosen one is what's on (DESIGN-RULES, the walk's calls)
+    const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg') && getComputedStyle(x).display !== 'none'); if (texts.length !== 1 || !vis(texts[0])) continue; // counted whether or not each is on screen: a row half past the screen's edge is still a row
+    if (getComputedStyle(texts[0]).color === GRAPHITE && (texts[0].textContent || '').trim().length < 48) out.push(`a move in graphite reads as a word (moves are navy): ${name(m)}`); }
   return out;
 };
 
