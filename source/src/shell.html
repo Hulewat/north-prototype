@@ -32,6 +32,17 @@
   /* The Agents stage, dark and light */
   --night: #0e1620; --night-lift: #1b2836; --night-deep: #080c11; --on-dark: #e9eef3; --night-text: #cfe0ee; --meet-night: #0a1a29; --coal: #17191d; --coal-deep: #0d0e11; --coal-lift: #1b1d22; --graphite: #232528; --stage-on: #7cc4c9; --stage-behind: #b4a1ff; --stage-need: #c4142f; --stage-run: #d9a441; --brick: #c2412c; --rail: #d3dbe2;
   --font: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* THE HIERARCHY FOUNDATION (DESIGN-RULES "Hierarchy"; Seth, Dec 16-17: "ramp in linear use negative space in such a good way and
+     hierarchy"; "i want this built into the rules and spacing and creating components"). Every component takes its words, its type
+     and its space from these, never a raw colour or gap. Pages walk onto it under html.hz.
+     Words by role: what you read, the detail beside it, a label you glance at, and navy only for a move or what's on */
+  --words: var(--graphite); --detail: var(--slate); --label: var(--mute); --move: var(--navy);
+  /* Type by role: one real step between a section and its rows (a section title outranks a row by size AND weight) */
+  --type-page: 500 28px/34px var(--font); --type-section: 600 18px/26px var(--font); --type-group: 500 13px/18px var(--font);
+  --type-row: 500 14px/20px var(--font); --type-detail: 400 14px/21px var(--font); --type-figure: 500 28px/34px var(--font);
+  /* Space in three steps you can see: a name sits ON what it names, a new group is clearly further, a new section further again.
+     Rows keep their own padding. Never one even step down a page */
+  --step-on: 6px; --step-group: 48px; --step-section: 104px;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='7'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1' intercept='-0.25'/%3E%3CfeFuncG type='linear' slope='1' intercept='-0.25'/%3E%3CfeFuncB type='linear' slope='1' intercept='-0.25'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme: light;
 }
@@ -7470,6 +7481,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
    safe area), and in the desktop's phone frame, which has none, as far down as the frame's own top bar (Seth, Dec 16: "the top
    icons are so high up"; Dec 14: "at 13 they sat too high in the corner"). --sat is the phone's top inset */
 .mx { --sat: env(safe-area-inset-top, 0px); }
+.mx { --step-group: 40px; --step-section: 80px; --type-section: 600 21px/28px var(--font); --type-row: 500 16px/22px var(--font); --type-detail: 400 14px/20px var(--font); } /* the phone's steps: the same three, sized for a thumb's screen */
 .mx.is-framed { --sat: 13px; }
 .mx .ndp-back, .mx .ndp-later { top: calc(var(--sat) + 10px); } /* the page's top bar is sat + 8 and 44 tall: its 40px circle sits 2px in */
 .mx .nmc-vacts { top: calc(var(--sat) + 14px); }
@@ -10092,26 +10104,29 @@ a.st-av:focus-visible { outline: none; }
 .mst-r .mch-pick .mmt-dm-b { height: 36px; } /* a row with a menu is a one-line row, 52 tall */
 .mst-qd .mmt-dm-b { height: 32px; font-size: 14px; }
 .tg.is-big::after { content: ""; position: absolute; inset: -9px -7px; } /* a thumb's room around a toggle */
-/* ---- the hierarchy layer, on trial (html.hz; main.jsx ?h=1; Seth, Dec 16). Four rules, tried on Settings first:
-   1. Space by structure: inside a row 4, row to row its own padding, group to group 32, section to section 80 (desktop) / 64 (phone).
-   2. Words by role: content in graphite, detail in slate, labels in mute; navy only for what you can act on, and what's on.
-   3. One real step between a section and its rows: the section title 18/600 (phone 21/600) over 14/500 (phone 16/500) rows.
+/* ---- the hierarchy layer (html.hz; Seth, Dec 16-17). The foundation's tokens are in :root (--words, --type-*, --step-*); a page
+   walks onto it here, under .hz, so nothing moves until it's walked. Settings, Your Day, Sales and Work wear it (?h=0 shows a page
+   without it; ?h=1 turns it on everywhere). Four rules (DESIGN-RULES "Hierarchy"):
+   1. Space by structure: a name on what it names (--step-on), rows their own padding, group to group --step-group, section to
+      section --step-section. Never one even step.
+   2. Words by role: --words, --detail, --label; --move (navy) only for what you can act on, and what's on.
+   3. One real step between a section and its rows: --type-section over --type-row.
    4. Space instead of lines: a section's title sits in its own column on a wide page (Stripe, Linear, Ramp), hairlines only
       between the rows of one list. Today (no .hz) every head and body is display: contents, so nothing moves. */
 .st-sh, .st-sb { display: contents; }
 .st-lead2 { display: none; }
-.hz .st { --hz-text: var(--graphite); --hz-detail: var(--slate); }
+.hz .st { --hz-text: var(--words); --hz-detail: var(--detail); } /* Settings reads the foundation (:root) */
 .hz .st .dhp-head h1 { color: var(--hz-text); }
-.hz .st .dh { max-width: 1040px; gap: 104px; }
+.hz .st .dh { max-width: 1040px; gap: var(--step-section); }
 .hz .st-s { display: grid; grid-template-columns: 288px minmax(0, 1fr); column-gap: 56px; align-items: start; }
 .hz .st-sh { display: block; }
 .hz .st-sb { display: block; min-width: 0; }
-.hz .st .dh-sec { display: block; margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; color: var(--hz-text); }
+.hz .st .dh-sec { display: block; margin: 0; font: var(--type-section); letter-spacing: -.01em; color: var(--hz-text); }
 .hz .st .st-lead, .hz .st-lead2 { display: block; margin: 8px 0 0; max-width: 34ch; font-size: 14px; line-height: 21px; color: var(--hz-detail); }
 .hz .st-sec-r > span { display: block; margin-top: 6px; font-size: 14px; line-height: 21px; color: var(--hz-detail); }
-.hz .st-gh { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); }
+.hz .st-gh { margin: 0; font: var(--type-group); color: var(--label); }
 .hz .st-gh + .st-rows > li:first-child { padding-top: 6px; min-height: 40px; } /* a group's name sits on its rows, not between them */
-.hz .st-g + .st-g { margin-top: 48px; } /* row to row 28 of air, group to group 62: a new group reads as one */
+.hz .st-g + .st-g { margin-top: var(--step-group); } /* row to row 28 of air, group to group 62: a new group reads as one */
 .hz .st-sb > .st-g:first-child .st-gh, .hz .st-sb > .st-rows:first-child { margin-top: -2px; }
 .hz .st-rows > li { min-height: 56px; padding: 14px 0; }
 .hz .st-l b { color: var(--hz-text); }
@@ -10123,7 +10138,7 @@ a.st-av:focus-visible { outline: none; }
 .hz .st-app { color: var(--hz-text); }
 @media (max-width: 1180px) { .hz .st-s { grid-template-columns: minmax(0, 1fr); row-gap: 20px; } } /* a small laptop: the title over its rows */
 /* the phone: the same rules in the phone's sizes */
-.hz .mst { --hz-text: var(--graphite); --hz-detail: var(--slate); }
+.hz .mst { --hz-text: var(--words); --hz-detail: var(--detail); }
 .hz .mst h1, .hz .mst .mhm-h h3, .hz .mst .mtm-rt b { color: var(--hz-text); }
 .hz .mst .mhm-h h3 { font-size: 21px; line-height: 28px; }
 .hz .mst .mhm-h p, .hz .mst .mtm-rt small { color: var(--hz-detail); }
@@ -10131,10 +10146,11 @@ a.st-av:focus-visible { outline: none; }
 .hz .mst .mtm-rt b { font-size: 16px; line-height: 22px; }
 .hz .mst .mtm-rt small { font-size: 14px; line-height: 20px; }
 .hz .mst-me .mtm-rt b { font-size: 20px; line-height: 26px; font-weight: 600; }
-.hz .mst-g + .mst-g { margin-top: 40px; }
+.hz .mst-g + .mst-g { margin-top: var(--step-group); }
 .hz .mst-gh { margin: 0; }
 .hz .mst-gh + .mtm-rows > li:first-child .mtm-r { padding-top: 2px; min-height: 44px; }
 .hz .mst .mhm-s > :not(header) + .mhm-sec { margin-top: 40px; } /* sections 80 apart, groups 40, rows their own: three steps */
+.hz .mhm-sec > .mhm-h + .mst-g { margin-top: calc(var(--step-group) / 2 - 14px); } /* a section's title to its first group's name: half a group step (20 on the phone, the section's 14 gap plus 6), so the name sits on its rows, not between them (lint 26) */
 .hz .mtm-r.mst-r { min-height: 56px; padding-top: 10px; padding-bottom: 10px; }
 /* ---- Settings, second layout (html.sv2, on with the hierarchy layer; Seth, Dec 16). Desktop: your profile in its own column that
    stays while everything else scrolls on the right, each section's title over its rows. Phone: the sections in North's card (paper
@@ -10178,7 +10194,7 @@ a.st-av:focus-visible { outline: none; }
 .sv2 .mst .mtm-r { padding-left: 16px; padding-right: 16px; }
 .sv2 .mst .mst-tip { margin: -4px 16px 0; }
 .sv2 .mst .mtm-rows > li.has-tip { padding-bottom: 12px; } /* the line's room is inside the card, never a gap through it */
-.sv2 .mst-gh { margin: 0 0 8px 2px; }
+.sv2 .mst-gh { margin: 0 0 calc(var(--step-on) - 1px) 2px; } /* a group's name ON its card: --step-on (6) to the card's paper, past its 1px edge */
 .sv2 .mst .mst-gh + .mtm-rows > li:first-child .mtm-r { padding-top: 10px; min-height: 56px; }
 .sv2 .mst-pro { display: block; }
 .sv2 .mst-me .mst-role { display: none; }

@@ -21,13 +21,48 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - The greeting's left edge (x265). Left-aligned blocks line up on it.
 - The gap below a pane matches the gap above it.
 
-## Type
+## Hierarchy: the foundation (Seth, Dec 16-17: "ramp in linear use negative space in such a good way and hierarchy"; "i want this built into the rules and spacing and creating components")
+North's craft is space and a clear order of importance, not size or weight. Every screen and every component takes its words, its
+type and its space from these tokens (shell.html `:root`; the design system's tokens.json), never a raw colour, size or gap.
+A page walks onto it under `html.hz` (Settings, Your Day, Sales and Work so far; `?h=0` shows a page without it, `?h=1` turns it
+on everywhere). A page not yet walked is drift: it's listed in `design-system/project/drift.md` until it is.
+
+**Words by role.** What a word is decides its colour, never what's near it.
+- `--words` (graphite #232528): what you read. A row's name, a title, a figure, a sentence.
+- `--detail` (slate #5f6b76): the context beside or under it. One line, never a second detail under the first.
+- `--label` (mute #7f7f7f): a label you glance at. A group's name, a date, an axis.
+- `--move` (navy #093555): only what you can act on (a text move, a button, a link) and what's on (the chosen tab, a toggle
+  that's on, the selected row's name). Navy you can't act on reads as a link that doesn't work.
+- Data keeps its colours (navy-fill, the chart steps, sea, berry, salmon); those are marks, not words.
+
+**Type by role.** One real step between a section and what's in it: the section's title outranks its rows by size AND weight.
+- `--type-page` 28/34 500 · `--type-section` 18/26 600 (phone 21/28) · `--type-group` 13/18 500 in `--label` ·
+  `--type-row` 14/20 500 (phone 16/22) · `--type-detail` 14/21 400 (phone 14/20) · `--type-figure` 28/34 500.
+- Inside one block, two of these at most (lint 25). A label is one style (never a bold word with a lighter qualifier).
+
+**Space in three steps you can see** (Seth, Dec 16: "the spacing between sections is all even and the spacing of subtitles").
+- `--step-on` 6: a name sits ON what it names (a group's name on its rows, a title on its lead).
+- Rows sit apart by their own padding (14 top and bottom on desktop, 56 tall; 10 and 56 on the phone).
+- `--step-group` 48 (phone 40): a new group within a section.
+- `--step-section` 104 (phone 80): a new section.
+- Never one even step down a page: a label as far from its rows as from the group above belongs to neither (lint 26).
+
+**Space instead of lines.** On a wide page a section's title sits in its own column (Stripe, Linear, Ramp), its rows beside it;
+under 1180 the title sits over its rows. Hairlines only between the rows of one list, and they run full width.
+
+**Making a component.** Before drawing anything, name its parts by role: which words are `--words`, which `--detail`, which are
+a `--move`; which type role each takes; where its steps fall. Build it from the tokens (`color: var(--words)`, `font:
+var(--type-row)`, `gap: var(--step-group)`), then put the same names in its comment. A number that isn't a token is a finding
+unless the comment says why (a chart's geometry, a face's size). A component that needs a fourth step or a new role is a
+design call for Seth, not a new number.
+
+## Type (pages not yet walked onto the hierarchy)
 - **Inside a block:** 14 and 13px, weights 400 and 500. A row's name and a figure may be 600; a section's heading is 15px
   (Seth, Dec 15: the pages use them, the rule follows the pages).
 - **Page title:** the one larger size, set in medium.
 - **Lists:** compact rows on hairlines, with faces 24–28px.
 
-## Color roles
+## Color roles (data and status; words take the hierarchy's roles)
 - **Navy:** the primary action.
 - **Salmon:** a target, or something live.
 - **Dark red:** behind.
@@ -341,10 +376,8 @@ No line of text ends with one word alone on it, anywhere. Prose is `text-wrap: p
 name, a menu's option) is `balance`, set once in shell.html for every tag, so nothing needs to ask for it. A status that must stay
 whole ("Orin is writing…") is one line (nowrap) and the title beside it gives way. lint 23 checks every phone page.
 
-## Space has three steps you can see (Seth, Dec 16: "the spacing between sections is all even and the spacing of subtitles")
-A group's name sits on its rows (6px), rows sit apart by their own padding, a new group sits clearly further (48 more), a new section
-further again (104 on desktop, 80 on the phone). Never one even step down a page: if a label is as far from its rows as from the
-group above, it reads as belonging to neither.
+## Space has three steps you can see
+Now part of the foundation: see "Hierarchy" at the top (`--step-on`, `--step-group`, `--step-section`).
 
 ## Settings (settings.jsx, msettings.jsx; Seth, Dec 16)
 Built twice in a day: the first was "lazily put together" (Seth), so the second started from how Claude, Linear and Notion do
@@ -365,8 +398,8 @@ it. Same groups on desktop and the phone, one store (a choice on one shows on th
   list (Seth: "level 3 4 and 5 are all the way over there … more type styles … do we need that title"); the level, how far to
   the next and the OKs behind it are the hover's. A row isn't a link (Seth: "what would clicking … taking me here do … is that
   the best path?"): Agents opens on a team photo that says nothing about this agent. Highest first.
-- **It wears the hierarchy layer** (Seth: "yes i like this much better"): words in graphite, detail in slate, navy only for moves
-  and what's on, section titles 18/600 in their own column on a wide page. `?h=0` shows it without, to compare.
+- **It was the first page on the hierarchy** (Seth: "yes i like this much better"), and it reads the foundation's tokens. `?h=0`
+  shows it without, to compare.
 - **What agents do without asking: one toggle per kind of action** (Seth: "toggles"), on = it just happens. Grouped by who sees
   the result, as Claude splits a connector's read-only and write tools: Only you see it (on), Someone else sees it (off),
   Routines. Notion has one switch for all of it; North gives each kind its own, because trust is earned per kind.

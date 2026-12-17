@@ -2,11 +2,12 @@
 // lint.js: North's taste checks, read straight from the page (no screenshots, no model). About 30 seconds an area.
 // Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work, team, health, agents, settings, desk; omit for all)
 // desk is desktop, at 1024 and 2560: its surfaces (pills, white boxes with an edge, grey moves) and chart labels under 9px
+// Pages that wear the hierarchy (html.hz) are also checked against it (26: three steps of space, 27: navy only for moves)
 // Each check is one of Seth's corrections turned into a rule a script can test. A finding prints the screen, the element and
 // what's wrong. Exit 1 when anything is found. Add a check here whenever Seth corrects something a script could catch.
 const path = require('path');
 const { chromium, devices } = require('playwright');
-const URL = 'file://' + path.resolve(process.env.LINT_FILE || path.resolve(__dirname, '../../index.html')); // LINT_FILE: check another build (to prove a new check catches the old bug)
+const URL = 'file://' + path.resolve(process.env.LINT_FILE || path.resolve(__dirname, '../../index.html')) + (process.env.LINT_QS || ''); // LINT_FILE: check another build (to prove a new check catches the old bug)
 const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health', 'agents', 'settings', 'desk'];
 
 // desktop's surfaces (Seth, Dec 16 "Tonight" 5: "lint's surface checks read only the phone", so a white dropdown on a cream tile
@@ -29,7 +30,7 @@ const DESK_CHECKS = () => {
   }
   for (const e of [...document.querySelectorAll('button, [role=button], a')].filter(vis)) {
     const c = getComputedStyle(e), txt = (e.innerText || '').trim();
-    if (!txt || txt.length > 40 || txt.includes('\n') || e.matches('[role=tab], [aria-pressed], [aria-selected]') || e.closest('nav, aside, .sb, .side, [role=tablist], [role=menu], [role=listbox]')) continue;
+    if (!txt || txt.length > 40 || txt.includes('\n') || e.matches('[role=tab], [aria-pressed], [aria-selected]') || e.matches('.mg-mini-d.is-out') /* a month's calendar greys the days of the months beside it: the convention */ || e.closest('nav, aside, .sb, .side, [role=tablist], [role=menu], [role=listbox]')) continue;
     if (grey(c.color) && (rgb(c.backgroundColor)[3] ?? 1) < 1) out.push(`grey move (looks disabled): ${name(e)}`);
   }
   // 25. a row speaks in at most two type styles, size, weight and colour together (Seth, Dec 16: Settings' crew row, a name, a level
@@ -47,6 +48,36 @@ const DESK_CHECKS = () => {
   for (const t of document.querySelectorAll('svg text')) { if (!vis(t) || !t.textContent.trim() || t.closest('.wk-pic, [class*="thumb"], [class*="-pic"], [class*="cover"], [aria-hidden="true"]')) continue; // a thumbnail is a picture of a chart, drawn small on purpose
     const svg = t.ownerSVGElement, vb = svg && svg.viewBox && svg.viewBox.baseVal, k = vb && vb.width ? svg.getBoundingClientRect().width / vb.width : 1, px = parseFloat(getComputedStyle(t).fontSize) * k;
     if (px < 9) out.push(`chart label ${px.toFixed(1)}px (under 9): ${name(t)} in ${name(svg.parentElement)}`); }
+  return out;
+};
+
+// the hierarchy (DESIGN-RULES "Hierarchy"; Seth, Dec 17: "i want this built into the rules and spacing and creating components").
+// Run on any screen that wears the layer (html.hz), phone and desktop; a page not yet walked onto it isn't checked against it
+const HZ_CHECKS = () => {
+  if (!document.documentElement.classList.contains('hz')) return [];
+  const out = [], vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!(r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && c.visibility !== 'hidden' && +c.opacity > 0.05)) return false;
+    for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const ac = getComputedStyle(a); if (+ac.opacity < 0.05) return false; if (ac.overflow === 'visible') continue; const q = a.getBoundingClientRect(); if (r.bottom <= q.top || r.top >= q.bottom) return false; } return true; };
+  const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
+  const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+  const SKIP = 'svg, .dialkit, [class*="dialkit"], .tip, [role=tooltip], [aria-hidden="true"], .wk-pic, [class*="-pic"], [class*="thumb"], [class*="cover"], .bcv, .sr, .sr-only, input, textarea, [contenteditable]';
+  // 26. three steps you can see: a section's or a group's name sits on what it names, clearly closer to it than to what's above
+  // (Seth, Dec 16: "the spacing between sections is all even and the spacing of subtitles"). Measured in the column the name sits
+  // in: the nearest box under it and the nearest above it
+  const boxes = [...document.querySelectorAll('body *')].filter((e) => !e.closest(SKIP) && (own(e) || /^(IMG|BUTTON|LI|SVG)$/i.test(e.tagName)) && vis(e)).map((e) => [e, e.getBoundingClientRect()]);
+  for (const h of [...document.querySelectorAll('h2, h3, h4, .dh-sec, .st-gh, .mst-gh, .mhm-h h3, [role=heading]')].filter((e) => vis(e) && !e.closest(SKIP + ', header, nav, aside, [role=menu], [role=dialog]'))) {
+    const r = h.getBoundingClientRect(), over = (q) => q.left < r.left + Math.max(40, r.width * 0.5) && q.right > r.left;
+    let below = Infinity, above = Infinity;
+    for (const [e, q] of boxes) { if (h.contains(e) || e.contains(h) || !over(q)) continue;
+      if (q.top >= r.bottom - 1) below = Math.min(below, q.top - r.bottom); else if (q.bottom <= r.top + 1) above = Math.min(above, r.top - q.bottom); }
+    if (!isFinite(below) || !isFinite(above) || below > 120) continue;
+    if (above < below * 1.5 + 8) out.push(`a name as far from what it names (${Math.round(below)}px) as from what's above it (${Math.round(above)}px): ${name(h)}`);
+  }
+  // 27. words by role: navy is for a move and what's on. Navy words you can't act on read as a link that doesn't work
+  const NAVY = 'rgb(9, 53, 85)', MOVE = 'a, button, [role=button], [role=tab], [role=option], [role=menuitem], [role=switch], [role=link], label, select, summary, [aria-selected="true"], [aria-current], [aria-pressed="true"], .is-on, .on, .is-sel';
+  let hit = 0; for (const e of document.querySelectorAll('body *')) { if (hit > 6 || !own(e) || e.closest(SKIP + ', ' + MOVE)) continue;
+    if (getComputedStyle(e).color !== NAVY || !vis(e)) continue;
+    let acts = false; for (let a = e, k = 0; a && k < 5; a = a.parentElement, k++) if (getComputedStyle(a).cursor === 'pointer') { acts = true; break; } // a row you can click is a move
+    if (!acts) { out.push(`navy words you can't act on (words are graphite, detail slate): ${name(e)}`); hit++; } }
   return out;
 };
 
@@ -180,7 +211,7 @@ const CHECKS = () => {
   // its own (it isn't a section break)
   for (const col of document.querySelectorAll('.mhm-s, .mwk-body, .mag-team')) { if (!vis(col)) continue; const kids = [...col.children].filter(vis);
     for (let i = 1; i < kids.length; i++) { const k = kids[i], prev = kids[i - 1]; if (!k.classList.contains('mhm-sec') || prev.tagName === 'HEADER') continue;
-      const g = k.getBoundingClientRect().top - prev.getBoundingClientRect().bottom; if (g < 55) { out.push(`a section ${Math.round(g)}px under the block above it (56): ${name(k)}`); break; } } }
+      const g = k.getBoundingClientRect().top - prev.getBoundingClientRect().bottom, need = document.documentElement.classList.contains('hz') ? 76 : 55; if (g < need) { out.push(`a section ${Math.round(g)}px under the block above it (${need + 1 > 60 ? 80 : 56}): ${name(k)}`); break; } } }
   // 23. no orphan: a line of text never ends with one word alone on its last line (Seth, Dec 16: "I also never want orphan text")
   { let hit = 0; for (const e of document.querySelectorAll('p, small, b, span, h1, h2, h3, h4, h5, h6, li, button, a, em, dd, dt, div')) {
       if (hit > 4 || !vis(e) || e.closest('svg, [aria-hidden="true"], .tip, input, textarea')) continue; const kids = [...e.childNodes]; if (!kids.length || kids.some((k) => k.nodeType !== 3)) continue;
@@ -275,9 +306,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   for (const a of AREAS) for (const [label, go] of STATES[a] || []) {
     try { await go(); } catch (e) { console.log(`(skipped ${a} / ${label}: not reachable from here on this build)`); continue; }
     // check the screen at the top, then scrolled through, so what's below the fold is checked too
-    const found = new Set(await p.evaluate(CHECKS));
+    const found = new Set([...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS)]);
     for (let k = 0; k < 3; k++) { const moved = await p.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.getClientRects().length) { const y = e.scrollTop; e.scrollTop += innerHeight * 0.8; if (e.scrollTop !== y) m = true; } return m; });
-      if (!moved) break; await W(250); (await p.evaluate(CHECKS)).forEach((x) => found.add(x)); }
+      if (!moved) break; await W(250); [...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS)].forEach((x) => found.add(x)); }
     await scrollAll();
     if (found.size) { console.log(`\n${a} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
   }
@@ -288,12 +319,13 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
     const DESK = [['dashboard', () => go('#dashboard')], ['dashboard, a tile open', async () => { await go('#dashboard'); await d.locator('.mtile').first().click(); await d.waitForTimeout(2200); }],
       ['dashboard, a tile window menu', async () => { await d.locator('.mt-range button').first().click().catch(() => {}); await d.waitForTimeout(600); }],
       ['company health', () => go('#company-health')], ['arr movement', () => go('#arr-movement')], ['work', () => go('#work')],
+      ['your day', () => go('#your-day')], ['sales', () => go('#dept-sales')], ['settings', () => go('#settings')],
       ['a file page', async () => { await go('#work'); await d.locator('.wk-tile, .wk-card, [data-file]').first().click().catch(() => {}); await d.waitForTimeout(1800); }]];
     for (const [label, step] of DESK) {
       try { await step(); } catch (e) { console.log(`(skipped desk ${w} / ${label}: not reachable)`); continue; }
-      const found = new Set(await d.evaluate(DESK_CHECKS));
+      const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS)]);
       for (let k = 0; k < 3; k++) { const moved = await d.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollTop + e.clientHeight < e.scrollHeight - 2) { e.scrollTop += e.clientHeight * 0.8; m = true; } return m; });
-        if (!moved) break; await d.waitForTimeout(300); (await d.evaluate(DESK_CHECKS)).forEach((x) => found.add(x)); }
+        if (!moved) break; await d.waitForTimeout(300); [...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS)].forEach((x) => found.add(x)); }
       if (found.size) { console.log(`\ndesk ${w} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
     }
     await dc.close();

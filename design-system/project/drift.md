@@ -2,6 +2,13 @@
 
 What the prototype still renders against the system above, checked on December 9. Ranked by how much each one shows; each has the fix that brings it back. What has already been brought back is listed at the end, so nobody fixes it twice.
 
+## Not yet on the hierarchy (Dec 17)
+
+The foundation (DESIGN-RULES "Hierarchy": words by role, type by role, three steps of space) is the system. A page is drift until
+it's walked onto it under `html.hz`. On it: Settings, Your Day, Sales, Work. Still to walk: the Dashboard, Company Health, ARR
+movement, Agents, the other team pages (they share Sales' bones), a file or task page, the chat, and their phone twins. Each walk
+is one page, both widths and the phone, checked with lint 26 and 27 before it counts.
+
 ## Still open
 
 | # | What | Where | Fix |
