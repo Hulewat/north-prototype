@@ -6,6 +6,11 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Dec 17) The system page: a part's notes (an absolute .side on a wide page, e.g. #c-Answer) sometimes land under the page
+  (y1256, the window's width) instead of on the right: main at 1200, tonight's branch at 1024, 3.5s after opening. Both builds,
+  different widths each run: its placement is a race. Find what positions it and place it once, after layout.
+- (Dec 17) NIGHTLY's first-night tools still aren't built: heavy.js (long real content through the data), same.js (one part
+  measured across every phone page) and foundation.js's day pass. The ship and the Tonight list took Dec 17's night.
 - The narrow desktop (561–960 wide) is now what anyone shrinking a window sees (Dec 16), but nothing checks it: turn() steps
   aside below 960, and north-turns, lint and case-align never open it. Seen at 960/800/600: the foot bar's fade sits over the
   last card. Add 800 to the day checks and every width down to 561 to `--all`.
