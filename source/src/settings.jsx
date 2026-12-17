@@ -140,7 +140,8 @@ export function Avatar({ me, phone }) {
 // Settings wears the hierarchy layer (Seth, Dec 16: "yes i like this much better") and its second layout (sv2: your profile in its
 // own column on desktop, the sections in North's cards on the phone: "can we build out the profile on the left side and everything
 // else scroll on the right … should we put the sections in cards for mobile"). ?h=0 shows it without either, to compare
-export function useHz() { useEffect(() => { if (/[?&]h=0\b/.test(location.search)) return; const r = document.documentElement, had = r.classList.contains("hz"); r.classList.add("hz", "sv2");
+export function useHz() { useLayoutEffect(() => { // before the first paint, so the page never lands one frame late (north-turns: Work › Settings snapped 246px at 1024)
+   if (/[?&]h=0\b/.test(location.search)) return; const r = document.documentElement, had = r.classList.contains("hz"); r.classList.add("hz", "sv2");
   return () => { r.classList.remove("sv2"); if (!had && !/[?&]h=1\b/.test(location.search)) r.classList.remove("hz"); }; }, []); }
 // your crew levels up (Seth, Dec 16: "lets see 1": the trust you've given each agent, as a game; Team, Sees and Time zone
 // were "who cares"). Each agent has a level, from the approvals log: what you OK'd as the agent wrote it, this quarter (sample).
