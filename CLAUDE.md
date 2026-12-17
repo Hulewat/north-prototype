@@ -12,6 +12,10 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
 - Before making anything, look at what already exists: the product's component, its animation, an established move, a published
   prototype. Use that; never make a new version of something North already does (Seth, Dec 14: "why are you creating an animation
   new that already exists"). Then look at the result: no overlaps, nothing cut off, nothing crowding a label.
+- Build every component and every page from the hierarchy (DESIGN-RULES "Hierarchy"; Seth, Dec 17: "i want this built into the
+  rules and spacing and creating components"): name its parts by role first (words, detail, label, move), then take colour, type
+  and space from the tokens (`--words`, `--type-row`, `--step-group`), never a raw number. lint 26 and 27 check it on every page
+  that wears the layer. It's a foundation, not a job: no nightly run walks pages onto it.
 - The system page shows each component rendered on its own from the design system's bundle (ds.jsx), never a crop of the whole app
   and never a hand-drawn imitation. Serve the local test copy with `<meta charset="utf-8">` first, as the published wrapper does.
 - Watch the clock (Seth, Dec 15: a publish took 5 hours; "there should be a check on your side"). A big job may run long; it may

@@ -11,10 +11,6 @@
   --mtd: #7395b3; /* The live month (month to date) in a chart: always a lighter version of its series, so never a separate category. Never text (3.1:1). */
   --graphite: #232528; /* Words: what you read, a row's name, a title, a figure, a sentence (14.9:1 on paper). */
   --slate: #5f6b76; /* Detail: the context beside or under the words, one line (5.3:1 on paper). */
-  --words: var(--graphite); /* Role: what you read. Every component's main text takes this, never a colour by name. */
-  --detail: var(--slate); /* Role: the context beside or under the words. */
-  --label: var(--mute); /* Role: a label you glance at (a group's name, a date, an axis). */
-  --move: var(--navy); /* Role: only what you can act on, and what's on. Navy you can't act on reads as a link that doesn't work. */
   --ink: #545454; /* Secondary text on pages not yet walked onto the hierarchy (7.4:1). New work uses slate. */
   --mute: #7f7f7f; /* Labels you glance at: a group's name, a date, context (grey-6, 3.9:1). The hierarchy's label role. Never text you need to act on. */
   --axis: #7f7f7f; /* Chart axis labels, 11px 500 (grey-6). */
@@ -22,6 +18,10 @@
   --edge: #d3d3d3; /* Tooltip and menu edges, at 0.5px. */
   --rule: #d3d3d3; /* Dividers between sections. */
   --baseline: #d3d3d3; /* A chart's baseline, 1px. */
+  --words: var(--graphite); /* Role: what you read. Every component's main text takes this, never a colour by name. */
+  --detail: var(--slate); /* Role: the context beside or under the words. */
+  --label: var(--mute); /* Role: a label you glance at (a group's name, a date, an axis). */
+  --move: var(--navy); /* Role: only what you can act on, and what's on. Navy you can't act on reads as a link that doesn't work. */
   --grey-0: #ffffff; /* The ramp’s white. Paper (#fefbf9) is the page; white is only for marks on dark fills. */
   --grey-1: #f9f9f9; /* The lightest fill: near-paper surfaces. */
   --grey-2: #ededed; /* Selection, trays, bubbles. */
