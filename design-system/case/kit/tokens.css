@@ -1,6 +1,6 @@
 /* North — generated from tokens.json */
 :root, [data-theme="light"] {
-  --navy: #093555; /* Text, titles and numbers on paper and well (12.3:1 on paper), the primary button's fill, and the main data colour. */
+  --navy: #093555; /* Moves and what's on (12.3:1 on paper): a text move, a button's fill, a link, the chosen tab, a toggle that's on, the selected row's name. Also the main data colour. Never words you only read: those are graphite (the hierarchy, Dec 17). */
   --navy-fill: #1f5a8c; /* A chart with one measure: its bars and line (one series, no categories). Categories use chart-1 to chart-5 instead. */
   --navy-hover: #0f4a73; /* Every navy button’s hover fill. */
   --chart-1: #123e63; /* Categories in a chart, step 1 (deepest). Categories take the steps in order; everything else takes the next. Never text. */
@@ -9,13 +9,19 @@
   --chart-4: #abc8e0; /* Categories in a chart, step 4. Never text. */
   --chart-5: #d3dfea; /* Categories in a chart, step 5. Never text. */
   --mtd: #7395b3; /* The live month (month to date) in a chart: always a lighter version of its series, so never a separate category. Never text (3.1:1). */
-  --ink: #545454; /* Secondary text on paper (7.4:1) and well (6.0:1): context next to a navy title. */
-  --mute: #7f7f7f; /* Quiet text: dates and context (grey-6, 3.9:1). Never text you need to act on. */
+  --graphite: #232528; /* Words: what you read, a row's name, a title, a figure, a sentence (14.9:1 on paper). */
+  --slate: #5f6b76; /* Detail: the context beside or under the words, one line (5.3:1 on paper). */
+  --ink: #545454; /* Secondary text on pages not yet walked onto the hierarchy (7.4:1). New work uses slate. */
+  --mute: #7f7f7f; /* Labels you glance at: a group's name, a date, context (grey-6, 3.9:1). The hierarchy's label role. Never text you need to act on. */
   --axis: #7f7f7f; /* Chart axis labels, 11px 500 (grey-6). */
   --line: #e8e8e8; /* Hairlines and gridlines, at 0.5px. */
   --edge: #d3d3d3; /* Tooltip and menu edges, at 0.5px. */
   --rule: #d3d3d3; /* Dividers between sections. */
   --baseline: #d3d3d3; /* A chart's baseline, 1px. */
+  --words: var(--graphite); /* Role: what you read. Every component's main text takes this, never a colour by name. */
+  --detail: var(--slate); /* Role: the context beside or under the words. */
+  --label: var(--mute); /* Role: a label you glance at (a group's name, a date, an axis). */
+  --move: var(--navy); /* Role: only what you can act on, and what's on. Navy you can't act on reads as a link that doesn't work. */
   --grey-0: #ffffff; /* The ramp’s white. Paper (#fefbf9) is the page; white is only for marks on dark fills. */
   --grey-1: #f9f9f9; /* The lightest fill: near-paper surfaces. */
   --grey-2: #ededed; /* Selection, trays, bubbles. */
@@ -37,11 +43,11 @@
   --page-top: #ebf0f5; /* The top of the page gradient (to paper at 640px). */
   --coral: #ff725c; /* Pace and target only: the line, the dot and the label. Never a category. Never text below 24px except those labels (2.6:1). */
   --alert: #9b1b5a; /* Behind, late, at risk: a berry red, the only red (7.6:1 on paper). */
-  --teal: #0b7d6b; /* Positive: ahead, hit, up. An aqua green, clearly apart from the navy blues. 4.9:1 on paper, so words can use it too. */
+  --teal: #098486; /* Sea: positive, ahead, hit, up (Seth, Dec 14). 4.4:1 on paper, so words at 13px and up can use it. */
   --teal-ink: #076a6c; /* Retired for agent actions (they are purple now). Only older progress strips still use it; never for new work. */
   --purple: #6d4fc2; /* Agents by default: their marks and the actions that hand work to one (Let Riley). Also a chart's second line and the daily trend. A page can give it its own meaning (Company Health's 70–84%, a team's healthy renewals) if it means one thing on that page. */
   --purple-text: #744ccb; /* Purple words. */
-  --up: #0b7d6b; /* Month over month up, inside tooltips. Same as teal. */
+  --up: #098486; /* Month over month up, inside tooltips. Same as teal. */
   --down: #9b1b5a; /* Month over month down, inside tooltips only. The same berry as alert. */
   --shadow-ring: inset 0 0 0 1px rgba(9,53,85,0.22); /* An outlined button's edge. */
   --shadow-check: inset 0 0 0 1px rgba(9,53,85,0.3); /* An empty checkbox. */
@@ -56,7 +62,12 @@
   --space-5: 12px; /* Between a face and its row text; North's mark to its read. */
   --space-6: 16px; /* Between rows of a stack; padding in a panel. */
   --space-7: 24px; /* Between blocks inside a section. */
-  --space-8: 44px; /* Between a page's sections. */
+  --space-8: 44px; /* Between blocks inside a section (a section's own gap is step-section). */
+  --step-on: 6px; /* Step 1 of 3: a name sits ON what it names (a group's name on its rows, a title on its lead). */
+  --step-group: 48px; /* Step 2 of 3: a new group within a section (phone: step-group-phone). Rows between keep their own padding. */
+  --step-section: 104px; /* Step 3 of 3: a new section (phone: step-section-phone). Never one even step down a page. */
+  --step-group-phone: 40px; /* Step 2 on the phone. */
+  --step-section-phone: 80px; /* Step 3 on the phone. */
   --page-wide: 50px; /* Content padding at the widest window. */
   --page-mid: 43px; /* Content padding, mid width. */
   --page-narrow: 40px; /* Content padding, narrow. */
@@ -70,11 +81,13 @@
   --text-page-title: 500 28px/34px var(--font-sans); /* A page's name: Dashboard, a team, a deal. */
   --text-detail-title: 500 24px/32px var(--font-sans); /* Something opened inside a page (a meeting). */
   --text-card-title: 500 20px/26px var(--font-sans); /* A card's or feature's title: bigger than a section, smaller than a page. */
-  --text-section: 500 16px/22px var(--font-sans); /* A section's heading, its count in the same style. */
+  --text-section: 600 18px/26px var(--font-sans); /* A section's title, its count in the same style, in words colour: one real step over its rows, by size and weight (phone 21/28). */
+  --text-group: 500 13px/18px var(--font-sans); /* A group's name inside a section, in label colour, sitting on its rows (step-on). */
   --text-north-read: 500 16px/24px var(--font-sans); /* North's read under a page title, in navy, after the mark. */
   --text-answer: 400 15px/22px var(--font-sans); /* North's words in the chat, and a card's one CTA. */
-  --text-row-title: 500 14px/20px var(--font-sans); /* A list row's title, navy. */
-  --text-row-context: 400 13px/20px var(--font-sans); /* Context beside or under a row title, mute or ink. */
+  --text-row-title: 500 14px/20px var(--font-sans); /* A list row's title, in words colour (graphite); navy only when the row is a move (phone 16/22). */
+  --text-detail: 400 14px/21px var(--font-sans); /* The context beside or under a row, in detail colour (slate), one line (phone 14/20). */
+  --text-row-context: 400 13px/20px var(--font-sans); /* Context beside or under a row title on pages not yet on the hierarchy; new work uses detail. */
   --text-button: 500 13px/18px var(--font-sans); /* Buttons and text moves. */
   --text-dense: 400 12px/16px var(--font-sans); /* Dense tables and small labels (the ARR table, scores in the sidebar). */
   --text-metric: 500 44px/48px var(--font-sans); /* A key metric tile's value. */
@@ -113,8 +126,15 @@
 }
 .section {
   font-family: var(--font-sans);
-  font-size: 16px;
-  line-height: 22px;
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.group {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 18px;
   font-weight: 500;
   letter-spacing: 0;
 }
@@ -137,6 +157,13 @@
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;
+  letter-spacing: 0;
+}
+.detail {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 400;
   letter-spacing: 0;
 }
 .row-context {

@@ -22,6 +22,17 @@
   /* The Agents stage, dark and light */
   --night: #0e1620; --night-lift: #1b2836; --night-deep: #080c11; --on-dark: #e9eef3; --night-text: #cfe0ee; --meet-night: #0a1a29; --coal: #17191d; --coal-deep: #0d0e11; --coal-lift: #1b1d22; --graphite: #232528; --stage-on: #7cc4c9; --stage-behind: #b4a1ff; --stage-need: #c4142f; --stage-run: #d9a441; --brick: #c2412c; --rail: #d3dbe2;
   --font: "Instrument Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* THE HIERARCHY FOUNDATION (DESIGN-RULES "Hierarchy"; Seth, Dec 16-17: "ramp in linear use negative space in such a good way and
+     hierarchy"; "i want this built into the rules and spacing and creating components"). Every component takes its words, its type
+     and its space from these, never a raw colour or gap. Pages walk onto it under html.hz.
+     Words by role: what you read, the detail beside it, a label you glance at, and navy only for a move or what's on */
+  --words: var(--graphite); --detail: var(--slate); --label: var(--mute); --move: var(--navy);
+  /* Type by role: one real step between a section and its rows (a section title outranks a row by size AND weight) */
+  --type-page: 500 28px/34px var(--font); --type-section: 600 18px/26px var(--font); --type-group: 500 13px/18px var(--font);
+  --type-row: 500 14px/20px var(--font); --type-detail: 400 14px/21px var(--font); --type-figure: 500 28px/34px var(--font);
+  /* Space in three steps you can see: a name sits ON what it names, a new group is clearly further, a new section further again.
+     Rows keep their own padding. Never one even step down a page */
+  --step-on: 6px; --step-group: 48px; --step-section: 104px;
   --noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' seed='7'/%3E%3CfeColorMatrix type='matrix' values='0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0.33 0.33 0.33 0 0 0 0 0 0 1'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='1' intercept='-0.25'/%3E%3CfeFuncG type='linear' slope='1' intercept='-0.25'/%3E%3CfeFuncB type='linear' slope='1' intercept='-0.25'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
   color-scheme: light;
 }
@@ -184,7 +195,7 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .sw-proj { border: 0.9px dashed var(--navy); background: var(--paper); }
 
 .seg { position: relative; display: inline-flex; align-items: center; height: 32px; gap: 4.7px; padding: 0 2.8px; background: var(--paper); border: 0.6px solid var(--edge); border-radius: 7px; }
-.seg button { position: relative; height: 26.4px; padding: 0 11.7px; border-radius: 4.7px; font-size: 14px; font-weight: 500; color: var(--ink); transition: color .25s; }
+.seg button { position: relative; white-space: nowrap; height: 26.4px; padding: 0 11.7px; border-radius: 4.7px; font-size: 14px; font-weight: 500; color: var(--ink); transition: color .25s; }
 .seg-sm { height: 28px; gap: 4px; padding: 0 2.5px; border-width: 0.5px; border-radius: 6px; }
 .seg-sm button { height: 23px; padding: 0 10px; font-size: 12px; border-radius: 4px; }
 .seg button.on { color: #fff; }
@@ -5369,6 +5380,7 @@ textarea.ff-i { overflow: hidden auto; max-height: 192px; overflow-wrap: anywher
 .wk-head .wk-bar { margin-top: 22px; } /* in the header, under the title; the band ends 24px under it */
 .wk-bar > .fl-ctl { grid-column: 1 / 3; }
 .wk-find { grid-column: 3 / 5; display: flex; align-items: center; gap: 16px; min-width: 0; }
+@container pg (max-width: 880px) { .wk-bar { grid-template-columns: max-content minmax(0, 1fr); } .wk-bar > .fl-ctl { grid-column: 1; } .wk-find { grid-column: 2; } } /* the tabs need 365px; two columns give them that from a page 880px wide */
 .wk-search { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 10px; box-sizing: border-box; border-radius: 6px; background: var(--paper); box-shadow: inset 0 0 0 0.5px var(--edge); color: var(--mute); cursor: text; transition: box-shadow .2s; }
 .wk-search:focus-within { box-shadow: inset 0 0 0 0.5px rgba(9,53,85,.35); }
 .wk-search input { flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 13px; line-height: 18px; color: var(--navy); }
@@ -6275,7 +6287,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .mg-grid:not(.is-cal) .mg-rc-h.is-stuck { padding-block: 20px 14px; box-shadow: 0 0.5px 0 var(--line); background: rgb(247 249 251 / .88) !important; } /* the page's own colour under frosted glass (sampled from the panel beside it), never a band of its own */
 .mg-grid:not(.is-cal) .mg-rc-h.is-stuck .mg-name { font-size: 16px; line-height: 24px; }
 .mg-rc-sub { display: flex; align-items: center; gap: 16px; }
-.mg-rc-row { display: flex; align-items: center; gap: 24px; } .mg-rc-row .mg-rc-top { flex: 1; min-width: 0; }
+.mg-rc-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; } .mg-rc-row .mg-rc-top { flex: 1 1 240px; min-width: 0; } /* under 240px for the title, the menus go to the next line */
 .mg-rc-acts { display: flex; align-items: center; gap: 16px; flex: none; } /* the links' fills sit in the gap; the last one's text ends on the right edge */
 .mg-rc-acts .mg-dd-l:last-child .mg-rc-l { margin-right: -8px; }
 .mg-rc-tx { margin-top: 10px; }
@@ -6497,6 +6509,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .mg-grid:not(.is-cal) .mg-left { top: -13px; } /* pinned: toggle centred on the stuck title row (pad 12 + line 24/2 = 24 from the top; seg 23 + 28/2 = 37, so −13) */
 .mg-grid.is-cal .mg-left { top: -1px; gap: 24px; } /* pinned: toggle centred on the calendar's pinned header row (16 + 40/2 = 36; 37 − 36 = −1) */ /* the first kind lands on the day-header row: seg bottom + 24 + 17 = row middle */
 .mg-left-b { display: flex; flex-direction: column; gap: 24px; }
+@container pg (max-width: 860px) { .mg-grid:not(.is-cal) .mg-left { position: static; } } /* one column: the list sits above the recap and scrolls with it; pinned, the recap scrolled up over it (heavy.js, Dec 17) */
 .mg-kinds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .mg-kinds button { width: 100%; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 12px; border-radius: 6px; font-size: 14px; font-weight: 500; color: var(--navy); text-align: left; transition: color .2s; }
 .mg-kinds i { width: 12px; height: 12px; border-radius: 4px; background: color-mix(in srgb, var(--c) 75%, var(--paper)); transition: background-color .2s; }
@@ -7458,6 +7471,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
    safe area), and in the desktop's phone frame, which has none, as far down as the frame's own top bar (Seth, Dec 16: "the top
    icons are so high up"; Dec 14: "at 13 they sat too high in the corner"). --sat is the phone's top inset */
 .mx { --sat: env(safe-area-inset-top, 0px); }
+.mx { --step-group: 40px; --step-section: 80px; --type-section: 600 21px/28px var(--font); --type-row: 500 16px/22px var(--font); --type-detail: 400 14px/20px var(--font); } /* the phone's steps: the same three, sized for a thumb's screen */
 .mx.is-framed { --sat: 13px; }
 .mx .ndp-back, .mx .ndp-later { top: calc(var(--sat) + 10px); } /* the page's top bar is sat + 8 and 44 tall: its 40px circle sits 2px in */
 .mx .nmc-vacts { top: calc(var(--sat) + 14px); }
@@ -7646,10 +7660,10 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mwk-cancel { flex: none; padding: 0; border: 0; background: none; font: inherit; font-size: 15px; color: var(--navy); cursor: pointer; }
 /* + : what you can start, out of the button */
 .mwk-veil { position: absolute; inset: 0; z-index: 32; }
-.mwk-make { position: absolute; z-index: 33; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 66px); transform-origin: 90% 0; min-width: 200px; display: flex; flex-direction: column; padding: 6px; border-radius: 12px;
+.mwk-make { position: absolute; z-index: 33; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 66px); transform-origin: 90% 0; min-width: 200px; max-width: calc(100vw - 32px); display: flex; flex-direction: column; padding: 6px; border-radius: 12px;
   background: rgba(255,255,255,.72); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); box-shadow: inset 0 0 0 .5px rgba(9,53,85,.14); }
 .is-framed .mwk-make { top: 70px; }
-.mwk-make button { height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 15px; text-align: left; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mwk-make button { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: none; font: inherit; font-size: 15px; text-align: left; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mwk-make button:active { background: rgba(9,53,85,.06); }
 .mwk-make button.is-up { margin-top: 4px; position: relative; }
 .mwk-make button.is-up::before { content: ""; position: absolute; left: 12px; right: 12px; top: -2px; border-top: .5px solid rgba(9,53,85,.12); }
@@ -10080,26 +10094,29 @@ a.st-av:focus-visible { outline: none; }
 .mst-r .mch-pick .mmt-dm-b { height: 36px; } /* a row with a menu is a one-line row, 52 tall */
 .mst-qd .mmt-dm-b { height: 32px; font-size: 14px; }
 .tg.is-big::after { content: ""; position: absolute; inset: -9px -7px; } /* a thumb's room around a toggle */
-/* ---- the hierarchy layer, on trial (html.hz; main.jsx ?h=1; Seth, Dec 16). Four rules, tried on Settings first:
-   1. Space by structure: inside a row 4, row to row its own padding, group to group 32, section to section 80 (desktop) / 64 (phone).
-   2. Words by role: content in graphite, detail in slate, labels in mute; navy only for what you can act on, and what's on.
-   3. One real step between a section and its rows: the section title 18/600 (phone 21/600) over 14/500 (phone 16/500) rows.
+/* ---- the hierarchy layer (html.hz; Seth, Dec 16-17). The foundation's tokens are in :root (--words, --type-*, --step-*); a page
+   walks onto it here, under .hz, so nothing moves until it's walked. Settings, Your Day, Sales and Work wear it (?h=0 shows a page
+   without it; ?h=1 turns it on everywhere). Four rules (DESIGN-RULES "Hierarchy"):
+   1. Space by structure: a name on what it names (--step-on), rows their own padding, group to group --step-group, section to
+      section --step-section. Never one even step.
+   2. Words by role: --words, --detail, --label; --move (navy) only for what you can act on, and what's on.
+   3. One real step between a section and its rows: --type-section over --type-row.
    4. Space instead of lines: a section's title sits in its own column on a wide page (Stripe, Linear, Ramp), hairlines only
       between the rows of one list. Today (no .hz) every head and body is display: contents, so nothing moves. */
 .st-sh, .st-sb { display: contents; }
 .st-lead2 { display: none; }
-.hz .st { --hz-text: var(--graphite); --hz-detail: var(--slate); }
+.hz .st { --hz-text: var(--words); --hz-detail: var(--detail); } /* Settings reads the foundation (:root) */
 .hz .st .dhp-head h1 { color: var(--hz-text); }
-.hz .st .dh { max-width: 1040px; gap: 104px; }
+.hz .st .dh { max-width: 1040px; gap: var(--step-section); }
 .hz .st-s { display: grid; grid-template-columns: 288px minmax(0, 1fr); column-gap: 56px; align-items: start; }
 .hz .st-sh { display: block; }
 .hz .st-sb { display: block; min-width: 0; }
-.hz .st .dh-sec { display: block; margin: 0; font-size: 18px; line-height: 26px; font-weight: 600; letter-spacing: -.01em; color: var(--hz-text); }
+.hz .st .dh-sec { display: block; margin: 0; font: var(--type-section); letter-spacing: -.01em; color: var(--hz-text); }
 .hz .st .st-lead, .hz .st-lead2 { display: block; margin: 8px 0 0; max-width: 34ch; font-size: 14px; line-height: 21px; color: var(--hz-detail); }
 .hz .st-sec-r > span { display: block; margin-top: 6px; font-size: 14px; line-height: 21px; color: var(--hz-detail); }
-.hz .st-gh { margin: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); }
+.hz .st-gh { margin: 0; font: var(--type-group); color: var(--label); }
 .hz .st-gh + .st-rows > li:first-child { padding-top: 6px; min-height: 40px; } /* a group's name sits on its rows, not between them */
-.hz .st-g + .st-g { margin-top: 48px; } /* row to row 28 of air, group to group 62: a new group reads as one */
+.hz .st-g + .st-g { margin-top: var(--step-group); } /* row to row 28 of air, group to group 62: a new group reads as one */
 .hz .st-sb > .st-g:first-child .st-gh, .hz .st-sb > .st-rows:first-child { margin-top: -2px; }
 .hz .st-rows > li { min-height: 56px; padding: 14px 0; }
 .hz .st-l b { color: var(--hz-text); }
@@ -10111,7 +10128,7 @@ a.st-av:focus-visible { outline: none; }
 .hz .st-app { color: var(--hz-text); }
 @media (max-width: 1180px) { .hz .st-s { grid-template-columns: minmax(0, 1fr); row-gap: 20px; } } /* a small laptop: the title over its rows */
 /* the phone: the same rules in the phone's sizes */
-.hz .mst { --hz-text: var(--graphite); --hz-detail: var(--slate); }
+.hz .mst { --hz-text: var(--words); --hz-detail: var(--detail); }
 .hz .mst h1, .hz .mst .mhm-h h3, .hz .mst .mtm-rt b { color: var(--hz-text); }
 .hz .mst .mhm-h h3 { font-size: 21px; line-height: 28px; }
 .hz .mst .mhm-h p, .hz .mst .mtm-rt small { color: var(--hz-detail); }
@@ -10119,11 +10136,73 @@ a.st-av:focus-visible { outline: none; }
 .hz .mst .mtm-rt b { font-size: 16px; line-height: 22px; }
 .hz .mst .mtm-rt small { font-size: 14px; line-height: 20px; }
 .hz .mst-me .mtm-rt b { font-size: 20px; line-height: 26px; font-weight: 600; }
-.hz .mst-g + .mst-g { margin-top: 40px; }
+.hz .mst-g + .mst-g { margin-top: var(--step-group); }
 .hz .mst-gh { margin: 0; }
 .hz .mst-gh + .mtm-rows > li:first-child .mtm-r { padding-top: 2px; min-height: 44px; }
-.hz .mst .mhm-s > :not(header) + .mhm-sec { margin-top: 40px; } /* sections 80 apart, groups 40, rows their own: three steps */
+.hz .mhm-sec > .mhm-h + .mst-g { margin-top: calc(var(--step-group) / 2 - 14px); } /* a section's title to its first group's name: half a group step (20 on the phone, the section's 14 gap plus 6), so the name sits on its rows, not between them (lint 26) */
 .hz .mtm-r.mst-r { min-height: 56px; padding-top: 10px; padding-bottom: 10px; }
+/* ---- the phone's three steps on every page that wears the layer: sections --step-section (80) apart, the 40 of .mhm-s's gap plus
+   this (Settings was first; Your Day, Sales and Work follow) */
+.hz .mhm-s > :not(header) + .mhm-sec { margin-top: calc(var(--step-section) - 40px); }
+.hz .mwk-s > :not(header) + .mhm-sec { margin-top: calc(var(--step-section) - 32px); } /* the work-style scroller (Your Day, Work) keeps a 32 gap */
+/* ---- Your Day on the hierarchy (Seth, Dec 17: "lets see it" on three pages before the rest). Words by role: what you read in
+   graphite, its detail in slate, navy only for the moves (Move Sam back, See 2 more, a day you can pick is a word and today's chip
+   is what's on). The page's own text inherits --words, so a word nobody coloured can't come out navy */
+.hz .home-page.is-day { color: var(--words); }
+.hz .is-day .nd-w b, .hz .is-day .mg-mini-h b, .hz .is-day .mg-dp-b h2, .hz .is-day .mg-i > button b, .hz .is-day .mg-story,
+.hz .is-day .mg-ag-t b, .hz .is-day .mg-t-t, .hz .is-day .mg-dec li, .hz .is-day .mg-name, .hz .is-day .mg-rc-top .mg-d { color: var(--words); }
+.hz .is-day .nd-w span, .hz .is-day .mg-ag-t > span, .hz .is-day .mg-t-t small, .hz .is-day .mg-tc-top, .hz .is-day .mg-tc-top em, .hz .is-day .nd-more-in p { color: var(--detail); }
+.hz .is-day .mg-mini-d:not(.is-out):not(.is-today) { color: var(--words); } /* a grid where every cell is pickable: the cells are words, the chosen one (today's chip) is what's on */
+.hz .is-day .seg button:not(.on) { color: var(--detail); }
+/* ---- Sales on the hierarchy (Seth, Dec 17; the other teams share its bones and follow once he's seen it). Words by role: the read,
+   the figures and the rows in graphite, labels and context in slate, navy only on what you can act on. Type by role: every section
+   title is the foundation's (18/600), the rows its row (14/500) over detail (14/400): one real step, where they were 15/500 over 15/600
+   rows. Space by structure: the page's head a group step over its numbers, each section a section step from the last, its title on
+   what it heads. A section of tiles or a chart keeps its title over it (the title column is for a list, as Settings has) */
+.hz .ch.dept { color: var(--words); }
+.hz .ch.dept .tm-adopt b, .hz .ch.dept .dhp-head h1, .hz .ch.dept .tm-read, .hz .ch.dept .mo-v, .hz .ch.dept .cc-trow > span:first-child, .hz .ch.dept .cc-trow b, .hz .ch.dept .tm-rw b, .hz .ch.dept .tm-chg-w b, .hz .ch.dept .tm-who-w b { color: var(--words); }
+.hz .ch.dept .mo-lab, .hz .ch.dept .mt-foot, .hz .ch.dept .gq-head > span, .hz .ch.dept .tm-under, .hz .ch.dept .tm-rw span, .hz .ch.dept .tm-chg-w span, .hz .ch.dept .tm-who-w span, .hz .ch.dept .tm-hr em:not(.is-hot) { color: var(--detail); }
+.hz .ch.dept .mtile:not(.is-open) .mo-v { color: var(--words) !important; } /* a closed tile's figure is a word you read; the tile animates it inline from C.navy (App.jsx Tile), so the role has to win over that. Open, it takes its status colour as before */
+.hz .ch.dept .gq-head .gq-h, .hz .ch.dept .dh-sec { font: var(--type-section); letter-spacing: -.01em; color: var(--words); }
+.hz .ch.dept .tm-rw b, .hz .ch.dept .tm-chg-w b, .hz .ch.dept .tm-who-w b { font: var(--type-row); }
+.hz .ch.dept .tm-rw span, .hz .ch.dept .tm-chg-w span, .hz .ch.dept .tm-who-w span, .hz .ch.dept .tm-under { font: var(--type-detail); }
+.hz .ch.dept .dhp .top.is-dept, .hz .dhp .ch.dept .top.is-dept, .hz .ch.dept > .top.is-dept { margin-top: var(--step-group); } /* the page's head to its numbers: a group step */
+.hz .ch.dept .gq-head.tm-gq { margin-top: var(--step-section); } /* each section a section step from the last */
+.hz .ch.dept .tm-own { margin-top: var(--step-section); }
+.hz .ch.dept .tm-own.dh { gap: var(--step-section); }
+.hz .ch.dept .dh-sec { margin-bottom: 12px; }
+.hz .ch.dept .tm-blk h3 { margin-bottom: var(--step-on); font: var(--type-group); color: var(--label); } /* a group's name inside a section (What changed, Who's on v14): the foundation's group label, sitting on its rows */ /* a section's title on what it heads: 12 to its first row's box (the rows' own padding brings it to about 18 of air, as Settings' titles sit) */
+/* ---- Work on the hierarchy (Seth, Dec 17). Words by role: a piece's name and whose it is in graphite, everything else about it one
+   detail line in slate (the type, the lane: one style, 13/400, where they were four), the date a label; navy for the moves (See the
+   quote, See 6 more) and the chosen tab. Space: In Progress and the library a section step apart, each title on its rows */
+.hz .wk { color: var(--words); }
+.hz .wk .wk-head h1, .hz .wk .wk-rn b, .hz .wk .wk-rb, .hz .wk .wk-tt b, .hz .wk .wk-tt b span { color: var(--words); }
+.hz .wk .wk-rn small, .hz .wk .wk-ra, .hz .wk .wk-tt span { font: 400 13px/18px var(--font); color: var(--detail); }
+.hz .wk .wk-rn small.is-yours, .hz .wk .wk-tt span.is-yours { color: var(--words); } /* what you're needed for is something you read, not a move: the move is its row's own (See the quote) */
+.hz .wk .wk-rw { color: var(--label); }
+.hz .wk .wk-more .wk-rn b, .hz .wk .wk-more .wk-rn b span { color: var(--move); } /* See 6 more is a move: it stays navy among the words */
+.hz .wk .dh-sec { font: var(--type-section); letter-spacing: -.01em; color: var(--words); }
+.hz .wk .seg button:not(.on) { color: var(--detail); }
+.hz .wk .wk-s + .wk-s { margin-top: var(--step-section); }
+/* ---- the phone's shared parts on the hierarchy: a page that wears the layer (Your Day, Sales, Work, Settings) gets them, one rule
+   per part, so a part reads the same on every walked page. Section titles the foundation's (21/28 600), figures and row names words,
+   labels and context detail, navy left to the moves (See all, the chosen tab) and the status colours (berry, sea, purple) */
+.hz .mx .mhm-h h3 { font: var(--type-section); color: var(--words); }
+.hz .mx .mhm-h p, .hz .mx .mhm-key-s > span, .hz .mx .mhm-key-f > span, .hz .mx .mhm-goal-l, .hz .mx .mhm-goal-f > span, .hz .mx .mtm-rt small, .hz .mx .mtm-r > em:not(.is-hot) { color: var(--detail); }
+.hz .mx .mhm-key-s > b, .hz .mx .mhm-goal-s > b, .hz .mx .nmc-row > span, .hz .mx .nmc-row > b, .hz .mx .mtm-rt b, .hz .mx .mtm-head h1, .hz .mx .mtm-read span, .hz .mx .mwk-head h1 { color: var(--words); }
+.hz .mx .mhd-seg button:not(.is-on) span { color: var(--detail); }
+.hz .mx .mwk-card-s > h4, .hz .mx .mhd-big > b, .hz .mx .mhd-list > h5 { color: var(--words); }
+.hz .mx .mhd-t + div > .mhd-lens:first-child { margin-top: var(--step-on); }
+.hz .mx .mneed-q span, .hz .fm-h.is-phone h2 { color: var(--words); } /* what someone asked, in their words; a file's name */
+.hz .mdv-n { color: var(--label); } /* a slide's number is a label (it fell back to navy where --grey isn't set) */
+.hz .mwk-body > * + .mhm-sec { margin-top: calc(var(--step-section) - 32px); } /* Work's sections, in its body: 80 apart with the body's 32 gap */ /* a number's name sits on its figure (was 22, as far as the bar above it: it read as belonging to neither) */ /* a team's cards, and the tile it opens: its figure and its list's name */
+/* the phone's Your Day, and the meeting and task it opens: the same roles */
+.hz .mday { color: var(--words); }
+.hz .mday-head h1, .hz .mday .nmc-dcard-s b, .hz .mday-ch b, .hz .mmt-h h1, .hz .mmt-sec > h3, .hz .mmt .mtm-rt b, .hz .mmt .mg-tc-s h4, .hz .ndp-head span > b, .hz .mtp-h h1 { color: var(--words); } /* the call and the task Your Day opens too */
+.hz .mday .nmc-dcard-s span > span, .hz .mmt .mtm-rt small { color: var(--detail); }
+.hz .is-day .mg-nav h4 { margin: 0; padding-left: 12px; font: var(--type-group); letter-spacing: 0; text-transform: none; color: var(--label); } /* a group's name is the foundation's group label (13/500, sentence case), sitting on its rows; never a second, uppercase kind of label */
+.hz .is-day .nd-wrap { margin-top: var(--step-group); } /* the decisions are a group of their own under the ask (was 20, as close as the ask sits to the title: one even step) */
+.hz .is-day .mg-grid { margin-top: calc(var(--step-section) - 14px); } /* a new section: See 2 more to the calendar's toggle is --step-section (104), less the 14 the head's band keeps under See more (.nd-wrap) */
 /* ---- Settings, second layout (html.sv2, on with the hierarchy layer; Seth, Dec 16). Desktop: your profile in its own column that
    stays while everything else scrolls on the right, each section's title over its rows. Phone: the sections in North's card (paper
    on the tray's 1px edge, .mhm-key's build), their group names over the cards; your profile built out as a card under you. */
@@ -10166,7 +10245,7 @@ a.st-av:focus-visible { outline: none; }
 .sv2 .mst .mtm-r { padding-left: 16px; padding-right: 16px; }
 .sv2 .mst .mst-tip { margin: -4px 16px 0; }
 .sv2 .mst .mtm-rows > li.has-tip { padding-bottom: 12px; } /* the line's room is inside the card, never a gap through it */
-.sv2 .mst-gh { margin: 0 0 8px 2px; }
+.sv2 .mst-gh { margin: 0 0 calc(var(--step-on) - 1px) 2px; } /* a group's name ON its card: --step-on (6) to the card's paper, past its 1px edge */
 .sv2 .mst .mst-gh + .mtm-rows > li:first-child .mtm-r { padding-top: 10px; min-height: 56px; }
 .sv2 .mst-pro { display: block; }
 .sv2 .mst-me .mst-role { display: none; }
