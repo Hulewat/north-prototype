@@ -20,6 +20,7 @@ import { GeoCtx, geo } from "./open-charts.jsx";
 import { MotionCtx, DescTip } from "./visuals.jsx";
 import { C, bezier } from "./lib.js";
 import { PHOTOS } from "./photos.js";
+import { useLayerOn, roleOf } from "./hz.js";
 
 const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1];
 // desktop Home's key metrics (App.jsx METRICS), word for word
@@ -251,6 +252,7 @@ function BoardTile({ b, i, onOpen }) {
     </motion.button>);
 }
 function Goal({ g, onOpen, i }) {
+  const hzOn = useLayerOn();
   const f = Math.min(1, Math.max(0.02, g.f || 0));
   return (
     <motion.button type="button" className="mhm-goal" onClick={(e) => onOpen("goal", g, e.currentTarget)}
@@ -262,7 +264,7 @@ function Goal({ g, onOpen, i }) {
           {[0.25, 0.5, 0.75].map((q) => <i key={q} className="mhm-q" style={{ left: `${q * 100}%` }} />)}
           {g.mark != null && <i className="mhm-pace" style={{ left: `${g.mark * 100}%` }} />}</span>
       </span>
-      <span className="mhm-goal-f"><span>{g.foot}</span><em style={{ color: g.pctColor || NAVY }}>{g.pct}</em></span>
+      <span className="mhm-goal-f"><span>{g.foot}</span><em style={{ color: roleOf(g.pctColor || NAVY, hzOn) }}>{g.pct}</em></span>
     </motion.button>);
 }
 
@@ -275,12 +277,13 @@ export const openFrom = (kind, x, el) => ({ kind, x, from: measure(el, ...SEL[ki
 export function MGoals({ onOpen, items }) { const gs = items || GOAL_IDS.map((id) => GOAL_TILES[id]); return <div className="mhm-goals">{gs.map((g, i) => <Goal key={g.id || g.label} g={g} onOpen={onOpen} i={i} />)}</div>; }
 // (items: any other key numbers, desktop's tiles as they are, a team's lanes on its page: name, number, the line against target)
 export function MKeys({ onOpen, items }) {
+  const hzOn = useLayerOn();
   const ks = items ? items.map((m) => ({ id: m.id, l: m.label, v: m.value, foot: m.foot, pct: m.pct, col: m.pctColor, m })) : KEYS.map((k) => ({ ...k, m: METRICS.find((x) => x.id === k.id) }));
   return (
     <div className="mhm-keys">{ks.map((k, i) => (
       <motion.button type="button" key={k.id} className="mhm-key" onClick={(e) => onOpen("metric", k.m, e.currentTarget)} initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.36, ease: EASE, delay: i * 0.04 }}>
         <span className="mhm-key-s"><span>{k.l}</span><b>{k.v}</b></span>
-        <span className="mhm-key-f"><span>{k.foot}</span>{k.pct && <em style={k.col ? { color: k.col } : null}>{k.pct}</em>}</span>
+        <span className="mhm-key-f"><span>{k.foot}</span>{k.pct && <em style={k.col || hzOn ? { color: roleOf(k.col, hzOn) } : null}>{k.pct}</em>}</span>
       </motion.button>))}</div>);
 }
 

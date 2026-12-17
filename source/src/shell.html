@@ -10172,7 +10172,6 @@ a.st-av:focus-visible { outline: none; }
 .hz .ch.dept { color: var(--words); }
 .hz .ch.dept .tm-adopt b, .hz .ch.dept .dhp-head h1, .hz .ch.dept .tm-read, .hz .ch.dept .mo-v, .hz .ch.dept .cc-trow > span:first-child, .hz .ch.dept .cc-trow b, .hz .ch.dept .tm-rw b, .hz .ch.dept .tm-chg-w b, .hz .ch.dept .tm-who-w b { color: var(--words); }
 .hz .ch.dept .mo-lab, .hz .ch.dept .mt-foot, .hz .ch.dept .gq-head > span, .hz .ch.dept .tm-under, .hz .ch.dept .tm-rw span, .hz .ch.dept .tm-chg-w span, .hz .ch.dept .tm-who-w span, .hz .ch.dept .tm-hr em:not(.is-hot) { color: var(--detail); }
-.hz .ch.dept .mtile:not(.is-open) .mo-v { color: var(--words) !important; } /* a closed tile's figure is a word you read; the tile animates it inline from C.navy (App.jsx Tile), so the role has to win over that. Open, it takes its status colour as before */
 .hz .ch.dept .gq-head .gq-h, .hz .ch.dept .dh-sec { font: var(--type-section); letter-spacing: -.01em; color: var(--words); }
 .hz .ch.dept .tm-rw b, .hz .ch.dept .tm-chg-w b, .hz .ch.dept .tm-who-w b { font: var(--type-row); }
 .hz .ch.dept .tm-rw span, .hz .ch.dept .tm-chg-w span, .hz .ch.dept .tm-who-w span, .hz .ch.dept .tm-under { font: var(--type-detail); }
@@ -10194,6 +10193,32 @@ a.st-av:focus-visible { outline: none; }
 .hz .wk .dh-sec { font: var(--type-section); letter-spacing: -.01em; color: var(--words); }
 .hz .wk .seg button:not(.on) { color: var(--detail); }
 .hz .wk .wk-s + .wk-s { margin-top: var(--step-section); }
+/* ---- the review's catches (Dec 17, a fresh reviewer on the three walked pages) */
+/* Your Day: the recap's section titles are the foundation's, its task title a word; the meeting list's groups a group step apart
+   with each name on its rows; Hide weekends a word (its toggle is the move); the agenda's date on its own detail line, never a
+   lighter qualifier beside a bold title */
+.hz .is-day .mg-sec h3 { font: var(--type-section); letter-spacing: -.01em; color: var(--words); flex-wrap: wrap; row-gap: 0; }
+.hz .is-day .mg-sec h3 em { flex-basis: 100%; font: var(--type-detail); color: var(--detail); }
+.hz .is-day .mg-tc-s h4 { color: var(--words); }
+.hz .is-day .mg-nav { gap: var(--step-group); }
+.hz .is-day .mg-nav h4 { margin-bottom: var(--step-on); }
+.hz .is-day .mg-wkend button { color: var(--words); }
+/* Sales: what's in a card is words (the deck's name, a buyer's name); Q4 goals' count on its own detail line under the title */
+.hz .ch.dept .tm-deck-cv b, .hz .ch.dept .tm-buyer b { color: var(--words); }
+.hz .ch.dept .gq-head { flex-direction: column; align-items: flex-start; gap: 2px; }
+.hz .ch.dept .gq-head > span { font: var(--type-detail); }
+/* Work: the view toggle centred on its section title's line (the title grew to 26px: the old -14px lift now sat it above) */
+.hz .wk .wk-sh { height: 26px; }
+.hz .wk .wk-sh > :last-child:not(.dh-sec) { top: 0; }
+/* the phone: a row you can open is words (Work's rows and tiles, a number page's rows, a meeting's tasks), a week's dates are
+   words with today's chip what's on, the calendar's month is its section's title, a toast's words are words (Undo is the move),
+   and a number page's list keeps its title the foundation's size. Its gap stays as it was: Seth called that page's space too much
+   on Dec 16 (lint 18), and a correction he made wins over the reviewer's step */
+.hz .mx .mwk-rr b, .hz .mx .mwk-tile b, .hz .mx .mhd-list button b, .hz .mx .mhd-list button span, .hz .mmt-trow-t b { color: var(--words); }
+.hz .mday-wk-r button:not(.is-today) b { color: var(--words); }
+.hz .mx .mday-ch b, .hz .mx .mday-wk-h > span { font: var(--type-section); color: var(--words); }
+.hz .mx-toast, .hz .nmc-toast { color: var(--words); }
+.hz .mx .mhd-list > h5 { font: var(--type-section); color: var(--words); }
 /* ---- the phone's shared parts on the hierarchy: a page that wears the layer (Your Day, Sales, Work, Settings) gets them, one rule
    per part, so a part reads the same on every walked page. Section titles the foundation's (21/28 600), figures and row names words,
    labels and context detail, navy left to the moves (See all, the chosen tab) and the status colours (berry, sea, purple) */

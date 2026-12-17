@@ -6,6 +6,20 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Dec 17, the hierarchy review) Cut off at 1024: 9 of Sales' 12 tile names end in an ellipsis, and two read "Outbound d…", so
+  you can't tell them apart; Work's in-progress detail cuts a figure in half ("$40.0…"), still cut at 2560 with room to spare.
+  Names take two balanced lines (or the grid drops a column under 1180); a detail line never cuts a number. On main too.
+- (Dec 17, the review) Past the edge at 1024: Your Day's Day/Week/Month runs ~37px past the calendar card; Work's owner names
+  overhang the list edge 6-7px. Under ~1180 the switch sits under the date. On main too.
+- (Dec 17, the review) Sales' deck block at 1024: ~350px empty under the deck while Who's on v14 wraps each seller to 3-4 lines.
+  Under 1180 stack What changed and Who's on v14 under the deck, full width.
+- (Dec 17, the review) At 2560 every page's content sits left with 55% of the monitor empty, and Your Day has two right edges
+  (the ask bar and decisions end ~1150, the calendar ~1418). One content width per page, centred in the panel.
+- (Dec 17, the review) Your Day says 7 tasks on desktop and 6 on the phone for the same person: one count.
+- (Dec 17, the review) Not yet on the hierarchy, still navy words: a file page and a doc page (rings, figures, a white box with
+  an edge around the rings, ~5px ring labels), the phone's call and need pages' title indented ~35px off the gutter by the face.
+- (Dec 17) shoot.js can't reach the phone's jobs sheet, meeting faces, date menu, task page or transcript (on main too): its
+  selectors are stale, so the screenshot review never sees those pages. And several shots come out byte-identical (10/11/12).
 - (Dec 17) Sales' Account executives rows: the figure column ("$150K of $120K") runs about 45px past the page's right edge at
   1440, on main too (seen walking Sales onto the hierarchy). The row's figure needs the width the others' do, or the ticks give
   way. Check every team's tick rows (Marketing's channels, Customer Value's renewals) for the same.
@@ -90,6 +104,13 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- (Dec 17, the hierarchy review) Said more than once: the meeting's reminder visuals appear four times (summary, task, quote,
+  Decided) and the agenda repeats the summary's numbers; the call page's detail line repeats its paragraph's first sentence;
+  "Goal was 40" repeats "Book 40 expansion deals"; a goal tile's Behind or Ahead repeats what its bar and "$1.09M short" say.
+  The reviewer would cut each repeat. Cut them, or keep any on purpose?
+- (Dec 17, the review) Sales' Practice cards run to five type styles (initials, name, role, "Will push on", the push, the foot)
+  and the foot breaks at its dots; the reviewer would keep the name and the push, and make the foot say what a click does
+  ("Practice with Priya"). Part of the lint 25 question above.
 - Rows that mix more than two type styles (lint 25, the crew row's mistake: "more type styles and its just messy"). Tonight it
   prints notes, not failures: 84 across the phone and desktop, most of them the phone's "what to pay attention to" rows (name,
   figure, a coloured %, the person) and Work's list rows (up to 8 on desktop). Make it a rule everywhere (and the overnight

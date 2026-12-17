@@ -80,10 +80,17 @@ const HZ_CHECKS = () => {
     if (getComputedStyle(e).color !== NAVY || !vis(e)) continue;
     let acts = false; for (let a = e, k = 0; a && k < 5; a = a.parentElement, k++) if (getComputedStyle(a).cursor === 'pointer') { acts = true; break; } // a row you can click is a move
     if (!acts) { out.push(`navy words you can't act on (words are graphite, detail slate): ${name(e)}`); hit++; } }
+  // 27c. a row you can open is still words (the walk's calls): navy on a row's name or figure reads as one big link (Dec 17's
+  // reviewer: Work's Done names, Sales' Files, the phone's tile rows, still navy after the walk because the row is a button)
+  { let hit = 0; for (const m of document.querySelectorAll('button, a, [role=button]')) { if (hit > 6 || m.closest(SKIP + ', .sd, .sd-scale, .mdv-f, nav, aside, .side, [role=tablist], [role=menu], [role=listbox]') || m.matches('[role=tab], [aria-selected="true"], [aria-pressed="true"], .is-on, .on, .is-sel') || !vis(m)) continue;
+      const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg, .sd, .sd-scale, .mdv-f') && !x.closest(SKIP) && x.closest('button, a, [role=button]') === m && getComputedStyle(x).display !== 'none'); if (texts.length < 2) continue; // a picture of a slide or a file is the file's own words, not the row's
+      const nv = texts.find((x) => vis(x) && getComputedStyle(x).color === NAVY && !x.matches('em, .is-hot'));
+      if (nv) { out.push(`a row's words in navy (a row you can open is still words; its move is the navy): ${name(nv)} in ${name(m).slice(0, 40)}`); hit++; } } }
   // 27b. and the other way: a move whose only words came out graphite reads as a word you can't act on (Dec 17: Work's See 6 more,
   // caught by eye after the walk). A row with a name and its detail is a row, not a text move: it has two or more texts
   const GRAPHITE = 'rgb(35, 37, 40)';
   for (const m of document.querySelectorAll('button, a, [role=button]')) { if (m.closest(SKIP + ', nav, aside, .side, [role=tablist], [role=menu], [role=listbox], [role=tab]') || !vis(m)) continue;
+    if (m.matches('[role=switch], [aria-checked]') || m.querySelector('[role=switch], [aria-checked], .tg, [class*="toggle"]')) continue; // a toggle row: its label is a word, the switch is the move (Settings, Hide weekends)
     const kin = m.parentElement ? [...m.parentElement.children].filter((k) => k.tagName === m.tagName && k.className === m.className).length : 0;
     if (kin >= 7) continue; // a grid of cells you can pick (a month's days) is words; the chosen one is what's on (DESIGN-RULES, the walk's calls)
     const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg') && getComputedStyle(x).display !== 'none'); if (texts.length !== 1 || !vis(texts[0])) continue; // counted whether or not each is on screen: a row half past the screen's edge is still a row
