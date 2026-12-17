@@ -480,11 +480,13 @@ function ArrChart({ M, p, onOpen, big, plotH, pin }) {
   // on a phone the plot is drawn at its real width (not the desk's 1079 scaled down): text stays 12px, the bars fill the card
   const plotRef = useRef(null), [pw, setPw] = useState(0);
   useLayoutEffect(() => { const el = plotRef.current; if (!el) return; const ro = new ResizeObserver(() => setPw(el.clientWidth)); ro.observe(el); setPw(el.clientWidth); return () => ro.disconnect(); }, []);
-  const narrow = pw > 0 && pw < 600;
-  const Wv = narrow ? pw : 1079, Hv = narrow ? 236 : plotH || 285, base = Hv - (narrow ? 22 : 18.3), k = (base - (narrow ? 30 : 53)) / 20, gx = Math.ceil(labW("$40M", narrow ? 12 : 11.7)) + 12; /* the gutter fits its widest label, so "$40M" stands on the edge the words above keep (Seth, Dec 16) */ // plotH: a shorter plot (leadership's hero), same $20M–$40M range
+  // the plot draws at its real width at every width, so its labels are their size everywhere (Seth, Dec 16 "Tonight" 4: at 1024 the
+  // 1079 viewBox was scaled to ~620, its labels came out ~6px and the card had a hole above the plot); the phone's choices stay under 600
+  const narrow = pw > 0 && pw < 600, real = pw > 0;
+  const Wv = real ? pw : 1079, Hv = narrow ? 236 : plotH || 285, base = Hv - (narrow ? 22 : 18.3), k = (base - (narrow ? 30 : 53)) / 20, gx = Math.ceil(labW("$40M", narrow ? 12 : 11.7)) + 12; /* the gutter fits its widest label, so "$40M" stands on the edge the words above keep (Seth, Dec 16) */ // plotH: a shorter plot (leadership's hero), same $20M–$40M range
   const Y = (v) => base - (v - 20) * k;
-  const KX = (1079 - 51) / (803 - 51), pitch = narrow ? (Wv - gx - 2) / 12 : 62.55 * KX, bw = narrow ? pitch * 0.6 : 39.8,
-    bx = narrow ? (i) => gx + 2 + pitch * i + (pitch - bw) / 2 : (i) => 51 + (63.1 + 19.9 + 62.55 * i - 51) * KX - 19.9;
+  const KX = (1079 - 51) / (803 - 51), pitch = real ? (Wv - gx - 2) / 12 : 62.55 * KX, bw = narrow ? pitch * 0.6 : real ? Math.min(39.8, pitch * 0.6) : 39.8,
+    bx = real ? (i) => gx + 2 + pitch * i + (pitch - bw) / 2 : (i) => 51 + (63.1 + 19.9 + 62.55 * i - 51) * KX - 19.9;
   const cx = (i) => bx(i) + bw / 2;
   // grid lays the stage → months rise in order, each landing with a small settle → plan line draws across → projections trace in
   const barsP = win(p, 0.06, 0.72), planP = E(win(p, 0.6, 0.92)), projP = win(p, 0.76, 1);
@@ -950,6 +952,11 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
   const [lens, setLens] = useState(lens0);
   const [range, setRange] = useState("6"), rs = rangesFor(m); // the Monthly chart's window (Seth, Dec 16), the phone's too
   const [tip, setTip] = useState(false);
+  // the open chart draws at its real width (Seth, Dec 16 "Tonight" 3: at 1024 it drew 641 wide scaled into ~230, so its type came out
+  // tiny); measured once it's open, 641 until then
+  const [cbw, setCbw] = useState(0), roBox = useRef(null);
+  const chartBox = useMemo(() => (el) => { if (roBox.current) { roBox.current.disconnect(); roBox.current = null; } if (!el) return;
+    const ro = new ResizeObserver(() => setCbw(Math.round(el.clientWidth))); ro.observe(el); roBox.current = ro; setCbw(Math.round(el.clientWidth)); }, []);
   const [markHov, setMarkHov] = useState(false);
   const [mvH, setMvH] = useState(null); // the mover row under the pointer: its ghost shows on the monthly chart
   const [drill, setDrill] = useState(null), drillRef = useRef(null); drillRef.current = drill; // the row opened over the side panel
@@ -987,14 +994,14 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
               <motion.span className="mo-v" initial={false} animate={open ? { fontSize: 52, lineHeight: "56px", marginTop: 10, color: m.text } : { fontSize: vSize, lineHeight: `${Math.round(vSize * 1.12)}px`, marginTop: vTop ?? 13.1 + (43.74 - vSize) * 0.6, color: C.navy }} transition={T}>{m.value}</motion.span>
               <AnimatePresence>
                 {open && (
-                  <motion.div className="mo-chart" style={full && full.height > 430 ? { marginTop: 44 } : undefined} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={out} transition={inT}>
+                  <motion.div ref={chartBox} className="mo-chart" style={full && full.height > 430 ? { marginTop: 44 } : undefined} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={out} transition={inT}>
                     <AnimatePresence mode="popLayout" initial={false}>
                       <motion.div key={lens} className="mo-lens" initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={toMotion(M.open.lens)}>
                         {/* the Monthly chart's window: the product's filter menu (Company Health's Drop), top left of the chart it sets, where the phone
                             has it (Seth, Dec 16: "we should add the filter") */}
                         {!m.chat && lens === "monthly" && rs.length > 0 && <div className="mt-range"><Drop value={range} onPick={setRange} options={rs.map(([k, l]) => [k, l])} pick /></div>}
                         {m.things ? <ThingsList /> : m.chat ? <ChatVisual c={m.chat} p={cp} /> : <>
-                        {full && full.height > 430 ? <GeoCtx.Provider value={geo(gw ? Math.max(300, full.width - gw - 54) : 641, Math.round(full.width < 700 && gw ? 200 : Math.min(gw ? 350 : 300, full.height - 270)))}><LensChart m={m} lens={lens} p={cp} range={range} ghost={ghost} /></GeoCtx.Provider> : <LensChart m={m} lens={lens} p={cp} range={range} ghost={ghost} />}
+                        {full && full.height > 430 ? <GeoCtx.Provider value={geo(gw ? Math.max(300, full.width - gw - 54) : cbw > 0 ? cbw : 641, Math.round(full.width < 700 && gw ? 200 : Math.min(gw ? 350 : 300, full.height - 270)))}><LensChart m={m} lens={lens} p={cp} range={range} ghost={ghost} /></GeoCtx.Provider> : <GeoCtx.Provider value={geo(cbw > 0 ? cbw : 641, 190)}><LensChart m={m} lens={lens} p={cp} range={range} ghost={ghost} /></GeoCtx.Provider>}
                         <LensKey m={m} lens={lens} /></>}
                       </motion.div>
                     </AnimatePresence>
@@ -1021,7 +1028,7 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
             )}
             <AnimatePresence>
               {open && !m.chat && m.lenses && m.lenses.length > 1 && (
-                <motion.div className="mt-seg" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={out} transition={inT} style={{ right: (gw || 420) + 24 }}>
+                <motion.div className="mt-seg" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={out} transition={inT} style={{ right: (gw || Math.min(420, Math.max(280, 0.38 * (full.width - 2.18)))) + 24 }}>{/* at the chart column's right edge: the side is .mt-inner's clamp(280px, 38%, 420px) */}
                   <Seg value={lens} onChange={setLens} options={m.lenses} M={M} id={`lens-${m.id}`} small />
                 </motion.div>
               )}
