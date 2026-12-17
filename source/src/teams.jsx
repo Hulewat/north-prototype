@@ -725,7 +725,7 @@ export function ViewPage({ v: v0 }) {
       {v.body && <motion.div key={`b-${v.id}`} className="vp-body" {...IN2(1)}>{v.body}</motion.div>/* a page of its own, made elsewhere (a routine on the phone) */}
       {v.read && <motion.p key={`r-${v.id}`} className="tm-read vp-read" {...IN2(0)}><span>{v.read}</span></motion.p>}
       {/* its figures first, then the chart they come from (Seth, Dec 16: "the numbers should be at the top ... above the graph") */}
-      {v.stats && v.stats.length > 0 && <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(1)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{x}</dd></div>)}</motion.dl>}
+      {v.stats && v.stats.length > 0 && <motion.dl key={`s-${v.id}`} className="vp-stats" {...IN2(1)}>{v.stats.map(([l, x]) => <div key={l}><dt>{l}</dt><dd className={/^No /.test(x) ? "is-none" : x.length > 14 ? "is-text" : ""}>{/^No /.test(x) || x.length > 14 ? <span>{x}</span> : x}</dd></div>)}</motion.dl>}
       {v.ctx && <motion.section className="dh-s vp-sec" {...IN2(2)}><h2 className="dh-sec">{v.ctx.title}</h2>
         <TeamBars ask={v.ctx.ask || v.ctx.title.split(" · ")[0]} cols={v.ctx.cols} hi={hi} ticks={[0, hi / 2, hi]} sel={v.ctx.sel} now={v.ctx.sel} onPick={(i) => { const n = v.ctx.go(i); setV(n); dispatchEvent(new CustomEvent("north:view-title", { detail: n.t })); }} keys={v.ctx.keys} H={210} /></motion.section>}
       {v.chart && <motion.section key={`c-${v.id}`} className="dh-s vp-sec" {...IN2(3)}><h2 className="dh-sec">{v.chart.title}</h2><TeamBars cols={v.chart.cols} hi={chi} ticks={[0, chi / 2, chi]} keys={v.chart.key} H={200} /></motion.section>}

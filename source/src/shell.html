@@ -9910,6 +9910,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .vp-stats dd { margin: 4px 0 0; font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.01em; color: var(--navy); }
 .vp-stats dd.is-text { font-size: 16px; line-height: 34px; letter-spacing: 0; }
 .vp-stats dd.is-none { font-size: 15px; line-height: 34px; color: var(--alert, var(--alert)); }
+/* a status in a row of figures sits on their baseline (Seth, Dec 17: "the red type should be aligned with the bottom of the k and the numbers"): the dd keeps the figure's size, so its line has the figures' baseline, and the words sit on it, smaller */
+.vp-stats dd.is-none, .vp-stats dd.is-text { display: flex; align-items: baseline; font-size: 28px; line-height: 34px; }
+.vp-stats dd.is-none::before, .vp-stats dd.is-text::before { content: "\200b"; width: 0; } /* a figure-sized nothing: its baseline is the row's, in standards and quirks mode alike (the build has no doctype; the published wrapper adds one) */
+.vp-stats dd.is-none > span, .vp-stats dd.is-text > span { font-size: 15px; line-height: 1; }
+.vp-stats dd.is-text > span { font-size: 16px; }
 .vp-sec .dh-sec { margin-bottom: 6px; }
 .vp-list { display: flex; flex-direction: column; border-bottom: 0.5px solid var(--line); }
 .vp-row { position: relative; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.9fr); align-items: center; gap: 16px; min-height: 52px; padding: 8px; cursor: default; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink); }
@@ -9930,7 +9935,8 @@ html.is-mobile .vp-m.is-hot { grid-area: m; font-size: 13px; line-height: 18px; 
 html.is-mobile .fm:has(.vp) .fm-eye { display: none; } /* no eyebrow over a breakdown: its name says what it is */
 html.is-mobile .vp-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; } /* each figure under its name */
 html.is-mobile .vp-stats dd { font-size: 22px; line-height: 28px; }
-html.is-mobile .vp-stats dd.is-none, html.is-mobile .vp-stats dd.is-text { font-size: 15px; line-height: 22px; }
+html.is-mobile .vp-stats dd.is-none, html.is-mobile .vp-stats dd.is-text { font-size: 22px; line-height: 28px; }
+html.is-mobile .vp-stats dd.is-none > span, html.is-mobile .vp-stats dd.is-text > span { font-size: 15px; line-height: 1; }
 html.is-mobile .vp-r { grid-area: r; align-self: center; padding-left: 16px; font-size: 15px; line-height: 20px; }
 .vp-o { display: flex; align-items: center; gap: 10px; }
 .vp-m.is-hot { color: var(--alert, var(--alert)); }
@@ -10008,8 +10014,11 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .dp-at { flex: none; width: 64px; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
 .vp-deal .tm-rows em.is-now { color: var(--navy); font-weight: 500; }
 /* a page you went into (a breakdown, a deal, a task) has its way back where the eye goes first: an arrow before the eyebrow */
-.fm-eye .fm-pback { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: -3px 6px -3px -4px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; vertical-align: middle; transition: background .2s; }
+.fm-eye .fm-pback { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: 3px 6px 0 -4px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; vertical-align: top; transition: background .2s; } /* centred on the eyebrow's 28px line: (28 - 22) / 2 from its top (vertical-align: middle sat it 1.7px low) */
 .fm-eye .fm-pback:hover { background: rgba(9,53,85,.07); }
+/* a breakdown's eyebrow is its way back: one move, the arrow and where it goes, navy, centred on one line (Seth, Dec 17) */
+.fm-eye.is-back .fm-pback { display: inline-flex; align-items: center; gap: 6px; width: auto; height: 28px; margin: 0 0 0 -8px; padding: 0 8px; font-size: 13px; line-height: 28px; font-weight: 500; color: var(--navy); vertical-align: top; }
+.fm-eye.is-back .fm-pback > svg { flex: none; }
 /* the deal page's actions: email or call someone on their side from their row (text moves, on the row's right edge); tick a
    step done from its circle (the to-do convention) */
 .dp-ct-a { flex: none; display: inline-flex; gap: 2px; margin-right: -10px; }
@@ -10194,7 +10203,7 @@ a.st-av:focus-visible { outline: none; }
 .hz .tm-read { font: var(--type-detail); }
 .hz .mx .mtm-head { gap: var(--step-on); }
 .hz .mx .mtm-read { font: var(--type-detail); }
-.hz .fm-b > .vp:first-child > .vp-read:first-child { margin-top: calc(var(--step-on) - 16px); } /* a breakdown's read sits on its page's name the same way: the header's 16 of padding-bottom, less, to a step-on */
+.hz .fm-h:has(+ .fm-b > .vp:first-child > .vp-read:first-child) { padding-bottom: var(--step-on); } /* a breakdown's read sits on its page's name the same way (the header's padding was 16) */
 .hz .ch.dept .tm-own { margin-top: var(--step-section); }
 .hz .ch.dept .tm-own.dh { gap: var(--step-section); }
 .hz .ch.dept .dh-sec { margin-bottom: 12px; }

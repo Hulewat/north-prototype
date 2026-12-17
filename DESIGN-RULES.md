@@ -62,6 +62,8 @@ under it keeps its width.
 - A figure beside its ticks takes their colour, so the number and its bar read as one thing (Seth, Dec 17: "make the numbers
   purple that are next to the progress to show the relationship"; Work's teal % already did). The purple ramp reads as `purple-t`;
   navy-fill, coral and teal ticks give their own colour (lib.js `figFor`).
+- A breakdown's eyebrow is only its way back: the arrow and the name of where it goes, navy, one move, centred on its line
+  ("← Marketing"; Seth, Dec 17). A status in a row of figures (No spend entered) sits on the figures' baseline.
 - A page's lead (North's read under a team's name, or a breakdown's) sits ON the name (`--step-on`) in `--type-detail`, regular
   weight (Seth, Dec 17: "too far away and too big").
 - A number page's name sits on its figure (`--step-on`), not halfway between the bar above and the figure.
