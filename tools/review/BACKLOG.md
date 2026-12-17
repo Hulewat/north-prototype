@@ -6,8 +6,6 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
-- (Dec 17) north-turns at 2560: Dashboard › a question, the sidebar snaps 7-9px in one frame, every run, on main as well as the
-  branch (checked twice each). The fold to the rail lands in one step at the end instead of moving with the chat.
 - (Dec 17, the hierarchy review) Cut off at 1024: 9 of Sales' 12 tile names end in an ellipsis, and two read "Outbound d…", so
   you can't tell them apart; Work's in-progress detail cuts a figure in half ("$40.0…"), still cut at 2560 with room to spare.
   Names take two balanced lines (or the grid drops a column under 1180); a detail line never cuts a number. On main too.
@@ -73,7 +71,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   page covered before the grow covers it.
 - The sidebar's fold to its rail (a question asked from a page opens the chat full and folds the sidebar): its collapse button
   jumps 8px in one frame, from its place in the header to position absolute, left 4px (shell.html .is-rail .side-head
-  .ibtn:last-child; only `right` is transitioned). Seen by north-turns.js at 2560, Dec 15. Pre-existing.
+  .ibtn:last-child; only `right` is transitioned). Seen by north-turns.js at 2560, Dec 15. Pre-existing. Still there Dec 17, every run (7-9px, main and the branch).
 - At 2560, a React render (about 160ms of scripts) sometimes lands while ⌘K's chat fades in (north-turns.js, 1 run in 5).
 - A new chat's texture takes about 170ms to build once Ask North has arrived (it now waits for the turn, so it never stalls the
   fade, but typing in that moment waits for it). Build it in pieces, or once ahead of time.
