@@ -48,7 +48,20 @@ on everywhere). A page not yet walked is drift: it's listed in `design-system/pr
 - Never one even step down a page: a label as far from its rows as from the group above belongs to neither (lint 26).
 
 **Space instead of lines.** On a wide page a section's title sits in its own column (Stripe, Linear, Ramp), its rows beside it;
-under 1180 the title sits over its rows. Hairlines only between the rows of one list, and they run full width.
+under 1180 the title sits over its rows. Hairlines only between the rows of one list, and they run full width. The title column
+is for a section of rows (Settings); a section of tiles, a chart or a deck keeps its title over it (Sales, Work), so the grid
+under it keeps its width.
+
+**Calls the walk made (Your Day, Sales, Work; Dec 17).**
+- A row you can open is still words: its name is graphite and the hover says it opens. Navy is for the move on it (Move Sam
+  back, See the quote) or a link in a line. A page of navy row names leaves nothing to tell the moves apart.
+- A grid where every cell can be picked (a month's days) is words; the chosen cell (today's chip) is what's on.
+- What's on also means the step being worked on (a job's Now) and the chosen tab.
+- A figure is a word: a tile's number, a goal's number, a count in a heading. Data keeps its colours in the chart and in its
+  status (berry behind, sea ahead, purple watch); the number you read is graphite.
+- A number page's name sits on its figure (`--step-on`), not halfway between the bar above and the figure.
+- A section's title to its first group's name is half a group step (24; 20 on the phone), so the group's name sits on its rows.
+- A row's detail is one style (`--type-detail` or 13/400 in a dense list) whatever it holds: the type, the lane, the place.
 
 **Making a component.** Before drawing anything, name its parts by role: which words are `--words`, which `--detail`, which are
 a `--move`; which type role each takes; where its steps fall. Build it from the tokens (`color: var(--words)`, `font:

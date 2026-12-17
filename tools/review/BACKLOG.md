@@ -6,6 +6,9 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Dec 17) Sales' Account executives rows: the figure column ("$150K of $120K") runs about 45px past the page's right edge at
+  1440, on main too (seen walking Sales onto the hierarchy). The row's figure needs the width the others' do, or the ticks give
+  way. Check every team's tick rows (Marketing's channels, Customer Value's renewals) for the same.
 - (Dec 17) The system page: a part's notes (an absolute .side on a wide page, e.g. #c-Answer) sometimes land under the page
   (y1256, the window's width) instead of on the right: main at 1200, tonight's branch at 1024, 3.5s after opening. Both builds,
   different widths each run: its placement is a race. Find what positions it and place it once, after layout.
