@@ -84,8 +84,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   prints notes, not failures: 84 across the phone and desktop, most of them the phone's "what to pay attention to" rows (name,
   figure, a coloured %, the person) and Work's list rows (up to 8 on desktop). Make it a rule everywhere (and the overnight
   folds each row to two), or only for settings-like lists?
-- "North, taken apart" (Dec 17 night): the ship is on main and the prototype is live, but publishing the system needs your OK in
-  the app (an approval nobody could answer at night). Say "publish the system" and it goes, with the 90 files listed in the report.
 - Settings' crew levels, on hold (Seth, Dec 16: "it still needs to be thought out"). Open: levels count volume, so someone who
   doesn't use an agent (not in sales) can't move and it reads against them; levels 2 to 4 unlock nothing. Proposed, not agreed:
   only the agents that work for your seat, one unlock each ("works without asking"), measured on the last 20 drafts OK'd as
@@ -132,8 +130,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
 ## Done overnight
-- Dec 17: shipped the Dec 15 and 16 overnight branches to main (merged, rebuilt, every check run, pushed; the system's publish waits
-  on Seth's OK). The ship's check caught Settings landing a frame late at 1024 (its layout classes after the first paint): fixed.
+- Dec 17: shipped the Dec 15 and 16 overnight branches to main (merged, rebuilt, every check run, pushed; the system published as
+  v144 once Seth OK'd it). The ship's check caught Settings landing a frame late at 1024 (its layout classes after the first paint): fixed.
 - Dec 17 (Tonight 2): the system page keeps its side panel on the right from 1024 to 1100 at 260px; case-scroll fails a nested
   scroll at every width now.
 - Dec 17 (Tonight 3): the open tile at 1024: its side scales (clamp 280 to 420), its chart draws at its real width, its tabs keep to
