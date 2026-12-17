@@ -28,8 +28,10 @@ const DESK_CHECKS = () => {
     const [wr, wg, wb, wa = 1] = rgb(c.backgroundColor), [ur, ug, ub] = under(e);
     if (wa > 0.9 && wr > 251 && wg > 251 && wb > 251 && edged && r.width > 40 && r.height > 20 && !(ur > 251 && ug > 251 && ub > 251) && !e.closest('.nav-active, nav, aside, .wk-pic, [class*="-pic"], [class*="cover"], [class*="thumb"], .bcv, .sd-fit, .sd-scale')) out.push(`white box with an edge on a cream surface: ${name(e)}`); // not the sidebar's selection, nor inside a picture of a page
   }
+  const face = (x) => { for (let a = x, k = 0; a && k < 3; a = a.parentElement, k++) { const r = a.getBoundingClientRect(), c = getComputedStyle(a); if (r.width > 8 && r.width <= 44 && Math.abs(r.width - r.height) <= 2 && parseFloat(c.borderTopLeftRadius) >= r.width * 0.4 && (a.textContent || '').trim().length <= 3) return true; } return false; }; // a face drawn as initials is a picture, not words (Dec 17: the other teams' people)
   for (const e of [...document.querySelectorAll('button, [role=button], a')].filter(vis)) {
     const c = getComputedStyle(e), txt = (e.innerText || '').trim();
+    if ([...e.querySelectorAll('*'), e].filter((x) => [...x.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).every(face)) continue; // faces, with or without a chevron: a picture you open
     if (!txt || txt.length > 40 || txt.includes('\n') || e.matches('[role=tab], [aria-pressed], [aria-selected]') || e.matches('.mg-mini-d.is-out') /* a month's calendar greys the days of the months beside it: the convention */ || e.closest('nav, aside, .sb, .side, [role=tablist], [role=menu], [role=listbox]')) continue;
     if (grey(c.color) && (rgb(c.backgroundColor)[3] ?? 1) < 1) out.push(`grey move (looks disabled): ${name(e)}`);
   }
@@ -74,6 +76,7 @@ const HZ_CHECKS = () => {
     for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const ac = getComputedStyle(a); if (+ac.opacity < 0.05) return false; if (ac.overflow === 'visible') continue; const q = a.getBoundingClientRect(); if (r.bottom <= q.top || r.top >= q.bottom) return false; } return true; };
   const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
   const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+  const face = (x) => { for (let a = x, k = 0; a && k < 3; a = a.parentElement, k++) { const r = a.getBoundingClientRect(), c = getComputedStyle(a); if (r.width > 8 && r.width <= 44 && Math.abs(r.width - r.height) <= 2 && parseFloat(c.borderTopLeftRadius) >= r.width * 0.4 && (a.textContent || '').trim().length <= 3) return true; } return false; }; // a face drawn as initials is a picture, not words (Dec 17: the other teams' people)
   const SKIP = 'svg, .dialkit, [class*="dialkit"], .tip, [role=tooltip], [aria-hidden="true"], .wk-pic, [class*="-pic"], [class*="thumb"], [class*="cover"], .bcv, .sr, .sr-only, input, textarea, [contenteditable]';
   // 26. three steps you can see: a section's or a group's name sits on what it names, clearly closer to it than to what's above
   // (Seth, Dec 16: "the spacing between sections is all even and the spacing of subtitles"). Measured in the column the name sits
@@ -92,13 +95,13 @@ const HZ_CHECKS = () => {
   // 27. words by role: navy is for a move and what's on. Navy words you can't act on read as a link that doesn't work
   const NAVY = 'rgb(9, 53, 85)', MOVE = 'a, button, [role=button], [role=tab], [role=option], [role=menuitem], [role=switch], [role=link], label, select, summary, [aria-selected="true"], [aria-current], [aria-pressed="true"], .is-on, .on, .is-sel, .is-now'; // .is-now: the step being worked on is what's on
   let hit = 0; for (const e of document.querySelectorAll('body *')) { if (hit > 6 || !own(e) || e.closest(SKIP + ', ' + MOVE)) continue;
-    if (getComputedStyle(e).color !== NAVY || !vis(e)) continue;
+    if (getComputedStyle(e).color !== NAVY || !vis(e) || face(e)) continue;
     let acts = false; for (let a = e, k = 0; a && k < 5; a = a.parentElement, k++) if (getComputedStyle(a).cursor === 'pointer') { acts = true; break; } // a row you can click is a move
     if (!acts) { out.push(`navy words you can't act on (words are graphite, detail slate): ${name(e)}`); hit++; } }
   // 27c. a row you can open is still words (the walk's calls): navy on a row's name or figure reads as one big link (Dec 17's
   // reviewer: Work's Done names, Sales' Files, the phone's tile rows, still navy after the walk because the row is a button)
   { let hit = 0; for (const m of document.querySelectorAll('button, a, [role=button]')) { if (hit > 6 || m.closest(SKIP + ', .sd, .sd-scale, .mdv-f, nav, aside, .side, [role=tablist], [role=menu], [role=listbox]') || m.matches('[role=tab], [aria-selected="true"], [aria-pressed="true"], .is-on, .on, .is-sel') || !vis(m)) continue;
-      const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg, .sd, .sd-scale, .mdv-f') && !x.closest(SKIP) && x.closest('button, a, [role=button]') === m && getComputedStyle(x).display !== 'none'); if (texts.length < 2) continue; // a picture of a slide or a file is the file's own words, not the row's
+      const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg, .sd, .sd-scale, .mdv-f') && !x.closest(SKIP) && x.closest('button, a, [role=button]') === m && getComputedStyle(x).display !== 'none' && !face(x)); if (texts.length < 2) continue; // a picture of a slide or a file is the file's own words, not the row's
       const nv = texts.find((x) => vis(x) && getComputedStyle(x).color === NAVY && !x.matches('em, .is-hot'));
       if (nv) { out.push(`a row's words in navy (a row you can open is still words; its move is the navy): ${name(nv)} in ${name(m).slice(0, 40)}`); hit++; } } }
   // 27b. and the other way: a move whose only words came out graphite reads as a word you can't act on (Dec 17: Work's See 6 more,
@@ -108,7 +111,7 @@ const HZ_CHECKS = () => {
     if (m.matches('[role=switch], [aria-checked]') || m.querySelector('[role=switch], [aria-checked], .tg, [class*="toggle"]')) continue; // a toggle row: its label is a word, the switch is the move (Settings, Hide weekends)
     const kin = m.parentElement ? [...m.parentElement.children].filter((k) => k.tagName === m.tagName && k.className === m.className).length : 0;
     if (kin >= 7) continue; // a grid of cells you can pick (a month's days) is words; the chosen one is what's on (DESIGN-RULES, the walk's calls)
-    const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg') && getComputedStyle(x).display !== 'none'); if (texts.length !== 1 || !vis(texts[0])) continue; // counted whether or not each is on screen: a row half past the screen's edge is still a row
+    const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg') && getComputedStyle(x).display !== 'none' && !face(x)); if (texts.length !== 1 || !vis(texts[0])) continue; // counted whether or not each is on screen: a row half past the screen's edge is still a row
     if (getComputedStyle(texts[0]).color === GRAPHITE && (texts[0].textContent || '').trim().length < 48) out.push(`a move in graphite reads as a word (moves are navy): ${name(m)}`); }
   return out;
 };
@@ -359,7 +362,10 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
     const DESK = [['dashboard', () => go('#dashboard')], ['dashboard, a tile open', async () => { await go('#dashboard'); await d.locator('.mtile').first().click(); await d.waitForTimeout(2200); }],
       ['dashboard, a tile window menu', async () => { await d.locator('.mt-range button').first().click().catch(() => {}); await d.waitForTimeout(600); }],
       ['company health', () => go('#company-health')], ['arr movement', () => go('#arr-movement')], ['work', () => go('#work')],
-      ['your day', () => go('#your-day')], ['sales', () => go('#dept-sales')], ['settings', () => go('#settings')],
+      ['your day', () => go('#your-day')], ...['sales', 'marketing', 'onboarding', 'customer-value', 'revops', 'product-eng'].map((t) => [t, () => go('#dept-' + t)]),
+      ['marketing, a channel open', async () => { await go('#dept-marketing'); await d.locator('.tm-hr').first().click(); await d.waitForTimeout(1800); }],
+      ['customer value, a week open', async () => { await go('#dept-customer-value'); await d.locator('.mo-plot').first().scrollIntoViewIfNeeded(); await d.locator('.mo-plot').first().click(); await d.waitForTimeout(1800); }],
+      ['settings', () => go('#settings')],
       ['a file page', async () => { await go('#work'); await d.locator('.wk-tile, .wk-card, [data-file]').first().click().catch(() => {}); await d.waitForTimeout(1800); }]];
     for (const [label, step] of DESK) {
       try { await step(); } catch (e) { console.log(`(skipped desk ${w} / ${label}: not reachable)`); continue; }

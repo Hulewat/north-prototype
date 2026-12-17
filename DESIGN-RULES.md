@@ -24,7 +24,7 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 ## Hierarchy: the foundation (Seth, Dec 16-17: "ramp in linear use negative space in such a good way and hierarchy"; "i want this built into the rules and spacing and creating components")
 North's craft is space and a clear order of importance, not size or weight. Every screen and every component takes its words, its
 type and its space from these tokens (shell.html `:root`; the design system's tokens.json), never a raw colour, size or gap.
-A page walks onto it under `html.hz` (Settings, Your Day, Sales and Work so far; `?h=0` shows a page without it, `?h=1` turns it
+A page walks onto it under `html.hz` (Settings, Your Day, every team page and Work so far; `?h=0` shows a page without it, `?h=1` turns it
 on everywhere). A page not yet walked is drift: it's listed in `design-system/project/drift.md` until it is.
 
 **Words by role.** What a word is decides its colour, never what's near it.
@@ -52,7 +52,7 @@ under 1180 the title sits over its rows. Hairlines only between the rows of one 
 is for a section of rows (Settings); a section of tiles, a chart or a deck keeps its title over it (Sales, Work), so the grid
 under it keeps its width.
 
-**Calls the walk made (Your Day, Sales, Work; Dec 17).**
+**Calls the walk made (Your Day, the team pages, Work; Dec 17).**
 - A row you can open is still words: its name is graphite and the hover says it opens. Navy is for the move on it (Move Sam
   back, See the quote) or a link in a line. A page of navy row names leaves nothing to tell the moves apart.
 - A grid where every cell can be picked (a month's days) is words; the chosen cell (today's chip) is what's on.
@@ -62,6 +62,8 @@ under it keeps its width.
 - A number page's name sits on its figure (`--step-on`), not halfway between the bar above and the figure.
 - A section's title to its first group's name is half a group step (24; 20 on the phone), so the group's name sits on its rows.
 - A row's detail is one style (`--type-detail` or 13/400 in a dense list) whatever it holds: the type, the lane, the place.
+- A page's head to its first block is a group step, whether that block is numbers or a titled section (Marketing and RevOps
+  open on their goals). A face drawn as initials is a picture: its letters keep the face's own colour.
 
 **Making a component.** Before drawing anything, name its parts by role: which words are `--words`, which `--detail`, which are
 a `--move`; which type role each takes; where its steps fall. Build it from the tokens (`color: var(--words)`, `font:

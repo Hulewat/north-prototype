@@ -104,6 +104,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- Dec 17: the same number in two colours on one team page. Onboarding's tile says 5.9d over in Company Health's purple (70-84% of target, kept on purpose Dec 10) and its Q4 goal card says Over in berry, for TTV 20.9d against 15. Customer Value and RevOps have the same split. Which language wins on a team page?
 - (Dec 17, the hierarchy review) Said more than once: the meeting's reminder visuals appear four times (summary, task, quote,
   Decided) and the agenda repeats the summary's numbers; the call page's detail line repeats its paragraph's first sentence;
   "Goal was 40" repeats "Book 40 expansion deals"; a goal tile's Behind or Ahead repeats what its bar and "$1.09M short" say.
@@ -205,3 +206,4 @@ None yet.
 
 
 - Dec 17: source/src/agents-log.jsx is imported nowhere (only tools/behaviors.mjs names it), and nothing shows it. Delete it, or wire it back in.
+- Dec 17: the phone's Customer Value tiles: "ceiling $5.50M · Under ceiling" and "pace $1.00M · $227K under" wrap their status onto a second line where the siblings hold one (on main too).

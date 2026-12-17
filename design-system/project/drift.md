@@ -5,8 +5,8 @@ What the prototype still renders against the system above, checked on December 9
 ## Not yet on the hierarchy (Dec 17)
 
 The foundation (DESIGN-RULES "Hierarchy": words by role, type by role, three steps of space) is the system. A page is drift until
-it's walked onto it under `html.hz`. On it: Settings, Your Day, Sales, Work. Still to walk: the Dashboard, Company Health, ARR
-movement, Agents, the other team pages (they share Sales' bones), a file or task page, the chat, and their phone twins. Each walk
+it's walked onto it under `html.hz`. On it: Settings, Your Day, every team page, Work. Still to walk: the Dashboard, Company Health,
+ARR movement, Agents, a file or task page (only its title is on it), the chat, and their phone twins. Each walk
 is one page, both widths and the phone, checked with lint 26 and 27 before it counts.
 
 ## Still open

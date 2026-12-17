@@ -22,6 +22,9 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
   never run unwatched. Before any step over about 10 minutes (a refresh, a long check, a big publish), tell Seth how long it will
   take, and schedule a check-in with send_later at twice that. When it fires and the step isn't done, find out why straight away
   (a restart kills background jobs and nothing resumes on its own) and tell Seth what happened and what's left; never just wait.
+  Every check runs under a timeout of about twice its normal time (a 30-second flow gets 60-90 seconds, never 10 minutes). A
+  timeout is a finding: look at why before running it again, never rerun it as it was (Seth, Dec 17: "why is checking 1 page
+  taking 42 mins"; a motion check froze at 1024 because the sidebar had folded Teams, and three reruns burned 25 minutes).
 - "North, taken apart" is the one design system. The North Components viewer is gone (Seth, Dec 15: "this project should be
   killed"); never make another way of showing the components.
 

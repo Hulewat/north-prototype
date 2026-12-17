@@ -153,7 +153,7 @@ function LaneSection({ r, M, P, open, sel, onPick, i, E }) {
 }
 
 export function Department({ M, scrollRef, dept, focus, go, replay, numbers, goals, ask }) {
-  useHierarchy(dept === "Sales"); // Sales wears the hierarchy first; the other teams share its bones and follow once Seth has seen it (Dec 17)
+  useHierarchy(); // every team page wears the hierarchy: Sales first, the rest once Seth had seen it (Dec 17)
   const { E } = M.ctx;
   const D = DEPTS[dept] || { score: 0, lead: "", lanes: [], people: [] };
   const rows = LANES.map((l, r) => [l, r]).filter(([l]) => (D.lanes ? D.lanes.includes(l[0]) : l[1] === dept)).map(([, r]) => r);
