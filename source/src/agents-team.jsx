@@ -3,6 +3,7 @@
 // K (or a click) starts a conversation with them, addressed. Under the photo, the lead and the three ways you move work
 // forward with someone you manage: ask a question, give a task, add a routine. Beside it, their routines (open one to change it
 // or turn it off) and what they're running right now. Nothing here waits on you; this page is for moving things.
+import { LongText } from "./longtext.jsx";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
@@ -22,7 +23,7 @@ import { rosterFor } from "./roster.js";
 function RoutineCard({ r, st, line, onOpen }) {
   return (
     <button type="button" className={`agt-card2${r.stage === "off" ? " is-off" : ""}`} aria-label={r.t} onClick={onOpen}>
-      <span className="agt-cf"><span className="agt-cm"><RoutineMark /></span><span className="agt-ct"><b>{r.t}</b><span>{r.when.charAt(0).toUpperCase() + r.when.slice(1)}</span></span></span>
+      <span className="agt-cf"><span className="agt-cm"><RoutineMark /></span><span className="agt-ct"><LongText as="b" lines={2} text={r.t} /><span>{r.when.charAt(0).toUpperCase() + r.when.slice(1)}</span></span></span>
       <span className="agt-cb"><em>{line || `${st}${r.last ? ` · ${r.last}` : ""}`}</em><Arrow /></span>
     </button>);
 }
@@ -71,7 +72,7 @@ function JobCard({ c, open, onToggle, lead }) {
     <motion.div layout="position" className={`agt-card2${open ? " is-open" : ""}`} role="button" tabIndex={0} aria-expanded={open} aria-label={c.t} onClick={onToggle} onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && onToggle()}>
       <span className="agt-cf">
         <span className="agt-cr"><span className="agt-cm"><DotSphere seed={c.k} run={L.run} stage={L.k} size={20} /></span>
-          <span className="agt-ct"><b>{c.t}</b>
+          <span className="agt-ct"><LongText as="b" lines={2} text={c.t} />
             {/* closed, the line under the title is the step it's on; open, the steps say it, so the line folds away */}
             <AnimatePresence initial={false}>{!open && <motion.span key="s" className="agt-cs" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease }}>
               {sub}</motion.span>}</AnimatePresence></span></span>

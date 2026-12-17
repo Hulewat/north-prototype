@@ -4,6 +4,7 @@ import { C as TK, setBand } from "./lib.js";
 // agents' work ticks itself, and anything late shows who chased it); and what's next time, with the doc or deck for it.
 // Past weeks sit behind the date. What the meetings left on you sits at the top of the page, the same rows as Home's.
 // Sample data throughout, drawn from the prototype's own people, figures and agent jobs.
+import { LongText } from "./longtext.jsx";
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { H } from "./heavy.js";
 import { motion, AnimatePresence, LayoutGroup, usePresence } from "motion/react";
@@ -393,7 +394,7 @@ function Recap({ m, wk, next, inCard }) {
             {/* reading the transcript, the title says so: it swaps in place, the same lift as everything else here */}
             <div key={tx ? "title-tx" : "title-rc"} className={`mg-rc-top${seenTx.current ? " mg-swap" : ""}`}>{tx
               ? <><h2 className="mg-name">Transcript:</h2><span className="mg-d">{m.t}, {w.d.split(", ").pop()}</span></>
-              : <><h2 className="mg-name">{m.t}:</h2><span className="mg-d">{w.d}</span></>}</div>
+              : <><LongText as="h2" className="mg-name" text={`${m.t}:`} tip={m.t} /><span className="mg-d">{w.d}</span></>}</div>
             {!tx && <div key="acts" className={`mg-rc-acts${seenTx.current ? " mg-swap" : ""}`}>
               {/* who was there: their faces open it; each person starts a chat with them, the first row with everyone, about this meeting */}
               <Dd cls=" is-who" right label={<span className="mg-faces" aria-label={`${w.who.length} people`}>{w.who.map((p, i) => <span key={p} style={{ zIndex: 10 - i }}><Av k={p} size={20} /></span>)}</span>}
@@ -431,7 +432,7 @@ function Recap({ m, wk, next, inCard }) {
         </LayoutGroup>
         {w.latest && <section className="mg-sec">
           <h3 style={{ "--i": n++ }}>Agenda<em>{m.next}</em></h3>
-          <ol className="mg-ag">{m.agenda.map(([t, who, s], i) => <li key={t} style={{ "--i": n++ }}><span className="mg-n">{i + 1}</span><span className="mg-ag-t"><b>{t}</b><span>{s}</span></span><Av k={who} size={20} /></li>)}</ol>
+          <ol className="mg-ag">{m.agenda.map(([t, who, s], i) => <li key={t} style={{ "--i": n++ }}><span className="mg-n">{i + 1}</span><span className="mg-ag-t"><LongText as="b" lines={2} text={t} /><span>{s}</span></span><Av k={who} size={20} /></li>)}</ol>
           <div className="mg-make" style={{ "--i": n++ }}>
             {m.doc ? (!job ? <button type="button" className="rt-b" onClick={(e) => showFile(m.doc.file, e.currentTarget)}>Open the doc</button>
               : <span className="mg-by"><Av k={m.doc.who} size={20} />{nm(m.doc.who)} is writing the doc</span>)

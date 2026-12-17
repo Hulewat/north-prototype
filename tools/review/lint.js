@@ -193,11 +193,15 @@ const CHECKS = () => {
   // (a segmented control's segments sit together by design)
   for (const e of [...document.querySelectorAll(BTN)].filter((x) => vis(x) && !x.closest('.mhd-seg'))) { const n = e.nextElementSibling; if (!n || !n.matches(BTN) || !vis(n)) continue;
     const a = e.getBoundingClientRect(), b = n.getBoundingClientRect(); if (Math.abs(a.top - b.top) < 4 && b.left - a.right < 7.5) { out.push(`buttons ${Math.round(b.left - a.right)}px apart: ${name(e)}`); break; } }
-  // 12. nothing you need to read is cut off: a name or label that ends in an ellipsis because it didn't fit (Seth: "this is cut off").
-  // A message preview in a list is the one place a line may end that way
+  // 12. long content is cut and the rest is one click away (Seth, Dec 17: "the long content needs truncate and clicking on it brings up
+  // a tooltip"; it replaced Dec 15's "never an ellipsis"): an ellipsis inside something you open is fine (it opens whole); on its own it
+  // has to be a LongText that opens its tooltip. And a tooltip inside something you open is a tap meaning two things ("nor can it have
+  // one on a clickable tile on a phone")
   for (const e of [...document.querySelectorAll('body *')].filter(vis)) { const c = getComputedStyle(e); if (c.textOverflow !== 'ellipsis' || e.scrollWidth <= e.clientWidth + 1) continue;
     if (e.closest('.mh-conv, .mch-list, .nmc-conv, .mm-conv, [class*="prev"], .fm-b, .mwk-prev, .mhm-bmeta, .nmc-input, textarea')) continue;
-    out.push(`cut off with an ellipsis: ${name(e)}`); }
+    const opens = e.closest('button, a, [role="button"]:not(.lt)'); if (opens || e.matches('.lt.is-cut')) continue;
+    out.push(`cut with no way to the rest (open it from its row, or make it a LongText): ${name(e)}`); }
+  for (const e of [...document.querySelectorAll('.lt.is-cut')].filter(vis)) if (e.parentElement && e.parentElement.closest('button, a, [role="button"]')) out.push(`a tooltip inside something you open: ${name(e)}`);
   // 14. a chart's key marks a series with a square, a line's and a target's too (Seth, Dec 16: "we use square for the key but this
   // is lines")
   { const k = [...document.querySelectorAll('.mo-key i, .nmc-key i')].find((i) => { if (!vis(i)) return false; const r = i.getBoundingClientRect(); return Math.abs(r.width - r.height) > 1.5; });

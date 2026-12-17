@@ -36,7 +36,10 @@ const CHECKS = (scrolled) => {
     if (clipX && e.scrollWidth > e.clientWidth + 2 && !ellipsis) out.push(`cut off, no ellipsis: ${name(e)}`);
     if (clipY && c.overflowY !== 'auto' && c.overflowY !== 'scroll' && e.scrollHeight > e.clientHeight + 3 && !ellipsis) out.push(`cut off at the bottom: ${name(e)}`);
     // a headline in an opened item is read whole, never cut (the one-line rule's exception is a preview)
-    if (ellipsis && /^H[1-3]$/.test(e.tagName) && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2)) out.push(`headline cut by an ellipsis: ${name(e)}`);
+    if (ellipsis && /^H[1-3]$/.test(e.tagName) && (e.scrollWidth > e.clientWidth + 2 || e.scrollHeight > e.clientHeight + 2) && !e.matches('.lt.is-cut') && !e.closest('button, a, [role="button"]')) out.push(`headline cut with no way to the rest (LongText): ${name(e)}`);
+    // long content keeps its lines (Seth, Dec 17: the meeting's title ran four lines): a title or a name past two lines is cut instead
+    if (/^H[1-4]$/.test(e.tagName) || e.matches('b, strong, [class*="name"], [class*="title"]')) { const lh = parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.3, n = Math.round((ellipsis ? e.getBoundingClientRect().height : textRect(e).height) / lh); // cut to its lines, its own box is what shows
+      if (n > 2 && !e.closest('p, li > p, blockquote, [class*="quote"], [class*="read"], [class*="why"], .tip, [role="tooltip"]')) out.push(`long content runs ${n} lines (cut it to its line, the rest a click away): ${name(e)}`); }
     // runs out of its box: the text's own extent past the nearest box that clips (or past the screen)
     const t = textRect(e);
     let clip = null; for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const ac = getComputedStyle(a); if (ac.overflowX !== 'visible' || ac.overflowY !== 'visible') { clip = a; break; } }
@@ -50,11 +53,15 @@ const CHECKS = (scrolled) => {
       const rr = document.createRange(); rr.selectNodeContents(e); let hit = null;
       // the box the text can be seen in: its own box and every clipping box around it (an ellipsis hides the rest of the line)
       // (a list's last row half scrolled out of its menu is only tested where it shows)
-      let L = -1e9, R = 1e9, T = -1e9, B = 1e9; for (let a = e; a && a !== document.body; a = a.parentElement) { const ac = getComputedStyle(a); if (a === e || ac.overflowX !== 'visible' || ac.overflowY !== 'visible') { const q = a.getBoundingClientRect(); if (a === e || ac.overflowX !== 'visible') { L = Math.max(L, q.left); R = Math.min(R, q.right); } if (a !== e && ac.overflowY !== 'visible') { T = Math.max(T, q.top); B = Math.min(B, q.bottom); } } }
+      let L = -1e9, R = 1e9, T = -1e9, B = 1e9; for (let a = e; a && a !== document.body; a = a.parentElement) { const ac = getComputedStyle(a); if (a === e || ac.overflowX !== 'visible' || ac.overflowY !== 'visible') { const q = a.getBoundingClientRect(); if (a === e || ac.overflowX !== 'visible') { L = Math.max(L, q.left); R = Math.min(R, q.right); } if (ac.overflowY !== 'visible') { T = Math.max(T, q.top); B = Math.min(B, q.bottom); } /* its own box too when it clips (a title cut to its lines: the hidden lines aren't covered, they're cut) */ } }
       for (const ln of [...rr.getClientRects()].filter((q) => q.width > 4)) { const l0 = Math.max(ln.left, L), r0 = Math.min(ln.right, R), ym = ln.top + ln.height / 2; if (r0 - l0 < 4 || ym < T + 1 || ym > B - 1) continue; for (const f of [0.1, 0.5, 0.9]) {
         const x = Math.min(Math.max(l0 + (r0 - l0) * f, 1), innerWidth - 1), y = Math.min(Math.max(ln.top + ln.height / 2, 1), innerHeight - 1), top = document.elementFromPoint(x, y);
         if (!top || top === e || e.contains(top) || top.contains(e)) continue;
         // a pinned bar (across what scrolls under it, and short) or a small floating button is meant to float over what scrolls; a pinned column isn't
+        // (or a small button placed over a page that scrolls under it: the phone's round Back, absolute in the page's frame, outside what scrolls)
+        let sp = e.parentElement; while (sp && sp !== document.body && !/auto|scroll/.test(getComputedStyle(sp).overflowY)) sp = sp.parentElement;
+        let floats = false; for (let q = top; q && q !== document.body; q = q.parentElement) if (getComputedStyle(q).position === 'absolute') { const k = q.getBoundingClientRect(); floats = k.width < 140 && k.height < 140 && sp && sp !== document.body && !sp.contains(q); break; }
+        if (floats) continue;
         let fixed = false; for (let q = top; q; q = q.parentElement) if (/fixed|sticky/.test(getComputedStyle(q).position)) { const k = q.getBoundingClientRect(); const W = q.parentElement && getComputedStyle(q).position === 'sticky' ? q.parentElement.getBoundingClientRect().width : innerWidth; // a card's pinned head spans its card
           fixed = !q.contains(e) && ((k.width > W * 0.8 && k.height < 180) || (k.width < 140 && k.height < 140)); break; }
         const ov = overlayOf(top); if (fixed || (ov && !ov.contains(e)) || top.closest('[role="tooltip"], .tip')) continue;

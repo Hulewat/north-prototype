@@ -2,6 +2,7 @@
 // It shows what it noticed, what it would do, when, who sees it, and a real preview (what it would have done with work in
 // front of you right now). Change it in plain words, or say not this. Approve is one click: it turns on and runs on the
 // deck in front of you; Turn off is always there.
+import { LongText } from "./longtext.jsx";
 import React, { useEffect, useRef, useState } from "react";
 import { H } from "./heavy.js";
 import { createPortal } from "react-dom";
@@ -551,7 +552,7 @@ export function RoutineSheet({ id, from, host, onClose }) {
               <span className="fx-face"><span className="rt-faces">{who.map((a) => <AgentMark key={a} id={a} size={28} />)}</span></span>
               <div className="fx-h-l">
                 <p className="fx-who">{view === "run" && <button type="button" className="rt-back" onClick={() => setView("routine")}>{"←"} {r.t}</button>}<b>{nm}</b><span>{view === "run" ? "A run" : "Routine"}</span></p>
-                <h2>{view === "run" && p ? p.t : r.t}</h2></div>
+                <LongText as="h2" lines={2} text={view === "run" && p ? p.t : r.t} /></div>
               <div className="fx-h-r"><button type="button" className="ibtn fx-i" aria-label="Close" title="Close (Esc)" onClick={onClose}>{I("M3 3l8 8M11 3 3 11")}</button></div>
             </header>
             <div className="fx-b">{view === "run" && p ? <div className="fx-main"><RoutineRun p={p} /></div> : <RoutineSet id={id} full cur={p || null} onRun={p ? () => setView("run") : null} />}</div>

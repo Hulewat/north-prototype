@@ -423,6 +423,11 @@ svg text { font-family: var(--font); }
 .mo-tip { position: absolute; left: 24px; bottom: calc(100% + 10px); width: 280px; text-decoration: none; z-index: 10; pointer-events: none; cursor: default; white-space: normal; } /* a description's tooltip: the chat's .tip (its surface, type and rows); this only places it */
 .tip-d { margin: 0; white-space: normal; font-size: 12px; line-height: 18px; font-weight: 400; color: var(--ink); } /* what a number is, in the tip's own type */
 .tip-d + .tip-r.is-sep { margin-top: 8px; }
+/* long content (longtext.jsx LongText): one line cut with an ellipsis (or its set lines); cut, it opens its whole text in the tooltip on a click */
+.lt { min-width: 0; }
+.lt:not(.is-lines) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lt.is-cut { cursor: pointer; }
+.lt-tip { position: fixed; z-index: 1000; width: max-content; min-width: 0; pointer-events: auto; cursor: default; white-space: normal; }
 .mo-v { display: inline-block; align-self: flex-start; letter-spacing: -0.03em; white-space: nowrap; }
 .mo-chart { position: relative; flex: 1; min-height: 0; margin-top: 6px; }
 .mo-lens { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -6301,6 +6306,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 /* the recap */
 .mg-main { min-width: 0; }
 .mg-rc-h { display: flex; flex-direction: column; gap: 2px; }
+.mg-rc-top .mg-name { flex: 0 1 auto; } /* a long title is cut to its one line (longtext.jsx), the date follows it or takes the next line */
 .mg-name { margin: 0; font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; color: var(--navy); transition: font-size .35s cubic-bezier(.22,1,.36,1), line-height .35s cubic-bezier(.22,1,.36,1); }
 .mg-rc-sent { height: 1px; margin-bottom: -1px; }
 .mg-grid:not(.is-cal) .mg-rc-h { position: sticky; top: 0; z-index: 5; margin: -16px 0 0; padding: 36px 0 12px; /* the pinned glass is exactly the reading column's width, so its edges never stick out past the cards under it */ /* title row centred on the toggle (y 381), the line the calendar header sits on */ background: color-mix(in srgb, var(--paper) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0.5px 0 transparent; transition: padding .35s cubic-bezier(.22,1,.36,1), box-shadow .35s; } /* the way back to other weeks stays in reach as you read */
@@ -6716,7 +6722,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .agt-ct > b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
 .agt-ct > span { font-size: 12px; line-height: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .agt-cb { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 14px 8px 48px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); }
-.agt-cb em { flex: 1; min-width: 0; font-style: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } /* a long status takes a second line rather than being cut (DESIGN-RULES: nothing cut off) */
+.agt-cb em { flex: 1; min-width: 0; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* a card's foot is one line, cut with an ellipsis; the card opens to show it whole (DESIGN-RULES: long content is cut; Seth, Dec 17) */
 .agt-cb .pk-pr { flex: none; }
 .agt-cb > svg { flex: none; transition: transform .2s cubic-bezier(.22,1,.36,1); }
 .agt-card2:hover .agt-cb > svg { transform: translateX(2px); }
@@ -7590,10 +7596,9 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-key-f, .mhm-goal-f { margin-top: -7px; padding: 16px 14px 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; color: #545454;
   box-shadow: inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
 .mhm-key-f span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* a team's tile says more under its number (ceiling $5.50M · Under ceiling): when both don't fit, the verdict takes its own line at the
-   right rather than either being cut */
-.mtm .mhm-key-f { flex-wrap: wrap; row-gap: 2px; }
-.mtm .mhm-key-f em { margin-left: auto; }
+/* a team's tile says more under its number (ceiling $5.50M · Under ceiling): one line, the verdict whole at the right and the foot
+   cut before it with an ellipsis; the tile opens to show it whole, so the foot has no tooltip of its own (Seth, Dec 17: "the long content
+   needs truncate"; "nor can it have one on a clickable tile on a phone") */
 .mhm-key-f em, .mhm-goal-f em { flex: none; font-style: normal; font-weight: 600; color: var(--navy); }
 /* a goal (Figma 178:960) */
 .mhm-goals { display: flex; flex-direction: column; gap: 12px; }
@@ -7760,6 +7765,8 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mtm-r.is-still { cursor: default; } .mtm-r.is-still:active { background: none; }
 .mtm-rt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .mtm-rt b { font-size: 15px; line-height: 20px; font-weight: 500; }
+/* a row's name keeps two lines, cut with an ellipsis; the row opens to show it whole (DESIGN-RULES: long content is cut; Seth, Dec 17) */
+.mtm-rt > b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .mtm-rt small { font-size: 13px; line-height: 18px; color: var(--mute); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .mtm-r > em { font-style: normal; font-size: 13px; line-height: 18px; color: var(--mute); white-space: nowrap; }
 .mtm-r > em.is-hot { color: var(--alert); font-weight: 500; }
@@ -7999,6 +8006,7 @@ button.mmt-row:active { opacity: .6; }
 .mmt-rows > li { border-radius: 0 !important; background: none !important; padding: 0 !important; }
 .mmt-dec { grid-template-columns: minmax(0, 1fr); min-height: 52px; }
 .mmt-dec .mtm-rt b { font-weight: 400; color: var(--ink); } /* a decision reads as a sentence; the minute it was made at the right */
+.mmt-dec .mtm-rt > b { display: block; -webkit-line-clamp: none; overflow: visible; } /* and is read whole: a sentence, not a name */
 .mmt-rows > li.mmt-trow { display: grid !important; grid-template-columns: 20px minmax(0, 1fr); align-items: center; column-gap: 14px; min-height: 60px; padding: 0 20px !important; } /* the box on the page's edge, under the heading */
 .mmt-trow-t { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 12px 0; border: 0; background: none; font: inherit; text-align: left; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mmt-trow-t b { font-size: 15px; line-height: 20px; font-weight: 500; }
@@ -8241,7 +8249,7 @@ p.mmt-by { margin: 14px 0 0; }
 .mwk-go { width: 100%; height: 48px !important; margin-top: -7px !important; padding: 7px 16px 0 !important; display: flex !important; align-items: center; justify-content: space-between; border: 0; background: none; font: inherit; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mwk-go span { font-size: 15px; line-height: 20px; font-weight: 500; }
 .mwk-go svg { transition: transform .25s cubic-bezier(.22,1,.36,1); } .mwk-go:active svg { transform: translateX(3px); }
-.mx .mwk-card-w b, .mx .mwk-t b { display: block; }
+.mx .mwk-card-w b { display: block; } /* a Work row's name keeps its two lines and its ellipsis (.mwk-t b): long content is cut, the row opens it whole (Seth, Dec 17) */
 .mx .mwk-r .mwk-rr { padding-top: 18px !important; padding-bottom: 18px !important; }
 /* a card with no move still closes on its tray: the 1px edge all the way round, the paper's corners round at the bottom too */
 .mwk-card:not(:has(.mwk-go)) { padding-bottom: 1px !important; }

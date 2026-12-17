@@ -424,8 +424,8 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   field drops the subject. DESIGN-RULES.md "Asking".
 
 ### The phone's team pages: nothing cut off, nothing touching, every row goes somewhere (Dec 15)
-- A name that doesn't fit takes a second line; never an ellipsis on something you need to read. lint.js "cut off with an ellipsis"
-  (a message preview in a list is the one exception).
+- Long content is cut with an ellipsis and the rest is one click away: the tile or row it's in opens it whole (no tooltip of its own),
+  or on its own a click shows it in North's tooltip (LongText). lint.js "cut with no way to the rest" (Seth, Dec 17).
 - A chart's labels never overlap: at a phone's width every other week shows, counted from now. lint.js "chart labels overlap".
 - A tile on a team's page doesn't repeat the team ("GRR", not "Customer Value GRR").
 - Every row opens something; one with nothing of its own asks North about it. Tap every kind of row before calling a page done
