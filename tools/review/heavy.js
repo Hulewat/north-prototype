@@ -90,6 +90,20 @@ const CHECKS = (scrolled) => {
     for (let k = 0; k < 4; k++) { const moved = await p.evaluate(() => { let best = null; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollTop + e.clientHeight < e.scrollHeight - 2 && (!best || e.scrollHeight > best.scrollHeight)) best = e; if (!best) return false; best.scrollTop += best.clientHeight * 0.8; return true; });
       if (!moved) break; await p.waitForTimeout(350); (await p.evaluate(CHECKS, true)).forEach((x) => found.add(x)); }
     await p.evaluate(() => { for (const e of document.querySelectorAll('*')) if (e.scrollTop) e.scrollTop = 0; }); await p.waitForTimeout(200);
+    // a cut text's whole is the description tooltip, opened where every tooltip opens: over the text, 10px off it, its words 16px left
+    // of the text's (below only near the top of the screen); never another kind of box (Seth, Dec 17: "why is this not the same
+    // tooltip we use in other places")
+    if (label.startsWith('desk')) { const cut = await p.locator('.lt.is-cut').evaluateAll((es) => es.map((e, i) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.top > 0 && r.bottom < innerHeight && !e.closest('button, a, [role="button"]') ? i : -1; }).filter((i) => i >= 0).slice(0, 3));
+      for (const i of cut) { const el = p.locator('.lt.is-cut').nth(i); try { await el.click({ timeout: 2000 }); } catch { continue; } await p.waitForTimeout(500);
+        const f = await el.evaluate((e) => { const rg = document.createRange(); rg.selectNodeContents(e); const t = [...rg.getClientRects()].filter((q) => q.width > 1)[0] || e.getBoundingClientRect();
+          const tips = [...document.querySelectorAll('body *')].filter((x) => { const c = getComputedStyle(x), q = x.getBoundingClientRect(); return (c.position === 'fixed' || c.position === 'absolute') && q.width > 60 && q.height > 16 && +c.opacity > 0.5 && c.visibility !== 'hidden' && (x.textContent || '').trim().length > (e.textContent || '').trim().length * 0.8 && !x.contains(e) && !e.contains(x); });
+          const tip = tips.sort((a, b) => a.getBoundingClientRect().width * a.getBoundingClientRect().height - b.getBoundingClientRect().width * b.getBoundingClientRect().height)[0];
+          if (!tip) return `a cut text opens nothing: "${e.textContent.trim().slice(0, 40)}"`;
+          const q = tip.getBoundingClientRect(), nm = `"${e.textContent.trim().slice(0, 40)}"`;
+          if (!tip.closest('.tip')) return `a cut text's whole in another kind of box (${tip.className}), not the description tooltip: ${nm}`;
+          const over = Math.abs(t.top - 10 - q.bottom) <= 4, under = t.top < 160 && Math.abs(q.top - (t.bottom + 10)) <= 4, edge = Math.abs(q.left - (t.left - 16)) <= 6 || q.left <= 12 || q.right >= innerWidth - 12;
+          return over || under ? (edge ? null : `a cut text's tooltip off its words' edge (${Math.round(q.left - t.left)}px from them, the tooltip's words 16px left): ${nm}`) : `a cut text's tooltip not over its words (${Math.round(t.top - q.bottom)}px above): ${nm}`; });
+        if (f) found.add(f); await p.evaluate(() => dispatchEvent(new Event('scroll'))); await p.waitForTimeout(300); } } // a scroll shuts the tooltip and nothing else (Escape would close the page too)
     await p.screenshot({ path: path.join(OUT, `${shot}.png`) }).catch(() => {});
     if (found.size) { console.log(`\n${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += found.size; } };
   const click = async (p, text, sel = 'body') => { const l = p.locator(sel).getByText(text, { exact: false }).first(); await l.scrollIntoViewIfNeeded({ timeout: 3000 }); await l.click({ timeout: 4000 }); };

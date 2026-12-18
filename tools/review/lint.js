@@ -169,6 +169,57 @@ const DOT_CHECKS = () => { const out = [], SAL = 'rgb(255, 114, 92)';
     if ((c.boxShadow && c.boxShadow !== 'none') || parseFloat(c.borderTopWidth) > 0 || (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0)) out.push(`a salmon dot with an outline: ${e.tagName.toLowerCase()}.${[...e.classList].join('.')} (${c.boxShadow !== 'none' ? c.boxShadow : 'border ' + c.borderTopWidth})`); }
   return out; };
 
+// what belongs together reads as one (Seth, Dec 17; the overnight's checks for his corrections that day): a page's lead sits on its name,
+// a figure takes its ticks' colour, a status keeps the figures' baseline, a breakdown's eyebrow is only its way back
+const PAIR_CHECKS = () => { const out = [];
+  const vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && c.visibility !== 'hidden' && +c.opacity > 0.05; };
+  const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
+  const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+  const hsl = (s) => { const [r, g, b] = rgb(s).map((v) => v / 255), mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; if (!d) return [0, 0, l];
+    const sat = d / (1 - Math.abs(2 * l - 1)), h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [(h * 60 + 360) % 360, sat, l]; };
+  const own = (e) => [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
+  const rects = (e) => { const r = document.createRange(); r.selectNodeContents(e); return [...r.getClientRects()].filter((x) => x.width > 1 && x.height > 1); };
+  const cv = document.createElement('canvas').getContext('2d');
+  const baseline = (e) => { const t = [...e.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim()); if (!t) return null; const r = document.createRange(); r.selectNodeContents(t); const q = [...r.getClientRects()].find((x) => x.width > 1); if (!q) return null;
+    const c = getComputedStyle(e); cv.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`; const m = cv.measureText('Hg'); return q.bottom - (m.fontBoundingBoxDescent || parseFloat(c.fontSize) * 0.22); };
+  // 29. a page's lead sits on its name (--step-on) in the detail type, regular weight (Seth, Dec 17: "the description underneath the team
+  // page title is too far away and too big. it should be smaller and regular weight"). The lead: the first run of words straight under
+  // a page's name (22px or more), in its column, nothing between
+  { let hit = 0; const texts = [...document.querySelectorAll('p, div, span')].filter((e) => vis(e) && own(e).split(/\s+/).length >= 6 && !e.querySelector('button, a, input, [role=button]') && !e.closest('button, a, [role=button], .tip, [role=tooltip], textarea, [contenteditable]'));
+    for (const h of document.querySelectorAll('h1, h2')) { if (hit > 4 || !vis(h)) continue; const hc = getComputedStyle(h); if (parseFloat(hc.fontSize) < 22) continue; const hr = rects(h); if (!hr.length) continue;
+      const hb = Math.max(...hr.map((x) => x.bottom)), hl = Math.min(...hr.map((x) => x.left));
+      let lead = null, top = 1e9; for (const e of texts) { const q = rects(e)[0]; if (!q || q.top < hb - 2 || q.top - hb > 70 || Math.abs(q.left - hl) > 10) continue; if (q.top < top) { top = q.top; lead = e; } }
+      if (!lead) continue;
+      // nothing with words between the name and the lead
+      const between = [...document.querySelectorAll('body *')].some((x) => x !== lead && !x.contains(lead) && !lead.contains(x) && !h.contains(x) && vis(x) && own(x) && (() => { const q = rects(x)[0]; return q && q.top >= hb - 1 && q.bottom <= top + 1; })());
+      if (between) continue;
+      const lc = getComputedStyle(lead), gap = Math.round(top - hb), fs = parseFloat(lc.fontSize), fw = +lc.fontWeight;
+      if (gap > 12 || fs > 15 || fw >= 500) { out.push(`a page's lead off its name (${gap}px under it, ${fs}px ${fw}; on it: --step-on, the detail type, regular): ${name(lead)}`); hit++; } } }
+  // 30. a figure beside its ticks takes their colour, so the number and its bar read as one (Seth, Dec 17: "make the numbers purple that
+  // are next to the progress to show the relationship"; lib.js figFor). Ticks: four or more small marks in a row, some coloured
+  { let hit = 0; const figs = [...document.querySelectorAll('b, span, em, strong, small, dd, i')].filter((e) => vis(e) && /\d/.test(own(e)) && own(e).length <= 8);
+    for (const g of document.querySelectorAll('body *')) { if (hit > 4) break; const kids = [...g.children]; if (kids.length < 4 || !vis(g)) continue;
+      const kb = kids.map((k) => k.getBoundingClientRect()); if (kb.some((q) => q.height < 2 || q.height > 20 || q.width < 2 || q.width > 40) || kb.some((q) => Math.abs(q.top - kb[0].top) > 1)) continue;
+      const col = kids.map((k) => getComputedStyle(k).backgroundColor).filter((c) => { const [, sat, l] = hsl(c); return rgb(c)[3] !== 0 && sat > 0.3 && l < 0.8; }); if (!col.length) continue;
+      const tick = col.sort((a, b) => col.filter((x) => x === b).length - col.filter((x) => x === a).length)[0], [th] = hsl(tick);
+      const gb = g.getBoundingClientRect(), mid = gb.top + gb.height / 2;
+      for (const f of figs) { if (g.contains(f) || f.contains(g)) continue; const q = f.getBoundingClientRect(); if (q.top > mid + 4 || q.bottom < mid - 4) continue; const dx = q.left >= gb.right ? q.left - gb.right : gb.left - q.right; if (dx < 0 || dx > 48) continue;
+        const [fh, fs] = hsl(getComputedStyle(f).color), dh = Math.min(Math.abs(fh - th), 360 - Math.abs(fh - th));
+        if (fs < 0.2 || dh > 30) { out.push(`a figure beside its ticks in another colour (take the ticks' colour: figFor): ${name(f)} beside ${tick}`); hit++; } } } }
+  // 31. a breakdown's eyebrow is only its way back: the arrow and where it goes, one move, centred on its line (Seth, Dec 17: "North
+  // channel october. cant we clean that up and make the same color as the arrow and center horzontally")
+  for (const fm of document.querySelectorAll('.fm')) { if (!fm.querySelector('.vp') || !vis(fm)) continue; const eye = fm.querySelector('.fm-eye'); if (!eye || !vis(eye)) continue;
+    const words = (eye.innerText || '').trim(); const moves = [...eye.querySelectorAll('button, a')].filter(vis);
+    if (words.includes('·') || moves.length !== 1 || (moves[0].innerText || '').trim() !== words) out.push(`a breakdown's eyebrow says more than its way back (one move: ← and where it goes): ${name(eye)}`);
+    const ar = eye.querySelector('svg'), tx = [...eye.querySelectorAll('span, b')].find((x) => own(x)); if (ar && tx) { const a = ar.getBoundingClientRect(), t = rects(tx)[0]; if (t && Math.abs((a.top + a.bottom) / 2 - (t.top + t.bottom) / 2) > 1.5) out.push(`a breakdown's eyebrow arrow off its words' centre (${Math.round(((a.top + a.bottom) / 2 - (t.top + t.bottom) / 2) * 10) / 10}px): ${name(eye)}`); } }
+  // 32. a row of figures keeps one baseline: a status in it (No spend entered) sits on the figures' baseline (Seth, Dec 17: "the red type
+  // should be aligned with the botm of the k and the numebrs. so its all even")
+  { let hit = 0; for (const dl of document.querySelectorAll('dl')) { if (hit > 4 || !vis(dl)) continue; const dds = [...dl.querySelectorAll('dd')].filter(vis); if (dds.length < 2) continue;
+      const pts = dds.map((d) => { const t = [d, ...d.querySelectorAll('*')].find((x) => own(x) && vis(x)); return t ? { d, b: baseline(t), top: d.getBoundingClientRect().top } : null; }).filter((x) => x && x.b != null);
+      for (const a of pts) for (const b of pts) { if (a === b || Math.abs(a.top - b.top) > 40 || a.d.getBoundingClientRect().left >= b.d.getBoundingClientRect().left) continue;
+        if (Math.abs(a.b - b.b) > 1.5) { out.push(`a row of figures off one baseline (${Math.round((b.b - a.b) * 10) / 10}px): ${name(b.d)} beside ${name(a.d)}`); hit++; } } } }
+  return out; };
+
 // the checks, run inside the page on whatever is on screen
 const CHECKS = () => {
   const out = [], vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && c.visibility !== 'hidden' && +c.opacity > 0.05; };
@@ -398,9 +449,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   for (const a of AREAS) for (const [label, go] of STATES[a] || []) {
     try { await go(); } catch (e) { console.log(`(skipped ${a} / ${label}: not reachable from here on this build)`); continue; }
     // check the screen at the top, then scrolled through, so what's below the fold is checked too
-    const found = new Set([...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS)]);
+    const found = new Set([...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS), ...await p.evaluate(PAIR_CHECKS)]);
     for (let k = 0; k < 3; k++) { const moved = await p.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.getClientRects().length) { const y = e.scrollTop; e.scrollTop += innerHeight * 0.8; if (e.scrollTop !== y) m = true; } return m; });
-      if (!moved) break; await W(250); [...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS)].forEach((x) => found.add(x)); }
+      if (!moved) break; await W(250); [...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS), ...await p.evaluate(PAIR_CHECKS)].forEach((x) => found.add(x)); }
     await scrollAll();
     if (found.size) { console.log(`\n${a} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
   }
@@ -414,7 +465,7 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['dashboard, a tile window menu', async () => { await d.locator('.mt-range button').first().click().catch(() => {}); await d.waitForTimeout(600); }],
       ['company health', () => go('#company-health')], ['arr movement', () => go('#arr-movement')], ['work', () => go('#work')],
       ['your day', () => go('#your-day')], ...['sales', 'marketing', 'onboarding', 'customer-value', 'revops', 'product-eng'].map((t) => [t, () => go('#dept-' + t)]),
-      ['marketing, a channel open', async () => { await go('#dept-marketing'); await d.locator('.tm-hr').first().click(); await d.waitForTimeout(1800); }],
+      ['marketing, a channel open', async () => { await go('#dept-marketing'); await d.locator('.tm-trows > div').first().click(); await d.waitForTimeout(1800); }], /* By channel's first row (until Dec 18 this clicked .tm-hr, Your SaaStr talk: the breakdown was never opened) */
       ['customer value, a week open', async () => { await go('#dept-customer-value'); await d.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} }); await d.reload(); await d.waitForTimeout(3000); /* the places before it leave a chat open in storage: from a clean page the chart opens the week */ await d.locator('.tm-bars .mo-plot').first().scrollIntoViewIfNeeded(); await d.waitForTimeout(700); await d.locator('.tm-bars .mo-plot').first().click(); /* let the scroll land first: a click mid-scroll can hit what slid under it */ await d.waitForTimeout(1800); }],
       ['settings', () => go('#settings')],
       ['a file page', async () => { await go('#work'); await d.locator('.wk-pi > .wk-r').nth(0).click(); await d.waitForTimeout(2200); }],
@@ -423,12 +474,12 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['a routine', async () => { await go('#agents'); await d.getByText('Pre-mortem', { exact: false }).first().click(); await d.waitForTimeout(2200); }],
       ['agents', () => go('#agents')], ['agents, another team', async () => { await go('#agents'); await d.locator('.agt-team').nth(2).click(); await d.waitForTimeout(1400); }],
       ['agents, the org chart', async () => { await go('#agents'); await d.locator('.agt-head .seg button').nth(1).click(); await d.waitForTimeout(1600); }]];
-    for (const [label, step] of DESK) {
+    for (const [label, step] of DESK) { if (process.env.LINT_ONLY && !label.includes(process.env.LINT_ONLY)) continue; /* LINT_ONLY=<words>: only the desktop places whose name has them (a proof on an old build) */
       const t0 = Date.now(); if (process.env.LINT_PROGRESS) process.stderr.write(`desk ${w} / ${label} …\n`); /* LINT_PROGRESS=1: name each place as it starts, so a stall says where it is */
       try { await step(); } catch (e) { console.log(`(skipped desk ${w} / ${label}: not reachable)`); continue; }
-      const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS)]);
+      const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS), ...await d.evaluate(PAIR_CHECKS)]);
       for (let k = 0; k < 3; k++) { const moved = await d.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollTop + e.clientHeight < e.scrollHeight - 2) { e.scrollTop += e.clientHeight * 0.8; m = true; } return m; });
-        if (!moved) break; await d.waitForTimeout(300); [...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS)].forEach((x) => found.add(x)); }
+        if (!moved) break; await d.waitForTimeout(300); [...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS), ...await d.evaluate(PAIR_CHECKS)].forEach((x) => found.add(x)); }
       if (found.size) { console.log(`\ndesk ${w} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
     }
     await dc.close();
