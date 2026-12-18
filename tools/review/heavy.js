@@ -5,12 +5,13 @@
 // page, Work's files, a deck, a meeting, a team's page and its people. Desktop at 1024 and 2560, the phone at 393.
 // A finding is text that runs out of its box, text cut off with no ellipsis and no way to read it, a headline cut by an ellipsis,
 // text something else covers, or a move that wraps to two lines. Screenshots of every place go to $HEAVY_OUT (default /tmp/heavy).
-// Usage: node tools/review/heavy.js [desk,phone]     LINT_FILE=<index.html> checks another build
+// Usage: node tools/review/heavy.js [desk,phone] [--all]     LINT_FILE=<index.html> checks another build; --all sweeps every width
 const path = require('path'), fs = require('fs');
 const { chromium, devices } = require('playwright');
 const URL = 'file://' + path.resolve(process.env.LINT_FILE || path.resolve(__dirname, '../../index.html')) + '?heavy=1';
 const OUT = process.env.HEAVY_OUT || '/tmp/heavy'; fs.mkdirSync(OUT, { recursive: true });
-const WHERE = process.argv[2] ? process.argv[2].split(',') : ['desk', 'phone'];
+const ALLW = process.argv.includes('--all'), ARGS = process.argv.slice(2).filter((a) => a !== '--all');
+const WHERE = ARGS[0] ? ARGS[0].split(',') : ['desk', 'phone'];
 
 // inside the page: what long text broke on the screen as it is
 const CHECKS = (scrolled) => {
@@ -71,7 +72,7 @@ const CHECKS = (scrolled) => {
   }
   // a move is one line: a button or link that wraps
   for (const b of [...document.querySelectorAll('button, [role="button"], a')].filter(vis)) {
-    const txt = (b.innerText || '').trim(); if (!txt || txt.length > 60 || b.querySelector('img, h1, h2, h3, h4, b + span, p')) continue;
+    const txt = (b.innerText || '').trim(); if (!txt || txt.length > 60 || b.querySelector('img, h1, h2, h3, h4, b + span, b + small, p') || b.matches('[class*="dec"]')) continue; // a row (a name and its detail) keeps two lines; a decision is a sentence, read whole
     // a wrap is one run of text breaking onto a second line (a name beside a figure, or a day over its date, is two runs by design)
     const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT); let wraps = false;
     for (let tn = walker.nextNode(); tn; tn = walker.nextNode()) { if (!tn.textContent.trim()) continue; const r = document.createRange(); r.selectNodeContents(tn);
@@ -105,8 +106,12 @@ const CHECKS = (scrolled) => {
     ['Sales', (p) => go(p, '#dept-sales'), 'sales'],
     ['Sales, its people', async (p) => { await go(p, '#dept-sales'); await p.locator('.tf-faces, .mtm-faces, [aria-label*="people" i]').first().click({ timeout: 4000 }); await p.waitForTimeout(300); }, 'people'],
   ];
-  const sizes = [...(WHERE.includes('desk') ? [['desk 1024', { viewport: { width: 1024, height: 800 } }], ['desk 2560', { viewport: { width: 2560, height: 1400 } }]] : []),
-    ...(WHERE.includes('phone') ? [['phone 393', { ...devices['iPhone 15'], deviceScaleFactor: 1 }]] : [])];
+  // --all (the overnight run): every width from a small laptop to a big monitor, and a narrow and a wide phone (Seth, Dec 17: "especially
+  // on responsiveness")
+  const DW = ALLW ? [[1024, 800], [1180, 820], [1280, 800], [1366, 768], [1440, 900], [1600, 900], [1920, 1080], [2560, 1400]] : [[1024, 800], [2560, 1400]];
+  const PW = ALLW ? [[360, 780], [393, 852], [430, 932]] : [[393, 852]];
+  const sizes = [...(WHERE.includes('desk') ? DW.map(([w, h]) => [`desk ${w}`, { viewport: { width: w, height: h } }]) : []),
+    ...(WHERE.includes('phone') ? PW.map(([w, h]) => [`phone ${w}`, { ...devices['iPhone 15'], viewport: { width: w, height: h }, deviceScaleFactor: 1 }]) : [])];
   for (const [where, opts] of sizes) {
     const ctx = await b.newContext(opts), p = await ctx.newPage(); p.on('pageerror', (e) => errs.push(e.message));
     for (const [label, step, shot, only] of PLACES) {

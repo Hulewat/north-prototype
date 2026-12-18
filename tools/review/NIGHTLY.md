@@ -55,7 +55,9 @@ Every night the whole phone is walked as if he'd just asked for it, so that the 
 ## 3. Check all of it
 Scripts first (fast, no judgment), then the judgment checks on what changed in the last day and on North's signature moments
 (DESIGN-RULES.md "Signature moments").
-- `node tools/review/lint.js` (every area) and `node tools/review/tokens.js` (no token colour typed as a hex; the CSS and JS
+- `node tools/review/lint.js` (every area) then `node tools/review/lint.js desk --all` (the desktop at every width from 1024 to 2560:
+  Seth, Dec 17, "truncating more or shortening especially on responsiveness"; long content cut to its lines, never wrapping past
+  them, at each) and `node tools/review/tokens.js` (no token colour typed as a hex; the CSS and JS
   tokens agree; the count of colours outside the system, which must not go up).
 - `tools/review/serve-case.sh`, then `node tools/review/case-smoke.js --all`, `node tools/review/case-align.js --all`
   `node tools/review/case-turns.js --all`, `node tools/review/case-ask.js`, `node tools/review/case-motion.js --all` and `node tools/review/case-scroll.js --all`.
@@ -82,7 +84,7 @@ Scripts first (fast, no judgment), then the judgment checks on what changed in t
 - Leftovers: what an old idea left behind (a component nothing renders, CSS for classes nothing uses, a part whose words describe
   the old behaviour). List them; remove one only when certain nothing uses it.
 - Heavy text (Seth, Dec 16: "a lot of our examples are very short ... make sure this all works when there is a lot of text").
-  The samples are short, so long real content has never been seen. Run `tools/review/heavy.js` every night (built Dec 17; what
+  The samples are short, so long real content has never been seen. Run `tools/review/heavy.js --all` every night (every desktop width from 1024 to 2560, and phones at 360, 393 and 430) (built Dec 17; what
   it has no data for yet is in BACKLOG.md, and adding a place there is part of the night's work): it feeds the worst realistic content through the data, never by editing a component, and
   opens each place at 1024 and 2560 and on the phone (393), reading the page the way lint.js does and keeping a screenshot of each.
   Realistic means what a big company really writes (a deal name like "Coldwell Banker Realty, Greater Boston, 140 agents", a

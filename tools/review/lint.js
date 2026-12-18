@@ -8,7 +8,8 @@
 const path = require('path');
 const { chromium, devices } = require('playwright');
 const URL = 'file://' + path.resolve(process.env.LINT_FILE || path.resolve(__dirname, '../../index.html')) + (process.env.LINT_QS || ''); // LINT_FILE: check another build (to prove a new check catches the old bug)
-const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health', 'agents', 'settings', 'desk'];
+const ALLW = process.argv.includes('--all'), ARGS = process.argv.slice(2).filter((a) => a !== '--all');
+const AREAS = ARGS[0] ? ARGS[0].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health', 'agents', 'settings', 'desk'];
 
 // desktop's surfaces (Seth, Dec 16 "Tonight" 5: "lint's surface checks read only the phone", so a white dropdown on a cream tile
 // passed on desktop), and its charts' labels (Tonight 4: at 1024 a chart scaled to its box drew 6px labels). Run at 1024 and 2560
@@ -118,6 +119,32 @@ const HZ_CHECKS = () => {
 
 // a salmon dot draws no outline (Seth, Dec 17: "why is there outlines on the salmon dots. there shouldnt be"): a small round mark
 // in the pace/coral salmon with a ring (a box-shadow or a border) around it. Run on the phone and on desktop
+// long content keeps its lines, at every width (Seth, Dec 17: "the long content needs truncate"; "we need to start implementing
+// truncating more or shortening especially on responsiveness"): a title or a name past two lines, or a one-line slot (a tile's or a
+// card's foot, a tab, a label) on a second line, is cut instead (LongText, or an ellipsis inside what opens it). A sentence is read whole
+const WRAP_CHECKS = () => { const out = [];
+  const vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && c.visibility !== 'hidden' && +c.opacity > 0.05; };
+  const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
+  const SENT = 'p, blockquote, [class*="quote"], [class*="read"], [class*="why"], [class*="dec"], .tip, [role="tooltip"], svg, .sd, .sd-scale, [class*="thumb"], [class*="cover"], [class*="-pic"], .mdv-f, .dialkit, [class*="dialkit"], textarea, [contenteditable]';
+  // its lines: what shows of a box that cuts its text (line-clamp, overflow), else the most lines any one run of its text breaks onto
+  // (two runs stacked on purpose, a word swapping in under another, aren't a wrap)
+  const lines = (e) => { const c = getComputedStyle(e), lh = parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.3;
+    if (c.overflowY !== 'visible' || (c.webkitLineClamp && c.webkitLineClamp !== 'none')) return Math.round(e.getBoundingClientRect().height / lh);
+    let most = 0; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let t = w.nextNode(); t; t = w.nextNode()) { if (!t.textContent.trim() || !t.parentElement || !vis(t.parentElement)) continue; const r = document.createRange(); r.selectNodeContents(t);
+      // only the lines that show: a rolling figure keeps its other digits in a column its window hides
+      let T = -1e9, B = 1e9; for (let a = t.parentElement; a; a = a.parentElement) { const ac = getComputedStyle(a); if (ac.overflowY !== 'visible' || ac.overflowX !== 'visible' || a === e) { const q = a.getBoundingClientRect(); T = Math.max(T, q.top - 1); B = Math.min(B, q.bottom + 1); } if (a === e) break; }
+      const tops = new Set([...r.getClientRects()].filter((q) => q.width > 1 && q.top + q.height / 2 > T && q.top + q.height / 2 < B).map((q) => Math.round(q.top / 4))); most = Math.max(most, tops.size); }
+    return most; };
+  let hit = 0;
+  for (const e of document.querySelectorAll('h1, h2, h3, h4, b, strong, [class*="name"], [class*="title"]')) { if (hit > 6 || !vis(e) || e.closest(SENT) || !(e.textContent || '').trim()) continue;
+    const n = lines(e); if (n > 2) { out.push(`runs ${n} lines (cut it to its lines, the rest a click away): ${name(e)}`); hit++; } }
+  for (const e of document.querySelectorAll('.mt-foot > span, .mhm-key-f > span, .mhm-goal-f > span, .agt-cb > em, [role="tab"], .mwk-tabs button, .seg button')) { if (hit > 6 || !vis(e) || e.closest(SENT) || !(e.textContent || '').trim()) continue;
+    const n = lines(e); if (n > 1) { out.push(`a one-line slot on ${n} lines (cut or shorten it): ${name(e)}`); hit++; } }
+  // a foot whose verdict went to its own line: the foot is one line, the verdict whole at its end
+  for (const f of document.querySelectorAll('.mt-foot, .mhm-key-f, .mhm-goal-f, .agt-cb')) { if (!vis(f)) continue; const kids = [...f.children].filter(vis); if (kids.length < 2) continue;
+    const bx = kids.map((k) => k.getBoundingClientRect()); if (bx.some((a) => bx.some((q) => q.top >= a.bottom - 2))) { /* one sits wholly under another: two lines */ out.push(`a foot on two lines (one line, its verdict whole at the end): ${name(f)}`); if (++hit > 6) break; } }
+  return out; };
 const DOT_CHECKS = () => { const out = [], SAL = 'rgb(255, 114, 92)';
   for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (r.width < 6 || r.width > 26 || Math.abs(r.width - r.height) > 1.5 || r.bottom < 0 || r.top > innerHeight) continue;
     const c = getComputedStyle(e); if (c.backgroundColor !== SAL || !(parseFloat(c.borderTopLeftRadius) >= r.width / 2 - 1 || c.borderTopLeftRadius === '50%')) continue;
@@ -353,14 +380,16 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   for (const a of AREAS) for (const [label, go] of STATES[a] || []) {
     try { await go(); } catch (e) { console.log(`(skipped ${a} / ${label}: not reachable from here on this build)`); continue; }
     // check the screen at the top, then scrolled through, so what's below the fold is checked too
-    const found = new Set([...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS)]);
+    const found = new Set([...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS)]);
     for (let k = 0; k < 3; k++) { const moved = await p.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.getClientRects().length) { const y = e.scrollTop; e.scrollTop += innerHeight * 0.8; if (e.scrollTop !== y) m = true; } return m; });
-      if (!moved) break; await W(250); [...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS)].forEach((x) => found.add(x)); }
+      if (!moved) break; await W(250); [...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS)].forEach((x) => found.add(x)); }
     await scrollAll();
     if (found.size) { console.log(`\n${a} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
   }
   // desk: the desktop pages Seth named (Tonight 5), at a small laptop and a big monitor
-  if (AREAS.includes('desk')) for (const [w, h] of [[1024, 800], [2560, 1400]]) {
+  // --all (the overnight run): every width a laptop to a big monitor gives, not just the two ends (Seth, Dec 17: "especially on responsiveness")
+  const DESK_W = ALLW ? [[1024, 800], [1180, 820], [1280, 800], [1366, 768], [1440, 900], [1600, 900], [1920, 1080], [2560, 1400]] : [[1024, 800], [2560, 1400]];
+  if (AREAS.includes('desk')) for (const [w, h] of DESK_W) {
     const dc = await b.newContext({ viewport: { width: w, height: h } }), d = await dc.newPage(); d.on('pageerror', (e) => errs.push(e.message));
     const go = async (hash) => { await d.goto('about:blank'); await d.goto(URL + hash); await d.waitForTimeout(3000); };
     const DESK = [['dashboard', () => go('#dashboard')], ['dashboard, a tile open', async () => { await go('#dashboard'); await d.locator('.mtile').first().click(); await d.waitForTimeout(2200); }],
@@ -373,9 +402,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['a file page', async () => { await go('#work'); await d.locator('.wk-tile, .wk-card, [data-file]').first().click().catch(() => {}); await d.waitForTimeout(1800); }]];
     for (const [label, step] of DESK) {
       try { await step(); } catch (e) { console.log(`(skipped desk ${w} / ${label}: not reachable)`); continue; }
-      const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS)]);
+      const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS)]);
       for (let k = 0; k < 3; k++) { const moved = await d.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollTop + e.clientHeight < e.scrollHeight - 2) { e.scrollTop += e.clientHeight * 0.8; m = true; } return m; });
-        if (!moved) break; await d.waitForTimeout(300); [...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS)].forEach((x) => found.add(x)); }
+        if (!moved) break; await d.waitForTimeout(300); [...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS)].forEach((x) => found.add(x)); }
       if (found.size) { console.log(`\ndesk ${w} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
     }
     await dc.close();

@@ -509,7 +509,7 @@ svg text { font-family: var(--font); }
 .mt-seg { position: absolute; top: 18px; }
 .mt-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ink); white-space: nowrap; overflow: hidden; }
 .mt-foot b { font-weight: 600; flex: none; }
-.mt-foot > span, .mt-foot > div > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mt-foot > span, .mt-foot > div > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* one line, cut: a narrow tile wrapped "pace $12.99M of $13.06M" onto three lines its foot hid (lint's wrap check, Dec 17); the tile opens it whole */
 .mtile.is-bare:not(.is-open) .mo-lab { display: block; max-width: calc(var(--tw) - 60px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mt-pct { position: absolute; top: 18px; transform: translateX(-100%); font-size: 12px; line-height: 16px; font-weight: 600; pointer-events: none; }
 .mtile .mc-go { position: absolute; top: 19px; right: 18px; display: grid; place-items: center; pointer-events: none; }
