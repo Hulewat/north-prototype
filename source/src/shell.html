@@ -7730,7 +7730,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 /* ---------- North Mobile · a team's page (mteam.jsx): desktop's team page for the phone, from the phone's own parts (the Dashboard's
    tiles and goals, the chat's tick rows, Work's rows, card and See all). Sections 40px apart as the Dashboard; one heading style */
 .mtm-head { gap: 12px; }
-.mtm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mtm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 34px; } /* the page name's line (28/34): the people's faces (42) centre on it and overflow it, so the name sits where every phone page's does (same.js: 4px lower on the six team pages) */
 .mtm-top h1 { min-width: 0; }
 .mtm-fw { position: relative; flex: none; }
 .mtm-faces { display: flex; align-items: center; height: 44px; padding: 0 2px 0 8px; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -10182,6 +10182,7 @@ a.st-av:focus-visible { outline: none; }
    this (Settings was first; Your Day, Sales and Work follow) */
 .hz .mhm-s > :not(header) + .mhm-sec { margin-top: calc(var(--step-section) - 40px); }
 .hz .mwk-s > :not(header) + .mhm-sec { margin-top: calc(var(--step-section) - 32px); } /* the work-style scroller (Your Day, Work) keeps a 32 gap */
+.hz .mag-team > * + .mhm-sec { margin-top: 0; } /* Agents' sections: .mag-team's own gap is the step (80); the 56-era +16 made them 96 apart (same.js) */
 /* ---- Your Day on the hierarchy (Seth, Dec 17: "lets see it" on three pages before the rest). Words by role: what you read in
    graphite, its detail in slate, navy only for the moves (Move Sam back, See 2 more, a day you can pick is a word and today's chip
    is what's on). The page's own text inherits --words, so a word nobody coloured can't come out navy */
