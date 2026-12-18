@@ -9786,6 +9786,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .tm-lead { margin: -2px 0 18px; max-width: 640px; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--slate); }
 /* the deck: its cover big on the left, what changed and who's on it on the right */
 .tm-deck-b { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+/* under 760 of content (a small laptop, ~1180 wide with the sidebar open) the deck takes its own row, at most 480 wide, and What
+   changed and Who's on v14 run full width under it: side by side at 1024 the deck left 350px empty under it while each seller's
+   note wrapped to four lines in 284 (overnight Dec 18) */
+:has(> .tm-deck-b) { container-type: inline-size; }
+@container (max-width: 760px) { .tm-deck-b { grid-template-columns: minmax(0, 1fr); gap: 32px; } .tm-deck-b > :first-child { max-width: 480px; } }
 .tm-deck-cv { display: flex; flex-direction: column; gap: 0; padding: 1.09px 1.09px 0; border: 0; border-radius: 8.75px; background: var(--well); font: inherit; text-align: left; cursor: pointer; transition: background .25s; }
 .tm-deck-cv:hover { background: var(--line); }
 .tm-deck-pic { display: block; border-radius: 7.65px; overflow: hidden; background: var(--paper); }
