@@ -6557,6 +6557,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .mg-calc-nav .ibtn:disabled { opacity: .3; cursor: default; background: none; }
 .mg-today { margin-left: 8px; height: 30px; }
 .mg-calc-h .card-head-r { margin-left: auto; }
+.mg-calc-h { flex-wrap: wrap; row-gap: 8px; } /* when the date, its arrows and Day/Week/Month don't fit the card, the switch takes the next line, as it does under 960 (overnight Dec 18: at 1024 it hung 37px off the 378px card) */
 .mg-crumb { display: inline-flex; align-items: center; gap: 6px; /* a way back is an arrow, like Back to recap */ height: 40px; margin-left: -8px; padding: 0 12px 0 6px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--ink); transition: color .2s; }
 .mg-crumb:hover { color: var(--navy); }
 /* the date is the picker: a month grows out of it */
