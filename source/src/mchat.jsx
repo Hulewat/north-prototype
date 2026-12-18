@@ -8,7 +8,7 @@ import { readMeeting, readTask, readAct, MeetCard, SendCard, getThis, titleOf, a
 import { dropTask } from "./booked.js";
 import { dayAgenda, NOW_MIN } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { C, SERIES } from "./lib.js";
+import { C, SERIES, figFor } from "./lib.js";
 import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
 import { Editable } from "./medit.jsx";
@@ -303,7 +303,7 @@ function Rows({ title, rows, colors, active, setActive, onAsk, lead = null, p = 
           <button type="button" key={l} className={`nmc-row${act === ri || (act == null && lead === ri) ? " is-on" : ""}${act != null && act !== ri ? " is-dim" : ""}${act == null && lead != null && lead !== ri ? " is-quiet" : ""}`} onClick={() => (act === ri ? onAsk(l, v) : set(ri))}>
             <span>{l}</span>
             <i className="nmc-mini">{Array.from({ length: 10 }, (_, j) => <i key={j} style={j < n && st(p, j + ri * 3, 10 + rows.length * 3, 0.7) > 0.5 ? { background: cols[j], borderColor: "transparent" } : null} />)}</i>
-            <b>{v}</b>
+            <b style={{ color: figFor(cols[0]) }}>{v}</b>{/* a figure beside its ticks takes their colour (figFor; lint 30 found the phone's opened tile in graphite) */}
           </button>);
       })}
     </div>);

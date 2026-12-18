@@ -186,9 +186,10 @@ const PAIR_CHECKS = () => { const out = [];
   // page title is too far away and too big. it should be smaller and regular weight"). The lead: the first run of words straight under
   // a page's name (22px or more), in its column, nothing between
   { let hit = 0; const texts = [...document.querySelectorAll('p, div, span')].filter((e) => vis(e) && own(e).split(/\s+/).length >= 6 && !e.querySelector('button, a, input, [role=button]') && !e.closest('button, a, [role=button], .tip, [role=tooltip], textarea, [contenteditable]'));
-    for (const h of document.querySelectorAll('h1, h2')) { if (hit > 4 || !vis(h)) continue; const hc = getComputedStyle(h); if (parseFloat(hc.fontSize) < 22) continue; const hr = rects(h); if (!hr.length) continue;
+    const seen = (e) => { const q = rects(e)[0]; if (!q) return false; const x = q.left + Math.min(q.width, 40) / 2, y = q.top + q.height / 2; if (y < 0 || y >= innerHeight) return true; const t = document.elementFromPoint(x, y); return !!t && (e.contains(t) || t.contains(e)); }; // a page under a sheet isn't read
+    for (const h of document.querySelectorAll('h1, h2')) { if (hit > 4 || !vis(h) || !seen(h)) continue; const hc = getComputedStyle(h); if (parseFloat(hc.fontSize) < 22) continue; const hr = rects(h); if (!hr.length) continue;
       const hb = Math.max(...hr.map((x) => x.bottom)), hl = Math.min(...hr.map((x) => x.left));
-      let lead = null, top = 1e9; for (const e of texts) { const q = rects(e)[0]; if (!q || q.top < hb - 2 || q.top - hb > 70 || Math.abs(q.left - hl) > 10) continue; if (q.top < top) { top = q.top; lead = e; } }
+      let lead = null, top = 1e9; for (const e of texts) { const q = rects(e)[0]; if (!q || q.top < hb - 2 || q.top - hb > 70 || Math.abs(q.left - hl) > 10 || !seen(e)) continue; if (q.top < top) { top = q.top; lead = e; } }
       if (!lead) continue;
       // nothing with words between the name and the lead
       const between = [...document.querySelectorAll('body *')].some((x) => x !== lead && !x.contains(lead) && !lead.contains(x) && !h.contains(x) && vis(x) && own(x) && (() => { const q = rects(x)[0]; return q && q.top >= hb - 1 && q.bottom <= top + 1; })());
@@ -197,8 +198,9 @@ const PAIR_CHECKS = () => { const out = [];
       if (gap > 12 || fs > 15 || fw >= 500) { out.push(`a page's lead off its name (${gap}px under it, ${fs}px ${fw}; on it: --step-on, the detail type, regular): ${name(lead)}`); hit++; } } }
   // 30. a figure beside its ticks takes their colour, so the number and its bar read as one (Seth, Dec 17: "make the numbers purple that
   // are next to the progress to show the relationship"; lib.js figFor). Ticks: four or more small marks in a row, some coloured
-  { let hit = 0; const figs = [...document.querySelectorAll('b, span, em, strong, small, dd, i')].filter((e) => vis(e) && /\d/.test(own(e)) && own(e).length <= 8);
-    for (const g of document.querySelectorAll('body *')) { if (hit > 4) break; const kids = [...g.children]; if (kids.length < 4 || !vis(g)) continue;
+  { let hit = 0; const seen = (e) => { const q = e.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; if (y < 0 || y >= innerHeight || x < 0 || x >= innerWidth) return true; const t = document.elementFromPoint(x, y); return !!t && (e.contains(t) || t.contains(e)); };
+    const figs = [...document.querySelectorAll('b, span, em, strong, small, dd, i')].filter((e) => vis(e) && /\d/.test(own(e)) && own(e).length <= 8 && seen(e));
+    for (const g of document.querySelectorAll('body *')) { if (hit > 4) break; const kids = [...g.children]; if (kids.length < 4 || !vis(g) || !seen(g)) continue;
       const kb = kids.map((k) => k.getBoundingClientRect()); if (kb.some((q) => q.height < 2 || q.height > 20 || q.width < 2 || q.width > 40) || kb.some((q) => Math.abs(q.top - kb[0].top) > 1)) continue;
       const col = kids.map((k) => getComputedStyle(k).backgroundColor).filter((c) => { const [, sat, l] = hsl(c); return rgb(c)[3] !== 0 && sat > 0.3 && l < 0.8; }); if (!col.length) continue;
       const tick = col.sort((a, b) => col.filter((x) => x === b).length - col.filter((x) => x === a).length)[0], [th] = hsl(tick);
@@ -271,7 +273,8 @@ const CHECKS = () => {
   // 7. said twice: a row's small line that names someone its line above already named
   for (const row of document.querySelectorAll('.mwk-r, .mwk-card, .mmt-task, .nmc-tbl button, li')) { if (!vis(row)) continue;
     const big = row.querySelector('b, h4, strong'), smalls = [...row.querySelectorAll('small, .mwk-m span')].filter(vis); if (!big) continue;
-    const head = (row.innerText || '').split('\n').slice(0, 2).join(' ');
+    const PIC = '.sd-fit, .mtm-th, [class*="thumb"], svg'; // a picture in the row (a slide's thumbnail) isn't its line above (Dec 18: "Proof: Brightwater Realty" on Slide 5's thumbnail)
+    const head = [...row.querySelectorAll('b, h4, strong, span, small')].filter((x) => !x.closest(PIC) && !x.querySelector('b, h4, strong, span, small')).map((x) => x.innerText || '').join('\n').split('\n').slice(0, 2).join(' ');
     for (const s of smalls) { const names = (s.innerText.match(/\b[A-Z][a-z]{2,}\b/g) || []).filter((w) => !/^(Today|Yesterday|Now|Done|Due|Draft|Report|Deck|Doc|Video|Step|Snoozed|Back)$/.test(w));
       const rest = head.replace(s.innerText, ''); for (const n of names) if (new RegExp(`\\b${n}\\b`).test(rest)) { /* a whole word: "Sep 8" under "September nurture" says nothing twice */ out.push(`said twice ("${n}"): ${name(s)}`); break; } } }
   // 8. dividers run full width: a hairline under a list row that stops short of the screen's edges
