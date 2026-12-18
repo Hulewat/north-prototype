@@ -25,6 +25,9 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
   Every check runs under a timeout of about twice its normal time (a 30-second flow gets 60-90 seconds, never 10 minutes). A
   timeout is a finding: look at why before running it again, never rerun it as it was (Seth, Dec 17: "why is checking 1 page
   taking 42 mins"; a motion check froze at 1024 because the sidebar had folded Teams, and three reruns burned 25 minutes).
+- Every list I give Seth of things to look at or decide (a status, a review, the backlog, a report's questions) carries a picture
+  of each item, cropped to the part, with a line saying what to look at (Seth, Dec 18: "with these reviews i need image
+  references"). Only an item with nothing on screen (a window width, a check's timing) goes without one.
 - "North, taken apart" is the one design system. The North Components viewer is gone (Seth, Dec 15: "this project should be
   killed"); never make another way of showing the components.
 
