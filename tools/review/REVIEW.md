@@ -470,3 +470,5 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   and columns shrink (Seth, Dec 18). Captions under pictures that shrink step down with them before they cut (lint 34).
 - A control that wraps onto its own line starts at the line's left, under what it sat beside; it never keeps its right-hand place
   alone on a new line (Seth, Dec 18: the calendar's Day/Week/Month).
+- A meeting's Decided holds decisions only: never a task from the same meeting again, and an agenda line never repeats the
+  summary above it (Seth, Dec 18: "a task isn't a decided").

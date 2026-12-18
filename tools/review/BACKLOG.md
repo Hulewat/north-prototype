@@ -107,11 +107,6 @@ question); Settings' crew levels stay on hold; the Ask bubble stays on the curso
 Answered Dec 18 (closed): Sales' cut names show in full on hover; Your Day's 7 vs 6 is left to real data; every company number has
 one status kept once (lib.js STATUS) and its % wears it on every page; each page's one width sits centred on a wide monitor, with
 Your Day's ask and decisions running to the calendar's edge.
-- Dec 17: the same number in two colours on one team page. Onboarding's tile says 5.9d over in Company Health's purple (70-84% of target, kept on purpose Dec 10) and its Q4 goal card says Over in berry, for TTV 20.9d against 15. Customer Value and RevOps have the same split. Which language wins on a team page?
-- (Dec 17, the hierarchy review) Said more than once: the meeting's reminder visuals appear four times (summary, task, quote,
-  Decided) and the agenda repeats the summary's numbers; the call page's detail line repeats its paragraph's first sentence;
-  "Goal was 40" repeats "Book 40 expansion deals"; a goal tile's Behind or Ahead repeats what its bar and "$1.09M short" say.
-  The reviewer would cut each repeat. Cut them, or keep any on purpose?
 - (Dec 17, the review) Sales' Practice cards run to five type styles (initials, name, role, "Will push on", the push, the foot)
   and the foot breaks at its dots; the reviewer would keep the name and the push, and make the foot say what a click does
   ("Practice with Priya"). Part of the lint 25 question above.

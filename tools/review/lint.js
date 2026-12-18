@@ -410,6 +410,14 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   // we have a system": Settings' crew took TickRow, stretched and recoloured)
   for (const f of require('fs').readdirSync(path.resolve(__dirname, '../../source/src')).filter((x) => x.endsWith('.jsx') && x !== 'agents-concept.jsx')) {
     if (/import\s*\{[^}]*\bTickRow\b[^}]*\}\s*from\s*["']\.\/agents-concept\.jsx["']/.test(SRC(f))) out.push(`a tick row that isn't North's tick bar (${f}): use work.jsx Bar`); }
+  // 35. A meeting's Decided says what was decided, never a task from the same meeting again (Seth, Dec 18: "a task isn't a
+  // decided"; Marketing weekly's Decided was its own reminder-visuals task). A Decided line three-quarters made of one task's words fails
+  // (a standing rule a task carries out, "Webinar sign-ups get a reminder an hour before", is a decision and passes)
+  { const mt = SRC('meetings.jsx'), stop = new Set('the a an for of to on in by and is are its it be with from at every this that our their before after'.split(' '));
+    const words = (x) => new Set(x.toLowerCase().replace(/[’']s\b/g, '').match(/[a-z0-9$.]+/g).filter((w) => !stop.has(w) && w.length > 2));
+    for (const wk of mt.split(/\{ id: "/).slice(1)) { const id = wk.slice(0, wk.indexOf('"')), dm = /decided: (?:H\()?\[([^\]]*)\]/.exec(wk); if (!dm) continue;
+      const dec = [...dm[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]), tasks = [...wk.matchAll(/\{ k: "[^"]+", t: (?:H\()?"([^"]+)"/g)].map((m) => m[1]);
+      for (const d of dec) for (const t of tasks) { const a = words(d), shared = [...words(t)].filter((w) => a.has(w)); if (shared.length >= 3 && shared.length >= a.size * 0.75) out.push(`meeting ${id}: Decided says a task again ("${d}" ~ "${t}")`); } } }
   return out; })();
 
 (async () => {

@@ -24,7 +24,7 @@ const isAgent = (k) => !!AGENTS[k];
 // a task's q is the line in the transcript it came from: what was said, who said it, how far into the meeting
 const MEETINGS = [
   { k: "sync", t: "Monday sync", type: "Leadership", dow: 1, at: 540, dur: 45, days: "Mondays", next: "Mon, Nov 2", doc: { job: "j9", file: "syncdoc", who: "orin" },
-    agenda: [["The path to $40.03M", "riley", "All three levers land at $40.08M, with no margin"], ["Q4 hiring", "heather", "Six hires asked for"], ["Onboarding plan", "jordan", "Jordan’s 5 days or Caleb’s 10"]],
+    agenda: [["The path to $40.03M", "riley"], ["Q4 hiring", "heather"], ["Onboarding plan", "jordan"]],
     weeks: [
       { id: "sync-9", d: "Monday, Oct 26", rel: "Yesterday", mins: 45, who: ["seth", "paul", "heather", "jordan", "caleb"], latest: true,
         tx: "tx-sync-9", src: [7, 13, 24], // its transcript, and the minute each decision was made
@@ -47,7 +47,7 @@ const MEETINGS = [
           { k: "s2-out", t: "Send the first Outbound read", who: "riley", due: "Oct 26", done: true, q: ["Riley, a read on Outbound every Monday.", "You", 8] },
           { k: "s2-hire", t: "Draft the Q4 hiring plan", who: "heather", due: "Oct 23", done: true, q: ["I’ll have the plan to you by Friday.", "Heather", 19] }] }] },
   { k: "hire", t: "Hiring sync", type: "Leadership", dow: 2, at: 840, dur: 30, every: 2, days: "Every other Tuesday", next: "Tue, Nov 3", maker: "orin",
-    agenda: [["The hiring number", "heather", "Four now, two in January, if you sign off"], ["The AE interview loop", "heather", "Who sits on it"]],
+    agenda: [["The hiring number", "heather"], ["The AE interview loop", "heather", "Who sits on it"]],
     weeks: [
       { id: "hire-3", d: "Tuesday, Oct 20", mins: 30, who: ["seth", "heather", "paul"], latest: true,
         recap: "Heather asked for six Q4 hires: three AEs, a CSM and two engineers for the HubSpot sync. Paul can fund four now. The open question is whether Outbound recovers enough to need the third AE.",
@@ -57,7 +57,7 @@ const MEETINGS = [
           { k: "h3-budget", t: "Check the budget for four hires", who: "paul", due: "Oct 23", done: true, q: ["I can fund four now; let me check the rest.", "Paul", 14] },
           { k: "h3-vol", t: "Read Outbound’s demo volume for the AE case", who: "riley", due: "Oct 26", done: true, q: ["Riley, does demo volume support a third AE?", "You", 21] }] }] },
   { k: "board", t: "Board prep", type: "Leadership", dow: 4, at: 900, dur: 60, nth: 3, days: "Third Thursday", next: "Thu, Nov 19", maker: "orin",
-    agenda: [["Q4 forecast", "paul", "The $40.03M plan, with Riley’s three levers"], ["Hiring", "heather", "Four now, two in January"]],
+    agenda: [["Q4 forecast", "paul"], ["Hiring", "heather"]],
     weeks: [
       { id: "board-15", d: "Thursday, Oct 15", mins: 60, who: ["seth", "paul", "heather"], latest: true,
         recap: "The deck for the Q4 board meeting. Paul wants the plan held at $40.03M with the levers shown, not a new number. Heather’s hiring ask goes in as one slide.",
@@ -65,7 +65,7 @@ const MEETINGS = [
         tasks: [
           { k: "b15-deck", t: "Draft the board deck", who: "orin", due: "Nov 18", q: ["Orin, a first draft the day before prep.", "You", 41] }] }] },
   { k: "pipe", t: "Pipeline review", type: "Revenue", dow: 4, at: 600, dur: 30, days: "Thursdays", next: "Thu, Oct 29", maker: "marco",
-    agenda: [["Outbound", "caleb", "23% of pace since Sam moved to inbound"], ["Booked demos that don’t happen", "marco", "From the last 20"]],
+    agenda: [["Outbound", "caleb"], ["Booked demos that don’t happen", "marco"]],
     weeks: [
       { id: "pipe-5", d: "Thursday, Oct 22", rel: "Last Thursday", mins: 30, who: ["caleb", "sam", "lisa"], latest: true,
         recap: "Webinar sign-ups are booking but not showing up. Lisa’s reminders go out an hour before each session from now on. Outbound lost 14 of the last 20 demos, and 11 got no follow-up; Sam’s on those.",
@@ -76,7 +76,7 @@ const MEETINGS = [
           { k: "p5-why", t: "Find why booked demos don’t happen", who: "marco", due: "Thu", q: ["Why are booked demos not showing? Get me the real reason.", "Caleb", 22] },
           { k: "p5-rec", t: "Share the Q4 campaign recap", who: "lisa", due: "Oct 23", done: true, q: ["I’ll share the recap tomorrow.", "Lisa", 34] }] }] },
   { k: "fcst", t: "Forecast call", type: "Revenue", dow: 5, at: 660, dur: 30, days: "Fridays", next: "Fri, Oct 30", maker: "riley",
-    agenda: [["Where the year lands", "riley", "$38.94M at October’s rate"], ["Expansion", "jordan", "$1.31M booked against a $1.03M pace"]],
+    agenda: [["Where the year lands", "riley"], ["Expansion", "jordan"]],
     weeks: [
       { id: "fcst-6", d: "Friday, Oct 23", mins: 30, who: ["paul", "caleb", "seth"], latest: true,
         recap: "ARR is at $35.75M, 89% of the $40.03M plan. At October’s rate the year lands $1.09M short; Riley’s three levers would close it with $50K to spare.",
@@ -85,7 +85,7 @@ const MEETINGS = [
           { k: "f6-size", t: "Size each lever by month", who: "riley", due: "Oct 26", done: true, q: ["Riley, size each lever by month.", "Paul", 11] },
           { k: "f6-board", t: "Send the board where October stands", who: "paul", due: "Oct 26", done: true, q: ["I’ll send the board where October stands on Monday.", "Paul", 26] }] }] },
   { k: "outb", t: "Outbound check-in", type: "Revenue", dow: 3, at: 660, dur: 30, days: "Wednesdays", next: "Tomorrow", maker: "riley",
-    agenda: [["Booked demos", "caleb", "Outbound at 23% of pace"], ["Sam’s old demos", "orin", "Ranked for Caleb’s team"]],
+    agenda: [["Booked demos", "caleb"], ["Sam’s old demos", "orin"]],
     weeks: [
       { id: "outb-4", d: "Wednesday, Oct 21", mins: 30, who: ["caleb", "sam"], latest: true,
         recap: "Outbound kept slipping after Sam moved to inbound. Caleb wants a ranked list of Sam’s old demos so the rest of the team can pick them up.",
@@ -93,11 +93,11 @@ const MEETINGS = [
         tasks: [
           { k: "o4-read", t: "Send a read on booked demos", who: "riley", due: "Oct 26", done: true, q: ["Riley, where are booked demos by Monday?", "Caleb", 9] }] }] },
   { k: "mkt", t: H("Marketing weekly", "Marketing weekly: Portal launch, webinar no-shows and the Q4 paid budget"), type: "Revenue", dow: 2, at: 600, dur: 30, days: "Tuesdays", next: "Tue, Nov 3", maker: "marco",
-    agenda: H([["Portal launch", "lisa", "Inbound at 128% of pace"], ["Webinar no-shows", "marco", "A third of sign-ups don’t show"]], [["Portal launch at the 25 brokerages that signed up first, and what the next 25 need", "lisa", "Inbound at 128% of pace since the launch, most of it from brokerages over 50 agents"], ["Webinar no-shows: a third of sign-ups don’t show, and most of them never open the reminder", "marco", "A third of sign-ups don’t show; reminders go out 24 hours before and are opened by 1 in 5"], ["The Q4 paid budget: where the last $40K goes", "paul", "Search is at $210 a demo; LinkedIn at $640"], ["The case study with Harbor Point Realty & Associates", "lisa", "Waiting on their legal team since Oct 12"]]),
+    agenda: H([["Portal launch", "lisa"], ["Webinar no-shows", "marco"]], [["Portal launch at the 25 brokerages that signed up first, and what the next 25 need", "lisa"], ["Webinar no-shows: a third of sign-ups don’t show, and most of them never open the reminder", "marco"], ["The Q4 paid budget: where the last $40K goes", "paul"], ["The case study with Harbor Point Realty & Associates", "lisa"]]),
     weeks: [
       { id: "mkt-10", d: "Tuesday, Oct 27", mins: 30, who: ["seth", "lisa", "caleb"], latest: true,
         recap: H("The Portal launch has inbound at 128% of pace. Webinar sign-ups are strong, but a third don’t show. Lisa wants the reminder visuals out before Thursday’s webinar.", "The Portal launch has inbound at 128% of pace, most of it from brokerages over 50 agents. Webinar sign-ups are strong, but a third don’t show, and most of them never open the reminder. Lisa wants new reminder visuals out before Thursday’s webinar, sent at two hours as well as at a day. Paul wants the last $40K of the Q4 budget moved from LinkedIn to search, where a demo costs a third as much."),
-        decided: ["Reminder visuals go out before Thursday’s webinar"],
+        decided: [], // the reminder visuals are your task above; a task isn’t a decision (Seth, Dec 18)
         confirm: [{ k: "m10-ns", t: "Pull last month’s webinar no-show list", who: "marco", due: "Thu", q: ["Can we see who signed up and didn’t show last month?", "Lisa", 12] }],
         tasks: [
           { k: "m10-ok", t: "OK the reminder visuals for Thursday’s webinar", who: "seth", due: "Wed", add: "visuals", q: ["Can you OK the visuals by Wednesday so they go out in time?", "Lisa", 22] },
@@ -109,7 +109,7 @@ const MEETINGS = [
         tasks: [
           { k: "m3-read", t: "Send the first Portal inbound read", who: "marco", due: "Oct 26", done: true, q: ["Marco, a read on Portal inbound next Monday?", "Lisa", 14] }] }] },
   { k: "renew", t: "Renewals", type: "Customers", dow: 3, at: 780, dur: 30, days: "Wednesdays", next: "Tomorrow", maker: "calvin",
-    agenda: [["Brightline’s offer", "jordan", "Their renewal is Saturday"], ["Accounts to call first", "riley", "Riley’s ranking of the at-risk book"]],
+    agenda: [["Brightline’s offer", "jordan"], ["Accounts to call first", "riley", "Riley’s ranking of the at-risk book"]],
     weeks: [
       { id: "renew-4", d: "Wednesday, Oct 21", rel: "Last Wednesday", mins: 30, who: ["jordan", "seth"], latest: true,
         recap: "Brightline cut 12 seats ahead of their Nov 14 renewal. Jordan’s called them and brings you an offer before Friday. Four SMB renewals have gone quiet; Calvin drafted QBR invites from Jordan.",
@@ -121,7 +121,7 @@ const MEETINGS = [
           { k: "r4-call", t: "Call Brightline about the 12 seats", who: "jordan", due: "Oct 23", done: true, q: ["I’ll call Brightline this week.", "Jordan", 5] },
           { k: "r4-qbr", t: "Draft QBR invites for the four quiet renewals", who: "calvin", due: "Oct 22", done: true, q: ["Calvin can draft those from Jordan.", "You", 11] }] }] },
   { k: "onb", t: "Onboarding standup", type: "Customers", dow: 4, at: 540, dur: 15, days: "Thursdays", next: "Thu, Oct 29", maker: "calvin",
-    agenda: [["The next cohort’s plan", "jordan", "Waits on Monday’s call"]],
+    agenda: [["The next cohort’s plan", "jordan"]],
     weeks: [
       { id: "onb-5", d: "Thursday, Oct 22", mins: 15, who: ["jordan", "caleb"], latest: true,
         recap: "Jordan and Caleb still disagree. Jordan’s 5-day plan gets accounts to value about 4 days faster; Caleb wants 10 days for the bigger brokerages. It goes to Monday sync.",
@@ -130,7 +130,7 @@ const MEETINGS = [
           { k: "o5-side", t: "Write up both plans side by side", who: "calvin", due: "Oct 23", done: true, q: ["Calvin, put both plans side by side for Monday.", "Jordan", 7] },
           { k: "o5-pick", t: "Pick the next cohort’s accounts", who: "caleb", due: "Thu", q: ["I’ll pick the next cohort by Thursday.", "Caleb", 11] }] }] },
   { k: "1paul", t: "1:1 with Paul", type: "People", dow: 3, at: 960, dur: 30, days: "Wednesdays", next: "Tomorrow",
-    agenda: [["Margin to plan", "paul", "$50K over, week by week"]],
+    agenda: [["Margin to plan", "paul"]],
     weeks: [
       { id: "1p-4", d: "Wednesday, Oct 21", mins: 30, who: ["seth", "paul"], latest: true,
         recap: "Paul is comfortable holding the plan, but wants the margin watched every week. He’ll bring the hiring number once Heather’s plan is signed.",
@@ -138,7 +138,7 @@ const MEETINGS = [
         tasks: [
           { k: "1p4-num", t: "Bring the hiring number", who: "paul", due: "Oct 30", q: ["Once it’s signed, I’ll have the number for you.", "Paul", 12] }] }] },
   { k: "1heather", t: "1:1 with Heather", type: "People", dow: 5, at: 900, dur: 30, every: 2, days: "Every other Friday", next: "Fri, Nov 6",
-    agenda: [["Offers", "heather", "Out before Thanksgiving"]],
+    agenda: [["Offers", "heather"]],
     weeks: [
       { id: "1h-6", d: "Friday, Oct 23", mins: 30, who: ["seth", "heather"], latest: true,
         recap: "Heather walked through the Q4 hiring plan before sending it: four roles now, two in January. She wants a yes by Friday so offers go out before Thanksgiving.",
@@ -418,10 +418,10 @@ function Recap({ m, wk, next, inCard }) {
         {/* then what this meeting left on you, as a card, before the rest of the record */}
         {mine.length > 0 && <YourTasks tasks={mine} w={w} i0={(n += mine.length) - mine.length} className="mg-yours" undo={false} gap={24} />}
         <LayoutGroup id={w.id}>
-          <section className="mg-sec">
+          {w.decided.length > 0 && <section className="mg-sec">
             <h3 style={{ "--i": n++ }}>Decided</h3>
             <ul className={`mg-dec${w.src ? " has-src" : ""}`}>{w.decided.map((d, j) => <Decision key={d} d={d} i={n++} tx={w.tx} min={w.src && w.src[j]} />)}</ul>
-          </section>
+          </section>}
           {/* your open tasks are the cards above; here, everyone else's, and yours once they're done (ticked, first, so taking one
               back is the same tick). The heading says whose they are, and turns to just "Tasks" the moment one of yours lands */}
           <AnimatePresence initial={false}>{listed.length > 0 && <motion.section key="ts" className="mg-sec" {...OPEN}>
@@ -432,7 +432,7 @@ function Recap({ m, wk, next, inCard }) {
         </LayoutGroup>
         {w.latest && <section className="mg-sec">
           <h3 style={{ "--i": n++ }}>Agenda<em>{m.next}</em></h3>
-          <ol className="mg-ag">{m.agenda.map(([t, who, s], i) => <li key={t} style={{ "--i": n++ }}><span className="mg-n">{i + 1}</span><span className="mg-ag-t"><LongText as="b" lines={2} text={t} /><span>{s}</span></span><Av k={who} size={20} /></li>)}</ol>
+          <ol className="mg-ag">{m.agenda.map(([t, who, s], i) => <li key={t} style={{ "--i": n++ }}><span className="mg-n">{i + 1}</span><span className="mg-ag-t"><LongText as="b" lines={2} text={t} />{s && <span>{s}</span>}</span><Av k={who} size={20} /></li>)}</ol>
           <div className="mg-make" style={{ "--i": n++ }}>
             {m.doc ? (!job ? <button type="button" className="rt-b" onClick={(e) => showFile(m.doc.file, e.currentTarget)}>Open the doc</button>
               : <span className="mg-by"><Av k={m.doc.who} size={20} />{nm(m.doc.who)} is writing the doc</span>)
