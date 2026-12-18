@@ -1246,8 +1246,14 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
   .ch-dock { position: relative; flex-wrap: wrap; justify-content: flex-start; }
   .fpick span { display: none; }
   .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  /* too narrow for the grid (a small laptop): the squares scroll sideways inside the card, the lanes hold still at its left edge */
-  .hm-x { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  /* too narrow for the grid (a small laptop): the squares scroll sideways inside the card under the lanes, which hold still at its
+     left edge, and its scroll bar is always drawn (North's own, the ::-webkit-scrollbar rules), so you can see there's more (Seth,
+     Dec 18: "can we just have a scroll bar in this container horizontally"). No scrollbar-width here: in Chrome it swaps North's
+     bar for the system's, which a Mac hides until you scroll */
+  .hm-x { overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 6px; }
+  /* North's bar is faint (.12) for a page's own scroll; here it's the only sign there's more, so its thumb and track show */
+  .hm-x::-webkit-scrollbar-track { margin: 0 2px; border: 3px solid transparent; border-radius: 6px; background: rgba(9,53,85,.05) padding-box; }
+  .hm-x::-webkit-scrollbar-thumb { background-color: rgba(9,53,85,.26); } .hm-x::-webkit-scrollbar-thumb:hover { background-color: rgba(9,53,85,.4); }
   .hm.hm-t { min-width: 760px; }
   .hm-t .hm-head { position: sticky; left: 0; z-index: 1; background: var(--paper); }
   .top { grid-template-columns: 1fr; }
