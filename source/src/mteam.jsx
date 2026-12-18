@@ -129,7 +129,9 @@ function Practice({ i }) {
       {/* what you're practicing, then the deal it's for, as desktop's cards (Seth, Dec 18: "what is the goal of each rollplay?") */}
       <ul className="mtm-rows">{BUYERS.map((b) => <li key={b.id}><button type="button" className="mtm-r is-plain" onClick={(e) => showPlay(b, at(e))}>
         <span className="mtm-rt"><b>{b.goal}</b><small>{b.n} · ${b.arr}K</small></span>
-        <em>{STAGES[b.stage]}</em></button></li>)}</ul>
+        {/* what a tap does, as Work's rows say theirs (mwk-rmove), not the deal's stage (Seth, Dec 18: "what is contract out or
+            proporal. just have an arrow or button that says roleplay") */}
+        <span className="mwk-rmove mtm-play">Roleplay{GO}</span></button></li>)}</ul>
     </Sec>);
 }
 

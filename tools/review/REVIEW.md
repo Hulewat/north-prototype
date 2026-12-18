@@ -474,3 +474,5 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   summary above it (Seth, Dec 18: "a task isn't a decided").
 - A card leads with what you'll do or get by opening it (the goal, the decision, the answer), not with who is in it; people and
   context are its detail (Seth, Dec 18, the Practice cards: "what is the goal of each rollplay?").
+- A tappable row's right edge says what the tap does (a move, navy) or a status the reader knows; never a system's internal label
+  such as a pipeline stage ("Contract out", "Proposal") (Seth, Dec 18).
