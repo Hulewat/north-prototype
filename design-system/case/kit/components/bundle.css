@@ -413,6 +413,11 @@ svg text { font-family: var(--font); }
 .mo-tip { position: absolute; left: 24px; bottom: calc(100% + 10px); width: 280px; text-decoration: none; z-index: 10; pointer-events: none; cursor: default; white-space: normal; } /* a description's tooltip: the chat's .tip (its surface, type and rows); this only places it */
 .tip-d { margin: 0; white-space: normal; font-size: 12px; line-height: 18px; font-weight: 400; color: var(--ink); } /* what a number is, in the tip's own type */
 .tip-d + .tip-r.is-sep { margin-top: 8px; }
+/* long content (longtext.jsx LongText): one line cut with an ellipsis (or its set lines); cut, it opens its whole text in the tooltip on a click */
+.lt { min-width: 0; }
+.lt:not(.is-lines) { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lt.is-cut { cursor: pointer; }
+.lt-tip { position: fixed; z-index: 1000; width: max-content; min-width: 0; pointer-events: auto; cursor: default; white-space: normal; }
 .mo-v { display: inline-block; align-self: flex-start; letter-spacing: -0.03em; white-space: nowrap; }
 .mo-chart { position: relative; flex: 1; min-height: 0; margin-top: 6px; }
 .mo-lens { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -494,7 +499,7 @@ svg text { font-family: var(--font); }
 .mt-seg { position: absolute; top: 18px; }
 .mt-foot { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--ink); white-space: nowrap; overflow: hidden; }
 .mt-foot b { font-weight: 600; flex: none; }
-.mt-foot > span, .mt-foot > div > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mt-foot > span, .mt-foot > div > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } /* one line, cut: a narrow tile wrapped "pace $12.99M of $13.06M" onto three lines its foot hid (lint's wrap check, Dec 17); the tile opens it whole */
 .mtile.is-bare:not(.is-open) .mo-lab { display: block; max-width: calc(var(--tw) - 60px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mt-pct { position: absolute; top: 18px; transform: translateX(-100%); font-size: 12px; line-height: 16px; font-weight: 600; pointer-events: none; }
 .mtile .mc-go { position: absolute; top: 19px; right: 18px; display: grid; place-items: center; pointer-events: none; }
@@ -1102,7 +1107,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .talk-item.is-open .talk-bar { background: var(--line); }
 .talk-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2.19px 0 0 2.19px; }
 .talk-bar u { position: absolute; top: 0; bottom: 0; border-left: 1.1px solid var(--paper); }
-.talk-bar em { position: absolute; top: 0.15px; width: 15px; height: 15px; border-radius: 50%; border: 1.5px solid var(--paper); box-sizing: border-box; }
+.talk-bar em { position: absolute; top: 0.15px; width: 15px; height: 15px; border-radius: 50%; box-sizing: border-box; } /* a salmon dot draws no outline (Seth, Dec 17) */
 .talk-r { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
 .talk-r b { font-size: 14px; line-height: 17px; font-weight: 600; white-space: nowrap; }
 .talk-r small { font-size: 12px; line-height: 15px; color: var(--mute); white-space: nowrap; }
@@ -5459,6 +5464,16 @@ textarea.ff-i { overflow: hidden auto; max-height: 192px; overflow-wrap: anywher
 .wk-pi > .wk-r:focus-visible { outline: 2px solid rgba(9,53,85,.25); outline-offset: -2px; }
 .wk-rn small.is-yours { color: var(--navy); }
 .wk-ra .pk-pr { justify-content: flex-start; }
+/* In Progress rows (Seth, Dec 17: "extend this line width"; "the percentages should be right aligned to the end it feels random right
+   there in the middle"): the name takes the row, and whatever ends it (the bar and its %, the move, where it is, whose) sits at the
+   row's end, on the same edge as See the quote. Only the columns a row has: an empty one takes no room and leaves no gap */
+.wk-pi > .wk-r { grid-template-columns: 64px minmax(0, 1fr); grid-auto-columns: max-content; }
+.wk-pi > .wk-r > .wk-ra:empty, .wk-pi > .wk-r > .wk-rw:empty, .wk-pi > .wk-r > .wk-rb:empty { display: none; }
+.wk-pi > .wk-r > .wk-rp { grid-area: 1 / 1; } .wk-pi > .wk-r > .wk-rn { grid-area: 1 / 2; }
+.wk-pi > .wk-r > .wk-ra, .wk-pi > .wk-r > .wk-rw, .wk-pi > .wk-r > .wk-rb, .wk-pi > .wk-r > .wk-rmv { grid-row: 1; } /* on the row's line, after the picture and the name: each takes the next column at the end, made as it's needed */
+.wk-pi > .wk-r > .wk-ra { justify-self: end; }
+.wk-pi > .wk-r > .wk-ra .pk-pr { justify-content: flex-end; }
+@media (max-width: 960px) { .wk-pi > .wk-r { grid-template-columns: 48px minmax(0, 1fr); } } /* the narrow page's smaller picture */
 .wk-pi .wk-task .ds { color: var(--navy); }
 .wk-x { overflow: hidden; }
 .wk-xi { padding: 2px 0 16px 78px; max-width: 760px; }
@@ -6281,6 +6296,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 /* the recap */
 .mg-main { min-width: 0; }
 .mg-rc-h { display: flex; flex-direction: column; gap: 2px; }
+.mg-rc-top .mg-name { flex: 0 1 auto; } /* a long title is cut to its one line (longtext.jsx), the date follows it or takes the next line */
 .mg-name { margin: 0; font-size: 24px; line-height: 32px; font-weight: 500; letter-spacing: -0.01em; color: var(--navy); transition: font-size .35s cubic-bezier(.22,1,.36,1), line-height .35s cubic-bezier(.22,1,.36,1); }
 .mg-rc-sent { height: 1px; margin-bottom: -1px; }
 .mg-grid:not(.is-cal) .mg-rc-h { position: sticky; top: 0; z-index: 5; margin: -16px 0 0; padding: 36px 0 12px; /* the pinned glass is exactly the reading column's width, so its edges never stick out past the cards under it */ /* title row centred on the toggle (y 381), the line the calendar header sits on */ background: color-mix(in srgb, var(--paper) 92%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 0.5px 0 transparent; transition: padding .35s cubic-bezier(.22,1,.36,1), box-shadow .35s; } /* the way back to other weeks stays in reach as you read */
@@ -6531,6 +6547,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .mg-calc-nav .ibtn:disabled { opacity: .3; cursor: default; background: none; }
 .mg-today { margin-left: 8px; height: 30px; }
 .mg-calc-h .card-head-r { margin-left: auto; }
+.mg-calc-h { flex-wrap: wrap; row-gap: 8px; } /* when the date, its arrows and Day/Week/Month don't fit the card, the switch takes the next line, as it does under 960 (overnight Dec 18: at 1024 it hung 37px off the 378px card) */
 .mg-crumb { display: inline-flex; align-items: center; gap: 6px; /* a way back is an arrow, like Back to recap */ height: 40px; margin-left: -8px; padding: 0 12px 0 6px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--ink); transition: color .2s; }
 .mg-crumb:hover { color: var(--navy); }
 /* the date is the picker: a month grows out of it */
@@ -6648,7 +6665,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .agt-tt b, .agt-tt span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .agt-tt b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
 .agt-tt span { font-size: 12px; line-height: 16px; color: var(--mute); }
-.agt-grid { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 746fr) minmax(0, 341fr); gap: 32px; align-items: start; }
+.agt-grid { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 746fr) minmax(260px, 341fr); gap: 32px; align-items: start; } /* the routines column keeps room for its name and Add a routine on one line (heavy.js: 194 wide at 1024, both broke onto two); the crew's picture gives way */
 .agt-l, .agt-r { min-width: 0; }
 .agt-stage { position: relative; width: 100%; aspect-ratio: 746 / 420; max-height: calc(100vh - 360px); min-height: 280px; }
 /* on a short screen the photo gives up height (cropped from the sides, it still covers) so the lead and the buttons stay in view */
@@ -6682,6 +6699,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .agt-sec + .agt-sec { margin-top: 28px; }
 /* the section's head: its label, and on the same line the way to add one */
 .agt-sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.agt-sh .agt-lb, .agt-add { white-space: nowrap; } /* a name and a move are one line (lint 9) */
 .agt-sh .agt-lb { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); letter-spacing: 0; text-transform: none; } /* the title reads like its add button */
 .agt-add { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: -5px -8px -5px 0; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); cursor: pointer; }
 .agt-add > * { position: relative; }
@@ -6696,7 +6714,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .agt-ct > b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
 .agt-ct > span { font-size: 12px; line-height: 16px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .agt-cb { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 14px 8px 48px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); }
-.agt-cb em { flex: 1; min-width: 0; font-style: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } /* a long status takes a second line rather than being cut (DESIGN-RULES: nothing cut off) */
+.agt-cb em { flex: 1; min-width: 0; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* a card's foot is one line, cut with an ellipsis; the card opens to show it whole (DESIGN-RULES: long content is cut; Seth, Dec 17) */
 .agt-cb .pk-pr { flex: none; }
 .agt-cb > svg { flex: none; transition: transform .2s cubic-bezier(.22,1,.36,1); }
 .agt-card2:hover .agt-cb > svg { transform: translateX(2px); }
@@ -7570,10 +7588,9 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-key-f, .mhm-goal-f { margin-top: -7px; padding: 16px 14px 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; color: #545454;
   box-shadow: inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
 .mhm-key-f span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* a team's tile says more under its number (ceiling $5.50M · Under ceiling): when both don't fit, the verdict takes its own line at the
-   right rather than either being cut */
-.mtm .mhm-key-f { flex-wrap: wrap; row-gap: 2px; }
-.mtm .mhm-key-f em { margin-left: auto; }
+/* a team's tile says more under its number (ceiling $5.50M · Under ceiling): one line, the verdict whole at the right and the foot
+   cut before it with an ellipsis; the tile opens to show it whole, so the foot has no tooltip of its own (Seth, Dec 17: "the long content
+   needs truncate"; "nor can it have one on a clickable tile on a phone") */
 .mhm-key-f em, .mhm-goal-f em { flex: none; font-style: normal; font-weight: 600; color: var(--navy); }
 /* a goal (Figma 178:960) */
 .mhm-goals { display: flex; flex-direction: column; gap: 12px; }
@@ -7583,7 +7600,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-bar { position: relative; margin-top: 18px; height: 15px; border-radius: 2.2px; background: var(--line); }
 .mhm-fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2.2px 0 0 2.2px; }
 .mhm-q { position: absolute; top: -5.5px; width: 1px; height: 26px; background: var(--paper); }
-.mhm-pace { position: absolute; top: 0; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 0 2px var(--paper); }
+.mhm-pace { position: absolute; top: 0; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; background: var(--coral); } /* no outline (Seth, Dec 17: "why is there outlines on the salmon dots. there shouldnt be"): desktop's .mc-bar > b has none either */
 .mhm-goal-f { padding: 16px 17px 9px; }
 /* The North button and the chat bar are one surface (mhome.jsx NorthAsk). It's always the bar's full size, clipped: closed,
    the clip is the 64px circle (the button); opening, the clip widens to both edges and its corners ease from round to 6, while
@@ -7705,7 +7722,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 /* ---------- North Mobile · a team's page (mteam.jsx): desktop's team page for the phone, from the phone's own parts (the Dashboard's
    tiles and goals, the chat's tick rows, Work's rows, card and See all). Sections 40px apart as the Dashboard; one heading style */
 .mtm-head { gap: 12px; }
-.mtm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mtm-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; height: 34px; } /* the page name's line (28/34): the people's faces (42) centre on it and overflow it, so the name sits where every phone page's does (same.js: 4px lower on the six team pages) */
 .mtm-top h1 { min-width: 0; }
 .mtm-fw { position: relative; flex: none; }
 .mtm-faces { display: flex; align-items: center; height: 44px; padding: 0 2px 0 8px; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -7740,6 +7757,8 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mtm-r.is-still { cursor: default; } .mtm-r.is-still:active { background: none; }
 .mtm-rt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .mtm-rt b { font-size: 15px; line-height: 20px; font-weight: 500; }
+/* a row's name keeps two lines, cut with an ellipsis; the row opens to show it whole (DESIGN-RULES: long content is cut; Seth, Dec 17) */
+.mtm-rt > b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .mtm-rt small { font-size: 13px; line-height: 18px; color: var(--mute); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .mtm-r > em { font-style: normal; font-size: 13px; line-height: 18px; color: var(--mute); white-space: nowrap; }
 .mtm-r > em.is-hot { color: var(--alert); font-weight: 500; }
@@ -7979,6 +7998,7 @@ button.mmt-row:active { opacity: .6; }
 .mmt-rows > li { border-radius: 0 !important; background: none !important; padding: 0 !important; }
 .mmt-dec { grid-template-columns: minmax(0, 1fr); min-height: 52px; }
 .mmt-dec .mtm-rt b { font-weight: 400; color: var(--ink); } /* a decision reads as a sentence; the minute it was made at the right */
+.mmt-dec .mtm-rt > b { display: block; -webkit-line-clamp: none; overflow: visible; } /* and is read whole: a sentence, not a name */
 .mmt-rows > li.mmt-trow { display: grid !important; grid-template-columns: 20px minmax(0, 1fr); align-items: center; column-gap: 14px; min-height: 60px; padding: 0 20px !important; } /* the box on the page's edge, under the heading */
 .mmt-trow-t { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-width: 0; padding: 12px 0; border: 0; background: none; font: inherit; text-align: left; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mmt-trow-t b { font-size: 15px; line-height: 20px; font-weight: 500; }
@@ -8221,7 +8241,7 @@ p.mmt-by { margin: 14px 0 0; }
 .mwk-go { width: 100%; height: 48px !important; margin-top: -7px !important; padding: 7px 16px 0 !important; display: flex !important; align-items: center; justify-content: space-between; border: 0; background: none; font: inherit; color: var(--navy); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mwk-go span { font-size: 15px; line-height: 20px; font-weight: 500; }
 .mwk-go svg { transition: transform .25s cubic-bezier(.22,1,.36,1); } .mwk-go:active svg { transform: translateX(3px); }
-.mx .mwk-card-w b, .mx .mwk-t b { display: block; }
+.mx .mwk-card-w b { display: block; } /* a Work row's name keeps its two lines and its ellipsis (.mwk-t b): long content is cut, the row opens it whole (Seth, Dec 17) */
 .mx .mwk-r .mwk-rr { padding-top: 18px !important; padding-bottom: 18px !important; }
 /* a card with no move still closes on its tray: the 1px edge all the way round, the paper's corners round at the bottom too */
 .mwk-card:not(:has(.mwk-go)) { padding-bottom: 1px !important; }
@@ -9756,6 +9776,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .tm-lead { margin: -2px 0 18px; max-width: 640px; font-size: 15px; line-height: 22px; font-weight: 500; color: var(--slate); }
 /* the deck: its cover big on the left, what changed and who's on it on the right */
 .tm-deck-b { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+/* under 760 of content (a small laptop, ~1180 wide with the sidebar open) the deck takes its own row, at most 480 wide, and What
+   changed and Who's on v14 run full width under it: side by side at 1024 the deck left 350px empty under it while each seller's
+   note wrapped to four lines in 284 (overnight Dec 18) */
+:has(> .tm-deck-b) { container-type: inline-size; }
+@container (max-width: 760px) { .tm-deck-b { grid-template-columns: minmax(0, 1fr); gap: 32px; } .tm-deck-b > :first-child { max-width: 480px; } }
 .tm-deck-cv { display: flex; flex-direction: column; gap: 0; padding: 1.09px 1.09px 0; border: 0; border-radius: 8.75px; background: var(--well); font: inherit; text-align: left; cursor: pointer; transition: background .25s; }
 .tm-deck-cv:hover { background: var(--line); }
 .tm-deck-pic { display: block; border-radius: 7.65px; overflow: hidden; background: var(--paper); }
@@ -9835,7 +9860,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .tm-plot { position: relative; margin-top: 6px; }
 .tm-plot svg { display: block; overflow: visible; }
 .tm-axis { position: relative; height: 22px; margin-top: 8px; } .tm-axis span { position: absolute; top: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: #8a8f96; }
-.tm-trows { --pad: 0px; margin: 0; } .tm-trows .cc-trow { grid-template-columns: minmax(0, 1fr) auto 48px !important; }
+.tm-trows { --pad: 0px; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(48px, max-content); }
+/* the rows share the list's grid (subgrid): the figure column is as wide as the list's widest figure, so a long one ("$150K of
+   $120K") never runs past the page's edge and every row's ticks still end on one line (overnight Dec 18: Sales' account executives
+   ran 54px past it at 1440 in a fixed 48) */
+.tm-trows .cc-trow { grid-column: 1 / -1; grid-template-columns: subgrid !important; }
 .tm-under { margin: 12px 0 0; min-height: 20px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--slate); } .tm-under b { font-weight: 600; color: var(--navy); }
 /* one row hover on a team page: Home's tint grown from the pointer; no underlines, no outlines */
 .tm-hr { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 8px; margin: 0 -8px; width: calc(100% + 16px); border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
@@ -9890,6 +9919,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .vp-stats dd { margin: 4px 0 0; font-size: 28px; line-height: 34px; font-weight: 500; letter-spacing: -0.01em; color: var(--navy); }
 .vp-stats dd.is-text { font-size: 16px; line-height: 34px; letter-spacing: 0; }
 .vp-stats dd.is-none { font-size: 15px; line-height: 34px; color: var(--alert, var(--alert)); }
+/* a status in a row of figures sits on their baseline (Seth, Dec 17: "the red type should be aligned with the bottom of the k and the numbers"): the dd keeps the figure's size, so its line has the figures' baseline, and the words sit on it, smaller */
+.vp-stats dd.is-none, .vp-stats dd.is-text { display: flex; align-items: baseline; font-size: 28px; line-height: 34px; }
+.vp-stats dd.is-none::before, .vp-stats dd.is-text::before { content: "\200b"; width: 0; } /* a figure-sized nothing: its baseline is the row's, in standards and quirks mode alike (the build has no doctype; the published wrapper adds one) */
+.vp-stats dd.is-none > span, .vp-stats dd.is-text > span { font-size: 15px; line-height: 1; }
+.vp-stats dd.is-text > span { font-size: 16px; }
 .vp-sec .dh-sec { margin-bottom: 6px; }
 .vp-list { display: flex; flex-direction: column; border-bottom: 0.5px solid var(--line); }
 .vp-row { position: relative; display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.9fr); align-items: center; gap: 16px; min-height: 52px; padding: 8px; cursor: default; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--ink); }
@@ -9910,7 +9944,8 @@ html.is-mobile .vp-m.is-hot { grid-area: m; font-size: 13px; line-height: 18px; 
 html.is-mobile .fm:has(.vp) .fm-eye { display: none; } /* no eyebrow over a breakdown: its name says what it is */
 html.is-mobile .vp-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; } /* each figure under its name */
 html.is-mobile .vp-stats dd { font-size: 22px; line-height: 28px; }
-html.is-mobile .vp-stats dd.is-none, html.is-mobile .vp-stats dd.is-text { font-size: 15px; line-height: 22px; }
+html.is-mobile .vp-stats dd.is-none, html.is-mobile .vp-stats dd.is-text { font-size: 22px; line-height: 28px; }
+html.is-mobile .vp-stats dd.is-none > span, html.is-mobile .vp-stats dd.is-text > span { font-size: 15px; line-height: 1; }
 html.is-mobile .vp-r { grid-area: r; align-self: center; padding-left: 16px; font-size: 15px; line-height: 20px; }
 .vp-o { display: flex; align-items: center; gap: 10px; }
 .vp-m.is-hot { color: var(--alert, var(--alert)); }
@@ -9988,8 +10023,11 @@ html.fm-paged .main > :not(.fm) { visibility: hidden; }
 .dp-at { flex: none; width: 64px; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums; }
 .vp-deal .tm-rows em.is-now { color: var(--navy); font-weight: 500; }
 /* a page you went into (a breakdown, a deal, a task) has its way back where the eye goes first: an arrow before the eyebrow */
-.fm-eye .fm-pback { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: -3px 6px -3px -4px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; vertical-align: middle; transition: background .2s; }
+.fm-eye .fm-pback { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: 3px 6px 0 -4px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; vertical-align: top; transition: background .2s; } /* centred on the eyebrow's 28px line: (28 - 22) / 2 from its top (vertical-align: middle sat it 1.7px low) */
 .fm-eye .fm-pback:hover { background: rgba(9,53,85,.07); }
+/* a breakdown's eyebrow is its way back: one move, the arrow and where it goes, navy, centred on one line (Seth, Dec 17) */
+.fm-eye.is-back .fm-pback { display: inline-flex; align-items: center; gap: 6px; width: auto; height: 28px; margin: 0 0 0 -8px; padding: 0 8px; font-size: 13px; line-height: 28px; font-weight: 500; color: var(--navy); vertical-align: top; }
+.fm-eye.is-back .fm-pback > svg { flex: none; }
 /* the deal page's actions: email or call someone on their side from their row (text moves, on the row's right edge); tick a
    step done from its circle (the to-do convention) */
 .dp-ct-a { flex: none; display: inline-flex; gap: 2px; margin-right: -10px; }
@@ -10145,6 +10183,7 @@ a.st-av:focus-visible { outline: none; }
    this (Settings was first; Your Day, Sales and Work follow) */
 .hz .mhm-s > :not(header) + .mhm-sec { margin-top: calc(var(--step-section) - 40px); }
 .hz .mwk-s > :not(header) + .mhm-sec { margin-top: calc(var(--step-section) - 32px); } /* the work-style scroller (Your Day, Work) keeps a 32 gap */
+.hz .mag-team > * + .mhm-sec { margin-top: 0; } /* Agents' sections: .mag-team's own gap is the step (80); the 56-era +16 made them 96 apart (same.js) */
 /* ---- Your Day on the hierarchy (Seth, Dec 17: "lets see it" on three pages before the rest). Words by role: what you read in
    graphite, its detail in slate, navy only for the moves (Move Sam back, See 2 more, a day you can pick is a word and today's chip
    is what's on). The page's own text inherits --words, so a word nobody coloured can't come out navy */
@@ -10162,15 +10201,73 @@ a.st-av:focus-visible { outline: none; }
 .hz .ch.dept { color: var(--words); }
 .hz .ch.dept .tm-adopt b, .hz .ch.dept .dhp-head h1, .hz .ch.dept .tm-read, .hz .ch.dept .mo-v, .hz .ch.dept .cc-trow > span:first-child, .hz .ch.dept .cc-trow b, .hz .ch.dept .tm-rw b, .hz .ch.dept .tm-chg-w b, .hz .ch.dept .tm-who-w b { color: var(--words); }
 .hz .ch.dept .mo-lab, .hz .ch.dept .mt-foot, .hz .ch.dept .gq-head > span, .hz .ch.dept .tm-under, .hz .ch.dept .tm-rw span, .hz .ch.dept .tm-chg-w span, .hz .ch.dept .tm-who-w span, .hz .ch.dept .tm-hr em:not(.is-hot) { color: var(--detail); }
-.hz .ch.dept .mtile:not(.is-open) .mo-v { color: var(--words) !important; } /* a closed tile's figure is a word you read; the tile animates it inline from C.navy (App.jsx Tile), so the role has to win over that. Open, it takes its status colour as before */
 .hz .ch.dept .gq-head .gq-h, .hz .ch.dept .dh-sec { font: var(--type-section); letter-spacing: -.01em; color: var(--words); }
 .hz .ch.dept .tm-rw b, .hz .ch.dept .tm-chg-w b, .hz .ch.dept .tm-who-w b { font: var(--type-row); }
 .hz .ch.dept .tm-rw span, .hz .ch.dept .tm-chg-w span, .hz .ch.dept .tm-who-w span, .hz .ch.dept .tm-under { font: var(--type-detail); }
 .hz .ch.dept .dhp .top.is-dept, .hz .dhp .ch.dept .top.is-dept, .hz .ch.dept > .top.is-dept { margin-top: var(--step-group); } /* the page's head to its numbers: a group step */
 .hz .ch.dept .gq-head.tm-gq { margin-top: var(--step-section); } /* each section a section step from the last */
+.hz .ch.dept .dhp-head + .gq-head.tm-gq { margin-top: var(--step-group); } /* a team with no numbers up top (Marketing, RevOps) opens on its goals: the head to them is the same group step as the head to the numbers */
+/* North's read under a team's name is its lead: it sits ON the name (a step-on, it was 18) in the detail type at regular weight
+   (it was 16/24 500) and stays words (Seth, Dec 17: "too far away and too big. it should be smaller and regular weight") */
+.hz .ch.dept .tm-lead { margin-top: var(--step-on); }
+.hz .tm-read { font: var(--type-detail); }
+.hz .mx .mtm-head { gap: var(--step-on); }
+.hz .mx .mtm-read { font: var(--type-detail); }
+.hz .fm-h:has(+ .fm-b > .vp:first-child > .vp-read:first-child) { padding-bottom: var(--step-on); } /* a breakdown's read sits on its page's name the same way (the header's padding was 16) */
+/* a routine (its sheet over Agents, its page on the phone; routines.jsx RoutineSet): its name and who runs it, what it starts on, who
+   sees it, what it looks at and each run's name are words; a run's state is detail, its date a label; Open is the one move (Dec 17) */
+.hz .fx-who b, .hz .fx-h-l h2, .hz .rx-dl dd, .hz .rx-crew li > span, .hz .rx-run-b > b { color: var(--words); }
+.hz .rx-run-b > span { color: var(--detail); }
+.hz .rx-run-b > em { color: var(--move); }
+/* Agents (agents-team.jsx, magents.jsx; Dec 17): the page's name, the lead's and each agent's are words, their lines detail; the
+   strip's chosen team is what's on (navy), the others words, dimmed as they are; Their Routines names a group; a card's name is
+   words, its foot detail, its arrow the move */
+.hz .agt-head h1 { color: var(--words); }
+.hz .agt-who h2 { font: var(--type-section); letter-spacing: -.01em; color: var(--words); }
+.hz .agt-who p, .hz .agt-rs b + span, .hz .agt-ct > span, .hz .agt-cb em, .hz .agt-cs { color: var(--detail); }
+.hz .agt-rs b, .hz .agt-ct > b, .hz .agt-team:not(.is-on) .agt-tt b { color: var(--words); }
+.hz .agt-lb { font: var(--type-group); color: var(--label); }
+/* the org chart: North, each team's name and each lead's and agent's name are words (a lead you open is still words) */
+.hz .oc-nt b, .hz .oc-dept, .hz .oc-ln, .hz .oc-open b { color: var(--words); }
+.hz .mag-team { gap: var(--step-section); } /* the phone's sections (the lead and their agents, their routines) a section step apart: 80 */
+/* the Dashboard (App.jsx's home, mhome.jsx; Dec 17): the ARR card's name and its figure are words, as every tile's are; a chart's
+   tooltip is read, not acted on: its title, its figures and its total are words, its swatches the data's colours */
+.hz .mhm-arr .nmc-head h4, .hz .mhm-arr .nmc-big b, .hz .tip-t, .hz .tip-r b, .hz .tip-r.is-sep span { color: var(--words); }
+/* the Dashboard on desktop: its name, the ARR card's name and figure, the goals' and the board's titles are words (the titles in the
+   section's type), the goals' day count detail, a board file's status (Live) words; an opened tile's movers, their rows and Linked
+   goals are words: a row you open is still words, its arrow the move */
+.hz .dash-head h1, .hz .card.arr .card-head h2, .hz .card.arr .arr-big b, .hz .home-page .gq-h, .hz .board-head h3, .hz .card-foot .pace.is-doc,
+.hz .mo-movers h5 span, .hz .mo-movers h5 em, .hz .mo-mv b, .hz .mo-row b { color: var(--words); }
+.hz .home-page .gq-h, .hz .board-head h3 { font: var(--type-section); letter-spacing: -.01em; }
+.hz .home-page .gq-head > span { color: var(--detail); }
+/* Company Health on the hierarchy (Dec 17). The page's name, its three section names, every figure (the heatmap's cells, the ARR card,
+   the scoreboard's tiles) and the names of what to pay attention to are words; the filters, Add all to Monday sync and the rows' arrows
+   stay the move (navy). The lanes' scores keep their status colour: a figure beside its ticks takes their colour (lib.js figFor). The
+   three section names share one size, the heatmap's inside its card too. The gaps between sections stay the Dashboard's (56, 64). */
+.hz .ch-co .ch-score h1, .hz .ch-co .ch-sec-h h3, .hz .ch-co .hm-v, .hz .ch-co .arrc-lab, .hz .ch-co .arrc-v, .hz .ch-co .arrc-sub b,
+.hz .ch-co .arrc-stat b, .hz .ch-co .mo-v, .hz .talk .talk-l b { color: var(--words); }
+.hz .ch-co .ch-sec-h h3 { font: var(--type-section); letter-spacing: -.01em; }
+.hz .ch-co .ch-score h1 { color: var(--words) !important; } /* over the page titles' shared navy (!important, above) */
+.hz .ch-co .ch-sb .ch-sec-h, .hz .ch-co .talk .ch-sec-h { height: 26px; }
+.hz .mx .mch-read-v b { color: var(--words); }
+.hz .mx .mhd-t h3, .hz .mhd-tt { color: var(--words); text-decoration-color: color-mix(in srgb, var(--words) 40%, transparent); } /* an opened tile's name opens its description: still a name (lint 27d); the Dashboard's and Company Health's alike */
+/* the board (a list to pick a file from, and the file it shows): each file's name, its date or figure and what it waits on are words;
+   the chosen one shows by its well, not its colour; the shown file's name is words */
+.hz .board .row-l b, .hz .board .row-r b, .hz .board .row-need, .hz .bcv-head h4 { color: var(--words); }
+/* the phone's opened tile: what's under its chart (its table of months, its total) is read: words, as the desktop's tile */
+.hz .mhd-rest .nmc-tbl, .hz .mhd-sum, .hz .mhd-start, .hz .mhd-start b { color: var(--words); }
+/* a file's ask (Lisa needs your OK on the 0:40 quote) and its quote are words; the quote's words not yet said stay dimmed, in graphite */
+.hz .fm-need-k, .hz .fm-need-s blockquote { color: var(--words); }
+.hz .fm-need-s blockquote span.is-dim { color: color-mix(in srgb, var(--words) 30%, transparent); }
 .hz .ch.dept .tm-own { margin-top: var(--step-section); }
 .hz .ch.dept .tm-own.dh { gap: var(--step-section); }
 .hz .ch.dept .dh-sec { margin-bottom: 12px; }
+/* a team's breakdown (teams.jsx, a channel or a week opened; desktop and phone): North's read, the figures, the rows and their values are words, a row's second line detail, its titles the section's type (Dec 17: the other teams joined Sales) */
+.hz .vp .dh-sec { font: var(--type-section); letter-spacing: -.01em; color: var(--words); }
+.hz .vp-read, .hz .vp-read span, .hz .vp-stats dd:not(.is-none), .hz .vp-t b, .hz .vp-r { color: var(--words); }
+.hz .vp-t span { color: var(--detail); }
+/* a file's name on the phone's board of files (Marketing, Onboarding, Customer Value, Product & Eng): words, as on Work's tiles */
+.hz .mx .mhm-bmeta b { color: var(--words); }
 .hz .ch.dept .tm-blk h3 { margin-bottom: var(--step-on); font: var(--type-group); color: var(--label); } /* a group's name inside a section (What changed, Who's on v14): the foundation's group label, sitting on its rows */ /* a section's title on what it heads: 12 to its first row's box (the rows' own padding brings it to about 18 of air, as Settings' titles sit) */
 /* ---- Work on the hierarchy (Seth, Dec 17). Words by role: a piece's name and whose it is in graphite, everything else about it one
    detail line in slate (the type, the lane: one style, 13/400, where they were four), the date a label; navy for the moves (See the
@@ -10184,6 +10281,32 @@ a.st-av:focus-visible { outline: none; }
 .hz .wk .dh-sec { font: var(--type-section); letter-spacing: -.01em; color: var(--words); }
 .hz .wk .seg button:not(.on) { color: var(--detail); }
 .hz .wk .wk-s + .wk-s { margin-top: var(--step-section); }
+/* ---- the review's catches (Dec 17, a fresh reviewer on the three walked pages) */
+/* Your Day: the recap's section titles are the foundation's, its task title a word; the meeting list's groups a group step apart
+   with each name on its rows; Hide weekends a word (its toggle is the move); the agenda's date on its own detail line, never a
+   lighter qualifier beside a bold title */
+.hz .is-day .mg-sec h3 { font: var(--type-section); letter-spacing: -.01em; color: var(--words); flex-wrap: wrap; row-gap: 0; }
+.hz .is-day .mg-sec h3 em { flex-basis: 100%; font: var(--type-detail); color: var(--detail); }
+.hz .is-day .mg-tc-s h4 { color: var(--words); }
+.hz .is-day .mg-nav { gap: var(--step-group); }
+.hz .is-day .mg-nav h4 { margin-bottom: var(--step-on); }
+.hz .is-day .mg-wkend button { color: var(--words); }
+/* Sales: what's in a card is words (the deck's name, a buyer's name); Q4 goals' count on its own detail line under the title */
+.hz .ch.dept .tm-deck-cv b, .hz .ch.dept .tm-buyer b { color: var(--words); }
+.hz .ch.dept .gq-head { flex-direction: column; align-items: flex-start; gap: 2px; }
+.hz .ch.dept .gq-head > span { font: var(--type-detail); }
+/* Work: the view toggle centred on its section title's line (the title grew to 26px: the old -14px lift now sat it above) */
+.hz .wk .wk-sh { height: 26px; }
+.hz .wk .wk-sh > :last-child:not(.dh-sec) { top: 0; }
+/* the phone: a row you can open is words (Work's rows and tiles, a number page's rows, a meeting's tasks), a week's dates are
+   words with today's chip what's on, the calendar's month is its section's title, a toast's words are words (Undo is the move),
+   and a number page's list keeps its title the foundation's size. Its gap stays as it was: Seth called that page's space too much
+   on Dec 16 (lint 18), and a correction he made wins over the reviewer's step */
+.hz .mx .mwk-rr b, .hz .mx .mwk-tile b, .hz .mx .mhd-list button b, .hz .mx .mhd-list button span, .hz .mmt-trow-t b { color: var(--words); }
+.hz .mday-wk-r button:not(.is-today) b { color: var(--words); }
+.hz .mx .mday-ch b, .hz .mx .mday-wk-h > span { font: var(--type-section); color: var(--words); }
+.hz .mx-toast, .hz .nmc-toast { color: var(--words); }
+.hz .mx .mhd-list > h5 { font: var(--type-section); color: var(--words); }
 /* ---- the phone's shared parts on the hierarchy: a page that wears the layer (Your Day, Sales, Work, Settings) gets them, one rule
    per part, so a part reads the same on every walked page. Section titles the foundation's (21/28 600), figures and row names words,
    labels and context detail, navy left to the moves (See all, the chosen tab) and the status colours (berry, sea, purple) */
@@ -10193,7 +10316,7 @@ a.st-av:focus-visible { outline: none; }
 .hz .mx .mhd-seg button:not(.is-on) span { color: var(--detail); }
 .hz .mx .mwk-card-s > h4, .hz .mx .mhd-big > b, .hz .mx .mhd-list > h5 { color: var(--words); }
 .hz .mx .mhd-t + div > .mhd-lens:first-child { margin-top: var(--step-on); }
-.hz .mx .mneed-q span, .hz .fm-h.is-phone h2 { color: var(--words); } /* what someone asked, in their words; a file's name */
+.hz .mx .mneed-q span, .hz .fm-h h2 { color: var(--words); } /* what someone asked, in their words; a page's name over a file or a breakdown, desktop and phone */
 .hz .mdv-n { color: var(--label); } /* a slide's number is a label (it fell back to navy where --grey isn't set) */
 .hz .mwk-body > * + .mhm-sec { margin-top: calc(var(--step-section) - 32px); } /* Work's sections, in its body: 80 apart with the body's 32 gap */ /* a number's name sits on its figure (was 22, as far as the bar above it: it read as belonging to neither) */ /* a team's cards, and the tile it opens: its figure and its list's name */
 /* the phone's Your Day, and the meeting and task it opens: the same roles */
