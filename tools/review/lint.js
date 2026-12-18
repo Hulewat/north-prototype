@@ -301,8 +301,9 @@ const CHECKS = () => {
   // a tooltip"; it replaced Dec 15's "never an ellipsis"): an ellipsis inside something you open is fine (it opens whole); on its own it
   // has to be a LongText that opens its tooltip. And a tooltip inside something you open is a tap meaning two things ("nor can it have
   // one on a clickable tile on a phone")
-  for (const e of [...document.querySelectorAll('body *')].filter(vis)) { const c = getComputedStyle(e); if (c.textOverflow !== 'ellipsis' || e.scrollWidth <= e.clientWidth + 1) continue;
-    if (e.closest('.mh-conv, .mch-list, .nmc-conv, .mm-conv, [class*="prev"], .fm-b, .mwk-prev, .mhm-bmeta, .nmc-input, textarea')) continue;
+  const shown = (e) => { for (let a = e; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (+c.opacity < 0.05 || c.visibility === 'hidden') return false; } return true; }; // an invisible copy (the open's morph ghost) isn't read
+  for (const e of [...document.querySelectorAll('body *')].filter(vis)) { const c = getComputedStyle(e); if (c.textOverflow !== 'ellipsis' || e.scrollWidth <= e.clientWidth + 1 || !shown(e)) continue;
+    if (e.closest('.mh-conv, .mch-list, .nmc-conv, .mm-conv, [class*="prev"], .fm-b, .mwk-prev, .mhm-bmeta, .nmc-input, .nmc-ph, textarea')) continue; // .nmc-ph: a field's placeholder is a hint, and the field is the way in
     const opens = e.closest('button, a, [role="button"]:not(.lt)'); if (opens || e.matches('.lt.is-cut')) continue;
     out.push(`cut with no way to the rest (open it from its row, or make it a LongText): ${name(e)}`); }
   for (const e of [...document.querySelectorAll('.lt.is-cut')].filter(vis)) if (e.parentElement && e.parentElement.closest('button, a, [role="button"]')) out.push(`a tooltip inside something you open: ${name(e)}`);
