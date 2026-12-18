@@ -75,6 +75,8 @@ A change is not done until every place that draws the same thing matches, the en
 3. Publish the prototype and the design system together (root = `design-system`, paths `project/...`). Send only the files that
    changed since the last publish (`git diff --name-only $(cat design-system/published.txt) -- design-system/case`), never every
    file; then write the commit you published into `design-system/published.txt`.
+   Before the refresh and again before the publish, `git fetch` and bring main in: Seth commits to it too (Dec 18: v148 went out
+   built without his Avatar Studio link, committed while the checks ran; v149 put it back).
    The design system's public address, for designers, engineers and AI agents alike, is
    https://hulewat.github.io/north-prototype/design-system/ (Seth, Dec 15: "it needs to be used by everyone"). refresh.sh writes it
    (tools/ds/pages-build.py: index.html, AGENTS.md, llms.txt, SPEC.md, the zip) from the system's own files; never edit those by hand.
