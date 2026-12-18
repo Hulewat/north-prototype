@@ -6,6 +6,11 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Tonight, Seth Dec 18: "this seems like a bug we can put in overnight") The folded-sidebar-then-800 bug below.
+- (Tonight, Seth Dec 18: "fix overnight on this screen why is work and north and agents at the bottom also is the hamburger menu a
+  different icon") Below 960 the desktop wears the phone's bottom bar (North, Work, Agents) and a menu icon unlike the desktop's or
+  the phone's: leftovers from when that width was the phone. The narrow desktop keeps the desktop's own navigation and one menu
+  icon; and Work's rows there keep an indent where their pictures were (item below).
 - (Dec 18) The narrow desktop (900): Work's In Progress and All Suggested rows hide their thumbnails but keep the 120px indent
   they sat in, so the names start far in from the section name and the rule. Same on the build before.
 - (Dec 18) With the sidebar folded at 1440, narrowing the window to 800 leaves the page 64px wide (its content squeezed into the
@@ -97,6 +102,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+Answered Dec 18, second round (closed): rows may keep a name, a detail, a status figure and a face (lint 25 stays a note, not a
+question); Settings' crew levels stay on hold; the Ask bubble stays on the cursor (what it covers is in the bubble too).
 Answered Dec 18 (closed): Sales' cut names show in full on hover; Your Day's 7 vs 6 is left to real data; every company number has
 one status kept once (lib.js STATUS) and its % wears it on every page; each page's one width sits centred on a wide monitor, with
 Your Day's ask and decisions running to the calendar's edge.
@@ -108,19 +115,11 @@ Your Day's ask and decisions running to the calendar's edge.
 - (Dec 17, the review) Sales' Practice cards run to five type styles (initials, name, role, "Will push on", the push, the foot)
   and the foot breaks at its dots; the reviewer would keep the name and the push, and make the foot say what a click does
   ("Practice with Priya"). Part of the lint 25 question above.
-- Rows that mix more than two type styles (lint 25, the crew row's mistake: "more type styles and its just messy"). Tonight it
-  prints notes, not failures: 84 across the phone and desktop, most of them the phone's "what to pay attention to" rows (name,
-  figure, a coloured %, the person) and Work's list rows (up to 8 on desktop). Make it a rule everywhere (and the overnight
-  folds each row to two), or only for settings-like lists?
 - Settings' crew levels, on hold (Seth, Dec 16: "it still needs to be thought out"). Open: levels count volume, so someone who
   doesn't use an agent (not in sales) can't move and it reads against them; levels 2 to 4 unlock nothing. Proposed, not agreed:
   only the agents that work for your seat, one unlock each ("works without asking"), measured on the last 20 drafts OK'd as
   written, and a row that opens that agent's record in place (its drafts, what you changed, Stop asking at the top). Today's
   rows are a readout with the level in the hover, no click.
-- The Ask bubble opens at the pointer and can cover the next tile's name (the product's placement, in the "Press K on a tile"
-  film). Keep it, or open it where it never covers a neighbour's label?
-
-## Done (day)
 - Dec 18: shipped the Dec 18 overnight branch and the day's fixes to main (merged, refreshed, the desktop lint on the final build;
   the system published as v145). The merge had replaced main's packages with a link to themselves (the night worktree's
   node_modules link was committed; .gitignore matched only a folder): untracked, ignore fixed, packages reinstalled.
