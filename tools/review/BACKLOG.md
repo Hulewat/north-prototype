@@ -6,6 +6,8 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- Dec 17 (for tonight): Company Health arrives late at 2560: Dashboard › Company Health's page starts moving 0.75-1.2s after the click, some runs and not others, on the build before tonight's walk too (north-turns, the flow added tonight; 1024 passes). Its first draw (the heatmap's 35 squares, the ARR chart, the tiles) holds the turn; find what the mount spends and make the page start on time.
+- Dec 17: Company Health's heatmap at 1024 shows four of its five columns and cuts the fourth mid-word at the card's edge ("Pipeline crea"); the fifth (Joint booked ARR … Felix health) is only reached by scrolling sideways, with nothing saying it's there. Same before tonight's walk.
 - (Dec 17, the hierarchy review) Cut off at 1024: 9 of Sales' 12 tile names end in an ellipsis, and two read "Outbound d…", so
   you can't tell them apart; Work's in-progress detail cuts a figure in half ("$40.0…"), still cut at 2560 with room to spare.
   Names take two balanced lines (or the grid drops a column under 1180); a detail line never cuts a number. On main too.
@@ -104,6 +106,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- Dec 17: Net new ARR's 86% is coral on the Dashboard's tile (desktop and phone) and graphite on Company Health's phone scoreboard: the Dashboard reads METRICS (text coral), Company Health CH_METRICS (text navy). One number, two colours; which is it?
 - Dec 17: the same number in two colours on one team page. Onboarding's tile says 5.9d over in Company Health's purple (70-84% of target, kept on purpose Dec 10) and its Q4 goal card says Over in berry, for TTV 20.9d against 15. Customer Value and RevOps have the same split. Which language wins on a team page?
 - (Dec 17, the hierarchy review) Said more than once: the meeting's reminder visuals appear four times (summary, task, quote,
   Decided) and the agenda repeats the summary's numbers; the call page's detail line repeats its paragraph's first sentence;

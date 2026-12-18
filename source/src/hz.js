@@ -12,4 +12,7 @@ export const useLayerOn = () => useSyncExternalStore((f) => (subs.add(f), () => 
 export const roleOf = (c, on) => (on && String(c || C.navy).toLowerCase() === C.navy.toLowerCase() ? C.graphite : c || C.navy);
 // a page drawn inline (the Dashboard, in App.jsx) wears it by mounting this inside itself: on as it comes in, off as it goes
 export function Hz({ on = true }) { useHierarchy(on); return null; }
-export function useHierarchy(on = true) { useLayoutEffect(() => { if (!on) return; held++; sync(); return () => { held--; sync(); }; }, [on]); }
+// leaving settles after this commit (a microtask, still before the paint): a walked page replacing another (the Dashboard to Company
+// Health) keeps the layer on, never off and on again in one commit, which re-drew the arriving page mid-turn (north-turns: Company
+// Health started moving 0.9s late at 2560)
+export function useHierarchy(on = true) { useLayoutEffect(() => { if (!on) return; held++; sync(); return () => { held--; queueMicrotask(sync); }; }, [on]); }

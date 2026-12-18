@@ -10238,6 +10238,17 @@ a.st-av:focus-visible { outline: none; }
 .hz .mo-movers h5 span, .hz .mo-movers h5 em, .hz .mo-mv b, .hz .mo-row b { color: var(--words); }
 .hz .home-page .gq-h, .hz .board-head h3 { font: var(--type-section); letter-spacing: -.01em; }
 .hz .home-page .gq-head > span { color: var(--detail); }
+/* Company Health on the hierarchy (Dec 17). The page's name, its three section names, every figure (the heatmap's cells, the ARR card,
+   the scoreboard's tiles) and the names of what to pay attention to are words; the filters, Add all to Monday sync and the rows' arrows
+   stay the move (navy). The lanes' scores keep their status colour: a figure beside its ticks takes their colour (lib.js figFor). The
+   three section names share one size, the heatmap's inside its card too. The gaps between sections stay the Dashboard's (56, 64). */
+.hz .ch-co .ch-score h1, .hz .ch-co .ch-sec-h h3, .hz .ch-co .hm-v, .hz .ch-co .arrc-lab, .hz .ch-co .arrc-v, .hz .ch-co .arrc-sub b,
+.hz .ch-co .arrc-stat b, .hz .ch-co .mo-v, .hz .talk .talk-l b { color: var(--words); }
+.hz .ch-co .ch-sec-h h3 { font: var(--type-section); letter-spacing: -.01em; }
+.hz .ch-co .ch-score h1 { color: var(--words) !important; } /* over the page titles' shared navy (!important, above) */
+.hz .ch-co .ch-sb .ch-sec-h, .hz .ch-co .talk .ch-sec-h { height: 26px; }
+.hz .mx .mch-read-v b { color: var(--words); }
+.hz .mx .mhd-t h3, .hz .mhd-tt { color: var(--words); text-decoration-color: color-mix(in srgb, var(--words) 40%, transparent); } /* an opened tile's name opens its description: still a name (lint 27d); the Dashboard's and Company Health's alike */
 /* the board (a list to pick a file from, and the file it shows): each file's name, its date or figure and what it waits on are words;
    the chosen one shows by its well, not its colour; the shown file's name is words */
 .hz .board .row-l b, .hz .board .row-r b, .hz .board .row-need, .hz .bcv-head h4 { color: var(--words); }

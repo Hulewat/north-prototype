@@ -93,9 +93,15 @@ const HZ_CHECKS = () => {
     const r = drawn(h), over = (q) => q.left < r.left + Math.max(40, r.width * 0.5) && q.right > r.left;
     { const t = document.elementFromPoint(Math.min(innerWidth - 1, r.left + 4), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); if (t && !h.contains(t) && !t.contains(h)) continue; } // under a sheet (a routine over Agents): not this page's spacing to judge
     let below = Infinity, above = Infinity;
+    // a box a sheet covers isn't seen (Dec 17: Company Health's rows under an opened tile counted as 6px above the tile's name)
+    const seen = (e, q) => { const x = q.left + q.width / 2, y = q.top + q.height / 2; if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return true; const t = document.elementFromPoint(x, y); return !t || t === e || e.contains(t) || t.contains(e); };
     for (const [e, q] of boxes) { if (h.contains(e) || e.contains(h) || !over(q)) continue;
+      if ((q.top >= r.bottom - 1 ? q.top - r.bottom < below : r.top - q.bottom < above) && !seen(e, q)) continue;
       if (q.top >= r.bottom - 1) below = Math.min(below, q.top - r.bottom); else if (q.bottom <= r.top + 1) above = Math.min(above, r.top - q.bottom); }
     if (!isFinite(below) || !isFinite(above) || below > 120) continue;
+    // a name in a card's header strip (a divider under it, the card's frame round it) is on what it names by construction: the strip
+    // and the frame group it (Company Health's Department heatmap, its filters 57px above at 1024)
+    { let strip = false; for (let a = h.parentElement, k = 0; a && k < 3; a = a.parentElement, k++) { const c = getComputedStyle(a), b = a.getBoundingClientRect(); if (parseFloat(c.borderBottomWidth) >= 1 && c.borderBottomStyle !== 'none' && b.bottom >= r.bottom - 1 && b.bottom <= r.bottom + below + 1 && b.width > r.width * 1.5) { strip = true; break; } } if (strip) continue; }
     if (above < below * 1.5 + 8) out.push(`a name as far from what it names (${Math.round(below)}px) as from what's above it (${Math.round(above)}px): ${name(h)}`);
   }
   // 27. words by role: navy is for a move and what's on. Navy words you can't act on read as a link that doesn't work
@@ -110,11 +116,17 @@ const HZ_CHECKS = () => {
       const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg, .sd, .sd-scale, .mdv-f') && !x.closest(SKIP) && x.closest('button, a, [role=button]') === m && getComputedStyle(x).display !== 'none' && !face(x)); if (texts.length < 2) continue; // a picture of a slide or a file is the file's own words, not the row's
       const nv = texts.find((x) => vis(x) && getComputedStyle(x).color === NAVY && !x.matches('em, .is-hot'));
       if (nv) { out.push(`a row's words in navy (a row you can open is still words; its move is the navy): ${name(nv)} in ${name(m).slice(0, 40)}`); hit++; } } }
+  // 27d. a name that opens its description (the dotted underline) is still a name: words, not navy (Dec 17: the phone's opened tile
+  // titled Total ARR in navy on the Dashboard and Company Health; it's a button, so 27 and 27c passed it)
+  { let hit = 0; for (const e of document.querySelectorAll('body *')) { if (hit > 6 || !IN(e) || e.closest(SKIP)) continue; const c = getComputedStyle(e);
+      if (c.textDecorationStyle !== 'dotted' || !/underline/.test(c.textDecorationLine) || c.color !== NAVY || !vis(e) || !(e.textContent || '').trim()) continue;
+      out.push(`a name that opens its description in navy (it's still a name: words): ${name(e)}`); hit++; } }
   // 27b. and the other way: a move whose only words came out graphite reads as a word you can't act on (Dec 17: Work's See 6 more,
   // caught by eye after the walk). A row with a name and its detail is a row, not a text move: it has two or more texts
   const GRAPHITE = 'rgb(35, 37, 40)';
   for (const m of document.querySelectorAll('button, a, [role=button]')) { if (!IN(m) || m.closest(SKIP + ', nav, aside, .side, [role=tablist], [role=menu], [role=listbox], [role=tab]') || !vis(m)) continue;
     if ([...m.querySelectorAll('img, canvas, video')].some((x) => x.getBoundingClientRect().height >= 40)) continue; // a picture you open (a lead's portrait in the org chart) is a tile: its name under it is words
+    { const c = getComputedStyle(m); if (c.textDecorationStyle === 'dotted' && /underline/.test(c.textDecorationLine)) continue; } // a name that opens its description: its dotted underline is the move, the name stays words (27d)
     if (m.matches('[role=switch], [aria-checked]') || m.querySelector('[role=switch], [aria-checked], .tg, [class*="toggle"]')) continue; // a toggle row: its label is a word, the switch is the move (Settings, Hide weekends)
     const kin = m.parentElement ? [...m.parentElement.children].filter((k) => k.tagName === m.tagName && k.className === m.className).length : 0;
     if (kin >= 7) continue; // a grid of cells you can pick (a month's days) is words; the chosen one is what's on (DESIGN-RULES, the walk's calls)

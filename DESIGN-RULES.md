@@ -67,6 +67,10 @@ under it keeps its width.
 - A page's lead (North's read under a team's name, or a breakdown's) sits ON the name (`--step-on`) in `--type-detail`, regular
   weight (Seth, Dec 17: "too far away and too big").
 - A number page's name sits on its figure (`--step-on`), not halfway between the bar above and the figure.
+- A name that opens its description (the dotted underline: an opened tile's title, a tile's label) is still a name: words. The
+  dotted underline is its move; it never turns the name navy (Dec 17, the phone's opened tile; lint 27d).
+- A heatmap square's name and figure are words and its label detail; a dark square keeps its paper ink. Its bar, its pace mark and
+  its arrow keep the square's own ink: they're data and the move, not words (Company Health, Dec 17).
 - A section's title to its first group's name is half a group step (24; 20 on the phone), so the group's name sits on its rows.
 - A row's detail is one style (`--type-detail` or 13/400 in a dense list) whatever it holds: the type, the lane, the place.
 - A picker of teams (Agents' strip) is words, and the chosen one is what's on (navy); a picture you open (a lead's portrait in the

@@ -10,6 +10,7 @@ import { MonthlyBars, MonthlyLine, PaceLine, GeoCtx, geo, mix, labW } from "./op
 import { TipBody, DescTip } from "./visuals.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { PinIcon, AskChartIcon, PinButton, AskButton, SyncAllButton, SyncButton, useActions } from "./actions.jsx";
+import { useHierarchy, useLayerOn, roleOf } from "./hz.js";
 
 const REDUCED = prefersReduced();
 export const PURPLE = C.purpleT;
@@ -425,6 +426,10 @@ export function heat(p, strength = 1, pal = "status") {
   if (p == null) return { bg: "transparent", solid: C.line, ink: C.navy, sub: C.mute, none: true, track: "rgba(9,53,85,.12)", shade: "rgba(9,53,85,.06)" }; // no target: the page shows through
   return heatOf(mix((pal === "one" ? HEAT_ONE : HEAT).find(([min]) => p >= min)[1], C.paper, 1 - strength));
 }
+// the hierarchy's words on a light square: its name and figure graphite, its label detail; a dark square keeps its paper ink. The move (the
+// open square's arrow) and the bars (its grain and pace mark) keep the square's own ink: they aren't words.
+const NAVY_SUB = "rgba(9,53,85,.72)";
+const wordsOn = (h, on) => (on && !h.dark ? { ...h, ink: roleOf(h.ink, true), sub: h.sub === NAVY_SUB ? "var(--detail)" : h.sub } : h);
 function heatOf(bg) {
   // cream type wherever it clears 4.5:1 against the square; navy only where cream wouldn't read
   const dark = (lum(C.paper) + 0.05) / (lum(bg) + 0.05) >= 4.5;
@@ -441,7 +446,8 @@ export function HeatKey({ strength, pal = "status" }) {
 }
 const RH = 88, HW = 180, NLANE = 7, NMET = 5; // a lane per row (its name and score in the first, HW-wide column), its five metrics across. HW matches .hm-t --hw
 function Opened({ t, r, ci, M, onLeave, onPick }) { // r = lane (row), ci = metric (column)
-  const [n, v, p, s, foot, mark] = t, st = status(p), h = heat(p, M.health.heat, M.health.heatPalette);
+  const on = useLayerOn();
+  const [n, v, p, s, foot, mark] = t, st = status(p), h0 = heat(p, M.health.heat, M.health.heatPalette), h = wordsOn(h0, on);
   const T = toMotion(M.health.tileOpen);
   const inT = (d) => ({ ...toMotion(M.health.tileIn), delay: d });
   const fill = p == null ? 0 : Math.min(1, p / 100);
@@ -454,19 +460,20 @@ function Opened({ t, r, ci, M, onLeave, onPick }) { // r = lane (row), ci = metr
       <span className="hm-v" style={{ color: v === "—" ? C.mute : h.ink }}>{v}</span>
       <motion.span className="ho-pct" style={{ color: h.txt || h.ink }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={inT(M.health.tileDelay)}>{s}</motion.span>
       <motion.div className="ho-bar" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={inT(M.health.tileDelay + M.health.tileStagger)}>
-        {p != null && <motion.i className="grain" style={{ background: h.accent || h.ink }} initial={{ width: 0 }} animate={{ width: `${fill * 100}%` }} transition={{ ...toMotion(M.health.barFill), delay: M.health.tileDelay + M.health.tileStagger }} />}
+        {p != null && <motion.i className="grain" style={{ background: h.accent || h0.ink }} initial={{ width: 0 }} animate={{ width: `${fill * 100}%` }} transition={{ ...toMotion(M.health.barFill), delay: M.health.tileDelay + M.health.tileStagger }} />}
         {[25, 50, 75].map((q) => <u key={q} style={{ left: `${q}%` }} />)}
-        {mark != null && <motion.b style={{ left: `calc(${Math.min(mark, 1) * 100}% )`, background: h.accent || h.ink, borderColor: h.bg }} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", visualDuration: 0.35, bounce: 0.35, delay: M.health.tileDelay + M.health.tileStagger + 0.25 }} />}
+        {mark != null && <motion.b style={{ left: `calc(${Math.min(mark, 1) * 100}% )`, background: h.accent || h0.ink, borderColor: h.bg }} initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", visualDuration: 0.35, bounce: 0.35, delay: M.health.tileDelay + M.health.tileStagger + 0.25 }} />}
       </motion.div>
       <motion.button className="ho-foot" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={inT(M.health.tileDelay + M.health.tileStagger * 2)} aria-label={`Open ${n}`}>
         <span>{foot}</span>
-        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8.8 4.3 12.5 8l-3.7 3.7" fill="none" stroke={h.ink} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8h9M8.8 4.3 12.5 8l-3.7 3.7" fill="none" stroke={h0.ink} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" /></svg>
       </motion.button>
     </motion.div>
   );
 }
 
 export function Heatmap({ M, P, open, setOpen, go, link, setLink = () => {} }) {
+  const on = useLayerOn();
   const [hov, setHov] = useState(null);
   const ref = useRef(null);
   const [W, setW] = useState(1119);
@@ -513,7 +520,7 @@ export function Heatmap({ M, P, open, setOpen, go, link, setLink = () => {} }) {
                     // flow in: the front reaches each square by its distance from the centre and its colour rises out of the paper
                     const k = FILL(clamp((P.cells - dist[`${r}-${c}`] * M.health.flowSpread) / Math.max(0.01, fade.duration)));
                     // fades up out of the paper: opacity and colour rise together, the type settles in over the second half
-                    return { gridColumn: c + 2, gridRow: r + 1, background: h.none ? h.bg : mix(h.bg, C.paper, (1 - k) * 0.6), "--ink-c": h.ink, "--sub-c": h.sub, ...(h.accent ? { "--acc": h.accent, "--acc-t": h.txt } : {}),
+                    return { gridColumn: c + 2, gridRow: r + 1, background: h.none ? h.bg : mix(h.bg, C.paper, (1 - k) * 0.6), "--ink-c": roleOf(h.ink, on && !h.dark), "--sub-c": on && !h.dark && h.sub === NAVY_SUB ? "var(--detail)" : h.sub, ...(h.accent ? { "--acc": h.accent, "--acc-t": h.txt } : {}),
                       opacity: k, "--txt-o": win(k, 0.3, 1) };
                   })()}
                   onPointerEnter={() => { enter(r, c); setLink({ r, c, from: "hm" }); }} onFocus={() => setHov({ r, c })} onBlur={() => setHov(null)}
@@ -633,7 +640,7 @@ export function chartFor(m, lens, cp) {
 export const lensesFor = (m) => (m.series ? (m.kind === "pace" && !m.series.line ? [["monthly", "Monthly"], ["pace", "Pace"]] : [["monthly", "Monthly"]]) : []);
 function HeatOpen({ r, c, W, M, onClose, go }) {
   const m = useMemo(() => metricFor(r, c), [r, c]);
-  const h = heat(m.p, M.health.heat, M.health.heatPalette);
+  const on = useLayerOn(), h = wordsOn(heat(m.p, M.health.heat, M.health.heatPalette), on);
   const lenses = lensesFor(m);
   const [lens, setLens] = useState("monthly");
   const [tip, setTip] = useState(false);
@@ -874,6 +881,7 @@ export function useBandUnder(sel) {
 }
 // ------------------------------------------------------------------ page
 export function CompanyHealth({ M, scrollRef, replay, Tile, metrics, go = () => {} }) {
+  useHierarchy(); // on the hierarchy (Dec 17): words in graphite, section names at section size
   useBandUnder(".ch-co > .ch-filters, .ch-co .ch-filters");
   const { E } = M.ctx;
   const P0 = useReplay(`ch-${replay}`, M.health.intro, { reduced: REDUCED });
