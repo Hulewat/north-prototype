@@ -121,6 +121,9 @@ Your Day's ask and decisions running to the calendar's edge.
   film). Keep it, or open it where it never covers a neighbour's label?
 
 ## Done (day)
+- Dec 18: shipped the Dec 18 overnight branch and the day's fixes to main (merged, refreshed, the desktop lint on the final build;
+  the system published as v145). The merge had replaced main's packages with a link to themselves (the night worktree's
+  node_modules link was committed; .gitignore matched only a folder): untracked, ignore fixed, packages reinstalled.
 - Dec 17: long content. `source/src/heavy.js` (`?heavy=1`; `H(short, long)` in the data files) and `tools/review/heavy.js` (Agents,
   a routine's page, Work, a deck, Your Day, the meeting in the calendar and the list, Sales and its people; 1024, 2560, 393). Fixed
   at the source: the meeting's title row wraps its menus under a long title; Work's tabs keep one line at 1024; every tab is one
