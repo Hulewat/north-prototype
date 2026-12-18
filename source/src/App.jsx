@@ -990,9 +990,10 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
             <motion.div className="mo-l" initial={false} animate={open ? { paddingTop: 20, paddingLeft: 28 } : { paddingTop: 17.5, paddingLeft: 17.5 }} transition={T}>
               <motion.span className="mo-lab" initial={false} animate={open ? { fontSize: 16, lineHeight: "22px", textDecorationColor: "rgba(84,84,84,1)" } : { fontSize: 14, lineHeight: "17px", textDecorationColor: "rgba(84,84,84,0)" }} transition={T}
                 onPointerEnter={(e) => { if (open) { setTip(true); return; } const l = e.currentTarget; if (l.scrollWidth <= l.clientWidth + 1 || !ref.current) return;
-                  // a closed tile's name cut short (Sales at 1024): hovering it shows the whole name, in the description's tooltip, placed
-                  // where LongText places one: over the name, 10px off it, its words on the name's left edge (Seth, Dec 18: "if you hover over it should show it")
-                  const r = l.getBoundingClientRect(), t = ref.current.getBoundingClientRect(); setTip({ left: r.left - t.left - 16, bottom: t.bottom - r.top + 10 }); }}
+                  // a closed tile's name cut short (Sales at 1024): hovering it shows the whole name, in the description's tooltip, its words
+                  // on the name's left edge as LongText places them (Seth, Dec 18: "if you hover over it should show it"). It clears the tile:
+                  // 10px off the name put it on the tile's top edge, a box half on the card that read as a stray card ("what is this?")
+                  const r = l.getBoundingClientRect(), t = ref.current.getBoundingClientRect(); setTip({ left: r.left - t.left - 16, bottom: Math.max(t.bottom - r.top + 10, t.height + 8) }); }}
                 onPointerLeave={() => setTip(false)}>{m.label}</motion.span>
               <motion.span className="mo-v" initial={false} animate={open ? { fontSize: 52, lineHeight: "56px", marginTop: 10, color: hzOn ? C.graphite : m.text /* a figure is a word; its % says how it stands */ } : { fontSize: vSize, lineHeight: `${Math.round(vSize * 1.12)}px`, marginTop: vTop ?? 13.1 + (43.74 - vSize) * 0.6, color: hzOn ? C.graphite : C.navy }} transition={T}>{m.value}</motion.span>
               <AnimatePresence>
