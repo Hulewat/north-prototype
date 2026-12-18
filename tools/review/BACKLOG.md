@@ -77,6 +77,12 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   stepped clock; FILM_KEEP=<dir> keeps a run's frames to compare two runs.
 
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
+- (Dec 18, found answering "all of mobile is done? including chat?") The phone's chat isn't the desktop's chat. Its menu lists
+  other conversations (Q1 webinar for brokerages, Q1 webinar deck, Monday sync doc; mchat.jsx CONV_LIST) while desktop's has
+  Jordan and Calvin, Heather and Dustin (1 unread each) and a group of four (chat.jsx CHATS): the same person, two inboxes. Give
+  both one list, then bring the phone what desktop's has: Files from conversations, unread counts, "Find a person or a
+  conversation", and the Watching list (desktop's header: everything you watch, each with its switch; the phone can watch a card
+  but has nowhere to see or switch them off).
 - Colours: one left typed on purpose, ink #545454 in the CSS, because the phone redefines --ink as #292929 (.nmc, .mx, .mwk).
   Point the phone's rules at --black (#292929, now a token) instead of redefining --ink, then point #545454 at --ink.
 - The routine card is drawn three times: the desktop chat (routines.jsx), the phone chat (mchat.jsx) and the Agents tile
