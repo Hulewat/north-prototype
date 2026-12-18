@@ -218,6 +218,11 @@ const PAIR_CHECKS = () => { const out = [];
       const pts = dds.map((d) => { const t = [d, ...d.querySelectorAll('*')].find((x) => own(x) && vis(x)); return t ? { d, b: baseline(t), top: d.getBoundingClientRect().top } : null; }).filter((x) => x && x.b != null);
       for (const a of pts) for (const b of pts) { if (a === b || Math.abs(a.top - b.top) > 40 || a.d.getBoundingClientRect().left >= b.d.getBoundingClientRect().left) continue;
         if (Math.abs(a.b - b.b) > 1.5) { out.push(`a row of figures off one baseline (${Math.round((b.b - a.b) * 10) / 10}px): ${name(b.d)} beside ${name(a.d)}`); hit++; } } } }
+  // 33. nothing in a row runs past the row's end: the divider under it is the edge (overnight Dec 18: Sales' account executives'
+  // "$150K of $120K" ran 54px past its row and the page's edge at 1440, in a figure column fixed at 48)
+  { let hit = 0; for (const row of document.querySelectorAll('[class*="row"], li')) { if (hit > 4 || !vis(row)) continue; const rr = row.getBoundingClientRect(), c = getComputedStyle(row);
+      if (rr.width < 240 || !(parseFloat(c.borderTopWidth) > 0 || parseFloat(c.borderBottomWidth) > 0) || c.overflowX !== 'visible') continue;
+      for (const e of row.querySelectorAll('*')) { if (!own(e)) continue; const q = rects(e).pop(); if (q && q.right > rr.right + 2) { out.push(`past its row's end by ${Math.round(q.right - rr.right)}px: ${name(e)} in ${name(row)}`); hit++; break; } } } }
   return out; };
 
 // the checks, run inside the page on whatever is on screen

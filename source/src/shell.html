@@ -9864,7 +9864,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .tm-plot { position: relative; margin-top: 6px; }
 .tm-plot svg { display: block; overflow: visible; }
 .tm-axis { position: relative; height: 22px; margin-top: 8px; } .tm-axis span { position: absolute; top: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: #8a8f96; }
-.tm-trows { --pad: 0px; margin: 0; } .tm-trows .cc-trow { grid-template-columns: minmax(0, 1fr) auto 48px !important; }
+.tm-trows { --pad: 0px; margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(48px, max-content); }
+/* the rows share the list's grid (subgrid): the figure column is as wide as the list's widest figure, so a long one ("$150K of
+   $120K") never runs past the page's edge and every row's ticks still end on one line (overnight Dec 18: Sales' account executives
+   ran 54px past it at 1440 in a fixed 48) */
+.tm-trows .cc-trow { grid-column: 1 / -1; grid-template-columns: subgrid !important; }
 .tm-under { margin: 12px 0 0; min-height: 20px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--slate); } .tm-under b { font-weight: 600; color: var(--navy); }
 /* one row hover on a team page: Home's tint grown from the pointer; no underlines, no outlines */
 .tm-hr { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 8px; margin: 0 -8px; width: calc(100% + 16px); border: 0; background: none; font: inherit; text-align: left; cursor: pointer; }
