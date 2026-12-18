@@ -10228,6 +10228,21 @@ a.st-av:focus-visible { outline: none; }
 /* the org chart: North, each team's name and each lead's and agent's name are words (a lead you open is still words) */
 .hz .oc-nt b, .hz .oc-dept, .hz .oc-ln, .hz .oc-open b { color: var(--words); }
 .hz .mag-team { gap: var(--step-section); } /* the phone's sections (the lead and their agents, their routines) a section step apart: 80 */
+/* the Dashboard (App.jsx's home, mhome.jsx; Dec 17): the ARR card's name and its figure are words, as every tile's are; a chart's
+   tooltip is read, not acted on: its title, its figures and its total are words, its swatches the data's colours */
+.hz .mhm-arr .nmc-head h4, .hz .mhm-arr .nmc-big b, .hz .tip-t, .hz .tip-r b, .hz .tip-r.is-sep span { color: var(--words); }
+/* the Dashboard on desktop: its name, the ARR card's name and figure, the goals' and the board's titles are words (the titles in the
+   section's type), the goals' day count detail, a board file's status (Live) words; an opened tile's movers, their rows and Linked
+   goals are words: a row you open is still words, its arrow the move */
+.hz .dash-head h1, .hz .card.arr .card-head h2, .hz .card.arr .arr-big b, .hz .home-page .gq-h, .hz .board-head h3, .hz .card-foot .pace.is-doc,
+.hz .mo-movers h5 span, .hz .mo-movers h5 em, .hz .mo-mv b, .hz .mo-row b { color: var(--words); }
+.hz .home-page .gq-h, .hz .board-head h3 { font: var(--type-section); letter-spacing: -.01em; }
+.hz .home-page .gq-head > span { color: var(--detail); }
+/* the board (a list to pick a file from, and the file it shows): each file's name, its date or figure and what it waits on are words;
+   the chosen one shows by its well, not its colour; the shown file's name is words */
+.hz .board .row-l b, .hz .board .row-r b, .hz .board .row-need, .hz .bcv-head h4 { color: var(--words); }
+/* the phone's opened tile: what's under its chart (its table of months, its total) is read: words, as the desktop's tile */
+.hz .mhd-rest .nmc-tbl, .hz .mhd-sum, .hz .mhd-start, .hz .mhd-start b { color: var(--words); }
 /* a file's ask (Lisa needs your OK on the 0:40 quote) and its quote are words; the quote's words not yet said stay dimmed, in graphite */
 .hz .fm-need-k, .hz .fm-need-s blockquote { color: var(--words); }
 .hz .fm-need-s blockquote span.is-dim { color: color-mix(in srgb, var(--words) 30%, transparent); }

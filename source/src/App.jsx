@@ -991,7 +991,7 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
             <motion.div className="mo-l" initial={false} animate={open ? { paddingTop: 20, paddingLeft: 28 } : { paddingTop: 17.5, paddingLeft: 17.5 }} transition={T}>
               <motion.span className="mo-lab" initial={false} animate={open ? { fontSize: 16, lineHeight: "22px", textDecorationColor: "rgba(84,84,84,1)" } : { fontSize: 14, lineHeight: "17px", textDecorationColor: "rgba(84,84,84,0)" }} transition={T}
                 onPointerEnter={() => open && setTip(true)} onPointerLeave={() => setTip(false)}>{m.label}</motion.span>
-              <motion.span className="mo-v" initial={false} animate={open ? { fontSize: 52, lineHeight: "56px", marginTop: 10, color: m.text } : { fontSize: vSize, lineHeight: `${Math.round(vSize * 1.12)}px`, marginTop: vTop ?? 13.1 + (43.74 - vSize) * 0.6, color: hzOn ? C.graphite : C.navy }} transition={T}>{m.value}</motion.span>
+              <motion.span className="mo-v" initial={false} animate={open ? { fontSize: 52, lineHeight: "56px", marginTop: 10, color: roleOf(m.text, hzOn) } : { fontSize: vSize, lineHeight: `${Math.round(vSize * 1.12)}px`, marginTop: vTop ?? 13.1 + (43.74 - vSize) * 0.6, color: hzOn ? C.graphite : C.navy }} transition={T}>{m.value}</motion.span>
               <AnimatePresence>
                 {open && (
                   <motion.div ref={chartBox} className="mo-chart" style={full && full.height > 430 ? { marginTop: 44 } : undefined} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={out} transition={inT}>
@@ -1094,7 +1094,7 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
               {note && !open ? note : hov && !open && m.hover ? m.hover : m.foot}
             </motion.span>
           </AnimatePresence>
-          <b style={{ color: open ? m.pctColor || m.text : hzOn ? roleOf(m.pctColor || m.text, true) : C.navy, transition: "color .3s" }}>{open && m.openPct ? m.openPct : m.pct}</b>
+          <b style={{ color: open ? roleOf(m.pctColor || m.text, hzOn) : hzOn ? roleOf(m.pctColor || m.text, true) : C.navy, transition: "color .3s" }}>{open && m.openPct ? m.openPct : m.pct}</b>
         </motion.div>
       </motion.div>
       <motion.span className="mc-go" initial={false} animate={{ opacity: hov && !open ? 1 : 0, x: hov ? 0 : -4 }} transition={toMotion(M.hover.spring)} aria-hidden="true">
@@ -1612,7 +1612,7 @@ function Board({ M, p, replayKey, items: list, title = "Your Saved Charts", add 
 // ------------------------------------------------------------------ app
 import { EASE, LIN, drop, settle, draw, INTRO_SPEC, SPEC } from "./motion-spec.js"; // every timing, in one file
 const SETTLE = bezier([0.16, 1, 0.3, 1]);
-import { useLayerOn, roleOf } from "./hz.js";
+import { useLayerOn, roleOf, Hz } from "./hz.js";
 const INTRO = Object.fromEntries(Object.values(INTRO_SPEC).map(([l, t]) => [l, t]));
 const fromTimeline = (raw) => { const o = Object.create(raw); for (const [k, [l]] of Object.entries(INTRO_SPEC)) Object.defineProperty(o, k, { get: () => raw[l] }); return o; };
 const INTRO_OPTS = { id: "north-intro", autoplay: !REDUCED };
@@ -2100,6 +2100,7 @@ function App() {
             ) : (
             <motion.div key="home" className={`home-page${ipOn && who === "seth" ? " is-ip" : ""}`} variants={pageFade} custom={turning()} initial="out" animate="in" exit="out">
             {/* Dashboard: the numbers, under their own title. The greeting, the ask and what needs you live on Your Day now */}
+            <Hz />{/* the Dashboard wears the hierarchy (Seth, Dec 17: "yeah i think we should do it dashboard") */}
             <header className="dhp-head dash-head"><div className="hello"><h1>Dashboard</h1></div></header>
             <BandSizer />
             {who === "seth" ? <div className="lead-body is-flat">

@@ -10,4 +10,6 @@ const sync = () => { const q = location.search, on = !/[?&]h=0\b/.test(q) && (he
 export const useLayerOn = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), () => layer, () => false);
 // a colour by role: on a page that wears the layer, navy that only says "on pace" is a word (graphite); status colours stay
 export const roleOf = (c, on) => (on && String(c || C.navy).toLowerCase() === C.navy.toLowerCase() ? C.graphite : c || C.navy);
+// a page drawn inline (the Dashboard, in App.jsx) wears it by mounting this inside itself: on as it comes in, off as it goes
+export function Hz({ on = true }) { useHierarchy(on); return null; }
 export function useHierarchy(on = true) { useLayoutEffect(() => { if (!on) return; held++; sync(); return () => { held--; sync(); }; }, [on]); }

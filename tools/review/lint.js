@@ -75,8 +75,10 @@ const DESK_CHECKS = () => {
 const HZ_CHECKS = () => {
   // the whole page when it wears the layer (html.hz); otherwise only a sheet that wears it on its own (a routine opened over Agents)
   const ALLHZ = document.documentElement.classList.contains('hz'); if (!ALLHZ && !document.querySelector('.hz')) return []; const IN = (e) => ALLHZ || !!e.closest('.hz');
-  const out = [], vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!(r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && c.visibility !== 'hidden' && +c.opacity > 0.05)) return false;
-    for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const ac = getComputedStyle(a); if (+ac.opacity < 0.05) return false; if (ac.overflow === 'visible') continue; const q = a.getBoundingClientRect(); if (r.bottom <= q.top || r.top >= q.bottom) return false; } return true; };
+  // the whole page, not just its first screen: a colour is wrong below the fold too (Dec 17: the Dashboard's board passed while it
+  // sat under the fold); what a scroller has scrolled away still counts, what a box clips away doesn't
+  const out = [], vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!(r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && c.visibility !== 'hidden' && +c.opacity > 0.05)) return false;
+    for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const ac = getComputedStyle(a); if (+ac.opacity < 0.05) return false; if (ac.overflow === 'visible' || /auto|scroll/.test(ac.overflowY)) continue; const q = a.getBoundingClientRect(); if (r.bottom <= q.top || r.top >= q.bottom) return false; } return true; };
   const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
   const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
   const face = (x) => { for (let a = x, k = 0; a && k < 3; a = a.parentElement, k++) { const r = a.getBoundingClientRect(), c = getComputedStyle(a); if (r.width > 8 && r.width <= 44 && Math.abs(r.width - r.height) <= 2 && parseFloat(c.borderTopLeftRadius) >= r.width * 0.4 && (a.textContent || '').trim().length <= 3) return true; } return false; }; // a face drawn as initials is a picture, not words (Dec 17: the other teams' people)
@@ -401,7 +403,7 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['company health', () => go('#company-health')], ['arr movement', () => go('#arr-movement')], ['work', () => go('#work')],
       ['your day', () => go('#your-day')], ...['sales', 'marketing', 'onboarding', 'customer-value', 'revops', 'product-eng'].map((t) => [t, () => go('#dept-' + t)]),
       ['marketing, a channel open', async () => { await go('#dept-marketing'); await d.locator('.tm-hr').first().click(); await d.waitForTimeout(1800); }],
-      ['customer value, a week open', async () => { await go('#dept-customer-value'); await d.locator('.tm-bars .mo-plot').first().scrollIntoViewIfNeeded(); await d.waitForTimeout(700); await d.locator('.tm-bars .mo-plot').first().click(); /* let the scroll land first: a click mid-scroll can hit what slid under it */ await d.waitForTimeout(1800); }],
+      ['customer value, a week open', async () => { await go('#dept-customer-value'); await d.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} }); await d.reload(); await d.waitForTimeout(3000); /* the places before it leave a chat open in storage: from a clean page the chart opens the week */ await d.locator('.tm-bars .mo-plot').first().scrollIntoViewIfNeeded(); await d.waitForTimeout(700); await d.locator('.tm-bars .mo-plot').first().click(); /* let the scroll land first: a click mid-scroll can hit what slid under it */ await d.waitForTimeout(1800); }],
       ['settings', () => go('#settings')],
       ['a file page', async () => { await go('#work'); await d.locator('.wk-pi > .wk-r').nth(0).click(); await d.waitForTimeout(2200); }],
       ['a task page', async () => { await go('#work'); await d.locator('.wk-pi > .wk-r').nth(1).click(); await d.waitForTimeout(2200); }],
@@ -410,6 +412,7 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['agents', () => go('#agents')], ['agents, another team', async () => { await go('#agents'); await d.locator('.agt-team').nth(2).click(); await d.waitForTimeout(1400); }],
       ['agents, the org chart', async () => { await go('#agents'); await d.locator('.agt-head .seg button').nth(1).click(); await d.waitForTimeout(1600); }]];
     for (const [label, step] of DESK) {
+      const t0 = Date.now(); if (process.env.LINT_PROGRESS) process.stderr.write(`desk ${w} / ${label} …\n`); /* LINT_PROGRESS=1: name each place as it starts, so a stall says where it is */
       try { await step(); } catch (e) { console.log(`(skipped desk ${w} / ${label}: not reachable)`); continue; }
       const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS)]);
       for (let k = 0; k < 3; k++) { const moved = await d.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollTop + e.clientHeight < e.scrollHeight - 2) { e.scrollTop += e.clientHeight * 0.8; m = true; } return m; });

@@ -20,7 +20,7 @@ import { GeoCtx, geo } from "./open-charts.jsx";
 import { MotionCtx, DescTip } from "./visuals.jsx";
 import { C, bezier } from "./lib.js";
 import { PHOTOS } from "./photos.js";
-import { useLayerOn, roleOf } from "./hz.js";
+import { useLayerOn, roleOf, useHierarchy } from "./hz.js";
 
 const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1];
 // desktop Home's key metrics (App.jsx METRICS), word for word
@@ -278,7 +278,7 @@ export function MGoals({ onOpen, items }) { const gs = items || GOAL_IDS.map((id
 // (items: any other key numbers, desktop's tiles as they are, a team's lanes on its page: name, number, the line against target)
 export function MKeys({ onOpen, items }) {
   const hzOn = useLayerOn();
-  const ks = items ? items.map((m) => ({ id: m.id, l: m.label, v: m.value, foot: m.foot, pct: m.pct, col: m.pctColor, m })) : KEYS.map((k) => ({ ...k, m: METRICS.find((x) => x.id === k.id) }));
+  const ks = items ? items.map((m) => ({ id: m.id, l: m.label, v: m.value, foot: m.foot, pct: m.pct, col: m.pctColor || m.text, m })) : KEYS.map((k) => { const m = METRICS.find((x) => x.id === k.id); return { ...k, m, col: k.col ?? (m && (m.pctColor || m.text)) }; }); // the phone's tile says its standing in the desktop tile's colour (86% berry, 100% sea)
   return (
     <div className="mhm-keys">{ks.map((k, i) => (
       <motion.button type="button" key={k.id} className="mhm-key" onClick={(e) => onOpen("metric", k.m, e.currentTarget)} initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.36, ease: EASE, delay: i * 0.04 }}>
@@ -288,6 +288,7 @@ export function MKeys({ onOpen, items }) {
 }
 
 export function MHome({ onAsk, onDecision, onMenu, onBack, onNorth }) {
+  useHierarchy(); // the Dashboard wears the hierarchy (Dec 17)
   const [dec, setDec] = useState(null); // a decision opened out of its card
   const [full, setFull] = useState(null), cardRef = useRef(null), [det, setDet] = useState(null);
   const openTile = (kind, x, el) => x && setDet(openFrom(kind, x, el));
