@@ -51,17 +51,17 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 471,
+          "line": 408,
           "name": "ArrChart"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1215,
+          "line": 1241,
           "name": "the hero card"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1247,
+          "line": 1243,
           "name": "the tiles"
         }
       ],
@@ -197,7 +197,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 946,
+          "line": 883,
           "name": "MetricTile"
         },
         {
@@ -371,7 +371,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 2286,
+          "line": 2292,
           "name": "formIn"
         }
       ],
@@ -450,12 +450,12 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 637,
+          "line": 648,
           "name": "PUSH_IN, PUSH_OUT"
         },
         {
           "file": "source/src/chat.jsx",
-          "line": 641,
+          "line": 652,
           "name": "PushShape"
         }
       ],
@@ -772,7 +772,7 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 972,
+          "line": 909,
           "name": "useReplay (0.05s before a lens draws)"
         }
       ],
@@ -995,7 +995,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 946,
+          "line": 883,
           "name": "MetricTile open"
         }
       ],
@@ -1136,7 +1136,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 854,
+          "line": 898,
           "name": "Drill"
         }
       ],
@@ -1185,7 +1185,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 611,
+          "line": 565,
           "name": "ArrChart tip"
         }
       ],
@@ -1240,7 +1240,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 471,
+          "line": 451,
           "name": "ArrChart morph"
         }
       ],
@@ -1303,7 +1303,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 1003,
+          "line": 940,
           "name": "mo-lens"
         }
       ],
@@ -1353,7 +1353,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 3792,
+          "line": 3798,
           "name": "chat-shell is-bub"
         }
       ],
@@ -1455,7 +1455,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 233,
+          "line": 170,
           "name": "nav-hover"
         }
       ],
