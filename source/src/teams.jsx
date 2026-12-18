@@ -103,13 +103,13 @@ function SalesDeck() {
 // North plays a real buyer from the pipeline, on v14 of the deck: what they'll push on is what's actually in the way of their
 // deal. You answer by typing (or talking); North answers back as them, then says how it went against three things
 export const BUYERS = [
-  { id: "coast", push: "The security review", care: ["Legal won’t approve the contract without our security documents", "Wants to see the first week before she signs"], lean: [4, 5],
+  { id: "coast", goal: "Get past the security review", push: "The security review", care: ["Legal won’t approve the contract without our security documents", "Wants to see the first week before she signs"], lean: [4, 5],
     lines: ["Thanks for making time. Before we go further, our legal team has flagged security. What can you send them?", "And if we sign this month, what does our first week actually look like?", "Okay. What would you need from me to get this done by the 30th?"],
     checks: [[/secur|packet|soc|legal|document/i, "You answered the security question head on", "Lead with the security packet: it’s what’s in the way"], [/week|day|kickoff|onboard|jordan|plan/i, "You walked her through the first week", "Show her the week-one plan: Day 1 kickoff, Day 3 Felix setup"], [/sign|call|date|30|next|trial/i, "You asked for the next step", "Close on a date: the packet to legal, then signature by the 30th"]] },
-  { id: "bayview", push: "His CEO hasn’t signed off", care: ["Bought in himself; his CEO isn’t", "Will need a one-pager he can forward"], lean: [1, 4],
+  { id: "bayview", goal: "Win over a CEO who isn’t sold", push: "His CEO hasn’t signed off", care: ["Bought in himself; his CEO isn’t", "Will need a one-pager he can forward"], lean: [1, 4],
     lines: ["I’m sold, honestly. My CEO isn’t. What do I tell her?", "She’ll ask what it costs us at 24 agents. What’s the number?", "Could you join a call with her this week?"],
     checks: [[/brightwater|proof|customer|results|listing/i, "You gave him proof he can repeat", "Give him Brightwater to repeat: 41 agents, live in a week"], [/price|cost|agent|annual|\$|per/i, "You were straight about price", "Say the price plainly: per agent, billed annually"], [/call|ceo|meet|thursday|friday|time|yes/i, "You got the CEO call", "Ask for 20 minutes with the CEO this week"]] },
-  { id: "oakline", push: "Procurement, at 64 agents", care: ["The biggest deal on the board", "Needs a vendor packet before anything signs"], lean: [3, 5],
+  { id: "oakline", goal: "Hold the price through procurement", push: "Procurement, at 64 agents", care: ["The biggest deal on the board", "Needs a vendor packet before anything signs"], lean: [3, 5],
     lines: ["We’re 64 agents. What does that do to your pricing?", "Procurement will want a vendor packet. How fast can you turn that around?", "If we start with one office, does the price hold?"],
     checks: [[/annual|20%|discount|term|over 40|heather/i, "You used the big-team pricing", "Over 40 agents: offer the annual term, 20% off with Heather’s OK"], [/packet|vendor|procure|fia|days|today|tomorrow/i, "You committed to the vendor packet", "Promise the vendor packet with a day on it"], [/trial|office|ten listings|start|pilot/i, "You found a way to start small", "Offer the two-week trial on ten listings"]] },
 ].map((b) => ({ ...b, ...DEALS.find((d) => d.id === b.id) }));
@@ -117,11 +117,12 @@ function Practice() {
   return (
     <section className="dh-s tm-play">
       <h2 className="dh-sec">Practice</h2>
-      <p className="tm-lead">North plays a buyer from your pipeline, on v14 of the deck, and pushes on what’s really in the way of their deal.</p>
+      <p className="tm-lead">Rehearse what’s in the way of each deal. North plays the buyer, on v14 of the deck.</p>
+      {/* each card is what you're practicing, then the deal it's for; who the buyer is waits on the page (Seth, Dec 18: "i dont know
+          what im practicing. who cares the persons name and everything. what is the goal of each rollplay?") */}
       <div className="tm-buy">{BUYERS.map((b, i) => <motion.button key={b.id} type="button" className="tm-buyer" onClick={(e) => showPlay(b, e.currentTarget)} {...IN(i)}>
-        <span className="tm-buyer-h"><Ini n={b.champ[0]} /><span><b>{b.champ[0]}</b><span>{b.champ[1]}, {b.n}</span></span></span>
-        <span className="tm-buyer-p"><em>Will push on</em>{b.push}</span>
-        <span className="tm-buyer-f"><span>{b.agents} agents · ${b.arr}K · {STAGES[b.stage]}</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" /></svg></span>
+        <span className="tm-buyer-p">{b.goal}<em><span>{b.n} ·</span> <span>${b.arr}K ·</span> <span>{STAGES[b.stage]}</span></em></span>
+        <span className="tm-buyer-f"><span>Practice it</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" /></svg></span>
       </motion.button>)}</div>
     </section>
   );
@@ -145,8 +146,8 @@ export function PlayPage({ p }) {
   return (
     <div className="fp is-play">
       <motion.aside className="fp-l rp-brief" {...IN(0)}>
-        {/* her name is the page's title; here, who she is and where the deal stands */}
-        <div className="rp-who"><Ini n={p.champ[0]} size={48} /><span><b>{p.champ[1]}, {p.n}</b><span>{p.agents} agents in {p.city} · ${p.arr}K · {STAGES[p.stage]} · closes {p.close}</span></span></div>
+        {/* what you're practicing is the page's title; here, who North plays and where the deal stands */}
+        <div className="rp-who"><Ini n={p.champ[0]} size={48} /><span><b>{p.champ[0]}</b><span>{p.champ[1]}, {p.n} · closes {p.close}</span></span></div>
         <h4>What {first} cares about</h4>
         <ul className="rp-care">{p.care.map((c) => <li key={c}>{c}</li>)}</ul>
         <h4>Slides to lean on</h4>

@@ -472,3 +472,5 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   alone on a new line (Seth, Dec 18: the calendar's Day/Week/Month).
 - A meeting's Decided holds decisions only: never a task from the same meeting again, and an agenda line never repeats the
   summary above it (Seth, Dec 18: "a task isn't a decided").
+- A card leads with what you'll do or get by opening it (the goal, the decision, the answer), not with who is in it; people and
+  context are its detail (Seth, Dec 18, the Practice cards: "what is the goal of each rollplay?").

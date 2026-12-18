@@ -867,7 +867,7 @@ export function FileHost({ names }) {
       // a page opened from inside a page (a deal from its stage's list) swaps in place and keeps the way back to it
       const vw = e.detail.view; if (vw) { const under = pageUnder(); const put = () => setO((c) => { const inV = c && c.view && !c.host; return { f: { k: `view-${vw.id}`, t: vw.t, by: "north", kind: vw.kind || "Breakdown", eye: vw.eye ?? null }, view: vw, under: inV ? c.under : under, page: true, from: inV ? c.from : e.detail.from, host: null, full: false, t: inV ? c.t : Date.now(), back: null, prev: inV ? c : null }; });
         if (oRef.current && oRef.current.view && !oRef.current.host) turnPage(put, "file"); else put(); return; }
-      const pl = e.detail.play; if (pl) { setO({ f: { k: `play-${pl.id}`, t: `Practice with ${pl.champ[0]}`, by: "north", kind: "Role-play" }, play: pl, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
+      const pl = e.detail.play; if (pl) { setO({ f: { k: `play-${pl.id}`, t: pl.goal, by: "north", kind: "Role-play" }, play: pl, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
       const f = FILE_OF(e.detail.k); if (!f) return; const host = e.detail.host || null;
       setO((c) => { const same = c && host && c.host === host;
         return { f: { ...f, n: f.slides ? f.slides.length : null }, min: e.detail.min, ask: e.detail.ask || null, page: !!e.detail.page, at: e.detail.at || 0, from: e.detail.from, host, full: same ? c.full : !!e.detail.full, t: same ? c.t : Date.now(), back: same && c.f.k !== f.k ? c.f.k : null }; }); };

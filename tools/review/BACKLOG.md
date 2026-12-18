@@ -8,9 +8,10 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 ## To fix
 - (Tonight, Seth Dec 18: "this seems like a bug we can put in overnight") The folded-sidebar-then-800 bug below.
 - (Tonight, Seth Dec 18: "fix overnight on this screen why is work and north and agents at the bottom also is the hamburger menu a
-  different icon") Below 960 the desktop wears the phone's bottom bar (North, Work, Agents) and a menu icon unlike the desktop's or
-  the phone's: leftovers from when that width was the phone. The narrow desktop keeps the desktop's own navigation and one menu
-  icon; and Work's rows there keep an indent where their pictures were (item below).
+  different icon"; then: "9 is old ui even todays phone has a different hamberuger menu icon and there is no bottom nav right now")
+  Below 960 the desktop still draws an old phone UI: a bottom bar (North, Work, Agents) and a menu icon that today's phone no longer
+  has. Find what draws them (the old mobile shell under the 960 media blocks), remove it, and give the narrow desktop the desktop's
+  own navigation; nothing from the retired phone UI may draw at any width. And Work's rows there keep an indent (item below).
 - (Dec 18) The narrow desktop (900): Work's In Progress and All Suggested rows hide their thumbnails but keep the 120px indent
   they sat in, so the names start far in from the section name and the rule. Same on the build before.
 - (Dec 18) With the sidebar folded at 1440, narrowing the window to 800 leaves the page 64px wide (its content squeezed into the

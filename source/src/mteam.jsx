@@ -125,10 +125,10 @@ const GO = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="c
 // ---- Sales: practice. North plays a real buyer from the pipeline, pushing on what's in the way of their deal; it opens the practice
 function Practice({ i }) {
   return (
-    <Sec title="Practice" sub="North plays a buyer from your pipeline and pushes on what’s in the way of their deal" i={i}>
-      <ul className="mtm-rows">{BUYERS.map((b) => <li key={b.id}><button type="button" className="mtm-r" onClick={(e) => showPlay(b, at(e))}>
-        <Face k={`b-${b.id}`} n={b.champ[0]} size={32} />
-        <span className="mtm-rt"><b>{b.champ[0]} · {b.n}</b><small>Will push on {b.push.charAt(0).toLowerCase() + b.push.slice(1)}</small></span>
+    <Sec title="Practice" sub="Rehearse what’s in the way of each deal. North plays the buyer" i={i}>
+      {/* what you're practicing, then the deal it's for, as desktop's cards (Seth, Dec 18: "what is the goal of each rollplay?") */}
+      <ul className="mtm-rows">{BUYERS.map((b) => <li key={b.id}><button type="button" className="mtm-r is-plain" onClick={(e) => showPlay(b, at(e))}>
+        <span className="mtm-rt"><b>{b.goal}</b><small>{b.n} · ${b.arr}K</small></span>
         <em>{STAGES[b.stage]}</em></button></li>)}</ul>
     </Sec>);
 }
