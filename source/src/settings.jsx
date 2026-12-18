@@ -32,7 +32,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { setBand } from "./lib.js";
 
 // the avatar page (Seth's "Avatars"); where "Make your avatar" goes
-export const AVATAR_URL = "https://claude.ai/artifact/RhzvSLU7Fk3fwu7AZwGH6y";
+export const AVATAR_URL = "https://north-closet-preview.chirpybrush2048.chatgpt.site/";
 
 // what agents may do, by who sees the result; on = without asking
 export const ACT_GROUPS = [
