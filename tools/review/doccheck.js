@@ -10,7 +10,7 @@
 //   3. a link "[`file` · `Name`](…)" whose Name isn't in the file
 //   4. a token row ("| `--name` | value | …") whose colour, type or step isn't what shell.html's :root says
 //   5. a motion row naming a token from motion.json whose duration, curve or spring the row gets wrong, or a token that doesn't exist
-//   6. retired things: the components viewer (killed Dec 15), "Edit it" (Dec 18)
+//   6. retired things: the components viewer (killed Dec 15), "Edit it" (Dec 18), a tray Not now
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const files = process.argv.slice(2).length ? process.argv.slice(2) : ['HANDOFF.md'];
@@ -63,6 +63,7 @@ for (const f of files) {
     // 6: retired
     if (/north-prototype\/components\/|tools\/ds\/view\.sh/.test(L)) fail(f, at, 'the components viewer was killed (Seth, Dec 15): point at the design system or North, taken apart');
     if (/\bEdit it\b/.test(L) && !/never "Edit it"/.test(L)) fail(f, at, 'a routine\'s move is "Edit", never "Edit it" (Seth, Dec 18)');
+    if (/Not now[^.]*\btray\b/i.test(L)) fail(f, at, 'Not now is the outline button, no fill (Seth: "blue or outline"), never the tray');
   });
 }
 out.forEach((x) => console.log('  - ' + x));

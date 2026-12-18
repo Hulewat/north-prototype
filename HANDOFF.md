@@ -437,7 +437,7 @@ DESIGN-RULES "Phone" and "What a screen shows".
 - **The menu:** Ask, Your Day, Dashboard, Work, More; then Pinned, Files (what's been shared in your conversations) and Chats.
 - **Sheets:** × in the top-left circle, a centred title, a swipe down on the header closes; the page behind steps back under a light
   glass, never a dark dim (`msheet`; the Watching sheet is [`mchat.jsx` · `WatchSheet`](source/src/mchat.jsx)).
-- **A card's one move is its foot band:** navy words left, a glyph right. Not now, beside a move, is the tray button. Cards sit 24 apart.
+- **A card's one move is its foot band:** navy words left, a glyph right. Not now, beside a move, is the outline button: navy words, a 1px ring at rgba(9,53,85,.22), no fill. Cards sit 24 apart.
 - **Type:** page title 28, section 21/28, rows 16/22, detail 14/20, nothing under 11; tabs, menu rows and what you type are 500 at least.
 - **Everything opens one way:** it grows out of the row or card you tapped; Back at the top left returns, as does the back gesture.
 
