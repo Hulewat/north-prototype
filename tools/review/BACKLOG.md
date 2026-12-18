@@ -108,9 +108,6 @@ question); Settings' crew levels stay on hold; the Ask bubble stays on the curso
 Answered Dec 18 (closed): Sales' cut names show in full on hover; Your Day's 7 vs 6 is left to real data; every company number has
 one status kept once (lib.js STATUS) and its % wears it on every page; each page's one width sits centred on a wide monitor, with
 Your Day's ask and decisions running to the calendar's edge.
-- (Dec 17, the review) Sales' Practice cards run to five type styles (initials, name, role, "Will push on", the push, the foot)
-  and the foot breaks at its dots; the reviewer would keep the name and the push, and make the foot say what a click does
-  ("Practice with Priya"). Part of the lint 25 question above.
 - Settings' crew levels, on hold (Seth, Dec 16: "it still needs to be thought out"). Open: levels count volume, so someone who
   doesn't use an agent (not in sales) can't move and it reads against them; levels 2 to 4 unlock nothing. Proposed, not agreed:
   only the agents that work for your seat, one unlock each ("works without asking"), measured on the last 20 drafts OK'd as
