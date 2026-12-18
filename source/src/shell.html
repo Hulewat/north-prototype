@@ -6674,7 +6674,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .agt-tt b, .agt-tt span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .agt-tt b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
 .agt-tt span { font-size: 12px; line-height: 16px; color: var(--mute); }
-.agt-grid { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 746fr) minmax(0, 341fr); gap: 32px; align-items: start; }
+.agt-grid { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 746fr) minmax(260px, 341fr); gap: 32px; align-items: start; } /* the routines column keeps room for its name and Add a routine on one line (heavy.js: 194 wide at 1024, both broke onto two); the crew's picture gives way */
 .agt-l, .agt-r { min-width: 0; }
 .agt-stage { position: relative; width: 100%; aspect-ratio: 746 / 420; max-height: calc(100vh - 360px); min-height: 280px; }
 /* on a short screen the photo gives up height (cropped from the sides, it still covers) so the lead and the buttons stay in view */
@@ -6708,6 +6708,7 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .agt-sec + .agt-sec { margin-top: 28px; }
 /* the section's head: its label, and on the same line the way to add one */
 .agt-sh { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.agt-sh .agt-lb, .agt-add { white-space: nowrap; } /* a name and a move are one line (lint 9) */
 .agt-sh .agt-lb { margin: 0; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); letter-spacing: 0; text-transform: none; } /* the title reads like its add button */
 .agt-add { position: relative; display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: -5px -8px -5px 0; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--navy); cursor: pointer; }
 .agt-add > * { position: relative; }
