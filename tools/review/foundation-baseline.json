@@ -1,12 +1,12 @@
 {
  "your-day@1024": {
-  "sizes": 4,
+  "sizes": 3,
   "weights": 0,
   "colours": 0,
   "radii": 4
  },
  "dashboard@1024": {
-  "sizes": 7,
+  "sizes": 6,
   "weights": 0,
   "colours": 0,
   "radii": 10
@@ -18,43 +18,43 @@
   "radii": 2
  },
  "agents@1024": {
-  "sizes": 2,
+  "sizes": 1,
   "weights": 0,
   "colours": 0,
   "radii": 4
  },
  "company-health@1024": {
-  "sizes": 7,
+  "sizes": 6,
   "weights": 0,
   "colours": 0,
   "radii": 8
  },
  "dept-sales@1024": {
-  "sizes": 7,
+  "sizes": 3,
   "weights": 0,
   "colours": 0,
-  "radii": 6
+  "radii": 4
  },
  "dept-marketing@1024": {
-  "sizes": 5,
+  "sizes": 3,
   "weights": 0,
   "colours": 0,
   "radii": 5
  },
  "dept-customer-value@1024": {
-  "sizes": 6,
+  "sizes": 3,
   "weights": 0,
   "colours": 1,
   "radii": 4
  },
  "your-day@2560": {
-  "sizes": 4,
+  "sizes": 3,
   "weights": 0,
   "colours": 0,
   "radii": 4
  },
  "dashboard@2560": {
-  "sizes": 7,
+  "sizes": 6,
   "weights": 0,
   "colours": 0,
   "radii": 10
@@ -66,31 +66,31 @@
   "radii": 2
  },
  "agents@2560": {
-  "sizes": 2,
+  "sizes": 1,
   "weights": 0,
   "colours": 0,
   "radii": 4
  },
  "company-health@2560": {
-  "sizes": 7,
+  "sizes": 6,
   "weights": 0,
   "colours": 0,
   "radii": 8
  },
  "dept-sales@2560": {
-  "sizes": 7,
+  "sizes": 5,
   "weights": 0,
   "colours": 0,
-  "radii": 7
+  "radii": 6
  },
  "dept-marketing@2560": {
-  "sizes": 5,
+  "sizes": 3,
   "weights": 0,
   "colours": 0,
   "radii": 5
  },
  "dept-customer-value@2560": {
-  "sizes": 6,
+  "sizes": 3,
   "weights": 0,
   "colours": 1,
   "radii": 4

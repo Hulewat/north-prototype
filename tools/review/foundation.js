@@ -20,7 +20,10 @@ const hexes = new Set([...(lib.match(/export const C = \{[\s\S]*?\n\};/) || ['']
   ...((css.match(/:root\s*\{([\s\S]*?)\}/) || ['', ''])[1]).matchAll(/#[0-9a-fA-F]{6}/g)].map((m) => m[0].toLowerCase()));
 hexes.add('#ffffff'); // white type on a navy move
 const TOKENS = [...hexes];
-const SIZES = [13, 14, 15], WEIGHTS = [400, 500, 600]; // 15 for a section's heading, 600 for a row's name or a figure (DESIGN-RULES, Seth Dec 15)
+// the type scale: 13, 14 and 15 (DESIGN-RULES, Seth Dec 15) and every size the hierarchy's --type-* tokens set in shell.html (Dec 16-17:
+// a section's name is 18 on desktop and 21 on the phone, a page's and a figure's 28), read from the tokens so a new token is never "off"
+const TYPE = [...css.matchAll(/--type-[a-z]+:\s*\d{3}\s+([\d.]+)px/g)].map((m) => +m[1]);
+const SIZES = [...new Set([13, 14, 15, ...TYPE])], WEIGHTS = [400, 500, 600];
 
 (async () => {
   const b = await chromium.launch(), base = fs.existsSync(BASE) ? JSON.parse(fs.readFileSync(BASE, 'utf8')) : {}, now = {}; let worse = 0;
