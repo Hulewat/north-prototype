@@ -6683,6 +6683,11 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .agt-tt b, .agt-tt span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .agt-tt b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); }
 .agt-tt span { font-size: 12px; line-height: 16px; color: var(--mute); }
+/* the strip's captions go down a step with their pictures: at a small laptop the seven columns are 83px and "Customer Value" needs
+   89 at 12px, so it was cut while the pictures shrank around it (Seth, Dec 18: "why does the type get bigger or stay the same size
+   when everything else gets smaller"). Under 700 (seven columns of ~90) the name is 12 and the role 11, the floor. */
+.agt-strip { container-type: inline-size; }
+@container (max-width: 700px) { .agt-tt b { font-size: 12px; line-height: 16px; } .agt-tt span { font-size: 11px; line-height: 15px; } }
 .agt-grid { margin-top: 32px; display: grid; grid-template-columns: minmax(0, 746fr) minmax(260px, 341fr); gap: 32px; align-items: start; } /* the routines column keeps room for its name and Add a routine on one line (heavy.js: 194 wide at 1024, both broke onto two); the crew's picture gives way */
 .agt-l, .agt-r { min-width: 0; }
 .agt-stage { position: relative; width: 100%; aspect-ratio: 746 / 420; max-height: calc(100vh - 360px); min-height: 280px; }
@@ -6923,6 +6928,10 @@ p.rx-none { margin: 0 0 8px; }
    thumbnails on Work) step out: North brings a chart into the chat, full width, when you ask for one */
 .pg-l { display: none; }
 @media (max-width: 960px) {
+  /* the narrow desktop (561-960; the phone app takes over at 560) keeps the desktop's type: as the window narrows the pictures and
+     columns get smaller, so type that grew would read bigger than everything around it (Seth, Dec 18: "why does the type get bigger
+     or stay the same size when everything else gets smaller"; these were the phone's sizes, from when this width was the phone).
+     A heading may step down here; nothing steps up. lint 34 checks it. */
   /* North */
   .hello h1 { font-size: 28px; line-height: 34px; letter-spacing: -0.01em; }
   /* North opens on the ask, not a greeting: the field is the first thing under the menu button, what needs you right under it */
@@ -6957,10 +6966,10 @@ p.rx-none { margin: 0 0 8px; }
   .nd-f { grid-column: 1; grid-row: 1; width: 32px; height: 32px; }
   .nd-f > *, .nd-f img { width: 32px !important; height: 32px !important; font-size: 13px !important; line-height: 32px !important; }
   .nd-w { grid-column: 2 / -1; grid-row: 1; align-self: center; }
-  .nd .nd-w b { font-size: 16px; line-height: 22px; } .nd .nd-w > span, .nd .nd-w small { display: none; }
+  .nd .nd-w > span, .nd .nd-w small { display: none; }
   .nd .nd-a, .nd-a { grid-column: 2; grid-row: 2; justify-self: start; margin-left: 0; } /* the older narrow rule indented it 34px for the flex layout */
   .nd-x { grid-column: 3; grid-row: 2; align-self: center; }
-  .nd-a .rt-b { height: 36px; padding: 0 16px; border-radius: 8px; font-size: 14px; }
+  .nd-a .rt-b { height: 36px; padding: 0 16px; border-radius: 8px; }
   .nd-sub .nd-more { margin: 6px 0 0 -46px; } /* under the cards, its words on the cards' text edge (32): the row starts at 70, its own padding is 8 */
   /* sections read the same way down the page: a 20px title, its one line of context under it, then the content in a card */
   .gq-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin-top: 48px; } .gq-h { font-size: 20px; line-height: 26px; }
@@ -6981,29 +6990,18 @@ p.rx-none { margin: 0 0 8px; }
   .pg-t { position: relative; display: block; height: 10px; margin-top: 14px; color: rgba(9,53,85,.13); background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px); }
   .pg-t::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--f) * 100%); color: var(--c); background: repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 5px); }
   .board-head h3, .board-head h2 { font-size: 20px; line-height: 26px; }
-  .board .list .row-l b { font-size: 15px; line-height: 20px; } .board .list .row-l small { font-size: 13px; line-height: 18px; }
-  .board .list .row-r, .board .list .row-r * { font-size: 13px; }
   /* Work: no thumbnails (a 48px chart says nothing); each row is what it is, who, and when */
   .wk-r { grid-template-columns: minmax(0, 1fr) auto auto; height: auto; min-height: 64px; padding-block: 12px; }
   .wk-r .wk-rp { display: none; }
-  .wk-rn b { font-size: 16px; line-height: 22px; } .wk-rn small { font-size: 13px; line-height: 18px; }
-  .wk-rw { font-size: 13px; }
   .wk-head .hello h1 { font-size: 28px; line-height: 34px; }
-  /* Agents */
-  .agt-tt b { font-size: 15px; line-height: 20px; } .agt-tt span { font-size: 13px; line-height: 18px; }
-  .agt-ct > b { font-size: 16px; line-height: 22px; } .agt-ct > span, .agt-ct > .agt-cs { font-size: 13px; line-height: 18px; }
-  .agt-sh .agt-lb, .agt-add { font-size: 14px; line-height: 18px; }
-  .agt-who h2 { font-size: 20px; line-height: 28px; } .agt-about { font-size: 15px; line-height: 22px; }
-  .agt-rs b { font-size: 15px; line-height: 20px; } .agt-rs span span { font-size: 13px; line-height: 18px; }
-  .agt-steps li, .agt-msg > span, .agt-cw { font-size: 14px; line-height: 20px; } .agt-msg b { font-size: 13px; }
-  .agt-say { height: 40px; } .agt-say input { font-size: 15px; }
+  /* Agents: its type stays the desktop's (below) */
+  .agt-say { height: 40px; }
   /* Company Health: the score, the line, what to pay attention to */
   .ch-co .ch-score h1 { font-size: 28px; line-height: 36px; }
   .ch-north { font-size: 16px; line-height: 23px; }
   .talk .ch-sec-h h3 { font-size: 20px; line-height: 26px; }
   .talk .ch-sec-h { flex-wrap: wrap; height: auto; gap: 8px; } .talk .ch-sec-h h3 { flex: 1 1 100%; }
   .talk-row { grid-template-columns: minmax(0, 1fr) auto 16px; gap: 12px; height: auto; min-height: 64px; padding-block: 10px; }
-  .talk-row b { font-size: 15px; line-height: 20px; } .talk-row small { font-size: 13px; line-height: 18px; }
 }
 
 /* ===================================================================================== North Mobile (mobile.jsx)

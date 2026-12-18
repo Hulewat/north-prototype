@@ -6,6 +6,8 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Dec 18) The narrow desktop (900): Work's In Progress and All Suggested rows hide their thumbnails but keep the 120px indent
+  they sat in, so the names start far in from the section name and the rule. Same on the build before.
 - (Dec 18) With the sidebar folded at 1440, narrowing the window to 800 leaves the page 64px wide (its content squeezed into the
   left edge, the rest of the panel empty), on the build from before today too. A fresh load at 800 is fine. Something keeps the
   folded sidebar's width when the narrow desktop takes over.

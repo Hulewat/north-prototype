@@ -504,6 +504,22 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
     }
     await dc.close();
   }
+  // 34. Type never grows as the window narrows (Seth, Dec 18: "why does the type get bigger or stay the same size when everything else
+  // gets smaller"; under 960 the narrow desktop still wore the phone's sizes, 117 texts on 9 pages a step or two bigger than on a
+  // laptop while the pictures and columns shrank). Every text on each page at 1024 and at 959 against the same text at 1440: none
+  // may be bigger there. A step down is fine (the Agents strip's captions at 1024).
+  if (AREAS.includes('desk') && (!process.env.LINT_ONLY || process.env.LINT_ONLY === 'grow')) { // LINT_ONLY=grow: this check alone
+    const SIZES = () => { const out = {}; const sc = document.querySelector('.scroll') || document.body;
+      for (const e of sc.querySelectorAll('*')) { const t = [...e.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent.trim()).join(' ').trim(); if (t.length < 2 || !e.getBoundingClientRect().width) continue;
+        const key = `${e.tagName.toLowerCase()}${typeof e.className === 'string' && e.className ? '.' + e.className.split(' ')[0] : ''} "${t.slice(0, 28)}"`; if (!(key in out)) out[key] = parseFloat(getComputedStyle(e).fontSize); }
+      return out; };
+    const at = async (w, hash) => { const c = await b.newContext({ viewport: { width: w, height: 900 } }), q = await c.newPage(); await q.goto(URL + hash); await q.waitForTimeout(2600); const m = await q.evaluate(SIZES); await c.close(); return m; };
+    for (const pg of ['your-day', 'dashboard', 'company-health', 'work', 'dept-sales', 'dept-marketing', 'arr-movement', 'agents', 'settings']) {
+      const wide = await at(1440, '#' + pg);
+      for (const w of [1024, 959]) { const z = await at(w, '#' + pg), up = Object.keys(z).filter((k) => k in wide && z[k] > wide[k] + 0.4);
+        if (up.length) { console.log(`\ndesk 1440 › ${w} / ${pg}`); up.slice(0, 6).forEach((k) => console.log(`  - text grows as the window narrows (${wide[k]}px at 1440, ${z[k]}px at ${w}): ${k}`)); if (up.length > 6) console.log(`  - and ${up.length - 6} more`); n += up.length; } }
+    }
+  }
   errs.forEach((m) => { console.log(`page error: ${m}`); n++; }); n += staticFinds.length;
   console.log(`\n${n ? `${n} finding(s)` : 'Clean'}${notes ? ` · ${notes} note(s) for Seth` : ''} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);
   await b.close(); process.exit(n ? 1 : 0);

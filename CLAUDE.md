@@ -37,7 +37,7 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
 - Day sessions run the quick checks (the defaults); the overnight run runs them with `--all`.
 
 ## Checking the phone before a publish (fast and free)
-1. `node tools/review/lint.js <area>` (areas: chat, day, dash, work, team, health, agents, settings, about 40-60s each; desk, the desktop pages at 1024 and 2560, about 4 minutes, so give it 8; `LINT_PROGRESS=1` names each place as it starts, so a stall says where; no model, no screenshots). It reads the page
+1. `node tools/review/lint.js <area>` (areas: chat, day, dash, work, team, health, agents, settings, about 40-60s each; desk, the desktop pages at 1024 and 2560 plus lint 34 (type against 1440), about 6 minutes, so give it 12; `LINT_PROGRESS=1` names each place as it starts, so a stall says where; no model, no screenshots). It reads the page
    and flags Seth's corrections that a script can test: thin controls, grey moves that look disabled, pills, white boxes with
    an edge, text under 11px, more than one move on a card, a name said twice, dividers that stop short. Fix every finding.
    Then `node tools/review/focus.js` (about 30s, the design system served): no field draws a stroke when you're in it.
@@ -79,6 +79,8 @@ A change is not done until every place that draws the same thing matches. Before
    pops, stalls while it fades, snaps or moves again after it came to rest. Every one of them goes through `turn()` in
    `source/src/turn.js` (Seth, Dec 15: "bring the one transition and the jump check into the North prototype"); never animate a
    page, the chat or a file page coming or going anywhere else.
+   Run it, case-turns and case-motion alone, never beside another check: they time frames, and a second browser makes them report
+   stalls that aren't there (Dec 18: 21 findings run beside lint, none alone).
    Before publishing "North, taken apart", run `node tools/review/case-align.js` (about 3 minutes; `--all` opens every part). It opens
    every kind of page (section, move, foundation, a part opened from its section, a page opened from an Overview card) at 1024 and
    2560 and fails any page whose Back, name or description stands off the edge the rest share. Fix every finding; never publish

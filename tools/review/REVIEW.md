@@ -466,3 +466,7 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   Ramp, the phone's own Settings) and write in the file's head what was taken from each; then push one moment past them that only
   North has. A yes/no is a toggle, not a menu; an app has its mark; a status every row shares is said once. Take their ideas, not
   their volume: a grid of toggles (Linear's channels) is "toggle craziness" (Seth); keep only the choices someone really makes.
+- Type never grows as the window narrows: a narrower window has the same type or a step smaller, never bigger, while its pictures
+  and columns shrink (Seth, Dec 18). Captions under pictures that shrink step down with them before they cut (lint 34).
+- A control that wraps onto its own line starts at the line's left, under what it sat beside; it never keeps its right-hand place
+  alone on a new line (Seth, Dec 18: the calendar's Day/Week/Month).
