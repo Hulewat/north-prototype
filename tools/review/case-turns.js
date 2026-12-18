@@ -59,9 +59,10 @@ const watch = ({ act, ms }) => new Promise((res) => {
 (async () => {
   const b = await chromium.launch(), bad = []; let n = 0;
   for (const W of WIDTHS) {
-    const q = await b.newPage({ viewport: { width: W, height: 900 } }), errs = []; q.on("pageerror", (e) => errs.push(e.message + " " + ((e.stack || "").split("\n").slice(1, 4).map((l) => l.trim().replace(/https?:\/\/[^ )]*\//, "")).join(" < "))));
-    const go = async (h, w = 2600) => { await q.evaluate((h) => (location.hash = h), h); await q.waitForTimeout(w); };
-    const run = async (name, act, ms = 1500) => { n++; const r = await q.evaluate(watch, { act, ms }); r.forEach((x) => bad.push(`${W}px ${name}: ${x}`)); await q.waitForTimeout(700); };
+    let at = "loading"; // which open a page error came from (Dec 18: a removeChild at 2560 with no place named)
+    const q = await b.newPage({ viewport: { width: W, height: 900 } }), errs = []; q.on("pageerror", (e) => errs.push(`(during ${at}) ` + e.message + " " + ((e.stack || "").split("\n").slice(1, 4).map((l) => l.trim().replace(/https?:\/\/[^ )]*\//, "")).join(" < "))));
+    const go = async (h, w = 2600) => { at = `going to #${h}`; await q.evaluate((h) => (location.hash = h), h); await q.waitForTimeout(w); };
+    const run = async (name, act, ms = 1500) => { n++; at = name; const r = await q.evaluate(watch, { act, ms }); r.forEach((x) => bad.push(`${W}px ${name}: ${x}`)); await q.waitForTimeout(700); };
     await q.goto(URL + "#overview"); await q.waitForTimeout(3500);
     const tile = (i) => `{ const t = [...document.querySelectorAll("[data-go]")].filter((e) => e.getBoundingClientRect().width > 0)[${i}]; t.scrollIntoView({ block: "center" }); t.click(); }`;
     const rail = (id) => `document.querySelector('.ri[data-id="${id}"]').click()`, back = `document.getElementById("back").click()`;
