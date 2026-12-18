@@ -131,6 +131,10 @@ const MONDAY_SYNC = () => ({
   last: "Offered in the Monday leadership sync",
   noticed: "You’ve asked Orin for the sync doc the last three Mondays (two of those are sample history).",
   does: "drafts the sync doc from Company Health and the week’s agent work", sees: "A draft in your work. It reaches the team only when you share it",
+  // what its routine page reads (RoutineSet): the sentence, who sees it, what it looks at
+  about: "The sync doc, drafted from Company Health and the week’s agent work before the 9:00: where the year lands, what moved, what’s stuck, and the calls to make.",
+  whens: [], seeOpts: ["A draft in your work. It reaches the team only when you share it", "Shared with the leadership team"],
+  checks: [["Company Health", "orin"], ["The week’s agent work", "orin"]], runs: [],
   preview: { k: "syncdoc" },
 });
 export const proposeMondaySync = () => { R.list.mondaysync = { ...MONDAY_SYNC(), owner: getWho() }; ping(); return "mondaysync"; };
@@ -485,7 +489,7 @@ export function RoutineRun({ p }) {
   return null;
 }
 
-// the routine itself: what it does, in a sentence, and its settings, read as plain facts. "Change it" turns the same lines into
+// the routine itself: what it does, in a sentence, and its settings, read as plain facts. "Edit" turns the same lines into
 // controls, right where they are (Save, Cancel, Esc). Turning it off is one click and says what stops.
 export function RoutineSet({ id, full, cur, onRun }) {
   const r = useRoutine(id), who = useWho(), [ed, setEd] = useState(null), [saved, setSaved] = useState(false), set = (p) => setEd((d) => ({ ...d, ...p }));
@@ -516,10 +520,10 @@ export function RoutineSet({ id, full, cur, onRun }) {
             {own && <div><dt>You see</dt><dd>{r.sees}</dd></div>}
             {r.shared && <motion.div initial={r.shared.since === "Just now" ? { opacity: 0, height: 0 } : false} animate={{ opacity: 1, height: "auto" }} transition={SETTLE}>
               <dt>Shared</dt><dd>{own ? `With ${r.shared.team}${r.shared.since === "Just now" ? " just now" : ` since ${r.shared.since}`}. ${r.shared.users ? `${spread(r)}.` : "It reaches them as an offer, theirs to take."}` : `${ownerName(r)}'s, shared with ${r.shared.team} on ${r.shared.since}. ${spread(r)}.`}</dd></motion.div>}
-            <div><dt>Looks at</dt><dd>{!r.checks.length ? <span className="rx-none">Nothing yet. Change it to add what it should look at.</span> : <ul className="rx-crew">{r.checks.map(([c, a]) => <li key={c}><AgentMark id={a} size={18} /><span>{c}</span></li>)}</ul>}</dd></div>
+            <div><dt>Looks at</dt><dd>{!r.checks.length ? <span className="rx-none">Nothing yet. Edit to add what it should look at.</span> : <ul className="rx-crew">{r.checks.map(([c, a]) => <li key={c}><AgentMark id={a} size={18} /><span>{c}</span></li>)}</ul>}</dd></div>
           </dl></>}
       <div className="rt-acts rx-acts">{ed ? <><button type="button" className="rt-b is-pri" onClick={save}>Save</button><button type="button" className="rt-b is-out" onClick={() => setEd(null)}>Cancel</button></>
-        : own ? <><button type="button" className="fd-act" onClick={() => setEd({ t: r.t, brief: r.brief || r.about, sees: r.sees, checks: [...r.checks], add: "", ...startEd(r) })}>Change it</button>
+        : own ? <><button type="button" className="fd-act" onClick={() => setEd({ t: r.t, brief: r.brief || r.about, sees: r.sees, checks: [...r.checks], add: "", ...startEd(r) })}>Edit</button>
           {team && !r.shared && on && <button type="button" className="rt-b is-out" onClick={() => shareRoutine(id)}>Share with {team}</button>}</> : null}</div>
       </div>
       <div className="rx-runs"><h5 className="rx-l">Runs</h5>

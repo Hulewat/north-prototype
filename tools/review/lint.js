@@ -172,12 +172,16 @@ const DOT_CHECKS = () => { const out = [], SAL = 'rgb(255, 114, 92)';
 // what belongs together reads as one (Seth, Dec 17; the overnight's checks for his corrections that day): a page's lead sits on its name,
 // a figure takes its ticks' colour, a status keeps the figures' baseline, a breakdown's eyebrow is only its way back
 const PAIR_CHECKS = () => { const out = [];
+  // 41. a routine page that opens with nothing under its name (Dec 18: the Monday sync routine, offered in the chat, opened on the
+  // phone's Agents as its title alone: it had no about, checks or seeOpts, and RoutineSet draws nothing without them)
+  for (const t of window.__lintRtEmpty || []) out.push(`the routine "${t}" opens with nothing under its name: give it what RoutineSet reads (about, checks, seeOpts)`);
   // 40. a routine's second move, phone and desktop: "Edit" (never "Edit it"), North's outline with no fill (Seth, Dec 18: "make the
   // secondary routine button edit and have it be just blue outline button no fill and dont say it")
   for (const b of document.querySelectorAll('.rt .rt-b.is-out, .mx .nmc-routine-a .nmc-quiet')) { if (!b.getClientRects().length) continue; const c = getComputedStyle(b), t = b.textContent.trim();
     if (/\bit$/i.test(t)) out.push(`a routine's move says "${t}": say "${t.replace(/\s+it$/i, '')}"`);
     if (c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none') out.push(`a routine's ${t} has a fill: North's outline has none (the card's gradient shows through)`);
     if (!/inset/.test(c.boxShadow) && parseFloat(c.borderTopWidth) < 0.5) out.push(`a routine's ${t} has no outline`); }
+  for (const b of document.querySelectorAll('.rx-acts button')) { const t = b.textContent.trim(); if (b.getClientRects().length && /\bit$/i.test(t)) out.push(`a routine page's move says "${t}": say "${t.replace(/^Change it$/i, 'Edit').replace(/\s+it$/i, '')}"`); } // its page too (Dec 18)
   const vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && c.visibility !== 'hidden' && +c.opacity > 0.05; };
   const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
   const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
@@ -481,7 +485,18 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['health filters', async () => { await team('', '#company-health'); await tap('.mch-pick .mmt-dm-b', 1); await W(700); }]],
     // Agents: the page, another team, a routine opened as its page
     agents: [['agents', () => team('', '#agents')], ['agents team', async () => { await tap('.mag .agt-team', 2); await W(1200); }],
-      ['agents routine', async () => { await team('', '#agents'); await tap('.mag .agt-team', 0); await W(900); await tap('.mag .mtm-r:has(.rt-mk)'); await W(1500); }]], // Riley's: the one a seat or leadership always has
+      ['agents routine', async () => { await team('', '#agents'); await tap('.mag .agt-team', 0); await W(900); await tap('.mag .mtm-r:has(.rt-mk)'); await W(1500); }],
+      // 41: every routine on every team opens with what it is under its name, the one offered in chat included (approved here, about 10s)
+      ['agents every routine', async () => { await p.goto('about:blank'); await p.goto(URL); await W(2400); await p.click('.nmc-menu'); await W(700);
+        await p.locator('.mm-l.is-chats button', { hasText: 'Monday sync doc' }).first().click(); const ok = p.locator('.nmc-routine .nmc-btn', { hasText: 'Approve' });
+        for (let i = 0; i < 80 && !(await ok.count()); i++) await W(250); await ok.click(); await W(800);
+        await p.click('.nmc-menu'); await W(700); await p.locator('.mm-top button', { hasText: 'More' }).click(); await W(700); await p.locator('.mm-page .mm-l button', { hasText: 'Agents' }).click(); await W(1800);
+        const empty = [], seen = []; const nt = await p.locator('.mag .agt-team').count();
+        for (let i = 0; i < nt; i++) { await p.locator('.mag .agt-team').nth(i).click(); await W(700); const rows = await p.locator('.mag .mtm-r:has(.rt-mk)').count();
+          for (let j = 0; j < rows; j++) { const r = p.locator('.mag .mtm-r:has(.rt-mk)').nth(j), t = (await r.innerText()).split('\n')[0]; await r.click(); await W(1300); seen.push(t);
+            if (!(await p.evaluate(() => [...document.querySelectorAll('.rx-about')].some((e) => e.getClientRects().length && e.textContent.trim().length > 8)))) empty.push(t);
+            await p.locator('[aria-label="Back"]').last().click(); await W(900); } }
+        await p.evaluate(([e, s]) => { window.__lintRtEmpty = e; window.__lintRtSeen = s; }, [empty, seen]); console.log(`  (41: ${seen.length} routines opened on the phone's Agents)`); }]], // Riley's: the one a seat or leadership always has
     // Settings (Dec 16): the page, scrolled to its end, a choice's menu open (an agent's, at the row's right), and where things reach you
     settings: [['settings', () => team('', '#settings')], ['settings end', async () => { await p.locator('.mst .mhm-s').evaluate((e) => e.scrollTo(0, 99999)); await W(600); }],
       ['settings toggle', async () => { await team('', '#settings'); await tap('.mst .tg', 2); await W(700); }],
