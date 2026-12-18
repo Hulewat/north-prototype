@@ -72,7 +72,8 @@ const DESK_CHECKS = () => {
 // the hierarchy (DESIGN-RULES "Hierarchy"; Seth, Dec 17: "i want this built into the rules and spacing and creating components").
 // Run on any screen that wears the layer (html.hz), phone and desktop; a page not yet walked onto it isn't checked against it
 const HZ_CHECKS = () => {
-  if (!document.documentElement.classList.contains('hz')) return [];
+  // the whole page when it wears the layer (html.hz); otherwise only a sheet that wears it on its own (a routine opened over Agents)
+  const ALLHZ = document.documentElement.classList.contains('hz'); if (!ALLHZ && !document.querySelector('.hz')) return []; const IN = (e) => ALLHZ || !!e.closest('.hz');
   const out = [], vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!(r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && c.visibility !== 'hidden' && +c.opacity > 0.05)) return false;
     for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const ac = getComputedStyle(a); if (+ac.opacity < 0.05) return false; if (ac.overflow === 'visible') continue; const q = a.getBoundingClientRect(); if (r.bottom <= q.top || r.top >= q.bottom) return false; } return true; };
   const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
@@ -85,7 +86,7 @@ const HZ_CHECKS = () => {
   // a box is what's drawn: a text's own lines (a heading's block runs the column's width, its words don't), or a picture or control
   const drawn = (e) => { if (!own(e)) return e.getBoundingClientRect(); const rg = document.createRange(); rg.selectNodeContents(e); return rg.getBoundingClientRect(); };
   const boxes = [...document.querySelectorAll('body *')].filter((e) => !e.closest(SKIP) && (own(e) || /^(IMG|BUTTON|LI|SVG)$/i.test(e.tagName)) && vis(e)).map((e) => [e, drawn(e)]).filter(([, q]) => q.width > 0 && q.height > 0);
-  for (const h of [...document.querySelectorAll('h2, h3, h4, .dh-sec, .st-gh, .mst-gh, .mhm-h h3, [role=heading]')].filter((e) => vis(e) && !e.closest(SKIP + ', header, nav, aside, [role=menu], [role=dialog]'))) {
+  for (const h of [...document.querySelectorAll('h2, h3, h4, .dh-sec, .st-gh, .mst-gh, .mhm-h h3, [role=heading]')].filter((e) => IN(e) && vis(e) && !e.closest(SKIP + ', header, nav, aside, [role=menu], [role=dialog]'))) {
     const r = drawn(h), over = (q) => q.left < r.left + Math.max(40, r.width * 0.5) && q.right > r.left;
     let below = Infinity, above = Infinity;
     for (const [e, q] of boxes) { if (h.contains(e) || e.contains(h) || !over(q)) continue;
@@ -95,20 +96,20 @@ const HZ_CHECKS = () => {
   }
   // 27. words by role: navy is for a move and what's on. Navy words you can't act on read as a link that doesn't work
   const NAVY = 'rgb(9, 53, 85)', MOVE = 'a, button, [role=button], [role=tab], [role=option], [role=menuitem], [role=switch], [role=link], label, select, summary, [aria-selected="true"], [aria-current], [aria-pressed="true"], .is-on, .on, .is-sel, .is-now'; // .is-now: the step being worked on is what's on
-  let hit = 0; for (const e of document.querySelectorAll('body *')) { if (hit > 6 || !own(e) || e.closest(SKIP + ', ' + MOVE)) continue;
+  let hit = 0; for (const e of document.querySelectorAll('body *')) { if (hit > 6 || !own(e) || !IN(e) || e.closest(SKIP + ', ' + MOVE)) continue;
     if (getComputedStyle(e).color !== NAVY || !vis(e) || face(e)) continue;
     let acts = false; for (let a = e, k = 0; a && k < 5; a = a.parentElement, k++) if (getComputedStyle(a).cursor === 'pointer') { acts = true; break; } // a row you can click is a move
     if (!acts) { out.push(`navy words you can't act on (words are graphite, detail slate): ${name(e)}`); hit++; } }
   // 27c. a row you can open is still words (the walk's calls): navy on a row's name or figure reads as one big link (Dec 17's
   // reviewer: Work's Done names, Sales' Files, the phone's tile rows, still navy after the walk because the row is a button)
-  { let hit = 0; for (const m of document.querySelectorAll('button, a, [role=button]')) { if (hit > 6 || m.closest(SKIP + ', .sd, .sd-scale, .mdv-f, nav, aside, .side, [role=tablist], [role=menu], [role=listbox]') || m.matches('[role=tab], [aria-selected="true"], [aria-pressed="true"], .is-on, .on, .is-sel') || !vis(m)) continue;
+  { let hit = 0; for (const m of document.querySelectorAll('button, a, [role=button]')) { if (hit > 6 || !IN(m) || m.closest(SKIP + ', .sd, .sd-scale, .mdv-f, nav, aside, .side, [role=tablist], [role=menu], [role=listbox]') || m.matches('[role=tab], [aria-selected="true"], [aria-pressed="true"], .is-on, .on, .is-sel') || !vis(m)) continue;
       const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg, .sd, .sd-scale, .mdv-f') && !x.closest(SKIP) && x.closest('button, a, [role=button]') === m && getComputedStyle(x).display !== 'none' && !face(x)); if (texts.length < 2) continue; // a picture of a slide or a file is the file's own words, not the row's
       const nv = texts.find((x) => vis(x) && getComputedStyle(x).color === NAVY && !x.matches('em, .is-hot'));
       if (nv) { out.push(`a row's words in navy (a row you can open is still words; its move is the navy): ${name(nv)} in ${name(m).slice(0, 40)}`); hit++; } } }
   // 27b. and the other way: a move whose only words came out graphite reads as a word you can't act on (Dec 17: Work's See 6 more,
   // caught by eye after the walk). A row with a name and its detail is a row, not a text move: it has two or more texts
   const GRAPHITE = 'rgb(35, 37, 40)';
-  for (const m of document.querySelectorAll('button, a, [role=button]')) { if (m.closest(SKIP + ', nav, aside, .side, [role=tablist], [role=menu], [role=listbox], [role=tab]') || !vis(m)) continue;
+  for (const m of document.querySelectorAll('button, a, [role=button]')) { if (!IN(m) || m.closest(SKIP + ', nav, aside, .side, [role=tablist], [role=menu], [role=listbox], [role=tab]') || !vis(m)) continue;
     if (m.matches('[role=switch], [aria-checked]') || m.querySelector('[role=switch], [aria-checked], .tg, [class*="toggle"]')) continue; // a toggle row: its label is a word, the switch is the move (Settings, Hide weekends)
     const kin = m.parentElement ? [...m.parentElement.children].filter((k) => k.tagName === m.tagName && k.className === m.className).length : 0;
     if (kin >= 7) continue; // a grid of cells you can pick (a month's days) is words; the chosen one is what's on (DESIGN-RULES, the walk's calls)
@@ -397,9 +398,12 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['company health', () => go('#company-health')], ['arr movement', () => go('#arr-movement')], ['work', () => go('#work')],
       ['your day', () => go('#your-day')], ...['sales', 'marketing', 'onboarding', 'customer-value', 'revops', 'product-eng'].map((t) => [t, () => go('#dept-' + t)]),
       ['marketing, a channel open', async () => { await go('#dept-marketing'); await d.locator('.tm-hr').first().click(); await d.waitForTimeout(1800); }],
-      ['customer value, a week open', async () => { await go('#dept-customer-value'); await d.locator('.mo-plot').first().scrollIntoViewIfNeeded(); await d.waitForTimeout(700); await d.locator('.mo-plot').first().click(); /* let the scroll land first: a click mid-scroll can hit what slid under it */ await d.waitForTimeout(1800); }],
+      ['customer value, a week open', async () => { await go('#dept-customer-value'); await d.locator('.tm-bars .mo-plot').first().scrollIntoViewIfNeeded(); await d.waitForTimeout(700); await d.locator('.tm-bars .mo-plot').first().click(); /* let the scroll land first: a click mid-scroll can hit what slid under it */ await d.waitForTimeout(1800); }],
       ['settings', () => go('#settings')],
-      ['a file page', async () => { await go('#work'); await d.locator('.wk-tile, .wk-card, [data-file]').first().click().catch(() => {}); await d.waitForTimeout(1800); }]];
+      ['a file page', async () => { await go('#work'); await d.locator('.wk-pi > .wk-r').nth(0).click(); await d.waitForTimeout(2200); }],
+      ['a task page', async () => { await go('#work'); await d.locator('.wk-pi > .wk-r').nth(1).click(); await d.waitForTimeout(2200); }],
+      ['a deck page', async () => { await go('#work'); await d.getByRole('tab', { name: 'Decks', exact: true }).first().click(); await d.waitForTimeout(1200); await d.locator('.wk-pi > .wk-r, .wk-r').first().click(); await d.waitForTimeout(2400); }],
+      ['a routine', async () => { await go('#agents'); await d.getByText('Pre-mortem', { exact: false }).first().click(); await d.waitForTimeout(2200); }]];
     for (const [label, step] of DESK) {
       try { await step(); } catch (e) { console.log(`(skipped desk ${w} / ${label}: not reachable)`); continue; }
       const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS)]);

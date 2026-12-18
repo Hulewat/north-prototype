@@ -207,3 +207,4 @@ None yet.
 
 - Dec 17: source/src/agents-log.jsx is imported nowhere (only tools/behaviors.mjs names it), and nothing shows it. Delete it, or wire it back in.
 - Dec 17: the phone's Customer Value tiles: "ceiling $5.50M · Under ceiling" and "pace $1.00M · $227K under" wrap their status onto a second line where the siblings hold one (on main too).
+- Dec 17 (for the Agents walk): the Agents page frame is pure white with a 1px edge (main.main: rgb(255,255,255)) where Work's is 59% white, so lint calls it "a white box with an edge on a cream surface"; and at 2560 its leads' list (ul.agt-resp) ends 341px short of its row.

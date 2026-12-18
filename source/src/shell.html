@@ -10212,6 +10212,14 @@ a.st-av:focus-visible { outline: none; }
 .hz .mx .mtm-head { gap: var(--step-on); }
 .hz .mx .mtm-read { font: var(--type-detail); }
 .hz .fm-h:has(+ .fm-b > .vp:first-child > .vp-read:first-child) { padding-bottom: var(--step-on); } /* a breakdown's read sits on its page's name the same way (the header's padding was 16) */
+/* a routine (its sheet over Agents, its page on the phone; routines.jsx RoutineSet): its name and who runs it, what it starts on, who
+   sees it, what it looks at and each run's name are words; a run's state is detail, its date a label; Open is the one move (Dec 17) */
+.hz .fx-who b, .hz .fx-h-l h2, .hz .rx-dl dd, .hz .rx-crew li > span, .hz .rx-run-b > b { color: var(--words); }
+.hz .rx-run-b > span { color: var(--detail); }
+.hz .rx-run-b > em { color: var(--move); }
+/* a file's ask (Lisa needs your OK on the 0:40 quote) and its quote are words; the quote's words not yet said stay dimmed, in graphite */
+.hz .fm-need-k, .hz .fm-need-s blockquote { color: var(--words); }
+.hz .fm-need-s blockquote span.is-dim { color: color-mix(in srgb, var(--words) 30%, transparent); }
 .hz .ch.dept .tm-own { margin-top: var(--step-section); }
 .hz .ch.dept .tm-own.dh { gap: var(--step-section); }
 .hz .ch.dept .dh-sec { margin-bottom: 12px; }

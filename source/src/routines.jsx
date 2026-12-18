@@ -543,7 +543,7 @@ export function RoutineSheet({ id, from, host, onClose }) {
   return (<>
     {/* the page steps back behind it, the way a file does when it opens over a page */}
     <motion.div className="rt-veil" style={{ left: to.left - 23, top: to.top - 23, width: to.width + 46, height: to.height + 46 }} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3 } }} exit={{ opacity: 0, transition: { duration: 0.3, delay: 0.15 } }} />
-    <motion.div ref={ref} className="fd-open fd-grow rt-sheet" role="dialog" aria-label={r.t}
+    <motion.div ref={ref} className="fd-open fd-grow rt-sheet hz" role="dialog" aria-label={r.t} /* wears the hierarchy on its own, over Agents (not walked yet) */
       initial={{ ...from, opacity: 1 }} animate={{ ...to, opacity: 1, transition: SX2 }} exit={{ ...from, opacity: 0, transition: { default: SXC, opacity: { duration: 0.2, delay: 0.32 } } }}>
       <motion.div className="mt-clip" initial={{ borderRadius: 6 }} animate={{ borderRadius: 12 }} exit={{ borderRadius: 6 }} transition={SX2}>
         <div className="mt-body"><motion.div className="gw-in" style={{ height: to.height - 2.18, width: to.width - 2.18 }} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.25, delay: 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
