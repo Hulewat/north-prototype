@@ -417,6 +417,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone 15'], deviceScaleFactor: 1 }); const p = await ctx.newPage();
   const errs = []; p.on('pageerror', (e) => errs.push(e.message));
   const W = (ms) => p.waitForTimeout(ms), tap = async (sel, i = 0) => { const l = p.locator(sel).nth(i); await l.click({ force: true, timeout: 5000 }); };
+  // a clean page: the places before leave a tile's detail open in the page's storage, so a tap landed on a hidden copy (Dec 18: the tile
+  // tooltip and pace places were skipped every run)
+  const clean = async (hash, qs = '') => { await p.goto('about:blank'); await p.goto(URL + qs + hash); await p.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} }); await p.reload(); await W(2600); };
   const load = async () => { await p.goto(URL); await W(2400); };
   const page = async (t) => { await load(); await p.click('.nmc-menu'); await W(700); await p.locator('.mm-top button', { hasText: t }).click(); await W(1400);
     if (t === 'Work') { await p.locator('.mwk-tabs button', { hasText: 'Suggested' }).click().catch(() => {}); await p.locator('button[aria-label="List"]').first().click().catch(() => {}); await W(500); } };
@@ -425,11 +428,11 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   const STATES = {
     chat: [['chat home', load], ['chat answer', async () => { await tap('.mh-front'); await W(6500); }], ['menu', async () => { await load(); await p.click('.nmc-menu'); await W(800); }]],
     day: [['your day', () => page('Your Day')], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
-    dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['tile tooltip', async () => { await page('Dashboard'); await tap('.mhm-key', 3); await W(1500); await tap('.mhd-tt'); await W(700); }],
+    dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['tile tooltip', async () => { await clean('#dashboard'); await tap('.mhm-key', 3); await W(1500); await tap('.mhd-tt'); await W(700); }],
       // the month drawn as of its second-to-last day: Today and Oct 31 never touch (Seth, Dec 16: "what would happen if it was a day over")
       // the Monthly chart's widest window (Seth, Dec 16: the date filter): 12 months on a phone, labels thinned, nothing touching
       ['tile 12 months', async () => { await page('Dashboard'); await p.locator('.mhm-key').nth(1).evaluate((e) => e.scrollIntoView({ block: 'center' })); await W(400); await tap('.mhm-key', 1); await W(1800); await tap('.mhd-range .mmt-dm-b'); await W(500); await p.locator('.mch-pick-m button', { hasText: 'Last 12 months' }).click(); await W(1800); }],
-      ['pace at month end', async () => { await p.goto('about:blank'); await p.goto(URL + '?today=30#dashboard'); await W(2600); await tap('.mhm-key', 3); await W(1500); await p.locator('.mhd-seg button', { hasText: 'Pace' }).click(); await W(1600); }], ['goal detail', async () => { await page('Dashboard'); await tap('.mhm-goal'); await W(1500); }]],
+      ['pace at month end', async () => { await clean('#dashboard', '?today=30'); await tap('.mhm-key', 3); await W(1500); await p.locator('.mhd-seg button:visible', { hasText: 'Pace' }).first().click({ timeout: 5000 }); await W(1600); }], ['goal detail', async () => { await page('Dashboard'); await tap('.mhm-goal'); await W(1500); }]],
     work: [['work list', () => page('Work')], ['work grid', async () => { await tap('button[aria-label="Grid"]'); await W(900); }], ['need page', async () => { await page('Work'); await tap('.mwk-rmove'); await W(1300); }],
       ['job page', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 1); await W(1300); }], ['file', async () => { await page('Work'); await tap('.mwk-r.mwk-p .mwk-rr', 2); await W(1500); }],
       ['+ menu', async () => { await page('Work'); await tap('.mwk-ib[aria-label="Make something"]'); await W(600); }]],
@@ -458,7 +461,7 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   // --all: a narrow phone too (NIGHTLY 1b: the phone at 393 and 360)
   for (const pw of ALLW ? [393, 360] : [393]) { await p.setViewportSize({ width: pw, height: pw === 360 ? 780 : 852 }); const at = pw === 393 ? '' : ` ${pw}`;
   for (const a of AREAS) for (const [label, go] of STATES[a] || []) {
-    try { await go(); } catch (e) { console.log(`(skipped ${a}${at} / ${label}: not reachable from here on this build)`); continue; }
+    try { await go(); } catch (e) { console.log(`(skipped ${a}${at} / ${label}: not reachable from here on this build: ${String(e.message).split('\n')[0].slice(0, 120)})`); await p.screenshot({ path: `/tmp/lint-skip-${a}${at.trim()}-${label.replace(/\W+/g, '-')}.png` }).catch(() => {}); continue; } /* why, and what the screen showed (/tmp/lint-skip-*.png), so a skip is never silent */
     // check the screen at the top, then scrolled through, so what's below the fold is checked too
     const found = new Set([...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS), ...await p.evaluate(PAIR_CHECKS)]);
     for (let k = 0; k < 3; k++) { const moved = await p.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.getClientRects().length) { const y = e.scrollTop; e.scrollTop += innerHeight * 0.8; if (e.scrollTop !== y) m = true; } return m; });
@@ -480,7 +483,7 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       // a click on a menu's row while it's still opening lands on nothing, never on what's under it (lib.js's menu guard; Dec 17's
       // backlog: Sales' people menu let a click through to the tiles). The place clicks its last row 90ms in; the menu must still be open
       ['sales, the people menu clicked as it opens', async () => { await go('#dept-sales'); await d.locator('.tf-dd button').first().click(); await d.waitForTimeout(90);
-        const q = await d.evaluate(() => { const m = document.querySelector('.mg-dd-m'); if (!m) return null; const r = m.getBoundingClientRect(); return { x: r.left + 30, y: r.bottom - 14 }; }); if (q) await d.mouse.click(q.x, q.y); await d.waitForTimeout(900); },
+        const q = await d.evaluate(() => { const m = document.querySelector('.mg-dd-m'); if (!m) return null; const r = m.getBoundingClientRect(); return { x: r.left + 30, y: r.bottom - 14 }; }); if (q) await d.mouse.click(q.x, q.y); await d.waitForTimeout(900); await d.mouse.move(2, 2); await d.waitForTimeout(300); }, /* then the pointer leaves, so a card under where it clicked isn't read in its hover state */
         async () => (await d.evaluate(() => !!document.querySelector('.mg-dd-m')) ? [] : ['a click on a menu still opening fell through to what was under it (the menu shut)'])],
       ['marketing, a channel open', async () => { await go('#dept-marketing'); await d.locator('.tm-trows > div').first().click(); await d.waitForTimeout(1800); }], /* By channel's first row (until Dec 18 this clicked .tm-hr, Your SaaStr talk: the breakdown was never opened) */
       ['customer value, a week open', async () => { await go('#dept-customer-value'); await d.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} }); await d.reload(); await d.waitForTimeout(3000); /* the places before it leave a chat open in storage: from a clean page the chart opens the week */ await d.locator('.tm-bars .mo-plot').first().scrollIntoViewIfNeeded(); await d.waitForTimeout(700); await d.locator('.tm-bars .mo-plot').first().click(); /* let the scroll land first: a click mid-scroll can hit what slid under it */ await d.waitForTimeout(1800); }],
