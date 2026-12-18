@@ -14,7 +14,7 @@ import { createRoot } from "react-dom/client";
 import { MobileApp, PhoneStage } from "./mobile.jsx";
 import { motion, AnimatePresence, LayoutGroup, animate as mAnimate, useMotionValue } from "motion/react";
 import { DialRoot, DialTimeline, useDialKit, useDialTimeline } from "dialkit";
-import { C, SERIES, bezier, clamp, lerp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, useGraceHover, setBand } from "./lib.js";
+import { C, inkOf, SERIES, bezier, clamp, lerp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, useGraceHover, setBand } from "./lib.js";
 import { MonthlyBars, MonthlyLine, PaceLine, Segments, ByKind, mix, GeoCtx, geo, labW } from "./open-charts.jsx";
 import { CompanyHealth, LANES, metricFor, SC, TXT, status, Mini, CARDS, GREEN, OFF } from "./health.jsx";
 import { useActions } from "./actions.jsx";
@@ -54,7 +54,6 @@ const KPIS = [
   { id: "nrr", label: "NRR · Monthly", ctx: "target 100.0%", hover: "0.1 pts to target", val: 99.9, fmt: (v) => `${v.toFixed(1)}%`, pct: 100, state: "ahead", fill: 99.9 / 100, goal: null },
   { id: "netnew", label: "Net new ARR · Oct", ctx: "pace $1.78M of $1.87M", hover: "$180K behind pace", val: 1.6, fmt: (v) => `$${v.toFixed(2)}M`, pct: 86, state: "behind", fill: 1.6 / 1.87, goal: 1.78 / 1.87 },
 ];
-const STATE = { on: { fill: C.navyFill, text: C.navy }, watch: { fill: C.purpleT, text: C.purpleT }, behind: { fill: C.coral, text: C.coral }, ahead: { fill: C.teal, text: C.teal } };
 const BOARD = [
   { id: "booked", name: "Booked ARR – Outbound created", lane: "Sales", value: "$130.2K", pct: 23, foot: "Sales · Outbound", title: "Outbound booked ARR is $443.6K behind pace", sub: "Closing the October target now takes $534.3K in the last 4 days of the month.", V: BookedTicks },
   { id: "winrate", name: "Expansion win rate", lane: "Sales", value: "31.9%", pct: 53, foot: "Sales · Expansion", title: "Expansion deals close at half the goal rate", sub: "Share of expansion deals that close as won.", V: WinRings },
@@ -685,17 +684,17 @@ const BR_GRR = { kind: "change", fmt: PTS, min: 0.05, rows: [R_DOWN, R_CHURN] };
 const AVG_V = [[29.5, 2610], [30.6, 2635], [31.3, 2660], [32.06, 2680], [34.15, 2700], [35.75, 2717]].map(([a, n]) => (a / n) * 1000);
 const AVG_STEP = (() => { const [a0, n0] = [34.15, 2700], x = (a0 + 0.44) / n0, c = (a0 + 0.44 - 0.47) / (n0 - 51); return [x - a0 / n0, c - x, 35.75 / 2717 - c].map((v) => v * 1000); })();
 const METRICS = [
-  { id: "felix", label: "Felix ARR", value: "$12.99M", text: C.navy, fill: C.navyFill, f: 0.995, mark: null, foot: "pace $12.99M of $13.06M", pct: "100%", hover: "$70K to the October target",
+  { id: "felix", label: "Felix ARR", value: "$12.99M", text: inkOf("felix"), fill: C.navyFill, f: 0.995, mark: null, foot: "pace $12.99M of $13.06M", pct: "100%", hover: "$70K to the October target",
     desc: "Yearly revenue from customers on Felix.", owner: "Dustin / Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"]],
     openFoot: "October to date · $12.99M of the $13.06M target", openPct: "99%", linked: "None yet",
     vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], valFmt: $M2, bridge: BR_FELIX },
-  { id: "total", label: "Total ARR", value: "$35.75M", text: C.purpleT, fill: C.purpleT, f: 0.893, mark: 37.31 / 40.03, markTitle: "Pace by now · $37.31M", markSub: "You're $1.56M behind it", foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
+  { id: "total", label: "Total ARR", value: "$35.75M", text: inkOf("total"), fill: C.purpleT, f: 0.893, mark: 37.31 / 40.03, markTitle: "Pace by now · $37.31M", markSub: "You're $1.56M behind it", foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
     desc: "What all current customers pay us a year.", owner: "Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]],
     openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], valFmt: $M2, bridge: BR_TOTAL },
-  { id: "nrr", label: "NRR", value: "99.9%", text: C.teal, fill: C.teal, f: 0.999, mark: null, foot: "target 100.0%", pct: "100%", hover: "0.1 pts to target",
+  { id: "nrr", label: "NRR", value: "99.9%", text: inkOf("nrr"), fill: C.teal, f: 0.999, mark: null, foot: "target 100.0%", pct: "100%", hover: "0.1 pts to target",
     desc: "Revenue kept from last year's customers, growth included.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["segment", "By segment"]],
     openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], valFmt: (v) => `${v.toFixed(1)}%`, bridge: BR_NRR },
-  { id: "netnew", label: "Net new ARR", value: "$1.60M", text: C.coral, fill: C.coral, f: 1.6 / 1.87, mark: 1.78 / 1.87, markTitle: "Pace by now · $1.78M", markSub: "You're $180K behind it", foot: "pace $1.78M of $1.87M", pct: "86%", hover: "$180K behind pace",
+  { id: "netnew", label: "Net new ARR", value: "$1.60M", text: inkOf("netnew"), fill: C.coral, f: 1.6 / 1.87, mark: 1.78 / 1.87, markTitle: "Pace by now · $1.78M", markSub: "You're $180K behind it", foot: "pace $1.78M of $1.87M", pct: "86%", hover: "$180K behind pace",
     desc: "New ARR this month, less churn and downgrades.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"], ["kind", "By kind"]],
     openFoot: "October to date · pace $1.78M of the $1.87M target", openPct: "86%", linked: "None yet", vals: NET_MAYOCT, valFmt: $M2, bridge: BR_NET },
 ];
@@ -794,40 +793,40 @@ const ARR_TILES = (() => {
 ARR_TILES["arr-move"] = { ...ARR_TILES["arr-dec"], id: "arr-move", label: "ARR movement", value: ARR_TILES["arr-left"].value, foot: "left to build", pct: "", openPct: "", openFoot: `left to build to the ${ARR_TILES["arr-dec"].value} December plan`,
   hover: ARR_TILES["arr-left"].hover, act: ARR_TILES["arr-left"].act, owner: "Beyonce" };
 const CH_METRICS = [
-  { id: "ch-total", label: "Total ARR", value: "$35.75M", text: C.navy, fill: C.navyFill, foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
+  { id: "ch-total", label: "Total ARR", value: "$35.75M", text: inkOf("total"), fill: C.navyFill, foot: "of $40.03M plan", pct: "89%", hover: "$4.28M left to plan",
     desc: "What all current customers pay us a year.", owner: "Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"]],
     openFoot: "October to date · $35.75M of the $36.00M October target", openPct: "99%", linked: "Close $40M ending ARR", bridge: BR_TOTAL, secondary: "Pin to Dashboard",
     series: { vals: [29.5, 30.6, 31.3, 32.06, 34.15, 35.75], lo: 25, hi: 37, ticks: [25, 30, 35], fmt: (v) => `$${v}M`, valFmt: $M, tgt: 36, tLabel: "Target $36.00M", start: 34.15, now: 35.75, plo: 34, phi: 36.4, pticks: [34, 35, 36], pfmt: $Mf,
       segs: [["Medium+", 31.1, "87.0%"], ["Ind & Small", 4.65, "13.0%"], ["Unknown team size", 0, "0.0%"]], tot: 35.75 } },
-  { id: "ch-net", label: "Net new ARR", value: "$1.60M", text: C.navy, fill: C.navyFill, foot: "pace $1.78M of $1.87M", pct: "86%", hover: "$180K behind pace",
+  { id: "ch-net", label: "Net new ARR", value: "$1.60M", text: inkOf("netnew"), fill: C.navyFill, foot: "pace $1.78M of $1.87M", pct: "86%", hover: "$180K behind pace",
     desc: "New ARR this month, less churn and downgrades.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"], ["pace", "Pace"], ["segment", "By segment"], ["kind", "By kind"]],
     openFoot: "October to date · pace $1.78M of the $1.87M target", openPct: "86%", linked: "None yet", bridge: BR_NET, secondary: "Pin to Dashboard",
     series: { vals: NET_MAYOCT, lo: 0, hi: 2.4, ticks: [0, 1, 2], fmt: (v) => (v === 0 ? "$0" : `$${v}M`), valFmt: $M, tgt: 1.87, tLabel: "Target $1.87M", start: 0, now: 1.6, plo: 0, phi: 2.1, pticks: [0, 1, 2], pfmt: $Mf,
       segs: [["Medium+", 1.39, "86.9%"], ["Ind & Small", 0.21, "13.1%"], ["Unknown team size", 0, "0.0%"]], tot: 1.6,
       kind: NET_KIND } },
-  { id: "ch-nrr", label: "NRR", value: "99.9%", text: C.navy, fill: C.navyFill, foot: "target 100.0%", pct: "100%", hover: "0.1 pts to target",
+  { id: "ch-nrr", label: "NRR", value: "99.9%", text: inkOf("nrr"), fill: C.navyFill, foot: "target 100.0%", pct: "100%", hover: "0.1 pts to target",
     desc: "Revenue kept from last year's customers, growth included.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 100.0%", openPct: "100%", linked: "None yet", bridge: BR_NRR, secondary: "Pin to Dashboard",
     series: { line: true, vals: [99.1, 99.8, 100.2, 99.4, 100.7, 99.9], lo: 98.5, hi: 101.5, ticks: [99, 100, 101], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 100.0, tLabel: "Target 100.0%" } },
-  { id: "ch-grr", label: "GRR", value: "97.7%", text: C.navy, fill: C.navyFill, foot: "pace 97.07% of 96.93%", pct: "101%", hover: "0.77 pts above target",
+  { id: "ch-grr", label: "GRR", value: "97.7%", text: inkOf("grr"), fill: C.navyFill, foot: "pace 97.07% of 96.93%", pct: "101%", hover: "0.77 pts above target",
     desc: "Revenue kept from last year's customers, growth left out.", owner: "PD / Rick", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 96.93%", openPct: "101%", linked: "1 linked", bridge: BR_GRR, secondary: "Pin to Dashboard",
     series: { line: true, vals: [97.2, 97.5, 97.0, 97.4, 98.8, 97.7], lo: 96.5, hi: 99.3, ticks: [97, 98, 99], fmt: (v) => `${v}%`, valFmt: PCT, unit: "pts", tgt: 96.93, tLabel: "Target 96.93%" } },
-  { id: "ch-felix", label: "Felix ARR", value: "$12.99M", text: C.navy, fill: C.navyFill, foot: "pace $12.99M of $13.06M", pct: "100%", hover: "$70K to the October target",
+  { id: "ch-felix", label: "Felix ARR", value: "$12.99M", text: inkOf("felix"), fill: C.navyFill, foot: "pace $12.99M of $13.06M", pct: "100%", hover: "$70K to the October target",
     desc: "Yearly revenue from customers on Felix.", owner: "Dustin / Rick", lenses: [["monthly", "Monthly"], ["pace", "Pace"]],
     openFoot: "October to date · $12.99M of the $13.06M target", openPct: "99%", linked: "None yet", bridge: BR_FELIX, secondary: "Pin to Dashboard",
     series: { vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], lo: 0, hi: 15, ticks: [0, 5, 10, 15], fmt: (v) => (v === 0 ? "$0" : `$${v}M`), valFmt: $M, tgt: 13.06, tLabel: "Target $13.06M", start: 11.55, now: 12.99, plo: 11.5, phi: 13.3, pticks: [12, 13], pfmt: $Mf } },
-  { id: "ch-avg", label: "Avg ARR per account", value: "$13.2K", text: C.navy, fill: C.navyFill, foot: "target $12.8K", pct: "103%", hover: "$360 above target",
+  { id: "ch-avg", label: "Avg ARR per account", value: "$13.2K", text: inkOf("avg"), fill: C.navyFill, foot: "target $12.8K", pct: "103%", hover: "$360 above target",
     desc: "Total ARR divided by paying accounts.", owner: "Rick", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target $12.8K", openPct: "103%", linked: "None yet", secondary: "Pin to Dashboard", // what each account did to the average, in $K (the chart's unit)
     bridge: { kind: "change", fmt: (v) => `$${Math.round(v * 1000)}`, min: 0.002, rows: [["New logos", "new", AVG_STEP[2]], ["Expansion and downgrades", "expdown", AVG_STEP[0]], ["Churn", "churn", AVG_STEP[1]]] },
     series: { vals: AVG_V, lo: 11, hi: 13.6, ticks: [11, 12, 13], fmt: (v) => `$${v}K`, valFmt: $K1, tgt: 12.8, tLabel: "Target $12.8K" } },
-  { id: "ch-pay", label: "Paying accounts", value: "2,717", text: C.navy, fill: C.navyFill, foot: "target 2,800", pct: "97%", hover: "83 to target",
+  { id: "ch-pay", label: "Paying accounts", value: "2,717", text: inkOf("pay"), fill: C.navyFill, foot: "target 2,800", pct: "97%", hover: "83 to target",
     desc: "How many customers are paying us today.", owner: "Rick", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 2,800", openPct: "97%", linked: "None yet", secondary: "Pin to Dashboard",
     bridge: { kind: "change", fmt: (v) => `${Math.round(v)}`, min: 0.5, rows: [["New logos", "new", 65], ["Reactivated", "react", 3], ["Churned", "churn", -49], ["Merged", "merge", -2]] },
     series: { vals: [2610, 2635, 2660, 2680, 2700, 2717], lo: 2500, hi: 2850, ticks: [2500, 2600, 2700, 2800], fmt: NUM, valFmt: NUM, tgt: 2800, tLabel: "Target 2,800" } },
-  { id: "ch-gtm", label: "ARR to GTM comp", value: "31.3x", text: C.navy, fill: C.navyFill, foot: "target 26.0x", pct: "120%", hover: "5.3x above target",
+  { id: "ch-gtm", label: "ARR to GTM comp", value: "31.3x", text: inkOf("gtm"), fill: C.navyFill, foot: "target 26.0x", pct: "120%", hover: "5.3x above target",
     desc: "ARR booked for every dollar of go-to-market pay.", owner: "Dustin Deno", lenses: [["monthly", "Monthly"]],
     openFoot: "October to date · target 26.0x", openPct: "120%", linked: "None yet", moversTitle: "October: $1.55M ÷ $49.5K = 31.3x", secondary: "Pin to Dashboard",
     movers: [["Booked ARR", "October to date", "$1.55M", C.navy], ["GTM comp", "October", "$49.5K", C.navy]],
@@ -983,15 +982,19 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
       transition={lifted ? { duration: 0 } : enter ? { default: T, opacity: { duration: 0.35, delay: 0.42 }, scale: { type: "spring", visualDuration: 0.55, bounce: 0.14, delay: 0.42 } } : { default: T, opacity: { duration: 0.2, delay: dim ? 0 : 0.1 } }}
       style={{ zIndex: top ? 6 : hov ? 4 : 1, pointerEvents: dim ? "none" : "auto", "--tw": `${rect.width}px` }}
       onPointerDown={onGrab} data-lifted={lifted ? "" : undefined}
-      onClick={() => !open && onOpen(m.id)} onKeyDown={(e) => !open && (e.key === "Enter" || e.key === " ") && onOpen(m.id)}
+      onClick={() => { if (!open) { setTip(false); onOpen(m.id); } }} onKeyDown={(e) => !open && (e.key === "Enter" || e.key === " ") && onOpen(m.id)}
       onPointerEnter={() => setHov(true)} onPointerLeave={() => setHov(false)}>
       <motion.div className="mt-clip" style={introStyle} animate={{ borderRadius: open ? 12 : 8.75 }} transition={T}>
         <div className="mt-body">
           <div className="mt-inner" style={{ width: full.width - 2.18, ...(gw && full.width >= 700 ? { gridTemplateColumns: `minmax(0, 1fr) ${gw}px` } : null) }}>
             <motion.div className="mo-l" initial={false} animate={open ? { paddingTop: 20, paddingLeft: 28 } : { paddingTop: 17.5, paddingLeft: 17.5 }} transition={T}>
               <motion.span className="mo-lab" initial={false} animate={open ? { fontSize: 16, lineHeight: "22px", textDecorationColor: "rgba(84,84,84,1)" } : { fontSize: 14, lineHeight: "17px", textDecorationColor: "rgba(84,84,84,0)" }} transition={T}
-                onPointerEnter={() => open && setTip(true)} onPointerLeave={() => setTip(false)}>{m.label}</motion.span>
-              <motion.span className="mo-v" initial={false} animate={open ? { fontSize: 52, lineHeight: "56px", marginTop: 10, color: roleOf(m.text, hzOn) } : { fontSize: vSize, lineHeight: `${Math.round(vSize * 1.12)}px`, marginTop: vTop ?? 13.1 + (43.74 - vSize) * 0.6, color: hzOn ? C.graphite : C.navy }} transition={T}>{m.value}</motion.span>
+                onPointerEnter={(e) => { if (open) { setTip(true); return; } const l = e.currentTarget; if (l.scrollWidth <= l.clientWidth + 1 || !ref.current) return;
+                  // a closed tile's name cut short (Sales at 1024): hovering it shows the whole name, in the description's tooltip, placed
+                  // where LongText places one: over the name, 10px off it, its words on the name's left edge (Seth, Dec 18: "if you hover over it should show it")
+                  const r = l.getBoundingClientRect(), t = ref.current.getBoundingClientRect(); setTip({ left: r.left - t.left - 16, bottom: t.bottom - r.top + 10 }); }}
+                onPointerLeave={() => setTip(false)}>{m.label}</motion.span>
+              <motion.span className="mo-v" initial={false} animate={open ? { fontSize: 52, lineHeight: "56px", marginTop: 10, color: hzOn ? C.graphite : m.text /* a figure is a word; its % says how it stands */ } : { fontSize: vSize, lineHeight: `${Math.round(vSize * 1.12)}px`, marginTop: vTop ?? 13.1 + (43.74 - vSize) * 0.6, color: hzOn ? C.graphite : C.navy }} transition={T}>{m.value}</motion.span>
               <AnimatePresence>
                 {open && (
                   <motion.div ref={chartBox} className="mo-chart" style={full && full.height > 430 ? { marginTop: 44 } : undefined} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={out} transition={inT}>
@@ -1102,8 +1105,8 @@ function MetricTile({ m, p, M, rect, full, open, dim, top, introStyle, onOpen, o
       </motion.span>
       <AnimatePresence>
         {tip && (
-          <motion.div className="tip mo-tip" role="tooltip" initial={{ opacity: 0, y: 4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: 4, transition: { duration: 0.12 } }} transition={toMotion(M.tip)}>
-            <DescTip text={m.desc} owner={m.owner} />
+          <motion.div className="tip mo-tip" role="tooltip" style={tip.left != null ? { left: tip.left, bottom: tip.bottom } : undefined} initial={{ opacity: 0, y: 4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: 4, transition: { duration: 0.12 } }} transition={toMotion(M.tip)}>
+            {tip.left != null ? <DescTip text={m.label} /> : <DescTip text={m.desc} owner={m.owner} />}
           </motion.div>
         )}
       </AnimatePresence>

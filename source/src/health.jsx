@@ -3,7 +3,7 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useIsPresent } from "motion/react";
-import { C, bezier, clamp, stag, win, toMotion, useReplay, prefersReduced, useGraceHover, setBand } from "./lib.js";
+import { C, inkOf, bezier, clamp, stag, win, toMotion, useReplay, prefersReduced, useGraceHover, setBand } from "./lib.js";
 import { Drop, TEAM_SIZES, FELIX } from "./drop.jsx";
 import { DateRange, drPreset } from "./daterange.jsx";
 import { MonthlyBars, MonthlyLine, PaceLine, GeoCtx, geo, mix, labW } from "./open-charts.jsx";
@@ -330,7 +330,7 @@ export function ArrChart({ M, p, Wv: Wv0 = 800, Hv = 320, foot = 20 }) {
 
 // Total ARR: the big card in the scoreboard, surrounded by the other KPI tiles
 function ArrCard({ M, p, style, dim, go }) {
-  const fmt = (v) => `$${v.toFixed(2)}M`;
+  const fmt = (v) => `$${v.toFixed(2)}M`, hzOn = useLayerOn(); // its percentages wear their numbers' status (lib.js STATUS), as the tiles do
   return (
     <motion.section className="card arrc arrc-v2" aria-label="Total ARR and the year-end gap" style={{ ...style, opacity: dim ? 0.35 : style.opacity }}>
       <div className="surface arrc-s2">
@@ -339,12 +339,12 @@ function ArrCard({ M, p, style, dim, go }) {
             <span className="arrc-lab">Total ARR</span>
             <span className="arrc-v">$35.75M</span>
             <span className="arrc-pin"><AskChartIcon /><PinIcon id="ch-total" /></span>
-            <span className="arrc-sub">of the $40.03M plan · <b>89%</b></span>
+            <span className="arrc-sub">of the $40.03M plan · <b style={{ color: roleOf(inkOf("total"), hzOn) }}>89%</b></span>
           </div>
         </div>
         <div className="arrc-chart"><ArrChart M={M} p={p} Wv={800} Hv={214} /></div>
         <div className="arrc-stats2">
-          <div className="arrc-stat"><span>Net new ARR · Oct</span><b>$1.60M</b><small>90% of pace</small></div>
+          <div className="arrc-stat"><span>Net new ARR · Oct</span><b>$1.60M</b><small><em style={{ fontStyle: "normal", fontWeight: 600, color: roleOf(inkOf("netnew"), hzOn) }}>90%</em> of pace</small></div>
           <div className="arrc-stat"><span>Year-end gap · current trend</span><b>−${(YE.plan - YE.proj).toFixed(2)}M</b><small>{fmt(YE.proj)} projected · {Math.round((YE.proj / YE.plan) * 100)}% of plan</small></div>
         </div>
       </div>

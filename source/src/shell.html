@@ -5675,7 +5675,11 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .arr-big span { font-size: 14px; line-height: 20px; color: var(--ink); }
 @media (max-width: 699px) { .nd .nd-in { flex-wrap: wrap; } .nd .nd-w { flex: 1 1 calc(100% - 34px); } .nd .nd-a { margin-left: 34px; } }
 /* Needs you, in the header under the ask: one line per thing, its action at the end of the line, five then "See more" */
-.nd-wrap { margin-top: 20px; max-width: 876px; } /* anchor: the ask bar's send button (right edge 1089 at 1440, the column starting at 265). A row keeps 52px right of its button (20 padding + the 32px set-aside x), so 1089 + 52 - 265 = 876: every button ends where the send button ends */
+.nd-wrap { margin-top: 20px; } @media (min-width: 961px) { .nd-wrap { width: calc(100% + 34px); } } /* Your Day has one right edge, the calendar's (Seth, Dec 18: two right edges at 2560, the ask and the decisions ending ~270px short):
+   the ask bar runs the page's width, and each row keeps 52px right of its button (20 padding + the 32px set-aside x), so the rows reach
+   34 past the ask (whose send button sits 18 in from its edge) and every button still ends where the send button ends. Was 876: the
+   ask's 837 cap + 39. */
+@media (min-width: 961px) { .is-day .home-ask .composer { max-width: none; } }
 .content:has(.nd-wrap)::before { transition: none; }
 .home-page:has(.nd-wrap) .hw-wrap { height: calc(var(--band-h, 300px) - var(--nd-h, 0px)); transition: none; }
 .chat-open .content:has(.nd-wrap):not(.ch-page)::before { transition: height .45s cubic-bezier(.22,1,.36,1); } /* straight under the ask: the lines line up with the field */
@@ -6556,7 +6560,11 @@ html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .mg-calc-nav .ibtn { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 8px; color: var(--ink); }
 .mg-calc-nav .ibtn:disabled { opacity: .3; cursor: default; background: none; }
 .mg-today { margin-left: 8px; height: 30px; }
-.mg-calc-h .card-head-r { margin-left: auto; }
+.mg-calc-h .card-head-r { order: 2; }
+/* the room between the arrows and Day/Week/Month is a spacer that grows, not the switch's own auto margin: when the switch fits it
+   sits at the right; when it wraps (a small laptop) it starts its own line on the left, under the date (Seth, Dec 18: "the
+   timeframe toggle should be left aligned under tuesday"), and the spacer stays behind on the date's line */
+.mg-calc-h::after { content: ""; order: 1; flex: 1 0 0px; }
 .mg-calc-h { flex-wrap: wrap; row-gap: 8px; } /* when the date, its arrows and Day/Week/Month don't fit the card, the switch takes the next line, as it does under 960 (overnight Dec 18: at 1024 it hung 37px off the 378px card) */
 .mg-crumb { display: inline-flex; align-items: center; gap: 6px; /* a way back is an arrow, like Back to recap */ height: 40px; margin-left: -8px; padding: 0 12px 0 6px; border-radius: 8px; font-size: 14px; font-weight: 500; color: var(--ink); transition: color .2s; }
 .mg-crumb:hover { color: var(--navy); }
@@ -9024,6 +9032,24 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 /* desktop: 64 on both sides of every page (was 32 left, 43 right: lopsided and tight to the sidebar). The cap grows by the
    same 53 so a wide window keeps the same content width */
 @media (min-width: 961px) { .content { padding-left: 64px; padding-right: 64px; max-width: 1247px; } }
+/* a wide monitor: the page keeps its one width (1247, so 1119 of content) and sits centred in the panel, not on its left with the
+   rest of the monitor empty (Seth, Dec 18, asked "what should we do?" for 2560: one content width per page, centred). --cx is the
+   margin each side; it's registered so it computes once, on .content against the scroll box, and reaches every band that bleeds
+   to the panel's left edge (the header band, Your Day's wave, a team's lead band) as a length. The top bar's docked copies (the
+   ask, the filters, the crumbs) take the same margin from the panel's width. Under ~1490 (1247 + the sidebar) it is 0: laptops
+   don't move. Where scrollbars are drawn, a wide window keeps a gutter on both sides so the page centres in the panel exactly as
+   the top bar does (the scroll box would otherwise be a scrollbar narrower than the bar above it). */
+@property --cx { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@media (min-width: 961px) { .scroll > .content { --cx: max(0px, calc((100cqw - 1247px) / 2)); margin-left: var(--cx); } }
+@media (min-width: 1500px) { .scroll { scrollbar-gutter: stable both-edges; } }
+.content::before { left: calc(-40px - var(--cx)); }
+.hw-wrap { left: calc(-32px - var(--cx)); }
+.lead-head::before { left: calc(-40px - var(--cx)); }
+@media (min-width: 961px) {
+  /* the top bar's copies start where the page's words start (64 in, was 32 and 37: left from before the page took 64 a side) */
+  .topbar-crumbs, .topbar-dock { left: calc(64px + max(0px, calc((100% - 1247px) / 2))); width: min(calc(100% - 128px), 1119px); }
+  .dock { left: calc(69px + max(0px, calc((100% - 1247px) / 2))); } /* % is the panel's width (they're placed against .main), as wide as the scroll box */
+}
 /* with 64 a side, a 1280 window leaves the ledger ~905 wide: it fits there (tighter cells) instead of scrolling its Trend away */
 @media (min-width: 961px) { .am-tbl { min-width: 0; } }
 @media (min-width: 961px) and (max-width: 1360px) { .am-tbl th, .am-tbl td { padding-left: 5px; padding-right: 5px; } .am-tbl td.am-trend svg { max-width: 52px; } .am-tbl .am-trend { padding-left: 8px !important; } .am-tbl :is(th, td).is-live { padding-left: 8px !important; } }

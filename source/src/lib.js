@@ -102,6 +102,14 @@ export const C = {
   brick: "#c2412c", // a status that needs you, light
   rail: "#d3dbe2", // a progress rail
 };
+// where each company number stands against its pace, kept once (App.jsx METRICS and CH_METRICS, Company Health's ARR card, the phone):
+// its percentage wears this colour on every page (Seth, Dec 18: "i like when the colors are ther percentage. or everything is the eact
+// same and cant tell whats going well or bad"; Company Health read its own copy and drew all of them graphite). The status words are
+// DESIGN-RULES' (berry behind, sea ahead, purple watch; the goals' Behind was already berry beside Net new's coral 86%); on pace
+// draws navy, the hierarchy's graphite (roleOf). The bars keep their data colours.
+export const STATUS = { felix: "on", total: "watch", nrr: "ahead", netnew: "behind", grr: "ahead", avg: "ahead", pay: "watch", gtm: "ahead" };
+const STATUS_INK = { on: C.navy, watch: C.purpleT, ahead: C.teal, behind: C.alert };
+export const inkOf = (k) => STATUS_INK[STATUS[k]];
 // a figure beside its ticks takes their colour, so the number and its bar read as one thing (Seth, Dec 17: "make the numbers
 // purple that are next to the progress to show the relationship"; Work's teal % beside its teal ticks already did). Every step of
 // the purple ramp (purple, the lilacs, Onboarding's gradient) reads as purpleT, the purple set for text on paper; any other tick
