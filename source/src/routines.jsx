@@ -2,7 +2,9 @@
 // It shows what it noticed, what it would do, when, who sees it, and a real preview (what it would have done with work in
 // front of you right now). Change it in plain words, or say not this. Approve is one click: it turns on and runs on the
 // deck in front of you; Turn off is always there.
+import { LongText } from "./longtext.jsx";
 import React, { useEffect, useRef, useState } from "react";
+import { H } from "./heavy.js";
 import { createPortal } from "react-dom";
 import { Field } from "./forms.jsx";
 import { motion, AnimatePresence } from "motion/react";
@@ -59,14 +61,15 @@ const SEED = [
     whens: ["When you promise something with a date"], sees: "Only when one is at risk", seeOpts: ["Only when one is at risk", "A Monday list of all of them"],
     checks: [["Dates you give in chats and email", "north"], ["Asks you said yes to", "north"]],
     runs: [["Brightwater hand-off", "Oct 22", "Kept, a day early"], ["Coastline pricing", "Oct 17", "Kept (sample)"]] },
-  { id: "premortem", t: "Pre-mortem", agent: "riley", crew: ["riley", "calvin", "orin"], stage: "on", when: "When a deal enters its last 5 days", last: "Coastline Brokers, running now", piece: "rt-premortem",
-    about: "How the deal could slip, worked out as if it already had, with an owner on each risk.",
-    brief: "Work out how the deal could slip as if it already had. Name each risk in a line, say what makes you think so, and put an owner on it. Add them to the deal’s forecast. If nothing real turns up, say that and stop.",
+  { id: "premortem", t: H("Pre-mortem", "Pre-mortem before every new-logo deal over $50K that has sat in Contract out for more than nine days"), agent: "riley", crew: ["riley", "calvin", "orin"], stage: "on", when: "When a deal enters its last 5 days", last: H("Coastline Brokers, running now", "Coldwell Banker Realty, Greater Boston, 140 agents: running now, 3 of 6 checks back"), piece: "rt-premortem",
+    about: H("How the deal could slip, worked out as if it already had, with an owner on each risk.", "How the deal could slip, worked out as if it already had: legal, security, budget, the champion and the competitor, each risk with an owner and a date to clear it by."),
+    brief: H("Work out how the deal could slip as if it already had. Name each risk in a line, say what makes you think so, and put an owner on it. Add them to the deal’s forecast. If nothing real turns up, say that and stop.", "Work out how the deal could slip as if it already had, starting from the last three deals like it that did. Name each risk in a line, say what makes you think so, and put an owner and a date on it. Add them to the deal’s forecast and tell the deal’s owner in their morning summary, not in a separate message. If nothing real turns up, say that in one line and stop; never pad the list to look thorough."),
     roles: { riley: "Runs it, owns the forecast", calvin: "Past deals like it", orin: "Who's gone quiet" },
     shared: { team: "Sales", since: "Dec 2", users: 9 }, /* Sam shared it with Sales; 9 have taken it (sample) */
     whens: ["When a deal enters its last 5 days", "When a deal enters its last 10 days"], sees: "On the deal, in its forecast", seeOpts: ["On the deal, in its forecast", "On the deal and on the Dashboard"],
-    checks: [["Past deals like it that slipped", "calvin"], ["The champion going quiet", "orin"], ["Legal and security pace", "riley"]],
-    runs: [["Coastline Brokers", "Today", "Running"], ["Harbor Point Realty", "Oct 19", "1 risk, cleared (sample)"]] },
+    checks: H([["Past deals like it that slipped", "calvin"], ["The champion going quiet", "orin"], ["Legal and security pace", "riley"]],
+      [["Past deals like it that slipped at the same stage, and why", "calvin"], ["The champion and the economic buyer going quiet on email and calls", "orin"], ["Legal and security review pace against their last software purchase", "riley"], ["Budget sign-off: who signs, and whether the quarter's budget is already spent", "riley"], ["A competitor in the deal: who, and what they offered", "orin"], ["Onboarding capacity for a 140-agent brokerage in the month it closes", "calvin"]]),
+    runs: [[H("Coastline Brokers", "Coldwell Banker Realty, Greater Boston, 140 agents"), "Today", "Running"], [H("Harbor Point Realty", "Harbor Point Realty & Associates, Northern Virginia and DC"), "Oct 19", H("1 risk, cleared (sample)", "2 risks: legal review slipped a week and the champion went on leave; both cleared by the close (sample)")]] },
 ];
 SEED.forEach((r) => { R.list[r.id] = { owner: "sam", ...r }; }); /* Sam's, from what Sam does */
 const PM = ["Comparing it with 3 past deals that slipped at legal review", "Calvin: their legal team took 9 days the last time they bought software", "Orin: Priya hasn't opened the last two emails", "Riley: putting an owner on each risk"];
@@ -540,7 +543,7 @@ export function RoutineSheet({ id, from, host, onClose }) {
   return (<>
     {/* the page steps back behind it, the way a file does when it opens over a page */}
     <motion.div className="rt-veil" style={{ left: to.left - 23, top: to.top - 23, width: to.width + 46, height: to.height + 46 }} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.3 } }} exit={{ opacity: 0, transition: { duration: 0.3, delay: 0.15 } }} />
-    <motion.div ref={ref} className="fd-open fd-grow rt-sheet" role="dialog" aria-label={r.t}
+    <motion.div ref={ref} className="fd-open fd-grow rt-sheet hz" role="dialog" aria-label={r.t} /* wears the hierarchy on its own, over Agents (not walked yet) */
       initial={{ ...from, opacity: 1 }} animate={{ ...to, opacity: 1, transition: SX2 }} exit={{ ...from, opacity: 0, transition: { default: SXC, opacity: { duration: 0.2, delay: 0.32 } } }}>
       <motion.div className="mt-clip" initial={{ borderRadius: 6 }} animate={{ borderRadius: 12 }} exit={{ borderRadius: 6 }} transition={SX2}>
         <div className="mt-body"><motion.div className="gw-in" style={{ height: to.height - 2.18, width: to.width - 2.18 }} initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.25, delay: 0.12 } }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
@@ -549,7 +552,7 @@ export function RoutineSheet({ id, from, host, onClose }) {
               <span className="fx-face"><span className="rt-faces">{who.map((a) => <AgentMark key={a} id={a} size={28} />)}</span></span>
               <div className="fx-h-l">
                 <p className="fx-who">{view === "run" && <button type="button" className="rt-back" onClick={() => setView("routine")}>{"←"} {r.t}</button>}<b>{nm}</b><span>{view === "run" ? "A run" : "Routine"}</span></p>
-                <h2>{view === "run" && p ? p.t : r.t}</h2></div>
+                <LongText as="h2" lines={2} text={view === "run" && p ? p.t : r.t} /></div>
               <div className="fx-h-r"><button type="button" className="ibtn fx-i" aria-label="Close" title="Close (Esc)" onClick={onClose}>{I("M3 3l8 8M11 3 3 11")}</button></div>
             </header>
             <div className="fx-b">{view === "run" && p ? <div className="fx-main"><RoutineRun p={p} /></div> : <RoutineSet id={id} full cur={p || null} onRun={p ? () => setView("run") : null} />}</div>

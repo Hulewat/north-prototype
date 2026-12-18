@@ -12,12 +12,19 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
 - Before making anything, look at what already exists: the product's component, its animation, an established move, a published
   prototype. Use that; never make a new version of something North already does (Seth, Dec 14: "why are you creating an animation
   new that already exists"). Then look at the result: no overlaps, nothing cut off, nothing crowding a label.
+- Build every component and every page from the hierarchy (DESIGN-RULES "Hierarchy"; Seth, Dec 17: "i want this built into the
+  rules and spacing and creating components"): name its parts by role first (words, detail, label, move), then take colour, type
+  and space from the tokens (`--words`, `--type-row`, `--step-group`), never a raw number. lint 26 and 27 check it on every page
+  that wears the layer. It's a foundation, not a job: no nightly run walks pages onto it.
 - The system page shows each component rendered on its own from the design system's bundle (ds.jsx), never a crop of the whole app
   and never a hand-drawn imitation. Serve the local test copy with `<meta charset="utf-8">` first, as the published wrapper does.
 - Watch the clock (Seth, Dec 15: a publish took 5 hours; "there should be a check on your side"). A big job may run long; it may
   never run unwatched. Before any step over about 10 minutes (a refresh, a long check, a big publish), tell Seth how long it will
   take, and schedule a check-in with send_later at twice that. When it fires and the step isn't done, find out why straight away
   (a restart kills background jobs and nothing resumes on its own) and tell Seth what happened and what's left; never just wait.
+  Every check runs under a timeout of about twice its normal time (a 30-second flow gets 60-90 seconds, never 10 minutes). A
+  timeout is a finding: look at why before running it again, never rerun it as it was (Seth, Dec 17: "why is checking 1 page
+  taking 42 mins"; a motion check froze at 1024 because the sidebar had folded Teams, and three reruns burned 25 minutes).
 - "North, taken apart" is the one design system. The North Components viewer is gone (Seth, Dec 15: "this project should be
   killed"); never make another way of showing the components.
 
@@ -30,10 +37,12 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
 - Day sessions run the quick checks (the defaults); the overnight run runs them with `--all`.
 
 ## Checking the phone before a publish (fast and free)
-1. `node tools/review/lint.js <area>` (areas: chat, day, dash, work, team, health, agents; about 40-60s, no model, no screenshots). It reads the page
+1. `node tools/review/lint.js <area>` (areas: chat, day, dash, work, team, health, agents, settings, about 40-60s each; desk, the desktop pages at 1024 and 2560, about 4 minutes, so give it 8; `LINT_PROGRESS=1` names each place as it starts, so a stall says where; no model, no screenshots). It reads the page
    and flags Seth's corrections that a script can test: thin controls, grey moves that look disabled, pills, white boxes with
    an edge, text under 11px, more than one move on a card, a name said twice, dividers that stop short. Fix every finding.
    Then `node tools/review/focus.js` (about 30s, the design system served): no field draws a stroke when you're in it.
+   When the change shows text people write (a title, a name, a brief, a row), `node tools/review/heavy.js` (about 3 minutes): the
+   same pages with the longest real content, at 1024, 2560 and the phone.
 2. Then the judgment questions, done by me on what I changed (no tool, a minute):
    - Can I act on it, and do I see the thing before I OK it?
    - Does it open the same way as its neighbours (slide in, Back top left)?

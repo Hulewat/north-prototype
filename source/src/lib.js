@@ -89,6 +89,13 @@ export const C = {
   brick: "#c2412c", // a status that needs you, light
   rail: "#d3dbe2", // a progress rail
 };
+// a figure beside its ticks takes their colour, so the number and its bar read as one thing (Seth, Dec 17: "make the numbers
+// purple that are next to the progress to show the relationship"; Work's teal % beside its teal ticks already did). Every step of
+// the purple ramp (purple, the lilacs, Onboarding's gradient) reads as purpleT, the purple set for text on paper; any other tick
+// colour (navy-fill, coral, teal) is the figure's colour as it is.
+export const figFor = (c) => { const h = /^#([0-9a-f]{6})$/i.exec(c || ""), m = h ? h[1].match(/../g).map((x) => parseInt(x, 16)) : (/rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(c || "") || []).slice(1).map(Number);
+  if (m.length !== 3) return c; const [r, g, b] = m; return b > r && b > g && r > g ? C.purpleT : c; };
+
 // Categories in a chart are one navy family, deepest first, never cycled; "everything else" is always last and takes the
 // next step (2 named + the rest = the first three). Salmon is kept for pace and target, so it is the one thing that pops.
 // Grey is never a category (grey = not filled yet). Five steps at most; past that, rank them in horizontal bars.

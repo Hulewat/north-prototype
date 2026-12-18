@@ -1,3 +1,4 @@
+import { HEAVY } from "./heavy.js";
 // Who is on each team at Fello's size today (about 130 people). The leads are the prototype's own people; everyone else is a sample
 // name with a real-shaped role, so the header's team menu holds a team's true headcount. Engineering fills this from the HR system.
 const FIRST = ["Ava", "Marcus", "Priya", "Dev", "Hannah", "Omar", "Grace", "Leo", "Nina", "Tyler", "Mei", "Andre", "Sofia", "Ben", "Rosa", "Kai", "Elena", "Jamal", "Chloe", "Ravi",
@@ -6,7 +7,7 @@ const FIRST = ["Ava", "Marcus", "Priya", "Dev", "Hannah", "Omar", "Grace", "Leo"
 const LAST = ["Chen", "Okafor", "Patel", "Rivera", "Kim", "Haddad", "Nguyen", "Brooks", "Silva", "Moreno", "Walsh", "Ito", "Grant", "Novak", "Reyes", "Shah", "Lund", "Ortiz",
   "Price", "Adeyemi", "Fischer", "Costa", "Hayes", "Jain", "Murphy", "Sato", "Bauer", "Diaz", "Ellis", "Khan", "Lopez", "Mendes", "Park", "Quinn", "Ross", "Tan", "Vega", "Ward"];
 let n = 0;
-const nm = () => { const k = n++; return `${FIRST[(k * 7) % FIRST.length]} ${LAST[(k * 11) % LAST.length]}`; };
+const nm = () => { const k = n++; return HEAVY && k % 5 === 0 ? ["Alexandra Montgomery-Vanderbilt", "Maximilian Okonkwo-Fairweather", "Anastasia Papadopoulou-Reyes"][(k / 5) % 3] : `${FIRST[(k * 7) % FIRST.length]} ${LAST[(k * 11) % LAST.length]}`; }; // ?heavy: every fifth name the longest a real roster has
 const many = (count, role) => Array.from({ length: count }, () => ({ n: nm(), role }));
 // [lead keys with their role on this team], then everyone else
 export const ROSTER = {

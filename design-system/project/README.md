@@ -1,4 +1,4 @@
-North is Fello's AI chief of staff. It reads like a sharp colleague's notes on warm paper: navy words, one quiet grey, color only where it means something, and hierarchy made from space rather than size.
+North is Fello's AI chief of staff. It reads like a sharp colleague's notes on warm paper: graphite words, navy only for what you can act on, color only where it means something, and hierarchy made from space rather than size.
 
 ## A foundation, not a cage
 
@@ -21,6 +21,9 @@ What's fixed is what everything is built from: the tokens (color, type, spacing,
 
 - One surface, edge to edge: no drop shadows, no white surfaces or outlines, never a box inside a box.
 - Inside a block, two sizes and two weights; in a small space, one difference at a time. More emphasis comes from room, not size.
+- Words by role: `--words` (graphite) is what you read, `--detail` (slate) the context beside it, `--label` (mute) a label you glance at, `--move` (navy) only what you can act on and what's on. A section's title (`--text-section`, 18/600) outranks its rows by size and weight.
+- Space in three steps you can see: a name sits on what it names (`--step-on`, 6), a new group is clearly further (`--step-group`, 48; 40 on the phone), a new section further again (`--step-section`, 104; 80 on the phone). Never one even step down a page.
+- A component is built from these: its colours, type and gaps are tokens, never raw numbers.
 - Color means one thing: salmon is pace and target, berry is behind, aqua is ahead, purple is agents. Grey is never a category.
 - The main call sits on the left; everything else sits on the right, on one line. Dividers run full width.
 - Hover grows from the pointer, selection grows where you clicked, things open where they sit. Nothing pops on, and nothing moves by itself.

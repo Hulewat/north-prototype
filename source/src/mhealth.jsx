@@ -22,6 +22,7 @@ import { DR_PRESETS } from "./daterange.jsx";
 import { TEAM_SIZES, FELIX } from "./drop.jsx";
 import { SPEC } from "./motion-spec.js";
 import { C } from "./lib.js";
+import { useHierarchy } from "./hz.js";
 
 const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1];
 const H = SPEC.health[1], STRENGTH = H.heat[1][0], PAL = H.heatPalette[1].default; // desktop's heat colours, as its dials start
@@ -134,6 +135,7 @@ function Attention({ onOpen }) {
 const oneLine = (f) => { const m = /^pace (\S+) of (\S+)$/.exec(f || ""); return !m ? f : /^\$/.test(m[2]) ? `of ${m[2]} target` : `target ${m[2]}`; };
 const LANE_ID = /^(\d+)-(\d+)$/;
 export function MHealth({ onMenu, onBack, onAsk, framed }) {
+  useHierarchy();
   // a lane's number opened from the address (a desktop window narrowed on it): open it as the page arrives
   const [det, setDet] = useState(() => { const m = /^#metric-(\d+-\d+)$/.exec(typeof location !== "undefined" ? location.hash : ""), x = m && pinTile(m[1]); return x ? { kind: "metric", x, from: null } : null; });
   const open = (r, c, el) => { const x = pinTile(`${r}-${c}`); if (x) setDet(openFrom("metric", x, el)); };

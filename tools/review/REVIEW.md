@@ -41,6 +41,29 @@ These come from Seth's own corrections. Each was a real miss that he had to find
 7. Is any name, count, status, date or step said twice in the same area? (A name beside a face. "Today · Lisa" under "Lisa needs
    your OK". "Step 5 of 6" under the step. "4 moving" above a list of four. "Needs you" under every row.)
 7b. Is there a heading over something that already says what it is ("Meetings · Today" over a calendar strip showing the month and today)? Cut it.
+7c. Does a line tell the person something they already know about themselves (their team, what their seat sees, their time zone)?
+   Only they see it, so it's news to no one (Seth, Dec 16: "team sees timezone who cares"). Spend the room on something they
+   can't see anywhere else.
+7d. Click every move and row: does where it lands answer what you clicked for? A link to a page that says nothing about the thing
+   you clicked (an agent's row in Settings opening Agents' team photo) is a dead end: make it not a link, or open the answer in
+   place (Seth, Dec 16: "what would clicking the agents and taking me here do ... is that the best path?").
+7e. Could a number read against someone for work that isn't theirs (a sales agent's level for someone in Product, a count that a
+   light month can't move)? Measure what's theirs, show only what's theirs (Seth, Dec 16: "you can't level up and it will be
+   counted against you for no reason").
+7i. Does a salmon dot on a bar or a row (a pace dot, a mark) draw any outline? It shouldn't (Seth, Dec 17). lint's dot check. A point on a line or area chart keeps its paper ring: that's on purpose (Seth, Dec 17).
+7j. Does a figure beside its ticks take their colour (purple ticks, purple number)? Does a page's lead sit on its name (6) at
+    the detail size, regular weight, not 16/500 a gap below (Seth, Dec 17)?
+7h. Does every row in a list end on the same edge? A bar, a figure, a move or a face that ends a row sits at the row's end, and the
+   name takes the room the row has (Seth, Dec 17: "the percentages should be right aligned to the end"). lint 28.
+7g. Is it built from the hierarchy (DESIGN-RULES "Hierarchy")? Words in graphite, detail in slate, navy only on a move or what's
+   on; a section's title one real step over its rows; space in three steps you can see, never even. Every colour, size and gap
+   a token. lint 26 and 27 check a page that wears the layer; a new component is checked by reading its CSS for raw numbers.
+7f. Does it hold with the longest real content (a deal named "Coldwell Banker Realty, Greater Boston, 140 agents", a meeting title
+   that runs to a sentence, a name like "Alexandra Montgomery-Vanderbilt")? Run `node tools/review/heavy.js` (about 3 minutes; it
+   opens the prototype with `?heavy=1`, which swaps each sample for its long version through the data). A title row whose menus
+   sit on its right gives the title a floor and drops the menus under it below that floor; a menu grows to its longest name up to
+   the screen and ends in an ellipsis past it; a tab is one line (Seth, Dec 16: "make sure this all works when there is a lot of
+   text").
 8. Is there smaller secondary text that could be folded into the line above, or cut? Secondary text has to tell me something
    nothing else on the screen does. Details are added with intention, never to fill. If it's there to fill, it's a finding.
 
@@ -401,8 +424,8 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   field drops the subject. DESIGN-RULES.md "Asking".
 
 ### The phone's team pages: nothing cut off, nothing touching, every row goes somewhere (Dec 15)
-- A name that doesn't fit takes a second line; never an ellipsis on something you need to read. lint.js "cut off with an ellipsis"
-  (a message preview in a list is the one exception).
+- Long content is cut with an ellipsis and the rest is one click away: the tile or row it's in opens it whole (no tooltip of its own),
+  or on its own a click shows it in North's tooltip (LongText). lint.js "cut with no way to the rest" (Seth, Dec 17).
 - A chart's labels never overlap: at a phone's width every other week shows, counted from now. lint.js "chart labels overlap".
 - A tile on a team's page doesn't repeat the team ("GRR", not "Customer Value GRR").
 - Every row opens something; one with nothing of its own asks North about it. Tap every kind of row before calling a page done

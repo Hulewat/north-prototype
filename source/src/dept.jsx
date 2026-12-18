@@ -17,6 +17,7 @@ import { TeamOwn, TeamRead, TeamGoals, TeamTools, MarketingScore } from "./teams
 import { getWho } from "./seat.js";
 import { ROSTER } from "./team-roster.js";
 import { Dd } from "./meetings.jsx";
+import { useHierarchy } from "./hz.js";
 const andList = (a) => (a.length < 3 ? a.join(" and ") : `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}`);
 
 const REDUCED = prefersReduced();
@@ -152,6 +153,7 @@ function LaneSection({ r, M, P, open, sel, onPick, i, E }) {
 }
 
 export function Department({ M, scrollRef, dept, focus, go, replay, numbers, goals, ask }) {
+  useHierarchy(); // every team page wears the hierarchy: Sales first, the rest once Seth had seen it (Dec 17)
   const { E } = M.ctx;
   const D = DEPTS[dept] || { score: 0, lead: "", lanes: [], people: [] };
   const rows = LANES.map((l, r) => [l, r]).filter(([l]) => (D.lanes ? D.lanes.includes(l[0]) : l[1] === dept)).map(([, r]) => r);

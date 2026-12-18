@@ -2,6 +2,14 @@
 
 What the prototype still renders against the system above, checked on December 9. Ranked by how much each one shows; each has the fix that brings it back. What has already been brought back is listed at the end, so nobody fixes it twice.
 
+## Not yet on the hierarchy (Dec 17)
+
+The foundation (DESIGN-RULES "Hierarchy": words by role, type by role, three steps of space) is the system. A page is drift until
+it's walked onto it under `html.hz`. On it: Settings, Your Day, every team page, Work, Agents, and what opens over a page (a file, a task,
+a breakdown, a routine), which wears it on its own root (`.hz`) so the page under it keeps its look. Still to walk: the
+Dashboard, Company Health, ARR movement, the chat, and their phone twins. Each walk
+is one page, both widths and the phone, checked with lint 26 and 27 before it counts.
+
 ## Still open
 
 | # | What | Where | Fix |
@@ -18,6 +26,7 @@ What the prototype still renders against the system above, checked on December 9
 These break a default and stay, because they read well where they are:
 
 - Company Health's purple for 70–84% (tiles, bars and heat map), with berry for under 70%.
+- Agents is the team on white, not cream: its photos are shot on white (Figma 166:950).
 - Customer Value's Q4 renewals: purple for healthy, lilac for watch, salmon for at risk.
 - Marketing's channel rows stepping purple to lilac by rank.
 

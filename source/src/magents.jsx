@@ -16,6 +16,7 @@ import { useWho } from "./seat.js";
 import { showView } from "./files.jsx";
 import { SPEC } from "./motion-spec.js";
 import { toMotion } from "./lib.js";
+import { useHierarchy } from "./hz.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 const D = Object.fromEntries(Object.entries((SPEC.agents && SPEC.agents[1]) || {}).map(([k, v]) => [k, Array.isArray(v[1]) ? v[1][0] : v[1]])); // desktop's Agents dials, as they start
@@ -23,6 +24,7 @@ const at = (e) => e.currentTarget;
 const stOf = (r) => (r.stage === "on" ? "On" : r.stage === "off" ? "Off" : "Needs your OK"); // desktop's RoutineTiles words
 
 export function MAgents({ onMenu, onBack, onAsk, onDraft }) {
+  useHierarchy(); // Agents wears the hierarchy (Dec 17)
   // the team you were on, desktop's and the phone's alike
   const [k, setK0] = useState(() => { try { const v = localStorage.getItem("north:agents-team"); return TEAMS.some((t) => t.k === v) ? v : "riley"; } catch (e) { return "riley"; } });
   const setK = (v) => { setK0(v); try { localStorage.setItem("north:agents-team", v); } catch (e) {} };

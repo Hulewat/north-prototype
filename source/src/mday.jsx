@@ -20,6 +20,7 @@ import { Bar } from "./work.jsx";
 import { useTick } from "./goals.jsx";
 import { AGENTS } from "./agents.jsx";
 import { C } from "./lib.js";
+import { useHierarchy } from "./hz.js";
 
 const NAVY = C.navy, EASE = [0.22, 1, 0.36, 1];
 const RISE = (i = 0) => ({ initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: EASE, delay: Math.min(i, 14) * 0.03 + 0.04 } } });
@@ -224,6 +225,7 @@ function NewMeeting({ init, onClose }) {
 
 
 export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
+  useHierarchy(); // Your Day wears the hierarchy (Seth, Dec 17)
   const who = useWho(), name = NAME[who] || "there";
   useTick(true);
   const [dec, setDec] = useState(null), [meet, setMeet] = useState(null), [jobsOn, setJobsOn] = useState(false), [day, setDay] = useState(0), [view, setView] = useState("day"), [nm, setNm] = useState(null);

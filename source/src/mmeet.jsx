@@ -10,6 +10,7 @@
 //   Agenda for next time, Make the deck    →  the same
 //   Transcript: search, parts, lines       →  search and the parts across the top (tap one to jump), lines full width,
 //                                             ‹ › to the transcript of the meeting before/after
+import { LongText } from "./longtext.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { createPortal } from "react-dom";
@@ -172,7 +173,7 @@ export function MeetingPhone({ m, from, onBack, onDraft, onAsk }) {
   return (<>
     <Page label={`${m.t}, ${w.d}`} from={from} onBack={onBack} scrollRef={sc} foot={onAsk && <AskFoot about={m.t} onSend={(t) => onAsk({ text: t, about: m.t })} />}>
       <header className="mmt-h">
-        <h1>{m.t}</h1>
+        <LongText as="h1" lines={2} text={m.t} />
         {/* when and who, on one line: the date opens every meeting in the series; the faces open who was there */}
         <div className="mmt-when"><DateMenu weeks={m.weeks} wi={wi} set={setWi} label={(x) => `${shortDay(x.d)} · ${x.mins} min`} />
           <button type="button" className="mmt-who" aria-haspopup="dialog" aria-label={`Who was there: ${list(names)}`} onClick={() => setWho(true)}><span className="mmt-faces">{w.who.map((k, i) => <span key={k} style={{ zIndex: 10 - i }}><Face k={k} size={26} /></span>)}</span></button></div>
@@ -196,7 +197,7 @@ export function MeetingPhone({ m, from, onBack, onDraft, onAsk }) {
               <button type="button" className="mmt-trow-t" onClick={(e) => { setTaskFrom(measure(e.currentTarget.closest("li"))); setTaskOpen(t); }}><b>{t.t}</b><small>{t.who === me ? "You" : nameOf(t.who, me)}</small></button>
             </motion.li>; })}</AnimatePresence></ul></section>}
         {w.latest && m.agenda && m.agenda.length > 0 && <section className="mmt-sec"><h3>Next time · {m.next}</h3>
-          <ul className="mtm-rows mmt-rows">{m.agenda.map(([t, who, s]) => <li key={t}><div className="mtm-r is-still"><Face k={who} size={32} /><span className="mtm-rt"><b>{t}</b><small>{s}</small></span></div></li>)}</ul>
+          <ul className="mtm-rows mmt-rows">{m.agenda.map(([t, who, s]) => <li key={t}><div className="mtm-r is-still"><Face k={who} size={32} /><span className="mtm-rt"><LongText as="b" lines={2} text={t} /><small>{s}</small></span></div></li>)}</ul>
           {m.maker && (st.deck && st.deck[m.k] ? <p className="mmt-by"><Face k={m.maker} size={22} />{nameOf(m.maker, me)} is making the deck</p>
             : <button type="button" className="mmt-deck-b" onClick={() => askDeck(m.k)}>Make the deck</button>)}</section>}
 

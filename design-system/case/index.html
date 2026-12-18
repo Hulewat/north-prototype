@@ -263,7 +263,13 @@ pre.spec-out .s { color: var(--teal); }
 .tpr { position: absolute; left: 36px; font-size: 14px; font-weight: 500; color: var(--navy); white-space: nowrap; }
 .tpr.on { color: var(--coral); }
 
-@media (max-width: 1100px) {
+/* 1024 to 1100: the side panel stays on the right at 260px, so the page never scrolls inside a scroll (Seth, Dec 16: "keep the side
+   panel on the right down to 1024 at 260px"; it used to drop under the page, which then scrolled in its own 520px box) */
+@media (max-width: 1100px) and (min-width: 1024px) {
+  .app { grid-template-columns: 184px minmax(0, 1fr) 260px 0; }
+  .app.wide { grid-template-columns: 184px minmax(0, 1fr) 0 0; }
+}
+@media (max-width: 1023px) {
   .app, .app.wide { grid-template-columns: 196px minmax(0, 1fr); grid-template-rows: 56px minmax(520px, 1fr) auto; height: auto; } /* .wide too: it held three columns at every width */
   .app.wide { height: 100dvh; grid-template-rows: 56px minmax(0, 1fr); } /* a page with no side panel has the whole screen */
   .side { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--line); }
@@ -1159,6 +1165,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     let left, top; if (T - ch - 8 >= 0 && !who.lead) { top = T - ch - 8; left = cl(L + 12, 0, W - cw); } else { top = cl(T + (who.lead ? 24 : 12), 0, H - ch); left = Rr + 8 + cw <= W ? Rr + 8 : cl(L - cw - 8, 0, W - cw); }
     if (first) { card.style.transition = "none"; card.style.left = left + "px"; card.style.top = top + "px"; const o = from || { x: left + cw / 2, y: top + ch }; card.style.transformOrigin = `${o.x - left}px ${o.y - top}px`; void card.offsetWidth; card.style.transition = ""; card.classList.add("is-on"); }
     else { card.style.left = left + "px"; card.style.top = top + "px"; } };
+  const rvC = (v, T, k = 0) => { const m = String(v).match(/^var\(--([\w-]+)\)$/), t = m && k < 4 && (T.color?.tokens || []).find((y) => y.name === m[1]); return t ? rvC(t.value.light, T, k + 1) : v; }; /* a role token (words, move…) is the colour it names, so it joins that colour's box */
   const KDOC = [["readme", "Read me"], ["colour", "Color"], ["type", "Type"], ["space", "Spacing and radius"], ["motion", "Motion"], ["crew", "Crew"], ["new", "Make a component"]]; /* what to show is the Rules */
   const KITID = new Set([...KDOC.map(([id]) => "f-" + id), ...KIT.comps.map((c) => "c-" + c.id)]);
   const SECS = {}, SEC_OF = {}; /* sections of components: s-<name> -> its components; and which section each component is in */
@@ -1507,7 +1514,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     const FSIZE = { kask: [428, 224], huddle: [804, 453] }; /* the Overview's copies of these are cut (bento-films.py CROP) */
     const vid = (id) => { const f = FSIZE[id] ? { w: FSIZE[id][0], h: FSIZE[id][1] } : FILMS[id] || {}; return `<div class="bn-v"><video muted playsinline loop preload="auto" src="img/bento/${id}.mp4" poster="img/bento/${id}.jpg" data-id="${id}" style="max-width:min(100%,${f.w || 1070}px);max-height:min(100%,${f.h || 600}px)"></video></div>`; }; /* each at its real size or smaller, never past it */
     const film = (id, c, r) => tile("bn-film", c, r, PART["film-" + id] ? "film-" + id : "", FNAME[id] || PN("film-" + id), vid(id));
-    const cols = [], seen = {}; (T.color?.tokens || []).forEach((x) => { const v = String(x.value.light).toLowerCase(); if (seen[v]) return seen[v].n.push(x.name); seen[v] = { v, n: [x.name] }; cols.push(seen[v]); });
+    const cols = [], seen = {}; (T.color?.tokens || []).forEach((x) => { const v = String(rvC(x.value.light, T)).toLowerCase(); if (seen[v]) return seen[v].n.push(x.name); seen[v] = { v, n: [x.name] }; cols.push(seen[v]); });
     // ---- the Overview: North's eye candy. The crew and their animals big, each with their name lit by North's light; North's own
     // pieces turned into patterns (the mark wrapped in its charts, a field of K keys, the questions people ask, tick meters woven at an
     // angle, the ring too big for its box); and the micro moments close up (the hover, the keys, Ask North, voice). Each plays its move
@@ -2785,8 +2792,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   const NEWC = { grow: "New information goes into the part that already carries that kind of thing. A new component only when nothing in the system can hold it.",
     tags: { group: "Actions, Surfaces, Voice, Lists, Cards, Data, Charts or Chat", status: "In the product, Exploring (built to try something, outside the rules on purpose) or Off the rules today (it drifts; the fix is written down)",
       usedOn: "the pages it appears on", move: "the motion it makes (Open, Read, Ask, Act, Move around), every timing from motion-spec.js", states: "each named by what changes, never by where it is",
+      roles: "its parts by role, from the foundation: which words are words, detail or a label and which are a move (the only navy); each part's type (section, group, row, detail); where its space falls (on, group, section). Tokens, never a raw colour, size or gap",
       rules: "the rules it keeps, and any it breaks on purpose with the reason", use: "its real props, and the file and line it lives on", live: "the route and selector of the running one, so its page shows the real thing" },
-    steps: ["Build it in the product (source/src). If it's still a question, build it on Sam's seat and tag it Exploring. Timings come from motion-spec.js, never a number in the code.",
+    steps: ["Name its parts by role before drawing anything (DESIGN-RULES, Hierarchy): its words, detail, labels and moves; the type each takes; its three steps. Then build it from the tokens: color: var(--words), font: var(--type-row), gap: var(--step-group). A part that needs a fourth step or a new role is a call for Seth, not a new number.",
+      "Build it in the product (source/src). If it's still a question, build it on Sam's seat and tag it Exploring. Timings come from motion-spec.js, never a number in the code.",
       "Write its README in design-system/project/components/<Name>/README.md: what it is, its states, how it behaves, the rules it keeps, its code.",
       "Tag it in design-system/case/parts.src.json: kit, group, status, used, states, rules, use, and live (the route and the selector of the running one).",
       "If it moves, give it its tracks, each from a motion token, so Watch it and Take it apart work.",
@@ -3187,7 +3196,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
   function showDoc(f) { fdoc.scrollTop = 0; const T = KIT.tokens || {}, row = (a, n, v, u, cls = "") => `<div class="tk ${cls}" data-v="${esc(v)}">${a}<b>${esc(n)}</b><code>${esc(v)}</code><span>${esc(u || "")}</span></div>`;
     let body = "", title = KDOC.find(([d]) => d === f)[1], sub = "";
     if (f === "new") { sub = "How North grows: when something new is a component, what every component carries, and how it gets in without the rules boxing it out.";
-      const T2 = { group: "Group", status: "Status", usedOn: "Used on", move: "Its move", states: "States", rules: "Rules", use: "Use it", live: "Live" };
+      const T2 = { roles: "Built from", group: "Group", status: "Status", usedOn: "Used on", move: "Its move", states: "States", rules: "Rules", use: "Use it", live: "Live" };
       body = `<div class="md"><h5>Grow one before adding one</h5><p>${esc(NEWC.grow)}</p></div><h6>What every component carries</h6>`
         + Object.entries(NEWC.tags).map(([k, v]) => `<div class="tk nt"><b>${T2[k]}</b><span>${esc(v)}</span></div>`).join("")
         + `<h6>To add one</h6>` + NEWC.steps.map((x, i) => `<div class="tk nt"><b>${i + 1}</b><span>${esc(x).replace(/(source\/src|design-system\/[\w/<>.&;-]+|tools\/[\w/.-]+|motion-spec\.js|drift\.md)/g, "<code>$1</code>")}</span></div>`).join("")
@@ -3198,18 +3207,18 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
          (Adobe's advice: an evocative layer over functional tokens, never instead of them). Port and starboard are a ship's red and
          green lights: behind and ahead. Flare marks where you need to be. Aurora is the agents */
       const CN = { navy: "True North", "navy-fill": "Deep Water", "navy-hover": "Undertow", "chart-1": "Polar Night", "chart-2": "Blue Hour", "chart-3": "Fjord", "chart-4": "Glacier", "chart-5": "Frost", mtd: "First Light",
-        ink: "Graphite", mute: "Fog", line: "Rime", edge: "Shoreline", "grey-0": "Snow", "grey-1": "Mist", "grey-2": "Drift", "grey-5": "Ash", "grey-8": "Basalt",
+        graphite: "Graphite", slate: "Slate", ink: "Smoke", mute: "Fog", line: "Rime", edge: "Shoreline", "grey-0": "Snow", "grey-1": "Mist", "grey-2": "Drift", "grey-5": "Ash", "grey-8": "Basalt",
         paper: "Chart Paper", hover: "Breath", sec: "Haze", ring: "Halo", "page-top": "Horizon", coral: "Flare", alert: "Port", teal: "Starboard", "teal-ink": "Patina", purple: "Aurora", "purple-text": "Borealis" };
-      const GR = [["Navy", /^navy/], ["Charts", /^(chart-|mtd)/], ["Text and lines", /^(ink|mute|axis|line|edge|rule|baseline)$/], ["Greys", /^grey-/], ["Surfaces", /^(paper|well|sel|tray|tray-line|hover|sec|ring|bubble|page-top)$/], ["Meaning", /./]];
+      const GR = [["Navy", /^navy/], ["Charts", /^(chart-|mtd)/], ["Text and lines", /^(graphite|slate|words|detail|label|ink|mute|axis|line|edge|rule|baseline)$/], ["Greys", /^grey-/], ["Surfaces", /^(paper|well|sel|tray|tray-line|hover|sec|ring|bubble|page-top)$/], ["Meaning", /./]];
       const seen = {}, groups = GR.map(([g]) => [g, []]); /* one box per value: a token that repeats a value joins the box it repeats */
-      (T.color?.tokens || []).forEach((x) => { const v = String(x.value.light).toLowerCase(); if (seen[v]) return seen[v].names.push(x); const gi = GR.findIndex(([, re]) => re.test(x.name)); seen[v] = { v, names: [x] }; groups[gi][1].push(seen[v]); });
+      (T.color?.tokens || []).forEach((x) => { const v = String(rvC(x.value.light, T)).toLowerCase(); if (seen[v]) return seen[v].names.push(x); const gi = GR.findIndex(([, re]) => re.test(x.name)); seen[v] = { v, names: [x] }; groups[gi][1].push(seen[v]); });
       body = `<div class="cgr">${groups.flatMap(([, xs]) => xs).map((c, i) => { const k = CN[c.names[0].name] || c.names[0].name, lt = lumOf(c.v) > 0.45 || /^rgba/.test(c.v); return `<button class="cb${lt ? " is-lt" : ""}${i === 0 ? " is-hero" : ""}" style="--c:${esc(c.v)}" data-v="${esc(c.v)}" data-k="${esc(k)}" data-n="${esc(c.names.map((x) => x.name).join(", "))}" data-u="${esc((c.names.find((x) => x.usage) || {}).usage || "")}" aria-label="Copy ${esc(k)}, ${esc(c.names.map((x) => x.name).join(", "))}, ${esc(c.v)}"><span class="nm">${esc(k)}</span></button>`; }).join("")}</div>`; }
     if (f === "type") { sub = `One family, ${esc((T.type?.families?.sans || "").split(",")[0].replace(/"/g, ""))}. Hierarchy comes from space and weight, not from more sizes.`;
       body = (T.type?.groups || []).map((g) => `<h6>${esc(g.name)}</h6>` + g.styles.map((y) => `<div class="ty"><div class="smp" style="font-size:${y.fontSize};line-height:${y.lineHeight};font-weight:${y.fontWeight};letter-spacing:${y.letterSpacing || 0}">${esc(y.sample || y.name)}</div><div><b>${esc(y.name)}</b><code>${esc([y.fontSize, y.lineHeight].join("/"))} · ${y.fontWeight}${y.letterSpacing ? " · " + esc(y.letterSpacing) : ""}</code>${esc(y.usage || "")}</div></div>`).join("")).join(""); }
     if (f === "space") { sub = "The steps everything is spaced by, the corners, and the only shadows North allows, drawn to scale.";
       const sp = T.spacing?.tokens || [], gp = (xs, g) => `<div class="sp-gp"><div class="sp-row">${xs.map((x) => `<button class="sp-s" data-k="${esc(x.name)}" style="--v:${parseFloat(x.value)}" aria-label="${esc(x.name)}, ${esc(x.value)}"><i></i><code>${parseFloat(x.value)}</code></button>`).join("")}</div><span>${g}</span></div>`;
       const smp = { "radius-check": "width:16px;height:16px", "radius-row": "width:72px;height:28px", "radius-card": "width:64px;height:40px", "radius-frame": "width:80px;height:52px" };
-      body = `<h6>Spacing</h6><div class="sp-steps">${gp(sp.filter((x) => /^space/.test(x.name)), "Between things")}${gp(sp.filter((x) => /^page/.test(x.name)).sort((a, b) => parseFloat(a.value) - parseFloat(b.value)), "Page padding")}</div>`
+      body = `<h6>Spacing</h6><div class="sp-steps">${gp(sp.filter((x) => /^step-(on|group|section)$/.test(x.name)), "The three steps")}${gp(sp.filter((x) => /^space/.test(x.name)), "Between things")}${gp(sp.filter((x) => /^page/.test(x.name)).sort((a, b) => parseFloat(a.value) - parseFloat(b.value)), "Page padding")}</div>`
         + `<div class="sp-bd"><div class="dw" id="spDw"></div><div class="dwi" id="spIn"></div></div>`
         + `<h6>Radius</h6><div class="rd"><div class="dw" id="rdDw"></div><div class="rd-l">${(T.radius?.tokens || []).map((x) => `<button class="rr" data-k="${esc(x.name)}" data-v="${parseFloat(x.value)}"><i style="${smp[x.name] || "width:40px;height:28px"};border-radius:${esc(x.value)}"></i><b>${esc(x.name)}</b><span>${esc(x.usage || "")}</span></button>`).join("")}<div class="dwf" id="rdF"></div></div></div>`
         + `<h6>Shadow</h6><div class="shs">${(T.shadow?.tokens || []).map((x) => `<button class="sh" data-k="${esc(x.name)}"><div class="sh-v">${SHV[x.name] ? SHV[x.name](x.value) : `<i style="width:64px;height:40px;border-radius:8px;box-shadow:${esc(x.value)}"></i>`}</div><b>${esc(x.name)}</b><span>${esc(x.usage || "")}</span><code>${esc(shDesc(x.value))}</code></button>`).join("")}</div>`; }

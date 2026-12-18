@@ -5,26 +5,38 @@ What's been found and not fixed yet. Anything noticed while working on something
 
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
-## Tonight (Seth, Dec 16, 12:24: "Add to tonight"). Do these first, in this order, before the "To fix" list
-1. Ship the Dec 16 overnight branch first. Seth said it: merge `overnight/2026-12-16` into main (built files: take main's, then
-   rebuild), run the checks, publish the prototype and the system (CLAUDE.md, "When a component changes"), write published.txt.
-   This one time the run pushes to main and publishes to the live links. Tonight's own fixes then go on a new branch as usual.
-2. The system page under 1100 wide scrolls inside a scroll: the side panel (the agents' file, or a part's notes) drops under the
-   page, so the window scrolls to reach it while the page above scrolls in its own 520px box (Type at 1024: 2133 tall in 520).
-   Seth's call: keep the side panel on the right down to 1024 at 260px (the page gets about 568). Then case-scroll.js counts
-   the nested scroll as a failure at every width (drop its "known" exception), and case-align runs clean at 1024 on every page.
-3. Desktop's open tile at 1024 is broken (before Dec 16 too): the side panel keeps 420px, the chart gets about 230px, its tabs ride
-   over the title and its key stacks. The side panel scales with the tile (or stacks under the chart below about 900px), and the
-   chart draws at its real width.
-4. At 1024 the Dashboard's ARR card and the ARR movement page scale a 1079-wide viewBox down to about 620px: axis and month labels
-   come out about 6px, and the Dashboard card has a hole above its plot. Draw them at their real width (as GeoCtx charts do) so
-   type stays 11px at every width. Then a desktop check at 1024: no chart label under 9px, as lint's check 5 does on the phone.
-5. lint's surface checks (white box with an edge, pills, grey moves) read only the phone. Give lint a desktop pass at 1024 and
-   2560 over the Dashboard (a tile open), Company Health, ARR movement and a file page, so a white dropdown on a cream tile is
-   caught there too. Prove it on a build from before --dd-fill (LINT_FILE). Start from the day's sweep: every visible dropdown on
-   every desktop page (and a filter bar docked in the top bar) with its fill and the surface under it; a white one on cream fails.
-
 ## To fix
+- Dec 17 (for tonight): Company Health arrives late at 2560: Dashboard › Company Health's page starts moving 0.75-1.2s after the click, some runs and not others, on the build before tonight's walk too (north-turns, the flow added tonight; 1024 passes). Its first draw (the heatmap's 35 squares, the ARR chart, the tiles) holds the turn; find what the mount spends and make the page start on time.
+- Dec 17: Company Health's heatmap at 1024 shows four of its five columns and cuts the fourth mid-word at the card's edge ("Pipeline crea"); the fifth (Joint booked ARR … Felix health) is only reached by scrolling sideways, with nothing saying it's there. Same before tonight's walk.
+- (Dec 17, the hierarchy review) Cut off at 1024: 9 of Sales' 12 tile names end in an ellipsis, and two read "Outbound d…", so
+  you can't tell them apart; Work's in-progress detail cuts a figure in half ("$40.0…"), still cut at 2560 with room to spare.
+  Names take two balanced lines (or the grid drops a column under 1180); a detail line never cuts a number. On main too.
+- (Dec 17, the review) Past the edge at 1024: Your Day's Day/Week/Month runs ~37px past the calendar card; Work's owner names
+  overhang the list edge 6-7px. Under ~1180 the switch sits under the date. On main too.
+- (Dec 17, the review) Sales' deck block at 1024: ~350px empty under the deck while Who's on v14 wraps each seller to 3-4 lines.
+  Under 1180 stack What changed and Who's on v14 under the deck, full width.
+- (Dec 17, the review) At 2560 every page's content sits left with 55% of the monitor empty, and Your Day has two right edges
+  (the ask bar and decisions end ~1150, the calendar ~1418). One content width per page, centred in the panel.
+- (Dec 17, the review) Your Day says 7 tasks on desktop and 6 on the phone for the same person: one count.
+- (Dec 17, the review) Not yet on the hierarchy, still navy words: a file page and a doc page (rings, figures, a white box with
+  an edge around the rings, ~5px ring labels), the phone's call and need pages' title indented ~35px off the gutter by the face.
+- (Dec 17) shoot.js can't reach the phone's jobs sheet, meeting faces, date menu, task page or transcript (on main too): its
+  selectors are stale, so the screenshot review never sees those pages. And several shots come out byte-identical (10/11/12).
+- (Dec 17) Sales' Account executives rows: the figure column ("$150K of $120K") runs about 45px past the page's right edge at
+  1440, on main too (seen walking Sales onto the hierarchy). The row's figure needs the width the others' do, or the ticks give
+  way. Check every team's tick rows (Marketing's channels, Customer Value's renewals) for the same.
+- (Dec 17) The system page: a part's notes (an absolute .side on a wide page, e.g. #c-Answer) sometimes land under the page
+  (y1256, the window's width) instead of on the right: main at 1200, tonight's branch at 1024, 3.5s after opening. Both builds,
+  different widths each run: its placement is a race. Find what positions it and place it once, after layout.
+- (Dec 17) NIGHTLY's first-night tools still aren't built: same.js (one part measured across every phone page) and
+  foundation.js's day pass. (heavy.js was built in the day, Dec 17.)
+- (Dec 17) A menu that opens with a clip-path reveal (mgUnit, mgUnitR, wkMenu: the people menu on a team page, Previous meetings,
+  Create) can't be clicked outside its first corner until its 0.62s open ends: the browser hit-tests the clip it started from, so
+  a click on a lower row lands on what's under the menu (Sales: a name over the tiles opens the tile). Seen on main. Fix in the
+  one place menus open (reveal with something that doesn't clip hit-testing, or hold pointer-events on what's under the menu while
+  it opens), then add the click during the open to north-turns.
+- (Dec 17) heavy.js still has no data for: a long message and a long conversation in the chat, 40 comments on a file and a task,
+  a meeting with 14 people, a 30-slide deck with a long What changed. Each needs sample people and data first.
 - The narrow desktop (561–960 wide) is now what anyone shrinking a window sees (Dec 16), but nothing checks it: turn() steps
   aside below 960, and north-turns, lint and case-align never open it. Seen at 960/800/600: the foot bar's fade sits over the
   last card. Add 800 to the day checks and every width down to 561 to `--all`.
@@ -61,7 +73,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   page covered before the grow covers it.
 - The sidebar's fold to its rail (a question asked from a page opens the chat full and folds the sidebar): its collapse button
   jumps 8px in one frame, from its place in the header to position absolute, left 4px (shell.html .is-rail .side-head
-  .ibtn:last-child; only `right` is transitioned). Seen by north-turns.js at 2560, Dec 15. Pre-existing.
+  .ibtn:last-child; only `right` is transitioned). Seen by north-turns.js at 2560, Dec 15. Pre-existing. Still there Dec 17, every run (7-9px, main and the branch).
 - At 2560, a React render (about 160ms of scripts) sometimes lands while ⌘K's chat fades in (north-turns.js, 1 run in 5).
 - A new chat's texture takes about 170ms to build once Ask North has arrived (it now waits for the turn, so it never stalls the
   fade, but typing in that moment waits for it). Build it in pieces, or once ahead of time.
@@ -94,6 +106,19 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- Dec 17: Net new ARR's 86% is coral on the Dashboard's tile (desktop and phone) and graphite on Company Health's phone scoreboard: the Dashboard reads METRICS (text coral), Company Health CH_METRICS (text navy). One number, two colours; which is it?
+- Dec 17: the same number in two colours on one team page. Onboarding's tile says 5.9d over in Company Health's purple (70-84% of target, kept on purpose Dec 10) and its Q4 goal card says Over in berry, for TTV 20.9d against 15. Customer Value and RevOps have the same split. Which language wins on a team page?
+- (Dec 17, the hierarchy review) Said more than once: the meeting's reminder visuals appear four times (summary, task, quote,
+  Decided) and the agenda repeats the summary's numbers; the call page's detail line repeats its paragraph's first sentence;
+  "Goal was 40" repeats "Book 40 expansion deals"; a goal tile's Behind or Ahead repeats what its bar and "$1.09M short" say.
+  The reviewer would cut each repeat. Cut them, or keep any on purpose?
+- (Dec 17, the review) Sales' Practice cards run to five type styles (initials, name, role, "Will push on", the push, the foot)
+  and the foot breaks at its dots; the reviewer would keep the name and the push, and make the foot say what a click does
+  ("Practice with Priya"). Part of the lint 25 question above.
+- Rows that mix more than two type styles (lint 25, the crew row's mistake: "more type styles and its just messy"). Tonight it
+  prints notes, not failures: 84 across the phone and desktop, most of them the phone's "what to pay attention to" rows (name,
+  figure, a coloured %, the person) and Work's list rows (up to 8 on desktop). Make it a rule everywhere (and the overnight
+  folds each row to two), or only for settings-like lists?
 - Settings' crew levels, on hold (Seth, Dec 16: "it still needs to be thought out"). Open: levels count volume, so someone who
   doesn't use an agent (not in sales) can't move and it reads against them; levels 2 to 4 unlock nothing. Proposed, not agreed:
   only the agents that work for your seat, one unlock each ("works without asking"), measured on the last 20 drafts OK'd as
@@ -103,6 +128,11 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   film). Keep it, or open it where it never covers a neighbour's label?
 
 ## Done (day)
+- Dec 17: long content. `source/src/heavy.js` (`?heavy=1`; `H(short, long)` in the data files) and `tools/review/heavy.js` (Agents,
+  a routine's page, Work, a deck, Your Day, the meeting in the calendar and the list, Sales and its people; 1024, 2560, 393). Fixed
+  at the source: the meeting's title row wraps its menus under a long title; Work's tabs keep one line at 1024; every tab is one
+  line (.seg); the phone's menus grow to the longest name and end in an ellipsis past the screen. Your Day's List at one column
+  (1024): the meeting list was still pinned, so the recap scrolled up over it (on main too); it now scrolls with the page.
 - Dec 16: Settings, desktop and phone (settings.jsx, msettings.jsx; #settings, the sidebar's foot and the phone menu's More): you,
   what agents do without asking, what reaches you, connected apps. lint has a settings area; north-turns opens it from the sidebar.
 - Dec 16: routines carry no preset "Only" filters: a routine is what the person already does, and narrowing it is theirs to say in what it does (Seth).
@@ -140,6 +170,17 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
 ## Done overnight
+- Dec 17: shipped the Dec 15 and 16 overnight branches to main (merged, rebuilt, every check run, pushed; the system published as
+  v144 once Seth OK'd it). The ship's check caught Settings landing a frame late at 1024 (its layout classes after the first paint): fixed.
+- Dec 17 (Tonight 2): the system page keeps its side panel on the right from 1024 to 1100 at 260px; case-scroll fails a nested
+  scroll at every width now.
+- Dec 17 (Tonight 3): the open tile at 1024: its side scales (clamp 280 to 420), its chart draws at its real width, its tabs keep to
+  the chart column's edge.
+- Dec 17 (Tonight 4): the Dashboard's ARR chart, ARR movement's two charts and Company Health's ARR card draw at their real width
+  (labels 11.5 to 11.7px at every width, no hole above the Dashboard's plot).
+- Dec 17 (Tonight 5): lint's desktop pass (desk, 1024 and 2560): pills, a white box with an edge on cream, grey moves, chart labels
+  under 9px; proven on the build before --dd-fill.
+- Dec 17: the phone's #arr-movement address asks the menu's ARR movement question (it landed on Ask North's home).
 - Dec 16: desktop's team faces draw initials at 11px, never under, and the face over initials sits back 3px (dept.jsx Av20,
   shell.html .tf-faces), as the phone's do.
 - Dec 16: the system page's turn reads turn.leave and turn.arrive from motion.json instead of typing 180ms and 240ms.
@@ -167,3 +208,6 @@ None yet.
   fails again, so a real regression stands out. (The known 2560 sidebar snap repeats every run: a real one, still open.)
 
 
+- Dec 17: source/src/agents-log.jsx is imported nowhere (only tools/behaviors.mjs names it), and nothing shows it. Delete it, or wire it back in.
+- Dec 17: the phone's Customer Value tiles: "ceiling $5.50M · Under ceiling" and "pace $1.00M · $227K under" wrap their status onto a second line where the siblings hold one (on main too).
+- Dec 17 (for the Agents walk): the Agents page frame is pure white with a 1px edge (main.main: rgb(255,255,255)) where Work's is 59% white, so lint calls it "a white box with an edge on a cream surface"; and at 2560 its leads' list (ul.agt-resp) ends 341px short of its row.

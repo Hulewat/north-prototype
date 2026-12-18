@@ -8,7 +8,7 @@
 //
 // It opens each foundation, the Overview, a section and a move (--all: every section, move and foundation) for people and for
 // agents, and fails when two scrollbars are drawn side by side. A window that scrolls while the page inside it scrolls too
-// (under 1100 wide the side panel drops under the page) is printed as known (BACKLOG, "Needs Seth") until that layout is decided.
+// fails at every width: the side panel stays on the right down to 1024 (Seth, Dec 16), so nothing drops under the page.
 const { chromium } = require("playwright");
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const URL = process.argv[2] && !process.argv[2].startsWith("--") ? process.argv[2] : "http://127.0.0.1:8792/";
@@ -39,7 +39,7 @@ async function width(b, W) {
       await q.evaluate((h) => (location.hash = h), id); await q.waitForTimeout(1600);
       const m = await q.evaluate(bars), who = aud === "audA" ? "agents" : "people";
       if (m.els.length > 1) found.push({ bad: true, t: `${who} · ${id}: ${m.els.length} bars side by side (${m.els.map((x) => `${x.el} at x${x.x}`).join(", ")})` });
-      else if (m.win && m.els.length) found.push({ bad: W > 1100, t: `${who} · ${id}: the window scrolls and ${m.els[0].el} scrolls inside it${W > 1100 ? "" : " (known, BACKLOG)"}` });
+      else if (m.win && m.els.length) found.push({ bad: true, t: `${who} · ${id}: the window scrolls and ${m.els[0].el} scrolls inside it` }); // at every width now: the side panel stays on the right down to 1024 (Seth, Dec 16)
     }
   }
   await q.close(); return found;

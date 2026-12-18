@@ -4,7 +4,9 @@ import { C as TK, setBand } from "./lib.js";
 // agents' work ticks itself, and anything late shows who chased it); and what's next time, with the doc or deck for it.
 // Past weeks sit behind the date. What the meetings left on you sits at the top of the page, the same rows as Home's.
 // Sample data throughout, drawn from the prototype's own people, figures and agent jobs.
+import { LongText } from "./longtext.jsx";
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { H } from "./heavy.js";
 import { motion, AnimatePresence, LayoutGroup, usePresence } from "motion/react";
 import { Av, agentJobs, choose, unchoose, moveOf, useGoals, NeedsYou, DotSphere, LetterLight } from "./goals.jsx";
 import { BOOKED, onBooked, workOf, busy as bookedBusy, TASKS, stepOf, dropTask, bookedChanged } from "./booked.js";
@@ -12,6 +14,7 @@ import { AGENTS, RowHover, SelIn } from "./agents.jsx";
 import { showFile, momentOf, TranscriptView, FILE_OF } from "./files.jsx";
 import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
+import { useHierarchy } from "./hz.js";
 const ME = () => getWho(); // "you" in a meeting is whoever's seat North is viewed from (Beyonce is "seth")
 
 const WHO_N = { seth: "You", paul: "Paul", heather: "Heather", jordan: "Jordan", caleb: "Caleb", sam: "Sam", lisa: "Lisa" };
@@ -89,11 +92,11 @@ const MEETINGS = [
         decided: ["Caleb’s team works Sam’s old demos first"],
         tasks: [
           { k: "o4-read", t: "Send a read on booked demos", who: "riley", due: "Oct 26", done: true, q: ["Riley, where are booked demos by Monday?", "Caleb", 9] }] }] },
-  { k: "mkt", t: "Marketing weekly", type: "Revenue", dow: 2, at: 600, dur: 30, days: "Tuesdays", next: "Tue, Nov 3", maker: "marco",
-    agenda: [["Portal launch", "lisa", "Inbound at 128% of pace"], ["Webinar no-shows", "marco", "A third of sign-ups don’t show"]],
+  { k: "mkt", t: H("Marketing weekly", "Marketing weekly: Portal launch, webinar no-shows and the Q4 paid budget"), type: "Revenue", dow: 2, at: 600, dur: 30, days: "Tuesdays", next: "Tue, Nov 3", maker: "marco",
+    agenda: H([["Portal launch", "lisa", "Inbound at 128% of pace"], ["Webinar no-shows", "marco", "A third of sign-ups don’t show"]], [["Portal launch at the 25 brokerages that signed up first, and what the next 25 need", "lisa", "Inbound at 128% of pace since the launch, most of it from brokerages over 50 agents"], ["Webinar no-shows: a third of sign-ups don’t show, and most of them never open the reminder", "marco", "A third of sign-ups don’t show; reminders go out 24 hours before and are opened by 1 in 5"], ["The Q4 paid budget: where the last $40K goes", "paul", "Search is at $210 a demo; LinkedIn at $640"], ["The case study with Harbor Point Realty & Associates", "lisa", "Waiting on their legal team since Oct 12"]]),
     weeks: [
       { id: "mkt-10", d: "Tuesday, Oct 27", mins: 30, who: ["seth", "lisa", "caleb"], latest: true,
-        recap: "The Portal launch has inbound at 128% of pace. Webinar sign-ups are strong, but a third don’t show. Lisa wants the reminder visuals out before Thursday’s webinar.",
+        recap: H("The Portal launch has inbound at 128% of pace. Webinar sign-ups are strong, but a third don’t show. Lisa wants the reminder visuals out before Thursday’s webinar.", "The Portal launch has inbound at 128% of pace, most of it from brokerages over 50 agents. Webinar sign-ups are strong, but a third don’t show, and most of them never open the reminder. Lisa wants new reminder visuals out before Thursday’s webinar, sent at two hours as well as at a day. Paul wants the last $40K of the Q4 budget moved from LinkedIn to search, where a demo costs a third as much."),
         decided: ["Reminder visuals go out before Thursday’s webinar"],
         confirm: [{ k: "m10-ns", t: "Pull last month’s webinar no-show list", who: "marco", due: "Thu", q: ["Can we see who signed up and didn’t show last month?", "Lisa", 12] }],
         tasks: [
@@ -391,7 +394,7 @@ function Recap({ m, wk, next, inCard }) {
             {/* reading the transcript, the title says so: it swaps in place, the same lift as everything else here */}
             <div key={tx ? "title-tx" : "title-rc"} className={`mg-rc-top${seenTx.current ? " mg-swap" : ""}`}>{tx
               ? <><h2 className="mg-name">Transcript:</h2><span className="mg-d">{m.t}, {w.d.split(", ").pop()}</span></>
-              : <><h2 className="mg-name">{m.t}:</h2><span className="mg-d">{w.d}</span></>}</div>
+              : <><LongText as="h2" className="mg-name" text={`${m.t}:`} tip={m.t} /><span className="mg-d">{w.d}</span></>}</div>
             {!tx && <div key="acts" className={`mg-rc-acts${seenTx.current ? " mg-swap" : ""}`}>
               {/* who was there: their faces open it; each person starts a chat with them, the first row with everyone, about this meeting */}
               <Dd cls=" is-who" right label={<span className="mg-faces" aria-label={`${w.who.length} people`}>{w.who.map((p, i) => <span key={p} style={{ zIndex: 10 - i }}><Av k={p} size={20} /></span>)}</span>}
@@ -429,7 +432,7 @@ function Recap({ m, wk, next, inCard }) {
         </LayoutGroup>
         {w.latest && <section className="mg-sec">
           <h3 style={{ "--i": n++ }}>Agenda<em>{m.next}</em></h3>
-          <ol className="mg-ag">{m.agenda.map(([t, who, s], i) => <li key={t} style={{ "--i": n++ }}><span className="mg-n">{i + 1}</span><span className="mg-ag-t"><b>{t}</b><span>{s}</span></span><Av k={who} size={20} /></li>)}</ol>
+          <ol className="mg-ag">{m.agenda.map(([t, who, s], i) => <li key={t} style={{ "--i": n++ }}><span className="mg-n">{i + 1}</span><span className="mg-ag-t"><LongText as="b" lines={2} text={t} /><span>{s}</span></span><Av k={who} size={20} /></li>)}</ol>
           <div className="mg-make" style={{ "--i": n++ }}>
             {m.doc ? (!job ? <button type="button" className="rt-b" onClick={(e) => showFile(m.doc.file, e.currentTarget)}>Open the doc</button>
               : <span className="mg-by"><Av k={m.doc.who} size={20} />{nm(m.doc.who)} is writing the doc</span>)
@@ -829,6 +832,7 @@ export function Meetings({ M }) {
     </div>);
 }
 export function MeetingsPage({ M, head = null, ip = false } = {}) {
+  useHierarchy(!!head); // Your Day (the page with a head) wears the hierarchy (Seth, Dec 17)
   const headRef = useRef(null);
   useLayoutEffect(() => { const a = headRef.current, cc = a && a.closest(".content"), st0 = document.documentElement.style; if (!a || !cc) return;
     const go = () => setBand(`${Math.round(a.getBoundingClientRect().bottom - cc.getBoundingClientRect().top + 28)}px`);

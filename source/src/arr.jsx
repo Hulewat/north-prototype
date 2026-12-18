@@ -119,11 +119,17 @@ function Table({ d, M, n0 }) {
     </div>);
 }
 
+// a plot draws at its real width, so its 11.7px labels stay 11.7px at every width (Seth, Dec 16 "Tonight" 4: at 1024 the 1079 viewBox
+// was scaled to ~620 and its labels came out ~6px). Before the first measure it draws at 1079, the width it was designed at
+function usePlotW() { const ref = useRef(null), [w, setW] = useState(0);
+  useLayoutEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth))); ro.observe(el); setW(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);
+  return [ref, w || 1079]; }
+
 // ---- the year by month: Home's ARR chart at full width. Measured months solid, the live month lighter, plan months dotted
 // outlines; hover a measured month and its bar turns into what built it, as on Home
 function YearChart({ d, M }) {
-  const [hi, setHi] = useState(null);
-  const Wv = 1079, Hv = 270, base = 251.7, top = 27.4; // the plan label is the plot's top line, right under the title
+  const [hi, setHi] = useState(null), [plotRef, Wv] = usePlotW();
+  const Hv = 270, base = 251.7, top = 27.4; // the plan label is the plot's top line, right under the title
   const plan = d.year === "2025" ? null : d.end[11];
   const vals = [...d.end, d.start], mn = Math.min(...vals), mx = Math.max(...vals), span = mx - mn;
   const step = [0.1, 0.2, 0.25, 0.5, 1, 2, 2.5, 5, 10].find((s) => span / s <= 5) || 10;
@@ -131,7 +137,7 @@ function YearChart({ d, M }) {
   const ticks = []; for (let v = lo; v <= mx + 1e-9; v += step) ticks.push(+v.toFixed(2));
   const fmtAx = (v) => (v === 0 ? "$0" : step < 1 ? `$${v.toFixed(step < 0.25 ? 1 : 2)}M` : `$${v}M`);
   const gx = Math.ceil(Math.max(...ticks.map((t) => labW(fmtAx(t), 11.7)))) + 12; // the gutter fits its widest label: the chart stands on the page's edge (Seth, Dec 16)
-  const bw = 39.8, pitch = (Wv - gx - 20) / 12, cx = (i) => gx + 20 + pitch * (i + 0.5) - 10;
+  const pitch = (Wv - gx - 20) / 12, bw = Math.min(39.8, pitch * 0.6), cx = (i) => gx + 20 + pitch * (i + 0.5) - 10; // bars keep 40% of their pitch as gap when the plot is narrow
   const kindOf = (i) => d.cols[i].g; // act | live | plan
   const barPath = (x, y, w, h, r) => { r = Math.min(r, w / 2, h); return `M${x} ${y + h}V${y + r}Q${x} ${y} ${x + r} ${y}H${x + w - r}Q${x + w} ${y} ${x + w} ${y + r}V${y + h}Z`; };
   const dim = (i) => (hi != null && hi !== i ? 0.45 : 1);
@@ -141,7 +147,7 @@ function YearChart({ d, M }) {
     <section className="am-sec-b am-in" style={{ "--i": 99 }}>
       <div className="am-sec-h"><h3>Ending ARR by month</h3></div>
       <div className="am-chart">
-        <div className="arr-plot" onPointerLeave={() => setHi(null)}>
+        <div className="arr-plot" ref={plotRef} onPointerLeave={() => setHi(null)}>
           <svg viewBox={`0 0 ${Wv} ${Hv}`} role="img" aria-label={`Ending ARR by month, ${d.year}, ${segName(d.seg)}`}>
             {ticks.map((v) => <g key={v}>
               <line x1={gx} x2={Wv} y1={Y(v) + 0.25} y2={Y(v) + 0.25} stroke={v === lo ? C.edge : C.line} strokeWidth="0.5" />
@@ -202,8 +208,8 @@ function YearChart({ d, M }) {
 // purple for Felix (coral stays pace's alone). Solid through the live month, dotted on through the plan, a dot on today
 const FELIX = C.purple;
 function TotalFelix({ d, M }) {
-  const [hi, setHi] = useState(null);
-  const Wv = 1079, Hv = 290, x1 = Wv - 96, top = 14, base = Hv - 34;
+  const [hi, setHi] = useState(null), [plotRef, Wv] = usePlotW();
+  const Hv = 290, x1 = Wv - 96, top = 14, base = Hv - 34;
   const hasF = d.felix.some((v) => v != null);
   const mx = Math.max(...d.end, ...(hasF ? d.felix.filter((v) => v != null) : [])), step = [0.5, 1, 2, 5, 10].find((s) => mx / s <= 5) || 10, hiV = Math.ceil((mx * 1.04) / step) * step;
   const X = (i) => x0 + (i / 11) * (x1 - x0), Y = (v) => base - (v / hiV) * (base - top);
@@ -226,7 +232,7 @@ function TotalFelix({ d, M }) {
     <section className="am-sec-b am-in" style={{ "--i": 100 }}>
       <div className="am-sec-h"><h3>Total ARR and Felix ARR</h3></div>
       <div className="am-chart">
-        <div className="arr-plot" onPointerLeave={() => setHi(null)}>
+        <div className="arr-plot" ref={plotRef} onPointerLeave={() => setHi(null)}>
           <svg viewBox={`0 0 ${Wv} ${Hv}`} onPointerMove={onMove} role="img" aria-label={`Total ARR and Felix ARR by month, ${d.year}, ${segName(d.seg)}`}>
             <defs>
               <clipPath id={`${id}-sw`}><motion.rect x={0} y={0} height={Hv} initial={{ width: 0 }} animate={{ width: Wv }} transition={{ duration: 1.1, ease: [0.45, 0, 0.2, 1], delay: 0.15 }} /></clipPath>

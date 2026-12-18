@@ -1,12 +1,173 @@
 #!/usr/bin/env node
 // lint.js: North's taste checks, read straight from the page (no screenshots, no model). About 30 seconds an area.
-// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work, team, health, agents, settings; omit for all)
+// Usage: node tools/review/lint.js [area,area]   (areas: chat, day, dash, work, team, health, agents, settings, desk; omit for all)
+// desk is desktop, at 1024 and 2560: its surfaces (pills, white boxes with an edge, grey moves) and chart labels under 9px
+// Pages that wear the hierarchy (html.hz) are also checked against it (26: three steps of space, 27: navy only for moves)
 // Each check is one of Seth's corrections turned into a rule a script can test. A finding prints the screen, the element and
 // what's wrong. Exit 1 when anything is found. Add a check here whenever Seth corrects something a script could catch.
 const path = require('path');
 const { chromium, devices } = require('playwright');
-const URL = 'file://' + path.resolve(process.env.LINT_FILE || path.resolve(__dirname, '../../index.html')); // LINT_FILE: check another build (to prove a new check catches the old bug)
-const AREAS = process.argv[2] ? process.argv[2].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health', 'agents', 'settings'];
+const URL = 'file://' + path.resolve(process.env.LINT_FILE || path.resolve(__dirname, '../../index.html')) + (process.env.LINT_QS || ''); // LINT_FILE: check another build (to prove a new check catches the old bug)
+const ALLW = process.argv.includes('--all'), ARGS = process.argv.slice(2).filter((a) => a !== '--all');
+const AREAS = ARGS[0] ? ARGS[0].split(',') : ['chat', 'day', 'dash', 'work', 'team', 'health', 'agents', 'settings', 'desk'];
+
+// desktop's surfaces (Seth, Dec 16 "Tonight" 5: "lint's surface checks read only the phone", so a white dropdown on a cream tile
+// passed on desktop), and its charts' labels (Tonight 4: at 1024 a chart scaled to its box drew 6px labels). Run at 1024 and 2560
+const DESK_CHECKS = () => {
+  const out = [], vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && c.visibility !== 'hidden' && +c.opacity > 0.05; };
+  const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
+  const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);
+  const grey = (s) => { const [r, g, b, a = 1] = rgb(s); if (a < 0.5) return false; const mx = Math.max(r, g, b), mn = Math.min(r, g, b); return mx - mn < 28 && mx > 100 && mx < 200; };
+  // the fill under an element: the first ancestor that paints one
+  const under = (e) => { for (let a = e.parentElement; a; a = a.parentElement) { const c = rgb(getComputedStyle(a).backgroundColor); if ((c[3] ?? 1) > 0.5) return c; } return [255, 255, 255, 1]; };
+  for (const e of [...document.querySelectorAll('body *')].filter(vis)) {
+    if (e.closest('.dialkit, [class*="dialkit"], svg')) continue;
+    const c = getComputedStyle(e), r = e.getBoundingClientRect(), rad = parseFloat(c.borderTopLeftRadius) || 0;
+    const filled = (rgb(c.backgroundColor)[3] ?? 1) > 0.05 && c.backgroundColor !== 'rgba(0, 0, 0, 0)', edged = c.boxShadow !== 'none' || parseFloat(c.borderTopWidth) > 0;
+    if (r.height >= 18 && r.height <= 52 && r.width > r.height * 1.6 && rad >= r.height / 2 - 1 && (filled || edged) && (e.innerText || '').trim()) out.push(`pill: ${name(e)}`);
+    // a white box with an edge on a cream surface (a dropdown that missed --dd-fill)
+    const [wr, wg, wb, wa = 1] = rgb(c.backgroundColor), [ur, ug, ub] = under(e);
+    if (wa > 0.9 && wr > 251 && wg > 251 && wb > 251 && edged && r.width > 40 && r.height > 20 && !(ur > 251 && ug > 251 && ub > 251) && !e.closest('.nav-active, nav, aside, .wk-pic, [class*="-pic"], [class*="cover"], [class*="thumb"], .bcv, .sd-fit, .sd-scale') && !(e.matches('.main') && e.querySelector('.agt'))) out.push(`white box with an edge on a cream surface: ${name(e)}`); // (Agents is the team on white on purpose: its photos are shot on white, Figma 166:950) // not the sidebar's selection, nor inside a picture of a page
+  }
+  const face = (x) => { for (let a = x, k = 0; a && k < 3; a = a.parentElement, k++) { const r = a.getBoundingClientRect(), c = getComputedStyle(a); if (r.width > 8 && r.width <= 44 && Math.abs(r.width - r.height) <= 2 && parseFloat(c.borderTopLeftRadius) >= r.width * 0.4 && (a.textContent || '').trim().length <= 3) return true; } return false; }; // a face drawn as initials is a picture, not words (Dec 17: the other teams' people)
+  for (const e of [...document.querySelectorAll('button, [role=button], a')].filter(vis)) {
+    const c = getComputedStyle(e), txt = (e.innerText || '').trim();
+    if ([...e.querySelectorAll('*'), e].filter((x) => [...x.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).every(face)) continue; // faces, with or without a chevron: a picture you open
+    if (!txt || txt.length > 40 || txt.includes('\n') || e.matches('[role=tab], [aria-pressed], [aria-selected]') || e.matches('.mg-mini-d.is-out') /* a month's calendar greys the days of the months beside it: the convention */ || e.closest('nav, aside, .sb, .side, [role=tablist], [role=menu], [role=listbox]')) continue;
+    if (grey(c.color) && (rgb(c.backgroundColor)[3] ?? 1) < 1) out.push(`grey move (looks disabled): ${name(e)}`);
+  }
+  // 25. a row speaks in at most two type styles, size, weight and colour together (Seth, Dec 16: Settings' crew row, a name, a level
+  // and the bar's %, was "more type styles and its just messy"; his rule: a small component never piles up sizes, colours, weights)
+  for (const row of [...document.querySelectorAll('li, [role=row], .mtm-r, .st-cr-r')].filter(vis)) {
+    if (row.querySelector('li, [role=row], .mtm-r') || row.closest('[role=menu], [role=listbox], .tip, [role=tooltip]')) continue; // the innermost rows; a menu's and a tip's are their own
+    const st = new Set();
+    for (const x of [row, ...row.querySelectorAll('*')]) { if (x.closest('svg, .wk-pic, [class*="-pic"], [class*="cover"], [class*="thumb"], .bcv') || !vis(x) || ![...x.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      if (x.parentElement && x.parentElement.childElementCount > 6 && (x.textContent || '').trim().length <= 2) continue; // a shimmer's letters, each its own span
+      const c = getComputedStyle(x); st.add(`${Math.round(parseFloat(c.fontSize))}px ${c.fontWeight} ${c.color}`); }
+    // a note for Seth, not a failure, until he says how far it goes (the Work list's rows run to 8 styles)
+    if (st.size > 2) out.push(`note: a row in ${st.size} type styles (${[...st].join(' · ')}): ${name(row)}`);
+  }
+  // a chart's label under 9px as drawn (its font size times the svg's scale)
+  for (const t of document.querySelectorAll('svg text')) { if (!vis(t) || !t.textContent.trim() || t.closest('.wk-pic, [class*="thumb"], [class*="-pic"], [class*="cover"], [aria-hidden="true"]')) continue; // a thumbnail is a picture of a chart, drawn small on purpose
+    const svg = t.ownerSVGElement, vb = svg && svg.viewBox && svg.viewBox.baseVal, k = vb && vb.width ? svg.getBoundingClientRect().width / vb.width : 1, px = parseFloat(getComputedStyle(t).fontSize) * k;
+    if (px < 9) out.push(`chart label ${px.toFixed(1)}px (under 9): ${name(t)} in ${name(svg.parentElement)}`); }
+  // 28. a row's last thing ends at the row's end (Seth, Dec 17: "the percentages should be right aligned to the end it feels random
+  // right there in the middle"): a list row (a grid or flex row, wide and short) whose last piece with something in it stops more
+  // than 80px short of the row's end, while the row's other pieces leave that space empty, reads as a column that lost its place
+  const hasIn = (k) => (k.textContent || '').trim() || k.querySelector('svg, img, canvas, [class*="bar"], [class*="pr"]');
+  for (const row of document.querySelectorAll('li, [role=button], [class*="-r"], [class*="row"]')) { const c = getComputedStyle(row); if (!/grid|flex/.test(c.display) || c.flexDirection === 'column' || !vis(row) || row.closest('nav, aside, svg, [role=menu], [role=listbox], [role=tablist], .wk-pic, [class*="thumb"], [class*="-pic"]')) continue;
+    const r = row.getBoundingClientRect(); if (r.width < 400 || r.height > 120) continue;
+    const kids = [...row.children].filter((k) => getComputedStyle(k).display !== 'none' && k.getBoundingClientRect().width > 0 && hasIn(k)); if (kids.length < 3) continue;
+    if (kids.some((k) => kids.some((q) => q.getBoundingClientRect().top >= k.getBoundingClientRect().bottom - 2))) continue; // a grid of tiles over two lines (Agents' agents) isn't a row: its last line may stop short
+    const last = kids[kids.length - 1], lr = last.getBoundingClientRect(), padR = parseFloat(c.paddingRight) || 0;
+    // where the last piece's own content ends (a cell can run to the edge while what's in it stops in the middle)
+    let end = lr.left; for (const d of [last, ...last.querySelectorAll('*')]) { const q = d.getBoundingClientRect(); if (q.width > 0 && q.height > 0 && (d === last ? false : true) && (d.children.length === 0 || /svg|img/i.test(d.tagName))) end = Math.max(end, q.right); }
+    // a column that runs to the row's end with its words set left (a table's owner column) is a column: only a piece whose own cell
+    // stops short, or that has empty cells after it, has lost its place
+    const after = [...row.children].slice([...row.children].indexOf(last) + 1).some((k) => getComputedStyle(k).display !== 'none' && k.getBoundingClientRect().width > 0 && !hasIn(k));
+    const cellShort = r.right - padR - lr.right > 80;
+    const short = r.right - padR - end; if (short > 80 && (after || cellShort)) out.push(`a row's last piece stops ${Math.round(short)}px short of the row's end (right-align it, or let the name take the room): ${name(last)} in ${name(row)}`); }
+  return out;
+};
+
+// the hierarchy (DESIGN-RULES "Hierarchy"; Seth, Dec 17: "i want this built into the rules and spacing and creating components").
+// Run on any screen that wears the layer (html.hz), phone and desktop; a page not yet walked onto it isn't checked against it
+const HZ_CHECKS = () => {
+  // the whole page when it wears the layer (html.hz); otherwise only a sheet that wears it on its own (a routine opened over Agents)
+  const ALLHZ = document.documentElement.classList.contains('hz'); if (!ALLHZ && !document.querySelector('.hz')) return []; const IN = (e) => ALLHZ || !!e.closest('.hz');
+  // the whole page, not just its first screen: a colour is wrong below the fold too (Dec 17: the Dashboard's board passed while it
+  // sat under the fold); what a scroller has scrolled away still counts, what a box clips away doesn't
+  const out = [], vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); if (!(r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth && c.visibility !== 'hidden' && +c.opacity > 0.05)) return false;
+    for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const ac = getComputedStyle(a); if (+ac.opacity < 0.05) return false; if (ac.overflow === 'visible' || /auto|scroll/.test(ac.overflowY)) continue; const q = a.getBoundingClientRect(); if (r.bottom <= q.top || r.top >= q.bottom) return false; } return true; };
+  const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
+  const own = (e) => [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+  const face = (x) => { for (let a = x, k = 0; a && k < 3; a = a.parentElement, k++) { const r = a.getBoundingClientRect(), c = getComputedStyle(a); if (r.width > 8 && r.width <= 44 && Math.abs(r.width - r.height) <= 2 && parseFloat(c.borderTopLeftRadius) >= r.width * 0.4 && (a.textContent || '').trim().length <= 3) return true; } return false; }; // a face drawn as initials is a picture, not words (Dec 17: the other teams' people)
+  const SKIP = 'svg, .dialkit, [class*="dialkit"], .tip, [role=tooltip], [aria-hidden="true"], .wk-pic, [class*="-pic"], [class*="thumb"], [class*="cover"], .bcv, .sr, .sr-only, input, textarea, [contenteditable]';
+  // 26. three steps you can see: a section's or a group's name sits on what it names, clearly closer to it than to what's above
+  // (Seth, Dec 16: "the spacing between sections is all even and the spacing of subtitles"). Measured in the column the name sits
+  // in: the nearest box under it and the nearest above it
+  // a box is what's drawn: a text's own lines (a heading's block runs the column's width, its words don't), or a picture or control
+  const drawn = (e) => { if (!own(e)) return e.getBoundingClientRect(); const rg = document.createRange(); rg.selectNodeContents(e); return rg.getBoundingClientRect(); };
+  const boxes = [...document.querySelectorAll('body *')].filter((e) => !e.closest(SKIP) && (own(e) || /^(IMG|BUTTON|LI|SVG)$/i.test(e.tagName)) && vis(e)).map((e) => [e, drawn(e)]).filter(([, q]) => q.width > 0 && q.height > 0);
+  for (const h of [...document.querySelectorAll('h2, h3, h4, .dh-sec, .st-gh, .mst-gh, .mhm-h h3, [role=heading]')].filter((e) => IN(e) && vis(e) && !e.closest(SKIP + ', header, nav, aside, [role=menu], [role=dialog]'))) {
+    const r = drawn(h), over = (q) => q.left < r.left + Math.max(40, r.width * 0.5) && q.right > r.left;
+    { const t = document.elementFromPoint(Math.min(innerWidth - 1, r.left + 4), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); if (t && !h.contains(t) && !t.contains(h)) continue; } // under a sheet (a routine over Agents): not this page's spacing to judge
+    let below = Infinity, above = Infinity;
+    // a box a sheet covers isn't seen (Dec 17: Company Health's rows under an opened tile counted as 6px above the tile's name)
+    const seen = (e, q) => { const x = q.left + q.width / 2, y = q.top + q.height / 2; if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return true; const t = document.elementFromPoint(x, y); return !t || t === e || e.contains(t) || t.contains(e); };
+    for (const [e, q] of boxes) { if (h.contains(e) || e.contains(h) || !over(q)) continue;
+      if ((q.top >= r.bottom - 1 ? q.top - r.bottom < below : r.top - q.bottom < above) && !seen(e, q)) continue;
+      if (q.top >= r.bottom - 1) below = Math.min(below, q.top - r.bottom); else if (q.bottom <= r.top + 1) above = Math.min(above, r.top - q.bottom); }
+    if (!isFinite(below) || !isFinite(above) || below > 120) continue;
+    // a name in a card's header strip (a divider under it, the card's frame round it) is on what it names by construction: the strip
+    // and the frame group it (Company Health's Department heatmap, its filters 57px above at 1024)
+    { let strip = false; for (let a = h.parentElement, k = 0; a && k < 3; a = a.parentElement, k++) { const c = getComputedStyle(a), b = a.getBoundingClientRect(); if (parseFloat(c.borderBottomWidth) >= 1 && c.borderBottomStyle !== 'none' && b.bottom >= r.bottom - 1 && b.bottom <= r.bottom + below + 1 && b.width > r.width * 1.5) { strip = true; break; } } if (strip) continue; }
+    if (above < below * 1.5 + 8) out.push(`a name as far from what it names (${Math.round(below)}px) as from what's above it (${Math.round(above)}px): ${name(h)}`);
+  }
+  // 27. words by role: navy is for a move and what's on. Navy words you can't act on read as a link that doesn't work
+  const NAVY = 'rgb(9, 53, 85)', MOVE = 'a, button, [role=button], [role=tab], [role=option], [role=menuitem], [role=switch], [role=link], label, select, summary, [aria-selected="true"], [aria-current], [aria-pressed="true"], .is-on, .on, .is-sel, .is-now'; // .is-now: the step being worked on is what's on
+  let hit = 0; for (const e of document.querySelectorAll('body *')) { if (hit > 6 || !own(e) || !IN(e) || e.closest(SKIP + ', ' + MOVE)) continue;
+    if (getComputedStyle(e).color !== NAVY || !vis(e) || face(e)) continue;
+    let acts = false; for (let a = e, k = 0; a && k < 5; a = a.parentElement, k++) if (getComputedStyle(a).cursor === 'pointer') { acts = true; break; } // a row you can click is a move
+    if (!acts) { out.push(`navy words you can't act on (words are graphite, detail slate): ${name(e)}`); hit++; } }
+  // 27c. a row you can open is still words (the walk's calls): navy on a row's name or figure reads as one big link (Dec 17's
+  // reviewer: Work's Done names, Sales' Files, the phone's tile rows, still navy after the walk because the row is a button)
+  { let hit = 0; for (const m of document.querySelectorAll('button, a, [role=button]')) { if (hit > 6 || !IN(m) || m.closest(SKIP + ', .sd, .sd-scale, .mdv-f, nav, aside, .side, [role=tablist], [role=menu], [role=listbox]') || m.matches('[role=tab], [aria-selected="true"], [aria-pressed="true"], .is-on, .on, .is-sel') || !vis(m)) continue;
+      const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg, .sd, .sd-scale, .mdv-f') && !x.closest(SKIP) && x.closest('button, a, [role=button]') === m && getComputedStyle(x).display !== 'none' && !face(x)); if (texts.length < 2) continue; // a picture of a slide or a file is the file's own words, not the row's
+      const nv = texts.find((x) => vis(x) && getComputedStyle(x).color === NAVY && !x.matches('em, .is-hot'));
+      if (nv) { out.push(`a row's words in navy (a row you can open is still words; its move is the navy): ${name(nv)} in ${name(m).slice(0, 40)}`); hit++; } } }
+  // 27d. a name that opens its description (the dotted underline) is still a name: words, not navy (Dec 17: the phone's opened tile
+  // titled Total ARR in navy on the Dashboard and Company Health; it's a button, so 27 and 27c passed it)
+  { let hit = 0; for (const e of document.querySelectorAll('body *')) { if (hit > 6 || !IN(e) || e.closest(SKIP)) continue; const c = getComputedStyle(e);
+      if (c.textDecorationStyle !== 'dotted' || !/underline/.test(c.textDecorationLine) || c.color !== NAVY || !vis(e) || !(e.textContent || '').trim()) continue;
+      out.push(`a name that opens its description in navy (it's still a name: words): ${name(e)}`); hit++; } }
+  // 27b. and the other way: a move whose only words came out graphite reads as a word you can't act on (Dec 17: Work's See 6 more,
+  // caught by eye after the walk). A row with a name and its detail is a row, not a text move: it has two or more texts
+  const GRAPHITE = 'rgb(35, 37, 40)';
+  for (const m of document.querySelectorAll('button, a, [role=button]')) { if (!IN(m) || m.closest(SKIP + ', nav, aside, .side, [role=tablist], [role=menu], [role=listbox], [role=tab]') || !vis(m)) continue;
+    if ([...m.querySelectorAll('img, canvas, video')].some((x) => x.getBoundingClientRect().height >= 40)) continue; // a picture you open (a lead's portrait in the org chart) is a tile: its name under it is words
+    { const c = getComputedStyle(m); if (c.textDecorationStyle === 'dotted' && /underline/.test(c.textDecorationLine)) continue; } // a name that opens its description: its dotted underline is the move, the name stays words (27d)
+    if (m.matches('[role=switch], [aria-checked]') || m.querySelector('[role=switch], [aria-checked], .tg, [class*="toggle"]')) continue; // a toggle row: its label is a word, the switch is the move (Settings, Hide weekends)
+    const kin = m.parentElement ? [...m.parentElement.children].filter((k) => k.tagName === m.tagName && k.className === m.className).length : 0;
+    if (kin >= 7) continue; // a grid of cells you can pick (a month's days) is words; the chosen one is what's on (DESIGN-RULES, the walk's calls)
+    const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg') && getComputedStyle(x).display !== 'none' && !face(x)); if (texts.length !== 1 || !vis(texts[0])) continue; // counted whether or not each is on screen: a row half past the screen's edge is still a row
+    if (getComputedStyle(texts[0]).color === GRAPHITE && (texts[0].textContent || '').trim().length < 48) out.push(`a move in graphite reads as a word (moves are navy): ${name(m)}`); }
+  return out;
+};
+
+// a salmon dot draws no outline (Seth, Dec 17: "why is there outlines on the salmon dots. there shouldnt be"): a small round mark
+// in the pace/coral salmon with a ring (a box-shadow or a border) around it. Run on the phone and on desktop
+// long content keeps its lines, at every width (Seth, Dec 17: "the long content needs truncate"; "we need to start implementing
+// truncating more or shortening especially on responsiveness"): a title or a name past two lines, or a one-line slot (a tile's or a
+// card's foot, a tab, a label) on a second line, is cut instead (LongText, or an ellipsis inside what opens it). A sentence is read whole
+const WRAP_CHECKS = () => { const out = [];
+  const vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && c.visibility !== 'hidden' && +c.opacity > 0.05; };
+  const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
+  const SENT = 'p, blockquote, [class*="quote"], [class*="read"], [class*="why"], [class*="dec"], .tip, [role="tooltip"], svg, .sd, .sd-scale, [class*="thumb"], [class*="cover"], [class*="-pic"], .mdv-f, .dialkit, [class*="dialkit"], textarea, [contenteditable]';
+  // its lines: what shows of a box that cuts its text (line-clamp, overflow), else the most lines any one run of its text breaks onto
+  // (two runs stacked on purpose, a word swapping in under another, aren't a wrap)
+  const lines = (e) => { const c = getComputedStyle(e), lh = parseFloat(c.lineHeight) || parseFloat(c.fontSize) * 1.3;
+    if (c.overflowY !== 'visible' || (c.webkitLineClamp && c.webkitLineClamp !== 'none')) return Math.round(e.getBoundingClientRect().height / lh);
+    let most = 0; const w = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
+    for (let t = w.nextNode(); t; t = w.nextNode()) { if (!t.textContent.trim() || !t.parentElement || !vis(t.parentElement)) continue; const r = document.createRange(); r.selectNodeContents(t);
+      // only the lines that show: a rolling figure keeps its other digits in a column its window hides
+      let T = -1e9, B = 1e9; for (let a = t.parentElement; a; a = a.parentElement) { const ac = getComputedStyle(a); if (ac.overflowY !== 'visible' || ac.overflowX !== 'visible' || a === e) { const q = a.getBoundingClientRect(); T = Math.max(T, q.top - 1); B = Math.min(B, q.bottom + 1); } if (a === e) break; }
+      const tops = new Set([...r.getClientRects()].filter((q) => q.width > 1 && q.top + q.height / 2 > T && q.top + q.height / 2 < B).map((q) => Math.round(q.top / 4))); most = Math.max(most, tops.size); }
+    return most; };
+  let hit = 0;
+  for (const e of document.querySelectorAll('h1, h2, h3, h4, b, strong, [class*="name"], [class*="title"]')) { if (hit > 6 || !vis(e) || e.closest(SENT) || !(e.textContent || '').trim()) continue;
+    const n = lines(e); if (n > 2) { out.push(`runs ${n} lines (cut it to its lines, the rest a click away): ${name(e)}`); hit++; } }
+  for (const e of document.querySelectorAll('.mt-foot > span, .mhm-key-f > span, .mhm-goal-f > span, .agt-cb > em, [role="tab"], .mwk-tabs button, .seg button')) { if (hit > 6 || !vis(e) || e.closest(SENT) || !(e.textContent || '').trim()) continue;
+    const n = lines(e); if (n > 1) { out.push(`a one-line slot on ${n} lines (cut or shorten it): ${name(e)}`); hit++; } }
+  // a foot whose verdict went to its own line: the foot is one line, the verdict whole at its end
+  for (const f of document.querySelectorAll('.mt-foot, .mhm-key-f, .mhm-goal-f, .agt-cb')) { if (!vis(f)) continue; const kids = [...f.children].filter(vis); if (kids.length < 2) continue;
+    const bx = kids.map((k) => k.getBoundingClientRect()); if (bx.some((a) => bx.some((q) => q.top >= a.bottom - 2))) { /* one sits wholly under another: two lines */ out.push(`a foot on two lines (one line, its verdict whole at the end): ${name(f)}`); if (++hit > 6) break; } }
+  return out; };
+const DOT_CHECKS = () => { const out = [], SAL = 'rgb(255, 114, 92)';
+  for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (r.width < 6 || r.width > 26 || Math.abs(r.width - r.height) > 1.5 || r.bottom < 0 || r.top > innerHeight) continue;
+    const c = getComputedStyle(e); if (c.backgroundColor !== SAL || !(parseFloat(c.borderTopLeftRadius) >= r.width / 2 - 1 || c.borderTopLeftRadius === '50%')) continue;
+    if ((c.boxShadow && c.boxShadow !== 'none') || parseFloat(c.borderTopWidth) > 0 || (c.outlineStyle !== 'none' && parseFloat(c.outlineWidth) > 0)) out.push(`a salmon dot with an outline: ${e.tagName.toLowerCase()}.${[...e.classList].join('.')} (${c.boxShadow !== 'none' ? c.boxShadow : 'border ' + c.borderTopWidth})`); }
+  return out; };
 
 // the checks, run inside the page on whatever is on screen
 const CHECKS = () => {
@@ -77,11 +238,15 @@ const CHECKS = () => {
   // (a segmented control's segments sit together by design)
   for (const e of [...document.querySelectorAll(BTN)].filter((x) => vis(x) && !x.closest('.mhd-seg'))) { const n = e.nextElementSibling; if (!n || !n.matches(BTN) || !vis(n)) continue;
     const a = e.getBoundingClientRect(), b = n.getBoundingClientRect(); if (Math.abs(a.top - b.top) < 4 && b.left - a.right < 7.5) { out.push(`buttons ${Math.round(b.left - a.right)}px apart: ${name(e)}`); break; } }
-  // 12. nothing you need to read is cut off: a name or label that ends in an ellipsis because it didn't fit (Seth: "this is cut off").
-  // A message preview in a list is the one place a line may end that way
+  // 12. long content is cut and the rest is one click away (Seth, Dec 17: "the long content needs truncate and clicking on it brings up
+  // a tooltip"; it replaced Dec 15's "never an ellipsis"): an ellipsis inside something you open is fine (it opens whole); on its own it
+  // has to be a LongText that opens its tooltip. And a tooltip inside something you open is a tap meaning two things ("nor can it have
+  // one on a clickable tile on a phone")
   for (const e of [...document.querySelectorAll('body *')].filter(vis)) { const c = getComputedStyle(e); if (c.textOverflow !== 'ellipsis' || e.scrollWidth <= e.clientWidth + 1) continue;
     if (e.closest('.mh-conv, .mch-list, .nmc-conv, .mm-conv, [class*="prev"], .fm-b, .mwk-prev, .mhm-bmeta, .nmc-input, textarea')) continue;
-    out.push(`cut off with an ellipsis: ${name(e)}`); }
+    const opens = e.closest('button, a, [role="button"]:not(.lt)'); if (opens || e.matches('.lt.is-cut')) continue;
+    out.push(`cut with no way to the rest (open it from its row, or make it a LongText): ${name(e)}`); }
+  for (const e of [...document.querySelectorAll('.lt.is-cut')].filter(vis)) if (e.parentElement && e.parentElement.closest('button, a, [role="button"]')) out.push(`a tooltip inside something you open: ${name(e)}`);
   // 14. a chart's key marks a series with a square, a line's and a target's too (Seth, Dec 16: "we use square for the key but this
   // is lines")
   { const k = [...document.querySelectorAll('.mo-key i, .nmc-key i')].find((i) => { if (!vis(i)) return false; const r = i.getBoundingClientRect(); return Math.abs(r.width - r.height) > 1.5; });
@@ -138,7 +303,7 @@ const CHECKS = () => {
   // its own (it isn't a section break)
   for (const col of document.querySelectorAll('.mhm-s, .mwk-body, .mag-team')) { if (!vis(col)) continue; const kids = [...col.children].filter(vis);
     for (let i = 1; i < kids.length; i++) { const k = kids[i], prev = kids[i - 1]; if (!k.classList.contains('mhm-sec') || prev.tagName === 'HEADER') continue;
-      const g = k.getBoundingClientRect().top - prev.getBoundingClientRect().bottom; if (g < 55) { out.push(`a section ${Math.round(g)}px under the block above it (56): ${name(k)}`); break; } } }
+      const g = k.getBoundingClientRect().top - prev.getBoundingClientRect().bottom, need = document.documentElement.classList.contains('hz') ? 76 : 55; if (g < need) { out.push(`a section ${Math.round(g)}px under the block above it (${need + 1 > 60 ? 80 : 56}): ${name(k)}`); break; } } }
   // 23. no orphan: a line of text never ends with one word alone on its last line (Seth, Dec 16: "I also never want orphan text")
   { let hit = 0; for (const e of document.querySelectorAll('p, small, b, span, h1, h2, h3, h4, h5, h6, li, button, a, em, dd, dt, div')) {
       if (hit > 4 || !vis(e) || e.closest('svg, [aria-hidden="true"], .tip, input, textarea')) continue; const kids = [...e.childNodes]; if (!kids.length || kids.some((k) => k.nodeType !== 3)) continue;
@@ -146,6 +311,17 @@ const CHECKS = () => {
       const eb = e.getBoundingClientRect(), tops = []; const re = /\S+/g; let m; while ((m = re.exec(txt))) { const r = document.createRange(); r.setStart(tn, m.index); r.setEnd(tn, m.index + m[0].length); const b = r.getBoundingClientRect(); if (b.width && b.bottom <= eb.bottom + 2) tops.push(Math.round(b.top)); } // a clamped line's hidden words don't count
       const lines = [...new Set(tops)]; if (lines.length < 2) continue; const last = Math.max(...lines);
       if (tops.filter((t) => Math.abs(t - last) < 3).length === 1) { out.push(`an orphan, one word alone on the last line: "${txt.trim().slice(-40)}"`); hit++; } } }
+  // 25. a row speaks in at most two type styles, size, weight and colour together (Seth, Dec 16: Settings' crew row, a name, a level
+  // and the bar's %, was "more type styles and its just messy"; his rule: a small component never piles up sizes, colours, weights)
+  for (const row of [...document.querySelectorAll('li, [role=row], .mtm-r, .st-cr-r')].filter(vis)) {
+    if (row.querySelector('li, [role=row], .mtm-r') || row.closest('[role=menu], [role=listbox], .tip, [role=tooltip]')) continue; // the innermost rows; a menu's and a tip's are their own
+    const st = new Set();
+    for (const x of [row, ...row.querySelectorAll('*')]) { if (x.closest('svg, .wk-pic, [class*="-pic"], [class*="cover"], [class*="thumb"], .bcv') || !vis(x) || ![...x.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+      if (x.parentElement && x.parentElement.childElementCount > 6 && (x.textContent || '').trim().length <= 2) continue; // a shimmer's letters, each its own span
+      const c = getComputedStyle(x); st.add(`${Math.round(parseFloat(c.fontSize))}px ${c.fontWeight} ${c.color}`); }
+    // a note for Seth, not a failure, until he says how far it goes (the Work list's rows run to 8 styles)
+    if (st.size > 2) out.push(`note: a row in ${st.size} type styles (${[...st].join(' · ')}): ${name(row)}`);
+  }
   return [...new Set(out)];
 };
 
@@ -218,17 +394,46 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['settings app menu', async () => { await team('', '#settings'); await p.locator('.mst-more').first().evaluate((e) => e.scrollIntoView({ block: 'center' })); await W(400); await tap('.mst-more .mmt-dm-b'); await W(700); }]],
   };
   const team = async (t, h) => { await p.goto('about:blank'); await p.goto(URL + (h || '#dept-' + t)); await W(2600); };
-  let n = 0; const t0 = Date.now();
+  let n = 0, notes = 0; const t0 = Date.now();
   for (const a of AREAS) for (const [label, go] of STATES[a] || []) {
     try { await go(); } catch (e) { console.log(`(skipped ${a} / ${label}: not reachable from here on this build)`); continue; }
     // check the screen at the top, then scrolled through, so what's below the fold is checked too
-    const found = new Set(await p.evaluate(CHECKS));
+    const found = new Set([...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS)]);
     for (let k = 0; k < 3; k++) { const moved = await p.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.getClientRects().length) { const y = e.scrollTop; e.scrollTop += innerHeight * 0.8; if (e.scrollTop !== y) m = true; } return m; });
-      if (!moved) break; await W(250); (await p.evaluate(CHECKS)).forEach((x) => found.add(x)); }
+      if (!moved) break; await W(250); [...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS)].forEach((x) => found.add(x)); }
     await scrollAll();
-    if (found.size) { console.log(`\n${a} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += found.size; }
+    if (found.size) { console.log(`\n${a} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
+  }
+  // desk: the desktop pages Seth named (Tonight 5), at a small laptop and a big monitor
+  // --all (the overnight run): every width a laptop to a big monitor gives, not just the two ends (Seth, Dec 17: "especially on responsiveness")
+  const DESK_W = ALLW ? [[1024, 800], [1180, 820], [1280, 800], [1366, 768], [1440, 900], [1600, 900], [1920, 1080], [2560, 1400]] : [[1024, 800], [2560, 1400]];
+  if (AREAS.includes('desk')) for (const [w, h] of DESK_W) {
+    const dc = await b.newContext({ viewport: { width: w, height: h } }), d = await dc.newPage(); d.on('pageerror', (e) => errs.push(e.message));
+    const go = async (hash) => { await d.goto('about:blank'); await d.goto(URL + hash); await d.waitForTimeout(3000); };
+    const DESK = [['dashboard', () => go('#dashboard')], ['dashboard, a tile open', async () => { await go('#dashboard'); await d.locator('.mtile').first().click(); await d.waitForTimeout(2200); }],
+      ['dashboard, a tile window menu', async () => { await d.locator('.mt-range button').first().click().catch(() => {}); await d.waitForTimeout(600); }],
+      ['company health', () => go('#company-health')], ['arr movement', () => go('#arr-movement')], ['work', () => go('#work')],
+      ['your day', () => go('#your-day')], ...['sales', 'marketing', 'onboarding', 'customer-value', 'revops', 'product-eng'].map((t) => [t, () => go('#dept-' + t)]),
+      ['marketing, a channel open', async () => { await go('#dept-marketing'); await d.locator('.tm-hr').first().click(); await d.waitForTimeout(1800); }],
+      ['customer value, a week open', async () => { await go('#dept-customer-value'); await d.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} }); await d.reload(); await d.waitForTimeout(3000); /* the places before it leave a chat open in storage: from a clean page the chart opens the week */ await d.locator('.tm-bars .mo-plot').first().scrollIntoViewIfNeeded(); await d.waitForTimeout(700); await d.locator('.tm-bars .mo-plot').first().click(); /* let the scroll land first: a click mid-scroll can hit what slid under it */ await d.waitForTimeout(1800); }],
+      ['settings', () => go('#settings')],
+      ['a file page', async () => { await go('#work'); await d.locator('.wk-pi > .wk-r').nth(0).click(); await d.waitForTimeout(2200); }],
+      ['a task page', async () => { await go('#work'); await d.locator('.wk-pi > .wk-r').nth(1).click(); await d.waitForTimeout(2200); }],
+      ['a deck page', async () => { await go('#work'); await d.getByRole('tab', { name: 'Decks', exact: true }).first().click(); await d.waitForTimeout(1200); await d.locator('.wk-pi > .wk-r, .wk-r').first().click(); await d.waitForTimeout(2400); }],
+      ['a routine', async () => { await go('#agents'); await d.getByText('Pre-mortem', { exact: false }).first().click(); await d.waitForTimeout(2200); }],
+      ['agents', () => go('#agents')], ['agents, another team', async () => { await go('#agents'); await d.locator('.agt-team').nth(2).click(); await d.waitForTimeout(1400); }],
+      ['agents, the org chart', async () => { await go('#agents'); await d.locator('.agt-head .seg button').nth(1).click(); await d.waitForTimeout(1600); }]];
+    for (const [label, step] of DESK) {
+      const t0 = Date.now(); if (process.env.LINT_PROGRESS) process.stderr.write(`desk ${w} / ${label} …\n`); /* LINT_PROGRESS=1: name each place as it starts, so a stall says where it is */
+      try { await step(); } catch (e) { console.log(`(skipped desk ${w} / ${label}: not reachable)`); continue; }
+      const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS)]);
+      for (let k = 0; k < 3; k++) { const moved = await d.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollTop + e.clientHeight < e.scrollHeight - 2) { e.scrollTop += e.clientHeight * 0.8; m = true; } return m; });
+        if (!moved) break; await d.waitForTimeout(300); [...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS)].forEach((x) => found.add(x)); }
+      if (found.size) { console.log(`\ndesk ${w} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
+    }
+    await dc.close();
   }
   errs.forEach((m) => { console.log(`page error: ${m}`); n++; }); n += staticFinds.length;
-  console.log(`\n${n ? `${n} finding(s)` : 'Clean'} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);
+  console.log(`\n${n ? `${n} finding(s)` : 'Clean'}${notes ? ` · ${notes} note(s) for Seth` : ''} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);
   await b.close(); process.exit(n ? 1 : 0);
 })();

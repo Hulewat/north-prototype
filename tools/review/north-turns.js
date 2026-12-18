@@ -147,6 +147,19 @@ const watch = ({ act, ms }) => new Promise((res) => {
     // Settings, from the sidebar's foot, and back to a page (Dec 16)
     await run("Work › Settings", nav("Settings"));
     await run("Settings › Work", nav("Work"));
+    // a team page (Dec 17: every team wears the hierarchy, turned on as the page comes in and off as it goes)
+    if (!ONLY || "Work › Marketing · Marketing › Sales · Sales › Work".includes(ONLY)) { // the Teams group folds at a small laptop: open it first, outside the watch
+      if (ONLY) { await q.evaluate(nav("Work")); await q.waitForTimeout(1800); }
+      await q.evaluate(() => { if (![...document.querySelectorAll("aside.side .nav-row")].some((e) => e.textContent.trim().startsWith("Marketing"))) [...document.querySelectorAll("aside.side .sec-head")].find((e) => e.textContent.trim().startsWith("Teams"))?.click(); }); await q.waitForTimeout(900); }
+    await run("Work › Marketing", nav("Marketing"));
+    await run("Marketing › Sales", nav("Sales"));
+    await run("Sales › Work", nav("Work"));
+    // Agents wears the hierarchy too (Dec 17): on from a page that wears it, off to one that doesn't
+    await run("Work › Agents", nav("Agents"));
+    await run("Agents › Dashboard", nav("Dashboard"));
+    await run("Dashboard › Company Health", nav("Company Health"));
+    await run("Company Health › Dashboard", nav("Dashboard"));
+    await run("Dashboard › Work", nav("Work"));
     await run("Work › Ask North", nav("Ask North"));
     // a conversation from the chat's list, another, and a new chat
     const dms = await rowsOf("Direct"), topics = await rowsOf("North"), rows = [...dms.map((r) => ["Direct", r]), ...topics.map((r) => ["North", r])];

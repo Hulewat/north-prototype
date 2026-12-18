@@ -1,3 +1,4 @@
+import { H } from "./heavy.js";
 // SAMPLE late-stage new-logo deals for Sam (approved as sample data for the game-mode exploration; not from HubSpot).
 // They're sized to the real gap: New ARR is $140K behind pace (Company Health), and Fello's new-logo average is $25.0K.
 // Six can still land in October and together they're $143K, so every one of them matters. Oakline and Keystone are
@@ -21,7 +22,7 @@ export const THREATS = {
 export const DEALS = [
   { id: "harbor", n: "Harbor & Pine Realty", city: "San Diego", agents: 38, arr: 32, stage: 2, close: "Oct 30", src: "Inbound", champ: ["Dana Ruiz", "Director of Operations"], touch: "Yesterday", threats: [] },
   { id: "summit", n: "Summit Ridge Group", city: "Denver", agents: 52, arr: 28, stage: 1, close: "Oct 31", src: "Outbound", champ: ["Marcus Lee", "Managing Broker"], touch: "6 days ago", threats: [{ k: "quiet", due: 0, from: 0 }] },
-  { id: "coast", n: "Coastline Brokers", city: "Tampa", agents: 30, arr: 24, stage: 2, close: "Oct 30", src: "Inbound", champ: ["Priya Shah", "COO"], touch: "2 days ago", threats: [{ k: "security", due: 1, from: 1 }] },
+  { id: "coast", n: H("Coastline Brokers", "Coldwell Banker Realty, Greater Boston, 140 agents"), city: "Tampa", agents: 30, arr: 24, stage: 2, close: "Oct 30", src: "Inbound", champ: ["Priya Shah", "COO"], touch: "2 days ago", threats: [{ k: "security", due: 1, from: 1 }] },
   { id: "meridian", n: "Meridian Home Team", city: "Austin", agents: 18, arr: 18, stage: 1, close: "Oct 31", src: "Webinar", champ: ["(left Oct 21)", "was Team Lead"], touch: "4 days ago", threats: [{ k: "sponsor", due: null, from: 0 }] },
   { id: "bayview", n: "Bayview Partners", city: "Seattle", agents: 24, arr: 22, stage: 2, close: "Oct 30", src: "Outbound", champ: ["Tom Okafor", "VP Sales"], touch: "Yesterday", threats: [{ k: "signoff", due: 1, from: 0 }] },
   { id: "redwood", n: "Redwood Collective", city: "Portland", agents: 15, arr: 19, stage: 2, close: "Oct 28", src: "Referral", champ: ["Jess Park", "Broker-Owner"], touch: "Today", threats: [] },

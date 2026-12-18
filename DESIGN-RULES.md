@@ -21,15 +21,78 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 - The greeting's left edge (x265). Left-aligned blocks line up on it.
 - The gap below a pane matches the gap above it.
 
-## Type
+## Hierarchy: the foundation (Seth, Dec 16-17: "ramp in linear use negative space in such a good way and hierarchy"; "i want this built into the rules and spacing and creating components")
+North's craft is space and a clear order of importance, not size or weight. Every screen and every component takes its words, its
+type and its space from these tokens (shell.html `:root`; the design system's tokens.json), never a raw colour, size or gap.
+A page walks onto it under `html.hz` (Settings, Your Day, every team page, Work and Agents so far; a file, task, breakdown or routine that opens over a page wears it on its own root, `.hz`, so the page under it keeps its look; `?h=0` shows a page without it, `?h=1` turns it
+on everywhere). A page not yet walked is drift: it's listed in `design-system/project/drift.md` until it is.
+
+**Words by role.** What a word is decides its colour, never what's near it.
+- `--words` (graphite #232528): what you read. A row's name, a title, a figure, a sentence.
+- `--detail` (slate #5f6b76): the context beside or under it. One line, never a second detail under the first.
+- `--label` (mute #7f7f7f): a label you glance at. A group's name, a date, an axis.
+- `--move` (navy #093555): only what you can act on (a text move, a button, a link) and what's on (the chosen tab, a toggle
+  that's on, the selected row's name). Navy you can't act on reads as a link that doesn't work.
+- Data keeps its colours (navy-fill, the chart steps, sea, berry, salmon); those are marks, not words.
+
+**Type by role.** One real step between a section and what's in it: the section's title outranks its rows by size AND weight.
+- `--type-page` 28/34 500 · `--type-section` 18/26 600 (phone 21/28) · `--type-group` 13/18 500 in `--label` ·
+  `--type-row` 14/20 500 (phone 16/22) · `--type-detail` 14/21 400 (phone 14/20) · `--type-figure` 28/34 500.
+- Inside one block, two of these at most (lint 25). A label is one style (never a bold word with a lighter qualifier).
+
+**Space in three steps you can see** (Seth, Dec 16: "the spacing between sections is all even and the spacing of subtitles").
+- `--step-on` 6: a name sits ON what it names (a group's name on its rows, a title on its lead).
+- Rows sit apart by their own padding (14 top and bottom on desktop, 56 tall; 10 and 56 on the phone).
+- `--step-group` 48 (phone 40): a new group within a section.
+- `--step-section` 104 (phone 80): a new section.
+- Never one even step down a page: a label as far from its rows as from the group above belongs to neither (lint 26).
+
+**Space instead of lines.** On a wide page a section's title sits in its own column (Stripe, Linear, Ramp), its rows beside it;
+under 1180 the title sits over its rows. Hairlines only between the rows of one list, and they run full width. The title column
+is for a section of rows (Settings); a section of tiles, a chart or a deck keeps its title over it (Sales, Work), so the grid
+under it keeps its width.
+
+**Calls the walk made (Your Day, the team pages, Work; Dec 17).**
+- A row you can open is still words: its name is graphite and the hover says it opens. Navy is for the move on it (Move Sam
+  back, See the quote) or a link in a line. A page of navy row names leaves nothing to tell the moves apart.
+- A grid where every cell can be picked (a month's days) is words; the chosen cell (today's chip) is what's on.
+- What's on also means the step being worked on (a job's Now) and the chosen tab.
+- A figure is a word: a tile's number, a goal's number, a count in a heading. Data keeps its colours in the chart and in its
+  status (berry behind, sea ahead, purple watch); the number you read is graphite.
+- A figure beside its ticks takes their colour, so the number and its bar read as one thing (Seth, Dec 17: "make the numbers
+  purple that are next to the progress to show the relationship"; Work's teal % already did). The purple ramp reads as `purple-t`;
+  navy-fill, coral and teal ticks give their own colour (lib.js `figFor`).
+- A breakdown's eyebrow is only its way back: the arrow and the name of where it goes, navy, one move, centred on its line
+  ("← Marketing"; Seth, Dec 17). A status in a row of figures (No spend entered) sits on the figures' baseline.
+- A page's lead (North's read under a team's name, or a breakdown's) sits ON the name (`--step-on`) in `--type-detail`, regular
+  weight (Seth, Dec 17: "too far away and too big").
+- A number page's name sits on its figure (`--step-on`), not halfway between the bar above and the figure.
+- A name that opens its description (the dotted underline: an opened tile's title, a tile's label) is still a name: words. The
+  dotted underline is its move; it never turns the name navy (Dec 17, the phone's opened tile; lint 27d).
+- A heatmap square's name and figure are words and its label detail; a dark square keeps its paper ink. Its bar, its pace mark and
+  its arrow keep the square's own ink: they're data and the move, not words (Company Health, Dec 17).
+- A section's title to its first group's name is half a group step (24; 20 on the phone), so the group's name sits on its rows.
+- A row's detail is one style (`--type-detail` or 13/400 in a dense list) whatever it holds: the type, the lane, the place.
+- A picker of teams (Agents' strip) is words, and the chosen one is what's on (navy); a picture you open (a lead's portrait in the
+  org chart) is a tile, its name under it words.
+- A page's head to its first block is a group step, whether that block is numbers or a titled section (Marketing and RevOps
+  open on their goals). A face drawn as initials is a picture: its letters keep the face's own colour.
+
+**Making a component.** Before drawing anything, name its parts by role: which words are `--words`, which `--detail`, which are
+a `--move`; which type role each takes; where its steps fall. Build it from the tokens (`color: var(--words)`, `font:
+var(--type-row)`, `gap: var(--step-group)`), then put the same names in its comment. A number that isn't a token is a finding
+unless the comment says why (a chart's geometry, a face's size). A component that needs a fourth step or a new role is a
+design call for Seth, not a new number.
+
+## Type (pages not yet walked onto the hierarchy)
 - **Inside a block:** 14 and 13px, weights 400 and 500. A row's name and a figure may be 600; a section's heading is 15px
   (Seth, Dec 15: the pages use them, the rule follows the pages).
 - **Page title:** the one larger size, set in medium.
 - **Lists:** compact rows on hairlines, with faces 24–28px.
 
-## Color roles
+## Color roles (data and status; words take the hierarchy's roles)
 - **Navy:** the primary action.
-- **Salmon:** a target, or something live.
+- **Salmon:** a target, or something live. A salmon dot on a bar or a row (a pace dot) draws no outline; a point on a line or area chart keeps its thin paper ring, which lifts it off the line it sits on (Seth, Dec 17: no ring on the goal and lane dots, "keep it on" the charts).
 - **Dark red:** behind.
 - **Green:** good news only.
 
@@ -313,7 +376,7 @@ Every team page has the same structure: the team (people, score), an ask scoped 
 A file shown in the team's own section isn't repeated in Files.
 - **On the phone (mteam.jsx, Dec 15)** a team page is desktop's, in the same order, drawn with the phone's parts: the Dashboard's tiles and goals (a tile opens its Detail), the chat's tick rows, plain rows on hairlines (five, then "See all N"), the Dashboard's board of files. It lives at the same address as desktop's (`#dept-sales`), reached from the menu's Teams.
 - **The page says whose numbers they are, so a tile doesn't.** "GRR", not "Customer Value GRR"; Sales' lanes are a switch over its tiles. (Desktop's KeyMetrics `unLane` does the same.)
-- **Nothing is cut off.** A row's name that doesn't fit takes a second line; a tile's foot that doesn't fit puts its verdict on its own line at the right. Never an ellipsis on something you need to read (lint checks).
+- **Long content is cut, and the rest is one click away** (Seth, Dec 17: "the long content needs truncate and clicking on it brings up a tooltip"; it replaces "a name takes a second line"). A title, a name or a tile's foot keeps its line(s) and ends in an ellipsis. Inside something you open (a tile, a row) that's all: it opens to show it whole, and it has no tooltip or hover of its own ("nor can it have one on a clickable tile"). On its own (a page's or a meeting's title) a click shows the whole of it in North's tooltip (longtext.jsx `LongText`). A tile's verdict stays whole at the right; its foot is cut before it. lint 12 fails an ellipsis with no way to the rest; heavy.js fails a title or name past two lines. The tooltip is the tile description's own (DescTip in `.tip`), opening where that one does, over the text (Seth: "why is this not the same tooltip we use in other places"). As the screen narrows, text is cut or shortened before it wraps (Seth, Dec 17: "we need to start implementing truncating more or shortening especially on responsiveness").
 - **A chart's labels never touch.** Where the columns are too close for every label (a phone), every other one shows (or every third), counted from now; the column under your finger shows its own (open-charts.jsx Bars, lint checks). A tap on a column opens it: no hover first.
 - **Every row opens something.** Its breakdown, its file, its page, its practice; a row with none of its own asks North about it ("About HubSpot: "), on desktop and the phone alike.
 - **The team's faces are desktop's** (dept.jsx `teamPeople`): the same three in the same order, photos first, then agents working on it, then initials, never under 11px; in a people menu the faces are 24px so the initials have room (Seth, Dec 16).
@@ -341,10 +404,8 @@ No line of text ends with one word alone on it, anywhere. Prose is `text-wrap: p
 name, a menu's option) is `balance`, set once in shell.html for every tag, so nothing needs to ask for it. A status that must stay
 whole ("Orin is writing…") is one line (nowrap) and the title beside it gives way. lint 23 checks every phone page.
 
-## Space has three steps you can see (Seth, Dec 16: "the spacing between sections is all even and the spacing of subtitles")
-A group's name sits on its rows (6px), rows sit apart by their own padding, a new group sits clearly further (48 more), a new section
-further again (104 on desktop, 80 on the phone). Never one even step down a page: if a label is as far from its rows as from the
-group above, it reads as belonging to neither.
+## Space has three steps you can see
+Now part of the foundation: see "Hierarchy" at the top (`--step-on`, `--step-group`, `--step-section`).
 
 ## Settings (settings.jsx, msettings.jsx; Seth, Dec 16)
 Built twice in a day: the first was "lazily put together" (Seth), so the second started from how Claude, Linear and Notion do
@@ -365,8 +426,8 @@ it. Same groups on desktop and the phone, one store (a choice on one shows on th
   list (Seth: "level 3 4 and 5 are all the way over there … more type styles … do we need that title"); the level, how far to
   the next and the OKs behind it are the hover's. A row isn't a link (Seth: "what would clicking … taking me here do … is that
   the best path?"): Agents opens on a team photo that says nothing about this agent. Highest first.
-- **It wears the hierarchy layer** (Seth: "yes i like this much better"): words in graphite, detail in slate, navy only for moves
-  and what's on, section titles 18/600 in their own column on a wide page. `?h=0` shows it without, to compare.
+- **It was the first page on the hierarchy** (Seth: "yes i like this much better"), and it reads the foundation's tokens. `?h=0`
+  shows it without, to compare.
 - **What agents do without asking: one toggle per kind of action** (Seth: "toggles"), on = it just happens. Grouped by who sees
   the result, as Claude splits a connector's read-only and write tools: Only you see it (on), Someone else sees it (off),
   Routines. Notion has one switch for all of it; North gives each kind its own, because trust is earned per kind.
