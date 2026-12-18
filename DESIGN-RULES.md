@@ -24,7 +24,7 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 ## Hierarchy: the foundation (Seth, Dec 16-17: "ramp in linear use negative space in such a good way and hierarchy"; "i want this built into the rules and spacing and creating components")
 North's craft is space and a clear order of importance, not size or weight. Every screen and every component takes its words, its
 type and its space from these tokens (shell.html `:root`; the design system's tokens.json), never a raw colour, size or gap.
-A page walks onto it under `html.hz` (Settings, Your Day, every team page and Work so far; `?h=0` shows a page without it, `?h=1` turns it
+A page walks onto it under `html.hz` (Settings, Your Day, every team page and Work so far; a file, task, breakdown or routine that opens over a page wears it on its own root, `.hz`, so the page under it keeps its look; `?h=0` shows a page without it, `?h=1` turns it
 on everywhere). A page not yet walked is drift: it's listed in `design-system/project/drift.md` until it is.
 
 **Words by role.** What a word is decides its colour, never what's near it.
