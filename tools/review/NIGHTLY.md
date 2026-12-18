@@ -50,7 +50,8 @@ Every night the whole phone is walked as if he'd just asked for it, so that the 
 ## 2. Rebuild everything from the product
 - `tools/ds/refresh.sh --films`. It re-records every card, chat preview, film and rule picture from the live product, so the
   system page shows the current idea, not one from weeks ago (day refreshes leave the films alone: only this run re-captures
-  them). Commit what it rewrites.
+  them). Films and clips that look the same as the published ones keep the published files (`tools/ds/keep-same-films.py`, run by
+  the refresh), so a ship uploads only what really changed. Commit what it rewrites.
 
 ## 3. Check all of it
 Scripts first (fast, no judgment), then the judgment checks on what changed in the last day and on North's signature moments

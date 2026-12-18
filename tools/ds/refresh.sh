@@ -25,6 +25,7 @@ node "$ROOT/tools/ds/capture-rules.js" | tail -1 # each rule's picture, this and
 if [ "$FILMS" = 1 ]; then
   node "$ROOT/tools/ds/capture-films.js" | tail -1 # the moves and Topics, frame by frame in layers (clock stepped by hand)
   python3 "$ROOT/tools/ds/bento-films.py" | tail -1 # the Overview's bento: the same moves as small videos
+  python3 "$ROOT/tools/ds/keep-same-films.py" | tail -1 # a film or clip that looks the same as the published one keeps its files (no 70MB re-upload)
 else echo "films kept (overnight re-captures them: --films)"; fi
 node "$ROOT/tools/ds/case-people.mjs" 2>/dev/null | tail -1 # the people's photos, for the section patterns
 node "$ROOT/tools/ds/case-build.mjs"
