@@ -473,6 +473,11 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['dashboard, a tile window menu', async () => { await d.locator('.mt-range button').first().click().catch(() => {}); await d.waitForTimeout(600); }],
       ['company health', () => go('#company-health')], ['arr movement', () => go('#arr-movement')], ['work', () => go('#work')],
       ['your day', () => go('#your-day')], ...['sales', 'marketing', 'onboarding', 'customer-value', 'revops', 'product-eng'].map((t) => [t, () => go('#dept-' + t)]),
+      // a click on a menu's row while it's still opening lands on nothing, never on what's under it (lib.js's menu guard; Dec 17's
+      // backlog: Sales' people menu let a click through to the tiles). The place clicks its last row 90ms in; the menu must still be open
+      ['sales, the people menu clicked as it opens', async () => { await go('#dept-sales'); await d.locator('.tf-dd button').first().click(); await d.waitForTimeout(90);
+        const q = await d.evaluate(() => { const m = document.querySelector('.mg-dd-m'); if (!m) return null; const r = m.getBoundingClientRect(); return { x: r.left + 30, y: r.bottom - 14 }; }); if (q) await d.mouse.click(q.x, q.y); await d.waitForTimeout(900); },
+        async () => (await d.evaluate(() => !!document.querySelector('.mg-dd-m')) ? [] : ['a click on a menu still opening fell through to what was under it (the menu shut)'])],
       ['marketing, a channel open', async () => { await go('#dept-marketing'); await d.locator('.tm-trows > div').first().click(); await d.waitForTimeout(1800); }], /* By channel's first row (until Dec 18 this clicked .tm-hr, Your SaaStr talk: the breakdown was never opened) */
       ['customer value, a week open', async () => { await go('#dept-customer-value'); await d.evaluate(() => { try { localStorage.clear(); sessionStorage.clear(); } catch (e) {} }); await d.reload(); await d.waitForTimeout(3000); /* the places before it leave a chat open in storage: from a clean page the chart opens the week */ await d.locator('.tm-bars .mo-plot').first().scrollIntoViewIfNeeded(); await d.waitForTimeout(700); await d.locator('.tm-bars .mo-plot').first().click(); /* let the scroll land first: a click mid-scroll can hit what slid under it */ await d.waitForTimeout(1800); }],
       ['settings', () => go('#settings')],
@@ -482,10 +487,10 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['a routine', async () => { await go('#agents'); await d.getByText('Pre-mortem', { exact: false }).first().click(); await d.waitForTimeout(2200); }],
       ['agents', () => go('#agents')], ['agents, another team', async () => { await go('#agents'); await d.locator('.agt-team').nth(2).click(); await d.waitForTimeout(1400); }],
       ['agents, the org chart', async () => { await go('#agents'); await d.locator('.agt-head .seg button').nth(1).click(); await d.waitForTimeout(1600); }]];
-    for (const [label, step] of DESK) { if (process.env.LINT_ONLY && !label.includes(process.env.LINT_ONLY)) continue; /* LINT_ONLY=<words>: only the desktop places whose name has them (a proof on an old build) */
+    for (const [label, step, after] of DESK) { if (process.env.LINT_ONLY && !label.includes(process.env.LINT_ONLY)) continue; /* LINT_ONLY=<words>: only the desktop places whose name has them (a proof on an old build) */
       const t0 = Date.now(); if (process.env.LINT_PROGRESS) process.stderr.write(`desk ${w} / ${label} …\n`); /* LINT_PROGRESS=1: name each place as it starts, so a stall says where it is */
       try { await step(); } catch (e) { console.log(`(skipped desk ${w} / ${label}: not reachable)`); continue; }
-      const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS), ...await d.evaluate(PAIR_CHECKS)]);
+      const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS), ...await d.evaluate(PAIR_CHECKS), ...(after ? await after() : [])]);
       for (let k = 0; k < 3; k++) { const moved = await d.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollTop + e.clientHeight < e.scrollHeight - 2) { e.scrollTop += e.clientHeight * 0.8; m = true; } return m; });
         if (!moved) break; await d.waitForTimeout(300); [...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS), ...await d.evaluate(PAIR_CHECKS)].forEach((x) => found.add(x)); }
       if (found.size) { console.log(`\ndesk ${w} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }

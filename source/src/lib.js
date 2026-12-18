@@ -2,6 +2,19 @@
 import { useEffect, useRef, useState } from "react";
 import { animate } from "motion/react";
 
+// A menu that opens with a clip-path reveal (mgUnit, mgUnitR, wkMenu: the people menu on a team page, Previous meetings, Create,
+// the date menu) is hit-tested by its clip while it grows, so a click on a row not yet uncovered fell through to what's under the
+// menu (Sales: a name over the tiles opened a tile; backlog Dec 17). One guard for all of them: until a menu has finished opening,
+// a click inside its box lands on nothing.
+if (typeof window !== "undefined" && !window.__menuGuard) {
+  window.__menuGuard = true;
+  const opening = (m) => m.getAnimations().some((a) => a.playState === "running" && /^(mgUnit|mgUnitR|wkMenu)$/.test(a.animationName || ""));
+  const guard = (ev) => { for (const m of document.querySelectorAll(".mg-dd-m, .mg-dp-m")) { const r = m.getBoundingClientRect();
+    if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom || m.contains(ev.target) || !opening(m)) continue;
+    ev.preventDefault(); ev.stopPropagation(); return; } };
+  ["pointerdown", "mousedown", "pointerup", "mouseup", "click"].forEach((t) => addEventListener(t, guard, true));
+}
+
 export const C = {
   navy: "#093555",
   navyFill: "#1f5a8c",
