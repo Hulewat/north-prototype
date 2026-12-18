@@ -163,6 +163,11 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
 ## Done overnight
+- [Dec 18 overnight] Also fixed, found by tonight's checks: Sales' account executives' figures ran past the page's edge (team tick
+  lists share one grid; lint 33); Agents' routines column at 1024 (heavy.js); the phone team pages' names 4px low and Agents' sections
+  96 apart (same.js); the phone's ARR chart squeezing its words at 360 (lint 5 at 360); the phone chat's tick rows' figures in their
+  ticks' colour (lint 30's sweep). Tools: same.js, keep-same-films.py (wired into refresh.sh), lint 29-33, heavy's tooltip check,
+  lint's phone pass at 360 under --all, LINT_ONLY and LINT_PROGRESS, foundation.js reading the hierarchy's type tokens.
 - [Dec 18 overnight] (Dec 17, the review) Past the edge at 1024: Your Day's Day/Week/Month runs ~37px past the calendar card; Work's owner names
   overhang the list edge 6-7px. Under ~1180 the switch sits under the date. On main too.
   Done overnight Dec 18: the calendar head wraps when it doesn't fit (as under 960); Work's rows only reach past by their own 12px hover band, nothing overhangs.
