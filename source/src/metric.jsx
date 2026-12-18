@@ -5,7 +5,7 @@ import React, { useLayoutEffect, useMemo, useRef, useState, useEffect } from "re
 import { motion, AnimatePresence } from "motion/react";
 import { C, stag, win, toMotion, useReplay, prefersReduced } from "./lib.js";
 import { Segments, GeoCtx, geo } from "./open-charts.jsx";
-import { SETTLE, LANES, SC, TXT, status, metricFor, chartFor, lensesFor, FSegSmall, PageFilters, TALK, TalkRow, GrowHover, TopCrumbs, askFor } from "./health.jsx";
+import { SETTLE, LANES, SC, TXT, status, statusOf, metricFor, chartFor, lensesFor, FSegSmall, PageFilters, TALK, TalkRow, GrowHover, TopCrumbs, askFor } from "./health.jsx";
 import { segRows } from "./dept.jsx";
 import { AskButton, SyncButton, useActions } from "./actions.jsx";
 
@@ -109,9 +109,9 @@ export function MetricPage({ M, scrollRef, r, c, go, replay }) {
             <h3>Rest of the {m.lane} lane</h3>
             <p className="dl-sub">Owned by {m.owner}</p>
             <div className="mp-lane" role="list" onPointerLeave={() => setHov(null)}>
-              {m.tiles.map(([tn, tv, tp, ts], i) => {
+              {m.tiles.map(([tn, tv, tp, ts, tf], i) => {
                 if (i === c) return null;
-                const s2 = status(tp);
+                const s2 = statusOf(tp, tf);
                 return (
                   <button key={tn} role="listitem" className="mp-mv" onClick={() => go("metric", r, i)}
                     onPointerEnter={(e) => { const b = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - b.left, w: b.width }; setHov(i); }}>

@@ -83,6 +83,9 @@ export const LANES = [
     ["Felix health", "70", 90, "90%", "target 78", null]]],
 ];
 export const status = (p) => (p == null ? "none" : p >= 85 ? "on" : p >= 70 ? "behind" : "off");
+// a number over its ceiling is off, however close (TTV at 20.9d against 15 is 72% by the band, purple, while its goal card says
+// Over in berry: one number, one status; Seth, Dec 18: "berry on both"). The heatmap keeps the band: it's the chart, with its key
+export const statusOf = (p, foot) => (/^ceiling/.test(foot || "") && p != null && p < 100 ? "off" : status(p));
 // status on these pages: navy on pace, purple behind, red off plan (no salmon)
 export const SC = { on: GREEN.deep, behind: PURPLE, off: OFF, none: C.mute };
 export const TXT = { on: C.navy, behind: PURPLE, off: OFF, none: C.mute };
@@ -599,7 +602,7 @@ const seeded = (str) => { let h = 2166136261; for (const ch of str) h = Math.imu
 const nice = (raw) => { const mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag; return (f > 5 ? 10 : f > 2.5 ? 5 : f > 2 ? 2.5 : f > 1 ? 2 : 1) * mag; };
 export function metricFor(r, c) {
   const [lane, dept, , tiles] = LANES[r], [n, v, p, s, foot, mark] = tiles[c];
-  const pv = parseVal(v), st = status(p);
+  const pv = parseVal(v), st = statusOf(p, foot);
   const fm = foot.match(/^(pace|target|ceiling)\s+(\$?[\d,.]+[MK%dx]?)/), kind = fm ? fm[1] : null, fnum = fm ? parseVal(fm[2]) : null;
   const conv = fnum && pv ? (fnum.suf === "M" && pv.suf === "K" ? 1000 : fnum.suf === "K" && pv.suf === "M" ? 0.001 : 1) : 1;
   const tgt = fnum ? (kind === "pace" && mark ? fnum.n * conv / mark : fnum.n * conv) : null;
@@ -702,7 +705,7 @@ function HeatOpen({ r, c, W, M, onClose, go }) {
               </motion.div>
               <div className="mo-movers">
                 <motion.h5 variants={item} transition={toMotion(M.open.content)}>Rest of the {m.lane} lane</motion.h5>
-                {m.tiles.filter((_, i) => i !== m.c).map(([tn, tv, tp, ts]) => { const st = status(tp); return (
+                {m.tiles.filter((_, i) => i !== m.c).map(([tn, tv, tp, ts, tf]) => { const st = statusOf(tp, tf); return (
                   <motion.div className="mo-mv" key={tn} variants={item} transition={toMotion(M.open.content)}>
                     <b>{tn}</b><em style={{ color: st === "on" ? C.navy : TXT[st] }}>{tv}</em><small className="hx-pct" style={{ color: TXT[st] }}>{ts}</small>
                   </motion.div>); })}
@@ -761,7 +764,7 @@ export function GrowHover({ o, t }) {
 }
 // one agenda row: what missed, where it lives, the pace bar, the gap in plain words
 export function TalkRow({ t, g = 1, hov, onEnter, onClick, at, M, synced }) {
-  const [lane, dept, , tiles] = LANES[t.r], [n, v, p, s, , mark] = tiles[t.c], st = status(p);
+  const [lane, dept, , tiles] = LANES[t.r], [n, v, p, s, foot, mark] = tiles[t.c], st = statusOf(p, foot);
   return (
     <button className="talk-row" onClick={onClick}
       onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; onEnter(); }}>

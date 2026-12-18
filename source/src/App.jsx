@@ -16,7 +16,7 @@ import { motion, AnimatePresence, LayoutGroup, animate as mAnimate, useMotionVal
 import { DialRoot, DialTimeline, useDialKit, useDialTimeline } from "dialkit";
 import { C, inkOf, SERIES, bezier, clamp, lerp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, useGraceHover, setBand } from "./lib.js";
 import { MonthlyBars, MonthlyLine, PaceLine, Segments, ByKind, mix, GeoCtx, geo, labW } from "./open-charts.jsx";
-import { CompanyHealth, LANES, metricFor, SC, TXT, status, Mini, CARDS, GREEN, OFF } from "./health.jsx";
+import { CompanyHealth, LANES, metricFor, SC, TXT, status, statusOf, Mini, CARDS, GREEN, OFF } from "./health.jsx";
 import { useActions } from "./actions.jsx";
 import { useWho, setSeat, seatOf } from "./seat.js";
 import { TuneLayer } from "./tune.jsx";
@@ -1140,7 +1140,7 @@ function pinTile(id) {
     id, label: m.n.includes(m.lane) || SEAT_OWN(id) ? m.n : `${m.lane} ${/^[A-Z][a-z]/.test(m.n) ? m.n[0].toLowerCase() + m.n.slice(1) : m.n}`, value: m.v, text: C.navy, fill: C.navyFill, f: Math.min(1, (m.p ?? 0) / 100), mark: null,
     foot: m.foot, pct: m.p != null ? m.s : "", pctColor: m.st === "on" ? C.navy : TXT[m.st], hover: m.openFoot,
     desc: m.desc, owner: m.owner, lenses: [["monthly", "Monthly"]], openFoot: m.openFoot, openPct: m.s, linked: "None yet", secondary: "Pin to Dashboard",
-    moversTitle: `Rest of the ${m.lane} lane`, movers: m.tiles.filter((_, i) => i !== c).map(([tn, tv, tp]) => [tn, "", tv, C.navy, SC[status(tp)]]),
+    moversTitle: `Rest of the ${m.lane} lane`, movers: m.tiles.filter((_, i) => i !== c).map(([tn, tv, tp, , tf]) => [tn, "", tv, C.navy, SC[statusOf(tp, tf)]]),
     preview: { kind: S.line ? "line" : "bars", vals: S.vals, lo: S.lo, hi: S.hi, ticks: S.ticks.filter((t) => t > S.lo) },
     series: { ...S, tgt: m.tgt ?? S.vals[5], tLabel: m.tgt != null ? `${m.kind === "ceiling" ? "Ceiling" : "Target"} ${m.pv.fmt(m.tgt)}` : "" },
   };
