@@ -371,6 +371,20 @@ const CHECKS = () => {
       const eb = e.getBoundingClientRect(), tops = []; const re = /\S+/g; let m; while ((m = re.exec(txt))) { const r = document.createRange(); r.setStart(tn, m.index); r.setEnd(tn, m.index + m[0].length); const b = r.getBoundingClientRect(); if (b.width && b.bottom <= eb.bottom + 2) tops.push(Math.round(b.top)); } // a clamped line's hidden words don't count
       const lines = [...new Set(tops)]; if (lines.length < 2) continue; const last = Math.max(...lines);
       if (tops.filter((t) => Math.abs(t - last) < 3).length === 1) { out.push(`an orphan, one word alone on the last line: "${txt.trim().slice(-40)}"`); hit++; } } }
+  // 39. a card's moves sit on its inset: as far from its bottom edge as from its left (Seth, Dec 18: "the alignment of the buttons where
+  // there is no padding on the bottom is wrong it should be the same padding on the left as the bottom"; the routine's sat 6 off the
+  // bottom, 18 in, and the answer card's foot 14 and 18). A card whose moves are its foot: the bottom gap against the left one
+  { let hit = 0; for (const c of document.querySelectorAll('.mx *')) { if (hit > 2) break; const cs = getComputedStyle(c);
+      if (parseFloat(cs.borderTopLeftRadius) < 6 || (cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none') || c.matches('button, [role=button]') || c.closest('button, [role=menu], .tip') || !vis(c)) continue;
+      const cr = c.getBoundingClientRect(); if (cr.width < 200 || cr.height < 60) continue;
+      const R = [...c.querySelectorAll('button')].filter((b) => vis(b) && b.textContent.trim() && !b.closest('[aria-label="Not this"], .ff-w, [role=menu]')).map((b) => b.getBoundingClientRect()); if (!R.length) continue;
+      const bot = Math.max(...R.map((r) => r.bottom)); if (cr.bottom - bot > 40 || bot > innerHeight) continue; // a card whose moves are its foot, seen whole
+      const gap = cr.bottom - bot, left = Math.min(...R.filter((r) => Math.abs(r.bottom - bot) < 4).map((r) => r.left)) - cr.left;
+      if (Math.abs(gap - left) > 2) { out.push(`a card's move ${Math.round(gap)}px off its bottom but ${Math.round(left)}px in from its left (one inset): ${name(c)}`); hit++; } } }
+  // 38. a chat card's buttons are the chat's (32 tall, 13px): a routine's Approve and Edit it grew to 40/15 over the card's 14px words
+  // (Seth, Dec 15: "approve is so big"; Dec 18 again: "these buttons are way to big")
+  { let hit = 0; for (const e of document.querySelectorAll('.mx .nmc-list .nmc-btn, .mx .nmc-list .nmc-quiet, .mx .nmc-list .rt-b')) { if (hit > 2 || !vis(e)) continue; const r = e.getBoundingClientRect(), fs = parseFloat(getComputedStyle(e).fontSize);
+    if (r.height > 34.5 || fs > 13.5) { out.push(`a chat card's button bigger than the chat's (32 tall, 13px): ${Math.round(r.height)}px, ${fs}px: ${name(e)}`); hit++; } } }
   // 25. a row speaks in at most two type styles, size, weight and colour together (Seth, Dec 16: Settings' crew row, a name, a level
   // and the bar's %, was "more type styles and its just messy"; his rule: a small component never piles up sizes, colours, weights)
   for (const row of [...document.querySelectorAll('li, [role=row], .mtm-r, .st-cr-r')].filter(vis)) {
@@ -434,7 +448,11 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   const scrollAll = () => p.evaluate(() => { for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY)) e.scrollTop = 0; });
   // the screens to check, by area: each a name and how to get there from the last
   const STATES = {
-    chat: [['chat home', load], ['chat answer', async () => { await tap('.mh-front'); await W(6500); }], ['menu', async () => { await load(); await p.click('.nmc-menu'); await W(800); }]],
+    chat: [['chat home', load], ['chat answer', async () => { await tap('.mh-front'); await W(6500); }], ['menu', async () => { await load(); await p.click('.nmc-menu'); await W(800); }],
+      // a routine North offers (Dec 18: its buttons), editing it, and the Watching sheet
+      ['chat routine', async () => { await load(); await p.click('.nmc-menu'); await W(700); await p.locator('.mm-l.is-chats button', { hasText: 'Q1 webinar deck' }).first().click(); await W(5500); }],
+      ['chat routine edit', async () => { await tap('.nmc-routine .nmc-quiet'); await W(700); }],
+      ['watching', async () => { await load(); await tap('.nmc-wl'); await W(900); }]],
     day: [['your day', () => page('Your Day')], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
     dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['tile tooltip', async () => { await clean('#dashboard'); await tap('.mhm-key', 3); await W(1500); await tap('.mhd-tt'); await W(700); }],
       // the month drawn as of its second-to-last day: Today and Oct 31 never touch (Seth, Dec 16: "what would happen if it was a day over")

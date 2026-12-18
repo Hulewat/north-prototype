@@ -34,12 +34,17 @@ const at = (e) => e.currentTarget;
 
 // ---- a filter: its words and a chevron; a glass menu drops from it, the one you're on ticked (mmeet.jsx DateMenu, its classes).
 // groups: [[heading | null, options, value, set]]
+// A menu opens from its trigger and never toward an edge that cuts it off (DESIGN-RULES Phone): down when there's room under it, up
+// when there's more above (a routine's Time, low in the chat); a long one opens on the choice you're on
 export function Pick({ label, groups, right }) {
-  const [on, setOn] = useState(false), ref = useRef(null);
+  const [on, setOn] = useState(false), [up, setUp] = useState(false), ref = useRef(null), menu = useRef(null);
   useEffect(() => { if (!on) return; const f = (e) => { if (ref.current && !ref.current.contains(e.target)) setOn(false); }; addEventListener("pointerdown", f, true); return () => removeEventListener("pointerdown", f, true); }, [on]);
+  useEffect(() => { const m = menu.current; if (!on || !m) return; const c = m.querySelector('[aria-checked="true"]'); if (c && m.scrollHeight > m.clientHeight) m.scrollTop = c.offsetTop - (m.clientHeight - c.offsetHeight) / 2; }, [on]);
+  const flip = () => { const r = ref.current && ref.current.getBoundingClientRect(), H = window.innerHeight, rows = groups.reduce((a, g) => a + g[1].length + (g[0] ? 1 : 0), 0), need = Math.min(452, rows * 44 + 12) + 52;
+    setUp(!!r && H - r.bottom < need && r.top > H - r.bottom); };
   return <span className="mmt-dm mch-pick" ref={ref}>
-    <button type="button" className="mmt-dm-b" aria-haspopup="menu" aria-expanded={on} onClick={() => setOn(!on)}>{label}<i className={on ? "is-up" : ""}>{DOWN}</i></button>
-    <AnimatePresence>{on && <motion.div className={`mmt-dm-m glass mch-pick-m${right ? " is-right" : ""}`} role="menu" initial={{ opacity: 0, scale: 0.92, y: -6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.18 }}>
+    <button type="button" className="mmt-dm-b" aria-haspopup="menu" aria-expanded={on} onClick={() => { if (!on) flip(); setOn(!on); }}>{label}<i className={on ? "is-up" : ""}>{DOWN}</i></button>
+    <AnimatePresence>{on && <motion.div ref={menu} className={`mmt-dm-m glass mch-pick-m${right ? " is-right" : ""}${up ? " is-above" : ""}`} role="menu" initial={{ opacity: 0, scale: 0.92, y: -6 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.14 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.18 }}>
       {groups.map(([head, opts, val, set]) => <React.Fragment key={head || "g"}>
         {head && <h6 className="mch-pick-h">{head}</h6>}
         {opts.map(([k, l]) => <button key={k} type="button" role="menuitemradio" aria-checked={k === val} onClick={() => { setOn(false); set(k); }}>

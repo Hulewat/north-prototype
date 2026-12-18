@@ -9,7 +9,7 @@ import { dropTask } from "./booked.js";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
-import { MChat, CHATS, CONV_LIST, ToastHost, ShareSheet, sendToPeople, toast } from "./mchat.jsx";
+import { MChat, CHATS, CONV_LIST, CONV_FILES, ToastHost, ShareSheet, sendToPeople, toast } from "./mchat.jsx";
 import { PHOTOS } from "./photos.js";
 import { MHome } from "./mhome.jsx";
 import { MWork } from "./mwork.jsx";
@@ -18,7 +18,7 @@ import { MTeam } from "./mteam.jsx";
 import { MHealth } from "./mhealth.jsx";
 import { MAgents } from "./magents.jsx";
 import { MSettings } from "./msettings.jsx";
-import { FileHost } from "./files.jsx";
+import { FileHost, FILE_OF, showFile } from "./files.jsx";
 import { MotionCtx } from "./visuals.jsx";
 import { MCTX } from "./mmotion.js";
 import { AGENTS } from "./agents.jsx";
@@ -211,6 +211,8 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
 
 // ------------------------------------------------------------------ the menu
 const I = {
+  doc: <path d="M4.5 2.5h5l2 2v9h-7zM6.5 7h3M6.5 9.5h3" />, // a file shared in a conversation: desktop's chat list glyphs
+  deck: <path d="M3 3.5h10v7H3zM8 10.5v2M5.5 12.5h5" />,
   home: <><path d="M3 7L8 3L13 7V13H3V7Z" /><path d="M6.5 13V9.5H9.5V13" /></>,
   dash: <><rect x="2.5" y="2.5" width="4.75" height="6" rx="1.2" /><rect x="8.75" y="2.5" width="4.75" height="3.5" rx="1.2" /><rect x="2.5" y="10" width="4.75" height="3.5" rx="1.2" /><rect x="8.75" y="7.5" width="4.75" height="6" rx="1.2" /></>,
   work: <><path d="M2.5 3.5H6C7.1 3.5 8 4.4 8 5.5V13C8 12.2 7.3 11.5 6.5 11.5H2.5V3.5Z" /><path d="M13.5 3.5H10C8.9 3.5 8 4.4 8 5.5V13C8 12.2 8.7 11.5 9.5 11.5H13.5V3.5Z" /></>,
@@ -260,6 +262,11 @@ function Menu({ p, leaving, onClose, open, home, page, at }) {
         </ul>
         <motion.h6 variants={ROW}>Pinned</motion.h6>
         <ul className="mm-l">{PINNED.map(([k, l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}>{k === "ticks" ? <TickIco /> : <Ico k={k} />}<span>{l}</span></button></motion.li>)}</ul>
+        {/* the files shared in your conversations (desktop's chat list: Files first, they aren't conversations); one grows its page
+            out of its row as the menu leaves */}
+        <motion.h6 variants={ROW}>Files</motion.h6>
+        <ul className="mm-l">{CONV_FILES.map(([k]) => { const f = FILE_OF(k); if (!f) return null;
+          return <motion.li variants={ROW} key={k}><button type="button" onClick={(e) => { showFile(k, e.currentTarget, { page: true }); onClose(); }}><Ico k={f.kind === "Deck" ? "deck" : "doc"} /><span>{f.t}</span></button></motion.li>; })}</ul>
         <motion.h6 variants={ROW}>Chats</motion.h6>
         <ul className="mm-l is-chats">
           {CONV_LIST.map(([k, l, ppl]) => <motion.li variants={ROW} key={k}><button type="button" onClick={() => open({ conv: k })}>{ppl ? <span className="mm-faces">{ppl.map((p) => PHOTOS[p] ? <img key={p} src={PHOTOS[p]} alt="" /> : null)}</span> : <NorthLogo size={16} />}<span>{(CHATS.list.find((c) => c.id === "conv-" + k) || {}).title || l}</span></button></motion.li>)}

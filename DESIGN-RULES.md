@@ -153,7 +153,7 @@ taken apart" shows this page under Foundations.
 - **Agents' work shows the working mark, not a face.** A job's picture is North's sphere of dots on the same warm well a file's picture sits in.
 - **In progress shimmers.** Every title in progress has North's shimmer (LetterLight), one sweep in about four seconds; no progress bars on some cards and not others in Work. (The jobs sheet keeps its tick bars: there the % is the point.)
 - **One move per card.** If tapping the card opens it, there's no "Open" beside its move.
-- **One inset per card.** The picture and the words sit the same distance from the paper's edge.
+- **One inset per card.** The picture and the words sit the same distance from the paper's edge, and the moves at its foot sit as far from the card's bottom as from its left (Seth, Dec 18). A chat card's buttons are the chat's, 32 tall and 13px (lints 38 and 39).
 - **Previews are pictures.** Desktop art shrunk into a phone preview drops its small labels; nothing renders under 9px.
 - **Say it once in a list.** A status every row shares ("Needs you") goes in the heading with a count, not under each row.
 - **Each screen shows its own thing, once.** What's in progress lives in Work (and you can ask); Your Day is your day: calls, meetings, tasks. No "jobs moving" card repeated across screens.

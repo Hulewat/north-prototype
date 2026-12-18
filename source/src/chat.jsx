@@ -263,12 +263,23 @@ const SEAT_HISTORY = { sam: [
   { id: "w5", chat: "t-web", role: "user", text: "Slide 3 should lead with the brokerages over 50 agents. That’s who books demos.", topic: "Q1 webinar for brokerages", day: "Yesterday" },
   { id: "w6", chat: "t-web", role: "person", who: "paul", asks: true, text: "Sam, can you look over slide 3 before Lisa sees it Thursday?", topic: "Q1 webinar for brokerages", day: "Today" },
 ] };
+// what Beyonce (the default seat) watches: desktop's chat header and the phone's Watching sheet read the same seed
+export const WATCH_DEFAULT = {
+    "Felix ARR": { on: true, since: "Friday", last: "This morning · Initech added $94K",
+      d: { label: "Felix ARR", now: "$12.99M", vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], when: "This morning", chg: { dir: "up", delta: "+$94K", note: "since Friday" }, text: "Initech added Felix this morning; $70K left to October's target." } },
+    "Total ARR trend": { on: true, since: "Friday", last: "This morning · October passed $35.7M",
+      d: { label: "Total ARR", now: "$35.75M", when: "This morning", chg: { dir: "up", delta: "+$1.60M", note: "October so far" }, text: "October added $1.60M; at this rate the year still lands $1.09M short." } },
+    "Expansion win rate": { on: true, since: "Friday", last: "Yesterday · two sponsored deals closed",
+      d: { label: "Expansion win rate", now: "31.9%", vals: [27.4, 28.6, 30.1, 29.2, 29.8, 31.9], when: "Yesterday", chg: { dir: "up", delta: "+2.1 pts", note: "since Friday" }, text: "Two deals with an exec sponsor closed. Still about half the 60% goal." } },
+    "NRR dip in SMB": { on: true, since: "Tuesday", last: "Yesterday · Hooli renewed early",
+      d: { label: "SMB renewals touched this month", now: "38%", vals: [61, 58, 55, 49, 44, 38], when: "Yesterday", chg: { dir: "up", delta: "Hooli renewed", note: "1 of 4 quiet accounts" }, text: "Hooli renewed early, but three of the four quiet accounts still haven't been contacted." } } };
 // what a seat watches: its own numbers. No change since they started watching, so nothing is news yet
 const SEAT_WATCH = { sam: {
   "New logos": { on: true, since: "Yesterday", last: "Yesterday · 55 so far, pace 73",
     d: { label: "New logos", now: "55", vals: [77, 91, 63, 78, 77, 55], text: "55 so far this month against a pace of 73; at this rate October closes at 63." } },
   "Win rate from held demos": { on: true, since: "Tuesday", last: "Tuesday · 3.6 pts under target",
     d: { label: "Win rate from held demo", now: "19.9%", text: "19.9% against the 23.5% target. The drop is in demos booked by outbound since Oct 14." } } } };
+export const watchSeed = (who) => SEAT_WATCH[who] || WATCH_DEFAULT;
 // the shortcuts and hint text a seat sees: about its own numbers, each landing on an answer North has
 const SEAT_SUGS = { sam: { Agents: ["What’s on my plate?", "What is Orin working on?", "How’s New Business doing?"], "Company Health": ["Where is Sales behind?", "Why aren’t my held demos closing?", "How many new logos do I need by Oct 31?"],
   _: ["How many new logos do I need by Oct 31?", "Why aren’t my held demos closing?", "Where is Sales behind?"] } };
@@ -2106,15 +2117,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   const [chat, setChatS] = useState(null), chatRef = useRef(null); const setChat = (c) => { chatRef.current = c; setChatS(c); };
   const newChatId = () => "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   const who = useWho(), acts = useActions();
-  const WATCH_SEED = SEAT_WATCH[who] || {
-    "Felix ARR": { on: true, since: "Friday", last: "This morning · Initech added Felix",
-      d: { label: "Felix ARR", now: "$12.99M", vals: [5.1, 6.4, 7.9, 9.42, 11.55, 12.99], when: "This morning", chg: { dir: "up", delta: "+$94K", note: "since Friday" }, text: "Initech added Felix this morning; $70K left to October's target." } },
-    "Total ARR trend": { on: true, since: "Friday", last: "This morning · October passed $35.7M",
-      d: { label: "Total ARR", now: "$35.75M", when: "This morning", chg: { dir: "up", delta: "+$1.60M", note: "October so far" }, text: "October added $1.60M; at this rate the year still lands $1.09M short." } },
-    "Expansion win rate": { on: true, since: "Friday", last: "Yesterday · two sponsored deals closed",
-      d: { label: "Expansion win rate", now: "31.9%", vals: [27.4, 28.6, 30.1, 29.2, 29.8, 31.9], when: "Yesterday", chg: { dir: "up", delta: "+2.1 pts", note: "since Friday" }, text: "Two deals with an exec sponsor closed. Still about half the 60% goal." } },
-    "NRR dip in SMB": { on: true, since: "Tuesday", last: "Yesterday · Hooli renewed early",
-      d: { label: "SMB renewals touched this month", now: "38%", vals: [61, 58, 55, 49, 44, 38], when: "Yesterday", chg: { dir: "up", delta: "Hooli renewed", note: "1 of 4 quiet accounts" }, text: "Hooli renewed early, but three of the four quiet accounts still haven't been contacted." } } };
+  const WATCH_SEED = watchSeed(who);
   const [watched, setWatched] = useState(() => new Set(Object.keys(WATCH_SEED)));
   const [watchInfo, setWatchInfo] = useState(WATCH_SEED);
   const [watchOpen, setWatchOpen] = useState(false);

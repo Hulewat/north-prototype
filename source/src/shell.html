@@ -7053,6 +7053,9 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-top-r { justify-self: end; margin-right: 15px; }
 .nmc-new { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
 .nmc-new:active { background: rgba(9,53,85,.06); }
+.nmc-top-r { display: flex; align-items: center; gap: 2px; } /* Watching, then New chat when there's a conversation */
+.nmc-wl { position: relative; }
+.nmc-wl em { position: absolute; top: 4px; right: 3px; font: 700 11px/12px var(--font); font-style: normal; color: var(--navy); } /* desktop's .wl-btn em: what moved since you last looked */
 /* back to the latest (Claude's arrow): over the bar, centred */
 .nmc-down { position: absolute; z-index: 31; left: 50%; margin-left: -18px; bottom: calc(env(safe-area-inset-bottom, 0px) + 84px); width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%;
   background: var(--paper); box-shadow: inset 0 0 0 1px var(--line), 0 4px 14px rgba(9,53,85,.08); }
@@ -7149,7 +7152,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-key span { font-size: 14px; line-height: 20px; }
 .nmc-key .is-rest button { color: var(--grey); }
 .nmc-key .is-dim button { opacity: .35; }
-.nmc-foot { position: relative; display: flex; align-items: center; justify-content: space-between; margin-top: -7px; padding: 20px 9px 13px 17px; min-height: 34px;
+.nmc-foot { position: relative; display: flex; align-items: center; justify-content: space-between; margin-top: -7px; padding: 25px 9px 17px 17px; min-height: 34px; /* the move sits on the card's inset: 18 from the left (17 + the frame's 1), the bottom and the paper above it (25 - the 7 it tucks under), one inset all round (Seth, Dec 18: "the same padding on the left as the bottom") */
   box-shadow: inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
 .nmc-btn { height: 34px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--navy); color: #fff; font: inherit; font-size: 13px; line-height: 16px; font-weight: 500; cursor: pointer; white-space: nowrap; }
 .nmc-done { display: inline-flex; align-items: center; gap: 8px; height: 34px; font-size: 13px; font-weight: 500; color: var(--navy); }
@@ -7370,7 +7373,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .ndp-o b { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--navy); }
 .ndp-o p { margin: 0; font-size: 14px; line-height: 20px; color: var(--sub); }
 .ndp-tag { font-size: 12px; line-height: 16px; font-weight: 600; color: #1e7a6c; }
-.ndp-o .nmc-foot { padding: 18px 9px 10px 17px; }
+.ndp-o .nmc-foot { padding: 25px 9px 17px 17px; } /* the same one inset as every card's foot */
 .ndp-done-h { margin: 0; display: flex; align-items: flex-start; gap: 10px; font-size: 15px; line-height: 22px; color: var(--navy); }
 .ndp-done-h svg { flex: none; margin-top: 4px; } .ndp-done-h i { flex: none; width: 8px; height: 8px; margin-top: 7px; border-radius: 50%; background: var(--edge); }
 .ndp-done-h span { flex: 1; min-width: 0; } .ndp-done-h .nmc-link { flex: none; }
@@ -7645,6 +7648,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mch-f { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; margin-top: -4px; }
 .mch-pick-m { max-height: min(calc(100vh - 330px), 452px); overflow-y: auto; overscroll-behavior: contain; } /* ten rows at most, ending above the North button; the rest scroll */
 .mch-pick-m.is-right { left: auto; right: -8px; transform-origin: calc(100% - 24px) 0; }
+.mch-pick-m.is-above { top: auto; bottom: 46px; transform-origin: 24px 100%; } .mch-pick-m.is-right.is-above { transform-origin: calc(100% - 24px) 100%; } /* no room under it: it opens up from its trigger */
 .mch-pick-h { margin: 8px 10px 2px 30px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mute); } /* on the words, past the tick */
 .mch-pick-h:first-child { margin-top: 4px; }
 .mch-key .hm-key { gap: 8px; }
@@ -8143,9 +8147,11 @@ p.mmt-by { margin: 14px 0 0; }
 .mjob-band { width: calc(100% + 40px); height: 48px; margin: -2px -20px -14px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; border: 0; border-top: .5px solid rgba(9,53,85,.06); background: none; font: inherit; color: var(--navy); cursor: pointer; }
 .mmt.is-grow { z-index: 41; }
 /* one Not now: wherever it sits beside its move, it's the tray button (the call's, the need's, the task's), never grey text */
-.mx .nmc-routine-a { display: flex !important; gap: 10px; align-items: center; justify-content: flex-start !important; }
-.mx .nmc-routine-a .nmc-btn { flex: 1 1 0; height: 40px !important; padding: 0 18px !important; border-radius: 6px !important; font-size: 15px !important; }
-.mx .nmc-routine-a .nmc-quiet { height: 40px; padding: 0 18px; border: 0; border-radius: 6px; background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; font: inherit; font-size: 15px; font-weight: 500; color: var(--navy); margin-left: 0 !important; }
+/* a routine's moves are the chat's own buttons (.nmc-btn.is-sm, 32 tall, 13px), the size desktop's card uses (.rt-b): they sit
+   under a card's 14px words, so nothing on it shouts (Seth, Dec 15: "approve is so big"; Dec 18: "these buttons are way to big") */
+.mx .nmc-routine-a { display: flex !important; gap: 8px; align-items: center; justify-content: flex-start !important; }
+.mx .nmc-routine-a .nmc-btn { flex: 0 0 auto; height: 32px !important; padding: 0 14px !important; border-radius: 6px !important; font-size: 13px !important; }
+.mx .nmc-routine-a .nmc-quiet { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--noise) 0 0 / 160px 160px repeat, var(--well); background-blend-mode: soft-light, normal; font: inherit; font-size: 13px; font-weight: 500; color: var(--navy); margin-left: 0 !important; }
 /* a deck on the phone: one stream of slides, each on North's tray (no white box with an edge), its number under the corner,
    24px between slides; what isn't drafted yet sits back */
 .mdv { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 24px; }
@@ -8273,6 +8279,14 @@ html.is-mobile .fm-b .ar-strip { margin-left: -20px; margin-right: -20px; }
 /* the title in two lines: "Your Day:" then the counts */
 .mday-head h1 .mday-t1, .mday-head h1 .mday-t2 { display: block; }
 .msheet-l { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0; padding: 0 20px calc(env(safe-area-inset-bottom, 0px) + 12px); list-style: none; }
+/* the Watching sheet (mchat.jsx WatchSheet): Settings' rows on hairlines edge to edge; a row opens in place to where it stands */
+.mwl-l { padding-top: 4px; }
+.mwl-main { all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 6px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mwl-main b { color: var(--words, var(--navy)); }
+.mwl-d { overflow: hidden; }
+.mwl-d-in { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0 20px 10px; }
+.mwl-d-in p { margin: 0; font-size: 15px; line-height: 21px; color: var(--slate); text-wrap: pretty; }
+.mwl-empty { margin: 20px 0 8px; font-size: 15px; line-height: 21px; color: var(--slate); text-wrap: pretty; }
 .msheet-l > li + li { border-top: .5px solid var(--line); }
 .mday-jl > li:not(.msheet-more) { display: flex; align-items: flex-start; gap: 12px; padding: 14px 0; }
 .mday-jl > li > :first-child { flex: none; }
@@ -8483,7 +8497,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .nmc-file-t { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .nmc-file-t b { font-size: 15px; line-height: 20px; font-weight: 600; color: var(--navy); }
 .nmc-file-t small { font-size: 13px; line-height: 18px; color: #545454; }
-.nmc-file-f { display: flex; align-items: center; min-height: 60px; padding: 0 13px; box-shadow: inset 0 4px 4px -2px rgba(0,0,0,.05); }
+.nmc-file-f { display: flex; align-items: center; padding: 17px; /* one inset: the move sits 17 from the left and the bottom, where the file's words sit on the paper (1 + 16) */ box-shadow: inset 0 4px 4px -2px rgba(0,0,0,.05); }
 /* conversations with people (278:1379) */
 .nmc-joined { margin: 0; display: flex; align-items: center; gap: 17px; padding-left: 5px; font-size: 13px; line-height: 20px; color: var(--mute); }
 .nmc-fchip { width: 100%; display: flex; align-items: center; gap: 12px; margin-top: 2px; padding: 12px 16px 12px 12px; border: 0; border-radius: 8px; background: var(--tray); font: inherit; text-align: left; cursor: pointer; }
@@ -8514,6 +8528,12 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .nmc-rt-form { padding-top: 4px; }
 .mx .nmc-routine-a .nmc-btn { flex: 0 0 auto !important; } /* Approve at its own width, beside Edit it (Seth, Dec 15: "approve is so big") */
 .nmc-routine-done { padding-top: 10px; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); }
+/* editing a routine on the phone (mchat.jsx StoreRoutine): its fields, then when it runs as Settings' rows, each its own menu */
+.nmc-rt-form { display: flex; flex-direction: column; gap: 10px; }
+.nmc-rt-when { display: flex; flex-direction: column; }
+.nmc-rt-when > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; border-top: .5px solid var(--line); }
+.nmc-rt-when > div > span:first-child { font-size: 15px; line-height: 20px; font-weight: 500; color: var(--slate); }
+.nmc-rt-when .mmt-dm-b { height: 36px; }
 .nmc-btn.is-sm { height: 32px; padding: 0 14px; border-radius: 6px; font-size: 13px; }
 .nmc-quiet { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 13px; font-weight: 500; color: var(--navy); cursor: pointer; }
 /* two people in a chat: their faces stacked corner to corner inside the same 20px square the marks use, so every name lines up */
@@ -8773,10 +8793,11 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 /* a card's one move is a button (Seth, Dec 3: in navy text beside the card's icons it read as a label): navy, on the footer's
    left, the task card's "Mark it done" (32px, 4px corners, 13/500). The decision card's two moves stay text */
 .nmc-btn, .nmc-btn.is-sm { height: 32px; padding: 0 14px; border-radius: 4px; background: var(--navy); box-shadow: none; color: #fff; font-size: 13px; line-height: 16px; font-weight: 500; }
-/* the routine's two moves read like the decision card's: the move on the left in navy, Not now quiet on the right edge, both
-   44px text buttons on one centre line (Not now was 32px and top-aligned, so its word sat higher than Approve's) */
-.nmc-routine-a { align-items: center; justify-content: space-between; padding-top: 4px; margin-bottom: -10px; }
-.nmc-routine-a .nmc-quiet { height: 44px; padding: 0; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--mute); }
+/* the routine's moves sit on the card's own inset: as far from its bottom edge as from its left (18), 10 under its words. They were
+   pulled 10px down for the 44px text buttons they once were, which left the 32px buttons 6px off the bottom (Seth, Dec 18: "it should
+   be the same padding on the left as the bottom") */
+.nmc-routine { padding-bottom: 18px; }
+.nmc-routine-a { align-items: center; padding-top: 10px; margin-bottom: 0; }
 .nmc-btn:active { opacity: .6; }
 .ndp-go { justify-content: space-between; align-items: center; gap: 16px; padding: 0 4px; }
 .ndp-b { flex: none; height: 44px; padding: 0; border-radius: 0; background: none; box-shadow: none; color: var(--mute); font-size: 14px; font-weight: 500; }

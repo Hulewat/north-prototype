@@ -160,9 +160,9 @@ const third = (t) => { const [w = "", ...rest] = t.trim().split(/\s+/), l = w.to
 
 // A routine on a clock (Seth, Dec 14: "a time like once a week or exact time"): how often, which day, what time, each one of
 // North's menus (forms.jsx Field). Its sentence is built from the three ("every Monday at 7:00 AM"), and read back from one
-const OFTEN = [["day", "Every day"], ["weekday", "Every weekday"], ["week", "Once a week"], ["2week", "Every two weeks"], ["month", "Once a month"]];
-const WDAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-const TIMES = Array.from({ length: 65 }, (_, i) => { const m = 300 + i * 15, h = Math.floor(m / 60); return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; }); // 5:00 AM to 9:00 PM, every 15 minutes
+export const OFTEN = [["day", "Every day"], ["weekday", "Every weekday"], ["week", "Once a week"], ["2week", "Every two weeks"], ["month", "Once a month"]];
+export const WDAY = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+export const TIMES = Array.from({ length: 65 }, (_, i) => { const m = 300 + i * 15, h = Math.floor(m / 60); return `${((h + 11) % 12) + 1}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; }); // 5:00 AM to 9:00 PM, every 15 minutes
 export const whenOf = ({ often, day, time }) => ({ day: `every day at ${time}`, weekday: `every weekday at ${time}`, week: `every ${day} at ${time}`, "2week": `every other ${day} at ${time}`, month: `the first ${day} of every month at ${time}` })[often];
 const PART = { morning: "9:00 AM", afternoon: "2:00 PM", evening: "6:00 PM" };
 export function schedOf(w) {
@@ -180,7 +180,7 @@ const mins = (t) => { const [, h, m, ap] = t.match(/(\d+):(\d+) (AM|PM)/); retur
 export const isClock = (w) => !!w && !/^when/i.test(w) && /^(every|each|once|the first)\b|\b(mornings?|afternoons?|evenings?|\d:\d\d)\b/i.test(w);
 const opts = (a) => a.map((x) => (Array.isArray(x) ? { v: x[0], label: x[1] } : { v: x, label: x }));
 // how often, which day, what time, side by side; the day only when the routine has one
-function Clock({ s, set }) {
+export function Clock({ s, set }) {
   const day = s.often !== "day" && s.often !== "weekday";
   return <div className="rt-clock">
     <Field kind="select" label="How often" value={s.often} options={opts(OFTEN)} onChange={(e) => set({ often: e.target.value })} />
@@ -241,16 +241,23 @@ function AskRoutine({ id, r }) {
 }
 // the card for a routine that makes a document: what it noticed, what it would do and when, who sees it, and this week's
 // draft as the example. Change it is one question (when); Approve turns it on; Turn off is always there
+// a doc routine's moves (desktop's card here and the phone's, mchat.jsx StoreRoutine): one place, so a routine approved, declined
+// or changed on either reads the same on Agents and on Home's card
+const pieceOf = (id, f) => { const r = R.list[id]; if (r && r.piece && talk.piece(r.piece)) talk.updPiece(r.piece, f); };
+// the first run, said the way you'd say it: "Monday at 7:00 AM", "tomorrow at 7:00 AM"
+export const nextRun = (w) => { const s = schedOf(w); return s.often === "day" || s.often === "weekday" ? `tomorrow at ${s.time}` : s.often === "month" ? `the first ${s.day} at ${s.time}` : `${s.day} at ${s.time}`; };
+export const docApprove = (id) => { const r = R.list[id]; routineSet(id, { stage: "on", last: `First draft ${nextRun(r.when)}` }); /* its tile already says On: this says what comes next (it said "On · On · …") */ pieceOf(id, { zone: "landed", act: null, stTxt: "On", line: `On. Orin ${r.does.replace(/^drafts .*/, "drafts it")} ${r.when}, and it waits in your work to share.` }); };
+export const docDecline = (id) => { routineSet(id, { stage: "no" }); pieceOf(id, { zone: "landed", act: null, stTxt: "Declined", line: "You said not this. North won’t offer it again." }); };
+// Edit it: the title becomes what it does, in your words, and when becomes how often, the day and the time. False when a field is empty
+export const docSave = (id, ed) => { const t = ed.t.trim().replace(/[.!]+$/, ""); if (!t || !ed.brief.trim()) return false; const when = whenOf(ed.sched), brief = tidy(ed.brief);
+  routineSet(id, (o) => ({ t: cap(t), brief, does: t === o.t ? o.does : third(t), when, ver: o.ver + 1, changed: [(t !== o.t || brief !== o.brief) && "what", when !== o.when && "when"].filter(Boolean) }));
+  pieceOf(id, { t: `${cap(t)}, ${when.replace(/ at .*$/, "")}` }); return true; };
+// "before the 9:00 sync" holds only while it runs on a Monday morning before it
+export const syncNote = (w) => (/^every Monday at [5-8]:\d\d AM$/.test(w) ? ", before the 9:00 sync" : "");
 function DocRoutine({ id, r }) {
   const [ed, setEd] = useState(null), [tried, setTried] = useState(false);
   useEditEsc(!!ed, () => setEd(null));
-  const piece = (f) => { if (talk.piece(r.piece)) talk.updPiece(r.piece, f); };
-  // the first run, said the way you'd say it: "Monday at 7:00 AM", "tomorrow at 7:00 AM"
-  const next = (w) => { const s = schedOf(w); return s.often === "day" || s.often === "weekday" ? `tomorrow at ${s.time}` : s.often === "month" ? `the first ${s.day} at ${s.time}` : `${s.day} at ${s.time}`; };
-  const approve = () => { routineSet(id, { stage: "on", last: `First draft ${next(r.when)}` }); /* its tile already says On: this says what comes next (it said "On · On · …") */ piece({ zone: "landed", act: null, stTxt: "On", line: `On. Orin ${r.does.replace(/^drafts .*/, "drafts it")} ${r.when}, and it waits in your work to share.` }); };
-  const decline = () => { routineSet(id, { stage: "no" }); piece({ zone: "landed", act: null, stTxt: "Declined", line: "You said not this. North won’t offer it again." }); };
-  // "before the 9:00 sync" holds only while it runs on a Monday morning before it
-  const sync = /^every Monday at [5-8]:\d\d AM$/.test(r.when) ? ", before the 9:00 sync" : "";
+  const approve = () => docApprove(id), decline = () => docDecline(id), sync = syncNote(r.when);
   if (r.stage === "no") return <div className="rt is-quiet"><div className="rt-s"><p className="rt-d">Okay. North won’t suggest this one again.</p></div></div>;
   if (r.stage === "off") return <div className="rt is-quiet"><div className="rt-s"><p className="rt-d">Turned off. Orin won’t {r.t.charAt(0).toLowerCase() + r.t.slice(1)} on its own; ask for it any time.</p></div></div>;
   // On, it's what it made: the title (underlined; what it does is its tip), this week's draft on the card, and the one thing you'd do
@@ -266,9 +273,7 @@ function DocRoutine({ id, r }) {
         : <button type="button" className="rt-b is-pri" onClick={() => { shareSeatFile(r.preview.k); routineSet(id, { shared: true }); }}>Share in the sync</button>}</div>
     </motion.div>);
   // Edit it: the title becomes what it does, in your words, and when becomes how often, the day and the time
-  const save = () => { setTried(true); const t = ed.t.trim().replace(/[.!]+$/, ""); if (!t || !ed.brief.trim()) return; const when = whenOf(ed.sched), brief = tidy(ed.brief);
-    routineSet(id, (o) => ({ t: cap(t), brief, does: t === o.t ? o.does : third(t), when, ver: o.ver + 1, changed: [(t !== o.t || brief !== o.brief) && "what", when !== o.when && "when"].filter(Boolean) }));
-    piece({ t: `${cap(t)}, ${when.replace(/ at .*$/, "")}` }); setEd(null); setTried(false); };
+  const save = () => { setTried(true); if (!docSave(id, ed)) return; setEd(null); setTried(false); };
   return (
     <motion.div className="rt" layout transition={{ duration: 0.45, ease: SX }}>
       {!ed && <RtX onClick={decline} />}

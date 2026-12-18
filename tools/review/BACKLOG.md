@@ -37,8 +37,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   what happens instead ("Orin won't draft Dec 21's; back on the 28th") with Undo. Same snooze language as Not now.
 - Idea, yes (Dec 15): the offer brings in whoever asks for the same thing ("Jordan asks Orin for this too. Make it one routine
   for both of you?"); approved, it drafts once and reaches both, private to each until shared. Needs a sample second asker.
-- Phone routine edit, the rest: the card edits what it does (Dec 15); desktop also edits when. The phone card keeps its own copy
-  ({t, d}, no when) rather than the routine store, so give it the store's routine first (see Connect), then How often | Day | Time.
 - The deck-review routine, once on, still says "See the comments" as a button; the sync doc shows its draft on the card now
   (Seth, Dec 15). Show the deck with its comments the same way?
 - Flaky check: case-align.js --all once found no name on Crew opened from the Overview at 1680 (Dec 15, before the checks moved to 1024 to 2560); the rerun passed. Crew's
@@ -77,12 +75,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   stepped clock; FILM_KEEP=<dir> keeps a run's frames to compare two runs.
 
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
-- (Dec 18, found answering "all of mobile is done? including chat?") The phone's chat isn't the desktop's chat. Its menu lists
-  other conversations (Q1 webinar for brokerages, Q1 webinar deck, Monday sync doc; mchat.jsx CONV_LIST) while desktop's has
-  Jordan and Calvin, Heather and Dustin (1 unread each) and a group of four (chat.jsx CHATS): the same person, two inboxes. Give
-  both one list, then bring the phone what desktop's has: Files from conversations, unread counts, "Find a person or a
-  conversation", and the Watching list (desktop's header: everything you watch, each with its switch; the phone can watch a card
-  but has nowhere to see or switch them off).
 - Colours: one left typed on purpose, ink #545454 in the CSS, because the phone redefines --ink as #292929 (.nmc, .mx, .mwk).
   Point the phone's rules at --black (#292929, now a token) instead of redefining --ink, then point #545454 at --ink.
 - The routine card is drawn three times: the desktop chat (routines.jsx), the phone chat (mchat.jsx) and the Agents tile
@@ -153,6 +145,14 @@ Your Day's ask and decisions running to the calendar's edge.
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
 ## Done in the day
+- Dec 18 (Seth: "we need watching and routines and files shared in convos"; the same conversations on both he doesn't need, it's a
+  prototype): the phone has desktop's Watching (the top bar's binoculars with what's new, a sheet of everything you watch with
+  its switch, a row opening to where it stands and Open in chat; one list, chat.jsx WATCH_DEFAULT, that a card's Watch adds to);
+  the menu's Files (files shared in conversations; the chat's file chips and cards open them now, they only said they would); and
+  the routine store's cards (the deck review and the Monday sync, now offered in the sync as on desktop): Edit it changes its name,
+  what it does and, on a clock, How often, Day and Time as the phone's menus; approved, it's under Orin on Agents. The routine's
+  buttons are the chat's 32/13 (lint 38) and every card's moves sit on its one inset (lint 39: the routine, the answer card's
+  foot, the file card's foot). The phone's Pick menu opens up when there's no room under it.
 - Dec 18: the narrow desktop (561-960) is the desktop on its rail (Seth's 8 and 9). The retired phone UI is gone at every width:
   the bottom dial (North, Work, Agents), its menu, the one-column phone layout and the chat as a full screen (App.jsx PhoneNav,
   shell.html's five 960 blocks). The rail at any width below 960 (chat.jsx syncRail), so folding at 1440 then narrowing no longer

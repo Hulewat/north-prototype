@@ -481,3 +481,5 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   the window's, and its type never grows (Seth, Dec 18: "9 is old ui").
 - A skinny list (a board's list under 300 wide) keeps each row's name and what it is; the right side (a date, a status, a figure)
   steps out, since the detail beside it says it (Seth, Dec 18).
+- A card's moves sit on its one inset: as far from its bottom as from its left (and from the paper above a foot). A chat card's
+  buttons are the chat's (32 tall, 13px), never bigger than the words they sit under (Seth, Dec 18, twice now on the routine).

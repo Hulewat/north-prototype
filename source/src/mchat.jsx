@@ -14,8 +14,13 @@ import { ArrBody } from "./marr.jsx";
 import { Editable } from "./medit.jsx";
 import { Field } from "./forms.jsx";
 import { tOpen, tClose, ITEM, LIST, measure, MCTX } from "./mmotion.js";
-import { motion, AnimatePresence } from "motion/react";
-import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, UPDATES, greetFor } from "./chat.jsx";
+import { motion, AnimatePresence, useDragControls } from "motion/react";
+import { createPortal } from "react-dom";
+import { Toggle } from "./settings.jsx";
+import { showFile } from "./files.jsx";
+import { useRoutine, ROUTINES, routineSet, proposeDeckReview, proposeMondaySync, schedOf, isClock, docApprove, docDecline, docSave, syncNote, nextRun, OFTEN, WDAY, TIMES } from "./routines.jsx";
+import { Pick } from "./mhealth.jsx";
+import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, UPDATES, greetFor, watchSeed } from "./chat.jsx";
 import { useWho } from "./seat.js";
 import { MotionCtx } from "./visuals.jsx";
 import { TAKES, Words, AGENT_IDS, CORE_IDS, takesFor, agentsIn, OrbStack, huddleFor } from "./agents.jsx";
@@ -812,7 +817,7 @@ const DeckIco = () => <svg width="16" height="16" viewBox="0 0 16 16" fill="none
 export function FileCard({ f, act, onAct }) {
   const [done, setDone] = useState(false);
   return <div className={`nmc-file${act ? " has-act" : ""}`}>
-    <div className="nmc-file-s"><span className="nmc-file-i">{f.kind === "deck" ? <DeckIco /> : <ReportIco />}</span><span className="nmc-file-t"><b>{f.t}</b><small>{f.d}</small></span></div>
+    <div className="nmc-file-s" {...(f.k ? { role: "button", tabIndex: 0, onClick: (e) => showFile(f.k, e.currentTarget.closest(".nmc-file") || e.currentTarget, { page: true }) } : {})}><span className="nmc-file-i">{f.kind === "deck" ? <DeckIco /> : <ReportIco />}</span><span className="nmc-file-t"><b>{f.t}</b><small>{f.d}</small></span></div>
     {act && <div className="nmc-file-f"><AnimatePresence mode="popLayout" initial={false}>{done
       ? <motion.span key="d" className="nmc-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg>{act.done}</motion.span>
       : <motion.button key="b" type="button" className="nmc-btn" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} onClick={() => { setDone(true); onAct && onAct(); }}>{act.l}</motion.button>}</AnimatePresence></div>}
@@ -838,7 +843,7 @@ function Said({ m }) {
 const Joined = ({ m }) => <motion.p className="nmc-joined" initial={m.seen ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} onAnimationComplete={() => { m.seen = true; }}>
   <AgentFace ag={m.joined} size={18} />{AGENTS[m.joined].n} joined the conversation</motion.p>;
 // a file in a message (37:209): the well, an icon tile on paper, its name and what it is
-const FileChip = ({ f }) => <button type="button" className="nmc-fchip" onClick={() => toast(`${f.t} opens beside the conversation`)}><span className="nmc-file-i is-paper"><DeckIco /></span><span className="nmc-file-t"><b>{f.t}</b><small>{f.d}</small></span></button>;
+const FileChip = ({ f }) => <button type="button" className="nmc-fchip" onClick={(e) => (f.k ? showFile(f.k, e.currentTarget, { page: true }) : toast(`${f.t} opens beside the conversation`))}><span className="nmc-file-i is-paper"><DeckIco /></span><span className="nmc-file-t"><b>{f.t}</b><small>{f.d}</small></span></button>;
 // something agreed, as a piece of work (278:1403): North's mark, what it is and whose, the one step in the footer; once taken,
 // the footer says where it went
 function WorkCard({ m, onAct }) {
@@ -856,6 +861,44 @@ const Brief = ({ m }) => <motion.dl className="nmc-brief" initial={m.seen ? fals
 // a routine North offers, once, where it noticed the pattern (39:375): what it is, one description, then desktop's moves
 // (routines.jsx): × says not this, Approve turns it on, Edit it changes what it does right on the card (Seth, Dec 15: "we need
 // an edit button, approve is so big, we also need an x"). Save is navy, Cancel the tray button
+// a routine North offers, from the routine store (routines.jsx: the one Agents lists and desktop's card reads, so approving it here
+// puts it under its lead on Agents). Edit it changes its name and what it does, and, for one that runs on a clock, when: How
+// often, Day and Time as the phone's own menus (mhealth.jsx Pick) in rows, as Settings has them (desktop: routines.jsx Clock)
+const capS = (x) => x.charAt(0).toUpperCase() + x.slice(1), tidyS = (x) => { const t = capS(x.trim()); return /[.!?]$/.test(t) ? t : `${t}.`; };
+function StoreRoutine({ id, m }) {
+  useState(() => ROUTINES[id] || (id === "mondaysync" ? proposeMondaySync() : id === "deckreview" ? proposeDeckReview() : null));
+  const live = useRef(!m.seen).current; useEffect(() => { m.seen = true; }, []);
+  const r = useRoutine(id), [ed, setEd] = useState(null), [tried, setTried] = useState(false);
+  if (!r) return null;
+  const doc = r.kind === "doc", clock = isClock(r.when), set = (p) => setEd((d) => ({ ...d, ...p })), sch = (p) => setEd((d) => ({ ...d, sched: { ...d.sched, ...p } }));
+  const line = doc ? `${r.noticed} Orin ${r.does} ${r.when}${syncNote(r.when)}. ${r.sees}.` : `${capS(r.when)}, North ${r.cmt}. ${r.who}.`;
+  const approve = () => (doc ? docApprove(id) : routineSet(id, { stage: "on", last: "On, hasn’t run yet" }));
+  const decline = () => (doc ? docDecline(id) : routineSet(id, { stage: "no" }));
+  const save = () => { setTried(true); if (!ed.t.trim() || !ed.brief.trim()) return;
+    if (clock) docSave(id, ed); else routineSet(id, (o) => ({ t: capS(ed.t.trim().replace(/[.!]+$/, "")), brief: tidyS(ed.brief), ver: o.ver + 1 }));
+    setEd(null); setTried(false); };
+  const s = ed && ed.sched, monthly = s && s.often === "month", day = s && s.often !== "day" && s.often !== "weekday";
+  const done = r.stage === "on" ? (doc ? `On. First draft ${nextRun(r.when)}. It’s under Orin’s routines on Agents, where you can change it.` : "On. The first three come back to you for a look.")
+    : r.stage === "no" ? "Okay. North won’t offer this one again." : r.stage === "off" ? "Turned off. Ask for it any time." : null;
+  return <motion.div className="nmc-routine" initial={live ? { opacity: 0, y: 12 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.42, ease: EASE }}>
+    {!done && !ed && <button type="button" className="nmc-rt-x" aria-label="Not this" onClick={decline}>
+      <svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg></button>}
+    <small>{ed ? "Editing the routine" : r.stage === "on" ? "Routine · on" : `A routine for you${r.ver > 1 ? " · updated" : ""}`}</small>
+    {ed ? <div className="nmc-rt-form">
+        <Field label="Name" value={ed.t} onChange={(e) => set({ t: e.target.value })} error={tried && !ed.t.trim() ? "Give it a name." : ""} />
+        <Field label="What it does" multiline rows={4} value={ed.brief} onChange={(e) => set({ brief: e.target.value })} error={tried && !ed.brief.trim() ? "Say what it should do." : ""} />
+        {clock && <div className="nmc-rt-when">
+          <div><span>How often</span><Pick right label={OFTEN.find((o) => o[0] === s.often)[1]} groups={[[null, OFTEN, s.often, (v) => sch({ often: v })]]} /></div>
+          {day && <div><span>Day</span><Pick right label={monthly ? `First ${s.day}` : s.day} groups={[[null, WDAY.map((d) => [d, monthly ? `First ${d}` : d]), s.day, (v) => sch({ day: v })]]} /></div>}
+          <div><span>Time</span><Pick right label={s.time} groups={[[null, (TIMES.includes(s.time) ? TIMES : [...TIMES, s.time]).map((t) => [t, t]), s.time, (v) => sch({ time: v })]]} /></div>
+        </div>}</div>
+      : <><b>{r.t}</b>{!done && <p>{line}</p>}</>}
+    <AnimatePresence mode="popLayout" initial={false}>{done
+      ? <motion.span key="d" className="nmc-routine-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EASE }}>{done}</motion.span>
+      : ed ? <motion.span key="e" className="nmc-routine-a"><button type="button" className="nmc-btn is-sm" onClick={save}>Save</button><button type="button" className="nmc-quiet" onClick={() => { setEd(null); setTried(false); }}>Cancel</button></motion.span>
+      : <motion.span key="a" className="nmc-routine-a" exit={{ opacity: 0, transition: { duration: 0.12 } }}><button type="button" className="nmc-btn is-sm" onClick={approve}>Approve</button><button type="button" className="nmc-quiet" onClick={() => { setTried(false); setEd({ t: r.t, brief: r.brief || "", sched: schedOf(r.when) }); }}>Edit it</button></motion.span>}</AnimatePresence>
+  </motion.div>;
+}
 function RoutineCard({ m, onAct, onEdit }) {
   const live = useRef(!m.seen).current; useEffect(() => { m.seen = true; }, []);
   const [ed, setEd] = useState(null), [tried, setTried] = useState(false);
@@ -904,6 +947,9 @@ function QSheet({ step, onAnswer, onSkip, onClose }) {
 }
 // conversations that exist before you open them (the sync doc the agents are writing; threads with people)
 const SEEN = (ms) => ms.map((m) => ({ id: ++SEQ, seen: true, ...m }));
+// the files shared in these conversations, for the menu's Files (desktop: the chat list's Files, chat.jsx ChatsRail): the file's key
+// in files.jsx FILES, and the conversation it came up in
+export const CONV_FILES = [["webdeck", "deck"], ["syncdoc", "sync"]];
 export const CONV_LIST = [["q1", "Q1 webinar for brokerages", ["heather", "jordan"]], ["deck", "Q1 webinar deck", ["paul", "jordan"]], ["sync", "Monday sync doc", null]];
 const CONVS = {
   q1: () => CHATS.list.find((c) => c.id === "conv-q1") || { id: "conv-q1", title: "Q1 webinar for brokerages", kind: "people", people: ["Heather", "Jordan"], msgs: SEEN([
@@ -915,9 +961,9 @@ const CONVS = {
     { work: { k: "speakers", t: "Customer speakers for the webinar · Jordan, due Thursday", d: "Jordan said she’ll pull the customer list by Thursday.", act: "Make it a piece of work", done: "Jordan has it, due Thursday" } }]) },
   deck: () => CHATS.list.find((c) => c.id === "conv-deck") || { id: "conv-deck", title: "Q1 webinar deck", kind: "people", people: ["Paul", "Jordan"], msgs: SEEN([
     { person: "jordan", when: "Yesterday", t: "Customer Value can bring two customers to speak. Brightwater could be one now that they’re onboarding." },
-    { person: "paul", when: "Yesterday", t: "First draft is up. I need two customer stories for slides 4 and 5.", file: { t: "Q1 webinar for brokerages", d: "Deck · 6 slides" } },
+    { person: "paul", when: "Yesterday", t: "First draft is up. I need two customer stories for slides 4 and 5.", file: { k: "webdeck", kind: "deck", t: "Q1 webinar for brokerages", d: "Deck · 6 slides" } },
     { says: true, t: "You’ve given the same notes on your last three deck reviews. Want me to take the first pass from now on?" },
-    { routine: { t: "Review decks before they reach you", d: "North checks each deck against your usual notes and gets it fixed before it reaches you." } }]) },
+    { routine: "deckreview" }]) }, // the store's routine (routines.jsx DECK_REVIEW): approved here, it's under North's routines on Agents
   sync: () => CHATS.list.find((c) => c.id === "conv-sync") || { id: "conv-sync", title: "Monday sync doc", kind: "sync", msgs: [{ id: ++SEQ, huddle: true, t0: Date.now() }] },
 };
 const TOPIC_KEY = { "Outbound behind pace": "outbound", "Path to $40M": "year", "NRR dip in SMB": "nrr", "Where Sales is behind": "lanes", "Total ARR trend": "arr" };
@@ -925,6 +971,62 @@ const TALKY = /\b(chat|talk|discuss|huddle|debate|hash|figure|work (it|this|that
 const GROUP = /\b(you two|both of you|you both|you all|y'?all|everyone|the agents|the team|you guys)\b/i;
 const CONVENE = /convene( the)?( ai)?( leadership)? team( on)?/i, AT = { used: false }, WATCH_MS = 9000;
 const WatchCtx = React.createContext(null);
+// ---- what you watch, for the whole phone: one list (desktop's chat header starts from the same seed, chat.jsx WATCH_DEFAULT). A
+// card's Watch adds to it; the top bar's binoculars open the Watching sheet: everything you watch, each with its switch, what
+// moved last, and a way into it (desktop: the chat header's Watching list)
+const WS = { info: null, seen: new Set(), subs: new Set() };
+const wsSet = (fn) => { WS.info = fn(WS.info); WS.subs.forEach((f) => f()); };
+function useWatching() {
+  const who = useWho(); if (!WS.info) WS.info = { ...watchSeed(who) };
+  const [, tick] = useState(0);
+  useEffect(() => { const f = () => tick((n) => n + 1); WS.subs.add(f); return () => { WS.subs.delete(f); }; }, []);
+  return WS;
+}
+const wsNew = () => Object.keys(WS.info || {}).filter((k) => WS.info[k].on && WS.info[k].last && !WS.seen.has(k)).length;
+// desktop's wl-btn glyph (chat.jsx), at the top bar's 18px; what moved since you last looked is its count, in navy
+function WatchBtn({ onClick }) {
+  useWatching(); const n = wsNew();
+  return <button type="button" className="nmc-new nmc-wl" aria-label={n ? `Watching, ${n} new` : "Watching"} onClick={onClick}>
+    <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={P.watch} /><circle cx="4.6" cy="10.6" r="2.6" /><circle cx="11.4" cy="10.6" r="2.6" /></svg>
+    {n > 0 && <em>{n}</em>}</button>;
+}
+// what a row's opened line adds: its row already says what moved last ("This morning · Initech added $94K"), so the line is the rest
+// of North's read ("$70K left to October's target."), never the same thing twice
+const restOf = (t, said) => { if (!said) return t.split(/(?<=[.!?])\s+/)[0]; const i = t.search(/;\s|\.\s|,\s+but\s/); if (i < 0) return t;
+  const r = t.slice(i).replace(/^(?:;|\.|,\s+but)\s+/, ""); return r.charAt(0).toUpperCase() + r.slice(1); };
+const X_CLOSE = <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke={NAVY} strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11" /></svg>; // mday.jsx X: the sheet's close
+// the phone's sheet (mday.jsx JobsSheet: x in the top-left circle, a centred title, swipe the header down): one row per thing you
+// watch on hairlines (Settings' rows: its name and what moved last, the switch on the right). Tap a row for where it stands and
+// Open in chat, which posts it into the conversation. A switch turned off keeps its row until the sheet closes, so it can go back on
+function WatchSheet({ onClose, onOpen }) {
+  const W = useWatching(), dc = useDragControls(), [open, setOpen] = useState(null);
+  const [rows] = useState(() => Object.keys(W.info).filter((k) => W.info[k].on));
+  useEffect(() => { rows.forEach((k) => WS.seen.add(k)); WS.subs.forEach((f) => f()); }, []); // looked at: nothing's new now
+  useEffect(() => { const k = (ev) => ev.key === "Escape" && onClose(); addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, []);
+  const setOn = (tp, on) => wsSet((i) => ({ ...i, [tp]: { ...i[tp], on } }));
+  const host = typeof document !== "undefined" && document.querySelector(".mx");
+  const sheet = (<>
+    <motion.i className="msheet-dim" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.36, ease: [0.32, 0.72, 0, 1] }} onClick={onClose} />
+    <motion.div className="msheet mwl" role="dialog" aria-label="Watching" initial={{ y: "100%" }} animate={{ y: 0 }} exit={{ y: "100%", transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } }} transition={{ duration: 0.42, ease: [0.32, 0.72, 0, 1] }}
+      drag="y" dragControls={dc} dragListener={false} dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} onDragEnd={(_, i) => { if (i.offset.y > 90 || i.velocity.y > 500) onClose(); }}>
+      <div className="msheet-top" onPointerDown={(e) => { if (!e.target.closest("button")) dc.start(e); }}>
+        <div className="msheet-h"><button type="button" className="msheet-x" aria-label="Close" onClick={onClose}>{X_CLOSE}</button><b>Watching</b><span /></div></div>
+      <div className="msheet-l mwl-l" data-scroll>
+        {rows.length === 0 ? <p className="mwl-empty">Nothing yet. Tap Watch under any answer and North tells you in the chat when it moves.</p>
+          : <ul className="mtm-rows mwl-rows">{rows.map((tp) => { const v = W.info[tp] || {}, on = !!v.on, isOpen = open === tp, d = v.d;
+            const text = (d && d.text) || (UPDATES[tp] && UPDATES[tp].text) || "";
+            return <li key={tp} className={isOpen ? "is-open" : ""}>
+              <div className="mtm-r is-still mst-r mwl-r">
+                <button type="button" className="mtm-rt mwl-main" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : tp)}><b>{tp}</b><small>{v.last || (v.since === "Today" ? "No change yet" : `No change since ${v.since}`)}</small></button>
+                <Toggle big on={on} onChange={(x) => setOn(tp, x)} label={on ? `Stop watching ${tp}` : `Watch ${tp}`} /></div>
+              <AnimatePresence initial={false}>{isOpen && <motion.div key="d" className="mwl-d" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }}>
+                <div className="mwl-d-in">{text && <p>{restOf(text, !!v.last)}</p>}
+                  <button type="button" className="mmt-link" onClick={() => onOpen(tp)}>Open in chat<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 2.5 9.5 7 5 11.5" /></svg></button></div>
+              </motion.div>}</AnimatePresence></li>; })}</ul>}
+      </div>
+    </motion.div></>);
+  return host ? createPortal(sheet, host) : sheet;
+}
 // a quiet rule where the subject changes (desktop's ch-topic): its name and day, "Watching" on the right; an update North
 // posts into a watched subject is marked in coral
 function TopicRule({ topic, update, m, watching }) {
@@ -1051,7 +1153,7 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine, on
   if (m.joined) return <Joined m={m} />;
   if (m.work) return <WorkCard m={m} onAct={onWork} />;
   if (m.brief) return <Brief m={m} />;
-  if (m.routine) return <RoutineCard m={m} onAct={onRoutine} onEdit={onRoutineEdit} />;
+  if (m.routine) return typeof m.routine === "string" ? <StoreRoutine id={m.routine} m={m} /> : <RoutineCard m={m} onAct={onRoutine} onEdit={onRoutineEdit} />;
   if (m.handback) return <Handback m={m} />;
   if (m.me) return <motion.div className="nmc-you" initial={m.seen ? false : { opacity: 0, y: 26, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", visualDuration: 0.42, bounce: 0.12 }} style={{ transformOrigin: "100% 100%" }} onAnimationComplete={() => { m.seen = true; }}>{m.about && <small className="nmc-about">{m.about}</small>}<p>{m.t}</p>{m.sent && <motion.small className="nmc-sent" initial={m.seen ? false : { opacity: 0, y: -2 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.5 }}>{m.sent}</motion.small>}</motion.div>;
   if (m.working && !m.turn) return <Working steps={m.working} />;
@@ -1277,8 +1379,11 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
         setMsgs((M) => [...M.map((x) => (x === h ? { ...x, done: true } : x)), { id, agent: h.lead, k: h.key, take: h.report, typing: true }]);
         setTimeout(() => { setMsgs((M) => M.map((x) => (x.id === id ? { ...x, typing: false } : x))); setBusy(false); }, 750); }, left);
       return () => clearTimeout(t); }
-    const t = setTimeout(() => setMsgs((M) => [...M.map((x) => (x === h ? { ...x, done: true } : x)), { id: ++SEQ, handback: true, by: "orin", t: "The Monday sync doc is ready. I led with the gap and said plainly there’s no margin.",
-      file: { t: "Monday sync doc", d: "The number, what moved, what’s stuck, and the two calls this week" }, act: { l: "Share in the sync", done: "Shared in #monday-sync", say: "Shared in #monday-sync" } }]), left);
+    const offer = () => setTimeout(() => setMsgs((M) => (M.some((x) => x.routine === "mondaysync") ? M : [...M, { id: ++SEQ, routine: "mondaysync" }])), 1600);
+    const t = setTimeout(() => { offer(); setMsgs((M) => [...M.map((x) => (x === h ? { ...x, done: true } : x)), { id: ++SEQ, handback: true, by: "orin", t: "The Monday sync doc is ready. I led with the gap and said plainly there’s no margin.",
+      file: { k: "syncdoc", t: "Monday sync doc", d: "The number, what moved, what’s stuck, and the two calls this week" }, act: { l: "Share in the sync", done: "Shared in #monday-sync", say: "Shared in #monday-sync" } }]); }, left);
+    // offer(): then North offers it as a routine, the card on its own (its first sentence says why), as desktop's sync does. It's
+    // started as the doc lands, since the doc marks the huddle done and that ends this effect (a timer kept here would be cleared)
     return () => clearTimeout(t); }, [msgs.some((m) => m.huddle && !m.done)]);
   const [title, setTitle] = useState(chat.title);
   const onWork = (m) => { setMsgs((M) => M.map((x) => (x.id === m.id ? { ...x, done: true } : x)));
@@ -1320,15 +1425,21 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     setMsgs((M) => [...M, { id, me: true, t: q0, topic }, { id: id + 0.5, huddle: true, t0: Date.now() + 400, talk: H.transcript, nows, lead, key, ids,
       title: `${names} on ${topic.charAt(0).toLowerCase() + topic.slice(1)}`, doneTitle: `${names} talked it through`, report: { t: `${H.asked}\n\n${H.text}`, src: H.src } }]); };
   // watching a subject: North posts into this chat when its number moves (desktop: once, after a few seconds)
-  const [watched, setWatched] = useState(() => new Set(chat.watched || [])), watchT = useRef({});
+  const WSt = useWatching(), watched = useMemo(() => new Set(Object.keys(WSt.info).filter((k) => WSt.info[k].on)), [WSt.info]), watchT = useRef({});
+  const [wl, setWl] = useState(false); // the Watching sheet
   useEffect(() => () => Object.values(watchT.current).forEach((t) => typeof t === "number" && clearTimeout(t)), []);
   const toggleWatch = (topic) => { const on = !watched.has(topic);
-    setWatched((w) => { const n = new Set(w); on ? n.add(topic) : n.delete(topic); chat.watched = [...n]; return n; });
+    wsSet((i) => ({ ...i, [topic]: { since: "Today", last: null, ...(i[topic] || {}), on } }));
     if (!on) { clearTimeout(watchT.current[topic]); toast("Stopped watching"); return; }
     toast("Watching. North posts here when it moves");
     const u = UPDATES[topic]; if (!u || watchT.current[topic + ":done"]) return;
     watchT.current[topic] = setTimeout(() => { watchT.current[topic + ":done"] = true; const id = ++SEQ;
+      WS.seen.delete(topic); wsSet((i) => ({ ...i, [topic]: { ...(i[topic] || {}), last: `Just now · ${u.update || "Update"}` } }));
       setMsgs((M) => [...M, { id, turn: true, fresh: true, update: u.update || "Update", topic, t: u.text, card: u.card || null, k: null, sk: TOPIC_KEY[topic] || null }]); }, WATCH_MS); };
+  // Open in chat, from the Watching sheet: where it stands, posted into this conversation under its Watching rule (desktop's goWatch)
+  const openWatched = (tp) => { setWl(false); const v = WS.info[tp] || {}, d = v.d, u = UPDATES[tp], id = ++SEQ;
+    const when = v.last ? v.last.split(" · ")[0].toLowerCase() : "just now", t = (d && d.text) || (u && u.text) || `No change since ${v.since || "you started watching"}.`;
+    setTimeout(() => setMsgs((M) => [...M, { id, turn: true, fresh: true, update: true, when, topic: tp, t, card: (!(d && d.text) && u && u.card) || null, k: null, sk: TOPIC_KEY[tp] || null }]), 300); };
   const W = useMemo(() => ({ watched, toggle: toggleWatch }), [watched, msgs]);
   // a reading on a chart (Ask ›) rides along over the bar: you write the question about it, or just send
   const [quote, setQuote] = useState(null);
@@ -1353,14 +1464,15 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     <div className={`nmc${thread ? " is-thread" : ""}`}>
       <AnimatePresence initial={false}>{!thread && <motion.div key="home" className="nmc-homewrap" animate={txt.trim() || typing ? { opacity: 0, y: -8, filter: "blur(3px)" } : { opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 0.32, ease: [0.32, 0.72, 0, 1] }} style={{ pointerEvents: txt.trim() || typing ? "none" : "auto" }} exit={{ opacity: 0, transition: { duration: 0.2 } }}><Home onAsk={ask} /></motion.div>}</AnimatePresence>
       {thread && <WatchCtx.Provider value={W}><div className="nmc-list" ref={list} {...listEvents}><div className="nmc-list-in" ref={inner}>{(() => { let cur = null;
-        return msgs.map((m) => { const rule = m.update ? <motion.p key={m.id + "r"} className="nmc-upd" initial={m.seen ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>Watching {m.topic} · just now</motion.p> : m.me && m.topic && cur && m.topic !== cur ? <TopicRule key={m.id + "r"} topic={m.topic} m={m} watching={watched.has(m.topic)} /> : null;
+        return msgs.map((m) => { const rule = m.update ? <motion.p key={m.id + "r"} className="nmc-upd" initial={m.seen ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>Watching {m.topic} · {m.when || "just now"}</motion.p> : m.me && m.topic && cur && m.topic !== cur ? <TopicRule key={m.id + "r"} topic={m.topic} m={m} watching={watched.has(m.topic)} /> : null;
           if (m.me && m.topic) cur = m.topic;
           return <React.Fragment key={m.id}>{rule}<Msg m={m} onAsk={onAskAny} onExpand={(m, el) => { follow.current = false; stopGlide(); setFull({ ...m, el, from: measure(el, ".nmc-head h4") }); }} onOpen={openDecision} onTake={take} onStep={(t) => setQuote(`Step · ${t}`)} onWork={onWork} onRoutine={onRoutine} onRoutineEdit={onRoutineEdit} /></React.Fragment>; }); })()}</div></div></WatchCtx.Provider>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
       <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); onAskAny(q); }} />}</AnimatePresence>
+      <AnimatePresence>{wl && <WatchSheet key="wl" onClose={() => setWl(false)} onOpen={openWatched} />}</AnimatePresence>
       <WatchCtx.Provider value={W}><AnimatePresence>{full && <Full key="full" k={full.k} c={full.card} topic={full.topic} from={full.from} onAsk={onAskAny} onClose={closeFull} />}</AnimatePresence></WatchCtx.Provider>
       <header className="nmc-top"><MenuBtn onClick={onMenu} onBack={onBack} /><span aria-hidden="true" />{/* no title in the bar: the question is right under it (Seth, Dec 16: "i dont think we need anything"), as Your Day and Work */}
-        <span className="nmc-top-r">{thread && onNew && <button type="button" className="nmc-new" aria-label="New chat" onClick={onNew}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 4.5 15H13a1.5 1.5 0 0 0 1.5-1.5V10" /><path d="M12.6 2.9a1.4 1.4 0 0 1 2 2L9 10.5l-2.6.6.6-2.6Z" /></svg></button>}</span></header>
+        <span className="nmc-top-r"><WatchBtn onClick={() => setWl(true)} />{thread && onNew && <button type="button" className="nmc-new" aria-label="New chat" onClick={onNew}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M8 3.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 4.5 15H13a1.5 1.5 0 0 0 1.5-1.5V10" /><path d="M12.6 2.9a1.4 1.4 0 0 1 2 2L9 10.5l-2.6.6.6-2.6Z" /></svg></button>}</span></header>
       <AnimatePresence>{thread && down && <motion.button key="down" type="button" className="nmc-down" aria-label="Jump to the latest" initial={{ opacity: 0, y: 6, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 6, scale: 0.9 }} transition={{ duration: 0.22, ease: EASE }} {...keep(toLatest)}>
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M7 2.5v9M3 7.5l4 4 4-4" /></svg></motion.button>}</AnimatePresence>
       <div className="nmc-barwrap"><Toast />
