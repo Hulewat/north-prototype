@@ -145,6 +145,7 @@ Your Day's ask and decisions running to the calendar's edge.
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
 ## Done in the day
+- Dec 18, 2pm: shipped the afternoon to main (the narrow desktop, the phone's Watching, Files and routines, Edit as the outline): the build byte-for-byte the one every check passed on the branch, refreshed, North taken apart v146.
 - Dec 18 (Seth: "we need watching and routines and files shared in convos"; the same conversations on both he doesn't need, it's a
   prototype): the phone has desktop's Watching (the top bar's binoculars with what's new, a sheet of everything you watch with
   its switch, a row opening to where it stands and Open in chat; one list, chat.jsx WATCH_DEFAULT, that a card's Watch adds to);
