@@ -86,6 +86,7 @@ A change is not done until every place that draws the same thing matches, the en
    page, the chat or a file page coming or going anywhere else.
    Run it, case-turns and case-motion alone, never beside another check: they time frames, and a second browser makes them report
    stalls that aren't there (Dec 18: 21 findings run beside lint, none alone).
+   The case checks below read a test copy on 127.0.0.1:8792: `tools/review/serve-case.sh` makes it, charset first as published.
    Before publishing "North, taken apart", run `node tools/review/case-align.js` (about 3 minutes; `--all` opens every part). It opens
    every kind of page (section, move, foundation, a part opened from its section, a page opened from an Overview card) at 1024 and
    2560 and fails any page whose Back, name or description stands off the edge the rest share. Fix every finding; never publish
