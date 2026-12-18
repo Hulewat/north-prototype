@@ -446,14 +446,17 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   };
   const team = async (t, h) => { await p.goto('about:blank'); await p.goto(URL + (h || '#dept-' + t)); await W(2600); };
   let n = 0, notes = 0; const t0 = Date.now();
+  // --all: a narrow phone too (NIGHTLY 1b: the phone at 393 and 360)
+  for (const pw of ALLW ? [393, 360] : [393]) { await p.setViewportSize({ width: pw, height: pw === 360 ? 780 : 852 }); const at = pw === 393 ? '' : ` ${pw}`;
   for (const a of AREAS) for (const [label, go] of STATES[a] || []) {
-    try { await go(); } catch (e) { console.log(`(skipped ${a} / ${label}: not reachable from here on this build)`); continue; }
+    try { await go(); } catch (e) { console.log(`(skipped ${a}${at} / ${label}: not reachable from here on this build)`); continue; }
     // check the screen at the top, then scrolled through, so what's below the fold is checked too
     const found = new Set([...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS), ...await p.evaluate(PAIR_CHECKS)]);
     for (let k = 0; k < 3; k++) { const moved = await p.evaluate(() => { let m = false; for (const e of document.querySelectorAll('*')) if (e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY) && e.getClientRects().length) { const y = e.scrollTop; e.scrollTop += innerHeight * 0.8; if (e.scrollTop !== y) m = true; } return m; });
       if (!moved) break; await W(250); [...await p.evaluate(CHECKS), ...await p.evaluate(HZ_CHECKS), ...await p.evaluate(DOT_CHECKS), ...await p.evaluate(WRAP_CHECKS), ...await p.evaluate(PAIR_CHECKS)].forEach((x) => found.add(x)); }
     await scrollAll();
-    if (found.size) { console.log(`\n${a} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
+    if (found.size) { console.log(`\n${a}${at} / ${label}`); [...found].forEach((x) => console.log(`  - ${x}`)); n += [...found].filter((x) => !x.startsWith('note: ')).length; notes += [...found].filter((x) => x.startsWith('note: ')).length; }
+  }
   }
   // desk: the desktop pages Seth named (Tonight 5), at a small laptop and a big monitor
   // --all (the overnight run): every width a laptop to a big monitor gives, not just the two ends (Seth, Dec 17: "especially on responsiveness")

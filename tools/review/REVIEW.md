@@ -52,7 +52,10 @@ These come from Seth's own corrections. Each was a real miss that he had to find
    counted against you for no reason").
 7i. Does a salmon dot on a bar or a row (a pace dot, a mark) draw any outline? It shouldn't (Seth, Dec 17). lint's dot check. A point on a line or area chart keeps its paper ring: that's on purpose (Seth, Dec 17).
 7j. Does a figure beside its ticks take their colour (purple ticks, purple number)? Does a page's lead sit on its name (6) at
-    the detail size, regular weight, not 16/500 a gap below (Seth, Dec 17)?
+    the detail size, regular weight, not 16/500 a gap below (Seth, Dec 17)? lint 29, 30.
+7k. Is a breakdown's eyebrow only its way back (← and where it goes, navy, centred on its line)? Does a status in a row of
+    figures sit on their baseline (Seth, Dec 17)? lint 31, 32. Does a cut text open the description tooltip, over the text, its
+    words on the text's edge, like every other tooltip (Seth, Dec 17)? heavy.js.
 7h. Does every row in a list end on the same edge? A bar, a figure, a move or a face that ends a row sits at the row's end, and the
    name takes the room the row has (Seth, Dec 17: "the percentages should be right aligned to the end"). lint 28.
 7g. Is it built from the hierarchy (DESIGN-RULES "Hierarchy")? Words in graphite, detail in slate, navy only on a move or what's
