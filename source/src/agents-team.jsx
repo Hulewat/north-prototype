@@ -8,6 +8,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { toMotion } from "./lib.js";
+import { useHierarchy } from "./hz.js";
 import { AGENTS } from "./agents.jsx";
 import { TEAM_ART, TEAM_CUT } from "./team-art.js";
 import { useRoutines, RoutineSheet, RoutineMark, mine, ownerName, spread } from "./routines.jsx";
@@ -287,6 +288,7 @@ function OrgChart({ onTeam }) {
 }
 
 export function AgentsTeams({ M, scrollRef }) {
+  useHierarchy(); // Agents wears the hierarchy (Seth, Dec 17: "these screens now feel old with blue type everywhere")
   const D = (M && M.agents) || {};
   // a new team: the old words go (0.1s), then the new words and the new photo come in together, on the same clock
   const sw0 = D.teamSwap || { type: "easing", duration: 0.32, ease: [0.22, 1, 0.36, 1] }, swap = { ...toMotion(sw0), delay: OUT };

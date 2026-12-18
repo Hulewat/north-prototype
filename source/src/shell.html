@@ -10217,6 +10217,17 @@ a.st-av:focus-visible { outline: none; }
 .hz .fx-who b, .hz .fx-h-l h2, .hz .rx-dl dd, .hz .rx-crew li > span, .hz .rx-run-b > b { color: var(--words); }
 .hz .rx-run-b > span { color: var(--detail); }
 .hz .rx-run-b > em { color: var(--move); }
+/* Agents (agents-team.jsx, magents.jsx; Dec 17): the page's name, the lead's and each agent's are words, their lines detail; the
+   strip's chosen team is what's on (navy), the others words, dimmed as they are; Their Routines names a group; a card's name is
+   words, its foot detail, its arrow the move */
+.hz .agt-head h1 { color: var(--words); }
+.hz .agt-who h2 { font: var(--type-section); letter-spacing: -.01em; color: var(--words); }
+.hz .agt-who p, .hz .agt-rs b + span, .hz .agt-ct > span, .hz .agt-cb em, .hz .agt-cs { color: var(--detail); }
+.hz .agt-rs b, .hz .agt-ct > b, .hz .agt-team:not(.is-on) .agt-tt b { color: var(--words); }
+.hz .agt-lb { font: var(--type-group); color: var(--label); }
+/* the org chart: North, each team's name and each lead's and agent's name are words (a lead you open is still words) */
+.hz .oc-nt b, .hz .oc-dept, .hz .oc-ln, .hz .oc-open b { color: var(--words); }
+.hz .mag-team { gap: var(--step-section); } /* the phone's sections (the lead and their agents, their routines) a section step apart: 80 */
 /* a file's ask (Lisa needs your OK on the 0:40 quote) and its quote are words; the quote's words not yet said stay dimmed, in graphite */
 .hz .fm-need-k, .hz .fm-need-s blockquote { color: var(--words); }
 .hz .fm-need-s blockquote span.is-dim { color: color-mix(in srgb, var(--words) 30%, transparent); }

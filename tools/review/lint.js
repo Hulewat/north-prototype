@@ -27,7 +27,7 @@ const DESK_CHECKS = () => {
     if (r.height >= 18 && r.height <= 52 && r.width > r.height * 1.6 && rad >= r.height / 2 - 1 && (filled || edged) && (e.innerText || '').trim()) out.push(`pill: ${name(e)}`);
     // a white box with an edge on a cream surface (a dropdown that missed --dd-fill)
     const [wr, wg, wb, wa = 1] = rgb(c.backgroundColor), [ur, ug, ub] = under(e);
-    if (wa > 0.9 && wr > 251 && wg > 251 && wb > 251 && edged && r.width > 40 && r.height > 20 && !(ur > 251 && ug > 251 && ub > 251) && !e.closest('.nav-active, nav, aside, .wk-pic, [class*="-pic"], [class*="cover"], [class*="thumb"], .bcv, .sd-fit, .sd-scale')) out.push(`white box with an edge on a cream surface: ${name(e)}`); // not the sidebar's selection, nor inside a picture of a page
+    if (wa > 0.9 && wr > 251 && wg > 251 && wb > 251 && edged && r.width > 40 && r.height > 20 && !(ur > 251 && ug > 251 && ub > 251) && !e.closest('.nav-active, nav, aside, .wk-pic, [class*="-pic"], [class*="cover"], [class*="thumb"], .bcv, .sd-fit, .sd-scale') && !(e.matches('.main') && e.querySelector('.agt'))) out.push(`white box with an edge on a cream surface: ${name(e)}`); // (Agents is the team on white on purpose: its photos are shot on white, Figma 166:950) // not the sidebar's selection, nor inside a picture of a page
   }
   const face = (x) => { for (let a = x, k = 0; a && k < 3; a = a.parentElement, k++) { const r = a.getBoundingClientRect(), c = getComputedStyle(a); if (r.width > 8 && r.width <= 44 && Math.abs(r.width - r.height) <= 2 && parseFloat(c.borderTopLeftRadius) >= r.width * 0.4 && (a.textContent || '').trim().length <= 3) return true; } return false; }; // a face drawn as initials is a picture, not words (Dec 17: the other teams' people)
   for (const e of [...document.querySelectorAll('button, [role=button], a')].filter(vis)) {
@@ -58,6 +58,7 @@ const DESK_CHECKS = () => {
   for (const row of document.querySelectorAll('li, [role=button], [class*="-r"], [class*="row"]')) { const c = getComputedStyle(row); if (!/grid|flex/.test(c.display) || c.flexDirection === 'column' || !vis(row) || row.closest('nav, aside, svg, [role=menu], [role=listbox], [role=tablist], .wk-pic, [class*="thumb"], [class*="-pic"]')) continue;
     const r = row.getBoundingClientRect(); if (r.width < 400 || r.height > 120) continue;
     const kids = [...row.children].filter((k) => getComputedStyle(k).display !== 'none' && k.getBoundingClientRect().width > 0 && hasIn(k)); if (kids.length < 3) continue;
+    if (kids.some((k) => kids.some((q) => q.getBoundingClientRect().top >= k.getBoundingClientRect().bottom - 2))) continue; // a grid of tiles over two lines (Agents' agents) isn't a row: its last line may stop short
     const last = kids[kids.length - 1], lr = last.getBoundingClientRect(), padR = parseFloat(c.paddingRight) || 0;
     // where the last piece's own content ends (a cell can run to the edge while what's in it stops in the middle)
     let end = lr.left; for (const d of [last, ...last.querySelectorAll('*')]) { const q = d.getBoundingClientRect(); if (q.width > 0 && q.height > 0 && (d === last ? false : true) && (d.children.length === 0 || /svg|img/i.test(d.tagName))) end = Math.max(end, q.right); }
@@ -88,6 +89,7 @@ const HZ_CHECKS = () => {
   const boxes = [...document.querySelectorAll('body *')].filter((e) => !e.closest(SKIP) && (own(e) || /^(IMG|BUTTON|LI|SVG)$/i.test(e.tagName)) && vis(e)).map((e) => [e, drawn(e)]).filter(([, q]) => q.width > 0 && q.height > 0);
   for (const h of [...document.querySelectorAll('h2, h3, h4, .dh-sec, .st-gh, .mst-gh, .mhm-h h3, [role=heading]')].filter((e) => IN(e) && vis(e) && !e.closest(SKIP + ', header, nav, aside, [role=menu], [role=dialog]'))) {
     const r = drawn(h), over = (q) => q.left < r.left + Math.max(40, r.width * 0.5) && q.right > r.left;
+    { const t = document.elementFromPoint(Math.min(innerWidth - 1, r.left + 4), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); if (t && !h.contains(t) && !t.contains(h)) continue; } // under a sheet (a routine over Agents): not this page's spacing to judge
     let below = Infinity, above = Infinity;
     for (const [e, q] of boxes) { if (h.contains(e) || e.contains(h) || !over(q)) continue;
       if (q.top >= r.bottom - 1) below = Math.min(below, q.top - r.bottom); else if (q.bottom <= r.top + 1) above = Math.min(above, r.top - q.bottom); }
@@ -110,6 +112,7 @@ const HZ_CHECKS = () => {
   // caught by eye after the walk). A row with a name and its detail is a row, not a text move: it has two or more texts
   const GRAPHITE = 'rgb(35, 37, 40)';
   for (const m of document.querySelectorAll('button, a, [role=button]')) { if (!IN(m) || m.closest(SKIP + ', nav, aside, .side, [role=tablist], [role=menu], [role=listbox], [role=tab]') || !vis(m)) continue;
+    if ([...m.querySelectorAll('img, canvas, video')].some((x) => x.getBoundingClientRect().height >= 40)) continue; // a picture you open (a lead's portrait in the org chart) is a tile: its name under it is words
     if (m.matches('[role=switch], [aria-checked]') || m.querySelector('[role=switch], [aria-checked], .tg, [class*="toggle"]')) continue; // a toggle row: its label is a word, the switch is the move (Settings, Hide weekends)
     const kin = m.parentElement ? [...m.parentElement.children].filter((k) => k.tagName === m.tagName && k.className === m.className).length : 0;
     if (kin >= 7) continue; // a grid of cells you can pick (a month's days) is words; the chosen one is what's on (DESIGN-RULES, the walk's calls)
@@ -403,7 +406,9 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['a file page', async () => { await go('#work'); await d.locator('.wk-pi > .wk-r').nth(0).click(); await d.waitForTimeout(2200); }],
       ['a task page', async () => { await go('#work'); await d.locator('.wk-pi > .wk-r').nth(1).click(); await d.waitForTimeout(2200); }],
       ['a deck page', async () => { await go('#work'); await d.getByRole('tab', { name: 'Decks', exact: true }).first().click(); await d.waitForTimeout(1200); await d.locator('.wk-pi > .wk-r, .wk-r').first().click(); await d.waitForTimeout(2400); }],
-      ['a routine', async () => { await go('#agents'); await d.getByText('Pre-mortem', { exact: false }).first().click(); await d.waitForTimeout(2200); }]];
+      ['a routine', async () => { await go('#agents'); await d.getByText('Pre-mortem', { exact: false }).first().click(); await d.waitForTimeout(2200); }],
+      ['agents', () => go('#agents')], ['agents, another team', async () => { await go('#agents'); await d.locator('.agt-team').nth(2).click(); await d.waitForTimeout(1400); }],
+      ['agents, the org chart', async () => { await go('#agents'); await d.locator('.agt-head .seg button').nth(1).click(); await d.waitForTimeout(1600); }]];
     for (const [label, step] of DESK) {
       try { await step(); } catch (e) { console.log(`(skipped desk ${w} / ${label}: not reachable)`); continue; }
       const found = new Set([...await d.evaluate(DESK_CHECKS), ...await d.evaluate(HZ_CHECKS), ...await d.evaluate(DOT_CHECKS), ...await d.evaluate(WRAP_CHECKS)]);

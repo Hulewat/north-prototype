@@ -154,6 +154,10 @@ const watch = ({ act, ms }) => new Promise((res) => {
     await run("Work › Marketing", nav("Marketing"));
     await run("Marketing › Sales", nav("Sales"));
     await run("Sales › Work", nav("Work"));
+    // Agents wears the hierarchy too (Dec 17): on from a page that wears it, off to one that doesn't
+    await run("Work › Agents", nav("Agents"));
+    await run("Agents › Dashboard", nav("Dashboard"));
+    await run("Dashboard › Work", nav("Work"));
     await run("Work › Ask North", nav("Ask North"));
     // a conversation from the chat's list, another, and a new chat
     const dms = await rowsOf("Direct"), topics = await rowsOf("North"), rows = [...dms.map((r) => ["Direct", r]), ...topics.map((r) => ["North", r])];

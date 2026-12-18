@@ -24,7 +24,7 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 ## Hierarchy: the foundation (Seth, Dec 16-17: "ramp in linear use negative space in such a good way and hierarchy"; "i want this built into the rules and spacing and creating components")
 North's craft is space and a clear order of importance, not size or weight. Every screen and every component takes its words, its
 type and its space from these tokens (shell.html `:root`; the design system's tokens.json), never a raw colour, size or gap.
-A page walks onto it under `html.hz` (Settings, Your Day, every team page and Work so far; a file, task, breakdown or routine that opens over a page wears it on its own root, `.hz`, so the page under it keeps its look; `?h=0` shows a page without it, `?h=1` turns it
+A page walks onto it under `html.hz` (Settings, Your Day, every team page, Work and Agents so far; a file, task, breakdown or routine that opens over a page wears it on its own root, `.hz`, so the page under it keeps its look; `?h=0` shows a page without it, `?h=1` turns it
 on everywhere). A page not yet walked is drift: it's listed in `design-system/project/drift.md` until it is.
 
 **Words by role.** What a word is decides its colour, never what's near it.
@@ -69,6 +69,8 @@ under it keeps its width.
 - A number page's name sits on its figure (`--step-on`), not halfway between the bar above and the figure.
 - A section's title to its first group's name is half a group step (24; 20 on the phone), so the group's name sits on its rows.
 - A row's detail is one style (`--type-detail` or 13/400 in a dense list) whatever it holds: the type, the lane, the place.
+- A picker of teams (Agents' strip) is words, and the chosen one is what's on (navy); a picture you open (a lead's portrait in the
+  org chart) is a tile, its name under it words.
 - A page's head to its first block is a group step, whether that block is numbers or a titled section (Marketing and RevOps
   open on their goals). A face drawn as initials is a picture: its letters keep the face's own colour.
 
