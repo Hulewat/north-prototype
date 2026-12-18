@@ -73,8 +73,9 @@ export const turning = () => !!run && run.how === "panel";
 // the new thing is fully in.
 export function turn(how, { change, to, ready, after }) {
   const R = REGIONS[how], de = document.documentElement;
-  // the phone (and North Mobile in its frame) has its own moves; reduced motion just changes
-  if (!R || matchMedia("(max-width: 960px)").matches || de.classList.contains("is-mobile") || matchMedia("(prefers-reduced-motion: reduce)").matches) { change(); if (after) setTimeout(after, 60); return Promise.resolve(); }
+  // the phone (North Mobile, in its frame too) has its own moves; reduced motion just changes. The narrow desktop (561-960) is the
+  // desktop on its rail, so it turns like the desktop
+  if (!R || de.classList.contains("is-mobile") || matchMedia("(prefers-reduced-motion: reduce)").matches) { change(); if (after) setTimeout(after, 60); return Promise.resolve(); }
   // asked from inside a turn's own change (a change that calls something that would turn): it's already unseen, so just change
   if (run && run.changing) { change(); if (after) after(); return run.done; }
   if (run && run.how === how && !run.changed) { Object.assign(run, { change, to, ready, after }); return run.done; }

@@ -114,7 +114,7 @@ const HZ_CHECKS = () => {
   // reviewer: Work's Done names, Sales' Files, the phone's tile rows, still navy after the walk because the row is a button)
   { let hit = 0; for (const m of document.querySelectorAll('button, a, [role=button]')) { if (hit > 6 || !IN(m) || m.closest(SKIP + ', .sd, .sd-scale, .mdv-f, nav, aside, .side, [role=tablist], [role=menu], [role=listbox]') || m.matches('[role=tab], [aria-selected="true"], [aria-pressed="true"], .is-on, .on, .is-sel') || !vis(m)) continue;
       const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg, .sd, .sd-scale, .mdv-f') && !x.closest(SKIP) && x.closest('button, a, [role=button]') === m && getComputedStyle(x).display !== 'none' && !face(x)); if (texts.length < 2) continue; // a picture of a slide or a file is the file's own words, not the row's
-      const nv = texts.find((x) => vis(x) && getComputedStyle(x).color === NAVY && !x.matches('em, .is-hot'));
+      const nv = texts.find((x) => vis(x) && getComputedStyle(x).color === NAVY && !x.matches('em, .is-hot') && !x.closest('[data-move]')); // [data-move]: the part of a card that names what a tap does (Practice's Roleplay foot) is the move, so navy
       if (nv) { out.push(`a row's words in navy (a row you can open is still words; its move is the navy): ${name(nv)} in ${name(m).slice(0, 40)}`); hit++; } } }
   // 27d. a name that opens its description (the dotted underline) is still a name: words, not navy (Dec 17: the phone's opened tile
   // titled Total ARR in navy on the Dashboard and Company Health; it's a button, so 27 and 27c passed it)
@@ -527,6 +527,34 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       for (const w of [1024, 959]) { const z = await at(w, '#' + pg), up = Object.keys(z).filter((k) => k in wide && z[k] > wide[k] + 0.4);
         if (up.length) { console.log(`\ndesk 1440 › ${w} / ${pg}`); up.slice(0, 6).forEach((k) => console.log(`  - text grows as the window narrows (${wide[k]}px at 1440, ${z[k]}px at ${w}): ${k}`)); if (up.length > 6) console.log(`  - and ${up.length - 6} more`); n += up.length; } }
     }
+  }
+  // 36. The narrow desktop (561-960) is the desktop on its rail, never the retired phone UI (Seth, Dec 18: "9 is old ui ... there is no
+  // bottom nav right now": under 960 the desktop still drew the old phone's bottom dial and menu; and folding the sidebar at 1440
+  // then narrowing squeezed the page into the rail's 64px). At 800 on each page: the sidebar is the 64px rail, the page fills the
+  // rest, nothing runs past the window sideways, and nothing is pinned along the window's bottom edge (the old dial). Then fold at
+  // 1440 and narrow to 800: the same.
+  if (AREAS.includes('desk') && (!process.env.LINT_ONLY || process.env.LINT_ONLY === 'narrow')) { // LINT_ONLY=narrow: this check alone
+    const SHAPE = () => { const side = document.querySelector('.side'), main = document.querySelector('.main'), bad = [];
+      const sr = side && side.getBoundingClientRect(), mr = main && main.getBoundingClientRect();
+      if (!sr || sr.width < 56 || sr.width > 72) bad.push(`the sidebar isn't the rail (${sr ? Math.round(sr.width) : 'none'}px wide)`);
+      if (!mr || mr.left > 80 || mr.width < innerWidth - 120) bad.push(`the page doesn't fill beside the rail (${mr ? Math.round(mr.left) + '-' + Math.round(mr.right) : 'none'})`);
+      if (document.documentElement.scrollWidth > innerWidth + 1) bad.push(`the window scrolls sideways (${document.documentElement.scrollWidth}px)`);
+      for (const e of document.querySelectorAll('body *')) { const c = getComputedStyle(e); if (c.position !== 'fixed' || c.display === 'none' || c.visibility === 'hidden' || +c.opacity === 0) continue; const r = e.getBoundingClientRect();
+        if (r.width > innerWidth * 0.25 && r.height > 24 && r.height < 200 && r.bottom > innerHeight - 4 && r.top > innerHeight - 200) bad.push(`something pinned along the window's bottom: ${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} ${Math.round(r.width)}x${Math.round(r.height)}`); }
+      return bad; };
+    for (const pg of ['your-day', 'dashboard', 'company-health', 'work', 'dept-sales', 'agents', 'settings', 'arr-movement']) {
+      const c = await b.newContext({ viewport: { width: 800, height: 900 } }), q = await c.newPage(); await q.goto(URL + '#' + pg); await q.waitForTimeout(2600);
+      const bad = await q.evaluate(SHAPE); await c.close();
+      if (bad.length) { console.log(`\ndesk 800 / ${pg}`); bad.slice(0, 4).forEach((m) => console.log(`  - the narrow desktop: ${m}`)); n += bad.length; } }
+    { const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), q = await c.newPage(); await q.goto(URL + '#dept-sales'); await q.waitForTimeout(2600);
+      await q.click('[aria-label="Collapse sidebar"]').catch(() => {}); await q.waitForTimeout(800); await q.setViewportSize({ width: 800, height: 900 }); await q.waitForTimeout(1200);
+      const bad = await q.evaluate(SHAPE); await c.close();
+      if (bad.length) { console.log(`\ndesk 1440, folded › 800 / dept-sales`); bad.slice(0, 4).forEach((m) => console.log(`  - the narrow desktop: ${m}`)); n += bad.length; } }
+    // 37. a skinny list keeps the name (Seth, Dec 18: "when we get this skinny remove the right side content on the cards"): a board's
+    // list under 300 wide (1024, the narrow desktop) shows no right side (date, status, figure); the selected one's detail says it
+    for (const w of [1024, 800]) { const c = await b.newContext({ viewport: { width: w, height: 900 } }), q = await c.newPage(); await q.goto(URL + '#dashboard'); await q.waitForTimeout(2600);
+      const bad = await q.evaluate(() => [...document.querySelectorAll('.board .card.list')].filter((l) => { const r = l.getBoundingClientRect(); return r.width && r.width < 300; }).flatMap((l) => [...l.querySelectorAll('.row-r')].filter((x) => x.getClientRects().length).slice(0, 1).map((x) => `${Math.round(l.getBoundingClientRect().width)}px list: "${x.textContent.trim().slice(0, 20)}" on the right of "${(x.closest('.row').querySelector('.row-l b') || {}).textContent}"`)));
+      await c.close(); if (bad.length) { console.log(`\ndesk ${w} / dashboard, its board`); bad.forEach((m) => console.log(`  - a skinny list keeps its right side: ${m}`)); n += bad.length; } }
   }
   errs.forEach((m) => { console.log(`page error: ${m}`); n++; }); n += staticFinds.length;
   console.log(`\n${n ? `${n} finding(s)` : 'Clean'}${notes ? ` · ${notes} note(s) for Seth` : ''} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);

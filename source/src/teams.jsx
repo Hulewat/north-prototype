@@ -122,7 +122,7 @@ function Practice() {
           what im practicing. who cares the persons name and everything. what is the goal of each rollplay?") */}
       <div className="tm-buy">{BUYERS.map((b, i) => <motion.button key={b.id} type="button" className="tm-buyer" onClick={(e) => showPlay(b, e.currentTarget)} {...IN(i)}>
         <span className="tm-buyer-p">{b.goal}<em>{b.n} · ${b.arr}K</em></span>
-        <span className="tm-buyer-f"><span>Roleplay</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" /></svg></span>
+        <span className="tm-buyer-f" data-move><span>Roleplay</span><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7h8M7.5 3.5 11 7l-3.5 3.5" /></svg></span>
       </motion.button>)}</div>
     </section>
   );

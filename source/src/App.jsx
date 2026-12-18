@@ -130,72 +130,9 @@ const Icon = ({ k, size = 16, color = "currentColor", sw = 1 }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" fill="none" stroke={color} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[k]}</svg>
 );
 
-// ------------------------------------------------------------------ phones: the North mark + the drawer
-// On a phone North is for deciding and steering, so there are three places, not a sitemap: North (the brief and what needs you),
-// Work, Agents. One floating North mark gets you around, the way a camera's shutter and its mode dial do: tap it to talk, hold
-// it to talk by voice (let go to send), swipe it sideways to move between the three; the names under it slide with your thumb,
-// the one you're on centred. Everything else (the company pages, the teams, your conversations) is in the drawer, from the
-// menu button at the top left. Work carries its "ready" count, as the sidebar row does
-const PLACES3 = [{ route: "home", label: "North" }, { route: "files", label: "Work" }, { route: "agents", label: "Agents" }];
-const places = () => [{ k: "orb", label: "North", route: "home" }, ...NAV[0].items.filter((it) => it.route && it.route !== "home")]; // NAV is defined below
-function NorthMark({ page, onNav, chatApi, readyN }) {
-  const at = PLACES3.findIndex((p) => p.route === page), i0 = Math.max(0, at);
-  const [dx, setDx] = useState(0), [hold, setHold] = useState(false), [drag, setDrag] = useState(false);
-  const g = useRef(null), labs = useRef([]), [w, setW] = useState([]);
-  useLayoutEffect(() => { const m = () => setW(labs.current.map((el) => (el ? el.offsetWidth : 0))); m(); document.fonts && document.fonts.ready.then(m); addEventListener("resize", m); return () => removeEventListener("resize", m); }, []); // measured again once the font is in
-  const GAP = 18, off = (i) => w.slice(0, i).reduce((a, x) => a + x + GAP, 0) + (w[i] || 0) / 2; // the centre of label i along the row
-  const want = dx < -44 ? Math.min(2, i0 + 1) : dx > 44 ? Math.max(0, i0 - 1) : i0; // where a let-go now would land
-  const down = (e) => { e.currentTarget.setPointerCapture(e.pointerId); g.current = { x: e.clientX, moved: false, held: false, t: setTimeout(() => { if (g.current && !g.current.moved) { g.current.held = true; setHold(true); navigator.vibrate && navigator.vibrate(10); chatApi.current && chatApi.current.voiceStart(); } }, 420) }; setDrag(true); };
-  const move = (e) => { const s = g.current; if (!s || s.held) return; const d = e.clientX - s.x; if (Math.abs(d) > 8) { s.moved = true; clearTimeout(s.t); }
-    if (s.moved) setDx(Math.max(-90, Math.min(90, d))); };
-  const up = () => { const s = g.current; g.current = null; setDrag(false); if (!s) return; clearTimeout(s.t);
-    if (s.held) { setHold(false); chatApi.current && chatApi.current.voiceEnd(); }
-    else if (!s.moved) { chatApi.current && chatApi.current.fresh(); }
-    else if (want !== i0 || at < 0) onNav(PLACES3[want].route);
-    setDx(0); };
-  const rowX = w.length ? -off(i0) - dx * 0.55 : 0;
-  return (
-    <><i className="nm-scrim" aria-hidden="true" />{/* the page fades and blurs out under the mark, so it never sits on text */}
-    <div className="nm" aria-label="Places">
-      <motion.button type="button" className={`nm-mark${hold ? " is-hold" : ""}`} aria-label="Talk to North. Hold to speak, swipe to move between North, Work and Agents"
-        onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}
-        animate={{ x: dx * 0.35, scale: hold ? 1.12 : drag ? 0.96 : 1 }} transition={drag ? { type: "spring", visualDuration: 0.12, bounce: 0 } : { type: "spring", visualDuration: 0.35, bounce: 0.25 }}>
-        <NorthLogo size={30} live={hold} />
-        <AnimatePresence>{hold && <motion.i key="r" className="nm-ring" initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: [1, 1.35], opacity: [0.5, 0] }} exit={{ opacity: 0 }} transition={{ duration: 1.1, repeat: Infinity, ease: "easeOut" }} />}</AnimatePresence>
-      </motion.button>
-      <div className="nm-dial">
-        <motion.div className="nm-row" animate={{ x: rowX }} transition={drag ? { duration: 0 } : { type: "spring", visualDuration: 0.4, bounce: 0.15 }}>
-          {PLACES3.map((p, i) => <button key={p.route} ref={(el) => (labs.current[i] = el)} type="button" className={`nm-l${(drag ? want : i0) === i && at >= 0 ? " is-on" : ""}`} onClick={() => onNav(p.route)}>
-            {p.label}{p.route === "files" && readyN > 0 && <em>{readyN}</em>}</button>)}
-        </motion.div>
-      </div>
-    </div></>);
-}
-function PhoneNav({ page, onNav, chatApi, readyN = 0 }) {
-  const [drawer, setDrawer] = useState(false), [recent, setRecent] = useState([]);
-  useEffect(() => { if (!drawer) return; setRecent((chatApi.current && chatApi.current.recent && chatApi.current.recent()) || []);
-    const f = (e) => { if (e.key === "Escape") { e.stopPropagation(); setDrawer(false); } }; addEventListener("keydown", f, true); return () => removeEventListener("keydown", f, true); }, [drawer]); // capture: the drawer is on top, so Esc is its
-  const go = (r) => { setDrawer(false); onNav(r); };
-  const chat = (id) => { setDrawer(false); const c = chatApi.current; if (!c) return; id ? c.openChat(id) : c.fresh(); };
-  const row = (it) => <li key={it.route}><button type="button" className={`pd-r${it.route === page ? " is-on" : ""}`} onClick={() => go(it.route)}>
-    <span className="pd-i">{it.k === "orb" ? <NorthLogo size={16} /> : it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} size={16} color={it.route === page ? C.coral : C.mute} />}</span>
-    <span className="pd-n">{it.label}</span>{it.score != null && <em>{it.score}</em>}</button></li>;
-  return (<>
-    <button type="button" className="pn-menu" aria-label="Menu" aria-expanded={drawer} onClick={() => setDrawer(true)}>
-      <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke={C.navy} strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M2.5 5h11M2.5 11h7" /></svg></button>
-    <NorthMark page={page} onNav={go} chatApi={chatApi} readyN={readyN} />
-    <AnimatePresence>{drawer && <>
-      <motion.div key="v" className="pd-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} onClick={() => setDrawer(false)} />
-      <motion.aside key="d" className="pd" role="dialog" aria-label="Menu" initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }} transition={{ type: "spring", visualDuration: 0.34, bounce: 0.06 }}>
-        <button type="button" className="pd-new" onClick={() => chat(null)}><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={C.navy} strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>New chat</button>
-        <ul>{places().map(row)}</ul>
-        <h6>Teams</h6>
-        <ul>{NAV[1].items.filter((it) => it.route).map(row)}</ul>
-        {recent.length > 0 && <><h6>Recents</h6>
-          <ul>{recent.slice(0, 12).map((c) => <li key={c.id}><button type="button" className={`pd-c${c.ask ? " is-ask" : ""}`} onClick={() => chat(c.id)}><span className="pd-n">{c.t}</span>{c.ask && <i aria-label="Waiting on you" />}</button></li>)}</ul></>}
-      </motion.aside></>}</AnimatePresence>
-  </>);
-}
+// (the narrow desktop's old phone navigation, a North mark with a dial of places at the foot and a drawer behind a menu button,
+// is gone: the phone has its own app (mobile.jsx), and a narrow window keeps the desktop's sidebar, folded to its rail. Seth,
+// Dec 18: "9 is old ui even todays phone has a different hamberuger menu icon and there is no bottom nav right now")
 
 // phones: her Q4 goals as a list, not four squeezed tiles. Each goal reads top to bottom: what it is and where it stands (the
 // status word in its colour), the number, and the ticks filled to how far. The line explaining it stays on desktop and in the goal
@@ -1212,6 +1149,14 @@ export function homeList(who, pins, lay = NO_LAY) {
   const rank = (id) => { const i = lay.order.indexOf(id); return i < 0 ? 1e3 + base.indexOf(id) : i; };
   return [...base].sort((a, b) => rank(a) - rank(b));
 }
+// the page's own width (the panel beside the rail or the sidebar), not the window's: a 961 window with the sidebar open and a 790 one
+// on the rail give the page the same room
+function usePageNarrow(px) {
+  const get = () => { const m = document.querySelector(".main"); return (m ? m.clientWidth : window.innerWidth) < px; };
+  const [n, setN] = useState(get);
+  useEffect(() => { const m = document.querySelector(".main"); if (!m || typeof ResizeObserver === "undefined") return; const ro = new ResizeObserver(() => setN(get())); ro.observe(m); return () => ro.disconnect(); }, [px]);
+  return n;
+}
 function KeyMetrics({ M, intro, regionRef, openId, onOpen, onClose, onGo, who, tiles, label, cols: colsWant, openH, hero }) {
   const { homeIds, moveHome } = useActions(), mine = !tiles; // a department shows its own lanes; a Home shows its seat's own arrangement
   const want = mine ? homeIds : tiles;
@@ -1246,7 +1191,10 @@ function KeyMetrics({ M, intro, regionRef, openId, onOpen, onClose, onGo, who, t
   const items = shown.map(tileFor).map(unLane).filter(Boolean);
   // up to 8: two rows, columns narrow as tiles are added. Past 8: rows of 4, and every tile goes compact — smaller number, the chart stays, the target footer goes (its % moves up beside the label)
   const compact = items.length > 8;
-  const cols = colsWant ? (window.innerWidth < 700 ? 1 : colsWant) : (compact ? 4 : Math.max(2, Math.ceil(items.length / 2))); // a fixed row stacks on a phone
+  // a page under 700 wide (the narrow desktop below about 780, folded to its rail) halves a row of four; the number keeps the size it
+  // has four across, since type never grows as the window narrows (lint 34). A row of three stays three.
+  const narrow = usePageNarrow(700), full = colsWant || (compact ? 4 : Math.max(2, Math.ceil(items.length / 2)));
+  const cols = narrow && full === 4 ? 2 : full;
   const key = items.map((m) => m.id).join("|");
   const slots = useRef({});
   const gridRef = useRef(null);
@@ -1263,7 +1211,7 @@ function KeyMetrics({ M, intro, regionRef, openId, onOpen, onClose, onGo, who, t
     const ro = new ResizeObserver(measure); ro.observe(gridRef.current.closest(".top"));
     return () => ro.disconnect();
   }, [key]);
-  const size = compact ? 28 : cols <= 2 ? 43.74 : cols === 3 ? 36 : 30;
+  const size = compact ? 28 : full <= 2 ? 43.74 : full === 3 ? 36 : 30;
   // arrange by hand: press a tile and move it. Past a few pixels it lifts and follows the pointer; the others make room as it
   // passes over their slots (the order changes live, so you see where it'll land). Let go and it settles into its slot. A press
   // that doesn't move is still a click and opens it. Only on your own Home, and never while a tile is open
@@ -1595,7 +1543,7 @@ function Board({ M, p, replayKey, items: list, title = "Your Saved Charts", add 
                 <motion.button key={b.id} layout="position" role="option" aria-selected={b.id === active.id}
                   ref={(el) => (rowRefs.current[b.id] = el)} tabIndex={b.id === active.id ? 0 : -1}
                   className={`row${b.id === active.id ? " is-sel" : ""}${i > 0 ? " has-rule" : ""}`}
-                  onClick={(e) => { if (b.k && matchMedia("(max-width: 960px)").matches) { b.site ? window.open(b.site, "_blank", "noopener") : showFile(b.k, e.currentTarget, { full: true }); return; } choose(b.id); }} onPointerEnter={() => setHov(b.id)} /* a phone has no room for the preview beside the list: the file opens full screen */
+                  onClick={(e) => { if (b.k && matchMedia("(max-width: 699px)").matches) { b.site ? window.open(b.site, "_blank", "noopener") : showFile(b.k, e.currentTarget, { full: true }); return; } choose(b.id); }} onPointerEnter={() => setHov(b.id)} /* a phone has no room for the preview beside the list: the file opens full screen */
                   initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                   transition={toMotion(M.select.list)}>
                   {b.id === active.id && <SelIn key={b.id} className="sel-fill" style={{ inset: 0, left: 0, right: 0 }} />}
@@ -2033,7 +1981,6 @@ function App() {
       <div className="app">
         <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => goto(pg, pg)} syncN={sync.size} askOn={askOn} onAsk={(q) => (q ? talkNorth(q) : openAskPage())}
           watchN={watchN} readyN={readyN} needN={who === "sam" ? needN : 0} onWatch={(r) => chatApi.current && chatApi.current.watchFly(r)} />
-        <PhoneNav page={root} readyN={who === "sam" ? 0 : readyN} chatApi={chatApi} onNav={(pg) => { if (document.documentElement.classList.contains("chat-full")) chatApi.current && chatApi.current.hide(); goto(pg, pg); }} />
         {(() => { dockOn = inNav && cp !== "meetings" && !(cp === "home" && who !== "sam"); return null; })()}
         <main className={`main seat-${who}`}>
           <TopBar M={M} intro={chromeIntro} flat={!scrolled || cp === "arr"} home={cp === "home"} bare={cp === "arr" || cp === "meetings" || cp === "agents" || (cp === "home" && who !== "sam")} float={cp === "files" || cp === "settings" || cp === "health" || String(cp).startsWith("dept:")} chips={false} barRef={barRef} onAttention={() => actions.current.attention()} dock={

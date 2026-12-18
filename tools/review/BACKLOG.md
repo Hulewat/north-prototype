@@ -6,17 +6,6 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
-- (Tonight, Seth Dec 18: "this seems like a bug we can put in overnight") The folded-sidebar-then-800 bug below.
-- (Tonight, Seth Dec 18: "fix overnight on this screen why is work and north and agents at the bottom also is the hamburger menu a
-  different icon"; then: "9 is old ui even todays phone has a different hamberuger menu icon and there is no bottom nav right now")
-  Below 960 the desktop still draws an old phone UI: a bottom bar (North, Work, Agents) and a menu icon that today's phone no longer
-  has. Find what draws them (the old mobile shell under the 960 media blocks), remove it, and give the narrow desktop the desktop's
-  own navigation; nothing from the retired phone UI may draw at any width. And Work's rows there keep an indent (item below).
-- (Dec 18) The narrow desktop (900): Work's In Progress and All Suggested rows hide their thumbnails but keep the 120px indent
-  they sat in, so the names start far in from the section name and the rule. Same on the build before.
-- (Dec 18) With the sidebar folded at 1440, narrowing the window to 800 leaves the page 64px wide (its content squeezed into the
-  left edge, the rest of the panel empty), on the build from before today too. A fresh load at 800 is fine. Something keeps the
-  folded sidebar's width when the narrow desktop takes over.
 - (Dec 18 overnight) case-align --all: one part's name 2px off the shared edge (link › c-Calendar, at 234.4 against 232; its width was cut from the night's log, 1024 or 1280), and at 2560 the Overview's f-crew card opened with no name drawn (86 of 106 pages measured there, so likely pages not settled in time). At 1024 and 2560 by default, all 46 pages sit on the edge.
 - (Dec 18 overnight) case-turns --all and case-motion --all each ran past the 15 minutes the night gave them and were cut off (my limit, not a finding: case-align --all is about 20, and these weren't timed). Time both once in the day and write their times into CLAUDE.md, so the night gives them ~2x. Tonight they ran at 1024 and 2560 instead.
 - (Dec 18 overnight) lint's phone places "tile tooltip" and "pace at month end" are skipped on every run, on tonight's starting build too ("locator.click: Timeout 5000ms" on the fourth .mhm-key, the screen showing the Dashboard untouched), though the same steps pass on their own in a fresh browser. So the tile detail's title tooltip and the Pace lens at month end haven't been checked lately. Lint now says why a place is skipped and saves /tmp/lint-skip-*.png. Next: count .mhm-key in lint's page at that moment (a hidden copy is the likely target).
@@ -34,11 +23,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   notes sat on the right every time.
 - (Dec 17) heavy.js still has no data for: a long message and a long conversation in the chat, 40 comments on a file and a task,
   a meeting with 14 people, a 30-slide deck with a long What changed. Each needs sample people and data first.
-- The narrow desktop (561–960 wide) is now what anyone shrinking a window sees (Dec 16), but nothing checks it: turn() steps
-  aside below 960, and north-turns, lint and case-align never open it. Seen at 960/800/600: the foot bar's fade sits over the
-  last card. Add 800 to the day checks and every width down to 561 to `--all`.
-- The narrow desktop (561–960) still carries the old phone-width rules: Company Health hides its heatmap and scoreboard below
-  960 (shell.html `.ch-co .ch-hm, .ch-co .ch-sb { display: none }`), from when the phone app took over there. Show them.
+- The narrow desktop (561–960 wide) is what anyone shrinking a window sees, and only lint 34 (type at 959) opens it: lint's desk
+  pass, case-align and north-turns' --all still start at 1024 (turn() now runs there, Dec 18 day; north-turns takes --w 900,600).
+  Add 800 to the day checks and every width down to 561 to `--all`.
 - Now and then a page error, "Failed to execute 'removeChild' on 'Node'", during case-turns (seen at 1440 and 2560, Dec 15;
   it was there before the one transition too). It comes from React inside a part's own page (bundle.js MD < vd < MD, React's
   commit removing a node): something outside React moves or removes a node React still owns in that part's frame (the system
@@ -62,7 +49,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 - One transition, the rest of North (Dec 15; the day did pages, Ask North, ⌘K, conversations, New, file pages and the file
   beside the talk): the chat stepping between full, docked and popped out (shift() morphs, not turn()); a file opened as a
   centred window over its veil (FileModal without page); a file in Home's conversation card (gw-in host, not yet walked by
-  north-turns.js); the phone (turn() steps aside under 960px and in North Mobile).
+  north-turns.js); the phone (turn() steps aside in North Mobile, which has its own moves).
 - Now and then at 2560 a React render (about 100ms of scripts, the scheduler's MessagePort task) lands while a task page grows
   out of its row on Work (north-turns.js: "stalls while it fades"). Seen once in four runs; find what renders a beat after the
   page mounts and hold it until the grow is done. Dec 16, the same flow once: "page vanishes at once (681ms, it was at 0.54)",
@@ -103,6 +90,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- Dec 18: below 960 the sidebar is its rail and its open/fold button steps out (it did nothing there). Should it slide the full
+  sidebar over the page instead, the way Linear does in a narrow window? Today: icons only, names on hover.
 Answered Dec 18, second round (closed): rows may keep a name, a detail, a status figure and a face (lint 25 stays a note, not a
 question); Settings' crew levels stay on hold; the Ask bubble stays on the cursor (what it covers is in the bubble too).
 Answered Dec 18 (closed): Sales' cut names show in full on hover; Your Day's 7 vs 6 is left to real data; every company number has
@@ -156,6 +145,19 @@ Your Day's ask and decisions running to the calendar's edge.
   19 pages pixel-identical. tokens.js fails on a repeated colour without a name. One-offs inside one drawing stay.
 - Dec 14: token colours point at their tokens (code and CSS), pixel-identical; the tray grey has one name (it was "well" in the
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
+
+## Done in the day
+- Dec 18: the narrow desktop (561-960) is the desktop on its rail (Seth's 8 and 9). The retired phone UI is gone at every width:
+  the bottom dial (North, Work, Agents), its menu, the one-column phone layout and the chat as a full screen (App.jsx PhoneNav,
+  shell.html's five 960 blocks). The rail at any width below 960 (chat.jsx syncRail), so folding at 1440 then narrowing no longer
+  squeezes the page into 64px. Pages re-lay out by their own width: Company Health keeps its heatmap and scoreboard, Work its
+  pictures and one-line tabs, a board its two columns down to 700, rows of four tiles halve under a 700 page (App.jsx
+  usePageNarrow, the number keeps its size), and under a 640 page Agents and Your Day's calendar stack. turn() runs there too.
+  The phone's one-line agenda rows are 56 (lint 17, from the agenda notes taken out today).
+- Dec 18: a board's list under 300 wide (1280 and below) drops each row's right side so the name has the row (Seth: "when we get
+  this skinny remove the right side content"; lint 37). Practice's Roleplay foot is marked as the card's move (data-move), so
+  lint 27c reads it as the move it is. Seen again, not caused today: north-turns at 2560, Dashboard › a question, the rail's
+  fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
 - [Dec 18 overnight] Also fixed, found by tonight's checks: Sales' account executives' figures ran past the page's edge (team tick

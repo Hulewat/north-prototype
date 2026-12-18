@@ -476,3 +476,8 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   context are its detail (Seth, Dec 18, the Practice cards: "what is the goal of each rollplay?").
 - A tappable row's right edge says what the tap does (a move, navy) or a status the reader knows; never a system's internal label
   such as a pipeline stage ("Contract out", "Proposal") (Seth, Dec 18).
+- Below 960 the desktop is the desktop with its sidebar folded to the rail; nothing from a retired UI (a bottom bar, an old menu, a
+  phone layout) may draw at any width. A page narrower than a laptop's re-lays out by its own width (`@container pg`), never by
+  the window's, and its type never grows (Seth, Dec 18: "9 is old ui").
+- A skinny list (a board's list under 300 wide) keeps each row's name and what it is; the right side (a date, a status, a figure)
+  steps out, since the detail beside it says it (Seth, Dec 18).

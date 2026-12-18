@@ -1586,10 +1586,13 @@ export function moving(ms = 650) { const r = document.documentElement.classList;
 export function syncRail() {
   const r = document.documentElement.classList, dock = r.contains("chat-dock") || (r.contains("chat-full") && !r.contains("ask-page")); // docked or full screen: the sidebar folds to its rail (not on the Ask North tab: that's a page, the sidebar stays as it is)
   // a file page open over the main panel holds the rail: a chat floating over it doesn't unfold the sidebar under the page
-  const want = r.contains("fm-paged") || (dock ? !r.contains("side-open") : r.contains("side-rail"));
+  // a narrow window (561-960, the narrow desktop) keeps the sidebar as its rail: there's no room for the full one beside the page
+  const want = r.contains("fm-paged") || matchMedia("(max-width: 960px)").matches || (dock ? !r.contains("side-open") : r.contains("side-rail"));
   if (r.contains("is-rail") !== want) { moving(); r.add("side-anim"); clearTimeout(syncRail.t); syncRail.t = setTimeout(() => r.remove("side-anim"), 640); } // folding transitions run only while it folds
   r.toggle("is-rail", want);
 }
+// crossing 960 folds or unfolds it as the window changes (Seth, Dec 18: the narrow desktop showed an old phone navigation instead)
+try { matchMedia("(max-width: 960px)").addEventListener("change", () => syncRail()); setTimeout(syncRail, 0); } catch (e) {}
 // full screen = the page's own card. The frame opens from the card's rectangle to .main's (no flying content):
 // the thread's card fades as the frame grows, the full layout fades in once it has room, and closing reverses it.
 const rectOf = (r) => ({ left: r.left, top: r.top, width: r.width, height: r.height });

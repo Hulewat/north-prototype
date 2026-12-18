@@ -197,7 +197,7 @@ export function MeetingPhone({ m, from, onBack, onDraft, onAsk }) {
               <button type="button" className="mmt-trow-t" onClick={(e) => { setTaskFrom(measure(e.currentTarget.closest("li"))); setTaskOpen(t); }}><b>{t.t}</b><small>{t.who === me ? "You" : nameOf(t.who, me)}</small></button>
             </motion.li>; })}</AnimatePresence></ul></section>}
         {w.latest && m.agenda && m.agenda.length > 0 && <section className="mmt-sec"><h3>Next time · {m.next}</h3>
-          <ul className="mtm-rows mmt-rows">{m.agenda.map(([t, who, s]) => <li key={t}><div className="mtm-r is-still"><Face k={who} size={32} /><span className="mtm-rt"><LongText as="b" lines={2} text={t} />{s && <small>{s}</small>}</span></div></li>)}</ul>
+          <ul className="mtm-rows mmt-rows">{m.agenda.map(([t, who, s]) => <li key={t}><div className={`mtm-r is-still${s ? "" : " is-one"}`}><Face k={who} size={32} /><span className="mtm-rt"><LongText as="b" lines={2} text={t} />{s && <small>{s}</small>}</span></div></li>)}</ul>
           {m.maker && (st.deck && st.deck[m.k] ? <p className="mmt-by"><Face k={m.maker} size={22} />{nameOf(m.maker, me)} is making the deck</p>
             : <button type="button" className="mmt-deck-b" onClick={() => askDeck(m.k)}>Make the deck</button>)}</section>}
 
