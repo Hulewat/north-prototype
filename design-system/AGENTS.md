@@ -9,7 +9,7 @@ Everything below is a public URL; fetch what you need.
 2. https://hulewat.github.io/north-prototype/design-system/project/api/tokens.md : every colour, type size, spacing step, radius and shadow, and the one job each does.
 3. For each component you use, its guide (listed below) and its entry in https://hulewat.github.io/north-prototype/design-system/project/choose.json (use it for, not for, its
    states, what isn't designed yet).
-4. https://hulewat.github.io/north-prototype/design-system/SPEC.md : interaction patterns, motion and charts, each linked to its source line, and the checklist.
+4. https://hulewat.github.io/north-prototype/design-system/SPEC.md : the foundation (words by role, status, type, space), interaction patterns, motion and the one transition, charts, window sizes, each linked to its source, and the checklist.
 (The project README's index names api/components/<Comp>.md; those don't exist. Use the guides below.)
 
 ## Load it

@@ -1,6 +1,6 @@
 # North design system: how it looks and moves
 
-Every value here comes from North's source, linked to the file and line. The components are at https://hulewat.github.io/north-prototype/design-system/ ; every timing is in
+Every value here comes from North's source, linked to the function or token that sets it, and checked against it on every build (tools/review/doccheck.js). The components are at https://hulewat.github.io/north-prototype/design-system/ ; every timing is in
 [`project/motion.json`](project/motion.json): import it, never retype one. To see it move, open the prototype (https://hulewat.github.io/north-prototype/): press **D**
 for every motion value named in plain English, **T** then click any element to see which values drive it. The clips in
 [`docs/moments`](../docs/moments/) show the moments most often built wrong: if your build doesn't move like the clip, it isn't done.
@@ -9,286 +9,353 @@ for every motion value named in plain English, **T** then click any element to s
 
 ## 1. Foundation
 
-### Colour roles
-Defined in [`shell.html` L9–21](../source/src/shell.html#L9) (CSS) and [`lib.js` L5–20](../source/src/lib.js#L5) (JS, for SVG).
+Every component takes its words, its type and its space from tokens ([`shell.html` · `:root`](../source/src/shell.html); the same
+names in [`lib.js` · `export const C`](../source/src/lib.js) for SVG, kept in agreement by `tools/review/tokens.js`). Never a raw
+colour, size or gap: a number that isn't a token is a finding unless its comment says why (a chart's geometry, a face's size).
+
+### Words by role (the hierarchy)
+North's craft is space and a clear order of importance, not size or weight (DESIGN-RULES "Hierarchy"). What a word *is* decides
+its colour, never what's near it.
 
 | Token | Value | Role |
 |---|---|---|
-| `--navy` | `#093555` | Text, primary buttons, the main data colour |
-| `--navy-fill` | `#1f4b70` | Bars and fills in navy |
-| `mtd` | `#7395b3` | The live month (month to date): always a lighter version of its series |
-| `--ink` | `#545454` | Secondary text |
-| `--mute` | `#8a8a8a` | Quiet text: context, dates, axis labels |
-| `--line` | `#e2e2e2` | Hairlines and gridlines |
-| `--edge` | `#d3d3d3` | Tooltip and menu edges (0.5px) |
-| `--paper` | `#fefbf9` | The page and every surface on it (warm, never pure white) |
-| `--sel` | `#ededed` | Selected-row fill |
-| `--coral` | `#ff725c` | **Target or pace only.** Never used for anything else. |
-| `--alert` | `#b1042f` | **Behind, late, at risk** |
-| `--teal` | `#098486` | Ahead, hit; the "an agent can take it" action |
-| `--purple` | `#6d4fc2` / `#744ccb` | A second series (Felix), agent accents |
-| Month-over-month in tooltips | up `#257985`, down `#9b1b5a` | [`open-charts.jsx` L20](../source/src/open-charts.jsx#L20) |
+| `--words` | `--graphite` `#232528` | What you read: a row's name, a title, a figure, a sentence |
+| `--detail` | `--slate` `#5f6b76` | The context beside or under it. One line, never a second detail under the first |
+| `--label` | `--mute` `#7f7f7f` | A label you glance at: a group's name, a date, an axis |
+| `--move` | `--navy` `#093555` | Only what you can act on (a text move, a button, a link) and what's on (the chosen tab, a toggle that's on, the selected row's name) |
 
-**Rule:** salmon/coral means "where it needs to be". Dark red means "behind". Don't swap them, and don't use either one as decoration.
+- Navy you can't act on reads as a link that doesn't work. A row you can open is still words; the move on it is navy.
+- A figure is a word (graphite). Beside its ticks it takes their colour, so the number and its bar read as one thing
+  ([`lib.js` · `figFor`](../source/src/lib.js)).
+- Pages walk onto the layer under `html.hz` (Settings, Your Day, the team pages, Work, Agents; a file, task, breakdown or routine
+  that opens over a page wears it on its own `.hz` root). Pages not walked yet are listed in
+  [`drift.md`](project/drift.md); there navy still sets words, and `--ink` `#545454` is their secondary text.
 
-Page background: `linear-gradient(180deg, #ebf0f5 0, #fefbf9 640px)`. See [`shell.html` L24](../source/src/shell.html#L24).
+### Surfaces and lines
+
+| Token | Value | Role |
+|---|---|---|
+| `--paper` | `#fefbf9` | The page and every surface on it. Warm, never pure white |
+| `--sky` | `#ebf0f5` | The top of the page: `linear-gradient(180deg, var(--sky) 0, var(--paper) 640px)` on `body` |
+| `--tray` | `#ededed` | A sunk tray, with `--sink` (its four inner shadows) |
+| `--well` | `#e8e8e8` | A card's frame: the tray a paper surface sits in (1px inset), and a card's foot band |
+| `--sel` | `#ededed` | A selected row's fill |
+| `--sec` | `rgba(9,53,85,.1)` | A secondary control's fill (a segmented toggle), and an outline button's hover |
+| `--line` | `#e8e8e8` | Hairlines and gridlines, 0.5px |
+| `--edge` | `#d3d3d3` | Tooltip and menu edges, a chart's baseline |
+| `--ink` | `#545454` | What you typed in a field; secondary text on pages not walked yet |
+
+### Data and status
+
+| Token | Value | Role |
+|---|---|---|
+| `--navy-fill` | `#1f5a8c` | Bars and fills in navy |
+| `--mtd` | `#7395b3` | The live month (month to date): always a lighter version of its series |
+| `--coral` | `#ff725c` | **Target or pace only** (salmon). Never anything else |
+| `--alert` | `#9b1b5a` | **Behind, late, at risk** (berry): the only red, and month-over-month down |
+| `--teal` | `#098486` | Ahead or hit (sea), and month-over-month up |
+| `--purple` | `#6d4fc2` | A second series (Felix), agent accents |
+| `--purple-t` | `#744ccb` | Purple for words on paper: watch, and figures beside purple ticks |
+
+**One status per number, kept once** ([`lib.js` · `STATUS`](../source/src/lib.js), read with `inkOf`): on (words), watch (purple),
+ahead (sea), behind (berry). Its % wears that colour on every page. A number with a ceiling (time to value) over its ceiling is
+off, berry ([`health.jsx` · `statusOf`](../source/src/health.jsx)). The heatmap keeps its own band scale (under 70, 70–84, 85–99,
+100–119, 120+). Salmon means "where it needs to be", berry means "behind": never swap them, never use either as decoration. A
+salmon dot on a bar or a row has no outline; a point on a line or area chart keeps its thin paper ring.
 
 ### Type
-- Font: **Instrument Sans**, weights 400, 500 and 600 only. Loaded from Google Fonts in [`shell.html` L5](../source/src/shell.html#L5).
-- **Two working sizes: 14 and 13.** 14/20 is for row titles (500 weight, navy). 13/20 is for context next to them (400 weight, mute). A component never mixes more than two sizes, two weights and two colours.
+**Instrument Sans**, weights 400, 500 and 600 only (Google Fonts, in [`shell.html` · `Instrument+Sans`](../source/src/shell.html)).
 
-| Use | Size / line height | Weight | Colour |
+| Token | Desktop | Phone | Role |
 |---|---|---|---|
-| Page greeting (Home) | 40 / 33 | 600 | navy |
-| Page title (Meetings, Files, Agents…) | 30 / 36 | 500 | navy |
-| Detail title (e.g. a meeting) | 24 / 32 | 500 | navy |
-| Section heading | 16 / 22 | 500 | navy |
-| Row title | 14 / 20 | 500 | navy |
-| Row context, dates | 13 / 20 | 400 | mute |
-| Quiet group label | 11 / 16, uppercase, letter-spacing .06em | 500 | `#9aa3ab` |
-| Chart axis labels | 11 | 500 | mute |
-| Tooltip title | 16 / 20 | 600 | navy |
+| `--type-page` | 28/34, 500 | | A page's name |
+| `--type-section` | 18/26, 600 | 21/28 | A section's title: it outranks its rows by size and weight |
+| `--type-group` | 13/18, 500, in `--label` | | A group's name |
+| `--type-row` | 14/20, 500 | 16/22 | A row's name |
+| `--type-detail` | 14/21, 400 | 14/20 | The detail beside or under it |
+| `--type-figure` | 28/34, 500 | | A figure you read first |
 
-Hierarchy comes from spacing, not from bigger or heavier type. If something needs more emphasis, give it more room first.
+- Inside one block, two of these at most. A label is one style: never a bold word with a lighter qualifier beside it.
+- Never an orphan: prose is `text-wrap: pretty` and short text `balance`, set once for every tag in `shell.html`.
+- Type never grows as the window narrows: a narrow window's text is never bigger than a laptop's (section 5).
+
+### Space
+
+| Token | Value | Role |
+|---|---|---|
+| `--step-on` | `6px` | A name sits ON what it names: a group's name on its rows, a title on its lead |
+| `--step-group` | `48px` | A new group within a section (phone 40) |
+| `--step-section` | `104px` | A new section (phone 80) |
+
+Rows sit apart by their own padding: 14 top and bottom, 56 tall on desktop; 10 and 56 on the phone. Never one even step down a
+page: a label as far from its rows as from the group above belongs to neither. Hairlines only between the rows of one list,
+running full width, never starting where the words start.
 
 ### Surfaces
-- No drop shadows on components. No white outlines or white cards on the paper.
+- No drop shadows on components. No white surfaces or outlines added to them. Never a box inside a box.
 - A surface is one step off what it sits on, never more.
-- Hairlines are 0.5px (`--line` or `--edge`).
-- Radii: 6px for rows, buttons and menu items; 8px for tooltips and cards.
-- Bars carry a fine grain: the `.grain` noise texture, blended soft-light. See [`shell.html` L31](../source/src/shell.html#L31).
+- Radii: `radius-check` 4 (checkboxes, fields), `radius-row` 6 (rows, buttons, menu items), `radius-card` 8 (cards, tooltips),
+  `radius-frame` 16 (the page card).
+- Bars and trays carry a fine grain (`--noise`, blended soft-light).
+- **Never a stroke for focused, active or selected.** Focus deepens a field's tint a step, keyboard focus is a navy wash,
+  selection is a fill. A box's resting hairline never changes.
 
 ---
 
 ## 2. Interaction patterns
 
-These five patterns cause most of the "hover states are wrong" feeling. Each one is a single primitive. Get it right once, and every list inherits it.
+Each of these is one primitive. Get it right once and every list inherits it.
 
 ### 2.1 Hover grows from the cursor
 
 ![Hover grows from the cursor, sidebar](../docs/moments/sidebar_hover.gif)
+
 Every hoverable row, menu item and list item uses this one hover. Never an instant background swap.
-
-- **Enter:** a fill starts as an 18px-wide sliver at the cursor's x position, inset 5px top and bottom. It grows to the full row over **500ms, `cubic-bezier(.32,.72,0,1)`**. Opacity fades in at the same time, 200ms linear.
-- **Leave:** opacity fades out over **250ms, `cubic-bezier(.4,0,1,1)`**. The fill doesn't shrink back.
-- **Fill:** `rgba(9,53,85,.05)`, radius 6. The row's content sits above it (`z-index: 1`).
-- **Skipped** on rows that are selected (`.is-on`, `.is-sel`) or open (`.is-open`). A selected row doesn't also get a hover.
-- **Touch:** no hover.
-
-Implementation:
-- [`hover.js`](../source/src/hover.js) applies it globally, by selector (a WAAPI animation on `left/right/top/bottom`).
-- [`RowHover`, `agents.jsx` L342](../source/src/agents.jsx#L342) is the same thing as a React component.
-- CSS: [`shell.html` L2453–2454](../source/src/shell.html#L2453).
+- **Enter:** a fill starts as an 18px sliver at the cursor's x, inset 5px top and bottom, and grows to the full row on
+  `hover.glide` (0.5s `cubic-bezier(.32,.72,0,1)`); its opacity fades in alongside, 200ms linear.
+- **Leave:** opacity fades out over 250ms `cubic-bezier(.4,0,1,1)`. The fill doesn't shrink back.
+- **Fill:** `rgba(9,53,85,.05)`, radius 6, under the row's content (`.hv-fill`).
+- **Skipped** on a row that's selected or open: a selected row doesn't also get a hover. No hover on touch.
+- [`hover.js`](../source/src/hover.js) applies it by selector (a WAAPI animation on left/right/top/bottom); `RowHover` in
+  [`agents.jsx` · `RowHover`](../source/src/agents.jsx) is the same thing for React lists.
 
 ### 2.2 Selection grows from where you clicked
-A selected row (list items, sidebar, a meeting in the Meetings list) is **filled, never outlined**. The fill appears at the click point and grows out. It **never slides over from the previously selected item.**
+A selected row is **filled, never outlined**. The fill appears at the click point and grows out; it **never slides over from the
+previously selected item.** A clip-path goes from an 18px sliver at the click to the whole row, opacity .4 to 1, on
+`hover.glide`; with the keyboard it grows from the row's centre. Fill `--sel`, radius 6 ([`agents.jsx` · `SelIn`](../source/src/agents.jsx)).
 
-- A clip-path goes from an 18px sliver at the click x to `inset(-2px round 6px)`.
-- Opacity goes from 0.4 to 1.
-- Timing: 500ms, `cubic-bezier(.32,.72,0,1)`.
-- With the keyboard, the fill grows from the row's centre.
-- Fill: `--sel` (`#ededed`), radius 6.
-- Implementation: [`SelIn`, `agents.jsx` L349–360](../source/src/agents.jsx#L349).
-
-**Never put a stroke or border on a selected item.**
-
-### 2.3 Things open in place
-Details open where you are, not on a new page or in a modal.
-- **Open:** height animates from 0 to auto, **400ms `cubic-bezier(.22,1,.36,1)`**, with opacity alongside it. Rows under it move down smoothly.
-- **Close:** **Esc** and **a click anywhere outside** both close. This holds for every panel, menu and brief.
-- **Example:** a task row in Meetings opens to show the transcript line it came from. See [`meetings.jsx`, `Task`](../source/src/meetings.jsx) and `OPEN`.
+### 2.3 Things open where they are
+- **Details open in place:** a row's brief, a task's line from its transcript, a tile into its chart. Height animates from 0 to
+  auto (`open.expand`), rows under it move down smoothly, its content settles in after `open.contentDelay`.
+- **Things already made open as a page:** a deck, a report, a doc, a task page grows out of what you clicked and takes over the
+  main panel, the way the chat does ([`files.jsx` · `showFile`](../source/src/files.jsx), through `turn()`). Never a phone page shrunk
+  into a modal over a blurred desktop.
+- **Close:** Esc and a click outside close every panel, menu and brief, innermost first. A page you went into has Back at its top
+  left.
 
 ### 2.4 Menus grow out of their button
 
 ![A dropdown grows out of its button](../docs/moments/dropdown_from_button.gif)
-A dropdown starts as its own button's rectangle and grows out of it. It doesn't fade in somewhere else.
-- A clip-path goes from the button's size (`--bw`, `--bh`) to the full menu. Timing: **620ms, `cubic-bezier(.16,1,.3,1)`**.
-- Keyframes:
-  - [`shell.html` L5988 `mgUnit`](../source/src/shell.html#L5988)
-  - [`L2438–2440`](../source/src/shell.html#L2438)
-- Timing comes from the dials: [`L2496`](../source/src/shell.html#L2496).
-- Menu items use the cursor hover from 2.1.
+
+A dropdown starts as its own button's rectangle and grows out of it (`menu.open`, 0.62s `cubic-bezier(.16,1,.3,1)`). It never fades
+in somewhere else. Its items use the hover from 2.1. A dropdown takes the surface it sits on: cream on cream (`--dd-fill`), never a
+white box on cream. On the phone a menu opens from its trigger, upward when there isn't room under it, on the choice you're on
+([`mhealth.jsx` · `Pick`](../source/src/mhealth.jsx)).
 
 ### 2.5 Buttons
 
-- **Arrows, not chevrons.** Anything that takes you somewhere, and any card's action, uses a real forward arrow. Chevrons are only for dropdowns and things that open in place.
-From [`shell.html` L4560–4565](../source/src/shell.html#L4560) and [L1487–1514](../source/src/shell.html#L1487).
-
 | Kind | Look | Hover |
 |---|---|---|
-| Primary (`.rt-b.is-pri`) | navy fill, white 13/18 500, height 32, padding 0 14, radius 6 | `#0f4a73`, plus a soft light that follows the cursor (90px radial, white .24, positioned by `--mx/--my`). **No lift, no shadow.** See [L1514](../source/src/shell.html#L1514). |
-| Secondary in a list (`.nd-a .rt-b`) | transparent, 1px inset ring `rgba(9,53,85,.22)`, height 30 | the cursor hover from 2.1 |
-| Agent can take it (`.is-let`) | ring `rgba(9,132,134,.45)`, text `#076a6c` | `rgba(9,132,134,.1)` |
-| Quiet (`.is-q`) | no fill, mute text | navy text |
+| Primary (`.rt-b.is-pri`) | navy fill, white 13/18 500, height 32, padding 0 14, radius 6 | `--navy-hover` `#0f4a73`, plus a soft light that follows the cursor. **No lift, no shadow** |
+| Outline (`.rt-b.is-out`, `.nd-a .rt-b`) | no fill, a 1px inset ring `rgba(9,53,85,.22)`, navy 13/18 500, height 32 | `--sec` |
+| Text move | navy words that act, 14/500, no box (Move Sam back, See the quote →) | the hover from 2.1 |
+| An agent can take it (`.fd-act.is-let`) | a purple ring, purple words | a purple wash |
 
-Rules:
-- **At most one navy button in view.** It goes on the thing that matters most.
-- **Every action button in a list or panel ends on the same right edge**, whatever the content length.
+- A move is navy filled or outlined. Never tan or grey filled, never grey text (grey reads as disabled), never a pill.
+- **At most one filled navy button in view.** The main move sits on the left; the rest and the icons sit on the right, on one
+  centre line. Every action button in a list ends on the same right edge.
+- **Arrows, not chevrons,** for anything that takes you somewhere. Chevrons only for dropdowns and things that open in place.
+- A card's moves sit on the card's one inset: as far from its bottom as from its left. A chat card's buttons are the chat's,
+  32 tall and 13px. A routine offered in the chat: × in its corner, Approve, and **Edit** as the outline (never "Edit it").
+- Something you play plays by clicking it; its play control sits on it, never as a separate button.
 
 ### 2.6 Checkbox
-A 16px square, radius 4, with a 1px inset ring `rgba(9,53,85,.3)`.
-- Hover: the ring darkens to .55.
-- Press: scales to .9.
-- On: navy fill, and the tick *draws* itself (pathLength 0→1, 280ms).
-- Every task uses this box, people's and agents' alike. No circles.
-- Implementation: [`shell.html` L5964–5966](../source/src/shell.html#L5964), `Mark` in [`meetings.jsx`](../source/src/meetings.jsx).
+A 16px square, radius 4, with a 1px inset ring `rgba(9,53,85,.3)`. Hover darkens the ring; press scales to .9; on, it fills navy
+and the tick draws itself. Every task uses this box, people's and agents' alike ([`meetings.jsx` · `function Mark`](../source/src/meetings.jsx)).
 
-### 2.7 Keyboard
-- **Esc** closes whatever is open, from the innermost thing out.
-- **⌘K** opens Ask North.
-- **K** steers the open piece of work (it works without a visible hint).
-- Hold **Control**, or hold **Space**, to talk.
+### 2.7 Fields
+One field with optional parts ([`forms.jsx` · `Field`](../source/src/forms.jsx); DESIGN-RULES "Fields"): the name sits inside the box
+and steps up and shrinks (14 to 10, `field.label`) the moment you click in; a soft navy tint, radius 4, 52 tall, a 0.5 hairline that
+never changes; focus deepens the tint. What you type is 14/500 `--ink` (16/500 on the phone, so it doesn't zoom). A long answer
+grows down a line at a time. Kinds (amount, email, phone, select) are parts of the one field. A problem is one line in `--alert`
+under the box; a line that can fix it is the fix, as a navy move.
+
+### 2.8 One tooltip
+There is one tooltip, the chat's (`.tip`, [`visuals.jsx` · `TipBody`](../source/src/visuals.jsx)): a chart's, a description's and the
+Agents scene's alike. What a number is goes in its title's tooltip: the title has a dotted underline, a hover (a tap on the phone)
+opens one plain sentence under 90 characters ([`visuals.jsx` · `DescTip`](../source/src/visuals.jsx)). Long text is cut with an
+ellipsis; inside something you open, opening it shows the rest; on its own, a click shows it in the tooltip
+([`longtext.jsx` · `LongText`](../source/src/longtext.jsx)). As the window narrows, text is cut before it wraps.
+
+### 2.9 Keyboard
+- **Esc** closes whatever is open, innermost first.
+- **⌘K** asks North a plain question. **K** asks about what's under the pointer: the thing comes with the question as a chip that
+  folds away if your words are about something else (DESIGN-RULES "Asking").
+- **⌥-click** points at a chart or a bar.
+- **Hold Control** to talk; let go to send ([`voice.jsx`](../source/src/voice.jsx)).
 
 ---
 
 ## 3. Motion
 
-Every timing has a name and lives in the dials ([`motion-spec.js`](../source/src/motion-spec.js)); all of them, machine-readable, are in [`motion.json`](project/motion.json), and the [Motion page](https://hulewat.github.io/north-prototype/components/#motion) draws each one as its curve, at real speed. Below are the ones that most define the feel. A spring is given as visual duration and bounce (Motion's `{ type: "spring", visualDuration, bounce }`).
+### 3.1 One transition
+Every open and close of a page, Ask North (from the sidebar, ⌘K or Back), a conversation, and a file opened as a page goes through
+one function, [`turn.js` · `turn`](../source/src/turn.js), the one place that knows the screen's regions: the panel (the page, the
+chat filling it, a file page over it) and the talk (the chat's title, conversation and composer).
+- What's about to change fades out (`turn.leave`), the change is made while nothing can see it, and what's next fades in
+  (`turn.arrive`) once it's laid out. Nothing appears, vanishes or changes while seen; nothing crossfades.
+- The sidebar and the chat's list of conversations never turn: the row you picked lights at once.
+- A layer arriving over another grows or slides out of what you clicked, and starts only once what's in it has been drawn.
+- A file beside the talk takes its room from the right and the talk stays centred in what's left; under 740px of pane, the file
+  takes the whole pane.
+- Heavy work that can wait (a new chat's texture) waits until the turn is done.
+- The phone (North Mobile) has its own moves; reduced motion just changes.
 
-| Moment | Value |
-|---|---|
-| Hover grows from the cursor | 0.5s `cubic-bezier(.32,.72,0,1)` |
-| Selection grows in place | same as hover |
-| Dropdown grows out of its button | 0.62s `cubic-bezier(.16,1,.3,1)` |
-| Key metric card grows open / closes | 0.55s / 0.4s `cubic-bezier(.32,.72,0,1)` |
-| Details settle in after opening | wait 0.08s, then 0.3s `cubic-bezier(.22,1,.36,1)`, 22ms stagger per row |
-| Chart bars / ticks draw in | 0.8s `cubic-bezier(.16,1,.3,1)` each, staggered over 55% of the run |
-| Tooltip pops in | spring 0.35 / 0.1 |
-| Tooltip follows the cursor between bars | spring 0.22 / 0 |
-| Keep a bar's tooltip after leaving it | 180ms grace |
-| Chart column highlight slides | 0.32s `cubic-bezier(.22,1,.36,1)` |
-| Toggle pill (Bars / Line) slides | spring 0.38 / 0.16 |
-| Bars ↔ line morph | spring 0.85 / 0.06 |
-| Sidebar sections open / close | spring 0.32 / 0 |
-| Sidebar active row | spring 0.4 / 0.1 |
-| Page swap | 0.24s fade `cubic-bezier(.22,1,.36,1)` |
-| Chat opens / moves / docks | 0.34s `cubic-bezier(.2,.9,.25,1)` |
-| Answer streams in | 38ms per two words |
-| Button press (mic, add) | spring 0.2 / 0.3 |
-| Type arrives on page load | drops 12px, unblurs from 8px |
+### 3.2 Timings
+Every timing has a name and lives in the dials; all of them are in [`motion.json`](project/motion.json). These
+define the feel. A spring is visual duration / bounce (Motion's `{ type: "spring", visualDuration, bounce }`).
 
-**What the motion is for:**
-- Things arrive from where they come from: a menu from its button, a hover from the cursor, a selection from the click.
-- Nothing teleports. Nothing slides in from somewhere unrelated.
-- Motion should be expressive, never stop-and-go: constant rates, no pauses mid-animation.
-- If you simplify a screen, keep its motion.
+| Moment | Token | Value |
+|---|---|---|
+| Hover grows from the cursor; selection grows in place | `hover.glide` | 0.5s `cubic-bezier(.32,.72,0,1)` |
+| A page, the chat or a file leaving / arriving | `turn.leave` / `turn.arrive` | 0.18s `cubic-bezier(.4,0,1,1)` / 0.24s `cubic-bezier(.22,1,.36,1)` |
+| Dropdown grows out of its button | `menu.open` | 0.62s `cubic-bezier(.16,1,.3,1)` |
+| A key metric card grows open / closes | `open.expand` / `open.collapse` | 0.55s / 0.4s `cubic-bezier(.32,.72,0,1)` |
+| Details settle in after opening | `open.contentDelay`, `open.content`, `open.stagger` | wait 0.08s, then 0.3s `cubic-bezier(.22,1,.36,1)`, 0.022s apart |
+| Chart bars and ticks draw in | `data.elementEase`, `data.stagger` | 0.8s `cubic-bezier(.16,1,.3,1)` each, staggered over 0.55 of the run |
+| Tooltip pops in | `tip` | spring 0.35 / 0.1 |
+| Tooltip follows the cursor between bars | `tipFollow` | spring 0.22 / 0 |
+| A bar's tooltip stays after you leave it | `hover.grace` | 0.18 |
+| Chart column highlight slides | `hover.band` | 0.32s `cubic-bezier(.22,1,.36,1)` |
+| Toggle pill (Bars / Line) slides | `select.pill` | spring 0.38 / 0.16 |
+| Bars ↔ line morph | `chart.morph` | spring 0.85 / 0.06 |
+| Sidebar sections open and close | `collapse` | spring 0.32 / 0 |
+| The chat opens, moves, docks | `chat.open` | 0.34s `cubic-bezier(.2,.9,.25,1)` |
+| An answer streams in | `chat.wordMs` | 38 |
+| A button pressed | `hover.press` | spring 0.2 / 0.3 |
+| A field's name steps up | `field.label` | 0.2s `cubic-bezier(.32,.72,0,1)` |
+| Type arrives on load | `arrive.typeDrop`, `arrive.typeBlur` | 12 |
 
-**Reduced motion:** respect `prefers-reduced-motion`. See `prefersReduced` and `useReplay` in [`lib.js`](../source/src/lib.js).
+**What motion is for:** things arrive from where they come from (a menu from its button, a hover from the cursor, a selection
+from the click, a page from what you clicked). Nothing teleports or slides in from somewhere unrelated. Rates are constant: no
+stop-and-go, no shaking (no spring bounce on figures or faces). Simplifying a screen keeps its motion. Respect
+`prefers-reduced-motion` ([`lib.js` · `prefersReduced`](../source/src/lib.js)).
 
 ---
 
 ## 4. Charts
 
-All charts share one grammar. The base geometry, axis, target and hover are in [`open-charts.jsx` L1–146](../source/src/open-charts.jsx#L1). If yours don't match, start there.
+All charts share one grammar ([`open-charts.jsx` · `export const geo`](../source/src/open-charts.jsx)). If yours don't match, start there.
 
 ### 4.1 The grammar (every chart)
-
-**Plot geometry:** 641×190, y-axis labels right-aligned at x 44, baseline at 168. See [`geo()` L12](../source/src/open-charts.jsx#L12). It scales through `GeoCtx`.
-
-**Gridlines:**
-- 0.5px `#e2e2e2`.
-- The baseline is 1px `#c9c4bf`.
-- Labels are 11/500 mute, fading in with a stagger.
-- Gridlines cut through bars as thin paper lines, so a bar reads as stacked units.
-- See [`Axis` L24](../source/src/open-charts.jsx#L24).
-
-**Target:**
-- A **dotted coral line**: 1px, `stroke-dasharray: 0.1 2.6`, round caps.
-- It draws left to right, then a coral dot (r 3) lands at the end. On hover the dot grows to r 4.5 and a small tooltip explains it.
-- Its label is 11/600 coral, right-aligned, 9px above the line.
-- See [`Target` L49](../source/src/open-charts.jsx#L49).
-
-**The live month:** it's always a lighter version of the series colour (`mix(color, "#fff", .45)`). Its tooltip's eyebrow says "month to date".
-
-**Hover (bar charts):** [`useColumnHover` L70](../source/src/open-charts.jsx#L70), [`ColumnTip` L84](../source/src/open-charts.jsx#L84)
-- It triggers only on the mark itself (the bar, plus 10px of slack above it, across the whole column). The empty space above doesn't count.
-- The hovered bar stays at full strength. **Every other bar drops to .45 opacity** over 250ms. The month label goes navy and 600 weight.
-- The tooltip rises from the top of the hovered bar. It **glides** to the next bar when you move (spring 0.22 / 0), rather than jumping.
-- The first and last columns align their tooltip to their outer edge, so it never spills out of the chart.
-- After leaving, a **180ms grace** before it disappears ([`useGraceHover`, `lib.js` L108](../source/src/lib.js#L108)).
-
-**Tooltip:** [`shell.html` L238–249](../source/src/shell.html#L238), [`TipBody`, `visuals.jsx` L56](../source/src/visuals.jsx#L56)
-- Paper surface, 0.5px edge, radius 8, padding 12/14/10, min width 168.
-- Content:
-  - Eyebrow: 11, mute, with a colour swatch.
-  - Title: 16/20, 600, navy.
-  - Rows: 18 line height. Value in navy 600, month-over-month coloured up/down.
-  - A divider runs the full width of the tooltip.
-- In small charts it collapses to one line ([`.tip-compact`, L513](../source/src/shell.html#L513)).
-
-**Dot tooltip (lines):** drawn inside the SVG, right against the point. See [`DotTip` L34](../source/src/open-charts.jsx#L34).
-
-**Interactive by default:** every chart has hover detail. If a chart has only one way to look at it, it has no view toggle.
+- **Plot:** 641×190, y labels right-aligned at x 44, baseline at 168; it scales through `GeoCtx`.
+- **Gridlines:** 0.5px `--line`; the baseline 1px `--edge`. Labels 11/500 `--label`, fading in with a stagger. Gridlines cut through
+  bars as thin paper lines, so a bar reads as stacked units ([`open-charts.jsx` · `function Axis`](../source/src/open-charts.jsx)).
+- **Target:** a dotted salmon line (1px, `stroke-dasharray: 0.1 2.6`, round caps) drawn left to right, then a salmon dot lands at
+  its end and grows on hover with a small tooltip. Its label is 11/600 salmon and never sits on a mark: it tries above, below,
+  then the side with room ([`open-charts.jsx` · `function Target`](../source/src/open-charts.jsx)).
+- **The live month** is a lighter version of its series (`mix(color, "#fff", .45)`); its tooltip says "month to date".
+- **Hover (bars):** only the mark itself, plus 10px of slack above it across the column. The hovered bar stays full strength and
+  **every other bar drops to .45** over 250ms. The tooltip rises from the hovered bar and **glides** to the next (`tipFollow`); the
+  first and last columns align it to their outer edge; it stays `hover.grace` after you leave
+  ([`open-charts.jsx` · `useColumnHover`](../source/src/open-charts.jsx), `ColumnTip`).
+- **Tooltip:** paper, 0.5px `--edge`, radius 8, padding 12/14/10, min width 168. An eyebrow (11, `--label`, a swatch), a title
+  16/20 600, rows on an 18 line, month-over-month in sea (up) or berry (down), dividers the tooltip's full width. Small charts
+  collapse it to one line (`.tip-compact`).
+- **Labels never touch.** Where columns are too close for every label (a phone), every other one shows, counted from now; the
+  column under your finger shows its own.
+- **Every chart is live.** Wherever it's the thing you're looking at (a page, the slide you're on, a doc opened full) it answers the
+  pointer with North's chart flag ("label · value  Ask ›"); clicking asks North about that point. Thumbnails stay still. A new
+  chart adds its hit-test to [`covers.jsx` · `LIVE`](../source/src/covers.jsx). If a chart has one way to look at it, it has no view
+  toggle.
+- **A list beside a chart adds up.** Its heading is a row (what it explains, its total); its rows are kinds of movement (new
+  logos, expansion, downgrades, churn) that sum to the heading, with "Everything else" worked out, never typed. Hovering a row
+  shows the chart without it ([`App.jsx` · `moverList`](../source/src/App.jsx), `KINDS`, `Drill`).
 
 ### 4.2 The chart set
 Each chart is one component. Use these, not a library's defaults.
 
 | Chart | Component | Notes |
 |---|---|---|
-| Monthly bars (Total ARR, Felix ARR, Net new) | [`MonthlyBars`, `open-charts.jsx` L108](../source/src/open-charts.jsx#L108) | the reference implementation of 4.1 |
-| Monthly line on a zoomed axis (NRR) | [`MonthlyLine` L147](../source/src/open-charts.jsx#L147) | striped fill under the line |
-| Pace this month | [`PaceLine` L179](../source/src/open-charts.jsx#L179) | actual (striped, metric colour) vs a straight coral pace line |
-| By segment | [`Segments` L217](../source/src/open-charts.jsx#L217) | one bar per segment; the second is lighter |
-| By kind (new + expansion − churn) | [`ByKind` L245](../source/src/open-charts.jsx#L245) | stacks up from $0; churn is the dashed slice |
-| Booked ARR ticks ("piano keys") | [`BookedTicks`, `visuals.jsx` L126](../source/src/visuals.jsx#L126) | keys rise 23px under the cursor, spreading to neighbours (spring stiffness 450, damping 22) |
-| Win rate rings | [`WinRings` L212](../source/src/visuals.jsx#L212) | |
-| New logos area | [`LogosArea` L276](../source/src/visuals.jsx#L276) | area, pace line, dotted projection |
-| Win rate ruler | [`DemoRuler` L359](../source/src/visuals.jsx#L359) | one value against its target on a scale; the gap lights up |
-| Expansion lines | [`ExpansionLines` L419](../source/src/visuals.jsx#L419) | booked vs pace, striped bands |
-| Time to value lollipops | [`TtvLollipop` L511](../source/src/visuals.jsx#L511) | two lollipops, with the overrun between them |
-| Spike / trend (in chat) | [`TrendPlot`, `chat.jsx` L857](../source/src/chat.jsx#L857) | one marker, one behaviour; no separate tooltip |
-| Tick rows (in chat) | [`TicksPlot`, `chat.jsx` L937](../source/src/chat.jsx#L937) | the hover starts at the tick under the cursor and spreads to the ends; ticks grow up from the baseline |
-| Ring of wedges (in chat) | [`RingPlot`, `chat.jsx` L989](../source/src/chat.jsx#L989) | hover a part: its wedges grow outward in a clockwise ripple; nothing lifts |
-| ARR by month (full year) | [`YearChart`, `arr.jsx` L122](../source/src/arr.jsx#L122) | measured months solid, live month lighter, plan months dotted outlines; hover a month and its bar splits into what built it |
-| Total vs Felix | [`TotalFelix`, `arr.jsx` L201](../source/src/arr.jsx#L201) | navy for Total, purple for Felix; solid to today, dotted through plan |
-| ARR movement (Home) | [`ArrChart`, `health.jsx` L233](../source/src/health.jsx#L233) | the year-end gap is the space between December's bar and the plan line |
-| Score ring | [`Ring`, `health.jsx` L107](../source/src/health.jsx#L107) | dashed track and dashed arc, 36px |
-| Heatmap | [`Heatmap`, `health.jsx` L440](../source/src/health.jsx#L440) | squares fade in from the centre out to the corners; a square grows open in place |
+| Monthly bars (Total ARR, Felix ARR, net new) | [`open-charts.jsx` · `MonthlyBars`](../source/src/open-charts.jsx) | the reference implementation of 4.1 |
+| Monthly line on a zoomed axis (NRR) | [`open-charts.jsx` · `MonthlyLine`](../source/src/open-charts.jsx) | striped fill under the line |
+| Pace this month | [`open-charts.jsx` · `PaceLine`](../source/src/open-charts.jsx) | actual (striped) against a straight salmon pace line |
+| By segment | [`open-charts.jsx` · `Segments`](../source/src/open-charts.jsx) | one bar per segment; the second is lighter |
+| By kind (new + expansion − churn) | [`open-charts.jsx` · `ByKind`](../source/src/open-charts.jsx) | stacks up from $0; churn is the dashed slice |
+| Booked ARR ticks ("piano keys") | [`visuals.jsx` · `BookedTicks`](../source/src/visuals.jsx) | keys rise under the cursor, spreading to neighbours (`keys.lift`, `keys.spread`) |
+| Win rate rings | [`visuals.jsx` · `WinRings`](../source/src/visuals.jsx) | |
+| New logos area | [`visuals.jsx` · `LogosArea`](../source/src/visuals.jsx) | area, pace line, dotted projection |
+| Win rate ruler | [`visuals.jsx` · `DemoRuler`](../source/src/visuals.jsx) | one value against its target; the gap lights up |
+| Expansion lines | [`visuals.jsx` · `ExpansionLines`](../source/src/visuals.jsx) | booked against pace, striped bands |
+| Time to value lollipops | [`visuals.jsx` · `TtvLollipop`](../source/src/visuals.jsx) | the overrun between them |
+| Spike / trend (in chat) | [`chat.jsx` · `TrendPlot`](../source/src/chat.jsx) | one marker, one behaviour |
+| Tick rows (in chat) | [`chat.jsx` · `TicksPlot`](../source/src/chat.jsx) | the hover spreads from the tick under the cursor |
+| Ring of wedges (in chat) | [`chat.jsx` · `RingPlot`](../source/src/chat.jsx) | 94 wedges, 80.8% drawn, stroke 0.67 of the radius, rest `#ededed`; hover ripples clockwise |
+| ARR by month (full year) | [`arr.jsx` · `YearChart`](../source/src/arr.jsx) | measured months solid, the live month lighter, plan months dotted |
+| Total vs Felix | [`arr.jsx` · `TotalFelix`](../source/src/arr.jsx) | navy for Total, purple for Felix |
+| ARR movement | [`health.jsx` · `ArrChart`](../source/src/health.jsx) | the year-end gap is the space between December and the plan line |
+| Score ring | [`health.jsx` · `function Ring`](../source/src/health.jsx) | dashed track and arc |
+| Heatmap | [`health.jsx` · `Heatmap`](../source/src/health.jsx) | squares fade in from the centre; a square grows open in place; on a small laptop it scrolls sideways under its lanes |
 
-To see each chat chart render on demand: open the dials (D), then use the **▶ Chat: …** actions at the bottom of the panel.
+To render each chat chart on demand: open the dials (D) and use the **▶ Chat: …** actions at the bottom of the panel.
 
 ---
 
-## 8. Checklist
+## 5. Window sizes and devices
+
+One product, laid out for the room it has. Resizing never moves you: a window narrowed or widened stays on its page.
+
+| Width | What you get | Where |
+|---|---|---|
+| A phone, or a window 560 and under | North Mobile: its own app (section 7), at the same addresses | [`App.jsx` · `viewOf`](../source/src/App.jsx) sets `html.is-mobile` |
+| 561 to 960 (the narrow desktop) | The desktop with its sidebar folded to the 64px rail, the page beside it with 32px gutters | [`chat.jsx` · `syncRail`](../source/src/chat.jsx) |
+| 961 and up | The sidebar at 232 (or folded to its rail), the page in its card | `.app` in `shell.html` |
+| 961 and up, wide | The page's content keeps its width (1247 at most) and sits centred | `--cx` in `shell.html` |
+| 1500 and up | The scrollbar's room is kept on both sides, so the centre doesn't shift | `scrollbar-gutter` |
+
+- **Pages re-lay out by their own width, never the window's:** the page's scroller is a container (`pg`), so a 1024 window with
+  the sidebar open and a 790 one on the rail get the same layout. Steps under 940, 880, 860 and 820 come from the desktop; under a
+  700 page a row of four tiles becomes two ([`App.jsx` · `usePageNarrow`](../source/src/App.jsx), the number keeps its size), a board
+  (a list beside what's selected) stacks and its rows open the file whole; under a 640 page Agents and Your Day's calendar stack.
+- **A skinny list keeps the name.** A board's list under 300 wide (1280 and below) drops each row's right side (date, status,
+  figure); the selected one's detail beside it says it.
+- **Type never grows** as the window narrows, and nothing from a retired layout (a bottom bar, an old menu) draws at any width.
+- Below 960 the rail is the whole sidebar: its fold button steps out.
+
+---
+
+## 11. Checklist
 
 Walk your app with the prototype open beside it. Every line is pass or fail.
 
 **Foundation**
-- [ ] Instrument Sans at 400 / 500 / 600 only, with no other weights.
-- [ ] Row titles 14/20 500 navy; context 13/20 mute. No component mixes more than two sizes.
-- [ ] The page is `#fefbf9` paper with the `#ebf0f5` wash at the top. No pure-white surfaces.
-- [ ] No drop shadows on cards, rows or buttons.
-- [ ] Coral appears only on targets and pace. Dark red appears only for behind, late or at risk.
+- [ ] Instrument Sans at 400 / 500 / 600 only.
+- [ ] Words by role: what you read graphite, its detail slate, a label mute, navy only for what you can act on and what's on.
+- [ ] A section's title outranks its rows by size and weight; a block uses two type roles at most; no orphan words.
+- [ ] Space in three steps you can see: a name on its rows (6), a group further (48), a section further again (104).
+- [ ] The page is paper with the sky wash at the top. No pure-white surfaces, no drop shadows, never a box in a box.
+- [ ] Salmon only on targets and pace; berry only for behind; each number's status the same on every page.
+- [ ] Nothing focused, active or selected gets a stroke.
 
-**Hover and selection**
-- [ ] Hover a sidebar row, a list row and a menu item. In each, the fill starts at the cursor and grows sideways over about half a second, without snapping on.
-- [ ] Move off a row: it fades over 250ms and doesn't shrink.
-- [ ] Hover a selected row: no second hover appears on top.
-- [ ] Click a list item: its fill grows from where you clicked. It doesn't slide from the previously selected item.
-- [ ] Nothing selected has a border or stroke.
+**Hover, selection and opening**
+- [ ] Hover a sidebar row, a list row and a menu item: the fill starts at the cursor and grows sideways over about half a second.
+- [ ] Move off a row: it fades over 250ms and doesn't shrink. A selected row gets no second hover.
+- [ ] Click a list item: its fill grows from where you clicked, never sliding from the last one.
+- [ ] Every dropdown grows out of its own button; on the phone it opens toward the room it has.
+- [ ] Every panel, menu and brief closes with Esc and with a click outside. Details open in place; a file or deck opens as a page.
+- [ ] Open and close a page, the chat and a file: nothing pops, stalls, snaps or moves after it lands.
 
-**Open and close**
-- [ ] Every dropdown grows out of its own button.
-- [ ] Every panel, menu and brief closes with Esc *and* with a click outside it.
-- [ ] Opening details pushes the content below it down smoothly. No modal, no page change.
-
-**Buttons**
-- [ ] At most one navy button in view.
-- [ ] Action buttons in a list all end on the same right edge.
-- [ ] A primary button on hover: a shade brighter, and a soft light following the cursor. No lift, no shadow.
+**Buttons and fields**
+- [ ] At most one filled navy button in view; the main move left, the rest and the icons right, on one line.
+- [ ] Action buttons in a list end on the same right edge. No grey or tan fills, no pills, no grey-text moves.
+- [ ] A primary button on hover: a shade brighter and a soft light following the cursor. No lift, no shadow.
+- [ ] A card's moves sit as far from its bottom as from its left.
+- [ ] A field's name steps up on the click; focus deepens its tint; nothing draws a stroke.
 - [ ] Checkboxes are rounded squares everywhere, and the tick draws itself.
 
 **Charts**
-- [ ] Every chart has hover detail.
-- [ ] Hovering a bar dims the others to .45. The tooltip rises from that bar and glides to the next one.
-- [ ] The tooltip waits 180ms after you leave before it goes.
-- [ ] Edge columns don't push their tooltip outside the chart.
-- [ ] The target is a dotted coral line, drawn left to right, ending in a coral dot that grows on hover.
-- [ ] The live month is a lighter version of its series.
-- [ ] Gridlines show through bars as thin paper lines.
-- [ ] Bars draw in with a stagger. They don't all appear at once.
-- [ ] Every chart type in 4.2 exists and matches its component. None is a library default.
+- [ ] Every chart has hover detail. Hovering a bar dims the others to .45; the tooltip rises from that bar and glides to the next.
+- [ ] The tooltip waits 180ms after you leave; edge columns keep it inside the chart.
+- [ ] The target is a dotted salmon line drawn left to right, ending in a dot that grows on hover; its label never sits on a mark.
+- [ ] The live month is a lighter version of its series. Gridlines show through bars as thin paper lines.
+- [ ] Bars draw in with a stagger. Every chart in 4.2 exists and matches its component.
+
+**Window sizes and the phone**
+- [ ] Narrow the window from 2560 to 561: the sidebar folds to its rail under 960, nothing runs off sideways, no text gets bigger.
+- [ ] At 2560 the page's content sits centred and keeps its width.
+- [ ] Under 560 (or on a phone) North Mobile takes over at the same address, and widening returns to the desktop page.
+- [ ] On the phone, everything desktop can do is one tap in: watch a number, open a file shared in a chat, change a routine's time.
 
 **Motion**
-- [ ] Timings match the table in section 3. The quickest check: press D on the prototype, press T, click the element, and compare.
+- [ ] Timings match section 3. The quickest check: press D on the prototype, press T, click the element, compare.
 - [ ] No animation stops and starts. Rates are constant.

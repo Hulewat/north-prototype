@@ -1906,7 +1906,7 @@
       "lead": "",
       "items": [
         "The page frame (`.main`) and the top bar's bottom edge.",
-        "Content padding: 50 / 43 / 40 / 33, from wide to narrow.",
+        "Content padding: 64 at 961 and up, where the page's content keeps 1247 at most and sits centred; 32 under 960.",
         "The greeting's left edge (x265). Left-aligned blocks line up on it.",
         "The gap below a pane matches the gap above it."
       ]
@@ -1964,8 +1964,8 @@
       "items": [
         "**Navy:** the primary action.",
         "**Salmon:** a target, or something live. A salmon dot on a bar or a row (a pace dot) draws no outline; a point on a line or area chart keeps its thin paper ring, which lifts it off the line it sits on (Seth, Dec 17: no ring on the goal and lane dots, \"keep it on\" the charts).",
-        "**Dark red:** behind.",
-        "**Green:** good news only."
+        "**Berry (`--alert` #9b1b5a):** behind, late, at risk; the only red, and month-over-month down.",
+        "**Sea (`--teal` #098486):** ahead or hit; good news only, and month-over-month up."
       ]
     },
     {
