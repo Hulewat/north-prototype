@@ -896,7 +896,7 @@ function StoreRoutine({ id, m }) {
     <AnimatePresence mode="popLayout" initial={false}>{done
       ? <motion.span key="d" className="nmc-routine-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EASE }}>{done}</motion.span>
       : ed ? <motion.span key="e" className="nmc-routine-a"><button type="button" className="nmc-btn is-sm" onClick={save}>Save</button><button type="button" className="nmc-quiet" onClick={() => { setEd(null); setTried(false); }}>Cancel</button></motion.span>
-      : <motion.span key="a" className="nmc-routine-a" exit={{ opacity: 0, transition: { duration: 0.12 } }}><button type="button" className="nmc-btn is-sm" onClick={approve}>Approve</button><button type="button" className="nmc-quiet" onClick={() => { setTried(false); setEd({ t: r.t, brief: r.brief || "", sched: schedOf(r.when) }); }}>Edit it</button></motion.span>}</AnimatePresence>
+      : <motion.span key="a" className="nmc-routine-a" exit={{ opacity: 0, transition: { duration: 0.12 } }}><button type="button" className="nmc-btn is-sm" onClick={approve}>Approve</button><button type="button" className="nmc-quiet" onClick={() => { setTried(false); setEd({ t: r.t, brief: r.brief || "", sched: schedOf(r.when) }); }}>Edit</button></motion.span>}</AnimatePresence>
   </motion.div>;
 }
 function RoutineCard({ m, onAct, onEdit }) {
@@ -912,7 +912,7 @@ function RoutineCard({ m, onAct, onEdit }) {
     <AnimatePresence mode="popLayout" initial={false}>{m.done
       ? <motion.span key="d" className="nmc-routine-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: EASE }}>{m.done === "yes" ? "On. The first three come back to you for a look." : "Okay. North won’t offer this one again."}</motion.span>
       : ed != null ? <motion.span key="e" className="nmc-routine-a"><button type="button" className="nmc-btn is-sm" onClick={save}>Save</button><button type="button" className="nmc-quiet" onClick={() => { setEd(null); setTried(false); }}>Cancel</button></motion.span>
-      : <motion.span key="a" className="nmc-routine-a" exit={{ opacity: 0, transition: { duration: 0.12 } }}><button type="button" className="nmc-btn is-sm" onClick={() => onAct(m, "yes")}>Approve</button><button type="button" className="nmc-quiet" onClick={() => setEd(m.routine.t)}>Edit it</button></motion.span>}</AnimatePresence>
+      : <motion.span key="a" className="nmc-routine-a" exit={{ opacity: 0, transition: { duration: 0.12 } }}><button type="button" className="nmc-btn is-sm" onClick={() => onAct(m, "yes")}>Approve</button><button type="button" className="nmc-quiet" onClick={() => setEd(m.routine.t)}>Edit</button></motion.span>}</AnimatePresence>
   </motion.div>;
 }
 // the questions, in a sheet that takes the bar's place (298:1543): progress as small squares, the question, its answers as

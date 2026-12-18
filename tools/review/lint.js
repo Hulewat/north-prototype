@@ -172,6 +172,12 @@ const DOT_CHECKS = () => { const out = [], SAL = 'rgb(255, 114, 92)';
 // what belongs together reads as one (Seth, Dec 17; the overnight's checks for his corrections that day): a page's lead sits on its name,
 // a figure takes its ticks' colour, a status keeps the figures' baseline, a breakdown's eyebrow is only its way back
 const PAIR_CHECKS = () => { const out = [];
+  // 40. a routine's second move, phone and desktop: "Edit" (never "Edit it"), North's outline with no fill (Seth, Dec 18: "make the
+  // secondary routine button edit and have it be just blue outline button no fill and dont say it")
+  for (const b of document.querySelectorAll('.rt .rt-b.is-out, .mx .nmc-routine-a .nmc-quiet')) { if (!b.getClientRects().length) continue; const c = getComputedStyle(b), t = b.textContent.trim();
+    if (/\bit$/i.test(t)) out.push(`a routine's move says "${t}": say "${t.replace(/\s+it$/i, '')}"`);
+    if (c.backgroundColor !== 'rgba(0, 0, 0, 0)' || c.backgroundImage !== 'none') out.push(`a routine's ${t} has a fill: North's outline has none (the card's gradient shows through)`);
+    if (!/inset/.test(c.boxShadow) && parseFloat(c.borderTopWidth) < 0.5) out.push(`a routine's ${t} has no outline`); }
   const vis = (e) => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth && c.visibility !== 'hidden' && +c.opacity > 0.05; };
   const name = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || '').trim().replace(/\s+/g, ' ').slice(0, 34)}"`;
   const rgb = (s) => (s.match(/[\d.]+/g) || []).map(Number);

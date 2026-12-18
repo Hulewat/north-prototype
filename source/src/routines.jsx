@@ -235,7 +235,7 @@ function AskRoutine({ id, r }) {
           <button type="button" className="rt-b is-pri" onClick={save}>Save</button>
           <button type="button" className="rt-b is-out" onClick={() => setEd(null)}>Cancel</button></> : <>
           <button type="button" className="rt-b is-pri" onClick={() => routineSet(id, { stage: "on", last: "On, hasn’t run yet" })}>Approve</button>
-          <button type="button" className="rt-b is-out" onClick={() => { setTried(false); setEd({ t: r.t, brief: r.brief || `${cap(r.does)}.`, sees: r.sees, ...startEd(r) }); }}>Edit it</button></>}
+          <button type="button" className="rt-b is-out" onClick={() => { setTried(false); setEd({ t: r.t, brief: r.brief || `${cap(r.does)}.`, sees: r.sees, ...startEd(r) }); }}>Edit</button></>}
       </div>
     </motion.div>);
 }
@@ -289,7 +289,7 @@ function DocRoutine({ id, r }) {
           <button type="button" className="rt-b is-pri" onClick={save}>Save</button>
           <button type="button" className="rt-b is-out" onClick={() => setEd(null)}>Cancel</button></> : <>
           <button type="button" className="rt-b is-pri" onClick={approve}>Approve</button>
-          <button type="button" className="rt-b is-out" onClick={() => { setTried(false); setEd({ t: r.t, brief: r.brief || "", sched: schedOf(r.when) }); }}>Edit it</button></>}
+          <button type="button" className="rt-b is-out" onClick={() => { setTried(false); setEd({ t: r.t, brief: r.brief || "", sched: schedOf(r.when) }); }}>Edit</button></>}
       </div>
     </motion.div>);
 }
@@ -412,7 +412,7 @@ export function RoutineCard({ id, post }) {
           <button type="button" className="rt-b is-pri" onClick={save}>Save</button>
           <button type="button" className="rt-b is-out" onClick={() => setEditing(false)}>Cancel</button></> : <>
           <button type="button" className="rt-b is-pri" onClick={approve}>Approve</button>
-          <button type="button" className="rt-b is-out" onClick={startEdit}>Edit it</button></>}
+          <button type="button" className="rt-b is-out" onClick={startEdit}>Edit</button></>}
       </div>
     </motion.div>
   );

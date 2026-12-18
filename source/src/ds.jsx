@@ -114,7 +114,7 @@ const DeckDemo = () => <Acts><FileStage><div className="dsx-deck"><DeckCover onO
 // a team's files as tiles (dept.jsx FileTile), each opening as its page
 const SALES_FILES = FILES.filter((f) => f.dept === "Sales" && !f.hidden && f.k !== "salesdeck").slice(0, 4).map((f) => ({ ...f, n: f.slides ? f.slides.length : null }));
 const FileTilesDemo = () => <Acts><FileStage><div className="fl-grid dh-files">{SALES_FILES.map((f) => <FileTile key={f.k} f={f} page who={fileWho(f)} />)}</div></FileStage></Acts>;
-// a routine: offered in the chat (routines.jsx RoutineCard: Approve, Edit it, or not this), and on its lead's Agents page as a
+// a routine: offered in the chat (routines.jsx RoutineCard: Approve, Edit, or not this), and on its lead's Agents page as a
 // tile that says where it stands (agents-team.jsx RoutineTiles). The two are one routine: approve it here and the tile says On
 function RoutineOffer() { useState(() => ROUTINES.mondaysync || proposeMondaySync()); /* North offers it, as the Monday sync does (routines.jsx) */
   return <Acts><FileStage><div className="ch dsx-rt"><RoutineCard id="mondaysync" /></div></FileStage></Acts>; }

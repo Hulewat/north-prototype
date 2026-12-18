@@ -358,7 +358,7 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 
 ### A routine card is one surface (Seth, Dec 14)
 - The whole card is the routine's gradient, as on the phone; no paper panel inside it (a box in a box). Its outlined move
-  (Edit it) is cream with its outline so it holds on the gradient.
+  (Edit) is the outline with no fill, the gradient showing through (Seth, Dec 18: it was cream).
 - Editing a routine changes what it is and when it runs (Seth, Dec 14: "a time like once a week or exact time also you should
   be able to edit what the routine is"). Its title becomes "Name", a field in its place; a routine on a clock is How
   often | Day | Time, three of North's menus (Time takes a typed 7:10); one that starts from a moment picks the moment or "On
@@ -456,7 +456,7 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   is something to do with what it made ("Share in the sync", Home's own move for that doc), with room under it.
 - Turn off is never on a routine's card (Seth, Dec 15: "turn off should never be the main cta"). It's on the routine's page in
   Agents (On | Off), or said in the chat ("turn this routine off"). lint.js checks routines.jsx.
-- The phone's offer has desktop's moves: × in the corner, Approve at its own width, Edit it beside it; editing happens on the card.
+- The phone's offer has desktop's moves: × in the corner, Approve at its own width, Edit beside it as the outline with no fill (never "Edit it"); editing happens on the card.
 - A page needs no eyebrow that repeats a heading on it ("North · All 10" over a list headed "All 10").
 - Meaning (Seth, Dec 16: "thinking through what we are actually showing them and how to contextualize everything"): for every number
   on the page, say aloud what it is (actual, so far, forecast), compared to what, over what period, and how the chart and the list
