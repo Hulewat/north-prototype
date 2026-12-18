@@ -17,6 +17,7 @@ const BANK = [
   { q: "and how do I change its color?", about: ["Chat bar", "Color"], has: ["navy #093555"] },
   { q: "How do I make a new component?", about: "Make a component", has: ["Grow a part before adding one"] },
   { q: "Can I use pills for labels?", about: null, has: ["No pills"] },
+  { q: "What color is the label role?", about: "label", has: [] }, // a role named with a plain word is still found when the question is about colour (Dec 18)
   { q: "Which chart should I use for a win rate?", about: "Charts", has: ["a rate against its goal"] },
   { q: "Who is Riley?", about: "Riley", has: ["Riley, Sales lead"] },
   { q: "What does her team do?", about: "Riley", has: ["Outbound sales agent"] },

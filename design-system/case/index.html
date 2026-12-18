@@ -1986,7 +1986,10 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
     /* a question names a part when more than half of the part's own name is in it ("the Draft card", "Heatmap"), so a word that
        only brushes a long name ("label" in "Answer actions: label pushes out", "dark" in "Text darkness") names nothing */
     const match = (v) => { const ws = toks(v).filter((w) => w.length >= 3 && !STOP.has(w)); if (!ws.length) return [];
-      return find(v, 10).filter((e) => { const n = e.n.filter((x) => x.length >= 2 && !STOP.has(x) && !/^\d/.test(x)); if (!n.length) return false; return n.filter((x) => ws.some((w) => x.startsWith(w))).length / n.length > 0.5; }); };
+      // a colour named with a plain word (the hierarchy's words, detail, label, move) is the subject only when the question is about colour:
+      // "Can I use pills for labels?" is a rule question, not the label colour's (case-ask, Dec 18)
+      const hue = ws.some((w) => /^(color|token|hex|ink|shade|tint|graphite|navy|slate|role)/.test(w));
+      return find(v, 10).filter((e) => { if (e.id === "f-colour" && !hue && /^(words|detail|label|move)$/i.test(e.name.trim())) return false; const n = e.n.filter((x) => x.length >= 2 && !STOP.has(x) && !/^\d/.test(x)); if (!n.length) return false; return n.filter((x) => ws.some((w) => x.startsWith(w))).length / n.length > 0.5; }); };
     K.find = find; K.named = named; K.match = match; return K; })();
   // what's under the pointer, for the caption's first line: a tile's name on the Overview, a row in the rail, else the page you're on
   let LP = null; addEventListener("pointermove", (e) => { if (!e.isTrusted) return; LP = { x: e.clientX, y: e.clientY }; if (KASK.on) KASK.follow(LP); }, { passive: true }); /* only your own pointer: the Overview's boxes send made-up ones into their frames */
