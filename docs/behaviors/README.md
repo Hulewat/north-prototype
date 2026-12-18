@@ -10,7 +10,7 @@ Every behaviour the prototype's source describes, by surface. Each note is the c
 | [Agents](agents.md) | 456 |
 | [Charts](charts.md) | 55 |
 | [Company health, ARR, metrics, teams](pages.md) | 131 |
-| [Meetings, Files, Routines, Accounts](meetings-files.md) | 275 |
+| [Meetings, Files, Routines, Accounts](meetings-files.md) | 276 |
 | [Team pages, deals, Sam's home, Work](teams.md) | 228 |
 | [The phone: every page, sheet and move](phone.md) | 307 |
 | [Settings: you, your crew, what agents do without asking, what reaches you, apps](settings.md) | 21 |
