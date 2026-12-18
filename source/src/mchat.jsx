@@ -370,7 +370,13 @@ function Ring({ c, onAsk }) {
 // geometry (317 × 200 plot: $20M on y178, 7.6px per $1M, bars 13.7 wide on a 22.9 pitch from x46.6). Drag to read a month.
 export function ArrBars({ c, onAsk, full, d, noBig }) {
   const A = d || arrData("all", "2026"), G = A.cols.map((q) => q.g), NOW = G.indexOf("live"), hasPlan = G.includes("plan"), plan = A.end[11];
-  const k = full ? 353 / 317 : 1, W = 317 * k, H = 200, base = 178, x0 = 46.6 * k, pitch = 22.9 * k, bw = 13.7 * k, L = 40 * k;
+  // drawn at the width it has: the frame's 317 (353 full) only until it's measured. Stretched with preserveAspectRatio="none", a
+  // narrow phone squeezed its words (9px months at 360) and a wide one stretched them
+  const box = useRef(null), [cw, setCw] = useState(full ? 353 : 317);
+  useLayoutEffect(() => { const el = box.current; if (!el) return; const set = () => { const w = Math.round(el.clientWidth); if (w > 0) setCw(w); }; set(); const ro = new ResizeObserver(set); ro.observe(el); return () => ro.disconnect(); }, []);
+  // the labels keep the frame's column (40 wide, bars from 46.6) and the twelve bars share what's left (22.9 pitch, 13.7 wide, 4.8 to
+  // the right edge at 317), so a narrow phone neither squeezes the words nor pushes $40M off the card
+  const W = cw, H = 200, base = 178, x0 = 46.6, pitch = (W - 4.8 - x0) / (11 + 13.7 / 22.9), bw = pitch * (13.7 / 22.9), L = 40;
   // the scale: Home's frame is $20M–$40M at 7.6px per $1M; other segments and years find their own steps the same way
   const mn = Math.min(...A.end), mx = Math.max(...A.end), step = [0.5, 1, 2, 5, 10].find((q) => (mx - mn) / q <= 4) || 10;
   const lo = Math.floor(mn / step) * step - step, hi0 = Math.round(mx / step) * step, hi = hi0 < mx - step * 0.3 ? Math.ceil(mx / step) * step : hi0;
@@ -385,13 +391,13 @@ export function ArrBars({ c, onAsk, full, d, noBig }) {
   return (
     <div className="nmc-plotwrap is-arr">
       {!noBig && <div className={`nmc-big is-arr${full ? " is-full" : ""}`}><b>${A.end[big].toFixed(2)}M</b></div>}
-      <div className="nmc-arr" {...s.bind} style={{ height: H }}>
+      <div className="nmc-arr" ref={box} {...s.bind} style={{ height: H }}>
         <svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-label="Ending ARR by month">
           {grid.slice(1).map((v) => <rect key={v} x={L} y={yOf(v) - 0.25} width={W - L} height="0.5" fill={C.line} />)}
           <rect x={L} y={base - 0.25} width={W - L} height="0.5" fill={C.edge} />
-          {grid.map((v) => <text key={v} x={34 * k} y={yOf(v) + 4} fontSize="12" fontWeight="500" textAnchor="end" fill={C.mute}>{fx(v)}</text>)}
+          {grid.map((v) => <text key={v} x={34} y={yOf(v) + 4} fontSize="12" fontWeight="500" textAnchor="end" fill={C.mute}>{fx(v)}</text>)}
           {hasPlan && <><line x1={L} x2={W} y1={yOf(plan)} y2={yOf(plan)} stroke={C.coral} strokeWidth="1" strokeDasharray="0.1 2.6" strokeLinecap="round" />
-            <text x={45 * k} y={Math.max(12, yOf(plan) - 8)} fontSize="12" fontWeight="600" fill={C.coral}>Plan ${plan.toFixed(2)}M</text></>}
+            <text x={45} y={Math.max(12, yOf(plan) - 8)} fontSize="12" fontWeight="600" fill={C.coral}>Plan ${plan.toFixed(2)}M</text></>}
           {A.end.map((v, i) => { const g = st(p, i, 12, 0.5), h = (base - yOf(v)) * g, x = x0 + i * pitch, y = base - h, on = r === i, dim = r != null && !on;
             return G[i] === "plan"
               ? <rect key={i} x={x + 0.4} y={y + 0.4} width={bw - 0.8} height={Math.max(0, h - 0.8)} fill={C.paper} stroke={on ? NAVY : "rgba(9,53,85,.8)"} strokeWidth="0.8" strokeDasharray="0.1 2.05" strokeLinecap="round" opacity={dim ? 0.4 : 1} />

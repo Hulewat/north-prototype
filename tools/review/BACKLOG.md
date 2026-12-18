@@ -8,33 +8,15 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 ## To fix
 - Dec 17 (for tonight): Company Health arrives late at 2560: Dashboard › Company Health's page starts moving 0.75-1.2s after the click, some runs and not others, on the build before tonight's walk too (north-turns, the flow added tonight; 1024 passes). Its first draw (the heatmap's 35 squares, the ARR chart, the tiles) holds the turn; find what the mount spends and make the page start on time. Overnight Dec 18, profiled (2560, Dashboard › Company Health): two long tasks before the first frame, 233ms (the mount) and 435ms (the intro's first frame). Causes: (1) the page re-renders whole on every frame of its intro: two useReplay timers at CompanyHealth's root (P0, PF) drive the heatmap's 35 squares, the ARR chart, tiles and rows through props, so each frame reconciles the page; (2) two forced layouts at mount: the ARR chart (health.jsx O9's useLayoutEffect reads clientWidth, then sets state, re-rendering) and useBandUnder's getBoundingClientRect. The fix is structural, for the day: each part runs its own intro (its own useReplay, re-rendering only itself), and the chart takes its width from a ResizeObserver without a mount re-render. Not patched overnight.
 - Dec 17: Company Health's heatmap at 1024 shows four of its five columns and cuts the fourth mid-word at the card's edge ("Pipeline crea"); the fifth (Joint booked ARR … Felix health) is only reached by scrolling sideways, with nothing saying it's there. Same before tonight's walk.
-- (Dec 17, the hierarchy review) Cut off at 1024: 9 of Sales' 12 tile names end in an ellipsis, and two read "Outbound d…", so
-  you can't tell them apart; Work's in-progress detail cuts a figure in half ("$40.0…"), still cut at 2560 with room to spare.
-  Names take two balanced lines (or the grid drops a column under 1180); a detail line never cuts a number. On main too.
-- (Dec 17, the review) Past the edge at 1024: Your Day's Day/Week/Month runs ~37px past the calendar card; Work's owner names
-  overhang the list edge 6-7px. Under ~1180 the switch sits under the date. On main too.
-- (Dec 17, the review) Sales' deck block at 1024: ~350px empty under the deck while Who's on v14 wraps each seller to 3-4 lines.
-  Under 1180 stack What changed and Who's on v14 under the deck, full width.
-- (Dec 17, the review) At 2560 every page's content sits left with 55% of the monitor empty, and Your Day has two right edges
-  (the ask bar and decisions end ~1150, the calendar ~1418). One content width per page, centred in the panel.
-- (Dec 17, the review) Your Day says 7 tasks on desktop and 6 on the phone for the same person: one count.
 - (Dec 17, the review) Not yet on the hierarchy, still navy words: a file page and a doc page (rings, figures, a white box with
   an edge around the rings, ~5px ring labels), the phone's call and need pages' title indented ~35px off the gutter by the face.
 - (Dec 17) shoot.js can't reach the phone's jobs sheet, meeting faces, date menu, task page or transcript (on main too): its
   selectors are stale, so the screenshot review never sees those pages. And several shots come out byte-identical (10/11/12).
-- (Dec 17) Sales' Account executives rows: the figure column ("$150K of $120K") runs about 45px past the page's right edge at
-  1440, on main too (seen walking Sales onto the hierarchy). The row's figure needs the width the others' do, or the ticks give
-  way. Check every team's tick rows (Marketing's channels, Customer Value's renewals) for the same.
 - (Dec 17) The system page: a part's notes (an absolute .side on a wide page, e.g. #c-Answer) sometimes land under the page
   (y1256, the window's width) instead of on the right: main at 1200, tonight's branch at 1024, 3.5s after opening. Both builds,
   different widths each run: its placement is a race. Find what positions it and place it once, after layout.
-- (Dec 17) NIGHTLY's first-night tools still aren't built: same.js (one part measured across every phone page) and
-  foundation.js's day pass. (heavy.js was built in the day, Dec 17.)
-- (Dec 17) A menu that opens with a clip-path reveal (mgUnit, mgUnitR, wkMenu: the people menu on a team page, Previous meetings,
-  Create) can't be clicked outside its first corner until its 0.62s open ends: the browser hit-tests the clip it started from, so
-  a click on a lower row lands on what's under the menu (Sales: a name over the tiles opens the tile). Seen on main. Fix in the
-  one place menus open (reveal with something that doesn't clip hit-testing, or hold pointer-events on what's under the menu while
-  it opens), then add the click during the open to north-turns.
+  Overnight Dec 18: not reproduced in eight loads of #c-Answer (1024, 1200, 1440, each twice, read at 0.8, 2, 3.6 and 5s): the
+  notes sat on the right every time.
 - (Dec 17) heavy.js still has no data for: a long message and a long conversation in the chat, 40 comments on a file and a task,
   a meeting with 14 people, a 30-slide deck with a long What changed. Each needs sample people and data first.
 - The narrow desktop (561–960 wide) is now what anyone shrinking a window sees (Dec 16), but nothing checks it: turn() steps
@@ -106,6 +88,15 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+- (Dec 17, the hierarchy review) Cut off at 1024: 9 of Sales' 12 tile names end in an ellipsis, and two read "Outbound d…", so
+  you can't tell them apart; Work's in-progress detail cuts a figure in half ("$40.0…"), still cut at 2560 with room to spare.
+  Names take two balanced lines (or the grid drops a column under 1180); a detail line never cuts a number. On main too.
+  Question (Dec 18): at 1024 Sales' tile names cut to "Outbound d…" twice: names on two lines (the chart gives up 18px), or three tiles across under 1180 (pages with 4 or 8 tiles get an orphan)?
+- (Dec 17, the review) Your Day says 7 tasks on desktop and 6 on the phone for the same person: one count.
+  Question (Dec 18): the counts differ because the lists do: the phone's stack holds the 4 calls with options; desktop lists all 5 moves waiting on you (one is someone's offer to take one). Should the phone's stack carry all five?
+- (Dec 17, the review) At 2560 every page's content sits left with 55% of the monitor empty, and Your Day has two right edges
+  (the ask bar and decisions end ~1150, the calendar ~1418). One content width per page, centred in the panel.
+  Question (Dec 18): a layout call: one content width per page, centred in the panel?
 - Dec 17: Net new ARR's 86% is coral on the Dashboard's tile (desktop and phone) and graphite on Company Health's phone scoreboard: the Dashboard reads METRICS (text coral), Company Health CH_METRICS (text navy). One number, two colours; which is it?
 - Dec 17: the same number in two colours on one team page. Onboarding's tile says 5.9d over in Company Health's purple (70-84% of target, kept on purpose Dec 10) and its Q4 goal card says Over in berry, for TTV 20.9d against 15. Customer Value and RevOps have the same split. Which language wins on a team page?
 - (Dec 17, the hierarchy review) Said more than once: the meeting's reminder visuals appear four times (summary, task, quote,
@@ -170,6 +161,25 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
 ## Done overnight
+- [Dec 18 overnight] (Dec 17, the review) Past the edge at 1024: Your Day's Day/Week/Month runs ~37px past the calendar card; Work's owner names
+  overhang the list edge 6-7px. Under ~1180 the switch sits under the date. On main too.
+  Done overnight Dec 18: the calendar head wraps when it doesn't fit (as under 960); Work's rows only reach past by their own 12px hover band, nothing overhangs.
+- [Dec 18 overnight] (Dec 17, the review) Sales' deck block at 1024: ~350px empty under the deck while Who's on v14 wraps each seller to 3-4 lines.
+  Under 1180 stack What changed and Who's on v14 under the deck, full width.
+  Done overnight Dec 18: the block stacks when its content is under 760 wide (deck at most 480, the rest full width under it).
+- [Dec 18 overnight] (Dec 17) Sales' Account executives rows: the figure column ("$150K of $120K") runs about 45px past the page's right edge at
+  1440, on main too (seen walking Sales onto the hierarchy). The row's figure needs the width the others' do, or the ticks give
+  way. Check every team's tick rows (Marketing's channels, Customer Value's renewals) for the same.
+  Done overnight Dec 18: team tick lists share one grid (subgrid), the figure column as wide as the widest figure; lint 33 (past its row's end) caught six rows on the build before.
+- [Dec 18 overnight] (Dec 17) NIGHTLY's first-night tools still aren't built: same.js (one part measured across every phone page) and
+  foundation.js's day pass. (heavy.js was built in the day, Dec 17.)
+  Done overnight Dec 18: same.js built and proven (team pages' names 4px low, Agents' sections 96 apart; both fixed). foundation.js's day pass is still to build.
+- [Dec 18 overnight] (Dec 17) A menu that opens with a clip-path reveal (mgUnit, mgUnitR, wkMenu: the people menu on a team page, Previous meetings,
+  Create) can't be clicked outside its first corner until its 0.62s open ends: the browser hit-tests the clip it started from, so
+  a click on a lower row lands on what's under the menu (Sales: a name over the tiles opens the tile). Seen on main. Fix in the
+  one place menus open (reveal with something that doesn't clip hit-testing, or hold pointer-events on what's under the menu while
+  it opens), then add the click during the open to north-turns.
+  Done overnight Dec 18: one guard in lib.js; lint's desktop pass clicks the people menu's last row 90ms in (proven on the build before).
 - Dec 17: shipped the Dec 15 and 16 overnight branches to main (merged, rebuilt, every check run, pushed; the system published as
   v144 once Seth OK'd it). The ship's check caught Settings landing a frame late at 1024 (its layout classes after the first paint): fixed.
 - Dec 17 (Tonight 2): the system page keeps its side panel on the right from 1024 to 1100 at 260px; case-scroll fails a nested
