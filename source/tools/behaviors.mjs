@@ -4,15 +4,16 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "fs";
 
 const GROUPS = [
-  ["shell", "Shell: layout, sidebar, top bar, page frame", ["App.jsx", "hover.js", "lib.js", "seat.js", "marks.jsx", "stack.jsx", "actions.jsx", "tune.jsx", "motion-spec.js", "daterange.jsx", "drop.jsx"]],
+  ["shell", "Shell: layout, sidebar, top bar, page frame", ["App.jsx", "hover.js", "lib.js", "seat.js", "marks.jsx", "stack.jsx", "actions.jsx", "tune.jsx", "motion-spec.js", "daterange.jsx", "drop.jsx", "turn.js", "hz.js", "longtext.jsx", "forms.jsx", "gauge.jsx", "heavy.js"]],
   ["home", "Home: Needs you, In progress, goals, tiles", ["goals.jsx", "home-work.jsx", "campaign.jsx"]],
   ["chat", "Ask North: chat, Watching, voice, messages", ["chat.jsx", "talk.jsx", "gchat.jsx", "voice.jsx", "voice-intents.js", "team-talk.js", "asks.jsx", "booked.js"]],
-  ["agents", "Agents", ["agents.jsx", "agents-team.jsx", "agents-concept.jsx", "agents-log.jsx", "agents-horizon.jsx", "agents-entry.jsx", "crew.js", "agents-concept.css", "agents-embed.css", "agents-log.css", "agents-horizon.css"]],
+  ["agents", "Agents", ["agents.jsx", "agents-team.jsx", "team.jsx", "team-roster.js", "roster.js", "house.jsx", "agents-concept.jsx", "agents-log.jsx", "agents-horizon.jsx", "agents-entry.jsx", "crew.js", "agents-concept.css", "agents-embed.css", "agents-log.css", "agents-horizon.css"]],
   ["charts", "Charts", ["open-charts.jsx", "visuals.jsx"]],
   ["pages", "Company health, ARR, metrics, teams", ["health.jsx", "arr.jsx", "metric.jsx", "dept.jsx", "arr-data.js", "team-data.js"]],
   ["meetings-files", "Meetings, Files, Routines, Accounts", ["meetings.jsx", "files.jsx", "routines.jsx", "account.jsx", "deals.js", "covers.jsx"]],
   ["teams", "Team pages, deals, Sam's home, Work", ["teams.jsx", "field.jsx", "work.jsx"]],
-  ["phone", "The phone: every page, sheet and move", ["mobile.jsx", "mchat.jsx", "mday.jsx", "mhome.jsx", "marr.jsx", "mmeet.jsx", "mwork.jsx", "medit.jsx", "mmotion.js", "mtune.js"]],
+  ["phone", "The phone: every page, sheet and move", ["mobile.jsx", "mchat.jsx", "mday.jsx", "mhome.jsx", "marr.jsx", "mmeet.jsx", "mwork.jsx", "medit.jsx", "mteam.jsx", "mhealth.jsx", "magents.jsx", "msettings.jsx", "mmotion.js", "mtune.js"]],
+  ["settings", "Settings: you, your crew, what agents do without asking, what reaches you, apps", ["settings.jsx"]],
   ["styles", "Styles (shell.html), by section", ["shell.html"]],
 ];
 const SRC = "src", OUT = "../docs/behaviors", LINK = (f, l) => `../../source/src/${f}#L${l}`;

@@ -36,14 +36,14 @@ MOMENT = {"sidebar_hover": "Hover grows from the pointer", "dropdown_from_button
           "answer_actions": "The answer's row of moves", "agents_hover": "Hover on a group: the rest step back",
           "meetings_calendar": "A calendar changing view"}
 
-# ---- SPEC.md: HANDOFF.md sections 1-4 (foundation, interaction, motion, charts) and the checklist, without North's own pages
+# ---- SPEC.md: HANDOFF.md sections 1-5 (foundation, interaction, motion, charts, window sizes) and the checklist, without North's own pages
 H = open(os.path.join(ROOT, "HANDOFF.md")).read()
 def sec(a, b): i = H.index(a); j = H.index(b, i) if b else len(H); return H[i:j].rstrip()
-spec = sec("## 1. Foundation", "## 5. Pages") + "\n\n" + sec("## 8. Checklist", "**Meetings calendar")
+spec = sec("## 1. Foundation", "## 6. Pages") + "\n\n" + sec("## 11. Checklist", "**Meetings calendar")
 spec = re.sub(r"\]\((source/|docs/)", r"](../\1", spec).replace("](design-system/project/", "](project/")
 spec = f"""# North design system: how it looks and moves
 
-Every value here comes from North's source, linked to the file and line. The components are at {BASE} ; every timing is in
+Every value here comes from North's source, linked to the function or token that sets it, and checked against it on every build (tools/review/doccheck.js). The components are at {BASE} ; every timing is in
 [`project/motion.json`](project/motion.json): import it, never retype one. To see it move, open the prototype ({SITE}): press **D**
 for every motion value named in plain English, **T** then click any element to see which values drive it. The clips in
 [`docs/moments`](../docs/moments/) show the moments most often built wrong: if your build doesn't move like the clip, it isn't done.
@@ -67,7 +67,7 @@ Everything below is a public URL; fetch what you need.
 2. {BASE}project/api/tokens.md : every colour, type size, spacing step, radius and shadow, and the one job each does.
 3. For each component you use, its guide (listed below) and its entry in {BASE}project/choose.json (use it for, not for, its
    states, what isn't designed yet).
-4. {BASE}SPEC.md : interaction patterns, motion and charts, each linked to its source line, and the checklist.
+4. {BASE}SPEC.md : the foundation (words by role, status, type, space), interaction patterns, motion and the one transition, charts, window sizes, each linked to its source, and the checklist.
 (The project README's index names api/components/<Comp>.md; those don't exist. Use the guides below.)
 
 ## Load it

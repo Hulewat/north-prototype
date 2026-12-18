@@ -32,6 +32,12 @@ node "$ROOT/tools/ds/case-build.mjs"
 # the component list and each component framed bare, into <project>/../viewer: never published (the Components viewer is gone,
 # Seth Dec 15); "North, taken apart" takes its kit from here (case-kit.py) and the public page its list (pages-build.py)
 python3 "$ROOT/tools/ds/viewer-build.py" "$PROJ" "$PROJ/../viewer"
+# the engineering spec never disagrees with the code: its colours, timings and links are checked before SPEC.md is cut from it
+node "$ROOT/tools/review/doccheck.js" || { echo "HANDOFF.md disagrees with the code (above): fix it before the public SPEC.md is cut from it"; exit 1; }
+# every behaviour the source describes, by surface, linked to its line (docs/behaviors: the spec's section 8 sends engineers there)
+( cd "$ROOT/source" && node tools/behaviors.mjs | tail -1 )
+# the tokens' reference page, from tokens.json (it lagged the json when only the Design System type wrote it)
+python3 "$ROOT/tools/ds/tokens-md.py"
 # and the public front door for designers, engineers and AI agents (design-system/index.html, AGENTS.md, llms.txt, SPEC.md, zip)
 python3 "$ROOT/tools/ds/pages-build.py"
 # and the same guide inside the system, for its chat to answer "how do I use this" from (never a copy kept by hand)

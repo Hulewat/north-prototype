@@ -1,0 +1,27 @@
+# Settings: you, your crew, what agents do without asking, what reaches you, apps
+
+Each note: what it does, then where. Read the linked line for exact values.
+
+## settings.jsx
+
+- the avatar page (Seth's "Avatars"); where "Make your avatar" goes — [L35](../../source/src/settings.jsx#L35) `export const AVATAR_URL = "https://claude.ai/artifact/RhzvSLU7Fk3fwu7AZwGH6y";`
+- what agents may do, by who sees the result; on = without asking — [L38](../../source/src/settings.jsx#L38) `export const ACT_GROUPS = [`
+- earned trust, offered (sample: from the approvals log, what you OK'd this month and what you turned down) — [L44](../../source/src/settings.jsx#L44) `export const EARNED = { meet: "You OK’d all 18 this month. Stop asking" }; // the row alre`
+- the row already says what (Seth: "do we need all this copy?") — [L44](../../source/src/settings.jsx#L44) `export const EARNED = { meet: "You OK’d all 18 this month. Stop asking" }; // the row alre`
+- where else it reaches you, and what goes there — [L46](../../source/src/settings.jsx#L46) `export const REACH = [["phone", "Your phone", "What needs you, and mentions"], ["gchat", "`
+- a company's real logo, when there's a file for it: { cal: "data:image/svg+xml;…" } — [L60](../../source/src/settings.jsx#L60) `export const LOGOS = {};`
+- the store: one per viewer (this browser), read by desktop and the phone alike — [L63](../../source/src/settings.jsx#L63) `const KEY = "north:settings:3";`
+- who's signed in: their name and role as their account has them, and their avatar if they've made one — [L86](../../source/src/settings.jsx#L86) `export function useMe() { const w = useWho(), p = PEOPLE.find((x) => x.id === w) || PEOPLE`
+- a suggestion shows while its toggle is still off and you haven't taken it — [L88](../../source/src/settings.jsx#L88) `export const earnedFor = (s, k) => (EARNED[k] && !s.acts[k] && !s.earned[k] ? EARNED[k] : `
+- the toggle: navy when on, the tray's tint when off; the knob travels on the app's spring. No stroke, ever: keyboard focus is a navy wash around it (DESIGN-RULES "Never a stroke for focused") — [L95](../../source/src/settings.jsx#L95) `export function Toggle({ on, onChange, label, big, mid }) {`
+- big: a phone row's; mid: the phone's grid, where three sit side by side — [L96](../../source/src/settings.jsx#L96) `const w = big ? 50 : mid ? 42 : 34, h = big ? 30 : mid ? 26 : 20, k = h - 4; // big: a pho`
+- an app's mark: its logo when there's a file for it, else North's line glyph for what it is — [L102](../../source/src/settings.jsx#L102) `const G = {`
+- Connect: a moment of connecting, then it's in; ··· holds Disconnect — [L118](../../source/src/settings.jsx#L118) `export function useConnect() {`
+- your avatar is the way to change it (Seth, Dec 16: "we dont need make your avatar you can hover and it edits"): on desktop a hover lays Edit over it; on the phone, where nothing hovers, a small pencil sits on its corner. Either way it opens the avatar page — [L135](../../source/src/settings.jsx#L135) `const PEN = <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentCol`
+- Settings wears the hierarchy layer (Seth, Dec 16: "yes i like this much better") and its second layout (sv2: your profile in its own column on desktop, the sections in North's cards on the phone: "can we build out the profile on the left side and everything else scroll on the right … should we put the sections in cards for mobile"). ?h=0 shows it without either, to compare — [L144](../../source/src/settings.jsx#L144) `export function useHz() { useHierarchy(); useLayoutEffect(() => { // before the first pain`
+- [agent, OK'd as written, changed first], highest first — [L151](../../source/src/settings.jsx#L151) `export const CREW_XP = [["calvin", 74, 0], ["riley", 52, 5], ["orin", 31, 7], ["fia", 27, `
+- how far each agent has come is North's tick bar (work.jsx Bar: 72×10, 24 ticks, teal, its % beside it; DESIGN-RULES "progress is North's tick bar"): the share of the way to the top level — [L155](../../source/src/settings.jsx#L155) `export const CrewBar = ({ xp }) => <Bar pct={Math.min(100, Math.round((xp / LEVELS[LEVELS.`
+- what a hover adds (the chart's tooltip, visuals.jsx TipBody): how far to the next level, and the OKs behind it the level lives here, not on the row (Seth, Dec 16: the levels "all the way over there … more type styles"): the row is a face, a name and the bar — [L159](../../source/src/settings.jsx#L159) `export const crewTip = (xp, ch) => { const l = levelOf(xp), next = LEVELS[l];`
+- a row isn't a link (Seth, Dec 16: "what would clicking the agents and taking me here do … is that the best path?"): the Agents page says nothing about this agent's progress. It shows; the hover says the rest — [L166](../../source/src/settings.jsx#L166) `<ul className="st-cr-l">{CREW_XP.map(([id, xp]) => <li key={id} className="st-cr-r" aria-l`
+- the tip sits over the row you're on and moves with you to the next (the Agents page's hover card, agents-team.jsx) — [L170](../../source/src/settings.jsx#L170) `<AnimatePresence>{cur && <motion.div key="tip" className="tip st-cr-tip" role="tooltip" in`
+- no title (Seth, Dec 16: "remove the settings title": the sidebar already says where you are), so no header band: the page's wash is a header's backdrop, and there's no header for it to sit behind — [L188](../../source/src/settings.jsx#L188) `useLayoutEffect(() => setBand("0px"), []);`

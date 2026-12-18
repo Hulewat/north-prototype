@@ -6,8 +6,8 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 
 ## Check as
 - **Who:** Beyonce only. Sam's seat is out of scope.
-- **Viewports:** 1440×900 and 1280×800 on desktop; an iPhone 15 (393 wide) for the phone. Check the phone whenever a change touches it.
-- **Resizing never moves you.** A desktop window narrowed to anything wider than a phone (561px and up) stays desktop, on the page you were on, in its narrow layout (the sidebar as a menu, the bar at the foot). The phone app takes over only at phone width (560 and under) or on a phone, and keeps the page's address so widening returns to it (Seth, Dec 16: "when i go 960 width on desktop it jumps me to the chat page… this needs to fixed asap").
+- **Viewports:** a small laptop (1024) and a big monitor (2560) by day, every width from 1024 to 2560 overnight; 800 for the narrow desktop; an iPhone 15 (393 wide) for the phone. Check the phone whenever a change touches it.
+- **Resizing never moves you.** A desktop window narrowed to anything wider than a phone (561px and up) stays desktop, on the page you were on: under 960 it's the desktop with its sidebar folded to the rail, its pages laid out by their own width (Seth, Dec 18: the old phone layout there, a bottom bar and a menu, was "old ui"). The phone app takes over only at phone width (560 and under) or on a phone, and keeps the page's address so widening returns to it (Seth, Dec 16: "when i go 960 width on desktop it jumps me to the chat page… this needs to fixed asap").
 
 ## Build and verify
 - **Build:** `cd source && node build.mjs && cp dist/north-home.html ../index.html`
@@ -17,7 +17,7 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 
 ## Anchors
 - The page frame (`.main`) and the top bar's bottom edge.
-- Content padding: 50 / 43 / 40 / 33, from wide to narrow.
+- Content padding: 64 at 961 and up, where the page's content keeps 1247 at most and sits centred; 32 under 960.
 - The greeting's left edge (x265). Left-aligned blocks line up on it.
 - The gap below a pane matches the gap above it.
 
@@ -93,8 +93,8 @@ design call for Seth, not a new number.
 ## Color roles (data and status; words take the hierarchy's roles)
 - **Navy:** the primary action.
 - **Salmon:** a target, or something live. A salmon dot on a bar or a row (a pace dot) draws no outline; a point on a line or area chart keeps its thin paper ring, which lifts it off the line it sits on (Seth, Dec 17: no ring on the goal and lane dots, "keep it on" the charts).
-- **Dark red:** behind.
-- **Green:** good news only.
+- **Berry (`--alert` #9b1b5a):** behind, late, at risk; the only red, and month-over-month down.
+- **Sea (`--teal` #098486):** ahead or hit; good news only, and month-over-month up.
 
 ## Additions to the house style
 - No drop shadows, and no white surfaces or outlines added to components.

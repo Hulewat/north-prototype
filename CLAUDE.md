@@ -62,11 +62,13 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
    "make it mobile view and we're good to go").
 
 ## When a component changes, change it everywhere
-A change is not done until every place that draws the same thing matches. Before publishing:
+A change is not done until every place that draws the same thing matches, the engineering spec (HANDOFF.md) and the rules
+(DESIGN-RULES.md) included: engineering builds from them (Seth, Dec 18). Before publishing:
 1. Search for every copy of it: the desktop component, its phone twin (`m*.jsx`: mchat, mhome, marr, mday…), the Agents page
    (agents-*.jsx), and any hard-coded colours or classes it uses (`grep` the hex values and class names, not just the name).
 2. Run `tools/ds/refresh.sh` (no argument: the design system's files live in this repo, in `design-system/project`; about 10
-   minutes). It rebuilds the prototype and the design system's chart bundle, re-captures every card, chat preview and rule picture
+   minutes). It checks the engineering spec against the code first (`tools/review/doccheck.js`: HANDOFF.md's colours, timings and links;
+   a finding stops the refresh, fix the spec), rebuilds the prototype and the design system's chart bundle, re-captures every card, chat preview and rule picture
    from the live product, and writes `motion.json` from `source/src/motion-spec.js` (every timing lives there, never anywhere
    else). It keeps the moves' films as they are: only the overnight run re-captures them (`--films`, 20+ minutes and ~70MB to
    publish). Commit what it rewrites.
