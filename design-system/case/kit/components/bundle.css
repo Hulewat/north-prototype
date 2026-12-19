@@ -7511,6 +7511,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mwk-top { display: block; }
 .mwk-top > .mwk-bar, .mwk-top > .mwk-find { position: absolute; inset: 0; }
 .mwk-bar { display: grid; grid-template-columns: 62px 1fr 104px; align-items: center; height: 44px; }
+.mwk-bar[aria-hidden="false"] button { pointer-events: auto; } /* only the bar's buttons take a tap, and only while it shows */
 .mwk-ttw { justify-self: center; display: grid; place-items: center; }
 .mwk-tt { justify-self: center; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
 .mwk-acts { justify-self: end; display: flex; gap: 6px; margin-right: 22px; } /* mirrors the menu button: 22 in from the edge */
@@ -8301,9 +8302,9 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .mwk-look { position: absolute; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 24px; background: rgba(9,53,85,.28); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .mwk-look img { max-width: 100%; max-height: calc(100% - 40px); border-radius: 8px; object-fit: contain; }
 .mwk-look span { font-size: 13px; line-height: 18px; color: var(--paper); }
-.mhm-orb { position: absolute; z-index: 31; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); height: 64px; }
+.mhm-orb { position: absolute; z-index: 31; left: 20px; right: 20px; bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); height: 64px; pointer-events: none; } /* the box is the open bar's; only what's drawn (.mhm-orb-s, clipped to the circle when closed) takes a tap, so the tiles beside the circle stay tappable (overnight Dec 19, lint 44) */
 .is-framed .mhm-orb { bottom: 28px; }
-.mhm-orb-s { position: absolute; inset: 0; overflow: hidden; background: #fff; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.mhm-orb-s { position: absolute; inset: 0; overflow: hidden; background: #fff; pointer-events: auto; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .mhm-orb.is-open .mhm-orb-s { cursor: text; touch-action: auto; user-select: text; -webkit-user-select: text; }
 .mhm-orb-g { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, #fff, #e5ebf0); }
 .mhm-orb-mark { position: absolute; left: 50%; bottom: 17px; width: 30px; height: 30px; margin-left: -15px; display: grid; place-items: center; pointer-events: none; }
