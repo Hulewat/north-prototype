@@ -6,9 +6,13 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
-- (Dec 18 day) case-turns at 2560: a React page error, "Failed to execute 'removeChild' on 'Node'" (bundle.js), in 1 of 3 runs on the v148 build; the other two clean. case-turns now names the open each page error came during (`(during …)`): run it `--all` three times, find the open, fix it at the source
+- (Dec 19 overnight) case-motion --all: closing c-Tooltip (Charts) moves 3px after you can see it, at 1024, 1280 and 1440 (not
+  1680 and up). The other 44 parts at six widths are still. Day runs open only each section's first part, so it was never seen.
+- (Dec 19 overnight) north-turns --all at 2560 (alone): Dashboard › Work's page stalls 175ms while it fades, Work › a task in
+  progress stalls 276ms (both mostly React's scheduler, MessagePort.onmessage), Marketing › Sales snaps 6px in a frame. 1024 to
+  1920 clean. Last night's slow frames passed a rerun; see tonight's report for this one.
+- (Dec 18 day; the open found Dec 19 overnight) case-turns' React page error, "Failed to execute 'removeChild' on 'Node'" (bundle.js jO < cu < jO, React's commit), comes from one open: **Overview card › c-Ring**. Tonight 4 of 9 runs hit it, at 1024 and 2560, every time on that card; tonight's case with the published v149 bundle hit it too (1 of 2), so it isn't new. Next: open the c-Ring card from the Overview in a loop and find what outside React (the cover, turn(), the card's placements) moves or removes a node the ring's frame still owns.
 - (Dec 18 overnight) case-align --all: one part's name 2px off the shared edge (link › c-Calendar, at 234.4 against 232; its width was cut from the night's log, 1024 or 1280), and at 2560 the Overview's f-crew card opened with no name drawn (86 of 106 pages measured there, so likely pages not settled in time). At 1024 and 2560 by default, all 46 pages sit on the edge.
-- (Dec 18 overnight) case-turns --all and case-motion --all each ran past the 15 minutes the night gave them and were cut off (my limit, not a finding: case-align --all is about 20, and these weren't timed). Time both once in the day and write their times into CLAUDE.md, so the night gives them ~2x. Tonight they ran at 1024 and 2560 instead.
 - (Parked, Seth Dec 18: "that seems like a lot right?"; reopen only if he sees it on his monitor) Dec 17: Company Health arrives late at 2560: Dashboard › Company Health's page starts moving 0.75-1.2s after the click, some runs and not others, on the build before tonight's walk too (north-turns, the flow added tonight; 1024 passes). Its first draw (the heatmap's 35 squares, the ARR chart, the tiles) holds the turn; find what the mount spends and make the page start on time. Overnight Dec 18, profiled (2560, Dashboard › Company Health): two long tasks before the first frame, 233ms (the mount) and 435ms (the intro's first frame). Causes: (1) the page re-renders whole on every frame of its intro: two useReplay timers at CompanyHealth's root (P0, PF) drive the heatmap's 35 squares, the ARR chart, tiles and rows through props, so each frame reconciles the page; (2) two forced layouts at mount: the ARR chart (health.jsx O9's useLayoutEffect reads clientWidth, then sets state, re-rendering) and useBandUnder's getBoundingClientRect. The fix is structural, for the day: each part runs its own intro (its own useReplay, re-rendering only itself), and the chart takes its width from a ResizeObserver without a mount re-render. Not patched overnight.
 - Dec 17: Company Health's heatmap at 1024 shows four of its five columns and cuts the fourth mid-word at the card's edge ("Pipeline crea"); the fifth (Joint booked ARR … Felix health) is only reached by scrolling sideways, with nothing saying it's there. Same before tonight's walk.
 - (Dec 17, the review) Not yet on the hierarchy, still navy words: a file page and a doc page (rings, figures, a white box with
@@ -166,6 +170,9 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
+- [Dec 19 overnight] Timed the long checks and wrote the times into CLAUDE.md: case-turns --all about 8 minutes a width (50 at six;
+  tonight's ran past 40 and printed nothing, so case-turns, case-motion and north-turns now report each width as it finishes),
+  case-motion --all 22, north-turns --all 11.
 - [Dec 19 overnight] lint's phone places "tile tooltip" and "pace at month end" were skipped because the page had a dead zone: the
   phone's Ask North button (a 64px circle) sat in a 353px box that took every tap along the screen's foot, so the bottom of the
   Dashboard's tiles did nothing. Only its drawn circle takes a tap now (shell.html .mhm-orb); Work's phone top bar had the same fault

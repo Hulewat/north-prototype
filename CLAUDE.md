@@ -80,7 +80,7 @@ A change is not done until every place that draws the same thing matches, the en
    The design system's public address, for designers, engineers and AI agents alike, is
    https://hulewat.github.io/north-prototype/design-system/ (Seth, Dec 15: "it needs to be used by everyone"). refresh.sh writes it
    (tools/ds/pages-build.py: index.html, AGENTS.md, llms.txt, SPEC.md, the zip) from the system's own files; never edit those by hand.
-4. Before publishing the prototype, run `node tools/review/north-turns.js` (about 4 minutes at 1024 and 2560; `--all`: every width
+4. Before publishing the prototype, run `node tools/review/north-turns.js` (about 4 minutes at 1024 and 2560; `--all`, about 11 minutes: every width
    and every conversation and file): every open and close on desktop (a page from the sidebar, Ask North and back, ⌘K, a
    conversation, New, a file from the chat's Files, a file in a conversation, a file or task page from Work) fails if a region
    pops, stalls while it fades, snaps or moves again after it came to rest. Every one of them goes through `turn()` in
@@ -93,7 +93,8 @@ A change is not done until every place that draws the same thing matches, the en
    every kind of page (section, move, foundation, a part opened from its section, a page opened from an Overview card) at 1024 and
    2560 and fails any page whose Back, name or description stands off the edge the rest share. Fix every finding; never publish
    on a failure (Seth, Dec 14: the Ask page's name sat on the gutter and the Field part's 264px right of it).
-   Then `node tools/review/case-turns.js` (about 2 minutes; `--all`: every page, card, part and example): every kind of open and
+   Then `node tools/review/case-turns.js` (about 2 minutes; `--all`: every page, card, part and example, about 8 minutes a width, so
+   about 50 at its six; `--all --w 1024,2560` about 17): every kind of open and
    close (a page from the rail, Back from a page you followed a link to, a card from the Overview and Back, a part in its section,
    a move's other example) fails if any region of the page (the stage, its header, Back, the side panel, the play bar) appears,
    disappears or changes while seen instead of moving with the rest, or moves once it's seen (Seth, Dec 15: widen the check). Every open and close
@@ -102,7 +103,7 @@ A change is not done until every place that draws the same thing matches, the en
    Then `node tools/review/case-ask.js` (about 30 seconds): the questions people really ask the system's chat each go to the right
    thing and Claude is given what the answer needs (Seth, Dec 15: "i want to make sure chat can answer actual questions"). When
    someone asks it something it gets wrong, add that question to its BANK.
-   Then `node tools/review/case-motion.js` (about 2 minutes): opening and closing a part, nothing moves once it can be seen
+   Then `node tools/review/case-motion.js` (about 2 minutes; `--all` about 22): opening and closing a part, nothing moves once it can be seen
    (Seth, Dec 15: "a jump when coming into place and settling").
    Then `node tools/review/case-scroll.js` (about 1 minute): with the scrollbars drawn, as on Seth's Mac, never two side by
    side (Seth, Dec 16: "this weird bug with two scrolls"). Every other check hides them.
