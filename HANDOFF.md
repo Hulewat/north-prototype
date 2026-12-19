@@ -440,6 +440,7 @@ DESIGN-RULES "Phone" and "What a screen shows".
 - **A card's one move is its foot band:** navy words left, a glyph right. Not now, beside a move, is the outline button: navy words, a 1px ring at rgba(9,53,85,.22), no fill. Cards sit 24 apart.
 - **Type:** page title 28, section 21/28, rows 16/22, detail 14/20, nothing under 11; tabs, menu rows and what you type are 500 at least.
 - **Everything opens one way:** it grows out of the row or card you tapped; Back at the top left returns, as does the back gesture.
+- **Only what's drawn takes a tap:** the North button (`.mhm-orb`) takes no taps itself, only its drawn circle (`.mhm-orb-s`, clipped), so what's beside the circle stays tappable.
 
 ---
 
@@ -523,7 +524,7 @@ them against your build too; most read the page and need no screenshots.
 
 | Check | What it fails |
 |---|---|
-| `lint.js <area>` (chat, day, dash, work, team, health, agents, settings; desk: 1024 and 2560) | thin controls, grey moves, pills, white boxes with an edge, text under 11, two moves on a card, a name said twice, short dividers, orphans, uneven steps, navy words, type that grows as the window narrows (34), the narrow desktop (36, 37), a chat card's button bigger than the chat's (38), a card's foot off its inset (39), a routine's Edit (40), and more, each numbered in the file |
+| `lint.js <area>` (chat, day, dash, work, team, health, agents, settings; desk: 1024 and 2560) | thin controls, grey moves, pills, white boxes with an edge, text under 11, two moves on a card, a name said twice, short dividers, orphans, uneven steps, a box that draws nothing over a control, a place it can't reach, navy words, type that grows as the window narrows (34), the narrow desktop (36, 37), a chat card's button bigger than the chat's (38), a card's foot off its inset (39), a routine's Edit (40), and more, each numbered in the file |
 | `north-turns.js` | any open or close on desktop where a region pops, stalls while it fades, snaps or moves after coming to rest |
 | `focus.js` | any field that draws a stroke when you're in it |
 | `heavy.js` | a title or name past two lines with the longest real content, at 1024, 2560 and the phone |
