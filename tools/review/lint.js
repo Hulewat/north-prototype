@@ -172,6 +172,31 @@ const DOT_CHECKS = () => { const out = [], SAL = 'rgb(255, 114, 92)';
 // what belongs together reads as one (Seth, Dec 17; the overnight's checks for his corrections that day): a page's lead sits on its name,
 // a figure takes its ticks' colour, a status keeps the figures' baseline, a breakdown's eyebrow is only its way back
 const PAIR_CHECKS = () => { const out = [];
+  // 43. the phone's chat does what desktop's chat does (Seth, Dec 18: "we need watching and routines and files shared in convos"):
+  // its top bar carries Watching, and its menu lists the Files shared in conversations next to the Chats. A missing one was only a
+  // skipped place before, so nobody saw it go.
+  if (document.documentElement.classList.contains('is-mobile')) {
+    const top = document.querySelector('.nmc-top-r'), menu = [...document.querySelectorAll('.mm-l.is-chats')].find((e) => e.getClientRects().length);
+    if (top && top.getClientRects().length && !top.querySelector('.nmc-wl')) out.push("the phone chat's top bar has no Watching (desktop's chat has it)");
+    if (menu) { const heads = [...menu.parentElement.querySelectorAll('h6')].map((h) => h.textContent.trim());
+      if (!heads.includes('Files')) out.push("the phone's menu lists Chats with no Files shared in them (desktop's chat list has Files)"); }
+  }
+  // 42. a row that wraps starts its next line where the row starts: a control pushed right by an auto margin hangs at the far edge
+  // when it wraps (Seth, Dec 18: "the timeframe toggle should be left aligned under tuesday"). Every wrapping flex row on the page:
+  // the first item on each later line sits on the row's content edge, unless the row centres or right-aligns on purpose.
+  for (const row of document.querySelectorAll('*')) {
+    const cs = getComputedStyle(row); if (!/flex/.test(cs.display) || cs.flexWrap !== 'wrap' || !row.getClientRects().length) continue;
+    if (/center|end|right|space-around|space-evenly/.test(cs.justifyContent) || cs.direction === 'rtl' || /column/.test(cs.flexDirection)) continue;
+    const kids = [...row.children].filter((k) => { const c = getComputedStyle(k); return k.getClientRects().length && c.position !== 'absolute' && c.position !== 'fixed' && c.display !== 'none' && k.getBoundingClientRect().width > 0; });
+    if (kids.length < 2) continue;
+    const r = row.getBoundingClientRect(), start = r.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
+    const lines = []; for (const k of kids) { const b = k.getBoundingClientRect(); const line = lines.find((l) => Math.abs(l.top - b.top) < 4 || (b.top < l.bottom - 4 && b.bottom > l.top + 4)); if (line) line.items.push(b); else lines.push({ top: b.top, bottom: b.bottom, items: [b] }); }
+    if (lines.length < 2) continue; lines.sort((a, b) => a.top - b.top);
+    const first = Math.min(...lines[0].items.map((b) => b.left));
+    for (const line of lines.slice(1)) { const left = Math.min(...line.items.map((b) => b.left));
+      if (Math.abs(left - start) > 2 && Math.abs(left - first) > 2) { const k = kids.find((x) => Math.abs(x.getBoundingClientRect().left - left) < 0.5 && Math.abs(x.getBoundingClientRect().top - line.top) < 4);
+        out.push(`a wrapped line starts ${Math.round(left - start)}px in from its row's edge: "${((k && (k.getAttribute('aria-label') || k.textContent)) || '').trim().slice(0, 40)}" (${row.className.toString().split(' ')[0] || row.tagName.toLowerCase()})`); } }
+  }
   // 41. a routine page that opens with nothing under its name (Dec 18: the Monday sync routine, offered in the chat, opened on the
   // phone's Agents as its title alone: it had no about, checks or seeOpts, and RoutineSet draws nothing without them)
   for (const t of window.__lintRtEmpty || []) out.push(`the routine "${t}" opens with nothing under its name: give it what RoutineSet reads (about, checks, seeOpts)`);
