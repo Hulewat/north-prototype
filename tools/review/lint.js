@@ -181,17 +181,23 @@ const PAIR_CHECKS = () => { const out = [];
   // "tile tooltip" and "pace at month end" were skipped two nights running because of it). Every 24px of the screen: the top thing
   // there draws nothing (no fill, edge, shadow, words or picture) and isn't a control, yet a control lies under it. A see-through
   // layer the size of the screen (tap outside to close) is a choice, not this
-  { const bare = (e, x, y) => { const c = getComputedStyle(e); if (/^(BUTTON|A|INPUT|TEXTAREA|SELECT|LABEL|IMG|SVG|CANVAS|VIDEO|svg)$/.test(e.tagName) || e.closest('svg') || e.getAttribute('role') || e.isContentEditable) return false;
+  { const shown = (d, e) => { let op = 1; for (let a = d; a && a !== e.parentElement; a = a.parentElement) { const c = getComputedStyle(a); if (c.visibility === 'hidden' || c.display === 'none') return false; op *= +c.opacity; } return op > 0.05; }; // a hint at opacity 0 draws nothing
+    // its drawn part: a clip-path inset() trims the box (the North button's paper is clipped to its circle)
+    const clipped = (d, e) => { const cut = (a) => { const q = a.getBoundingClientRect(), c = getComputedStyle(a), m = /^inset\(([^)]*?)(?: round [^)]*)?\)$/.exec(c.clipPath || '');
+        if (!m) return c.overflow === 'hidden' || a === d ? q : null; const v = m[1].trim().split(/\s+/).map(parseFloat), [t, r = t, bt = t, l = r] = v; return { left: q.left + l, right: q.right - r, top: q.top + t, bottom: q.bottom - bt }; };
+      let R = cut(d); for (let a = d.parentElement; a && a !== e; a = a.parentElement) { const k = cut(a); if (k) R = { left: Math.max(R.left, k.left), right: Math.min(R.right, k.right), top: Math.max(R.top, k.top), bottom: Math.min(R.bottom, k.bottom) }; }
+      return { ...R, width: Math.max(0, R.right - R.left) }; }; // what clips it (its own clip-path inset, an ancestor's, or overflow hidden) trims it too
+    const bare = (e, x, y) => { const c = getComputedStyle(e); if (/^(BUTTON|A|INPUT|TEXTAREA|SELECT|LABEL|IMG|SVG|CANVAS|VIDEO|svg)$/.test(e.tagName) || e.closest('svg') || e.getAttribute('role') || e.isContentEditable) return false;
       if ((c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.backgroundImage !== 'none' || c.boxShadow !== 'none' || ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(c['border' + s + 'Width']) > 0)) return false;
       if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false;
       // what it holds draws there (a face's picture takes no taps itself, so the face's box is on top: Dec 19, the agents' face stacks)
-      if (x != null) for (const d of e.querySelectorAll('img, svg, canvas, video, picture, i, b, span, em')) { const q = d.getBoundingClientRect(); if (q.width && x >= q.left && x <= q.right && y >= q.top && y <= q.bottom && (/^(IMG|svg|CANVAS|VIDEO|PICTURE)$/.test(d.tagName) || !bare(d))) return false; }
+      if (x != null) for (const d of e.querySelectorAll('img, svg, canvas, video, picture, i, b, span, em, div')) { const q = clipped(d, e); if (q.width && x >= q.left && x <= q.right && y >= q.top && y <= q.bottom && shown(d, e) && (/^(IMG|svg|CANVAS|VIDEO|PICTURE)$/.test(d.tagName) || !bare(d))) return false; }
       return true; };
     const tappable = (e) => !!e.closest('button, a[href], [role=button], [role=tab], [role=link], [role=option], input, label, summary') || getComputedStyle(e).cursor === 'pointer';
     const seen = new Set(); let hit = 0;
     for (let y = 12; y < innerHeight && hit < 3; y += 24) for (let x = 12; x < innerWidth && hit < 3; x += 24) { const at = document.elementsFromPoint(x, y), top = at[0];
       if (!top || top === document.documentElement || top === document.body || seen.has(top) || !bare(top, x, y)) continue; const r = top.getBoundingClientRect();
-      if (r.width * r.height > innerWidth * innerHeight * 0.6) continue;
+      if (r.width * r.height > innerWidth * innerHeight * 0.6 || tappable(top)) continue; // a tap on it lands on a control (it sits in a button, or a card that opens): not lost
       let under = null; for (const e of at.slice(1)) { if (e === document.body || e === document.documentElement) break; if (e.contains(top)) { if (!bare(e)) break; continue; } under = e; break; } // a layer it sits in that draws (a sheet's paper) covers what's under: that's not this
       if (!under || !tappable(under) || top.contains(under)) continue;
       seen.add(top); hit++; const nm = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 30)}"`;
