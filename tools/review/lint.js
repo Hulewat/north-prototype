@@ -181,13 +181,16 @@ const PAIR_CHECKS = () => { const out = [];
   // "tile tooltip" and "pace at month end" were skipped two nights running because of it). Every 24px of the screen: the top thing
   // there draws nothing (no fill, edge, shadow, words or picture) and isn't a control, yet a control lies under it. A see-through
   // layer the size of the screen (tap outside to close) is a choice, not this
-  { const bare = (e) => { const c = getComputedStyle(e); if (/^(BUTTON|A|INPUT|TEXTAREA|SELECT|LABEL|IMG|SVG|CANVAS|VIDEO|svg)$/.test(e.tagName) || e.closest('svg') || e.getAttribute('role') || e.isContentEditable) return false;
+  { const bare = (e, x, y) => { const c = getComputedStyle(e); if (/^(BUTTON|A|INPUT|TEXTAREA|SELECT|LABEL|IMG|SVG|CANVAS|VIDEO|svg)$/.test(e.tagName) || e.closest('svg') || e.getAttribute('role') || e.isContentEditable) return false;
       if ((c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.backgroundImage !== 'none' || c.boxShadow !== 'none' || ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(c['border' + s + 'Width']) > 0)) return false;
-      return ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); };
+      if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) return false;
+      // what it holds draws there (a face's picture takes no taps itself, so the face's box is on top: Dec 19, the agents' face stacks)
+      if (x != null) for (const d of e.querySelectorAll('img, svg, canvas, video, picture, i, b, span, em')) { const q = d.getBoundingClientRect(); if (q.width && x >= q.left && x <= q.right && y >= q.top && y <= q.bottom && (/^(IMG|svg|CANVAS|VIDEO|PICTURE)$/.test(d.tagName) || !bare(d))) return false; }
+      return true; };
     const tappable = (e) => !!e.closest('button, a[href], [role=button], [role=tab], [role=link], [role=option], input, label, summary') || getComputedStyle(e).cursor === 'pointer';
     const seen = new Set(); let hit = 0;
     for (let y = 12; y < innerHeight && hit < 3; y += 24) for (let x = 12; x < innerWidth && hit < 3; x += 24) { const at = document.elementsFromPoint(x, y), top = at[0];
-      if (!top || top === document.documentElement || top === document.body || seen.has(top) || !bare(top)) continue; const r = top.getBoundingClientRect();
+      if (!top || top === document.documentElement || top === document.body || seen.has(top) || !bare(top, x, y)) continue; const r = top.getBoundingClientRect();
       if (r.width * r.height > innerWidth * innerHeight * 0.6) continue;
       let under = null; for (const e of at.slice(1)) { if (e === document.body || e === document.documentElement) break; if (e.contains(top)) { if (!bare(e)) break; continue; } under = e; break; } // a layer it sits in that draws (a sheet's paper) covers what's under: that's not this
       if (!under || !tappable(under) || top.contains(under)) continue;
@@ -380,7 +383,10 @@ const CHECKS = () => {
   for (const L of [...document.querySelectorAll('.mo-tip, [role=tooltip], .tip, .mmt-dm-m, [role=menu], [role=dialog] .glass')].filter(vis)) {
     const r = L.getBoundingClientRect(); if (r.width < 40 || r.height < 20 || r.top < 0 || r.bottom > innerHeight) continue;
     const pe = L.style.getPropertyValue('pointer-events'), pr = L.style.getPropertyPriority('pointer-events'); L.style.setProperty('pointer-events', 'auto', 'important');
-    let miss = null; for (const fx of [0.15, 0.5, 0.85]) for (const fy of [0.25, 0.5, 0.75]) { const e = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy); if (e && !L.contains(e) && !miss) miss = e; }
+    // what floats over the page (the phone's top bar and its buttons, outside the scroller the layer sits in) is passed under once
+    // you scroll, not opened behind (overnight Dec 19: the tile title's tooltip at 360, scrolled under Share)
+    const S = (() => { for (let a = L.parentElement; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (/auto|scroll/.test(c.overflowY) && a.scrollHeight > a.clientHeight + 1) return a; } return null; })();
+    let miss = null; for (const fx of [0.15, 0.5, 0.85]) for (const fy of [0.25, 0.5, 0.75]) { const e = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy); if (e && !L.contains(e) && !miss && !(S && !S.contains(e) && !e.contains(S))) miss = e; }
     pe ? L.style.setProperty('pointer-events', pe, pr) : L.style.removeProperty('pointer-events');
     if (miss) out.push(`a layer opened behind what's under it (${name(miss)} shows over it): ${name(L)}`); }
   // 16. a chart's key sits centred under its plot, as every chart's does (Seth, Dec 16: "shouldnt this be centered")

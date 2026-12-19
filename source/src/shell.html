@@ -7521,6 +7521,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mwk-top { display: block; }
 .mwk-top > .mwk-bar, .mwk-top > .mwk-find { position: absolute; inset: 0; }
 .mwk-bar { display: grid; grid-template-columns: 62px 1fr 104px; align-items: center; height: 44px; }
+.mwk-bar[aria-hidden="false"] button { pointer-events: auto; } /* only the bar's buttons take a tap, and only while it shows */
 .mwk-ttw { justify-self: center; display: grid; place-items: center; }
 .mwk-tt { justify-self: center; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
 .mwk-acts { justify-self: end; display: flex; gap: 6px; margin-right: 22px; } /* mirrors the menu button: 22 in from the edge */

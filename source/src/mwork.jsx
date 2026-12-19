@@ -209,7 +209,7 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
       <header className="nmc-top mhm-top mwk-top">
         {/* both layers stay put, one over the other: the search field is always there, so the tap on the glass focuses it at once
             (iOS only brings the keyboard up for a focus made inside the tap) and the bar hands over to it in one move */}
-        <motion.div className="mwk-bar" initial={false} animate={finding ? { opacity: 0, y: -4 } : { opacity: 1, y: 0 }} transition={{ duration: finding ? 0.14 : 0.26, ease: EASE }} style={{ pointerEvents: finding ? "none" : "auto" }} aria-hidden={finding}>
+        <motion.div className="mwk-bar" initial={false} animate={finding ? { opacity: 0, y: -4 } : { opacity: 1, y: 0 }} transition={{ duration: finding ? 0.14 : 0.26, ease: EASE }} style={{ pointerEvents: "none" }} aria-hidden={finding}>{/* the bar takes no taps, its buttons do (as .nmc-top everywhere): a row scrolled under it stays tappable beside them (overnight Dec 19, lint 44) */}
           <MenuBtn onClick={onMenu} onBack={onBack} />
           <span className="mwk-ttw" />{/* no title in the bar on scroll: the page's own heading already said where you are (Seth, Dec 16: "we dont need this headline on scroll") */}
           <span className="mwk-acts">
