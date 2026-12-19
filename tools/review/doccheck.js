@@ -11,6 +11,8 @@
 //   4. a token row ("| `--name` | value | …") whose colour, type or step isn't what shell.html's :root says
 //   5. a motion row naming a token from motion.json whose duration, curve or spring the row gets wrong, or a token that doesn't exist
 //   6. retired things: the components viewer (killed Dec 15), "Edit it" (Dec 18), a tray Not now
+//   7. an outside site the product sends people to that the spec never names (Seth, Dec 19: Settings linked Avatar Studio and
+//      no engineer could find its code; "why didn't we have that in the first place")
 const fs = require('fs'), path = require('path');
 const ROOT = path.resolve(__dirname, '../..');
 const files = process.argv.slice(2).length ? process.argv.slice(2) : ['HANDOFF.md'];
@@ -65,6 +67,14 @@ for (const f of files) {
     if (/\bEdit it\b/.test(L) && !/never "Edit it"/.test(L)) fail(f, at, 'a routine\'s move is "Edit", never "Edit it" (Seth, Dec 18)');
     if (/Not now[^.]*\btray\b/i.test(L)) fail(f, at, 'Not now is the outline button, no fill (Seth: "blue or outline"), never the tray');
   });
+}
+// 7. every outside site in the product is named in the spec (what it is, where its code lives), or is sample content
+const SAMPLE = { '51583755.hs-sites.com': 'sample content: the Fello Portal page shown as a file in Work' };
+if (files.includes('HANDOFF.md')) {
+  const spec = fs.readFileSync(path.join(ROOT, 'HANDOFF.md'), 'utf8'), src = path.join(ROOT, 'source/src');
+  for (const f of fs.readdirSync(src).filter((x) => /\.(jsx?|mjs)$/.test(x) && x !== 'ds.jsx'))
+    for (const m of fs.readFileSync(path.join(src, f), 'utf8').matchAll(/https:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi))
+      if (!SAMPLE[m[1]] && !spec.includes(m[1])) fail('HANDOFF.md', 0, `source/src/${f} sends people to ${m[1]}, and the spec never says what it is or where its code lives`);
 }
 out.forEach((x) => console.log('  - ' + x));
 console.log(n ? `\n${n} finding(s) · doccheck · ${files.join(', ')}` : `Clean · doccheck · ${files.join(', ')}`);
