@@ -13,7 +13,7 @@ timing or a link here stops matching the code (it runs on every refresh and ever
 | The code | [`source/src/`](source/src/) | React 18 + [Motion](https://motion.dev) (`motion/react`) + CSS variables, nothing else |
 | The design system, public | https://hulewat.github.io/north-prototype/design-system/ | tokens (`tokens.css`, `tokens.json`), the components bundle, `motion.json`, `choose.json`, and [`AGENTS.md`](design-system/AGENTS.md) for AI agents. `SPEC.md` there is sections 1 to 5 of this file |
 | North, taken apart | https://claude.ai/artifact/8xmSY8Nvpm35QyBt9jvqEG | every part running live, taken apart move by move, with its rules (for the team with access) |
-| What changed since the last handoff | [`docs/CHANGES-since-2026-12-02.md`](docs/CHANGES-since-2026-12-02.md) | the big changes since Dec 2, where each lives and its spec section; kept current with every ship |
+| What changed since the last handoff | [`docs/CHANGES.md`](docs/CHANGES.md) | the big changes since each handoff (Nov 18, Dec 2), where each lives and its spec section; with every change listed by day, rule, component and token in `docs/changes/` (written from git history on every refresh) |
 | The rules, with why | [`DESIGN-RULES.md`](DESIGN-RULES.md) | every call Seth made, dated and quoted. This file says what; the rules say why |
 | Every small behaviour | [`docs/behaviors/`](docs/behaviors/README.md) | the comment written beside the code that does it, by surface, each linked to its line |
 | The rules as checks | [`tools/review/`](tools/review/) | section 10: a rule a script can test is a check that fails |

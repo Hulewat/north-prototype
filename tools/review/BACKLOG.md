@@ -6,6 +6,13 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Dec 19 day, found writing the engineering catch-up) 35 screenshots are committed at `source/*.png` (ask-d0.png, orb0.png,
+  rs960.png…, Dec 1-9), strays from checks, and every clone engineering makes carries them. Remove them and ignore
+  `source/*.png`.
+- (Dec 19 day, same) `design-system/project/manifest.json` still lists the Dec 10 components: 22 the system no longer shows
+  (ActionRow, YourWork, AnswerWithTake…) and none of the 16 it added since (Field, Sheet, RoutineCard…). Nothing reads it now
+  (pages-build.py only names it in a comment), but an agent opening the folder would trust it. Write it from ds.jsx `TYPES` in
+  the refresh, or remove it.
 - (Dec 19 overnight; cause found Dec 19 day) case-motion --all: closing c-Tooltip (Charts) moves 1-3px after you can see it, at 1024,
   1280 and 1440. It's the frame, not the chart: 500ms after the close, the frame's ResizeObserver (index.html kitLoad, `c._fro`)
   refits the closed card (kitMeasure, kitFit) and its left moves 1.5-3.4px, the content having settled after the close's own fit
