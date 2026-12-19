@@ -371,7 +371,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 2292,
+          "line": 2304,
           "name": "formIn"
         }
       ],
@@ -1353,7 +1353,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 3798,
+          "line": 3810,
           "name": "chat-shell is-bub"
         }
       ],

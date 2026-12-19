@@ -291,9 +291,15 @@ svg text { font-family: var(--font); }
   /* the narrow desktop is the desktop with its sidebar folded to the rail (chat.jsx syncRail), not a phone: the page keeps its
      panel and its own scroll; only its gutters close to 32 */
   .content { padding-left: 32px; padding-right: 32px; }
-  /* the rail is this width's whole sidebar: there's no room to open it beside the page, so its open/fold button steps out rather
-     than sit there doing nothing (Seth to decide whether it should slide the sidebar over the page instead) */
-  .side .ibtn[aria-label="Collapse sidebar"] { visibility: hidden; }
+  /* the rail is this width's sidebar: there's no room to open it beside the page, so its button slides the whole sidebar out over
+     the page and the page stays where it is, as Linear does in a narrow window (Seth, Dec 19: "yes like linear"; chat.jsx sideOver).
+     The column keeps the rail's 64; the sidebar unfolds past it on the window's own paper, lifted like the floating chat */
+  .side-over:not(.chat-dock) .app, .side-over.chat-dock .app { grid-template-columns: 64px minmax(0, 1fr); }
+  :is(.side-over, .side-leaving) .side { position: relative; z-index: 45; border-radius: 0 16px 16px 0; background: linear-gradient(180deg, var(--sky) -13px, var(--paper) 627px) var(--paper);
+    box-shadow: 0.5px 0 0 var(--line), 0 40px 80px -30px rgba(9,53,85,.3), 0 10px 24px -12px rgba(9,53,85,.14); }
+  /* going back it keeps its paper while it folds, and its lift fades with the fold (chat.jsx sideOver holds .side-leaving) */
+  .side-leaving:not(.side-over) .side { box-shadow: 0.5px 0 0 rgba(0,0,0,0), 0 40px 80px -30px rgba(9,53,85,0), 0 10px 24px -12px rgba(9,53,85,0); }
+  :root .side { transition: width .4s cubic-bezier(.32,.72,0,1), box-shadow .4s cubic-bezier(.32,.72,0,1); }
 }
 /* a board (the list beside what's selected) keeps its two columns while the page has a 1024 window's room; under 700 the list sits
    over the selected one, and a row opens its file whole (App.jsx Board) */
@@ -8034,6 +8040,7 @@ p.mmt-by { margin: 14px 0 0; }
 /* ---- round 11 (Dec 3): no small line that says again what the lines above it say. A call's page has the face beside the call:
    no "Caleb wants your call" eyebrow over it */
 .mx .ndp-who { display: none !important; }
+.mx .ndp-head { flex-direction: column; gap: 12px; } /* the face sits over the title, so the title, its line and the words under it all start on the gutter (Dec 17 review: the face pushed the title 34px in) */
 .mx .ndp-s { padding-top: 84px !important; }
 .mx .mwk-m > .mwk-rmove:first-child { margin-left: 0 !important; } /* alone on its line, the move starts where the words do */
 /* ---- round 12 (Dec 3), Seth's test of Work. One inset inside a card: the picture and the words both 16px from the paper's edge */
