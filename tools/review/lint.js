@@ -172,6 +172,23 @@ const DOT_CHECKS = () => { const out = [], SAL = 'rgb(255, 114, 92)';
 // what belongs together reads as one (Seth, Dec 17; the overnight's checks for his corrections that day): a page's lead sits on its name,
 // a figure takes its ticks' colour, a status keeps the figures' baseline, a breakdown's eyebrow is only its way back
 const PAIR_CHECKS = () => { const out = [];
+  // 44. nothing you can't see takes a tap meant for what's under it (overnight Dec 19: the phone's Ask North button is a 64px circle
+  // drawn in a 353px box, and the box took every tap along the screen's foot, so the bottom of the Dashboard's tiles did nothing; lint's
+  // "tile tooltip" and "pace at month end" were skipped two nights running because of it). Every 24px of the screen: the top thing
+  // there draws nothing (no fill, edge, shadow, words or picture) and isn't a control, yet a control lies under it. A see-through
+  // layer the size of the screen (tap outside to close) is a choice, not this
+  { const bare = (e) => { const c = getComputedStyle(e); if (/^(BUTTON|A|INPUT|TEXTAREA|SELECT|LABEL|IMG|SVG|CANVAS|VIDEO|svg)$/.test(e.tagName) || e.closest('svg') || e.getAttribute('role') || e.isContentEditable) return false;
+      if ((c.backgroundColor !== 'rgba(0, 0, 0, 0)' && c.backgroundColor !== 'transparent') || c.backgroundImage !== 'none' || c.boxShadow !== 'none' || ['Top', 'Right', 'Bottom', 'Left'].some((s) => parseFloat(c['border' + s + 'Width']) > 0)) return false;
+      return ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()); };
+    const tappable = (e) => !!e.closest('button, a[href], [role=button], [role=tab], [role=link], [role=option], input, label, summary') || getComputedStyle(e).cursor === 'pointer';
+    const seen = new Set(); let hit = 0;
+    for (let y = 12; y < innerHeight && hit < 3; y += 24) for (let x = 12; x < innerWidth && hit < 3; x += 24) { const at = document.elementsFromPoint(x, y), top = at[0];
+      if (!top || top === document.documentElement || top === document.body || seen.has(top) || !bare(top)) continue; const r = top.getBoundingClientRect();
+      if (r.width * r.height > innerWidth * innerHeight * 0.6) continue;
+      let under = null; for (const e of at.slice(1)) { if (e === document.body || e === document.documentElement) break; if (e.contains(top)) { if (!bare(e)) break; continue; } under = e; break; } // a layer it sits in that draws (a sheet's paper) covers what's under: that's not this
+      if (!under || !tappable(under) || top.contains(under)) continue;
+      seen.add(top); hit++; const nm = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 30)}"`;
+      out.push(`a box that draws nothing takes the taps meant for what's under it at ${x},${y}: ${nm(top)} (${Math.round(r.width)}×${Math.round(r.height)}) over ${nm(under)}`); } }
   // 43. the phone's chat does what desktop's chat does (Seth, Dec 18: "we need watching and routines and files shared in convos"):
   // its top bar carries Watching, and its menu lists the Files shared in conversations next to the Chats. A missing one was only a
   // skipped place before, so nobody saw it go.
