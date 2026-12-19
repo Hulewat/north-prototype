@@ -358,7 +358,10 @@ export const TYPES = {
 function Preview({ type }) {
   const all = TYPES[type], [open, setOpen] = useState(false), more = all.length - 1;
   return <MotionCtx.Provider value={MCTX}><div className={`dsx${open ? " is-open" : ""}`}>{all.map(([label, F], i) => (
-    <figure key={label} className={`dsx-f${i ? " is-more" : ""}`}><figcaption>{label}</figcaption>{F()}</figure>
+    // the figure's own holder (.x-sh) is React's: the system page shifts it to lay out a part's versions. It used to make one and
+    // move React's chart into it, and React then failed to remove a node that wasn't where it left it ("removeChild", the Overview's
+    // Ring card, overnight Dec 19)
+    <figure key={label} className={`dsx-f${i ? " is-more" : ""}`}><figcaption>{label}</figcaption><div className="x-sh">{F()}</div></figure>
   ))}{more > 0 && <button type="button" className="dsx-more" onClick={() => setOpen((o) => !o)}>{open ? "Show less" : `Show ${more} more`}</button>}</div></MotionCtx.Provider>;
 }
 

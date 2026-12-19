@@ -14,4 +14,4 @@ Every behaviour the prototype's source describes, by surface. Each note is the c
 | [Team pages, deals, Sam's home, Work](teams.md) | 228 |
 | [The phone: every page, sheet and move](phone.md) | 308 |
 | [Settings: you, your crew, what agents do without asking, what reaches you, apps](settings.md) | 21 |
-| [Styles (shell.html), by section](styles.md) | 1275 |
+| [Styles (shell.html), by section](styles.md) | 1276 |

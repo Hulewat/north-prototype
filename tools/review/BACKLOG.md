@@ -13,7 +13,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   a question's sidebar snaps 7px; then Dashboard › Company Health snaps 6px). 1024 to 1920 clean at every width. Not one place, so
   likely the 2560 frame's cost (the Company Health intro restructure, parked Dec 18, is the biggest known); measure a frame's cost
   at 2560 before calling it noise.
-- (Dec 18 day; the open found Dec 19 overnight) case-turns' React page error, "Failed to execute 'removeChild' on 'Node'" (bundle.js jO < cu < jO, React's commit), comes from one open: **Overview card › c-Ring**. Tonight 4 of 9 runs hit it, at 1024 and 2560, every time on that card; tonight's case with the published v149 bundle hit it too (1 of 2), so it isn't new. Next: open the c-Ring card from the Overview in a loop and find what outside React (the cover, turn(), the card's placements) moves or removes a node the ring's frame still owns.
 - (Dec 18 overnight) case-align --all: one part's name 2px off the shared edge (link › c-Calendar, at 234.4 against 232; its width was cut from the night's log, 1024 or 1280), and at 2560 the Overview's f-crew card opened with no name drawn (86 of 106 pages measured there, so likely pages not settled in time). At 1024 and 2560 by default, all 46 pages sit on the edge.
 - (Parked, Seth Dec 18: "that seems like a lot right?"; reopen only if he sees it on his monitor) Dec 17: Company Health arrives late at 2560: Dashboard › Company Health's page starts moving 0.75-1.2s after the click, some runs and not others, on the build before tonight's walk too (north-turns, the flow added tonight; 1024 passes). Its first draw (the heatmap's 35 squares, the ARR chart, the tiles) holds the turn; find what the mount spends and make the page start on time. Overnight Dec 18, profiled (2560, Dashboard › Company Health): two long tasks before the first frame, 233ms (the mount) and 435ms (the intro's first frame). Causes: (1) the page re-renders whole on every frame of its intro: two useReplay timers at CompanyHealth's root (P0, PF) drive the heatmap's 35 squares, the ARR chart, tiles and rows through props, so each frame reconciles the page; (2) two forced layouts at mount: the ARR chart (health.jsx O9's useLayoutEffect reads clientWidth, then sets state, re-rendering) and useBandUnder's getBoundingClientRect. The fix is structural, for the day: each part runs its own intro (its own useReplay, re-rendering only itself), and the chart takes its width from a ResizeObserver without a mount re-render. Not patched overnight.
 - Dec 17: Company Health's heatmap at 1024 shows four of its five columns and cuts the fourth mid-word at the card's edge ("Pipeline crea"); the fifth (Joint booked ARR … Felix health) is only reached by scrolling sideways, with nothing saying it's there. Same before tonight's walk.
@@ -31,10 +30,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 - The narrow desktop (561–960 wide) is what anyone shrinking a window sees, and only lint 34 (type at 959) opens it: lint's desk
   pass, case-align and north-turns' --all still start at 1024 (turn() now runs there, Dec 18 day; north-turns takes --w 900,600).
   Add 800 to the day checks and every width down to 561 to `--all`.
-- Now and then a page error, "Failed to execute 'removeChild' on 'Node'", during case-turns (seen at 1440 and 2560, Dec 15;
-  it was there before the one transition too). It comes from React inside a part's own page (bundle.js MD < vd < MD, React's
-  commit removing a node): something outside React moves or removes a node React still owns in that part's frame (the system
-  page lays out versions and placements inside parts). Find which, and stop it touching React's nodes.
 - Idea, yes (Dec 15): a routine shows it's earning its keep. Under "Routine · on", one line from its last run read from the
   routine's runs (when it was drafted, who it was shared with, how many opened it); three runs nobody opened turn the line into
   the offer to turn it off. Desktop card, its Agents tile and the phone.
@@ -150,6 +145,10 @@ Your Day's ask and decisions running to the calendar's edge.
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
 ## Done in the day
+- Dec 19: the system's page error, "Failed to execute 'removeChild' on 'Node'" (since Dec 15, 1 run in 2 lately, on the Overview's Ring
+  card): to lay out a part's versions the system page moved each live chart into a holder it made, so React later failed to remove a
+  node that wasn't where it left it. Each live figure now renders its own holder (ds.jsx Preview, `.x-sh`), so nothing outside React
+  moves React's nodes. case-turns: the old copy 2 runs in 3, the fixed one 0 in 7.
 - Dec 18, 2pm: shipped the afternoon to main (the narrow desktop, the phone's Watching, Files and routines, Edit as the outline): the build byte-for-byte the one every check passed on the branch, refreshed, North taken apart v146.
 - Dec 18 (Seth: "we need watching and routines and files shared in convos"; the same conversations on both he doesn't need, it's a
   prototype): the phone has desktop's Watching (the top bar's binoculars with what's new, a sheet of everything you watch with

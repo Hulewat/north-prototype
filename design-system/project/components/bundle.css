@@ -7436,7 +7436,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mhm-key-f, .mhm-goal-f { margin-top: -7px; padding: 16px 14px 9px; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; line-height: 16px; color: #545454;
   box-shadow: inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
 .mhm-key-f span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-/* a team's tile says more under its number (ceiling $5.50M · Under ceiling): one line, the verdict whole at the right and the foot
+/* a team's tile says more under its number (ceiling $5.50M · $3.52M under): one line, the verdict whole at the right and the foot
    cut before it with an ellipsis; the tile opens to show it whole, so the foot has no tooltip of its own (Seth, Dec 17: "the long content
    needs truncate"; "nor can it have one on a clickable tile on a phone") */
 .mhm-key-f em, .mhm-goal-f em { flex: none; font-style: normal; font-weight: 600; color: var(--navy); }
@@ -7511,7 +7511,8 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .mwk-top { display: block; }
 .mwk-top > .mwk-bar, .mwk-top > .mwk-find { position: absolute; inset: 0; }
 .mwk-bar { display: grid; grid-template-columns: 62px 1fr 104px; align-items: center; height: 44px; }
-.mwk-bar[aria-hidden="false"] button { pointer-events: auto; } /* only the bar's buttons take a tap, and only while it shows */
+.mwk-top > .mwk-bar { pointer-events: none; } /* Work's and Your Day's bar spans the width: only its buttons take a tap, as on every .nmc-top (overnight Dec 19, lint 44) */
+.mwk-top > .mwk-bar:not([aria-hidden="true"]) button { pointer-events: auto; } /* and only while it shows (Work's search takes its place) */
 .mwk-ttw { justify-self: center; display: grid; place-items: center; }
 .mwk-tt { justify-self: center; font-size: 15px; line-height: 20px; font-weight: 500; color: var(--navy); }
 .mwk-acts { justify-self: end; display: flex; gap: 6px; margin-right: 22px; } /* mirrors the menu button: 22 in from the edge */
