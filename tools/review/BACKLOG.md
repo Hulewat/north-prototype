@@ -15,8 +15,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   at 2560 before calling it noise.
 - (Dec 18 overnight) case-align --all: one part's name 2px off the shared edge (link › c-Calendar, at 234.4 against 232; its width was cut from the night's log, 1024 or 1280), and at 2560 the Overview's f-crew card opened with no name drawn (86 of 106 pages measured there, so likely pages not settled in time). At 1024 and 2560 by default, all 46 pages sit on the edge.
 - (Parked, Seth Dec 18: "that seems like a lot right?"; reopen only if he sees it on his monitor) Dec 17: Company Health arrives late at 2560: Dashboard › Company Health's page starts moving 0.75-1.2s after the click, some runs and not others, on the build before tonight's walk too (north-turns, the flow added tonight; 1024 passes). Its first draw (the heatmap's 35 squares, the ARR chart, the tiles) holds the turn; find what the mount spends and make the page start on time. Overnight Dec 18, profiled (2560, Dashboard › Company Health): two long tasks before the first frame, 233ms (the mount) and 435ms (the intro's first frame). Causes: (1) the page re-renders whole on every frame of its intro: two useReplay timers at CompanyHealth's root (P0, PF) drive the heatmap's 35 squares, the ARR chart, tiles and rows through props, so each frame reconciles the page; (2) two forced layouts at mount: the ARR chart (health.jsx O9's useLayoutEffect reads clientWidth, then sets state, re-rendering) and useBandUnder's getBoundingClientRect. The fix is structural, for the day: each part runs its own intro (its own useReplay, re-rendering only itself), and the chart takes its width from a ResizeObserver without a mount re-render. Not patched overnight.
-- (Dec 17, the review) Not yet on the hierarchy, still navy words: a file page and a doc page (rings, figures, a white box with
-  an edge around the rings, ~5px ring labels), the phone's call and need pages' title indented ~35px off the gutter by the face.
 - (Dec 17) shoot.js can't reach the phone's jobs sheet, meeting faces, date menu, task page or transcript (on main too): its
   selectors are stale, so the screenshot review never sees those pages. And several shots come out byte-identical (10/11/12).
 - (Dec 17) The system page: a part's notes (an absolute .side on a wide page, e.g. #c-Answer) sometimes land under the page
@@ -138,6 +136,8 @@ Your Day's ask and decisions running to the calendar's edge.
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
 ## Done in the day
+- Dec 19: the phone's call and need pages put the face over the title, so the title starts on the gutter with the words under it (it
+  sat 34px in). The file and doc pages' half of that Dec 17 line was already done: they wear the hierarchy on their own root.
 - Dec 19: the system's page error, "Failed to execute 'removeChild' on 'Node'" (since Dec 15, 1 run in 2 lately, on the Overview's Ring
   card): to lay out a part's versions the system page moved each live chart into a holder it made, so React later failed to remove a
   node that wasn't where it left it. Each live figure now renders its own holder (ds.jsx Preview, `.x-sh`), so nothing outside React
