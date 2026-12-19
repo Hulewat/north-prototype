@@ -194,12 +194,12 @@ const PAIR_CHECKS = () => { const out = [];
       if (x != null) for (const d of e.querySelectorAll('img, svg, canvas, video, picture, i, b, span, em, div')) { const q = clipped(d, e); if (q.width && x >= q.left && x <= q.right && y >= q.top && y <= q.bottom && shown(d, e) && (/^(IMG|svg|CANVAS|VIDEO|PICTURE)$/.test(d.tagName) || !bare(d))) return false; }
       return true; };
     const tappable = (e) => !!e.closest('button, a[href], [role=button], [role=tab], [role=link], [role=option], input, label, summary') || getComputedStyle(e).cursor === 'pointer';
-    const seen = new Set(); let hit = 0;
+    const seen = new Set(), skip = new Set(); let hit = 0;
     for (let y = 12; y < innerHeight && hit < 3; y += 24) for (let x = 12; x < innerWidth && hit < 3; x += 24) { const at = document.elementsFromPoint(x, y), top = at[0];
-      if (!top || top === document.documentElement || top === document.body || seen.has(top) || !bare(top, x, y)) continue; const r = top.getBoundingClientRect();
-      if (r.width * r.height > innerWidth * innerHeight * 0.6 || tappable(top)) continue; // a tap on it lands on a control (it sits in a button, or a card that opens): not lost
+      if (!top || top === document.documentElement || top === document.body || seen.has(top) || skip.has(top)) continue; const r = top.getBoundingClientRect();
+      if (r.width * r.height > innerWidth * innerHeight * 0.6 || tappable(top) || !bare(top)) { skip.add(top); continue; } // a tap on it lands on a control (it sits in a button, or a card that opens): not lost; or it draws
       let under = null; for (const e of at.slice(1)) { if (e === document.body || e === document.documentElement) break; if (e.contains(top)) { if (!bare(e)) break; continue; } under = e; break; } // a layer it sits in that draws (a sheet's paper) covers what's under: that's not this
-      if (!under || !tappable(under) || top.contains(under)) continue;
+      if (!under || !tappable(under) || top.contains(under) || !bare(top, x, y)) continue; // what it holds is looked at last, only here: it's the slow part (overnight Dec 19: a page-wide box scanned at every point made desk run past 15 minutes)
       seen.add(top); hit++; const nm = (e) => `${e.tagName.toLowerCase()}.${[...(e.classList || [])].slice(0, 2).join('.')} "${(e.textContent || e.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 30)}"`;
       out.push(`a box that draws nothing takes the taps meant for what's under it at ${x},${y}: ${nm(top)} (${Math.round(r.width)}×${Math.round(r.height)}) over ${nm(under)}`); } }
   // 43. the phone's chat does what desktop's chat does (Seth, Dec 18: "we need watching and routines and files shared in convos"):
