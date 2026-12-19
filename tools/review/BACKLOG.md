@@ -172,6 +172,8 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
+- [Dec 19 overnight] lint 44 first scanned everything a see-through box held at every 24px point, so a page-wide box made `desk`
+  run past 15 minutes; it now looks inside only where a control lies under it, and `desk` is back to 7.
 - [Dec 19 overnight] Timed the long checks and wrote the times into CLAUDE.md: case-turns --all about 8 minutes a width (50 at six;
   tonight's ran past 40 and printed nothing, so case-turns, case-motion and north-turns now report each width as it finishes),
   case-motion --all 22, north-turns --all 11.
