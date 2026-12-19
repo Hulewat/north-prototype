@@ -107,6 +107,8 @@ A change is not done until every place that draws the same thing matches, the en
    (Seth, Dec 15: "a jump when coming into place and settling").
    Then `node tools/review/case-scroll.js` (about 1 minute): with the scrollbars drawn, as on Seth's Mac, never two side by
    side (Seth, Dec 16: "this weird bug with two scrolls"). Every other check hides them.
+Every ship also brings [docs/CHANGES-since-2026-12-02.md](docs/CHANGES-since-2026-12-02.md) up to date (what changed, where it
+   lives, its spec section): engineering catches up from it and HANDOFF.md, often after weeks away (Seth, Dec 19).
 5. The system itself, "North, taken apart" (https://claude.ai/artifact/8xmSY8Nvpm35QyBt9jvqEG), lives in `design-system/case`.
    refresh.sh copies the prototype in as `north.html`, captures every layer from it (`tools/ds/capture-case.js` into `img/`) and
    builds `parts.json` (`tools/ds/case-build.mjs`) from `parts.src.json`, `motion.json` and `DESIGN-RULES.md`. Never edit
