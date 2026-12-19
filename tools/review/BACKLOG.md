@@ -6,8 +6,10 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
-- (Dec 19 overnight) case-motion --all: closing c-Tooltip (Charts) moves 3px after you can see it, at 1024, 1280 and 1440 (not
-  1680 and up). The other 44 parts at six widths are still. Day runs open only each section's first part, so it was never seen.
+- (Dec 19 overnight; cause found Dec 19 day) case-motion --all: closing c-Tooltip (Charts) moves 1-3px after you can see it, at 1024,
+  1280 and 1440. It's the frame, not the chart: 500ms after the close, the frame's ResizeObserver (index.html kitLoad, `c._fro`)
+  refits the closed card (kitMeasure, kitFit) and its left moves 1.5-3.4px, the content having settled after the close's own fit
+  (no camera pan: `c._cam` stays null). Fit once the content has settled, before the card fades back, or let the late refit glide.
 - (Dec 19 overnight) north-turns at 2560: every run, alone, finds one or two single long frames, each time somewhere else (--all:
   Dashboard › Work stalls 175ms, Work › a task 276ms, both React's scheduler, and Marketing › Sales snaps 6px; then alone: Dashboard ›
   a question's sidebar snaps 7px; then Dashboard › Company Health snaps 6px). 1024 to 1920 clean at every width. Not one place, so
