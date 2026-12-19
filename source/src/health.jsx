@@ -66,7 +66,7 @@ export const LANES = [
   ["Customer Value", "Customer Value", 100, [
     ["GRR", "97.7%", 101, "101%", "pace 97.07%", null],
     ["Healthy ARR", "63%", 150, "2.1× target", "target 30%", null],
-    ["At-risk ARR", "$1.98M", 130, "Under ceiling", "ceiling $5.50M", null],
+    ["At-risk ARR", "$1.98M", 130, "$3.52M under", "ceiling $5.50M", null], // how far under, as its siblings say it ("5.9d over", "$227K under"): "Under ceiling" said ceiling twice beside its foot (overnight Dec 19)
     ["Downgrade + churn", "$773K", 129, "$227K under", "pace $1.00M", null],
     ["Expansion leads", "—", null, "No data", "No data connection", null]]],
   ["Expansion", "Sales", 74, [

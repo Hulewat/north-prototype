@@ -6,9 +6,6 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
-- (Dec 19 overnight, the phone walk) Customer Value's At-risk ARR tile says ceiling twice and cuts its number at 393: "ceiling $… · Under
-  ceiling" (health.jsx line 69). Its siblings say how far ("5.9d over", "$227K under"): "$3.52M under" would match them and drop the
-  repeat; the foot still cuts at 171px, which the tile's open view shows whole (Seth, Dec 17).
 - (Dec 18 day) case-turns at 2560: a React page error, "Failed to execute 'removeChild' on 'Node'" (bundle.js), in 1 of 3 runs on the v148 build; the other two clean. case-turns now names the open each page error came during (`(during …)`): run it `--all` three times, find the open, fix it at the source
 - (Dec 18 overnight) case-align --all: one part's name 2px off the shared edge (link › c-Calendar, at 234.4 against 232; its width was cut from the night's log, 1024 or 1280), and at 2560 the Overview's f-crew card opened with no name drawn (86 of 106 pages measured there, so likely pages not settled in time). At 1024 and 2560 by default, all 46 pages sit on the edge.
 - (Dec 18 overnight) case-turns --all and case-motion --all each ran past the 15 minutes the night gave them and were cut off (my limit, not a finding: case-align --all is about 20, and these weren't timed). Time both once in the day and write their times into CLAUDE.md, so the night gives them ~2x. Tonight they ran at 1024 and 2560 instead.
@@ -178,6 +175,8 @@ Your Day's ask and decisions running to the calendar's edge.
 - [Dec 19 overnight] lint 26 at 360 (Settings): the check measured a group's name against the phone's menu button once scrolled under
   it, and skipped a row the Ask North circle sat on. It now measures only against what scrolls with the name; Settings is clean at
   393 and 360, Dec 16's build still fails. "customer value, a week open" didn't land in a chat in two `desk --all` runs tonight.
+- [Dec 19 overnight] (the phone walk) Customer Value's At-risk ARR tile said ceiling twice ("ceiling $… · Under ceiling", its number cut
+  at 393). It now says how far under, as its siblings do: "$3.52M under" (health.jsx).
 - [Dec 19 overnight] foundation baseline: Agents at 1024 uses 12 and 11 for the strip's captions since Dec 18's "type never grows"
   (the captions step down with their picture), so the count rose 1 to 2 by design; recorded.
 - [Dec 18 overnight] Also fixed, found by tonight's checks: Sales' account executives' figures ran past the page's edge (team tick
