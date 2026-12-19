@@ -57,7 +57,7 @@ const watch = ({ act, ms }) => new Promise((res) => {
   frame(); /* the page as it was, before the click */ (0, eval)(act); requestAnimationFrame(tick); });
 
 (async () => {
-  const b = await chromium.launch(), bad = []; let n = 0;
+  const b = await chromium.launch(), bad = []; let n = 0, t0 = Date.now();
   for (const W of WIDTHS) {
     let at = "loading"; // which open a page error came from (Dec 18: a removeChild at 2560 with no place named)
     const q = await b.newPage({ viewport: { width: W, height: 900 } }), errs = []; q.on("pageerror", (e) => errs.push(`(during ${at}) ` + e.message + " " + ((e.stack || "").split("\n").slice(1, 4).map((l) => l.trim().replace(/https?:\/\/[^ )]*\//, "")).join(" < "))));
@@ -89,6 +89,9 @@ const watch = ({ act, ms }) => new Promise((res) => {
       for (let i = 1; i < (ALL ? k : Math.min(k, 2)); i++) await run(`${m} › example ${i + 1}`, `document.querySelectorAll("#exs button")[${i}].click()`); }
     errs.forEach((e) => bad.push(`${W}px page error: ${e}`));
     await q.close();
+    // each width reports as it finishes, with its time, so a run cut off still says what it saw (overnight Dec 19: --all ran past
+    // 40 minutes and printed nothing; the per-width times say what --all costs)
+    const mine = bad.filter((x) => x.startsWith(`${W}px `)); console.log(`${W}px done in ${Math.round((Date.now() - t0) / 1000)}s · ${mine.length ? mine.length + " regions jump" : "clean"}`); mine.forEach((x) => console.log("  " + x)); t0 = Date.now();
   }
-  await b.close(); console.log(`${n} opens and closes · ${bad.length ? bad.length + " regions jump" : "every region moves with the rest, and nothing moves once it's seen"}`); bad.forEach((x) => console.log("  " + x)); process.exit(bad.length ? 1 : 0);
+  await b.close(); console.log(`${n} opens and closes · ${bad.length ? bad.length + " regions jump" : "every region moves with the rest, and nothing moves once it's seen"}`); process.exit(bad.length ? 1 : 0);
 })();

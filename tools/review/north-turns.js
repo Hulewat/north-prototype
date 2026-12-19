@@ -129,7 +129,7 @@ const watch = ({ act, ms }) => new Promise((res) => {
   requestAnimationFrame(warm); });
 
 (async () => {
-  const b = await chromium.launch(), bad = []; let n = 0;
+  const b = await chromium.launch(), bad = []; let n = 0, t0 = Date.now();
   for (const W of WIDTHS) {
     const q = await b.newPage({ viewport: { width: W, height: 900 } }), errs = [];
     q.on("pageerror", (e) => errs.push(e.message + " " + ((e.stack || "").split("\n").slice(1, 4).map((l) => l.trim().replace(/https?:\/\/[^ )]*\//, "")).join(" < "))));
@@ -191,6 +191,7 @@ const watch = ({ act, ms }) => new Promise((res) => {
       await run(`${what} › Esc`, esc, 1400); await q.waitForTimeout(400); }
     errs.forEach((e) => bad.push(`${W}px page error: ${e}`));
     await q.close();
+    { const mine = bad.filter((x) => x.startsWith(`${W}px `)); console.log(`${W}px done in ${Math.round((Date.now() - t0) / 1000)}s · ${mine.length ? mine.length + " findings" : "clean"}`); mine.forEach((x) => console.log("  " + x)); t0 = Date.now(); } // each width as it finishes, with its time (overnight Dec 19: a cut-off --all printed nothing)
   }
-  await b.close(); console.log(`${n} opens and closes · ${bad.length ? bad.length + " findings" : "every region moves with the rest, and nothing moves once it's seen"}`); bad.forEach((x) => console.log("  " + x)); process.exit(bad.length ? 1 : 0);
+  await b.close(); console.log(`${n} opens and closes · ${bad.length ? bad.length + " findings" : "every region moves with the rest, and nothing moves once it's seen"}`); process.exit(bad.length ? 1 : 0);
 })();

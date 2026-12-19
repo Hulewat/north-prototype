@@ -20,7 +20,7 @@ const moved = (log) => { // the frames after it became visible for the last time
   let i = log.length - 1; while (i > 0 && log[i - 1].op > 0.1) i--; const seen = log.slice(i), a = seen[0]; if (!a) return null;
   const worst = seen.reduce((m, f) => Math.max(m, Math.abs(f.x - a.x), Math.abs(f.y - a.y), Math.abs(f.k - a.k) * 400), 0); return worst > 1.5 ? Math.round(worst) : 0; };
 (async () => {
-  const b = await chromium.launch(), bad = []; let n = 0;
+  const b = await chromium.launch(), bad = []; let n = 0, t0 = Date.now();
   for (const W of WIDTHS) {
     const q = await b.newPage({ viewport: { width: W, height: 860 } }); await q.goto(URL + "#overview"); await q.waitForTimeout(3000);
     const ids = await q.evaluate(() => [...document.querySelectorAll(".ri[data-id]")].map((e) => e.dataset.id).filter((x) => x.startsWith("s-")));
@@ -34,6 +34,7 @@ const moved = (log) => { // the frames after it became visible for the last time
       }
     }
     await q.close();
+    { const mine = bad.filter((x) => x.startsWith(`${W}px `)); console.log(`${W}px done in ${Math.round((Date.now() - t0) / 1000)}s · ${mine.length ? mine.length + " findings" : "clean"}`); mine.forEach((x) => console.log("  " + x)); t0 = Date.now(); } // each width as it finishes, with its time (overnight Dec 19: a cut-off --all printed nothing)
   }
-  await b.close(); console.log(`${n} opens and closes · ${bad.length ? bad.length + " move after they're seen" : "nothing moves once it's seen"}`); bad.forEach((x) => console.log("  " + x)); process.exit(bad.length ? 1 : 0);
+  await b.close(); console.log(`${n} opens and closes · ${bad.length ? bad.length + " move after they're seen" : "nothing moves once it's seen"}`); process.exit(bad.length ? 1 : 0);
 })();
