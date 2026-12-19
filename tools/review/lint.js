@@ -93,9 +93,13 @@ const HZ_CHECKS = () => {
     const r = drawn(h), over = (q) => q.left < r.left + Math.max(40, r.width * 0.5) && q.right > r.left;
     { const t = document.elementFromPoint(Math.min(innerWidth - 1, r.left + 4), Math.min(innerHeight - 1, Math.max(0, r.top + r.height / 2))); if (t && !h.contains(t) && !t.contains(h)) continue; } // under a sheet (a routine over Agents): not this page's spacing to judge
     let below = Infinity, above = Infinity;
+    // what floats over the page (the phone's menu button, its Ask North circle: outside the scroller the name scrolls in) is neither
+    // above nor below it, and doesn't hide what scrolls under it (overnight Dec 19: Settings at 360 read "Only you see it" 16px under
+    // the menu button once scrolled to the top, and 25px from a row the Ask North circle sat on)
+    const S = (() => { for (let a = h.parentElement; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (/auto|scroll/.test(c.overflowY) && a.scrollHeight > a.clientHeight + 1) return a; } return null; })();
     // a box a sheet covers isn't seen (Dec 17: Company Health's rows under an opened tile counted as 6px above the tile's name)
-    const seen = (e, q) => { const x = q.left + q.width / 2, y = q.top + q.height / 2; if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return true; const t = document.elementFromPoint(x, y); return !t || t === e || e.contains(t) || t.contains(e); };
-    for (const [e, q] of boxes) { if (h.contains(e) || e.contains(h) || !over(q)) continue;
+    const seen = (e, q) => { const x = q.left + q.width / 2, y = q.top + q.height / 2; if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return true; const t = document.elementFromPoint(x, y); return !t || t === e || e.contains(t) || t.contains(e) || (S && !S.contains(t) && !t.contains(S)); };
+    for (const [e, q] of boxes) { if (h.contains(e) || e.contains(h) || !over(q) || (S && !S.contains(e))) continue;
       if ((q.top >= r.bottom - 1 ? q.top - r.bottom < below : r.top - q.bottom < above) && !seen(e, q)) continue;
       if (q.top >= r.bottom - 1) below = Math.min(below, q.top - r.bottom); else if (q.bottom <= r.top + 1) above = Math.min(above, r.top - q.bottom); }
     if (!isFinite(below) || !isFinite(above) || below > 120) continue;
