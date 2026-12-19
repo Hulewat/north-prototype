@@ -1598,12 +1598,24 @@ export function syncRail() {
   const r = document.documentElement.classList, dock = r.contains("chat-dock") || (r.contains("chat-full") && !r.contains("ask-page")); // docked or full screen: the sidebar folds to its rail (not on the Ask North tab: that's a page, the sidebar stays as it is)
   // a file page open over the main panel holds the rail: a chat floating over it doesn't unfold the sidebar under the page
   // a narrow window (561-960, the narrow desktop) keeps the sidebar as its rail: there's no room for the full one beside the page
-  const want = r.contains("fm-paged") || matchMedia("(max-width: 960px)").matches || (dock ? !r.contains("side-open") : r.contains("side-rail"));
+  const narrow = matchMedia("(max-width: 960px)").matches; if (!narrow) r.remove("side-over"); // slid out over the page only while it's narrow
+  const want = r.contains("fm-paged") || (narrow && !r.contains("side-over")) || (!narrow && (dock ? !r.contains("side-open") : r.contains("side-rail")));
   if (r.contains("is-rail") !== want) { moving(); r.add("side-anim"); clearTimeout(syncRail.t); syncRail.t = setTimeout(() => r.remove("side-anim"), 640); } // folding transitions run only while it folds
   r.toggle("is-rail", want);
 }
 // crossing 960 folds or unfolds it as the window changes (Seth, Dec 18: the narrow desktop showed an old phone navigation instead)
 try { matchMedia("(max-width: 960px)").addEventListener("change", () => syncRail()); setTimeout(syncRail, 0); } catch (e) {}
+// below 960 the rail's button slides the whole sidebar out over the page, as Linear does in a narrow window, and the page stays
+// where it is (Seth, Dec 19: "yes like linear"). It goes back with the button, Esc, a tap anywhere off it, or a place picked in it.
+// The slide is the sidebar's own unfold (the width and labels' transitions), over the page instead of beside it (shell.html .side-over)
+export function sideOver(on) { const r = document.documentElement.classList; if (on === r.contains("side-over")) return; r.add("side-leaving"); clearTimeout(sideOver.t); sideOver.t = setTimeout(() => r.remove("side-leaving"), 460); r.toggle("side-over", on); syncRail(); } // side-leaving: its paper stays while it folds back over the page
+try {
+  // the tap that puts it back does only that, as a sheet's veil does: it doesn't also press what was under it
+  addEventListener("pointerdown", (e) => { if (document.documentElement.classList.contains("side-over") && !(e.target.closest && e.target.closest(".side"))) { sideOver(false); sideOver.eat = true; setTimeout(() => (sideOver.eat = false), 600); } }, true);
+  addEventListener("click", (e) => { if (sideOver.eat) { sideOver.eat = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && document.documentElement.classList.contains("side-over")) { e.stopPropagation(); sideOver(false); } }, true);
+  addEventListener("click", (e) => { if (document.documentElement.classList.contains("side-over") && e.target.closest && e.target.closest(".side .nav-row, .side .side-home, .side .acct")) setTimeout(() => sideOver(false), 0); }, true);
+} catch (e) {}
 // full screen = the page's own card. The frame opens from the card's rectangle to .main's (no flying content):
 // the thread's card fades as the frame grows, the full layout fades in once it has room, and closing reverses it.
 const rectOf = (r) => ({ left: r.left, top: r.top, width: r.width, height: r.height });

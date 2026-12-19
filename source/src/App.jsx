@@ -28,7 +28,7 @@ import { setOwn, GOAL_TILES, GOAL_IDS, GoalSide, goalOpenH, useGoalStore, needsC
 import { installHover } from "./hover.js";
 import "./agents-concept.jsx"; // the agents' live work (jobs, steering) that the rest of North reads
 import { AgentsTeams } from "./agents-team.jsx";
-import { Chat, CHAT_TILES, ChatVisual, EdgeFly, CARRY } from "./chat.jsx";
+import { Chat, CHAT_TILES, ChatVisual, EdgeFly, CARRY, sideOver } from "./chat.jsx";
 import { ArrPage } from "./arr.jsx";
 import { ARR, ARR_START, MOVES, MOVE_C, arrData, OCT_TARGET } from "./arr-data.js";
 import { Drop } from "./drop.jsx";
@@ -247,7 +247,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
         {/* the mark and the name take you Home, from anywhere */}
         <button type="button" className="side-home" aria-label="Ask North" onClick={() => onAsk && onAsk("")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
         {/* no search icon: Ask North (K) is the way in from anywhere; Work narrows its own list */}
-        <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; r.toggle(r.contains("chat-dock") || (r.contains("chat-full") && !r.contains("ask-page")) ? "side-open" : "side-rail"); window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
+        <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; if (matchMedia("(max-width: 960px)").matches) return sideOver(!r.contains("side-over")); /* narrow: over the page */ r.toggle(r.contains("chat-dock") || (r.contains("chat-full") && !r.contains("ask-page")) ? "side-open" : "side-rail"); window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
       </div>
       <nav>
         {NAV.map((s, si) => (

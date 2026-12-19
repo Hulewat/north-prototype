@@ -88,8 +88,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
-- Dec 18: below 960 the sidebar is its rail and its open/fold button steps out (it did nothing there). Should it slide the full
-  sidebar over the page instead, the way Linear does in a narrow window? Today: icons only, names on hover.
 Answered Dec 18, second round (closed): rows may keep a name, a detail, a status figure and a face (lint 25 stays a note, not a
 question); Settings' crew levels stay on hold; the Ask bubble stays on the cursor (what it covers is in the bubble too).
 Answered Dec 18 (closed): Sales' cut names show in full on hover; Your Day's 7 vs 6 is left to real data; every company number has

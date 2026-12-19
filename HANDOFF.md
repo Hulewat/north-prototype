@@ -356,7 +356,7 @@ One product, laid out for the room it has. Resizing never moves you: a window na
 | Width | What you get | Where |
 |---|---|---|
 | A phone, or a window 560 and under | North Mobile: its own app (section 7), at the same addresses | [`App.jsx` · `viewOf`](source/src/App.jsx) sets `html.is-mobile` |
-| 561 to 960 (the narrow desktop) | The desktop with its sidebar folded to the 64px rail, the page beside it with 32px gutters | [`chat.jsx` · `syncRail`](source/src/chat.jsx) |
+| 561 to 960 (the narrow desktop) | The desktop with its sidebar folded to the 64px rail (its button slides the sidebar out over the page), the page beside it with 32px gutters | [`chat.jsx` · `syncRail`](source/src/chat.jsx) |
 | 961 and up | The sidebar at 232 (or folded to its rail), the page in its card | `.app` in `shell.html` |
 | 961 and up, wide | The page's content keeps its width (1247 at most) and sits centred | `--cx` in `shell.html` |
 | 1500 and up | The scrollbar's room is kept on both sides, so the centre doesn't shift | `scrollbar-gutter` |
@@ -368,7 +368,9 @@ One product, laid out for the room it has. Resizing never moves you: a window na
 - **A skinny list keeps the name.** A board's list under 300 wide (1280 and below) drops each row's right side (date, status,
   figure); the selected one's detail beside it says it.
 - **Type never grows** as the window narrows, and nothing from a retired layout (a bottom bar, an old menu) draws at any width.
-- Below 960 the rail is the whole sidebar: its fold button steps out.
+- Below 960 the sidebar is its rail, and the rail's button slides the whole sidebar out over the page, as Linear does in a narrow
+  window; the page stays where it is. It goes back with the button, Esc, a tap off it (that tap does nothing else) or a place picked
+  in it ([`chat.jsx` · `sideOver`](source/src/chat.jsx), `.side-over` in `shell.html`).
 
 ---
 

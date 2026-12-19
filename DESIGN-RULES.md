@@ -7,7 +7,7 @@ These are the project layer read by the `craft-check` and `flow-audit` skills.
 ## Check as
 - **Who:** Beyonce only. Sam's seat is out of scope.
 - **Viewports:** a small laptop (1024) and a big monitor (2560) by day, every width from 1024 to 2560 overnight; 800 for the narrow desktop; an iPhone 15 (393 wide) for the phone. Check the phone whenever a change touches it.
-- **Resizing never moves you.** A desktop window narrowed to anything wider than a phone (561px and up) stays desktop, on the page you were on: under 960 it's the desktop with its sidebar folded to the rail, its pages laid out by their own width (Seth, Dec 18: the old phone layout there, a bottom bar and a menu, was "old ui"). The phone app takes over only at phone width (560 and under) or on a phone, and keeps the page's address so widening returns to it (Seth, Dec 16: "when i go 960 width on desktop it jumps me to the chat page… this needs to fixed asap").
+- **Resizing never moves you.** A desktop window narrowed to anything wider than a phone (561px and up) stays desktop, on the page you were on: under 960 it's the desktop with its sidebar folded to the rail (the rail's button slides the whole sidebar out over the page, as Linear does; Seth, Dec 19), its pages laid out by their own width (Seth, Dec 18: the old phone layout there, a bottom bar and a menu, was "old ui"). The phone app takes over only at phone width (560 and under) or on a phone, and keeps the page's address so widening returns to it (Seth, Dec 16: "when i go 960 width on desktop it jumps me to the chat page… this needs to fixed asap").
 
 ## Build and verify
 - **Build:** `cd source && node build.mjs && cp dist/north-home.html ../index.html`
