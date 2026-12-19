@@ -6,11 +6,12 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Dec 19 overnight, the phone walk) Customer Value's At-risk ARR tile says ceiling twice and cuts its number at 393: "ceiling $… · Under
+  ceiling" (health.jsx line 69). Its siblings say how far ("5.9d over", "$227K under"): "$3.52M under" would match them and drop the
+  repeat; the foot still cuts at 171px, which the tile's open view shows whole (Seth, Dec 17).
 - (Dec 18 day) case-turns at 2560: a React page error, "Failed to execute 'removeChild' on 'Node'" (bundle.js), in 1 of 3 runs on the v148 build; the other two clean. case-turns now names the open each page error came during (`(during …)`): run it `--all` three times, find the open, fix it at the source
 - (Dec 18 overnight) case-align --all: one part's name 2px off the shared edge (link › c-Calendar, at 234.4 against 232; its width was cut from the night's log, 1024 or 1280), and at 2560 the Overview's f-crew card opened with no name drawn (86 of 106 pages measured there, so likely pages not settled in time). At 1024 and 2560 by default, all 46 pages sit on the edge.
 - (Dec 18 overnight) case-turns --all and case-motion --all each ran past the 15 minutes the night gave them and were cut off (my limit, not a finding: case-align --all is about 20, and these weren't timed). Time both once in the day and write their times into CLAUDE.md, so the night gives them ~2x. Tonight they ran at 1024 and 2560 instead.
-- (Dec 18 overnight) lint's phone places "tile tooltip" and "pace at month end" are skipped on every run, on tonight's starting build too ("locator.click: Timeout 5000ms" on the fourth .mhm-key, the screen showing the Dashboard untouched), though the same steps pass on their own in a fresh browser. So the tile detail's title tooltip and the Pace lens at month end haven't been checked lately. Lint now says why a place is skipped and saves /tmp/lint-skip-*.png. Next: count .mhm-key in lint's page at that moment (a hidden copy is the likely target).
-- (Dec 18 overnight) lint 26 at 360 reads Settings' "Someone else sees it" against its first row once that row wraps to two lines ("Message or email / someone for you"): 7px to it, 16 above. The page reads right (the name on its card); the check should measure a name to its row's first line. And "customer value, a week open" landed in a chat once at 1366 in the --all sweep (navy chat words reported); three replays at 1280, 1366 and 1440 opened the week: watch it.
 - (Parked, Seth Dec 18: "that seems like a lot right?"; reopen only if he sees it on his monitor) Dec 17: Company Health arrives late at 2560: Dashboard › Company Health's page starts moving 0.75-1.2s after the click, some runs and not others, on the build before tonight's walk too (north-turns, the flow added tonight; 1024 passes). Its first draw (the heatmap's 35 squares, the ARR chart, the tiles) holds the turn; find what the mount spends and make the page start on time. Overnight Dec 18, profiled (2560, Dashboard › Company Health): two long tasks before the first frame, 233ms (the mount) and 435ms (the intro's first frame). Causes: (1) the page re-renders whole on every frame of its intro: two useReplay timers at CompanyHealth's root (P0, PF) drive the heatmap's 35 squares, the ARR chart, tiles and rows through props, so each frame reconciles the page; (2) two forced layouts at mount: the ARR chart (health.jsx O9's useLayoutEffect reads clientWidth, then sets state, re-rendering) and useBandUnder's getBoundingClientRect. The fix is structural, for the day: each part runs its own intro (its own useReplay, re-rendering only itself), and the chart takes its width from a ResizeObserver without a mount re-render. Not patched overnight.
 - Dec 17: Company Health's heatmap at 1024 shows four of its five columns and cuts the fourth mid-word at the card's edge ("Pipeline crea"); the fifth (Joint booked ARR … Felix health) is only reached by scrolling sideways, with nothing saying it's there. Same before tonight's walk.
 - (Dec 17, the review) Not yet on the hierarchy, still navy words: a file page and a doc page (rings, figures, a white box with
@@ -168,6 +169,17 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
+- [Dec 19 overnight] lint's phone places "tile tooltip" and "pace at month end" were skipped because the page had a dead zone: the
+  phone's Ask North button (a 64px circle) sat in a 353px box that took every tap along the screen's foot, so the bottom of the
+  Dashboard's tiles did nothing. Only its drawn circle takes a tap now (shell.html .mhm-orb); Work's phone top bar had the same fault
+  for rows scrolled under it (mwork.jsx .mwk-bar, now like every .nmc-top). lint 44 catches a box that draws nothing over a control;
+  a skipped place now counts as a finding. The two places run again and pass (the tooltip at 360 was a check misreading a tip
+  scrolled under the bar: check 15 fixed).
+- [Dec 19 overnight] lint 26 at 360 (Settings): the check measured a group's name against the phone's menu button once scrolled under
+  it, and skipped a row the Ask North circle sat on. It now measures only against what scrolls with the name; Settings is clean at
+  393 and 360, Dec 16's build still fails. "customer value, a week open" didn't land in a chat in two `desk --all` runs tonight.
+- [Dec 19 overnight] foundation baseline: Agents at 1024 uses 12 and 11 for the strip's captions since Dec 18's "type never grows"
+  (the captions step down with their picture), so the count rose 1 to 2 by design; recorded.
 - [Dec 18 overnight] Also fixed, found by tonight's checks: Sales' account executives' figures ran past the page's edge (team tick
   lists share one grid; lint 33); Agents' routines column at 1024 (heavy.js); the phone team pages' names 4px low and Agents' sections
   96 apart (same.js); the phone's ARR chart squeezing its words at 360 (lint 5 at 360); the phone chat's tick rows' figures in their
