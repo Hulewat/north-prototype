@@ -350,6 +350,7 @@ None.
 - Routines are offered in context, at the moment they'd help.
 - A routine is built around the person: what North saw them do a lot, the way they do it. It carries no preset filters (Only deals over $20K, Only Sales campaigns); narrowing it is theirs to say, in their own words, in what it does (Seth, Dec 16).
 - A routine is its owner's: it shows on their Agents page and answers to them only (routines.jsx mine()). Anyone else sees what it makes only when the owner shares it (Seth, Dec 16).
+- A routine is personal, and so is who uses one: North never tells anyone that someone else asks for the same thing or runs the same routine, and never offers to join two people's routines (Seth, Dec 19: "if someone wants to use the same routine we don't need to let the other person know. It's personalized and who cares. I don't care what routines Tony uses").
 - A routine that would help the whole team can be shared: its owner's Share with <team> hands it to the team as an offer, theirs to take (a copy each, never turned on for them). Shared routines are the company's playbook, and the only routines leadership sees besides its own: who started it and how many on the team use it, never anyone's personal ones (Seth, Dec 16: "an easy way in"; leadership seeing everything "could get overwhelming").
 - Deals are scored.
 - Meeting tasks reach you as cards, and "done" goes back to whoever asked.

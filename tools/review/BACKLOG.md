@@ -15,7 +15,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   at 2560 before calling it noise.
 - (Dec 18 overnight) case-align --all: one part's name 2px off the shared edge (link › c-Calendar, at 234.4 against 232; its width was cut from the night's log, 1024 or 1280), and at 2560 the Overview's f-crew card opened with no name drawn (86 of 106 pages measured there, so likely pages not settled in time). At 1024 and 2560 by default, all 46 pages sit on the edge.
 - (Parked, Seth Dec 18: "that seems like a lot right?"; reopen only if he sees it on his monitor) Dec 17: Company Health arrives late at 2560: Dashboard › Company Health's page starts moving 0.75-1.2s after the click, some runs and not others, on the build before tonight's walk too (north-turns, the flow added tonight; 1024 passes). Its first draw (the heatmap's 35 squares, the ARR chart, the tiles) holds the turn; find what the mount spends and make the page start on time. Overnight Dec 18, profiled (2560, Dashboard › Company Health): two long tasks before the first frame, 233ms (the mount) and 435ms (the intro's first frame). Causes: (1) the page re-renders whole on every frame of its intro: two useReplay timers at CompanyHealth's root (P0, PF) drive the heatmap's 35 squares, the ARR chart, tiles and rows through props, so each frame reconciles the page; (2) two forced layouts at mount: the ARR chart (health.jsx O9's useLayoutEffect reads clientWidth, then sets state, re-rendering) and useBandUnder's getBoundingClientRect. The fix is structural, for the day: each part runs its own intro (its own useReplay, re-rendering only itself), and the chart takes its width from a ResizeObserver without a mount re-render. Not patched overnight.
-- Dec 17: Company Health's heatmap at 1024 shows four of its five columns and cuts the fourth mid-word at the card's edge ("Pipeline crea"); the fifth (Joint booked ARR … Felix health) is only reached by scrolling sideways, with nothing saying it's there. Same before tonight's walk.
 - (Dec 17, the review) Not yet on the hierarchy, still navy words: a file page and a doc page (rings, figures, a white box with
   an edge around the rings, ~5px ring labels), the phone's call and need pages' title indented ~35px off the gutter by the face.
 - (Dec 17) shoot.js can't reach the phone's jobs sheet, meeting faces, date menu, task page or transcript (on main too): its
@@ -30,13 +29,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 - The narrow desktop (561–960 wide) is what anyone shrinking a window sees, and only lint 34 (type at 959) opens it: lint's desk
   pass, case-align and north-turns' --all still start at 1024 (turn() now runs there, Dec 18 day; north-turns takes --w 900,600).
   Add 800 to the day checks and every width down to 561 to `--all`.
-- Idea, yes (Dec 15): a routine shows it's earning its keep. Under "Routine · on", one line from its last run read from the
-  routine's runs (when it was drafted, who it was shared with, how many opened it); three runs nobody opened turn the line into
-  the offer to turn it off. Desktop card, its Agents tile and the phone.
-- Idea, yes (Dec 15): skip one run instead of turning it off. Beside Turn off, the next run named with Skip it; skipping says
-  what happens instead ("Orin won't draft Dec 21's; back on the 28th") with Undo. Same snooze language as Not now.
-- Idea, yes (Dec 15): the offer brings in whoever asks for the same thing ("Jordan asks Orin for this too. Make it one routine
-  for both of you?"); approved, it drafts once and reaches both, private to each until shared. Needs a sample second asker.
 - The deck-review routine, once on, still says "See the comments" as a button; the sync doc shows its draft on the card now
   (Seth, Dec 15). Show the deck with its comments the same way?
 - Flaky check: case-align.js --all once found no name on Crew opened from the Overview at 1680 (Dec 15, before the checks moved to 1024 to 2560); the rerun passed. Crew's
@@ -88,6 +80,9 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   (design-system/case/index.html BUILD.topics, BUILD.dashboard).
 
 ## Needs Seth
+Answered Dec 19 (closed): below 960 the rail's button slides the sidebar out over the page, like Linear (built); the three routine
+ideas from Dec 15 are dropped: no last-run line, no Skip it (Turn off covers it), and no joining two people's routines (a routine is
+personal: DESIGN-RULES); the heatmap's scroll bar at 1024 was his Dec 18 call and stays.
 Answered Dec 18, second round (closed): rows may keep a name, a detail, a status figure and a face (lint 25 stays a note, not a
 question); Settings' crew levels stay on hold; the Ask bubble stays on the cursor (what it covers is in the bubble too).
 Answered Dec 18 (closed): Sales' cut names show in full on hover; Your Day's 7 vs 6 is left to real data; every company number has
