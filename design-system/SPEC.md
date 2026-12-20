@@ -183,6 +183,11 @@ ellipsis; inside something you open, opening it shows the rest; on its own, a cl
   folds away if your words are about something else (DESIGN-RULES "Asking").
 - **⌥-click** points at a chart or a bar.
 - **Hold Control** to talk; let go to send ([`voice.jsx`](../source/src/voice.jsx)).
+- **Say it to what needs you** ([`needs-voice.js` · `sayToList`](../source/src/needs-voice.js)): "next", "do it", "not now" and "back"
+  work every list of what needs you, said or typed, desktop and phone (DESIGN-RULES "Saying it to what needs you"). A list
+  registers while it's on screen with `useSayList(id, { el, items })` (each item: `k`, `t`, `who`, `can`, `by`, `does`, `open`,
+  `act`, `aside`); a page one opens into registers with `useSayPage`, and the newest is the open one. Page commands answer first,
+  then these. A conversation with people in it (`html.chat-people`) keeps short words for itself.
 
 ---
 

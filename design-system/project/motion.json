@@ -1057,6 +1057,46 @@
       "targets": ".mg-full, .mg-ev"
     },
     {
+      "key": "say.handOff",
+      "label": "The plan: one hand-off after the next (s)",
+      "type": "number",
+      "value": 0.65,
+      "min": 0.2,
+      "max": 1.5,
+      "step": 0.05,
+      "targets": ".plc, .nd-row, .ndp"
+    },
+    {
+      "key": "say.settle",
+      "label": "The plan: says where they went, after the last (s)",
+      "type": "number",
+      "value": 0.7,
+      "min": 0.2,
+      "max": 1.5,
+      "step": 0.05,
+      "targets": ".plc, .nd-row, .ndp"
+    },
+    {
+      "key": "say.nextGap",
+      "label": "A page closing, then the next one opening (s)",
+      "type": "number",
+      "value": 0.38,
+      "min": 0.1,
+      "max": 0.8,
+      "step": 0.02,
+      "targets": ".plc, .nd-row, .ndp"
+    },
+    {
+      "key": "say.kbWait",
+      "label": "Phone: opens once the keyboard is down, after (s)",
+      "type": "number",
+      "value": 0.36,
+      "min": 0.1,
+      "max": 0.8,
+      "step": 0.02,
+      "targets": ".plc, .nd-row, .ndp"
+    },
+    {
       "key": "chat.open",
       "label": "Opens / moves / docks",
       "type": "easing",

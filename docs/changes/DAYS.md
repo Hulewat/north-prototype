@@ -1,12 +1,13 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`93644ce`](https://github.com/Hulewat/north-prototype/commit/93644ce20280446a0523f6049b0a6d1ffd6ded06). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 761 changes over 18 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 767 changes over 19 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Sat Dec 19, 2026](#sat-dec-19-2026) | 28 | 7 | 4 |
+| [Sun Dec 20, 2026](#sun-dec-20-2026) | 1 | 1 | 1 |
+| [Sat Dec 19, 2026](#sat-dec-19-2026) | 33 | 7 | 7 |
 | [Fri Dec 18, 2026](#fri-dec-18-2026) | 54 | 23 | 4 |
 | [Thu Dec 17, 2026](#thu-dec-17-2026) | 38 | 24 | 10 |
 | [Wed Dec 16, 2026](#wed-dec-16-2026) | 75 | 39 | 32 |
@@ -25,9 +26,15 @@ Newest day first; within a day, in the order they were made. Each line is one co
 | [Thu Nov 19, 2026](#thu-nov-19-2026) | 11 | 11 | 0 |
 | [Wed Nov 18, 2026](#wed-nov-18-2026) | 31 | 28 | 4 |
 
+## Sun Dec 20, 2026
+
+1 change.
+
+- [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) **product**, **rules**, **spec**, **design system**, **checks**, **docs** · Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day, Work, Sam's board, the phone's calls and Work; needs-voice.js). 'Take care of these' plans the lot as one card (asks.jsx PlanCard): who'd take each, what's still yours; one OK hands them off. Pacing in motion-spec.js say; rules, spec, DraftCard and the catch-up updated
+
 ## Sat Dec 19, 2026
 
-28 changes. North, taken apart published as v150.
+33 changes. North, taken apart published as v150.
 
 - [`9dbb0ee`](https://github.com/Hulewat/north-prototype/commit/9dbb0ee1f13a4d9b53349766eb3e4c6ac7bf970d) **design system**, **checks**, **docs** · Rebuilt from the product with films (refresh.sh --films, Dec 19 overnight)
 - [`cb227ce`](https://github.com/Hulewat/north-prototype/commit/cb227ce3905cf5db39e05f69716b06e72393ab61) **checks** · lint 42 (a wrapped line starts at its row's edge: Seth Dec 18, the calendar's switch under Tuesday) and 43 (the phone's chat has Watching and Files, as desktop's: Seth Dec 18), each proven on the build before its fix and clean on tonight's
@@ -57,6 +64,11 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`e698e73`](https://github.com/Hulewat/north-prototype/commit/e698e73a465817ced25d40d6b7603562d8116cee) **design system** · published.txt: the Dec 19 ship, North taken apart v150
 - [`c963b63`](https://github.com/Hulewat/north-prototype/commit/c963b63a44b3b87bd3e2b02cd08c9b90c0aa6a68) **spec**, **docs**, **other** · Engineering catch-up: what changed since the Dec 2 handoff (541 commits: the twelve big ones, where each lives, its spec section, new files, week by week); linked from HANDOFF.md, kept current with every ship
 - [`93644ce`](https://github.com/Hulewat/north-prototype/commit/93644ce20280446a0523f6049b0a6d1ffd6ded06) **other** · CLAUDE.md: indent the changelog line under step 4
+- [`de6ffb9`](https://github.com/Hulewat/north-prototype/commit/de6ffb9dbe068265e360068dbf39ac4eacd6b173) **spec**, **checks**, **docs**, **other** · Engineering catch-up from the first handoff (Nov 18), not just Dec 2: docs/CHANGES.md, and four lists written from git by tools/review/changes.mjs in every refresh: every change by day (DAYS), every rule and spec section with when it came in and changed (RULES), every component the system shows with where it lives and every change to it (COMPONENTS), every token and timing with was/now (TOKENS). Hashes, not tags (GitHub has none). Backlog: stray screenshots in source/, a stale manifest.json (Seth, Dec 19: "they do miss things like that")
+- [`409a68a`](https://github.com/Hulewat/north-prototype/commit/409a68aa69a37bb3b50d4f078fe81c327377ebff) **other** · README: the catch-up is the first link, so anyone opening the repo after time away sees it (Seth, Dec 19: 'if it's in there they'll see it')
+- [`e1d9ebb`](https://github.com/Hulewat/north-prototype/commit/e1d9ebbbdb699c8fd1f2425b160d6ea3b682a99e) **spec**, **docs**, **other** · Spec, README and catch-up say where Avatar Studio's code lives (Hulewat/north-avatar-studio, private) and how North uses it: a link from Settings, the avatar shown (Riyon asked, Dec 19)
+- [`47a4a18`](https://github.com/Hulewat/north-prototype/commit/47a4a185d3b7c73344d3798e0a191f1add9528ed) **spec**, **checks** · doccheck 7: every outside site the product sends people to is named in the spec, or is sample content (Seth, Dec 19: 'why didn't we have that in the first place': Settings linked Avatar Studio and its code wasn't in the spec). The spec names the studio's live address
+- [`eb34811`](https://github.com/Hulewat/north-prototype/commit/eb348110ef0fd064e23c075d56926721f05b7a0b) **checks**, **other** · Every ship reaches main through a pull request, so engineering is told the moment it lands; 'Heads-up:' in the title for anything that breaks what they build against (Seth, Dec 19)
 
 ## Fri Dec 18, 2026
 

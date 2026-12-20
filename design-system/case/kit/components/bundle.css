@@ -9438,7 +9438,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
    the foot is its one move. The same card on the phone (rising over the ask bar) and on desktop (in the conversation) */
 .mtc { --mt-paper: var(--paper); --mt-shell: var(--tray); --mt-line: var(--line); --mt-grey: var(--mute); --mt-sub: #545454; position: relative; border-radius: 10px; padding: 1px 1px 0; background: var(--mt-shell); text-align: left; color: var(--navy, var(--navy)); }
 .mtc-p { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 14px 16px 12px; border-radius: 9px; background: var(--mt-paper); }
-.mtc-x { position: absolute; top: 10px; right: 10px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy, var(--navy)); cursor: pointer; }
+.mtc-x { position: absolute; top: 10px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy, var(--navy)); cursor: pointer; }
 .mtc-x:hover { background: rgba(9,53,85,.06); }
 .mtc-t { width: calc(100% - 36px); height: 28px; margin: 0 0 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--navy, var(--navy)); outline: none; text-overflow: ellipsis; }
 b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
@@ -9474,8 +9474,18 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .mtc-go.is-work { cursor: default; } .mtc-ds { display: grid; color: var(--navy, var(--navy)); }
 .mtc-go.is-done span { color: var(--navy, var(--navy)); }
 /* on the phone: over light glass, just above the ask bar */
+/* the plan ("take care of these", asks.jsx PlanCard): the meeting card's own parts in two named groups, what North hands off
+   (× keeps one yours) and what's still yours (a tap opens it). A row handed off ticks in the ×'s place */
+.plc .mtc-q.plc-h { padding-right: 36px; } .plc .mtc-q.plc-h:first-child, .plc .mtc-x + .mtc-q.plc-h { margin-top: 0; }
+.plc .mtc-p > .plc-take:first-child { margin-top: -14px; } /* no title over them: the rows start at the paper's top edge */
+.plc .plc-t { height: auto; }
+.plc-st { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--navy); }
+.plc-yours button, .plc-yours span { padding-block: 8px; }
+.plc-yours span { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-inline: 16px; box-shadow: 0 .5px 0 var(--mt-line); }
+.plc-yours b { flex: 1; min-width: 0; }
+.mtc-go.is-done:disabled { cursor: default; } .mtc-go.is-done:disabled span, .mtc-go.is-done:disabled svg { opacity: 1; }
 .mtc-rise { position: absolute; z-index: 97; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); max-height: calc(100% - 160px); overflow-y: auto; border-radius: 10px; touch-action: none; }
-.mtc-rise .mtc-x { width: 36px; height: 36px; }
+.mtc-rise .mtc-x { width: 36px; height: 36px; right: 6px; } /* its centre on the rows' × (24px in), one column of them */
 /* on desktop's calendar: a meeting North is still setting up, pencilled in */
 .mg-ev, .mg-chip { transition: background-color .7s cubic-bezier(.22,1,.36,1); }
 .mg-ev.is-working, .mg-chip.is-working { background: var(--well, var(--line)) !important; }

@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`93644ce`](https://github.com/Hulewat/north-prototype/commit/93644ce20280446a0523f6049b0a6d1ffd6ded06). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -216,6 +216,17 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | Anything that only touches you (a task for yourself, a reminder) just happens, with Undo in the toast. | Dec 3 | Dec 3 · [`a8f3cbe`](https://github.com/Hulewat/north-prototype/commit/a8f3cbe953471275f6c1506027ff143551113619) |
 | Then the work is visible where it lands: pencilled in on the tray's grey, the agent's working mark, the step lit up in action tense, filling in when… | Dec 3 | Dec 3 · [`a8f3cbe`](https://github.com/Hulewat/north-prototype/commit/a8f3cbe953471275f6c1506027ff143551113619) |
 
+### Saying it to what needs you
+
+| Rule | Since | Last changed |
+|---|---|---|
+| The same words work on every list of what needs you, said or typed, desktop and phone: Your Day's Needs you, Work, Sam's board, the phone's calls and… | Dec 20 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) |
+| With nothing open, "do it" opens the first one instead: you see it before it's done. | Dec 20 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) |
+| In a conversation with people, short words are for them: "yes" there is a reply, never a decision. Only the plan in front of you takes a yes there. | Dec 20 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) |
+| "Take care of these" (or "handle my to-dos", "deal with what's waiting on me") plans what's on screen, else everything that needs you: what North can… | Dec 20 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) |
+| "Do them all" and "approve all" still just do them: they already say all. | Dec 20 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) |
+| Opening something you can see needs no word from North: on the phone a voice-opened page shows no toast; what it did (made, snoozed, handed off) does. | Dec 20 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) |
+
 ### Asking: K points, ⌘K just asks
 
 | Rule | Since | Last changed |
@@ -397,6 +408,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 20 | [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) | Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day… | Saying it to what needs you | +17 −0 |
 | Dec 19 | [`444f773`](https://github.com/Hulewat/north-prototype/commit/444f77396646c84d14dc312bf3fc862d334fd518) | Seth's Dec 19 answers: a routine is personal, so North never tells anyone who else uses one (rules); the three routine ideas dropped; the heatmap's scroll bar stays (his Dec 18 call) | Signature moments (where flow-audit pushes) | +1 −0 |
 | Dec 19 | [`c6a3b54`](https://github.com/Hulewat/north-prototype/commit/c6a3b546fadbb25e4e4f72f6eeba1d04854414d3) | Below 960 the rail's button slides the whole sidebar out over the page, as Linear does (Seth: yes like linear); Esc, a tap off it (which does nothing else) or a place picked puts it back; rules and spec | Check as | +1 −1 |
 | Dec 19 | [`b445c20`](https://github.com/Hulewat/north-prototype/commit/b445c2095e30450e817f657af47beaeff5015962) | Rules and spec: only what's drawn takes a tap (the North button's circle, not its box); the lint row names 44 and a place it can't reach | Phone | +1 −0 |
@@ -519,7 +531,7 @@ The spec's sections, in order, with when their text came in and last changed. **
 
 | Section | Since | Last changed | Since Dec 2 |
 |---|---|---|---|
-| North: engineering handoff | Dec 18 | Dec 19 · [`c963b63`](https://github.com/Hulewat/north-prototype/commit/c963b63a44b3b87bd3e2b02cd08c9b90c0aa6a68) | new |
+| North: engineering handoff | Dec 18 | Dec 19 · [`47a4a18`](https://github.com/Hulewat/north-prototype/commit/47a4a185d3b7c73344d3798e0a191f1add9528ed) | new |
 | 0. How to read the prototype | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
 | 1. Foundation | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | Words by role (the hierarchy) | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
@@ -537,14 +549,14 @@ The spec's sections, in order, with when their text came in and last changed. **
 | 2.6 Checkbox | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 2.7 Fields | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 2.8 One tooltip | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
-| 2.9 Keyboard | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
+| 2.9 Keyboard | Nov 18 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) | changed |
 | 3.1 One transition | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 3.2 Timings | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
 | 4. Charts | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 4.1 The grammar (every chart) | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 4.2 The chart set | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 5. Window sizes and devices | Dec 18 | Dec 19 · [`c6a3b54`](https://github.com/Hulewat/north-prototype/commit/c6a3b546fadbb25e4e4f72f6eeba1d04854414d3) | new |
-| 6. Pages (desktop) | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
+| 6. Pages (desktop) | Nov 18 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) | changed |
 | 7. The phone (North Mobile) | Dec 18 | Dec 19 · [`b445c20`](https://github.com/Hulewat/north-prototype/commit/b445c2095e30450e817f657af47beaeff5015962) | new |
 | 8. The details | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
 | 9. Meetings calendar | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
@@ -555,6 +567,10 @@ The spec's sections, in order, with when their text came in and last changed. **
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 20 | [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) | Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day… | 2.9 Keyboard; 6. Pages (desktop) | +9 −0 |
+| Dec 19 | [`47a4a18`](https://github.com/Hulewat/north-prototype/commit/47a4a185d3b7c73344d3798e0a191f1add9528ed) | doccheck 7: every outside site the product sends people to is named in the spec, or is sample content (Seth, Dec 19: 'why didn't we have that in the first place': Settings linked Avatar Studio and its code wasn't in the… | North: engineering handoff | +1 −1 |
+| Dec 19 | [`e1d9ebb`](https://github.com/Hulewat/north-prototype/commit/e1d9ebbbdb699c8fd1f2425b160d6ea3b682a99e) | Spec, README and catch-up say where Avatar Studio's code lives (Hulewat/north-avatar-studio, private) and how North uses it: a link from Settings, the avatar shown (Riyon asked, Dec 19) | North: engineering handoff | +1 −0 |
+| Dec 19 | [`de6ffb9`](https://github.com/Hulewat/north-prototype/commit/de6ffb9dbe068265e360068dbf39ac4eacd6b173) | Engineering catch-up from the first handoff (Nov 18), not just Dec 2: docs/CHANGES.md, and four lists written from git by tools/review/changes.mjs in every refresh: every change by day (DAYS), every rule and spec section… | North: engineering handoff | +1 −1 |
 | Dec 19 | [`c963b63`](https://github.com/Hulewat/north-prototype/commit/c963b63a44b3b87bd3e2b02cd08c9b90c0aa6a68) | Engineering catch-up: what changed since the Dec 2 handoff (541 commits: the twelve big ones, where each lives, its spec section, new files, week by week); linked from HANDOFF.md, kept current with every ship | North: engineering handoff | +1 −0 |
 | Dec 19 | [`c6a3b54`](https://github.com/Hulewat/north-prototype/commit/c6a3b546fadbb25e4e4f72f6eeba1d04854414d3) | Below 960 the rail's button slides the whole sidebar out over the page, as Linear does (Seth: yes like linear); Esc, a tap off it (which does nothing else) or a place picked puts it back; rules and spec | 5. Window sizes and devices | +4 −2 |
 | Dec 19 | [`b445c20`](https://github.com/Hulewat/north-prototype/commit/b445c2095e30450e817f657af47beaeff5015962) | Rules and spec: only what's drawn takes a tap (the North button's circle, not its box); the lint row names 44 and a place it can't reach | 7. The phone (North Mobile); 10. The rules as checks | +2 −1 |

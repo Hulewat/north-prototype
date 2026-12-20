@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`93644ce`](https://github.com/Hulewat/north-prototype/commit/93644ce20280446a0523f6049b0a6d1ffd6ded06). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -23,7 +23,7 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [Card](#card) | Surfaces | 31 | 57 | Dec 18 |
 | [Sidebar](#sidebar) | Surfaces | 12 | 25 | Dec 19 |
 | [Deck](#deck) | Cards | 8 | 9 | Dec 18 |
-| [NeedsYou](#needsyou) | Cards | 13 | 37 | Dec 18 |
+| [NeedsYou](#needsyou) | Cards | 14 | 38 | Dec 20 |
 | [Calendar](#calendar) | Cards | 12 | 29 | Dec 18 |
 | [MonthSoFar](#monthsofar) | Cards | 8 | 10 | Dec 14 |
 | [TheirSide](#theirside) | Cards | 1 | 1 | Dec 14 |
@@ -35,14 +35,14 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [ListRow](#listrow) | Lists | 7 | 14 | Dec 18 |
 | [TickRows](#tickrows) | Lists | 14 | 15 | Dec 17 |
 | [Checkbox](#checkbox) | Lists | 4 | 5 | Dec 14 |
-| [WorkList](#worklist) | Lists | 14 | 29 | Dec 19 |
+| [WorkList](#worklist) | Lists | 15 | 30 | Dec 20 |
 | [Toast](#toast) | Chat | 6 | 7 | Dec 15 |
 | [ChatHome](#chathome) | Chat | 4 | 8 | Dec 15 |
 | [Thread](#thread) | Chat | 8 | 17 | Dec 18 |
 | [ConversationList](#conversationlist) | Chat | 13 | 25 | Dec 18 |
 | [Answer](#answer) | Chat | 8 | 9 | Dec 9 |
 | [AnswerActions](#answeractions) | Chat | 7 | 8 | Dec 16 |
-| [DraftCard](#draftcard) | Chat | 2 | 2 | Dec 3 |
+| [DraftCard](#draftcard) | Chat | 3 | 3 | Dec 20 |
 | [GoogleChat](#googlechat) | Chat | 11 | 13 | Dec 16 |
 | [ChatBar](#chatbar) | Chat | 13 | 18 | Dec 18 |
 | [TopBar](#topbar) | Phone | 9 | 17 | Dec 19 |
@@ -410,8 +410,9 @@ Cards. Lives in `teams.jsx` DeckCover, `files.jsx` DeckView, any line naming `.t
 
 ## NeedsYou
 
-Cards. Lives in `goals.jsx` NeedsYou, any line naming `.nd-…`. [Its README](../../design-system/project/components/NeedsYou/README.md). 13 changes since the Dec 2 handoff, 37 in all.
+Cards. Lives in `goals.jsx` NeedsYou, any line naming `.nd-…`. [Its README](../../design-system/project/components/NeedsYou/README.md). 14 changes since the Dec 2 handoff, 38 in all.
 
+- Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day, Work, Sam's board, the phone's calls and Work; needs-voice.js). 'Take care of these' plans the lot as one card (asks.jsx PlanCard): who'd take each, what's still yours; one OK hands them off. Pacing in motion-spec.js say; rules, spec, DraftCard and the catch-up updated
 - Dec 18 · [`801f26b`](https://github.com/Hulewat/north-prototype/commit/801f26babd84c8d92394603e1ead25595fbfc0f5) A routine's second move is Edit, North's outline with no fill, on desktop and the phone (Cancel too while editing); lint 40 (Seth: just blue outline button no fill and dont say it)
 - Dec 18 · [`42bb4d2`](https://github.com/Hulewat/north-prototype/commit/42bb4d2f6bf6d86fb7a233e25f30ad88ddd177e0) The narrow desktop (561-960) is the desktop on its rail: the retired phone UI is gone at every width, pages re-lay out by their own width, turn() runs there; a skinny board list drops its right side; lints 36 and 37 (Seth: 9 is old ui; when we get this skinny remove the right side content)
 - Dec 18 · [`8543e2a`](https://github.com/Hulewat/north-prototype/commit/8543e2adbf7953f15c4d7bd2ecfade14f62f0bb0) Type never grows as the window narrows: the narrow desktop keeps desktop sizes, the Agents strip's captions step down with their pictures; lint 34
@@ -715,8 +716,9 @@ Lists. Lives in `teams.jsx` DealSteps, `actions.jsx` Check, any line naming `.rx
 
 ## WorkList
 
-Lists. Lives in `work.jsx` WorkRows, `work.jsx` ProgTile, `mwork.jsx` MWork. [Its README](../../design-system/project/components/WorkList/README.md). 14 changes since the Dec 2 handoff, 29 in all.
+Lists. Lives in `work.jsx` WorkRows, `work.jsx` ProgTile, `mwork.jsx` MWork. [Its README](../../design-system/project/components/WorkList/README.md). 15 changes since the Dec 2 handoff, 30 in all.
 
+- Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day, Work, Sam's board, the phone's calls and Work; needs-voice.js). 'Take care of these' plans the lot as one card (asks.jsx PlanCard): who'd take each, what's still yours; one OK hands them off. Pacing in motion-spec.js say; rules, spec, DraftCard and the catch-up updated
 - Dec 19 · [`7e25dba`](https://github.com/Hulewat/north-prototype/commit/7e25dbaf9d10e2bdb685c41dc8e4d7c2e2e0213e) Work's phone top bar takes taps only on its buttons, as every other top bar (.nmc-top): its full-width bar caught taps on the rows scrolled under it; lint 44 reads a box whose picture draws there as drawn (the face stacks), check 15 doesn't call a tooltip scrolled under the bar opened behind it
 - Dec 17 · [`e0a1b2c`](https://github.com/Hulewat/north-prototype/commit/e0a1b2c503f096bd7585edbf8b5890507fe1090d) Your Day walks onto the hierarchy (desktop and phone, and the meeting, call and task it opens): words in graphite, detail in slate, navy only on moves and today's chip; the decisions a group step under the ask, the calendar a section step under them; the phone's sections 80 apart; one shared hook (hz.js) turns the layer on per page
 - Dec 16 · [`80cfd46`](https://github.com/Hulewat/north-prototype/commit/80cfd4635a9507c6df2820e84c35693be5f296cc) Breakdown: figures before the chart, chart on the page's edge (axis gutter fits its labels), no logo before North's read, no title in the phone's top bar on scroll; lint checks the top bar
@@ -860,8 +862,9 @@ Chat. Lives in `chat.jsx` AgentActs, `chat.jsx` ActBtn, `chat.jsx` ActIcon, any 
 
 ## DraftCard
 
-Chat. Lives in `asks.jsx` MeetCard, `asks.jsx` SendCard. [Its README](../../design-system/project/components/DraftCard/README.md). 2 changes since the Dec 2 handoff, 2 in all.
+Chat. Lives in `asks.jsx` MeetCard, `asks.jsx` SendCard, `asks.jsx` PlanCard, any line naming `.plc`, `.plc-…`. [Its README](../../design-system/project/components/DraftCard/README.md). 3 changes since the Dec 2 handoff, 3 in all.
 
+- Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day, Work, Sam's board, the phone's calls and Work; needs-voice.js). 'Take care of these' plans the lot as one card (asks.jsx PlanCard): who'd take each, what's still yours; one OK hands them off. Pacing in motion-spec.js say; rules, spec, DraftCard and the catch-up updated
 - Dec 3 · [`7dffb09`](https://github.com/Hulewat/north-prototype/commit/7dffb09a5dd2404478071c09e5b0017c630f76f8) Say the verb for tasks and messages: 'remind Paul to…' and 'tell Lisa…' rise as a card (who, what, when or where), send, then show it going; 'remind me to…' just happens with Undo. What's due sits over the day's hours on phone and desktop. Voice on desktop goes through the card too. Fix: name said twice on a goal
 - Dec 3 · [`e622b70`](https://github.com/Hulewat/north-prototype/commit/e622b70699c58ef71adea98657b062fce3f97e67) Say the verb, North brings the rest: meetings from anywhere. One shared card (who + why, when + why, the chart), Book it, then the work shows where it lands. Phone: card rises over the ask bar on any page, and in conversations. Desktop: K or ⌘K, the card in the conversation, booked meetings on the calendar pencilled in until set up. Fix: stretched faces; lint checks faces stay square
 
@@ -988,29 +991,29 @@ Every file in `source/src` that's still there, by how much it changed since the 
 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
-| `shell.html` | 202 | 380 | Dec 19 |
-| `chat.jsx` | 60 | 89 | Dec 19 |
+| `shell.html` | 203 | 381 | Dec 20 |
+| `chat.jsx` | 61 | 90 | Dec 20 |
 | `App.jsx` | 52 | 102 | Dec 19 |
 | `teams.jsx` **new** | 52 | 52 | Dec 18 |
-| `files.jsx` | 44 | 51 | Dec 18 |
-| `ds.jsx` **new** | 31 | 31 | Dec 19 |
-| `mmeet.jsx` **new** | 25 | 25 | Dec 18 |
+| `files.jsx` | 45 | 52 | Dec 20 |
+| `ds.jsx` **new** | 32 | 32 | Dec 20 |
+| `mmeet.jsx` **new** | 26 | 26 | Dec 20 |
+| `mday.jsx` | 25 | 29 | Dec 20 |
 | `meetings.jsx` | 24 | 68 | Dec 18 |
-| `mday.jsx` | 24 | 28 | Dec 17 |
+| `mchat.jsx` | 23 | 65 | Dec 20 |
 | `health.jsx` | 23 | 39 | Dec 19 |
-| `mchat.jsx` | 22 | 64 | Dec 18 |
 | `open-charts.jsx` | 22 | 24 | Dec 16 |
 | `mhome.jsx` | 21 | 41 | Dec 17 |
 | `dept.jsx` | 21 | 25 | Dec 17 |
 | `routines.jsx` | 20 | 24 | Dec 18 |
-| `mobile.jsx` | 18 | 49 | Dec 18 |
+| `mobile.jsx` | 19 | 50 | Dec 20 |
 | `lib.js` | 18 | 20 | Dec 18 |
-| `mwork.jsx` | 16 | 24 | Dec 19 |
+| `mwork.jsx` | 17 | 25 | Dec 20 |
 | `settings.jsx` **new** | 16 | 16 | Dec 18 |
-| `field.jsx` | 13 | 18 | Dec 15 |
-| `goals.jsx` | 12 | 38 | Dec 16 |
+| `field.jsx` | 14 | 19 | Dec 20 |
+| `goals.jsx` | 13 | 39 | Dec 20 |
+| `work.jsx` | 12 | 32 | Dec 20 |
 | `visuals.jsx` | 12 | 14 | Dec 16 |
-| `work.jsx` | 11 | 31 | Dec 17 |
 | `msettings.jsx` **new** | 11 | 11 | Dec 16 |
 | `covers.jsx` | 10 | 13 | Dec 15 |
 | `mteam.jsx` **new** | 10 | 10 | Dec 18 |
@@ -1020,7 +1023,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `agents-concept.jsx` | 7 | 12 | Dec 15 |
 | `agents.jsx` | 6 | 11 | Dec 15 |
 | `agents-concept.css` | 6 | 7 | Dec 16 |
-| `motion-spec.js` **new** | 5 | 5 | Dec 15 |
+| `motion-spec.js` **new** | 6 | 6 | Dec 20 |
 | `forms.jsx` **new** | 5 | 5 | Dec 14 |
 | `mhealth.jsx` **new** | 5 | 5 | Dec 18 |
 | `hz.js` **new** | 5 | 5 | Dec 17 |
@@ -1035,8 +1038,8 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `gchat.jsx` | 3 | 4 | Dec 15 |
 | `house.jsx` | 3 | 4 | Dec 15 |
 | `marks.jsx` | 3 | 4 | Dec 15 |
+| `asks.jsx` **new** | 3 | 3 | Dec 20 |
 | `puppet.jsx` | 2 | 3 | Dec 15 |
-| `asks.jsx` **new** | 2 | 2 | Dec 3 |
 | `booked.js` **new** | 2 | 2 | Dec 3 |
 | `team-roster.js` **new** | 2 | 2 | Dec 17 |
 | `main.jsx` **new** | 2 | 2 | Dec 16 |
@@ -1052,10 +1055,12 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `realworld.jsx` | 1 | 2 | Dec 15 |
 | `street.jsx` | 1 | 2 | Dec 15 |
 | `voice-intents.js` | 1 | 2 | Dec 3 |
+| `voice.jsx` | 1 | 2 | Dec 20 |
 | `world.jsx` | 1 | 2 | Dec 15 |
 | `motion-default.js` **new** | 1 | 1 | Dec 14 |
 | `heavy.js` **new** | 1 | 1 | Dec 17 |
 | `longtext.jsx` **new** | 1 | 1 | Dec 17 |
+| `needs-voice.js` **new** | 1 | 1 | Dec 20 |
 | `team-art.js` | 0 | 7 | Dec 1 |
 | `mtune.js` | 0 | 7 | Dec 1 |
 | `drop.jsx` | 0 | 5 | Dec 2 |
@@ -1077,6 +1082,5 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `team-data.js` | 0 | 1 | Nov 18 |
 | `team.jsx` | 0 | 1 | Nov 18 |
 | `tune.jsx` | 0 | 1 | Nov 18 |
-| `voice.jsx` | 0 | 1 | Nov 18 |
 | `world-art.js` | 0 | 1 | Nov 18 |
 | `roster.js` | 0 | 1 | Dec 2 |
