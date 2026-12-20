@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`8785cc4`](https://github.com/Hulewat/north-prototype/commit/8785cc4ccfb2fabcf3338e5d309050361824f44e). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -223,7 +223,8 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | The same words work on every list of what needs you, said or typed, desktop and phone: Your Day's Needs you, Work, Sam's board, the phone's calls and… | Dec 20 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) |
 | With nothing open, "do it" opens the first one instead: you see it before it's done. | Dec 20 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) |
 | In a conversation with people, short words are for them: "yes" there is a reply, never a decision. Only the plan in front of you takes a yes there. | Dec 20 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) |
-| "Take care of these" (or "handle my to-dos", "deal with what's waiting on me") plans what's on screen, else everything that needs you: what North can… | Dec 20 | Dec 20 · [`8785cc4`](https://github.com/Hulewat/north-prototype/commit/8785cc4ccfb2fabcf3338e5d309050361824f44e) |
+| "Take care of these" (or "handle my to-dos", "deal with what's waiting on me") plans what's on screen, else everything that needs you: what North can… | Dec 20 | Dec 20 · [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f) |
+| The meeting card's family (the meeting, the send, the plan) writes its words in graphite; navy is only its moves: the ×'s, the arrow, Add someone, the… | Dec 20 | Dec 20 · [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f) |
 | "Do them all" and "approve all" still just do them: they already say all. | Dec 20 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) |
 | Opening something you can see needs no word from North: on the phone a voice-opened page shows no toast; what it did (made, snoozed, handed off) does. | Dec 20 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) |
 
@@ -408,6 +409,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 20 | [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f) | The plan's rows numbered; the meeting card family's words in graphite, navy only for its moves (Seth, Dec 20: 'I think we need numbers or something? Title and subtaks are the same'; 'should we use black') | Saying it to what needs you | +5 −1 |
 | Dec 20 | [`8785cc4`](https://github.com/Hulewat/north-prototype/commit/8785cc4ccfb2fabcf3338e5d309050361824f44e) | The plan's rows: who takes it said once, no faces, and the line fills its width (Seth, Dec 20: 'the line width is so short ans do we need name and profile pic') | Saying it to what needs you | +3 −1 |
 | Dec 20 | [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) | Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day… | Saying it to what needs you | +17 −0 |
 | Dec 19 | [`444f773`](https://github.com/Hulewat/north-prototype/commit/444f77396646c84d14dc312bf3fc862d334fd518) | Seth's Dec 19 answers: a routine is personal, so North never tells anyone who else uses one (rules); the three routine ideas dropped; the heatmap's scroll bar stays (his Dec 18 call) | Signature moments (where flow-audit pushes) | +1 −0 |
@@ -557,7 +559,7 @@ The spec's sections, in order, with when their text came in and last changed. **
 | 4.1 The grammar (every chart) | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 4.2 The chart set | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 5. Window sizes and devices | Dec 18 | Dec 19 · [`c6a3b54`](https://github.com/Hulewat/north-prototype/commit/c6a3b546fadbb25e4e4f72f6eeba1d04854414d3) | new |
-| 6. Pages (desktop) | Nov 18 | Dec 20 · [`8785cc4`](https://github.com/Hulewat/north-prototype/commit/8785cc4ccfb2fabcf3338e5d309050361824f44e) | changed |
+| 6. Pages (desktop) | Nov 18 | Dec 20 · [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f) | changed |
 | 7. The phone (North Mobile) | Dec 18 | Dec 19 · [`b445c20`](https://github.com/Hulewat/north-prototype/commit/b445c2095e30450e817f657af47beaeff5015962) | new |
 | 8. The details | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
 | 9. Meetings calendar | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
@@ -568,6 +570,7 @@ The spec's sections, in order, with when their text came in and last changed. **
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 20 | [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f) | The plan's rows numbered; the meeting card family's words in graphite, navy only for its moves (Seth, Dec 20: 'I think we need numbers or something? Title and subtaks are the same'; 'should we use black') | 6. Pages (desktop) | +1 −1 |
 | Dec 20 | [`8785cc4`](https://github.com/Hulewat/north-prototype/commit/8785cc4ccfb2fabcf3338e5d309050361824f44e) | The plan's rows: who takes it said once, no faces, and the line fills its width (Seth, Dec 20: 'the line width is so short ans do we need name and profile pic') | 6. Pages (desktop) | +1 −1 |
 | Dec 20 | [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) | Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day… | 2.9 Keyboard; 6. Pages (desktop) | +9 −0 |
 | Dec 19 | [`47a4a18`](https://github.com/Hulewat/north-prototype/commit/47a4a185d3b7c73344d3798e0a191f1add9528ed) | doccheck 7: every outside site the product sends people to is named in the spec, or is sample content (Seth, Dec 19: 'why didn't we have that in the first place': Settings linked Avatar Studio and its code wasn't in the… | North: engineering handoff | +1 −1 |

@@ -6,7 +6,7 @@ Every behaviour the prototype's source describes, by surface. Each note is the c
 |---|---|
 | [Shell: layout, sidebar, top bar, page frame](shell.md) | 306 |
 | [Home: Needs you, In progress, goals, tiles](home.md) | 131 |
-| [Ask North: chat, Watching, voice, messages](chat.md) | 562 |
+| [Ask North: chat, Watching, voice, messages](chat.md) | 564 |
 | [Agents](agents.md) | 456 |
 | [Charts](charts.md) | 55 |
 | [Company health, ARR, metrics, teams](pages.md) | 131 |
@@ -14,4 +14,4 @@ Every behaviour the prototype's source describes, by surface. Each note is the c
 | [Team pages, deals, Sam's home, Work](teams.md) | 230 |
 | [The phone: every page, sheet and move](phone.md) | 315 |
 | [Settings: you, your crew, what agents do without asking, what reaches you, apps](settings.md) | 21 |
-| [Styles (shell.html), by section](styles.md) | 1281 |
+| [Styles (shell.html), by section](styles.md) | 1289 |

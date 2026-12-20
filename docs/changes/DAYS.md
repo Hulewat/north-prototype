@@ -1,12 +1,12 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`8785cc4`](https://github.com/Hulewat/north-prototype/commit/8785cc4ccfb2fabcf3338e5d309050361824f44e). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 775 changes over 19 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 778 changes over 19 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Sun Dec 20, 2026](#sun-dec-20-2026) | 9 | 3 | 2 |
+| [Sun Dec 20, 2026](#sun-dec-20-2026) | 12 | 4 | 3 |
 | [Sat Dec 19, 2026](#sat-dec-19-2026) | 33 | 7 | 7 |
 | [Fri Dec 18, 2026](#fri-dec-18-2026) | 54 | 23 | 4 |
 | [Thu Dec 17, 2026](#thu-dec-17-2026) | 38 | 24 | 10 |
@@ -28,7 +28,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 
 ## Sun Dec 20, 2026
 
-9 changes. North, taken apart published as v151 to v152.
+12 changes. North, taken apart published as v151 to v153.
 
 - [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) **product**, **rules**, **spec**, **design system**, **checks**, **docs** · Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day, Work, Sam's board, the phone's calls and Work; needs-voice.js). 'Take care of these' plans the lot as one card (asks.jsx PlanCard): who'd take each, what's still yours; one OK hands them off. Pacing in motion-spec.js say; rules, spec, DraftCard and the catch-up updated
 - [`e777635`](https://github.com/Hulewat/north-prototype/commit/e7776357c797eb7a56f1cd39e15a2ddfdd256667) **design system**, **docs**, **build** · Refresh: the design system rebuilt from the product (DraftCard plays the plan; the new rule pictured), motion.json with say, the catch-up's lists
@@ -39,6 +39,9 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`b768cdb`](https://github.com/Hulewat/north-prototype/commit/b768cdb5bb703867a322313ca82e99ee184484bd) **design system**, **docs** · The system's kit and the change lists, with the plan card fix
 - [`99a6409`](https://github.com/Hulewat/north-prototype/commit/99a64091cdfa917d3d4c9622172716962a8af592) **design system** · published.txt: North taken apart v152 (the plan card's room and its x column)
 - [`8785cc4`](https://github.com/Hulewat/north-prototype/commit/8785cc4ccfb2fabcf3338e5d309050361824f44e) **product**, **rules**, **spec**, **design system**, **checks**, **docs**, **build** · The plan's rows: who takes it said once, no faces, and the line fills its width (Seth, Dec 20: 'the line width is so short ans do we need name and profile pic')
+- [`ee56e36`](https://github.com/Hulewat/north-prototype/commit/ee56e3696d20e711d7cefa586d135173962a819b) **docs** · Change lists, with the plan's rows
+- [`1d52645`](https://github.com/Hulewat/north-prototype/commit/1d526450e278d0460babac72e628a0b0263d584c) **design system** · published.txt: North taken apart v153 (the plan says who once)
+- [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f) **product**, **rules**, **spec**, **design system**, **checks**, **docs**, **build** · The plan's rows numbered; the meeting card family's words in graphite, navy only for its moves (Seth, Dec 20: 'I think we need numbers or something? Title and subtaks are the same'; 'should we use black')
 
 ## Sat Dec 19, 2026
 

@@ -9440,24 +9440,25 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .mtc-p { position: relative; z-index: 1; display: flex; flex-direction: column; padding: 14px 16px 12px; border-radius: 9px; background: var(--mt-paper); }
 .mtc-x { position: absolute; top: 10px; right: 8px; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy, var(--navy)); cursor: pointer; }
 .mtc-x:hover { background: rgba(9,53,85,.06); }
-.mtc-t { width: calc(100% - 36px); height: 28px; margin: 0 0 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--navy, var(--navy)); outline: none; text-overflow: ellipsis; }
+.mtc-t { width: calc(100% - 36px); height: 28px; margin: 0 0 6px; padding: 0; border: 0; background: none; font: inherit; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--words); outline: none; text-overflow: ellipsis; }
 b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .mtc-when { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; margin: 0 -16px; padding: 8px 16px 12px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; box-shadow: 0 .5px 0 var(--mt-line); }
 .mtc-when:disabled { cursor: default; }
-.mtc-when b { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy, var(--navy)); }
+.mtc-when b { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--words); }
 .mtc-when span { font-size: 12px; line-height: 16px; font-weight: 500; color: var(--mt-grey); }
 .mtc-when:not(:disabled):hover b { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .mtc-pick { overflow: hidden; margin: 0 -16px; box-shadow: 0 .5px 0 var(--mt-line); }
 .mtc-len { padding: 12px 16px 4px; }
 .mtc-slots { display: flex; flex-direction: column; padding: 4px 0 8px; }
-.mtc-slots button { height: 36px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; text-align: left; color: var(--navy, var(--navy)); cursor: pointer; }
+.mtc-slots button { height: 36px; padding: 0 16px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; text-align: left; color: var(--words); cursor: pointer; }
 .mtc-slots button:hover, .mtc-slots button[aria-pressed="true"] { background: rgba(9,53,85,.05); }
-.mtc-q { margin: 14px 0 2px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--navy, var(--navy)); }
+.mtc-q { margin: 14px 0 2px; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--words); }
 .mtc-who, .mtc-add { list-style: none; margin: 0 -16px; padding: 0; }
 .mtc-who li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 8px 0 16px; box-shadow: 0 .5px 0 var(--mt-line); }
 .mtc-who .mtc-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .mtc .gq-av { flex: none; }
-.mtc-who b, .mtc-add b { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--navy, var(--navy)); }
+/* the family's words are graphite; navy is only its moves: ×, the arrow, Add, the foot (Seth, Dec 20: "should we use black") */
+.mtc-who b, .mtc-add b { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--words); }
 .mtc-who em { font-style: normal; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--mt-grey); }
 .mtc-rm { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--mt-grey); cursor: pointer; }
 .mtc-rm:hover { color: var(--navy, var(--navy)); background: rgba(9,53,85,.06); }
@@ -9490,6 +9491,10 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 /* a plan's line fills its width before it wraps, never cut short to balance two lines; pretty still keeps a word from standing
    alone on the last line (Seth, Dec 20: "the line width is so short") */
 .plc .plc-take b, .plc-yours b { text-wrap: pretty; } .plc-nw { white-space: nowrap; }
+/* each row numbered on the title's edge, its words hung 26 in: the list reads as the title's steps, not more titles, and each
+   has a name you can say (Seth, Dec 20: "I think we need numbers or something? Title and subtaks are the same") */
+.plc .plc-take .mtc-nm { position: relative; padding-left: 26px; }
+.plc-n { position: absolute; left: 0; top: 0; font-style: normal; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--mt-grey); font-variant-numeric: tabular-nums; } /* the name's grey: a row keeps two colours */
 .plc .mtc-p > ul:last-child > li:last-child, .plc .mtc-p > ul:last-child > li:last-child > :is(button, span) { box-shadow: none; }
 .plc .mtc-p:has(> ul:last-child) { padding-bottom: 4px; }
 .plc-st { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--navy); }
