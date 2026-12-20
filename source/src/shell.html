@@ -9505,6 +9505,10 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
    has a name you can say (Seth, Dec 20: "I think we need numbers or something? Title and subtaks are the same") */
 .plc .plc-take .mtc-nm { position: relative; padding-left: 26px; }
 .plc-n { position: absolute; left: 0; top: 0; font-style: normal; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--mt-grey); font-variant-numeric: tabular-nums; } /* the name's grey: a row keeps two colours */
+/* the report back (asks.jsx ReportCard): the plan's rows, each what happened and what's next; the thing, when there is one, a
+   text move on the row's right edge, in the ×'s column (8 in). No foot: nothing to do but read it, or open the thing */
+.rpc-it { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--navy); cursor: pointer; white-space: nowrap; }
+.rpc-it:hover { background: rgba(9,53,85,.06); }
 .plc .mtc-p > ul:last-child > li:last-child, .plc .mtc-p > ul:last-child > li:last-child > :is(button, span) { box-shadow: none; }
 .plc .mtc-p:has(> ul:last-child) { padding-bottom: 4px; }
 .plc-st { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--navy); }

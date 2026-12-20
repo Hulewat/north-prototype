@@ -498,7 +498,7 @@ export const useCallsLeft = () => { useDone(); return DECISIONS().filter((m) => 
 // the calls as the voice layer sees them (needs-voice.js): each has a recommendation, so "take care of these" can hand it off;
 // "do it" makes the open one, "not now" snoozes it. `open` is the page's: the call opens out of its card
 export const callItems = (open) => DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]).map((m) => { const rec = m.opts.find((x) => x.rec) || m.opts[0];
-  return { k: m.k, t: m.t, who: m.who, can: true, by: rec.to, does: rec.l, open: open ? () => open(m) : null,
+  return { k: m.k, t: m.t, who: m.who, can: true, by: rec.to, does: rec.l, did: rec.did, next: rec.next, thing: rec.thing, open: open ? () => open(m) : null,
     act: () => { DONE.did[m.k] = rec.done || `${nameOf(rec.to)} has it`; DONE.on.forEach((f) => f()); return rec.done || `${nameOf(rec.to)} has it`; },
     aside: () => { snooze(m.k); return `Not now. ${snoozeLine(m.k)}.`; } }; });
 // where a call opened by voice grows from: its own card when it's the one in front, else the stack's place, without the card's face
@@ -532,7 +532,9 @@ export function Calls({ onOpen }) {
     <div className="nmc-calls">
       <AnimatePresence initial={false}>{settled.map((m) => (
         <motion.p key={m.k} className="nmc-did" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.3, ease: EASE }}>
-          {done.did[m.k] ? <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg> : <i />}
+          {/* no tick: making the call isn't the work being done ("Caleb is moving Sam back"); the line says where it is (Seth, Dec 20:
+              "i dont like the checkmarks unless its actually done"). The report back says when it lands */}
+          <i />
           <span>{done.did[m.k] ? done.did[m.k] === true ? m.opts[0].done : done.did[m.k] : `Snoozed: ${m.t}. ${snoozeLine(m.k)}.`}</span>{!done.did[m.k] && <button type="button" className="nmc-link" onClick={() => { delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); }}>Undo</button>}</motion.p>))}
       </AnimatePresence>
       {left.length > 0 && <div className="nmc-stack" style={{ paddingBottom: Math.min(2, left.length - 1) * 7 }}>

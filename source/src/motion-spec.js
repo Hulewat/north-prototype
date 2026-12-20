@@ -161,7 +161,8 @@ const SPEC = {
     settle: ["The plan: says where they went, after the last (s)", [0.7, 0.2, 1.5, 0.05]],
     nextGap: ["A page closing, then the next one opening (s)", [0.38, 0.1, 0.8, 0.02]],
     kbWait: ["Phone: opens once the keyboard is down, after (s)", [0.36, 0.1, 0.8, 0.02]],
-  }, ".plc, .nd-row, .ndp"],
+    report: ["The report back, after the last hand-off (s; the prototype's stand-in for the work landing)", [8, 3, 20, 0.5]],
+  }, ".plc, .rpc, .nd-row, .ndp"],
   chat: ["Chat (⌘K · type · hold space)", {
     open: ["Opens / moves / docks", { type: "easing", duration: 0.34, ease: [0.2, 0.9, 0.25, 1] }],
     width: ["Bar width (px)", [600, 480, 820, 10]],

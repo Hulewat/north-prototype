@@ -162,8 +162,10 @@ export function PlanCard({ plan, done: d0 = null, onDone, onSee, onClose }) {
   useEffect(() => () => t.current.forEach(clearTimeout), []);
   const go = () => { if (lock || !take.length) return null; const list = take, left = yours.length; setN(0);
     // one after another, so each is seen leaving its list for In progress
-    list.forEach((x, i) => t.current.push(setTimeout(() => { try { x.act(); } catch (e) {} setN(i + 1);
-      if (i === list.length - 1) t.current.push(setTimeout(() => { const r = { n: list.length, left }; setFin(r); onDone && onDone(r); }, SAY.settle[1][0] * 1000)); }, (i + 0.4) * SAY.handOff[1][0] * 1000)));
+    const came = [];
+    list.forEach((x, i) => t.current.push(setTimeout(() => { let said = null; try { said = x.act(); } catch (e) {} setN(i + 1);
+      came.push({ k: x.k, did: x.did || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null });
+      if (i === list.length - 1) t.current.push(setTimeout(() => { const r = { n: list.length, left, came }; setFin(r); onDone && onDone(r); }, SAY.settle[1][0] * 1000)); }, (i + 0.4) * SAY.handOff[1][0] * 1000)));
     return `Handing off ${list.length === 1 ? "it" : `all ${list.length}`}`; };
   useSayPage({ k: plan.k, t: "the plan", plan: true, act: go, close: onClose }, !lock);
   useEffect(() => { const k = (e) => { if (e.key === "Escape" && onClose && !lock) onClose();
@@ -185,7 +187,9 @@ export function PlanCard({ plan, done: d0 = null, onDone, onSee, onClose }) {
               {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it.
                   No face beside it: the name says who, and the line gets the width (Seth, Dec 20: "do we need name and profile pic") */}
               <span className="mtc-nm"><i className="plc-n" aria-hidden="true">{i + 1}</i><b>{whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}</span>
-              {lock ? <i className="plc-st" aria-label={n > i ? "Handed off" : "Waiting"}>{n > i && <motion.svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.3, ease: EASE }} /></motion.svg>}</i>
+              {/* once it's going, the row's × steps away and nothing takes its place: a tick would say it's done, and handing it off
+                  isn't doing it (Seth, Dec 20: "i dont like the checkmarks unless its actually done"). The report says where each stands */}
+              {lock ? <i className="plc-st" aria-label={n > i ? "Handed off" : "Waiting"} />
                 : <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => setKept([...kept, x.k])}>{X}</button>}
             </motion.li>)}</AnimatePresence>
           </ul></>}
@@ -194,11 +198,35 @@ export function PlanCard({ plan, done: d0 = null, onDone, onSee, onClose }) {
             ? <button type="button" onClick={() => openIt(x)}><b>{whole(x.t)}</b><i>{GO}</i></button>
             : <span><b>{whole(x.t)}</b></span>}</li>)}</ul></>}
       </div>
-      {!lock ? <button type="button" className="mtc-go" disabled={!take.length} onClick={go}><span>{take.length > 2 ? `Hand off all ${take.length}` : take.length === 2 ? "Hand off both" : "Hand it off"}</span>{DONE}</button>
+      {/* an arrow, as on Book it and Send: it says "do this". A tick would say it's done before anything happened (Seth, Dec 20) */}
+      {!lock ? <button type="button" className="mtc-go" disabled={!take.length} onClick={go}><span>{take.length > 2 ? `Hand off all ${take.length}` : take.length === 2 ? "Hand off both" : "Hand it off"}</span>{GO}</button>
         : going ? <div className="mtc-go is-work" role="status"><span><LetterLight text={`Handing off ${Math.min(Math.max(n, 0) + 1, take.length)} of ${take.length}`} pass={1.9} /></span><i className="mtc-ds"><DotSphere run seed={plan.k} size={18} /></i></div>
-        : <button type="button" className="mtc-go is-done" onClick={() => onSee && onSee()} disabled={!onSee}><span>{onSee ? "Handed off: see them in Work" : "Handed off"}</span>{onSee ? GO : DONE}</button>}
+        : <div className="mtc-go is-done" role="status"><span>Handed off</span></div>}
     </div>);
 }
+
+// what came of it (Seth, Dec 20: "i say go do 4 tasks. the four tasks are done ... some system that we can easily reuse as a card").
+// One card for work coming back: each row is what happened, in plain words, and where it goes from here. Said honestly: most
+// hand-offs have started, not finished, so the second line is what's still to come and when. The thing itself (a list, an email,
+// a meeting) only when there is one; never one made up to fill the card
+export function ReportCard({ items, title, onClose }) {
+  // the thing opens where it lives: an agent's finished work opens as that work (Work's own view), and only when it's there
+  const jobOf = (th) => { const A = typeof window !== "undefined" && window.__northAgents; return th && th.job && A ? A.jobs().find((j) => j.t === th.job) || null : null; };
+  const openThing = (th) => { const j = jobOf(th); if (!j) return; const go = () => dispatchEvent(new CustomEvent("north:open-job", { detail: { id: j.id } }));
+    if (onClose) { onClose(); setTimeout(go, 320); } else go(); };
+  return (
+    <div className="mtc plc rpc">
+      <div className="mtc-p">
+        {onClose && <div className="plc-hd"><b className="mtc-t plc-t">{title}</b><button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button></div>}
+        <ul className="mtc-who plc-take">{items.map((x, i) => <motion.li key={x.k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.08 * i }}>
+          <span className="mtc-nm"><i className="plc-n" aria-hidden="true">{i + 1}</i><b>{whole(x.did)}</b>{x.next && <em>{whole(x.next)}</em>}</span>
+          {jobOf(x.thing) && <button type="button" className="rpc-it" onClick={() => openThing(x.thing)}><span>{x.thing.l}</span><i>{GO}</i></button>}
+        </motion.li>)}</ul>
+      </div>
+    </div>);
+}
+// the line North says over it: where they stand, never "done" for what has only started
+export const reportLine = (n) => (n === 1 ? "Here’s where it stands." : `Here’s where the ${n} stand.`);
 
 // ---- on the phone: the card rises out of the ask bar, over light glass; Book it, and you're taken to the day it's on, where
 // North is already working on it. × top left, a tap on the glass or a swipe down puts it away
@@ -208,7 +236,8 @@ export function MeetRise({ d, onClose, onBooked }) {
     <motion.div className="mtc-rise" initial={{ opacity: 0, y: 40, scale: 0.96, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
       exit={{ opacity: 0, y: 24, scale: 0.98, filter: "blur(4px)", transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }} transition={{ type: "spring", visualDuration: 0.45, bounce: 0.12 }}
       drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.5 }} dragSnapToOrigin onDragEnd={(_, i) => { if (i.offset.y > 80 || i.velocity.y > 500) onClose(); }}>
-      {d.kind === "plan" ? <PlanCard plan={d.plan} onClose={onClose} onDone={onBooked} /> : d.kind === "task" || d.kind === "msg" ? <SendCard init={d} onClose={onClose} onSent={onBooked} /> : <MeetCard init={d} onClose={onClose} onBooked={onBooked} />}
+      {d.kind === "plan" ? <PlanCard plan={d.plan} onClose={onClose} onDone={onBooked} />
+        : d.kind === "report" ? <ReportCard items={d.items} title={reportLine(d.items.length)} onClose={onClose} /> : d.kind === "task" || d.kind === "msg" ? <SendCard init={d} onClose={onClose} onSent={onBooked} /> : <MeetCard init={d} onClose={onClose} onBooked={onBooked} />}
     </motion.div></>);
 }
 

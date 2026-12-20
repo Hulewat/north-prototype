@@ -29,7 +29,8 @@ import { runCommand, voice as voiceBus, VOICE_DEMO, bodyFor, demoFor } from "./v
 import { onIntent } from "./voice-intents.js";
 // arranging your Dashboard is a command like any other: said or typed anywhere, it happens and the bar says what it did
 onIntent((n, raw) => (typeof window !== "undefined" && window.__northHomeCmd ? window.__northHomeCmd(raw) : null));
-import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, getThis, actLine, keepTask, dueLabel } from "./asks.jsx";
+import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, getThis, actLine, keepTask, dueLabel } from "./asks.jsx";
+import { SPEC } from "./motion-spec.js";
 import { TAKE, planNow, planLine, takePlan } from "./needs-voice.js";
 import { RoutineCard, proposeDeckReview, proposeMondaySync, proposeAsk, routineSet, ROUTINES, mine } from "./routines.jsx";
 import { AGENTS, AGENT_IDS, CORE_IDS, takesFor, agentsIn, huddleFor, Huddle, AgentMsg, JobPeek, RowHover, AgentSuggest, AgentMark, AgentJoin, OrbStack, OrbDefs, Orb } from "./agents.jsx";
@@ -704,6 +705,7 @@ export function Toast({ msg, page, M, onHold, onGo, onOff }) {
       <span>{msg}</span><button type="button" className="chat-toast-x" aria-label="Dismiss" title="Dismiss (Esc)" onClick={onOff}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
     </motion.div>);
 }
+const PLANNED = new Set(); // hand-offs from a plan: they come back in the plan's conversation, not one by one
 function JobNote({ n, M, onModal, onClose, onHold, onLetGo, onAway }) {
   // one piece of work, once: a hand-off from Home and the agent's own job for it can both report back; keep the one that says what came of it
   const items = n.items.filter((w, i, all) => !all.some((x, j) => j !== i && x.ag === w.ag && x.t === w.t && (x.find && !w.find || (!!x.find === !!w.find && j < i)))), one = items.length === 1, ref = useRef(null);
@@ -714,18 +716,20 @@ function JobNote({ n, M, onModal, onClose, onHold, onLetGo, onAway }) {
     return () => { document.removeEventListener("pointerdown", d, true); removeEventListener("keydown", k); }; }, []);
   const rowR = useRef(null);
   // Sam's seat: it arrives at Ask North, the one place things that need you collect
-  const row = (getWho() === "sam" && document.querySelector(".side .nav-row.is-ask")) || [...document.querySelectorAll(".side .nav-row, .side a, .side button")].find((x) => /^\s*Work\s*$/.test(x.textContent)), r = row && row.getBoundingClientRect(); rowR.current = row;
+  const rep = items.length > 0 && items.every((w) => w.report);
+  const row = ((getWho() === "sam" || rep) && document.querySelector(".side .nav-row.is-ask")) || [...document.querySelectorAll(".side .nav-row, .side a, .side button")].find((x) => /^\s*Work\s*$/.test(x.textContent)), r = row && row.getBoundingClientRect(); rowR.current = row;
   const nm = (w) => w.n || (AGENTS[w.ag] ? AGENTS[w.ag].n : w.ag), face = (id, s) => (AGENTS[id] ? <Orb id={id} size={s} /> : <PFace id={id} size={s} />);
   const who = (w) => (w.st === "need" ? `${nm(w)} needs you` : getWho() === "sam" ? `${nm(w)} finished · ready for you` : w.hand ? `${nm(w)} finished · ${w.t}` : w.find ? `${nm(w)} · ${w.t}` : `${nm(w)} finished`);
-  const label = items.some((w) => w.st === "need") && one ? "Needs you · in Work" : one ? "New in Work" : n.list ? `Ready for you in Work · ${items.length}` : `${items.length} new in Work`;
-  const by = (w) => (w.hand ? null : nm(w)); // who made it, said quietly under what it is
+  const label = rep ? "Back from North" : items.some((w) => w.st === "need") && one ? "Needs you · in Work" : one ? "New in Work" : n.list ? `Ready for you in Work · ${items.length}` : `${items.length} new in Work`;
+  const by = (w) => (w.hand || w.report ? null : nm(w)); // who made it, said quietly under what it is
   const go = (k) => { const w = items[k];
+    if (w && w.report) { onClose(); setTimeout(() => dispatchEvent(new CustomEvent("north:open-thread", { detail: { id: w.report } })), 60); return; }
     if (w && w.hand) { onClose(); setTimeout(() => dispatchEvent(new CustomEvent("north:attach", { detail: w.attach })), 60); return; }
     const jobs = items.filter((x) => !x.hand); onModal(jobs.map((x) => x.id), Math.max(0, jobs.indexOf(w)), ref.current ? ref.current.getBoundingClientRect() : null); };
   return (
     <EdgeFly className="rail-fly job-fly" top={(r ? r.top : 140) - 6} start={r ? r.height + 12 : 36} onPointerEnter={onHold} onPointerLeave={onLetGo}>
       <div className="jf" ref={ref}>
-        <div className="jf-h"><span className="jf-wk" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round"><path d="M2.5 3.5H6C7.1 3.5 8 4.4 8 5.5V13C8 12.2 7.3 11.5 6.5 11.5H2.5V3.5Z" /><path d="M13.5 3.5H10C8.9 3.5 8 4.4 8 5.5V13C8 12.2 8.7 11.5 9.5 11.5H13.5V3.5Z" /></svg></span><span className="jf-l">{label}</span>
+        <div className="jf-h">{!rep && <span className="jf-wk" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round"><path d="M2.5 3.5H6C7.1 3.5 8 4.4 8 5.5V13C8 12.2 7.3 11.5 6.5 11.5H2.5V3.5Z" /><path d="M13.5 3.5H10C8.9 3.5 8 4.4 8 5.5V13C8 12.2 8.7 11.5 9.5 11.5H13.5V3.5Z" /></svg></span>}<span className="jf-l">{label}</span>
           <button className="jf-x" aria-label="Dismiss" onClick={onClose}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"><path d="M3 3l6 6M9 3 3 9" /></svg></button></div>
         {one ? <>
           <p className="jf-t">{items[0].find || items[0].t}</p>{by(items[0]) && <p className="jf-by">From {by(items[0])}</p>}
@@ -2437,6 +2441,13 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     setMsgs((x) => { const tp = [...x].reverse().find((y) => y.chat === id && y.topic); return [...x.map((mm) => ({ ...mm, last: false })), { id: k, chat: id, topic: tp ? tp.topic : m.topic, day: "Today", last: true, ...m }]; }); return k; };
   const say = (id, who, text, extra = {}) => postTo(id, { role: "person", who, text, ...extra });
   const offer = (id, text, next, sug) => postTo(id, { role: "agent", agent: "north", chit: true, text, next, sug });
+  // handed off: North says it's on it, then comes back in the same conversation with where each one stands, once the work has
+  // landed (Seth, Dec 20: "it should be a response like perfect, will take care of it ... Then it can report back to you"). No
+  // question each time: one report when they've landed. Away from the chat, the note by Ask North brings you to it
+  const planBack = (id, r) => { if (!r || !r.came || !r.came.length) return; r.came.forEach((x) => PLANNED.add(x.k));
+    later(500, () => postTo(id, { role: "agent", agent: "north", chit: true, text: r.came.length === 1 ? "Perfect, I’ll take care of it and come back with where it stands." : "Perfect, I’ll take care of these and come back with where they stand." }));
+    later(SPEC.say[1].report[1][0] * 1000, () => { postTo(id, { role: "agent", agent: "north", chit: true, report: r.came, text: reportLine(r.came.length) });
+      if (stRef.current !== "full" || chatRef.current !== id) dispatchEvent(new CustomEvent("north:report-back", { detail: { id, n: r.came.length } })); }); };
   const replyOf = (who, about) => /pricing|renewal/i.test(about) ? "Let’s hold pricing until onboarding is done. I’ll bring it back here after the setup call." : "Got it. I’ll come back to you here.";
   // the walkthrough's webinar conversation (sample): Heather and Jordan talk it through, Riley joins when a number comes up
   const runWebinar = (id) => {
@@ -3082,11 +3093,14 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     addEventListener("north:ready-open", o); addEventListener("north:ready-leave", lv);
     // work she handed to a person finished (from Home): it comes back the same way an agent's does, by Agents in the sidebar,
     // and opening it takes it into the chat with what was done
-    const hd = (e) => { const x = e.detail; if (!x) return; const w = { id: x.id, t: x.t, st: "done", ag: x.to, n: x.n, find: x.find, hand: true,
+    const hd = (e) => { const x = e.detail; if (!x || PLANNED.has(String(x.id).replace(/^hand-/, ""))) return; const w = { id: x.id, t: x.t, st: "done", ag: x.to, n: x.n, find: x.find, hand: true,
       attach: { k: "chart", t: `@${x.n} · ${x.t} · Done`, title: x.t, big: "Done" } };
       land([w]); pend.current.push(w); };
     addEventListener("north:hand-done", hd);
-    return () => { clearInterval(t); clearInterval(d); removeEventListener("north:ready-open", o); removeEventListener("north:ready-leave", lv); removeEventListener("north:watch-job", wj); removeEventListener("north:hand-done", hd); };
+    const rb = (e) => { const x = e.detail; if (!x) return; const w = { id: `rep-${x.id}-${Date.now()}`, t: x.n === 1 ? "Where the one you handed off stands" : `Where the ${x.n} you handed off stand`, st: "done", ag: "north", n: "North", report: x.id };
+      land([w]); pend.current.push(w); };
+    addEventListener("north:report-back", rb);
+    return () => { clearInterval(t); clearInterval(d); removeEventListener("north:ready-open", o); removeEventListener("north:ready-leave", lv); removeEventListener("north:watch-job", wj); removeEventListener("north:hand-done", hd); removeEventListener("north:report-back", rb); };
   }, []);
   useEffect(() => { window.__northWatchedJobs = new Set(Object.values(watchInfo).filter((v) => v.on && v.job).map((v) => v.job)); dispatchEvent(new Event("north:watched-jobs")); }, [watchInfo]);
   const flyRef = useRef(null); flyRef.current = watchFly; useEffect(() => { if (watchFly) setJobNote(null); }, [!!watchFly]);
@@ -3908,7 +3922,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                       onSent={(r) => { let nid = null; if (m.meet.kind === "msg") { nid = newChatId(); dispatchEvent(new CustomEvent("north:talk-send", { detail: { people: m.meet.to, text: m.meet.text, topic: m.meet.conv ? m.meet.conv.t : null, newId: nid } })); }
                         setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, sent: r, sentTo: nid } : mm))); }}
                       onSee={() => { if (m.meet.kind === "msg") dispatchEvent(new CustomEvent("north:open-thread", { detail: { id: m.sentTo } })); else { window.__northCalGo = { off: m.meet.due.off, k: null }; dispatchEvent(new CustomEvent("north:cal-go", { detail: { off: m.meet.due.off } })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); } }} />
-                    : m.plan ? <PlanCard plan={m.plan} done={m.planDone || null} onDone={(r) => setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, planDone: r } : mm)))} onSee={() => dispatchEvent(new CustomEvent("north:go", { detail: "files" }))} />
+                    : m.plan ? <PlanCard plan={m.plan} done={m.planDone || null} onDone={(r) => { setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, planDone: r } : mm))); planBack(m.chat, r); }} />
+                    : m.report ? <ReportCard items={m.report} />
                     : m.meet ? <MeetCard init={m.meet} booked={m.booked || null} onBooked={(r) => setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, booked: r } : mm)))} onSee={(r) => { window.__northCalGo = r; dispatchEvent(new CustomEvent("north:cal-go", { detail: r })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); }} /> : m.routine ? <RoutineCard id={m.routine} /> : m.brief ? <TeamBrief b={m.brief} /> : m.card ? <HudCard m={m} M={M} wide={state === "full"} isFull={!!full && full.id === m.id} onFull={openFull}
                       onAct={(t) => agentAct(m, t)} /> : null}
                     acts={m.update || m.deliv || m.chit ? null : <AgentActs m={m} M={M} toast={toast} onTray={(t) => agentAct(m, t)} onNext={m.next ? (yes) => nextAct(m, yes) : null} watching={!!agWatch[m.id]} onWatch={m.na && !m.update && (m.jobs || []).some((j) => j.st !== "done") ? () => toggleAgWatch(m) : null} onContinue={() => startGc(m.id)} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)}
