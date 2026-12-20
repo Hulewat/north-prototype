@@ -7,8 +7,11 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 
 ## To fix
 - (Dec 20 day, found shipping "say it to what needs you") north-turns at 2560, Dashboard › a question: the sidebar snaps 7-8px in
-  one frame (~390ms), in 2 of 3 runs alone, on the build from before Dec 20 too (so not that change). Find what moves the rail
-  when the chat opens over the Dashboard at 2560.
+  one frame (~390ms), in 2 of 3 runs alone, on the build from before Dec 20 too (so not that change). Cause (found Dec 20): not
+  a position. The chat's first draw at 2560 is one ~113ms long task (a profile puts it in motion's measureScroll: the whole page
+  re-laid out as the full chat mounts), and the sidebar's width transition keeps running unseen through it, so it lands ~140px
+  on in one frame. Starting the fold two frames later only moved the jump (tried, reverted). The fix is a cheaper first draw
+  (1-2 hours, prototype performance only; engineering's build won't inherit it). Parked (Seth, Dec 20).
 - (Dec 19 day, found writing the engineering catch-up) 35 screenshots are committed at `source/*.png` (ask-d0.png, orb0.png,
   rs960.png…, Dec 1-9), strays from checks, and every clone engineering makes carries them. Remove them and ignore
   `source/*.png`.
