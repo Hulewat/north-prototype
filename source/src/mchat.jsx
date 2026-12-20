@@ -30,6 +30,7 @@ import { NorthLogo } from "./marks.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
 import { PHOTOS } from "./photos.js";
 import { arrData, MONTHS } from "./arr-data.js";
+import { useSayList, useSayPage, addSayGlobal, sayToList, seen } from "./needs-voice.js";
 
 const NAVY = C.navy, CORAL = C.coral, PURPLE = C.purple, EASE = [0.22, 1, 0.36, 1];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -211,7 +212,8 @@ export function AskFoot({ about, act, onAct, onSend, placeholder, top }) {
               <button type="button" className="nmc-link" onClick={() => { setDone(false); onAct && onAct(false); }}>Undo</button></motion.span>
             : <motion.button key="b" type="button" className="nmc-chip" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }} onClick={() => { setDone(true); onAct && onAct(true); }}>{act.l}</motion.button>}
         </AnimatePresence></div>}
-      <div style={{ position: "relative" }}><Toast /><ReplyBar value={txt} setValue={setTxt} onSend={(t) => onSend(t)} placeholder={placeholder || `Ask about ${short}`} /></div>
+      {/* "do it", "not now", "next", "back", said or typed here, work the page it's on (needs-voice.js); anything else is asked */}
+      <div style={{ position: "relative" }}><Toast /><ReplyBar value={txt} setValue={setTxt} onSend={(t) => { const said = sayToList(t); if (said) { setTxt(""); document.activeElement && document.activeElement.blur && document.activeElement.blur(); if (!seen(said)) toast(said); return; } onSend(t); }} placeholder={placeholder || `Ask about ${short}`} /></div>
     </div>);
 }
 // what you can do with any opened view (export, share, Google Chat, watch): up top beside the close, out of the way of the chat
@@ -493,6 +495,17 @@ const snooze = (k) => { DONE.aside[k] = true; DONE.on.forEach((f) => f()); };
 const decided = (k, how) => { if (!DONE[how][k]) DONE[how][k] = true; DONE.on.forEach((f) => f()); };
 // how many calls are still waiting on you (Your Day's title counts them)
 export const useCallsLeft = () => { useDone(); return DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]).length; };
+// the calls as the voice layer sees them (needs-voice.js): each has a recommendation, so "take care of these" can hand it off;
+// "do it" makes the open one, "not now" snoozes it. `open` is the page's: the call opens out of its card
+export const callItems = (open) => DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]).map((m) => { const rec = m.opts.find((x) => x.rec) || m.opts[0];
+  return { k: m.k, t: m.t, who: m.who, can: true, by: rec.to, does: rec.l, open: open ? () => open(m) : null,
+    act: () => { DONE.did[m.k] = rec.done || `${nameOf(rec.to)} has it`; DONE.on.forEach((f) => f()); return rec.done || `${nameOf(rec.to)} has it`; },
+    aside: () => { snooze(m.k); return `Not now. ${snoozeLine(m.k)}.`; } }; });
+// where a call opened by voice grows from: its own card when it's the one in front, else the stack's place, without the card's face
+export const callFrom = (k) => { const top = document.querySelector(".nmc-dcard:not(.is-under)"); if (!top) return null; const F = measure(top, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b");
+  if (F && top.dataset.k !== k) { F.html = ""; F.lab = null; F.val = null; } return F; };
+// on the phone with no calls on screen (a team page), "take care of these" still plans every call waiting on you
+if (typeof window !== "undefined") addSayGlobal(() => (document.querySelector(".mx") ? { items: callItems(null) } : null));
 const useDone = () => { const [, t] = useState(0); useEffect(() => { const f = () => t((v) => v + 1); DONE.on.add(f); return () => DONE.on.delete(f); }, []); return DONE; };
 const decideText = () => { const D = DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]), first = D[0], A = (typeof window !== "undefined" && window.__northAgents) || {}, run = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale).length;
   if (!first) return `Nothing’s waiting on you. You’ve made every call today.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`;
@@ -524,7 +537,7 @@ export function Calls({ onOpen }) {
       </AnimatePresence>
       {left.length > 0 && <div className="nmc-stack" style={{ paddingBottom: Math.min(2, left.length - 1) * 7 }}>
         <AnimatePresence initial={false} mode="popLayout">{left.slice(0, 3).map((m, i) => (
-          <motion.div key={m.k} className={`nmc-dcard${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, left.length - 1) * 7 - i * 7 : undefined }}
+          <motion.div key={m.k} data-k={m.k} className={`nmc-dcard${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, left.length - 1) * 7 - i * 7 : undefined }}
             initial={{ opacity: 0, top: 21, left: 24, right: 24 }} animate={{ opacity: 1, top: i * 7, left: i * 8, right: i * 8 }} exit={{ opacity: 0, x: -60, transition: { duration: 0.22 } }}
             transition={{ type: "spring", visualDuration: 0.38, bounce: 0.12 }}
             drag={i === 0 ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.7} dragSnapToOrigin onDragStart={() => { dragged.current = true; }} onDragEnd={(e, info) => { setTimeout(() => { dragged.current = false; }, 60); if (Math.abs(info.offset.x) > 80 || Math.abs(info.velocity.x) > 500) next(m); }}>
@@ -592,6 +605,10 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
   // the card's face, call and stake are one block that travels and grows into the page's header (same arrangement, bigger)
   const head0 = carry && { marginTop: F.lab.t - 104, marginLeft: F.lab.l - 20 }, t0 = carry && F.val && { fontSize: F.val.fs, lineHeight: F.val.lh };
   const rec = m.opts.find((x) => x.rec);
+  // it answers while it's open: made or snoozed, "back" and "next" still work it, and "do it" says what's already happened
+  const open = !chosen && !aside;
+  useSayPage({ k: m.k, t: m.t, list: "m-calls", done: chosen ? `${(oc || rec || m.opts[0]).btn}: done` : aside ? `Snoozed. ${snoozeLine(m.k)}.` : null,
+    act: open ? () => { pick(rec || m.opts[0]); return (rec || m.opts[0]).done || "Done"; } : null, aside: open ? () => { snooze(m.k); return `Not now. ${snoozeLine(m.k)}.`; } : null, close: onClose });
   return (
     <motion.div className={`nmc-full-box mhd-box ndp${mid(F, W)}`} initial={box0} animate={{ top: 0, left: 0, width: W, height: H, borderRadius: 0, opacity: 1, boxShadow: `inset 0 0 0 0px ${C.tray}`, transition: tOpen() }} exit={{ ...box0, transition: tClose() }}>
       {F && <motion.div className={`mhd-ghost ${F.cls}`} style={{ width: F.w, height: F.h }} dangerouslySetInnerHTML={{ __html: F.html }} aria-hidden="true"

@@ -225,7 +225,7 @@ function ChatStage({ go, focus, spot = focus, tall, bare }) {
 const THREAD = (a) => a.openChat(chatOf(a, "Outbound behind pace"));
 // draft cards: three things asked of North, each coming back as the card it drafts (a meeting, something to do, a message)
 const DRAFTS = async (a, host) => { a.fresh(); await wait(600);
-  for (const q of ["Book a meeting with Heather tomorrow about the hiring plan", "Remind Jordan to send the renewal list by Friday", "Tell Heather the hiring plan is approved"]) { await askIn(host, q); await wait(7000); } };
+  for (const q of ["Book a meeting with Heather tomorrow about the hiring plan", "Remind Jordan to send the renewal list by Friday", "Tell Heather the hiring plan is approved", "Take care of these"]) { await askIn(host, q); await wait(7000); } };
 // an answer as it arrives: asked in a new chat, North works one line at a time, then answers with the chart it's about
 const ASK = async (a, host) => { a.fresh(); await wait(600); await askIn(host, "Why is Outbound behind pace?"); };
 // Google Chat: an answer taken there, from its tray's Google Chat button
@@ -324,7 +324,7 @@ export const TYPES = {
   ConversationList: [["Beside the chat", () => <ChatStage go={(a) => a.fresh()} focus=".chs-col" />]],
   Answer: [["North's answer", () => <ChatStage go={ASK} focus=".ch-msg.ch-north-msg|last" tall bare />]],
   AnswerActions: [["Under an answer", () => <ChatStage go={THREAD} focus=".ch-msg.ch-north-msg|last" spot=".ch-acts|last" bare />]],
-  DraftCard: [["A meeting, something to do, a message", () => <ChatStage go={DRAFTS} focus=".ch-msg.ag-msg|last" bare />]],
+  DraftCard: [["A meeting, something to do, a message, a plan", () => <ChatStage go={DRAFTS} focus=".ch-msg.ag-msg|last" bare />]],
   GoogleChat: [["Taken to Google Chat", () => <ChatStage go={TO_GC} focus=".ch-msg.gc|last" bare />]],
   ChatBar: [["The chat bar", () => <Views id="cb-view" desk={<ChatStage go={(a) => a.fresh()} focus=".chat-compose" />} more={[["day", "Your Day", <DayAsk key="d" />]]} phone={<PhoneApp start="chat" />} />]],
   Sidebar: [["Sidebar", () => <SidebarDemo />]],

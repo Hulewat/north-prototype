@@ -7,6 +7,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { normalize, tryIntents } from "./voice-intents.js";
+import { sayToList } from "./needs-voice.js";
 import { getWho } from "./seat.js";
 
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -33,7 +34,9 @@ export const VOICE_DEMO = [
 // said or typed, it's understood the same forgiving way (voice-intents.js): cleaned up, then the intents that need no page
 // (an open deck, a meeting), then the page's own commands
 export const runCommand = (text) => { const n = normalize(text), r = tryIntents(n, text); if (r) return r;
-  const e = new CustomEvent("north:voice", { detail: { text: n, raw: text, done: null }, cancelable: true }); const free = dispatchEvent(e); return free ? null : e.detail.done || "Done"; };
+  const e = new CustomEvent("north:voice", { detail: { text: n, raw: text, done: null }, cancelable: true }); const free = dispatchEvent(e); if (!free) return e.detail.done || "Done";
+  // then the words every list of what needs you takes (needs-voice.js): next, do it, not now, back
+  return sayToList(text) || sayToList(n); };
 
 export function VoiceBtn({ onText, label = "Talk", size = 14 }) {
   return (

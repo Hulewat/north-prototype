@@ -5,7 +5,8 @@
 import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useDragControls } from "motion/react";
 import { useWho } from "./seat.js";
-import { Calls, DecisionPage, MenuBtn, BackBtn, useCallsLeft } from "./mchat.jsx";
+import { Calls, DecisionPage, MenuBtn, BackBtn, useCallsLeft, callItems, callFrom } from "./mchat.jsx";
+import { useSayList } from "./needs-voice.js";
 import { measure } from "./mmotion.js";
 import { NorthAsk } from "./mhome.jsx";
 import { Face } from "./work.jsx";
@@ -246,14 +247,16 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
   const hour = Math.floor(NOW_MIN / 60), part = hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening";
   let n = 0;
   const line = dayBrief(useCallsLeft()); // desktop's title: what needs you, and when you're free
+  // said to (needs-voice.js): "next" opens the next call, "do it" makes it, "not now" snoozes it, "take care of these" plans them
+  const callsR = useRef(null);
+  useSayList("m-calls", { el: callsR, items: callItems((m) => setDec({ k: m.k, from: callFrom(m.k) })) });
   return (
     <div className={`mhm mwk mday${jobsOn || nm ? " is-under" : ""}`}>
       <div className="mhm-s mwk-s" ref={scroller}>
         <header className="mwk-head mdash-head mday-head" ref={headRef}>
           <AnimatePresence mode="popLayout" initial={false}><motion.h1 key={line} initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>{/* "Your Day:" on its own line, the counts under it */}{line.includes(": ") ? <><span className="mday-t1">{line.split(": ")[0]}:</span><span className="mday-t2">{line.split(": ").slice(1).join(": ")}</span></> : line}</motion.h1></AnimatePresence>
         </header>
-        <section className="mhm-sec">
-          
+        <section className="mhm-sec" ref={callsR}>
           <Calls onOpen={(m, el) => setDec({ k: m.k, from: measure(el, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b") })} />
         </section>
         {/* no "jobs moving" here: Work shows what's in progress and you can ask; Your Day is your day (calls, meetings, tasks) */}

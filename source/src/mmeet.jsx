@@ -24,6 +24,7 @@ import { JobTile } from "./mday.jsx"; // the people's own faces, you included (t
 import { YourTasks, tasksOf, toggleTask, isDone, useSt, addNote, askDeck, addFiles } from "./meetings.jsx";
 import { FILE_OF, momentOf } from "./files.jsx";
 import { getWho } from "./seat.js";
+import { useSayPage } from "./needs-voice.js";
 import { C } from "./lib.js";
 
 const Face = ({ k, size }) => <Av k={k} size={size} />;
@@ -132,6 +133,7 @@ export function NeedPage({ c, from, need, onBack, onDone, onSnooze, onAsk }) {
   // the call page's build and North's open (it grows out of the row or card you tapped): what to do, the thing itself to play
   // right here, one line of why, and the two moves held at the foot over the bar to the person
   const who = nameOf(need.who, getWho());
+  useSayPage({ k: c.k, t: need.title, list: "m-work", act: () => { onDone(); return need.said || "Done"; }, aside: () => { onSnooze(); return "Not now"; }, close: onBack }); // said to (needs-voice.js)
   return <GrowPage from={from} label={need.title} onBack={onBack}
     foot={<AskFoot about={need.title} placeholder={`Ask ${who} or North about this`} onSend={(x) => onAsk && onAsk({ text: x, about: need.title })}
       top={<div className="ndp-go mneed-go"><motion.button type="button" className="ndp-b is-rec" whileTap={{ scale: 0.98 }} onClick={onDone}>{need.l}</motion.button>

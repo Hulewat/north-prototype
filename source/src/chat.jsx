@@ -29,7 +29,8 @@ import { runCommand, voice as voiceBus, VOICE_DEMO, bodyFor, demoFor } from "./v
 import { onIntent } from "./voice-intents.js";
 // arranging your Dashboard is a command like any other: said or typed anywhere, it happens and the bar says what it did
 onIntent((n, raw) => (typeof window !== "undefined" && window.__northHomeCmd ? window.__northHomeCmd(raw) : null));
-import { readMeeting, readTask, readAct, MeetCard, SendCard, getThis, actLine, keepTask, dueLabel } from "./asks.jsx";
+import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, getThis, actLine, keepTask, dueLabel } from "./asks.jsx";
+import { TAKE, planNow, planLine, takePlan } from "./needs-voice.js";
 import { RoutineCard, proposeDeckReview, proposeMondaySync, proposeAsk, routineSet, ROUTINES, mine } from "./routines.jsx";
 import { AGENTS, AGENT_IDS, CORE_IDS, takesFor, agentsIn, huddleFor, Huddle, AgentMsg, JobPeek, RowHover, AgentSuggest, AgentMark, AgentJoin, OrbStack, OrbDefs, Orb } from "./agents.jsx";
 // what an agent says when it's tagged into a conversation: it took it, and where the answer will land (never a result it hasn't got)
@@ -2545,6 +2546,10 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     if (!north && cq) { const cur = chatRef.current && chatRef.current !== "__new" ? chatRef.current : null, here = cur ? msgsRef.current.filter((x) => x.chat === cur) : [];
       const tp = here.find((x) => x.topic), ctx = qt && (qt.k === "chart" || qt.k === "point" || qt.k === "text") ? { k: `q:${qt.t}`, t: qt.k === "text" ? qt.t.slice(0, 48) : String(qt.t).split(" · ")[0], full: qt.k === "text" ? null : String(qt.t), kind: qt.k }
         : tp ? { k: `chat:${cur}`, t: tp.topic, kind: "chat", people: [...new Set(here.filter((x) => x.role === "person").map((x) => x.who))] } : getThis();
+      // "take care of these" (needs-voice.js): what was on screen when you said it, as a plan to check before anything goes
+      const pl = takePlan(cq) || (TAKE.test(cq) ? planNow() : null);
+      if (pl) { const id = cur || newChatId(); postTo(id, { role: "user", text: cq, topic: titleOf(cq) }); setChat(id); setVal && setVal(""); if (stRef.current === "bar") lift();
+        later(550, () => postTo(id, { role: "agent", agent: "north", chit: true, plan: pl.take.length ? pl : null, text: planLine(pl) })); return; }
       const md = ctx && ctx.kind === "chat" && ctx.people && ctx.people.length ? readTask(cq, ctx) || readMeeting(cq, ctx) : readAct(cq, ctx); // with people, "tell Lisa…" is a message to them
       // a task only you will see just happens; North says where it went
       if (md && md.kind === "task" && md.who === "me") { const id = cur || newChatId(); keepTask(md); postTo(id, { role: "user", text: cq, topic: titleOf(cq) }); setChat(id); setVal && setVal(""); if (stRef.current === "bar") lift();
@@ -3580,6 +3585,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     // opening full screen: the sidebar folds in the same moment the chat opens, so nothing moves on its own a beat later
     holdRail.current = false; syncRail();
   }, [state, dockW]);
+  // whether people are in the conversation in front of you: then a short "yes" or "next" is for them, not for the lists under it
+  // (needs-voice.js). In North's own conversation (a plan, an answer) those words still work the page
+  useEffect(() => { document.documentElement.classList.toggle("chat-people", (state === "full" || state === "dock" || state === "float") && !!chat && chat !== "__new" && pplOf(chat).length > 0); }, [state, chat, msgs]);
   useEffect(() => { setDockW(M.chat.dockW); }, [M.chat.dockW]);
   useEffect(() => {
     const onSide = () => {
@@ -3900,6 +3908,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                       onSent={(r) => { let nid = null; if (m.meet.kind === "msg") { nid = newChatId(); dispatchEvent(new CustomEvent("north:talk-send", { detail: { people: m.meet.to, text: m.meet.text, topic: m.meet.conv ? m.meet.conv.t : null, newId: nid } })); }
                         setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, sent: r, sentTo: nid } : mm))); }}
                       onSee={() => { if (m.meet.kind === "msg") dispatchEvent(new CustomEvent("north:open-thread", { detail: { id: m.sentTo } })); else { window.__northCalGo = { off: m.meet.due.off, k: null }; dispatchEvent(new CustomEvent("north:cal-go", { detail: { off: m.meet.due.off } })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); } }} />
+                    : m.plan ? <PlanCard plan={m.plan} done={m.planDone || null} onDone={(r) => setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, planDone: r } : mm)))} onSee={() => dispatchEvent(new CustomEvent("north:go", { detail: "files" }))} />
                     : m.meet ? <MeetCard init={m.meet} booked={m.booked || null} onBooked={(r) => setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, booked: r } : mm)))} onSee={(r) => { window.__northCalGo = r; dispatchEvent(new CustomEvent("north:cal-go", { detail: r })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); }} /> : m.routine ? <RoutineCard id={m.routine} /> : m.brief ? <TeamBrief b={m.brief} /> : m.card ? <HudCard m={m} M={M} wide={state === "full"} isFull={!!full && full.id === m.id} onFull={openFull}
                       onAct={(t) => agentAct(m, t)} /> : null}
                     acts={m.update || m.deliv || m.chit ? null : <AgentActs m={m} M={M} toast={toast} onTray={(t) => agentAct(m, t)} onNext={m.next ? (yes) => nextAct(m, yes) : null} watching={!!agWatch[m.id]} onWatch={m.na && !m.update && (m.jobs || []).some((j) => j.st !== "done") ? () => toggleAgWatch(m) : null} onContinue={() => startGc(m.id)} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)}

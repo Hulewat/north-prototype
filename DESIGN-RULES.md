@@ -265,6 +265,23 @@ Before a page is done, ask of every number on it:
 - Then the work is visible where it lands: pencilled in on the tray's grey, the agent's working mark, the step lit up in action
   tense, filling in when done. No toast-and-vanish for work that takes time.
 
+## Saying it to what needs you (Seth, Dec 20: "what we have now should work everywhere and take care of these")
+- The same words work on every list of what needs you, said or typed, desktop and phone: Your Day's Needs you, Work, Sam's board,
+  the phone's calls and Work. "Next" (or "skip") opens the next one; "do it" (or "approve", "yes") does the open one's move;
+  "not now" puts it off and says when it's back; "back" closes it. A page opened by voice opens the way a tap opens it, out of its
+  own row or card; on the phone, once the keyboard is down, so it's never measured short.
+- With nothing open, "do it" opens the first one instead: you see it before it's done.
+- In a conversation with people, short words are for them: "yes" there is a reply, never a decision. Only the plan in front of you
+  takes a yes there.
+- "Take care of these" (or "handle my to-dos", "deal with what's waiting on me") plans what's on screen, else everything that needs
+  you: what North can hand off (anything with a recommendation someone can act on) and what's still yours (anything you have to
+  see: a file to OK, a conversation, a piece to look at). It reaches other people, so the plan shows first, as one card in the
+  meeting card's family: who'd take each one (× keeps it yours), then Still yours, each a tap from where it opens. Its one move
+  hands them off one after another, so each is seen leaving its list, then says where they went (In progress, in Work).
+- "Do them all" and "approve all" still just do them: they already say all.
+- Opening something you can see needs no word from North: on the phone a voice-opened page shows no toast; what it did (made,
+  snoozed, handed off) does.
+
 ## Asking: K points, ⌘K just asks (Seth, Dec 15)
 - K (and ⌥-click) means "about this": the thing under the pointer comes with the question. ⌘K, the Ask row and typing anywhere
   mean "I have a question": plain, nothing taken from under the pointer. On pages that are cards edge to edge there's rarely

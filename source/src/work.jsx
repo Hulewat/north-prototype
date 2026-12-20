@@ -16,6 +16,7 @@ import { getWho, useWho } from "./seat.js";
 import { Peek, agentJobs, runDone, LetterLight, DotSphere, STEP_MS, useTick, useGoals } from "./goals.jsx";
 import { snoozeLine } from "./mchat.jsx";
 import { useHierarchy } from "./hz.js";
+import { useSayList } from "./needs-voice.js";
 
 export const nameOf = (k, me) => (k === me ? "You" : PEOPLE[k] ? PEOPLE[k].n : AGENTS[k] ? AGENTS[k].n : k === "sam" ? "Sam" : k);
 export const Face = ({ k, size = 22 }) => (AGENTS[k] ? <AgentMark id={k} size={size} />
@@ -137,7 +138,7 @@ function ProgRow({ c, i, me, open, onOpen, onSee, snoozed }) {
   useTick(c.kind !== "file");
   const L = live(c), f = c.f, mv = L.yours ? MOVES[c.k] : null, B = rowBits(c, L, me);
   return (
-    <motion.li className={`wk-pi${open ? " is-open" : ""}`} style={{ overflow: "hidden" }} {...(i < TOP ? { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: i * 0.022 + 0.02 } } } : { initial: { opacity: 0, height: 0 }, animate: { opacity: 1, height: "auto", transition: { height: { duration: 0.26, ease: [0.22, 1, 0.36, 1], delay: (i - TOP) * 0.012 }, opacity: { duration: 0.2, delay: (i - TOP) * 0.012 + 0.08 } } } })}
+    <motion.li data-k={c.k} className={`wk-pi${open ? " is-open" : ""}`} style={{ overflow: "hidden" }} {...(i < TOP ? { initial: { opacity: 0, y: 6 }, animate: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: i * 0.022 + 0.02 } } } : { initial: { opacity: 0, height: 0 }, animate: { opacity: 1, height: "auto", transition: { height: { duration: 0.26, ease: [0.22, 1, 0.36, 1], delay: (i - TOP) * 0.012 }, opacity: { duration: 0.2, delay: (i - TOP) * 0.012 + 0.08 } } } })}
       exit={{ opacity: 0, height: 0, transition: { height: { duration: 0.32, ease: [0.4, 0, 0.2, 1] }, opacity: { duration: 0.15 } } }}>
       <div className="wk-r" role="button" tabIndex={0} aria-expanded={c.kind !== "file" ? open : undefined}
         onClick={(e) => (mv ? onSee(c, e.currentTarget) : c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-rp")) : showJob(c, e.currentTarget.querySelector(".wk-rp")))} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.click()}>
@@ -172,7 +173,7 @@ export function ProgTile({ c, me, open, onOpen, onSee, snoozed, who = true, i = 
   // the card holds the picture (or, with no picture yet, the working mark) and, in its grey foot, how far along (the bar, the
   // percentage in the right corner). Under it: what it is and the step it's on. No step count: the line already says which step
   return (
-    <motion.button layout {...IN(i)} type="button" className={`wk-tile${open ? " is-open" : ""}`} aria-label={c.t} aria-expanded={c.kind !== "file" ? open : undefined}
+    <motion.button layout {...IN(i)} data-k={c.k} type="button" className={`wk-tile${open ? " is-open" : ""}`} aria-label={c.t} aria-expanded={c.kind !== "file" ? open : undefined}
       onClick={(e) => (mv && onSee ? onSee(c, e.currentTarget) : c.kind === "file" ? open_(f, e.currentTarget.querySelector(".wk-thumb")) : showJob(c, e.currentTarget.querySelector(".wk-thumb")))}>
       {/* the card: the picture on paper, and in the grey foot under it how far along it is: the bar, its percentage in the right corner (or, with no percentage, when) */}
       <span className="wk-thumb"><span className="wk-pic">{c.kind === "file" ? <Pic f={f} /> : <span className="wk-task wk-job"><DotSphere seed={c.k} run={L.run} stage={L.k} size={34} /></span>}</span>{c.kind === "file" && GO}
@@ -239,7 +240,7 @@ export function useInProgress({ me, tab = "Suggested", q = "", ups = [] }) {
   const done = [...okd.filter(() => tab === "Suggested" && !needle).map((c) => ({ ...c.f, when: "Just now" })), ...done0];
   // desktop opens the thing itself: the file in its own viewer (full size, comments, full screen), the ask over it at the spot,
   // OK and Not now at its foot. The phone, with no room, has its need page instead
-  const see = (c, el) => { const mv = MOVES[c.k]; showFile(c.f.k, el && (el.querySelector(".wk-rp, .wk-thumb") || el), { page: true, ask: { l: mv.l, head: c.line || mv.ask, quote: mv.quote, why: mv.why } }); }; // it takes over the page, not a pop-up
+  const see = (c, el) => { const mv = MOVES[c.k]; showFile(c.f.k, el && (el.querySelector(".wk-rp, .wk-thumb") || el), { page: true, ask: { l: mv.l, head: c.line || mv.ask, quote: mv.quote, why: mv.why, said: mv.said } }); }; // it takes over the page, not a pop-up
   const okIt = (c) => { const mv = MOVES[c.k]; setOkd((o) => [c, ...o]); dispatchEvent(new CustomEvent("north:toast", { detail: mv.said })); };
   useEffect(() => { const h = (ev) => { const c = nowAll0.find((x) => x.k === ev.detail.k); if (c && MOVES[c.k]) okIt(c); };
     const l = (ev) => { const k = ev.detail.k; if (!MOVES[k] || snz.includes(k)) return; setSnz((z) => [...z, k]); dispatchEvent(new CustomEvent("north:toast", { detail: snoozeLine(k) })); };
@@ -283,6 +284,10 @@ export function WorkPage({ M, scrollRef }) {
       if (document.documentElement.classList.contains("chat-open") || (t && /^(INPUT|TEXTAREA)$/.test(t.tagName))) return; setOpenP(null); };
     addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [openP]);
   const { now, done, tabs, needle, see, snz } = useInProgress({ me, tab, q, ups });
+  const wkR = useRef(null);
+  useSayList("work", { el: wkR, items: now.filter((c) => MOVES[c.k] && live(c).yours && !snz.includes(c.k)).map((c) => ({ k: c.k, t: MOVES[c.k].title, who: MOVES[c.k].who, can: false,
+    open: () => see(c, document.querySelector(`.wk-pi[data-k="${c.k}"], .wk-tile[data-k="${c.k}"]`)),
+    aside: () => { dispatchEvent(new CustomEvent("north:file-later", { detail: { k: c.k } })); return `Not now. ${snoozeLine(c.k)}.`; } })) });
   const metaOf = (f) => `${nameOf(f.by, me)} · ${f.kind} · ${f.when || "Today"}`;
   
 
@@ -317,7 +322,7 @@ export function WorkPage({ M, scrollRef }) {
       <input ref={pickRef} type="file" multiple hidden onChange={onPick} />
       <Swap k={tab}>
         {!now.length && !done.length && <p className="wk-none">Nothing here matches “{q.trim()}”.</p>}
-        {now.length > 0 && <section className="wk-s">
+        {now.length > 0 && <section ref={wkR} className="wk-s">
           <div className="wk-sh"><h2 className="dh-sec">In Progress</h2>{toggle}</div>
           {/* the top three (what needs you comes first); the rest on ask, under the list as everywhere else. A search shows every match */}
           <Swap k={view}>{view === "list"

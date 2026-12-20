@@ -12,6 +12,7 @@ import { Peek, LetterLight, DotSphere, useTick, useGoals, steerRun } from "./goa
 import { workModel, live, Bar, Pic, Face, nameOf, ABOUT, open_, kindOfFile, MAKE, MOVES, doing, rankNow } from "./work.jsx";
 import { MenuBtn, keep, UPS, addFiles, toast, AskFoot, GrowPage } from "./mchat.jsx";
 import { measure } from "./mmotion.js";
+import { useSayList } from "./needs-voice.js";
 import { showFile } from "./files.jsx";
 import { NeedPage } from "./mmeet.jsx";
 import { snoozeLine } from "./mchat.jsx";
@@ -56,7 +57,7 @@ function Card({ c, i, me, open, onOpen, onTalk, noteN, onSee, onAsk }) {
   const L = live(c), f = c.f, job = c.kind !== "file", who = nameOf(c.face, me), mv = MOVES[c.k];
   const openFile = (e) => open_(f, e.currentTarget.closest(".mwk-card") || e.currentTarget); // it grows out of the whole card, like everything else
   return (
-    <motion.article layout="position" className={`mwk-card${L.yours ? " is-yours" : ""}`} {...RISE(i)}>
+    <motion.article layout="position" data-k={c.k} className={`mwk-card${L.yours ? " is-yours" : ""}`} {...RISE(i)}>
       <div className="mwk-card-s">
         <div className="mwk-card-h" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (L.yours && mv ? onSee(c, mv, e) : job ? onOpen(e) : openFile(e))}>
           <span className="mwk-prev">{job ? <Working c={c} L={L} size={64} /> : <Pic f={f} />}</span>
@@ -95,7 +96,7 @@ function Row({ c, i, me, open, onOpen, onSee, mv, snoozed }) {
   useTick(c.kind !== "file");
   const L = live(c), f = c.f, job = c.kind !== "file", who = nameOf(c.face, me);
   return (
-    <motion.li layout="position" className="mwk-r mwk-p" {...RISE(i)}>
+    <motion.li layout="position" data-k={c.k} className="mwk-r mwk-p" {...RISE(i)}>
       <div className="mwk-rr" role="button" tabIndex={0} aria-expanded={job ? open : undefined} onClick={(e) => (L.yours && mv ? onSee(c, mv, e) : job ? onOpen(e) : open_(f, e.currentTarget.closest(".mwk-r") || e.currentTarget))}>
         <span className="mwk-pic">{job ? <Working c={c} L={L} size={32} /> : <Pic f={f} />}</span>
         <span className="mwk-t">
@@ -155,6 +156,11 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
   // the move opens the thing at the spot you're asked about; the OK comes back from there
   const see = (c, mv, e) => { e && e.stopPropagation(); const el = e && e.currentTarget.closest(".mwk-card, .mwk-r"); setNeed(c); setFrom(el ? measure(el) : null); };
   useEffect(() => { const h = (ev) => { const c = M.now.find((x) => x.k === ev.detail.k), mv = MOVES[ev.detail.k]; if (c && mv) { ok(c, mv); setNeed(null); } }; addEventListener("north:file-ok", h); return () => removeEventListener("north:file-ok", h); });
+  // said to (needs-voice.js): what's yours here opens on "next"; each is an OK you give by seeing it, so it stays yours in a plan
+  const wkR = useRef(null);
+  useSayList("m-work", { el: wkR, items: now.filter((c) => MOVES[c.k] && live(c).yours && !snz.includes(c.k)).map((c) => ({ k: c.k, t: MOVES[c.k].title, who: MOVES[c.k].who, can: false,
+    open: () => { const el = document.querySelector(`.mwk-card[data-k="${c.k}"], .mwk-r[data-k="${c.k}"]`); setNeed(c); setFrom(el ? measure(el) : null); },
+    aside: () => { setSnz((z) => [...z, c.k]); return "Not now"; } })) });
   // an open job makes the bar at the foot of the screen theirs: what you write goes to them as a note, and lands in their steps
   const openC = now.find((c) => c.k === openP && c.kind !== "file"), target = openC ? { id: openC.k, hint: `Tell ${nameOf(openC.face, me)} what to change…`,
     onSend: (x) => { if (openC.kind === "job") { const A = window.__northAgents; A && A.steer && A.steer(openC.j.id, x); } else steerRun(openC.r.mv.k, x);
@@ -186,7 +192,7 @@ export function MWork({ onMenu, onBack, onAsk, onDraft }) {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab + view + (M.needle ? ":q" : "")} className="mwk-body" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
             {!now.length && !done.length && <motion.p className="mwk-none" {...RISE(0)}>Nothing here matches “{q.trim()}”.</motion.p>}
-            {now.length > 0 && <section className="mhm-sec mwk-sec">
+            {now.length > 0 && <section ref={wkR} className="mhm-sec mwk-sec">
               <header className="mhm-h mwk-hv"><div><h3>In progress</h3></div><Views view={view} setView={setView} /></header>{/* no count line: the list is the count, and what needs you says so in its own row */}
               <div className={view === "list" ? "mwk-list" : "mwk-cards"}><AnimatePresence>
                 {view === "list" ? shown.map((c) => <Row key={c.k} c={c} i={n++} me={me} open={false} mv={snz.includes(c.k) ? null : MOVES[c.k]} snoozed={snz.includes(c.k) ? "Snoozed till 1:30 PM" : null} onSee={see} onOpen={(e) => openJob(c, e)} />)

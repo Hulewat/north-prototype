@@ -10,6 +10,9 @@ import { dayAgenda, NOW_MIN, TODAY, Seg2 } from "./meetings.jsx";
 import { Av, DotSphere, LetterLight } from "./goals.jsx";
 import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked.js";
 import { getWho } from "./seat.js";
+import { AGENTS } from "./agents.jsx";
+import { useSayPage } from "./needs-voice.js";
+import { SPEC } from "./motion-spec.js";
 
 const EASE = [0.22, 1, 0.36, 1];
 const NAMES = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };
@@ -144,6 +147,53 @@ export function MeetCard({ init, booked: bk0 = null, onBooked, onSee, onClose })
 }
 export { offOf, atOff };
 
+// ---- "take care of these" (needs-voice.js): the plan before it runs, the same card on the phone and desktop. It reaches other
+// people, so it shows first (DESIGN-RULES "Say the verb"). On the paper: what North will hand off, each with who'll do it (×
+// keeps one yours); then what's still yours, each a tap from where it opens. The foot is its one move, Hand them off (Enter, or
+// "do it" said). Then North at work, one by one (each leaves its list as it goes), then where they went: In progress, in Work
+const whoN = (k) => NAMES[k] || (AGENTS[k] || {}).n || k;
+const SAY = SPEC.say[1]; // its pacing: motion-spec.js "Saying it to what needs you"
+export function PlanCard({ plan, done: d0 = null, onDone, onSee, onClose }) {
+  const [kept, setKept] = useState([]), [n, setN] = useState(d0 ? d0.n : -1), [fin, setFin] = useState(d0), t = useRef([]);
+  const take = plan.take.filter((x) => !kept.includes(x.k)), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
+  const lock = n >= 0 || !!fin, going = lock && !fin;
+  useEffect(() => () => t.current.forEach(clearTimeout), []);
+  const go = () => { if (lock || !take.length) return null; const list = take, left = yours.length; setN(0);
+    // one after another, so each is seen leaving its list for In progress
+    list.forEach((x, i) => t.current.push(setTimeout(() => { try { x.act(); } catch (e) {} setN(i + 1);
+      if (i === list.length - 1) t.current.push(setTimeout(() => { const r = { n: list.length, left }; setFin(r); onDone && onDone(r); }, SAY.settle[1][0] * 1000)); }, (i + 0.4) * SAY.handOff[1][0] * 1000)));
+    return `Handing off ${list.length === 1 ? "it" : `all ${list.length}`}`; };
+  useSayPage({ k: plan.k, t: "the plan", plan: true, act: go, close: onClose }, !lock);
+  useEffect(() => { const k = (e) => { if (e.key === "Escape" && onClose && !lock) onClose();
+    else if (e.key === "Enter" && !e.shiftKey && !lock && document.activeElement && document.activeElement.closest(".plc") && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); go(); } };
+    addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
+  const openIt = (x) => { if (!x.open) return; if (onClose) { onClose(); setTimeout(x.open, 320); } else x.open(); };
+  return (
+    <div className={`mtc plc${lock ? " is-booked" : ""}`}>
+      <div className="mtc-p">
+        {onClose && !lock && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}
+        {/* risen on the phone there's no line from North above it, so the card says what it is */}
+        {onClose && take.length > 0 && <b className="mtc-t plc-t">Here’s who’d take each one.</b>}
+        {/* what North hands off needs no heading: its move says it ("Hand off all 6"). What's still yours is named */}
+        {take.length > 0 && <>
+          <ul className="mtc-who plc-take">
+            <AnimatePresence initial={false}>{take.map((x, i) => <motion.li key={x.k} layout="position" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ duration: 0.3, ease: EASE }}>
+              <Av k={x.by} size={28} /><span className="mtc-nm"><b>{x.does}</b><em>{whoN(x.by)}</em></span>
+              {lock ? <i className="plc-st" aria-label={n > i ? "Handed off" : "Waiting"}>{n > i && <motion.svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.3, ease: EASE }} /></motion.svg>}</i>
+                : <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => setKept([...kept, x.k])}>{X}</button>}
+            </motion.li>)}</AnimatePresence>
+          </ul></>}
+        {yours.length > 0 && <><p className="mtc-q plc-h">Still yours</p>
+          <ul className="mtc-add plc-yours">{yours.map((x) => <li key={x.k}>{x.open
+            ? <button type="button" onClick={() => openIt(x)}><Av k={x.who} size={28} /><b>{x.t}</b><i>{GO}</i></button>
+            : <span><Av k={x.who} size={28} /><b>{x.t}</b></span>}</li>)}</ul></>}
+      </div>
+      {!lock ? <button type="button" className="mtc-go" disabled={!take.length} onClick={go}><span>{take.length > 2 ? `Hand off all ${take.length}` : take.length === 2 ? "Hand off both" : "Hand it off"}</span>{DONE}</button>
+        : going ? <div className="mtc-go is-work" role="status"><span><LetterLight text={`Handing off ${Math.min(Math.max(n, 0) + 1, take.length)} of ${take.length}`} pass={1.9} /></span><i className="mtc-ds"><DotSphere run seed={plan.k} size={18} /></i></div>
+        : <button type="button" className="mtc-go is-done" onClick={() => onSee && onSee()} disabled={!onSee}><span>{onSee ? "Handed off: see them in Work" : "Handed off"}</span>{onSee ? GO : DONE}</button>}
+    </div>);
+}
+
 // ---- on the phone: the card rises out of the ask bar, over light glass; Book it, and you're taken to the day it's on, where
 // North is already working on it. × top left, a tap on the glass or a swipe down puts it away
 export function MeetRise({ d, onClose, onBooked }) {
@@ -152,7 +202,7 @@ export function MeetRise({ d, onClose, onBooked }) {
     <motion.div className="mtc-rise" initial={{ opacity: 0, y: 40, scale: 0.96, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
       exit={{ opacity: 0, y: 24, scale: 0.98, filter: "blur(4px)", transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }} transition={{ type: "spring", visualDuration: 0.45, bounce: 0.12 }}
       drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.5 }} dragSnapToOrigin onDragEnd={(_, i) => { if (i.offset.y > 80 || i.velocity.y > 500) onClose(); }}>
-      {d.kind === "task" || d.kind === "msg" ? <SendCard init={d} onClose={onClose} onSent={onBooked} /> : <MeetCard init={d} onClose={onClose} onBooked={onBooked} />}
+      {d.kind === "plan" ? <PlanCard plan={d.plan} onClose={onClose} onDone={onBooked} /> : d.kind === "task" || d.kind === "msg" ? <SendCard init={d} onClose={onClose} onSent={onBooked} /> : <MeetCard init={d} onClose={onClose} onBooked={onBooked} />}
     </motion.div></>);
 }
 

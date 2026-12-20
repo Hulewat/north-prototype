@@ -15,6 +15,7 @@ import { DEALS, OCT, sumK, GOAL, THREATS, STAGES } from "./deals.js";
 import { ROOMS, AccountView, DealStrip, Face } from "./account.jsx";
 import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
+import { useSayPage } from "./needs-voice.js";
 import { Av, Peek, DotSphere, LetterLight, useTick } from "./goals.jsx";
 import { C } from "./lib.js"; // a person's own face, you included (Beyonce has no photo: her initial on navy)
 
@@ -774,6 +775,7 @@ function NeedDoc({ f, doc, ask, onClose }) {
   const lit = t == null ? words.length : Math.floor((t / DUR) * (words.length + 1)), now = `0:${String(40 + Math.floor(t || 0)).padStart(2, "0")}`, video = f.kind === "Video";
   const body = doc ? doc.body.slice(0, Math.max(0, doc.body.findIndex(([k, v]) => k === "h" && /needs$/i.test(v))) || doc.body.length) : [];
   const ok = () => { dispatchEvent(new CustomEvent("north:file-ok", { detail: { k: f.k } })); onClose(); }, later = () => { dispatchEvent(new CustomEvent("north:file-later", { detail: { k: f.k } })); onClose(); };
+  useSayPage({ k: f.k, t: ask.head || ask.l, act: () => { ok(); return ask.said || "Done"; }, aside: () => { later(); return "Not now"; }, close: onClose }); // said to: "do it", "not now", "back"
   const item = (i) => ({ initial: { opacity: 0, y: 8, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.22 + i * 0.05 } } });
   return (
     <div className="fm-need">
@@ -794,6 +796,7 @@ function NeedDoc({ f, doc, ask, onClose }) {
 }
 function AskOk({ ask, k, onClose }) {
   const ok = () => { dispatchEvent(new CustomEvent("north:file-ok", { detail: { k } })); onClose(); };
+  useSayPage({ k, t: ask.head || ask.l, act: () => { ok(); return ask.said || "Done"; }, aside: () => { dispatchEvent(new CustomEvent("north:file-later", { detail: { k } })); onClose(); return "Not now"; }, close: onClose });
   return <motion.div className="fm-ok" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.45, duration: 0.3, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
     <button type="button" className="fm-ok-go" onClick={ok}>{ask.l}</button><button type="button" className="fm-ok-later" onClick={() => { dispatchEvent(new CustomEvent("north:file-later", { detail: { k } })); onClose(); }}>Not now</button></motion.div>;
 }

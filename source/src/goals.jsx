@@ -16,6 +16,7 @@ import { C } from "./lib.js";
 import { arrData } from "./arr-data.js";
 import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
+import { useSayList, useSayPage, addSayGlobal, TAKE } from "./needs-voice.js";
 
 const PPL = { caleb: ["Caleb", C.purpleT], jordan: ["Jordan", C.teal], heather: ["Heather", C.purpleT], seth: ["Beyonce", C.navyFill] };
 function Av({ k, size = 22 }) {
@@ -127,7 +128,8 @@ export const decisionOf = (need) => { const mv = GOAL_IDS.flatMap((id) => GOAL_T
 if (typeof window !== "undefined") window.addEventListener("north:decided", (e) => { const d = e.detail || {}; if (d.from === "home") return;
   const mv = ALL_MOVES().find((x) => x.need === d.need); if (!mv || S.own[mv.k] || !mv.opts) return;
   choose(mv, mv.opts.find((o) => o.k === d.opt) || mv.opts[0], true); });
-onIntent((n, raw) => { if (getWho() !== "seth" || !DO_ALL.test(String(raw || n).trim())) return null; const list = doAll(allMoves());
+// "take care of these" is the plan, checked first (needs-voice.js); "do them all" and "approve all" still just do them
+onIntent((n, raw) => { if (getWho() !== "seth" || !DO_ALL.test(String(raw || n).trim()) || TAKE.test(String(raw || n).trim())) return null; const list = doAll(allMoves());
   return list.length ? `Going with the recommendation on all ${list.length}. The sign-off and your SaaStr read are still yours, on your board.` : "Nothing’s waiting on you."; });
 // North knows what's been decided: asked whether Sam is moving back (by her, or by Sam), it answers from the decision itself,
 // whichever page it was made on
@@ -794,6 +796,12 @@ function Swap({ k, children }) {
 let IP = false; const ipSubs = new Set();
 export const setIP = (v) => { IP = typeof v === "function" ? v(IP) : v; ipSubs.forEach((f) => f(IP)); };
 export const useIP = () => { const [v, set] = useState(IP); useEffect(() => { ipSubs.add(set); return () => ipSubs.delete(set); }, []); return v; };
+// one need as the voice layer sees it: what it is, who asks, and, when it has a recommendation, who'd do it and what they'd do
+function sayItem(x, st, { open, aside } = {}) { const mv = x.mv, rec = mv.rec;
+  return { k: x.id, t: x.t, who: mv.who, can: !!rec && !x.doc, by: rec ? rec.to : mv.who, does: rec ? rec.l : x.t, open,
+    act: rec && !x.doc ? () => { choose(mv, rec); return rec.done; } : null, aside: aside ? () => { aside(); return `Set aside: ${x.t}`; } : null }; }
+// with no list on screen (a team page, a deck), "take care of these" plans everything that needs her
+if (typeof window !== "undefined") addSayGlobal(() => (getWho() === "seth" && !document.querySelector(".mx") ? { items: needsOf(S).filter((x) => !S.own[x.id]).map((x) => sayItem(x, S)) } : null));
 export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
   const st = useS(), [openK, setOpenK] = useState(null), [keep, setKeep] = useState(() => new Set()), [more, setMore] = useState(false), [tkOpen, setTkOpen] = useState(false), pm = useIP(), setPm = setIP, [aside, setAside] = useState(null), asT = useRef(0);
   const onAside = (it) => { clearTimeout(asT.current); setAside(it); asT.current = setTimeout(() => setAside(null), 6000); };
@@ -816,11 +824,17 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
   useEffect(() => { if (pm) { back.current = true; setOpenK(null); } }, [pm]);
   useEffect(() => { if (!pm) return; const k = (e) => { if (e.key === "Escape" && !document.querySelector(".tp-push")) setPm(false); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [pm]);
   const all = () => { setTkOpen(false); openT.forEach((x, i) => setTimeout(() => { choose(x.mv, x.mv.rec); }, i * 520)); };
+  // said to (needs-voice.js): "next" opens the next one here, "do it" does the open one, "not now" sets it aside, and "take care
+  // of these" hands off every one with a recommendation. An agent's offer opens its row first; one past the first three, the rest
+  const secR = useRef(null), sayIt = (x) => sayItem(x, st, { open: () => { if (x.take) setTkOpen(true); else if (!shown.includes(x)) setMore(true); setOpenK(x.id); }, aside: () => { setGone(x.id, true); onAside(x); } });
+  useSayList(only ? "needs-day" : "needs-dash", { el: secR, items: [...mine, ...theirs].filter((x) => !st.own[x.id]).map(sayIt) });
+  const openIt = openK && items.find((x) => x.id === openK && !st.own[x.id]);
+  useSayPage(openIt ? { ...sayIt(openIt), list: only ? "needs-day" : "needs-dash", close: () => setOpenK(null) } : null, !!openIt);
   if (!items.length && (bare || !runs.length)) return null;
   const row = (it) => <NeedRow key={it.id} it={it} lead={it.id === leadK} onGoal={onGoal} onAct={onAct} onAside={onAside} on={openK === it.id && !st.own[it.id]} setOn={(v) => setOpenK(v ? it.id : null)} />;
   const focus = openK && items.some((x) => x.id === openK && !st.own[x.id]);
   return (
-    <section className={`nd${focus && !pm ? " has-open" : ""}${pm ? " is-ip" : ""}`} aria-label={pm ? "In progress" : "Needs you"}>
+    <section ref={secR} className={`nd${focus && !pm ? " has-open" : ""}${pm ? " is-ip" : ""}`} aria-label={pm ? "In progress" : "Needs you"}>
       <Swap k={pm}>
       <AnimatePresence mode="wait" initial={false}>
       {pm ? <motion.div key="ip" className="nd-stg is-in" exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}><ProgressList runs={runs} /></motion.div>

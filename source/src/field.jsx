@@ -30,6 +30,7 @@ import { PHOTOS } from "./photos.js";
 import { VoiceBtn, bodyFor } from "./voice.jsx";
 import { DECK, REVIEW, DeckView, DocView, FileCard, showFile, FILE_OF } from "./files.jsx";
 import { getWho } from "./seat.js";
+import { useSayList } from "./needs-voice.js";
 import { RoutineCard, RoutineMark, RoutineRun, RoutineSet, ROUTINES, routineSet } from "./routines.jsx";
 import { ROOM_OF_THREAD, ROOMS } from "./account.jsx";
 const SEAT_NAME = { seth: "Beyonce", jordan: "Jordan", sam: "Sam" };
@@ -209,6 +210,10 @@ const O_CLOSE_EASE = [0.45, 0, 0.15, 1];
 const OPEN0 = { expand: { type: "easing", duration: 0.55, ease: [0.32, 0.72, 0, 1] }, collapse: { type: "easing", duration: 0.5, ease: [0.45, 0, 0.15, 1] }, /* even: the box is seen closing the whole way, not snapped shut then left blank */
   contentDelay: 0.08, content: { type: "easing", duration: 0.3, ease: [0.22, 1, 0.36, 1] }, stagger: 0.022 };
 
+// what each piece's move does, said as an action, for the plan "take care of these" shows first (needs-voice.js)
+const SAY_DOES = { late: "Rank your late-stage deals by close date", follow: "Send the 11 follow-ups from you", list: "Rank your demo list, strongest first",
+  bw: "Hand Brightwater to Jordan, with the brief", "riley-out": "Move Sam back to Outbound", anchors: "Name forecasters for the 4 anchor accounts",
+  "calvin-smb": "Send the QBR invites from Jordan", "orin-prop": "Rank Sam’s demo list" };
 export function SamField({ M, onAsk, ask, numbers, name = "Sam", seat = "sam", bare = false }) {
   const cfg = SEATW[seat] || SEATW.sam; W = cfg; const FC = cfg.file, FDOC = FILE_OF(FC.k), FN = fileN(FDOC);
   // Home's band runs to the bottom of the header, as on every Home (same --band-h the leadership Home sets)
@@ -407,6 +412,12 @@ export function SamField({ M, onAsk, ask, numbers, name = "Sam", seat = "sam", b
     return null;
   };
   useEffect(() => { const f = (e) => { const r = cmd.current && cmd.current(e.detail.text); if (r) { e.detail.done = r; e.preventDefault(); } }; addEventListener("north:voice", f); return () => removeEventListener("north:voice", f); }, []);
+  // the board's own words answer first (above); "take care of these" (needs-voice.js) plans what's waiting on him: an agent
+  // starting, a follow-up going out, a hand-off is North's to do once he says; a conversation, a finished piece to look at, a
+  // routine North offers stay his
+  const brdR = useRef(null);
+  useSayList(`board-${seat}`, { el: brdR, items: need.filter((p) => p.act).map((p) => ({ k: p.k, t: p.t, who: p.ag || "sam", by: p.ag || "jordan", does: SAY_DOES[p.k] || `${p.act}: ${p.t}`,
+    can: !p.review && !p.rt && !p.from && p.kind !== "thread", open: () => setInT(p.k), act: () => { decide(p); return `${p.act}: done`; } })) });
   // anything else said with a conversation open on Home goes into it
   const here = useRef(null);
   here.current = (d) => { if (!inTRef.current || document.documentElement.classList.contains("chat-talking")) return null; const p = P.find((x) => x.k === inTRef.current), id = p && (p.kind === "thread" ? p.k : p.from);
@@ -415,7 +426,7 @@ export function SamField({ M, onAsk, ask, numbers, name = "Sam", seat = "sam", b
   useEffect(() => { const f = (e) => { const r = here.current && here.current(e.detail); if (r) { e.detail.done = r; e.preventDefault(); } }; addEventListener("north:voice-say", f); return () => removeEventListener("north:voice-say", f); }, []);
 
   return (
-    <div className={`fd${inT ? " is-peek" : ""}`}>
+    <div ref={brdR} className={`fd${inT ? " is-peek" : ""}`}>
       {/* the header band: the greeting, the ask, and what happened since you were last here (it never pings). The band grows and shrinks with it */}
       {!bare && <div className="fd-band" ref={band}>
       <div className="hello"><h1>{greetFor(seat)}</h1></div>

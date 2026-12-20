@@ -243,6 +243,11 @@ ellipsis; inside something you open, opening it shows the rest; on its own, a cl
   folds away if your words are about something else (DESIGN-RULES "Asking").
 - **⌥-click** points at a chart or a bar.
 - **Hold Control** to talk; let go to send ([`voice.jsx`](source/src/voice.jsx)).
+- **Say it to what needs you** ([`needs-voice.js` · `sayToList`](source/src/needs-voice.js)): "next", "do it", "not now" and "back"
+  work every list of what needs you, said or typed, desktop and phone (DESIGN-RULES "Saying it to what needs you"). A list
+  registers while it's on screen with `useSayList(id, { el, items })` (each item: `k`, `t`, `who`, `can`, `by`, `does`, `open`,
+  `act`, `aside`); a page one opens into registers with `useSayPage`, and the newest is the open one. Page commands answer first,
+  then these. A conversation with people in it (`html.chat-people`) keeps short words for itself.
 
 ---
 
@@ -401,6 +406,10 @@ One product, laid out for the room it has. Resizing never moves you: a window na
   period, and what around it connects to it.
 - **Say the verb, North brings the rest.** Anything you ask North to do fills its own gaps from context and asks only what it can't
   guess, inline. Anything that reaches other people shows a preview first; anything that only touches you just happens, with Undo.
+- **Take care of these** ([`needs-voice.js` · `planNow`](source/src/needs-voice.js), [`asks.jsx` · `PlanCard`](source/src/asks.jsx)):
+  the lists in view (else everything that needs you) split into what North can hand off and what's still yours, shown first as
+  one card: who'd take each (× keeps it yours), Still yours, then Hand off all N in its foot. Each goes `motion-spec.js`
+  `say.handOff` apart, then it says where they went. Desktop: North's answer in the chat. Phone: it rises over the ask bar.
 - **Team pages: same bones, each team's own heart.** The team, an ask scoped to it, its numbers, the one thing that team lives by
   (Sales: the deck and Practice; Marketing: what's going out; Onboarding: each new customer's first week; Customer Value:
   renewals; RevOps: the data North runs on; Product & Eng: what other teams wait on), then Going on, Files, Conversations. Every

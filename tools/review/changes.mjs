@@ -246,7 +246,7 @@ const MAP = [
   ["ConversationList", "Chat", [["chat.jsx", "ChatsRail"]], cls("chs-[a-z0-9-]+")],
   ["Answer", "Chat", [["chat.jsx", "Answer"]], cls("ch-north-msg", "ch-north-body", "ch-update", "ch-opts")],
   ["AnswerActions", "Chat", [["chat.jsx", "AgentActs"], ["chat.jsx", "ActBtn"], ["chat.jsx", "ActIcon"]], cls("ch-acts", "ch-act-l", "ch-menu", "ch-move-done", "ch-later")],
-  ["DraftCard", "Chat", [["asks.jsx", "MeetCard"], ["asks.jsx", "SendCard"]]],
+  ["DraftCard", "Chat", [["asks.jsx", "MeetCard"], ["asks.jsx", "SendCard"], ["asks.jsx", "PlanCard"]], cls("plc", "plc-[a-z0-9-]+")],
   ["GoogleChat", "Chat", [], cls("ch-gc", "gc-[a-z0-9-]+"), ["gchat.jsx"]],
   ["ChatBar", "Chat", [["App.jsx", "Composer"]], cls("chat-compose", "chat-input", "chat-ctx", "chat-voice", "chat-wave", "home-ask")],
   ["Sidebar", "Surfaces", [["App.jsx", "Sidebar"], ["chat.jsx", "syncRail"], ["chat.jsx", "sideOver"]], named(/\.side(?![a-zA-Z0-9-])|"side"|(^|[^a-z-])(side-(rail|over|open|leaving|home|foot|head)|nav-(row|sec|list))(?![a-z0-9-])/, [".side", ".side-rail", ".side-over", ".side-open", ".side-leaving", ".side-home", ".side-foot", ".side-head", ".nav-row", ".nav-sec", ".nav-list"])],

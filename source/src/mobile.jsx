@@ -5,6 +5,7 @@
 // desktop sidebar: Agents, Meetings, Company Health, ARR movement and the Teams), then what you've pinned, then your chats.
 // On a desktop it shows inside a phone (#phone, a 393 × 852 screen like the Figma frames); on a phone it's full screen.
 import { readAct, MeetRise, getThis, keepTask, dueLabel } from "./asks.jsx";
+import { sayToList, planNow, planLine, TAKE, seen } from "./needs-voice.js";
 import { dropTask } from "./booked.js";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -121,7 +122,11 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
   // it was handled); anything else goes to the chat
   const [mt, setMt] = useState(null);
   // a task only you will see just happens (Undo in the toast); anything that reaches someone rises as its card first
-  const ask = (q) => { const d = readAct(q, getThis()); if (!d) { openIn(typeof q === "string" ? { text: q } : q); return; }
+  // said or typed to a page (needs-voice.js): "next", "do it", "not now", "back" work on the calls and needs in front of you;
+  // "take care of these" rises as the plan to check, like a meeting does
+  const ask = (q) => { if (typeof q === "string") { const said = sayToList(q); if (said) { if (!seen(said)) toast(said); return true; }
+      if (TAKE.test(q)) { const p = planNow(); if (!p.take.length) { toast(planLine(p)); return true; } setMt({ d: { kind: "plan", plan: p }, k: Date.now() }); return true; } }
+    const d = readAct(q, getThis()); if (!d) { openIn(typeof q === "string" ? { text: q } : q); return; }
     if (d.kind === "task" && d.who === "me") { const r = keepTask(d); toast(`Added to ${dueLabel(d.due).split(",")[0]}: ${d.what}`, { l: "Undo", fn: () => dropTask(r.k) }); return true; }
     setMt({ d, k: Date.now() }); return true; };
   // sent: a meeting or a task lands on Your Day (working where it lands); a message lands in the conversation with them
@@ -190,7 +195,8 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
       </motion.div>
       {/* one place for every toast (under the header, out of the thumb's way), and the share sheet any card can open */}
       <ToastHost /><ShareSheet />
-      <AnimatePresence>{mt && <MeetRise key={mt.k} d={mt.d} onClose={() => setMt(null)} onBooked={booked} />}</AnimatePresence>
+      <AnimatePresence>{mt && <MeetRise key={mt.k} d={mt.d} onClose={() => setMt(null)}
+        onBooked={mt.d.kind === "plan" ? (r) => { setMt(null); toast(`Handed off ${r.n}.${r.left ? ` ${r.left} still ${r.left === 1 ? "needs" : "need"} you.` : ""}`, { l: "See them", fn: () => pageIn("work") }); } : booked} />}</AnimatePresence>
       {menu && <Menu p={p} leaving={leaving} onClose={hide} open={open} home={home} page={page} at={view} />}
       {/* any file opens over whatever you're on, growing out of what you tapped (desktop's own viewer, full screen on a phone) */}
       {/* (its pages chart with desktop's own charts, so they get the phone's motion, as every phone chart does) */}

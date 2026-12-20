@@ -67,6 +67,7 @@ If you built from the Nov 18 handoff and missed the Dec 2 one, these came in bet
 | 10 | **Charts.** One palette (the navy family, salmon only for pace and target, berry for alert, sea for positive). Every chart is live, with hover detail everywhere. Monthly charts have their window (3, 6 or 12 months, or year to date), the pace chart always shows Today, there is one tooltip, and axis gutters fit their labels. | `open-charts.jsx`, `visuals.jsx`, `gauge.jsx`, `lib.js` | §4 |
 | 11 | **Forms.** One Field: the name sits inside the box and steps up when you click in. Its kinds are email, phone (with country codes) and select. Used first to add someone to a deal's Their side. | `forms.jsx`, `field.jsx` | §2.7 |
 | 12 | **Every timing in one file.** Motion values come from `motion-spec.js` (written out as `motion.json`), never typed in a component. | `motion-spec.js`, `motion-default.js` | §3.2 |
+| 13 | **Saying it to what needs you** (Dec 20). "Next", "do it", "not now" and "back" work every list of what needs you, said or typed, desktop and phone. "Take care of these" plans the lot (who'd take each, what's still yours) as one card, then hands them off on one OK. | `needs-voice.js`, `asks.jsx` `PlanCard` | §2.9, §3 |
 
 ## Rules that change how things look everywhere
 
@@ -94,6 +95,7 @@ Every rule, with its date, is in [`changes/RULES.md`](changes/RULES.md).
 | `longtext.jsx` | long content cut, with the rest a click away |
 | `motion-spec.js`, `motion-default.js` | every timing, and the settings parts drawn on their own read |
 | `heavy.js` | `?heavy=1`: the longest realistic content, for testing |
+| `needs-voice.js` | the words every list of what needs you takes, and "take care of these" (above, #13) |
 | `ds.jsx`, `main.jsx` | the design system's components bundle, and the app's entry, kept apart so the bundle can import its parts |
 
 Those came in after Dec 2. Between the handoffs, these were added: `agents-team.jsx`, `daterange.jsx`, `drop.jsx`, `marr.jsx`,
