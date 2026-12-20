@@ -14,6 +14,10 @@ prototype, "North, taken apart").
 - Read CLAUDE.md, DESIGN-RULES.md, tools/review/REVIEW.md and tools/review/BACKLOG.md.
 - Read what changed in the last day: `git log --since="26 hours ago" --stat origin/main`, and any REVIEW.md lines added in it.
   Those are where an idea changed and an older copy may still carry the old one.
+- The day checks by the size of the change (CLAUDE.md "How much to check", Seth, Dec 20): a small or wide change skipped the
+  refresh, every width and the timing checks on purpose. This run is where the day's changes get them: the refresh (step 2), every
+  width (step 3) and, for anything that opens or moves, the timing checks. What it finds on the day's changes goes first in the
+  report, so the trade stays safe.
 
 ## 1b. Learn from the day (Seth, Dec 16: "make it mobile view and we're good to go. i just check it ... but the trust is there")
 The goal is that what Seth asks for comes back needing nothing pointed out. Each correction he made means a kind of mistake got

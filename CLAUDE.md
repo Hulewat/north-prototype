@@ -39,6 +39,28 @@ Before any UI change or review, read [DESIGN-RULES.md](DESIGN-RULES.md). Its rul
   merge that branch, rebuild, check and publish.
 - Day sessions run the quick checks (the defaults); the overnight run runs them with `--all`.
 
+## How much to check: by the size of the change (Seth, Dec 20)
+"tasks that might not need all of this in-depth are taking much longer than need ... I have to question you to get a better
+solution". The checks below are sized to what changed. Every width, every state, the refresh and the films are the nightly's job,
+so a day change never waits on them. Tell Seth which size you picked when you start, and the minutes it should take.
+- **Small**: one component's spacing, colour, words or a row's parts (most of Seth's day corrections). Build; the lint area(s) it
+  shows in; a picture of it on the phone and at 1024 and 2560, read yourself; the PR and push. Publish "North, taken apart" with
+  the lean rebuild (below) and only the files it changed. No refresh, no `desk`, no timing checks. About 5 minutes.
+- **Wide**: the same change drawn in many places (a family of cards, a token, a shared part). Small, plus the search for every
+  copy (step 1 below) and `lint.js desk`. The refresh and new system pictures wait for the nightly unless Seth wants them today.
+  About 12 minutes.
+- **Motion or a new page**: anything that opens, closes, moves or is new. Wide, plus north-turns, and the case checks if the
+  system page changed (step 4 below). About 20 minutes.
+- **The lean rebuild** (seconds): `cd source && node build.mjs && cp dist/north-home.html ../index.html && node build-ds.mjs
+  ../design-system/project`, then the system's copy (`(printf '<!doctype html><meta charset="utf-8">'; cat index.html) >
+  design-system/case/north.html`), `python3 tools/ds/viewer-build.py design-system/project design-system/viewer`,
+  `python3 tools/ds/case-kit.py`, `node tools/ds/case-code.js`; `node tools/ds/case-build.mjs` when DESIGN-RULES changed;
+  `python3 tools/ds/pages-build.py` when a README or HANDOFF changed; `node tools/review/changes.mjs` after the commit.
+- **Seth flags one thing on a component**: before fixing, look at the whole component the way he will (the judgment questions in
+  "Checking the phone before a publish", step 2, and: anything said twice, every line earning its place, too short or too tight, what each part is doing besides its own
+  job) and fix all of it in one pass. Come back once, with one before and after, labelled. (Dec 20: the plan card took four rounds,
+  each one something the first look could have seen.)
+
 ## Checking the phone before a publish (fast and free)
 1. `node tools/review/lint.js <area>` (areas: chat, day, dash, work, team, health, agents, settings, about 40-60s each; desk, the desktop pages at 1024 and 2560 plus lint 34 (type against 1440, `LINT_ONLY=grow`) and lints 36 and 37 (the narrow desktop at 800, a skinny list, `LINT_ONLY=narrow`), about 7 minutes, so give it 14; `LINT_PROGRESS=1` names each place as it starts, so a stall says where; no model, no screenshots). It reads the page
    and flags Seth's corrections that a script can test: thin controls, grey moves that look disabled, pills, white boxes with
@@ -67,7 +89,8 @@ A change is not done until every place that draws the same thing matches, the en
 1. Search for every copy of it: the desktop component, its phone twin (`m*.jsx`: mchat, mhome, marr, mday…), the Agents page
    (agents-*.jsx), and any hard-coded colours or classes it uses (`grep` the hex values and class names, not just the name).
 2. Run `tools/ds/refresh.sh` (no argument: the design system's files live in this repo, in `design-system/project`; about 10
-   minutes). It checks the engineering spec against the code first (`tools/review/doccheck.js`: HANDOFF.md's colours, timings and links;
+   minutes) for a big ship, or when Seth wants the system's pictures current today; for a small or wide change the lean rebuild
+   ("How much to check") is enough and the nightly refreshes. It checks the engineering spec against the code first (`tools/review/doccheck.js`: HANDOFF.md's colours, timings and links;
    a finding stops the refresh, fix the spec), rebuilds the prototype and the design system's chart bundle, re-captures every card, chat preview and rule picture
    from the live product, and writes `motion.json` from `source/src/motion-spec.js` (every timing lives there, never anywhere
    else). It keeps the moves' films as they are: only the overnight run re-captures them (`--films`, 20+ minutes and ~70MB to
@@ -87,7 +110,7 @@ A change is not done until every place that draws the same thing matches, the en
    The design system's public address, for designers, engineers and AI agents alike, is
    https://hulewat.github.io/north-prototype/design-system/ (Seth, Dec 15: "it needs to be used by everyone"). refresh.sh writes it
    (tools/ds/pages-build.py: index.html, AGENTS.md, llms.txt, SPEC.md, the zip) from the system's own files; never edit those by hand.
-4. Before publishing the prototype, run `node tools/review/north-turns.js` (about 4 minutes at 1024 and 2560; `--all`, about 11 minutes: every width
+4. When the change opens, closes or moves anything (see "How much to check"), before publishing the prototype run `node tools/review/north-turns.js` (about 4 minutes at 1024 and 2560; `--all`, about 11 minutes: every width
    and every conversation and file): every open and close on desktop (a page from the sidebar, Ask North and back, ⌘K, a
    conversation, New, a file from the chat's Files, a file in a conversation, a file or task page from Work) fails if a region
    pops, stalls while it fades, snaps or moves again after it came to rest. Every one of them goes through `turn()` in
@@ -96,7 +119,7 @@ A change is not done until every place that draws the same thing matches, the en
    Run it, case-turns and case-motion alone, never beside another check: they time frames, and a second browser makes them report
    stalls that aren't there (Dec 18: 21 findings run beside lint, none alone).
    The case checks below read a test copy on 127.0.0.1:8792: `tools/review/serve-case.sh` makes it, charset first as published.
-   Before publishing "North, taken apart", run `node tools/review/case-align.js` (about 3 minutes; `--all` opens every part). It opens
+   When the system page itself changed (its index.html, a part's layout), before publishing "North, taken apart", run `node tools/review/case-align.js` (about 3 minutes; `--all` opens every part). It opens
    every kind of page (section, move, foundation, a part opened from its section, a page opened from an Overview card) at 1024 and
    2560 and fails any page whose Back, name or description stands off the edge the rest share. Fix every finding; never publish
    on a failure (Seth, Dec 14: the Ask page's name sat on the gutter and the Field part's 264px right of it).
