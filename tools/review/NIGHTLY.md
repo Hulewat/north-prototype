@@ -146,5 +146,6 @@ For each finding:
   instructions.
 
 ## Shipping it (in the day session, when Seth says "ship overnight")
-Merge the night's branch into main and publish the files the report lists. Rebuild and rerun the checks only if main moved since
+Open a pull request from the night's branch into main (CLAUDE.md "When a component changes" step 3: it tells engineering), then
+merge the branch into main and publish the files the report lists. Rebuild and rerun the checks only if main moved since
 the branch was made.

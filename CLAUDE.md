@@ -77,6 +77,13 @@ A change is not done until every place that draws the same thing matches, the en
    file; then write the commit you published into `design-system/published.txt`.
    Before the refresh and again before the publish, `git fetch` and bring main in: Seth commits to it too (Dec 18: v148 went out
    built without his Avatar Studio link, committed while the checks ran; v149 put it back).
+   Every ship reaches main through a pull request, so engineering hears about it the moment it lands (Seth, Dec 19: "we are
+   moving faster", a weekly note is a week stale). Push the branch, then open the request:
+   `gh api repos/Hulewat/north-prototype/pulls -f title='Ship: vN · <the one change that matters most>' -f head=<branch> -f base=main -f body=<what changed and where, in plain words, from docs/CHANGES.md>`.
+   Anything that would break what they build against (a token renamed or removed, a component gone, a prop changed) starts its
+   title "Heads-up:" and says what to change. Then, once the checks pass, `git push origin HEAD:main` as before (a fast-forward
+   keeps every hash, so published.txt and the catch-up stay true); GitHub marks the request merged. Never wait for a review: it's
+   a notice, not a gate. A fix pushed straight to main between ships (docs, a check) needs none.
    The design system's public address, for designers, engineers and AI agents alike, is
    https://hulewat.github.io/north-prototype/design-system/ (Seth, Dec 15: "it needs to be used by everyone"). refresh.sh writes it
    (tools/ds/pages-build.py: index.html, AGENTS.md, llms.txt, SPEC.md, the zip) from the system's own files; never edit those by hand.
