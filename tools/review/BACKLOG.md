@@ -6,6 +6,9 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Dec 20 day, found shipping "say it to what needs you") north-turns at 2560, Dashboard › a question: the sidebar snaps 7-8px in
+  one frame (~390ms), in 2 of 3 runs alone, on the build from before Dec 20 too (so not that change). Find what moves the rail
+  when the chat opens over the Dashboard at 2560.
 - (Dec 19 day, found writing the engineering catch-up) 35 screenshots are committed at `source/*.png` (ask-d0.png, orb0.png,
   rs960.png…, Dec 1-9), strays from checks, and every clone engineering makes carries them. Remove them and ignore
   `source/*.png`.

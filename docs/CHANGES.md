@@ -6,9 +6,9 @@ For engineering, and for the agent you hand this repo to. There have been two ha
 - **Dec 2:** `f977558`. Its reference pack (screenshots and computed styles of every page and key state, desktop and phone) is
   on the `handoff-2026-12-02` branch.
 
-Since Nov 18, main has taken **761 changes** (merges aside): 218 up to the Dec 2 handoff and 543 since. 493 of them are in the
+Since Nov 18, main has taken **768 changes** (merges aside): 218 up to the Dec 2 handoff and 550 since. 494 of them are in the
 product (`source/src`); the rest are the design system, the checks and the docs. This page is up to date with main as of
-**Dec 19, 2026**.
+**Dec 20, 2026**.
 
 **How to use this page.** It tells you what's new and where to look. It is not the spec. That is
 [`HANDOFF.md`](../HANDOFF.md), rewritten from the code on Dec 18 and kept honest by `tools/review/doccheck.js`. The why behind
@@ -113,6 +113,7 @@ Those came in after Dec 2. Between the handoffs, these were added: `agents-team.
 | Dec 14–15 | 95 | forms; the design system shows the real thing; one transition; North's asking (only K points); the phone's team pages |
 | Dec 16–17 | 113 | the hierarchy, walked onto every page; Settings; the phone's Company Health and Agents; monthly windows; long content |
 | Dec 18–19 | 82 | the narrow desktop and its slide-out sidebar; phone parity for the chat (Watching, Files, routines); one status per number; the engineering spec rewritten from the code; this catch-up |
+| Dec 20 | 2 | saying it to what needs you: next, do it, not now and back on every list, and "take care of these" (#13) |
 
 ## The checks
 
