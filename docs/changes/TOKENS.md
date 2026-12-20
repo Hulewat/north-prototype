@@ -1,6 +1,6 @@
 # Every token and every timing, and how each changed
 
-_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`8f3facb`](https://github.com/Hulewat/north-prototype/commit/8f3facba04e83ba1294408c3c4ed658524318ca2). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the hierarchy's words, type and space, surfaces. `lib.js` `C` names the same colours for code (`tools/review/tokens.js` checks they agree). Every timing lives in `source/src/motion-spec.js`, written out as `design-system/project/motion.json`.
 
@@ -215,7 +215,7 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 
 ## Every timing now
 
-153 timings. motion.json began on Dec 10 ([`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97)); before that each timing was typed in its component, and the day-by-day list says when one changed.
+157 timings. motion.json began on Dec 10 ([`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97)); before that each timing was typed in its component, and the day-by-day list says when one changed.
 
 | Timing | What it times | Value |
 |---|---|---|
@@ -320,6 +320,10 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `meetings.evOp` | Meetings slide in: start opacity | `value 0, min 0, max 1, step 0.05` |
 | `meetings.open` | A meeting opens | `duration 0.5, ease [0.32,0.72,0,1]` |
 | `meetings.close` | A meeting closes | `duration 0.32, ease [0.45,0,0.15,1]` |
+| `say.handOff` | The plan: one hand-off after the next (s) | `value 0.65, min 0.2, max 1.5, step 0.05` |
+| `say.settle` | The plan: says where they went, after the last (s) | `value 0.7, min 0.2, max 1.5, step 0.05` |
+| `say.nextGap` | A page closing, then the next one opening (s) | `value 0.38, min 0.1, max 0.8, step 0.02` |
+| `say.kbWait` | Phone: opens once the keyboard is down, after (s) | `value 0.36, min 0.1, max 0.8, step 0.02` |
 | `chat.open` | Opens / moves / docks | `duration 0.34, ease [0.2,0.9,0.25,1]` |
 | `chat.width` | Bar width (px) | `value 600, min 480, max 820, step 10` |
 | `chat.barTop` | Bar from top (share of screen) | `value 0.28, min 0.08, max 0.5, step 0.01` |
@@ -377,6 +381,10 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 
 | Day | Timing | Was | Now | Commit |
 |---|---|---|---|---|
+| Dec 20 | `say.kbWait` Phone: opens once the keyboard is down, after (s) | (new) | `value 0.36, min 0.1, max 0.8, step 0.02` | [`e777635`](https://github.com/Hulewat/north-prototype/commit/e7776357c797eb7a56f1cd39e15a2ddfdd256667) |
+| Dec 20 | `say.nextGap` A page closing, then the next one opening (s) | (new) | `value 0.38, min 0.1, max 0.8, step 0.02` | [`e777635`](https://github.com/Hulewat/north-prototype/commit/e7776357c797eb7a56f1cd39e15a2ddfdd256667) |
+| Dec 20 | `say.settle` The plan: says where they went, after the last (s) | (new) | `value 0.7, min 0.2, max 1.5, step 0.05` | [`e777635`](https://github.com/Hulewat/north-prototype/commit/e7776357c797eb7a56f1cd39e15a2ddfdd256667) |
+| Dec 20 | `say.handOff` The plan: one hand-off after the next (s) | (new) | `value 0.65, min 0.2, max 1.5, step 0.05` | [`e777635`](https://github.com/Hulewat/north-prototype/commit/e7776357c797eb7a56f1cd39e15a2ddfdd256667) |
 | Dec 15 | `turn.arrive` What's next fades in | (new) | `duration 0.24, ease [0.22,1,0.36,1]` | [`f391849`](https://github.com/Hulewat/north-prototype/commit/f3918492b03aa1644adfb7c53d8535c8706c61da) |
 | Dec 15 | `turn.leave` What's on screen fades out | (new) | `duration 0.18, ease [0.4,0,1,1]` | [`f391849`](https://github.com/Hulewat/north-prototype/commit/f3918492b03aa1644adfb7c53d8535c8706c61da) |
 | Dec 14 | `field.label` Field name steps up as you click in | (new) | `duration 0.2, ease [0.32,0.72,0,1]` | [`e94b19f`](https://github.com/Hulewat/north-prototype/commit/e94b19f3eda074bc140dc244ca38f73bd06d1f6b) |
