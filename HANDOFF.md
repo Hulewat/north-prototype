@@ -408,7 +408,7 @@ One product, laid out for the room it has. Resizing never moves you: a window na
   guess, inline. Anything that reaches other people shows a preview first; anything that only touches you just happens, with Undo.
 - **Take care of these** ([`needs-voice.js` · `planNow`](source/src/needs-voice.js), [`asks.jsx` · `PlanCard`](source/src/asks.jsx)):
   the lists in view (else everything that needs you) split into what North can hand off and what's still yours, shown first as
-  one card: who'd take each (× keeps it yours), Still yours, then Hand off all N in its foot. Each goes `motion-spec.js`
+  one card: who'd take each (× keeps it yours; the taker's name under the line unless the line names them, no face), Still yours, then Hand off all N in its foot. Each goes `motion-spec.js`
   `say.handOff` apart, then it says where they went. Desktop: North's answer in the chat. Phone: it rises over the ask bar.
 - **Team pages: same bones, each team's own heart.** The team, an ask scoped to it, its numbers, the one thing that team lives by
   (Sales: the deck and Practice; Marketing: what's going out; Onboarding: each new customer's first week; Customer Value:

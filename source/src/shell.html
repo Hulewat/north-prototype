@@ -9497,6 +9497,9 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
    hairlines (Seth, Dec 20: "this is really tight"); the paper's edge ends the last row, so it draws no line of its own */
 .plc .plc-take li { min-height: 56px; padding-block: 10px; }
 .plc .plc-take .mtc-nm { gap: 2px; }
+/* a plan's line fills its width before it wraps, never cut short to balance two lines; pretty still keeps a word from standing
+   alone on the last line (Seth, Dec 20: "the line width is so short") */
+.plc .plc-take b, .plc-yours b { text-wrap: pretty; } .plc-nw { white-space: nowrap; }
 .plc .mtc-p > ul:last-child > li:last-child, .plc .mtc-p > ul:last-child > li:last-child > :is(button, span) { box-shadow: none; }
 .plc .mtc-p:has(> ul:last-child) { padding-bottom: 4px; }
 .plc-st { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--navy); }

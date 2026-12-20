@@ -153,6 +153,8 @@ export { offOf, atOff };
 // "do it" said). Then North at work, one by one (each leaves its list as it goes), then where they went: In progress, in Work
 const whoN = (k) => NAMES[k] || (AGENTS[k] || {}).n || k;
 const SAY = SPEC.say[1]; // its pacing: motion-spec.js "Saying it to what needs you"
+// a hyphenated word never breaks at its hyphen ("one-" / "year term"), so a line that fills its width wraps between words
+const whole = (t) => String(t).split(/(\S+-\S+)/).map((w, i) => (i % 2 ? <span key={i} className="plc-nw">{w}</span> : w));
 export function PlanCard({ plan, done: d0 = null, onDone, onSee, onClose }) {
   const [kept, setKept] = useState([]), [n, setN] = useState(d0 ? d0.n : -1), [fin, setFin] = useState(d0), t = useRef([]);
   const take = plan.take.filter((x) => !kept.includes(x.k)), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
@@ -180,15 +182,17 @@ export function PlanCard({ plan, done: d0 = null, onDone, onSee, onClose }) {
         {take.length > 0 && <>
           <ul className="mtc-who plc-take">
             <AnimatePresence initial={false}>{take.map((x, i) => <motion.li key={x.k} layout="position" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ duration: 0.3, ease: EASE }}>
-              <Av k={x.by} size={28} /><span className="mtc-nm"><b>{x.does}</b><em>{whoN(x.by)}</em></span>
+              {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it.
+                  No face beside it: the name says who, and the line gets the width (Seth, Dec 20: "do we need name and profile pic") */}
+              <span className="mtc-nm"><b>{whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}</span>
               {lock ? <i className="plc-st" aria-label={n > i ? "Handed off" : "Waiting"}>{n > i && <motion.svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.3, ease: EASE }} /></motion.svg>}</i>
                 : <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => setKept([...kept, x.k])}>{X}</button>}
             </motion.li>)}</AnimatePresence>
           </ul></>}
         {yours.length > 0 && <><p className="mtc-q plc-h">Still yours</p>
           <ul className="mtc-add plc-yours">{yours.map((x) => <li key={x.k}>{x.open
-            ? <button type="button" onClick={() => openIt(x)}><Av k={x.who} size={28} /><b>{x.t}</b><i>{GO}</i></button>
-            : <span><Av k={x.who} size={28} /><b>{x.t}</b></span>}</li>)}</ul></>}
+            ? <button type="button" onClick={() => openIt(x)}><b>{whole(x.t)}</b><i>{GO}</i></button>
+            : <span><b>{whole(x.t)}</b></span>}</li>)}</ul></>}
       </div>
       {!lock ? <button type="button" className="mtc-go" disabled={!take.length} onClick={go}><span>{take.length > 2 ? `Hand off all ${take.length}` : take.length === 2 ? "Hand off both" : "Hand it off"}</span>{DONE}</button>
         : going ? <div className="mtc-go is-work" role="status"><span><LetterLight text={`Handing off ${Math.min(Math.max(n, 0) + 1, take.length)} of ${take.length}`} pass={1.9} /></span><i className="mtc-ds"><DotSphere run seed={plan.k} size={18} /></i></div>

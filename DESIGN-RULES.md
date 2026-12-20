@@ -276,7 +276,9 @@ Before a page is done, ask of every number on it:
 - "Take care of these" (or "handle my to-dos", "deal with what's waiting on me") plans what's on screen, else everything that needs
   you: what North can hand off (anything with a recommendation someone can act on) and what's still yours (anything you have to
   see: a file to OK, a conversation, a piece to look at). It reaches other people, so the plan shows first, as one card in the
-  meeting card's family: who'd take each one (× keeps it yours), then Still yours, each a tap from where it opens. Its one move
+  meeting card's family: who'd take each one (× keeps it yours), then Still yours, each a tap from where it opens. A row is the line
+  and who takes it, said once: under the line, or not at all when the line already names them; no face beside it, so the line
+  fills the width before it wraps (Seth, Dec 20: "the line width is so short ans do we need name and profile pic"). Its one move
   hands them off one after another, so each is seen leaving its list, then says where they went (In progress, in Work).
 - "Do them all" and "approve all" still just do them: they already say all.
 - Opening something you can see needs no word from North: on the phone a voice-opened page shows no toast; what it did (made,

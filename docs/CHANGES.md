@@ -113,7 +113,7 @@ Those came in after Dec 2. Between the handoffs, these were added: `agents-team.
 | Dec 14–15 | 95 | forms; the design system shows the real thing; one transition; North's asking (only K points); the phone's team pages |
 | Dec 16–17 | 113 | the hierarchy, walked onto every page; Settings; the phone's Company Health and Agents; monthly windows; long content |
 | Dec 18–19 | 82 | the narrow desktop and its slide-out sidebar; phone parity for the chat (Watching, Files, routines); one status per number; the engineering spec rewritten from the code; this catch-up |
-| Dec 20 | 6 | saying it to what needs you: next, do it, not now and back on every list, and "take care of these" (#13); the plan card's rows given a row's room (56 tall, 10 top and bottom) and its close moved onto the title's row, in the rows' column |
+| Dec 20 | 6 | saying it to what needs you: next, do it, not now and back on every list, and "take care of these" (#13); the plan card's rows given a row's room (56 tall, 10 top and bottom), its close moved onto the title's row, in the rows' column, and its faces dropped (the taker's name once, the line its full width) |
 
 ## The checks
 
