@@ -278,7 +278,11 @@ Before a page is done, ask of every number on it:
   see: a file to OK, a conversation, a piece to look at). It reaches other people, so the plan shows first, as one card in the
   meeting card's family: who'd take each one (× keeps it yours), then Still yours, each a tap from where it opens. A row is the line
   and who takes it, said once: under the line, or not at all when the line already names them; no face beside it, so the line
-  fills the width before it wraps (Seth, Dec 20: "the line width is so short ans do we need name and profile pic"). Its one move
+  fills the width before it wraps (Seth, Dec 20: "the line width is so short ans do we need name and profile pic").
+  Each row is numbered on the title's edge, its words set in from the number, so the list reads as the title's steps and not as
+  more titles; the number is the name's grey (Seth, Dec 20: "I think we need numbers or something? Title and subtaks are the same").
+- The meeting card's family (the meeting, the send, the plan) writes its words in graphite; navy is only its moves: the ×'s, the
+  arrow, Add someone, the foot (Seth, Dec 20: "should we use black"). Its one move
   hands them off one after another, so each is seen leaving its list, then says where they went (In progress, in Work).
 - "Do them all" and "approve all" still just do them: they already say all.
 - Opening something you can see needs no word from North: on the phone a voice-opened page shows no toast; what it did (made,

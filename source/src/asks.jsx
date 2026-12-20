@@ -184,7 +184,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onSee, onClose }) {
             <AnimatePresence initial={false}>{take.map((x, i) => <motion.li key={x.k} layout="position" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ duration: 0.3, ease: EASE }}>
               {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it.
                   No face beside it: the name says who, and the line gets the width (Seth, Dec 20: "do we need name and profile pic") */}
-              <span className="mtc-nm"><b>{whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}</span>
+              <span className="mtc-nm"><i className="plc-n" aria-hidden="true">{i + 1}</i><b>{whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}</span>
               {lock ? <i className="plc-st" aria-label={n > i ? "Handed off" : "Waiting"}>{n > i && <motion.svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.3, ease: EASE }} /></motion.svg>}</i>
                 : <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => setKept([...kept, x.k])}>{X}</button>}
             </motion.li>)}</AnimatePresence>
