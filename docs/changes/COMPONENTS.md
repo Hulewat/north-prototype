@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`8f3facb`](https://github.com/Hulewat/north-prototype/commit/8f3facba04e83ba1294408c3c4ed658524318ca2). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`8785cc4`](https://github.com/Hulewat/north-prototype/commit/8785cc4ccfb2fabcf3338e5d309050361824f44e). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -42,7 +42,7 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [ConversationList](#conversationlist) | Chat | 13 | 25 | Dec 18 |
 | [Answer](#answer) | Chat | 8 | 9 | Dec 9 |
 | [AnswerActions](#answeractions) | Chat | 7 | 8 | Dec 16 |
-| [DraftCard](#draftcard) | Chat | 4 | 4 | Dec 20 |
+| [DraftCard](#draftcard) | Chat | 5 | 5 | Dec 20 |
 | [GoogleChat](#googlechat) | Chat | 11 | 13 | Dec 16 |
 | [ChatBar](#chatbar) | Chat | 13 | 18 | Dec 18 |
 | [TopBar](#topbar) | Phone | 9 | 17 | Dec 19 |
@@ -862,8 +862,9 @@ Chat. Lives in `chat.jsx` AgentActs, `chat.jsx` ActBtn, `chat.jsx` ActIcon, any 
 
 ## DraftCard
 
-Chat. Lives in `asks.jsx` MeetCard, `asks.jsx` SendCard, `asks.jsx` PlanCard, any line naming `.plc`, `.plc-…`. [Its README](../../design-system/project/components/DraftCard/README.md). 4 changes since the Dec 2 handoff, 4 in all.
+Chat. Lives in `asks.jsx` MeetCard, `asks.jsx` SendCard, `asks.jsx` PlanCard, any line naming `.plc`, `.plc-…`. [Its README](../../design-system/project/components/DraftCard/README.md). 5 changes since the Dec 2 handoff, 5 in all.
 
+- Dec 20 · [`8785cc4`](https://github.com/Hulewat/north-prototype/commit/8785cc4ccfb2fabcf3338e5d309050361824f44e) The plan's rows: who takes it said once, no faces, and the line fills its width (Seth, Dec 20: 'the line width is so short ans do we need name and profile pic')
 - Dec 20 · [`8f3facb`](https://github.com/Hulewat/north-prototype/commit/8f3facba04e83ba1294408c3c4ed658524318ca2) The plan on the phone: rows get a row's room and the close stands in the rows' column (Seth, Dec 20: 'this is really tight and the x's dont line up')
 - Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day, Work, Sam's board, the phone's calls and Work; needs-voice.js). 'Take care of these' plans the lot as one card (asks.jsx PlanCard): who'd take each, what's still yours; one OK hands them off. Pacing in motion-spec.js say; rules, spec, DraftCard and the catch-up updated
 - Dec 3 · [`7dffb09`](https://github.com/Hulewat/north-prototype/commit/7dffb09a5dd2404478071c09e5b0017c630f76f8) Say the verb for tasks and messages: 'remind Paul to…' and 'tell Lisa…' rise as a card (who, what, when or where), send, then show it going; 'remind me to…' just happens with Undo. What's due sits over the day's hours on phone and desktop. Voice on desktop goes through the card too. Fix: name said twice on a goal
@@ -992,7 +993,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
-| `shell.html` | 204 | 382 | Dec 20 |
+| `shell.html` | 205 | 383 | Dec 20 |
 | `chat.jsx` | 61 | 90 | Dec 20 |
 | `App.jsx` | 52 | 102 | Dec 19 |
 | `teams.jsx` **new** | 52 | 52 | Dec 18 |
@@ -1025,12 +1026,12 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `agents.jsx` | 6 | 11 | Dec 15 |
 | `agents-concept.css` | 6 | 7 | Dec 16 |
 | `motion-spec.js` **new** | 6 | 6 | Dec 20 |
+| `asks.jsx` **new** | 5 | 5 | Dec 20 |
 | `forms.jsx` **new** | 5 | 5 | Dec 14 |
 | `mhealth.jsx` **new** | 5 | 5 | Dec 18 |
 | `hz.js` **new** | 5 | 5 | Dec 17 |
 | `agents-log.css` | 4 | 5 | Dec 15 |
 | `agents-log.jsx` | 4 | 5 | Dec 15 |
-| `asks.jsx` **new** | 4 | 4 | Dec 20 |
 | `gauge.jsx` **new** | 4 | 4 | Dec 14 |
 | `turn.js` **new** | 4 | 4 | Dec 18 |
 | `marr.jsx` | 3 | 8 | Dec 15 |
