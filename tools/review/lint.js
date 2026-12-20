@@ -445,10 +445,25 @@ const CHECKS = () => {
   { let hit = 0; for (const c of document.querySelectorAll('.mx *')) { if (hit > 2) break; const cs = getComputedStyle(c);
       if (parseFloat(cs.borderTopLeftRadius) < 6 || (cs.backgroundColor === 'rgba(0, 0, 0, 0)' && cs.backgroundImage === 'none') || c.matches('button, [role=button]') || c.closest('button, [role=menu], .tip') || !vis(c)) continue;
       const cr = c.getBoundingClientRect(); if (cr.width < 200 || cr.height < 60) continue;
-      const R = [...c.querySelectorAll('button')].filter((b) => vis(b) && b.textContent.trim() && !b.closest('[aria-label="Not this"], .ff-w, [role=menu]')).map((b) => b.getBoundingClientRect()); if (!R.length) continue;
+      const R = [...c.querySelectorAll('button')].filter((b) => vis(b) && b.textContent.trim() && !b.closest('[aria-label="Not this"], .ff-w, [role=menu]')
+        && !(b.closest('li') && b.getBoundingClientRect().width > cr.width * 0.9)).map((b) => b.getBoundingClientRect()); if (!R.length) continue; // a list's full-width row is a row, not a move
       const bot = Math.max(...R.map((r) => r.bottom)); if (cr.bottom - bot > 40 || bot > innerHeight) continue; // a card whose moves are its foot, seen whole
       const gap = cr.bottom - bot, left = Math.min(...R.filter((r) => Math.abs(r.bottom - bot) < 4).map((r) => r.left)) - cr.left;
       if (Math.abs(gap - left) > 2) { out.push(`a card's move ${Math.round(gap)}px off its bottom but ${Math.round(left)}px in from its left (one inset): ${name(c)}`); hit++; } } }
+  // 41. a face is round: a row's padding that reached the face inside it (a face is a span too) stretched it into an oval (Dec 20, the
+  // plan's Still yours rows). 42. a card's ×'s stand in one column: its close and its rows' × and arrows share a centre (Seth, Dec 20:
+  // "the x's dont line up"). 43. a card's row clears its hairlines: its words at least 8 from its top and bottom (Seth, Dec 20: "this
+  // is really tight"; a two-line row sat on its lines)
+  { let hit = 0; for (const f of document.querySelectorAll('.gq-av, .mtc .av, [class*="-av"]:not(svg)')) { if (hit > 2 || !vis(f) || f.closest('svg')) continue;
+      const r = f.getBoundingClientRect(); if (r.width < 12 || r.width > 80 || !(getComputedStyle(f).borderRadius.startsWith('50%') || parseFloat(getComputedStyle(f).borderRadius) >= r.width / 2 - 1)) continue;
+      if (Math.abs(r.width - r.height) > 1) { out.push(`a face drawn ${Math.round(r.width)}×${Math.round(r.height)}, not round: ${name(f)}`); hit++; } } }
+  { let hit = 0; for (const c of document.querySelectorAll('.mtc')) { if (hit > 1 || !vis(c)) continue; const x = c.querySelector('.mtc-x'); if (!x || !vis(x)) continue;
+      const cx = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }, x0 = cx(x);
+      for (const e of c.querySelectorAll('.mtc-rm, .plc-yours i, .plc-st')) if (vis(e) && Math.abs(cx(e) - x0) > 1) { out.push(`a card's × ${Math.round(cx(e) - x0)}px off its close's column: ${name(e)}`); hit++; break; } } }
+  { let hit = 0; for (const li of document.querySelectorAll('.mtc .plc-take > li, .mtc .plc-yours > li > *')) { if (hit > 1 || !vis(li)) continue; const r = li.getBoundingClientRect();
+      const w = [...li.querySelectorAll('b, em')].filter(vis).map((e) => e.getBoundingClientRect()); if (!w.length) continue;
+      const top = Math.min(...w.map((b) => b.top)) - r.top, bot = r.bottom - Math.max(...w.map((b) => b.bottom));
+      if (top < 8 || bot < 8) { out.push(`a card's row words ${Math.round(top)}px from its top, ${Math.round(bot)}px from its bottom (at least 8): ${name(li)}`); hit++; } } }
   // 38. a chat card's buttons are the chat's (32 tall, 13px): a routine's Approve and Edit it grew to 40/15 over the card's 14px words
   // (Seth, Dec 15: "approve is so big"; Dec 18 again: "these buttons are way to big")
   { let hit = 0; for (const e of document.querySelectorAll('.mx .nmc-list .nmc-btn, .mx .nmc-list .nmc-quiet, .mx .nmc-list .rt-b')) { if (hit > 2 || !vis(e)) continue; const r = e.getBoundingClientRect(), fs = parseFloat(getComputedStyle(e).fontSize);
@@ -521,7 +536,10 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['chat routine', async () => { await load(); await p.click('.nmc-menu'); await W(700); await p.locator('.mm-l.is-chats button', { hasText: 'Q1 webinar deck' }).first().click(); await W(5500); }],
       ['chat routine edit', async () => { await tap('.nmc-routine .nmc-quiet'); await W(700); }],
       ['watching', async () => { await load(); await tap('.nmc-wl'); await W(900); }]],
-    day: [['your day', () => page('Your Day')], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
+    day: [['your day', () => page('Your Day')],
+      // "take care of these": the plan rising over the ask bar, one kept so Still yours shows (Dec 20: lints 41-43)
+      ['plan', async () => { await page('Your Day'); await p.locator('.mhm-orb-s').last().click(); await W(600); await p.locator('.mhm-orb-ed').last().click();
+        await p.keyboard.type('take care of these'); await p.keyboard.press('Enter'); await W(1800); await tap('.plc-take .mtc-rm', 1); await W(900); }], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
     dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['tile tooltip', async () => { await clean('#dashboard'); await tap('.mhm-key', 3); await W(1500); await tap('.mhd-tt'); await W(700); }],
       // the month drawn as of its second-to-last day: Today and Oct 31 never touch (Seth, Dec 16: "what would happen if it was a day over")
       // the Monthly chart's widest window (Seth, Dec 16: the date filter): 12 months on a phone, labels thinned, nothing touching

@@ -9486,16 +9486,28 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 /* on the phone: over light glass, just above the ask bar */
 /* the plan ("take care of these", asks.jsx PlanCard): the meeting card's own parts in two named groups, what North hands off
    (× keeps one yours) and what's still yours (a tap opens it). A row handed off ticks in the ×'s place */
-.plc .mtc-q.plc-h { padding-right: 36px; } .plc .mtc-q.plc-h:first-child, .plc .mtc-x + .mtc-q.plc-h { margin-top: 0; }
+.plc .mtc-q.plc-h { padding-right: 36px; margin: 20px 0 0; } /* twice as far from the rows above as from its own (their 10 of padding) */ .plc .mtc-q.plc-h:first-child, .plc .mtc-x + .mtc-q.plc-h { margin-top: 0; }
 .plc .mtc-p > .plc-take:first-child { margin-top: -14px; } /* no title over them: the rows start at the paper's top edge */
 .plc .plc-t { height: auto; }
+/* the title's row: the rows' own frame (full width, 16 in, the × 8 in from the edge), so its × sits over theirs */
+.plc-hd { display: flex; align-items: center; gap: 10px; margin: -4px -16px 0; padding: 0 8px 0 16px; }
+.plc-hd .mtc-t { flex: 1; min-width: 0; width: auto; margin: 0; }
+.plc-hd .mtc-x { position: static; flex: none; width: 32px; height: 32px; }
+/* a row's own padding (DESIGN-RULES Hierarchy: rows 10 top and bottom, 56 tall on the phone), so a two-line row clears its
+   hairlines (Seth, Dec 20: "this is really tight"); the paper's edge ends the last row, so it draws no line of its own */
+.plc .plc-take li { min-height: 56px; padding-block: 10px; }
+.plc .plc-take .mtc-nm { gap: 2px; }
+.plc .mtc-p > ul:last-child > li:last-child, .plc .mtc-p > ul:last-child > li:last-child > :is(button, span) { box-shadow: none; }
+.plc .mtc-p:has(> ul:last-child) { padding-bottom: 4px; }
 .plc-st { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--navy); }
-.plc-yours button, .plc-yours span { padding-block: 8px; }
-.plc-yours span { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-inline: 16px; box-shadow: 0 .5px 0 var(--mt-line); }
+/* the row itself (li > …), never the face inside it: a face is a span too, and padding stretched it into an oval */
+.plc-yours li > button, .plc-yours li > span { min-height: 56px; padding-block: 10px; }
+.plc-yours li > span { display: flex; align-items: center; gap: 10px; padding-inline: 16px; box-shadow: 0 .5px 0 var(--mt-line); }
 .plc-yours b { flex: 1; min-width: 0; }
 .mtc-go.is-done:disabled { cursor: default; } .mtc-go.is-done:disabled span, .mtc-go.is-done:disabled svg { opacity: 1; }
 .mtc-rise { position: absolute; z-index: 97; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); max-height: calc(100% - 160px); overflow-y: auto; border-radius: 10px; touch-action: none; }
 .mtc-rise .mtc-x { width: 36px; height: 36px; right: 6px; } /* its centre on the rows' × (24px in), one column of them */
+.mtc-rise .plc-hd .mtc-x { width: 32px; height: 32px; }
 /* on desktop's calendar: a meeting North is still setting up, pencilled in */
 .mg-ev, .mg-chip { transition: background-color .7s cubic-bezier(.22,1,.36,1); }
 .mg-ev.is-working, .mg-chip.is-working { background: var(--well, var(--line)) !important; }

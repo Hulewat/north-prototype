@@ -483,3 +483,7 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   steps out, since the detail beside it says it (Seth, Dec 18).
 - A card's moves sit on its one inset: as far from its bottom as from its left (and from the paper above a foot). A chat card's
   buttons are the chat's (32 tall, 13px), never bigger than the words they sit under (Seth, Dec 18, twice now on the routine).
+- A card's ×'s stand in one column: its close is laid out like its rows' × (the last thing on the title's row, the same inset), so
+  they line up by construction, never by a matched number. A card's row clears its hairlines (its words 8+ from each line), and a
+  face is round: a row's padding never reaches the face inside it (Seth, Dec 20, the plan rising on the phone: "this is really
+  tight and the x's dont line up"; lints 41-43).

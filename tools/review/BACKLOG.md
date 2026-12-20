@@ -6,6 +6,11 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Dec 20 day, found fixing the plan's spacing) The meeting card's family (asks.jsx MeetCard, SendCard, PlanCard; shell.html `.mtc`)
+  writes its words in navy: the title, a row's name, a group's label ("Still yours"). Over a page wearing the layer (the phone's
+  Your Day), lint 27 flags them: words are graphite, navy is only for moves. The same on the build before Dec 20, so not that fix.
+  Moving the family to `--words` changes the desktop chat's cards too: a design call for Seth. Picture: d20/plan-navy-words.png
+  (every navy line but "Hand off all 3" is a word, not a move).
 - (Dec 20 day, found shipping "say it to what needs you") north-turns at 2560, Dashboard › a question: the sidebar snaps 7-8px in
   one frame (~390ms), in 2 of 3 runs alone, on the build from before Dec 20 too (so not that change). Cause (found Dec 20): not
   a position. The chat's first draw at 2560 is one ~113ms long task (a profile puts it in motion's measureScroll: the whole page

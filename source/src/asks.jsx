@@ -171,9 +171,11 @@ export function PlanCard({ plan, done: d0 = null, onDone, onSee, onClose }) {
   return (
     <div className={`mtc plc${lock ? " is-booked" : ""}`}>
       <div className="mtc-p">
-        {onClose && !lock && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}
-        {/* risen on the phone there's no line from North above it, so the card says what it is */}
-        {onClose && take.length > 0 && <b className="mtc-t plc-t">Here’s who’d take each one.</b>}
+        {/* risen on the phone there's no line from North above it, so the card says what it is. Its × is the last thing on the
+            title's row, laid out like a row's ×, so the two stand in one column by construction (Seth, Dec 20: "the x's dont line up") */}
+        {onClose && take.length > 0 ? <div className="plc-hd"><b className="mtc-t plc-t">Here’s who’d take each one.</b>
+            {!lock && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}</div>
+          : onClose && !lock && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}
         {/* what North hands off needs no heading: its move says it ("Hand off all 6"). What's still yours is named */}
         {take.length > 0 && <>
           <ul className="mtc-who plc-take">
