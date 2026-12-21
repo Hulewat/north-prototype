@@ -11,6 +11,7 @@ import { Av, DotSphere, LetterLight, useGoals } from "./goals.jsx";
 import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked.js";
 import { getWho } from "./seat.js";
 import { AGENTS, Orb } from "./agents.jsx";
+import { PEOPLE as TEAM } from "./team-talk.js";
 import { useSayPage } from "./needs-voice.js";
 import { SPEC } from "./motion-spec.js";
 
@@ -101,7 +102,6 @@ export const titleOf = (d) => d.t || (d.who.length ? `With ${list(d.who.map((w) 
 // about (the chart goes with it). The foot is its one move, Book it. Booked, the foot shows North at work, then says it's done
 const X = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" /></svg>;
 const PLUS = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" /></svg>;
-const ASSIGN = <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="7" cy="6" r="2.75" /><path d="M2 15.5c.5-2.7 2.5-4.25 5-4.25s4.5 1.55 5 4.25M12.5 8h4.25M14.75 6l2 2-2 2" /></svg>;
 const XL = <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M4.75 4.75l8.5 8.5M13.25 4.75l-8.5 8.5" /></svg>;
 const GO = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>;
 const DONE = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>;
@@ -196,8 +196,9 @@ const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eig
 // "one" is a number only after a word that takes one ("keep one", "Marco does one"), never "the Brightline one"
 const NUM_RE = /\b(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|(?:^|(?<=\b(?:keep|does|do|takes|take|give|is|to|and|number|not|skip|drop|leave)\s))(one)\b/g;
 const STOPW = new Set("the a an to of for on in at with and from it its that this one all my me mine myself i i'll ill do does doing take takes taking give gives let have has handle handles get gets lead leads so but please can could would should will just also then them those these".split(" "));
-const peopleMap = () => { const m = { me: "me", myself: "me" }; Object.entries(NAMES).forEach(([k, n]) => (m[n.toLowerCase()] = k)); Object.values(AGENTS).forEach((x) => (m[x.n.toLowerCase()] = x.id)); return m; };
-export function readPlanEdit(raw, rows, also = []) {
+// anyone North knows can be named: the team and the agents, not only who's on the card (in the product, the company's people)
+const peopleMap = () => { const m = { me: "me", myself: "me" }; Object.entries(NAMES).forEach(([k, n]) => (m[n.toLowerCase()] = k)); Object.values(TEAM).forEach((x) => (m[x.n.toLowerCase()] = x.id)); Object.values(AGENTS).forEach((x) => (m[x.n.toLowerCase()] = x.id)); return m; };
+export function readPlanEdit(raw, rows, also = [], cur = (r) => [r.by, r.with].filter(Boolean)) {
   const P = peopleMap(); let s = String(raw || "").toLowerCase().replace(/[’]/g, "'").replace(/[.!?]+$/, "").trim(), yes = false;
   const Y = /^(yes|yeah|yep|ok|okay|sure|go ahead|do it|sounds good|hand (?:them|it|these) off)\b[\s,.:-]*(?:but|and|except|though)?\s*/;
   if (Y.test(s)) { yes = true; s = s.replace(Y, ""); } if (!s) return null;
@@ -213,10 +214,17 @@ export function readPlanEdit(raw, rows, also = []) {
       if (!best) continue; ks = [best.k]; const tw = String(best.does).toLowerCase(); rest = p.split(/\s+/).filter((w) => !tw.includes(w.replace(/[^a-z0-9-]/g, "")) || P[w]).join(" "); }
     const names = []; let withAt = -1;
     rest.split(/[^a-z']+/).forEach((w) => { if (w === "with" && names.length) withAt = names.length; else if (P[w] && !names.includes(P[w])) names.push(P[w]); });
-    const mine = /\b(keep|i'll (?:do|take|handle)|i will (?:do|take|handle)|mine|myself|not|skip|drop|leave|hold|remove|take off)\b/.test(rest) || (names.length === 1 && names[0] === "me");
-    if (mine && !names.filter((n) => n !== "me").length) { keep.push(...ks); any = true; continue; }
-    const who = names.filter((n) => n !== "me"); if (!who.length) continue;
-    ks.forEach((k) => { give[k] = [who[0], who[withAt > 0 ? withAt : 1] || null].filter(Boolean).slice(0, 2); }); any = true;
+    const who = names.filter((n) => n !== "me");
+    // "take Jordan off 4", "4 without Jordan", "no Jordan on 4": that person comes off it, whoever's left leads
+    if (who.length && /\b(without|minus|no|take \w+ off|off of|remove)\b/.test(rest) && !/\bwith\b/.test(rest)) {
+      ks.forEach((k) => { const r = [...rows, ...also].find((x) => x.k === k), c = cur(r).filter((n) => !who.includes(n)); if (c.length) give[k] = c; }); any = true; continue; }
+    // "keep 3", "3 is mine", "I'll do 2", "remove 3", "not 5": off the plan, so it stays yours (on your day, as it was)
+    const mine = /\b(keep|i'll (?:do|take|handle)|i will (?:do|take|handle)|mine|myself|not|skip|drop|leave|hold|remove|take off|take out)\b/.test(rest) || (names.length === 1 && names[0] === "me");
+    if (mine && !who.length) { keep.push(...ks); any = true; continue; }
+    if (!who.length) continue;
+    // "just Marco on 4", "only Marco": one person; else the first named leads and "with" (or "and") names who works with them
+    const solo = /\b(just|only)\b/.test(rest);
+    ks.forEach((k) => { give[k] = solo ? [who[0]] : [who[0], who[withAt > 0 ? withAt : 1] || null].filter(Boolean).slice(0, 2); }); any = true;
   }
   return any ? { yes, keep, give } : null;
 }
@@ -243,15 +251,9 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const [peek, setPeek] = useState(null), rootR = useRef(null), cameR = useRef((d0 && d0.came) || []);
   // who takes each one, as you've changed it: [the one who leads, who they work with]. "Let Jordan offer…" names its taker, so
   // given to someone else it says the work alone ("Offer…") and the name goes under it
-  const [who, setWho] = useState({}), [pick, setPick] = useState(null);
+  const [who, setWho] = useState({});
   const re = (x) => { const w = who[x.k]; if (!w) return x; const d = /^Let \w+ /.test(x.does) ? x.does.replace(/^Let \w+ (\w)/, (m, c) => c.toUpperCase()) : x.does; return { ...x, by: w[0], with: w[1] || null, does: d }; };
   const take = plan.take.filter((x) => !kept.includes(x.k)).map(re), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
-  const CAND = [...new Set([...plan.take.map((x) => x.by).filter(Boolean), "riley"])];
-  // picking someone makes them lead and whoever had it works with them ("Marco with Jordan" in one pick); picking either again
-  // takes them off; it always keeps one
-  const give = (k, p) => setWho((W) => { const o = plan.take.find((x) => x.k === k), cur = W[k] || [o.by];
-    const nx = cur.includes(p) ? (cur.length > 1 ? cur.filter((c) => c !== p) : cur) : [p, cur[0]];
-    return { ...W, [k]: nx.length === 1 && nx[0] === o.by ? undefined : nx }; });
   const flying = fly ? fly.cards.map((c) => c.x.k) : [];
   const gone = !!fly && (fly.phase === "travel" || fly.phase === "set"); // the rows have left the list: it closes under them
   const left = take.filter((x) => !ip.some((c) => c.k === x.k) && !(gone && flying.includes(x.k)));
@@ -303,13 +305,16 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   // said or typed while the plan's in front of you: the card changes where you can see it, then, with a yes, hands them off
   const goR = useRef(go); goR.current = go;
   // a row you're keeping can be named by its words and given back ("Calvin takes the Brightline one")
-  const edit = (raw) => { if (lock) return null; const e = readPlanEdit(raw, left, plan.take.filter((x) => kept.includes(x.k))); if (!e) return null;
+  const edit = (raw) => { if (lock) return null; const e = readPlanEdit(raw, left, plan.take.filter((x) => kept.includes(x.k)).map(re)); if (!e) return null;
     const nm = (k) => whoN(k), num = (k) => { const i = left.findIndex((x) => x.k === k); return i >= 0 ? String(i + 1) : `“${whole0(plan.take.find((x) => x.k === k).does)}”`; }, list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0]);
     const gk = Object.keys(e.give).filter((k) => !e.keep.includes(k)), said = [];
     const byWho = {}; gk.forEach((k) => { const w = e.give[k].join("+"); (byWho[w] = byWho[w] || []).push(k); });
-    Object.entries(byWho).forEach(([w, ks]) => { const [a, b] = w.split("+"); said.push(`${nm(a)} takes ${list(ks.map(num))}${b ? `, with ${nm(b)}` : ""}`); });
+    // "Marco takes 4, with Jordan"; one taken off a pair: "4 is just Marco now"
+    const was = (k) => { const r = [...left, ...plan.take.map(re)].find((x) => x.k === k); return r ? [r.by, r.with].filter(Boolean) : []; };
+    Object.entries(byWho).forEach(([w, ks]) => { const [a, b] = w.split("+"), just = !b && ks.every((k) => was(k).length === 2 && was(k).includes(a));
+      said.push(just ? `${list(ks.map(num))} ${ks.length > 1 ? "are" : "is"} just ${nm(a)} now` : `${nm(a)} takes ${list(ks.map(num))}${b ? `, with ${nm(b)}` : ""}`); });
     if (e.keep.length) said.push(`${list(e.keep.map(num))} ${e.keep.length > 1 ? "stay" : "stays"} with you`);
-    dispatchEvent(new Event("north:unstick")); setPeek(null); setPick(null);
+    dispatchEvent(new Event("north:unstick")); setPeek(null);
     const back = gk.filter((k) => kept.includes(k)); if (back.length) setKept((K) => K.filter((k) => !back.includes(k)));
     if (gk.length) setWho((W) => { const o = { ...W }; gk.forEach((k) => { const og = plan.take.find((x) => x.k === k), g = e.give[k]; o[k] = g.length === 1 && g[0] === og.by ? undefined : g; }); return o; });
     if (e.keep.length) setKept((K) => [...K, ...e.keep.filter((k) => !K.includes(k))]);
@@ -317,12 +322,13 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     if (e.yes && rest) later(SAY.settle[1][0] * 1000 + 300, () => goR.current());
     return `${said.join(". ")}.${e.yes && rest ? ` Handing off ${rest === 1 ? "it" : rest === 2 ? "both" : `all ${rest}`}.` : ""}`.replace(/^./, (c) => c.toUpperCase()); };
   useSayPage({ k: plan.k, t: "the plan", plan: true, act: go, close: onClose, edit }, !lock);
+  useEffect(() => { if (lock) return; dispatchEvent(new CustomEvent("north:plan", { detail: true })); return () => dispatchEvent(new CustomEvent("north:plan", { detail: false })); }, [lock]);
   useEffect(() => { const k = (e) => { if (e.key === "Escape" && onClose && !lock) onClose();
     else if (e.key === "Enter" && !e.shiftKey && !lock && document.activeElement && document.activeElement.closest(".plc") && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); go(); } };
     addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
   // keeping one: the row moves down to Still yours and the card grows where it is; the chat stops following its bottom, so the
   // conversation never slides up under your pointer (Seth, Dec 20: "the entire thing moves up the page. that's not natural")
-  const keep = (k) => { if (fly) return; dispatchEvent(new Event("north:unstick")); setPeek(null); setPick(null); setKept((K) => [...K, k]); };
+  const keep = (k) => { if (fly) return; dispatchEvent(new Event("north:unstick")); setPeek(null); setKept((K) => [...K, k]); };
   // a Still yours row opens where you act on it: on the phone, its call; from the chat, the chat steps away to Your Day and it
   // opens there (Seth, Dec 20: "whats suppose to happen if i click still yours")
   const openIt = (x) => { if (onClose) { if (!x.open) return; onClose(); setTimeout(x.open, 320); return; }
@@ -331,8 +337,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   // (Seth, Dec 20: "it shouldnt be a hover state i should be able to click and it opens up")
   const phone = () => !!(rootR.current && rootR.current.closest(".mx"));
   // opening a row grows the card where it is: the chat stops following its bottom, so the row stays under your pointer
-  const tap = (k) => { if (lock) return; dispatchEvent(new Event("north:unstick")); setPick(null); setPeek((p) => (p === k ? null : k)); };
-  const assign = (k) => { if (lock) return; dispatchEvent(new Event("north:unstick")); setPeek(null); setPick((p) => (p === k ? null : k)); };
+  const tap = (k) => { if (lock) return; dispatchEvent(new Event("north:unstick")); setPeek((p) => (p === k ? null : k)); };
   // the reason in the row's words, what happens after in its detail: no numbers, so it never reads as a list inside the numbered list
   const Why = ({ x }) => <><p className="plc-why">{x.why}</p>{x.steps && x.steps.length > 0 && <div className="plc-steps">{x.steps.map((st, j) => <p key={j}>{st[1]}</p>)}</div>}</>;
   const shown = fin ? [] : left;
@@ -353,28 +358,23 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
         {/* what North would hand off. Rows in flight are drawn by their stand-ins, so here they only hold their place until the list closes */}
         <motion.ul ref={listR} className="mtc-who plc-take" initial={false} animate={{ marginTop: ulMT }} transition={GAP}>
           <AnimatePresence initial={false}>{shown.map((x, i) => { const hid = flying.includes(x.k);
-            return <motion.li key={x.k} data-k={x.k} className={`${x.why ? "has-why" : ""}${peek === x.k ? " is-peek" : ""}${pick === x.k ? " is-pick" : ""}`} style={hid ? { visibility: "hidden" } : null}
+            return <motion.li key={x.k} data-k={x.k} className={`${x.why ? "has-why" : ""}${peek === x.k ? " is-peek" : ""}`} style={hid ? { visibility: "hidden" } : null}
               initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
               exit={hid ? { height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: TRAVEL, ease: GLIDE } }
                 : { opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}
               onClick={(e) => { if (x.why && !e.target.closest("button")) tap(x.k); }}>
               {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it */}
               <span className="mtc-nm"><RowWords x={x} n={i + 1} /></span>
-              {/* the row's own moves, there when you're on it (Seth, Dec 20: "no xs until hover and then we see like an assign icon
-                  or something with the x"): give it to someone else, take it off the plan. Handing it off isn't doing it, so no tick */}
+              {/* the row's one move, there when you're on it: take it off the plan. Who does it is said, not picked (Seth, Dec 20:
+                  "there are way more people than 6 ... thats why this opens up so much ui instead of being able to talk and just reply").
+                  Handing it off isn't doing it, so no tick */}
               {busy || fin ? <i className="plc-st" aria-hidden="true" />
-                : <span className="plc-mv">{x.by && <button type="button" className="plc-mvb" aria-expanded={pick === x.k} aria-label={`Give “${x.does}” to someone else`} title="Someone else" onClick={() => assign(x.k)}>{ASSIGN}</button>}
-                  <button type="button" className="plc-mvb" aria-label={`Keep “${x.does}” yourself`} title="Keep it yourself" onClick={() => keep(x.k)}>{XL}</button></span>}
+                : <span className="plc-mv"><button type="button" className="plc-mvb" aria-label={`Take “${x.does}” off the plan`} title="Take it off the plan" onClick={() => keep(x.k)}>{XL}</button></span>}
               {/* opened: under the line, across the row's width to the moves' column; the phone, with no pointer to show the arrow,
                   carries the one-row hand-off here */}
               <AnimatePresence initial={false}>{peek === x.k && x.why && <motion.div key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} />
-                {x.by && <span className="plc-tm">{phone() && <button type="button" onClick={(e) => { e.stopPropagation(); assign(x.k); }}>Someone else</button>}
-                  {phone() && <button type="button" onClick={(e) => { e.stopPropagation(); keep(x.k); }}>Keep it yourself</button>}
+                {x.by && <span className="plc-tm">{phone() && <button type="button" onClick={(e) => { e.stopPropagation(); keep(x.k); }}>Take it off the plan</button>}
                   <button type="button" onClick={(e) => { e.stopPropagation(); one(x); }}>Hand off just this one</button></span>}</motion.div>}</AnimatePresence>
-              {/* who takes it: everyone who could, a face and a name each, opened under the line where you asked */}
-              <AnimatePresence initial={false}>{pick === x.k && <motion.div key="p" className="plc-in plc-pk" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}>
-                <span className="plc-pk-in">{CAND.map((c) => { const on = x.by === c || x.with === c; return <button key={c} type="button" aria-pressed={on} onClick={(e) => { e.stopPropagation(); give(x.k, c); }}><Taker k={c} size={20} /><span>{whoN(c)}</span></button>; })}</span>
-              </motion.div>}</AnimatePresence>
             </motion.li>; })}</AnimatePresence>
         </motion.ul>
         <AnimatePresence initial={false}>{yours.length > 0 && <motion.div key="y" className="plc-ys" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}>

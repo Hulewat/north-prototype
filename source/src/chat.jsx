@@ -2350,6 +2350,9 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     [[L, f.l], [T, f.t], [Wd, f.w], [Hd, f.h]].forEach(([mv, v]) => animate(mv, v, tr));
     focusInput();
   }
+  // a plan card listening for changes (asks.jsx PlanCard): the field says what to say to it
+  const [planOn, setPlanOn] = useState(false);
+  useEffect(() => { const h = (e) => setPlanOn(!!e.detail); addEventListener("north:plan", h); return () => removeEventListener("north:plan", h); }, []);
   // the room for an answer: everything below your question down to the bottom of the thread
   const [reserve, setReserve] = useState(0);
   const makeRoom = () => {
@@ -4012,7 +4015,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                     </motion.div>
                   ) : (
                     // grows with what you write (up to ~8 lines, then scrolls) · Enter sends · Shift+Enter for a new line
-                    <motion.textarea key="t" ref={inputRef} rows={1} value={val} onChange={(e) => setVal(e.target.value)} placeholder={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && vis(x)) ? "Tell North who to tag, where to post, or say send…" : chat && subChats.current[chat] ? `Reply to ${lcFirst(subChats.current[chat].n).replace(/^./, (c) => c.toUpperCase())}…` : quote ? "Ask about this…"
+                    <motion.textarea key="t" ref={inputRef} rows={1} value={val} onChange={(e) => setVal(e.target.value)} placeholder={planOn ? "Say who does what, or “hand them off”…" /* a plan's in front of you: the field says it takes the changes */ : msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && vis(x)) ? "Tell North who to tag, where to post, or say send…" : chat && subChats.current[chat] ? `Reply to ${lcFirst(subChats.current[chat].n).replace(/^./, (c) => c.toUpperCase())}…` : quote ? "Ask about this…"
                       : jt && chat === jobKey(jt.id) ? `Ask ${AGENTS[jt.ag].n} about this, or @ someone in…`
                       : isBar ? (bub ? "Ask North…" : barPick ? `Try “${barPick}”` : "Ask North anything…")
                       : isNew ? "Ask North anything, or @ a teammate…"
