@@ -141,6 +141,12 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .acct-x { align-items: center; }
 .acct-ch { margin-left: auto; display: flex; flex: none; } .acct > div { min-width: 0; }
 .nav-more-ch { margin-left: auto; display: flex; } .is-rail .nav-more-ch { display: none; }
+.sec-head.is-row { width: 100%; border: 0; background: none; font-family: inherit; text-align: left; line-height: normal; }
+.nav-more .nav-sec + .nav-sec { padding-top: 0; } /* Teams on the same 30px step as the rows above it */
+.sec-head.is-row:hover { background: rgba(9,53,85,.05); }
+.nav-more .nav-sec .nav-row:has(.dot) { padding-left: 26px; } /* a team sits one step in, under Teams */
+.is-rail .nav-more .nav-sec .nav-row:has(.dot) { padding-left: 10px; }
+.is-rail .sec-head.is-row { display: none; } /* folded, Teams is its rail icon (rail-cat), as before */
 .acct-xi { flex: none; width: 28px; height: 28px; display: grid; place-items: center; }
 .acct-x b { font-weight: 500; }
 .acct { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 10px 6px; margin-top: 2px; }

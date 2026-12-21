@@ -266,8 +266,10 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
               </button>
             )}
             {s.title && (
-              <button className="sec-head" aria-expanded={open[si]} onClick={() => { opened.current.add(si); setOpen((o) => ({ ...o, [si]: !o[si] })); }}>
-                <span>{s.title}</span>
+              // Teams is a row like Agents beside it, the same size and type, and opens its teams under it (Seth, Dec 21: "teams also
+              // feels in weird place right now... the same size as agents etc. then it would have a clean cut off for the conversations")
+              <button className="sec-head is-row nav-row" aria-expanded={open[si]} onClick={() => { opened.current.add(si); setOpen((o) => ({ ...o, [si]: !o[si] })); }}>
+                <span className="nav-ico"><Icon k={s.ico} color={C.mute} /></span><span className="nav-label">{s.title}</span>
                 <motion.span animate={{ rotate: open[si] ? 0 : 180 }} transition={toMotion(M.collapse)} style={{ display: "flex" }}>
                   <Icon k="chev" color={C.mute} />
                 </motion.span>
