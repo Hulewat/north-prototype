@@ -561,7 +561,12 @@ function useCal() {
   // a meeting North just booked ("see it on your calendar"): the calendar opens on its day
   useEffect(() => { const g = (r) => { setDir(0); setCur(clampD(addD(TODAY, r.off))); setView("day");
       setTimeout(() => { const el = document.querySelector(`[data-ev="${r.k}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 700); }; if (window.__northCalGo != null) { g(window.__northCalGo); window.__northCalGo = null; }
-    const f = (e) => g(e.detail); addEventListener("north:cal-go", f); return () => removeEventListener("north:cal-go", f); }, []);
+    const f = (e) => g(e.detail); addEventListener("north:cal-go", f);
+    // a meeting asked for by its key (a row on Your Day for the tasks it left you): today's day view, then the meeting opens out of
+    // its own block, brought into view
+    const o = (ev) => { const e = eventsOn(TODAY).find((x) => x.key === ev.detail); if (!e) return; setDir(0); setCur(TODAY); setView("day");
+      setTimeout(() => { const el = document.querySelector(`[data-ev="${e.key}"]`); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); setOpen(e); }, 360); };
+    addEventListener("north:cal-open", o); return () => { removeEventListener("north:cal-go", f); removeEventListener("north:cal-open", o); }; }, []);
   return { view, setView: pick, goAny, weekends, setWeekends: (v) => { setDir(0); setWeekends(v); if (!v) setCur((d) => wkday(d)); }, cur, setCur, go, open, setOpen, hidden, setHidden, dir };
 }
 // Week is all seven days; 5 Day is the working week
@@ -858,6 +863,11 @@ export const NOW_MIN = NOW.getHours() * 60 + NOW.getMinutes();
 // your open tasks from meetings that aren't already one of the calls in "waiting on you" (those count there)
 // only today's meetings: the title counts what this page shows, so a task from another day never leaves a number with nothing under it
 export const meetingTasksLeft = () => dayAgenda(0).items.reduce((a, e) => a + e.mine.filter((t) => !LINK[t.k] && !isDone(t)).length, 0);
+// those tasks as rows, each one by its own words with the face of who asked, as every other row on Your Day: every task the title
+// counts has a row under it (Seth, Dec 20: "why does it say 2 tasks 1 meeting but no tasks are being shown"; "2 tasks from Marketing
+// weekly" said nothing: "whats this"). It opens its meeting, where the task's card is
+export const meetingPrep = () => dayAgenda(0).items.flatMap((e) => e.mine.filter((t) => !LINK[t.k] && !isDone(t))
+  .map((t) => ({ k: `prep-${t.k}`, key: e.k, t: t.t, who: t.q && t.q[1] ? t.q[1].toLowerCase() : null, from: e.t, col: e.col })));
 export function dayBrief(n) { const c = (k, one) => (k === 0 ? `no ${one}s` : `${k} ${one}${k === 1 ? "" : "s"}`);
   const m = c(dayAgenda(0).items.length, "meeting"), extra = meetingTasksLeft();
   return n == null && !extra ? `Your Day: ${m}` : `Your Day: ${c((n || 0) + extra, "task")} and ${m}`; }

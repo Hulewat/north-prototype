@@ -52,6 +52,15 @@ export const BACK = /^(back|go back|close|close it|close this|never mind|nevermi
 // it goes to chat or it handles here"). "do them all" and "approve all" used to just do the decisions in place (goals.jsx DO_ALL)
 export const TAKE = /\b(take care of|handle|deal with|knock out|get through|work through|sort out)\b.*\b(these|them|those|it all|everything|all of (it|them|these)|my (list|to-?dos?|todos|tasks|calls|needs)|what('s| is| are)? ?(left|waiting( on me)?|on my plate))\b|\bclear\b.*\b(my (list|to-?dos?|todos|calls)|what('s| is) (left|waiting( on me)?))\b|^(take care of it all|handle it all|take it from here)$|\b(do|approve|accept|take|handle|go with|run with)\b.*\b(them all|all of them|all|every(thing| one)|the (recommendations?|recommended))\b|^(all of them|do all|yes to all)$/i;
 
+// "what do I need to do today?", "what needs me?", "what's on my plate": the day as Your Day has it, answered as the plan (Seth,
+// Dec 20: "this screen is old ux ... we should update it with this new flow"), never a separate list of calls
+export const TODAY = /\bwhat (do|should) i (need|have) to do\b|\bwhat needs (me|my attention)\b|\bwhat('s| is) (on my plate|waiting on me|on my list)\b|\bwhat do i have today\b/i;
+// North's line over it: the day in Your Day's own counts (every task, the meetings), then what the card is
+export function dayLine(p, meetings = 0) { const a = p.take.length, n = a + p.yours.reduce((s, x) => s + (x.n || 1), 0), r = n - a;
+  const day = `${n} ${n === 1 ? "task" : "tasks"}${meetings ? ` and ${meetings} ${meetings === 1 ? "meeting" : "meetings"}` : ""} today.`;
+  if (!n) return "Nothing’s waiting on you today.";
+  if (!a) return `${day} ${n === 1 ? "It needs" : "They all need"} your eyes.`;
+  return `${day} ${!r ? "Here’s who’d take each one." : `Here’s who’d take the ${a} I can; the other ${r === 1 ? "one needs" : `${r} need`} your eyes.`}`; }
 // a line that only says what you can already see (a page opening or closing): the phone shows no toast for it
 export const seen = (line) => /^(Opened|Next|Closed)\b/.test(line || "");
 // said or typed: returns what it did (a short line), or null when it isn't one of these

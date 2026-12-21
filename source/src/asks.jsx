@@ -265,8 +265,14 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const UP = SAY.lift[1][0], GATHER = SAY.gather[1][0], TRAVEL = SAY.travel[1][0], SET = SAY.set[1][0];
   // hand these rows off: lift them; more than one gather into one stack where the first was; the stack (or the one row) moves
   // down to In progress as the list closes under it; then it sets in there
-  const send = (list, all) => { const ul = listR.current, p = paperR.current; if (!ul || !p || !list.length) return;
+  const send = (list, all, back) => { const ul = listR.current, p = paperR.current; if (!ul || !p || !list.length) return;
     dispatchEvent(new Event("north:unstick")); setPeek(null);
+    // on the phone the thread is often scrolled past the rows (you typed under the card): it comes back to them first, so you see
+    // them lift instead of half a second of empty card (Seth, Dec 20: "the mobile animation is janky")
+    const sc = rootR.current && rootR.current.closest(".nmc-list"), first = ul.querySelector(`:scope > li[data-k="${list[0].k}"]`);
+    // (92: where the phone's chat lands a thing under its header, mchat.jsx CAP_TOP)
+    if (sc && first && !back) { const S = sc.getBoundingClientRect(), r = first.getBoundingClientRect(), over = r.top - (S.top + 92);
+      if (over < 0) { animate(sc.scrollTop, Math.max(0, sc.scrollTop + over), { duration: SAY.lift[1][0], ease: EASE, onUpdate: (v) => { sc.scrollTop = v; }, onComplete: () => send(list, all, true) }); return; } }
     // the conversation holds still while the card changes size (holdRoom), so a thread scrolled to its bottom isn't pulled down
     holdRoom(rootR.current && rootR.current.closest(".ch-msg"));
     const P = p.getBoundingClientRect();
@@ -334,7 +340,8 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const keep = (k) => { if (fly) return; dispatchEvent(new Event("north:unstick")); setPeek(null); setKept((K) => [...K, k]); };
   // a Still yours row opens where you act on it: on the phone, its call; from the chat, the chat steps away to Your Day and it
   // opens there (Seth, Dec 20: "whats suppose to happen if i click still yours")
-  const openIt = (x) => { if (onClose) { if (!x.open) return; onClose(); setTimeout(x.open, 320); return; }
+  const openIt = (x) => { if (x.goTo) { if (onClose) onClose(); setTimeout(x.goTo, onClose ? 320 : 0); return; } // a meeting's tasks: that meeting opens
+    if (onClose) { if (!x.open) return; onClose(); setTimeout(x.open, 320); return; }
     // in the phone's chat: Your Day comes in (Back brings you to the plan) and opens that call
     if (phone()) { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:open-call", { detail: x.k })), 450); return; }
     dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); setTimeout(() => dispatchEvent(new CustomEvent("north:open-need", { detail: x.k })), 700); };
@@ -380,7 +387,9 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
               <AnimatePresence initial={false}>{peek === x.k && x.why && <motion.div key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} />
                 {/* buttons, one word or two (Seth, Dec 20: "it should just say Hand off. too many words that are buttons"); the phone, with
                     no pointer to show the ×, has Keep it beside it */}
-                {x.by && <span className="plc-tm"><button type="button" className="rt-b is-out" onClick={(e) => { e.stopPropagation(); one(x); }}>Hand off</button>
+                {/* the move names who gets it ("Let Caleb", North's way of saying it, as agents' offers do), so the pair reads as the
+                    choice it is: they take it, or you keep it (Seth, Dec 20: "what is hand off and keep it") */}
+                {x.by && <span className="plc-tm"><button type="button" className="rt-b is-out" onClick={(e) => { e.stopPropagation(); one(x); }}>Let {whoN(x.by)}</button>
                   {phone() && <button type="button" className="rt-b is-out" onClick={(e) => { e.stopPropagation(); keep(x.k); }}>Keep it</button>}</span>}</motion.div>}</AnimatePresence>
             </motion.li>; })}</AnimatePresence>
         </motion.ul>

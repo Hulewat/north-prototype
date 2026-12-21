@@ -7,7 +7,7 @@
 import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, getThis, titleOf, actLine, keepTask, dueLabel } from "./asks.jsx";
 import { SPEC } from "./motion-spec.js";
 import { dropTask } from "./booked.js";
-import { dayAgenda, NOW_MIN } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN, meetingPrep } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { C, SERIES, figFor } from "./lib.js";
 import { T } from "./mtune.js";
@@ -25,13 +25,13 @@ import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStrea
 import { useWho } from "./seat.js";
 import { MotionCtx } from "./visuals.jsx";
 import { TAKES, Words, AGENT_IDS, CORE_IDS, takesFor, agentsIn, OrbStack, huddleFor } from "./agents.jsx";
-import { DotSphere, LetterLight } from "./goals.jsx";
+import { DotSphere, LetterLight, prepItem } from "./goals.jsx";
 import { AGENTS, Orb } from "./agents.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
 import { PHOTOS } from "./photos.js";
 import { arrData, MONTHS } from "./arr-data.js";
-import { useSayList, useSayPage, addSayGlobal, sayToList, seen, TAKE, planNow, planLine, takePlan } from "./needs-voice.js";
+import { useSayList, useSayPage, addSayGlobal, sayToList, seen, TAKE, TODAY, planNow, planLine, dayLine, takePlan } from "./needs-voice.js";
 
 const NAVY = C.navy, CORAL = C.coral, PURPLE = C.purple, EASE = [0.22, 1, 0.36, 1];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -506,7 +506,7 @@ export const callItems = (open) => DECISIONS().filter((m) => !DONE.did[m.k] && !
 export const callFrom = (k) => { const top = document.querySelector(".nmc-dcard:not(.is-under)"); if (!top) return null; const F = measure(top, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b");
   if (F && top.dataset.k !== k) { F.html = ""; F.lab = null; F.val = null; } return F; };
 // on the phone with no calls on screen (a team page), "take care of these" still plans every call waiting on you
-if (typeof window !== "undefined") addSayGlobal(() => (document.querySelector(".mx") ? { items: callItems(null) } : null));
+if (typeof window !== "undefined") addSayGlobal(() => (document.querySelector(".mx") ? { items: [...meetingPrep().map((p) => prepItem(p, true)), ...callItems(null)] } : null));
 const useDone = () => { const [, t] = useState(0); useEffect(() => { const f = () => t((v) => v + 1); DONE.on.add(f); return () => DONE.on.delete(f); }, []); return DONE; };
 const decideText = () => { const D = DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]), first = D[0], A = (typeof window !== "undefined" && window.__northAgents) || {}, run = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale).length;
   if (!first) return `Nothing’s waiting on you. You’ve made every call today.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`;
@@ -532,6 +532,10 @@ export function Calls({ onOpen }) {
   // the same way). A call you made here, one at a time, keeps its line: it's the only place that says so (Seth, Dec 20: "is this
   // left over")
   const settled = all.filter((m) => (done.did[m.k] || done.aside[m.k]) && !PLANNED_M.has(m.k));
+  // the tasks today's meetings left you join the same stack, as the same card (Seth, Dec 20: "why aren't these cards"): who asked,
+  // the task, which meeting, and its foot opens that meeting, where the task is. After the calls, so a hand-off leaves them on top
+  const prep = meetingPrep(), openP = (p) => dispatchEvent(new CustomEvent("north-m:open-meeting", { detail: p.key }));
+  const deck = [...left.map((m) => ({ k: m.k, m })), ...prep.map((p) => ({ k: p.k, p }))];
   return (
     <div className="nmc-calls">
       <AnimatePresence initial={false}>{settled.map((m) => (
@@ -541,9 +545,17 @@ export function Calls({ onOpen }) {
           <i />
           <span>{done.did[m.k] ? done.did[m.k] === true ? m.opts[0].done : done.did[m.k] : `Snoozed: ${m.t}. ${snoozeLine(m.k)}.`}</span>{!done.did[m.k] && <button type="button" className="nmc-link" onClick={() => { delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); }}>Undo</button>}</motion.p>))}
       </AnimatePresence>
-      {left.length > 0 && <div className="nmc-stack" style={{ paddingBottom: Math.min(2, left.length - 1) * 7 }}>
-        <AnimatePresence initial={false} mode="popLayout">{left.slice(0, 3).map((m, i) => (
-          <motion.div key={m.k} data-k={m.k} className={`nmc-dcard${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, left.length - 1) * 7 - i * 7 : undefined }}
+      {deck.length > 0 && <div className="nmc-stack" style={{ paddingBottom: Math.min(2, deck.length - 1) * 7 }}>
+        <AnimatePresence initial={false} mode="popLayout">{deck.slice(0, 3).map(({ m, p }, i) => p ? (
+          <motion.div key={p.k} data-k={p.k} className={`nmc-dcard${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, deck.length - 1) * 7 - i * 7 : undefined }}
+            initial={{ opacity: 0, top: 21, left: 24, right: 24 }} animate={{ opacity: 1, top: i * 7, left: i * 8, right: i * 8 }} exit={{ opacity: 0, x: -60, transition: { duration: 0.22 } }}
+            transition={{ type: "spring", visualDuration: 0.38, bounce: 0.12 }}>
+            <div className="nmc-dcard-s" onClick={() => { if (!i) openP(p); }}>
+              <PFace id={p.who} /><span><b>{p.t}</b><small>From {p.from}</small></span></div>
+            <button type="button" className="nmc-dcard-f nmc-cardgo" tabIndex={i ? -1 : 0} onClick={() => { if (!i) openP(p); }}>
+              <span>Open {p.from}</span>{BAND_GO}</button>
+          </motion.div>) : (
+          <motion.div key={m.k} data-k={m.k} className={`nmc-dcard${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, deck.length - 1) * 7 - i * 7 : undefined }}
             initial={{ opacity: 0, top: 21, left: 24, right: 24 }} animate={{ opacity: 1, top: i * 7, left: i * 8, right: i * 8 }} exit={{ opacity: 0, x: -60, transition: { duration: 0.22 } }}
             transition={{ type: "spring", visualDuration: 0.38, bounce: 0.12 }}
             drag={i === 0 ? "x" : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.7} dragSnapToOrigin onDragStart={() => { dragged.current = true; }} onDragEnd={(e, info) => { setTimeout(() => { dragged.current = false; }, 60); if (Math.abs(info.offset.x) > 80 || Math.abs(info.velocity.x) > 500) next(m); }}>
@@ -554,7 +566,7 @@ export function Calls({ onOpen }) {
               <span>Make the call</span>{BAND_GO}</button>
           </motion.div>))}</AnimatePresence>
       </div>}
-      {left.length === 0 && settled.length > 0 && <motion.p className="nmc-did is-all" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>That’s all of them. Nothing else needs you today.</motion.p>}
+      {deck.length === 0 && settled.length > 0 && <motion.p className="nmc-did is-all" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>That’s all of them. Nothing else needs you today.</motion.p>}
     </div>);
 }
 // one decision opened in the thread, built like the question sheet (Figma 298:1523): the call, then its two answers as rows.
@@ -1306,6 +1318,10 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   const lastMe = msgs.filter((m) => m.me).length;
   useLayoutEffect(() => { cap.current = null; follow.current = true; glide(); }, [lastMe]);
   useEffect(() => { const f = (e) => { cap.current = e.detail; glide(); }; addEventListener("north-m:cap", f); return () => removeEventListener("north-m:cap", f); }, []);
+  // a card changing in place (the plan handing off, opening a row) asks the thread to stay where it is, as desktop's chat does: the
+  // conversation stops following its bottom, so it doesn't glide under the rows as they move (Seth, Dec 20: "the mobile animation
+  // is janky": it scrolled 34px while the rows lifted). Sending, or the arrow, follows again
+  useEffect(() => { const f = () => { follow.current = false; stopGlide(); }; addEventListener("north:unstick", f); return () => removeEventListener("north:unstick", f); }, []);
   const drag = useRef(null);
   const listEvents = {
     onScroll: check,
@@ -1317,7 +1333,8 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   };
   const toLatest = () => { cap.current = null; follow.current = true; glide(); };
   useEffect(() => { if (!msgs.length) return; chat.msgs = msgs; if (!chat.title) chat.title = (msgs.find((m) => m.me) || {}).t; saveChat(chat); }, [msgs]);
-  useEffect(() => { LIVE.set(chat.id, (m) => setMsgs((M) => [...M, m])); return () => { if (LIVE.get(chat.id)) LIVE.delete(chat.id); }; }, []);
+  // North coming back here (Perfect, then where they stand) brings the thread down to it again, as desktop's chat does
+  useEffect(() => { LIVE.set(chat.id, (m) => { cap.current = null; follow.current = true; setMsgs((M) => [...M, m]); }); return () => { if (LIVE.get(chat.id)) LIVE.delete(chat.id); }; }, []);
   // the plan in this conversation, handed off: its card keeps where they are, and North comes back here with where they stand
   const onPlanDone = (m, r) => { setMsgs((M) => M.map((x) => (x.id === m.id ? { ...x, planDone: r, seen: true } : x))); planBackM(chat, r); };
   // a plan listening (asks.jsx PlanCard): the field says what to say to it, as desktop's does
@@ -1338,8 +1355,10 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     if (!about && chat.kind !== "people") { window.__northFromChat = true; let r = null; try { r = sayToList(q0); } finally { window.__northFromChat = false; }
       if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0 }, { id: id + 0.5, nline: true, t: r }]); return; } }
     // "take care of these": what was on screen when you said it (stashed by the page you said it on), as a plan to check
-    if (!about && chat.kind !== "people") { const pl = takePlan(q0) || (TAKE.test(q0) ? planNow() : null);
-      if (pl) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: q0 }, pl.take.length ? { id: id + 0.5, plan: pl, t: planLine(pl) } : { id: id + 0.5, nline: true, t: planLine(pl) }]); return; } }
+    // "what do I need to do today?" is the same plan, said as the day (Your Day's counts), never the old stack of calls
+    if (!about && chat.kind !== "people") { const day = !TAKE.test(q0) && TODAY.test(q0), pl = takePlan(q0) || (TAKE.test(q0) || day ? planNow() : null);
+      const line = pl && (day ? dayLine(pl, dayAgenda(0).items.length) : planLine(pl));
+      if (pl) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: q0 }, pl.take.length ? { id: id + 0.5, plan: pl, t: line } : { id: id + 0.5, nline: true, t: line }]); return; } }
     // say the verb, North brings the rest: a meeting asked for here comes back as its card. "This" is what you're asking about,
     // or this conversation; "them" is who's in it
     { const P = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };

@@ -18,7 +18,7 @@ import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
 import { useSayList, useSayPage, addSayGlobal, TAKE, planNow, stashPlan } from "./needs-voice.js";
 import { useEqualWidth } from "./eqw.js";
-import { meetingTasksLeft } from "./meetings.jsx"; // read when drawn, never at load: meetings.jsx imports this file too
+import { meetingTasksLeft, meetingPrep } from "./meetings.jsx"; // read when drawn, never at load: meetings.jsx imports this file too
 import { SPEC as MSPEC } from "./motion-spec.js";
 
 const PPL = { caleb: ["Caleb", C.purpleT], jordan: ["Jordan", C.teal], heather: ["Heather", C.purpleT], seth: ["Beyonce", C.navyFill] };
@@ -822,8 +822,32 @@ export const useIP = () => { const [v, set] = useState(IP); useEffect(() => { ip
 function sayItem(x, st, { open, aside } = {}) { const mv = x.mv, rec = mv.rec;
   return { k: x.id, t: x.t, who: mv.who, can: !!rec && !x.doc, by: rec ? rec.to : mv.who, does: rec ? rec.l : x.t, open, st: rec && rec.st, now: rec && rec.now, next: rec && rec.next, thing: rec && rec.thing, why: rec && rec.d, steps: rec && rec.steps,
     act: rec && !x.doc ? () => { choose(mv, rec); return rec.done; } : null, aside: aside ? () => { aside(); return `Set aside: ${x.t}`; } : null }; }
+// a meeting's tasks for you, as the plan has them: yours (only you can do them), opening that meeting where they are. n is how many
+// tasks the row stands for, so the plan's line counts what the title counts
+export const prepItem = (p, phone) => ({ k: p.k, t: p.t, who: p.who, can: false,
+  goTo: () => { if (phone) { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:open-meeting", { detail: p.key })), 450); return; }
+    dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); setTimeout(() => dispatchEvent(new CustomEvent("north:cal-open", { detail: p.key })), 700); } });
 // with no list on screen (a team page, a deck), "take care of these" plans everything that needs her
-if (typeof window !== "undefined") addSayGlobal(() => (getWho() === "seth" && !document.querySelector(".mx") ? { items: needsOf(S).filter((x) => !S.own[x.id]).map((x) => sayItem(x, S)) } : null));
+if (typeof window !== "undefined") addSayGlobal(() => (getWho() === "seth" && !document.querySelector(".mx") ? { items: [...meetingPrep().map((p) => prepItem(p)), ...needsOf(S).filter((x) => !S.own[x.id]).map((x) => sayItem(x, S))] } : null));
+// the row for it on Your Day: who asked, the task, and Open (its meeting opens where the task's card is)
+const CAL_I = <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" aria-hidden="true"><rect x="1.5" y="2.5" width="9" height="8" rx="1.5" /><path d="M1.5 5h9M4 1.2v2M8 1.2v2" /></svg>;
+function PrepRow({ p }) {
+  const [hv, setHv] = useState(false), at = useRef({ x: 0, w: 0 });
+  const go = () => dispatchEvent(new CustomEvent("north:cal-open", { detail: p.key }));
+  return (
+    <motion.li className="nd-row nd-prep" layout="position" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
+      exit={{ opacity: 0, height: 0, transition: { duration: 0.36, ease: [0.4, 0, 0.2, 1] } }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+      <div className="nd-sz"><div className="nd-sz-in">
+        <div className="nd-in" role="button" tabIndex={0} onClick={go} onKeyDown={(e) => e.key === "Enter" && go()}
+          onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(true); }} onPointerLeave={() => setHv(false)}>
+          <AnimatePresence>{hv && <RowHover key="h" o={at.current} t={{ type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }} />}</AnimatePresence>
+          <span className="nd-f">{p.who ? <Av k={p.who} size={22} /> : <i className="nd-mt" style={{ "--c": p.col }}>{CAL_I}</i>}</span>
+          <span className="nd-w"><b>{p.t}</b></span>
+          <span className="nd-a"><button type="button" className="rt-b" onClick={(e) => { e.stopPropagation(); go(); }}>Open</button></span>
+          <span className="ibtn nd-x is-sp" aria-hidden="true" />
+        </div></div></div>
+    </motion.li>);
+}
 export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
   const st = useS(), [openK, setOpenK] = useState(null), [keep, setKeep] = useState(() => new Set()), [more, setMore] = useState(false), [tkOpen, setTkOpen] = useState(false), pm = useIP(), setPm = setIP, [aside, setAside] = useState(null), asT = useRef(0);
   const onAside = (it) => { clearTimeout(asT.current); setAside(it); asT.current = setTimeout(() => setAside(null), 6000); };
@@ -852,13 +876,14 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
   // of these" hands off every one with a recommendation. An agent's offer opens its row first; one past the first three, the rest
   const secR = useRef(null), sayIt = (x) => sayItem(x, st, { open: () => { if (!shown.includes(x)) setMore(true); setOpenK(x.id); }, aside: () => { setGone(x.id, true); onAside(x); } });
   useEqualWidth(secR, ".nd-a .rt-b, .ho-card .rt-b"); // the moves down the list are one width, the widest one's (the hand-off card's too)
-  useSayList(only ? "needs-day" : "needs-dash", { el: secR, items: [...mine, ...theirs].filter((x) => !st.own[x.id]).map(sayIt) });
+  const prep = only ? [] : meetingPrep(); // the tasks today's meetings left you, a row each, first: only you can do them
+  useSayList(only ? "needs-day" : "needs-dash", { el: secR, items: [...prep.map((p) => prepItem(p)), ...[...mine, ...theirs].filter((x) => !st.own[x.id]).map(sayIt)] });
   // a Still yours row in the plan, from the chat: the chat steps away to Your Day and the need opens here, where you act on it
   useEffect(() => { if (only) return; /* Your Day's own list, not a meeting's */ const f = (e) => { const x = [...mine, ...theirs].find((y) => y.id === e.detail); if (x) sayIt(x).open(); };
     addEventListener("north:open-need", f); return () => removeEventListener("north:open-need", f); });
   const openIt = openK && items.find((x) => x.id === openK && !st.own[x.id]);
   useSayPage(openIt ? { ...sayIt(openIt), list: only ? "needs-day" : "needs-dash", close: () => setOpenK(null) } : null, !!openIt);
-  if (!items.length && (bare || !runs.length)) return null;
+  if (!items.length && !prep.length && (bare || !runs.length)) return null;
   // what North can hand off from here: every one with a recommendation someone can act on, hers and the agents'. Always the
   // list's last row, so the way to hand them all off is never behind "N more"
   const ways = only ? [] : [...mine, ...theirs].filter((x) => !st.own[x.id]).map(sayIt).filter((y) => y.can && y.act);
@@ -875,7 +900,7 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
           more and then hand off all") */}
       <AnimatePresence initial={false}>{ways.length > 0 && <TakeRow key="takes" ways={ways} total={only ? every.length : every.length + meetingTasksLeft()} onGo={handAll} />}</AnimatePresence>
       <ul>
-        <AnimatePresence initial={false}>{shown.map(row)}</AnimatePresence>
+        <AnimatePresence initial={false}>{[...prep.map((p) => <PrepRow key={p.k} p={p} />), ...shown.map(row)]}</AnimatePresence>
       </ul>
       {(rest > 0 || more || aside) && <div className="nd-sub">
         {(rest > 0 || more) && <MoreRow more={more} n={rest} who={[...new Set(every.slice(TOP).map((x) => x.mv.who))].slice(0, 2)} onClick={() => setMore((v) => !v)} />}

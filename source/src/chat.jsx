@@ -5,7 +5,7 @@
 // Answers stream in, then a chart card from the Orin chart set (Figma 733:325166) builds itself, with an action tray
 // and copy / export / share underneath.
 import { Stack } from "./stack.jsx";
-import { NOW_MIN } from "./meetings.jsx";
+import { NOW_MIN, dayAgenda } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useDragControls, useMotionValue, useTransform, animate, useIsPresent, usePresence } from "motion/react";
@@ -31,7 +31,7 @@ import { onIntent } from "./voice-intents.js";
 onIntent((n, raw) => (typeof window !== "undefined" && window.__northHomeCmd ? window.__northHomeCmd(raw) : null));
 import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, getThis, actLine, keepTask, dueLabel } from "./asks.jsx";
 import { SPEC } from "./motion-spec.js";
-import { TAKE, planNow, planLine, takePlan, planEdit } from "./needs-voice.js";
+import { TAKE, TODAY, planNow, planLine, dayLine, takePlan, planEdit } from "./needs-voice.js";
 import { RoutineCard, proposeDeckReview, proposeMondaySync, proposeAsk, routineSet, ROUTINES, mine } from "./routines.jsx";
 import { AGENTS, AGENT_IDS, CORE_IDS, takesFor, agentsIn, huddleFor, Huddle, AgentMsg, JobPeek, RowHover, AgentSuggest, AgentMark, AgentJoin, OrbStack, OrbDefs, Orb } from "./agents.jsx";
 // what an agent says when it's tagged into a conversation: it took it, and where the answer will land (never a result it hasn't got)
@@ -2570,9 +2570,10 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
       const tp = here.find((x) => x.topic), ctx = qt && (qt.k === "chart" || qt.k === "point" || qt.k === "text") ? { k: `q:${qt.t}`, t: qt.k === "text" ? qt.t.slice(0, 48) : String(qt.t).split(" · ")[0], full: qt.k === "text" ? null : String(qt.t), kind: qt.k }
         : tp ? { k: `chat:${cur}`, t: tp.topic, kind: "chat", people: [...new Set(here.filter((x) => x.role === "person").map((x) => x.who))] } : getThis();
       // "take care of these" (needs-voice.js): what was on screen when you said it, as a plan to check before anything goes
-      const pl = takePlan(cq) || (TAKE.test(cq) ? planNow() : null);
+      // "what do I need to do today?" is the same plan, said as the day: Your Day's counts, then who'd take each one
+      const day = !TAKE.test(cq) && TODAY.test(cq), pl = takePlan(cq) || (TAKE.test(cq) || day ? planNow() : null);
       if (pl) { const id = cur || newChatId(); postTo(id, { role: "user", text: cq, topic: titleOf(cq) }); setChat(id); setVal && setVal(""); if (stRef.current === "bar") lift();
-        later(550, () => postTo(id, { role: "agent", agent: "north", chit: true, plan: pl.take.length ? pl : null, text: planLine(pl) })); return; }
+        later(550, () => postTo(id, { role: "agent", agent: "north", chit: true, plan: pl.take.length ? pl : null, text: day ? dayLine(pl, dayAgenda(0).items.length) : planLine(pl) })); return; }
       const md = ctx && ctx.kind === "chat" && ctx.people && ctx.people.length ? readTask(cq, ctx) || readMeeting(cq, ctx) : readAct(cq, ctx); // with people, "tell Lisa…" is a message to them
       // a task only you will see just happens; North says where it went
       if (md && md.kind === "task" && md.who === "me") { const id = cur || newChatId(); keepTask(md); postTo(id, { role: "user", text: cq, topic: titleOf(cq) }); setChat(id); setVal && setVal(""); if (stRef.current === "bar") lift();

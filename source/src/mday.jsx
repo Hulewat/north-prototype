@@ -10,8 +10,8 @@ import { useSayList, planNow } from "./needs-voice.js";
 import { measure } from "./mmotion.js";
 import { NorthAsk } from "./mhome.jsx";
 import { Face } from "./work.jsx";
-import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY, Seg2, DueStrip, meetingTasksLeft } from "./meetings.jsx";
-import { Av, nameOf, DotSphere, LetterLight, HO_GO } from "./goals.jsx";
+import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY, Seg2, DueStrip, meetingTasksLeft, meetingPrep } from "./meetings.jsx";
+import { Av, nameOf, DotSphere, LetterLight, HO_GO, prepItem } from "./goals.jsx";
 import { SPEC as MSPEC } from "./motion-spec.js";
 import { toast } from "./mchat.jsx";
 import { BOOKED, onBooked, bookedChanged, workOf, book } from "./booked.js";
@@ -266,7 +266,11 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
   const line = dayBrief(useCallsLeft()); // desktop's title: what needs you, and when you're free
   // said to (needs-voice.js): "next" opens the next call, "do it" makes it, "not now" snoozes it, "take care of these" plans them
   const callsR = useRef(null);
-  useSayList("m-calls", { el: callsR, items: callItems((m) => setDec({ k: m.k, from: callFrom(m.k) })) });
+  useSayList("m-calls", { el: callsR, items: [...meetingPrep().map((p) => prepItem(p, true)), ...callItems((m) => setDec({ k: m.k, from: callFrom(m.k) }))] });
+  // a meeting asked for by its key (a row of the plan in the chat for the tasks it left you): it opens here, out of its block
+  useEffect(() => { const f = (ev) => { const e = today.items.find((x) => x.k === ev.detail); if (!e) return; setView("day"); setDay(0);
+      setTimeout(() => { const el = document.querySelector(`.mday-ev[data-k="${e.k}"]`); openEv(e, el); }, 300); };
+    addEventListener("north-m:open-meeting", f); return () => removeEventListener("north-m:open-meeting", f); });
   // a call opened from somewhere else (a row of the plan in the chat that's still yours): it opens here, as if tapped
   useEffect(() => { const f = (e) => e.detail && setDec({ k: e.detail, from: callFrom(e.detail) }); addEventListener("north-m:open-call", f); return () => removeEventListener("north-m:open-call", f); }, []);
   return (
