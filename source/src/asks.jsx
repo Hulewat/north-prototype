@@ -300,11 +300,11 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const about = (t) => String(t).replace(/^(OK|Pick|Approve|Review|Answer)\s+/i, ""), capF = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const recOf = (x) => { if (x.goTo) { const tf = taskFile(x.key, String(x.k).replace(/^prep-/, "")); if (!tf || isDone(tf.task)) return null; const t = tf.task, w = tf.work;
       if (t.opts) { const o = t.opts.find((q) => q.rec) || t.opts.find((q) => /next steps/i.test(q.l)) || t.opts[0], i = t.opts.indexOf(o);
-        return { x, say: `For ${about(x.t)}, I’d go with ${o.l}.`, do: (pick = i) => { if (isDone(t)) return; pickOpt(t.k, pick); tf.ok(); }, opts: t.opts }; }
-      if (w && w.j.kind === "images") return { x, say: `${capF(about(x.t))} are ready, so I’d OK them.`, do: () => { if (!isDone(t)) tf.ok(); } };
+        return { x, say: `For ${about(x.t)}, I’d go with ${o.l}.`, do: (pick = i) => { if (isDone(t)) return; pickOpt(t.k, pick); tf.ok(); }, undo: () => { if (isDone(t)) tf.ok(); pickOpt(t.k, undefined); }, opts: t.opts }; }
+      if (w && w.j.kind === "images") return { x, say: `${capF(about(x.t))} are ready, so I’d OK them.`, do: () => { if (!isDone(t)) tf.ok(); }, undo: () => { if (isDone(t)) tf.ok(); } };
       return { x, say: `${capF(x.t)} is yours to do.`, do: null }; }
     const m = DECISIONS().find((d) => d.k === x.k); if (!m || CALLS.did[m.k]) return null; const o = m.opts.find((q) => q.rec) || m.opts[0];
-    return { x, say: `For ${x.t.charAt(0).toLowerCase() + x.t.slice(1)}, I’d ${String(o.l).charAt(0).toLowerCase() + String(o.l).slice(1)}.`, do: () => { if (CALLS.did[m.k]) return; CALLS.did[m.k] = o.done || "Done"; CALLS.on.forEach((f) => f()); } }; };
+    return { x, say: `For ${x.t.charAt(0).toLowerCase() + x.t.slice(1)}, I’d ${String(o.l).charAt(0).toLowerCase() + String(o.l).slice(1)}.`, do: () => { if (CALLS.did[m.k]) return; CALLS.did[m.k] = o.done || "Done"; CALLS.on.forEach((f) => f()); }, undo: () => { delete CALLS.did[m.k]; CALLS.on.forEach((f) => f()); } }; };
   const brief = () => { const a = left.length, recs = yours.filter((x) => plan.yours.includes(x)).map(recOf).filter(Boolean), b = recs.length, n = a + b;
     const segs = [{ text: `${Num(n)} ${n === 1 ? "thing" : "things"} today.`, hi: null }];
     if (a) segs.push({ text: `I can take ${a === n ? "all of them" : num(a) + (a === 1 ? "" : " of them")}, and I’ve matched each one to who’d do it.`, hi: { take: true } });
@@ -323,6 +323,10 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
         return { did: a ? `Handing off all ${a}` : "Done", say: `Done. ${a ? `${Num(a)} ${a === 1 ? "is" : "are"} handed off` : ""}${a && b ? ", and " : ""}${b ? `${b === 2 ? "both" : b === 1 ? "the one" : "all " + num(b)} of yours ${b === 1 ? "is" : "are"} cleared` : ""}. I’ll tell you when anything moves.` }; }
       return null; };
     return { segs, ask }; };
+  // "undo that": what the last voice answer cleared comes back to Needs your eyes (a hand-off has gone to people already, so it stays)
+  useEffect(() => { const h = (e) => { const L = lastVoice.current; if (!L || !L.length) return; lastVoice.current = null; L.forEach((r) => r.undo && r.undo()); e.preventDefault();
+      e.detail.done = L.length === 1 ? "Back in Needs your eyes" : `Both back in Needs your eyes`; };
+    addEventListener("north:voice-undo", h); return () => removeEventListener("north:voice-undo", h); }, []);
   useEffect(() => { if (voiced.current || !ent || !ent.live || !ent.show || onClose) return; if (typeof window === "undefined" || Date.now() - (window.__northVoiceAsk || 0) > 9000) return;
     voiced.current = true; const t = setTimeout(() => dispatchEvent(new CustomEvent("north:voice-reply", { detail: brief() })), 650); return () => clearTimeout(t); }, [ent && ent.show]); // eslint-disable-line react-hooks/exhaustive-deps
   const saidRow = (x, yours) => !!said && (yours ? said.yours || (said.t && String(x.t || x.does || "").toLowerCase().includes(said.t)) : !!said.take);

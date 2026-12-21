@@ -14,7 +14,7 @@ import { NorthLogo } from "./marks.jsx";
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 const bus = { set: null };
 // start listening; `to` takes the words (a reply field), otherwise they go out as a command
-export const voice = { start: (to = null, hint = null) => bus.set && bus.set({ to, hint, k: Date.now() }),
+export const voice = { start: (to = null, hint = null) => (bus.cut && bus.cut()) || (bus.set && bus.set({ to, hint, k: Date.now() })),
   // a typed command says what it did in the same bar, so typing and talking feel the same
   say: (t) => bus.say && bus.say(t),
   // plays a run of things said, as if spoken: each one is transcribed word by word, then runs like the real thing
@@ -135,6 +135,7 @@ export function VoiceLayer({ onAsk }) {
     const open = () => sRef.current && !sRef.current.over;
     const down = (e) => {
       if (e.key !== "Control") { clearTimeout(holdT.current); held.current = null; return; } // a combo: not voice
+      if (!e.repeat && cutRef.current()) return; // North was talking: you cut in
       if (e.repeat || e.metaKey || e.altKey || e.shiftKey) return;
       held.current = { t: performance.now(), live: false };
       holdT.current = setTimeout(() => { if (held.current && !open()) { held.current.live = true; voice.start(); } }, 260); };
@@ -149,17 +150,30 @@ export function VoiceLayer({ onAsk }) {
   // talking with North (Seth, Dec 21: "the one thing that i believe is missing is voice"): a question asked out loud is answered out loud.
   // The answer (the plan card, voice-reply) says what North says and what lights up as it says it, then what to listen for; the
   // bar listens for your reply on its own, and North says what it did. waitN: a question has gone to North and the bar is waiting
-  const run = (t0) => { if (s && s.to) { const r = s.to(t0);
+  const run = (t0) => {
+    // "undo that": the last thing done by voice goes back where it was (asks.jsx PlanCard keeps what it did), even mid-conversation
+    if (/^(undo|undo that|undo it|take (that|it) back|put (it|them|that) back)[.!]?$/i.test(String(t0).trim())) { const e = new CustomEvent("north:voice-undo", { detail: { done: null }, cancelable: true });
+      if (!dispatchEvent(e)) { afterSay.current = null; return e.detail.done || "Undone"; } }
+    if (s && s.to) { const r = s.to(t0);
       // said into a conversation with North (its reply bar's voice): its answer comes back out loud too; to people, it's just sent
       if (!s.conv && !document.documentElement.classList.contains("chat-people")) { window.__northVoiceAsk = Date.now(); waitN.current = true; }
-      return typeof r === "string" ? r : "Sent"; } const r = runCommand(t0); if (r) return r; const t = atAgents(t0); const h = sayHere(t); if (h) return h;
+      return typeof r === "string" ? r : "Sent"; }
+ const r = runCommand(t0); if (r) return r; const t = atAgents(t0); const h = sayHere(t); if (h) return h;
     window.__northVoiceAsk = Date.now(); waitN.current = true; onAsk && onAsk(t); return "Asked North"; };
   // North saying a few lines: each comes on word by word at a speaking pace while its voice says it, lighting what it's about as it starts
-  const play = (segs) => new Promise((done) => { let at = 0; const T = (ms, f) => demoT.current.push(setTimeout(f, (at += ms)));
+  // cutting in (Seth, Dec 21: "add all"): while North talks, the voice button, ⌃, a tap on the bar or starting to type stops it mid-word
+  // and it listens to you straight away, for whatever it was about to ask
+  const speaking = useRef(false), pendAsk = useRef(null);
+  const cutIn = () => { if (!speaking.current) return false; speaking.current = false; demoT.current.forEach(clearTimeout); demoT.current = []; hush();
+    dispatchEvent(new CustomEvent("north:voice-hi", { detail: null })); const a = pendAsk.current; pendAsk.current = null;
+    if (a) listenFor(a); else { setNl(null); set({ k: Date.now() }); } return true; };
+  const cutRef = useRef(cutIn); cutRef.current = cutIn;
+  useEffect(() => { bus.cut = () => cutRef.current(); return () => { bus.cut = null; }; }, []);
+  const play = (segs) => new Promise((done) => { speaking.current = true; let at = 0; const T = (ms, f) => demoT.current.push(setTimeout(f, (at += ms)));
     segs.forEach((g, n) => { const w = g.text.split(" ");
       T(n ? 380 : 0, () => { setDid(null); setHeard(""); setNl(""); speak(g.text); if ("hi" in g) dispatchEvent(new CustomEvent("north:voice-hi", { detail: g.hi })); });
       w.forEach((_, i) => T(i === 0 ? 120 : 250 + Math.min(110, w[i - 1].length * 11) + (/[,:]$/.test(w[i - 1]) ? 170 : /[.?]$/.test(w[i - 1]) ? 300 : 0), () => setNl(w.slice(0, i + 1).join(" ")))); });
-    T(800, () => done()); });
+    T(800, () => { speaking.current = false; done(); }); });
   // then listening for your reply: the same bar, your words flowing in (or typed, where there's no microphone), and North's answer
   const listenFor = (ask) => { setNl(null); setDid(null); setHeard(""); setTyped("");
     const to = (t) => { const r = ask(t); if (!r) { afterSay.current = null; return null; } afterSay.current = r.say ? { say: r.say, next: r.more ? ask : null } : null; return r.did || "Done"; };
@@ -169,7 +183,7 @@ export function VoiceLayer({ onAsk }) {
       w.forEach((_, i) => T(i === 0 ? 900 : 260 + Math.min(120, w[i - 1].length * 12), () => setHeard(w.slice(0, i + 1).join(" "))));
       T(700, () => finishRef.current(scripted.replace(/\.$/, ""))); } };
   useEffect(() => { const h = (e) => { if (!sRef.current || !waitN.current || !e.detail) return; waitN.current = false; clearTimeout(doneT.current);
-      const { segs, ask } = e.detail; play(segs).then(() => { dispatchEvent(new CustomEvent("north:voice-hi", { detail: null })); if (ask) listenFor(ask); else doneT.current = setTimeout(() => { set(null); setNl(null); }, 900); }); };
+      const { segs, ask } = e.detail; pendAsk.current = ask || null; play(segs).then(() => { dispatchEvent(new CustomEvent("north:voice-hi", { detail: null })); if (ask) listenFor(ask); else doneT.current = setTimeout(() => { set(null); setNl(null); }, 900); }); };
     addEventListener("north:voice-reply", h); return () => removeEventListener("north:voice-reply", h); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const finishRef = useRef(null);
   const finish = (text) => { const t = (text || "").trim(); try { rec.current && rec.current.abort(); } catch {} rec.current = null;
@@ -268,7 +282,7 @@ export function VoiceLayer({ onAsk }) {
         exit={pos && pos.here ? { opacity: 0, transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } } : { opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.3, ease: [0.32, 0.72, 0, 1] } }} transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}>
         <motion.span className="vx-in" initial={{ opacity: 0, scaleX: 0.6 }} animate={{ opacity: 1, scaleX: 1 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}>{nl != null ? <motion.span key={nl.split(" ").length} className="vx-north" initial={{ scale: 0.9 }} animate={{ scale: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.4 }}><NorthLogo size={18} /></motion.span>
           : <Wave on={listening || (typing && !!typed && !did)} beat={heard + typed} />}</motion.span>
-        <motion.div className="vx-mid" initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.18 }}>
+        <motion.div className="vx-mid" onClick={() => cutRef.current()} initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.18 }}>
           <AnimatePresence initial={false}>
             {nl != null ? <motion.div key={`n${s.k}`} className="vx-said is-north" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ duration: 0.3 }}><Line text={nl} ph="" /></motion.div>
             : did ? <motion.p key={`d${did}`} className="vx-did" initial={{ opacity: 0, y: 6, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
