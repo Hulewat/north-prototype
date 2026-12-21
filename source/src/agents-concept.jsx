@@ -1144,7 +1144,7 @@ function JobViz({ j, light }) {
     const a = Math.min(val, ref), b = Math.max(val, ref);
     body = (<>
       <g filter="url(#grain)">{Array.from({ length: n }, (_, i) => { const x = i * 4 + 1, q = lo + ((x - 1) / (W - 2)) * (hi - lo), on = q <= val, gap = q > a && q < b;
-        return <motion.rect key={i} x={x} width={1.5} fill={on ? col : gap ? (ahead ? col : "var(--coral)") : "var(--trk)"} opacity={!on && gap ? 0.8 : 1}
+        return <motion.rect key={i} x={x} width={1.5} fill={on ? col : gap ? (ahead ? col : "var(--coral)") : "var(--trk)"} opacity={!on && gap ? (lb && ahead ? 0.35 : 0.8) : 1} /* room under a ceiling reads as room, lighter than what's used */
           initial={{ y: ty + th, height: 0 }} animate={{ y: ty, height: th }} transition={{ duration: 0.45, ease: VE, delay: 0.05 + i * 0.004 }} />; })}</g>
       <line x1={X(ref)} x2={X(ref)} y1={ty - 6} y2={ty + th + 4} stroke="var(--f1)" strokeWidth={1.5} />
       <VizText x={X(ref) + (right ? -8 : 8)} y={ty - 10} a={right ? "end" : "start"} c="var(--f1)">{`${cap(refK)} ${refV}`}</VizText>
