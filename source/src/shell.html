@@ -138,7 +138,7 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .chat-shell .chat-list .ch-acts:not(.is-last):not(:has(.is-on)) { opacity: 0; }
 .chat-shell .chat-list > *:hover .ch-acts, .chat-shell .chat-list .ch-acts:focus-within { opacity: 1; }
 .chat-shell .ch-acts .ch-menu { left: auto !important; right: 0; top: auto !important; bottom: calc(100% + 6px); transform-origin: 100% 100%; } /* the three icons sit at the right: Share's menu opens up from there, inside the column */
-.ch-menu button.is-ic { flex-direction: row; align-items: center; gap: 10px; padding: 7px 10px; } .ch-menu button.is-ic svg { flex: none; color: var(--label, var(--mute)); } .ch-menu button.is-ic b { font-weight: 500; }
+.ch-menu button.is-ic { flex-direction: row; align-items: center; gap: 10px; padding: 7px 10px; } .ch-menu button.is-ic svg { flex: none; color: inherit; } /* the icon in its name's colour */ .ch-menu button.is-ic b { font-weight: 500; }
 .chat-shell .ch-acts .ch-menu:has(.is-ic) { min-width: 0; }
 .ch-bringl { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font: var(--type-detail); color: var(--words); }
 .ch-bringl .nmc-link { padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--navy); cursor: pointer; }
