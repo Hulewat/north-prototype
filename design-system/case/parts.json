@@ -51,17 +51,17 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 408,
+          "line": 432,
           "name": "ArrChart"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1241,
+          "line": 1265,
           "name": "the hero card"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1243,
+          "line": 1265,
           "name": "the tiles"
         }
       ],
@@ -197,7 +197,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 883,
+          "line": 907,
           "name": "MetricTile"
         },
         {
@@ -371,7 +371,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 2305,
+          "line": 2363,
           "name": "formIn"
         }
       ],
@@ -450,12 +450,12 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 649,
+          "line": 650,
           "name": "PUSH_IN, PUSH_OUT"
         },
         {
           "file": "source/src/chat.jsx",
-          "line": 653,
+          "line": 654,
           "name": "PushShape"
         }
       ],
@@ -772,7 +772,7 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 909,
+          "line": 933,
           "name": "useReplay (0.05s before a lens draws)"
         }
       ],
@@ -995,7 +995,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 883,
+          "line": 907,
           "name": "MetricTile open"
         }
       ],
@@ -1136,7 +1136,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 898,
+          "line": 815,
           "name": "Drill"
         }
       ],
@@ -1185,7 +1185,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 565,
+          "line": 589,
           "name": "ArrChart tip"
         }
       ],
@@ -1240,7 +1240,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 451,
+          "line": 475,
           "name": "ArrChart morph"
         }
       ],
@@ -1303,7 +1303,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 940,
+          "line": 964,
           "name": "mo-lens"
         }
       ],
@@ -1353,7 +1353,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 3818,
+          "line": 3635,
           "name": "chat-shell is-bub"
         }
       ],
@@ -1455,7 +1455,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 170,
+          "line": 174,
           "name": "nav-hover"
         }
       ],
@@ -2082,6 +2082,7 @@
       "lead": "",
       "items": [
         "A move is navy (filled) or outlined (navy text, a thin navy edge). No tan or grey filled buttons: Not now is outlined.",
+        "Buttons down one list are one width, the widest one's, on the same right edge, their words centred (Seth, Dec 20: \"can we have the buttons be the same width. and just set the rule\"). The list measures its own (`eqw.js` useEqualWidth), so a longer word widens them all; lint 45 checks every list. A button says the move in a word or two (\"Hand off\", never \"Hand off just this one\").",
         "Something you play (a video, a clip) plays by clicking the thing itself; its play control sits on it, in a corner, never as a separate button above or below it."
       ]
     },

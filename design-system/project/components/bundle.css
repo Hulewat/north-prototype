@@ -14,7 +14,7 @@
   --coral: #ff725c; --purple: #6d4fc2; --purple-t: #744ccb; --teal: #098486; --mtd: #7395b3; --alert: #9b1b5a;
   /* Added Dec 15: every colour with its own job, named; the same names as lib.js C (tools/review/tokens.js checks they agree) */
   /* UI */
-  --black: #292929; --slate: #5f6b76; --faint: #a9a9a9; --mist: #f9f9f9; --white: #ffffff; --jet: #1c1c1e; --sky: #ebf0f5; --navy-hover: #0f4a73; --azure: #4a86b2; --pace-light: #8db7d8; --coral-deep: #e8664a; --blush: #ffe3de; --steel: #b9c2cb; --felix: #7a5cd0; --lilac-line: #b9a7ee; --lilac-well: #cfc6ee; --amber: #b0742a; --marketing: #257985;
+  --black: #292929; --slate: #5f6b76; --faint: #a9a9a9; --mist: #f9f9f9; --white: #ffffff; --jet: #1c1c1e; --sky: #ebf0f5; --navy-hover: #0f4a73; --azure: #4a86b2; --pace-light: #8db7d8; --mark-pale: #e6f0f8; --mark-mist: #b9d3e8; /* the North mark's light stops (marks.jsx NorthLogo light) */ --coral-deep: #e8664a; --blush: #ffe3de; --steel: #b9c2cb; --felix: #7a5cd0; --lilac-line: #b9a7ee; --lilac-well: #cfc6ee; --amber: #b0742a; --marketing: #257985;
   /* Expressive: the Ask glow, the chat orb, Home's drawing (kept exactly, named so every copy follows) */
   --aurora-coral: #ff8a76; --aurora-violet: #8b68d6; --aurora-teal: #2fa3a4; --orb-pink: #ff6aa2; --orb-violet: #9b5cff; --wood: #d6c6b4; --wood-dark: #9c8675; --walnut: #a07b5f; --note-yellow: #ffe27a;
   /* The agents: each one's colour, its orb (on dark, then on paper), dawn and night */
@@ -54,8 +54,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .app { display: grid; grid-template-columns: 232px minmax(0, 1fr); height: 100vh; height: 100dvh; overflow: hidden; padding: 13px max(12px, env(safe-area-inset-right, 0px)) 72px 0; }
 
 /* ---------- sidebar (rows x12 w212 h32, 2px apart; labels at x52) */
-.side { min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; padding: 8px 8px 8px max(12px, env(safe-area-inset-left, 0px)); }
+.side { min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; padding: 1px 8px 8px max(12px, env(safe-area-inset-left, 0px)); } /* 1 on top: the North row's centre on the top line every page shares (the card's 14 + half its 48 head = 38) */
 .side-head { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px 0 10px; }
+/* the sidebar's fold is the one fold, on every page and in the chat (Seth, Dec 21: "all these collapses are throwing things off") */
 .ws { font-size: 16px; font-weight: 600; flex: 1; }
 .side-home { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .side-home .ws { flex: none; }
@@ -105,6 +106,49 @@ nav { margin-top: 10px; }
 kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--edge); border-radius: 4px; padding: 0 5px; height: 16px; line-height: 15px; }
 .nav-score { font-size: 12px; color: var(--ink); }
 .side-foot { margin-top: auto; }
+/* your conversations in the one sidebar, under its menu (chat.jsx portals ChatsRail here): it scrolls on its own between the menu
+   and the foot; folded to the rail it goes with the labels (Seth, Dec 21: one sidebar, one fold) */
+.side-chats { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; margin: 14px 0 8px; transition: opacity .2s;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); padding-bottom: 20px; } /* a long list fades out above the foot instead of being cut by it */
+.side-chats:empty { display: none; }
+.is-rail .side-chats { opacity: 0; pointer-events: none; }
+.side .chs-col.is-side { position: static; width: auto; display: block; padding: 0; border: 0; overflow: visible; z-index: auto; }
+.side .chs-col.is-side .chs-s { margin: 0 0 4px; }
+.side .chs-col.is-side .chs-l.sl { margin-top: 10px; gap: 16px; overflow: visible; }
+.side .chs-col.is-side .sl-lb { margin: 0 0 4px; padding: 0 10px; font: 500 12px/18px var(--font); color: var(--mute); }
+.side .chs-col.is-side .rc-g + .rc-g { margin-top: 20px; } /* the people you talk with, then North: two groups, a step apart */
+.side .chs-col.is-side .sl-sec ul { margin: 0; overflow: visible; }
+.side .chs-col.is-side .sl-r { height: 30px; padding: 0 10px; gap: 8px; }
+.side .chs-col.is-side .sl-f { min-width: 16px; } /* a row's name starts on the menu's labels (x46): the menu's 16px icon box and 8px gap */
+.side .chs-col.is-side .sl-n { font-size: 13px; }
+.chat-head .ch-title { min-width: 0; max-width: min(520px, 60%); padding: 4px 8px; margin-left: -8px; border: 0; border-radius: 7px; background: none; font: var(--type-row); color: var(--words); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; transition: background .15s; }
+.chat-head .ch-title:hover { background: rgba(9,53,85,.06); }
+.chat-head .ch-title.is-ed { width: min(520px, 60%); background: rgba(9,53,85,.06); outline: none; cursor: text; }
+.chat-shell .ch-topic.is-title { display: none; } /* the head says it */
+.chat-shell .chat-list .ch-acts { transition: opacity .2s; }
+.chat-shell .chat-list .ch-acts:not(.is-last):not(:has(.is-on)) { opacity: 0; }
+.chat-shell .chat-list > *:hover .ch-acts, .chat-shell .chat-list .ch-acts:focus-within { opacity: 1; }
+.chat-shell .ch-acts .ch-menu { left: auto !important; right: 0; top: auto !important; bottom: calc(100% + 6px); transform-origin: 100% 100%; } /* the three icons sit at the right: Share's menu opens up from there, inside the column */
+.ch-menu button.is-ic { flex-direction: row; align-items: center; gap: 10px; padding: 7px 10px; } .ch-menu button.is-ic svg { flex: none; color: inherit; } /* the icon in its name's colour */ .ch-menu button.is-ic b { font-weight: 500; }
+.chat-shell .ch-acts .ch-menu:has(.is-ic) { min-width: 0; }
+.ch-bringl { display: flex; align-items: center; gap: 8px; margin: 10px 0 0; font: var(--type-detail); color: var(--words); }
+.ch-bringl .nmc-link { padding: 0; border: 0; background: none; font: inherit; font-weight: 500; color: var(--navy); cursor: pointer; }
+.side .rc-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.side .chs-col.is-side li { display: block !important; padding: 0 !important; border-radius: 0; } /* a row is the menu's row (28-30px, x12-224), not the old list's 9px padded card */
+.side .chs-col.is-side .sl-lb { margin-top: 6px; }
+.side .rc-r .sl-n { font-size: 14px; color: var(--ink); } /* a chat's name in the sidebar's own row type */
+.acct-x { align-items: center; }
+.acct-m .nav-row.acct-x { height: 28px; margin: 0; border: 0; background: none; font-family: inherit; text-align: left; width: 100%; } .acct-m .nav-row.acct-x + .nav-row.acct-x { margin-top: 2px; } /* the sidebar's rows, in the menu */
+.acct-ch { margin-left: auto; display: flex; flex: none; } .acct > div { min-width: 0; }
+.nav-more-ch { margin-left: auto; display: flex; } .is-rail .nav-more-ch { display: none; }
+.sec-head.is-row { width: 100%; border: 0; background: none; font-family: inherit; text-align: left; line-height: normal; }
+.nav-more .nav-sec + .nav-sec { padding-top: 0; } /* Teams on the same 30px step as the rows above it */
+.sec-head.is-row:hover { background: rgba(9,53,85,.05); }
+.nav-more .nav-sec .nav-row:has(.dot) { padding-left: 26px; } /* a team sits one step in, under Teams */
+.is-rail .nav-more .nav-sec .nav-row:has(.dot) { padding-left: 10px; }
+.is-rail .sec-head.is-row { display: none; } /* folded, Teams is its rail icon (rail-cat), as before */
+.acct-xi { flex: none; width: 28px; height: 28px; display: grid; place-items: center; }
+.acct-x b { font-weight: 500; }
 .acct { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 10px 6px; margin-top: 2px; }
 .acct::before { content: ""; position: absolute; top: 0; left: -12px; right: -8px; border-top: 1px solid var(--rule); }
 .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--tray); }
@@ -118,7 +162,7 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 /* the card's 4px frost lives on a layer under its content, not on the card: a backdrop-filter on .main made everything in it
    invisible to glass laid on top (the voice pill, file veils), so those couldn't blur the page */
 .main::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-.topbar { container: pg / inline-size; flex: none; display: flex; justify-content: flex-end; gap: 16px; padding: 13px 42px 16px 32px; border-bottom: 0.5px solid var(--edge); background: none; isolation: isolate; transition: border-color .35s cubic-bezier(.22,1,.36,1); }
+.topbar { container: pg / inline-size; flex: none; display: flex; justify-content: flex-end; gap: 16px; padding: 8px 42px 8px 32px; border-bottom: 0.5px solid var(--edge); background: none; isolation: isolate; transition: border-color .35s cubic-bezier(.22,1,.36,1); }
 .chip { position: relative; display: inline-flex; white-space: nowrap; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 8px; border-radius: 4px; border: 0.5px solid var(--edge); background: var(--paper); font-size: 14px; font-weight: 500; line-height: 17px; transition: border-color .2s; }
 .chip:hover { border-color: var(--faint); }
 .chip b { font-weight: 600; }
@@ -148,12 +192,12 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .composer { margin: 25px 0 0 5px; max-width: 837px; height: 52px; display: flex; align-items: center; gap: 0; padding: 0 17px 0 19px; background: #fff; border: 0.5px solid var(--edge); border-radius: 4px; box-shadow: 0 2px 12px rgba(9,53,85,.04); transition: border-color .25s; }
 .composer.is-focus { border-color: var(--edge); } /* active never outlines */
 .ask-slot { min-height: 77px; }
-.topbar { position: relative; min-height: 64px; }
+.topbar { position: relative; min-height: 48px; } /* one top line for every page and the chat (48, the chat's head): the sidebar's North row, a page's docked filters and the chat's title all sit on it (Seth, Dec 21: A, "one 48px top everywhere") */
 .topbar::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, rgba(207,220,227,.53), rgba(217,224,230,.65)); transition: opacity .35s cubic-bezier(.22,1,.36,1); }
 .topbar.is-flat { border-bottom-color: transparent; }
 .topbar.is-flat::before { opacity: 0; }
 /* same column as the page ask bar (content pad 32 + 5), stops 24px short of the chips */
-.dock { position: absolute; left: 37px; right: 468px; max-width: 837px; top: 13px; height: 34px; display: flex; will-change: transform, opacity; }
+.dock { position: absolute; left: 37px; right: 468px; max-width: 837px; top: 4px; height: 34px; display: flex; will-change: transform, opacity; }
 .composer.is-docked { margin: 0; flex: 1; max-width: none; height: 34px; padding: 0 5px 0 12px; box-shadow: none; }
 .composer.is-docked .ph { line-height: 34px; font-size: 13px; }
 .composer.is-docked .ask-field input { font-size: 13px; }
@@ -606,6 +650,10 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
    !important so it holds over a part's own motion (inline and animated opacity) until the turn lets go */
 [data-turn="hide"] { opacity: 0 !important; transition: opacity var(--turn-leave, 180ms) var(--turn-leave-e, cubic-bezier(.4,0,1,1)) !important; pointer-events: none !important; }
 [data-turn="show"] { opacity: 1 !important; transition: opacity var(--turn-arrive, 240ms) var(--turn-arrive-e, cubic-bezier(.22,1,.36,1)) !important; }
+/* a conversation you pick comes in with North's appear, not only a fade: it rises the 8px every appear rises, on the turn's own
+   arrive (Seth, Dec 21: "when clicking on a project it just pops on. why don't we have it animate something subtle") */
+@keyframes talk-in { from { transform: translateY(8px); } to { transform: none; } }
+.chat-shell.is-full > .chat-list[data-turn="show"], .chat-shell.is-full .chs-main > .chat-list[data-turn="show"] { animation: talk-in var(--turn-arrive, 240ms) var(--turn-arrive-e, cubic-bezier(.22,1,.36,1)) both; }
 /* ================= North chat */
 .chat-bounds { position: fixed; inset: 12px; pointer-events: none; z-index: 0; }
 .chat-veil { position: fixed; inset: 0; z-index: 60; background: rgba(236,240,244,.3); -webkit-backdrop-filter: blur(var(--veil-blur, 10px)) saturate(1.05); backdrop-filter: blur(var(--veil-blur, 10px)) saturate(1.05); }
@@ -730,7 +778,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .ch-topic.is-flash b { animation: topic-flash 1.2s ease-out; }
 @keyframes topic-flash { 0% { color: var(--coral); } 100% { color: var(--navy); } }
 .chat-shell { --rail-x: 0px; }
-.ch-index { position: absolute; z-index: 6; left: 0; top: 64px; bottom: 96px; width: 18px; display: flex; align-items: center; }
+.ch-index { position: absolute; z-index: 6; left: 0; top: calc(var(--chat-head, 52px) + 12px); bottom: 96px; width: 18px; display: flex; align-items: center; }
 .ch-index-lines { display: flex; flex-direction: column; gap: 7px; padding: 10px 0 10px 5px; }
 .ch-index-lines i { display: block; width: 8px; height: 2px; border-radius: 1px; background: rgba(9,53,85,.2); transition: width .2s, background .2s; }
 .ch-index-lines i.on { width: 12px; background: var(--navy); }
@@ -890,7 +938,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .cc-says { margin: 18px 0 8px; font-size: 14px; line-height: 21px; color: var(--navy); text-wrap: pretty; }
 .cc-st { display: inline-flex; align-items: center; gap: 7px; } .cc-st i { flex: none; width: 6px; height: 6px; border-radius: 3px; }
 .cc-table tbody tr:focus-visible { outline: none; background: rgba(9,53,85,.05); }
-.cc-back { display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: -4px 0 8px -8px; padding: 0 9px 0 7px; border-radius: 7px; font-size: 12px; color: var(--mute); cursor: pointer; transition: color .15s; }
+.cc-back { display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: -4px 0 8px -8px; padding: 0 9px 0 7px; border-radius: 7px; font-size: 12px; color: var(--navy); /* a Back and its label are one move, one colour (Seth, Dec 21: "that same color feedback should be everywhere") */ cursor: pointer; transition: color .15s; }
 .cc-back:hover { color: var(--navy); }
 .cc-note { margin: 14px 0 0 !important; font-size: 12px !important; color: var(--mute) !important; }
 .cc-legend li.is-rest i { background: var(--tray); box-shadow: inset 0 0 0 0.5px var(--edge); }
@@ -912,7 +960,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 /* the chat riding the sidebar as it folds or opens: its left edge and width on the sidebar's own transition (.4s, same curve) */
 .chat-shell.side-follow { left: var(--fl) !important; width: var(--fw) !important; transition: left .4s cubic-bezier(.32,.72,0,1), width .4s cubic-bezier(.32,.72,0,1) !important; }
 .chat-resizing, .chat-resizing * { cursor: col-resize !important; user-select: none !important; }
-.topbar-crumbs { position: absolute; left: 32px; top: 18px; width: min(calc(100% - 75px), 1119px); height: 28px; }
+.topbar-crumbs { position: absolute; left: 32px; top: 10px; width: min(calc(100% - 75px), 1119px); height: 28px; }
 /* the crumbs' box spans the bar, over the docked ask field: only what's inside it takes clicks */
 .topbar-crumbs { pointer-events: none; } .topbar-crumbs > * { pointer-events: auto; }
 .tb-crumbs { position: absolute; inset: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; line-height: 17px; color: var(--ink); transition: opacity var(--dock-t, .28s) cubic-bezier(.22,1,.36,1), transform var(--dock-t, .28s) cubic-bezier(.22,1,.36,1), filter var(--dock-t, .28s); }
@@ -924,7 +972,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .tb-right em { font-style: normal; margin-right: 8px; font-size: 13px; color: var(--ink); white-space: nowrap; }
 .tb-right .ibtn { width: 28px; height: 28px; }
 .topbar[data-docked] .tb-crumbs { opacity: 0 !important; transform: translateY(-3px) !important; filter: blur(2px) !important; pointer-events: none; }
-.topbar-dock { position: absolute; left: 32px; top: 18px; width: min(calc(100% - 75px), 1119px); height: 28px; pointer-events: none; }
+.topbar-dock { position: absolute; left: 32px; top: 10px; width: min(calc(100% - 75px), 1119px); height: 28px; pointer-events: none; }
 .ch-dock { position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; will-change: transform, opacity; }
 .ch-f-l { display: flex; gap: 10px; } .ch-f-r { display: flex; gap: 12px; }
 .fseg { display: inline-flex; align-items: center; height: 28px; padding: 0 2px; gap: 2px; background: #fff; border: 0.5px solid var(--edge); border-radius: 6px; }
@@ -1453,9 +1501,12 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 /* full-screen chat: fills the page card's frame, one centred reading column, nothing blurred behind it */
 .app { transition: grid-template-columns var(--shift-d, .55s) var(--shift-e, cubic-bezier(.25,1,.5,1)) !important; }
 .chat-shell.is-full { background: rgba(255,255,255,var(--full-a, .94)); box-shadow: none; cursor: default; }
-.chat-shell.is-full .chat-head { cursor: default; }
-.chat-shell.is-full .chat-list { padding: 28px max(28px, calc((100% - var(--col, 760px)) / 2)) 16px; gap: 24px; }
-.chat-shell.is-full .chat-compose { padding: 8px max(16px, calc((100% - var(--col, 760px)) / 2 - 12px)) 20px; }
+.chat-shell { --chat-head: 52px; } .chat-shell.is-full { --chat-head: 48px; } /* 48 full: a chat's head is a title and icons, no filters, so it doesn't need a page's 64 (Seth, Dec 21: "in chat its just title and icons") */ /* the head's height, which the list of conversations and a new chat's texture start under */
+.chat-shell.is-full .chat-head { cursor: default; height: var(--chat-head); }
+/* the title starts where the conversation does: the list's own left (Seth, Dec 21: "title should be left aligned with the conversation. also its too big"); a row's type, graphite (it's a name, not a move) */
+/* (its title went back to the head's left: Seth, Dec 21, "actually i was wrong have the top of the back button and name over to the left") */ /* the page's own head height (.topbar's 64): its icons sit on the sidebar's line, as every page's do (Seth, Dec 21: "why aren't these aligned the collapse icons") */
+.chat-shell.is-full .chat-list { padding: 28px max(28px, calc((100% - var(--col, 760px)) / 2)) 32px; gap: 24px; } /* 32 at the foot: the feather's own depth, so the last line rests clear of it */
+.chat-shell.is-full .chat-compose { padding: 8px max(28px, calc((100% - var(--col, 760px)) / 2)) 20px; } /* the field's edges are the column's: the same left and right as the messages (Seth, Dec 21: "the alignment is off") */
 .chat-shell.is-full .chat-hint { display: none; }
 /* rich cards in full-screen chat: the numbers and rows behind the chart sit inline */
 .cc-more .cc-stats > div { min-width: 0; }
@@ -2400,7 +2451,7 @@ button.gc-go:disabled { opacity: .35; }
 /* chats: one per subject. Full screen gets a column inside the chat window; docked, they live on the edge */
 .chat-shell.has-chats .chat-list, .chat-shell.has-chats .chat-compose { margin-left: 264px; }
 .chat-shell.has-chats .chat-list { padding-left: max(28px, calc((100% - var(--col, 720px)) / 2)); padding-right: max(28px, calc((100% - var(--col, 720px)) / 2)); }
-.chs-col { position: absolute; z-index: 6; left: 0; top: 52px; bottom: 0; width: 264px; display: flex; flex-direction: column; padding: 26px 10px 14px 14px; /* starts at the header's line (52px), so its divider meets it; contents stay where they were */ border-right: 0.5px solid var(--edge, var(--line)); overflow: hidden; }
+.chs-col { position: absolute; z-index: 6; left: 0; top: var(--chat-head, 52px); bottom: 0; width: 264px; display: flex; flex-direction: column; padding: 26px 10px 14px 14px; /* starts at the header's line (52px), so its divider meets it; contents stay where they were */ border-right: 0.5px solid var(--edge, var(--line)); overflow: hidden; }
 .chs-col ul, .chs-panel ul { list-style: none; margin: 6px 0 0; padding: 0; overflow-y: auto; min-height: 0; flex: 1; }
 .chs-h { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 8px; }
 .chs-h b { font-size: 12px; font-weight: 500; color: var(--mute); }
@@ -2446,7 +2497,7 @@ button.gc-go:disabled { opacity: .35; }
 
 /* with the chats column, the thread and the field keep their full width in the space that's left */
 .chat-shell.has-chats .chat-list { padding-left: max(28px, calc((100cqw - 264px - var(--col, 760px)) / 2)) !important; padding-right: max(28px, calc((100cqw - 264px - var(--col, 760px)) / 2)) !important; }
-.chat-shell.has-chats .chat-compose { padding-left: max(16px, calc((100cqw - 264px - var(--col, 760px)) / 2 - 12px)) !important; padding-right: max(16px, calc((100cqw - 264px - var(--col, 760px)) / 2 - 12px)) !important; }
+.chat-shell.has-chats .chat-compose { padding-left: max(28px, calc((100cqw - 264px - var(--col, 760px)) / 2)) !important; padding-right: max(28px, calc((100cqw - 264px - var(--col, 760px)) / 2)) !important; }
 
 /* a new chat: under the field, what's moving right now as quiet lines (no pills); each line changes as things move */
 .chat-moving { display: flex; flex-direction: column; margin-top: 22px; }
@@ -2473,7 +2524,7 @@ button.gc-go:disabled { opacity: .35; }
 .ag-actsrow .ch-acts { margin-left: -8px; }
 .ag-msg .ag-sug { margin-top: 20px; }
 /* one sentence per line: same size, same weight; the glyph says what kind of thing it is */
-.cm-r { border-radius: 8px; padding: 0 10px !important; margin: 0 -10px; }
+.cm-r { border-radius: 8px; padding: 0 12px !important; margin: 0; } /* its hover stays inside the chat bar's edges (Seth, Dec 21: "hover state extends pas tthe chat bar") */
 .cm-l { font-weight: 400; }
 /* one dark gray for the words and the glyphs; only what needs you takes colour */
 .cm-t b, .cm-l { color: #545454 !important; }
@@ -2663,9 +2714,17 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 .chat-shell .cm-t b, .chat-shell .cm-l { font-weight: 500 !important; }
 .nl-caret { display: inline-block; width: 1.5px; height: 12px; margin-left: 1px; vertical-align: -1px; background: currentColor; opacity: .6; }
 /* new chat texture: fills the room right of your chats, behind everything, fading out toward the bottom */
-.nw-tex { position: absolute; left: 264px; right: 0; top: 53px; bottom: 0; z-index: 0; pointer-events: none; overflow: hidden;
+.nw-tex { position: absolute; left: 0; right: 0; top: calc(var(--chat-head, 52px) + 1px); bottom: 0; z-index: 0; pointer-events: none; overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 52%, transparent 92%); mask-image: linear-gradient(to bottom, #000 0, #000 52%, transparent 92%); }
 .chat-shell.is-newchat .chat-compose, .chat-shell.is-newchat .chat-list { position: relative; z-index: 1; }
+/* the conversation feathers out above the chat bar instead of being cut at its top (Seth, Dec 21: "this should have a feather fade") */
+.chat-shell.is-full .chat-list { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); }
+.chat-shell.is-dock .chat-list { padding-bottom: 24px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); }
+/* Ask North's home has no bar: the texture runs to the card's top and the head's icons sit on it (Seth, Dec 21: "can we not have the
+   nav bar ... just have the background extend to the toop"). A conversation brings the bar back, faded in */
+.chat-shell.is-full .chat-head { transition: background-color .3s cubic-bezier(.22,1,.36,1), border-color .3s cubic-bezier(.22,1,.36,1); }
+.chat-shell.is-full.is-newchat .chat-head { position: relative; z-index: 2; background-color: transparent; border-bottom-color: transparent; }
+.chat-shell.is-full.is-newchat .nw-tex { top: 0; }
 /* the light under the new chat's texture: three pools in the agents' colours, very faint, fading out above the field */
 .nw-glow { position: absolute; inset: 0; z-index: 0; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 30%, transparent 62%); mask-image: linear-gradient(to bottom, #000 0, #000 30%, transparent 62%); }
 .nw-glow i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
@@ -2961,7 +3020,7 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 button.acct { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; border-radius: 10px; color: inherit; }
 button.acct.is-open { background: rgba(9,53,85,.04); }
 .acct .avatar, .acct-o .avatar { display: inline-grid; place-items: center; font-size: 11px; font-weight: 500; color: var(--navy); letter-spacing: .02em; }
-.acct-m { position: absolute; left: -2px; right: -2px; bottom: calc(100% + 6px); z-index: 40; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+.acct-m { position: absolute; left: -2px; right: -2px; bottom: calc(100% + 6px); z-index: 70; /* over the full chat (61) and a page over it (62): the folded rail's menu is wider than the rail (Seth, Dec 21: "bug") */ display: flex; flex-direction: column; gap: 2px; padding: 6px;
   background: #fff; border-radius: 12px; box-shadow: 0 0 0 0.5px rgba(9,53,85,.1), 0 12px 32px -12px rgba(9,53,85,.22); transform-origin: 50% 100%; }
 /* folded to the rail, the menu keeps its full width and grows out past the rail instead of squeezing into it */
 .is-rail .side .acct-m { position: fixed; left: 10px; right: auto; bottom: 76px; width: 220px; } /* the rail scrolls, so it would clip an absolute menu. 76px = the account row's top (70px up from the window's foot, measured) + the same 6px gap the open sidebar uses */
@@ -2993,7 +3052,7 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 .topbar.is-float { position: absolute; left: 0; right: 0; top: 0; z-index: 6; }
 .topbar.is-float:not(.is-flat)::before { background: rgba(232,237,241,.9); -webkit-backdrop-filter: blur(14px) saturate(1.1); backdrop-filter: blur(14px) saturate(1.1); }
 .topbar.is-float.is-flat, .topbar.is-float.is-flat > * { pointer-events: none; }
-.content.ch-open { padding-top: 64px; }
+.content.ch-open { padding-top: 48px; }
 .am-head h1 { margin: 0; font-size: 40px; line-height: 49px; font-weight: 600; letter-spacing: -0.005em; color: var(--navy); }
 .am-lead { margin: 12px 0 0; max-width: 820px; font-size: 16px; line-height: 22px; color: var(--ink); text-wrap: pretty; }
 /* the filters: the Agents list's own row. Quiet value-only dropdowns on a hairline, text on the content edge (the button's
@@ -3173,8 +3232,7 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 
 /* the chat as a job's thread: its header names who owns the work and the work */
 .chat-head .ch-jt { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.chat-head .ch-jt b { font-weight: 600; color: var(--navy); flex: none; }
-.chat-head .ch-jt span:last-child { font-size: 13px; color: var(--f3, #7a8794); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-head .ch-jt b { min-width: 0; font: var(--type-row); color: var(--navy); /* a row's size: "definitely name smaller" (Seth, Dec 21); navy, one move with its Back */ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the work's name is the title, nothing beside it */
 
 /* quiet by default: the Watch offer is only made in full screen, where there's room beside the chart; never over a chart in the pop-out or dock */
 .chat-shell:not(.is-full) .ob-tip { display: none !important; }
@@ -3192,30 +3250,30 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 
 /* the work at the top of its own conversation: title, where it stands, the chart, what came out. Quiet frame, no card chrome */
 .chat-shell .ch-work { padding: 4px 0 18px; margin-bottom: 6px; border-bottom: 1px solid rgba(9,53,85,.08); }
-.chat-shell .jw { background: none !important; }
-.chat-shell .jw-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.chat-shell .jw-st { display: inline-flex; align-items: center; gap: 6px; } .chat-shell .jw-st i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
-.chat-shell .jw-h b { font-size: 15px; line-height: 21px; font-weight: 600; color: var(--navy); }
-.chat-shell .jw-st { font-size: 12px; line-height: 16px; color: rgba(9,53,85,.5); white-space: nowrap; }
-.chat-shell .jw-st.is-need { color: var(--coral, #e8604c); }
-.chat-shell .jw-viz { margin: 0 -2px; }
+:is(.chat-shell, .mjobp-work) .jw { background: none !important; }
+:is(.chat-shell, .mjobp-work) .jw-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+:is(.chat-shell, .mjobp-work) .jw-st { display: inline-flex; align-items: center; gap: 6px; } :is(.chat-shell, .mjobp-work) .jw-st i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
+:is(.chat-shell, .mjobp-work) .jw-h b { font-size: 15px; line-height: 21px; font-weight: 600; color: var(--navy); }
+:is(.chat-shell, .mjobp-work) .jw-st { font-size: 12px; line-height: 16px; color: rgba(9,53,85,.5); white-space: nowrap; }
+:is(.chat-shell, .mjobp-work) .jw-st.is-need { color: var(--coral, #e8604c); }
+:is(.chat-shell, .mjobp-work) .jw-viz { margin: 0 -2px; }
 /* a job's running-total ticks, in a thread on any page (the Agents page's own sheet only reaches its own page) */
-.chat-shell .jw { --trk: var(--line); }
-.chat-shell .jw .jv { width: 100%; margin-top: 4px; } .chat-shell .jw .jv svg { display: block; overflow: visible; }
-.chat-shell .jw .jv svg.tk { width: 100%; height: 22px; }
-.chat-shell .jw .tk-off { stroke: rgba(9,53,85,.28); stroke-width: .6; }
-.chat-shell .jw .jv-k { position: relative; height: 18px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--mute); font-variant-numeric: tabular-nums; }
-.chat-shell .jw .jv-k span { position: absolute; top: 0; white-space: nowrap; font-weight: 500; }
-.chat-shell .jw .jv-k.is-up { margin: 0 0 8px; }
-.chat-shell .jw .jv-lg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; font-size: 12px; line-height: 16px; color: var(--ink); }
-.chat-shell .jw .jv-lg span { display: inline-flex; align-items: center; gap: 7px; }
+:is(.chat-shell, .mjobp-work) .jw { --trk: var(--line); }
+:is(.chat-shell, .mjobp-work) .jw .jv { width: 100%; margin-top: 4px; } :is(.chat-shell, .mjobp-work) .jw .jv svg { display: block; overflow: visible; }
+:is(.chat-shell, .mjobp-work) .jw .jv svg.tk { width: 100%; height: 22px; }
+:is(.chat-shell, .mjobp-work) .jw .tk-off { stroke: rgba(9,53,85,.28); stroke-width: .6; }
+:is(.chat-shell, .mjobp-work) .jw .jv-k { position: relative; height: 18px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--mute); font-variant-numeric: tabular-nums; }
+:is(.chat-shell, .mjobp-work) .jw .jv-k span { position: absolute; top: 0; white-space: nowrap; font-weight: 500; }
+:is(.chat-shell, .mjobp-work) .jw .jv-k.is-up { margin: 0 0 8px; }
+:is(.chat-shell, .mjobp-work) .jw .jv-lg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; font-size: 12px; line-height: 16px; color: var(--ink); }
+:is(.chat-shell, .mjobp-work) .jw .jv-lg span { display: inline-flex; align-items: center; gap: 7px; }
 /* the legend's keys, drawn like the marks they stand for */
 .jv-sw { display: inline-block; flex: none; }
 .jv-sw.is-area { width: 10px; height: 10px; background: repeating-linear-gradient(90deg, currentColor 0 1.5px, transparent 1.5px 3.5px); }
 .jv-sw.is-line { width: 12px; height: 1.25px; background: var(--coral); }
 .jv-sw.is-dash { width: 12px; height: 0; border-top: 1.25px dashed currentColor; }
 .jv-sw.is-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--coral); }
-.chat-shell .jw-r { margin: 0 0 12px; font-size: 14px; line-height: 22px; color: var(--ink, var(--graphite)); }
+:is(.chat-shell, .mjobp-work) .jw-r { margin: 0 0 12px; font-size: 14px; line-height: 22px; color: var(--ink, var(--graphite)); }
 
 /* the job card's menu is North's menu (same as the chat's): white, hairline edge, soft drop, navy type, left aligned */
 .agx.jm-host .cd-menu { top: 44px; right: 16px; min-width: 190px; padding: 4px !important; border-radius: 10px !important; background: #fff !important; border: 0.5px solid var(--edge); box-shadow: 0 16px 32px -16px rgba(9,53,85,.35) !important; z-index: 6; }
@@ -3238,9 +3296,9 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 .home-page .hello h1 { transition: opacity .3s, filter .3s; }
 @media (min-width: 700px) { .home-page .hello h1 { font-size: 36px; } } /* Home's greeting a step under the 40px page titles (phones keep their own sizes) */
 
-.chat-shell .jw-finds { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-.chat-shell .jw-finds .jw-r { margin: 0; }
-.chat-shell .jw-x { margin: 2px 0 0; padding-left: 18px; font-size: 14px; line-height: 22px; color: var(--ink, var(--graphite)); }
+:is(.chat-shell, .mjobp-work) .jw-finds { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+:is(.chat-shell, .mjobp-work) .jw-finds .jw-r { margin: 0; }
+:is(.chat-shell, .mjobp-work) .jw-x { margin: 2px 0 0; padding-left: 18px; font-size: 14px; line-height: 22px; color: var(--ink, var(--graphite)); }
 
 /* the work's tray sits under its findings, like every answer's */
 .chat-shell .ch-msg.ch-work { display: block; }
@@ -4655,6 +4713,9 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .is-doc-drag, .is-doc-drag * { user-select: none; cursor: col-resize !important; }
 .is-doc-drag .gw-item .fx-h, .is-doc-drag .gw-item .fx-rel, .is-doc-drag .gw-item .fx-msgs, .is-doc-drag .gw-item .fx-b, .is-doc-drag .gw-item .fx-f, .is-doc-drag .chat-list, .is-doc-drag .chat-compose { transition: none !important; }
 .fm-act { display: flex; align-items: center; gap: 2px; flex: none; }
+/* a panel beside the conversation keeps its controls up top, in the conversation's header line (files.jsx DocHead actIn) */
+.chat-head > .sdoc-act { position: absolute; top: 0; right: 10px; bottom: 0; z-index: 3; display: flex; align-items: center; }
+.chat-head > .sdoc-act .fm-act { position: static; margin: 0; }
 .gw-in .gw-item .fx-h, .gw-in .gw-item .fx-rel, .gw-in .gw-item .fx-msgs, .gw-in .gw-item .fx-b, .gw-in .gw-item .fx-f { transition: padding-right .5s cubic-bezier(.32,.72,0,1); }
 .gw-in.has-doc .gw-item .fx-h, .gw-in.has-doc .gw-item .fx-rel, .gw-in.has-doc .gw-item .fx-msgs, .gw-in.has-doc .gw-item .fx-b, .gw-in.has-doc .gw-item .fx-f { padding-right: calc(var(--doc-w) + 24px); }
 .gw-in:is(.has-doc, .doc-out) .gw-item .fx-pos { display: none; } /* "3 of 10" waits until the conversation has its width back */
@@ -4665,10 +4726,28 @@ html:has(.ms-wrap) .demo-land { display: none; }
    no room it is exactly where it rests, so a file arriving never jumps the talk sideways (it snapped 57px to the left edge first) */
 .chat-shell.is-full.has-doc { --doc-c: calc((100cqw - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
 .chat-shell.is-full.has-chats.has-doc { --doc-c: calc((100cqw - 264px - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
+/* the list of conversations folded away by its own button (chat.jsx toggleNav): the talk takes the room, on the same curve */
+.chat-shell.has-chats :is(.chat-list, .chat-compose) { transition: margin-left .5s cubic-bezier(.32,.72,0,1); }
+.chat-shell.has-chats.nav-off .chs-col { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+.chat-shell.has-chats.nav-off :is(.chat-list, .chat-compose) { margin-left: 0; }
+.chat-shell.is-full.has-chats.nav-off .ch-index { left: 0; }
+.chat-shell.has-chats.nav-off .chat-list { padding-left: max(28px, calc((100cqw - var(--col, 760px)) / 2)) !important; padding-right: max(28px, calc((100cqw - var(--col, 760px)) / 2)) !important; }
+.chat-shell.has-chats.nav-off .chat-compose { padding-left: max(28px, calc((100cqw - var(--col, 760px)) / 2)) !important; padding-right: max(28px, calc((100cqw - var(--col, 760px)) / 2)) !important; }
+.chat-shell.is-full.has-chats.has-doc.nav-off { --doc-c: calc((100cqw - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
+.ch-nav { margin-left: -6px; }
+/* too narrow for the list, the talk and a file side by side (a small laptop): the list folds away while a file is open, in step with
+   the file's own slide, and comes back as it goes (files.jsx SideDoc's fold) */
+.chat-shell.has-chats .chs-col { transition: transform .5s cubic-bezier(.32,.72,0,1), opacity .35s cubic-bezier(.32,.72,0,1); }
+.chat-shell.has-chats.doc-fold .chs-col { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+.chat-shell.has-chats.has-doc :is(.chat-list, .chat-compose) { transition: margin-left .5s cubic-bezier(.32,.72,0,1) !important; }
+.chat-shell.is-full.has-chats.doc-out :is(.chat-list, .chat-compose) { transition: padding .5s cubic-bezier(.32,.72,0,1), margin-left .5s cubic-bezier(.32,.72,0,1); }
+.chat-shell.has-chats.doc-fold :is(.chat-list, .chat-compose) { margin-left: 0; }
+.chat-shell.is-full.has-chats.has-doc.doc-fold { --doc-c: calc((100cqw - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
+.chat-shell.is-full.has-chats.doc-fold .ch-index { left: 0; }
 /* --doc-l, set with --doc-w on every frame of the file's move (files.jsx edge), is the column's left edge on its way over */
 .chat-shell.is-full.has-doc { --doc-x: var(--doc-l, max(28px, var(--doc-c))); }
 .chat-shell.is-full.has-doc .chat-list { padding-left: var(--doc-x) !important; padding-right: calc(var(--doc-w, 0px) + var(--doc-x)) !important; }
-.chat-shell.is-full.has-doc .chat-compose { padding-left: max(16px, calc(var(--doc-x) - 12px)) !important; padding-right: calc(var(--doc-w, 0px) + max(16px, calc(var(--doc-x) - 12px))) !important; }
+.chat-shell.is-full.has-doc .chat-compose { padding-left: var(--doc-x) !important; padding-right: calc(var(--doc-w, 0px) + var(--doc-x)) !important; }
 .chat-shell.is-full.doc-out .chat-compose { transition: padding .5s cubic-bezier(.32,.72,0,1); }
 /* a conversation's top is just its title, beside everyone in it */
 .gw-item .fx-h.is-bare { align-items: center; }
@@ -4713,7 +4792,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rt-d { margin: 3px 0 0; font-size: 14px; line-height: 21px; color: var(--ink); }
 .rt.is-quiet .rt-d { margin: 0; }
 .rt-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 0 16px; }
-.rt-b { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--paper); color: var(--navy); font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; }
+.rt-b, .mx .rt-b { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--paper); color: var(--navy); font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; }
 .rt-b.is-pri { background: var(--navy); color: #fff; }
 /* a routine card: Approve and Edit it; Not this is the × top right; the title opens what it would make */
 .rt-see { all: unset; cursor: pointer; display: inline-block; margin-top: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); } .rt-see:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -4810,6 +4889,85 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .ar-files .fcard { margin: 0; max-width: none; }
 .ar-note { margin: 0; font-size: 12px; line-height: 16px; color: var(--mute); }
 .sdoc .fm-b, .fm .fm-b { container-type: inline-size; }
+/* what you act on, beside the talk or as its page (files.jsx SideWork, SideCall): the thing itself at a size you can judge, who's
+   asking in one line, the moves at its foot on one left edge (Seth, Dec 21: "this would not be a real usecase of something like this") */
+.sdw { display: flex; flex-direction: column; gap: 24px; max-width: 640px; padding-bottom: 40px; }
+.sdw-ask, .sdw-by, .sdc-st { display: flex; align-items: flex-start; gap: 10px; margin: 0; font: var(--type-detail); color: var(--words); }
+.sdw-ask > span, .sdw-by > span, .sdc-st > span { min-width: 0; padding-top: 0; }
+.sdw-by b { font-weight: 600; margin-right: 6px; }
+/* a visual still being drawn: North's loading shimmer (coral → purple → teal over the empty shape) under the part already drawn; the
+   step line under them says what's happening, so the tile says nothing */
+.sdw-im { --trk: transparent; }
+.sdw-im .im-c.is-wait { display: grid; place-items: center; background: var(--line); cursor: default; } /* not made yet: the paper and North's working mark, nothing sweeping */
+.sdw-im .im-c.is-wait svg { width: 28px; height: 28px; } /* the mark at its own size (the tile's svg rule fills the tile) */
+.sdw-im .im-c em { display: none; }
+.sdw-pk .pk { padding: 0; }
+.sdw-im .im { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sdw-im .im-c { position: relative; padding: 0; border: 0; background: none; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 5; cursor: pointer; transition: opacity .2s; }
+.sdw-im .im-c svg { display: block; width: 100%; height: 100%; }
+/* the one you're talking about stays; the others step back (never a ring around it) */
+.sdw-im .im:has(.is-sel) .im-c:not(.is-sel), .sdw-opts.has-on .sdw-opt:not(.is-on) { opacity: .4; }
+.sdw-iml { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; font: var(--type-group); color: var(--words); }
+.sdw-ch { display: flex; height: 44px; padding: 0 12px; border-radius: 8px; background: var(--well); }
+.sdw-ch input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--words); }
+.sdw-go { display: flex; flex-wrap: wrap; gap: 8px; }
+.sdw-opts { display: flex; flex-direction: column; gap: 28px; }
+.sdw-opt { display: flex; flex-direction: column; gap: 10px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; transition: opacity .25s; }
+.sdw-opt > .sd-fit { border-radius: 10px; box-shadow: inset 0 0 0 .5px var(--edge); transition: box-shadow .2s; }
+@media (hover: hover) { .sdw-opt:hover > .sd-fit { box-shadow: inset 0 0 0 .5px var(--edge), 0 14px 28px -18px rgba(9,53,85,.3); } }
+.sdw-opt > span { font: var(--type-group); color: var(--words); }
+/* one visual opened big, grown out of its thumbnail (files.jsx SideImages): as big as the pane lets it stand whole, the three names under
+   it to move between them, the way back above it */
+.sdw-big { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.sdw-bk { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: var(--type-group); color: var(--move); cursor: pointer; }
+.sdw-bigt { display: block; width: min(100%, calc((100vh - 340px) * .8)); aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: 12px; background: none; overflow: hidden; cursor: zoom-out; }
+.chat-shell .sdw-bigt { width: min(100%, calc((100vh - 520px) * .8)); } /* in a thread it fits whole between the header and the bar, with the names, the line and the tray under it (about 520px of them): the thread never has to scroll to show it */
+.sdw-bigt svg { display: block; width: 100%; height: 100%; }
+.sdw-bign { display: flex; gap: 20px; }
+.sdw-bign button { padding: 0; border: 0; background: none; font: var(--type-group); color: var(--label); cursor: pointer; }
+.sdw-bign button.is-on { color: var(--words); }
+.sdw-bign button:disabled { cursor: default; opacity: .5; }
+.sdw-im .im-c:not(:disabled) { cursor: zoom-in; }
+.sdw-work { max-width: 560px; } /* a chart in the panel stays the size it reads at, however wide the window */
+.sdw-work .jw { display: flex; flex-direction: column; gap: 20px; }
+.sdw-work .jw-h { display: none; } /* its state is the panel's eyebrow */
+/* a ranked list (Orin's ranking of Sam's demo list): number in the label's grey, the name in words with why under it in detail, its ARR
+   and last touch on the right; rows divided full width, none under the last */
+.jw-rankc { margin: 4px 0 var(--step-group, 48px); } .jw-go { display: flex; margin: -28px 0 var(--step-group, 48px); } /* in a thread the move sits under the chart, left; on a page it's on the title's line */
+.jw-go.is-head { margin: 0; }
+/* the page's move on its title's line, right (Seth, Dec 21: "same line as the title"): the title gives up the controls' column for it */
+.fm-h .fm-act:has(> .jw-go.is-head) { grid-row: 2; grid-column: 2; } .fm-h:has(.jw-go.is-head) > div:first-child > h2 { grid-column: 1; }
+/* a ranking takes the page's width: the chart and the list use the room, the sentence keeps a reading measure (Seth, Dec 21: "we have so much
+   room on the right and we are scrunching it up. We can make the chart bigger") */
+.sdw-page .sdw:has(.jw-rank), .sdw-page .sdw-work:has(.jw-rank) { max-width: 1200px; } .sdw-page .jw:has(.jw-rank) .jw-r { max-width: 720px; }
+.jw-go .rt-b.is-did { display: inline-flex; align-items: center; gap: 6px; }
+.jw-rank { list-style: none; margin: 0; padding: 0; }
+.jw-rank li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding-block: 14px; box-shadow: inset 0 -.5px 0 var(--line); }
+.jw-rank li:last-child { box-shadow: none; }
+.jw-rank i { font: var(--type-row); font-style: normal; color: var(--label); font-variant-numeric: tabular-nums; }
+.jw-rank span { display: flex; flex-direction: column; min-width: 0; }
+.jw-rank b { font: var(--type-row); color: var(--words); }
+.jw-rank em { font: var(--type-detail); font-style: normal; color: var(--detail); }
+.jw-rank .jw-rank-v { align-items: flex-end; text-align: right; white-space: nowrap; }
+.jw-rank .jw-rank-v b { font-variant-numeric: tabular-nums; }
+.sdw-work .jw-finds { order: -1; } /* what it found, right under the title */
+.sdw-work .jw-finds .jw-r { margin: 0; font-size: 16px; line-height: 24px; color: var(--words); }
+/* the work's words, wherever it opens: one style, the reading text's (Seth, Dec 21: "we should unify the type styling") */
+:is(.chat-shell, .mjobp-work) :is(.jw-r, .jw-x) { font: var(--type-detail); color: var(--words); }
+:is(.chat-shell, .mjobp-work, .sdw-work) .jw-viz:has(.sdw-im, .sdw-big) { margin: 0; } /* visuals sit on the column's edges (a chart's -2px is for its stroke) */
+.sdw-work .jv-range.is-bare { margin-top: -11%; } /* the chart's own numbers aren't drawn: its top comes up to its line */
+.sdc-sit { margin: 0; font-size: 15px; line-height: 22px; color: var(--words); }
+.sdc-o { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; box-shadow: inset 0 .5px 0 var(--line); }
+.sdc-o li { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; box-shadow: inset 0 -.5px 0 var(--line); }
+.sdc-o b { font: var(--type-row); color: var(--words); }
+.sdc-o span { font: var(--type-detail); color: var(--detail); }
+.sdc-done-h { display: flex; align-items: baseline; gap: 12px; margin: 0; font: var(--type-row); color: var(--words); }
+.sdc-steps { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.sdc-steps li { display: flex; align-items: center; gap: 10px; font: var(--type-detail); color: var(--words); }
+.sdw-page .sdw { max-width: 760px; }
+/* what it found is the title's lead: it sits on the title (--step-on), not a section away (Seth, Dec 21: "the call out should be closer to
+   the top near the header"): the head keeps no room under it and the body starts a step-on down */
+.fm:has(.sdw-page .jw > .jw-finds .jw-r) .fm-h { padding-bottom: 0; } .fm:has(.sdw-page .jw > .jw-finds .jw-r) .fm-b { padding-top: var(--step-on); } /* as a page it can take a little more of the width */
 /* a deal's file: which deal, where it stands, and where this file is in its own review */
 .ar-strip { display: flex; flex-direction: column; gap: 12px; margin: 0 0 22px; padding: 0 0 18px; border-bottom: 0.5px solid var(--line); }
 .ar-strip p { margin: 0; font-size: 13px; line-height: 18px; color: var(--mute); } .ar-strip p b { font-weight: 500; color: var(--navy); }
@@ -5132,6 +5290,9 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .fm-h > div:first-child > :not(.fm-eye) { grid-column: 1 / -1; }
 .fm-h .fm-eye { grid-column: 1; grid-row: 1; display: block; min-height: 0; margin: 0; font-size: 13px; line-height: 28px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fm-h h2 { margin-top: 6px; }
+/* the eyebrow is the title's label, so it sits on it: one --step-on between their lines, not the head's 16px row gap plus 6
+   (Seth, Dec 21: "From lisa due wednesday. should be closer"). The phone puts its eyebrow under the title and keeps its own */
+html:not(.is-mobile) .fm-h .fm-eye + h2 { margin-top: calc(var(--step-on) - 16px); }
 .fm-back { display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-left: -8px; padding: 0 8px; border: 0; border-radius: 7px; background: none; font: inherit; color: var(--navy); cursor: pointer; vertical-align: top; }
 
 .fm-eye .fm-sep { display: inline-block; vertical-align: middle; margin: 0 10px 0 4px; }
@@ -5520,7 +5681,7 @@ html.home-item-open .main .scroll { overflow: hidden !important; }
 
 /* a file open beside the full chat: its own controls (comment, expand, collapse) are the set; the chat's (watching, history,
    close) step out until it's gone, the same rule as an opened item on Home */
-.chat-shell.has-doc .chat-head > :is(.wl-wrap, button, .ibtn, .ch-ctl, .chat-ctl) { visibility: hidden; }
+.chat-shell.has-doc .chat-head > :is(.wl-wrap, button, .ibtn, .ch-ctl, .chat-ctl):not(.ch-nav) { visibility: hidden; } /* the list's own toggle stays: it's the talk's side, not the panel's */
 
 /* a run: one line at the end names its routine and opens it */
 .rx-from { display: flex; align-items: center; gap: 8px; align-self: flex-start; max-width: 660px; margin-top: 8px; padding: 10px 14px 10px 10px; border: 0; border-radius: 8px; background: rgba(9,53,85,.05); font: inherit; font-size: 13px; line-height: 18px; color: var(--ink); text-align: left; cursor: pointer; transition: background .2s; }
@@ -8125,6 +8286,8 @@ p.mmt-by { margin: 14px 0 0; }
 .mneed { gap: 20px !important; }
 /* an agent's job, opened as a page: what it's doing (shimmering), its working mark in a frame like a need's, then its steps */
 .mjobp { display: flex; flex-direction: column; gap: 20px; padding-top: 4px; }
+/* a finished job opened on the phone: desktop's own work block (JobWork), its findings a list as on desktop */
+.mjobp-work .jw-x { list-style: disc; }
 .mjobp-t { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; color: var(--navy); letter-spacing: -.01em; }
 .mgrow-in { display: flex; flex-direction: column; gap: 20px; }
 /* a task, opened: its title, then the thing itself (the three visuals side by side, as Marco draws them), the moment it was asked */
@@ -9468,7 +9631,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .mtc-more { align-self: flex-start; display: flex; align-items: center; gap: 8px; height: 40px; margin-top: 2px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--navy, var(--navy)); cursor: pointer; }
 .mtc-att { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mt-sub); }
 .mtc-att svg { flex: none; color: var(--navy, var(--navy)); }
-.mtc-go { width: 100%; height: 51px; margin-top: -7px; padding: 7px 16px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: none; font: inherit; color: var(--navy, var(--navy)); cursor: pointer;
+.mtc-go { border-radius: 0 0 9px 9px; width: 100%; height: 51px; margin-top: -7px; padding: 7px 16px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: none; font: inherit; color: var(--navy, var(--navy)); cursor: pointer;
   box-shadow: inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
 .mtc-go span { min-width: 0; font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mtc-go:disabled { cursor: default; } .mtc-go:disabled span, .mtc-go:disabled svg { opacity: .35; }
@@ -9495,13 +9658,131 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
    has a name you can say (Seth, Dec 20: "I think we need numbers or something? Title and subtaks are the same") */
 .plc .plc-take .mtc-nm { position: relative; padding-left: 26px; }
 .plc-n { position: absolute; left: 0; top: 0; font-style: normal; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--mt-grey); font-variant-numeric: tabular-nums; } /* the name's grey: a row keeps two colours */
-.plc .mtc-p > ul:last-child > li:last-child, .plc .mtc-p > ul:last-child > li:last-child > :is(button, span) { box-shadow: none; }
+/* the report back (asks.jsx ReportCard): the plan's rows, each what happened and what's next; the thing, when there is one, a
+   text move on the row's right edge, in the ×'s column (8 in). No foot: nothing to do but read it, or open the thing */
+/* all of them at once (goals.jsx TakeRow, mday.jsx HandAll): a card in the routine's own gradient and grain (.rt, .nmc-routine), the
+   way North offers to take something on, heading the list it speaks for. Faces, the count, Hand off (outlined, cream on the
+   gradient) on one centre line */
+.ho-card { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 12px 12px 12px 16px; border: 0; border-radius: 8px; font: inherit; text-align: left; cursor: pointer;
+  /* North's gradient, held subtle: the mark's light stops washed into the sky, no warm stop (Seth, Dec 20: "make the gradient more
+     subtle and be in the north gradient but subtle", desktop and phone alike) */
+  background: var(--noise) 0 0 / 160px 160px repeat, linear-gradient(169deg, var(--sky) 5%, var(--mark-pale) 40%, color-mix(in srgb, var(--mark-mist) 40%, var(--mark-pale)) 55%, var(--sky) 95%) 0 0 / 220% 220%;
+  background-blend-mode: soft-light, normal; animation: ho-drift var(--ho-drift, 9s) ease-in-out infinite alternate; }
+/* the gradient drifts, slowly, one way and back (motion-spec say.drift): the card's light moves without anything on it moving */
+@keyframes ho-drift { from { background-position: 0 0, 0% 30%; } to { background-position: 0 0, 100% 70%; } }
+@media (prefers-reduced-motion: reduce) { .ho-card { animation: none; } }
+.ho-f { display: inline-flex; flex: none; } .ho-f > * + * { margin-left: -8px; box-shadow: 0 0 0 2px var(--sky); border-radius: 50%; }
+.ho-card b { flex: 1; min-width: 0; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--words); text-wrap: pretty; }
+/* its move: an arrow in a circle, cream on the gradient with the outlined button's own edge, 32 across */
+.ho-go { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--paper); color: var(--navy); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; }
+.ho-card:hover .ho-go { background: var(--sec); }
+/* a meeting's tasks, where a face would be: the meeting's colour, soft, with the calendar's mark in it (the calendar's own fill) */
+.nd-mt { width: 22px; height: 22px; flex: none; display: grid; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--c) 16%, var(--paper)); color: var(--c); }
+.mx .ho-card { margin-bottom: 16px; }
+/* everything handed off: the calls' section goes, so the calendar comes up under the title as desktop's does (no empty room) */
+.mhm-sec:has(> .nmc-calls:empty:only-child) { display: none; } .mhm-sec:has(> .nmc-calls:empty:only-child) + .mday-calsec { margin-top: 0; } /* the title's own gap above it */
+/* on the desktop's list the card's face stands on the rows' faces (their 20 in) and its arrow on their buttons' edge (20 in and the
+   × slot's 32 past it), so the column of moves runs straight down from the card through the rows */
+.nd .ho-card { padding: 12px 52px 12px 20px; }
+/* and its box is the ask bar's, never wider (Seth, Dec 20: "why is this wider than the chat bar"): the list reaches 34 past the ask
+   (.nd-wrap), so the card takes 34 off that and the ask's own 5 at the left; inside, its face still stands on the rows' faces (their
+   20, less that 5) and its Hand off ends where the rows' buttons and the ask's send button end (18 in) */
+@media (min-width: 961px) { .nd .ho-card { margin-left: 5px; width: calc(100% - 39px); padding: 12px 18px 12px 15px; } }
+.ho-b { flex: none; display: inline-grid; place-items: center; white-space: nowrap; } .ho-card:hover .ho-b { background: var(--sec); }
+/* the card's move is cream on the gradient with no edge of its own, desktop's Hand off and the phone's arrow alike (Seth, Dec 20:
+   "the button shouldn't have an outline inside"): the card is the outline, the move is the lightest thing on it */
+.ho-card .ho-b, .ho-card .ho-go { box-shadow: none; }
+/* what North says it's doing next is said in North's own blues, the Ask North gradient held still across the line (its stops kept
+   readable on paper: navy-fill, azure, teal), so it reads as North talking, not as a grey footnote (Seth, Dec 20: "make the
+   feedback here gradient ... like the ask north gradient") */
+.rpc .mtc-nm em { width: fit-content; max-width: 100%; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(95deg, var(--navy-fill) 0%, var(--azure) 55%, var(--teal) 100%); }
+.rpc .rpc-it, .rpc .rpc-go { flex: none; margin-right: 8px; white-space: nowrap; } .rpc .rpc-row { cursor: pointer; } /* the thing: the system's outlined button (.rt-b.is-out), named for what it is, 16 in like the words */
+.plc-hd + .mtc-q.plc-h { margin-top: 10px; } /* risen on the phone, a label right under the title stands off it as a row's words do */
+.plc .plc-take > li { position: relative; }
+/* Still yours under the rows sits twice as far from them as from its own; once every row has gone, it heads the card */
+.plc .plc-take:empty { display: none; }
+.plc .plc-take:not(:empty) + .plc-ys > .plc-h { margin-top: 20px; }
+/* handing off (asks.jsx PlanCard): the rows in flight are stand-ins in the list's own space (the list is their frame), lifted
+   with their own paper and a soft shadow; gathered, the cards behind take the stack's edge colour (meetings.jsx YourTasks) */
+.plc .plc-take { position: relative; }
+.plc-fl { position: absolute; z-index: 5; height: 0; pointer-events: none; } .plc-fl > ul { margin: 0; }
+.plc .plc-take > li.plc-fly { position: absolute; left: 0; right: 0; margin: 0; min-height: 0; box-sizing: border-box; background: var(--paper); border-radius: 8px; box-shadow: 0 0 0 .5px var(--edge); transform-origin: 50% 0; transition: background-color .3s ease; pointer-events: none; }
+.plc .plc-take > li.plc-fly.is-edge { background: color-mix(in srgb, var(--edge) calc(100% - (var(--d) - 1) * 45%), var(--paper)); } /* the stack's own edge colours (.plc-ipe), so they land as its edges */
+.plc-up { position: absolute; inset: 0; border-radius: 8px; box-shadow: 0 16px 32px -16px rgba(9,53,85,.34), 0 0 0 .5px rgba(9,53,85,.07); pointer-events: none; }
+.plc-nf { top: -1px; display: inline-flex; }
+/* in progress shimmers as Work's running jobs do; setting in, a stand-in's words ease into the shimmer's resting colour, so the real
+   card takes over on the same letters and its light starts clear of them */
+.plc-fly [data-l] { animation: plc-rest var(--plc-set, .42s) ease both; } @keyframes plc-rest { from { color: var(--words); } }
+.plc .plc-take > li.plc-room { display: block; min-height: 0; padding: 0; box-shadow: none; }
+/* In progress: North's card stack. The front card whole (a row, on its own paper, its edge hairline); the next two peek out under
+   it 10px each, 14px narrower each side, as the tasks stack's do. Tap an edge for the next */
+.plc .plc-take > li.plc-ipst { display: block; position: relative; min-height: 0; padding: 0; box-shadow: none; } /* its room for the edges (10 each) is the card's to grow, with the cards coming */
+.plc-ipw { position: relative; } /* the front card's own box: each edge hangs from its foot, so a taller card keeps them under it */
+/* the paper's foot and a row's hairline change as In progress opens under them, at its pace (motion-spec say.travel) */
+.plc .mtc-p:has(> .plc-ip) { transition: padding-bottom var(--plc-travel, .6s) cubic-bezier(.65,0,.35,1); } .plc .plc-take > li { transition: box-shadow var(--plc-travel, .6s) ease; }
+.plc-ipf { position: relative; z-index: 3; display: flex; align-items: center; min-height: 56px; padding: 10px 8px 10px 16px; box-sizing: border-box; background: var(--paper); border-radius: 8px; box-shadow: 0 0 0 .5px var(--edge); }
+.plc-ipe { position: absolute; left: calc(var(--d) * 14px); right: calc(var(--d) * 14px); top: calc(100% + var(--d) * 10px - 26px); height: 26px; z-index: calc(3 - var(--d)); border: 0; padding: 0; border-radius: 0 0 8px 8px; background: color-mix(in srgb, var(--edge) calc(100% - (var(--d) - 1) * 45%), var(--paper)); box-shadow: inset 0 -.5px 0 rgba(9,53,85,.06); cursor: pointer; transition: background-color .2s; }
+.plc-ipe:hover { background: var(--edge); }
+/* a row's own moves on its right: hand just this one off (an arrow, shown when you're on the row), then keep it yours (×). One
+   column of 32s, on the title's line like the × always was */
+.plc .plc-take > li > .plc-mv { display: flex; flex: none; opacity: 0; transition: opacity .18s ease; }
+/* a row at rest is its words; on it, it lifts off the page onto its own paper (the first beat of handing it off, the same lift and
+   shadow), and its two moves show: give it to someone else, take it off the plan (Seth, Dec 20: "no xs until hover ... maybe it
+   pops out"). No shimmer: in North that means North is working, and nothing is yet */
+.plc:not(.is-booked) .plc-take > li.has-why { transition: scale .24s cubic-bezier(.32,.72,0,1), box-shadow .24s ease, background-color .24s ease, border-radius .24s ease; }
+/* the lift is a pointer's: a tap on the phone leaves :hover on the row it touched, so the row stayed lifted (audit, Dec 21) */
+.plc:not(.is-booked) .plc-take > li.has-why:has(:focus-visible) { scale: 1.012; z-index: 2; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 .5px var(--edge), 0 14px 28px -16px rgba(9,53,85,.34); }
+@media (hover: hover) { .plc:not(.is-booked) .plc-take > li.has-why:hover { scale: 1.012; z-index: 2; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 .5px var(--edge), 0 14px 28px -16px rgba(9,53,85,.34); }
+  .plc .plc-take > li:hover > .plc-mv { opacity: 1; } }
+.plc .plc-take > li:is(.is-peek, :has(:focus-visible)) > .plc-mv { opacity: 1; }
+.plc-mvb { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; transition: background-color .18s ease; }
+.plc-mvb:hover { background: rgba(9,53,85,.06); }
+.mx .plc .plc-take > li > :is(.plc-mv, .plc-st) { display: none; } /* the phone has no pointer to be on a row: a tap opens it, with the same moves as words. Its stand-in for the move goes too: it
+   took the ×'s place while handing off and narrowed the words, so long rows wrapped a line taller mid-flight and the stack landed
+   33px off where In progress sat (Seth, Dec 20: "the mobile animation is janky") */
+/* the plan as two cards (Seth, Dec 21): what North takes care of, then what needs your eyes, each its own surface with the group step
+   between them; the second card's label is its first line */
+.plc-pair { display: flex; flex-direction: column; gap: var(--step-group, 12px); }
+.plc-yc .plc-h { margin-top: 0; }
+.plc-tm { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+/* the system's outlined button wherever the card is: the phone's chat sets its own type and zeroes a button's padding, so the pair
+   came out 16px with the words touching its edge (Seth, Dec 20: "this is janky buttons") */
+.plc .plc-tm .rt-b { height: 32px; padding: 0 14px; font-size: 13px; line-height: 18px; font-weight: 500; }
+
+.plc-why { margin: 0; font-size: 13px; line-height: 18px; color: var(--words); text-wrap: pretty; }
+.plc-steps { margin: var(--step-on) 0 0; display: flex; flex-direction: column; gap: 2px; }
+.plc-steps p { margin: 0; font-size: 13px; line-height: 18px; color: var(--detail); text-wrap: pretty; }
+/* a row's × (and the report's thing) sits on the title's first line, not the middle of the row: a row that opens its why on the
+   phone grows downward and the × stays put. (18 - 32) / 2: the title's line, the ×'s box */
+/* a row's line, and its moves, on the row's centre line: a row with one line centres it, as every row in North does (Seth, Dec 20:
+   "if there's nothing the line should be centered"). Opened, its why wraps under the line, from the words' edge to the moves' */
+.plc .plc-take > li { flex-wrap: wrap; align-items: center; row-gap: 0; }
+.plc-in { flex: 0 0 100%; min-width: 0; box-sizing: border-box; padding: 0 40px 0 26px; overflow: hidden; }
+.plc-in .plc-why { padding-top: 8px; }
+.plc .plc-take .mtc-nm { cursor: default; } .plc:not(.is-booked) .plc-take > li.has-why, .plc:not(.is-booked) .plc-take > li.has-why > .mtc-nm { cursor: pointer; } /* the whole row opens it */
+.plc .mtc-p > ul:last-child > li:last-child:not(:hover), .plc .mtc-p > ul:last-child > li:last-child > :is(button:not(.rt-b), span) { box-shadow: none; }
 .plc .mtc-p:has(> ul:last-child) { padding-bottom: 4px; }
 .plc-st { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--navy); }
 /* the row itself (li > …), never the face inside it: a face is a span too, and padding stretched it into an oval */
 .plc-yours li > button, .plc-yours li > span { min-height: 56px; padding-block: 10px; }
-.plc-yours li > span { display: flex; align-items: center; gap: 10px; padding-inline: 16px; box-shadow: 0 .5px 0 var(--mt-line); }
+.plc-yours li > span { display: flex; align-items: center; gap: 10px; padding-inline: 16px; }
 .plc-yours b { flex: 1; min-width: 0; }
+/* numbered like the list above (its number in the name's grey, 26 in), and divided full width: the line is inside the row (the row
+   clips while it opens), none under the last */
+.plc-yours .mtc-nm { flex: 1; min-width: 0; position: relative; padding-left: 26px; display: flex; flex-direction: column; } /* a column, as the plan rows: its words start on the number's line (inline, the 16px strut sat them 2px under it; Seth, Dec 21) */ .plc-yours .plc-n { display: block; color: var(--mt-grey); }
+.plc-yours li > :is(button, span) { box-shadow: inset 0 -.5px 0 var(--mt-line); } .plc-yours li:last-child > :is(button, span) { box-shadow: none; }
+/* a card with no foot (Needs your eyes, where they stand): its edge goes all the way round (Seth, Dec 21: "the bottom isn't there") */
+.mtc:not(:has(> .mtc-go)) { padding-bottom: 1px; }
+/* a Needs your eyes row that opens is a row you can open: its words are words, the arrow is the move (lint 27c; Seth, Dec 21: "why is
+   needs you in blue but the others are in black"). It takes you to where you do it */
+.plc-yours li > button b { color: var(--words); } .plc-yours li > button > i { color: var(--navy); }
+/* the row you have open: the selection fill and its name navy, what's on (no stroke). Checking off: its number becomes a tick, its words
+   step back to the label's grey, then it folds away */
+.plc-yours li > button { transition: background .2s; } .plc-yours li.is-on > button { background: var(--sel); } .plc-yours li.is-on > button b { color: var(--navy); }
+.plc-yours li.is-off > button { cursor: default; } .plc-yours li.is-off > button b { color: var(--label); transition: color .3s; } .plc-yours li.is-off > button > i[data-move] { opacity: 0; transition: opacity .2s; }
+.plc-yours .plc-ck { color: var(--navy); } .plc-yours .plc-ck svg { display: block; margin-top: 1px; }
+.rt-b.is-did { pointer-events: none; display: inline-flex; align-items: center; gap: 6px; }
 .mtc-go.is-done:disabled { cursor: default; } .mtc-go.is-done:disabled span, .mtc-go.is-done:disabled svg { opacity: 1; }
 .mtc-rise { position: absolute; z-index: 97; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); max-height: calc(100% - 160px); overflow-y: auto; border-radius: 10px; touch-action: none; }
 .mtc-rise .mtc-x { width: 36px; height: 36px; right: 6px; } /* its centre on the rows' × (24px in), one column of them */
@@ -9550,6 +9831,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
   box-shadow: inset 0 0 0 .5px rgba(255,255,255,.3), inset 0 1px 0 rgba(255,255,255,.24) !important; }
 
 .chat-toast { display: flex; align-items: center; gap: 12px; padding: 8px 10px 9px 18px !important; pointer-events: auto; }
+.chat-toast-u { flex: none; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--paper); cursor: pointer; text-decoration: none; } /* no underline: its weight says it's the move (Seth, Dec 21) */
 .chat-toast-x { flex: none; width: 20px; height: 20px; display: grid; place-items: center; margin-right: -2px; padding: 0; border: 0; border-radius: 5px; background: none; color: rgba(254,251,249,.72); cursor: pointer; transition: background-color .15s, color .15s; }
 .chat-toast-x:hover { background: rgba(254,251,249,.16); color: var(--paper, var(--paper)); }
 
@@ -9571,6 +9853,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 
 /* a file that takes over the page: it sits exactly on the main panel (the sidebar stays), as a page you went into */
 .fm.is-page { box-shadow: none; z-index: 40; }
+.fm.is-page.is-over { z-index: 62; } /* something to act on, opened from the chat: over the whole chat (the chat-shell is 61), its list of conversations too */
 /* North docked beside a file page: the page makes room (it starts where the dock ends) instead of the chat covering it */
 .fm.is-page { transition: left .4s cubic-bezier(.32,.72,0,1), width .4s cubic-bezier(.32,.72,0,1); }
 .chat-dock .fm.is-page { left: var(--chat-dock) !important; width: calc(100vw - var(--chat-dock) - var(--fm-rgap, 13px)) !important; }
@@ -9666,6 +9949,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .fp-paper .doc { max-width: 68ch; }
 /* the slide runs the full width of its strip, the strip right under it: one column edge for both */
 .fp.is-deck .fp-r .dv { height: auto; gap: 14px; }
+/* a deck's page is one column with the deck as its hero: the slide as wide as the window lets it stand whole with its strip (16:9,
+   under the page's head and over the composer), its comments under it at a reading width (Seth, Dec 21: "the deck should be the hero") */
+.fp.is-deck, .chat-dock .fm.is-page .fp.is-deck { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.fp.is-deck .fp-r { position: static; width: min(100%, calc((100vh - 290px) * 1.52)); } /* slide 9/16 of the width + its strip (a sixth of it, 9/16 tall, and its numbers) ≈ .66 of the width: the composer stays in the window */
+.fp.is-deck .fp-l { width: min(100%, 560px); }
 .fp.is-deck .dv-stage { flex: none; container-type: normal; display: block; }
 .fp.is-deck .dv-stage .dv-main { width: 100%; }
 /* a report's numbers as the chat's rings, two up on the right of a page; hover grows one and swaps its value for where it stands */
@@ -22420,6 +22708,13 @@ a.st-av:focus-visible { outline: none; }
 .agx .sd-cmp .sd-pick small {
   font-size: 12px;
   color: var(--mute);
+}
+.agx :is(.cd-h, .pg) .sd-back,
+.agx .stg2 .jv-back {
+  color: var(--navy);
+}
+.agx .stg2.is-dark :is(.sd-back, .jv-back) {
+  color: #fff;
 }
 
 /* the Agents workspace inside North's frame: it fills the main panel and scrolls inside itself */

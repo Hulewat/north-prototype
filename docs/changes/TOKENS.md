@@ -1,6 +1,6 @@
 # Every token and every timing, and how each changed
 
-_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`0a8aa16`](https://github.com/Hulewat/north-prototype/commit/0a8aa161068c1f9cbabfb7a28b85e08480b2c7f3). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the hierarchy's words, type and space, surfaces. `lib.js` `C` names the same colours for code (`tools/review/tokens.js` checks they agree). Every timing lives in `source/src/motion-spec.js`, written out as `design-system/project/motion.json`.
 
@@ -41,6 +41,8 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `--navy-hover` | `#0f4a73` | Dec 15 **new** | Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) |
 | `--azure` | `#4a86b2` | Dec 15 **new** | Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) |
 | `--pace-light` | `#8db7d8` | Dec 15 **new** | Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) |
+| `--mark-pale` | `#e6f0f8` | Dec 20 **new** | Dec 20 · [`0281c55`](https://github.com/Hulewat/north-prototype/commit/0281c55044a470a4092d6222b67d3302c9db23ae) |
+| `--mark-mist` | `#b9d3e8` | Dec 20 **new** | Dec 20 · [`0281c55`](https://github.com/Hulewat/north-prototype/commit/0281c55044a470a4092d6222b67d3302c9db23ae) |
 | `--coral-deep` | `#e8664a` | Dec 15 **new** | Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) |
 | `--blush` | `#ffe3de` | Dec 15 **new** | Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) |
 | `--steel` | `#b9c2cb` | Dec 15 **new** | Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) |
@@ -116,6 +118,8 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 
 | Day | Token | Was | Now | Commit |
 |---|---|---|---|---|
+| Dec 20 | `--mark-mist` | (new) | `#b9d3e8` | [`0281c55`](https://github.com/Hulewat/north-prototype/commit/0281c55044a470a4092d6222b67d3302c9db23ae) The phone's hand-off goes to the chat, as desktop's does: your words, North's line with the plan, Perfect, and where they stand, in one… |
+| Dec 20 | `--mark-pale` | (new) | `#e6f0f8` | [`0281c55`](https://github.com/Hulewat/north-prototype/commit/0281c55044a470a4092d6222b67d3302c9db23ae) |
 | Dec 17 | `--step-section` | (new) | `104px` | [`3c3db24`](https://github.com/Hulewat/north-prototype/commit/3c3db248f2db7fe841a87ff97c71b296c22c7d36) The hierarchy is the foundation: words, type and space by role (tokens in shell.html :root and the design system), lint 26 (three steps) and… |
 | Dec 17 | `--step-group` | (new) | `48px` | [`3c3db24`](https://github.com/Hulewat/north-prototype/commit/3c3db248f2db7fe841a87ff97c71b296c22c7d36) |
 | Dec 17 | `--step-on` | (new) | `6px` | [`3c3db24`](https://github.com/Hulewat/north-prototype/commit/3c3db248f2db7fe841a87ff97c71b296c22c7d36) |

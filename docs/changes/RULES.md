@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`0a8aa16`](https://github.com/Hulewat/north-prototype/commit/0a8aa161068c1f9cbabfb7a28b85e08480b2c7f3). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -260,6 +260,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 | Rule | Since | Last changed |
 |---|---|---|
 | A move is navy (filled) or outlined (navy text, a thin navy edge). No tan or grey filled buttons: Not now is outlined. | Dec 3 | Dec 3 · [`6896f48`](https://github.com/Hulewat/north-prototype/commit/6896f483dd5c1edf65e0e33ff55951c924ad301a) |
+| Buttons down one list are one width, the widest one's, on the same right edge, their words centred (Seth, Dec 20: "can we have the buttons be the same… | Dec 20 | Dec 20 · [`8200110`](https://github.com/Hulewat/north-prototype/commit/8200110116065e250ca65cc51c19b2822bbeb5fa) |
 | Something you play (a video, a clip) plays by clicking the thing itself; its play control sits on it, in a corner, never as a separate button above or… | Dec 3 | Dec 3 · [`6896f48`](https://github.com/Hulewat/north-prototype/commit/6896f483dd5c1edf65e0e33ff55951c924ad301a) |
 
 ### Fields
@@ -409,6 +410,7 @@ _Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-R
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 20 | [`8200110`](https://github.com/Hulewat/north-prototype/commit/8200110116065e250ca65cc51c19b2822bbeb5fa) | One width for a list's buttons (rule + eqw.js + lint 45, proven on the build before: 76-128px, now one width); Your Day's 'All 7 tasks can be handed off · Hand off' heads the list; the phone's Your Day has the same line… | Buttons | +4 −0 |
 | Dec 20 | [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f) | The plan's rows numbered; the meeting card family's words in graphite, navy only for its moves (Seth, Dec 20: 'I think we need numbers or something? Title and subtaks are the same'; 'should we use black') | Saying it to what needs you | +5 −1 |
 | Dec 20 | [`8785cc4`](https://github.com/Hulewat/north-prototype/commit/8785cc4ccfb2fabcf3338e5d309050361824f44e) | The plan's rows: who takes it said once, no faces, and the line fills its width (Seth, Dec 20: 'the line width is so short ans do we need name and profile pic') | Saying it to what needs you | +3 −1 |
 | Dec 20 | [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) | Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day… | Saying it to what needs you | +17 −0 |

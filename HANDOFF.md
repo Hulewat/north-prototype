@@ -375,6 +375,9 @@ One product, laid out for the room it has. Resizing never moves you: a window na
 - **A skinny list keeps the name.** A board's list under 300 wide (1280 and below) drops each row's right side (date, status,
   figure); the selected one's detail beside it says it.
 - **Type never grows** as the window narrows, and nothing from a retired layout (a bottom bar, an old menu) draws at any width.
+- **One top line** (Dec 21): the sidebar's North row, every page's top bar (48 tall), what docks into it (a page's filters, its chat
+  bar) and the full chat's head (48) all centre on one line, 38 from the window's top (`.topbar`, `--chat-head`, `.side` in
+  `shell.html`). One fold: the sidebar's own button; nothing folds it on its own.
 - Below 960 the sidebar is its rail, and the rail's button slides the whole sidebar out over the page, as Linear does in a narrow
   window; the page stays where it is. It goes back with the button, Esc, a tap off it (that tap does nothing else) or a place picked
   in it ([`chat.jsx` · `sideOver`](source/src/chat.jsx), `.side-over` in `shell.html`).
@@ -408,8 +411,18 @@ One product, laid out for the room it has. Resizing never moves you: a window na
   guess, inline. Anything that reaches other people shows a preview first; anything that only touches you just happens, with Undo.
 - **Take care of these** ([`needs-voice.js` · `planNow`](source/src/needs-voice.js), [`asks.jsx` · `PlanCard`](source/src/asks.jsx)):
   the lists in view (else everything that needs you) split into what North can hand off and what's still yours, shown first as
-  one card: who'd take each, numbered (× keeps it yours; the taker's name under the line unless the line names them, no face), Still yours, then Hand off all N in its foot. Each goes `motion-spec.js`
+  one card: who'd take each, numbered (× keeps it yours; the taker's name under the line unless the line names them, no face), then Hand off all N in its foot. Each goes `motion-spec.js`
   `say.handOff` apart, then it says where they went. Desktop: North's answer in the chat. Phone: it rises over the ask bar.
+  What needs you is its own card, **Needs your eyes** (Dec 21): a row opens its thing as a page over the chat (the open row shows the
+  selection fill); the page's OK says it took, the page slides off, and the row ticks, holds and folds out of the list
+  ([`asks.jsx` · `SAY_OFF`](source/src/asks.jsx)); Undo puts it back. A card's rows come on one after another as it arrives
+  ([`asks.jsx` · `CardEnter`](source/src/asks.jsx)).
+- **A finished job's page says what to do with it** (Dec 21): the recommendation and what it's worth under the title, the evidence
+  (a ranking's worth as the team pages' bars), the detail, and its one move on the title's line, right
+  ([`agents-concept.jsx` · `RankChart`](source/src/agents-concept.jsx), `RankGo`; the page asks `JobMove` for its move).
+- **The sidebar** (Dec 21; [`App.jsx` · `NAV`](source/src/App.jsx)): Ask North, Your Day, Dashboard, Work and More (Agents, Company
+  Health, ARR movement, Teams); then your chats in two groups, Direct messages (with people) and North, newest first
+  ([`chat.jsx` · `ChatsRail`](source/src/chat.jsx), its `side` mode); then you, whose menu holds Settings, Mobile view and Back to Turbo.
 - **Team pages: same bones, each team's own heart.** The team, an ask scoped to it, its numbers, the one thing that team lives by
   (Sales: the deck and Practice; Marketing: what's going out; Onboarding: each new customer's first week; Customer Value:
   renewals; RevOps: the data North runs on; Product & Eng: what other teams wait on), then Going on, Files, Conversations. Every
@@ -422,7 +435,8 @@ One product, laid out for the room it has. Resizing never moves you: a window na
   posts into the chat when it moves, and the list (the chat header's Watching, the sidebar's flyout, the phone's sheet) shows
   everything you watch with its switch.
 - **Sample data:** every invented number is consistent with the rest of the story ($40.03M plan, Outbound at 23% of pace,
-  Brightline renewing Nov 14).
+  Brightline renewing Nov 14). The 14 brokerages on Sam's demo list, their ARR and last touch are sample too
+  ([`agents-concept.jsx` · `SAM_LIST`](source/src/agents-concept.jsx)).
 
 ---
 

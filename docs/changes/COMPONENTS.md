@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`0a8aa16`](https://github.com/Hulewat/north-prototype/commit/0a8aa161068c1f9cbabfb7a28b85e08480b2c7f3). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -14,41 +14,41 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [TickBar](#tickbar) | Charts | 5 | 6 | Dec 14 |
 | [Ring](#ring) | Charts | 7 | 9 | Dec 14 |
 | [Ruler](#ruler) | Charts | 3 | 4 | Dec 9 |
-| [Range](#range) | Charts | 6 | 7 | Dec 15 |
+| [Range](#range) | Charts | 1 | 1 | Dec 21 |
 | [Area](#area) | Charts | 3 | 4 | Dec 9 |
 | [Heatmap](#heatmap) | Charts | 10 | 21 | Dec 18 |
-| [Tooltip](#tooltip) | Charts | 21 | 26 | Dec 18 |
+| [Tooltip](#tooltip) | Charts | 26 | 31 | Dec 20 |
 | [MetricTile](#metrictile) | Data | 27 | 30 | Dec 18 |
 | [GoalTiles](#goaltiles) | Data | 6 | 12 | Dec 18 |
-| [Card](#card) | Surfaces | 31 | 57 | Dec 18 |
-| [Sidebar](#sidebar) | Surfaces | 12 | 25 | Dec 19 |
+| [Card](#card) | Surfaces | 34 | 60 | Dec 21 |
+| [Sidebar](#sidebar) | Surfaces | 20 | 33 | Dec 21 |
 | [Deck](#deck) | Cards | 8 | 9 | Dec 18 |
-| [NeedsYou](#needsyou) | Cards | 14 | 38 | Dec 20 |
+| [NeedsYou](#needsyou) | Cards | 24 | 48 | Dec 21 |
 | [Calendar](#calendar) | Cards | 12 | 29 | Dec 18 |
 | [MonthSoFar](#monthsofar) | Cards | 8 | 10 | Dec 14 |
 | [TheirSide](#theirside) | Cards | 1 | 1 | Dec 14 |
 | [FileTiles](#filetiles) | Cards | 7 | 9 | Dec 15 |
 | [RoutineCard](#routinecard) | Cards | 16 | 27 | Dec 18 |
-| [Button](#button) | Actions | 26 | 38 | Dec 18 |
+| [Button](#button) | Actions | 41 | 53 | Dec 21 |
 | [NorthRead](#northread) | Voice | 16 | 16 | Dec 18 |
 | [SectionHeading](#sectionheading) | Voice | 30 | 34 | Dec 18 |
-| [ListRow](#listrow) | Lists | 7 | 14 | Dec 18 |
+| [ListRow](#listrow) | Lists | 14 | 21 | Dec 21 |
 | [TickRows](#tickrows) | Lists | 14 | 15 | Dec 17 |
 | [Checkbox](#checkbox) | Lists | 4 | 5 | Dec 14 |
 | [WorkList](#worklist) | Lists | 15 | 30 | Dec 20 |
-| [Toast](#toast) | Chat | 6 | 7 | Dec 15 |
+| [Toast](#toast) | Chat | 8 | 9 | Dec 21 |
 | [ChatHome](#chathome) | Chat | 4 | 8 | Dec 15 |
-| [Thread](#thread) | Chat | 8 | 17 | Dec 18 |
-| [ConversationList](#conversationlist) | Chat | 13 | 25 | Dec 18 |
-| [Answer](#answer) | Chat | 8 | 9 | Dec 9 |
-| [AnswerActions](#answeractions) | Chat | 7 | 8 | Dec 16 |
-| [DraftCard](#draftcard) | Chat | 6 | 6 | Dec 20 |
-| [GoogleChat](#googlechat) | Chat | 11 | 13 | Dec 16 |
-| [ChatBar](#chatbar) | Chat | 13 | 18 | Dec 18 |
+| [Thread](#thread) | Chat | 20 | 29 | Dec 21 |
+| [ConversationList](#conversationlist) | Chat | 21 | 33 | Dec 21 |
+| [Answer](#answer) | Chat | 11 | 12 | Dec 21 |
+| [AnswerActions](#answeractions) | Chat | 10 | 11 | Dec 21 |
+| [DraftCard](#draftcard) | Chat | 35 | 35 | Dec 21 |
+| [GoogleChat](#googlechat) | Chat | 13 | 15 | Dec 21 |
+| [ChatBar](#chatbar) | Chat | 16 | 21 | Dec 21 |
 | [TopBar](#topbar) | Phone | 9 | 17 | Dec 19 |
-| [Menu](#menu) | Phone | 3 | 13 | Dec 18 |
+| [Menu](#menu) | Phone | 4 | 14 | Dec 21 |
 | [Sheet](#sheet) | Phone | 12 | 14 | Dec 18 |
-| [Field](#field) (and EmailField, PhoneField, AmountField, SelectField) | Fields | 7 | 7 | Dec 18 |
+| [Field](#field) (and EmailField, PhoneField, AmountField, SelectField) | Fields | 9 | 9 | Dec 20 |
 
 ## Column
 
@@ -165,16 +165,9 @@ Charts. Lives in `visuals.jsx` DemoRuler. [Its README](../../design-system/proje
 
 ## Range
 
-Charts. Lives in `visuals.jsx` TtvLollipop. [Its README](../../design-system/project/components/Range/README.md). 6 changes since the Dec 2 handoff, 7 in all.
+Charts. Lives in `visuals.jsx` TtvLollipop. [Its README](../../design-system/project/components/Range/README.md). 1 change since the Dec 2 handoff, 1 in all.
 
-- Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) Colours: every repeated colour has a name (64 added, 14 near-twins switched; 19 pages pixel-identical); tokens.js fails on a repeated colour without one
-- Dec 9 · [`7730a24`](https://github.com/Hulewat/north-prototype/commit/7730a2492aa30a38ae236105e93a4fba5dea4da5) Design system review fixes: agents' actions purple; In progress count as heading; no agent role beside its name; Company Health pace marks salmon and one colour for short of pace, arrows not chevrons; charts without gradients (tick chart parts, board ticks, range band, score ring, phone thumbnail); Month So Far line navy; square keys; buttons 32 with one outline; one checkbox, one section heading; mini calendar greys. DS tools: no first-run tips in captures, look-alike hovers dropped, long cards show more, metric tile + chat answer captured, attention rows named
-- Dec 9 · [`b942ab1`](https://github.com/Hulewat/north-prototype/commit/b942ab1da450c05a646fab6e6bed10b25ea22f62) Pace and target all salmon (dot, line, label); chart rules in REVIEW.md
-- Dec 9 · [`17f379b`](https://github.com/Hulewat/north-prototype/commit/17f379b0320279e3edd78a55733f885b4a946498) Split pace (light blue) from target (aqua); their labels in ink
-- Dec 9 · [`e095e8b`](https://github.com/Hulewat/north-prototype/commit/e095e8b8253ea2a2b4b47fa2e188f671658162bc) Pace, target, goal and plan in ink (#292929) so salmon is a free category colour
-- Dec 9 · [`45cab36`](https://github.com/Hulewat/north-prototype/commit/45cab369450674fcbcc60e110611d34a97dad121) Grey ramp, chart palette (navy, aqua, purple, teal, lilac), navy hover
-- **— Dec 2 handoff —**
-- Nov 18 · [`64de8b0`](https://github.com/Hulewat/north-prototype/commit/64de8b06c590cadfc6fb28fcceccfd5c9e727bdf) The first handoff: the prototype and HANDOFF.md as engineering first got them
+- Dec 21 · [`dc789b6`](https://github.com/Hulewat/north-prototype/commit/dc789b63c87608b9e3f5e8a9f2dd9a7f58092e92) The ceiling's job chart is the design system's Range, fed its numbers; Needs your eyes numbered, divided, opens its thing in place on the phone; I'll do it flies the row down; both cards' edges whole
 
 ## Area
 
@@ -215,8 +208,13 @@ Charts. Lives in `health.jsx` Heatmap, `health.jsx` HeatKey, any line naming `.h
 
 ## Tooltip
 
-Charts. Lives in `visuals.jsx` TipBody, `visuals.jsx` DescTip, `open-charts.jsx` DotTip, any line naming `.tip`, `.tip-…`. [Its README](../../design-system/project/components/Tooltip/README.md). 21 changes since the Dec 2 handoff, 26 in all.
+Charts. Lives in `visuals.jsx` TipBody, `visuals.jsx` DescTip, `open-charts.jsx` DotTip, any line naming `.tip`, `.tip-…`. [Its README](../../design-system/project/components/Tooltip/README.md). 26 changes since the Dec 2 handoff, 31 in all.
 
+- Dec 20 · [`a19fa5a`](https://github.com/Hulewat/north-prototype/commit/a19fa5a5f2bb7f30ee0af36b7779e698dbd0a6c8) Plan card (preview): rows open on a click, in place (no hover tip); a one-line row centres its line, moves on the row's centre line; In progress shimmers as Work's jobs do (LetterLight sets its first colours before paint); North's next line lands right under the card (the room is handed on, not left as a gap); the report groups by where each one stands (Done, Under way, Waiting on a reply), each with the face that has it and its thing as the system's outlined button (Orin's list, Calvin's invites)
+- Dec 20 · [`ffac2c2`](https://github.com/Hulewat/north-prototype/commit/ffac2c20634e9aa73b9f676cf5370e42a07ea165) Plan card (preview, not shipped): each row lifts off the list (its own paper and shadow under it), moves down into In progress while lifted, and sets down with its face popping in where the number was; title takes the in-progress shimmer
+- Dec 20 · [`141da85`](https://github.com/Hulewat/north-prototype/commit/141da85790a56d417d7e7ae215cb6e1a6cd1e76a) Plan card (preview, not shipped): each row wipes to who has it now (Sent to Caleb / Orin's on it), holds, then closes; nothing travels over the card
+- Dec 20 · [`04e4a6b`](https://github.com/Hulewat/north-prototype/commit/04e4a6b82c33dccb358a19ce5768734625680059) Plan card (preview, not shipped): who took them. As each row leaves, its taker's face comes into the foot at the same moment; agents breathe until North reports back; rest on a face for what they took
+- Dec 20 · [`fb4f3f1`](https://github.com/Hulewat/north-prototype/commit/fb4f3f174b9141847aae0c07dcd8dd6b2134d641) Plan card, second pass (preview, not shipped): × keeps a row without the card jumping; resting on a row shows why and what happens (a tap on the phone); Hand off 1–N names only North's rows; handed rows leave one by one, leaving what's still yours; Still yours opens the item; the report says where each stands, no ticks
 - Dec 18 · [`2a3c184`](https://github.com/Hulewat/north-prototype/commit/2a3c184f6db4a097b9d0970768b2e54ee3e62532) Seth's Dec 18 answers: cut tile names on hover, one status per company number, centred pages at 2560, Your Day one right edge, calendar switch left when it wraps
 - Dec 17 · [`555db00`](https://github.com/Hulewat/north-prototype/commit/555db00aa564458932370f2de8abd11ee975b8c7) Dashboard on the hierarchy: titles, board and open tile in words; phone tile percents take the tile's colour like desktop; lint names each desktop place (LINT_PROGRESS) and the desk area's real time is written down
 - Dec 17 · [`5e94444`](https://github.com/Hulewat/north-prototype/commit/5e944440ec08c52f6daedbb0344dd30152af293d) Long content is cut and the rest is a click away (LongText, the description tooltip); inside a tile or row it's only cut; lint 12 and heavy.js check it (Seth, Dec 17)
@@ -301,8 +299,11 @@ Data. Lives in `App.jsx` KeyMetrics, `mhome.jsx` MGoals, any line naming `.k-her
 
 ## Card
 
-Surfaces. Lives in `App.jsx` ArrChart, any line naming `.card`, `.surface`, `.card-head`, `.card-head-r`, `.card-foot`. [Its README](../../design-system/project/components/Card/README.md). 31 changes since the Dec 2 handoff, 57 in all.
+Surfaces. Lives in `App.jsx` ArrChart, any line naming `.card`, `.surface`, `.card-head`, `.card-head-r`, `.card-foot`. [Its README](../../design-system/project/components/Card/README.md). 34 changes since the Dec 2 handoff, 60 in all.
 
+- Dec 21 · [`105a6c0`](https://github.com/Hulewat/north-prototype/commit/105a6c000be556c8aa7739f5c1d3185735df6915) The answer's row of icons as it was (Copy, Export, Share, Google Chat, Watch, Riley's face); its menus as they were
+- Dec 21 · [`dea4e8f`](https://github.com/Hulewat/north-prototype/commit/dea4e8f05444bfbdb4c8f20d0a195d62aa7b339f) Share's menu: an icon and a name each; Riley back in the row of icons
+- Dec 21 · [`27ca76e`](https://github.com/Hulewat/north-prototype/commit/27ca76e38e0749be1fd38900af50b10ee2f1b74c) Audit fixes: files beside the talk with a × (no fold glyph), three icons under an answer (Google Chat and downloads in Share), the tray on the latest answer, Bring in as a line, the Watch tip goes on any click, asking again goes back to the conversation, no @ hint line, phone menu: Chats first
 - Dec 18 · [`e05f249`](https://github.com/Hulewat/north-prototype/commit/e05f249c19028d05f5161e327ea9fb84dc510be8) The phone: Watching (the list and its sheet, one with desktop's), Files shared in conversations, the routine store's cards with when (How often, Day, Time); a chat card's buttons are the chat's and its moves sit on its one inset; lints 38 and 39 (Seth: we need watching and routines and files; these buttons are way too big; the same padding on the left as the bottom)
 - Dec 18 · [`42bb4d2`](https://github.com/Hulewat/north-prototype/commit/42bb4d2f6bf6d86fb7a233e25f30ad88ddd177e0) The narrow desktop (561-960) is the desktop on its rail: the retired phone UI is gone at every width, pages re-lay out by their own width, turn() runs there; a skinny board list drops its right side; lints 36 and 37 (Seth: 9 is old ui; when we get this skinny remove the right side content)
 - Dec 18 · [`2a3c184`](https://github.com/Hulewat/north-prototype/commit/2a3c184f6db4a097b9d0970768b2e54ee3e62532) Seth's Dec 18 answers: cut tile names on hover, one status per company number, centred pages at 2560, Your Day one right edge, calendar switch left when it wraps
@@ -364,8 +365,16 @@ Surfaces. Lives in `App.jsx` ArrChart, any line naming `.card`, `.surface`, `.ca
 
 ## Sidebar
 
-Surfaces. Lives in `App.jsx` Sidebar, `chat.jsx` syncRail, `chat.jsx` sideOver, any line naming `.side`, `.side-rail`, `.side-over`, `.side-open`, `.side-leaving`, `.side-home`, `.side-foot`, `.side-head`, `.nav-row`, `.nav-sec`, `.nav-list`. [Its README](../../design-system/project/components/Sidebar/README.md). 12 changes since the Dec 2 handoff, 25 in all.
+Surfaces. Lives in `App.jsx` Sidebar, `chat.jsx` syncRail, `chat.jsx` sideOver, any line naming `.side`, `.side-rail`, `.side-over`, `.side-open`, `.side-leaving`, `.side-home`, `.side-foot`, `.side-head`, `.nav-row`, `.nav-sec`, `.nav-list`. [Its README](../../design-system/project/components/Sidebar/README.md). 20 changes since the Dec 2 handoff, 33 in all.
 
+- Dec 21 · [`0a8aa16`](https://github.com/Hulewat/north-prototype/commit/0a8aa161068c1f9cbabfb7a28b85e08480b2c7f3) One 48px top line: page top bars, their docked filters and chat bar, the chat head and the sidebar's North row all on it
+- Dec 21 · [`083ac2b`](https://github.com/Hulewat/north-prototype/commit/083ac2bf71e1bd327fcb60a5d189e65da4fca2d2) Sidebar chats: Direct messages and North, not Recents
+- Dec 21 · [`9887261`](https://github.com/Hulewat/north-prototype/commit/98872612e0dd48809566c266c80affdf0942095b) Demo list's move on the title line and the page's width; full chat head 48; account menu rows are the sidebar's rows; backlog: sidebar under the chat on a small window
+- Dec 21 · [`7cfa043`](https://github.com/Hulewat/north-prototype/commit/7cfa0435f17b4481e80d4c4251adcb60417d0d86) Teams is a row like Agents, opening its teams under it
+- Dec 21 · [`4c72293`](https://github.com/Hulewat/north-prototype/commit/4c722936ad0704dc7c58e00224191bd49375e7cb) Sidebar: More holds Agents, Company Health, ARR movement and Teams (as the phone's menu); the account row has a chevron and holds Settings, Mobile view, Back to Turbo; the chat's head is the conversation's name, renamed in place
+- Dec 21 · [`0aca2d3`](https://github.com/Hulewat/north-prototype/commit/0aca2d3cc0e8b49171a29bb4309292d149d00114) One sidebar like Claude's: the pages, then Recents (just your chats), then you; Settings, Mobile view and Back to Turbo in the account menu; one fold, nothing folds on its own
+- Dec 21 · [`dd60953`](https://github.com/Hulewat/north-prototype/commit/dd609530056e6acd3e3552f8754b69457f1bdae7) Act pages slide on and off the chat (Back returns to the chat), visuals wait on North's mark and appear, pick a slide = toast with Undo, sidebar fold hidden in the full chat, conversations rise in, settings glyph
+- Dec 20 · [`0adedc9`](https://github.com/Hulewat/north-prototype/commit/0adedc98dd42ff6d5e9a612ae3f25a34ce8155d5) Report back (preview, not shipped): North says it's on it, then comes back with where each hand-off stands; no ticks until done
 - Dec 19 · [`c6a3b54`](https://github.com/Hulewat/north-prototype/commit/c6a3b546fadbb25e4e4f72f6eeba1d04854414d3) Below 960 the rail's button slides the whole sidebar out over the page, as Linear does (Seth: yes like linear); Esc, a tap off it (which does nothing else) or a place picked puts it back; rules and spec
 - Dec 18 · [`42bb4d2`](https://github.com/Hulewat/north-prototype/commit/42bb4d2f6bf6d86fb7a233e25f30ad88ddd177e0) The narrow desktop (561-960) is the desktop on its rail: the retired phone UI is gone at every width, pages re-lay out by their own width, turn() runs there; a skinny board list drops its right side; lints 36 and 37 (Seth: 9 is old ui; when we get this skinny remove the right side content)
 - Dec 17 · [`86bd0d0`](https://github.com/Hulewat/north-prototype/commit/86bd0d06a8d3c0c155f7e04ce61389140620b06a) Breakdown pages: the eyebrow is one Back named for where it goes, centred; a status sits on the figures' baseline; the read on the name (Seth, Dec 17)
@@ -410,8 +419,18 @@ Cards. Lives in `teams.jsx` DeckCover, `files.jsx` DeckView, any line naming `.t
 
 ## NeedsYou
 
-Cards. Lives in `goals.jsx` NeedsYou, any line naming `.nd-…`. [Its README](../../design-system/project/components/NeedsYou/README.md). 14 changes since the Dec 2 handoff, 38 in all.
+Cards. Lives in `goals.jsx` NeedsYou, any line naming `.nd-…`. [Its README](../../design-system/project/components/NeedsYou/README.md). 24 changes since the Dec 2 handoff, 48 in all.
 
+- Dec 21 · [`e421abb`](https://github.com/Hulewat/north-prototype/commit/e421abb9c77a7ce5c35f00a8ff08ff61cb00fbb5) Side panel shows the thing you act on: visuals made in front of you with feedback (moves only when done), the two closing slides, the call; a meeting's task opens itself from Your Day and the phone deck; the list folds at 1024 (Seth, Dec 21)
+- Dec 20 · [`95115b6`](https://github.com/Hulewat/north-prototype/commit/95115b652abac4e8fba0a7fff6e98e06c14ef676) Every task the title counts has a row: the tasks a meeting left you are rows on Your Day (who asked, the task, Open) and cards in the phone's stack, and yours in the plan; 'What do I need to do today?' answers with the plan in Your Day's counts, desktop and phone; the plan's opened row says 'Let Caleb' / 'Keep it' at the system's button size; the phone's hand-off: the thread comes back to the rows first, stays put while they move (north:unstick), and the stack lands where In progress sits (the phone's move stand-in no longer narrows the rows)
+- Dec 20 · [`0281c55`](https://github.com/Hulewat/north-prototype/commit/0281c55044a470a4092d6222b67d3302c9db23ae) The phone's hand-off goes to the chat, as desktop's does: your words, North's line with the plan, Perfect, and where they stand, in one conversation (away, a toast's See brings you back); the hand-off card in North's own blues, held subtle, its move cream with no edge; on desktop it's the ask bar's width and says Hand off, one width with the rows' buttons; North's next lines in a report in the Ask North gradient; a date never breaks from its month; 'Here's where the 4 tasks stand'
+- Dec 20 · [`c869e6c`](https://github.com/Hulewat/north-prototype/commit/c869e6cf831bf255b02eba70e1c833259421887e) Our example: 8 tasks handed off by 4 faces, one of them an agent (Riley refreshes the Q4 forecast); each agent take counts as its own task in the title
+- Dec 20 · [`647076a`](https://github.com/Hulewat/north-prototype/commit/647076a9127eb1776bda1a9199d46c0c19fcf7a3) The hand-off card: an arrow in a circle (so it stays one line on the phone), its face and arrow on the list's own columns, its gradient drifting slowly (motion-spec say.drift; still under reduced motion)
+- Dec 20 · [`8200110`](https://github.com/Hulewat/north-prototype/commit/8200110116065e250ca65cc51c19b2822bbeb5fa) One width for a list's buttons (rule + eqw.js + lint 45, proven on the build before: 76-128px, now one width); Your Day's 'All 7 tasks can be handed off · Hand off' heads the list; the phone's Your Day has the same line above its calls (Hand off raises the plan); lint's plan place keeps a row the phone's way
+- Dec 20 · [`6e6a786`](https://github.com/Hulewat/north-prototype/commit/6e6a786deb65be588a81a5d2f65c5ddbeac73b46) Your Day: the list counts what its title counts. The agents' three are rows of their own again (Let Marco, Let Calvin, Let Orin), 'See N more' is all the rest, and the last row says what it counts: 'All 7 tasks can be handed off · Hand off'
+- Dec 20 · [`eef68dc`](https://github.com/Hulewat/north-prototype/commit/eef68dc652c1295c64acb6828932b249ea2d870c) Hand off, one way: Your Day's last row is 'All 7 can be handed off · Hand off', which opens the plan to check (the same as saying it); every 'do it all' wording (take care of all, do them all, approve all) is the plan first, never done on the spot; saying it no longer shows a ticked line over the page as the conversation opens; an opened row's move is a button, Hand off (Keep it beside it on the phone)
+- Dec 20 · [`fb4f3f1`](https://github.com/Hulewat/north-prototype/commit/fb4f3f174b9141847aae0c07dcd8dd6b2134d641) Plan card, second pass (preview, not shipped): × keeps a row without the card jumping; resting on a row shows why and what happens (a tap on the phone); Hand off 1–N names only North's rows; handed rows leave one by one, leaving what's still yours; Still yours opens the item; the report says where each stands, no ticks
+- Dec 20 · [`0adedc9`](https://github.com/Hulewat/north-prototype/commit/0adedc98dd42ff6d5e9a612ae3f25a34ce8155d5) Report back (preview, not shipped): North says it's on it, then comes back with where each hand-off stands; no ticks until done
 - Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day, Work, Sam's board, the phone's calls and Work; needs-voice.js). 'Take care of these' plans the lot as one card (asks.jsx PlanCard): who'd take each, what's still yours; one OK hands them off. Pacing in motion-spec.js say; rules, spec, DraftCard and the catch-up updated
 - Dec 18 · [`801f26b`](https://github.com/Hulewat/north-prototype/commit/801f26babd84c8d92394603e1ead25595fbfc0f5) A routine's second move is Edit, North's outline with no fill, on desktop and the phone (Cancel too while editing); lint 40 (Seth: just blue outline button no fill and dont say it)
 - Dec 18 · [`42bb4d2`](https://github.com/Hulewat/north-prototype/commit/42bb4d2f6bf6d86fb7a233e25f30ad88ddd177e0) The narrow desktop (561-960) is the desktop on its rail: the retired phone UI is gone at every width, pages re-lay out by their own width, turn() runs there; a skinny board list drops its right side; lints 36 and 37 (Seth: 9 is old ui; when we get this skinny remove the right side content)
@@ -559,8 +578,23 @@ Cards. Lives in `routines.jsx` RoutineCard, `routines.jsx` RoutineSheet, `agents
 
 ## Button
 
-Actions. Lives in any line naming `.rt-b`, `.cc-btn`, `.rt-see`. [Its README](../../design-system/project/components/Button/README.md). 26 changes since the Dec 2 handoff, 38 in all.
+Actions. Lives in any line naming `.rt-b`, `.cc-btn`, `.rt-see`. [Its README](../../design-system/project/components/Button/README.md). 41 changes since the Dec 2 handoff, 53 in all.
 
+- Dec 21 · [`9887261`](https://github.com/Hulewat/north-prototype/commit/98872612e0dd48809566c266c80affdf0942095b) Demo list's move on the title line and the page's width; full chat head 48; account menu rows are the sidebar's rows; backlog: sidebar under the chat on a small window
+- Dec 21 · [`fe7e332`](https://github.com/Hulewat/north-prototype/commit/fe7e332bdbf2afda8dcd672d7a5c342a88c35437) Demo list: what to do, each one's ARR, Send Sam the list; chat head title left and smaller; suggestions inside the bar; the chat feathers above the bar
+- Dec 21 · [`8573fd9`](https://github.com/Hulewat/north-prototype/commit/8573fd94fa88729fec1ba52846835c5c9a6c0682) Needs your eyes checks off; demo list ranked; chat title on the column; Back labels navy
+- Dec 21 · [`10d1110`](https://github.com/Hulewat/north-prototype/commit/10d11101dc85291eb023849853438408289055a4) Panel: North's working mark and one bar (the chat's) for notes; pick a slide by clicking it, big; no Not now; finished work says what it found under the title once; its button closes it; the conversations list folds; an agent's Open in the chat keeps its thread (Seth, Dec 21)
+- Dec 21 · [`e421abb`](https://github.com/Hulewat/north-prototype/commit/e421abb9c77a7ce5c35f00a8ff08ff61cb00fbb5) Side panel shows the thing you act on: visuals made in front of you with feedback (moves only when done), the two closing slides, the call; a meeting's task opens itself from Your Day and the phone deck; the list folds at 1024 (Seth, Dec 21)
+- Dec 21 · [`1678924`](https://github.com/Hulewat/north-prototype/commit/16789246c3cac3e5a359de7e0c1883e9dd19ef5c) WIP desktop: a job or a meeting's task opens beside the talk (SideDoc SideWork); a call opens its file beside; cards without a foot keep their bottom edge (not yet styled; the UX audit picks it up)
+- Dec 21 · [`7d01319`](https://github.com/Hulewat/north-prototype/commit/7d0131902d305707b47a60dcc2147d954e98b2be) Phone: North talks in, the plan as two cards, desktop's 8 tasks, a finished task opens; one hand-off lifts as its line; rows open in place; the chat grows out of Your Day's card
+- Dec 20 · [`95115b6`](https://github.com/Hulewat/north-prototype/commit/95115b652abac4e8fba0a7fff6e98e06c14ef676) Every task the title counts has a row: the tasks a meeting left you are rows on Your Day (who asked, the task, Open) and cards in the phone's stack, and yours in the plan; 'What do I need to do today?' answers with the plan in Your Day's counts, desktop and phone; the plan's opened row says 'Let Caleb' / 'Keep it' at the system's button size; the phone's hand-off: the thread comes back to the rows first, stays put while they move (north:unstick), and the stack lands where In progress sits (the phone's move stand-in no longer narrows the rows)
+- Dec 20 · [`0281c55`](https://github.com/Hulewat/north-prototype/commit/0281c55044a470a4092d6222b67d3302c9db23ae) The phone's hand-off goes to the chat, as desktop's does: your words, North's line with the plan, Perfect, and where they stand, in one conversation (away, a toast's See brings you back); the hand-off card in North's own blues, held subtle, its move cream with no edge; on desktop it's the ask bar's width and says Hand off, one width with the rows' buttons; North's next lines in a report in the Ask North gradient; a date never breaks from its month; 'Here's where the 4 tasks stand'
+- Dec 20 · [`647076a`](https://github.com/Hulewat/north-prototype/commit/647076a9127eb1776bda1a9199d46c0c19fcf7a3) The hand-off card: an arrow in a circle (so it stays one line on the phone), its face and arrow on the list's own columns, its gradient drifting slowly (motion-spec say.drift; still under reduced motion)
+- Dec 20 · [`8200110`](https://github.com/Hulewat/north-prototype/commit/8200110116065e250ca65cc51c19b2822bbeb5fa) One width for a list's buttons (rule + eqw.js + lint 45, proven on the build before: 76-128px, now one width); Your Day's 'All 7 tasks can be handed off · Hand off' heads the list; the phone's Your Day has the same line above its calls (Hand off raises the plan); lint's plan place keeps a row the phone's way
+- Dec 20 · [`eef68dc`](https://github.com/Hulewat/north-prototype/commit/eef68dc652c1295c64acb6828932b249ea2d870c) Hand off, one way: Your Day's last row is 'All 7 can be handed off · Hand off', which opens the plan to check (the same as saying it); every 'do it all' wording (take care of all, do them all, approve all) is the plan first, never done on the spot; saying it no longer shows a ticked line over the page as the conversation opens; an opened row's move is a button, Hand off (Keep it beside it on the phone)
+- Dec 20 · [`4ab8354`](https://github.com/Hulewat/north-prototype/commit/4ab8354395f617e4c4159518ff9414d01ab18ebe) Plan card (preview): who does what is said, not picked. The picker goes; a row on hover shows one move (take it off the plan). Anyone North knows can be named; 'take Lisa off 4', 'just Marco on 4', 'remove 3' work; the chat's field says what to say while a plan is listening
+- Dec 20 · [`662096c`](https://github.com/Hulewat/north-prototype/commit/662096cbcbf395119ffbea53d625f56fc129b044) Plan card (preview): a row is quiet at rest; on it, it lifts onto its own paper (the hand-off's first beat) and shows its two moves, Someone else (a picker under the line: whoever you pick leads, who had it works with them) and Keep it yourself; the arrow goes, Hand off just this one is words in the opened row; opening a row no longer pulls the chat
+- Dec 20 · [`a19fa5a`](https://github.com/Hulewat/north-prototype/commit/a19fa5a5f2bb7f30ee0af36b7779e698dbd0a6c8) Plan card (preview): rows open on a click, in place (no hover tip); a one-line row centres its line, moves on the row's centre line; In progress shimmers as Work's jobs do (LetterLight sets its first colours before paint); North's next line lands right under the card (the room is handed on, not left as a gap); the report groups by where each one stands (Done, Under way, Waiting on a reply), each with the face that has it and its thing as the system's outlined button (Orin's list, Calvin's invites)
 - Dec 18 · [`801f26b`](https://github.com/Hulewat/north-prototype/commit/801f26babd84c8d92394603e1ead25595fbfc0f5) A routine's second move is Edit, North's outline with no fill, on desktop and the phone (Cancel too while editing); lint 40 (Seth: just blue outline button no fill and dont say it)
 - Dec 18 · [`e05f249`](https://github.com/Hulewat/north-prototype/commit/e05f249c19028d05f5161e327ea9fb84dc510be8) The phone: Watching (the list and its sheet, one with desktop's), Files shared in conversations, the routine store's cards with when (How often, Day, Time); a chat card's buttons are the chat's and its moves sit on its one inset; lints 38 and 39 (Seth: we need watching and routines and files; these buttons are way too big; the same padding on the left as the bottom)
 - Dec 18 · [`42bb4d2`](https://github.com/Hulewat/north-prototype/commit/42bb4d2f6bf6d86fb7a233e25f30ad88ddd177e0) The narrow desktop (561-960) is the desktop on its rail: the retired phone UI is gone at every width, pages re-lay out by their own width, turn() runs there; a skinny board list drops its right side; lints 36 and 37 (Seth: 9 is old ui; when we get this skinny remove the right side content)
@@ -664,8 +698,15 @@ Voice. Lives in `teams.jsx` Sec, `mteam.jsx` Sec, any line naming `.dh-s`, `.dh-
 
 ## ListRow
 
-Lists. Lives in `goals.jsx` NeedRow, any line naming `.nd-(a|f|in|w|x|sz|sz-in)`. [Its README](../../design-system/project/components/ListRow/README.md). 7 changes since the Dec 2 handoff, 14 in all.
+Lists. Lives in `goals.jsx` NeedRow, any line naming `.nd-(a|f|in|w|x|sz|sz-in)`. [Its README](../../design-system/project/components/ListRow/README.md). 14 changes since the Dec 2 handoff, 21 in all.
 
+- Dec 21 · [`e421abb`](https://github.com/Hulewat/north-prototype/commit/e421abb9c77a7ce5c35f00a8ff08ff61cb00fbb5) Side panel shows the thing you act on: visuals made in front of you with feedback (moves only when done), the two closing slides, the call; a meeting's task opens itself from Your Day and the phone deck; the list folds at 1024 (Seth, Dec 21)
+- Dec 20 · [`95115b6`](https://github.com/Hulewat/north-prototype/commit/95115b652abac4e8fba0a7fff6e98e06c14ef676) Every task the title counts has a row: the tasks a meeting left you are rows on Your Day (who asked, the task, Open) and cards in the phone's stack, and yours in the plan; 'What do I need to do today?' answers with the plan in Your Day's counts, desktop and phone; the plan's opened row says 'Let Caleb' / 'Keep it' at the system's button size; the phone's hand-off: the thread comes back to the rows first, stays put while they move (north:unstick), and the stack lands where In progress sits (the phone's move stand-in no longer narrows the rows)
+- Dec 20 · [`0281c55`](https://github.com/Hulewat/north-prototype/commit/0281c55044a470a4092d6222b67d3302c9db23ae) The phone's hand-off goes to the chat, as desktop's does: your words, North's line with the plan, Perfect, and where they stand, in one conversation (away, a toast's See brings you back); the hand-off card in North's own blues, held subtle, its move cream with no edge; on desktop it's the ask bar's width and says Hand off, one width with the rows' buttons; North's next lines in a report in the Ask North gradient; a date never breaks from its month; 'Here's where the 4 tasks stand'
+- Dec 20 · [`647076a`](https://github.com/Hulewat/north-prototype/commit/647076a9127eb1776bda1a9199d46c0c19fcf7a3) The hand-off card: an arrow in a circle (so it stays one line on the phone), its face and arrow on the list's own columns, its gradient drifting slowly (motion-spec say.drift; still under reduced motion)
+- Dec 20 · [`8200110`](https://github.com/Hulewat/north-prototype/commit/8200110116065e250ca65cc51c19b2822bbeb5fa) One width for a list's buttons (rule + eqw.js + lint 45, proven on the build before: 76-128px, now one width); Your Day's 'All 7 tasks can be handed off · Hand off' heads the list; the phone's Your Day has the same line above its calls (Hand off raises the plan); lint's plan place keeps a row the phone's way
+- Dec 20 · [`6e6a786`](https://github.com/Hulewat/north-prototype/commit/6e6a786deb65be588a81a5d2f65c5ddbeac73b46) Your Day: the list counts what its title counts. The agents' three are rows of their own again (Let Marco, Let Calvin, Let Orin), 'See N more' is all the rest, and the last row says what it counts: 'All 7 tasks can be handed off · Hand off'
+- Dec 20 · [`eef68dc`](https://github.com/Hulewat/north-prototype/commit/eef68dc652c1295c64acb6828932b249ea2d870c) Hand off, one way: Your Day's last row is 'All 7 can be handed off · Hand off', which opens the plan to check (the same as saying it); every 'do it all' wording (take care of all, do them all, approve all) is the plan first, never done on the spot; saying it no longer shows a ticked line over the page as the conversation opens; an opened row's move is a button, Hand off (Keep it beside it on the phone)
 - Dec 18 · [`801f26b`](https://github.com/Hulewat/north-prototype/commit/801f26babd84c8d92394603e1ead25595fbfc0f5) A routine's second move is Edit, North's outline with no fill, on desktop and the phone (Cancel too while editing); lint 40 (Seth: just blue outline button no fill and dont say it)
 - Dec 18 · [`42bb4d2`](https://github.com/Hulewat/north-prototype/commit/42bb4d2f6bf6d86fb7a233e25f30ad88ddd177e0) The narrow desktop (561-960) is the desktop on its rail: the retired phone UI is gone at every width, pages re-lay out by their own width, turn() runs there; a skinny board list drops its right side; lints 36 and 37 (Seth: 9 is old ui; when we get this skinny remove the right side content)
 - Dec 18 · [`8543e2a`](https://github.com/Hulewat/north-prototype/commit/8543e2adbf7953f15c4d7bd2ecfade14f62f0bb0) Type never grows as the window narrows: the narrow desktop keeps desktop sizes, the Agents strip's captions step down with their pictures; lint 34
@@ -752,8 +793,10 @@ Lists. Lives in `work.jsx` WorkRows, `work.jsx` ProgTile, `mwork.jsx` MWork. [It
 
 ## Toast
 
-Chat. Lives in `chat.jsx` Toast, any line naming `.chat-toast`, `.chat-toast-…`. [Its README](../../design-system/project/components/Toast/README.md). 6 changes since the Dec 2 handoff, 7 in all.
+Chat. Lives in `chat.jsx` Toast, any line naming `.chat-toast`, `.chat-toast-…`. [Its README](../../design-system/project/components/Toast/README.md). 8 changes since the Dec 2 handoff, 9 in all.
 
+- Dec 21 · [`0c4b5e8`](https://github.com/Hulewat/north-prototype/commit/0c4b5e86f6fa53d0217b53ef934aa4baf4a0328d) Toast: centred over the chat bar, slides up on and down off, Undo without underline
+- Dec 21 · [`dd60953`](https://github.com/Hulewat/north-prototype/commit/dd609530056e6acd3e3552f8754b69457f1bdae7) Act pages slide on and off the chat (Back returns to the chat), visuals wait on North's mark and appear, pick a slide = toast with Undo, sidebar fold hidden in the full chat, conversations rise in, settings glyph
 - Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) Colours: every repeated colour has a name (64 added, 14 near-twins switched; 19 pages pixel-identical); tokens.js fails on a repeated colour without one
 - Dec 14 · [`3541704`](https://github.com/Hulewat/north-prototype/commit/3541704f7396d8d1c56498405358406c72919c0d) Surfaces: Toast is the chat's own toast (its own component now), held while pointed at, back a moment after it goes
 - Dec 9 · [`871060b`](https://github.com/Hulewat/north-prototype/commit/871060b9536a8ca19a49db83086e74ec0e294a8a) Type: snap off-scale sizes to 11 12 13 14 15 16 20 24 28 32 36 40 44 (494 declarations; display sizes 48+ and sub-10 initials untouched)
@@ -779,8 +822,20 @@ Chat. Lives in `chat.jsx` NewLive, any line naming `.ch-new`, `.chat-empty`, `.c
 
 ## Thread
 
-Chat. Lives in any line naming `.ch-msg`, `.chat-list`, `.ch-text`, `.ch-caret`. [Its README](../../design-system/project/components/Thread/README.md). 8 changes since the Dec 2 handoff, 17 in all.
+Chat. Lives in any line naming `.ch-msg`, `.chat-list`, `.ch-text`, `.ch-caret`. [Its README](../../design-system/project/components/Thread/README.md). 20 changes since the Dec 2 handoff, 29 in all.
 
+- Dec 21 · [`fe7e332`](https://github.com/Hulewat/north-prototype/commit/fe7e332bdbf2afda8dcd672d7a5c342a88c35437) Demo list: what to do, each one's ARR, Send Sam the list; chat head title left and smaller; suggestions inside the bar; the chat feathers above the bar
+- Dec 21 · [`27ca76e`](https://github.com/Hulewat/north-prototype/commit/27ca76e38e0749be1fd38900af50b10ee2f1b74c) Audit fixes: files beside the talk with a × (no fold glyph), three icons under an answer (Google Chat and downloads in Share), the tray on the latest answer, Bring in as a line, the Watch tip goes on any click, asking again goes back to the conversation, no @ hint line, phone menu: Chats first
+- Dec 21 · [`0aca2d3`](https://github.com/Hulewat/north-prototype/commit/0aca2d3cc0e8b49171a29bb4309292d149d00114) One sidebar like Claude's: the pages, then Recents (just your chats), then you; Settings, Mobile view and Back to Turbo in the account menu; one fold, nothing folds on its own
+- Dec 21 · [`dd60953`](https://github.com/Hulewat/north-prototype/commit/dd609530056e6acd3e3552f8754b69457f1bdae7) Act pages slide on and off the chat (Back returns to the chat), visuals wait on North's mark and appear, pick a slide = toast with Undo, sidebar fold hidden in the full chat, conversations rise in, settings glyph
+- Dec 21 · [`c343e35`](https://github.com/Hulewat/north-prototype/commit/c343e3572e5d511fb202f7d18ef6d17b9234ae15) Work opens as the work: visuals lead a visuals job, title-only thread head, one Back, fold icons on one line, field on the column, act items take over the whole chat
+- Dec 21 · [`10d1110`](https://github.com/Hulewat/north-prototype/commit/10d11101dc85291eb023849853438408289055a4) Panel: North's working mark and one bar (the chat's) for notes; pick a slide by clicking it, big; no Not now; finished work says what it found under the title once; its button closes it; the conversations list folds; an agent's Open in the chat keeps its thread (Seth, Dec 21)
+- Dec 21 · [`e421abb`](https://github.com/Hulewat/north-prototype/commit/e421abb9c77a7ce5c35f00a8ff08ff61cb00fbb5) Side panel shows the thing you act on: visuals made in front of you with feedback (moves only when done), the two closing slides, the call; a meeting's task opens itself from Your Day and the phone deck; the list folds at 1024 (Seth, Dec 21)
+- Dec 21 · [`59c43cd`](https://github.com/Hulewat/north-prototype/commit/59c43cd8c7e7aebb5f9fee5c584d7c532bc4f115) Desktop chat: the plan and the report come in after North's words (CardAfter, a chart's CardIn); the thread keeps your question (or what North posted later) at the top in every mode
+- Dec 21 · [`dc789b6`](https://github.com/Hulewat/north-prototype/commit/dc789b63c87608b9e3f5e8a9f2dd9a7f58092e92) The ceiling's job chart is the design system's Range, fed its numbers; Needs your eyes numbered, divided, opens its thing in place on the phone; I'll do it flies the row down; both cards' edges whole
+- Dec 21 · [`7d01319`](https://github.com/Hulewat/north-prototype/commit/7d0131902d305707b47a60dcc2147d954e98b2be) Phone: North talks in, the plan as two cards, desktop's 8 tasks, a finished task opens; one hand-off lifts as its line; rows open in place; the chat grows out of Your Day's card
+- Dec 20 · [`a19fa5a`](https://github.com/Hulewat/north-prototype/commit/a19fa5a5f2bb7f30ee0af36b7779e698dbd0a6c8) Plan card (preview): rows open on a click, in place (no hover tip); a one-line row centres its line, moves on the row's centre line; In progress shimmers as Work's jobs do (LetterLight sets its first colours before paint); North's next line lands right under the card (the room is handed on, not left as a gap); the report groups by where each one stands (Done, Under way, Waiting on a reply), each with the face that has it and its thing as the system's outlined button (Orin's list, Calvin's invites)
+- Dec 20 · [`7dafe66`](https://github.com/Hulewat/north-prototype/commit/7dafe668ad454b339b567db371b83d5afd807fd0) Plan card (preview, not shipped): hand-off on North's card stack. All: rows lift together, gather into one stack as the list closes, set down, face pops into the front card. One: lifts and settles onto the stack. In progress is the stack (edges bring the next forward). Conversation holds still: the message keeps its height, and a post to another thread no longer pulls this one to its bottom
 - Dec 18 · [`42bb4d2`](https://github.com/Hulewat/north-prototype/commit/42bb4d2f6bf6d86fb7a233e25f30ad88ddd177e0) The narrow desktop (561-960) is the desktop on its rail: the retired phone UI is gone at every width, pages re-lay out by their own width, turn() runs there; a skinny board list drops its right side; lints 36 and 37 (Seth: 9 is old ui; when we get this skinny remove the right side content)
 - Dec 15 · [`b8f3f4d`](https://github.com/Hulewat/north-prototype/commit/b8f3f4df48e666d54e91fcd0ca21a28d716deb7f) Turn marks boxes with data-turn (React rewrote a class mid-turn); a question asked from a page lands in the chat before it shows; the talk's column moves in step with a file; check: lateness only for what was on screen, sidebar fold is movement
 - Dec 15 · [`49387e7`](https://github.com/Hulewat/north-prototype/commit/49387e72ee8804120382b9919125da6a06a7d1a8) One transition in North: pages, Ask North, ⌘K, conversations and file pages turn through turn.js; north-turns.js checks every open and close
@@ -802,8 +857,16 @@ Chat. Lives in any line naming `.ch-msg`, `.chat-list`, `.ch-text`, `.ch-caret`.
 
 ## ConversationList
 
-Chat. Lives in `chat.jsx` ChatsRail, any line naming `.chs-…`. [Its README](../../design-system/project/components/ConversationList/README.md). 13 changes since the Dec 2 handoff, 25 in all.
+Chat. Lives in `chat.jsx` ChatsRail, any line naming `.chs-…`. [Its README](../../design-system/project/components/ConversationList/README.md). 21 changes since the Dec 2 handoff, 33 in all.
 
+- Dec 21 · [`083ac2b`](https://github.com/Hulewat/north-prototype/commit/083ac2bf71e1bd327fcb60a5d189e65da4fca2d2) Sidebar chats: Direct messages and North, not Recents
+- Dec 21 · [`0aca2d3`](https://github.com/Hulewat/north-prototype/commit/0aca2d3cc0e8b49171a29bb4309292d149d00114) One sidebar like Claude's: the pages, then Recents (just your chats), then you; Settings, Mobile view and Back to Turbo in the account menu; one fold, nothing folds on its own
+- Dec 21 · [`ff23357`](https://github.com/Hulewat/north-prototype/commit/ff233572a1b2d71297517d35d0c3744d2671fcf8) Full chat: the list of conversations, a new chat's texture and the topic index start at the head's line (--chat-head)
+- Dec 21 · [`dd60953`](https://github.com/Hulewat/north-prototype/commit/dd609530056e6acd3e3552f8754b69457f1bdae7) Act pages slide on and off the chat (Back returns to the chat), visuals wait on North's mark and appear, pick a slide = toast with Undo, sidebar fold hidden in the full chat, conversations rise in, settings glyph
+- Dec 21 · [`10d1110`](https://github.com/Hulewat/north-prototype/commit/10d11101dc85291eb023849853438408289055a4) Panel: North's working mark and one bar (the chat's) for notes; pick a slide by clicking it, big; no Not now; finished work says what it found under the title once; its button closes it; the conversations list folds; an agent's Open in the chat keeps its thread (Seth, Dec 21)
+- Dec 21 · [`e421abb`](https://github.com/Hulewat/north-prototype/commit/e421abb9c77a7ce5c35f00a8ff08ff61cb00fbb5) Side panel shows the thing you act on: visuals made in front of you with feedback (moves only when done), the two closing slides, the call; a meeting's task opens itself from Your Day and the phone deck; the list folds at 1024 (Seth, Dec 21)
+- Dec 20 · [`662096c`](https://github.com/Hulewat/north-prototype/commit/662096cbcbf395119ffbea53d625f56fc129b044) Plan card (preview): a row is quiet at rest; on it, it lifts onto its own paper (the hand-off's first beat) and shows its two moves, Someone else (a picker under the line: whoever you pick leads, who had it works with them) and Keep it yourself; the arrow goes, Hand off just this one is words in the opened row; opening a row no longer pulls the chat
+- Dec 20 · [`d7bf7df`](https://github.com/Hulewat/north-prototype/commit/d7bf7dfc72514553fb647594d057d67ce1210978) Plan card (preview): a row is lit from the cursor (hover.js) and the whole row opens it; the move counts what it hands off (Hand off all 7, both, it)
 - Dec 18 · [`42bb4d2`](https://github.com/Hulewat/north-prototype/commit/42bb4d2f6bf6d86fb7a233e25f30ad88ddd177e0) The narrow desktop (561-960) is the desktop on its rail: the retired phone UI is gone at every width, pages re-lay out by their own width, turn() runs there; a skinny board list drops its right side; lints 36 and 37 (Seth: 9 is old ui; when we get this skinny remove the right side content)
 - Dec 16 · [`a4ce362`](https://github.com/Hulewat/north-prototype/commit/a4ce362bd6de8476385ff8c2923d1acde41884ae) Settings crew: a row isn't a link (Agents says nothing about this agent's progress); it shows, the hover says the rest, desktop and phone
 - Dec 16 · [`70ce37a`](https://github.com/Hulewat/north-prototype/commit/70ce37a73519ea7cb223bb38eb2907591ae6c839) Settings crew: North's tick bar (work.jsx Bar, as it is) instead of the concept page's TickRow; lint flags TickRow borrowed anywhere; lesson logged
@@ -833,8 +896,11 @@ Chat. Lives in `chat.jsx` ChatsRail, any line naming `.chs-…`. [Its README](..
 
 ## Answer
 
-Chat. Lives in `chat.jsx` Answer, any line naming `.ch-north-msg`, `.ch-north-body`, `.ch-update`, `.ch-opts`. [Its README](../../design-system/project/components/Answer/README.md). 8 changes since the Dec 2 handoff, 9 in all.
+Chat. Lives in `chat.jsx` Answer, any line naming `.ch-north-msg`, `.ch-north-body`, `.ch-update`, `.ch-opts`. [Its README](../../design-system/project/components/Answer/README.md). 11 changes since the Dec 2 handoff, 12 in all.
 
+- Dec 21 · [`105a6c0`](https://github.com/Hulewat/north-prototype/commit/105a6c000be556c8aa7739f5c1d3185735df6915) The answer's row of icons as it was (Copy, Export, Share, Google Chat, Watch, Riley's face); its menus as they were
+- Dec 21 · [`dea4e8f`](https://github.com/Hulewat/north-prototype/commit/dea4e8f05444bfbdb4c8f20d0a195d62aa7b339f) Share's menu: an icon and a name each; Riley back in the row of icons
+- Dec 21 · [`27ca76e`](https://github.com/Hulewat/north-prototype/commit/27ca76e38e0749be1fd38900af50b10ee2f1b74c) Audit fixes: files beside the talk with a × (no fold glyph), three icons under an answer (Google Chat and downloads in Share), the tray on the latest answer, Bring in as a line, the Watch tip goes on any click, asking again goes back to the conversation, no @ hint line, phone menu: Chats first
 - Dec 9 · [`3234b2f`](https://github.com/Hulewat/north-prototype/commit/3234b2f9794348ddc4b737ea25fced81a8a5129d) First-run tip and its point are one shape: glass clipped to a single outline with one hairline
 - Dec 9 · [`871060b`](https://github.com/Hulewat/north-prototype/commit/871060b9536a8ca19a49db83086e74ec0e294a8a) Type: snap off-scale sizes to 11 12 13 14 15 16 20 24 28 32 36 40 44 (494 declarations; display sizes 48+ and sub-10 initials untouched)
 - Dec 4 · [`b13f9ad`](https://github.com/Hulewat/north-prototype/commit/b13f9ad85d1f0d64908e738c53661536ed5cb329) Agent answers with a card: its move leads the row on the left (tray folds away), icons right, always visible; done shows in its place
@@ -848,8 +914,11 @@ Chat. Lives in `chat.jsx` Answer, any line naming `.ch-north-msg`, `.ch-north-bo
 
 ## AnswerActions
 
-Chat. Lives in `chat.jsx` AgentActs, `chat.jsx` ActBtn, `chat.jsx` ActIcon, any line naming `.ch-acts`, `.ch-act-l`, `.ch-menu`, `.ch-move-done`, `.ch-later`. [Its README](../../design-system/project/components/AnswerActions/README.md). 7 changes since the Dec 2 handoff, 8 in all.
+Chat. Lives in `chat.jsx` AgentActs, `chat.jsx` ActBtn, `chat.jsx` ActIcon, any line naming `.ch-acts`, `.ch-act-l`, `.ch-menu`, `.ch-move-done`, `.ch-later`. [Its README](../../design-system/project/components/AnswerActions/README.md). 10 changes since the Dec 2 handoff, 11 in all.
 
+- Dec 21 · [`105a6c0`](https://github.com/Hulewat/north-prototype/commit/105a6c000be556c8aa7739f5c1d3185735df6915) The answer's row of icons as it was (Copy, Export, Share, Google Chat, Watch, Riley's face); its menus as they were
+- Dec 21 · [`dea4e8f`](https://github.com/Hulewat/north-prototype/commit/dea4e8f05444bfbdb4c8f20d0a195d62aa7b339f) Share's menu: an icon and a name each; Riley back in the row of icons
+- Dec 21 · [`27ca76e`](https://github.com/Hulewat/north-prototype/commit/27ca76e38e0749be1fd38900af50b10ee2f1b74c) Audit fixes: files beside the talk with a × (no fold glyph), three icons under an answer (Google Chat and downloads in Share), the tray on the latest answer, Bring in as a line, the Watch tip goes on any click, asking again goes back to the conversation, no @ hint line, phone menu: Chats first
 - Dec 16 · [`72eaa6d`](https://github.com/Hulewat/north-prototype/commit/72eaa6d3a59b0d41b2fa0d26c36e2d35e4de4c52) Dropdowns take the surface they sit on: cream on cream (--dd-fill), white on white; the window menu, its list, the chat's and the goal card's menus
 - Dec 10 · [`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97) Engineering source of truth: every timing in source/src/motion-spec.js, generated motion.json, the design system's files in the repo, and the Components viewer on GitHub Pages at /components/ (Try it opens the live prototype)
 - Dec 9 · [`871060b`](https://github.com/Hulewat/north-prototype/commit/871060b9536a8ca19a49db83086e74ec0e294a8a) Type: snap off-scale sizes to 11 12 13 14 15 16 20 24 28 32 36 40 44 (494 declarations; display sizes 48+ and sub-10 initials untouched)
@@ -862,8 +931,37 @@ Chat. Lives in `chat.jsx` AgentActs, `chat.jsx` ActBtn, `chat.jsx` ActIcon, any 
 
 ## DraftCard
 
-Chat. Lives in `asks.jsx` MeetCard, `asks.jsx` SendCard, `asks.jsx` PlanCard, any line naming `.plc`, `.plc-…`. [Its README](../../design-system/project/components/DraftCard/README.md). 6 changes since the Dec 2 handoff, 6 in all.
+Chat. Lives in `asks.jsx` MeetCard, `asks.jsx` SendCard, `asks.jsx` PlanCard, any line naming `.plc`, `.plc-…`. [Its README](../../design-system/project/components/DraftCard/README.md). 35 changes since the Dec 2 handoff, 35 in all.
 
+- Dec 21 · [`5e7587e`](https://github.com/Hulewat/north-prototype/commit/5e7587e3360a7ff8b91cc3a9b7ca75630c34f6d9) Chat home: no title; plan and report cards bring their rows on in turn
+- Dec 21 · [`8573fd9`](https://github.com/Hulewat/north-prototype/commit/8573fd94fa88729fec1ba52846835c5c9a6c0682) Needs your eyes checks off; demo list ranked; chat title on the column; Back labels navy
+- Dec 21 · [`e421abb`](https://github.com/Hulewat/north-prototype/commit/e421abb9c77a7ce5c35f00a8ff08ff61cb00fbb5) Side panel shows the thing you act on: visuals made in front of you with feedback (moves only when done), the two closing slides, the call; a meeting's task opens itself from Your Day and the phone deck; the list folds at 1024 (Seth, Dec 21)
+- Dec 21 · [`1678924`](https://github.com/Hulewat/north-prototype/commit/16789246c3cac3e5a359de7e0c1883e9dd19ef5c) WIP desktop: a job or a meeting's task opens beside the talk (SideDoc SideWork); a call opens its file beside; cards without a foot keep their bottom edge (not yet styled; the UX audit picks it up)
+- Dec 21 · [`dc789b6`](https://github.com/Hulewat/north-prototype/commit/dc789b63c87608b9e3f5e8a9f2dd9a7f58092e92) The ceiling's job chart is the design system's Range, fed its numbers; Needs your eyes numbered, divided, opens its thing in place on the phone; I'll do it flies the row down; both cards' edges whole
+- Dec 21 · [`7d01319`](https://github.com/Hulewat/north-prototype/commit/7d0131902d305707b47a60dcc2147d954e98b2be) Phone: North talks in, the plan as two cards, desktop's 8 tasks, a finished task opens; one hand-off lifts as its line; rows open in place; the chat grows out of Your Day's card
+- Dec 20 · [`95115b6`](https://github.com/Hulewat/north-prototype/commit/95115b652abac4e8fba0a7fff6e98e06c14ef676) Every task the title counts has a row: the tasks a meeting left you are rows on Your Day (who asked, the task, Open) and cards in the phone's stack, and yours in the plan; 'What do I need to do today?' answers with the plan in Your Day's counts, desktop and phone; the plan's opened row says 'Let Caleb' / 'Keep it' at the system's button size; the phone's hand-off: the thread comes back to the rows first, stays put while they move (north:unstick), and the stack lands where In progress sits (the phone's move stand-in no longer narrows the rows)
+- Dec 20 · [`bcfad59`](https://github.com/Hulewat/north-prototype/commit/bcfad592a0b639af011f5b1909f512823cca26d8) Handed off through the plan, the phone's calls let them go (the chat's report says where they are) and the empty section goes, so the calendar comes up under the title as desktop's does
+- Dec 20 · [`0281c55`](https://github.com/Hulewat/north-prototype/commit/0281c55044a470a4092d6222b67d3302c9db23ae) The phone's hand-off goes to the chat, as desktop's does: your words, North's line with the plan, Perfect, and where they stand, in one conversation (away, a toast's See brings you back); the hand-off card in North's own blues, held subtle, its move cream with no edge; on desktop it's the ask bar's width and says Hand off, one width with the rows' buttons; North's next lines in a report in the Ask North gradient; a date never breaks from its month; 'Here's where the 4 tasks stand'
+- Dec 20 · [`8200110`](https://github.com/Hulewat/north-prototype/commit/8200110116065e250ca65cc51c19b2822bbeb5fa) One width for a list's buttons (rule + eqw.js + lint 45, proven on the build before: 76-128px, now one width); Your Day's 'All 7 tasks can be handed off · Hand off' heads the list; the phone's Your Day has the same line above its calls (Hand off raises the plan); lint's plan place keeps a row the phone's way
+- Dec 20 · [`eef68dc`](https://github.com/Hulewat/north-prototype/commit/eef68dc652c1295c64acb6828932b249ea2d870c) Hand off, one way: Your Day's last row is 'All 7 can be handed off · Hand off', which opens the plan to check (the same as saying it); every 'do it all' wording (take care of all, do them all, approve all) is the plan first, never done on the spot; saying it no longer shows a ticked line over the page as the conversation opens; an opened row's move is a button, Hand off (Keep it beside it on the phone)
+- Dec 20 · [`4ab8354`](https://github.com/Hulewat/north-prototype/commit/4ab8354395f617e4c4159518ff9414d01ab18ebe) Plan card (preview): who does what is said, not picked. The picker goes; a row on hover shows one move (take it off the plan). Anyone North knows can be named; 'take Lisa off 4', 'just Marco on 4', 'remove 3' work; the chat's field says what to say while a plan is listening
+- Dec 20 · [`7153f72`](https://github.com/Hulewat/north-prototype/commit/7153f72125346ff3a917ba2cc346f3fe8abd98d6) Plan card (preview): say or type the changes. 'Marco does 4 with Jordan', '4 to Marco', 'keep 3', '2 and 5 are mine', 'Calvin takes the Brightline one', 'yes, but 6 is mine': the card changes where you can see it (the thread doesn't scroll away from it), North says what changed in one line, and a yes hands the rest off. A row is its number or its own words; a kept row can be named and given back
+- Dec 20 · [`662096c`](https://github.com/Hulewat/north-prototype/commit/662096cbcbf395119ffbea53d625f56fc129b044) Plan card (preview): a row is quiet at rest; on it, it lifts onto its own paper (the hand-off's first beat) and shows its two moves, Someone else (a picker under the line: whoever you pick leads, who had it works with them) and Keep it yourself; the arrow goes, Hand off just this one is words in the opened row; opening a row no longer pulls the chat
+- Dec 20 · [`d7bf7df`](https://github.com/Hulewat/north-prototype/commit/d7bf7dfc72514553fb647594d057d67ce1210978) Plan card (preview): a row is lit from the cursor (hover.js) and the whole row opens it; the move counts what it hands off (Hand off all 7, both, it)
+- Dec 20 · [`a19fa5a`](https://github.com/Hulewat/north-prototype/commit/a19fa5a5f2bb7f30ee0af36b7779e698dbd0a6c8) Plan card (preview): rows open on a click, in place (no hover tip); a one-line row centres its line, moves on the row's centre line; In progress shimmers as Work's jobs do (LetterLight sets its first colours before paint); North's next line lands right under the card (the room is handed on, not left as a gap); the report groups by where each one stands (Done, Under way, Waiting on a reply), each with the face that has it and its thing as the system's outlined button (Orin's list, Calvin's invites)
+- Dec 20 · [`a80340c`](https://github.com/Hulewat/north-prototype/commit/a80340cf9293d87a6d3ea98d300a02479a481abd) Plan card (preview): what stays with you is named for why, not 'Still yours': You're keeping (rows you kept with ×), Needs your eyes (rows only you can do), Yours when both; the phone's title the same
+- Dec 20 · [`0774441`](https://github.com/Hulewat/north-prototype/commit/07744416e3cbef97d620a1f70049e10285cd2861) Plan card (preview, not shipped): the hand-off moves down. All: lift, gather into one stack where the first was, the stack moves down to In progress (now at the foot of the card) as the list closes and Still yours rises past it, then sets in and the face pops. One: lift, down, in, the card behind sliding out under it. The card keeps its own gaps so nothing snaps when the list empties; edges hang from the front card's foot
+- Dec 20 · [`7dafe66`](https://github.com/Hulewat/north-prototype/commit/7dafe668ad454b339b567db371b83d5afd807fd0) Plan card (preview, not shipped): hand-off on North's card stack. All: rows lift together, gather into one stack as the list closes, set down, face pops into the front card. One: lifts and settles onto the stack. In progress is the stack (edges bring the next forward). Conversation holds still: the message keeps its height, and a post to another thread no longer pulls this one to its bottom
+- Dec 20 · [`ffac2c2`](https://github.com/Hulewat/north-prototype/commit/ffac2c20634e9aa73b9f676cf5370e42a07ea165) Plan card (preview, not shipped): each row lifts off the list (its own paper and shadow under it), moves down into In progress while lifted, and sets down with its face popping in where the number was; title takes the in-progress shimmer
+- Dec 20 · [`3f8cc75`](https://github.com/Hulewat/north-prototype/commit/3f8cc759e12b17647d9d636aa57a8d3b143399f2) Plan card (preview, not shipped): Home's do-them-all move. Each row lifts and says who has it, then moves down the card into In progress (Home's MovingRow: steps as they happen, tick meter); one row by its arrow, all one after another
+- Dec 20 · [`35d3616`](https://github.com/Hulewat/north-prototype/commit/35d3616aab9d28ceba8ddaae2e806ebc6be964d0) Plan card (preview, not shipped): one hand-off, two sizes. A row's arrow hands just that one off; Hand off all sends one light down the list; turned rows fold into one line of who has them, which fans back out
+- Dec 20 · [`e849b4e`](https://github.com/Hulewat/north-prototype/commit/e849b4ec41db4d4824b23354033239aaf5bc46a5) Plan card (preview, not shipped): North's light takes each task's words, the person's name stays and rises into 'Caleb has it', their face resolves where the number was, then the row folds away
+- Dec 20 · [`14447c2`](https://github.com/Hulewat/north-prototype/commit/14447c278a1524698750af160e3e19b06bf0d833) Plan card (preview, not shipped): each row gets North's light once, softens into who has it now, rests, then closes; LetterLight gains a single pass and a rest colour
+- Dec 20 · [`141da85`](https://github.com/Hulewat/north-prototype/commit/141da85790a56d417d7e7ae215cb6e1a6cd1e76a) Plan card (preview, not shipped): each row wipes to who has it now (Sent to Caleb / Orin's on it), holds, then closes; nothing travels over the card
+- Dec 20 · [`7c28e25`](https://github.com/Hulewat/north-prototype/commit/7c28e2559c81195e4cd3f90fc30be4a1759f965f) Plan card (preview, not shipped): the taker's face comes into its row, then carries it down to its place in the foot as the row closes
+- Dec 20 · [`04e4a6b`](https://github.com/Hulewat/north-prototype/commit/04e4a6b82c33dccb358a19ce5768734625680059) Plan card (preview, not shipped): who took them. As each row leaves, its taker's face comes into the foot at the same moment; agents breathe until North reports back; rest on a face for what they took
+- Dec 20 · [`fb4f3f1`](https://github.com/Hulewat/north-prototype/commit/fb4f3f174b9141847aae0c07dcd8dd6b2134d641) Plan card, second pass (preview, not shipped): × keeps a row without the card jumping; resting on a row shows why and what happens (a tap on the phone); Hand off 1–N names only North's rows; handed rows leave one by one, leaving what's still yours; Still yours opens the item; the report says where each stands, no ticks
+- Dec 20 · [`0adedc9`](https://github.com/Hulewat/north-prototype/commit/0adedc98dd42ff6d5e9a612ae3f25a34ce8155d5) Report back (preview, not shipped): North says it's on it, then comes back with where each hand-off stands; no ticks until done
 - Dec 20 · [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f) The plan's rows numbered; the meeting card family's words in graphite, navy only for its moves (Seth, Dec 20: 'I think we need numbers or something? Title and subtaks are the same'; 'should we use black')
 - Dec 20 · [`8785cc4`](https://github.com/Hulewat/north-prototype/commit/8785cc4ccfb2fabcf3338e5d309050361824f44e) The plan's rows: who takes it said once, no faces, and the line fills its width (Seth, Dec 20: 'the line width is so short ans do we need name and profile pic')
 - Dec 20 · [`8f3facb`](https://github.com/Hulewat/north-prototype/commit/8f3facba04e83ba1294408c3c4ed658524318ca2) The plan on the phone: rows get a row's room and the close stands in the rows' column (Seth, Dec 20: 'this is really tight and the x's dont line up')
@@ -873,8 +971,10 @@ Chat. Lives in `asks.jsx` MeetCard, `asks.jsx` SendCard, `asks.jsx` PlanCard, an
 
 ## GoogleChat
 
-Chat. Lives in `gchat.jsx` (the whole file), any line naming `.ch-gc`, `.gc-…`. [Its README](../../design-system/project/components/GoogleChat/README.md). 11 changes since the Dec 2 handoff, 13 in all.
+Chat. Lives in `gchat.jsx` (the whole file), any line naming `.ch-gc`, `.gc-…`. [Its README](../../design-system/project/components/GoogleChat/README.md). 13 changes since the Dec 2 handoff, 15 in all.
 
+- Dec 21 · [`105a6c0`](https://github.com/Hulewat/north-prototype/commit/105a6c000be556c8aa7739f5c1d3185735df6915) The answer's row of icons as it was (Copy, Export, Share, Google Chat, Watch, Riley's face); its menus as they were
+- Dec 21 · [`27ca76e`](https://github.com/Hulewat/north-prototype/commit/27ca76e38e0749be1fd38900af50b10ee2f1b74c) Audit fixes: files beside the talk with a × (no fold glyph), three icons under an answer (Google Chat and downloads in Share), the tray on the latest answer, Bring in as a line, the Watch tip goes on any click, asking again goes back to the conversation, no @ hint line, phone menu: Chats first
 - Dec 16 · [`72eaa6d`](https://github.com/Hulewat/north-prototype/commit/72eaa6d3a59b0d41b2fa0d26c36e2d35e4de4c52) Dropdowns take the surface they sit on: cream on cream (--dd-fill), white on white; the window menu, its list, the chat's and the goal card's menus
 - Dec 15 · [`15ada8d`](https://github.com/Hulewat/north-prototype/commit/15ada8de409c7fd1f5477f077da7496b35f12d57) Colours: Seth's picks from each pair: teal is the sea teal (#098486), month to date is mtd everywhere, slate, graphite
 - Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) Colours: every repeated colour has a name (64 added, 14 near-twins switched; 19 pages pixel-identical); tokens.js fails on a repeated colour without one
@@ -892,8 +992,11 @@ Chat. Lives in `gchat.jsx` (the whole file), any line naming `.ch-gc`, `.gc-…`
 
 ## ChatBar
 
-Chat. Lives in `App.jsx` Composer, any line naming `.chat-compose`, `.chat-input`, `.chat-ctx`, `.chat-voice`, `.chat-wave`, `.home-ask`. [Its README](../../design-system/project/components/ChatBar/README.md). 13 changes since the Dec 2 handoff, 18 in all.
+Chat. Lives in `App.jsx` Composer, any line naming `.chat-compose`, `.chat-input`, `.chat-ctx`, `.chat-voice`, `.chat-wave`, `.home-ask`. [Its README](../../design-system/project/components/ChatBar/README.md). 16 changes since the Dec 2 handoff, 21 in all.
 
+- Dec 21 · [`c343e35`](https://github.com/Hulewat/north-prototype/commit/c343e3572e5d511fb202f7d18ef6d17b9234ae15) Work opens as the work: visuals lead a visuals job, title-only thread head, one Back, fold icons on one line, field on the column, act items take over the whole chat
+- Dec 21 · [`10d1110`](https://github.com/Hulewat/north-prototype/commit/10d11101dc85291eb023849853438408289055a4) Panel: North's working mark and one bar (the chat's) for notes; pick a slide by clicking it, big; no Not now; finished work says what it found under the title once; its button closes it; the conversations list folds; an agent's Open in the chat keeps its thread (Seth, Dec 21)
+- Dec 21 · [`e421abb`](https://github.com/Hulewat/north-prototype/commit/e421abb9c77a7ce5c35f00a8ff08ff61cb00fbb5) Side panel shows the thing you act on: visuals made in front of you with feedback (moves only when done), the two closing slides, the call; a meeting's task opens itself from Your Day and the phone deck; the list folds at 1024 (Seth, Dec 21)
 - Dec 18 · [`42bb4d2`](https://github.com/Hulewat/north-prototype/commit/42bb4d2f6bf6d86fb7a233e25f30ad88ddd177e0) The narrow desktop (561-960) is the desktop on its rail: the retired phone UI is gone at every width, pages re-lay out by their own width, turn() runs there; a skinny board list drops its right side; lints 36 and 37 (Seth: 9 is old ui; when we get this skinny remove the right side content)
 - Dec 18 · [`2a3c184`](https://github.com/Hulewat/north-prototype/commit/2a3c184f6db4a097b9d0970768b2e54ee3e62532) Seth's Dec 18 answers: cut tile names on hover, one status per company number, centred pages at 2560, Your Day one right edge, calendar switch left when it wraps
 - Dec 16 · [`6748083`](https://github.com/Hulewat/north-prototype/commit/67480836ae0e82fecd5a36495c0aa8e109e6c5cb) Focus never draws a stroke (Seth, Dec 16: "this should never ever happen"): the design system's chat box and the product's file and goal asks keep their edge when you're in them, keyboard focus is a navy wash, the heatmap square and Ask's aim lose their rings, an open comment pin steps up instead of a ring. tools/review/focus.js checks every field
@@ -939,8 +1042,9 @@ Phone. Lives in any line naming `.nmc-top`, `.mwk-bar`, `.mwk-top`. [Its README]
 
 ## Menu
 
-Phone. Lives in `mobile.jsx` Menu. [Its README](../../design-system/project/components/Menu/README.md). 3 changes since the Dec 2 handoff, 13 in all.
+Phone. Lives in `mobile.jsx` Menu. [Its README](../../design-system/project/components/Menu/README.md). 4 changes since the Dec 2 handoff, 14 in all.
 
+- Dec 21 · [`27ca76e`](https://github.com/Hulewat/north-prototype/commit/27ca76e38e0749be1fd38900af50b10ee2f1b74c) Audit fixes: files beside the talk with a × (no fold glyph), three icons under an answer (Google Chat and downloads in Share), the tray on the latest answer, Bring in as a line, the Watch tip goes on any click, asking again goes back to the conversation, no @ hint line, phone menu: Chats first
 - Dec 18 · [`e05f249`](https://github.com/Hulewat/north-prototype/commit/e05f249c19028d05f5161e327ea9fb84dc510be8) The phone: Watching (the list and its sheet, one with desktop's), Files shared in conversations, the routine store's cards with when (How often, Day, Time); a chat card's buttons are the chat's and its moves sit on its one inset; lints 38 and 39 (Seth: we need watching and routines and files; these buttons are way too big; the same padding on the left as the bottom)
 - Dec 16 · [`bafe999`](https://github.com/Hulewat/north-prototype/commit/bafe999bf2fbd8afa993eda1ffdcda7e443cfac5) Company Health on the phone: desktop's page from the phone's parts (score bar, date and accounts menus, the heatmap as lanes and squares of heat colour, the scoreboard tiles, what to pay attention to with Add all to Monday sync); reached from the menu's More and #company-health, and a lane's number keeps its #metric address across a resize. Lint gains a health area; the phone's menu rows are medium
 - Dec 15 · [`9c1abd3`](https://github.com/Hulewat/north-prototype/commit/9c1abd34f1e014493dc61af43304f9ab3459ce05) North Mobile: the six team pages, and what they found
@@ -978,8 +1082,10 @@ Phone. Lives in any line naming `.msheet`, `.msheet-…`, `.mx-sheet`. [Its READ
 
 ## Field
 
-Fields; its kinds EmailField, PhoneField, AmountField, SelectField are the same component. Lives in `forms.jsx` Field, any line naming `.ff`, `.ff-…`. [Its README](../../design-system/project/components/Field/README.md). 7 changes since the Dec 2 handoff, 7 in all.
+Fields; its kinds EmailField, PhoneField, AmountField, SelectField are the same component. Lives in `forms.jsx` Field, any line naming `.ff`, `.ff-…`. [Its README](../../design-system/project/components/Field/README.md). 9 changes since the Dec 2 handoff, 9 in all.
 
+- Dec 20 · [`662096c`](https://github.com/Hulewat/north-prototype/commit/662096cbcbf395119ffbea53d625f56fc129b044) Plan card (preview): a row is quiet at rest; on it, it lifts onto its own paper (the hand-off's first beat) and shows its two moves, Someone else (a picker under the line: whoever you pick leads, who had it works with them) and Keep it yourself; the arrow goes, Hand off just this one is words in the opened row; opening a row no longer pulls the chat
+- Dec 20 · [`d7bf7df`](https://github.com/Hulewat/north-prototype/commit/d7bf7dfc72514553fb647594d057d67ce1210978) Plan card (preview): a row is lit from the cursor (hover.js) and the whole row opens it; the move counts what it hands off (Hand off all 7, both, it)
 - Dec 18 · [`42bb4d2`](https://github.com/Hulewat/north-prototype/commit/42bb4d2f6bf6d86fb7a233e25f30ad88ddd177e0) The narrow desktop (561-960) is the desktop on its rail: the retired phone UI is gone at every width, pages re-lay out by their own width, turn() runs there; a skinny board list drops its right side; lints 36 and 37 (Seth: 9 is old ui; when we get this skinny remove the right side content)
 - Dec 14 · [`12b6b56`](https://github.com/Hulewat/north-prototype/commit/12b6b563b51a43367e9225dd8885304f90a2e416) Routine edit: what it does, how often, day and time; field menus open on the chosen and over what's below; open frames stop growing
 - Dec 14 · [`ad69f6c`](https://github.com/Hulewat/north-prototype/commit/ad69f6cd8990905474c79dfc513081b70f9cf458) Forms in North: add someone on the deal page's Their side (Name, Role, Email, Phone); answer text is --ink; Esc stays with the form
@@ -994,40 +1100,40 @@ Every file in `source/src` that's still there, by how much it changed since the 
 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
-| `shell.html` | 206 | 384 | Dec 20 |
-| `chat.jsx` | 61 | 90 | Dec 20 |
-| `App.jsx` | 52 | 102 | Dec 19 |
+| `shell.html` | 252 | 430 | Dec 21 |
+| `chat.jsx` | 81 | 110 | Dec 21 |
+| `App.jsx` | 59 | 109 | Dec 21 |
+| `files.jsx` | 55 | 62 | Dec 21 |
 | `teams.jsx` **new** | 52 | 52 | Dec 18 |
-| `files.jsx` | 45 | 52 | Dec 20 |
+| `asks.jsx` **new** | 35 | 35 | Dec 21 |
 | `ds.jsx` **new** | 32 | 32 | Dec 20 |
-| `mmeet.jsx` **new** | 26 | 26 | Dec 20 |
-| `mday.jsx` | 25 | 29 | Dec 20 |
-| `meetings.jsx` | 24 | 68 | Dec 18 |
-| `mchat.jsx` | 23 | 65 | Dec 20 |
+| `mchat.jsx` | 31 | 73 | Dec 21 |
+| `mday.jsx` | 31 | 35 | Dec 21 |
+| `goals.jsx` | 30 | 56 | Dec 21 |
+| `meetings.jsx` | 28 | 72 | Dec 21 |
+| `mobile.jsx` | 28 | 59 | Dec 21 |
+| `mmeet.jsx` **new** | 28 | 28 | Dec 21 |
 | `health.jsx` | 23 | 39 | Dec 19 |
 | `open-charts.jsx` | 22 | 24 | Dec 16 |
 | `mhome.jsx` | 21 | 41 | Dec 17 |
 | `dept.jsx` | 21 | 25 | Dec 17 |
 | `routines.jsx` | 20 | 24 | Dec 18 |
-| `mobile.jsx` | 19 | 50 | Dec 20 |
+| `mwork.jsx` | 19 | 27 | Dec 21 |
 | `lib.js` | 18 | 20 | Dec 18 |
-| `mwork.jsx` | 17 | 25 | Dec 20 |
+| `motion-spec.js` **new** | 18 | 18 | Dec 21 |
+| `agents-concept.jsx` | 17 | 22 | Dec 21 |
 | `settings.jsx` **new** | 16 | 16 | Dec 18 |
 | `field.jsx` | 14 | 19 | Dec 20 |
-| `goals.jsx` | 13 | 39 | Dec 20 |
+| `visuals.jsx` | 14 | 16 | Dec 21 |
 | `work.jsx` | 12 | 32 | Dec 20 |
-| `visuals.jsx` | 12 | 14 | Dec 16 |
 | `msettings.jsx` **new** | 11 | 11 | Dec 16 |
+| `agents-team.jsx` | 10 | 32 | Dec 21 |
 | `covers.jsx` | 10 | 13 | Dec 15 |
 | `mteam.jsx` **new** | 10 | 10 | Dec 18 |
-| `agents-team.jsx` | 9 | 31 | Dec 17 |
 | `arr.jsx` | 8 | 22 | Dec 17 |
 | `account.jsx` | 8 | 9 | Dec 15 |
-| `agents-concept.jsx` | 7 | 12 | Dec 15 |
+| `agents-concept.css` | 7 | 8 | Dec 21 |
 | `agents.jsx` | 6 | 11 | Dec 15 |
-| `agents-concept.css` | 6 | 7 | Dec 16 |
-| `asks.jsx` **new** | 6 | 6 | Dec 20 |
-| `motion-spec.js` **new** | 6 | 6 | Dec 20 |
 | `forms.jsx` **new** | 5 | 5 | Dec 14 |
 | `mhealth.jsx` **new** | 5 | 5 | Dec 18 |
 | `hz.js` **new** | 5 | 5 | Dec 17 |
@@ -1035,6 +1141,8 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `agents-log.jsx` | 4 | 5 | Dec 15 |
 | `gauge.jsx` **new** | 4 | 4 | Dec 14 |
 | `turn.js` **new** | 4 | 4 | Dec 18 |
+| `needs-voice.js` **new** | 4 | 4 | Dec 20 |
+| `hover.js` | 3 | 15 | Dec 20 |
 | `marr.jsx` | 3 | 8 | Dec 15 |
 | `team-talk.js` | 3 | 5 | Dec 15 |
 | `agents-horizon.css` | 3 | 4 | Dec 15 |
@@ -1043,11 +1151,11 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `house.jsx` | 3 | 4 | Dec 15 |
 | `marks.jsx` | 3 | 4 | Dec 15 |
 | `puppet.jsx` | 2 | 3 | Dec 15 |
+| `voice.jsx` | 2 | 3 | Dec 20 |
 | `booked.js` **new** | 2 | 2 | Dec 3 |
 | `team-roster.js` **new** | 2 | 2 | Dec 17 |
 | `main.jsx` **new** | 2 | 2 | Dec 16 |
 | `magents.jsx` **new** | 2 | 2 | Dec 17 |
-| `hover.js` | 1 | 13 | Dec 14 |
 | `mmotion.js` | 1 | 5 | Dec 14 |
 | `deals.js` | 1 | 3 | Dec 17 |
 | `metric.jsx` | 1 | 3 | Dec 18 |
@@ -1058,12 +1166,11 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `realworld.jsx` | 1 | 2 | Dec 15 |
 | `street.jsx` | 1 | 2 | Dec 15 |
 | `voice-intents.js` | 1 | 2 | Dec 3 |
-| `voice.jsx` | 1 | 2 | Dec 20 |
 | `world.jsx` | 1 | 2 | Dec 15 |
 | `motion-default.js` **new** | 1 | 1 | Dec 14 |
 | `heavy.js` **new** | 1 | 1 | Dec 17 |
 | `longtext.jsx` **new** | 1 | 1 | Dec 17 |
-| `needs-voice.js` **new** | 1 | 1 | Dec 20 |
+| `eqw.js` **new** | 1 | 1 | Dec 20 |
 | `team-art.js` | 0 | 7 | Dec 1 |
 | `mtune.js` | 0 | 7 | Dec 1 |
 | `drop.jsx` | 0 | 5 | Dec 2 |

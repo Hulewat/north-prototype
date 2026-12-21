@@ -315,6 +315,9 @@ One product, laid out for the room it has. Resizing never moves you: a window na
 - **A skinny list keeps the name.** A board's list under 300 wide (1280 and below) drops each row's right side (date, status,
   figure); the selected one's detail beside it says it.
 - **Type never grows** as the window narrows, and nothing from a retired layout (a bottom bar, an old menu) draws at any width.
+- **One top line** (Dec 21): the sidebar's North row, every page's top bar (48 tall), what docks into it (a page's filters, its chat
+  bar) and the full chat's head (48) all centre on one line, 38 from the window's top (`.topbar`, `--chat-head`, `.side` in
+  `shell.html`). One fold: the sidebar's own button; nothing folds it on its own.
 - Below 960 the sidebar is its rail, and the rail's button slides the whole sidebar out over the page, as Linear does in a narrow
   window; the page stays where it is. It goes back with the button, Esc, a tap off it (that tap does nothing else) or a place picked
   in it ([`chat.jsx` · `sideOver`](../source/src/chat.jsx), `.side-over` in `shell.html`).

@@ -133,6 +133,8 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .side .chs-col.is-side .sl-n { font-size: 13px; }
 .chat-head .ch-title { min-width: 0; max-width: min(520px, 60%); padding: 4px 8px; margin-left: -8px; border: 0; border-radius: 7px; background: none; font: var(--type-row); color: var(--words); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; transition: background .15s; }
 .chat-head .ch-title:hover { background: rgba(9,53,85,.06); }
+/* a conversation's name comes in with it, never at once (north-turns, Dec 21: "chat's title appears at once"): keyed by the chat, so each switch fades it */
+.chat-head .ch-title, .chat-head .ch-ppl { animation: ch-name-in .32s cubic-bezier(.22,1,.36,1) both; } @keyframes ch-name-in { from { opacity: 0; } }
 .chat-head .ch-title.is-ed { width: min(520px, 60%); background: rgba(9,53,85,.06); outline: none; cursor: text; }
 .chat-shell .ch-topic.is-title { display: none; } /* the head says it */
 .chat-shell .chat-list .ch-acts { transition: opacity .2s; }

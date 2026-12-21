@@ -34,7 +34,7 @@ const watch = ({ act, ms }) => new Promise((res) => {
     page: () => q(".main .scroll") || q(".main"),
     chat: () => q("section.chat-shell"),
     "chat's list": () => q("section.chat-shell .chs-col"),
-    "chat's title": () => q("section.chat-shell .chat-head > b"),
+    "chat's title": () => q("section.chat-shell .chat-head > b") || q("section.chat-shell .chat-head .ch-title"),
     conversation: () => q("section.chat-shell .chat-list"),
     composer: () => q("section.chat-shell .chat-compose"),
     file: () => q(".sdoc") || q(".fm"),
@@ -125,7 +125,10 @@ const watch = ({ act, ms }) => new Promise((res) => {
   /* this machine's usual frame, from eight frames before the click; then the screen as it was, the click, and every frame after */
   let base = 16; const pre = []; const warm = () => { pre.push(performance.now()); if (pre.length < 9) return requestAnimationFrame(warm);
     const d = pre.slice(1).map((x, i) => x - pre[i]).sort((x, y) => x - y); base = d[d.length >> 1];
-    log.length = 0; t0 = performance.now(); frame(); (0, eval)(act); requestAnimationFrame(tick); };
+    log.length = 0; t0 = performance.now(); frame();
+    // a step whose target isn't there anymore says so instead of waiting forever (Dec 21: the sidebar changed under the check and
+    // it ran into its timeout with nothing printed)
+    try { (0, eval)(act); } catch (e) { return res([`couldn't run: ${e.message}`]); } requestAnimationFrame(tick); };
   requestAnimationFrame(warm); });
 
 (async () => {
@@ -134,9 +137,17 @@ const watch = ({ act, ms }) => new Promise((res) => {
     const q = await b.newPage({ viewport: { width: W, height: 900 } }), errs = [];
     q.on("pageerror", (e) => errs.push(e.message + " " + ((e.stack || "").split("\n").slice(1, 4).map((l) => l.trim().replace(/https?:\/\/[^ )]*\//, "")).join(" < "))));
     const run = async (name, act, ms = 1800) => { if (ONLY && !name.includes(ONLY)) return; n++; const r = await q.evaluate(watch, { act, ms }); r.forEach((x) => bad.push(`${W}px ${name}: ${x}`)); await q.waitForTimeout(600); };
-    const nav = (label) => `[...document.querySelectorAll("aside.side .nav-row, aside.side button")].find((e) => e.textContent.trim().startsWith(${JSON.stringify(label)})).click()`;
-    // the chat's list is in groups (Files, Direct messages, North): a row is named by its group and its words
-    const ROWS = `(g) => { const h = [...document.querySelectorAll(".chat-shell .chs-col .sl-sh")].find((x) => x.textContent.trim().startsWith(g)); return h ? [...h.parentElement.querySelectorAll(".sl-r")] : []; }`;
+    const nav = (label) => `[...document.querySelectorAll("aside.side .nav-row, aside.side button")].find((e) => e.offsetParent && e.textContent.trim().startsWith(${JSON.stringify(label)})).click()`;
+    // the one sidebar (Dec 21): Agents, Company Health and the teams live under More, Settings in your account's menu. Open what holds
+    // the row first, outside the watch, the way you would
+    const ensure = async (label) => { if (ONLY && false) return; const did = await q.evaluate((label) => {
+      const vis = () => [...document.querySelectorAll("aside.side .nav-row, aside.side button")].find((e) => e.offsetParent && e.textContent.trim().startsWith(label));
+      if (vis()) return false;
+      if (label === "Settings") { document.querySelector(".acct-wrap > button")?.click(); return true; }
+      [...document.querySelectorAll("aside.side .nav-row")].find((e) => e.offsetParent && e.textContent.trim().startsWith("More"))?.click(); return true; }, label);
+      if (did) await q.waitForTimeout(900); };
+    // your chats are in the sidebar, in groups (Direct messages, North): a row is named by its group and its words
+    const ROWS = `(g) => { const h = [...document.querySelectorAll(".side-chats .rc-g h6")].find((x) => x.textContent.trim().startsWith(g)); return h ? [...h.parentElement.querySelectorAll(".rc-r")] : []; }`;
     const row = (g, label) => `(${ROWS})(${JSON.stringify(g)}).find((e) => e.textContent.trim().startsWith(${JSON.stringify(label)})).click()`;
     const rowsOf = (g) => q.evaluate(`(${ROWS})(${JSON.stringify(g)}).map((e) => e.textContent.trim().replace(/\\d+$/, "").slice(0, 24))`);
     const has = (sel) => q.evaluate((s) => !!document.querySelector(s), sel);
@@ -145,19 +156,20 @@ const watch = ({ act, ms }) => new Promise((res) => {
     await run("Ask North › Dashboard", nav("Dashboard"));
     await run("Dashboard › Work", nav("Work"));
     // Settings, from the sidebar's foot, and back to a page (Dec 16)
-    await run("Work › Settings", nav("Settings"));
+    await ensure("Settings"); await run("Work › Settings", nav("Settings"));
     await run("Settings › Work", nav("Work"));
     // a team page (Dec 17: every team wears the hierarchy, turned on as the page comes in and off as it goes)
     if (!ONLY || "Work › Marketing · Marketing › Sales · Sales › Work".includes(ONLY)) { // the Teams group folds at a small laptop: open it first, outside the watch
       if (ONLY) { await q.evaluate(nav("Work")); await q.waitForTimeout(1800); }
+      await ensure("Teams");
       await q.evaluate(() => { if (![...document.querySelectorAll("aside.side .nav-row")].some((e) => e.textContent.trim().startsWith("Marketing"))) [...document.querySelectorAll("aside.side .sec-head")].find((e) => e.textContent.trim().startsWith("Teams"))?.click(); }); await q.waitForTimeout(900); }
     await run("Work › Marketing", nav("Marketing"));
     await run("Marketing › Sales", nav("Sales"));
     await run("Sales › Work", nav("Work"));
     // Agents wears the hierarchy too (Dec 17): on from a page that wears it, off to one that doesn't
-    await run("Work › Agents", nav("Agents"));
+    await ensure("Agents"); await run("Work › Agents", nav("Agents"));
     await run("Agents › Dashboard", nav("Dashboard"));
-    await run("Dashboard › Company Health", nav("Company Health"));
+    await ensure("Company Health"); await run("Dashboard › Company Health", nav("Company Health"));
     await run("Company Health › Dashboard", nav("Dashboard"));
     await run("Dashboard › Work", nav("Work"));
     await run("Work › Ask North", nav("Ask North"));

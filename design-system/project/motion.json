@@ -1057,14 +1057,64 @@
       "targets": ".mg-full, .mg-ev"
     },
     {
-      "key": "say.handOff",
-      "label": "The plan: one hand-off after the next (s)",
+      "key": "say.fold",
+      "label": "The plan: a row opening to say why, or folding shut (as an opened row lifts on its own, under it) (s)",
       "type": "number",
-      "value": 0.65,
+      "value": 0.26,
+      "min": 0.12,
+      "max": 0.6,
+      "step": 0.02,
+      "targets": ".plc, .rpc, .nd-row, .ndp"
+    },
+    {
+      "key": "say.lift",
+      "label": "The plan: the rows lifting off the list, all at once (s)",
+      "type": "number",
+      "value": 0.32,
+      "min": 0.15,
+      "max": 1,
+      "step": 0.02,
+      "targets": ".plc, .rpc, .nd-row, .ndp"
+    },
+    {
+      "key": "say.gather",
+      "label": "The plan: more than one, the lifted rows gathering into one stack where the first was (s)",
+      "type": "number",
+      "value": 0.46,
       "min": 0.2,
-      "max": 1.5,
-      "step": 0.05,
-      "targets": ".plc, .nd-row, .ndp"
+      "max": 1.2,
+      "step": 0.02,
+      "targets": ".plc, .rpc, .nd-row, .ndp"
+    },
+    {
+      "key": "say.travel",
+      "label": "The plan: the stack (or the one row) moving down to In progress as the list closes under it (s)",
+      "type": "number",
+      "value": 0.6,
+      "min": 0.2,
+      "max": 1.4,
+      "step": 0.02,
+      "targets": ".plc, .rpc, .nd-row, .ndp"
+    },
+    {
+      "key": "say.set",
+      "label": "The plan: the stack setting into In progress, its shadow going, the face popping into its front card (s)",
+      "type": "number",
+      "value": 0.42,
+      "min": 0.15,
+      "max": 1,
+      "step": 0.02,
+      "targets": ".plc, .rpc, .nd-row, .ndp"
+    },
+    {
+      "key": "say.pop",
+      "label": "The plan: the face popping in as the row sets down (s, spring)",
+      "type": "number",
+      "value": 0.36,
+      "min": 0.15,
+      "max": 0.8,
+      "step": 0.02,
+      "targets": ".plc, .rpc, .nd-row, .ndp"
     },
     {
       "key": "say.settle",
@@ -1074,7 +1124,7 @@
       "min": 0.2,
       "max": 1.5,
       "step": 0.05,
-      "targets": ".plc, .nd-row, .ndp"
+      "targets": ".plc, .rpc, .nd-row, .ndp"
     },
     {
       "key": "say.nextGap",
@@ -1084,7 +1134,7 @@
       "min": 0.1,
       "max": 0.8,
       "step": 0.02,
-      "targets": ".plc, .nd-row, .ndp"
+      "targets": ".plc, .rpc, .nd-row, .ndp"
     },
     {
       "key": "say.kbWait",
@@ -1094,7 +1144,27 @@
       "min": 0.1,
       "max": 0.8,
       "step": 0.02,
-      "targets": ".plc, .nd-row, .ndp"
+      "targets": ".plc, .rpc, .nd-row, .ndp"
+    },
+    {
+      "key": "say.report",
+      "label": "The report back, after the last hand-off (s; the prototype's stand-in for the work landing)",
+      "type": "number",
+      "value": 8,
+      "min": 3,
+      "max": 20,
+      "step": 0.5,
+      "targets": ".plc, .rpc, .nd-row, .ndp"
+    },
+    {
+      "key": "say.drift",
+      "label": "The hand-off card: its gradient drifting one way and back, slowly (s, one way)",
+      "type": "number",
+      "value": 9,
+      "min": 3,
+      "max": 30,
+      "step": 0.5,
+      "targets": ".plc, .rpc, .nd-row, .ndp"
     },
     {
       "key": "chat.open",
