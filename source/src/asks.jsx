@@ -6,7 +6,8 @@
 // lands: pencilled in, the working mark, the step lit up, filled in when the invites are out.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, animate } from "motion/react";
-import { dayAgenda, NOW_MIN, TODAY, Seg2 } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN, TODAY, Seg2, tasksOf, workFor, toggleTask } from "./meetings.jsx";
+import { FILE_OF } from "./files.jsx";
 import { Av, DotSphere, LetterLight, useGoals, HO_GO } from "./goals.jsx";
 import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked.js";
 import { getWho } from "./seat.js";
@@ -370,6 +371,17 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
       // on the phone it opens here, over the conversation, out of its row, and Back puts it away (Seth, Dec 21: "clicking on this should
       // just open a modal here. it shouldn't take you to the your day and then open a modal")
       dispatchEvent(new CustomEvent("north-m:open-here", { detail: x.goTo ? { meeting: x.key, task: String(x.k).replace(/^prep-/, ""), from } : { call: x.k, from } })); return; }
+    // in a conversation on desktop, what needs you opens beside the talk and you do it there: a meeting's task as that task (the visuals
+    // to OK, the moment it was asked), a call as the file it's about (Heather's hiring plan); the chat stays (Seth, Dec 21: "it should all
+    // happen in the chat")
+    const host = !onClose && el && el.closest("[data-dochost]");
+    if (host) { const r = el.getBoundingClientRect(), from = { left: r.left, top: r.top, width: r.width, height: r.height };
+      if (x.goTo) { const it = dayAgenda(0).items.find((e) => e.k === x.key), w = it && it.m && it.m.weeks[0], t = w && tasksOf(w).find((q) => q.k === String(x.k).replace(/^prep-/, ""));
+        if (t) { const work = workFor(t), [said, who] = t.q || [], look = work && work.j.kind === "images";
+          dispatchEvent(new CustomEvent("north:file", { detail: { host, from, task: { k: `task-${t.k}`, t: t.t, face: who ? String(who).toLowerCase() : "north", task: t, work, said, who,
+            okL: look ? `OK the ${t.add || "work"}` : "Mark it done", ok: () => toggleTask(t) } } })); return; } }
+      else { const tw = new Set(String(x.t || x.does).toLowerCase().split(/\W+/).filter((q) => q.length > 3)), fk = ["hireplan", "deck", "brightline", "nrr"].find((k) => { const fl = FILE_OF(k); return fl && String(fl.t).toLowerCase().split(/\W+/).filter((q) => q.length > 3 && tw.has(q)).length >= 2; });
+        if (fk) { dispatchEvent(new CustomEvent("north:file", { detail: { k: fk, host, from } })); return; } } }
     if (x.goTo) { if (onClose) onClose(); setTimeout(x.goTo, onClose ? 320 : 0); return; } // a meeting's tasks: that meeting opens
     if (onClose) { if (!x.open) return; onClose(); setTimeout(x.open, 320); return; }
     dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); setTimeout(() => dispatchEvent(new CustomEvent("north:open-need", { detail: x.k })), 700); };
@@ -490,6 +502,9 @@ export function ReportCard({ items, title, onClose }) {
     // on the phone it grows out of its row, over the conversation, and Back puts it back there (mobile.jsx's job page, Work's own)
     const li = e && e.currentTarget.closest("li");
     if (li && li.closest(".mx")) { dispatchEvent(new CustomEvent("north-m:open-job", { detail: { id: j.id, from: measure(li) } })); return; }
+    // in a conversation on desktop it slides in beside the talk, as a file does (Seth, Dec 21: "i prefer that opening in the dock next to it")
+    const host = li && li.closest("[data-dochost]");
+    if (host && !onClose) { const r = li.getBoundingClientRect(); dispatchEvent(new CustomEvent("north:file", { detail: { job: { k: `job-${j.id}`, t: j.t, face: j.ag, id: j.id }, host, from: { left: r.left, top: r.top, width: r.width, height: r.height } } })); return; }
     const go = () => dispatchEvent(new CustomEvent("north:open-job", { detail: { id: j.id } }));
     if (onClose) { onClose(); setTimeout(go, 320); } else go(); };
   const rpR = useRef(null); useEqualWidth(rpR, ".rpc-it"); // the things to see, one width down the card

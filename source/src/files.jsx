@@ -599,7 +599,22 @@ onIntent((n, raw) => {
 // drags: the file and the conversation trade width, and the split you leave is kept for next time.
 const DOC_MIN = 360, TALK_MIN = 380;
 const readFrac = () => { try { const v = parseFloat(localStorage.getItem("north:doc-frac")); return v > 0.2 && v < 0.85 ? v : 0.58; } catch { return 0.58; } };
-function SideDoc({ f, from, host, by, onClose, full0, back, onBack, min }) {
+// a piece of work or a task beside the talk: the work itself (desktop's own JobWork: where it stands, its chart, what it found) and
+// whoever's doing it saying what you can ask; a task: when it's due, the thing to look at (Marco's visuals as he makes them), the
+// moment it was asked, and its move at the foot, the OK or Not now (the phone's task page, desktop's way)
+function SideWork({ job, task, by, onClose }) {
+  const A = typeof window !== "undefined" && window.__northAgents;
+  if (job) { const j = A && A.jobs().find((x) => x.id === job.id);
+    return <div className="sdw">{A && A.JobWork({ id: job.id })}{j && <p className="sdw-say"><Av k={j.ag} size={20} /><span><b>{by}</b>{j.st === "done" ? "Ask me anything about this, or tell me what to change and I’ll bring back a new version." : "I’m still on this. Ask how it’s going, or steer it."}</span></p>}</div>; }
+  const { task: t, work, said, who, ok, okL } = task, look = work && work.j.kind === "images";
+  return <div className="sdw">
+    <p className="sdw-due">{t.late ? "Late" : `Due ${t.due}`}</p>
+    {look && A && A.Images ? <div className="sdw-vis">{A.Images({ j: work.j })}</div> : work && A ? A.JobWork({ id: work.j.id }) : null}
+    {said && <AskQuote ask={{ head: who ? `${who} asked` : "Asked", quote: `“${said}”` }} />}
+    <footer className="sdw-go"><button type="button" className="rt-b is-pri" onClick={() => { ok && ok(); onClose(); }}>{okL}</button><button type="button" className="rt-b is-out" onClick={onClose}>Not now</button></footer>
+  </div>;
+}
+function SideDoc({ f, job, task, from, host, by, onClose, full0, back, onBack, min }) {
   const [at, setAt] = useState(0), [fullS, setFull] = useState(!!full0), [cm, setCm] = useState(null), present = useIsPresent();
   useEffect(() => { setAt(0); setCm(null); }, [f.k]); // another file in the same panel starts at its top
   const [frac, setFrac] = useState(readFrac), [drag, setDrag] = useState(false);
@@ -673,7 +688,7 @@ function SideDoc({ f, from, host, by, onClose, full0, back, onBack, min }) {
       <div className="sdoc-p" style={{ width: to.width }}>
         <motion.div key={f.k} className="fm-in" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.12, duration: 0.25 } }} exit={{ opacity: 1 }}>
           <DocHead side f={f} by={by} full={full} setFull={setFull} noFull={tight} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} extra={join} back={back} onBack={onBack} />
-          <div className={`fm-b${doc && doc.slides ? " is-deck" : ""}`}><Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? <DeckView deck={doc} at={at} setAt={setAt} /> : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>
+          <div className={`fm-b${doc && doc.slides ? " is-deck" : ""}`}>{job || task ? <SideWork job={job} task={task} by={by} onClose={onClose} /> : <Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? <DeckView deck={doc} at={at} setAt={setAt} /> : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments>}</div>
         </motion.div>
       </div>
       {!full && <div className="sdoc-grip" role="separator" aria-orientation="vertical" aria-label="Drag to change the file’s width" aria-valuenow={Math.round(frac * 100)} tabIndex={0} onPointerDown={grab} onKeyDown={nudge} onDoubleClick={() => { setFrac(0.58); try { localStorage.removeItem("north:doc-frac"); } catch {} }}><i /></div>}
@@ -865,7 +880,10 @@ export function FileHost({ names }) {
   // swaps in place in the same panel (no shut and reopen) and keeps a way back, the "← Coastline Brokers" in its header
   const close = () => setO(null);
   const back = () => setO((c) => { if (!c || !c.back) return c; const f = FILE_OF(c.back); return { ...c, f: { ...f, n: f.slides ? f.slides.length : null }, back: null }; });
-  useEffect(() => { const h = (e) => { const c = e.detail.job;
+  useEffect(() => { const h = (e) => { const c = e.detail.job, tk = e.detail.task;
+      // inside a conversation a piece of work, or a task of yours, slides in beside the talk as a file does (Seth, Dec 21: "i prefer
+      // that opening in the dock next to it"; "it should all happen in the chat")
+      if ((c || tk) && e.detail.host) { const it = c || tk; setO({ f: { k: it.k, t: it.t, by: it.face, kind: "Task" }, job: c || null, task: tk || null, from: e.detail.from, host: e.detail.host, full: false, t: Date.now(), back: null }); return; }
       if (c) { setO({ f: { k: c.k, t: c.t, by: c.face, kind: "Task" }, job: c, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
       // a page opened from inside a page (a deal from its stage's list) swaps in place and keeps the way back to it
       const vw = e.detail.view; if (vw) { const under = pageUnder(); const put = () => setO((c) => { const inV = c && c.view && !c.host; return { f: { k: `view-${vw.id}`, t: vw.t, by: "north", kind: vw.kind || "Breakdown", eye: vw.eye ?? null }, view: vw, under: inV ? c.under : under, page: true, from: inV ? c.from : e.detail.from, host: null, full: false, t: inV ? c.t : Date.now(), back: null, prev: inV ? c : null }; });
@@ -883,7 +901,7 @@ export function FileHost({ names }) {
   useEffect(() => { if (!o || !o.host) return; const id = setInterval(() => { if (!o.host.isConnected) setO(null); }, 300); return () => clearInterval(id); }, [o]);
   if (typeof document === "undefined") return null;
   return <>
-    <AnimatePresence>{o && o.host && <SideDoc key={o.t} f={o.f} from={o.from} host={o.host} full0={o.full} min={o.min} by={names(o.f.by)} onClose={close} back={o.back} onBack={back} />}</AnimatePresence>
+    <AnimatePresence>{o && o.host && <SideDoc key={o.t} f={o.f} job={o.job} task={o.task} from={o.from} host={o.host} full0={o.full} min={o.min} by={names(o.f.by)} onClose={close} back={o.back} onBack={back} />}</AnimatePresence>
     {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} job={o.job} play={o.play} view={o.view} backTo={o.view ? (o.prev ? o.prev.f.t : o.under) : null} onPrev={o.prev ? () => turnPage(() => setO(o.prev), "file") : null} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => (o.page ? turnPage(() => { document.documentElement.classList.remove("fm-paged"); setO(null); }, "page") : setO(null))} />}</AnimatePresence>, document.body)}
   </>;
 }

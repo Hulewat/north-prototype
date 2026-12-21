@@ -9618,8 +9618,8 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
    clips while it opens), none under the last */
 .plc-yours .mtc-nm { flex: 1; min-width: 0; position: relative; padding-left: 26px; } .plc-yours .plc-n { display: block; color: var(--mt-grey); }
 .plc-yours li > :is(button, span) { box-shadow: inset 0 -.5px 0 var(--mt-line); } .plc-yours li:last-child > :is(button, span) { box-shadow: none; }
-/* the second card has no foot: its edge goes all the way round */
-.mtc.plc-yc { padding-bottom: 1px; }
+/* a card with no foot (Needs your eyes, where they stand): its edge goes all the way round (Seth, Dec 21: "the bottom isn't there") */
+.mtc:not(:has(> .mtc-go)) { padding-bottom: 1px; }
 /* a Needs your eyes row that opens is a row you can open: its words are words, the arrow is the move (lint 27c; Seth, Dec 21: "why is
    needs you in blue but the others are in black"). It takes you to where you do it */
 .plc-yours li > button b { color: var(--words); } .plc-yours li > button > i { color: var(--navy); }

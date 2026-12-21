@@ -21,7 +21,7 @@ import { T } from "./mtune.js";
 import { nameOf } from "./work.jsx";
 import { Av } from "./goals.jsx";
 import { JobTile } from "./mday.jsx"; // the people's own faces, you included (the same as desktop's recap)
-import { YourTasks, tasksOf, toggleTask, isDone, useSt, addNote, askDeck, addFiles } from "./meetings.jsx";
+import { YourTasks, tasksOf, toggleTask, isDone, useSt, addNote, askDeck, addFiles, workFor } from "./meetings.jsx";
 import { FILE_OF, momentOf } from "./files.jsx";
 import { getWho } from "./seat.js";
 import { useSayPage } from "./needs-voice.js";
@@ -81,10 +81,7 @@ function Swipe({ wi, n, set, children }) {
     onDragEnd={(_, i) => { const d = i.offset.x, v = i.velocity.x; if ((d > 80 || v > 500) && wi < n - 1) set(wi + 1); else if ((d < -80 || v < -500) && wi > 0) set(wi - 1); }}>{children}</motion.div>;
 }
 // the work on a task: an agent's job whose name shares the task's words (the reminder visuals Marco is making for the OK)
-const words = (t) => new Set(String(t).toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter((x) => x.length > 4));
-const workFor = (t) => { const A = typeof window !== "undefined" && window.__northAgents; if (!A || !A.jobs) return null; const tw = words(t.t);
-  const j = A.jobs().filter((j) => !j.arch).map((j) => ({ j, n: [...words(j.t)].filter((x) => tw.has(x)).length })).filter((x) => x.n >= 2).sort((a, b) => b.n - a.n)[0];
-  return j ? { j: j.j, d: A.detail ? A.detail(j.j.id) : null } : null; };
+
 // a task, opened from its card: who asked and when, the task, the moment it was asked (the lines around it), the work being
 // done on it (the agent's steps, and what it's made so far), what you've added; the card's two moves at the foot
 export function TaskPage({ t, w, m, from, onBack, onRead, onAsk }) {

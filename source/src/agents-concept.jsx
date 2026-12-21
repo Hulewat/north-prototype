@@ -812,7 +812,7 @@ async function naSteer(id, note) {
     if (r && typeof r.text === "string" && r.text.trim()) return r.text.trim(); } catch (e) {}
   return steerLocal(j, note); }
 if (typeof window !== "undefined") window.__northAgents = {
-  Made: (p) => <PeekMade {...p} />, steer: (id, note) => naSteer(id, note),
+  Made: (p) => <PeekMade {...p} />, steer: (id, note) => naSteer(id, note), Images: (p) => <ImageSet {...p} />,
   // a hand-off reported done (asks.jsx landReport): its job is done too, so opening it from the report shows the finished work,
   // never a job still at 67% under a row that says Done
   finish(title) { naUpdate((js) => js.map((j) => (j.t === title && j.st !== "done" ? { ...j, st: "done", prog: 1, at: "Just now" } : j))); },

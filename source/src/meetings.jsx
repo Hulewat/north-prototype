@@ -178,6 +178,11 @@ function Mark({ t, done }) {
 // your task, as one of our cards: who asked you and when, the task as its headline, their words, and the footer's two moves
 // (done; hear it where it was said). Ticked, it says so and lets you take it back
 // tick a task, or take the tick back (a task tied to a goal's move makes that move, or undoes it)
+// the work being done on a task (an agent's job whose words match it): Marco's visuals for "OK the reminder visuals"
+const tWords = (t) => new Set(String(t).toLowerCase().replace(/[^a-z ]/g, " ").split(/\s+/).filter((x) => x.length > 4));
+export const workFor = (t) => { const A = typeof window !== "undefined" && window.__northAgents; if (!A || !A.jobs) return null; const tw = tWords(t.t);
+  const j = A.jobs().filter((j) => !j.arch).map((j) => ({ j, n: [...tWords(j.t)].filter((x) => tw.has(x)).length })).filter((x) => x.n >= 2).sort((a, b) => b.n - a.n)[0];
+  return j ? { j: j.j, d: A.detail ? A.detail(j.j.id) : null } : null; };
 export function toggleTask(t) { const done = isDone(t); if (LINK[t.k] && t.who === "seth" && ME() === "seth") { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); }
 const TC_EASE = [0.22, 1, 0.36, 1], FOLD = { duration: 0.42, delay: 0.22, ease: TC_EASE };
 // your open tasks from a meeting as cards. Marking one done lifts the card away. In the recap it lands, ticked, in the meeting's
