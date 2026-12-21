@@ -67,6 +67,21 @@ const DESK_CHECKS = () => {
     const after = [...row.children].slice([...row.children].indexOf(last) + 1).some((k) => getComputedStyle(k).display !== 'none' && k.getBoundingClientRect().width > 0 && !hasIn(k));
     const cellShort = r.right - padR - lr.right > 80;
     const short = r.right - padR - end; if (short > 80 && (after || cellShort)) out.push(`a row's last piece stops ${Math.round(short)}px short of the row's end (right-align it, or let the name take the room): ${name(last)} in ${name(row)}`); }
+  // 49. a count has its rows: Your Day's title says how many tasks, and the list under it shows that many (rows, and its See N more)
+  // (Seth, Dec 20: "why does it say 2 tasks 1 meeting but no tasks are being shown": the meeting's tasks were counted, never listed;
+  // "All 7 of what ... see one more": the card, the title and the list each counted differently)
+  { const h = [...document.querySelectorAll('h1')].find((x) => vis(x) && /Your Day/.test(x.textContent)), sec = document.querySelector('section.nd');
+    const m = h && h.textContent.match(/(\d+|One|one) tasks?/); if (m) { const n = /one/i.test(m[1]) ? 1 : +m[1];
+      const rows = sec ? [...sec.querySelectorAll(':scope ul > li')].filter((li) => vis(li) && !li.querySelector('.nd-more')).length : 0;
+      const more = sec && [...sec.querySelectorAll('.nd-more-t')].map((x) => (x.textContent.match(/See (\d+) more/) || [0, 0])[1]).map(Number).reduce((a, b) => a + b, 0) || 0;
+      if (rows + more !== n) out.push(`Your Day says ${n} ${n === 1 ? 'task' : 'tasks'}, its list shows ${rows + more} (${rows} rows${more ? `, See ${more} more` : ''}): every task it counts has a row`); } }
+  // 49b. Your Day's hand-off card stands on the ask bar's edges, and its move ends where the rows' buttons end (Seth, Dec 20: "why is
+  // this wider than the chat bar"; "handoff button should be aligned with all the other buttons")
+  { const card = [...document.querySelectorAll('.nd .ho-card')].find(vis), bar = [...document.querySelectorAll('form.composer:not(.is-docked)')].find(vis);
+    if (card && bar) { const c = card.getBoundingClientRect(), k = bar.getBoundingClientRect();
+      if (Math.abs(c.left - k.left) > 1 || Math.abs(c.right - k.right) > 1) out.push(`the hand-off card off the ask bar's edges: ${Math.round(c.left - k.left)}px at the left, ${Math.round(c.right - k.right)}px at the right`);
+      const mv = [...card.querySelectorAll('.rt-b, .ho-go')].find(vis), rb = [...document.querySelectorAll('section.nd ul > li .nd-a .rt-b')].find(vis);
+      if (mv && rb && Math.abs(mv.getBoundingClientRect().right - rb.getBoundingClientRect().right) > 1) out.push(`the hand-off card's move ends ${Math.round(mv.getBoundingClientRect().right - rb.getBoundingClientRect().right)}px off the rows' buttons`); } }
   return out;
 };
 
@@ -166,6 +181,30 @@ const WRAP_CHECKS = () => { const out = [];
   // a foot whose verdict went to its own line: the foot is one line, the verdict whole at its end
   for (const f of document.querySelectorAll('.mt-foot, .mhm-key-f, .mhm-goal-f, .agt-cb')) { if (!vis(f)) continue; const kids = [...f.children].filter(vis); if (kids.length < 2) continue;
     const bx = kids.map((k) => k.getBoundingClientRect()); if (bx.some((a) => bx.some((q) => q.top >= a.bottom - 2))) { /* one sits wholly under another: two lines */ out.push(`a foot on two lines (one line, its verdict whole at the end): ${name(f)}`); if (++hit > 6) break; } }
+  // 46. a date never breaks from its month: "Nov" ends a line and "14." starts the next (Seth, Dec 20, the report's "Their answer's
+  // due by Nov / 14."). Every run of text, spans inside a line included (lint 23 skips mixed lines, which is how it got past)
+  { let h46 = 0; const MON = /\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.? (\d{1,2})\b/g; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let t = w.nextNode(); t && h46 < 3; t = w.nextNode()) { const tx = t.textContent; if (!tx || tx.length < 5 || !t.parentElement || !vis(t.parentElement) || t.parentElement.closest('svg, input, textarea, [aria-hidden="true"]')) continue;
+      MON.lastIndex = 0; let m; while ((m = MON.exec(tx)) && h46 < 3) { const a = document.createRange(), b = document.createRange(); a.setStart(t, m.index); a.setEnd(t, m.index + m[1].length);
+        const d = m.index + m[0].length - m[2].length; b.setStart(t, d); b.setEnd(t, d + m[2].length); const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+        if (ra.width && rb.width && rb.top > ra.top + ra.height / 2) { out.push(`a date broken from its month ("${m[1]}" ends a line, "${m[2]}" starts the next): ${name(t.parentElement)}`); h46++; } } } }
+  // 47. the system's button keeps its size wherever it's drawn (32 tall, 13px, 14px in from each side): the phone's chat set its own
+  // type and zeroed a button's padding, so the plan's Hand off and Keep it came out 16px with their words on their edges (Seth, Dec 20:
+  // "this is janky buttons as well")
+  { let h47 = 0; for (const e of document.querySelectorAll('.rt-b')) { if (h47 > 2 || !vis(e) || !(e.textContent || '').trim()) continue; const c = getComputedStyle(e), fs = parseFloat(c.fontSize), pl = parseFloat(c.paddingLeft), pr = parseFloat(c.paddingRight);
+      if (fs > 13.5 || fs < 12.5 || pl < 12 || pr < 12) { out.push(`a button off the system's size (13px, 14px in from each side): ${fs}px, ${Math.round(pl)}/${Math.round(pr)}px in: ${name(e)}`); h47++; } } }
+  // 48. a tinted card's move has no edge of its own: the card is the outline, its move the lightest thing on it (Seth, Dec 20: "the
+  // button shouldn't have an outline inside", the hand-off card's arrow and Hand off on the routine gradient)
+  { let h48 = 0; for (const card of document.querySelectorAll('div, section, button, a, li')) { if (h48 > 2 || !vis(card)) continue; const bi = getComputedStyle(card).backgroundImage; if (!/gradient/.test(bi)) continue;
+      const cr = card.getBoundingClientRect(); if (cr.width < 160 || cr.height < 40) continue;
+      // its one move only: a card with two keeps the outline that tells the second from the first (Seth, Dec 18: a routine's Edit).
+      // A card that is itself the move (tap anywhere) has no other edge inside it at all
+      const edgeOf = (x) => { const c = getComputedStyle(x); return /inset/.test(c.boxShadow) || ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(c['border' + k + 'Width']) > 0 && c['border' + k + 'Style'] !== 'none' && !/rgba\(\d+, \d+, \d+, 0\)/.test(c['border' + k + 'Color'])); };
+      const self = card.matches('button, a, [role="button"]'), MV = 'button, .rt-b, [data-move], [role="button"]';
+      const mvs = self ? [...card.querySelectorAll('*')].filter((x) => vis(x) && x.getBoundingClientRect().width >= 20 && x.getBoundingClientRect().height >= 20 && !x.matches('img, svg, svg *') && edgeOf(x))
+        : [...card.querySelectorAll(MV)].filter((x) => x !== card && vis(x) && !(x.parentElement && x.parentElement.closest(MV) && card.contains(x.parentElement.closest(MV))));
+      if (!mvs.length || (!self && mvs.length !== 1)) continue; const mv = mvs[0];
+      if (self || edgeOf(mv)) { out.push(`a tinted card's move has its own edge (the card is the outline): ${name(mv)}`); h48++; } } }
   return out; };
 const DOT_CHECKS = () => { const out = [], SAL = 'rgb(255, 114, 92)';
   for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (r.width < 6 || r.width > 26 || Math.abs(r.width - r.height) > 1.5 || r.bottom < 0 || r.top > innerHeight) continue;
@@ -539,7 +578,13 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
     day: [['your day', () => page('Your Day')],
       // "take care of these": the plan rising over the ask bar, one kept so Still yours shows (Dec 20: lints 41-43)
       ['plan', async () => { await page('Your Day'); await p.locator('.mhm-orb-s').last().click(); await W(600); await p.locator('.mhm-orb-ed').last().click();
-        await p.keyboard.type('take care of these'); await p.keyboard.press('Enter'); await W(1800); await tap('.plc-take .mtc-rm', 1); await W(900); }], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
+        await p.keyboard.type('take care of these'); await p.keyboard.press('Enter'); await W(1800); await tap('.plc-take .mtc-rm', 1); await W(900); }], ['plan, a row opened', async () => { await page('Your Day'); await p.locator('.mhm-orb-s').last().click(); await W(600); await p.locator('.mhm-orb-ed').last().click();
+        // a row opened and left open, so what's in it is checked (Dec 20: its two buttons came out 16px, words on their edges, and no
+        // place ever looked: the plan place opens one only to tap Keep it)
+        await p.keyboard.type('take care of these'); await p.keyboard.press('Enter'); await W(1800); await tap('.plc-take > li .mtc-nm', 1); await W(900); }],
+      // handed off, and North back with where they stand: the report's lines (Dec 20: "Their answer's due by Nov / 14." on the phone)
+      ['plan, handed off and reported', async () => { await tap('.plc .mtc-go'); await W(11500); await p.evaluate(() => { const r = document.querySelector('.rpc'); if (r) r.scrollIntoView({ block: 'start' }); }); await W(400); }],
+      ['call page', async () => { await page('Your Day'); await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
     dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['tile tooltip', async () => { await clean('#dashboard'); await tap('.mhm-key', 3); await W(1500); await tap('.mhd-tt'); await W(700); }],
       // the month drawn as of its second-to-last day: Today and Oct 31 never touch (Seth, Dec 16: "what would happen if it was a day over")
       // the Monthly chart's widest window (Seth, Dec 16: the date filter): 12 months on a phone, labels thinned, nothing touching
