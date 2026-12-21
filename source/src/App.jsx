@@ -186,6 +186,7 @@ export const PEOPLE = [
   { id: "sam", n: "Sam", mail: "sam@fello.ai", role: "Sales · New Business", greet: "Sam", needs: ["Hold demo volume through Oct 31", "New Business is $140K behind pace"] },
 ];
 const initials = (n) => n.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+const SEATS = false; // the account menu's View as (Beyonce, Jordan, Sam)
 function Account({ M, who, setWho, openRef, items = [] }) {
   const [hv, setHv] = useState(null), at = useRef({ x: 0, w: 200 });
   const [open, setOpen] = useState(false), me = PEOPLE.find((p) => p.id === who) || PEOPLE[0], ref = useRef(null);
@@ -204,8 +205,10 @@ function Account({ M, who, setWho, openRef, items = [] }) {
             onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(it.label); }} onPointerLeave={() => setHv((h) => (h === it.label ? null : h))}>
             <AnimatePresence>{hv === it.label && <NavHover key="h" o={at.current} t={M.hover.glide} />}</AnimatePresence>
             <span className="nav-ico"><Icon k={it.k} color={C.mute} /></span><span className="nav-label">{it.label}</span></button>)}
-          <small className="acct-m-h">View as</small>
-          {PEOPLE.map((p) => (
+          {/* View as is hidden (Seth, Dec 21: "Can we hide jordan and sam"): with only you left it would name one choice, so the group
+              goes; SEATS turns it back on */}
+          {SEATS && <small className="acct-m-h">View as</small>}
+          {SEATS && PEOPLE.map((p) => (
             <button key={p.id} className={`acct-o${p.id === who ? " is-on" : ""}`} onClick={() => { setWho(p.id); setOpen(false); }}
               onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(p.id); }} onPointerLeave={() => setHv((h) => (h === p.id ? null : h))}>
               <AnimatePresence>{hv === p.id && <NavHover key="h" o={at.current} t={M.hover.glide} />}</AnimatePresence>
