@@ -544,10 +544,10 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['chat routine edit', async () => { await tap('.nmc-routine .nmc-quiet'); await W(700); }],
       ['watching', async () => { await load(); await tap('.nmc-wl'); await W(900); }]],
     day: [['your day', () => page('Your Day')],
-      // "take care of these": the plan rising over the ask bar, one kept so You're keeping shows (a row opened, then Keep it: the
-      // phone has no × to hover to; Dec 20: lints 41-43)
+      // "take care of these": the plan in the chat (said on Your Day, the chat opens with it, as desktop's does), one kept so You're
+      // keeping shows (a row opened, then Let X / Keep it: the phone has no × to hover to; Dec 20: lints 41-43)
       ['plan', async () => { await page('Your Day'); await p.locator('.mhm-orb-s').last().click(); await W(600); await p.locator('.mhm-orb-ed').last().click();
-        await p.keyboard.type('take care of these'); await p.keyboard.press('Enter'); await W(1800); await tap('.plc-take > li .mtc-nm', 1); await W(700); await tap('.plc-tm .rt-b', 1); await W(900); }], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
+        await p.keyboard.type('take care of these'); await p.keyboard.press('Enter'); await W(1800); await tap('.plc-take > li .mtc-nm', 1); await W(700); await tap('.plc-tm .rt-b', 1); await W(900); }], ['call page', async () => { await page('Your Day'); await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
     dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['tile tooltip', async () => { await clean('#dashboard'); await tap('.mhm-key', 3); await W(1500); await tap('.mhd-tt'); await W(700); }],
       // the month drawn as of its second-to-last day: Today and Oct 31 never touch (Seth, Dec 16: "what would happen if it was a day over")
       // the Monthly chart's widest window (Seth, Dec 16: the date filter): 12 months on a phone, labels thinned, nothing touching
