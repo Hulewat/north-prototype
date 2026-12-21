@@ -6,6 +6,9 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Dec 21 overnight) The phone's call lines tick what was only handed off: after a hand-off, Your Day lists "✓ Caleb is moving Sam
+  back", "✓ Jordan is offering Brightline 20% off" (Seth's rule: no tick unless it's actually done). result-card already lets a
+  plan's hand-offs go from the list; a call made on its own still ticks. Drop the tick for anything handed off, on main and the preview.
 - (Dec 20 day, found walking the plan card's report back on the phone) A toast on the phone sits over the page's title: "Here's
   where the 3 you handed off stand · See" covers "Your Day:" (iPhone 14, Your Day). It's the toast's one position for every page,
   not this card. Put it where it never covers the title (under the top bar's row, or over the ask bar), the same on every page,
