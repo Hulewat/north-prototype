@@ -6,6 +6,10 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Dec 20 day, found walking the plan card's report back on the phone) A toast on the phone sits over the page's title: "Here's
+  where the 3 you handed off stand · See" covers "Your Day:" (iPhone 14, Your Day). It's the toast's one position for every page,
+  not this card. Put it where it never covers the title (under the top bar's row, or over the ask bar), the same on every page,
+  and add a lint: a toast never overlaps a page's h1.
 - (Dec 20 day, found shipping "say it to what needs you") north-turns at 2560, Dashboard › a question: the sidebar snaps 7-8px in
   one frame (~390ms), in 2 of 3 runs alone, on the build from before Dec 20 too (so not that change). Cause (found Dec 20): not
   a position. The chat's first draw at 2560 is one ~113ms long task (a profile puts it in motion's measureScroll: the whole page
