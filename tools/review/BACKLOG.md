@@ -16,13 +16,6 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
   re-laid out as the full chat mounts), and the sidebar's width transition keeps running unseen through it, so it lands ~140px
   on in one frame. Starting the fold two frames later only moved the jump (tried, reverted). The fix is a cheaper first draw
   (1-2 hours, prototype performance only; engineering's build won't inherit it). Parked (Seth, Dec 20).
-- (Dec 19 day, found writing the engineering catch-up) 35 screenshots are committed at `source/*.png` (ask-d0.png, orb0.png,
-  rs960.png…, Dec 1-9), strays from checks, and every clone engineering makes carries them. Remove them and ignore
-  `source/*.png`.
-- (Dec 19 day, same) `design-system/project/manifest.json` still lists the Dec 10 components: 22 the system no longer shows
-  (ActionRow, YourWork, AnswerWithTake…) and none of the 16 it added since (Field, Sheet, RoutineCard…). Nothing reads it now
-  (pages-build.py only names it in a comment), but an agent opening the folder would trust it. Write it from ds.jsx `TYPES` in
-  the refresh, or remove it.
 - (Dec 19 overnight; cause found Dec 19 day) case-motion --all: closing c-Tooltip (Charts) moves 1-3px after you can see it, at 1024,
   1280 and 1440. It's the frame, not the chart: 500ms after the close, the frame's ResizeObserver (index.html kitLoad, `c._fro`)
   refits the closed card (kitMeasure, kitFit) and its left moves 1.5-3.4px, the content having settled after the close's own fit
@@ -154,6 +147,13 @@ Your Day's ask and decisions running to the calendar's edge.
 - Dec 14: token colours point at their tokens (code and CSS), pixel-identical; the tray grey has one name (it was "well" in the
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
+- (Dec 21 overnight, from Dec 20 evening) The phone's Your Day has 4 of desktop's 8 tasks: the agents' four (Orin's demo list,
+  the no-show list, the QBR invites, the Q4 forecast) aren't on the phone. Bring them into the phone's stack as cards with the
+  agent's face and a "Let Orin" foot? (result-card branch)
+- (Dec 21 overnight) In the hand-off, the stack passes over "Needs your eyes" on its way down to In progress (desktop and phone,
+  whenever something stays yours). Put In progress above Needs your eyes, or keep it at the foot as you asked on Dec 20?
+- (Dec 21 overnight) "A move says its move in a word or two" has no script: counting a move's words also flags fields and
+  placeholders. It stays a REVIEW question unless you want a list of the moves to hold to it.
 ## Done in the day
 - Dec 19: the phone's call and need pages put the face over the title, so the title starts on the gutter with the words under it (it
   sat 34px in). The file and doc pages' half of that Dec 17 line was already done: they wear the hierarchy on their own root.
@@ -183,6 +183,13 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
+- (Dec 21) The 35 stray screenshots in `source/` removed, `source/*.png` ignored.
+- (Dec 21) `design-system/project/manifest.json` written from what the system holds: viewer-build.py (run by the refresh) sets its
+  files and components from the same list the viewer shows; its assets and storage, the Design System type's own, are kept.
+- (Dec 21) A date never breaks from its month: lint 46 swept "Renewals Nov / 12" (a team's week, 360) and "by Dec / 31" (the phone's
+  call page, 360); `lib.js keepDates` through LongText and the call page.
+- (Dec 21) The phone's "That's all of them. Nothing else needs you today." was navy (a move's colour) on words you can't act on;
+  now words. Found by lint 27 once the new hand-off place opened it.
 - [Dec 19 overnight] lint 44 first scanned everything a see-through box held at every 24px point, so a page-wide box made `desk`
   run past 15 minutes; it now looks inside only where a control lies under it, and `desk` is back to 7.
 - [Dec 19 overnight] Timed the long checks and wrote the times into CLAUDE.md: case-turns --all about 8 minutes a width (50 at six;
