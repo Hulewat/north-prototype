@@ -288,9 +288,10 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
             return <motion.li key={x.k} data-k={x.k} className={`${x.why ? "has-why" : ""}${peek === x.k ? " is-peek" : ""}`} style={hid ? { visibility: "hidden" } : null}
               initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
               exit={hid ? { height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: TRAVEL, ease: GLIDE } }
-                : { opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}>
+                : { opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}
+              onClick={(e) => { if (x.why && !e.target.closest("button")) tap(x.k); }}>
               {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it */}
-              <span className="mtc-nm" onClick={() => x.why && tap(x.k)}><RowWords x={x} n={i + 1} /></span>
+              <span className="mtc-nm"><RowWords x={x} n={i + 1} /></span>
               {/* the row's own moves on its right (hand just this one off on hover, keep it yours); handing it off isn't doing it, so no tick */}
               {busy || fin ? <i className="plc-st" aria-hidden="true" />
                 : <span className="plc-mv">{x.by && <button type="button" className="plc-one" aria-label={`Hand off “${x.does}” now`} title="Hand off just this one" onClick={() => one(x)}>{GO}</button>}
@@ -321,10 +322,10 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
           </motion.li></ul>
         </div>}
       </motion.div>}</AnimatePresence>
-      {/* the move names the rows it hands off by their numbers, so it never reads as everything on the card, Still yours included
-          (Seth, Dec 20: "if i hand off all 7 does that include mine too?"). An arrow, as on Book it and Send: it says "do this" */}
+      {/* the move counts what it hands off: what you're keeping sits apart under its own label, so "all 7" never takes it in
+          (Seth, Dec 20: "it should say at the bottom Hand off all 7 not 1-7"). An arrow, as on Book it and Send: it says "do this" */}
       {/* while one row settles the move stays as it is (a press then does nothing); it turns to "Handing off" only for all of them */}
-      {!busy && !fin ? <button type="button" className="mtc-go" disabled={!left.length} onClick={go}><span>{left.length > 2 ? `Hand off 1–${left.length}` : left.length === 2 ? "Hand off 1 and 2" : "Hand it off"}</span>{GO}</button>
+      {!busy && !fin ? <button type="button" className="mtc-go" disabled={!left.length} onClick={go}><span>{left.length > 2 ? `Hand off all ${left.length}` : left.length === 2 ? "Hand off both" : "Hand it off"}</span>{GO}</button>
         : going ? <div className="mtc-go is-work" role="status"><span><LetterLight text="Handing off" pass={1.9} /></span><i className="mtc-ds"><DotSphere run seed={plan.k} size={18} /></i></div>
         : <div className="mtc-go is-done" role="status"><span>{fin && fin.n > 1 ? `Handed off ${fin.n}` : "Handed off"}</span></div>}
       {/* the rows in flight: lifted, gathered into one stack, moved down to In progress, set in. Stand-ins in the paper's own box */}

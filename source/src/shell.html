@@ -9552,7 +9552,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc .plc-take > li { flex-wrap: wrap; align-items: center; row-gap: 0; }
 .plc-in { flex: 0 0 100%; min-width: 0; box-sizing: border-box; padding: 0 40px 0 26px; overflow: hidden; }
 .plc-in .plc-why { padding-top: 8px; }
-.plc .plc-take .mtc-nm { cursor: default; } .plc .plc-take > li.has-why > .mtc-nm { cursor: pointer; }
+.plc .plc-take .mtc-nm { cursor: default; } .plc:not(.is-booked) .plc-take > li.has-why, .plc:not(.is-booked) .plc-take > li.has-why > .mtc-nm { cursor: pointer; } /* the whole row opens it, lit from the cursor (hover.js) */
 .plc .mtc-p > ul:last-child > li:last-child, .plc .mtc-p > ul:last-child > li:last-child > :is(button:not(.rt-b), span) { box-shadow: none; }
 .plc .mtc-p:has(> ul:last-child) { padding-bottom: 4px; }
 .plc-st { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--navy); }
