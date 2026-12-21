@@ -5,7 +5,8 @@
 // shows as one card first (each guess tappable, each person with why they're there); Book it does it, and the work shows where it
 // lands: pencilled in, the working mark, the step lit up, filled in when the invites are out.
 import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import { motion, AnimatePresence, animate } from "motion/react";
+import { createPortal } from "react-dom";
 import { dayAgenda, NOW_MIN, TODAY, Seg2 } from "./meetings.jsx";
 import { Av, DotSphere, LetterLight } from "./goals.jsx";
 import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked.js";
@@ -161,8 +162,30 @@ const BACK = new Set(), backSubs = new Set();
 export const planIsBack = (came) => { (came || []).forEach((c) => BACK.add(c.k)); backSubs.forEach((f) => f()); };
 // a face in the plan's foot: a person is their photo, an agent its character, working (breathing) until North reports back
 const Taker = ({ k, size, live }) => (AGENTS[k] ? <Orb id={k} size={size} live={live} /> : <Av k={k} size={size} />);
+// the face that takes a row (Seth, Dec 20: "a slick animation ... like it's being sent to them or the agent taking care of it";
+// "it can't be corny, or feel like he's eating it"; "the head just appears at the bottom"). It comes into the row where the ×
+// was, then, as the row closes, carries it down to its place in the foot, a little smaller, and becomes that face. Nothing goes
+// into it: the words dim where they are and close with their row. It flies above the page (fixed, so the card's own clip and a
+// risen sheet's transform don't hold it) and reads where its place is every frame, so it lands true while the card closes
+const Flyer = ({ f, rootR, onLand }) => {
+  const el = useRef(null);
+  useEffect(() => { const node = el.current, S0 = 28, S1 = 22, IN = SAY.takeIn[1][0], FLY = SAY.takeFly[1][0]; let a = null, live = true;
+    const put = (x, y, sc, op) => { node.style.transform = `translate(${x - S0 / 2}px, ${y - S0 / 2}px) scale(${sc})`; if (op != null) node.style.opacity = op; };
+    const at = () => { const r = f.from.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    const to = () => { const root = rootR.current, slot = root && root.querySelector(`.plc-f[data-k="${f.k}"]`);
+      if (slot) { const r = slot.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+      const foot = root && root.querySelector(".mtc-go"), r = foot ? foot.getBoundingClientRect() : { right: 0, top: 0, height: 0 }; return [r.right - 27, r.top + r.height / 2 + 3]; };
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const t0 = setTimeout(onLand, (IN) * 1000); return () => clearTimeout(t0); }
+    const [x0, y0] = at(); put(x0, y0, 0.9, 0);
+    a = animate(0, 1, { duration: IN, ease: EASE, onUpdate: (v) => put(x0, y0, 0.9 + 0.1 * v, v), onComplete: () => { if (!live) return;
+      a = animate(0, 1, { duration: FLY, ease: [0.45, 0, 0.2, 1], onUpdate: (v) => { const [x1, y1] = to(); put(x0 + (x1 - x0) * v, y0 + (y1 - y0) * v, 1 - (1 - S1 / S0) * v); }, onComplete: () => live && onLand() }); } });
+    return () => { live = false; a && a.stop(); }; }, []);
+  return createPortal(<span ref={el} className="plc-fly" aria-hidden="true"><Taker k={f.k} size={28} live={!!AGENTS[f.k]} /></span>, document.body);
+};
 export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const [kept, setKept] = useState([]), [n, setN] = useState(d0 ? d0.n : -1), [fin, setFin] = useState(d0), t = useRef([]);
+  // taking: rows whose taker has come for them; flyers: the faces on their way down; landed: the faces in the foot
+  const [taking, setTaking] = useState(() => new Set()), [flyers, setFlyers] = useState([]), [landed, setLanded] = useState(() => new Set(d0 && d0.came ? d0.came.map((c) => c.by) : []));
   const [peek, setPeek] = useState(null), peekT = useRef(0), rootR = useRef(null), [face, setFace] = useState(null), [, reBack] = useState(0);
   useEffect(() => { const f = () => reBack((v) => v + 1); backSubs.add(f); return () => backSubs.delete(f); }, []);
   const take = plan.take.filter((x) => !kept.includes(x.k)), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
@@ -172,9 +195,14 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     // one after another: each row leaves the card as it's handed off, so what stays is what's still yours (Seth, Dec 20: "there
     // should be animation of those disappearing and then showing what i still have to do")
     const came = [];
-    list.forEach((x, i) => t.current.push(setTimeout(() => { let said = null; try { said = x.act(); } catch (e) {} setN(i + 1);
-      came.push({ k: x.k, by: x.by, does: x.does, now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null });
-      if (i === list.length - 1) t.current.push(setTimeout(() => { const r = { n: list.length, left, came }; setFin(r); onDone && onDone(r); }, SAY.settle[1][0] * 1000)); }, (i + 0.4) * SAY.handOff[1][0] * 1000)));
+    // each one: its taker's face comes into the row; then the row closes as the face carries it down to the foot
+    list.forEach((x, i) => t.current.push(setTimeout(() => { const li = rootR.current && rootR.current.querySelector(`.plc-take > li[data-k="${x.k}"] .plc-st`);
+      setTaking((s0) => new Set([...s0, x.k])); if (li && x.by) setFlyers((F) => [...F, { id: x.k, k: x.by, from: li }]);
+      t.current.push(setTimeout(() => { let said = null; try { said = x.act(); } catch (e) {} setN(i + 1);
+        came.push({ k: x.k, by: x.by, does: x.does, now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null });
+        if (!li || !x.by) setLanded((s0) => new Set([...s0, x.by]));
+        if (i === list.length - 1) t.current.push(setTimeout(() => { const r = { n: list.length, left, came }; setFin(r); onDone && onDone(r); }, (SAY.takeFly[1][0] + SAY.settle[1][0]) * 1000)); }, SAY.takeIn[1][0] * 1000));
+    }, (i + 0.4) * SAY.handOff[1][0] * 1000)));
     return `Handing off ${list.length === 1 ? "it" : `all ${list.length}`}`; };
   useSayPage({ k: plan.k, t: "the plan", plan: true, act: go, close: onClose }, !lock);
   useEffect(() => { const k = (e) => { if (e.key === "Escape" && onClose && !lock) onClose();
@@ -198,15 +226,16 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const shown = going ? take.slice(Math.max(n, 0)) : fin ? [] : take, base = take.length - shown.length;
   // who took them (Seth, Dec 20: "using the person that it's going to ... or the agent taking care of it"; "it can't be corny, or
   // feel like he's eating it"). Nothing travels: as each row leaves, at that same moment the face of whoever took it slides into
-  // the foot. Each newcomer joins at the left, so a face already there never moves; past eight, the count at the left goes up.
+  // the foot. Each newcomer's place opens at the left as its face sets off, so a face already there never moves; past eight, the
+  // count at the left goes up.
   // Side by side, not overlapped as a group is: each face is someone who took one, so each is seen whole and can be rested on
   // Agents breathe while they work and go still once North has come back on theirs; people just sit there. Rest on a face (tap
   // on the phone) for what they took
   const gave = fin ? fin.came || [] : going ? take.slice(0, Math.max(n, 0)) : [], takers = [...new Set(gave.map((c) => c.by).filter(Boolean))];
   const back = gave.length > 0 && gave.every((c) => BACK.has(c.k)), mine = (k) => gave.filter((c) => c.by === k);
   const faces = takers.length > 0 && <span className="plc-fs" onMouseLeave={() => !phone() && setFace(null)}>
-    {takers.slice(0, 8).map((k) => <motion.span key={k} className="plc-f" aria-label={whoN(k)} initial={going ? { opacity: 0, x: -6 } : false} animate={{ opacity: 1, x: 0 }} transition={{ duration: SAY.handOff[1][0] * 0.5, ease: EASE }}
-      onMouseEnter={() => !phone() && setFace(k)} onClick={() => phone() && setFace((f) => (f === k ? null : k))}><Taker k={k} size={22} live={!back} /></motion.span>)}
+    {takers.slice(0, 8).map((k) => <span key={k} className="plc-f" data-k={k} aria-label={whoN(k)} style={landed.has(k) ? null : { visibility: "hidden" }}
+      onMouseEnter={() => !phone() && setFace(k)} onClick={() => phone() && setFace((f) => (f === k ? null : k))}><Taker k={k} size={22} live={!back} /></span>)}
     {takers.length > 8 && <span className="plc-more">+{takers.length - 8}</span>}
     <AnimatePresence>{face && takers.includes(face) && <motion.div key={face} className="tip plc-ftip" role="tooltip" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.2, ease: EASE }}>
       <p className="plc-why">{whoN(face)}</p><div className="plc-steps">{mine(face).map((c) => <p key={c.k}>{c.does}</p>)}</div></motion.div>}</AnimatePresence></span>;
@@ -220,12 +249,12 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
           : onClose && !going && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}
         {/* what North hands off needs no heading: its move says it. What's still yours is named */}
         <ul className="mtc-who plc-take">
-          <AnimatePresence initial={false}>{shown.map((x, i) => <motion.li key={x.k} layout="position" className={peek === x.k ? "is-peek" : ""}
+          <AnimatePresence initial={false}>{shown.map((x, i) => <motion.li key={x.k} data-k={x.k} layout="position" className={peek === x.k ? "is-peek" : ""}
             initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
             exit={{ opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}
             onMouseEnter={() => rest(x.k)} onMouseLeave={leave}>
             {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it */}
-            <span className="mtc-nm" onClick={() => tap(x.k)}><i className="plc-n" aria-hidden="true">{base + i + 1}</i><b>{whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}
+            <span className="mtc-nm" onClick={() => tap(x.k)} style={taking.has(x.k) ? { opacity: 0.4, transition: `opacity ${SAY.takeIn[1][0]}s cubic-bezier(.22,1,.36,1)` } : null}><i className="plc-n" aria-hidden="true">{base + i + 1}</i><b>{whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}
               <AnimatePresence initial={false}>{peek === x.k && phone() && x.why && <motion.span key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} /></motion.span>}</AnimatePresence></span>
             {/* once it's going, the × steps away and nothing takes its place: handing it off isn't doing it, so no tick */}
             {lock ? <i className="plc-st" aria-hidden="true" />
@@ -246,6 +275,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
       {!lock ? <button type="button" className="mtc-go" disabled={!take.length} onClick={go}><span>{take.length > 2 ? `Hand off 1–${take.length}` : take.length === 2 ? "Hand off 1 and 2" : "Hand it off"}</span>{GO}</button>
         : going ? <div className="mtc-go is-work" role="status"><span><LetterLight text={`Handing off ${Math.min(Math.max(n, 0) + 1, take.length)} of ${take.length}`} pass={1.9} /></span>{faces}</div>
         : <div className="mtc-go is-done" role="status"><span>{fin && fin.n > 1 ? `Handed off ${fin.n}` : "Handed off"}</span>{faces}</div>}
+      {flyers.map((f) => <Flyer key={f.id} f={f} rootR={rootR} onLand={() => { setLanded((s0) => new Set([...s0, f.k])); setFlyers((F) => F.filter((y) => y.id !== f.id)); }} />)}
     </div>);
 }
 

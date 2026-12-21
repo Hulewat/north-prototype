@@ -9521,6 +9521,8 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc .mtc-go { position: relative; }
 .plc-fs { display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 6px; flex: none; }
 .plc-f { display: inline-flex; cursor: default; }
+/* the face on its way from its row to the foot: above everything, moved by transform only */
+.plc-fly { position: fixed; left: 0; top: 0; z-index: 9000; display: inline-flex; pointer-events: none; transform-origin: 50% 50%; will-change: transform, opacity; opacity: 0; }
 .plc-more { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--detail); font-variant-numeric: tabular-nums; }
 /* resting on a face: what they took, over the card just above the foot, the peek's tip and words */
 .plc-ftip { right: 8px; bottom: calc(100% - 2px); width: max-content; max-width: min(360px, calc(100vw - 48px)); min-width: 0; white-space: normal; cursor: default; pointer-events: none; }

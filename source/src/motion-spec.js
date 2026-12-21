@@ -157,7 +157,9 @@ const SPEC = {
     close: ["A meeting closes", { type: "easing", duration: 0.32, ease: [0.45, 0, 0.15, 1] }, ".mg-full, .mg-ev"],
   }, ".mg-calc, .mg-left"],
   say: ["Saying it to what needs you (needs-voice.js)", {
-    handOff: ["The plan: one hand-off after the next (s)", [0.65, 0.2, 1.5, 0.05]],
+    handOff: ["The plan: one hand-off after the next (s)", [0.75, 0.2, 1.5, 0.05]],
+    takeIn: ["The plan: the taker's face comes into its row (s)", [0.24, 0.1, 0.6, 0.02]],
+    takeFly: ["The plan: the face carries it down to the foot, as the row closes (s)", [0.56, 0.2, 1.2, 0.02]],
     settle: ["The plan: says where they went, after the last (s)", [0.7, 0.2, 1.5, 0.05]],
     nextGap: ["A page closing, then the next one opening (s)", [0.38, 0.1, 0.8, 0.02]],
     kbWait: ["Phone: opens once the keyboard is down, after (s)", [0.36, 0.1, 0.8, 0.02]],
