@@ -702,7 +702,8 @@ export function PushShape({ axis = "x", size, w = 1, X = 0.5, fill = "#fff", fil
 export function Toast({ msg, page, M, onHold, onGo, onOff }) {
   return (
     <motion.div className={`chat-toast${page ? " is-page" : ""}`} onMouseEnter={onHold} onMouseLeave={onGo} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={toMotion(M.chat.swap)}>
-      <span>{msg}</span><button type="button" className="chat-toast-x" aria-label="Dismiss" title="Dismiss (Esc)" onClick={onOff}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
+      {/* a toast can carry its one way back (Undo): the words, then the move, then × */}
+      <span>{typeof msg === "string" ? msg : msg.t}</span>{msg && msg.undo && <button type="button" className="chat-toast-u" onClick={() => { msg.undo(); onOff(); }}>Undo</button>}<button type="button" className="chat-toast-x" aria-label="Dismiss" title="Dismiss (Esc)" onClick={onOff}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
     </motion.div>);
 }
 const PLANNED = new Set(); // hand-offs from a plan: they come back in the plan's conversation, not one by one
@@ -2304,7 +2305,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   const isOpen = (st) => st === "bar" || st === "dock" || st === "float" || st === "full";
   const ctxMode = () => (stRef.current === "float" ? "float" : "dock"); // asking about something: keep it in view
 
-  const toast = (t) => { setToast(t); clearTimeout(toast.t); toast.t = setTimeout(() => setToast(null), 2200); };
+  const toast = (t) => { setToast(t); clearTimeout(toast.t); toast.t = setTimeout(() => setToast(null), typeof t === "string" ? 2200 : 5000); }; // one with Undo stays long enough to use it
   // it goes by itself; a hover holds it while you read, the × (or Esc) puts it away now
   const toastOff = () => { clearTimeout(toast.t); setToast(null); }, toastHold = () => clearTimeout(toast.t), toastGo = () => { clearTimeout(toast.t); toast.t = setTimeout(() => setToast(null), 1400); };
   useEffect(() => { if (!toastMsg) return; const k = (e) => { if (e.key === "Escape" && !document.querySelector(".wk-need, .mtc")) toastOff(); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [toastMsg]);
@@ -4106,7 +4107,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
             <AnimatePresence>{isNew && state === "full" && texOn && <motion.div key="tex" className="nw-tex" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}><HomeWork scope=".chat-shell" keep={[".chat-new-h", ".chat-input", ".cm-r", ".cm-k"]} dials="Chat · new chat texture" calm pools={false} onAsk={(q) => send(q, null)} /></motion.div>}</AnimatePresence>
             {state === "float" && ["n", "e", "s", "w", "ne", "nw", "se", "sw"].map((ed) => <div key={ed} className={`chat-fr is-${ed}`} onPointerDown={startFloatResize(ed)} onDoubleClick={() => { floatBox.current = null; place("float", false); }} title="Drag to resize · double-click to reset" />)}
             {state === "dock" && <div className="chat-resize" onPointerDown={startResize} onDoubleClick={() => { setDockW(M.chat.dockW); animate(Wd, M.chat.dockW, toMotion(M.chat.open)); }} title="Drag to resize · double-click to reset" />}
-            <AnimatePresence>{toastMsg && <Toast key={toastMsg} msg={toastMsg} M={M} onHold={toastHold} onGo={toastGo} onOff={toastOff} />}</AnimatePresence>
+            <AnimatePresence>{toastMsg && <Toast key={typeof toastMsg === "string" ? toastMsg : toastMsg.t} msg={toastMsg} M={M} onHold={toastHold} onGo={toastGo} onOff={toastOff} />}</AnimatePresence>
           </motion.section>
         )}
       </AnimatePresence>
@@ -4152,7 +4153,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         dispatchEvent(new CustomEvent("north:open-job", { detail: { id: ids[i || 0], from } })); }} onClose={() => endNote(true)} onAway={() => endNote(false)}
         onHold={() => { clearTimeout(noteT.current); setJobNote((n) => (n && !n.opened ? { ...n, opened: true } : n)); }} onLetGo={() => { noteT.current = setTimeout(() => endNote(false), jobNote && jobNote.hover ? 500 : 2500); }} />}</AnimatePresence>
       {/* a confirmation for something done from the bubble after it stepped aside (a pin by name) */}
-      <AnimatePresence>{toastMsg && !showing && <Toast key={"p" + toastMsg} page msg={toastMsg} M={M} onHold={toastHold} onGo={toastGo} onOff={toastOff} />}</AnimatePresence>
+      <AnimatePresence>{toastMsg && !showing && <Toast key={"p" + (typeof toastMsg === "string" ? toastMsg : toastMsg.t)} page msg={toastMsg} M={M} onHold={toastHold} onGo={toastGo} onOff={toastOff} />}</AnimatePresence>
       {/* Watching, from the sidebar: same list, beside the row, on any page */}
       <AnimatePresence>
         {watchFly && <WatchList key="wlf" fly={watchFly} info={watchInfo} M={M} unread={unread} detail={watchDetail} onToggle={toggleWatch} onClose={() => setWatchFly(null)}

@@ -10,6 +10,7 @@ import { createRoot } from "react-dom/client";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import { DialRoot, useDialKit } from "dialkit";
+import { DotSphere } from "./goals.jsx"; // North's working mark (read at render: goals.jsx reaches here through files.jsx too)
 import { NorthLogo } from "./marks.jsx";
 import { Orb } from "./agents.jsx";
 import { Puppet } from "./puppet.jsx";
@@ -1326,8 +1327,14 @@ function VisualSet({ j }) {
     dispatchEvent(new Event("north:unstick")); // chat.jsx: stop following new content (as scrolling up yourself does)
     const go = () => sc.scrollTo({ top: Math.max(0, sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 24) }); go(); const t = setTimeout(go, 480); return () => clearTimeout(t); }, [big]);
   return <LayoutGroup id={`vis-${j.id}`}>
-    {big == null ? <div className="sdw-im" data-looking={j.id}><div className="im">{IMG.map((t, i) => <motion.button key={t.k} layoutId={`v-${j.id}-${t.k}`} transition={T} type="button" className="im-c" disabled={pOf(i) < 1} onClick={() => setBig(i)} aria-label={`Open ${IMG_L[t.k]}`}>
-        <ImgTile t={t} p={pOf(i)} big /></motion.button>)}</div>
+    {/* while one isn't made yet its place holds North's working mark, still and quiet; once made it comes in whole with North's
+        appear (JobPage's: up 8px out of a 4px blur, .45s). No sweep drawing it, no shimmer box (Seth, Dec 21: "why does it animate.
+        and this old loader of the page feels like 2016") */}
+    {big == null ? <div className="sdw-im" data-looking={j.id}><div className="im">{IMG.map((t, i) => pOf(i) < 1
+        ? <span key={t.k} className="im-c is-wait" aria-label={`${IMG_L[t.k]}: Marco is making it`}><DotSphere run seed={`v-${t.k}`} size={28} /></span>
+        : <motion.button key={t.k} layoutId={`v-${j.id}-${t.k}`} transition={T} type="button" className="im-c" onClick={() => setBig(i)} aria-label={`Open ${IMG_L[t.k]}`}
+            initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}>
+          <ImgTile t={t} p={1} big /></motion.button>)}</div>
       <ol className="sdw-iml">{IMG.map((t) => <li key={t.k}>{IMG_L[t.k]}</li>)}</ol></div>
     : <div className="sdw-big" data-looking={j.id} ref={top}>
         <motion.button type="button" key={IMG[big].k} layoutId={`v-${j.id}-${IMG[big].k}`} transition={T} className="sdw-bigt" onClick={() => setBig(null)} aria-label="Back to all three"><ImgTile t={IMG[big]} p={pOf(big)} big /></motion.button>

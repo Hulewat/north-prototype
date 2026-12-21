@@ -110,7 +110,8 @@ const I = {
   binoculars: <><circle cx="4.6" cy="10.6" r="2.6" /><circle cx="11.4" cy="10.6" r="2.6" /><path d="M7.2 10.2h1.6" strokeLinecap="round" /><path d="M2.1 9.7 3.5 4.6a1.4 1.4 0 0 1 1.35-1.05h.35c.62 0 1.1.5 1.1 1.1V8.4" strokeLinecap="round" strokeLinejoin="round" /><path d="M13.9 9.7 12.5 4.6a1.4 1.4 0 0 0-1.35-1.05h-.35c-.62 0-1.1.5-1.1 1.1V8.4" strokeLinecap="round" strokeLinejoin="round" /></>,
   flag: <><path d="M4 13.5V2.75" /><path d="M4 3.25H11.75L10.25 5.75L11.75 8.25H4" /></>,
   eye: <><path d="M2 8C2 8 4.2 4.25 8 4.25C11.8 4.25 14 8 14 8C14 8 11.8 11.75 8 11.75C4.2 11.75 2 8 2 8Z" /><circle cx="8" cy="8" r="1.75" /></>,
-  sliders: <><path d="M2.75 5.25H13.25" /><path d="M2.75 10.75H13.25" /><circle cx="6" cy="5.25" r="1.5" fill="var(--side)" /><circle cx="10" cy="10.75" r="1.5" fill="var(--side)" /></>,
+  // the lines stop at the knobs (a fill painted over them showed the line through it on a hovered row: Seth, Dec 21)
+  sliders: <><path d="M2.75 5.25H4.5M7.5 5.25H13.25" /><path d="M2.75 10.75H8.5M11.5 10.75H13.25" /><circle cx="6" cy="5.25" r="1.5" /><circle cx="10" cy="10.75" r="1.5" /></>,
   flame: <path d="M8 2.75C8.6 4.6 10.75 5.6 10.75 8.6C10.75 10.4 9.5 12.25 8 12.25C6.5 12.25 5.25 10.9 5.25 9.4C5.25 8.1 5.9 7.2 6.6 6.6C6.75 7.6 7.25 8.1 7.9 8.25C7.75 6.4 7.4 4.6 8 2.75Z" />,
   search: <><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></>,
   panel: <><rect x="2" y="3" width="12" height="10" rx="2.5" /><path d="M5.5 6V10" strokeWidth="2" strokeLinecap="round" /></>,

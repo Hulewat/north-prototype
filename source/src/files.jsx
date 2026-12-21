@@ -623,7 +623,7 @@ function SideWork({ job, task, call, by, onClose, side }) {
   const { task: t, work, said, who, ok, okL } = task, look = work && work.j.kind === "images", opts = t.opts;
   const go = () => { ok && ok(); onClose(); };
   if (look) return <SideImages task={task} onClose={onClose} />;
-  if (opts) return <SidePick task={task} />;
+  if (opts) return <SidePick task={task} onClose={onClose} />;
   return <div className="sdw">
     <SideAsk who={who} said={said} />
     {work && A ? <div className="sdw-work">{A.JobWork({ id: work.j.id })}</div> : null}
@@ -651,16 +651,19 @@ function SideImages({ task, onClose }) {
 // choice (no buttons, no Not now: closing the panel is not now). The one you chose stays, the other steps back, and you can take it
 // back (Seth, Dec 21: "i should just be able to select the slide ... i need to be able make it bigger i can barely read it")
 const PICKED = {};
-function SidePick({ task }) {
-  const { task: t, said, who, ok } = task, [, bump] = useState(0), on = PICKED[t.k];
-  const choose = (i) => { if (on === i) return; const was = on != null; PICKED[t.k] = i; if (!was && ok) ok(); bump((v) => v + 1); };
-  const undo = () => { delete PICKED[t.k]; if (ok) ok(); bump((v) => v + 1); };
+function SidePick({ task, onClose }) {
+  const { task: t, ok } = task, [, bump] = useState(0), [going, setGoing] = useState(null), on = PICKED[t.k];
+  // picking is the answer: the one you picked stays and the other folds away (the selection, unmistakable, no stroke), then the page
+  // slides back off the chat and a toast says what happened, with Undo (Seth, Dec 21: "we need a better selection state. and the deck
+  // ends up on next step should be a toast")
+  const choose = (i) => { if (going != null) return; const was = on != null; PICKED[t.k] = i; if (!was && ok) ok(); setGoing(i); bump((v) => v + 1);
+    setTimeout(() => { if (onClose) onClose();
+      setTimeout(() => dispatchEvent(new CustomEvent("north:toast", { detail: { t: `The deck ends on ${t.opts[i].l}. Lisa has it.`, undo: () => { delete PICKED[t.k]; if (ok) ok(); } } })), 380); }, 650); };
+  const sel = going != null ? going : on;
   return <div className="sdw">
-    <SideAsk who={who} said={said} />
-    <AnimatePresence initial={false}>{on != null && <motion.p key="done" className="sdc-done-h" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-      <span>The deck ends on {t.opts[on].l}. Lisa has it.</span><button type="button" className="nmc-link" onClick={undo}>Undo</button></motion.p>}</AnimatePresence>
-    <div className={`sdw-opts${on != null ? " has-on" : ""}`}>{t.opts.map((o, i) => <button key={o.k} type="button" className={`sdw-opt${on === i ? " is-on" : ""}`} aria-pressed={on === i} onClick={() => choose(i)}>
-      <Fit><Slide s={o} fk="webdeck" /></Fit><span>{o.l}</span></button>)}</div>
+    <div className={`sdw-opts${sel != null ? " has-on" : ""}`}>{t.opts.map((o, i) => <motion.button key={o.k} type="button" className={`sdw-opt${sel === i ? " is-on" : ""}`} aria-pressed={sel === i} onClick={() => choose(i)}
+      animate={going != null && going !== i ? { opacity: 0, height: 0, marginTop: 0 } : { opacity: 1, height: "auto" }} transition={{ duration: 0.4, ease: [0.32, 0.72, 0, 1] }} style={{ overflow: "hidden" }}>
+      <Fit><Slide s={o} fk="webdeck" /></Fit><span>{o.l}</span></motion.button>)}</div>
   </div>;
 }
 // a call beside the talk: the phone's call page laid out for the panel. What's going on, what's at stake, the two ways with the one
@@ -750,6 +753,10 @@ function SideDoc({ f, job, task, call, from, host, by, onClose, full0, back, onB
   const shut = { left: to.left + to.width, top: to.top, width: 0, height: to.height };
   // it slides out once what's in it has been drawn (the page is calm again), so a heavy file never stalls the slide
   const [go, setGo] = useState(false); useEffect(() => whenCalm(() => setGo(true)), []);
+  // something to act on, opened from the chat, slides on over it from the right and back off it on Back, the side panel's own move
+  // (.sdoc: .5s, SX); the chat under it never changes, so nothing else turns (Seth, Dec 21: "have it slide on this opening up is weird")
+  const slide = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16 }, initial: { x: to.width + 24 }, animate: { x: go ? 0 : to.width + 24 },
+    exit: { x: to.width + 24, transition: { duration: 0.45, ease: [0.32, 0.72, 0, 1] } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } };
   const doc = FILE_OF(f.k), T = drag ? { duration: 0 } : { duration: 0.5, ease: SX };
   // on Home the conversation's own controls (previous, next, close) join the file's, so the top right is one set
   const tb = host.classList.contains("gw-in") ? (l) => host.querySelector(`.fx-h-r button[aria-label="${l}"]`) : null;
@@ -928,6 +935,10 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
   // it grows once what's in it has been laid out and drawn (the page is calm again): a heavy page mounting as it grew stalled the
   // grow, and it landed all at once
   const [go, setGo] = useState(false); useEffect(() => whenCalm(() => setGo(true)), []);
+  // something to act on, opened from the chat, slides on over it from the right and back off it on Back, the side panel's own move
+  // (.sdoc: .5s, SX); the chat under it never changes, so nothing else turns (Seth, Dec 21: "have it slide on this opening up is weird")
+  const slide = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16 }, initial: { x: to.width + 24 }, animate: { x: go ? 0 : to.width + 24 },
+    exit: { x: to.width + 24, transition: { duration: 0.45, ease: [0.32, 0.72, 0, 1] } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } };
   const pageMotion = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16, "--fm-rgap": `${Math.max(0, W - (to.left + to.width))}px` }, initial: { clipPath: ins(start) }, animate: { clipPath: go ? ins(to) : ins(start) },
     exit: { clipPath: ins(start), opacity: 0, transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.34, duration: 0.06 } } }, transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1] },
     // only once it has finished opening: the close animation completes too, and hiding the page under it then flashed it out for a frame
@@ -936,7 +947,7 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
   return (
     <>
       {!(mr && !full) && <motion.div className="fm-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onClick={onClose} />}
-      <motion.div className={`fm hz${mr && !full ? " is-page" : ""}${act ? " is-over" : ""}`} role="dialog" aria-label={f.t} {...(mr && !full ? pageMotion : { initial: { ...start, borderRadius: 14 }, animate: { ...to, borderRadius: 16 } })} {...(mr && !full ? {} : { exit: { ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } })}> {/* a page moves with the sidebar: the same .4s on the same curve */}
+      <motion.div className={`fm hz${mr && !full ? " is-page" : ""}${act ? " is-over" : ""}`} role="dialog" aria-label={f.t} {...(act && mr && !full ? slide : mr && !full ? pageMotion : { initial: { ...start, borderRadius: 14 }, animate: { ...to, borderRadius: 16 } })} {...(mr && !full ? {} : { exit: { ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } })}> {/* a page moves with the sidebar: the same .4s on the same curve */}
         {/* a file, a task, a breakdown or a routine wears the hierarchy on its own (the .hz on its root, not the page's html), so the
             page under it keeps its own until it's walked (Seth, Dec 17: "these screens now feel old with blue type everywhere") */}
         {/* laid out at its full size from the first frame, so the box uncovers it as it grows (no empty card, no reflow) */}
@@ -996,6 +1007,6 @@ export function FileHost({ names }) {
   if (typeof document === "undefined") return null;
   return <>
     <AnimatePresence>{o && o.host && <SideDoc key={o.t} f={o.f} job={o.job} task={o.task} call={o.call} from={o.from} host={o.host} full0={o.full} min={o.min} by={names(o.f.by)} onClose={close} back={o.back} onBack={back} />}</AnimatePresence>
-    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} act={!!o.act} call={o.call} job={o.job} task={o.task} play={o.play} view={o.view} backTo={o.view ? (o.prev ? o.prev.f.t : o.under) : null} onPrev={o.prev ? () => turnPage(() => setO(o.prev), "file") : null} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => (o.page ? turnPage(() => { document.documentElement.classList.remove("fm-paged"); setO(null); }, "page") : setO(null))} />}</AnimatePresence>, document.body)}
+    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} act={!!o.act} call={o.call} job={o.job} task={o.task} play={o.play} view={o.view} backTo={o.view ? (o.prev ? o.prev.f.t : o.under) : null} onPrev={o.prev ? () => turnPage(() => setO(o.prev), "file") : null} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => (o.act ? setO(null) : o.page ? turnPage(() => { document.documentElement.classList.remove("fm-paged"); setO(null); }, "page") : setO(null))} />}</AnimatePresence>, document.body)}
   </>;
 }

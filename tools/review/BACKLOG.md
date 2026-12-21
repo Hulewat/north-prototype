@@ -268,3 +268,6 @@ None yet.
 - Dec 17 (for the Agents walk): the Agents page frame is pure white with a 1px edge (main.main: rgb(255,255,255)) where Work's is 59% white, so lint calls it "a white box with an edge on a cream surface"; and at 2560 its leads' list (ul.agt-resp) ends 341px short of its row.
 - Dec 21: lint for "the thing is the hero": on every file page (.fp) the work region (.fp-r) is wider than the words column (.fp-l), at 1024 and 2560; prove on 1678924 (a deck at 1024: slide 260px, comments 400px).
 - Dec 21: the file page's composer (.fp-in) darkens its stroke while you're in it (focus-within); focus.js's rule says no field draws a stroke when you're in it.
+- (Seth, Dec 21 11:31, for tonight) Sidebar account: hovering the Beyonce row also highlights "Back to Turbo" above it. Each row's hover is its own.
+- (found Dec 21) The plan card's "Needs your eyes" keeps a row after it's done (Pick the closing slide, picked): it should leave the list the way handed-off rows go to In progress.
+- (found Dec 21) "Orin's list" (Rank Sam's demo list) opens on the Outbound booked-ARR chart, not the ranked list Orin made: same as the visuals job, the made thing should lead.

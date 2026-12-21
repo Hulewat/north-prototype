@@ -66,6 +66,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- sidebar (rows x12 w212 h32, 2px apart; labels at x52) */
 .side { min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; padding: 8px 8px 8px max(12px, env(safe-area-inset-left, 0px)); }
 .side-head { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px 0 10px; }
+/* while the chat fills the panel the sidebar is its rail and the chat's head has the one fold (its list of conversations): the rail's
+   own fold icon goes, so there are never two of the same icon side by side (Seth, Dec 21: "do we still need the collapse side menu icon?") */
+html.chat-full:not(.ask-page) .side-head .ibtn:last-child { visibility: hidden; pointer-events: none; }
 .ws { font-size: 16px; font-weight: 600; flex: 1; }
 .side-home { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .side-home .ws { flex: none; }
@@ -616,6 +619,10 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
    !important so it holds over a part's own motion (inline and animated opacity) until the turn lets go */
 [data-turn="hide"] { opacity: 0 !important; transition: opacity var(--turn-leave, 180ms) var(--turn-leave-e, cubic-bezier(.4,0,1,1)) !important; pointer-events: none !important; }
 [data-turn="show"] { opacity: 1 !important; transition: opacity var(--turn-arrive, 240ms) var(--turn-arrive-e, cubic-bezier(.22,1,.36,1)) !important; }
+/* a conversation you pick comes in with North's appear, not only a fade: it rises the 8px every appear rises, on the turn's own
+   arrive (Seth, Dec 21: "when clicking on a project it just pops on. why don't we have it animate something subtle") */
+@keyframes talk-in { from { transform: translateY(8px); } to { transform: none; } }
+.chat-shell.is-full > .chat-list[data-turn="show"], .chat-shell.is-full .chs-main > .chat-list[data-turn="show"] { animation: talk-in var(--turn-arrive, 240ms) var(--turn-arrive-e, cubic-bezier(.22,1,.36,1)) both; }
 /* ================= North chat */
 .chat-bounds { position: fixed; inset: 12px; pointer-events: none; z-index: 0; }
 .chat-veil { position: fixed; inset: 0; z-index: 60; background: rgba(236,240,244,.3); -webkit-backdrop-filter: blur(var(--veil-blur, 10px)) saturate(1.05); backdrop-filter: blur(var(--veil-blur, 10px)) saturate(1.05); }
@@ -4849,7 +4856,8 @@ html:has(.ms-wrap) .demo-land { display: none; }
 /* a visual still being drawn: North's loading shimmer (coral → purple → teal over the empty shape) under the part already drawn; the
    step line under them says what's happening, so the tile says nothing */
 .sdw-im { --trk: transparent; }
-.sdw-im .im-c:disabled { background: linear-gradient(100deg, var(--line) 0%, var(--line) 30%, #f6ddd8 42%, #e4dcf3 50%, #d6eaea 58%, var(--line) 70%, var(--line) 100%); background-size: 300% 100%; animation: cc-shim 1.8s cubic-bezier(.4,0,.2,1) infinite; cursor: default; }
+.sdw-im .im-c.is-wait { display: grid; place-items: center; background: var(--line); cursor: default; } /* not made yet: the paper and North's working mark, nothing sweeping */
+.sdw-im .im-c.is-wait svg { width: 28px; height: 28px; } /* the mark at its own size (the tile's svg rule fills the tile) */
 .sdw-im .im-c em { display: none; }
 .sdw-pk .pk { padding: 0; }
 .sdw-im .im { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -9753,6 +9761,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
   box-shadow: inset 0 0 0 .5px rgba(255,255,255,.3), inset 0 1px 0 rgba(255,255,255,.24) !important; }
 
 .chat-toast { display: flex; align-items: center; gap: 12px; padding: 8px 10px 9px 18px !important; pointer-events: auto; }
+.chat-toast-u { flex: none; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--paper); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(254,251,249,.4); }
 .chat-toast-x { flex: none; width: 20px; height: 20px; display: grid; place-items: center; margin-right: -2px; padding: 0; border: 0; border-radius: 5px; background: none; color: rgba(254,251,249,.72); cursor: pointer; transition: background-color .15s, color .15s; }
 .chat-toast-x:hover { background: rgba(254,251,249,.16); color: var(--paper, var(--paper)); }
 
