@@ -544,10 +544,11 @@ export function Range({ p, d = TTV_RANGE }) {
     <VisualFrame label={d.label} pick={pick}>
       {(h) => (
         <>
-          <g opacity={numP} transform={`translate(0 ${-6 * (1 - E(numP))})`}>
+          {/* bare: the numbers are already said in words over it (a finished job's panel), so the chart doesn't say them again */}
+          {!d.bare && <g opacity={numP} transform={`translate(0 ${-6 * (1 - E(numP))})`}>
             <text x={0} y={34} fontSize={40} letterSpacing="-0.03em" fill={d.nowC}>{d.nowL}</text>
             <text x={1} y={80} fontSize={40} letterSpacing="-0.03em" fill={C.target}>{d.goalL}</text>
-          </g>
+          </g>}
           <line x1={0} y1={base + 0.25} x2={W * axisP} y2={base + 0.25} stroke={C.edge} strokeWidth={0.5} />
           {Array.from({ length: 31 }, (_, i) => {
             const s2 = stag(axisP, i, 31, spread);

@@ -1105,7 +1105,7 @@ function VizText({ x, y, a = "start", c = "var(--f3)", w = 500, children }) { re
 // a number under (or over) its ceiling: the design system's Range, fed this row's numbers (Seth, Dec 21: "we have a chart like this
 // here", c-Range; Dec 20: the one-off bar between two dots "is not our chart. its close but its not it"). Its scale runs to the
 // next round step past the ceiling, thirty ticks, a label every five, as TTV's does (0 to 30 days)
-function JobRange({ j, row, name }) {
+function JobRange({ j, row, name, bare }) {
   const [, v, , s, foot] = row, val = numOf(v), ref = numOf(foot), refV = foot.replace(/^\S+\s+/, ""), days = /d$/.test(String(v).trim()), under = val <= ref;
   const top = Math.max(val, ref) * 1.15 / 6, k = Math.pow(10, Math.floor(Math.log10(top))), st = [1, 1.25, 1.5, 2, 2.5, 5, 10].find((m) => m * k >= top) * k, max = st * 6;
   const d = { now: val, goal: ref, max, nowL: `Current: ${v}`, goalL: `Ceiling: ${refV}`, nowC: under ? TK.teal : TK.purple, label: `${name}: ${v} against its ${refV} ceiling`,
@@ -1114,13 +1114,13 @@ function JobRange({ j, row, name }) {
   const p = useReplay(`jr-${j.id}`, MSPEC.chat[1].draw[1]), box = useRef(null), w = useW(box);
   // its labels never draw under 11px, however narrow it's drawn (the chart scales to its width: 723 across)
   const kk = Math.max(1, (11 / 10) * (723 / Math.max(1, w))); // (the labels' extra height, under the chart, is room the next line keeps)
-  return <div ref={box} className="jv jv-range cc-viz" style={{ paddingBottom: Math.round((kk - 1) * 10 * (w / 723)) + 4 }}><Range p={p} d={{ ...d, k: kk }} /></div>;
+  return <div ref={box} className={`jv jv-range cc-viz${bare ? " is-bare" : ""}`} style={{ paddingBottom: Math.round((kk - 1) * 10 * (w / 723)) + 4 }}><Range p={p} d={{ ...d, k: kk, bare }} /></div>;
 }
-function JobViz({ j, light }) {
+function JobViz({ j, light, bare }) {
   const { row, name } = rowOf(j), [, v, p, , foot, mark] = row, kind = kindOf(row), C = GOAL_C[light ? "light" : "dark"];
   const col = C[kind === "ceil" ? "off" : hStatus(p)], val = numOf(v), ref = numOf(foot), refV = foot.replace(/^\S+\s+/, ""), refK = foot.split(" ")[0], lb = lowerOf(row);
   const box = useRef(null), W = useW(box);
-  if (kind === "ceil" && light) return <JobRange j={j} row={row} name={name} />;
+  if (kind === "ceil" && light) return <JobRange j={j} row={row} name={name} bare={bare} />;
   let body = null, H = 0, legend = null;
   if (SERIES[name]) {
     const S = SERIES[name], top = 8, base = 96, maxV = S.tgt * 1.06; H = 118;
@@ -2317,12 +2317,12 @@ function findingsOf(j) {
   const caption = need?.answer ? need.answer.split(/(?<=\.)\s+/).filter((x, i) => !(i === 0 && /pace|target/.test(x))).join(" ") : whyOf(j);
   return { desc, rich: !!descR, caption, extra };
 }
-function JobWork({ id }) {
+function JobWork({ id, bare }) {
   const [, tick] = useState(0); useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 1500); return () => clearInterval(t); }, []);
   const j = naJobs().find((x) => x.id === id) || (NA.raw || []).find((x) => x.id === id); if (!j) return null;
   const a = AG[j.ag], d = j.st === "done" ? deliveryOf(j) : null, need = j.st === "need" && NEEDS.find((x) => x.id === j.need);
   const outbound = LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");
-  const viz = j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light />;
+  const viz = j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light bare={bare} />;
   const st = j.st === "done" ? `Done${(j.v || 1) > 1 ? ` · v${j.v}` : ""}` : j.st === "run" ? `Working · ${stepTxt(j).toLowerCase()}${(j.v || 1) > 1 ? ` · v${j.v}` : ""}` : j.st === "need" ? "Needs you" : j.st === "wait" ? j.wait : "Up next";
   const F = findingsOf(j);
   return (

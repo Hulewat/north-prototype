@@ -4665,6 +4665,9 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .is-doc-drag, .is-doc-drag * { user-select: none; cursor: col-resize !important; }
 .is-doc-drag .gw-item .fx-h, .is-doc-drag .gw-item .fx-rel, .is-doc-drag .gw-item .fx-msgs, .is-doc-drag .gw-item .fx-b, .is-doc-drag .gw-item .fx-f, .is-doc-drag .chat-list, .is-doc-drag .chat-compose { transition: none !important; }
 .fm-act { display: flex; align-items: center; gap: 2px; flex: none; }
+/* a panel beside the conversation keeps its controls up top, in the conversation's header line (files.jsx DocHead actIn) */
+.chat-head > .sdoc-act { position: absolute; top: 0; right: 10px; bottom: 0; z-index: 3; display: flex; align-items: center; }
+.chat-head > .sdoc-act .fm-act { position: static; margin: 0; }
 .gw-in .gw-item .fx-h, .gw-in .gw-item .fx-rel, .gw-in .gw-item .fx-msgs, .gw-in .gw-item .fx-b, .gw-in .gw-item .fx-f { transition: padding-right .5s cubic-bezier(.32,.72,0,1); }
 .gw-in.has-doc .gw-item .fx-h, .gw-in.has-doc .gw-item .fx-rel, .gw-in.has-doc .gw-item .fx-msgs, .gw-in.has-doc .gw-item .fx-b, .gw-in.has-doc .gw-item .fx-f { padding-right: calc(var(--doc-w) + 24px); }
 .gw-in:is(.has-doc, .doc-out) .gw-item .fx-pos { display: none; } /* "3 of 10" waits until the conversation has its width back */
@@ -4675,6 +4678,15 @@ html:has(.ms-wrap) .demo-land { display: none; }
    no room it is exactly where it rests, so a file arriving never jumps the talk sideways (it snapped 57px to the left edge first) */
 .chat-shell.is-full.has-doc { --doc-c: calc((100cqw - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
 .chat-shell.is-full.has-chats.has-doc { --doc-c: calc((100cqw - 264px - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
+/* the list of conversations folded away by its own button (chat.jsx toggleNav): the talk takes the room, on the same curve */
+.chat-shell.has-chats :is(.chat-list, .chat-compose) { transition: margin-left .5s cubic-bezier(.32,.72,0,1); }
+.chat-shell.has-chats.nav-off .chs-col { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+.chat-shell.has-chats.nav-off :is(.chat-list, .chat-compose) { margin-left: 0; }
+.chat-shell.is-full.has-chats.nav-off .ch-index { left: 0; }
+.chat-shell.has-chats.nav-off .chat-list { padding-left: max(28px, calc((100cqw - var(--col, 760px)) / 2)) !important; padding-right: max(28px, calc((100cqw - var(--col, 760px)) / 2)) !important; }
+.chat-shell.has-chats.nav-off .chat-compose { padding-left: max(16px, calc((100cqw - var(--col, 760px)) / 2 - 12px)) !important; padding-right: max(16px, calc((100cqw - var(--col, 760px)) / 2 - 12px)) !important; }
+.chat-shell.is-full.has-chats.has-doc.nav-off { --doc-c: calc((100cqw - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
+.ch-nav { margin-left: -6px; }
 /* too narrow for the list, the talk and a file side by side (a small laptop): the list folds away while a file is open, in step with
    the file's own slide, and comes back as it goes (files.jsx SideDoc's fold) */
 .chat-shell.has-chats .chs-col { transition: transform .5s cubic-bezier(.32,.72,0,1), opacity .35s cubic-bezier(.32,.72,0,1); }
@@ -4835,23 +4847,33 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .sdw-ask, .sdw-by, .sdc-st { display: flex; align-items: flex-start; gap: 10px; margin: 0; font: var(--type-detail); color: var(--words); }
 .sdw-ask > span, .sdw-by > span, .sdc-st > span { min-width: 0; padding-top: 0; }
 .sdw-by b { font-weight: 600; margin-right: 6px; }
-.sdw-im { --trk: var(--well); } /* what a visual still being drawn shows under its line */
+/* a visual still being drawn: North's loading shimmer (coral → purple → teal over the empty shape) under the part already drawn; the
+   step line under them says what's happening, so the tile says nothing */
+.sdw-im { --trk: transparent; }
+.sdw-im .im-c:disabled { background: linear-gradient(100deg, var(--line) 0%, var(--line) 30%, #f6ddd8 42%, #e4dcf3 50%, #d6eaea 58%, var(--line) 70%, var(--line) 100%); background-size: 300% 100%; animation: cc-shim 1.8s cubic-bezier(.4,0,.2,1) infinite; cursor: default; }
+.sdw-im .im-c em { display: none; }
+.sdw-im .im-c:not(:disabled) { cursor: default; }
+.sdw-pk .pk { padding: 0; }
 .sdw-im .im { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .sdw-im .im-c { position: relative; padding: 0; border: 0; background: none; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 5; cursor: pointer; transition: opacity .2s; }
 .sdw-im .im-c svg { display: block; width: 100%; height: 100%; }
-.sdw-im .im-c em { position: absolute; left: 10px; bottom: 8px; font-style: normal; font-size: 12px; font-weight: 500; color: var(--navy); }
 /* the one you're talking about stays; the others step back (never a ring around it) */
-.sdw-im .im:has(.is-sel) .im-c:not(.is-sel), .sdw-opts:has(.is-on) .sdw-opt:not(.is-on) { opacity: .4; }
+.sdw-im .im:has(.is-sel) .im-c:not(.is-sel), .sdw-opts.has-on .sdw-opt:not(.is-on) { opacity: .4; }
 .sdw-iml { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; font: var(--type-group); color: var(--words); }
 .sdw-ch { display: flex; height: 44px; padding: 0 12px; border-radius: 8px; background: var(--well); }
 .sdw-ch input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--words); }
 .sdw-go { display: flex; flex-wrap: wrap; gap: 8px; }
-.sdw-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.sdw-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.sdw-opt > .sd-fit { align-self: stretch; }
-.sdw-opt .sd-fit { border-radius: 8px; box-shadow: inset 0 0 0 .5px var(--edge); }
+.sdw-opts { display: flex; flex-direction: column; gap: 28px; }
+.sdw-opt { display: flex; flex-direction: column; gap: 10px; padding: 0; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; transition: opacity .25s; }
+.sdw-opt > .sd-fit { border-radius: 10px; box-shadow: inset 0 0 0 .5px var(--edge); transition: box-shadow .2s; }
+@media (hover: hover) { .sdw-opt:hover > .sd-fit { box-shadow: inset 0 0 0 .5px var(--edge), 0 14px 28px -18px rgba(9,53,85,.3); } }
 .sdw-opt > span { font: var(--type-group); color: var(--words); }
 .sdw-work { max-width: 560px; } /* a chart in the panel stays the size it reads at, however wide the window */
+.sdw-work .jw { display: flex; flex-direction: column; gap: 20px; }
+.sdw-work .jw-h { display: none; } /* its state is the panel's eyebrow */
+.sdw-work .jw-finds { order: -1; } /* what it found, right under the title */
+.sdw-work .jw-finds .jw-r { margin: 0; font-size: 16px; line-height: 24px; color: var(--words); }
+.sdw-work .jv-range.is-bare { margin-top: -11%; } /* the chart's own numbers aren't drawn: its top comes up to its line */
 .sdc-sit { margin: 0; font-size: 15px; line-height: 22px; color: var(--words); }
 .sdc-o { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; box-shadow: inset 0 .5px 0 var(--line); }
 .sdc-o li { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; box-shadow: inset 0 -.5px 0 var(--line); }
@@ -5571,7 +5593,7 @@ html.home-item-open .main .scroll { overflow: hidden !important; }
 
 /* a file open beside the full chat: its own controls (comment, expand, collapse) are the set; the chat's (watching, history,
    close) step out until it's gone, the same rule as an opened item on Home */
-.chat-shell.has-doc .chat-head > :is(.wl-wrap, button, .ibtn, .ch-ctl, .chat-ctl) { visibility: hidden; }
+.chat-shell.has-doc .chat-head > :is(.wl-wrap, button, .ibtn, .ch-ctl, .chat-ctl):not(.ch-nav) { visibility: hidden; } /* the list's own toggle stays: it's the talk's side, not the panel's */
 
 /* a run: one line at the end names its routine and opens it */
 .rx-from { display: flex; align-items: center; gap: 8px; align-self: flex-start; max-width: 660px; margin-top: 8px; padding: 10px 14px 10px 10px; border: 0; border-radius: 8px; background: rgba(9,53,85,.05); font: inherit; font-size: 13px; line-height: 18px; color: var(--ink); text-align: left; cursor: pointer; transition: background .2s; }

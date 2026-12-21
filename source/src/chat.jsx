@@ -2148,6 +2148,10 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   const [watchOpen, setWatchOpen] = useState(false);
   // phones: the conversations list is a screen of its own, opened from the header (on desktop it's the column beside the chat)
   const [mList, setMList] = useState(false); useEffect(() => { setMList(false); }, [chat]);
+  // the list of conversations folds away and comes back, like the app's own sidebar (Seth, Dec 21: "we need to be able collapse the
+  // chat nav bar too"); remembered for next time
+  const [navOff, setNavOff] = useState(() => { try { return localStorage.getItem("north:chat-nav") === "off"; } catch { return false; } });
+  const toggleNav = () => setNavOff((v) => { try { localStorage.setItem("north:chat-nav", v ? "on" : "off"); } catch {} return !v; });
   // a change counts in the sidebar until you've looked at it (opened Watching once); after that only new changes count
   const [wSeen, setWSeen] = useState(() => new Set()), watchItems = useRef([]);
   const markWatchSeen = () => setWSeen((s0) => { const n = new Set(s0); watchItems.current.forEach((x) => n.add(x.tp + "|" + x.when)); return n.size === s0.size ? s0 : n; });
@@ -2181,6 +2185,8 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   const watchT = useRef({}); // a past topic you picked up again from the topics rail
   const asked = useRef(false); // the blurred bar is only for the first question of a session
   const [val, setVal] = useState("");
+  const barTo = useRef(null), [barPh, setBarPh] = useState(null); // who the bar is talking to while a panel beside it is being made
+  useEffect(() => { const f = (e) => { barTo.current = e.detail || null; setBarPh(e.detail ? e.detail.placeholder : null); }; addEventListener("north:bar-to", f); return () => removeEventListener("north:bar-to", f); }, []);
   const [quote, setQuote] = useState(null); // { k: text | chart | point, t }
   const [voice, setVoice] = useState(null); // null | { words }
   const [toastMsg, setToast] = useState(null);
@@ -2560,6 +2566,9 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   });
   const sendRef = useRef(null), composeTopic = useRef(null);
   const send = (q, qt = quote, north = false) => { // north: a chart's action asks North itself, never whichever agent spoke last
+    // a panel open beside the talk that's being made (Marco's visuals): what you type goes to its maker, through this one bar; desktop
+    // has no second field in the panel (Seth, Dec 21: "we have two chat bars. we actually don't need a chat bar on desktop")
+    if (barTo.current && q == null) { const t = String(val || "").trim(); if (!t) return; barTo.current.send(t); setVal(""); return; }
     if (qt && qt === quote && !qt.used && !aboutIt(qt, String(q ?? val ?? ""))) { qt = null; setQuote(null); setHeld(null); } /* it let go as you typed: what you asked is answered, not the chart */
     // any seat: a command ("make a deck…", "bring up the webinar deck", "book 30 minutes with Heather…") does the thing, and North
     // says so here. Arranging Home ("add NRR to my Home", "move NRR first") is handled below, as a toast, not a message
@@ -3054,12 +3063,16 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   const enterJobRef = useRef(null); enterJobRef.current = enterJob; sendRef.current = send;
   // full screen from a job card: that job's window, full screen (the card becomes it)
   useEffect(() => { const f = (e) => { if (enterJobRef.current(e.detail.id)) setTimeout(() => shift("full"), 60); }; addEventListener("north:job-full", f); return () => removeEventListener("north:job-full", f); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { const f = (e) => { const st = stRef.current, inChat = st === "float" || st === "full";
-      // opened from the docked chat: the chat itself grows into full screen with the work at the top of its thread, the way a
-      // chart's ⤢ grows in the full chat. One window getting bigger, never a second window beside it or a pop-out
+  // a piece of work opened from a page is its own page, grown out of what you clicked: never a small window over a dimmed page (Open
+  // map, Dec 21)
+  useEffect(() => { const f = (e) => { const st = stRef.current, A = window.__northAgents, j = A && A.jobs && A.jobs().find((x) => x.id === e.detail.id);
+      if (!j) return;
+      const c = { k: `job-${j.id}`, id: j.id, kind: "job", j, d: A.detail ? A.detail(j.id) : null, t: j.t, face: j.ag, fk: "Task" };
+      // inside the chat it keeps its own way: the work's thread opens in the chat, Back returns to the conversation (Seth, Dec 21: "I
+      // didn't mind it open up in the chat and clicking back"); from the docked chat, the chat grows into full screen with it
       if (st === "dock") { if (enterJobRef.current(e.detail.id, { mode: "dock" })) { fullFrom.current = "dock"; setTimeout(() => shift("full"), 60); } return; }
-      if (inChat && enterJobRef.current(e.detail.id)) return;
-      setJobModal({ ids: [e.detail.id], i: 0, from: e.detail.from, beside: false, k: Date.now() }); };
+      if ((st === "float" || st === "full") && enterJobRef.current(e.detail.id)) return;
+      dispatchEvent(new CustomEvent("north:file", { detail: { job: c, page: true, from: e.detail.from || null } })); };
     addEventListener("north:open-job", f); return () => removeEventListener("north:open-job", f); }, []);
   // a note typed into a job opened somewhere else (Sam's board): the job's own thread opens from where it was, and the note goes in
   useEffect(() => { const f = (e) => { const { id, q, from, mode } = e.detail || {}; if (!id) return;
@@ -3856,7 +3869,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
 
       <AnimatePresence>
         {showing && (
-          <motion.section key="chat" ref={shellRef} data-dochost="" data-dochost-l=".chat-list" className={`chat-shell${mList && state === "full" ? " m-list" : ""}${full ? " has-ccfull" : ""} is-${state}${isBar && bub ? ` is-bub${bubGeo(bubW.current).flip ? " is-flip" : ""}${bubGeo(bubW.current).r ? " is-r" : ""}` : ""}${state === "full" && chats.length > 0 ? " has-chats" : ""}${isNew && state === "full" ? " is-newchat" : ""}${voice ? " is-voice" : ""}${pick && isBar ? " is-aside" : ""}`} role="dialog" aria-label="Ask North"
+          <motion.section key="chat" ref={shellRef} data-dochost="" data-dochost-l=".chat-list" className={`chat-shell${mList && state === "full" ? " m-list" : ""}${navOff ? " nav-off" : ""}${full ? " has-ccfull" : ""} is-${state}${isBar && bub ? ` is-bub${bubGeo(bubW.current).flip ? " is-flip" : ""}${bubGeo(bubW.current).r ? " is-r" : ""}` : ""}${state === "full" && chats.length > 0 ? " has-chats" : ""}${isNew && state === "full" ? " is-newchat" : ""}${voice ? " is-voice" : ""}${pick && isBar ? " is-aside" : ""}`} role="dialog" aria-label="Ask North"
             drag={!isBar && state !== "full"} dragControls={drag} dragListener={false} dragMomentum={false} dragElastic={0} onDragEnd={onDragEnd}
             onClickCapture={(e) => { if (mList && e.target.closest && e.target.closest(".chs-col .sl-r, .chs-col .sl-t, .chs-col .chs-new")) setTimeout(() => setMList(false), 0); }}
             style={{ x, y, left: L, top: T, width: Wd, height: Hd, opacity: op, scale: sc, filter: blur, transformOrigin: origin, borderRadius: 16, "--glass-a": M.chat.glass, "--glass-blur": `${M.chat.glassBlur}px`, "--col": `${M.chat.fullCol}px`, "--full-a": M.chat.fullGlass, ...(state === "full" && M.chat.fullGlass >= 1 ? { backdropFilter: "none", WebkitBackdropFilter: "none" } : {}), "--tail": `${M.chat.tail}px`, "--bar-b": `${isBar && bub ? bubGeo(bubW.current).bottom : barB()}px`, ...(isBar && bub ? { "--bub-t": `${bubGeo(bubW.current).top}px`, "--tail-x": tailX } : {}) }}
@@ -3864,6 +3877,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
             {!isBar && (
               <motion.header className="chat-head" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2, delay: 0.04 }}
                 onPointerDown={(e) => state !== "full" && !e.target.closest("button") && drag.start(e)} onDoubleClick={() => (state === "full" ? toDock() : state === "dock" ? toFull() : popOut())}>
+                {state === "full" && chats.length > 0 && <button type="button" className="ibtn ch-nav" aria-label={navOff ? "Show conversations" : "Hide conversations"} title={navOff ? "Show conversations" : "Hide conversations"} aria-expanded={!navOff} onClick={toggleNav}>
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="10.5" rx="2" /><path d="M6 3v10" /></svg></button>}
                 {state === "full" && chats.length > 0 && <button type="button" className={`ibtn ch-mlist${mList ? " is-on" : ""}`} aria-label="Conversations" aria-expanded={mList} onClick={() => setMList((v) => !v)}>
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7" /></svg></button>}
                 {jt && chat === jobKey(jt.id) ? <span className="ch-jt">
@@ -4030,7 +4045,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                     </motion.div>
                   ) : (
                     // grows with what you write (up to ~8 lines, then scrolls) · Enter sends · Shift+Enter for a new line
-                    <motion.textarea key="t" ref={inputRef} rows={1} value={val} onChange={(e) => setVal(e.target.value)} placeholder={planOn ? "Say who does what, or “hand them off”…" /* a plan's in front of you: the field says it takes the changes */ : msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && vis(x)) ? "Tell North who to tag, where to post, or say send…" : chat && subChats.current[chat] ? `Reply to ${lcFirst(subChats.current[chat].n).replace(/^./, (c) => c.toUpperCase())}…` : quote ? "Ask about this…"
+                    <motion.textarea key="t" ref={inputRef} rows={1} value={val} onChange={(e) => setVal(e.target.value)} placeholder={barPh ? barPh : planOn ? "Say who does what, or “hand them off”…" /* a plan's in front of you: the field says it takes the changes */ : msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && vis(x)) ? "Tell North who to tag, where to post, or say send…" : chat && subChats.current[chat] ? `Reply to ${lcFirst(subChats.current[chat].n).replace(/^./, (c) => c.toUpperCase())}…` : quote ? "Ask about this…"
                       : jt && chat === jobKey(jt.id) ? `Ask ${AGENTS[jt.ag].n} about this, or @ someone in…`
                       : isBar ? (bub ? "Ask North…" : barPick ? `Try “${barPick}”` : "Ask North anything…")
                       : isNew ? "Ask North anything, or @ a teammate…"
@@ -4132,7 +4147,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
           enterJob(id, { rect: r ? { left: r.left, top: r.top, width: r.width, height: r.height } : null }); setTimeout(() => send(q, null), 240); }} />}</AnimatePresence>
       <AnimatePresence>{jobNote && <JobNote key={jobNote.k} n={jobNote} M={M} onModal={(ids, i, from) => { seen(ids); endNote(true);
         if (stRef.current === "dock" && ids.length === 1) { if (enterJob(ids[0], { mode: "dock" })) { fullFrom.current = "dock"; setTimeout(() => shift("full"), 60); } return; } // same as above: the docked chat grows
-        setJobModal({ ids, i, from, k: Date.now() }); }} onClose={() => endNote(true)} onAway={() => endNote(false)}
+        dispatchEvent(new CustomEvent("north:open-job", { detail: { id: ids[i || 0], from } })); }} onClose={() => endNote(true)} onAway={() => endNote(false)}
         onHold={() => { clearTimeout(noteT.current); setJobNote((n) => (n && !n.opened ? { ...n, opened: true } : n)); }} onLetGo={() => { noteT.current = setTimeout(() => endNote(false), jobNote && jobNote.hover ? 500 : 2500); }} />}</AnimatePresence>
       {/* a confirmation for something done from the bubble after it stepped aside (a pin by name) */}
       <AnimatePresence>{toastMsg && !showing && <Toast key={"p" + toastMsg} page msg={toastMsg} M={M} onHold={toastHold} onGo={toastGo} onOff={toastOff} />}</AnimatePresence>
