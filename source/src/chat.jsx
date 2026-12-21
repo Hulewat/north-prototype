@@ -29,7 +29,7 @@ import { runCommand, voice as voiceBus, VOICE_DEMO, bodyFor, demoFor } from "./v
 import { onIntent } from "./voice-intents.js";
 // arranging your Dashboard is a command like any other: said or typed anywhere, it happens and the bar says what it did
 onIntent((n, raw) => (typeof window !== "undefined" && window.__northHomeCmd ? window.__northHomeCmd(raw) : null));
-import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, planIsBack, getThis, actLine, keepTask, dueLabel } from "./asks.jsx";
+import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, getThis, actLine, keepTask, dueLabel } from "./asks.jsx";
 import { SPEC } from "./motion-spec.js";
 import { TAKE, planNow, planLine, takePlan } from "./needs-voice.js";
 import { RoutineCard, proposeDeckReview, proposeMondaySync, proposeAsk, routineSet, ROUTINES, mine } from "./routines.jsx";
@@ -2446,7 +2446,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   // question each time: one report when they've landed. Away from the chat, the note by Ask North brings you to it
   const planBack = (id, r) => { if (!r || !r.came || !r.came.length) return; r.came.forEach((x) => PLANNED.add(x.k));
     later(500, () => postTo(id, { role: "agent", agent: "north", chit: true, text: r.came.length === 1 ? "Perfect, I’ll take care of it and come back with where it stands." : "Perfect, I’ll take care of these and come back with where they stand." }));
-    later(SPEC.say[1].report[1][0] * 1000, () => { postTo(id, { role: "agent", agent: "north", chit: true, report: r.came, text: reportLine(r.came.length) }); planIsBack(r.came);
+    later(SPEC.say[1].report[1][0] * 1000, () => { postTo(id, { role: "agent", agent: "north", chit: true, report: r.came, text: reportLine(r.came.length) });
       if (stRef.current !== "full" || chatRef.current !== id) dispatchEvent(new CustomEvent("north:report-back", { detail: { id, n: r.came.length } })); }); };
   const replyOf = (who, about) => /pricing|renewal/i.test(about) ? "Let’s hold pricing until onboarding is done. I’ll bring it back here after the setup call." : "Got it. I’ll come back to you here.";
   // the walkthrough's webinar conversation (sample): Heather and Jordan talk it through, Riley joins when a number comes up

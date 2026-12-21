@@ -4,7 +4,7 @@
 // The menu opens the way Claude's app does: the places first, large (Home, Ask, Work, More — More holds the rest of the
 // desktop sidebar: Agents, Meetings, Company Health, ARR movement and the Teams), then what you've pinned, then your chats.
 // On a desktop it shows inside a phone (#phone, a 393 × 852 screen like the Figma frames); on a phone it's full screen.
-import { readAct, MeetRise, getThis, keepTask, dueLabel, reportLine, planIsBack } from "./asks.jsx";
+import { readAct, MeetRise, getThis, keepTask, dueLabel, reportLine } from "./asks.jsx";
 import { SPEC } from "./motion-spec.js";
 import { sayToList, planNow, planLine, TAKE, seen } from "./needs-voice.js";
 import { dropTask } from "./booked.js";
@@ -128,7 +128,7 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
   useEffect(() => () => clearTimeout(planT.current), []);
   const planBack = (r) => { if (!r || !r.came || !r.came.length) return; const n = r.came.length;
     toast(n === 1 ? "On it. I’ll come back with where it stands." : "On it. I’ll come back with where they stand.");
-    clearTimeout(planT.current); planT.current = setTimeout(() => planIsBack(r.came) || toast(n === 1 ? "Here’s where the one you handed off stands" : `Here’s where the ${n} you handed off stand`,
+    clearTimeout(planT.current); planT.current = setTimeout(() => toast(n === 1 ? "Here’s where the one you handed off stands" : `Here’s where the ${n} you handed off stand`,
       { l: "See", fn: () => setMt({ d: { kind: "report", items: r.came }, k: Date.now() }) }), SPEC.say[1].report[1][0] * 1000); };
   // a task only you will see just happens (Undo in the toast); anything that reaches someone rises as its card first
   // said or typed to a page (needs-voice.js): "next", "do it", "not now", "back" work on the calls and needs in front of you;
