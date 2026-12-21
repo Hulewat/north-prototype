@@ -290,6 +290,12 @@ const PAIR_CHECKS = () => { const out = [];
   { let hit = 0; for (const row of document.querySelectorAll('[class*="row"], li')) { if (hit > 4 || !vis(row)) continue; const rr = row.getBoundingClientRect(), c = getComputedStyle(row);
       if (rr.width < 240 || !(parseFloat(c.borderTopWidth) > 0 || parseFloat(c.borderBottomWidth) > 0) || c.overflowX !== 'visible') continue;
       for (const e of row.querySelectorAll('*')) { if (!own(e)) continue; const q = rects(e).pop(); if (q && q.right > rr.right + 2) { out.push(`past its row's end by ${Math.round(q.right - rr.right)}px: ${name(e)} in ${name(row)}`); hit++; break; } } } }
+  // 45. a list's buttons are one width: the move at the end of each row, down one list, as wide as the widest of them (Seth, Dec 20:
+  // "can we have the buttons be the same width. and just set the rule"; Your Day's ran from Hand off to Approve 20% off)
+  { let hit = 0; for (const l of document.querySelectorAll('ul, ol')) { if (hit > 2 || !vis(l)) continue;
+      const bs = [...l.querySelectorAll(':scope > li')].map((li) => [...li.querySelectorAll('.rt-b')].filter((b) => vis(b) && b.textContent.trim() && !b.closest('.plc-in, [role=menu], .tip')).pop()).filter(Boolean);
+      if (bs.length < 2) continue; const ws = bs.map((b) => b.getBoundingClientRect().width), lo = Math.min(...ws), hi = Math.max(...ws);
+      if (hi - lo > 1) { out.push(`a list's buttons in ${bs.length} widths, ${Math.round(lo)} to ${Math.round(hi)}px (one width, the widest): ${name(bs[ws.indexOf(lo)])}`); hit++; } } }
   return out; };
 
 // the checks, run inside the page on whatever is on screen
@@ -459,7 +465,7 @@ const CHECKS = () => {
       if (Math.abs(r.width - r.height) > 1) { out.push(`a face drawn ${Math.round(r.width)}×${Math.round(r.height)}, not round: ${name(f)}`); hit++; } } }
   { let hit = 0; for (const c of document.querySelectorAll('.mtc')) { if (hit > 1 || !vis(c)) continue; const x = c.querySelector('.mtc-x'); if (!x || !vis(x)) continue;
       const cx = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }, x0 = cx(x);
-      for (const e of c.querySelectorAll('.mtc-rm, .plc-yours i, .plc-st')) if (vis(e) && Math.abs(cx(e) - x0) > 1) { out.push(`a card's × ${Math.round(cx(e) - x0)}px off its close's column: ${name(e)}`); hit++; break; } } }
+      for (const e of c.querySelectorAll('.mtc-rm, .plc-mvb, .plc-yours i, .plc-st')) if (vis(e) && Math.abs(cx(e) - x0) > 1) { out.push(`a card's × ${Math.round(cx(e) - x0)}px off its close's column: ${name(e)}`); hit++; break; } } }
   { let hit = 0; for (const li of document.querySelectorAll('.mtc .plc-take > li, .mtc .plc-yours > li > *')) { if (hit > 1 || !vis(li)) continue; const r = li.getBoundingClientRect();
       const w = [...li.querySelectorAll('b, em')].filter(vis).map((e) => e.getBoundingClientRect()); if (!w.length) continue;
       const top = Math.min(...w.map((b) => b.top)) - r.top, bot = r.bottom - Math.max(...w.map((b) => b.bottom));
@@ -537,9 +543,10 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       ['chat routine edit', async () => { await tap('.nmc-routine .nmc-quiet'); await W(700); }],
       ['watching', async () => { await load(); await tap('.nmc-wl'); await W(900); }]],
     day: [['your day', () => page('Your Day')],
-      // "take care of these": the plan rising over the ask bar, one kept so Still yours shows (Dec 20: lints 41-43)
+      // "take care of these": the plan rising over the ask bar, one kept so You're keeping shows (a row opened, then Keep it: the
+      // phone has no × to hover to; Dec 20: lints 41-43)
       ['plan', async () => { await page('Your Day'); await p.locator('.mhm-orb-s').last().click(); await W(600); await p.locator('.mhm-orb-ed').last().click();
-        await p.keyboard.type('take care of these'); await p.keyboard.press('Enter'); await W(1800); await tap('.plc-take .mtc-rm', 1); await W(900); }], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
+        await p.keyboard.type('take care of these'); await p.keyboard.press('Enter'); await W(1800); await tap('.plc-take > li .mtc-nm', 1); await W(700); await tap('.plc-tm .rt-b', 1); await W(900); }], ['call page', async () => { await tap('.nmc-dcard-s'); await W(1300); }], ['meeting', async () => { await page('Your Day'); await p.locator('.mhm-s').first().evaluate((e) => e.scrollTo(0, 320)); await W(400); await tap('.mday-ev'); await W(1400); }], ['task page', async () => { await tap('.mg-tc-see, .mg-tc-s.is-tap'); await W(1500); }]],
     dash: [['dashboard', () => page('Dashboard')], ['tile detail', async () => { await tap('.mhm-key'); await W(1300); }], ['tile tooltip', async () => { await clean('#dashboard'); await tap('.mhm-key', 3); await W(1500); await tap('.mhd-tt'); await W(700); }],
       // the month drawn as of its second-to-last day: Today and Oct 31 never touch (Seth, Dec 16: "what would happen if it was a day over")
       // the Monthly chart's widest window (Seth, Dec 16: the date filter): 12 months on a phone, labels thinned, nothing touching

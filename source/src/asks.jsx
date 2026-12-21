@@ -12,6 +12,7 @@ import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked
 import { getWho } from "./seat.js";
 import { AGENTS, Orb } from "./agents.jsx";
 import { PEOPLE as TEAM } from "./team-talk.js";
+import { useEqualWidth } from "./eqw.js";
 import { useSayPage } from "./needs-voice.js";
 import { SPEC } from "./motion-spec.js";
 
@@ -434,9 +435,10 @@ export function ReportCard({ items, title, onClose }) {
   const jobOf = (th) => { const A = typeof window !== "undefined" && window.__northAgents; return th && th.job && A ? A.jobs().find((j) => j.t === th.job) || null : null; };
   const openThing = (th) => { const j = jobOf(th); if (!j) return; const go = () => dispatchEvent(new CustomEvent("north:open-job", { detail: { id: j.id } }));
     if (onClose) { onClose(); setTimeout(go, 320); } else go(); };
+  const rpR = useRef(null); useEqualWidth(rpR, ".rpc-it"); // the things to see, one width down the card
   let i = 0; const groups = STAND.map(([st, l]) => [l, items.filter((x) => (x.st || "on") === st)]).filter(([, xs]) => xs.length);
   return (
-    <div className="mtc plc rpc">
+    <div ref={rpR} className="mtc plc rpc">
       <div className="mtc-p">
         {onClose && <div className="plc-hd"><b className="mtc-t plc-t">{title}</b><button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button></div>}
         {groups.map(([l, xs]) => <React.Fragment key={l}><p className="mtc-q plc-h">{l}</p>

@@ -6,7 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useDragControls } from "motion/react";
 import { useWho } from "./seat.js";
 import { Calls, DecisionPage, MenuBtn, BackBtn, useCallsLeft, callItems, callFrom } from "./mchat.jsx";
-import { useSayList } from "./needs-voice.js";
+import { useSayList, planNow } from "./needs-voice.js";
 import { measure } from "./mmotion.js";
 import { NorthAsk } from "./mhome.jsx";
 import { Face } from "./work.jsx";
@@ -225,6 +225,19 @@ function NewMeeting({ init, onClose }) {
 }
 
 
+// all of them at once, first, as the desktop's Your Day has it (Seth, Dec 20: "also on mobile does this show? i didn't see it"):
+// the faces of who'd take them, how many calls, and Hand off, which is the same as saying "take care of these": the plan rises to
+// check first, nothing is done on the spot
+function HandAll() {
+  const left = useCallsLeft(), [p, setP] = useState(null);
+  useEffect(() => { const t = setTimeout(() => setP(planNow()), 0); return () => clearTimeout(t); }, [left]);
+  const n = p ? p.take.length : 0; if (n < 2) return null; const who = [...new Set(p.take.map((x) => x.by).filter(Boolean))].slice(0, 2);
+  return (<motion.div className="mday-hand" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+    <span className="mday-hand-f">{who.map((k) => <Av key={k} k={k} size={22} />)}</span>
+    <b>{n === left ? `All ${n} calls can be handed off` : `${n} of your ${left} calls can be handed off`}</b>
+    <button type="button" className="rt-b is-out" onClick={() => dispatchEvent(new Event("north-m:plan"))}>Hand off</button></motion.div>);
+}
+
 export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
   useHierarchy(); // Your Day wears the hierarchy (Seth, Dec 17)
   const who = useWho(), name = NAME[who] || "there";
@@ -257,6 +270,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
           <AnimatePresence mode="popLayout" initial={false}><motion.h1 key={line} initial={{ opacity: 0, y: 8, filter: "blur(4px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(4px)", transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.36, bounce: 0.1 }}>{/* "Your Day:" on its own line, the counts under it */}{line.includes(": ") ? <><span className="mday-t1">{line.split(": ")[0]}:</span><span className="mday-t2">{line.split(": ").slice(1).join(": ")}</span></> : line}</motion.h1></AnimatePresence>
         </header>
         <section className="mhm-sec" ref={callsR}>
+          <HandAll />
           <Calls onOpen={(m, el) => setDec({ k: m.k, from: measure(el, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b") })} />
         </section>
         {/* no "jobs moving" here: Work shows what's in progress and you can ask; Your Day is your day (calls, meetings, tasks) */}

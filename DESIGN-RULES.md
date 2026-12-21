@@ -327,6 +327,10 @@ Before a page is done, ask of every number on it:
 
 ## Buttons
 - A move is navy (filled) or outlined (navy text, a thin navy edge). No tan or grey filled buttons: Not now is outlined.
+- Buttons down one list are one width, the widest one's, on the same right edge, their words centred (Seth, Dec 20: "can we
+  have the buttons be the same width. and just set the rule"). The list measures its own (`eqw.js` useEqualWidth), so a longer
+  word widens them all; lint 45 checks every list. A button says the move in a word or two ("Hand off", never "Hand off just
+  this one").
 - Something you play (a video, a clip) plays by clicking the thing itself; its play control sits on it, in a corner, never
   as a separate button above or below it.
 

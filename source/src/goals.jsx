@@ -17,6 +17,7 @@ import { arrData } from "./arr-data.js";
 import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
 import { useSayList, useSayPage, addSayGlobal, TAKE, planNow, stashPlan } from "./needs-voice.js";
+import { useEqualWidth } from "./eqw.js";
 
 const PPL = { caleb: ["Caleb", C.purpleT], jordan: ["Jordan", C.teal], heather: ["Heather", C.purpleT], seth: ["Beyonce", C.navyFill] };
 function Av({ k, size = 22 }) {
@@ -840,6 +841,7 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
   // said to (needs-voice.js): "next" opens the next one here, "do it" does the open one, "not now" sets it aside, and "take care
   // of these" hands off every one with a recommendation. An agent's offer opens its row first; one past the first three, the rest
   const secR = useRef(null), sayIt = (x) => sayItem(x, st, { open: () => { if (!shown.includes(x)) setMore(true); setOpenK(x.id); }, aside: () => { setGone(x.id, true); onAside(x); } });
+  useEqualWidth(secR, ".nd-a .rt-b"); // the moves down the list are one width, the widest one's
   useSayList(only ? "needs-day" : "needs-dash", { el: secR, items: [...mine, ...theirs].filter((x) => !st.own[x.id]).map(sayIt) });
   // a Still yours row in the plan, from the chat: the chat steps away to Your Day and the need opens here, where you act on it
   useEffect(() => { if (only) return; /* Your Day's own list, not a meeting's */ const f = (e) => { const x = [...mine, ...theirs].find((y) => y.id === e.detail); if (x) sayIt(x).open(); };
@@ -859,15 +861,16 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
       <AnimatePresence mode="wait" initial={false}>
       {pm ? <motion.div key="ip" className="nd-stg is-in" exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}><ProgressList runs={runs} /></motion.div>
       : <motion.div key="nd" className={`nd-stg${back.current ? " is-in" : ""}`} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
+      {/* first: all of them at once, then each one (Seth, Dec 20: "the hand off all should sit at the top ... its weird to have see 2
+          more and then hand off all") */}
       <ul>
+        <AnimatePresence initial={false}>{ways.length > 0 && <TakeRow key="takes" ways={ways} total={every.length} onGo={handAll} />}</AnimatePresence>
         <AnimatePresence initial={false}>{shown.map(row)}</AnimatePresence>
       </ul>
       {(rest > 0 || more || aside) && <div className="nd-sub">
         {(rest > 0 || more) && <MoreRow more={more} n={rest} who={[...new Set(every.slice(TOP).map((x) => x.mv.who))].slice(0, 2)} onClick={() => setMore((v) => !v)} />}
         <AnimatePresence>{aside && <motion.span key="as" className="nd-aside" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Set aside.<button type="button" onClick={() => { setGone(aside.id, false); setAside(null); }}>Undo</button></motion.span>}</AnimatePresence>
       </div>}
-      {/* last, under the list and its "N more": all of them at once */}
-      <ul className="nd-hand"><AnimatePresence initial={false}>{ways.length > 0 && <TakeRow key="takes" ways={ways} total={every.length} onGo={handAll} />}</AnimatePresence></ul>
       </motion.div>}
       </AnimatePresence>
       </Swap>

@@ -145,6 +145,9 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
   useEffect(() => { const f = (e) => e.detail && openIn({ id: e.detail }); addEventListener("north-m:open-chat", f); return () => removeEventListener("north-m:open-chat", f); }, []);
   const onBack = hist.length ? goBack : null;
   useEffect(() => { const f = (e) => pageIn(e.detail); addEventListener("north-m:page", f); return () => removeEventListener("north-m:page", f); }, []);
+  // Your Day's Hand off (mday.jsx HandAll): the plan rises, as if you'd said it
+  const askR = useRef(null); askR.current = ask;
+  useEffect(() => { const f = () => askR.current && askR.current("take care of these"); addEventListener("north-m:plan", f); return () => removeEventListener("north-m:plan", f); }, []);
   // someone tapped in a team's art (desktop's K bubble, addressed to them): on the phone it's that message, started in the chat
   useEffect(() => { const f = (e) => e.detail && e.detail.text && openIn({ draft: e.detail.text }); addEventListener("north:summon", f); return () => removeEventListener("north:summon", f); }, []);
   // a page you went into: once it scrolls, its top gets the paper band, so the title and tabs pass under Back and the tools instead

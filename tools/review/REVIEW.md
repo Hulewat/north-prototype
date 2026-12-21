@@ -487,3 +487,4 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   they line up by construction, never by a matched number. A card's row clears its hairlines (its words 8+ from each line), and a
   face is round: a row's padding never reaches the face inside it (Seth, Dec 20, the plan rising on the phone: "this is really
   tight and the x's dont line up"; lints 41-43).
+- **A list's buttons are one width** (Seth, Dec 20: "can we have the buttons be the same width. and just set the rule"). The move at the end of each row, down one list, is as wide as the widest of them, on one right edge, words centred; the list measures its own (eqw.js). A button says its move in a word or two. Lint 45.

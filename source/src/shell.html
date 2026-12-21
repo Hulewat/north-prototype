@@ -9507,6 +9507,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-n { position: absolute; left: 0; top: 0; font-style: normal; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--mt-grey); font-variant-numeric: tabular-nums; } /* the name's grey: a row keeps two colours */
 /* the report back (asks.jsx ReportCard): the plan's rows, each what happened and what's next; the thing, when there is one, a
    text move on the row's right edge, in the ×'s column (8 in). No foot: nothing to do but read it, or open the thing */
+/* the phone's Your Day: all of them at once, above the calls (mday.jsx HandAll): faces, the count, Hand off, on one line */
+.mday-hand { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; }
+.mday-hand-f { display: inline-flex; flex: none; } .mday-hand-f > * + * { margin-left: -8px; box-shadow: 0 0 0 2px var(--paper); border-radius: 50%; }
+.mday-hand b { flex: 1; min-width: 0; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--words); text-wrap: pretty; }
+.mday-hand .rt-b { flex: none; height: 32px; padding: 0 14px; } /* the row move's own size, as the desktop list's */
 .rpc .rpc-it { flex: none; margin-right: 8px; white-space: nowrap; } /* the thing: the system's outlined button (.rt-b.is-out), named for what it is, 16 in like the words */
 .plc-hd + .mtc-q.plc-h { margin-top: 10px; } /* risen on the phone, a label right under the title stands off it as a row's words do */
 .plc .plc-take > li { position: relative; }
