@@ -1,6 +1,6 @@
 # Every token and every timing, and how each changed
 
-_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`0a8aa16`](https://github.com/Hulewat/north-prototype/commit/0a8aa161068c1f9cbabfb7a28b85e08480b2c7f3). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the hierarchy's words, type and space, surfaces. `lib.js` `C` names the same colours for code (`tools/review/tokens.js` checks they agree). Every timing lives in `source/src/motion-spec.js`, written out as `design-system/project/motion.json`.
 
@@ -219,7 +219,7 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 
 ## Every timing now
 
-157 timings. motion.json began on Dec 10 ([`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97)); before that each timing was typed in its component, and the day-by-day list says when one changed.
+164 timings. motion.json began on Dec 10 ([`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97)); before that each timing was typed in its component, and the day-by-day list says when one changed.
 
 | Timing | What it times | Value |
 |---|---|---|
@@ -324,10 +324,17 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `meetings.evOp` | Meetings slide in: start opacity | `value 0, min 0, max 1, step 0.05` |
 | `meetings.open` | A meeting opens | `duration 0.5, ease [0.32,0.72,0,1]` |
 | `meetings.close` | A meeting closes | `duration 0.32, ease [0.45,0,0.15,1]` |
-| `say.handOff` | The plan: one hand-off after the next (s) | `value 0.65, min 0.2, max 1.5, step 0.05` |
+| `say.fold` | The plan: a row opening to say why, or folding shut (as an opened row lifts on its own, under it) (s) | `value 0.26, min 0.12, max 0.6, step 0.02` |
+| `say.lift` | The plan: the rows lifting off the list, all at once (s) | `value 0.32, min 0.15, max 1, step 0.02` |
+| `say.gather` | The plan: more than one, the lifted rows gathering into one stack where the first was (s) | `value 0.46, min 0.2, max 1.2, step 0.02` |
+| `say.travel` | The plan: the stack (or the one row) moving down to In progress as the list closes under it (s) | `value 0.6, min 0.2, max 1.4, step 0.02` |
+| `say.set` | The plan: the stack setting into In progress, its shadow going, the face popping into its front card (s) | `value 0.42, min 0.15, max 1, step 0.02` |
+| `say.pop` | The plan: the face popping in as the row sets down (s, spring) | `value 0.36, min 0.15, max 0.8, step 0.02` |
 | `say.settle` | The plan: says where they went, after the last (s) | `value 0.7, min 0.2, max 1.5, step 0.05` |
 | `say.nextGap` | A page closing, then the next one opening (s) | `value 0.38, min 0.1, max 0.8, step 0.02` |
 | `say.kbWait` | Phone: opens once the keyboard is down, after (s) | `value 0.36, min 0.1, max 0.8, step 0.02` |
+| `say.report` | The report back, after the last hand-off (s; the prototype's stand-in for the work landing) | `value 8, min 3, max 20, step 0.5` |
+| `say.drift` | The hand-off card: its gradient drifting one way and back, slowly (s, one way) | `value 9, min 3, max 30, step 0.5` |
 | `chat.open` | Opens / moves / docks | `duration 0.34, ease [0.2,0.9,0.25,1]` |
 | `chat.width` | Bar width (px) | `value 600, min 480, max 820, step 10` |
 | `chat.barTop` | Bar from top (share of screen) | `value 0.28, min 0.08, max 0.5, step 0.01` |
@@ -385,6 +392,15 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 
 | Day | Timing | Was | Now | Commit |
 |---|---|---|---|---|
+| Dec 21 | `say.handOff` The plan: one hand-off after the next (s) | `value 0.65, min 0.2, max 1.5, step 0.05` | (removed) | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) |
+| Dec 21 | `say.drift` The hand-off card: its gradient drifting one way and back, slowly (s, one way) | (new) | `value 9, min 3, max 30, step 0.5` | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) |
+| Dec 21 | `say.report` The report back, after the last hand-off (s; the prototype's stand-in for the work landing) | (new) | `value 8, min 3, max 20, step 0.5` | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) |
+| Dec 21 | `say.pop` The plan: the face popping in as the row sets down (s, spring) | (new) | `value 0.36, min 0.15, max 0.8, step 0.02` | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) |
+| Dec 21 | `say.set` The plan: the stack setting into In progress, its shadow going, the face popping into its front card (s) | (new) | `value 0.42, min 0.15, max 1, step 0.02` | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) |
+| Dec 21 | `say.travel` The plan: the stack (or the one row) moving down to In progress as the list closes under it (s) | (new) | `value 0.6, min 0.2, max 1.4, step 0.02` | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) |
+| Dec 21 | `say.gather` The plan: more than one, the lifted rows gathering into one stack where the first was (s) | (new) | `value 0.46, min 0.2, max 1.2, step 0.02` | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) |
+| Dec 21 | `say.lift` The plan: the rows lifting off the list, all at once (s) | (new) | `value 0.32, min 0.15, max 1, step 0.02` | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) |
+| Dec 21 | `say.fold` The plan: a row opening to say why, or folding shut (as an opened row lifts on its own, under it) (s) | (new) | `value 0.26, min 0.12, max 0.6, step 0.02` | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) |
 | Dec 20 | `say.kbWait` Phone: opens once the keyboard is down, after (s) | (new) | `value 0.36, min 0.1, max 0.8, step 0.02` | [`e777635`](https://github.com/Hulewat/north-prototype/commit/e7776357c797eb7a56f1cd39e15a2ddfdd256667) |
 | Dec 20 | `say.nextGap` A page closing, then the next one opening (s) | (new) | `value 0.38, min 0.1, max 0.8, step 0.02` | [`e777635`](https://github.com/Hulewat/north-prototype/commit/e7776357c797eb7a56f1cd39e15a2ddfdd256667) |
 | Dec 20 | `say.settle` The plan: says where they went, after the last (s) | (new) | `value 0.7, min 0.2, max 1.5, step 0.05` | [`e777635`](https://github.com/Hulewat/north-prototype/commit/e7776357c797eb7a56f1cd39e15a2ddfdd256667) |

@@ -1,12 +1,12 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`0a8aa16`](https://github.com/Hulewat/north-prototype/commit/0a8aa161068c1f9cbabfb7a28b85e08480b2c7f3). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 837 changes over 20 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 838 changes over 20 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Mon Dec 21, 2026](#mon-dec-21-2026) | 27 | 26 | 0 |
+| [Mon Dec 21, 2026](#mon-dec-21-2026) | 28 | 27 | 1 |
 | [Sun Dec 20, 2026](#sun-dec-20-2026) | 44 | 31 | 4 |
 | [Sat Dec 19, 2026](#sat-dec-19-2026) | 33 | 7 | 7 |
 | [Fri Dec 18, 2026](#fri-dec-18-2026) | 54 | 23 | 4 |
@@ -29,7 +29,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 
 ## Mon Dec 21, 2026
 
-27 changes.
+28 changes.
 
 - [`7d01319`](https://github.com/Hulewat/north-prototype/commit/7d0131902d305707b47a60dcc2147d954e98b2be) **product** · Phone: North talks in, the plan as two cards, desktop's 8 tasks, a finished task opens; one hand-off lifts as its line; rows open in place; the chat grows out of Your Day's card
 - [`dc789b6`](https://github.com/Hulewat/north-prototype/commit/dc789b63c87608b9e3f5e8a9f2dd9a7f58092e92) **product** · The ceiling's job chart is the design system's Range, fed its numbers; Needs your eyes numbered, divided, opens its thing in place on the phone; I'll do it flies the row down; both cards' edges whole
@@ -58,6 +58,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`083ac2b`](https://github.com/Hulewat/north-prototype/commit/083ac2bf71e1bd327fcb60a5d189e65da4fca2d2) **product**, **checks** · Sidebar chats: Direct messages and North, not Recents
 - [`b21c0df`](https://github.com/Hulewat/north-prototype/commit/b21c0df3fb679b090c23c43c950d674ba26bfb5a) **checks** · Backlog: tonight's list (the day's work in, the phone pass)
 - [`0a8aa16`](https://github.com/Hulewat/north-prototype/commit/0a8aa161068c1f9cbabfb7a28b85e08480b2c7f3) **product**, **checks** · One 48px top line: page top bars, their docked filters and chat bar, the chat head and the sidebar's North row all on it
+- [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) **product**, **spec**, **design system**, **checks**, **docs**, **build** · Ship prep: refresh (the system's pictures, kit, code, pages, lists), CHANGES #14 and #15 and Dec 21, HANDOFF (one top line, Needs your eyes, a job's page, the sidebar, sample brokerages); north-turns walks the one sidebar; a conversation's name fades in
 
 ## Sun Dec 20, 2026
 
