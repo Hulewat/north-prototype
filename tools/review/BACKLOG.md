@@ -82,6 +82,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
 - Colours: one left typed on purpose, ink #545454 in the CSS, because the phone redefines --ink as #292929 (.nmc, .mx, .mwk).
   Point the phone's rules at --black (#292929, now a token) instead of redefining --ink, then point #545454 at --ink.
+- (Dec 21) The date rule lives twice once the preview ships: `lib.js keepDates` (main, tonight) and the regex in result-card's
+  `asks.jsx whole()`. On the preview's merge, whole() calls keepDates.
 - The routine card is drawn three times: the desktop chat (routines.jsx), the phone chat (mchat.jsx) and the Agents tile
   (agents-team.jsx). They share the data; the wording and the edit don't (the phone card has no edit). Share the routine's
   sentence, its fields and its actions; each keeps its own layout.
@@ -186,6 +188,8 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
+- (Dec 21) The at-risk job's chart (Seth, Dec 20: "this chart is not our chart. its close but its not it"): a ceiling now draws
+  North's ruler, the room left lighter than what's used (agents-concept.jsx JobViz). If it isn't the chart he meant, he says which.
 - (Dec 21) The 35 stray screenshots in `source/` removed, `source/*.png` ignored.
 - (Dec 21) `design-system/project/manifest.json` written from what the system holds: viewer-build.py (run by the refresh) sets its
   files and components from the same list the viewer shows; its assets and storage, the Design System type's own, are kept.
