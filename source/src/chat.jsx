@@ -31,7 +31,7 @@ import { onIntent } from "./voice-intents.js";
 onIntent((n, raw) => (typeof window !== "undefined" && window.__northHomeCmd ? window.__northHomeCmd(raw) : null));
 import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, getThis, actLine, keepTask, dueLabel } from "./asks.jsx";
 import { SPEC } from "./motion-spec.js";
-import { TAKE, planNow, planLine, takePlan } from "./needs-voice.js";
+import { TAKE, planNow, planLine, takePlan, planEdit } from "./needs-voice.js";
 import { RoutineCard, proposeDeckReview, proposeMondaySync, proposeAsk, routineSet, ROUTINES, mine } from "./routines.jsx";
 import { AGENTS, AGENT_IDS, CORE_IDS, takesFor, agentsIn, huddleFor, Huddle, AgentMsg, JobPeek, RowHover, AgentSuggest, AgentMark, AgentJoin, OrbStack, OrbDefs, Orb } from "./agents.jsx";
 // what an agent says when it's tagged into a conversation: it took it, and where the answer will land (never a result it hasn't got)
@@ -2553,6 +2553,13 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     // any seat: a command ("make a deck…", "bring up the webinar deck", "book 30 minutes with Heather…") does the thing, and North
     // says so here. Arranging Home ("add NRR to my Home", "move NRR first") is handled below, as a toast, not a message
     const cq = String(q ?? val ?? "").trim(); // typed in the field (no q) or handed in, the same
+    // the plan in front of you, changed by saying it ("Marco does 4 with Jordan", "keep 3", "yes, but 2 is mine"): it comes before
+    // anything else, names included (a name here is who takes a row, not someone to message)
+    if (!north && cq && !qt) { const r = planEdit(cq); if (r) { const id = chatRef.current && chatRef.current !== "__new" ? chatRef.current : newChatId();
+      // the card you're changing stays where you're looking: what you said and North's answer land under it, the thread doesn't
+      // follow them down
+      const stay = () => { stick.current = false; dispatchEvent(new Event("north:unstick")); };
+      postTo(id, { role: "user", text: cq }); stay(); setChat(id); setVal && setVal(""); later(450, () => { postTo(id, { role: "agent", agent: "north", chit: true, text: r }); stay(); }); return; } }
     // say the verb, North brings the rest: "set up a meeting about this chart", "add a meeting with Paul and Jordan". "This" is the
     // chart you pointed at (or highlighted), else what this conversation is about; "them" is who's in it. North answers with the
     // meeting as a card to check and book (it reaches other people, so nothing goes out until you say)

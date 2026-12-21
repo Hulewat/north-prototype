@@ -156,6 +156,7 @@ export { offOf, atOff };
 const whoN = (k) => NAMES[k] || (AGENTS[k] || {}).n || k;
 const SAY = SPEC.say[1]; // its pacing: motion-spec.js "Saying it to what needs you"
 // a hyphenated word never breaks at its hyphen ("one-" / "year term"), so a line that fills its width wraps between words
+const whole0 = (t) => String(t).replace(/^Let \w+ (\w)/, (m, c) => c.toUpperCase());
 const whole = (t) => String(t).split(/(\S+-\S+)/).map((w, i) => (i % 2 ? <span key={i} className="plc-nw">{w}</span> : w));
 // a face where it's needed: a person is their photo, an agent its character
 const Taker = ({ k, size, live }) => (AGENTS[k] ? <Orb id={k} size={size} live={live} /> : <Av k={k} size={size} />);
@@ -187,11 +188,48 @@ const RowWords = ({ x, n, face, pop, live }) => (<>
     ? <motion.em key="has" initial={pop ? { opacity: 0, y: 3 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: SOFT }}>{x.with ? `${whoN(x.by)} and ${whoN(x.with)} have it` : sentLine(x.by)}</motion.em>
     : !x.does.includes(whoN(x.by)) ? <motion.em key={`who-${x.by}-${x.with}`} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: SOFT }} exit={{ opacity: 0, transition: { duration: 0.14 } }}>{x.with ? `${whoN(x.by)} with ${whoN(x.with)}` : whoN(x.by)}</motion.em> : null}</AnimatePresence>
 </>);
+// the plan, edited by saying or typing it (Seth, Dec 20: "there can be so many. basically i should be able to say or type it in.
+// not clicks"): "Marco does 4 with Jordan", "4 to Marco", "keep 3", "2 and 5 are mine", "Calvin takes the Brightline one",
+// "yes, but Marco does 4 with Jordan". A row is its number on the card or its own words; whoever's named first leads, "with"
+// (or "and") names who works with them. Returns what changes, or null when it isn't about the plan
+const NUMW = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
+// "one" is a number only after a word that takes one ("keep one", "Marco does one"), never "the Brightline one"
+const NUM_RE = /\b(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|(?:^|(?<=\b(?:keep|does|do|takes|take|give|is|to|and|number|not|skip|drop|leave)\s))(one)\b/g;
+const STOPW = new Set("the a an to of for on in at with and from it its that this one all my me mine myself i i'll ill do does doing take takes taking give gives let have has handle handles get gets lead leads so but please can could would should will just also then them those these".split(" "));
+const peopleMap = () => { const m = { me: "me", myself: "me" }; Object.entries(NAMES).forEach(([k, n]) => (m[n.toLowerCase()] = k)); Object.values(AGENTS).forEach((x) => (m[x.n.toLowerCase()] = x.id)); return m; };
+export function readPlanEdit(raw, rows, also = []) {
+  const P = peopleMap(); let s = String(raw || "").toLowerCase().replace(/[’]/g, "'").replace(/[.!?]+$/, "").trim(), yes = false;
+  const Y = /^(yes|yeah|yep|ok|okay|sure|go ahead|do it|sounds good|hand (?:them|it|these) off)\b[\s,.:-]*(?:but|and|except|though)?\s*/;
+  if (Y.test(s)) { yes = true; s = s.replace(Y, ""); } if (!s) return null;
+  const parts = s.split(/\s*(?:[,;]|\band then\b|\balso\b|\band\b(?=\s+(?:keep|drop|skip|not|leave|i'll|give|me\b|\d+\s+(?:to|goes|is|are|stays)|[a-z]+\s+(?:does|takes|handles|gets|has|leads)\b)))\s*/).filter(Boolean);
+  const keep = [], give = {}; let any = false;
+  for (const p of parts) {
+    let ks = [], rest = p;
+    const ns = [...p.matchAll(NUM_RE)].map((m) => +(m[1] || m[2]) || NUMW[m[1] || m[2]]).filter((n) => n >= 1 && n <= rows.length);
+    if (ns.length) { ks = ns.map((n) => rows[n - 1].k); rest = p.replace(NUM_RE, " "); }
+    else { // by its own words: the row that shares the most of them (names aside)
+      const ws = p.split(/[^a-z0-9-]+/).filter((w) => w.length > 2 && !STOPW.has(w) && !P[w]); let best = null, bs = 0;
+      [...rows, ...also].forEach((r) => { const tw = String(r.does).toLowerCase(), sc = ws.filter((w) => tw.includes(w)).length; if (sc > bs) { bs = sc; best = r; } });
+      if (!best) continue; ks = [best.k]; const tw = String(best.does).toLowerCase(); rest = p.split(/\s+/).filter((w) => !tw.includes(w.replace(/[^a-z0-9-]/g, "")) || P[w]).join(" "); }
+    const names = []; let withAt = -1;
+    rest.split(/[^a-z']+/).forEach((w) => { if (w === "with" && names.length) withAt = names.length; else if (P[w] && !names.includes(P[w])) names.push(P[w]); });
+    const mine = /\b(keep|i'll (?:do|take|handle)|i will (?:do|take|handle)|mine|myself|not|skip|drop|leave|hold|remove|take off)\b/.test(rest) || (names.length === 1 && names[0] === "me");
+    if (mine && !names.filter((n) => n !== "me").length) { keep.push(...ks); any = true; continue; }
+    const who = names.filter((n) => n !== "me"); if (!who.length) continue;
+    ks.forEach((k) => { give[k] = [who[0], who[withAt > 0 ? withAt : 1] || null].filter(Boolean).slice(0, 2); }); any = true;
+  }
+  return any ? { yes, keep, give } : null;
+}
 // the conversation's room under a card that gets shorter: held where it is while the card closes up, then handed to whatever comes
 // next, so North's next line lands right under the card and nothing below it moves (Seth, Dec 20: "big space after animation").
 // It's the thread's own again the moment you ask something
 const holdRoom = (msg) => { const list = msg && msg.parentElement; if (!list || msg.__room) return;
-  msg.__room = true; msg.style.minHeight = `${msg.offsetHeight}px`; let at = msg;
+  msg.__room = true; let at = list.lastElementChild;
+  if (at === msg) msg.style.minHeight = `${msg.offsetHeight}px`;
+  else { // the thread goes on under the card (you said it after the card): what the card gives up is kept at its end instead
+    const tail = at, h0 = msg.offsetHeight, t0 = tail.offsetHeight;
+    const ro = new ResizeObserver(() => { if (at !== tail || !tail.isConnected) { ro.disconnect(); return; } tail.style.minHeight = `${t0 + Math.max(0, h0 - msg.offsetHeight)}px`; });
+    ro.observe(msg); }
   const mo = new MutationObserver((recs) => { if (!at.isConnected) { mo.disconnect(); return; }
     recs.forEach((r) => r.addedNodes.forEach((n) => { if (n.nodeType !== 1 || !(at.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) || !at.style.minHeight) return;
       const end = at.offsetTop + at.offsetHeight; at.style.minHeight = "";
@@ -262,7 +300,23 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     return `Handing off ${left.length === 1 ? "it" : `all ${left.length}`}`; };
   const one = (x) => { if (lock) return; if (left.length === 1) setBusy(true); send([x], false); };
   const cycle = () => { if (fly) return; setIp((p) => (p.length > 1 ? [...p.slice(1), p[0]] : p)); }; // an edge brings the next card forward
-  useSayPage({ k: plan.k, t: "the plan", plan: true, act: go, close: onClose }, !lock);
+  // said or typed while the plan's in front of you: the card changes where you can see it, then, with a yes, hands them off
+  const goR = useRef(go); goR.current = go;
+  // a row you're keeping can be named by its words and given back ("Calvin takes the Brightline one")
+  const edit = (raw) => { if (lock) return null; const e = readPlanEdit(raw, left, plan.take.filter((x) => kept.includes(x.k))); if (!e) return null;
+    const nm = (k) => whoN(k), num = (k) => { const i = left.findIndex((x) => x.k === k); return i >= 0 ? String(i + 1) : `“${whole0(plan.take.find((x) => x.k === k).does)}”`; }, list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0]);
+    const gk = Object.keys(e.give).filter((k) => !e.keep.includes(k)), said = [];
+    const byWho = {}; gk.forEach((k) => { const w = e.give[k].join("+"); (byWho[w] = byWho[w] || []).push(k); });
+    Object.entries(byWho).forEach(([w, ks]) => { const [a, b] = w.split("+"); said.push(`${nm(a)} takes ${list(ks.map(num))}${b ? `, with ${nm(b)}` : ""}`); });
+    if (e.keep.length) said.push(`${list(e.keep.map(num))} ${e.keep.length > 1 ? "stay" : "stays"} with you`);
+    dispatchEvent(new Event("north:unstick")); setPeek(null); setPick(null);
+    const back = gk.filter((k) => kept.includes(k)); if (back.length) setKept((K) => K.filter((k) => !back.includes(k)));
+    if (gk.length) setWho((W) => { const o = { ...W }; gk.forEach((k) => { const og = plan.take.find((x) => x.k === k), g = e.give[k]; o[k] = g.length === 1 && g[0] === og.by ? undefined : g; }); return o; });
+    if (e.keep.length) setKept((K) => [...K, ...e.keep.filter((k) => !K.includes(k))]);
+    const rest = left.filter((x) => !e.keep.includes(x.k)).length + back.length;
+    if (e.yes && rest) later(SAY.settle[1][0] * 1000 + 300, () => goR.current());
+    return `${said.join(". ")}.${e.yes && rest ? ` Handing off ${rest === 1 ? "it" : rest === 2 ? "both" : `all ${rest}`}.` : ""}`.replace(/^./, (c) => c.toUpperCase()); };
+  useSayPage({ k: plan.k, t: "the plan", plan: true, act: go, close: onClose, edit }, !lock);
   useEffect(() => { const k = (e) => { if (e.key === "Escape" && onClose && !lock) onClose();
     else if (e.key === "Enter" && !e.shiftKey && !lock && document.activeElement && document.activeElement.closest(".plc") && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); go(); } };
     addEventListener("keydown", k); return () => removeEventListener("keydown", k); });

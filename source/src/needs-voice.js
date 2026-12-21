@@ -53,7 +53,10 @@ export const TAKE = /\b(take care of|handle|deal with|knock out|get through|work
 // a line that only says what you can already see (a page opening or closing): the phone shows no toast for it
 export const seen = (line) => /^(Opened|Next|Closed)\b/.test(line || "");
 // said or typed: returns what it did (a short line), or null when it isn't one of these
+// the plan in front of you, changed by saying it ("Marco does 4 with Jordan", "keep 3"): its own words come first
+export function planEdit(raw) { const p = page(); return p && p.plan && p.edit ? p.edit(String(raw || "").trim()) : null; }
 export function sayToList(raw) {
+  { const r = planEdit(raw); if (r) return r; }
   const t = String(raw || "").trim().replace(/[.!?,]+$/, "").replace(/\s+/g, " ");
   if (!t || !(NEXT.test(t) || DO.test(t) || LATER.test(t) || BACK.test(t))) return null;
   const p = page();
