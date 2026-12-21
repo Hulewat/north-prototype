@@ -747,7 +747,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .ch-topic.is-flash b { animation: topic-flash 1.2s ease-out; }
 @keyframes topic-flash { 0% { color: var(--coral); } 100% { color: var(--navy); } }
 .chat-shell { --rail-x: 0px; }
-.ch-index { position: absolute; z-index: 6; left: 0; top: 64px; bottom: 96px; width: 18px; display: flex; align-items: center; }
+.ch-index { position: absolute; z-index: 6; left: 0; top: calc(var(--chat-head, 52px) + 12px); bottom: 96px; width: 18px; display: flex; align-items: center; }
 .ch-index-lines { display: flex; flex-direction: column; gap: 7px; padding: 10px 0 10px 5px; }
 .ch-index-lines i { display: block; width: 8px; height: 2px; border-radius: 1px; background: rgba(9,53,85,.2); transition: width .2s, background .2s; }
 .ch-index-lines i.on { width: 12px; background: var(--navy); }
@@ -1470,7 +1470,8 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 /* full-screen chat: fills the page card's frame, one centred reading column, nothing blurred behind it */
 .app { transition: grid-template-columns var(--shift-d, .55s) var(--shift-e, cubic-bezier(.25,1,.5,1)) !important; }
 .chat-shell.is-full { background: rgba(255,255,255,var(--full-a, .94)); box-shadow: none; cursor: default; }
-.chat-shell.is-full .chat-head { cursor: default; height: 64px; } /* the page's own head height (.topbar's 64): its icons sit on the sidebar's line, as every page's do (Seth, Dec 21: "why aren't these aligned the collapse icons") */
+.chat-shell { --chat-head: 52px; } .chat-shell.is-full { --chat-head: 64px; } /* the head's height, which the list of conversations and a new chat's texture start under */
+.chat-shell.is-full .chat-head { cursor: default; height: var(--chat-head); } /* the page's own head height (.topbar's 64): its icons sit on the sidebar's line, as every page's do (Seth, Dec 21: "why aren't these aligned the collapse icons") */
 .chat-shell.is-full .chat-list { padding: 28px max(28px, calc((100% - var(--col, 760px)) / 2)) 16px; gap: 24px; }
 .chat-shell.is-full .chat-compose { padding: 8px max(28px, calc((100% - var(--col, 760px)) / 2)) 20px; } /* the field's edges are the column's: the same left and right as the messages (Seth, Dec 21: "the alignment is off") */
 .chat-shell.is-full .chat-hint { display: none; }
@@ -2417,7 +2418,7 @@ button.gc-go:disabled { opacity: .35; }
 /* chats: one per subject. Full screen gets a column inside the chat window; docked, they live on the edge */
 .chat-shell.has-chats .chat-list, .chat-shell.has-chats .chat-compose { margin-left: 264px; }
 .chat-shell.has-chats .chat-list { padding-left: max(28px, calc((100% - var(--col, 720px)) / 2)); padding-right: max(28px, calc((100% - var(--col, 720px)) / 2)); }
-.chs-col { position: absolute; z-index: 6; left: 0; top: 52px; bottom: 0; width: 264px; display: flex; flex-direction: column; padding: 26px 10px 14px 14px; /* starts at the header's line (52px), so its divider meets it; contents stay where they were */ border-right: 0.5px solid var(--edge, var(--line)); overflow: hidden; }
+.chs-col { position: absolute; z-index: 6; left: 0; top: var(--chat-head, 52px); bottom: 0; width: 264px; display: flex; flex-direction: column; padding: 26px 10px 14px 14px; /* starts at the header's line (52px), so its divider meets it; contents stay where they were */ border-right: 0.5px solid var(--edge, var(--line)); overflow: hidden; }
 .chs-col ul, .chs-panel ul { list-style: none; margin: 6px 0 0; padding: 0; overflow-y: auto; min-height: 0; flex: 1; }
 .chs-h { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 8px; }
 .chs-h b { font-size: 12px; font-weight: 500; color: var(--mute); }
@@ -2680,7 +2681,7 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 .chat-shell .cm-t b, .chat-shell .cm-l { font-weight: 500 !important; }
 .nl-caret { display: inline-block; width: 1.5px; height: 12px; margin-left: 1px; vertical-align: -1px; background: currentColor; opacity: .6; }
 /* new chat texture: fills the room right of your chats, behind everything, fading out toward the bottom */
-.nw-tex { position: absolute; left: 264px; right: 0; top: 53px; bottom: 0; z-index: 0; pointer-events: none; overflow: hidden;
+.nw-tex { position: absolute; left: 264px; right: 0; top: calc(var(--chat-head, 52px) + 1px); bottom: 0; z-index: 0; pointer-events: none; overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 52%, transparent 92%); mask-image: linear-gradient(to bottom, #000 0, #000 52%, transparent 92%); }
 .chat-shell.is-newchat .chat-compose, .chat-shell.is-newchat .chat-list { position: relative; z-index: 1; }
 /* the light under the new chat's texture: three pools in the agents' colours, very faint, fading out above the field */
