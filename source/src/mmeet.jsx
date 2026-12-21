@@ -87,7 +87,7 @@ const workFor = (t) => { const A = typeof window !== "undefined" && window.__nor
   return j ? { j: j.j, d: A.detail ? A.detail(j.j.id) : null } : null; };
 // a task, opened from its card: who asked and when, the task, the moment it was asked (the lines around it), the work being
 // done on it (the agent's steps, and what it's made so far), what you've added; the card's two moves at the foot
-function TaskPage({ t, w, m, from, onBack, onRead, onAsk }) {
+export function TaskPage({ t, w, m, from, onBack, onRead, onAsk }) {
   // a task, opened North's way (it grows out of its card): what it is and when, then the thing itself when there's something to
   // look at (Marco's visuals, drawn as he makes them), the moment it was asked, and the move held at the foot: OK it once you've
   // seen it, or Not now

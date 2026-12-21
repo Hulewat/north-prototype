@@ -515,59 +515,64 @@ export function ExpansionLines({ p, d: cfg = EXP_LINES, narrow = false, bare = f
   );
 }
 
-// =============== 6 · TTV — two lollipops and the overrun between them
-export function TtvLollipop({ p }) {
-  const { E, spread } = useContext(MotionCtx);
-  const base = 185, X = (d) => (d / 30) * 715 + 4;
-  // axis lays down → both lollipops rise together at the middle of the gap → they split apart to 15d and 20.9d,
-  // and the gap opens between them: gradient band and its "days" grow with the split
+// =============== 6 · Range — now against its target (or ceiling) on a scale: two lollipops and the gap between them
+// (the design system's Range part). Fed its numbers: TTV's 20.9 days against 15 by default; a job about a number under or over a
+// ceiling draws the same chart with its own (agents-concept.jsx JobViz; Seth, Dec 21: "we have a chart like this here", c-Range)
+const TTV_RANGE = { now: 20.9, goal: 15, max: 30, nowL: "Current: 20.9d", goalL: "Target: 15d", nowC: C.purple, gapL: (g) => `${g.toFixed(1)} days`,
+  axis: (d) => (d === 0 ? "0 days" : d === 30 ? "30 days" : d), label: "Days to 10 handoffs against target",
+  tips: { goal: ["Target · 15 days", "Days to 10 handoffs"], now: ["Current · 20.9 days", "Average across accounts"], gap: ["+5.9 days", "39% over target"] } };
+export function Range({ p, d = TTV_RANGE }) {
+  const { E, spread } = useContext(MotionCtx) || { E: (t) => t, spread: 0.5 };
+  // k: drawn narrow (a phone), the small labels grow back to a readable size; the gap's words, which can't fit the thin band then, go
+  const { now, goal, max } = d, base = 185, X = (v) => (v / max) * 715 + 4, step = max / 30, k = d.k || 1;
+  // axis lays down → both lollipops rise together at the middle of the gap → they split apart to the target and now,
+  // and the gap opens between them: the band and its words grow with the split
   const axisP = win(p, 0, 0.28);
   const riseP = E(win(p, 0.16, 0.42));
   const openP = SWEEP(win(p, 0.4, 0.86));
-  const mid = (15 + 20.9) / 2;
-  const tD = lerp(mid, 15, openP), cD = lerp(mid, 20.9, openP), gapD = cD - tD;
+  const mid = (goal + now) / 2;
+  const tD = lerp(mid, goal, openP), cD = lerp(mid, now, openP), lo = Math.min(tD, cD), hi = Math.max(tD, cD), gapD = hi - lo;
   const numP = win(p, 0.1, 0.32);
   const stemTop = 120.5, stemY = lerp(base, stemTop, riseP);
   const pick = (x, y) => {
-    if (Math.abs(x - X(15)) < 10 && y > 100) return { on: "t", tip: { x: X(15), y: stemTop - 14, title: "Target · 15 days", rows: [{ c: C.target, k: "Days to 10 handoffs" }] } };
-    if (Math.abs(x - X(20.9)) < 10 && y > 100) return { on: "a", tip: { x: X(20.9), y: stemTop - 14, title: "Current · 20.9 days", rows: [{ c: C.purple, k: "Average across accounts" }] } };
-    if (x > X(15) && x < X(20.9) && y > 150) return { on: "b", tip: { x: (X(15) + X(20.9)) / 2, y: 150, title: "+5.9 days", rows: [{ c: C.target, k: "39% over target" }] } };
+    if (Math.abs(x - X(goal)) < 10 && y > 100) return { on: "t", tip: { x: X(goal), y: stemTop - 14, title: d.tips.goal[0], rows: [{ c: C.target, k: d.tips.goal[1] }] } };
+    if (Math.abs(x - X(now)) < 10 && y > 100) return { on: "a", tip: { x: X(now), y: stemTop - 14, title: d.tips.now[0], rows: [{ c: d.nowC, k: d.tips.now[1] }] } };
+    if (x > X(Math.min(goal, now)) && x < X(Math.max(goal, now)) && y > 150) return { on: "b", tip: { x: (X(goal) + X(now)) / 2, y: 150, title: d.tips.gap[0], rows: [{ c: C.target, k: d.tips.gap[1] }] } };
     return null;
   };
   return (
-    <VisualFrame label="Days to 10 handoffs against target" pick={pick}>
+    <VisualFrame label={d.label} pick={pick}>
       {(h) => (
         <>
-          <defs>
-            <linearGradient id="ttv-band" x1="0" x2="1"><stop offset="0" stopColor={C.purple} /><stop offset="1" stopColor={C.purple} /></linearGradient>{/* the gap is solid: no gradients in charts */}
-          </defs>
           <g opacity={numP} transform={`translate(0 ${-6 * (1 - E(numP))})`}>
-            <text x={0} y={34} fontSize={40} letterSpacing="-0.03em" fill={C.purple}>Current: 20.9d</text>
-            <text x={1} y={80} fontSize={40} letterSpacing="-0.03em" fill={C.target}>Target: 15d</text>
+            <text x={0} y={34} fontSize={40} letterSpacing="-0.03em" fill={d.nowC}>{d.nowL}</text>
+            <text x={1} y={80} fontSize={40} letterSpacing="-0.03em" fill={C.target}>{d.goalL}</text>
           </g>
           <line x1={0} y1={base + 0.25} x2={W * axisP} y2={base + 0.25} stroke={C.edge} strokeWidth={0.5} />
-          {Array.from({ length: 31 }, (_, d) => {
-            const s2 = stag(axisP, d, 31, spread);
-            const tall = d % 5 === 0;
-            return <rect key={d} x={X(d)} y={base - (tall ? 8 : 4) * s2} width={1} height={(tall ? 8 : 4) * s2} fill={tall ? C.faint : C.edge} />;
+          {Array.from({ length: 31 }, (_, i) => {
+            const s2 = stag(axisP, i, 31, spread);
+            const tall = i % 5 === 0;
+            return <rect key={i} x={X(i * step)} y={base - (tall ? 8 : 4) * s2} width={1} height={(tall ? 8 : 4) * s2} fill={tall ? C.faint : C.edge} />;
           })}
-          {[0, 5, 10, 15, 20, 25, 30].map((d) => <Small key={d} x={d === 0 ? 0 : d === 30 ? W : X(d)} y={204} anchor={d === 0 ? "start" : d === 30 ? "end" : "middle"} opacity={axisP}>{d === 0 ? "0 days" : d === 30 ? "30 days" : d}</Small>)}
-          {gapD > 0.05 && (
+          {[0, 5, 10, 15, 20, 25, 30].map((i) => <Small key={i} x={i === 0 ? 0 : i === 30 ? W : X(i * step)} y={194 + 10 * k} size={10 * k} anchor={i === 0 ? "start" : i === 30 ? "end" : "middle"} opacity={axisP}>{d.axis(i * step)}</Small>)}
+          {gapD > 0.05 * step && (
             <g filter="url(#grain)" opacity={h && h.on !== "b" ? 0.5 : 1}>
-              <rect x={X(tD)} y={166} width={X(cD) - X(tD)} height={19} fill="url(#ttv-band)" />
+              <rect x={X(lo)} y={166} width={X(hi) - X(lo)} height={19} fill={d.nowC} />{/* the gap is solid, in now's colour: no gradients in charts */}
             </g>
           )}
-          <Small x={X(mid)} y={179} fill={C.paper} w={600} size={11} anchor="middle" opacity={win(openP, 0.45, 0.8)}>{`${gapD.toFixed(1)} days`}</Small>
+          {k < 1.4 && <Small x={X(mid)} y={179} fill={C.paper} w={600} size={11} anchor="middle" opacity={win(openP, 0.45, 0.8)}>{d.gapL(gapD)}</Small>}
           <g opacity={h && h.on === "a" ? 0.4 : 1}>
             <line x1={X(tD)} y1={base} x2={X(tD)} y2={stemY} stroke={C.target} strokeWidth={1} />
             <circle cx={X(tD)} cy={stemY} r={3.5 * clamp(riseP * 3)} fill={C.target} stroke={C.paper} strokeWidth={1.5} />
           </g>
           <g opacity={h && h.on === "t" ? 0.4 : 1}>
-            <line x1={X(cD)} y1={base} x2={X(cD)} y2={stemY} stroke={C.purple} strokeWidth={1} />
-            <circle cx={X(cD)} cy={stemY} r={3.5 * clamp(riseP * 3)} fill={C.purple} stroke={C.paper} strokeWidth={1.5} />
+            <line x1={X(cD)} y1={base} x2={X(cD)} y2={stemY} stroke={d.nowC} strokeWidth={1} />
+            <circle cx={X(cD)} cy={stemY} r={3.5 * clamp(riseP * 3)} fill={d.nowC} stroke={C.paper} strokeWidth={1.5} />
           </g>
         </>
       )}
     </VisualFrame>
   );
 }
+// TTV's own (the dashboard card, the chat's answer, the design system's Range part)
+export const TtvLollipop = (props) => <Range {...props} />;

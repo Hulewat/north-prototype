@@ -308,7 +308,11 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const GAP = fly ? { duration: TRAVEL, ease: GLIDE } : { duration: 0.3, ease: EASE };
   // where the stack lands: measured the frame the rows start to leave (its section is in place by then, shut if it's new), less the
   // rows above it that leave and the gaps that close with them
-  useLayoutEffect(() => { if (!fly || fly.phase !== "travel" || fly.to != null) return;
+  useLayoutEffect(() => { if (!fly || !fly.keep || fly.phase !== "travel" || fly.to != null) return;
+    const p = paperR.current, yl = rootR.current && rootR.current.parentElement.querySelector(`.plc-yc li[data-k="${fly.cards[0].x.k}"] > *`); if (!p || !yl) return;
+    // measured as the list starts to close: Needs your eyes moves up by what leaves above it; the row's own height is its button's
+    setFly((f) => f && { ...f, to: yl.getBoundingClientRect().top - p.getBoundingClientRect().top - f.out, hf: yl.offsetHeight }); });
+  useLayoutEffect(() => { if (!fly || fly.keep || fly.phase !== "travel" || fly.to != null) return;
     const p = paperR.current, sec = secR.current, front = sec && sec.querySelector(".plc-ipf"); if (!p || !front) return;
     const was = ip.length > 0, P = p.getBoundingClientRect();
     const dUl = ulMT - (onClose ? 0 : -14), dIp = was ? ipMT - 20 : 0;
@@ -346,13 +350,28 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
   // keeping one: the row moves down to Still yours and the card grows where it is; the chat stops following its bottom, so the
   // conversation never slides up under your pointer (Seth, Dec 20: "the entire thing moves up the page. that's not natural")
-  const keep = (k) => { if (fly) return; dispatchEvent(new Event("north:unstick")); setPeek((o) => o.filter((q) => q !== k)); setKept((K) => [...K, k]); };
+  // keeping one: the row lifts as its line (what opened under it folds shut beneath it), moves down into Needs your eyes as the list
+  // closes over its place and the card opens a row for it, and sets there, the same move as a hand-off into In progress (Seth, Dec 21:
+  // "if you click on i'll do it it should be the same animation of it move down")
+  const keep = (k) => { if (fly) return; dispatchEvent(new Event("north:unstick")); holdRoom(rootR.current && rootR.current.closest(".ch-msg, .nmc-north"));
+    const ul = listR.current, pp = paperR.current, x = left.find((r) => r.k === k), li = ul && ul.querySelector(`:scope > li[data-k="${k}"]`);
+    setPeek((o) => o.filter((q) => q !== k));
+    if (!pp || !x || !li) { setKept((K) => [...K, k]); return; }
+    const P = pp.getBoundingClientRect(), r = li.getBoundingClientRect(), pin = li.querySelector(":scope > .plc-in");
+    const fold = pin ? pin.getBoundingClientRect().height + parseFloat(getComputedStyle(pin).marginTop) + parseFloat(getComputedStyle(pin).marginBottom) : 0;
+    const cards = [{ x, n: left.indexOf(x) + 1, off: r.top - P.top, h: r.height - fold, d: 0 }];
+    setFly({ keep: true, cards, came: [], phase: "lift", frame: { top: pp.offsetTop, left: pp.offsetLeft, width: pp.offsetWidth }, W: pp.offsetWidth, h0: cards[0].h, out: cards[0].h, to: null, hf: null });
+    later(UP * 1000, () => { setKept((K) => [...K, k]); setFly((f) => f && { ...f, phase: "travel" }); });
+    later((UP + TRAVEL) * 1000, () => setFly((f) => f && { ...f, phase: "set" }));
+    later((UP + TRAVEL + SET) * 1000, () => setFly(null)); };
   // a Still yours row opens where you act on it: on the phone, its call; from the chat, the chat steps away to Your Day and it
   // opens there (Seth, Dec 20: "whats suppose to happen if i click still yours")
-  const openIt = (x) => { if (x.goTo) { if (onClose) onClose(); setTimeout(x.goTo, onClose ? 320 : 0); return; } // a meeting's tasks: that meeting opens
+  const openIt = (x, el) => { if (phone() && !onClose) { const from = el ? measure(el) : null;
+      // on the phone it opens here, over the conversation, out of its row, and Back puts it away (Seth, Dec 21: "clicking on this should
+      // just open a modal here. it shouldn't take you to the your day and then open a modal")
+      dispatchEvent(new CustomEvent("north-m:open-here", { detail: x.goTo ? { meeting: x.key, task: String(x.k).replace(/^prep-/, ""), from } : { call: x.k, from } })); return; }
+    if (x.goTo) { if (onClose) onClose(); setTimeout(x.goTo, onClose ? 320 : 0); return; } // a meeting's tasks: that meeting opens
     if (onClose) { if (!x.open) return; onClose(); setTimeout(x.open, 320); return; }
-    // in the phone's chat: Your Day comes in (Back brings you to the plan) and opens that call
-    if (phone()) { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:open-call", { detail: x.k })), 450); return; }
     dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); setTimeout(() => dispatchEvent(new CustomEvent("north:open-need", { detail: x.k })), 700); };
   // why, and what happens: a click on the row opens it in place, under its line, and a second click closes it; each on its own (below)
   // (Seth, Dec 20: "it shouldnt be a hover state i should be able to click and it opens up")
@@ -370,10 +389,10 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   // what stays with you, named for why, so it never reads as North giving up on it (Seth, Dec 20: "the still yours feels like wait
   // can't you do mine"): the ones you kept (×), or the ones only you can do because they need your eyes (planLine's own words)
   const keptN = yours.filter((x) => kept.includes(x.k)).length, eyesN = yours.length - keptN;
-  const ysT = !eyesN ? "You’re keeping" : !keptN ? "Needs your eyes" : "Yours";
+  const ysT = "Needs your eyes"; // one name, whatever you've kept in it (Seth, Dec 21: "it changed the title from Needs your eyes to Yours")
   // In progress, the stack: once rows have left, what it will hold (drawn now, so it opens to its real size; a new one stays unseen
   // until the stand-ins land on it). Its front stays the card it has until then
-  const stack = gone ? [...fly.came, ...ip] : ip, front = ip[0] || stack[0], N = Math.min(stack.length - 1, 2), unseen = !!fly && !ip.length;
+  const goIp = gone && !fly.keep, stack = goIp ? [...fly.came, ...ip] : ip, front = ip[0] || stack[0], N = Math.min(stack.length - 1, 2), unseen = !!fly && !fly.keep && !ip.length;
   return (
     // two cards, not one divided up (Seth, Dec 21: "two separate cards. Needs you and what it takes care of ... just broken out"):
     // what North takes care of, with its hand-off and In progress, then what needs your eyes under it
@@ -411,7 +430,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
         </motion.ul>
         {/* In progress, at the foot of the card: what's been handed off goes down into it, past what's still yours. North's card
             stack (meetings.jsx YourTasks): the front card whole, the next two as edges under it; tap an edge for the next */}
-        {(ip.length > 0 || gone) && <div ref={secR} className="plc-ip" style={unseen ? { height: 0, overflow: "hidden" } : null}>
+        {(ip.length > 0 || goIp) && <div ref={secR} className="plc-ip" style={unseen ? { height: 0, overflow: "hidden" } : null}>
           <motion.p className="mtc-q plc-h" initial={unseen ? { opacity: 0, marginTop: ipMT } : false} animate={{ opacity: 1, marginTop: ipMT }} transition={GAP}>In progress</motion.p>
           <ul className="mtc-who plc-take plc-ipl"><motion.li className="plc-ipst" style={unseen ? { visibility: "hidden" } : null} initial={false} animate={{ paddingBottom: N * EDGE }} transition={GAP}>
             <div className="plc-ipw">
@@ -434,19 +453,23 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
         const top = ph === "gather" || fly.to == null ? fly.cards[0].off : fly.to, h = ph === "gather" || fly.hf == null ? fly.h0 : fly.hf;
         return <motion.li key={c.x.k} className={`plc-fly${st && c.d > 0 ? " is-edge" : ""}`} style={{ top: c.off, zIndex: 30 - c.d, "--d": d }}
           initial={{ y: 0, scaleX: 1, scaleY: 1, height: c.h, opacity: 1 }}
-          animate={{ y: st ? top - c.off + d * EDGE : 0, scaleX: (st ? (fly.W - 2 * INSET * d) / fly.W : 1) * L, scaleY: L, height: st ? h : c.h, opacity: st && c.d > 2 ? 0 : 1 }}
+          animate={{ y: st ? top - c.off + d * EDGE : 0, scaleX: (st ? (fly.W - 2 * INSET * d) / fly.W : 1) * L, scaleY: L, height: st ? h : c.h, opacity: (st && c.d > 2) || (fly.keep && ph === "set") ? 0 : 1 }}
           transition={ph === "lift" ? { duration: UP, ease: SOFT } : ph === "gather" ? { duration: GATHER, ease: GLIDE } : ph === "travel" ? { duration: TRAVEL, ease: GLIDE } : { duration: SET, ease: SOFT }}>
           <motion.span className="plc-up" initial={{ opacity: 0 }} animate={{ opacity: ph === "set" ? 0 : 1 }} transition={{ duration: ph === "set" ? SET : UP, ease: SOFT }} />
-          <motion.span className="mtc-nm" animate={{ opacity: st && c.d > 0 ? 0 : 1 }} transition={{ duration: GATHER * 0.5, ease: SOFT }}><RowWords x={c.x} n={c.n} face={ph === "set" && c.d === 0} live={ph === "set" && c.d === 0 ? "rest" : false} pop /></motion.span>
+          <motion.span className="mtc-nm" animate={{ opacity: st && c.d > 0 ? 0 : 1 }} transition={{ duration: GATHER * 0.5, ease: SOFT }}><RowWords x={c.x} n={c.n} face={ph === "set" && c.d === 0 && !fly.keep} live={ph === "set" && c.d === 0 && !fly.keep ? "rest" : false} pop /></motion.span>
         </motion.li>; })}</ul></div>}
     </div>
         <AnimatePresence initial={false}>{yours.length > 0 && <motion.div key="y" className="mtc plc plc-yc" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}><div className="mtc-p">
           {/* risen with nothing else on the card, the title already says it ("What needs your eyes."), so the label goes */}
           <AnimatePresence initial={false}>{!(onClose && shown.length === 0 && ip.length === 0 && !fly) && <motion.p key="h" className="mtc-q plc-h" initial={false} exit={{ height: 0, opacity: 0, marginTop: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }} transition={GAP}>{ysT}</motion.p>}</AnimatePresence>
-          <ul className="mtc-add plc-yours"><AnimatePresence initial={false}>{yours.map((x) => <motion.li key={x.k} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}>
+          {/* numbered and divided like the list above it (Seth, Dec 21: "we should have divider line between both and numbers") */}
+          <ul className="mtc-add plc-yours"><AnimatePresence initial={false}>{yours.map((x, i) => { const landing = fly && fly.keep && fly.cards[0].x.k === x.k && fly.phase !== "set";
+            const words = <span className="mtc-nm"><i className="plc-n" aria-hidden="true">{i + 1}</i><b>{whole(x.can ? x.does : x.t)}</b></span>;
+            return <motion.li key={x.k} data-k={x.k} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+              transition={fly && fly.keep ? { duration: TRAVEL, ease: GLIDE } : { duration: 0.3, ease: EASE }} style={{ overflow: "hidden", visibility: landing ? "hidden" : undefined }}>
             {/* the same words it had above: keeping it doesn't change what it is */}
-            {(onClose ? x.open : true) ? <button type="button" onClick={() => openIt(x)}><b>{whole(x.can ? x.does : x.t)}</b><i data-move>{GO}</i></button>
-              : <span><b>{whole(x.can ? x.does : x.t)}</b></span>}</motion.li>)}</AnimatePresence></ul></div></motion.div>}</AnimatePresence>
+            {(onClose ? x.open || x.goTo : true) ? <button type="button" onClick={(e) => openIt(x, e.currentTarget)}>{words}<i data-move>{GO}</i></button>
+              : <span>{words}</span>}</motion.li>; })}</AnimatePresence></ul></div></motion.div>}</AnimatePresence>
     </div>);
 }
 

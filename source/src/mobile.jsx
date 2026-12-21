@@ -10,7 +10,9 @@ import { dropTask } from "./booked.js";
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "motion/react";
-import { MChat, CHATS, CONV_LIST, CONV_FILES, ToastHost, ShareSheet, sendToPeople, toast } from "./mchat.jsx";
+import { MChat, CHATS, CONV_LIST, CONV_FILES, ToastHost, ShareSheet, sendToPeople, toast, DecisionPage } from "./mchat.jsx";
+import { TaskPage } from "./mmeet.jsx";
+import { dayAgenda, tasksOf } from "./meetings.jsx";
 import { PHOTOS } from "./photos.js";
 import { MHome } from "./mhome.jsx";
 import { MWork, JobPage } from "./mwork.jsx";
@@ -137,6 +139,14 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
     if (d && d.kind === "msg") { const id = sendToPeople(d.to, d.text, d.conv && d.conv.key); openIn({ id }); return; }
     pageIn("day"); if (!d) setTimeout(() => dispatchEvent(new CustomEvent("north-m:see-meeting", { detail: r })), 380); };
   useEffect(() => { const f = (e) => e.detail && openIn({ id: e.detail }); addEventListener("north-m:open-chat", f); return () => removeEventListener("north-m:open-chat", f); }, []);
+  // something that needs you, opened where you are (a row of the plan's Needs your eyes): a call opens as its call, a meeting's task as
+  // that task (the thing to OK or pick), never its meeting with another card to tap (Seth, Dec 21: "shouldnt these actually open the task")
+  const [here, setHere] = useState(null);
+  useEffect(() => { const f = (e) => { const d = e.detail || {}, k = Date.now();
+      if (d.call) { setHere({ kind: "call", k: d.call, from: d.from, n: k }); return; }
+      const it = d.meeting && dayAgenda(0).items.find((x) => x.k === d.meeting), w = it && it.m && it.m.weeks[0], t = w && tasksOf(w).find((x) => x.k === d.task);
+      if (t) setHere({ kind: "task", t, w, m: it.m, from: d.from, n: k }); };
+    addEventListener("north-m:open-here", f); return () => removeEventListener("north-m:open-here", f); }, []);
   const [jb, setJb] = useState(null), [jbN, setJbN] = useState(0);
   useEffect(() => { const f = (e) => { const A = window.__northAgents, d = e.detail || {}, j = A && A.jobs().find((x) => x.id === d.id); if (!j) return;
       setJb({ c: { k: `job-${j.id}`, kind: "job", j, d: A.detail ? A.detail(j.id) : null, t: j.t, face: j.ag, fk: "Task" }, from: d.from || null, k: Date.now() }); };
@@ -222,6 +232,9 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
       {/* an agent's work opened from anywhere on the phone (a report's "Orin’s list"): Work's own job page, grown out of what you tapped */}
       <MotionCtx.Provider value={MCTX}><AnimatePresence>{jb && <JobPage key={jb.k} c={jb.c} from={jb.from} me={getWho() === "sam" ? "sam" : "seth"} noteN={jbN} onBack={() => setJb(null)}
         onSend={(x) => { const A = window.__northAgents; A && A.steer && A.steer(jb.c.j.id, x); setJbN((v) => v + 1); toast(`${AGENTS[jb.c.face] ? AGENTS[jb.c.face].n : "They"} has your note`); }} />}</AnimatePresence></MotionCtx.Provider>
+      <MotionCtx.Provider value={MCTX}><AnimatePresence>{here && (here.kind === "call"
+        ? <DecisionPage key={`c${here.n}`} k={here.k} from={here.from} onClose={() => setHere(null)} onAsk={(q) => { setHere(null); ask(q); }} />
+        : <TaskPage key={`t${here.n}`} t={here.t} w={here.w} m={here.m} from={here.from} onBack={() => setHere(null)} onRead={() => {}} onAsk={(q) => { setHere(null); ask(q); }} />)}</AnimatePresence></MotionCtx.Provider>
       <AnimatePresence>{mt && <MeetRise key={mt.k} d={mt.d} onClose={() => setMt(null)}
         onBooked={booked} />}</AnimatePresence>
       {menu && <Menu p={p} leaving={leaving} onClose={hide} open={open} home={home} page={page} at={view} />}

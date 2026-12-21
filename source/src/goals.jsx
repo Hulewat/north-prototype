@@ -826,7 +826,7 @@ function sayItem(x, st, { open, aside } = {}) { const mv = x.mv, rec = mv.rec;
     act: rec && !x.doc ? () => { choose(mv, rec); return rec.done; } : null, aside: aside ? () => { aside(); return `Set aside: ${x.t}`; } : null }; }
 // a meeting's tasks for you, as the plan has them: yours (only you can do them), opening that meeting where they are. n is how many
 // tasks the row stands for, so the plan's line counts what the title counts
-export const prepItem = (p, phone) => ({ k: p.k, t: p.t, who: p.who, can: false,
+export const prepItem = (p, phone) => ({ k: p.k, t: p.t, who: p.who, can: false, key: p.key,
   goTo: () => { if (phone) { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:open-meeting", { detail: p.key })), 450); return; }
     dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); setTimeout(() => dispatchEvent(new CustomEvent("north:cal-open", { detail: p.key })), 700); } });
 // the agents' takes as the phone draws them (mchat.jsx Calls): the same moves and the same state as desktop's list, so the phone's

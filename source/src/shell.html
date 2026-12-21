@@ -9480,7 +9480,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .mtc-more { align-self: flex-start; display: flex; align-items: center; gap: 8px; height: 40px; margin-top: 2px; padding: 0; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--navy, var(--navy)); cursor: pointer; }
 .mtc-att { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--mt-sub); }
 .mtc-att svg { flex: none; color: var(--navy, var(--navy)); }
-.mtc-go { width: 100%; height: 51px; margin-top: -7px; padding: 7px 16px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: none; font: inherit; color: var(--navy, var(--navy)); cursor: pointer;
+.mtc-go { border-radius: 0 0 9px 9px; width: 100%; height: 51px; margin-top: -7px; padding: 7px 16px 0; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: none; font: inherit; color: var(--navy, var(--navy)); cursor: pointer;
   box-shadow: inset 0 1px 2px rgba(0,0,0,.06), inset 0 4px 4px rgba(0,0,0,.05), inset 0 10px 6px rgba(0,0,0,.03), inset 0 18px 7px rgba(0,0,0,.01); }
 .mtc-go span { min-width: 0; font-size: 15px; line-height: 20px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mtc-go:disabled { cursor: default; } .mtc-go:disabled span, .mtc-go:disabled svg { opacity: .35; }
@@ -9612,11 +9612,17 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-st { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--navy); }
 /* the row itself (li > …), never the face inside it: a face is a span too, and padding stretched it into an oval */
 .plc-yours li > button, .plc-yours li > span { min-height: 56px; padding-block: 10px; }
-.plc-yours li > span { display: flex; align-items: center; gap: 10px; padding-inline: 16px; box-shadow: 0 .5px 0 var(--mt-line); }
+.plc-yours li > span { display: flex; align-items: center; gap: 10px; padding-inline: 16px; }
 .plc-yours b { flex: 1; min-width: 0; }
+/* numbered like the list above (its number in the name's grey, 26 in), and divided full width: the line is inside the row (the row
+   clips while it opens), none under the last */
+.plc-yours .mtc-nm { flex: 1; min-width: 0; position: relative; padding-left: 26px; } .plc-yours .plc-n { display: block; color: var(--mt-grey); }
+.plc-yours li > :is(button, span) { box-shadow: inset 0 -.5px 0 var(--mt-line); } .plc-yours li:last-child > :is(button, span) { box-shadow: none; }
+/* the second card has no foot: its edge goes all the way round */
+.mtc.plc-yc { padding-bottom: 1px; }
 /* a Needs your eyes row that opens is a row you can open: its words are words, the arrow is the move (lint 27c; Seth, Dec 21: "why is
    needs you in blue but the others are in black"). It takes you to where you do it */
-.plc-yours li > button b { color: var(--words); } .plc-yours li > button i { color: var(--navy); }
+.plc-yours li > button b { color: var(--words); } .plc-yours li > button > i { color: var(--navy); }
 .mtc-go.is-done:disabled { cursor: default; } .mtc-go.is-done:disabled span, .mtc-go.is-done:disabled svg { opacity: 1; }
 .mtc-rise { position: absolute; z-index: 97; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); max-height: calc(100% - 160px); overflow-y: auto; border-radius: 10px; touch-action: none; }
 .mtc-rise .mtc-x { width: 36px; height: 36px; right: 6px; } /* its centre on the rows' × (24px in), one column of them */

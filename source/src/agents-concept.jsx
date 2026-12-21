@@ -14,6 +14,9 @@ import { NorthLogo } from "./marks.jsx";
 import { Orb } from "./agents.jsx";
 import { Puppet } from "./puppet.jsx";
 import { ChatVisual, DocCard, TrendPlot } from "./chat.jsx";
+import { Range } from "./visuals.jsx";
+import { SPEC as MSPEC } from "./motion-spec.js";
+import { useReplay } from "./lib.js";
 import { LANES as HLANES, status as hStatus, OWNERS, DESC } from "./health.jsx";
 import { getWho, useWho, seatOf, SEATS } from "./seat.js";
 import { C as TK } from "./lib.js";
@@ -1095,10 +1098,25 @@ const fmtLike = (like, x) => { const m = String(like).match(NUM); if (!m) return
 const VE = [0.16, 1, 0.3, 1];
 const niceStep = (r) => { const e = Math.pow(10, Math.floor(Math.log10(r))), m = r / e; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * e; };
 function VizText({ x, y, a = "start", c = "var(--f3)", w = 500, children }) { return <text x={x} y={y} textAnchor={a} fill={c} fontSize={11} fontWeight={w} style={{ fontVariantNumeric: "tabular-nums" }}>{children}</text>; }
+// a number under (or over) its ceiling: the design system's Range, fed this row's numbers (Seth, Dec 21: "we have a chart like this
+// here", c-Range; Dec 20: the one-off bar between two dots "is not our chart. its close but its not it"). Its scale runs to the
+// next round step past the ceiling, thirty ticks, a label every five, as TTV's does (0 to 30 days)
+function JobRange({ j, row, name }) {
+  const [, v, , s, foot] = row, val = numOf(v), ref = numOf(foot), refV = foot.replace(/^\S+\s+/, ""), days = /d$/.test(String(v).trim()), under = val <= ref;
+  const top = Math.max(val, ref) * 1.15 / 6, k = Math.pow(10, Math.floor(Math.log10(top))), st = [1, 1.25, 1.5, 2, 2.5, 5, 10].find((m) => m * k >= top) * k, max = st * 6;
+  const d = { now: val, goal: ref, max, nowL: `Current: ${v}`, goalL: `Ceiling: ${refV}`, nowC: under ? TK.teal : TK.purple, label: `${name}: ${v} against its ${refV} ceiling`,
+    gapL: (g) => (days ? `${g.toFixed(1)} days` : fmtAs(v, g)), axis: (q) => (days ? (q === 0 ? "0 days" : q === max ? `${q} days` : +q.toFixed(1)) : fmtAs(v, q)),
+    tips: { goal: [`Ceiling · ${refV}`, name], now: [`Current · ${v}`, name], gap: [s, `${Math.round((Math.abs(val - ref) / ref) * 100)}% ${under ? "under" : "over"} the ceiling`] } };
+  const p = useReplay(`jr-${j.id}`, MSPEC.chat[1].draw[1]), box = useRef(null), w = useW(box);
+  // its labels never draw under 11px, however narrow it's drawn (the chart scales to its width: 723 across)
+  const kk = Math.max(1, (11 / 10) * (723 / Math.max(1, w))); // (the labels' extra height, under the chart, is room the next line keeps)
+  return <div ref={box} className="jv jv-range cc-viz" style={{ paddingBottom: Math.round((kk - 1) * 10 * (w / 723)) + 4 }}><Range p={p} d={{ ...d, k: kk }} /></div>;
+}
 function JobViz({ j, light }) {
   const { row, name } = rowOf(j), [, v, p, , foot, mark] = row, kind = kindOf(row), C = GOAL_C[light ? "light" : "dark"];
   const col = C[kind === "ceil" ? "off" : hStatus(p)], val = numOf(v), ref = numOf(foot), refV = foot.replace(/^\S+\s+/, ""), refK = foot.split(" ")[0], lb = lowerOf(row);
   const box = useRef(null), W = useW(box);
+  if (kind === "ceil" && light) return <JobRange j={j} row={row} name={name} />;
   let body = null, H = 0, legend = null;
   if (SERIES[name]) {
     const S = SERIES[name], top = 8, base = 96, maxV = S.tgt * 1.06; H = 118;
