@@ -2725,6 +2725,11 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 .nw-tex { position: absolute; left: 0; right: 0; top: calc(var(--chat-head, 52px) + 1px); bottom: 0; z-index: 0; pointer-events: none; overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 52%, transparent 92%); mask-image: linear-gradient(to bottom, #000 0, #000 52%, transparent 92%); }
 .chat-shell.is-newchat .chat-compose, .chat-shell.is-newchat .chat-list { position: relative; z-index: 1; }
+/* Ask North's home has no bar: the texture runs to the card's top and the head's icons sit on it (Seth, Dec 21: "can we not have the
+   nav bar ... just have the background extend to the toop"). A conversation brings the bar back, faded in */
+.chat-shell.is-full .chat-head { transition: background-color .3s cubic-bezier(.22,1,.36,1), border-color .3s cubic-bezier(.22,1,.36,1); }
+.chat-shell.is-full.is-newchat .chat-head { position: relative; z-index: 2; background-color: transparent; border-bottom-color: transparent; }
+.chat-shell.is-full.is-newchat .nw-tex { top: 0; }
 /* the light under the new chat's texture: three pools in the agents' colours, very faint, fading out above the field */
 .nw-glow { position: absolute; inset: 0; z-index: 0; overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 30%, transparent 62%); mask-image: linear-gradient(to bottom, #000 0, #000 30%, transparent 62%); }
 .nw-glow i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; will-change: transform; }
