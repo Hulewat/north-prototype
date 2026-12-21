@@ -487,3 +487,14 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   they line up by construction, never by a matched number. A card's row clears its hairlines (its words 8+ from each line), and a
   face is round: a row's padding never reaches the face inside it (Seth, Dec 20, the plan rising on the phone: "this is really
   tight and the x's dont line up"; lints 41-43).
+
+### After the move, and behind the other doors (Seth, Dec 20 evening)
+- A new row says what it is in its own words: the thing and who asked, never a count of things ("2 tasks from Marketing weekly"
+  said nothing: "whats this"). Before making a row or a card, find the one North already draws for the same kind of thing and use
+  it ("why aren't these cards": the phone's stack already had the card).
+- After a move lands somewhere else (handed off from the chat), look at every page that showed what moved: nothing there says it
+  again ("is this left over": Your Day kept a line per call after the chat's report said the same).
+- When a page's idea changes, ask its question in the chat too ("What do I need to do today?") and on the phone: the answer is the
+  page's, in the page's counts ("this screen is old ux").
+- A move says its move in a word or two; a choice of two names what each does ("Let Caleb" / "Keep it", never "Hand off" beside
+  "Keep it", which left Seth asking what either meant).
