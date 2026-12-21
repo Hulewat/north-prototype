@@ -18,6 +18,7 @@ import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
 import { useSayList, useSayPage, addSayGlobal, TAKE, planNow, stashPlan } from "./needs-voice.js";
 import { useEqualWidth } from "./eqw.js";
+import { meetingTasksLeft } from "./meetings.jsx"; // read when drawn, never at load: meetings.jsx imports this file too
 import { SPEC as MSPEC } from "./motion-spec.js";
 
 const PPL = { caleb: ["Caleb", C.purpleT], jordan: ["Jordan", C.teal], heather: ["Heather", C.purpleT], seth: ["Beyonce", C.navyFill] };
@@ -302,6 +303,10 @@ export const TAKES = [
     sit: "11 of the 29 renewals in Jordan’s book have been touched in the last 60 days. Four SMB accounts haven’t heard from anyone. Calvin drafted QBR invites for all four; they go out from Jordan once you say yes.",
     opts: [{ k: "a", rec: true, l: "Send the QBR invites from Jordan", d: "Calvin tells you who books one.", btn: "Let Calvin", to: "calvin", done: "Calvin has it", st: "wait", now: "QBR invites sent from Jordan", next: "I’ll tell you who books one", thing: { job: "Approve QBR invites for 4 quiet renewals", l: "Calvin’s invites" },
       steps: [["calvin", "Calvin sends the 4 invites from Jordan"], ["jordan", "Replies land with Jordan"], ["calvin", "Calvin tells you who books a QBR"]] }] },
+  { k: "riley-fc", short: "Refresh the Q4 forecast", who: "riley", kind: "take", t: "Heather wants the Q4 forecast refreshed before Thursday", stake: "Riley can rebuild it from this week’s pipeline",
+    sit: "In Sales weekly, Heather asked for the Q4 forecast with this week’s pipeline before Thursday’s board prep. Riley can rebuild it from HubSpot and say what moved. (Sample)",
+    opts: [{ k: "a", rec: true, l: "Refresh the Q4 forecast", d: "This week’s pipeline, what moved and why, for Heather.", btn: "Let Riley", to: "riley", done: "Riley has it", st: "done", now: "The Q4 forecast is refreshed and with Heather", next: "I’ll tell you if it moves more than 5% before Thursday",
+      steps: [["riley", "Riley pulls this week’s pipeline"], ["riley", "What moved, and why"], ["heather", "The forecast lands with Heather"]] }] },
   { k: "orin-prop", short: "Rank Sam’s old demo list", need: "orin-prop", ev: "orin", who: "orin", kind: "take", t: "Sam’s old demo list is next for Outbound", stake: "Orin can rank its 14 open prospects now",
     sit: "Outbound is the biggest gap on the board and has the least work on it. Sam’s old demo list still has 14 open prospects. Orin can rank them, strongest first, so Sam has a list whenever he’s back on Outbound.",
     opts: [{ k: "a", rec: true, l: "Rank Sam’s demo list", d: "Strongest first, with why.", btn: "Let Orin", to: "orin", done: "Orin has it", st: "done", now: "Sam’s demo list is ranked and with Sam", thing: { job: "Rank Sam’s demo list", l: "Orin’s list" },
@@ -312,7 +317,8 @@ const STAKE_W = { outbound: 680, hire: 420, bline: 300, onboard: 160 }; // $K to
 const ALL_MOVES = () => [...GOAL_IDS.flatMap((id) => GOAL_TILES[id].moves), ...TAKES];
 // how many things need you right now: your own (not already handed off and running) and the ones an agent is waiting to take
 // counted the way the list shows them: each of yours, and the agents' offers as the one row they sit in
-export const needsCount = (st) => { const it = needsOf(st); return it.filter((x) => !x.take).length + (it.some((x) => x.take && !st.own[x.id]) ? 1 : 0); };
+// every task is counted, what an agent can take too: each is a row of its own on the list now, so the title counts what you can see
+export const needsCount = (st) => { const it = needsOf(st); return it.filter((x) => !x.take).length + it.filter((x) => x.take && !st.own[x.id]).length; };
 export function needsOf(st, keep = new Set()) {
   const out = [];
   Object.values(GOAL_TILES).forEach((m) => [...m.moves, ...(st.mine[m.id] || [])].forEach((mv) => { if (mv.kind && !mv.state && !st.gone[mv.k] && (!st.own[mv.k] || keep.has(mv.k) || (st.run && st.run[mv.k] && !st.run[mv.k].landed))) out.push({ id: mv.k, mv, t: mv.t, kind: mv.kind, g: m.short || m.label, goal: m.id, gl: m.label }); }));
@@ -530,13 +536,15 @@ function MoreRow({ more, n, who, onClick }) {
 // its move: an arrow in a circle, so the line stays one line on the phone (Seth, Dec 20: "have it be an arrow ... arrow with a circle")
 export const HO_GO = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>;
 function TakeRow({ ways, total, onGo }) {
-  const who = [...new Set(ways.map((x) => x.by).filter(Boolean))];
+  // four faces at most: the people first, and an agent among them when one takes any (Seth, Dec 20: "4 profiles including an agent")
+  const all = [...new Set(ways.map((x) => x.by).filter(Boolean))], ag = all.filter((k) => AGENTS[k]), ppl = all.filter((k) => !AGENTS[k]);
+  const who = ag.length ? [...ppl.slice(0, 3), ag[0]] : ppl.slice(0, 4);
   // a card in the routine's gradient, the way North offers to take something on (Seth, Dec 20: "this should be a card ... the
   // clean blue gradient"), above the list it speaks for; the same card heads the phone's Your Day (mday.jsx HandAll)
   return (
     // the whole card is the move, a click anywhere on it, as on the phone
     <motion.button type="button" className="ho-card" aria-label={`Hand off ${ways.length} tasks`} style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s` }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }} whileTap={{ scale: 0.99 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} onClick={onGo}>
-      <span className="ho-f">{who.slice(0, 2).map((k) => <Av key={k} k={k} size={22} />)}</span>
+      <span className="ho-f">{who.map((k) => <Av key={k} k={k} size={22} />)}</span>
       <b>{ways.length === total ? (total === 1 ? "Your task can be handed off" : `All ${total} tasks can be handed off`) : `${ways.length} tasks can be handed off`}</b>
       <span className="ho-go" aria-hidden="true">{HO_GO}</span>
     </motion.button>);
@@ -863,7 +871,7 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
       : <motion.div key="nd" className={`nd-stg${back.current ? " is-in" : ""}`} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
       {/* first: all of them at once, then each one (Seth, Dec 20: "the hand off all should sit at the top ... its weird to have see 2
           more and then hand off all") */}
-      <AnimatePresence initial={false}>{ways.length > 0 && <TakeRow key="takes" ways={ways} total={every.length} onGo={handAll} />}</AnimatePresence>
+      <AnimatePresence initial={false}>{ways.length > 0 && <TakeRow key="takes" ways={ways} total={only ? every.length : every.length + meetingTasksLeft()} onGo={handAll} />}</AnimatePresence>
       <ul>
         <AnimatePresence initial={false}>{shown.map(row)}</AnimatePresence>
       </ul>
