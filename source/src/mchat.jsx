@@ -528,7 +528,10 @@ export function Calls({ onOpen }) {
   const all = DECISIONS(), left = order.map((k) => all.find((m) => m.k === k)).filter((m) => m && !done.did[m.k] && !done.aside[m.k]);
   const next = (m) => setOrder((O) => [...O.filter((k) => k !== m.k), m.k]); // to the back
   const dragged = useRef(false);
-  const settled = all.filter((m) => done.did[m.k] || done.aside[m.k]);
+  // a call handed off through the plan leaves no line here: North's report in the chat says where it is (desktop's list lets it go
+  // the same way). A call you made here, one at a time, keeps its line: it's the only place that says so (Seth, Dec 20: "is this
+  // left over")
+  const settled = all.filter((m) => (done.did[m.k] || done.aside[m.k]) && !PLANNED_M.has(m.k));
   return (
     <div className="nmc-calls">
       <AnimatePresence initial={false}>{settled.map((m) => (
@@ -551,7 +554,7 @@ export function Calls({ onOpen }) {
               <span>Make the call</span>{BAND_GO}</button>
           </motion.div>))}</AnimatePresence>
       </div>}
-      {left.length === 0 && <motion.p className="nmc-did is-all" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>That’s all of them. Nothing else needs you today.</motion.p>}
+      {left.length === 0 && settled.length > 0 && <motion.p className="nmc-did is-all" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>That’s all of them. Nothing else needs you today.</motion.p>}
     </div>);
 }
 // one decision opened in the thread, built like the question sheet (Figma 298:1523): the call, then its two answers as rows.
@@ -1255,6 +1258,8 @@ const saveChat = (c) => { CHATS.list = [c, ...CHATS.list.filter((x) => x.id !== 
 // what lands in a conversation later (North coming back with where the hand-offs stand): through its own state while it's on
 // screen, straight into the conversation when you've gone elsewhere
 const LIVE = new Map();
+export const PLANNED_M = new Set(); // calls handed off through a plan: their report is in the chat, so Your Day's calls let them go
+if (typeof window !== "undefined") addEventListener("north:planned", (e) => (e.detail || []).forEach((k) => PLANNED_M.add(k)));
 const postLater = (c, m) => { const f = LIVE.get(c.id); if (f) f(m); else { c.msgs = [...(c.msgs || []), m]; saveChat(c); } };
 // handed off: North says it's on it, then comes back in the same conversation with where each one stands (desktop's planBack,
 // chat.jsx). Away from it, the toast's See brings you back to it

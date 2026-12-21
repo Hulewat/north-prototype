@@ -272,6 +272,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     const P = p.getBoundingClientRect();
     const cards = list.map((x, j) => { const li = ul.querySelector(`:scope > li[data-k="${x.k}"]`), r = li && li.getBoundingClientRect();
       return { x, n: left.indexOf(x) + 1, off: r ? r.top - P.top : 0, h: r ? r.height : 56, d: j }; });
+    dispatchEvent(new CustomEvent("north:planned", { detail: list.map((x) => x.k) })); // handed off through a plan (the phone's calls let them go)
     const came = list.map((x) => { let said = null; try { said = x.act(); } catch (e) {}
       return { k: x.k, by: x.by, with: x.with || null, does: x.does, st: x.st || "on", now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null }; });
     cameR.current = [...cameR.current, ...came];
