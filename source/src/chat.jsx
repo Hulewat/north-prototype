@@ -701,7 +701,10 @@ export function PushShape({ axis = "x", size, w = 1, X = 0.5, fill = "#fff", fil
 // (in the chat, or on the page when the chat has stepped aside; the design system draws this too)
 export function Toast({ msg, page, M, onHold, onGo, onOff }) {
   return (
-    <motion.div className={`chat-toast${page ? " is-page" : ""}`} onMouseEnter={onHold} onMouseLeave={onGo} initial={{ opacity: 0, y: 8, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 4 }} transition={toMotion(M.chat.swap)}>
+    <motion.div className={`chat-toast${page ? " is-page" : ""}`} onMouseEnter={onHold} onMouseLeave={onGo}
+      // centred over the chat bar (x -50% here: motion's transform replaced the CSS centring, so it sat half a toast right), up 10px into
+      // place as it comes, back down 10px as it goes (Seth, Dec 21: "centtered over the chat bar ... slide up when comes on ... sldie down when it leaves")
+      initial={{ opacity: 0, x: "-50%", y: 10 }} animate={{ opacity: 1, x: "-50%", y: 0 }} exit={{ opacity: 0, x: "-50%", y: 10, transition: { duration: 0.24, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
       {/* a toast can carry its one way back (Undo): the words, then the move, then × */}
       <span>{typeof msg === "string" ? msg : msg.t}</span>{msg && msg.undo && <button type="button" className="chat-toast-u" onClick={() => { msg.undo(); onOff(); }}>Undo</button>}<button type="button" className="chat-toast-x" aria-label="Dismiss" title="Dismiss (Esc)" onClick={onOff}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button>
     </motion.div>);
