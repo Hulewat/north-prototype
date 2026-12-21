@@ -7,7 +7,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { normalize, tryIntents } from "./voice-intents.js";
-import { sayToList } from "./needs-voice.js";
+import { sayToList, seen } from "./needs-voice.js";
 import { getWho } from "./seat.js";
 
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
@@ -111,7 +111,7 @@ export function VoiceLayer({ onAsk }) {
   const rec = useRef(null), inp = useRef(null), doneT = useRef(0), demoT = useRef([]);
   const stopDemo = () => { demoT.current.forEach(clearTimeout); demoT.current = []; };
   useEffect(() => { bus.set = (v) => { clearTimeout(doneT.current); stopDemo(); setDid(null); setHeard(""); setTyped(""); set(v); };
-    bus.say = (t) => { clearTimeout(doneT.current); set({ k: Date.now(), over: true }); setDid(t); doneT.current = setTimeout(() => { set(null); setDid(null); }, 1700); };
+    bus.say = (t) => { if (seen(t)) return; clearTimeout(doneT.current); set({ k: Date.now(), over: true }); setDid(t); doneT.current = setTimeout(() => { set(null); setDid(null); }, 1700); };
     return () => { bus.set = null; bus.say = null; }; }, []);
   // ⌃ Control, on its own (⌥ is for pointing at charts): hold it to talk and let go to send, the way Wispr holds Fn; tap
   // it twice to talk hands-free, and once more to send. It starts only after a short hold with nothing else pressed, so
@@ -137,7 +137,9 @@ export function VoiceLayer({ onAsk }) {
   const finishRef = useRef(null);
   const finish = (text) => { const t = (text || "").trim(); try { rec.current && rec.current.abort(); } catch {} rec.current = null;
     if (!t) { set(null); return; }
-    setDid(run(t)); set((v) => v && { ...v, over: true }); doneT.current = setTimeout(() => { set(null); setDid(null); }, 1700); };
+    // what it did that you can already see (a page or a conversation opening) folds the bar away now, with no line or tick
+    const r = run(t); if (seen(r)) { set(null); setDid(null); setHeard(""); return; }
+    setDid(r); set((v) => v && { ...v, over: true }); doneT.current = setTimeout(() => { set(null); setDid(null); }, 1700); };
   finishRef.current = finish;
   useEffect(() => { bus.finish = () => { if (rec.current) finishRef.current(heardRef.current); }; bus.on = () => !!sRef.current && !sRef.current.over; return () => { bus.finish = null; bus.on = null; }; }, []);
   // the example: each line said at a speaking pace (a beat per word, a breath at commas), run, answered, then the next

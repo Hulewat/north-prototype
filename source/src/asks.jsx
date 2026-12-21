@@ -373,8 +373,10 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
               {/* opened: under the line, across the row's width to the moves' column; the phone, with no pointer to show the arrow,
                   carries the one-row hand-off here */}
               <AnimatePresence initial={false}>{peek === x.k && x.why && <motion.div key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} />
-                {x.by && <span className="plc-tm">{phone() && <button type="button" onClick={(e) => { e.stopPropagation(); keep(x.k); }}>Take it off the plan</button>}
-                  <button type="button" onClick={(e) => { e.stopPropagation(); one(x); }}>Hand off just this one</button></span>}</motion.div>}</AnimatePresence>
+                {/* buttons, one word or two (Seth, Dec 20: "it should just say Hand off. too many words that are buttons"); the phone, with
+                    no pointer to show the ×, has Keep it beside it */}
+                {x.by && <span className="plc-tm"><button type="button" className="rt-b is-out" onClick={(e) => { e.stopPropagation(); one(x); }}>Hand off</button>
+                  {phone() && <button type="button" className="rt-b is-out" onClick={(e) => { e.stopPropagation(); keep(x.k); }}>Keep it</button>}</span>}</motion.div>}</AnimatePresence>
             </motion.li>; })}</AnimatePresence>
         </motion.ul>
         <AnimatePresence initial={false}>{yours.length > 0 && <motion.div key="y" className="plc-ys" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}>

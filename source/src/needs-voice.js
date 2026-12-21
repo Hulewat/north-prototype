@@ -48,7 +48,9 @@ export const DO = /^(do it|do that|yes|yeah|yep|yes do it|ok|okay|ok it|okay it|
 export const LATER = /^(not now|later|not yet|set it aside|set aside|snooze|snooze it|put it off|remind me later)$/i;
 export const BACK = /^(back|go back|close|close it|close this|never mind|nevermind|cancel)$/i;
 // "take care of these", "handle my to-dos", "deal with everything", "clear what's waiting on me"
-export const TAKE = /\b(take care of|handle|deal with|knock out|get through|work through|sort out)\b.*\b(these|them|those|it all|everything|all of (it|them|these)|my (list|to-?dos?|todos|tasks|calls|needs)|what('s| is| are)? ?(left|waiting( on me)?|on my plate))\b|\bclear\b.*\b(my (list|to-?dos?|todos|calls)|what('s| is) (left|waiting( on me)?))\b|^(take care of it all|handle it all|take it from here)$/i;
+// every way of saying "do all of it" is the plan first, never done on the spot: it reaches other people (Seth, Dec 20: "sometimes
+// it goes to chat or it handles here"). "do them all" and "approve all" used to just do the decisions in place (goals.jsx DO_ALL)
+export const TAKE = /\b(take care of|handle|deal with|knock out|get through|work through|sort out)\b.*\b(these|them|those|it all|everything|all of (it|them|these)|my (list|to-?dos?|todos|tasks|calls|needs)|what('s| is| are)? ?(left|waiting( on me)?|on my plate))\b|\bclear\b.*\b(my (list|to-?dos?|todos|calls)|what('s| is) (left|waiting( on me)?))\b|^(take care of it all|handle it all|take it from here)$|\b(do|approve|accept|take|handle|go with|run with)\b.*\b(them all|all of them|all|every(thing| one)|the (recommendations?|recommended))\b|^(all of them|do all|yes to all)$/i;
 
 // a line that only says what you can already see (a page opening or closing): the phone shows no toast for it
 export const seen = (line) => /^(Opened|Next|Closed)\b/.test(line || "");
@@ -107,4 +109,6 @@ export const takePlan = (text) => { const s = STASH; STASH = null; return s && s
 // the chat reads it itself). With nothing North can hand off, the answer is just the line
 onIntent((n, raw) => { const t = String(raw || n).trim(); if (!TAKE.test(t) || (typeof window !== "undefined" && window.__northFromChat)) return null;
   const p = planNow(); if (!p.take.length) return planLine(p);
-  stashPlan(t, p); dispatchEvent(new CustomEvent("north:talk", { detail: { text: t } })); return "Here’s the plan to check"; });
+  // the conversation that opens is the answer (your words, then the plan): nothing else says it, no tick for what isn't done
+  // (Seth, Dec 20: "a weird bug when i say take care of it all")
+  stashPlan(t, p); dispatchEvent(new CustomEvent("north:talk", { detail: { text: t } })); return "Opened: the plan to check"; });

@@ -16,7 +16,7 @@ import { C } from "./lib.js";
 import { arrData } from "./arr-data.js";
 import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
-import { useSayList, useSayPage, addSayGlobal, TAKE } from "./needs-voice.js";
+import { useSayList, useSayPage, addSayGlobal, TAKE, planNow, stashPlan } from "./needs-voice.js";
 
 const PPL = { caleb: ["Caleb", C.purpleT], jordan: ["Jordan", C.teal], heather: ["Heather", C.purpleT], seth: ["Beyonce", C.navyFill] };
 function Av({ k, size = 22 }) {
@@ -522,17 +522,20 @@ function MoreRow({ more, n, who, onClick }) {
       <span className="nd-more-t"><AnimatePresence mode="popLayout" initial={false}>{more ? sw("f", "See less") : sw("a", `See ${n} more`)}</AnimatePresence></span>
     </button>);
 }
-function TakeRow({ items, open, setOpen, onLet }) {
-  const ags = [...new Set(items.map((x) => x.mv.who))], [hv, setHv] = useState(false), at = useRef({ x: 100, w: 600 });
+// everything North can hand off, as a button (Seth, Dec 20: "shouldnt we also just have a button here vs having to say it"): the
+// faces of who'd take them, how many, and Hand off, which is the same as saying "take care of these": the plan, to check first,
+// in Ask North. Nothing is done on the spot (it reaches other people), so it never ticks a row here
+function TakeRow({ ways, onGo }) {
+  const who = [...new Set(ways.map((x) => x.by).filter(Boolean))], [hv, setHv] = useState(false), at = useRef({ x: 100, w: 600 });
   return (
     <motion.li className="nd-row is-takes" layout="position" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
       exit={{ opacity: 0, height: 0, transition: { duration: 0.36, ease: [0.4, 0, 0.2, 1] } }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
-      <div className="nd-in" role="button" tabIndex={0} aria-expanded={open} onClick={() => setOpen(!open)} onKeyDown={(e) => e.key === "Enter" && setOpen(!open)}
+      <div className="nd-in" role="button" tabIndex={0} onClick={onGo} onKeyDown={(e) => e.key === "Enter" && onGo()}
         onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(true); }} onPointerLeave={() => setHv(false)}>
         <AnimatePresence>{hv && <RowHover key="h" o={at.current} t={{ type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }} />}</AnimatePresence>
-        <span className="nd-f nd-faces">{ags.map((k) => <Av key={k} k={k} size={22} />)}</span>
-        <span className="nd-w"><b>{listOf(ags.map(nameOf))} can take {items.length}</b></span>
-        <span className="nd-a"><motion.button type="button" className="rt-b" whileTap={{ scale: 0.97 }} onClick={(e) => { e.stopPropagation(); onLet(); }}>Let them</motion.button></span>
+        <span className="nd-f nd-faces">{who.slice(0, 3).map((k) => <Av key={k} k={k} size={22} />)}</span>
+        <span className="nd-w"><b>{ways.length > 1 ? `All ${ways.length} can be handed off` : "It can be handed off"}</b></span>
+        <span className="nd-a"><motion.button type="button" className="rt-b" whileTap={{ scale: 0.97 }} onClick={(e) => { e.stopPropagation(); onGo(); }}>Hand off</motion.button></span>
         <span className="ibtn nd-x is-sp" aria-hidden="true" />
       </div>
     </motion.li>);
@@ -819,7 +822,7 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
   const TOP = only ? 99 : 3, shown = more ? mine : mine.slice(0, TOP);
   const leadK = (mine.find((x) => !st.own[x.id]) || {}).id;
   const openT = theirs.filter((x) => !st.own[x.id]);
-  const takeIn = openT.length > 0 && (more || mine.length < TOP), rest = Math.max(0, mine.length - TOP) + (openT.length > 0 && mine.length >= TOP ? 1 : 0);
+  const rest = Math.max(0, mine.length - TOP);
   const runs = Object.values(st.run || {}).filter((r) => r.landed).sort((a, b) => b.at - a.at);
   useTick(runs.some((r) => !runDone(r)) || Object.values(st.run || {}).some((r) => !r.landed));
   const back = useRef(false); // her calls coming back after In progress arrive the same way, row by row
@@ -842,6 +845,10 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
   const openIt = openK && items.find((x) => x.id === openK && !st.own[x.id]);
   useSayPage(openIt ? { ...sayIt(openIt), list: only ? "needs-day" : "needs-dash", close: () => setOpenK(null) } : null, !!openIt);
   if (!items.length && (bare || !runs.length)) return null;
+  // what North can hand off from here: every one with a recommendation someone can act on, hers and the agents'. Always the
+  // list's last row, so the way to hand them all off is never behind "N more"
+  const ways = only ? [] : [...mine, ...theirs].filter((x) => !st.own[x.id]).map(sayIt).filter((y) => y.can && y.act);
+  const handAll = () => { const t = "Take care of these"; stashPlan(t, planNow()); dispatchEvent(new CustomEvent("north:talk", { detail: { text: t } })); };
   const row = (it) => <NeedRow key={it.id} it={it} lead={it.id === leadK} onGoal={onGoal} onAct={onAct} onAside={onAside} on={openK === it.id && !st.own[it.id]} setOn={(v) => setOpenK(v ? it.id : null)} />;
   const focus = openK && items.some((x) => x.id === openK && !st.own[x.id]);
   return (
@@ -852,11 +859,10 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
       : <motion.div key="nd" className={`nd-stg${back.current ? " is-in" : ""}`} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
       <ul>
         <AnimatePresence initial={false}>{shown.map(row)}</AnimatePresence>
-        <AnimatePresence initial={false}>{takeIn && <TakeRow key="takes" items={openT} open={tkOpen} setOpen={setTkOpen} onLet={all} />}</AnimatePresence>
-        <AnimatePresence initial={false}>{takeIn && tkOpen && theirs.map(row)}</AnimatePresence>
+        <AnimatePresence initial={false}>{ways.length > 0 && <TakeRow key="takes" ways={ways} onGo={handAll} />}</AnimatePresence>
       </ul>
       {(rest > 0 || more || aside) && <div className="nd-sub">
-        {(rest > 0 || more) && <MoreRow more={more} n={rest} who={[...new Set([...mine.slice(TOP).map((x) => x.mv.who), ...(openT.length > 0 && mine.length >= TOP ? openT.map((x) => x.mv.who) : [])])].slice(0, 2)} onClick={() => setMore((v) => !v)} />}
+        {(rest > 0 || more) && <MoreRow more={more} n={rest} who={[...new Set(mine.slice(TOP).map((x) => x.mv.who))].slice(0, 2)} onClick={() => setMore((v) => !v)} />}
         <AnimatePresence>{aside && <motion.span key="as" className="nd-aside" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Set aside.<button type="button" onClick={() => { setGone(aside.id, false); setAside(null); }}>Undo</button></motion.span>}</AnimatePresence>
       </div>}
       </motion.div>}
