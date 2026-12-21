@@ -9521,6 +9521,26 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-sent { position: absolute; left: 16px; right: 40px; top: 10px; height: 18px; display: flex; align-items: center; gap: 6px; pointer-events: none; } /* on the title's line */
 .plc-sent-f { display: inline-flex; flex: none; }
 .plc-sent-n { display: inline-block; transform-origin: 0 50%; will-change: transform; }
+/* a row's own moves on its right: hand just this one off (an arrow, shown when you're on the row), then keep it yours (×). One
+   column of 32s, on the title's line like the × always was */
+.plc .plc-take > li > .plc-mv { display: flex; flex: none; margin-top: -7px; }
+.plc-one { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; opacity: 0; transition: opacity .18s ease; }
+.plc-take > li:hover .plc-one, .plc-one:focus-visible { opacity: 1; } .plc-one:hover { background: rgba(9,53,85,.06); }
+.mx .plc-one { display: none; } /* the phone has no hover: it's in the row's details */
+.plc-one-t { display: block; margin-top: var(--step-on); padding: 6px 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--navy); cursor: pointer; text-align: left; }
+/* the line everything handed off folds into (asks.jsx PlanCard): their faces, who has them, a chevron to fan them out. It is a
+   row of the list, so it keeps the list's edges and divider */
+.plc .plc-take > li.plc-gone { display: block; padding: 0; }
+.plc-gone-b { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 10px 8px 10px 16px; border: 0; background: none; font: inherit; text-align: left; cursor: pointer; color: var(--words); }
+.plc-gone-b > b { flex: 1; min-width: 0; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--words); }
+.plc-gf { display: inline-flex; }
+.plc-chev { width: 32px; height: 32px; display: grid; place-items: center; flex: none; color: var(--navy); transition: transform .3s cubic-bezier(.32,.72,0,1); }
+.plc-chev.is-on { transform: rotate(180deg); }
+.plc-fan { list-style: none; margin: 0; padding: 0 8px 6px 16px; overflow: hidden; }
+.plc-fan > li { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; }
+.plc-fan > li > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plc-fan b { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--words); }
+.plc-fan em { font-style: normal; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--detail); }
 .plc-sent b { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--words); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .plc-why { margin: 0; font-size: 13px; line-height: 18px; color: var(--words); text-wrap: pretty; }
