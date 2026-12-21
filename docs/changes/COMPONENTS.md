@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`276912f`](https://github.com/Hulewat/north-prototype/commit/276912f00779fd06d910369fecb94795d998a55f). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -994,7 +994,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
-| `shell.html` | 206 | 384 | Dec 20 |
+| `shell.html` | 207 | 385 | Dec 21 |
 | `chat.jsx` | 61 | 90 | Dec 20 |
 | `App.jsx` | 52 | 102 | Dec 19 |
 | `teams.jsx` **new** | 52 | 52 | Dec 18 |
@@ -1003,14 +1003,14 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `mmeet.jsx` **new** | 26 | 26 | Dec 20 |
 | `mday.jsx` | 25 | 29 | Dec 20 |
 | `meetings.jsx` | 24 | 68 | Dec 18 |
-| `mchat.jsx` | 23 | 65 | Dec 20 |
+| `mchat.jsx` | 24 | 66 | Dec 21 |
 | `health.jsx` | 23 | 39 | Dec 19 |
 | `open-charts.jsx` | 22 | 24 | Dec 16 |
 | `mhome.jsx` | 21 | 41 | Dec 17 |
 | `dept.jsx` | 21 | 25 | Dec 17 |
 | `routines.jsx` | 20 | 24 | Dec 18 |
 | `mobile.jsx` | 19 | 50 | Dec 20 |
-| `lib.js` | 18 | 20 | Dec 18 |
+| `lib.js` | 19 | 21 | Dec 21 |
 | `mwork.jsx` | 17 | 25 | Dec 20 |
 | `settings.jsx` **new** | 16 | 16 | Dec 18 |
 | `field.jsx` | 14 | 19 | Dec 20 |
@@ -1021,9 +1021,9 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `covers.jsx` | 10 | 13 | Dec 15 |
 | `mteam.jsx` **new** | 10 | 10 | Dec 18 |
 | `agents-team.jsx` | 9 | 31 | Dec 17 |
+| `agents-concept.jsx` | 9 | 14 | Dec 21 |
 | `arr.jsx` | 8 | 22 | Dec 17 |
 | `account.jsx` | 8 | 9 | Dec 15 |
-| `agents-concept.jsx` | 7 | 12 | Dec 15 |
 | `agents.jsx` | 6 | 11 | Dec 15 |
 | `agents-concept.css` | 6 | 7 | Dec 16 |
 | `asks.jsx` **new** | 6 | 6 | Dec 20 |
@@ -1047,6 +1047,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `team-roster.js` **new** | 2 | 2 | Dec 17 |
 | `main.jsx` **new** | 2 | 2 | Dec 16 |
 | `magents.jsx` **new** | 2 | 2 | Dec 17 |
+| `longtext.jsx` **new** | 2 | 2 | Dec 21 |
 | `hover.js` | 1 | 13 | Dec 14 |
 | `mmotion.js` | 1 | 5 | Dec 14 |
 | `deals.js` | 1 | 3 | Dec 17 |
@@ -1062,7 +1063,6 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `world.jsx` | 1 | 2 | Dec 15 |
 | `motion-default.js` **new** | 1 | 1 | Dec 14 |
 | `heavy.js` **new** | 1 | 1 | Dec 17 |
-| `longtext.jsx` **new** | 1 | 1 | Dec 17 |
 | `needs-voice.js` **new** | 1 | 1 | Dec 20 |
 | `team-art.js` | 0 | 7 | Dec 1 |
 | `mtune.js` | 0 | 7 | Dec 1 |

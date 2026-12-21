@@ -218,14 +218,15 @@ Each note: what it does, then where. Read the linked line for exact values.
 - Added Dec 15 from the colours typed across the app (Seth: a colour with its own job gets a name, not a box; one we already had takes the token). tools/review/tokens.js keeps the CSS :root and these the same. UI — [L40](../../source/src/lib.js#L40) `black: "#292929", // near-black text: North's answers, the phone's ink`
 - Expressive: the Ask glow, the chat orb, Home's drawing (kept exactly, named so every copy follows) — [L59](../../source/src/lib.js#L59) `auroraCoral: "#ff8a76", // the Ask glow`
 - The agents: each one's colour, its orb (on dark, then on paper), dawn and night — [L69](../../source/src/lib.js#L69) `orin: "#3d5bd9", // Orin`
-- cubic-bezier solver, so DialKit easing curves drive per-element motion — [L130](../../source/src/lib.js#L130) `export function bezier(p) {`
-- i-th of n elements, sharing one 0→1 progress. spread = how much of the run is staggered. — [L153](../../source/src/lib.js#L153) `export function stag(p, i, n, spread) {`
-- window a progress value: local 0→1 between a and b — [L160](../../source/src/lib.js#L160) `export const win = (p, a, b) => clamp((p - a) / (b - a));`
-- DialKit returns {type:'easing'} or {type:'spring'}; Motion wants plain transitions — [L163](../../source/src/lib.js#L163) `export function toMotion(t, fallback = { type: "spring", visualDuration: 0.4, bounce: 0.15`
-- Animated 0→1 that (re)starts whenever `key` changes. Starts at 1 on first mount unless fromZero. — [L177](../../source/src/lib.js#L177) `export function useReplay(key, transition, { fromZero = true, delay = 0, reduced = false }`
-- Spring a number toward a target (for morphs/toggles) — [L192](../../source/src/lib.js#L192) `export function useSpringTo(target, transition) {`
-- hover with grace: moving between bars (or briefly off one) doesn't flick the tooltip off and on — it lets go only after a beat, and any new bar picked up in the meantime takes over at once — [L212](../../source/src/lib.js#L212) `export function useGraceHover(ms = 180) {`
-- the page band's height (--band-h): set on .content, the band's own element, and only when it changes. Set on <html> it made the whole document restyle every frame while a list under the header grew (Home's "N more" stalled ~200ms) — [L223](../../source/src/lib.js#L223) `export function setBand(v) { const c = document.querySelector(".content") || document.docu`
+- a date never breaks from its month: "Nov 14" is one word to a line break (Seth, Dec 20: "Their answer's due by Nov / 14."; lint 46). Every line of prose that can carry a date goes through it where it's drawn — [L129](../../source/src/lib.js#L129) `export const keepDates = (t) => (typeof t === "string" ? t.replace(/\b(Jan|Feb|Mar|Apr|May`
+- cubic-bezier solver, so DialKit easing curves drive per-element motion — [L133](../../source/src/lib.js#L133) `export function bezier(p) {`
+- i-th of n elements, sharing one 0→1 progress. spread = how much of the run is staggered. — [L156](../../source/src/lib.js#L156) `export function stag(p, i, n, spread) {`
+- window a progress value: local 0→1 between a and b — [L163](../../source/src/lib.js#L163) `export const win = (p, a, b) => clamp((p - a) / (b - a));`
+- DialKit returns {type:'easing'} or {type:'spring'}; Motion wants plain transitions — [L166](../../source/src/lib.js#L166) `export function toMotion(t, fallback = { type: "spring", visualDuration: 0.4, bounce: 0.15`
+- Animated 0→1 that (re)starts whenever `key` changes. Starts at 1 on first mount unless fromZero. — [L180](../../source/src/lib.js#L180) `export function useReplay(key, transition, { fromZero = true, delay = 0, reduced = false }`
+- Spring a number toward a target (for morphs/toggles) — [L195](../../source/src/lib.js#L195) `export function useSpringTo(target, transition) {`
+- hover with grace: moving between bars (or briefly off one) doesn't flick the tooltip off and on — it lets go only after a beat, and any new bar picked up in the meantime takes over at once — [L215](../../source/src/lib.js#L215) `export function useGraceHover(ms = 180) {`
+- the page band's height (--band-h): set on .content, the band's own element, and only when it changes. Set on <html> it made the whole document restyle every frame while a list under the header grew (Home's "N more" stalled ~200ms) — [L226](../../source/src/lib.js#L226) `export function setBand(v) { const c = document.querySelector(".content") || document.docu`
 
 ## seat.js
 
@@ -324,9 +325,10 @@ Each note: what it does, then where. Read the linked line for exact values.
 
 ## longtext.jsx
 
-- inside something you open (a tile, a row) it's only cut: that thing opens to show it whole, and a tap can't mean two things — [L18](../../source/src/longtext.jsx#L18) `const inMove = !!(e.parentElement && e.parentElement.closest("button, a, [role='button']")`
-- where a tile's description opens (App.jsx MetricTile, .mtile .mo-tip): over the text, 10px off it, its words on the text's left edge (the tip's 14px padding and its edge, 16 to the left), as wide as its words up to 300; under it only at the screen's top — [L28](../../source/src/longtext.jsx#L28) `setAt({ x: Math.max(16, Math.min(r.left - 16, innerWidth - w - 16)), y: above ? null : r.b`
-- the description tooltip's own motion: rises 4px out of a 3px blur — [L34](../../source/src/longtext.jsx#L34) `initial={{ opacity: 0, y: at.y != null ? -4 : 4, filter: "blur(3px)" }} animate={{ opacity`
+- inside something you open (a tile, a row) it's only cut: that thing opens to show it whole, and a tap can't mean two things — [L19](../../source/src/longtext.jsx#L19) `const inMove = !!(e.parentElement && e.parentElement.closest("button, a, [role='button']")`
+- where a tile's description opens (App.jsx MetricTile, .mtile .mo-tip): over the text, 10px off it, its words on the text's left edge (the tip's 14px padding and its edge, 16 to the left), as wide as its words up to 300; under it only at the screen's top — [L29](../../source/src/longtext.jsx#L29) `setAt({ x: Math.max(16, Math.min(r.left - 16, innerWidth - w - 16)), y: above ? null : r.b`
+- a date never breaks from its month (lint 46) — [L33](../../source/src/longtext.jsx#L33) `{...(cut ? { onClick: open, role: "button", tabIndex: 0, "aria-expanded": !!at, title: und`
+- the description tooltip's own motion: rises 4px out of a 3px blur — [L35](../../source/src/longtext.jsx#L35) `initial={{ opacity: 0, y: at.y != null ? -4 : 4, filter: "blur(3px)" }} animate={{ opacity`
 
 ## forms.jsx
 

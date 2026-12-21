@@ -1,12 +1,13 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`276912f`](https://github.com/Hulewat/north-prototype/commit/276912f00779fd06d910369fecb94795d998a55f). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 778 changes over 19 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 788 changes over 20 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Sun Dec 20, 2026](#sun-dec-20-2026) | 12 | 4 | 3 |
+| [Mon Dec 21, 2026](#mon-dec-21-2026) | 6 | 3 | 0 |
+| [Sun Dec 20, 2026](#sun-dec-20-2026) | 16 | 4 | 3 |
 | [Sat Dec 19, 2026](#sat-dec-19-2026) | 33 | 7 | 7 |
 | [Fri Dec 18, 2026](#fri-dec-18-2026) | 54 | 23 | 4 |
 | [Thu Dec 17, 2026](#thu-dec-17-2026) | 38 | 24 | 10 |
@@ -26,9 +27,20 @@ Newest day first; within a day, in the order they were made. Each line is one co
 | [Thu Nov 19, 2026](#thu-nov-19-2026) | 11 | 11 | 0 |
 | [Wed Nov 18, 2026](#wed-nov-18-2026) | 31 | 28 | 4 |
 
+## Mon Dec 21, 2026
+
+6 changes.
+
+- [`ea836a3`](https://github.com/Hulewat/north-prototype/commit/ea836a3dba0c4a49804d642ccff13dc0f3a8b258) **checks** · Overnight Dec 21, learn from the day: lint 46 (a date never breaks from its month), 47 (the system's button keeps its size wherever it's drawn), 48 (a tinted card's move has no edge of its own), 49 (Your Day's count has its rows), 49b (the hand-off card on the ask bar's edges, its move on the rows' buttons); places that open a plan row and wait for the report; handoff.js (the stack lands on In progress, the thread holds still). Each proven on the result-card build from before its fix
+- [`3a9905e`](https://github.com/Hulewat/north-prototype/commit/3a9905e237123602d386d3a397cecf60ac9168b3) **checks** · Lessons and REVIEW questions from Dec 20 evening's corrections
+- [`ffbb0de`](https://github.com/Hulewat/north-prototype/commit/ffbb0dea7c145d56ce9ba0147ff48eb6be2e94c4) **build**, **other** · Remove 35 stray check screenshots from source/ and ignore source/*.png (backlog, Dec 19: every clone engineering makes carried them)
+- [`6b866a2`](https://github.com/Hulewat/north-prototype/commit/6b866a2d71abb5993317afe271e203cd259ec2cf) **product**, **checks** · A date never breaks from its month (lib.js keepDates, through LongText and the phone's call page: lint 46's sweep found 'Renewals Nov / 12' and 'by Dec / 31' at 360); the phone's 'That's all of them' in words, not navy (lint 27, first opened by the hand-off place); the design system's manifest written from what it holds (viewer-build.py; the Dec 19 backlog)
+- [`fd3a442`](https://github.com/Hulewat/north-prototype/commit/fd3a442070f0b88019e6d49835c8dbec292d4e59) **product**, **checks** · A ceiling draws North's ruler: the at-risk job's chart was a one-off bar between two dots (Seth, Dec 20: 'this chart is not our chart. its close but its not it'); a ceiling is a level where lower is better. Backlog: tonight's done and needs-Seth items
+- [`276912f`](https://github.com/Hulewat/north-prototype/commit/276912f00779fd06d910369fecb94795d998a55f) **product** · The ruler under a ceiling: the room left reads lighter than what's used, so where now sits shows
+
 ## Sun Dec 20, 2026
 
-12 changes. North, taken apart published as v151 to v153.
+16 changes. North, taken apart published as v151 to v154.
 
 - [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) **product**, **rules**, **spec**, **design system**, **checks**, **docs** · Saying it to what needs you (Seth, Dec 20: 'what we have now should work everywhere and take care of these'): next, do it, not now and back work every list of what needs you, said or typed, desktop and phone (Your Day, Work, Sam's board, the phone's calls and Work; needs-voice.js). 'Take care of these' plans the lot as one card (asks.jsx PlanCard): who'd take each, what's still yours; one OK hands them off. Pacing in motion-spec.js say; rules, spec, DraftCard and the catch-up updated
 - [`e777635`](https://github.com/Hulewat/north-prototype/commit/e7776357c797eb7a56f1cd39e15a2ddfdd256667) **design system**, **docs**, **build** · Refresh: the design system rebuilt from the product (DraftCard plays the plan; the new rule pictured), motion.json with say, the catch-up's lists
@@ -42,6 +54,10 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`ee56e36`](https://github.com/Hulewat/north-prototype/commit/ee56e3696d20e711d7cefa586d135173962a819b) **docs** · Change lists, with the plan's rows
 - [`1d52645`](https://github.com/Hulewat/north-prototype/commit/1d526450e278d0460babac72e628a0b0263d584c) **design system** · published.txt: North taken apart v153 (the plan says who once)
 - [`daf707b`](https://github.com/Hulewat/north-prototype/commit/daf707bd1ae7098412b7e231fd9207e53f2d226f) **product**, **rules**, **spec**, **design system**, **checks**, **docs**, **build** · The plan's rows numbered; the meeting card family's words in graphite, navy only for its moves (Seth, Dec 20: 'I think we need numbers or something? Title and subtaks are the same'; 'should we use black')
+- [`2c98bcf`](https://github.com/Hulewat/north-prototype/commit/2c98bcfe79705669c6ec324c893871e17408ba07) **design system**, **docs**, **build** · Refresh: the system's pictures, kit and lists with the numbered plan and the family's black words
+- [`143b97b`](https://github.com/Hulewat/north-prototype/commit/143b97b335a247a9e8d11bd40107216d3ca6291d) **design system** · published.txt: North taken apart v154 (the plan numbered, the family's black words)
+- [`fad7f34`](https://github.com/Hulewat/north-prototype/commit/fad7f349d1334ce0330b9bff0fd1f69662ccffaf) **checks**, **other** · How much to check: by the size of the change (Seth, Dec 20: 'tasks that might not need all of this in-depth are taking much longer than need')
+- [`f2135f5`](https://github.com/Hulewat/north-prototype/commit/f2135f5be5c4e67c3f5b445c2c257c52f6415edf) **checks** · Backlog: the phone toast covers the page title
 
 ## Sat Dec 19, 2026
 
