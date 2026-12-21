@@ -10,7 +10,8 @@ import { createRoot } from "react-dom/client";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import { DialRoot, useDialKit } from "dialkit";
-import { DotSphere } from "./goals.jsx"; // North's working mark (read at render: goals.jsx reaches here through files.jsx too)
+import { DotSphere } from "./goals.jsx";
+import { Bars, GeoCtx, geo, mix, labW } from "./open-charts.jsx"; // the team pages' bar chart (teams.jsx TeamBars), for a ranking's money // North's working mark (read at render: goals.jsx reaches here through files.jsx too)
 import { NorthLogo } from "./marks.jsx";
 import { Orb } from "./agents.jsx";
 import { Puppet } from "./puppet.jsx";
@@ -562,7 +563,7 @@ const FLOOR0 = [
   J(1, "orin", "Write the Monday sync doc", "run", { mine: true, deep: "sync" }),
   J(1, "orin", "Start on Sam’s demo list now?", "need", { mine: true, need: "orin-prop", row: "Booked ARR – Outbound" }),
   J(1, "orin", "Find where Outbound demos drop off", "run", { think: ["Reading the last 30 days of demo notes.", "Most drop-offs are reschedules that never got rebooked."] , row: "Demo held rate" }),
-  J(1, "orin", "Rank Sam’s demo list", "queue", { rank: SAM_LIST, think: ["Scoring the 14 open prospects on fit and how recently they engaged.", "Ordering the list so the strongest are first.", "The top five are $125K of ARR and all of them engaged in the last 9 days. Sam starts there."] }),
+  J(1, "orin", "Rank Sam’s demo list", "queue", { rank: SAM_LIST, think: ["Scoring the 14 open prospects on fit and how recently they engaged.", "Ordering the list so the strongest are first.", "Have Sam call the top five first. They’re $125K of ARR, all engaged in the last 9 days: 28% of Outbound’s $443.6K gap if they book."] }),
   J(2, "orin", "Find why held demos aren’t closing", "run", { think: ["Lost deals cluster after the first call.", "Reading call notes for the objections that came up."] , row: "Win rate from held demo" }),
   J(2, "orin", "Find why new logos are behind pace", "wait", { wait: "Waiting on the HubSpot sync" , row: "New logos" }),
   J(2, "orin", "Review the last 20 lost demos", "queue", { mine: true, think: ["Reading the notes on the last 20 lost demos.", "Grouping the reasons they give."] , row: "Win rate from held demo" }),
@@ -2376,6 +2377,29 @@ function findingsOf(j) {
 }
 // a ranked list is the list: each one numbered in its place, why it's there under its name, what it's worth and when it last moved on the
 // right. The rows come in as they're scored, strongest first
+// what each one is worth, in rank order: the ones to call first in navy, the rest soft, the team pages' own bars and key (teams.jsx
+// TeamBars), hover for who it is. It answers what to do with the list (Seth, Dec 21: "we should have a chart of how much money each brings
+// in ... what am i suppose to do with thius info thats what north always needs to answer")
+const RANK_FIRST = 5;
+function RankChart({ rows }) {
+  const ref = useRef(null), [w, setW] = useState(0), [p, setP] = useState(0);
+  useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth))); ro.observe(el); setW(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);
+  useEffect(() => { let raf, t0; const f = (t) => { t0 ??= t; const v = Math.min(1, Math.max(0, (t - t0 - 200) / 1000)); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
+  const soft = mix(TK.navyFill, "#ffffff", 0.55), k = (v) => +String(v).replace(/[^0-9.]/g, "");
+  const cols = rows.map((r, i) => ({ parts: [[k(r[2]), i < RANK_FIRST ? TK.navyFill : soft]], lab: String(i + 1), tip: { eyebrow: `${i + 1} of ${rows.length}`, title: r[0], rows: [{ k: "ARR", v: r[2] }, { k: "Last touch", v: r[3] }] } }));
+  const ticks = [0, 15, 30, 45], fmt = (v) => `$${v}K`, ax = Math.ceil(Math.max(...ticks.map((t) => labW(fmt(t))))) + 8;
+  const first = rows.slice(0, RANK_FIRST).reduce((a, r) => a + k(r[2]), 0), rest = rows.slice(RANK_FIRST).reduce((a, r) => a + k(r[2]), 0);
+  return <div ref={ref} className="tm-bars jw-rankc" style={{ "--ax": `${ax}px` }}>{w > 0 && <GeoCtx.Provider value={geo(w, 190, cols.length, ax)}><Bars p={p} cols={cols} hi={45} ticks={ticks} fmt={fmt} /></GeoCtx.Provider>}
+    <div className="mo-key"><span><i className="grain" style={{ background: TK.navyFill }} />{`Call first · $${first}K`}</span><span><i className="grain" style={{ background: soft }} />{`Then · $${rest}K`}</span></div></div>;
+}
+// the move: the list goes to Sam, the top five first. Done, it says so (it's sent, so it gets its tick) and the toast can take it back
+function RankGo({ j }) {
+  const [sent, setSent] = useState(!!j.sent);
+  const go = () => { j.sent = true; setSent(true); dispatchEvent(new CustomEvent("north:toast", { detail: { t: "Sam has the list. He starts with the top five.", undo: () => { j.sent = false; setSent(false); } } })); };
+  return <div className="jw-go">{sent ? <span className="rt-b is-pri is-did" role="status"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} /></svg>Sent to Sam</span>
+    : <button type="button" className="rt-b is-pri" onClick={go}>Send Sam the list</button>}</div>;
+}
 function RankList({ rows, n }) {
   return <ol className="jw-rank">{rows.slice(0, n).map((r, i) => <motion.li key={r[0]} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1], delay: Math.min(i, 8) * 0.03 }}>
     <i>{i + 1}</i><span><b>{r[0]}</b><em>{r[1]}</em></span><span className="jw-rank-v"><b>{r[2]}</b><em>{r[3]}</em></span></motion.li>)}</ol>;
@@ -2385,7 +2409,7 @@ function JobWork({ id, bare }) {
   const j = naJobs().find((x) => x.id === id) || (NA.raw || []).find((x) => x.id === id); if (!j) return null;
   const a = AG[j.ag], d = j.st === "done" ? deliveryOf(j) : null, need = j.st === "need" && NEEDS.find((x) => x.id === j.need);
   const outbound = LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");
-  const viz = j.rank ? <RankList rows={j.rank} n={j.st === "done" ? j.rank.length : Math.round((j.prog || 0) * j.rank.length)} /> : j.kind === "images" ? <VisualSet j={j} /> : j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light bare={bare} />;
+  const viz = j.rank ? (j.st === "done" ? <><RankChart rows={j.rank} /><RankGo j={j} /><RankList rows={j.rank} n={j.rank.length} /></> : <RankList rows={j.rank} n={Math.round((j.prog || 0) * j.rank.length)} />) : j.kind === "images" ? <VisualSet j={j} /> : j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light bare={bare} />;
   const st = j.st === "done" ? `Done${(j.v || 1) > 1 ? ` · v${j.v}` : ""}` : j.st === "run" ? `Working · ${stepTxt(j).toLowerCase()}${(j.v || 1) > 1 ? ` · v${j.v}` : ""}` : j.st === "need" ? "Needs you" : j.st === "wait" ? j.wait : "Up next";
   const F = findingsOf(j);
   return (

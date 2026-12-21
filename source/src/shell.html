@@ -1512,8 +1512,8 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 .chat-shell { --chat-head: 52px; } .chat-shell.is-full { --chat-head: 64px; } /* the head's height, which the list of conversations and a new chat's texture start under */
 .chat-shell.is-full .chat-head { cursor: default; height: var(--chat-head); }
 /* the title starts where the conversation does: the list's own left (Seth, Dec 21: "title should be left aligned with the conversation. also its too big"); a row's type, graphite (it's a name, not a move) */
-.chat-shell.is-full .chat-head { padding-left: max(28px, calc((100% - var(--col, 760px)) / 2)); } .chat-shell.is-full.has-doc .chat-head { padding-left: var(--doc-x); } /* the page's own head height (.topbar's 64): its icons sit on the sidebar's line, as every page's do (Seth, Dec 21: "why aren't these aligned the collapse icons") */
-.chat-shell.is-full .chat-list { padding: 28px max(28px, calc((100% - var(--col, 760px)) / 2)) 16px; gap: 24px; }
+/* (its title went back to the head's left: Seth, Dec 21, "actually i was wrong have the top of the back button and name over to the left") */ /* the page's own head height (.topbar's 64): its icons sit on the sidebar's line, as every page's do (Seth, Dec 21: "why aren't these aligned the collapse icons") */
+.chat-shell.is-full .chat-list { padding: 28px max(28px, calc((100% - var(--col, 760px)) / 2)) 32px; gap: 24px; } /* 32 at the foot: the feather's own depth, so the last line rests clear of it */
 .chat-shell.is-full .chat-compose { padding: 8px max(28px, calc((100% - var(--col, 760px)) / 2)) 20px; } /* the field's edges are the column's: the same left and right as the messages (Seth, Dec 21: "the alignment is off") */
 .chat-shell.is-full .chat-hint { display: none; }
 /* rich cards in full-screen chat: the numbers and rows behind the chart sit inline */
@@ -2532,7 +2532,7 @@ button.gc-go:disabled { opacity: .35; }
 .ag-actsrow .ch-acts { margin-left: -8px; }
 .ag-msg .ag-sug { margin-top: 20px; }
 /* one sentence per line: same size, same weight; the glyph says what kind of thing it is */
-.cm-r { border-radius: 8px; padding: 0 10px !important; margin: 0 -10px; }
+.cm-r { border-radius: 8px; padding: 0 12px !important; margin: 0; } /* its hover stays inside the chat bar's edges (Seth, Dec 21: "hover state extends pas tthe chat bar") */
 .cm-l { font-weight: 400; }
 /* one dark gray for the words and the glyphs; only what needs you takes colour */
 .cm-t b, .cm-l { color: #545454 !important; }
@@ -2725,6 +2725,9 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 .nw-tex { position: absolute; left: 0; right: 0; top: calc(var(--chat-head, 52px) + 1px); bottom: 0; z-index: 0; pointer-events: none; overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 52%, transparent 92%); mask-image: linear-gradient(to bottom, #000 0, #000 52%, transparent 92%); }
 .chat-shell.is-newchat .chat-compose, .chat-shell.is-newchat .chat-list { position: relative; z-index: 1; }
+/* the conversation feathers out above the chat bar instead of being cut at its top (Seth, Dec 21: "this should have a feather fade") */
+.chat-shell.is-full .chat-list { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent); }
+.chat-shell.is-dock .chat-list { padding-bottom: 24px; -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent); }
 /* Ask North's home has no bar: the texture runs to the card's top and the head's icons sit on it (Seth, Dec 21: "can we not have the
    nav bar ... just have the background extend to the toop"). A conversation brings the bar back, faded in */
 .chat-shell.is-full .chat-head { transition: background-color .3s cubic-bezier(.22,1,.36,1), border-color .3s cubic-bezier(.22,1,.36,1); }
@@ -3237,7 +3240,7 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 
 /* the chat as a job's thread: its header names who owns the work and the work */
 .chat-head .ch-jt { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.chat-head .ch-jt b { min-width: 0; font-weight: 600; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the work's name is the title, nothing beside it */
+.chat-head .ch-jt b { min-width: 0; font: var(--type-row); color: var(--navy); /* a row's size: "definitely name smaller" (Seth, Dec 21); navy, one move with its Back */ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the work's name is the title, nothing beside it */
 
 /* quiet by default: the Watch offer is only made in full screen, where there's room beside the chart; never over a chart in the pop-out or dock */
 .chat-shell:not(.is-full) .ob-tip { display: none !important; }
@@ -4938,6 +4941,8 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .sdw-work .jw-h { display: none; } /* its state is the panel's eyebrow */
 /* a ranked list (Orin's ranking of Sam's demo list): number in the label's grey, the name in words with why under it in detail, its ARR
    and last touch on the right; rows divided full width, none under the last */
+.jw-rankc { margin: 4px 0 0; } .jw-go { display: flex; margin: 20px 0 var(--step-group, 48px); } /* the move under the chart, left; the list a group below it */
+.jw-go .rt-b.is-did { display: inline-flex; align-items: center; gap: 6px; }
 .jw-rank { list-style: none; margin: 0; padding: 0; }
 .jw-rank li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding-block: 14px; box-shadow: inset 0 -.5px 0 var(--line); }
 .jw-rank li:last-child { box-shadow: none; }
