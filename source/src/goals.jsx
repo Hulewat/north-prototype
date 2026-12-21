@@ -525,7 +525,7 @@ function MoreRow({ more, n, who, onClick }) {
 // everything North can hand off, as a button (Seth, Dec 20: "shouldnt we also just have a button here vs having to say it"): the
 // faces of who'd take them, how many, and Hand off, which is the same as saying "take care of these": the plan, to check first,
 // in Ask North. Nothing is done on the spot (it reaches other people), so it never ticks a row here
-function TakeRow({ ways, onGo }) {
+function TakeRow({ ways, total, onGo }) {
   const who = [...new Set(ways.map((x) => x.by).filter(Boolean))], [hv, setHv] = useState(false), at = useRef({ x: 100, w: 600 });
   return (
     <motion.li className="nd-row is-takes" layout="position" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
@@ -533,8 +533,8 @@ function TakeRow({ ways, onGo }) {
       <div className="nd-in" role="button" tabIndex={0} onClick={onGo} onKeyDown={(e) => e.key === "Enter" && onGo()}
         onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(true); }} onPointerLeave={() => setHv(false)}>
         <AnimatePresence>{hv && <RowHover key="h" o={at.current} t={{ type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }} />}</AnimatePresence>
-        <span className="nd-f nd-faces">{who.slice(0, 3).map((k) => <Av key={k} k={k} size={22} />)}</span>
-        <span className="nd-w"><b>{ways.length > 1 ? `All ${ways.length} can be handed off` : "It can be handed off"}</b></span>
+        <span className="nd-f nd-faces">{who.slice(0, 2).map((k) => <Av key={k} k={k} size={22} />)}</span>
+        <span className="nd-w"><b>{ways.length === total ? (total === 1 ? "Your task can be handed off" : `All ${total} tasks can be handed off`) : `${ways.length} of your ${total} tasks can be handed off`}</b></span>
         <span className="nd-a"><motion.button type="button" className="rt-b" whileTap={{ scale: 0.97 }} onClick={(e) => { e.stopPropagation(); onGo(); }}>Hand off</motion.button></span>
         <span className="ibtn nd-x is-sp" aria-hidden="true" />
       </div>
@@ -819,10 +819,12 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
   const onAct = (k) => { setKeep((s0) => new Set([...s0, k])); setTimeout(() => setKeep((s0) => { const n = new Set(s0); n.delete(k); return n; }), 1900); };
   const items = needsOf(st, keep).filter((x) => !only || only.includes(x.id)).map((x) => (from[x.id] ? { ...x, from: from[x.id] } : x)), mine = items.filter((x) => !x.take), theirs = items.filter((x) => x.take);
   // three at a time: hers first, then the row of things the agents can take; anything past three waits under "N more"
-  const TOP = only ? 99 : 3, shown = more ? mine : mine.slice(0, TOP);
-  const leadK = (mine.find((x) => !st.own[x.id]) || {}).id;
+  // the list counts what the title counts: hers, then what an agent can take, every one a row of its own; "See N more" is all the
+  // rest of them, so three shown and N more always make the title's number (Seth, Dec 20: "All 7 of what ... and it says see 1 more")
   const openT = theirs.filter((x) => !st.own[x.id]);
-  const rest = Math.max(0, mine.length - TOP);
+  const TOP = only ? 99 : 3, every = [...mine, ...openT], shown = more ? every : every.slice(0, TOP);
+  const leadK = (mine.find((x) => !st.own[x.id]) || {}).id;
+  const rest = Math.max(0, every.length - TOP);
   const runs = Object.values(st.run || {}).filter((r) => r.landed).sort((a, b) => b.at - a.at);
   useTick(runs.some((r) => !runDone(r)) || Object.values(st.run || {}).some((r) => !r.landed));
   const back = useRef(false); // her calls coming back after In progress arrive the same way, row by row
@@ -837,7 +839,7 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
   const all = () => { setTkOpen(false); openT.forEach((x, i) => setTimeout(() => { choose(x.mv, x.mv.rec); }, i * 520)); };
   // said to (needs-voice.js): "next" opens the next one here, "do it" does the open one, "not now" sets it aside, and "take care
   // of these" hands off every one with a recommendation. An agent's offer opens its row first; one past the first three, the rest
-  const secR = useRef(null), sayIt = (x) => sayItem(x, st, { open: () => { if (x.take) setTkOpen(true); else if (!shown.includes(x)) setMore(true); setOpenK(x.id); }, aside: () => { setGone(x.id, true); onAside(x); } });
+  const secR = useRef(null), sayIt = (x) => sayItem(x, st, { open: () => { if (!shown.includes(x)) setMore(true); setOpenK(x.id); }, aside: () => { setGone(x.id, true); onAside(x); } });
   useSayList(only ? "needs-day" : "needs-dash", { el: secR, items: [...mine, ...theirs].filter((x) => !st.own[x.id]).map(sayIt) });
   // a Still yours row in the plan, from the chat: the chat steps away to Your Day and the need opens here, where you act on it
   useEffect(() => { if (only) return; /* Your Day's own list, not a meeting's */ const f = (e) => { const x = [...mine, ...theirs].find((y) => y.id === e.detail); if (x) sayIt(x).open(); };
@@ -859,12 +861,13 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
       : <motion.div key="nd" className={`nd-stg${back.current ? " is-in" : ""}`} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
       <ul>
         <AnimatePresence initial={false}>{shown.map(row)}</AnimatePresence>
-        <AnimatePresence initial={false}>{ways.length > 0 && <TakeRow key="takes" ways={ways} onGo={handAll} />}</AnimatePresence>
       </ul>
       {(rest > 0 || more || aside) && <div className="nd-sub">
-        {(rest > 0 || more) && <MoreRow more={more} n={rest} who={[...new Set(mine.slice(TOP).map((x) => x.mv.who))].slice(0, 2)} onClick={() => setMore((v) => !v)} />}
+        {(rest > 0 || more) && <MoreRow more={more} n={rest} who={[...new Set(every.slice(TOP).map((x) => x.mv.who))].slice(0, 2)} onClick={() => setMore((v) => !v)} />}
         <AnimatePresence>{aside && <motion.span key="as" className="nd-aside" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>Set aside.<button type="button" onClick={() => { setGone(aside.id, false); setAside(null); }}>Undo</button></motion.span>}</AnimatePresence>
       </div>}
+      {/* last, under the list and its "N more": all of them at once */}
+      <ul className="nd-hand"><AnimatePresence initial={false}>{ways.length > 0 && <TakeRow key="takes" ways={ways} total={every.length} onGo={handAll} />}</AnimatePresence></ul>
       </motion.div>}
       </AnimatePresence>
       </Swap>
