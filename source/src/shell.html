@@ -9516,10 +9516,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc .plc-take:empty { display: none; }
 .plc .plc-take:not(:empty) + .plc-ys > .plc-h { margin-top: 20px; }
 .plc-peek { position: absolute; top: calc(100% - 6px); left: 42px; right: 40px; z-index: 30; min-width: 0; cursor: default; pointer-events: none; }
-/* a row handed off: who has it now, over the row it was (asks.jsx Sent). The face in the number's column, the words on the title's
-   edge, centred on the row's height; the row's own words are wiped away under it by the same soft edge */
-.plc-sent { position: absolute; inset: 0 40px 0 16px; display: flex; align-items: center; gap: 6px; pointer-events: none; }
+/* a row handed off: who has it now, on the row's title line (asks.jsx Sent): the face where the number was, the words on the
+   title's edge. The name in it is the row's own name, risen into place */
+.plc-sent { position: absolute; left: 16px; right: 40px; top: 10px; height: 18px; display: flex; align-items: center; gap: 6px; pointer-events: none; } /* on the title's line */
 .plc-sent-f { display: inline-flex; flex: none; }
+.plc-sent-n { display: inline-block; transform-origin: 0 50%; will-change: transform; }
 .plc-sent b { font-size: 14px; line-height: 18px; font-weight: 500; color: var(--words); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .plc-why { margin: 0; font-size: 13px; line-height: 18px; color: var(--words); text-wrap: pretty; }

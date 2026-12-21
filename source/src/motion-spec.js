@@ -158,9 +158,9 @@ const SPEC = {
   }, ".mg-calc, .mg-left"],
   say: ["Saying it to what needs you (needs-voice.js)", {
     handOff: ["The plan: one row's light after the next (s)", [0.62, 0.2, 1.5, 0.02]],
-    shine: ["The plan: North's light passes once over a row (s)", [0.8, 0.3, 2, 0.05]],
-    resolve: ["The plan: the task softens out as who has it comes into focus (s)", [0.46, 0.15, 1, 0.02]],
-    sentHold: ["The plan: \"Sent to …\" rests before its row closes (s)", [0.55, 0.2, 1.5, 0.05]],
+    shine: ["The plan: North's light passes once over a row, the words going out behind it (s)", [0.8, 0.3, 2, 0.05]],
+    gather: ["The plan: the name rises into \"Sent to …\", the face comes into focus (s)", [0.56, 0.2, 1.2, 0.02]],
+    sentHold: ["The plan: \"Sent to …\" rests before its row closes (s)", [0.5, 0.2, 1.5, 0.05]],
     close: ["The plan: the row closes, the rows below rise into its place (s)", [0.42, 0.15, 1, 0.02]],
     settle: ["The plan: says where they went, after the last (s)", [0.7, 0.2, 1.5, 0.05]],
     nextGap: ["A page closing, then the next one opening (s)", [0.38, 0.1, 0.8, 0.02]],

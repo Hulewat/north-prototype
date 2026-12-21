@@ -622,8 +622,9 @@ const shEase = { glide: [0.32, 0.72, 0, 1], smooth: [0.45, 0, 0.55, 1] };
 const shBez = ([x1, y1, x2, y2], x) => { const bx = (t) => 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3, by = (t) => 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
   let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (bx(m) < x) lo = m; else hi = m; } return by((lo + hi) / 2); };
 // once: one pass of the light, then the letters rest and onDone runs (a plan row handed off: asks.jsx PlanCard). base: the
-// letters' own colour at rest ([r,g,b]), when they stand among text of another colour; ease: a named curve for that one pass
-function LetterLight({ text, pass: passAt, once = false, onDone, base: base0, ease: ease0 }) {
+// letters' own colour at rest ([r,g,b]), when they stand among text of another colour; ease: a named curve for that one pass.
+// wake: the letters the light has passed go out behind it, all but keep ([from, to) letters, marked data-keep), which stay lit
+function LetterLight({ text, pass: passAt, once = false, onDone, base: base0, ease: ease0, wake = false, keep = null }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current; if (!el) return;
@@ -642,14 +643,15 @@ function LetterLight({ text, pass: passAt, once = false, onDone, base: base0, ea
       const at = t < pass ? -core / 2 - fe + u * span : -1e9; // the light's centre, in letters; resting, it's nowhere
       for (let i = 0; i < n; i++) { const j = P.reverse ? n - 1 - i : i, d = Math.abs(j + 0.5 - at);
         let k = 0; if (P.on && !reduced) { if (d <= core / 2) k = 1; else if (fe > 0 && d < core / 2 + fe) { const v = 1 - (d - core / 2) / fe; k = Math.pow(v, Math.max(0.2, P.falloff)); } } // fade curve: 1 even steps, below 1 a wide soft glow, above 1 a tight core
-        const c = `rgb(${shMix(base, peak, k)})`; if (last[i] !== c) { ls[i].style.color = c; last[i] = c; } } // one colour per letter
-      if (once && (now - t0) / 1000 >= P.pass) { for (let i = 0; i < n; i++) ls[i].style.color = `rgb(${base})`; onDone && onDone(); return; }
+        const c = `rgb(${shMix(base, peak, k)})`; if (last[i] !== c) { ls[i].style.color = c; last[i] = c; } // one colour per letter
+        if (wake && !(keep && j >= keep[0] && j < keep[1])) { const past = at - (j + 0.5) - core / 2; ls[i].style.opacity = String(Math.max(0, Math.min(1, 1 - past / Math.max(1, fe)))); } }
+      if (once && (now - t0) / 1000 >= P.pass) { for (let i = 0; i < n; i++) { ls[i].style.color = `rgb(${base})`; if (wake && !(keep && i >= keep[0] && i < keep[1])) ls[i].style.opacity = "0"; } onDone && onDone(); return; }
       raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [text]);
   // a hyphenated word keeps together ("one-year"), as the text it stands in for does, so lighting it never moves a line break
-  let i = 0; const L = (c, k) => <span key={k} data-l="">{c}</span>, parts = String(text).split(/(\S+-\S+)/);
+  let i = 0; const L = (c, k) => <span key={k} data-l="" data-keep={keep && k >= keep[0] && k < keep[1] ? "" : undefined}>{c}</span>, parts = String(text).split(/(\S+-\S+)/);
   return <span ref={ref} className="letter-light">{parts.map((w, j) => (j % 2 ? <span key={`w${j}`} className="plc-nw">{[...w].map((c) => L(c, i++))}</span> : [...w].map((c) => L(c, i++))))}</span>;
 }
 

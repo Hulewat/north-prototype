@@ -4,7 +4,7 @@
 // about, who owns that, everyone's calendars), and asks only what it can't guess, inline. A meeting reaches other people, so it
 // shows as one card first (each guess tappable, each person with why they're there); Book it does it, and the work shows where it
 // lands: pencilled in, the working mark, the step lit up, filled in when the invites are out.
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, animate } from "motion/react";
 import { dayAgenda, NOW_MIN, TODAY, Seg2 } from "./meetings.jsx";
 import { Av, DotSphere, LetterLight } from "./goals.jsx";
@@ -157,20 +157,44 @@ const SAY = SPEC.say[1]; // its pacing: motion-spec.js "Saying it to what needs 
 const whole = (t) => String(t).split(/(\S+-\S+)/).map((w, i) => (i % 2 ? <span key={i} className="plc-nw">{w}</span> : w));
 // a face where it's needed: a person is their photo, an agent its character
 const Taker = ({ k, size, live }) => (AGENTS[k] ? <Orb id={k} size={size} live={live} /> : <Av k={k} size={size} />);
-// a row handed off (Seth, Dec 20: nothing travels over the card; "it just cuts on. We can have some shimmer and actual think
-// through it. Intelligent Apple like"). Three beats, in its own row: North's light passes once over the task (LetterLight, the
-// shimmer "Handing off" wears), as North does it; as the light leaves the last words, the task softens out of focus while who has
-// it now comes into focus in its place (their face in the number's column, "Sent to Caleb", or "Orin's on it"); it rests there a
-// moment, then the row closes and the rows below rise into its place. The next row's light starts while this one still rests, so
-// they run down the card one after another. Every first frame is set before paint (motion's initial), so nothing shows early
-export const sentLine = (k) => (AGENTS[k] ? `${whoN(k)}\u2019s on it` : `Sent to ${whoN(k)}`);
+// a row handed off (Seth, Dec 20: nothing travels over the card; "it just cuts on ... actual think through it. Intelligent Apple
+// like"; "the profile and so forth just pop on ... no craft or thought. On why it's happening or what it leads to"). Built the
+// way Apple Intelligence changes text in place (Writing Tools: a light over what it's working on, the old words leave in its wake,
+// the result comes in where they were) and from what the row already holds, so nothing arrives from nowhere:
+// 1. North takes it: North's light (LetterLight, the shimmer in-progress work wears everywhere) passes once over the task, and
+//    the words go out behind it. The number goes as the light starts. The one thing the light leaves is the person's name.
+// 2. It lands with them: the name (under the line, or inside it, "Let Jordan offer…") rises into the sentence it becomes, "Caleb
+//    has it" ("Orin's on it"), growing into the line's size and colour; at that same moment their face comes into focus where the
+//    number was: the place that said which one now says who, and the rest of the sentence comes in after the name. The name leads
+//    its sentence so it can rise straight into place: in "Sent to Caleb" it would have to cross the words coming in.
+// 3. What it leads to: it rests a moment, then the row folds away and the rows below rise; what stays is what's still yours, and
+//    North says it'll come back with where they stand.
+// The next row's light starts while this one lands, so they run down the card one after another
+export const sentLine = (k) => (AGENTS[k] ? `${whoN(k)}\u2019s on it` : `${whoN(k)} has it`);
 const SOFT = [0.32, 0.72, 0, 1]; // glide: fast away, long soft landing
-const Sent = ({ k }) => (
-  <motion.span className="plc-sent" role="status" initial={{ opacity: 0, filter: "blur(6px)", y: 3 }} animate={{ opacity: 1, filter: "blur(0px)", y: 0 }} transition={{ duration: SAY.resolve[1][0], ease: SOFT }}>
-    <motion.span className="plc-sent-f" initial={{ scale: 0.92 }} animate={{ scale: 1 }} transition={{ duration: SAY.resolve[1][0], ease: SOFT }}><Taker k={k} size={20} live={!!AGENTS[k]} /></motion.span><b>{sentLine(k)}</b>
-  </motion.span>);
 // the row's own words at rest: North's words colour, so the light starts and ends on the colour the title already is
 const WORDS = [35, 37, 40];
+const Sent = ({ k }) => {
+  const nm = useRef(null), D = SAY.gather[1][0], agent = !!AGENTS[k], name = whoN(k);
+  // the name flies from where it was to where it lands (measured, then let go, before the first paint): one word, moving
+  useLayoutEffect(() => { const to = nm.current, row = to && to.closest("li"); if (!row) return;
+    const kept = [...row.querySelectorAll(".mtc-nm b [data-keep]")], em = row.querySelector(".mtc-nm em");
+    const src = kept.length ? kept : em ? [em] : []; if (!src.length) return;
+    const a = src[0].getBoundingClientRect(), z = src[src.length - 1].getBoundingClientRect(), t = to.getBoundingClientRect();
+    const sc = parseFloat(getComputedStyle(src[0]).fontSize) / parseFloat(getComputedStyle(to).fontSize), col = getComputedStyle(src[0]).color;
+    const dx = a.left - t.left, dy = (a.top + a.height / 2) - (t.top + t.height / 2);
+    src.forEach((e) => { e.style.opacity = "0"; });
+    to.style.transform = `translate(${dx}px, ${dy}px) scale(${sc})`; to.style.color = col;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { to.style.transform = ""; to.style.color = ""; return; }
+    const an = animate(to, { x: [dx, 0], y: [dy, 0], scale: [sc, 1], color: [col, `rgb(${WORDS})`] }, { duration: D, ease: SOFT });
+    an.then(() => { to.style.transform = ""; to.style.color = ""; }); return () => an.stop(); }, []);
+  const soft = { initial: { opacity: 0, filter: "blur(4px)" }, animate: { opacity: 1, filter: "blur(0px)" }, transition: { duration: D, ease: SOFT } };
+  return (
+    <span className="plc-sent" role="status" aria-label={sentLine(k)}>
+      <motion.span className="plc-sent-f" initial={{ opacity: 0, scale: 0.8, filter: "blur(4px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ duration: D, ease: SOFT }}><Taker k={k} size={20} live={agent} /></motion.span>
+      <b aria-hidden="true"><span ref={nm} className="plc-sent-n">{name}</span><motion.span {...soft}>{agent ? "\u2019s on it" : "\u00a0has it"}</motion.span></b>
+    </span>);
+};
 export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const [kept, setKept] = useState([]), [n, setN] = useState(d0 ? d0.n : -1), [fin, setFin] = useState(d0), t = useRef([]);
   // lit: rows the light is passing over; sent: rows that have turned into who has them now, resting before they close
@@ -183,7 +207,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     // one after another: each row leaves the card as it's handed off, so what stays is what's still yours (Seth, Dec 20: "there
     // should be animation of those disappearing and then showing what i still have to do"). Each: the light, who has it, a rest,
     // the row closes. The next row's light starts while this one rests
-    const came = [], add = (set, k) => set((s0) => new Set([...s0, k])), TURN = SAY.shine[1][0] * 0.72 * 1000, REST = (SAY.resolve[1][0] + SAY.sentHold[1][0]) * 1000;
+    const came = [], add = (set, k) => set((s0) => new Set([...s0, k])), TURN = SAY.shine[1][0] * 0.8 * 1000, REST = (SAY.gather[1][0] + SAY.sentHold[1][0]) * 1000;
     list.forEach((x, i) => t.current.push(setTimeout(() => { add(setLit, x.k);
       t.current.push(setTimeout(() => { add(setSent, x.k);
         t.current.push(setTimeout(() => { let said = null; try { said = x.act(); } catch (e) {} setN(i + 1);
@@ -227,9 +251,10 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
             exit={{ opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: going ? SAY.close[1][0] : 0.28, ease: going ? SOFT : EASE } }}
             onMouseEnter={() => rest(x.k)} onMouseLeave={leave}>
             {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it */}
-            <motion.span className="mtc-nm" onClick={() => tap(x.k)} initial={false} animate={sent.has(x.k) ? { opacity: 0, filter: "blur(6px)" } : { opacity: 1, filter: "blur(0px)" }} transition={{ duration: SAY.resolve[1][0], ease: SOFT }}>
-              <i className="plc-n" aria-hidden="true">{base + i + 1}</i><b>{lit.has(x.k) ? <LetterLight text={x.does} pass={SAY.shine[1][0]} once base={WORDS} ease="glide" /> : whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}
-              <AnimatePresence initial={false}>{peek === x.k && phone() && x.why && <motion.span key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} /></motion.span>}</AnimatePresence></motion.span>
+            <span className="mtc-nm" onClick={() => tap(x.k)}>
+              <i className="plc-n" aria-hidden="true" style={lit.has(x.k) ? { opacity: 0, transition: `opacity ${SAY.shine[1][0] * 0.4}s ease-out` } : null}>{base + i + 1}</i>
+              <b>{lit.has(x.k) ? <LetterLight text={x.does} pass={SAY.shine[1][0]} once wake base={WORDS} ease="glide" keep={x.does.includes(whoN(x.by)) ? [x.does.indexOf(whoN(x.by)), x.does.indexOf(whoN(x.by)) + whoN(x.by).length] : null} /> : whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}
+              <AnimatePresence initial={false}>{peek === x.k && phone() && x.why && <motion.span key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} /></motion.span>}</AnimatePresence></span>
             {/* once it's going, the × steps away and nothing takes its place: handing it off isn't doing it, so no tick */}
             {lock ? <i className="plc-st" aria-hidden="true" />
               : <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => keep(x.k)}>{X}</button>}
