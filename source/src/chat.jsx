@@ -2437,7 +2437,9 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   const pplOf = (id) => { const S0 = new Set(); inChatOf(id).forEach((m) => { if (m.role === "person") S0.add(m.who); if (m.role === "pjoin") m.who.forEach((w) => S0.add(w)); }); return [...S0]; };
   const askOf = (id) => { let a = null; inChatOf(id).forEach((m) => { if (m.role === "person" && m.asks) a = m.who; if (m.role === "user") a = null; }); return a; };
   const nameOfChat = (id) => { const ms = inChatOf(id), r = [...ms].reverse().find((m) => m.retitle); return r ? r.retitle : (ms.find((m) => m.topic) || {}).topic; };
-  const postTo = (id, m) => { stick.current = true; const k = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  // a message landing in the conversation you're in brings the thread to it; one landing in another conversation (a decision
+  // made elsewhere posting to its own thread) leaves where you are alone
+  const postTo = (id, m) => { if (id === chatRef.current) stick.current = true; const k = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
     setMsgs((x) => { const tp = [...x].reverse().find((y) => y.chat === id && y.topic); return [...x.map((mm) => ({ ...mm, last: false })), { id: k, chat: id, topic: tp ? tp.topic : m.topic, day: "Today", last: true, ...m }]; }); return k; };
   const say = (id, who, text, extra = {}) => postTo(id, { role: "person", who, text, ...extra });
   const offer = (id, text, next, sug) => postTo(id, { role: "agent", agent: "north", chit: true, text, next, sug });

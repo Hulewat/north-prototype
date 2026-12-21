@@ -157,9 +157,9 @@ const SPEC = {
     close: ["A meeting closes", { type: "easing", duration: 0.32, ease: [0.45, 0, 0.15, 1] }, ".mg-full, .mg-ev"],
   }, ".mg-calc, .mg-left"],
   say: ["Saying it to what needs you (needs-voice.js)", {
-    handOff: ["The plan: Hand off all, one row after the next (s; Home's do them all)", [0.5, 0.2, 1.5, 0.05]],
-    lift: ["The plan: a row lifting off the list before it moves (s)", [0.34, 0.15, 1, 0.02]],
-    move: ["The plan: the lifted row moving down into In progress (s)", [0.62, 0.2, 1.2, 0.02]],
+    lift: ["The plan: the rows lifting off the list, all at once (s)", [0.32, 0.15, 1, 0.02]],
+    move: ["The plan: the lifted rows gathering into the stack, the list closing under them (s)", [0.62, 0.2, 1.2, 0.02]],
+    down: ["The plan: the stack coming down into place, the face popping into its front card (s)", [0.42, 0.15, 1, 0.02]],
     pop: ["The plan: the face popping in as the row sets down (s, spring)", [0.36, 0.15, 0.8, 0.02]],
     settle: ["The plan: says where they went, after the last (s)", [0.7, 0.2, 1.5, 0.05]],
     nextGap: ["A page closing, then the next one opening (s)", [0.38, 0.1, 0.8, 0.02]],
