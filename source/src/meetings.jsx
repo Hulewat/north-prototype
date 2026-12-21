@@ -857,7 +857,7 @@ export const NOW_MIN = NOW.getHours() * 60 + NOW.getMinutes();
 // count of what needs you (null when the seat has no such list)
 // your open tasks from meetings that aren't already one of the calls in "waiting on you" (those count there)
 // only today's meetings: the title counts what this page shows, so a task from another day never leaves a number with nothing under it
-const meetingTasksLeft = () => dayAgenda(0).items.reduce((a, e) => a + e.mine.filter((t) => !LINK[t.k] && !isDone(t)).length, 0);
+export const meetingTasksLeft = () => dayAgenda(0).items.reduce((a, e) => a + e.mine.filter((t) => !LINK[t.k] && !isDone(t)).length, 0);
 export function dayBrief(n) { const c = (k, one) => (k === 0 ? `no ${one}s` : `${k} ${one}${k === 1 ? "" : "s"}`);
   const m = c(dayAgenda(0).items.length, "meeting"), extra = meetingTasksLeft();
   return n == null && !extra ? `Your Day: ${m}` : `Your Day: ${c((n || 0) + extra, "task")} and ${m}`; }

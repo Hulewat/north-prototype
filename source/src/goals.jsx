@@ -534,11 +534,12 @@ function TakeRow({ ways, total, onGo }) {
   // a card in the routine's gradient, the way North offers to take something on (Seth, Dec 20: "this should be a card ... the
   // clean blue gradient"), above the list it speaks for; the same card heads the phone's Your Day (mday.jsx HandAll)
   return (
-    <motion.div className="ho-card" style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s` }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+    // the whole card is the move, a click anywhere on it, as on the phone
+    <motion.button type="button" className="ho-card" aria-label={`Hand off ${ways.length} tasks`} style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s` }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }} whileTap={{ scale: 0.99 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} onClick={onGo}>
       <span className="ho-f">{who.slice(0, 2).map((k) => <Av key={k} k={k} size={22} />)}</span>
-      <b>{ways.length === total ? (total === 1 ? "Your task can be handed off" : `All ${total} tasks can be handed off`) : `${ways.length} of your ${total} tasks can be handed off`}</b>
-      <motion.button type="button" className="ho-go" aria-label={`Hand off all ${ways.length}`} title="Hand off" whileTap={{ scale: 0.94 }} onClick={onGo}>{HO_GO}</motion.button>
-    </motion.div>);
+      <b>{ways.length === total ? (total === 1 ? "Your task can be handed off" : `All ${total} tasks can be handed off`) : `${ways.length} tasks can be handed off`}</b>
+      <span className="ho-go" aria-hidden="true">{HO_GO}</span>
+    </motion.button>);
 }
 // a number that rolls to its value, a column of digits per place (the reference's odometer)
 function Roll({ v }) {

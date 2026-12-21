@@ -10,7 +10,7 @@ import { useSayList, planNow } from "./needs-voice.js";
 import { measure } from "./mmotion.js";
 import { NorthAsk } from "./mhome.jsx";
 import { Face } from "./work.jsx";
-import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY, Seg2, DueStrip } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY, Seg2, DueStrip, meetingTasksLeft } from "./meetings.jsx";
 import { Av, nameOf, DotSphere, LetterLight, HO_GO } from "./goals.jsx";
 import { SPEC as MSPEC } from "./motion-spec.js";
 import { toast } from "./mchat.jsx";
@@ -233,10 +233,13 @@ function HandAll() {
   const left = useCallsLeft(), [p, setP] = useState(null);
   useEffect(() => { const t = setTimeout(() => setP(planNow()), 0); return () => clearTimeout(t); }, [left]);
   const n = p ? p.take.length : 0; if (n < 2) return null; const who = [...new Set(p.take.map((x) => x.by).filter(Boolean))].slice(0, 2);
-  return (<motion.div className="ho-card" style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s` }} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+  // the whole card is the move (a tap anywhere on it), counted in the title's own word: tasks (Seth, Dec 20: "on the phone i should be
+  // able to click anywhere this should say 4 tasks can be handed off")
+  const total = left + meetingTasksLeft(), go = () => dispatchEvent(new Event("north-m:plan"));
+  return (<motion.button type="button" className="ho-card" aria-label={`Hand off ${n} tasks`} style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s` }} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} whileTap={{ scale: 0.985 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} onClick={go}>
     <span className="ho-f">{who.map((k) => <Av key={k} k={k} size={22} />)}</span>
-    <b>{n === left ? `All ${n} calls can be handed off` : `${n} of your ${left} calls can be handed off`}</b>
-    <motion.button type="button" className="ho-go" aria-label={`Hand off all ${n}`} whileTap={{ scale: 0.94 }} onClick={() => dispatchEvent(new Event("north-m:plan"))}>{HO_GO}</motion.button></motion.div>);
+    <b>{n === total ? `All ${n} tasks can be handed off` : `${n} tasks can be handed off`}</b>
+    <span className="ho-go" aria-hidden="true">{HO_GO}</span></motion.button>);
 }
 
 export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
