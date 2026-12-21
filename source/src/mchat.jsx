@@ -8,7 +8,7 @@ import { readMeeting, readTask, readAct, MeetCard, SendCard, getThis, titleOf, a
 import { dropTask } from "./booked.js";
 import { dayAgenda, NOW_MIN } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { C, SERIES, figFor } from "./lib.js";
+import { C, SERIES, figFor, keepDates } from "./lib.js";
 import { T } from "./mtune.js";
 import { ArrBody } from "./marr.jsx";
 import { Editable } from "./medit.jsx";
@@ -621,7 +621,7 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
               <PFace id={m.who} size={22} />
               <span><b>{m.t}</b><small>{m.stake.replace(/ \(sample\)/, "")}</small></span>
             </motion.div>
-            <motion.p className="ndp-sit" variants={ITEM} transition={tCD}>{m.sit}</motion.p>
+            <motion.p className="ndp-sit" variants={ITEM} transition={tCD}>{keepDates(m.sit)}</motion.p>
             {m.facts && <dl className="mhd-parts ndp-facts">{m.facts.map(([l, v]) => <motion.div key={l} variants={ITEM} transition={tCD}><dt>{l}</dt><dd>{v}</dd></motion.div>)}</dl>}
             <AnimatePresence initial={false}>
               {(chosen || aside) && <motion.section key="done" className="ndp-done" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={tCD}>

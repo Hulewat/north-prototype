@@ -162,6 +162,15 @@ for c in comps:
 
 rank = lambda g: ORDER.index(g) if g in ORDER else len(ORDER)
 comps.sort(key=lambda c: (rank(c["group"]), c["name"].lower()))
+# the project's manifest says what the system holds today: its README files and its components, each with its group and one line,
+# written from the same list the viewer shows (Dec 19 backlog: it still listed the Dec 10 components, 22 gone and 16 missing, and an
+# agent opening the folder would trust it). Its other keys (assets, storage) are the Design System type's own and are kept
+_mp = os.path.join(PROJ, "manifest.json")
+if os.path.exists(_mp):
+    _m = json.load(open(_mp, encoding="utf-8"))
+    _m["files"] = sorted(os.path.relpath(os.path.join(r, f), PROJ) for r, d, F in os.walk(PROJ) for f in F if f == "README.md" and os.path.abspath(r) != os.path.abspath(PROJ))
+    _m["components"] = [{"name": c["name"], "group": c["group"], "summary": c.get("sub", "")} for c in comps if os.path.exists(os.path.join(PROJ, "components", c["id"], "README.md"))]
+    json.dump(_m, open(_mp, "w", encoding="utf-8"), indent=2, ensure_ascii=False); open(_mp, "a").write("\n")
 tokens = json.load(open(os.path.join(PROJ, "tokens.json"), encoding="utf-8"))
 index = json.load(open(os.path.join(PROJ, "design-system.json"), encoding="utf-8"))
 # the cover: the North mark and the crew, the agents as they stand on the Agents page (each team lead, cut out of its team's art)
