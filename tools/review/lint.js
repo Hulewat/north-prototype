@@ -196,7 +196,9 @@ const WRAP_CHECKS = () => { const out = [];
   // 48. a tinted card's move has no edge of its own: the card is the outline, its move the lightest thing on it (Seth, Dec 20: "the
   // button shouldn't have an outline inside", the hand-off card's arrow and Hand off on the routine gradient)
   { let h48 = 0; for (const card of document.querySelectorAll('div, section, button, a, li')) { if (h48 > 2 || !vis(card)) continue; const bi = getComputedStyle(card).backgroundImage; if (!/gradient/.test(bi)) continue;
-      const cr = card.getBoundingClientRect(); if (cr.width < 160 || cr.height < 40) continue;
+      // a card: rounded, a row's height or so; a page's tinted band with a move somewhere in it isn't one (the night's sweep: a task
+      // page's Comment, Dec 21)
+      const cr = card.getBoundingClientRect(); if (cr.width < 160 || cr.height < 40 || cr.height > 200 || !(parseFloat(getComputedStyle(card).borderTopLeftRadius) > 0)) continue;
       // its one move only: a card with two keeps the outline that tells the second from the first (Seth, Dec 18: a routine's Edit).
       // A card that is itself the move (tap anywhere) has no other edge inside it at all
       const edgeOf = (x) => { const c = getComputedStyle(x); return /inset/.test(c.boxShadow) || ['Top', 'Right', 'Bottom', 'Left'].some((k) => parseFloat(c['border' + k + 'Width']) > 0 && c['border' + k + 'Style'] !== 'none' && !/rgba\(\d+, \d+, \d+, 0\)/.test(c['border' + k + 'Color'])); };
