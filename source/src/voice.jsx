@@ -64,17 +64,7 @@ export const VOICE_DEMO_HOME = [
 // represent it and see ui work and move"). You ask; North answers out loud, and what it talks about lights up as it says it; you say go,
 // and the plan moves: the eight go to In progress, the two that needed you tick off. A step is something you say, something North says
 // (its cues light rows at a word), or a pause while the screen catches up
-export const VOICE_BRIEF = [
-  { say: "What do I need to do today?" },
-  { wait: 2300 },
-  { north: "Ten things today. I can take eight of them, and I’ve matched each one to who’d do it.", cues: [[4, { take: true }]] },
-  { north: "Two need you.", cues: [[0, { yours: true }]] },
-  { north: "The reminder visuals are ready, so I’d OK them. For the webinar’s closing slide, I’d end on Next steps.", cues: [[0, { t: "reminder visuals" }], [9, { t: "closing slide" }]] },
-  { north: "Want me to go ahead?", cues: [[0, null]] },
-  { say: "Go ahead.", then: [[1400, "north:voice-ok-yours"]] },
-  { wait: 2600 },
-  { north: "Done. Eight are handed off, and both of yours are cleared. I’ll tell you when the forecast moves." },
-];
+export const VOICE_BRIEF = { conv: true, ask: "What do I need to do today?", reply: "Go ahead." };
 // which example the bar plays: Sam's work; the morning, talked through, in the chat or on Your Day; or arranging a Home
 export const demoFor = () => (getWho() === "sam" ? VOICE_DEMO : typeof document !== "undefined" && (document.querySelector(".chat-shell.is-full") || /your-day/.test(location.hash)) ? VOICE_BRIEF : VOICE_DEMO_HOME);
 // North's voice: the browser's own, a calm pick where there's one; the words on screen keep their own pace, so nothing waits on it
@@ -130,7 +120,9 @@ function Line({ text, ph }) {
 export function VoiceLayer({ onAsk }) {
   const [s, set] = useState(null), [heard, setHeard] = useState(""), [did, setDid] = useState(null), [typed, setTyped] = useState(""), [noMic, setNoMic] = useState(false), [nl, setNl] = useState(null);
   const rec = useRef(null), inp = useRef(null), doneT = useRef(0), demoT = useRef([]);
-  const stopDemo = () => { demoT.current.forEach(clearTimeout); demoT.current = []; hush(); setNl(null); dispatchEvent(new CustomEvent("north:voice-hi", { detail: null })); };
+  const waitN = useRef(false), afterSay = useRef(null), demoReply = useRef(null); // talking with North (below)
+  const stopDemo = () => { demoT.current.forEach(clearTimeout); demoT.current = []; hush(); setNl(null); dispatchEvent(new CustomEvent("north:voice-hi", { detail: null }));
+    if (waitN) { waitN.current = false; afterSay.current = null; demoReply.current = null; } };
   useEffect(() => { bus.set = (v) => { clearTimeout(doneT.current); stopDemo(); setDid(null); setHeard(""); setTyped(""); set(v); };
     bus.say = (t) => { if (seen(t)) return; clearTimeout(doneT.current); set({ k: Date.now(), over: true }); setDid(t); doneT.current = setTimeout(() => { set(null); setDid(null); }, 1700); };
     return () => { bus.set = null; bus.say = null; }; }, []);
@@ -154,18 +146,48 @@ export function VoiceLayer({ onAsk }) {
     const blur = () => { clearTimeout(holdT.current); held.current = null; };
     addEventListener("keydown", down, true); addEventListener("keyup", up, true); addEventListener("blur", blur);
     return () => { removeEventListener("keydown", down, true); removeEventListener("keyup", up, true); removeEventListener("blur", blur); }; }, []);
-  const run = (t0) => { if (s && s.to) { s.to(t0); return "Sent"; } const r = runCommand(t0); if (r) return r; const t = atAgents(t0); const h = sayHere(t); if (h) return h; onAsk && onAsk(t); return "Asked North"; };
+  // talking with North (Seth, Dec 21: "the one thing that i believe is missing is voice"): a question asked out loud is answered out loud.
+  // The answer (the plan card, voice-reply) says what North says and what lights up as it says it, then what to listen for; the
+  // bar listens for your reply on its own, and North says what it did. waitN: a question has gone to North and the bar is waiting
+  const run = (t0) => { if (s && s.to) { const r = s.to(t0);
+      // said into a conversation with North (its reply bar's voice): its answer comes back out loud too; to people, it's just sent
+      if (!s.conv && !document.documentElement.classList.contains("chat-people")) { window.__northVoiceAsk = Date.now(); waitN.current = true; }
+      return typeof r === "string" ? r : "Sent"; } const r = runCommand(t0); if (r) return r; const t = atAgents(t0); const h = sayHere(t); if (h) return h;
+    window.__northVoiceAsk = Date.now(); waitN.current = true; onAsk && onAsk(t); return "Asked North"; };
+  // North saying a few lines: each comes on word by word at a speaking pace while its voice says it, lighting what it's about as it starts
+  const play = (segs) => new Promise((done) => { let at = 0; const T = (ms, f) => demoT.current.push(setTimeout(f, (at += ms)));
+    segs.forEach((g, n) => { const w = g.text.split(" ");
+      T(n ? 380 : 0, () => { setDid(null); setHeard(""); setNl(""); speak(g.text); if ("hi" in g) dispatchEvent(new CustomEvent("north:voice-hi", { detail: g.hi })); });
+      w.forEach((_, i) => T(i === 0 ? 120 : 250 + Math.min(110, w[i - 1].length * 11) + (/[,:]$/.test(w[i - 1]) ? 170 : /[.?]$/.test(w[i - 1]) ? 300 : 0), () => setNl(w.slice(0, i + 1).join(" ")))); });
+    T(800, () => done()); });
+  // then listening for your reply: the same bar, your words flowing in (or typed, where there's no microphone), and North's answer
+  const listenFor = (ask) => { setNl(null); setDid(null); setHeard(""); setTyped("");
+    const to = (t) => { const r = ask(t); if (!r) { afterSay.current = null; return null; } afterSay.current = r.say ? { say: r.say, next: r.more ? ask : null } : null; return r.did || "Done"; };
+    const scripted = demoReply.current; demoReply.current = null;
+    set({ k: Date.now(), to: (t) => { const r = to(t); if (r) return r; window.__northVoiceAsk = Date.now(); waitN.current = true; onAsk && onAsk(atAgents(t)); return "Asked North"; }, scripted: !!scripted, conv: true });
+    if (scripted) { const w = scripted.split(" "); let at = 0; const T = (ms, f) => demoT.current.push(setTimeout(f, (at += ms)));
+      w.forEach((_, i) => T(i === 0 ? 900 : 260 + Math.min(120, w[i - 1].length * 12), () => setHeard(w.slice(0, i + 1).join(" "))));
+      T(700, () => finishRef.current(scripted.replace(/\.$/, ""))); } };
+  useEffect(() => { const h = (e) => { if (!sRef.current || !waitN.current || !e.detail) return; waitN.current = false; clearTimeout(doneT.current);
+      const { segs, ask } = e.detail; play(segs).then(() => { dispatchEvent(new CustomEvent("north:voice-hi", { detail: null })); if (ask) listenFor(ask); else doneT.current = setTimeout(() => { set(null); setNl(null); }, 900); }); };
+    addEventListener("north:voice-reply", h); return () => removeEventListener("north:voice-reply", h); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const finishRef = useRef(null);
   const finish = (text) => { const t = (text || "").trim(); try { rec.current && rec.current.abort(); } catch {} rec.current = null;
     if (!t) { set(null); return; }
     // what it did that you can already see (a page or a conversation opening) folds the bar away now, with no line or tick
     const r = run(t); if (seen(r)) { set(null); setDid(null); setHeard(""); return; }
-    setDid(r); set((v) => v && { ...v, over: true }); doneT.current = setTimeout(() => { set(null); setDid(null); }, 1700); };
+    setDid(r); set((v) => v && { ...v, over: true });
+    // after your reply North says what it did, and listens again when it asked you something ("Want me to hand off the rest?")
+    if (afterSay.current) { const { say, next } = afterSay.current; afterSay.current = null; doneT.current = setTimeout(() => play([{ text: say }]).then(() => { if (next) listenFor(next); else { set(null); setNl(null); setDid(null); } }), 900); return; }
+    doneT.current = setTimeout(() => { waitN.current = false; set(null); setDid(null); }, waitN.current ? 7000 : 1700); };
   finishRef.current = finish;
   useEffect(() => { bus.finish = () => { if (rec.current) finishRef.current(heardRef.current); }; bus.on = () => !!sRef.current && !sRef.current.over; return () => { bus.finish = null; bus.on = null; }; }, []);
   // the example: each line said at a speaking pace (a beat per word, a breath at commas), run, answered, then the next
   useEffect(() => {
     if (!s || !s.demo) return;
+    if (s.demo.conv) { setNoMic(false); demoReply.current = s.demo.reply; const w = s.demo.ask.split(" "); let at = 500; const T = (ms, f) => demoT.current.push(setTimeout(f, (at += ms)));
+      w.forEach((_, i) => T(i === 0 ? 380 : 210 + Math.min(120, w[i - 1].length * 12), () => setHeard(w.slice(0, i + 1).join(" "))));
+      T(700, () => finishRef.current(s.demo.ask)); return; }
     setNoMic(false); let at = 500; const T = (ms, f) => demoT.current.push(setTimeout(f, (at += ms)));
     s.demo.forEach((st, n) => {
       if (st.wait) { T(st.wait, () => {}); return; }
@@ -185,7 +207,7 @@ export function VoiceLayer({ onAsk }) {
     return stopDemo;
   }, [s && s.k]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!s || s.over || s.demo) return;
+    if (!s || s.over || s.demo || s.scripted) return;
     setTimeout(() => inp.current && inp.current.focus(), 0);
     if (!SR) { setNoMic(true); return; }
     let r; try { r = new SR(); } catch { setNoMic(true); return; }
@@ -233,7 +255,7 @@ export function VoiceLayer({ onAsk }) {
     m(); addEventListener("resize", m); root.classList.add("is-vx");
     return () => { clearInterval(watch); removeEventListener("resize", m); root.classList.remove("is-vx", "is-vx-here"); if (under) under.removeAttribute("data-vx-under"); }; }, [!!s]);
   if (typeof document === "undefined") return null;
-  const typing = !s?.demo && noMic, listening = !!s && !did && !typing && nl == null;
+  const typing = !s?.demo && !s?.scripted && noMic, listening = !!s && !did && !typing && nl == null;
   const ph = s && (s.demo ? "Listening…" : s.to ? "Listening for your reply…" : "Listening…");
   return createPortal(
     <AnimatePresence>{s && (
@@ -254,7 +276,7 @@ export function VoiceLayer({ onAsk }) {
                 <span>{did}</span></motion.p>
               : typing ? <motion.form key="f" className="vx-f" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ duration: 0.3 }} onSubmit={(e) => { e.preventDefault(); finish(typed); }}>
                   <input ref={inp} value={typed} autoComplete="off" aria-label="What you'd say" placeholder={s.to ? "Type your reply" : `Try “${exFor()[(s.k / 1000 | 0) % exFor().length]}”`} onChange={(e) => setTyped(e.target.value)} />
-                  {!typed && <button type="button" className="vx-ex" onClick={() => voice.demo(demoFor())}>Play example</button>}
+                  {!typed && !s.to && <button type="button" className="vx-ex" onClick={() => voice.demo(demoFor())}>Play example</button>}
                 </motion.form>
               : <motion.div key={`h${s.k}`} className="vx-said" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ duration: 0.3 }}><Line text={heard} ph={ph} /></motion.div>}
           </AnimatePresence>
@@ -281,3 +303,4 @@ export const bodyFor = (d, ppl) => { const cap = (s) => s.charAt(0).toUpperCase(
 if (typeof window !== "undefined") window.__northSayHere = (t) => runCommand(t) || sayHere(atAgents(t)) || (dispatchEvent(new CustomEvent("north:talk", { detail: { text: atAgents(t) } })), "Asked North"); // the bar's own path, for tests
 if (typeof window !== "undefined") window.__northSay = (t) => runCommand(t); // for tests
 if (typeof window !== "undefined") window.__northVoiceDemo = () => voice.demo(demoFor()); // the example, for tests
+if (typeof window !== "undefined") window.__northVoiceTalk = (ask, reply) => voice.demo({ conv: true, ask, reply }); // a talk with any reply, for tests

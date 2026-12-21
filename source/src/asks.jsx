@@ -7,7 +7,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, animate } from "motion/react";
 import { dayAgenda, NOW_MIN, TODAY, Seg2, taskFile, isDone, useSt } from "./meetings.jsx";
-import { DONE as CALLS, useDone } from "./mchat.jsx";
+import { DONE as CALLS, useDone, DECISIONS } from "./mchat.jsx";
 import { pickOpt } from "./files.jsx"; // a slide picked by voice // the calls you've made (read at render: mchat.jsx imports this file)
 import { Av, DotSphere, LetterLight, useGoals, HO_GO } from "./goals.jsx";
 import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked.js";
@@ -293,6 +293,38 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   // what North is talking about comes into view as it says it (the card can be taller than the chat)
   useEffect(() => { if (!said || !rootR.current) return; const pair = rootR.current.closest(".plc-pair"); if (!pair) return;
     const el = said.take ? pair.querySelector(".plc-take") : pair.querySelector(".plc-yc"); if (el) { dispatchEvent(new Event("north:unstick")); el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }, [said]);
+  // asked out loud (voice.jsx sets __northVoiceAsk), the card answers out loud: what North says, what lights as it says it, and
+  // what it listens for after. Every item that needs you carries North's recommendation, so a yes does all of it
+  const ent = React.useContext(CardEnter), voiced = useRef(false), lastVoice = useRef(null);
+  const NUM = ["No", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve"], num = (n) => (NUM[n] || String(n)).toLowerCase(), Num = (n) => NUM[n] || String(n);
+  const about = (t) => String(t).replace(/^(OK|Pick|Approve|Review|Answer)\s+/i, ""), capF = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const recOf = (x) => { if (x.goTo) { const tf = taskFile(x.key, String(x.k).replace(/^prep-/, "")); if (!tf || isDone(tf.task)) return null; const t = tf.task, w = tf.work;
+      if (t.opts) { const o = t.opts.find((q) => q.rec) || t.opts.find((q) => /next steps/i.test(q.l)) || t.opts[0], i = t.opts.indexOf(o);
+        return { x, say: `For ${about(x.t)}, I’d go with ${o.l}.`, do: (pick = i) => { if (isDone(t)) return; pickOpt(t.k, pick); tf.ok(); }, opts: t.opts }; }
+      if (w && w.j.kind === "images") return { x, say: `${capF(about(x.t))} are ready, so I’d OK them.`, do: () => { if (!isDone(t)) tf.ok(); } };
+      return { x, say: `${capF(x.t)} is yours to do.`, do: null }; }
+    const m = DECISIONS().find((d) => d.k === x.k); if (!m || CALLS.did[m.k]) return null; const o = m.opts.find((q) => q.rec) || m.opts[0];
+    return { x, say: `For ${x.t.charAt(0).toLowerCase() + x.t.slice(1)}, I’d ${String(o.l).charAt(0).toLowerCase() + String(o.l).slice(1)}.`, do: () => { if (CALLS.did[m.k]) return; CALLS.did[m.k] = o.done || "Done"; CALLS.on.forEach((f) => f()); } }; };
+  const brief = () => { const a = left.length, recs = yours.filter((x) => plan.yours.includes(x)).map(recOf).filter(Boolean), b = recs.length, n = a + b;
+    const segs = [{ text: `${Num(n)} ${n === 1 ? "thing" : "things"} today.`, hi: null }];
+    if (a) segs.push({ text: `I can take ${a === n ? "all of them" : num(a) + (a === 1 ? "" : " of them")}, and I’ve matched each one to who’d do it.`, hi: { take: true } });
+    if (b) { segs.push({ text: `${Num(b)} ${b === 1 ? "needs" : "need"} you.`, hi: { yours: true } }); recs.forEach((r) => segs.push({ text: r.say, hi: { t: String(r.x.t).toLowerCase() } })); }
+    segs.push({ text: "Want me to go ahead?", hi: null });
+    const clear = (rs) => { rs.forEach((r) => r.do && r.do()); };
+    const ask = (raw) => { const t = String(raw).toLowerCase().replace(/[.!?,]+/g, " ").replace(/\s+/g, " ").trim();
+      if (/^(no|nope|not now|later|stop|that'?s all|never ?mind|hold on|wait)\b/.test(t)) return { did: "Not now", say: "Okay. It’s all here when you want it." };
+      const one = recs.find((r) => r.do && (/\bvisuals?\b/.test(t) && /visual/i.test(r.x.t) || (r.opts && /\b(end|go|close) (on|with)\b/.test(t))));
+      if (one && !/\b(all|everything|go ahead)\b/.test(t)) { let pick; if (one.opts) { const m = /\b(?:end|go|close) (?:on|with) (.+)$/.exec(t); pick = m ? one.opts.findIndex((q) => q.l.toLowerCase().includes(m[1].replace(/^the /, ""))) : -1; }
+        one.do(pick != null && pick >= 0 ? pick : undefined); lastVoice.current = [one];
+        return { did: one.opts ? `Ending on ${one.opts[pick >= 0 ? pick : one.opts.indexOf(one.opts.find((q) => q.rec) || one.opts[0])].l}` : "OK’d", say: a ? "Done. Want me to do the rest?" : "Done.", more: !!a }; }
+      if (/\b(just|only)\b|\bhand (them|those|it) off\b|\bthe (eight|8|rest)\b/.test(t) && a) { go(); return { did: `Handing off ${a === 1 ? "it" : `all ${a}`}`, say: `Done. ${a === 1 ? "It’s" : `${Num(a)} are`} handed off. ${b ? `The ${b === 1 ? "one" : num(b)} that need${b === 1 ? "s" : ""} you ${b === 1 ? "is" : "are"} still here.` : ""}`.trim() }; }
+      if (/^(yes|yeah|yep|sure|ok|okay|do it|go ahead|go for it|please do|sounds good|all of it|everything)\b/.test(t) || /\bgo ahead\b/.test(t)) {
+        if (a) go(); later(1400, () => clear(recs)); lastVoice.current = recs;
+        return { did: a ? `Handing off all ${a}` : "Done", say: `Done. ${a ? `${Num(a)} ${a === 1 ? "is" : "are"} handed off` : ""}${a && b ? ", and " : ""}${b ? `${b === 2 ? "both" : b === 1 ? "the one" : "all " + num(b)} of yours ${b === 1 ? "is" : "are"} cleared` : ""}. I’ll tell you when anything moves.` }; }
+      return null; };
+    return { segs, ask }; };
+  useEffect(() => { if (voiced.current || !ent || !ent.live || !ent.show || onClose) return; if (typeof window === "undefined" || Date.now() - (window.__northVoiceAsk || 0) > 9000) return;
+    voiced.current = true; const t = setTimeout(() => dispatchEvent(new CustomEvent("north:voice-reply", { detail: brief() })), 650); return () => clearTimeout(t); }, [ent && ent.show]); // eslint-disable-line react-hooks/exhaustive-deps
   const saidRow = (x, yours) => !!said && (yours ? said.yours || (said.t && String(x.t || x.does || "").toLowerCase().includes(said.t)) : !!said.take);
   const actK = (x) => (x.goTo ? `task-${String(x.k).replace(/^prep-/, "")}` : `call-${x.k}`);
   const isOff = (x) => { if (x.goTo) { const tf = taskFile(x.key, String(x.k).replace(/^prep-/, "")); return !!(tf && isDone(tf.task)); } return !!CALLS.did[x.k]; };

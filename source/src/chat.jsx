@@ -1385,6 +1385,11 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
     return () => ts.forEach(clearTimeout);
   }, [!!a.pending]);
   const [shown, textDone, textP] = useStream(a.text, phase !== "think" && live, M.chat.wordMs, live);
+  // asked out loud, North says its answer out loud as it writes it (voice.jsx: the bar is waiting for it): its first two sentences
+  useEffect(() => { if (!live || phase !== "text" || typeof window === "undefined" || Date.now() - (window.__northVoiceAsk || 0) > 12000) return;
+    const plain = String(a.text || "").replace(/\*\*/g, "").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/\s+/g, " ").trim();
+    const sent = (plain.match(/[^.!?]+[.!?]+(\s|$)/g) || [plain]).slice(0, 2).map((x) => x.trim()).filter(Boolean);
+    if (sent.length) dispatchEvent(new CustomEvent("north:voice-reply", { detail: { segs: sent.map((text) => ({ text })) } })); }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
   // the chart comes in as the words finish (about 90% in), overlapping the last of them, not after a pause
   const near = phase === "done" || (phase === "text" && textP >= 0.9);
   // no skeleton phase: North thinks, writes, and then the chart arrives and draws itself on (like the charts on the pages)
