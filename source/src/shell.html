@@ -1463,9 +1463,9 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 /* full-screen chat: fills the page card's frame, one centred reading column, nothing blurred behind it */
 .app { transition: grid-template-columns var(--shift-d, .55s) var(--shift-e, cubic-bezier(.25,1,.5,1)) !important; }
 .chat-shell.is-full { background: rgba(255,255,255,var(--full-a, .94)); box-shadow: none; cursor: default; }
-.chat-shell.is-full .chat-head { cursor: default; }
+.chat-shell.is-full .chat-head { cursor: default; height: 64px; } /* the page's own head height (.topbar's 64): its icons sit on the sidebar's line, as every page's do (Seth, Dec 21: "why aren't these aligned the collapse icons") */
 .chat-shell.is-full .chat-list { padding: 28px max(28px, calc((100% - var(--col, 760px)) / 2)) 16px; gap: 24px; }
-.chat-shell.is-full .chat-compose { padding: 8px max(16px, calc((100% - var(--col, 760px)) / 2 - 12px)) 20px; }
+.chat-shell.is-full .chat-compose { padding: 8px max(28px, calc((100% - var(--col, 760px)) / 2)) 20px; } /* the field's edges are the column's: the same left and right as the messages (Seth, Dec 21: "the alignment is off") */
 .chat-shell.is-full .chat-hint { display: none; }
 /* rich cards in full-screen chat: the numbers and rows behind the chart sit inline */
 .cc-more .cc-stats > div { min-width: 0; }
@@ -2456,7 +2456,7 @@ button.gc-go:disabled { opacity: .35; }
 
 /* with the chats column, the thread and the field keep their full width in the space that's left */
 .chat-shell.has-chats .chat-list { padding-left: max(28px, calc((100cqw - 264px - var(--col, 760px)) / 2)) !important; padding-right: max(28px, calc((100cqw - 264px - var(--col, 760px)) / 2)) !important; }
-.chat-shell.has-chats .chat-compose { padding-left: max(16px, calc((100cqw - 264px - var(--col, 760px)) / 2 - 12px)) !important; padding-right: max(16px, calc((100cqw - 264px - var(--col, 760px)) / 2 - 12px)) !important; }
+.chat-shell.has-chats .chat-compose { padding-left: max(28px, calc((100cqw - 264px - var(--col, 760px)) / 2)) !important; padding-right: max(28px, calc((100cqw - 264px - var(--col, 760px)) / 2)) !important; }
 
 /* a new chat: under the field, what's moving right now as quiet lines (no pills); each line changes as things move */
 .chat-moving { display: flex; flex-direction: column; margin-top: 22px; }
@@ -3183,8 +3183,7 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 
 /* the chat as a job's thread: its header names who owns the work and the work */
 .chat-head .ch-jt { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.chat-head .ch-jt b { font-weight: 600; color: var(--navy); flex: none; }
-.chat-head .ch-jt span:last-child { font-size: 13px; color: var(--f3, #7a8794); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-head .ch-jt b { min-width: 0; font-weight: 600; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* the work's name is the title, nothing beside it */
 
 /* quiet by default: the Watch offer is only made in full screen, where there's room beside the chart; never over a chart in the pop-out or dock */
 .chat-shell:not(.is-full) .ob-tip { display: none !important; }
@@ -4684,7 +4683,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .chat-shell.has-chats.nav-off :is(.chat-list, .chat-compose) { margin-left: 0; }
 .chat-shell.is-full.has-chats.nav-off .ch-index { left: 0; }
 .chat-shell.has-chats.nav-off .chat-list { padding-left: max(28px, calc((100cqw - var(--col, 760px)) / 2)) !important; padding-right: max(28px, calc((100cqw - var(--col, 760px)) / 2)) !important; }
-.chat-shell.has-chats.nav-off .chat-compose { padding-left: max(16px, calc((100cqw - var(--col, 760px)) / 2 - 12px)) !important; padding-right: max(16px, calc((100cqw - var(--col, 760px)) / 2 - 12px)) !important; }
+.chat-shell.has-chats.nav-off .chat-compose { padding-left: max(28px, calc((100cqw - var(--col, 760px)) / 2)) !important; padding-right: max(28px, calc((100cqw - var(--col, 760px)) / 2)) !important; }
 .chat-shell.is-full.has-chats.has-doc.nav-off { --doc-c: calc((100cqw - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
 .ch-nav { margin-left: -6px; }
 /* too narrow for the list, the talk and a file side by side (a small laptop): the list folds away while a file is open, in step with
@@ -4699,7 +4698,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 /* --doc-l, set with --doc-w on every frame of the file's move (files.jsx edge), is the column's left edge on its way over */
 .chat-shell.is-full.has-doc { --doc-x: var(--doc-l, max(28px, var(--doc-c))); }
 .chat-shell.is-full.has-doc .chat-list { padding-left: var(--doc-x) !important; padding-right: calc(var(--doc-w, 0px) + var(--doc-x)) !important; }
-.chat-shell.is-full.has-doc .chat-compose { padding-left: max(16px, calc(var(--doc-x) - 12px)) !important; padding-right: calc(var(--doc-w, 0px) + max(16px, calc(var(--doc-x) - 12px))) !important; }
+.chat-shell.is-full.has-doc .chat-compose { padding-left: var(--doc-x) !important; padding-right: calc(var(--doc-w, 0px) + var(--doc-x)) !important; }
 .chat-shell.is-full.doc-out .chat-compose { transition: padding .5s cubic-bezier(.32,.72,0,1); }
 /* a conversation's top is just its title, beside everyone in it */
 .gw-item .fx-h.is-bare { align-items: center; }
@@ -4852,7 +4851,6 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .sdw-im { --trk: transparent; }
 .sdw-im .im-c:disabled { background: linear-gradient(100deg, var(--line) 0%, var(--line) 30%, #f6ddd8 42%, #e4dcf3 50%, #d6eaea 58%, var(--line) 70%, var(--line) 100%); background-size: 300% 100%; animation: cc-shim 1.8s cubic-bezier(.4,0,.2,1) infinite; cursor: default; }
 .sdw-im .im-c em { display: none; }
-.sdw-im .im-c:not(:disabled) { cursor: default; }
 .sdw-pk .pk { padding: 0; }
 .sdw-im .im { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
 .sdw-im .im-c { position: relative; padding: 0; border: 0; background: none; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 5; cursor: pointer; transition: opacity .2s; }
@@ -4868,11 +4866,26 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .sdw-opt > .sd-fit { border-radius: 10px; box-shadow: inset 0 0 0 .5px var(--edge); transition: box-shadow .2s; }
 @media (hover: hover) { .sdw-opt:hover > .sd-fit { box-shadow: inset 0 0 0 .5px var(--edge), 0 14px 28px -18px rgba(9,53,85,.3); } }
 .sdw-opt > span { font: var(--type-group); color: var(--words); }
+/* one visual opened big, grown out of its thumbnail (files.jsx SideImages): as big as the pane lets it stand whole, the three names under
+   it to move between them, the way back above it */
+.sdw-big { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; }
+.sdw-bk { display: inline-flex; align-items: center; gap: 6px; padding: 0; border: 0; background: none; font: var(--type-group); color: var(--move); cursor: pointer; }
+.sdw-bigt { display: block; width: min(100%, calc((100vh - 340px) * .8)); aspect-ratio: 4 / 5; padding: 0; border: 0; border-radius: 12px; background: none; overflow: hidden; cursor: zoom-out; }
+.chat-shell .sdw-bigt { width: min(100%, calc((100vh - 520px) * .8)); } /* in a thread it fits whole between the header and the bar, with the names, the line and the tray under it (about 520px of them): the thread never has to scroll to show it */
+.sdw-bigt svg { display: block; width: 100%; height: 100%; }
+.sdw-bign { display: flex; gap: 20px; }
+.sdw-bign button { padding: 0; border: 0; background: none; font: var(--type-group); color: var(--label); cursor: pointer; }
+.sdw-bign button.is-on { color: var(--words); }
+.sdw-bign button:disabled { cursor: default; opacity: .5; }
+.sdw-im .im-c:not(:disabled) { cursor: zoom-in; }
 .sdw-work { max-width: 560px; } /* a chart in the panel stays the size it reads at, however wide the window */
 .sdw-work .jw { display: flex; flex-direction: column; gap: 20px; }
 .sdw-work .jw-h { display: none; } /* its state is the panel's eyebrow */
 .sdw-work .jw-finds { order: -1; } /* what it found, right under the title */
 .sdw-work .jw-finds .jw-r { margin: 0; font-size: 16px; line-height: 24px; color: var(--words); }
+/* the work's words, wherever it opens: one style, the reading text's (Seth, Dec 21: "we should unify the type styling") */
+:is(.chat-shell, .mjobp-work) :is(.jw-r, .jw-x) { font: var(--type-detail); color: var(--words); }
+:is(.chat-shell, .mjobp-work, .sdw-work) .jw-viz:has(.sdw-im, .sdw-big) { margin: 0; } /* visuals sit on the column's edges (a chart's -2px is for its stroke) */
 .sdw-work .jv-range.is-bare { margin-top: -11%; } /* the chart's own numbers aren't drawn: its top comes up to its line */
 .sdc-sit { margin: 0; font-size: 15px; line-height: 22px; color: var(--words); }
 .sdc-o { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; box-shadow: inset 0 .5px 0 var(--line); }
@@ -5205,6 +5218,9 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .fm-h > div:first-child > :not(.fm-eye) { grid-column: 1 / -1; }
 .fm-h .fm-eye { grid-column: 1; grid-row: 1; display: block; min-height: 0; margin: 0; font-size: 13px; line-height: 28px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fm-h h2 { margin-top: 6px; }
+/* the eyebrow is the title's label, so it sits on it: one --step-on between their lines, not the head's 16px row gap plus 6
+   (Seth, Dec 21: "From lisa due wednesday. should be closer"). The phone puts its eyebrow under the title and keeps its own */
+html:not(.is-mobile) .fm-h .fm-eye + h2 { margin-top: calc(var(--step-on) - 16px); }
 .fm-back { display: inline-flex; align-items: center; gap: 6px; height: 28px; margin-left: -8px; padding: 0 8px; border: 0; border-radius: 7px; background: none; font: inherit; color: var(--navy); cursor: pointer; vertical-align: top; }
 
 .fm-eye .fm-sep { display: inline-block; vertical-align: middle; margin: 0 10px 0 4px; }
@@ -9758,6 +9774,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 
 /* a file that takes over the page: it sits exactly on the main panel (the sidebar stays), as a page you went into */
 .fm.is-page { box-shadow: none; z-index: 40; }
+.fm.is-page.is-over { z-index: 62; } /* something to act on, opened from the chat: over the whole chat (the chat-shell is 61), its list of conversations too */
 /* North docked beside a file page: the page makes room (it starts where the dock ends) instead of the chat covering it */
 .fm.is-page { transition: left .4s cubic-bezier(.32,.72,0,1), width .4s cubic-bezier(.32,.72,0,1); }
 .chat-dock .fm.is-page { left: var(--chat-dock) !important; width: calc(100vw - var(--chat-dock) - var(--fm-rgap, 13px)) !important; }

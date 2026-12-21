@@ -813,6 +813,8 @@ async function naSteer(id, note) {
   return steerLocal(j, note); }
 if (typeof window !== "undefined") window.__northAgents = {
   Made: (p) => <PeekMade {...p} />, steer: (id, note) => naSteer(id, note), Images: (p) => <ImageSet {...p} />,
+  // one visual on its own (a task's panel lays them out and opens one big): its picture, and the set it belongs to
+  Tile: (p) => <ImgTile {...p} />, Visuals: (p) => <VisualSet {...p} />, get IMGS() { return IMG; },
   // a hand-off reported done (asks.jsx landReport): its job is done too, so opening it from the report shows the finished work,
   // never a job still at 67% under a row that says Done
   finish(title) { naUpdate((js) => js.map((j) => (j.t === title && j.st !== "done" ? { ...j, st: "done", prog: 1, at: "Just now" } : j))); },
@@ -1303,6 +1305,35 @@ export function ImageSet({ j, big, sel, onSel }) {
         return <button key={t.k} className={`im-c${sel === i ? " is-sel" : ""}`} disabled={!big || p < 1} onClick={() => onSel && onSel(sel === i ? null : i)}><ImgTile t={t} p={p} big={big} />{p < 1 && p > 0 && <em>Drawing…</em>}</button>; })}
     </div>
   );
+}
+// a visuals job's work, wherever it's opened (its thread, the side panel, the phone): the three visuals, each its own name under
+// it; one opens big, grown out of its thumbnail, with the others a step away (Seth, Dec 21: "i need the option to click into the
+// visual seeing a thumbnail is not sufficient enough"). Esc or "All three" puts it back. The visuals are the work, so they lead:
+// never a goal chart in their place (Seth, Dec 21: "this chart doesn't make sense")
+const IMG_L = { time: "The time", seat: "The seat", yes: "One-tap confirm" };
+function VisualSet({ j }) {
+  const made = j.st === "done" ? 3 : (j.prog || 0) * 3, pOf = (i) => Math.max(0, Math.min(1, made - i));
+  const [big, setBig] = useState(null);
+  // one Back arrow on the page (Seth, Dec 21: "there are so many back arrows. it should be one back arrow"): while a visual is open
+  // big, the page's Back (or the thread's) takes you back to all three; Esc does the same, and so does clicking the big one
+  useEffect(() => { if (big == null) return; const k = (e) => { if (e.key === "Escape") { e.stopImmediatePropagation(); setBig(null); } if (e.key === "ArrowRight") setBig((b) => Math.min(IMG.length - 1, b + 1)); if (e.key === "ArrowLeft") setBig((b) => Math.max(0, b - 1)); };
+    const bk = (e) => { e.preventDefault(); setBig(null); };
+    addEventListener("keydown", k, true); addEventListener("north:back-step", bk); return () => { removeEventListener("keydown", k, true); removeEventListener("north:back-step", bk); }; }, [big]);
+  const T = { duration: 0.45, ease: [0.32, 0.72, 0, 1] }; // MSPEC's open (the side panel's own curve)
+  // opened big in a thread, the thread keeps its top in view (the chat follows new content down; this is the work, read from its top)
+  const top = useRef(null);
+  useLayoutEffect(() => { const el = top.current, sc = el && el.closest(".chat-list"); if (!sc || big == null) return;
+    dispatchEvent(new Event("north:unstick")); // chat.jsx: stop following new content (as scrolling up yourself does)
+    const go = () => sc.scrollTo({ top: Math.max(0, sc.scrollTop + el.getBoundingClientRect().top - sc.getBoundingClientRect().top - 24) }); go(); const t = setTimeout(go, 480); return () => clearTimeout(t); }, [big]);
+  return <LayoutGroup id={`vis-${j.id}`}>
+    {big == null ? <div className="sdw-im" data-looking={j.id}><div className="im">{IMG.map((t, i) => <motion.button key={t.k} layoutId={`v-${j.id}-${t.k}`} transition={T} type="button" className="im-c" disabled={pOf(i) < 1} onClick={() => setBig(i)} aria-label={`Open ${IMG_L[t.k]}`}>
+        <ImgTile t={t} p={pOf(i)} big /></motion.button>)}</div>
+      <ol className="sdw-iml">{IMG.map((t) => <li key={t.k}>{IMG_L[t.k]}</li>)}</ol></div>
+    : <div className="sdw-big" data-looking={j.id} ref={top}>
+        <motion.button type="button" key={IMG[big].k} layoutId={`v-${j.id}-${IMG[big].k}`} transition={T} className="sdw-bigt" onClick={() => setBig(null)} aria-label="Back to all three"><ImgTile t={IMG[big]} p={pOf(big)} big /></motion.button>
+        <div className="sdw-bign">{IMG.map((t, i) => <button key={t.k} type="button" className={i === big ? "is-on" : ""} disabled={pOf(i) < 1} onClick={() => setBig(i)}>{IMG_L[t.k]}</button>)}</div>
+      </div>}
+  </LayoutGroup>;
 }
 // what an agent has on the go, as small previews of the things themselves: reports as pages, image jobs as tiles
 function MadeStrip({ jobs, onOpen }) {
@@ -2239,7 +2270,7 @@ function Receipt({ j, D, light, hp, onStart, onRead, onApprove, onPass, onGo, ma
   const Sec = ({ k: label, children }) => <div className="rc-sec">{label && <span className="rc-k">{label}</span>}{children}</div>; // called as a function below, so it never remounts
   // one block: title (above), what it is, where it came from, the chart and what it shows. Then a divider and the next step, if any.
   const descR = done && (j.revised || (!answer && !brief)) && deliveryOf(j).result ? deliveryOf(j).result : answer || null, desc = descR || brief;
-  const extra = done ? found.filter((t) => t !== answer) : [];
+  const extra = done ? found.filter((t) => t !== answer && !/^\w+ing\b/.test(t)) : []; // "Making the third one now" is over once it's done
   const caption = need?.answer ? need.answer.split(/(?<=\.)\s+/).filter((x, i) => !(i === 0 && /pace|target/.test(x))).join(" ") : whyOf(j);
   const nextT = NEXT[j.t] || null, canStart = (j.st === "wait" || j.st === "queue") && onStart;
   const hasNext = (need && (!j.approved || WORTH[need.id])) || nextT || led || canStart;
@@ -2313,7 +2344,7 @@ function findingsOf(j) {
   const hr = rowOf(j).row, found = th.filter((t) => !(t.includes(hr[1]) && t.includes(hr[4].replace(/^\S+\s+/, ""))));
   const done = j.st === "done", answer = done && jobKind(j) === "find" && th.length ? ([...th].reverse().find((t) => !/^\w+ing\b/.test(t)) || th[th.length - 1]) : null;
   const descR = done && (j.revised || (!answer && !brief)) && deliveryOf(j).result ? deliveryOf(j).result : answer || null, desc = descR || brief;
-  const extra = done ? found.filter((t) => t !== answer) : [];
+  const extra = done ? found.filter((t) => t !== answer && !/^\w+ing\b/.test(t)) : []; // "Making the third one now" is over once it's done
   const caption = need?.answer ? need.answer.split(/(?<=\.)\s+/).filter((x, i) => !(i === 0 && /pace|target/.test(x))).join(" ") : whyOf(j);
   return { desc, rich: !!descR, caption, extra };
 }
@@ -2322,15 +2353,17 @@ function JobWork({ id, bare }) {
   const j = naJobs().find((x) => x.id === id) || (NA.raw || []).find((x) => x.id === id); if (!j) return null;
   const a = AG[j.ag], d = j.st === "done" ? deliveryOf(j) : null, need = j.st === "need" && NEEDS.find((x) => x.id === j.need);
   const outbound = LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");
-  const viz = j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light bare={bare} />;
+  const viz = j.kind === "images" ? <VisualSet j={j} /> : j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light bare={bare} />;
   const st = j.st === "done" ? `Done${(j.v || 1) > 1 ? ` · v${j.v}` : ""}` : j.st === "run" ? `Working · ${stepTxt(j).toLowerCase()}${(j.v || 1) > 1 ? ` · v${j.v}` : ""}` : j.st === "need" ? "Needs you" : j.st === "wait" ? j.wait : "Up next";
   const F = findingsOf(j);
   return (
-    <div className="stg2 is-light jw">
-      <div className="jw-h"><span className={`jw-st is-${j.st}`}><i />{st}</span></div>
+    <div className="stg2 is-light jw" data-looking={j.id}>
+      {/* finished needs no word for it: the work is there (Seth, Dec 21: "no shit its done why do we need to see that") */}
+      {j.st !== "done" && <div className="jw-h"><span className={`jw-st is-${j.st}`}><i />{st}</span></div>}
       <div className="jw-viz">{viz}</div>
       <div className="jw-finds">
-        {F.desc && <p className="jw-r">{F.rich ? <Rich t={F.desc} /> : F.desc}</p>}
+        {/* the brief only restates the title every opening shows above it; what came out, or the call it needs, stays */}
+        {F.desc && (F.rich || need) && <p className="jw-r">{F.rich ? <Rich t={F.desc} /> : F.desc}</p>}
         {F.caption && <p className="jw-r">{<Rich t={F.caption} />}</p>}
         {F.extra.length > 0 && <ul className="jw-x">{F.extra.map((t) => <li key={t}><Rich t={t} /></li>)}</ul>}
       </div>

@@ -477,7 +477,7 @@ const EXPAND = "M8.5 2.5h3v3M5.5 11.5h-3v-3M11.5 2.5 8 6M2.5 11.5 6 8", SHRINK =
 // the top of an open file: who made it and what it is, then full view and close
 // the page under a breakdown, as the sidebar names it (its chosen row, less its count): what its Back says it goes to
 const pageUnder = () => { const r = document.querySelector("aside.side .nav-row.is-active"); return r ? r.textContent.replace(/\d+\s*$/, "").replace(/K$/, "").trim() || null : null; };
-function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, onBack, noFull, lead, pageBack, onPrev, backTo, actIn }) {
+function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, onBack, noFull, lead, pageBack, onPrev, backTo, actIn, noX }) {
   const bf = back && FILE_OF(back);
   // on the phone a file is a page you went into: the way out is Back, top left, where every phone page keeps it (the × goes)
   const phone = typeof document !== "undefined" && document.documentElement.classList.contains("is-mobile") && !side;
@@ -486,7 +486,7 @@ function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, 
       {phone && <button type="button" className="fm-mback" aria-label={bf ? `Back to ${bf.t}` : "Back"} onClick={bf ? onBack : onClose}><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--navy)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>}
       {/* an account needs no "who · kind · status" line over its name; the panel under it says what it is. Opened from
           inside another file, the eyebrow starts with the way back to it */}
-      <div><p className={`fm-eye${backTo ? " is-back" : ""}`}>{pageBack && !phone && !bf && <button type="button" className="fm-back fm-pback" aria-label={backTo ? `Back to ${backTo}` : "Back"} title="Back" onClick={onPrev || onClose}><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg>{backTo && <span>{backTo}</span>}</button>}{/* a breakdown's eyebrow is only its way back, named for where it goes: "North · Channel · October" said nothing its name and read don't (Seth, Dec 17: "cant we clean that up and make the same color as the arrow") */}{backTo && !phone ? null : <>{bf && <><button type="button" className="fm-back" onClick={onBack}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg>{bf.t}</button><i className="fm-sep" aria-hidden="true" /></>}{f.kind === "Account" ? "Account" : f.eye != null ? f.eye : <>{by}{f.kind ? ` · ${f.kind}` : ""}{f.n && !(f.st && /slides/.test(f.st)) ? ` · ${f.n} slides` : ""}{f.st ? ` · ${f.st}` : ""}</>}</>}</p><LongText as="h2" lines={2} text={f.t} />
+      <div><p className={`fm-eye${backTo ? " is-back" : ""}`}>{pageBack && !phone && !bf && <button type="button" className="fm-back fm-pback" aria-label={backTo ? `Back to ${backTo}` : "Back"} title="Back" onClick={() => { const ev = new CustomEvent("north:back-step", { cancelable: true }); dispatchEvent(ev); if (!ev.defaultPrevented) (onPrev || onClose)(); }}><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg>{backTo && <span>{backTo}</span>}</button>}{/* a breakdown's eyebrow is only its way back, named for where it goes: "North · Channel · October" said nothing its name and read don't (Seth, Dec 17: "cant we clean that up and make the same color as the arrow") */}{backTo && !phone ? null : <>{bf && <><button type="button" className="fm-back" onClick={onBack}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg>{bf.t}</button><i className="fm-sep" aria-hidden="true" /></>}{f.kind === "Account" ? "Account" : f.eye != null ? f.eye : <>{by}{f.kind ? ` · ${f.kind}` : ""}{f.n && !(f.st && /slides/.test(f.st)) ? ` · ${f.n} slides` : ""}{f.st ? ` · ${f.st}` : ""}</>}</>}</p><LongText as="h2" lines={2} text={f.t} />
         {/* an account says who they are in one line under its name */}
         {f.room && ROOMS[f.room] && (() => { const d = ROOMS[f.room].deal; return <p className="fm-sub">${d.arr}K · {d.agents} agents in {d.city} · {d.champ[0]}, {d.champ[1]}</p>; })()}</div>
       {(() => { const act = <div className="fm-act">
@@ -494,7 +494,7 @@ function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, 
         {phone && f.n > 0 && <button type="button" className="ibtn fx-i fm-play" aria-label="Present" onClick={() => dispatchEvent(new CustomEvent("north:present", { detail: { k: f.k, at: 0 } }))}><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.2 3.4v9.2a.6.6 0 0 0 .9.5l7.3-4.6a.6.6 0 0 0 0-1L6.1 2.9a.6.6 0 0 0-.9.5Z" fill="var(--navy)" /></svg></button>}
         {onComment && <button type="button" className="ibtn fx-i" aria-label="Comment" title="Comment (C)" onClick={onComment}>{I("M2.5 3.5h9v6h-5l-2.5 2v-2h-1.5z")}</button>}
         {!noFull && <button type="button" className="ibtn fx-i" aria-label={full ? "Exit full view" : "Full view"} title={full ? "Exit full view (F)" : "Full view (F)"} onClick={() => setFull(!full)}>{I(full ? SHRINK : EXPAND)}</button>}
-        {side ? <button type="button" className="ibtn fx-i" aria-label="Collapse panel" title="Collapse (Esc)" onClick={onClose}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--navy)" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1.75" y="2.25" width="10.5" height="9.5" rx="2" /><path d="M6.5 2.5v9M8.75 5.5 10.25 7l-1.5 1.5" /></svg></button>
+        {noX ? null : side ? <button type="button" className="ibtn fx-i" aria-label="Collapse panel" title="Collapse (Esc)" onClick={onClose}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--navy)" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="1.75" y="2.25" width="10.5" height="9.5" rx="2" /><path d="M6.5 2.5v9M8.75 5.5 10.25 7l-1.5 1.5" /></svg></button>
           : !phone && <button type="button" className="ibtn fx-i" aria-label="Close" title="Close (Esc)" onClick={onClose}>{I(CLOSE)}</button>}
         {extra && <><i className="fm-sep" aria-hidden="true" />{extra}</>}
       </div>;
@@ -610,7 +610,9 @@ const readFrac = () => { try { const v = parseFloat(localStorage.getItem("north:
 // move. Visuals to OK are the visuals; a slide to pick is the two slides; a call is the call; finished work is the work (Seth, Dec 21:
 // "this would not be a real usecase of something like this")
 const IMG_L = { time: "The time", seat: "The seat", yes: "One-tap confirm" };
-function SideAsk({ who, said }) { return said ? <p className="sdw-ask"><Av k={String(who || "north").toLowerCase()} size={20} /><span>“{said}”</span></p> : null; }
+// (who asked is the eyebrow, and the title is what they asked: their words aren't repeated under it. Seth, Dec 21: "why do i need the
+// quote and the title. they say the same thing")
+function SideAsk() { return null; }
 function SideWork({ job, task, call, by, onClose, side }) {
   const A = typeof window !== "undefined" && window.__northAgents, [sel, setSel] = useState(null), [ch, setCh] = useState(""), [sent, setSent] = useState({});
   if (call) return <SideCall k={call} onClose={onClose} />;
@@ -620,7 +622,7 @@ function SideWork({ job, task, call, by, onClose, side }) {
   if (job) return <div className="sdw"><div className="sdw-work">{A && A.JobWork({ id: job.id, bare: true })}</div></div>;
   const { task: t, work, said, who, ok, okL } = task, look = work && work.j.kind === "images", opts = t.opts;
   const go = () => { ok && ok(); onClose(); };
-  if (look) return <SideImages task={task} onClose={onClose} bar={side} />;
+  if (look) return <SideImages task={task} onClose={onClose} />;
   if (opts) return <SidePick task={task} />;
   return <div className="sdw">
     <SideAsk who={who} said={said} />
@@ -632,22 +634,15 @@ const AGENT_N = { marco: "Marco", riley: "Riley", orin: "Orin", calvin: "Calvin"
 // visuals to OK, beside the talk: the visuals themselves, made in front of you. While they're being made there's nothing to OK, only
 // the agent's line and a way to tell it what to change; the moves come when it's done (Seth, Dec 21: "there shouldnt be buttons
 // until its done creating. also i should be able to give feedback here")
-function SideImages({ task, onClose, bar }) {
-  const A = typeof window !== "undefined" && window.__northAgents, { work, said, who, ok, okL } = task;
-  const j = (A && A.jobs().find((x) => x.id === work.j.id)) || work.j, done = j.st === "done", name = AGENT_N[j.ag] || "Marco";
+function SideImages({ task, onClose }) {
+  const A = typeof window !== "undefined" && window.__northAgents, { work, ok, okL } = task;
+  const j = (A && A.jobs().find((x) => x.id === work.j.id)) || work.j, done = j.st === "done";
   useTick(!done); // the visuals fill in as it draws
   useEffect(() => { if (A && A.watch) A.watch(j.id); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  // beside a conversation, its own bar talks to the maker while this is open: one field, never a second one in the panel
-  useEffect(() => { if (!bar) return; dispatchEvent(new CustomEvent("north:bar-to", { detail: { placeholder: `Tell ${name} what to change…`, send: (t) => { if (A.jobs().find((x) => x.id === j.id)?.st === "done" && A.reopen) A.reopen(j.id); A.steer(j.id, t); } } }));
-    return () => dispatchEvent(new CustomEvent("north:bar-to", { detail: null })); }, [bar]); // eslint-disable-line react-hooks/exhaustive-deps
-  // the work in progress is North's own: the working mark and the step it's on (shimmering), and "Tell Marco what to change" opens the
-  // same note field as every job's (goals.jsx Peek), never a new one (Seth, Dec 21: "use our loading animation ... this is not how
-  // all our other chats look")
+  // the visuals themselves, the same set the job's thread shows (agents-concept.jsx VisualSet: click one to open it big)
   return <div className="sdw">
-    <SideAsk who={who} said={said} />
-    <div className="sdw-im">{A && A.Images({ j, big: true })}
-      <ol className="sdw-iml">{["time", "seat", "yes"].map((k) => <li key={k}>{IMG_L[k]}</li>)}</ol></div>
-    <div className="sdw-pk"><Peek c={{ kind: "job", k: `job-${j.id}`, j, d: A && A.detail ? A.detail(j.id) : null }} title={false} act={!bar} /></div>
+    {A && A.Visuals ? A.Visuals({ j }) : null}
+    {!done && <div className="sdw-pk"><Peek c={{ kind: "job", k: `job-${j.id}`, j, d: A && A.detail ? A.detail(j.id) : null }} title={false} act /></div>}
     <AnimatePresence initial={false}>{done && <motion.footer key="go" className="sdw-go" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
       <button type="button" className="rt-b is-pri" onClick={() => { ok && ok(); onClose(); }}>{okL}</button></motion.footer>}</AnimatePresence>
   </div>;
@@ -767,7 +762,7 @@ function SideDoc({ f, job, task, call, from, host, by, onClose, full0, back, onB
     <motion.div className={`sdoc${full ? " is-full" : ""}${drag ? " is-drag" : ""}`} role="dialog" aria-label={f.t} initial={shut} animate={go ? to : shut} exit={{ ...shut, transition: { duration: 0.5, ease: SX } }} transition={T} onUpdate={edge}>
       <div className="sdoc-p" style={{ width: to.width }}>
         <motion.div key={f.k} className="fm-in" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.12, duration: 0.25 } }} exit={{ opacity: 1 }}>
-          <DocHead side actIn={host.querySelector(".chat-head")} f={f} by={by} full={full} setFull={setFull} noFull={tight || act} onClose={onClose} onComment={act ? null : () => setCm(cm ? null : { pick: true })} extra={join} back={back} onBack={onBack} />
+          <DocHead side f={f} by={by} full={full} setFull={setFull} noFull={tight || act} noX={act} pageBack={act} onClose={onClose} onComment={act ? null : () => setCm(cm ? null : { pick: true })} extra={join} back={back} onBack={onBack} />
           <div className={`fm-b${doc && doc.slides ? " is-deck" : ""}`}>{act ? <SideWork side job={job} task={task} call={call} by={by} onClose={onClose} /> : <Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? <DeckView deck={doc} at={at} setAt={setAt} /> : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments>}</div>
         </motion.div>
       </div>
@@ -903,7 +898,7 @@ function AskOk({ ask, k, onClose }) {
     <button type="button" className="fm-ok-go" onClick={ok}>{ask.l}</button><button type="button" className="fm-ok-later" onClick={() => { dispatchEvent(new CustomEvent("north:file-later", { detail: { k } })); onClose(); }}>Not now</button></motion.div>;
 }
 // page: it takes over the page itself (the main panel, beside the sidebar), as a page you went into, not a window over everything
-export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask, page, job, task, play, view, at0 = 0, onPrev, backTo }) {
+export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask, page, act, call, job, task, play, view, at0 = 0, onPrev, backTo }) {
   // closing a page that took over: the sidebar unfolds at the very moment the page folds back into its row (one move, not a
   // close, then a slide, then the sidebar)
   const railed = useRef(false), unrail = () => { if (!railed.current) return; railed.current = false; const r = document.documentElement.classList; r.add("side-anim"); r.remove("is-rail"); setTimeout(() => r.remove("side-anim"), 640); };
@@ -941,15 +936,15 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
   return (
     <>
       {!(mr && !full) && <motion.div className="fm-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onClick={onClose} />}
-      <motion.div className={`fm hz${mr && !full ? " is-page" : ""}`} role="dialog" aria-label={f.t} {...(mr && !full ? pageMotion : { initial: { ...start, borderRadius: 14 }, animate: { ...to, borderRadius: 16 } })} {...(mr && !full ? {} : { exit: { ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } })}> {/* a page moves with the sidebar: the same .4s on the same curve */}
+      <motion.div className={`fm hz${mr && !full ? " is-page" : ""}${act ? " is-over" : ""}`} role="dialog" aria-label={f.t} {...(mr && !full ? pageMotion : { initial: { ...start, borderRadius: 14 }, animate: { ...to, borderRadius: 16 } })} {...(mr && !full ? {} : { exit: { ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } })}> {/* a page moves with the sidebar: the same .4s on the same curve */}
         {/* a file, a task, a breakdown or a routine wears the hierarchy on its own (the .hz on its root, not the page's html), so the
             page under it keeps its own until it's walked (Seth, Dec 17: "these screens now feel old with blue type everywhere") */}
         {/* laid out at its full size from the first frame, so the box uncovers it as it grows (no empty card, no reflow) */}
         <motion.div className="fm-in" style={{ width: to.width, height: to.height }} onScrollCapture={(e) => { const b = e.target; if (b.classList && b.classList.contains("fm-b")) e.currentTarget.classList.toggle("is-scrolled", b.scrollTop > 8); }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08, delay: 0.28 } }}>
-          <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} noFull={!!(job || task || play || view)} pageBack={!!(job || task || play || view)} onPrev={onPrev} backTo={backTo} lead={view && view.head ? view.head : null} onComment={job || task || play || view ? null : () => setCm(cm ? null : { pick: true })} />
+          <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} noX={!!act} noFull={!!(act || job || task || play || view)} pageBack={!!(act || job || task || play || view)} onPrev={onPrev} backTo={backTo} lead={view && view.head ? view.head : null} onComment={act || job || task || play || view ? null : () => setCm(cm ? null : { pick: true })} />
           {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
           {ask && !(mr && !full) && <AskOk ask={ask} k={f.k} onClose={onClose} />}
-          {task ? <div className="fm-b fm-b-need"><div className="sdw-page"><SideWork task={task} by={by} onClose={onClose} /></div></div> : view ? <div className="fm-b fm-b-need" key={view.id}><ViewPage v={view} /></div> : play ? <div className="fm-b fm-b-need"><PlayPage p={play} /></div> : job ? <div className="fm-b fm-b-need"><JobPage c={job} /></div> : ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} at0={at0} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
+          {act ? <div className="fm-b fm-b-need"><div className="sdw-page"><SideWork job={job} task={task} call={call} by={by} onClose={onClose} /></div></div> : task ? <div className="fm-b fm-b-need"><div className="sdw-page"><SideWork task={task} by={by} onClose={onClose} /></div></div> : view ? <div className="fm-b fm-b-need" key={view.id}><ViewPage v={view} /></div> : play ? <div className="fm-b fm-b-need"><PlayPage p={play} /></div> : job ? <div className="fm-b fm-b-need"><JobPage c={job} /></div> : ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} at0={at0} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
         </motion.div>
       </motion.div>
     </>
@@ -973,11 +968,16 @@ export function FileHost({ names }) {
       // the button that opened it closes it: the same thing asked for again, while it's open beside the talk, puts it away (Seth, Dec
       // 21: "if were going to open up like that clicking the button should close it")
       const same = (k) => oRef.current && oRef.current.host === e.detail.host && oRef.current.f.k === k;
-      if (cl && e.detail.host) { if (same(`call-${cl.k}`)) { setO(null); return; } setO({ f: { k: `call-${cl.k}`, t: cl.t, by: cl.who, kind: "Your call" }, call: cl.k, from: e.detail.from, host: e.detail.host, full: false, t: Date.now(), back: null }); return; }
+      // in a conversation it opens over the talk and Back puts it away (Seth, Dec 21: "i prefer it opening up on top and clicking back")
+      // something to act on takes the whole chat, its list of conversations too, as a page with one Back (Seth, Dec 21: "if were going
+      // to have it take over we just had one back arrow that went over the chat nav")
+      if (cl && e.detail.host) { if (same(`call-${cl.k}`)) { setO(null); return; } setO({ f: { k: `call-${cl.k}`, t: cl.t, by: cl.who, kind: "Your call", eye: `From ${names(cl.who)} · your call` }, act: true, call: cl.k, from: e.detail.from, host: null, page: true, full: false, t: Date.now(), back: null }); return; }
       const kindOf = (it) => (tk ? (it.task.late ? "Late" : `Due ${it.task.due}`) : "Done");
-      if ((c || tk) && e.detail.host) { const it = c || tk; if (same(it.k)) { setO(null); return; } setO({ f: { k: it.k, t: it.t, by: it.face, kind: kindOf(it) }, job: c || null, task: tk || null, from: e.detail.from, host: e.detail.host, full: false, t: Date.now(), back: null }); return; }
+      const DAY = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday" }, nm = (k) => names(k);
+      const eyeOf = (it) => (tk ? `From ${nm(it.face)} · ${it.task.late ? "late" : `due ${DAY[it.task.due] || it.task.due}`}` : `From ${nm(it.face)}`);
+      if ((c || tk) && e.detail.host) { const it = c || tk; if (same(it.k)) { setO(null); return; } setO({ f: { k: it.k, t: it.t, by: it.face, kind: kindOf(it), eye: eyeOf(it) }, act: true, job: c || null, task: tk || null, from: e.detail.from, host: null, page: true, full: false, t: Date.now(), back: null }); return; }
       // a task opened from a page (Your Day's Open) is its own page, grown out of its row
-      if (tk) { setO({ f: { k: tk.k, t: tk.t, by: tk.face, kind: kindOf(tk) }, task: tk, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
+      if (tk) { setO({ f: { k: tk.k, t: tk.t, by: tk.face, kind: kindOf(tk), eye: eyeOf(tk) }, task: tk, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
       if (c) { setO({ f: { k: c.k, t: c.t, by: c.face, kind: "Task" }, job: c, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
       // a page opened from inside a page (a deal from its stage's list) swaps in place and keeps the way back to it
       const vw = e.detail.view; if (vw) { const under = pageUnder(); const put = () => setO((c) => { const inV = c && c.view && !c.host; return { f: { k: `view-${vw.id}`, t: vw.t, by: "north", kind: vw.kind || "Breakdown", eye: vw.eye ?? null }, view: vw, under: inV ? c.under : under, page: true, from: inV ? c.from : e.detail.from, host: null, full: false, t: inV ? c.t : Date.now(), back: null, prev: inV ? c : null }; });
@@ -996,6 +996,6 @@ export function FileHost({ names }) {
   if (typeof document === "undefined") return null;
   return <>
     <AnimatePresence>{o && o.host && <SideDoc key={o.t} f={o.f} job={o.job} task={o.task} call={o.call} from={o.from} host={o.host} full0={o.full} min={o.min} by={names(o.f.by)} onClose={close} back={o.back} onBack={back} />}</AnimatePresence>
-    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} job={o.job} task={o.task} play={o.play} view={o.view} backTo={o.view ? (o.prev ? o.prev.f.t : o.under) : null} onPrev={o.prev ? () => turnPage(() => setO(o.prev), "file") : null} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => (o.page ? turnPage(() => { document.documentElement.classList.remove("fm-paged"); setO(null); }, "page") : setO(null))} />}</AnimatePresence>, document.body)}
+    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} act={!!o.act} call={o.call} job={o.job} task={o.task} play={o.play} view={o.view} backTo={o.view ? (o.prev ? o.prev.f.t : o.under) : null} onPrev={o.prev ? () => turnPage(() => setO(o.prev), "file") : null} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => (o.page ? turnPage(() => { document.documentElement.classList.remove("fm-paged"); setO(null); }, "page") : setO(null))} />}</AnimatePresence>, document.body)}
   </>;
 }

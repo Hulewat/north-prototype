@@ -3038,12 +3038,10 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     const st = stRef.current, prev = jtRef.current ? jtRef.current.prev : { chat: chatRef.current, cont, mode: st };
     const J = { id, ag: info.ag, t: info.t, laneN: info.laneN, prev }; jtRef.current = J; setJt(J); setTimeout(() => setJobModal(null), rect ? 180 : 0); // the card hands over to the window, no gap
     const key = jobKey(id); setChat(key); setCont(info.t); setQuote(null); setHeld(null); wasFloat.current = null;
-    if (!msgsRef.current.some((m) => m.chat === key)) { // first visit: the work at the top, then the owner's one line
-      const hello = info.st === "done" ? "Ask me anything about this, or tell me what to change and I’ll bring back a new version."
-        : info.st === "need" ? "This one needs your call. Ask me anything before you decide." : "I’m still on this. Ask how it’s going, or steer it.";
+    if (!msgsRef.current.some((m) => m.chat === key)) { // first visit: the work at the top, and the bar under it to talk about it.
+      // No "ask me anything" line: the bar already says it (Seth, Dec 21: "remove the ask marco anything we have it in the chat bar")
       const b = Date.now().toString(36);
-      setMsgs((x) => [...x.map((mm) => ({ ...mm, last: false })), { id: b + "w", role: "agent", work: id, agent: info.ag, chat: key, topic: info.t, day: "Today", na: true, deliv: info.d ? [info.d] : [], text: (window.__northAgents.workText && window.__northAgents.workText(id)) || info.t },
-        { id: b + "o", role: "agent", agent: info.ag, chat: key, topic: info.t, day: "Today", chit: true, hello: true, text: hello }]); }
+      setMsgs((x) => [...x.map((mm) => ({ ...mm, last: false })), { id: b + "w", role: "agent", work: id, agent: info.ag, chat: key, topic: info.t, day: "Today", na: true, deliv: info.d ? [info.d] : [], text: (window.__northAgents.workText && window.__northAgents.workText(id)) || info.t }]); }
     if (rect) { const h = Math.min(innerHeight - Math.max(24, rect.top) - 24, Math.max(rect.height + 200, 560)); floatBox.current = { l: rect.left, t: Math.max(24, rect.top), w: rect.width, h }; }
     if (mode && st !== mode) open({ mode, quote: null, reform: true }); // asked for a place (a job continued in North from Home docks beside the page)
     else if (mode) {}
@@ -3101,7 +3099,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       mineW.forEach((j) => { const w = A.watchOf(j.id); if (!w) return; const was = jobSt.current[j.id]; jobSt.current[j.id] = w.st;
         if (was === w.st) return;
         ups[w.t] = { job: w.id, on: true, since: "Today", last: `Just now · ${w.line}` };
-        if (was && (w.st === "done" || w.st === "need") && !w.approved) landed.push(w); });
+        // finished in front of you (its visuals or its work are open): no notice flies over the thing you're already looking at
+        if (was && (w.st === "done" || w.st === "need") && !w.approved && !document.querySelector(`[data-looking="${j.id}"]`)) landed.push(w); });
       // Watching is for what you chose to follow: a job you asked to watch keeps its row current; nothing joins on its own
       if (Object.keys(ups).length) setWatchInfo((wi) => { let ch = false; const n = { ...wi }; Object.entries(ups).forEach(([k, v]) => { if (!wi[k] || !wi[k].job) return; ch = true; n[k] = { ...wi[k], last: v.last }; }); return ch ? n : wi; });
       if (landed.length && !(pageRef.current === "Work" && stRef.current !== "full")) { land(landed); pend.current.push(...landed); }
@@ -3878,12 +3877,15 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
               <motion.header className="chat-head" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2, delay: 0.04 }}
                 onPointerDown={(e) => state !== "full" && !e.target.closest("button") && drag.start(e)} onDoubleClick={() => (state === "full" ? toDock() : state === "dock" ? toFull() : popOut())}>
                 {state === "full" && chats.length > 0 && <button type="button" className="ibtn ch-nav" aria-label={navOff ? "Show conversations" : "Hide conversations"} title={navOff ? "Show conversations" : "Hide conversations"} aria-expanded={!navOff} onClick={toggleNav}>
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="2.75" width="12" height="10.5" rx="2" /><path d="M6 3v10" /></svg></button>}
+                  {/* the app sidebar's own toggle, the same glyph at the same size (App.jsx I.panel): one icon for folding a list away */}
+                  <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2.5" /><path d="M5.5 6V10" strokeWidth="2" strokeLinecap="round" /></svg></button>}
                 {state === "full" && chats.length > 0 && <button type="button" className={`ibtn ch-mlist${mList ? " is-on" : ""}`} aria-label="Conversations" aria-expanded={mList} onClick={() => setMList((v) => !v)}>
                   <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7" /></svg></button>}
                 {jt && chat === jobKey(jt.id) ? <span className="ch-jt">
-                  {jt.prev && jt.prev.chat && !["closed", "hidden", "bar"].includes(jt.prev.mode) && <button className="ibtn ch-jt-back" aria-label="Back to the conversation" title="Back to the conversation" onClick={leaveJob}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round"><path d="M7.5 2.5 4 6l3.5 3.5" /></svg></button>}
-                  <AgentMark id={jt.ag} size={16} /><b>{AGENTS[jt.ag].n}</b><span>{jt.t}</span></span> : (() => {
+                  {jt.prev && jt.prev.chat && !["closed", "hidden", "bar"].includes(jt.prev.mode) && <button className="ibtn ch-jt-back" aria-label="Back to the conversation" title="Back to the conversation" onClick={() => { const ev = new CustomEvent("north:back-step", { cancelable: true }); dispatchEvent(ev); if (!ev.defaultPrevented) leaveJob(); }}><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg></button>}{/* Back is one arrow everywhere: the page's own (files.jsx DocHead .fm-pback) */}
+                  {/* the work's own name is the title: who made it is in the work, not the header (Seth, Dec 21: "Make reminder visuals for
+                      webinar sign ups should be the title. we don't need marco and the profile pic") */}
+                  <b>{jt.t}</b></span> : (() => {
                     // talking with people: the window says who, before the first message too (the names already in the field)
                     const live = chat && chat !== "__new" ? pplOf(chat) : peopleIn(val), ppl = live.filter((k) => k !== "sam" && PEOPLE[k]);
                     return ppl.length ? <span className="ch-ppl"><Stack ids={ppl} size={16} face={(w, sz) => <PFace id={w} size={sz} />} /><b>{andList(ppl.map((k) => PEOPLE[k].n))}</b></span> : <b>North</b>; })()}

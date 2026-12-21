@@ -10,8 +10,7 @@ import { talk } from "./team-talk.js";
 import { useWho } from "./seat.js";
 import { Peek, LetterLight, DotSphere, useTick, useGoals, steerRun } from "./goals.jsx";
 import { workModel, live, Bar, Pic, Face, nameOf, ABOUT, open_, kindOfFile, MAKE, MOVES, doing, rankNow } from "./work.jsx";
-import { MenuBtn, keep, UPS, addFiles, toast, AskFoot, GrowPage, AgentSays } from "./mchat.jsx";
-import { hello } from "./agents-team.jsx";
+import { MenuBtn, keep, UPS, addFiles, toast, AskFoot, GrowPage } from "./mchat.jsx";
 import { measure } from "./mmotion.js";
 import { useSayList } from "./needs-voice.js";
 import { showFile } from "./files.jsx";
@@ -44,8 +43,7 @@ export function JobPage({ c, from, me, noteN, onBack, onSend }) {
   // finished task")
   const A = typeof window !== "undefined" && window.__northAgents, jn = c.kind === "job" && A ? A.jobs().find((x) => x.id === c.j.id) : null;
   if (jn && jn.st === "done") return <GrowPage from={from} label={jn.t} onBack={onBack} foot={<AskFoot about={jn.t} placeholder={`Ask ${who} about this…`} onSend={onSend} />}
-    blocks={[<h1 className="mjobp-t">{jn.t}</h1>, <div className="mjobp-work">{A.JobWork({ id: jn.id })}</div>,
-      <AgentSays m={{ agent: jn.ag, take: { t: hello("done") }, seen: true }} />]} />;
+    blocks={[<h1 className="mjobp-t">{jn.t}</h1>, <div className="mjobp-work">{A.JobWork({ id: jn.id })}</div>]} />; // the bar asks; no "ask me anything" line over it
   return <GrowPage from={from} label={c.t} onBack={onBack} foot={<AskFoot about={c.t} placeholder={`Tell ${who} what to change…`} onSend={onSend} />}
     blocks={[<h1 className="mjobp-t"><LetterLight text={doing(c)} pass={PASS} /></h1>, <span className="mneed-media mjobp-mark"><Working c={c} L={L} size={88} /></span>,
       <div className="mjobp-steps"><Peek key={noteN} c={c} title={false} flat /></div>]} />;
