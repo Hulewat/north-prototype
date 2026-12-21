@@ -198,7 +198,12 @@ function Account({ M, who, setWho, openRef, items = [] }) {
       <AnimatePresence>{open && (
         <motion.div className="acct-m" initial={{ opacity: 0, scaleY: 0.92, y: 6 }} animate={{ opacity: 1, scaleY: 1, y: 0 }} exit={{ opacity: 0, scaleY: 0.96, y: 4, transition: { duration: 0.14 } }} transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}>
           {/* what used to sit above you in the sidebar lives in your menu, as Claude keeps settings in the account (Seth, Dec 21) */}
-          {items.map((it) => <button key={it.label} className="acct-o acct-x" onClick={() => { setOpen(false); it.go && it.go(); }}><span className="acct-xi"><Icon k={it.k} color={C.mute} /></span><span><b>{it.label}</b></span></button>)}
+          {/* the sidebar's own rows (Your Day, Dashboard, Work): the same size, glyph and words, and the same hover growing from where you
+              point (Seth, Dec 21: "the top 3 have no hover states. they should be the same styling and spacing as the dashboard work your day") */}
+          {items.map((it) => <button key={it.label} type="button" className="nav-row acct-x" onClick={() => { setOpen(false); it.go && it.go(); }}
+            onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(it.label); }} onPointerLeave={() => setHv((h) => (h === it.label ? null : h))}>
+            <AnimatePresence>{hv === it.label && <NavHover key="h" o={at.current} t={M.hover.glide} />}</AnimatePresence>
+            <span className="nav-ico"><Icon k={it.k} color={C.mute} /></span><span className="nav-label">{it.label}</span></button>)}
           <small className="acct-m-h">View as</small>
           {PEOPLE.map((p) => (
             <button key={p.id} className={`acct-o${p.id === who ? " is-on" : ""}`} onClick={() => { setWho(p.id); setOpen(false); }}

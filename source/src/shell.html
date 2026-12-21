@@ -147,6 +147,7 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .side .chs-col.is-side .sl-lb { margin-top: 6px; }
 .side .rc-r .sl-n { font-size: 14px; color: var(--ink); } /* a chat's name in the sidebar's own row type */
 .acct-x { align-items: center; }
+.acct-m .nav-row.acct-x { height: 28px; margin: 0; border: 0; background: none; font-family: inherit; text-align: left; width: 100%; } .acct-m .nav-row.acct-x + .nav-row.acct-x { margin-top: 2px; } /* the sidebar's rows, in the menu */
 .acct-ch { margin-left: auto; display: flex; flex: none; } .acct > div { min-width: 0; }
 .nav-more-ch { margin-left: auto; display: flex; } .is-rail .nav-more-ch { display: none; }
 .sec-head.is-row { width: 100%; border: 0; background: none; font-family: inherit; text-align: left; line-height: normal; }
@@ -1509,7 +1510,7 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 /* full-screen chat: fills the page card's frame, one centred reading column, nothing blurred behind it */
 .app { transition: grid-template-columns var(--shift-d, .55s) var(--shift-e, cubic-bezier(.25,1,.5,1)) !important; }
 .chat-shell.is-full { background: rgba(255,255,255,var(--full-a, .94)); box-shadow: none; cursor: default; }
-.chat-shell { --chat-head: 52px; } .chat-shell.is-full { --chat-head: 64px; } /* the head's height, which the list of conversations and a new chat's texture start under */
+.chat-shell { --chat-head: 52px; } .chat-shell.is-full { --chat-head: 48px; } /* 48 full: a chat's head is a title and icons, no filters, so it doesn't need a page's 64 (Seth, Dec 21: "in chat its just title and icons") */ /* the head's height, which the list of conversations and a new chat's texture start under */
 .chat-shell.is-full .chat-head { cursor: default; height: var(--chat-head); }
 /* the title starts where the conversation does: the list's own left (Seth, Dec 21: "title should be left aligned with the conversation. also its too big"); a row's type, graphite (it's a name, not a move) */
 /* (its title went back to the head's left: Seth, Dec 21, "actually i was wrong have the top of the back button and name over to the left") */ /* the page's own head height (.topbar's 64): its icons sit on the sidebar's line, as every page's do (Seth, Dec 21: "why aren't these aligned the collapse icons") */
@@ -4941,7 +4942,13 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .sdw-work .jw-h { display: none; } /* its state is the panel's eyebrow */
 /* a ranked list (Orin's ranking of Sam's demo list): number in the label's grey, the name in words with why under it in detail, its ARR
    and last touch on the right; rows divided full width, none under the last */
-.jw-rankc { margin: 4px 0 0; } .jw-go { display: flex; margin: 20px 0 var(--step-group, 48px); } /* the move under the chart, left; the list a group below it */
+.jw-rankc { margin: 4px 0 var(--step-group, 48px); } .jw-go { display: flex; margin: -28px 0 var(--step-group, 48px); } /* in a thread the move sits under the chart, left; on a page it's on the title's line */
+.jw-go.is-head { margin: 0; }
+/* the page's move on its title's line, right (Seth, Dec 21: "same line as the title"): the title gives up the controls' column for it */
+.fm-h .fm-act:has(> .jw-go.is-head) { grid-row: 2; grid-column: 2; } .fm-h:has(.jw-go.is-head) > div:first-child > h2 { grid-column: 1; }
+/* a ranking takes the page's width: the chart and the list use the room, the sentence keeps a reading measure (Seth, Dec 21: "we have so much
+   room on the right and we are scrunching it up. We can make the chart bigger") */
+.sdw-page .sdw:has(.jw-rank), .sdw-page .sdw-work:has(.jw-rank) { max-width: 1200px; } .sdw-page .jw:has(.jw-rank) .jw-r { max-width: 720px; }
 .jw-go .rt-b.is-did { display: inline-flex; align-items: center; gap: 6px; }
 .jw-rank { list-style: none; margin: 0; padding: 0; }
 .jw-rank li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding-block: 14px; box-shadow: inset 0 -.5px 0 var(--line); }

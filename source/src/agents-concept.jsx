@@ -844,6 +844,9 @@ if (typeof window !== "undefined") window.__northAgents = {
   // a change asked of finished work: it goes back to being made (from most of the way there), and finishes again with the change
   reopen(id) { naUpdate((js) => js.map((j) => (j.id === id && j.st === "done" ? { ...j, st: "run", prog: 0.66, watchBy: getWho(), steered: true } : j))); },
   JobWork: (p) => <JobWork {...p} />,
+  // the move a finished job's page carries on its title's line, top right (Seth, Dec 21: "send to list ... should be in the top right same
+  // line as the title"): a ranking goes to whoever works it
+  JobMove: ({ id }) => { const j = naJobs().find((x) => x.id === id) || (NA.raw || []).find((x) => x.id === id); return j && j.rank && j.st === "done" ? <RankGo j={j} head /> : null; },
   // a job's chart on its own, for the job card on the Agents page (the card already says the title and where it stands)
   Viz: ({ id }) => { const j = naJobs().find((x) => x.id === id); if (!j || !rowOf(j).row) return null; const outbound = LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");
     return <div className="stg2 is-light jw"><div className="jw-viz">{j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light />}</div></div>; },
@@ -2389,14 +2392,14 @@ function RankChart({ rows }) {
   const cols = rows.map((r, i) => ({ parts: [[k(r[2]), i < RANK_FIRST ? TK.navyFill : soft]], lab: String(i + 1), tip: { eyebrow: `${i + 1} of ${rows.length}`, title: r[0], rows: [{ k: "ARR", v: r[2] }, { k: "Last touch", v: r[3] }] } }));
   const ticks = [0, 15, 30, 45], fmt = (v) => `$${v}K`, ax = Math.ceil(Math.max(...ticks.map((t) => labW(fmt(t))))) + 8;
   const first = rows.slice(0, RANK_FIRST).reduce((a, r) => a + k(r[2]), 0), rest = rows.slice(RANK_FIRST).reduce((a, r) => a + k(r[2]), 0);
-  return <div ref={ref} className="tm-bars jw-rankc" style={{ "--ax": `${ax}px` }}>{w > 0 && <GeoCtx.Provider value={geo(w, 190, cols.length, ax)}><Bars p={p} cols={cols} hi={45} ticks={ticks} fmt={fmt} /></GeoCtx.Provider>}
+  return <div ref={ref} className="tm-bars jw-rankc" style={{ "--ax": `${ax}px` }}>{w > 0 && <GeoCtx.Provider value={geo(w, w > 800 ? 260 : 190, cols.length, ax)}><Bars p={p} cols={cols} hi={45} ticks={ticks} fmt={fmt} /></GeoCtx.Provider>}
     <div className="mo-key"><span><i className="grain" style={{ background: TK.navyFill }} />{`Call first · $${first}K`}</span><span><i className="grain" style={{ background: soft }} />{`Then · $${rest}K`}</span></div></div>;
 }
 // the move: the list goes to Sam, the top five first. Done, it says so (it's sent, so it gets its tick) and the toast can take it back
-function RankGo({ j }) {
+function RankGo({ j, head }) {
   const [sent, setSent] = useState(!!j.sent);
   const go = () => { j.sent = true; setSent(true); dispatchEvent(new CustomEvent("north:toast", { detail: { t: "Sam has the list. He starts with the top five.", undo: () => { j.sent = false; setSent(false); } } })); };
-  return <div className="jw-go">{sent ? <span className="rt-b is-pri is-did" role="status"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  return <div className={`jw-go${head ? " is-head" : ""}`}>{sent ? <span className="rt-b is-pri is-did" role="status"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} /></svg>Sent to Sam</span>
     : <button type="button" className="rt-b is-pri" onClick={go}>Send Sam the list</button>}</div>;
 }
@@ -2409,7 +2412,7 @@ function JobWork({ id, bare }) {
   const j = naJobs().find((x) => x.id === id) || (NA.raw || []).find((x) => x.id === id); if (!j) return null;
   const a = AG[j.ag], d = j.st === "done" ? deliveryOf(j) : null, need = j.st === "need" && NEEDS.find((x) => x.id === j.need);
   const outbound = LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");
-  const viz = j.rank ? (j.st === "done" ? <><RankChart rows={j.rank} /><RankGo j={j} /><RankList rows={j.rank} n={j.rank.length} /></> : <RankList rows={j.rank} n={Math.round((j.prog || 0) * j.rank.length)} />) : j.kind === "images" ? <VisualSet j={j} /> : j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light bare={bare} />;
+  const viz = j.rank ? (j.st === "done" ? <><RankChart rows={j.rank} />{!bare && <RankGo j={j} />}<RankList rows={j.rank} n={j.rank.length} /></> : <RankList rows={j.rank} n={Math.round((j.prog || 0) * j.rank.length)} />) : j.kind === "images" ? <VisualSet j={j} /> : j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light bare={bare} />;
   const st = j.st === "done" ? `Done${(j.v || 1) > 1 ? ` · v${j.v}` : ""}` : j.st === "run" ? `Working · ${stepTxt(j).toLowerCase()}${(j.v || 1) > 1 ? ` · v${j.v}` : ""}` : j.st === "need" ? "Needs you" : j.st === "wait" ? j.wait : "Up next";
   const F = findingsOf(j);
   return (
