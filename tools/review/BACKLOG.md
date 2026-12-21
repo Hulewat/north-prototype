@@ -5,6 +5,21 @@ What's been found and not fixed yet. Anything noticed while working on something
 
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
+## Tonight (Seth, Dec 21 14:10: "do all the phone stuff tonight as well", agreeing to fold the day's work into tonight's run)
+1. Merge `result-card` (the day's work, previews v30-v45) into tonight's overnight branch with the earlier overnight branches; where they
+   conflict, the day's work wins. Then the full checks: lint desk and every area, north-turns (alone), the refresh, the case checks if
+   the system page changed.
+2. The phone, for everything the day changed on desktop (built for the phone, not squeezed), at 360/393/430:
+   - Rank Sam's demo list on the phone's job page (mwork.jsx): the recommendation line, the chart of what each is worth, Send Sam the
+     list, the ranked rows
+   - Needs your eyes checking off (tick, hold, fold) and the open row's selection, on the phone's plan card
+   - the toast: centred over the phone's chat bar, up on and down off, Undo without underline
+   - the phone menu's Chats in two groups, Direct messages then North, as the desktop sidebar now has
+   - a card's rows coming on in turn (asks.jsx CardEnter) where the phone shows the plan and report cards (mchat.jsx NorthLine)
+3. Bugs from today: on a smaller window, opening the sidebar while in the chat puts it behind the chat; hovering the Beyonce account
+   row also lit "Back to Turbo" (check it's gone now those rows are the sidebar's own).
+4. For Seth's "ship overnight": the PR, docs/CHANGES.md and HANDOFF.md (the demo list's brokerages and numbers are sample: say so).
+
 ## To fix
 - (Dec 20 day, found walking the plan card's report back on the phone) A toast on the phone sits over the page's title: "Here's
   where the 3 you handed off stand · See" covers "Your Day:" (iPhone 14, Your Day). It's the toast's one position for every page,
