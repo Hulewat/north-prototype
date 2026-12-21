@@ -159,8 +159,11 @@ function LoaderSpecimen({ on }) {
 // the Sales home), Meetings and Initiatives (nothing behind them yet; they come back when they do), and "View as…" (the
 // account row at the bottom does it).
 const NAV = [
-  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "K" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }, { k: "agents", label: "Agents", route: "agents" }] },
-  { title: "Teams", ico: "depts", collapsed: true, items: [{ dot: C.purpleT, label: "Sales", score: 75, route: "dept:Sales" }, { dot: C.marketing, label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: C.purpleT, label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: C.marketing, label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: C.mute, label: "RevOps", route: "dept:RevOps" }, { dot: C.marketing, label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
+  // the phone's menu, on desktop: Ask North, Your Day, Dashboard, Work, then More, which opens the rest in place (Seth, Dec 21: "we
+  // should have the more. do something similar to mobile")
+  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "K" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "more", label: "More", more: true }] },
+  { title: null, more: true, items: [{ k: "agents", label: "Agents", route: "agents" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
+  { title: "Teams", ico: "depts", collapsed: true, more: true, items: [{ dot: C.purpleT, label: "Sales", score: 75, route: "dept:Sales" }, { dot: C.marketing, label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: C.purpleT, label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: C.marketing, label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: C.mute, label: "RevOps", route: "dept:RevOps" }, { dot: C.marketing, label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
 ];
 // a rounded pill that opens sideways out of the cursor point; corners stay round the whole way
 function NavHover({ o, t }) {
@@ -206,6 +209,8 @@ function Account({ M, who, setWho, openRef, items = [] }) {
         </motion.div>)}</AnimatePresence>
       <button className={`acct${open ? " is-open" : ""}`} onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}>
         <span className="avatar" style={PHOTOS[me.id] ? { background: `center/cover url(${PHOTOS[me.id]})` } : undefined}>{me.id === "seth" || PHOTOS[me.id] ? null : initials(me.n)}</span><div><b>{me.n}</b><small>{me.id === "seth" ? me.mail : me.role}</small></div>
+        {/* a chevron says there's more in here: Settings, Mobile view, Back to Turbo, who you're viewing as (Claude's account row; Seth, Dec 21) */}
+        <motion.span className="acct-ch" animate={{ rotate: open ? 0 : 180 }} transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}><Icon k="chev" color={C.mute} /></motion.span>
       </button>
     </div>
   );
@@ -218,11 +223,16 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
   const at = useRef({ x: 100, w: 212 });
   const [open, setOpen] = useState(() => Object.fromEntries(NAV.map((s, i) => [i, !s.collapsed])));
   const opened = useRef(new Set()); // sections opened by a click: their rows come down into place (not on first paint)
-  useEffect(() => { if (page && page.startsWith("dept:")) setOpen((o) => ({ ...o, 1: true })); }, [page]);
+  const TEAMS_I = NAV.findIndex((s) => s.title === "Teams");
+  useEffect(() => { if (page && page.startsWith("dept:")) setOpen((o) => ({ ...o, [TEAMS_I]: true })); }, [page]);
+  // More: open while you ask for it, or while you're on one of its pages (so where you are always shows)
+  const [more, setMore0] = useState(() => { try { return localStorage.getItem("north:side-more") === "1"; } catch { return false; } });
+  const setMore = (v) => setMore0((m) => { const n = typeof v === "function" ? v(m) : v; try { localStorage.setItem("north:side-more", n ? "1" : "0"); } catch {} return n; });
+  useEffect(() => { if (page && (["agents", "health", "arr"].includes(page) || page.startsWith("dept:") || page.startsWith("metric:"))) setMore(true); }, [page]);
   const [fly, setFly] = useState(null); // rail: a section's items fly out beside its icon
   const flyT = useRef(null);
   const row = (it00, key) => { const it0 = it00.samOnly && who !== "sam" ? { ...it00, route: undefined } : it00; const it = { ...it0, active: it0.k === "orb" ? askOn : !askOn && !chatOn && !!it0.route && it0.route === page, /* the chat over the page: the conversation in the sidebar is the one selection, not the page under it */ ...(it0.label === "Your Day" && syncN ? { count: syncN } : {}), ...(it0.watch ? { watchN } : {}) }; return (
-    <li key={key} className={`nav-row${it.active ? " is-active" : ""}${it.k === "orb" ? " is-ask" : ""}${it.watch ? " is-watch" : ""}`} onClick={() => (it.go ? it.go() : it.route ? onNav(it.route) : it.k === "orb" && onAsk && onAsk(""))}
+    <li key={key} className={`nav-row${it.active ? " is-active" : ""}${it.k === "orb" ? " is-ask" : ""}${it.watch ? " is-watch" : ""}`} onClick={() => (it.more ? setMore((m) => !m) : it.go ? it.go() : it.route ? onNav(it.route) : it.k === "orb" && onAsk && onAsk(""))}
       {...(it.watch && onWatch ? { onPointerLeave: () => onWatch(null) } : it.route === "files" ? { onPointerLeave: () => dispatchEvent(new Event("north:ready-leave")) } : {})}
       onPointerEnter={(e) => { if (it.watch && onWatch) onWatch(e.currentTarget.getBoundingClientRect());
         /* hover Work: what's done and ready, right there */ if (it.route === "files" && readyN > 0) dispatchEvent(new CustomEvent("north:ready-open", { detail: { hover: true } })); const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHover(key); }}>
@@ -240,20 +250,12 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
         onClick={(e) => { e.stopPropagation(); dispatchEvent(new Event("north:ready-open")); }}><i />{readyN}<span> ready</span></motion.button>}
       {one && it.k === "orb" && needN > 0 && <motion.em key={needN} className="nav-need" title={`${needN} waiting on you`} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.3 }}>{needN}</motion.em>}
       {it.kbd && <kbd>{it.kbd}</kbd>}
+      {it.more && <motion.span className="nav-more-ch" animate={{ rotate: more ? 0 : 180 }} transition={toMotion(M.collapse)}><Icon k="chev" color={C.mute} /></motion.span>}
       {it.score != null && <span className="nav-score">{it.score}</span>}
       {it.count != null && <motion.span key={it.count} className="nav-count" title={it.watch ? `Watching ${it.count}` : `${it.count} on Monday sync`} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.4 }}>{it.count}</motion.span>}
     </li>
   ); };
-  return (
-    <motion.aside className="side" style={{ opacity: intro.frame.current.opacity, "--nm-sweep": `${M.hover.askShimmer}s`, "--nl-push": `${M.hover.nlPush}px`, "--nl-stag": `${M.hover.nlStagger}ms`, "--nl-dur": `${M.hover.nlDur}ms` }} onPointerLeave={() => setHover(null)}>
-      <div className="side-head">
-        {/* the mark and the name take you Home, from anywhere */}
-        <button type="button" className="side-home" aria-label="Ask North" onClick={() => onAsk && onAsk("")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
-        {/* no search icon: Ask North (K) is the way in from anywhere; Work narrows its own list */}
-        <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; if (matchMedia("(max-width: 960px)").matches) return sideOver(!r.contains("side-over")); /* narrow: over the page */ r.toggle("side-rail"); /* the one fold, the same everywhere, the chat included (Seth, Dec 21) */ window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
-      </div>
-      <nav>
-        {NAV.map((s, si) => (
+  const secOf = (s, si) => (
           <section key={si} className="nav-sec">
             {s.title && (
               <button className={`rail-cat${s.items.some((it) => it.route && it.route === page) ? " is-active" : ""}`} aria-label={s.title}
@@ -281,7 +283,19 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
               )}
             </AnimatePresence>
           </section>
-        ))}
+  );
+  return (
+    <motion.aside className="side" style={{ opacity: intro.frame.current.opacity, "--nm-sweep": `${M.hover.askShimmer}s`, "--nl-push": `${M.hover.nlPush}px`, "--nl-stag": `${M.hover.nlStagger}ms`, "--nl-dur": `${M.hover.nlDur}ms` }} onPointerLeave={() => setHover(null)}>
+      <div className="side-head">
+        {/* the mark and the name take you Home, from anywhere */}
+        <button type="button" className="side-home" aria-label="Ask North" onClick={() => onAsk && onAsk("")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
+        {/* no search icon: Ask North (K) is the way in from anywhere; Work narrows its own list */}
+        <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; if (matchMedia("(max-width: 960px)").matches) return sideOver(!r.contains("side-over")); /* narrow: over the page */ r.toggle("side-rail"); /* the one fold, the same everywhere, the chat included (Seth, Dec 21) */ window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
+      </div>
+      <nav>
+        {NAV.map((s, si) => s.more ? (
+          <AnimatePresence key={si} initial={false}>{more && <motion.div key="m" className="nav-more" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={toMotion(M.collapse)} style={{ overflow: "hidden" }}>
+            {secOf(s, si)}</motion.div>}</AnimatePresence>) : secOf(s, si))}
       </nav>
       {createPortal(
         <AnimatePresence>

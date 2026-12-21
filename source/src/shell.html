@@ -130,11 +130,17 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .side .chs-col.is-side .sl-r { height: 30px; padding: 0 10px; gap: 8px; }
 .side .chs-col.is-side .sl-f { min-width: 16px; } /* a row's name starts on the menu's labels (x46): the menu's 16px icon box and 8px gap */
 .side .chs-col.is-side .sl-n { font-size: 13px; }
+.chat-head .ch-title { min-width: 0; max-width: min(520px, 60%); padding: 4px 8px; margin-left: -8px; border: 0; border-radius: 7px; background: none; font: 600 15px/22px var(--font); color: var(--navy); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; transition: background .15s; }
+.chat-head .ch-title:hover { background: rgba(9,53,85,.06); }
+.chat-head .ch-title.is-ed { width: min(520px, 60%); background: rgba(9,53,85,.06); outline: none; cursor: text; }
+.chat-shell .ch-topic.is-title { display: none; } /* the head says it */
 .side .rc-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
 .side .chs-col.is-side li { display: block !important; padding: 0 !important; border-radius: 0; } /* a row is the menu's row (28-30px, x12-224), not the old list's 9px padded card */
 .side .chs-col.is-side .sl-lb { margin-top: 6px; }
 .side .rc-r .sl-n { font-size: 14px; color: var(--ink); } /* a chat's name in the sidebar's own row type */
 .acct-x { align-items: center; }
+.acct-ch { margin-left: auto; display: flex; flex: none; } .acct > div { min-width: 0; }
+.nav-more-ch { margin-left: auto; display: flex; } .is-rail .nav-more-ch { display: none; }
 .acct-xi { flex: none; width: 28px; height: 28px; display: grid; place-items: center; }
 .acct-x b { font-weight: 500; }
 .acct { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 10px 6px; margin-top: 2px; }

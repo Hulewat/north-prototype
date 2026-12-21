@@ -1907,6 +1907,14 @@ function CmIcon({ k }) {
 // You look for a person, not a subject: conversations are grouped by who's in them (Heather; Heather and Jordan; Riley; North),
 // each group headed by their names, and each conversation under it is its subject with the last word underneath. Groups
 // with something waiting on you come first, then the most recent.
+// the conversation's name in the head: click to rename it in place (Enter keeps it, Esc puts it back)
+function ChatTitle({ t, onRename }) {
+  const [ed, setEd] = useState(false), [v, setV] = useState(t), ref = useRef(null);
+  useEffect(() => { if (ed && ref.current) { ref.current.focus(); ref.current.select(); } }, [ed]);
+  const done = (keep) => { setEd(false); const n = v.trim(); if (keep && n && n !== t) onRename(n); else setV(t); };
+  return ed ? <input ref={ref} className="ch-title is-ed" value={v} onChange={(e) => setV(e.target.value)} onBlur={() => done(true)} onKeyDown={(e) => { if (e.key === "Enter") done(true); if (e.key === "Escape") { e.stopPropagation(); done(false); } }} aria-label="Rename this conversation" />
+    : <button type="button" className="ch-title" title="Rename" onClick={() => { setV(t); setEd(true); }}>{t}</button>;
+}
 function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, onNew, M, open, setOpen, peek, col, side, files = [] }) {
   const t = useRef(null), [q, setQ] = useState(""), [hv, setHv] = useState(null), at = useRef({ x: 100, w: 220 });
   const glide = (M && M.hover && M.hover.glide) || { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] };
@@ -3752,6 +3760,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   // each conversation: who's in it (people and agents), what it's called, whether it's waiting on you, and the last thing said
   const [seenN, setSeenN] = useState({});
   const chatsRef = useRef([]);
+  const [titleOv, setTitleOv] = useState({}); // conversations you renamed in the head
   const chats = useMemo(() => { const out = new Map();
     msgs.forEach((m, i) => { if (!m.chat) return; let c = out.get(m.chat); if (!c) out.set(m.chat, (c = { id: m.chat, title: null, ags: new Set(), ppl: new Set(), at: i, unread: false, topics: [], by: null, ask: null, last: null, n: 0 }));
       if (!c.by && m.role !== "user") c.by = m.role === "agent" ? m.agent : m.role === "agent-join" ? "team" : "north";
@@ -3763,8 +3772,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       // a private offer (a routine only you can see) is never the conversation's last word: Home's preview is for everyone's words
       if (!m.typing && !m.routine && (m.role === "user" || m.role === "person" || m.role === "sub" || (m.role === "agent" && !m.sug) || (m.role === "north" && m.answer))) c.last = m;
       if ((m.role === "user" || m.proactive) && m.topic && !c.topics.includes(m.topic)) c.topics.push(m.topic); if (unread.has(m.topic)) c.unread = true; });
-    return [...out.values()].filter((c) => c.title).map((c) => ({ ...c, title: c.retitle || c.title, ags: [...c.ags].slice(0, 3), ppl: [...c.ppl],
-      fresh: c.last && c.last.role !== "user" && (seenN[c.id] || 0) < c.n })).sort((a, b) => (b.ask ? 1 : 0) - (a.ask ? 1 : 0) || b.at - a.at); }, [msgs, unread, seenN]);
+    return [...out.values()].filter((c) => c.title).map((c) => ({ ...c, title: titleOv[c.id] || c.retitle || c.title, ags: [...c.ags].slice(0, 3), ppl: [...c.ppl],
+      fresh: c.last && c.last.role !== "user" && (seenN[c.id] || 0) < c.n })).sort((a, b) => (b.ask ? 1 : 0) - (a.ask ? 1 : 0) || b.at - a.at); }, [msgs, unread, seenN, titleOv]);
   chatsRef.current = chats;
   // a conversation you're looking at is read; what's in the ones with people goes to Home (what's waiting on you, the last word)
   useEffect(() => { if (!shown || state === "closed" || state === "hidden") return; const c = chats.find((x) => x.id === shown); if (c && (seenN[c.id] || 0) < c.n) setSeenN((s0) => ({ ...s0, [c.id]: c.n })); }, [shown, state, chats]);
@@ -3899,7 +3908,10 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                   <b>{jt.t}</b></span> : (() => {
                     // talking with people: the window says who, before the first message too (the names already in the field)
                     const live = chat && chat !== "__new" ? pplOf(chat) : peopleIn(val), ppl = live.filter((k) => k !== "sam" && PEOPLE[k]);
-                    return ppl.length ? <span className="ch-ppl"><Stack ids={ppl} size={16} face={(w, sz) => <PFace id={w} size={sz} />} /><b>{andList(ppl.map((k) => PEOPLE[k].n))}</b></span> : <b>North</b>; })()}
+                    return ppl.length ? <span className="ch-ppl"><Stack ids={ppl} size={16} face={(w, sz) => <PFace id={w} size={sz} />} /><b>{andList(ppl.map((k) => PEOPLE[k].n))}</b></span>
+                      // the conversation's own name is the head's title, renamed where it is (Claude's head); a new chat has none yet
+                      : (() => { const c = chat && chat !== "__new" ? chats.find((x) => x.id === chat) : null;
+                        return c ? <ChatTitle key={c.id} t={c.title} onRename={(t) => setTitleOv((o) => ({ ...o, [c.id]: t }))} /> : <b>North</b>; })(); })()}
                 {(crew[chat] || []).length > 0 && <span className="ch-crew" title={`In this conversation: ${crew[chat].map((x) => AGENTS[x].n).join(", ")}`}>{crew[chat].map((x, i) => <span key={x} style={{ zIndex: 9 - i }}><AgentMark id={x} size={16} /></span>)}</span>}
                 <span className="chat-spacer" />
                 {/* everything you're watching: check it, switch any of it off or back on */}
@@ -3938,7 +3950,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                 {msgs.map((m, i) => !vis(m) ? null : m.role === "user" ? (
                   <React.Fragment key={m.id}>
                   {startsTopic(i) && (
-                    <div className={`ch-topic${i === lastHdr ? " is-cur" : ""}`} data-topic={m.topic} data-day={m.day}>
+                    <div className={`ch-topic${i === lastHdr ? " is-cur" : ""}${(chats.find((x) => x.id === chat) || {}).title === m.topic ? " is-title" : ""}`} data-topic={m.topic} data-day={m.day}>
                       <b>{m.topic}</b><span>{m.day}{isReopen(i) ? " · picked up again" : ""}</span>{watched.has(m.topic) && <em className="ch-topic-w">Watching</em>}
                     </div>
                   )}
