@@ -10,7 +10,7 @@ import { dayAgenda, NOW_MIN, TODAY, Seg2 } from "./meetings.jsx";
 import { Av, DotSphere, LetterLight } from "./goals.jsx";
 import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked.js";
 import { getWho } from "./seat.js";
-import { AGENTS } from "./agents.jsx";
+import { AGENTS, Orb } from "./agents.jsx";
 import { useSayPage } from "./needs-voice.js";
 import { SPEC } from "./motion-spec.js";
 
@@ -155,9 +155,16 @@ const whoN = (k) => NAMES[k] || (AGENTS[k] || {}).n || k;
 const SAY = SPEC.say[1]; // its pacing: motion-spec.js "Saying it to what needs you"
 // a hyphenated word never breaks at its hyphen ("one-" / "year term"), so a line that fills its width wraps between words
 const whole = (t) => String(t).split(/(\S+-\S+)/).map((w, i) => (i % 2 ? <span key={i} className="plc-nw">{w}</span> : w));
+// what's been handed off and North has since come back on: those agents stop working (their faces go still). Kept outside the card,
+// so a conversation opened again later shows them still
+const BACK = new Set(), backSubs = new Set();
+export const planIsBack = (came) => { (came || []).forEach((c) => BACK.add(c.k)); backSubs.forEach((f) => f()); };
+// a face in the plan's foot: a person is their photo, an agent its character, working (breathing) until North reports back
+const Taker = ({ k, size, live }) => (AGENTS[k] ? <Orb id={k} size={size} live={live} /> : <Av k={k} size={size} />);
 export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const [kept, setKept] = useState([]), [n, setN] = useState(d0 ? d0.n : -1), [fin, setFin] = useState(d0), t = useRef([]);
-  const [peek, setPeek] = useState(null), peekT = useRef(0), rootR = useRef(null);
+  const [peek, setPeek] = useState(null), peekT = useRef(0), rootR = useRef(null), [face, setFace] = useState(null), [, reBack] = useState(0);
+  useEffect(() => { const f = () => reBack((v) => v + 1); backSubs.add(f); return () => backSubs.delete(f); }, []);
   const take = plan.take.filter((x) => !kept.includes(x.k)), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
   const lock = n >= 0 || !!fin, going = lock && !fin;
   useEffect(() => () => { t.current.forEach(clearTimeout); clearTimeout(peekT.current); }, []);
@@ -166,7 +173,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     // should be animation of those disappearing and then showing what i still have to do")
     const came = [];
     list.forEach((x, i) => t.current.push(setTimeout(() => { let said = null; try { said = x.act(); } catch (e) {} setN(i + 1);
-      came.push({ k: x.k, now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null });
+      came.push({ k: x.k, by: x.by, does: x.does, now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null });
       if (i === list.length - 1) t.current.push(setTimeout(() => { const r = { n: list.length, left, came }; setFin(r); onDone && onDone(r); }, SAY.settle[1][0] * 1000)); }, (i + 0.4) * SAY.handOff[1][0] * 1000)));
     return `Handing off ${list.length === 1 ? "it" : `all ${list.length}`}`; };
   useSayPage({ k: plan.k, t: "the plan", plan: true, act: go, close: onClose }, !lock);
@@ -189,6 +196,20 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   // the reason in the row's words, what happens after in its detail: no numbers, so it never reads as a list inside the numbered list
   const Why = ({ x }) => <><p className="plc-why">{x.why}</p>{x.steps && x.steps.length > 0 && <div className="plc-steps">{x.steps.map((st, j) => <p key={j}>{st[1]}</p>)}</div>}</>;
   const shown = going ? take.slice(Math.max(n, 0)) : fin ? [] : take, base = take.length - shown.length;
+  // who took them (Seth, Dec 20: "using the person that it's going to ... or the agent taking care of it"; "it can't be corny, or
+  // feel like he's eating it"). Nothing travels: as each row leaves, at that same moment the face of whoever took it slides into
+  // the foot. Each newcomer joins at the left, so a face already there never moves; past eight, the count at the left goes up.
+  // Side by side, not overlapped as a group is: each face is someone who took one, so each is seen whole and can be rested on
+  // Agents breathe while they work and go still once North has come back on theirs; people just sit there. Rest on a face (tap
+  // on the phone) for what they took
+  const gave = fin ? fin.came || [] : going ? take.slice(0, Math.max(n, 0)) : [], takers = [...new Set(gave.map((c) => c.by).filter(Boolean))];
+  const back = gave.length > 0 && gave.every((c) => BACK.has(c.k)), mine = (k) => gave.filter((c) => c.by === k);
+  const faces = takers.length > 0 && <span className="plc-fs" onMouseLeave={() => !phone() && setFace(null)}>
+    {takers.slice(0, 8).map((k) => <motion.span key={k} className="plc-f" aria-label={whoN(k)} initial={going ? { opacity: 0, x: -6 } : false} animate={{ opacity: 1, x: 0 }} transition={{ duration: SAY.handOff[1][0] * 0.5, ease: EASE }}
+      onMouseEnter={() => !phone() && setFace(k)} onClick={() => phone() && setFace((f) => (f === k ? null : k))}><Taker k={k} size={22} live={!back} /></motion.span>)}
+    {takers.length > 8 && <span className="plc-more">+{takers.length - 8}</span>}
+    <AnimatePresence>{face && takers.includes(face) && <motion.div key={face} className="tip plc-ftip" role="tooltip" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.2, ease: EASE }}>
+      <p className="plc-why">{whoN(face)}</p><div className="plc-steps">{mine(face).map((c) => <p key={c.k}>{c.does}</p>)}</div></motion.div>}</AnimatePresence></span>;
   return (
     <div ref={rootR} className={`mtc plc${lock ? " is-booked" : ""}`}>
       <AnimatePresence initial={false}>{(shown.length > 0 || yours.length > 0 || !fin) && <motion.div key="p" className="mtc-p" exit={{ height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden" }} transition={{ duration: 0.32, ease: EASE }}>
@@ -223,8 +244,8 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
       {/* the move names the rows it hands off by their numbers, so it never reads as everything on the card, Still yours included
           (Seth, Dec 20: "if i hand off all 7 does that include mine too?"). An arrow, as on Book it and Send: it says "do this" */}
       {!lock ? <button type="button" className="mtc-go" disabled={!take.length} onClick={go}><span>{take.length > 2 ? `Hand off 1–${take.length}` : take.length === 2 ? "Hand off 1 and 2" : "Hand it off"}</span>{GO}</button>
-        : going ? <div className="mtc-go is-work" role="status"><span><LetterLight text={`Handing off ${Math.min(Math.max(n, 0) + 1, take.length)} of ${take.length}`} pass={1.9} /></span><i className="mtc-ds"><DotSphere run seed={plan.k} size={18} /></i></div>
-        : <div className="mtc-go is-done" role="status"><span>{fin && fin.n > 1 ? `Handed off ${fin.n}` : "Handed off"}</span></div>}
+        : going ? <div className="mtc-go is-work" role="status"><span><LetterLight text={`Handing off ${Math.min(Math.max(n, 0) + 1, take.length)} of ${take.length}`} pass={1.9} /></span>{faces}</div>
+        : <div className="mtc-go is-done" role="status"><span>{fin && fin.n > 1 ? `Handed off ${fin.n}` : "Handed off"}</span>{faces}</div>}
     </div>);
 }
 

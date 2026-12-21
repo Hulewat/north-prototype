@@ -9516,6 +9516,14 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc .plc-take:empty { display: none; }
 .plc .plc-take:not(:empty) + .plc-ys > .plc-h { margin-top: 20px; }
 .plc-peek { position: absolute; top: calc(100% - 6px); left: 42px; right: 40px; z-index: 30; min-width: 0; cursor: default; pointer-events: none; }
+/* who took them: their faces on the foot's right, where icons sit, side by side (each is one person, seen whole). Laid out right
+   to left, so a face that joins comes in at the left and nothing already there moves; the count past eight is at the left too */
+.plc .mtc-go { position: relative; }
+.plc-fs { display: inline-flex; flex-direction: row-reverse; align-items: center; gap: 6px; flex: none; }
+.plc-f { display: inline-flex; cursor: default; }
+.plc-more { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--detail); font-variant-numeric: tabular-nums; }
+/* resting on a face: what they took, over the card just above the foot, the peek's tip and words */
+.plc-ftip { right: 8px; bottom: calc(100% - 2px); width: max-content; max-width: min(360px, calc(100vw - 48px)); min-width: 0; white-space: normal; cursor: default; pointer-events: none; }
 .plc-why { margin: 0; font-size: 13px; line-height: 18px; color: var(--words); text-wrap: pretty; }
 .plc-steps { margin: var(--step-on) 0 0; display: flex; flex-direction: column; gap: 2px; }
 .plc-steps p { margin: 0; font-size: 13px; line-height: 18px; color: var(--detail); text-wrap: pretty; }
