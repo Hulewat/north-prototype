@@ -4,7 +4,8 @@
 // The card is the phone's own build of the desktop chart: a grey shell (#ededed, 8px corners) holding the paper surface
 // (7px corners) inset 1px, so the surface's rounded bottom sits over the footer; the footer has the stacked inner shadows.
 // Every chart answers your thumb: press and drag to read any day or tick, let go on it and "Ask ›" hands that reading to North.
-import { readMeeting, readTask, readAct, MeetCard, SendCard, getThis, titleOf, actLine, keepTask, dueLabel } from "./asks.jsx";
+import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, getThis, titleOf, actLine, keepTask, dueLabel } from "./asks.jsx";
+import { SPEC } from "./motion-spec.js";
 import { dropTask } from "./booked.js";
 import { dayAgenda, NOW_MIN } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -30,7 +31,7 @@ import { NorthLogo } from "./marks.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
 import { PHOTOS } from "./photos.js";
 import { arrData, MONTHS } from "./arr-data.js";
-import { useSayList, useSayPage, addSayGlobal, sayToList, seen } from "./needs-voice.js";
+import { useSayList, useSayPage, addSayGlobal, sayToList, seen, TAKE, planNow, planLine, takePlan } from "./needs-voice.js";
 
 const NAVY = C.navy, CORAL = C.coral, PURPLE = C.purple, EASE = [0.22, 1, 0.36, 1];
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -1158,10 +1159,16 @@ function AgentSays({ m }) {
         </AnimatePresence></div>
     </motion.div>);
 }
-function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine, onRoutineEdit }) {
+function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine, onRoutineEdit, onPlanDone }) {
   if (m.agent) return <AgentSays m={m} />;
   if (m.join) return <Join m={m} />;
   if (m.answered) return <Answered m={m} />;
+  // "take care of these" (needs-voice.js): the plan to check, in the conversation as on desktop (chat.jsx), then where they stand
+  if (m.plan) return <motion.div className="nmc-north" initial={m.seen ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>
+    <p className="nmc-ans">{m.t}</p><PlanCard key={m.plan.k} plan={m.plan} done={m.planDone || null} onDone={(r) => onPlanDone && onPlanDone(m, r)} /></motion.div>;
+  if (m.nline) return <motion.div className="nmc-north" initial={m.seen ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }} onAnimationComplete={() => { m.seen = true; }}><p className="nmc-ans">{m.t}</p></motion.div>;
+  if (m.report) return <motion.div className="nmc-north" initial={m.seen ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>
+    <p className="nmc-ans">{m.t}</p><ReportCard items={m.report} /></motion.div>;
   if (m.meet) return <motion.div className="nmc-north" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>
     <p className="nmc-ans">{m.t}</p>{m.meet.kind ? <SendCard init={m.meet} sent={m.sent || null} onSent={(r) => { m.sent = r; if (m.meet.kind === "msg") m.conv = sendToPeople(m.meet.to, m.meet.text, m.meet.conv && m.meet.conv.key); }}
       onSee={() => { if (m.meet.kind === "msg") dispatchEvent(new CustomEvent("north-m:open-chat", { detail: m.conv })); else dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); }} /> : <MeetCard init={m.meet} onBooked={(r) => { m.booked = r; }} booked={m.booked || null} onSee={(r) => { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:see-meeting", { detail: r })), 380); }} />}</motion.div>;
@@ -1245,6 +1252,17 @@ const plain = (q) => {
 // every chat this session, newest first, for the menu's Chats list; a chat is titled by its first question
 export const CHATS = { list: [], on: new Set() };
 const saveChat = (c) => { CHATS.list = [c, ...CHATS.list.filter((x) => x.id !== c.id)]; CHATS.on.forEach((f) => f()); };
+// what lands in a conversation later (North coming back with where the hand-offs stand): through its own state while it's on
+// screen, straight into the conversation when you've gone elsewhere
+const LIVE = new Map();
+const postLater = (c, m) => { const f = LIVE.get(c.id); if (f) f(m); else { c.msgs = [...(c.msgs || []), m]; saveChat(c); } };
+// handed off: North says it's on it, then comes back in the same conversation with where each one stands (desktop's planBack,
+// chat.jsx). Away from it, the toast's See brings you back to it
+const planBackM = (c, r) => { if (!r || !r.came || !r.came.length) return; const n = r.came.length;
+  setTimeout(() => postLater(c, { id: ++SEQ, nline: true, t: n === 1 ? "Perfect, I’ll take care of it and come back with where it stands." : "Perfect, I’ll take care of these and come back with where they stand." }), 500);
+  setTimeout(() => { postLater(c, { id: ++SEQ, report: r.came, t: reportLine(n) });
+    if (CHATS.cur !== c.id || !LIVE.has(c.id)) toast(n === 1 ? "Here’s where the one you handed off stands" : `Here’s where the ${n} you handed off stand`,
+      { l: "See", fn: () => dispatchEvent(new CustomEvent("north-m:open-chat", { detail: c.id })) }); }, SPEC.say[1].report[1][0] * 1000); };
 // a message North sends for you: into the conversation you already have with them, or a new one; returns its id to open
 const PN_ = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };
 export function sendToPeople(to, text, key) { const c = key && CONVS[key] ? CONVS[key]() : CHATS.list.find((x) => x.kind === "people" && x.people && x.people.length === to.length && to.every((k) => x.people.includes(PN_[k])))
@@ -1294,6 +1312,12 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   };
   const toLatest = () => { cap.current = null; follow.current = true; glide(); };
   useEffect(() => { if (!msgs.length) return; chat.msgs = msgs; if (!chat.title) chat.title = (msgs.find((m) => m.me) || {}).t; saveChat(chat); }, [msgs]);
+  useEffect(() => { LIVE.set(chat.id, (m) => setMsgs((M) => [...M, m])); return () => { if (LIVE.get(chat.id)) LIVE.delete(chat.id); }; }, []);
+  // the plan in this conversation, handed off: its card keeps where they are, and North comes back here with where they stand
+  const onPlanDone = (m, r) => { setMsgs((M) => M.map((x) => (x.id === m.id ? { ...x, planDone: r, seen: true } : x))); planBackM(chat, r); };
+  // a plan listening (asks.jsx PlanCard): the field says what to say to it, as desktop's does
+  const [planOn, setPlanOn] = useState(false);
+  useEffect(() => { const f = (e) => setPlanOn(!!e.detail); addEventListener("north:plan", f); return () => removeEventListener("north:plan", f); }, []);
   const field = useRef(null);
   useEffect(() => { if (seed && seed.focus) setTimeout(() => { const t = document.querySelector(".nmc-bar .ed"); t && t.focus(); }, 380); }, []);
   // on a phone the keyboard says when it's coming (the moment you tap, before the field has focus), so the home steps aside
@@ -1304,6 +1328,13 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   useEffect(() => { let on = true; try { window.claude && window.claude.use && window.claude.use("sample").then((sm) => { if (on) smRef.current = sm; }).catch(() => {}); } catch (e) {} return () => { on = false; }; }, []);
   const ask = (q0, about, reply) => {
     if (busy) return;
+    // the plan in front of you takes what you say to it ("Marco does 4 with Jordan", "keep 3", "yes"): what you said and what
+    // changed land under it (needs-voice.js planEdit; typed, only the plan takes a yes)
+    if (!about && chat.kind !== "people") { window.__northFromChat = true; let r = null; try { r = sayToList(q0); } finally { window.__northFromChat = false; }
+      if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0 }, { id: id + 0.5, nline: true, t: r }]); return; } }
+    // "take care of these": what was on screen when you said it (stashed by the page you said it on), as a plan to check
+    if (!about && chat.kind !== "people") { const pl = takePlan(q0) || (TAKE.test(q0) ? planNow() : null);
+      if (pl) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: q0 }, pl.take.length ? { id: id + 0.5, plan: pl, t: planLine(pl) } : { id: id + 0.5, nline: true, t: planLine(pl) }]); return; } }
     // say the verb, North brings the rest: a meeting asked for here comes back as its card. "This" is what you're asking about,
     // or this conversation; "them" is who's in it
     { const P = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };
@@ -1471,7 +1502,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   const firstDone = msgs.some((m) => m.turn && !m.working);
   const building = msgs.some((m) => m.build && !m.done);
   const conv = chat.kind === "people" ? [`Message ${chat.people.join(" and ")}…`] : chat.kind === "sync" ? (msgs.some((m) => m.handback) ? ["Tell Orin what to change…"] : ["Jump in, or @ an agent…"]) : null;
-  const phs = conv ? conv : quote ? (quote.startsWith("Step ·") ? ["Tell North what to change…"] : ["Ask about this…"]) : building ? ["Tell North what to change…"] : !thread ? ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]
+  const phs = conv ? conv : planOn ? ["Say who does what, or “hand them off”…"] : quote ? (quote.startsWith("Step ·") ? ["Tell North what to change…"] : ["Ask about this…"]) : building ? ["Tell North what to change…"] : !thread ? ["What needs me today?", "Why is Outbound behind?", "Who owns NRR?", "Where does ARR land this year?"]
     : firstDone && !AT.used ? ["Type @ to bring in an agent…", "Ask North anything…", "@Riley what should we plan for?", "Convene the team on the plan"]
     : ["Ask North anything…", "Why is Outbound behind?", "@Calvin which accounts are at risk?", "Convene the team on the plan"];
   // closing a chart: measure the card where it sits now and fold into that, so the box lands exactly on it (no hop at the end)
@@ -1485,7 +1516,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
       {thread && <WatchCtx.Provider value={W}><div className="nmc-list" ref={list} {...listEvents}><div className="nmc-list-in" ref={inner}>{(() => { let cur = null;
         return msgs.map((m) => { const rule = m.update ? <motion.p key={m.id + "r"} className="nmc-upd" initial={m.seen ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>Watching {m.topic} · {m.when || "just now"}</motion.p> : m.me && m.topic && cur && m.topic !== cur ? <TopicRule key={m.id + "r"} topic={m.topic} m={m} watching={watched.has(m.topic)} /> : null;
           if (m.me && m.topic) cur = m.topic;
-          return <React.Fragment key={m.id}>{rule}<Msg m={m} onAsk={onAskAny} onExpand={(m, el) => { follow.current = false; stopGlide(); setFull({ ...m, el, from: measure(el, ".nmc-head h4") }); }} onOpen={openDecision} onTake={take} onStep={(t) => setQuote(`Step · ${t}`)} onWork={onWork} onRoutine={onRoutine} onRoutineEdit={onRoutineEdit} /></React.Fragment>; }); })()}</div></div></WatchCtx.Provider>}
+          return <React.Fragment key={m.id}>{rule}<Msg m={m} onAsk={onAskAny} onExpand={(m, el) => { follow.current = false; stopGlide(); setFull({ ...m, el, from: measure(el, ".nmc-head h4") }); }} onOpen={openDecision} onTake={take} onStep={(t) => setQuote(`Step · ${t}`)} onWork={onWork} onRoutine={onRoutine} onRoutineEdit={onRoutineEdit} onPlanDone={onPlanDone} /></React.Fragment>; }); })()}</div></div></WatchCtx.Provider>}
       {thread && <i className="nmc-band" aria-hidden="true" />}
       <AnimatePresence>{decPage && <DecisionPage key="dec" k={decPage.k} from={decPage.from} onClose={() => setDecPage(null)} onAsk={(q) => { setDecPage(null); onAskAny(q); }} />}</AnimatePresence>
       <AnimatePresence>{wl && <WatchSheet key="wl" onClose={() => setWl(false)} onOpen={openWatched} />}</AnimatePresence>

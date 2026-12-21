@@ -132,6 +132,7 @@ const HZ_CHECKS = () => {
     if ([...m.querySelectorAll('img, canvas, video')].some((x) => x.getBoundingClientRect().height >= 40)) continue; // a picture you open (a lead's portrait in the org chart) is a tile: its name under it is words
     { const c = getComputedStyle(m); if (c.textDecorationStyle === 'dotted' && /underline/.test(c.textDecorationLine)) continue; } // a name that opens its description: its dotted underline is the move, the name stays words (27d)
     if (m.matches('[role=switch], [aria-checked]') || m.querySelector('[role=switch], [aria-checked], .tg, [class*="toggle"]')) continue; // a toggle row: its label is a word, the switch is the move (Settings, Hide weekends)
+    if ([...m.querySelectorAll('[data-move]')].some(vis)) continue; // a card that is its own move and shows it (the phone's hand-off card, its arrow in a circle): its words are words
     const kin = m.parentElement ? [...m.parentElement.children].filter((k) => k.tagName === m.tagName && k.className === m.className).length : 0;
     if (kin >= 7) continue; // a grid of cells you can pick (a month's days) is words; the chosen one is what's on (DESIGN-RULES, the walk's calls)
     const texts = [...m.querySelectorAll('*'), m].filter((x) => own(x) && !x.closest('svg') && getComputedStyle(x).display !== 'none' && !face(x)); if (texts.length !== 1 || !vis(texts[0])) continue; // counted whether or not each is on screen: a row half past the screen's edge is still a row

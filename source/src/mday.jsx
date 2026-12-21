@@ -239,7 +239,7 @@ function HandAll() {
   return (<motion.button type="button" className="ho-card" aria-label={`Hand off ${n} tasks`} style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s` }} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} whileTap={{ scale: 0.985 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} onClick={go}>
     <span className="ho-f">{who.map((k) => <Av key={k} k={k} size={22} />)}</span>
     <b>{n === total ? `All ${n} tasks can be handed off` : `${n} tasks can be handed off`}</b>
-    <span className="ho-go" aria-hidden="true">{HO_GO}</span></motion.button>);
+    <span className="ho-go" data-move aria-hidden="true">{HO_GO}</span></motion.button>);
 }
 
 export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
@@ -267,6 +267,8 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
   // said to (needs-voice.js): "next" opens the next call, "do it" makes it, "not now" snoozes it, "take care of these" plans them
   const callsR = useRef(null);
   useSayList("m-calls", { el: callsR, items: callItems((m) => setDec({ k: m.k, from: callFrom(m.k) })) });
+  // a call opened from somewhere else (a row of the plan in the chat that's still yours): it opens here, as if tapped
+  useEffect(() => { const f = (e) => e.detail && setDec({ k: e.detail, from: callFrom(e.detail) }); addEventListener("north-m:open-call", f); return () => removeEventListener("north-m:open-call", f); }, []);
   return (
     <div className={`mhm mwk mday${jobsOn || nm ? " is-under" : ""}`}>
       <div className="mhm-s mwk-s" ref={scroller}>

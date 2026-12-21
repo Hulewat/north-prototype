@@ -539,14 +539,16 @@ function TakeRow({ ways, total, onGo }) {
   // four faces at most: the people first, and an agent among them when one takes any (Seth, Dec 20: "4 profiles including an agent")
   const all = [...new Set(ways.map((x) => x.by).filter(Boolean))], ag = all.filter((k) => AGENTS[k]), ppl = all.filter((k) => !AGENTS[k]);
   const who = ag.length ? [...ppl.slice(0, 3), ag[0]] : ppl.slice(0, 4);
-  // a card in the routine's gradient, the way North offers to take something on (Seth, Dec 20: "this should be a card ... the
-  // clean blue gradient"), above the list it speaks for; the same card heads the phone's Your Day (mday.jsx HandAll)
+  // a card in North's own blues, held subtle, the way North offers to take something on (Seth, Dec 20: "this should be a card ...
+  // the clean blue gradient"; "more subtle and be in the north gradient"), above the list it speaks for; the same card heads the phone's Your Day (mday.jsx HandAll)
   return (
     // the whole card is the move, a click anywhere on it, as on the phone
     <motion.button type="button" className="ho-card" aria-label={`Hand off ${ways.length} tasks`} style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s` }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }} whileTap={{ scale: 0.99 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} onClick={onGo}>
       <span className="ho-f">{who.map((k) => <Av key={k} k={k} size={22} />)}</span>
       <b>{ways.length === total ? (total === 1 ? "Your task can be handed off" : `All ${total} tasks can be handed off`) : `${ways.length} tasks can be handed off`}</b>
-      <span className="ho-go" aria-hidden="true">{HO_GO}</span>
+      {/* on the desktop its move says what it does, the list's own outlined button, one width with the rows' (Seth, Dec 20: "this
+          should say Hand Off button on desktop"); the phone keeps the arrow so its line stays one line (mday.jsx HandAll) */}
+      <span className="rt-b is-out ho-b" aria-hidden="true">Hand off</span>
     </motion.button>);
 }
 // a number that rolls to its value, a column of digits per place (the reference's odometer)
@@ -849,7 +851,7 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
   // said to (needs-voice.js): "next" opens the next one here, "do it" does the open one, "not now" sets it aside, and "take care
   // of these" hands off every one with a recommendation. An agent's offer opens its row first; one past the first three, the rest
   const secR = useRef(null), sayIt = (x) => sayItem(x, st, { open: () => { if (!shown.includes(x)) setMore(true); setOpenK(x.id); }, aside: () => { setGone(x.id, true); onAside(x); } });
-  useEqualWidth(secR, ".nd-a .rt-b"); // the moves down the list are one width, the widest one's
+  useEqualWidth(secR, ".nd-a .rt-b, .ho-card .rt-b"); // the moves down the list are one width, the widest one's (the hand-off card's too)
   useSayList(only ? "needs-day" : "needs-dash", { el: secR, items: [...mine, ...theirs].filter((x) => !st.own[x.id]).map(sayIt) });
   // a Still yours row in the plan, from the chat: the chat steps away to Your Day and the need opens here, where you act on it
   useEffect(() => { if (only) return; /* Your Day's own list, not a meeting's */ const f = (e) => { const x = [...mine, ...theirs].find((y) => y.id === e.detail); if (x) sayIt(x).open(); };

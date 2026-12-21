@@ -24,7 +24,7 @@
   --coral: #ff725c; --purple: #6d4fc2; --purple-t: #744ccb; --teal: #098486; --mtd: #7395b3; --alert: #9b1b5a;
   /* Added Dec 15: every colour with its own job, named; the same names as lib.js C (tools/review/tokens.js checks they agree) */
   /* UI */
-  --black: #292929; --slate: #5f6b76; --faint: #a9a9a9; --mist: #f9f9f9; --white: #ffffff; --jet: #1c1c1e; --sky: #ebf0f5; --navy-hover: #0f4a73; --azure: #4a86b2; --pace-light: #8db7d8; --coral-deep: #e8664a; --blush: #ffe3de; --steel: #b9c2cb; --felix: #7a5cd0; --lilac-line: #b9a7ee; --lilac-well: #cfc6ee; --amber: #b0742a; --marketing: #257985;
+  --black: #292929; --slate: #5f6b76; --faint: #a9a9a9; --mist: #f9f9f9; --white: #ffffff; --jet: #1c1c1e; --sky: #ebf0f5; --navy-hover: #0f4a73; --azure: #4a86b2; --pace-light: #8db7d8; --mark-pale: #e6f0f8; --mark-mist: #b9d3e8; /* the North mark's light stops (marks.jsx NorthLogo light) */ --coral-deep: #e8664a; --blush: #ffe3de; --steel: #b9c2cb; --felix: #7a5cd0; --lilac-line: #b9a7ee; --lilac-well: #cfc6ee; --amber: #b0742a; --marketing: #257985;
   /* Expressive: the Ask glow, the chat orb, Home's drawing (kept exactly, named so every copy follows) */
   --aurora-coral: #ff8a76; --aurora-violet: #8b68d6; --aurora-teal: #2fa3a4; --orb-pink: #ff6aa2; --orb-violet: #9b5cff; --wood: #d6c6b4; --wood-dark: #9c8675; --walnut: #a07b5f; --note-yellow: #ffe27a;
   /* The agents: each one's colour, its orb (on dark, then on paper), dawn and night */
@@ -9511,7 +9511,9 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
    way North offers to take something on, heading the list it speaks for. Faces, the count, Hand off (outlined, cream on the
    gradient) on one centre line */
 .ho-card { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; margin: 0 0 12px; padding: 12px 12px 12px 16px; border: 0; border-radius: 8px; font: inherit; text-align: left; cursor: pointer;
-  background: var(--noise) 0 0 / 160px 160px repeat, linear-gradient(169deg, var(--sky) 5%, var(--blush) 50%, var(--sky) 95%) 0 0 / 220% 220%;
+  /* North's gradient, held subtle: the mark's light stops washed into the sky, no warm stop (Seth, Dec 20: "make the gradient more
+     subtle and be in the north gradient but subtle", desktop and phone alike) */
+  background: var(--noise) 0 0 / 160px 160px repeat, linear-gradient(169deg, var(--sky) 5%, var(--mark-pale) 40%, color-mix(in srgb, var(--mark-mist) 40%, var(--mark-pale)) 55%, var(--sky) 95%) 0 0 / 220% 220%;
   background-blend-mode: soft-light, normal; animation: ho-drift var(--ho-drift, 9s) ease-in-out infinite alternate; }
 /* the gradient drifts, slowly, one way and back (motion-spec say.drift): the card's light moves without anything on it moving */
 @keyframes ho-drift { from { background-position: 0 0, 0% 30%; } to { background-position: 0 0, 100% 70%; } }
@@ -9525,6 +9527,19 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 /* on the desktop's list the card's face stands on the rows' faces (their 20 in) and its arrow on their buttons' edge (20 in and the
    × slot's 32 past it), so the column of moves runs straight down from the card through the rows */
 .nd .ho-card { padding: 12px 52px 12px 20px; }
+/* and its box is the ask bar's, never wider (Seth, Dec 20: "why is this wider than the chat bar"): the list reaches 34 past the ask
+   (.nd-wrap), so the card takes 34 off that and the ask's own 5 at the left; inside, its face still stands on the rows' faces (their
+   20, less that 5) and its Hand off ends where the rows' buttons and the ask's send button end (18 in) */
+@media (min-width: 961px) { .nd .ho-card { margin-left: 5px; width: calc(100% - 39px); padding: 12px 18px 12px 15px; } }
+.ho-b { flex: none; display: inline-grid; place-items: center; white-space: nowrap; } .ho-card:hover .ho-b { background: var(--sec); }
+/* the card's move is cream on the gradient with no edge of its own, desktop's Hand off and the phone's arrow alike (Seth, Dec 20:
+   "the button shouldn't have an outline inside"): the card is the outline, the move is the lightest thing on it */
+.ho-card .ho-b, .ho-card .ho-go { box-shadow: none; }
+/* what North says it's doing next is said in North's own blues, the Ask North gradient held still across the line (its stops kept
+   readable on paper: navy-fill, azure, teal), so it reads as North talking, not as a grey footnote (Seth, Dec 20: "make the
+   feedback here gradient ... like the ask north gradient") */
+.rpc .mtc-nm em { width: fit-content; max-width: 100%; color: transparent; -webkit-background-clip: text; background-clip: text;
+  background-image: linear-gradient(95deg, var(--navy-fill) 0%, var(--azure) 55%, var(--teal) 100%); }
 .rpc .rpc-it { flex: none; margin-right: 8px; white-space: nowrap; } /* the thing: the system's outlined button (.rt-b.is-out), named for what it is, 16 in like the words */
 .plc-hd + .mtc-q.plc-h { margin-top: 10px; } /* risen on the phone, a label right under the title stands off it as a row's words do */
 .plc .plc-take > li { position: relative; }

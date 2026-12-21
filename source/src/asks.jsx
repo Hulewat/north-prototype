@@ -158,7 +158,8 @@ const whoN = (k) => NAMES[k] || (AGENTS[k] || {}).n || k;
 const SAY = SPEC.say[1]; // its pacing: motion-spec.js "Saying it to what needs you"
 // a hyphenated word never breaks at its hyphen ("one-" / "year term"), so a line that fills its width wraps between words
 const whole0 = (t) => String(t).replace(/^Let \w+ (\w)/, (m, c) => c.toUpperCase());
-const whole = (t) => String(t).split(/(\S+-\S+)/).map((w, i) => (i % 2 ? <span key={i} className="plc-nw">{w}</span> : w));
+// a date never breaks from its month ("Nov / 14." was an orphan on the phone)
+const whole = (t) => String(t).replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec) (\d)/g, "$1\u00a0$2").split(/(\S+-\S+)/).map((w, i) => (i % 2 ? <span key={i} className="plc-nw">{w}</span> : w));
 // a face where it's needed: a person is their photo, an agent its character
 const Taker = ({ k, size, live }) => (AGENTS[k] ? <Orb id={k} size={size} live={live} /> : <Av k={k} size={size} />);
 // handing off (Seth, Dec 20: "Shouldn't the bulk one move down. like the single and then it can go 'in'"; before that, "If it's a
@@ -333,6 +334,8 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   // a Still yours row opens where you act on it: on the phone, its call; from the chat, the chat steps away to Your Day and it
   // opens there (Seth, Dec 20: "whats suppose to happen if i click still yours")
   const openIt = (x) => { if (onClose) { if (!x.open) return; onClose(); setTimeout(x.open, 320); return; }
+    // in the phone's chat: Your Day comes in (Back brings you to the plan) and opens that call
+    if (phone()) { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:open-call", { detail: x.k })), 450); return; }
     dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); setTimeout(() => dispatchEvent(new CustomEvent("north:open-need", { detail: x.k })), 700); };
   // why, and what happens: a click on the row opens it in place, under its line, and a second click closes it; one open at a time
   // (Seth, Dec 20: "it shouldnt be a hover state i should be able to click and it opens up")
@@ -450,7 +453,8 @@ export function ReportCard({ items, title, onClose }) {
     </div>);
 }
 // the line North says over it: where they stand, never "done" for what has only started
-export const reportLine = (n) => (n === 1 ? "Here’s where it stands." : `Here’s where the ${n} stand.`);
+// (a number says what it counts: "the 4 tasks", never "the 4")
+export const reportLine = (n) => (n === 1 ? "Here’s where it stands." : `Here’s where the ${n} tasks stand.`);
 
 // ---- on the phone: the card rises out of the ask bar, over light glass; Book it, and you're taken to the day it's on, where
 // North is already working on it. × top left, a tap on the glass or a swipe down puts it away
