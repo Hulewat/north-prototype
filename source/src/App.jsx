@@ -209,8 +209,7 @@ function Account({ M, who, setWho, openRef, items = [] }) {
         </motion.div>)}</AnimatePresence>
       <button className={`acct${open ? " is-open" : ""}`} onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}>
         <span className="avatar" style={PHOTOS[me.id] ? { background: `center/cover url(${PHOTOS[me.id]})` } : undefined}>{me.id === "seth" || PHOTOS[me.id] ? null : initials(me.n)}</span><div><b>{me.n}</b><small>{me.id === "seth" ? me.mail : me.role}</small></div>
-        {/* a chevron says there's more in here: Settings, Mobile view, Back to Turbo, who you're viewing as (Claude's account row; Seth, Dec 21) */}
-        <motion.span className="acct-ch" animate={{ rotate: open ? 0 : 180 }} transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}><Icon k="chev" color={C.mute} /></motion.span>
+        {/* no chevron: it hung outside the folded rail (Seth, Dec 21: "actually remove the chevron") */}
       </button>
     </div>
   );

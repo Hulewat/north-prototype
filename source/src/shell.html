@@ -3020,7 +3020,7 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 button.acct { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; border-radius: 10px; color: inherit; }
 button.acct.is-open { background: rgba(9,53,85,.04); }
 .acct .avatar, .acct-o .avatar { display: inline-grid; place-items: center; font-size: 11px; font-weight: 500; color: var(--navy); letter-spacing: .02em; }
-.acct-m { position: absolute; left: -2px; right: -2px; bottom: calc(100% + 6px); z-index: 40; display: flex; flex-direction: column; gap: 2px; padding: 6px;
+.acct-m { position: absolute; left: -2px; right: -2px; bottom: calc(100% + 6px); z-index: 70; /* over the full chat (61) and a page over it (62): the folded rail's menu is wider than the rail (Seth, Dec 21: "bug") */ display: flex; flex-direction: column; gap: 2px; padding: 6px;
   background: #fff; border-radius: 12px; box-shadow: 0 0 0 0.5px rgba(9,53,85,.1), 0 12px 32px -12px rgba(9,53,85,.22); transform-origin: 50% 100%; }
 /* folded to the rail, the menu keeps its full width and grows out past the rail instead of squeezing into it */
 .is-rail .side .acct-m { position: fixed; left: 10px; right: auto; bottom: 76px; width: 220px; } /* the rail scrolls, so it would clip an absolute menu. 76px = the account row's top (70px up from the window's foot, measured) + the same 6px gap the open sidebar uses */

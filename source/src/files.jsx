@@ -763,8 +763,12 @@ function SideDoc({ f, job, task, call, from, host, by, onClose, full0, back, onB
   const [go, setGo] = useState(false); useEffect(() => whenCalm(() => setGo(true)), []);
   // something to act on, opened from the chat, slides on over it from the right and back off it on Back, the side panel's own move
   // (.sdoc: .5s, SX); the chat under it never changes, so nothing else turns (Seth, Dec 21: "have it slide on this opening up is weird")
-  const slide = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16 }, initial: { x: to.width + 24 }, animate: { x: go ? 0 : to.width + 24 },
-    exit: { x: to.width + 24, transition: { duration: 0.45, ease: [0.32, 0.72, 0, 1] } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } };
+  // from half its width at most 360px off, its opacity 0 to 1: the whole width was a long trip, and on a wide screen a janky one (Seth,
+  // Dec 21: "can we have it anmate on from half way and hae the opactiy start from 0 to 100. it just travels so far")
+  const SLD = Math.min(to.width / 2, 360);
+  const slide = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16 }, initial: { x: SLD, opacity: 0 }, animate: go ? { x: 0, opacity: 1 } : { x: SLD, opacity: 0 },
+    exit: { x: SLD, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { duration: 0.26, ease: [0.4, 0, 1, 1] } } },
+    transition: { duration: 0.45, ease: [0.32, 0.72, 0, 1], opacity: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } } };
   const doc = FILE_OF(f.k), T = drag ? { duration: 0 } : { duration: 0.5, ease: SX };
   // on Home the conversation's own controls (previous, next, close) join the file's, so the top right is one set
   const tb = host.classList.contains("gw-in") ? (l) => host.querySelector(`.fx-h-r button[aria-label="${l}"]`) : null;
@@ -945,8 +949,12 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
   const [go, setGo] = useState(false); useEffect(() => whenCalm(() => setGo(true)), []);
   // something to act on, opened from the chat, slides on over it from the right and back off it on Back, the side panel's own move
   // (.sdoc: .5s, SX); the chat under it never changes, so nothing else turns (Seth, Dec 21: "have it slide on this opening up is weird")
-  const slide = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16 }, initial: { x: to.width + 24 }, animate: { x: go ? 0 : to.width + 24 },
-    exit: { x: to.width + 24, transition: { duration: 0.45, ease: [0.32, 0.72, 0, 1] } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } };
+  // from half its width at most 360px off, its opacity 0 to 1: the whole width was a long trip, and on a wide screen a janky one (Seth,
+  // Dec 21: "can we have it anmate on from half way and hae the opactiy start from 0 to 100. it just travels so far")
+  const SLD = Math.min(to.width / 2, 360);
+  const slide = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16 }, initial: { x: SLD, opacity: 0 }, animate: go ? { x: 0, opacity: 1 } : { x: SLD, opacity: 0 },
+    exit: { x: SLD, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { duration: 0.26, ease: [0.4, 0, 1, 1] } } },
+    transition: { duration: 0.45, ease: [0.32, 0.72, 0, 1], opacity: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } } };
   const pageMotion = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16, "--fm-rgap": `${Math.max(0, W - (to.left + to.width))}px` }, initial: { clipPath: ins(start) }, animate: { clipPath: go ? ins(to) : ins(start) },
     exit: { clipPath: ins(start), opacity: 0, transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.34, duration: 0.06 } } }, transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1] },
     // only once it has finished opening: the close animation completes too, and hiding the page under it then flashed it out for a frame
