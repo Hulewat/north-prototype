@@ -173,43 +173,53 @@ const Taker = ({ k, size, live }) => (AGENTS[k] ? <Orb id={k} size={size} live={
 export const sentLine = (k) => (AGENTS[k] ? `${whoN(k)}\u2019s on it` : `${whoN(k)} has it`);
 const SOFT = [0.32, 0.72, 0, 1]; // fast away, long soft landing: a lift
 const GLIDE = [0.65, 0, 0.35, 1]; // even in and out: cards travelling together, so the whole path is seen, not just its end
-const WORDS = [35, 37, 40]; // the row's own words colour, so the in-progress light starts and rests on it
+const PASS = 4.2; // in-progress work's shimmer, as Work draws it (work.jsx, mwork.jsx PASS): one sweep in about four seconds
 const EDGE = 10, INSET = 14; // meetings.jsx YourTasks (.mg-tc-edge): each card behind peeks out 10px, 14px narrower each side
 // a row's words, and the same row in progress: the face where the number was, who has it under the task
 const RowWords = ({ x, n, face, pop, live }) => (<>
   <AnimatePresence initial={false} mode="popLayout">{face
     ? <motion.i key="f" className="plc-n plc-nf" aria-hidden="true" initial={pop ? { opacity: 0, scale: 0.4, filter: "blur(3px)" } : false} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ type: "spring", visualDuration: SAY.pop[1][0], bounce: 0.18 }}><Taker k={x.by} size={20} live={!!AGENTS[x.by]} /></motion.i>
     : <motion.i key="n" className="plc-n" aria-hidden="true" exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.14 } }}>{n}</motion.i>}</AnimatePresence>
-  <b>{live ? <LetterLight text={x.does} pass={4} base={WORDS} /> : whole(x.does)}</b>
+  <b>{live ? <LetterLight text={x.does} pass={live === "rest" ? 999 : PASS} /> : whole(x.does)}</b>
   <AnimatePresence initial={false} mode="popLayout">{face
     ? <motion.em key="has" initial={pop ? { opacity: 0, y: 3 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: SOFT }}>{sentLine(x.by)}</motion.em>
     : !x.does.includes(whoN(x.by)) ? <motion.em key="who" exit={{ opacity: 0, transition: { duration: 0.14 } }}>{whoN(x.by)}</motion.em> : null}</AnimatePresence>
 </>);
+// the conversation's room under a card that gets shorter: held where it is while the card closes up, then handed to whatever comes
+// next, so North's next line lands right under the card and nothing below it moves (Seth, Dec 20: "big space after animation").
+// It's the thread's own again the moment you ask something
+const holdRoom = (msg) => { const list = msg && msg.parentElement; if (!list || msg.__room) return;
+  msg.__room = true; msg.style.minHeight = `${msg.offsetHeight}px`; let at = msg;
+  const mo = new MutationObserver((recs) => { if (!at.isConnected) { mo.disconnect(); return; }
+    recs.forEach((r) => r.addedNodes.forEach((n) => { if (n.nodeType !== 1 || !(at.compareDocumentPosition(n) & Node.DOCUMENT_POSITION_FOLLOWING) || !at.style.minHeight) return;
+      const end = at.offsetTop + at.offsetHeight; at.style.minHeight = "";
+      if (n.classList.contains("ch-user")) { mo.disconnect(); return; }
+      const need = end - n.offsetTop; if (need > n.offsetHeight) { n.style.minHeight = `${need}px`; at = n; } else mo.disconnect(); })); });
+  mo.observe(list, { childList: true }); };
 export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const [kept, setKept] = useState([]), [fin, setFin] = useState(d0), t = useRef([]), listR = useRef(null), paperR = useRef(null), secR = useRef(null);
   // ip: In progress, front card first; fly: the stand-ins in motion ({ cards, came, phase, frame, W, h0, out, to, hf }); busy: all of them going
   const [ip, setIp] = useState(() => (d0 && d0.came) || []), [fly, setFly] = useState(null), [busy, setBusy] = useState(false);
-  const [peek, setPeek] = useState(null), peekT = useRef(0), rootR = useRef(null), cameR = useRef((d0 && d0.came) || []);
+  const [peek, setPeek] = useState(null), rootR = useRef(null), cameR = useRef((d0 && d0.came) || []);
   const take = plan.take.filter((x) => !kept.includes(x.k)), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
   const flying = fly ? fly.cards.map((c) => c.x.k) : [];
   const gone = !!fly && (fly.phase === "travel" || fly.phase === "set"); // the rows have left the list: it closes under them
   const left = take.filter((x) => !ip.some((c) => c.k === x.k) && !(gone && flying.includes(x.k)));
   const lock = busy || !!fin || !!fly, going = busy && !fin;
-  useEffect(() => () => { t.current.forEach(clearTimeout); clearTimeout(peekT.current); }, []);
+  useEffect(() => () => { t.current.forEach(clearTimeout); }, []);
   const later = (ms, f) => t.current.push(setTimeout(f, ms));
   const UP = SAY.lift[1][0], GATHER = SAY.gather[1][0], TRAVEL = SAY.travel[1][0], SET = SAY.set[1][0];
   // hand these rows off: lift them; more than one gather into one stack where the first was; the stack (or the one row) moves
   // down to In progress as the list closes under it; then it sets in there
   const send = (list, all) => { const ul = listR.current, p = paperR.current; if (!ul || !p || !list.length) return;
     dispatchEvent(new Event("north:unstick")); setPeek(null);
-    // the conversation holds still while the card changes size: the message keeps the height it has now (the room under it is the
-    // conversation's own), so a thread scrolled to its bottom isn't pulled down as the card gets shorter. The next ask resets it
-    const msg = rootR.current && rootR.current.closest(".ch-msg"); if (msg) msg.style.minHeight = `${msg.offsetHeight}px`;
+    // the conversation holds still while the card changes size (holdRoom), so a thread scrolled to its bottom isn't pulled down
+    holdRoom(rootR.current && rootR.current.closest(".ch-msg"));
     const P = p.getBoundingClientRect();
     const cards = list.map((x, j) => { const li = ul.querySelector(`:scope > li[data-k="${x.k}"]`), r = li && li.getBoundingClientRect();
       return { x, n: left.indexOf(x) + 1, off: r ? r.top - P.top : 0, h: r ? r.height : 56, d: j }; });
     const came = list.map((x) => { let said = null; try { said = x.act(); } catch (e) {}
-      return { k: x.k, by: x.by, does: x.does, now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null }; });
+      return { k: x.k, by: x.by, does: x.does, st: x.st || "on", now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null }; });
     cameR.current = [...cameR.current, ...came];
     // the stand-ins' frame is the paper's own box, so they sit exactly where the rows are and scroll with the card
     setFly({ cards, came, phase: "lift", frame: { top: p.offsetTop, left: p.offsetLeft, width: p.offsetWidth }, W: p.offsetWidth,
@@ -251,12 +261,10 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   // opens there (Seth, Dec 20: "whats suppose to happen if i click still yours")
   const openIt = (x) => { if (onClose) { if (!x.open) return; onClose(); setTimeout(x.open, 320); return; }
     dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); setTimeout(() => dispatchEvent(new CustomEvent("north:open-need", { detail: x.k })), 700); };
-  // why, and what happens: on a pointer, it shows over the rows below when you rest on one; on the phone, a tap opens it in the row
-  // (Seth, Dec 20: "there should be a hover over it that opens and gives more details")
+  // why, and what happens: a click on the row opens it in place, under its line, and a second click closes it; one open at a time
+  // (Seth, Dec 20: "it shouldnt be a hover state i should be able to click and it opens up")
   const phone = () => !!(rootR.current && rootR.current.closest(".mx"));
-  const rest = (k) => { if (lock || phone()) return; clearTimeout(peekT.current); peekT.current = setTimeout(() => setPeek(k), 320); };
-  const leave = () => { if (phone()) return; clearTimeout(peekT.current); setPeek(null); };
-  const tap = (k) => { if (lock || !phone()) return; setPeek((p) => (p === k ? null : k)); };
+  const tap = (k) => { if (lock) return; setPeek((p) => (p === k ? null : k)); };
   // the reason in the row's words, what happens after in its detail: no numbers, so it never reads as a list inside the numbered list
   const Why = ({ x }) => <><p className="plc-why">{x.why}</p>{x.steps && x.steps.length > 0 && <div className="plc-steps">{x.steps.map((st, j) => <p key={j}>{st[1]}</p>)}</div>}</>;
   const shown = fin ? [] : left;
@@ -268,7 +276,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   // until the stand-ins land on it). Its front stays the card it has until then
   const stack = gone ? [...fly.came, ...ip] : ip, front = ip[0] || stack[0], N = Math.min(stack.length - 1, 2), unseen = !!fly && !ip.length;
   return (
-    <div ref={rootR} className={`mtc plc${lock ? " is-booked" : ""}`} style={{ "--plc-travel": `${TRAVEL}s` }}>
+    <div ref={rootR} className={`mtc plc${lock ? " is-booked" : ""}`} style={{ "--plc-travel": `${TRAVEL}s`, "--plc-set": `${SET}s` }}>
       <AnimatePresence initial={false}>{(shown.length > 0 || yours.length > 0 || ip.length > 0 || !fin) && <motion.div key="p" ref={paperR} className="mtc-p" exit={{ height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden" }} transition={{ duration: 0.32, ease: EASE }}>
         {/* risen on the phone there's no line from North above it, so the card says what it is. Its × is the last thing on the
             title's row, laid out like a row's ×, so the two stand in one column by construction (Seth, Dec 20: "the x's dont line up") */}
@@ -277,20 +285,20 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
         {/* what North would hand off. Rows in flight are drawn by their stand-ins, so here they only hold their place until the list closes */}
         <motion.ul ref={listR} className="mtc-who plc-take" initial={false} animate={{ marginTop: ulMT }} transition={GAP}>
           <AnimatePresence initial={false}>{shown.map((x, i) => { const hid = flying.includes(x.k);
-            return <motion.li key={x.k} data-k={x.k} className={peek === x.k ? "is-peek" : ""} style={hid ? { visibility: "hidden" } : null}
+            return <motion.li key={x.k} data-k={x.k} className={`${x.why ? "has-why" : ""}${peek === x.k ? " is-peek" : ""}`} style={hid ? { visibility: "hidden" } : null}
               initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
               exit={hid ? { height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: TRAVEL, ease: GLIDE } }
-                : { opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}
-              onMouseEnter={() => rest(x.k)} onMouseLeave={leave}>
+                : { opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}>
               {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it */}
-              <span className="mtc-nm" onClick={() => tap(x.k)}><RowWords x={x} n={i + 1} />
-                <AnimatePresence initial={false}>{peek === x.k && phone() && x.why && <motion.span key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} />
-                  {x.by && <button type="button" className="plc-one-t" onClick={(e) => { e.stopPropagation(); one(x); }}>Hand off just this one</button>}</motion.span>}</AnimatePresence></span>
+              <span className="mtc-nm" onClick={() => x.why && tap(x.k)}><RowWords x={x} n={i + 1} /></span>
               {/* the row's own moves on its right (hand just this one off on hover, keep it yours); handing it off isn't doing it, so no tick */}
               {busy || fin ? <i className="plc-st" aria-hidden="true" />
                 : <span className="plc-mv">{x.by && <button type="button" className="plc-one" aria-label={`Hand off “${x.does}” now`} title="Hand off just this one" onClick={() => one(x)}>{GO}</button>}
                   <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => keep(x.k)}>{X}</button></span>}
-              <AnimatePresence>{peek === x.k && !phone() && x.why && <motion.div key="t" className="tip plc-peek" role="tooltip" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.2, ease: EASE }}><Why x={x} /></motion.div>}</AnimatePresence>
+              {/* opened: under the line, across the row's width to the moves' column; the phone, with no pointer to show the arrow,
+                  carries the one-row hand-off here */}
+              <AnimatePresence initial={false}>{peek === x.k && x.why && <motion.div key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} />
+                {x.by && phone() && <button type="button" className="plc-one-t" onClick={(e) => { e.stopPropagation(); one(x); }}>Hand off just this one</button>}</motion.div>}</AnimatePresence>
             </motion.li>; })}</AnimatePresence>
         </motion.ul>
         <AnimatePresence initial={false}>{yours.length > 0 && <motion.div key="y" className="plc-ys" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}>
@@ -328,7 +336,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
           animate={{ y: st ? top - c.off + d * EDGE : 0, scaleX: (st ? (fly.W - 2 * INSET * d) / fly.W : 1) * L, scaleY: L, height: st ? h : c.h, opacity: st && c.d > 2 ? 0 : 1 }}
           transition={ph === "lift" ? { duration: UP, ease: SOFT } : ph === "gather" ? { duration: GATHER, ease: GLIDE } : ph === "travel" ? { duration: TRAVEL, ease: GLIDE } : { duration: SET, ease: SOFT }}>
           <motion.span className="plc-up" initial={{ opacity: 0 }} animate={{ opacity: ph === "set" ? 0 : 1 }} transition={{ duration: ph === "set" ? SET : UP, ease: SOFT }} />
-          <motion.span className="mtc-nm" animate={{ opacity: st && c.d > 0 ? 0 : 1 }} transition={{ duration: GATHER * 0.5, ease: SOFT }}><RowWords x={c.x} n={c.n} face={ph === "set" && c.d === 0} pop /></motion.span>
+          <motion.span className="mtc-nm" animate={{ opacity: st && c.d > 0 ? 0 : 1 }} transition={{ duration: GATHER * 0.5, ease: SOFT }}><RowWords x={c.x} n={c.n} face={ph === "set" && c.d === 0} live={ph === "set" && c.d === 0 ? "rest" : false} pop /></motion.span>
         </motion.li>; })}</ul></div>}
     </div>);
 }
@@ -338,19 +346,26 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
 // to Brightline. Waiting on their answer"), never the task read back (Seth, Dec 20: "im reading this as a description of the task
 // not the actual outcome or where it stands"); under it, when North comes back to it. Most hand-offs have started, not finished. The thing itself (a list, an email,
 // a meeting) only when there is one; never one made up to fill the card
+// where they stand (Seth, Dec 20: "this still feels like a list with a description not where things stand"): grouped by where
+// each one is, so the state is said once, by its group, not in every line. Each row keeps the face that popped into it when it
+// was handed off (In progress's own row), its line, what's next under it, and, when there's something to see, that thing as a
+// button named for it, on the row's centre line ("it should be a button that says Orin's list, not an arrow")
+const STAND = [["done", "Done"], ["on", "Under way"], ["wait", "Waiting on a reply"]];
 export function ReportCard({ items, title, onClose }) {
   // the thing opens where it lives: an agent's finished work opens as that work (Work's own view), and only when it's there
   const jobOf = (th) => { const A = typeof window !== "undefined" && window.__northAgents; return th && th.job && A ? A.jobs().find((j) => j.t === th.job) || null : null; };
   const openThing = (th) => { const j = jobOf(th); if (!j) return; const go = () => dispatchEvent(new CustomEvent("north:open-job", { detail: { id: j.id } }));
     if (onClose) { onClose(); setTimeout(go, 320); } else go(); };
+  let i = 0; const groups = STAND.map(([st, l]) => [l, items.filter((x) => (x.st || "on") === st)]).filter(([, xs]) => xs.length);
   return (
     <div className="mtc plc rpc">
       <div className="mtc-p">
         {onClose && <div className="plc-hd"><b className="mtc-t plc-t">{title}</b><button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button></div>}
-        <ul className="mtc-who plc-take">{items.map((x, i) => <motion.li key={x.k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.08 * i }}>
-          <span className="mtc-nm"><i className="plc-n" aria-hidden="true">{i + 1}</i><b>{whole(x.now)}</b>{x.next && <em>{whole(x.next)}</em>}</span>
-          {jobOf(x.thing) && <button type="button" className="rpc-it" onClick={() => openThing(x.thing)}><span>{x.thing.l}</span><i>{GO}</i></button>}
-        </motion.li>)}</ul>
+        {groups.map(([l, xs]) => <React.Fragment key={l}><p className="mtc-q plc-h">{l}</p>
+          <ul className="mtc-who plc-take">{xs.map((x) => { const d = i++; return <motion.li key={x.k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.06 * d }}>
+            <span className="mtc-nm">{x.by && <i className="plc-n plc-nf" aria-hidden="true"><Taker k={x.by} size={20} /></i>}<b>{whole(x.now)}</b>{x.next && <em>{whole(x.next)}</em>}</span>
+            {jobOf(x.thing) && <button type="button" className="rt-b is-out rpc-it" onClick={() => openThing(x.thing)}>{x.thing.l}</button>}
+          </motion.li>; })}</ul></React.Fragment>)}
       </div>
     </div>);
 }

@@ -76,20 +76,20 @@ export const GOAL_TILES = {
       // wants what, what it gets or costs), then the evidence. Two lines show, See more for the rest. Nothing repeats; nothing is cut.
       { k: "outbound", need: "riley-out", ev: "riley", who: "caleb", kind: "decide", t: "Outbound is at 23% of pace since Sam moved to inbound", stake: "About +$680K by Dec 31 if he moves back (sample)",
         sit: "Moving Sam back adds about $680K by Dec 31 but takes coverage from inbound, which is at 128% of pace, so Caleb wants your call. Outbound has booked $130.2K of its $573.8K October pace since Sam and another SDR moved to inbound on Oct 14. Demos held fell from 26 to 11, and of the last 20 lost demos, 14 were Outbound’s and 11 got no follow-up within two days (Orin’s review).",
-        opts: [{ k: "a", rec: true, l: "Move Sam back to Outbound", d: "For the last two weeks of the month: about +$680K by Dec 31 if Outbound gets back to pace. Inbound loses one SDR; Calvin says watch its demo held rate.", btn: "Move Sam back", to: "caleb", done: "Caleb is moving Sam back", now: "Sam’s back on Outbound from Monday", next: "I’ll check his pace with Riley on Nov 11",
+        opts: [{ k: "a", rec: true, l: "Move Sam back to Outbound", d: "For the last two weeks of the month: about +$680K by Dec 31 if Outbound gets back to pace. Inbound loses one SDR; Calvin says watch its demo held rate.", btn: "Move Sam back", to: "caleb", done: "Caleb is moving Sam back", st: "on", now: "Sam’s back on Outbound from Monday", next: "I’ll check his pace with Riley on Nov 11",
             steps: [["caleb", "Caleb tells Sam and moves his inbound demos"], ["sam", "Sam is back on Outbound from Monday"], ["orin", "Orin hands Sam the 14 open prospects on his old demo list"]] },
           { k: "b", l: "Keep Sam on inbound and have Orin follow up his lost demos", d: "Orin sends the 11 drafted follow-ups from Sam today. Recovers about +$250K, and inbound keeps both SDRs (sample).", btn: "Keep Sam on inbound", to: "orin", done: "Sam stays on inbound",
             steps: [["orin", "Orin sends the 11 follow-ups from Sam"], ["riley", "Riley books the replies onto Sam’s calendar"], ["caleb", "Caleb reviews Outbound on Friday"]] }] },
       { k: "hire", who: "heather", kind: "decide", t: "Heather’s Q4 hiring plan is waiting on your sign-off", stake: "Paul needs it by Friday for the plan",
         sit: "Heather wants six hires, and Paul needs the number by Friday to close the plan. This quarter’s demo volume supports two AEs now, and a third only if Outbound recovers (Riley’s read). The six are three AEs for New Business, one CSM for SMB and two engineers for the HubSpot sync; offers made in November start in January.",
-        opts: [{ k: "a", rec: true, l: "Approve 4 hires now, and 2 more in January", d: "Two AEs, the CSM and one engineer now. The last AE and engineer in January, if Outbound is back on pace.", btn: "Approve 4 hires", to: "heather", done: "Approved: four hires", now: "Hires approved. Heather’s posting the four roles", next: "I’ll check Outbound with Riley on Jan 5, before the other two",
+        opts: [{ k: "a", rec: true, l: "Approve 4 hires now, and 2 more in January", d: "Two AEs, the CSM and one engineer now. The last AE and engineer in January, if Outbound is back on pace.", btn: "Approve 4 hires", to: "heather", done: "Approved: four hires", st: "on", now: "Hires approved. Heather’s posting the four roles", next: "I’ll check Outbound with Riley on Jan 5, before the other two",
             note: "Going with four now: two AEs, the CSM and one engineer. The other two in January if Outbound is back on pace.",
             steps: [["heather", "Heather has your sign-off"], ["heather", "Heather opens the four roles"], ["riley", "Riley checks Outbound on Jan 5 for the other two"]] },
           { k: "b", l: "Approve all 6 hires now", d: "Full coverage from January, but two of the roles aren’t supported by this quarter’s demo volume yet (sample).", btn: "Approve 6 hires", to: "heather", done: "Approved: six hires",
             note: "Approved all six.", steps: [["heather", "Heather has your sign-off"], ["heather", "Heather opens all six roles"], ["orin", "Orin updates the board pack’s hiring slide"]] }] },
       { k: "bline", who: "jordan", kind: "decide", t: "Brightline cut 12 seats before their Nov 14 renewal", stake: "30 seats left (sample)",
         sit: "Jordan wants to lock Brightline’s 30 seats in with an annual term at 20% off, and anything past 15% needs your OK. They went from 42 seats to 30, but all 30 that are left use Felix every week, so the cut came from seats that were never set up, not from unhappy agents (Jordan’s read).",
-        opts: [{ k: "a", rec: true, l: "Let Jordan offer Brightline 20% off a one-year term", d: "Locks all 30 seats for a year before the Nov 14 renewal. Jordan’s read: they use it every week, so they’ll take it.", btn: "Approve 20% off", to: "jordan", done: "Jordan is offering Brightline 20% off", now: "Offer sent to Brightline. Waiting on their answer", next: "It’s due by Nov 14. I’ll tell you when they answer",
+        opts: [{ k: "a", rec: true, l: "Let Jordan offer Brightline 20% off a one-year term", d: "Locks all 30 seats for a year before the Nov 14 renewal. Jordan’s read: they use it every week, so they’ll take it.", btn: "Approve 20% off", to: "jordan", done: "Jordan is offering Brightline 20% off", st: "wait", now: "Offer sent to Brightline", next: "Their answer’s due by Nov 14. I’ll tell you when it comes",
             steps: [["jordan", "Jordan sends Brightline the annual offer"], ["jordan", "Brightline answers before Nov 14"], ["riley", "Riley updates the renewal forecast"]] },
           { k: "b", l: "Have Jordan offer 15% off instead", d: "Stays inside the discount limit, but Brightline may stay month to month and could cut seats again.", btn: "Offer 15% instead", to: "jordan", done: "Jordan is offering Brightline 15%",
             steps: [["jordan", "Jordan offers the annual term at 15%"], ["jordan", "Brightline answers before Nov 14"], ["riley", "Riley watches their seat count every week"]] }] },
@@ -117,7 +117,7 @@ export const GOAL_TILES = {
     moves: [
       { k: "onboard", who: "jordan", kind: "decide", t: "Jordan and Caleb disagree on the 5-day onboarding plan", stake: "About 4 days faster to value (sample)",
         sit: "Jordan wants the 5-day plan for every new account from Monday; Caleb wants it on the next 10 first, because his team sold 12 accounts on the three-week plan. New accounts take 20.9 days to reach 10 Felix handoffs, against a 15-day ceiling, and Coastline’s 5-day plan got there in 11.",
-        opts: [{ k: "a", rec: true, l: "Roll the 5-day plan out to every new account", way: "Jordan’s way", d: "From Monday. About 4 days faster to value (Riley’s read); Caleb’s team re-sets the 12 accounts already sold on three weeks.", btn: "Roll out to all", to: "jordan", done: "Jordan is rolling out 5-day onboarding", now: "The 5-day plan is live for new accounts", next: "Caleb’s team is telling the 12 accounts. I’ll check handoff days on Nov 11",
+        opts: [{ k: "a", rec: true, l: "Roll the 5-day plan out to every new account", way: "Jordan’s way", d: "From Monday. About 4 days faster to value (Riley’s read); Caleb’s team re-sets the 12 accounts already sold on three weeks.", btn: "Roll out to all", to: "jordan", done: "Jordan is rolling out 5-day onboarding", st: "on", now: "The 5-day plan is live for new accounts", next: "Caleb’s team is telling the 12 accounts. I’ll check handoff days on Nov 11",
             steps: [["jordan", "Jordan switches new accounts to the 5-day plan"], ["caleb", "Caleb’s team tells the 12 accounts"], ["calvin", "Calvin tracks days to 10 handoffs"]] },
           { k: "b", l: "Pilot the 5-day plan on the next 10 accounts", way: "Caleb’s way", d: "Proves it beyond Coastline before everyone switches. You decide the rest in four weeks.", btn: "Pilot on 10", to: "jordan", done: "Piloting on 10",
             steps: [["jordan", "Jordan picks the next 10 accounts"], ["calvin", "Calvin compares them with the rest"], ["jordan", "A full rollout decision in four weeks"]] }] },
@@ -294,15 +294,15 @@ const DOC_NEEDS = [{ k: "retplan", who: "jordan", t: "Sign off the Q4 retention 
 export const TAKES = [
   { k: "marco-ns", short: "Pull last month’s webinar no-shows", who: "marco", kind: "take", t: "Lisa wants last month’s webinar no-shows", stake: "Marco can pull the list for Thursday",
     sit: "In Marketing weekly, Lisa asked who signed up for last month’s webinar and didn’t show. Nobody took it. Marco can pull the list from sign-ups and attendance, so the reminders reach the right people. (Sample)",
-    opts: [{ k: "a", rec: true, l: "Pull the no-show list", d: "Sign-ups against attendance, for Lisa.", btn: "Let Marco", to: "marco", done: "Marco has it", now: "The no-show list is done and with Lisa",
+    opts: [{ k: "a", rec: true, l: "Pull the no-show list", d: "Sign-ups against attendance, for Lisa.", btn: "Let Marco", to: "marco", done: "Marco has it", st: "done", now: "The no-show list is with Lisa",
       steps: [["marco", "Marco matches sign-ups against attendance"], ["marco", "The no-shows, with when they signed up"], ["lisa", "The list lands with Lisa"]] }] },
   { k: "calvin-smb", short: "QBR invites for 4 quiet renewals", need: "calvin-smb", ev: "calvin", who: "calvin", kind: "take", t: "4 SMB renewals due by Dec 31 have gone quiet", stake: "Calvin drafted QBR invites from Jordan",
     sit: "11 of the 29 renewals in Jordan’s book have been touched in the last 60 days. Four SMB accounts haven’t heard from anyone. Calvin drafted QBR invites for all four; they go out from Jordan once you say yes.",
-    opts: [{ k: "a", rec: true, l: "Send the QBR invites from Jordan", d: "Calvin tells you who books one.", btn: "Let Calvin", to: "calvin", done: "Calvin has it", now: "QBR invites sent from Jordan. No replies yet", next: "I’ll tell you who books one",
+    opts: [{ k: "a", rec: true, l: "Send the QBR invites from Jordan", d: "Calvin tells you who books one.", btn: "Let Calvin", to: "calvin", done: "Calvin has it", st: "wait", now: "QBR invites sent from Jordan", next: "I’ll tell you who books one", thing: { job: "Approve QBR invites for 4 quiet renewals", l: "Calvin’s invites" },
       steps: [["calvin", "Calvin sends the 4 invites from Jordan"], ["jordan", "Replies land with Jordan"], ["calvin", "Calvin tells you who books a QBR"]] }] },
   { k: "orin-prop", short: "Rank Sam’s old demo list", need: "orin-prop", ev: "orin", who: "orin", kind: "take", t: "Sam’s old demo list is next for Outbound", stake: "Orin can rank its 14 open prospects now",
     sit: "Outbound is the biggest gap on the board and has the least work on it. Sam’s old demo list still has 14 open prospects. Orin can rank them, strongest first, so Sam has a list whenever he’s back on Outbound.",
-    opts: [{ k: "a", rec: true, l: "Rank Sam’s demo list", d: "Strongest first, with why.", btn: "Let Orin", to: "orin", done: "Orin has it", now: "Sam’s demo list is ranked and with Sam", thing: { job: "Rank Sam’s demo list", l: "Orin’s list" },
+    opts: [{ k: "a", rec: true, l: "Rank Sam’s demo list", d: "Strongest first, with why.", btn: "Let Orin", to: "orin", done: "Orin has it", st: "done", now: "Sam’s demo list is ranked and with Sam", thing: { job: "Rank Sam’s demo list", l: "Orin’s list" },
       steps: [["orin", "Orin ranks the 14 open prospects"], ["orin", "Strongest first, each with why"], ["sam", "The list lands with Sam"]] }] },
 ];
 TAKES.forEach((mv) => Object.assign(mv, { why: mv.sit, rec: mv.opts[0], act: mv.opts[0].btn }));
@@ -626,7 +626,8 @@ const shBez = ([x1, y1, x2, y2], x) => { const bx = (t) => 3 * x1 * t * (1 - t) 
 // wake: the letters the light has passed go out behind it, all but keep ([from, to) letters, marked data-keep), which stay lit
 function LetterLight({ text, pass: passAt, once = false, onDone, base: base0, ease: ease0, wake = false, keep = null }) {
   const ref = useRef(null);
-  useEffect(() => {
+  // the first colours are set before the letters are first drawn, so they never show in the plain text's colour for a frame
+  useLayoutEffect(() => {
     const el = ref.current; if (!el) return;
     const old = document.getElementById("pk-light"); if (old) old.remove(); // the earlier angled band wrote its own rule into the page; a page updated in place could still carry it
     const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -647,7 +648,7 @@ function LetterLight({ text, pass: passAt, once = false, onDone, base: base0, ea
         if (wake && !(keep && j >= keep[0] && j < keep[1])) { const past = at - (j + 0.5) - core / 2; ls[i].style.opacity = String(Math.max(0, Math.min(1, 1 - past / Math.max(1, fe)))); } }
       if (once && (now - t0) / 1000 >= P.pass) { for (let i = 0; i < n; i++) { ls[i].style.color = `rgb(${base})`; if (wake && !(keep && i >= keep[0] && i < keep[1])) ls[i].style.opacity = "0"; } onDone && onDone(); return; }
       raf = requestAnimationFrame(tick); };
-    raf = requestAnimationFrame(tick);
+    tick(performance.now());
     return () => cancelAnimationFrame(raf);
   }, [text]);
   // a hyphenated word keeps together ("one-year"), as the text it stands in for does, so lighting it never moves a line break
@@ -805,7 +806,7 @@ export const setIP = (v) => { IP = typeof v === "function" ? v(IP) : v; ipSubs.f
 export const useIP = () => { const [v, set] = useState(IP); useEffect(() => { ipSubs.add(set); return () => ipSubs.delete(set); }, []); return v; };
 // one need as the voice layer sees it: what it is, who asks, and, when it has a recommendation, who'd do it and what they'd do
 function sayItem(x, st, { open, aside } = {}) { const mv = x.mv, rec = mv.rec;
-  return { k: x.id, t: x.t, who: mv.who, can: !!rec && !x.doc, by: rec ? rec.to : mv.who, does: rec ? rec.l : x.t, open, now: rec && rec.now, next: rec && rec.next, thing: rec && rec.thing, why: rec && rec.d, steps: rec && rec.steps,
+  return { k: x.id, t: x.t, who: mv.who, can: !!rec && !x.doc, by: rec ? rec.to : mv.who, does: rec ? rec.l : x.t, open, st: rec && rec.st, now: rec && rec.now, next: rec && rec.next, thing: rec && rec.thing, why: rec && rec.d, steps: rec && rec.steps,
     act: rec && !x.doc ? () => { choose(mv, rec); return rec.done; } : null, aside: aside ? () => { aside(); return `Set aside: ${x.t}`; } : null }; }
 // with no list on screen (a team page, a deck), "take care of these" plans everything that needs her
 if (typeof window !== "undefined") addSayGlobal(() => (getWho() === "seth" && !document.querySelector(".mx") ? { items: needsOf(S).filter((x) => !S.own[x.id]).map((x) => sayItem(x, S)) } : null));

@@ -9507,15 +9507,12 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-n { position: absolute; left: 0; top: 0; font-style: normal; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--mt-grey); font-variant-numeric: tabular-nums; } /* the name's grey: a row keeps two colours */
 /* the report back (asks.jsx ReportCard): the plan's rows, each what happened and what's next; the thing, when there is one, a
    text move on the row's right edge, in the ×'s column (8 in). No foot: nothing to do but read it, or open the thing */
-.rpc-it { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--navy); cursor: pointer; white-space: nowrap; }
-.rpc-it:hover { background: rgba(9,53,85,.06); }
-/* a plan row's why and what happens: the system's tip (paper, its edge, its one shadow), over the rows below it, from the words'
-   edge to the ×'s, never a box in the row. On the phone the same words open in the row, under its line */
+.rpc .rpc-it { flex: none; margin-right: 8px; white-space: nowrap; } /* the thing: the system's outlined button (.rt-b.is-out), named for what it is, 16 in like the words */
+.plc-hd + .mtc-q.plc-h { margin-top: 10px; } /* risen on the phone, a label right under the title stands off it as a row's words do */
 .plc .plc-take > li { position: relative; }
 /* Still yours under the rows sits twice as far from them as from its own; once every row has gone, it heads the card */
 .plc .plc-take:empty { display: none; }
 .plc .plc-take:not(:empty) + .plc-ys > .plc-h { margin-top: 20px; }
-.plc-peek { position: absolute; top: calc(100% - 6px); left: 42px; right: 40px; z-index: 30; min-width: 0; cursor: default; pointer-events: none; }
 /* handing off (asks.jsx PlanCard): the rows in flight are stand-ins in the list's own space (the list is their frame), lifted
    with their own paper and a soft shadow; gathered, the cards behind take the stack's edge colour (meetings.jsx YourTasks) */
 .plc .plc-take { position: relative; }
@@ -9524,6 +9521,9 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc .plc-take > li.plc-fly.is-edge { background: color-mix(in srgb, var(--edge) calc(100% - (var(--d) - 1) * 45%), var(--paper)); } /* the stack's own edge colours (.plc-ipe), so they land as its edges */
 .plc-up { position: absolute; inset: 0; border-radius: 8px; box-shadow: 0 16px 32px -16px rgba(9,53,85,.34), 0 0 0 .5px rgba(9,53,85,.07); pointer-events: none; }
 .plc-nf { top: -1px; display: inline-flex; }
+/* in progress shimmers as Work's running jobs do; setting in, a stand-in's words ease into the shimmer's resting colour, so the real
+   card takes over on the same letters and its light starts clear of them */
+.plc-fly [data-l] { animation: plc-rest var(--plc-set, .42s) ease both; } @keyframes plc-rest { from { color: var(--words); } }
 .plc .plc-take > li.plc-room { display: block; min-height: 0; padding: 0; box-shadow: none; }
 /* In progress: North's card stack. The front card whole (a row, on its own paper, its edge hairline); the next two peek out under
    it 10px each, 14px narrower each side, as the tasks stack's do. Tap an edge for the next */
@@ -9531,12 +9531,12 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-ipw { position: relative; } /* the front card's own box: each edge hangs from its foot, so a taller card keeps them under it */
 /* the paper's foot and a row's hairline change as In progress opens under them, at its pace (motion-spec say.travel) */
 .plc .mtc-p:has(> .plc-ip) { transition: padding-bottom var(--plc-travel, .6s) cubic-bezier(.65,0,.35,1); } .plc .plc-take > li { transition: box-shadow var(--plc-travel, .6s) ease; }
-.plc-ipf { position: relative; z-index: 3; display: flex; align-items: flex-start; min-height: 56px; padding: 10px 8px 10px 16px; box-sizing: border-box; background: var(--paper); border-radius: 8px; box-shadow: 0 0 0 .5px var(--edge); }
+.plc-ipf { position: relative; z-index: 3; display: flex; align-items: center; min-height: 56px; padding: 10px 8px 10px 16px; box-sizing: border-box; background: var(--paper); border-radius: 8px; box-shadow: 0 0 0 .5px var(--edge); }
 .plc-ipe { position: absolute; left: calc(var(--d) * 14px); right: calc(var(--d) * 14px); top: calc(100% + var(--d) * 10px - 26px); height: 26px; z-index: calc(3 - var(--d)); border: 0; padding: 0; border-radius: 0 0 8px 8px; background: color-mix(in srgb, var(--edge) calc(100% - (var(--d) - 1) * 45%), var(--paper)); box-shadow: inset 0 -.5px 0 rgba(9,53,85,.06); cursor: pointer; transition: background-color .2s; }
 .plc-ipe:hover { background: var(--edge); }
 /* a row's own moves on its right: hand just this one off (an arrow, shown when you're on the row), then keep it yours (×). One
    column of 32s, on the title's line like the × always was */
-.plc .plc-take > li > .plc-mv { display: flex; flex: none; margin-top: -7px; }
+.plc .plc-take > li > .plc-mv { display: flex; flex: none; }
 .plc-one { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; opacity: 0; transition: opacity .18s ease; }
 .plc-take > li:hover .plc-one, .plc-one:focus-visible { opacity: 1; } .plc-one:hover { background: rgba(9,53,85,.06); }
 .mx .plc-one { display: none; } /* the phone has no hover: it's in the row's details */
@@ -9547,12 +9547,13 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-steps p { margin: 0; font-size: 13px; line-height: 18px; color: var(--detail); text-wrap: pretty; }
 /* a row's × (and the report's thing) sits on the title's first line, not the middle of the row: a row that opens its why on the
    phone grows downward and the × stays put. (18 - 32) / 2: the title's line, the ×'s box */
-.plc .plc-take > li { align-items: flex-start; } .plc .plc-take > li > .mtc-rm, .plc .plc-take > li > .rpc-it, .plc .plc-take > li > .plc-st { margin-top: -7px; }
-.plc-in { display: block; overflow: hidden; }
+/* a row's line, and its moves, on the row's centre line: a row with one line centres it, as every row in North does (Seth, Dec 20:
+   "if there's nothing the line should be centered"). Opened, its why wraps under the line, from the words' edge to the moves' */
+.plc .plc-take > li { flex-wrap: wrap; align-items: center; row-gap: 0; }
+.plc-in { flex: 0 0 100%; min-width: 0; box-sizing: border-box; padding: 0 40px 0 26px; overflow: hidden; }
 .plc-in .plc-why { padding-top: 8px; }
-.plc .plc-take .mtc-nm { cursor: default; }
-.mx .plc .plc-take .mtc-nm { cursor: pointer; }
-.plc .mtc-p > ul:last-child > li:last-child, .plc .mtc-p > ul:last-child > li:last-child > :is(button, span) { box-shadow: none; }
+.plc .plc-take .mtc-nm { cursor: default; } .plc .plc-take > li.has-why > .mtc-nm { cursor: pointer; }
+.plc .mtc-p > ul:last-child > li:last-child, .plc .mtc-p > ul:last-child > li:last-child > :is(button:not(.rt-b), span) { box-shadow: none; }
 .plc .mtc-p:has(> ul:last-child) { padding-bottom: 4px; }
 .plc-st { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--navy); }
 /* the row itself (li > …), never the face inside it: a face is a span too, and padding stretched it into an oval */
