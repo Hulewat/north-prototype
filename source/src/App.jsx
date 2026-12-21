@@ -183,7 +183,7 @@ export const PEOPLE = [
   { id: "sam", n: "Sam", mail: "sam@fello.ai", role: "Sales · New Business", greet: "Sam", needs: ["Hold demo volume through Oct 31", "New Business is $140K behind pace"] },
 ];
 const initials = (n) => n.split(" ").map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-function Account({ M, who, setWho, openRef }) {
+function Account({ M, who, setWho, openRef, items = [] }) {
   const [hv, setHv] = useState(null), at = useRef({ x: 0, w: 200 });
   const [open, setOpen] = useState(false), me = PEOPLE.find((p) => p.id === who) || PEOPLE[0], ref = useRef(null);
   useEffect(() => { if (openRef) openRef.current = () => setOpen(true); }, []);
@@ -194,6 +194,8 @@ function Account({ M, who, setWho, openRef }) {
       {/* the menu grows up out of the account row it belongs to */}
       <AnimatePresence>{open && (
         <motion.div className="acct-m" initial={{ opacity: 0, scaleY: 0.92, y: 6 }} animate={{ opacity: 1, scaleY: 1, y: 0 }} exit={{ opacity: 0, scaleY: 0.96, y: 4, transition: { duration: 0.14 } }} transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}>
+          {/* what used to sit above you in the sidebar lives in your menu, as Claude keeps settings in the account (Seth, Dec 21) */}
+          {items.map((it) => <button key={it.label} className="acct-o acct-x" onClick={() => { setOpen(false); it.go && it.go(); }}><span className="acct-xi"><Icon k={it.k} color={C.mute} /></span><span><b>{it.label}</b></span></button>)}
           <small className="acct-m-h">View as</small>
           {PEOPLE.map((p) => (
             <button key={p.id} className={`acct-o${p.id === who ? " is-on" : ""}`} onClick={() => { setWho(p.id); setOpen(false); }}
@@ -208,7 +210,7 @@ function Account({ M, who, setWho, openRef }) {
     </div>
   );
 }
-function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watchN: watchN0 = 0, onWatch, who = "seth", setWho = () => {}, readyN: readyN0 = 0, needN = 0 }) {
+function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatOn = false, watchN: watchN0 = 0, onWatch, who = "seth", setWho = () => {}, readyN: readyN0 = 0, needN = 0 }) {
   // Sam's seat: one place says something needs you (Ask North, where the conversations are); Watching and Agents stay quiet
   const one = who === "sam", watchN = one ? 0 : watchN0, readyN = one ? 0 : readyN0;
   const acctOpen = useRef(null);
@@ -219,7 +221,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
   useEffect(() => { if (page && page.startsWith("dept:")) setOpen((o) => ({ ...o, 1: true })); }, [page]);
   const [fly, setFly] = useState(null); // rail: a section's items fly out beside its icon
   const flyT = useRef(null);
-  const row = (it00, key) => { const it0 = it00.samOnly && who !== "sam" ? { ...it00, route: undefined } : it00; const it = { ...it0, active: it0.k === "orb" ? askOn : !askOn && !!it0.route && it0.route === page, ...(it0.label === "Your Day" && syncN ? { count: syncN } : {}), ...(it0.watch ? { watchN } : {}) }; return (
+  const row = (it00, key) => { const it0 = it00.samOnly && who !== "sam" ? { ...it00, route: undefined } : it00; const it = { ...it0, active: it0.k === "orb" ? askOn : !askOn && !chatOn && !!it0.route && it0.route === page, /* the chat over the page: the conversation in the sidebar is the one selection, not the page under it */ ...(it0.label === "Your Day" && syncN ? { count: syncN } : {}), ...(it0.watch ? { watchN } : {}) }; return (
     <li key={key} className={`nav-row${it.active ? " is-active" : ""}${it.k === "orb" ? " is-ask" : ""}${it.watch ? " is-watch" : ""}`} onClick={() => (it.go ? it.go() : it.route ? onNav(it.route) : it.k === "orb" && onAsk && onAsk(""))}
       {...(it.watch && onWatch ? { onPointerLeave: () => onWatch(null) } : it.route === "files" ? { onPointerLeave: () => dispatchEvent(new Event("north:ready-leave")) } : {})}
       onPointerEnter={(e) => { if (it.watch && onWatch) onWatch(e.currentTarget.getBoundingClientRect());
@@ -248,7 +250,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
         {/* the mark and the name take you Home, from anywhere */}
         <button type="button" className="side-home" aria-label="Ask North" onClick={() => onAsk && onAsk("")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
         {/* no search icon: Ask North (K) is the way in from anywhere; Work narrows its own list */}
-        <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; if (matchMedia("(max-width: 960px)").matches) return sideOver(!r.contains("side-over")); /* narrow: over the page */ r.toggle(r.contains("chat-dock") || (r.contains("chat-full") && !r.contains("ask-page")) ? "side-open" : "side-rail"); window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
+        <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; if (matchMedia("(max-width: 960px)").matches) return sideOver(!r.contains("side-over")); /* narrow: over the page */ r.toggle("side-rail"); /* the one fold, the same everywhere, the chat included (Seth, Dec 21) */ window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
       </div>
       <nav>
         {NAV.map((s, si) => (
@@ -296,12 +298,10 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, watch
             </EdgeFly>
           )}
         </AnimatePresence>, document.body)}
+      {/* your conversations, in the one sidebar, under its menu the way Claude keeps Recents (chat.jsx portals its list in here) */}
+      <div className="side-chats" id="side-chats" />
       <div className="side-foot">
-        <ul className="nav-list">
-          {/* North Mobile, shown inside a phone (#phone); the phone view has "Back to desktop" */}
-          {[{ k: "phone", label: "Mobile view", go: () => { location.hash = "phone"; } }, { k: "sliders", label: "Settings", route: "settings" }, { k: "flame", label: "Back to Turbo" }].map((it, i) => row(it, `f-${i}`))}
-        </ul>
-        <Account M={M} who={who} setWho={setWho} openRef={acctOpen} />
+        <Account M={M} who={who} setWho={setWho} openRef={acctOpen} items={[{ k: "sliders", label: "Settings", go: () => onNav("settings") }, { k: "phone", label: "Mobile view", go: () => { location.hash = "phone"; } }, { k: "flame", label: "Back to Turbo" }]} />
       </div>
     </motion.aside>
   );
@@ -1856,8 +1856,8 @@ function App() {
   const openAskPage = () => { const de = document.documentElement;
     if (de.classList.contains("chat-full") && de.classList.contains("ask-page")) { if (!document.querySelector(".chat-shell.is-newchat")) turn("talk", { change: () => chatApi.current?.talk("") }); return; }
     turn("panel", { to: "chat", change: () => { de.classList.add("ask-page"); chatApi.current?.talk(""); } }); };
-  const [askOn, setAskOn] = useState(false);
-  useEffect(() => { const de = document.documentElement, f = () => setAskOn(de.classList.contains("ask-page")); const mo = new MutationObserver(f); mo.observe(de, { attributes: true, attributeFilter: ["class"] }); return () => mo.disconnect(); }, []);
+  const [askOn, setAskOn] = useState(false), [chatOn, setChatOn] = useState(false);
+  useEffect(() => { const de = document.documentElement, f = () => { setAskOn(de.classList.contains("ask-page")); setChatOn(de.classList.contains("chat-full")); }; const mo = new MutationObserver(f); mo.observe(de, { attributes: true, attributeFilter: ["class"] }); return () => mo.disconnect(); }, []);
   // nothing in the address: you land on Ask North (its own start screen, opened full over Dashboard)
   // while Ask North fills the window the address is clean (so a refresh comes back to Ask North, not the page under it);
   // closing it puts the page's own address back
@@ -1980,7 +1980,7 @@ function App() {
         </filter>
       </svg>
       <div className="app">
-        <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => goto(pg, pg)} syncN={sync.size} askOn={askOn} onAsk={(q) => (q ? talkNorth(q) : openAskPage())}
+        <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => goto(pg, pg)} syncN={sync.size} askOn={askOn} chatOn={chatOn} onAsk={(q) => (q ? talkNorth(q) : openAskPage())}
           watchN={watchN} readyN={readyN} needN={who === "sam" ? needN : 0} onWatch={(r) => chatApi.current && chatApi.current.watchFly(r)} />
         {(() => { dockOn = inNav && cp !== "meetings" && !(cp === "home" && who !== "sam"); return null; })()}
         <main className={`main seat-${who}`}>

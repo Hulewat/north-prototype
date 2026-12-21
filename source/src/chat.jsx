@@ -1605,7 +1605,8 @@ const gapB = () => (document.documentElement.classList.contains("dials-off") ? 1
 // K's bar sits up in the page, where your eye already is, not against the bottom edge where it's easy to miss
 const barB = () => Math.max(gapB() + 7, Math.round(window.innerHeight * 0.3));
 // the sidebar beside a docked chat: its rail by default, the full sidebar if you open it (the chat and page move over)
-const sideW = () => { const r = document.documentElement.classList; return r.contains("chat-dock") && r.contains("side-open") ? SIDE : RAIL; };
+// one sidebar, folded only by you (Seth, Dec 21: "all these collapses are throwing things off"): the chat docked or full sits beside it as you left it
+const sideW = () => { const r = document.documentElement.classList; return r.contains("side-rail") || matchMedia("(max-width: 960px)").matches ? RAIL : SIDE; };
 // while the chat or sidebar is moving, the page underneath holds its simulation still (see agents-concept holdStill)
 export function moving(ms = 650) { const r = document.documentElement.classList; r.add("is-moving"); clearTimeout(moving.t); moving.t = setTimeout(() => r.remove("is-moving"), ms); }
 export function syncRail() {
@@ -1613,7 +1614,8 @@ export function syncRail() {
   // a file page open over the main panel holds the rail: a chat floating over it doesn't unfold the sidebar under the page
   // a narrow window (561-960, the narrow desktop) keeps the sidebar as its rail: there's no room for the full one beside the page
   const narrow = matchMedia("(max-width: 960px)").matches; if (!narrow) r.remove("side-over"); // slid out over the page only while it's narrow
-  const want = r.contains("fm-paged") || (narrow && !r.contains("side-over")) || (!narrow && (dock ? !r.contains("side-open") : r.contains("side-rail")));
+  // nothing folds it but you: not the chat opening, not a page over the panel (Seth, Dec 21: "all these collapses are throwing things off")
+  void dock; const want = (narrow && !r.contains("side-over")) || (!narrow && r.contains("side-rail"));
   if (r.contains("is-rail") !== want) { moving(); r.add("side-anim"); clearTimeout(syncRail.t); syncRail.t = setTimeout(() => r.remove("side-anim"), 640); } // folding transitions run only while it folds
   r.toggle("is-rail", want);
 }
@@ -1905,7 +1907,7 @@ function CmIcon({ k }) {
 // You look for a person, not a subject: conversations are grouped by who's in them (Heather; Heather and Jordan; Riley; North),
 // each group headed by their names, and each conversation under it is its subject with the last word underneath. Groups
 // with something waiting on you come first, then the most recent.
-function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, onNew, M, open, setOpen, peek, col, files = [] }) {
+function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, onNew, M, open, setOpen, peek, col, side, files = [] }) {
   const t = useRef(null), [q, setQ] = useState(""), [hv, setHv] = useState(null), at = useRef({ x: 100, w: 220 });
   const glide = (M && M.hover && M.hover.glide) || { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] };
   const nmP = (p) => (PEOPLE[p] ? PEOPLE[p].n : AGENTS[p] ? AGENTS[p].n : p);
@@ -1924,8 +1926,15 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
   // A name goes bold with a count only when that person is waiting on you
   const ppl = groups.filter((g) => g.k !== "north" && (g.who || []).some((w) => PEOPLE[w])), withN = groups.filter((g) => !ppl.includes(g));
   const [openG, setOpenG] = useState(null), [shut, setShut] = useState({});
+  // in the one sidebar: Recents, just your chats, newest first, a name each (Claude's shape: the pages, then the chats, then you;
+  // Seth, Dec 21: "you have the apps then its just chats"). A chat with people is named by them; a count when someone's waiting on you
+  if (side) return <div className="chs-col is-side"><h6 className="sl-lb">Recents</h6><ul className="rc-l">{[...chats].sort((a, b) => b.at - a.at).map((c) => {
+    const who = (c.ppl || []).some((w) => PEOPLE[w]) ? [...(c.ppl || []), ...(c.ags || [])] : [];
+    return <li key={c.id}><button type="button" className={`sl-r rc-r${c.id === cur ? " is-on" : ""}${c.ask ? " is-ask" : ""}`} onClick={() => onPickChat(c.id)}>
+      <span className="sl-n">{who.length ? who.map(nmP).join(", ") : c.title}</span>{c.ask && <em className="sl-c">1</em>}</button></li>; })}</ul></div>;
   const pickG = (g) => { const c0 = g.L.find((c) => c.ask) || g.L[0]; if (g.L.length > 1) setOpenG((k) => (k === g.k ? null : g.k)); onPickChat(c0.id); setOpen(false); };
-  const Sec = ({ k, label, children }) => (
+  // in the sidebar a section is a label and its rows: no chevron to fold it (Claude's sidebar has none; Seth, Dec 21)
+  const Sec = ({ k, label, children }) => side ? <section className="sl-sec"><h6 className="sl-lb">{label}</h6><ul>{children}</ul></section> : (
     <section className={`sl-sec${shut[k] ? " is-shut" : ""}`}>
       <button type="button" className="sl-sh" aria-expanded={!shut[k]} onClick={() => setShut((s) => ({ ...s, [k]: !s[k] }))}>
         <svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 4 5 6.5 7.5 4" /></svg>{label}</button>
@@ -1933,7 +1942,7 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
     </section>);
   const body = (
     <>
-      <div className="chs-h"><b>Conversations</b><button className="chs-new" onClick={() => { onNew(); setOpen(false); }}><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"><path d="M6 2v8M2 6h8" /></svg>New</button></div>
+      {!side && <div className="chs-h"><b>Conversations</b><button className="chs-new" onClick={() => { onNew(); setOpen(false); }}><svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"><path d="M6 2v8M2 6h8" /></svg>New</button></div>}
       <label className="chs-s"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5 14 14" strokeLinecap="round" /></svg><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a person or a conversation" /></label>
       <div className="chs-l sl">
         {/* files first: they aren't conversations. One opens full view in the pane; F or the button steps it down beside a chat */}
@@ -1954,6 +1963,7 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
         {L.length === 0 && <p className="chs-0">Nobody and nothing matches that.</p>}
       </div>
     </>);
+  if (side) return <div className="chs-col is-side">{body}</div>;
   if (col) return <aside className="chs-col">{body}</aside>;
   return (
     <div className={`ch-index${open ? " is-open" : ""}${open || up ? " is-up" : ""}`} onPointerEnter={() => { clearTimeout(t.current); setOpen(true); }} onPointerLeave={() => { t.current = setTimeout(() => setOpen(false), 140); }}>
@@ -2266,10 +2276,10 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     const W = window.innerWidth, H = window.innerHeight;
     if (mode === "bar" && bubRef.current) { const g = bubGeo(bubW.current); return { l: g.l, t: g.flip ? g.top : H - g.bottom - 40, w: g.w, h: 40 }; }
     // docked: beside the sidebar as it will be (open if you opened it, else its rail), not as the classes say before the dock lands
-    if (mode === "dock") { const sw = document.documentElement.classList.contains("side-open") ? SIDE : RAIL, w = Math.min(dockWRef.current, W - sw - 24); return { l: sw, t: 13, w, h: H - 13 - gapB() }; }
+    if (mode === "dock") { const sw = sideW(), w = Math.min(dockWRef.current, W - sw - 24); return { l: sw, t: 13, w, h: H - 13 - gapB() }; }
     // full: exactly the page card's frame (what .main fills when the chat isn't docked)
     if (mode === "full" && CHAT_HOST.el) return { l: 0, t: 0, w: CHAT_HOST.el.clientWidth, h: CHAT_HOST.el.clientHeight };
-    if (mode === "full") { const r0 = document.documentElement.classList, sw = r0.contains("side-open") || (r0.contains("ask-page") && !r0.contains("side-rail")) ? SIDE : RAIL; /* the Ask North tab sits beside the sidebar as you have it */ return { l: sw, t: 13, w: W - sw - 12, h: H - 13 - gapB() }; }
+    if (mode === "full") { const sw = sideW(); /* beside the sidebar as you have it */ return { l: sw, t: 13, w: W - sw - 12, h: H - 13 - gapB() }; }
     // the bar and the answer panel it grows into sit on the same bottom edge, centred over the page (not the sidebar)
     const af = document.querySelector(".agx .ask-dock.is-north")?.getBoundingClientRect(), own = af && af.width > 0;
     const mr = document.querySelector(".main")?.getBoundingClientRect(), sw = mr ? mr.left : sideW(), cx = own ? af.left + af.width / 2 : mr ? mr.left + mr.width / 2 : sw + (W - sw) / 2, bot = own ? Math.round(H - af.bottom) : gapB() + 7;
@@ -3632,9 +3642,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     // same moment, never after); folded before, it stays folded
     const was = prevSt.current; prevSt.current = state;
     const big = (x) => x === "full" || x === "dock";
-    if (big(state) && !big(was)) sideBefore.current = !root.classList.contains("side-rail");
-    if (was === "full" && !big(state) && !root.classList.contains("side-open")) root.classList.toggle("side-rail", !sideBefore.current);
-    if (state !== "dock" && state !== "full") root.classList.remove("side-open");
+    void big; void was; // the sidebar stays as you left it whatever the chat does (it used to fold as the chat took the screen)
     root.style.setProperty("--chat-dock", `${sideW() + Math.min(dockW, window.innerWidth - sideW() - 24) + 12}px`);
     // opening full screen: the sidebar folds in the same moment the chat opens, so nothing moves on its own a beat later
     holdRail.current = false; syncRail();
@@ -3780,6 +3788,12 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   const talkTurn = (to, fn, after) => { if (stRef.current === "full" && to !== shown) return turn("talk", { change: fn, after }); fn(); if (after) setTimeout(after, 60); };
   const pickChat0 = (id) => { stick.current = true; setChat(id); setCont(null); requestAnimationFrame(() => { const el = listRef.current; if (el) el.scrollTop = el.scrollHeight; }); focusInput(); };
   const pickChat = (id) => talkTurn(id, () => pickChat0(id));
+  // a conversation picked in the sidebar: in the chat it turns in place; from a page the chat opens as Ask North with it (one sidebar,
+  // your conversations under its menu, as Claude keeps Recents: Seth, Dec 21 "lets make the fixes")
+  const pickFromSide = (id) => { if (stRef.current === "full") return pickChat(id); const de = document.documentElement;
+    turn("panel", { to: "chat", change: () => { de.classList.add("ask-page"); pickChat0(id); open({ mode: "full", quote: null }); } }); };
+  const [sideSlot, setSideSlot] = useState(null);
+  useEffect(() => { let n = 0; const t = setInterval(() => { const el = document.getElementById("side-chats"); if (el || ++n > 40) { clearInterval(t); if (el) setSideSlot(el); } }, 100); return () => clearInterval(t); }, []);
   const newChat = () => talkTurn("__new", () => { setChat("__new"); setCont(null); setQuote(null); setHeld(null); focusInput(); });
   const pickTopic = (title) => {
     const tm = [...msgsRef.current].reverse().find((m) => m.topic === title && m.chat);
@@ -3869,7 +3883,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
 
       <AnimatePresence>
         {showing && (
-          <motion.section key="chat" ref={shellRef} data-dochost="" data-dochost-l=".chat-list" className={`chat-shell${mList && state === "full" ? " m-list" : ""}${navOff ? " nav-off" : ""}${full ? " has-ccfull" : ""} is-${state}${isBar && bub ? ` is-bub${bubGeo(bubW.current).flip ? " is-flip" : ""}${bubGeo(bubW.current).r ? " is-r" : ""}` : ""}${state === "full" && chats.length > 0 ? " has-chats" : ""}${isNew && state === "full" ? " is-newchat" : ""}${voice ? " is-voice" : ""}${pick && isBar ? " is-aside" : ""}`} role="dialog" aria-label="Ask North"
+          <motion.section key="chat" ref={shellRef} data-dochost="" data-dochost-l=".chat-list" className={`chat-shell${mList && state === "full" ? " m-list" : ""}${full ? " has-ccfull" : ""} is-${state}${isBar && bub ? ` is-bub${bubGeo(bubW.current).flip ? " is-flip" : ""}${bubGeo(bubW.current).r ? " is-r" : ""}` : ""}${isNew && state === "full" ? " is-newchat" : ""}${voice ? " is-voice" : ""}${pick && isBar ? " is-aside" : ""}`} role="dialog" aria-label="Ask North"
             drag={!isBar && state !== "full"} dragControls={drag} dragListener={false} dragMomentum={false} dragElastic={0} onDragEnd={onDragEnd}
             onClickCapture={(e) => { if (mList && e.target.closest && e.target.closest(".chs-col .sl-r, .chs-col .sl-t, .chs-col .chs-new")) setTimeout(() => setMList(false), 0); }}
             style={{ x, y, left: L, top: T, width: Wd, height: Hd, opacity: op, scale: sc, filter: blur, transformOrigin: origin, borderRadius: 16, "--glass-a": M.chat.glass, "--glass-blur": `${M.chat.glassBlur}px`, "--col": `${M.chat.fullCol}px`, "--full-a": M.chat.fullGlass, ...(state === "full" && M.chat.fullGlass >= 1 ? { backdropFilter: "none", WebkitBackdropFilter: "none" } : {}), "--tail": `${M.chat.tail}px`, "--bar-b": `${isBar && bub ? bubGeo(bubW.current).bottom : barB()}px`, ...(isBar && bub ? { "--bub-t": `${bubGeo(bubW.current).top}px`, "--tail-x": tailX } : {}) }}
@@ -3877,11 +3891,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
             {!isBar && (
               <motion.header className="chat-head" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2, delay: 0.04 }}
                 onPointerDown={(e) => state !== "full" && !e.target.closest("button") && drag.start(e)} onDoubleClick={() => (state === "full" ? toDock() : state === "dock" ? toFull() : popOut())}>
-                {state === "full" && chats.length > 0 && <button type="button" className="ibtn ch-nav" aria-label={navOff ? "Show conversations" : "Hide conversations"} title={navOff ? "Show conversations" : "Hide conversations"} aria-expanded={!navOff} onClick={toggleNav}>
-                  {/* the app sidebar's own toggle, the same glyph at the same size (App.jsx I.panel): one icon for folding a list away */}
-                  <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="2.5" /><path d="M5.5 6V10" strokeWidth="2" strokeLinecap="round" /></svg></button>}
-                {state === "full" && chats.length > 0 && <button type="button" className={`ibtn ch-mlist${mList ? " is-on" : ""}`} aria-label="Conversations" aria-expanded={mList} onClick={() => setMList((v) => !v)}>
-                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" aria-hidden="true"><path d="M2.5 4.5h11M2.5 8h11M2.5 11.5h7" /></svg></button>}
+                {/* no fold of its own: the sidebar's is the one (Seth, Dec 21: "all these collapses are throwing things off") */}
                 {jt && chat === jobKey(jt.id) ? <span className="ch-jt">
                   {jt.prev && jt.prev.chat && !["closed", "hidden", "bar"].includes(jt.prev.mode) && <button className="ibtn ch-jt-back" aria-label="Back to the conversation" title="Back to the conversation" onClick={() => { const ev = new CustomEvent("north:back-step", { cancelable: true }); dispatchEvent(ev); if (!ev.defaultPrevented) leaveJob(); }}><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg></button>}{/* Back is one arrow everywhere: the page's own (files.jsx DocHead .fm-pback) */}
                   {/* the work's own name is the title: who made it is in the work, not the header (Seth, Dec 21: "Make reminder visuals for
@@ -4003,7 +4013,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
             )}
 
             {!isBar && state !== "float" && topics.length > 1 && <TopicsRail topics={topics} active={activeTopic} onPick={pickTopic} M={M} open={topicsOpen} peek={topicsPeek} setOpen={(o) => { setTopicsOpen(o); if (o) learn("topics"); }} />}
-            {!isBar && state === "full" && chats.length > 0 && <ChatsRail files={[...new Map(msgs.filter((m) => m.file).map((m) => [m.file.k, m.file])).values()]} chats={chats} cur={shown} topics={topics} activeTopic={activeTopic} onPickChat={pickChat} onPickTopic={pickTopic} onNew={newChat} col={state === "full"} M={M} open={topicsOpen} peek={topicsPeek} setOpen={(o) => { setTopicsOpen(o); if (o) learn("topics"); }} />}
+
 
             <div className="chat-compose">
               <AnimatePresence initial={false}>
@@ -4153,6 +4163,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         dispatchEvent(new CustomEvent("north:open-job", { detail: { id: ids[i || 0], from } })); }} onClose={() => endNote(true)} onAway={() => endNote(false)}
         onHold={() => { clearTimeout(noteT.current); setJobNote((n) => (n && !n.opened ? { ...n, opened: true } : n)); }} onLetGo={() => { noteT.current = setTimeout(() => endNote(false), jobNote && jobNote.hover ? 500 : 2500); }} />}</AnimatePresence>
       {/* a confirmation for something done from the bubble after it stepped aside (a pin by name) */}
+      {sideSlot && chats.length > 0 && createPortal(<ChatsRail side files={[...new Map(msgs.filter((m) => m.file).map((m) => [m.file.k, m.file])).values()]} chats={chats} cur={state === "full" || state === "dock" || state === "float" ? shown : null} topics={topics} activeTopic={activeTopic} onPickChat={pickFromSide} onPickTopic={pickTopic} onNew={newChat} M={M} open={topicsOpen} peek={topicsPeek} setOpen={(o) => { setTopicsOpen(o); if (o) learn("topics"); }} />, sideSlot)}
       <AnimatePresence>{toastMsg && !showing && <Toast key={"p" + (typeof toastMsg === "string" ? toastMsg : toastMsg.t)} page msg={toastMsg} M={M} onHold={toastHold} onGo={toastGo} onOff={toastOff} />}</AnimatePresence>
       {/* Watching, from the sidebar: same list, beside the row, on any page */}
       <AnimatePresence>

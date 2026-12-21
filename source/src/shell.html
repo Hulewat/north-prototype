@@ -66,9 +66,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- sidebar (rows x12 w212 h32, 2px apart; labels at x52) */
 .side { min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; padding: 8px 8px 8px max(12px, env(safe-area-inset-left, 0px)); }
 .side-head { display: flex; align-items: center; gap: 8px; height: 48px; padding: 0 4px 0 10px; }
-/* while the chat fills the panel the sidebar is its rail and the chat's head has the one fold (its list of conversations): the rail's
-   own fold icon goes, so there are never two of the same icon side by side (Seth, Dec 21: "do we still need the collapse side menu icon?") */
-html.chat-full:not(.ask-page) .side-head .ibtn:last-child { visibility: hidden; pointer-events: none; }
+/* the sidebar's fold is the one fold, on every page and in the chat (Seth, Dec 21: "all these collapses are throwing things off") */
 .ws { font-size: 16px; font-weight: 600; flex: 1; }
 .side-home { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .side-home .ws { flex: none; }
@@ -118,6 +116,27 @@ nav { margin-top: 10px; }
 kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--edge); border-radius: 4px; padding: 0 5px; height: 16px; line-height: 15px; }
 .nav-score { font-size: 12px; color: var(--ink); }
 .side-foot { margin-top: auto; }
+/* your conversations in the one sidebar, under its menu (chat.jsx portals ChatsRail here): it scrolls on its own between the menu
+   and the foot; folded to the rail it goes with the labels (Seth, Dec 21: one sidebar, one fold) */
+.side-chats { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; margin: 14px 0 8px; transition: opacity .2s;
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent); padding-bottom: 20px; } /* a long list fades out above the foot instead of being cut by it */
+.side-chats:empty { display: none; }
+.is-rail .side-chats { opacity: 0; pointer-events: none; }
+.side .chs-col.is-side { position: static; width: auto; display: block; padding: 0; border: 0; overflow: visible; z-index: auto; }
+.side .chs-col.is-side .chs-s { margin: 0 0 4px; }
+.side .chs-col.is-side .chs-l.sl { margin-top: 10px; gap: 16px; overflow: visible; }
+.side .chs-col.is-side .sl-lb { margin: 0 0 4px; padding: 0 10px; font: 500 12px/18px var(--font); color: var(--mute); }
+.side .chs-col.is-side .sl-sec ul { margin: 0; overflow: visible; }
+.side .chs-col.is-side .sl-r { height: 30px; padding: 0 10px; gap: 8px; }
+.side .chs-col.is-side .sl-f { min-width: 16px; } /* a row's name starts on the menu's labels (x46): the menu's 16px icon box and 8px gap */
+.side .chs-col.is-side .sl-n { font-size: 13px; }
+.side .rc-l { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.side .chs-col.is-side li { display: block !important; padding: 0 !important; border-radius: 0; } /* a row is the menu's row (28-30px, x12-224), not the old list's 9px padded card */
+.side .chs-col.is-side .sl-lb { margin-top: 6px; }
+.side .rc-r .sl-n { font-size: 14px; color: var(--ink); } /* a chat's name in the sidebar's own row type */
+.acct-x { align-items: center; }
+.acct-xi { flex: none; width: 28px; height: 28px; display: grid; place-items: center; }
+.acct-x b { font-weight: 500; }
 .acct { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 10px 6px; margin-top: 2px; }
 .acct::before { content: ""; position: absolute; top: 0; left: -12px; right: -8px; border-top: 1px solid var(--rule); }
 .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--tray); }
@@ -2681,7 +2700,7 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 .chat-shell .cm-t b, .chat-shell .cm-l { font-weight: 500 !important; }
 .nl-caret { display: inline-block; width: 1.5px; height: 12px; margin-left: 1px; vertical-align: -1px; background: currentColor; opacity: .6; }
 /* new chat texture: fills the room right of your chats, behind everything, fading out toward the bottom */
-.nw-tex { position: absolute; left: 264px; right: 0; top: calc(var(--chat-head, 52px) + 1px); bottom: 0; z-index: 0; pointer-events: none; overflow: hidden;
+.nw-tex { position: absolute; left: 0; right: 0; top: calc(var(--chat-head, 52px) + 1px); bottom: 0; z-index: 0; pointer-events: none; overflow: hidden;
   -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 52%, transparent 92%); mask-image: linear-gradient(to bottom, #000 0, #000 52%, transparent 92%); }
 .chat-shell.is-newchat .chat-compose, .chat-shell.is-newchat .chat-list { position: relative; z-index: 1; }
 /* the light under the new chat's texture: three pools in the agents' colours, very faint, fading out above the field */
