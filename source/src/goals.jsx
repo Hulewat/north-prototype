@@ -18,6 +18,7 @@ import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
 import { useSayList, useSayPage, addSayGlobal, TAKE, planNow, stashPlan } from "./needs-voice.js";
 import { useEqualWidth } from "./eqw.js";
+import { SPEC as MSPEC } from "./motion-spec.js";
 
 const PPL = { caleb: ["Caleb", C.purpleT], jordan: ["Jordan", C.teal], heather: ["Heather", C.purpleT], seth: ["Beyonce", C.navyFill] };
 function Av({ k, size = 22 }) {
@@ -526,20 +527,18 @@ function MoreRow({ more, n, who, onClick }) {
 // everything North can hand off, as a button (Seth, Dec 20: "shouldnt we also just have a button here vs having to say it"): the
 // faces of who'd take them, how many, and Hand off, which is the same as saying "take care of these": the plan, to check first,
 // in Ask North. Nothing is done on the spot (it reaches other people), so it never ticks a row here
+// its move: an arrow in a circle, so the line stays one line on the phone (Seth, Dec 20: "have it be an arrow ... arrow with a circle")
+export const HO_GO = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>;
 function TakeRow({ ways, total, onGo }) {
-  const who = [...new Set(ways.map((x) => x.by).filter(Boolean))], [hv, setHv] = useState(false), at = useRef({ x: 100, w: 600 });
+  const who = [...new Set(ways.map((x) => x.by).filter(Boolean))];
+  // a card in the routine's gradient, the way North offers to take something on (Seth, Dec 20: "this should be a card ... the
+  // clean blue gradient"), above the list it speaks for; the same card heads the phone's Your Day (mday.jsx HandAll)
   return (
-    <motion.li className="nd-row is-takes" layout="position" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }}
-      exit={{ opacity: 0, height: 0, transition: { duration: 0.36, ease: [0.4, 0, 0.2, 1] } }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
-      <div className="nd-in" role="button" tabIndex={0} onClick={onGo} onKeyDown={(e) => e.key === "Enter" && onGo()}
-        onPointerEnter={(e) => { const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHv(true); }} onPointerLeave={() => setHv(false)}>
-        <AnimatePresence>{hv && <RowHover key="h" o={at.current} t={{ type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] }} />}</AnimatePresence>
-        <span className="nd-f nd-faces">{who.slice(0, 2).map((k) => <Av key={k} k={k} size={22} />)}</span>
-        <span className="nd-w"><b>{ways.length === total ? (total === 1 ? "Your task can be handed off" : `All ${total} tasks can be handed off`) : `${ways.length} of your ${total} tasks can be handed off`}</b></span>
-        <span className="nd-a"><motion.button type="button" className="rt-b" whileTap={{ scale: 0.97 }} onClick={(e) => { e.stopPropagation(); onGo(); }}>Hand off</motion.button></span>
-        <span className="ibtn nd-x is-sp" aria-hidden="true" />
-      </div>
-    </motion.li>);
+    <motion.div className="ho-card" style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s` }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
+      <span className="ho-f">{who.slice(0, 2).map((k) => <Av key={k} k={k} size={22} />)}</span>
+      <b>{ways.length === total ? (total === 1 ? "Your task can be handed off" : `All ${total} tasks can be handed off`) : `${ways.length} of your ${total} tasks can be handed off`}</b>
+      <motion.button type="button" className="ho-go" aria-label={`Hand off all ${ways.length}`} title="Hand off" whileTap={{ scale: 0.94 }} onClick={onGo}>{HO_GO}</motion.button>
+    </motion.div>);
 }
 // a number that rolls to its value, a column of digits per place (the reference's odometer)
 function Roll({ v }) {
@@ -863,8 +862,8 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
       : <motion.div key="nd" className={`nd-stg${back.current ? " is-in" : ""}`} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
       {/* first: all of them at once, then each one (Seth, Dec 20: "the hand off all should sit at the top ... its weird to have see 2
           more and then hand off all") */}
+      <AnimatePresence initial={false}>{ways.length > 0 && <TakeRow key="takes" ways={ways} total={every.length} onGo={handAll} />}</AnimatePresence>
       <ul>
-        <AnimatePresence initial={false}>{ways.length > 0 && <TakeRow key="takes" ways={ways} total={every.length} onGo={handAll} />}</AnimatePresence>
         <AnimatePresence initial={false}>{shown.map(row)}</AnimatePresence>
       </ul>
       {(rest > 0 || more || aside) && <div className="nd-sub">

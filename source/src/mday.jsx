@@ -11,7 +11,8 @@ import { measure } from "./mmotion.js";
 import { NorthAsk } from "./mhome.jsx";
 import { Face } from "./work.jsx";
 import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY, Seg2, DueStrip } from "./meetings.jsx";
-import { Av, nameOf, DotSphere, LetterLight } from "./goals.jsx";
+import { Av, nameOf, DotSphere, LetterLight, HO_GO } from "./goals.jsx";
+import { SPEC as MSPEC } from "./motion-spec.js";
 import { toast } from "./mchat.jsx";
 import { BOOKED, onBooked, bookedChanged, workOf, book } from "./booked.js";
 import { MeetingPhone } from "./mmeet.jsx";
@@ -232,10 +233,10 @@ function HandAll() {
   const left = useCallsLeft(), [p, setP] = useState(null);
   useEffect(() => { const t = setTimeout(() => setP(planNow()), 0); return () => clearTimeout(t); }, [left]);
   const n = p ? p.take.length : 0; if (n < 2) return null; const who = [...new Set(p.take.map((x) => x.by).filter(Boolean))].slice(0, 2);
-  return (<motion.div className="mday-hand" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-    <span className="mday-hand-f">{who.map((k) => <Av key={k} k={k} size={22} />)}</span>
+  return (<motion.div className="ho-card" style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s` }} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+    <span className="ho-f">{who.map((k) => <Av key={k} k={k} size={22} />)}</span>
     <b>{n === left ? `All ${n} calls can be handed off` : `${n} of your ${left} calls can be handed off`}</b>
-    <button type="button" className="rt-b is-out" onClick={() => dispatchEvent(new Event("north-m:plan"))}>Hand off</button></motion.div>);
+    <motion.button type="button" className="ho-go" aria-label={`Hand off all ${n}`} whileTap={{ scale: 0.94 }} onClick={() => dispatchEvent(new Event("north-m:plan"))}>{HO_GO}</motion.button></motion.div>);
 }
 
 export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {

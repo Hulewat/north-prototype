@@ -9507,11 +9507,24 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-n { position: absolute; left: 0; top: 0; font-style: normal; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--mt-grey); font-variant-numeric: tabular-nums; } /* the name's grey: a row keeps two colours */
 /* the report back (asks.jsx ReportCard): the plan's rows, each what happened and what's next; the thing, when there is one, a
    text move on the row's right edge, in the ×'s column (8 in). No foot: nothing to do but read it, or open the thing */
-/* the phone's Your Day: all of them at once, above the calls (mday.jsx HandAll): faces, the count, Hand off, on one line */
-.mday-hand { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; }
-.mday-hand-f { display: inline-flex; flex: none; } .mday-hand-f > * + * { margin-left: -8px; box-shadow: 0 0 0 2px var(--paper); border-radius: 50%; }
-.mday-hand b { flex: 1; min-width: 0; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--words); text-wrap: pretty; }
-.mday-hand .rt-b { flex: none; height: 32px; padding: 0 14px; } /* the row move's own size, as the desktop list's */
+/* all of them at once (goals.jsx TakeRow, mday.jsx HandAll): a card in the routine's own gradient and grain (.rt, .nmc-routine), the
+   way North offers to take something on, heading the list it speaks for. Faces, the count, Hand off (outlined, cream on the
+   gradient) on one centre line */
+.ho-card { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; padding: 12px 12px 12px 16px; border-radius: 8px;
+  background: var(--noise) 0 0 / 160px 160px repeat, linear-gradient(169deg, var(--sky) 5%, var(--blush) 50%, var(--sky) 95%) 0 0 / 220% 220%;
+  background-blend-mode: soft-light, normal; animation: ho-drift var(--ho-drift, 9s) ease-in-out infinite alternate; }
+/* the gradient drifts, slowly, one way and back (motion-spec say.drift): the card's light moves without anything on it moving */
+@keyframes ho-drift { from { background-position: 0 0, 0% 30%; } to { background-position: 0 0, 100% 70%; } }
+@media (prefers-reduced-motion: reduce) { .ho-card { animation: none; } }
+.ho-f { display: inline-flex; flex: none; } .ho-f > * + * { margin-left: -8px; box-shadow: 0 0 0 2px var(--sky); border-radius: 50%; }
+.ho-card b { flex: 1; min-width: 0; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--words); text-wrap: pretty; }
+/* its move: an arrow in a circle, cream on the gradient with the outlined button's own edge, 32 across */
+.ho-go { flex: none; width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--paper); color: var(--navy); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); cursor: pointer; transition: background-color .2s; }
+.ho-go:hover { background: var(--sec); }
+.mx .ho-card { margin-bottom: 16px; }
+/* on the desktop's list the card's face stands on the rows' faces (their 20 in) and its arrow on their buttons' edge (20 in and the
+   × slot's 32 past it), so the column of moves runs straight down from the card through the rows */
+.nd .ho-card { padding: 12px 52px 12px 20px; }
 .rpc .rpc-it { flex: none; margin-right: 8px; white-space: nowrap; } /* the thing: the system's outlined button (.rt-b.is-out), named for what it is, 16 in like the words */
 .plc-hd + .mtc-q.plc-h { margin-top: 10px; } /* risen on the phone, a label right under the title stands off it as a row's words do */
 .plc .plc-take > li { position: relative; }
