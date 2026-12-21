@@ -9509,6 +9509,23 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
    text move on the row's right edge, in the ×'s column (8 in). No foot: nothing to do but read it, or open the thing */
 .rpc-it { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--navy); cursor: pointer; white-space: nowrap; }
 .rpc-it:hover { background: rgba(9,53,85,.06); }
+/* a plan row's why and what happens: the system's tip (paper, its edge, its one shadow), over the rows below it, from the words'
+   edge to the ×'s, never a box in the row. On the phone the same words open in the row, under its line */
+.plc .plc-take > li { position: relative; }
+/* Still yours under the rows sits twice as far from them as from its own; once every row has gone, it heads the card */
+.plc .plc-take:empty { display: none; }
+.plc .plc-take:not(:empty) + .plc-ys > .plc-h { margin-top: 20px; }
+.plc-peek { position: absolute; top: calc(100% - 6px); left: 42px; right: 40px; z-index: 30; min-width: 0; cursor: default; pointer-events: none; }
+.plc-why { margin: 0; font-size: 13px; line-height: 18px; color: var(--words); text-wrap: pretty; }
+.plc-steps { margin: var(--step-on) 0 0; display: flex; flex-direction: column; gap: 2px; }
+.plc-steps p { margin: 0; font-size: 13px; line-height: 18px; color: var(--detail); text-wrap: pretty; }
+/* a row's × (and the report's thing) sits on the title's first line, not the middle of the row: a row that opens its why on the
+   phone grows downward and the × stays put. (18 - 32) / 2: the title's line, the ×'s box */
+.plc .plc-take > li { align-items: flex-start; } .plc .plc-take > li > .mtc-rm, .plc .plc-take > li > .rpc-it, .plc .plc-take > li > .plc-st { margin-top: -7px; }
+.plc-in { display: block; overflow: hidden; }
+.plc-in .plc-why { padding-top: 8px; }
+.plc .plc-take .mtc-nm { cursor: default; }
+.mx .plc .plc-take .mtc-nm { cursor: pointer; }
 .plc .mtc-p > ul:last-child > li:last-child, .plc .mtc-p > ul:last-child > li:last-child > :is(button, span) { box-shadow: none; }
 .plc .mtc-p:has(> ul:last-child) { padding-bottom: 4px; }
 .plc-st { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--navy); }
@@ -9516,6 +9533,9 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-yours li > button, .plc-yours li > span { min-height: 56px; padding-block: 10px; }
 .plc-yours li > span { display: flex; align-items: center; gap: 10px; padding-inline: 16px; box-shadow: 0 .5px 0 var(--mt-line); }
 .plc-yours b { flex: 1; min-width: 0; }
+/* a Still yours row that opens is one text and its arrow: a text move, so navy like its arrow (lint 27b; DESIGN-RULES "moves are
+   navy"). It takes you to where you do it */
+.plc-yours li > button b { color: var(--navy); }
 .mtc-go.is-done:disabled { cursor: default; } .mtc-go.is-done:disabled span, .mtc-go.is-done:disabled svg { opacity: 1; }
 .mtc-rise { position: absolute; z-index: 97; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); max-height: calc(100% - 160px); overflow-y: auto; border-radius: 10px; touch-action: none; }
 .mtc-rise .mtc-x { width: 36px; height: 36px; right: 6px; } /* its centre on the rows' × (24px in), one column of them */

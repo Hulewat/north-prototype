@@ -205,7 +205,7 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
       {/* one place for every toast (under the header, out of the thumb's way), and the share sheet any card can open */}
       <ToastHost /><ShareSheet />
       <AnimatePresence>{mt && <MeetRise key={mt.k} d={mt.d} onClose={() => setMt(null)}
-        onBooked={mt.d.kind === "plan" ? (r) => { setMt(null); planBack(r); } : booked} />}</AnimatePresence>
+        onBooked={mt.d.kind === "plan" ? (r) => { if (!r.left) setMt(null); planBack(r); } : booked} />}</AnimatePresence>
       {menu && <Menu p={p} leaving={leaving} onClose={hide} open={open} home={home} page={page} at={view} />}
       {/* any file opens over whatever you're on, growing out of what you tapped (desktop's own viewer, full screen on a phone) */}
       {/* (its pages chart with desktop's own charts, so they get the phone's motion, as every phone chart does) */}

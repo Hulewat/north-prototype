@@ -498,7 +498,7 @@ export const useCallsLeft = () => { useDone(); return DECISIONS().filter((m) => 
 // the calls as the voice layer sees them (needs-voice.js): each has a recommendation, so "take care of these" can hand it off;
 // "do it" makes the open one, "not now" snoozes it. `open` is the page's: the call opens out of its card
 export const callItems = (open) => DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]).map((m) => { const rec = m.opts.find((x) => x.rec) || m.opts[0];
-  return { k: m.k, t: m.t, who: m.who, can: true, by: rec.to, does: rec.l, did: rec.did, next: rec.next, thing: rec.thing, open: open ? () => open(m) : null,
+  return { k: m.k, t: m.t, who: m.who, can: true, by: rec.to, does: rec.l, now: rec.now, next: rec.next, thing: rec.thing, why: rec.d, steps: rec.steps, open: open ? () => open(m) : null,
     act: () => { DONE.did[m.k] = rec.done || `${nameOf(rec.to)} has it`; DONE.on.forEach((f) => f()); return rec.done || `${nameOf(rec.to)} has it`; },
     aside: () => { snooze(m.k); return `Not now. ${snoozeLine(m.k)}.`; } }; });
 // where a call opened by voice grows from: its own card when it's the one in front, else the stack's place, without the card's face

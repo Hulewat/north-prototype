@@ -155,59 +155,83 @@ const whoN = (k) => NAMES[k] || (AGENTS[k] || {}).n || k;
 const SAY = SPEC.say[1]; // its pacing: motion-spec.js "Saying it to what needs you"
 // a hyphenated word never breaks at its hyphen ("one-" / "year term"), so a line that fills its width wraps between words
 const whole = (t) => String(t).split(/(\S+-\S+)/).map((w, i) => (i % 2 ? <span key={i} className="plc-nw">{w}</span> : w));
-export function PlanCard({ plan, done: d0 = null, onDone, onSee, onClose }) {
+export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const [kept, setKept] = useState([]), [n, setN] = useState(d0 ? d0.n : -1), [fin, setFin] = useState(d0), t = useRef([]);
+  const [peek, setPeek] = useState(null), peekT = useRef(0), rootR = useRef(null);
   const take = plan.take.filter((x) => !kept.includes(x.k)), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
   const lock = n >= 0 || !!fin, going = lock && !fin;
-  useEffect(() => () => t.current.forEach(clearTimeout), []);
-  const go = () => { if (lock || !take.length) return null; const list = take, left = yours.length; setN(0);
-    // one after another, so each is seen leaving its list for In progress
+  useEffect(() => () => { t.current.forEach(clearTimeout); clearTimeout(peekT.current); }, []);
+  const go = () => { if (lock || !take.length) return null; const list = take, left = yours.length; setN(0); setPeek(null);
+    // one after another: each row leaves the card as it's handed off, so what stays is what's still yours (Seth, Dec 20: "there
+    // should be animation of those disappearing and then showing what i still have to do")
     const came = [];
     list.forEach((x, i) => t.current.push(setTimeout(() => { let said = null; try { said = x.act(); } catch (e) {} setN(i + 1);
-      came.push({ k: x.k, did: x.did || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null });
+      came.push({ k: x.k, now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null });
       if (i === list.length - 1) t.current.push(setTimeout(() => { const r = { n: list.length, left, came }; setFin(r); onDone && onDone(r); }, SAY.settle[1][0] * 1000)); }, (i + 0.4) * SAY.handOff[1][0] * 1000)));
     return `Handing off ${list.length === 1 ? "it" : `all ${list.length}`}`; };
   useSayPage({ k: plan.k, t: "the plan", plan: true, act: go, close: onClose }, !lock);
   useEffect(() => { const k = (e) => { if (e.key === "Escape" && onClose && !lock) onClose();
     else if (e.key === "Enter" && !e.shiftKey && !lock && document.activeElement && document.activeElement.closest(".plc") && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); go(); } };
     addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
-  const openIt = (x) => { if (!x.open) return; if (onClose) { onClose(); setTimeout(x.open, 320); } else x.open(); };
+  // keeping one: the row moves down to Still yours and the card grows where it is; the chat stops following its bottom, so the
+  // conversation never slides up under your pointer (Seth, Dec 20: "the entire thing moves up the page. that's not natural")
+  const keep = (k) => { dispatchEvent(new Event("north:unstick")); setPeek(null); setKept((K) => [...K, k]); };
+  // a Still yours row opens where you act on it: on the phone, its call; from the chat, the chat steps away to Your Day and it
+  // opens there (Seth, Dec 20: "whats suppose to happen if i click still yours")
+  const openIt = (x) => { if (onClose) { if (!x.open) return; onClose(); setTimeout(x.open, 320); return; }
+    dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); setTimeout(() => dispatchEvent(new CustomEvent("north:open-need", { detail: x.k })), 700); };
+  // why, and what happens: on a pointer, it shows over the rows below when you rest on one; on the phone, a tap opens it in the row
+  // (Seth, Dec 20: "there should be a hover over it that opens and gives more details")
+  const phone = () => !!(rootR.current && rootR.current.closest(".mx"));
+  const rest = (k) => { if (lock || phone()) return; clearTimeout(peekT.current); peekT.current = setTimeout(() => setPeek(k), 320); };
+  const leave = () => { if (phone()) return; clearTimeout(peekT.current); setPeek(null); };
+  const tap = (k) => { if (lock || !phone()) return; setPeek((p) => (p === k ? null : k)); };
+  // the reason in the row's words, what happens after in its detail: no numbers, so it never reads as a list inside the numbered list
+  const Why = ({ x }) => <><p className="plc-why">{x.why}</p>{x.steps && x.steps.length > 0 && <div className="plc-steps">{x.steps.map((st, j) => <p key={j}>{st[1]}</p>)}</div>}</>;
+  const shown = going ? take.slice(Math.max(n, 0)) : fin ? [] : take, base = take.length - shown.length;
   return (
-    <div className={`mtc plc${lock ? " is-booked" : ""}`}>
-      <div className="mtc-p">
+    <div ref={rootR} className={`mtc plc${lock ? " is-booked" : ""}`}>
+      <AnimatePresence initial={false}>{(shown.length > 0 || yours.length > 0 || !fin) && <motion.div key="p" className="mtc-p" exit={{ height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden" }} transition={{ duration: 0.32, ease: EASE }}>
         {/* risen on the phone there's no line from North above it, so the card says what it is. Its × is the last thing on the
             title's row, laid out like a row's ×, so the two stand in one column by construction (Seth, Dec 20: "the x's dont line up") */}
-        {onClose && take.length > 0 ? <div className="plc-hd"><b className="mtc-t plc-t">Here’s who’d take each one.</b>
-            {!lock && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}</div>
-          : onClose && !lock && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}
-        {/* what North hands off needs no heading: its move says it ("Hand off all 6"). What's still yours is named */}
-        {take.length > 0 && <>
-          <ul className="mtc-who plc-take">
-            <AnimatePresence initial={false}>{take.map((x, i) => <motion.li key={x.k} layout="position" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ duration: 0.3, ease: EASE }}>
-              {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it.
-                  No face beside it: the name says who, and the line gets the width (Seth, Dec 20: "do we need name and profile pic") */}
-              <span className="mtc-nm"><i className="plc-n" aria-hidden="true">{i + 1}</i><b>{whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}</span>
-              {/* once it's going, the row's × steps away and nothing takes its place: a tick would say it's done, and handing it off
-                  isn't doing it (Seth, Dec 20: "i dont like the checkmarks unless its actually done"). The report says where each stands */}
-              {lock ? <i className="plc-st" aria-label={n > i ? "Handed off" : "Waiting"} />
-                : <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => setKept([...kept, x.k])}>{X}</button>}
-            </motion.li>)}</AnimatePresence>
-          </ul></>}
-        {yours.length > 0 && <><p className="mtc-q plc-h">Still yours</p>
-          <ul className="mtc-add plc-yours">{yours.map((x) => <li key={x.k}>{x.open
-            ? <button type="button" onClick={() => openIt(x)}><b>{whole(x.t)}</b><i>{GO}</i></button>
-            : <span><b>{whole(x.t)}</b></span>}</li>)}</ul></>}
-      </div>
-      {/* an arrow, as on Book it and Send: it says "do this". A tick would say it's done before anything happened (Seth, Dec 20) */}
-      {!lock ? <button type="button" className="mtc-go" disabled={!take.length} onClick={go}><span>{take.length > 2 ? `Hand off all ${take.length}` : take.length === 2 ? "Hand off both" : "Hand it off"}</span>{GO}</button>
+        {onClose && (shown.length > 0 || yours.length > 0) ? <div className="plc-hd"><b className="mtc-t plc-t">{shown.length > 0 ? "Here’s who’d take each one." : "What’s still yours."}</b>
+            {!going && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}</div>
+          : onClose && !going && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}
+        {/* what North hands off needs no heading: its move says it. What's still yours is named */}
+        <ul className="mtc-who plc-take">
+          <AnimatePresence initial={false}>{shown.map((x, i) => <motion.li key={x.k} layout="position" className={peek === x.k ? "is-peek" : ""}
+            initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
+            exit={{ opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}
+            onMouseEnter={() => rest(x.k)} onMouseLeave={leave}>
+            {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it */}
+            <span className="mtc-nm" onClick={() => tap(x.k)}><i className="plc-n" aria-hidden="true">{base + i + 1}</i><b>{whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}
+              <AnimatePresence initial={false}>{peek === x.k && phone() && x.why && <motion.span key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} /></motion.span>}</AnimatePresence></span>
+            {/* once it's going, the × steps away and nothing takes its place: handing it off isn't doing it, so no tick */}
+            {lock ? <i className="plc-st" aria-hidden="true" />
+              : <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => keep(x.k)}>{X}</button>}
+            <AnimatePresence>{peek === x.k && !phone() && x.why && <motion.div key="t" className="tip plc-peek" role="tooltip" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.2, ease: EASE }}><Why x={x} /></motion.div>}</AnimatePresence>
+          </motion.li>)}</AnimatePresence>
+        </ul>
+        <AnimatePresence initial={false}>{yours.length > 0 && <motion.div key="y" className="plc-ys" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}>
+          {/* risen with nothing left to hand off, the title already says it ("What's still yours."), so the label goes */}
+          <AnimatePresence initial={false}>{!(onClose && shown.length === 0) && <motion.p key="h" className="mtc-q plc-h" exit={{ height: 0, opacity: 0, marginTop: 0, overflow: "hidden" }} transition={{ duration: 0.28, ease: EASE }}>Still yours</motion.p>}</AnimatePresence>
+          <ul className="mtc-add plc-yours"><AnimatePresence initial={false}>{yours.map((x) => <motion.li key={x.k} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}>
+            {/* the same words it had above: keeping it doesn't change what it is */}
+            {(onClose ? x.open : true) ? <button type="button" onClick={() => openIt(x)}><b>{whole(x.can ? x.does : x.t)}</b><i>{GO}</i></button>
+              : <span><b>{whole(x.can ? x.does : x.t)}</b></span>}</motion.li>)}</AnimatePresence></ul></motion.div>}</AnimatePresence>
+      </motion.div>}</AnimatePresence>
+      {/* the move names the rows it hands off by their numbers, so it never reads as everything on the card, Still yours included
+          (Seth, Dec 20: "if i hand off all 7 does that include mine too?"). An arrow, as on Book it and Send: it says "do this" */}
+      {!lock ? <button type="button" className="mtc-go" disabled={!take.length} onClick={go}><span>{take.length > 2 ? `Hand off 1–${take.length}` : take.length === 2 ? "Hand off 1 and 2" : "Hand it off"}</span>{GO}</button>
         : going ? <div className="mtc-go is-work" role="status"><span><LetterLight text={`Handing off ${Math.min(Math.max(n, 0) + 1, take.length)} of ${take.length}`} pass={1.9} /></span><i className="mtc-ds"><DotSphere run seed={plan.k} size={18} /></i></div>
-        : <div className="mtc-go is-done" role="status"><span>Handed off</span></div>}
+        : <div className="mtc-go is-done" role="status"><span>{fin && fin.n > 1 ? `Handed off ${fin.n}` : "Handed off"}</span></div>}
     </div>);
 }
 
 // what came of it (Seth, Dec 20: "i say go do 4 tasks. the four tasks are done ... some system that we can easily reuse as a card").
-// One card for work coming back: each row is what happened, in plain words, and where it goes from here. Said honestly: most
-// hand-offs have started, not finished, so the second line is what's still to come and when. The thing itself (a list, an email,
+// One card for work coming back: each row is where it stands, its state in its own words with what it's about named ("Offer sent
+// to Brightline. Waiting on their answer"), never the task read back (Seth, Dec 20: "im reading this as a description of the task
+// not the actual outcome or where it stands"); under it, when North comes back to it. Most hand-offs have started, not finished. The thing itself (a list, an email,
 // a meeting) only when there is one; never one made up to fill the card
 export function ReportCard({ items, title, onClose }) {
   // the thing opens where it lives: an agent's finished work opens as that work (Work's own view), and only when it's there
@@ -219,7 +243,7 @@ export function ReportCard({ items, title, onClose }) {
       <div className="mtc-p">
         {onClose && <div className="plc-hd"><b className="mtc-t plc-t">{title}</b><button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button></div>}
         <ul className="mtc-who plc-take">{items.map((x, i) => <motion.li key={x.k} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.08 * i }}>
-          <span className="mtc-nm"><i className="plc-n" aria-hidden="true">{i + 1}</i><b>{whole(x.did)}</b>{x.next && <em>{whole(x.next)}</em>}</span>
+          <span className="mtc-nm"><i className="plc-n" aria-hidden="true">{i + 1}</i><b>{whole(x.now)}</b>{x.next && <em>{whole(x.next)}</em>}</span>
           {jobOf(x.thing) && <button type="button" className="rpc-it" onClick={() => openThing(x.thing)}><span>{x.thing.l}</span><i>{GO}</i></button>}
         </motion.li>)}</ul>
       </div>
