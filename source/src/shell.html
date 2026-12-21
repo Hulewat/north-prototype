@@ -9536,11 +9536,22 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-ipe:hover { background: var(--edge); }
 /* a row's own moves on its right: hand just this one off (an arrow, shown when you're on the row), then keep it yours (×). One
    column of 32s, on the title's line like the × always was */
-.plc .plc-take > li > .plc-mv { display: flex; flex: none; }
-.plc-one { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; opacity: 0; transition: opacity .18s ease; }
-.plc-take > li:hover .plc-one, .plc-one:focus-visible { opacity: 1; } .plc-one:hover { background: rgba(9,53,85,.06); }
-.mx .plc-one { display: none; } /* the phone has no hover: it's in the row's details */
-.plc-one-t { display: block; margin-top: var(--step-on); padding: 6px 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--navy); cursor: pointer; text-align: left; }
+.plc .plc-take > li > .plc-mv { display: flex; flex: none; opacity: 0; transition: opacity .18s ease; }
+/* a row at rest is its words; on it, it lifts off the page onto its own paper (the first beat of handing it off, the same lift and
+   shadow), and its two moves show: give it to someone else, take it off the plan (Seth, Dec 20: "no xs until hover ... maybe it
+   pops out"). No shimmer: in North that means North is working, and nothing is yet */
+.plc:not(.is-booked) .plc-take > li.has-why { transition: scale .24s cubic-bezier(.32,.72,0,1), box-shadow .24s ease, background-color .24s ease, border-radius .24s ease; }
+.plc:not(.is-booked) .plc-take > li.has-why:is(:hover, .is-pick, :has(:focus-visible)) { scale: 1.012; z-index: 2; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 .5px var(--edge), 0 14px 28px -16px rgba(9,53,85,.34); }
+.plc .plc-take > li:is(:hover, .is-pick, .is-peek, :has(:focus-visible)) > .plc-mv { opacity: 1; }
+.plc-mvb { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; transition: background-color .18s ease; }
+.plc-mvb:hover, .plc-mvb[aria-expanded="true"] { background: rgba(9,53,85,.06); }
+.mx .plc .plc-take > li > .plc-mv { display: none; } /* the phone has no pointer to be on a row: a tap opens it, with the same moves as words */
+.plc-tm { display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: var(--step-on); }
+.plc-tm button { padding: 6px 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--navy); cursor: pointer; text-align: left; }
+/* who takes it: everyone who could, a face and a name, the ones on it lit */
+.plc-pk-in { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 8px; margin-left: -6px; }
+.plc-pk-in button { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px 0 6px; border: 0; border-radius: 6px; background: none; font: inherit; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--words); cursor: pointer; transition: background-color .18s ease, color .18s ease; }
+.plc-pk-in button:hover { background: rgba(9,53,85,.05); } .plc-pk-in button[aria-pressed="true"] { background: rgba(9,53,85,.08); color: var(--navy); }
 
 .plc-why { margin: 0; font-size: 13px; line-height: 18px; color: var(--words); text-wrap: pretty; }
 .plc-steps { margin: var(--step-on) 0 0; display: flex; flex-direction: column; gap: 2px; }
@@ -9552,8 +9563,8 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc .plc-take > li { flex-wrap: wrap; align-items: center; row-gap: 0; }
 .plc-in { flex: 0 0 100%; min-width: 0; box-sizing: border-box; padding: 0 40px 0 26px; overflow: hidden; }
 .plc-in .plc-why { padding-top: 8px; }
-.plc .plc-take .mtc-nm { cursor: default; } .plc:not(.is-booked) .plc-take > li.has-why, .plc:not(.is-booked) .plc-take > li.has-why > .mtc-nm { cursor: pointer; } /* the whole row opens it, lit from the cursor (hover.js) */
-.plc .mtc-p > ul:last-child > li:last-child, .plc .mtc-p > ul:last-child > li:last-child > :is(button:not(.rt-b), span) { box-shadow: none; }
+.plc .plc-take .mtc-nm { cursor: default; } .plc:not(.is-booked) .plc-take > li.has-why, .plc:not(.is-booked) .plc-take > li.has-why > .mtc-nm { cursor: pointer; } /* the whole row opens it */
+.plc .mtc-p > ul:last-child > li:last-child:not(:hover):not(.is-pick), .plc .mtc-p > ul:last-child > li:last-child > :is(button:not(.rt-b), span) { box-shadow: none; }
 .plc .mtc-p:has(> ul:last-child) { padding-bottom: 4px; }
 .plc-st { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: var(--navy); }
 /* the row itself (li > …), never the face inside it: a face is a span too, and padding stretched it into an oval */

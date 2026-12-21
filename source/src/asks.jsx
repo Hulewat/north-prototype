@@ -101,6 +101,8 @@ export const titleOf = (d) => d.t || (d.who.length ? `With ${list(d.who.map((w) 
 // about (the chart goes with it). The foot is its one move, Book it. Booked, the foot shows North at work, then says it's done
 const X = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M3.5 3.5l7 7M10.5 3.5l-7 7" /></svg>;
 const PLUS = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" /></svg>;
+const ASSIGN = <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="7" cy="6" r="2.75" /><path d="M2 15.5c.5-2.7 2.5-4.25 5-4.25s4.5 1.55 5 4.25M12.5 8h4.25M14.75 6l2 2-2 2" /></svg>;
+const XL = <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true"><path d="M4.75 4.75l8.5 8.5M13.25 4.75l-8.5 8.5" /></svg>;
 const GO = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>;
 const DONE = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>;
 const CHART = <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 11.5h10M3.5 9l2.5-3 2 2 3-4" /></svg>;
@@ -182,8 +184,8 @@ const RowWords = ({ x, n, face, pop, live }) => (<>
     : <motion.i key="n" className="plc-n" aria-hidden="true" exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.14 } }}>{n}</motion.i>}</AnimatePresence>
   <b>{live ? <LetterLight text={x.does} pass={live === "rest" ? 999 : PASS} /> : whole(x.does)}</b>
   <AnimatePresence initial={false} mode="popLayout">{face
-    ? <motion.em key="has" initial={pop ? { opacity: 0, y: 3 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: SOFT }}>{sentLine(x.by)}</motion.em>
-    : !x.does.includes(whoN(x.by)) ? <motion.em key="who" exit={{ opacity: 0, transition: { duration: 0.14 } }}>{whoN(x.by)}</motion.em> : null}</AnimatePresence>
+    ? <motion.em key="has" initial={pop ? { opacity: 0, y: 3 } : false} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: SOFT }}>{x.with ? `${whoN(x.by)} and ${whoN(x.with)} have it` : sentLine(x.by)}</motion.em>
+    : !x.does.includes(whoN(x.by)) ? <motion.em key={`who-${x.by}-${x.with}`} initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: SOFT }} exit={{ opacity: 0, transition: { duration: 0.14 } }}>{x.with ? `${whoN(x.by)} with ${whoN(x.with)}` : whoN(x.by)}</motion.em> : null}</AnimatePresence>
 </>);
 // the conversation's room under a card that gets shorter: held where it is while the card closes up, then handed to whatever comes
 // next, so North's next line lands right under the card and nothing below it moves (Seth, Dec 20: "big space after animation").
@@ -201,7 +203,17 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   // ip: In progress, front card first; fly: the stand-ins in motion ({ cards, came, phase, frame, W, h0, out, to, hf }); busy: all of them going
   const [ip, setIp] = useState(() => (d0 && d0.came) || []), [fly, setFly] = useState(null), [busy, setBusy] = useState(false);
   const [peek, setPeek] = useState(null), rootR = useRef(null), cameR = useRef((d0 && d0.came) || []);
-  const take = plan.take.filter((x) => !kept.includes(x.k)), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
+  // who takes each one, as you've changed it: [the one who leads, who they work with]. "Let Jordan offer…" names its taker, so
+  // given to someone else it says the work alone ("Offer…") and the name goes under it
+  const [who, setWho] = useState({}), [pick, setPick] = useState(null);
+  const re = (x) => { const w = who[x.k]; if (!w) return x; const d = /^Let \w+ /.test(x.does) ? x.does.replace(/^Let \w+ (\w)/, (m, c) => c.toUpperCase()) : x.does; return { ...x, by: w[0], with: w[1] || null, does: d }; };
+  const take = plan.take.filter((x) => !kept.includes(x.k)).map(re), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
+  const CAND = [...new Set([...plan.take.map((x) => x.by).filter(Boolean), "riley"])];
+  // picking someone makes them lead and whoever had it works with them ("Marco with Jordan" in one pick); picking either again
+  // takes them off; it always keeps one
+  const give = (k, p) => setWho((W) => { const o = plan.take.find((x) => x.k === k), cur = W[k] || [o.by];
+    const nx = cur.includes(p) ? (cur.length > 1 ? cur.filter((c) => c !== p) : cur) : [p, cur[0]];
+    return { ...W, [k]: nx.length === 1 && nx[0] === o.by ? undefined : nx }; });
   const flying = fly ? fly.cards.map((c) => c.x.k) : [];
   const gone = !!fly && (fly.phase === "travel" || fly.phase === "set"); // the rows have left the list: it closes under them
   const left = take.filter((x) => !ip.some((c) => c.k === x.k) && !(gone && flying.includes(x.k)));
@@ -219,7 +231,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     const cards = list.map((x, j) => { const li = ul.querySelector(`:scope > li[data-k="${x.k}"]`), r = li && li.getBoundingClientRect();
       return { x, n: left.indexOf(x) + 1, off: r ? r.top - P.top : 0, h: r ? r.height : 56, d: j }; });
     const came = list.map((x) => { let said = null; try { said = x.act(); } catch (e) {}
-      return { k: x.k, by: x.by, does: x.does, st: x.st || "on", now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null }; });
+      return { k: x.k, by: x.by, with: x.with || null, does: x.does, st: x.st || "on", now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null }; });
     cameR.current = [...cameR.current, ...came];
     // the stand-ins' frame is the paper's own box, so they sit exactly where the rows are and scroll with the card
     setFly({ cards, came, phase: "lift", frame: { top: p.offsetTop, left: p.offsetLeft, width: p.offsetWidth }, W: p.offsetWidth,
@@ -256,7 +268,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
   // keeping one: the row moves down to Still yours and the card grows where it is; the chat stops following its bottom, so the
   // conversation never slides up under your pointer (Seth, Dec 20: "the entire thing moves up the page. that's not natural")
-  const keep = (k) => { if (fly) return; dispatchEvent(new Event("north:unstick")); setPeek(null); setKept((K) => [...K, k]); };
+  const keep = (k) => { if (fly) return; dispatchEvent(new Event("north:unstick")); setPeek(null); setPick(null); setKept((K) => [...K, k]); };
   // a Still yours row opens where you act on it: on the phone, its call; from the chat, the chat steps away to Your Day and it
   // opens there (Seth, Dec 20: "whats suppose to happen if i click still yours")
   const openIt = (x) => { if (onClose) { if (!x.open) return; onClose(); setTimeout(x.open, 320); return; }
@@ -264,7 +276,9 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   // why, and what happens: a click on the row opens it in place, under its line, and a second click closes it; one open at a time
   // (Seth, Dec 20: "it shouldnt be a hover state i should be able to click and it opens up")
   const phone = () => !!(rootR.current && rootR.current.closest(".mx"));
-  const tap = (k) => { if (lock) return; setPeek((p) => (p === k ? null : k)); };
+  // opening a row grows the card where it is: the chat stops following its bottom, so the row stays under your pointer
+  const tap = (k) => { if (lock) return; dispatchEvent(new Event("north:unstick")); setPick(null); setPeek((p) => (p === k ? null : k)); };
+  const assign = (k) => { if (lock) return; dispatchEvent(new Event("north:unstick")); setPeek(null); setPick((p) => (p === k ? null : k)); };
   // the reason in the row's words, what happens after in its detail: no numbers, so it never reads as a list inside the numbered list
   const Why = ({ x }) => <><p className="plc-why">{x.why}</p>{x.steps && x.steps.length > 0 && <div className="plc-steps">{x.steps.map((st, j) => <p key={j}>{st[1]}</p>)}</div>}</>;
   const shown = fin ? [] : left;
@@ -285,21 +299,28 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
         {/* what North would hand off. Rows in flight are drawn by their stand-ins, so here they only hold their place until the list closes */}
         <motion.ul ref={listR} className="mtc-who plc-take" initial={false} animate={{ marginTop: ulMT }} transition={GAP}>
           <AnimatePresence initial={false}>{shown.map((x, i) => { const hid = flying.includes(x.k);
-            return <motion.li key={x.k} data-k={x.k} className={`${x.why ? "has-why" : ""}${peek === x.k ? " is-peek" : ""}`} style={hid ? { visibility: "hidden" } : null}
+            return <motion.li key={x.k} data-k={x.k} className={`${x.why ? "has-why" : ""}${peek === x.k ? " is-peek" : ""}${pick === x.k ? " is-pick" : ""}`} style={hid ? { visibility: "hidden" } : null}
               initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
               exit={hid ? { height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: TRAVEL, ease: GLIDE } }
                 : { opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}
               onClick={(e) => { if (x.why && !e.target.closest("button")) tap(x.k); }}>
               {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it */}
               <span className="mtc-nm"><RowWords x={x} n={i + 1} /></span>
-              {/* the row's own moves on its right (hand just this one off on hover, keep it yours); handing it off isn't doing it, so no tick */}
+              {/* the row's own moves, there when you're on it (Seth, Dec 20: "no xs until hover and then we see like an assign icon
+                  or something with the x"): give it to someone else, take it off the plan. Handing it off isn't doing it, so no tick */}
               {busy || fin ? <i className="plc-st" aria-hidden="true" />
-                : <span className="plc-mv">{x.by && <button type="button" className="plc-one" aria-label={`Hand off “${x.does}” now`} title="Hand off just this one" onClick={() => one(x)}>{GO}</button>}
-                  <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => keep(x.k)}>{X}</button></span>}
+                : <span className="plc-mv">{x.by && <button type="button" className="plc-mvb" aria-expanded={pick === x.k} aria-label={`Give “${x.does}” to someone else`} title="Someone else" onClick={() => assign(x.k)}>{ASSIGN}</button>}
+                  <button type="button" className="plc-mvb" aria-label={`Keep “${x.does}” yourself`} title="Keep it yourself" onClick={() => keep(x.k)}>{XL}</button></span>}
               {/* opened: under the line, across the row's width to the moves' column; the phone, with no pointer to show the arrow,
                   carries the one-row hand-off here */}
               <AnimatePresence initial={false}>{peek === x.k && x.why && <motion.div key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} />
-                {x.by && phone() && <button type="button" className="plc-one-t" onClick={(e) => { e.stopPropagation(); one(x); }}>Hand off just this one</button>}</motion.div>}</AnimatePresence>
+                {x.by && <span className="plc-tm">{phone() && <button type="button" onClick={(e) => { e.stopPropagation(); assign(x.k); }}>Someone else</button>}
+                  {phone() && <button type="button" onClick={(e) => { e.stopPropagation(); keep(x.k); }}>Keep it yourself</button>}
+                  <button type="button" onClick={(e) => { e.stopPropagation(); one(x); }}>Hand off just this one</button></span>}</motion.div>}</AnimatePresence>
+              {/* who takes it: everyone who could, a face and a name each, opened under the line where you asked */}
+              <AnimatePresence initial={false}>{pick === x.k && <motion.div key="p" className="plc-in plc-pk" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}>
+                <span className="plc-pk-in">{CAND.map((c) => { const on = x.by === c || x.with === c; return <button key={c} type="button" aria-pressed={on} onClick={(e) => { e.stopPropagation(); give(x.k, c); }}><Taker k={c} size={20} /><span>{whoN(c)}</span></button>; })}</span>
+              </motion.div>}</AnimatePresence>
             </motion.li>; })}</AnimatePresence>
         </motion.ul>
         <AnimatePresence initial={false}>{yours.length > 0 && <motion.div key="y" className="plc-ys" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}>
