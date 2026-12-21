@@ -5021,6 +5021,11 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .vx-line.is-over { -webkit-mask-image: linear-gradient(90deg, transparent, #000 20px); mask-image: linear-gradient(90deg, transparent, #000 20px); }
 .vx-words { display: inline-flex; gap: 0.3em; font-size: 14px; line-height: 22px; color: var(--navy); will-change: transform; }
 .vx-words span { display: inline-block; }
+/* North talking (voice.jsx VOICE_BRIEF): its mark where the meter sits, a small lift on each word; its words in the words' colour (yours
+   stay navy), and what it's talking about lit with the selection fill as it says it */
+.vx-north { display: grid; place-items: center; width: 56px; height: 24px; }
+.vx-said.is-north .vx-words { color: var(--words); }
+.plc .plc-take > li { transition: background-color .3s cubic-bezier(.22,1,.36,1); } .plc .plc-take > li.is-said { background: var(--sel); }
 .vx-ph { display: inline-block; font-size: 14px; line-height: 22px; color: var(--mute); }
 .vx-did { display: flex !important; align-items: center; gap: 8px; font-size: 14px; line-height: 22px; color: var(--navy); white-space: nowrap; overflow: hidden; }
 .vx-did span { overflow: hidden; text-overflow: ellipsis; }

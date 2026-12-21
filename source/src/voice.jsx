@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from "motion/react";
 import { normalize, tryIntents } from "./voice-intents.js";
 import { sayToList, seen } from "./needs-voice.js";
 import { getWho } from "./seat.js";
+import { NorthLogo } from "./marks.jsx";
 
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
 const bus = { set: null };
@@ -59,7 +60,27 @@ export const VOICE_DEMO_HOME = [
   { say: "Take Net new ARR off my Home." },
   { say: "Put Net new ARR back on my Home." },
 ];
-export const demoFor = () => (getWho() === "sam" ? VOICE_DEMO : VOICE_DEMO_HOME);
+// the morning, talked through (Seth, Dec 21: "the one thing that i believe is missing is voice ... we need something in the proto to
+// represent it and see ui work and move"). You ask; North answers out loud, and what it talks about lights up as it says it; you say go,
+// and the plan moves: the eight go to In progress, the two that needed you tick off. A step is something you say, something North says
+// (its cues light rows at a word), or a pause while the screen catches up
+export const VOICE_BRIEF = [
+  { say: "What do I need to do today?" },
+  { wait: 2300 },
+  { north: "Ten things today. I can take eight of them, and I’ve matched each one to who’d do it.", cues: [[4, { take: true }]] },
+  { north: "Two need you.", cues: [[0, { yours: true }]] },
+  { north: "The reminder visuals are ready, so I’d OK them. For the webinar’s closing slide, I’d end on Next steps.", cues: [[0, { t: "reminder visuals" }], [9, { t: "closing slide" }]] },
+  { north: "Want me to go ahead?", cues: [[0, null]] },
+  { say: "Go ahead.", then: [[1400, "north:voice-ok-yours"]] },
+  { wait: 2600 },
+  { north: "Done. Eight are handed off, and both of yours are cleared. I’ll tell you when the forecast moves." },
+];
+// which example the bar plays: Sam's work; the morning, talked through, in the chat or on Your Day; or arranging a Home
+export const demoFor = () => (getWho() === "sam" ? VOICE_DEMO : typeof document !== "undefined" && (document.querySelector(".chat-shell.is-full") || /your-day/.test(location.hash)) ? VOICE_BRIEF : VOICE_DEMO_HOME);
+// North's voice: the browser's own, a calm pick where there's one; the words on screen keep their own pace, so nothing waits on it
+const speak = (t) => { try { const S = window.speechSynthesis; if (!S) return; const u = new SpeechSynthesisUtterance(t.replace(/’/g, "'")); u.rate = 1.04; u.pitch = 1;
+  const v = S.getVoices(), pick = v.find((x) => /Samantha|Google US English|Ava|Allison/i.test(x.name)) || v.find((x) => /^en(-|_)US/i.test(x.lang)); if (pick) u.voice = pick; S.speak(u); } catch {} };
+const hush = () => { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {} };
 
 // the voice itself: three fine lines on one axis, each a slow sum of sines held to the middle by a soft envelope, so the
 // ends stay pinned and only the middle breathes. Level eases up as each word arrives and settles between them; when it's
@@ -107,9 +128,9 @@ function Line({ text, ph }) {
 // the bar: one small pill, in one place (the bottom of the page card), one size from open to close. Only what's inside it
 // changes: listening → the words flowing on → what it did, each crossfading in the same spot.
 export function VoiceLayer({ onAsk }) {
-  const [s, set] = useState(null), [heard, setHeard] = useState(""), [did, setDid] = useState(null), [typed, setTyped] = useState(""), [noMic, setNoMic] = useState(false);
+  const [s, set] = useState(null), [heard, setHeard] = useState(""), [did, setDid] = useState(null), [typed, setTyped] = useState(""), [noMic, setNoMic] = useState(false), [nl, setNl] = useState(null);
   const rec = useRef(null), inp = useRef(null), doneT = useRef(0), demoT = useRef([]);
-  const stopDemo = () => { demoT.current.forEach(clearTimeout); demoT.current = []; };
+  const stopDemo = () => { demoT.current.forEach(clearTimeout); demoT.current = []; hush(); setNl(null); dispatchEvent(new CustomEvent("north:voice-hi", { detail: null })); };
   useEffect(() => { bus.set = (v) => { clearTimeout(doneT.current); stopDemo(); setDid(null); setHeard(""); setTyped(""); set(v); };
     bus.say = (t) => { if (seen(t)) return; clearTimeout(doneT.current); set({ k: Date.now(), over: true }); setDid(t); doneT.current = setTimeout(() => { set(null); setDid(null); }, 1700); };
     return () => { bus.set = null; bus.say = null; }; }, []);
@@ -147,13 +168,20 @@ export function VoiceLayer({ onAsk }) {
     if (!s || !s.demo) return;
     setNoMic(false); let at = 500; const T = (ms, f) => demoT.current.push(setTimeout(f, (at += ms)));
     s.demo.forEach((st, n) => {
+      if (st.wait) { T(st.wait, () => {}); return; }
+      // North talking: its words come on at a speaking pace while its voice says them, and each cue lights what it's about
+      if (st.north) { const w = st.north.split(" "), cue = new Map((st.cues || []).map(([i, d]) => [i, d]));
+        T(n ? 260 : 0, () => { setDid(null); setHeard(""); setNl(""); speak(st.north); });
+        w.forEach((_, i) => T(i === 0 ? 120 : 250 + Math.min(110, w[i - 1].length * 11) + (/[,]$/.test(w[i - 1]) ? 170 : /[.?]$/.test(w[i - 1]) ? 300 : 0), () => {
+          setNl(w.slice(0, i + 1).join(" ")); if (cue.has(i)) dispatchEvent(new CustomEvent("north:voice-hi", { detail: cue.get(i) })); }));
+        T(900, () => {}); return; }
       const w = st.say.split(" ");
-      if (n) T(0, () => { setDid(null); setHeard(""); });
+      if (n) T(0, () => { setDid(null); setHeard(""); setNl(null); });
       w.forEach((_, i) => T(i === 0 ? 380 : 210 + Math.min(120, w[i - 1].length * 12) + (/[,]$/.test(w[i - 1]) ? 180 : /[.]$/.test(w[i - 1]) ? 260 : 0), () => setHeard(w.slice(0, i + 1).join(" "))));
-      T(700, () => setDid(run(st.say.replace(/\.$/, ""))));
+      T(700, () => { setDid(run(st.say.replace(/\.$/, ""))); const base = at; (st.then || []).forEach(([ms, ev]) => demoT.current.push(setTimeout(() => dispatchEvent(new CustomEvent(ev)), ms))); });
       T(1500, () => {});
     });
-    T(300, () => { set(null); setDid(null); setHeard(""); });
+    T(300, () => { set(null); setDid(null); setHeard(""); setNl(null); dispatchEvent(new CustomEvent("north:voice-hi", { detail: null })); });
     return stopDemo;
   }, [s && s.k]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
@@ -174,7 +202,7 @@ export function VoiceLayer({ onAsk }) {
   // the one open on Home), else the ask bar at the top. That bar becomes the voice, same box, so where it appears is where
   // the words go; the other bars step back. Measured when it opens and on resize, so it never moves while it's up.
   const [pos, setPos] = useState(null);
-  useEffect(() => { if (!s) return; const root = document.documentElement; let under = null;
+  useEffect(() => { if (!s) return; const root = document.documentElement; let under = null, lastTop = null;
     // really in view: on screen, not faded out by a parent, and not sitting under something else (the top bar over a scrolled
     // Home, the page card over a hidden bar). The pill itself covering it counts as in view.
     const vis = (e) => { if (!e || !e.isConnected) return false; const r = e.getBoundingClientRect(); if (r.width < 200 || r.bottom < 8 || r.top > innerHeight - 8) return false;
@@ -191,7 +219,7 @@ export function VoiceLayer({ onAsk }) {
       const here = chat || first(".gw-in form.fx-ask") || first(".ask-slot .composer") || top;
       if (under && under !== here) { under.removeAttribute("data-vx-under"); under = null; }
       root.classList.toggle("is-vx-here", !!here && here !== top);
-      if (here) { under = here; here.setAttribute("data-vx-under", ""); const r = here.getBoundingClientRect(), cs = getComputedStyle(here);
+      if (here) { under = here; here.setAttribute("data-vx-under", ""); const r = here.getBoundingClientRect(), cs = getComputedStyle(here); lastTop = r.top;
         setPos({ left: r.left, top: r.top, width: r.width, h: Math.round(r.height), rad: parseFloat(cs.borderTopLeftRadius) || 12, here: true, translate: "none", bottom: "auto" }); return; }
       // no chat bar in view (a file covers the page): always the same place, bottom centre of what you're looking at, 24px up (the page card, or a file
       // laid over it), 44 tall. It never sits on a bar or a heading
@@ -200,11 +228,12 @@ export function VoiceLayer({ onAsk }) {
       const w = Math.round(Math.min(560, box.width - 48)), bottom = Math.min(box.bottom, innerHeight);
       setPos({ left: Math.round(box.left + (box.width - w) / 2), top: Math.round(bottom - 24 - 44), width: w, translate: "none", bottom: "auto" }); };
     // the bar it sits in can go away while it's up (the conversation closes, a file takes over): then it moves to the next one in line
-    const watch = setInterval(() => { if (under ? !under.isConnected || !vis(under) : true) m(); }, 250);
+    // and when the bar it sits in moves (a new chat's field going down to the foot once the conversation starts), it goes with it
+    const watch = setInterval(() => { if (under ? !under.isConnected || !vis(under) || Math.abs(under.getBoundingClientRect().top - lastTop) > 4 : true) m(); }, 250);
     m(); addEventListener("resize", m); root.classList.add("is-vx");
     return () => { clearInterval(watch); removeEventListener("resize", m); root.classList.remove("is-vx", "is-vx-here"); if (under) under.removeAttribute("data-vx-under"); }; }, [!!s]);
   if (typeof document === "undefined") return null;
-  const typing = !s?.demo && noMic, listening = !!s && !did && !typing;
+  const typing = !s?.demo && noMic, listening = !!s && !did && !typing && nl == null;
   const ph = s && (s.demo ? "Listening…" : s.to ? "Listening for your reply…" : "Listening…");
   return createPortal(
     <AnimatePresence>{s && (
@@ -215,10 +244,12 @@ export function VoiceLayer({ onAsk }) {
         initial={pos && pos.here ? { opacity: 0, height: pos.h, y: 0, scale: 1, borderRadius: pos.rad } : { opacity: 0, height: 44, y: 10, scale: 0.98, borderRadius: 22 }}
         animate={pos && pos.here ? { opacity: 1, height: pos.h, y: 0, scale: 1, borderRadius: pos.rad } : { opacity: 1, height: 44, y: 0, scale: 1, borderRadius: 22 }}
         exit={pos && pos.here ? { opacity: 0, transition: { duration: 0.28, ease: [0.32, 0.72, 0, 1] } } : { opacity: 0, y: 8, scale: 0.98, transition: { duration: 0.3, ease: [0.32, 0.72, 0, 1] } }} transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1] }}>
-        <motion.span className="vx-in" initial={{ opacity: 0, scaleX: 0.6 }} animate={{ opacity: 1, scaleX: 1 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}><Wave on={listening || (typing && !!typed && !did)} beat={heard + typed} /></motion.span>
+        <motion.span className="vx-in" initial={{ opacity: 0, scaleX: 0.6 }} animate={{ opacity: 1, scaleX: 1 }} transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.12 }}>{nl != null ? <motion.span key={nl.split(" ").length} className="vx-north" initial={{ scale: 0.9 }} animate={{ scale: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.4 }}><NorthLogo size={18} /></motion.span>
+          : <Wave on={listening || (typing && !!typed && !did)} beat={heard + typed} />}</motion.span>
         <motion.div className="vx-mid" initial={{ opacity: 0, x: -4 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.18 }}>
           <AnimatePresence initial={false}>
-            {did ? <motion.p key={`d${did}`} className="vx-did" initial={{ opacity: 0, y: 6, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
+            {nl != null ? <motion.div key={`n${s.k}`} className="vx-said is-north" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ duration: 0.3 }}><Line text={nl} ph="" /></motion.div>
+            : did ? <motion.p key={`d${did}`} className="vx-did" initial={{ opacity: 0, y: 6, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}>
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="var(--navy)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="m3 7.3 2.6 2.6L11 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1], delay: 0.12 }} /></svg>
                 <span>{did}</span></motion.p>
               : typing ? <motion.form key="f" className="vx-f" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, y: -6, filter: "blur(3px)" }} transition={{ duration: 0.3 }} onSubmit={(e) => { e.preventDefault(); finish(typed); }}>
@@ -249,3 +280,4 @@ export const bodyFor = (d, ppl) => { const cap = (s) => s.charAt(0).toUpperCase(
   return cap(d.raw); };
 if (typeof window !== "undefined") window.__northSayHere = (t) => runCommand(t) || sayHere(atAgents(t)) || (dispatchEvent(new CustomEvent("north:talk", { detail: { text: atAgents(t) } })), "Asked North"); // the bar's own path, for tests
 if (typeof window !== "undefined") window.__northSay = (t) => runCommand(t); // for tests
+if (typeof window !== "undefined") window.__northVoiceDemo = () => voice.demo(demoFor()); // the example, for tests

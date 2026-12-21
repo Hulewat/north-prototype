@@ -7,7 +7,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, animate } from "motion/react";
 import { dayAgenda, NOW_MIN, TODAY, Seg2, taskFile, isDone, useSt } from "./meetings.jsx";
-import { DONE as CALLS, useDone } from "./mchat.jsx"; // the calls you've made (read at render: mchat.jsx imports this file)
+import { DONE as CALLS, useDone } from "./mchat.jsx";
+import { pickOpt } from "./files.jsx"; // a slide picked by voice // the calls you've made (read at render: mchat.jsx imports this file)
 import { Av, DotSphere, LetterLight, useGoals, HO_GO } from "./goals.jsx";
 import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked.js";
 import { getWho } from "./seat.js";
@@ -282,6 +283,17 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   useSt(); useDone();
   const [onK, setOnK] = useState(null), [off, setOff] = useState({}), seenOff = useRef(null);
   useEffect(() => { const h = (e) => setOnK(e.detail || null); addEventListener("north:act", h); return () => removeEventListener("north:act", h); }, []);
+  // talked through (voice.jsx VOICE_BRIEF): what North is saying lights up as it says it (the eight, the two, one row), and "go ahead"
+  // clears what needs your eyes the way North said it would (the visuals OK'd, the deck ending on Next steps), each ticking off
+  const [said, setSaid] = useState(null);
+  useEffect(() => { const h = (e) => setSaid(e.detail || null); addEventListener("north:voice-hi", h); return () => removeEventListener("north:voice-hi", h); }, []);
+  useEffect(() => { const h = () => { plan.yours.forEach((x) => { if (!x.goTo) return; const tf = taskFile(x.key, String(x.k).replace(/^prep-/, "")); if (!tf || isDone(tf.task)) return;
+      const o = tf.task.opts, i = o ? Math.max(0, o.findIndex((q) => /next steps/i.test(q.l))) : -1; if (o) pickOpt(tf.task.k, i); tf.ok(); }); };
+    addEventListener("north:voice-ok-yours", h); return () => removeEventListener("north:voice-ok-yours", h); }, [plan]);
+  // what North is talking about comes into view as it says it (the card can be taller than the chat)
+  useEffect(() => { if (!said || !rootR.current) return; const pair = rootR.current.closest(".plc-pair"); if (!pair) return;
+    const el = said.take ? pair.querySelector(".plc-take") : pair.querySelector(".plc-yc"); if (el) { dispatchEvent(new Event("north:unstick")); el.scrollIntoView({ block: "nearest", behavior: "smooth" }); } }, [said]);
+  const saidRow = (x, yours) => !!said && (yours ? said.yours || (said.t && String(x.t || x.does || "").toLowerCase().includes(said.t)) : !!said.take);
   const actK = (x) => (x.goTo ? `task-${String(x.k).replace(/^prep-/, "")}` : `call-${x.k}`);
   const isOff = (x) => { if (x.goTo) { const tf = taskFile(x.key, String(x.k).replace(/^prep-/, "")); return !!(tf && isDone(tf.task)); } return !!CALLS.did[x.k]; };
   if (seenOff.current == null) { seenOff.current = {}; plan.yours.forEach((x) => { if (isOff(x)) seenOff.current[x.k] = "gone"; }); } // done before it was drawn: not here at all
@@ -448,7 +460,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
         {/* what North would hand off. Rows in flight are drawn by their stand-ins, so here they only hold their place until the list closes */}
         <motion.ul ref={listR} className="mtc-who plc-take" initial={false} animate={{ marginTop: ulMT }} transition={GAP}>
           <AnimatePresence initial={false}>{shown.map((x, i) => { const hid = flying.includes(x.k);
-            return <motion.li key={x.k} data-k={x.k} className={`${x.why ? "has-why" : ""}${peek.includes(x.k) ? " is-peek" : ""}`} style={hid ? { visibility: "hidden" } : null}
+            return <motion.li key={x.k} data-k={x.k} className={`${x.why ? "has-why" : ""}${peek.includes(x.k) ? " is-peek" : ""}${saidRow(x, false) ? " is-said" : ""}`} style={hid ? { visibility: "hidden" } : null}
               initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} {...enter(i)}
               exit={hid ? { height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: TRAVEL, ease: GLIDE } }
                 : { opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}
@@ -511,7 +523,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
             const words = <span className="mtc-nm">{tick ? <i className="plc-n plc-ck" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
                 <motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: SAY_OFF.draw, ease: EASE }} /></svg></i>
               : <i className="plc-n" aria-hidden="true">{i + 1}</i>}<b>{whole(x.can ? x.does : x.t)}</b></span>;
-            return <motion.li key={x.k} data-k={x.k} className={tick ? "is-off" : on ? "is-on" : undefined} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+            return <motion.li key={x.k} data-k={x.k} className={tick ? "is-off" : on || saidRow(x, true) ? "is-on" : undefined} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
               transition={fly && fly.keep ? { duration: TRAVEL, ease: GLIDE } : { duration: 0.3, ease: EASE }} {...enter(shown.length + i, { height: "auto" })} style={{ overflow: "hidden", visibility: landing ? "hidden" : undefined }}>
             {/* the same words it had above: keeping it doesn't change what it is */}
             {(onClose ? x.open || x.goTo : true) ? <button type="button" disabled={tick} onClick={(e) => openIt(x, e.currentTarget)}>{words}<i data-move>{GO}</i></button>

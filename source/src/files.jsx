@@ -659,6 +659,8 @@ function SideImages({ task, onClose }) {
 // choice (no buttons, no Not now: closing the panel is not now). The one you chose stays, the other steps back, and you can take it
 // back (Seth, Dec 21: "i should just be able to select the slide ... i need to be able make it bigger i can barely read it")
 const PICKED = {};
+// a slide picked by voice ("end on Next steps"): the same record as clicking it
+export const pickOpt = (k, i) => { PICKED[k] = i; };
 function SidePick({ task, onClose }) {
   const { task: t, ok } = task, [, bump] = useState(0), [going, setGoing] = useState(null), on = PICKED[t.k];
   // picking is the answer: the one you picked stays and the other folds away (the selection, unmistakable, no stroke), then the page
