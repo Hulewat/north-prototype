@@ -9516,12 +9516,13 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc .plc-take:empty { display: none; }
 .plc .plc-take:not(:empty) + .plc-ys > .plc-h { margin-top: 20px; }
 .plc-peek { position: absolute; top: calc(100% - 6px); left: 42px; right: 40px; z-index: 30; min-width: 0; cursor: default; pointer-events: none; }
-/* a row handed off (asks.jsx PlanCard): it lifts where it is (a step up, the paper brightens) and says who has it on its right,
-   then moves down into In progress as itself */
-.plc .plc-take > li { transition: background-color .3s ease, transform .3s cubic-bezier(.32,.72,0,1); }
-.plc .plc-take > li.is-lift { background: var(--paper); transform: translateY(-2px); z-index: 2; }
-.plc-has { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 18px; margin-left: 12px; white-space: nowrap; }
-.plc-has b { font-size: 13px; line-height: 18px; font-weight: 500; color: var(--words); }
+/* a row handed off (asks.jsx PlanCard): it lifts off the list (scale from motion; its own paper and soft shadow come up under it,
+   above its neighbours), moves down into In progress, and sets down there with its face where the number was */
+/* only a lifted or landed row is its own layer (so its paper sits under its words): a plan row is not, so its why tip stays over
+   the rows below it */
+.plc .plc-take > li.is-lift { z-index: 5; } .plc .plc-take > li.is-ip { z-index: 1; }
+.plc-up { position: absolute; inset: 0; border-radius: 10px; background: var(--paper); box-shadow: 0 14px 30px -14px rgba(9,53,85,.32), 0 0 0 .5px rgba(9,53,85,.06); pointer-events: none; z-index: -1; }
+.plc-nf { top: -1px; display: inline-flex; }
 /* a row's own moves on its right: hand just this one off (an arrow, shown when you're on the row), then keep it yours (×). One
    column of 32s, on the title's line like the × always was */
 .plc .plc-take > li > .plc-mv { display: flex; flex: none; margin-top: -7px; }
@@ -9529,10 +9530,8 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-take > li:hover .plc-one, .plc-one:focus-visible { opacity: 1; } .plc-one:hover { background: rgba(9,53,85,.06); }
 .mx .plc-one { display: none; } /* the phone has no hover: it's in the row's details */
 .plc-one-t { display: block; margin-top: var(--step-on); padding: 6px 0; border: 0; background: none; font: inherit; font-size: 14px; line-height: 18px; font-weight: 500; color: var(--navy); cursor: pointer; text-align: left; }
-/* In progress, in the same list: its label, then Home's In progress lines (goals.jsx MovingRow), face on the number's column */
+/* In progress, in the same list: its label, then the rows that have set down there */
 .plc .plc-take > li.plc-ip-h { display: block; min-height: 0; padding: 16px 8px 4px 16px; box-shadow: none; font-size: 14px; line-height: 18px; font-weight: 600; color: var(--words); }
-.plc .plc-take > li.plc-ip { display: block; padding: 0; min-height: 0; }
-.plc-ip .fd-mv-r { --face-col: 20px; gap: 6px 6px; padding: 8px 8px 8px 16px; min-height: 40px; cursor: default; }
 
 .plc-why { margin: 0; font-size: 13px; line-height: 18px; color: var(--words); text-wrap: pretty; }
 .plc-steps { margin: var(--step-on) 0 0; display: flex; flex-direction: column; gap: 2px; }

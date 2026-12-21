@@ -7,7 +7,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, animate } from "motion/react";
 import { dayAgenda, NOW_MIN, TODAY, Seg2 } from "./meetings.jsx";
-import { Av, DotSphere, LetterLight, MovingRow, useGoals, useTick } from "./goals.jsx";
+import { Av, DotSphere, LetterLight, useGoals } from "./goals.jsx";
 import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked.js";
 import { getWho } from "./seat.js";
 import { AGENTS, Orb } from "./agents.jsx";
@@ -157,16 +157,16 @@ const SAY = SPEC.say[1]; // its pacing: motion-spec.js "Saying it to what needs 
 const whole = (t) => String(t).split(/(\S+-\S+)/).map((w, i) => (i % 2 ? <span key={i} className="plc-nw">{w}</span> : w));
 // a face where it's needed: a person is their photo, an agent its character
 const Taker = ({ k, size, live }) => (AGENTS[k] ? <Orb id={k} size={size} live={live} /> : <Av k={k} size={size} />);
-// handing off (Seth, Dec 20: "Remember that animation we used to have ... select all four a button on the homepage and you would see
-// it move. each one would lift up and then be taken care of": Home's "do them all", where each move lifted, said who has it, and
-// its line moved down into Moving, where its steps ran). The same move here, and one move for one row or all of them:
-// - The row lifts where it is and says who has it now ("Caleb has it", their face), for a beat.
-// - Then the row itself moves down the card into In progress (the same element: the list re-orders, nothing flies over it), and
-//   becomes the In progress line Home uses (goals.jsx MovingRow): who has it, then each step as it happens, North's tick meter.
-// - All of them: one after another (Home's pace), so each is seen going. One: a row's own arrow (in its details on the phone).
-// What stays above is what's still yours to decide; what's below is being taken care of.
+// handing off (Seth, Dec 20: Home's old "do them all": "the entire container line lifted up in 3d space then went down into the
+// new section and the head can appear, like a slick pop up and each card"). One move, for one row or all of them:
+// - The whole row lifts off the list (it grows a little and its own paper and shadow come up under it), the others stay put.
+// - Lifted, it moves down the card into In progress (the same element: the list re-orders under it), and sets down there.
+// - As it sets down, its number gives way to the face of who has it, popping in, and its name line says "Heather has it";
+//   its title takes North's in-progress shimmer. The row is the same row, now in progress.
+// - All of them: one after another, each seen going. One: a row's own arrow (in its details on the phone).
 export const sentLine = (k) => (AGENTS[k] ? `${whoN(k)}\u2019s on it` : `${whoN(k)} has it`);
 const SOFT = [0.32, 0.72, 0, 1]; // glide: fast away, long soft landing
+const WORDS = [35, 37, 40]; // the row's own words colour, so the in-progress light starts and rests on it
 export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const st = useGoals(), [kept, setKept] = useState([]), [fin, setFin] = useState(d0), t = useRef([]);
   // lift: rows lifted, saying who has them; moved: rows gone down into In progress (in order); busy: all of them going
@@ -175,15 +175,15 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const take = plan.take.filter((x) => !kept.includes(x.k)), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
   const left = take.filter((x) => !moved.includes(x.k)), below = moved.map((k) => plan.take.find((x) => x.k === k)).filter(Boolean);
   const lock = busy || !!fin, going = busy && !fin;
-  useTick(below.length > 0); // In progress lines run their steps
   useEffect(() => () => { t.current.forEach(clearTimeout); clearTimeout(peekT.current); }, []);
   const later = (ms, f) => t.current.push(setTimeout(f, ms));
-  const LIFT = SAY.lift[1][0] * 1000;
-  // one row: it lifts and says who has it (the hand-off happens here); a beat later it moves down into In progress
+  const UP = SAY.lift[1][0] * 1000, MOVE = SAY.move[1][0] * 1000;
+  // one row: it lifts (the hand-off happens here), moves down into In progress while lifted, then sets down there
   const send = (x, at, last) => { later(at, () => { let said = null; try { said = x.act(); } catch (e) {}
       cameR.current = [...cameR.current, { k: x.k, by: x.by, does: x.does, now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null }];
-      setLift((s0) => new Set([...s0, x.k])); });
-    later(at + LIFT, () => { dispatchEvent(new Event("north:unstick")); setPeek(null); setMoved((m) => [...m, x.k]); setLift((s0) => { const n = new Set(s0); n.delete(x.k); return n; });
+      dispatchEvent(new Event("north:unstick")); setPeek(null); setLift((s0) => new Set([...s0, x.k])); });
+    later(at + UP, () => setMoved((m) => [...m, x.k]));
+    later(at + UP + MOVE, () => { setLift((s0) => { const n = new Set(s0); n.delete(x.k); return n; });
       if (last) later(SAY.settle[1][0] * 1000, () => { const r = { n: cameR.current.length, left: yours.length, came: cameR.current }; setBusy(false); setFin(r); onDone && onDone(r); }); }); };
   const go = () => { if (lock || !left.length) return null; const list = left, W = SAY.handOff[1][0] * 1000; setBusy(true); setPeek(null);
     list.forEach((x, i) => send(x, i * W, i === list.length - 1));
@@ -218,28 +218,34 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
             {!going && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}</div> : null}
         {/* one list: what North would hand off, then In progress. A row handed off moves down it as itself */}
         <ul className="mtc-who plc-take">
-          {shown.map((x, i) => <motion.li key={x.k} data-k={x.k} layout="position" className={`${peek === x.k ? "is-peek" : ""}${lift.has(x.k) ? " is-lift" : ""}`}
-            initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, ...LT }}
-            onMouseEnter={() => rest(x.k)} onMouseLeave={leave}>
-            {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it */}
-            <span className="mtc-nm" onClick={() => tap(x.k)}>
-              <i className="plc-n" aria-hidden="true">{i + 1}</i><b>{whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}
-              <AnimatePresence initial={false}>{peek === x.k && phone() && x.why && <motion.span key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} />
-                {x.by && <button type="button" className="plc-one-t" onClick={(e) => { e.stopPropagation(); one(x); }}>Hand off just this one</button>}</motion.span>}</AnimatePresence></span>
-            {/* the row's right: lifted, who has it now; otherwise its moves (hand just this one off on hover, keep it yours). Handing it
-                off isn't doing it, so no tick */}
-            <AnimatePresence mode="popLayout" initial={false}>{lift.has(x.k) ? <motion.span key="has" className="plc-has" initial={{ opacity: 0, x: -6 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.3, ease: EASE }}>
-                <Av k={x.by} size={20} /><b>{sentLine(x.by)}</b></motion.span>
-              : lock ? <i key="st" className="plc-st" aria-hidden="true" />
-              : <motion.span key="mv" className="plc-mv" exit={{ opacity: 0, x: 6, transition: { duration: 0.15 } }}>{x.by && <button type="button" className="plc-one" aria-label={`Hand off “${x.does}” now`} title="Hand off just this one" onClick={() => one(x)}>{GO}</button>}
-                <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => keep(x.k)}>{X}</button></motion.span>}</AnimatePresence>
-            <AnimatePresence>{peek === x.k && !phone() && x.why && <motion.div key="t" className="tip plc-peek" role="tooltip" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.2, ease: EASE }}><Why x={x} /></motion.div>}</AnimatePresence>
-          </motion.li>)}
-          {below.length > 0 && <motion.li key="ip-h" className="plc-ip-h" layout="position" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.3, ease: SOFT, ...LT }}>In progress</motion.li>}
-          {below.map((x) => { const r = st.run && st.run[x.k];
-            return <motion.li key={x.k} data-k={x.k} layout="position" className="plc-ip" transition={{ duration: 0.3, ease: EASE, ...LT }}>
-              {r && r.landed ? <MovingRow r={r} /> : <div className="fd-mv-r"><span className="fd-mv-f"><Av k={x.by} size={20} /></span><span className="fd-mv-t"><span className="fd-mv-s"><b>{sentLine(x.by)}</b></span></span><span /></div>}
-            </motion.li>; })}
+          <AnimatePresence initial={false}>{[...shown.map((x, i) => ({ x, i })), ...(below.length ? [{ h: true }] : []), ...below.map((x) => ({ x, ip: true }))].map(({ x, i, h, ip }) => {
+            if (h) return <motion.li key="ip-h" className="plc-ip-h" layout="position" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} transition={{ duration: 0.3, ease: SOFT, ...LT }}>In progress</motion.li>;
+            const up = lift.has(x.k), landed = ip && !up;
+            return <motion.li key={x.k} data-k={x.k} layout="position" className={`${peek === x.k ? "is-peek" : ""}${up ? " is-lift" : ""}${landed ? " is-ip" : ""}`}
+              initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0, scale: up ? 1.025 : 1 }}
+              transition={{ duration: 0.3, ease: EASE, scale: { duration: 0.34, ease: SOFT }, ...LT }}
+              exit={{ opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}
+              onMouseEnter={() => !ip && rest(x.k)} onMouseLeave={leave}>
+              {/* lifted: its own paper and shadow come up under it, so it reads as off the list */}
+              <motion.span className="plc-up" aria-hidden="true" initial={false} animate={{ opacity: up ? 1 : 0 }} transition={{ duration: 0.3, ease: SOFT }} />
+              {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it. In
+                  progress: the face where the number was, the title shimmering, and who has it */}
+              <span className="mtc-nm" onClick={() => !ip && tap(x.k)}>
+                <AnimatePresence initial={false} mode="popLayout">{landed
+                  ? <motion.i key="f" className="plc-n plc-nf" aria-hidden="true" initial={{ opacity: 0, scale: 0.4, filter: "blur(3px)" }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} transition={{ type: "spring", visualDuration: SAY.pop[1][0], bounce: 0.18 }}><Taker k={x.by} size={20} live={!!AGENTS[x.by]} /></motion.i>
+                  : <motion.i key="n" className="plc-n" aria-hidden="true" exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.14 } }}>{ip ? "" : i + 1}</motion.i>}</AnimatePresence>
+                <b>{landed ? <LetterLight text={x.does} pass={4} base={WORDS} /> : whole(x.does)}</b>
+                <AnimatePresence initial={false} mode="popLayout">{landed
+                  ? <motion.em key="has" initial={{ opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: SOFT }}>{sentLine(x.by)}</motion.em>
+                  : !x.does.includes(whoN(x.by)) ? <motion.em key="who" exit={{ opacity: 0, transition: { duration: 0.14 } }}>{whoN(x.by)}</motion.em> : null}</AnimatePresence>
+                <AnimatePresence initial={false}>{peek === x.k && phone() && x.why && <motion.span key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} />
+                  {x.by && <button type="button" className="plc-one-t" onClick={(e) => { e.stopPropagation(); one(x); }}>Hand off just this one</button>}</motion.span>}</AnimatePresence></span>
+              {/* the row's own moves on its right (hand just this one off on hover, keep it yours); handing it off isn't doing it, so no tick */}
+              {ip || up || lock ? <i className="plc-st" aria-hidden="true" />
+                : <span className="plc-mv">{x.by && <button type="button" className="plc-one" aria-label={`Hand off “${x.does}” now`} title="Hand off just this one" onClick={() => one(x)}>{GO}</button>}
+                  <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => keep(x.k)}>{X}</button></span>}
+              <AnimatePresence>{peek === x.k && !phone() && x.why && <motion.div key="t" className="tip plc-peek" role="tooltip" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.2, ease: EASE }}><Why x={x} /></motion.div>}</AnimatePresence>
+            </motion.li>; })}</AnimatePresence>
         </ul>
         <AnimatePresence initial={false}>{yours.length > 0 && <motion.div key="y" className="plc-ys" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}>
           {/* risen with nothing else on the card, the title already says it ("What's still yours."), so the label goes */}
