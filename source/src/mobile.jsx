@@ -306,6 +306,13 @@ function Menu({ p, leaving, onClose, open, home, page, at }) {
           <motion.li variants={ROW}><button type="button" onClick={() => page("work")}><Ico k="work" size={20} sw={1.2} /><span>Work</span></button></motion.li>
           <motion.li variants={ROW}><button type="button" onClick={() => setMore(true)}><Ico k="more" size={20} sw={1.2} /><span>More</span></button></motion.li>
         </ul>
+        {/* your chats come straight under the menu, as Claude's phone menu keeps them; Pinned and Files after (Seth, Dec 21 audit) */}
+        <motion.h6 variants={ROW}>Chats</motion.h6>
+        <ul className="mm-l is-chats">
+          {CONV_LIST.map(([k, l, ppl]) => <motion.li variants={ROW} key={k}><button type="button" onClick={() => open({ conv: k })}>{ppl ? <span className="mm-faces">{ppl.map((p) => PHOTOS[p] ? <img key={p} src={PHOTOS[p]} alt="" /> : null)}</span> : <NorthLogo size={16} />}<span>{(CHATS.list.find((c) => c.id === "conv-" + k) || {}).title || l}</span></button></motion.li>)}
+          {mine.map((c) => <motion.li variants={ROW} key={c.id}><button type="button" onClick={() => open({ id: c.id })}><NorthLogo size={16} /><span>{c.title}</span></button></motion.li>)}
+          {EARLIER.map(([l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}><NorthLogo size={16} /><span>{l}</span></button></motion.li>)}
+        </ul>
         <motion.h6 variants={ROW}>Pinned</motion.h6>
         <ul className="mm-l">{PINNED.map(([k, l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}>{k === "ticks" ? <TickIco /> : <Ico k={k} />}<span>{l}</span></button></motion.li>)}</ul>
         {/* the files shared in your conversations (desktop's chat list: Files first, they aren't conversations); one grows its page
@@ -313,12 +320,6 @@ function Menu({ p, leaving, onClose, open, home, page, at }) {
         <motion.h6 variants={ROW}>Files</motion.h6>
         <ul className="mm-l">{CONV_FILES.map(([k]) => { const f = FILE_OF(k); if (!f) return null;
           return <motion.li variants={ROW} key={k}><button type="button" onClick={(e) => { showFile(k, e.currentTarget, { page: true }); onClose(); }}><Ico k={f.kind === "Deck" ? "deck" : "doc"} /><span>{f.t}</span></button></motion.li>; })}</ul>
-        <motion.h6 variants={ROW}>Chats</motion.h6>
-        <ul className="mm-l is-chats">
-          {CONV_LIST.map(([k, l, ppl]) => <motion.li variants={ROW} key={k}><button type="button" onClick={() => open({ conv: k })}>{ppl ? <span className="mm-faces">{ppl.map((p) => PHOTOS[p] ? <img key={p} src={PHOTOS[p]} alt="" /> : null)}</span> : <NorthLogo size={16} />}<span>{(CHATS.list.find((c) => c.id === "conv-" + k) || {}).title || l}</span></button></motion.li>)}
-          {mine.map((c) => <motion.li variants={ROW} key={c.id}><button type="button" onClick={() => open({ id: c.id })}><NorthLogo size={16} /><span>{c.title}</span></button></motion.li>)}
-          {EARLIER.map(([l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}><NorthLogo size={16} /><span>{l}</span></button></motion.li>)}
-        </ul>
       </motion.div>
     </motion.div>
     <AnimatePresence>{more && (

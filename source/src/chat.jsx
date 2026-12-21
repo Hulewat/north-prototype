@@ -1478,18 +1478,11 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
               {/* the move, when there is one, is the row's one button, on the left; everything else sits on the right */}
               {!a.move && a.card && a.card.tray && a.card.tray.button && !a.card.tray.done && <motion.button key="tray" type="button" className="cc-btn ch-move" variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onAct(a.card.tray)}>{a.card.tray.button}</motion.button>}
               {a.move && !m.moved && onMove && <motion.button key="mv" type="button" className="cc-btn ch-move" variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onMove(a.move, m.id)}>{a.move.l}</motion.button>}
-              {bring && <ActBtn key="bring" M={M} label={`Bring in ${AGENTS[bring.id].n}`} title={`${AGENTS[bring.id].n} has a take on ${bring.why}`} icon={<AgentMark id={bring.id} size={18} />} className="ch-bring" onClick={bring.onBring} />}
-              {/* icons on one line; hovering one opens it up to say what it does */}
-              {[["Copy", copy], ["Export", (e) => { setMenuX(e.currentTarget.offsetLeft); setMenu(menu === "x" ? null : "x"); }], ["Share", (e) => { setMenuX(e.currentTarget.offsetLeft); setMenu(menu === "s" ? null : "s"); }]].map(([l, fn]) => {
-                const on = (l === "Export" && menu === "x") || (l === "Share" && menu === "s");
+              {/* three icons, as Claude keeps it: Copy, Share (Google Chat, a slide, a download are in its menu), Watch (Seth, Dec 21) */}
+              {[["Copy", copy], ["Share", (e) => { setMenuX(e.currentTarget.offsetLeft); setMenu(menu === "s" || menu === "g" ? null : "s"); }]].map(([l, fn]) => {
+                const on = l === "Share" && (menu === "s" || menu === "g");
                 return <ActBtn key={l} M={M} label={l} icon={<ActIcon k={l} />} open={on} className={on ? "is-on" : ""} onClick={fn} />;
               })}
-              {/* hand it to the people who own it: the talking happens in Google Chat, North comes along */}
-              {onContinue && (
-                <ActBtn key="gc" M={M} label="Google Chat" icon={<GcIcon />} open={!!gcOn || menu === "g"} className={`ch-gc${gcOn || menu === "g" ? " is-on" : ""}${hintGc && !gcOn ? " is-hint" : ""}`} aria-pressed={!!gcOn}
-                  // one button: with more than one answer on this topic it asks what to send, otherwise it just drafts this one
-                  onClick={(e) => { if (gcOn || !onSummarize) { setMenu(null); onContinue(); return; } setMenuX(e.currentTarget.offsetLeft); setMenu(menu === "g" ? null : "g"); }} />
-              )}
               {onWatch && (
                 <ActBtn key="watch" M={M} label={watching ? "Watching" : "Watch"} open={watching} className={`ch-watch${watching ? " is-watching" : ""}${hintWatch ? " is-hint" : ""}`} aria-pressed={watching} onClick={onWatch}
                   icon={<svg width="14" height="14" viewBox="0 0 16 16" fill={watching ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true"><circle cx="4.6" cy="10.6" r="2.6" /><circle cx="11.4" cy="10.6" r="2.6" /><path d="M7.2 10.2h1.6" fill="none" strokeLinecap="round" /><path d="M2.1 9.7 3.5 4.6a1.4 1.4 0 0 1 1.35-1.05h.35c.62 0 1.1.5 1.1 1.1V8.4" fill="none" strokeLinecap="round" /><path d="M13.9 9.7 12.5 4.6a1.4 1.4 0 0 0-1.35-1.05h-.35c-.62 0-1.1.5-1.1 1.1V8.4" fill="none" strokeLinecap="round" /></svg>} />
@@ -1517,13 +1510,16 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
                       ? [["one", "This answer", "North drafts a message with it"], ["all", `All of ${m.topic}`, "North summarizes the whole topic"]].map(([k, l, d]) => <button key={k} onClick={() => { setMenu(null); k === "one" ? onContinue() : onSummarize(); }}><b>{l}</b><small>{d}</small></button>)
                       : menu === "x"
                       ? [["CSV", "Raw data"], ["PNG", "The chart as an image"], ["Sheets", "Live Google Sheet"]].map(([f, d]) => <button key={f} onClick={() => exp(f)}><b>{f}</b><small>{d}</small></button>)
-                      : [["text", "Copy as text", "For a message or a doc"], ["slide", "Make a slide", "This answer, as one slide"], ["deck", "Make a deck", `All of ${m.topic || "this topic"}`]].map(([k, l, d]) => <button key={k} onClick={() => share(k)}><b>{l}</b><small>{d}</small></button>)}
+                      : [...(onContinue ? [["gc", "Google Chat", gcOn ? "It's being drafted" : "North drafts the message"]] : []), ["text", "Copy as text", "For a message or a doc"], ["slide", "Make a slide", "This answer, as one slide"], ["deck", "Make a deck", `All of ${m.topic || "this topic"}`],
+                        ...(a.card ? [["CSV", "Download the data", "As a CSV"], ["PNG", "Download the chart", "As an image"], ["Sheets", "Open in Google Sheets", "A live sheet"]] : [])].map(([k, l, d]) => <button key={k} onClick={() => { if (k === "gc") { if (gcOn || !onSummarize) { setMenu(null); onContinue(); } else setMenu("g"); return; } if (k === "CSV" || k === "PNG" || k === "Sheets") return exp(k); share(k); }}><b>{l}</b><small>{d}</small></button>)}
                   </motion.div>
                 )}
               </AnimatePresence>
             </motion.div>
           )}
         </AnimatePresence>
+        {/* an agent with a take on this: a line under the answer when it applies, not a face among the icons (Seth, Dec 21) */}
+        {phase === "done" && bring && <BringLine bring={bring} />}
         {/* whatever North offers next (an agent to bring in) sits right under the actions, inside the answer's room — not below it */}
         <AnimatePresence>{phase === "done" && after}</AnimatePresence>
       </div>
@@ -1533,9 +1529,13 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
 // an answer action: just the icon; hovering (or focus, or while it's open) pushes the label out to the right of the icon,
 // and everything after it slides over. Width animates to the label's real size, so the push is visible, not a pop.
 // an agent's answer gets the same row as North's: copy, share, take it to Google Chat
+function BringLine({ bring }) {
+  return <motion.p className="ch-bringl" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+    <AgentMark id={bring.id} size={16} /><span>{AGENTS[bring.id].n} has a take on {bring.why}.</span><button type="button" className="nmc-link" onClick={bring.onBring}>Bring {AGENTS[bring.id].n} in</button></motion.p>;
+}
 function AgentActs({ m, M, toast, onContinue, gcOn, watching, onWatch, bring, onTray, onNext }) {
   const copy = () => { try { navigator.clipboard.writeText(m.text || "").catch(() => {}); } catch (e) {} toast("Copied"); };
-  return (
+  return (<>
     <motion.div className="ch-acts ag-acts2" initial="h" animate="s" variants={{ s: { transition: { staggerChildren: 0.04, delayChildren: 0.1 } } }}>
       {/* the card's move leads the row (its tray folds away), the same as North's answers */}
       {m.card && m.card.tray && m.card.tray.button && onTray && (m.card.tray.done ? <motion.em className="ch-move-done" variants={{ h: { opacity: 0 }, s: { opacity: 1 } }}>{m.card.tray.done}</motion.em>
@@ -1544,14 +1544,14 @@ function AgentActs({ m, M, toast, onContinue, gcOn, watching, onWatch, bring, on
       {!(m.card && m.card.tray) && m.next && onNext && (m.nextDone ? <motion.em className="ch-move-done" variants={{ h: { opacity: 0 }, s: { opacity: 1 } }}>{m.nextDone === "yes" ? m.next.ok || "On it" : m.next.nok || "Held"}</motion.em>
         : <motion.button type="button" className="cc-btn ch-move" title={m.next.title} variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onNext(true)}>{m.next.button}</motion.button>)}
       {!(m.card && m.card.tray) && m.next && onNext && !m.nextDone && <motion.button type="button" className="ch-later" variants={{ h: { opacity: 0 }, s: { opacity: 1 } }} onClick={() => onNext(false)}>Not now</motion.button>}
-      {bring && <ActBtn M={M} label={`Bring in ${AGENTS[bring.id].n}`} title={`${AGENTS[bring.id].n} has a take on ${bring.why}`} icon={<AgentMark id={bring.id} size={18} />} className="ch-bring" onClick={bring.onBring} />}
       <ActBtn M={M} label="Copy" icon={<ActIcon k="Copy" />} onClick={copy} />
-      <ActBtn M={M} label="Share" icon={<ActIcon k="Share" />} onClick={() => toast("Shared with Heather and Caleb")} />
-      {onContinue && <ActBtn M={M} label={m.agent === "north" ? "Google Chat" : `Take ${AGENTS[m.agent].n} to Google Chat`} icon={<GcIcon />} open={!!gcOn} className={`ch-gc${gcOn ? " is-on" : ""}`} aria-pressed={!!gcOn} onClick={onContinue} />}
+      {/* Share is Google Chat here (the one place an agent's answer goes); three icons, as North's answers */}
+      <ActBtn M={M} label="Share" icon={<ActIcon k="Share" />} open={!!gcOn} className={gcOn ? "is-on" : ""} onClick={() => (onContinue ? onContinue() : toast("Shared with Heather and Caleb"))} />
       {onWatch && <ActBtn M={M} label={watching ? "Watching" : "Watch"} open={watching} className={`ch-watch${watching ? " is-watching" : ""}`} aria-pressed={watching} onClick={onWatch}
         icon={<svg width="14" height="14" viewBox="0 0 16 16" fill={watching ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true"><circle cx="4.6" cy="10.6" r="2.6" /><circle cx="11.4" cy="10.6" r="2.6" /><path d="M7.2 10.2h1.6" fill="none" strokeLinecap="round" /><path d="M2.1 9.7 3.5 4.6a1.4 1.4 0 0 1 1.35-1.05h.35c.62 0 1.1.5 1.1 1.1V8.4" fill="none" strokeLinecap="round" /><path d="M13.9 9.7 12.5 4.6a1.4 1.4 0 0 0-1.35-1.05h-.35c-.62 0-1.1.5-1.1 1.1V8.4" fill="none" strokeLinecap="round" /></svg>} />}
     </motion.div>
-  );
+    {bring && <BringLine bring={bring} />}
+  </>);
 }
 // a first-run note and its point are ONE shape: the outline (body + point, soft joins) is drawn as a path, the note's glass is
 // clipped to it. No outline. The point sits under the icon: --rx from the right edge (20 by default)
@@ -2251,10 +2251,16 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     return { l, w, flip, r, tx: r ? w - 6 : 6, bottom: Math.round(H - (b.y - 6)), top: Math.round(b.y + 20) }; };
   useEffect(() => { const mv = (e) => { lastPtr.current = { x: e.clientX, y: e.clientY, t: performance.now() }; }; window.addEventListener("pointermove", mv, { passive: true }); return () => window.removeEventListener("pointermove", mv); }, []);
   const [hintWatch, setHintWatch] = useState(null); // the answer whose Watch is offered
+  // a tip goes on any click, and is learned (shown once per person); it never follows you into another conversation (Seth, Dec 21 audit)
+  useEffect(() => { if (hintWatch == null) return; const f = (e) => { if (e.target.closest && e.target.closest(".ob-tip, .ch-watch")) return; setHintWatch(null); learn("watch"); };
+    document.addEventListener("pointerdown", f, true); return () => document.removeEventListener("pointerdown", f, true); }, [hintWatch]);
   const obSeen = useRef(0), obLast = useRef(0), obMuted = useRef(false); // answers since load, the answer that last got an offer, waved one away
   const [topicsPeek, setTopicsPeek] = useState(false);
   const peekTopics = () => { shownHint("topics"); learn("topics"); setTopicsPeek(true); setTopicsOpen(true);
     setTimeout(() => { setTopicsPeek(false); const r = document.querySelector(".ch-index"); if (!(r && r.matches(":hover"))) setTopicsOpen(false); }, M.chat.obPeekMs); };
+  useEffect(() => { setHintWatch(null); }, [chat]); // eslint-disable-line react-hooks/exhaustive-deps
+  // the latest answer keeps its tray in view; older answers show theirs on hover (Claude's answers; Seth, Dec 21 audit)
+  useEffect(() => { const L = listRef.current; if (!L) return; const all = L.querySelectorAll(".ch-acts"); all.forEach((e, i) => e.classList.toggle("is-last", i === all.length - 1)); });
   const [hintGc, setHintGc] = useState(null); // { id, who } — the answer whose Google Chat handoff is offered (names its owners) // hovering a question's reference: its chart glows again // the chart you picked: { id, el, k } — keeps its glass edge
   const inputRef = useRef(null), listRef = useRef(null), shellRef = useRef(null);
   const drag = useDragControls();
@@ -3724,6 +3730,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
       ms.forEach((m) => {
         if (m.chat != null) { out.push(m); return; }
         if (m.proactive || m.catchup) { const prev = [...out].reverse().find((x) => x.topic === m.topic && x.chat), c = prev ? prev.chat : newChatId(); out.push({ ...m, chat: c }); if (m.catchup) cur = c; return; }
+        // asking what you already asked goes back to that conversation, picked up again, instead of a second one with the same
+        // name (Seth, Dec 21 audit: "two Outbound behind pace")
+        if (cur === "__new" && m.role === "user" && m.topic) { const same = [...out].reverse().find((x) => x.chat && x.topic === m.topic && x.role === "user"); if (same) { cur = same.chat; out.push({ ...m, chat: cur }); return; } }
         if (!cur || cur === "__new") { const lc = cur === "__new" ? null : latestChat(out), lm = lc && [...out].reverse().find((x) => x.chat === lc && x.role === "user");
           cur = lc && lm && (lm.day || "Today") === "Today" ? lc : newChatId(); } // a new day starts a new chat
         out.push({ ...m, chat: cur }); });
@@ -3950,7 +3959,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                 {msgs.map((m, i) => !vis(m) ? null : m.role === "user" ? (
                   <React.Fragment key={m.id}>
                   {startsTopic(i) && (
-                    <div className={`ch-topic${i === lastHdr ? " is-cur" : ""}${(chats.find((x) => x.id === chat) || {}).title === m.topic ? " is-title" : ""}`} data-topic={m.topic} data-day={m.day}>
+                    <div className={`ch-topic${i === lastHdr ? " is-cur" : ""}${(chats.find((x) => x.id === chat) || {}).title === m.topic && !isReopen(i) ? " is-title" : ""}`} data-topic={m.topic} data-day={m.day}>
                       <b>{m.topic}</b><span>{m.day}{isReopen(i) ? " · picked up again" : ""}</span>{watched.has(m.topic) && <em className="ch-topic-w">Watching</em>}
                     </div>
                   )}
@@ -4111,7 +4120,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                       <span className="cm-l"><span>{r.lines[0]}</span></span>
                       {r.vals ? <Spark vals={r.vals} /> : <span className="cm-sp" />}
                     </motion.button>))}
-                  <motion.span className="cm-k" variants={sv}>Type <kbd>@</kbd> to bring in Orin, Riley or Calvin</motion.span>
+                  {/* no "Type @ to bring in…" line: the field above already says "or @ a teammate" (Seth, Dec 21 audit) */}
                 </motion.div>
               )}
               {isBar && !val.trim() && (
