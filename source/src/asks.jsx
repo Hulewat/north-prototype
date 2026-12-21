@@ -157,41 +157,38 @@ const SAY = SPEC.say[1]; // its pacing: motion-spec.js "Saying it to what needs 
 const whole = (t) => String(t).split(/(\S+-\S+)/).map((w, i) => (i % 2 ? <span key={i} className="plc-nw">{w}</span> : w));
 // a face where it's needed: a person is their photo, an agent its character
 const Taker = ({ k, size, live }) => (AGENTS[k] ? <Orb id={k} size={size} live={live} /> : <Av k={k} size={size} />);
-// a row handed off (Seth, Dec 20: "a slick animation of it wiping off the task and then saying sent to whoever"; nothing travels
-// over the card: "I never want anything traveling over like that"). Where the row is, a soft edge sweeps left to right: the task
-// goes behind it and who has it now comes in behind it, their face in the number's column and "Sent to Caleb" (an agent: "Orin's
-// on it") on the title's edge. It holds a moment, then the row closes with the rest. The edge is a feather, not a line, so it reads
-// as one thing turning into the other, not a box sliding over
-const FEATHER = 32; // px the soft edge spans: narrow, so the two never read as one on top of the other
+// a row handed off (Seth, Dec 20: nothing travels over the card; "it just cuts on. We can have some shimmer and actual think
+// through it. Intelligent Apple like"). Three beats, in its own row: North's light passes once over the task (LetterLight, the
+// shimmer "Handing off" wears), as North does it; as the light leaves the last words, the task softens out of focus while who has
+// it now comes into focus in its place (their face in the number's column, "Sent to Caleb", or "Orin's on it"); it rests there a
+// moment, then the row closes and the rows below rise into its place. The next row's light starts while this one still rests, so
+// they run down the card one after another. Every first frame is set before paint (motion's initial), so nothing shows early
 export const sentLine = (k) => (AGENTS[k] ? `${whoN(k)}\u2019s on it` : `Sent to ${whoN(k)}`);
-const Sent = ({ k }) => {
-  const el = useRef(null);
-  useEffect(() => { const me = el.current, body = me && me.parentElement.querySelector(".mtc-nm"); if (!me || !body) return;
-    // both start on the row's content edge, so one edge position (px from there) wipes them together
-    const W = Math.max(me.offsetWidth, body.offsetWidth) + FEATHER;
-    const set = (v) => { const a = -FEATHER + W * v, b = a + FEATHER;
-      body.style.webkitMaskImage = body.style.maskImage = `linear-gradient(90deg, transparent ${a}px, #000 ${b}px)`;
-      me.style.webkitMaskImage = me.style.maskImage = `linear-gradient(90deg, #000 ${a}px, transparent ${b}px)`; };
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { set(1); return; }
-    set(0); const an = animate(0, 1, { duration: SAY.wipe[1][0], ease: [0.65, 0, 0.35, 1], onUpdate: set }); return () => an.stop(); }, []);
-  return <span ref={el} className="plc-sent" role="status"><Taker k={k} size={20} live={!!AGENTS[k]} /><b>{sentLine(k)}</b></span>;
-};
+const SOFT = [0.32, 0.72, 0, 1]; // glide: fast away, long soft landing
+const Sent = ({ k }) => (
+  <motion.span className="plc-sent" role="status" initial={{ opacity: 0, filter: "blur(6px)", y: 3 }} animate={{ opacity: 1, filter: "blur(0px)", y: 0 }} transition={{ duration: SAY.resolve[1][0], ease: SOFT }}>
+    <motion.span className="plc-sent-f" initial={{ scale: 0.92 }} animate={{ scale: 1 }} transition={{ duration: SAY.resolve[1][0], ease: SOFT }}><Taker k={k} size={20} live={!!AGENTS[k]} /></motion.span><b>{sentLine(k)}</b>
+  </motion.span>);
+// the row's own words at rest: North's words colour, so the light starts and ends on the colour the title already is
+const WORDS = [35, 37, 40];
 export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const [kept, setKept] = useState([]), [n, setN] = useState(d0 ? d0.n : -1), [fin, setFin] = useState(d0), t = useRef([]);
-  const [sent, setSent] = useState(() => new Set()); // rows that have turned into who has them now, before they close
+  // lit: rows the light is passing over; sent: rows that have turned into who has them now, resting before they close
+  const [lit, setLit] = useState(() => new Set()), [sent, setSent] = useState(() => new Set());
   const [peek, setPeek] = useState(null), peekT = useRef(0), rootR = useRef(null);
   const take = plan.take.filter((x) => !kept.includes(x.k)), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
   const lock = n >= 0 || !!fin, going = lock && !fin;
   useEffect(() => () => { t.current.forEach(clearTimeout); clearTimeout(peekT.current); }, []);
   const go = () => { if (lock || !take.length) return null; const list = take, left = yours.length; setN(0); setPeek(null);
     // one after another: each row leaves the card as it's handed off, so what stays is what's still yours (Seth, Dec 20: "there
-    // should be animation of those disappearing and then showing what i still have to do"). Each one first wipes to who has it
-    // now, holds, then closes; the next starts its wipe while the one before still holds, so they cascade
-    const came = [], HOLD = (SAY.wipe[1][0] + SAY.sentHold[1][0]) * 1000;
-    list.forEach((x, i) => t.current.push(setTimeout(() => { setSent((s0) => new Set([...s0, x.k]));
-      t.current.push(setTimeout(() => { let said = null; try { said = x.act(); } catch (e) {} setN(i + 1);
-        came.push({ k: x.k, by: x.by, does: x.does, now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null });
-        if (i === list.length - 1) t.current.push(setTimeout(() => { const r = { n: list.length, left, came }; setFin(r); onDone && onDone(r); }, SAY.settle[1][0] * 1000)); }, HOLD));
+    // should be animation of those disappearing and then showing what i still have to do"). Each: the light, who has it, a rest,
+    // the row closes. The next row's light starts while this one rests
+    const came = [], add = (set, k) => set((s0) => new Set([...s0, k])), TURN = SAY.shine[1][0] * 0.72 * 1000, REST = (SAY.resolve[1][0] + SAY.sentHold[1][0]) * 1000;
+    list.forEach((x, i) => t.current.push(setTimeout(() => { add(setLit, x.k);
+      t.current.push(setTimeout(() => { add(setSent, x.k);
+        t.current.push(setTimeout(() => { let said = null; try { said = x.act(); } catch (e) {} setN(i + 1);
+          came.push({ k: x.k, by: x.by, does: x.does, now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null });
+          if (i === list.length - 1) t.current.push(setTimeout(() => { const r = { n: list.length, left, came }; setFin(r); onDone && onDone(r); }, (SAY.close[1][0] + SAY.settle[1][0]) * 1000)); }, REST)); }, TURN));
     }, (i + 0.4) * SAY.handOff[1][0] * 1000)));
     return `Handing off ${list.length === 1 ? "it" : `all ${list.length}`}`; };
   useSayPage({ k: plan.k, t: "the plan", plan: true, act: go, close: onClose }, !lock);
@@ -227,11 +224,12 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
         <ul className="mtc-who plc-take">
           <AnimatePresence initial={false}>{shown.map((x, i) => <motion.li key={x.k} data-k={x.k} layout="position" className={peek === x.k ? "is-peek" : ""}
             initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
-            exit={{ opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}
+            exit={{ opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: going ? SAY.close[1][0] : 0.28, ease: going ? SOFT : EASE } }}
             onMouseEnter={() => rest(x.k)} onMouseLeave={leave}>
             {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it */}
-            <span className="mtc-nm" onClick={() => tap(x.k)}><i className="plc-n" aria-hidden="true">{base + i + 1}</i><b>{whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}
-              <AnimatePresence initial={false}>{peek === x.k && phone() && x.why && <motion.span key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} /></motion.span>}</AnimatePresence></span>
+            <motion.span className="mtc-nm" onClick={() => tap(x.k)} initial={false} animate={sent.has(x.k) ? { opacity: 0, filter: "blur(6px)" } : { opacity: 1, filter: "blur(0px)" }} transition={{ duration: SAY.resolve[1][0], ease: SOFT }}>
+              <i className="plc-n" aria-hidden="true">{base + i + 1}</i><b>{lit.has(x.k) ? <LetterLight text={x.does} pass={SAY.shine[1][0]} once base={WORDS} ease="glide" /> : whole(x.does)}</b>{!x.does.includes(whoN(x.by)) && <em>{whoN(x.by)}</em>}
+              <AnimatePresence initial={false}>{peek === x.k && phone() && x.why && <motion.span key="w" className="plc-in" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE }}><Why x={x} /></motion.span>}</AnimatePresence></motion.span>
             {/* once it's going, the × steps away and nothing takes its place: handing it off isn't doing it, so no tick */}
             {lock ? <i className="plc-st" aria-hidden="true" />
               : <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => keep(x.k)}>{X}</button>}

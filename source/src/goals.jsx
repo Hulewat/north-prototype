@@ -621,7 +621,9 @@ const shMix = (a, b, t) => a.map((c, i) => Math.round(c + (b[i] - c) * t));
 const shEase = { glide: [0.32, 0.72, 0, 1], smooth: [0.45, 0, 0.55, 1] };
 const shBez = ([x1, y1, x2, y2], x) => { const bx = (t) => 3 * x1 * t * (1 - t) ** 2 + 3 * x2 * t * t * (1 - t) + t ** 3, by = (t) => 3 * y1 * t * (1 - t) ** 2 + 3 * y2 * t * t * (1 - t) + t ** 3;
   let lo = 0, hi = 1; for (let i = 0; i < 20; i++) { const m = (lo + hi) / 2; if (bx(m) < x) lo = m; else hi = m; } return by((lo + hi) / 2); };
-function LetterLight({ text, pass: passAt }) {
+// once: one pass of the light, then the letters rest and onDone runs (a plan row handed off: asks.jsx PlanCard). base: the
+// letters' own colour at rest ([r,g,b]), when they stand among text of another colour; ease: a named curve for that one pass
+function LetterLight({ text, pass: passAt, once = false, onDone, base: base0, ease: ease0 }) {
   const ref = useRef(null);
   useEffect(() => {
     const el = ref.current; if (!el) return;
@@ -630,8 +632,8 @@ function LetterLight({ text, pass: passAt }) {
     let raf = 0; const t0 = performance.now(), last = [];
     const tick = (now) => {
       if (document.documentElement.classList.contains("fm-paged") && !el.closest(".fm")) { raf = requestAnimationFrame(tick); return; } // hidden under an open page: rest
-      const P = Object.assign({}, SH_DEF, window.__northShimmer || {}, passAt ? { pass: passAt } : {}), ls = el.children, n = ls.length;
-      const base = shMix([160, 170, 178], [30, 48, 64], P.base);
+      const P = Object.assign({}, SH_DEF, window.__northShimmer || {}, passAt ? { pass: passAt } : {}, ease0 ? { ease: ease0 } : {}), ls = el.querySelectorAll("[data-l]"), n = ls.length;
+      const base = base0 || shMix([160, 170, 178], [30, 48, 64], P.base);
       // "light" stops at a blue-grey that still reads on the panel, so a lit letter never disappears
       const peak = P.tone < 0 ? shMix(base, [9, 53, 85], -P.tone * P.strength) : shMix(base, [168, 183, 196], P.tone * P.strength);
       const core = Math.max(0, P.width), fe = Math.max(0, P.feather), span = n + core + 2 * fe; // letters the light travels, start to finish, so it enters and leaves clear of the text
@@ -641,11 +643,14 @@ function LetterLight({ text, pass: passAt }) {
       for (let i = 0; i < n; i++) { const j = P.reverse ? n - 1 - i : i, d = Math.abs(j + 0.5 - at);
         let k = 0; if (P.on && !reduced) { if (d <= core / 2) k = 1; else if (fe > 0 && d < core / 2 + fe) { const v = 1 - (d - core / 2) / fe; k = Math.pow(v, Math.max(0.2, P.falloff)); } } // fade curve: 1 even steps, below 1 a wide soft glow, above 1 a tight core
         const c = `rgb(${shMix(base, peak, k)})`; if (last[i] !== c) { ls[i].style.color = c; last[i] = c; } } // one colour per letter
+      if (once && (now - t0) / 1000 >= P.pass) { for (let i = 0; i < n; i++) ls[i].style.color = `rgb(${base})`; onDone && onDone(); return; }
       raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [text]);
-  return <span ref={ref} className="letter-light">{[...text].map((c, i) => <span key={i}>{c}</span>)}</span>;
+  // a hyphenated word keeps together ("one-year"), as the text it stands in for does, so lighting it never moves a line break
+  let i = 0; const L = (c, k) => <span key={k} data-l="">{c}</span>, parts = String(text).split(/(\S+-\S+)/);
+  return <span ref={ref} className="letter-light">{parts.map((w, j) => (j % 2 ? <span key={`w${j}`} className="plc-nw">{[...w].map((c) => L(c, i++))}</span> : [...w].map((c) => L(c, i++))))}</span>;
 }
 
 // flat: the row it opens under already shows the step it's on, so the steps are simply open and the now-line isn't repeated.
