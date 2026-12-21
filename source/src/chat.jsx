@@ -1944,10 +1944,17 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
   const [openG, setOpenG] = useState(null), [shut, setShut] = useState({});
   // in the one sidebar: Recents, just your chats, newest first, a name each (Claude's shape: the pages, then the chats, then you;
   // Seth, Dec 21: "you have the apps then its just chats"). A chat with people is named by them; a count when someone's waiting on you
-  if (side) return <div className="chs-col is-side"><h6 className="sl-lb">Recents</h6><ul className="rc-l">{[...chats].sort((a, b) => b.at - a.at).map((c) => {
-    const who = (c.ppl || []).some((w) => PEOPLE[w]) ? [...(c.ppl || []), ...(c.ags || [])] : [];
-    return <li key={c.id}><button type="button" className={`sl-r rc-r${c.id === cur ? " is-on" : ""}${c.ask ? " is-ask" : ""}`} onClick={() => onPickChat(c.id)}>
-      <span className="sl-n">{who.length ? who.map(nmP).join(", ") : c.title}</span>{c.ask && <em className="sl-c">1</em>}</button></li>; })}</ul></div>;
+  // two groups, not one Recents: your conversations with people, then your conversations with North (Seth, Dec 21: "we need a divide of
+  // conversations with employees and conversations ith north ... ours should,t be called recents"); named as the chat's own column names
+  // them, newest first in each
+  if (side) { const isP = (c) => (c.ppl || []).some((w) => PEOPLE[w]), byAt = (a, b) => b.at - a.at;
+    const row = (c) => { const who = isP(c) ? [...(c.ppl || []), ...(c.ags || [])] : [];
+      return <li key={c.id}><button type="button" className={`sl-r rc-r${c.id === cur ? " is-on" : ""}${c.ask ? " is-ask" : ""}`} onClick={() => onPickChat(c.id)}>
+        <span className="sl-n">{who.length ? who.map(nmP).join(", ") : c.title}</span>{c.ask && <em className="sl-c">1</em>}</button></li>; };
+    const dm = chats.filter(isP).sort(byAt), nc = chats.filter((c) => !isP(c)).sort(byAt);
+    return <div className="chs-col is-side">
+      {dm.length > 0 && <section className="rc-g"><h6 className="sl-lb">Direct messages</h6><ul className="rc-l">{dm.map(row)}</ul></section>}
+      {nc.length > 0 && <section className="rc-g"><h6 className="sl-lb">North</h6><ul className="rc-l">{nc.map(row)}</ul></section>}</div>; }
   const pickG = (g) => { const c0 = g.L.find((c) => c.ask) || g.L[0]; if (g.L.length > 1) setOpenG((k) => (k === g.k ? null : g.k)); onPickChat(c0.id); setOpen(false); };
   // in the sidebar a section is a label and its rows: no chevron to fold it (Claude's sidebar has none; Seth, Dec 21)
   const Sec = ({ k, label, children }) => side ? <section className="sl-sec"><h6 className="sl-lb">{label}</h6><ul>{children}</ul></section> : (
