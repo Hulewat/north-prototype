@@ -816,6 +816,10 @@ if (typeof window !== "undefined") window.__northAgents = {
   // a hand-off reported done (asks.jsx landReport): its job is done too, so opening it from the report shows the finished work,
   // never a job still at 67% under a row that says Done
   finish(title) { naUpdate((js) => js.map((j) => (j.t === title && j.st !== "done" ? { ...j, st: "done", prog: 1, at: "Just now" } : j))); },
+  // opened to OK it while it's still being made: you're watching, so it moves on its own clock and you see it finish
+  watch(id) { naUpdate((js) => js.map((j) => (j.id === id && j.st === "run" && !j.watchBy ? { ...j, watchBy: getWho() } : j))); },
+  // a change asked of finished work: it goes back to being made (from most of the way there), and finishes again with the change
+  reopen(id) { naUpdate((js) => js.map((j) => (j.id === id && j.st === "done" ? { ...j, st: "run", prog: 0.66, watchBy: getWho(), steered: true } : j))); },
   JobWork: (p) => <JobWork {...p} />,
   // a job's chart on its own, for the job card on the Agents page (the card already says the title and where it stands)
   Viz: ({ id }) => { const j = naJobs().find((x) => x.id === id); if (!j || !rowOf(j).row) return null; const outbound = LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");

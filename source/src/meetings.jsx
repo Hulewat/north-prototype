@@ -101,7 +101,10 @@ const MEETINGS = [
         confirm: [{ k: "m10-ns", t: "Pull last month’s webinar no-show list", who: "marco", due: "Thu", q: ["Can we see who signed up and didn’t show last month?", "Lisa", 12] }],
         tasks: [
           { k: "m10-ok", t: "OK the reminder visuals for Thursday’s webinar", who: "seth", due: "Wed", add: "visuals", q: ["Can you OK the visuals by Wednesday so they go out in time?", "Lisa", 22] },
-          { k: "m10-close", t: "Pick the webinar’s closing slide", who: "seth", due: "Thu", q: ["Can you pick which closing slide we end on? I’ve got two options.", "Lisa", 31] },
+          { k: "m10-close", t: "Pick the webinar’s closing slide", who: "seth", due: "Thu", q: ["Can you pick which closing slide we end on? I’ve got two options.", "Lisa", 31],
+            // Lisa's two closing slides for the webinar deck (webdeck): you pick the one it ends on
+            opts: [{ k: "wA", l: "Next steps", layout: "list", t: "Next steps", items: ["Book a demo with your team", "Questions go to Customer Value"] },
+              { k: "wB", l: "One ask", layout: "cover", over: "Fello · Q1 webinar", t: "Book your team’s demo this week", sub: "Questions go to Customer Value" }] },
           { k: "m10-copy", t: "Draft the webinar invite copy", who: "lisa", due: "Wed", q: ["I’ll redo the invite copy tomorrow.", "Lisa", 18] }] },
       { id: "mkt-3", d: "Tuesday, Oct 20", mins: 25, who: ["lisa", "caleb"],
         recap: "The Portal launch went live last week. Early inbound looks strong, so paid spend stays flat for two weeks to see what Portal does on its own.",
@@ -183,6 +186,12 @@ const tWords = (t) => new Set(String(t).toLowerCase().replace(/[^a-z ]/g, " ").s
 export const workFor = (t) => { const A = typeof window !== "undefined" && window.__northAgents; if (!A || !A.jobs) return null; const tw = tWords(t.t);
   const j = A.jobs().filter((j) => !j.arch).map((j) => ({ j, n: [...tWords(j.t)].filter((x) => tw.has(x)).length })).filter((x) => x.n >= 2).sort((a, b) => b.n - a.n)[0];
   return j ? { j: j.j, d: A.detail ? A.detail(j.j.id) : null } : null; };
+// a meeting's task as the thing you open to do it (the panel beside a conversation, or its page): what's asked, by whom, the work
+// it's about, and the move that does it. The plan's Needs your eyes and Your Day's Open build it the same way
+export const taskFile = (mkey, tk) => { const it = dayAgenda(0).items.find((e) => e.k === mkey), w = it && it.m && it.m.weeks[0], t = w && tasksOf(w).find((q) => q.k === tk);
+  if (!t) return null; const work = workFor(t), [said, who] = t.q || [], look = work && work.j.kind === "images";
+  return { k: `task-${t.k}`, t: t.t, face: who ? String(who).toLowerCase() : "north", task: t, work, said, who,
+    okL: look ? "OK them" : t.opts ? "End on this" : "Mark it done", ok: () => toggleTask(t) }; };
 export function toggleTask(t) { const done = isDone(t); if (LINK[t.k] && t.who === "seth" && ME() === "seth") { if (done) unchoose(LINK[t.k]); else { const mv = moveOf(LINK[t.k]); mv && choose(mv, mv.rec); } return; } set({ done: { ...st.done, [t.k]: !done } }); }
 const TC_EASE = [0.22, 1, 0.36, 1], FOLD = { duration: 0.42, delay: 0.22, ease: TC_EASE };
 // your open tasks from a meeting as cards. Marking one done lifts the card away. In the recap it lands, ticked, in the meeting's

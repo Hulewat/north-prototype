@@ -6,8 +6,7 @@
 // lands: pencilled in, the working mark, the step lit up, filled in when the invites are out.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, animate } from "motion/react";
-import { dayAgenda, NOW_MIN, TODAY, Seg2, tasksOf, workFor, toggleTask } from "./meetings.jsx";
-import { FILE_OF } from "./files.jsx";
+import { dayAgenda, NOW_MIN, TODAY, Seg2, taskFile } from "./meetings.jsx";
 import { Av, DotSphere, LetterLight, useGoals, HO_GO } from "./goals.jsx";
 import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked.js";
 import { getWho } from "./seat.js";
@@ -376,12 +375,11 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
     // happen in the chat")
     const host = !onClose && el && el.closest("[data-dochost]");
     if (host) { const r = el.getBoundingClientRect(), from = { left: r.left, top: r.top, width: r.width, height: r.height };
-      if (x.goTo) { const it = dayAgenda(0).items.find((e) => e.k === x.key), w = it && it.m && it.m.weeks[0], t = w && tasksOf(w).find((q) => q.k === String(x.k).replace(/^prep-/, ""));
-        if (t) { const work = workFor(t), [said, who] = t.q || [], look = work && work.j.kind === "images";
-          dispatchEvent(new CustomEvent("north:file", { detail: { host, from, task: { k: `task-${t.k}`, t: t.t, face: who ? String(who).toLowerCase() : "north", task: t, work, said, who,
-            okL: look ? `OK the ${t.add || "work"}` : "Mark it done", ok: () => toggleTask(t) } } })); return; } }
-      else { const tw = new Set(String(x.t || x.does).toLowerCase().split(/\W+/).filter((q) => q.length > 3)), fk = ["hireplan", "deck", "brightline", "nrr"].find((k) => { const fl = FILE_OF(k); return fl && String(fl.t).toLowerCase().split(/\W+/).filter((q) => q.length > 3 && tw.has(q)).length >= 2; });
-        if (fk) { dispatchEvent(new CustomEvent("north:file", { detail: { k: fk, host, from } })); return; } } }
+      if (x.goTo) { const task = taskFile(x.key, String(x.k).replace(/^prep-/, ""));
+        if (task) { dispatchEvent(new CustomEvent("north:file", { detail: { host, from, task } })); return; } }
+      // a call: the call itself (what's going on, what's at stake, the options), not a file it's about (Seth, Dec 21: "this would
+      // not be a real usecase")
+      else { dispatchEvent(new CustomEvent("north:file", { detail: { host, from, call: x.k } })); return; } }
     if (x.goTo) { if (onClose) onClose(); setTimeout(x.goTo, onClose ? 320 : 0); return; } // a meeting's tasks: that meeting opens
     if (onClose) { if (!x.open) return; onClose(); setTimeout(x.open, 320); return; }
     dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); setTimeout(() => dispatchEvent(new CustomEvent("north:open-need", { detail: x.k })), 700); };

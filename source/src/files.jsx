@@ -17,7 +17,8 @@ import { onIntent } from "./voice-intents.js";
 import { getWho } from "./seat.js";
 import { useSayPage } from "./needs-voice.js";
 import { Av, Peek, DotSphere, LetterLight, useTick } from "./goals.jsx";
-import { C } from "./lib.js"; // a person's own face, you included (Beyonce has no photo: her initial on navy)
+import { C } from "./lib.js";
+import { DECISIONS, DONE, useDone, snooze, snoozeLine, nameOf, PFace } from "./mchat.jsx"; // a person's own face, you included (Beyonce has no photo: her initial on navy)
 
 const OCT_K = sumK(OCT);
 const NOTE = "Sample deals, not from HubSpot.";
@@ -602,19 +603,80 @@ const readFrac = () => { try { const v = parseFloat(localStorage.getItem("north:
 // a piece of work or a task beside the talk: the work itself (desktop's own JobWork: where it stands, its chart, what it found) and
 // whoever's doing it saying what you can ask; a task: when it's due, the thing to look at (Marco's visuals as he makes them), the
 // moment it was asked, and its move at the foot, the OK or Not now (the phone's task page, desktop's way)
-function SideWork({ job, task, by, onClose }) {
-  const A = typeof window !== "undefined" && window.__northAgents;
+// what you're asked to do, beside the talk (or as its page): the thing itself at a size you can judge, who's asking in a line, and the
+// move. Visuals to OK are the visuals; a slide to pick is the two slides; a call is the call; finished work is the work (Seth, Dec 21:
+// "this would not be a real usecase of something like this")
+const IMG_L = { time: "The time", seat: "The seat", yes: "One-tap confirm" };
+function SideAsk({ who, said }) { return said ? <p className="sdw-ask"><Av k={String(who || "north").toLowerCase()} size={20} /><span>“{said}”</span></p> : null; }
+function SideWork({ job, task, call, by, onClose }) {
+  const A = typeof window !== "undefined" && window.__northAgents, [sel, setSel] = useState(null), [ch, setCh] = useState(""), [sent, setSent] = useState({});
+  if (call) return <SideCall k={call} onClose={onClose} />;
   if (job) { const j = A && A.jobs().find((x) => x.id === job.id);
-    return <div className="sdw">{A && A.JobWork({ id: job.id })}{j && <p className="sdw-say"><Av k={j.ag} size={20} /><span><b>{by}</b>{j.st === "done" ? "Ask me anything about this, or tell me what to change and I’ll bring back a new version." : "I’m still on this. Ask how it’s going, or steer it."}</span></p>}</div>; }
-  const { task: t, work, said, who, ok, okL } = task, look = work && work.j.kind === "images";
+    return <div className="sdw"><div className="sdw-work">{A && A.JobWork({ id: job.id })}</div>
+      {j && <p className="sdw-by"><Av k={j.ag} size={20} /><span><b>{by}</b>{j.st === "done" ? "Ask me anything about this, or tell me what to change and I’ll bring back a new version." : "I’m still on this. Ask how it’s going, or steer it."}</span></p>}</div>; }
+  const { task: t, work, said, who, ok, okL } = task, look = work && work.j.kind === "images", opts = t.opts;
+  const go = () => { ok && ok(); onClose(); };
+  if (look) return <SideImages task={task} onClose={onClose} />;
+  // two slides to pick between: each is shown whole with its own move under it, so picking one is one click and neither looks chosen
+  // before you choose
+  if (opts) return <div className="sdw">
+      <SideAsk who={who} said={said} />
+      <div className="sdw-opts">{opts.map((o) => <div key={o.k} className="sdw-opt">
+        <Fit><Slide s={o} fk="webdeck" /></Fit><span>{o.l}</span><button type="button" className="rt-b is-out" onClick={go}>{okL}</button></div>)}</div>
+      <footer className="sdw-go"><button type="button" className="rt-b is-out" onClick={onClose}>Not now</button></footer>
+    </div>;
   return <div className="sdw">
-    <p className="sdw-due">{t.late ? "Late" : `Due ${t.due}`}</p>
-    {look && A && A.Images ? <div className="sdw-vis">{A.Images({ j: work.j })}</div> : work && A ? A.JobWork({ id: work.j.id }) : null}
-    {said && <AskQuote ask={{ head: who ? `${who} asked` : "Asked", quote: `“${said}”` }} />}
-    <footer className="sdw-go"><button type="button" className="rt-b is-pri" onClick={() => { ok && ok(); onClose(); }}>{okL}</button><button type="button" className="rt-b is-out" onClick={onClose}>Not now</button></footer>
+    <SideAsk who={who} said={said} />
+    {work && A ? <div className="sdw-work">{A.JobWork({ id: work.j.id })}</div> : null}
+    <footer className="sdw-go"><button type="button" className="rt-b is-pri" onClick={go}>{okL}</button><button type="button" className="rt-b is-out" onClick={onClose}>Not now</button></footer>
   </div>;
 }
-function SideDoc({ f, job, task, from, host, by, onClose, full0, back, onBack, min }) {
+const AGENT_N = { marco: "Marco", riley: "Riley", orin: "Orin", calvin: "Calvin" };
+// visuals to OK, beside the talk: the visuals themselves, made in front of you. While they're being made there's nothing to OK, only
+// the agent's line and a way to tell it what to change; the moves come when it's done (Seth, Dec 21: "there shouldnt be buttons
+// until its done creating. also i should be able to give feedback here")
+function SideImages({ task, onClose }) {
+  const A = typeof window !== "undefined" && window.__northAgents, { work, said, who, ok, okL } = task;
+  const j = (A && A.jobs().find((x) => x.id === work.j.id)) || work.j, done = j.st === "done", ag = j.ag || "marco", name = AGENT_N[ag] || ag;
+  useTick(!done); // the visuals fill in as it draws
+  useEffect(() => { if (A && A.watch) A.watch(j.id); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [sel, setSel] = useState(null), [fb, setFb] = useState(""), [said2, setSaid2] = useState(null), names = ["time", "seat", "yes"];
+  const send = async (e) => { e.preventDefault(); const v = fb.trim(); if (!v || !A) return; const on = sel != null ? `${IMG_L[names[sel]]}: ` : ""; setFb(""); setSel(null);
+    if (done && A.reopen) A.reopen(j.id); setSaid2("…"); const r = A.steer ? await A.steer(j.id, on + v) : null; setSaid2(r || "Got it. Working that in now."); };
+  const line = done ? (said2 ? "All three are ready, with your note worked in." : "All three are ready.") : said2 || (j.think || []).slice(-1)[0] || "Working on it.";
+  return <div className="sdw">
+    <SideAsk who={who} said={said} />
+    <div className="sdw-im">{A && A.Images({ j, big: true, sel, onSel: (i) => setSel(i) })}
+      <ol className="sdw-iml">{names.map((k, i) => <li key={k}>{IMG_L[k]}</li>)}</ol></div>
+    <p className="sdw-by"><Av k={ag} size={20} /><span><b>{name}</b>{line}</span></p>
+    <form className="sdw-ch" onSubmit={send}><input value={fb} onChange={(e) => setFb(e.target.value)} placeholder={sel != null ? `What should change on ${IMG_L[names[sel]].toLowerCase()}…` : `Tell ${name} what to change…`} aria-label={`Tell ${name} what to change`} /></form>
+    <AnimatePresence initial={false}>{done && <motion.footer key="go" className="sdw-go" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
+      <button type="button" className="rt-b is-pri" onClick={() => { ok && ok(); onClose(); }}>{okL}</button><button type="button" className="rt-b is-out" onClick={onClose}>Not now</button></motion.footer>}</AnimatePresence>
+  </div>;
+}
+// a call beside the talk: the phone's call page laid out for the panel. What's going on, what's at stake, the two ways with the one
+// recommended first, and Not now; once made, what happens next (no tick: it's handed off, not done)
+function SideCall({ k, onClose }) {
+  const m = DECISIONS().find((x) => x.k === k), done = useDone();
+  if (!m) return null;
+  const chosen = done.did[m.k], aside = done.aside[m.k], rec = m.opts.find((x) => x.rec) || m.opts[0], alt = m.opts.filter((x) => x !== rec);
+  const oc = chosen && (m.opts.find((x) => x.done === chosen) || rec);
+  const pick = (x) => { DONE.did[m.k] = x.done || `${nameOf(x.to)} has it`; DONE.on.forEach((f) => f()); };
+  const undo = () => { delete DONE.did[m.k]; delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); };
+  return <div className="sdw sdc">
+    <p className="sdc-st"><PFace id={m.who} size={20} /><span>{nameOf(m.who)} wants your call · {m.stake.replace(/ \(sample\)/, "")}</span></p>
+    <p className="sdc-sit">{m.sit}</p>
+    {!chosen && !aside ? <>
+      <ul className="sdc-o">{[rec, ...alt].map((x) => <li key={x.k} className={x === rec ? "is-rec" : ""}><b>{x.l}</b><span>{x.d}</span></li>)}</ul>
+      <footer className="sdw-go"><button type="button" className="rt-b is-pri" onClick={() => pick(rec)}>{rec.btn}</button>
+        {alt.map((x) => <button key={x.k} type="button" className="rt-b is-out" onClick={() => pick(x)}>{x.btn}</button>)}
+        <button type="button" className="rt-b is-out" onClick={() => snooze(m.k)}>Not now</button></footer></>
+      : <section className="sdc-done"><p className="sdc-done-h"><span>{chosen ? (oc.done || chosen) : `Not now. ${snoozeLine(m.k)}.`}</span><button type="button" className="nmc-link" onClick={undo}>Undo</button></p>
+        {chosen && oc.steps && <ul className="sdc-steps">{oc.steps.map(([w, t], i) => <li key={i}><PFace id={w} size={20} /><span>{t}</span></li>)}</ul>}</section>}
+  </div>;
+}
+function SideDoc({ f, job, task, call, from, host, by, onClose, full0, back, onBack, min }) {
+  const act = !!(job || task || call); // something you act on, not a file you read: no comments, no full view
   const [at, setAt] = useState(0), [fullS, setFull] = useState(!!full0), [cm, setCm] = useState(null), present = useIsPresent();
   useEffect(() => { setAt(0); setCm(null); }, [f.k]); // another file in the same panel starts at its top
   const [frac, setFrac] = useState(readFrac), [drag, setDrag] = useState(false);
@@ -626,8 +688,13 @@ function SideDoc({ f, job, task, from, host, by, onClose, full0, back, onBack, m
     // on Home the card widens to the page card's edge (23px in) as the file arrives: size for where it's going, not where
     // it is mid-widen, so the panel and the conversation's room are set once and glide there together
     const m = host.classList.contains("gw-in") && document.querySelector(".main"), goal = m ? Math.round(m.getBoundingClientRect().right - 23 - hr.left - bx - 1) : 0;
-    const pl = lr ? Math.max(0, Math.round(lr.left - hr.left - bx)) : 0, pt = lr ? Math.max(0, Math.round(lr.top - hr.top - by)) : 0, paneW = Math.round(Math.max(host.clientWidth, goal) - pl);
-    return { hr: { left: hr.left + bx, top: hr.top + by }, pl, pt, paneW, h: Math.round(host.clientHeight - pt) }; };
+    let pl = lr ? Math.max(0, Math.round(lr.left - hr.left - bx)) : 0, pt = lr ? Math.max(0, Math.round(lr.top - hr.top - by)) : 0, paneW = Math.round(Math.max(host.clientWidth, goal) - pl);
+    // a small laptop: with the list of conversations open, the file would cover the talk. The list folds away as the file comes (in
+    // step with it) and the pane starts where the list did; it comes back as the file goes (audit, Dec 21: at 1024 it hid the talk)
+    const col = !m && host.querySelector(".chs-col"), cw = col ? Math.round(col.getBoundingClientRect().width) : 0, folded = host.classList.contains("doc-fold");
+    const fold = cw > 0 && (folded || (paneW < DOC_MIN + TALK_MIN && paneW + cw >= DOC_MIN + TALK_MIN));
+    if (fold) { pl = Math.max(0, Math.round(col.offsetLeft)); paneW = Math.round(Math.max(host.clientWidth, goal) - pl); } // where the list starts (its transform aside)
+    return { hr: { left: hr.left + bx, top: hr.top + by }, pl, pt, paneW, h: Math.round(host.clientHeight - pt), fold }; };
   const [b0, setB] = useState(measure);
   // too narrow for the file and the talk side by side (a small laptop: the talk would be a sliver), the file takes the whole pane
   const tight = b0.paneW < DOC_MIN + TALK_MIN, full = fullS || tight;
@@ -636,19 +703,19 @@ function SideDoc({ f, job, task, from, host, by, onClose, full0, back, onBack, m
   // the conversation makes room as the file arrives, and takes it back the moment you close it
   // one file at a time owns the room it makes: when another replaces it, the leaving one mustn't hand the room back
   const me = useRef(Math.random().toString(36).slice(2)).current, mine = () => host.dataset.docOwner === me;
-  const giveBack = () => { if (!mine()) return; delete host.dataset.docOwner; host.classList.remove("has-doc", "has-doc-full", "is-doc-drag", "doc-out"); host.style.removeProperty("--doc-w"); host.style.removeProperty("--doc-l"); dispatchEvent(new CustomEvent("north:doc", { detail: { open: false, host } })); };
+  const giveBack = () => { if (!mine()) return; delete host.dataset.docOwner; host.classList.remove("has-doc", "has-doc-full", "is-doc-drag", "doc-out", "doc-fold"); host.style.removeProperty("--doc-w"); host.style.removeProperty("--doc-l"); dispatchEvent(new CustomEvent("north:doc", { detail: { open: false, host } })); };
   // leaving: wait a frame, so a file that replaces this one has taken the room first (then this hands nothing back)
   // the talk's room is set from the file's edge every frame (onUpdate below), so the two edges never part: no crack, either way.
   // Leaving, it keeps the room until the edge has travelled back; the room is handed back when it's gone (or to the next file)
   useEffect(() => { if (!present) return; if (!mine()) { host.dataset.docOwner = me; dispatchEvent(new CustomEvent("north:doc", { detail: { open: true, host } })); }
-    host.classList.add("has-doc"); host.classList.toggle("has-doc-full", full); host.classList.toggle("is-doc-drag", drag); }, [present, full, drag]); // eslint-disable-line react-hooks/exhaustive-deps
+    host.classList.add("has-doc"); host.classList.toggle("has-doc-full", full); host.classList.toggle("is-doc-drag", drag); host.classList.toggle("doc-fold", !!b0.fold && !full); }, [present, full, drag]); // eslint-disable-line react-hooks/exhaustive-deps
   // the talk's own right padding when no file is open, so the last frame of a close lands exactly where it rests (no settle)
   const rest = useRef(null); if (rest.current == null) { const g = host.querySelector(".gw-item .fx-msgs");
     // (the chat's talk keeps its column centred in what's left, so at no room it rests: its rest is no room at all)
     rest.current = host.classList.contains("has-doc") ? 0 : g ? Math.max(0, parseFloat(getComputedStyle(g).paddingRight) - 24) : 0; }
   // closing: the conversation goes straight to its own width (one move, its CSS curve) and the file slides away under its
   // edge on the same curve. Nothing waits on the file's edge, so the talk never holds and then jumps, or re-wraps twice
-  useEffect(() => { if (present) return; const r = requestAnimationFrame(() => { if (!mine()) return; host.classList.add("doc-out"); host.classList.remove("has-doc", "has-doc-full", "is-doc-drag");
+  useEffect(() => { if (present) return; const r = requestAnimationFrame(() => { if (!mine()) return; host.classList.add("doc-out"); host.classList.remove("has-doc", "has-doc-full", "is-doc-drag", "doc-fold");
       dispatchEvent(new CustomEvent("north:doc", { detail: { open: false, host } })); }); return () => cancelAnimationFrame(r); }, [present]); // eslint-disable-line react-hooks/exhaustive-deps
   // a file that fills the pane covers the talk: the talk keeps the room it had (its own width, opened full) and is never squeezed
   // into a sliver under the file's moving edge. Coming back from full to the side, the talk takes its side width at once, under
@@ -687,8 +754,8 @@ function SideDoc({ f, job, task, from, host, by, onClose, full0, back, onBack, m
     <motion.div className={`sdoc${full ? " is-full" : ""}${drag ? " is-drag" : ""}`} role="dialog" aria-label={f.t} initial={shut} animate={go ? to : shut} exit={{ ...shut, transition: { duration: 0.5, ease: SX } }} transition={T} onUpdate={edge}>
       <div className="sdoc-p" style={{ width: to.width }}>
         <motion.div key={f.k} className="fm-in" initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: 0.12, duration: 0.25 } }} exit={{ opacity: 1 }}>
-          <DocHead side f={f} by={by} full={full} setFull={setFull} noFull={tight} onClose={onClose} onComment={() => setCm(cm ? null : { pick: true })} extra={join} back={back} onBack={onBack} />
-          <div className={`fm-b${doc && doc.slides ? " is-deck" : ""}`}>{job || task ? <SideWork job={job} task={task} by={by} onClose={onClose} /> : <Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? <DeckView deck={doc} at={at} setAt={setAt} /> : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments>}</div>
+          <DocHead side f={f} by={by} full={full} setFull={setFull} noFull={tight || act} onClose={onClose} onComment={act ? null : () => setCm(cm ? null : { pick: true })} extra={join} back={back} onBack={onBack} />
+          <div className={`fm-b${doc && doc.slides ? " is-deck" : ""}`}>{act ? <SideWork job={job} task={task} call={call} by={by} onClose={onClose} /> : <Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? <DeckView deck={doc} at={at} setAt={setAt} /> : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments>}</div>
         </motion.div>
       </div>
       {!full && <div className="sdoc-grip" role="separator" aria-orientation="vertical" aria-label="Drag to change the file’s width" aria-valuenow={Math.round(frac * 100)} tabIndex={0} onPointerDown={grab} onKeyDown={nudge} onDoubleClick={() => { setFrac(0.58); try { localStorage.removeItem("north:doc-frac"); } catch {} }}><i /></div>}
@@ -823,7 +890,7 @@ function AskOk({ ask, k, onClose }) {
     <button type="button" className="fm-ok-go" onClick={ok}>{ask.l}</button><button type="button" className="fm-ok-later" onClick={() => { dispatchEvent(new CustomEvent("north:file-later", { detail: { k } })); onClose(); }}>Not now</button></motion.div>;
 }
 // page: it takes over the page itself (the main panel, beside the sidebar), as a page you went into, not a window over everything
-export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask, page, job, play, view, at0 = 0, onPrev, backTo }) {
+export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask, page, job, task, play, view, at0 = 0, onPrev, backTo }) {
   // closing a page that took over: the sidebar unfolds at the very moment the page folds back into its row (one move, not a
   // close, then a slide, then the sidebar)
   const railed = useRef(false), unrail = () => { if (!railed.current) return; railed.current = false; const r = document.documentElement.classList; r.add("side-anim"); r.remove("is-rail"); setTimeout(() => r.remove("side-anim"), 640); };
@@ -866,10 +933,10 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
             page under it keeps its own until it's walked (Seth, Dec 17: "these screens now feel old with blue type everywhere") */}
         {/* laid out at its full size from the first frame, so the box uncovers it as it grows (no empty card, no reflow) */}
         <motion.div className="fm-in" style={{ width: to.width, height: to.height }} onScrollCapture={(e) => { const b = e.target; if (b.classList && b.classList.contains("fm-b")) e.currentTarget.classList.toggle("is-scrolled", b.scrollTop > 8); }} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.08, delay: 0.28 } }}>
-          <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} noFull={!!(job || play || view)} pageBack={!!(job || play || view)} onPrev={onPrev} backTo={backTo} lead={view && view.head ? view.head : null} onComment={job || play || view ? null : () => setCm(cm ? null : { pick: true })} />
+          <DocHead f={f} by={by} full={full} setFull={setFull} onClose={onClose} noFull={!!(job || task || play || view)} pageBack={!!(job || task || play || view)} onPrev={onPrev} backTo={backTo} lead={view && view.head ? view.head : null} onComment={job || task || play || view ? null : () => setCm(cm ? null : { pick: true })} />
           {/* asked to OK something: you see the exact thing first (the quote, in its words, where it sits), and the OK sits with it */}
           {ask && !(mr && !full) && <AskOk ask={ask} k={f.k} onClose={onClose} />}
-          {view ? <div className="fm-b fm-b-need" key={view.id}><ViewPage v={view} /></div> : play ? <div className="fm-b fm-b-need"><PlayPage p={play} /></div> : job ? <div className="fm-b fm-b-need"><JobPage c={job} /></div> : ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} at0={at0} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
+          {task ? <div className="fm-b fm-b-need"><div className="sdw-page"><SideWork task={task} by={by} onClose={onClose} /></div></div> : view ? <div className="fm-b fm-b-need" key={view.id}><ViewPage v={view} /></div> : play ? <div className="fm-b fm-b-need"><PlayPage p={play} /></div> : job ? <div className="fm-b fm-b-need"><JobPage c={job} /></div> : ask && mr && !full ? <div className="fm-b fm-b-need"><NeedDoc f={f} doc={doc} ask={ask} onClose={onClose} /></div> : mr && !full && canPage(doc) ? <div className="fm-b fm-b-need"><FilePage f={f} doc={doc} at={at} setAt={setAt} by={by} /></div> : <div className={`fm-b${doc && doc.slides && !pr ? " is-deck" : ""}${ask ? " has-ok" : ""}`}>{ask && <AskQuote ask={ask} video={f.kind === "Video"} />}<Comments f={doc || f} at={at} cm={cm} setCm={setCm} by={by}>{doc && doc.room ? <AccountView room={ROOMS[doc.room]} renderFile={(k) => <FileCard key={k} f={FILE_OF(k)} />} /> : doc && doc.slides ? (pr ? <DeckStream deck={doc} at0={at0} cm={cm} setCm={setCm} by={by} /> : <DeckView deck={doc} at={at} setAt={setAt} />) : doc && doc.lines ? <TranscriptView doc={doc} min={min} /> : doc ? <DocView doc={doc} /> : null}</Comments></div>}
         </motion.div>
       </motion.div>
     </>
@@ -887,10 +954,14 @@ export function FileHost({ names }) {
   // swaps in place in the same panel (no shut and reopen) and keeps a way back, the "← Coastline Brokers" in its header
   const close = () => setO(null);
   const back = () => setO((c) => { if (!c || !c.back) return c; const f = FILE_OF(c.back); return { ...c, f: { ...f, n: f.slides ? f.slides.length : null }, back: null }; });
-  useEffect(() => { const h = (e) => { const c = e.detail.job, tk = e.detail.task;
-      // inside a conversation a piece of work, or a task of yours, slides in beside the talk as a file does (Seth, Dec 21: "i prefer
-      // that opening in the dock next to it"; "it should all happen in the chat")
-      if ((c || tk) && e.detail.host) { const it = c || tk; setO({ f: { k: it.k, t: it.t, by: it.face, kind: "Task" }, job: c || null, task: tk || null, from: e.detail.from, host: e.detail.host, full: false, t: Date.now(), back: null }); return; }
+  useEffect(() => { const h = (e) => { const c = e.detail.job, tk = e.detail.task, cl = e.detail.call && DECISIONS().find((m) => m.k === e.detail.call);
+      // inside a conversation a piece of work, a task of yours or a call slides in beside the talk as a file does (Seth, Dec 21: "i
+      // prefer that opening in the dock next to it"; "it should all happen in the chat"). Its eyebrow says who and when
+      if (cl && e.detail.host) { setO({ f: { k: `call-${cl.k}`, t: cl.t, by: cl.who, kind: "Your call" }, call: cl.k, from: e.detail.from, host: e.detail.host, full: false, t: Date.now(), back: null }); return; }
+      const kindOf = (it) => (tk ? (it.task.late ? "Late" : `Due ${it.task.due}`) : "Done");
+      if ((c || tk) && e.detail.host) { const it = c || tk; setO({ f: { k: it.k, t: it.t, by: it.face, kind: kindOf(it) }, job: c || null, task: tk || null, from: e.detail.from, host: e.detail.host, full: false, t: Date.now(), back: null }); return; }
+      // a task opened from a page (Your Day's Open) is its own page, grown out of its row
+      if (tk) { setO({ f: { k: tk.k, t: tk.t, by: tk.face, kind: kindOf(tk) }, task: tk, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
       if (c) { setO({ f: { k: c.k, t: c.t, by: c.face, kind: "Task" }, job: c, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
       // a page opened from inside a page (a deal from its stage's list) swaps in place and keeps the way back to it
       const vw = e.detail.view; if (vw) { const under = pageUnder(); const put = () => setO((c) => { const inV = c && c.view && !c.host; return { f: { k: `view-${vw.id}`, t: vw.t, by: "north", kind: vw.kind || "Breakdown", eye: vw.eye ?? null }, view: vw, under: inV ? c.under : under, page: true, from: inV ? c.from : e.detail.from, host: null, full: false, t: inV ? c.t : Date.now(), back: null, prev: inV ? c : null }; });
@@ -908,7 +979,7 @@ export function FileHost({ names }) {
   useEffect(() => { if (!o || !o.host) return; const id = setInterval(() => { if (!o.host.isConnected) setO(null); }, 300); return () => clearInterval(id); }, [o]);
   if (typeof document === "undefined") return null;
   return <>
-    <AnimatePresence>{o && o.host && <SideDoc key={o.t} f={o.f} job={o.job} task={o.task} from={o.from} host={o.host} full0={o.full} min={o.min} by={names(o.f.by)} onClose={close} back={o.back} onBack={back} />}</AnimatePresence>
-    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} job={o.job} play={o.play} view={o.view} backTo={o.view ? (o.prev ? o.prev.f.t : o.under) : null} onPrev={o.prev ? () => turnPage(() => setO(o.prev), "file") : null} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => (o.page ? turnPage(() => { document.documentElement.classList.remove("fm-paged"); setO(null); }, "page") : setO(null))} />}</AnimatePresence>, document.body)}
+    <AnimatePresence>{o && o.host && <SideDoc key={o.t} f={o.f} job={o.job} task={o.task} call={o.call} from={o.from} host={o.host} full0={o.full} min={o.min} by={names(o.f.by)} onClose={close} back={o.back} onBack={back} />}</AnimatePresence>
+    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} job={o.job} task={o.task} play={o.play} view={o.view} backTo={o.view ? (o.prev ? o.prev.f.t : o.under) : null} onPrev={o.prev ? () => turnPage(() => setO(o.prev), "file") : null} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => (o.page ? turnPage(() => { document.documentElement.classList.remove("fm-paged"); setO(null); }, "page") : setO(null))} />}</AnimatePresence>, document.body)}
   </>;
 }

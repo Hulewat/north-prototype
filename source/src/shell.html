@@ -4675,6 +4675,15 @@ html:has(.ms-wrap) .demo-land { display: none; }
    no room it is exactly where it rests, so a file arriving never jumps the talk sideways (it snapped 57px to the left edge first) */
 .chat-shell.is-full.has-doc { --doc-c: calc((100cqw - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
 .chat-shell.is-full.has-chats.has-doc { --doc-c: calc((100cqw - 264px - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
+/* too narrow for the list, the talk and a file side by side (a small laptop): the list folds away while a file is open, in step with
+   the file's own slide, and comes back as it goes (files.jsx SideDoc's fold) */
+.chat-shell.has-chats .chs-col { transition: transform .5s cubic-bezier(.32,.72,0,1), opacity .35s cubic-bezier(.32,.72,0,1); }
+.chat-shell.has-chats.doc-fold .chs-col { transform: translateX(-100%); opacity: 0; pointer-events: none; }
+.chat-shell.has-chats.has-doc :is(.chat-list, .chat-compose) { transition: margin-left .5s cubic-bezier(.32,.72,0,1) !important; }
+.chat-shell.is-full.has-chats.doc-out :is(.chat-list, .chat-compose) { transition: padding .5s cubic-bezier(.32,.72,0,1), margin-left .5s cubic-bezier(.32,.72,0,1); }
+.chat-shell.has-chats.doc-fold :is(.chat-list, .chat-compose) { margin-left: 0; }
+.chat-shell.is-full.has-chats.has-doc.doc-fold { --doc-c: calc((100cqw - var(--doc-w, 0px) - var(--col, 760px)) / 2); }
+.chat-shell.is-full.has-chats.doc-fold .ch-index { left: 0; }
 /* --doc-l, set with --doc-w on every frame of the file's move (files.jsx edge), is the column's left edge on its way over */
 .chat-shell.is-full.has-doc { --doc-x: var(--doc-l, max(28px, var(--doc-c))); }
 .chat-shell.is-full.has-doc .chat-list { padding-left: var(--doc-x) !important; padding-right: calc(var(--doc-w, 0px) + var(--doc-x)) !important; }
@@ -4820,6 +4829,38 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .ar-files .fcard { margin: 0; max-width: none; }
 .ar-note { margin: 0; font-size: 12px; line-height: 16px; color: var(--mute); }
 .sdoc .fm-b, .fm .fm-b { container-type: inline-size; }
+/* what you act on, beside the talk or as its page (files.jsx SideWork, SideCall): the thing itself at a size you can judge, who's
+   asking in one line, the moves at its foot on one left edge (Seth, Dec 21: "this would not be a real usecase of something like this") */
+.sdw { display: flex; flex-direction: column; gap: 24px; max-width: 640px; padding-bottom: 40px; }
+.sdw-ask, .sdw-by, .sdc-st { display: flex; align-items: flex-start; gap: 10px; margin: 0; font: var(--type-detail); color: var(--words); }
+.sdw-ask > span, .sdw-by > span, .sdc-st > span { min-width: 0; padding-top: 0; }
+.sdw-by b { font-weight: 600; margin-right: 6px; }
+.sdw-im { --trk: var(--well); } /* what a visual still being drawn shows under its line */
+.sdw-im .im { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sdw-im .im-c { position: relative; padding: 0; border: 0; background: none; border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 5; cursor: pointer; transition: opacity .2s; }
+.sdw-im .im-c svg { display: block; width: 100%; height: 100%; }
+.sdw-im .im-c em { position: absolute; left: 10px; bottom: 8px; font-style: normal; font-size: 12px; font-weight: 500; color: var(--navy); }
+/* the one you're talking about stays; the others step back (never a ring around it) */
+.sdw-im .im:has(.is-sel) .im-c:not(.is-sel), .sdw-opts:has(.is-on) .sdw-opt:not(.is-on) { opacity: .4; }
+.sdw-iml { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 10px 0 0; padding: 0; list-style: none; font: var(--type-group); color: var(--words); }
+.sdw-ch { display: flex; height: 44px; padding: 0 12px; border-radius: 8px; background: var(--well); }
+.sdw-ch input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--words); }
+.sdw-go { display: flex; flex-wrap: wrap; gap: 8px; }
+.sdw-opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.sdw-opt { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.sdw-opt > .sd-fit { align-self: stretch; }
+.sdw-opt .sd-fit { border-radius: 8px; box-shadow: inset 0 0 0 .5px var(--edge); }
+.sdw-opt > span { font: var(--type-group); color: var(--words); }
+.sdw-work { max-width: 560px; } /* a chart in the panel stays the size it reads at, however wide the window */
+.sdc-sit { margin: 0; font-size: 15px; line-height: 22px; color: var(--words); }
+.sdc-o { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; box-shadow: inset 0 .5px 0 var(--line); }
+.sdc-o li { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; box-shadow: inset 0 -.5px 0 var(--line); }
+.sdc-o b { font: var(--type-row); color: var(--words); }
+.sdc-o span { font: var(--type-detail); color: var(--detail); }
+.sdc-done-h { display: flex; align-items: baseline; gap: 12px; margin: 0; font: var(--type-row); color: var(--words); }
+.sdc-steps { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.sdc-steps li { display: flex; align-items: center; gap: 10px; font: var(--type-detail); color: var(--words); }
+.sdw-page .sdw { max-width: 760px; } /* as a page it can take a little more of the width */
 /* a deal's file: which deal, where it stands, and where this file is in its own review */
 .ar-strip { display: flex; flex-direction: column; gap: 12px; margin: 0 0 22px; padding: 0 0 18px; border-bottom: 0.5px solid var(--line); }
 .ar-strip p { margin: 0; font-size: 13px; line-height: 18px; color: var(--mute); } .ar-strip p b { font-weight: 500; color: var(--navy); }
@@ -9580,8 +9621,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
    shadow), and its two moves show: give it to someone else, take it off the plan (Seth, Dec 20: "no xs until hover ... maybe it
    pops out"). No shimmer: in North that means North is working, and nothing is yet */
 .plc:not(.is-booked) .plc-take > li.has-why { transition: scale .24s cubic-bezier(.32,.72,0,1), box-shadow .24s ease, background-color .24s ease, border-radius .24s ease; }
-.plc:not(.is-booked) .plc-take > li.has-why:is(:hover, :has(:focus-visible)) { scale: 1.012; z-index: 2; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 .5px var(--edge), 0 14px 28px -16px rgba(9,53,85,.34); }
-.plc .plc-take > li:is(:hover, .is-peek, :has(:focus-visible)) > .plc-mv { opacity: 1; }
+/* the lift is a pointer's: a tap on the phone leaves :hover on the row it touched, so the row stayed lifted (audit, Dec 21) */
+.plc:not(.is-booked) .plc-take > li.has-why:has(:focus-visible) { scale: 1.012; z-index: 2; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 .5px var(--edge), 0 14px 28px -16px rgba(9,53,85,.34); }
+@media (hover: hover) { .plc:not(.is-booked) .plc-take > li.has-why:hover { scale: 1.012; z-index: 2; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 .5px var(--edge), 0 14px 28px -16px rgba(9,53,85,.34); }
+  .plc .plc-take > li:hover > .plc-mv { opacity: 1; } }
+.plc .plc-take > li:is(.is-peek, :has(:focus-visible)) > .plc-mv { opacity: 1; }
 .plc-mvb { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; transition: background-color .18s ease; }
 .plc-mvb:hover { background: rgba(9,53,85,.06); }
 .mx .plc .plc-take > li > :is(.plc-mv, .plc-st) { display: none; } /* the phone has no pointer to be on a row: a tap opens it, with the same moves as words. Its stand-in for the move goes too: it

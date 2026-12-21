@@ -25,7 +25,7 @@ import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStrea
 import { useWho } from "./seat.js";
 import { MotionCtx } from "./visuals.jsx";
 import { TAKES, Words, AGENT_IDS, CORE_IDS, takesFor, agentsIn, OrbStack, huddleFor } from "./agents.jsx";
-import { DotSphere, LetterLight, prepItem, takeItems, useGoalsState } from "./goals.jsx";
+import { DotSphere, LetterLight, prepItem, openPrep, takeItems, useGoalsState } from "./goals.jsx";
 import { AGENTS, Orb } from "./agents.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
@@ -484,15 +484,15 @@ export function Full({ k, c, onAsk, onClose, from }) {
 export const DECISIONS = () => GOAL_IDS.flatMap((id) => (GOAL_TILES[id].moves || []).filter((m) => m.kind === "decide" && m.opts).map((m) => ({ ...m, goal: GOAL_TILES[id].label })));
 const PCOL = { caleb: C.purple, heather: C.teal, jordan: C.alert, sam: C.navy, lisa: C.coral, paul: C.amber, dustin: C.mtd };
 const PNAME = { caleb: "Caleb", heather: "Heather", jordan: "Jordan", sam: "Sam", lisa: "Lisa", paul: "Paul", dustin: "Dustin" };
-const PFace = ({ id, size = 22 }) => PHOTOS[id] ? <img className="nmc-pf" src={PHOTOS[id]} alt="" style={{ width: size, height: size }} />
+export const PFace = ({ id, size = 22 }) => PHOTOS[id] ? <img className="nmc-pf" src={PHOTOS[id]} alt="" style={{ width: size, height: size }} />
   : AGENTS[id] ? <AgentFace ag={id} size={size} /> : <span className="nmc-pf is-i" style={{ width: size, height: size, fontSize: size * 0.48, background: PCOL[id] || NAVY }}>{(PNAME[id] || id)[0]}</span>;
-const nameOf = (id) => PNAME[id] || (AGENTS[id] || {}).n || id;
-const DONE = { did: {}, aside: {}, on: new Set() }; // what you've decided, across the thread
+export const nameOf = (id) => PNAME[id] || (AGENTS[id] || {}).n || id;
+export const DONE = { did: {}, aside: {}, on: new Set() }; // what you've decided, across the thread
 // Not now is a snooze, never a dismissal: the call goes away for two hours and comes back then, or sooner if what it's about moves
 const SNOOZE_MIN = 120, BACK_IF = { brightvid: "Lisa sends a new cut", outbound: "Outbound drops under 20% of pace", hire: "Paul asks for the plan", bline: "Brightline cuts more seats", onboard: "Jordan or Caleb adds to it" };
 const clock = (min) => { const h = Math.floor(min / 60) % 24, mm = min % 60; return `${h % 12 || 12}:${String(mm).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`; };
 export const snoozeLine = (k) => `Back at ${clock(NOW_MIN + SNOOZE_MIN)}${BACK_IF[k] ? `, or sooner if ${BACK_IF[k]}` : ""}`;
-const snooze = (k) => { DONE.aside[k] = true; DONE.on.forEach((f) => f()); };
+export const snooze = (k) => { DONE.aside[k] = true; DONE.on.forEach((f) => f()); };
 const decided = (k, how) => { if (!DONE[how][k]) DONE[how][k] = true; DONE.on.forEach((f) => f()); };
 // how many calls are still waiting on you (Your Day's title counts them)
 // every task on the phone's Your Day: the calls and the agents' takes (desktop's list)
@@ -508,7 +508,7 @@ export const callFrom = (k) => { const top = document.querySelector(".nmc-dcard:
   if (F && top.dataset.k !== k) { F.html = ""; F.lab = null; F.val = null; } return F; };
 // on the phone with no calls on screen (a team page), "take care of these" still plans every call waiting on you
 if (typeof window !== "undefined") addSayGlobal(() => (document.querySelector(".mx") ? { items: [...meetingPrep().map((p) => prepItem(p, true)), ...callItems(null), ...takeItems()] } : null));
-const useDone = () => { const [, t] = useState(0); useEffect(() => { const f = () => t((v) => v + 1); DONE.on.add(f); return () => DONE.on.delete(f); }, []); return DONE; };
+export const useDone = () => { const [, t] = useState(0); useEffect(() => { const f = () => t((v) => v + 1); DONE.on.add(f); return () => DONE.on.delete(f); }, []); return DONE; };
 const decideText = () => { const D = DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]), first = D[0], A = (typeof window !== "undefined" && window.__northAgents) || {}, run = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale).length;
   if (!first) return `Nothing’s waiting on you. You’ve made every call today.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`;
   return `${D.length} call${D.length > 1 ? "s are" : " is"} waiting on you. I’d start with ${nameOf(first.who)}’s: ${first.t.charAt(0).toLowerCase() + first.t.slice(1)}. ${first.stake.replace(/ \(sample\)/, "")}.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`; };
@@ -535,7 +535,7 @@ export function Calls({ onOpen }) {
   const settled = all.filter((m) => (done.did[m.k] || done.aside[m.k]) && !PLANNED_M.has(m.k));
   // the tasks today's meetings left you join the same stack, as the same card (Seth, Dec 20: "why aren't these cards"): who asked,
   // the task, which meeting, and its foot opens that meeting, where the task is. After the calls, so a hand-off leaves them on top
-  const prep = meetingPrep(), openP = (p) => dispatchEvent(new CustomEvent("north-m:open-meeting", { detail: p.key }));
+  const prep = meetingPrep(), openP = (p, el) => openPrep(p, el, true); // the task itself, over the phone (not its meeting)
   // the agents' takes after the calls, each the same card with the agent's face and its move in the foot ("Let Marco")
   useGoalsState(); const takes = takeItems();
   const deck = [...left.map((m) => ({ k: m.k, m })), ...takes.map((t) => ({ k: t.k, t })), ...prep.map((p) => ({ k: p.k, p }))];
@@ -560,9 +560,9 @@ export function Calls({ onOpen }) {
           <motion.div key={p.k} data-k={p.k} className={`nmc-dcard${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, deck.length - 1) * 7 - i * 7 : undefined }}
             initial={{ opacity: 0, top: 21, left: 24, right: 24 }} animate={{ opacity: 1, top: i * 7, left: i * 8, right: i * 8 }} exit={{ opacity: 0, x: -60, transition: { duration: 0.22 } }}
             transition={{ type: "spring", visualDuration: 0.38, bounce: 0.12 }}>
-            <div className="nmc-dcard-s" onClick={() => { if (!i) openP(p); }}>
+            <div className="nmc-dcard-s" onClick={(e) => { if (!i) openP(p, e.currentTarget.closest(".nmc-dcard") || e.currentTarget); }}>
               <PFace id={p.who} /><span><b>{p.t}</b><small>From {p.from}</small></span></div>
-            <button type="button" className="nmc-dcard-f nmc-cardgo" tabIndex={i ? -1 : 0} onClick={() => { if (!i) openP(p); }}>
+            <button type="button" className="nmc-dcard-f nmc-cardgo" tabIndex={i ? -1 : 0} onClick={(e) => { if (!i) openP(p, e.currentTarget.closest(".nmc-dcard") || e.currentTarget); }}>
               <span>Open {p.from}</span>{BAND_GO}</button>
           </motion.div>) : (
           <motion.div key={m.k} data-k={m.k} className={`nmc-dcard${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, deck.length - 1) * 7 - i * 7 : undefined }}
