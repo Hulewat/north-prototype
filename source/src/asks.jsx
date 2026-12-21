@@ -157,17 +157,19 @@ const SAY = SPEC.say[1]; // its pacing: motion-spec.js "Saying it to what needs 
 const whole = (t) => String(t).split(/(\S+-\S+)/).map((w, i) => (i % 2 ? <span key={i} className="plc-nw">{w}</span> : w));
 // a face where it's needed: a person is their photo, an agent its character
 const Taker = ({ k, size, live }) => (AGENTS[k] ? <Orb id={k} size={size} live={live} /> : <Av k={k} size={size} />);
-// handing off (Seth, Dec 20: "If it's a batch all 5 should stack together and then come down like cards we have in 3d space";
-// before that, Home's old "do them all": "the entire container line lifted up in 3d space then went down into the new section
-// and the head can appear, like a slick pop up"). Built on North's own card stack (meetings.jsx YourTasks: the front card whole,
-// each card behind peeking out 10px under it, 14px narrower each side), and every part of a beat moving at the same moment:
-// - All of them: every row lifts at once (its own paper and a soft shadow come up under it). Together they gather where the first
-//   row was into one stack, the others becoming the edges behind, while the list closes up under them. Then the stack comes down
-//   (sets into place, the shadow going) and the face pops into the front card where its number was: "Caleb has it".
-// - One: the row lifts and settles onto the stack as its new front card.
+// handing off (Seth, Dec 20: "Shouldn't the bulk one move down. like the single and then it can go 'in'"; before that, "If it's a
+// batch all 5 should stack together and then come down like cards we have in 3d space", and Home's old "do them all": "the entire
+// container line lifted up in 3d space then went down into the new section and the head can appear, like a slick pop up"). Built
+// on North's own card stack (meetings.jsx YourTasks: the front card whole, each card behind peeking out 10px under it, 14px
+// narrower each side), and every part of a beat moving at the same moment:
+// - All of them: every row lifts at once (its own paper and a soft shadow come up under it) and they gather into one stack where
+//   the first row was. Then the stack moves down to In progress, at the foot of the card, as the list closes under it and Still
+//   yours rises past it; In progress opens to take it. It sets in (the shadow going) and the face pops into the front card where
+//   its number was: "Caleb has it".
+// - One: the row lifts, moves down the same way and sets in as the stack's new front card, the card behind sliding out under it.
 // - In progress is that stack: its front card shimmers as in-progress work does; tap an edge to bring the next forward.
-// While they move, the rows are drawn by stand-ins placed in the list's own space (so a scrolling conversation never throws them);
-// the real stack takes their place the frame they land, drawn the same, so the swap can't be seen.
+// While they move, the rows are drawn by stand-ins in the paper's own box (so a scrolling conversation never throws them); the
+// real stack takes their place the frame they land, drawn the same, so the swap can't be seen.
 export const sentLine = (k) => (AGENTS[k] ? `${whoN(k)}\u2019s on it` : `${whoN(k)} has it`);
 const SOFT = [0.32, 0.72, 0, 1]; // fast away, long soft landing: a lift
 const GLIDE = [0.65, 0, 0.35, 1]; // even in and out: cards travelling together, so the whole path is seen, not just its end
@@ -184,45 +186,60 @@ const RowWords = ({ x, n, face, pop, live }) => (<>
     : !x.does.includes(whoN(x.by)) ? <motion.em key="who" exit={{ opacity: 0, transition: { duration: 0.14 } }}>{whoN(x.by)}</motion.em> : null}</AnimatePresence>
 </>);
 export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
-  const [kept, setKept] = useState([]), [fin, setFin] = useState(d0), t = useRef([]), listR = useRef(null);
-  // ip: In progress, front card first; fly: the stand-ins in motion ({ cards, phase, to, h0, W, grow }); busy: all of them going
+  const [kept, setKept] = useState([]), [fin, setFin] = useState(d0), t = useRef([]), listR = useRef(null), paperR = useRef(null), secR = useRef(null);
+  // ip: In progress, front card first; fly: the stand-ins in motion ({ cards, came, phase, frame, W, h0, out, to, hf }); busy: all of them going
   const [ip, setIp] = useState(() => (d0 && d0.came) || []), [fly, setFly] = useState(null), [busy, setBusy] = useState(false);
   const [peek, setPeek] = useState(null), peekT = useRef(0), rootR = useRef(null), cameR = useRef((d0 && d0.came) || []);
   const take = plan.take.filter((x) => !kept.includes(x.k)), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
   const flying = fly ? fly.cards.map((c) => c.x.k) : [];
-  const left = take.filter((x) => !ip.some((c) => c.k === x.k) && !(fly && fly.gone && flying.includes(x.k)));
+  const gone = !!fly && (fly.phase === "travel" || fly.phase === "set"); // the rows have left the list: it closes under them
+  const left = take.filter((x) => !ip.some((c) => c.k === x.k) && !(gone && flying.includes(x.k)));
   const lock = busy || !!fin || !!fly, going = busy && !fin;
   useEffect(() => () => { t.current.forEach(clearTimeout); clearTimeout(peekT.current); }, []);
   const later = (ms, f) => t.current.push(setTimeout(f, ms));
-  const UP = SAY.lift[1][0], GATHER = SAY.move[1][0], DOWN = SAY.down[1][0];
-  // hand these rows off: lift them, gather them onto the stack's place, set them down there
-  const send = (list, all) => { const ul = listR.current; if (!ul || !list.length) return;
+  const UP = SAY.lift[1][0], GATHER = SAY.gather[1][0], TRAVEL = SAY.travel[1][0], SET = SAY.set[1][0];
+  // hand these rows off: lift them; more than one gather into one stack where the first was; the stack (or the one row) moves
+  // down to In progress as the list closes under it; then it sets in there
+  const send = (list, all) => { const ul = listR.current, p = paperR.current; if (!ul || !p || !list.length) return;
     dispatchEvent(new Event("north:unstick")); setPeek(null);
-    // the conversation holds still while the card closes up: the message keeps the height it has now (the room under it is the
+    // the conversation holds still while the card changes size: the message keeps the height it has now (the room under it is the
     // conversation's own), so a thread scrolled to its bottom isn't pulled down as the card gets shorter. The next ask resets it
     const msg = rootR.current && rootR.current.closest(".ch-msg"); if (msg) msg.style.minHeight = `${msg.offsetHeight}px`;
-    const W = ul.clientWidth, lis = list.map((x) => ul.querySelector(`:scope > li[data-k="${x.k}"]`));
-    const cards = list.map((x, j) => ({ x, n: left.indexOf(x) + 1, off: lis[j] ? lis[j].offsetTop : 0, h: lis[j] ? lis[j].offsetHeight : 56, d: j }));
-    const st = ul.querySelector(":scope > li.plc-ipst"), gone = cards.reduce((a, c) => a + c.h, 0);
-    // where the stack's front card ends up once the handed rows have closed up: the top of the list when all of them go, else
-    // where the stack is now less the rows above it that leave, else just under what's left
-    const above = (y) => cards.filter((c) => c.off < y).reduce((a, c) => a + c.h, 0);
-    const to = st ? st.offsetTop - above(st.offsetTop) : ul.scrollHeight - gone;
-    const h0 = cards[0].h, n0 = st ? Math.min(ip.length - 1, 2) : -1, n1 = Math.min(ip.length + list.length - 1, 2);
-    const grow = st ? 0 : h0 + n1 * EDGE; // a new stack's room opens as the rows close, so the card changes size in one move (an
-    // existing stack grows its own edges while they gather: its --n counts the cards on their way)
+    const P = p.getBoundingClientRect();
+    const cards = list.map((x, j) => { const li = ul.querySelector(`:scope > li[data-k="${x.k}"]`), r = li && li.getBoundingClientRect();
+      return { x, n: left.indexOf(x) + 1, off: r ? r.top - P.top : 0, h: r ? r.height : 56, d: j }; });
     const came = list.map((x) => { let said = null; try { said = x.act(); } catch (e) {}
       return { k: x.k, by: x.by, does: x.does, now: x.now || (typeof said === "string" ? said : x.does), next: x.next || null, thing: x.thing || null }; });
     cameR.current = [...cameR.current, ...came];
-    setFly({ cards, phase: "lift", to, h0, W, grow, gone: false });
-    later(UP * 1000, () => setFly((f) => f && { ...f, phase: "gather", gone: true }));
-    later((UP + GATHER) * 1000, () => setFly((f) => f && { ...f, phase: "down" }));
-    later((UP + GATHER + DOWN) * 1000, () => { setIp((p) => [...came, ...p]); setFly(null);
+    // the stand-ins' frame is the paper's own box, so they sit exactly where the rows are and scroll with the card
+    setFly({ cards, came, phase: "lift", frame: { top: p.offsetTop, left: p.offsetLeft, width: p.offsetWidth }, W: p.offsetWidth,
+      h0: cards[0].h, out: cards.reduce((a, c) => a + c.h, 0), to: null, hf: null });
+    let at = UP;
+    if (cards.length > 1) { later(at * 1000, () => setFly((f) => f && { ...f, phase: "gather" })); at += GATHER; }
+    later(at * 1000, () => setFly((f) => f && { ...f, phase: "travel" })); at += TRAVEL;
+    later(at * 1000, () => setFly((f) => f && { ...f, phase: "set" })); at += SET;
+    later(at * 1000, () => { setIp((q) => [...came, ...q]); setFly(null);
       if (all || !left.filter((x) => !list.includes(x)).length) later(SAY.settle[1][0] * 1000, () => { const r = { n: cameR.current.length, left: yours.length, came: cameR.current }; setBusy(false); setFin(r); onDone && onDone(r); }); }); };
+  // the gaps between the card's groups, kept by the card so they close with the rows instead of snapping when the list empties:
+  // the rows start at the paper's top edge (no title over them on the desktop); a label under rows stands twice as far from them
+  const rows = (fin ? [] : left).length > 0;
+  // (risen on the phone, a label right under the title stands off it as a row's words do, 10)
+  const ulMT = !onClose && rows ? -14 : 0, ysMT = rows ? 20 : onClose ? 10 : 0, ipMT = rows || yours.length > 0 ? 20 : onClose ? 10 : 0;
+  const GAP = fly ? { duration: TRAVEL, ease: GLIDE } : { duration: 0.3, ease: EASE };
+  // where the stack lands: measured the frame the rows start to leave (its section is in place by then, shut if it's new), less the
+  // rows above it that leave and the gaps that close with them
+  useLayoutEffect(() => { if (!fly || fly.phase !== "travel" || fly.to != null) return;
+    const p = paperR.current, sec = secR.current, front = sec && sec.querySelector(".plc-ipf"); if (!p || !front) return;
+    const was = ip.length > 0, P = p.getBoundingClientRect();
+    const dUl = ulMT - (onClose ? 0 : -14), dYs = yours.length ? ysMT - 20 : 0, dIp = was ? ipMT - 20 : 0;
+    const to = front.getBoundingClientRect().top - P.top - fly.out + dUl + dYs + dIp;
+    // a new In progress opens from nothing to its whole height (its label, the stack and its edges) as the list closes
+    if (!was) { const H = sec.scrollHeight; animate(sec, { height: [0, H] }, { duration: TRAVEL, ease: GLIDE }); }
+    setFly((f) => f && { ...f, to, hf: front.offsetHeight }); });
   const go = () => { if (lock || !left.length) return null; setBusy(true); send(left, true);
     return `Handing off ${left.length === 1 ? "it" : `all ${left.length}`}`; };
   const one = (x) => { if (lock) return; if (left.length === 1) setBusy(true); send([x], false); };
-  const cycle = () => setIp((p) => (p.length > 1 ? [...p.slice(1), p[0]] : p)); // an edge brings the next card forward
+  const cycle = () => { if (fly) return; setIp((p) => (p.length > 1 ? [...p.slice(1), p[0]] : p)); }; // an edge brings the next card forward
   useSayPage({ k: plan.k, t: "the plan", plan: true, act: go, close: onClose }, !lock);
   useEffect(() => { const k = (e) => { if (e.key === "Escape" && onClose && !lock) onClose();
     else if (e.key === "Enter" && !e.shiftKey && !lock && document.activeElement && document.activeElement.closest(".plc") && document.activeElement.tagName !== "BUTTON") { e.preventDefault(); go(); } };
@@ -242,20 +259,23 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const tap = (k) => { if (lock || !phone()) return; setPeek((p) => (p === k ? null : k)); };
   // the reason in the row's words, what happens after in its detail: no numbers, so it never reads as a list inside the numbered list
   const Why = ({ x }) => <><p className="plc-why">{x.why}</p>{x.steps && x.steps.length > 0 && <div className="plc-steps">{x.steps.map((st, j) => <p key={j}>{st[1]}</p>)}</div>}</>;
-  const shown = fin ? [] : left, LT = { layout: { duration: GATHER, ease: SOFT } };
+  const shown = fin ? [] : left;
+  // In progress, the stack: once rows have left, what it will hold (drawn now, so it opens to its real size; a new one stays unseen
+  // until the stand-ins land on it). Its front stays the card it has until then
+  const stack = gone ? [...fly.came, ...ip] : ip, front = ip[0] || stack[0], N = Math.min(stack.length - 1, 2), unseen = !!fly && !ip.length;
   return (
-    <div ref={rootR} className={`mtc plc${lock ? " is-booked" : ""}`}>
-      <AnimatePresence initial={false}>{(shown.length > 0 || yours.length > 0 || ip.length > 0 || !fin) && <motion.div key="p" className="mtc-p" exit={{ height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden" }} transition={{ duration: 0.32, ease: EASE }}>
+    <div ref={rootR} className={`mtc plc${lock ? " is-booked" : ""}`} style={{ "--plc-travel": `${TRAVEL}s` }}>
+      <AnimatePresence initial={false}>{(shown.length > 0 || yours.length > 0 || ip.length > 0 || !fin) && <motion.div key="p" ref={paperR} className="mtc-p" exit={{ height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden" }} transition={{ duration: 0.32, ease: EASE }}>
         {/* risen on the phone there's no line from North above it, so the card says what it is. Its × is the last thing on the
             title's row, laid out like a row's ×, so the two stand in one column by construction (Seth, Dec 20: "the x's dont line up") */}
-        {onClose ? <div className="plc-hd"><b className="mtc-t plc-t">{shown.length > 0 ? "Here’s who’d take each one." : ip.length > 0 ? "Here’s where they are." : "What’s still yours."}</b>
+        {onClose ? <div className="plc-hd"><b className="mtc-t plc-t">{shown.length > 0 ? "Here’s who’d take each one." : ip.length > 0 || fly ? "Here’s where they are." : "What’s still yours."}</b>
             {!going && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}</div> : null}
-        {/* one list: what North would hand off, then In progress (the stack). Rows in flight are drawn by their stand-ins */}
-        <ul ref={listR} className="mtc-who plc-take">
+        {/* what North would hand off. Rows in flight are drawn by their stand-ins, so here they only hold their place until the list closes */}
+        <motion.ul ref={listR} className="mtc-who plc-take" initial={false} animate={{ marginTop: ulMT }} transition={GAP}>
           <AnimatePresence initial={false}>{shown.map((x, i) => { const hid = flying.includes(x.k);
             return <motion.li key={x.k} data-k={x.k} className={peek === x.k ? "is-peek" : ""} style={hid ? { visibility: "hidden" } : null}
               initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
-              exit={hid ? { height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: GATHER, ease: GLIDE } }
+              exit={hid ? { height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: TRAVEL, ease: GLIDE } }
                 : { opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}
               onMouseEnter={() => rest(x.k)} onMouseLeave={leave}>
               {/* who takes it, said once: the line's own words when they already name them ("Let Jordan offer…"), else under it */}
@@ -267,32 +287,27 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
                 : <span className="plc-mv">{x.by && <button type="button" className="plc-one" aria-label={`Hand off “${x.does}” now`} title="Hand off just this one" onClick={() => one(x)}>{GO}</button>}
                   <button type="button" className="mtc-rm" aria-label={`Keep “${x.does}” yours`} title="Keep it yours" onClick={() => keep(x.k)}>{X}</button></span>}
               <AnimatePresence>{peek === x.k && !phone() && x.why && <motion.div key="t" className="tip plc-peek" role="tooltip" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.2, ease: EASE }}><Why x={x} /></motion.div>}</AnimatePresence>
-            </motion.li>; })}
-          {/* the room the stack will take, opening as the handed rows close, so the card changes size in one move */}
-          {fly && fly.grow > 0 && <motion.li key="room" className="plc-room" aria-hidden="true" initial={{ height: 0 }} animate={{ height: fly.phase === "lift" ? 0 : fly.grow }} transition={{ duration: GATHER, ease: GLIDE }} />}
-          {/* In progress: the stack. Its front card whole, the next two as edges under it */}
-          {ip.length > 0 && <motion.li key="ipst" className="plc-ipst" style={{ "--n": Math.min(ip.length - 1 + (fly && fly.phase !== "lift" ? fly.cards.length : 0), 2) }}>
-            <div className="plc-ipf"><span className="mtc-nm"><RowWords x={ip[0]} face live /></span></div>
-            {ip.slice(1, 3).map((c, d) => <button type="button" key={`e${d}`} className="plc-ipe" style={{ "--d": d + 1 }} aria-label={`Show the next one: ${c.does}`} title={c.does} onClick={cycle} />)}
-          </motion.li>}</AnimatePresence>
-          {/* the rows in flight: lifted, gathered into the stack, set down. Placed in the list's own space */}
-          {fly && fly.cards.map((c) => { const d = Math.min(c.d, 2), up = fly.phase !== "down", at = fly.phase !== "lift", L = up ? 1.02 : 1;
-            const sx = at ? (fly.W - 2 * INSET * d) / fly.W : 1;
-            return <motion.li key={`f-${c.x.k}`} className={`plc-fly${at && c.d > 0 ? " is-edge" : ""}`} aria-hidden="true" style={{ top: c.off, zIndex: 30 - c.d }}
-              initial={{ y: 0, scaleX: 1, scaleY: 1, height: c.h, opacity: 1 }}
-              animate={{ y: at ? fly.to - c.off + d * EDGE : 0, scaleX: sx * L, scaleY: L, height: at ? fly.h0 : c.h, opacity: at && c.d > 2 ? 0 : 1 }}
-              transition={{ duration: fly.phase === "lift" ? UP : fly.phase === "gather" ? GATHER : DOWN, ease: fly.phase === "lift" ? SOFT : GLIDE }}>
-              <motion.span className="plc-up" initial={{ opacity: 0 }} animate={{ opacity: up ? 1 : 0 }} transition={{ duration: fly.phase === "down" ? DOWN : UP, ease: SOFT }} />
-              <motion.span className="mtc-nm" animate={{ opacity: at && c.d > 0 ? 0 : 1 }} transition={{ duration: GATHER * 0.5, ease: SOFT }}><RowWords x={c.x} n={c.n} face={fly.phase === "down" && c.d === 0} pop /></motion.span>
-            </motion.li>; })}
-        </ul>
+            </motion.li>; })}</AnimatePresence>
+        </motion.ul>
         <AnimatePresence initial={false}>{yours.length > 0 && <motion.div key="y" className="plc-ys" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}>
           {/* risen with nothing else on the card, the title already says it ("What's still yours."), so the label goes */}
-          <AnimatePresence initial={false}>{!(onClose && shown.length === 0 && ip.length === 0) && <motion.p key="h" className="mtc-q plc-h" exit={{ height: 0, opacity: 0, marginTop: 0, overflow: "hidden" }} transition={{ duration: 0.28, ease: EASE }}>Still yours</motion.p>}</AnimatePresence>
+          <AnimatePresence initial={false}>{!(onClose && shown.length === 0 && ip.length === 0 && !fly) && <motion.p key="h" className="mtc-q plc-h" initial={false} animate={{ marginTop: ysMT }} exit={{ height: 0, opacity: 0, marginTop: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }} transition={GAP}>Still yours</motion.p>}</AnimatePresence>
           <ul className="mtc-add plc-yours"><AnimatePresence initial={false}>{yours.map((x) => <motion.li key={x.k} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}>
             {/* the same words it had above: keeping it doesn't change what it is */}
             {(onClose ? x.open : true) ? <button type="button" onClick={() => openIt(x)}><b>{whole(x.can ? x.does : x.t)}</b><i>{GO}</i></button>
               : <span><b>{whole(x.can ? x.does : x.t)}</b></span>}</motion.li>)}</AnimatePresence></ul></motion.div>}</AnimatePresence>
+        {/* In progress, at the foot of the card: what's been handed off goes down into it, past what's still yours. North's card
+            stack (meetings.jsx YourTasks): the front card whole, the next two as edges under it; tap an edge for the next */}
+        {(ip.length > 0 || gone) && <div ref={secR} className="plc-ip" style={unseen ? { height: 0, overflow: "hidden" } : null}>
+          <motion.p className="mtc-q plc-h" initial={unseen ? { opacity: 0, marginTop: ipMT } : false} animate={{ opacity: 1, marginTop: ipMT }} transition={GAP}>In progress</motion.p>
+          <ul className="mtc-who plc-take plc-ipl"><motion.li className="plc-ipst" style={unseen ? { visibility: "hidden" } : null} initial={false} animate={{ paddingBottom: N * EDGE }} transition={GAP}>
+            <div className="plc-ipw">
+              <div className="plc-ipf" key={front.k}><span className="mtc-nm"><RowWords x={front} face live={!unseen} /></span></div>
+              {stack.slice(1, 1 + N).map((c, d) => <motion.button type="button" key={`e${d}`} className="plc-ipe" style={{ "--d": d + 1 }} initial={fly ? { y: -EDGE } : false} animate={{ y: 0 }} transition={GAP}
+                aria-label={`Show the next one: ${c.does}`} title={c.does} onClick={cycle} />)}
+            </div>
+          </motion.li></ul>
+        </div>}
       </motion.div>}</AnimatePresence>
       {/* the move names the rows it hands off by their numbers, so it never reads as everything on the card, Still yours included
           (Seth, Dec 20: "if i hand off all 7 does that include mine too?"). An arrow, as on Book it and Send: it says "do this" */}
@@ -300,6 +315,17 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
       {!busy && !fin ? <button type="button" className="mtc-go" disabled={!left.length} onClick={go}><span>{left.length > 2 ? `Hand off 1–${left.length}` : left.length === 2 ? "Hand off 1 and 2" : "Hand it off"}</span>{GO}</button>
         : going ? <div className="mtc-go is-work" role="status"><span><LetterLight text="Handing off" pass={1.9} /></span><i className="mtc-ds"><DotSphere run seed={plan.k} size={18} /></i></div>
         : <div className="mtc-go is-done" role="status"><span>{fin && fin.n > 1 ? `Handed off ${fin.n}` : "Handed off"}</span></div>}
+      {/* the rows in flight: lifted, gathered into one stack, moved down to In progress, set in. Stand-ins in the paper's own box */}
+      {fly && <div className="plc-fl" style={fly.frame} aria-hidden="true"><ul className="mtc-who plc-take">{fly.cards.map((c) => {
+        const ph = fly.phase, d = Math.min(c.d, 2), st = ph !== "lift", L = ph === "set" ? 1 : 1.02;
+        const top = ph === "gather" || fly.to == null ? fly.cards[0].off : fly.to, h = ph === "gather" || fly.hf == null ? fly.h0 : fly.hf;
+        return <motion.li key={c.x.k} className={`plc-fly${st && c.d > 0 ? " is-edge" : ""}`} style={{ top: c.off, zIndex: 30 - c.d, "--d": d }}
+          initial={{ y: 0, scaleX: 1, scaleY: 1, height: c.h, opacity: 1 }}
+          animate={{ y: st ? top - c.off + d * EDGE : 0, scaleX: (st ? (fly.W - 2 * INSET * d) / fly.W : 1) * L, scaleY: L, height: st ? h : c.h, opacity: st && c.d > 2 ? 0 : 1 }}
+          transition={ph === "lift" ? { duration: UP, ease: SOFT } : ph === "gather" ? { duration: GATHER, ease: GLIDE } : ph === "travel" ? { duration: TRAVEL, ease: GLIDE } : { duration: SET, ease: SOFT }}>
+          <motion.span className="plc-up" initial={{ opacity: 0 }} animate={{ opacity: ph === "set" ? 0 : 1 }} transition={{ duration: ph === "set" ? SET : UP, ease: SOFT }} />
+          <motion.span className="mtc-nm" animate={{ opacity: st && c.d > 0 ? 0 : 1 }} transition={{ duration: GATHER * 0.5, ease: SOFT }}><RowWords x={c.x} n={c.n} face={ph === "set" && c.d === 0} pop /></motion.span>
+        </motion.li>; })}</ul></div>}
     </div>);
 }
 

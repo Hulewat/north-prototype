@@ -158,8 +158,9 @@ const SPEC = {
   }, ".mg-calc, .mg-left"],
   say: ["Saying it to what needs you (needs-voice.js)", {
     lift: ["The plan: the rows lifting off the list, all at once (s)", [0.32, 0.15, 1, 0.02]],
-    move: ["The plan: the lifted rows gathering into the stack, the list closing under them (s)", [0.62, 0.2, 1.2, 0.02]],
-    down: ["The plan: the stack coming down into place, the face popping into its front card (s)", [0.42, 0.15, 1, 0.02]],
+    gather: ["The plan: more than one, the lifted rows gathering into one stack where the first was (s)", [0.46, 0.2, 1.2, 0.02]],
+    travel: ["The plan: the stack (or the one row) moving down to In progress as the list closes under it (s)", [0.6, 0.2, 1.4, 0.02]],
+    set: ["The plan: the stack setting into In progress, its shadow going, the face popping into its front card (s)", [0.42, 0.15, 1, 0.02]],
     pop: ["The plan: the face popping in as the row sets down (s, spring)", [0.36, 0.15, 0.8, 0.02]],
     settle: ["The plan: says where they went, after the last (s)", [0.7, 0.2, 1.5, 0.05]],
     nextGap: ["A page closing, then the next one opening (s)", [0.38, 0.1, 0.8, 0.02]],

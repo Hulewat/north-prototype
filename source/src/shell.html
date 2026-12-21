@@ -9519,16 +9519,20 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 /* handing off (asks.jsx PlanCard): the rows in flight are stand-ins in the list's own space (the list is their frame), lifted
    with their own paper and a soft shadow; gathered, the cards behind take the stack's edge colour (meetings.jsx YourTasks) */
 .plc .plc-take { position: relative; }
-.plc .plc-take > li.plc-fly { position: absolute; left: 0; right: 0; margin: 0; min-height: 0; box-sizing: border-box; background: var(--paper); border-radius: 8px; box-shadow: none; transform-origin: 50% 0; transition: background-color .3s ease; pointer-events: none; }
-.plc .plc-take > li.plc-fly.is-edge { background: color-mix(in srgb, var(--edge) 70%, var(--paper)); }
+.plc-fl { position: absolute; z-index: 5; height: 0; pointer-events: none; } .plc-fl > ul { margin: 0; }
+.plc .plc-take > li.plc-fly { position: absolute; left: 0; right: 0; margin: 0; min-height: 0; box-sizing: border-box; background: var(--paper); border-radius: 8px; box-shadow: 0 0 0 .5px var(--edge); transform-origin: 50% 0; transition: background-color .3s ease; pointer-events: none; }
+.plc .plc-take > li.plc-fly.is-edge { background: color-mix(in srgb, var(--edge) calc(100% - (var(--d) - 1) * 45%), var(--paper)); } /* the stack's own edge colours (.plc-ipe), so they land as its edges */
 .plc-up { position: absolute; inset: 0; border-radius: 8px; box-shadow: 0 16px 32px -16px rgba(9,53,85,.34), 0 0 0 .5px rgba(9,53,85,.07); pointer-events: none; }
 .plc-nf { top: -1px; display: inline-flex; }
 .plc .plc-take > li.plc-room { display: block; min-height: 0; padding: 0; box-shadow: none; }
 /* In progress: North's card stack. The front card whole (a row, on its own paper, its edge hairline); the next two peek out under
    it 10px each, 14px narrower each side, as the tasks stack's do. Tap an edge for the next */
-.plc .plc-take > li.plc-ipst { display: block; position: relative; min-height: 0; padding: 0 0 calc(var(--n, 0) * 10px); box-shadow: none; transition: padding-bottom .42s cubic-bezier(.32,.72,0,1); }
+.plc .plc-take > li.plc-ipst { display: block; position: relative; min-height: 0; padding: 0; box-shadow: none; } /* its room for the edges (10 each) is the card's to grow, with the cards coming */
+.plc-ipw { position: relative; } /* the front card's own box: each edge hangs from its foot, so a taller card keeps them under it */
+/* the paper's foot and a row's hairline change as In progress opens under them, at its pace (motion-spec say.travel) */
+.plc .mtc-p:has(> .plc-ip) { transition: padding-bottom var(--plc-travel, .6s) cubic-bezier(.65,0,.35,1); } .plc .plc-take > li { transition: box-shadow var(--plc-travel, .6s) ease; }
 .plc-ipf { position: relative; z-index: 3; display: flex; align-items: flex-start; min-height: 56px; padding: 10px 8px 10px 16px; box-sizing: border-box; background: var(--paper); border-radius: 8px; box-shadow: 0 0 0 .5px var(--edge); }
-.plc-ipe { position: absolute; left: calc(var(--d) * 14px); right: calc(var(--d) * 14px); bottom: calc((var(--n) - var(--d)) * 10px); height: 26px; z-index: calc(3 - var(--d)); border: 0; padding: 0; border-radius: 0 0 8px 8px; background: color-mix(in srgb, var(--edge) calc(100% - (var(--d) - 1) * 45%), var(--paper)); box-shadow: inset 0 -.5px 0 rgba(9,53,85,.06); cursor: pointer; transition: background-color .2s; }
+.plc-ipe { position: absolute; left: calc(var(--d) * 14px); right: calc(var(--d) * 14px); top: calc(100% + var(--d) * 10px - 26px); height: 26px; z-index: calc(3 - var(--d)); border: 0; padding: 0; border-radius: 0 0 8px 8px; background: color-mix(in srgb, var(--edge) calc(100% - (var(--d) - 1) * 45%), var(--paper)); box-shadow: inset 0 -.5px 0 rgba(9,53,85,.06); cursor: pointer; transition: background-color .2s; }
 .plc-ipe:hover { background: var(--edge); }
 /* a row's own moves on its right: hand just this one off (an arrow, shown when you're on the row), then keep it yours (×). One
    column of 32s, on the title's line like the × always was */
