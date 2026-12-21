@@ -2074,3 +2074,7 @@ body.is-ws.is-ws-light { background: var(--paper, var(--paper)); }
 .pg .sd-cmp .sd-pick button.is-act, .sd-cmp .sd-pick button.is-act { background: rgba(9,53,85,.06); }
 .pg .sd-cmp .sd-pick b, .sd-cmp .sd-pick b { font-size: 13px; font-weight: 600; color: var(--navy, var(--navy)); }
 .pg .sd-cmp .sd-pick small, .sd-cmp .sd-pick small { font-size: 12px; color: var(--mute); }
+
+/* a Back and its label are one move, in the move's colour, as North's pages do (Seth, Dec 21: "from Orin should be the same color blue ... that same
+   color feedback should be everywhere") */
+:is(.cd-h, .pg) .sd-back, .stg2 .jv-back { color: var(--navy); } .stg2.is-dark :is(.sd-back, .jv-back) { color: #fff; }

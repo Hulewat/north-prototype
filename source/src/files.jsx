@@ -486,7 +486,7 @@ function DocHead({ f, by, full, setFull, onClose, onComment, side, extra, back, 
       {phone && <button type="button" className="fm-mback" aria-label={bf ? `Back to ${bf.t}` : "Back"} onClick={bf ? onBack : onClose}><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="var(--navy)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg></button>}
       {/* an account needs no "who · kind · status" line over its name; the panel under it says what it is. Opened from
           inside another file, the eyebrow starts with the way back to it */}
-      <div><p className={`fm-eye${backTo ? " is-back" : ""}`}>{pageBack && !phone && !bf && <button type="button" className="fm-back fm-pback" aria-label={backTo ? `Back to ${backTo}` : "Back"} title="Back" onClick={() => { const ev = new CustomEvent("north:back-step", { cancelable: true }); dispatchEvent(ev); if (!ev.defaultPrevented) (onPrev || onClose)(); }}><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg>{backTo && <span>{backTo}</span>}</button>}{/* a breakdown's eyebrow is only its way back, named for where it goes: "North · Channel · October" said nothing its name and read don't (Seth, Dec 17: "cant we clean that up and make the same color as the arrow") */}{backTo && !phone ? null : <>{bf && <><button type="button" className="fm-back" onClick={onBack}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg>{bf.t}</button><i className="fm-sep" aria-hidden="true" /></>}{f.kind === "Account" ? "Account" : f.eye != null ? f.eye : <>{by}{f.kind ? ` · ${f.kind}` : ""}{f.n && !(f.st && /slides/.test(f.st)) ? ` · ${f.n} slides` : ""}{f.st ? ` · ${f.st}` : ""}</>}</>}</p><LongText as="h2" lines={2} text={f.t} />
+      <div><p className={`fm-eye${backTo || (pageBack && !phone && !bf) ? " is-back" : ""}`}>{pageBack && !phone && !bf && <button type="button" className="fm-back fm-pback" aria-label={backTo ? `Back to ${backTo}` : "Back"} title="Back" onClick={() => { const ev = new CustomEvent("north:back-step", { cancelable: true }); dispatchEvent(ev); if (!ev.defaultPrevented) (onPrev || onClose)(); }}><svg width="14" height="14" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg><span>{backTo || (f.kind === "Account" ? "Account" : f.eye != null ? f.eye : <>{by}{f.kind ? ` · ${f.kind}` : ""}{f.n && !(f.st && /slides/.test(f.st)) ? ` · ${f.n} slides` : ""}{f.st ? ` · ${f.st}` : ""}</>)}</span></button>}{/* a breakdown's eyebrow is only its way back, named for where it goes: "North · Channel · October" said nothing its name and read don't (Seth, Dec 17: "cant we clean that up and make the same color as the arrow") */}{(backTo || (pageBack && !bf)) && !phone ? null : <>{bf && <><button type="button" className="fm-back" onClick={onBack}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3" /></svg>{bf.t}</button><i className="fm-sep" aria-hidden="true" /></>}{f.kind === "Account" ? "Account" : f.eye != null ? f.eye : <>{by}{f.kind ? ` · ${f.kind}` : ""}{f.n && !(f.st && /slides/.test(f.st)) ? ` · ${f.n} slides` : ""}{f.st ? ` · ${f.st}` : ""}</>}</>}</p><LongText as="h2" lines={2} text={f.t} />
         {/* an account says who they are in one line under its name */}
         {f.room && ROOMS[f.room] && (() => { const d = ROOMS[f.room].deal; return <p className="fm-sub">${d.arr}K · {d.agents} agents in {d.city} · {d.champ[0]}, {d.champ[1]}</p>; })()}</div>
       {(() => { const act = <div className="fm-act">
@@ -627,10 +627,18 @@ function SideWork({ job, task, call, by, onClose, side }) {
   return <div className="sdw">
     <SideAsk who={who} said={said} />
     {work && A ? <div className="sdw-work">{A.JobWork({ id: work.j.id })}</div> : null}
-    <footer className="sdw-go"><button type="button" className="rt-b is-pri" onClick={go}>{okL}</button></footer>
+    <footer className="sdw-go"><OkGo l={okL} ok={ok} onClose={onClose} /></footer>
   </div>;
 }
 const AGENT_N = { marco: "Marco", riley: "Riley", orin: "Orin", calvin: "Calvin" };
+// the OK at the foot of a page you act on: pressed, it says it took (a tick draws in, the done word) and only then does the page slide
+// away, so it never just vanishes under you (Seth, Dec 21: "why does it go away so abubtly")
+function OkGo({ l, did = "Done", ok, onClose }) {
+  const [on, setOn] = useState(false);
+  return <button type="button" className={`rt-b is-pri${on ? " is-did" : ""}`} aria-disabled={on || undefined} onClick={() => { if (on) return; setOn(true); if (ok) ok(); setTimeout(() => onClose && onClose(), 560); }}>
+    {on ? <><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} /></svg>{did}</> : l}</button>;
+}
 // visuals to OK, beside the talk: the visuals themselves, made in front of you. While they're being made there's nothing to OK, only
 // the agent's line and a way to tell it what to change; the moves come when it's done (Seth, Dec 21: "there shouldnt be buttons
 // until its done creating. also i should be able to give feedback here")
@@ -644,7 +652,7 @@ function SideImages({ task, onClose }) {
     {A && A.Visuals ? A.Visuals({ j }) : null}
     {!done && <div className="sdw-pk"><Peek c={{ kind: "job", k: `job-${j.id}`, j, d: A && A.detail ? A.detail(j.id) : null }} title={false} act /></div>}
     <AnimatePresence initial={false}>{done && <motion.footer key="go" className="sdw-go" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
-      <button type="button" className="rt-b is-pri" onClick={() => { ok && ok(); onClose(); }}>{okL}</button></motion.footer>}</AnimatePresence>
+      <OkGo l={okL} did="OK’d" ok={ok} onClose={onClose} /></motion.footer>}</AnimatePresence>
   </div>;
 }
 // two slides to choose between: each shown whole at the panel's width, one under the other, so you can read them; clicking one is the
@@ -998,6 +1006,10 @@ export function FileHost({ names }) {
       setO((c) => { const same = c && host && c.host === host;
         return { f: { ...f, n: f.slides ? f.slides.length : null }, min: e.detail.min, ask: e.detail.ask || null, page: !!e.detail.page, at: e.detail.at || 0, from: e.detail.from, host, full: same ? c.full : !!e.detail.full, t: same ? c.t : Date.now(), back: same && c.f.k !== f.k ? c.f.k : null }; }); };
     addEventListener("north:file", h); return () => removeEventListener("north:file", h); }, []);
+  // the page you're acting on, said to whatever lists it (the plan's Needs your eyes shows its row as the open one, and checks it off
+  // only once the page has gone)
+  const actOn = o && o.act ? o.f.k : null;
+  useEffect(() => { dispatchEvent(new CustomEvent("north:act", { detail: actOn })); }, [actOn]);
   // a breakdown switched in place (another week picked on its chart) renames its page
   useEffect(() => { const h = (e) => setO((c) => (c && c.view ? { ...c, f: { ...c.f, t: e.detail } } : c)); addEventListener("north:view-title", h); return () => removeEventListener("north:view-title", h); }, []);
   // a conversation moving on (another thread, no account) folds its account away; a file someone opened stays

@@ -130,7 +130,7 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .side .chs-col.is-side .sl-r { height: 30px; padding: 0 10px; gap: 8px; }
 .side .chs-col.is-side .sl-f { min-width: 16px; } /* a row's name starts on the menu's labels (x46): the menu's 16px icon box and 8px gap */
 .side .chs-col.is-side .sl-n { font-size: 13px; }
-.chat-head .ch-title { min-width: 0; max-width: min(520px, 60%); padding: 4px 8px; margin-left: -8px; border: 0; border-radius: 7px; background: none; font: 600 15px/22px var(--font); color: var(--navy); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; transition: background .15s; }
+.chat-head .ch-title { min-width: 0; max-width: min(520px, 60%); padding: 4px 8px; margin-left: -8px; border: 0; border-radius: 7px; background: none; font: var(--type-row); color: var(--words); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: text; transition: background .15s; }
 .chat-head .ch-title:hover { background: rgba(9,53,85,.06); }
 .chat-head .ch-title.is-ed { width: min(520px, 60%); background: rgba(9,53,85,.06); outline: none; cursor: text; }
 .chat-shell .ch-topic.is-title { display: none; } /* the head says it */
@@ -946,7 +946,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .cc-says { margin: 18px 0 8px; font-size: 14px; line-height: 21px; color: var(--navy); text-wrap: pretty; }
 .cc-st { display: inline-flex; align-items: center; gap: 7px; } .cc-st i { flex: none; width: 6px; height: 6px; border-radius: 3px; }
 .cc-table tbody tr:focus-visible { outline: none; background: rgba(9,53,85,.05); }
-.cc-back { display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: -4px 0 8px -8px; padding: 0 9px 0 7px; border-radius: 7px; font-size: 12px; color: var(--mute); cursor: pointer; transition: color .15s; }
+.cc-back { display: inline-flex; align-items: center; gap: 5px; height: 26px; margin: -4px 0 8px -8px; padding: 0 9px 0 7px; border-radius: 7px; font-size: 12px; color: var(--navy); /* a Back and its label are one move, one colour (Seth, Dec 21: "that same color feedback should be everywhere") */ cursor: pointer; transition: color .15s; }
 .cc-back:hover { color: var(--navy); }
 .cc-note { margin: 14px 0 0 !important; font-size: 12px !important; color: var(--mute) !important; }
 .cc-legend li.is-rest i { background: var(--tray); box-shadow: inset 0 0 0 0.5px var(--edge); }
@@ -1510,7 +1510,9 @@ span.north-logo { display: grid; place-items: center; } span.north-logo svg { di
 .app { transition: grid-template-columns var(--shift-d, .55s) var(--shift-e, cubic-bezier(.25,1,.5,1)) !important; }
 .chat-shell.is-full { background: rgba(255,255,255,var(--full-a, .94)); box-shadow: none; cursor: default; }
 .chat-shell { --chat-head: 52px; } .chat-shell.is-full { --chat-head: 64px; } /* the head's height, which the list of conversations and a new chat's texture start under */
-.chat-shell.is-full .chat-head { cursor: default; height: var(--chat-head); } /* the page's own head height (.topbar's 64): its icons sit on the sidebar's line, as every page's do (Seth, Dec 21: "why aren't these aligned the collapse icons") */
+.chat-shell.is-full .chat-head { cursor: default; height: var(--chat-head); }
+/* the title starts where the conversation does: the list's own left (Seth, Dec 21: "title should be left aligned with the conversation. also its too big"); a row's type, graphite (it's a name, not a move) */
+.chat-shell.is-full .chat-head { padding-left: max(28px, calc((100% - var(--col, 760px)) / 2)); } .chat-shell.is-full.has-doc .chat-head { padding-left: var(--doc-x); } /* the page's own head height (.topbar's 64): its icons sit on the sidebar's line, as every page's do (Seth, Dec 21: "why aren't these aligned the collapse icons") */
 .chat-shell.is-full .chat-list { padding: 28px max(28px, calc((100% - var(--col, 760px)) / 2)) 16px; gap: 24px; }
 .chat-shell.is-full .chat-compose { padding: 8px max(28px, calc((100% - var(--col, 760px)) / 2)) 20px; } /* the field's edges are the column's: the same left and right as the messages (Seth, Dec 21: "the alignment is off") */
 .chat-shell.is-full .chat-hint { display: none; }
@@ -4929,6 +4931,17 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .sdw-work { max-width: 560px; } /* a chart in the panel stays the size it reads at, however wide the window */
 .sdw-work .jw { display: flex; flex-direction: column; gap: 20px; }
 .sdw-work .jw-h { display: none; } /* its state is the panel's eyebrow */
+/* a ranked list (Orin's ranking of Sam's demo list): number in the label's grey, the name in words with why under it in detail, its ARR
+   and last touch on the right; rows divided full width, none under the last */
+.jw-rank { list-style: none; margin: 0; padding: 0; }
+.jw-rank li { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 12px; align-items: start; padding-block: 14px; box-shadow: inset 0 -.5px 0 var(--line); }
+.jw-rank li:last-child { box-shadow: none; }
+.jw-rank i { font: var(--type-row); font-style: normal; color: var(--label); font-variant-numeric: tabular-nums; }
+.jw-rank span { display: flex; flex-direction: column; min-width: 0; }
+.jw-rank b { font: var(--type-row); color: var(--words); }
+.jw-rank em { font: var(--type-detail); font-style: normal; color: var(--detail); }
+.jw-rank .jw-rank-v { align-items: flex-end; text-align: right; white-space: nowrap; }
+.jw-rank .jw-rank-v b { font-variant-numeric: tabular-nums; }
 .sdw-work .jw-finds { order: -1; } /* what it found, right under the title */
 .sdw-work .jw-finds .jw-r { margin: 0; font-size: 16px; line-height: 24px; color: var(--words); }
 /* the work's words, wherever it opens: one style, the reading text's (Seth, Dec 21: "we should unify the type styling") */
@@ -4943,7 +4956,10 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .sdc-done-h { display: flex; align-items: baseline; gap: 12px; margin: 0; font: var(--type-row); color: var(--words); }
 .sdc-steps { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
 .sdc-steps li { display: flex; align-items: center; gap: 10px; font: var(--type-detail); color: var(--words); }
-.sdw-page .sdw { max-width: 760px; } /* as a page it can take a little more of the width */
+.sdw-page .sdw { max-width: 760px; }
+/* what it found is the title's lead: it sits on the title (--step-on), not a section away (Seth, Dec 21: "the call out should be closer to
+   the top near the header"): the head keeps no room under it and the body starts a step-on down */
+.fm:has(.sdw-page .jw > .jw-finds .jw-r) .fm-h { padding-bottom: 0; } .fm:has(.sdw-page .jw > .jw-finds .jw-r) .fm-b { padding-top: var(--step-on); } /* as a page it can take a little more of the width */
 /* a deal's file: which deal, where it stands, and where this file is in its own review */
 .ar-strip { display: flex; flex-direction: column; gap: 12px; margin: 0 0 22px; padding: 0 0 18px; border-bottom: 0.5px solid var(--line); }
 .ar-strip p { margin: 0; font-size: 13px; line-height: 18px; color: var(--mute); } .ar-strip p b { font-weight: 500; color: var(--navy); }
@@ -9746,13 +9762,19 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-yours b { flex: 1; min-width: 0; }
 /* numbered like the list above (its number in the name's grey, 26 in), and divided full width: the line is inside the row (the row
    clips while it opens), none under the last */
-.plc-yours .mtc-nm { flex: 1; min-width: 0; position: relative; padding-left: 26px; } .plc-yours .plc-n { display: block; color: var(--mt-grey); }
+.plc-yours .mtc-nm { flex: 1; min-width: 0; position: relative; padding-left: 26px; display: flex; flex-direction: column; } /* a column, as the plan rows: its words start on the number's line (inline, the 16px strut sat them 2px under it; Seth, Dec 21) */ .plc-yours .plc-n { display: block; color: var(--mt-grey); }
 .plc-yours li > :is(button, span) { box-shadow: inset 0 -.5px 0 var(--mt-line); } .plc-yours li:last-child > :is(button, span) { box-shadow: none; }
 /* a card with no foot (Needs your eyes, where they stand): its edge goes all the way round (Seth, Dec 21: "the bottom isn't there") */
 .mtc:not(:has(> .mtc-go)) { padding-bottom: 1px; }
 /* a Needs your eyes row that opens is a row you can open: its words are words, the arrow is the move (lint 27c; Seth, Dec 21: "why is
    needs you in blue but the others are in black"). It takes you to where you do it */
 .plc-yours li > button b { color: var(--words); } .plc-yours li > button > i { color: var(--navy); }
+/* the row you have open: the selection fill and its name navy, what's on (no stroke). Checking off: its number becomes a tick, its words
+   step back to the label's grey, then it folds away */
+.plc-yours li > button { transition: background .2s; } .plc-yours li.is-on > button { background: var(--sel); } .plc-yours li.is-on > button b { color: var(--navy); }
+.plc-yours li.is-off > button { cursor: default; } .plc-yours li.is-off > button b { color: var(--label); transition: color .3s; } .plc-yours li.is-off > button > i[data-move] { opacity: 0; transition: opacity .2s; }
+.plc-yours .plc-ck { color: var(--navy); } .plc-yours .plc-ck svg { display: block; margin-top: 1px; }
+.rt-b.is-did { pointer-events: none; display: inline-flex; align-items: center; gap: 6px; }
 .mtc-go.is-done:disabled { cursor: default; } .mtc-go.is-done:disabled span, .mtc-go.is-done:disabled svg { opacity: 1; }
 .mtc-rise { position: absolute; z-index: 97; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); max-height: calc(100% - 160px); overflow-y: auto; border-radius: 10px; touch-action: none; }
 .mtc-rise .mtc-x { width: 36px; height: 36px; right: 6px; } /* its centre on the rows' × (24px in), one column of them */

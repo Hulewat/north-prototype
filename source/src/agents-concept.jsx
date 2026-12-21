@@ -518,6 +518,25 @@ function Focus({ id, D, ps, setPs, onBack }) {
 // on its own: lines fill as work happens, finished jobs drop to the bottom and fade, queued ones pick up.
 const inS = (j, scope) => scope === "me" ? !!j.mine : typeof scope === "string" && scope.startsWith("p:") ? (PERSONS().find((p) => p.n === scope.slice(2))?.ls || []).includes(j.lane) : true;
 const LANE_N = ["Inbound", "Outbound", "New Business", "Value Delivery", "Customer Value", "Expansion", "Product & Eng"];
+// the demo list Sam left on Outbound when he moved to Inbound (Oct 14): 14 brokerages that asked for a demo and never had one, ranked by
+// who's most likely to book now (fit, and how recently they engaged), not by size. Each says why it's where it is (Seth, Dec 21: "this
+// chart doesn't show what the title is about"). Sample brokerages
+const SAM_LIST = [
+  ["Harbor & Pine Realty", "Asked for pricing after Thursday’s webinar", "$28K", "2 days ago"],
+  ["Ridgeview Home Team", "Rebooked the demo they missed in October", "$14K", "3 days ago"],
+  ["Coastline Brokers", "New team lead used Fello at her last brokerage", "$41K", "6 days ago"],
+  ["Summit Key Realty", "Opened the last three emails", "$19K", "5 days ago"],
+  ["Meridian Property Group", "Moved to Follow Up Boss, which Fello syncs with", "$23K", "9 days ago"],
+  ["Bayfront Realty Partners", "Looked at the pricing page twice this month", "$33K", "16 days ago"],
+  ["Oak & Ivy Homes", "Said to come back after the holidays", "$9K", "8 days ago"],
+  ["Northgate Real Estate", "Had the demo, no next step was set", "$15K", "19 days ago"],
+  ["Granite State Homes", "Their contract with another tool ends in March", "$26K", "41 days ago"],
+  ["Crestline Agents", "Went quiet after the trial invite", "$20K", "28 days ago"],
+  ["Lakeshore Living Group", "Downloaded the seller-leads guide", "$7K", "21 days ago"],
+  ["Willow Creek Realty", "One reply, then nothing", "$10K", "33 days ago"],
+  ["Silverbell Properties", "No reply to four emails", "$6K", "47 days ago"],
+  ["Redwood Path Realty", "The contact left the brokerage", "$8K", "58 days ago"],
+];
 const J = (lane, ag, t, st, o = {}) => ({ lane, ag, t, st, prog: o.prog ?? (st === "done" ? 1 : st === "run" ? 0.15 + Math.random() * 0.6 : 0), ...o });
 // when two agents share a job they talk it through, and that conversation lives in the job (written for the prototype,
 // from each job's own steps and Company Health's numbers). Lines appear as the job moves.
@@ -543,7 +562,7 @@ const FLOOR0 = [
   J(1, "orin", "Write the Monday sync doc", "run", { mine: true, deep: "sync" }),
   J(1, "orin", "Start on Sam’s demo list now?", "need", { mine: true, need: "orin-prop", row: "Booked ARR – Outbound" }),
   J(1, "orin", "Find where Outbound demos drop off", "run", { think: ["Reading the last 30 days of demo notes.", "Most drop-offs are reschedules that never got rebooked."] , row: "Demo held rate" }),
-  J(1, "orin", "Rank Sam’s demo list", "queue", { think: ["Scoring the 14 open prospects on fit and how recently they engaged.", "Ordering the list so the strongest are first."] }),
+  J(1, "orin", "Rank Sam’s demo list", "queue", { rank: SAM_LIST, think: ["Scoring the 14 open prospects on fit and how recently they engaged.", "Ordering the list so the strongest are first.", "The top five are $125K of ARR and all of them engaged in the last 9 days. Sam starts there."] }),
   J(2, "orin", "Find why held demos aren’t closing", "run", { think: ["Lost deals cluster after the first call.", "Reading call notes for the objections that came up."] , row: "Win rate from held demo" }),
   J(2, "orin", "Find why new logos are behind pace", "wait", { wait: "Waiting on the HubSpot sync" , row: "New logos" }),
   J(2, "orin", "Review the last 20 lost demos", "queue", { mine: true, think: ["Reading the notes on the last 20 lost demos.", "Grouping the reasons they give."] , row: "Win rate from held demo" }),
@@ -2349,18 +2368,24 @@ function findingsOf(j) {
   const need = j.st === "need" && NEEDS.find((x) => x.id === j.need), th = (j.think || []).filter((t) => !/^Starting on /.test(t));
   const brief0 = need ? need.rec : BRIEF[j.t] || BRIEF[j.t.split(" · ")[0]] || null, brief = brief0 && brief0.startsWith(j.t + ":") ? cap(brief0.slice(j.t.length + 1).trim()) : brief0;
   const hr = rowOf(j).row, found = th.filter((t) => !(t.includes(hr[1]) && t.includes(hr[4].replace(/^\S+\s+/, ""))));
-  const done = j.st === "done", answer = done && jobKind(j) === "find" && th.length ? ([...th].reverse().find((t) => !/^\w+ing\b/.test(t)) || th[th.length - 1]) : null;
+  const done = j.st === "done", answer = done && (jobKind(j) === "find" || j.rank) && th.length ? ([...th].reverse().find((t) => !/^\w+ing\b/.test(t)) || th[th.length - 1]) : null;
   const descR = done && (j.revised || (!answer && !brief)) && deliveryOf(j).result ? deliveryOf(j).result : answer || null, desc = descR || brief;
   const extra = done ? found.filter((t) => t !== answer && !/^\w+ing\b/.test(t)) : []; // "Making the third one now" is over once it's done
   const caption = need?.answer ? need.answer.split(/(?<=\.)\s+/).filter((x, i) => !(i === 0 && /pace|target/.test(x))).join(" ") : whyOf(j);
   return { desc, rich: !!descR, caption, extra };
+}
+// a ranked list is the list: each one numbered in its place, why it's there under its name, what it's worth and when it last moved on the
+// right. The rows come in as they're scored, strongest first
+function RankList({ rows, n }) {
+  return <ol className="jw-rank">{rows.slice(0, n).map((r, i) => <motion.li key={r[0]} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1], delay: Math.min(i, 8) * 0.03 }}>
+    <i>{i + 1}</i><span><b>{r[0]}</b><em>{r[1]}</em></span><span className="jw-rank-v"><b>{r[2]}</b><em>{r[3]}</em></span></motion.li>)}</ol>;
 }
 function JobWork({ id, bare }) {
   const [, tick] = useState(0); useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 1500); return () => clearInterval(t); }, []);
   const j = naJobs().find((x) => x.id === id) || (NA.raw || []).find((x) => x.id === id); if (!j) return null;
   const a = AG[j.ag], d = j.st === "done" ? deliveryOf(j) : null, need = j.st === "need" && NEEDS.find((x) => x.id === j.need);
   const outbound = LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");
-  const viz = j.kind === "images" ? <VisualSet j={j} /> : j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light bare={bare} />;
+  const viz = j.rank ? <RankList rows={j.rank} n={j.st === "done" ? j.rank.length : Math.round((j.prog || 0) * j.rank.length)} /> : j.kind === "images" ? <VisualSet j={j} /> : j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light bare={bare} />;
   const st = j.st === "done" ? `Done${(j.v || 1) > 1 ? ` · v${j.v}` : ""}` : j.st === "run" ? `Working · ${stepTxt(j).toLowerCase()}${(j.v || 1) > 1 ? ` · v${j.v}` : ""}` : j.st === "need" ? "Needs you" : j.st === "wait" ? j.wait : "Up next";
   const F = findingsOf(j);
   return (
@@ -2371,7 +2396,7 @@ function JobWork({ id, bare }) {
       <div className="jw-finds">
         {/* the brief only restates the title every opening shows above it; what came out, or the call it needs, stays */}
         {F.desc && (F.rich || need) && <p className="jw-r">{F.rich ? <Rich t={F.desc} /> : F.desc}</p>}
-        {F.caption && <p className="jw-r">{<Rich t={F.caption} />}</p>}
+        {F.caption && !j.rank && <p className="jw-r">{<Rich t={F.caption} />}</p>}
         {F.extra.length > 0 && <ul className="jw-x">{F.extra.map((t) => <li key={t}><Rich t={t} /></li>)}</ul>}
       </div>
     </div>

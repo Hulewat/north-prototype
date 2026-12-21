@@ -6,7 +6,8 @@
 // lands: pencilled in, the working mark, the step lit up, filled in when the invites are out.
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, animate } from "motion/react";
-import { dayAgenda, NOW_MIN, TODAY, Seg2, taskFile } from "./meetings.jsx";
+import { dayAgenda, NOW_MIN, TODAY, Seg2, taskFile, isDone, useSt } from "./meetings.jsx";
+import { DONE as CALLS, useDone } from "./mchat.jsx"; // the calls you've made (read at render: mchat.jsx imports this file)
 import { Av, DotSphere, LetterLight, useGoals, HO_GO } from "./goals.jsx";
 import { BOOKED, book, workOf, TASKS, addTask, dropTask, stepOf } from "./booked.js";
 import { getWho } from "./seat.js";
@@ -249,6 +250,9 @@ const holdRoom = (msg) => { const list = msg && msg.parentElement; if (!list || 
       if (n.classList.contains("ch-user")) { mo.disconnect(); return; }
       const need = end - n.offsetTop; if (need > n.offsetHeight) { n.style.minHeight = `${need}px`; at = n; } else mo.disconnect(); })); });
   mo.observe(list, { childList: true }); };
+// a row of Needs your eyes checking off: it starts once the page you did it on has slid away (SideDoc's slide, .45s), the tick draws,
+// it holds so you read it, then it folds out of the list
+const SAY_OFF = { at: 520, draw: 0.28, hold: 760 };
 export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   const [kept, setKept] = useState([]), [fin, setFin] = useState(d0), t = useRef([]), listR = useRef(null), paperR = useRef(null), secR = useRef(null);
   // ip: In progress, front card first; fly: the stand-ins in motion ({ cards, came, phase, frame, W, h0, out, to, hf }); busy: all of them going
@@ -258,7 +262,23 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   // given to someone else it says the work alone ("Offer…") and the name goes under it
   const [who, setWho] = useState({});
   const re = (x) => { const w = who[x.k]; if (!w) return x; const d = /^Let \w+ /.test(x.does) ? x.does.replace(/^Let \w+ (\w)/, (m, c) => c.toUpperCase()) : x.does; return { ...x, by: w[0], with: w[1] || null, does: d }; };
-  const take = plan.take.filter((x) => !kept.includes(x.k)).map(re), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours];
+  // Needs your eyes, checked off (Seth, Dec 21: "clicking on them but it still stays needs your eyes ... then an animation of it being
+  // close off your list"): a row whose task is done or whose call is made ticks off (its number becomes a tick, its words step back),
+  // holds a beat, and folds out of the list; the ones under it close up. It waits for the page you did it on to slide away, so you see
+  // it go. Undo puts it back. The row you have open shows as the open one (the selection fill, its name navy)
+  useSt(); useDone();
+  const [onK, setOnK] = useState(null), [off, setOff] = useState({}), seenOff = useRef(null);
+  useEffect(() => { const h = (e) => setOnK(e.detail || null); addEventListener("north:act", h); return () => removeEventListener("north:act", h); }, []);
+  const actK = (x) => (x.goTo ? `task-${String(x.k).replace(/^prep-/, "")}` : `call-${x.k}`);
+  const isOff = (x) => { if (x.goTo) { const tf = taskFile(x.key, String(x.k).replace(/^prep-/, "")); return !!(tf && isDone(tf.task)); } return !!CALLS.did[x.k]; };
+  if (seenOff.current == null) { seenOff.current = {}; plan.yours.forEach((x) => { if (isOff(x)) seenOff.current[x.k] = "gone"; }); } // done before it was drawn: not here at all
+  const offNow = { ...seenOff.current, ...off };
+  useEffect(() => { plan.yours.forEach((x) => { const o = isOff(x), st = offNow[x.k];
+    if (!o && st) { delete seenOff.current[x.k]; setOff((c) => { const n = { ...c }; delete n[x.k]; return n; }); return; } // undone: back in the list
+    if (o && !st && !onK) { setOff((c) => ({ ...c, [x.k]: "wait" }));
+      later(SAY_OFF.at, () => setOff((c) => (c[x.k] === "wait" ? { ...c, [x.k]: "tick" } : c)));
+      later(SAY_OFF.at + SAY_OFF.hold, () => setOff((c) => (c[x.k] === "tick" ? { ...c, [x.k]: "gone" } : c))); } }); });
+  const take = plan.take.filter((x) => !kept.includes(x.k)).map(re), yours = [...plan.take.filter((x) => kept.includes(x.k)), ...plan.yours.filter((x) => offNow[x.k] !== "gone")];
   const flying = fly ? fly.cards.map((c) => c.x.k) : [];
   const gone = !!fly && (fly.phase === "travel" || fly.phase === "set"); // the rows have left the list: it closes under them
   const left = take.filter((x) => !ip.some((c) => c.k === x.k) && !(gone && flying.includes(x.k)));
@@ -474,11 +494,14 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
           <AnimatePresence initial={false}>{!(onClose && shown.length === 0 && ip.length === 0 && !fly) && <motion.p key="h" className="mtc-q plc-h" initial={false} exit={{ height: 0, opacity: 0, marginTop: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }} transition={GAP}>{ysT}</motion.p>}</AnimatePresence>
           {/* numbered and divided like the list above it (Seth, Dec 21: "we should have divider line between both and numbers") */}
           <ul className="mtc-add plc-yours"><AnimatePresence initial={false}>{yours.map((x, i) => { const landing = fly && fly.keep && fly.cards[0].x.k === x.k && fly.phase !== "set";
-            const words = <span className="mtc-nm"><i className="plc-n" aria-hidden="true">{i + 1}</i><b>{whole(x.can ? x.does : x.t)}</b></span>;
-            return <motion.li key={x.k} data-k={x.k} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
+            const tick = offNow[x.k] === "tick", on = !tick && onK && onK === actK(x);
+            const words = <span className="mtc-nm">{tick ? <i className="plc-n plc-ck" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: SAY_OFF.draw, ease: EASE }} /></svg></i>
+              : <i className="plc-n" aria-hidden="true">{i + 1}</i>}<b>{whole(x.can ? x.does : x.t)}</b></span>;
+            return <motion.li key={x.k} data-k={x.k} className={tick ? "is-off" : on ? "is-on" : undefined} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
               transition={fly && fly.keep ? { duration: TRAVEL, ease: GLIDE } : { duration: 0.3, ease: EASE }} style={{ overflow: "hidden", visibility: landing ? "hidden" : undefined }}>
             {/* the same words it had above: keeping it doesn't change what it is */}
-            {(onClose ? x.open || x.goTo : true) ? <button type="button" onClick={(e) => openIt(x, e.currentTarget)}>{words}<i data-move>{GO}</i></button>
+            {(onClose ? x.open || x.goTo : true) ? <button type="button" disabled={tick} onClick={(e) => openIt(x, e.currentTarget)}>{words}<i data-move>{GO}</i></button>
               : <span>{words}</span>}</motion.li>; })}</AnimatePresence></ul></div></motion.div>}</AnimatePresence>
     </div>);
 }
