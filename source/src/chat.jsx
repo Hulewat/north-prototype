@@ -1478,7 +1478,8 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
               {/* the move, when there is one, is the row's one button, on the left; everything else sits on the right */}
               {!a.move && a.card && a.card.tray && a.card.tray.button && !a.card.tray.done && <motion.button key="tray" type="button" className="cc-btn ch-move" variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onAct(a.card.tray)}>{a.card.tray.button}</motion.button>}
               {a.move && !m.moved && onMove && <motion.button key="mv" type="button" className="cc-btn ch-move" variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onMove(a.move, m.id)}>{a.move.l}</motion.button>}
-              {/* three icons, as Claude keeps it: Copy, Share (Google Chat, a slide, a download are in its menu), Watch (Seth, Dec 21) */}
+              {bring && <ActBtn key="bring" M={M} label={`Bring in ${AGENTS[bring.id].n}`} title={`${AGENTS[bring.id].n} has a take on ${bring.why}`} icon={<AgentMark id={bring.id} size={18} />} className="ch-bring" onClick={bring.onBring} />}
+              {/* Copy, Share (Google Chat, a slide, a download are in its menu), Watch (Seth, Dec 21) */}
               {[["Copy", copy], ["Share", (e) => { setMenuX(e.currentTarget.offsetLeft); setMenu(menu === "s" || menu === "g" ? null : "s"); }]].map(([l, fn]) => {
                 const on = l === "Share" && (menu === "s" || menu === "g");
                 return <ActBtn key={l} M={M} label={l} icon={<ActIcon k={l} />} open={on} className={on ? "is-on" : ""} onClick={fn} />;
@@ -1510,16 +1511,15 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
                       ? [["one", "This answer", "North drafts a message with it"], ["all", `All of ${m.topic}`, "North summarizes the whole topic"]].map(([k, l, d]) => <button key={k} onClick={() => { setMenu(null); k === "one" ? onContinue() : onSummarize(); }}><b>{l}</b><small>{d}</small></button>)
                       : menu === "x"
                       ? [["CSV", "Raw data"], ["PNG", "The chart as an image"], ["Sheets", "Live Google Sheet"]].map(([f, d]) => <button key={f} onClick={() => exp(f)}><b>{f}</b><small>{d}</small></button>)
-                      : [...(onContinue ? [["gc", "Google Chat", gcOn ? "It's being drafted" : "North drafts the message"]] : []), ["text", "Copy as text", "For a message or a doc"], ["slide", "Make a slide", "This answer, as one slide"], ["deck", "Make a deck", `All of ${m.topic || "this topic"}`],
-                        ...(a.card ? [["CSV", "Download the data", "As a CSV"], ["PNG", "Download the chart", "As an image"], ["Sheets", "Open in Google Sheets", "A live sheet"]] : [])].map(([k, l, d]) => <button key={k} onClick={() => { if (k === "gc") { if (gcOn || !onSummarize) { setMenu(null); onContinue(); } else setMenu("g"); return; } if (k === "CSV" || k === "PNG" || k === "Sheets") return exp(k); share(k); }}><b>{l}</b><small>{d}</small></button>)}
+                      // an icon and its name, nothing under it (Seth, Dec 21: "the share feels like so much. can we use icons and just the title")
+                      : [...(onContinue ? [["gc", "Google Chat"]] : []), ["text", "Copy as text"], ["slide", "Make a slide"], ["deck", "Make a deck"],
+                        ...(a.card ? [["CSV", "Download data"], ["PNG", "Download chart"], ["Sheets", "Google Sheets"]] : [])].map(([k, l]) => <button key={k} className="is-ic" onClick={() => { if (k === "gc") { if (gcOn || !onSummarize) { setMenu(null); onContinue(); } else setMenu("g"); return; } if (k === "CSV" || k === "PNG" || k === "Sheets") return exp(k); share(k); }}>{k === "gc" ? <GcIcon /> : <ShareIco k={k} />}<b>{l}</b></button>)}
                   </motion.div>
                 )}
               </AnimatePresence>
             </motion.div>
           )}
         </AnimatePresence>
-        {/* an agent with a take on this: a line under the answer when it applies, not a face among the icons (Seth, Dec 21) */}
-        {phase === "done" && bring && <BringLine bring={bring} />}
         {/* whatever North offers next (an agent to bring in) sits right under the actions, inside the answer's room — not below it */}
         <AnimatePresence>{phase === "done" && after}</AnimatePresence>
       </div>
@@ -1544,13 +1544,13 @@ function AgentActs({ m, M, toast, onContinue, gcOn, watching, onWatch, bring, on
       {!(m.card && m.card.tray) && m.next && onNext && (m.nextDone ? <motion.em className="ch-move-done" variants={{ h: { opacity: 0 }, s: { opacity: 1 } }}>{m.nextDone === "yes" ? m.next.ok || "On it" : m.next.nok || "Held"}</motion.em>
         : <motion.button type="button" className="cc-btn ch-move" title={m.next.title} variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onNext(true)}>{m.next.button}</motion.button>)}
       {!(m.card && m.card.tray) && m.next && onNext && !m.nextDone && <motion.button type="button" className="ch-later" variants={{ h: { opacity: 0 }, s: { opacity: 1 } }} onClick={() => onNext(false)}>Not now</motion.button>}
+      {bring && <ActBtn M={M} label={`Bring in ${AGENTS[bring.id].n}`} title={`${AGENTS[bring.id].n} has a take on ${bring.why}`} icon={<AgentMark id={bring.id} size={18} />} className="ch-bring" onClick={bring.onBring} />}
       <ActBtn M={M} label="Copy" icon={<ActIcon k="Copy" />} onClick={copy} />
       {/* Share is Google Chat here (the one place an agent's answer goes); three icons, as North's answers */}
       <ActBtn M={M} label="Share" icon={<ActIcon k="Share" />} open={!!gcOn} className={gcOn ? "is-on" : ""} onClick={() => (onContinue ? onContinue() : toast("Shared with Heather and Caleb"))} />
       {onWatch && <ActBtn M={M} label={watching ? "Watching" : "Watch"} open={watching} className={`ch-watch${watching ? " is-watching" : ""}`} aria-pressed={watching} onClick={onWatch}
         icon={<svg width="14" height="14" viewBox="0 0 16 16" fill={watching ? "currentColor" : "none"} stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" aria-hidden="true"><circle cx="4.6" cy="10.6" r="2.6" /><circle cx="11.4" cy="10.6" r="2.6" /><path d="M7.2 10.2h1.6" fill="none" strokeLinecap="round" /><path d="M2.1 9.7 3.5 4.6a1.4 1.4 0 0 1 1.35-1.05h.35c.62 0 1.1.5 1.1 1.1V8.4" fill="none" strokeLinecap="round" /><path d="M13.9 9.7 12.5 4.6a1.4 1.4 0 0 0-1.35-1.05h-.35c-.62 0-1.1.5-1.1 1.1V8.4" fill="none" strokeLinecap="round" /></svg>} />}
     </motion.div>
-    {bring && <BringLine bring={bring} />}
   </>);
 }
 // a first-run note and its point are ONE shape: the outline (body + point, soft joins) is drawn as a path, the note's glass is
@@ -1587,6 +1587,11 @@ function ActBtn({ icon, label, open, M, className = "", ...rest }) {
         transition={{ width: t, marginLeft: t, opacity: { duration: show ? 0.2 : 0.1, delay: show ? 0.05 : 0 } }}>{label}</motion.span>
     </motion.button>
   );
+}
+// Share's menu: one small drawing per way out (the same 14px, 1.2 stroke as the tray's icons)
+function ShareIco({ k }) {
+  const d = { text: "M3.5 4.5h9M3.5 8h9M3.5 11.5h5.5", slide: "M2.5 4h11v7.5h-11zM8 11.5V13.5M5.5 13.5h5", deck: "M4.5 4.5h9v6.5h-9zM2.5 6.5v6.5h9", CSV: "M8 2.5v7.5M5 7l3 3 3-3M3 12.5h10", PNG: "M3 12.5h10M4.5 12.5V8M8 12.5V4.5M11.5 12.5V6.5", Sheets: "M2.5 3h11v10h-11zM2.5 6.5h11M2.5 9.75h11M6.5 3v10" }[k];
+  return <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>;
 }
 function ActIcon({ k }) {
   const d = { Copy: "M5.5 5.5V3.8c0-.7.6-1.3 1.3-1.3h5.4c.7 0 1.3.6 1.3 1.3v5.4c0 .7-.6 1.3-1.3 1.3h-1.7M3.8 5.5h5.4c.7 0 1.3.6 1.3 1.3v5.4c0 .7-.6 1.3-1.3 1.3H3.8c-.7 0-1.3-.6-1.3-1.3V6.8c0-.7.6-1.3 1.3-1.3Z", Export: "M8 2.5v7.5M5 7l3 3 3-3M3 11.5v1c0 .6.4 1 1 1h8c.6 0 1-.4 1-1v-1", Share: "M10.5 4.5 8 2 5.5 4.5M8 2v8M4.5 7.5H4c-.6 0-1 .4-1 1v4c0 .6.4 1 1 1h8c.6 0 1-.4 1-1v-4c0-.6-.4-1-1-1h-.5" }[k];
