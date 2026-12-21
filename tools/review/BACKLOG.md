@@ -6,6 +6,12 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## To fix
+- (Dec 21 overnight) case-align --all can't finish: alone, the first run's page crashed (three renderers at 1.2-1.4GB each on an
+  8GB machine) and the rerun hit its 11-minute timeout. The default run (1024 and 2560, 46 pages) passes in 3 minutes. Likely the
+  memory the case page keeps as it opens every part by its address at six widths (tonight's films are new); find what grows
+  (a film's frames kept after its part closes?) before rerunning --all.
+- (Dec 21 overnight) case-motion --all once saw c-ChatBar (s-chat) move 465px after it was seen opening at 1920; rerun alone, every
+  part at 1920 was clean. Watch for it again before chasing it.
 - (Dec 21 overnight) The phone's call lines tick what was only handed off: after a hand-off, Your Day lists "✓ Caleb is moving Sam
   back", "✓ Jordan is offering Brightline 20% off" (Seth's rule: no tick unless it's actually done). result-card already lets a
   plan's hand-offs go from the list; a call made on its own still ticks. Drop the tick for anything handed off, on main and the preview.
