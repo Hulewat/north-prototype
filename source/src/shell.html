@@ -9787,6 +9787,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .fp-paper .doc { max-width: 68ch; }
 /* the slide runs the full width of its strip, the strip right under it: one column edge for both */
 .fp.is-deck .fp-r .dv { height: auto; gap: 14px; }
+/* a deck's page is one column with the deck as its hero: the slide as wide as the window lets it stand whole with its strip (16:9,
+   under the page's head and over the composer), its comments under it at a reading width (Seth, Dec 21: "the deck should be the hero") */
+.fp.is-deck, .chat-dock .fm.is-page .fp.is-deck { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+.fp.is-deck .fp-r { position: static; width: min(100%, calc((100vh - 290px) * 1.52)); } /* slide 9/16 of the width + its strip (a sixth of it, 9/16 tall, and its numbers) ≈ .66 of the width: the composer stays in the window */
+.fp.is-deck .fp-l { width: min(100%, 560px); }
 .fp.is-deck .dv-stage { flex: none; container-type: normal; display: block; }
 .fp.is-deck .dv-stage .dv-main { width: 100%; }
 /* a report's numbers as the chat's rings, two up on the right of a page; hover grows one and swaps its value for where it stands */

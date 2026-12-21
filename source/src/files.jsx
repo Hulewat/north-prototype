@@ -724,19 +724,26 @@ function FilePage({ f, doc, at, setAt, by }) {
     dispatchEvent(new CustomEvent("north:talk-send", { detail: f.chat ? { id: f.chat, text: `${on}: ${t}` } : { people: [f.by], text: `${on}: ${t}` } })); };
   const item = (i) => ({ initial: { opacity: 0, y: 8, filter: "blur(4px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1], delay: 0.2 + i * 0.05 } } });
   const comments = <section className="fp-cm">
-    <h4>{deck ? `Slide ${at + 1}` : "Comments"}</h4>
+    {!deck && <h4>Comments</h4>}{/* a deck's slide number is already lit in its strip and in the composer: said once */}
     <AnimatePresence initial={false} mode="popLayout">{pins.map((p, i) => <motion.div key={`${at}-${i}-${p.t}`} className="fp-c" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}>
       <Av k={p.by || me} size={24} /><span><b>{PN_F[p.by || me] || p.by}</b>{p.t}</span></motion.div>)}</AnimatePresence>
     <form className="fp-in" onSubmit={send}><Av k={me} size={24} /><input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={deck ? `Comment on slide ${at + 1}…` : `Comment for ${by}…`} aria-label="Comment" /></form>
   </section>;
+  // a deck is the hero: the slide as big as the window allows with its strip, and its comments under it, not a column beside it
+  // that outweighs it (Seth, Dec 21: "the deck should be the hero. especially if there aren't any comments")
+  if (deck) return (
+    <div className="fp is-deck">
+      <motion.div className="fp-r" {...item(0)}><DeckView deck={doc} at={at} setAt={setAt} /></motion.div>
+      <motion.aside className="fp-l" {...item(1)}>{comments}</motion.aside>
+    </div>);
   return (
-    <div className={`fp${deck ? " is-deck" : art ? " is-art" : " is-paper"}`}>
+    <div className={`fp${art ? " is-art" : " is-paper"}`}>
       <motion.aside className="fp-l" {...item(0)}>
-        {!deck && art && <DocView doc={words} noArt />}
+        {art && <DocView doc={words} noArt />}
         {comments}
       </motion.aside>
       <motion.div className="fp-r" {...item(1)}>
-        {deck ? <DeckView deck={doc} at={at} setAt={setAt} /> : ring ? <GaugeGrid gauges={gauges} /> : art ? <div className="fp-art"><CoverArt k={doc.k} crop live /></div> : <article className="fp-paper"><DocView doc={doc} noArt /></article>}
+        {ring ? <GaugeGrid gauges={gauges} /> : art ? <div className="fp-art"><CoverArt k={doc.k} crop live /></div> : <article className="fp-paper"><DocView doc={doc} noArt /></article>}
       </motion.div>
     </div>);
 }
