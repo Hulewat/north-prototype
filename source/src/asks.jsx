@@ -260,6 +260,10 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
   // the reason in the row's words, what happens after in its detail: no numbers, so it never reads as a list inside the numbered list
   const Why = ({ x }) => <><p className="plc-why">{x.why}</p>{x.steps && x.steps.length > 0 && <div className="plc-steps">{x.steps.map((st, j) => <p key={j}>{st[1]}</p>)}</div>}</>;
   const shown = fin ? [] : left;
+  // what stays with you, named for why, so it never reads as North giving up on it (Seth, Dec 20: "the still yours feels like wait
+  // can't you do mine"): the ones you kept (×), or the ones only you can do because they need your eyes (planLine's own words)
+  const keptN = yours.filter((x) => kept.includes(x.k)).length, eyesN = yours.length - keptN;
+  const ysT = !eyesN ? "You’re keeping" : !keptN ? "Needs your eyes" : "Yours";
   // In progress, the stack: once rows have left, what it will hold (drawn now, so it opens to its real size; a new one stays unseen
   // until the stand-ins land on it). Its front stays the card it has until then
   const stack = gone ? [...fly.came, ...ip] : ip, front = ip[0] || stack[0], N = Math.min(stack.length - 1, 2), unseen = !!fly && !ip.length;
@@ -268,7 +272,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
       <AnimatePresence initial={false}>{(shown.length > 0 || yours.length > 0 || ip.length > 0 || !fin) && <motion.div key="p" ref={paperR} className="mtc-p" exit={{ height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden" }} transition={{ duration: 0.32, ease: EASE }}>
         {/* risen on the phone there's no line from North above it, so the card says what it is. Its × is the last thing on the
             title's row, laid out like a row's ×, so the two stand in one column by construction (Seth, Dec 20: "the x's dont line up") */}
-        {onClose ? <div className="plc-hd"><b className="mtc-t plc-t">{shown.length > 0 ? "Here’s who’d take each one." : ip.length > 0 || fly ? "Here’s where they are." : "What’s still yours."}</b>
+        {onClose ? <div className="plc-hd"><b className="mtc-t plc-t">{shown.length > 0 ? "Here’s who’d take each one." : ip.length > 0 || fly ? "Here’s where they are." : !eyesN ? "What you’re keeping." : !keptN ? "What needs your eyes." : "What’s yours."}</b>
             {!going && <button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button>}</div> : null}
         {/* what North would hand off. Rows in flight are drawn by their stand-ins, so here they only hold their place until the list closes */}
         <motion.ul ref={listR} className="mtc-who plc-take" initial={false} animate={{ marginTop: ulMT }} transition={GAP}>
@@ -290,8 +294,8 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
             </motion.li>; })}</AnimatePresence>
         </motion.ul>
         <AnimatePresence initial={false}>{yours.length > 0 && <motion.div key="y" className="plc-ys" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}>
-          {/* risen with nothing else on the card, the title already says it ("What's still yours."), so the label goes */}
-          <AnimatePresence initial={false}>{!(onClose && shown.length === 0 && ip.length === 0 && !fly) && <motion.p key="h" className="mtc-q plc-h" initial={false} animate={{ marginTop: ysMT }} exit={{ height: 0, opacity: 0, marginTop: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }} transition={GAP}>Still yours</motion.p>}</AnimatePresence>
+          {/* risen with nothing else on the card, the title already says it ("What needs your eyes."), so the label goes */}
+          <AnimatePresence initial={false}>{!(onClose && shown.length === 0 && ip.length === 0 && !fly) && <motion.p key="h" className="mtc-q plc-h" initial={false} animate={{ marginTop: ysMT }} exit={{ height: 0, opacity: 0, marginTop: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }} transition={GAP}>{ysT}</motion.p>}</AnimatePresence>
           <ul className="mtc-add plc-yours"><AnimatePresence initial={false}>{yours.map((x) => <motion.li key={x.k} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: EASE }} style={{ overflow: "hidden" }}>
             {/* the same words it had above: keeping it doesn't change what it is */}
             {(onClose ? x.open : true) ? <button type="button" onClick={() => openIt(x)}><b>{whole(x.can ? x.does : x.t)}</b><i>{GO}</i></button>
