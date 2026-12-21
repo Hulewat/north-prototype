@@ -1334,6 +1334,14 @@ function CardIn({ show, live, children }) {
       onAnimationComplete={() => show && setDone(true)}>{children}</motion.div>
   );
 }
+// a card North brings with its words (the plan, where they stand): it comes in as the last of the words land, opening its room from
+// nothing as a chart does (Seth, Dec 21: "it just pops on. it should be like we always do with chat and have everything animated").
+// One seen before (the chat reopened) is simply there
+function CardAfter({ m, children }) {
+  const live = useRef(!m.seen).current, [go, setGo] = useState(!live);
+  useEffect(() => { m.seen = true; if (!live) return; const words = (m.text || "").split(/\s+/).length, t = setTimeout(() => setGo(true), Math.min(1600, words * 30) + 120); return () => clearTimeout(t); }, []);
+  return <CardIn show={go} live={live}>{children}</CardIn>;
+}
 // a huddle's chart: the same card, size, draw-in and expand as an answer's chart. It draws itself on once the agent's words are
 // in; expanded, the one in the thread steps aside while the full card is open, and builds itself again when it lands back
 function HudCard({ m, M, wide, isFull, onFull, onAct }) {
@@ -3354,8 +3362,14 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   useEffect(() => {
     let raf = 0;
     const follow = () => { const el = listRef.current; if (el && stick.current) { let gap = el.scrollHeight - el.scrollTop - el.clientHeight;
-      // floating over the page: keep your question at the top so the answer reads from its first line; the rest scrolls
-      if (stRef.current === "float") { const us = el.querySelectorAll(".ch-user"), u = us[us.length - 1]; if (u) { const hd = u.previousElementSibling && u.previousElementSibling.classList.contains("ch-topic") ? u.previousElementSibling : u; gap = Math.min(gap, hd.getBoundingClientRect().top - el.getBoundingClientRect().top - 12); } } if (gap > 0.5) el.scrollTop += Math.max(1, gap * 0.18); } raf = requestAnimationFrame(follow); };
+      // keep your question at the top so the answer reads from its first line; the rest scrolls (floating, docked or full screen:
+      // Seth, Dec 21: "we should keep it at the top it scrolls you down and then you need to scroll back up"). What North posts later
+      // (Perfect, then where they stand) comes up to its own first line the same way, never past it
+      { const us = el.querySelectorAll(".ch-user"), u = us[us.length - 1], ms = el.querySelectorAll(".ch-msg"), last = ms[ms.length - 1];
+        let top = null;
+        if (u) { const hd = u.previousElementSibling && u.previousElementSibling.classList.contains("ch-topic") ? u.previousElementSibling : u;
+          const answer = last === u || (last && last.previousElementSibling === u); top = answer ? hd : last; }
+        if (top) gap = Math.min(gap, top.getBoundingClientRect().top - el.getBoundingClientRect().top - 12); } if (gap > 0.5) el.scrollTop += Math.max(1, gap * 0.18); } raf = requestAnimationFrame(follow); };
     raf = requestAnimationFrame(follow);
     return () => cancelAnimationFrame(raf);
   }, []);
@@ -3935,8 +3949,8 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                       onSent={(r) => { let nid = null; if (m.meet.kind === "msg") { nid = newChatId(); dispatchEvent(new CustomEvent("north:talk-send", { detail: { people: m.meet.to, text: m.meet.text, topic: m.meet.conv ? m.meet.conv.t : null, newId: nid } })); }
                         setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, sent: r, sentTo: nid } : mm))); }}
                       onSee={() => { if (m.meet.kind === "msg") dispatchEvent(new CustomEvent("north:open-thread", { detail: { id: m.sentTo } })); else { window.__northCalGo = { off: m.meet.due.off, k: null }; dispatchEvent(new CustomEvent("north:cal-go", { detail: { off: m.meet.due.off } })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); } }} />
-                    : m.plan ? <PlanCard plan={m.plan} done={m.planDone || null} onDone={(r) => { setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, planDone: r } : mm))); planBack(m.chat, r); }} />
-                    : m.report ? <ReportCard items={m.report} />
+                    : m.plan ? <CardAfter m={m}><PlanCard plan={m.plan} done={m.planDone || null} onDone={(r) => { setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, planDone: r } : mm))); planBack(m.chat, r); }} /></CardAfter>
+                    : m.report ? <CardAfter m={m}><ReportCard items={m.report} /></CardAfter>
                     : m.meet ? <MeetCard init={m.meet} booked={m.booked || null} onBooked={(r) => setMsgs((x) => x.map((mm) => (mm.id === m.id ? { ...mm, booked: r } : mm)))} onSee={(r) => { window.__northCalGo = r; dispatchEvent(new CustomEvent("north:cal-go", { detail: r })); dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); }} /> : m.routine ? <RoutineCard id={m.routine} /> : m.brief ? <TeamBrief b={m.brief} /> : m.card ? <HudCard m={m} M={M} wide={state === "full"} isFull={!!full && full.id === m.id} onFull={openFull}
                       onAct={(t) => agentAct(m, t)} /> : null}
                     acts={m.update || m.deliv || m.chit ? null : <AgentActs m={m} M={M} toast={toast} onTray={(t) => agentAct(m, t)} onNext={m.next ? (yes) => nextAct(m, yes) : null} watching={!!agWatch[m.id]} onWatch={m.na && !m.update && (m.jobs || []).some((j) => j.st !== "done") ? () => toggleAgWatch(m) : null} onContinue={() => startGc(m.id)} gcOn={msgs.some((x) => x.kind === "gchat" && x.gc.step === "compose" && !x.gc.summary && x.for === m.id)}
