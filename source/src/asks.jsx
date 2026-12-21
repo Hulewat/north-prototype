@@ -19,6 +19,18 @@ import { SPEC } from "./motion-spec.js";
 import { measure } from "./mmotion.js";
 
 const EASE = [0.22, 1, 0.36, 1];
+// a card coming in with North's words (chat.jsx CardIn): its rows come on one after another as its room opens, each rising 6px into
+// place, instead of the whole card arriving at once (Seth, Dec 21: "can we animate these cards coming on and not just popping").
+// A card already seen (the chat reopened) is simply there
+export const CardEnter = React.createContext(null);
+const ENTER = { first: 0.12, step: 0.05, dur: 0.4, rise: 6 };
+function useEnter() {
+  const ent = React.useContext(CardEnter), show = !ent || ent.show, [on, setOn] = useState(() => !!(ent && ent.live && !ent.show));
+  useEffect(() => { if (!on || !show) return; const t = setTimeout(() => setOn(false), 1600); return () => clearTimeout(t); }, [on, show]);
+  // a row's animate and transition while the card comes in (null once it's in: the row's own take over)
+  return (i, base = {}) => (on ? { animate: { ...base, ...(show ? { opacity: 1, y: 0 } : { opacity: 0, y: ENTER.rise }) },
+    transition: { duration: ENTER.dur, ease: EASE, delay: show ? ENTER.first + Math.min(i, 10) * ENTER.step : 0 } } : null);
+}
 const NAMES = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };
 const KEYS = Object.keys(NAMES);
 const list = (a) => (a.length > 1 ? `${a.slice(0, -1).join(", ")} and ${a[a.length - 1]}` : a[0] || "");
@@ -254,6 +266,7 @@ const holdRoom = (msg) => { const list = msg && msg.parentElement; if (!list || 
 // it holds so you read it, then it folds out of the list
 const SAY_OFF = { at: 520, draw: 0.28, hold: 760 };
 export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
+  const enter = useEnter();
   const [kept, setKept] = useState([]), [fin, setFin] = useState(d0), t = useRef([]), listR = useRef(null), paperR = useRef(null), secR = useRef(null);
   // ip: In progress, front card first; fly: the stand-ins in motion ({ cards, came, phase, frame, W, h0, out, to, hf }); busy: all of them going
   const [ip, setIp] = useState(() => (d0 && d0.came) || []), [fly, setFly] = useState(null), [busy, setBusy] = useState(false);
@@ -436,7 +449,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
         <motion.ul ref={listR} className="mtc-who plc-take" initial={false} animate={{ marginTop: ulMT }} transition={GAP}>
           <AnimatePresence initial={false}>{shown.map((x, i) => { const hid = flying.includes(x.k);
             return <motion.li key={x.k} data-k={x.k} className={`${x.why ? "has-why" : ""}${peek.includes(x.k) ? " is-peek" : ""}`} style={hid ? { visibility: "hidden" } : null}
-              initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }}
+              initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE }} {...enter(i)}
               exit={hid ? { height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: TRAVEL, ease: GLIDE } }
                 : { opacity: 0, height: 0, minHeight: 0, paddingTop: 0, paddingBottom: 0, overflow: "hidden", transition: { duration: 0.28, ease: EASE } }}
               onClick={(e) => { if (x.why && !e.target.closest("button")) tap(x.k); }}>
@@ -499,7 +512,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
                 <motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: SAY_OFF.draw, ease: EASE }} /></svg></i>
               : <i className="plc-n" aria-hidden="true">{i + 1}</i>}<b>{whole(x.can ? x.does : x.t)}</b></span>;
             return <motion.li key={x.k} data-k={x.k} className={tick ? "is-off" : on ? "is-on" : undefined} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-              transition={fly && fly.keep ? { duration: TRAVEL, ease: GLIDE } : { duration: 0.3, ease: EASE }} style={{ overflow: "hidden", visibility: landing ? "hidden" : undefined }}>
+              transition={fly && fly.keep ? { duration: TRAVEL, ease: GLIDE } : { duration: 0.3, ease: EASE }} {...enter(shown.length + i, { height: "auto" })} style={{ overflow: "hidden", visibility: landing ? "hidden" : undefined }}>
             {/* the same words it had above: keeping it doesn't change what it is */}
             {(onClose ? x.open || x.goTo : true) ? <button type="button" disabled={tick} onClick={(e) => openIt(x, e.currentTarget)}>{words}<i data-move>{GO}</i></button>
               : <span>{words}</span>}</motion.li>; })}</AnimatePresence></ul></div></motion.div>}</AnimatePresence>
@@ -517,6 +530,7 @@ export function PlanCard({ plan, done: d0 = null, onDone, onClose }) {
 // button named for it, on the row's centre line ("it should be a button that says Orin's list, not an arrow")
 const STAND = [["done", "Done"], ["on", "Under way"], ["wait", "Waiting on a reply"]];
 export function ReportCard({ items, title, onClose }) {
+  const enter = useEnter();
   // the thing opens where it lives: an agent's finished work opens as that work (Work's own view), and only when it's there
   const jobOf = (th) => { const A = typeof window !== "undefined" && window.__northAgents; return th && th.job && A ? A.jobs().find((j) => j.t === th.job) || null : null; };
   const openThing = (th, e) => { const j = jobOf(th); if (!j) return;
@@ -538,7 +552,7 @@ export function ReportCard({ items, title, onClose }) {
       <div className="mtc-p">
         {onClose && <div className="plc-hd"><b className="mtc-t plc-t">{title}</b><button type="button" className="mtc-x" aria-label="Close" onClick={onClose}>{X}</button></div>}
         {groups.map(([l, xs]) => <React.Fragment key={l}><p className="mtc-q plc-h">{l}</p>
-          <ul className="mtc-who plc-take">{xs.map((x) => { const d = i++, has = !!jobOf(x.thing); return <motion.li key={x.k} className={ph && has ? "rpc-row" : undefined} onClick={ph && has ? (e) => openThing(x.thing, e) : undefined} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.06 * d }}>
+          <ul className="mtc-who plc-take">{xs.map((x) => { const d = i++, has = !!jobOf(x.thing); return <motion.li key={x.k} className={ph && has ? "rpc-row" : undefined} onClick={ph && has ? (e) => openThing(x.thing, e) : undefined} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.06 * d }} {...enter(d)}>
             <span className="mtc-nm">{x.by && <i className="plc-n plc-nf" aria-hidden="true"><Taker k={x.by} size={20} /></i>}<b>{whole(x.now)}</b>{x.next && <em>{whole(x.next)}</em>}</span>
             {has && (ph ? <button key="go" type="button" className="ho-go rpc-go" data-move aria-label={`Open ${x.thing.l}`}>{HO_GO}</button>
               : <button key="it" type="button" className="rt-b is-out rpc-it" onClick={(e) => openThing(x.thing, e)}>{x.thing.l}</button>)}

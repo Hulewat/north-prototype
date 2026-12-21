@@ -29,7 +29,7 @@ import { runCommand, voice as voiceBus, VOICE_DEMO, bodyFor, demoFor } from "./v
 import { onIntent } from "./voice-intents.js";
 // arranging your Dashboard is a command like any other: said or typed anywhere, it happens and the bar says what it did
 onIntent((n, raw) => (typeof window !== "undefined" && window.__northHomeCmd ? window.__northHomeCmd(raw) : null));
-import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, landReport, getThis, actLine, keepTask, dueLabel } from "./asks.jsx";
+import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, landReport, getThis, actLine, keepTask, dueLabel, CardEnter } from "./asks.jsx";
 import { SPEC } from "./motion-spec.js";
 import { TAKE, TODAY, planNow, planLine, dayLine, takePlan, planEdit } from "./needs-voice.js";
 import { RoutineCard, proposeDeckReview, proposeMondaySync, proposeAsk, routineSet, ROUTINES, mine } from "./routines.jsx";
@@ -1332,7 +1332,7 @@ function CardIn({ show, live, children }) {
     <motion.div className={live && !done ? "cc-enter" : undefined} initial={live ? { opacity: 0, height: 0 } : false}
       animate={show ? { opacity: 1, height: "auto" } : { opacity: 0, height: 0 }} style={{ overflow: done ? "visible" : "hidden" }}
       transition={{ height: { duration: 0.55, ease: [0.32, 0.72, 0, 1] }, opacity: { duration: 0.25, ease: [0.22, 1, 0.36, 1] } }}
-      onAnimationComplete={() => show && setDone(true)}>{children}</motion.div>
+      onAnimationComplete={() => show && setDone(true)}><CardEnter.Provider value={{ live, show }}>{children}</CardEnter.Provider></motion.div>
   );
 }
 // a card North brings with its words (the plan, where they stand): it comes in as the last of the words land, opening its room from
@@ -3923,9 +3923,11 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                     // talking with people: the window says who, before the first message too (the names already in the field)
                     const live = chat && chat !== "__new" ? pplOf(chat) : peopleIn(val), ppl = live.filter((k) => k !== "sam" && PEOPLE[k]);
                     return ppl.length ? <span className="ch-ppl"><Stack ids={ppl} size={16} face={(w, sz) => <PFace id={w} size={sz} />} /><b>{andList(ppl.map((k) => PEOPLE[k].n))}</b></span>
-                      // the conversation's own name is the head's title, renamed where it is (Claude's head); a new chat has none yet
+                      // the conversation's own name is the head's title, renamed where it is (Claude's head); a new chat has none yet, and
+                      // Ask North's home says nothing there (Seth, Dec 21: "we don't need this here on the chat home screen"); docked over
+                      // a page, the panel still says whose it is
                       : (() => { const c = chat && chat !== "__new" ? chats.find((x) => x.id === chat) : null;
-                        return c ? <ChatTitle key={c.id} t={c.title} onRename={(t) => setTitleOv((o) => ({ ...o, [c.id]: t }))} /> : <b>North</b>; })(); })()}
+                        return c ? <ChatTitle key={c.id} t={c.title} onRename={(t) => setTitleOv((o) => ({ ...o, [c.id]: t }))} /> : state === "full" ? null : <b>North</b>; })(); })()}
                 {(crew[chat] || []).length > 0 && <span className="ch-crew" title={`In this conversation: ${crew[chat].map((x) => AGENTS[x].n).join(", ")}`}>{crew[chat].map((x, i) => <span key={x} style={{ zIndex: 9 - i }}><AgentMark id={x} size={16} /></span>)}</span>}
                 <span className="chat-spacer" />
                 {/* everything you're watching: check it, switch any of it off or back on */}
