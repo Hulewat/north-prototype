@@ -810,6 +810,9 @@ async function naSteer(id, note) {
   return steerLocal(j, note); }
 if (typeof window !== "undefined") window.__northAgents = {
   Made: (p) => <PeekMade {...p} />, steer: (id, note) => naSteer(id, note),
+  // a hand-off reported done (asks.jsx landReport): its job is done too, so opening it from the report shows the finished work,
+  // never a job still at 67% under a row that says Done
+  finish(title) { naUpdate((js) => js.map((j) => (j.t === title && j.st !== "done" ? { ...j, st: "done", prog: 1, at: "Just now" } : j))); },
   JobWork: (p) => <JobWork {...p} />,
   // a job's chart on its own, for the job card on the Agents page (the card already says the title and where it stands)
   Viz: ({ id }) => { const j = naJobs().find((x) => x.id === id); if (!j || !rowOf(j).row) return null; const outbound = LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");

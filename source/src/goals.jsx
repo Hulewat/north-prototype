@@ -535,10 +535,12 @@ function MoreRow({ more, n, who, onClick }) {
 // in Ask North. Nothing is done on the spot (it reaches other people), so it never ticks a row here
 // its move: an arrow in a circle, so the line stays one line on the phone (Seth, Dec 20: "have it be an arrow ... arrow with a circle")
 export const HO_GO = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>;
+// four faces at most: the people first, and an agent among them when one takes any (Seth, Dec 20: "4 profiles including an agent");
+// the phone's card draws the same faces (mday.jsx HandAll)
+export const handFaces = (ways) => { const all = [...new Set(ways.map((x) => x.by).filter(Boolean))], ag = all.filter((k) => AGENTS[k]), ppl = all.filter((k) => !AGENTS[k]);
+  return ag.length ? [...ppl.slice(0, 3), ag[0]] : ppl.slice(0, 4); };
 function TakeRow({ ways, total, onGo }) {
-  // four faces at most: the people first, and an agent among them when one takes any (Seth, Dec 20: "4 profiles including an agent")
-  const all = [...new Set(ways.map((x) => x.by).filter(Boolean))], ag = all.filter((k) => AGENTS[k]), ppl = all.filter((k) => !AGENTS[k]);
-  const who = ag.length ? [...ppl.slice(0, 3), ag[0]] : ppl.slice(0, 4);
+  const who = handFaces(ways);
   // a card in North's own blues, held subtle, the way North offers to take something on (Seth, Dec 20: "this should be a card ...
   // the clean blue gradient"; "more subtle and be in the north gradient"), above the list it speaks for; the same card heads the phone's Your Day (mday.jsx HandAll)
   return (
@@ -827,6 +829,10 @@ function sayItem(x, st, { open, aside } = {}) { const mv = x.mv, rec = mv.rec;
 export const prepItem = (p, phone) => ({ k: p.k, t: p.t, who: p.who, can: false,
   goTo: () => { if (phone) { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:open-meeting", { detail: p.key })), 450); return; }
     dispatchEvent(new CustomEvent("north:go", { detail: "meetings" })); setTimeout(() => dispatchEvent(new CustomEvent("north:cal-open", { detail: p.key })), 700); } });
+// the agents' takes as the phone draws them (mchat.jsx Calls): the same moves and the same state as desktop's list, so the phone's
+// Your Day has every task desktop's has (Seth, Dec 21: "yes match desktop")
+export const takeItems = () => needsOf(S).filter((x) => x.take && !S.own[x.id]).map((x) => ({ ...sayItem(x, S), mv: x.mv }));
+export const useGoalsState = () => useS();
 // with no list on screen (a team page, a deck), "take care of these" plans everything that needs her
 if (typeof window !== "undefined") addSayGlobal(() => (getWho() === "seth" && !document.querySelector(".mx") ? { items: [...meetingPrep().map((p) => prepItem(p)), ...needsOf(S).filter((x) => !S.own[x.id]).map((x) => sayItem(x, S))] } : null));
 // the row for it on Your Day: who asked, the task, and Open (its meeting opens where the task's card is)

@@ -3202,30 +3202,30 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 
 /* the work at the top of its own conversation: title, where it stands, the chart, what came out. Quiet frame, no card chrome */
 .chat-shell .ch-work { padding: 4px 0 18px; margin-bottom: 6px; border-bottom: 1px solid rgba(9,53,85,.08); }
-.chat-shell .jw { background: none !important; }
-.chat-shell .jw-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-.chat-shell .jw-st { display: inline-flex; align-items: center; gap: 6px; } .chat-shell .jw-st i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
-.chat-shell .jw-h b { font-size: 15px; line-height: 21px; font-weight: 600; color: var(--navy); }
-.chat-shell .jw-st { font-size: 12px; line-height: 16px; color: rgba(9,53,85,.5); white-space: nowrap; }
-.chat-shell .jw-st.is-need { color: var(--coral, #e8604c); }
-.chat-shell .jw-viz { margin: 0 -2px; }
+:is(.chat-shell, .mjobp-work) .jw { background: none !important; }
+:is(.chat-shell, .mjobp-work) .jw-h { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+:is(.chat-shell, .mjobp-work) .jw-st { display: inline-flex; align-items: center; gap: 6px; } :is(.chat-shell, .mjobp-work) .jw-st i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .7; }
+:is(.chat-shell, .mjobp-work) .jw-h b { font-size: 15px; line-height: 21px; font-weight: 600; color: var(--navy); }
+:is(.chat-shell, .mjobp-work) .jw-st { font-size: 12px; line-height: 16px; color: rgba(9,53,85,.5); white-space: nowrap; }
+:is(.chat-shell, .mjobp-work) .jw-st.is-need { color: var(--coral, #e8604c); }
+:is(.chat-shell, .mjobp-work) .jw-viz { margin: 0 -2px; }
 /* a job's running-total ticks, in a thread on any page (the Agents page's own sheet only reaches its own page) */
-.chat-shell .jw { --trk: var(--line); }
-.chat-shell .jw .jv { width: 100%; margin-top: 4px; } .chat-shell .jw .jv svg { display: block; overflow: visible; }
-.chat-shell .jw .jv svg.tk { width: 100%; height: 22px; }
-.chat-shell .jw .tk-off { stroke: rgba(9,53,85,.28); stroke-width: .6; }
-.chat-shell .jw .jv-k { position: relative; height: 18px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--mute); font-variant-numeric: tabular-nums; }
-.chat-shell .jw .jv-k span { position: absolute; top: 0; white-space: nowrap; font-weight: 500; }
-.chat-shell .jw .jv-k.is-up { margin: 0 0 8px; }
-.chat-shell .jw .jv-lg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; font-size: 12px; line-height: 16px; color: var(--ink); }
-.chat-shell .jw .jv-lg span { display: inline-flex; align-items: center; gap: 7px; }
+:is(.chat-shell, .mjobp-work) .jw { --trk: var(--line); }
+:is(.chat-shell, .mjobp-work) .jw .jv { width: 100%; margin-top: 4px; } :is(.chat-shell, .mjobp-work) .jw .jv svg { display: block; overflow: visible; }
+:is(.chat-shell, .mjobp-work) .jw .jv svg.tk { width: 100%; height: 22px; }
+:is(.chat-shell, .mjobp-work) .jw .tk-off { stroke: rgba(9,53,85,.28); stroke-width: .6; }
+:is(.chat-shell, .mjobp-work) .jw .jv-k { position: relative; height: 18px; margin-top: 8px; font-size: 12px; line-height: 16px; color: var(--mute); font-variant-numeric: tabular-nums; }
+:is(.chat-shell, .mjobp-work) .jw .jv-k span { position: absolute; top: 0; white-space: nowrap; font-weight: 500; }
+:is(.chat-shell, .mjobp-work) .jw .jv-k.is-up { margin: 0 0 8px; }
+:is(.chat-shell, .mjobp-work) .jw .jv-lg { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-bottom: 14px; font-size: 12px; line-height: 16px; color: var(--ink); }
+:is(.chat-shell, .mjobp-work) .jw .jv-lg span { display: inline-flex; align-items: center; gap: 7px; }
 /* the legend's keys, drawn like the marks they stand for */
 .jv-sw { display: inline-block; flex: none; }
 .jv-sw.is-area { width: 10px; height: 10px; background: repeating-linear-gradient(90deg, currentColor 0 1.5px, transparent 1.5px 3.5px); }
 .jv-sw.is-line { width: 12px; height: 1.25px; background: var(--coral); }
 .jv-sw.is-dash { width: 12px; height: 0; border-top: 1.25px dashed currentColor; }
 .jv-sw.is-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--coral); }
-.chat-shell .jw-r { margin: 0 0 12px; font-size: 14px; line-height: 22px; color: var(--ink, var(--graphite)); }
+:is(.chat-shell, .mjobp-work) .jw-r { margin: 0 0 12px; font-size: 14px; line-height: 22px; color: var(--ink, var(--graphite)); }
 
 /* the job card's menu is North's menu (same as the chat's): white, hairline edge, soft drop, navy type, left aligned */
 .agx.jm-host .cd-menu { top: 44px; right: 16px; min-width: 190px; padding: 4px !important; border-radius: 10px !important; background: #fff !important; border: 0.5px solid var(--edge); box-shadow: 0 16px 32px -16px rgba(9,53,85,.35) !important; z-index: 6; }
@@ -3248,9 +3248,9 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 .home-page .hello h1 { transition: opacity .3s, filter .3s; }
 @media (min-width: 700px) { .home-page .hello h1 { font-size: 36px; } } /* Home's greeting a step under the 40px page titles (phones keep their own sizes) */
 
-.chat-shell .jw-finds { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-.chat-shell .jw-finds .jw-r { margin: 0; }
-.chat-shell .jw-x { margin: 2px 0 0; padding-left: 18px; font-size: 14px; line-height: 22px; color: var(--ink, var(--graphite)); }
+:is(.chat-shell, .mjobp-work) .jw-finds { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+:is(.chat-shell, .mjobp-work) .jw-finds .jw-r { margin: 0; }
+:is(.chat-shell, .mjobp-work) .jw-x { margin: 2px 0 0; padding-left: 18px; font-size: 14px; line-height: 22px; color: var(--ink, var(--graphite)); }
 
 /* the work's tray sits under its findings, like every answer's */
 .chat-shell .ch-msg.ch-work { display: block; }
@@ -4723,7 +4723,7 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .rt-d { margin: 3px 0 0; font-size: 14px; line-height: 21px; color: var(--ink); }
 .rt.is-quiet .rt-d { margin: 0; }
 .rt-acts { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; padding: 0 16px; }
-.rt-b { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--paper); color: var(--navy); font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; }
+.rt-b, .mx .rt-b { height: 32px; padding: 0 14px; border: 0; border-radius: 6px; background: var(--paper); color: var(--navy); font: inherit; font-size: 13px; line-height: 18px; font-weight: 500; cursor: pointer; }
 .rt-b.is-pri { background: var(--navy); color: #fff; }
 /* a routine card: Approve and Edit it; Not this is the × top right; the title opens what it would make */
 .rt-see { all: unset; cursor: pointer; display: inline-block; margin-top: 8px; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--navy); } .rt-see:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -8135,6 +8135,8 @@ p.mmt-by { margin: 14px 0 0; }
 .mneed { gap: 20px !important; }
 /* an agent's job, opened as a page: what it's doing (shimmering), its working mark in a frame like a need's, then its steps */
 .mjobp { display: flex; flex-direction: column; gap: 20px; padding-top: 4px; }
+/* a finished job opened on the phone: desktop's own work block (JobWork), its findings a list as on desktop */
+.mjobp-work .jw-x { list-style: disc; }
 .mjobp-t { margin: 0; font-size: 24px; line-height: 32px; font-weight: 600; color: var(--navy); letter-spacing: -.01em; }
 .mgrow-in { display: flex; flex-direction: column; gap: 20px; }
 /* a task, opened: its title, then the thing itself (the three visuals side by side, as Marco draws them), the moment it was asked */
@@ -9544,7 +9546,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
    feedback here gradient ... like the ask north gradient") */
 .rpc .mtc-nm em { width: fit-content; max-width: 100%; color: transparent; -webkit-background-clip: text; background-clip: text;
   background-image: linear-gradient(95deg, var(--navy-fill) 0%, var(--azure) 55%, var(--teal) 100%); }
-.rpc .rpc-it { flex: none; margin-right: 8px; white-space: nowrap; } /* the thing: the system's outlined button (.rt-b.is-out), named for what it is, 16 in like the words */
+.rpc .rpc-it, .rpc .rpc-go { flex: none; margin-right: 8px; white-space: nowrap; } .rpc .rpc-row { cursor: pointer; } /* the thing: the system's outlined button (.rt-b.is-out), named for what it is, 16 in like the words */
 .plc-hd + .mtc-q.plc-h { margin-top: 10px; } /* risen on the phone, a label right under the title stands off it as a row's words do */
 .plc .plc-take > li { position: relative; }
 /* Still yours under the rows sits twice as far from them as from its own; once every row has gone, it heads the card */
@@ -9585,6 +9587,10 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .mx .plc .plc-take > li > :is(.plc-mv, .plc-st) { display: none; } /* the phone has no pointer to be on a row: a tap opens it, with the same moves as words. Its stand-in for the move goes too: it
    took the ×'s place while handing off and narrowed the words, so long rows wrapped a line taller mid-flight and the stack landed
    33px off where In progress sat (Seth, Dec 20: "the mobile animation is janky") */
+/* the plan as two cards (Seth, Dec 21): what North takes care of, then what needs your eyes, each its own surface with the group step
+   between them; the second card's label is its first line */
+.plc-pair { display: flex; flex-direction: column; gap: var(--step-group, 12px); }
+.plc-yc .plc-h { margin-top: 0; }
 .plc-tm { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 /* the system's outlined button wherever the card is: the phone's chat sets its own type and zeroes a button's padding, so the pair
    came out 16px with the words touching its edge (Seth, Dec 20: "this is janky buttons") */
@@ -9608,9 +9614,9 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc-yours li > button, .plc-yours li > span { min-height: 56px; padding-block: 10px; }
 .plc-yours li > span { display: flex; align-items: center; gap: 10px; padding-inline: 16px; box-shadow: 0 .5px 0 var(--mt-line); }
 .plc-yours b { flex: 1; min-width: 0; }
-/* a Still yours row that opens is one text and its arrow: a text move, so navy like its arrow (lint 27b; DESIGN-RULES "moves are
-   navy"). It takes you to where you do it */
-.plc-yours li > button b { color: var(--navy); }
+/* a Needs your eyes row that opens is a row you can open: its words are words, the arrow is the move (lint 27c; Seth, Dec 21: "why is
+   needs you in blue but the others are in black"). It takes you to where you do it */
+.plc-yours li > button b { color: var(--words); } .plc-yours li > button i { color: var(--navy); }
 .mtc-go.is-done:disabled { cursor: default; } .mtc-go.is-done:disabled span, .mtc-go.is-done:disabled svg { opacity: 1; }
 .mtc-rise { position: absolute; z-index: 97; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 96px); max-height: calc(100% - 160px); overflow-y: auto; border-radius: 10px; touch-action: none; }
 .mtc-rise .mtc-x { width: 36px; height: 36px; right: 6px; } /* its centre on the rows' × (24px in), one column of them */

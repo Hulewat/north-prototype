@@ -11,7 +11,7 @@ import { measure } from "./mmotion.js";
 import { NorthAsk } from "./mhome.jsx";
 import { Face } from "./work.jsx";
 import { dayAgenda, NOW_MIN, dayBrief, isDone, useSt, TODAY, Seg2, DueStrip, meetingTasksLeft, meetingPrep } from "./meetings.jsx";
-import { Av, nameOf, DotSphere, LetterLight, HO_GO, prepItem } from "./goals.jsx";
+import { Av, nameOf, DotSphere, LetterLight, HO_GO, prepItem, takeItems, handFaces } from "./goals.jsx";
 import { SPEC as MSPEC } from "./motion-spec.js";
 import { toast } from "./mchat.jsx";
 import { BOOKED, onBooked, bookedChanged, workOf, book } from "./booked.js";
@@ -232,10 +232,12 @@ function NewMeeting({ init, onClose }) {
 function HandAll() {
   const left = useCallsLeft(), [p, setP] = useState(null);
   useEffect(() => { const t = setTimeout(() => setP(planNow()), 0); return () => clearTimeout(t); }, [left]);
-  const n = p ? p.take.length : 0; if (n < 2) return null; const who = [...new Set(p.take.map((x) => x.by).filter(Boolean))].slice(0, 2);
+  const n = p ? p.take.length : 0; if (n < 2) return null; const who = handFaces(p.take);
   // the whole card is the move (a tap anywhere on it), counted in the title's own word: tasks (Seth, Dec 20: "on the phone i should be
   // able to click anywhere this should say 4 tasks can be handed off")
-  const total = left + meetingTasksLeft(), go = () => dispatchEvent(new Event("north-m:plan"));
+  // the conversation grows out of the card, as everything on the phone opens out of what you tapped (Seth, Dec 21: "it just jumps me
+  // to this instantly ... we need it to animate on")
+  const total = left + meetingTasksLeft(), go = (e) => dispatchEvent(new CustomEvent("north-m:plan", { detail: { from: measure(e.currentTarget) } }));
   return (<motion.button type="button" className="ho-card" aria-label={`Hand off ${n} tasks`} style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s` }} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} whileTap={{ scale: 0.985 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} onClick={go}>
     <span className="ho-f">{who.map((k) => <Av key={k} k={k} size={22} />)}</span>
     <b>{n === total ? `All ${n} tasks can be handed off` : `${n} tasks can be handed off`}</b>
@@ -266,7 +268,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
   const line = dayBrief(useCallsLeft()); // desktop's title: what needs you, and when you're free
   // said to (needs-voice.js): "next" opens the next call, "do it" makes it, "not now" snoozes it, "take care of these" plans them
   const callsR = useRef(null);
-  useSayList("m-calls", { el: callsR, items: [...meetingPrep().map((p) => prepItem(p, true)), ...callItems((m) => setDec({ k: m.k, from: callFrom(m.k) }))] });
+  useSayList("m-calls", { el: callsR, items: [...meetingPrep().map((p) => prepItem(p, true)), ...callItems((m) => setDec({ k: m.k, from: callFrom(m.k) })), ...takeItems()] });
   // a meeting asked for by its key (a row of the plan in the chat for the tasks it left you): it opens here, out of its block
   useEffect(() => { const f = (ev) => { const e = today.items.find((x) => x.k === ev.detail); if (!e) return; setView("day"); setDay(0);
       setTimeout(() => { const el = document.querySelector(`.mday-ev[data-k="${e.k}"]`); openEv(e, el); }, 300); };

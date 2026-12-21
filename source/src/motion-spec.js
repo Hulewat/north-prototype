@@ -157,6 +157,7 @@ const SPEC = {
     close: ["A meeting closes", { type: "easing", duration: 0.32, ease: [0.45, 0, 0.15, 1] }, ".mg-full, .mg-ev"],
   }, ".mg-calc, .mg-left"],
   say: ["Saying it to what needs you (needs-voice.js)", {
+    fold: ["The plan: a row opening to say why, or folding shut (as an opened row lifts on its own, under it) (s)", [0.26, 0.12, 0.6, 0.02]],
     lift: ["The plan: the rows lifting off the list, all at once (s)", [0.32, 0.15, 1, 0.02]],
     gather: ["The plan: more than one, the lifted rows gathering into one stack where the first was (s)", [0.46, 0.2, 1.2, 0.02]],
     travel: ["The plan: the stack (or the one row) moving down to In progress as the list closes under it (s)", [0.6, 0.2, 1.4, 0.02]],

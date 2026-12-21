@@ -13,7 +13,8 @@ import { motion, AnimatePresence, useMotionValue, useTransform, animate } from "
 import { MChat, CHATS, CONV_LIST, CONV_FILES, ToastHost, ShareSheet, sendToPeople, toast } from "./mchat.jsx";
 import { PHOTOS } from "./photos.js";
 import { MHome } from "./mhome.jsx";
-import { MWork } from "./mwork.jsx";
+import { MWork, JobPage } from "./mwork.jsx";
+import { getWho } from "./seat.js";
 import { MDay } from "./mday.jsx";
 import { MTeam } from "./mteam.jsx";
 import { MHealth } from "./mhealth.jsx";
@@ -21,7 +22,7 @@ import { MAgents } from "./magents.jsx";
 import { MSettings } from "./msettings.jsx";
 import { FileHost, FILE_OF, showFile } from "./files.jsx";
 import { MotionCtx } from "./visuals.jsx";
-import { MCTX } from "./mmotion.js";
+import { MCTX, tOpen } from "./mmotion.js";
 import { AGENTS } from "./agents.jsx";
 import { PEOPLE } from "./team-talk.js";
 import { NorthLogo } from "./marks.jsx";
@@ -136,11 +137,21 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
     if (d && d.kind === "msg") { const id = sendToPeople(d.to, d.text, d.conv && d.conv.key); openIn({ id }); return; }
     pageIn("day"); if (!d) setTimeout(() => dispatchEvent(new CustomEvent("north-m:see-meeting", { detail: r })), 380); };
   useEffect(() => { const f = (e) => e.detail && openIn({ id: e.detail }); addEventListener("north-m:open-chat", f); return () => removeEventListener("north-m:open-chat", f); }, []);
+  const [jb, setJb] = useState(null), [jbN, setJbN] = useState(0);
+  useEffect(() => { const f = (e) => { const A = window.__northAgents, d = e.detail || {}, j = A && A.jobs().find((x) => x.id === d.id); if (!j) return;
+      setJb({ c: { k: `job-${j.id}`, kind: "job", j, d: A.detail ? A.detail(j.id) : null, t: j.t, face: j.ag, fk: "Task" }, from: d.from || null, k: Date.now() }); };
+    addEventListener("north-m:open-job", f); return () => removeEventListener("north-m:open-job", f); }, []);
   const onBack = hist.length ? goBack : null;
   useEffect(() => { const f = (e) => pageIn(e.detail); addEventListener("north-m:page", f); return () => removeEventListener("north-m:page", f); }, []);
   // Your Day's Hand off (mday.jsx HandAll): the plan rises, as if you'd said it
   const askR = useRef(null); askR.current = ask;
-  useEffect(() => { const f = () => askR.current && askR.current("take care of these"); addEventListener("north-m:plan", f); return () => removeEventListener("north-m:plan", f); }, []);
+  // from its card, the conversation grows out of the card's box (GrowPage's own timing) over the page, which stays put under it
+  // until it's covered; the page learns it's being grown over a frame before it leaves, so its exit waits
+  const [grow, setGrow] = useState(null);
+  useEffect(() => { const f = (e) => { const from = e.detail && e.detail.from; if (!from) { askR.current && askR.current("take care of these"); return; }
+      setGrow(from); requestAnimationFrame(() => askR.current && askR.current("take care of these")); };
+    addEventListener("north-m:plan", f); return () => removeEventListener("north-m:plan", f); }, []);
+  const under = grow ? { opacity: 0, transition: { duration: 0.01, delay: T.open } } : { opacity: 0 }; // a page a conversation grows over
   // someone tapped in a team's art (desktop's K bubble, addressed to them): on the phone it's that message, started in the chat
   useEffect(() => { const f = (e) => e.detail && e.detail.text && openIn({ draft: e.detail.text }); addEventListener("north:summon", f); return () => removeEventListener("north:summon", f); }, []);
   // a page you went into: once it scrolls, its top gets the paper band, so the title and tabs pass under Back and the tools instead
@@ -174,7 +185,7 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
       <motion.div className="mx-back" style={{ scale: back.scale, filter: back.blur, borderRadius: back.r }}>
         <AnimatePresence initial={false} mode="popLayout">
           {view === "day"
-            ? <motion.div key="day" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+            ? <motion.div key="day" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={under} transition={{ duration: 0.22 }}>
                 <MDay onMenu={show} onBack={onBack} onAsk={ask} onPage={pageIn} onDraft={(t) => openIn({ draft: t })} /></motion.div>
             : view === "work"
             ? <motion.div key="work" className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
@@ -194,12 +205,23 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
             : view === "home"
             ? <motion.div key={"home" + replay} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
                 <MHome onMenu={show} onBack={onBack} onAsk={ask} onDecision={(k) => openIn({ dec: k })} onNorth={() => openIn({})} /></motion.div>
-            : <motion.div key={"c" + n} className="mx-view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+            : <motion.div key={"c" + n} className="mx-view" exit={{ opacity: 0 }} transition={{ duration: 0.22 }}
+                // (the window opens by one number, --g 0 → 1: a clip-path string with a side the browser folds away won't tween)
+                style={grow ? { zIndex: 2, clipPath: `inset(calc(${grow.t}px * (1 - var(--g))) calc(${grow.W - grow.l - grow.w}px * (1 - var(--g))) calc(${grow.H - grow.t - grow.h}px * (1 - var(--g))) calc(${grow.l}px * (1 - var(--g))) round calc(12px * (1 - var(--g))))` } : null}
+                initial={grow ? { opacity: 1, "--g": 0 } : { opacity: 0 }}
+                animate={grow ? { opacity: 1, "--g": 1, transition: tOpen() } : { opacity: 1 }}
+                onAnimationComplete={() => { if (grow) { setGrow(null); } }}>
+                {/* the card itself, fading as the conversation opens out of it (GrowPage's ghost) */}
+                {grow && <motion.div className={`mhd-ghost ${grow.cls}`} style={{ top: grow.t, left: grow.l, width: grow.w, height: grow.h, flexDirection: "row", zIndex: 3, margin: 0 }} aria-hidden="true"
+                  dangerouslySetInnerHTML={{ __html: grow.html }} initial={{ opacity: 1 }} animate={{ opacity: 0, transition: { duration: 0.15, ease: [0.4, 0, 1, 1] } }} />}
                 <MChat seed={seed} framed={framed} onMenu={show} onBack={onBack} onNew={() => { setSeed({}); setN((v) => v + 1); }} onOpenChat={(k) => openIn({ conv: k })} /></motion.div>}
         </AnimatePresence>
       </motion.div>
       {/* one place for every toast (under the header, out of the thumb's way), and the share sheet any card can open */}
       <ToastHost /><ShareSheet />
+      {/* an agent's work opened from anywhere on the phone (a report's "Orin’s list"): Work's own job page, grown out of what you tapped */}
+      <MotionCtx.Provider value={MCTX}><AnimatePresence>{jb && <JobPage key={jb.k} c={jb.c} from={jb.from} me={getWho() === "sam" ? "sam" : "seth"} noteN={jbN} onBack={() => setJb(null)}
+        onSend={(x) => { const A = window.__northAgents; A && A.steer && A.steer(jb.c.j.id, x); setJbN((v) => v + 1); toast(`${AGENTS[jb.c.face] ? AGENTS[jb.c.face].n : "They"} has your note`); }} />}</AnimatePresence></MotionCtx.Provider>
       <AnimatePresence>{mt && <MeetRise key={mt.k} d={mt.d} onClose={() => setMt(null)}
         onBooked={booked} />}</AnimatePresence>
       {menu && <Menu p={p} leaving={leaving} onClose={hide} open={open} home={home} page={page} at={view} />}

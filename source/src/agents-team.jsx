@@ -51,7 +51,7 @@ export function RoutineTiles({ k, name }) {
 // what's next), then the conversation about it with whoever's doing it. A question gets an answer; anything else is a note that
 // goes into the job (naSteer) and they say what they'll change. The talk stays with the job if you close it
 const TALK = {};
-const hello = (st) => st === "done" ? "Ask me anything about this, or tell me what to change and I’ll bring back a new version." : st === "run" ? "I’m still on this. Ask how it’s going, or steer it." : "This is next for me. Ask about it, or tell me what to change before I start.";
+export const hello = (st) => st === "done" ? "Ask me anything about this, or tell me what to change and I’ll bring back a new version." : st === "run" ? "I’m still on this. Ask how it’s going, or steer it." : "This is next for me. Ask about it, or tell me what to change before I start.";
 const SD = { done: <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 6.2 5 8.5l4.5-5" /></svg> };
 function JobCard({ c, open, onToggle, lead }) {
   useTicker(700);

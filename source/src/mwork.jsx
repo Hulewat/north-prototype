@@ -10,7 +10,8 @@ import { talk } from "./team-talk.js";
 import { useWho } from "./seat.js";
 import { Peek, LetterLight, DotSphere, useTick, useGoals, steerRun } from "./goals.jsx";
 import { workModel, live, Bar, Pic, Face, nameOf, ABOUT, open_, kindOfFile, MAKE, MOVES, doing, rankNow } from "./work.jsx";
-import { MenuBtn, keep, UPS, addFiles, toast, AskFoot, GrowPage } from "./mchat.jsx";
+import { MenuBtn, keep, UPS, addFiles, toast, AskFoot, GrowPage, AgentSays } from "./mchat.jsx";
+import { hello } from "./agents-team.jsx";
 import { measure } from "./mmotion.js";
 import { useSayList } from "./needs-voice.js";
 import { showFile } from "./files.jsx";
@@ -36,8 +37,15 @@ const Working = ({ c, L, size }) => <span className="wk-task wk-job"><DotSphere 
 const PASS = 4.2; // a title's shimmer: one sweep in about four seconds (a short line at the long-step pace looked stalled)
 // ---- an agent's job, opened: a page like every other you go into (slides in from the right, Back top left). What it's doing,
 // its working mark, every step so far, and the bar at the foot is the agent's: what you write goes to them as a note
-function JobPage({ c, from, me, noteN, onBack, onSend }) {
+export function JobPage({ c, from, me, noteN, onBack, onSend }) {
   useTick(true); const L = live(c), who = nameOf(c.face, me);
+  // finished, it opens as what they made, the way desktop opens it (chat.jsx's job thread): Done, the work itself (desktop's own
+  // JobWork), and their line under it; the bar asks them about it (Seth, Dec 21: "i want to see what it looks like clicking into a
+  // finished task")
+  const A = typeof window !== "undefined" && window.__northAgents, jn = c.kind === "job" && A ? A.jobs().find((x) => x.id === c.j.id) : null;
+  if (jn && jn.st === "done") return <GrowPage from={from} label={jn.t} onBack={onBack} foot={<AskFoot about={jn.t} placeholder={`Ask ${who} about this…`} onSend={onSend} />}
+    blocks={[<h1 className="mjobp-t">{jn.t}</h1>, <div className="mjobp-work">{A.JobWork({ id: jn.id })}</div>,
+      <AgentSays m={{ agent: jn.ag, take: { t: hello("done") }, seen: true }} />]} />;
   return <GrowPage from={from} label={c.t} onBack={onBack} foot={<AskFoot about={c.t} placeholder={`Tell ${who} what to change…`} onSend={onSend} />}
     blocks={[<h1 className="mjobp-t"><LetterLight text={doing(c)} pass={PASS} /></h1>, <span className="mneed-media mjobp-mark"><Working c={c} L={L} size={88} /></span>,
       <div className="mjobp-steps"><Peek key={noteN} c={c} title={false} flat /></div>]} />;

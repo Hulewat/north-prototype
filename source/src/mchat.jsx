@@ -4,7 +4,7 @@
 // The card is the phone's own build of the desktop chart: a grey shell (#ededed, 8px corners) holding the paper surface
 // (7px corners) inset 1px, so the surface's rounded bottom sits over the footer; the footer has the stacked inner shadows.
 // Every chart answers your thumb: press and drag to read any day or tick, let go on it and "Ask ›" hands that reading to North.
-import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, getThis, titleOf, actLine, keepTask, dueLabel } from "./asks.jsx";
+import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, landReport, getThis, titleOf, actLine, keepTask, dueLabel } from "./asks.jsx";
 import { SPEC } from "./motion-spec.js";
 import { dropTask } from "./booked.js";
 import { dayAgenda, NOW_MIN, meetingPrep } from "./meetings.jsx";
@@ -25,7 +25,7 @@ import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStrea
 import { useWho } from "./seat.js";
 import { MotionCtx } from "./visuals.jsx";
 import { TAKES, Words, AGENT_IDS, CORE_IDS, takesFor, agentsIn, OrbStack, huddleFor } from "./agents.jsx";
-import { DotSphere, LetterLight, prepItem } from "./goals.jsx";
+import { DotSphere, LetterLight, prepItem, takeItems, useGoalsState } from "./goals.jsx";
 import { AGENTS, Orb } from "./agents.jsx";
 import { NorthLogo } from "./marks.jsx";
 import { GOAL_TILES, GOAL_IDS } from "./goals.jsx";
@@ -495,7 +495,8 @@ export const snoozeLine = (k) => `Back at ${clock(NOW_MIN + SNOOZE_MIN)}${BACK_I
 const snooze = (k) => { DONE.aside[k] = true; DONE.on.forEach((f) => f()); };
 const decided = (k, how) => { if (!DONE[how][k]) DONE[how][k] = true; DONE.on.forEach((f) => f()); };
 // how many calls are still waiting on you (Your Day's title counts them)
-export const useCallsLeft = () => { useDone(); return DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]).length; };
+// every task on the phone's Your Day: the calls and the agents' takes (desktop's list)
+export const useCallsLeft = () => { useDone(); useGoalsState(); return DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]).length + takeItems().length; };
 // the calls as the voice layer sees them (needs-voice.js): each has a recommendation, so "take care of these" can hand it off;
 // "do it" makes the open one, "not now" snoozes it. `open` is the page's: the call opens out of its card
 export const callItems = (open) => DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]).map((m) => { const rec = m.opts.find((x) => x.rec) || m.opts[0];
@@ -506,7 +507,7 @@ export const callItems = (open) => DECISIONS().filter((m) => !DONE.did[m.k] && !
 export const callFrom = (k) => { const top = document.querySelector(".nmc-dcard:not(.is-under)"); if (!top) return null; const F = measure(top, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b");
   if (F && top.dataset.k !== k) { F.html = ""; F.lab = null; F.val = null; } return F; };
 // on the phone with no calls on screen (a team page), "take care of these" still plans every call waiting on you
-if (typeof window !== "undefined") addSayGlobal(() => (document.querySelector(".mx") ? { items: [...meetingPrep().map((p) => prepItem(p, true)), ...callItems(null)] } : null));
+if (typeof window !== "undefined") addSayGlobal(() => (document.querySelector(".mx") ? { items: [...meetingPrep().map((p) => prepItem(p, true)), ...callItems(null), ...takeItems()] } : null));
 const useDone = () => { const [, t] = useState(0); useEffect(() => { const f = () => t((v) => v + 1); DONE.on.add(f); return () => DONE.on.delete(f); }, []); return DONE; };
 const decideText = () => { const D = DECISIONS().filter((m) => !DONE.did[m.k] && !DONE.aside[m.k]), first = D[0], A = (typeof window !== "undefined" && window.__northAgents) || {}, run = (A.jobs ? A.jobs() : []).filter((j) => j.st === "run" && !j.arch && !j.scale).length;
   if (!first) return `Nothing’s waiting on you. You’ve made every call today.${run ? ` ${run} jobs are moving and nothing’s stuck.` : ""}`;
@@ -535,7 +536,9 @@ export function Calls({ onOpen }) {
   // the tasks today's meetings left you join the same stack, as the same card (Seth, Dec 20: "why aren't these cards"): who asked,
   // the task, which meeting, and its foot opens that meeting, where the task is. After the calls, so a hand-off leaves them on top
   const prep = meetingPrep(), openP = (p) => dispatchEvent(new CustomEvent("north-m:open-meeting", { detail: p.key }));
-  const deck = [...left.map((m) => ({ k: m.k, m })), ...prep.map((p) => ({ k: p.k, p }))];
+  // the agents' takes after the calls, each the same card with the agent's face and its move in the foot ("Let Marco")
+  useGoalsState(); const takes = takeItems();
+  const deck = [...left.map((m) => ({ k: m.k, m })), ...takes.map((t) => ({ k: t.k, t })), ...prep.map((p) => ({ k: p.k, p }))];
   return (
     <div className="nmc-calls">
       <AnimatePresence initial={false}>{settled.map((m) => (
@@ -546,7 +549,14 @@ export function Calls({ onOpen }) {
           <span>{done.did[m.k] ? done.did[m.k] === true ? m.opts[0].done : done.did[m.k] : `Snoozed: ${m.t}. ${snoozeLine(m.k)}.`}</span>{!done.did[m.k] && <button type="button" className="nmc-link" onClick={() => { delete DONE.aside[m.k]; DONE.on.forEach((f) => f()); }}>Undo</button>}</motion.p>))}
       </AnimatePresence>
       {deck.length > 0 && <div className="nmc-stack" style={{ paddingBottom: Math.min(2, deck.length - 1) * 7 }}>
-        <AnimatePresence initial={false} mode="popLayout">{deck.slice(0, 3).map(({ m, p }, i) => p ? (
+        <AnimatePresence initial={false} mode="popLayout">{deck.slice(0, 3).map(({ m, p, t }, i) => t ? (
+          <motion.div key={t.k} data-k={t.k} className={`nmc-dcard${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, deck.length - 1) * 7 - i * 7 : undefined }}
+            initial={{ opacity: 0, top: 21, left: 24, right: 24 }} animate={{ opacity: 1, top: i * 7, left: i * 8, right: i * 8 }} exit={{ opacity: 0, x: -60, transition: { duration: 0.22 } }}
+            transition={{ type: "spring", visualDuration: 0.38, bounce: 0.12 }}>
+            <div className="nmc-dcard-s"><PFace id={t.who} /><span><b>{t.mv.t}</b><small>{t.mv.stake}</small></span></div>
+            <button type="button" className="nmc-dcard-f nmc-cardgo" tabIndex={i ? -1 : 0} onClick={() => { if (!i && t.act) t.act(); }}>
+              <span>{t.mv.act}</span>{BAND_GO}</button>
+          </motion.div>) : p ? (
           <motion.div key={p.k} data-k={p.k} className={`nmc-dcard${i ? " is-under" : ""}`} style={{ zIndex: 3 - i, bottom: i ? Math.min(2, deck.length - 1) * 7 - i * 7 : undefined }}
             initial={{ opacity: 0, top: 21, left: 24, right: 24 }} animate={{ opacity: 1, top: i * 7, left: i * 8, right: i * 8 }} exit={{ opacity: 0, x: -60, transition: { duration: 0.22 } }}
             transition={{ type: "spring", visualDuration: 0.38, bounce: 0.12 }}>
@@ -1159,7 +1169,7 @@ const Working = ({ steps }) => <div className="nmc-north"><AnimatePresence><Stat
 // an agent in the thread, as desktop has it (agents.jsx AgentMsg): the orb arrives and swirls while they think, the name
 // slides in, then "Looking at …" shimmers in their colour; it blurs away and the take arrives word by word, each word
 // landing in the agent's colour and settling into ink. An agent's turn from earlier in the chat just shows
-function AgentSays({ m }) {
+export function AgentSays({ m }) {
   const live = useRef(!m.seen).current; useEffect(() => { if (!m.typing) m.seen = true; }, [m.typing]);
   const tk = m.take || (TAKES[m.k] && TAKES[m.k][m.agent]), a = AGENTS[m.agent], look = tk && tk.src ? tk.src.split(" · ")[0] : "the numbers";
   return (
@@ -1178,15 +1188,14 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine, on
   if (m.agent) return <AgentSays m={m} />;
   if (m.join) return <Join m={m} />;
   if (m.answered) return <Answered m={m} />;
-  // "take care of these" (needs-voice.js): the plan to check, in the conversation as on desktop (chat.jsx), then where they stand
-  if (m.plan) return <motion.div className="nmc-north" initial={m.seen ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>
-    <p className="nmc-ans">{m.t}</p><PlanCard key={m.plan.k} plan={m.plan} done={m.planDone || null} onDone={(r) => onPlanDone && onPlanDone(m, r)} /></motion.div>;
-  if (m.nline) return <motion.div className="nmc-north" initial={m.seen ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }} onAnimationComplete={() => { m.seen = true; }}><p className="nmc-ans">{m.t}</p></motion.div>;
-  if (m.report) return <motion.div className="nmc-north" initial={m.seen ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>
-    <p className="nmc-ans">{m.t}</p><ReportCard items={m.report} /></motion.div>;
-  if (m.meet) return <motion.div className="nmc-north" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}>
-    <p className="nmc-ans">{m.t}</p>{m.meet.kind ? <SendCard init={m.meet} sent={m.sent || null} onSent={(r) => { m.sent = r; if (m.meet.kind === "msg") m.conv = sendToPeople(m.meet.to, m.meet.text, m.meet.conv && m.meet.conv.key); }}
-      onSee={() => { if (m.meet.kind === "msg") dispatchEvent(new CustomEvent("north-m:open-chat", { detail: m.conv })); else dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); }} /> : <MeetCard init={m.meet} onBooked={(r) => { m.booked = r; }} booked={m.booked || null} onSee={(r) => { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:see-meeting", { detail: r })), 380); }} />}</motion.div>;
+  // North's line, then its card: the words talk in as every North answer does (NorthAns: two at a time behind the caret), and the
+  // card comes in once they've landed (Seth, Dec 21: "on mobile it doesn't have the same animation of north talking it just appears
+  // as it does on desktop"). The plan, its edits' replies, Perfect, where they stand, and a meeting or message drafted
+  if (m.plan) return <NorthLine m={m}><PlanCard key={m.plan.k} plan={m.plan} done={m.planDone || null} onDone={(r) => onPlanDone && onPlanDone(m, r)} /></NorthLine>;
+  if (m.nline) return <NorthLine m={m} />;
+  if (m.report) return <NorthLine m={m}><ReportCard items={m.report} /></NorthLine>;
+  if (m.meet) return <NorthLine m={m}>{m.meet.kind ? <SendCard init={m.meet} sent={m.sent || null} onSent={(r) => { m.sent = r; if (m.meet.kind === "msg") m.conv = sendToPeople(m.meet.to, m.meet.text, m.meet.conv && m.meet.conv.key); }}
+      onSee={() => { if (m.meet.kind === "msg") dispatchEvent(new CustomEvent("north-m:open-chat", { detail: m.conv })); else dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); }} /> : <MeetCard init={m.meet} onBooked={(r) => { m.booked = r; }} booked={m.booked || null} onSee={(r) => { dispatchEvent(new CustomEvent("north-m:page", { detail: "day" })); setTimeout(() => dispatchEvent(new CustomEvent("north-m:see-meeting", { detail: r })), 380); }} />}</NorthLine>;
   if (m.build) return <BuildLine m={m} onStep={onStep} />;
   if (m.says) return <NorthSays m={m} />;
   if (m.huddle) return <Huddle m={m} />;
@@ -1207,6 +1216,16 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine, on
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}><Moving /></motion.div>
     </div>);
   return <NorthAns m={m} onAsk={onAsk} onExpand={onExpand} onTake={onTake} onOpen={onOpen} />;
+}
+// a North line with its card (the plan, where they stand, a drafted meeting): the words stream in as NorthAns's do, the card comes in
+// as they land (CardIn), and from history both simply show
+function NorthLine({ m, children }) {
+  const live = useRef(!!m.fresh && !m.seen).current; useEffect(() => { m.seen = true; }, []);
+  const [shown, done] = useStream(m.t || "", live, 38, live);
+  return <div className="nmc-north">
+    <motion.p className="nmc-ans" initial={live ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.25, ease: EASE }}>{live ? shown : m.t}{live && !done && <i className="ch-caret" />}</motion.p>
+    {children && (done || !live) && <CardIn live={live}>{children}</CardIn>}
+  </div>;
 }
 // North's answer, as desktop writes it (chat.jsx Answer): the words stream in two at a time behind a small orb caret; the
 // chart comes in as the last words land (about 90% through), and only once the thread has settled around it, then draws
@@ -1276,8 +1295,8 @@ const postLater = (c, m) => { const f = LIVE.get(c.id); if (f) f(m); else { c.ms
 // handed off: North says it's on it, then comes back in the same conversation with where each one stands (desktop's planBack,
 // chat.jsx). Away from it, the toast's See brings you back to it
 const planBackM = (c, r) => { if (!r || !r.came || !r.came.length) return; const n = r.came.length;
-  setTimeout(() => postLater(c, { id: ++SEQ, nline: true, t: n === 1 ? "Perfect, I’ll take care of it and come back with where it stands." : "Perfect, I’ll take care of these and come back with where they stand." }), 500);
-  setTimeout(() => { postLater(c, { id: ++SEQ, report: r.came, t: reportLine(n) });
+  setTimeout(() => postLater(c, { id: ++SEQ, nline: true, fresh: true, t: n === 1 ? "Perfect, I’ll take care of it and come back with where it stands." : "Perfect, I’ll take care of these and come back with where they stand." }), 500);
+  setTimeout(() => { landReport(r.came); postLater(c, { id: ++SEQ, report: r.came, fresh: true, t: reportLine(n) });
     if (CHATS.cur !== c.id || !LIVE.has(c.id)) toast(n === 1 ? "Here’s where the one you handed off stands" : `Here’s where the ${n} you handed off stand`,
       { l: "See", fn: () => dispatchEvent(new CustomEvent("north-m:open-chat", { detail: c.id })) }); }, SPEC.say[1].report[1][0] * 1000); };
 // a message North sends for you: into the conversation you already have with them, or a new one; returns its id to open
@@ -1290,12 +1309,15 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   CHATS.cur = chat.id; // the conversation on screen: a page you open from here can bring you back to it
   const [msgs, setMsgs] = useState(chat.msgs.filter((m) => !m.working)), [txt, setTxt] = useState(""), [busy, setBusy] = useState(false), [full, setFull] = useState(null);
   const list = useRef(null);
-  const thread = msgs.length > 0, [typing, setTyping] = useState(false); // in the field: the chat home steps aside for what you write
+  // a chat opened with something already said (Your Day's card, a page's ask) is a conversation from its first frame: the empty chat's
+  // greeting never shows for the moment before your words land (it showed through the card the conversation grows out of)
+  const said0 = useRef(!!(seed && seed.text)).current;
+  const thread = msgs.length > 0 || said0, [typing, setTyping] = useState(false); // in the field: the chat home steps aside for what you write
   // Scrolling, as a messaging app has it: the newest content sits just above the bar. As a reply writes itself out and its
   // chart lands, the conversation eases up with it (no blank room, no recalculating, nothing pinned to the top that has to
   // be scrolled away from). When the keyboard rises or the bar grows, the bottom stays exactly where it was. Scroll up
   // yourself and it stops following; come back near the bottom, tap the arrow or send, and it follows again
-  const inner = useRef(null), follow = useRef(true), [down, setDown] = useState(false), glideTo = useRef(null), glideRaf = useRef(0);
+  const inner = useRef(null), follow = useRef(true), held = useRef(false), [down, setDown] = useState(false), glideTo = useRef(null), glideRaf = useRef(0);
   const cap = useRef(null), CAP_TOP = 92; // a chart's title lands 92px from the top: just under the header
   const end = () => { const el = list.current; return el ? Math.max(0, el.scrollHeight - el.clientHeight) : 0; };
   const capAt = () => { const el = list.current, c = cap.current; if (!el || !c || !c.isConnected) return Infinity; return el.scrollTop + c.getBoundingClientRect().top - el.getBoundingClientRect().top - CAP_TOP; };
@@ -1304,7 +1326,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
   const glide = () => { const el = list.current; if (!el || glideRaf.current) return;
     const step = () => { const t = bottom(), d = t - el.scrollTop; if (!follow.current) { glideRaf.current = 0; return; } if (Math.abs(d) < 0.8) { el.scrollTop = t; glideRaf.current = 0; return; } el.scrollTop += d * 0.18; glideRaf.current = requestAnimationFrame(step); };
     glideRaf.current = requestAnimationFrame(step); };
-  const check = () => { const el = list.current; if (!el) return; if (cap.current && el.scrollTop > capAt() + 8) cap.current = null; /* you read on past the chart: the bottom is yours again */ const gap = bottom() - el.scrollTop, rest = end() - el.scrollTop; setDown(rest > 72 && !follow.current && cap.current == null); /* only once you have scrolled away yourself: never while the thread catches up, and never while a new chart is held at the top (its foot and its action are right above the bar) */ if (!follow.current && gap < 24) follow.current = true; };
+  const check = () => { const el = list.current; if (!el) return; if (cap.current && el.scrollTop > capAt() + 8) cap.current = null; /* you read on past the chart: the bottom is yours again */ const gap = bottom() - el.scrollTop, rest = end() - el.scrollTop; setDown(rest > 72 && !follow.current && cap.current == null); /* only once you have scrolled away yourself: never while the thread catches up, and never while a new chart is held at the top (its foot and its action are right above the bar) */ if (!follow.current && !held.current && gap < 24) follow.current = true; };
   useLayoutEffect(() => { const el = list.current, box = inner.current; if (!el || !box) return;
     el.scrollTop = bottom(); // a chat opens on its latest
     let h = el.clientHeight, tall = 0;
@@ -1316,25 +1338,27 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
       check(); });
     ro.observe(el); ro.observe(box); return () => { ro.disconnect(); stopGlide(); }; }, [thread]);
   const lastMe = msgs.filter((m) => m.me).length;
-  useLayoutEffect(() => { cap.current = null; follow.current = true; glide(); }, [lastMe]);
+  useLayoutEffect(() => { cap.current = null; held.current = false; follow.current = true; glide(); }, [lastMe]);
   useEffect(() => { const f = (e) => { cap.current = e.detail; glide(); }; addEventListener("north-m:cap", f); return () => removeEventListener("north-m:cap", f); }, []);
   // a card changing in place (the plan handing off, opening a row) asks the thread to stay where it is, as desktop's chat does: the
   // conversation stops following its bottom, so it doesn't glide under the rows as they move (Seth, Dec 20: "the mobile animation
   // is janky": it scrolled 34px while the rows lifted). Sending, or the arrow, follows again
-  useEffect(() => { const f = () => { follow.current = false; stopGlide(); }; addEventListener("north:unstick", f); return () => removeEventListener("north:unstick", f); }, []);
+  // Held, it stays still until you move it yourself: the card growing under a thread that sat at its bottom never counts as being
+  // back at the bottom (Seth, Dec 21: "the entire card shifts sometimes it moves everything out and I have to scroll up")
+  useEffect(() => { const f = () => { follow.current = false; held.current = true; stopGlide(); }; addEventListener("north:unstick", f); return () => removeEventListener("north:unstick", f); }, []);
   const drag = useRef(null);
   const listEvents = {
     onScroll: check,
-    onTouchStart: (e) => { drag.current = e.touches[0].clientY; },
+    onTouchStart: (e) => { drag.current = e.touches[0].clientY; held.current = false; },
     onTouchMove: (e) => { if (drag.current == null) return; const dy = e.touches[0].clientY - drag.current; if (Math.abs(dy) < 10) return; drag.current = null; if (dy > 0) { follow.current = false; stopGlide(); }
       // scrolling the conversation puts the keyboard away, as in Claude and Messages (and sending never does)
       const a = document.activeElement; if (a && (a.isContentEditable || a.tagName === "TEXTAREA")) a.blur(); },
-    onWheel: (e) => { if (e.deltaY < 0) { follow.current = false; stopGlide(); } },
+    onWheel: (e) => { held.current = false; if (e.deltaY < 0) { follow.current = false; stopGlide(); } },
   };
-  const toLatest = () => { cap.current = null; follow.current = true; glide(); };
+  const toLatest = () => { cap.current = null; held.current = false; follow.current = true; glide(); };
   useEffect(() => { if (!msgs.length) return; chat.msgs = msgs; if (!chat.title) chat.title = (msgs.find((m) => m.me) || {}).t; saveChat(chat); }, [msgs]);
   // North coming back here (Perfect, then where they stand) brings the thread down to it again, as desktop's chat does
-  useEffect(() => { LIVE.set(chat.id, (m) => { cap.current = null; follow.current = true; setMsgs((M) => [...M, m]); }); return () => { if (LIVE.get(chat.id)) LIVE.delete(chat.id); }; }, []);
+  useEffect(() => { LIVE.set(chat.id, (m) => { cap.current = null; held.current = false; follow.current = true; setMsgs((M) => [...M, m]); }); return () => { if (LIVE.get(chat.id)) LIVE.delete(chat.id); }; }, []);
   // the plan in this conversation, handed off: its card keeps where they are, and North comes back here with where they stand
   const onPlanDone = (m, r) => { setMsgs((M) => M.map((x) => (x.id === m.id ? { ...x, planDone: r, seen: true } : x))); planBackM(chat, r); };
   // a plan listening (asks.jsx PlanCard): the field says what to say to it, as desktop's does
@@ -1353,12 +1377,12 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
     // the plan in front of you takes what you say to it ("Marco does 4 with Jordan", "keep 3", "yes"): what you said and what
     // changed land under it (needs-voice.js planEdit; typed, only the plan takes a yes)
     if (!about && chat.kind !== "people") { window.__northFromChat = true; let r = null; try { r = sayToList(q0); } finally { window.__northFromChat = false; }
-      if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0 }, { id: id + 0.5, nline: true, t: r }]); return; } }
+      if (r) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0 }, { id: id + 0.5, nline: true, fresh: true, t: r }]); return; } }
     // "take care of these": what was on screen when you said it (stashed by the page you said it on), as a plan to check
     // "what do I need to do today?" is the same plan, said as the day (Your Day's counts), never the old stack of calls
     if (!about && chat.kind !== "people") { const day = !TAKE.test(q0) && TODAY.test(q0), pl = takePlan(q0) || (TAKE.test(q0) || day ? planNow() : null);
       const line = pl && (day ? dayLine(pl, dayAgenda(0).items.length) : planLine(pl));
-      if (pl) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: q0 }, pl.take.length ? { id: id + 0.5, plan: pl, t: line } : { id: id + 0.5, nline: true, t: line }]); return; } }
+      if (pl) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, topic: q0 }, pl.take.length ? { id: id + 0.5, plan: pl, fresh: true, t: line } : { id: id + 0.5, nline: true, fresh: true, t: line }]); return; } }
     // say the verb, North brings the rest: a meeting asked for here comes back as its card. "This" is what you're asking about,
     // or this conversation; "them" is who's in it
     { const P = { paul: "Paul", caleb: "Caleb", heather: "Heather", jordan: "Jordan", lisa: "Lisa", sam: "Sam", dustin: "Dustin" };
@@ -1366,7 +1390,7 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
       const md = chat.kind === "people" ? readTask(q0, ctx) || readMeeting(q0, ctx) : readAct(q0, ctx); // with people, "tell Lisa…" is a message to them
       if (md && md.kind === "task" && md.who === "me") { setTxt(""); const r = keepTask(md), id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, about }, { id: id + 0.5, says: true, t: `Added to your tasks: ${md.what}, due ${dueLabel(md.due)}.` }]);
         toast(`Added: ${md.what}`, { l: "Undo", fn: () => dropTask(r.k) }); return; }
-      if (md) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: md.kind ? md.what || md.text : titleOf(md) }, { id: id + 0.5, meet: md, t: actLine(md) }]); return; } }
+      if (md) { setTxt(""); const id = ++SEQ; setMsgs((M) => [...M, { id, me: true, t: q0, about, topic: md.kind ? md.what || md.text : titleOf(md) }, { id: id + 0.5, meet: md, t: actLine(md), fresh: true }]); return; } }
     if (chat.kind === "people" && !/\bnorth\b|^@/i.test(q0)) { setTxt(""); setMsgs((M) => [...M, { id: ++SEQ, me: true, t: q0, sent: `Sent to ${chat.people.join(" and ")}` }]); return; }
     setTxt(""); setBusy(true);
     const q = about ? `${about} · ${q0}` : q0; // routes on both; shows only what you typed
