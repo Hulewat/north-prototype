@@ -417,6 +417,12 @@ One product, laid out for the room it has. Resizing never moves you: a window na
   selection fill); the page's OK says it took, the page slides off, and the row ticks, holds and folds out of the list
   ([`asks.jsx` · `SAY_OFF`](source/src/asks.jsx)); Undo puts it back. A card's rows come on one after another as it arrives
   ([`asks.jsx` · `CardEnter`](source/src/asks.jsx)).
+- **Talking with North** (Dec 21; [`voice.jsx` · `VoiceLayer`](source/src/voice.jsx)): asked out loud, North answers out loud in the voice
+  bar (its mark, its words coming on as it speaks, the browser's own voice). The plan card writes the answer from its own data and
+  North's recommendation for each item ([`asks.jsx` · `recOf`](source/src/asks.jsx)), lighting each part as it's said, then the bar listens
+  for the reply (go ahead, just hand them off, one item by name, not now) and listens again when North asked something. Any other
+  answer asked out loud says its first two sentences. The voice button, ⌃ or a tap on the bar cuts North off; "undo that" puts back
+  what the last voice answer cleared (a hand-off stays: it's with people).
 - **A finished job's page says what to do with it** (Dec 21): the recommendation and what it's worth under the title, the evidence
   (a ranking's worth as the team pages' bars), the detail, and its one move on the title's line, right
   ([`agents-concept.jsx` · `RankChart`](source/src/agents-concept.jsx), `RankGo`; the page asks `JobMove` for its move).

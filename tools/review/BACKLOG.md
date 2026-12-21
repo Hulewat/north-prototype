@@ -21,6 +21,7 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 4. For Seth's "ship overnight": the PR, docs/CHANGES.md and HANDOFF.md (the demo list's brokerages and numbers are sample: say so).
 
 ## To fix
+- (found Dec 21) north-turns at 2560: a conversation picked from the sidebar sometimes rises its 8px in one frame (2 of 4 runs; clean on rerun). The arrival is 240ms on a steep ease-out and the conversation's first frame is long at 2560: look at what mounts in that frame, not the timing.
 - (Dec 20 day, found walking the plan card's report back on the phone) A toast on the phone sits over the page's title: "Here's
   where the 3 you handed off stand · See" covers "Your Day:" (iPhone 14, Your Day). It's the toast's one position for every page,
   not this card. Put it where it never covers the title (under the top bar's row, or over the ask bar), the same on every page,
