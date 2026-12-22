@@ -6,13 +6,10 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## Tonight
-1. The full checks on main as shipped Dec 21 (v50 and the overnight branch merged into it): every lint area with `--all`, north-turns
-   alone, the refresh with films, the case checks. The phone pass shipped in the day (talking with North, the pick carousel, a page's
-   move at its foot, the system toast, the menu's two groups, card rows in turn); the sidebar-behind-the-chat and Beyonce-hover bugs
-   are fixed and checked.
+(empty: Dec 22 overnight did both items; see "Done overnight")
 
 ## To fix
-- (found Dec 21) north-turns at 2560: a conversation picked from the sidebar sometimes rises its 8px in one frame (2 of 4 runs; clean on rerun). The arrival is 240ms on a steep ease-out and the conversation's first frame is long at 2560: look at what mounts in that frame, not the timing.
+- (found Dec 21) north-turns at 2560: a conversation picked from the sidebar sometimes rises its 8px in one frame (2 of 4 runs; clean on rerun). The arrival is 240ms on a steep ease-out and the conversation's first frame is long at 2560: look at what mounts in that frame, not the timing. Dec 22 overnight (north-turns --all, 186 opens and closes): the same at 1920 (conversations 6-8px, Work › Marketing's page 7px) and 2560 (conversations snap and "start moving late" 4 times); the finished job's new 8px glide (the drawer, turn()'s `over`) snaps once at 2560 and is clean 1024 to 1920. Same class: one long first frame swallows a short glide. Once, "a conversation › Ask North: composer snaps 386px" at 2560; alone it's clean on main and the branch, so watch for it before chasing it.
 - (Dec 21 overnight) case-align --all can't finish: alone, the first run's page crashed (three renderers at 1.2-1.4GB each on an
   8GB machine) and the rerun hit its 11-minute timeout. The default run (1024 and 2560, 46 pages) passes in 3 minutes. Likely the
   memory the case page keeps as it opens every part by its address at six widths (tonight's films are new); find what grows
@@ -201,6 +198,7 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
+- (Dec 22) The full checks (Tonight item 1) on main as shipped Dec 21 plus the drawer: the refresh with films, every lint area with `--all` (one finding: the plan's card in flight at 360 let its two-line words spill, clipped; lint now skips stand-ins in flight), north-turns --all, heavy --all, case-smoke --all, case-align, case-turns, case-motion, case-scroll --all, case-ask, focus, foundation, doccheck, tokens. Three new lint checks from Dec 21's corrections (50: a page's move ends on its content's right edge; 51: the system toast centred over the bar; 52: what you open is on top), each proven on the build before its fix.
 - (Dec 22) The drawer (Tonight item 0): (Seth, Dec 21 20:44) "the opening and closing of the drawer is not working. when clicking from seeing a finished task in the chat. can you do some research and think of a cleaner wy of animating it. feel free to add this in tonight". The drawer: a finished job opened from a conversation (the plan card's report or a handed-off row, asks.jsx `openThing` → `north:file` with `job` → the dock beside the talk, files.jsx's slide drawer, `SLD = min(width / 2, 360)` with a fade, ~775 and ~961), and its close. First film it frame by frame at 1440 (open and close, from the plan card in a conversation) and name what breaks. Then look at how the best do a panel opening from a row in a stream (Linear's peek, Notion's side peek, Slack's thread pane, Mail) and at North's own moves first (`turn()` in turn.js, the chat's file open); use North's own if one fits. Build it on the overnight branch through `turn()`, prove it with north-turns, and put a short film of the open and the close in the morning report: Seth sees the motion before it ships. DONE: through turn()'s `over`, drawn first, an 8px glide; the chart waits for the turn; north-turns covers it. Film in the morning report.
 - (Dec 21) The at-risk job's chart (Seth, Dec 20: "this chart is not our chart. its close but its not it"): a ceiling now draws
   North's ruler, the room left lighter than what's used (agents-concept.jsx JobViz). If it isn't the chart he meant, he says which.

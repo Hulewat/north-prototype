@@ -4,7 +4,7 @@
 // Every other check runs Chromium with its scrollbars hidden (--hide-scrollbars), so no screenshot ever showed a bar; this one
 // draws them, as a Mac set to show scroll bars always does.
 //
-//   node tools/review/case-scroll.js [url] [--w 1024,2560] [--all]     (about 1 minute; --all opens every page, about 4)
+//   node tools/review/case-scroll.js [url] [--w 1024,2560] [--all]     (about 1 minute; --all opens every page, about 7: ~70s a width at six)
 //
 // It opens each foundation, the Overview, a section and a move (--all: every section, move and foundation) for people and for
 // agents, and fails when two scrollbars are drawn side by side. A window that scrolls while the page inside it scrolls too
