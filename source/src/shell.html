@@ -9754,21 +9754,21 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 /* its box is the ask bar's (.nd-wrap), never wider (Seth, Dec 20): its face on the rows' faces, its Hand off on their buttons' edge */
 .nd .ho-card { padding: 12px 18px 12px 15px; }
 .ho-b { flex: none; display: inline-grid; place-items: center; white-space: nowrap; }
-/* pointing at it, or North listening (html.is-vx): Ask North's own shimmer (nm-text), at the card's size. One wide wash of light, as
-   wide as the card, rises through it from the faces to Hand off, rests, and comes round again: the same angle, far
-   slower (say.sweep: a 7s pass, then a rest), since the word's own pace rushed across a card this wide, never a streak, never back and forth, never darker; its move never changes (Seth, Dec 22: "i like how the shimmer
-   of the ask north is ... that same prestine effect at scale"). One layer slid by the graphics card: nothing repaints */
+/* pointing at it, or North listening (html.is-vx), the card's gradient comes alive: soft clouds of the mark's light blue and of light,
+   made of the same noise as its grain, only huge (feTurbulence, seamless tiles), drift through it. Random, so there's no band, no
+   fold and nothing that comes back round; two sheets at different paces and ways, so it's never the same twice. Subtle, but you see it
+   change (Seth, Dec 22: "way too fast", "its a streak", "it can be random with the texture. subtle but enough to see change"). The
+   card's grain shows through. Two layers slid by the graphics card by one tile (1400 x 280): no seam, nothing repaints */
 .ho-card { position: relative; overflow: hidden; isolation: isolate; }
-.ho-lt { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .4s ease; }
-/* the crest is a bell (a cosine, 21 stops), so it has no crease down its middle at this size; a breath of the mark's blue either side */
-.ho-lt::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 130%; transform: translateX(-100%); will-change: transform;
-  background: linear-gradient(95deg, rgba(255,255,255,0.000) 0%, rgba(255,255,255,0.000) 5%, rgba(255,255,255,0.000) 10%, rgba(255,255,255,0.000) 15%, rgba(255,255,255,0.000) 20%, rgba(255,255,255,0.014) 25%, rgba(255,255,255,0.094) 30%, rgba(255,255,255,0.222) 35%, rgba(255,255,255,0.358) 40%, rgba(255,255,255,0.462) 45%, rgba(255,255,255,0.500) 50%, rgba(255,255,255,0.462) 55%, rgba(255,255,255,0.358) 60%, rgba(255,255,255,0.222) 65%, rgba(255,255,255,0.094) 70%, rgba(255,255,255,0.014) 75%, rgba(255,255,255,0.000) 80%, rgba(255,255,255,0.000) 85%, rgba(255,255,255,0.000) 90%, rgba(255,255,255,0.000) 95%, rgba(255,255,255,0.000) 100%),
-    linear-gradient(95deg, color-mix(in srgb, var(--pace-light) 0.0%, transparent) 0%, color-mix(in srgb, var(--pace-light) 2.5%, transparent) 5%, color-mix(in srgb, var(--pace-light) 9.0%, transparent) 10%, color-mix(in srgb, var(--pace-light) 17.0%, transparent) 15%, color-mix(in srgb, var(--pace-light) 23.5%, transparent) 20%, color-mix(in srgb, var(--pace-light) 26.0%, transparent) 25%, color-mix(in srgb, var(--pace-light) 23.5%, transparent) 30%, color-mix(in srgb, var(--pace-light) 17.0%, transparent) 35%, color-mix(in srgb, var(--pace-light) 9.0%, transparent) 40%, color-mix(in srgb, var(--pace-light) 2.5%, transparent) 45%, color-mix(in srgb, var(--pace-light) 0.0%, transparent) 50%, color-mix(in srgb, var(--pace-light) 2.5%, transparent) 55%, color-mix(in srgb, var(--pace-light) 9.0%, transparent) 60%, color-mix(in srgb, var(--pace-light) 17.0%, transparent) 65%, color-mix(in srgb, var(--pace-light) 23.5%, transparent) 70%, color-mix(in srgb, var(--pace-light) 26.0%, transparent) 75%, color-mix(in srgb, var(--pace-light) 23.5%, transparent) 80%, color-mix(in srgb, var(--pace-light) 17.0%, transparent) 85%, color-mix(in srgb, var(--pace-light) 9.0%, transparent) 90%, color-mix(in srgb, var(--pace-light) 2.5%, transparent) 95%, color-mix(in srgb, var(--pace-light) 0.0%, transparent) 100%); }
-.ho-card:is(:hover, :focus-visible) .ho-lt, .is-vx .ho-lt { opacity: 1; transition-duration: .15s; }
-.ho-card:is(:hover, :focus-visible) .ho-lt::before, .is-vx .ho-lt::before { animation: ho-sheen var(--ho-sweep, 10s) cubic-bezier(.35, .3, .6, .85) infinite; }
-/* starts the moment you point: the wash is already at the card's edge */
-@keyframes ho-sheen { 0% { transform: translateX(-62%); } 70%, 100% { transform: translateX(78%); } }
-@media (prefers-reduced-motion: reduce) { .ho-card .ho-lt::before { animation: none; } }
+.ho-lt { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+.ho-lt::before, .ho-lt::after { content: ""; position: absolute; left: -1400px; right: 0; top: 0; height: 560px; background-size: 1400px 280px; will-change: transform; animation: ho-cloud-a var(--ho-sweep, 26s) linear infinite paused; }
+.ho-lt::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='280'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0022 0.0062' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.553 0 0 0 0 0.718 0 0 0 0 0.847 2.7 0 0 0 -1.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"); opacity: .5; }
+.ho-lt::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1400' height='280'%3E%3Cfilter id='c' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0018 0.0055' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.969 0 0 0 0 0.984 0 0 0 0 0.996 2.9 0 0 0 -1.1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23c)'/%3E%3C/svg%3E"); opacity: .7; animation-name: ho-cloud-b; animation-duration: calc(var(--ho-sweep, 26s) * 1.37); }
+.ho-card:is(:hover, :focus-visible) .ho-lt, .is-vx .ho-lt { opacity: 1; }
+.ho-card:is(:hover, :focus-visible) .ho-lt::before, .is-vx .ho-lt::before, .ho-card:is(:hover, :focus-visible) .ho-lt::after, .is-vx .ho-lt::after { animation-play-state: running; }
+@keyframes ho-cloud-a { to { transform: translate(1400px, -280px); } }
+@keyframes ho-cloud-b { from { transform: translate(1400px, 0); } to { transform: translate(0, -280px); } }
+@media (prefers-reduced-motion: reduce) { .ho-card .ho-lt::before, .ho-card .ho-lt::after { animation: none; } }
 .side-anim .ho-card { animation-play-state: paused; } /* its drift repaints the card: it rests while the sidebar moves */
 /* the rows in the same box: faces 15 in, buttons 18 in, as the card's. The × comes up beside its button, inside the row */
 .nd-wrap:not(.mg-nd) :is(.nd-in, html .nd-sub .nd-more.nd-more-row) { padding-left: 15px; padding-right: 18px; }

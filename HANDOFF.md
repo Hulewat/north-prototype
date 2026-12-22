@@ -546,8 +546,8 @@ time. The ones most often missed:
   two places, a shared `layoutId`).
 - **Set aside (×)** removes a row with Undo for 6 seconds. It stays on its goal.
 - The card, the rows, their dividers and their hover all sit in the ask bar's own box, both edges, 16px under it. Pointing at the card, or North listening
-  (`html.is-vx`), plays Ask North's own shimmer at its size (`hover.askShimmer`):
-  one wash of light as wide as the card, faces to Hand off, then a rest; never back and forth, never darker. Hand off stays cream. A row's × comes up inside the row, left of its button.
+  (`html.is-vx`), brings its gradient alive: two sheets of soft clouds in
+  the mark's light blues, made of noise like the grain, drift at their own paces (`say.sweep`, 26s for 1400px), so it never repeats. Hand off stays cream. A row's × comes up inside the row, left of its button.
 - When two or more can be handed off, they live only in the hand-off card ("8 tasks can be handed off · Hand off"); the list under it is
   what only you can do (Dec 22). Three show, then "See N more": the page never becomes a long list. The phone's stack is the same
   (`mchat.jsx` `Calls`, `bundle`).
