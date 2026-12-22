@@ -747,8 +747,10 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
     // centtered over the chat bar and remove the underline on undo"; "shouldnt we use the same toast as the system"): desktop and phone
     { const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), q = await c.newPage(); await q.goto(URL + '#your-day'); await q.waitForTimeout(2600);
       await q.evaluate(() => dispatchEvent(new CustomEvent('north:toast', { detail: { t: 'Sam has the list. He starts with the top five.', undo: () => {} } }))); await q.waitForTimeout(700);
-      const bad = await q.evaluate(() => { const t = [...document.querySelectorAll('.chat-toast')].find((x) => x.getClientRects().length), bar = [...document.querySelectorAll('form.composer')].find((x) => x.getClientRects().length && x.getBoundingClientRect().width > 200);
-        if (!t) return ['no toast showed (the system\'s, .chat-toast)']; if (!bar) return []; const a = t.getBoundingClientRect(), k = bar.getBoundingClientRect(), out = [];
+      const bad = await q.evaluate(() => { const t = [...document.querySelectorAll('.chat-toast')].find((x) => x.getClientRects().length); if (!t) return ['no toast showed (the system\'s, .chat-toast)'];
+        // its bar is the one under it (the page's ask bar), not the docked composer in the top line
+        const a0 = t.getBoundingClientRect(), bar = [...document.querySelectorAll('form.composer')].filter((x) => x.getClientRects().length && x.getBoundingClientRect().width > 200 && x.getBoundingClientRect().top > a0.top).sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top)[0];
+        if (!bar) return []; const a = a0, k = bar.getBoundingClientRect(), out = [];
         const dx = Math.round((a.left + a.right) / 2 - (k.left + k.right) / 2); if (Math.abs(dx) > 2) out.push(`the toast sits ${dx}px off the ask bar's centre`);
         if (a.bottom > k.top - 2) out.push(`the toast overlaps the ask bar by ${Math.round(a.bottom - k.top + 2)}px`);
         const u = t.querySelector('button'); if (u && /underline/.test(getComputedStyle(u).textDecorationLine)) out.push('the toast\'s move is underlined'); return out; });
