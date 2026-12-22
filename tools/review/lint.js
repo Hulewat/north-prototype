@@ -74,7 +74,9 @@ const DESK_CHECKS = () => {
     const m = h && h.textContent.match(/(\d+|One|one) tasks?/); if (m) { const n = /one/i.test(m[1]) ? 1 : +m[1];
       const rows = sec ? [...sec.querySelectorAll(':scope ul > li')].filter((li) => vis(li) && !li.querySelector('.nd-more')).length : 0;
       const more = sec && [...sec.querySelectorAll('.nd-more-t')].map((x) => (x.textContent.match(/See (\d+) more/) || [0, 0])[1]).map(Number).reduce((a, b) => a + b, 0) || 0;
-      if (rows + more !== n) out.push(`Your Day says ${n} ${n === 1 ? 'task' : 'tasks'}, its list shows ${rows + more} (${rows} rows${more ? `, See ${more} more` : ''}): every task it counts has a row`); } }
+      // the hand-off card holds what North can hand off (Seth, Dec 22: "bundle everything else in handed off"): its number is on screen too
+      const card = sec ? [...sec.querySelectorAll('.ho-card b')].filter(vis).map((x) => (x.textContent.match(/(\d+) tasks? can be handed off/) || [0, 0])[1]).map(Number).reduce((a, b) => a + b, 0) : 0;
+      if (rows + more + card !== n) out.push(`Your Day says ${n} ${n === 1 ? 'task' : 'tasks'}, its list shows ${rows + more + card} (${rows} rows${more ? `, See ${more} more` : ''}${card ? `, ${card} in the hand-off card` : ''}): every task it counts is on screen`); } }
   // 49b. Your Day's hand-off card stands on the ask bar's edges, and its move ends where the rows' buttons end (Seth, Dec 20: "why is
   // this wider than the chat bar"; "handoff button should be aligned with all the other buttons")
   { const card = [...document.querySelectorAll('.nd .ho-card')].find(vis), bar = [...document.querySelectorAll('form.composer:not(.is-docked)')].find(vis);
