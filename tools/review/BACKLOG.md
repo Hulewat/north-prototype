@@ -6,14 +6,6 @@ What's been found and not fixed yet. Anything noticed while working on something
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
 ## Tonight
-0. (Seth, Dec 21 20:44) "the opening and closing of the drawer is not working. when clicking from seeing a finished task in the chat. can
-   you do some research and think of a cleaner wy of animating it. feel free to add this in tonight". The drawer: a finished job opened
-   from a conversation (the plan card's report or a handed-off row, asks.jsx `openThing` → `north:file` with `job` → the dock beside the
-   talk, files.jsx's slide drawer, `SLD = min(width / 2, 360)` with a fade, ~775 and ~961), and its close. First film it frame by frame at
-   1440 (open and close, from the plan card in a conversation) and name what breaks. Then look at how the best do a panel opening from a
-   row in a stream (Linear's peek, Notion's side peek, Slack's thread pane, Mail) and at North's own moves first (`turn()` in turn.js,
-   the chat's file open); use North's own if one fits. Build it on the overnight branch through `turn()`, prove it with north-turns, and
-   put a short film of the open and the close in the morning report: Seth sees the motion before it ships.
 1. The full checks on main as shipped Dec 21 (v50 and the overnight branch merged into it): every lint area with `--all`, north-turns
    alone, the refresh with films, the case checks. The phone pass shipped in the day (talking with North, the pick carousel, a page's
    move at its foot, the system toast, the menu's two groups, card rows in turn); the sidebar-behind-the-chat and Beyonce-hover bugs
@@ -209,6 +201,7 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
+- (Dec 22) The drawer (Tonight item 0): (Seth, Dec 21 20:44) "the opening and closing of the drawer is not working. when clicking from seeing a finished task in the chat. can you do some research and think of a cleaner wy of animating it. feel free to add this in tonight". The drawer: a finished job opened from a conversation (the plan card's report or a handed-off row, asks.jsx `openThing` → `north:file` with `job` → the dock beside the talk, files.jsx's slide drawer, `SLD = min(width / 2, 360)` with a fade, ~775 and ~961), and its close. First film it frame by frame at 1440 (open and close, from the plan card in a conversation) and name what breaks. Then look at how the best do a panel opening from a row in a stream (Linear's peek, Notion's side peek, Slack's thread pane, Mail) and at North's own moves first (`turn()` in turn.js, the chat's file open); use North's own if one fits. Build it on the overnight branch through `turn()`, prove it with north-turns, and put a short film of the open and the close in the morning report: Seth sees the motion before it ships. DONE: through turn()'s `over`, drawn first, an 8px glide; the chart waits for the turn; north-turns covers it. Film in the morning report.
 - (Dec 21) The at-risk job's chart (Seth, Dec 20: "this chart is not our chart. its close but its not it"): a ceiling now draws
   North's ruler, the room left lighter than what's used (agents-concept.jsx JobViz). If it isn't the chart he meant, he says which.
 - (Dec 21) The 35 stray screenshots in `source/` removed, `source/*.png` ignored.

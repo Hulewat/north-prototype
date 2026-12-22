@@ -768,14 +768,6 @@ function SideDoc({ f, job, task, call, from, host, by, onClose, full0, back, onB
   const shut = { left: to.left + to.width, top: to.top, width: 0, height: to.height };
   // it slides out once what's in it has been drawn (the page is calm again), so a heavy file never stalls the slide
   const [go, setGo] = useState(false); useEffect(() => whenCalm(() => setGo(true)), []);
-  // something to act on, opened from the chat, slides on over it from the right and back off it on Back, the side panel's own move
-  // (.sdoc: .5s, SX); the chat under it never changes, so nothing else turns (Seth, Dec 21: "have it slide on this opening up is weird")
-  // from half its width at most 360px off, its opacity 0 to 1: the whole width was a long trip, and on a wide screen a janky one (Seth,
-  // Dec 21: "can we have it anmate on from half way and hae the opactiy start from 0 to 100. it just travels so far")
-  const SLD = Math.min(to.width / 2, 360);
-  const slide = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16 }, initial: { x: SLD, opacity: 0 }, animate: go ? { x: 0, opacity: 1 } : { x: SLD, opacity: 0 },
-    exit: { x: SLD, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { duration: 0.26, ease: [0.4, 0, 1, 1] } } },
-    transition: { duration: 0.45, ease: [0.32, 0.72, 0, 1], opacity: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } } };
   const doc = FILE_OF(f.k), T = drag ? { duration: 0 } : { duration: 0.5, ease: SX };
   // on Home the conversation's own controls (previous, next, close) join the file's, so the top right is one set
   const tb = host.classList.contains("gw-in") ? (l) => host.querySelector(`.fx-h-r button[aria-label="${l}"]`) : null;
@@ -954,14 +946,12 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
   // it grows once what's in it has been laid out and drawn (the page is calm again): a heavy page mounting as it grew stalled the
   // grow, and it landed all at once
   const [go, setGo] = useState(false); useEffect(() => whenCalm(() => setGo(true)), []);
-  // something to act on, opened from the chat, slides on over it from the right and back off it on Back, the side panel's own move
-  // (.sdoc: .5s, SX); the chat under it never changes, so nothing else turns (Seth, Dec 21: "have it slide on this opening up is weird")
-  // from half its width at most 360px off, its opacity 0 to 1: the whole width was a long trip, and on a wide screen a janky one (Seth,
-  // Dec 21: "can we have it anmate on from half way and hae the opactiy start from 0 to 100. it just travels so far")
-  const SLD = Math.min(to.width / 2, 360);
-  const slide = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16 }, initial: { x: SLD, opacity: 0 }, animate: go ? { x: 0, opacity: 1 } : { x: SLD, opacity: 0 },
-    exit: { x: SLD, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { duration: 0.26, ease: [0.4, 0, 1, 1] } } },
-    transition: { duration: 0.45, ease: [0.32, 0.72, 0, 1], opacity: { duration: 0.3, ease: [0.22, 1, 0.36, 1] } } };
+  // something to act on, opened from a conversation (a finished job, a task, a call), is a page over the chat that doesn't move itself:
+  // FileHost brings it in through turn() (the one transition), which waits until it has drawn and the page is calm (data-calm, its first
+  // heavy frames done while unseen), then it glides the last 8px in as it fades (shell.html .fm.is-over[data-turn]).
+  // It used to slide 360px while its chart and list were still drawing: frames dropped, it froze mid-way for half a second and landed
+  // all at once, and closing stuttered the same way (Seth, Dec 21: "the opening and closing of the drawer is not working")
+  const still = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16 }, initial: false, exit: { opacity: 0, transition: { duration: 0 } }, "data-calm": go ? "" : undefined };
   const pageMotion = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16, "--fm-rgap": `${Math.max(0, W - (to.left + to.width))}px` }, initial: { clipPath: ins(start) }, animate: { clipPath: go ? ins(to) : ins(start) },
     exit: { clipPath: ins(start), opacity: 0, transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.34, duration: 0.06 } } }, transition: { duration: 0.4, ease: [0.32, 0.72, 0, 1] },
     // only once it has finished opening: the close animation completes too, and hiding the page under it then flashed it out for a frame
@@ -970,7 +960,7 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
   return (
     <>
       {!(mr && !full) && <motion.div className="fm-veil" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }} onClick={onClose} />}
-      <motion.div className={`fm hz${mr && !full ? " is-page" : ""}${act ? " is-over" : ""}`} role="dialog" aria-label={f.t} {...(act && mr && !full ? slide : mr && !full ? pageMotion : { initial: { ...start, borderRadius: 14 }, animate: { ...to, borderRadius: 16 } })} {...(mr && !full ? {} : { exit: { ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } })}> {/* a page moves with the sidebar: the same .4s on the same curve */}
+      <motion.div className={`fm hz${mr && !full ? " is-page" : ""}${act ? " is-over" : ""}`} role="dialog" aria-label={f.t} {...(act && mr && !full ? still : mr && !full ? pageMotion : { initial: { ...start, borderRadius: 14 }, animate: { ...to, borderRadius: 16 } })} {...(mr && !full ? {} : { exit: { ...start, opacity: 0, transition: { duration: 0.36, ease: [0.32, 0.72, 0, 1], opacity: { delay: 0.28, duration: 0.08 } } }, transition: { duration: 0.5, ease: [0.32, 0.72, 0, 1] } })}> {/* a page moves with the sidebar: the same .4s on the same curve */}
         {/* a file, a task, a breakdown or a routine wears the hierarchy on its own (the .hz on its root, not the page's html), so the
             page under it keeps its own until it's walked (Seth, Dec 17: "these screens now feel old with blue type everywhere") */}
         {/* laid out at its full size from the first frame, so the box uncovers it as it grows (no empty card, no reflow) */}
@@ -990,11 +980,15 @@ export function FileHost({ names }) {
   const [o, setO] = useState(null);
   // a file opened as a page is a page in the panel: closing it, or another page taking its place, is the panel's one transition
   // (turn.js): it fades off and what's next fades in (it used to fold back into its row, its words squeezed over the row's)
-  const turnPage = (change, to) => turn("panel", { to, change });
+  const turnPage = (change, to, ready, over) => turn("panel", { to, change, ready, over });
+  // something to act on comes and goes over a conversation through the one transition, over it (turn()'s `over`): the conversation
+  // stays drawn and still, the page is drawn unseen and comes in once calm, and on Back only it goes. The phone has its own move
+  const overPage = () => typeof document !== "undefined" && !document.documentElement.classList.contains("is-mobile");
+  const openAct = (n) => { if (!overPage()) { setO(n); return; } turnPage(() => setO(n), "file", () => !!document.querySelector(".fm.is-over[data-calm]"), true); };
   const oRef = useRef(null); oRef.current = o;
   // closing closes: nothing reopens on its own. A file opened from inside another (the packet from the account's Files)
   // swaps in place in the same panel (no shut and reopen) and keeps a way back, the "← Coastline Brokers" in its header
-  const close = () => setO(null);
+  const close = () => { const c = oRef.current; if (c && c.act && !c.host && overPage() && document.querySelector(".fm.is-over")) { turnPage(() => setO(null), document.querySelector(".chat-shell.is-full") ? "chat" : "page", null, true); return; } setO(null); };
   const back = () => setO((c) => { if (!c || !c.back) return c; const f = FILE_OF(c.back); return { ...c, f: { ...f, n: f.slides ? f.slides.length : null }, back: null }; });
   useEffect(() => { const h = (e) => { const c = e.detail.job, tk = e.detail.task, cl = e.detail.call && DECISIONS().find((m) => m.k === e.detail.call);
       // inside a conversation a piece of work, a task of yours or a call slides in beside the talk as a file does (Seth, Dec 21: "i
@@ -1005,11 +999,11 @@ export function FileHost({ names }) {
       // in a conversation it opens over the talk and Back puts it away (Seth, Dec 21: "i prefer it opening up on top and clicking back")
       // something to act on takes the whole chat, its list of conversations too, as a page with one Back (Seth, Dec 21: "if were going
       // to have it take over we just had one back arrow that went over the chat nav")
-      if (cl && e.detail.host) { if (same(`call-${cl.k}`)) { setO(null); return; } setO({ f: { k: `call-${cl.k}`, t: cl.t, by: cl.who, kind: "Your call", eye: `From ${names(cl.who)} · your call` }, act: true, call: cl.k, from: e.detail.from, host: null, page: true, full: false, t: Date.now(), back: null }); return; }
+      if (cl && e.detail.host) { if (same(`call-${cl.k}`)) { close(); return; } openAct({ f: { k: `call-${cl.k}`, t: cl.t, by: cl.who, kind: "Your call", eye: `From ${names(cl.who)} · your call` }, act: true, call: cl.k, from: e.detail.from, host: null, page: true, full: false, t: Date.now(), back: null }); return; }
       const kindOf = (it) => (tk ? (it.task.late ? "Late" : `Due ${it.task.due}`) : "Done");
       const DAY = { Mon: "Monday", Tue: "Tuesday", Wed: "Wednesday", Thu: "Thursday", Fri: "Friday" }, nm = (k) => names(k);
       const eyeOf = (it) => (tk ? `From ${nm(it.face)} · ${it.task.late ? "late" : `due ${DAY[it.task.due] || it.task.due}`}` : `From ${nm(it.face)}`);
-      if ((c || tk) && e.detail.host) { const it = c || tk; if (same(it.k)) { setO(null); return; } setO({ f: { k: it.k, t: it.t, by: it.face, kind: kindOf(it), eye: eyeOf(it) }, act: true, job: c || null, task: tk || null, from: e.detail.from, host: null, page: true, full: false, t: Date.now(), back: null }); return; }
+      if ((c || tk) && e.detail.host) { const it = c || tk; if (same(it.k)) { close(); return; } openAct({ f: { k: it.k, t: it.t, by: it.face, kind: kindOf(it), eye: eyeOf(it) }, act: true, job: c || null, task: tk || null, from: e.detail.from, host: null, page: true, full: false, t: Date.now(), back: null }); return; }
       // a task opened from a page (Your Day's Open) is its own page, grown out of its row
       if (tk) { setO({ f: { k: tk.k, t: tk.t, by: tk.face, kind: kindOf(tk), eye: eyeOf(tk) }, task: tk, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
       if (c) { setO({ f: { k: c.k, t: c.t, by: c.face, kind: "Task" }, job: c, page: true, from: e.detail.from, host: null, full: false, t: Date.now(), back: null }); return; }
@@ -1034,6 +1028,6 @@ export function FileHost({ names }) {
   if (typeof document === "undefined") return null;
   return <>
     <AnimatePresence>{o && o.host && <SideDoc key={o.t} f={o.f} job={o.job} task={o.task} call={o.call} from={o.from} host={o.host} full0={o.full} min={o.min} by={names(o.f.by)} onClose={close} back={o.back} onBack={back} />}</AnimatePresence>
-    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} act={!!o.act} call={o.call} job={o.job} task={o.task} play={o.play} view={o.view} backTo={o.view ? (o.prev ? o.prev.f.t : o.under) : null} onPrev={o.prev ? () => turnPage(() => setO(o.prev), "file") : null} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => (o.act ? setO(null) : o.page ? turnPage(() => { document.documentElement.classList.remove("fm-paged"); setO(null); }, "page") : setO(null))} />}</AnimatePresence>, document.body)}
+    {createPortal(<AnimatePresence>{o && !o.host && <FileModal key={o.t} f={o.f} act={!!o.act} call={o.call} job={o.job} task={o.task} play={o.play} view={o.view} backTo={o.view ? (o.prev ? o.prev.f.t : o.under) : null} onPrev={o.prev ? () => turnPage(() => setO(o.prev), "file") : null} at0={o.at} from={o.from} min={o.min} ask={o.ask} startFull={o.full} page={o.page} by={names(o.f.by)} onClose={() => (o.act ? close() : o.page ? turnPage(() => { document.documentElement.classList.remove("fm-paged"); setO(null); }, "page") : setO(null))} />}</AnimatePresence>, document.body)}
   </>;
 }

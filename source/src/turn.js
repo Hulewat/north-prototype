@@ -71,7 +71,10 @@ export const turning = () => !!run && run.how === "panel";
 // new thing is in place, when it arrives a beat after the change (a page that mounts once the old one has gone); after() runs once
 // the change is in the page, still unseen (a conversation placed at its topic, so nothing scrolls once it's seen). Resolves once
 // the new thing is fully in.
-export function turn(how, { change, to, ready, after }) {
+// over: a page that comes over what's there and goes back off it (something to act on, opened from a conversation). What's under it
+// never turns: it stays drawn and still, so nothing goes blank while the page is being drawn. Coming, the page is drawn unseen, waits
+// until ready (it has drawn and the page is calm), then comes in; going, only it fades, and what was under it is simply there
+export function turn(how, { change, to, ready, after, over }) {
   const R = REGIONS[how], de = document.documentElement;
   // the phone (North Mobile, in its frame too) has its own moves; reduced motion just changes. The narrow desktop (561-960) is the
   // desktop on its rail, so it turns like the desktop
@@ -84,6 +87,21 @@ export function turn(how, { change, to, ready, after }) {
   const prev = run; if (prev) prev.dead = true;
   vars();
   const me = (run = { how, change, to, ready, after, changed: false, dead: false, held: new Set(), later: [] });
+  if (over) { me.done = (async () => {
+    const OV = ".fm.is-page.is-over", had = new Set($$(OV)), mark = (p) => performance.mark(`turn:${how}:over-${p}`); mark("out");
+    // going: the page over it fades and slips back 8px (shell.html), then it's taken away
+    if (had.size) { had.forEach(hide); await frame(); await wait(ms(T.leave)); await frame(); if (me.dead) return; }
+    me.changed = true; me.changing = true; try { flushSync(() => me.change()); me.later.forEach((f) => flushSync(f)); if (me.after) flushSync(() => me.after()); } catch (err) { console.error(err); } me.changing = false; mark("change");
+    // coming: the new page starts hidden (never seen half drawn), and comes in once it's drawn and the page is calm
+    // (all but invisible rather than invisible: at opacity 0 the browser skips painting it, and its first paint, the whole page at once,
+    // then landed on the first frame of its arrival and froze it)
+    const fresh = $$(OV).filter((e) => !had.has(e)); fresh.forEach((e) => e.setAttribute("data-turn", "prep"));
+    if (fresh.length) { await frame(); await frame(); if (me.dead) return;
+      for (let i = 0; me.ready && !me.ready() && i < 60; i++) { await frame(); if (me.dead) return; }
+      fresh.forEach(show); mark("in"); await wait(ms(T.arrive) + 20); if (me.dead) return; fresh.forEach(off); }
+    // what went stays hidden until it's gone (its own exit may keep it a moment), so its last frames are never seen
+    had.forEach((e) => { const t1 = performance.now(), g = () => (!e.isConnected || performance.now() - t1 > 1500 ? off(e) : setTimeout(g, 100)); g(); }); mark("done");
+    if (run === me) run = null; })(); return me.done; }
   me.done = (async () => {
     const t0 = performance.now(), leave = ms(T.leave), mark = (p) => performance.mark(`turn:${how}:${p}`); mark("out");
     // out: everything in the region fades, seen or covered (a page under the chat changes unseen, never under a chat half gone)
