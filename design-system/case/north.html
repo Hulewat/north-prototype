@@ -9756,7 +9756,11 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .ho-b { flex: none; display: inline-grid; place-items: center; white-space: nowrap; }
 /* pointing at it, the card deepens from the cursor, as every row lights (hover.js); its move stays cream and stands out more. It used to
    be the button that turned grey while the gradient sat still (Seth, Dec 22: "the button turns but the gradient doesnt change") */
-.ho-card > .hv-fill { border-radius: inherit; background: color-mix(in srgb, var(--azure) 24%, transparent); }
+/* its edges are feathered 140 wide as it spreads, never a hard box crossing the gradient (Seth, Dec 22: "more feathered so its not as
+   harsh"); the feather ends past the card, which clips it, so at rest the card is lit evenly to its edges */
+.ho-card { overflow: hidden; } .ho-card > .hv-fill { background: none; }
+.ho-card > .hv-fill::before { --lit: color-mix(in srgb, var(--azure) 24%, transparent); --lit-h: color-mix(in srgb, var(--azure) 12%, transparent); --lit-q: color-mix(in srgb, var(--azure) 3%, transparent); content: ""; position: absolute; inset: -6px -140px;
+  background: linear-gradient(90deg, transparent, var(--lit-q) 35px, var(--lit-h) 70px, color-mix(in srgb, var(--azure) 21%, transparent) 105px, var(--lit) 140px, var(--lit) calc(100% - 140px), color-mix(in srgb, var(--azure) 21%, transparent) calc(100% - 105px), var(--lit-h) calc(100% - 70px), var(--lit-q) calc(100% - 35px), transparent); }
 .side-anim .ho-card { animation-play-state: paused; } /* its drift repaints the card: it rests while the sidebar moves */
 /* the rows in the same box: faces 15 in, buttons 18 in, as the card's. The × comes up beside its button, inside the row */
 .nd-wrap:not(.mg-nd) :is(.nd-in, html .nd-sub .nd-more.nd-more-row) { padding-left: 15px; padding-right: 18px; }
