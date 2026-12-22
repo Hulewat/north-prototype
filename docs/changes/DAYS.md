@@ -1,12 +1,12 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`cc39ff8`](https://github.com/Hulewat/north-prototype/commit/cc39ff8f778e2897ca4b573ad18d86fc1d048648). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`c95574c`](https://github.com/Hulewat/north-prototype/commit/c95574c0687224249b732a1c9d6aed18e2bb327e). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 891 changes over 21 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 892 changes over 21 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Tue Dec 22, 2026](#tue-dec-22-2026) | 24 | 17 | 8 |
+| [Tue Dec 22, 2026](#tue-dec-22-2026) | 25 | 17 | 8 |
 | [Mon Dec 21, 2026](#mon-dec-21-2026) | 57 | 37 | 3 |
 | [Sun Dec 20, 2026](#sun-dec-20-2026) | 44 | 31 | 4 |
 | [Sat Dec 19, 2026](#sat-dec-19-2026) | 33 | 7 | 7 |
@@ -30,7 +30,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 
 ## Tue Dec 22, 2026
 
-24 changes.
+25 changes.
 
 - [`7830954`](https://github.com/Hulewat/north-prototype/commit/7830954a88d9c84db1d791ea86f55daeafa037c9) **product**, **checks** · The drawer (a finished job opened from a conversation): comes and goes through turn()'s over mode, drawn first, an 8px glide; the ranked chart grows only once the turn is done (it repainted its grain every frame during the slide, which froze it); north-turns opens and closes it
 - [`a4dfee0`](https://github.com/Hulewat/north-prototype/commit/a4dfee04d80cc113ec109c235f2e22376a60a108) **design system**, **checks**, **docs**, **build** · Refresh with films (overnight Dec 22): every card, chat preview, rule picture and film from the product as shipped Dec 21
@@ -56,6 +56,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`7ae42e4`](https://github.com/Hulewat/north-prototype/commit/7ae42e43c0eb46f54c9dc2541455aecd54ee037e) **product**, **design system**, **checks**, **build** · Beyonce's avatar is the panther from Avatar Studio, cut out, never in a circle on her profile; folded groups sit a row apart (Seth, Dec 22)
 - [`5ab2f75`](https://github.com/Hulewat/north-prototype/commit/5ab2f751e19a2a7ddcc1cc621b4043cebb6a15d9) **product**, **design system**, **build** · Chat has no K badge: K keeps you in the chat you're in
 - [`cc39ff8`](https://github.com/Hulewat/north-prototype/commit/cc39ff8f778e2897ca4b573ad18d86fc1d048648) **design system**, **docs** · What changed: a quieter shell (Dec 22); motion.json has the drawer's timings
+- [`c95574c`](https://github.com/Hulewat/north-prototype/commit/c95574c0687224249b732a1c9d6aed18e2bb327e) **design system**, **docs** · Design system rebuilt from v51: a quieter shell
 
 ## Mon Dec 21, 2026
 
