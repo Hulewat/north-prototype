@@ -8,6 +8,7 @@ import { Stack } from "./stack.jsx";
 import { NOW_MIN, dayAgenda } from "./meetings.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { Snug } from "./snug.jsx";
 import { motion, AnimatePresence, useDragControls, useMotionValue, useTransform, animate, useIsPresent, usePresence } from "motion/react";
 import { C, clamp, stag, win, toMotion, useReplay, useSpringTo, prefersReduced, SERIES } from "./lib.js";
 import { PinIcon, useActions, isStaple, canon, tileOf } from "./actions.jsx";
@@ -4037,14 +4038,14 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                         <div className="ch-carry-in" style={{ width: m.carry.w, height: m.carry.h, transform: `scale(${k})` }} dangerouslySetInnerHTML={{ __html: m.carry.html }} /></div>}</div>); })()}
                   <motion.div className="ch-msg ch-user" initial={{ opacity: 0, y: 10, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={toMotion(M.chat.swap)}>
                     {/* what the question was about rides inside the bubble as one quiet line; hovering it lights that chart again */}
-                    <span className={`ch-bubble${m.quote ? " has-ref" : ""}`}>
+                    <Snug words={m.text} className={`ch-bubble${m.quote ? " has-ref" : ""}`}>
                       {m.quote && (
                         <span className={`ch-ref is-${m.quote.k}`} onPointerEnter={() => { const el = findChart(m.quote); el && setPeek({ id: aimId(el), el, k: m.quote.k }); }} onPointerLeave={() => setPeek(null)}>
                           <CtxIcon k={m.quote.k} /><span>{m.quote.k === "text" ? `“${m.quote.t}”` : m.quote.title ? `${m.quote.title}${m.quote.point ? ` · ${m.quote.point}` : ""}` : m.quote.t}</span>
                         </span>
                       )}
                       {m.text}
-                    </span>
+                    </Snug>
                     {m.file && <FileCard f={m.file} />}
                   </motion.div>
                   </React.Fragment>

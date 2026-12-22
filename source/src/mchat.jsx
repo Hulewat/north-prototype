@@ -18,6 +18,7 @@ import { Field } from "./forms.jsx";
 import { tOpen, tClose, ITEM, LIST, measure, MCTX } from "./mmotion.js";
 import { motion, AnimatePresence, useDragControls } from "motion/react";
 import { createPortal } from "react-dom";
+import { Snug } from "./snug.jsx";
 import { Toggle } from "./settings.jsx";
 import { showFile } from "./files.jsx";
 import { useRoutine, ROUTINES, routineSet, proposeDeckReview, proposeMondaySync, schedOf, isClock, docApprove, docDecline, docSave, syncNote, nextRun, OFTEN, WDAY, TIMES } from "./routines.jsx";
@@ -1255,7 +1256,7 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine, on
   if (m.brief) return <Brief m={m} />;
   if (m.routine) return typeof m.routine === "string" ? <StoreRoutine id={m.routine} m={m} /> : <RoutineCard m={m} onAct={onRoutine} onEdit={onRoutineEdit} />;
   if (m.handback) return <Handback m={m} />;
-  if (m.me) return <motion.div className="nmc-you" initial={m.seen ? false : { opacity: 0, y: 26, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", visualDuration: 0.42, bounce: 0.12 }} style={{ transformOrigin: "100% 100%" }} onAnimationComplete={() => { m.seen = true; }}>{m.about && <small className="nmc-about">{m.about}</small>}<p>{m.t}</p>{m.sent && <motion.small className="nmc-sent" initial={m.seen ? false : { opacity: 0, y: -2 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.5 }}>{m.sent}</motion.small>}</motion.div>;
+  if (m.me) return <motion.div className="nmc-you" initial={m.seen ? false : { opacity: 0, y: 26, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: "spring", visualDuration: 0.42, bounce: 0.12 }} style={{ transformOrigin: "100% 100%" }} onAnimationComplete={() => { m.seen = true; }}>{m.about && <small className="nmc-about">{m.about}</small>}<Snug as="p" words={m.t}>{m.t}</Snug>{m.sent && <motion.small className="nmc-sent" initial={m.seen ? false : { opacity: 0, y: -2 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: 0.5 }}>{m.sent}</motion.small>}</motion.div>;
   if (m.working && !m.turn) return <Working steps={m.working} />;
   if (m.dec) return <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: EASE }}><Decision m={DECISIONS().find((x) => x.k === m.dec)} onAsk={onAsk} /></motion.div>;
   if (m.decide) return (

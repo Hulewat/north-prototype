@@ -822,7 +822,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .chat-ctx.is-cont { border-left-color: var(--navy); background: rgba(9,53,85,.05); }
 .chat-ctx.is-cont > svg { color: var(--navy); }
 .ch-user { flex-direction: column; align-items: flex-end; gap: 6px; }
-.ch-bubble { max-width: 78%; padding: 9px 14px; border-radius: 14px 14px 4px 14px; background: var(--navy); color: #fff; font-size: 14px; line-height: 20px; }
+.ch-bubble { text-wrap: pretty; /* its lines fill, then it takes their width (snug.jsx); as a span it took the headings' balance and wrapped early */ max-width: 78%; padding: 9px 14px; border-radius: 14px 14px 4px 14px; background: var(--navy); color: #fff; font-size: 14px; line-height: 20px; }
 .ch-quote { max-width: 78%; padding: 6px 10px; border-left: 2px solid var(--lilac-line); background: rgba(109,79,194,.06); border-radius: 4px; font-size: 12px; line-height: 17px; color: var(--ink); }
 .ch-north-msg { gap: 12px; align-items: flex-start; }
 .ch-orb { flex: none; margin-top: 3px; width: 14px; height: 14px; }
