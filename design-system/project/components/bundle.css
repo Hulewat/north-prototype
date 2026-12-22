@@ -341,7 +341,9 @@ svg text { font-family: var(--font); }
      the page and the page stays where it is, as Linear does in a narrow window (Seth, Dec 19: "yes like linear"; chat.jsx sideOver).
      The column keeps the rail's 64; the sidebar unfolds past it on the window's own paper, lifted like the floating chat */
   .side-over:not(.chat-dock) .app, .side-over.chat-dock .app { grid-template-columns: 64px minmax(0, 1fr); }
-  :is(.side-over, .side-leaving) .side { position: relative; z-index: 45; border-radius: 0 16px 16px 0; background: linear-gradient(180deg, var(--sky) -13px, var(--paper) 627px) var(--paper);
+  /* over the page means over the chat too: a full or floating chat sits at 61, so the sidebar coming out over it goes above that (Seth, Dec 21:
+     "the sidebar when opening in chat on smaller window goes behind the chat") */
+  :is(.side-over, .side-leaving) .side { position: relative; z-index: 64; border-radius: 0 16px 16px 0; background: linear-gradient(180deg, var(--sky) -13px, var(--paper) 627px) var(--paper);
     box-shadow: 0.5px 0 0 var(--line), 0 40px 80px -30px rgba(9,53,85,.3), 0 10px 24px -12px rgba(9,53,85,.14); }
   /* going back it keeps its paper while it folds, and its lift fades with the fold (chat.jsx sideOver holds .side-leaving) */
   .side-leaving:not(.side-over) .side { box-shadow: 0.5px 0 0 rgba(0,0,0,0), 0 40px 80px -30px rgba(9,53,85,0), 0 10px 24px -12px rgba(9,53,85,0); }
@@ -3300,6 +3302,11 @@ button.acct.is-open { background: rgba(9,53,85,.04); }
 
 :is(.chat-shell, .mjobp-work) .jw-finds { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
 :is(.chat-shell, .mjobp-work) .jw-finds .jw-r { margin: 0; }
+/* a ranked list on the phone leads with what to do with it, right under the title, as desktop's page does (.sdw-work .jw-finds): "what am i
+   suppose to do with this info" is answered before the chart (Seth, Dec 21) */
+.mjobp-work .jw:has(.jw-rank) { display: flex; flex-direction: column; }
+.mjobp-work .jw:has(.jw-rank) .jw-finds { order: -1; margin: 0 0 calc(var(--step-group) / 2); }
+.mjobp-work .jw:has(.jw-rank) .jw-finds .jw-r { font: var(--type-row); font-weight: 400; color: var(--words); }
 :is(.chat-shell, .mjobp-work) .jw-x { margin: 2px 0 0; padding-left: 18px; font-size: 14px; line-height: 22px; color: var(--ink, var(--graphite)); }
 
 /* the work's tray sits under its findings, like every answer's */
@@ -8356,6 +8363,16 @@ p.mmt-by { margin: 14px 0 0; }
   background: rgba(255,255,255,.12); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); cursor: pointer; }
 .mpres-n { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); text-align: center; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.72); font-variant-numeric: tabular-nums; }
 .mgrow .mneed-go { margin-bottom: 10px; }
+/* the phone's pick carousel: one slide whole at a time, the next peeking 28px in, snapping as Home's board does (.mhm-board) */
+.mtp-pick { display: flex; gap: 12px; margin: 0 -20px; padding: 0 20px 2px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 20px; scrollbar-width: none; overscroll-behavior-x: contain; }
+.mtp-pick::-webkit-scrollbar { display: none; }
+.mtp-pk { flex: none; width: calc(100% - 28px); scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; }
+.mtp-pk-s { position: relative; display: block; } .mtp-pk-s > .sd-fit { border-radius: 10px; }
+/* picked: a navy check on the slide's corner, no stroke round it (selection never draws an edge) */
+.mtp-pk-ok { position: absolute; top: 10px; right: 10px; width: 26px; height: 26px; border-radius: 50%; background: var(--navy); display: grid; place-items: center; box-shadow: 0 4px 10px -4px rgba(9,53,85,.45); }
+.mtp-pk-l { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.mtp-pk-l b { font: var(--type-row); color: var(--words); } .mtp-pk-l em { font: var(--type-detail); font-style: normal; color: var(--mute); white-space: nowrap; }
+.ndp-b.is-did { display: flex; align-items: center; justify-content: center; gap: 8px; cursor: default; } /* sent: the tick draws on, said in the button's own place */
 .mjobp-mark { cursor: default; display: grid !important; }
 .mjobp-mark > .wk-task { display: grid !important; place-items: center; width: 100%; height: 100%; }
 .mjobp-steps .pk-s { position: relative; border-top-color: transparent !important; }
@@ -8584,6 +8601,10 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .nmc-heard { position: absolute; left: 18px; right: 100px; top: 50%; translate: 0 -50%; font-size: 16px; line-height: 22px; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .nmc-heard em { font-style: normal; color: var(--grey, var(--mute)); }
 .nmc-heard .mhm-w { display: inline-block; animation: mhmWord .3s cubic-bezier(.22,1,.36,1) both; }
+/* North talking in the bar: one line, the newest words at the right edge, the start slipping off the left under a fade */
+.nmc-heard.is-north { display: flex; justify-content: flex-end; text-overflow: clip; }
+.nmc-heard.is-north.is-over { -webkit-mask-image: linear-gradient(90deg, transparent, #000 24px); mask-image: linear-gradient(90deg, transparent, #000 24px); }
+.nmc-heard.is-north .nmc-nl { flex: none; min-width: 100%; white-space: nowrap; color: var(--words); }
 .nmc-bar { position: relative; }
 /* the field's rolling hint (desktop's Ask bar): sits where the placeholder would, rolls up through a blur */
 .nmc-bar.has-ph .ed:empty::before { content: none; }
@@ -8985,6 +9006,11 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .is-framed .nmc-toasts { top: 72px; }
 .nmc-toasts .nmc-toast { position: relative; left: auto; bottom: auto; translate: none; pointer-events: auto; gap: 12px; }
 .nmc-toast > span { overflow: hidden; text-overflow: ellipsis; }
+/* the phone's toast is the system's (.chat-toast below), placed by its host over the ask bar instead of desktop's fixed spot; the × keeps
+   its 20px look with a thumb-sized reach */
+.nmc-toasts .chat-toast.is-m { position: relative; left: auto; bottom: auto; transform: none; max-width: calc(100vw - 40px); white-space: normal; }
+.nmc-toasts .chat-toast.is-m > span { text-wrap: balance; } /* a long line takes two rather than losing its end to an ellipsis on a narrow phone */
+.nmc-toasts .chat-toast-x { position: relative; } .nmc-toasts .chat-toast-x::after { content: ""; position: absolute; inset: -12px; }
 .nmc-toast-a { flex: none; height: 32px; margin-right: -4px; padding: 0 4px; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--navy); cursor: pointer; }
 /* share: a sheet up from the foot, on Home's decision tray: who, ticked, then Send */
 .nmc-sheet-veil { position: absolute; inset: 0; z-index: 90; background: rgba(9,53,85,.16); }

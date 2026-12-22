@@ -467,7 +467,19 @@ DESIGN-RULES "Phone" and "What a screen shows".
   change, watch a number, change a routine's time), the phone can, one tap in. It shows the one line that matters per item.
 - **The top bar:** the menu (or Back) in a circle at the top left; the page's tools on the right on its centre line; no title in it.
   In the chat: Watching (with what's moved since you looked) and New chat.
-- **The menu:** Ask, Your Day, Dashboard, Work, More; then Pinned, Files (what's been shared in your conversations) and Chats.
+- **The menu:** Ask, Your Day, Dashboard, Work, More; then your chats as Direct messages and North (as desktop's sidebar), Pinned and Files
+  (what's been shared in your conversations).
+- **A page's move is held at its foot** over the ask bar (a task's OK, a ranking's Send Sam the list); a page whose job is that one move
+  keeps only the move there, no bar ([`mchat.jsx` · `AskFoot`](source/src/mchat.jsx) `noBar`; [`agents-concept.jsx` · `RankGo`](source/src/agents-concept.jsx) `foot`).
+- **Picking between options** (the webinar's closing slide): a carousel, one whole slide at a time with the next peeking, each named by its
+  own title, North's pick marked. The foot's button picks the one in view and it takes a navy check on its corner; nothing else moves, and
+  Back leaves ([`mmeet.jsx` · `PickStrip`](source/src/mmeet.jsx)).
+- **The toast is the system's** (desktop's `chat-toast`: navy glass, the move in bold, ×), sitting just over whatever the page holds at its
+  foot, rising 10 as it comes and dropping as it goes ([`mchat.jsx` · `ToastHost`](source/src/mchat.jsx)). Shared parts that toast
+  desktop's way (`north:toast`) show it here too.
+- **Talking with North** works on the phone's ask bar as on desktop: North's words come on in the bar as it speaks, the rows it's about
+  light, then the bar listens for the reply; a tap cuts in ([`mchat.jsx` · `ReplyBar`](source/src/mchat.jsx) `talk`). A card's rows come on
+  one after another as on desktop (`CardIn` gives `CardEnter`).
 - **Sheets:** × in the top-left circle, a centred title, a swipe down on the header closes; the page behind steps back under a light
   glass, never a dark dim (`msheet`; the Watching sheet is [`mchat.jsx` · `WatchSheet`](source/src/mchat.jsx)).
 - **A card's one move is its foot band:** navy words left, a glyph right. Not now, beside a move, is the outline button: navy words, a 1px ring at rgba(9,53,85,.22), no fill. Cards sit 24 apart.

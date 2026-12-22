@@ -6,7 +6,7 @@ For engineering, and for the agent you hand this repo to. There have been two ha
 - **Dec 2:** `f977558`. Its reference pack (screenshots and computed styles of every page and key state, desktop and phone) is
   on the `handoff-2026-12-02` branch.
 
-Since Nov 18, main has taken **768 changes** (merges aside): 218 up to the Dec 2 handoff and 550 since. 494 of them are in the
+Since Nov 18, main has taken **771 changes** (merges aside): 218 up to the Dec 2 handoff and 553 since. 497 of them are in the
 product (`source/src`); the rest are the design system, the checks and the docs. This page is up to date with main as of
 **Dec 21, 2026**.
 
@@ -71,6 +71,7 @@ If you built from the Nov 18 handoff and missed the Dec 2 one, these came in bet
 | 14 | **The day handed off and checked off** (Dec 21). The plan is two cards: what North takes care of (who'd take each, Hand off all N, then In progress) and Needs your eyes, whose rows open their thing as a page, OK, then tick and fold out of the list (Undo puts them back). A card's rows come on one after another. A finished job's page leads with what to do and what it's worth: Rank Sam's demo list says call the top five ($125K, 28% of Outbound's gap), shows each prospect's ARR as bars, lists the 14, and carries "Send Sam the list" on its title's line (the brokerages are sample). | `asks.jsx` `PlanCard`, `SAY_OFF`, `CardEnter`; `files.jsx` `OkGo`; `agents-concept.jsx` `RankChart`, `RankList`, `RankGo` | §6 |
 | 15 | **One sidebar, one top line** (Dec 21). The sidebar: Ask North, Your Day, Dashboard, Work, More (Agents, Company Health, ARR movement, Teams); your chats as Direct messages and North; you (Settings, Mobile view, Back to Turbo). One fold. Every page's top bar and the chat's head are 48 and centre on the sidebar's North row. A page you act on comes from half its width with a fade; the toast sits over the chat bar; the conversation feathers out above it. | `App.jsx` `NAV`, `Account`; `chat.jsx` `ChatsRail`, `ChatTitle`; `.topbar` in `shell.html` | §5, §6 |
 | 16 | **Talking with North** (Dec 21). A question asked out loud is answered out loud: North's mark and words in the voice bar, the browser's own voice. The plan card writes what North says from its own data (how many, who takes what, and its recommendation for each item that needs you) and lights each part as it's said, then the bar listens for your reply: "go ahead", "just hand them off", "OK the visuals", "end on One ask", "not now"; it keeps listening when North asked you something. Any other answer asked out loud says its first two sentences. You can cut in (the voice button, ⌃, a tap on the bar) and "undo that" puts back what the last voice answer cleared. The preview has no microphone: there you type into the voice bar, and Play example runs it all. | `voice.jsx` `VoiceLayer` (`play`, `listenFor`, `cutIn`, `VOICE_BRIEF`); `asks.jsx` `PlanCard` (`brief`, `recOf`); `chat.jsx` `Answer` | §2.9 |
+| 17 | **The phone catches up** (Dec 21). Talking with North in the phone's ask bar; Needs your eyes checking off from the phone; the closing slide picked from a carousel with a check; a ranking's page leading with what to do and holding Send Sam the list at its foot; the system's toast over the foot; the menu's Direct messages and North; card rows coming on in turn. Desktop: the sidebar over a narrow window now comes out over the chat too. | `mchat.jsx` `ReplyBar`, `ToastHost`, `AskFoot`; `mmeet.jsx` `PickStrip`; `mwork.jsx` `JobPage` | §7 |
 
 ## Rules that change how things look everywhere
 
@@ -117,7 +118,7 @@ Those came in after Dec 2. Between the handoffs, these were added: `agents-team.
 | Dec 16–17 | 113 | the hierarchy, walked onto every page; Settings; the phone's Company Health and Agents; monthly windows; long content |
 | Dec 18–19 | 82 | the narrow desktop and its slide-out sidebar; phone parity for the chat (Watching, Files, routines); one status per number; the engineering spec rewritten from the code; this catch-up |
 | Dec 20 | 6 | saying it to what needs you: next, do it, not now and back on every list, and "take care of these" (#13); the plan card's rows given a row's room (56 tall, 10 top and bottom), its close moved onto the title's row, in the rows' column, its faces dropped (the taker's name once, the line its full width) and its rows numbered; the meeting card's family writes its words in graphite, navy only for its moves |
-| Dec 21 | 60 | talking with North (#16); the plan as two cards and Needs your eyes checking off (#14); a job's page that says what to do with it; one sidebar shaped like Claude's with Direct messages and North (#15); one 48px top line; drawers from half way; the toast; the chat's feather |
+| Dec 21 | 63 | talking with North (#16); the phone catching up (#17); the plan as two cards and Needs your eyes checking off (#14); a job's page that says what to do with it; one sidebar shaped like Claude's with Direct messages and North (#15); one 48px top line; drawers from half way; the toast; the chat's feather |
 
 ## The checks
 
