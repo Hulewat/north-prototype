@@ -68,9 +68,9 @@ export const VOICE_BRIEF = { conv: true, ask: "What do I need to do today?", rep
 // which example the bar plays: Sam's work; the morning, talked through, in the chat or on Your Day; or arranging a Home
 export const demoFor = () => (getWho() === "sam" ? VOICE_DEMO : typeof document !== "undefined" && (document.querySelector(".chat-shell.is-full") || /your-day/.test(location.hash)) ? VOICE_BRIEF : VOICE_DEMO_HOME);
 // North's voice: the browser's own, a calm pick where there's one; the words on screen keep their own pace, so nothing waits on it
-const speak = (t) => { try { const S = window.speechSynthesis; if (!S) return; const u = new SpeechSynthesisUtterance(t.replace(/’/g, "'")); u.rate = 1.04; u.pitch = 1;
+export const speak = (t) => { try { const S = window.speechSynthesis; if (!S) return; const u = new SpeechSynthesisUtterance(t.replace(/’/g, "'")); u.rate = 1.04; u.pitch = 1;
   const v = S.getVoices(), pick = v.find((x) => /Samantha|Google US English|Ava|Allison/i.test(x.name)) || v.find((x) => /^en(-|_)US/i.test(x.lang)); if (pick) u.voice = pick; S.speak(u); } catch {} };
-const hush = () => { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {} };
+export const hush = () => { try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch {} };
 
 // the voice itself: three fine lines on one axis, each a slow sum of sines held to the middle by a soft envelope, so the
 // ends stay pinned and only the middle breathes. Level eases up as each word arrives and settles between them; when it's

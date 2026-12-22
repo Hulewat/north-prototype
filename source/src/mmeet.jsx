@@ -14,7 +14,7 @@ import { LongText } from "./longtext.jsx";
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { createPortal } from "react-dom";
-import { BackBtn, AskFoot, GrowPage } from "./mchat.jsx";
+import { BackBtn, AskFoot, GrowPage, toast } from "./mchat.jsx";
 import { ImageSet } from "./agents-concept.jsx";
 import { measure, tOpen, tClose } from "./mmotion.js";
 import { T } from "./mtune.js";
@@ -22,7 +22,7 @@ import { nameOf } from "./work.jsx";
 import { Av } from "./goals.jsx";
 import { JobTile } from "./mday.jsx"; // the people's own faces, you included (the same as desktop's recap)
 import { YourTasks, tasksOf, toggleTask, isDone, useSt, addNote, askDeck, addFiles, workFor } from "./meetings.jsx";
-import { FILE_OF, momentOf } from "./files.jsx";
+import { FILE_OF, momentOf, SidePick } from "./files.jsx";
 import { getWho } from "./seat.js";
 import { useSayPage } from "./needs-voice.js";
 import { C } from "./lib.js";
@@ -89,14 +89,17 @@ export function TaskPage({ t, w, m, from, onBack, onRead, onAsk }) {
   // look at (Marco's visuals, drawn as he makes them), the moment it was asked, and the move held at the foot: OK it once you've
   // seen it, or Not now
   const st = useSt(), done = isDone(t), [said, who, min] = t.q || [], got = (st.added && st.added[t.k]) || [], work = workFor(t);
-  const look = work && work.j.kind === "images", ok = look ? `OK the ${t.add || "work"}` : "Mark it done";
+  const look = work && work.j.kind === "images", ok = look ? `OK the ${t.add || "work"}` : "Mark it done", pick = !!t.opts && !done;
   return <GrowPage from={from} label={t.t} onBack={onBack}
     foot={<AskFoot about={t.t} placeholder={who && who !== "You" ? `Ask ${who} or North about this` : undefined} onSend={(x) => onAsk && onAsk({ text: x, about: t.t })}
-      top={<div className="ndp-go mneed-go"><motion.button type="button" className="ndp-b is-rec" whileTap={{ scale: 0.98 }} onClick={() => { toggleTask(t); onBack(); }}>{done ? "Not done yet" : ok}</motion.button>
+      top={pick ? null : <div className="ndp-go mneed-go"><motion.button type="button" className="ndp-b is-rec" whileTap={{ scale: 0.98 }} onClick={() => { toggleTask(t); onBack(); }}>{done ? "Not done yet" : ok}</motion.button>
         <motion.button type="button" className="ndp-b is-snooze" whileTap={{ scale: 0.98 }} onClick={onBack}>Not now</motion.button></div>} />}
     blocks={[
       <header className="mtp-h"><h1 className={done ? "is-done" : ""}>{t.t}</h1><p className={`mmt-due${t.late && !done ? " is-late" : ""}`}>{done ? "Done" : t.late ? "Late" : `Due ${t.due}`}</p></header>,
-      look ? <div className="mtp-vis"><ImageSet j={work.j} /></div> : work ? <JobTile j={work.j} d={work.d} open onOpen={() => {}} /> : null,
+      // two slides to pick between (the closing slide): tapping one is the answer, as on desktop. The other folds away, the page
+      // closes and the toast over the bar says what happened, with Undo
+      pick ? <SidePick task={{ task: t, ok: () => toggleTask(t) }} onClose={onBack} say={(m, u) => toast(m, { l: "Undo", fn: u })} />
+        : look ? <div className="mtp-vis"><ImageSet j={work.j} /></div> : work ? <JobTile j={work.j} d={work.d} open onOpen={() => {}} /> : null,
       said ? <Card className="mc-pad">{w.tx ? <Moment tx={w.tx} min={min} text={said} onRead={onRead} /> : <p className="mmt-q">“{said}”<small>{who}</small></p>}</Card> : null,
       got.length ? <Card className="mc-pad"><ul className="mmt-files">{got.map((f) => <li key={f}>{f}</li>)}</ul></Card> : null,
     ]} />;

@@ -4,7 +4,8 @@
 // The card is the phone's own build of the desktop chart: a grey shell (#ededed, 8px corners) holding the paper surface
 // (7px corners) inset 1px, so the surface's rounded bottom sits over the footer; the footer has the stacked inner shadows.
 // Every chart answers your thumb: press and drag to read any day or tick, let go on it and "Ask ›" hands that reading to North.
-import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, landReport, getThis, titleOf, actLine, keepTask, dueLabel } from "./asks.jsx";
+import { speak, hush } from "./voice.jsx";
+import { readMeeting, readTask, readAct, MeetCard, SendCard, PlanCard, ReportCard, reportLine, landReport, getThis, titleOf, actLine, keepTask, dueLabel, CardEnter } from "./asks.jsx";
 import { SPEC } from "./motion-spec.js";
 import { dropTask } from "./booked.js";
 import { dayAgenda, NOW_MIN, meetingPrep } from "./meetings.jsx";
@@ -95,11 +96,11 @@ const BAR_MAX = 132; // six lines of text; the bar tops out at 162
 // heard, each one settling in); tap it again to send what it heard. The + turns into × to put it down without sending.
 // With no microphone (or no answer from it) it hears a demo question, word by word
 const SR = typeof window !== "undefined" && (window.SpeechRecognition || window.webkitSpeechRecognition);
-const VOICE_DEMO = "Why is Outbound behind?";
+const VOICE_DEMO = "Why is Outbound behind?", VOICE_ASK = "What do I need to do today?", VOICE_REPLY = "Go ahead."; // with no microphone: the question it hears, and the yes to North's
 // the field's hint rolls through things to ask (desktop's Ask bar: one every 3.4s, each rolling up through a soft blur), and
 // holds still while you're in the field. Type @ and the agents come up over the bar; pick one and their name is written in
 const ROLL_MS = 3400;
-function ReplyBar({ value, setValue, onSend, placeholder, phs, onFocus, onBlur, busy, onStop, quote }) {
+function ReplyBar({ value, setValue, onSend, placeholder, phs, onFocus, onBlur, busy, onStop, quote, talk }) {
   const has = value.trim().length > 0 || !!quote, ref = useRef(null);
   const [inField, setInField] = useState(false), [pi, setPi] = useState(0);
   const P = phs && phs.length ? phs : [placeholder];
@@ -118,8 +119,8 @@ function ReplyBar({ value, setValue, onSend, placeholder, phs, onFocus, onBlur, 
     onPointerUp: (e) => { if (e.pointerType !== "mouse") setTimeout(() => picked(id), 0); }, onTouchEnd: (e) => { if (e.cancelable) e.preventDefault(); picked(id); }, onClick: () => picked(id) });
   const [voice, setVoice] = useState(false), [heard, setHeard] = useState(""), v = useRef({});
   const send = () => { if (atList.length) { picked(atList[0]); return; } if (has && !busy) onSend(value.trim()); };
-  const listen = () => { const V = v.current; V.h = ""; setHeard(""); setVoice(true);
-    const demo = () => { if (V.demo || V.h || !V.on) return; const w = VOICE_DEMO.split(" "); let k = 0;
+  const listen = (say = talk ? VOICE_ASK : VOICE_DEMO) => { const V = v.current; V.h = ""; setHeard(""); setVoice(true);
+    const demo = () => { if (V.demo || V.h || !V.on) return; const w = say.split(" "); let k = 0;
       V.demo = setInterval(() => { k++; V.h = w.slice(0, k).join(" "); setHeard(V.h); if (k >= w.length) { clearInterval(V.demo); } }, 230); };
     V.on = true;
     if (SR) try { const r = new SR(); r.interimResults = true; r.continuous = true; r.lang = "en-US";
@@ -127,28 +128,53 @@ function ReplyBar({ value, setValue, onSend, placeholder, phs, onFocus, onBlur, 
       r.onerror = demo; r.start(); V.rec = r; } catch (e) {}
     setTimeout(demo, SR ? 700 : 260); };
   const quiet = (go) => { const V = v.current, x = (V.h || "").trim(); V.on = false; clearInterval(V.demo); V.demo = null; if (V.rec) { try { V.rec.stop(); } catch (e) {} V.rec = null; }
-    setVoice(false); setHeard(""); if (go && x && !busy) onSend(x); };
-  useEffect(() => () => quiet(false), []);
+    setVoice(false); setHeard(""); if (go && x && !busy) said(x); };
+  // talking with North (desktop's VoiceLayer, the same answers): a question said into the bar is answered out loud. North's words come
+  // on in the bar as it says them, lighting what they're about on the card, then the bar listens for your reply by itself; tap it while
+  // North talks and it stops and listens to you. "Undo that" puts back what the last answer cleared (Seth, Dec 21: "do all the phone stuff")
+  const [nl, setNl] = useState(null), nlBox = useRef(null), [nlOver, setNlOver] = useState(false); // North's line, while it talks; longer than the bar
+  useLayoutEffect(() => { const b = nlBox.current; setNlOver(!!(b && b.firstChild && b.firstChild.scrollWidth > b.clientWidth + 1)); }, [nl]);
+  const stopTalk = () => { const V = v.current; (V.tm || []).forEach(clearTimeout); V.tm = []; V.talk = false; hush(); setNl(null); dispatchEvent(new CustomEvent("north:voice-hi", { detail: null })); };
+  const play = (segs) => new Promise((done) => { const V = v.current; V.talk = true; V.tm = V.tm || []; let at = 0; const T = (ms, f) => V.tm.push(setTimeout(f, (at += ms)));
+    segs.forEach((g, n) => { const w = g.text.split(" ");
+      T(n ? 380 : 0, () => { setNl(""); speak(g.text); if ("hi" in g) dispatchEvent(new CustomEvent("north:voice-hi", { detail: g.hi })); });
+      w.forEach((_, i) => T(i === 0 ? 120 : 250 + Math.min(110, w[i - 1].length * 11) + (/[,:]$/.test(w[i - 1]) ? 170 : /[.?]$/.test(w[i - 1]) ? 300 : 0), () => setNl(w.slice(0, i + 1).join(" ")))); });
+    T(800, () => { V.talk = false; setNl(null); dispatchEvent(new CustomEvent("north:voice-hi", { detail: null })); done(); }); });
+  const hear = (ask) => { v.current.ask = ask; listen(VOICE_REPLY); };
+  const cut = () => { const V = v.current; if (!V.talk) return false; const a = V.pend; V.pend = null; stopTalk(); if (a) hear(a); else listen(); return true; };
+  const said = (x) => { const V = v.current, a = V.ask; V.ask = null;
+    if (/^(undo|undo that|undo it|take (that|it) back|put (it|them|that) back)[.!]?$/i.test(x)) { const e = new CustomEvent("north:voice-undo", { detail: { done: null }, cancelable: true });
+      if (!dispatchEvent(e)) { toast(e.detail.done || "Undone"); return; } }
+    const r = a && a(x);
+    if (r) { if (r.did && !r.say) toast(r.did); if (r.say) (V.tm = V.tm || []).push(setTimeout(() => play([{ text: r.say }]).then(() => { if (r.more) hear(a); }), 700)); return; }
+    if (talk) { window.__northVoiceAsk = Date.now(); V.wait = true; } onSend(x); };
+  useEffect(() => { if (!talk) return; const h = (e) => { const V = v.current; if (!V.wait || !e.detail) return; V.wait = false;
+      const { segs, ask } = e.detail; V.pend = ask || null; play(segs).then(() => { V.pend = null; if (ask) hear(ask); }); };
+    addEventListener("north:voice-reply", h); return () => removeEventListener("north:voice-reply", h); }, [talk]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => { quiet(false); stopTalk(); }, []);
   return (
     // not a <form>, and the field opts out of AutoFill: iOS Safari puts its passwords / cards / address strip over the keyboard
     // for form fields, which a chat box never needs
-    <div className={`nmc-bar${voice ? " is-voice" : ""} has-ph`} role="group">
+    <div className={`nmc-bar${voice || nl != null ? " is-voice" : ""}${nl != null ? " is-north" : ""} has-ph`} role="group" onPointerDown={nl != null ? (e) => { e.preventDefault(); cut(); } : undefined}>
       <AnimatePresence>{atList.length > 0 && !voice && <motion.div key="at" className="nmc-at" role="listbox" aria-label="Bring in an agent" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6, transition: { duration: 0.14 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>
         {atList.map((id, i) => <motion.button key={id} type="button" role="option" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: EASE, delay: i * 0.035 }} {...pickRow(id)}>
           <Orb id={id} size={22} /><b>{AGENTS[id].n}</b><small>{AGENTS[id].role}</small></motion.button>)}</motion.div>}</AnimatePresence>
       <Editable ref={ref} className="nmc-ed" value={value} onChange={setValue} onEnter={send} placeholder={P[0]} onFocus={(e) => { setInField(true); onFocus && onFocus(e); }} onBlur={(e) => { setInField(false); onBlur && onBlur(e); }} />
-      {!value && !voice && <AnimatePresence mode="popLayout" initial={false}><motion.span key={P[pi] + pi} className="nmc-ph" aria-hidden="true" initial={{ y: 12, opacity: 0, filter: "blur(3px)" }} animate={{ y: 0, opacity: 1, filter: "blur(0px)" }} exit={{ y: -12, opacity: 0, filter: "blur(3px)" }} transition={{ type: "spring", visualDuration: 0.45, bounce: 0.05 }}>{P[pi]}</motion.span></AnimatePresence>}
+      {!value && !voice && nl == null && <AnimatePresence mode="popLayout" initial={false}><motion.span key={P[pi] + pi} className="nmc-ph" aria-hidden="true" initial={{ y: 12, opacity: 0, filter: "blur(3px)" }} animate={{ y: 0, opacity: 1, filter: "blur(0px)" }} exit={{ y: -12, opacity: 0, filter: "blur(3px)" }} transition={{ type: "spring", visualDuration: 0.45, bounce: 0.05 }}>{P[pi]}</motion.span></AnimatePresence>}
+      {/* North talking: its words come on as it says them, the newest at the right, the start sliding off the left */}
+      <AnimatePresence>{nl != null && !voice && <motion.span key="north" ref={nlBox} className={`nmc-heard is-north${nlOver ? " is-over" : ""}`} aria-live="polite" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }} transition={{ duration: 0.24, ease: EASE }}>
+        <span className="nmc-nl">{(nl || "").split(" ").filter(Boolean).map((w, i) => <span key={i} className="mhm-w">{w}&nbsp;</span>)}</span></motion.span>}</AnimatePresence>
       <AnimatePresence>{voice && <motion.span key="heard" className="nmc-heard" aria-live="polite" initial={{ opacity: 0, x: -8, filter: "blur(3px)" }} animate={{ opacity: 1, x: 0, filter: "blur(0px)" }} exit={{ opacity: 0, filter: "blur(3px)", transition: { duration: 0.16 } }} transition={{ duration: 0.32, ease: EASE }}>
         {heard ? heard.split(" ").map((w, i) => <span key={i} className="mhm-w">{w}&nbsp;</span>) : <em>Listening…</em>}</motion.span>}</AnimatePresence>
       <span className="nmc-bar-b">
         {/* buttons never take focus from the field, so sending keeps the keyboard up (as in Claude) */}
-        <motion.button type="button" className="nmc-bar-add" aria-label={voice ? "Stop listening" : "Add a file"} animate={{ rotate: voice ? 45 : 0 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.1 }}
-          {...keep(() => { if (voice) quiet(false); else pickFiles(); })}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></motion.button>
-        <motion.button type="button" className="nmc-bar-go" aria-label={busy ? "Stop" : voice ? "Send what you said" : has ? "Send" : "Talk"} whileTap={{ scale: 0.92 }}
-          {...keep(() => { if (busy) { onStop && onStop(); return; } if (voice) { quiet(true); return; } if (has) send(); else listen(); })}>
+        <motion.button type="button" className="nmc-bar-add" aria-label={nl != null ? "Stop North talking" : voice ? "Stop listening" : "Add a file"} animate={{ rotate: voice || nl != null ? 45 : 0 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.1 }}
+          {...keep(() => { if (nl != null) { v.current.pend = null; stopTalk(); return; } if (voice) quiet(false); else pickFiles(); })}><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M7 1.5v11M1.5 7h11" /></svg></motion.button>
+        <motion.button type="button" className="nmc-bar-go" aria-label={nl != null ? "Talk over North" : busy ? "Stop" : voice ? "Send what you said" : has ? "Send" : "Talk"} whileTap={{ scale: 0.92 }}
+          {...keep(() => { if (cut()) return; if (busy) { onStop && onStop(); return; } if (voice) { quiet(true); return; } if (has) send(); else listen(); })}>
           <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span key={busy ? "x" : voice ? "w" : has ? "s" : "v"} style={{ display: "grid" }} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.16 }}>
-              {busy ? <i className="nmc-stop" /> : voice ? <span className="mhm-wv">{[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ "--i": i }} />)}</span> : has ? <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg> : <Bars />}
+            <motion.span key={nl != null || voice ? "w" : busy ? "x" : has ? "s" : "v"} style={{ display: "grid" }} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.16 }}>
+              {nl == null && !voice && busy ? <i className="nmc-stop" /> : voice || nl != null ? <span className="mhm-wv">{[0, 1, 2, 3, 4].map((i) => <i key={i} style={{ "--i": i }} />)}</span> : has ? <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M7 12V2M2.5 6.5 7 2l4.5 4.5" /></svg> : <Bars />}
             </motion.span>
           </AnimatePresence>
         </motion.button>
@@ -200,7 +226,9 @@ function Foot({ k, c, onAct, onAsk, topic, className = "nmc-foot" }) {
 
 // an opened view's foot is the chat itself: the Reply bar, already about this thing (what you type opens the chat with it,
 // and the chat knows what it's about). Its one next move sits above the bar as a chip: tap it and it's done, with Undo
-export function AskFoot({ about, act, onAct, onSend, placeholder, top }) {
+// noBar: a page whose foot holds only its move (a ranking's Send Sam the list), so the list keeps the room (Seth, Dec 21: "just have the
+// button no chat bar the scroll will be so tight")
+export function AskFoot({ about, act, onAct, onSend, placeholder, top, noBar }) {
   const [txt, setTxt] = useState(""), [done, setDone] = useState(false);
   const short = about.length > 18 ? about.slice(0, 17).replace(/[\s·,:–-]+\S*$/, "") + "…" : about;
   return (
@@ -214,7 +242,7 @@ export function AskFoot({ about, act, onAct, onSend, placeholder, top }) {
             : <motion.button key="b" type="button" className="nmc-chip" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }} onClick={() => { setDone(true); onAct && onAct(true); }}>{act.l}</motion.button>}
         </AnimatePresence></div>}
       {/* "do it", "not now", "next", "back", said or typed here, work the page it's on (needs-voice.js); anything else is asked */}
-      <div style={{ position: "relative" }}><Toast /><ReplyBar value={txt} setValue={setTxt} onSend={(t) => { const said = sayToList(t); if (said) { setTxt(""); document.activeElement && document.activeElement.blur && document.activeElement.blur(); if (!seen(said)) toast(said); return; } onSend(t); }} placeholder={placeholder || `Ask about ${short}`} /></div>
+      {!noBar && <div style={{ position: "relative" }}><Toast /><ReplyBar value={txt} setValue={setTxt} onSend={(t) => { const said = sayToList(t); if (said) { setTxt(""); document.activeElement && document.activeElement.blur && document.activeElement.blur(); if (!seen(said)) toast(said); return; } onSend(t); }} placeholder={placeholder || `Ask about ${short}`} /></div>}
     </div>);
 }
 // what you can do with any opened view (export, share, Google Chat, watch): up top beside the close, out of the way of the chat
@@ -679,7 +707,9 @@ export function DecisionPage({ k, from, onClose, onAsk }) {
 // grows out of exactly what you tapped while that card's own face lets go, then what's new cascades in row by row (rising out of a
 // blur); Back and the foot fade up last. Closing is the same backwards, folding into the card it came from
 export function GrowPage({ from, label, onBack, foot, blocks }) {
-  const F = from, W = F ? F.W : 393, H = F ? F.H : 852;
+  // opened with nothing to grow from (a job opened by voice or from a toast), it takes the phone's own size, never a fixed 393×852 that
+  // left a shorter phone's ask bar off the bottom of the screen
+  const mx = !from && typeof document !== "undefined" && document.querySelector(".mx"), F = from, W = F ? F.W : (mx ? mx.clientWidth : innerWidth), H = F ? F.H : (mx ? mx.clientHeight : innerHeight);
   const box0 = F ? { top: F.t, left: F.l, width: F.w, height: F.h, borderRadius: 8, boxShadow: `inset 0 0 0 1px ${C.tray}` } : { top: 24, left: 0, width: W, height: H, borderRadius: 0, opacity: 0 };
   useEffect(() => { const k = (e) => { if (e.key === "Escape") { e.stopPropagation(); onBack(); } }; addEventListener("keydown", k, true); return () => removeEventListener("keydown", k, true); }, []);
   return (
@@ -1089,12 +1119,29 @@ const REDUCED_M = typeof window !== "undefined" && window.matchMedia && window.m
 // every control answers: a tap that does its work out of sight says so, in one line above the bar (desktop's chat toast)
 export const toast = (t, act) => dispatchEvent(new CustomEvent("north-m:toast", { detail: { t, act } }));
 const Toast = () => null; // the old per-bar hosts: the one host is ToastHost
+// it sits centred just over the ask bar you're looking at (the top page's), rises 10px as it comes and drops back as it goes, as
+// desktop's does (Seth, Dec 21: "centered over the chat bar ... slide up when comes on and slide down when it leaves"). Undo is a
+// plain navy word, no underline
+const barOver = (host) => { const box = host && host.offsetParent; if (!box) return null; const br = box.getBoundingClientRect();
+  const bar = [...document.querySelectorAll(".nmc-bar, .nmc-full-foot")].map((e) => [e, e.getBoundingClientRect()]).filter(([e, r]) => r.height > 0 && r.top < innerHeight && r.bottom > 0)
+    .find(([e, r]) => { const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return at && e.contains(at); });
+  if (!bar) return null; // a page's move held at its foot over the bar (Send Sam the list): the toast sits over that, never on it
+  const ft = bar[0].closest(".nmc-full-foot"), top = ft ? Math.min(bar[1].top, ...[...ft.children].map((e) => e.getBoundingClientRect()).filter((r) => r.height > 0).map((r) => r.top)) : bar[1].top;
+  return Math.round(br.bottom - top + 10); };
 export function ToastHost() {
-  const [t, setT] = useState(null), tm = useRef(0);
-  useEffect(() => { const f = (e) => { const d = typeof e.detail === "string" ? { t: e.detail } : e.detail; clearTimeout(tm.current); setT({ k: Date.now(), ...d }); tm.current = setTimeout(() => setT(null), d.act ? 4200 : 2400); };
-    addEventListener("north-m:toast", f); return () => { removeEventListener("north-m:toast", f); clearTimeout(tm.current); }; }, []);
-  return <div className="nmc-toasts"><AnimatePresence>{t && <motion.div key={t.k} className="nmc-toast" role="status" initial={{ opacity: 0, y: -8, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -4, transition: { duration: 0.16 } }} transition={{ type: "spring", visualDuration: 0.32, bounce: 0.1 }}>
-    <span>{t.t}</span>{t.act && <button type="button" className="nmc-toast-a" onClick={() => { clearTimeout(tm.current); setT(null); t.act.fn(); }}>{t.act.l}</button>}</motion.div>}</AnimatePresence></div>;
+  const [t, setT] = useState(null), tm = useRef(0), host = useRef(null), at = useRef(null); // the place stays put while it drops away
+  useEffect(() => { const f = (e) => { const d = typeof e.detail === "string" ? { t: e.detail } : e.detail; clearTimeout(tm.current); at.current = barOver(host.current); setT({ k: Date.now(), ...d }); tm.current = setTimeout(() => setT(null), d.act ? 4200 : 2400); };
+    // the parts the phone shares with desktop (a job's Send Sam the list, a slide picked) say it desktop's way: same toast here
+    const g = (e) => { const d = e.detail; if (!d) return; f({ detail: typeof d === "string" ? d : { t: d.t, act: d.undo ? { l: "Undo", fn: d.undo } : d.act } }); };
+    addEventListener("north-m:toast", f); addEventListener("north:toast", g);
+    return () => { removeEventListener("north-m:toast", f); removeEventListener("north:toast", g); clearTimeout(tm.current); }; }, []);
+  // the system's toast (chat.jsx's chat-toast: navy glass, the move in bold, × to dismiss), not a phone-only card (Seth, Dec 21: "shouldnt we
+  // use the same toast as the system")
+  const off = () => { clearTimeout(tm.current); setT(null); };
+  return <div ref={host} className="nmc-toasts" style={at.current != null ? { top: "auto", bottom: at.current } : undefined}><AnimatePresence>{t && <motion.div key={t.k} className="chat-toast is-m" role="status"
+    initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10, transition: { duration: 0.24, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
+    <span>{t.t}</span>{t.act && <button type="button" className="chat-toast-u" onClick={() => { off(); t.act.fn(); }}>{t.act.l}</button>}
+    <button type="button" className="chat-toast-x" aria-label="Dismiss" onClick={off}><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2 2l6 6M8 2 2 8" /></svg></button></motion.div>}</AnimatePresence></div>;
 }
 // ---- files you add (the + on any bar, Work's +): they go to Work, where you can see them, and the toast offers to go there
 export const UPS = { list: [], on: new Set() };
@@ -1219,9 +1266,15 @@ function Msg({ m, onAsk, onExpand, onOpen, onTake, onStep, onWork, onRoutine, on
 }
 // a North line with its card (the plan, where they stand, a drafted meeting): the words stream in as NorthAns's do, the card comes in
 // as they land (CardIn), and from history both simply show
+// asked out loud, North's answer is said back too: its first two sentences, as desktop's (chat.jsx Answer); a card that answers for itself
+// (the plan card) says its own
+const sayBack = (text) => { if (typeof window === "undefined" || Date.now() - (window.__northVoiceAsk || 0) > 12000) return;
+  const plain = String(text || "").replace(/\*\*/g, "").replace(/\s+/g, " ").trim(), sent = (plain.match(/[^.!?]+[.!?]+(\s|$)/g) || [plain]).slice(0, 2).map((x) => x.trim()).filter(Boolean);
+  if (sent.length) dispatchEvent(new CustomEvent("north:voice-reply", { detail: { segs: sent.map((t) => ({ text: t })) } })); };
 function NorthLine({ m, children }) {
   const live = useRef(!!m.fresh && !m.seen).current; useEffect(() => { m.seen = true; }, []);
   const [shown, done] = useStream(m.t || "", live, 38, live);
+  useEffect(() => { if (live && done && !children) sayBack(m.t); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   return <div className="nmc-north">
     <motion.p className="nmc-ans" initial={live ? { opacity: 0 } : false} animate={{ opacity: 1 }} transition={{ duration: 0.25, ease: EASE }}>{live ? shown : m.t}{live && !done && <i className="ch-caret" />}</motion.p>
     {children && (done || !live) && <CardIn live={live}>{children}</CardIn>}
@@ -1234,6 +1287,7 @@ function NorthAns({ m, onAsk, onExpand, onTake, onOpen }) {
   const live = useRef(!!m.fresh && !m.seen).current, thinking = !!m.working;
   useEffect(() => { if (!m.working) m.seen = true; }, [m]);
   const [shown, done, prog] = useStream(m.t || "", live && !thinking, 38, live);
+  useEffect(() => { if (live && done && !thinking) sayBack(m.t); }, [done, thinking]); // eslint-disable-line react-hooks/exhaustive-deps
   const [cardIn, setCardIn] = useState(!live), ref = useRef(null);
   useEffect(() => { if (cardIn || !m.card || prog < 0.9) return;
     let raf = 0; const t0 = performance.now(); let calm = 0;
@@ -1258,11 +1312,14 @@ function NorthAns({ m, onAsk, onExpand, onTake, onOpen }) {
 // a chart arriving, as on desktop (chat.jsx CardIn): it opens its room from nothing on the open curve, so the thread eases
 // up around it instead of jumping, and its parts rise in one after another: title, the line under it, the number, the
 // chart drawing as it comes, then its rows and its footer
+// A card's rows come on one after another as it opens, as desktop's do (asks.jsx CardEnter): they're told the card is arriving a frame
+// before it shows, so each can start below and rise in on its turn
 function CardIn({ live, children }) {
-  const [done, setDone] = useState(!live), ref = useRef(null);
+  const [done, setDone] = useState(!live), ref = useRef(null), [show, setShow] = useState(!live);
+  useEffect(() => { if (show) return; const r = requestAnimationFrame(() => setShow(true)); return () => cancelAnimationFrame(r); }, []);
   useLayoutEffect(() => { if (live && ref.current) dispatchEvent(new CustomEvent("north-m:cap", { detail: ref.current })); }, []);
   return <motion.div ref={ref} className={live && !done ? "nmc-enter" : undefined} initial={live ? { opacity: 0, height: 0 } : false} animate={{ opacity: 1, height: "auto" }} style={{ overflow: done ? "visible" : "hidden" }}
-    transition={{ height: { duration: 0.55, ease: [0.32, 0.72, 0, 1] }, opacity: { duration: 0.25, ease: EASE } }} onAnimationComplete={() => setDone(true)}>{children}</motion.div>;
+    transition={{ height: { duration: 0.55, ease: [0.32, 0.72, 0, 1] }, opacity: { duration: 0.25, ease: EASE } }} onAnimationComplete={() => setDone(true)}><CardEnter.Provider value={{ live, show }}>{children}</CardEnter.Provider></motion.div>;
 }
 
 // what North says when nothing scripted fits: plain, from what the prototype holds
@@ -1578,6 +1635,6 @@ export function MChat({ seed, onMenu, onBack, onNew, framed, onOpenChat }) {
           <svg width="13" height="13" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.2" strokeLinecap="round" aria-hidden="true"><path d="M2 10V6.5M4.7 10V3.5M7.3 10V5.5M10 10V2" /></svg><span>{quote}</span>
           <button type="button" aria-label="Remove what this is about" {...keep(() => setQuote(null))}><svg width="10" height="10" viewBox="0 0 10 10" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round"><path d="M2 2l6 6M8 2 2 8" /></svg></button></motion.div>}</AnimatePresence>
         <AnimatePresence initial={false}>{qflow && <QSheet key="qs" step={qflow.step} onAnswer={answerQ} onSkip={() => answerQ(QS[qflow.step].opts[0][0])} onClose={() => { setQflow(null); setMsgs((M) => [...M, { id: ++SEQ, says: true, fresh: true, t: "No problem. Ask again when you want it." }]); }} />}</AnimatePresence>
-        {!qflow && <ReplyBar value={txt} setValue={setTxt} onSend={send} quote={quote} phs={phs} placeholder={thread ? "Ask North anything…" : "What needs me today?"} onFocus={() => { if (!kbfx()) setTyping(true); }} onBlur={() => { if (!kbfx()) setTyping(false); }} busy={busy} onStop={stop} />}</div>
+        {!qflow && <ReplyBar talk value={txt} setValue={setTxt} onSend={send} quote={quote} phs={phs} placeholder={thread ? "Ask North anything…" : "What needs me today?"} onFocus={() => { if (!kbfx()) setTyping(true); }} onBlur={() => { if (!kbfx()) setTyping(false); }} busy={busy} onStop={stop} />}</div>
     </div>);
 }

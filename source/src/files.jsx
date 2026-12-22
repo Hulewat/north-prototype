@@ -661,14 +661,16 @@ function SideImages({ task, onClose }) {
 const PICKED = {};
 // a slide picked by voice ("end on Next steps"): the same record as clicking it
 export const pickOpt = (k, i) => { if (i == null) delete PICKED[k]; else PICKED[k] = i; };
-function SidePick({ task, onClose }) {
+// the phone's task page uses the same pick (say: its own toast, which sits over its ask bar)
+export function SidePick({ task, onClose, say }) {
   const { task: t, ok } = task, [, bump] = useState(0), [going, setGoing] = useState(null), on = PICKED[t.k];
   // picking is the answer: the one you picked stays and the other folds away (the selection, unmistakable, no stroke), then the page
   // slides back off the chat and a toast says what happened, with Undo (Seth, Dec 21: "we need a better selection state. and the deck
   // ends up on next step should be a toast")
   const choose = (i) => { if (going != null) return; const was = on != null; PICKED[t.k] = i; if (!was && ok) ok(); setGoing(i); bump((v) => v + 1);
     setTimeout(() => { if (onClose) onClose();
-      setTimeout(() => dispatchEvent(new CustomEvent("north:toast", { detail: { t: `The deck ends on ${t.opts[i].l}. Lisa has it.`, undo: () => { delete PICKED[t.k]; if (ok) ok(); } } })), 380); }, 650); };
+      const msg = `The deck ends on ${t.opts[i].l}. Lisa has it.`, undo = () => { delete PICKED[t.k]; if (ok) ok(); };
+      setTimeout(() => say ? say(msg, undo) : dispatchEvent(new CustomEvent("north:toast", { detail: { t: msg, undo } })), 380); }, 650); };
   const sel = going != null ? going : on;
   return <div className="sdw">
     <div className={`sdw-opts${sel != null ? " has-on" : ""}`}>{t.opts.map((o, i) => <motion.button key={o.k} type="button" className={`sdw-opt${sel === i ? " is-on" : ""}`} aria-pressed={sel === i} onClick={() => choose(i)}

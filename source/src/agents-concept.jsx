@@ -846,7 +846,7 @@ if (typeof window !== "undefined") window.__northAgents = {
   JobWork: (p) => <JobWork {...p} />,
   // the move a finished job's page carries on its title's line, top right (Seth, Dec 21: "send to list ... should be in the top right same
   // line as the title"): a ranking goes to whoever works it
-  JobMove: ({ id }) => { const j = naJobs().find((x) => x.id === id) || (NA.raw || []).find((x) => x.id === id); return j && j.rank && j.st === "done" ? <RankGo j={j} head /> : null; },
+  JobMove: ({ id, foot }) => { const j = naJobs().find((x) => x.id === id) || (NA.raw || []).find((x) => x.id === id); return j && j.rank && j.st === "done" ? <RankGo j={j} head={!foot} foot={foot} /> : null; },
   // a job's chart on its own, for the job card on the Agents page (the card already says the title and where it stands)
   Viz: ({ id }) => { const j = naJobs().find((x) => x.id === id); if (!j || !rowOf(j).row) return null; const outbound = LANE_N[j.lane] === "Outbound" && /booked arr/i.test(rowOf(j).name || "");
     return <div className="stg2 is-light jw"><div className="jw-viz">{j.need === "riley-out" || outbound ? <div className="jv jv-trend"><TrendPlot c={OUTBOUND_CARD} p={1} H={132} /></div> : <JobViz j={j} light />}</div></div>; },
@@ -2396,9 +2396,15 @@ function RankChart({ rows }) {
     <div className="mo-key"><span><i className="grain" style={{ background: TK.navyFill }} />{`Call first · $${first}K`}</span><span><i className="grain" style={{ background: soft }} />{`Then · $${rest}K`}</span></div></div>;
 }
 // the move: the list goes to Sam, the top five first. Done, it says so (it's sent, so it gets its tick) and the toast can take it back
-function RankGo({ j, head }) {
+// foot: the phone holds it at the page's foot, over the ask bar, as its task pages hold their move (mmeet.jsx TaskPage), so it stays in
+// reach however far down the list you are (Seth, Dec 21: "can we put the button as a sticky button")
+function RankGo({ j, head, foot }) {
   const [sent, setSent] = useState(!!j.sent);
   const go = () => { j.sent = true; setSent(true); dispatchEvent(new CustomEvent("north:toast", { detail: { t: "Sam has the list. He starts with the top five.", undo: () => { j.sent = false; setSent(false); } } })); };
+  const tick = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} /></svg>;
+  if (foot) return <div className="ndp-go mneed-go">{sent ? <span className="ndp-b is-rec is-did" role="status">{tick}Sent to Sam</span>
+    : <motion.button type="button" className="ndp-b is-rec" whileTap={{ scale: 0.98 }} onClick={go}>Send Sam the list</motion.button>}</div>;
   return <div className={`jw-go${head ? " is-head" : ""}`}>{sent ? <span className="rt-b is-pri is-did" role="status"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} /></svg>Sent to Sam</span>
     : <button type="button" className="rt-b is-pri" onClick={go}>Send Sam the list</button>}</div>;

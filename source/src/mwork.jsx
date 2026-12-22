@@ -42,8 +42,10 @@ export function JobPage({ c, from, me, noteN, onBack, onSend }) {
   // JobWork), and their line under it; the bar asks them about it (Seth, Dec 21: "i want to see what it looks like clicking into a
   // finished task")
   const A = typeof window !== "undefined" && window.__northAgents, jn = c.kind === "job" && A ? A.jobs().find((x) => x.id === c.j.id) : null;
-  if (jn && jn.st === "done") return <GrowPage from={from} label={jn.t} onBack={onBack} foot={<AskFoot about={jn.t} placeholder={`Ask ${who} about this…`} onSend={onSend} />}
-    blocks={[<h1 className="mjobp-t">{jn.t}</h1>, <div className="mjobp-work">{A.JobWork({ id: jn.id })}</div>]} />; // the bar asks; no "ask me anything" line over it
+  // its move (a ranking's Send Sam the list) is held at the foot over the bar, as a task page's is, not left up in the page
+  const mv = A && A.JobMove && jn ? A.JobMove({ id: jn.id, foot: true }) : null;
+  if (jn && jn.st === "done") return <GrowPage from={from} label={jn.t} onBack={onBack} foot={<AskFoot about={jn.t} placeholder={`Ask ${who} about this…`} onSend={onSend} top={mv} noBar={!!mv} />}
+    blocks={[<h1 className="mjobp-t">{jn.t}</h1>, <div className="mjobp-work">{A.JobWork({ id: jn.id, bare: !!mv })}</div>]} />; // the bar asks; no "ask me anything" line over it
   return <GrowPage from={from} label={c.t} onBack={onBack} foot={<AskFoot about={c.t} placeholder={`Tell ${who} what to change…`} onSend={onSend} />}
     blocks={[<h1 className="mjobp-t"><LetterLight text={doing(c)} pass={PASS} /></h1>, <span className="mneed-media mjobp-mark"><Working c={c} L={L} size={88} /></span>,
       <div className="mjobp-steps"><Peek key={noteN} c={c} title={false} flat /></div>]} />;

@@ -142,6 +142,10 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
   // something that needs you, opened where you are (a row of the plan's Needs your eyes): a call opens as its call, a meeting's task as
   // that task (the thing to OK or pick), never its meeting with another card to tap (Seth, Dec 21: "shouldnt these actually open the task")
   const [here, setHere] = useState(null);
+  // the thing you're acting on, said to what lists it, as desktop's page does (files.jsx north:act): the plan's Needs your eyes keeps
+  // its row as the open one, and checks it off once this has gone
+  const hereK = here ? (here.kind === "call" ? `call-${here.k}` : `task-${here.t.k}`) : null;
+  useEffect(() => { dispatchEvent(new CustomEvent("north:act", { detail: hereK })); }, [hereK]);
   useEffect(() => { const f = (e) => { const d = e.detail || {}, k = Date.now();
       if (d.call) { setHere({ kind: "call", k: d.call, from: d.from, n: k }); return; }
       const it = d.meeting && dayAgenda(0).items.find((x) => x.k === d.meeting), w = it && it.m && it.m.weeks[0], t = w && tasksOf(w).find((x) => x.k === d.task);
@@ -306,10 +310,15 @@ function Menu({ p, leaving, onClose, open, home, page, at }) {
           <motion.li variants={ROW}><button type="button" onClick={() => page("work")}><Ico k="work" size={20} sw={1.2} /><span>Work</span></button></motion.li>
           <motion.li variants={ROW}><button type="button" onClick={() => setMore(true)}><Ico k="more" size={20} sw={1.2} /><span>More</span></button></motion.li>
         </ul>
-        {/* your chats come straight under the menu, as Claude's phone menu keeps them; Pinned and Files after (Seth, Dec 21 audit) */}
-        <motion.h6 variants={ROW}>Chats</motion.h6>
+        {/* your chats come straight under the menu, in two groups as the desktop sidebar has them: the people you talk with, then
+            North (Seth, Dec 21: "we need a divide of conversations with employees and conversations with north") */}
+        <motion.h6 variants={ROW}>Direct messages</motion.h6>
         <ul className="mm-l is-chats">
-          {CONV_LIST.map(([k, l, ppl]) => <motion.li variants={ROW} key={k}><button type="button" onClick={() => open({ conv: k })}>{ppl ? <span className="mm-faces">{ppl.map((p) => PHOTOS[p] ? <img key={p} src={PHOTOS[p]} alt="" /> : null)}</span> : <NorthLogo size={16} />}<span>{(CHATS.list.find((c) => c.id === "conv-" + k) || {}).title || l}</span></button></motion.li>)}
+          {CONV_LIST.filter((c) => c[2]).map(([k, l, ppl]) => <motion.li variants={ROW} key={k}><button type="button" onClick={() => open({ conv: k })}>{ppl ? <span className="mm-faces">{ppl.map((p) => PHOTOS[p] ? <img key={p} src={PHOTOS[p]} alt="" /> : null)}</span> : <NorthLogo size={16} />}<span>{(CHATS.list.find((c) => c.id === "conv-" + k) || {}).title || l}</span></button></motion.li>)}
+        </ul>
+        <motion.h6 variants={ROW}>North</motion.h6>
+        <ul className="mm-l is-chats">
+          {CONV_LIST.filter((c) => !c[2]).map(([k, l, ppl]) => <motion.li variants={ROW} key={k}><button type="button" onClick={() => open({ conv: k })}>{ppl ? <span className="mm-faces">{ppl.map((p) => PHOTOS[p] ? <img key={p} src={PHOTOS[p]} alt="" /> : null)}</span> : <NorthLogo size={16} />}<span>{(CHATS.list.find((c) => c.id === "conv-" + k) || {}).title || l}</span></button></motion.li>)}
           {mine.map((c) => <motion.li variants={ROW} key={c.id}><button type="button" onClick={() => open({ id: c.id })}><NorthLogo size={16} /><span>{c.title}</span></button></motion.li>)}
           {EARLIER.map(([l, q]) => <motion.li variants={ROW} key={l}><button type="button" onClick={() => ask(q)}><NorthLogo size={16} /><span>{l}</span></button></motion.li>)}
         </ul>
