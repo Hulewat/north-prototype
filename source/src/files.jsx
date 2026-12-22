@@ -655,6 +655,8 @@ function SideImages({ task, onClose }) {
       <OkGo l={okL} did="OK’d" ok={ok} onClose={onClose} /></motion.footer>}</AnimatePresence>
   </div>;
 }
+// one slide, whole, scaled to whatever box it's in (the phone's pick carousel uses it)
+export const SlideFit = ({ s }) => <Fit><Slide s={s} fk="webdeck" /></Fit>;
 // two slides to choose between: each shown whole at the panel's width, one under the other, so you can read them; clicking one is the
 // choice (no buttons, no Not now: closing the panel is not now). The one you chose stays, the other steps back, and you can take it
 // back (Seth, Dec 21: "i should just be able to select the slide ... i need to be able make it bigger i can barely read it")
