@@ -57,6 +57,8 @@ const SPEC = {
     rise: ["...rises from, and sinks to (px below)", [80, 0, 200, 1]],
     // solid early, so it reads as one sheet coming up; a long fade showed both pages at once, which read as a zoom
     fade: ["...is solid after (s)", [0.18, 0.05, 0.6, 0.01]],
+    // what it draws (a ranked chart's bars) starts as it settles, not after (Seth, Dec 22: "more drawer settling graph starts")
+    chart: ["...its chart starts at (share of the rise)", [0.6, 0, 1, 0.05]],
   }, ".main, .chat-shell"],
   tip: ["Tooltip pop-in", { type: "spring", visualDuration: 0.35, bounce: 0.1 }, ".arr-plot, .viz"],
   tipFollow: ["Tooltip follows cursor", { type: "spring", visualDuration: 0.22, bounce: 0 }, ".arr-plot, .viz"],

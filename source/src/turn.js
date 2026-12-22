@@ -8,7 +8,7 @@
 import { flushSync } from "react-dom";
 import { SPEC } from "./motion-spec.js";
 
-let T = { leave: SPEC.turn[1].leave[1], arrive: SPEC.turn[1].arrive[1], over: SPEC.turn[1].over[1], rise: SPEC.turn[1].rise[1][0], fade: SPEC.turn[1].fade[1][0] };
+let T = { leave: SPEC.turn[1].leave[1], arrive: SPEC.turn[1].arrive[1], over: SPEC.turn[1].over[1], rise: SPEC.turn[1].rise[1][0], fade: SPEC.turn[1].fade[1][0], chart: SPEC.turn[1].chart[1][0] };
 // DialKit tunes the two live: App hands the current values in on every render
 export const tuneTurn = (t) => { if (t && t.leave && t.arrive) T = t; };
 const ms = (t) => Math.round((t.duration ?? 0.2) * 1000), bez = (t) => `cubic-bezier(${(t.ease || [0.22, 1, 0.36, 1]).join(",")})`;
@@ -67,6 +67,10 @@ export const whenCalm = (fn, max = 260) => { const t0 = performance.now(); let l
 export const onceChanged = (fn) => { if (run && run.changing) { run.later.push(fn); return true; } return false; };
 // something heavy that can wait (a new chat's texture) waits until no turn is under way, so it never stalls a fade
 export const turnBusy = () => !!run;
+// a page coming over the conversation: when what it draws may start (turn.chart of the way through its rise), so its chart grows as
+// it settles rather than after (Seth, Dec 22); null until that page shows
+let overGo = null;
+export const overDrawFrom = () => overGo;
 // a page that turns in the panel skips its own fade (the turn is its fade): pages read this as they come and go
 export const turning = () => !!run && run.how === "panel";
 // turn(how, { change, to, ready, after }): how names the region; change() makes the change (inside flushSync, so the new thing is in the
@@ -90,6 +94,7 @@ export function turn(how, { change, to, ready, after, over }) {
   const prev = run; if (prev) prev.dead = true;
   vars();
   const me = (run = { how, change, to, ready, after, changed: false, dead: false, held: new Set(), later: [] });
+  overGo = null;
   if (over) { me.done = (async () => {
     const OV = ".fm.is-page.is-over", had = new Set($$(OV)), mark = (p) => performance.mark(`turn:${how}:over-${p}`); mark("out");
     // going: the page over it fades and sinks (shell.html), then it's taken away
@@ -101,7 +106,8 @@ export function turn(how, { change, to, ready, after, over }) {
     const fresh = $$(OV).filter((e) => !had.has(e)); fresh.forEach((e) => e.setAttribute("data-turn", "prep"));
     if (fresh.length) { await frame(); await frame(); if (me.dead) return;
       for (let i = 0; me.ready && !me.ready() && i < 60; i++) { await frame(); if (me.dead) return; }
-      fresh.forEach(show); mark("in"); await wait(Math.max(ms(T.arrive), ms(T.over || SPEC.turn[1].over[1]) + 34) + 20); if (me.dead) return; fresh.forEach(off); }
+      fresh.forEach(show); mark("in");
+      { const ov = T.over || SPEC.turn[1].over[1], c = typeof T.chart === "number" ? T.chart : SPEC.turn[1].chart[1][0]; overGo = performance.now() + 34 + ms(ov) * c; } await wait(Math.max(ms(T.arrive), ms(T.over || SPEC.turn[1].over[1]) + 34) + 20); if (me.dead) return; fresh.forEach(off); }
     // what went stays hidden until it's gone (its own exit may keep it a moment), so its last frames are never seen
     had.forEach((e) => { const t1 = performance.now(), g = () => (!e.isConnected || performance.now() - t1 > 1500 ? off(e) : setTimeout(g, 100)); g(); }); mark("done");
     if (run === me) run = null; })(); return me.done; }

@@ -12,7 +12,7 @@ import { motion, AnimatePresence, LayoutGroup } from "motion/react";
 import { DialRoot, useDialKit } from "dialkit";
 import { DotSphere } from "./goals.jsx";
 import { Bars, GeoCtx, geo, mix, labW } from "./open-charts.jsx"; // the team pages' bar chart (teams.jsx TeamBars), for a ranking's money // North's working mark (read at render: goals.jsx reaches here through files.jsx too)
-import { turnBusy } from "./turn.js";
+import { turnBusy, overDrawFrom } from "./turn.js";
 import { NorthLogo } from "./marks.jsx";
 import { Orb } from "./agents.jsx";
 import { Puppet } from "./puppet.jsx";
@@ -2376,7 +2376,8 @@ function RankChart({ rows }) {
   useEffect(() => { const el = ref.current; if (!el) return; const ro = new ResizeObserver(() => setW(Math.round(el.clientWidth))); ro.observe(el); setW(Math.round(el.clientWidth)); return () => ro.disconnect(); }, []);
   // the bars grow once the page they're on has arrived: growing, every frame repaints their grain, and doing that while the page came in
   // froze the page's arrival half way (Dec 22 overnight: the drawer "not working")
-  useEffect(() => { let raf, t0; const f = (t) => { if (t0 == null && turnBusy()) { raf = requestAnimationFrame(f); return; } t0 ??= t; const v = Math.min(1, Math.max(0, (t - t0 - 200) / 1000)); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
+  useEffect(() => { let raf, t0; const f = (t) => { // opened over the conversation: from turn.chart of the way through the page's rise, with no wait of its own
+    if (t0 == null && turnBusy()) { const go = overDrawFrom(); if (go != null && t >= go) t0 = t - 200; else { raf = requestAnimationFrame(f); return; } } t0 ??= t; const v = Math.min(1, Math.max(0, (t - t0 - 200) / 1000)); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
   const soft = mix(TK.navyFill, "#ffffff", 0.55), k = (v) => +String(v).replace(/[^0-9.]/g, "");
   const cols = rows.map((r, i) => ({ parts: [[k(r[2]), i < RANK_FIRST ? TK.navyFill : soft]], lab: String(i + 1), tip: { eyebrow: `${i + 1} of ${rows.length}`, title: r[0], rows: [{ k: "ARR", v: r[2] }, { k: "Last touch", v: r[3] }] } }));
   const ticks = [0, 15, 30, 45], fmt = (v) => `$${v}K`, ax = Math.ceil(Math.max(...ticks.map((t) => labW(fmt(t))))) + 8;
