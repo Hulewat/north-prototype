@@ -1,6 +1,6 @@
 # Every token and every timing, and how each changed
 
-_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`c95574c`](https://github.com/Hulewat/north-prototype/commit/c95574c0687224249b732a1c9d6aed18e2bb327e). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`0737f86`](https://github.com/Hulewat/north-prototype/commit/0737f869817e83fdfbcabdef547a0d8e724b05df). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the hierarchy's words, type and space, surfaces. `lib.js` `C` names the same colours for code (`tools/review/tokens.js` checks they agree). Every timing lives in `source/src/motion-spec.js`, written out as `design-system/project/motion.json`.
 
@@ -112,12 +112,14 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `--app-b` | `72px` | Nov 18 | Nov 18 · [`64de8b0`](https://github.com/Hulewat/north-prototype/commit/64de8b06c590cadfc6fb28fcceccfd5c9e727bdf) |
 | `--lift` | `0px` | Nov 18 | Nov 18 · [`64de8b0`](https://github.com/Hulewat/north-prototype/commit/64de8b06c590cadfc6fb28fcceccfd5c9e727bdf) |
 | `--sx` | `cubic-bezier(.32,.72,0,1)` | Nov 18 | Nov 18 · [`64de8b0`](https://github.com/Hulewat/north-prototype/commit/64de8b06c590cadfc6fb28fcceccfd5c9e727bdf) |
+| `--side-d` | `.3s` | Dec 22 **new** | Dec 22 · [`e82db49`](https://github.com/Hulewat/north-prototype/commit/e82db498ae2e8427ecc5bef3f0e556f928878b64) |
 | `--bubble` | `var(--tray)` | Nov 18 | Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) |
 
 ## Every token change, newest first
 
 | Day | Token | Was | Now | Commit |
 |---|---|---|---|---|
+| Dec 22 | `--side-d` | (new) | `.3s` | [`e82db49`](https://github.com/Hulewat/north-prototype/commit/e82db498ae2e8427ecc5bef3f0e556f928878b64) The sidebar folds lighter; Your Day's list sits on the ask bar's edges, 16 under it, and the hand-off card lights from the cursor (Seth, Dec… |
 | Dec 20 | `--mark-mist` | (new) | `#b9d3e8` | [`0281c55`](https://github.com/Hulewat/north-prototype/commit/0281c55044a470a4092d6222b67d3302c9db23ae) The phone's hand-off goes to the chat, as desktop's does: your words, North's line with the plan, Perfect, and where they stand, in one… |
 | Dec 20 | `--mark-pale` | (new) | `#e6f0f8` | [`0281c55`](https://github.com/Hulewat/north-prototype/commit/0281c55044a470a4092d6222b67d3302c9db23ae) |
 | Dec 17 | `--step-section` | (new) | `104px` | [`3c3db24`](https://github.com/Hulewat/north-prototype/commit/3c3db248f2db7fe841a87ff97c71b296c22c7d36) The hierarchy is the foundation: words, type and space by role (tokens in shell.html :root and the design system), lint 26 (three steps) and… |
@@ -219,7 +221,7 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 
 ## Every timing now
 
-168 timings. motion.json began on Dec 10 ([`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97)); before that each timing was typed in its component, and the day-by-day list says when one changed.
+170 timings. motion.json began on Dec 10 ([`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97)); before that each timing was typed in its component, and the day-by-day list says when one changed.
 
 | Timing | What it times | Value |
 |---|---|---|
@@ -245,6 +247,7 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `turn.over` | A page over the conversation rises in | `duration 0.6, ease [0.22,1,0.36,1]` |
 | `turn.rise` | ...rises from, and sinks to (px below) | `value 80, min 0, max 200, step 1` |
 | `turn.fade` | ...is solid after (s) | `value 0.18, min 0.05, max 0.6, step 0.01` |
+| `turn.side` | The sidebar folds and opens | `duration 0.3, ease [0.32,0.72,0,1]` |
 | `turn.chart` | ...its chart starts at (share of the rise) | `value 0.3, min 0, max 1, step 0.05` |
 | `tip` | Tooltip pop-in | `visualDuration 0.35, bounce 0.1` |
 | `tipFollow` | Tooltip follows cursor | `visualDuration 0.22, bounce 0` |
@@ -339,6 +342,7 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `say.kbWait` | Phone: opens once the keyboard is down, after (s) | `value 0.36, min 0.1, max 0.8, step 0.02` |
 | `say.report` | The report back, after the last hand-off (s; the prototype's stand-in for the work landing) | `value 8, min 3, max 20, step 0.5` |
 | `say.drift` | The hand-off card: its gradient drifting one way and back, slowly (s, one way) | `value 9, min 3, max 30, step 0.5` |
+| `say.sweep` | The hand-off card, pointed at or North listening: its clouds drifting, slower is calmer (s for 1400px) | `value 26, min 8, max 60, step 1` |
 | `chat.open` | Opens / moves / docks | `duration 0.34, ease [0.2,0.9,0.25,1]` |
 | `chat.width` | Bar width (px) | `value 600, min 480, max 820, step 10` |
 | `chat.barTop` | Bar from top (share of screen) | `value 0.28, min 0.08, max 0.5, step 0.01` |
@@ -396,6 +400,11 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 
 | Day | Timing | Was | Now | Commit |
 |---|---|---|---|---|
+| Dec 22 | `say.sweep` The hand-off card, pointed at or North listening: its clouds drifting, slower is calmer (s for 1400px) | `value 10, min 4, max 20, step 0.5` | `value 26, min 8, max 60, step 1` | [`50a22d0`](https://github.com/Hulewat/north-prototype/commit/50a22d0ce0208622ebb7212b4df552926bffdcb0) |
+| Dec 22 | `say.sweep` The hand-off card, pointed at or North listening: its shimmer's cycle (s) | (new) | `value 10, min 4, max 20, step 0.5` | [`0690b8b`](https://github.com/Hulewat/north-prototype/commit/0690b8bef632fd29511cef52b09db7a714adfe03) |
+| Dec 22 | `say.flow` The hand-off card, pointed at or North listening: its light crossing it (s, one way) | `value 3.4, min 1, max 8, step 0.1` | (removed) | [`36841d2`](https://github.com/Hulewat/north-prototype/commit/36841d282916ab5a018c4d60df3c95cd661f70c3) |
+| Dec 22 | `say.flow` The hand-off card, pointed at or North listening: its light crossing it (s, one way) | (new) | `value 3.4, min 1, max 8, step 0.1` | [`33440e1`](https://github.com/Hulewat/north-prototype/commit/33440e1707107896e3995c699628a3e26338bfce) |
+| Dec 22 | `turn.side` The sidebar folds and opens | (new) | `duration 0.3, ease [0.32,0.72,0,1]` | [`e82db49`](https://github.com/Hulewat/north-prototype/commit/e82db498ae2e8427ecc5bef3f0e556f928878b64) |
 | Dec 22 | `turn.chart` ...its chart starts at (share of the rise) | (new) | `value 0.3, min 0, max 1, step 0.05` | [`cc39ff8`](https://github.com/Hulewat/north-prototype/commit/cc39ff8f778e2897ca4b573ad18d86fc1d048648) |
 | Dec 22 | `turn.fade` ...is solid after (s) | (new) | `value 0.18, min 0.05, max 0.6, step 0.01` | [`cc39ff8`](https://github.com/Hulewat/north-prototype/commit/cc39ff8f778e2897ca4b573ad18d86fc1d048648) |
 | Dec 22 | `turn.rise` ...rises from, and sinks to (px below) | (new) | `value 80, min 0, max 200, step 1` | [`cc39ff8`](https://github.com/Hulewat/north-prototype/commit/cc39ff8f778e2897ca4b573ad18d86fc1d048648) |

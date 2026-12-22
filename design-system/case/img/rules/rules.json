@@ -9,14 +9,14 @@
  "type:2": {
   "marks": [
    {
-    "x": 19,
+    "x": 14,
     "y": 82,
     "w": 28,
     "h": 28,
     "kind": "box"
    },
    {
-    "x": 19,
+    "x": 14,
     "y": 134,
     "w": 28,
     "h": 28,
@@ -25,7 +25,7 @@
   ],
   "no": false,
   "device": "desktop",
-  "w": 1104,
+  "w": 1065,
   "h": 176
  },
  "color-roles:0": {
@@ -189,7 +189,7 @@
   "marks": [],
   "no": true,
   "device": "desktop",
-  "w": 1104,
+  "w": 1065,
   "h": 176
  },
  "what-a-screen-shows:5": {

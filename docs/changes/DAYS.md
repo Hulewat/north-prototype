@@ -1,12 +1,12 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`c95574c`](https://github.com/Hulewat/north-prototype/commit/c95574c0687224249b732a1c9d6aed18e2bb327e). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`0737f86`](https://github.com/Hulewat/north-prototype/commit/0737f869817e83fdfbcabdef547a0d8e724b05df). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 892 changes over 21 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 901 changes over 21 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Tue Dec 22, 2026](#tue-dec-22-2026) | 25 | 17 | 8 |
+| [Tue Dec 22, 2026](#tue-dec-22-2026) | 34 | 23 | 12 |
 | [Mon Dec 21, 2026](#mon-dec-21-2026) | 57 | 37 | 3 |
 | [Sun Dec 20, 2026](#sun-dec-20-2026) | 44 | 31 | 4 |
 | [Sat Dec 19, 2026](#sat-dec-19-2026) | 33 | 7 | 7 |
@@ -30,7 +30,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 
 ## Tue Dec 22, 2026
 
-25 changes.
+34 changes. North, taken apart published as v159.
 
 - [`7830954`](https://github.com/Hulewat/north-prototype/commit/7830954a88d9c84db1d791ea86f55daeafa037c9) **product**, **checks** · The drawer (a finished job opened from a conversation): comes and goes through turn()'s over mode, drawn first, an 8px glide; the ranked chart grows only once the turn is done (it repainted its grain every frame during the slide, which froze it); north-turns opens and closes it
 - [`a4dfee0`](https://github.com/Hulewat/north-prototype/commit/a4dfee04d80cc113ec109c235f2e22376a60a108) **design system**, **checks**, **docs**, **build** · Refresh with films (overnight Dec 22): every card, chat preview, rule picture and film from the product as shipped Dec 21
@@ -57,6 +57,15 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`5ab2f75`](https://github.com/Hulewat/north-prototype/commit/5ab2f751e19a2a7ddcc1cc621b4043cebb6a15d9) **product**, **design system**, **build** · Chat has no K badge: K keeps you in the chat you're in
 - [`cc39ff8`](https://github.com/Hulewat/north-prototype/commit/cc39ff8f778e2897ca4b573ad18d86fc1d048648) **design system**, **docs** · What changed: a quieter shell (Dec 22); motion.json has the drawer's timings
 - [`c95574c`](https://github.com/Hulewat/north-prototype/commit/c95574c0687224249b732a1c9d6aed18e2bb327e) **design system**, **docs** · Design system rebuilt from v51: a quieter shell
+- [`8386dcd`](https://github.com/Hulewat/north-prototype/commit/8386dcd7bf23951451099b8e6c073079583fbe96) **design system**, **docs** · North, taken apart v159 published: v51, a quieter shell
+- [`e82db49`](https://github.com/Hulewat/north-prototype/commit/e82db498ae2e8427ecc5bef3f0e556f928878b64) **product**, **spec**, **design system**, **checks**, **build** · The sidebar folds lighter; Your Day's list sits on the ask bar's edges, 16 under it, and the hand-off card lights from the cursor (Seth, Dec 22)
+- [`38e6030`](https://github.com/Hulewat/north-prototype/commit/38e6030ad6c0d6f976bcbd6f5c20c673345e35c2) **build** · build.mjs: the bare :has() guard reads whole rules only
+- [`de445fe`](https://github.com/Hulewat/north-prototype/commit/de445feefc05d9487cfe60ba38853e56cbf8f0bb) **product**, **design system**, **checks**, **build** · The hand-off card's hover is feathered (Seth, Dec 22)
+- [`33440e1`](https://github.com/Hulewat/north-prototype/commit/33440e1707107896e3995c699628a3e26338bfce) **product**, **spec**, **design system**, **checks**, **build** · The hand-off card's light wakes when you point at it or North listens, never darker (Seth, Dec 22)
+- [`36841d2`](https://github.com/Hulewat/north-prototype/commit/36841d282916ab5a018c4d60df3c95cd661f70c3) **product**, **spec**, **design system**, **checks**, **build** · The hand-off card plays Ask North's shimmer when you point at it or North listens (Seth, Dec 22)
+- [`0690b8b`](https://github.com/Hulewat/north-prototype/commit/0690b8bef632fd29511cef52b09db7a714adfe03) **product**, **design system**, **build** · The hand-off card's shimmer: a 7s pass (Seth, Dec 22)
+- [`50a22d0`](https://github.com/Hulewat/north-prototype/commit/50a22d0ce0208622ebb7212b4df552926bffdcb0) **product**, **spec**, **design system**, **checks**, **build** · The hand-off card comes alive with soft random clouds of its own blues (Seth, Dec 22)
+- [`0737f86`](https://github.com/Hulewat/north-prototype/commit/0737f869817e83fdfbcabdef547a0d8e724b05df) **docs** · What changed: v52, the lighter sidebar and the hand-off card
 
 ## Mon Dec 21, 2026
 

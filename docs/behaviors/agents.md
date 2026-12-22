@@ -89,12 +89,12 @@ Each note: what it does, then where. Read the linked line for exact values.
 
 - Team: the human view of the Agents page. A table, not a board. The agents sit across from you, each saying what they're on in their own voice. The middle of the table is the work you care about: your people's (leadership) or your own outreach (Sam). Anything that needs you is handed across the table to your edge. Nothing else reaches you here. Every figure is the prototype's own (agents-concept.jsx, App.jsx, chat.jsx). — [L6](../../source/src/team.jsx#L6) `import React, { useEffect, useLayoutEffect, useRef, useState } from "react";`
 - hover: the highlight grows out of where the pointer came in — [L33](../../source/src/team.jsx#L33) `function useHover() {`
-- a line typed out, the way someone says it — [L51](../../source/src/team.jsx#L51) `function Typed({ text, ms, onDone }) {`
-- the orb leans a little toward wherever you are — [L65](../../source/src/team.jsx#L65) `const lx = useSpring(0, { stiffness: 120, damping: 18 }), ly = useSpring(0, { stiffness: 1`
-- the middle of the table: the work you care about — [L84](../../source/src/team.jsx#L84) `function Thread({ t, st, ags, open, onToggle }) {`
-- going back to whoever handed it: a yes flies home, "later" slides down off your edge — [L112](../../source/src/team.jsx#L112) `useEffect(() => {`
-- the thread between a card and whoever handed it: drawn while you're on the card — [L132](../../source/src/team.jsx#L132) `function Tether({ link }) {`
-- a 1:1: the agent's desk, opened out of its orb — [L147](../../source/src/team.jsx#L147) `function OneOnOne({ id, seat, D, topic, said, started, onClose }) {`
+- a line typed out, the way someone says it — [L52](../../source/src/team.jsx#L52) `function Typed({ text, ms, onDone }) {`
+- the orb leans a little toward wherever you are — [L66](../../source/src/team.jsx#L66) `const lx = useSpring(0, { stiffness: 120, damping: 18 }), ly = useSpring(0, { stiffness: 1`
+- the middle of the table: the work you care about — [L85](../../source/src/team.jsx#L85) `function Thread({ t, st, ags, open, onToggle }) {`
+- going back to whoever handed it: a yes flies home, "later" slides down off your edge — [L113](../../source/src/team.jsx#L113) `useEffect(() => {`
+- the thread between a card and whoever handed it: drawn while you're on the card — [L133](../../source/src/team.jsx#L133) `function Tether({ link }) {`
+- a 1:1: the agent's desk, opened out of its orb — [L148](../../source/src/team.jsx#L148) `function OneOnOne({ id, seat, D, topic, said, started, onClose }) {`
 
 ## team-roster.js
 
