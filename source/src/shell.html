@@ -9755,8 +9755,8 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .nd .ho-card { padding: 12px 18px 12px 15px; }
 .ho-b { flex: none; display: inline-grid; place-items: center; white-space: nowrap; }
 /* pointing at it, or North listening (html.is-vx): Ask North's own shimmer (nm-text), at the card's size. One wide wash of light, as
-   wide as the card, rises through it from the faces to Hand off, rests, and comes round again: the same angle and cycle
-   (hover.askShimmer), its curve evened out, since the word's crossed a card this wide in half a second, never a streak, never back and forth, never darker; its move never changes (Seth, Dec 22: "i like how the shimmer
+   wide as the card, rises through it from the faces to Hand off, rests, and comes round again: the same angle, far
+   slower (say.sweep: a 7s pass, then a rest), since the word's own pace rushed across a card this wide, never a streak, never back and forth, never darker; its move never changes (Seth, Dec 22: "i like how the shimmer
    of the ask north is ... that same prestine effect at scale"). One layer slid by the graphics card: nothing repaints */
 .ho-card { position: relative; overflow: hidden; isolation: isolate; }
 .ho-lt { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .4s ease; }
@@ -9765,9 +9765,9 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
   background: linear-gradient(95deg, rgba(255,255,255,0.000) 0%, rgba(255,255,255,0.000) 5%, rgba(255,255,255,0.000) 10%, rgba(255,255,255,0.000) 15%, rgba(255,255,255,0.000) 20%, rgba(255,255,255,0.014) 25%, rgba(255,255,255,0.094) 30%, rgba(255,255,255,0.222) 35%, rgba(255,255,255,0.358) 40%, rgba(255,255,255,0.462) 45%, rgba(255,255,255,0.500) 50%, rgba(255,255,255,0.462) 55%, rgba(255,255,255,0.358) 60%, rgba(255,255,255,0.222) 65%, rgba(255,255,255,0.094) 70%, rgba(255,255,255,0.014) 75%, rgba(255,255,255,0.000) 80%, rgba(255,255,255,0.000) 85%, rgba(255,255,255,0.000) 90%, rgba(255,255,255,0.000) 95%, rgba(255,255,255,0.000) 100%),
     linear-gradient(95deg, color-mix(in srgb, var(--pace-light) 0.0%, transparent) 0%, color-mix(in srgb, var(--pace-light) 2.5%, transparent) 5%, color-mix(in srgb, var(--pace-light) 9.0%, transparent) 10%, color-mix(in srgb, var(--pace-light) 17.0%, transparent) 15%, color-mix(in srgb, var(--pace-light) 23.5%, transparent) 20%, color-mix(in srgb, var(--pace-light) 26.0%, transparent) 25%, color-mix(in srgb, var(--pace-light) 23.5%, transparent) 30%, color-mix(in srgb, var(--pace-light) 17.0%, transparent) 35%, color-mix(in srgb, var(--pace-light) 9.0%, transparent) 40%, color-mix(in srgb, var(--pace-light) 2.5%, transparent) 45%, color-mix(in srgb, var(--pace-light) 0.0%, transparent) 50%, color-mix(in srgb, var(--pace-light) 2.5%, transparent) 55%, color-mix(in srgb, var(--pace-light) 9.0%, transparent) 60%, color-mix(in srgb, var(--pace-light) 17.0%, transparent) 65%, color-mix(in srgb, var(--pace-light) 23.5%, transparent) 70%, color-mix(in srgb, var(--pace-light) 26.0%, transparent) 75%, color-mix(in srgb, var(--pace-light) 23.5%, transparent) 80%, color-mix(in srgb, var(--pace-light) 17.0%, transparent) 85%, color-mix(in srgb, var(--pace-light) 9.0%, transparent) 90%, color-mix(in srgb, var(--pace-light) 2.5%, transparent) 95%, color-mix(in srgb, var(--pace-light) 0.0%, transparent) 100%); }
 .ho-card:is(:hover, :focus-visible) .ho-lt, .is-vx .ho-lt { opacity: 1; transition-duration: .15s; }
-.ho-card:is(:hover, :focus-visible) .ho-lt::before, .is-vx .ho-lt::before { animation: ho-sheen var(--ho-sweep, 6s) cubic-bezier(.4, .2, .5, .95) infinite; }
+.ho-card:is(:hover, :focus-visible) .ho-lt::before, .is-vx .ho-lt::before { animation: ho-sheen var(--ho-sweep, 10s) cubic-bezier(.35, .3, .6, .85) infinite; }
 /* starts the moment you point: the wash is already at the card's edge */
-@keyframes ho-sheen { 0% { transform: translateX(-68%); } 48%, 100% { transform: translateX(78%); } }
+@keyframes ho-sheen { 0% { transform: translateX(-62%); } 70%, 100% { transform: translateX(78%); } }
 @media (prefers-reduced-motion: reduce) { .ho-card .ho-lt::before { animation: none; } }
 .side-anim .ho-card { animation-play-state: paused; } /* its drift repaints the card: it rests while the sidebar moves */
 /* the rows in the same box: faces 15 in, buttons 18 in, as the card's. The × comes up beside its button, inside the row */

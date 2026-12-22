@@ -456,7 +456,7 @@
     },
     {
       "key": "hover.askShimmer",
-      "label": "Ask North, and the hand-off card: shimmer cycle (s)",
+      "label": "Ask North: shimmer cycle (s)",
       "type": "number",
       "value": 6,
       "min": 2,
@@ -1219,6 +1219,16 @@
       "value": 9,
       "min": 3,
       "max": 30,
+      "step": 0.5,
+      "targets": ".plc, .rpc, .nd-row, .ndp"
+    },
+    {
+      "key": "say.sweep",
+      "label": "The hand-off card, pointed at or North listening: its shimmer's cycle (s)",
+      "type": "number",
+      "value": 10,
+      "min": 4,
+      "max": 20,
       "step": 0.5,
       "targets": ".plc, .rpc, .nd-row, .ndp"
     },

@@ -546,7 +546,7 @@ function TakeRow({ ways, total, onGo }) {
   // the clean blue gradient"; "more subtle and be in the north gradient"), above the list it speaks for; the same card heads the phone's Your Day (mday.jsx HandAll)
   return (
     // the whole card is the move, a click anywhere on it, as on the phone
-    <motion.button type="button" className="ho-card" aria-label={`Hand off ${ways.length} tasks`} style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s`, "--ho-sweep": `${MSPEC.hover[1].askShimmer[1][0]}s` }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }} whileTap={{ scale: 0.99 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} onClick={onGo}>
+    <motion.button type="button" className="ho-card" aria-label={`Hand off ${ways.length} tasks`} style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s`, "--ho-sweep": `${MSPEC.say[1].sweep[1][0]}s` }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }} whileTap={{ scale: 0.99 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} onClick={onGo}>
       <span className="ho-lt" aria-hidden="true" />
       <span className="ho-f">{who.map((k) => <Av key={k} k={k} size={22} />)}</span>
       <b>{ways.length === total ? (total === 1 ? "Your task can be handed off" : `All ${total} tasks can be handed off`) : `${ways.length} tasks can be handed off`}</b>
