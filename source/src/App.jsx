@@ -232,19 +232,6 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
   const opened = useRef(new Set()); // sections opened by a click: their rows come down into place (not on first paint)
   const TEAMS_I = NAV.findIndex((s) => s.title === "Teams");
   useEffect(() => { if (page && page.startsWith("dept:")) setOpen((o) => ({ ...o, [TEAMS_I]: true })); }, [page]);
-  // Search takes the top line over: it's in More, and ⌘F ("put search in more and have apple+f be the shortcut"); the fold stays (Seth, Dec 22: "its too much on the
-  // top and we should have the search bar take over there"). It narrows the conversations below (chat.jsx ChatsRail) as you type;
-  // Enter opens the first, and Esc, the x, leaving it empty or picking a conversation puts it away
-  const [finding, setFinding] = useState(false), [fq, setFq] = useState(""), findR = useRef(null);
-  const tellFind = (q) => dispatchEvent(new CustomEvent("north:side-q", { detail: q }));
-  const endFind = () => { setFinding(false); setFq(""); tellFind(""); };
-  useEffect(() => { if (finding && findR.current) findR.current.focus(); }, [finding]);
-  // the sidebar has to be out to hold the field: folded, or put away on a narrow window, it comes out first
-  const openFind = () => { setFly(null); const c = document.documentElement.classList; let w = 0;
-    if (matchMedia("(max-width: 960px)").matches) { if (!c.contains("side-over")) { sideOver(true); w = 60; } } else if (c.contains("side-rail")) { c.remove("side-rail"); dispatchEvent(new Event("north:side")); w = 60; }
-    setTimeout(() => { setFinding(true); if (findR.current) { findR.current.focus(); findR.current.select(); } }, w); };
-  useEffect(() => { const k = (e) => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f") { e.preventDefault(); openFind(); } }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
-  useEffect(() => { const f = () => endFind(); addEventListener("north:side-q-end", f); addEventListener("north:side", f); return () => { removeEventListener("north:side-q-end", f); removeEventListener("north:side", f); }; }, []);
   const [fly, setFly] = useState(null); // rail: a section's items fly out beside its icon; More's fly out beside it, open or folded
   const flyT = useRef(null);
   // More pops out of the sidebar's edge, the rail's own flyout (chat.jsx EdgeFly), instead of opening in place under a chevron: the
@@ -312,15 +299,9 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
   );
   return (
     <motion.aside className="side" style={{ opacity: intro.frame.current.opacity, "--nm-sweep": `${M.hover.askShimmer}s`, "--nl-push": `${M.hover.nlPush}px`, "--nl-stag": `${M.hover.nlStagger}ms`, "--nl-dur": `${M.hover.nlDur}ms` }} onPointerLeave={() => setHover(null)}>
-      <div className={`side-head${finding ? " is-find" : ""}`}>
+      <div className="side-head">
         {/* the mark and the name take you Home, from anywhere */}
         <button type="button" className="side-home" aria-label="Ask North" onClick={() => onAsk && onAsk("")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
-        <AnimatePresence initial={false}>{finding && <motion.div key="f" className="side-q" role="search" initial={{ opacity: 0, clipPath: "inset(0 0 0 85% round 8px)" }} animate={{ opacity: 1, clipPath: "inset(0 0 0 0% round 8px)" }} exit={{ opacity: 0, clipPath: "inset(0 0 0 85% round 8px)", transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}>
-          <Icon k="search" size={16} color={C.mute} sw={1.25} />
-          <input ref={findR} value={fq} placeholder="Search" aria-label="Search your conversations" onChange={(e) => { setFq(e.target.value); tellFind(e.target.value); }}
-            onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); endFind(); } if (e.key === "Enter") { const b = document.querySelector("#side-chats .rc-r"); if (b) b.click(); } }} onBlur={() => { if (!fq.trim()) endFind(); }} />
-          <button type="button" aria-label="Close search" onPointerDown={(e) => e.preventDefault()} onClick={endFind}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg></button>
-        </motion.div>}</AnimatePresence>
         <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; if (matchMedia("(max-width: 960px)").matches) return sideOver(!r.contains("side-over")); /* narrow: over the page */ r.toggle("side-rail"); /* the one fold, the same everywhere, the chat included (Seth, Dec 21) */ window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
       </div>
       <nav>
@@ -334,7 +315,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
               {(fly.si === "more" ? MORE_NAV : [NAV[fly.si]]).map((sec, gi) => <Fragment key={gi}>
               {sec.title && <b>{sec.title}</b>}
               <ul>{sec.items.map((it, ii) => (
-                <li key={it.label} style={{ "--i": ii + 1 }} className={it.find ? "is-find" : it.route && it.route === page ? "is-active" : ""} onClick={() => { if (it.find) openFind(); else if (it.route) { onNav(it.route); setFly(null); } }}>
+                <li key={it.label} style={{ "--i": ii + 1 }} className={it.find ? "is-find" : it.route && it.route === page ? "is-active" : ""} onClick={() => { if (it.find) { setFly(null); dispatchEvent(new Event("north:find")); } else if (it.route) { onNav(it.route); setFly(null); } }}>
                   <span className="nav-ico">{it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.route && it.route === page ? C.coral : C.mute} />}</span>
                   {it.label}{it.score != null && <em>{it.score}</em>}{it.kbd && <kbd>{it.kbd}</kbd>}
                 </li>

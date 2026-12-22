@@ -1637,13 +1637,13 @@ try { matchMedia("(max-width: 960px)").addEventListener("change", () => syncRail
 // below 960 the rail's button slides the whole sidebar out over the page, as Linear does in a narrow window, and the page stays
 // where it is (Seth, Dec 19: "yes like linear"). It goes back with the button, Esc, a tap anywhere off it, or a place picked in it.
 // The slide is the sidebar's own unfold (the width and labels' transitions), over the page instead of beside it (shell.html .side-over)
-export function sideOver(on) { const r = document.documentElement.classList; if (on === r.contains("side-over")) return; r.add("side-leaving"); clearTimeout(sideOver.t); sideOver.t = setTimeout(() => r.remove("side-leaving"), 460); r.toggle("side-over", on); syncRail(); if (!on) dispatchEvent(new Event("north:side-q-end")); } // side-leaving: its paper stays while it folds back over the page
+export function sideOver(on) { const r = document.documentElement.classList; if (on === r.contains("side-over")) return; r.add("side-leaving"); clearTimeout(sideOver.t); sideOver.t = setTimeout(() => r.remove("side-leaving"), 460); r.toggle("side-over", on); syncRail(); } // side-leaving: its paper stays while it folds back over the page
 try {
   // the tap that puts it back does only that, as a sheet's veil does: it doesn't also press what was under it
   addEventListener("pointerdown", (e) => { if (document.documentElement.classList.contains("side-over") && !(e.target.closest && e.target.closest(".side, .rail-fly"))) { sideOver(false); sideOver.eat = true; setTimeout(() => (sideOver.eat = false), 600); } }, true);
   addEventListener("click", (e) => { if (sideOver.eat) { sideOver.eat = false; e.preventDefault(); e.stopPropagation(); } }, true);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && document.documentElement.classList.contains("side-over")) { e.stopPropagation(); sideOver(false); } }, true);
-  addEventListener("click", (e) => { if (document.documentElement.classList.contains("side-over") && e.target.closest && e.target.closest(".side .nav-row:not(.is-more), .side .side-home, .side .acct, .rail-fly li:not(.is-find)") /* More's pop-out belongs to the sidebar, and Search needs it out */) setTimeout(() => sideOver(false), 0); }, true);
+  addEventListener("click", (e) => { if (document.documentElement.classList.contains("side-over") && e.target.closest && e.target.closest(".side .nav-row:not(.is-more), .side .side-home, .side .acct, .rail-fly li") /* More's pop-out belongs to the sidebar */) setTimeout(() => sideOver(false), 0); }, true);
 } catch (e) {}
 // full screen = the page's own card. The frame opens from the card's rectangle to .main's (no flying content):
 // the thread's card fades as the frame grows, the full layout fades in once it has room, and closing reverses it.
@@ -1928,6 +1928,30 @@ function ChatTitle({ t, onRename }) {
   return ed ? <input ref={ref} className="ch-title is-ed" value={v} onChange={(e) => setV(e.target.value)} onBlur={() => done(true)} onKeyDown={(e) => { if (e.key === "Enter") done(true); if (e.key === "Escape") { e.stopPropagation(); done(false); } }} aria-label="Rename this conversation" />
     : <button type="button" className="ch-title" title="Rename" onClick={() => { setV(t); setEd(true); }}>{t}</button>;
 }
+// Search: a field in the middle of the page over your conversations, as Claude's is (Seth, Dec 22: "search bar should appear in the
+// middle of the page not in the top left i had to search for it"). In More, and ⌘F from anywhere. Empty, it lists them newest first;
+// typing narrows by name, people and what was said (a match in what was said shows those words). Arrows and Enter, or a click, open
+// one; Esc, ⌘F again or a click outside puts it away. The veil is the ask field's own (chat-veil)
+function FindChats({ chats, msgs, onPick }) {
+  const [on, setOn] = useState(false), [q, setQ] = useState(""), [i, setI] = useState(0), inR = useRef(null), was = useRef(null), listR = useRef(null);
+  const show = (v) => { if (v) { was.current = document.activeElement; setQ(""); setI(0); } else if (was.current && was.current.focus) was.current.focus(); setOn(v); };
+  useEffect(() => { const f = () => show(true), k = (e) => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f" && !document.documentElement.classList.contains("is-mobile")) { e.preventDefault(); e.stopPropagation(); show(!on); } };
+    addEventListener("north:find", f); addEventListener("keydown", k, true); return () => { removeEventListener("north:find", f); removeEventListener("keydown", k, true); }; });
+  useEffect(() => { if (on && inR.current) inR.current.focus(); }, [on]);
+  const nm = (w) => (PEOPLE[w] || AGENTS[w] || { n: w }).n, isP = (c) => (c.ppl || []).some((w) => PEOPLE[w]), nameOf = (c) => (isP(c) ? [...c.ppl, ...c.ags].map(nm).join(", ") : c.title), qq = q.trim().toLowerCase();
+  const said = (c) => { for (const m of msgs) { if (m.chat !== c.id) continue; const t = (m.text || (m.answer && m.answer.text) || "").replace(/\s+/g, " "), at = t.toLowerCase().indexOf(qq); if (at >= 0) return `${at > 24 ? "…" : ""}${t.slice(at > 24 ? t.indexOf(" ", at - 24) + 1 : 0).slice(0, 90)}`; } return null; };
+  const hits = !on ? [] : [...chats].sort((a, b) => b.at - a.at).map((c) => { const n = nameOf(c); if (!qq || `${n} ${c.title} ${c.topics.join(" ")}`.toLowerCase().includes(qq)) return { c, t: n, w: 0 }; const x = said(c); return x ? { c, t: `${n}: ${x}`, w: 1 } : null; }).filter(Boolean).sort((a, b) => a.w - b.w);
+  const go = (h) => { if (!h) return; was.current = null; setOn(false); onPick(h.c.id); };
+  const key = (e) => { e.stopPropagation(); if (e.key === "Escape") { e.preventDefault(); show(false); } else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (hits.length) { const n = (i + (e.key === "ArrowDown" ? 1 : -1) + hits.length) % hits.length; setI(n); listR.current?.children[n]?.scrollIntoView({ block: "nearest" }); } } else if (e.key === "Enter") { e.preventDefault(); go(hits[i]); } else if (e.key === "Tab") e.preventDefault(); };
+  return createPortal(<AnimatePresence>{on && <motion.div key="find" className="fc-wrap" role="dialog" aria-modal="true" aria-label="Search your conversations" onKeyDown={key} onPointerDown={(e) => { if (e.target === e.currentTarget) { e.preventDefault(); show(false); } }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.16 } }} transition={{ duration: 0.2 }}>
+    <motion.div className="fc" initial={{ y: 10, scale: 0.985 }} animate={{ y: 0, scale: 1 }} exit={{ y: 6, scale: 0.99, transition: { duration: 0.16 } }} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
+      <label className="fc-q"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.25" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5 14 14" strokeLinecap="round" /></svg>
+        <input ref={inR} value={q} placeholder="Search your conversations" aria-label="Search your conversations" onChange={(e) => { setQ(e.target.value); setI(0); }} /></label>
+      {hits.length > 0 ? <ul ref={listR} role="listbox">{hits.map((h, k) => <li key={h.c.id} role="option" aria-selected={k === i} className={k === i ? "is-at" : ""} onPointerMove={() => setI(k)} onClick={() => go(h)}>
+        <span className="fc-f">{isP(h.c) ? <Stack ids={[...h.c.ppl, ...h.c.ags].slice(0, 3)} size={20} face={(w, z) => (PEOPLE[w] ? <PFace id={w} size={z} /> : <Orb id={w} size={z} />)} /> : <NorthLogo size={18} />}</span><span className="fc-t">{h.t}</span></li>)}</ul>
+        : <p>No conversation has “{q.trim()}”</p>}
+    </motion.div></motion.div>}</AnimatePresence>, document.body);
+}
 // what you've read, by when its last message came: opening a conversation reads it, a newer message makes it unread again (Seth, Dec 22:
 // "when i click on a chat that is unread it doesn't go away")
 const READ_AT = new Map();
@@ -1955,25 +1979,22 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
   // two groups, not one Recents: your conversations with people, then your conversations with North (Seth, Dec 21: "we need a divide of
   // conversations with employees and conversations ith north ... ours should,t be called recents"); named as the chat's own column names
   // them, newest first in each
-  // Search is the sidebar's top line (App.jsx side-q): what you type there narrows both groups here (Seth, Dec 22)
-  useEffect(() => { if (!side) return; const f = (e) => setQ(e.detail || ""); addEventListener("north:side-q", f); return () => removeEventListener("north:side-q", f); }, [side]);
   const curAt = (chats.find((c) => c.id === cur) || {}).at, [, reread] = useState(0);
   useEffect(() => { if (cur && curAt != null && !(READ_AT.get(cur) >= curAt)) { READ_AT.set(cur, curAt); reread((v) => v + 1); } }, [cur, curAt]);
   const unread = (c) => !!c.ask && !(READ_AT.get(c.id) >= c.at);
   // a group folds away under its name: a click works it, no chevron (Seth: "no chevron"), and it stays as you left it (Seth, Dec 22: "these chat
   // convos are going to get long. i want it so you can hover over it collapses"). Folded, its name carries the count waiting on you
   const [fold, setFold] = useState(() => { try { return JSON.parse(localStorage.getItem("north:side-fold") || "{}"); } catch { return {}; } });
-  const Grp = (k, t, list, row) => { const off = !!fold[k] && !qq, n = off ? list.filter(unread).length : 0;
+  const Grp = (k, t, list, row) => { const off = !!fold[k], n = off ? list.filter(unread).length : 0;
     return list.length > 0 && <section className={`rc-g${off ? " is-off" : ""}`}><h6 className="sl-lb rc-h"><button type="button" className="rc-hb" aria-expanded={!off} title={off ? "Show" : "Hide"} onClick={() => setFold((f) => { const x = { ...f, [k]: !f[k] }; try { localStorage.setItem("north:side-fold", JSON.stringify(x)); } catch {} return x; })}>
       <span>{t}</span>{n > 0 && <em className="sl-c">{n}</em>}</button></h6>
       <AnimatePresence initial={false}>{!off && <motion.ul key="l" className="rc-l" style={{ overflow: "hidden" }} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}>{list.map(row)}</motion.ul>}</AnimatePresence></section>; };
   if (side) { const isP = (c) => (c.ppl || []).some((w) => PEOPLE[w]), byAt = (a, b) => b.at - a.at;
     const row = (c) => { const who = isP(c) ? [...(c.ppl || []), ...(c.ags || [])] : [];
-      return <li key={c.id}><button type="button" className={`sl-r rc-r${c.id === cur ? " is-on" : ""}${unread(c) ? " is-ask" : ""}`} onClick={() => { onPickChat(c.id); dispatchEvent(new Event("north:side-q-end")); }}>
+      return <li key={c.id}><button type="button" className={`sl-r rc-r${c.id === cur ? " is-on" : ""}${unread(c) ? " is-ask" : ""}`} onClick={() => { onPickChat(c.id); }}>
         <span className="sl-n">{who.length ? who.map(nmP).join(", ") : c.title}</span><AnimatePresence initial={false}>{unread(c) && <motion.em key="n" className="sl-c" exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.2 }}>1</motion.em>}</AnimatePresence></button></li>; };
-    const src = L, dm = src.filter(isP).sort(byAt), nc = src.filter((c) => !isP(c)).sort(byAt);
+    const src = chats, dm = src.filter(isP).sort(byAt), nc = src.filter((c) => !isP(c)).sort(byAt);
     return <div className="chs-col is-side">
-      {qq && !dm.length && !nc.length && <p className="sl-lb sl-none">No conversation has “{q.trim()}”</p>}
       {Grp("dm", "Direct messages", dm, row)}
       {Grp("north", "North", nc, row)}</div>; }
   const pickG = (g) => { const c0 = g.L.find((c) => c.ask) || g.L[0]; if (g.L.length > 1) setOpenG((k) => (k === g.k ? null : g.k)); onPickChat(c0.id); setOpen(false); };
@@ -4230,6 +4251,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         dispatchEvent(new CustomEvent("north:open-job", { detail: { id: ids[i || 0], from } })); }} onClose={() => endNote(true)} onAway={() => endNote(false)}
         onHold={() => { clearTimeout(noteT.current); setJobNote((n) => (n && !n.opened ? { ...n, opened: true } : n)); }} onLetGo={() => { noteT.current = setTimeout(() => endNote(false), jobNote && jobNote.hover ? 500 : 2500); }} />}</AnimatePresence>
       {/* a confirmation for something done from the bubble after it stepped aside (a pin by name) */}
+      <FindChats chats={chats} msgs={msgs} onPick={pickFromSide} />
       {sideSlot && chats.length > 0 && createPortal(<ChatsRail side files={[...new Map(msgs.filter((m) => m.file).map((m) => [m.file.k, m.file])).values()]} chats={chats} cur={state === "full" || state === "dock" || state === "float" ? shown : null} topics={topics} activeTopic={activeTopic} onPickChat={pickFromSide} onPickTopic={pickTopic} onNew={newChat} M={M} open={topicsOpen} peek={topicsPeek} setOpen={(o) => { setTopicsOpen(o); if (o) learn("topics"); }} />, sideSlot)}
       <AnimatePresence>{toastMsg && !showing && <Toast key={"p" + (typeof toastMsg === "string" ? toastMsg : toastMsg.t)} page msg={toastMsg} M={M} onHold={toastHold} onGo={toastGo} onOff={toastOff} />}</AnimatePresence>
       {/* Watching, from the sidebar: same list, beside the row, on any page */}

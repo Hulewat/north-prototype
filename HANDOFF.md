@@ -524,8 +524,9 @@ time. The ones most often missed:
   ([`chat.jsx`](source/src/chat.jsx) `api.here`; [`App.jsx`](source/src/App.jsx) `newAskChat`; [`files.jsx`](source/src/files.jsx) `north:over-back`).
 - **The sidebar's conversations:** Direct messages and North each fold under their name: a click folds it (no
   chevron), it stays as you left it, and folded, the name carries how many are unread. Opening a conversation reads it; a newer message brings its count back. In a conversation only that conversation is lit.
-  Search, in More and on ⌘F, takes the sidebar's top line over, up to the fold, and narrows both groups as you type, folded ones too (Enter opens the
-  first; Esc, the x, or leaving it empty puts it away) ([`chat.jsx`](source/src/chat.jsx) `ChatsRail`).
+  Search, in More and on ⌘F, opens in the middle of the page over your conversations, newest first, and narrows as you type by name,
+  people and what was said; arrows and Enter open one, Esc or a click outside puts it away
+  ([`chat.jsx`](source/src/chat.jsx) `ChatsRail`, `FindChats`).
 - **The bar sits off the bottom:** the page card ends 13px above the window's bottom, matching its top; the field sits a further 20px
   up in a full chat, 12px docked.
 - **The text stops before the bar:** 120px under the last message (`chat.tail`).
