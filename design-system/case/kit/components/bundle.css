@@ -7228,6 +7228,7 @@ html.is-mobile, html.is-mobile body { height: 100%; overflow: hidden; background
 .nmc-new { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; }
 .nmc-new:active { background: rgba(9,53,85,.06); }
 .nmc-top-r { display: flex; align-items: center; gap: 2px; } /* Watching, then New chat when there's a conversation */
+.nmc-top-r { pointer-events: none; } .nmc-top-r > * { pointer-events: auto; } /* the group draws nothing: only its buttons take taps (lint: a scrolled card under it) */
 .nmc-wl { position: relative; }
 .nmc-wl em { position: absolute; top: 4px; right: 3px; font: 700 11px/12px var(--font); font-style: normal; color: var(--navy); } /* desktop's .wl-btn em: what moved since you last looked */
 /* back to the latest (Claude's arrow): over the bar, centred */
@@ -8875,7 +8876,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .nmc-dcard-f span { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--navy); }
 .nmc-did { margin: 0; display: flex; align-items: center; gap: 8px; overflow: hidden; font-size: 14px; line-height: 20px; color: var(--sub); }
 .nmc-did i { width: 12px; height: 1.3px; background: var(--mute); border-radius: 1px; }
-.nmc-did.is-all { color: var(--navy); font-weight: 500; }
+.nmc-did.is-all { color: var(--words); font-weight: 500; } /* words, not a move: navy is for what you can act on (lint 27; the hand-off place opened it, Dec 21) */
 .nmc-moving { display: flex; flex-direction: column; }
 .nmc-mov-h { height: 28px; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; font: inherit; color: var(--navy); font-size: 14px; text-align: left; cursor: pointer; }
 .nmc-faces { display: flex; }

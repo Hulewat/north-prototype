@@ -491,3 +491,14 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
 - **The thing is the hero of its own page** (Seth, Dec 21: "the deck should be the hero. especially if there aren't any comments"). On a file's page the work itself (a slide, a chart, the paper) is the biggest thing on screen; what's said about it (comments, a composer) sits under or beside it at a reading width and never outweighs it, least of all when it's empty.
 - **One Back, one line of fold icons** (Seth, Dec 21: "it should be one back arrow"; "why aren't these aligned the collapse icons"). A page has one Back arrow, top left, the same glyph everywhere (files.jsx DocHead .fm-pback); anything opened inside the page (a visual big) goes back through it, never its own arrow. The sidebar's fold icon and every head's icons sit on one line (every head is the page head's 64px). The chat's field has the message column's edges.
 - **The work is the work** (Seth, Dec 21: "this chart doesn't make sense"). A job that made something opens on the thing it made (the visuals, click one to see it big), never on a goal chart in its place; its header is the work's own name, no agent name or face; no "Done" when it's done; no "ask me anything" line over a bar that says it.
+
+### After the move, and behind the other doors (Seth, Dec 20 evening)
+- A new row says what it is in its own words: the thing and who asked, never a count of things ("2 tasks from Marketing weekly"
+  said nothing: "whats this"). Before making a row or a card, find the one North already draws for the same kind of thing and use
+  it ("why aren't these cards": the phone's stack already had the card).
+- After a move lands somewhere else (handed off from the chat), look at every page that showed what moved: nothing there says it
+  again ("is this left over": Your Day kept a line per call after the chat's report said the same).
+- When a page's idea changes, ask its question in the chat too ("What do I need to do today?") and on the phone: the answer is the
+  page's, in the page's counts ("this screen is old ux").
+- A move says its move in a word or two; a choice of two names what each does ("Let Caleb" / "Keep it", never "Hand off" beside
+  "Keep it", which left Seth asking what either meant).

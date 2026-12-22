@@ -137,6 +137,8 @@ salmon dot on a bar or a row has no outline; a point on a line or area chart kee
 
 - Inside one block, two of these at most. A label is one style: never a bold word with a lighter qualifier beside it.
 - Never an orphan: prose is `text-wrap: pretty` and short text `balance`, set once for every tag in `shell.html`.
+- A date never breaks from its month ("Nov 12" holds together at any width): text that carries dates goes through
+  [`lib.js` · `keepDates`](source/src/lib.js) (LongText, the plan card's rows, the phone's call page).
 - Type never grows as the window narrows: a narrow window's text is never bigger than a laptop's (section 5).
 
 ### Space

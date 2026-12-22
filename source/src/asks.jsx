@@ -4,6 +4,7 @@
 // about, who owns that, everyone's calendars), and asks only what it can't guess, inline. A meeting reaches other people, so it
 // shows as one card first (each guess tappable, each person with why they're there); Book it does it, and the work shows where it
 // lands: pencilled in, the working mark, the step lit up, filled in when the invites are out.
+import { keepDates } from "./lib.js";
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, animate } from "motion/react";
 import { dayAgenda, NOW_MIN, TODAY, Seg2, taskFile, isDone, useSt } from "./meetings.jsx";
@@ -174,7 +175,7 @@ const SAY = SPEC.say[1]; // its pacing: motion-spec.js "Saying it to what needs 
 // a hyphenated word never breaks at its hyphen ("one-" / "year term"), so a line that fills its width wraps between words
 const whole0 = (t) => String(t).replace(/^Let \w+ (\w)/, (m, c) => c.toUpperCase());
 // a date never breaks from its month ("Nov / 14." was an orphan on the phone)
-const whole = (t) => String(t).replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec) (\d)/g, "$1\u00a0$2").split(/(\S+-\S+)/).map((w, i) => (i % 2 ? <span key={i} className="plc-nw">{w}</span> : w));
+const whole = (t) => keepDates(String(t)).split(/(\S+-\S+)/).map((w, i) => (i % 2 ? <span key={i} className="plc-nw">{w}</span> : w));
 // a face where it's needed: a person is their photo, an agent its character
 const Taker = ({ k, size, live }) => (AGENTS[k] ? <Orb id={k} size={size} live={live} /> : <Av k={k} size={size} />);
 // handing off (Seth, Dec 20: "Shouldn't the bulk one move down. like the single and then it can go 'in'"; before that, "If it's a

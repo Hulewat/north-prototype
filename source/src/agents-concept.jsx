@@ -1144,7 +1144,9 @@ function JobRange({ j, row, name, bare }) {
 }
 function JobViz({ j, light, bare }) {
   const { row, name } = rowOf(j), [, v, p, , foot, mark] = row, kind = kindOf(row), C = GOAL_C[light ? "light" : "dark"];
-  const col = C[kind === "ceil" ? "off" : hStatus(p)], val = numOf(v), ref = numOf(foot), refV = foot.replace(/^\S+\s+/, ""), refK = foot.split(" ")[0], lb = lowerOf(row);
+  // a ceiling is a level where lower is better: it draws the same ruler (Seth, Dec 20, the at-risk job's chart: "this chart is not our
+  // chart. its close but its not it": it was a one-off bar between two dots, not North's ruler)
+  const col = C[kind === "ceil" ? (numOf(v) <= numOf(foot) ? "on" : "off") : hStatus(p)], val = numOf(v), ref = numOf(foot), refV = foot.replace(/^\S+\s+/, ""), refK = foot.split(" ")[0], lb = kind === "ceil" || lowerOf(row);
   const box = useRef(null), W = useW(box);
   if (kind === "ceil" && light) return <JobRange j={j} row={row} name={name} bare={bare} />;
   let body = null, H = 0, legend = null;
@@ -1186,35 +1188,19 @@ function JobViz({ j, light, bare }) {
       <circle cx={lx} cy={80} r={4} fill="var(--f1)" /><VizText x={lx + 12} y={84} c="var(--f2)">{`${refV} target`}</VizText>
       <VizText x={lx + 12} y={108}>Share of deals that close</VizText>
     </>);
-  } else if (kind === "level") {
+  } else if (kind === "level" || kind === "ceil") {
     H = 70; const d = Math.abs(val - ref) || Math.max(val, ref) * 0.1, lo0 = Math.max(0, Math.min(val, ref) - 2.2 * d), hi0 = Math.max(val, ref) + 1.4 * d;
     const st = niceStep((hi0 - lo0) / 4), lo = Math.floor(lo0 / st) * st, hi = Math.ceil(hi0 / st) * st;
     const X = (q) => ((q - lo) / (hi - lo)) * (W - 2) + 1, n = Math.floor(W / 4), ty = 26, th = 22, ahead = lb ? val <= ref : val >= ref, right = val >= ref;
     const a = Math.min(val, ref), b = Math.max(val, ref);
     body = (<>
       <g filter="url(#grain)">{Array.from({ length: n }, (_, i) => { const x = i * 4 + 1, q = lo + ((x - 1) / (W - 2)) * (hi - lo), on = q <= val, gap = q > a && q < b;
-        return <motion.rect key={i} x={x} width={1.5} fill={on ? col : gap ? (ahead ? col : "var(--coral)") : "var(--trk)"} opacity={!on && gap ? 0.8 : 1}
+        return <motion.rect key={i} x={x} width={1.5} fill={on ? col : gap ? (ahead ? col : "var(--coral)") : "var(--trk)"} opacity={!on && gap ? (lb && ahead ? 0.35 : 0.8) : 1} /* room under a ceiling reads as room, lighter than what's used */
           initial={{ y: ty + th, height: 0 }} animate={{ y: ty, height: th }} transition={{ duration: 0.45, ease: VE, delay: 0.05 + i * 0.004 }} />; })}</g>
       <line x1={X(ref)} x2={X(ref)} y1={ty - 6} y2={ty + th + 4} stroke="var(--f1)" strokeWidth={1.5} />
       <VizText x={X(ref) + (right ? -8 : 8)} y={ty - 10} a={right ? "end" : "start"} c="var(--f1)">{`${cap(refK)} ${refV}`}</VizText>
       <VizText x={X(val) + (right ? 8 : -8)} y={ty - 10} a={right ? "start" : "end"} c={col}>{v}</VizText>
       <VizText x={0} y={H - 2}>{fmtAs(v, lo)}</VizText><VizText x={W} y={H - 2} a="end">{lb ? "Lower is better" : fmtAs(v, hi)}</VizText>
-    </>);
-  } else if (kind === "ceil") {
-    H = 96; const days = /d$/.test(v.trim()), st0 = niceStep(Math.max(val, ref) * 1.35 / 3), max = days ? Math.ceil((Math.max(val, ref) * 1.35) / 10) * 10 : Math.ceil((Math.max(val, ref) * 1.35) / st0) * st0, X = (q) => (q / max) * (W - 2) + 1, base = 72, top = 30;
-    const under = val <= ref, colV = under ? C.on : col;
-    body = (<>
-      <line x1={0} x2={W} y1={base + 0.5} y2={base + 0.5} stroke="var(--cardln)" />
-      {Array.from({ length: 31 }, (_, i) => <rect key={i} x={X((i / 30) * max)} y={base - (i % 5 ? 3 : 6)} width={1} height={i % 5 ? 3 : 6} fill="var(--f3)" opacity={0.6} />)}
-      <motion.rect x={Math.min(X(ref), X(val))} y={base - 14} height={14} fill={val > ref ? col : C.on} opacity={val > ref ? 1 : 0.5} filter="url(#grain)" initial={{ width: 0 }} animate={{ width: Math.abs(X(val) - X(ref)) }} transition={{ duration: 0.8, ease: VE, delay: 0.3 }} />
-      <line x1={X(ref)} x2={X(ref)} y1={top} y2={base} stroke="var(--f1)" strokeWidth={1.25} /><circle cx={X(ref)} cy={top} r={3.5} fill="var(--f1)" />
-      <motion.g initial={{ x: X(ref) - X(val), opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ duration: 0.8, ease: VE, delay: 0.3 }}>
-        <line x1={X(val)} x2={X(val)} y1={top} y2={base} stroke={colV} strokeWidth={1.25} /><circle cx={X(val)} cy={top} r={3.5} fill={colV} />
-        <VizText x={X(val) + (under ? -8 : 8)} y={top + 4} a={under ? "end" : "start"} c={colV}>{`${v} now`}</VizText>
-      </motion.g>
-      {(() => { const lw = (`Ceiling ${refV}`.length) * 6.4, right = under && X(ref) + 8 + lw <= W; // no room on the right (a narrow card): it sits on the left of its line
-        return <VizText x={X(ref) + (right ? 8 : -8)} y={top + 4} a={right ? "start" : "end"} c="var(--f1)">{`Ceiling ${refV}`}</VizText>; })()}
-      {[0, max / 2, max].map((q) => <VizText key={q} x={q === 0 ? 0 : q === max ? W : X(q)} y={H - 2} a={q === 0 ? "start" : q === max ? "end" : "middle"}>{days ? (q === 0 ? "0 days" : `${q} days`) : fmtAs(v, q)}</VizText>)}
     </>);
   }
   if (body) return <div ref={box} className="jv">{legend && <div className="jv-lg">{legend.map(([m, t]) => <span key={t}>{m}{t}</span>)}</div>}<svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${name}: ${v} against ${foot}`}>{body}</svg></div>;

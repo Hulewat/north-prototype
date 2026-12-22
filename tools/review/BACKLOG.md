@@ -5,40 +5,33 @@ What's been found and not fixed yet. Anything noticed while working on something
 
 Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overnight"; read it, then publish each night's report to this same URL).
 
-## Tonight (Seth, Dec 21 14:10: "do all the phone stuff tonight as well", agreeing to fold the day's work into tonight's run)
-1. Merge `result-card` (the day's work, previews v30-v45) into tonight's overnight branch with the earlier overnight branches; where they
-   conflict, the day's work wins. Then the full checks: lint desk and every area, north-turns (alone), the refresh, the case checks if
-   the system page changed.
-2. The phone, for everything the day changed on desktop (built for the phone, not squeezed), at 360/393/430:
-   - Rank Sam's demo list on the phone's job page (mwork.jsx): the recommendation line, the chart of what each is worth, Send Sam the
-     list, the ranked rows
-   - Needs your eyes checking off (tick, hold, fold) and the open row's selection, on the phone's plan card
-   - the toast: centred over the phone's chat bar, up on and down off, Undo without underline
-   - the phone menu's Chats in two groups, Direct messages then North, as the desktop sidebar now has
-   - a card's rows coming on in turn (asks.jsx CardEnter) where the phone shows the plan and report cards (mchat.jsx NorthLine)
-3. Bugs from today: on a smaller window, opening the sidebar while in the chat puts it behind the chat; hovering the Beyonce account
-   row also lit "Back to Turbo" (check it's gone now those rows are the sidebar's own).
-4. For Seth's "ship overnight": the PR, docs/CHANGES.md and HANDOFF.md (the demo list's brokerages and numbers are sample: say so).
+## Tonight
+1. The full checks on main as shipped Dec 21 (v50 and the overnight branch merged into it): every lint area with `--all`, north-turns
+   alone, the refresh with films, the case checks. The phone pass shipped in the day (talking with North, the pick carousel, a page's
+   move at its foot, the system toast, the menu's two groups, card rows in turn); the sidebar-behind-the-chat and Beyonce-hover bugs
+   are fixed and checked.
 
 ## To fix
 - (found Dec 21) north-turns at 2560: a conversation picked from the sidebar sometimes rises its 8px in one frame (2 of 4 runs; clean on rerun). The arrival is 240ms on a steep ease-out and the conversation's first frame is long at 2560: look at what mounts in that frame, not the timing.
-- (Dec 20 day, found walking the plan card's report back on the phone) A toast on the phone sits over the page's title: "Here's
+- (Dec 21 overnight) case-align --all can't finish: alone, the first run's page crashed (three renderers at 1.2-1.4GB each on an
+  8GB machine) and the rerun hit its 11-minute timeout. The default run (1024 and 2560, 46 pages) passes in 3 minutes. Likely the
+  memory the case page keeps as it opens every part by its address at six widths (tonight's films are new); find what grows
+  (a film's frames kept after its part closes?) before rerunning --all.
+- (Dec 21 overnight) case-motion --all once saw c-ChatBar (s-chat) move 465px after it was seen opening at 1920; rerun alone, every
+  part at 1920 was clean. Watch for it again before chasing it.
+- (Dec 21 overnight) The phone's call lines tick what was only handed off: after a hand-off, Your Day lists "✓ Caleb is moving Sam
+  back", "✓ Jordan is offering Brightline 20% off" (Seth's rule: no tick unless it's actually done). result-card already lets a
+  plan's hand-offs go from the list; a call made on its own still ticks. Drop the tick for anything handed off, on main and the preview.
+- ~~(Dec 20 day, found walking the plan card's report back on the phone) A toast on the phone sits over the page's title: "Here's
   where the 3 you handed off stand · See" covers "Your Day:" (iPhone 14, Your Day). It's the toast's one position for every page,
   not this card. Put it where it never covers the title (under the top bar's row, or over the ask bar), the same on every page,
-  and add a lint: a toast never overlaps a page's h1.
+  and add a lint: a toast never overlaps a page's h1.~~ Done Dec 21: the phone's toast is the system's and sits over the page's foot, not its title.
 - (Dec 20 day, found shipping "say it to what needs you") north-turns at 2560, Dashboard › a question: the sidebar snaps 7-8px in
   one frame (~390ms), in 2 of 3 runs alone, on the build from before Dec 20 too (so not that change). Cause (found Dec 20): not
   a position. The chat's first draw at 2560 is one ~113ms long task (a profile puts it in motion's measureScroll: the whole page
   re-laid out as the full chat mounts), and the sidebar's width transition keeps running unseen through it, so it lands ~140px
   on in one frame. Starting the fold two frames later only moved the jump (tried, reverted). The fix is a cheaper first draw
   (1-2 hours, prototype performance only; engineering's build won't inherit it). Parked (Seth, Dec 20).
-- (Dec 19 day, found writing the engineering catch-up) 35 screenshots are committed at `source/*.png` (ask-d0.png, orb0.png,
-  rs960.png…, Dec 1-9), strays from checks, and every clone engineering makes carries them. Remove them and ignore
-  `source/*.png`.
-- (Dec 19 day, same) `design-system/project/manifest.json` still lists the Dec 10 components: 22 the system no longer shows
-  (ActionRow, YourWork, AnswerWithTake…) and none of the 16 it added since (Field, Sheet, RoutineCard…). Nothing reads it now
-  (pages-build.py only names it in a comment), but an agent opening the folder would trust it. Write it from ds.jsx `TYPES` in
-  the refresh, or remove it.
 - (Dec 19 overnight; cause found Dec 19 day) case-motion --all: closing c-Tooltip (Charts) moves 1-3px after you can see it, at 1024,
   1280 and 1440. It's the frame, not the chart: 500ms after the close, the frame's ResizeObserver (index.html kitLoad, `c._fro`)
   refits the closed card (kitMeasure, kitFit) and its left moves 1.5-3.4px, the content having settled after the close's own fit
@@ -102,6 +95,8 @@ Morning report: https://claude.ai/artifact/EpBvZif9osG1tGT9yo9URj ("North overni
 ## Connect (one source, so one change reaches every copy; done in the day, biggest payoff first)
 - Colours: one left typed on purpose, ink #545454 in the CSS, because the phone redefines --ink as #292929 (.nmc, .mx, .mwk).
   Point the phone's rules at --black (#292929, now a token) instead of redefining --ink, then point #545454 at --ink.
+- ~~(Dec 21) The date rule lives twice once the preview ships: `lib.js keepDates` (main, tonight) and the regex in result-card's
+  `asks.jsx whole()`. On the preview's merge, whole() calls keepDates.~~ Done Dec 21: whole() calls keepDates.
 - The routine card is drawn three times: the desktop chat (routines.jsx), the phone chat (mchat.jsx) and the Agents tile
   (agents-team.jsx). They share the data; the wording and the edit don't (the phone card has no edit). Share the routine's
   sentence, its fields and its actions; each keeps its own layout.
@@ -170,6 +165,13 @@ Your Day's ask and decisions running to the calendar's edge.
 - Dec 14: token colours point at their tokens (code and CSS), pixel-identical; the tray grey has one name (it was "well" in the
   code while CSS --well is a different grey); tools/review/tokens.js guards it.
 
+- (Dec 21 overnight, from Dec 20 evening) The phone's Your Day has 4 of desktop's 8 tasks: the agents' four (Orin's demo list,
+  the no-show list, the QBR invites, the Q4 forecast) aren't on the phone. Bring them into the phone's stack as cards with the
+  agent's face and a "Let Orin" foot? (result-card branch)
+- (Dec 21 overnight) In the hand-off, the stack passes over "Needs your eyes" on its way down to In progress (desktop and phone,
+  whenever something stays yours). Put In progress above Needs your eyes, or keep it at the foot as you asked on Dec 20?
+- (Dec 21 overnight) "A move says its move in a word or two" has no script: counting a move's words also flags fields and
+  placeholders. It stays a REVIEW question unless you want a list of the moves to hold to it.
 ## Done in the day
 - Dec 19: the phone's call and need pages put the face over the title, so the title starts on the gutter with the words under it (it
   sat 34px in). The file and doc pages' half of that Dec 17 line was already done: they wear the hierarchy on their own root.
@@ -199,6 +201,15 @@ Your Day's ask and decisions running to the calendar's edge.
   fold button snaps 7-8px (2 runs in 3, on the build before too; the item below, "The sidebar's fold to its rail").
 
 ## Done overnight
+- (Dec 21) The at-risk job's chart (Seth, Dec 20: "this chart is not our chart. its close but its not it"): a ceiling now draws
+  North's ruler, the room left lighter than what's used (agents-concept.jsx JobViz). If it isn't the chart he meant, he says which.
+- (Dec 21) The 35 stray screenshots in `source/` removed, `source/*.png` ignored.
+- (Dec 21) `design-system/project/manifest.json` written from what the system holds: viewer-build.py (run by the refresh) sets its
+  files and components from the same list the viewer shows; its assets and storage, the Design System type's own, are kept.
+- (Dec 21) A date never breaks from its month: lint 46 swept "Renewals Nov / 12" (a team's week, 360) and "by Dec / 31" (the phone's
+  call page, 360); `lib.js keepDates` through LongText and the call page.
+- (Dec 21) The phone's "That's all of them. Nothing else needs you today." was navy (a move's colour) on words you can't act on;
+  now words. Found by lint 27 once the new hand-off place opened it.
 - [Dec 19 overnight] lint 44 first scanned everything a see-through box held at every 24px point, so a page-wide box made `desk`
   run past 15 minutes; it now looks inside only where a control lies under it, and `desk` is back to 7.
 - [Dec 19 overnight] Timed the long checks and wrote the times into CLAUDE.md: case-turns --all about 8 minutes a width (50 at six;

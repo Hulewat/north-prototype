@@ -3,3 +3,5 @@ source/dist/
 # the Components viewer is built from design-system/project (tools/ds/view.sh); it holds a copy of the prototype
 design-system/viewer/
 design-system/viewer-files.json
+# screenshots a check leaves in source/ (Dec 19 backlog: 35 strays every clone carried)
+source/*.png

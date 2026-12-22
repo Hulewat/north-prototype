@@ -124,6 +124,9 @@ export const figFor = (c) => { const h = /^#([0-9a-f]{6})$/i.exec(c || ""), m = 
 export const SERIES = ["#123e63", "#2f6a99", "#6f9cc4", "#abc8e0", "#d3dfea"];
 
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+// a date never breaks from its month: "Nov 14" is one word to a line break (Seth, Dec 20: "Their answer's due by Nov / 14."; lint 46).
+// Every line of prose that can carry a date goes through it where it's drawn
+export const keepDates = (t) => (typeof t === "string" ? t.replace(/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sept?|Oct|Nov|Dec)\.? (\d)/g, (m, a, d) => m.slice(0, -2) + "\u00a0" + d) : t);
 export const lerp = (a, b, t) => a + (b - a) * t;
 
 // cubic-bezier solver, so DialKit easing curves drive per-element motion

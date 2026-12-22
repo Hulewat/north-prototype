@@ -10,6 +10,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { DescTip } from "./visuals.jsx";
 import { MCTX } from "./mmotion.js";
+import { keepDates } from "./lib.js";
 
 export function LongText({ as: Tag = "span", text, tip, lines = 1, className = "", style, ...rest }) { // tip: the whole text, when the line adds to it (a title's colon)
   const ref = useRef(null), [cut, setCut] = useState(false), [at, setAt] = useState(null);
@@ -29,7 +30,7 @@ export function LongText({ as: Tag = "span", text, tip, lines = 1, className = "
   const clamp = lines > 1 ? { display: "-webkit-box", WebkitLineClamp: lines, WebkitBoxOrient: "vertical", overflow: "hidden" } : null;
   return (<>
     <Tag ref={ref} className={`lt${lines > 1 ? " is-lines" : ""}${cut ? " is-cut" : ""}${className ? ` ${className}` : ""}`} style={clamp || style ? { ...clamp, ...style } : undefined}
-      {...(cut ? { onClick: open, role: "button", tabIndex: 0, "aria-expanded": !!at, title: undefined, onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") open(e); } } : {})} {...rest}>{text}</Tag>
+      {...(cut ? { onClick: open, role: "button", tabIndex: 0, "aria-expanded": !!at, title: undefined, onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") open(e); } } : {})} {...rest}>{keepDates(text) /* a date never breaks from its month (lint 46) */}</Tag>
     {createPortal(<AnimatePresence>{at && <motion.div key="lt" className="tip lt-tip" role="tooltip" style={{ left: at.x, top: at.y ?? "auto", bottom: at.b ?? "auto", maxWidth: at.w }}
       initial={{ opacity: 0, y: at.y != null ? -4 : 4, filter: "blur(3px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={{ opacity: 0, y: at.y != null ? -4 : 4, transition: { duration: 0.12 } }} transition={MCTX.D.tip}>{/* the description tooltip's own motion: rises 4px out of a 3px blur */}
       <DescTip text={tip || text} /></motion.div>}</AnimatePresence>, document.body)}

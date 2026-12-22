@@ -6,7 +6,7 @@ For engineering, and for the agent you hand this repo to. There have been two ha
 - **Dec 2:** `f977558`. Its reference pack (screenshots and computed styles of every page and key state, desktop and phone) is
   on the `handoff-2026-12-02` branch.
 
-Since Nov 18, main has taken **771 changes** (merges aside): 218 up to the Dec 2 handoff and 553 since. 497 of them are in the
+Since Nov 18, main has taken **783 changes** (merges aside): 218 up to the Dec 2 handoff and 565 since. 503 of them are in the
 product (`source/src`); the rest are the design system, the checks and the docs. This page is up to date with main as of
 **Dec 21, 2026**.
 
@@ -118,7 +118,7 @@ Those came in after Dec 2. Between the handoffs, these were added: `agents-team.
 | Dec 16–17 | 113 | the hierarchy, walked onto every page; Settings; the phone's Company Health and Agents; monthly windows; long content |
 | Dec 18–19 | 82 | the narrow desktop and its slide-out sidebar; phone parity for the chat (Watching, Files, routines); one status per number; the engineering spec rewritten from the code; this catch-up |
 | Dec 20 | 6 | saying it to what needs you: next, do it, not now and back on every list, and "take care of these" (#13); the plan card's rows given a row's room (56 tall, 10 top and bottom), its close moved onto the title's row, in the rows' column, its faces dropped (the taker's name once, the line its full width) and its rows numbered; the meeting card's family writes its words in graphite, navy only for its moves |
-| Dec 21 | 63 | talking with North (#16); the phone catching up (#17); the plan as two cards and Needs your eyes checking off (#14); a job's page that says what to do with it; one sidebar shaped like Claude's with Direct messages and North (#15); one 48px top line; drawers from half way; the toast; the chat's feather |
+| Dec 21 | 75 | talking with North (#16); the phone catching up (#17); a date never breaks from its month (`keepDates`); the at-risk job drawn as North's ruler under a ceiling; the plan as two cards and Needs your eyes checking off (#14); a job's page that says what to do with it; one sidebar shaped like Claude's with Direct messages and North (#15); one 48px top line; drawers from half way; the toast; the chat's feather |
 
 ## The checks
 
