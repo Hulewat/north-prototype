@@ -35,6 +35,7 @@ function useHover() {
     const SEL = ".hv";
     const enter = (el, ev) => {
       let f = el.querySelector(":scope > .hv-fill"); if (f) f.getAnimations().forEach((a) => a.cancel()); else { f = document.createElement("span"); f.className = "hv-fill"; el.prepend(f); }
+      el.setAttribute("data-hv", ""); // shell.html [data-hv]
       const r = el.getBoundingClientRect(), x = Math.max(0, Math.min(r.width, ev.clientX - r.left)), l = Math.max(0, Math.min(r.width - 18, x - 9));
       f.animate([{ left: `${l}px`, right: `${r.width - l - 18}px`, top: "5px", bottom: "5px" }, { left: "0px", right: "0px", top: "0px", bottom: "0px" }], { duration: 500, easing: "cubic-bezier(.32,.72,0,1)", fill: "forwards" });
       f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, fill: "forwards" });

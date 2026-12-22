@@ -245,6 +245,19 @@
       "targets": ".main, .chat-shell"
     },
     {
+      "key": "turn.side",
+      "label": "The sidebar folds and opens",
+      "type": "easing",
+      "duration": 0.3,
+      "ease": [
+        0.32,
+        0.72,
+        0,
+        1
+      ],
+      "targets": ".main, .chat-shell"
+    },
+    {
       "key": "turn.chart",
       "label": "...its chart starts at (share of the rise)",
       "type": "number",

@@ -356,7 +356,7 @@ svg text { font-family: var(--font); }
     box-shadow: 0.5px 0 0 var(--line), 0 40px 80px -30px rgba(9,53,85,.3), 0 10px 24px -12px rgba(9,53,85,.14); }
   /* going back it keeps its paper while it folds, and its lift fades with the fold (chat.jsx sideOver holds .side-leaving) */
   .side-leaving:not(.side-over) .side { box-shadow: 0.5px 0 0 rgba(0,0,0,0), 0 40px 80px -30px rgba(9,53,85,0), 0 10px 24px -12px rgba(9,53,85,0); }
-  :root .side { transition: width .4s cubic-bezier(.32,.72,0,1), box-shadow .4s cubic-bezier(.32,.72,0,1); }
+  :root .side { transition: width var(--side-d) var(--sx), box-shadow var(--side-d) var(--sx); }
 }
 /* a board (the list beside what's selected) keeps its two columns while the page has a 1024 window's room; under 700 the list sits
    over the selected one, and a row opens its file whole (App.jsx Board) */
@@ -708,7 +708,7 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
 .chat-aim.is-on:hover { background: var(--navy); }
 /* docked: the sidebar folds to its rail and the page steps aside */
 .app { transition: grid-template-columns .4s cubic-bezier(.32,.72,0,1); }
-.side { width: 232px; overflow-x: hidden; transition: width .4s cubic-bezier(.32,.72,0,1); }
+.side { width: 232px; overflow-x: hidden; transition: width var(--side-d) var(--sx); }
 .nav-label, .ws, .side-head .ibtn:first-of-type, .nav-row kbd, .nav-score, .acct > div, .sec-head span { transition: opacity .2s; }
 .chat-dock .app { grid-template-columns: var(--chat-dock) minmax(0, 1fr); }
 .is-rail:not(.chat-dock) .app { grid-template-columns: 64px minmax(0, 1fr); }
@@ -991,8 +991,8 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .chat-fr.is-nw { top: -5px; left: -5px; cursor: nwse-resize; } .chat-fr.is-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
 .chat-resizing, .chat-resizing * { user-select: none !important; }
 .chat-resizing .app, .chat-resizing .side { transition: none !important; }
-/* the chat riding the sidebar as it folds or opens: its left edge and width on the sidebar's own transition (.4s, same curve) */
-.chat-shell.side-follow { left: var(--fl) !important; width: var(--fw) !important; transition: left .4s cubic-bezier(.32,.72,0,1), width .4s cubic-bezier(.32,.72,0,1) !important; }
+/* the chat riding the sidebar as it folds or opens: its left edge and width on the sidebar's own transition (--side-d, same curve) */
+.chat-shell.side-follow { left: var(--fl) !important; width: var(--fw) !important; transition: left var(--side-d) var(--sx), width var(--side-d) var(--sx) !important; }
 .chat-resizing, .chat-resizing * { cursor: col-resize !important; user-select: none !important; }
 .topbar-crumbs { position: absolute; left: 32px; top: 10px; width: min(calc(100% - 75px), 1119px); height: 28px; }
 /* the crumbs' box spans the bar, over the docked ask field: only what's inside it takes clicks */
@@ -2648,7 +2648,7 @@ button.gc-go:disabled { opacity: .35; }
 
 /* the shared hover (hover.js): a pill that grows sideways out of the pointer, like the sidebar's */
 .hv-host { position: relative; }
-:where(:has(> .hv-fill)) { position: relative; } :where(:has(> .hv-fill)) > :not(.hv-fill) { position: relative; z-index: 1; } /* React can rewrite a row's class mid-hover and drop hv-host: the fill still has a box to sit in */
+:where([data-hv]) { position: relative; } :where([data-hv]) > :not(.hv-fill) { position: relative; z-index: 1; } /* hover.js marks the row data-hv too: React can rewrite its class mid-hover and drop hv-host. An attribute, never :has(> .hv-fill): that asked every element on the page on every frame, and the sidebar's fold felt heavy (Seth, Dec 22) */
 .hv-host > :not(.hv-fill) { position: relative; z-index: 1; }
 .hv-fill { position: absolute; z-index: 0; border-radius: 6px; background: rgba(9,53,85,.05); pointer-events: none; }
 .hv-host > .hv-fill { position: absolute; }
@@ -2795,7 +2795,7 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 .chat-shell .ag-job { height: auto !important; min-height: 40px; padding-top: 6px !important; padding-bottom: 6px !important; align-items: center; }
 
 /* ================= motion pass: nothing switches on/off, everything folds on one curve ================= */
-:root { interpolate-size: allow-keywords; --sx: cubic-bezier(.32,.72,0,1); }
+:root { interpolate-size: allow-keywords; --sx: cubic-bezier(.32,.72,0,1); --side-d: .3s; } /* the sidebar's fold: motion-spec turn.side (turn.js sets both) */
 /* sidebar sections fold to the rail instead of display:none (which popped) */
 .is-rail .nav-sec + .nav-sec .sec-head { display: flex !important; height: 0; padding-top: 0; opacity: 0; overflow: hidden; pointer-events: none; }
 .is-rail .nav-sec + .nav-sec .nav-list { display: block !important; height: 0 !important; padding-bottom: 0; opacity: 0 !important; pointer-events: none; }
@@ -2809,12 +2809,12 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 .is-rail .side-head { position: relative; padding: 0 44px 0 0 !important; gap: 8px !important; }
 .side-head .ibtn:last-child, .is-rail .side-head .ibtn:last-child { position: absolute !important; top: 8px; left: auto !important; right: 4px; }
 .is-rail .side-head .ibtn:last-child { right: 8px; }
-.side-anim .side .side-head .ibtn:last-child { transition: right .4s var(--sx), background .2s !important; }
-.side-anim .side :is(.side-head, .side-head > *, .nav-sec, .sec-head, .nav-list, .rail-cat, .nav-row) { transition: height .4s var(--sx), max-width .4s var(--sx), padding .4s var(--sx), margin .4s var(--sx), gap .4s var(--sx), width .4s var(--sx), opacity .16s ease !important; }
+.side-anim .side .side-head .ibtn:last-child { transition: right var(--side-d) var(--sx), background .2s !important; }
+.side-anim .side :is(.side-head, .side-head > *, .nav-sec, .sec-head, .nav-list, .rail-cat, .nav-row) { transition: height var(--side-d) var(--sx), max-width var(--side-d) var(--sx), padding var(--side-d) var(--sx), margin var(--side-d) var(--sx), gap var(--side-d) var(--sx), width var(--side-d) var(--sx), opacity .16s ease !important; }
 /* folding: words go first, icons arrive after; opening: room first, words after */
-.side-anim.is-rail .side .rail-cat { transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, .18s !important; }
-.side-anim:not(.is-rail) .side :is(.sec-head, .nav-list) { transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, .16s !important; }
-.side-anim:not(.is-rail) .side :is(.nav-label, .ws, .nav-row kbd, .nav-score, .acct > div, .sec-head span, .side-head > :not(.ibtn:last-child)) { transition-property: opacity, max-width, padding, margin, height, width, gap !important; transition-duration: .22s, .4s, .4s, .4s, .4s, .4s, .4s !important; transition-delay: .14s, 0s, 0s, 0s, 0s, 0s, 0s !important; }
+.side-anim.is-rail .side .rail-cat { transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, .12s !important; }
+.side-anim:not(.is-rail) .side :is(.sec-head, .nav-list) { transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, .1s !important; }
+.side-anim:not(.is-rail) .side :is(.nav-label, .ws, .nav-row kbd, .nav-score, .acct > div, .sec-head span, .side-head > :not(.ibtn:last-child)) { transition-property: opacity, max-width, padding, margin, height, width, gap !important; transition-duration: .16s, var(--side-d), var(--side-d), var(--side-d), var(--side-d), var(--side-d), var(--side-d) !important; transition-delay: .09s, 0s, 0s, 0s, 0s, 0s, 0s !important; }
 /* K's bar and the float are 98% opaque white: blurring what's behind them cost a frame for nothing */
 .chat-shell.is-bar, .chat-shell.is-float { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* chat decisions: "Not now" ends on the same right edge as "Step 3 of 4" */
@@ -5860,7 +5860,7 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .arr-big span { font-size: 14px; line-height: 20px; color: var(--ink); }
 @media (max-width: 699px) { .nd .nd-in { flex-wrap: wrap; } .nd .nd-w { flex: 1 1 calc(100% - 34px); } .nd .nd-a { margin-left: 34px; } }
 /* Needs you, in the header under the ask: one line per thing, its action at the end of the line, five then "See more" */
-.nd-wrap { margin-top: 20px; } @media (min-width: 961px) { .nd-wrap { width: calc(100% + 34px); } } /* Your Day has one right edge, the calendar's (Seth, Dec 18: two right edges at 2560, the ask and the decisions ending ~270px short):
+.nd-wrap { margin-top: 20px; } @media (min-width: 961px) { .mg-nd { width: calc(100% + 34px); } } .nd-wrap:not(.mg-nd) { margin-left: 5px; width: calc(100% - 5px); } /* the ask bar's own box, both edges: the hand-off card, the rows and their hover all sit in it (Seth, Dec 22: "the hover state below extends further than the chat bar") */ /* Your Day has one right edge, the calendar's (Seth, Dec 18: two right edges at 2560, the ask and the decisions ending ~270px short):
    the ask bar runs the page's width, and each row keeps 52px right of its button (20 padding + the 32px set-aside x), so the rows reach
    34 past the ask (whose send button sits 18 in from its edge) and every button still ends where the send button ends. Was 876: the
    ask's 837 cap + 39. */
@@ -5873,7 +5873,7 @@ button.rx-run-b { cursor: pointer; transition: background .2s; }
 .nd header b { font-size: 16px; line-height: 22px; font-weight: 500; color: var(--mute); }
 .nd ul { margin: 0; padding: 0; list-style: none; }
 .nd-row { overflow: hidden; }
-.nd-row + .nd-row .nd-in::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; border-top: 0.5px solid var(--line); }
+.nd-row + .nd-row .nd-in::before { content: ""; position: absolute; left: 0; right: 0; top: 0; border-top: 0.5px solid var(--line); }
 .nd-in { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 20px; border-radius: 8px; cursor: pointer; outline: none; }
 .nd-in > :not(.chs-hover) { position: relative; z-index: 1; }
 .nd-f { display: inline-flex; flex: none; }
@@ -6360,7 +6360,7 @@ html :is(.nd-more, .agt-more, .ag-more, .lv2-more, .mg-more, .mx-more), html :is
 /* Home's "See 2 more": a row like the rows above it. Faces in the face column, words on the titles' edge, lit from the cursor */
 html .nd-sub .nd-more.nd-more-row, html .nd-sub .nd-more.nd-more-row:hover { position: relative; display: flex; align-items: center; gap: 12px; height: auto; min-height: 44px; margin: 0; padding: 8px 20px; border-radius: 8px; text-decoration: none; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--navy); } /* a link: medium, like the other See-more links */
 .nd-more-row > .hv-fill { border-radius: 8px; }
-.nd-more-row::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; border-top: 0.5px solid var(--line); }
+.nd-more-row::before { content: ""; position: absolute; left: 0; right: 0; top: 0; border-top: 0.5px solid var(--line); }
 .nd .nd-sub:has(.nd-more-row) { padding: 0; }
 html .nd-sub .nd-more.nd-more-row { flex: 1; min-width: 0; text-align: left; }
 .nd-sub:has(.nd-more-row) .nd-aside { flex: none; margin-right: 52px; }
@@ -9751,14 +9751,18 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .mx .ho-card { margin-bottom: 16px; }
 /* everything handed off: the calls' section goes, so the calendar comes up under the title as desktop's does (no empty room) */
 .mhm-sec:has(> .nmc-calls:empty:only-child) { display: none; } .mhm-sec:has(> .nmc-calls:empty:only-child) + .mday-calsec { margin-top: 0; } /* the title's own gap above it */
-/* on the desktop's list the card's face stands on the rows' faces (their 20 in) and its arrow on their buttons' edge (20 in and the
-   × slot's 32 past it), so the column of moves runs straight down from the card through the rows */
-.nd .ho-card { padding: 12px 52px 12px 20px; }
-/* and its box is the ask bar's, never wider (Seth, Dec 20: "why is this wider than the chat bar"): the list reaches 34 past the ask
-   (.nd-wrap), so the card takes 34 off that and the ask's own 5 at the left; inside, its face still stands on the rows' faces (their
-   20, less that 5) and its Hand off ends where the rows' buttons and the ask's send button end (18 in) */
-@media (min-width: 961px) { .nd .ho-card { margin-left: 5px; width: calc(100% - 39px); padding: 12px 18px 12px 15px; } }
-.ho-b { flex: none; display: inline-grid; place-items: center; white-space: nowrap; } .ho-card:hover .ho-b { background: var(--sec); }
+/* its box is the ask bar's (.nd-wrap), never wider (Seth, Dec 20): its face on the rows' faces, its Hand off on their buttons' edge */
+.nd .ho-card { padding: 12px 18px 12px 15px; }
+.ho-b { flex: none; display: inline-grid; place-items: center; white-space: nowrap; }
+/* pointing at it, the card deepens from the cursor, as every row lights (hover.js); its move stays cream and stands out more. It used to
+   be the button that turned grey while the gradient sat still (Seth, Dec 22: "the button turns but the gradient doesnt change") */
+.ho-card > .hv-fill { border-radius: inherit; background: color-mix(in srgb, var(--azure) 24%, transparent); }
+.side-anim .ho-card { animation-play-state: paused; } /* its drift repaints the card: it rests while the sidebar moves */
+/* the rows in the same box: faces 15 in, buttons 18 in, as the card's. The × comes up beside its button, inside the row */
+.nd-wrap:not(.mg-nd) :is(.nd-in, html .nd-sub .nd-more.nd-more-row) { padding-left: 15px; padding-right: 18px; }
+.nd-wrap:not(.mg-nd) .nd-in > .nd-x { order: 1; margin: 0; } .nd-wrap:not(.mg-nd) .nd-in > .nd-a { order: 2; } .nd-wrap:not(.mg-nd) .nd-in > .nd-x.is-sp { display: none; }
+.nd-wrap:not(.mg-nd) .nd-row.is-on .nd-more-in > div { padding-left: 49px; padding-right: 18px; } .nd-wrap:not(.mg-nd) .nd-row.is-on .bf-opts { margin-left: -49px; margin-right: -18px; }
+.nd-wrap:not(.mg-nd) .nd-sub:has(.nd-more-row) .nd-aside { margin-right: 18px; }
 /* the card's move is cream on the gradient with no edge of its own, desktop's Hand off and the phone's arrow alike (Seth, Dec 20:
    "the button shouldn't have an outline inside"): the card is the outline, the move is the lightest thing on it */
 .ho-card .ho-b, .ho-card .ho-go { box-shadow: none; }
@@ -10063,7 +10067,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 /* under 760 of content (a small laptop, ~1180 wide with the sidebar open) the deck takes its own row, at most 480 wide, and What
    changed and Who's on v14 run full width under it: side by side at 1024 the deck left 350px empty under it while each seller's
    note wrapped to four lines in 284 (overnight Dec 18) */
-:has(> .tm-deck-b) { container-type: inline-size; }
+.tm-deck { container-type: inline-size; } /* named, never a bare :has(): see [data-hv] */
 @container (max-width: 760px) { .tm-deck-b { grid-template-columns: minmax(0, 1fr); gap: 32px; } .tm-deck-b > :first-child { max-width: 480px; } }
 .tm-deck-cv { display: flex; flex-direction: column; gap: 0; padding: 1.09px 1.09px 0; border: 0; border-radius: 8.75px; background: var(--well); font: inherit; text-align: left; cursor: pointer; transition: background .25s; }
 .tm-deck-cv:hover { background: var(--line); }
@@ -10610,7 +10614,7 @@ a.st-av:focus-visible { outline: none; }
 .hz .mday-head h1, .hz .mday .nmc-dcard-s b, .hz .mday-ch b, .hz .mmt-h h1, .hz .mmt-sec > h3, .hz .mmt .mtm-rt b, .hz .mmt .mg-tc-s h4, .hz .ndp-head span > b, .hz .mtp-h h1 { color: var(--words); } /* the call and the task Your Day opens too */
 .hz .mday .nmc-dcard-s span > span, .hz .mmt .mtm-rt small { color: var(--detail); }
 .hz .is-day .mg-nav h4 { margin: 0; padding-left: 12px; font: var(--type-group); letter-spacing: 0; text-transform: none; color: var(--label); } /* a group's name is the foundation's group label (13/500, sentence case), sitting on its rows; never a second, uppercase kind of label */
-.hz .is-day .nd-wrap { margin-top: var(--step-group); } /* the decisions are a group of their own under the ask (was 20, as close as the ask sits to the title: one even step) */
+.hz .is-day .nd-wrap { margin-top: 16px; } /* what needs you sits with the ask, one block at the top of the day (Seth, Dec 22: "move this up all three lines closer to the chat bar its an akward space"; it was a --step-group, 48) */
 .hz .is-day .mg-grid { margin-top: calc(var(--step-section) - 14px); } /* a new section: See 2 more to the calendar's toggle is --step-section (104), less the 14 the head's band keeps under See more (.nd-wrap) */
 /* ---- Settings, second layout (html.sv2, on with the hierarchy layer; Seth, Dec 16). Desktop: your profile in its own column that
    stays while everything else scrolls on the right, each section's title over its rows. Phone: the sections in North's card (paper

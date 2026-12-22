@@ -281,6 +281,7 @@ define the feel. A spring is visual duration / bounce (Motion's `{ type: "spring
 | Hover grows from the cursor; selection grows in place | `hover.glide` | 0.5s `cubic-bezier(.32,.72,0,1)` |
 | A page, the chat or a file leaving / arriving | `turn.leave` / `turn.arrive` | 0.18s `cubic-bezier(.4,0,1,1)` / 0.24s `cubic-bezier(.22,1,.36,1)` |
 | A page over the conversation rises in / is solid after / its chart starts | `turn.over`, `turn.rise` / `turn.fade` / `turn.chart` | 0.6s `cubic-bezier(.22,1,.36,1)` from 80px below / 0.18s linear / at 0.3 of the rise |
+| The sidebar folds and opens, the page and chat beside it in step | `turn.side` | 0.3s `cubic-bezier(.32,.72,0,1)` |
 | Dropdown grows out of its button | `menu.open` | 0.62s `cubic-bezier(.16,1,.3,1)` |
 | A key metric card grows open / closes | `open.expand` / `open.collapse` | 0.55s / 0.4s `cubic-bezier(.32,.72,0,1)` |
 | Details settle in after opening | `open.contentDelay`, `open.content`, `open.stagger` | wait 0.08s, then 0.3s `cubic-bezier(.22,1,.36,1)`, 0.022s apart |
@@ -544,6 +545,8 @@ time. The ones most often missed:
 - **Handing one off:** the tick lands and "Caleb has it" shows for a beat, then the line travels into In progress (one element in
   two places, a shared `layoutId`).
 - **Set aside (×)** removes a row with Undo for 6 seconds. It stays on its goal.
+- The card, the rows, their dividers and their hover all sit in the ask bar's own box, both edges, 16px under it. Pointing at the card deepens its
+  gradient from the cursor (`hover.js`); Hand off stays cream. A row's × comes up inside the row, left of its button.
 - When two or more can be handed off, they live only in the hand-off card ("8 tasks can be handed off · Hand off"); the list under it is
   what only you can do (Dec 22). Three show, then "See N more": the page never becomes a long list. The phone's stack is the same
   (`mchat.jsx` `Calls`, `bundle`).

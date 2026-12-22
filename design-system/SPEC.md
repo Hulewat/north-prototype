@@ -221,6 +221,7 @@ define the feel. A spring is visual duration / bounce (Motion's `{ type: "spring
 | Hover grows from the cursor; selection grows in place | `hover.glide` | 0.5s `cubic-bezier(.32,.72,0,1)` |
 | A page, the chat or a file leaving / arriving | `turn.leave` / `turn.arrive` | 0.18s `cubic-bezier(.4,0,1,1)` / 0.24s `cubic-bezier(.22,1,.36,1)` |
 | A page over the conversation rises in / is solid after / its chart starts | `turn.over`, `turn.rise` / `turn.fade` / `turn.chart` | 0.6s `cubic-bezier(.22,1,.36,1)` from 80px below / 0.18s linear / at 0.3 of the rise |
+| The sidebar folds and opens, the page and chat beside it in step | `turn.side` | 0.3s `cubic-bezier(.32,.72,0,1)` |
 | Dropdown grows out of its button | `menu.open` | 0.62s `cubic-bezier(.16,1,.3,1)` |
 | A key metric card grows open / closes | `open.expand` / `open.collapse` | 0.55s / 0.4s `cubic-bezier(.32,.72,0,1)` |
 | Details settle in after opening | `open.contentDelay`, `open.content`, `open.stagger` | wait 0.08s, then 0.3s `cubic-bezier(.22,1,.36,1)`, 0.022s apart |

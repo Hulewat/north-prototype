@@ -60,6 +60,7 @@ const SPEC = {
     fade: ["...is solid after (s)", [0.18, 0.05, 0.6, 0.01]],
     // what it draws (a ranked chart's bars) starts while it comes up, not after (Seth, Dec 22: "more drawer settling graph starts";
     // "maybe as its coming up the graph starts")
+    side: ["The sidebar folds and opens", { type: "easing", duration: 0.3, ease: [0.32, 0.72, 0, 1] }], // was 0.4 (Seth, Dec 22: "feels heavy")
     chart: ["...its chart starts at (share of the rise)", [0.3, 0, 1, 0.05]],
   }, ".main, .chat-shell"],
   tip: ["Tooltip pop-in", { type: "spring", visualDuration: 0.35, bounce: 0.1 }, ".arr-plot, .viz"],

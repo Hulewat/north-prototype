@@ -49,6 +49,7 @@ const wait = (n) => new Promise((r) => setTimeout(r, n));
 const vars = () => { const s = document.documentElement.style; s.setProperty("--turn-leave", `${ms(T.leave)}ms`); s.setProperty("--turn-leave-e", bez(T.leave)); s.setProperty("--turn-arrive", `${ms(T.arrive)}ms`); s.setProperty("--turn-arrive-e", bez(T.arrive));
   const ov = T.over || SPEC.turn[1].over[1], rise = typeof T.rise === "number" ? T.rise : SPEC.turn[1].rise[1][0];
   s.setProperty("--turn-over", `${ms(ov)}ms`); s.setProperty("--turn-over-e", bez(ov)); s.setProperty("--turn-over-rise", `${rise}px`);
+  const sd = T.side || SPEC.turn[1].side[1]; s.setProperty("--side-d", `${ms(sd)}ms`); s.setProperty("--sx", bez(sd));
   s.setProperty("--turn-over-fade", `${Math.round((typeof T.fade === "number" ? T.fade : SPEC.turn[1].fade[1][0]) * 1000)}ms`); };
 // marked with an attribute React doesn't own: a class added to a box React draws is wiped the next time React sets its className
 // (the chat's, as the question landed in it, showed it at full strength in the middle of the turn)
