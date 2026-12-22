@@ -87,7 +87,7 @@ const SPEC = {
     spring: ["Metric card text swap", { type: "spring", visualDuration: 0.7, bounce: 0.2 }, ".kpi"],
     press: ["Button press (mic, add)", { type: "spring", visualDuration: 0.2, bounce: 0.3 }, ".voice, .btn-out"],
     grace: ["Charts: keep a bar's tooltip after leaving it (s)", [0.18, 0, 0.6, 0.01], ".arr-plot"],
-    askShimmer: ["Ask North: shimmer cycle (s)", [6, 2, 12, 0.1], ".side nav"],
+    askShimmer: ["Ask North, and the hand-off card: shimmer cycle (s)", [6, 2, 12, 0.1], ".side nav"],
     nlPush: ["North mark: spokes push out on hover (px)", [1.2, 0, 3, 0.1], ".side nav"],
     nlStagger: ["North mark: spoke stagger (ms)", [40, 0, 120, 5], ".side nav"],
     nlDur: ["North mark: spoke push (ms)", [520, 150, 1200, 10], ".side nav"],
@@ -179,8 +179,6 @@ const SPEC = {
     kbWait: ["Phone: opens once the keyboard is down, after (s)", [0.36, 0.1, 0.8, 0.02]],
     report: ["The report back, after the last hand-off (s; the prototype's stand-in for the work landing)", [8, 3, 20, 0.5]],
     drift: ["The hand-off card: its gradient drifting one way and back, slowly (s, one way)", [9, 3, 30, 0.5]],
-    // pointed at, or North listening: the light wakes and flows, no darker (Seth, Dec 22: "maybe the gradient animates more ... magical")
-    flow: ["The hand-off card, pointed at or North listening: its light crossing it (s, one way)", [3.4, 1, 8, 0.1]],
   }, ".plc, .rpc, .nd-row, .ndp"],
   chat: ["Chat (⌘K · type · hold space)", {
     open: ["Opens / moves / docks", { type: "easing", duration: 0.34, ease: [0.2, 0.9, 0.25, 1] }],
