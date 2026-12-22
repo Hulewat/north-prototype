@@ -508,7 +508,8 @@ const CHECKS = () => {
   { let hit = 0; for (const c of document.querySelectorAll('.mtc')) { if (hit > 1 || !vis(c)) continue; const x = c.querySelector('.mtc-x'); if (!x || !vis(x)) continue;
       const cx = (e) => { const r = e.getBoundingClientRect(); return r.left + r.width / 2; }, x0 = cx(x);
       for (const e of c.querySelectorAll('.mtc-rm, .plc-mvb, .plc-yours i, .plc-st')) if (vis(e) && Math.abs(cx(e) - x0) > 1) { out.push(`a card's × ${Math.round(cx(e) - x0)}px off its close's column: ${name(e)}`); hit++; break; } } }
-  { let hit = 0; for (const li of document.querySelectorAll('.mtc .plc-take > li, .mtc .plc-yours > li > *')) { if (hit > 1 || !vis(li)) continue; const r = li.getBoundingClientRect();
+  // (a stand-in in flight, aria-hidden, isn't a row: its words are clipped to it as it shrinks into the stack)
+  { let hit = 0; for (const li of document.querySelectorAll('.mtc .plc-take > li, .mtc .plc-yours > li > *')) { if (hit > 1 || !vis(li) || li.closest('[aria-hidden="true"]')) continue; const r = li.getBoundingClientRect();
       const w = [...li.querySelectorAll('b, em')].filter(vis).map((e) => e.getBoundingClientRect()); if (!w.length) continue;
       const top = Math.min(...w.map((b) => b.top)) - r.top, bot = r.bottom - Math.max(...w.map((b) => b.bottom));
       if (top < 8 || bot < 8) { out.push(`a card's row words ${Math.round(top)}px from its top, ${Math.round(bot)}px from its bottom (at least 8): ${name(li)}`); hit++; } } }

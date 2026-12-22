@@ -9768,6 +9768,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc .plc-take { position: relative; }
 .plc-fl { position: absolute; z-index: 5; height: 0; pointer-events: none; } .plc-fl > ul { margin: 0; }
 .plc .plc-take > li.plc-fly { position: absolute; left: 0; right: 0; margin: 0; min-height: 0; box-sizing: border-box; background: var(--paper); border-radius: 8px; box-shadow: 0 0 0 .5px var(--edge); transform-origin: 50% 0; transition: background-color .3s ease; pointer-events: none; }
+.plc .plc-take > li.plc-fly > .mtc-nm { max-height: 100%; overflow: hidden; } /* a stand-in shrinking into the stack keeps its words inside it: at 360 a two-line row's words hung 8px below its card mid-flight (lint, overnight Dec 22) */
 .plc .plc-take > li.plc-fly.is-edge { background: color-mix(in srgb, var(--edge) calc(100% - (var(--d) - 1) * 45%), var(--paper)); } /* the stack's own edge colours (.plc-ipe), so they land as its edges */
 .plc-up { position: absolute; inset: 0; border-radius: 8px; box-shadow: 0 16px 32px -16px rgba(9,53,85,.34), 0 0 0 .5px rgba(9,53,85,.07); pointer-events: none; }
 .plc-nf { top: -1px; display: inline-flex; }
