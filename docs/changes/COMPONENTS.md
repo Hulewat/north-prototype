@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`8383ea8`](https://github.com/Hulewat/north-prototype/commit/8383ea81167f3078cecbb726d3feae1f9e592624). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`9600c8e`](https://github.com/Hulewat/north-prototype/commit/9600c8efc73efa7c84dfcc082ec1f77173e6ef71). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -21,7 +21,7 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [MetricTile](#metrictile) | Data | 27 | 30 | Dec 18 |
 | [GoalTiles](#goaltiles) | Data | 6 | 12 | Dec 18 |
 | [Card](#card) | Surfaces | 34 | 60 | Dec 21 |
-| [Sidebar](#sidebar) | Surfaces | 20 | 33 | Dec 21 |
+| [Sidebar](#sidebar) | Surfaces | 21 | 34 | Dec 21 |
 | [Deck](#deck) | Cards | 8 | 9 | Dec 18 |
 | [NeedsYou](#needsyou) | Cards | 24 | 48 | Dec 21 |
 | [Calendar](#calendar) | Cards | 12 | 29 | Dec 18 |
@@ -36,7 +36,7 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [TickRows](#tickrows) | Lists | 14 | 15 | Dec 17 |
 | [Checkbox](#checkbox) | Lists | 4 | 5 | Dec 14 |
 | [WorkList](#worklist) | Lists | 15 | 30 | Dec 20 |
-| [Toast](#toast) | Chat | 8 | 9 | Dec 21 |
+| [Toast](#toast) | Chat | 9 | 10 | Dec 21 |
 | [ChatHome](#chathome) | Chat | 4 | 8 | Dec 15 |
 | [Thread](#thread) | Chat | 20 | 29 | Dec 21 |
 | [ConversationList](#conversationlist) | Chat | 21 | 33 | Dec 21 |
@@ -46,7 +46,7 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [GoogleChat](#googlechat) | Chat | 13 | 15 | Dec 21 |
 | [ChatBar](#chatbar) | Chat | 16 | 21 | Dec 21 |
 | [TopBar](#topbar) | Phone | 9 | 17 | Dec 19 |
-| [Menu](#menu) | Phone | 4 | 14 | Dec 21 |
+| [Menu](#menu) | Phone | 5 | 15 | Dec 21 |
 | [Sheet](#sheet) | Phone | 12 | 14 | Dec 18 |
 | [Field](#field) (and EmailField, PhoneField, AmountField, SelectField) | Fields | 9 | 9 | Dec 20 |
 
@@ -365,8 +365,9 @@ Surfaces. Lives in `App.jsx` ArrChart, any line naming `.card`, `.surface`, `.ca
 
 ## Sidebar
 
-Surfaces. Lives in `App.jsx` Sidebar, `chat.jsx` syncRail, `chat.jsx` sideOver, any line naming `.side`, `.side-rail`, `.side-over`, `.side-open`, `.side-leaving`, `.side-home`, `.side-foot`, `.side-head`, `.nav-row`, `.nav-sec`, `.nav-list`. [Its README](../../design-system/project/components/Sidebar/README.md). 20 changes since the Dec 2 handoff, 33 in all.
+Surfaces. Lives in `App.jsx` Sidebar, `chat.jsx` syncRail, `chat.jsx` sideOver, any line naming `.side`, `.side-rail`, `.side-over`, `.side-open`, `.side-leaving`, `.side-home`, `.side-foot`, `.side-head`, `.nav-row`, `.nav-sec`, `.nav-list`. [Its README](../../design-system/project/components/Sidebar/README.md). 21 changes since the Dec 2 handoff, 34 in all.
 
+- Dec 21 · [`7bb669f`](https://github.com/Hulewat/north-prototype/commit/7bb669ff4d6843089cd49d72e0e86681deeb09e9) Phone: closing slide as a carousel with a foot button; job page foot is only its move; system toast; desktop: the sidebar over the page comes out over the chat too
 - Dec 21 · [`0a8aa16`](https://github.com/Hulewat/north-prototype/commit/0a8aa161068c1f9cbabfb7a28b85e08480b2c7f3) One 48px top line: page top bars, their docked filters and chat bar, the chat head and the sidebar's North row all on it
 - Dec 21 · [`083ac2b`](https://github.com/Hulewat/north-prototype/commit/083ac2bf71e1bd327fcb60a5d189e65da4fca2d2) Sidebar chats: Direct messages and North, not Recents
 - Dec 21 · [`9887261`](https://github.com/Hulewat/north-prototype/commit/98872612e0dd48809566c266c80affdf0942095b) Demo list's move on the title line and the page's width; full chat head 48; account menu rows are the sidebar's rows; backlog: sidebar under the chat on a small window
@@ -793,8 +794,9 @@ Lists. Lives in `work.jsx` WorkRows, `work.jsx` ProgTile, `mwork.jsx` MWork. [It
 
 ## Toast
 
-Chat. Lives in `chat.jsx` Toast, any line naming `.chat-toast`, `.chat-toast-…`. [Its README](../../design-system/project/components/Toast/README.md). 8 changes since the Dec 2 handoff, 9 in all.
+Chat. Lives in `chat.jsx` Toast, any line naming `.chat-toast`, `.chat-toast-…`. [Its README](../../design-system/project/components/Toast/README.md). 9 changes since the Dec 2 handoff, 10 in all.
 
+- Dec 21 · [`3275029`](https://github.com/Hulewat/north-prototype/commit/3275029809c28e839a30985f3732c4437fa4f5b5) Phone: voice talk-back in the ask bar, the closing slide picked on the task page, system toast over the foot, demo list leads with the call and holds Send at the foot, card rows come on in turn, Direct messages/North menu
 - Dec 21 · [`0c4b5e8`](https://github.com/Hulewat/north-prototype/commit/0c4b5e86f6fa53d0217b53ef934aa4baf4a0328d) Toast: centred over the chat bar, slides up on and down off, Undo without underline
 - Dec 21 · [`dd60953`](https://github.com/Hulewat/north-prototype/commit/dd609530056e6acd3e3552f8754b69457f1bdae7) Act pages slide on and off the chat (Back returns to the chat), visuals wait on North's mark and appear, pick a slide = toast with Undo, sidebar fold hidden in the full chat, conversations rise in, settings glyph
 - Dec 15 · [`9ae9cce`](https://github.com/Hulewat/north-prototype/commit/9ae9ccec2efbc30f34da78729ab52438d2d78b01) Colours: every repeated colour has a name (64 added, 14 near-twins switched; 19 pages pixel-identical); tokens.js fails on a repeated colour without one
@@ -1046,8 +1048,9 @@ Phone. Lives in any line naming `.nmc-top`, `.mwk-bar`, `.mwk-top`. [Its README]
 
 ## Menu
 
-Phone. Lives in `mobile.jsx` Menu. [Its README](../../design-system/project/components/Menu/README.md). 4 changes since the Dec 2 handoff, 14 in all.
+Phone. Lives in `mobile.jsx` Menu. [Its README](../../design-system/project/components/Menu/README.md). 5 changes since the Dec 2 handoff, 15 in all.
 
+- Dec 21 · [`3275029`](https://github.com/Hulewat/north-prototype/commit/3275029809c28e839a30985f3732c4437fa4f5b5) Phone: voice talk-back in the ask bar, the closing slide picked on the task page, system toast over the foot, demo list leads with the call and holds Send at the foot, card rows come on in turn, Direct messages/North menu
 - Dec 21 · [`27ca76e`](https://github.com/Hulewat/north-prototype/commit/27ca76e38e0749be1fd38900af50b10ee2f1b74c) Audit fixes: files beside the talk with a × (no fold glyph), three icons under an answer (Google Chat and downloads in Share), the tray on the latest answer, Bring in as a line, the Watch tip goes on any click, asking again goes back to the conversation, no @ hint line, phone menu: Chats first
 - Dec 18 · [`e05f249`](https://github.com/Hulewat/north-prototype/commit/e05f249c19028d05f5161e327ea9fb84dc510be8) The phone: Watching (the list and its sheet, one with desktop's), Files shared in conversations, the routine store's cards with when (How often, Day, Time); a chat card's buttons are the chat's and its moves sit on its one inset; lints 38 and 39 (Seth: we need watching and routines and files; these buttons are way too big; the same padding on the left as the bottom)
 - Dec 16 · [`bafe999`](https://github.com/Hulewat/north-prototype/commit/bafe999bf2fbd8afa993eda1ffdcda7e443cfac5) Company Health on the phone: desktop's page from the phone's parts (score bar, date and accounts menus, the heatmap as lanes and squares of heat colour, the scoreboard tiles, what to pay attention to with Add all to Monday sync); reached from the menu's More and #company-health, and a lane's number keeps its #metric address across a resize. Lint gains a health area; the phone's menu rows are medium
@@ -1104,28 +1107,28 @@ Every file in `source/src` that's still there, by how much it changed since the 
 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
-| `shell.html` | 254 | 432 | Dec 21 |
+| `shell.html` | 257 | 435 | Dec 21 |
 | `chat.jsx` | 82 | 111 | Dec 21 |
+| `files.jsx` | 60 | 67 | Dec 21 |
 | `App.jsx` | 59 | 109 | Dec 21 |
-| `files.jsx` | 57 | 64 | Dec 21 |
 | `teams.jsx` **new** | 52 | 52 | Dec 18 |
 | `asks.jsx` **new** | 38 | 38 | Dec 21 |
+| `mchat.jsx` | 32 | 74 | Dec 21 |
 | `ds.jsx` **new** | 32 | 32 | Dec 20 |
-| `mchat.jsx` | 31 | 73 | Dec 21 |
 | `mday.jsx` | 31 | 35 | Dec 21 |
+| `mmeet.jsx` **new** | 31 | 31 | Dec 21 |
 | `goals.jsx` | 30 | 56 | Dec 21 |
+| `mobile.jsx` | 29 | 60 | Dec 21 |
 | `meetings.jsx` | 28 | 72 | Dec 21 |
-| `mobile.jsx` | 28 | 59 | Dec 21 |
-| `mmeet.jsx` **new** | 28 | 28 | Dec 21 |
 | `health.jsx` | 23 | 39 | Dec 19 |
 | `open-charts.jsx` | 22 | 24 | Dec 16 |
 | `mhome.jsx` | 21 | 41 | Dec 17 |
 | `dept.jsx` | 21 | 25 | Dec 17 |
+| `mwork.jsx` | 20 | 28 | Dec 21 |
 | `routines.jsx` | 20 | 24 | Dec 18 |
-| `mwork.jsx` | 19 | 27 | Dec 21 |
+| `agents-concept.jsx` | 18 | 23 | Dec 21 |
 | `lib.js` | 18 | 20 | Dec 18 |
 | `motion-spec.js` **new** | 18 | 18 | Dec 21 |
-| `agents-concept.jsx` | 17 | 22 | Dec 21 |
 | `settings.jsx` **new** | 16 | 16 | Dec 18 |
 | `field.jsx` | 14 | 19 | Dec 20 |
 | `visuals.jsx` | 14 | 16 | Dec 21 |
@@ -1138,7 +1141,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `account.jsx` | 8 | 9 | Dec 15 |
 | `agents-concept.css` | 7 | 8 | Dec 21 |
 | `agents.jsx` | 6 | 11 | Dec 15 |
-| `voice.jsx` | 5 | 6 | Dec 21 |
+| `voice.jsx` | 6 | 7 | Dec 21 |
 | `forms.jsx` **new** | 5 | 5 | Dec 14 |
 | `mhealth.jsx` **new** | 5 | 5 | Dec 18 |
 | `hz.js` **new** | 5 | 5 | Dec 17 |

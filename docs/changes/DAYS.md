@@ -1,12 +1,12 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`8383ea8`](https://github.com/Hulewat/north-prototype/commit/8383ea81167f3078cecbb726d3feae1f9e592624). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`9600c8e`](https://github.com/Hulewat/north-prototype/commit/9600c8efc73efa7c84dfcc082ec1f77173e6ef71). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 844 changes over 20 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 850 changes over 20 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Mon Dec 21, 2026](#mon-dec-21-2026) | 34 | 30 | 2 |
+| [Mon Dec 21, 2026](#mon-dec-21-2026) | 40 | 33 | 3 |
 | [Sun Dec 20, 2026](#sun-dec-20-2026) | 44 | 31 | 4 |
 | [Sat Dec 19, 2026](#sat-dec-19-2026) | 33 | 7 | 7 |
 | [Fri Dec 18, 2026](#fri-dec-18-2026) | 54 | 23 | 4 |
@@ -29,7 +29,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 
 ## Mon Dec 21, 2026
 
-34 changes. North, taken apart published as v155.
+40 changes. North, taken apart published as v155 to v156.
 
 - [`7d01319`](https://github.com/Hulewat/north-prototype/commit/7d0131902d305707b47a60dcc2147d954e98b2be) **product** · Phone: North talks in, the plan as two cards, desktop's 8 tasks, a finished task opens; one hand-off lifts as its line; rows open in place; the chat grows out of Your Day's card
 - [`dc789b6`](https://github.com/Hulewat/north-prototype/commit/dc789b63c87608b9e3f5e8a9f2dd9a7f58092e92) **product** · The ceiling's job chart is the design system's Range, fed its numbers; Needs your eyes numbered, divided, opens its thing in place on the phone; I'll do it flies the row down; both cards' edges whole
@@ -65,6 +65,12 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`e33ceea`](https://github.com/Hulewat/north-prototype/commit/e33ceeaa20a998c47d74cc2a052379079ff752a1) **product**, **checks** · Voice, for real: asked out loud, North answers out loud from the card itself (counts, who takes what, its recommendation for each item), lights what it says, then listens for your reply; any answer asked out loud is spoken
 - [`bd3b51b`](https://github.com/Hulewat/north-prototype/commit/bd3b51b8e5dd7e2ed5af5d9668930ee2f7001d91) **product**, **checks** · Voice: cut in while North talks (the voice button, ⌃, a tap on the bar), and 'undo that' puts back what a voice answer cleared
 - [`8383ea8`](https://github.com/Hulewat/north-prototype/commit/8383ea81167f3078cecbb726d3feae1f9e592624) **spec**, **design system**, **checks**, **docs**, **build** · Ship prep: voice in CHANGES (#16) and HANDOFF; lean rebuild (prototype, bundle, viewer, kit, code); backlog: a 2560 conversation rise
+- [`6b62541`](https://github.com/Hulewat/north-prototype/commit/6b625419248d06c7b25fe7664bc58b48c731b7a6) **docs** · Changes lists through the voice ship
+- [`557ebe2`](https://github.com/Hulewat/north-prototype/commit/557ebe253b0b35a83cb845e3f9c1fff91db29e0f) **design system** · Published: North, taken apart (v156) from the voice ship
+- [`3275029`](https://github.com/Hulewat/north-prototype/commit/3275029809c28e839a30985f3732c4437fa4f5b5) **product** · Phone: voice talk-back in the ask bar, the closing slide picked on the task page, system toast over the foot, demo list leads with the call and holds Send at the foot, card rows come on in turn, Direct messages/North menu
+- [`7bb669f`](https://github.com/Hulewat/north-prototype/commit/7bb669ff4d6843089cd49d72e0e86681deeb09e9) **product**, **checks** · Phone: closing slide as a carousel with a foot button; job page foot is only its move; system toast; desktop: the sidebar over the page comes out over the chat too
+- [`c6c6bfa`](https://github.com/Hulewat/north-prototype/commit/c6c6bfa46472757cd46f8d18c8fd1b2f0cc67e45) **product**, **checks** · Phone pick: the button checks the slide in view and nothing else moves; slides named by their titles; no count, no quote
+- [`9600c8e`](https://github.com/Hulewat/north-prototype/commit/9600c8efc73efa7c84dfcc082ec1f77173e6ef71) **spec**, **design system**, **docs**, **build** · Ship v50: the phone catches up — talking with North, the closing slide carousel, a page's move at its foot, the system toast; desktop sidebar over the chat
 
 ## Sun Dec 20, 2026
 
