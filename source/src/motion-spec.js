@@ -53,12 +53,14 @@ const SPEC = {
     arrive: ["What's next fades in", { type: "easing", duration: 0.24, ease: [0.22, 1, 0.36, 1] }],
     // a page that comes over the conversation (a finished job, a task, a call) rises from below on the card-open curve, and sinks on
     // Back (Seth, Dec 22: "too abrupt. it zooms in and out. maybe it needs to come from below and leave going down")
-    over: ["A page over the conversation rises in", { type: "easing", duration: 0.48, ease: [0.32, 0.72, 0, 1] }],
+    // on the arrive curve, longer, so it eases into place (Seth, Dec 22: "slight more ease in to the final position")
+    over: ["A page over the conversation rises in", { type: "easing", duration: 0.6, ease: [0.22, 1, 0.36, 1] }],
     rise: ["...rises from, and sinks to (px below)", [80, 0, 200, 1]],
     // solid early, so it reads as one sheet coming up; a long fade showed both pages at once, which read as a zoom
     fade: ["...is solid after (s)", [0.18, 0.05, 0.6, 0.01]],
-    // what it draws (a ranked chart's bars) starts as it settles, not after (Seth, Dec 22: "more drawer settling graph starts")
-    chart: ["...its chart starts at (share of the rise)", [0.6, 0, 1, 0.05]],
+    // what it draws (a ranked chart's bars) starts while it comes up, not after (Seth, Dec 22: "more drawer settling graph starts";
+    // "maybe as its coming up the graph starts")
+    chart: ["...its chart starts at (share of the rise)", [0.3, 0, 1, 0.05]],
   }, ".main, .chat-shell"],
   tip: ["Tooltip pop-in", { type: "spring", visualDuration: 0.35, bounce: 0.1 }, ".arr-plot, .viz"],
   tipFollow: ["Tooltip follows cursor", { type: "spring", visualDuration: 0.22, bounce: 0 }, ".arr-plot, .viz"],
