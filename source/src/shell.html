@@ -70,6 +70,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ws { font-size: 16px; font-weight: 600; flex: 1; }
 .side-home { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .side-home .ws { flex: none; }
+/* search takes the line over, up to the fold */
+.side-head { position: relative; } .side-head .side-home, .side-head .side-find { transition: opacity .16s; } .side-head.is-find .side-home, .side-head.is-find .side-find { opacity: 0; pointer-events: none; }
+.side-q { position: absolute; left: 0; right: 44px; top: 8px; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 10px; border-radius: 8px; background: rgba(9,53,85,.06); }
+.side-q > svg { flex: none; } .side-q input { all: unset; flex: 1; min-width: 0; font-size: 14px; font-weight: 500; color: var(--navy); } .side-q input::placeholder { color: var(--mute); font-weight: 400; }
+.side-q button { flex: none; width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; } .side-q button:hover { background: rgba(9,53,85,.06); }
+.is-rail .side-q { display: none; }
 .ibtn { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 4px; transition: background .2s; }
 .ibtn:hover { background: rgba(9,53,85,.06); }
 .ibtn-lg { width: 36px; height: 36px; }
@@ -123,7 +129,9 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .side-chats:empty { display: none; }
 .is-rail .side-chats { opacity: 0; pointer-events: none; }
 .side .chs-col.is-side { position: static; width: auto; display: block; padding: 0; border: 0; overflow: visible; z-index: auto; }
-.side .chs-col.is-side .chs-s { margin: 0 0 12px; overflow: hidden; } .side .chs-col.is-side .chs-s input { font-size: 13px; font-weight: 500; } /* the sidebar's search: its rows' type */
+.side .rc-h { position: relative; } /* a group's name, and its plus on hover, centred on the counts' column */
+.rc-h button { position: absolute; right: 2px; top: 50%; width: 24px; height: 24px; margin-top: -12px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; opacity: 0; transition: opacity .18s, background .2s; }
+.rc-h:hover button, .rc-h button:focus-visible { opacity: 1; } .rc-h button:hover { background: rgba(9,53,85,.06); } @media (hover: none) { .rc-h button { opacity: 1; } }
 .side .chs-col.is-side .sl-none { margin: 4px 0 0; }
 .side .chs-col.is-side .chs-l.sl { margin-top: 10px; gap: 16px; overflow: visible; }
 .side .chs-col.is-side .sl-lb { margin: 0 0 4px; padding: 0 10px; font: 500 12px/18px var(--font); color: var(--mute); }
@@ -1298,7 +1306,8 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
   .you { flex-direction: row; } .you > * { flex: 1; min-width: 0; }
 }
 /* the sidebar's Ask North row is where chat lives when it's closed */
-.chat-open .nav-row.is-ask { background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 0 0 0.5px rgba(9,53,85,.04); }
+/* never beside a lit conversation (Seth, Dec 22) */
+.chat-open:not(.chat-thread) .nav-row.is-ask { background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 0 0 0.5px rgba(9,53,85,.04); }
 .nav-row.is-ask .nav-ico { position: relative; }
 /* North's mark (wordmark + Ask North). Hover on Ask North: the spokes push out one after another and come back; the chevron lifts */
 .north-logo { display: block; overflow: visible; }

@@ -171,7 +171,7 @@ const watch = ({ act, ms }) => new Promise((res) => {
     await ensure("Company Health"); await run("Dashboard › Company Health", nav("Company Health"));
     await run("Company Health › Dashboard", nav("Dashboard"));
     await run("Dashboard › Work", nav("Work"));
-    await run("Work › Ask North", nav("Ask North"));
+    await run("Work › Ask North", nav("Chat"));
     // a conversation from the chat's list, another, and a new chat
     const dms = await rowsOf("Direct"), topics = await rowsOf("North"), rows = [...dms.map((r) => ["Direct", r]), ...topics.map((r) => ["North", r])];
     for (const [g, r] of ALL ? rows : [rows[0], rows[rows.length - 1]].filter(Boolean)) await run(`chat › ${r}`, row(g, r));
@@ -191,13 +191,13 @@ const watch = ({ act, ms }) => new Promise((res) => {
     // a question asked from a page (an account's "Ask Riley", a suggestion): the chat fills the panel the way Ask North does
     await q.evaluate(new Function(nav("Dashboard"))); await q.waitForTimeout(1500);
     await run("Dashboard › a question", `dispatchEvent(new CustomEvent("north:talk", { detail: { text: "Why is Outbound behind?" } }))`, 2000);
-    // the sidebar's Ask North while you're in a conversation on it: back to a new chat
-    await run("a conversation › Ask North", nav("Ask North"));
+    // the sidebar's Chat while you're in a conversation: you stay in it, and nothing moves (Seth, Dec 22)
+    await run("a conversation › Ask North", nav("Chat"));
     // something to act on, opened from a conversation (a finished job from the plan card, as asks.jsx's openThing does), and its Back:
     // it comes over the conversation through turn()'s `over`, drawn first, and goes again (Dec 22 overnight: "the opening and closing
     // of the drawer is not working")
     if (!ONLY || "a conversation › a finished job · a finished job › Back".includes(ONLY)) {
-      await q.evaluate(new Function(nav("Ask North"))); await q.waitForTimeout(1500);
+      await q.evaluate(new Function(nav("Chat"))); await q.waitForTimeout(1500);
       await q.evaluate(() => dispatchEvent(new CustomEvent("north:talk", { detail: { text: "What do I need to do today?" } }))); await q.waitForTimeout(7000);
       if (await has("[data-dochost]")) {
         await run("a conversation › a finished job", `(() => { const A = window.__northAgents, j = A.jobs().find((x) => /^Rank Sam/.test(x.t)); j.st = "done"; j.prog = 1; dispatchEvent(new CustomEvent("north:file", { detail: { job: { k: "job-" + j.id, t: j.t, face: j.ag, id: j.id }, host: document.querySelector("[data-dochost]"), from: null } })); })()`, 2000);

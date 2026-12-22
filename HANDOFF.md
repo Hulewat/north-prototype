@@ -434,7 +434,7 @@ One product, laid out for the room it has. Resizing never moves you: a window na
   (a ranking's worth as the team pages' bars: the ones to call first, then the rest, each biggest first; its tip the name, the worth,
   and when it last moved, under it in the name's style), the detail, and its one move on the title's line, right
   ([`agents-concept.jsx` · `RankChart`](source/src/agents-concept.jsx), `RankGo`; the page asks `JobMove` for its move).
-- **The sidebar** (Dec 21; [`App.jsx` · `NAV`](source/src/App.jsx)): Ask North, Your Day, Dashboard, Work and More, which pops out of
+- **The sidebar** (Dec 21; [`App.jsx` · `NAV`](source/src/App.jsx)): Chat, Your Day, Dashboard, Work and More, which pops out of
   the sidebar's edge (the rail's flyout, [`chat.jsx` · `EdgeFly`](source/src/chat.jsx); hover after 120ms or click, gone as you leave,
   pick or press Esc; Dec 22) with Agents, Company Health, ARR movement and every team in one list; More is lit while you're on one of
   them; then your chats in two groups, Direct messages (with people) and North, newest first
@@ -518,11 +518,12 @@ time. The ones most often missed:
   (`hover.nlPush`, `hover.nlStagger`, `hover.nlDur`) and come back.
 
 **Ask North (chat)**
-- **Asking stays in the conversation you're in** (Dec 22): in a conversation with North, the sidebar's Ask North, K, or just typing
-  keep you in it with its field ready, and a finished job open over it goes first (Back's own move). New chat, in the sidebar's top
-  line beside Search and the fold, starts another. From a page, or in a conversation with people, Ask North starts a new one. In a
-  conversation the sidebar lights the conversation, never Ask North too. Search opens the old list's field over your conversations
-  and narrows both groups as you type (Enter opens the first, Esc puts it away). A page coming over the conversation takes the
+- **Asking stays in the conversation you're in** (Dec 22): in a conversation with North, the sidebar's Chat, K, or just typing
+  keep you in it with its field ready, and a finished job open over it goes first (Back's own move). Hovering a
+  group's name in the sidebar shows a plus: North's starts a new chat, Direct messages' starts one with the list of people open. From a
+  page, or in a conversation with people, Chat starts a new one. In a conversation the sidebar lights the conversation, never Chat too.
+  Search takes the sidebar's top line over, up to the fold, and narrows both groups as you type (Enter opens the first; Esc, the x,
+  or leaving it empty puts it away). A page coming over the conversation takes the
   keyboard from its field, so nothing is typed where you can't see it ([`chat.jsx`](source/src/chat.jsx) `api.here`, `ChatsRail`;
   [`App.jsx`](source/src/App.jsx) `openAskPage`, `newAskChat`; [`files.jsx`](source/src/files.jsx) `north:over-back`).
 - **The bar sits off the bottom:** the page card ends 13px above the window's bottom, matching its top; the field sits a further 20px

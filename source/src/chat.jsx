@@ -1952,25 +1952,20 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
   // two groups, not one Recents: your conversations with people, then your conversations with North (Seth, Dec 21: "we need a divide of
   // conversations with employees and conversations ith north ... ours should,t be called recents"); named as the chat's own column names
   // them, newest first in each
-  // Search, from the sidebar's top line (App.jsx): the old list's own field (chs-s) opens over your conversations and narrows both
-  // groups as you type; Esc, or leaving it empty, puts it away (Seth, Dec 22: "our sidebar no longer has search or new chat")
-  const [finding, setFinding] = useState(false), findR = useRef(null);
-  useEffect(() => { if (!side) return; const f = () => { setFinding(true); setTimeout(() => findR.current && findR.current.focus(), 30); }; addEventListener("north:side-search", f); return () => removeEventListener("north:side-search", f); }, [side]);
+  // Search is the sidebar's top line (App.jsx side-q): what you type there narrows both groups here (Seth, Dec 22)
+  useEffect(() => { if (!side) return; const f = (e) => setQ(e.detail || ""); addEventListener("north:side-q", f); return () => removeEventListener("north:side-q", f); }, [side]);
+  // hover a group's name and a plus starts one there (Seth, Dec 22: "if you hover over direct message north a plus sign also appears")
+  const Lab = (t, people) => <h6 className="sl-lb rc-h">{t}<button type="button" aria-label={people ? "New message" : "New chat"} title={people ? "New message" : "New chat"} onClick={() => dispatchEvent(new CustomEvent("north:new-chat", { detail: { people } }))}>
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" /></svg></button></h6>;
   if (side) { const isP = (c) => (c.ppl || []).some((w) => PEOPLE[w]), byAt = (a, b) => b.at - a.at;
     const row = (c) => { const who = isP(c) ? [...(c.ppl || []), ...(c.ags || [])] : [];
-      return <li key={c.id}><button type="button" className={`sl-r rc-r${c.id === cur ? " is-on" : ""}${c.ask ? " is-ask" : ""}`} onClick={() => onPickChat(c.id)}>
+      return <li key={c.id}><button type="button" className={`sl-r rc-r${c.id === cur ? " is-on" : ""}${c.ask ? " is-ask" : ""}`} onClick={() => { onPickChat(c.id); dispatchEvent(new Event("north:side-q-end")); }}>
         <span className="sl-n">{who.length ? who.map(nmP).join(", ") : c.title}</span>{c.ask && <em className="sl-c">1</em>}</button></li>; };
-    const src = finding ? L : chats, dm = src.filter(isP).sort(byAt), nc = src.filter((c) => !isP(c)).sort(byAt);
-    const endFind = () => { setQ(""); setFinding(false); };
+    const src = L, dm = src.filter(isP).sort(byAt), nc = src.filter((c) => !isP(c)).sort(byAt);
     return <div className="chs-col is-side">
-      <AnimatePresence initial={false}>{finding && <motion.label key="f" className="chs-s" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 30 }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
-        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5 14 14" strokeLinecap="round" /></svg>
-        <input ref={findR} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a person or a conversation" aria-label="Search your conversations"
-          onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); endFind(); e.currentTarget.blur(); } if (e.key === "Enter") { const c = [...dm, ...nc][0]; if (c) { onPickChat(c.id); endFind(); } } }}
-          onBlur={() => { if (!q.trim()) setFinding(false); }} /></motion.label>}</AnimatePresence>
-      {finding && qq && !dm.length && !nc.length && <p className="sl-lb sl-none">No conversation has “{q.trim()}”</p>}
-      {dm.length > 0 && <section className="rc-g"><h6 className="sl-lb">Direct messages</h6><ul className="rc-l">{dm.map(row)}</ul></section>}
-      {nc.length > 0 && <section className="rc-g"><h6 className="sl-lb">North</h6><ul className="rc-l">{nc.map(row)}</ul></section>}</div>; }
+      {qq && !dm.length && !nc.length && <p className="sl-lb sl-none">No conversation has “{q.trim()}”</p>}
+      {dm.length > 0 && <section className="rc-g">{Lab("Direct messages", true)}<ul className="rc-l">{dm.map(row)}</ul></section>}
+      {nc.length > 0 && <section className="rc-g">{Lab("North", false)}<ul className="rc-l">{nc.map(row)}</ul></section>}</div>; }
   const pickG = (g) => { const c0 = g.L.find((c) => c.ask) || g.L[0]; if (g.L.length > 1) setOpenG((k) => (k === g.k ? null : g.k)); onPickChat(c0.id); setOpen(false); };
   // in the sidebar a section is a label and its rows: no chevron to fold it (Claude's sidebar has none; Seth, Dec 21)
   const Sec = ({ k, label, children }) => side ? <section className="sl-sec"><h6 className="sl-lb">{label}</h6><ul>{children}</ul></section> : (
@@ -2244,7 +2239,11 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   const [pick, setPick] = useState(false); // false | "alt" | "btn"
   const [aim, setAim] = useState(null); // { r, x, y, label, k }
   // "@" in the chat field lists the agents
-  const atM = val.match(/(^|\s)@(\w*)$/), atList = atM ? AGENT_IDS.filter((id) => id.startsWith(atM[2].toLowerCase())) : [];
+  const atM = val.match(/(^|\s)@(\w*)$/), [toPpl, setToPpl] = useState(false);
+  // from Direct messages' plus the list is the people you can message, not the agents (Seth, Dec 22); anywhere else, the agents
+  useEffect(() => { const f = (e) => setToPpl(!!(e.detail && e.detail.people)); addEventListener("north:new-chat", f); return () => removeEventListener("north:new-chat", f); }, []);
+  useEffect(() => { if (chat !== "__new") setToPpl(false); }, [chat]);
+  const atN = (id) => (PEOPLE[id] || AGENTS[id]).n, atList = !atM ? [] : (toPpl ? Object.keys(PEOPLE).filter((k) => k !== "sam" && k !== "seth" && PEOPLE[k].n !== "Beyonce") : AGENT_IDS).filter((id) => atN(id).toLowerCase().startsWith(atM[2].toLowerCase())).slice(0, 6);
   useEffect(() => { if (atM) learn("at"); }, [!!atM]);
   const [atAct, setAtAct] = useState(0);
   // the list opens right above where you typed the @, inside the field (not at the edge of the chat)
@@ -2255,7 +2254,7 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
     const at = Math.max(0, ta.value.lastIndexOf("@")); const x0 = r.left - f.left + c.x - (ta.value.length - at) * 7.5;
     setAtX(Math.max(6, Math.min(x0 - 10, f.width - 240)));
   }, [val, atList.length]);
-  const pickAt = (id) => { setVal((v) => v.replace(/@(\w*)$/, `@${AGENTS[id].n} `)); setAtAct(0); inputRef.current && inputRef.current.focus(); };
+  const pickAt = (id) => { setVal((v) => v.replace(/@(\w*)$/, `@${atN(id)} `)); setAtAct(0); inputRef.current && inputRef.current.focus(); };
   const [gcPrev, setGcPrev] = useState(null); // the Google Chat side, opened from a "Continued in Google Chat" link
   const [held, setHeld] = useState(null);
   const [peek, setPeek] = useState(null);
@@ -4102,7 +4101,7 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
                   <motion.div key="at" className="ag-pick" style={{ left: atX }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 4, transition: { duration: 0.1 } }} transition={toMotion(M.chat.swap)} onMouseDown={(e) => e.preventDefault()}>
                     {atList.map((id, i) => (
                       <button type="button" key={id} className={i === atAct ? "is-act" : ""} onMouseEnter={() => setAtAct(i)} onClick={(e) => { e.preventDefault(); pickAt(id); }}>
-                        <AgentMark id={id} size={20} /><b>{AGENTS[id].n}</b><small>{AGENTS[id].role}</small>
+                        {PEOPLE[id] ? <PFace id={id} size={20} /> : <AgentMark id={id} size={20} />}<b>{atN(id)}</b><small>{(PEOPLE[id] || AGENTS[id]).role}</small>
                       </button>
                     ))}
                   </motion.div>

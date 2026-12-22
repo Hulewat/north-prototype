@@ -732,7 +732,7 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
   // Dec 21's corrections, each a kind (NIGHTLY 1b; LINT_ONLY=dec21: these alone)
   if (AREAS.includes('desk') && (!process.env.LINT_ONLY || process.env.LINT_ONLY === 'dec21')) {
     const say = (where, bad) => { if (bad.length) { console.log(`\n${where}`); bad.forEach((m) => console.log(`  - ${m}`)); n += bad.length; } };
-    const askToday = async (q) => { await q.goto(URL); await q.waitForTimeout(2600); await q.locator('.side .nav-row:has([data-label="Ask North"])').first().click(); await q.waitForTimeout(1500);
+    const askToday = async (q) => { await q.goto(URL); await q.waitForTimeout(2600); await q.locator('.side .nav-row:has([data-label="Chat"])').first().click(); await q.waitForTimeout(1500);
       await q.evaluate(() => dispatchEvent(new CustomEvent('north:talk', { detail: { text: 'What do I need to do today?' } }))); await q.waitForTimeout(7000); };
     // 50. a page's move ends where what's under it ends (Seth, Dec 21: "have the button right aligned to the right end of the graph and
     // everyhting else"): a text button in a page's header lines up with the right edge of the content it heads, not the window's
@@ -771,7 +771,7 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
     // when opening in chat on smaller window goes behind the chat"): at the narrow desktop, with Ask North open, the sidebar brought out
     // and the account menu are each the top thing where they're drawn
     { const c = await b.newContext({ viewport: { width: 900, height: 800 } }), q = await c.newPage(); await q.goto(URL + '#your-day'); await q.waitForTimeout(2600);
-      await q.locator('.side .nav-row:has([data-label="Ask North"])').first().click().catch(() => {}); await q.waitForTimeout(1600);
+      await q.locator('.side .nav-row:has([data-label="Chat"])').first().click().catch(() => {}); await q.waitForTimeout(1600);
       const top = (sel) => q.evaluate((sel) => { const e = [...document.querySelectorAll(sel)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(), pts = [[0.5, 0.3], [0.5, 0.7], [0.8, 0.5]];
         return pts.every(([fx, fy]) => { const at = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy); return at && e.contains(at); }); }, sel);
       const bad = [];

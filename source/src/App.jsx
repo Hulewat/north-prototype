@@ -161,7 +161,7 @@ function LoaderSpecimen({ on }) {
 const NAV = [
   // the phone's menu, on desktop: Ask North, Your Day, Dashboard, Work, then More, which opens the rest in place (Seth, Dec 21: "we
   // should have the more. do something similar to mobile")
-  { title: null, items: [{ k: "orb", label: "Ask North", kbd: "K" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "more", label: "More", more: true }] },
+  { title: null, items: [/* Chat, not Ask North (Seth, Dec 22: "we should change the ask north to chat") */ { k: "orb", label: "Chat", kbd: "K" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "more", label: "More", more: true }] },
   { title: null, more: true, items: [{ k: "agents", label: "Agents", route: "agents" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
   { title: "Teams", ico: "depts", collapsed: true, more: true, items: [{ dot: C.purpleT, label: "Sales", score: 75, route: "dept:Sales" }, { dot: C.marketing, label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: C.purpleT, label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: C.marketing, label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: C.mute, label: "RevOps", route: "dept:RevOps" }, { dot: C.marketing, label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
 ];
@@ -222,7 +222,7 @@ function Account({ M, who, setWho, openRef, items = [] }) {
     </div>
   );
 }
-function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, onNew, askOn = false, chatOn = false, watchN: watchN0 = 0, onWatch, who = "seth", setWho = () => {}, readyN: readyN0 = 0, needN = 0 }) {
+function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatOn = false, watchN: watchN0 = 0, onWatch, who = "seth", setWho = () => {}, readyN: readyN0 = 0, needN = 0 }) {
   // Sam's seat: one place says something needs you (Ask North, where the conversations are); Watching and Agents stay quiet
   const one = who === "sam", watchN = one ? 0 : watchN0, readyN = one ? 0 : readyN0;
   const acctOpen = useRef(null);
@@ -232,6 +232,14 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, onNew, askOn = false
   const opened = useRef(new Set()); // sections opened by a click: their rows come down into place (not on first paint)
   const TEAMS_I = NAV.findIndex((s) => s.title === "Teams");
   useEffect(() => { if (page && page.startsWith("dept:")) setOpen((o) => ({ ...o, [TEAMS_I]: true })); }, [page]);
+  // Search takes the top line over: the field opens from its icon across the name, the fold stays (Seth, Dec 22: "its too much on the
+  // top and we should have the search bar take over there"). It narrows the conversations below (chat.jsx ChatsRail) as you type;
+  // Enter opens the first, and Esc, the x, leaving it empty or picking a conversation puts it away
+  const [finding, setFinding] = useState(false), [fq, setFq] = useState(""), findR = useRef(null);
+  const tellFind = (q) => dispatchEvent(new CustomEvent("north:side-q", { detail: q }));
+  const endFind = () => { setFinding(false); setFq(""); tellFind(""); };
+  useEffect(() => { if (finding && findR.current) findR.current.focus(); }, [finding]);
+  useEffect(() => { const f = () => endFind(); addEventListener("north:side-q-end", f); addEventListener("north:side", f); return () => { removeEventListener("north:side-q-end", f); removeEventListener("north:side", f); }; }, []);
   const [fly, setFly] = useState(null); // rail: a section's items fly out beside its icon; More's fly out beside it, open or folded
   const flyT = useRef(null);
   // More pops out of the sidebar's edge, the rail's own flyout (chat.jsx EdgeFly), instead of opening in place under a chevron: the
@@ -299,13 +307,16 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, onNew, askOn = false
   );
   return (
     <motion.aside className="side" style={{ opacity: intro.frame.current.opacity, "--nm-sweep": `${M.hover.askShimmer}s`, "--nl-push": `${M.hover.nlPush}px`, "--nl-stag": `${M.hover.nlStagger}ms`, "--nl-dur": `${M.hover.nlDur}ms` }} onPointerLeave={() => setHover(null)}>
-      <div className="side-head">
+      <div className={`side-head${finding ? " is-find" : ""}`}>
         {/* the mark and the name take you Home, from anywhere */}
         <button type="button" className="side-home" aria-label="Ask North" onClick={() => onAsk && onAsk("")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
-        {/* Search your conversations and start a new one, beside the fold (Seth, Dec 22: "our sidebar no longer has search or new chat. we
-            need that"): New chat is the phone's own pencil (mchat.jsx nmc-new); Ask North keeps you in the conversation you're in */}
-        <button className="ibtn side-find" aria-label="Search conversations" title="Search" onClick={() => dispatchEvent(new Event("north:side-search"))}><Icon k="search" size={18} color={C.navy} sw={1.25} /></button>
-        <button className="ibtn side-new" aria-label="New chat" title="New chat" onClick={() => onNew && onNew()}><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke={C.navy} strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3.5H4.5a1.5 1.5 0 0 0-1.5 1.5v8.5A1.5 1.5 0 0 0 4.5 15H13a1.5 1.5 0 0 0 1.5-1.5V10" /><path d="M12.6 2.9a1.4 1.4 0 0 1 2 2L9 10.5l-2.6.6.6-2.6Z" /></svg></button>
+        <button className="ibtn side-find" aria-label="Search conversations" title="Search" tabIndex={finding ? -1 : 0} onClick={() => setFinding(true)}><Icon k="search" size={18} color={C.navy} sw={1.25} /></button>
+        <AnimatePresence initial={false}>{finding && <motion.div key="f" className="side-q" role="search" initial={{ opacity: 0, clipPath: "inset(0 0 0 85% round 8px)" }} animate={{ opacity: 1, clipPath: "inset(0 0 0 0% round 8px)" }} exit={{ opacity: 0, clipPath: "inset(0 0 0 85% round 8px)", transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}>
+          <Icon k="search" size={16} color={C.mute} sw={1.25} />
+          <input ref={findR} value={fq} placeholder="Search" aria-label="Search your conversations" onChange={(e) => { setFq(e.target.value); tellFind(e.target.value); }}
+            onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); endFind(); } if (e.key === "Enter") { const b = document.querySelector("#side-chats .rc-r"); if (b) b.click(); } }} onBlur={() => { if (!fq.trim()) endFind(); }} />
+          <button type="button" aria-label="Close search" onPointerDown={(e) => e.preventDefault()} onClick={endFind}><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" /></svg></button>
+        </motion.div>}</AnimatePresence>
         <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; if (matchMedia("(max-width: 960px)").matches) return sideOver(!r.contains("side-over")); /* narrow: over the page */ r.toggle("side-rail"); /* the one fold, the same everywhere, the chat included (Seth, Dec 21) */ window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
       </div>
       <nav>
@@ -1882,11 +1893,15 @@ function App() {
   // the Ask North tab: North's start screen as a page (beside the sidebar, which stays open; no close or dock: you leave it by
   // picking another tab). Opened from inside a page, the chat is a window over your work again, with both
   // already on Ask North: back to its start (a new chat), the talk turning in place; already there, nothing moves
-  // New chat (the sidebar's top line): always a new conversation with North; a page over the conversation goes first
+  // New chat (the plus on North's conversations in the sidebar): always a new conversation with North; a page over the conversation goes first
   const newAskChat = () => { const de = document.documentElement, go = () => turn("talk", { change: () => chatApi.current?.talk("") });
     if (de.classList.contains("chat-full") && de.classList.contains("ask-page")) { if (document.querySelector(".chat-shell.is-newchat")) { chatApi.current?.here(); return; }
       if (document.querySelector(".fm.is-page.is-over")) { dispatchEvent(new Event("north:over-back")); setTimeout(go, 320); } else go(); return; }
     turn("panel", { to: "chat", change: () => { de.classList.add("ask-page"); chatApi.current?.talk(""); } }); };
+  // the plus on a group of conversations (chat.jsx ChatsRail): North's starts a new chat; Direct messages' starts one with the @ list open
+  useEffect(() => { const f = (e) => { newAskChat(); if (!e.detail || !e.detail.people) return; let n = 0;
+      const t = setInterval(() => { const i = document.querySelector(".chat-shell.is-full.is-newchat textarea"); if ((!i || document.activeElement !== i) && n++ < 40) return; clearInterval(t); if (i) window.__northType && window.__northType("@"); }, 60); };
+    addEventListener("north:new-chat", f); return () => removeEventListener("north:new-chat", f); });
   const openAskPage = () => { const de = document.documentElement;
     // in a conversation with North, Ask North keeps you in it, its field ready (and a finished job over it goes): New chat in its head
     // starts another (Seth, Dec 22: "it shouldn't open a new chat if clicking on it"). From a page, or talking with people, it starts fresh
@@ -2017,7 +2032,7 @@ function App() {
         </filter>
       </svg>
       <div className="app">
-        <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => goto(pg, pg)} syncN={sync.size} askOn={askOn} chatOn={chatOn} onAsk={(q) => (q ? talkNorth(q) : openAskPage())} onNew={newAskChat}
+        <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => goto(pg, pg)} syncN={sync.size} askOn={askOn} chatOn={chatOn} onAsk={(q) => (q ? talkNorth(q) : openAskPage())}
           watchN={watchN} readyN={readyN} needN={who === "sam" ? needN : 0} onWatch={(r) => chatApi.current && chatApi.current.watchFly(r)} />
         {(() => { dockOn = inNav && cp !== "meetings" && !(cp === "home" && who !== "sam"); return null; })()}
         <main className={`main seat-${who}`}>
