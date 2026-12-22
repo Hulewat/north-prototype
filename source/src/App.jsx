@@ -1893,20 +1893,11 @@ function App() {
   // the Ask North tab: North's start screen as a page (beside the sidebar, which stays open; no close or dock: you leave it by
   // picking another tab). Opened from inside a page, the chat is a window over your work again, with both
   // already on Ask North: back to its start (a new chat), the talk turning in place; already there, nothing moves
-  // New chat (the plus on North's conversations in the sidebar): always a new conversation with North; a page over the conversation goes first
+  // Chat, in the sidebar, is always a new conversation (Seth, Dec 22: "chat is a new chat"); a page over the one you're in goes first.
+  // K and typing keep you in the conversation you're in (chat.jsx api.here)
   const newAskChat = () => { const de = document.documentElement, go = () => turn("talk", { change: () => chatApi.current?.talk("") });
     if (de.classList.contains("chat-full") && de.classList.contains("ask-page")) { if (document.querySelector(".chat-shell.is-newchat")) { chatApi.current?.here(); return; }
       if (document.querySelector(".fm.is-page.is-over")) { dispatchEvent(new Event("north:over-back")); setTimeout(go, 320); } else go(); return; }
-    turn("panel", { to: "chat", change: () => { de.classList.add("ask-page"); chatApi.current?.talk(""); } }); };
-  // the plus on a group of conversations (chat.jsx ChatsRail): North's starts a new chat; Direct messages' starts one with the @ list open
-  useEffect(() => { const f = (e) => { newAskChat(); if (!e.detail || !e.detail.people) return; let n = 0;
-      const t = setInterval(() => { const i = document.querySelector(".chat-shell.is-full.is-newchat textarea"); if ((!i || document.activeElement !== i) && n++ < 40) return; clearInterval(t); if (i) window.__northType && window.__northType("@"); }, 60); };
-    addEventListener("north:new-chat", f); return () => removeEventListener("north:new-chat", f); });
-  const openAskPage = () => { const de = document.documentElement;
-    // in a conversation with North, Ask North keeps you in it, its field ready (and a finished job over it goes): New chat in its head
-    // starts another (Seth, Dec 22: "it shouldn't open a new chat if clicking on it"). From a page, or talking with people, it starts fresh
-    if (de.classList.contains("chat-full") && de.classList.contains("ask-page") && !de.classList.contains("chat-people") && !document.querySelector(".chat-shell.is-newchat")) { chatApi.current?.here(); return; }
-    if (de.classList.contains("chat-full") && de.classList.contains("ask-page")) { if (!document.querySelector(".chat-shell.is-newchat")) turn("talk", { change: () => chatApi.current?.talk("") }); return; }
     turn("panel", { to: "chat", change: () => { de.classList.add("ask-page"); chatApi.current?.talk(""); } }); };
   const [askOn, setAskOn] = useState(false), [chatOn, setChatOn] = useState(false);
   useEffect(() => { const de = document.documentElement, f = () => { setAskOn(de.classList.contains("ask-page") && !de.classList.contains("chat-thread")); setChatOn(de.classList.contains("chat-full")); }; const mo = new MutationObserver(f); mo.observe(de, { attributes: true, attributeFilter: ["class"] }); return () => mo.disconnect(); }, []);
@@ -2032,7 +2023,7 @@ function App() {
         </filter>
       </svg>
       <div className="app">
-        <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => goto(pg, pg)} syncN={sync.size} askOn={askOn} chatOn={chatOn} onAsk={(q) => (q ? talkNorth(q) : openAskPage())}
+        <Sidebar M={M} who={who} setWho={setWho} intro={chromeIntro} page={root} onNav={(pg) => goto(pg, pg)} syncN={sync.size} askOn={askOn} chatOn={chatOn} onAsk={(q) => (q ? talkNorth(q) : newAskChat())}
           watchN={watchN} readyN={readyN} needN={who === "sam" ? needN : 0} onWatch={(r) => chatApi.current && chatApi.current.watchFly(r)} />
         {(() => { dockOn = inNav && cp !== "meetings" && !(cp === "home" && who !== "sam"); return null; })()}
         <main className={`main seat-${who}`}>

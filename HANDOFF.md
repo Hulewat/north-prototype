@@ -518,14 +518,14 @@ time. The ones most often missed:
   (`hover.nlPush`, `hover.nlStagger`, `hover.nlDur`) and come back.
 
 **Ask North (chat)**
-- **Asking stays in the conversation you're in** (Dec 22): in a conversation with North, the sidebar's Chat, K, or just typing
-  keep you in it with its field ready, and a finished job open over it goes first (Back's own move). Hovering a
-  group's name in the sidebar shows a plus: North's starts a new chat, Direct messages' starts one with the list of people open. From a
-  page, or in a conversation with people, Chat starts a new one. In a conversation the sidebar lights the conversation, never Chat too.
-  Search takes the sidebar's top line over, up to the fold, and narrows both groups as you type (Enter opens the first; Esc, the x,
-  or leaving it empty puts it away). A page coming over the conversation takes the
-  keyboard from its field, so nothing is typed where you can't see it ([`chat.jsx`](source/src/chat.jsx) `api.here`, `ChatsRail`;
-  [`App.jsx`](source/src/App.jsx) `openAskPage`, `newAskChat`; [`files.jsx`](source/src/files.jsx) `north:over-back`).
+- **Chat is a new chat; K stays where you are** (Dec 22): the sidebar's Chat always starts a new conversation. K, or just typing, keeps
+  you in the conversation you're in, its field ready; from a page it starts a new one. A finished job open over the conversation goes
+  first (Back's own move), and it takes the keyboard from the field as it comes, so nothing is typed where you can't see it
+  ([`chat.jsx`](source/src/chat.jsx) `api.here`; [`App.jsx`](source/src/App.jsx) `newAskChat`; [`files.jsx`](source/src/files.jsx) `north:over-back`).
+- **The sidebar's conversations:** Direct messages and North each fold under their name: the arrow shows on hover, a click folds, it
+  stays as you left it, and folded, the name carries how many are waiting on you. In a conversation only that conversation is lit.
+  Search takes the sidebar's top line over, up to the fold, and narrows both groups as you type, folded ones too (Enter opens the
+  first; Esc, the x, or leaving it empty puts it away) ([`chat.jsx`](source/src/chat.jsx) `ChatsRail`).
 - **The bar sits off the bottom:** the page card ends 13px above the window's bottom, matching its top; the field sits a further 20px
   up in a full chat, 12px docked.
 - **The text stops before the bar:** 120px under the last message (`chat.tail`).

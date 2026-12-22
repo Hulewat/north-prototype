@@ -129,9 +129,9 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .side-chats:empty { display: none; }
 .is-rail .side-chats { opacity: 0; pointer-events: none; }
 .side .chs-col.is-side { position: static; width: auto; display: block; padding: 0; border: 0; overflow: visible; z-index: auto; }
-.side .rc-h { position: relative; } /* a group's name, and its plus on hover, centred on the counts' column */
-.rc-h button { position: absolute; right: 2px; top: 50%; width: 24px; height: 24px; margin-top: -12px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; opacity: 0; transition: opacity .18s, background .2s; }
-.rc-h:hover button, .rc-h button:focus-visible { opacity: 1; } .rc-h button:hover { background: rgba(9,53,85,.06); } @media (hover: none) { .rc-h button { opacity: 1; } }
+.rc-h button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 4px; width: 100%; height: 24px; margin: -3px 0; cursor: pointer; } /* a group's name folds it: the arrow on hover */
+.rc-h svg { flex: none; opacity: 0; transition: opacity .18s, rotate .24s cubic-bezier(.32,.72,0,1); } .rc-h:hover svg, .rc-h button:focus-visible svg { opacity: 1; } .rc-g.is-off .rc-h svg { rotate: -90deg; } .rc-h button:hover { color: var(--navy); }
+.rc-h .sl-c { margin-left: auto; } @media (hover: none) { .rc-h svg { opacity: 1; } }
 .side .chs-col.is-side .sl-none { margin: 4px 0 0; }
 .side .chs-col.is-side .chs-l.sl { margin-top: 10px; gap: 16px; overflow: visible; }
 .side .chs-col.is-side .sl-lb { margin: 0 0 4px; padding: 0 10px; font: 500 12px/18px var(--font); color: var(--mute); }

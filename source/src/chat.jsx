@@ -1954,9 +1954,13 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
   // them, newest first in each
   // Search is the sidebar's top line (App.jsx side-q): what you type there narrows both groups here (Seth, Dec 22)
   useEffect(() => { if (!side) return; const f = (e) => setQ(e.detail || ""); addEventListener("north:side-q", f); return () => removeEventListener("north:side-q", f); }, [side]);
-  // hover a group's name and a plus starts one there (Seth, Dec 22: "if you hover over direct message north a plus sign also appears")
-  const Lab = (t, people) => <h6 className="sl-lb rc-h">{t}<button type="button" aria-label={people ? "New message" : "New chat"} title={people ? "New message" : "New chat"} onClick={() => dispatchEvent(new CustomEvent("north:new-chat", { detail: { people } }))}>
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" aria-hidden="true"><path d="M7 2.5v9M2.5 7h9" /></svg></button></h6>;
+  // a group folds away under its name: hover shows the fold, a click works it, and it stays as you left it (Seth, Dec 22: "these chat
+  // convos are going to get long. i want it so you can hover over it collapses"). Folded, its name carries the count waiting on you
+  const [fold, setFold] = useState(() => { try { return JSON.parse(localStorage.getItem("north:side-fold") || "{}"); } catch { return {}; } });
+  const Grp = (k, t, list, row) => { const off = !!fold[k] && !qq, n = off ? list.filter((c) => c.ask).length : 0;
+    return list.length > 0 && <section className={`rc-g${off ? " is-off" : ""}`}><h6 className="sl-lb rc-h"><button type="button" aria-expanded={!off} onClick={() => setFold((f) => { const x = { ...f, [k]: !f[k] }; try { localStorage.setItem("north:side-fold", JSON.stringify(x)); } catch {} return x; })}>
+      <span>{t}</span><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 4 5 6.5 7.5 4" /></svg>{n > 0 && <em className="sl-c">{n}</em>}</button></h6>
+      <AnimatePresence initial={false}>{!off && <motion.ul key="l" className="rc-l" style={{ overflow: "hidden" }} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}>{list.map(row)}</motion.ul>}</AnimatePresence></section>; };
   if (side) { const isP = (c) => (c.ppl || []).some((w) => PEOPLE[w]), byAt = (a, b) => b.at - a.at;
     const row = (c) => { const who = isP(c) ? [...(c.ppl || []), ...(c.ags || [])] : [];
       return <li key={c.id}><button type="button" className={`sl-r rc-r${c.id === cur ? " is-on" : ""}${c.ask ? " is-ask" : ""}`} onClick={() => { onPickChat(c.id); dispatchEvent(new Event("north:side-q-end")); }}>
@@ -1964,8 +1968,8 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
     const src = L, dm = src.filter(isP).sort(byAt), nc = src.filter((c) => !isP(c)).sort(byAt);
     return <div className="chs-col is-side">
       {qq && !dm.length && !nc.length && <p className="sl-lb sl-none">No conversation has “{q.trim()}”</p>}
-      {dm.length > 0 && <section className="rc-g">{Lab("Direct messages", true)}<ul className="rc-l">{dm.map(row)}</ul></section>}
-      {nc.length > 0 && <section className="rc-g">{Lab("North", false)}<ul className="rc-l">{nc.map(row)}</ul></section>}</div>; }
+      {Grp("dm", "Direct messages", dm, row)}
+      {Grp("north", "North", nc, row)}</div>; }
   const pickG = (g) => { const c0 = g.L.find((c) => c.ask) || g.L[0]; if (g.L.length > 1) setOpenG((k) => (k === g.k ? null : g.k)); onPickChat(c0.id); setOpen(false); };
   // in the sidebar a section is a label and its rows: no chevron to fold it (Claude's sidebar has none; Seth, Dec 21)
   const Sec = ({ k, label, children }) => side ? <section className="sl-sec"><h6 className="sl-lb">{label}</h6><ul>{children}</ul></section> : (
@@ -2239,11 +2243,9 @@ export function Chat({ M, api, pageName = "Dashboard", metrics = [] }) {
   const [pick, setPick] = useState(false); // false | "alt" | "btn"
   const [aim, setAim] = useState(null); // { r, x, y, label, k }
   // "@" in the chat field lists the agents
-  const atM = val.match(/(^|\s)@(\w*)$/), [toPpl, setToPpl] = useState(false);
-  // from Direct messages' plus the list is the people you can message, not the agents (Seth, Dec 22); anywhere else, the agents
-  useEffect(() => { const f = (e) => setToPpl(!!(e.detail && e.detail.people)); addEventListener("north:new-chat", f); return () => removeEventListener("north:new-chat", f); }, []);
-  useEffect(() => { if (chat !== "__new") setToPpl(false); }, [chat]);
-  const atN = (id) => (PEOPLE[id] || AGENTS[id]).n, atList = !atM ? [] : (toPpl ? Object.keys(PEOPLE).filter((k) => k !== "sam" && k !== "seth" && PEOPLE[k].n !== "Beyonce") : AGENT_IDS).filter((id) => atN(id).toLowerCase().startsWith(atM[2].toLowerCase())).slice(0, 6);
+  const atM = val.match(/(^|\s)@(\w*)$/);
+  // @ alone offers the agents; a letter finds the people too, so a new chat can be to a teammate as its field says
+  const atN = (id) => (PEOPLE[id] || AGENTS[id]).n, atList = !atM ? [] : (atM[2] ? [...AGENT_IDS, ...Object.keys(PEOPLE)] : AGENT_IDS).filter((id) => atN(id).toLowerCase().startsWith(atM[2].toLowerCase())).slice(0, 6);
   useEffect(() => { if (atM) learn("at"); }, [!!atM]);
   const [atAct, setAtAct] = useState(0);
   // the list opens right above where you typed the @, inside the field (not at the edge of the chat)

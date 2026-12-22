@@ -191,7 +191,7 @@ const watch = ({ act, ms }) => new Promise((res) => {
     // a question asked from a page (an account's "Ask Riley", a suggestion): the chat fills the panel the way Ask North does
     await q.evaluate(new Function(nav("Dashboard"))); await q.waitForTimeout(1500);
     await run("Dashboard › a question", `dispatchEvent(new CustomEvent("north:talk", { detail: { text: "Why is Outbound behind?" } }))`, 2000);
-    // the sidebar's Chat while you're in a conversation: you stay in it, and nothing moves (Seth, Dec 22)
+    // the sidebar's Chat while you're in a conversation: a new chat (Seth, Dec 22)
     await run("a conversation › Ask North", nav("Chat"));
     // something to act on, opened from a conversation (a finished job from the plan card, as asks.jsx's openThing does), and its Back:
     // it comes over the conversation through turn()'s `over`, drawn first, and goes again (Dec 22 overnight: "the opening and closing
