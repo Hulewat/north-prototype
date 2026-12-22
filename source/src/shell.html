@@ -330,6 +330,7 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .tip-e { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--mute); line-height: 16px; margin-bottom: 2px; }
 .tip-sw { width: 8px; height: 8px; border-radius: 2px; flex: none; }
 .tip-t { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+.tip-t:has(+ .tip-s) { margin-bottom: 2px; } .tip-s { margin-bottom: 0; } /* a line under the title sits right under it, in the eyebrow's style */
 .tip-r { display: flex; align-items: center; gap: 8px; line-height: 18px; padding: 2px 0; }
 .tip-r i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
 .tip-r span { flex: 1; padding-right: 20px; }

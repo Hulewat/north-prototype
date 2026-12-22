@@ -59,13 +59,16 @@ const tipLine = { hide: { opacity: 0, y: 5, filter: "blur(2px)" }, show: { opaci
 export function DescTip({ text, owner }) {
   return <div className="tip-in"><p className="tip-d">{text}</p>{owner && <div className="tip-r is-sep"><span>Owner</span><b>{owner}</b></div>}</div>;
 }
-export function TipBody({ id, eyebrow, title, rows, act }) {
+// sub: one line right under the title, in the eyebrow's own style (Seth, Dec 22: "why is last touched 16 days ago two different and
+// spread out like that. it should be under the title and then the number. but one style")
+export function TipBody({ id, eyebrow, title, sub, rows, act }) {
   return (
     <AnimatePresence mode="popLayout" initial={false}>
       <motion.div key={id} className="tip-in" initial="hide" animate="show" exit={{ opacity: 0, y: -4, filter: "blur(2px)", transition: { duration: 0.12 } }}
         variants={{ show: { transition: { staggerChildren: 0.045 } } }}>
         {eyebrow && <motion.div className="tip-e" variants={tipLine} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>{eyebrow}</motion.div>}
         {title && <motion.div className="tip-t" variants={tipLine} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>{title}</motion.div>}
+        {sub && <motion.div className="tip-e tip-s" variants={tipLine} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>{sub}</motion.div>}
         {rows && rows.map((r, i) => (
           <motion.div className={`tip-r${r.sep ? " is-sep" : ""}${r.why ? " is-why" : ""}`} key={i} variants={tipLine} transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}>
             {r.c && <i style={{ background: r.c, border: r.dash ? `0.75px dashed ${C.navy}` : 0 }} />}

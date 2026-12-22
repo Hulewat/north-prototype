@@ -520,24 +520,25 @@ function Focus({ id, D, ps, setPs, onBack }) {
 // on its own: lines fill as work happens, finished jobs drop to the bottom and fade, queued ones pick up.
 const inS = (j, scope) => scope === "me" ? !!j.mine : typeof scope === "string" && scope.startsWith("p:") ? (PERSONS().find((p) => p.n === scope.slice(2))?.ls || []).includes(j.lane) : true;
 const LANE_N = ["Inbound", "Outbound", "New Business", "Value Delivery", "Customer Value", "Expansion", "Product & Eng"];
-// the demo list Sam left on Outbound when he moved to Inbound (Oct 14): 14 brokerages that asked for a demo and never had one, ranked by
-// who's most likely to book now (fit, and how recently they engaged), not by size. Each says why it's where it is (Seth, Dec 21: "this
-// chart doesn't show what the title is about"). Sample brokerages
+// the demo list Sam left on Outbound when he moved to Inbound (Oct 14): 14 brokerages that asked for a demo and never had one. First the
+// five ready now (engaged in the last 9 days, not waiting on anything; Oak & Ivy asked to wait), then the rest, each group biggest
+// first, so the chart's bars read in order of money (Seth, Dec 22: "why are these the top 5? its not in order of money so its
+// confusing"). Each says why it's where it is (Seth, Dec 21: "this chart doesn't show what the title is about"). Sample brokerages
 const SAM_LIST = [
-  ["Harbor & Pine Realty", "Asked for pricing after Thursday’s webinar", "$28K", "2 days ago"],
-  ["Ridgeview Home Team", "Rebooked the demo they missed in October", "$14K", "3 days ago"],
   ["Coastline Brokers", "New team lead used Fello at her last brokerage", "$41K", "6 days ago"],
-  ["Summit Key Realty", "Opened the last three emails", "$19K", "5 days ago"],
+  ["Harbor & Pine Realty", "Asked for pricing after Thursday’s webinar", "$28K", "2 days ago"],
   ["Meridian Property Group", "Moved to Follow Up Boss, which Fello syncs with", "$23K", "9 days ago"],
+  ["Summit Key Realty", "Opened the last three emails", "$19K", "5 days ago"],
+  ["Ridgeview Home Team", "Rebooked the demo they missed in October", "$14K", "3 days ago"],
   ["Bayfront Realty Partners", "Looked at the pricing page twice this month", "$33K", "16 days ago"],
-  ["Oak & Ivy Homes", "Said to come back after the holidays", "$9K", "8 days ago"],
-  ["Northgate Real Estate", "Had the demo, no next step was set", "$15K", "19 days ago"],
   ["Granite State Homes", "Their contract with another tool ends in March", "$26K", "41 days ago"],
   ["Crestline Agents", "Went quiet after the trial invite", "$20K", "28 days ago"],
-  ["Lakeshore Living Group", "Downloaded the seller-leads guide", "$7K", "21 days ago"],
+  ["Northgate Real Estate", "Had the demo, no next step was set", "$15K", "19 days ago"],
   ["Willow Creek Realty", "One reply, then nothing", "$10K", "33 days ago"],
-  ["Silverbell Properties", "No reply to four emails", "$6K", "47 days ago"],
+  ["Oak & Ivy Homes", "Said to come back after the holidays", "$9K", "8 days ago"],
   ["Redwood Path Realty", "The contact left the brokerage", "$8K", "58 days ago"],
+  ["Lakeshore Living Group", "Downloaded the seller-leads guide", "$7K", "21 days ago"],
+  ["Silverbell Properties", "No reply to four emails", "$6K", "47 days ago"],
 ];
 const J = (lane, ag, t, st, o = {}) => ({ lane, ag, t, st, prog: o.prog ?? (st === "done" ? 1 : st === "run" ? 0.15 + Math.random() * 0.6 : 0), ...o });
 // when two agents share a job they talk it through, and that conversation lives in the job (written for the prototype,
@@ -564,7 +565,7 @@ const FLOOR0 = [
   J(1, "orin", "Write the Monday sync doc", "run", { mine: true, deep: "sync" }),
   J(1, "orin", "Start on Sam’s demo list now?", "need", { mine: true, need: "orin-prop", row: "Booked ARR – Outbound" }),
   J(1, "orin", "Find where Outbound demos drop off", "run", { think: ["Reading the last 30 days of demo notes.", "Most drop-offs are reschedules that never got rebooked."] , row: "Demo held rate" }),
-  J(1, "orin", "Rank Sam’s demo list", "queue", { rank: SAM_LIST, think: ["Scoring the 14 open prospects on fit and how recently they engaged.", "Ordering the list so the strongest are first.", "Have Sam call the top five first. They’re $125K of ARR, all engaged in the last 9 days: 28% of Outbound’s $443.6K gap if they book."] }),
+  J(1, "orin", "Rank Sam’s demo list", "queue", { rank: SAM_LIST, think: ["Finding the ones ready now: engaged in the last 9 days and not waiting on anything.", "Putting those five first, then the rest, each biggest first.", "Have Sam call the top five first. They’re $125K of ARR, all engaged in the last 9 days: 28% of Outbound’s $443.6K gap if they book."] }),
   J(2, "orin", "Find why held demos aren’t closing", "run", { think: ["Lost deals cluster after the first call.", "Reading call notes for the objections that came up."] , row: "Win rate from held demo" }),
   J(2, "orin", "Find why new logos are behind pace", "wait", { wait: "Waiting on the HubSpot sync" , row: "New logos" }),
   J(2, "orin", "Review the last 20 lost demos", "queue", { mine: true, think: ["Reading the notes on the last 20 lost demos.", "Grouping the reasons they give."] , row: "Win rate from held demo" }),
@@ -2379,10 +2380,14 @@ function RankChart({ rows }) {
   useEffect(() => { let raf, t0; const f = (t) => { // opened over the conversation: from turn.chart of the way through the page's rise, with no wait of its own
     if (t0 == null && turnBusy()) { const go = overDrawFrom(); if (go != null && t >= go) t0 = t - 200; else { raf = requestAnimationFrame(f); return; } } t0 ??= t; const v = Math.min(1, Math.max(0, (t - t0 - 200) / 1000)); setP(v); if (v < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, []);
   const soft = mix(TK.navyFill, "#ffffff", 0.55), k = (v) => +String(v).replace(/[^0-9.]/g, "");
-  const cols = rows.map((r, i) => ({ parts: [[k(r[2]), i < RANK_FIRST ? TK.navyFill : soft]], lab: String(i + 1), tip: { eyebrow: `${i + 1} of ${rows.length}`, title: r[0], rows: [{ k: "ARR", v: r[2] }, { k: "Last touch", v: r[3] }] } }));
+  // its tip is the charts' own (visuals.jsx TipBody, as the team pages' bars): who, what they're worth, when they last moved. Never under
+  // 200 tall: below it the tip goes to its one-line form (open-charts.jsx ColumnTip, for a heatmap square), which dropped the amount
+  // (Seth, Dec 22: "this hover state is not correct ... it doesn't even have the amount"). No "Click to ask North": this page sits over
+  // the conversation, so a click on a bar has no composer to go to
+  const cols = rows.map((r, i) => ({ parts: [[k(r[2]), i < RANK_FIRST ? TK.navyFill : soft]], lab: String(i + 1), tip: { eyebrow: r[0], title: `${r[2]} ARR`, sub: `Last touched ${r[3]}`, act: false } }));
   const ticks = [0, 15, 30, 45], fmt = (v) => `$${v}K`, ax = Math.ceil(Math.max(...ticks.map((t) => labW(fmt(t))))) + 8;
   const first = rows.slice(0, RANK_FIRST).reduce((a, r) => a + k(r[2]), 0), rest = rows.slice(RANK_FIRST).reduce((a, r) => a + k(r[2]), 0);
-  return <div ref={ref} className="tm-bars jw-rankc" style={{ "--ax": `${ax}px` }}>{w > 0 && <GeoCtx.Provider value={geo(w, w > 800 ? 260 : 190, cols.length, ax)}><Bars p={p} cols={cols} hi={45} ticks={ticks} fmt={fmt} /></GeoCtx.Provider>}
+  return <div ref={ref} className="tm-bars jw-rankc" style={{ "--ax": `${ax}px` }}>{w > 0 && <GeoCtx.Provider value={geo(w, w > 800 ? 260 : 230, cols.length, ax)}><Bars p={p} cols={cols} hi={45} ticks={ticks} fmt={fmt} /></GeoCtx.Provider>}
     <div className="mo-key"><span><i className="grain" style={{ background: TK.navyFill }} />{`Call first · $${first}K`}</span><span><i className="grain" style={{ background: soft }} />{`Then · $${rest}K`}</span></div></div>;
 }
 // the move: the list goes to Sam, the top five first. Done, it says so (it's sent, so it gets its tick) and the toast can take it back

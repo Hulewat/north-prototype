@@ -139,7 +139,7 @@ function ColumnTip({ i, y, tip, hold }) {
           style={{ x: ax, translate: "0 calc(-100% - 8px)", transformOrigin: `${ox} 100%` }}>
           {compact
             ? <span className="tip-c"><em>{tip.eyebrow}</em><b>{tip.title}</b>{tip.rows && tip.rows.length > 0 && <span>{tip.rows[tip.rows.length - 1].k} {tip.rows[tip.rows.length - 1].v}</span>}</span>
-            : <TipBody id={i} eyebrow={tip.eyebrow} title={tip.title} rows={tip.rows} act={tip.act} />}
+            : <TipBody id={i} eyebrow={tip.eyebrow} title={tip.title} sub={tip.sub} rows={tip.rows} act={tip.act} />}
         </motion.div>
       )}
     </AnimatePresence>
