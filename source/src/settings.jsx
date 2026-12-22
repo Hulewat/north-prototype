@@ -24,7 +24,7 @@ import { useWho } from "./seat.js";
 import { AGENTS, AgentMark } from "./agents.jsx";
 import { Bar } from "./work.jsx";
 import { TipBody } from "./visuals.jsx";
-import { PHOTOS } from "./photos.js";
+import { PHOTOS, BUSTS } from "./photos.js";
 import { PEOPLE } from "./App.jsx";
 import { Drop } from "./drop.jsx";
 import { GcIcon } from "./gchat.jsx";
@@ -83,7 +83,7 @@ export function useSettings() {
   return s;
 }
 // who's signed in: their name and role as their account has them, and their avatar if they've made one
-export function useMe() { const w = useWho(), p = PEOPLE.find((x) => x.id === w) || PEOPLE[0]; return { ...p, photo: PHOTOS[w] || null }; }
+export function useMe() { const w = useWho(), p = PEOPLE.find((x) => x.id === w) || PEOPLE[0]; return { ...p, photo: BUSTS[w] || PHOTOS[w] || null, bust: !!BUSTS[w] }; }
 // a suggestion shows while its toggle is still off and you haven't taken it
 export const earnedFor = (s, k) => (EARNED[k] && !s.acts[k] && !s.earned[k] ? EARNED[k] : null);
 
@@ -134,7 +134,7 @@ function More({ onDisconnect, label }) {
 // hover lays Edit over it; on the phone, where nothing hovers, a small pencil sits on its corner. Either way it opens the avatar page
 const PEN = <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10.6 2.9 13.1 5.4 5.6 12.9 2.5 13.5 3.1 10.4Z" /><path d="M9.2 4.3 11.7 6.8" /></svg>;
 export function Avatar({ me, phone }) {
-  return <a className={`st-av${phone ? " mst-av" : ""}`} href={AVATAR_URL} target="_blank" rel="noopener" aria-label={me.photo ? "Change your avatar" : "Make your avatar"}
+  return <a className={`st-av${phone ? " mst-av" : ""}${me.bust ? " is-bust" : ""}`} href={AVATAR_URL} target="_blank" rel="noopener" aria-label={me.photo ? "Change your avatar" : "Make your avatar"}
     style={me.photo ? { backgroundImage: `url(${me.photo})` } : undefined}>{me.photo ? null : <span>{me.n[0]}</span>}
     {phone ? <i className="st-av-pen">{PEN}</i> : <i className="st-av-edit">{PEN}Edit</i>}</a>;
 }

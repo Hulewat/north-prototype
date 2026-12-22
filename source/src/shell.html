@@ -128,7 +128,7 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .rc-h .sl-c { margin-left: auto; }
 .side .chs-col.is-side .chs-l.sl { margin-top: 10px; gap: 16px; overflow: visible; }
 .side .chs-col.is-side .sl-lb { margin: 0 0 4px; padding: 0 10px; font: 500 12px/18px var(--font); color: var(--mute); }
-.side .chs-col.is-side .rc-g + .rc-g { margin-top: 20px; } /* the people you talk with, then North: two groups, a step apart */
+.side .chs-col.is-side .rc-g + .rc-g { margin-top: 20px; transition: margin .24s cubic-bezier(.32,.72,0,1); } .side .chs-col.is-side .rc-g.is-off + .rc-g { margin-top: 2px; } /* folded, the names sit a row apart, as the menu's rows do (Seth, Dec 22: "do you find this spacing weird?") */ /* the people you talk with, then North: two groups, a step apart */
 .side .chs-col.is-side .sl-sec ul { margin: 0; overflow: visible; }
 .side .chs-col.is-side .sl-r { height: 30px; padding: 0 10px; gap: 8px; }
 .side .chs-col.is-side .sl-f { min-width: 16px; } /* a row's name starts on the menu's labels (x46): the menu's 16px icon box and 8px gap */
@@ -3049,7 +3049,8 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 /* the account row is a button now (the prototype's "view as"): the menu grows up out of it */
 .acct-wrap { position: relative; }
 /* the face never gives way to the name beside it; folded to the rail, the name takes no room and the face sits on the icons' centre line (rows are 40 wide) */
-.acct .avatar { flex: none; }
+.acct .avatar { flex: none; } .acct .avatar.is-bust { width: 40px; height: 36px; border-radius: 0; margin-left: -4px; } .is-rail .side .acct .avatar.is-bust { width: 30px; height: 28px; margin-left: -1px; } /* a being, cut out: no circle */
+.st-av.is-bust { background-color: transparent; background-size: contain; background-position: center bottom; }
 .is-rail .side .acct { width: 40px; padding-left: 6px; padding-right: 6px; gap: 0; }
 .is-rail .side .acct > div { width: 0; min-width: 0; overflow: hidden; white-space: nowrap; }
 button.acct { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; border-radius: 10px; color: inherit; }

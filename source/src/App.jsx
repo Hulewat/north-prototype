@@ -1,7 +1,7 @@
 import { createPortal } from "react-dom";
 import { turn, tuneTurn, turning } from "./turn.js";
 import React, { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { PHOTOS } from "./photos.js";
+import { PHOTOS, BUSTS } from "./photos.js";
 import { VoiceLayer, voice, runCommand } from "./voice.jsx";
 import { FileHost, FILE_OF, Preview, SlideThumb, showFile, showView } from "./files.jsx";
 import { CH, channelView } from "./teams.jsx";
@@ -216,7 +216,7 @@ function Account({ M, who, setWho, openRef, items = [] }) {
             </button>))}
         </motion.div>)}</AnimatePresence>
       <button className={`acct${open ? " is-open" : ""}`} onClick={() => setOpen(!open)} aria-haspopup="menu" aria-expanded={open}>
-        <span className="avatar" style={PHOTOS[me.id] ? { background: `center/cover url(${PHOTOS[me.id]})` } : undefined}>{me.id === "seth" || PHOTOS[me.id] ? null : initials(me.n)}</span><div><b>{me.n}</b><small>{me.id === "seth" ? me.mail : me.role}</small></div>
+        <span className={`avatar${BUSTS[me.id] ? " is-bust" : ""}`} style={BUSTS[me.id] ? { background: `center bottom/contain no-repeat url(${BUSTS[me.id]})` } : PHOTOS[me.id] ? { background: `center/cover url(${PHOTOS[me.id]})` } : undefined}>{me.id === "seth" || PHOTOS[me.id] ? null : initials(me.n)}</span><div><b>{me.n}</b><small>{me.id === "seth" ? me.mail : me.role}</small></div>
         {/* no chevron: it hung outside the folded rail (Seth, Dec 21: "actually remove the chevron") */}
       </button>
     </div>
