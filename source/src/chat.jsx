@@ -1952,12 +1952,23 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
   // two groups, not one Recents: your conversations with people, then your conversations with North (Seth, Dec 21: "we need a divide of
   // conversations with employees and conversations ith north ... ours should,t be called recents"); named as the chat's own column names
   // them, newest first in each
+  // Search, from the sidebar's top line (App.jsx): the old list's own field (chs-s) opens over your conversations and narrows both
+  // groups as you type; Esc, or leaving it empty, puts it away (Seth, Dec 22: "our sidebar no longer has search or new chat")
+  const [finding, setFinding] = useState(false), findR = useRef(null);
+  useEffect(() => { if (!side) return; const f = () => { setFinding(true); setTimeout(() => findR.current && findR.current.focus(), 30); }; addEventListener("north:side-search", f); return () => removeEventListener("north:side-search", f); }, [side]);
   if (side) { const isP = (c) => (c.ppl || []).some((w) => PEOPLE[w]), byAt = (a, b) => b.at - a.at;
     const row = (c) => { const who = isP(c) ? [...(c.ppl || []), ...(c.ags || [])] : [];
       return <li key={c.id}><button type="button" className={`sl-r rc-r${c.id === cur ? " is-on" : ""}${c.ask ? " is-ask" : ""}`} onClick={() => onPickChat(c.id)}>
         <span className="sl-n">{who.length ? who.map(nmP).join(", ") : c.title}</span>{c.ask && <em className="sl-c">1</em>}</button></li>; };
-    const dm = chats.filter(isP).sort(byAt), nc = chats.filter((c) => !isP(c)).sort(byAt);
+    const src = finding ? L : chats, dm = src.filter(isP).sort(byAt), nc = src.filter((c) => !isP(c)).sort(byAt);
+    const endFind = () => { setQ(""); setFinding(false); };
     return <div className="chs-col is-side">
+      <AnimatePresence initial={false}>{finding && <motion.label key="f" className="chs-s" initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 30 }} exit={{ opacity: 0, height: 0 }} transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5 14 14" strokeLinecap="round" /></svg>
+        <input ref={findR} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Find a person or a conversation" aria-label="Search your conversations"
+          onKeyDown={(e) => { if (e.key === "Escape") { e.stopPropagation(); endFind(); e.currentTarget.blur(); } if (e.key === "Enter") { const c = [...dm, ...nc][0]; if (c) { onPickChat(c.id); endFind(); } } }}
+          onBlur={() => { if (!q.trim()) setFinding(false); }} /></motion.label>}</AnimatePresence>
+      {finding && qq && !dm.length && !nc.length && <p className="sl-lb sl-none">No conversation has “{q.trim()}”</p>}
       {dm.length > 0 && <section className="rc-g"><h6 className="sl-lb">Direct messages</h6><ul className="rc-l">{dm.map(row)}</ul></section>}
       {nc.length > 0 && <section className="rc-g"><h6 className="sl-lb">North</h6><ul className="rc-l">{nc.map(row)}</ul></section>}</div>; }
   const pickG = (g) => { const c0 = g.L.find((c) => c.ask) || g.L[0]; if (g.L.length > 1) setOpenG((k) => (k === g.k ? null : g.k)); onPickChat(c0.id); setOpen(false); };
@@ -3382,6 +3393,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     return open({ ...opts, mode: ctxMode() });
   };
   api.current = {
+    // Ask North (the sidebar row) or K while a conversation is open: you stay in it, its field ready; a page over it (a finished job)
+    // goes first (Seth, Dec 22: "it shouldn't open a new chat if clicking on it or if i type k ... it should be in the same chat")
+    here: () => { if (document.querySelector(".fm.is-page.is-over")) { dispatchEvent(new Event("north:over-back")); setTimeout(focusInput, 320); } else focusInput(); },
     open: () => summon(), // just talking: ⌘K, the sidebar row, typing anywhere → centred field (or where you last left it)
     talk: (q) => { const pi = q && pinIntent(q); if (pi) { setChat("__new"); setCont(null); const r = pinByName(pi, q, null); if (r === "quiet") return; if (r) { open({ mode: "full", quote: null }); return; } } setChat("__new"); setCont(null); setHeld(null); open({ mode: "full", quote: null }); if (q && !onceChanged(() => send(q, null))) setTimeout(() => send(q, null), 120); }, // Home's field, the sidebar row: a fresh chat, your history beside it
     type: (t) => open({ text: t }), // started typing in Home's ask field: carry on in the chat
@@ -3487,11 +3501,11 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         // it opens as the bubble at the cursor (the caption), never the side panel with an old conversation in it
         if (tk) { learn("alt"); summon({ fresh: true, quote: { k: tk.point ? "point" : "chart", t: tk.point ? `${tk.title} · ${tk.point}` : `${tk.title}${tk.big ? ` · ${tk.big}` : ""}`, title: tk.title, big: tk.big, point: tk.point, id: tk.id, lane: tk.lane, facts: tk.facts, move: tk.move || null } });
           setHeld({ id: aimId(tk.card), el: tk.card, k: tk.point ? "point" : "chart" }); return; }
-        if (!isOpen(st) || onPage) summon({ fresh: true }); else focusInput(); return; }
+        if (!isOpen(st) || onPage) summon({ fresh: true }); else api.current.here(); return; }
       if (inDial || typing || e.metaKey || e.ctrlKey || e.altKey) return;
       // the field is open but the cursor isn't in it yet (it's still arriving, or you clicked the page): keys, spaces too, go in
       if (onPage && e.key.length === 1 && e.code !== "Space") { e.preventDefault(); summon({ fresh: true, text: e.key, plain: true }); return; } // the first key is the first letter of the question, a question of your own (only K points)
-      if (M.chat.typeAnywhere && e.key.length === 1 && isOpen(st) && document.activeElement !== inputRef.current) { e.preventDefault(); setVal((v) => v + e.key); focusInput(); return; }
+      if (M.chat.typeAnywhere && e.key.length === 1 && isOpen(st) && document.activeElement !== inputRef.current) { e.preventDefault(); setVal((v) => v + e.key); api.current.here(); return; }
       if (e.code === "Space") {
         e.preventDefault();
         if (e.repeat || spaceT.current) return;
@@ -3684,6 +3698,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
   // whether people are in the conversation in front of you: then a short "yes" or "next" is for them, not for the lists under it
   // (needs-voice.js). In North's own conversation (a plan, an answer) those words still work the page
   useEffect(() => { document.documentElement.classList.toggle("chat-people", (state === "full" || state === "dock" || state === "float") && !!chat && chat !== "__new" && pplOf(chat).length > 0); }, [state, chat, msgs]);
+  // in a conversation (not Ask North's fresh screen): the sidebar lights the conversation, not Ask North (Seth, Dec 22: "should ask north be
+  // highlighted still? since we are in a conversation")
+  useEffect(() => { document.documentElement.classList.toggle("chat-thread", state === "full" && !!chat && chat !== "__new"); }, [state, chat]);
   useEffect(() => { setDockW(M.chat.dockW); }, [M.chat.dockW]);
   useEffect(() => {
     const onSide = () => {

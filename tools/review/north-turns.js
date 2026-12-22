@@ -137,11 +137,11 @@ const watch = ({ act, ms }) => new Promise((res) => {
     const q = await b.newPage({ viewport: { width: W, height: 900 } }), errs = [];
     q.on("pageerror", (e) => errs.push(e.message + " " + ((e.stack || "").split("\n").slice(1, 4).map((l) => l.trim().replace(/https?:\/\/[^ )]*\//, "")).join(" < "))));
     const run = async (name, act, ms = 1800) => { if (ONLY && !name.includes(ONLY)) return; n++; const r = await q.evaluate(watch, { act, ms }); r.forEach((x) => bad.push(`${W}px ${name}: ${x}`)); await q.waitForTimeout(600); };
-    const nav = (label) => `[...document.querySelectorAll("aside.side .nav-row, aside.side button")].find((e) => e.offsetParent && e.textContent.trim().startsWith(${JSON.stringify(label)})).click()`;
-    // the one sidebar (Dec 21): Agents, Company Health and the teams live under More, Settings in your account's menu. Open what holds
-    // the row first, outside the watch, the way you would
+    const nav = (label) => `[...document.querySelectorAll("aside.side .nav-row, aside.side button, .efly.rail-fly li")].find((e) => e.offsetParent && e.textContent.trim().startsWith(${JSON.stringify(label)})).click()`;
+    // the one sidebar (Dec 21): Agents, Company Health and the teams live in More's pop-out (Dec 22), Settings in your account's menu.
+    // Open what holds the row first, outside the watch, the way you would
     const ensure = async (label) => { if (ONLY && false) return; const did = await q.evaluate((label) => {
-      const vis = () => [...document.querySelectorAll("aside.side .nav-row, aside.side button")].find((e) => e.offsetParent && e.textContent.trim().startsWith(label));
+      const vis = () => [...document.querySelectorAll("aside.side .nav-row, aside.side button, .efly.rail-fly li")].find((e) => e.offsetParent && e.textContent.trim().startsWith(label));
       if (vis()) return false;
       if (label === "Settings") { document.querySelector(".acct-wrap > button")?.click(); return true; }
       [...document.querySelectorAll("aside.side .nav-row")].find((e) => e.offsetParent && e.textContent.trim().startsWith("More"))?.click(); return true; }, label);
@@ -161,10 +161,9 @@ const watch = ({ act, ms }) => new Promise((res) => {
     // a team page (Dec 17: every team wears the hierarchy, turned on as the page comes in and off as it goes)
     if (!ONLY || "Work › Marketing · Marketing › Sales · Sales › Work".includes(ONLY)) { // the Teams group folds at a small laptop: open it first, outside the watch
       if (ONLY) { await q.evaluate(nav("Work")); await q.waitForTimeout(1800); }
-      await ensure("Teams");
-      await q.evaluate(() => { if (![...document.querySelectorAll("aside.side .nav-row")].some((e) => e.textContent.trim().startsWith("Marketing"))) [...document.querySelectorAll("aside.side .sec-head")].find((e) => e.textContent.trim().startsWith("Teams"))?.click(); }); await q.waitForTimeout(900); }
+      await ensure("Marketing"); }
     await run("Work › Marketing", nav("Marketing"));
-    await run("Marketing › Sales", nav("Sales"));
+    await ensure("Sales"); await run("Marketing › Sales", nav("Sales"));
     await run("Sales › Work", nav("Work"));
     // Agents wears the hierarchy too (Dec 17): on from a page that wears it, off to one that doesn't
     await ensure("Agents"); await run("Work › Agents", nav("Agents"));

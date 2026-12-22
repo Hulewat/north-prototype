@@ -518,6 +518,13 @@ time. The ones most often missed:
   (`hover.nlPush`, `hover.nlStagger`, `hover.nlDur`) and come back.
 
 **Ask North (chat)**
+- **Asking stays in the conversation you're in** (Dec 22): in a conversation with North, the sidebar's Ask North, K, or just typing
+  keep you in it with its field ready, and a finished job open over it goes first (Back's own move). New chat, in the sidebar's top
+  line beside Search and the fold, starts another. From a page, or in a conversation with people, Ask North starts a new one. In a
+  conversation the sidebar lights the conversation, never Ask North too. Search opens the old list's field over your conversations
+  and narrows both groups as you type (Enter opens the first, Esc puts it away). A page coming over the conversation takes the
+  keyboard from its field, so nothing is typed where you can't see it ([`chat.jsx`](source/src/chat.jsx) `api.here`, `ChatsRail`;
+  [`App.jsx`](source/src/App.jsx) `openAskPage`, `newAskChat`; [`files.jsx`](source/src/files.jsx) `north:over-back`).
 - **The bar sits off the bottom:** the page card ends 13px above the window's bottom, matching its top; the field sits a further 20px
   up in a full chat, 12px docked.
 - **The text stops before the bar:** 120px under the last message (`chat.tail`).

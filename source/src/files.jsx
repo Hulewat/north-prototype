@@ -984,7 +984,8 @@ export function FileHost({ names }) {
   // something to act on comes and goes over a conversation through the one transition, over it (turn()'s `over`): the conversation
   // stays drawn and still, the page is drawn unseen and comes in once calm, and on Back only it goes. The phone has its own move
   const overPage = () => typeof document !== "undefined" && !document.documentElement.classList.contains("is-mobile");
-  const openAct = (n) => { if (!overPage()) { setO(n); return; } turnPage(() => setO(n), "file", () => !!document.querySelector(".fm.is-over[data-calm]"), true); };
+  // the conversation's field lets go as a page comes over it: what you type next (K, a word) brings you back to it, never into it unseen
+  const openAct = (n) => { const a = document.activeElement; if (a && a.closest && a.closest(".chat-shell")) a.blur(); if (!overPage()) { setO(n); return; } turnPage(() => setO(n), "file", () => !!document.querySelector(".fm.is-over[data-calm]"), true); };
   const oRef = useRef(null); oRef.current = o;
   // closing closes: nothing reopens on its own. A file opened from inside another (the packet from the account's Files)
   // swaps in place in the same panel (no shut and reopen) and keeps a way back, the "← Coastline Brokers" in its header
@@ -1022,6 +1023,9 @@ export function FileHost({ names }) {
   // a breakdown switched in place (another week picked on its chart) renames its page
   useEffect(() => { const h = (e) => setO((c) => (c && c.view ? { ...c, f: { ...c.f, t: e.detail } } : c)); addEventListener("north:view-title", h); return () => removeEventListener("north:view-title", h); }, []);
   // a conversation moving on (another thread, no account) folds its account away; a file someone opened stays
+  // asking North over a finished job (the sidebar's Ask North, K, typing): it goes the way Back does, and the conversation under it takes
+  // the words (chat.jsx api.here)
+  useEffect(() => { const h = () => { const c = oRef.current; if (c && c.act && !c.host) close(); }; addEventListener("north:over-back", h); return () => removeEventListener("north:over-back", h); });
   useEffect(() => { const h = (e) => setO((c) => (c && c.host === e.detail.host && (!e.detail.onlyRoom || c.f.room) ? null : c)); addEventListener("north:file-close", h); return () => removeEventListener("north:file-close", h); }, []);
   // the conversation it was opened from may close under it (Esc on Home, the chat shutting): then the file goes too
   useEffect(() => { if (!o || !o.host) return; const id = setInterval(() => { if (!o.host.isConnected) setO(null); }, 300); return () => clearInterval(id); }, [o]);
