@@ -1928,6 +1928,9 @@ function ChatTitle({ t, onRename }) {
   return ed ? <input ref={ref} className="ch-title is-ed" value={v} onChange={(e) => setV(e.target.value)} onBlur={() => done(true)} onKeyDown={(e) => { if (e.key === "Enter") done(true); if (e.key === "Escape") { e.stopPropagation(); done(false); } }} aria-label="Rename this conversation" />
     : <button type="button" className="ch-title" title="Rename" onClick={() => { setV(t); setEd(true); }}>{t}</button>;
 }
+// what you've read, by when its last message came: opening a conversation reads it, a newer message makes it unread again (Seth, Dec 22:
+// "when i click on a chat that is unread it doesn't go away")
+const READ_AT = new Map();
 function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, onNew, M, open, setOpen, peek, col, side, files = [] }) {
   const t = useRef(null), [q, setQ] = useState(""), [hv, setHv] = useState(null), at = useRef({ x: 100, w: 220 });
   const glide = (M && M.hover && M.hover.glide) || { type: "easing", duration: 0.5, ease: [0.32, 0.72, 0, 1] };
@@ -1954,17 +1957,20 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
   // them, newest first in each
   // Search is the sidebar's top line (App.jsx side-q): what you type there narrows both groups here (Seth, Dec 22)
   useEffect(() => { if (!side) return; const f = (e) => setQ(e.detail || ""); addEventListener("north:side-q", f); return () => removeEventListener("north:side-q", f); }, [side]);
+  const curAt = (chats.find((c) => c.id === cur) || {}).at, [, reread] = useState(0);
+  useEffect(() => { if (cur && curAt != null && !(READ_AT.get(cur) >= curAt)) { READ_AT.set(cur, curAt); reread((v) => v + 1); } }, [cur, curAt]);
+  const unread = (c) => !!c.ask && !(READ_AT.get(c.id) >= c.at);
   // a group folds away under its name: a click works it, no chevron (Seth: "no chevron"), and it stays as you left it (Seth, Dec 22: "these chat
   // convos are going to get long. i want it so you can hover over it collapses"). Folded, its name carries the count waiting on you
   const [fold, setFold] = useState(() => { try { return JSON.parse(localStorage.getItem("north:side-fold") || "{}"); } catch { return {}; } });
-  const Grp = (k, t, list, row) => { const off = !!fold[k] && !qq, n = off ? list.filter((c) => c.ask).length : 0;
-    return list.length > 0 && <section className={`rc-g${off ? " is-off" : ""}`}><h6 className="sl-lb rc-h"><button type="button" aria-expanded={!off} title={off ? "Show" : "Hide"} onClick={() => setFold((f) => { const x = { ...f, [k]: !f[k] }; try { localStorage.setItem("north:side-fold", JSON.stringify(x)); } catch {} return x; })}>
+  const Grp = (k, t, list, row) => { const off = !!fold[k] && !qq, n = off ? list.filter(unread).length : 0;
+    return list.length > 0 && <section className={`rc-g${off ? " is-off" : ""}`}><h6 className="sl-lb rc-h"><button type="button" className="rc-hb" aria-expanded={!off} title={off ? "Show" : "Hide"} onClick={() => setFold((f) => { const x = { ...f, [k]: !f[k] }; try { localStorage.setItem("north:side-fold", JSON.stringify(x)); } catch {} return x; })}>
       <span>{t}</span>{n > 0 && <em className="sl-c">{n}</em>}</button></h6>
       <AnimatePresence initial={false}>{!off && <motion.ul key="l" className="rc-l" style={{ overflow: "hidden" }} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}>{list.map(row)}</motion.ul>}</AnimatePresence></section>; };
   if (side) { const isP = (c) => (c.ppl || []).some((w) => PEOPLE[w]), byAt = (a, b) => b.at - a.at;
     const row = (c) => { const who = isP(c) ? [...(c.ppl || []), ...(c.ags || [])] : [];
-      return <li key={c.id}><button type="button" className={`sl-r rc-r${c.id === cur ? " is-on" : ""}${c.ask ? " is-ask" : ""}`} onClick={() => { onPickChat(c.id); dispatchEvent(new Event("north:side-q-end")); }}>
-        <span className="sl-n">{who.length ? who.map(nmP).join(", ") : c.title}</span>{c.ask && <em className="sl-c">1</em>}</button></li>; };
+      return <li key={c.id}><button type="button" className={`sl-r rc-r${c.id === cur ? " is-on" : ""}${unread(c) ? " is-ask" : ""}`} onClick={() => { onPickChat(c.id); dispatchEvent(new Event("north:side-q-end")); }}>
+        <span className="sl-n">{who.length ? who.map(nmP).join(", ") : c.title}</span><AnimatePresence initial={false}>{unread(c) && <motion.em key="n" className="sl-c" exit={{ opacity: 0, scale: 0.6 }} transition={{ duration: 0.2 }}>1</motion.em>}</AnimatePresence></button></li>; };
     const src = L, dm = src.filter(isP).sort(byAt), nc = src.filter((c) => !isP(c)).sort(byAt);
     return <div className="chs-col is-side">
       {qq && !dm.length && !nc.length && <p className="sl-lb sl-none">No conversation has “{q.trim()}”</p>}
