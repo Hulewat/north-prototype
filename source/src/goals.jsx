@@ -541,12 +541,17 @@ export const HO_GO = <svg width="16" height="16" viewBox="0 0 16 16" fill="none"
 export const handFaces = (ways) => { const all = [...new Set(ways.map((x) => x.by).filter(Boolean))], ag = all.filter((k) => AGENTS[k]), ppl = all.filter((k) => !AGENTS[k]);
   return ag.length ? [...ppl.slice(0, 3), ag[0]] : ppl.slice(0, 4); };
 function TakeRow({ ways, total, onGo }) {
-  const who = handFaces(ways);
+  const who = handFaces(ways), lt = useRef(null), pt = useRef({ x: 0, t: 0, raf: 0 });
+  // the light under the cursor trails it, catching up as it slows, so it feels like it's drawn to you
+  const chase = () => { const p = pt.current; p.x += (p.t - p.x) * 0.14; if (lt.current) lt.current.style.transform = `translateX(${p.x.toFixed(1)}px)`; p.raf = Math.abs(p.t - p.x) > 0.3 ? requestAnimationFrame(chase) : 0; };
+  const aim = (e, now) => { const p = pt.current; p.t = e.clientX - e.currentTarget.getBoundingClientRect().left; if (now) p.x = p.t; if (!p.raf) p.raf = requestAnimationFrame(chase); };
+  useEffect(() => () => cancelAnimationFrame(pt.current.raf), []);
   // a card in North's own blues, held subtle, the way North offers to take something on (Seth, Dec 20: "this should be a card ...
   // the clean blue gradient"; "more subtle and be in the north gradient"), above the list it speaks for; the same card heads the phone's Your Day (mday.jsx HandAll)
   return (
     // the whole card is the move, a click anywhere on it, as on the phone
-    <motion.button type="button" className="ho-card" aria-label={`Hand off ${ways.length} tasks`} style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s` }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }} whileTap={{ scale: 0.99 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} onClick={onGo}>
+    <motion.button type="button" className="ho-card" aria-label={`Hand off ${ways.length} tasks`} onPointerEnter={(e) => aim(e, true)} onPointerMove={(e) => aim(e)} style={{ "--ho-drift": `${MSPEC.say[1].drift[1][0]}s`, "--ho-flow": `${MSPEC.say[1].flow[1][0]}s` }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, height: 0, marginBottom: 0, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }} whileTap={{ scale: 0.99 }} transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }} onClick={onGo}>
+      <span className="ho-lt" aria-hidden="true"><i /><i /><i /><i /><u ref={lt} /></span>
       <span className="ho-f">{who.map((k) => <Av key={k} k={k} size={22} />)}</span>
       <b>{ways.length === total ? (total === 1 ? "Your task can be handed off" : `All ${total} tasks can be handed off`) : `${ways.length} tasks can be handed off`}</b>
       {/* on the desktop its move says what it does, the list's own outlined button, one width with the rows' (Seth, Dec 20: "this

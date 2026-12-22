@@ -545,8 +545,9 @@ time. The ones most often missed:
 - **Handing one off:** the tick lands and "Caleb has it" shows for a beat, then the line travels into In progress (one element in
   two places, a shared `layoutId`).
 - **Set aside (×)** removes a row with Undo for 6 seconds. It stays on its goal.
-- The card, the rows, their dividers and their hover all sit in the ask bar's own box, both edges, 16px under it. Pointing at the card deepens its
-  gradient from the cursor (`hover.js`); Hand off stays cream. A row's × comes up inside the row, left of its button.
+- The card, the rows, their dividers and their hover all sit in the ask bar's own box, both edges, 16px under it. Pointing at the card, or North listening
+  (`html.is-vx`), wakes its light: pale teal, violet, blue and white cross it (`say.flow`, 3.4s a pass) and one follows the cursor, never darker;
+  Hand off stays cream. A row's × comes up inside the row, left of its button.
 - When two or more can be handed off, they live only in the hand-off card ("8 tasks can be handed off · Hand off"); the list under it is
   what only you can do (Dec 22). Three show, then "See N more": the page never becomes a long list. The phone's stack is the same
   (`mchat.jsx` `Calls`, `bundle`).

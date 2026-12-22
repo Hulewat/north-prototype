@@ -1223,6 +1223,16 @@
       "targets": ".plc, .rpc, .nd-row, .ndp"
     },
     {
+      "key": "say.flow",
+      "label": "The hand-off card, pointed at or North listening: its light crossing it (s, one way)",
+      "type": "number",
+      "value": 3.4,
+      "min": 1,
+      "max": 8,
+      "step": 0.1,
+      "targets": ".plc, .rpc, .nd-row, .ndp"
+    },
+    {
       "key": "chat.open",
       "label": "Opens / moves / docks",
       "type": "easing",
