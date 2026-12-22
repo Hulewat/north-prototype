@@ -663,6 +663,7 @@ export const SlideFit = ({ s }) => <Fit><Slide s={s} fk="webdeck" /></Fit>;
 const PICKED = {};
 // a slide picked by voice ("end on Next steps"): the same record as clicking it
 export const pickOpt = (k, i) => { if (i == null) delete PICKED[k]; else PICKED[k] = i; };
+export const pickedOf = (k) => PICKED[k];
 // the phone's task page uses the same pick (say: its own toast, which sits over its ask bar)
 export function SidePick({ task, onClose, say }) {
   const { task: t, ok } = task, [, bump] = useState(0), [going, setGoing] = useState(null), on = PICKED[t.k];

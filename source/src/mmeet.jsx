@@ -22,7 +22,7 @@ import { nameOf } from "./work.jsx";
 import { Av } from "./goals.jsx";
 import { JobTile } from "./mday.jsx"; // the people's own faces, you included (the same as desktop's recap)
 import { YourTasks, tasksOf, toggleTask, isDone, useSt, addNote, askDeck, addFiles, workFor } from "./meetings.jsx";
-import { FILE_OF, momentOf, SlideFit, pickOpt } from "./files.jsx";
+import { FILE_OF, momentOf, SlideFit, pickOpt, pickedOf } from "./files.jsx";
 import { getWho } from "./seat.js";
 import { useSayPage } from "./needs-voice.js";
 import { C } from "./lib.js";
@@ -90,40 +90,40 @@ export function TaskPage({ t, w, m, from, onBack, onRead, onAsk }) {
   // seen it, or Not now
   const st = useSt(), done = isDone(t), [said, who, min] = t.q || [], got = (st.added && st.added[t.k]) || [], work = workFor(t);
   const look = work && work.j.kind === "images", ok = look ? `OK the ${t.add || "work"}` : "Mark it done";
-  // two slides to pick between (the closing slide): a carousel, one whole slide at a time with the next peeking in, and the button at the
-  // foot picks the one you're looking at; it ticks, the other steps back, the page closes and the toast says what happened, with Undo
-  // (Seth, Dec 21: "we need this to be a carrosell or something and a button that pick this one")
-  const rec0 = t.opts ? Math.max(0, t.opts.findIndex((o) => o.rec || /next steps/i.test(o.l))) : 0;
-  const [at, setAt] = useState(rec0), [going, setGoing] = useState(null), pick = !!t.opts && (!done || going != null);
-  const choose = (i) => { if (going != null) return; pickOpt(t.k, i); if (!isDone(t)) toggleTask(t); setGoing(i);
-    setTimeout(() => { onBack(); setTimeout(() => toast(`The deck ends on ${t.opts[i].l}. Lisa has it.`, { l: "Undo", fn: () => { pickOpt(t.k, null); if (isDone(t)) toggleTask(t); } }), 380); }, 650); };
+  // two slides to pick between (the closing slide): a carousel, one whole slide at a time with the next peeking in, each named by its
+  // own title. The button at the foot picks the one you're looking at and it takes a check mark; that's all: Back is how you leave, and
+  // swiping to the other offers it instead (Seth, Dec 21: "a carrosell ... and a button that pick this one"; "no no just a back and have
+  // it slected with a check mark")
+  const rec0 = t.opts ? Math.max(0, t.opts.findIndex((o) => o.rec || /next steps/i.test(o.l))) : 0, [on, setOn] = useState(() => (t.opts ? pickedOf(t.k) : undefined));
+  const [at, setAt] = useState(on != null ? on : rec0), pick = !!t.opts;
+  const choose = (i) => { pickOpt(t.k, i); setOn(i); if (!isDone(t)) toggleTask(t); };
   return <GrowPage from={from} label={t.t} onBack={onBack}
     foot={<AskFoot about={t.t} placeholder={who && who !== "You" ? `Ask ${who} or North about this` : undefined} onSend={(x) => onAsk && onAsk({ text: x, about: t.t })}
-      top={pick ? <div className="ndp-go mneed-go">{going != null
-          ? <span className="ndp-b is-rec is-did" role="status"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }} /></svg>Ends on {t.opts[going].l}</span>
-          : <motion.button type="button" className="ndp-b is-rec" whileTap={{ scale: 0.98 }} onClick={() => choose(at)}>End on {t.opts[at].l}</motion.button>}</div>
+      top={pick ? (at === on ? null : <div className="ndp-go mneed-go"><motion.button type="button" className="ndp-b is-rec" whileTap={{ scale: 0.98 }} onClick={() => choose(at)}>Pick this slide</motion.button></div>)
         : <div className="ndp-go mneed-go"><motion.button type="button" className="ndp-b is-rec" whileTap={{ scale: 0.98 }} onClick={() => { toggleTask(t); onBack(); }}>{done ? "Not done yet" : ok}</motion.button>
         <motion.button type="button" className="ndp-b is-snooze" whileTap={{ scale: 0.98 }} onClick={onBack}>Not now</motion.button></div>} />}
     blocks={[
-      <header className="mtp-h"><h1 className={done ? "is-done" : ""}>{t.t}</h1><p className={`mmt-due${t.late && !done ? " is-late" : ""}`}>{done ? "Done" : t.late ? "Late" : `Due ${t.due}`}</p></header>,
+      <header className="mtp-h"><h1 className={done ? "is-done" : ""}>{t.t}</h1><p className={`mmt-due${t.late && !done ? " is-late" : ""}`}>{done && !pick ? "Done" : t.late ? "Late" : `Due ${t.due}`}</p></header>,
       // two slides to pick between (the closing slide): tapping one is the answer, as on desktop. The other folds away, the page
       // closes and the toast over the bar says what happened, with Undo
-      pick ? <PickStrip opts={t.opts} at={at} setAt={setAt} going={going} rec={rec0} />
+      pick ? <PickStrip opts={t.opts} at={at} setAt={setAt} on={on} rec={rec0} />
         : look ? <div className="mtp-vis"><ImageSet j={work.j} /></div> : work ? <JobTile j={work.j} d={work.d} open onOpen={() => {}} /> : null,
-      said ? <Card className="mc-pad">{w.tx ? <Moment tx={w.tx} min={min} text={said} onRead={onRead} /> : <p className="mmt-q">“{said}”<small>{who}</small></p>}</Card> : null,
+      said && !pick ? <Card className="mc-pad">{w.tx ? <Moment tx={w.tx} min={min} text={said} onRead={onRead} /> : <p className="mmt-q">“{said}”<small>{who}</small></p>}</Card> : null,
       got.length ? <Card className="mc-pad"><ul className="mmt-files">{got.map((f) => <li key={f}>{f}</li>)}</ul></Card> : null,
     ]} />;
 }
 // the slides to pick between, side by side: swipe between them (they snap, as Home's board does), each with its name and where it is in
 // the set under it; the one you're on is what the foot's button picks. Picked, the other steps back
-function PickStrip({ opts, at, setAt, going, rec }) {
+function PickStrip({ opts, at, setAt, on, rec }) {
   const box = useRef(null);
   useLayoutEffect(() => { const b = box.current, el = b && b.children[at]; if (el) b.scrollLeft = el.offsetLeft - b.offsetLeft - 20; }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const onScroll = () => { const b = box.current; if (!b || going != null) return; const kids = [...b.children], mid = b.scrollLeft + b.clientWidth / 2;
-    const i = kids.reduce((best, k, j) => Math.abs(k.offsetLeft - b.offsetLeft + k.offsetWidth / 2 - mid) < Math.abs(kids[best].offsetLeft - b.offsetLeft + kids[best].offsetWidth / 2 - mid) ? j : best, 0);
-    if (i !== at) setAt(i); };
-  return <div ref={box} className="mtp-pick" onScroll={onScroll}>{opts.map((o, i) => <motion.div key={o.k} className={`mtp-pk${i === at ? " is-at" : ""}`} animate={{ opacity: going != null && going !== i ? 0.4 : 1 }} transition={{ duration: 0.3 }}>
-    <SlideFit s={o} /><span className="mtp-pk-l"><b>{o.l}</b><em>{i === rec ? "North’s pick · " : ""}{i + 1} of {opts.length}</em></span></motion.div>)}</div>;
+  const onScroll = () => { const b = box.current; if (!b) return; const kids = [...b.children], mid = b.scrollLeft + b.clientWidth / 2, c = (k) => Math.abs(k.offsetLeft - b.offsetLeft + k.offsetWidth / 2 - mid);
+    const i = kids.reduce((best, k, j) => (c(k) < c(kids[best]) ? j : best), 0); if (i !== at) setAt(i); };
+  return <div ref={box} className="mtp-pick" onScroll={onScroll}>{opts.map((o, i) => <div key={o.k} className={`mtp-pk${i === on ? " is-on" : ""}`}>
+    <span className="mtp-pk-s"><SlideFit s={o} />
+      <AnimatePresence>{i === on && <motion.i key="ok" className="mtp-pk-ok" aria-label="Picked" initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.25 }}>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7.4 5.8 10 11 4" /></svg></motion.i>}</AnimatePresence></span>
+    <span className="mtp-pk-l"><b>{o.t || o.l}</b>{i === rec && <em>North’s pick</em>}</span></div>)}</div>;
 }
 // ---- something that needs you, opened: one page, the same build for every kind (a quote to OK, a slide to look over, a
 // sign-off). What you have to do is the title. Then the thing itself, in full, at the spot (never "open the file and find
