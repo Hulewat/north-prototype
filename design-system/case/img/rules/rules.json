@@ -21,40 +21,12 @@
     "w": 28,
     "h": 28,
     "kind": "box"
-   },
-   {
-    "x": 19,
-    "y": 186,
-    "w": 28,
-    "h": 28,
-    "kind": "box"
-   },
-   {
-    "x": 19,
-    "y": 238,
-    "w": 28,
-    "h": 28,
-    "kind": "box"
-   },
-   {
-    "x": 19,
-    "y": 290,
-    "w": 28,
-    "h": 28,
-    "kind": "box"
-   },
-   {
-    "x": 19,
-    "y": 338,
-    "w": 28,
-    "h": 28,
-    "kind": "box"
    }
   ],
   "no": false,
   "device": "desktop",
   "w": 1104,
-  "h": 376
+  "h": 176
  },
  "color-roles:0": {
   "marks": [
@@ -188,7 +160,7 @@
   "parts": [
    {
     "w": 712,
-    "h": 124,
+    "h": 174,
     "device": "desktop"
    },
    {
@@ -218,7 +190,7 @@
   "no": true,
   "device": "desktop",
   "w": 1104,
-  "h": 376
+  "h": 176
  },
  "what-a-screen-shows:5": {
   "marks": [

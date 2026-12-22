@@ -113,10 +113,12 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .side-chats:empty { display: none; }
 .is-rail .side-chats { opacity: 0; pointer-events: none; }
 .side .chs-col.is-side { position: static; width: auto; display: block; padding: 0; border: 0; overflow: visible; z-index: auto; }
-.side .chs-col.is-side .chs-s { margin: 0 0 4px; }
+.rc-h button { all: unset; box-sizing: border-box; position: relative; display: flex; align-items: center; gap: 4px; width: calc(100% + 20px); height: 28px; margin: -5px -10px; padding: 0 10px; border-radius: 6px; cursor: pointer; } /* a group's name folds it; it's a row, with every row's hover (hover.js), never a colour of its own (Seth, Dec 22) */
+
+.rc-h .sl-c { margin-left: auto; }
 .side .chs-col.is-side .chs-l.sl { margin-top: 10px; gap: 16px; overflow: visible; }
 .side .chs-col.is-side .sl-lb { margin: 0 0 4px; padding: 0 10px; font: 500 12px/18px var(--font); color: var(--mute); }
-.side .chs-col.is-side .rc-g + .rc-g { margin-top: 20px; } /* the people you talk with, then North: two groups, a step apart */
+.side .chs-col.is-side .rc-g + .rc-g { margin-top: 20px; transition: margin .24s cubic-bezier(.32,.72,0,1); } .side .chs-col.is-side .rc-g.is-off + .rc-g { margin-top: 2px; } /* folded, the names sit a row apart, as the menu's rows do (Seth, Dec 22: "do you find this spacing weird?") */ /* the people you talk with, then North: two groups, a step apart */
 .side .chs-col.is-side .sl-sec ul { margin: 0; overflow: visible; }
 .side .chs-col.is-side .sl-r { height: 30px; padding: 0 10px; gap: 8px; }
 .side .chs-col.is-side .sl-f { min-width: 16px; } /* a row's name starts on the menu's labels (x46): the menu's 16px icon box and 8px gap */
@@ -142,12 +144,8 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .acct-x { align-items: center; }
 .acct-m .nav-row.acct-x { height: 28px; margin: 0; border: 0; background: none; font-family: inherit; text-align: left; width: 100%; } .acct-m .nav-row.acct-x + .nav-row.acct-x { margin-top: 2px; } /* the sidebar's rows, in the menu */
 .acct-ch { margin-left: auto; display: flex; flex: none; } .acct > div { min-width: 0; }
-.nav-more-ch { margin-left: auto; display: flex; } .is-rail .nav-more-ch { display: none; }
 .sec-head.is-row { width: 100%; border: 0; background: none; font-family: inherit; text-align: left; line-height: normal; }
-.nav-more .nav-sec + .nav-sec { padding-top: 0; } /* Teams on the same 30px step as the rows above it */
 .sec-head.is-row:hover { background: rgba(9,53,85,.05); }
-.nav-more .nav-sec .nav-row:has(.dot) { padding-left: 26px; } /* a team sits one step in, under Teams */
-.is-rail .nav-more .nav-sec .nav-row:has(.dot) { padding-left: 10px; }
 .is-rail .sec-head.is-row { display: none; } /* folded, Teams is its rail icon (rail-cat), as before */
 .acct-xi { flex: none; width: 28px; height: 28px; display: grid; place-items: center; }
 .acct-x b { font-weight: 500; }
@@ -320,6 +318,7 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .tip-e { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--mute); line-height: 16px; margin-bottom: 2px; }
 .tip-sw { width: 8px; height: 8px; border-radius: 2px; flex: none; }
 .tip-t { font-size: 16px; line-height: 20px; font-weight: 600; color: var(--navy); margin-bottom: 8px; }
+.tip-t:has(+ .tip-s) { margin-bottom: 2px; } .tip-s { margin-bottom: 0; } /* a line under the title sits right under it, in the eyebrow's style */
 .tip-r { display: flex; align-items: center; gap: 8px; line-height: 18px; padding: 2px 0; }
 .tip-r i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
 .tip-r span { flex: 1; padding-right: 20px; }
@@ -655,16 +654,18 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
 [data-turn="hide"] { opacity: 0 !important; transition: opacity var(--turn-leave, 180ms) var(--turn-leave-e, cubic-bezier(.4,0,1,1)) !important; pointer-events: none !important; }
 [data-turn="show"] { opacity: 1 !important; transition: opacity var(--turn-arrive, 240ms) var(--turn-arrive-e, cubic-bezier(.22,1,.36,1)) !important; }
 /* something to act on, over a conversation (a finished job, a task, a call): drawn first while all but invisible (at 0 the browser skips
-   painting it, and the whole page's first paint then landed on its arrival), then it glides the last 8px in from the right as it fades in
-   (the distance a conversation rises as it arrives, talk-in), and on Back 8px back out as it fades (Seth, Dec 21: "think of a cleaner wy
-   of animating it"). Only transform and opacity move, on a layer already painted, in turn()'s own times */
-@keyframes over-in { from { transform: translateX(8px); } to { transform: none; } }
-.fm.is-page.is-over[data-turn="prep"] { opacity: 0.02 !important; transform: translateX(8px); will-change: opacity, transform; pointer-events: none !important; transition: none !important; }
+   painting it, and the whole page's first paint then landed on its arrival), then it rises from below as it fades in, and on Back it
+   sinks as it fades (Seth, Dec 22: "too abrupt. it zooms in and out. maybe it needs to come from below and leave going down"; the 8px
+   glide from the right read as the two pages blending). It's solid early, so it reads as one sheet coming up, not a crossfade: the
+   fade is turn.fade (180ms, even), the rise turn.over (600ms, the arrive curve) from turn.rise (80px), all in motion-spec.js.
+   Only transform and opacity move, on a layer already painted */
+@keyframes over-in { from { transform: translateY(var(--turn-over-rise, 80px)); } to { transform: none; } }
+.fm.is-page.is-over[data-turn="prep"] { opacity: 0.02 !important; transform: translateY(var(--turn-over-rise, 80px)); will-change: opacity, transform; pointer-events: none !important; transition: none !important; }
 /* (still no pointer events while it comes in: pointer-events is inherited, so switching it at the reveal restyled the whole page in the
-   glide's first frame; the glide starts two frames late, after the reveal's own frame, and at an even pace, so a slow frame costs it
-   a few pixels, never the whole move) */
-.fm.is-page.is-over[data-turn="show"] { animation: over-in var(--turn-arrive, 240ms) linear 34ms both; will-change: opacity, transform; pointer-events: none; }
-.fm.is-page.is-over[data-turn="hide"] { transform: translateX(8px); transition: opacity var(--turn-leave, 180ms) var(--turn-leave-e, cubic-bezier(.4,0,1,1)), transform var(--turn-leave, 180ms) var(--turn-leave-e, cubic-bezier(.4,0,1,1)) !important; }
+   rise's first frame; the rise starts two frames late, after the reveal's own frame) */
+.fm.is-page.is-over[data-turn="show"] { animation: over-in var(--turn-over, 600ms) var(--turn-over-e, cubic-bezier(.22,1,.36,1)) 34ms both; will-change: opacity, transform; pointer-events: none;
+  transition: opacity var(--turn-over-fade, 180ms) linear !important; } /* its fade at an even pace: on the arrive curve a slow first frame took it half way at once (north-turns at 1024: the chat "pops off") */
+.fm.is-page.is-over[data-turn="hide"] { transform: translateY(var(--turn-over-rise, 80px)); transition: opacity var(--turn-leave, 180ms) var(--turn-leave-e, cubic-bezier(.4,0,1,1)), transform var(--turn-leave, 180ms) var(--turn-leave-e, cubic-bezier(.4,0,1,1)) !important; }
 /* a conversation you pick comes in with North's appear, not only a fade: it rises the 8px every appear rises, on the turn's own
    arrive (Seth, Dec 21: "when clicking on a project it just pops on. why don't we have it animate something subtle") */
 @keyframes talk-in { from { transform: translateY(8px); } to { transform: none; } }
@@ -720,11 +721,12 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
 .is-rail .nav-sec::before, .is-rail .nav-sec::after, .is-rail .acct::before, .is-rail .nav-sec::before, .is-rail .nav-sec::after, .is-rail .acct::before { display: none; }
 .is-rail .nav-row { width: 40px; }
 .rail-fly { position: fixed; z-index: 70; left: 66px; min-width: 210px; padding: 8px; background: var(--paper); border: 0.5px solid var(--edge); border-radius: 10px; box-shadow: 0 18px 36px -18px rgba(9,53,85,.4); }
-.rail-fly b { display: block; padding: 4px 8px 6px; font-size: 11px; font-weight: 500; color: var(--mute); }
+.rail-fly b { display: block; padding: 4px 8px 6px; font: 500 12px/18px var(--font); color: var(--mute); } .rail-fly ul + b { margin-top: 14px; } /* the sidebar's group name, a step under what's above it */
 .rail-fly ul { list-style: none; margin: 0; padding: 0; }
-.rail-fly li { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--navy); cursor: pointer; }
+.rail-fly li { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 500; color: #545454; cursor: pointer; } /* the sidebar's row, its grey too (Seth, Dec 22: "shouldnt the more menu titles be the same color as the other ones?") */
 
 .rail-fly li.is-active { color: var(--coral); }
+.rail-fly li kbd { margin-left: auto; }
 .rail-fly li em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--ink); }
 .tip:has(.tip-ask) { padding-bottom: 0; }
 .tip-ask.is-act { color: var(--navy); }
@@ -845,6 +847,13 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .chat-voice small { font-size: 12px; color: var(--mute); }
 .chat-shell.is-voice .chat-input { border-color: var(--lilac-line); box-shadow: 0 0 0 4px rgba(155,92,255,.1); }
 .chat-toast { position: absolute; left: 50%; bottom: 84px; transform: translateX(-50%); padding: 8px 14px; border-radius: 18px; background: var(--navy); color: #fff; font-size: 12px; white-space: nowrap; box-shadow: 0 10px 24px -12px rgba(9,53,85,.5); }
+/* search (chat.jsx FindChats): in the middle of the page, over the ask field's own veil */
+.fc-wrap { position: fixed; inset: 0; z-index: 320; display: flex; justify-content: center; align-items: flex-start; padding: min(20vh, 180px) 24px 24px; background: rgba(236,240,244,.3); -webkit-backdrop-filter: blur(10px) saturate(1.05); backdrop-filter: blur(10px) saturate(1.05); }
+.fc { width: min(640px, 100%); max-height: min(520px, 70vh); display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background: var(--paper); box-shadow: 0 24px 60px -24px rgba(9,53,85,.35), 0 0 0 0.5px rgba(9,53,85,.1); }
+.fc-q { flex: none; display: flex; align-items: center; gap: 12px; height: 56px; padding: 0 20px; color: var(--mute); border-bottom: 0.5px solid var(--line); } .fc-q svg { flex: none; }
+.fc-q input { all: unset; flex: 1; min-width: 0; font-size: 16px; font-weight: 500; color: var(--navy); } .fc-q input::placeholder { color: var(--mute); font-weight: 400; }
+.fc ul { list-style: none; margin: 0; padding: 8px; overflow-y: auto; } .fc li { display: flex; align-items: center; gap: 12px; height: 40px; padding: 0 12px; border-radius: 6px; font-size: 14px; font-weight: 500; color: #545454; cursor: pointer; transition: background .15s; } .fc li.is-at { background: rgba(9,53,85,.06); }
+.fc-f { flex: none; display: flex; align-items: center; width: 44px; } /* three faces, so every name starts on one edge */ .fc-t { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .fc p { margin: 0; padding: 20px; font-size: 14px; color: var(--mute); }
 .chat-pill { position: fixed; z-index: 61; right: 24px; bottom: 72px; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px 0 14px; background: rgba(254,251,249,.94); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border: 0.5px solid rgba(9,53,85,.14); box-shadow: 0 18px 40px -18px rgba(9,53,85,.4); font-size: 13px; color: var(--ink); }
 .chat-pill.is-left { right: auto; left: 24px; }
 .chat-pill b { font-size: 13px; font-weight: 600; color: var(--navy); }
@@ -1288,7 +1297,8 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
   .you { flex-direction: row; } .you > * { flex: 1; min-width: 0; }
 }
 /* the sidebar's Ask North row is where chat lives when it's closed */
-.chat-open .nav-row.is-ask { background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 0 0 0.5px rgba(9,53,85,.04); }
+/* never beside a lit conversation (Seth, Dec 22) */
+.chat-open:not(.chat-thread) .nav-row.is-ask { background: #fff; box-shadow: 0 1px 2px rgba(9,53,85,.06), 0 0 0 0.5px rgba(9,53,85,.04); }
 .nav-row.is-ask .nav-ico { position: relative; }
 /* North's mark (wordmark + Ask North). Hover on Ask North: the spokes push out one after another and come back; the chevron lifts */
 .north-logo { display: block; overflow: visible; }
@@ -3029,7 +3039,8 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 /* the account row is a button now (the prototype's "view as"): the menu grows up out of it */
 .acct-wrap { position: relative; }
 /* the face never gives way to the name beside it; folded to the rail, the name takes no room and the face sits on the icons' centre line (rows are 40 wide) */
-.acct .avatar { flex: none; }
+.acct .avatar { flex: none; } .acct .avatar.is-bust { width: 40px; height: 36px; border-radius: 0; margin-left: -4px; } .is-rail .side .acct .avatar.is-bust { width: 30px; height: 28px; margin-left: -1px; } /* a being, cut out: no circle */
+.st-av.is-bust { background-color: transparent; background-size: contain; background-position: center bottom; }
 .is-rail .side .acct { width: 40px; padding-left: 6px; padding-right: 6px; gap: 0; }
 .is-rail .side .acct > div { width: 0; min-width: 0; overflow: hidden; white-space: nowrap; }
 button.acct { width: 100%; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; border-radius: 10px; color: inherit; }
@@ -9757,6 +9768,7 @@ b.mtc-t { display: block; white-space: nowrap; overflow: hidden; }
 .plc .plc-take { position: relative; }
 .plc-fl { position: absolute; z-index: 5; height: 0; pointer-events: none; } .plc-fl > ul { margin: 0; }
 .plc .plc-take > li.plc-fly { position: absolute; left: 0; right: 0; margin: 0; min-height: 0; box-sizing: border-box; background: var(--paper); border-radius: 8px; box-shadow: 0 0 0 .5px var(--edge); transform-origin: 50% 0; transition: background-color .3s ease; pointer-events: none; }
+.plc .plc-take > li.plc-fly > .mtc-nm { max-height: 100%; overflow: hidden; } /* a stand-in shrinking into the stack keeps its words inside it: at 360 a two-line row's words hung 8px below its card mid-flight (lint, overnight Dec 22) */
 .plc .plc-take > li.plc-fly.is-edge { background: color-mix(in srgb, var(--edge) calc(100% - (var(--d) - 1) * 45%), var(--paper)); } /* the stack's own edge colours (.plc-ipe), so they land as its edges */
 .plc-up { position: absolute; inset: 0; border-radius: 8px; box-shadow: 0 16px 32px -16px rgba(9,53,85,.34), 0 0 0 .5px rgba(9,53,85,.07); pointer-events: none; }
 .plc-nf { top: -1px; display: inline-flex; }

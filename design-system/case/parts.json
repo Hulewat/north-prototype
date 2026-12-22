@@ -51,17 +51,17 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 432,
+          "line": 434,
           "name": "ArrChart"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1265,
+          "line": 1267,
           "name": "the hero card"
         },
         {
           "file": "source/src/App.jsx",
-          "line": 1265,
+          "line": 1267,
           "name": "the tiles"
         }
       ],
@@ -197,7 +197,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 907,
+          "line": 909,
           "name": "MetricTile"
         },
         {
@@ -371,7 +371,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 2368,
+          "line": 2407,
           "name": "formIn"
         }
       ],
@@ -772,7 +772,7 @@
         },
         {
           "file": "source/src/App.jsx",
-          "line": 933,
+          "line": 935,
           "name": "useReplay (0.05s before a lens draws)"
         }
       ],
@@ -995,7 +995,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 907,
+          "line": 909,
           "name": "MetricTile open"
         }
       ],
@@ -1136,7 +1136,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 815,
+          "line": 817,
           "name": "Drill"
         }
       ],
@@ -1185,7 +1185,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 589,
+          "line": 591,
           "name": "ArrChart tip"
         }
       ],
@@ -1240,7 +1240,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 475,
+          "line": 477,
           "name": "ArrChart morph"
         }
       ],
@@ -1303,7 +1303,7 @@
       "code": [
         {
           "file": "source/src/App.jsx",
-          "line": 964,
+          "line": 966,
           "name": "mo-lens"
         }
       ],
@@ -1353,7 +1353,7 @@
       "code": [
         {
           "file": "source/src/chat.jsx",
-          "line": 3640,
+          "line": 3682,
           "name": "chat-shell is-bub"
         }
       ],

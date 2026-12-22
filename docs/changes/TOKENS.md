@@ -1,6 +1,6 @@
 # Every token and every timing, and how each changed
 
-_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`7830954`](https://github.com/Hulewat/north-prototype/commit/7830954a88d9c84db1d791ea86f55daeafa037c9). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`cc39ff8`](https://github.com/Hulewat/north-prototype/commit/cc39ff8f778e2897ca4b573ad18d86fc1d048648). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the hierarchy's words, type and space, surfaces. `lib.js` `C` names the same colours for code (`tools/review/tokens.js` checks they agree). Every timing lives in `source/src/motion-spec.js`, written out as `design-system/project/motion.json`.
 
@@ -219,7 +219,7 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 
 ## Every timing now
 
-164 timings. motion.json began on Dec 10 ([`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97)); before that each timing was typed in its component, and the day-by-day list says when one changed.
+168 timings. motion.json began on Dec 10 ([`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97)); before that each timing was typed in its component, and the day-by-day list says when one changed.
 
 | Timing | What it times | Value |
 |---|---|---|
@@ -242,6 +242,10 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `keys.damping` | Key settle (damping, low = bouncy) | `value 22, min 4, max 60, step 1` |
 | `turn.leave` | What's on screen fades out | `duration 0.18, ease [0.4,0,1,1]` |
 | `turn.arrive` | What's next fades in | `duration 0.24, ease [0.22,1,0.36,1]` |
+| `turn.over` | A page over the conversation rises in | `duration 0.6, ease [0.22,1,0.36,1]` |
+| `turn.rise` | ...rises from, and sinks to (px below) | `value 80, min 0, max 200, step 1` |
+| `turn.fade` | ...is solid after (s) | `value 0.18, min 0.05, max 0.6, step 0.01` |
+| `turn.chart` | ...its chart starts at (share of the rise) | `value 0.3, min 0, max 1, step 0.05` |
 | `tip` | Tooltip pop-in | `visualDuration 0.35, bounce 0.1` |
 | `tipFollow` | Tooltip follows cursor | `visualDuration 0.22, bounce 0` |
 | `menu.open` | Dropdown grows out of its button | `duration 0.62, ease [0.16,1,0.3,1]` |
@@ -392,6 +396,10 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 
 | Day | Timing | Was | Now | Commit |
 |---|---|---|---|---|
+| Dec 22 | `turn.chart` ...its chart starts at (share of the rise) | (new) | `value 0.3, min 0, max 1, step 0.05` | [`cc39ff8`](https://github.com/Hulewat/north-prototype/commit/cc39ff8f778e2897ca4b573ad18d86fc1d048648) |
+| Dec 22 | `turn.fade` ...is solid after (s) | (new) | `value 0.18, min 0.05, max 0.6, step 0.01` | [`cc39ff8`](https://github.com/Hulewat/north-prototype/commit/cc39ff8f778e2897ca4b573ad18d86fc1d048648) |
+| Dec 22 | `turn.rise` ...rises from, and sinks to (px below) | (new) | `value 80, min 0, max 200, step 1` | [`cc39ff8`](https://github.com/Hulewat/north-prototype/commit/cc39ff8f778e2897ca4b573ad18d86fc1d048648) |
+| Dec 22 | `turn.over` A page over the conversation rises in | (new) | `duration 0.6, ease [0.22,1,0.36,1]` | [`cc39ff8`](https://github.com/Hulewat/north-prototype/commit/cc39ff8f778e2897ca4b573ad18d86fc1d048648) |
 | Dec 21 | `say.handOff` The plan: one hand-off after the next (s) | `value 0.65, min 0.2, max 1.5, step 0.05` | (removed) | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) |
 | Dec 21 | `say.drift` The hand-off card: its gradient drifting one way and back, slowly (s, one way) | (new) | `value 9, min 3, max 30, step 0.5` | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) |
 | Dec 21 | `say.report` The report back, after the last hand-off (s; the prototype's stand-in for the work landing) | (new) | `value 8, min 3, max 20, step 0.5` | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) |

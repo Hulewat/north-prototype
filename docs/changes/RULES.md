@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`7830954`](https://github.com/Hulewat/north-prototype/commit/7830954a88d9c84db1d791ea86f55daeafa037c9). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`cc39ff8`](https://github.com/Hulewat/north-prototype/commit/cc39ff8f778e2897ca4b573ad18d86fc1d048648). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -555,15 +555,15 @@ The spec's sections, in order, with when their text came in and last changed. **
 | 2.7 Fields | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 2.8 One tooltip | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 2.9 Keyboard | Nov 18 | Dec 20 · [`85cc73b`](https://github.com/Hulewat/north-prototype/commit/85cc73b9d9727c7acca86b3de1d6a2679d258ead) | changed |
-| 3.1 One transition | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
-| 3.2 Timings | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
+| 3.1 One transition | Dec 18 | Dec 22 · [`e25f17a`](https://github.com/Hulewat/north-prototype/commit/e25f17a75da47959590baa4235b4376e6e8a5a02) | new |
+| 3.2 Timings | Nov 18 | Dec 22 · [`e25f17a`](https://github.com/Hulewat/north-prototype/commit/e25f17a75da47959590baa4235b4376e6e8a5a02) | changed |
 | 4. Charts | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 4.1 The grammar (every chart) | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 4.2 The chart set | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 5. Window sizes and devices | Dec 18 | Dec 21 · [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) | new |
-| 6. Pages (desktop) | Nov 18 | Dec 21 · [`8383ea8`](https://github.com/Hulewat/north-prototype/commit/8383ea81167f3078cecbb726d3feae1f9e592624) | changed |
+| 6. Pages (desktop) | Nov 18 | Dec 22 · [`2b7ef51`](https://github.com/Hulewat/north-prototype/commit/2b7ef51fe7d7ef0fcb665159c88e3ca0a0e722d1) | changed |
 | 7. The phone (North Mobile) | Dec 18 | Dec 21 · [`9600c8e`](https://github.com/Hulewat/north-prototype/commit/9600c8efc73efa7c84dfcc082ec1f77173e6ef71) | new |
-| 8. The details | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
+| 8. The details | Nov 18 | Dec 22 · [`0db3b22`](https://github.com/Hulewat/north-prototype/commit/0db3b22e505cd09e9f42db3968445ce8ecbf16de) | changed |
 | 9. Meetings calendar | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
 | 10. The rules as checks | Nov 18 | Dec 19 · [`b445c20`](https://github.com/Hulewat/north-prototype/commit/b445c2095e30450e817f657af47beaeff5015962) | changed |
 | 11. Checklist | Nov 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | changed |
@@ -572,6 +572,14 @@ The spec's sections, in order, with when their text came in and last changed. **
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 22 | [`0db3b22`](https://github.com/Hulewat/north-prototype/commit/0db3b22e505cd09e9f42db3968445ce8ecbf16de) | Search opens in the middle of the page over your conversations (More, ⌘F), and finds what was said too (Seth, Dec 22) | 8. The details | +3 −2 |
+| Dec 22 | [`d7aada3`](https://github.com/Hulewat/north-prototype/commit/d7aada34f07736d0d2c8c7691da3ad0d9e6b0388) | The sidebar's group names take every row's hover; opening an unread conversation reads it (Seth, Dec 22) | 8. The details | +1 −1 |
+| Dec 22 | [`2a075d5`](https://github.com/Hulewat/north-prototype/commit/2a075d50007d6d1026a6244d0cb80b6718fc380e) | Search lives in More and on ⌘F, its field in the sidebar's top line (the sidebar comes out for it); the group names fold with no chevron; More works on a narrow window (Seth, Dec 22) | 8. The details | +3 −3 |
+| Dec 22 | [`385d6b4`](https://github.com/Hulewat/north-prototype/commit/385d6b4bbb0705faba681bd4ed243182a2300697) | The sidebar: Chat is always a new chat (K stays in the one you're in); Direct messages and North fold under their names, the arrow on hover, the count waiting on you when folded (Seth, Dec 22) | 8. The details | +8 −8 |
+| Dec 22 | [`2b7ef51`](https://github.com/Hulewat/north-prototype/commit/2b7ef51fe7d7ef0fcb665159c88e3ca0a0e722d1) | The sidebar: Chat (was Ask North); search takes the top line over; a plus on Direct messages and North as you hover them, the first with the people to message; only the conversation is lit when you're in one (Seth, Dec… | 6. Pages (desktop); 8. The details | +7 −6 |
+| Dec 22 | [`df79469`](https://github.com/Hulewat/north-prototype/commit/df79469e197cee8d9732cdc2df7f67e2ee666363) | Ask North stays in the conversation you're in (the sidebar row, K, typing; a finished job over it goes first; its field lets go as a page comes over it); New chat and Search in the sidebar's top line; in a conversation… | 8. The details | +7 −0 |
+| Dec 22 | [`942738c`](https://github.com/Hulewat/north-prototype/commit/942738c0cbd98e5d55cc79c7bb05222973ae362e) | Your Day: two or more North can hand off live in the hand-off card alone, the list (and the phone's stack) is what only you can do (Seth, Dec 22). The sidebar's More pops out of its edge on the rail's flyout (EdgeFly)… | 6. Pages (desktop); 8. The details | +7 −3 |
+| Dec 22 | [`e25f17a`](https://github.com/Hulewat/north-prototype/commit/e25f17a75da47959590baa4235b4376e6e8a5a02) | The ranked list's chart: the five ready now, then the rest, each biggest first, so its bars read in order of money; its tip is the charts' own (never the one-line form, which dropped the amount): the name, $33K ARR, and… | 3.1 One transition; 3.2 Timings; 6. Pages (desktop) | +7 −1 |
 | Dec 21 | [`9600c8e`](https://github.com/Hulewat/north-prototype/commit/9600c8efc73efa7c84dfcc082ec1f77173e6ef71) | Ship v50: the phone catches up — talking with North, the closing slide carousel, a page's move at its foot, the system toast; desktop sidebar over the chat | 7. The phone (North Mobile) | +13 −1 |
 | Dec 21 | [`8383ea8`](https://github.com/Hulewat/north-prototype/commit/8383ea81167f3078cecbb726d3feae1f9e592624) | Ship prep: voice in CHANGES (#16) and HANDOFF; lean rebuild (prototype, bundle, viewer, kit, code); backlog: a 2560 conversation rise | 6. Pages (desktop) | +6 −0 |
 | Dec 21 | [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) | Ship prep: refresh (the system's pictures, kit, code, pages, lists), CHANGES #14 and #15 and Dec 21, HANDOFF (one top line, Needs your eyes, a job's page, the sidebar, sample brokerages); north-turns walks the one… | 5. Window sizes and devices; 6. Pages (desktop) | +16 −2 |

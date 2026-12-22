@@ -203,6 +203,10 @@ chat filling it, a file page over it) and the talk (the chat's title, conversati
   (`turn.arrive`) once it's laid out. Nothing appears, vanishes or changes while seen; nothing crossfades.
 - The sidebar and the chat's list of conversations never turn: the row you picked lights at once.
 - A layer arriving over another grows or slides out of what you clicked, and starts only once what's in it has been drawn.
+- A page that comes over the conversation (a finished job, task or call opened from it) rises from below: drawn first out of sight,
+  then it fades in (solid after `turn.fade`) while it rises `turn.rise` on `turn.over`, the conversation under it still; Back sinks it
+  the same distance as it fades (`turn.leave`). What it draws starts at `turn.chart` of the rise, so its chart grows as it settles
+  (Dec 22; `turn.js` `over`, `shell.html` `.fm.is-over[data-turn]`).
 - A file beside the talk takes its room from the right and the talk stays centred in what's left; under 740px of pane, the file
   takes the whole pane.
 - Heavy work that can wait (a new chat's texture) waits until the turn is done.
@@ -216,6 +220,7 @@ define the feel. A spring is visual duration / bounce (Motion's `{ type: "spring
 |---|---|---|
 | Hover grows from the cursor; selection grows in place | `hover.glide` | 0.5s `cubic-bezier(.32,.72,0,1)` |
 | A page, the chat or a file leaving / arriving | `turn.leave` / `turn.arrive` | 0.18s `cubic-bezier(.4,0,1,1)` / 0.24s `cubic-bezier(.22,1,.36,1)` |
+| A page over the conversation rises in / is solid after / its chart starts | `turn.over`, `turn.rise` / `turn.fade` / `turn.chart` | 0.6s `cubic-bezier(.22,1,.36,1)` from 80px below / 0.18s linear / at 0.3 of the rise |
 | Dropdown grows out of its button | `menu.open` | 0.62s `cubic-bezier(.16,1,.3,1)` |
 | A key metric card grows open / closes | `open.expand` / `open.collapse` | 0.55s / 0.4s `cubic-bezier(.32,.72,0,1)` |
 | Details settle in after opening | `open.contentDelay`, `open.content`, `open.stagger` | wait 0.08s, then 0.3s `cubic-bezier(.22,1,.36,1)`, 0.022s apart |
