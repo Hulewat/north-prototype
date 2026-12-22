@@ -673,7 +673,8 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
 /* (still no pointer events while it comes in: pointer-events is inherited, so switching it at the reveal restyled the whole page in the
    glide's first frame; the glide starts two frames late, after the reveal's own frame, and at an even pace, so a slow frame costs it
    a few pixels, never the whole move) */
-.fm.is-page.is-over[data-turn="show"] { animation: over-in var(--turn-arrive, 240ms) linear 34ms both; will-change: opacity, transform; pointer-events: none; }
+.fm.is-page.is-over[data-turn="show"] { animation: over-in var(--turn-arrive, 240ms) linear 34ms both; will-change: opacity, transform; pointer-events: none;
+  transition: opacity var(--turn-arrive, 240ms) linear !important; } /* its fade at an even pace too: on the arrive curve a slow first frame took it half way at once (north-turns at 1024: the chat "pops off") */
 .fm.is-page.is-over[data-turn="hide"] { transform: translateX(8px); transition: opacity var(--turn-leave, 180ms) var(--turn-leave-e, cubic-bezier(.4,0,1,1)), transform var(--turn-leave, 180ms) var(--turn-leave-e, cubic-bezier(.4,0,1,1)) !important; }
 /* a conversation you pick comes in with North's appear, not only a fade: it rises the 8px every appear rises, on the turn's own
    arrive (Seth, Dec 21: "when clicking on a project it just pops on. why don't we have it animate something subtle") */
