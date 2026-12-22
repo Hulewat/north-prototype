@@ -162,7 +162,7 @@ const NAV = [
   // the phone's menu, on desktop: Ask North, Your Day, Dashboard, Work, then More, which opens the rest in place (Seth, Dec 21: "we
   // should have the more. do something similar to mobile")
   { title: null, items: [/* Chat, not Ask North (Seth, Dec 22: "we should change the ask north to chat") */ { k: "orb", label: "Chat", kbd: "K" }, { k: "cal", label: "Your Day", route: "meetings" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "more", label: "More", more: true }] },
-  { title: null, more: true, items: [{ k: "agents", label: "Agents", route: "agents" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
+  { title: null, more: true, items: [{ k: "search", label: "Search", find: true, kbd: "⌘F" }, { k: "agents", label: "Agents", route: "agents" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
   { title: "Teams", ico: "depts", collapsed: true, more: true, items: [{ dot: C.purpleT, label: "Sales", score: 75, route: "dept:Sales" }, { dot: C.marketing, label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: C.purpleT, label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: C.marketing, label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: C.mute, label: "RevOps", route: "dept:RevOps" }, { dot: C.marketing, label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
 ];
 // a rounded pill that opens sideways out of the cursor point; corners stay round the whole way
@@ -232,13 +232,18 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
   const opened = useRef(new Set()); // sections opened by a click: their rows come down into place (not on first paint)
   const TEAMS_I = NAV.findIndex((s) => s.title === "Teams");
   useEffect(() => { if (page && page.startsWith("dept:")) setOpen((o) => ({ ...o, [TEAMS_I]: true })); }, [page]);
-  // Search takes the top line over: the field opens from its icon across the name, the fold stays (Seth, Dec 22: "its too much on the
+  // Search takes the top line over: it's in More, and ⌘F ("put search in more and have apple+f be the shortcut"); the fold stays (Seth, Dec 22: "its too much on the
   // top and we should have the search bar take over there"). It narrows the conversations below (chat.jsx ChatsRail) as you type;
   // Enter opens the first, and Esc, the x, leaving it empty or picking a conversation puts it away
   const [finding, setFinding] = useState(false), [fq, setFq] = useState(""), findR = useRef(null);
   const tellFind = (q) => dispatchEvent(new CustomEvent("north:side-q", { detail: q }));
   const endFind = () => { setFinding(false); setFq(""); tellFind(""); };
   useEffect(() => { if (finding && findR.current) findR.current.focus(); }, [finding]);
+  // the sidebar has to be out to hold the field: folded, or put away on a narrow window, it comes out first
+  const openFind = () => { setFly(null); const c = document.documentElement.classList; let w = 0;
+    if (matchMedia("(max-width: 960px)").matches) { if (!c.contains("side-over")) { sideOver(true); w = 60; } } else if (c.contains("side-rail")) { c.remove("side-rail"); dispatchEvent(new Event("north:side")); w = 60; }
+    setTimeout(() => { setFinding(true); if (findR.current) { findR.current.focus(); findR.current.select(); } }, w); };
+  useEffect(() => { const k = (e) => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "f") { e.preventDefault(); openFind(); } }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); });
   useEffect(() => { const f = () => endFind(); addEventListener("north:side-q-end", f); addEventListener("north:side", f); return () => { removeEventListener("north:side-q-end", f); removeEventListener("north:side", f); }; }, []);
   const [fly, setFly] = useState(null); // rail: a section's items fly out beside its icon; More's fly out beside it, open or folded
   const flyT = useRef(null);
@@ -251,7 +256,7 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
   const moreAt = (el) => { const r = el.getBoundingClientRect(); setFly({ si: "more", top: r.top, h: r.height }); };
   useEffect(() => { if (!fly) return; const k = (e) => { if (e.key === "Escape") setFly(null); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [fly]);
   const row = (it00, key) => { const it0 = it00.samOnly && who !== "sam" ? { ...it00, route: undefined } : it00; const it = { ...it0, active: it0.k === "orb" ? askOn : it0.more ? !askOn && !chatOn && !!onMore : !askOn && !chatOn && !!it0.route && it0.route === page, /* the chat over the page: the conversation in the sidebar is the one selection, not the page under it */ ...(it0.label === "Your Day" && syncN ? { count: syncN } : {}), ...(it0.watch ? { watchN } : {}) }; return (
-    <li key={key} className={`nav-row${it.active ? " is-active" : ""}${it.k === "orb" ? " is-ask" : ""}${it.watch ? " is-watch" : ""}`} onClick={(e) => (it.more ? (clearTimeout(flyT.current), fly && fly.si === "more" ? setFly(null) : moreAt(e.currentTarget)) : it.go ? it.go() : it.route ? onNav(it.route) : it.k === "orb" && onAsk && onAsk(""))}
+    <li key={key} className={`nav-row${it.active ? " is-active" : ""}${it.k === "orb" ? " is-ask" : ""}${it.watch ? " is-watch" : ""}${it.more ? " is-more" : ""}`} onClick={(e) => (it.more ? (clearTimeout(flyT.current), fly && fly.si === "more" ? setFly(null) : moreAt(e.currentTarget)) : it.go ? it.go() : it.route ? onNav(it.route) : it.k === "orb" && onAsk && onAsk(""))}
       {...(it.watch && onWatch ? { onPointerLeave: () => onWatch(null) } : it.route === "files" ? { onPointerLeave: () => dispatchEvent(new Event("north:ready-leave")) } : it.more ? { onPointerLeave: () => { clearTimeout(flyT.current); flyT.current = setTimeout(() => setFly((f) => (f && f.si === "more" ? null : f)), 160); } } : {})}
       onPointerEnter={(e) => { if (it.watch && onWatch) onWatch(e.currentTarget.getBoundingClientRect());
         if (it.more) { const el = e.currentTarget; clearTimeout(flyT.current); if (!(fly && fly.si === "more")) flyT.current = setTimeout(() => moreAt(el), 120); }
@@ -310,7 +315,6 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
       <div className={`side-head${finding ? " is-find" : ""}`}>
         {/* the mark and the name take you Home, from anywhere */}
         <button type="button" className="side-home" aria-label="Ask North" onClick={() => onAsk && onAsk("")}><NorthLogo size={22} className="is-brand" /><span className="ws">North</span></button>
-        <button className="ibtn side-find" aria-label="Search conversations" title="Search" tabIndex={finding ? -1 : 0} onClick={() => setFinding(true)}><Icon k="search" size={18} color={C.navy} sw={1.25} /></button>
         <AnimatePresence initial={false}>{finding && <motion.div key="f" className="side-q" role="search" initial={{ opacity: 0, clipPath: "inset(0 0 0 85% round 8px)" }} animate={{ opacity: 1, clipPath: "inset(0 0 0 0% round 8px)" }} exit={{ opacity: 0, clipPath: "inset(0 0 0 85% round 8px)", transition: { duration: 0.16, ease: [0.4, 0, 1, 1] } }} transition={{ duration: 0.26, ease: [0.32, 0.72, 0, 1] }}>
           <Icon k="search" size={16} color={C.mute} sw={1.25} />
           <input ref={findR} value={fq} placeholder="Search" aria-label="Search your conversations" onChange={(e) => { setFq(e.target.value); tellFind(e.target.value); }}
@@ -330,9 +334,9 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
               {(fly.si === "more" ? MORE_NAV : [NAV[fly.si]]).map((sec, gi) => <Fragment key={gi}>
               {sec.title && <b>{sec.title}</b>}
               <ul>{sec.items.map((it, ii) => (
-                <li key={it.label} style={{ "--i": ii + 1 }} className={it.route && it.route === page ? "is-active" : ""} onClick={() => { if (it.route) { onNav(it.route); setFly(null); } }}>
+                <li key={it.label} style={{ "--i": ii + 1 }} className={it.find ? "is-find" : it.route && it.route === page ? "is-active" : ""} onClick={() => { if (it.find) openFind(); else if (it.route) { onNav(it.route); setFly(null); } }}>
                   <span className="nav-ico">{it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.route && it.route === page ? C.coral : C.mute} />}</span>
-                  {it.label}{it.score != null && <em>{it.score}</em>}
+                  {it.label}{it.score != null && <em>{it.score}</em>}{it.kbd && <kbd>{it.kbd}</kbd>}
                 </li>
               ))}</ul></Fragment>)}
             </EdgeFly>

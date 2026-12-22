@@ -522,9 +522,9 @@ time. The ones most often missed:
   you in the conversation you're in, its field ready; from a page it starts a new one. A finished job open over the conversation goes
   first (Back's own move), and it takes the keyboard from the field as it comes, so nothing is typed where you can't see it
   ([`chat.jsx`](source/src/chat.jsx) `api.here`; [`App.jsx`](source/src/App.jsx) `newAskChat`; [`files.jsx`](source/src/files.jsx) `north:over-back`).
-- **The sidebar's conversations:** Direct messages and North each fold under their name: the arrow shows on hover, a click folds, it
-  stays as you left it, and folded, the name carries how many are waiting on you. In a conversation only that conversation is lit.
-  Search takes the sidebar's top line over, up to the fold, and narrows both groups as you type, folded ones too (Enter opens the
+- **The sidebar's conversations:** Direct messages and North each fold under their name: a click folds it (no
+  chevron), it stays as you left it, and folded, the name carries how many are waiting on you. In a conversation only that conversation is lit.
+  Search, in More and on ⌘F, takes the sidebar's top line over, up to the fold, and narrows both groups as you type, folded ones too (Enter opens the
   first; Esc, the x, or leaving it empty puts it away) ([`chat.jsx`](source/src/chat.jsx) `ChatsRail`).
 - **The bar sits off the bottom:** the page card ends 13px above the window's bottom, matching its top; the field sits a further 20px
   up in a full chat, 12px docked.

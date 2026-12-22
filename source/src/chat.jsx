@@ -1637,13 +1637,13 @@ try { matchMedia("(max-width: 960px)").addEventListener("change", () => syncRail
 // below 960 the rail's button slides the whole sidebar out over the page, as Linear does in a narrow window, and the page stays
 // where it is (Seth, Dec 19: "yes like linear"). It goes back with the button, Esc, a tap anywhere off it, or a place picked in it.
 // The slide is the sidebar's own unfold (the width and labels' transitions), over the page instead of beside it (shell.html .side-over)
-export function sideOver(on) { const r = document.documentElement.classList; if (on === r.contains("side-over")) return; r.add("side-leaving"); clearTimeout(sideOver.t); sideOver.t = setTimeout(() => r.remove("side-leaving"), 460); r.toggle("side-over", on); syncRail(); } // side-leaving: its paper stays while it folds back over the page
+export function sideOver(on) { const r = document.documentElement.classList; if (on === r.contains("side-over")) return; r.add("side-leaving"); clearTimeout(sideOver.t); sideOver.t = setTimeout(() => r.remove("side-leaving"), 460); r.toggle("side-over", on); syncRail(); if (!on) dispatchEvent(new Event("north:side-q-end")); } // side-leaving: its paper stays while it folds back over the page
 try {
   // the tap that puts it back does only that, as a sheet's veil does: it doesn't also press what was under it
-  addEventListener("pointerdown", (e) => { if (document.documentElement.classList.contains("side-over") && !(e.target.closest && e.target.closest(".side"))) { sideOver(false); sideOver.eat = true; setTimeout(() => (sideOver.eat = false), 600); } }, true);
+  addEventListener("pointerdown", (e) => { if (document.documentElement.classList.contains("side-over") && !(e.target.closest && e.target.closest(".side, .rail-fly"))) { sideOver(false); sideOver.eat = true; setTimeout(() => (sideOver.eat = false), 600); } }, true);
   addEventListener("click", (e) => { if (sideOver.eat) { sideOver.eat = false; e.preventDefault(); e.stopPropagation(); } }, true);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && document.documentElement.classList.contains("side-over")) { e.stopPropagation(); sideOver(false); } }, true);
-  addEventListener("click", (e) => { if (document.documentElement.classList.contains("side-over") && e.target.closest && e.target.closest(".side .nav-row, .side .side-home, .side .acct")) setTimeout(() => sideOver(false), 0); }, true);
+  addEventListener("click", (e) => { if (document.documentElement.classList.contains("side-over") && e.target.closest && e.target.closest(".side .nav-row:not(.is-more), .side .side-home, .side .acct, .rail-fly li:not(.is-find)") /* More's pop-out belongs to the sidebar, and Search needs it out */) setTimeout(() => sideOver(false), 0); }, true);
 } catch (e) {}
 // full screen = the page's own card. The frame opens from the card's rectangle to .main's (no flying content):
 // the thread's card fades as the frame grows, the full layout fades in once it has room, and closing reverses it.
@@ -1954,12 +1954,12 @@ function ChatsRail({ chats, cur, topics, activeTopic, onPickChat, onPickTopic, o
   // them, newest first in each
   // Search is the sidebar's top line (App.jsx side-q): what you type there narrows both groups here (Seth, Dec 22)
   useEffect(() => { if (!side) return; const f = (e) => setQ(e.detail || ""); addEventListener("north:side-q", f); return () => removeEventListener("north:side-q", f); }, [side]);
-  // a group folds away under its name: hover shows the fold, a click works it, and it stays as you left it (Seth, Dec 22: "these chat
+  // a group folds away under its name: a click works it, no chevron (Seth: "no chevron"), and it stays as you left it (Seth, Dec 22: "these chat
   // convos are going to get long. i want it so you can hover over it collapses"). Folded, its name carries the count waiting on you
   const [fold, setFold] = useState(() => { try { return JSON.parse(localStorage.getItem("north:side-fold") || "{}"); } catch { return {}; } });
   const Grp = (k, t, list, row) => { const off = !!fold[k] && !qq, n = off ? list.filter((c) => c.ask).length : 0;
-    return list.length > 0 && <section className={`rc-g${off ? " is-off" : ""}`}><h6 className="sl-lb rc-h"><button type="button" aria-expanded={!off} onClick={() => setFold((f) => { const x = { ...f, [k]: !f[k] }; try { localStorage.setItem("north:side-fold", JSON.stringify(x)); } catch {} return x; })}>
-      <span>{t}</span><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 4 5 6.5 7.5 4" /></svg>{n > 0 && <em className="sl-c">{n}</em>}</button></h6>
+    return list.length > 0 && <section className={`rc-g${off ? " is-off" : ""}`}><h6 className="sl-lb rc-h"><button type="button" aria-expanded={!off} title={off ? "Show" : "Hide"} onClick={() => setFold((f) => { const x = { ...f, [k]: !f[k] }; try { localStorage.setItem("north:side-fold", JSON.stringify(x)); } catch {} return x; })}>
+      <span>{t}</span>{n > 0 && <em className="sl-c">{n}</em>}</button></h6>
       <AnimatePresence initial={false}>{!off && <motion.ul key="l" className="rc-l" style={{ overflow: "hidden" }} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.24, ease: [0.32, 0.72, 0, 1] }}>{list.map(row)}</motion.ul>}</AnimatePresence></section>; };
   if (side) { const isP = (c) => (c.ppl || []).some((w) => PEOPLE[w]), byAt = (a, b) => b.at - a.at;
     const row = (c) => { const who = isP(c) ? [...(c.ppl || []), ...(c.ags || [])] : [];

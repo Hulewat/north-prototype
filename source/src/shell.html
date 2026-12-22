@@ -71,7 +71,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .side-home { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 32px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .side-home .ws { flex: none; }
 /* search takes the line over, up to the fold */
-.side-head { position: relative; } .side-head .side-home, .side-head .side-find { transition: opacity .16s; } .side-head.is-find .side-home, .side-head.is-find .side-find { opacity: 0; pointer-events: none; }
+.side-head { position: relative; } .side-head .side-home { transition: opacity .16s; } .side-head.is-find .side-home { opacity: 0; pointer-events: none; }
 .side-q { position: absolute; left: 0; right: 44px; top: 8px; height: 32px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 10px; border-radius: 8px; background: rgba(9,53,85,.06); }
 .side-q > svg { flex: none; } .side-q input { all: unset; flex: 1; min-width: 0; font-size: 14px; font-weight: 500; color: var(--navy); } .side-q input::placeholder { color: var(--mute); font-weight: 400; }
 .side-q button { flex: none; width: 24px; height: 24px; padding: 0; display: grid; place-items: center; border: 0; border-radius: 6px; background: none; color: var(--navy); cursor: pointer; } .side-q button:hover { background: rgba(9,53,85,.06); }
@@ -129,9 +129,9 @@ kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--
 .side-chats:empty { display: none; }
 .is-rail .side-chats { opacity: 0; pointer-events: none; }
 .side .chs-col.is-side { position: static; width: auto; display: block; padding: 0; border: 0; overflow: visible; z-index: auto; }
-.rc-h button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 4px; width: 100%; height: 24px; margin: -3px 0; cursor: pointer; } /* a group's name folds it: the arrow on hover */
-.rc-h svg { flex: none; opacity: 0; transition: opacity .18s, rotate .24s cubic-bezier(.32,.72,0,1); } .rc-h:hover svg, .rc-h button:focus-visible svg { opacity: 1; } .rc-g.is-off .rc-h svg { rotate: -90deg; } .rc-h button:hover { color: var(--navy); }
-.rc-h .sl-c { margin-left: auto; } @media (hover: none) { .rc-h svg { opacity: 1; } }
+.rc-h button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 4px; width: 100%; height: 24px; margin: -3px 0; cursor: pointer; } /* a group's name folds it */
+.rc-h button:hover { color: var(--navy); }
+.rc-h .sl-c { margin-left: auto; }
 .side .chs-col.is-side .sl-none { margin: 4px 0 0; }
 .side .chs-col.is-side .chs-l.sl { margin-top: 10px; gap: 16px; overflow: visible; }
 .side .chs-col.is-side .sl-lb { margin: 0 0 4px; padding: 0 10px; font: 500 12px/18px var(--font); color: var(--mute); }
@@ -743,6 +743,7 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
 .rail-fly li { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 8px; border-radius: 6px; font-size: 13px; font-weight: 500; color: var(--navy); cursor: pointer; }
 
 .rail-fly li.is-active { color: var(--coral); }
+.rail-fly li kbd { margin-left: auto; }
 .rail-fly li em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--ink); }
 .tip:has(.tip-ask) { padding-bottom: 0; }
 .tip-ask.is-act { color: var(--navy); }
