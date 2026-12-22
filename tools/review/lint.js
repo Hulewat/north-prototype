@@ -726,6 +726,56 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       const bad = await q.evaluate(() => [...document.querySelectorAll('.board .card.list')].filter((l) => { const r = l.getBoundingClientRect(); return r.width && r.width < 300; }).flatMap((l) => [...l.querySelectorAll('.row-r')].filter((x) => x.getClientRects().length).slice(0, 1).map((x) => `${Math.round(l.getBoundingClientRect().width)}px list: "${x.textContent.trim().slice(0, 20)}" on the right of "${(x.closest('.row').querySelector('.row-l b') || {}).textContent}"`)));
       await c.close(); if (bad.length) { console.log(`\ndesk ${w} / dashboard, its board`); bad.forEach((m) => console.log(`  - a skinny list keeps its right side: ${m}`)); n += bad.length; } }
   }
+  // Dec 21's corrections, each a kind (NIGHTLY 1b; LINT_ONLY=dec21: these alone)
+  if (AREAS.includes('desk') && (!process.env.LINT_ONLY || process.env.LINT_ONLY === 'dec21')) {
+    const say = (where, bad) => { if (bad.length) { console.log(`\n${where}`); bad.forEach((m) => console.log(`  - ${m}`)); n += bad.length; } };
+    const askToday = async (q) => { await q.goto(URL); await q.waitForTimeout(2600); await q.locator('.side .nav-row:has([data-label="Ask North"])').first().click(); await q.waitForTimeout(1500);
+      await q.evaluate(() => dispatchEvent(new CustomEvent('north:talk', { detail: { text: 'What do I need to do today?' } }))); await q.waitForTimeout(7000); };
+    // 50. a page's move ends where what's under it ends (Seth, Dec 21: "have the button right aligned to the right end of the graph and
+    // everyhting else"): a text button in a page's header lines up with the right edge of the content it heads, not the window's
+    for (const w of [1024, 1440, 2560]) { const c = await b.newContext({ viewport: { width: w, height: 900 } }), q = await c.newPage(); await askToday(q);
+      const opened = await q.evaluate(() => { const A = window.__northAgents, j = A && A.jobs().find((x) => /^Rank Sam/.test(x.t)), host = document.querySelector('[data-dochost]'); if (!j || !host) return false; j.st = 'done'; j.prog = 1;
+        dispatchEvent(new CustomEvent('north:file', { detail: { job: { k: 'job-' + j.id, t: j.t, face: j.ag, id: j.id }, host, from: null } })); return true; });
+      await q.waitForTimeout(2600);
+      const bad = opened ? await q.evaluate(() => { const out = []; for (const fm of document.querySelectorAll('.fm.is-page')) {
+        const mv = [...fm.querySelectorAll('.fm-h .fm-act button')].find((x) => x.getClientRects().length && x.textContent.trim().length > 3); if (!mv) continue;
+        const blocks = [...fm.querySelectorAll('.fm-b .jw-rankc, .fm-b .jw-rank, .fm-b .sdw-work > *')].filter((x) => x.getClientRects().length && x.getBoundingClientRect().width > 200); if (!blocks.length) continue;
+        const end = Math.max(...blocks.map((x) => x.getBoundingClientRect().right)), d = Math.round(mv.getBoundingClientRect().right - end);
+        if (Math.abs(d) > 2) out.push(`a page's move ends ${d}px ${d > 0 ? 'past' : 'short of'} the content it heads ("${mv.textContent.trim()}" on ${fm.getAttribute('aria-label')})`); } return out; }) : ['(50) the finished job never opened from the conversation'];
+      await c.close(); say(`desk ${w} / a ranked list's page`, bad); }
+    // 51. the toast is the system's, centred just over the ask bar it belongs to, its Undo a plain word (Seth, Dec 21: "this should be
+    // centtered over the chat bar and remove the underline on undo"; "shouldnt we use the same toast as the system"): desktop and phone
+    { const c = await b.newContext({ viewport: { width: 1440, height: 900 } }), q = await c.newPage(); await q.goto(URL + '#your-day'); await q.waitForTimeout(2600);
+      await q.evaluate(() => dispatchEvent(new CustomEvent('north:toast', { detail: { t: 'Sam has the list. He starts with the top five.', undo: () => {} } }))); await q.waitForTimeout(700);
+      const bad = await q.evaluate(() => { const t = [...document.querySelectorAll('.chat-toast')].find((x) => x.getClientRects().length), bar = [...document.querySelectorAll('form.composer')].find((x) => x.getClientRects().length && x.getBoundingClientRect().width > 200);
+        if (!t) return ['no toast showed (the system\'s, .chat-toast)']; if (!bar) return []; const a = t.getBoundingClientRect(), k = bar.getBoundingClientRect(), out = [];
+        const dx = Math.round((a.left + a.right) / 2 - (k.left + k.right) / 2); if (Math.abs(dx) > 2) out.push(`the toast sits ${dx}px off the ask bar's centre`);
+        if (a.bottom > k.top - 2) out.push(`the toast overlaps the ask bar by ${Math.round(a.bottom - k.top + 2)}px`);
+        const u = t.querySelector('button'); if (u && /underline/.test(getComputedStyle(u).textDecorationLine)) out.push('the toast\'s move is underlined'); return out; });
+      await c.close(); say('desk 1440 / a toast on Your Day', bad); }
+    { const c = await b.newContext({ ...require('playwright').devices['iPhone 13'] }), q = await c.newPage(); await q.goto(URL); await q.waitForTimeout(3200);
+      await q.evaluate(() => dispatchEvent(new CustomEvent('north-m:toast', { detail: { t: 'Sam has the list. He starts with the top five.', act: { l: 'Undo', fn: () => {} } } }))); await q.waitForTimeout(700);
+      const bad = await q.evaluate(() => { const t = [...document.querySelectorAll('.nmc-toasts > *')].find((x) => x.getClientRects().length); if (!t) return ['no toast showed on the phone'];
+        const out = []; if (!t.classList.contains('chat-toast')) out.push(`the phone's toast is its own (${String(t.className).split(' ')[0]}), not the system's .chat-toast`);
+        const bar = [...document.querySelectorAll('.nmc-bar')].find((x) => { const r = x.getBoundingClientRect(); const at = r.height && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return at && x.contains(at); });
+        if (bar) { const a = t.getBoundingClientRect(), k = bar.getBoundingClientRect(), dx = Math.round((a.left + a.right) / 2 - (k.left + k.right) / 2);
+          if (Math.abs(dx) > 2) out.push(`the phone's toast sits ${dx}px off its ask bar's centre`); if (a.bottom > k.top - 2) out.push(`the phone's toast isn't over its ask bar (its foot is ${Math.round(a.bottom - k.top)}px from the bar's top)`); }
+        const u = t.querySelector('button'); if (u && /underline/.test(getComputedStyle(u).textDecorationLine)) out.push('the phone toast\'s move is underlined'); return out; });
+      await c.close(); say('phone 393 / a toast', bad); }
+    // 52. what you open is on top of what's there (Seth, Dec 21: "bug", the folded rail's account menu under the full chat; "the sidebar
+    // when opening in chat on smaller window goes behind the chat"): at the narrow desktop, with Ask North open, the sidebar brought out
+    // and the account menu are each the top thing where they're drawn
+    { const c = await b.newContext({ viewport: { width: 900, height: 800 } }), q = await c.newPage(); await q.goto(URL + '#your-day'); await q.waitForTimeout(2600);
+      await q.locator('.side .nav-row:has([data-label="Ask North"])').first().click().catch(() => {}); await q.waitForTimeout(1600);
+      const top = (sel) => q.evaluate((sel) => { const e = [...document.querySelectorAll(sel)].find((x) => x.getClientRects().length); if (!e) return null; const r = e.getBoundingClientRect(), pts = [[0.5, 0.3], [0.5, 0.7], [0.8, 0.5]];
+        return pts.every(([fx, fy]) => { const at = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy); return at && e.contains(at); }); }, sel);
+      const bad = [];
+      await q.locator('.acct-wrap > button').first().click().catch(() => {}); await q.waitForTimeout(700);
+      const m = await top('.acct-m'); if (m === false) bad.push('the account menu opened from the rail sits under what\'s there (the full chat)'); await q.keyboard.press('Escape'); await q.waitForTimeout(500);
+      await q.locator('[aria-label="Collapse sidebar"], [aria-label="Expand sidebar"]').first().click().catch(() => {}); await q.waitForTimeout(900);
+      const sd = await top('aside.side'); if (sd === false) bad.push('the sidebar brought out over the narrow window sits under the full chat');
+      await c.close(); say('desk 900 / Ask North, then the account menu and the sidebar', bad); }
+  }
   errs.forEach((m) => { console.log(`page error: ${m}`); n++; }); n += staticFinds.length;
   console.log(`\n${n ? `${n} finding(s)` : 'Clean'}${notes ? ` · ${notes} note(s) for Seth` : ''} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);
   await b.close(); process.exit(n ? 1 : 0);

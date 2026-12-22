@@ -502,3 +502,15 @@ the name stays --mute, smaller. Check the answer never goes navy or black.
   page's, in the page's counts ("this screen is old ux").
 - A move says its move in a word or two; a choice of two names what each does ("Let Caleb" / "Keep it", never "Hand off" beside
   "Keep it", which left Seth asking what either meant).
+
+### Choices, moves and what's opened (Seth, Dec 21)
+- **Picking between options on the phone** ("we need this to be a carrosell ... and a button that pick this one"; "no no just a back
+  and have it slected with a check mark"): one option whole at a time with the next peeking, each named by its own title (never an
+  internal label like "One ask"), no count, one button that picks the one in view; picked, it takes a check and nothing else moves:
+  no auto-close, no status flip, Back is how you leave.
+- **A page's move is where the hand is**: on the phone at the page's foot (the task page's build), and a page whose job is that one
+  move keeps only the move there, no ask bar under it ("the scroll will be so tight"). On desktop it ends where the content it heads ends.
+- **The system's parts, not a copy**: before drawing a toast, a sheet or a button on one surface, use the one the system has ("shouldnt
+  we use the same toast as the system").
+- **What you open is on top**: a menu, the sidebar brought out over a narrow window or a page over a conversation is the top thing
+  where it's drawn, and opening and closing it goes through turn() (lint 52; north-turns' "a finished job").

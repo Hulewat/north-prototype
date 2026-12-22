@@ -1,12 +1,13 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`6fbd98a`](https://github.com/Hulewat/north-prototype/commit/6fbd98a20509bf9d56c336144137dc44084848a7). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`7830954`](https://github.com/Hulewat/north-prototype/commit/7830954a88d9c84db1d791ea86f55daeafa037c9). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 864 changes over 20 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 868 changes over 21 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Mon Dec 21, 2026](#mon-dec-21-2026) | 54 | 36 | 3 |
+| [Tue Dec 22, 2026](#tue-dec-22-2026) | 1 | 1 | 0 |
+| [Mon Dec 21, 2026](#mon-dec-21-2026) | 57 | 37 | 3 |
 | [Sun Dec 20, 2026](#sun-dec-20-2026) | 44 | 31 | 4 |
 | [Sat Dec 19, 2026](#sat-dec-19-2026) | 33 | 7 | 7 |
 | [Fri Dec 18, 2026](#fri-dec-18-2026) | 54 | 23 | 4 |
@@ -27,9 +28,15 @@ Newest day first; within a day, in the order they were made. Each line is one co
 | [Thu Nov 19, 2026](#thu-nov-19-2026) | 11 | 11 | 0 |
 | [Wed Nov 18, 2026](#wed-nov-18-2026) | 31 | 28 | 4 |
 
+## Tue Dec 22, 2026
+
+1 change.
+
+- [`7830954`](https://github.com/Hulewat/north-prototype/commit/7830954a88d9c84db1d791ea86f55daeafa037c9) **product**, **checks** · The drawer (a finished job opened from a conversation): comes and goes through turn()'s over mode, drawn first, an 8px glide; the ranked chart grows only once the turn is done (it repainted its grain every frame during the slide, which froze it); north-turns opens and closes it
+
 ## Mon Dec 21, 2026
 
-54 changes. North, taken apart published as v155 to v157.
+57 changes. North, taken apart published as v155 to v158.
 
 - [`ea836a3`](https://github.com/Hulewat/north-prototype/commit/ea836a3dba0c4a49804d642ccff13dc0f3a8b258) **checks** · Overnight Dec 21, learn from the day: lint 46 (a date never breaks from its month), 47 (the system's button keeps its size wherever it's drawn), 48 (a tinted card's move has no edge of its own), 49 (Your Day's count has its rows), 49b (the hand-off card on the ask bar's edges, its move on the rows' buttons); places that open a plan row and wait for the report; handoff.js (the stack lands on In progress, the thread holds still). Each proven on the result-card build from before its fix
 - [`3a9905e`](https://github.com/Hulewat/north-prototype/commit/3a9905e237123602d386d3a397cecf60ac9168b3) **checks** · Lessons and REVIEW questions from Dec 20 evening's corrections
@@ -85,6 +92,9 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`9600c8e`](https://github.com/Hulewat/north-prototype/commit/9600c8efc73efa7c84dfcc082ec1f77173e6ef71) **spec**, **design system**, **docs**, **build** · Ship v50: the phone catches up — talking with North, the closing slide carousel, a page's move at its foot, the system toast; desktop sidebar over the chat
 - [`5f0fd56`](https://github.com/Hulewat/north-prototype/commit/5f0fd56d969effd2d462c5f59dc879ae75d15e1e) **docs** · Changes lists
 - [`893d9d0`](https://github.com/Hulewat/north-prototype/commit/893d9d0c335ad52d646e72ec2c70e76f65c628c7) **design system** · Published: North, taken apart (v157)
+- [`94a60d2`](https://github.com/Hulewat/north-prototype/commit/94a60d2c5c9aa4d88ca84baadc80e67dd3e1a35a) **docs** · Changes lists
+- [`203639e`](https://github.com/Hulewat/north-prototype/commit/203639ebad22f2d2aae51f34c952d8bbdcd81da2) **design system** · Published: North, taken apart (v158)
+- [`91d128b`](https://github.com/Hulewat/north-prototype/commit/91d128b9f9180e5d570627967603b528ead95402) **product**, **design system**, **checks**, **build** · A ranked list's page: Send Sam the list ends where the chart and list end; tonight's run takes the drawer
 
 ## Sun Dec 20, 2026
 
