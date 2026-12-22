@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`0737f86`](https://github.com/Hulewat/north-prototype/commit/0737f869817e83fdfbcabdef547a0d8e724b05df). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`2ec8585`](https://github.com/Hulewat/north-prototype/commit/2ec8585cf7728a70d8000413eeef5a78503eef15). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -1134,13 +1134,13 @@ Every file in `source/src` that's still there, by how much it changed since the 
 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
-| `shell.html` | 280 | 458 | Dec 22 |
-| `chat.jsx` | 88 | 117 | Dec 22 |
+| `shell.html` | 281 | 459 | Dec 22 |
+| `chat.jsx` | 89 | 118 | Dec 22 |
 | `App.jsx` | 67 | 117 | Dec 22 |
 | `files.jsx` | 63 | 70 | Dec 22 |
 | `teams.jsx` **new** | 52 | 52 | Dec 18 |
 | `asks.jsx` **new** | 38 | 38 | Dec 21 |
-| `mchat.jsx` | 34 | 76 | Dec 22 |
+| `mchat.jsx` | 35 | 77 | Dec 22 |
 | `goals.jsx` | 34 | 60 | Dec 22 |
 | `mday.jsx` | 32 | 36 | Dec 22 |
 | `ds.jsx` **new** | 32 | 32 | Dec 20 |
@@ -1207,6 +1207,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `motion-default.js` **new** | 1 | 1 | Dec 14 |
 | `heavy.js` **new** | 1 | 1 | Dec 17 |
 | `eqw.js` **new** | 1 | 1 | Dec 20 |
+| `snug.jsx` **new** | 1 | 1 | Dec 22 |
 | `team-art.js` | 0 | 7 | Dec 1 |
 | `mtune.js` | 0 | 7 | Dec 1 |
 | `drop.jsx` | 0 | 5 | Dec 2 |

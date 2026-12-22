@@ -1,12 +1,12 @@
 # Every change to North, day by day
 
-_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`0737f86`](https://github.com/Hulewat/north-prototype/commit/0737f869817e83fdfbcabdef547a0d8e724b05df). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit on main, merges left out: their commits are each listed), up to [`2ec8585`](https://github.com/Hulewat/north-prototype/commit/2ec8585cf7728a70d8000413eeef5a78503eef15). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
-Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 901 changes over 21 working days.
+Newest day first; within a day, in the order they were made. Each line is one commit: its message says what changed, where and why, and the hash opens its diff. The tag says what it touched: **product** is `source/src` (what engineering builds), **rules** is `DESIGN-RULES.md`, **spec** is `HANDOFF.md`, **design system** is `design-system/` (North, taken apart), **checks** is `tools/`. 905 changes over 21 working days.
 
 | Day | Changes | Product | Rules or spec |
 |---|---|---|---|
-| [Tue Dec 22, 2026](#tue-dec-22-2026) | 34 | 23 | 12 |
+| [Tue Dec 22, 2026](#tue-dec-22-2026) | 38 | 24 | 12 |
 | [Mon Dec 21, 2026](#mon-dec-21-2026) | 57 | 37 | 3 |
 | [Sun Dec 20, 2026](#sun-dec-20-2026) | 44 | 31 | 4 |
 | [Sat Dec 19, 2026](#sat-dec-19-2026) | 33 | 7 | 7 |
@@ -30,7 +30,7 @@ Newest day first; within a day, in the order they were made. Each line is one co
 
 ## Tue Dec 22, 2026
 
-34 changes. North, taken apart published as v159.
+38 changes. North, taken apart published as v159.
 
 - [`7830954`](https://github.com/Hulewat/north-prototype/commit/7830954a88d9c84db1d791ea86f55daeafa037c9) **product**, **checks** · The drawer (a finished job opened from a conversation): comes and goes through turn()'s over mode, drawn first, an 8px glide; the ranked chart grows only once the turn is done (it repainted its grain every frame during the slide, which froze it); north-turns opens and closes it
 - [`a4dfee0`](https://github.com/Hulewat/north-prototype/commit/a4dfee04d80cc113ec109c235f2e22376a60a108) **design system**, **checks**, **docs**, **build** · Refresh with films (overnight Dec 22): every card, chat preview, rule picture and film from the product as shipped Dec 21
@@ -66,6 +66,10 @@ Newest day first; within a day, in the order they were made. Each line is one co
 - [`0690b8b`](https://github.com/Hulewat/north-prototype/commit/0690b8bef632fd29511cef52b09db7a714adfe03) **product**, **design system**, **build** · The hand-off card's shimmer: a 7s pass (Seth, Dec 22)
 - [`50a22d0`](https://github.com/Hulewat/north-prototype/commit/50a22d0ce0208622ebb7212b4df552926bffdcb0) **product**, **spec**, **design system**, **checks**, **build** · The hand-off card comes alive with soft random clouds of its own blues (Seth, Dec 22)
 - [`0737f86`](https://github.com/Hulewat/north-prototype/commit/0737f869817e83fdfbcabdef547a0d8e724b05df) **docs** · What changed: v52, the lighter sidebar and the hand-off card
+- [`577df10`](https://github.com/Hulewat/north-prototype/commit/577df10cee0e6603cb201b7f3f8991ec856c3f1c) **product**, **checks**, **build** · Your message's bubble fits its words, desktop and phone (snug.jsx; lint 53) (Seth, Dec 22)
+- [`ed5d093`](https://github.com/Hulewat/north-prototype/commit/ed5d093f9fa6666d03a42847ca3c3d167169a0d1) **design system**, **docs** · Design system rebuilt from v52
+- [`4a2967b`](https://github.com/Hulewat/north-prototype/commit/4a2967bdcf46b4461fcf2e051a0632163b9681c9) **design system** · The system carries the bubble fix
+- [`2ec8585`](https://github.com/Hulewat/north-prototype/commit/2ec8585cf7728a70d8000413eeef5a78503eef15) **design system** · The system's code samples, rebuilt after the bubble fix
 
 ## Mon Dec 21, 2026
 
