@@ -948,7 +948,7 @@ export function FileModal({ f, from, onClose: onClose0, by, startFull, min, ask,
   const [go, setGo] = useState(false); useEffect(() => whenCalm(() => setGo(true)), []);
   // something to act on, opened from a conversation (a finished job, a task, a call), is a page over the chat that doesn't move itself:
   // FileHost brings it in through turn() (the one transition), which waits until it has drawn and the page is calm (data-calm, its first
-  // heavy frames done while unseen), then it glides the last 8px in as it fades (shell.html .fm.is-over[data-turn]).
+  // heavy frames done while unseen), then it rises from below as it fades, and sinks on Back (shell.html .fm.is-over[data-turn]).
   // It used to slide 360px while its chart and list were still drawing: frames dropped, it froze mid-way for half a second and landed
   // all at once, and closing stuttered the same way (Seth, Dec 21: "the opening and closing of the drawer is not working")
   const still = { style: { left: to.left, top: to.top, width: to.width, height: to.height, borderRadius: 16 }, initial: false, exit: { opacity: 0, transition: { duration: 0 } }, "data-calm": go ? "" : undefined };

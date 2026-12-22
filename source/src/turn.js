@@ -8,7 +8,7 @@
 import { flushSync } from "react-dom";
 import { SPEC } from "./motion-spec.js";
 
-let T = { leave: SPEC.turn[1].leave[1], arrive: SPEC.turn[1].arrive[1] };
+let T = { leave: SPEC.turn[1].leave[1], arrive: SPEC.turn[1].arrive[1], over: SPEC.turn[1].over[1], rise: SPEC.turn[1].rise[1][0], fade: SPEC.turn[1].fade[1][0] };
 // DialKit tunes the two live: App hands the current values in on every render
 export const tuneTurn = (t) => { if (t && t.leave && t.arrive) T = t; };
 const ms = (t) => Math.round((t.duration ?? 0.2) * 1000), bez = (t) => `cubic-bezier(${(t.ease || [0.22, 1, 0.36, 1]).join(",")})`;
@@ -46,7 +46,10 @@ const REGIONS = {
 let run = null; // the turn in progress. Asked again while it's still fading out, the last request wins
 const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
 const wait = (n) => new Promise((r) => setTimeout(r, n));
-const vars = () => { const s = document.documentElement.style; s.setProperty("--turn-leave", `${ms(T.leave)}ms`); s.setProperty("--turn-leave-e", bez(T.leave)); s.setProperty("--turn-arrive", `${ms(T.arrive)}ms`); s.setProperty("--turn-arrive-e", bez(T.arrive)); };
+const vars = () => { const s = document.documentElement.style; s.setProperty("--turn-leave", `${ms(T.leave)}ms`); s.setProperty("--turn-leave-e", bez(T.leave)); s.setProperty("--turn-arrive", `${ms(T.arrive)}ms`); s.setProperty("--turn-arrive-e", bez(T.arrive));
+  const ov = T.over || SPEC.turn[1].over[1], rise = typeof T.rise === "number" ? T.rise : SPEC.turn[1].rise[1][0];
+  s.setProperty("--turn-over", `${ms(ov)}ms`); s.setProperty("--turn-over-e", bez(ov)); s.setProperty("--turn-over-rise", `${rise}px`);
+  s.setProperty("--turn-over-fade", `${Math.round((typeof T.fade === "number" ? T.fade : SPEC.turn[1].fade[1][0]) * 1000)}ms`); };
 // marked with an attribute React doesn't own: a class added to a box React draws is wiped the next time React sets its className
 // (the chat's, as the question landed in it, showed it at full strength in the middle of the turn)
 const hide = (e) => e.setAttribute("data-turn", "hide"), show = (e) => e.setAttribute("data-turn", "show"), off = (e) => e.removeAttribute("data-turn");
@@ -89,7 +92,7 @@ export function turn(how, { change, to, ready, after, over }) {
   const me = (run = { how, change, to, ready, after, changed: false, dead: false, held: new Set(), later: [] });
   if (over) { me.done = (async () => {
     const OV = ".fm.is-page.is-over", had = new Set($$(OV)), mark = (p) => performance.mark(`turn:${how}:over-${p}`); mark("out");
-    // going: the page over it fades and slips back 8px (shell.html), then it's taken away
+    // going: the page over it fades and sinks (shell.html), then it's taken away
     if (had.size) { had.forEach(hide); await frame(); await wait(ms(T.leave)); await frame(); if (me.dead) return; }
     me.changed = true; me.changing = true; try { flushSync(() => me.change()); me.later.forEach((f) => flushSync(f)); if (me.after) flushSync(() => me.after()); } catch (err) { console.error(err); } me.changing = false; mark("change");
     // coming: the new page starts hidden (never seen half drawn), and comes in once it's drawn and the page is calm
@@ -98,7 +101,7 @@ export function turn(how, { change, to, ready, after, over }) {
     const fresh = $$(OV).filter((e) => !had.has(e)); fresh.forEach((e) => e.setAttribute("data-turn", "prep"));
     if (fresh.length) { await frame(); await frame(); if (me.dead) return;
       for (let i = 0; me.ready && !me.ready() && i < 60; i++) { await frame(); if (me.dead) return; }
-      fresh.forEach(show); mark("in"); await wait(ms(T.arrive) + 20); if (me.dead) return; fresh.forEach(off); }
+      fresh.forEach(show); mark("in"); await wait(Math.max(ms(T.arrive), ms(T.over || SPEC.turn[1].over[1]) + 34) + 20); if (me.dead) return; fresh.forEach(off); }
     // what went stays hidden until it's gone (its own exit may keep it a moment), so its last frames are never seen
     had.forEach((e) => { const t1 = performance.now(), g = () => (!e.isConnected || performance.now() - t1 > 1500 ? off(e) : setTimeout(g, 100)); g(); }); mark("done");
     if (run === me) run = null; })(); return me.done; }
