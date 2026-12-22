@@ -1,6 +1,6 @@
 import { createPortal } from "react-dom";
 import { turn, tuneTurn, turning } from "./turn.js";
-import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import React, { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PHOTOS } from "./photos.js";
 import { VoiceLayer, voice, runCommand } from "./voice.jsx";
 import { FileHost, FILE_OF, Preview, SlideThumb, showFile, showView } from "./files.jsx";
@@ -232,16 +232,21 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
   const opened = useRef(new Set()); // sections opened by a click: their rows come down into place (not on first paint)
   const TEAMS_I = NAV.findIndex((s) => s.title === "Teams");
   useEffect(() => { if (page && page.startsWith("dept:")) setOpen((o) => ({ ...o, [TEAMS_I]: true })); }, [page]);
-  // More: open while you ask for it, or while you're on one of its pages (so where you are always shows)
-  const [more, setMore0] = useState(() => { try { return localStorage.getItem("north:side-more") === "1"; } catch { return false; } });
-  const setMore = (v) => setMore0((m) => { const n = typeof v === "function" ? v(m) : v; try { localStorage.setItem("north:side-more", n ? "1" : "0"); } catch {} return n; });
-  useEffect(() => { if (page && (["agents", "health", "arr"].includes(page) || page.startsWith("dept:") || page.startsWith("metric:"))) setMore(true); }, [page]);
-  const [fly, setFly] = useState(null); // rail: a section's items fly out beside its icon
+  const [fly, setFly] = useState(null); // rail: a section's items fly out beside its icon; More's fly out beside it, open or folded
   const flyT = useRef(null);
-  const row = (it00, key) => { const it0 = it00.samOnly && who !== "sam" ? { ...it00, route: undefined } : it00; const it = { ...it0, active: it0.k === "orb" ? askOn : !askOn && !chatOn && !!it0.route && it0.route === page, /* the chat over the page: the conversation in the sidebar is the one selection, not the page under it */ ...(it0.label === "Your Day" && syncN ? { count: syncN } : {}), ...(it0.watch ? { watchN } : {}) }; return (
-    <li key={key} className={`nav-row${it.active ? " is-active" : ""}${it.k === "orb" ? " is-ask" : ""}${it.watch ? " is-watch" : ""}`} onClick={() => (it.more ? setMore((m) => !m) : it.go ? it.go() : it.route ? onNav(it.route) : it.k === "orb" && onAsk && onAsk(""))}
-      {...(it.watch && onWatch ? { onPointerLeave: () => onWatch(null) } : it.route === "files" ? { onPointerLeave: () => dispatchEvent(new Event("north:ready-leave")) } : {})}
+  // More pops out of the sidebar's edge, the rail's own flyout (chat.jsx EdgeFly), instead of opening in place under a chevron: the
+  // rest of the places and every team in one list, no list inside a list, quick (Seth, Dec 22: "is it weird to have more be an
+  // accordian instead of a hover that pops out ... the animation just seems so slow i hate the chevron too"). Hover opens it after a
+  // beat (passing over on the way to your chats doesn't), a click at once; it closes as you leave it, on a pick, or Esc
+  const MORE_NAV = NAV.filter((s) => s.more), moreRoutes = MORE_NAV.flatMap((s) => s.items.map((it) => it.route)).filter(Boolean);
+  const onMore = page && (moreRoutes.includes(page) || page.startsWith("metric:"));
+  const moreAt = (el) => { const r = el.getBoundingClientRect(); setFly({ si: "more", top: r.top, h: r.height }); };
+  useEffect(() => { if (!fly) return; const k = (e) => { if (e.key === "Escape") setFly(null); }; addEventListener("keydown", k); return () => removeEventListener("keydown", k); }, [fly]);
+  const row = (it00, key) => { const it0 = it00.samOnly && who !== "sam" ? { ...it00, route: undefined } : it00; const it = { ...it0, active: it0.k === "orb" ? askOn : it0.more ? !askOn && !chatOn && !!onMore : !askOn && !chatOn && !!it0.route && it0.route === page, /* the chat over the page: the conversation in the sidebar is the one selection, not the page under it */ ...(it0.label === "Your Day" && syncN ? { count: syncN } : {}), ...(it0.watch ? { watchN } : {}) }; return (
+    <li key={key} className={`nav-row${it.active ? " is-active" : ""}${it.k === "orb" ? " is-ask" : ""}${it.watch ? " is-watch" : ""}`} onClick={(e) => (it.more ? (clearTimeout(flyT.current), fly && fly.si === "more" ? setFly(null) : moreAt(e.currentTarget)) : it.go ? it.go() : it.route ? onNav(it.route) : it.k === "orb" && onAsk && onAsk(""))}
+      {...(it.watch && onWatch ? { onPointerLeave: () => onWatch(null) } : it.route === "files" ? { onPointerLeave: () => dispatchEvent(new Event("north:ready-leave")) } : it.more ? { onPointerLeave: () => { clearTimeout(flyT.current); flyT.current = setTimeout(() => setFly((f) => (f && f.si === "more" ? null : f)), 160); } } : {})}
       onPointerEnter={(e) => { if (it.watch && onWatch) onWatch(e.currentTarget.getBoundingClientRect());
+        if (it.more) { const el = e.currentTarget; clearTimeout(flyT.current); if (!(fly && fly.si === "more")) flyT.current = setTimeout(() => moreAt(el), 120); }
         /* hover Work: what's done and ready, right there */ if (it.route === "files" && readyN > 0) dispatchEvent(new CustomEvent("north:ready-open", { detail: { hover: true } })); const r = e.currentTarget.getBoundingClientRect(); at.current = { x: e.clientX - r.left, w: r.width }; setHover(key); }}>
       <AnimatePresence>
         {hover === key && !it.active && <NavHover key="h" o={at.current} t={M.hover.glide} />}
@@ -257,7 +262,6 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
         onClick={(e) => { e.stopPropagation(); dispatchEvent(new Event("north:ready-open")); }}><i />{readyN}<span> ready</span></motion.button>}
       {one && it.k === "orb" && needN > 0 && <motion.em key={needN} className="nav-need" title={`${needN} waiting on you`} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.3 }}>{needN}</motion.em>}
       {it.kbd && <kbd>{it.kbd}</kbd>}
-      {it.more && <motion.span className="nav-more-ch" animate={{ rotate: more ? 0 : 180 }} transition={toMotion(M.collapse)}><Icon k="chev" color={C.mute} /></motion.span>}
       {it.score != null && <span className="nav-score">{it.score}</span>}
       {it.count != null && <motion.span key={it.count} className="nav-count" title={it.watch ? `Watching ${it.count}` : `${it.count} on Monday sync`} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.4 }}>{it.count}</motion.span>}
     </li>
@@ -302,22 +306,21 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
         <button className="ibtn" aria-label="Collapse sidebar" onClick={() => { const r = document.documentElement.classList; if (matchMedia("(max-width: 960px)").matches) return sideOver(!r.contains("side-over")); /* narrow: over the page */ r.toggle("side-rail"); /* the one fold, the same everywhere, the chat included (Seth, Dec 21) */ window.dispatchEvent(new Event("north:side")); }}><Icon k="panel" size={18} color={C.navy} sw={1.25} /></button>
       </div>
       <nav>
-        {NAV.map((s, si) => s.more ? (
-          <AnimatePresence key={si} initial={false}>{more && <motion.div key="m" className="nav-more" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={toMotion(M.collapse)} style={{ overflow: "hidden" }}>
-            {secOf(s, si)}</motion.div>}</AnimatePresence>) : secOf(s, si))}
+        {NAV.map((s, si) => s.more ? null : secOf(s, si))}
       </nav>
       {createPortal(
         <AnimatePresence>
           {fly && (
             <EdgeFly key={fly.si} className="rail-fly" top={fly.top - 6} start={fly.h || 36}
               onPointerEnter={() => clearTimeout(flyT.current)} onPointerLeave={() => { flyT.current = setTimeout(() => setFly(null), 140); }}>
-              <b>{NAV[fly.si].title}</b>
-              <ul>{NAV[fly.si].items.map((it, ii) => (
+              {(fly.si === "more" ? MORE_NAV : [NAV[fly.si]]).map((sec, gi) => <Fragment key={gi}>
+              {sec.title && <b>{sec.title}</b>}
+              <ul>{sec.items.map((it, ii) => (
                 <li key={it.label} style={{ "--i": ii + 1 }} className={it.route && it.route === page ? "is-active" : ""} onClick={() => { if (it.route) { onNav(it.route); setFly(null); } }}>
                   <span className="nav-ico">{it.dot ? <i className="dot" style={{ background: it.dot }} /> : <Icon k={it.k} color={it.route && it.route === page ? C.coral : C.mute} />}</span>
                   {it.label}{it.score != null && <em>{it.score}</em>}
                 </li>
-              ))}</ul>
+              ))}</ul></Fragment>)}
             </EdgeFly>
           )}
         </AnimatePresence>, document.body)}

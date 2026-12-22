@@ -551,7 +551,7 @@ const todayList = () => {
 export const BAND_GO = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" /></svg>;
 export const BAND_DONE = <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" /></svg>;
 const Arrow = () => <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={NAVY} strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" /></svg>;
-export function Calls({ onOpen }) {
+export function Calls({ onOpen, bundle }) {
   const done = useDone();
   const [order, setOrder] = useState(() => DECISIONS().map((m) => m.k));
   const all = DECISIONS(), left = order.map((k) => all.find((m) => m.k === k)).filter((m) => m && !done.did[m.k] && !done.aside[m.k]);
@@ -566,7 +566,10 @@ export function Calls({ onOpen }) {
   const prep = meetingPrep(), openP = (p, el) => openPrep(p, el, true); // the task itself, over the phone (not its meeting)
   // the agents' takes after the calls, each the same card with the agent's face and its move in the foot ("Let Marco")
   useGoalsState(); const takes = takeItems();
-  const deck = [...left.map((m) => ({ k: m.k, m })), ...takes.map((t) => ({ k: t.k, t })), ...prep.map((p) => ({ k: p.k, p }))];
+  // on Your Day, two or more North can hand off live in the hand-off card above alone (mday.jsx HandAll): the stack is what only you
+  // can do (Seth, Dec 22: "only show tasks you need to handle and bundle everything else in handed off"), as desktop's list
+  const goes = bundle ? [...left, ...takes.filter((t) => t.can && t.act)] : [], cut = goes.length > 1 ? new Set(goes.map((x) => x.k)) : new Set();
+  const deck = [...left.filter((m) => !cut.has(m.k)).map((m) => ({ k: m.k, m })), ...takes.filter((t) => !cut.has(t.k)).map((t) => ({ k: t.k, t })), ...prep.map((p) => ({ k: p.k, p }))];
   return (
     <div className="nmc-calls">
       <AnimatePresence initial={false}>{settled.map((m) => (

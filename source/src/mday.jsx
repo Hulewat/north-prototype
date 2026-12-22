@@ -283,7 +283,7 @@ export function MDay({ onMenu, onBack, onAsk, onPage, onDraft }) {
         </header>
         <section className="mhm-sec" ref={callsR}>
           <HandAll />
-          <Calls onOpen={(m, el) => setDec({ k: m.k, from: measure(el, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b") })} />
+          <Calls bundle onOpen={(m, el) => setDec({ k: m.k, from: measure(el, ".nmc-dcard-s .nmc-pf", ".nmc-dcard-s b") })} />
         </section>
         {/* no "jobs moving" here: Work shows what's in progress and you can ask; Your Day is your day (calls, meetings, tasks) */}
         {/* the day as a calendar: the week across the top (any day, any week), then that day's hours */}

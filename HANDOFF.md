@@ -434,8 +434,10 @@ One product, laid out for the room it has. Resizing never moves you: a window na
   (a ranking's worth as the team pages' bars: the ones to call first, then the rest, each biggest first; its tip the name, the worth,
   and when it last moved, under it in the name's style), the detail, and its one move on the title's line, right
   ([`agents-concept.jsx` · `RankChart`](source/src/agents-concept.jsx), `RankGo`; the page asks `JobMove` for its move).
-- **The sidebar** (Dec 21; [`App.jsx` · `NAV`](source/src/App.jsx)): Ask North, Your Day, Dashboard, Work and More (Agents, Company
-  Health, ARR movement, Teams); then your chats in two groups, Direct messages (with people) and North, newest first
+- **The sidebar** (Dec 21; [`App.jsx` · `NAV`](source/src/App.jsx)): Ask North, Your Day, Dashboard, Work and More, which pops out of
+  the sidebar's edge (the rail's flyout, [`chat.jsx` · `EdgeFly`](source/src/chat.jsx); hover after 120ms or click, gone as you leave,
+  pick or press Esc; Dec 22) with Agents, Company Health, ARR movement and every team in one list; More is lit while you're on one of
+  them; then your chats in two groups, Direct messages (with people) and North, newest first
   ([`chat.jsx` · `ChatsRail`](source/src/chat.jsx), its `side` mode); then you, whose menu holds Settings, Mobile view and Back to Turbo.
 - **Team pages: same bones, each team's own heart.** The team, an ask scoped to it, its numbers, the one thing that team lives by
   (Sales: the deck and Practice; Marketing: what's going out; Onboarding: each new customer's first week; Customer Value:
@@ -533,7 +535,9 @@ time. The ones most often missed:
 - **Handing one off:** the tick lands and "Caleb has it" shows for a beat, then the line travels into In progress (one element in
   two places, a shared `layoutId`).
 - **Set aside (×)** removes a row with Undo for 6 seconds. It stays on its goal.
-- Three show, then "See N more": the page never becomes a long list.
+- When two or more can be handed off, they live only in the hand-off card ("8 tasks can be handed off · Hand off"); the list under it is
+  what only you can do (Dec 22). Three show, then "See N more": the page never becomes a long list. The phone's stack is the same
+  (`mchat.jsx` `Calls`, `bundle`).
 
 To find any other moment, open the matching file in `docs/behaviors/` and search for the thing's name.
 

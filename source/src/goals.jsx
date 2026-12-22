@@ -867,8 +867,13 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
   // the list counts what the title counts: hers, then what an agent can take, every one a row of its own; "See N more" is all the
   // rest of them, so three shown and N more always make the title's number (Seth, Dec 20: "All 7 of what ... and it says see 1 more")
   const openT = theirs.filter((x) => !st.own[x.id]);
-  const TOP = only ? 99 : 3, every = [...mine, ...openT], shown = more ? every : every.slice(0, TOP);
-  const leadK = (mine.find((x) => !st.own[x.id]) || {}).id;
+  // two or more North can hand off live in the hand-off card alone; the list is what only you can do (Seth, Dec 22: "maybe even only
+  // show tasks you need to handle and bundle everything else in handed off ... we have too many in your day right now"). One left
+  // over (you kept it in the plan) is a row again, as the phone's card only comes for two (mday.jsx HandAll)
+  const canGo = (x) => { const y = sayItem(x, st); return y.can && y.act; };
+  const bundle = !only && [...mine, ...theirs].filter((x) => !st.own[x.id] && canGo(x)).length > 1;
+  const TOP = only ? 99 : 3, every = [...mine, ...openT].filter((x) => !bundle || st.own[x.id] || !canGo(x)), shown = more ? every : every.slice(0, TOP);
+  const leadK = (mine.find((x) => !st.own[x.id] && every.includes(x)) || {}).id;
   const rest = Math.max(0, every.length - TOP);
   const runs = Object.values(st.run || {}).filter((r) => r.landed).sort((a, b) => b.at - a.at);
   useTick(runs.some((r) => !runDone(r)) || Object.values(st.run || {}).some((r) => !r.landed));
@@ -908,7 +913,7 @@ export function NeedsYou({ onGoal, only, from = {}, bare = false }) {
       : <motion.div key="nd" className={`nd-stg${back.current ? " is-in" : ""}`} exit={{ opacity: 0, transition: { duration: 0.2, ease: [0.4, 0, 1, 1] } }}>
       {/* first: all of them at once, then each one (Seth, Dec 20: "the hand off all should sit at the top ... its weird to have see 2
           more and then hand off all") */}
-      <AnimatePresence initial={false}>{ways.length > 0 && <TakeRow key="takes" ways={ways} total={only ? every.length : every.length + meetingTasksLeft()} onGo={handAll} />}</AnimatePresence>
+      <AnimatePresence initial={false}>{bundle && <TakeRow key="takes" ways={ways} total={[...mine, ...openT].length + meetingTasksLeft()} onGo={handAll} />}</AnimatePresence>
       <ul>
         <AnimatePresence initial={false}>{[...prep.map((p) => <PrepRow key={p.k} p={p} />), ...shown.map(row)]}</AnimatePresence>
       </ul>
