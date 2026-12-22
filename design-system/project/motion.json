@@ -212,6 +212,49 @@
       "targets": ".main, .chat-shell"
     },
     {
+      "key": "turn.over",
+      "label": "A page over the conversation rises in",
+      "type": "easing",
+      "duration": 0.6,
+      "ease": [
+        0.22,
+        1,
+        0.36,
+        1
+      ],
+      "targets": ".main, .chat-shell"
+    },
+    {
+      "key": "turn.rise",
+      "label": "...rises from, and sinks to (px below)",
+      "type": "number",
+      "value": 80,
+      "min": 0,
+      "max": 200,
+      "step": 1,
+      "targets": ".main, .chat-shell"
+    },
+    {
+      "key": "turn.fade",
+      "label": "...is solid after (s)",
+      "type": "number",
+      "value": 0.18,
+      "min": 0.05,
+      "max": 0.6,
+      "step": 0.01,
+      "targets": ".main, .chat-shell"
+    },
+    {
+      "key": "turn.chart",
+      "label": "...its chart starts at (share of the rise)",
+      "type": "number",
+      "value": 0.3,
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "targets": ".main, .chat-shell"
+    },
+    {
       "key": "tip",
       "label": "Tooltip pop-in",
       "type": "spring",
