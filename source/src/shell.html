@@ -4958,6 +4958,10 @@ html:has(.ms-wrap) .demo-land { display: none; }
 .fm-h .fm-act:has(> .jw-go.is-head) { grid-row: 2; grid-column: 2; } .fm-h:has(.jw-go.is-head) > div:first-child > h2 { grid-column: 1; }
 /* a ranking takes the page's width: the chart and the list use the room, the sentence keeps a reading measure (Seth, Dec 21: "we have so much
    room on the right and we are scrunching it up. We can make the chart bigger") */
+/* the page's move (Send Sam the list) ends where the chart and the list end, not at the window's edge: the header's right padding is
+   whatever the 1200 cap leaves, 32 when the page is narrower (Seth, Dec 21: "have the button right aligned to the right end of the graph
+   and everything else") */
+.fm:has(.sdw-page .jw-rank) .fm-h { padding-right: max(32px, calc(100% - 1232px)); } .fm:has(.sdw-page .jw-rank) .fm-h .fm-act { margin-right: 0; }
 .sdw-page .sdw:has(.jw-rank), .sdw-page .sdw-work:has(.jw-rank) { max-width: 1200px; } .sdw-page .jw:has(.jw-rank) .jw-r { max-width: 720px; }
 .jw-go .rt-b.is-did { display: inline-flex; align-items: center; gap: 6px; }
 .jw-rank { list-style: none; margin: 0; padding: 0; }
