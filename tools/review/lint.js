@@ -780,6 +780,19 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       await q.locator('[aria-label="Collapse sidebar"], [aria-label="Expand sidebar"]').first().click().catch(() => {}); await q.waitForTimeout(900);
       const sd = await top('aside.side'); if (sd === false) bad.push('the sidebar brought out over the narrow window sits under the full chat');
       await c.close(); say('desk 900 / Ask North, then the account menu and the sidebar', bad); }
+    // 53. a message's bubble is as wide as its words (Seth, Dec 22: "why is the line width so pushed over"): snug.jsx sizes it. A long
+    // message sent on the desktop and on the phone leaves no empty strip on its right
+    for (const ph of [false, true]) { const c = await b.newContext(ph ? { ...require('playwright').devices['iPhone 13'] } : { viewport: { width: 1440, height: 900 } }), q = await c.newPage(); await q.goto(URL); await q.waitForTimeout(3200); let bad = [];
+      const T = 'Can you send Sam the note about the three demos we moved to Thursday morning please?';
+      try { if (ph) { await q.locator('.mh-front').first().click({ force: true }); await q.waitForTimeout(6000); await q.locator('.nmc-bar .ed').first().click(); }
+        else { await q.getByText('Heather, Jordan, Dustin').first().click(); await q.waitForTimeout(1500); await q.locator('.chat-shell textarea:visible, .chat-shell [contenteditable=true]:visible').last().click(); }
+        await q.keyboard.type(T); await q.keyboard.press('Enter'); await q.waitForTimeout(2600);
+        bad = await q.evaluate((T) => { const all = [...document.querySelectorAll('.ch-bubble, .nmc-you > p')].filter((e) => e.offsetWidth); if (!all.some((e) => e.textContent.includes(T.slice(0, 30)))) return ['the message sent never showed'];
+          return all.map((e) => { const g = document.createRange(); g.selectNodeContents(e); const rs = [...g.getClientRects()].filter((x) => x.width > 0), gap = Math.round(e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight) - Math.max(...rs.map((x) => x.right)));
+            return gap > 8 ? `a message's bubble is ${gap}px wider than its words: "${e.textContent.trim().slice(0, 34)}"` : null; }).filter(Boolean); }, T);
+      } catch (e) { bad = [`couldn't send a message: ${String(e.message).split('\n')[0].slice(0, 100)}`]; }
+      if (process.env.LINT_SHOT) await q.screenshot({ path: `${process.env.LINT_SHOT}-${ph ? 'phone' : 'desk'}.png` });
+      await c.close(); say(`${ph ? 'phone' : 'desk 1440'} / a long message sent`, bad); }
   }
   errs.forEach((m) => { console.log(`page error: ${m}`); n++; }); n += staticFinds.length;
   console.log(`\n${n ? `${n} finding(s)` : 'Clean'}${notes ? ` · ${notes} note(s) for Seth` : ''} · ${AREAS.join(', ')} · ${Math.round((Date.now() - t0) / 1000)}s`);
