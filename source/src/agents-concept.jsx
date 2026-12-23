@@ -525,8 +525,8 @@ const LANE_N = ["Inbound", "Outbound", "New Business", "Value Delivery", "Custom
 // first, so the chart's bars read in order of money (Seth, Dec 22: "why are these the top 5? its not in order of money so its
 // confusing"). Each says why it's where it is (Seth, Dec 21: "this chart doesn't show what the title is about"). Sample brokerages
 const SAM_LIST = [
-  ["Coastline Brokers", "New team lead used Fello at her last brokerage", "$41K", "6 days ago"],
-  ["Harbor & Pine Realty", "Asked for pricing after Thursday’s webinar", "$28K", "2 days ago"],
+  ["Tidewater Brokers", "New team lead used Fello at her last brokerage", "$41K", "6 days ago"],
+  ["Pine Hollow Realty", "Asked for pricing after Thursday’s webinar", "$28K", "2 days ago"],
   ["Meridian Property Group", "Moved to Follow Up Boss, which Fello syncs with", "$23K", "9 days ago"],
   ["Summit Key Realty", "Opened the last three emails", "$19K", "5 days ago"],
   ["Ridgeview Home Team", "Rebooked the demo they missed in October", "$14K", "3 days ago"],
