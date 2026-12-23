@@ -315,3 +315,4 @@ None yet.
 - Dec 23: a chat's Topics in the side chat, and K over a chart whose tooltip is up: the bubble sits on the tooltip.
 - **ARR bars start at $20M** (Dashboard "ARR movement"; found comparing real North, Dec 23): January ($25M) draws at a quarter of December ($40M) when it was about 60%. Real North copied it. Start at $0, or use the line when the change is the point. Seth to decide.
 - Dec 23: a lint for two styles in one sentence (a text line whose inline children differ in weight or colour), run on every page. Seth: "i hate hate hate when a sentence has two different stylings".
+- Dec 23: Company Health heatmap: seven of our tiles say No target, No data or No pace. Leave out what has no data (asked of engineering in the same list).
