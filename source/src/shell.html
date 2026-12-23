@@ -107,14 +107,13 @@ nav { margin-top: 10px; }
 /* chat full screen covers the page: only Ask North reads as where you are, the page's row goes quiet (and comes back as the chat leaves) */
 .nav-active, .nav-row .nav-label, .nav-row .nav-ico svg { transition: opacity .25s ease, color .25s ease, stroke .25s ease; }
 .chat-full .nav-active { opacity: 0 !important; }
-.chat-full .nav-row.is-active, .chat-full .nav-sec .nav-row.is-active { color: #545454; }
-.chat-full .nav-row.is-active .nav-ico svg { stroke: var(--mute); }
+.chat-full .nav-row.is-active:not(.is-ask), .chat-full .nav-sec .nav-row.is-active:not(.is-ask) { color: #545454; }
+.chat-full .nav-row.is-active:not(.is-ask) .nav-ico svg { stroke: var(--mute); } /* never Chat's own mark: it's filled, so a stroke draws an outline round it (Seth, Dec 23) */
 .nav-ico { width: 20px; height: 20px; display: grid; place-items: center; flex: none; }
 .nav-label { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .orb { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffd7e0 0, var(--orb-pink) 35%, var(--orb-violet) 80%); }
 .dot { width: 6px; height: 6px; border-radius: 50%; }
 kbd { font: 500 11px var(--font); color: var(--mute); border: 0.5px solid var(--edge); border-radius: 4px; padding: 0 5px; height: 16px; line-height: 15px; }
-.nav-score { font-size: 12px; color: var(--ink); }
 .side-foot { margin-top: auto; }
 /* your conversations in the one sidebar, under its menu (chat.jsx portals ChatsRail here): it scrolls on its own between the menu
    and the foot; folded to the rail it goes with the labels (Seth, Dec 21: one sidebar, one fold) */
@@ -709,12 +708,12 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
 /* docked: the sidebar folds to its rail and the page steps aside */
 .app { transition: grid-template-columns .4s cubic-bezier(.32,.72,0,1); }
 .side { width: 232px; overflow-x: hidden; transition: width var(--side-d) var(--sx); }
-.nav-label, .ws, .side-head .ibtn:first-of-type, .nav-row kbd, .nav-score, .acct > div, .sec-head span { transition: opacity .2s; }
+.nav-label, .ws, .side-head .ibtn:first-of-type, .nav-row kbd, .acct > div, .sec-head span { transition: opacity .2s; }
 .chat-dock .app { grid-template-columns: var(--chat-dock) minmax(0, 1fr); }
 .is-rail:not(.chat-dock) .app { grid-template-columns: 64px minmax(0, 1fr); }
 .is-rail .side, .is-rail .side { width: 64px; }
-.is-rail .side :is(.nav-label, .ws, .nav-row kbd, .nav-score, .acct > div, .sec-head span),
-.is-rail .side :is(.nav-label, .ws, .nav-row kbd, .nav-score, .acct > div, .sec-head span) { opacity: 0; }
+.is-rail .side :is(.nav-label, .ws, .nav-row kbd, .acct > div, .sec-head span),
+.is-rail .side :is(.nav-label, .ws, .nav-row kbd, .acct > div, .sec-head span) { opacity: 0; }
 .is-rail .side-head > :not(.ibtn:last-child), .is-rail .side-head > :not(.ibtn:last-child) { opacity: 0; pointer-events: none; }
 .is-rail .side-head, .is-rail .side-head { padding: 0; }
 .is-rail .side-head .ibtn:last-child, .is-rail .side-head .ibtn:last-child { position: absolute; left: 4px; }
@@ -737,7 +736,6 @@ span.act.is-staple { display: inline-flex; align-items: center; cursor: default;
 
 .rail-fly li.is-active { color: var(--coral); }
 .rail-fly li kbd { margin-left: auto; }
-.rail-fly li em { margin-left: auto; font-style: normal; font-size: 12px; color: var(--ink); }
 .tip:has(.tip-ask) { padding-bottom: 0; }
 .tip-ask.is-act { color: var(--navy); }
 .tip-ask { display: flex; align-items: center; gap: 6px; margin: 8px -14px 0; padding: 8px 14px 9px; border-top: 0.5px solid var(--edge); border-radius: 0 0 8px 8px; font-size: 12px; font-weight: 500; transition: background-color .2s ease; }
@@ -1074,6 +1072,7 @@ kbd { display: inline-block; padding: 0 5px; min-width: 18px; height: 18px; line
 .hm-name small { font-size: 12px; line-height: 15px; color: var(--ink); }
 .hm-cell .hm-lab, .hm-cell .hm-v { left: 13.5px; }
 .nav-sec .nav-row.is-active { color: var(--coral); }
+.nav-sec .nav-row.is-ask.is-active { color: var(--navy); } /* Chat keeps its own navy, lit or not */
 .hm-cell { position: relative; background: var(--paper); box-shadow: inset 0 0 0 1px var(--paper); cursor: pointer; outline: none; transition: opacity .25s cubic-bezier(.22,1,.36,1), background .45s cubic-bezier(.22,1,.36,1); }
 .hm-cell .hm-lab { color: var(--sub-c, var(--ink)); }
 .hm-cell > * { opacity: var(--txt-o, 1); } /* while a square is still pale, its (possibly cream) type waits */
@@ -2814,7 +2813,7 @@ html body .agx .ask-dock.is-north .composer.is-focus { border-color: transparent
 /* folding: words go first, icons arrive after; opening: room first, words after */
 .side-anim.is-rail .side .rail-cat { transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, .12s !important; }
 .side-anim:not(.is-rail) .side :is(.sec-head, .nav-list) { transition-delay: 0s, 0s, 0s, 0s, 0s, 0s, .1s !important; }
-.side-anim:not(.is-rail) .side :is(.nav-label, .ws, .nav-row kbd, .nav-score, .acct > div, .sec-head span, .side-head > :not(.ibtn:last-child)) { transition-property: opacity, max-width, padding, margin, height, width, gap !important; transition-duration: .16s, var(--side-d), var(--side-d), var(--side-d), var(--side-d), var(--side-d), var(--side-d) !important; transition-delay: .09s, 0s, 0s, 0s, 0s, 0s, 0s !important; }
+.side-anim:not(.is-rail) .side :is(.nav-label, .ws, .nav-row kbd, .acct > div, .sec-head span, .side-head > :not(.ibtn:last-child)) { transition-property: opacity, max-width, padding, margin, height, width, gap !important; transition-duration: .16s, var(--side-d), var(--side-d), var(--side-d), var(--side-d), var(--side-d), var(--side-d) !important; transition-delay: .09s, 0s, 0s, 0s, 0s, 0s, 0s !important; }
 /* K's bar and the float are 98% opaque white: blurring what's behind them cost a frame for nothing */
 .chat-shell.is-bar, .chat-shell.is-float { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* chat decisions: "Not now" ends on the same right edge as "Step 3 of 4" */

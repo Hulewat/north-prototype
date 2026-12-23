@@ -163,7 +163,7 @@ const NAV = [
   // should have the more. do something similar to mobile")
   { title: null, items: [/* Chat, not Ask North (Seth, Dec 22: "we should change the ask north to chat") */ { k: "orb", label: "Chat" } /* no K beside it: K keeps you in the chat you're in, this starts a new one */, { k: "cal", label: "Your Day", route: "meetings" }, { k: "dash", label: "Dashboard", route: "home" }, { k: "book", label: "Work", route: "files" }, { k: "more", label: "More", more: true }] },
   { title: null, more: true, items: [{ k: "search", label: "Search", find: true, kbd: "⌘F" }, { k: "agents", label: "Agents", route: "agents" }, { k: "pulse", label: "Company Health", route: "health" }, { k: "bars", label: "ARR movement", route: "arr" }] },
-  { title: "Teams", ico: "depts", collapsed: true, more: true, items: [{ dot: C.purpleT, label: "Sales", score: 75, route: "dept:Sales" }, { dot: C.marketing, label: "Marketing", score: 100, route: "dept:Marketing" }, { dot: C.purpleT, label: "Onboarding", score: 80, route: "dept:Onboarding" }, { dot: C.marketing, label: "Customer Value", score: 91, route: "dept:Customer Value" }, { dot: C.mute, label: "RevOps", route: "dept:RevOps" }, { dot: C.marketing, label: "Product & Eng", score: 92, route: "dept:Product & Eng" }] },
+  { title: "Teams", ico: "depts", collapsed: true, more: true, items: [{ dot: C.purpleT, label: "Sales", route: "dept:Sales" }, { dot: C.marketing, label: "Marketing", route: "dept:Marketing" }, { dot: C.purpleT, label: "Onboarding", route: "dept:Onboarding" }, { dot: C.marketing, label: "Customer Value", route: "dept:Customer Value" }, { dot: C.mute, label: "RevOps", route: "dept:RevOps" }, { dot: C.marketing, label: "Product & Eng", route: "dept:Product & Eng" }] },
 ];
 // a rounded pill that opens sideways out of the cursor point; corners stay round the whole way
 function NavHover({ o, t }) {
@@ -262,7 +262,6 @@ function Sidebar({ M, intro, page, onNav, syncN = 0, onAsk, askOn = false, chatO
         onClick={(e) => { e.stopPropagation(); dispatchEvent(new Event("north:ready-open")); }}><i />{readyN}<span> ready</span></motion.button>}
       {one && it.k === "orb" && needN > 0 && <motion.em key={needN} className="nav-need" title={`${needN} waiting on you`} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.3 }}>{needN}</motion.em>}
       {it.kbd && <kbd>{it.kbd}</kbd>}
-      {it.score != null && <span className="nav-score">{it.score}</span>}
       {it.count != null && <motion.span key={it.count} className="nav-count" title={it.watch ? `Watching ${it.count}` : `${it.count} on Monday sync`} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", visualDuration: 0.3, bounce: 0.4 }}>{it.count}</motion.span>}
     </li>
   ); };

@@ -828,6 +828,8 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
       await q.locator('.side .nav-row.is-more').first().click().catch(() => {}); await q.waitForTimeout(700);
       const flyF = await face('.efly.rail-fly li:not(.is-active)'), flyG = await face('.efly.rail-fly b');
       if (!flyF) bad.push('More never opened'); else { if (rowF && flyF !== rowF) bad.push(`More's rows aren't the sidebar's (${flyF}, the sidebar ${rowF})`); if (grpF && flyG && flyG !== grpF) bad.push(`More's group name isn't the sidebar's (${flyG}, the sidebar ${grpF})`); }
+      // a row's end carries nothing you'd have to be told the meaning of (Seth, Dec 23: the teams' bare 75, 100, 80)
+      (await q.evaluate(() => [...document.querySelectorAll('.efly.rail-fly li')].map((e) => [...e.querySelectorAll('em, span')].map((x) => x.textContent.trim()).find((t) => /^\d+$/.test(t)) && e.textContent.trim()).filter(Boolean))).forEach((t) => bad.push(`More's "${t}" ends in a bare number`));
       await q.keyboard.press('Escape'); await q.mouse.move(w / 2, 500); await q.waitForTimeout(500);
       const chev = await q.evaluate(() => [...document.querySelectorAll('.side .nav-row svg path, .side .rc-h svg path')].filter((p) => p.getClientRects().length).map((p) => p.getBBox()).filter((x) => { const r = Math.min(x.width, x.height) / Math.max(x.width, x.height); return Math.max(x.width, x.height) <= 7 && r > 0.4 && r < 0.62; }).length);
       if (chev) bad.push(`${chev} chevron${chev === 1 ? '' : 's'} in the sidebar`);
@@ -840,6 +842,12 @@ const staticFinds = (() => { const css = require('fs').readFileSync(path.resolve
         const g = await q.evaluate(() => { const h = [...document.querySelectorAll('.side .rc-h')].filter((x) => x.getClientRects().length).map((x) => x.getBoundingClientRect()); return h.length > 1 ? Math.round(h[1].top - h[0].bottom) : 0; });
         if (g > 8) bad.push(`two folded groups' names sit ${g}px apart (a row's gap)`); }
       await c.close(); say(`desk ${w} / the sidebar`, bad); }
+    // 56b. North's mark is filled: lit or not, nothing strokes an outline round it, and Chat's word keeps its navy (Seth, Dec 23: "when selected
+    // there is a weird salmon outline around the ask north icon")
+    { const [c, q] = await at(1440, '#dashboard'), bad = [], look = () => q.evaluate(() => { const e = document.querySelector('.side .nav-row.is-ask'), p = e.querySelector('.nav-ico path'); return [getComputedStyle(p).stroke, getComputedStyle(e.querySelector('.nav-label')).color]; });
+      const rest = await look(); await q.locator('.side .nav-row.is-ask').first().click(); await q.mouse.move(800, 450); await q.waitForTimeout(1600); const lit = await look();
+      if (lit[0] !== 'none') bad.push(`Chat's mark is outlined (${lit[0]}) when Chat is lit`); if (lit[1] !== rest[1]) bad.push(`Chat's word turns ${lit[1]} when lit (${rest[1]} at rest)`);
+      await c.close(); say('desk 1440 / Chat, lit', bad); }
     // 57. what you call up from anywhere appears where you're looking: Search in the middle of the page (Seth, Dec 22: "i had to search for it lol")
     for (const w of [900, 1440, 2560]) { const [c, q] = await at(w, '#dashboard'); await q.evaluate(() => dispatchEvent(new CustomEvent('north:find'))); await q.waitForTimeout(700);
       const bad = await q.evaluate(() => { const f = document.querySelector('.fc'); if (!f) return ['Search (More, or \u2318F) opened nothing']; const r = f.getBoundingClientRect(), d = Math.round((r.left + r.right) / 2 - innerWidth / 2), out = []; if (Math.abs(d) > 2) out.push(`Search opens ${d}px off the middle of the page`); if (r.top < innerHeight * 0.08 || r.top > innerHeight * 0.4) out.push(`Search opens ${Math.round(r.top)}px down a ${innerHeight}px page`); if (!f.contains(document.activeElement)) out.push('Search opens without your cursor in it'); return out; });

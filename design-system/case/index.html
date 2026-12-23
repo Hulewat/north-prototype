@@ -626,7 +626,6 @@ pre.spec-out .s { color: var(--teal); }
   background-image: linear-gradient(95deg, var(--navy) 0%, var(--navy) 34%, #4a86b2 42%, #8db7d8 50%, #2fa0a2 58%, var(--navy) 66%, var(--navy) 100%); background-size: 300% 100%; background-position: 92% 0;
   animation: nm-text 6s cubic-bezier(.45, 0, .3, 1) infinite; }
 .bo-ask.is-fast .at::after { animation-duration: 2.4s; }
-.bo-ask kbd { display: inline-block; margin-left: 8px; min-width: 56px; height: 56px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--edge); background: #fff; font: 500 34px/54px var(--f); color: var(--navy); text-align: center; }
 /* the ring, close up */
 .bo-ring iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: transparent; }
 /* voice on glass */
@@ -656,7 +655,7 @@ pre.spec-out .s { color: var(--teal); }
 .bo-n b { font-size: 120px; line-height: 1; font-weight: 500; letter-spacing: -.04em; color: var(--navy); font-variant-numeric: tabular-nums; }
 .bo-n span { font-size: 17px; line-height: 24px; color: var(--ink); }
 @media (max-width: 1000px) {
-  .bo { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: none !important; grid-template-rows: none !important; grid-auto-rows: 300px; height: auto !important; } .bo > * { grid-area: auto; grid-column: span 2; } .bo-ask .at { font-size: 40px; } .bo-ask .ak svg { width: 52px; height: 52px; } .bo-ask kbd { min-width: 44px; height: 44px; font-size: 26px; line-height: 42px; } }
+  .bo { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: none !important; grid-template-rows: none !important; grid-auto-rows: 300px; height: auto !important; } .bo > * { grid-area: auto; grid-column: span 2; } .bo-ask .at { font-size: 40px; } .bo-ask .ak svg { width: 52px; height: 52px; } }
 .bnh { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 340px; grid-auto-flow: dense; gap: 1px; background: var(--line); border-bottom: 1px solid var(--line); } /* what North does */
 .bnh > * { position: relative; grid-column: span var(--c); grid-row: span var(--r); min-width: 0; min-height: 0; background: var(--paper); overflow: hidden; }
 .bnh > * > .bn-l { opacity: 0; } .bnh > :hover > .bn-l { opacity: 1; } .bnh > .bn-go { cursor: pointer; }
@@ -1558,7 +1557,7 @@ addEventListener("keydown", (e) => { if (e.key === "Tab") document.documentEleme
       + `</div><div class="bo bo-b">`
       + box("bo-ring", "rg", lb("Ring") + `<iframe data-src="kit/components/Ring/preview.html" scrolling="no" tabindex="-1" title="Ring"></iframe>` + nk("94 wedges · 80.8% drawn"), "c-Ring")
       + AG("is-wide", "ar", "Arthur", "orin-walrus", "Writing, on Orin's team", "#cdd7ea", "#1f3f6e", 0.9)
-      + box("bo-ask", "as", lb("Ask North") + `<div class="ak">${ASKM}<span class="at" data-label="Ask North">Ask North</span><kbd>K</kbd></div>` + nk("light through the word, every 6s"), "ask-bubble")
+      + box("bo-ask", "as", lb("Chat") + `<div class="ak">${ASKM}<span class="at" data-label="Chat">Chat</span></div>` + nk("light through the word, every 6s"), "c-Sidebar")
       + box("bo-cal", "cal", lb("Calendar") + `<canvas></canvas>` + nk("the week, the month, a day: each meeting finds its place"), "c-Calendar")
       + box("bo-hov", "hv", lb("Hover") + `<div class="rows">${[["day", "Your Day"], ["dash", "Dashboard"], ["work", "Work"]].map(([k, n]) => `<div class="r"><span class="f"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICO[k]}</svg><b>${n}</b></div>`).join("")}</div>${ARROW("#fefbf9", "#093555")}` + nk("an 18px seed at the pointer grows to the row in 0.5s"), "f-motion", "", "", "hover")
       + box("bo-vx", "vx", lb("Voice") + `<i class="wb wb1"></i><i class="wb wb2"></i><i class="wb wb3"></i><canvas></canvas><div class="ln"><span class="ph">Listening…</span></div>` + nk("each word you say kicks the meter"), "c-ChatBar")
