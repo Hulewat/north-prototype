@@ -399,8 +399,8 @@ what it adds, one full-width row each; never one that adds nothing) and Remove o
 pointer does: slide along the bars to read each part, on the caption's line under them, and the slider follows from wherever you
 touch it. A drag on a chart never opens the menu (`mobile.jsx` `down`). A try opens at its question.
 What you type for a move of your own grows its row down, never sideways. How many AEs says "20 of 40 demos", with each label where its number
-is (what the hires need under the coral bar, "40 a month" where the 40 end) and a centred 1 hire / 2 hires / 3 hires. North's pick is always there, lit while your choice
-matches it; pressed again it goes back to yours. On the phone a chat moves up the list when something is said in it, never when it's opened.
+is (what the hires need under the coral bar, "40 a month" where the 40 end) and a centred 1 hire / 2 hires / 3 hires. North's pick is always there, always outlined, also
+when your choice matches it; pressed again it goes back to yours. On the phone a chat moves up the list when something is said in it, never when it's opened.
 
 - **The headline is the number that decides it,** and it counts to its new value. It never says a verdict ("Enough demos").
 - **Every choice changes the chart, in place.** Marks slide and the chart opens wider when more is added; nothing repaints, and the chat holds still.
