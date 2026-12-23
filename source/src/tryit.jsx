@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { motion, AnimatePresence } from "motion/react";
 import { C, SERIES, prefersReduced } from "./lib.js";
 import { NorthLogo } from "./marks.jsx";
+import { TipBody } from "./visuals.jsx";
 import { Seg2 } from "./meetings.jsx";
 import { M as TM } from "./tryit-motion.js";
 
@@ -64,7 +65,7 @@ const hireSay = (s) => (s.n === 1 ? "20 demos a month would still go to nobody."
 const CALLS = {
   path: { move: (s) => (s.plan.length ? "Go with these" : null), pick: { plan: PICK, last: "save", miss: "" }, isPick: (s) => s.plan.length === PICK.length && PICK.every((k) => s.plan.includes(k)),
     done: (s) => { const who = [...new Set(s.plan.map((k) => moveOf(s, k).who))]; return `${and(who)} ${who.length > 1 || who[0] === "You" ? "have" : "has"} it. On Nov 11 I’ll show you where it’s landing, beside the ${lands(total(s))} you saw here.`; } },
-  sam: { move: (s) => (s.d <= EVEN ? "Keep Sam" : "Move Sam"), pick: { d: 4.5, pick: true }, isPick: (s) => !!s.pick,
+  sam: { move: (s) => (s.d <= EVEN ? "Keep Sam" : "Move Sam"), pick: { d: 4.5, pick: true }, isPick: (s) => s.d === 4.5,
     done: (s) => (s.d <= EVEN ? "Sam stays on Inbound. On Nov 11 I’ll show you where both teams are." : `Caleb has it. If Sam’s booking under ${perDay(EVEN)} a day on Nov 11, I’ll bring this back to you.`) },
   hire: { move: (s) => (s.n ? `Hire ${["", "one", "two", "three", "four"][s.n]}` : null), pick: { n: 2 }, isPick: (s) => s.n === 2,
     done: (s) => `Heather has it. They start in January, and I’ll show you how many demos each one really runs.` } };
@@ -75,6 +76,18 @@ function useTween(to) { const [v, setV] = useState(to), r = useRef(to);
     const f = (t) => { const x = Math.min(1, (t - t0) / (TM.count * 1000)), e = 1 - Math.pow(1 - x, 3); r.current = from + (to - from) * e; setV(r.current); if (x < 1) raf = requestAnimationFrame(f); };
     raf = requestAnimationFrame(f); return () => cancelAnimationFrame(raf); }, [to]);
   return v; }
+
+// the chart answers the pointer, as every chart does: point at a bar and its part's name and figure come up in the product's tooltip while the
+// rest steps back to 45%. Each tick carries its part (data-k); on the phone a tap shows it for a moment
+function Read({ tips, className, children }) {
+  const ref = useRef(null), t = useRef(0), [h, setH] = useState(null), tip = h && tips[h.k];
+  const at = (e) => { const box = ref.current.getBoundingClientRect(), xs = [...ref.current.querySelectorAll("[data-k]")]; let best = null, d = 1e9;
+    xs.forEach((x) => { const r = x.getBoundingClientRect(), c = Math.abs(r.left + r.width / 2 - e.clientX); if (r.width > 0.5 && c < d) { d = c; best = x; } }); const k = best && best.dataset.k; if (!k || !tips[k]) { setH(null); return; }
+    const mine = xs.filter((x) => x.dataset.k === k).map((x) => x.getBoundingClientRect()), l = Math.min(...mine.map((r) => r.left)), rt = Math.max(...mine.map((r) => r.right)); setH({ k, x: Math.max(74, Math.min(box.width - 74, (l + rt) / 2 - box.left)) }); };
+  useEffect(() => { ref.current && ref.current.querySelectorAll("[data-k]").forEach((x) => x.classList.toggle("is-off", !!tip && x.dataset.k !== h.k)); });
+  useEffect(() => () => clearTimeout(t.current), []);
+  return <div ref={ref} className={`try-read ${className || ""}`} onPointerMove={(e) => e.pointerType === "mouse" && at(e)} onPointerLeave={(e) => e.pointerType === "mouse" && setH(null)} onClick={(e) => { at(e); clearTimeout(t.current); if (matchMedia("(hover: none)").matches) t.current = setTimeout(() => setH(null), 1800); }}>{children}
+    <AnimatePresence>{tip && <motion.div key="t" className="tip tip-level try-tip" role="tooltip" initial={{ opacity: 0, scale: 0.96, left: h.x }} animate={{ opacity: 1, scale: 1, left: h.x }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: 0.18, left: { type: "spring", visualDuration: 0.2, bounce: 0 } }} style={{ x: "-50%", transformOrigin: "50% 100%" }}><TipBody id={h.k} eyebrow={tip[0]} title={tip[1]} act={false} /></motion.div>}</AnimatePresence></div>; }
 
 const Big = ({ v }) => <div className="cc-big try-big"><span>{v}</span></div>;
 
@@ -88,10 +101,11 @@ function PathPlot({ s, plan, phone }) {
   plan.forEach((k, r) => { const to = acc + worth(s, k, plan); for (let i = 0; i < N; i++) if (mid(i) > acc && mid(i) <= to) own[i] = r; acc = to; });
   if (acc > PLAN && own[pi + 1] === -2) own[pi + 1] = plan.length - 1;
   const x = pi * P + TW / 2, trying = plan !== s.plan;
-  return <div className="try-land"><svg className="try-ticks" viewBox={`0 0 723 ${TH}`} preserveAspectRatio="none" role="img" aria-label={`Lands at ${lands(total(s, plan))} against the $40.03M plan`}>
-    {own.map((o, i) => <g key={i}><rect className="try-tk0" x={i * P} y="0" width={TW} height={TH} rx="1" />
+  const tips = { base: ["October’s rate, no moves", lands(0)], plan: ["The plan", "$40.03M"], ...Object.fromEntries(plan.map((k, r) => [`m${r}`, [moveOf(s, k).l, `+${money(worth(s, k, plan))}`]])) };
+  return <div className="try-land"><Read tips={tips}><svg className="try-ticks" viewBox={`0 0 723 ${TH}`} preserveAspectRatio="none" role="img" aria-label={`Lands at ${lands(total(s, plan))} against the $40.03M plan`}>
+    {own.map((o, i) => <g key={i} data-k={i === pi ? "plan" : o === -1 ? "base" : o >= 0 ? `m${o}` : ""}><rect className="try-tk0" x={i * P} y="0" width={TW} height={TH} rx="1" />
       <rect className="try-tk" x={i * P} y="0" width={TW} height={TH} rx="1" fill={i === pi ? C.coral : o < 0 ? C.navy : colOf(o)} filter="url(#grain)" style={{ transform: `scaleY(${i === pi || o > -2 ? 1 : 0})`, opacity: trying && i !== pi && o >= 0 && !s.plan.includes(plan[o]) ? 0.4 : 1, "--d": Math.abs(i - pi) }} /></g>)}
-  </svg><p><span>$38.5M</span><b style={{ left: `${(x / 723) * 100}%` }}>$40.03M plan</b><span>$41M</span></p></div>; }
+  </svg></Read><p><span>{lands(0)} as is</span><b style={{ left: `${(x / 723) * 100}%` }}>$40.03M plan</b><span>$41M</span></p></div>; }
 const COLS = [SERIES[1], SERIES[2], SERIES[3], C.purpleT, C.marketing] /* five at most, five colours: one never means two moves */, colOf = (r) => COLS[r % COLS.length];
 
 // the row opens to buttons, each with what it would bring in this one's place, then Remove (Seth, Dec 23: "make it feel like buttons")
@@ -127,7 +141,7 @@ function Path({ s, phone }) {
 // 0 to 140% of target, so the target stands in the same place on each, one full bar in coral
 function Team({ l, t, add, phone }) { const n = phone ? 28 : 56, a = pctOf(t), b = useTween(t.now + add), to = pctOf(t, add), at = (i) => ((i + 0.5) / n) * 140, gi = Math.round((100 / 140) * n) - 1;
   return <div className="try-vs"><b>{l}</b><p><em><s>{cash(t.now)}</s><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-label="to"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5" /></svg>{cash(b)}</em></p>
-    <div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${i === gi ? " is-pace" : at(i) <= Math.min(a, to) ? " is-on" : at(i) <= to ? " is-add" : at(i) <= a ? " is-less" : ""}`} style={{ "--d": i }} />)}</div>
+    <Read tips={{ now: [add < 0 ? "Without Sam" : "Today", cash(add < 0 ? t.now + add : t.now)], add: ["Sam adds", `+${cash(add)}`], less: ["Goes with Sam", `−${cash(-add)}`], goal: ["Target", cash(t.goal)] }}><div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} data-k={i === gi ? "goal" : at(i) <= Math.min(a, to) ? "now" : at(i) <= to ? "add" : at(i) <= a ? "less" : ""} className={`grain${i === gi ? " is-pace" : at(i) <= Math.min(a, to) ? " is-on" : at(i) <= to ? " is-add" : at(i) <= a ? " is-less" : ""}`} style={{ "--d": i }} />)}</div></Read>
     <p className="try-cap"><b style={{ left: `${((gi + 0.5) / n) * 100}%` }}>{cash(t.goal)} target</b></p></div>; }
 function Sam({ s, phone }) {
   const n = phone ? 25 : 50, on = Math.round((s.d / DAY) * n);
@@ -140,15 +154,15 @@ function Sam({ s, phone }) {
   </>; }
 
 // one question: how many AEs cover the 40 demos nobody can run. A tick is a demo, each AE's 20 in its own colour with its name under it, and
-// what's left says it goes to nobody. How many is picked, never stacked as rows, so the card keeps one height (Seth, Dec 23: "what is sam in
+// what's left says it goes to nobody. A third AE slides in as 20 empty places: more people, no more demos, so three never looks like two. How many is picked, never stacked as rows, so the card keeps one height (Seth, Dec 23: "what is sam in
 // here? its communicating so much")
 function Hire({ s, phone }) {
-  const N = NEED, P = 723 / N, TW = P * 0.69, h = useTween(held(s)), short = s.n * FULL < NEED;
+  const h = useTween(held(s)), short = s.n * FULL < NEED;
   return <>
     <Big v={`${Math.round(h)} of ${NEED} demos`} />
-    <div className="try-land"><svg className="try-ticks" viewBox={`0 0 723 ${TH}`} preserveAspectRatio="none" role="img" aria-label={`${held(s)} of ${NEED} demos a month have someone to run them`}>{Array.from({ length: N }, (_, i) => { const a = Math.floor(i / FULL);
-      return <g key={i}><rect className="try-tk0" x={i * P} y="0" width={TW} height={TH} rx="1" /><rect className="try-tk" x={i * P} y="0" width={TW} height={TH} rx="1" fill={colOf(a)} filter="url(#grain)" style={{ transform: `scaleY(${a < s.n ? 1 : 0})`, "--d": i % FULL }} /></g>; })}</svg>
-      <p className="is-half"><span>AE 1 runs 20</span><AnimatePresence mode="popLayout" initial={false}><motion.span key={short ? "n" : "a"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{short ? "20 with nobody" : "AE 2 runs 20"}</motion.span></AnimatePresence></p></div>
+    <Read className={`try-aes${s.n > 2 ? " is-three" : ""}`} tips={{ a0: ["AE 1", "20 demos"], a1: short ? ["Nobody to run them", "20 demos"] : ["AE 2", "20 demos"], a2: ["AE 3", "No demos left"] }}>{[0, 1, 2].map((a) => <span key={a} aria-hidden={a === 2 && s.n < 3}>
+      <span className="try-lb">{Array.from({ length: FULL }, (_, i) => <i key={i} data-k={`a${a}`} className={`grain${a > 1 ? " is-idle" : a < s.n ? " is-on" : ""}`} style={{ "--d": i, ...(a < 2 && a < s.n ? { backgroundColor: colOf(a) } : {}) }} />)}</span>
+      <AnimatePresence mode="popLayout" initial={false}><motion.small key={a === 1 && short ? "n" : "a"} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{a === 0 ? "AE 1 runs 20" : a === 1 ? (short ? "20 with nobody" : "AE 2 runs 20") : "AE 3 has none"}</motion.small></AnimatePresence></span>)}</Read>
     <div className="try-ask is-row"><b>New AEs</b><Seg2 v={s.n} set={(n) => set("hire", { n })} opts={[[1, "One"], [2, "Two"], [3, "Three"]]} label="New AEs" /></div>
     <div className="try-ask is-row"><b>Cost, from January</b><em>${s.n * 12}K a month</em></div>
   </>; }
@@ -163,7 +177,7 @@ export function TryIt({ k, phone }) { const s = useTry(k), V = VIEW[k];
   return <div className={`try${phone ? " is-phone" : ""}`} {...still}><V s={s} phone={phone} /></div>; }
 // what North says back, under the buttons with its mark: it's about the whole plan, not one row, and the buttons never move for it
 // (Seth, Dec 23: "maybe its under the buttons and has a north icon next to it"). It opens its own room under everything, so nothing you were looking at moves
-export function TrySay({ k, phone }) { const s = useTry(k), say = s.done ? CALLS[k].done(s) : sayOf(k, s);
+export function TrySay({ k, phone }) { const s = useTry(k), own = !s.done && s.tried && !s.mine && CALLS[k].isPick(s) /* you got to North's pick yourself: its button goes, so it says why */, say = s.done ? CALLS[k].done(s) : `${own ? "That’s my pick too. " : ""}${sayOf(k, s)}`;
   return <AnimatePresence initial={false}>{say && <motion.div key="say" className={`try-say${phone ? " is-phone" : ""}`} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}>
     <div><NorthLogo size={20} /><AnimatePresence mode="popLayout" initial={false}><motion.p key={say} initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: TM.out } }} transition={{ duration: TM.fade }}>{say}</motion.p></AnimatePresence></div></motion.div>}</AnimatePresence>; }
 // the moves, in the answer's row on desktop (left, the icons right) and at the card's foot on the phone: the call, and North's own pick beside it
