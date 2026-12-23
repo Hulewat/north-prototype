@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`d39b2d2`](https://github.com/Hulewat/north-prototype/commit/d39b2d25ca761d4c65c2524c6d0cbb66a3d5c91a). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`65c57a1`](https://github.com/Hulewat/north-prototype/commit/65c57a11d73e951539bc4bf5e642b6a73bab0ac3). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -20,7 +20,7 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [Tooltip](#tooltip) | Charts | 29 | 34 | Dec 23 |
 | [MetricTile](#metrictile) | Data | 28 | 31 | Dec 23 |
 | [GoalTiles](#goaltiles) | Data | 6 | 12 | Dec 18 |
-| [Card](#card) | Surfaces | 37 | 63 | Dec 23 |
+| [Card](#card) | Surfaces | 38 | 64 | Dec 23 |
 | [Sidebar](#sidebar) | Surfaces | 34 | 47 | Dec 23 |
 | [Deck](#deck) | Cards | 9 | 10 | Dec 22 |
 | [NeedsYou](#needsyou) | Cards | 27 | 51 | Dec 23 |
@@ -46,7 +46,7 @@ The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES
 | [GoogleChat](#googlechat) | Chat | 16 | 18 | Dec 22 |
 | [ChatBar](#chatbar) | Chat | 16 | 21 | Dec 21 |
 | [TopBar](#topbar) | Phone | 9 | 17 | Dec 19 |
-| [Menu](#menu) | Phone | 6 | 16 | Dec 22 |
+| [Menu](#menu) | Phone | 7 | 17 | Dec 23 |
 | [Sheet](#sheet) | Phone | 14 | 16 | Dec 23 |
 | [Field](#field) (and EmailField, PhoneField, AmountField, SelectField) | Fields | 9 | 9 | Dec 20 |
 
@@ -304,8 +304,9 @@ Data. Lives in `App.jsx` KeyMetrics, `mhome.jsx` MGoals, any line naming `.k-her
 
 ## Card
 
-Surfaces. Lives in `App.jsx` ArrChart, any line naming `.card`, `.surface`, `.card-head`, `.card-head-r`, `.card-foot`. [Its README](../../design-system/project/components/Card/README.md). 37 changes since the Dec 2 handoff, 63 in all.
+Surfaces. Lives in `App.jsx` ArrChart, any line naming `.card`, `.surface`, `.card-head`, `.card-head-r`, `.card-foot`. [Its README](../../design-system/project/components/Card/README.md). 38 changes since the Dec 2 handoff, 64 in all.
 
+- Dec 23 · [`65c57a1`](https://github.com/Hulewat/north-prototype/commit/65c57a11d73e951539bc4bf5e642b6a73bab0ac3) Phone: opening a chat never moves it; older chats open finished. Try it: North's pick is always there, lit when it's yours too
 - Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) How North answers (rules and handoff), a target per month, one lit row beside a page, a chart's tooltip opens K's bubble, table rows no longer make a subject
 - Dec 23 · [`7a5e064`](https://github.com/Hulewat/north-prototype/commit/7a5e064278dc29cd667e1690df10a97f61dabc1d) Try it: swap choices are buttons, a move is typed in its row, North's pick always there, North speaks under the buttons with its mark
 - Dec 23 · [`0e33a4b`](https://github.com/Hulewat/north-prototype/commit/0e33a4b9501c8b3330b5035fad7f69ab03a93c26) Preview: try it before you commit (Path to $40M, moving Sam, hiring AEs), desktop and phone
@@ -1097,8 +1098,9 @@ Phone. Lives in any line naming `.nmc-top`, `.mwk-bar`, `.mwk-top`. [Its README]
 
 ## Menu
 
-Phone. Lives in `mobile.jsx` Menu. [Its README](../../design-system/project/components/Menu/README.md). 6 changes since the Dec 2 handoff, 16 in all.
+Phone. Lives in `mobile.jsx` Menu. [Its README](../../design-system/project/components/Menu/README.md). 7 changes since the Dec 2 handoff, 17 in all.
 
+- Dec 23 · [`65c57a1`](https://github.com/Hulewat/north-prototype/commit/65c57a11d73e951539bc4bf5e642b6a73bab0ac3) Phone: opening a chat never moves it; older chats open finished. Try it: North's pick is always there, lit when it's yours too
 - Dec 22 · [`2b7ef51`](https://github.com/Hulewat/north-prototype/commit/2b7ef51fe7d7ef0fcb665159c88e3ca0a0e722d1) The sidebar: Chat (was Ask North); search takes the top line over; a plus on Direct messages and North as you hover them, the first with the people to message; only the conversation is lit when you're in one (Seth, Dec 22)
 - Dec 21 · [`3275029`](https://github.com/Hulewat/north-prototype/commit/3275029809c28e839a30985f3732c4437fa4f5b5) Phone: voice talk-back in the ask bar, the closing slide picked on the task page, system toast over the foot, demo list leads with the call and holds Send at the foot, card rows come on in turn, Direct messages/North menu
 - Dec 21 · [`27ca76e`](https://github.com/Hulewat/north-prototype/commit/27ca76e38e0749be1fd38900af50b10ee2f1b74c) Audit fixes: files beside the talk with a × (no fold glyph), three icons under an answer (Google Chat and downloads in Share), the tray on the latest answer, Bring in as a line, the Watch tip goes on any click, asking again goes back to the conversation, no @ hint line, phone menu: Chats first
@@ -1159,15 +1161,15 @@ Every file in `source/src` that's still there, by how much it changed since the 
 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
-| `shell.html` | 306 | 484 | Dec 23 |
+| `shell.html` | 307 | 485 | Dec 23 |
 | `chat.jsx` | 103 | 132 | Dec 23 |
 | `App.jsx` | 70 | 120 | Dec 23 |
 | `files.jsx` | 63 | 70 | Dec 22 |
 | `teams.jsx` **new** | 52 | 52 | Dec 18 |
-| `mchat.jsx` | 41 | 83 | Dec 23 |
+| `mchat.jsx` | 42 | 84 | Dec 23 |
 | `asks.jsx` **new** | 38 | 38 | Dec 21 |
 | `goals.jsx` | 35 | 61 | Dec 23 |
-| `mobile.jsx` | 33 | 64 | Dec 23 |
+| `mobile.jsx` | 34 | 65 | Dec 23 |
 | `ds.jsx` **new** | 33 | 33 | Dec 23 |
 | `mday.jsx` | 32 | 36 | Dec 22 |
 | `mmeet.jsx` **new** | 31 | 31 | Dec 21 |
@@ -1182,8 +1184,8 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `routines.jsx` | 20 | 24 | Dec 18 |
 | `lib.js` | 19 | 21 | Dec 21 |
 | `settings.jsx` **new** | 17 | 17 | Dec 22 |
+| `tryit.jsx` **new** | 16 | 16 | Dec 23 |
 | `visuals.jsx` | 15 | 17 | Dec 22 |
-| `tryit.jsx` **new** | 15 | 15 | Dec 23 |
 | `field.jsx` | 14 | 19 | Dec 20 |
 | `work.jsx` | 12 | 32 | Dec 20 |
 | `msettings.jsx` **new** | 11 | 11 | Dec 16 |
