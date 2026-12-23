@@ -23,6 +23,7 @@ import { Toggle } from "./settings.jsx";
 import { showFile } from "./files.jsx";
 import { useRoutine, ROUTINES, routineSet, proposeDeckReview, proposeMondaySync, schedOf, isClock, docApprove, docDecline, docSave, syncNote, nextRun, OFTEN, WDAY, TIMES } from "./routines.jsx";
 import { Pick } from "./mhealth.jsx";
+import { TryIt, TryMove } from "./tryit.jsx";
 import { ANSWERS, answerFor, tickColor, VizPlot, TableCard, liveAnswer, useStream, localAnswer, UPDATES, greetFor, watchSeed } from "./chat.jsx";
 import { useWho } from "./seat.js";
 import { MotionCtx } from "./visuals.jsx";
@@ -214,7 +215,7 @@ function Foot({ k, c, onAct, onAsk, topic, className = "nmc-foot" }) {
   return (
       <div className={className}>
         <AnimatePresence mode="popLayout" initial={false}>
-          {!ph.act && watch ? <motion.button key="w" type="button" className="nmc-watching" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.26, ease: EASE }} onClick={() => setWatch(false)}><Ico k="watch" c={NAVY} />Watching</motion.button>
+          {c && c.kind === "try" ? <TryMove key="try" k={c.try} btn="nmc-btn" /> : !ph.act && watch ? <motion.button key="w" type="button" className="nmc-watching" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.26, ease: EASE }} onClick={() => setWatch(false)}><Ico k="watch" c={NAVY} />Watching</motion.button>
           : !ph.act ? <span key="n" /> : done ? <motion.span key="d" className="nmc-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }}>
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg>{ph.act}</motion.span>
             : <motion.button key="b" type="button" className="nmc-btn" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} onClick={() => { if (ph.open && onAsk) { onAsk({ open: ph.open }); return; } if (ph.q && onAsk) { onAsk(ph.q); return; } setDone(true); onAct && onAct(ph.act); }}>{ph.act}</motion.button>}
@@ -254,7 +255,7 @@ export function ViewActs({ title, c }) { const [w, setW] = useState(false), card
     <button type="button" aria-label={w ? "Watching" : "Watch"} aria-pressed={w} className={w ? "is-on" : ""} onClick={() => { setW(!w); toast(w ? "Stopped watching" : "Watching. North posts in your chat when it moves"); }}><Ico k="watch" /></button></span>; }
 
 function DeskViz({ c }) { const p = usePlay(); return <MotionCtx.Provider value={MCTX}><div className="nmc-desk">{c.kind === "table" ? <TableCard c={c} rich /> : <VizPlot c={c} p={p} />}</div></MotionCtx.Provider>; }
-const Plot = ({ c, onAsk, full }) => c.kind === "viz" && c.viz === "arr" ? <ArrBars c={c} onAsk={onAsk} full={full} /> : c.kind === "viz" || c.kind === "table" ? <DeskViz c={c} /> : c.kind === "trend" ? <Trend c={c} onAsk={onAsk} full={full} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} full={full} /> : <Ring c={c} onAsk={onAsk} />;
+const Plot = ({ c, onAsk, full }) => c.kind === "try" ? <TryIt k={c.try} phone /> : c.kind === "viz" && c.viz === "arr" ? <ArrBars c={c} onAsk={onAsk} full={full} /> : c.kind === "viz" || c.kind === "table" ? <DeskViz c={c} /> : c.kind === "trend" ? <Trend c={c} onAsk={onAsk} full={full} /> : c.kind === "ticks" ? <Ticks c={c} onAsk={onAsk} full={full} /> : <Ring c={c} onAsk={onAsk} />;
 
 // the number and its callout, unboxed, on the number's baseline (Figma 293:1568)
 const Big = ({ c, full }) => (
@@ -1346,6 +1347,9 @@ const plain = (q) => {
 
 // every chat this session, newest first, for the menu's Chats list; a chat is titled by its first question
 export const CHATS = { list: [], on: new Set() };
+// three calls to try, one of each kind (preview), as on desktop
+queueMicrotask(() => [["tryPath", "Can we get to $40M?"], ["trySam", "Should I move Sam back?"], ["tryHire", "How many AEs should we hire?"]].forEach(([k, q], i) => { const a = ANSWERS[k], id = -20 - i * 2;
+  CHATS.list.push({ id: `try-${k}`, title: a.topic, msgs: [{ id, me: true, t: q, topic: a.topic, seen: true }, { id: id + 0.5, turn: true, t: a.text, k, card: a.card, topic: a.topic, seen: true }] }); }));
 const saveChat = (c) => { CHATS.list = [c, ...CHATS.list.filter((x) => x.id !== c.id)]; CHATS.on.forEach((f) => f()); };
 // what lands in a conversation later (North coming back with where the hand-offs stand): through its own state while it's on
 // screen, straight into the conversation when you've gone elsewhere

@@ -19,6 +19,7 @@ import { GcHandoff, GcPreview, GcIcon, suggestFor, namesIn, applyCommand, summar
 import { HomeWork } from "./home-work.jsx";
 import { getWho, useWho, seatOf } from "./seat.js";
 import { PEOPLE, peopleIn, titleOf, talk } from "./team-talk.js";
+import { TryIt, TryMove } from "./tryit.jsx";
 import { PHOTOS } from "./photos.js";
 import { FileCard, openFile, showFile } from "./files.jsx";
 import { turn, turnBusy, turning, onceChanged } from "./turn.js";
@@ -100,6 +101,16 @@ const ANSWERS = {
       tray: { title: "Run it as a scenario", sub: "Model the three changes together", button: "Run scenario", q: "Run the scenario with all three changes" } },
     follow: ["What if Outbound stays flat?", "Show it by month", "Who owns each lever?"],
   },
+  // calls you try before you make them (tryit.jsx): what each choice does and costs, and North's own pick only once you've tried one
+  tryPath: { topic: "Getting to $40M", steps: ["Projecting Nov and Dec at October's rate", "Sizing the three moves", "Working out what each one takes"],
+    text: "You land $1.09M short at October's rate. Three moves could close it, and each one takes something from somewhere else. Try them before you pick.",
+    card: { kind: "try", try: "path", title: "Path to $40M", sub: "Three moves toward the $40.03M plan. What each takes is sample data." }, follow: [] },
+  trySam: { topic: "Moving Sam back", steps: ["Reading Outbound since Oct 14", "Reading inbound's pace", "Working out both ways"],
+    text: "Outbound is at 23% of pace since Sam moved to inbound, and inbound is at 128%. Try it each way and watch both.",
+    card: { kind: "try", try: "sam", title: "Sam: Outbound or inbound", sub: "Each lane against its pace by Dec 31. Sample data." }, follow: [] },
+  tryHire: { topic: "How many AEs to hire", steps: ["Reading demo volume", "Spreading it across new AEs"],
+    text: "Heather is asking for three AEs. What decides it is whether there are enough demos to keep them busy. Try a few.",
+    card: { kind: "try", try: "hire", title: "New AEs and their demos", sub: "Demos a month for each. Sample data." }, follow: [] },
   lanes: {
     topic: "Where Sales is behind",
     steps: ["Scoring every lane against pace", "Grouping by department", "Ranking the misses"],
@@ -301,6 +312,10 @@ const HISTORY = [
   { id: "w2", chat: "h:week", role: "north", topic: "Where Sales is behind", answer: { steps: [], text: "Sales' lanes are $864K behind October pace. Outbound is about half of it at $444K, then Expansion at $280K and New Business at $140K." } },
   { id: "w3u", chat: "h:week", role: "user", text: "Can we still get to $40M?", topic: "Path to $40M", day: "Yesterday" },
   { id: "w3", chat: "h:week", role: "north", topic: "Path to $40M", answer: { steps: [], text: "At October's net new rate, ending ARR lands at $38.94M, $1.09M short of the $40.03M plan. Three levers close it: Outbound back to pace (+$680K), expansion win rate to 45% (+$300K) and new logos on pace (+$160K)." } },
+  // three calls to try, one of each kind (preview)
+  { id: "t3u", chat: "h:try3", role: "user", text: "How many AEs should we hire?", topic: "How many AEs to hire", day: "Today" }, { id: "t3", chat: "h:try3", role: "north", topic: "How many AEs to hire", answer: { ...ANSWERS.tryHire, steps: [] } },
+  { id: "t2u", chat: "h:try2", role: "user", text: "Should I move Sam back?", topic: "Moving Sam back", day: "Today" }, { id: "t2", chat: "h:try2", role: "north", topic: "Moving Sam back", answer: { ...ANSWERS.trySam, steps: [] } },
+  { id: "t1u", chat: "h:try1", role: "user", text: "Can we get to $40M?", topic: "Getting to $40M", day: "Today" }, { id: "t1", chat: "h:try1", role: "north", topic: "Getting to $40M", answer: { ...ANSWERS.tryPath, steps: [] } },
 ];
 // Beyonce's conversations with people (sample): Heather waiting on the hiring plan, Jordan on Brightline's seats, and the
 // Monday leadership sync, where Orin's doc goes every week. Leadership's own seat only (Jordan's seat reads leadership's
@@ -435,6 +450,9 @@ function answerFor(q, quote, cont) {
   const s = `${q} ${quote ? quote.t || quote : ""}`.toLowerCase();
   { const ac = acctAnswer(s); if (ac) return ac; }
   if (cont === "NRR dip in SMB" && !/draft|invite/.test(s)) return ANSWERS.nrr;
+  if (/simulat|\btry\b.*40|path to|close the gap/.test(s)) return ANSWERS.tryPath;
+  if (/(move|moving|put|bring|keep) sam|sam (back|move)/.test(s)) return ANSWERS.trySam;
+  if (/how many (aes?|reps|people|hires)|\bhir(e|es|ing)\b|headcount/.test(s)) return ANSWERS.tryHire;
   if (cont === "Q4 hiring plan") return ANSWERS.year;
   if (/draft|note/.test(s)) return ANSWERS.draft;
   if (/(latest|newest|new|recent) accounts|status (on|of) (my |our )?\w* ?accounts|accounts? status|accounts? break ?downs?|break ?down (by|of) accounts?/.test(s)) return ANSWERS.accounts;
@@ -1283,7 +1301,7 @@ function PageCard({ c, p, rich }) {
 }
 function Card(props) {
   const k = props.c.kind;
-  return k === "trend" ? <TrendCard {...props} /> : k === "ticks" ? <TicksCard {...props} /> : k === "viz" ? <VizCard {...props} /> : k === "table" ? <TableCard {...props} /> : k === "page" ? <PageCard {...props} /> : <RingCard {...props} />;
+  return k === "try" ? <div className="cc is-flat is-try"><div className="cc-body"><Head c={props.c} /><TryIt k={props.c.try} /></div></div> : k === "trend" ? <TrendCard {...props} /> : k === "ticks" ? <TicksCard {...props} /> : k === "viz" ? <VizCard {...props} /> : k === "table" ? <TableCard {...props} /> : k === "page" ? <PageCard {...props} /> : <RingCard {...props} />;
 }
 const toCSV = (c) => {
   if (!c) return "";
@@ -1485,6 +1503,7 @@ function Answer({ m, M, onAct, onFollow, onMove, bring, toast, onDone, typing, i
           {phase === "done" && (cardIn || !a.card) && !a.pinned && (
             <motion.div ref={actsRef} className="ch-acts" initial="h" animate={cardShow || !a.card ? "s" : "h"} variants={{ s: { transition: { staggerChildren: 0.04, delayChildren: 0.15 } } }}>
               {/* the move, when there is one, is the row's one button, on the left; everything else sits on the right */}
+              {a.card && a.card.kind === "try" && <TryMove key="try" k={a.card.try} />}
               {!a.move && a.card && a.card.tray && a.card.tray.button && !a.card.tray.done && <motion.button key="tray" type="button" className="cc-btn ch-move" variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onAct(a.card.tray)}>{a.card.tray.button}</motion.button>}
               {a.move && !m.moved && onMove && <motion.button key="mv" type="button" className="cc-btn ch-move" variants={{ h: { opacity: 0, y: 4 }, s: { opacity: 1, y: 0 } }} onClick={() => onMove(a.move, m.id)}>{a.move.l}</motion.button>}
               {bring && <ActBtn key="bring" M={M} label={`Bring in ${AGENTS[bring.id].n}`} title={`${AGENTS[bring.id].n} has a take on ${bring.why}`} icon={<AgentMark id={bring.id} size={18} />} className="ch-bring" onClick={bring.onBring} />}
@@ -2806,7 +2825,9 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
         const lastNa = [...msgsRef.current].reverse().find((x) => x.role === "agent" && x.na && !x.typing);
         if (named.length === 1 && lastNa && lastNa.agent !== named[0]) { bringNa(lastNa, named[0]); setVal(""); return; }
         runAgents(named, ask, false, qt); setVal(""); return; } }
-    const na = !north && tagged.length < 2 && window.__northAgents && window.__northAgents.match(ask, msgsRef.current.filter((m) => m.chat == null || m.chat === hereId), msgsRef.current);
+    // a call you can try (tryit.jsx) is answered with the try, before the agents' jobs or the chart you pointed at claim it
+    const tryA = !tagged.length && [ANSWERS.tryPath, ANSWERS.trySam, ANSWERS.tryHire].find((x) => x === answerFor(ask, null, cont)) || null;
+    const na = !tryA && !north && tagged.length < 2 && window.__northAgents && window.__northAgents.match(ask, msgsRef.current.filter((m) => m.chat == null || m.chat === hereId), msgsRef.current);
     if (na) { runNa(na, ask, qt); setVal(""); return; }
     // the agents: "convene the team …" gets all three and North's sum-up; "@Riley …" gets the ones you tagged
     if (tagged.length) { runAgents(tagged, ask, false, qt); setVal(""); return; }
@@ -2831,15 +2852,15 @@ ${back ? `The conversation so far: ${msgsRef.current.filter((m) => m.chat === ci
     // the context stays on until you take it off: the first question about a chart gets its explanation; a follow-up
     // that names something else goes where it names, anything else stays on the chart
     if (qt && qt.move && /\b(draft|write|send|nudge|email|note|do it|reach out|follow up)\b/i.test(text)) { runMove(qt.move, ask, qt); setVal(""); setQuote((q0) => (q0 ? { ...q0, used: true } : q0)); return; }
-    const onChart = qt && (qt.k === "chart" || qt.k === "point") && !/draft|note/i.test(text);
+    const onChart = !tryA && qt && (qt.k === "chart" || qt.k === "point") && !/draft|note/i.test(text);
     const named = text ? answerFor(text, null, cont) : null, namesSomething = named && !(named === ANSWERS.lanes && !/lane|sales/i.test(text));
-    let a = onChart ? (qt.used ? (namesSomething ? named : followOn(explainFor(qt, metrics), text)) : explainFor(qt, metrics)) : answerFor(ask, qt, cont);
+    let a = tryA ? tryA : onChart ? (qt.used ? (namesSomething ? named : followOn(explainFor(qt, metrics), text)) : explainFor(qt, metrics)) : answerFor(ask, qt, cont);
     // asked why about something whose cause North can't see yet: say so plainly, then what the page does show
     if (onChart && qt.facts && !qt.used && /\bwhy\b|cause|driv|reason|what happened/i.test(text)) a = { ...a, text: `North can’t see what caused it yet: that needs the account records behind the number, which come with the HubSpot connection. Here’s what it can see.\n\n${a.text}` };
     // the script only knows so much: a question it doesn't recognise, one it would answer with a chart already on screen,
     // or a follow-on about an attached chart goes to Claude (with North's numbers); without Claude, at least don't repeat the chart
-    const fallback = !onChart && a === ANSWERS.lanes && !/lane|sales|behind|gap/i.test(ask);
-    const repeat = a.card && msgsRef.current.some((x) => x.fresh && x.answer && x.answer.card === a.card);
+    const fallback = !tryA && !onChart && a === ANSWERS.lanes && !/lane|sales|behind|gap/i.test(ask);
+    const repeat = !tryA && a.card && msgsRef.current.some((x) => x.fresh && x.answer && x.answer.card === a.card);
     const goLive = !!sampleRef.current && (fallback || repeat || (onChart && qt.used && !namesSomething) || (onChart && !!qt.facts && !!text.trim()));
     if (!goLive && repeat) a = { ...a, card: null };
     // just saying hi ("sup", "hey") is a hello back, in words: never the lanes chart, which is only the answer to "what's behind"
