@@ -398,6 +398,8 @@ Swapping a move shows only that move: the rest of the plan folds away, and under
 what it adds, one full-width row each; never one that adds nothing) and Remove on its own row. On the phone a finger does what the
 pointer does: slide along the bars to read each part, on the caption's line under them, and the slider follows from wherever you
 touch it. A drag on a chart never opens the menu (`mobile.jsx` `down`). A try opens at its question.
+What you type for a move of your own grows its row down, never sideways. How many AEs says "20 of 40 demos", with each label where its number
+is (what the hires need under the coral bar, "40 a month" where the 40 end) and a centred 1 hire / 2 hires / 3 hires.
 
 - **The headline is the number that decides it,** and it counts to its new value. It never says a verdict ("Enough demos").
 - **Every choice changes the chart, in place.** Marks slide and the chart opens wider when more is added; nothing repaints, and the chat holds still.

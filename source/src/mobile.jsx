@@ -77,7 +77,7 @@ export function MobileApp({ framed, start }) { // start: the page it opens on, w
       // keyboard's height halfway up (the suggestion strip appearing was a second, smaller lurch)
       proxy.setAttribute("enterkeyhint", "send"); proxy.setAttribute("autocorrect", "on"); proxy.setAttribute("autocapitalize", "sentences"); proxy.spellcheck = true;
       proxy.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;pointer-events:none;overflow:hidden;caret-color:transparent;"; document.body.appendChild(proxy); }
-    const caretEnd = (f) => { try { const r = document.createRange(); r.selectNodeContents(f); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) {} };
+    const caretEnd = (f) => { try { if ("setSelectionRange" in f) { f.setSelectionRange(f.value.length, f.value.length); return; } /* an input or a textarea keeps its own caret: a page selection laid over it took the typing away */ const r = document.createRange(); r.selectNodeContents(f); r.collapse(false); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); } catch (e) {} };
     const ts = (e) => { const f = isField(e.target); t0 = f && f !== document.activeElement && f !== proxy ? { f, x: e.touches[0].clientX, y: e.touches[0].clientY } : null; };
     const te = (e) => { if (!t0 || !proxy) return; const t = e.changedTouches[0], f = t0.f; const moved = Math.hypot(t.clientX - t0.x, t.clientY - t0.y) > 10; t0 = null; if (moved) return;
       e.preventDefault(); proxy.focus({ preventScroll: true }); raise();

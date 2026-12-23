@@ -2,7 +2,7 @@
 // chart and the gap answer as you do, and each try shows what it costs. North keeps its own pick until you've tried one.
 // Three kinds of call, one card: put moves together (path), choose one (sam), how many (hire). Every cost here is sample data, said so
 // on the card; the dollar figures are the prototype's own (goals.jsx "outbound" and "hire", chat.jsx ANSWERS.year).
-import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import { C, SERIES, prefersReduced } from "./lib.js";
 import { NorthLogo } from "./marks.jsx";
@@ -132,6 +132,8 @@ function Path({ s, phone }) {
   const [open, setOpen] = useState(null), [hov, setHov] = useState(null), [q, setQ] = useState(""), [inF, setInF] = useState(false);
   const plan = hov ? open ? s.plan.map((k) => (k === open ? hov : k)) : [...s.plan, hov] : s.plan, now = useTween(total(s, plan));
   const put = (next, last, more) => { setOpen(null); setHov(null); set("path", { plan: next, last, miss: "", seen: { ...s.seen, ...Object.fromEntries([...s.plan, ...next].map((k) => [k, 1])) }, ...more }); };
+  // what you type grows the row down, a line at a time, as the chat bar does; it never runs off sideways (Seth, Dec 23)
+  const own = useRef(null); useLayoutEffect(() => { const t = own.current; if (!t) return; t.style.height = "auto"; t.style.height = `${t.scrollHeight}px`; }, [q, open]);
   const full = s.plan.length >= MAX, tooMany = () => set("path", { miss: "Five is already a lot to run in nine weeks. Swap one instead." });
   const add = () => { const t = q.trim(); if (!t) return; if (full) { tooMany(); return; } const r = sizeUp(t); if (r.miss) { set("path", { miss: r.miss }); return; }
     const k = r.k || `own${Date.now()}`; setQ(""); document.activeElement && document.activeElement.blur(); if (s.plan.includes(k)) { set("path", { miss: `${MOVES[k].l} is already in.` }); return; } put([...s.plan, k], k, r.own ? { own: { ...s.own, [k]: r.own } } : {}); };
@@ -145,8 +147,8 @@ function Path({ s, phone }) {
           <i className="grain" style={{ background: colOf(i) }} /><b>{m.l}</b><em>{w ? `+${money(w)}` : "$0"}</em><span className="try-swap">{phone ? <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-label={at ? "Cancel" : "Swap"}>{at ? <path d="m4 4 8 8M12 4l-8 8" /> : <path d="M3 5.5h9M9.5 3 12 5.5 9.5 8M13 10.5H4M6.5 8 4 10.5 6.5 13" />}</svg> : at ? "Cancel" : "Swap"}</span></div>
         <AnimatePresence initial={false}>{at && <motion.div key="o" className="try-open" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}><Others s={s} k={k} on={setHov} onPick={(x) => put(s.plan.map((y) => (y === k ? x : y)), x)} onOut={() => put(s.plan.filter((y) => y !== k), null)} /></motion.div>}</AnimatePresence></motion.li>; })}
       {/* a move of your own is typed right in the row, nothing to open; what North already knows is behind Swap (Seth, Dec 23: "add a move should just be text box") */}
-      {!open && <motion.li key="add" className="is-add" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}><form className="try-r is-own" onSubmit={(e) => { e.preventDefault(); add(); }} onClick={(e) => e.currentTarget.querySelector("input").focus()}><i>{PLUS}</i>
-        <input data-kb="" value={q} onChange={(e) => setQ(e.target.value)} onFocus={(e) => { setOpen(null); setHov(null); setInF(true); const t = e.currentTarget; phone && setTimeout(() => t.isConnected && t.scrollIntoView({ block: "center", behavior: "smooth" }), 420); }} onBlur={() => setInF(false)} placeholder={inF ? "3 deals at $50K" : "Add a move"} aria-label="Add a move" enterKeyHint="done" autoComplete="off" />
+      {!open && <motion.li key="add" className="is-add" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={TM.open}><form className="try-r is-own" onSubmit={(e) => { e.preventDefault(); add(); }} onClick={(e) => e.currentTarget.querySelector("textarea").focus()}><i>{PLUS}</i>
+        <textarea ref={own} rows={1} data-kb="" value={q} onChange={(e) => setQ(e.target.value.replace(/\n/g, " "))} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); add(); } }} onFocus={(e) => { setOpen(null); setHov(null); setInF(true); const t = e.currentTarget; phone && setTimeout(() => t.isConnected && t.scrollIntoView({ block: "center", behavior: "smooth" }), 420); }} onBlur={() => setInF(false)} placeholder={inF ? "3 deals at $50K" : "Add a move"} aria-label="Add a move" enterKeyHint="done" autoComplete="off" />
         {q.trim() && <button type="submit" className="try-swap" onPointerDown={(e) => e.preventDefault()}>Add</button>}</form></motion.li>}</AnimatePresence></ul>
   </>; }
 
@@ -176,11 +178,12 @@ function Hire({ s, phone }) {
   const per = phone ? 2 : 1, need = s.n * FULL, tot = Math.max(HAVE, need), d = HAVE - need, big = useTween(need), cost = useTween(s.n * 12), P = (100 / tot) * per;
   const block = (k, n) => <span className="try-lb">{Array.from({ length: n / per }, (_, i) => <i key={i} data-k={k} className={`grain${k === "have" ? " is-on" : ""}`} style={{ "--d": 0 }} />)}</span>;
   return <>
-    <Big v={`${Math.round(big)} demos`} />
+    <Big v={`${Math.round(big)} of ${HAVE} demos`} />
     <div className={`try-need${s.n > 2 ? " is-open" : ""}`}><Read phone={phone} tips={{ have: ["Demos we have a month", "40"], ...(d < 0 ? { gap: ["Missing", `${-d} demos`] } : {}), goal: [["", "One needs", "Two need", "Three need"][s.n], `${need} demos`] }}>
       <div className="try-room"><span>{block("have", HAVE)}</span><span>{block("gap", FULL)}</span><motion.i className="try-goal grain" data-k="goal" initial={false} animate={{ left: `${(need / per - 1) * P}%`, width: `${P * 0.69}%` }} transition={TM.slide} /></div></Read>
-      <p className="try-cap"><span>We have {HAVE}</span><motion.b initial={false} animate={{ left: `${(need / per - 1) * P + P * 0.345}%`, x: s.n > 1 ? "-88%" : "-50%" }} transition={TM.slide}>Needed</motion.b></p></div>
-    <div className="try-ask is-row"><b>New AEs</b><Seg2 v={s.n} set={(n) => set("hire", { n })} opts={[[1, "One"], [2, "Two"], [3, "Three"]]} label="New AEs" /></div>
+      {/* each number's label stands where its number is, so the chart reads without its caption: what the hires need under the coral bar, what there is where the 40 end. Needing all 40, the two meet and one says it (Seth, Dec 23: "we have 40 at the bottom is weird") */}
+      <p className="try-cap"><motion.span initial={false} animate={{ x: "-100%", left: `${(HAVE / tot) * 100}%`, opacity: s.n === 2 ? 0 : 1 }} transition={TM.slide}>{HAVE} a month</motion.span><motion.b initial={false} animate={{ left: s.n > 1 ? "100%" : `${(need / per - 1) * P + P * 0.345}%`, x: s.n > 1 ? "-100%" : "-50%" }} transition={TM.slide}>{Math.round(big)} needed</motion.b></p></div>
+    <div className="try-pick"><Seg2 v={s.n} set={(n) => set("hire", { n })} opts={[[1, "1 hire"], [2, "2 hires"], [3, "3 hires"]]} label="New AEs" /></div>
     <div className="try-ask is-row"><b>Cost, from January</b><em>${Math.round(cost)}K a month</em></div>
   </>; }
 
