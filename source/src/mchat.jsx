@@ -215,7 +215,7 @@ function Foot({ k, c, onAct, onAsk, topic, className = "nmc-foot" }) {
   return (
       <div className={className}>
         <AnimatePresence mode="popLayout" initial={false}>
-          {c && c.kind === "try" ? <TryMove key="try" k={c.try} btn="nmc-btn" /> : !ph.act && watch ? <motion.button key="w" type="button" className="nmc-watching" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.26, ease: EASE }} onClick={() => setWatch(false)}><Ico k="watch" c={NAVY} />Watching</motion.button>
+          {c && c.kind === "try" ? <span key="try"><TryMove k={c.try} btn="nmc-btn" /></span> : !ph.act && watch ? <motion.button key="w" type="button" className="nmc-watching" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} transition={{ duration: 0.26, ease: EASE }} onClick={() => setWatch(false)}><Ico k="watch" c={NAVY} />Watching</motion.button>
           : !ph.act ? <span key="n" /> : done ? <motion.span key="d" className="nmc-done" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.24, ease: EASE }}>
             <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke={NAVY} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 6.5 4.5 9.5 10.5 2.5" /></svg>{ph.act}</motion.span>
             : <motion.button key="b" type="button" className="nmc-btn" whileTap={{ scale: 0.97 }} exit={{ opacity: 0, transition: { duration: 0.12 } }} onClick={() => { if (ph.open && onAsk) { onAsk({ open: ph.open }); return; } if (ph.q && onAsk) { onAsk(ph.q); return; } setDone(true); onAct && onAct(ph.act); }}>{ph.act}</motion.button>}
