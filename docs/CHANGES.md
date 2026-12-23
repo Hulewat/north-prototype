@@ -6,9 +6,9 @@ For engineering, and for the agent you hand this repo to. There have been two ha
 - **Dec 2:** `f977558`. Its reference pack (screenshots and computed styles of every page and key state, desktop and phone) is
   on the `handoff-2026-12-02` branch.
 
-Since Nov 18, main has taken **783 changes** (merges aside): 218 up to the Dec 2 handoff and 565 since. 503 of them are in the
+Since Nov 18, main has taken **945 changes** (merges aside): 218 up to the Dec 2 handoff and 727 since. 612 of them are in the
 product (`source/src`); the rest are the design system, the checks and the docs. This page is up to date with main as of
-**Dec 22, 2026**.
+**Dec 23, 2026**.
 
 **How to use this page.** It tells you what's new and where to look. It is not the spec. That is
 [`HANDOFF.md`](../HANDOFF.md), rewritten from the code on Dec 18 and kept honest by `tools/review/doccheck.js`. The why behind
@@ -73,6 +73,8 @@ If you built from the Nov 18 handoff and missed the Dec 2 one, these came in bet
 | 16 | **Talking with North** (Dec 21). A question asked out loud is answered out loud: North's mark and words in the voice bar, the browser's own voice. The plan card writes what North says from its own data (how many, who takes what, and its recommendation for each item that needs you) and lights each part as it's said, then the bar listens for your reply: "go ahead", "just hand them off", "OK the visuals", "end on One ask", "not now"; it keeps listening when North asked you something. Any other answer asked out loud says its first two sentences. You can cut in (the voice button, ⌃, a tap on the bar) and "undo that" puts back what the last voice answer cleared. The preview has no microphone: there you type into the voice bar, and Play example runs it all. | `voice.jsx` `VoiceLayer` (`play`, `listenFor`, `cutIn`, `VOICE_BRIEF`); `asks.jsx` `PlanCard` (`brief`, `recOf`); `chat.jsx` `Answer` | §2.9 |
 | 17 | **The phone catches up** (Dec 21). Talking with North in the phone's ask bar; Needs your eyes checking off from the phone; the closing slide picked from a carousel with a check; a ranking's page leading with what to do and holding Send Sam the list at its foot; the system's toast over the foot; the menu's Direct messages and North; card rows coming on in turn. Desktop: the sidebar over a narrow window now comes out over the chat too. | `mchat.jsx` `ReplyBar`, `ToastHost`, `AskFoot`; `mmeet.jsx` `PickStrip`; `mwork.jsx` `JobPage` | §7 |
 | 18 | **A quieter shell** (Dec 22). The sidebar's first row is Chat (was Ask North) and always starts a new chat; K, or typing, keeps you in the one you're in, its field ready. More pops out of the sidebar's edge with Search, Agents, Company Health, ARR movement and the teams. Direct messages and North fold under their names, a folded name carrying its unread count, and opening a conversation reads it. Search (More, ⌘F) opens in the middle of the page and finds names, people and what was said. Your Day lists only what needs you; the rest is in the hand-off card, on the phone too. A page over the conversation rises from below and its chart starts as it comes up; the ranked list runs biggest first with one-style tips. Beyonce has an avatar. | `App.jsx` `Sidebar`, `newAskChat`; `chat.jsx` `ChatsRail`, `FindChats`, `api.here`; `goals.jsx` `NeedsYou`; `mchat.jsx` `Calls`; `turn.js` `over`; `agents-concept.jsx` `RankChart`; `photos.js` `BUSTS` | HANDOFF 3.1, 3.2, "The sidebar", "Ask North (chat)", "Your Day" |
+| 19 | **How North answers** (Dec 23). Answer first, one chart that shows it, then the one thing to do; no report, no suggested questions, no box or dots around a chart in the full chat; a chart's tooltip and K open the same small bubble; a table's row does nothing; a new chat starts empty; one lit row in the sidebar. With it, the rules for picking a chart. | `chat.jsx` `summon`, `shell.html` `.cc.is-flat`; `DESIGN-RULES.md` "How North answers", "Picking a chart" | 4.3 |
+| 20 | **A call you can try** (Dec 23). Three calls open as something you try before you decide (Getting to $40M, Move Sam back to Outbound, How many AEs to hire): the headline is the number, every choice changes the chart in place, one navy button hands it over. Sample data. | `tryit.jsx`, `tryit-motion.js`, `motion-spec.js` `tryIt` | 4.4 |
 
 ## Rules that change how things look everywhere
 
@@ -101,6 +103,7 @@ Every rule, with its date, is in [`changes/RULES.md`](changes/RULES.md).
 | `motion-spec.js`, `motion-default.js` | every timing, and the settings parts drawn on their own read |
 | `heavy.js` | `?heavy=1`: the longest realistic content, for testing |
 | `needs-voice.js` | the words every list of what needs you takes, and "take care of these" (above, #13) |
+| `tryit.jsx`, `tryit-motion.js` | the calls you can try (above, #20) |
 | `ds.jsx`, `main.jsx` | the design system's components bundle, and the app's entry, kept apart so the bundle can import its parts |
 
 Those came in after Dec 2. Between the handoffs, these were added: `agents-team.jsx`, `daterange.jsx`, `drop.jsx`, `marr.jsx`,
@@ -121,6 +124,7 @@ Those came in after Dec 2. Between the handoffs, these were added: `agents-team.
 | Dec 20 | 6 | saying it to what needs you: next, do it, not now and back on every list, and "take care of these" (#13); the plan card's rows given a row's room (56 tall, 10 top and bottom), its close moved onto the title's row, in the rows' column, its faces dropped (the taker's name once, the line its full width) and its rows numbered; the meeting card's family writes its words in graphite, navy only for its moves |
 | Dec 21 | 75 | talking with North (#16); the phone catching up (#17); a date never breaks from its month (`keepDates`); the at-risk job drawn as North's ruler under a ceiling; the plan as two cards and Needs your eyes checking off (#14); a job's page that says what to do with it; one sidebar shaped like Claude's with Direct messages and North (#15); one 48px top line; drawers from half way; the toast; the chat's feather |
 | Dec 22 | 34 | the quieter shell (#18): Chat, More's pop-out, search in the middle, groups that fold; Your Day down to what needs you; the drawer from below; the ranked list in order of money; v52: the sidebar folds in 0.3s and restyles far less (no bare `:has()`: the build refuses one), Your Day's list sits in the ask bar's box, 16px under it, and the hand-off card comes alive with soft clouds of its own blues when you point at it or North listens (`shell.html` `.ho-lt`, `motion-spec` `turn.side`, `say.sweep`); v53: a message's bubble is as wide as its words, desktop and phone (`snug.jsx`) |
+| Dec 23 | 39 | how North answers (#19); a call you can try (#20); bars that take a target per month (`tgt` as a list); the month calendar on its lines (`.mg-calc-v .mg-mo`: two things shared the name `.mg-mo`); Set aside says so in the toast, with Undo; one style per line on Company Health; the phone's chat bar on the keyboard |
 
 ## The checks
 
