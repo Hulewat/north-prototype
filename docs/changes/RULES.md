@@ -1,6 +1,6 @@
 # Every rule and every spec section, and when each changed
 
-_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git blame` on DESIGN-RULES.md and HANDOFF.md, and every commit to either), up to [`d39b2d2`](https://github.com/Hulewat/north-prototype/commit/d39b2d25ca761d4c65c2524c6d0cbb66a3d5c91a). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 **DESIGN-RULES.md didn't exist at either handoff:** it began on Dec 3 ([`1f5d22e`](https://github.com/Hulewat/north-prototype/commit/1f5d22e0b4099857c0947dbf098cb6bda02753d2)), the day after the Dec 2 handoff, so every rule in it is new to engineering. Read all of it; the dates below say what moved most recently. HANDOFF.md is the spec: rewritten from the code on Dec 18 and checked against it on every refresh (`tools/review/doccheck.js`).
 
@@ -605,7 +605,7 @@ The spec's sections, in order, with when their text came in and last changed. **
 | 4.1 The grammar (every chart) | Dec 18 | Dec 23 · [`2ef8235`](https://github.com/Hulewat/north-prototype/commit/2ef823518a70ef169c6b39df14c707d6d441e8f5) | new |
 | 4.2 The chart set | Dec 18 | Dec 18 · [`09449be`](https://github.com/Hulewat/north-prototype/commit/09449becc67623ff55d1ebbf5d97512e43347138) | new |
 | 4.3 How North answers | Dec 23 | Dec 23 · [`77469d5`](https://github.com/Hulewat/north-prototype/commit/77469d5b5c7827f7bf6d84670c0beb41d556b532) | new |
-| 4.4 A call you can try | Dec 23 | Dec 23 · [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570) | new |
+| 4.4 A call you can try | Dec 23 | Dec 23 · [`d39b2d2`](https://github.com/Hulewat/north-prototype/commit/d39b2d25ca761d4c65c2524c6d0cbb66a3d5c91a) | new |
 | 5. Window sizes and devices | Dec 18 | Dec 21 · [`ebd84ce`](https://github.com/Hulewat/north-prototype/commit/ebd84ce2481adf2615c63e2db1db05f0d0a017f2) | new |
 | 6. Pages (desktop) | Nov 18 | Dec 22 · [`2b7ef51`](https://github.com/Hulewat/north-prototype/commit/2b7ef51fe7d7ef0fcb665159c88e3ca0a0e722d1) | changed |
 | 7. The phone (North Mobile) | Dec 18 | Dec 21 · [`9600c8e`](https://github.com/Hulewat/north-prototype/commit/9600c8efc73efa7c84dfcc082ec1f77173e6ef71) | new |
@@ -618,6 +618,7 @@ The spec's sections, in order, with when their text came in and last changed. **
 
 | Day | Commit | What changed | Sections it touched | Lines |
 |---|---|---|---|---|
+| Dec 23 | [`d39b2d2`](https://github.com/Hulewat/north-prototype/commit/d39b2d25ca761d4c65c2524c6d0cbb66a3d5c91a) | Try it: a move you type grows its row, plus and Add on its last line; how many AEs reads without its caption; iPhone typing reaches every field | 4.4 A call you can try | +2 −0 |
 | Dec 23 | [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570) | Try it: swapping shows only that move, its choices as rows; charts answer a finger on the phone; phone walk fixes; a clicked row lets go of its hover | 4.4 A call you can try | +4 −0 |
 | Dec 23 | [`8e96961`](https://github.com/Hulewat/north-prototype/commit/8e96961cd814d5fea217869a84e8e843c21b5393) | A call you can try opens at its question; its timings in motion-spec; handoff 4.4; refresh | 4.4 A call you can try | +14 −0 |
 | Dec 23 | [`efde171`](https://github.com/Hulewat/north-prototype/commit/efde17163c0f96f2f87f7b2365da6f2a4519c1cf) | Calendar's month sits on its lines, Undo lives in the toast, one style per line on Company Health | 8. The details | +1 −1 |

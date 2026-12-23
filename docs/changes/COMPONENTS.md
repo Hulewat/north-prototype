@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`9853c2e`](https://github.com/Hulewat/north-prototype/commit/9853c2e4d1ef43b7e7915d731eb0aef1792b3570). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`d39b2d2`](https://github.com/Hulewat/north-prototype/commit/d39b2d25ca761d4c65c2524c6d0cbb66a3d5c91a). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -1159,7 +1159,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
-| `shell.html` | 305 | 483 | Dec 23 |
+| `shell.html` | 306 | 484 | Dec 23 |
 | `chat.jsx` | 103 | 132 | Dec 23 |
 | `App.jsx` | 70 | 120 | Dec 23 |
 | `files.jsx` | 63 | 70 | Dec 22 |
@@ -1167,8 +1167,8 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `mchat.jsx` | 41 | 83 | Dec 23 |
 | `asks.jsx` **new** | 38 | 38 | Dec 21 |
 | `goals.jsx` | 35 | 61 | Dec 23 |
+| `mobile.jsx` | 33 | 64 | Dec 23 |
 | `ds.jsx` **new** | 33 | 33 | Dec 23 |
-| `mobile.jsx` | 32 | 63 | Dec 23 |
 | `mday.jsx` | 32 | 36 | Dec 22 |
 | `mmeet.jsx` **new** | 31 | 31 | Dec 21 |
 | `meetings.jsx` | 29 | 73 | Dec 23 |
@@ -1183,8 +1183,8 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `lib.js` | 19 | 21 | Dec 21 |
 | `settings.jsx` **new** | 17 | 17 | Dec 22 |
 | `visuals.jsx` | 15 | 17 | Dec 22 |
+| `tryit.jsx` **new** | 15 | 15 | Dec 23 |
 | `field.jsx` | 14 | 19 | Dec 20 |
-| `tryit.jsx` **new** | 14 | 14 | Dec 23 |
 | `work.jsx` | 12 | 32 | Dec 20 |
 | `msettings.jsx` **new** | 11 | 11 | Dec 16 |
 | `agents-team.jsx` | 10 | 32 | Dec 21 |
