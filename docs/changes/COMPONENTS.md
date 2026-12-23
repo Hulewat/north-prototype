@@ -1,6 +1,6 @@
 # Every component, and every change to it
 
-_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`1635411`](https://github.com/Hulewat/north-prototype/commit/1635411d1dd55893ac1f1ed5d1b5f9fbde11ce75). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (`git log -L` on each component's functions as they are today, and every commit whose changed lines name its classes), up to [`3df57be`](https://github.com/Hulewat/north-prototype/commit/3df57beb0559a38f44a3cbf425423e8ac453b7a0). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The components are the ones North, taken apart shows (`source/src/ds.jsx` `TYPES`), each the product's own code. A change counts for a component when it changed the component's function or a line naming its class, so a change to the stylesheet (`shell.html`) shows up too. Each list runs newest first; the line **— Dec 2 handoff —** marks what engineering had then. The first entry of an older component is the first handoff (Nov 18): the code as it was then. Each component's README (its props, how it behaves, what's off the rules today) is linked from its name.
 
@@ -1157,7 +1157,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | File | Changes since Dec 2 | All changes | Last changed |
 |---|---|---|---|
 | `shell.html` | 304 | 482 | Dec 23 |
-| `chat.jsx` | 102 | 131 | Dec 23 |
+| `chat.jsx` | 103 | 132 | Dec 23 |
 | `App.jsx` | 69 | 119 | Dec 23 |
 | `files.jsx` | 63 | 70 | Dec 22 |
 | `teams.jsx` **new** | 52 | 52 | Dec 18 |
@@ -1169,7 +1169,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `mobile.jsx` | 31 | 62 | Dec 23 |
 | `mmeet.jsx` **new** | 31 | 31 | Dec 21 |
 | `meetings.jsx` | 29 | 73 | Dec 23 |
-| `motion-spec.js` **new** | 26 | 26 | Dec 22 |
+| `motion-spec.js` **new** | 27 | 27 | Dec 23 |
 | `agents-concept.jsx` | 25 | 30 | Dec 23 |
 | `health.jsx` | 24 | 40 | Dec 23 |
 | `open-charts.jsx` | 24 | 26 | Dec 23 |
@@ -1214,6 +1214,7 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `main.jsx` **new** | 2 | 2 | Dec 16 |
 | `magents.jsx` **new** | 2 | 2 | Dec 17 |
 | `longtext.jsx` **new** | 2 | 2 | Dec 21 |
+| `tryit-motion.js` **new** | 2 | 2 | Dec 23 |
 | `mmotion.js` | 1 | 5 | Dec 14 |
 | `deals.js` | 1 | 3 | Dec 17 |
 | `metric.jsx` | 1 | 3 | Dec 18 |
@@ -1231,7 +1232,6 @@ Every file in `source/src` that's still there, by how much it changed since the 
 | `heavy.js` **new** | 1 | 1 | Dec 17 |
 | `eqw.js` **new** | 1 | 1 | Dec 20 |
 | `snug.jsx` **new** | 1 | 1 | Dec 22 |
-| `tryit-motion.js` **new** | 1 | 1 | Dec 23 |
 | `team-art.js` | 0 | 7 | Dec 1 |
 | `mtune.js` | 0 | 7 | Dec 1 |
 | `drop.jsx` | 0 | 5 | Dec 2 |

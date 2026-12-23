@@ -1,6 +1,6 @@
 # Every token and every timing, and how each changed
 
-_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`1635411`](https://github.com/Hulewat/north-prototype/commit/1635411d1dd55893ac1f1ed5d1b5f9fbde11ce75). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
+_Written by `tools/review/changes.mjs` from git history (every commit to `source/src/shell.html` read for its `:root` tokens, and every commit to `design-system/project/motion.json`), up to [`3df57be`](https://github.com/Hulewat/north-prototype/commit/3df57beb0559a38f44a3cbf425423e8ac453b7a0). Don't edit by hand: `tools/ds/refresh.sh` rewrites it._
 
 The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the hierarchy's words, type and space, surfaces. `lib.js` `C` names the same colours for code (`tools/review/tokens.js` checks they agree). Every timing lives in `source/src/motion-spec.js`, written out as `design-system/project/motion.json`.
 
@@ -223,7 +223,7 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 
 ## Every timing now
 
-170 timings. motion.json began on Dec 10 ([`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97)); before that each timing was typed in its component, and the day-by-day list says when one changed.
+175 timings. motion.json began on Dec 10 ([`b1ae73a`](https://github.com/Hulewat/north-prototype/commit/b1ae73aeb22fdb3c995a31a31c530fc11bfb3b97)); before that each timing was typed in its component, and the day-by-day list says when one changed.
 
 | Timing | What it times | Value |
 |---|---|---|
@@ -396,12 +396,22 @@ The tokens are the stylesheet's `:root` (`source/src/shell.html`): colours, the 
 | `chat.obWatchDelay` | First run: offer Watch after the answer settles (s) | `value 1.2, min 0, max 5, step 0.1` |
 | `chat.obSpacing` | First run: answers between offers | `value 2, min 1, max 5, step 1` |
 | `chat.obPeekMs` | First run: topics strip opens itself for (ms) | `value 3600, min 800, max 8000, step 100` |
+| `tryIt.count` | The headline counts to its new number (s) | `value 0.5, min 0, max 2, step 0.05` |
+| `tryIt.fade` | Words and tooltips fade in (s) | `value 0.24, min 0, max 1, step 0.02` |
+| `tryIt.out` | Words and tooltips fade out (s) | `value 0.12, min 0, max 1, step 0.02` |
+| `tryIt.slide` | Marks slide and the chart opens wider | `duration 0.6, ease [0.32,0.72,0,1]` |
+| `tryIt.open` | A row opens | `duration 0.32, ease [0.32,0.72,0,1]` |
 | `compactRow` | Home: compact tile height past 8 (px) | `value 136, min 110, max 189, step 1` |
 
 ## Every timing change, newest first
 
 | Day | Timing | Was | Now | Commit |
 |---|---|---|---|---|
+| Dec 23 | `tryIt.open` A row opens | (new) | `duration 0.32, ease [0.32,0.72,0,1]` | [`8e96961`](https://github.com/Hulewat/north-prototype/commit/8e96961cd814d5fea217869a84e8e843c21b5393) |
+| Dec 23 | `tryIt.slide` Marks slide and the chart opens wider | (new) | `duration 0.6, ease [0.32,0.72,0,1]` | [`8e96961`](https://github.com/Hulewat/north-prototype/commit/8e96961cd814d5fea217869a84e8e843c21b5393) |
+| Dec 23 | `tryIt.out` Words and tooltips fade out (s) | (new) | `value 0.12, min 0, max 1, step 0.02` | [`8e96961`](https://github.com/Hulewat/north-prototype/commit/8e96961cd814d5fea217869a84e8e843c21b5393) |
+| Dec 23 | `tryIt.fade` Words and tooltips fade in (s) | (new) | `value 0.24, min 0, max 1, step 0.02` | [`8e96961`](https://github.com/Hulewat/north-prototype/commit/8e96961cd814d5fea217869a84e8e843c21b5393) |
+| Dec 23 | `tryIt.count` The headline counts to its new number (s) | (new) | `value 0.5, min 0, max 2, step 0.05` | [`8e96961`](https://github.com/Hulewat/north-prototype/commit/8e96961cd814d5fea217869a84e8e843c21b5393) |
 | Dec 22 | `say.sweep` The hand-off card, pointed at or North listening: its clouds drifting, slower is calmer (s for 1400px) | `value 10, min 4, max 20, step 0.5` | `value 26, min 8, max 60, step 1` | [`50a22d0`](https://github.com/Hulewat/north-prototype/commit/50a22d0ce0208622ebb7212b4df552926bffdcb0) |
 | Dec 22 | `say.sweep` The hand-off card, pointed at or North listening: its shimmer's cycle (s) | (new) | `value 10, min 4, max 20, step 0.5` | [`0690b8b`](https://github.com/Hulewat/north-prototype/commit/0690b8bef632fd29511cef52b09db7a714adfe03) |
 | Dec 22 | `say.flow` The hand-off card, pointed at or North listening: its light crossing it (s, one way) | `value 3.4, min 1, max 8, step 0.1` | (removed) | [`36841d2`](https://github.com/Hulewat/north-prototype/commit/36841d282916ab5a018c4d60df3c95cd661f70c3) |
