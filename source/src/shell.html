@@ -8645,7 +8645,7 @@ html.is-mobile .fm-h.is-phone .fm-eye { grid-row: 2; margin-top: 14px; }
 .nmc-bar { position: relative; }
 /* the field's rolling hint (desktop's Ask bar): sits where the placeholder would, rolls up through a blur */
 .nmc-bar.has-ph .ed:empty::before { content: none; }
-.nmc-ph { position: absolute; left: 19px; right: 96px; top: 15px; font-size: 16px; line-height: 22px; color: var(--grey, var(--mute)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
+.nmc-ph { position: absolute; left: 19px; right: 96px; top: 15px; font-size: 16px; line-height: 22px; color: var(--faint); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 /* @: the agents over the bar, on North's glass */
 .nmc-at { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); z-index: 6; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; isolation: isolate; }
 /* the glass sits on its own layer under the rows, so the blur never stands between a finger and a row (iOS) */
@@ -10725,7 +10725,7 @@ a.st-av:focus-visible { outline: none; }
 .try-others { overflow: hidden; } .try-others > div { padding: 0 0 10px 12px; }
 .try-others button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: none; font: 500 15px/20px var(--font); color: var(--navy); text-align: left; cursor: pointer; transition: background-color .16s; } .try-others button:hover { background: rgba(9,53,85,.06); }
 .try-others button em { font-weight: 400; color: var(--slate); } .try-others button.is-out { color: var(--slate); }
-.try-rows .is-add form { display: flex; align-items: center; gap: 12px; height: 56px; } .is-add input { flex: 1; min-width: 0; height: 40px; border: 0; padding: 0 0 0 22px; outline: none; background: none; font: 500 15px/20px var(--font); color: var(--navy); } .is-add input::placeholder { color: var(--slate); font-weight: 400; opacity: 1; }
+.try-rows .is-add form { display: flex; align-items: center; gap: 12px; height: 56px; } .is-add input { flex: 1; min-width: 0; height: 40px; border: 0; padding: 0 0 0 22px; outline: none; background: none; font: 500 15px/20px var(--font); color: var(--navy); } .is-add input::placeholder { color: var(--faint); font-weight: 400; opacity: 1; }
 /* the phone's */
 .try.is-phone .try-big { margin: 0 0 0 -2px; display: block; } .try.is-phone .try-big > span:first-child { display: block; font-size: 40px; line-height: 44px; } .try.is-phone .try-big em { display: block; margin: 4px 0 0 2px; font-size: 13px; line-height: 18px; }
 .try.is-phone .try-ticks { margin-top: 18px; height: 84px; } .try.is-phone .is-add input { font-size: 16px; } .try.is-phone .try-r { height: auto; min-height: 56px; padding: 8px 0; box-sizing: border-box; } .try.is-phone .try-r b { white-space: normal; text-wrap: pretty; } .try.is-phone .try-swap { min-width: 0; display: grid; } .try.is-phone .is-add .try-swap { display: block; } .try.is-phone .try-rows { margin-top: 16px; }
