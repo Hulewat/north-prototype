@@ -106,7 +106,7 @@ const ANSWERS = {
     text: "The plan today clears $40M by $50K, which is one slipped deal. Swap a move or add your own, and see what holds.",
     card: { kind: "try", try: "path", title: "Getting to $40M", sub: "Where ARR lands on Dec 31 with these moves. Sample data." }, follow: [] },
   trySam: { topic: "Moving Sam back", steps: ["Reading Outbound since Oct 14", "Reading inbound's pace", "Working out both ways"],
-    text: "Outbound is at 23% of its target and Inbound is at 128%. Moving Sam back evens that out, and how far depends on what he books a day.",
+    text: "Outbound is $444K short of its target and Inbound is $280K over. Moving Sam back evens that out, and how far depends on what he books a day.",
     card: { kind: "try", try: "sam", title: "Moving Sam back", sub: "Each team against its target, today and by Dec 31 with Sam back on Outbound. Sample data." }, follow: [] },
   tryHire: { topic: "How many AEs to hire", steps: ["Reading demo volume", "Spreading it across new AEs"],
     text: "Heather is asking for three AEs. What decides it is whether there are enough demos to keep them busy.",

@@ -10704,7 +10704,7 @@ a.st-av:focus-visible { outline: none; }
 .try-rows.is-one li:not(.is-on) em { color: var(--slate); font-weight: 400; }
 .try-lb { position: relative; display: flex; gap: 4px; height: 96px; } .try-lb > i { flex: 1; border-radius: 1px; background: rgba(9,53,85,.07); transition: background-color .28s ease calc(var(--d) * 7ms); }
 .try-lb > i.is-pace { background-color: var(--coral); }
-.try-lb > i:not(.is-on):not(.is-pace) { background-image: none !important; } .try-lb > i.is-on { background-color: var(--navy); }
+.try-lb > i:not(.is-on):not(.is-pace), .try-pull.is-sam .try-lb > i { background-image: none !important; } .try-lb > i.is-on { background-color: var(--navy); }
 .try-say { overflow: hidden; scroll-margin-bottom: 150px; } .try-say > div { position: relative; display: flex; gap: 12px; padding-top: 16px; } .try-say > div > :first-child { flex: none; margin-top: 2px; }
 .try-say p { margin: 0; flex: 1; min-width: 0; font-size: 15px; line-height: 24px; color: var(--ink); max-width: 72ch; text-wrap: pretty; } .try-say.is-phone > div { padding: 0 0 0 4px; }
 /* the rows are the product's chart rows (.cc-trow, the phone's .nmc-row): 14, the name regular, the figure semibold */
@@ -10713,10 +10713,10 @@ a.st-av:focus-visible { outline: none; }
 .try-b { flex: none; height: 38px; padding: 0 18px; border: 0; border-radius: 6px; font: 500 15px/20px var(--font); white-space: nowrap; cursor: pointer; } .try-b.is-out { background: none; color: var(--navy); box-shadow: inset 0 0 0 1px rgba(9,53,85,.22); transition: background-color .2s; } .try-b.is-out:hover { background: rgba(9,53,85,.05); }
 .try-moves.is-phone .try-b { height: 32px; border-radius: 4px; padding: 0 13px; font-size: 13px; line-height: 16px; } .try-moves.is-phone .try-b.cc-btn { background: var(--navy) !important; color: #fff !important; }
 .try.is-phone .try-ask.is-row { flex-direction: column; align-items: flex-start; gap: 10px; } .try.is-phone .try-ask.is-row:has(> em) { flex-direction: row; align-items: baseline; } .try-ask button { white-space: nowrap; }
-.try-two { display: grid; gap: 28px; margin-top: 32px; } .try-vs > p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 10px; } .try-vs b { color: var(--navy); font-size: 14px; line-height: 20px; font-weight: 500; } .try-vs em { color: var(--navy); font-style: normal; font-size: 32px; line-height: 36px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.try-vs .try-lb { height: 56px; }
+.try-two { display: grid; gap: 20px; margin-top: 10px; } .try-vs > b { display: block; } .try-vs > p { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 2px 0 10px; } .try-vs b { color: var(--navy); font-size: 14px; line-height: 20px; font-weight: 500; } .try-vs em { color: var(--navy); font-style: normal; font-size: 32px; line-height: 36px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.try-vs .try-lb { height: 44px; }
 .try-vs em { display: inline-flex; align-items: center; gap: 8px; } .try-vs em { font-variant-numeric: normal !important; } .try-vs em s { text-decoration: none; color: var(--slate); } .try-vs em svg { color: var(--slate); }
-.try-lb > i.is-add { background-color: #5b86b5; } .try-lb > i.is-less { background-color: rgba(91,134,181,.32); }
+.try-lb > i.is-add { background-color: #5b86b5; } .try-pull.is-sam .try-lb > i.is-on { background-color: #5b86b5; } .try-lb > i.is-less { background-color: rgba(91,134,181,.32); }
 .try-vs p.try-cap { position: relative; display: block; margin: 8px 0 0; font-size: 13px; line-height: 16px; color: var(--slate); } .try-vs .try-cap b { position: absolute; top: 0; transform: translateX(-50%); font-size: 13px; line-height: 16px; color: var(--coral-deep); }
 .try-ask.is-row { align-items: center; margin-top: 24px; } .try:not(.is-phone) .try-ask.is-row:last-child { margin-bottom: 16px; }
 .ch-msg:has(.try):has(~ .ch-msg) { min-height: 0 !important; } /* the height it holds while you try things goes once the chat moves on */

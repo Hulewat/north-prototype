@@ -51,8 +51,8 @@ function sizeUp(q) { const t = q.toLowerCase(), own = (v, cost, note) => ({ own:
 // target (Seth, Dec 23). Outbound's figures and the $440K by Dec 31 at $7.5K a day are the product's (chat.jsx "outbound" and its reply);
 // what Inbound loses without him is sample data: nothing in the product says it yet
 const DAY = 7.5, OUT = { now: 130.2, goal: 573.8 }, INB = { now: 1314, goal: 1030, less: 160 }, gain = (d) => (440 * d) / DAY, EVEN = (DAY * INB.less) / 440, perDay = (v) => `$${v.toFixed(1)}K`;
-const pctOf = (t, add = 0) => ((t.now + add) / t.goal) * 100;
-const samSay = (s) => { const g = money(Math.round(gain(s.d)));
+const cash = (k) => (k >= 1000 ? `$${(k / 1000).toFixed(2)}M` : `$${Math.round(k)}K`), pctOf = (t, add = 0) => ((t.now + add) / t.goal) * 100;
+const samSay = (s) => { const g = cash(gain(s.d));
   if (s.pick) return "I’d guess $4.5K, since his 14 prospects have been cold for two weeks. It’s still worth it: Inbound stays over its target.";
   if (s.d <= EVEN) return `Under ${perDay(EVEN)} a day, Inbound loses more than Outbound gains. Leave him where he is.`;
   return pctOf(OUT, gain(s.d)) > 98 ? "At his old $7.5K a day, Outbound catches up by Dec 31 and Inbound still beats its target." : `Outbound gains ${g} and Inbound loses $160K, so it’s still worth moving him.`; };
@@ -123,18 +123,18 @@ function Path({ s, phone }) {
         {q.trim() && <button type="submit" className="try-swap" onPointerDown={(e) => e.preventDefault()}>Add</button>}</form></li></ul>
   </>; }
 
-// a team against its own target, before and after: what it has today, then what Sam adds, or what goes with him, faint. Both on one scale,
+// a team against its own target, before and after, in dollars (Seth, Dec 23: "no percentages"). Light blue is Sam, here and on his slider: what it has today, then what Sam adds, or what goes with him, faint. Both on one scale,
 // 0 to 140% of target, so the target stands in the same place on each, one full bar in coral
-function Team({ l, t, add, note, phone }) { const n = phone ? 28 : 56, a = pctOf(t), b = useTween(pctOf(t, add)), to = pctOf(t, add), at = (i) => ((i + 0.5) / n) * 140, gi = Math.round((100 / 140) * n) - 1;
-  return <div className="try-vs"><p><b>{l}</b><em><s>{Math.round(a)}%</s><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-label="to"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5" /></svg>{Math.round(b)}%</em></p>
+function Team({ l, t, add, note, phone }) { const n = phone ? 28 : 56, a = pctOf(t), b = useTween(t.now + add), to = pctOf(t, add), at = (i) => ((i + 0.5) / n) * 140, gi = Math.round((100 / 140) * n) - 1;
+  return <div className="try-vs"><b>{l}</b><p><em><s>{cash(t.now)}</s><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-label="to"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5" /></svg>{cash(b)}</em></p>
     <div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${i === gi ? " is-pace" : at(i) <= Math.min(a, to) ? " is-on" : at(i) <= to ? " is-add" : at(i) <= a ? " is-less" : ""}`} style={{ "--d": i }} />)}</div>
-    <p className="try-cap"><span>{note}</span><b style={{ left: `${((gi + 0.5) / n) * 100}%` }}>Target</b></p></div>; }
+    <p className="try-cap"><span>{note}</span><b style={{ left: `${((gi + 0.5) / n) * 100}%` }}>{cash(t.goal)} target</b></p></div>; }
 function Sam({ s, phone }) {
   const n = phone ? 25 : 50, on = Math.round((s.d / DAY) * n);
   return <>
-    <div className="try-two"><Team l="Outbound" t={OUT} add={gain(s.d)} note={`$130K, +${money(Math.round(gain(s.d)))} with Sam`} phone={phone} /><Team l="Inbound" t={INB} add={-INB.less} note="$1.31M, −$160K without Sam" phone={phone} /></div>
+    <div className="try-two"><Team l="Outbound" t={OUT} add={gain(s.d)} note={`+${cash(gain(s.d))} with Sam`} phone={phone} /><Team l="Inbound" t={INB} add={-INB.less} note="−$160K without Sam" phone={phone} /></div>
     <div className="try-ask"><b>What Sam books a day on Outbound</b><em>{perDay(s.d)}</em></div>
-    <div className="try-pull"><div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${i < on ? " is-on" : ""}${i === Math.max(0, on - 1) ? " is-hand" : ""}`} style={{ "--d": 0 }} />)}</div>
+    <div className="try-pull is-sam"><div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${i < on ? " is-on" : ""}${i === Math.max(0, on - 1) ? " is-hand" : ""}`} style={{ "--d": 0 }} />)}</div>
       <input type="range" min="0" max="7.5" step="0.1" value={s.d} aria-label="What Sam books a day on Outbound" onChange={(e) => set("sam", { d: +e.target.value, pick: false })} />
       <p><span>$0</span><span>$7.5K before Oct 14</span></p></div>
   </>; }
