@@ -9,7 +9,7 @@ import { NorthLogo } from "./marks.jsx";
 import { Seg2 } from "./meetings.jsx";
 import { M as TM } from "./tryit-motion.js";
 
-const S = { path: { plan: ["out", "exp", "logo"], own: {}, seen: {}, last: null, miss: "" }, sam: { d: 7.5, inb: "holds" }, hire: { n: 3 } }, subs = new Set();
+const S = { path: { plan: ["out", "exp", "logo"], own: {}, seen: {}, last: null, miss: "" }, sam: { d: 7.5 }, hire: { n: 3 } }, subs = new Set();
 const set = (k, p) => { S[k] = { ...S[k], tried: true, done: null, ...(k === "sam" ? { pick: false } : {}), ...p }; subs.forEach((f) => f()); };
 const useTry = (k) => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f); }, () => S[k]);
 
@@ -47,13 +47,15 @@ function sizeUp(q) { const t = q.toLowerCase(), own = (v, cost, note) => ({ own:
   m = t.match(/\$\s*([\d.,]+)\s*(k|m)?/); if (m) { const v = num(m[1], m[2]); return own(v, "Nobody owns this yet", `I’ve taken your ${money(v)} as given. I can’t see anything behind it yet.`); }
   return { miss: "I can’t size that yet. How many deals would it bring, at about how much each?" }; }
 
-// moving Sam: not which outcome is bigger (that's obvious) but what it hangs on: what he books a day once he's back. The plan counts on his old
-// $7.5K. You say what you think, and what inbound does without him; the two choices sit side by side in dollars, against what Outbound needs
-const DAY = 7.5, BACK = 680, STAY = 250, SLIP = { holds: 0, bit: 80, third: 240 }, SCALE = 800;
-const moveV = (s) => Math.max(0, (BACK * s.d) / DAY - SLIP[s.inb]), evenDay = (s) => (DAY * (STAY + SLIP[s.inb])) / BACK, perDay = (v) => `$${v.toFixed(1)}K`;
-const samSay = (s) => { if (s.pick) return "I’d guess $4.5K. His 14 prospects are still open, but they’ve been cold for two weeks. Move him for a week and look.";
-  if (!s.tried) return "The plan counts on Sam booking his old $7.5K a day from day one. Drag it to what you think he’ll really do.";
-  return moveV(s) > STAY ? `Moving him wins as long as he books more than ${perDay(evenDay(s))} a day.` : `Keeping him wins until he books more than ${perDay(evenDay(s))} a day.`; };
+// moving Sam: he books this much a day on Outbound, so here's Outbound before and after, and Inbound before and after, each against its own
+// target (Seth, Dec 23). Outbound's figures and the $440K by Dec 31 at $7.5K a day are the product's (chat.jsx "outbound" and its reply);
+// what Inbound loses without him is sample data: nothing in the product says it yet
+const DAY = 7.5, OUT = { now: 130.2, goal: 573.8 }, INB = { now: 1314, goal: 1030, less: 160 }, gain = (d) => (440 * d) / DAY, EVEN = (DAY * INB.less) / 440, perDay = (v) => `$${v.toFixed(1)}K`;
+const pctOf = (t, add = 0) => ((t.now + add) / t.goal) * 100;
+const samSay = (s) => { const g = money(Math.round(gain(s.d)));
+  if (s.pick) return "I’d guess $4.5K, since his 14 prospects have been cold for two weeks. It’s still worth it: Inbound stays over its target.";
+  if (s.d <= EVEN) return `Under ${perDay(EVEN)} a day, Inbound loses more than Outbound gains. Leave him where he is.`;
+  return pctOf(OUT, gain(s.d)) > 98 ? "At his old $7.5K a day, Outbound catches up by Dec 31 and Inbound still beats its target." : `Outbound gains ${g} and Inbound loses $160K, so it’s still worth moving him.`; };
 
 // hiring: 40 demos a month have nobody to hold them, and an AE holds 20. It opens on what Heather asked for
 const FULL = 20, NEED = 40, held = (s) => Math.min(NEED, s.n * FULL);
@@ -62,8 +64,8 @@ const hireSay = (s) => (s.n === 1 ? "20 demos a month would still go to nobody."
 const CALLS = {
   path: { move: (s) => (s.plan.length ? "Go with these" : null), pick: { plan: PICK, last: "save", miss: "" }, isPick: (s) => s.plan.length === PICK.length && PICK.every((k) => s.plan.includes(k)),
     done: (s) => { const who = [...new Set(s.plan.map((k) => moveOf(s, k).who))]; return `${and(who)} ${who.length > 1 || who[0] === "You" ? "have" : "has"} it. On Nov 11 I’ll show you where it’s landing, beside the ${lands(total(s))} you saw here.`; } },
-  sam: { move: (s) => { const d = moveV(s) - STAY; return d <= 0 ? "Keep Sam" : d <= 120 ? "Try a week" : "Move Sam"; }, pick: { d: 4.5, inb: "bit", pick: true }, isPick: (s) => !!s.pick,
-    done: (s) => { const d = moveV(s) - STAY; return d <= 0 ? "Orin has the follow-ups, and Sam stays on inbound. On Nov 11 I’ll show you what they brought." : `Caleb has it. If Sam’s booking under ${perDay(evenDay(s))} a day on ${d <= 120 ? "Nov 4" : "Nov 11"}, I’ll bring this back to you.`; } },
+  sam: { move: (s) => (s.d <= EVEN ? "Keep Sam" : "Move Sam"), pick: { d: 4.5, pick: true }, isPick: (s) => !!s.pick,
+    done: (s) => (s.d <= EVEN ? "Sam stays on Inbound. On Nov 11 I’ll show you where both teams are." : `Caleb has it. If Sam’s booking under ${perDay(EVEN)} a day on Nov 11, I’ll bring this back to you.`) },
   hire: { move: (s) => (s.n ? `Hire ${["", "one", "two", "three", "four"][s.n]}` : null), pick: { n: 2 }, isPick: (s) => s.n === 2,
     done: (s) => `Heather has it. They start in January, and I’ll show you how many demos each one really runs.` } };
 
@@ -121,18 +123,20 @@ function Path({ s, phone }) {
         {q.trim() && <button type="submit" className="try-swap" onPointerDown={(e) => e.preventDefault()}>Add</button>}</form></li></ul>
   </>; }
 
-// two choices side by side in dollars: the same scale, and what Outbound needs to be back on pace as one full bar in coral
-function Vs({ l, v, win, phone }) { const n = phone ? 24 : 48, at = useTween(v), gi = Math.round((BACK / SCALE) * n) - 1;
-  return <div className={`try-vs${win ? " is-win" : ""}`}><p><b>{l}</b><em>{money(at)}</em></p><div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${i === gi ? " is-pace" : ((i + 0.5) / n) * SCALE <= v ? " is-on" : ""}`} style={{ "--d": i }} />)}</div></div>; }
+// a team against its own target, before and after: what it has today, then what Sam adds, or what goes with him, faint. Both on one scale,
+// 0 to 140% of target, so the target stands in the same place on each, one full bar in coral
+function Team({ l, t, add, note, phone }) { const n = phone ? 28 : 56, a = pctOf(t), b = useTween(pctOf(t, add)), to = pctOf(t, add), at = (i) => ((i + 0.5) / n) * 140, gi = Math.round((100 / 140) * n) - 1;
+  return <div className="try-vs"><p><b>{l}</b><em><s>{Math.round(a)}%</s><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-label="to"><path d="M4 10h12M11.5 5.5 16 10l-4.5 4.5" /></svg>{Math.round(b)}%</em></p>
+    <div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${i === gi ? " is-pace" : at(i) <= Math.min(a, to) ? " is-on" : at(i) <= to ? " is-add" : at(i) <= a ? " is-less" : ""}`} style={{ "--d": i }} />)}</div>
+    <p className="try-cap"><span>{note}</span><b style={{ left: `${((gi + 0.5) / n) * 100}%` }}>Target</b></p></div>; }
 function Sam({ s, phone }) {
-  const v = moveV(s), n = phone ? 25 : 50, on = Math.round((s.d / DAY) * n);
+  const n = phone ? 25 : 50, on = Math.round((s.d / DAY) * n);
   return <>
-    <div className="try-two"><Vs l="Move Sam to Outbound" v={v} win={v > STAY} phone={phone} /><Vs l="Keep Sam on inbound" v={STAY} win={v <= STAY} phone={phone} /><p className="try-key"><i className="grain" />Outbound back on pace, $680K</p></div>
+    <div className="try-two"><Team l="Outbound" t={OUT} add={gain(s.d)} note={`$130K, +${money(Math.round(gain(s.d)))} with Sam`} phone={phone} /><Team l="Inbound" t={INB} add={-INB.less} note="$1.31M, −$160K without Sam" phone={phone} /></div>
     <div className="try-ask"><b>What Sam books a day on Outbound</b><em>{perDay(s.d)}</em></div>
     <div className="try-pull"><div className="try-lb">{Array.from({ length: n }, (_, i) => <i key={i} className={`grain${i < on ? " is-on" : ""}${i === Math.max(0, on - 1) ? " is-hand" : ""}`} style={{ "--d": 0 }} />)}</div>
       <input type="range" min="0" max="7.5" step="0.1" value={s.d} aria-label="What Sam books a day on Outbound" onChange={(e) => set("sam", { d: +e.target.value, pick: false })} />
       <p><span>$0</span><span>$7.5K before Oct 14</span></p></div>
-    <div className="try-ask is-row"><b>Inbound without him</b><Seg2 v={s.inb} set={(x) => set("sam", { inb: x, pick: false })} opts={[["holds", "Holds"], ["bit", "Slips"], ["third", "Drops a third"]]} label="Inbound without him" /></div>
   </>; }
 
 // one question: how many AEs cover the 40 demos nobody can run. A tick is a demo, each AE's 20 in its own colour with its name under it, and
