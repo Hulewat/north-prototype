@@ -370,8 +370,8 @@ To render each chat chart on demand: open the dials (D) and use the **▶ Chat: 
 
 ### 4.3 How North answers
 
-What the model writes, and what goes with it. In the full chat an answer's chart has no box: no border, no corners, both edges on the
-words' own ([`shell.html` · `.cc.is-flat`](source/src/shell.html)). The bordered card belongs to the narrow side chat only.
+What the model writes, and what goes with it. In the full chat an answer's chart has no box: no border, no corners, no dots behind it, both edges on the
+words' own, and its star and full screen icons at its top right ([`shell.html` · `.cc.is-flat`](source/src/shell.html)). The bordered card belongs to the narrow side chat only.
 
 - **Answer first.** The first sentence answers what was asked, with the number if there is one. No line about scope, dates or assumptions before it; if the scope matters it goes under the chart's title.
 - **As long as the question.** A quick question gets a line or two. "Break it down" gets more. Each paragraph has to add something the chart doesn't show; when it doesn't, it's cut. Past about a screen it's a doc: say the short version and offer to open the rest.
